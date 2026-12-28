@@ -1,11 +1,12 @@
 // Playing by ear and Theory: every item in every key can be asked, what sounds is what is asked, and the answers are judged as a player means them.
-//   swiftc -swift-version 5 -o check-quiz check-quiz.swift(as main.swift) ../PianoTraining/{Quiz,Theory,TheoryOrder,KeyOrder,Examples,Harmonising,Solo,Rhythm,RhythmPieces,RhythmOrder,RhythmWriter,Course,SkillMap,Placement,Pieces,SheetEdit,SheetRepair,Sheet,SheetNotation,TechniqueForms,TechniqueNotation,Engraver,Passage,Swing,Expression,Library,Fit,Statistics,NoteLog,Music,Evenness,Push,Kept,Day,Shade,Bank,ChordTypes,ChordOrder,Technique,Harmony,OwnChords,Accompaniment,Voicing,Lead,Leaps,FirstSteps,Explained,Guide}.swift; check-quiz FOLDER_FOR_FILES [LIST: print the explanations]
+//   swiftc -swift-version 5 -o check-quiz check-quiz.swift(as main.swift) ../PianoTraining/{Quiz,Theory,TheoryOrder,KeyOrder,Examples,Harmonising,Solo,Rhythm,RhythmWriter,Course,SkillMap,Placement,Pieces,SheetEdit,SheetRepair,Sheet,SheetNotation,TechniqueForms,TechniqueNotation,Engraver,Passage,Swing,Expression,Library,Fit,Statistics,NoteLog,Music,Evenness,Push,Kept,Day,Shade,Bank,ChordTypes,ChordOrder,Technique,Harmony,OwnChords,Accompaniment,Voicing,Lead,Leaps,FirstSteps,Explained,Guide,RhythmPieces,RhythmOrder}.swift; check-quiz FOLDER_FOR_FILES [LIST: print the explanations]
 import Foundation
 import os
 import SwiftUI
 
 /// In the app from Palette.swift.
 extension Color { static let paper = Color.white }
+extension ShapeStyle where Self == Color { static var reading: Color { .gray } }
 
 let log = Logger(OSLog.disabled)
 var bad = 0
@@ -143,7 +144,7 @@ func corrected(_ heard: Question, at place: Int, holds: Bool) -> Bool? {
 
     // Theory.
     expect("a title and a description of each kind", Set(Quiz.Kind.allCases.map { $0.title + $0.details }).count == Quiz.Kind.allCases.count, "\(Quiz.Kind.allCases.map(\.title))")
-    let theory = Quiz(isTheory: true), questions = Quiz.theory
+    let theory = Quiz(.theory), questions = Quiz.theory
     print("     \(questions.count) questions of theory: " + Quiz.Kind.theory.map { kind in "\(kind.title) \(questions.filter { Quiz.kind($0) == kind }.count)" }.joined(separator: ", "))
     print("     first: " + questions.prefix(40).map { Quiz.name($0) ?? "-" }.joined(separator: "; "))
     expect("each has a name of its own", Set(questions.compactMap(Quiz.name)).count == questions.count, "\(Dictionary(grouping: questions) { Quiz.name($0) ?? "-" }.filter { $0.value.count > 1 }) \(questions.filter { Quiz.name($0) == nil })")
@@ -227,11 +228,11 @@ func corrected(_ heard: Question, at place: Int, holds: Bool) -> Bool? {
             // While the question is open the example is in another key, and what is the answer is not said.
             if !Quiz.isAnswer(item), [.above, .place, .numeral, .cadence, .tones].contains(kind), let own = Question.theory(item, in: key, tempo: 90), let open = Quiz.explained(item, besides: key),
                own.says.count > 3, open.contains(" " + own.says) || open.contains(own.says + ".") { answers.append("\(item) in \(key.name): \(open)") }
-            let check = Guide.of(kind.isTheory ? .theory : .byEar, item, Settings(), .init(isCheckUp: true, isOpen: true, asked: key))!
+            let check = Guide.of(Subject(rawValue: kind.place.rawValue)!, item, Settings(), .init(isCheckUp: true, isOpen: true, asked: key))!
             if !check.words.isEmpty || check.rows.contains(where: { $0.text == text || $0.text == kind.help || $0.head == Quiz.name(item) }) || check.rows.count != 2 { away.append(item) }
-            let work = Guide.of(kind.isTheory ? .theory : .byEar, item, Settings(), .init(isOpen: true, asked: key))!
+            let work = Guide.of(Subject(rawValue: kind.place.rawValue)!, item, Settings(), .init(isOpen: true, asked: key))!
             if work.rows.first != .init(head: Quiz.name(item)!, text: text) { lacks.append(item) }
-            let open = Guide.of(kind.isTheory ? .theory : .byEar, item, Settings(), .init(asked: key))!
+            let open = Guide.of(Subject(rawValue: kind.place.rawValue)!, item, Settings(), .init(asked: key))!
             if Quiz.isAnswer(item) == open.rows.contains(where: { $0.head == Quiz.name(item) }) { lacks.append("open \(item)") }
         }
     }
@@ -363,22 +364,28 @@ func corrected(_ heard: Question, at place: Int, holds: Bool) -> Bool? {
     expect("each key once before one comes again", (0..<3).allSatisfy { Set(drawn[15 * $0..<15 * $0 + 15]).count == 15 } && zip(drawn, drawn.dropFirst()).allSatisfy { $0 != $1 })
 
     // The automatic mode, with players of different ears: what each gets right of a kind.
-    for subject in [Subject.byEar, .theory] {
+    for subject in [Subject.notes, .byEar, .theory] {
     for (name, ear) in [("a beginner", 0.0), ("someone in the middle", 5.0), ("a good ear", 8.0)] {
         let folder = URL(fileURLWithPath: CommandLine.arguments[1]).appending(path: "\(subject.rawValue) \(name)")
         try? FileManager.default.removeItem(at: folder)
         var day = 1, own = Settings()
-        own.byEar.showNew = true
+        (own.byEar.showNew, own.heard.showNew) = (true, true)
         let course = Course(subject, own, folder), name = "\(subject.title), \(name)"
         course.today = { day }
         let place = Dictionary(uniqueKeysWithValues: course.path.enumerated().map { ($1, Double($0) / 20) })
+        /// A single note is answered as itself or as the one beside it.
+        func tell(_ item: String, _ right: Bool) {
+            guard subject == .notes, Quiz.kind(item) == nil else { return course.answer(heard: item, right: right, seconds: 3) }
+            let question = Int(item).map { [$0] } ?? course.question(item, after: []).notes
+            course.answer(question, right ? question : question.dropLast() + [question.last! + 1], seconds: 0.5 * Double(question.count))
+        }
         var skill = ear, right = 0, count = 0, kinds: Set<Quiz.Kind> = [], shares: [Double] = []
         course.begin()
         if !course.isPlacing { course.startCheckUp() }
         var questions = 0
         while course.isPlacing, questions < 200 {
             let item = course.next()
-            course.answer(heard: item, right: Double.random(in: 0..<1) < 1 / (1 + exp(1.5 * (place[item]! - skill))), seconds: 3)
+            tell(item, Double.random(in: 0..<1) < 1 / (1 + exp(1.5 * (place[item]! - skill))))
             questions += 1
         }
         print("     \(name): check-up of \(questions) questions, \(course.items(.known).count) known, \(course.learning.count) learning, next \(course.upcoming.map(course.name) ?? "-")")
@@ -387,10 +394,10 @@ func corrected(_ heard: Question, at place: Int, holds: Bool) -> Bool? {
             var here = 0
             for _ in 0..<60 {
                 let item = course.next()
-                kinds.insert(Quiz.kind(item)!)
+                if let kind = Quiz.kind(item) { kinds.insert(kind) }
                 if course.isNew(item) { course.shown(item); continue }
                 let good = Double.random(in: 0..<1) < 0.97 / (1 + exp(1.5 * (place[item]! - skill - 0.25 * Double(course[item].steps) - 1.2)))
-                course.answer(heard: item, right: good, seconds: 3)
+                tell(item, good)
                 (count, right, here) = (count + 1, right + (good ? 1 : 0), here + (good ? 1 : 0))
                 skill += good ? 0.002 : 0.004
             }
@@ -399,8 +406,9 @@ func corrected(_ heard: Question, at place: Int, holds: Bool) -> Bool? {
         }
         let share = Double(right) / Double(count)
         print("     \(name): after 6 weeks \(course.items(.known).count) of \(course.path.count) known, \((100 * share).rounded()) % right, kinds \(kinds.count)")
-        expect("\(name): between 75 and 95 % right", (0.75...0.95).contains(share), "\(share)")
-        expect("\(name): several kinds", kinds.count >= 3)
+        // The melodies are twelve levels: once most of them are known there is little left to get wrong.
+        expect("\(name): between 75 and \(subject == .byEar ? 98 : 95) % right", (0.75...(subject == .byEar ? 0.98 : 0.95)).contains(share), "\(share)")
+        expect("\(name): several kinds", subject == .byEar ? kinds == [.melody] : kinds.count >= 3)
     }
     }
 }

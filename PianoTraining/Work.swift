@@ -84,6 +84,8 @@ struct WorkPage: ViewModifier {
     let isEmpty: Bool
     /// What is over can begin again: a piece by itself.
     let repeats: Bool
+    /// The page around it, `CategoryPage`, shows the title and the time.
+    let isTitled: Bool
     /// Begins, or goes on where it was paused; with `true` it only stands ready.
     let start: (Bool) -> Void
     /// Switched by the pedal and the button. What stands above the page only holds the work.
@@ -96,8 +98,8 @@ struct WorkPage: ViewModifier {
     /// Seconds of this training today, before the page opened.
     @State private var before: Double?
 
-    init(_ engine: any Engine, _ settings: Settings, waiting: Bool, practice: Practice?, isCovered: Bool, isEmpty: Bool, repeats: Bool, start: @escaping (Bool) -> Void) {
-        (self.engine, self.settings, self.practice, self.isCovered, self.isEmpty, self.repeats, self.start) = (engine, settings, practice, isCovered, isEmpty, repeats, start)
+    init(_ engine: any Engine, _ settings: Settings, waiting: Bool, practice: Practice?, isCovered: Bool, isEmpty: Bool, repeats: Bool, isTitled: Bool, start: @escaping (Bool) -> Void) {
+        (self.engine, self.settings, self.practice, self.isCovered, self.isEmpty, self.repeats, self.isTitled, self.start) = (engine, settings, practice, isCovered, isEmpty, repeats, isTitled, start)
         _isOn = State(initialValue: !waiting)
     }
 
@@ -113,7 +115,7 @@ struct WorkPage: ViewModifier {
             .overlay {
                 if midi.connected == nil { Text("Keyboard disconnected").font(.title).padding(24).background(.regularMaterial, in: .capsule) }
             }
-            .toolbar { ToolbarItem(placement: .principal) { WorkTitle(subject: engine.course.subject, practice: practice, before: before ?? statistics.today(engine.course.subject)) } }
+            .toolbar { if !isTitled { ToolbarItem(placement: .principal) { WorkTitle(subject: engine.course.subject, practice: practice, before: before ?? statistics.today(engine.course.subject)) } } }
             .toolbar {
                 GuideButton(guide: engine.guide(settings)) { isGuided = $0 }
                 if isOver, repeats {
@@ -184,9 +186,9 @@ struct WorkPage: ViewModifier {
 }
 
 extension View {
-    func work(_ engine: any Engine, _ settings: Settings, waiting: Bool, practice: Practice? = nil, isCovered: Bool = false, isEmpty: Bool = false, repeats: Bool = false,
+    func work(_ engine: any Engine, _ settings: Settings, waiting: Bool, practice: Practice? = nil, isCovered: Bool = false, isEmpty: Bool = false, repeats: Bool = false, isTitled: Bool = false,
               start: @escaping (Bool) -> Void) -> some View {
-        modifier(WorkPage(engine, settings, waiting: waiting, practice: practice, isCovered: isCovered, isEmpty: isEmpty, repeats: repeats, start: start))
+        modifier(WorkPage(engine, settings, waiting: waiting, practice: practice, isCovered: isCovered, isEmpty: isEmpty, repeats: repeats, isTitled: isTitled, start: start))
     }
 
     /// What the pedal does on this page, until another page stands above it.
@@ -230,13 +232,8 @@ struct PedalRows: View {
 
     var body: some View {
         Section {
-            Toggle("Wait for the pedal to start", isOn: $settings.waitForPedal)
-            LabeledContent("Pedal that starts and pauses") {
-                Picker("Pedal that starts and pauses", selection: $settings.pedal) {
-                    ForEach([67, 66, 64], id: \.self) { Text(pedalNames[$0]!.capitalized) }
-                }
-                .pickerStyle(.segmented).fixedSize()
-            }
+            Toggle("Wait for the pedal to start", "Nothing begins before you press the pedal. Off: the music begins by itself.", isOn: $settings.waitForPedal)
+            Choice("Pedal that starts and pauses", "One press starts, the next one pauses. The right pedal only starts in trainings where it belongs to the music.", [67, 66, 64], $settings.pedal) { pedalNames[$0]!.capitalized }
         } header: { Text("Pedal") } footer: { Text("The same in every training and in Automatic practice.") }
         .onChange(of: settings.pedal) { midi.pedal = settings.pedal }
     }

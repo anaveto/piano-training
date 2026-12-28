@@ -15,3 +15,5 @@ __pycache__/
 *.onnx
 target/
 *.pieces
+*.list
+*.notes

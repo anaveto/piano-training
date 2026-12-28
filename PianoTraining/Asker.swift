@@ -1,7 +1,7 @@
 import Foundation
 import Observation
 
-/// Playing by ear and Theory: something sounds, or is asked in words, and the keys that answer it are judged one by one.
+/// What is heard besides single notes, tunes, and Theory: something sounds, or is asked in words, and the keys that answer it are judged one by one.
 @MainActor @Observable
 final class Asker {
     /// `shown`: from the right answer, or a wrong one where the answer is shown, to the next question.
@@ -43,6 +43,8 @@ final class Asker {
     let course: Course
     /// Asked before each question: automatic practice goes on to another training.
     @ObservationIgnored var isOver: (() -> Bool)?
+    /// Told what comes next; true when it is a question that another trainer asks (EarTrainer.swift).
+    @ObservationIgnored var isOther: ((String) -> Bool)?
 
     init(_ player: Player, _ statistics: Statistics, _ course: Course) { (self.player, self.statistics, self.course) = (player, statistics, course) }
 
@@ -65,6 +67,12 @@ final class Asker {
             try await pause(self.settings.firstWait)
             try await self.ask(self.kept)
         }
+    }
+
+    /// The other trainer hands over: this comes now.
+    func ask(_ item: String, _ settings: Settings) {
+        self.settings = settings
+        run { try await self.ask(item: item) }
     }
 
     /// A question is open: it sounds or waits for its answer.
@@ -233,21 +241,27 @@ final class Asker {
         (attempt, done) = (Attempt(question, exact: own.exact), 0)
     }
 
-    private func ask(_ again: (question: Question, isNew: Bool, helps: Bool, misses: Int, isCounted: Bool)? = nil) async throws {
+    private func ask(_ again: (question: Question, isNew: Bool, helps: Bool, misses: Int, isCounted: Bool)? = nil, item given: String? = nil) async throws {
         kept = nil
         if let again {
             log.notice("the open question once more")
             (question, isNew, helps, misses, asked) = (again.question, again.isNew, again.helps, again.misses, nil)
             return try await put(again.question, isCounted: again.isCounted)
         }
-        if isOver?() == true {
+        if given == nil, isOver?() == true {
             question = nil
             return stop()
         }
         let own = own, automatic = isAutomatic, isTheory = course.subject == .theory
         (phase, incorrect, isTurned, isNew, helps, misses, asked) = (.playing, false, false, false, false, 0, nil)
-        var item = ""
-        if automatic { item = course.next(not: question?.item) } else {
+        var item = given ?? ""
+        if given != nil {} else if automatic {
+            item = course.next(not: question?.item)
+            if isOther?(item) == true {
+                question = nil
+                return stop()
+            }
+        } else {
             if deck.isEmpty { deck = own.list.shuffled() }
             guard !deck.isEmpty else { return question = nil }
             item = deck.removeLast()
@@ -313,13 +327,13 @@ final class Asker {
 }
 
 extension Settings {
-    /// Of Playing by ear, or of Theory.
+    /// Of Notes and chords by ear, of Playing by ear, or of Theory.
     subscript(quiz subject: Subject) -> Quiz {
-        get { subject == .theory ? theory : byEar }
-        set { if subject == .theory { theory = newValue } else { byEar = newValue } }
+        get { subject == .theory ? theory : subject == .notes ? heard : byEar }
+        set { if subject == .theory { theory = newValue } else if subject == .notes { heard = newValue } else { byEar = newValue } }
     }
     subscript(autoQuiz subject: Subject) -> Bool {
-        get { subject == .theory ? autoTheory : autoByEar }
-        set { if subject == .theory { autoTheory = newValue } else { autoByEar = newValue } }
+        get { subject == .theory ? autoTheory : subject == .notes ? autoNotes : autoByEar }
+        set { if subject == .theory { autoTheory = newValue } else if subject == .notes { autoNotes = newValue } else { autoByEar = newValue } }
     }
 }

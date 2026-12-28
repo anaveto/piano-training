@@ -1,0 +1,204 @@
+import Charts
+import SwiftUI
+
+/// The way in which a piece is learned, step by step, with what each step brought. Every step can be taken at any time.
+struct LearningView: View {
+    @Environment(Midi.self) private var midi
+    let player: Player
+    let statistics: Statistics
+    let course: Course
+    let id: String
+    @State private var pieces = Pieces.shared
+    @State private var settings = Settings.load()
+    @State private var part: SightReader.Part?
+    /// What is played now, and each bar's results before it.
+    @State private var running: (stage: Work.Stage, before: [Int: [Work.Play]])?
+    @State private var changes = false
+
+    private var piece: Work? { pieces[id] }
+
+    var body: some View {
+        PaperList {
+            if let piece {
+                let next = piece.next, way = piece.way ?? Way()
+                if midi.connected == nil { Text("Connect the keyboard to begin.").foregroundStyle(.secondary) }
+                Section {
+                    row("First reading", way.readings.first.map(words) ?? "Your own tempo: the music waits for you", next == .firstReading, hold: way.readings.isEmpty ? nil : .done) { go(.firstReading) }
+                    row("Second reading", way.readings.count > 1 ? compared(way.readings) : "Once more, to compare with the first", next == .secondReading, hold: way.readings.count > 1 ? .done : nil) { go(.secondReading) }
+                } header: { Text("Read it") }
+                Section {
+                    ForEach(piece.sections, id: \.self) { section in
+                        row(piece.sheet.name(section).capitalizedFirst, said(piece.hold(section)), next == .section(section), hold: piece.hold(section)) { go(.section(section)) }
+                        if let join = piece.joins.first(where: { $0.lowerBound == section.upperBound - 1 }), piece.hold(section) >= .firm {
+                            row("Into the next section, \(piece.sheet.name(join))", said(piece.hold(join)), next == .join(join), hold: piece.hold(join)) { go(.join(join)) }
+                        }
+                    }
+                    Button("Change the sections") { changes = true }
+                } header: { Text("Section by section") } footer: { Text("With the metronome, faster when it is clean. A section is firm after three right times in a row, and done when the first try on a later day is right as well.") }
+                if !piece.weak.isEmpty {
+                    Section { ForEach(piece.weak, id: \.self) { bars in row(piece.sheet.name(bars).capitalizedFirst, bars.allSatisfy { (piece.plays[$0] ?? []).suffix(3).allSatisfy { $0.share >= 0.9 } } ? "The notes are right, but the music stands still there" : "Goes wrong again and again", false) { go(.section(bars)) } } } header: { Text("Hard spots") }
+                }
+                Section {
+                    row("The whole piece with the metronome", way.wholes.last.map(words) ?? "When the sections are firm", next == .whole, hold: way.wholes.contains { $0.share >= 0.95 } ? .done : nil) { go(.whole) }
+                    row("The whole piece, free", way.frees.last.map(words) ?? "Without a beat: the music follows you", next == .free, hold: way.frees.isEmpty ? nil : .done) { go(.free) }
+                    if let curve = way.curve, curve.compactMap(\.self).count > 2 { TempoCurve(tempos: curve, first: piece.sheet.number(0)) }
+                } header: { Text("All together") }
+            }
+        }
+        .font(.title3)
+        .background(Color.paper)
+        .navigationTitle("Learn it step by step")
+        .navigationBarTitleDisplayMode(.inline)
+        .navigationDestination(item: $part) { SightReadingView(player, statistics, course, settings, waiting: false, part: $0) }
+        .sheet(isPresented: $changes) { SectionsView(id: id) }
+        .onAppear {
+            settings = .load()
+            finish()
+        }
+    }
+
+    private func row(_ title: String, _ text: String, _ isNext: Bool, hold: Work.Hold? = nil, _ go: @escaping () -> Void) -> some View {
+        Button(action: go) {
+            HStack(spacing: 14) {
+                Image(systemName: hold == .done ? "checkmark.circle.fill" : hold == .firm ? "checkmark.circle" : isNext ? "play.circle.fill" : "circle")
+                    .foregroundStyle(hold ?? .new >= .firm ? Color.good : isNext ? Color.accentColor : Color.track).font(.title2)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(title).foregroundStyle(Color.primary).bold(isNext)
+                    Text(text).font(.body).foregroundStyle(.secondary)
+                }
+                Spacer()
+            }
+            .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .disabled(midi.connected == nil)
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(isNext ? [.isButton, .isSelected] : .isButton)
+    }
+
+    private func said(_ hold: Work.Hold) -> String { switch hold { case .new: "Not begun"; case .begun: "Begun"; case .firm: "Firm; play it again on another day"; case .done: "Done" } }
+    private func words(_ one: Way.Reading) -> String { "\(SkillReport.percent(one.share)) of the notes right" + (one.slow == 0 ? "" : ", stood still in \(one.slow) bar\(one.slow == 1 ? "" : "s")") }
+    private func compared(_ all: [Way.Reading]) -> String { words(all.last!) + "; the first time \(words(all[0]))" }
+
+    private func go(_ stage: Work.Stage) {
+        guard let piece else { return }
+        let bars: Range<Int>, isFree: Bool, pushes: Bool
+        switch stage {
+        case .firstReading, .secondReading, .free: (bars, isFree, pushes) = (0..<piece.sheet.bars.count, true, false)
+        case .section(let own), .join(let own): (bars, isFree, pushes) = (own, false, true)
+        case .whole: (bars, isFree, pushes) = (0..<piece.sheet.bars.count, false, false)
+        }
+        running = (stage, piece.plays)
+        // A section begins well below the piece's tempo.
+        let tempo = max(10, piece.sheet.tempo * (pushes ? 60 : 100) / 100)
+        part = SightReader.Part(id: id, bars: bars, tempo: tempo, isFree: isFree, repeats: false, pushes: pushes)
+    }
+
+    /// What the last step brought, once its page is closed.
+    private func finish() {
+        guard part == nil, let running, var piece else { return }
+        self.running = nil
+        // The bars that were reached now. When it was played more than once, a first reading is the first time, everything else the last.
+        let new = piece.plays.filter { $0.value != running.before[$0.key] ?? [] }
+        guard !new.isEmpty else { return }
+        guard new.count * 2 > piece.sheet.bars.count else { return }
+        let results = new.compactMap { bar, plays -> (play: Work.Play, notes: Double)? in
+            let before = running.before[bar]?.count ?? 0
+            guard let play = running.stage == .firstReading && before < plays.count ? plays[before] : plays.last else { return nil }
+            return (play, Double(max(1, piece.sheet.bars[bar].voices.reduce(0) { $0 + $1.events.reduce(0) { $0 + $1.pitches.count } })))
+        }
+        let notes = results.reduce(0) { $0 + $1.notes }
+        let reading = Way.Reading(day: Date.days(since: 2026), share: results.reduce(0) { $0 + $1.play.share * $1.notes } / notes, slow: results.filter(\.play.isSlow).count)
+        var way = piece.way ?? Way()
+        switch running.stage {
+        case .firstReading: way.readings = way.readings.isEmpty ? [reading] : way.readings + [reading]
+        case .secondReading: way.readings = way.readings.isEmpty ? [reading] : [way.readings[0], reading]
+        case .whole: way.wholes = (way.wholes + [reading]).suffix(10)
+        case .free:
+            way.frees = (way.frees + [reading]).suffix(10)
+            if let own = pieces.freely, own.id == id, own.first == 0 { way.curve = own.tempos }
+        case .section, .join: return
+        }
+        piece.way = way
+        pieces.save(piece)
+    }
+}
+
+/// Where time was given and taken: the tempo of each bar beside the usual one.
+private struct TempoCurve: View {
+    let tempos: [Double?]
+    /// The number of the first bar.
+    let first: Int
+
+    var body: some View {
+        let known = tempos.enumerated().compactMap { bar, tempo in tempo.map { (bar: bar + first, tempo: $0) } }, usual = known.map(\.tempo).sorted()[known.count / 2]
+        VStack(alignment: .leading, spacing: 10) {
+            Text("Your tempo, bar by bar").foregroundStyle(.secondary).font(.body)
+            Chart {
+                RuleMark(y: .value("Usual", usual)).foregroundStyle(Color.track)
+                ForEach(known, id: \.bar) { LineMark(x: .value("Bar", $0.bar), y: .value("Quarter notes a minute", min(2 * usual, max(usual / 2, $0.tempo)))).interpolationMethod(.monotone).foregroundStyle(Color.accentColor) }
+            }
+            // From half to twice the usual one, as far down as up: one long wait stands at the edge and does not flatten all the rest.
+            .chartYScale(domain: usual / 2...usual * 2, type: .log)
+            .chartYAxis {
+                AxisMarks(values: [usual / 2, usual, usual * 2]) { mark in
+                    AxisGridLine()
+                    AxisValueLabel { Text("\(Int((mark.as(Double.self) ?? usual).rounded()))") }
+                }
+            }
+            .chartXScale(domain: first...first + max(1, tempos.count - 1))
+            .chartPlotStyle { $0.clipped() }
+            .frame(height: 170)
+        }
+        .padding(.vertical, 6)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Your tempo, bar by bar: usually \(Int(usual.rounded())) quarter notes a minute")
+    }
+}
+
+/// Where the sections begin: a tap on a bar sets or removes a beginning.
+private struct SectionsView: View {
+    @Environment(\.dismiss) private var dismiss
+    let id: String
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                if let piece = Pieces.shared[id] {
+                    let begins = Set(piece.sections.map(\.lowerBound))
+                    LazyVGrid(columns: [GridItem(.adaptive(minimum: 64), spacing: 10)], spacing: 10) {
+                        ForEach(piece.sheet.bars.indices, id: \.self) { bar in
+                            Button(piece.sheet.number(bar) == 0 ? "Upbeat" : "\(piece.sheet.number(bar))") {
+                                var own = begins
+                                if own.contains(bar) { own.remove(bar) } else { own.insert(bar) }
+                                change { $0.begins = own.sorted() }
+                            }
+                            .frame(maxWidth: .infinity, minHeight: 48)
+                            .background(begins.contains(bar) ? Color.button : Color.card, in: .rect(cornerRadius: 10))
+                            .foregroundStyle(Color.primary).buttonStyle(.plain).disabled(bar == 0)
+                            .accessibilityLabel(piece.sheet.name(bar..<bar + 1).capitalizedFirst + (begins.contains(bar) ? ", a section begins" : ""))
+                        }
+                    }
+                    .padding(20)
+                }
+            }
+            .font(.title3)
+            .background(Color.paper)
+            .navigationTitle("A section begins at the blue bars")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button("As proposed") { change { $0.begins = nil } } }
+                ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } }
+            }
+        }
+        .presentationSizing(.page)
+    }
+
+    private func change(_ how: (inout Way) -> Void) {
+        guard var piece = Pieces.shared[id] else { return }
+        var way = piece.way ?? Way()
+        how(&way)
+        piece.way = way
+        Pieces.shared.save(piece)
+    }
+}

@@ -1,0 +1,166 @@
+import SwiftUI
+
+/// What a line on a card of the home screen opens: a training, or the list of pieces, which is none.
+enum Place: Hashable, Identifiable {
+    case training(Subject), repertoire
+
+    var id: String { subject?.rawValue ?? "repertoire" }
+    var title: String { subject?.title ?? "Repertoire" }
+    var subject: Subject? { if case .training(let subject) = self { subject } else { nil } }
+    /// A piece can be photographed, changed and listened to without one.
+    var needsKeyboard: Bool { subject != nil && subject != .passages }
+}
+
+extension Category {
+    var places: [Place] { among(Subject.there).map(Place.training) + (self == .pieces && PieceList.isThere ? [.repertoire] : []) }
+
+    /// Without those that were switched off.
+    func places(_ settings: Settings) -> [Place] { places.filter { !settings.hidden.contains($0.id) } }
+
+    var icon: String {
+        switch self {
+        case .reading: "book"
+        case .listening: "ear"
+        case .theory: "circle.hexagongrid"
+        case .technique: "hand.raised"
+        case .music: "scribble.variable"
+        case .pieces: "music.note.list"
+        }
+    }
+}
+
+/// A card for each category, a list of its trainings; as high as it needs to be, in as many columns as the width has room for.
+struct CategoryCards: View {
+    let courses: Courses, settings: Settings, width: CGFloat
+    @Environment(Midi.self) private var midi
+    @Environment(\.dynamicTypeSize) private var type
+
+    var body: some View {
+        let all = Category.allCases.filter { !$0.places(settings).isEmpty }
+        let count = type.isAccessibilitySize ? (width < 700 ? 1 : 2) : width < 360 ? 1 : width < 800 ? 2 : 3
+        HStack(alignment: .top, spacing: 14) {
+            ForEach(0..<count, id: \.self) { column in
+                VStack(spacing: 14) { ForEach(Array(stride(from: column, to: all.count, by: count)), id: \.self) { card(all[$0]) } }.frame(maxWidth: .infinity)
+            }
+        }
+    }
+
+    private func card(_ category: Category) -> some View {
+        let places = category.places(settings)
+        return VStack(alignment: .leading, spacing: 0) {
+            Label(category.rawValue, systemImage: category.icon).font(.title3.bold()).padding(.horizontal, 16).padding(.vertical, 8).frame(minHeight: 40).accessibilityAddTraits(.isHeader)
+            ForEach(places) { place in
+                Divider().padding(.leading, 16)
+                NavigationLink { CategoryPage(places: places, courses: courses, place: place) } label: {
+                    HStack {
+                        Text(place.title).font(.title3).multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
+                        Spacer(minLength: 0)
+                        Image(systemName: "chevron.right").font(.footnote.bold()).foregroundStyle(.tertiary)
+                    }
+                    .padding(.horizontal, 16).padding(.vertical, 4).frame(maxWidth: .infinity, minHeight: 44).contentShape(.rect)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(place.title)
+                .disabled(midi.connected == nil && place.needsKeyboard)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Color.card, in: .rect(cornerRadius: 16))
+    }
+}
+
+/// The page of a training, and at its top the others of its category to move to.
+struct CategoryPage: View {
+    @Environment(Player.self) private var player
+    @Environment(Statistics.self) private var statistics
+    @Environment(\.horizontalSizeClass) private var size
+    /// Those of the category.
+    let places: [Place]
+    let courses: Courses
+    @State var place: Place
+    /// The one whose page stands there. None on the way from one to another: the work of the one that is left has stopped before the next one begins.
+    @State private var open: Place?
+    /// Seconds of the training today, before its page opened.
+    @State private var before = 0.0
+    /// Of the page, and of the switch with all its names.
+    @State private var width = 0.0
+    @State private var wanted = 0.0
+
+    /// Where the switch stands: in the bar between its buttons, in a row of its own below it, or folded into a menu. One training alone has none.
+    private enum Kind { case none, bar, row, menu }
+    private var kind: Kind {
+        places.count < 2 ? .none : size == .compact || wanted > width - 32 ? .menu : wanted > width - 420 ? .row : .bar
+    }
+
+    var body: some View {
+        ZStack {
+            if let open { page(open) } else {
+                Color.paper.onAppear {
+                    if let subject = place.subject { before = statistics.today(subject) }
+                    // A file from another app opens the pieces again.
+                    Inbox.shared.isOpen = false
+                    open = place
+                }
+            }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .safeAreaInset(edge: .top, spacing: 0) {
+            Group {
+                switch kind {
+                case .bar: if let subject = place.subject { WorkMinutes(subject: subject, practice: nil, before: before) }
+                case .row: choice.padding(.bottom, 4)
+                case .none, .menu: EmptyView()
+                }
+            }
+            .frame(maxWidth: .infinity).background(Color.paper)
+        }
+        .background(alignment: .top) { choice.hidden().onGeometryChange(for: Double.self) { $0.size.width } action: { wanted = $0 } }
+        .onGeometryChange(for: Double.self) { $0.size.width } action: { width = $0 }
+        .background(Color.paper)
+        .onChange(of: place) { open = nil }
+        .toolbar {
+            ToolbarItem(placement: .principal) {
+                if kind == .bar { choice } else {
+                    VStack(spacing: 0) {
+                        if kind == .menu { menu } else { Text(place.title).font(.headline) }
+                        if let subject = place.subject { WorkMinutes(subject: subject, practice: nil, before: before) }
+                    }
+                    .lineLimit(1).minimumScaleFactor(0.7)
+                }
+            }
+        }
+    }
+
+    private var choice: some View {
+        Picker("Training", nil, selection: $place) { ForEach(places) { Text($0.title).tag($0) } }.pickerStyle(.segmented).labelsHidden().fixedSize()
+    }
+
+    private var menu: some View {
+        Menu {
+            Picker("Training", nil, selection: $place) { ForEach(places) { Text($0.title).tag($0) } }.pickerStyle(.inline).labelsHidden()
+        } label: {
+            HStack(spacing: 4) {
+                Text(place.title).font(.headline)
+                Image(systemName: "chevron.down").font(.footnote.bold())
+            }
+            .foregroundStyle(Color.primary)
+        }
+    }
+
+    @ViewBuilder private func page(_ place: Place) -> some View {
+        switch place {
+        case .training(.notes): EarTrainingView(player, statistics, courses.notes)
+        case .training(.byEar): QuizView(player, statistics, courses.byEar)
+        case .training(.theory): QuizView(player, statistics, courses.theory)
+        case .training(.chords): ChordTrainingView(player, statistics, courses.chords)
+        case .training(.harmony): HarmonyView(player, statistics, courses.harmony)
+        case .training(.leads): LeadView(player, statistics, courses.leads)
+        case .training(.keys): SightSetupView(player, statistics, courses.keys)
+        case .training(.rhythm): RhythmView(player, statistics, courses.rhythm)
+        case .training(.technique): TechniqueView(player, statistics, courses.technique)
+        case .training(.passages): PiecesView(player, statistics, courses.passages)
+        case .training(.solo): SoloView(player, statistics, courses.solo)
+        case .repertoire: RepertoireView(player: player, statistics: statistics, courses: courses)
+        }
+    }
+}

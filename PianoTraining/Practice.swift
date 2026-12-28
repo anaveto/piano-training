@@ -22,7 +22,7 @@ final class Practice {
         /// The share of right answers, and what has become firm or known.
         var share: Double?
         var learned: [String] = []
-        @MainActor var title: String { part.map { Area(subject: subject, part: $0) }.flatMap { $0.part.isEmpty || $0.name == subject.title ? nil : "\(subject.title): \($0.name)" } ?? subject.title }
+        @MainActor var title: String { part.map { Area(subject: subject, part: $0) }.flatMap { $0.name == subject.title ? nil : "\(subject.title): \($0.name)" } ?? subject.title }
     }
 
     enum Stage: Equatable { case card, training, done }
@@ -70,7 +70,7 @@ final class Practice {
         guard blocks.isEmpty else { return }
         write("start", strengths: strengths)
         // The app was closed by the system or replaced in the middle of a block: it goes on.
-        if let open = Self.open(), let subject = Subject(rawValue: open.subject), courses[subject] != nil, !without.contains(subject) {
+        if let open = Self.open(), let subject = Subject(rawValue: open.subject), let course = courses[subject], open.part.map(course.parts.contains) ?? true, !without.contains(subject) {
             blocks = [Block(id: 0, subject: subject, part: open.part, kind: open.isFree ? .free : open.isCheckUp ? .checkUp : .area, reason: "Goes on where it was broken off", seconds: open.seconds)]
             return write("choice", reason: "broken off before")
         }
@@ -253,7 +253,7 @@ final class Practice {
         write("begin")
     }
 
-    private func steps(_ course: Course) -> Int { course.items(.learning).reduce(course.items(.known).count * course.needed) { $0 + course[$1].steps } }
+    private func steps(_ course: Course) -> Int { course.items(.learning).reduce(course.items(.known).reduce(0) { $0 + course.needed($1) }) { $0 + course[$1].steps } }
 
     /// A sign of practice: the time since the last one counts for the block as it does for the day.
     func practise() {
