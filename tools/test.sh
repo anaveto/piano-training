@@ -25,7 +25,7 @@
 #                                        testFindingMistakes, testPerforming, testPerformingSteps, testWithOthers, testDelete, testRefuse, testFromBook,
 #                                        testEveryPageUpright, testEveryPageAcross, testCategories, testSplitScreen, testHomePage, testIdentify, testIdentifyPicture,
 #                                        testLearning, testReturn, testLookUp, testRepertoire, testTaste, testBookPages, testBooks, testBooksRenewed, testPhotoName,
-#                                        testPedal, testPrint
+#                                        testPedal, testPrint, testFingeringHands, testWhereAProgressionStops, testWhereLeapsStop
 #                                  writes TEST.log, TEST.piano.log and TEST.xcresult there
 set -u
 here="${0:A:h}"; out="$1"; mkdir -p "$out"

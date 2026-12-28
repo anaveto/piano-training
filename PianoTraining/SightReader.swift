@@ -298,9 +298,12 @@ final class SightReader {
     /// The exercise at hand whose speed is pushed, for the trial of a wall: not one hand alone, another touch, or music that is another one each time.
     var stands: (id: String, key: Int, tempo: Int)? {
         _ = current
-        guard phase != .stopped, settings.wall.isOn, let stood = turns[playing], runs.indices.contains(stood.run), let own = runs[stood.run].climbing, own.variation == nil || own.variation == "part",
-              course.subject == .passages || Drill(own.group).map({ ![.reach, .orders].contains($0.form) }) == true else { return nil }
-        return (own.group, stood.key, stood.tempo)
+        guard phase != .stopped, settings.wall.isOn, !course.isPlacing else { return nil }
+        if let chords = voiced[playing], settings.autoHarmony, chords.variation == nil, chords.exercise.progression.chords.count > 1 { return (Course.id(harmony: Harmony.group(chords.item)), 0, passages[playing].tempo) }
+        guard let stood = turns[playing], runs.indices.contains(stood.run) else { return nil }
+        if course.subject == .rhythm { return settings.autoRhythm ? (runs[stood.run].id, 0, stood.tempo) : nil }
+        guard let own = runs[stood.run].climbing, own.variation == nil || own.variation == "part" else { return nil }
+        return (own.group, course.subject == .technique && Drill(own.group)?.isDrawn == true ? Drill.marked : stood.key, stood.tempo)
     }
 
     func pause(judging: Bool = true) {
@@ -860,6 +863,12 @@ final class SightReader {
                     let isNew = pace.map { $0.climb.attempt != nil } ?? false
                     drill.seed = isNew ? seeds[item] ?? Int.random(in: 0..<1_000_000) : Int.random(in: 0..<1_000_000)
                     if isNew { seeds[item] = drill.seed }
+                }
+                // Four notes have another order in each new key, and keep it there for the day.
+                if drill.form == .orders, settings.autoTechnique, pace != nil {
+                    let number = seeds[item] ?? Int.random(in: 0..<48)
+                    seeds[item] = number
+                    (drill.order, drill.four) = (number % 24, number < 24 || drill.source.isChord ? [1, 2, 3, 4] : [1, 2, 3, 5])
                 }
                 drill = drill.fitted(in: key)
                 if variation == "part" { drill.cut = drill.around(Speeds.shared.spot(drill.group, key.rawValue)?.place ?? 0, in: key) }
@@ -1976,12 +1985,21 @@ final class SightReader {
             // For a wall each turn counts, also the clean ones, and those of a smaller part.
             if !passage.isBrokenOff, let climbing, climbing.variation == nil || climbing.variation == "part" {
                 let drill = played[answered - 1]?.drill, bars = part?.bars ?? []
-                // A part of a passage begins later in it, in bars of the same length.
-                let before = max(0, (part?.first ?? 0) - (Pieces.shared.find(climbing.group + ":heart")?.1.bars.lowerBound ?? 0)) * passage.piece.bar
-                let places = passage.isClean ? [] : passage.faulty.compactMap { fault -> (place: Int, hand: Int)? in
-                    (drill.map { $0.origin(at: fault.tick, fault.staff, in: passage.piece.key) } ?? (bars.isEmpty ? nil : (fault.tick + before) / Wall.grid)).map { ($0, fault.staff) }
+                if let drill, drill.isDrawn {
+                    let places = passage.isClean ? [] : passage.firstFaulty.compactMap { fault in drill.shape(at: fault.tick, fault.staff, in: passage.piece.key).map { (place: $0, hand: fault.staff) } }
+                    for mark in drill.marks(in: passage.piece.key) { Speeds.shared.tried(climbing.group, mark, at: stood.tempo, passage.isClean, places) }
+                } else {
+                    // A part of a passage begins later in it, in bars of the same length.
+                    let before = max(0, (part?.first ?? 0) - (Pieces.shared.find(climbing.group + ":heart")?.1.bars.lowerBound ?? 0)) * passage.piece.bar
+                    let places = passage.isClean ? [] : passage.faulty.compactMap { fault -> (place: Int, hand: Int)? in
+                        (drill.map { $0.origin(at: fault.tick, fault.staff, in: passage.piece.key) } ?? (bars.isEmpty ? nil : (fault.tick + before) / Wall.grid)).map { ($0, fault.staff) }
+                    }
+                    Speeds.shared.tried(climbing.group, stood.key, at: stood.tempo, passage.isClean, places)
                 }
-                Speeds.shared.tried(climbing.group, stood.key, at: stood.tempo, passage.isClean, places)
+            }
+            // In real pieces a rhythm is somewhere else each time: its wall is found in its own bars.
+            if !passage.isBrokenOff, !isDone, settings.autoRhythm, let beat, !beat.exercise.starts.isEmpty {
+                Speeds.shared.tried(id, stood.key, at: stood.tempo, passage.isClean, passage.isClean ? [] : passage.firstFaulty.map { (Rhythm.place($0.tick, beat.exercise.starts), $0.staff) })
             }
             if passage.isBrokenOff { turn = "stopped: \(passage.tempo) again" } else {
                 // The first time of all is no record.
@@ -2057,6 +2075,7 @@ final class SightReader {
         if let chords {
             report = reported(passage, "\(chords.exercise.progression.name ?? chords.exercise.progression.title) in \(chords.exercise.key.name)", share(score))
             log.notice("report \(self.report!, privacy: .public)")
+            if settings.autoHarmony, chords.variation == nil, !passage.isBrokenOff { course.tried(harmony: chords.item, at: passage.tempo, share: share(score), passage.firstFaulty.compactMap { fault in Harmony.place(chords.item, fault.tick, rounds: settings.harmony.rounds).map { ($0, fault.staff) } }) }
             if settings.autoHarmony, course.played(harmony: chords.item, chords.variation, share: share(score)) { report! += " · once more at \(passage.tempo)" }
             return
         }

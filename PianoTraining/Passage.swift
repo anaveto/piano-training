@@ -1116,6 +1116,14 @@ final class Passage {
         dues.filter { marks[$0.notes[0]] == .wrong || marks[$0.notes[0]] == .off }.map { (begin($0), $0.staff) } + mistakes.additional.map { (Int($0.tick), $0.staff) }
     }
 
+    /// Where that began, by the nearest note: what follows a slip in time is seldom another one. Of both hands where both went wrong.
+    var firstFaulty: [(tick: Int, staff: Int)] {
+        let all = faulty, starts = dues.map(begin)
+        guard let first = all.map(\.tick).min() else { return [] }
+        let tick = starts.min { abs($0 - first) < abs($1 - first) } ?? first
+        return [0, 1].filter { staff in all.contains { $0.staff == staff && ($0.tick == first || $0.tick == tick) } }.map { (tick, $0) }
+    }
+
     /// The end was not played, and up to there nothing was wrong: someone was called away.
     var isBrokenOff: Bool {
         let order = dues.sorted { $0.on < $1.on }

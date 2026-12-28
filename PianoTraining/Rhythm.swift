@@ -3,9 +3,15 @@ import Foundation
 // What Rhythm's exercises are made of, and what a session goes through. How they are written: RhythmWriter.swift.
 
 /// The tempo goes from one part of itself to another, evenly in time, as a runner slows down; after it it is the exercise's own again.
-struct Bend: Hashable {
+struct Bend: Codable, Hashable {
     let start: Int, end: Int, from: Double, to: Double
     private var change: Double { (to * to - from * from) / Double(end - start) }
+    /// What is left of it in a part of the music, counted from where that begins.
+    func part(_ ticks: Range<Int>) -> Bend? {
+        let first = max(start, ticks.lowerBound), last = min(end, ticks.upperBound)
+        func tempo(_ tick: Int) -> Double { (from * from + change * Double(tick - start)).squareRoot() }
+        return first < last ? Bend(start: first - ticks.lowerBound, end: last - ticks.lowerBound, from: tempo(first), to: tempo(last)) : nil
+    }
     /// How long the ticks from its start on last, in ticks at the tempo itself, and back.
     func time(_ ticks: Double) -> Double { change == 0 ? ticks / from : 2 * ((from * from + change * ticks).squareRoot() - from) / change }
     func ticks(_ time: Double) -> Double { from * time + change * time * time / 4 }

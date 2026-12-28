@@ -84,19 +84,21 @@ The app keeps the fastest clean tempo.
 
 A tempo is a limit, not too little practice, when four things hold:
 
-- in the last 7 turns, within 14 days, the fastest clean tempo rose by less than 3%;
-- on 5 of these days it went wrong at the same place;
+- in the last 7 turns the fastest clean tempo rose by less than 3%. A turn is a day on which it was played; how many days lie between two turns does not matter;
+- in 5 of these turns it went wrong at the same place;
 - up to 85% of that tempo at least 85 of 100 times were clean;
 - it is below 97% of the goal.
 
+A rhythm comes in other bars each time. Its place is one in the beat, such as "a quarter of a beat after the beat", or one stroke of a pattern. It has to be there in more of the failed tries than chance gives: with two places in 3 of 4, with four in 5 of 8. In a progression the place is the way from one chord to the next, and a try is clean when the share that was right lets the tempo rise. Leaps are others each time, too: their place is how far the hand goes, and distances a half step apart count as one. Of four notes in every order it is the step between two of the five places under the hand, there or back, such as from the third to the fourth; the turns in which that step came count. Both count in all keys together.
+
 Then the app plays no guess, but tries it out:
 
-1. Each group of notes comes by itself, up to the first note of the next one, at 115% of the limit, twice at most. Where one or two groups fail, it is that place; if both hands play there, each comes alone, too. Where none fails, it is the way from one group to the next. Where more fail, no place is slower than the rest, and all goes on as before.
+1. Each group of notes comes by itself, up to the first note of the next one, at 115% of the limit, twice at most. Where one or two groups fail, it is that place; if both hands play there, each comes alone, too. Where none fails, it is the way from one group to the next. Where more fail, no place is slower than the rest: then one thing is changed in all of it. The groups of a rhythm go to the next strong beat; many have the same place in them, and it stops there when two of three faults are at it. The same holds for leaps, each by itself, and for four notes, which have another order in each group. Of a progression each change of chords is one group.
 2. The app names what stands there, such as a leap or the thumb going under, and shows another movement or other fingers for it.
 3. Both ways are played in turns at 60, 100 and 115% of the limit, three times each. The new way stays when it was clean at least three times more.
 4. On the next days the place comes by itself, until it was clean at 115% on two days. The whole stays at 85% of the limit meanwhile. After that it gets faster again.
 
-After two changes that did not help it rests for 14 days. If it still stops there, it is one for a teacher who watches. The app hears the result, not the movement: it never says why something stops.
+After two changes that did not help it is left out for 14 turns: 14 days for a player who has it every day, 42 days for one who has it every third day. If it still stops there, the next change comes, and a rest after each one, until none is left: what else stands at the place, groups that go to the beat, the arm behind the finger, fingers without stretching. After that it comes once in seven turns, and when it stops again, a new trial looks for the place. What is changed in all of it goes the same way, with a rest after each change. The app hears the result, not the movement: it never says why something stops.
 
 ## Fingering
 
