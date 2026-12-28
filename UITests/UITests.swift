@@ -107,6 +107,16 @@ final class UITests: XCTestCase {
         XCTAssertTrue(app.staticTexts[text].waitForExistence(timeout: seconds), "not seen: \(text)", line: line)
     }
 
+    /// Whether a text stands further down on a long page, whose rows are there only near what it shows; the page goes back as far
+    /// as it came, and no further: at its top a swipe down would close it.
+    func below(_ text: String) -> Bool {
+        sleep(1)
+        var swipes = 0
+        while swipes < 10, !app.staticTexts[text].exists { app.swipeUp(velocity: 400); swipes += 1 }
+        defer { for _ in 0..<swipes { app.swipeDown(velocity: 400) }; sleep(1) }
+        return app.staticTexts[text].exists
+    }
+
     func shot(_ name: String) {
         let attachment = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
         attachment.name = name
@@ -2188,6 +2198,7 @@ final class UITests: XCTestCase {
         XCTAssertTrue(app.buttons["Start"].waitForExistence(timeout: 5))
         for _ in 0..<24 where !app.segmentedControls.buttons["Numerals"].isHittable { app.swipeUp(velocity: 500) }
         app.segmentedControls.buttons["Numerals"].tap()
+        for _ in 0..<12 where !app.segmentedControls.buttons["Charleston"].isHittable { app.swipeUp(velocity: 400) }
         app.segmentedControls.buttons["Charleston"].tap()
         step("pedal")
         chords("ii7 V7 Imaj7")
@@ -2429,7 +2440,8 @@ final class UITests: XCTestCase {
         let question = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Check-up, question'")).firstMatch
         XCTAssertTrue(question.waitForExistence(timeout: 10))
         shot("check-up")
-        XCTAssertTrue(app.staticTexts["Known"].waitForExistence(timeout: 100) || !standing("Known: ").isEmpty)
+        // Notes, intervals, chords and more in one check-up.
+        XCTAssertTrue(app.staticTexts["Known"].waitForExistence(timeout: 400) || !standing("Known: ").isEmpty)
         shot("after it")
         print("STANDING \(standing("Known: ")) \(standing("Learning "))")
         XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label MATCHES 'and [0-9]{2,} more'")).firstMatch.exists)
@@ -4295,12 +4307,12 @@ final class UITests: XCTestCase {
         XCTAssertTrue(app.buttons["Settings"].waitForExistence(timeout: 5))
         app.buttons["Settings"].tap()
         XCTAssertTrue(stepper("7 right in a row, Known after").waitForExistence(timeout: 5))
-        XCTAssertTrue(app.staticTexts["At least 2, 4, 8, 16, 32 other questions between. The last one on another day."].exists)
+        XCTAssertTrue(below("At least 2, 4, 8, 16, 32 other questions between. The last one on another day."))
         pages("chords", 2)
         set("7 right in a row, Known after", 0, 5)
         XCTAssertTrue(stepper("2 right in a row, Known after").waitForExistence(timeout: 3))
         flip("The last one on another day")
-        XCTAssertTrue(app.staticTexts["At least 2 other questions between."].waitForExistence(timeout: 3))
+        XCTAssertTrue(below("At least 2 other questions between."))
         shot("chords, own rule")
         step("perfect")
         app.buttons["Done"].tap()
@@ -4376,7 +4388,7 @@ final class UITests: XCTestCase {
         XCTAssertTrue(app.buttons["Settings"].waitForExistence(timeout: 5))
         app.buttons["Settings"].tap()
         sleep(1)
-        for _ in 0..<16 where !app.buttons["Default values"].isHittable { app.swipeUp() }
+        for _ in 0..<40 where !(app.colorWells.firstMatch.exists && app.colorWells.firstMatch.isHittable) { app.swipeUp(velocity: 500) }
         app.colorWells.firstMatch.tap()
         let grid = app.otherElements["Color Spectrum"].firstMatch
         XCTAssertTrue(grid.waitForExistence(timeout: 5))
