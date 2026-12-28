@@ -876,6 +876,7 @@ struct CourseView: View {
 
     @ViewBuilder private var known: some View {
         fact("Known", course.standing)
+        if course.subject == .chords { fact("Reads the symbols of tunes", "up to level \(course.settings.symbolLevel(of: course.items(.known)))") }
         fact("Due today", "\(course.due.count)")
     }
 

@@ -2873,6 +2873,26 @@ final class UITests: XCTestCase {
         shot("the tempo")
     }
 
+    /// The menu "Period" of the repertoire: two of them chosen.
+    func testPeriod() throws {
+        try XCTSkipUnless(app.buttons["Repertoire"].waitForExistence(timeout: 5), "this copy of the app has no list of pieces")
+        app.buttons["Repertoire"].tap()
+        XCTAssertTrue(title("Next pieces").waitForExistence(timeout: 20))
+        try period()
+    }
+
+    func period() throws {
+        let menu = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Period' OR label == 'All'")).firstMatch
+        scroll(to: menu)
+        menu.tap()
+        XCTAssertTrue(app.buttons["Baroque"].waitForExistence(timeout: 5))
+        shot("periods")
+        for name in ["Baroque", "Romantic"] { XCTAssertTrue(app.buttons[name].firstMatch.isEnabled, "\(name) can be chosen"); app.buttons[name].firstMatch.tap() }
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.05, dy: 0.14)).tap()
+        XCTAssertTrue(any("Baroque, Romantic").waitForExistence(timeout: 5))
+        shot("two periods")
+    }
+
     /// The page of the repertoire, without a keyboard: search with slips, the own list, next pieces, a piece, its files.
     func testRepertoire() throws {
         try XCTSkipUnless(app.buttons["Repertoire"].waitForExistence(timeout: 5), "this copy of the app has no list of pieces")
