@@ -68,27 +68,25 @@ struct Courses {
     }
 }
 
-/// The trainings that belong together, as the home screen shows them.
-enum HomeGroup: String {
-    case reading = "Reading", ear = "Ear", harmony = "Harmony", technique = "Technique", pieces = "Pieces", improvisation = "Improvisation"
+/// The trainings that belong together: each stands in the column of its group, under its name.
+enum HomeGroup: String, CaseIterable {
+    case reading = "Reading", ear = "Ear", harmony = "Harmony", playing = "Playing"
 
     var subjects: [Subject] {
         switch self {
         case .reading: [.keys, .transposing, .rhythm]
         case .ear: [.notes, .byEar]
         case .harmony: [.chords, .harmony, .leads, .theory]
-        case .technique: [.technique]
-        case .pieces: [.passages]
-        case .improvisation: [.solo]
+        case .playing: [.technique, .passages, .solo]
         }
     }
 
     func trainings(_ shown: [Subject]) -> [Subject] { subjects.filter(shown.contains) }
 
-    /// Without those that have nothing to show.
-    static func rows(_ wide: Bool, _ shown: [Subject]) -> [[HomeGroup]] {
-        let rows: [[HomeGroup]] = wide ? [[.reading, .ear, .technique], [.harmony, .pieces, .improvisation]] : [[.reading, .ear], [.harmony], [.technique, .pieces, .improvisation]]
-        return rows.map { $0.filter { !$0.trainings(shown).isEmpty } }.filter { !$0.isEmpty }
+    /// As many beside each other as the width has room for; without those that have nothing to show.
+    static func rows(_ shown: [Subject], beside count: Int) -> [[HomeGroup]] {
+        let all = allCases.filter { !$0.trainings(shown).isEmpty }
+        return stride(from: 0, to: all.count, by: count).map { Array(all[$0..<min($0 + count, all.count)]) }
     }
 }
 
@@ -102,52 +100,44 @@ struct HomeView: View {
     /// Pieces open by themselves for a file from another app.
     @State private var opensPieces = false
     @State private var settings = Settings.load()
-    /// So much the upright page is higher than the screen with the week at its full height.
-    @State private var excess: CGFloat = 0
+    @Environment(\.dynamicTypeSize) private var type
 
     var body: some View {
         NavigationStack {
             GeometryReader { area in
-                let wide = area.size.width > area.size.height, gap: CGFloat = wide ? 12 : 20
-                let columns = wide ? AnyLayout(HStackLayout(alignment: .top, spacing: 20)) : AnyLayout(VStackLayout(spacing: gap))
-                // It fills the screen; what is more than that is scrolled to.
+                let width = area.size.width, isLow = width > area.size.height
+                // Four groups beside each other, two in a narrow window or with large text.
+                let count = type.isAccessibilitySize ? (width < 700 ? 1 : 2) : width < 360 ? 1 : width < 700 ? 2 : 4
                 ScrollView {
-                    VStack(spacing: gap) {
-                        columns {
-                            VStack(spacing: gap) {
-                                state
-                                practice
-                                notices
-                                TodayView(subjects: shown, isLow: wide)
-                                AttentionView(courses: courses, settings: settings, isLow: wide)
-                            }
-                            WeekView(wrong: settings.color(.wrong), courses: courses, subjects: shown).frame(maxHeight: wide ? .infinity : max(300, 480 - excess))
-                        }
-                        if !wide { Spacer(minLength: 0) }
-                        // As many beside each other as a row of areas has trainings.
-                        ForEach(HomeGroup.rows(wide, shown), id: \.self) { row in
-                            let count = CGFloat(row.map { $0.trainings(shown).count }.reduce(0, +)), apart: CGFloat = 36, width = (area.size.width - 48 - 16 * (count - CGFloat(row.count)) - apart * CGFloat(row.count - 1)) / count
-                            HStack(alignment: .bottom, spacing: apart) {
-                                ForEach(row, id: \.self) { own in
-                                    VStack(alignment: .leading, spacing: wide ? 4 : 8) {
-                                        if own.subjects.count > 1 { Text(own.rawValue).font(.headline).foregroundStyle(.secondary).padding(.leading, 6) }
-                                        HStack(spacing: 16) { ForEach(own.trainings(shown)) { button($0, wide).frame(width: max(0, width)) } }
+                    VStack(spacing: isLow ? 14 : 20) {
+                        if midi.connected == nil { state }
+                        practice
+                        notices
+                        ForEach(HomeGroup.rows(shown, beside: count), id: \.self) { row in
+                            HStack(alignment: .top, spacing: 16) {
+                                ForEach(row, id: \.self) { group in
+                                    VStack(alignment: .leading, spacing: 10) {
+                                        Text(group.rawValue).font(.headline).foregroundStyle(.secondary).padding(.leading, 6).accessibilityAddTraits(.isHeader)
+                                        ForEach(group.trainings(shown)) { button($0, width < 800 ? .title3 : .title2, isLow) }
                                     }
+                                    .frame(maxWidth: .infinity)
                                 }
+                                // A group that stands alone in the last row is as wide as the others.
+                                ForEach(row.count..<max(count, row.count), id: \.self) { _ in Color.clear.frame(maxWidth: .infinity, maxHeight: 1) }
                             }
                         }
-                        .frame(maxWidth: .infinity)
+                        numbers(isWide: width >= 1000 && !type.isAccessibilitySize)
                     }
-                    .padding(.horizontal, 24).padding(.vertical, wide ? 8 : 24)
-                    .frame(minHeight: area.size.height)
-                    .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height in
-                        if !wide, height > area.size.height + 1 { excess = min(180, excess + height - area.size.height) }
-                    }
+                    .padding(.horizontal, 24).padding(.vertical, isLow ? 8 : 16)
                 }
                 .scrollBounceBehavior(.basedOnSize)
             }
             .background(Color.paper)
-            .toolbar { AboutButton(nil, settings); SettingsButton(shows: $showsSettings) }
+            .toolbar {
+                // What is as it should be needs no more than this.
+                if let keyboard = midi.connected { ToolbarItem(placement: .topBarLeading) { KeyboardRow(keyboard: keyboard).fixedSize() } }
+                ToolbarItemGroup(placement: .topBarTrailing) { AboutButton(nil, settings); SettingsButton(shows: $showsSettings) }
+            }
             .sheet(isPresented: $showsSettings, onDismiss: { settings = .load() }) { HomeSettings(courses: courses) }
             .onAppear {
                 midi.scan(true)
@@ -164,6 +154,30 @@ struct HomeView: View {
         }
     }
 
+    /// The numbers take little room until they are opened; what was opened stays so.
+    @ViewBuilder private func numbers(isWide: Bool) -> some View {
+        let today = TodayView(subjects: shown, isOpen: opened("today")), weakest = WeakestView(courses: courses, settings: settings, isOpen: opened("weakest"))
+        let week = WeekView(wrong: settings.color(.wrong), courses: courses, subjects: shown, isOpen: opened("week"))
+        if isWide {
+            HStack(alignment: .top, spacing: 16) {
+                VStack(spacing: 14) { today; weakest }
+                week
+            }
+        } else {
+            VStack(spacing: 14) { today; weakest; week }
+        }
+    }
+
+    private func opened(_ card: String) -> Binding<Bool> {
+        Binding { settings.homeOpen.contains(card) } set: { isOpen in
+            // Another page may have changed the settings since.
+            var now = Settings.load()
+            if isOpen { now.homeOpen.insert(card) } else { now.homeOpen.remove(card) }
+            now.save()
+            withAnimation(now.moving) { settings = now }
+        }
+    }
+
     /// One tap, and the app leads through everything; below it what it begins with, and why.
     private var practice: some View {
         let chosen = courses.all(settings), first = Practice.needed(chosen)
@@ -172,6 +186,7 @@ struct HomeView: View {
                 Text("Automatic practice").font(.title.bold())
                 if let first { Text("\(first.title). \(first.reason)").font(.title3).lineLimit(2).minimumScaleFactor(0.7) }
             }
+            .multilineTextAlignment(.center)
             .frame(maxWidth: .infinity).padding(.vertical, 8)
         }
         .buttonStyle(.main)
@@ -227,11 +242,11 @@ struct HomeView: View {
         }
     }
 
-    private func button(_ subject: Subject, _ isLow: Bool) -> some View {
+    private func button(_ subject: Subject, _ font: Font, _ isLow: Bool) -> some View {
         NavigationLink { training(subject) } label: {
-            Text(subject.title).font(.title).lineLimit(1).minimumScaleFactor(0.6).frame(maxWidth: .infinity, minHeight: 36).padding(.vertical, isLow ? 4 : 8)
+            Text(subject.title).font(font).lineLimit(type.isAccessibilitySize ? 2 : 1).minimumScaleFactor(0.7).frame(maxWidth: .infinity, minHeight: isLow ? 36 : 44)
         }
-        .buttonStyle(.main)
+        .buttonStyle(MainButton(side: 8))
         // A piece can be photographed, changed and listened to without a keyboard.
         .disabled(midi.connected == nil && subject != .passages)
     }
@@ -288,6 +303,8 @@ struct HomeSettings: View {
                     }
                     .accessibilityLabel("Automatic practice")
                     NavigationLink("Home screen and daily targets") { HomeChoice(settings: $settings) }
+                    Seconds(title: "Animations", value: $settings.motion, least: 0, most: 1,
+                            about: "How long parts of a page take to open, close or move. 0: at once. The scroll of the music has its own setting, behind the gear of each training.")
                 }
                 Section {
                     Picker("Sound", selection: $player.output) {
@@ -331,7 +348,7 @@ struct HomeSettings: View {
                         (settings.clean, settings.tries, settings.goalDays, settings.partTurns, settings.stuckTurns, settings.stuckDays) = (first.clean, first.tries, first.goalDays, first.partTurns, first.stuckTurns, first.stuckDays)
                         (settings.technique.most, settings.rhythm.most) = (first.technique.most, first.rhythm.most)
                         UserDefaults.standard.removeObject(forKey: "checkUp")
-                        settings.hidden = []
+                        (settings.hidden, settings.homeOpen, settings.motion) = ([], [], first.motion)
                         UserDefaults.standard.removeObject(forKey: "dayBegins")
                         (statistics.targets, statistics.idle) = ([:], 30)
                         (player.output, player.velocity, player.fading) = (.separate, 49, 20)
@@ -379,11 +396,12 @@ struct HomeChoice: View {
                 ForEach(Subject.there) { subject in
                     Number(subject.title, minutes(subject), 0...240, step: 5) { $0 == 0 ? "no target" : "\($0) minutes a day" }
                 }
-                Number("Time without a key counts up to", $statistics.idle, 5...300, step: 5) { "\($0) s" }
+                Number("Time without a key counts up to", $statistics.idle, 5...300, step: 5,
+                       about: "While a question waits for you, so many seconds without a key still count as practice. A longer wait does not count at all.") { "\($0) s" }
             } header: {
                 Text("Daily targets")
             } footer: {
-                Text("A longer pause does not count as practice time.")
+                Text("Count-offs count as practice. Time in which you paused does not.")
             }
         }
         .font(.title3)
@@ -987,7 +1005,7 @@ struct Seconds: View {
         LabeledContent {
             Stepper("\(value.formatted(.number.precision(.fractionLength(1)))) s",
                     value: Binding(get: { value }, set: { value = ($0 * 10).rounded() / 10 }), in: least...most, step: 0.1)
-            .fixedSize()
+            .fixedSize().accessibilityLabel(title)
         } label: {
             Text(title)
             if let about { Text(about).font(.callout).foregroundStyle(.secondary) }

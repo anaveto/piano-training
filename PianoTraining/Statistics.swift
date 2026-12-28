@@ -256,3 +256,11 @@ func spoken(_ seconds: Double) -> String {
     if minutes == 0 { return seconds > 0 ? "< 1 min" : "0 min" }
     return minutes < 60 ? "\(minutes) min" : minutes % 60 == 0 ? "\(minutes / 60) h" : "\(minutes / 60) h \(minutes % 60) min"
 }
+
+extension Settings {
+    /// Before a new exercise of this training; off where reading is what is trained.
+    subscript(practice subject: Subject) -> PracticeRound {
+        get { switch subject { case .rhythm: rhythm.practice; case .technique: technique.practice; case .passages: playing.practice; case .harmony: harmony.practice; default: .off } }
+        set { switch subject { case .rhythm: rhythm.practice = newValue; case .technique: technique.practice = newValue; case .passages: playing.practice = newValue; case .harmony: harmony.practice = newValue; default: break } }
+    }
+}

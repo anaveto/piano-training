@@ -47,12 +47,13 @@ extension Subject {
 
 /// The buttons that begin something.
 struct MainButton: ButtonStyle {
+    var side: CGFloat = 16
     @Environment(\.isEnabled) private var isEnabled
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .foregroundStyle(Color.primary.opacity(isEnabled ? 1 : 0.35))
-            .padding(.horizontal, 16).padding(.vertical, 8)
+            .padding(.horizontal, side).padding(.vertical, 8)
             .background(isEnabled ? Color.button : Color.track.opacity(0.6), in: .rect(cornerRadius: 16))
             .opacity(configuration.isPressed ? 0.6 : 1)
     }
