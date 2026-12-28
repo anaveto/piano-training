@@ -866,6 +866,8 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
 @MainActor final class First {
     let reader: SightReader, sound: Player, hand: Hand, practice: Practice, home: URL
     var odd: [String] = [], said: [Int: String] = [:], misses = 0, every = 0, signs = 0, second = 0.0, page: [Passage] = []
+    /// The turn of a progression was over before all its tries: at the slowest tempo two exercises fill it.
+    var isOut = false
     /// Rows that took the place of another one, since a new key did not go as was thought: so many seconds there were to read each.
     var taken: [Double] = []
     /// After each exercise: the tempo of the next one like it that is not on the page. Of a climb it is found while it stands there; a progression takes it when it is written.
@@ -1083,6 +1085,7 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
         guard let one = reader.passages.indices.first(where: { !reader.passages[$0].isBefore }) else { run.odd.append("nothing to play"); return ([], [], run) }
         func same() -> [Int] { reader.passages.indices.filter { $0 < reader.answered && !reader.passages[$0].isBefore && run.unit($0) == run.unit(one) && (subject == .harmony || reader.passages[$0].piece.key == reader.passages[one].piece.key) } }
         var next = 0
+        let began = Clock.now
         run.go {
             guard reader.answered != next else { return reader.phase == .stopped }
             next = reader.answered
@@ -1093,6 +1096,7 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
         if practices != 1 || one != 1 { run.odd.append("\(practices) practice rounds, the first graded one is \(one)") }
         // Of a progression: at which tempo the first one stood, and where each took it.
         let tempos = subject == .harmony ? Array(([beats(reader.passages[one])] + same().compactMap { run.next[$0] }).prefix(count)) : same().map { beats(reader.passages[$0]) }, climbs = same().compactMap { reader.turns[$0]?.tempo }
+        run.isOut = subject == .harmony && reader.phase == .stopped && Clock.now - began >= 240
         reader.stop()
         return (tempos, climbs, run)
     }
@@ -1118,13 +1122,13 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
             let start = clean.tempos.first ?? 0
             tell("\(name), all clean", clean, (subject == .harmony || subject == .rhythm ? start == tempo : start <= tempo) && (start == tempo || clean.climbs[0] == Speeds.shared.climbs.values.first?.most) && (clean.tempos.count < 2 || clean.tempos[1] > start))
             let last = play(subject, settings, misses: tries - 1, count: tries + 1)
-            tell("\(name), only the last try clean", last, last.tempos.prefix(tries).allSatisfy { $0 == start } && (last.tempos.count == tries || last.tempos[tries] > start))
+            tell("\(name), only the last try clean", last, last.tempos.prefix(tries).allSatisfy { $0 == start } && (last.tempos.count > tries ? last.tempos[tries] > start : last.tempos.count == tries || last.run.isOut))
             let none = play(subject, settings, misses: tries, count: tries + 1), after = none.tempos.dropFirst(tries).first
-            tell("\(name), each try missed", none, none.tempos.count >= tries && none.tempos.prefix(tries).allSatisfy { $0 == start } && after.map { $0 < start || none.climbs.first == Climb.slowest || start == 20 } ?? (none.climbs.first == Climb.slowest))
+            tell("\(name), each try missed", none, (none.tempos.count >= tries || none.run.isOut) && none.tempos.prefix(tries).allSatisfy { $0 == start } && after.map { $0 < start || none.climbs.first == Climb.slowest || start == 20 } ?? (none.climbs.first == Climb.slowest || none.run.isOut))
         } } }
         // Down to the slowest that there is, and no farther.
         let never = play(subject, first, misses: .max, count: 60)
-        tell("\(subject.rawValue), never clean", never, never.tempos.count > 5 && zip(never.tempos, never.tempos.dropFirst()).allSatisfy { $1 <= $0 } && (subject == .harmony ? never.tempos.last! == 20 : never.climbs.last! == Climb.slowest))
+        tell("\(subject.rawValue), never clean", never, never.tempos.count > 5 && zip(never.tempos, never.tempos.dropFirst()).allSatisfy { $1 <= $0 } && (subject == .harmony ? never.tempos.last! == 20 || never.run.isOut : never.climbs.last! == Climb.slowest))
     }
 
     // One key and all fifteen: one practice round, and each key has its own two tries. All keys a day: until three keys have failed and fewer were clean. As it goes: until the first one
