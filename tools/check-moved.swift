@@ -121,9 +121,9 @@ func items(_ file: URL) -> [String: Plain] { json(file)["items"] as? [String: Pl
            && plain.practiceWithoutAreas.isEmpty)
     expect("settings: single areas that are off stay off", read(["practiceWithoutAreas": ["byEar.interval", "byEar.melody", "theory.scale"]]).practiceWithoutAreas == ["notes.interval", "byEar.melody", "theory.scale"])
     let noEar = read(["practiceWithout": ["byEar"]]), noNotes = read(["practiceWithout": ["notes", "keys"]]), none = read(["practiceWithout": ["notes", "byEar"]])
-    expect("settings: Playing by ear left out of the practice: its questions stay out", noEar.practiceWithout == ["byEar"] && noEar.practiceWithoutAreas == areas)
+    expect("settings: Playing by ear left out of the practice: its questions stay out, Transposing by ear too", noEar.practiceWithout == ["byEar", "shift"] && noEar.practiceWithoutAreas == areas)
     expect("settings: single notes left out: they stay out, the others come", noNotes.practiceWithout == ["keys"] && noNotes.practiceWithoutAreas == ["notes"])
-    expect("settings: both left out: both stay out", none.practiceWithout == ["notes", "byEar"])
+    expect("settings: both left out: both stay out", none.practiceWithout == ["notes", "byEar", "shift"])
     var practice = noNotes; practice.leavesAreas = true
     let only = Course(.notes, practice, root.appending(path: "only")); practice = noEar; practice.leavesAreas = true; let alone = Course(.notes, practice, root.appending(path: "alone"))
     expect("then the practice has the others alone, or single notes alone", only.path.allSatisfy(isShort) && !only.path.isEmpty && alone.path.allSatisfy { !isShort($0) } && !alone.path.isEmpty)
