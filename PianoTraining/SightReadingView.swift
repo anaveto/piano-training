@@ -267,7 +267,8 @@ struct SightReadingView: View {
             reader.onEnd = { practice?.finish(share: reader.accuracy) }
         }
         .safeAreaInset(edge: .top, spacing: 0) {
-            if settings.showsTask, part == nil, reader.phase != .stopped { TaskLine(guide: reader.guide).padding(.horizontal, 20).frame(height: 40).background(Color.paper) }
+            // Its place stays at the end, when there is nothing to do any more: the music does not move.
+            if settings.showsTask, part == nil { ZStack { TaskLine(guide: reader.guide) }.padding(.horizontal, 20).frame(maxWidth: .infinity, minHeight: 40, maxHeight: 40).background(Color.paper) }
         }
         .safeAreaInset(edge: .bottom) { Foot(reader: reader) }
         .work(reader, settings, waiting: waiting, practice: practice, repeats: part != nil) { waits in
