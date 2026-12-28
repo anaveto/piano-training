@@ -5246,10 +5246,10 @@ final class UITests: XCTestCase {
         app.navigationBars.buttons.firstMatch.tap()
         XCTAssertTrue(app.buttons["Start"].waitForExistence(timeout: 5))
         shot("after the session")
+        for _ in 0..<12 where !(stepper("1 in a row").exists && stepper("1 in a row").isHittable) { app.swipeUp(velocity: 400) }
         stepper("1 in a row").buttons.element(boundBy: 1).tap()
         XCTAssertTrue(stepper("2 in a row").waitForExistence(timeout: 3))
-        app.swipeDown()
-        app.swipeDown()
+        for _ in 0..<5 { app.swipeDown(velocity: .fast) }
         XCTAssertEqual(standing("Learning ").map { String($0.suffix(6)) }, ["0 of 4", "0 of 4"])
         shot("after the session, top")
         step("pedal")
