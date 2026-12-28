@@ -161,7 +161,7 @@ final class SideBySide {
 
     func hear(_ who: Who?) { if case .pianist(let id) = who { heard.insert(id) } }
 
-    enum Step: Equatable { case playFirst, hear(String), imitate(String), look(String), next(String), ownWay }
+    enum Step: Equatable { case playFirst, hear(String), imitate(String), look(String), ownWay }
     /// What comes next: first the user's own way, then one pianist after the other, at last the own way again.
     var step: Step {
         guard let now = performance(second) ?? performances.first else { return .ownWay }
@@ -173,5 +173,10 @@ final class SideBySide {
     /// When a pianist was heard for the first time here.
     @ObservationIgnored private(set) var since: [String: Date] = [:]
     func began(_ who: Who?) { if case .pianist(let id) = who, since[id] == nil { since[id] = .now }; hear(who) }
+    /// The tune after this one, of a recording without a score.
+    func nextTune(_ store: Performances = .shared) -> Performance? {
+        guard sheet == nil, let style = performances[0].style, let all = store.tunes[style], let place = all.firstIndex(of: title), place + 1 < all.count else { return nil }
+        return store.solos[Performances.tune(style, all[place + 1])]?.first
+    }
     var following: Performance? { sheet == nil ? tune.firstIndex { .pianist($0.id) == second }.flatMap { $0 + 1 < tune.count ? tune[$0 + 1] : nil } : performance(second).flatMap { performances.firstIndex(of: $0) }.flatMap { $0 + 1 < performances.count ? performances[$0 + 1] : nil } }
 }

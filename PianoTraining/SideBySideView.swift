@@ -132,10 +132,9 @@ struct SideBySideView: View {
         if page.isLost { return "These notes are not found in the piece. Play at least one or two bars of it." }
         switch page.step {
         case .playFirst: return "Play the piece or a passage in your own way first, before you hear anybody."
-        case .hear(let name): return "Watch \(name) now. Listen for one thing at a time: first the loudness, then where the time goes."
+        case .hear(let name): return "\(page.performance(page.second)?.video == nil ? "Hear" : "Watch") \(name) now. Listen for one thing at a time: first the loudness, then where the time goes."
         case .imitate(let name): return "Play the same passage as \(name) does. It is compared by itself when you stop."
         case .look: return page.differences.isEmpty ? "No place differs by more than two pianists usually do." : "These places differ most. Hear both, and play again if you like."
-        case .next(let name): return "Next: \(name)"
         case .ownWay: return "Now play it in your own way again, with nobody in the ear."
         }
     }
@@ -143,6 +142,7 @@ struct SideBySideView: View {
     private var forward: some View {
         HStack(spacing: 14) {
             if let one = page.following { Button("Next: \(one.player)", systemImage: "arrow.right") { choose(one) }.buttonStyle(.main) }
+            if let tune = page.nextTune() { Button("Next piece: \(tune.piece)", systemImage: "arrow.right") { hush(); if let new = SideBySide(tune) { page = new; show() } }.buttonStyle(.bordered) }
             if let id = Performances.shared.next(after: page.id.hasPrefix("repertoire-") ? String(page.id.dropFirst("repertoire-".count)) : page.id), let (entry, shelf) = Performances.score(id) {
                 if page.following == nil { Button("Next piece: \(entry.title)", systemImage: "arrow.right") { go(entry, shelf) }.buttonStyle(.main) } else { Button("Next piece: \(entry.title)") { go(entry, shelf) }.buttonStyle(.bordered) }
             }
