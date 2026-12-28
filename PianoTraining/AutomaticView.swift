@@ -157,7 +157,7 @@ private struct SessionView: View {
             .onPedal { if midi.connected != nil { practice.begin(started: true) } }
             .onAppear { if practice.wantsBreak, !waits { midi.onKey = { _, down, _, _ in if down { practice.begin() } } } }
             .task(id: midi.connected != nil && scenePhase == .active) {
-                guard !practice.wantsBreak, midi.connected != nil, scenePhase == .active, (try? await Task.sleep(for: .seconds(practice.settings.practiceCard))) != nil else { return }
+                guard !practice.wantsBreak, midi.connected != nil, scenePhase == .active, (try? await pause(Double(practice.settings.practiceCard))) != nil else { return }
                 practice.begin()
             }
         }

@@ -168,6 +168,10 @@ struct WorkPage: ViewModifier {
             start(!running)
             // There is nothing to play.
             if engine.isAtEnd { practice?.finish(share: nil, isEmpty: true) }
+        } else if isEmpty, isReady, !isAway {
+            // Nothing is chosen any more: the question that stood open goes.
+            start(false)
+            engine.hold()
         } else if ran {
             log.notice("work on \(name, privacy: .public) is held\(isAway ? ": keyboard or app away" : isOn ? ": another page" : "", privacy: .public)")
             engine.hold()
