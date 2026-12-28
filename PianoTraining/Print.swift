@@ -1108,8 +1108,11 @@ extension Pieces {
 
     /// A piece from before the app kept all signs of a page gets them from its file, where its notes are still those of the file.
     func complete(_ id: String) {
-        guard var piece = self[id], piece.sheet.notesAlone.bars == piece.sheet.bars, let own = source(of: id).flatMap({ try? Sheet(file: $0) })?.fitted, own.notesAlone.bars == piece.sheet.cleared.bars, own.bars != piece.sheet.bars else { return }
-        piece.sheet.bars = own.bars
+        guard var piece = self[id], piece.isMended != true || piece.sheet.notesAlone.bars == piece.sheet.bars, let own = source(of: id).flatMap({ try? Sheet(file: $0) })?.fitted else { return }
+        let isAlone = piece.sheet.notesAlone.bars == piece.sheet.bars && own.notesAlone.bars == piece.sheet.cleared.bars
+        guard piece.isMended != true || isAlone && own.bars != piece.sheet.bars else { return }
+        if isAlone || own.usuallyFingered.bars == piece.sheet.cleared.bars { piece.sheet.bars = own.bars }
+        piece.isMended = true
         save(piece)
     }
 
