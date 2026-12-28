@@ -44,7 +44,11 @@ final class Library {
     private(set) var styles: [String: [Int]] = [:]
     private var files: [Data] = [], levels: [UInt8] = []
     private var texts: [Int: [Substring]] = [:]
-    private(set) lazy var engraver = Bundle.main.url(forResource: "data", withExtension: nil).flatMap(Engraver.init)
+    private(set) lazy var engraver = {
+        let fonts = Bundle.main.url(forResource: "data", withExtension: nil), engraver = fonts.flatMap(Engraver.init)
+        if engraver == nil { log.error("no engraver: \(fonts == nil ? "its folder is not in the app" : "it does not begin", privacy: .public)") }
+        return engraver
+    }()
 
     /// `folder`: the app's own files.
     init(_ files: [URL] = (Bundle.main.urls(forResourcesWithExtension: "scores", subdirectory: nil) ?? []).sorted { $0.lastPathComponent < $1.lastPathComponent }) {

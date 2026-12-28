@@ -190,7 +190,7 @@ struct SoloStage: View {
                     // Each as high as the highest, so that one stands there alone.
                     let room = Color.clear.aspectRatio(SheetLine.width / Double(plate.engraving.piece.lines.map(\.height).max() ?? 1), contentMode: .fit)
                     // What is played from memory is not there then; its room stays.
-                    if isHidden { room.frame(maxWidth: 760, maxHeight: 240) } else { room.overlay { Lines(top: number, end: plate.engraving.lines.count, seconds: settings.scroll) { number in room.overlay { SheetLine(plate: plate, number: number) } } }
+                    if isHidden { room.frame(maxWidth: 760, maxHeight: 240) } else { room.overlay { Lines(top: number, end: plate.engraving.lines.count, seconds: settings.scroll) { number in room.overlay { SheetLine(plate: plate, number: number) }.transaction { $0.animation = nil } } }
                         .clipped().frame(maxWidth: 760, maxHeight: 240)
                         .opacity(isOn && exercise.round > 0 && exercise.stage(at: trainer.beat) == .own ? 0.3 : 1)
                         .accessibilityElement().accessibilityLabel(exercise.tune != nil ? "Tune" : exercise.line.isEmpty ? "Motif" : "Line")
@@ -210,7 +210,12 @@ struct SoloStage: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .task(id: "\(exercise.key.rawValue) \(exercise.motif?.steps ?? []) \(exercise.motif?.beats ?? []) \(exercise.line.map(\.key)) \(exercise.line.map(\.on))") {
                 guard let sheet = exercise.written else { return plate = nil }
-                plate = await Task.detached(priority: .userInitiated) { try? Plate(sheet) }.value
+                plate = await Task.detached(priority: .userInitiated) { () -> Plate? in
+                do { return try Plate(sheet) } catch {
+                    log.error("not drawn: \(sheet.title), \(sheet.bars.count) bars: \(error)")
+                    return nil
+                }
+            }.value
             }
         }
     }

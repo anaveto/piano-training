@@ -185,7 +185,7 @@ struct TechniqueView: View {
             }
             VStack(alignment: .leading, spacing: 8) {
                 Text("Up to").foregroundStyle(.secondary)
-                HStack(spacing: 8) {
+                LazyVGrid(columns: [GridItem(.adaptive(minimum: 125), spacing: 8)], spacing: 8) {
                     ForEach(Leap.reaches, id: \.self) { reach in
                         let name = Leap.name(reach)
                         Chip(title: name.prefix(1).uppercased() + name.dropFirst(), on: own.reaches.contains(reach)) { settings.technique.reaches.formSymmetricDifference([reach]) }

@@ -47,7 +47,7 @@ This page describes version 35 (December 2026). The practice times and results i
 
 **Pieces**
 
-- **Learn a piece.** Your own music, from a MusicXML file, from notes that you enter, or from a photo ([one more step](#build)). You learn a piece step by step, and the bars that go wrong become exercises.
+- **Learn a piece.** Your own music, from a MusicXML file, a photo ([one more step](#build)) or notes that you enter. You learn a piece step by step, and the bars that go wrong become exercises.
 
 | ![Sight reading: a line of music with green and yellow notes and small signs beside the yellow ones, the next lines below, and at the bottom the result, 93% right](docs/pictures/sight-reading.png) | ![Scales and exercises: a scale in G major with green and yellow notes and small arrows, the next scales below, and at the bottom the result, 77% right, with what was uneven](docs/pictures/technique.png) |
 | --- | --- |
@@ -73,7 +73,7 @@ One tap on the home page, and the app leads you through the trainings.
 
 ## Repertoire
 
-The Repertoire page needs files that are not in this repository and cannot be made with it. Without them, learning step by step and printing still work with your own pieces.
+The Repertoire page needs files that are not in this repository and cannot be made with it. Without them, learning step by step and printing work with your own pieces.
 
 - **Find.** 31,000 piano pieces with their level. The app suggests short ones for your weakest areas, or only from your own books.
 - **Learn and print.** 1,600 of them have a score in the app, to practice or print.
@@ -124,6 +124,7 @@ The music for Sight reading and Lead sheets and the files of Repertoire are not 
 
 In this repository or in the app that it builds:
 
+- Voice (the singer of a song): [VocalSet](https://zenodo.org/records/1442513) by Julia Wilkins, Prem Seetharaman, Alison Wahl and Bryan Pardo, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); changed: three long tones of one singer moved to a note every three half steps, and looped (`tools/make-voice.py`).
 - Piano: [Salamander Grand Piano V3](https://archive.org/details/SalamanderGrandPianoV3) by Alexander Holm, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/); one velocity layer, cut and levelled.
 - Metronome (`Tick.wav`, `Tock.wav`, `Between.wav`): cut from [Sound Classic Metronome 96](https://commons.wikimedia.org/wiki/File:Sound_Classic_Metronome_96.ogg) by Olga Ernst, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/); the three files are under the same license.
 - Sheet music: [Verovio](https://github.com/rism-digital/verovio) by RISM Digital Center, LGPL-3.0. The app links it as a static library; with this repository and `tools/verovio/make.sh` you can build the app with another version of it.

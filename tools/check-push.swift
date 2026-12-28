@@ -313,9 +313,20 @@ struct Day { var plays: [(key: Int, tempo: Int)] = [], texts: [String] = [], cli
     _ = play(tired, push) { _ in 100 }
     let could = tired.last["a:7"]!
     var begun: [Int] = [], fallen: [Int] = []
-    for _ in 0...Climb.slipsMost { now += 1; begun.append(play(tired, push) { _ in 80 }!.plays[0].tempo); fallen.append(tired.last["a:7"]!.tempo) }
+    for _ in 0...push.slips { now += 1; begun.append(play(tired, push) { _ in 80 }!.plays[0].tempo); fallen.append(tired.last["a:7"]!.tempo) }
     print("     ", begun, fallen, could.tempo, could.limit!)
-    say(Set(begun.dropLast()).count == 1 && Set(fallen.prefix(Climb.slipsMost - 1)) == [could.tempo] && fallen.dropFirst(Climb.slipsMost - 1).allSatisfy { 70...80 ~= $0 } && begun.last! < begun[0], "clean at \(could.tempo) before, now at \(fallen.last!): the limit after \(Climb.slipsMost) mistakes in a row")
+    say(Set(begun.dropLast()).count == 1 && Set(fallen.prefix(push.slips - 1)) == [could.tempo] && fallen.dropFirst(push.slips - 1).allSatisfy { 70...80 ~= $0 } && begun.last! < begun[0], "clean at \(could.tempo) before, now at \(fallen.last!): the limit after \(push.slips) mistakes in a row")
+    // The same with other numbers of slips: so many days begin as before, the next one slower.
+    for most in [1, 2, 3, 20] {
+        var push = push; push.slips = most
+        now = 80
+        let own = Speeds(isKept: false)
+        own.today = { now }
+        _ = play(own, push) { _ in 100 }
+        var begun: [Int] = []
+        for _ in 0...most { now += 1; begun.append(play(own, push) { _ in 80 }!.plays[0].tempo) }
+        say(Set(begun.dropLast()).count == 1 && begun.last! < begun[0], "\(most) slips: \(begun)")
+    }
     // Clean at the tempo that is wanted counts only on the day on which it was, not on one that ended with a slip.
     now = 90
     let goal = Speeds(isKept: false)
@@ -330,7 +341,7 @@ struct Day { var plays: [(key: Int, tempo: Int)] = [], texts: [String] = [], cli
     // Passed in a check-up, but never played: no slip.
     let passed = Speeds(isKept: false)
     passed.today = { now }
-    passed.take("a", [7], tempo: 90, due: now)
+    passed.take("a", [7], tempo: 90, due: now, push)
     let real = play(passed, push) { _ in 40 }!
     say(passed.last["a:7"]!.limit! < 50 && passed.last["a:7"]!.tempo <= 40, "passed at 90 without being played, clean at \(real.plays.last!.tempo): that counts at once")
     say((try? JSONDecoder().decode(Speeds.Last.self, from: Data(#"{"tempo":70,"day":5,"isOver":true,"limit":76}"#.utf8))) == .init(tempo: 70, day: 5, isOver: true, limit: 76), "what an earlier version kept is read")

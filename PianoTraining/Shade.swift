@@ -169,7 +169,7 @@ final class Shades {
         var mark = marks[shade.id] ?? Mark()
         (mark.streak, mark.tries, mark.right, mark.last) = (right == count ? mark.streak + 1 : 0, mark.tries + 1, mark.right + Double(right) / Double(count), today())
         marks[shade.id] = mark
-        if isKept { UserDefaults.standard.set(try? JSONEncoder().encode(marks), forKey: "shades") }
+        if isKept { Kept.set(marks, "shades") }
     }
 }
 

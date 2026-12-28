@@ -32,6 +32,35 @@ func press(_ note: Int, held: Double = 0.15) {
     }
 }
 
+/// What the maker's own messages of the app get for an answer: to the sign-in, to the question for the player's sound, and to each value that is set.
+nonisolated(unsafe) var own: (rest: [UInt8], first: UInt32?) = ([], nil)
+func answer(_ word: UInt32, _ source: MIDIEndpointRef) {
+    guard let first = own.first else {
+        if word >> 28 == 3 { own.first = word }
+        return
+    }
+    let count = Int(first >> 16 & 0xF), place = first >> 20 & 0xF
+    if place < 2 { own.rest = [] }
+    own.rest += [first >> 8, first, word >> 24, word >> 16, word >> 8, word].map { UInt8($0 & 0x7F) }.prefix(count)
+    own.first = nil
+    guard place == 0 || place == 3 else { return }
+    let message = own.rest
+    func say(_ bytes: [UInt8]) {
+        let all = [0x40, 0x7F] + bytes
+        send(stride(from: 0, to: all.count, by: 6).flatMap { start -> [UInt32] in
+            let part = Array(all[start..<min(start + 6, all.count)]), six = part + Array(repeating: 0, count: 6 - part.count)
+            let place: UInt32 = all.count <= 6 ? 0 : start == 0 ? 1 : start + 6 >= all.count ? 3 : 2
+            return [0x3000_0000 | place << 20 | UInt32(part.count) << 16 | UInt32(six[0]) << 8 | UInt32(six[1]), six[2...].reduce(0) { $0 << 8 | UInt32($1) }]
+        }, source)
+    }
+    switch message.dropFirst(2).first {
+    case 0x7E where Array(message.suffix(2)) == [1, 1]: say([0x7E, 0x04, 0x1E, 0x02, 0x00, 0x40])
+    case 0x02: say([0x10, 0x04, 0x1E, 0x55, 0x00, 0x00, 0x5F, 0x70, 0x00]); say([0x03, 0x04, 0x1E, 0x55, 0x00, 0x7F])
+    case 0x10: say([0x07, 0x04, 0x1E] + message[5...7])
+    default: break
+    }
+}
+
 /// Sight reading: the exercises by the time of their first note, in the order of the session.
 var starts: [Double] = []
 /// How often each key was struck.
@@ -375,6 +404,8 @@ func command(_ line: String) {
         var input = MIDIEndpointRef()
         let name = words[1]
         MIDIDestinationCreateWithProtocol(client, name as CFString, ._1_0, &input) { list, _ in
+            // As a Kawai piano, which plays its metronome and a voice for a program that has signed in; Piano-B is another make and says nothing.
+            if name == "Piano-A" { for word in list.unsafeSequence().flatMap({ Array($0.words()) }) { answer(word, source) } }
             let words = list.unsafeSequence().flatMap { Array($0.words()) }.map { String(format: "%06X", $0 & 0xFFFFFF) }
             DispatchQueue.main.async { say(String(format: "%6.2f  ", Date().timeIntervalSince(start)) + "\(name) gets \(words)") }
         }

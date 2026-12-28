@@ -145,11 +145,11 @@ enum LeadWay: String, Codable, CaseIterable, Identifiable {
          "yours": "Tune, left hand yours", "whole": "Whole tune, left hand yours", "heart": "Whole tune from memory"][rawValue]!
     }
     var details: String {
-        ["bass": "the app plays the tune; the left hand the note that each symbol names", "position": "the app plays the tune; the left hand each chord from its root up, 1 3 5 or 1 3 5 7, even if the symbol names another bass note",
+        ["bass": "the left hand plays the note that each symbol names", "position": "the left hand plays each chord from its root up, 1 3 5 or 1 3 5 7, even if the symbol names another bass note",
          "roots": "the left hand plays the note that each symbol names", "left": "the left hand plays each chord in the nearest position, over the bass note that the symbol names", "shell": "root and seventh, or root and third; for G/B the B instead of the root",
-         "rootless": "third, fifth, seventh and ninth; the app plays the bass", "under": "the right hand has two notes of the chord under the tune at each new chord, the left hand the bass",
-         "block": "the app plays the tune; left hand the root, right hand the chord", "guide": "the app plays the tune; left hand the root, right hand third and seventh",
-         "spread": "the app plays the tune and the bass; third and seventh left, ninth and fifth right",
+         "rootless": "third, fifth, seventh and ninth", "under": "the right hand has two notes of the chord under the tune at each new chord, the left hand the bass",
+         "block": "left hand the root, right hand the chord", "guide": "left hand the root, right hand third and seventh",
+         "spread": "third and seventh left, ninth and fifth right",
          "stride": "the left hand has the bass note on the strong beats and the chord on the others", "walking": "the left hand walks from chord to chord, a note on each beat; it is written out", "fills": "where the tune pauses, the right hand fills in with chord notes, written out; the left hand has the chords",
          "yours": "only the tune and the symbols stand there; to each symbol the left hand plays its bass note and the third or seventh, in whatever pattern",
          "whole": "the same from the first bar to the last, over as many pages as it takes", "heart": "notes and symbols disappear, more of them each time that it goes well, until none is left"][rawValue]!
@@ -177,6 +177,8 @@ struct Leads: Codable, Equatable {
     /// Which accompaniment that was taken from a piece the left hand plays in "Tune and chords".
     var accompaniment: String?
     var listens = false
+    /// The app plays the tune that is accompanied.
+    var tune = true
     /// The app plays the bass where the voicing has none; the octave of a chord has to be right, too; milliseconds that are still green.
     var bass = true
     var exact = false
@@ -388,7 +390,10 @@ struct LeadExercise {
             }
             return Sheet.Bar(voices: [Sheet.Voice(staff: 0, events: events)], time: index == 0 ? time : nil, sharps: index == 0 ? own.sharps : nil, swing: own.swing?.first { $0[0] == index * whole }?[1])
         }
-        guard var sheet = try? plain.transposed(to: sharps) else { return nil }
+        guard var sheet = try? plain.transposed(to: sharps) else {
+            log.notice("the tune \(tune.title, privacy: .public) cannot stand in \(sharps) signs")
+            return nil
+        }
         let isFree = way.group == .yours, line = Self.line(sheet, whole), changes = isFree ? Self.symbols(own, whole) : Self.changes(own, whole)
         var symbols: [(Int, String, String)] = []
         // Only a free left hand can wait for the first chord.

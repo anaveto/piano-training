@@ -12,7 +12,7 @@
 #                                        testMyScores, testPicture, testShare, testRhythm, testRhythmPieces, testSkills, testHarmony, testLeads, testLeadsYours,
 #                                        testReadingOptions, testTechniqueForms, testPlayingByEar, testAutomaticPlayingByEar, testTransposingByEar,
 #                                        testTheory, testTheoryPassages, testTheoryNewChord, testAutomaticTheory, testFourParts, testByHeart, testImprovisation, testImitation, testImprovisationSongs, testAutomaticImprovisation, testEvenness, testShading,
-#                                        testTurns, testEarTogether, testSmallerPart, testFreeReading, testMakeExercise, testTriads, testLeaps, testWall, testEndsAsked, testEndsPlayed, testFirstSteps, testCountOffSign, testDontKnowQuestions, testDontKnowReading, testDontKnowHarmony, testHarmonyMinor, testLeavingOut, testStaves, testDontKnow, testOwnChords, testStudies, testEmptyChoice, testBarsGone, testSigns, testEveryBlock
+#                                        testTurns, testEarTogether, testSmallerPart, testFreeReading, testMakeExercise, testTriads, testLeaps, testWall, testEndsAsked, testEndsPlayed, testFirstSteps, testCountOffSign, testPianoSounds, testDontKnowQuestions, testDontKnowReading, testDontKnowHarmony, testHarmonyMinor, testLeavingOut, testStaves, testDontKnow, testOwnChords, testStudies, testEmptyChoice, testBarsGone, testSigns, testEveryBlock
 #                                        testVerdictSettings, testVerdictMusic, testVerdictAnswers, testVerdictPages, testMessages, testPopUp, testMessageBetweenAreas, testKeysAsPedals, testKeysLearnt, testFindingMistakes
 #                                  writes TEST.log, TEST.piano.log and TEST.xcresult there
 set -u
@@ -35,8 +35,11 @@ run() {
   # With KEEP set the simulator of the run before goes on: a start costs the Mac more than the test.
   if [[ -z "${KEEP:-}" ]] || ! xcrun simctl list devices | grep -F "$sim" | grep -F Booted > /dev/null; then
     xcrun simctl shutdown "$sim" 2>/dev/null   # a run that was broken off leaves its keyboard there
-    xcrun simctl boot "$sim" --disabledJob=com.apple.telephonyutilities.callservicesd \
-      --disabledJob=com.apple.audio.systemsoundserver-simd 2>/dev/null
+    for try in 1 2 3; do
+      xcrun simctl boot "$sim" --disabledJob=com.apple.telephonyutilities.callservicesd \
+        --disabledJob=com.apple.audio.systemsoundserver-simd && break
+      xcrun simctl list devices | grep -F "$sim" | grep -F Booted > /dev/null && break; sleep 10   # a loaded Mac refuses it at times
+    done
   fi
   xcrun simctl bootstatus "$sim" >/dev/null
   xcrun simctl ui "$sim" appearance dark   # as the user's iPad; the app stays light
@@ -189,7 +192,6 @@ PY
   grep -E "error:|Test Case.*(passed|failed)" "$out/$test.log"
   [[ -n "${KEEP:-}" ]] || xcrun simctl shutdown "$sim"
 }
-# SIMS: the names of other ones, with a comma between two.
-sims=("${(@s:,:)${SIMS:-iPad (10th generation),iPad Air 11-inch (M2)}}")
+sims=("${SIM1:-iPad (10th generation)}" "${SIM2:-iPad Air 11-inch (M2)}")
 for test in ${@:2}; do run "$test" "${sims[1]}" & shift sims; done
 wait

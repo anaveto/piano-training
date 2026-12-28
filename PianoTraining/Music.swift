@@ -646,7 +646,7 @@ struct Settings: Codable, Equatable {
     }
 
     func save() {
-        UserDefaults.standard.set(try? JSONEncoder().encode(self), forKey: "settings")
+        Kept.set(self, "settings")
     }
 
     /// The pedals and keys of an act, at least one.
