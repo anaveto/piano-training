@@ -1459,7 +1459,7 @@ final class UITests: XCTestCase {
         let reading = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Sight reading: '")).firstMatch
         for _ in 0..<6 where !(reading.exists && reading.isHittable) { app.swipeUp(velocity: 400) }
         reading.tap()
-        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label ==[c] 'Level that you read'")).firstMatch.waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label ==[c] 'Your level to read'")).firstMatch.waitForExistence(timeout: 5))
         shot("levels")
         app.swipeUp(velocity: 400)
         XCTAssertTrue(app.staticTexts["Leaps"].waitForExistence(timeout: 5))
@@ -1511,7 +1511,8 @@ final class UITests: XCTestCase {
         XCTAssertTrue(app.buttons["Pause"].waitForExistence(timeout: 10))
         XCTAssertFalse(again.exists)
 
-        begin(#"{"options":{"hands":0,"accompanied":true,"dynamics":"Off"}}"#, ["upper"])
+        // With the steps of loudness, else these count as settings of an old version, in which loudness counted always.
+        begin(#"{"levels":[22,32,44,56,68,82,96,110],"options":{"hands":0,"accompanied":true,"dynamics":"Off"}}"#, ["upper"])
         step("pedal")
         text("The app plays the", 20)
         sleep(25)
@@ -1696,7 +1697,7 @@ final class UITests: XCTestCase {
     private func scroll(row part: String, line: UInt = #line) {
         let row = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", part)).firstMatch
         func isSeen() -> Bool { row.exists && row.frame.maxY < app.buttons["Start"].frame.minY }
-        for _ in 0..<14 where !isSeen() { app.swipeUp(velocity: 400) }
+        for _ in 0..<26 where !isSeen() { app.swipeUp(velocity: 400) }
         XCTAssertTrue(isSeen(), part, line: line)
     }
 
