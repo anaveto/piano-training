@@ -4587,7 +4587,7 @@ final class UITests: XCTestCase {
             shot("areas")
             app.navigationBars["Areas"].buttons.firstMatch.tap()
             XCTAssertTrue(app.switches["Ear"].waitForExistence(timeout: 5))
-            app.swipeUp()
+            for _ in 0..<12 where !stepper("5 min, An area has its turn for at most").isHittable { app.swipeUp(velocity: 400) }
             for (minutes, bound) in [3, 2].map({ ($0, "least") }) + [5, 4, 3, 2].map({ ($0, "most") }) {
                 let it = stepper("\(minutes) min, An area has its turn for at \(bound)")
                 XCTAssertTrue(it.waitForExistence(timeout: 3), "\(minutes) \(bound)")

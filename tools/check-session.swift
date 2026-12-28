@@ -657,6 +657,28 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
         reader.pause(); hand.go(Clock.now + 50); reader.resume()
         expect("\(subject.rawValue) without a beat: the same note after a pause", waiting != nil && waiting! > 0 && reader.passages[reader.playing] === own && own.waiting == waiting)
         reader.stop()
+        // The next exercises stand there all the time; the bars that went wrong come once more after them, and nothing that stood there goes.
+        let (again, _, _, other) = session(subject, settings); again.start(settings, waiting: false)
+        var odd: [String] = [], page = again.passages, turns: [Int] = []
+        for number in 0..<8 {
+            guard again.phase == .playing, again.playing == number else { odd.append("\(number): it stopped or stayed"); break }
+            let now = again.passages[number]
+            turns.append(again.passages.count - number - 1)
+            while let tick = now.waiting {
+                let due = now.piece.notes.filter { $0.start == tick && $0.key > 0 && $0.end > $0.start }
+                // In the first and the second one a key too low, then the right one.
+                if number < 2 { Clock.now += 0.1; again.key(due[0].key - 1, true, Clock.now); again.key(due[0].key - 1, false, Clock.now) }
+                for note in due { Clock.now += 0.1; again.key(note.key, true, Clock.now) }
+                for note in due { again.key(note.key, false, Clock.now) }
+                if now.waiting == tick { odd.append("\(number): it stays at \(tick)"); break }
+            }
+            other.go(Clock.now + 5) { again.playing > number || again.phase != .playing }
+            if again.passages.count < page.count || !zip(page, again.passages).allSatisfy({ $0 === $1 }) { odd.append("\(number): another one stands there") }
+            page = again.passages
+        }
+        let second = page.indices.filter { page[$0].caption?.contains("once more") == true }
+        expect("\(subject.rawValue) without a beat, the next ones stand there: \(turns) more, once more at \(second)\(odd)", odd.isEmpty && turns.allSatisfy { $0 >= 2 } && (subject == .technique || !second.isEmpty && second.allSatisfy { $0 > 1 }))
+        again.stop()
     }
 }
 
