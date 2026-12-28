@@ -747,7 +747,7 @@ struct Prompt: View {
     var body: some View {
         VStack(spacing: 16) {
             Verdict(correct: correct)
-            Text(text).font(.title2).foregroundStyle(.secondary).lineLimit(1).minimumScaleFactor(0.5)
+            Text(text).font(.title2).foregroundStyle(.secondary).multilineTextAlignment(.center).lineLimit(2).minimumScaleFactor(0.5)
             if isAutomatic { PassButton(course: course, action: pass) }
         }
         .frame(maxWidth: .infinity)

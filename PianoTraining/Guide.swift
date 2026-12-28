@@ -465,6 +465,7 @@ struct TaskLine: View {
         if let guide {
             ViewThatFits(in: .horizontal) {
                 Text(guide.task).font(.title3.weight(.medium)).lineLimit(1)
+                Text(guide.task).font(.body.weight(.medium)).lineLimit(1)
                 Text(guide.task).font(.subheadline.weight(.medium)).lineLimit(2).minimumScaleFactor(0.8)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
