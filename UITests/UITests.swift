@@ -970,6 +970,11 @@ final class UITests: XCTestCase {
     }
 
     func testAutomaticEar() {
+        app.terminate()
+        // Single notes alone; how the other questions come in between is in testAutomaticPlayingByEar.
+        app.launchArguments = ["-checkUp", "NO", "-settings", "<" + Data("{\"heard\":{\"limited\":true,\"kinds\":[]}}".utf8).map { String(format: "%02x", $0) }.joined() + ">"]
+        app.launch()
+        step("leave")
         step("add A")
         see("Connected")
         enter(training)
@@ -980,9 +985,8 @@ final class UITests: XCTestCase {
         shot("new note")
         XCTAssertFalse(app.buttons["Notes asked, None"].exists || app.staticTexts["Range"].exists)
         XCTAssertEqual(app.steppers.count, 2)
-        // Single notes and the others in turns; the names of the others leave room for one or two.
-        XCTAssertEqual(standing("Learning ").first.map { String($0.prefix(11)) }, "Learning C4")
-        XCTAssertEqual(standing("Known: ").map { $0.hasPrefix("Known: 0 of 12 notes, 0 of ") }, [true])
+        XCTAssertEqual(standing("Learning ").map { String($0.prefix(11)) }, ["Learning C4", "Learning E4", "Learning G4"])
+        XCTAssertEqual(standing("Known: "), ["Known: 0 of 12 notes"])
         see("Incorrect")
         // Playing a new note that stands there is no answer.
         XCTAssertEqual(score(), [])
