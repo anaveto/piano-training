@@ -166,22 +166,24 @@ private struct BarHandle: View {
 
 /// Scrolls the page on while a finger is near its upper or lower edge.
 @MainActor final class PageEdge: NSObject {
-    private var link: CADisplayLink?, finger = CGPoint.zero, place = CGPoint.zero
+    private var link: CADisplayLink?, finger = CGPoint.zero, place = CGPoint.zero, start = CGPoint.zero
     private var moved: ((CGPoint) -> Void)?
     private weak var page: UIScrollView?
+    /// When the finger came to the edge.
+    private var arrived: CFTimeInterval?
 
     /// `finger`: on the screen; `place`: in the page's own measure, which is what `moved` gets as the page goes on.
     func begin(_ finger: CGPoint, at place: CGPoint, in view: UIView? = nil, moved: @escaping (CGPoint) -> Void) {
         end()
-        (self.finger, self.place, self.moved, page) = (finger, place, moved, Self.page(around: view) ?? Self.page(under: finger))
-        log.detail("bars: a finger at \(Int(finger.y)) on the screen, \(page.map { "the page there goes from \(Int($0.convert($0.bounds, to: nil).minY)) to \(Int($0.convert($0.bounds, to: nil).maxY)), \(Int($0.contentSize.height)) high" } ?? "no page there that scrolls")")
+        (start, self.finger, self.place, self.moved, page) = (finger, finger, place, moved, Self.page(around: view) ?? Self.page(under: finger))
+        log.detail("bars: a finger at \(Int(finger.y)) on the screen, \(page.map { "the page there goes from \(Int($0.convert($0.bounds, to: $0.window).minY)) to \(Int($0.convert($0.bounds, to: $0.window).maxY)), \(Int($0.contentSize.height)) high" } ?? "no page there that scrolls")")
         link = CADisplayLink(target: self, selector: #selector(step))
         link?.add(to: .main, forMode: .common)
     }
     func move(_ finger: CGPoint, at place: CGPoint) { (self.finger, self.place) = (finger, place) }
     func end() {
         link?.invalidate()
-        (link, moved) = (nil, nil)
+        (link, moved, arrived) = (nil, nil, nil)
     }
 
     private static func page(around view: UIView?) -> UIScrollView? {
@@ -198,7 +200,7 @@ private struct BarHandle: View {
         let windows = UIApplication.shared.connectedScenes.compactMap { ($0 as? UIWindowScene)?.keyWindow }
         func find(_ view: UIView) -> UIScrollView? {
             for own in view.subviews.reversed() where !own.isHidden { if let page = find(own) { return page } }
-            guard let page = view as? UIScrollView, page.contentSize.height > page.bounds.height + 1, page.convert(page.bounds, to: nil).contains(finger) else { return nil }
+            guard let page = view as? UIScrollView, page.contentSize.height > page.bounds.height + 1, page.convert(page.bounds, to: page.window).contains(finger) else { return nil }
             return page
         }
         return windows.lazy.compactMap(find).first
@@ -206,9 +208,15 @@ private struct BarHandle: View {
 
     @objc private func step() {
         guard let page else { return }
-        let edge = 70.0, area = page.convert(page.bounds, to: nil).inset(by: page.adjustedContentInset)
+        // A low page has a narrow edge: on the side 70 points are half a line.
+        let area = page.convert(page.bounds, to: page.window).inset(by: page.adjustedContentInset), edge = min(70, area.height / 10)
         let speed = finger.y < area.minY + edge ? (finger.y - area.minY - edge) / edge : finger.y > area.maxY - edge ? (finger.y - area.maxY + edge) / edge : 0
-        guard speed != 0 else { return }
+        // One that came down there and goes sideways chooses in its line: only on its way to the edge the page moves.
+        guard speed != 0, (finger.y - start.y) * speed > 0, abs(finger.y - start.y) > 12 else { return arrived = nil }
+        // Nor for a drag that only ends there.
+        let now = CACurrentMediaTime(), since = arrived ?? now
+        arrived = since
+        guard now - since >= 0.3 else { return }
         let old = page.contentOffset.y, top = -page.adjustedContentInset.top
         let new = min(max(old + 14 * max(-1, min(1, speed)), top), max(top, page.contentSize.height + page.adjustedContentInset.bottom - page.bounds.height))
         guard new != old else { return }
@@ -231,7 +239,8 @@ struct Pull: UIGestureRecognizerRepresentable {
         return own
     }
     func handleUIGestureRecognizerAction(_ recognizer: UILongPressGestureRecognizer, context: Context) {
-        let place = context.converter.location(in: .named(BarPlaces.space)), finger = recognizer.location(in: nil)
+        // Not `in: nil`: with the iPad on its side that gives across for down, and a finger that goes sideways scrolls the page.
+        let place = context.converter.location(in: .named(BarPlaces.space)), finger = recognizer.location(in: recognizer.view?.window)
         switch recognizer.state {
         case .began:
             context.coordinator.begin(finger, at: place, in: recognizer.view) { pulled($0, .moved) }

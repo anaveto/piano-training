@@ -35,6 +35,34 @@ func keys(_ sheet: Sheet) -> [[Int]] {
         return sheet
     }
 
+    // Files as other programs write them, voice by voice.
+    func score(_ bars: [String]) throws -> Sheet {
+        func note(_ e: String) -> String {
+            let p = e.split(separator: " ").map(String.init)
+            return "<note>\(p[0] == "r" ? "<rest/>" : "<pitch><step>\(p[0].prefix(1))</step><octave>\(p[0].suffix(1))</octave></pitch>")<duration>\(p[1])</duration><voice>\(p[2])</voice><type>\(p[1] == "4" ? "whole" : "half")</type><staff>\(p[3])</staff></note>"
+        }
+        func one(_ e: String) -> String {
+            let p = e.split(separator: " ").map(String.init)
+            switch p[0] {
+            case "back": return "<backup><duration>\(p[1])</duration></backup>"
+            case "clef": return "<attributes><clef number='2'><sign>\(p[1])</sign><line>\(p[1] == "G" ? 2 : 4)</line></clef></attributes>"
+            case "up", "down", "stop": return "<direction><direction-type><octave-shift type='\(p[0])' size='8'/></direction-type><staff>\(p[1])</staff></direction>"
+            case "words": return "<direction><direction-type><words>\(e.dropFirst(6))</words></direction-type></direction>"
+            default: return note(e)
+            }
+        }
+        let first = "<attributes><divisions>1</divisions><time><beats>4</beats><beat-type>4</beat-type></time><staves>2</staves><clef number='1'><sign>G</sign><line>2</line></clef><clef number='2'><sign>F</sign><line>4</line></clef></attributes>"
+        let text = bars.enumerated().map { "<measure number='\($0 + 1)'>\($0 == 0 ? first : "")\($1.split(separator: ",").map { one($0.trimmingCharacters(in: .whitespaces)) }.joined())</measure>" }.joined()
+        return try Sheet(file: Data("<score-partwise><part-list><score-part id='P1'><part-name/></score-part></part-list><part id='P1'>\(text)</part></score-partwise>".utf8))
+    }
+    let bass = "back 4, C3 4 5 2"
+    var read = try score(["C5 4 1 1, stop 1, back 4, r 2 2 1, down 1, E5 2 2 1, \(bass)", "C5 4 1 1, \(bass)", "C5 2 1 1, down 1, E5 2 1 1, \(bass)", "C5 4 1 1, \(bass)", "down 1, C5 2 1 1, stop 1, C5 2 1 1, \(bass)"])
+    check(read.bars.map(\.octaves) == [[.init(staff: 0, from: 960, to: nil, up: 1)], nil, [.init(staff: 0, from: 960, to: nil, up: 1)], nil, [.init(staff: 0, from: 0, to: 960, up: 1)]], "octave lines go by their time, one without an end to the end of its bar: \(read.bars.map { $0.octaves?.count ?? 0 })")
+    read = try score(["words &lt;b&gt;&lt;font face=\"FreeSans\"/&gt;D.C.&lt;/b&gt;, C5 4 1 1, \(bass)"])
+    check(read.bars[0].signs?.first?.text == "D.C.", "words without the marks of their letters: \(read.bars[0].signs?.first?.text ?? "none")")
+    read = try score(["C5 4 1 1, \(bass), back 4, r 2 6 2, clef G, A4 2 6 2", "C5 4 1 1, back 4, clef F, C3 4 5 2"])
+    check(try read.engraved(engraver, tolerant: true, flows: true).missing.isEmpty, "a clef inside a bar and one at the next bar line: no bar stays empty")
+
     // Writing on with the keys.
     var sheet = empty(sharps: 2), at = Spot(bar: 0, voice: 0, event: 0, pitch: nil)
     func write(_ keys: [Int], _ length: Sheet.Length) { at = sheet.write(keys.map { Sheet.Pitch(key: $0, sharps: sheet.sharps(at: at.bar)) }, length, at: at) }

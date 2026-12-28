@@ -38,9 +38,9 @@ Then look at each picture. The repository is public:
 | Picture | Test, and its name there | Music in it | Why it is free |
 | --- | --- | --- | --- |
 | `home.png` | testHomePage, "closed, on its side" | none | |
-| `sight-reading.png` | testReadingOptions, "said" | songs by Louise Reichardt (died 1826), George Butterworth (1916) and Ernest Chausson (1899) | composers dead for more than 70 years; files of the OpenScore Lieder Corpus, CC0 |
+| `sight-reading.png` | testReadingOptions, "said" | songs by Chiquinha Gonzaga (died 1935), Elisabetta de Gambarini (1765), George Butterworth (1916) and Gustav Mahler (1911) | composers dead for more than 70 years; files of the OpenScore Lieder Corpus, CC0 |
 | `technique.png` | testWall, "wall" | scales in G and D major | made by the app |
-| `question.png` | testPlayingByEar, "progression right" | the chords I V vi IV in D | made by the app |
+| `question.png` | testPlayingByEar, "progression right" | the chords I V vi IV in G flat | made by the app |
 | `statistics.png` | testPractice, "statistics, 7 days" | none | |
 | `repertoire.png` | testRepertoire, "learning" | titles only, by Chopin, Bach, Grieg and Schumann | |
 | `print.png` | testRepertoire, "print" | Prelude in E minor, Op. 28 No. 4, by Frédéric Chopin (1849) | composer dead for more than 70 years; first edition (Paris, Catelin), file of the Chopin Institute, CC BY 4.0 |
