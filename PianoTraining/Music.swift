@@ -559,6 +559,8 @@ struct Settings: Codable, Equatable {
         if let old = (try JSONSerialization.jsonObject(with: data) as? [String: Any])?["leads"] as? [String: Any], old["levelLow"] == nil, let low = old["lowest"] as? Int, let high = old["highest"] as? Int {
             (leads.levelLow, leads.levelHigh) = (low == 1 ? 0 : 10 * low, 10 * high)
         }
+        // The player's own chords came with the levels of this training: who had chosen all of its music has them, too.
+        if let old = (try JSONSerialization.jsonObject(with: data) as? [String: Any])?["transposing"] as? [String: Any], old["levelLow"] == nil, transposing.music.isSuperset(of: Set(Transposing.Kind.allCases).subtracting([.own])) { transposing.music.insert(.own) }
         // Before version 32 one wait stood for both, 4 at first, and none came where the key stayed.
         if let old = try JSONSerialization.jsonObject(with: data) as? [String: Any], old["gapSame"] == nil, gap == 4 { gap = first.gap }
         // Rhythm and Progressions had a first tempo each before; one that the user changed is now that of all.
