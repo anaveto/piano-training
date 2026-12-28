@@ -2476,8 +2476,11 @@ final class UITests: XCTestCase {
         app.navigationBars.buttons.firstMatch.tap()
         app.buttons["Settings"].tap()
         func find(_ element: XCUIElement) { for _ in 0..<8 where !element.isHittable { app.swipeUp(velocity: 500) } }
-        find(app.buttons["Off"])
-        for name in ["Practice round before a new exercise", "First tempo", "Tries at the first tempo"] { XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", name)).firstMatch.exists, name) }
+        for name in ["Practice round before a new exercise", "First tempo", "Tries at the first tempo"] {
+            let row = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", name)).firstMatch
+            find(row)
+            XCTAssertTrue(row.exists, name)
+        }
         XCTAssertTrue(app.buttons["With the metronome"].isSelected)
         shot("settings")
         let first = stepper("60 beats a minute")
