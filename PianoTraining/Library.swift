@@ -26,7 +26,7 @@ final class Library {
         let marks: Int
         /// 0 for notes as they are written, 1 for swung eighths, 2 for sixteenths, 3 where that changes inside.
         let swing: Int
-        /// The metre changes inside: only for Rhythm, which gives each bar its own beats.
+        /// The metre changes inside; `metre` is that of the first bar.
         let changes: Bool
         fileprivate let levels: Int
         /// Music for four voices comes on two staves, then on three and four.
@@ -42,7 +42,7 @@ final class Library {
 
     private(set) var works: [Work] = []
     private(set) var extracts: [Extract] = []
-    /// The extracts of each style, by their number, those with one metre.
+    /// The extracts of each style, by their number.
     private(set) var styles: [String: [Int]] = [:]
     private var files: [Data] = [], levels: [UInt8] = []
     /// Those in 4/4 that their page counts in halves, made by tools/sight-reading/halves.py.
@@ -62,7 +62,7 @@ final class Library {
         for url in files {
             do { try read(url) } catch { log.error("extracts not read: \(url.lastPathComponent, privacy: .public) \(error, privacy: .public)") }
         }
-        styles = Dictionary(grouping: extracts.indices.filter { !extracts[$0].changes }) { works[extracts[$0].work].style }
+        styles = Dictionary(grouping: extracts.indices) { works[extracts[$0].work].style }
         log.notice("\(self.extracts.count) extracts of \(self.works.count) pieces in \(Int(1000 * (ProcessInfo.processInfo.systemUptime - began))) ms")
     }
 
@@ -107,9 +107,9 @@ final class Library {
 
     func work(_ index: Int) -> Work { works[extracts[index].work] }
 
-    /// The extracts that go on after this one without a gap, so many at most.
+    /// The extracts that go on after this one without a gap and in one metre, so many at most.
     func following(_ index: Int, most: Int) -> [Int] {
-        let own = extracts[index], all = styles[works[own.work].style]?.filter { extracts[$0].work == own.work && extracts[$0].layout == own.layout } ?? []
+        let own = extracts[index], all = styles[works[own.work].style]?.filter { extracts[$0].work == own.work && extracts[$0].layout == own.layout && !own.changes && !extracts[$0].changes } ?? []
         var out: [Int] = [], bar = own.bar + own.bars
         while out.count < most, let next = all.first(where: { extracts[$0].bar == bar }) {
             out.append(next)
@@ -146,7 +146,7 @@ final class Library {
 
     func piece(_ index: Int, in key: MusicKey) throws -> Piece {
         guard let engraver else { throw Music.Unfit("no engraver") }
-        return try engraver.engrave(try music(index).transposed(to: key.sharps).opened(extracts[index].layout), exercise: index, key: key)
+        return try Sheet.engraved(try music(index).transposed(to: key.sharps), extracts[index].layout, engraver, exercise: index, key: key)
     }
 
     /// Its notes, to be changed; with `hand` those of one hand, and the other staff empty.
@@ -193,9 +193,12 @@ extension Reading {
     }
     @MainActor var isBookAlone: Bool { chosen == [Self.book] && hasBook || Library.shared.extracts.isEmpty }
 
+    /// Among the metres to choose from: it changes inside.
+    static let changing = "changing metre"
+
     func takes(_ index: Int, of library: Library, places: Set<Int>, bits: Int) -> Bool {
         let extract = library.extracts[index]
-        return places.contains(extract.work) && (metres.isEmpty || metres.contains(extract.metre)) && (bits == 0 || extract.marks & bits != 0)
+        return places.contains(extract.work) && (metres.isEmpty || metres.contains(extract.changes ? Self.changing : extract.metre)) && (bits == 0 || extract.marks & bits != 0)
     }
 
     /// Nothing is left of what was chosen.
@@ -231,10 +234,12 @@ struct Shelf {
     private var last: Int?
     /// Automatic: what the reader's own results add to the levels.
     var fit: Fit?
-    /// Only extracts of this metre, and with this swing.
+    /// Only extracts that begin in this metre, and with this swing.
     var metre: String?, swing: Int?
     /// Half of the extracts have one of these difficulties, where there are such.
     private var favoured = 0
+    /// Transposed: the signature that is played, where the level is that of its key.
+    var signs: Int?
 
     init(_ reading: Reading, _ library: Library, hasBook: Bool, seen: Set<String>) {
         self.library = library
@@ -246,13 +251,13 @@ struct Shelf {
         self.shares = shares
     }
 
-    /// For a step of Leaving notes out: piano music that has the tune, songs with a singer, voices on four staves, or music for an orchestra and the stage.
+    /// For a step of Leaving notes out, which has beats of one length: piano music that has the tune, songs with a singer, voices on four staves, or music for an orchestra and the stage.
     init(_ step: SpareStep, _ library: Library, seen: Set<String>) {
         (self.library, self.seen) = (library, seen)
         let works = library.works.map { step == .singer ? $0.isSong : step == .choir || (step == .stage ? $0.isStage : !$0.isSong) }
         let bits = step == .octaves ? 1 << Library.difficulties.firstIndex(of: "octaves")! : 0
         extracts = library.styles.mapValues {
-            $0.filter { works[library.extracts[$0].work] && library.extracts[$0].layout == (step == .choir ? .four : .two) && (bits == 0 || library.extracts[$0].marks & bits != 0) }
+            $0.filter { works[library.extracts[$0].work] && !library.extracts[$0].changes && library.extracts[$0].layout == (step == .choir ? .four : .two) && (bits == 0 || library.extracts[$0].marks & bits != 0) }
         }.filter { !$0.value.isEmpty }
         shares = extracts.mapValues { _ in 1 }
     }
@@ -297,7 +302,7 @@ struct Shelf {
         guard let all = extracts[style]?.filter({ library.extracts[$0].isMinor == key.isMinor && (metre == nil || library.extracts[$0].metre == metre) && (swing == nil || library.extracts[$0].swing == swing) }), !all.isEmpty else { return nil }
         for wider in stride(from: 0, through: search == .new || search == .old ? slack : 10, by: 0.25) {
             let near = all.filter {
-                let own = self.level($0, sharps: key.sharps)
+                let own = self.level($0, sharps: signs ?? key.sharps)
                 guard own >= level.lowerBound - wider, own <= level.upperBound + wider else { return false }
                 return search == .any || library.extracts[$0].work != last && !popped.contains($0) && (search != .new || !seen.contains(library.id($0)))
             }
@@ -316,10 +321,24 @@ struct Shelf {
 
 extension Transposing.Kind {
     /// The public repository has no music but the tunes that the app makes.
-    static let there = allCases.filter { $0 == .five || ([.leads, .chords].contains($0) ? LeadBook.isThere : Library.isThere) }
+    static let there = allCases.filter { $0 == .five || ([.leads, .chords, .own].contains($0) ? LeadBook.isThere : Library.isThere) }
+    /// Whether it has music now: chords of one's own come once some were found.
+    var hasMusic: Bool { Self.there.contains(self) && (self != .own || !Harmonised.there.isEmpty) }
 }
 
 extension Transposing.Step {
+    /// Whether its music is in minor, or not: of few tunes it may be one of the two.
+    var modes: Set<Bool> {
+        let book = LeadBook.shared
+        if kind == .own { return Set(Harmonised.there.map { book.tunes[$0.place.tune].minor }) }
+        guard kind == .chords else { return [false, true] }
+        if let own = Self.found[name] { return own }
+        let own = Set(book.takes(self).map { book.tunes[$0.tune].minor })
+        Self.found[name] = own
+        return own
+    }
+    nonisolated(unsafe) private static var found: [String: Set<Bool>] = [:]
+
     /// Whether an extract is of this kind; whether a hand has one note at a time, and under five fingers, only its notes tell.
     func takes(_ index: Int, of library: Library) -> Bool {
         let extract = library.extracts[index]
@@ -331,7 +350,7 @@ extension Transposing.Step {
         case .tunes: return extract.marks & Self.chords != 0 && !isHymn && !isSong
         case .hymns: return isHymn
         case .songs: return isSong
-        case .leads, .chords: return false
+        case .leads, .chords, .own: return false
         }
     }
     private static let accidentals = Library.bits(["accidentals"]), chords = Library.bits(["chords", "octaves", "two parts in one hand"])
@@ -339,8 +358,8 @@ extension Transposing.Step {
 
 extension Transposing {
     /// The steps of the automatic mode.
-    var items: [String] { Self.steps.enumerated().filter { Kind.there.contains($1.kind) && !moves($1, isLimited: chosen).isEmpty }.map { "\($1.kind.rawValue):\($0 + 1)" } }
+    var items: [String] { Self.order.filter { $0.step.kind.hasMusic && !moves($0.step, isLimited: chosen, in: $0.step.modes).isEmpty }.map(\.item) }
 
     /// The music chosen by hand that has a key and a distance.
-    var list: [String] { Kind.there.filter { kind in step("\(kind.rawValue):0").map { !moves($0, isLimited: true).isEmpty } == true }.map { "\($0.rawValue):0" } }
+    var list: [String] { Kind.allCases.filter { kind in kind.hasMusic && step("\(kind.rawValue):0").map { !moves($0, isLimited: true, in: $0.modes).isEmpty } == true }.map { "\($0.rawValue):0" } }
 }

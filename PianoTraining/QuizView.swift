@@ -121,7 +121,7 @@ struct AskedView: View {
                     }
                 } else { ChoicesView(choices: question.choices, right: isOpen ? question.answer[0][0].key : nil, choose: trainer.choose) }
             } else if let tune = trainer.question?.tune {
-                TuneView(tune: tune, found: trainer.found, now: trainer.phase == .shown ? nil : trainer.done).frame(maxHeight: .infinity)
+                TuneView(tune: tune, chords: trainer.chords(for: tune), now: trainer.phase == .shown || trainer.given != nil ? nil : trainer.reached, given: trainer.given, verdict: trainer.verdict, settings: settings).frame(maxHeight: .infinity)
             } else if let given = trainer.given {
                 PlayedView(answer: given, verdict: trainer.verdict, settings: settings, first: before, room: room, signature: trainer.question?.signature ?? 0, clef: trainer.question?.clef).frame(maxHeight: .infinity)
             } else {
@@ -206,9 +206,9 @@ struct AskedView: View {
     private var names: String {
         guard let question = trainer.question, !question.names.isEmpty else { return " " }
         // For a tune the user's own chords; after wrong ones the next of the tune's, and all of them where nobody found them.
-        if question.tune != nil, trainer.phase != .shown || trainer.found.count == question.answer.count {
-            let found = trainer.found.map(\.name)
-            return question.names.indices.map { $0 < found.count ? found[$0] : $0 == found.count && trainer.helps ? "(\(question.names[$0]))" : "·" }.joined(separator: "   ")
+        if question.tune != nil, trainer.phase != .shown || trainer.given != nil || trainer.found.count == question.answer.count {
+            let own = question.names.indices.map(trainer.name), next = trainer.isTold ? own.firstIndex(of: nil) : trainer.reached
+            return own.indices.map { own[$0] ?? (trainer.phase == .shown || trainer.helps && $0 == next ? "(\(question.names[$0]))" : "·") }.joined(separator: "   ")
         }
         return question.names.enumerated().map { isOpen || $0.offset < trainer.done ? $0.element : question.names.count > 1 ? "·" : " " }.joined(separator: "   ")
     }
@@ -226,7 +226,7 @@ struct AskedView: View {
         case .shown:
             let all = [missing, question.says.isEmpty || question.names == [question.says] ? nil : question.says].compactMap { $0 }
             return all.isEmpty ? " " : all.joined(separator: ": ")
-        case .answering where question.tune != nil: return check + "Play any chord that fits: \(trainer.done) of \(question.answer.count)"
+        case .answering where question.tune != nil: return check + "Play any chord that fits: \(trainer.reached) of \(question.answer.count)"
         case .answering:
             let count = question.answer.count
             if question.hidesCount { return check + "Play the notes one after the other" + (trainer.reached == 0 ? "" : ": \(trainer.reached) so far") }
@@ -297,12 +297,16 @@ struct ExampleView: View {
     var body: some View {
         VStack(spacing: 8) {
             if let plate {
-                ForEach(plate.engraving.lines.indices, id: \.self) { SheetLine(plate: plate, number: $0, chosen: isOpen || !example.isSecret ? example.chosen : [], hidden: isOpen ? [] : example.hidden) }
+                // All lines have the same size, however high each one is.
+                VStack(spacing: 0) {
+                    ForEach(plate.engraving.lines.indices, id: \.self) { SheetLine(plate: plate, number: $0, chosen: isOpen || !example.isSecret ? example.chosen : [], hidden: isOpen ? [] : example.hidden) }
+                }
+                .aspectRatio(SheetLine.width / Double(plate.engraving.piece.lines.reduce(0) { $0 + $1.height }), contentMode: .fit)
             }
             Text(isOpen ? example.title : " ").font(.callout).foregroundStyle(.secondary).lineLimit(1).minimumScaleFactor(0.6)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .onChange(of: "\(example.id) \(example.key.rawValue) \(example.marked?.lowerBound ?? 0) \(isOpen)", initial: true) { plate = example.piece.map { Plate($0, without: isOpen ? [] : example.hidden) } }
+        .onChange(of: "\(example.id) \(example.key.rawValue) \(example.marked?.lowerBound ?? 0) \(isOpen)", initial: true) { plate = (isOpen ? example.open ?? example.piece : example.piece).map { Plate($0, without: isOpen ? [] : example.hidden) } }
     }
 }
 
@@ -331,11 +335,15 @@ struct ChoicesView: View {
     }
 }
 
-/// A tune with the chords that were found for it. The bar stands where the next one belongs.
+/// A tune with the chords that were found for it, or played. The bar stands where the next one belongs. While the player says where it went wrong, a tap
+/// marks a chord; then each one has the colour of the app's verdict.
 struct TuneView: View {
     let tune: Harmonising
-    let found: [Harmonising.Found]
+    let chords: [[Written]]
     let now: Int?
+    var given: PlayedAnswer?
+    let verdict: OwnVerdict
+    let settings: Settings
     @State private var plate: Plate?
 
     var body: some View {
@@ -343,14 +351,16 @@ struct TuneView: View {
             if let plate {
                 ForEach(plate.engraving.lines.indices, id: \.self) { number in
                     SheetLine(plate: plate, number: number, position: now.map { now in { _ in tune.places.indices.contains(now) ? Double(tune.places[now].from) : nil } })
+                        .allowsHitTesting(false).accessibilityHidden(true)
+                        .background { if let given { marks(given, plate.engraving.piece.lines[number]) } }
                 }
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .accessibilityElement()
+        .accessibilityElement(children: given == nil ? .ignore : .contain)
         .accessibilityLabel("Sheet music")
-        .task(id: "\(tune.title) \(tune.key.rawValue) \(tune.line.map(\.key)) \(found)") {
-            let sheet = tune.sheet(found.map(\.notes))
+        .task(id: "\(tune.title) \(tune.key.rawValue) \(tune.line.map(\.key)) \(chords)") {
+            let sheet = tune.sheet(chords)
             let made = await Task.detached(priority: .userInitiated) { () -> Plate? in
                 do { return try Plate(sheet) } catch {
                     log.error("not drawn: \(sheet.title), \(sheet.bars.count) bars: \(error)")
@@ -358,6 +368,26 @@ struct TuneView: View {
                 }
             }.value
             if !Task.isCancelled { plate = made }
+        }
+    }
+
+    /// Behind the notes of the lower staff, one place for each chord on this line.
+    private func marks(_ given: PlayedAnswer, _ line: Piece.Line) -> some View {
+        GeometryReader { area in
+            let scale = area.size.width / SheetLine.width, top = (Double(line.staves[1]) - 2 * Drawing.space) * scale, height = 8 * Drawing.space * scale
+            ForEach(given.moments.indices.filter { tune.places[$0].from < line.end && tune.places[$0].to > line.start }, id: \.self) { index in
+                let notes = given.moments[index], own = notes.first, isMarked = own?.place.map(verdict.marks.contains) == true
+                let from = line.x(Double(max(line.start, tune.places[index].from))) - 0.8 * Drawing.space, to = line.x(Double(min(line.end, tune.places[index].to))) - 1.2 * Drawing.space
+                RoundedRectangle(cornerRadius: 8).fill(own?.isRight.map { settings.color($0 ? .right : .wrong) } ?? .clear)
+                    .overlay { if isMarked { RoundedRectangle(cornerRadius: 8).strokeBorder(PlayedView.ring, lineWidth: 2.5) } }
+                    .contentShape(.rect)
+                    .frame(width: max(0, to - from) * scale, height: height)
+                    .onTapGesture { if let place = own?.place { verdict.mark(place) } }
+                    .accessibilityElement()
+                    .accessibilityLabel("\(notes.map { Chord.name($0.written) }.joined(separator: " "))\(own?.isRight.map { $0 ? ", right" : ", wrong" } ?? "")")
+                    .accessibilityAddTraits(isMarked ? [.isButton, .isSelected] : .isButton)
+                    .position(x: (Drawing.margin + (from + to) / 2) * scale, y: top + height / 2)
+            }
         }
     }
 }

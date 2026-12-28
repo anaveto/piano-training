@@ -20,6 +20,8 @@ struct ScoreFinder: View {
     let title: String, composer: String, place: Place
     /// No other piece of the list stands on the same page.
     var isAlone = false
+    /// The pages belong to a piece whose name is known; it stands over what they say.
+    var isKnown = false
     let player: Player
     /// The piece that came in, ready in Pieces.
     let done: (Work) -> Void
@@ -184,8 +186,8 @@ struct ScoreFinder: View {
             progress = nil
             guard let found else { return problem = "No notes were found on these pages." }
             var sheet = found.sheet
-            // A file's own name counts only where the pages say none.
-            if !place.isFile || sheet.title.isEmpty { (sheet.title, sheet.composer) = (title, composer) }
+            // The name of a file counts only where the pages say none.
+            if isKnown || !place.isFile || sheet.title.isEmpty { (sheet.title, sheet.composer) = (title, composer) }
             let work = Work(id: Pieces.newID(), sheet: sheet, source: .picture)
             read = work.id
             draft = Draft(work, picture: PhotoReader.joined(found.pages), fixes: found.fixes, names: found.names, photo: found.number, isNew: true)
@@ -221,14 +223,15 @@ private struct Thumb: View {
 /// A web page whose downloads come to the app.
 /// The page of the browser, and whether there is one before and after it.
 @MainActor @Observable private final class Web {
-    @ObservationIgnored let view = WKWebView()
     private(set) var goesBack = false
     private(set) var goesOn = false
     @ObservationIgnored private var watched: [NSKeyValueObservation] = []
-
-    init() {
+    /// Made once it is seen.
+    @ObservationIgnored private(set) lazy var view: WKWebView = {
+        let view = WKWebView()
         watched = [view.observe(\.canGoBack) { [weak self] view, _ in MainActor.assumeIsolated { self?.goesBack = view.canGoBack } }, view.observe(\.canGoForward) { [weak self] view, _ in MainActor.assumeIsolated { self?.goesOn = view.canGoForward } }]
-    }
+        return view
+    }()
 }
 
 private struct Browser: UIViewRepresentable {

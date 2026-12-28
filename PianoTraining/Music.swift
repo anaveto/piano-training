@@ -88,6 +88,14 @@ struct Reading: Codable, Equatable {
     var hasBook: Bool { takes(Self.book) && kinds.isEmpty && metres.isEmpty && marks.isEmpty }
 }
 
+/// In how many of its keys an exercise, or a passage, comes on one day.
+enum KeysADay {
+    /// One at first, and the next one as soon as it goes there at the first tempo; all of them once each does.
+    static let asItGoes = 0
+    static let all = 15
+    static func name(_ count: Int) -> String { count == asItGoes ? "as it goes" : count == all ? "all" : "\(count)" }
+}
+
 /// The first time with an exercise it is only read: with the metronome, or the music waits for the notes. That round is not graded.
 enum PracticeRound: String, Codable, CaseIterable { case off = "Off", beat = "With the metronome", free = "In free tempo" }
 
@@ -95,7 +103,7 @@ enum PracticeRound: String, Codable, CaseIterable { case off = "Off", beat = "Wi
 struct Playing: Codable, Equatable {
     /// Before a new passage; and the new keys that one goes on to a day.
     var practice = PracticeRound.free
-    var newKeys = 3
+    var newKeys = KeysADay.asItGoes
     /// Exercises that Sight reading in free tempo makes a day of bars that went wrong twice.
     var made = 1
     /// Per cent of the firm passages that come in another rhythm.
@@ -109,6 +117,8 @@ struct Playing: Codable, Equatable {
     var tempo = 100
     var isFree = false
     var repeats = false
+    /// The whole piece with the repeats, endings and jumps that the page prints; otherwise each bar once.
+    var asPrinted = true
     /// It comes again and again, faster when it is clean; and with a beat each note is judged against its neighbours.
     var pushes = false
     var isStrict = true
@@ -137,6 +147,8 @@ struct Options: Codable, Equatable {
     /// It is played so many half steps above what is written; 0: another distance each time.
     var transposes = false
     var shift = 0
+    /// The signature of the key to play in, where a training names it: six flats and six sharps are the same keys.
+    var into: Int?
 
     enum Judged: String, Codable, CaseIterable { case no = "Off", shown = "Shown", counted = "Counts" }
     /// The loudness that the signs ask for, the melody louder than the rest, and the right pedal.
@@ -154,7 +166,9 @@ struct Options: Codable, Equatable {
         guard transposes else { return 0 }
         let by = shift != 0 ? shift : [-5, -4, -3, -2, -1, 1, 2, 3, 4, 5].randomElement()!, keys = piece.notes.map(\.key).filter { $0 > 0 }
         guard let low = keys.min(), let high = keys.max() else { return by }
-        return high + by > 108 ? by - 12 : low + by < 21 ? by + 12 : by
+        // An octave goes the other way then.
+        let back = abs(by) == 12 ? 24 : 12
+        return high + by > 108 ? by - back : low + by < 21 ? by + back : by
     }
 
     /// By the number of half steps.
@@ -437,6 +451,8 @@ struct Settings: Codable, Equatable {
     /// Below so many beats a minute the metronome also ticks between them: so many times a minute at least and at most, and as loud as so many per cent of
     /// the beats after the first of a bar.
     var divides = true
+    /// After a fermata the beat waits for the next key.
+    var fermatas = true
     var divideBelow = 60
     var divideLeast = 80
     var divideMost = 300
@@ -533,6 +549,9 @@ struct Settings: Codable, Equatable {
         if let old = try JSONSerialization.jsonObject(with: data) as? [String: Any], old["leftButton"] == nil {
             if pedal == leftButton { leftButton = 66 }
             if pedal == rightButton { rightButton = 66 }
+            // All keys, and three new ones, were what the app came with before they came as it goes.
+            if technique.keysADay == KeysADay.all { technique.keysADay = KeysADay.asItGoes }
+            if playing.newKeys == 3 { playing.newKeys = KeysADay.asItGoes }
         }
         let first = Settings()
         // Until version 35 several trainings had these each for itself: what was set in one of them is now that of all.
@@ -546,6 +565,8 @@ struct Settings: Codable, Equatable {
         if let old = (try JSONSerialization.jsonObject(with: data) as? [String: Any])?["leads"] as? [String: Any], old["levelLow"] == nil, let low = old["lowest"] as? Int, let high = old["highest"] as? Int {
             (leads.levelLow, leads.levelHigh) = (low == 1 ? 0 : 10 * low, 10 * high)
         }
+        // The player's own chords came with the levels of this training: who had chosen all of its music has them, too.
+        if let old = (try JSONSerialization.jsonObject(with: data) as? [String: Any])?["transposing"] as? [String: Any], old["levelLow"] == nil, transposing.music.isSuperset(of: Set(Transposing.Kind.allCases).subtracting([.own])) { transposing.music.insert(.own) }
         // Before version 32 one wait stood for both, 4 at first, and none came where the key stayed.
         if let old = try JSONSerialization.jsonObject(with: data) as? [String: Any], old["gapSame"] == nil, gap == 4 { gap = first.gap }
         // Rhythm and Progressions had a first tempo each before; one that the user changed is now that of all.
@@ -555,8 +576,6 @@ struct Settings: Codable, Equatable {
             push.firstTempo = min(max(20, changed ?? first.push.firstTempo), rhythm.most, harmony.most)
         }
         if let old = try JSONSerialization.jsonObject(with: data) as? [String: Any], old["heard"] == nil { part(hasQuiz: old["byEar"] != nil) }
-        // Whoever left tunes by ear out of Automatic practice does not get them there in other keys, either.
-        if let old = try JSONSerialization.jsonObject(with: data) as? [String: Any], old["shifted"] == nil, practiceWithout.contains("byEar") { practiceWithout.insert("shift") }
         // Who had chosen all kinds of question has those that came since, too; the questions on real pieces came before this was kept.
         if let old = try JSONSerialization.jsonObject(with: data) as? [String: Any] {
             for (name, quiz) in [("heard", \.heard), ("byEar", \.byEar), ("shifted", \.shifted), ("theory", \.theory)] as [(String, WritableKeyPath<Settings, Quiz>)] {

@@ -1,5 +1,7 @@
 import AVFoundation
+import PhotosUI
 import SwiftUI
+import Vision
 
 /// The user's printed books: a barcode or a typed title gives the book and the pieces in it.
 struct BooksView: View {
@@ -27,7 +29,7 @@ struct BooksView: View {
                     Section("\(books.all.count) book\(books.all.count == 1 ? "" : "s")") {
                         ForEach(books.all) { book in
                             NavigationLink { BookPage(player: player, statistics: statistics, course: course, id: book.id) } label: { BookRow(book: book, state: Self.state(book)) }
-                                .deletes(book.name, "The pieces that you added to it by hand go with it.", word: "Remove", id: book.id, leaving: $leaving) { books.remove(book.id) }
+                                .deletes(book.name, book.loss, word: "Remove", id: book.id, leaving: $leaving) { books.remove(book.id) }
                         }
                     }
                 }
@@ -36,7 +38,7 @@ struct BooksView: View {
         .font(.title3)
         .searchable(text: $text, isPresented: $isTyping, prompt: "Title or number")
         .autocorrectionDisabled()
-        .onSubmit(of: .search) { if let number = BookNumber.read(text) { add(number) } else if found.count == 1 { put(found[0]) } }
+        .onSubmit(of: .search) { if BookNumber.read(text) != nil { add(text) } else if found.count == 1 { put(found[0]) } }
         .background(Color.paper)
         .navigationTitle("My books")
         .navigationBarTitleDisplayMode(.inline)
@@ -63,9 +65,10 @@ struct BooksView: View {
     static func state(_ book: Book) -> String {
         let books = Books.shared
         if books.asked.contains(book.id) { return "Looking it up…" }
-        if books.isOpen(book), book.byHand.isEmpty { return book.title.isEmpty ? book.asked == nil ? "Not looked up yet: no answer" : "Not found in any catalogue" : "Its pieces were not found" }
-        let lines = books.contents(book), count = BookReader.shown(lines.flatMap(\.works)).count, others = lines.filter { $0.works.isEmpty }.count
-        return "\(count + others) piece\(count + others == 1 ? "" : "s")"
+        if books.isReading, books.contents(book).isEmpty { return "" }
+        if books.isOpen(book), book.byHand.isEmpty { return book.title.isEmpty ? BookNumber.read(book.id) == nil ? "Not known: type its title" : book.asked == nil ? "Not looked up yet: no answer" : "Not found in any catalogue" : "Its pieces were not found" }
+        let count = books.pieces(in: book).count
+        return "\(count) piece\(count == 1 ? "" : "s")"
     }
 
     @ViewBuilder private var results: some View {
@@ -116,6 +119,7 @@ private struct BookRow: View {
         VStack(alignment: .leading, spacing: 2) {
             Text(book.name).lineLimit(2)
             Text([book.detail, state].filter { !$0.isEmpty }.joined(separator: " · ")).font(.body).foregroundStyle(.secondary)
+            if let why = book.unsure { Text("Not certain: \(why)").font(.body).foregroundStyle(.secondary) }
         }
     }
 }
@@ -135,6 +139,12 @@ struct BookPage: View {
     @State private var leaves = false
     /// Books by the typed title.
     @State private var others: [Book] = []
+    @State private var showsCamera = false
+    @State private var photos: [PhotosPickerItem] = []
+    @State private var isReading = false
+    /// What was read just now is looked through: a tap takes away what is wrong.
+    @State private var isNew = false
+    @State private var problem: String?
 
     var body: some View {
         PaperList {
@@ -143,29 +153,48 @@ struct BookPage: View {
                     Section {
                         VStack(alignment: .leading, spacing: 4) {
                             Text(book.name).font(.title2.bold())
-                            if !book.title.isEmpty { Text([book.detail, id.hasPrefix("97") ? BookNumber.written(id) : ""].filter { !$0.isEmpty }.joined(separator: " · ")).foregroundStyle(.secondary) }
+                            if !book.title.isEmpty { Text([book.detail, id.hasPrefix("own-") ? "" : BookNumber.written(id)].filter { !$0.isEmpty }.joined(separator: " · ")).foregroundStyle(.secondary) }
+                        }
+                    }
+                    if let why = book.unsure {
+                        Section {
+                            Text("Not certain: \(why)").foregroundStyle(.secondary)
+                            Button("This is the book", systemImage: "checkmark") { books.settle(id) }
+                            // A tap anywhere in the row, as on the button above it.
+                            Menu { ForEach(books.others(than: book)) { other in Button(other.name) { books.fill(id, other) } } } label: { HStack { Label("Another book", systemImage: "books.vertical"); Spacer() }.contentShape(.rect) }
                         }
                     }
                     if books.asked.contains(id) || books.isOpen(book) { missing(book) }
-                    let lines = books.contents(book), works = BookReader.shown(lines.flatMap(\.works)), unknown = lines.filter { $0.works.isEmpty && !$0.text.isEmpty }
+                    if isNew {
+                        Section {
+                            HStack {
+                                Text("These pieces were read from the page. Take away what is not in the book.").foregroundStyle(.secondary)
+                                Spacer()
+                                Button("Done") { isNew = false }.buttonStyle(.main)
+                            }
+                        }
+                    }
+                    let inside = books.pieces(in: book), works = inside.works, unknown = inside.others
                     if !works.isEmpty {
                         Section("Pieces") {
                             ForEach(works) { work in
                                 NavigationLink { RepertoirePiece(player: player, statistics: statistics, course: course, id: work.id) } label: {
                                     HStack {
+                                        if isNew { away("Take out \(work.title)") { books.takeOut(id, work) } }
                                         name(work)
                                         Spacer()
                                         if let own = mine[work.id] { Text(own.state.rawValue).font(.body).foregroundStyle(.goodText) }
                                     }
                                 }
-                                .swipeActions { if book.byHand.contains(work.id) { Button("Take out", role: .destructive) { books.change(id, work) }.tint(.badText) } }
+                                .swipeActions { Button("Take out", role: .destructive) { books.takeOut(id, work) }.tint(.badText) }
                             }
                         }
                     }
-                    if !unknown.isEmpty { Section("Also in the book, not in the list of pieces") { ForEach(Array(unknown.enumerated()), id: \.offset) { unlisted($0.element.text, book) } } }
+                    if !unknown.isEmpty { Section("Also in the book, not in the list of pieces") { ForEach(Array(unknown.enumerated()), id: \.offset) { unlisted($0.element, book) } } }
+                    if !books.asked.contains(id), !books.isOpen(book) { Section { pictures } footer: { Text("Is something missing? Pictures of the contents pages add what they name.") } }
                     Section {
                         Button("Remove this book", role: .destructive) { leaves = true }.foregroundStyle(.badText)
-                            .confirmationDialog("Remove “\(book.name)”?", isPresented: $leaves, titleVisibility: .visible) { Button("Remove", role: .destructive) { dismiss(); books.remove(id) } } message: { Text("The pieces that you added to it by hand go with it.") }
+                            .confirmationDialog("Remove “\(book.name)”?", isPresented: $leaves, titleVisibility: .visible) { Button("Remove", role: .destructive) { dismiss(); books.remove(id) } } message: { Text(book.loss) }
                     }
                 }
             }
@@ -174,6 +203,19 @@ struct BookPage: View {
         .searchable(text: $text, prompt: "Add a piece")
         .autocorrectionDisabled()
         .background(Color.paper)
+        .fullScreenCover(isPresented: $showsCamera) { Scanner(take: { read([$0]) }, takeEach: { read($0) }).ignoresSafeArea() }
+        .onChange(of: photos) {
+            guard !photos.isEmpty else { return }
+            let chosen = photos
+            photos = []
+            isReading = true
+            Task {
+                var pages: [UIImage] = []
+                for one in chosen { if let data = try? await one.loadTransferable(type: Data.self), let page = UIImage(data: data) { pages.append(page) } }
+                read(pages)
+            }
+        }
+        .alert(problem ?? "", isPresented: Binding { problem != nil } set: { if !$0 { problem = nil } }) {}
         .navigationTitle(books[id]?.name ?? "")
         .navigationBarTitleDisplayMode(.inline)
         .task(id: text) {
@@ -184,6 +226,26 @@ struct BookPage: View {
         }
     }
 
+    /// The camera for the contents pages, or pictures that are there; several in one go.
+    @ViewBuilder private var pictures: some View {
+        if isReading { HStack { Text("Reading the contents…"); Spacer(); ProgressView() }.foregroundStyle(.secondary) } else {
+            if Scanner.isThere { Button("Photograph the contents pages", systemImage: "camera") { showsCamera = true } }
+            PhotosPicker(selection: $photos, matching: .images) { Label("Choose pictures of them", systemImage: "photo.on.rectangle") }
+        }
+    }
+
+    private func read(_ pages: [UIImage]) {
+        showsCamera = false
+        isReading = true
+        Task {
+            let new = await books.read(id, pages.compactMap { PhotoReader.upright($0).cgImage })
+            isReading = false
+            if new > 0 { isNew = true } else { problem = "No piece was read from the picture. Hold the iPad straight above the page, in good light." }
+        }
+    }
+
+    private func away(_ label: String, _ act: @escaping () -> Void) -> some View { Button(label, systemImage: "minus.circle.fill", role: .destructive, action: act).labelStyle(.iconOnly).buttonStyle(.borderless).foregroundStyle(.badText) }
+
     private func name(_ work: ListedPiece) -> some View {
         VStack(alignment: .leading, spacing: 2) {
             Text(work.title)
@@ -193,11 +255,14 @@ struct BookPage: View {
 
     /// What the list does not have goes on the user's own by a tap, as it is written.
     private func unlisted(_ line: String, _ book: Book) -> some View {
-        HStack {
+        // "Couperin: Le petit rien", as a page or a catalogue has it.
+        let parts = line.split(separator: ": ", maxSplits: 1).map(String.init), isNamed = parts.count == 2 && parts[0].count < 40, title = isNamed ? parts[1] : line
+        return HStack {
+            if isNew { away("Take out \(line)") { books.takeOut(id, line: line) } }
             Text(line)
             Spacer()
-            if let own = mine.all.first(where: { $0.title == line && $0.book == book.name }) { Text(own.state.rawValue).font(.body).foregroundStyle(.goodText) } else {
-                AddButton { mine.put(OwnPiece(id: "own-" + Pieces.newID(), title: line, composer: book.by, book: book.name)) }
+            if let own = mine.all.first(where: { $0.title == title && $0.book == book.name }) { Text(own.state.rawValue).font(.body).foregroundStyle(.goodText) } else {
+                AddButton { mine.put(OwnPiece(id: "own-" + Pieces.newID(), title: title, composer: isNamed ? parts[0] : book.by, book: book.name)) }
             }
         }
     }
@@ -225,9 +290,10 @@ struct BookPage: View {
     private func missing(_ book: Book) -> some View {
         Section {
             if books.asked.contains(id) { HStack { Text("Looking it up…"); Spacer(); ProgressView() }.foregroundStyle(.secondary) } else {
-                Text(book.title.isEmpty ? book.asked == nil ? "Not every catalogue answered. Look again, or type the title of the book, or add its pieces above." : "No catalogue knows this number. Type the title of the book, or add its pieces above."
-                    : "What is in this book was not found. Add its pieces above, one tap each.").foregroundStyle(.secondary)
-                if id.hasPrefix("97") { Button("Look again", systemImage: "arrow.clockwise") { Task { await books.lookUp(id) } } }
+                Text(book.title.isEmpty ? BookNumber.read(id) == nil ? "Only its publisher knows this number. A picture of the contents pages is enough, or type the title of the book, or add its pieces above." : book.asked == nil ? "Not every catalogue answered. Look again, or take a picture of the contents pages." : "No catalogue knows this number. A picture of the contents pages is enough, or type the title of the book, or add its pieces above."
+                    : "What is in this book was not found. A picture of its contents pages is enough, or add its pieces above, one tap each.").foregroundStyle(.secondary)
+                pictures
+                if BookNumber.read(id) != nil { Button("Look again", systemImage: "arrow.clockwise") { Task { await books.lookUp(id) } } }
                 if book.title.isEmpty || !others.isEmpty {
                     TextField("Title of the book", text: $title, prompt: Text("Title of the book").foregroundStyle(.secondary)).onSubmit {
                         guard !title.isEmpty else { return }
@@ -251,7 +317,10 @@ private struct ScanView: View {
     @State private var books = Books.shared
     /// The last one first.
     @State private var scanned: [String] = []
-    @State private var isOther = false
+    /// Not watched: it changes with every picture.
+    private final class Sight { var scan = BookScan { text in MainActor.assumeIsolated { Books.shared.table[text] != nil } } }
+    @State private var sight = Sight()
+    @State private var isReading = false
     @State private var isRefused = false
 
     var body: some View {
@@ -261,9 +330,12 @@ private struct ScanView: View {
                     ContentUnavailableView { Label("The camera is off", systemImage: "camera") } description: { Text("Allow the camera for Piano Training in the settings of the iPad.") } actions: {
                         Button("Open the settings") { if let url = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(url) } }.buttonStyle(.main)
                     }
-                } else { BarcodeCamera(isRefused: $isRefused) { take($0) }.overlay(alignment: .bottom) { if isOther { Text("Not a book number. The right barcode begins with 978 or 979.").padding(12).background(Color.card, in: .rect(cornerRadius: 12)).padding() } } }
+                } else {
+                    BarcodeCamera(isRefused: $isRefused) { codes in take(sight.scan.see(codes: codes.map(\.text)), "\(codes)") } printed: { lines in take(sight.scan.see(print: lines), "print \(lines)") }
+                        .overlay(alignment: .bottom) { if isReading { Text("Reading the number beside the barcode…").padding(12).background(Color.card, in: .rect(cornerRadius: 12)).padding() } }
+                }
                 PaperList {
-                    if scanned.isEmpty { Text("Hold the barcode on the back of the book in front of the camera.").foregroundStyle(.secondary) }
+                    if scanned.isEmpty { Text("Hold the back of the book in front of the camera, with its barcode or its printed number.").foregroundStyle(.secondary) }
                     ForEach(scanned.compactMap { books[$0] }) { BookRow(book: $0, state: BooksView.state($0)) }
                 }
                 .frame(maxHeight: 300)
@@ -276,24 +348,35 @@ private struct ScanView: View {
         .presentationSizing(.page)
     }
 
-    private func take(_ code: String) {
-        guard let book = books.add(number: code) else {
-            if !isOther { log.notice("barcode \(code) is no number of a book") }
-            return isOther = true
+    private func take(_ found: BookScan.Found?, _ seen: String) {
+        if isReading != sight.scan.isReading { isReading.toggle() }
+        guard let found else { return }
+        let book: Book?
+        switch found {
+        case .book(let number, let instead):
+            book = books.add(number: number)
+            // The shop's barcode went in as a book of its own a moment ago.
+            if let instead, let other = books[BookNumber.plain(instead)], other.id != book?.id, other.title.isEmpty, other.byHand.isEmpty {
+                books.remove(other.id)
+                scanned.removeAll { $0 == other.id }
+            }
+        case .unknown(let number): book = books.add(number: number, isAny: true)
         }
-        isOther = false
+        guard let book else { return log.notice("scan \(seen, privacy: .public): \(String(describing: found), privacy: .public), no book") }
         guard scanned.first != book.id else { return }
+        log.notice("scan \(seen, privacy: .public): \(String(describing: found), privacy: .public), \(book.id) “\(book.title, privacy: .public)”, \(BooksView.state(book), privacy: .public)")
         scanned.removeAll { $0 == book.id }
         scanned.insert(book.id, at: 0)
         AudioServicesPlaySystemSound(1057)
     }
 }
 
-/// Reads EAN-13, the barcode that carries ISBN and ISMN; it needs no particular chip, unlike the scanner of VisionKit.
+/// Reads barcodes of every kind that stands on goods, and the print around them; it needs no particular chip, unlike the scanner of VisionKit.
 private struct BarcodeCamera: UIViewRepresentable {
     static var isThere: Bool { AVCaptureDevice.default(for: .video) != nil }
     @Binding var isRefused: Bool
-    let took: (String) -> Void
+    let took: ([(kind: String, text: String)]) -> Void
+    let printed: ([String]) -> Void
 
     func makeCoordinator() -> Coordinator { Coordinator(self) }
 
@@ -301,7 +384,8 @@ private struct BarcodeCamera: UIViewRepresentable {
         let view = Preview()
         (view.layer as? AVCaptureVideoPreviewLayer)?.videoGravity = .resizeAspectFill
         (view.layer as? AVCaptureVideoPreviewLayer)?.session = context.coordinator.session
-        context.coordinator.start()
+        context.coordinator.start { [weak view] in view?.camera = $0 }
+        view.turned = { [weak coordinator = context.coordinator] in coordinator?.turn($0) }
         return view
     }
     func updateUIView(_ view: Preview, context: Context) { context.coordinator.owner = self }
@@ -310,21 +394,42 @@ private struct BarcodeCamera: UIViewRepresentable {
     final class Preview: UIView {
         override class var layerClass: AnyClass { AVCaptureVideoPreviewLayer.self }
 
-        /// The picture stands upright however the iPad is held.
-        override func layoutSubviews() {
-            super.layoutSubviews()
-            let angle: CGFloat = switch window?.windowScene?.interfaceOrientation { case .landscapeRight: 0; case .landscapeLeft: 180; case .portraitUpsideDown: 270; default: 90 }
-            if let link = (layer as? AVCaptureVideoPreviewLayer)?.connection, link.isVideoRotationAngleSupported(angle) { link.videoRotationAngle = angle }
+        /// Set once the camera runs: before that nothing is there to turn.
+        var camera: AVCaptureDevice? { didSet { follow() } }
+        /// By how much the reading has to be turned.
+        var turned: (CGFloat) -> Void = { _ in }
+        private var turn: AVCaptureDevice.RotationCoordinator?, watches: [NSKeyValueObservation] = []
+
+        override func didMoveToWindow() {
+            super.didMoveToWindow()
+            follow()
+        }
+
+        /// The picture and the reading stand upright however the iPad is held: the system tells the angles now and at each turn, for a layer in a window only.
+        private func follow() {
+            (turn, watches) = (nil, [])
+            guard window != nil, let camera, let layer = layer as? AVCaptureVideoPreviewLayer else { return }
+            let turn = AVCaptureDevice.RotationCoordinator(device: camera, previewLayer: layer)
+            self.turn = turn
+            watches = [turn.observe(\.videoRotationAngleForHorizonLevelPreview, options: .initial) { [weak layer] turn, _ in
+                let angle = turn.videoRotationAngleForHorizonLevelPreview
+                log.notice("the picture of the camera for barcodes is turned by \(Int(angle))°")
+                if let link = layer?.connection, link.isVideoRotationAngleSupported(angle) { link.videoRotationAngle = angle }
+            }, turn.observe(\.videoRotationAngleForHorizonLevelCapture, options: .initial) { [weak self] turn, _ in
+                self?.turned(turn.videoRotationAngleForHorizonLevelCapture)
+            }]
         }
     }
 
-    final class Coordinator: NSObject, AVCaptureMetadataOutputObjectsDelegate {
+    final class Coordinator: NSObject, AVCaptureMetadataOutputObjectsDelegate, AVCaptureVideoDataOutputSampleBufferDelegate {
         var owner: BarcodeCamera
         let session = AVCaptureSession()
-        private let queue = DispatchQueue(label: "barcodes")
+        private let queue = DispatchQueue(label: "barcodes"), reading = DispatchQueue(label: "print of books", qos: .userInitiated)
+        /// On the queue of the reading: the turn of the iPad, when the print was read last, and which way up it is tried next.
+        private var angle: CGFloat = 90, last = Date.distantPast, tries = 0
         init(_ owner: BarcodeCamera) { self.owner = owner }
 
-        func start() {
+        func start(_ runs: @escaping (AVCaptureDevice) -> Void) {
             AVCaptureDevice.requestAccess(for: .video) { [weak self] isAllowed in
                 guard let self else { return }
                 guard isAllowed else {
@@ -341,20 +446,42 @@ private struct BarcodeCamera: UIViewRepresentable {
                     if self.session.canAddOutput(codes) {
                         self.session.addOutput(codes)
                         codes.setMetadataObjectsDelegate(self, queue: .main)
-                        codes.metadataObjectTypes = codes.availableMetadataObjectTypes.filter { $0 == .ean13 }
+                        codes.metadataObjectTypes = codes.availableMetadataObjectTypes.filter(Self.kinds.contains)
+                    }
+                    let pictures = AVCaptureVideoDataOutput()
+                    if self.session.canAddOutput(pictures) {
+                        self.session.addOutput(pictures)
+                        pictures.setSampleBufferDelegate(self, queue: self.reading)
                     }
                     self.session.commitConfiguration()
                     self.session.startRunning()
+                    DispatchQueue.main.async { runs(camera) }
                 }
             }
         }
         func stop() { queue.async { [session] in session.stopRunning() } }
+        func turn(_ angle: CGFloat) { reading.async { self.angle = angle } }
+        /// All kinds that carry a number; not the squares, which hold addresses of the web.
+        private static let kinds: Set<AVMetadataObject.ObjectType> = [.ean13, .ean8, .upce, .code39, .code39Mod43, .code93, .code128, .interleaved2of5, .itf14, .codabar, .gs1DataBar, .gs1DataBarExpanded, .gs1DataBarLimited]
 
         func metadataOutput(_ output: AVCaptureMetadataOutput, didOutput objects: [AVMetadataObject], from connection: AVCaptureConnection) {
-            let codes = objects.compactMap { ($0 as? AVMetadataMachineReadableCodeObject)?.stringValue }
-            // Beside the number of the book often stands one of the shop.
-            guard let code = codes.first(where: { BookNumber.read($0) != nil }) ?? codes.first else { return }
-            owner.took(code)
+            let codes = objects.compactMap { ($0 as? AVMetadataMachineReadableCodeObject).flatMap { one in one.stringValue.map { (kind: one.type.rawValue, text: $0) } } }
+            if !codes.isEmpty { owner.took(codes) }
+        }
+
+        /// Twice a second the print, upright and now and then to either side: a book may be held on its side.
+        func captureOutput(_ output: AVCaptureOutput, didOutput buffer: CMSampleBuffer, from connection: AVCaptureConnection) {
+            guard Date.now.timeIntervalSince(last) > 0.5, let picture = CMSampleBufferGetImageBuffer(buffer) else { return }
+            let ways: [CGImagePropertyOrientation] = [.up, .right, .down, .left], up = Int((angle / 90).rounded()) % 4, way = ways[(up + [0, 1, 0, 3][tries % 4]) % 4]
+            tries += 1
+            let words = VNRecognizeTextRequest()
+            words.usesLanguageCorrection = false
+            do { try VNImageRequestHandler(cvPixelBuffer: picture, orientation: way).perform([words]) } catch { log.notice("the print beside a barcode is not read: \(error, privacy: .public)") }
+            last = .now
+            let lines = (words.results ?? []).compactMap { $0.topCandidates(1).first?.string }
+            DispatchQueue.main.async { self.owner.printed(lines) }
         }
     }
 }
+
+private extension Book { var loss: String { byHand.isEmpty ? "Nothing else goes with it." : "The pieces that you added to it by hand go with it." } }

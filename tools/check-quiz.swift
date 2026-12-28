@@ -1,5 +1,5 @@
 // Playing by ear and Theory: every item in every key can be asked, what sounds is what is asked, and the answers are judged as a player means them.
-//   swiftc -swift-version 5 -o check-quiz check-quiz.swift(as main.swift) ../PianoTraining/{Quiz,Theory,TheoryOrder,KeyOrder,Examples,Harmonising,Solo,SoloSong,Ideas,SameTune,Song,Rhythm,RhythmPieces,RhythmOrder,RhythmWriter,Course,SkillMap,Placement,Pieces,Repertoire,Books,SheetEdit,SheetRepair,Sheet,SheetSigns,Signs,SheetPlayed,SheetNotation,TechniqueForms,TechniqueNotation,Engraver,Passage,Swing,Expression,Library,Fit,Statistics,NoteLog,Music,EarRows,Evenness,Push,Kept,Day,Shade,Bank,ChordTypes,ChordOrder,Technique,Harmony,OwnChords,Accompaniment,Voicing,Lead,Transposing,Leaps,FirstSteps,Explained,Guide,Scale,Learning,Together,SongOrder,WorkTime,Ticks,Sparing,OwnVerdict,Notices,Areas,Practice,Recall,Shift,Returning}.swift; check-quiz FOLDER_FOR_FILES [LIST: print the explanations]
+//   swiftc -swift-version 5 -o check-quiz check-quiz.swift(as main.swift) ../PianoTraining/{Quiz,Theory,TheoryOrder,KeyOrder,Examples,SongExamples,SignExamples,Harmonising,Solo,SoloSong,Ideas,SameTune,Song,Rhythm,RhythmPieces,RhythmOrder,RhythmWriter,Course,SkillMap,Placement,Pieces,Repertoire,Books,SheetEdit,SheetRepair,Sheet,SheetSigns,Signs,SheetPlayed,SheetNotation,TechniqueForms,TechniqueNotation,Engraver,Passage,Swing,Expression,Library,Fit,Statistics,NoteLog,Music,EarRows,Evenness,Push,Kept,Day,Shade,Bank,ChordTypes,ChordOrder,Technique,Harmony,OwnChords,Accompaniment,Voicing,Lead,Transposing,Leaps,FirstSteps,Explained,Guide,Scale,Learning,Together,SongOrder,WorkTime,Ticks,Sparing,OwnVerdict,Notices,Areas,Practice,Recall,Shift,Returning}.swift; check-quiz FOLDER_FOR_FILES [LIST: print the explanations]
 import Foundation
 import os
 import SwiftUI
@@ -175,10 +175,11 @@ func corrected(_ heard: Question, at place: Int, holds: Bool) -> Bool? {
                               ("clef:soprano:0", 7, "Play the note, soprano clef: C4"), ("clef:alto:3", 4, "Play the note, alto clef: B♭3"), ("tones:relative:major", 22, "Play the tonic chord of the relative major of A minor: C major"), ("tones:m7♭5", 24, "Play the third and the seventh of Bm7♭5: D A")] {
         expect(text, says(item, key) == text, says(item, key))
     }
-    // The keys that occur most come first, each on a place of its own, from 0 to 7.
-    let major = MusicKey.major.sorted { $0.place < $1.place }, minor = MusicKey.minor.sorted { $0.place < $1.place }
-    expect("the keys by their use: \(major.prefix(8).map(\.name).joined(separator: " ")), \(minor.prefix(8).map(\.name).joined(separator: " "))",
-           [major, minor].allSatisfy { all in all.map(\.place) == (0..<15).map { Double($0) / 2 } && zip(all, all.dropFirst()).allSatisfy { MusicKey.uses[$0.rawValue] >= MusicKey.uses[$1.rawValue] } }, "")
+    // The keys that occur most come first, major and minor in one order, each on a place of its own, from 0 to 7: so up to three signs open 13 keys, up to seven all of them.
+    let ranked = (Array(MusicKey.major) + Array(MusicKey.minor)).sorted { $0.place < $1.place }, open = (0...7).map { signs in ranked.filter { $0.place <= Double(signs) }.count }
+    expect("the keys by their use: \(ranked.map(\.name).joined(separator: " ")); up to 0 to 7 signs: \(open)",
+           ranked.map(\.place) == (0..<30).map { Double($0) * 7 / 29 } && zip(ranked, ranked.dropFirst()).allSatisfy { MusicKey.uses[$0.rawValue] >= MusicKey.uses[$1.rawValue] }
+               && ranked.prefix(12).map(\.rawValue) == [7, 22, 8, 6, 9, 4, 5, 21, 23, 20, 19, 10] && open == [1, 5, 9, 13, 17, 21, 25, 30], "")
     // Both notes of an interval are in the key that is named, and it is as wide as its name says.
     var outside: [String] = [], intervals = 0
     for item in Quiz.theory where Quiz.kind(item) == .above { for key in theory.keys(for: item, all: true) { for _ in 0..<8 {
