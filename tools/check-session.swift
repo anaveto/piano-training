@@ -562,8 +562,8 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
         guard let own = try? Sheet(library.music(index).root), let music = try? library.piece(index, in: MusicKey(rawValue: own.sharps(at: 0) + 7 + (library.extracts[index].isMinor ? 15 : 0))) else { continue }
         let passage = Passage(music, Settings(), tempo: 60, extract: ("x", "", 1)); passage.schedule(start: 100, tick: passage.pace)
         play(passage, exact(passage).map { hit in
-            let isShort = music.notes.contains { $0.touch == .staccato && $0.key == hit.key && abs(100 + passage.sounds($0.start) * passage.tick - hit.on) < 0.002 }
-            return isShort ? Hit(key: hit.key, on: hit.on, off: (hit.on + hit.off) / 2) : hit
+            let short = isShort(passage, hit.key, Int(((hit.on - 100) / passage.tick).rounded()))
+            return short ? Hit(key: hit.key, on: hit.on, off: (hit.on + hit.off) / 2) : hit
         })
         count += 1; if passage.score.points < Double(passage.score.count) { wrong.append(library.id(index)) }
     }
@@ -601,8 +601,8 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
             var settings = Settings(); own.set(&settings); settings.options.dynamics = .no
             let (reader, _, _, hand) = session(own.subject, settings), name = "\(moment) of \(number + 1)\(ends ? ", the last one" : "")"
             hand.change = { number, tick, key, hit in
-                let own = reader.passages[number], isShort = own.piece.notes.contains { $0.touch == .staccato && $0.key + own.shift == key && Int(own.sounds($0.start).rounded()) == tick }
-                return [isShort ? Hit(key: hit.key, on: hit.on, off: (hit.on + hit.off) / 2) : hit]
+                let own = reader.passages[number], short = isShort(own, key, tick)
+                return [short ? Hit(key: hit.key, on: hit.on, off: (hit.on + hit.off) / 2) : hit]
             }
             var isOver = false, ended = 0
             (reader.isOver, reader.onEnd) = ({ _ in isOver }, { ended += 1 })
@@ -680,8 +680,8 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
             hand.step = 0.02
             hand.change = { number, tick, key, hit in
                 if wrong[number] == nil { wrong[number] = Double.random(in: 0..<1) < share }
-                let own = reader.passages[number], isShort = own.piece.notes.contains { $0.touch == .staccato && $0.key + own.shift == key && Int(own.sounds($0.start).rounded()) == tick }
-                let hit = isShort ? Hit(key: hit.key, on: hit.on, off: (hit.on + hit.off) / 2) : hit
+                let own = reader.passages[number], short = isShort(own, key, tick)
+                let hit = short ? Hit(key: hit.key, on: hit.on, off: (hit.on + hit.off) / 2) : hit
                 // One half of the notes is wrong, the other missing.
                 return !wrong[number]! ? [hit] : tick / 120 % 2 == 0 ? [Hit(key: hit.key + 1, on: hit.on, off: hit.off)] : []
             }
@@ -743,9 +743,9 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
         reader.isOver = { [practice] in practice.isOver(after: $0) }
         hand.step = 0.02
         hand.change = { [unowned self] number, tick, key, hit in
-            let own = reader.passages[number], isShort = own.piece.notes.contains { $0.touch == .staccato && $0.key + own.shift == key && Int(own.sounds($0.start).rounded()) == tick }
+            let own = reader.passages[number], short = isShort(own, key, tick)
             if misses(number) { return missed(own, tick, hit) }
-            return [isShort ? Hit(key: hit.key, on: hit.on, off: (hit.on + hit.off) / 2) : hit]
+            return [short ? Hit(key: hit.key, on: hit.on, off: (hit.on + hit.off) / 2) : hit]
         }
     }
     /// With mistakes: one moment in three is left out; where there is but one, another key is struck.
@@ -1319,8 +1319,8 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
         hand.change = { _, tick, _, hit in
             let late = isEven ? (Double(tick) - own.written(Double(tick))) * own.tick : 0
             // Staccato is played short.
-            let isShort = own.piece.notes.contains { abs(own.sounds($0.start) - Double(tick)) < 1 && $0.key == hit.key && $0.touch == .staccato }
-            return [Hit(key: hit.key, on: hit.on - late, off: (isShort ? (hit.on + hit.off) / 2 : hit.off) - late)]
+            let short = isShort(own, hit.key, tick)
+            return [Hit(key: hit.key, on: hit.on - late, off: (short ? (hit.on + hit.off) / 2 : hit.off) - late)]
         }
         hand.go(own.end + 1.5)
         let told = own.reasons.filter { $0.words.contains(Passage.Slip.even.words) }.count, share = Piece.Swing.share(Double(tempo)), ticks = player.between.filter { $0 > own.start && $0 < own.end }
