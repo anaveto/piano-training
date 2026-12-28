@@ -16,7 +16,11 @@ extension Sheet.Length {
 
 extension Sheet {
     mutating func repairRhythm() {
-        for bar in bars.indices { bars[bar].ticks = nil }
+        for bar in bars.indices {
+            bars[bar].ticks = nil
+            // The reader has one word for all double bar lines with a thick one.
+            if bars[bar].edge == "heavy-heavy" { bars[bar].edge = "light-heavy" }
+        }
         repairMetre()
         for bar in bars.indices where excess(bar) != 0 || tooEarly(bar) {
             let before = bars[bar]
