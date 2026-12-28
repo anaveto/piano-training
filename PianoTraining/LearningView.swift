@@ -61,9 +61,10 @@ struct LearningView: View {
         Button(action: go) {
             HStack(spacing: 14) {
                 Image(systemName: hold == .done ? "checkmark.circle.fill" : hold == .firm ? "checkmark.circle" : isNext ? "play.circle.fill" : "circle")
+                    .opacity(midi.connected == nil ? 0.35 : 1)
                     .foregroundStyle(hold ?? .new >= .firm ? Color.good : isNext ? Color.accentColor : Color.track).font(.title2)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(title).foregroundStyle(Color.primary).bold(isNext)
+                    Text(title).foregroundStyle(midi.connected == nil ? Color.reading : .primary).bold(isNext)
                     Text(text).font(.body).foregroundStyle(.secondary)
                 }
                 Spacer()
@@ -71,7 +72,8 @@ struct LearningView: View {
             .contentShape(.rect)
         }
         .buttonStyle(.plain)
-        .disabled(midi.connected == nil)
+        // `disabled` would dim the results, too.
+        .allowsHitTesting(midi.connected != nil)
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(isNext ? [.isButton, .isSelected] : .isButton)
     }
@@ -143,7 +145,7 @@ private struct TempoCurve: View {
             .chartYAxis {
                 AxisMarks(values: [usual / 2, usual, usual * 2]) { mark in
                     AxisGridLine()
-                    AxisValueLabel { Text("\(Int((mark.as(Double.self) ?? usual).rounded()))") }
+                    AxisValueLabel { Text("\(Int((mark.as(Double.self) ?? usual).rounded()))").font(.footnote) }
                 }
             }
             .chartXScale(domain: first...first + max(1, tempos.count - 1))

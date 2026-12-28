@@ -233,7 +233,7 @@ struct KeysPicture: View {
                 let box = Path(roundedRect: CGRect(x: Double(place) * width, y: 0, width: width, height: size.height), cornerRadius: 3)
                 context.fill(box, with: .color(color(key, isBlack: false)))
                 context.stroke(box, with: .color(Color(white: 0.6)), lineWidth: 1)
-                if key % 12 == 0 { context.draw(Text("C\(key / 12 - 1)").font(.caption).foregroundStyle(.secondary), at: CGPoint(x: (Double(place) + 0.5) * width, y: size.height - 12)) }
+                if key % 12 == 0 { context.draw(Text("C\(key / 12 - 1)").font(.footnote).foregroundStyle(.secondary), at: CGPoint(x: (Double(place) + 0.5) * width, y: size.height - 12)) }
             }
             for (place, key) in Self.whites.enumerated() where [0, 2, 5, 7, 9].contains(key % 12) && key < 96 {
                 let box = Path(roundedRect: CGRect(x: (Double(place) + 0.68) * width, y: 0, width: 0.64 * width, height: 0.62 * size.height), cornerRadius: 3)

@@ -120,13 +120,13 @@ struct ProgressSheet: View {
             LineMark(x: .value("Day", point.day), y: .value("Right", point.share))
             PointMark(x: .value("Day", point.day), y: .value("Right", point.share))
                 .annotation(position: .top) {
-                    if points.count <= 10 { Text(point.share, format: .percent.precision(.fractionLength(0))).font(.caption) }
+                    if points.count <= 10 { Text(point.share, format: .percent.precision(.fractionLength(0))).font(.footnote) }
                 }
         }
         .chartXScale(domain: min(points.first?.day ?? week, week)...now.addingTimeInterval(43200), range: .plotDimension(startPadding: 24, endPadding: 40))
         .chartYScale(domain: 0...1, range: .plotDimension(padding: 12))
-        .chartYAxis { AxisMarks(format: .percent.precision(.fractionLength(0)), values: [0, 0.25, 0.5, 0.75, 1]) }
-        .chartXAxis { AxisMarks(values: .automatic(desiredCount: 7)) { AxisGridLine(); AxisValueLabel(format: .dateTime.day().month()) } }
+        .chartYAxis { AxisMarks(values: [0, 0.25, 0.5, 0.75, 1]) { AxisGridLine(); AxisValueLabel(format: FloatingPointFormatStyle<Double>.Percent().precision(.fractionLength(0))).font(.footnote) } }
+        .chartXAxis { AxisMarks(values: .automatic(desiredCount: 7)) { AxisGridLine(); AxisValueLabel(format: .dateTime.day().month()).font(.footnote) } }
     }
 }
 
@@ -151,12 +151,12 @@ private struct ReadingLevels: View {
             Chart(points) { point in
                 LineMark(x: .value("Day", point.id), y: .value("Level", point.level))
                 PointMark(x: .value("Day", point.id), y: .value("Level", point.level))
-                    .annotation(position: .top) { if points.count <= 10 { Text(point.level, format: .number.precision(.fractionLength(1))).font(.caption) } }
+                    .annotation(position: .top) { if points.count <= 10 { Text(point.level, format: .number.precision(.fractionLength(1))).font(.footnote) } }
             }
             .chartXScale(domain: min(points.first?.id ?? week, week)...now.addingTimeInterval(43200), range: .plotDimension(startPadding: 24, endPadding: 40))
             .chartYScale(domain: Scale.reading.range, range: .plotDimension(padding: 12))
-            .chartYAxis { AxisMarks(values: .stride(by: 3)) }
-            .chartXAxis { AxisMarks(values: .automatic(desiredCount: 7)) { AxisGridLine(); AxisValueLabel(format: .dateTime.day().month()) } }
+            .chartYAxis { AxisMarks(values: .stride(by: 3)) { AxisGridLine(); AxisValueLabel().font(.footnote) } }
+            .chartXAxis { AxisMarks(values: .automatic(desiredCount: 7)) { AxisGridLine(); AxisValueLabel(format: .dateTime.day().month()).font(.footnote) } }
             .frame(height: 200).padding(.vertical, 8)
             Picker("Style", nil, selection: $style) {
                 Text("All, on average").tag(String?.none)
