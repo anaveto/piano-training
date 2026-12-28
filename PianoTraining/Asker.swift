@@ -250,7 +250,7 @@ final class Asker {
             // Its bass and its chords come in the key in which the tune was learned.
             let saved = course.walk(item), key = (saved ?? course.walk("\(Quiz.Kind.whole.rawValue):\(tune.id)")).map { MusicKey(rawValue: $0.key) }
             let own = tune.song.map { MusicKey(rawValue: $0.sharps + (tune.minor ? 22 : 7)) }
-            guard let whole = WholeTune(tune, in: key ?? own.flatMap { keys.contains($0) ? $0 : nil } ?? self.keys.next(kind.rawValue, from: keys)) else { return nil }
+            guard let whole = WholeTune(tune, in: key ?? own.flatMap { keys.contains($0) ? $0 : nil } ?? self.keys.next(kind.rawValue, from: keys), swings: settings.leads.swings[tune.id]) else { return nil }
             let steps = whole.walk(kind), isBuilt = course.isBuilt(item) || saved?.step ?? 0 >= steps.count
             (walk, heardIn) = ((item, whole, steps, isBuilt ? steps.count - 1 : min(saved?.step ?? 0, steps.count - 1), [], 0), nil)
         }
@@ -269,10 +269,10 @@ final class Asker {
 
     /// A tune that is played in another key than the one in which it is heard.
     private func begin(_ item: String, _ kind: Quiz.Kind, _ tune: Tune, in key: MusicKey, heard: MusicKey) -> Bool {
-        guard let song = Shift.song(item), let plain = WholeTune(tune, song, in: key, isNumbered: true) else { return false }
+        guard let song = Shift.song(item), let plain = WholeTune(tune, song, in: key, isNumbered: true, swings: settings.leads.swings[tune.id]) else { return false }
         // At the end a song goes up in its middle.
         let turn = kind == .song && course[item].stage == .known && plain.parts.count > 1 ? (phrase: plain.parts.count / 2, key: Shift.moved(key, by: [1, 1, 2].randomElement()!)) : nil
-        guard let whole = turn == nil ? plain : WholeTune(tune, song, in: key, turn: turn, isNumbered: true) else { return false }
+        guard let whole = turn == nil ? plain : WholeTune(tune, song, in: key, turn: turn, isNumbered: true, swings: settings.leads.swings[tune.id]) else { return false }
         let saved = course.walk(item), steps = whole.walk(kind), isKnown = kind == .memory && saved == nil && course.learned[tune.id] != nil, isBuilt = course.isBuilt(item) || isKnown || saved?.step ?? 0 >= steps.count
         (walk, heardIn) = ((item, whole, steps, isBuilt ? steps.count - 1 : min(saved?.step ?? 0, steps.count - 1), [], 0), (heard, plain, isKnown))
         return true
