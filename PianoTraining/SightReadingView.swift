@@ -343,7 +343,8 @@ struct SightReadingView: View {
 
     /// What an exercise is; in a break also what plays it again.
     @ViewBuilder private func heading(_ passage: Passage) -> some View {
-        let canHear = canHear(passage) && !(isBare(passage) && reader.rows.last { $0.passage === passage }.flatMap(reader.ending) != .goesOn)
+        let isCounted = if case .counted = reader.rows.last(where: { $0.passage === passage }).flatMap(reader.ending) { true } else { false }
+        let canHear = canHear(passage) && !(isBare(passage) && isCounted)
         if passage.caption != nil || passage.target != nil || canHear {
             // In one line where the words need no other line for it.
             ViewThatFits(in: .horizontal) {
