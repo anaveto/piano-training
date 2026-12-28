@@ -1612,10 +1612,11 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
     let book = LeadBook.shared
     guard let long = book.songs.first(where: { place in let own = book.music(place); return own.bars.count == 33 && own.bars[0].c.isEmpty && own.time == [4, 4] }),
           let short = book.songs.min(by: { book.music($0).bars.count < book.music($1).bars.count }) else { return print("    no whole tunes to play") }
-    func begin(_ way: LeadWay, _ place: LeadBook.Place, _ sharps: Int) -> (r: SightReader, hand: Hand) {
+    func begin(_ way: LeadWay, _ place: LeadBook.Place, _ sharps: Int, whole: Bool = false) -> (r: SightReader, hand: Hand) {
         Clock.now = 2000
         var settings = Settings(); (settings.autoLeads, settings.options.dynamics, settings.gap, settings.gapSame) = (false, .no, 0, 0)
         (settings.leads.ways, settings.leads.keys, settings.leads.tunes, settings.leads.tempo) = ([way], [sharps], [book.tunes[place.tune].id], 120)
+        settings.leads.whole = whole
         let (reader, _, _, hand) = session(.leads, settings); reader.start(settings, waiting: false)
         return (reader, hand)
     }
@@ -1652,6 +1653,14 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
                early == 0 && (pages == 100 ? own.extras.isEmpty && words == 0 : right < 100 && words == unders.count)
                // The tune is judged as in every other way: what the pedal holds past its end is yellow. The left hand is right.
                && (downs > 0 ? own.reasons.allSatisfy { $0.staff == 0 && $0.info.allSatisfy { $0.contains("the pedal holds it on") } } : pages == 0 || right == 100))
+        reader.stop()
+    }
+    // "Whole tunes": every way of playing goes from the first bar to the last.
+    let music = book.music(short), end = music.bars.count * 1920 * music.time[0] / music.time[1]
+    for way in LeadWay.allCases where !way.isWhole {
+        let (reader, hand) = begin(way, short, 0, whole: true), own = reader.passages.first
+        if let own { hand.go(own.end + 1.5) { reader.answered > 0 } }
+        expect("whole tunes, \(way.name): to tick \(own?.piece.lines.last?.end ?? 0) of \(end), \(own.map(percent) ?? 0) %", own.map { $0.piece.lines.last?.end == end && percent($0) == 100 && $0.extras.isEmpty } == true)
         reader.stop()
     }
     // From memory: the same tune again and again.

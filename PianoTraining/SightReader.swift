@@ -26,6 +26,8 @@ final class SightReader {
         var isFree = false, repeats = false
         /// Again and again, faster when it is clean.
         var pushes = false
+        /// With the repeats, endings and jumps of the page.
+        var asPrinted = false
         /// The passage in the record of the fastest tempos.
         var speed: String { "\(id)/\(bars.lowerBound)-\(bars.upperBound):\(sharps.map(String.init) ?? "own"):\(hand ?? 2)" }
     }
@@ -95,6 +97,8 @@ final class SightReader {
     @ObservationIgnored private var struck: [Int: Double] = [:]
     /// The same of passages and pieces: the passage as the course names it, or nothing; the piece, its first bar here, and where the bars begin.
     @ObservationIgnored private var parts: [Int: (item: String?, excerpt: String, name: String, piece: String, first: Int, bars: [Int], isOwn: Bool)] = [:]
+    /// Of a piece that is played as printed: which bar of the page each bar is.
+    @ObservationIgnored private var order: [Int]?
     @ObservationIgnored private var part: Part?
     /// No beat: the music waits for the notes. In Sight reading the bars that went wrong come once more, and what goes wrong again becomes an exercise.
     @ObservationIgnored private var isFree = false
@@ -1022,11 +1026,12 @@ final class SightReader {
             /// None of the last ones. In the automatic mode one near to the level, and of those one whose chords occur most; in Automatic practice only of those
             /// whose chords are firm in Chord notation. A whole tune in a new key is no longer than two pages.
             func any(_ way: LeadWay, _ sharps: Int, _ item: String?) -> LeadBook.Place? {
-                let all = book.takes(own, whole: way.isWhole)
+                // A check-up asks for a few bars.
+                let isWhole = own.isWhole(way, automatic: settings.autoLeads) && (way.isWhole || !course.isPlacing), all = book.takes(own, whole: isWhole)
                 guard let item else { return all.filter { !recent.contains($0) }.randomElement() ?? all.randomElement() }
                 let known = course.knows.map { book.known(all, sharps: sharps, $0) } ?? all, open = known.isEmpty ? all : known, level = course.tuneLevel(for: item)
                 if way == .heart, let id = course.tuneByHeart(sharps, among: Set(open.map { book.tunes[$0.tune].id })) { return open.first { book.tunes[$0.tune].id == id } }
-                let short = way.isWhole && !course.isFirm(item) ? open.filter { book.tunes[$0.tune].song!.count <= 36 } : open
+                let short = isWhole && !course.isFirm(item) ? open.filter { book.tunes[$0.tune].song!.count <= 36 } : open
                 return book.pick(short.isEmpty ? open : short, near: level, not: recent, sharps: sharps, settings.chordSource)
             }
             if let move {
@@ -1044,7 +1049,7 @@ final class SightReader {
                 showsNotes = settings.showsNew && course[item].steps == 0 && !course.isPlacing && way.group != .yours
             } else {
                 // Chosen tunes come from their beginning to their end, all others by chance.
-                if sheets.isEmpty { sheets = own.list.flatMap { next in own.tunes.isEmpty ? [(next.way, next.sharps, nil)] : book.takes(own, whole: next.way.isWhole).map { (next.way, next.sharps, $0) } }.reversed() }
+                if sheets.isEmpty { sheets = own.list.flatMap { next in own.tunes.isEmpty ? [(next.way, next.sharps, nil)] : book.takes(own, whole: own.isWhole(next.way, automatic: false)).map { (next.way, next.sharps, $0) } }.reversed() }
                 guard let next = sheets.popLast() else { return nil }
                 guard let tune = next.tune ?? any(next.way, next.sharps, nil) else { continue }
                 (way, sharps, place) = (next.way, next.sharps, tune)
@@ -1488,7 +1493,9 @@ final class SightReader {
         parts[passages.count] = (nil, "\(part.id)/", name, part.id, part.bars.lowerBound, [], part.hand == nil)
         do {
             guard let engraver = Library.shared.engraver else { throw Music.Unfit("no engraver") }
-            var sheet = piece.sheet.excerpt(part.bars)
+            let isWhole = part.bars == 0..<piece.sheet.bars.count, written = part.asPrinted && isWhole && piece.sheet.hasRepeats ? piece.sheet.writtenOut : nil
+            order = written?.bars
+            var sheet = written?.sheet ?? piece.sheet.excerpt(part.bars)
             if let sharps = part.sharps { sheet = try sheet.transposed(to: sharps) }
             // A loudness that is asked for takes the place of the piece's own.
             let shade = settings.playing.shade
@@ -1502,6 +1509,8 @@ final class SightReader {
             }
             let next = Passage(shade.map(music.shaded) ?? music, settings, tempo: tempo, hand: part.hand, caption: heading(tempo, pushing(pace?.climb), true), extract: (part.id, course.subject.title, 0), strict: part.isFree || !settings.playing.isStrict && pace == nil ? nil : settings.strict, shade: shade)
             if pace != nil { next.told = { ($0, heading($0, $1, $2), []) } }
+            next.bends = piece.sheet.bends(order ?? Array(part.bars))
+            log.notice("piece \(part.id, privacy: .public): \(sheet.bars.count) bars of \(piece.sheet.bars.count), \(next.bends.count) places in another tempo")
             return next
         } catch {
             log.error("piece \(part.id, privacy: .public): \(error, privacy: .public)")
@@ -1869,8 +1878,14 @@ final class SightReader {
             let shares = passage.shares(part.bars), slow = self.part?.isFree == true ? passage.hesitations(part.bars) : shares.map { _ in false }
             // In its own key each bar's result is kept with the piece; bars that were not reached say nothing.
             if part.isOwn {
-                if self.part?.isFree == true { Pieces.shared.freely = (part.piece, part.first, passage.tempos(part.bars)) }
-                Pieces.shared.played(part.piece, Dictionary(uniqueKeysWithValues: shares.indices.compactMap { bar in shares[bar].map { (part.first + bar, Work.Play(share: $0, isSlow: slow[bar])) } }))
+                let place = { (bar: Int) in self.order.map { $0.indices.contains(bar) ? $0[bar] : bar } ?? part.first + bar }
+                if self.part?.isFree == true {
+                    // Of a bar that was played twice the first time counts for the curve.
+                    let tempos = passage.tempos(part.bars), known = Dictionary(tempos.indices.map { (place($0), tempos[$0]) }) { a, _ in a }
+                    Pieces.shared.freely = (part.piece, part.first, order == nil ? tempos : (0...(known.keys.max() ?? 0)).map { known[$0] ?? nil })
+                }
+                // And of both times the worse one says how firm it is.
+                Pieces.shared.played(part.piece, Dictionary(shares.indices.compactMap { bar in shares[bar].map { (place(bar), Work.Play(share: $0, isSlow: slow[bar])) } }) { a, b in Work.Play(share: min(a.share, b.share), isSlow: a.isSlow || b.isSlow) })
                 Repertoire.shared.worked(on: part.piece, isWhole: isThrough(passage, part.bars, of: part.piece, stood: slow.contains(true)))
             }
             if part.item != nil {
@@ -1880,10 +1895,12 @@ final class SightReader {
                 }
                 return
             }
-            let weak = shares.indices.filter { shares[$0].map { $0 < 0.9 } ?? false || slow[$0] }.map { "\(Pieces.shared[part.piece]?.sheet.number(part.first + $0) ?? part.first + $0 + 1)" }
+            let weak = shares.indices.filter { shares[$0].map { $0 < 0.9 } ?? false || slow[$0] }.map { bar in order.map { $0.indices.contains(bar) ? $0[bar] : bar } ?? part.first + bar }.reduce(into: [Int]()) { if !$0.contains($1) { $0.append($1) } }.map { Pieces.shared[part.piece]?.sheet.number($0) ?? $0 + 1 }
+            // An upbeat has no number.
+            let numbers = weak.filter { $0 > 0 }.prefix(12).map(String.init), named = [weak.contains(0) ? "upbeat" : nil, numbers.isEmpty ? nil : "bar\(numbers.count == 1 ? "" : "s") \(numbers.joined(separator: ", "))"].compactMap { $0 }.joined(separator: " and ")
             let stood = !weak.isEmpty && shares.indices.allSatisfy { shares[$0].map { $0 >= 0.9 } ?? true }
             report = ["\(share(score).formatted(.percent.precision(.fractionLength(0)))) right", self.part?.isFree == true ? passage.ownTempo.map(passage.piece.tempo) : verdict(passage),
-                      expression.text, weak.isEmpty ? nil : "bar\(weak.count == 1 ? "" : "s") \(weak.prefix(12).joined(separator: ", ")) again" + (stood ? ": you stopped there" : "")].compactMap { $0 }.joined(separator: " · ")
+                      expression.text, weak.isEmpty ? nil : "\(named) again" + (stood ? ": you stopped there" : "")].compactMap { $0 }.joined(separator: " · ")
             log.notice("report \(self.report!, privacy: .public)")
             return
         }

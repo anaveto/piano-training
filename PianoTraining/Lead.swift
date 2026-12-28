@@ -274,6 +274,8 @@ struct Leads: Codable, Equatable {
     var tunes: Set<String> = [], styles: Set<String> = []
     /// Tunes that are swung with this user, or even, against their file.
     var swings: [String: Bool] = [:]
+    /// Every way of playing goes through whole tunes, by hand and with "Only what is chosen".
+    var whole = false
     var byLevel = false
     /// In tenths of the measure of the extracts.
     var levelLow = 0
@@ -292,6 +294,8 @@ struct Leads: Codable, Equatable {
     var first = 60
     var most = 160
     var step = 5
+
+    func isWhole(_ way: LeadWay, automatic: Bool) -> Bool { way.isWhole || whole && (!automatic || chosen) }
 
     func isSwung(_ tune: Tune) -> Bool { swings[tune.id] ?? tune.isSwung }
     mutating func turnSwing(of tune: Tune) { swings[tune.id] = isSwung(tune) == tune.isSwung ? !tune.isSwung : nil }
