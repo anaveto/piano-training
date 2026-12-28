@@ -88,6 +88,14 @@ In Notes and chords by ear, Playing by ear, Chord notation and Keys, intervals, 
 
 A whole tune by ear counts as right when it can be recognised and no part of it is missing. A changed note, another rhythm, another tempo or another way to play the chords is no mistake.
 
+## Your own verdict first
+
+The player's own verdict can come before the app's, in every training or in some; it is off at first. Finding mistakes does not have it, as it asks for nothing else.
+
+- An exercise or answer then ends without a color or a word. The player says whether it was right, and if not, marks where: with a tap on the note, or with its key on the piano.
+- Then the app shows its own verdict beside it, with its reasons and how many of the mistakes were found.
+- Levels, tempo and Automatic practice go by the app's verdict alone.
+
 ## What is not judged
 
 In Improvisation the app says how much of a copy was right, whether an idea or a tune can still be recognised, and how many notes fit the chords. It gives no marks for taste.

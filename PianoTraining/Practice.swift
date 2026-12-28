@@ -55,8 +55,6 @@ final class Practice {
     @ObservationIgnored private var ending: String?
     /// The block waits for the pedal.
     @ObservationIgnored private(set) var waits = false
-    /// How long was played since the last break.
-    @ObservationIgnored private var since = 0.0
     @ObservationIgnored var now: () -> Date = { .now }
 
     /// `subjects`: the trainings that can be had.
@@ -92,7 +90,7 @@ final class Practice {
     private static func steered(_ settings: Settings) -> Settings {
         var settings = settings
         (settings.autoSolo, settings.autoTheory, settings.autoNotes, settings.autoByEar, settings.autoShift, settings.autoChords, settings.autoKeys, settings.autoTechnique, settings.autoRhythm, settings.autoHarmony, settings.autoLeads, settings.autoSpare) = (true, true, true, true, true, true, true, true, true, true, true)
-        (settings.readsFree, settings.leavesAreas) = (false, true)
+        (settings.autoFinding, settings.readsFree, settings.leavesAreas) = (true, false, true)
         (settings.target, settings.margin) = ((settings.practiceLow + settings.practiceHigh) / 2, max(1, (settings.practiceHigh - settings.practiceLow) / 2))
         (settings.rhythmTarget, settings.rhythmMargin) = (settings.target, settings.margin)
         (settings.harmonyTarget, settings.harmonyMargin) = (settings.target, settings.margin)
@@ -114,7 +112,7 @@ final class Practice {
     }
 
     /// The trainings in the order in which they have their check-up.
-    private static let order: [Subject] = [.notes, .chords, .theory, .rhythm, .byEar, .shift, .keys, .spare, .technique, .harmony, .leads, .solo, .passages]
+    private static let order: [Subject] = [.notes, .chords, .theory, .rhythm, .byEar, .shift, .keys, .spare, .mistakes, .technique, .harmony, .leads, .solo, .passages]
 
     /// Nobody plays from chord symbols who cannot read them: these trainings come after the first chords of Chord notation. And notes are left out by those who
     /// read music for two hands, past the first steps of Sight reading.
@@ -146,8 +144,8 @@ final class Practice {
             }.sorted { $0.rank < $1.rank }
     }
 
-    /// Reading takes always other music, a lead sheet another tune, a melody by ear another phrase, in whatever key, and what is made up is never the same.
-    private static let endless: [(subject: Subject, part: String?)] = [(.keys, nil), (.keys, Area.free), (.spare, nil), (.leads, nil), (.byEar, Quiz.Kind.melody.rawValue), (.byEar, Quiz.Kind.whole.rawValue), (.shift, Quiz.Kind.phrase.rawValue), (.shift, Quiz.Kind.memory.rawValue), (.solo, nil)]
+    /// Reading takes always other music, a lead sheet another tune, a melody by ear and a mistake to find another phrase, in whatever key, and what is made up is never the same.
+    private static let endless: [(subject: Subject, part: String?)] = [(.keys, nil), (.keys, Area.free), (.spare, nil), (.leads, nil), (.byEar, Quiz.Kind.melody.rawValue), (.byEar, Quiz.Kind.whole.rawValue), (.shift, Quiz.Kind.phrase.rawValue), (.shift, Quiz.Kind.memory.rawValue), (.mistakes, nil), (.solo, nil)]
 
     /// What a session would begin with now.
     var needed: Need? { Self.needed(courses) }
@@ -247,14 +245,10 @@ final class Practice {
 
     var total: Double { blocks.reduce(0) { $0 + $1.seconds } }
 
-    /// So long was played without a break that one is due: the card waits for a key.
-    var wantsBreak: Bool { settings.practiceBreak > 0 && total - since >= Double(settings.practiceBreak) * 60 }
-
     /// The card was seen: the training stands there, and begins with the pedal unless this has `started` it on the card.
     func begin(started: Bool = false) {
         guard stage == .card, let block, let course = courses[block.subject] else { return }
         waits = settings.waitForPedal && !started
-        if wantsBreak { since = total }
         course.adopt(settings)
         course.focus(on: block.part)
         course.steer(Double(settings.practiceLow) / 100...Double(settings.practiceHigh) / 100, gently: blocks.count == 1)

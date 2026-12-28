@@ -394,7 +394,9 @@ final class Passage {
     private func isAnywhere(_ due: Due) -> Bool { tapping?.isAnywhere == true && (tapping!.secret.isEmpty || due.notes.allSatisfy(tapping!.secret.contains)) }
 
     /// What was played at this tick is shown: with its bar, or at once where that is set and where the music waits for the notes.
-    func isScored(at tick: Double) -> Bool { !settings.scoresBars || !steps.isEmpty || tick < Double(scored) }
+    func isScored(at tick: Double) -> Bool { !isWithheld && (!settings.scoresBars || !steps.isEmpty || tick < Double(scored)) }
+    /// The player says first how it went: until then nothing of it is shown.
+    var isWithheld = false
     /// The colour of a note, as far as it is shown.
     func shown(_ note: Int) -> Mark? { isPractice ? nil : told(note) }
     private func told(_ note: Int) -> Mark? { isScored(at: Double(piece.notes[note].start)) ? marks[note] : nil }
@@ -413,11 +415,17 @@ final class Passage {
     private func isModel(_ note: Int) -> Bool { tapping?.unders.isEmpty == false && piece.notes[note].staff == 1 }
 
     /// Up to the first moment at which something is still to be struck.
-    private var shownTo: Int { dues.filter { marks[$0.notes[0]] == nil }.map(begin).min() ?? piece.ticks }
+    private var shownTo: Int { isWithheld && steps.isEmpty ? reached : dues.filter { marks[$0.notes[0]] == nil }.map(begin).min() ?? piece.ticks }
+    /// The same by the beat alone: when the next one appears says nothing of how the last one was struck.
+    private var reached = 0
 
     /// Scores each bar when the next one has begun and nothing in it waits any more: a late note, or a key that is still down.
     func score(at time: Double) {
         guard scored < piece.ticks, tapping?.isHeard != true else { return }
+        if isWithheld, isStepwise {
+            let next = dues.filter { $0.on > time }.map(begin).min() ?? piece.ticks
+            if next > reached { reached = next }
+        }
         let now = bars.last { bar in
             guard bar > scored else { return false }
             let end = start + sounds(bar) * tick
@@ -954,6 +962,23 @@ final class Passage {
         advance(to: start + now * tick)
         leave()
         (heard, pedals, scored) = (keys, moves, before)
+    }
+
+    /// What the player's own verdict is held against. Red is a mistake; yellow is one only where nothing is red and it is not clean all the same.
+    var judged: OwnVerdict.Judged {
+        let all = reasons, red = all.filter { $0.mark == .wrong }, isClean = isClean
+        let mistakes = (isClean ? [] : red.isEmpty ? all : red).map { OwnVerdict.Place(note: $0.note, tick: Int($0.tick), staff: $0.staff) }
+        return OwnVerdict.Judged(isCorrect: isClean, mistakes: mistakes, hasMore: !all.isEmpty) { [bars, beat, piece] tick in
+            (Int((Double(tick - piece.upbeat) / Double(beat)).rounded(.down)), bars.lastIndex { $0 <= tick } ?? 0)
+        }
+    }
+
+    /// Where a key of the piano is written, in order; one that is not, where it was played.
+    func places(of key: Int) -> [OwnVerdict.Place] {
+        let tone = tapping?.split == nil ? key - shift : own(key, at: 0), all = piece.notes.indices.filter { isPlayed($0) && piece.notes[$0].key > 0 && piece.notes[$0].end > piece.notes[$0].start }
+        let same = all.filter { piece.notes[$0].key == tone }, written = same.isEmpty && tapping?.isAnywhere == true ? all.filter { (piece.notes[$0].key - tone) % 12 == 0 } : same
+        if !written.isEmpty { return written.map { OwnVerdict.Place(note: $0, tick: piece.notes[$0].start, staff: piece.notes[$0].staff) }.sorted { ($0.tick, $0.staff) < ($1.tick, $1.staff) } }
+        return heard.filter { $0.key == key }.map { OwnVerdict.Place(note: nil, tick: min(piece.ticks - 1, max(0, Int($0.on.rounded()))), staff: Double(tone) >= border ? 0 : 1) }
     }
 
     /// Someone played, right or wrong: as many keys, at least, as the share that is set.

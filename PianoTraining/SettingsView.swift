@@ -22,6 +22,7 @@ extension Settings {
     /// The first values again for all that stands behind the gear of one training.
     mutating func reset(_ subject: Subject) {
         let first = Settings()
+        askVerdict(false, in: subject)
         switch subject {
         case .notes:
             (noteRule, autoLow, autoHigh, autoCount) = (first.noteRule, first.autoLow, first.autoHigh, first.autoCount)
@@ -44,6 +45,8 @@ extension Settings {
         case .theory:
             (theoryRule, theoryOrder, theoryErrors, staffSize, firstWait) = (first.theoryRule, first.theoryOrder, first.theoryErrors, first.staffSize, first.firstWait)
             resetQuiz(subject)
+        case .mistakes:
+            (findingRule, findingOrder, findingErrors, finding, firstWait) = (first.findingRule, first.findingOrder, first.findingErrors, first.finding, first.firstWait)
         case .technique:
             (techniqueRule, techniqueOrder) = (first.techniqueRule, first.techniqueOrder)
             (technique.pieces, technique.piecesFrom) = (first.technique.pieces, first.technique.piecesFrom)
@@ -165,6 +168,9 @@ struct SettingsSheet: View {
                 case .theory:
                     rule($settings.theoryRule, Settings.first.theoryRule, of: "questions")
                     quiz
+                case .mistakes:
+                    rule($settings.findingRule, Settings.first.findingRule, of: "mistakes", isTimed: false)
+                    finding
                 case .keys:
                     reading
                     rule($settings.keyRule, Settings.first.keyRule, of: "keys")
@@ -208,6 +214,7 @@ struct SettingsSheet: View {
                     judging
                     look
                 }
+                VerdictRows(settings: $settings, subject: subject)
                 PedalRows(settings: $settings)
                 Section {
                     ResetButton(title: "Default values", loss: "Every setting on this page goes back to its first value, your own order too. The other trainings, the settings of the home screen, answers and progress stay.") {
@@ -308,7 +315,7 @@ struct SettingsSheet: View {
     }
 
     private var order: Binding<[String]> {
-        switch subject { case .notes: $settings.noteOrder; case .byEar: $settings.byEarOrder; case .shift: $settings.shiftOrder; case .theory: $settings.theoryOrder; case .chords: $settings.chordOrder; case .keys: $settings.keyOrder; case .harmony: $settings.harmonyOrder; case .solo: $settings.soloOrder; case .leads: $settings.leadsOrder; case .spare: $settings.spareOrder; case .rhythm: $settings.rhythmOrder; case .technique: $settings.techniqueOrder; case .passages: $settings.passageOrder }
+        switch subject { case .notes: $settings.noteOrder; case .byEar: $settings.byEarOrder; case .shift: $settings.shiftOrder; case .theory: $settings.theoryOrder; case .chords: $settings.chordOrder; case .keys: $settings.keyOrder; case .harmony: $settings.harmonyOrder; case .solo: $settings.soloOrder; case .leads: $settings.leadsOrder; case .spare: $settings.spareOrder; case .rhythm: $settings.rhythmOrder; case .technique: $settings.techniqueOrder; case .passages: $settings.passageOrder; case .mistakes: $settings.findingOrder }
     }
 
     /// The rule in numbers.
@@ -400,6 +407,15 @@ struct SettingsSheet: View {
                 staffSize
                 Number(.errors, usual: subject == .theory ? Settings.first.theoryErrors : subject == .shift ? Settings.first.shiftErrors : Settings.first.byEarErrors, subject == .theory ? $settings.theoryErrors : subject == .shift ? $settings.shiftErrors : $settings.byEarErrors, 1...10) { "\($0)" }
             }
+        }
+    }
+
+    private var finding: some View {
+        Section("Questions") {
+            Toggle("Show something new first", "The first time with a kind of mistake the answer stands there from the beginning, and nothing counts.", isOn: $settings.finding.showNew)
+            Seconds(Words("Time to play it right", "After the answer the beat with the mistake can be played as it is written. While you play the page waits. 0: it is not asked for."), usual: first.finding.fix, $settings.finding.fix, least: 0)
+            Seconds(.firstWait, usual: first.firstWait, $settings.firstWait, least: 0)
+            Number(.errors, usual: first.findingErrors, $settings.findingErrors, 1...10) { "\($0)" }
         }
     }
 

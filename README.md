@@ -2,9 +2,9 @@
 
 Piano Training is an iPad app for people who learn or play the piano. The iPad is connected to a digital piano. The app shows or plays something, you play it on the piano, and the app shows which notes were right and what was wrong with the others.
 
-Its twelve trainings cover reading music, rhythm, playing by ear, chords and harmony, technique, improvisation, and difficult bars of your own pieces. The Repertoire page helps you find, learn and print pieces. Beginners can start with the names of the keys.
+Its fourteen trainings cover reading music, rhythm, playing by ear, chords and harmony, technique, improvisation, and difficult bars of your own pieces. The Repertoire page helps you find, learn and print pieces. Beginners can start with the names of the keys.
 
-![The home page: a large button "Automatic practice", below it the eleven trainings and Repertoire on six cards, Reading, Listening, Theory, Technique, Making music and Pieces, and at the bottom the practice time of today and of the past seven days](docs/pictures/home.png)
+![The home page: a large button "Automatic practice", below it the fourteen trainings and Repertoire on six cards, Reading, Listening, Theory, Technique, Making music and Pieces, and at the bottom the practice time of today and of the past seven days](docs/pictures/home.png)
 
 This page describes version 35 (December 2026). The practice times and results in the pictures are made up.
 
@@ -13,7 +13,7 @@ This page describes version 35 (December 2026). The practice times and results i
 - An iPad with iPadOS 18 or later.
 - A digital piano or keyboard with MIDI, connected by Bluetooth or by cable. MIDI tells the app which key was pressed, when and how hard. The exercises are made for 88 keys. The app does not use the microphone, so an acoustic piano alone does not work.
 - A Mac with Xcode 27. The app is not in the App Store: you [build it](#build) yourself. With a free Apple account you have to repeat this every 7 days; your progress stays.
-- For Sight reading, Lead sheets and Repertoire, files that are not in this repository, because part of the music is under copyright. You can [make those for the first two](docs/music-files.md) yourself. Everything else works without them.
+- For Sight reading, Lead sheets, Leaving notes out, Finding mistakes and Repertoire, files that are not in this repository, because part of the music is under copyright. All but those for Repertoire you can [make yourself](docs/music-files.md), with some work. Everything else works without them.
 
 ## The trainings
 
@@ -28,6 +28,7 @@ This page describes version 35 (December 2026). The practice times and results i
 - **Notes and chords by ear.** The app plays a note, a few notes in a row, an interval, a chord, a scale, a bass line, a chord progression or a few bars of a real piece for both hands, and you find it.
 - **Playing by ear.** The app plays a phrase of a tune, and you play it back, in every key.
 - **Transposing by ear.** The app plays something in one key, and you play it in another.
+- **Finding mistakes** (needs music files). You hear a passage twice, once with a mistake, and say which one is wrong, where, and what it is.
 
 **Theory**
 
@@ -109,7 +110,7 @@ To let Learn a piece read photos of sheet music, run `tools/photo-reader/make.sh
 
 ### Exercises
 
-The music for Sight reading and Lead sheets and the files of Repertoire are not in this repository: part of them is under copyright. Without them the app runs, Sight reading says "No exercises", the home page has no Lead sheets and no Repertoire, the melodies of Playing by ear are made up instead of cut from real tunes, and Pieces have no ready scores. [docs/music-files.md](docs/music-files.md) says which files the app takes. For Sight reading, Lead sheets and the ready scores there are tools that make them from your own MusicXML files, for Repertoire there are none here.
+The music for Sight reading and Lead sheets and the files of Repertoire are not in this repository: part of them is under copyright. Without them the app runs, Sight reading says "No exercises", the home page has no Lead sheets, no Finding mistakes and no Repertoire, the melodies of Playing by ear are made up instead of cut from real tunes, and Pieces have no ready scores. [docs/music-files.md](docs/music-files.md) says which files the app takes. For Sight reading, Lead sheets and the ready scores there are tools that make them from your own MusicXML files, for Repertoire there are none here.
 
 ### Tests
 

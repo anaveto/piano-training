@@ -64,6 +64,15 @@ final class NoteLog {
         var strengths: [String: Double]?
     }
 
+    /// The player's own verdict, before the app's: how many places were marked, and how many of the app's mistakes were among them.
+    struct OwnVerdict: Encodable {
+        var at = Date.now.timeIntervalSince1970
+        var kind = "own verdict"
+        let training: String
+        let own: Bool, app: Bool
+        let marked: Int, found: Int, mistakes: Int
+    }
+
     /// How hard each key was struck the last time.
     private(set) var struck: [Int: Int] = [:]
     private let folder: URL

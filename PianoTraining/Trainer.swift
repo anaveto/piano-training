@@ -15,6 +15,7 @@ struct Score {
 /// Single notes by ear: plays a random sequence, compares it with what the keyboard sends, then goes on or repeats it.
 @MainActor @Observable
 final class Trainer {
+    let verdict = OwnVerdict()
     /// `shown`: from a correct answer to the next question, and after a wrong one if so set; the sheet music stands then.
     enum Phase { case stopped, playing, answering, shown }
 
@@ -261,6 +262,7 @@ final class Trainer {
 /// Chord training: shows a chord symbol until the keys held down are the notes of that chord, in any octave and order.
 @MainActor @Observable
 final class ChordTrainer {
+    let verdict = OwnVerdict()
     private(set) var chord: Chord?
     /// The chord as it is written this time.
     private(set) var symbol = ""

@@ -13,6 +13,7 @@
 #                                        testReadingOptions, testTechniqueForms, testPlayingByEar, testAutomaticPlayingByEar, testTransposingByEar,
 #                                        testTheory, testTheoryPassages, testTheoryNewChord, testAutomaticTheory, testFourParts, testByHeart, testImprovisation, testImitation, testImprovisationSongs, testAutomaticImprovisation, testEvenness, testShading,
 #                                        testTurns, testEarTogether, testSmallerPart, testFreeReading, testMakeExercise, testTriads, testLeaps, testWall, testEndsAsked, testEndsPlayed, testFirstSteps, testCountOffSign, testDontKnowQuestions, testDontKnowReading, testDontKnowHarmony, testHarmonyMinor, testLeavingOut, testStaves, testDontKnow, testOwnChords, testStudies, testEmptyChoice, testBarsGone, testSigns, testEveryBlock
+#                                        testVerdictSettings, testVerdictMusic, testVerdictAnswers, testVerdictPages, testMessages, testPopUp, testMessageBetweenAreas, testKeysAsPedals, testKeysLearnt, testFindingMistakes
 #                                  writes TEST.log, TEST.piano.log and TEST.xcresult there
 set -u
 here="${0:A:h}"; out="$1"; mkdir -p "$out"
@@ -21,7 +22,7 @@ bundle="$(sed -nE 's/.*PRODUCT_BUNDLE_IDENTIFIER = ([^;]*); INFO.*/\1/p' "$here/
 cp "$here/fakepiano.swift" "$out/main.swift"
 { print 'import Foundation'; sed -n '/^enum Subject/,/^}/p' "$here/../PianoTraining/Statistics.swift"; } > "$out/subject.swift"
 xcrun -sdk iphonesimulator swiftc -target arm64-apple-ios18.0-simulator -I "$here/../Verovio/include" -L "$here/../Verovio/iphonesimulator" \
-  -o "$out/fakepiano" "$out/main.swift" "$out/subject.swift" "$here/no-passages.swift" "$here/no-tunes.swift" "$here/../PianoTraining/"{Music,Scale,Swing,Evenness,Push,Kept,Day,Shade,Expression,Bank,ChordTypes,ChordOrder,Technique,Leaps,TechniqueForms,Rhythm,Harmony,OwnChords,Accompaniment,Voicing,Quiz,Theory,TheoryOrder,KeyOrder,Harmonising,Solo,SoloSong,Ideas,SameTune,Song,Lead,SongOrder,Sheet,Engraver,Sparing}.swift \
+  -o "$out/fakepiano" "$out/main.swift" "$out/subject.swift" "$here/no-passages.swift" "$here/no-tunes.swift" "$here/../PianoTraining/"{Music,Scale,Swing,Evenness,Push,Kept,Day,Shade,Expression,Bank,ChordTypes,ChordOrder,Technique,Leaps,TechniqueForms,Rhythm,Harmony,OwnChords,Accompaniment,Voicing,Quiz,Finding,Theory,TheoryOrder,KeyOrder,Harmonising,Solo,SoloSong,Ideas,SameTune,Song,Lead,SongOrder,Sheet,Engraver,Sparing}.swift \
   -Xlinker -sectcreate -Xlinker __TEXT -Xlinker __info_plist -Xlinker "$here/fakepiano.plist" || exit 1
 common=(-project "$here/../PianoTraining.xcodeproj" -scheme PianoTraining -derivedDataPath "$out/dd")
 xcodebuild $common -destination "generic/platform=iOS Simulator" build-for-testing > "$out/build.log" 2>&1 ||
@@ -57,6 +58,7 @@ run() {
       "STEP eager"*) print "eager" >&3;;
       "STEP leave"*) print "leave" >&3;;
       "STEP pedal left"*) print "pedal 67" >&3;;
+      "STEP pedal right"*) print "pedal 64" >&3;;
       "STEP pedal"*) print "pedal" >&3;;
       "STEP upper"*) print "upper" >&3;;
       "STEP exact"*) print "exact" >&3;;
@@ -187,6 +189,7 @@ PY
   grep -E "error:|Test Case.*(passed|failed)" "$out/$test.log"
   [[ -n "${KEEP:-}" ]] || xcrun simctl shutdown "$sim"
 }
-sims=("iPad (10th generation)" "iPad Air 11-inch (M2)")
+# SIMS: the names of other ones, with a comma between two.
+sims=("${(@s:,:)${SIMS:-iPad (10th generation),iPad Air 11-inch (M2)}}")
 for test in ${@:2}; do run "$test" "${sims[1]}" & shift sims; done
 wait
