@@ -2518,6 +2518,18 @@ final class UITests: XCTestCase {
         XCTAssertTrue(any("The scores stand at its parts below").waitForExistence(timeout: 10))
         XCTAssertTrue(any("Allegro con brio").exists)
         shot("parts")
+        // One of the user's own scores stands for its piece: it opens without a download.
+        app.navigationBars.buttons.firstMatch.tap()
+        app.searchFields.firstMatch.tap()
+        app.buttons["Clear text"].tap()
+        app.searchFields.firstMatch.typeText("tiersen comptine")
+        let known = app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'Comptine'")).firstMatch
+        XCTAssertTrue(known.waitForExistence(timeout: 10))
+        known.tap()
+        XCTAssertTrue(any("of your own scores").waitForExistence(timeout: 10))
+        app.buttons["Work on it"].tap()
+        XCTAssertTrue(line(1).waitForExistence(timeout: 30))
+        shot("own score")
     }
 
     /// The user's books, without a keyboard: by number and by title, one that nobody knows, pieces by hand, and what follows for the other pages. The camera is not in the simulator.

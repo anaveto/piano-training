@@ -76,7 +76,9 @@ struct ListedPiece: Decodable, Identifiable, Hashable {
 
     var title: String { [t, n ?? ""].filter { !$0.isEmpty }.joined(separator: ", ") }
     func strength(_ what: Trained) -> Int { trains?[what.rawValue] ?? 0 }
-    var isTyped: Bool { scores?.contains { $0.first == "typed" } ?? false }
+    var isTyped: Bool { scores?.contains { $0.first == "typed" || $0.first == "own" } ?? false }
+    /// Its number among the user's own scores in the app.
+    var mine: String? { scores?.first { $0.first == "own" }?.last }
     var page: String? { scores?.first { $0.first == "imslp" }?.last }
     /// The version at MuseScore that fits; empty where it was looked for and is not there, nothing where nobody looked.
     var museScore: String? { scores?.first { $0.first == "musescore" }?.last }

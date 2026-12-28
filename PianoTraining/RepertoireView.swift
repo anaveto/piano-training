@@ -322,7 +322,7 @@ struct RepertoirePiece: View {
                     Button(work?.museScore == nil ? "Search for it at MuseScore" : "Get it from MuseScore", systemImage: "magnifyingglass") { finder = .museScore(work?.museScore) }
                 }
             } header: { Text("Score") } footer: {
-                if let source = Pieces.shared.scores?.entries.first(where: { $0.id == id })?.source { Text("In the app: \(source).") } else if own?.work.flatMap({ Pieces.shared[$0] }) == nil {
+                if let there = work.flatMap(Pieces.shared.score) { Text(there.shelf.id == "Own" ? "In the app: “\(there.entry.title)” of your own scores." : "In the app: \(there.entry.source ?? "a free file").") } else if own?.work.flatMap({ Pieces.shared[$0] }) == nil {
                     Text(without)
                 }
             }
@@ -398,14 +398,14 @@ struct RepertoirePiece: View {
     /// As it is worked on, or the score of the list.
     private func printOut() {
         if let there = own?.work.flatMap({ Pieces.shared[$0] }) { return printed = PrintSheet(there) }
-        guard let work, let shelf = Pieces.shared.scores, let entry = shelf.entries.first(where: { $0.id == work.id }) else { return problem = "The score is not in this copy of the app." }
+        guard let (entry, shelf) = work.flatMap(Pieces.shared.score) else { return problem = "The score is not in this copy of the app." }
         printed = PrintSheet(entry, of: shelf)
     }
 
     /// Opens it in Pieces: the one that is there, or the score of the list for the first time.
     private func open() {
         if let there = own?.work, Pieces.shared[there] != nil { return opened = there }
-        guard let work, let entry = Pieces.shared.scores?.entries.first(where: { $0.id == work.id }), let shelf = Pieces.shared.scores else { return problem = "The score is not in this copy of the app." }
+        guard let work, let (entry, shelf) = Pieces.shared.score(of: work) else { return problem = "The score is not in this copy of the app." }
         do {
             let piece = try Pieces.shared.open(entry, of: shelf)
             if isSight, own == nil { mine.readAtSight(id) } else if own == nil || own?.state == .want { mine.add(work, .learning) }
