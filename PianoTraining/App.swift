@@ -692,6 +692,8 @@ struct TrainingView<Question: View, Controls: View>: View {
     var isCovered = false
     /// Nothing is chosen.
     var isEmpty = false
+    /// The most of the page's height that the settings take.
+    var share = 0.38
     @ViewBuilder let question: Question
     @ViewBuilder let controls: Controls
     @State private var showsProgress = false
@@ -713,10 +715,15 @@ struct TrainingView<Question: View, Controls: View>: View {
                         .background(Color.card, in: .rect(cornerRadius: 16))
                         .frame(width: wide ? 400 : nil)
                 }
-                VStack(spacing: 16) { controls }
-                    .font(.title3)
-                    .padding(24)
-                    .background(Color.card, in: .rect(cornerRadius: 16))
+                // The question keeps its room: the settings scroll where they need more than theirs.
+                ViewThatFits(in: .vertical) {
+                    VStack(spacing: 16) { controls }.padding(24)
+                    ScrollView { VStack(spacing: 16) { controls }.padding(24) }.scrollIndicatorsFlash(onAppear: true)
+                }
+                .font(.title3)
+                .frame(maxHeight: share * area.size.height)
+                .fixedSize(horizontal: false, vertical: true)
+                .background(Color.card, in: .rect(cornerRadius: 16))
             }
             .padding(24)
         }
