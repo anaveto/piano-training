@@ -49,6 +49,9 @@ final class EarTrainer: Asking {
     var score: Score { notes.score + short.score + rows.score }
     var isAttended: Bool { switch part { case .notes: notes.isAttended; case .short: short.isAttended; case .rows: rows.isAttended } }
     var hasBeat: Bool { part == .rows }
+    var turn: Turn? { switch part { case .notes: notes.turn; case .short: short.turn; case .rows: rows.turn } }
+    var takesTurns: Bool { true }
+    var strays: Int { notes.strays + short.strays + rows.strays }
 
     func enter() {
         notes.enter()
@@ -74,8 +77,15 @@ final class EarTrainer: Asking {
     }
 
     func stop() { switch part { case .notes: notes.stop(); case .short: short.stop(); case .rows: rows.pause() } }
-    func key(_ note: Int, _ down: Bool) { isNotes ? notes.key(note, down) : short.key(note, down) }
-    func key(_ note: Int, _ down: Bool, at time: Double, velocity: Int) { if part == .rows { rows.key(note, down, time) } else { key(note, down) } }
+    func key(_ note: Int, _ down: Bool) {
+        // A key may go up when another one asks already.
+        if !down, part != .short { short.key(note, false) }
+        switch part { case .notes: notes.key(note, down); case .short: short.key(note, down); case .rows: break }
+    }
+    func key(_ note: Int, _ down: Bool, at time: Double, velocity: Int) {
+        key(note, down)
+        if part == .rows { rows.key(note, down, time) }
+    }
     func sustain(_ down: Bool, _ time: Double) { if part == .rows { rows.pedal(down, time) } }
     func guide(_ settings: Settings) -> Guide? { switch part { case .notes: notes.guide(settings); case .short: short.guide(settings); case .rows: rows.guide } }
 }

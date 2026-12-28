@@ -197,7 +197,7 @@ struct AskedView: View {
             return check + (count == 1 ? question.answer[0].count == 1 ? "Play the note" : question.kind == .interval ? "Play both notes" : "Play the chord"
                 : "Play the \(count) \(question.answer.contains { $0.count > 1 } ? "chords" : "notes"): \(trainer.done) of \(count)")
         case .stopped: return " "
-        case .playing: return check + "Listen"
+        case .playing: return check.isEmpty ? " " : trainer.course.placingText
         }
     }
 }

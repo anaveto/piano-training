@@ -826,10 +826,12 @@ final class UITests: XCTestCase {
         // A melody runs as Sight reading does: heard, counted off, played in the same beat.
         begin(#""kinds":["melody"],"chosen":["melody:6"],"tempo":120"#, ["perfect"])
         app.buttons["Start"].tap()
-        said("(?s)Listen: Melody in .*")
+        see("Listen", 40)
+        said("(?s)Melody in .*")
         shot("melody heard")
-        said("(?s)Your turn: Melody in .*")
-        sleep(12)
+        said("Your turn in [1-9]")
+        shot("melody counted")
+        see("Play", 15)
         shot("melody played")
 
         for (name, own, title, answer) in [
@@ -840,9 +842,10 @@ final class UITests: XCTestCase {
             begin(own, ["perfect"])
             // What has a beat is heard, counted off and played in the same beat.
             if ["progression", "bass", "mode", "voices"].contains(where: own.contains) {
-                said("(?s)Listen: .*")
+                see("Listen", 40)
                 shot("\(name) asked")
-                said("(?s)Your turn: .*")
+                said("Your turn in [1-9]")
+                see("Play", 15)
                 said("\(answer) · .*% right.*")
             } else {
                 said(title)
@@ -1021,6 +1024,7 @@ final class UITests: XCTestCase {
         sleep(9)
         shot("tones")
         // First the app plays alone, then the line is copied, then comes one's own.
+        see("Your turn in 4", 30)
         see("Copy the line, the app plays along", 15)
         sleep(1)
         shot("copy")
@@ -1048,10 +1052,11 @@ final class UITests: XCTestCase {
 
         begin("fours", "ii7-V7-Imaj7*2", ["exact"])
         step("pedal")
-        see("The app plays", 5)
+        see("Listen", 5)
         sleep(1)
         shot("the app plays")
-        see("You play", 10)
+        see("Your turn in 4", 15)
+        see("Play", 10)
         sleep(1)
         shot("you play")
         said(".*: 100 ?% right · .* notes fit")
@@ -1955,7 +1960,7 @@ final class UITests: XCTestCase {
         go("4 against 3", "4 against 3", "4 against 3")
         app.swipeDown(velocity: 3000)
         app.segmentedControls.buttons["Echo"].tap()
-        go("echo", "Listen", "")
+        go("echo", "Echo", "")
         app.swipeDown(velocity: 3000)
         app.segmentedControls.buttons["Read"].tap()
         XCTAssertTrue(app.buttons["Quarters and halves"].waitForExistence(timeout: 5))

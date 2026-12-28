@@ -50,6 +50,7 @@ struct Run { let r: SightReader, st: Statistics, hand: Hand, course: Course }
     let plans: [(String, Bool?, Plan)] = [
         ("all right", true, { h, _ in h }),
         ("another octave", true, { h, _ in h.map { Hit(key: $0.key + 12, on: $0.on, off: $0.off) } }),
+        ("a little detached", true, { h, _ in h.map { Hit(key: $0.key, on: $0.on, off: $0.on + 0.7 * ($0.off - $0.on)) } }),
         ("wrong lengths", false, { h, _ in h.map { Hit(key: $0.key, on: $0.on, off: $0.on + 0.25 * ($0.off - $0.on)) } }),
         ("a rest left out", false, { h, p in rest(p).map { r in h.map { let by = $0.on >= p.start + Double(r.end) * p.tick - 0.01 ? Double(r.end - r.start) * p.tick : 0; return Hit(key: $0.key, on: $0.on - by, off: $0.off - by) } } ?? [] }),
         ("at 80 %", false, { h, p in h.map { Hit(key: $0.key, on: p.start + ($0.on - p.start) / 0.8, off: p.start + ($0.off - p.start) / 0.8) } }),
@@ -57,6 +58,7 @@ struct Run { let r: SightReader, st: Statistics, hand: Hand, course: Course }
         ("a wrong note", false, { h, p in h.map { $0.on == second(p) ? Hit(key: $0.key + 1, on: $0.on, off: $0.off) : $0 } }),
         ("a note left out", false, { h, p in h.filter { $0.on != second(p) } }),
         ("nothing", nil, { _, _ in [] })]
+    func plan(_ name: String) -> Plan { plans.first { $0.0 == name }!.2 }
     var passed: [String] = []
     let kinds: [(String, (Sheet) -> Bool)] = [("3/4", { $0.bars[0].time!.beats == 3 && $0.bars[0].time!.unit == 4 }), ("6/8", { $0.bars[0].time!.beats == 6 && $0.bars[0].time!.unit == 8 }),
         ("an upbeat", { $0.bars[0].ticks != nil }), ("a rest", { sheet in
@@ -76,23 +78,22 @@ struct Run { let r: SightReader, st: Statistics, hand: Hand, course: Course }
         finish(run, 2)
         let p = run.r.passages[1], asked = run.st.session(.byEar).values.reduce(Tally(), +), time = run.r.asked[1]!.sheet.bars[0].time!
         if name == "a rest left out", rest(p) == nil { print("--   level \(level) at \(tempo) \(name): the phrase has none"); continue }
-        let got = !again(run.r), share = p.score.count == 0 ? 0 : p.score.points / Double(p.score.count), isWrong = p.reasons.contains { $0.mark == .wrong && $0.slips != [.rest] }
-        // Lengths and tempo are right or not by the share of the points; the others by their keys.
-        let want = ["wrong lengths", "at 80 %", "a rest left out"].contains(name) ? share >= run.course.hard && !isWrong : isRight == true
-        if want, isRight == false { passed.append("level \(level) at \(tempo) \(name) \(Int(100 * share)) %") }
+        let got = !again(run.r), share = p.score.count == 0 ? 0 : p.score.points / Double(p.score.count)
+        let want = isRight == true
+        if got, isRight == false { passed.append("level \(level) at \(tempo) \(name) \(Int(100 * share)) %") }
         let isIt: Bool = isRight == nil ? asked.count == 0 && !got : got == want && asked.count == 1 && asked.points == (want ? 1 : 0)
         expect("level \(level) at \(tempo) \(time.beats)/\(time.unit)\(p.piece.upbeat > 0 ? " upbeat" : "") \(name)", isIt, "\(summary(p)); course \(asked.points)/\(asked.count); \(row(p))")
     }
     print("forced: \(met)")
-    print("right all the same, by the share of points: \(passed)")
+    print("right, but should not be: \(passed)")
     do {
-        let run = begin(3, 90, exact: true, plans[1].2)
+        let run = begin(3, 90, exact: true, plan("another octave"))
         finish(run, 2)
         expect("another octave where the right one is asked for", again(run.r), summary(run.r.passages[1]))
     }
     // MARK: Three times
     do {
-        let run = begin(3, 90, plans[6].2)
+        let run = begin(3, 90, plan("a wrong note"))
         finish(run, 2)
         let id = run.r.asked[1]?.question.notes
         finish(run, 4); finish(run, 6)
@@ -163,8 +164,7 @@ struct Run { let r: SightReader, st: Statistics, hand: Hand, course: Course }
     }
     func item(_ kind: String) -> Question { Question(kind, in: c, tempo: 90, given: true)! }
     let wrong: Plan = { h, p in h.map { $0.on == second(p) ? Hit(key: $0.key + 1, on: $0.on, off: $0.off) : $0 } }, slow: Plan = { h, p in h.map { Hit(key: $0.key, on: p.start + ($0.on - p.start) / 0.8, off: p.start + ($0.off - p.start) / 0.8) } }
-    // By Sight reading's settings a note among equal ones may be as short as a fifth of its length.
-    let short: Plan = { h, _ in h.map { Hit(key: $0.key, on: $0.on, off: $0.on + 0.1 * ($0.off - $0.on)) } }, up: Plan = { h, _ in h.map { Hit(key: $0.key + 12, on: $0.on, off: $0.off) } }
+    let short: Plan = { h, _ in h.map { Hit(key: $0.key, on: $0.on, off: $0.on + 0.25 * ($0.off - $0.on)) } }, up: Plan = { h, _ in h.map { Hit(key: $0.key + 12, on: $0.on, off: $0.off) } }
     // The lowest note of each chord goes on top.
     let turned: Plan = { h, _ in Dictionary(grouping: h, by: \.on).values.flatMap { all in let low = all.map(\.key).min()!; return all.map { Hit(key: $0.key == low && all.count > 1 ? $0.key + 12 : $0.key, on: $0.on, off: $0.off) } } }
     let fifth: Plan = { h, p in h.map { $0.on == second(p) ? Hit(key: $0.key + 7, on: $0.on, off: $0.off) : $0 } }
@@ -176,8 +176,8 @@ struct Run { let r: SightReader, st: Statistics, hand: Hand, course: Course }
         for (what, isRight, plan) in [("all right", true, { h, _ in h } as Plan), ("wrong lengths", false, short), ("at 80 %", false, slow), ("a wrong note", false, wrong)] + more {
             let (r, st, hand, _) = ask(question, plan)
             hand.go(Clock.now + 240) { r.answered >= 2 || r.phase == .stopped }
-            let p = r.passages[1], share = p.score.points / Double(max(1, p.score.count)), isWrong = p.reasons.contains { $0.mark == .wrong && $0.slips != [.rest] }, want = ["wrong lengths", "at 80 %"].contains(what) ? share >= r.course.hard && !isWrong : isRight
-            expect("\(name) \(what)", !again(r) == want && r.score.answers == 1 && r.score.right == (want ? 1 : 0), "\(want != isRight ? "RIGHT BY ITS SHARE; " : "")\(summary(p)); answers \(st.session(.notes).values.reduce(Tally(), +)); \(row(p))")
+            let p = r.passages[1], share = p.score.points / Double(max(1, p.score.count))
+            expect("\(name) \(what)", !again(r) == isRight && r.score.answers == 1 && r.score.right == (isRight ? 1 : 0), "\(Int(100 * share)) %; \(summary(p)); answers \(st.session(.notes).values.reduce(Tally(), +)); \(row(p))")
         }
         let (r, _, hand, player) = ask(question, wrong)
         var ended = 0

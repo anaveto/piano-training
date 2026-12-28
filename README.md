@@ -24,7 +24,7 @@ This page describes version 35.3 (December 2026). The practice times and results
 
 **Listening**
 
-- **Notes and chords by ear.** The app plays a note, a few in a row, an interval, a chord, a scale, a bass line or a progression, and you find it.
+- **Notes and chords by ear.** The app plays a note, a few in a row, an interval, a chord, a scale, a bass line or a progression, and you find it. A sign at the top of the page says when to listen and when to play, here and wherever the app plays first.
 - **Playing by ear.** The app plays a phrase of a tune, and after a count-off you play it back in the same beat, in every key. Notes, lengths, tempo and rests count.
 
 **Theory**

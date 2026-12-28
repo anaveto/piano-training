@@ -43,6 +43,8 @@ Eight bars of a tune with chord symbols, in every key and in time. The tunes are
 
 ## Listening
 
+In every training in which the app plays what is to be answered, a sign at the top of the page says whose turn it is: “Listen”, “Play”, and where there is a beat, “Your turn in 4, 3, 2, 1” between them. A key that comes too early moves the sign.
+
 ### Notes and chords by ear
 
 The app plays something, and the player plays it back, in every key. The first note stands on the staff, the others appear as they are found. The speaker button plays it again.
@@ -137,8 +139,8 @@ Rhythms to read, or to echo by ear, with one hand or two, on any key or on notes
 
 The app plays bass and chords.
 
-- First it plays a line over them while it counts in. Then the player copies that line. Then the player makes up a line over the same chords. How often each of these comes can be set.
-- Ways to play: with two notes only and a rhythm of one's own; with the notes of each chord; with its scale; from third or seventh to third or seventh; in turn with the app every four bars; with a short motif that is carried through; or with altered scales over the chords that lead home.
+- First it plays a line over them. Then it counts one bar, without chords, and the player copies that line. Then the player makes up a line over the same chords. How often each of these comes can be set.
+- Ways to play: with two notes only and a rhythm of one's own; with the notes of each chord; with its scale; from third or seventh to third or seventh; in turn with the app every four bars, where the last bar of the app's four counts down to the player's; with a short motif that is carried through; or with altered scales over the chords that lead home.
 - From one chord up to all 81 progressions, in every key.
 - Playing on without a gap counts first. A keyboard on the page shows the notes that fit. The app says how many of the played ones did, and gives no marks for taste.
 

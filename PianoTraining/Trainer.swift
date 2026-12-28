@@ -36,6 +36,10 @@ final class Trainer {
     @ObservationIgnored private var asked: Double?
     /// The last keys, as many as were asked.
     @ObservationIgnored private var tail: [Int] = []
+    /// The question sounds, for the first time or again, or the answer. The keys may answer already; the first one ends it.
+    private var isSounding = false
+    private(set) var strays = 0
+    @ObservationIgnored private var sounds: Task<Void, Never>?
     /// A question has sounded since it was started.
     private var isAsked = false
     @ObservationIgnored private var settings = Settings()
@@ -97,13 +101,15 @@ final class Trainer {
     func stop() {
         if phase != .stopped { log.notice("notes stops") }
         task?.cancel()
-        player.stop()
+        hush()
         if phase == .playing && isAsked || phase == .answering { kept = (question, isNew, isNamed, phase == .answering && asked == nil) }
         (phase, incorrect, isNew, isNamed, isAsked) = (.stopped, false, false, false, false)
     }
 
     /// A question is open: it sounds or waits for its answer.
     var isAttended: Bool { phase == .playing }
+
+    var turn: Turn? { phase == .stopped ? nil : phase == .playing || isSounding ? .listen : phase == .answering ? .play : nil }
 
     /// Plays the question again; a sequence is then answered from its first note.
     func replay() {
@@ -116,12 +122,16 @@ final class Trainer {
 
     func key(_ note: Int, _ down: Bool) {
         guard down, phase == .answering else {
-            if down { log.notice("no effect \(note): notes is \("\(self.phase)", privacy: .public)") }
+            if down {
+                log.notice("no effect \(note): notes is \("\(self.phase)", privacy: .public)")
+                if turn == .listen { strays += 1 }
+            }
             return
         }
         if played.isEmpty {
-            // An answer need not wait for the replay of a question that was heard before.
+            // An answer need not wait for the end of what is heard.
             task?.cancel()
+            if isSounding { hush() }
             (incorrect, isShifted) = (false, false)
         }
         played.append(note)
@@ -225,6 +235,15 @@ final class Trainer {
         do { try player.play(question.map { [$0] }, duration: settings.duration, spacing: settings.spacing) } catch {
             log.error("sound failed: \(error, privacy: .public)")
         }
+        sounds?.cancel()
+        isSounding = true
+        sounds = Task { if (try? await pause(times.end)) != nil { isSounding = false } }
+    }
+
+    private func hush() {
+        sounds?.cancel()
+        isSounding = false
+        player.stop()
     }
 
     private func run(_ work: @escaping () async throws -> Void) {
