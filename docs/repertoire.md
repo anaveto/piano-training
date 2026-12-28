@@ -27,7 +27,9 @@ Its lists, its scores and its notes for the search are files that are not in thi
 ## The score
 
 - 1,601 pieces have a score in the app, among them first editions of Chopin. The page of the piece names the source.
-- For other pieces the page leads to scans at IMSLP, to look at or print, or to MuseScore. The app cannot read scans from IMSLP yet.
+- Every piece has every way to a score, before one is there and after it: IMSLP, MuseScore, the Internet Archive, Mutopia, Musopen, free-scores.com, the Bavarian State Library, any page of the web, a file, photos. The words of a search can be changed; a search at MuseScore that finds nothing goes on with fewer words.
+- What comes in stays beside the scores that are there. The marked notes are the ones that are practiced and printed. The app loads files of the Internet Archive by itself; at the other sites one taps the file.
+- PDF is for printing, MusicXML for playing and practicing. The app reads the notes from a PDF or a photo when it is told to, and one corrects them.
 - A sonata or a cycle leads to its movements or pieces.
 
 ## Step by step
@@ -45,6 +47,7 @@ Bars are numbered as in print: an upbeat has no number. Repeats, endings and cha
 ## Printing
 
 - A piece is printed on A4, as an A3 booklet, or in the size of Henle's editions. The staff can be 5 to 10 mm high.
+- The original pages of a PDF or of photos are printed as they are, all or some of them, on the same papers. They need no reading. For scans of old paper a switch makes the paper white and leaves out the dark edge.
 - Fingerings can be written in: a tap on a note, then the finger.
 - The same pages can be saved as a PDF.
 

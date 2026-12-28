@@ -3003,8 +3003,19 @@ final class UITests: XCTestCase {
         shot("Internet Archive")
         scan.tap()
         XCTAssertTrue(app.buttons["Read the notes"].waitForExistence(timeout: 90))
-        sleep(3)
+        // An old scan stands there and is printed as it came, until the switch says otherwise.
+        let stain = app.switches["White paper, no dark edge"]
+        XCTAssertTrue(stain.waitForExistence(timeout: 60))
+        XCTAssertEqual(stain.value as? String, "0")
+        func pages(_ which: String) -> XCUIElement { app.descendants(matching: .any).matching(identifier: which).firstMatch }
+        XCTAssertTrue(pages("Pages as they came").exists)
         shot("pages of a scan")
+        stain.switches.firstMatch.tap()
+        XCTAssertTrue(pages("Clean pages").waitForExistence(timeout: 90))
+        sleep(2)
+        shot("pages of a scan, clean")
+        stain.switches.firstMatch.tap()
+        XCTAssertTrue(pages("Pages as they came").waitForExistence(timeout: 20))
         app.buttons["Choose"].tap()
         XCTAssertTrue(app.buttons["Page 2"].waitForExistence(timeout: 20))
         app.buttons["Page 2"].tap()

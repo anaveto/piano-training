@@ -106,6 +106,8 @@ print("KEPT", files); print("\n".join(steps)); whole = pages > 0 and all(any(nam
 print("KEPT", "ok" if whole and ended(steps) else "BAD", "reading", number, "with", pages, "pages")
 PY
       ;;
+      # All that an app has kept, from the folder $DATA: its own "Application Support". The app is closed meanwhile.
+      "STEP own data"*) own="$(xcrun simctl get_app_container "$sim" "$bundle" data)/Library/Application Support"; [[ -d "${DATA:-}" ]] && mkdir -p "$own" && cp -R "$DATA/." "$own/";;
       # The books of an older version, from the file $BOOKS.
       "STEP own books"*) own="$(xcrun simctl get_app_container "$sim" "$bundle" data)/Library/Application Support"; [[ -f "${BOOKS:-}" ]] && mkdir -p "$own" && cp "$BOOKS" "$own/books.json";;
       "STEP silent"*) print "silent" >&3;;

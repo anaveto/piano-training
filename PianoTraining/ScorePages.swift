@@ -11,8 +11,8 @@ struct ScorePages: View {
     let done: (Work) -> Void
 
     @AppStorage("printPaper") private var paper = PrintedScore.Paper.a4
-    @AppStorage("printCleans") private var cleans = true
-    /// A scan with a dark edge or yellow paper, and its pages without them as they are printed.
+    @AppStorage("printCleans") private var cleans = false
+    /// A scan with a dark edge or yellow paper, and its pages without them, once the user wants that.
     @State private var isStained = false
     @State private var clean: PDFDocument?
     @State private var document: PDFDocument?
@@ -72,7 +72,7 @@ struct ScorePages: View {
         // A volume holds more than the piece: there the choice comes first.
         isChoosing = taken.chosen == nil && own.pageCount > 16
         chosen = (taken.chosen ?? (isChoosing ? [] : Array(0..<own.pageCount))).filter { $0 < own.pageCount }
-        (document, written) = (own, Self.name(chosen))
+        (document, written) = (own, PageNumbers.name(chosen))
     }
 
     private struct Wish: Equatable { let chosen: [Int], cleans: Bool }
@@ -96,11 +96,11 @@ struct ScorePages: View {
         (isStained, clean) = (made.isStained, made.pages.flatMap(PDFDocument.init))
     }
 
-    @ViewBuilder private func look(_ own: PDFDocument) -> some View {
-        if isStained, cleans, clean == nil { ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity) } else {
-            let shown = isStained && cleans ? clean : nil
-            Pages(document: shown ?? own, chosen: shown.map { Array(0..<$0.pageCount) } ?? chosen).id("\(chosen) \(shown != nil)").accessibilityIdentifier("Pages")
-        }
+    /// As they came, until the clean ones are there.
+    private func look(_ own: PDFDocument) -> some View {
+        let shown = isStained && cleans ? clean : nil
+        return Pages(document: shown ?? own, chosen: shown.map { Array(0..<$0.pageCount) } ?? chosen).id("\(chosen) \(shown != nil)").accessibilityIdentifier(shown == nil ? "Pages as they came" : "Clean pages")
+            .overlay(alignment: .top) { if isStained, cleans, clean == nil { ProgressView().padding(12).background(Color.card, in: .rect(cornerRadius: 10)).padding(12) } }
     }
 
     // MARK: Paper and pages
@@ -123,7 +123,7 @@ struct ScorePages: View {
         HStack(spacing: 10) {
             Text("Pages")
             TextField("Pages", text: $written).textFieldStyle(.roundedBorder).keyboardType(.numbersAndPunctuation).autocorrectionDisabled().frame(width: 130)
-                .onSubmit { take(Self.pages(written, of: document?.pageCount ?? 0)) }
+                .onSubmit { take(PageNumbers.pages(written, of: document?.pageCount ?? 0)) }
             if !isWhole { Button("All") { take(Array(0..<(document?.pageCount ?? 0))) }.buttonStyle(.borderless) }
             if document?.pageCount ?? 0 > 1 { Button(isChoosing ? "Look at them" : "Choose") { isChoosing.toggle() }.buttonStyle(.borderless).disabled(isChoosing && chosen.isEmpty) }
         }
@@ -138,22 +138,8 @@ struct ScorePages: View {
 
     private func take(_ pages: [Int]) {
         if !pages.isEmpty || isChoosing { chosen = pages }
-        written = Self.name(chosen)
+        written = PageNumbers.name(chosen)
         if !chosen.isEmpty { Originals.shared.choose(chosen, of: taken) }
-    }
-
-    /// "3-7, 9" from pages that are counted from 0, and back.
-    static func name(_ pages: [Int]) -> String {
-        pages.reduce(into: [ClosedRange<Int>]()) { all, page in
-            if let last = all.last, last.upperBound + 1 == page { all[all.count - 1] = last.lowerBound...page } else { all.append(page...page) }
-        }.map { $0.count == 1 ? "\($0.lowerBound + 1)" : "\($0.lowerBound + 1)-\($0.upperBound + 1)" }.joined(separator: ", ")
-    }
-    static func pages(_ text: String, of count: Int) -> [Int] {
-        text.components(separatedBy: CharacterSet(charactersIn: ",; ")).flatMap { part -> [Int] in
-            let ends = part.components(separatedBy: CharacterSet(charactersIn: "-–")).compactMap { Int($0) }
-            guard let first = ends.first, let last = ends.last else { return [] }
-            return first <= last ? Array(first...last) : Array((last...first).reversed())
-        }.map { $0 - 1 }.filter { (0..<count).contains($0) }
     }
 
     private func grid(_ own: PDFDocument) -> some View {
@@ -194,7 +180,7 @@ struct ScorePages: View {
             isMaking = false
             switch made {
             case .success(let data):
-                log.notice("print of the pages \(Self.name(chosen)) of \(taken.id), \(taken.place): \(paper.rawValue)\(cleans ? ", cleaned" : ""), \(data.count) bytes")
+                log.notice("print of the pages \(PageNumbers.name(chosen)) of \(taken.id), \(taken.place): \(paper.rawValue)\(cleans ? ", cleaned" : ""), \(data.count) bytes")
                 if let wrong = printer.print(data, title, paper, sides: paper.sides(chosen.count).count, in: .general) { problem = wrong }
             case .failure(let error):
                 log.error("pages of \(taken.id) not printed: \(error)")
@@ -229,7 +215,7 @@ struct ScorePages: View {
         let numbers = chosen
         progress = (0, numbers.count, 0)
         reading = Task {
-            let found = try? await PhotoReader.read(numbers.count, from: "pages \(Self.name(numbers)) of a file") { place, share in
+            let found = try? await PhotoReader.read(numbers.count, from: "pages \(PageNumbers.name(numbers)) of a file") { place, share in
                 Task { @MainActor in if let page = progress?.page, page <= place { progress = (place, numbers.count, share) } }
                 return !Task.isCancelled
             } page: { place in
