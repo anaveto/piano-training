@@ -433,5 +433,9 @@ func corrected(_ heard: Question, at place: Int, holds: Bool) -> Bool? {
     }
 }
 MainActor.assumeIsolated { go() }
+
+// How much of the chords of tunes the progressions by ear have, known one after the other.
+let byEar = Quiz.items.filter { $0.hasPrefix("progression:") }.map { Progression.named[String($0.dropFirst(12))]! }, shares = byEar.indices.map { Numeral.share(of: Array(byEar[...$0])) }
+expect("the chords of tunes by ear: \([1, 5, 10, 20, byEar.count].map { shares[$0 - 1] })", zip(shares, shares.dropFirst()).allSatisfy { $0 <= $1 } && shares.last! > 0.9 && shares.last! <= 1)
 print(bad == 0 ? "all checks passed" : "\(bad) BAD")
 exit(bad == 0 ? 0 : 1)

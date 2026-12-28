@@ -848,6 +848,9 @@ final class Course {
         }
     }
 
+    /// Notes and chords by ear: how much of the chords of tunes stands in the progressions that are known.
+    var tuneChords: String { Numeral.share(of: items(.known).filter { $0.hasPrefix("progression:") }.compactMap { Progression.named[String($0.dropFirst(12))] }).formatted(.percent.precision(.fractionLength(0))) }
+
     /// How far it is, in words.
     var standing: String {
         let all = items(.known), known = all.count

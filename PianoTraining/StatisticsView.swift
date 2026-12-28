@@ -80,7 +80,7 @@ struct ProgressSheet: View {
     @Environment(\.dismiss) private var dismiss
     let subject: Subject
     let color: Color
-    /// Of Sight reading and Chord notation, for the levels.
+    /// Of Sight reading, Chord notation and Notes and chords by ear, for what is known.
     var course: Course?
     @State private var chosen: String?
 
@@ -99,6 +99,7 @@ struct ProgressSheet: View {
                 }
                 if let course, subject == .keys, !course.curve.isEmpty { ReadingLevels(course: course) }
                 if let course, subject == .chords { Section { LabeledContent("Reads the symbols of tunes", value: "up to level \(course.settings.symbolLevel(of: course.items(.known)))") } }
+                if let course, subject == .notes { Section { LabeledContent("Chords of tunes known by ear", value: course.tuneChords) } }
                 let parts = subject == .theory ? Quiz.Kind.Part.allCases.map { (name: $0.rawValue, tally: sum(statistics.allTime(subject), of: $0.rawValue)) }.filter { $0.tally.count > 0 } : []
                 if !parts.isEmpty { Section("By what is asked") { rows(parts) } }
                 Section("Most errors, all time") { rows(ranked) }
