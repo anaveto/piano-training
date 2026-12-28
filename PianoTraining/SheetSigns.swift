@@ -262,6 +262,29 @@ extension Sheet {
     /// One that lost an end, as where a reader saw only a part of it, is none.
     mutating func dropLooseSlurs() { if bars.contains(where: \.hasSlurs) { set(slurs: slurs) } }
 
+    /// The slurs of a file that have both their ends, each at a note, as Verovio has none at rests: one that begins at a rest or in silence begins at the
+    /// next note of its voice, one that ends there ends at the note before.
+    mutating func slursToNotes() {
+        guard bars.contains(where: \.hasSlurs) else { return }
+        set(slurs: slurs.compactMap { own in
+            func event(_ place: Place) -> Event { bars[place.bar].voices[place.voice].events[place.event] }
+            func start(_ place: Place) -> Int { Self.starts(bars[place.bar].voices[place.voice].events, bar: ticks(of: place.bar))[place.event] }
+            func note(from place: Place, by step: Int) -> Place? {
+                let own = lane(place.bar, place.voice)
+                for bar in stride(from: place.bar, through: step > 0 ? bars.count - 1 : 0, by: step) {
+                    guard let voice = bars[bar].voices.indices.first(where: { lane(bar, $0) == own }) else { continue }
+                    let events = bars[bar].voices[voice].events, first = bar == place.bar ? place.event : step > 0 ? 0 : events.count - 1
+                    if let found = stride(from: first, to: step > 0 ? events.count : -1, by: step).first(where: { !events[$0].pitches.isEmpty }) { return Place(bar: bar, voice: voice, event: found) }
+                }
+                return nil
+            }
+            guard event(own.from).pitches.isEmpty || event(own.to).pitches.isEmpty else { return own }
+            guard let from = note(from: own.from, by: 1), let to = note(from: own.to, by: -1), from != to, from.bar <= to.bar else { return nil }
+            if from.bar == to.bar, start(from) > start(to) || start(from) == start(to) && !event(from).isGrace { return nil }
+            return Slur(from: from, to: to)
+        })
+    }
+
     /// The parts of the slurs that lie in these bars: one that comes over the edge begins or ends there with the first or last note of its voice.
     func slurs(in range: Range<Int>, of all: [Slur]? = nil) -> [Slur] {
         (all ?? slurs).compactMap { own in

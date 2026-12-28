@@ -319,7 +319,8 @@ extension Sheet {
                 let starts = Self.starts(voice.events, bar: whole), tuplets = Tuplets(voice.events), beams = beams(voice.events, starts, number, tuplets, metres[number]), pairs = Self.pairs(voice.events)
                 if voice.events.allSatisfy({ $0.gap != nil }) { continue }
                 if !empty, voice.events.allSatisfy(\.pitches.isEmpty), bar.voices.contains(where: { $0.staff == voice.staff && $0 != voice && $0.events.contains { !$0.pitches.isEmpty } && $0.events[0].gap == nil }) { continue }
-                let name = "\(voice.staff * 4 + bar.voices[..<v].filter { $0.staff == voice.staff }.count + 1)"
+                // Four to a staff, as MuseScore counts them; more get numbers that neither staff has.
+                let place = bar.voices[..<v].count { $0.staff == voice.staff }, name = "\(place < 4 ? 4 * voice.staff + place + 1 : 2 * place + voice.staff + 1)"
                 if turns[voice.staff] { go(to: 0) }
                 for (e, written) in voice.events.enumerated() where written.gap == nil {
                     let event = written
