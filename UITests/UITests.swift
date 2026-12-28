@@ -4478,10 +4478,14 @@ final class UITests: XCTestCase {
         app.buttons["Sight reading"].tap()
         XCTAssertTrue(app.buttons["Settings"].waitForExistence(timeout: 5))
         app.buttons["Settings"].tap()
-        for _ in 0..<16 where !app.buttons["Default values"].isHittable { app.swipeUp() }
+        sleep(1)
+        // The colours stand in the middle of a long page, the button at its end; each is there only near what the page shows.
+        for _ in 0..<40 where !app.colorWells.firstMatch.exists { app.swipeUp(velocity: 500) }
         XCTAssertTrue(right().contains("blue"), right())
+        for _ in 0..<30 where !(app.buttons["Default values"].exists && app.buttons["Default values"].isHittable) { app.swipeUp(velocity: 800) }
         reset("Default values")
         sleep(1)
+        for _ in 0..<20 where !app.colorWells.firstMatch.exists { app.swipeDown(velocity: 400) }
         XCTAssertTrue(right().contains("green"), right())
     }
 
