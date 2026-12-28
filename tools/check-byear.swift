@@ -58,8 +58,21 @@ struct Run { let r: SightReader, st: Statistics, hand: Hand, course: Course }
         ("a note left out", false, { h, p in h.filter { $0.on != second(p) } }),
         ("nothing", nil, { _, _ in [] })]
     var passed: [String] = []
-    for level in [1, 3, 6, 12] { for tempo in [50, 160] { for (name, isRight, plan) in plans {
-        let run = begin(level, tempo, plan)
+    let kinds: [(String, (Sheet) -> Bool)] = [("3/4", { $0.bars[0].time!.beats == 3 && $0.bars[0].time!.unit == 4 }), ("6/8", { $0.bars[0].time!.beats == 6 && $0.bars[0].time!.unit == 8 }),
+        ("an upbeat", { $0.bars[0].ticks != nil }), ("a rest", { sheet in
+            let all = sheet.bars.flatMap { $0.voices[0].events.map(\.pitches.isEmpty) }
+            return zip(all, all.dropFirst()).contains { !$0 && $1 } && all.lastIndex(of: false)! > all.firstIndex { $0 && !all[0] } ?? .max
+        })]
+    var cases = [1, 3, 6, 12].flatMap { level in [50, 160].flatMap { tempo in plans.map { (level, tempo, "", $0) } } }
+    for (kind, _) in kinds { for tempo in [50, 160] { cases += plans.map { (6, tempo, kind, $0) } } }
+    var met: [String: Int] = [:]
+    for (level, tempo, kind, (name, isRight, plan)) in cases {
+        var run = begin(level, tempo, plan)
+        if let fits = kinds.first(where: { $0.0 == kind })?.1 {
+            for _ in 0..<600 where !fits(run.r.asked[1]!.sheet) { run = begin(level, tempo, plan) }
+            guard fits(run.r.asked[1]!.sheet) else { expect("a phrase with \(kind)", false); continue }
+            met[kind, default: 0] += 1
+        }
         finish(run, 2)
         let p = run.r.passages[1], asked = run.st.session(.byEar).values.reduce(Tally(), +), time = run.r.asked[1]!.sheet.bars[0].time!
         if name == "a rest left out", rest(p) == nil { print("--   level \(level) at \(tempo) \(name): the phrase has none"); continue }
@@ -69,7 +82,8 @@ struct Run { let r: SightReader, st: Statistics, hand: Hand, course: Course }
         if want, isRight == false { passed.append("level \(level) at \(tempo) \(name) \(Int(100 * share)) %") }
         let isIt: Bool = isRight == nil ? asked.count == 0 && !got : got == want && asked.count == 1 && asked.points == (want ? 1 : 0)
         expect("level \(level) at \(tempo) \(time.beats)/\(time.unit)\(p.piece.upbeat > 0 ? " upbeat" : "") \(name)", isIt, "\(summary(p)); course \(asked.points)/\(asked.count); \(row(p))")
-    } } }
+    }
+    print("forced: \(met)")
     print("right all the same, by the share of points: \(passed)")
     do {
         let run = begin(3, 90, exact: true, plans[1].2)

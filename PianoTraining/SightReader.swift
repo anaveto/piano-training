@@ -979,7 +979,8 @@ final class SightReader {
         course.answers = question
         ask()
         let score = passage.score, share = score.count == 0 ? 0 : score.points / Double(score.count), item = own.question.item, isPlacing = isAutomatic && course.isPlacing
-        guard passage.isPlayed else {
+        // Whoever strikes a key has answered, however far off the beat.
+        guard !passage.heard.isEmpty else {
             log.notice("not judged \(item, privacy: .public): left alone")
             if !isPlacing { repeated = own }
             return report = "Not played: not counted"
