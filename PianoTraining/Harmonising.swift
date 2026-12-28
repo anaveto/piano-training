@@ -110,9 +110,18 @@ struct Harmonising {
             while note.key > key { note.step -= 7 }
             return note
         }
-        let down = max(0, ((notes.map(\.key).min() ?? 0) - 48) / 12)
-        return Found(name: fit.numeral.symbol(in: key), notes: notes.map { Written(step: $0.step - 7 * down, alter: $0.alter) }, numeral: fit.numeral)
+        return Found(name: fit.numeral.symbol(in: key), notes: Self.lowered(notes), numeral: fit.numeral)
     }
+
+    private static func lowered(_ notes: [Written]) -> [Written] {
+        let down = max(0, ((notes.map(\.key).min() ?? 0) - 48) / 12)
+        return notes.map { Written(step: $0.step - 7 * down, alter: $0.alter) }
+    }
+
+    /// Any keys in the place of a chord, written alike whether they fit or not.
+    func written(_ keys: Set<Int>) -> [Written] { Self.lowered(keys.sorted().map { key.written($0).note }) }
+
+    func bar(of place: Int) -> Int { places[place].from / whole }
 
     /// The tune with the chords that were found; rests where the others belong.
     func sheet(_ found: [[Written]]) -> Sheet {

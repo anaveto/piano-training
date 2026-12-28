@@ -28,7 +28,7 @@ struct OptionsSection: View {
             if options.transposes { Number("Transpose by", "How many half steps higher or lower than written. “Changes each time”: up to five, by chance.", usual: nil, $options.shift, -6...6) { $0 == 0 ? "changes each time" : Options.steps($0) }.padding(.vertical, 6) }
         }
         Section {
-            choice("Dynamics", "Whether you follow the signs for loud and soft in the music.", $options.dynamics)
+            choice("Dynamics", "Whether you follow the signs for loud and soft in the music. How much louder the accents are is told, not judged.", $options.dynamics)
             if options.dynamics != .no { Number("Signs where the music has none", "How much of the music without p, f or crescendo gets such signs from the app.", usual: Options().shaded, $options.shaded, 0...100, step: 10) { $0 == 0 ? "never" : "in \($0)% of the exercises" }.padding(.vertical, 6) }
             choice("Melody louder", "Whether the highest note of the right hand sounds louder than the rest.", $options.melody)
             if options.melody != .no { Number("Louder by at least", "How much louder the melody has to be, in 127 steps from softest to loudest. Higher is harder.", usual: Options().melodyLeast, $options.melodyLeast, 1...40) { "\($0) of 127" }.padding(.vertical, 6) }
