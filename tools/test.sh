@@ -9,13 +9,13 @@
 #                                        testAutomaticEar, testAutomaticChords, testAutomaticReading, testOptions, testColor,
 #                                        testOrder, testPage, testPractice, testChordSymbols, testAutomaticPractice,
 #                                        testExtracts, testAutomaticExtracts, testTechnique, testAutomaticTechnique, testPracticeRound, testPieces,
-#                                        testMyScores, testPicture, testScanEditor, testReadPicture, testReadPDF, testReadWrong, testFailedPhoto, testPhotoLog, testShare, testRhythm, testRhythmPieces, testSkills, testHarmony, testLeads, testTransposition, testLeadsYours,
-#                                        testReadingOptions, testTechniqueForms, testPlayingByEar, testAutomaticPlayingByEar, testTransposingByEar, testTheory, testTheoryPassages, testTheoryNewChord, testAutomaticTheory, testFourParts, testByHeart,
-#                                        testImprovisation, testImitation, testImprovisationSongs, testAutomaticImprovisation, testEvenness, testShading, testTurns, testEarTogether, testSmallerPart, testFreeReading, testMakeExercise, testSideBySide, testSideBySideJazz, testTriads, testLeaps,
-#                                        testWall, testEndsAsked, testEndsPlayed, testFirstSteps, testCountOffSign, testPianoSounds, testDontKnowQuestions, testDontKnowReading, testDontKnowHarmony, testHarmonyMinor, testLeavingOut, testStaves, testDontKnow,
-#                                        testOwnChords, testStudies, testEmptyChoice, testBarsGone, testSigns, testEveryBlock, testFewBars, testFewBarsPieces, testFailedPhotoTechnique,
-#                                        testVerdictSettings, testVerdictReading, testVerdictDrills, testVerdictAnswers, testVerdictPages, testVerdictPieces, testVerdictPractice, testMessages, testPopUp, testMessageBetweenAreas, testKeysAsPedals, testKeysLearnt,
-#                                        testFindingMistakes, testPerforming, testPerformingSteps
+#                                        testMyScores, testPicture, testScanEditor, testCorrectPage, testCorrectPageAcross, testCorrectWhole, testCorrectWholeAcross, testEditorRows, testBarChoice, testConfirm, testReadPicture, testReadPDF, testReadWrong, testFailedPhoto,
+#                                        testPhotoLog, testShare, testRhythm, testRhythmPieces, testSkills, testHarmony, testLeads, testTransposition, testLeadsYours, testReadingOptions, testTechniqueForms, testPlayingByEar, testAutomaticPlayingByEar,
+#                                        testTransposingByEar, testTheory, testTheoryPassages, testTheoryNewChord, testAutomaticTheory, testFourParts, testByHeart, testImprovisation, testImitation, testImprovisationSongs, testAutomaticImprovisation, testEvenness,
+#                                        testShading, testTurns, testEarTogether, testSmallerPart, testFreeReading, testMakeExercise, testSideBySide, testSideBySideJazz, testTriads, testLeaps, testWall, testEndsAsked, testEndsPlayed, testFirstSteps, testCountOffSign,
+#                                        testPianoSounds, testDontKnowQuestions, testDontKnowReading, testDontKnowHarmony, testHarmonyMinor, testLeavingOut, testStaves, testDontKnow, testOwnChords, testStudies, testEmptyChoice, testBarsGone, testSigns, testEveryBlock,
+#                                        testFewBars, testFewBarsPieces, testFailedPhotoTechnique, testVerdictSettings, testVerdictReading, testVerdictDrills, testVerdictAnswers, testVerdictPages, testVerdictPieces, testVerdictPractice, testVerdictPracticeReading,
+#                                        testVerdictPracticeDrills, testVerdictAround, testMessages, testPopUp, testMessageBetweenAreas, testKeysAsPedals, testKeysLearnt, testFindingMistakes, testPerforming, testPerformingSteps
 #                                  writes TEST.log, TEST.piano.log and TEST.xcresult there
 set -u
 here="${0:A:h}"; out="$1"; mkdir -p "$out"
@@ -79,8 +79,9 @@ run() {
       "STEP flat"*) print "flat" >&3;;
       "STEP shaded"*) print "shaded" >&3;;
       "STEP keys"*) print -r -- "${line#STEP }" >&3;;
-      # A picture for the photo library: $PICTURE, or what is on the screen now.
-      "STEP picture"*) [[ -n "${PICTURE:-}" ]] && cp "$PICTURE" "$out/$test.photo.png" || xcrun simctl io "$sim" screenshot "$out/$test.photo.png" 2>/dev/null
+      # A picture for the photo library: that of the test in the file $PICTURES (lines "TEST PATH"; of several the one numbered $TURN), else $PICTURE, or what is on the screen now.
+      "STEP picture"*) own="$(awk -v t="$test" -v n="${TURN:-1}" '$1 == t && ++k == n {sub(/^[^ ]+ /, ""); print}' "${PICTURES:-/dev/null}")"; own="${own:-${PICTURE:-}}"
+                       [[ -n "$own" ]] && cp "$own" "$out/$test.photo.png" || xcrun simctl io "$sim" screenshot "$out/$test.photo.png" 2>/dev/null
                        xcrun simctl addmedia "$sim" "$out/$test.photo.png";;
       # The progress of one training, by its name inside the app.
       "STEP forget "*) rm -f "$(xcrun simctl get_app_container "$sim" "$bundle" data)/Library/Application Support/course/${line#STEP forget }.json";;
@@ -99,13 +100,23 @@ PY
                         for group in "$HOME/Library/Developer/CoreSimulator/Devices/$sim/data/Containers/Shared/AppGroup/"*; do
                           grep -q "FileProvider.LocalStorage" "$group/.com.apple.mobile_container_manager.metadata.plist" 2>/dev/null && mkdir -p "$group/File Provider Storage" && cp "$out/No music.pdf" "$group/File Provider Storage/"
                         done;;
+      # Pieces that the app has already, each as it keeps them: NUMBER.json and its picture NUMBER.jpg in the folder of the test in $PICTURES, else in $PIECES. The app is closed meanwhile.
+      "STEP stored pieces"*) stored="$(xcrun simctl get_app_container "$sim" "$bundle" data)/Library/Application Support/pieces"
+                        folder="$(awk -v t="$test" '$1 == t {sub(/^[^ ]+ /, ""); print; exit}' "${PICTURES:-/dev/null}")"; [[ -d "$folder" ]] || folder="${PIECES:-}"
+                        [[ -n "$folder" ]] && mkdir -p "$stored" && for own in "$folder"/*.json; do cp "$own" "$stored/"; [[ -f "${own%.json}.jpg" ]] && cp "${own%.json}.jpg" "$stored/"; done;;
       # What lies beside the log of the newest reading: each picture and what the reader wrote; and its steps in the log.
       "STEP kept"*) python3 -I - "$(xcrun simctl get_app_container "$sim" "$bundle" data)" <<'PY' >> "$out/$test.log" 2>&1
 import glob, os, re, sys, time
-time.sleep(2); logs = sys.argv[1] + "/Library/Logs"; lines = [line for name in sorted(glob.glob(logs + "/*.log")) for line in open(name, errors="replace") if " photo " in line]; numbers = [int(own) for line in lines for own in re.findall(r" photo (\d+):", line)]
-number = max(numbers, default=0); steps = [line.strip() for line in lines if f" photo {number}:" in line]; files = {os.path.basename(name): os.path.getsize(name) for name in glob.glob(logs + "/kept/*/*") if f"-photo{number}-" in name}; pages = sum("turned by" in line for line in steps)
+logs = sys.argv[1] + "/Library/Logs"
+def ended(steps): return bool(steps) and ("failed" in steps[-1] or "became the piece" in steps[-1])
+# The newest reading, once it has ended; one that goes on after a minute gives way to the last one that has.
+for turn in range(30):
+    time.sleep(2); lines = [line for name in sorted(glob.glob(logs + "/*.log")) for line in open(name, errors="replace") if " photo " in line]
+    numbers = sorted({int(own) for line in lines for own in re.findall(r" photo (\d+):", line)}); of = {own: [line.strip() for line in lines if f" photo {own}:" in line] for own in numbers}
+    if numbers and ended(of[numbers[-1]]): break
+number = max([own for own in numbers if ended(of[own])], default=max(numbers, default=0)); steps = of.get(number, []); files = {os.path.basename(name): os.path.getsize(name) for name in glob.glob(logs + "/kept/*/*") if f"-photo{number}-" in name}; pages = sum("turned by" in line for line in steps)
 print("KEPT", files); print("\n".join(steps)); whole = pages > 0 and all(any(name.endswith(f"-photo{number}-page{page}.{kind}") and size > 0 and any(name in step for step in steps) for name, size in files.items()) for page in range(1, pages + 1) for kind in ("jpg", "musicxml"))
-print("KEPT", "ok" if whole and ("failed" in steps[-1] or "became the piece" in steps[-1]) else "BAD", "reading", number, "with", pages, "pages")
+print("KEPT", "ok" if whole and ended(steps) else "BAD", "reading", number, "with", pages, "pages")
 PY
       ;;
       "STEP silent"*) print "silent" >&3;;

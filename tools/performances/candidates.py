@@ -36,7 +36,7 @@ def main():
         for cat, number, sub in [n for n in numbers(a) if n[0] not in closer] + numbers(b):
             for s, m, i in ids.get((composer, cat, number), []):
                 subs = {sub} if sub else set()
-                if s is None and m is None: fits = not own or not sub and len(ids[(composer, cat, number)]) == 1
+                if s is None and m is None: fits = not own or not sub and not any(x[0] or x[1] for x in ids[(composer, cat, number)])   # prelude and fugue stand under one number: the notes say which of them it is
                 elif m is None: fits = s in subs or not sub and s in own
                 elif s is None: fits = m in own
                 else: fits = s in subs and m in own

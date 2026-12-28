@@ -219,15 +219,20 @@ private struct PageBars: View {
             seen.empty = found.empty(of: pages)
             return seen.bars = found
         }
+        // Once the page is left nobody waits for them, and the whole piece is read already.
+        guard !Task.isCancelled else { return }
         // The lines alone do not tell them: the notes do, after some seconds.
         progress = 0
+        let stop = Stop()
         do {
-            let found = try await PhotoReader.read(1, from: "a page whose bars are looked for", knows: false, progress: { _, share in
-                Task { @MainActor in if progress != nil { progress = share } }
-                return true
-            }, page: { _ in shown })
+            let found = try await withTaskCancellationHandler {
+                try await PhotoReader.read(1, from: "a page whose bars are looked for", knows: false, progress: { _, share in
+                    Task { @MainActor in if progress != nil { progress = share } }
+                    return !stop.isSet
+                }, page: { _ in shown })
+            } onCancel: { stop.set() }
             seen.bars = PictureBars(found.sheet, in: shown.size)
-        } catch {
+        } catch where stop.isSet {} catch {
             log.error("no bars: \(error, privacy: .public)")
             seen.bars = PictureBars()
         }

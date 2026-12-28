@@ -167,6 +167,7 @@ struct Sheet: Codable, Equatable {
 
     /// How much too long a bar is, or too short (negative); 0 where each staff fills it. A second voice may end before.
     func excess(_ bar: Int) -> Int {
+        guard bars.indices.contains(bar) else { return 0 }
         let whole = ticks(of: bar)
         let ends = (0...1).compactMap { staff in bars[bar].voices.filter { $0.staff == staff && !$0.events.isEmpty }.map { Self.starts($0.events, bar: whole).last! - whole }.max() }
         return ends.contains { $0 > 0 } ? ends.max()! : ends.min() ?? 0
@@ -346,7 +347,7 @@ extension Sheet {
         for (number, part) in parts.enumerated() {
             var divisions = 1.0, time = Time()
             // For a transposing instrument: how far it sounds from what is written, along the line of fifths and in half steps.
-            var turn = 0, sounds = 0, lines: [Int: (up: Int, bar: Int, tick: Int)] = [:]
+            var turn = 0, sounds = 0, shifts: [(staff: Int, bar: Int, tick: Int, up: Int)] = []
             // One staff alone is the hand that its clef belongs to.
             let alone = all.count == 1 && piano == nil && part.every("clef").first?.text("sign") == "F" ? 1 : 0
             for (index, measure) in part.all("measure").enumerated() {
@@ -404,8 +405,8 @@ extension Sheet {
                         let at = max(0, Int(now.rounded())), new = Sign.read(e, staff: staff(e), tick: at)
                         if !new.isEmpty { bars[index].signs = (bars[index].signs ?? []) + new }
                         for line in e.all("direction-type/octave-shift") {
-                            if let own = lines.removeValue(forKey: staff(e)) { spans.append((own.up, staff(e), own.bar, own.tick, index, at)) }
-                            if let type = line.attributes["type"], ["up", "down"].contains(type) { lines[staff(e)] = ((type == "down" ? 1 : -1) * ((Int(line.attributes["size"] ?? "") ?? 8) / 7), index, at) }
+                            guard let way = ["down": 1, "up": -1, "stop": 0][line.attributes["type"] ?? ""] else { continue }
+                            shifts.append((staff(e), index, at, way * ((Int(line.attributes["size"] ?? "") ?? 8) / 7)))
                         }
                     case "harmony":
                         if let text = Self.harmony(e) { bars[index].signs = (bars[index].signs ?? []) + [Sign(name: "harmony", staff: staff(e), tick: max(0, Int(now.rounded())), text: turn == 0 ? text : Self.moved(harmony: text, by: turn))] }
@@ -475,7 +476,15 @@ extension Sheet {
                 }
                 if abs(longest - Double(time.ticks)) > 1, longest > 0, piano != nil || number == 0 { bars[index].ticks = Int(longest.rounded()) }
             }
-            // A line that never ends reaches to the end of its bar.
+            // A file goes voice by voice: the end of a line can stand in it before its beginning. A line that never ends reaches to the end of its bar.
+            var lines: [Int: (up: Int, bar: Int, tick: Int)] = [:]
+            for own in shifts.sorted(by: { ($0.bar, $0.tick, abs($0.up)) < ($1.bar, $1.tick, abs($1.up)) }) {
+                if let begun = lines.removeValue(forKey: own.staff) {
+                    let ends = own.up == 0 || own.bar == begun.bar
+                    spans.append((begun.up, own.staff, begun.bar, begun.tick, ends ? own.bar : begun.bar + 1, ends ? own.tick : 0))
+                }
+                if own.up != 0 { lines[own.staff] = (own.up, own.bar, own.tick) }
+            }
             for (staff, own) in lines { spans.append((own.up, staff, own.bar, own.tick, own.bar + 1, 0)) }
         }
         if let ending { endings.append((ending.bar...ending.bar, ending.name)) }

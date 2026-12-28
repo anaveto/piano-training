@@ -53,7 +53,7 @@ func check(_ right: Bool, _ what: String) {
     Books.shared = Books(folder, list, table, Catalogues { _ in throw URLError(.notConnectedToInternet) })
     let books = Books.shared
     for (number, least) in [("9790201800011", 9), ("9790201801858", 19), ("9790201800325", 15), ("9790006466962", 24), ("9790500573579", 14), ("9788389003775", 8), ("9780634091254", 12), ("9780793525560", 25), ("9780793525690", 6), ("9780486240527", 48), ("9790014107406", 50),
-                             ("9780634060380", 0), ("9781480352636", 90), ("9781616770303", 5), ("9781786016102", 4), ("9781786013088", 14), ("9781554409372", 20), ("9781804903186", 7), ("9780739002537", 0), ("9780849760082", 0)] {
+                             ("9780634060380", 0), ("9781554407118", 20), ("9781554407125", 18), ("9781786016102", 4), ("9781786013088", 14), ("9781554409372", 20), ("9780857369192", 7), ("9780739002537", 0), ("9780849760082", 0)] {
         start = Date()
         guard let book = books.add(number: number) else { check(false, number); continue }
         let lines = books.contents(book), count = BookReader.shown(lines.flatMap(\.works)).count
@@ -114,6 +114,10 @@ func check(_ right: Bool, _ what: String) {
         check(picks.allSatisfy { Books.shared.pieces.contains($0.id) }, "plays \(level): " + picks.map { "\(list.composers[$0.work.c].name) \($0.work.n ?? $0.work.t) \($0.work.play ?? -1) in \(Books.shared.names(with: $0.id))" }.joined(separator: " · "))
     }
     check(NextPieces(list: list, own: [], unwanted: [], weak: weak, reads: 4, day: 9000, within: []).picks().isEmpty, "books without a known piece give none")
+    // The books of the page test, for somebody who has played nothing yet.
+    let shelf = Set(["9790201801858", "9790201800325", "9780634060380", "9781554407125"].flatMap { number in books.contents(table[number]!).flatMap { $0.works.map(\.id) } })
+    let easy = Set(books.contents(table["9781554407125"]!).flatMap { $0.works.map(\.id) }), first = NextPieces(list: list, own: [], unwanted: [], weak: NextPieces.weak([]), reads: nil, day: 9000, within: shelf).picks()
+    check(!first.isEmpty && first.contains { easy.contains($0.id) }, "nothing played, two volumes of Henle, the Real Book and RCM's Piano Repertoire 4: " + first.map { "\(list.composers[$0.work.c].name) \($0.work.n ?? $0.work.t) \($0.work.play ?? -1)\(easy.contains($0.id) ? "" : " (Henle)")" }.joined(separator: " · "))
 
     if arguments.contains("net") {
         for number in ["9790500570011", "9783850557368", "9781554409372", "9780793525560", unknown] {
