@@ -5,8 +5,8 @@ One tap on the home page, and the app leads through all trainings. It finds the 
 ## What comes next
 
 - **Areas.** Each training is made of areas, about 150 in all: a kind of question, a rhythm such as 3 against 2, a way of playing progressions, a group of Scales and exercises, a passage of the player's own.
-- **The weakest first.** The weakest area comes first, for one short turn a day, then the next weakest, until all were trained. When a day is too short for all weak areas, they take turns, so that none is left out for long. Which new one begins first follows from the check-ups.
-- **Without end.** When all areas had their turn, what never runs out goes on: Sight reading, Lead sheets, Improvisation and the melodies of Playing by ear, longer and harder the better they go.
+- **The weakest first.** The weakest area comes first, for one short turn a day, then the next weakest, until all were trained. When a day is too short for all weak areas, they take turns, so that none is left out for long. An exercise that goes through many keys takes longer, so it comes less often; the keys that failed in it come first on the next day. Which new one begins first follows from the check-ups.
+- **Without end.** When all areas had their turn, what never runs out goes on: Sight reading, Lead sheets, Transposing at sight, Improvisation and the melodies of Playing by ear, longer and harder the better they go.
 - **What goes wrong in music**, such as octaves, a rhythm of 3 against 2 or a kind of chord, comes first in the training that helps with it.
 - **Chord symbols.** Progressions, Lead sheets and Improvisation begin when the symbols of major and minor chords can be read.
 - The settings show how firm each area is, and each can be left out.
@@ -45,6 +45,12 @@ In all other trainings 80 to 90% are to be right. Tempo and difficulty follow th
 - In every training the middle pedal starts, pauses and goes on, or another pedal that is chosen. The page says so while it waits. The same question or exercise waits, too.
 - The right pedal, if it is chosen, does not pause where it is part of the playing: sheet music and Improvisation. The Pause button does it there.
 - The next exercises stand on the page before they are needed.
+
+## Breaks and messages
+
+- After 30 minutes of practice Automatic practice suggests a short break, between two areas. The same reminder can be had in every training, where it is off at first.
+- A message comes only where the next exercise is counted off or the next question asked. It stops nothing and goes with the first key. If it is set so, it waits for the player, and the music waits with it. The middle pedal takes it away.
+- Where two buttons stand on the page, the left pedal presses the left one and the right pedal the right one. Each of the three can have other pedals and any keys of the piano, also several.
 
 ## Time
 

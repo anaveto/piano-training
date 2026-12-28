@@ -6,10 +6,11 @@ All files go to `PianoTraining/` before the app is built. The first lines of eac
 
 | File | For | Without it |
 | --- | --- | --- |
-| `NAME.scores`, `Bach-2.bank` to `Bach-10.bank` | Sight reading | the page says "No exercises" |
+| `NAME.scores`, `Bach-2.bank` to `Bach-10.bank` | Sight reading, Transposing at sight | the page of Sight reading says "No exercises"; Transposing at sight has only tunes that the app makes |
 | `Halves.list` | Sight reading | extracts in 4/4 whose page counts halves tick quarters |
-| `NAME.leads` | Lead sheets | the home page has no Lead sheets; the melodies of Playing by ear are made up instead of cut from the tunes |
+| `NAME.leads` | Lead sheets, Transposing at sight | the home page has no Lead sheets; the melodies of Playing by ear are made up instead of cut from the tunes |
 | `NAME.passages` | questions on real pieces in Keys, intervals, analysis | the training has no such questions |
+| `NAME.rhythms` | the real pieces of Rhythm | Rhythm has no real pieces |
 | `Own.pieces`, `Studies.pieces` | ready scores in Learn a piece | these two shelves are missing |
 | `Repertoire.list` | the list of Repertoire | the home page has no Repertoire |
 | `Repertoire.pieces` | scores in Repertoire | no piece of the list has a score in the app |
@@ -23,6 +24,7 @@ The author's copy of the app holds about 78,000 extracts from 11,000 pieces for 
 - Extracts of at most four bars from real pieces. A file holds each extract once, as MusicXML, with its level (1 to 10) in every key. The app moves it to the key that is asked for and engraves it.
 - `tools/sight-reading/make-extracts.py` makes the file from your own MusicXML files. It leaves out every extract that does not read back note for note in all 15 keys of its mode. It takes the most work to set up: it needs a model for the levels (`levels.py`) and a program that checks the engraving (`check-extracts.swift`), both in the same folder.
 - Songs keep the singer's notes for the app to play.
+- `tools/sight-reading/slurs.py` reads the slurs of a finished file again from the same MusicXML files and changes nothing else in it.
 - `Halves.list` names the extracts in 4/4 that their page counts in halves, by the sign for it or by a tempo mark. `tools/sight-reading/halves.py` makes it from the same MusicXML files; make it again when a `.scores` file changes.
 - Music for four voices (hymns, chorales) comes on two staves and, set by the app, on three and four, also with alto and tenor clefs. `tools/sight-reading/parts.py` prepares it.
 
@@ -47,6 +49,11 @@ Sight reading takes both kinds, each by itself or both together.
 - Places in the extracts of a `.scores` file, with the chord, the key, the ending or the kind of note there.
 - `tools/make-theory.py` makes it from pieces whose harmony experts have written down (the DCML corpora).
 - `tools/count-theory.py` makes the order of all questions, `TheoryOrder.swift`.
+
+## Real pieces of Rhythm: NAME.rhythms
+
+- Which extracts of the `.scores` files have which rhythm. `tools/make-rhythm.py` counts and makes it, and the order of the rhythms with it, `RhythmOrder.swift`.
+- The same tool finds the bars of whole pieces that have a rare rhythm or change their metre. `tools/sight-reading/make-extracts.py` cuts extracts around them into a `.scores` file.
 
 ## Ready scores for Learn a piece: Own.pieces and Studies.pieces
 

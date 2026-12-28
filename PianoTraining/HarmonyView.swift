@@ -85,7 +85,7 @@ struct HarmonyView: View {
 
     @ViewBuilder private var how: some View {
         Section {
-            Choice(.page, Harmony.Shown.allCases, $settings.harmony.shown, \.rawValue)
+            Choice(.page, Harmony.Shown.allCases, $settings.harmony.shown) { $0 == .numerals && settings.harmony.numbers ? "Numbers" : $0.rawValue }
             Choice("Rhythm of the chords", "Held: once, until the next chord. Quarter notes: on every beat. Charleston: long, then short off the beat. Broken: note by note.", Harmony.Pattern.allCases, $settings.harmony.pattern, \.rawValue)
             OwnAccompaniments(own: $settings.harmony.own, chosen: $settings.harmony.chosenOwn, all: own.fitting, way: Voicing.close.name)
             Menued(.order, Technique.Order.allCases, $settings.harmony.order, \.rawValue)

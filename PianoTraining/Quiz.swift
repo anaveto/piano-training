@@ -215,6 +215,8 @@ struct Question {
     var example: Example?, choices: [String] = []
     /// What stands below each moment once it is right, and what is said at the end.
     var names: [String] = [], says = ""
+    /// The extract that a phrase is from.
+    var source: String?
     /// Seconds from the beginning of all, and when the last sound begins.
     var sounds: [Sheet.Sounding] = []
     var last: Double { sounds.map(\.on).max() ?? 0 }
@@ -342,7 +344,7 @@ struct Question {
             answer = own.notes.map { [Self.above(root, $0.letters, $0.semitones)] }
             (given, isLine) = (isGiven ? [answer[0]] : [], true)
             for (note, moment) in zip(own.notes, answer) { sound([moment[0].key], Double(note.start) / 480 * beat, 0.95 * Double(note.length) / 480 * beat) }
-            says = own.title
+            (says, source) = (own.title, own.source)
         default: return nil
         }
         guard answer.joined().allSatisfy({ (21...108).contains($0.key) }), sounds.allSatisfy({ (21...108).contains($0.key) }) else { return nil }
@@ -353,6 +355,8 @@ struct Question {
 struct Phrase {
     struct Note: Hashable { let letters: Int, semitones: Int, start: Int, length: Int }
     let title: String, isMinor: Bool, notes: [Note]
+    /// The extract of the tune.
+    var source: String?
 
     static let levels = 12
 
@@ -369,7 +373,7 @@ struct Phrase {
     private static let read: [[Phrase]] = {
         var all: [Phrase] = [], met: Set<[Note]> = []
         for tune in LeadBook.shared.tunes {
-            for extract in tune.extracts {
+            for (place, extract) in tune.extracts.enumerated() {
                 let own = MusicKey(rawValue: extract.sharps + (tune.minor ? 22 : 7)), tonic = Question.tonic(own, from: 60), whole = 1920 * extract.time[0] / extract.time[1]
                 var notes: [(note: Written, start: Int, end: Int)] = [], isHeld = false
                 for (index, bar) in extract.bars.enumerated() {
@@ -390,7 +394,7 @@ struct Phrase {
                         guard (3...18).contains(part.count), let first = part.first else { continue }
                         let phrase = Phrase(title: "“\(tune.title)”", isMinor: tune.minor, notes: part.map {
                             Note(letters: $0.note.step - tonic.step, semitones: $0.note.key - tonic.key, start: $0.start - first.start, length: min(960, $0.end - $0.start))
-                        })
+                        }, source: "\(tune.id)/\(extract.number ?? place + 1)")
                         let keys = phrase.notes.map(\.semitones)
                         if Set(keys).count > 1, keys.max()! - keys.min()! <= 19, met.insert(phrase.notes).inserted { all.append(phrase) }
                     }
