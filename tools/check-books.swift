@@ -1,5 +1,7 @@
 // Checks the user's books: numbers, what a title or a line of contents names, the table, the catalogues' answers, and the choice from the books only.
+// Compiled with Books, ContentsPage, Repertoire, RepertoireNext, Taste, Kept, Day and the record (SkillMap).
 //   check-books LIST BOOKS FOLDER [net]     LIST: Repertoire.list; BOOKS: Books.list; FOLDER: empty; net: asks the real catalogues too.
+import CoreText
 import Foundation
 import os
 
@@ -9,6 +11,20 @@ setvbuf(stdout, nil, _IOLBF, 0)
 func check(_ right: Bool, _ what: String) {
     if !right { failed += 1 }
     print(right ? "ok  " : "BAD ", what)
+}
+
+/// A page with words printed at places: from the left and from above, in parts of the width.
+func printed(_ words: [(String, Double, Double)], slant: Double = 0) -> CGImage {
+    let wide = 1600.0, high = 2200.0, page = CGContext(data: nil, width: Int(wide), height: Int(high), bitsPerComponent: 8, bytesPerRow: 0, space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
+    page.setFillColor(CGColor(red: 0.98, green: 0.96, blue: 0.9, alpha: 1))
+    page.fill(CGRect(x: 0, y: 0, width: wide, height: high))
+    page.translateBy(x: wide / 2, y: high / 2); page.rotate(by: slant); page.translateBy(x: -wide / 2, y: -high / 2)
+    for (text, left, top) in words {
+        let line = CTLineCreateWithAttributedString(NSAttributedString(string: text, attributes: [.init(kCTFontAttributeName as String): CTFontCreateWithName("Times New Roman" as CFString, 26, nil)]))
+        page.textPosition = CGPoint(x: left * wide, y: high - top * wide)
+        CTLineDraw(line, page)
+    }
+    return page.makeImage()!
 }
 
 @MainActor func go() async throws {
@@ -46,14 +62,17 @@ func check(_ right: Bool, _ what: String) {
         check(has.allSatisfy(found.contains) && found.count <= 3, "“\(line)”: \(found.sorted().joined(separator: " "))")
     }
     check(ids("Bach", "Inventions", ["BWV 779"]).count <= 2 && !ids("Bach", "Inventions", ["BWV 779"]).isEmpty && ids("Bach", "Inventionen und Sinfonien BWV 772-801").count >= 30, "one invention, and all: \(ids("Bach", "Inventions", ["BWV 779"])), \(ids("Bach", "Inventionen und Sinfonien BWV 772-801").count)")
+    check(ids("Köhler, Louis", "Sonatina Album", ["J. S. Bach: Prelude in C Major, BWV 846", "Clementi: Sonatina in C Major, Op. 36, No. 1", "Kuhlau: Sonatina in C Major, Op. 20, No. 1"]).isSuperset(of: ["clementi-op36-1", "kuhlau-op20-1"]), "an album under the name of its compiler")
+    check(ids("Köhler, Louis", "Studies", ["Op. 190 No. 27"]).allSatisfy { $0.hasPrefix("kohler") || $0.hasPrefix("koehler") }, "and his own pieces")
     check(ids("Somebody", "Clementi -- Six Sonatinas, Op. 36").contains("clementi-op36-1"), "the composer in the title, under the name of an editor")
-    for line in ["Autumn Leaves", "Brahms, J.: Hungarian dance", "Mozart: Minuet in B-flat Major, K. 15pp", "Beethoven: Sonata"] { check(reader.line(line).isEmpty, "“\(line)” does not say which piece") }
+    for (line, has) in [("Arabesque, Op. 100, No. 2", "burgmuller-op100-2"), ("Écossaise in G Major, WoO 23", "beethoven-woo23"), ("Franz Joseph Haydn: Sonatina in G Major, H. XVI No. 8", "haydn-hobxvi-8")] { check(reader.line(line).contains { $0.id.hasPrefix(has) } && reader.line(line).allSatisfy { $0.id.hasPrefix(has.split(separator: "-")[0]) }, "“\(line)”: \(reader.line(line).map(\.id))") }
+    for line in ["Autumn Leaves", "Dearly Beloved", "Chelsea Bridge", "Brahms, J.: Hungarian dance", "Mozart: Minuet in B-flat Major, K. 15pp", "Beethoven: Sonata"] { check(reader.line(line).isEmpty, "“\(line)” does not say which piece") }
 
     // The twenty books of the first test, by their barcodes.
     Books.shared = Books(folder, list, table, Catalogues { _ in throw URLError(.notConnectedToInternet) })
     let books = Books.shared
     for (number, least) in [("9790201800011", 9), ("9790201801858", 19), ("9790201800325", 15), ("9790006466962", 24), ("9790500573579", 14), ("9788389003775", 8), ("9780634091254", 12), ("9780793525560", 25), ("9780793525690", 6), ("9780486240527", 48), ("9790014107406", 50),
-                             ("9780634060380", 0), ("9781554407118", 20), ("9781554407125", 18), ("9781786016102", 4), ("9781786013088", 14), ("9781554409372", 20), ("9781804903186", 7), ("9780739002537", 0), ("9780849760082", 0)] {
+                             ("9780634060380", 0), ("9781554407118", 20), ("9781554407125", 18), ("9781786016102", 4), ("9781786013088", 14), ("9781554409372", 20), ("9780857369192", 7), ("9780739002537", 60), ("9780849760082", 0), ("9780739036983", 22), ("9780739078976", 15), ("9780739007549", 20)] {
         start = Date()
         guard let book = books.add(number: number) else { check(false, number); continue }
         let lines = books.contents(book), count = BookReader.shown(lines.flatMap(\.works)).count
@@ -99,6 +118,48 @@ func check(_ right: Bool, _ what: String) {
         for _ in 0..<100 where other[unknown]?.asked == nil { try await Task.sleep(for: .milliseconds(20)) }
         check(other.pieces.isSuperset(of: ["chopin-op18", "chopin-op42"]) && other.pieces.allSatisfy { $0.hasPrefix("chopin-op18") || $0.hasPrefix("chopin-op42") }, "a catalogue's answer: \(other[unknown]?.title ?? ""), \(other.pieces.sorted())")
     }
+
+    // Contents pages: two columns with the composer printed once, a table with the composer behind, headings; upright and at a slant; several in one go.
+    typealias Printed = (String, Double, Double)
+    /// Rows from `top` down, each cell at its place; an empty one is not printed.
+    func laid(_ rows: [[String]], _ lefts: [Double], top: Double = 0.2, step: Double = 0.045) -> [Printed] {
+        var out: [Printed] = []
+        for (place, row) in rows.enumerated() { for (cell, left) in zip(row, lefts) where !cell.isEmpty { out.append((cell, left, top + step * Double(place))) } }
+        return out
+    }
+    let left = laid([["1. Kuhlau: Sonatina Op. 20 No. 1", "3"], ["2.                 Op. 20 No. 2", "8"], ["3. Clementi: Sonatina Op. 36 No. 1", "33"], ["4.                 Op. 36 No. 2", "36"], ["5.                 Op. 36 No. 3", "40"], ["6. Dussek: Sonatina Op. 20 No. 1", "96"]], [0.06, 0.45])
+    let right = laid([["7. Mozart: Rondo in D major, K. 485", "107"], ["8. Beethoven: Rondo Op. 51 No. 1", "112"], ["9. Schubert: Impromptu Op. 142 No. 3", "121"], ["10. Bach: Invention, BWV 779", "126"]], [0.53, 0.92])
+    let behind = laid([["Prelude in E Minor, Op. 28, No. 4", "Chopin", "12"], ["The Happy Farmer, Op. 68, No. 10", "Schumann", "14"], ["Waltz in A-flat Major, Op. 39, No. 15", "Brahms", "15"], ["Clair de lune", "Debussy", "18"], ["Für Elise", "Beethoven", "24"]], [0.1, 0.6, 0.86])
+    let headed = laid([["JOHANN SEBASTIAN BACH (1685-1750)", "", ""], ["", "Invention No. 1 in C Major, BWV 772", "4"], ["", "Invention No. 8 in F Major, BWV 779", "6"], ["MUZIO CLEMENTI (1752-1832)", "", ""], ["", "Sonatina in C Major, Op. 36, No. 1", "8"], ["", "Sonatina in G Major, Op. 36, No. 2", "12"]], [0.1, 0.14, 0.8])
+    let kinds: [(String, [Printed], [String])] = [
+        ("two columns", [("CONTENTS", 0.42, 0.08)] + left + right, ["kuhlau-op20-1", "kuhlau-op20-2", "clementi-op36-1", "clementi-op36-2", "clementi-op36-3", "mozart-k485", "beethoven-op51-1", "schubert-d935-3", "bach-bwv779"]),
+        ("a table", behind, ["chopin-op28-4", "schumann-op68-10", "brahms-op39-15", "debussy-l75-3", "beethoven-woo59"]),
+        ("headings", headed, ["bach-bwv779", "clementi-op36-1", "clementi-op36-2"])]
+    for (name, words, has) in kinds {
+        for slant in [0, 0.03, -0.05] {
+            let lines = ContentsPage(reader: reader, composer: "").lines([try ContentsPage.words(in: printed(words, slant: slant))]), found = Set(lines.flatMap { reader.line($0).map(\.id) })
+            check(has.allSatisfy(found.contains), "\(name), slant \(slant): \(lines.count) lines, not found: \(has.filter { !found.contains($0) })")
+        }
+    }
+    let photographed = Books(folder.appending(path: "photo"), list, table, Catalogues { _ in Data("<x/>".utf8) })
+    photographed.add(number: unknown)
+    for _ in 0..<100 where !photographed.asked.isEmpty { try await Task.sleep(for: .milliseconds(20)) }
+    let none = await photographed.read(unknown, [printed([])]), nothing = await photographed.read(unknown, [])
+    check(none == 0 && nothing == 0 && photographed.isOpen(photographed[unknown]!), "an empty page, and none, bring nothing")
+    let new = await photographed.read(unknown, kinds.map { printed($0.1) })
+    check(new >= 18 && photographed.pieces.isSuperset(of: ["kuhlau-op20-1", "chopin-op28-4", "bach-bwv779"]) && !photographed.isOpen(photographed[unknown]!), "three pages in one go: \(new) lines, \(photographed.pieces.count) ids")
+    let twice = await photographed.read(unknown, [printed(kinds[1].1)])
+    check(twice == 0, "the same page again brings nothing new")
+    photographed.takeOut(unknown, list["chopin-op28-4"]!)
+    photographed.change(unknown, list["chopin-op28-7"]!)
+    photographed.takeOut(unknown, list["chopin-op28-7"]!)
+    check(!photographed.pieces.contains("chopin-op28-4") && !photographed.pieces.contains("chopin-op28-7") && photographed.pieces.contains("kuhlau-op20-1"), "a wrong piece taken out, and one put in by hand")
+    start = Date()
+    let anew = Books(folder.appending(path: "photo"), list, table)
+    let time = Int(Date().timeIntervalSince(start) * 1000)
+    await anew.ready()
+    check(anew.pieces == photographed.pieces && !anew.isReading, "it stays so after a new start, which waits \(time) ms for it")
+    if let sonata = table.search("HN 1").first { photographed.put(sonata); photographed.takeOut(sonata.id, list["mozart-k279"]!); check(!photographed.pieces.contains { $0.hasPrefix("mozart-k279") } && photographed.pieces.contains("mozart-k280-m1"), "a sonata goes with its movements") }
 
     // Everything in one file, and back.
     Repertoire.shared = Repertoire(folder, list)
