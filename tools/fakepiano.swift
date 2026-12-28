@@ -232,6 +232,7 @@ func improvise(_ begin: Double, _ motif: [Double], _ steps: [Int], copied: Doubl
 func leave() {
     planned.filter(\.up).forEach { $0.work() }
     (planned, starts) = ([], [])
+    chordsAsked += 1
 }
 
 func say(_ text: String) { print(text); fflush(stdout) }
@@ -263,6 +264,8 @@ var notesAsked = 0
 /// Counts the chords asked; the answers to a chord that is no longer asked are dropped.
 var chordsAsked = 0
 var turned = false
+/// What "again" plays: the right answer to the chord that was asked last.
+var rightChord: [Int] = []
 func playChord(_ id: String) {
     chordsAsked += 1
     if silent { return }
@@ -274,6 +277,7 @@ func playChord(_ id: String) {
     // The right notes with another one as the lowest.
     if turned, chord.bass != nil { wrong = [keys[1] - 24] + keys }
     let right = [keys[0] - 12] + keys.dropFirst().map { $0 > 71 ? $0 - 12 : $0 }
+    rightChord = right
     for (delay, answer) in perfect ? [(0.5, right)] : [(1.0, wrong), (3.0, right)] {
         for (index, note) in answer.enumerated() {
             DispatchQueue.main.asyncAfter(deadline: .now() + delay + Double(index) * 0.03) { if asked == chordsAsked { press(note, held: 0.8) } }
@@ -419,6 +423,7 @@ func command(_ line: String) {
     case "keys": strike(Array(words.dropFirst()), every: 0.4)
     case "perfect": perfect = true
     case "leave": leave()
+    case "again": rightChord.forEach { press($0, held: 0.8) }
     case "eager": eager = true
     case "upper": staff = 0
     case "exact": exact = true

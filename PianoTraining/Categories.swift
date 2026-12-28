@@ -159,6 +159,7 @@ struct CategoryPage: View {
         case .training(.leads): LeadView(player, statistics, courses.leads)
         case .training(.keys): SightSetupView(player, statistics, courses.keys)
         case .training(.spare): SpareView(player, statistics, courses.spare)
+        case .training(.transposing): TransposingView(player, statistics, courses.transposing)
         case .training(.rhythm): RhythmView(player, statistics, courses.rhythm)
         case .training(.technique): TechniqueView(player, statistics, courses.technique, courses.passages)
         case .training(.passages): PiecesView(player, statistics, courses.passages)

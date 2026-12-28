@@ -1,6 +1,6 @@
 # The trainings in detail
 
-[README](../README.md) names the twelve trainings in short. This page says what each of them holds.
+[README](../README.md) names the fifteen trainings in short. This page says what each of them holds.
 
 - Every training has an automatic mode, in which the app chooses what comes next and how hard it is, and the choice by hand: with "Automatic" off, everything on the training's first page can be set.
 - The info button on a first page says what the training is good for. The info button of an exercise says what is asked.
@@ -58,6 +58,17 @@ Eight bars of a tune with chord symbols, or a whole tune, in every key and in ti
 - The notes of the chords appear when they are played.
 - Jazz standards that are known as swing are counted and judged as swing, also where their score does not say so. In the list of tunes "Swing" can be turned on or off for each.
 - Tempo and difficulty follow what is right.
+
+### Transposing at sight
+
+The page stays in its key, and the player plays it in another one, whose name stands above it. The music comes from the files of Sight reading and Lead sheets; without them there are tunes for five fingers, which the app makes.
+
+- It begins with a tune that was played before, or that comes as it is written first, and that five fingers take to another place as a whole.
+- Then come new tunes for five fingers, single lines, tunes over I and V, then over I, ii, IV and V, a line in each hand, tunes with chords, lead sheets, hymns, accompaniments, and parts for clarinet, horn and saxophone: 26 steps.
+- Each kind of music comes a whole step away first, then a half step, then a third, and first in the keys that most music is in.
+- From the second step on the music is new each time.
+- A wrong key is named as it was played, with the note that is written. In a pause an exercise that went wrong stands there once more in the key that was to be played.
+- Music, distances, signs, hands and tempo can be chosen. The option in Sight reading goes its own way.
 
 ## Listening
 
@@ -208,7 +219,7 @@ By imitation first. The app plays bass and chords, and a short idea over them.
 The player's own music.
 
 - **Where it comes from:** a photo, a screenshot, a MusicXML file, or notes written by hand with the keys. The app reads a picture by itself, on the iPad. It shows each line of the picture above its reading, or beside it. A tap chooses a note or a bar; a finger that rests and is then drawn chooses more. One more tap puts in a sign or takes it away: slurs, ornaments, fingerings, repeats, words and others. An info button explains every button. (Photos need the photo reader; see [Build](../README.md#build).)
-- **Playing:** with the metronome, as strictly judged as Scales and exercises and with its "Push the speed", or in free tempo, where the music waits. The app can play the piece, too. The options of Sight reading are here as well.
+- **Playing:** with the metronome, as strictly judged as Scales and exercises and with its "Get faster when perfect", or in free tempo, where the music waits. The app can play the piece, too. The options of Sight reading are here as well.
 - **What goes wrong:** the app shows the bars that go wrong again and again, and names what makes chosen bars hard, such as thirds, broken octaves or 3 against 2. It opens the exercise for it, or easier music that has the same.
 - **Step by step:** the app leads through learning a piece, from the first reading to playing the whole freely; see [Repertoire](repertoire.md#step-by-step). Every piece can be [printed](repertoire.md#printing).
 - **Bars as an exercise:** chosen bars become an exercise in all 15 keys, slow at first and faster with each good round. Once they are known in their own key, they also come by heart: more of the notes are hidden each time, until all are.

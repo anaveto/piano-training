@@ -208,7 +208,11 @@ final class Passage {
     }
 
     init(_ piece: Piece, _ settings: Settings, grade: Int? = nil, tempo: Int? = nil, hand: Int? = nil, caption: String? = nil, item: String? = nil, extract: (id: String, style: String, level: Double)? = nil, strict: Strict? = nil, accent: Int = 0, shade: Shade? = nil, tapping: Tapping? = nil, heart: Double = 0, isStepwise: Bool = false, isByHand: Bool = false, swing: Double = 0.5, spare: Spare? = nil) {
-        (self.piece, beats) = (piece, Beats(piece))
+        let options = settings.options, shift = options.moved(piece)
+        var tapping = tapping
+        // What the app plays of a tune goes to the other key as well.
+        if shift != 0, let bass = tapping?.bass { tapping!.bass = bass.map { ($0.key + shift, $0.start, $0.end) } }
+        (self.piece, self.shift, beats) = (piece, shift, Beats(piece))
         (self.tapping, self.strict, self.accent, self.shade, self.isStepwise, self.isByHand, self.spare) = (tapping, strict, accent, shade, isStepwise, isByHand, spare)
         secret = heart > 0 ? piece.secret(heart, hand, rests: settings.judgeRests) : tapping?.secret ?? []
         self.settings = settings
@@ -221,8 +225,6 @@ final class Passage {
         let tempo = tempo ?? settings.tempo
         self.tempo = tempo
         self.hand = hand ?? (settings.options.hands < 2 ? settings.options.hands : nil)
-        let options = settings.options
-        shift = tapping == nil ? options.moved(piece) : 0
         share = piece.unit < 8 ? max(swing, tapping?.swing ?? 0.5) : 0.5
         let sung = options.sings && tapping == nil ? piece.sung : []
         swung = Swung(piece.swings, share: share, upbeat: piece.upbeat, pace: 60 / Double(tempo) / Double(self.grade == nil ? Piece.quarter : piece.beat),
@@ -238,6 +240,24 @@ final class Passage {
         border = (means[0] + means[1]) / 2
         bars = piece.begins
     }
+
+    /// Played in another key than written, with something wrong: the same music in the key that was to be played, with the marks of its notes.
+    func moved(with engraver: Engraver) -> Passage? {
+        guard let target, scored > 0, marks.contains(.wrong) || !extras.isEmpty else { return nil }
+        if let last = answer, last.marks == marks, last.count == extras.count { return last.passage }
+        guard let sheet = music?.sheet.moved(by: target.sharps - piece.key.sharps, shift), let own = try? sheet.engraved(engraver, tolerant: true).piece else { return nil }
+        var plain = settings
+        plain.options = Options()
+        let next = Passage(own, plain, tempo: tempo, hand: hand, extract: (id, style ?? "", level ?? 1))
+        func place(_ note: Piece.Note, _ shift: Int) -> [Int] { [note.staff, note.voice, note.start, note.key == 0 ? 0 : note.key + shift] }
+        let marked = Dictionary(zip(piece.notes, marks).map { (place($0, shift), $1) }) { $0 ?? $1 }
+        next.marks = own.notes.map { marked[place($0, 0)] ?? nil }
+        next.extras = extras.map { Extra(key: $0.key + shift, staff: $0.staff, tick: $0.tick, after: $0.after, rest: nil) }
+        next.scored = piece.ticks
+        answer = (marks, extras.count, next)
+        return next
+    }
+    @ObservationIgnored private var answer: (marks: [Mark?], count: Int, passage: Passage)?
 
     /// Clears the marks and sets the time of the first note and the length of a tick.
     func schedule(start: Double, tick: Double) {
@@ -356,11 +376,7 @@ final class Passage {
     var sung: [(key: Int, start: Int, end: Int)] { settings.options.sings && tapping == nil ? piece.sung.map { ($0.key + shift, $0.start, $0.end) } : [] }
 
     /// The key that it has to be played in, where that is another one than the written one.
-    var target: MusicKey? {
-        guard shift != 0 else { return nil }
-        let sharps = ((piece.key.sharps + 7 * shift + 5) % 12 + 12) % 12 - 5
-        return MusicKey(rawValue: sharps + 7 + (piece.key.isMinor ? 15 : 0))
-    }
+    var target: MusicKey? { shift == 0 ? nil : piece.key.moved(by: shift) }
 
     /// Seconds that the second note of a pair may be off where the page wants it swung: a share of the pair, less where the limit is set closer.
     private func room(_ on: Int) -> Double {

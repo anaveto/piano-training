@@ -79,6 +79,10 @@ extension Settings {
         case .spare:
             (spareRule, spareTarget, spareMargin, spareOrder) = (first.spareRule, first.spareTarget, first.spareMargin, first.spareOrder)
             (spare.beats, spare.wrong, spareErrors, leastPlayed) = (first.spare.beats, first.spare.wrong, first.spareErrors, first.leastPlayed)
+        case .transposing:
+            (transposingRule, transposingTarget, transposingMargin, transposingOrder) = (first.transposingRule, first.transposingTarget, first.transposingMargin, first.transposingOrder)
+            (transposing.first, transposing.most, transposing.step) = (first.transposing.first, first.transposing.most, first.transposing.step)
+            (transposingErrors, easySteps, leastPlayed) = (first.transposingErrors, first.easySteps, first.leastPlayed)
             resetJudging()
         case .rhythm:
             (rhythmRule, rhythmTarget, rhythmMargin, rhythmOrder) = (first.rhythmRule, first.rhythmTarget, first.rhythmMargin, first.rhythmOrder)
@@ -203,6 +207,9 @@ struct SettingsSheet: View {
                 case .spare:
                     spare
                     rule($settings.spareRule, Settings.first.spareRule, of: "steps")
+                case .transposing:
+                    transposing
+                    rule($settings.transposingRule, Settings.first.transposingRule, of: "steps")
                     judging
                     look
                 case .rhythm:
@@ -319,7 +326,7 @@ struct SettingsSheet: View {
     }
 
     private var order: Binding<[String]> {
-        switch subject { case .notes: $settings.noteOrder; case .byEar: $settings.byEarOrder; case .shift: $settings.shiftOrder; case .theory: $settings.theoryOrder; case .chords: $settings.chordOrder; case .keys: $settings.keyOrder; case .harmony: $settings.harmonyOrder; case .solo: $settings.soloOrder; case .leads: $settings.leadsOrder; case .spare: $settings.spareOrder; case .rhythm: $settings.rhythmOrder; case .technique: $settings.techniqueOrder; case .passages: $settings.passageOrder; case .mistakes: $settings.findingOrder }
+        switch subject { case .notes: $settings.noteOrder; case .byEar: $settings.byEarOrder; case .shift: $settings.shiftOrder; case .theory: $settings.theoryOrder; case .chords: $settings.chordOrder; case .keys: $settings.keyOrder; case .harmony: $settings.harmonyOrder; case .solo: $settings.soloOrder; case .leads: $settings.leadsOrder; case .spare: $settings.spareOrder; case .transposing: $settings.transposingOrder; case .rhythm: $settings.rhythmOrder; case .technique: $settings.techniqueOrder; case .passages: $settings.passageOrder; case .mistakes: $settings.findingOrder }
     }
 
     /// The rule in numbers.
@@ -566,6 +573,21 @@ struct SettingsSheet: View {
         }
     }
 
+    @ViewBuilder private var transposing: some View {
+        let own = settings.transposing
+        Section {
+            aim($settings.transposingTarget, $settings.transposingMargin, (first.transposingTarget, first.transposingMargin))
+            Number(.firstTempo, usual: first.transposing.first, $settings.transposing.first, 20...own.most, step: 5) { "\($0) quarter notes a minute" }
+            Number(.fastest, usual: first.transposing.most, $settings.transposing.most, own.first...240, step: 5) { "\($0) quarter notes a minute" }
+            Number(.change, usual: first.transposing.step, $settings.transposing.step, 1...20) { "\($0)%" }
+            leastPlayed
+        } header: {
+            Text("Automatic mode")
+        } footer: {
+            Text("First the music gets harder, from five fingers to hymns and accompaniments, and within each kind the distance and the keys. What you reach here changes nothing in Sight reading, and the other way round.")
+        }
+    }
+
     @ViewBuilder private var rhythm: some View {
         Section {
             Number(.goalRhythms, usual: first.rhythm.most, $settings.rhythm.most, settings.push.firstTempo...300, step: 5) { "\($0) quarter notes a minute" }
@@ -681,7 +703,7 @@ struct SettingsSheet: View {
     }
 
     private var errors: WritableKeyPath<Settings, Int> {
-        switch subject { case .technique: \.techniqueErrors; case .rhythm: \.rhythmErrors; case .harmony: \.harmonyErrors; case .leads: \.leadsErrors; case .spare: \.spareErrors; case .passages: \.passageErrors; default: \.keyErrors }
+        switch subject { case .technique: \.techniqueErrors; case .rhythm: \.rhythmErrors; case .harmony: \.harmonyErrors; case .leads: \.leadsErrors; case .spare: \.spareErrors; case .transposing: \.transposingErrors; case .passages: \.passageErrors; default: \.keyErrors }
     }
 }
 

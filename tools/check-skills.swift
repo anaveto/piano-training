@@ -1,5 +1,5 @@
 // Check-ups with simulated players whose level is given, and a record of notes with gaps put into it, which must be found again.
-//   swiftc -swift-version 5 -o check-skills check-skills.swift(as main.swift) no-passages.swift ../PianoTraining/{SkillMap,Placement,Course,EarRows,Statistics,NoteLog,Rhythm,RhythmPieces,RhythmOrder,RhythmWriter,Technique,Leaps,FirstSteps,TechniqueForms,Harmony,OwnChords,Accompaniment,Voicing,Quiz,Swing,Theory,TheoryOrder,KeyOrder,Harmonising,Solo,SoloSong,Ideas,SameTune,Song,Lead,Sheet,Engraver,Scale…}.swift; check-skills EMPTY_FOLDER
+//   swiftc -swift-version 5 -o check-skills check-skills.swift(as main.swift) no-passages.swift ../PianoTraining/{SkillMap,Placement,Course,EarRows,Statistics,NoteLog,Rhythm,RhythmPieces,RhythmOrder,RhythmWriter,Technique,Leaps,FirstSteps,TechniqueForms,Harmony,OwnChords,Accompaniment,Voicing,Quiz,Swing,Theory,TheoryOrder,KeyOrder,Harmonising,Solo,SoloSong,Ideas,SameTune,Song,Lead,Transposing,Sheet,Engraver…,Engraver,Scale…}.swift; check-skills EMPTY_FOLDER
 import Foundation
 import os
 
@@ -159,10 +159,11 @@ let root = URL(fileURLWithPath: CommandLine.arguments[1])
         switch course.subject {
         case .chords: String(item.drop { $0 != ":" })
         case .notes: Quiz.kind(item)?.rawValue ?? (Int(item) == nil ? "x" : ["1", "3", "6", "8", "10"].contains("\(Int(item)! % 12)") ? "black keys" : "white keys")
+        case .transposing: course.kind(of: item)
         default: course.part(of: item)
         }
     }
-    for subject in [Subject.notes, .chords, .theory, .harmony, .leads, .rhythm, .solo] {
+    for subject in [Subject.notes, .chords, .theory, .harmony, .leads, .transposing, .rhythm, .solo] {
         let first = Course(subject, Settings(), root.appending(path: "gap-\(subject)")), counts = Dictionary(grouping: first.path) { kind(first, $0) }.mapValues(\.count)
         let kinds = subject == .chords ? [":m7♭5", ":dim", ":7♯9"].filter { counts[$0] != nil } : subject == .notes ? counts.keys.filter { $0 != "white keys" }.sorted() : counts.keys.sorted()
         var rows: [(kind: String, questions: Int, rest: Double, days: Int)] = []

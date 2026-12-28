@@ -59,16 +59,16 @@ Each stroke is judged by its exact moment and against those around it. The app s
 - After each exercise the app names what was uneven, such as "4th of 4 early by 18 ms" or "2 beats uneven", and where the notes were on the metronome as a whole.
 - One beat that is slightly uneven counts as a mistake.
 
-### Push the speed
+### Faster when perfect
 
-"Push the speed" finds the fastest tempo at which an exercise is clean, and moves it.
+"Get faster when perfect" finds the fastest tempo at which an exercise is clean, and moves it.
 
 1. It begins slowly and takes the exercise through all chosen keys at one tempo, faster each time all of them are clean, until the first mistakes. That is the wall of the day.
 2. Only the keys that had a mistake are then played alone, from slower back up to the tempo before the wall. Then the exercise is put away until the next day.
 3. On the next days it is only these keys, until each is clean at the wall. Then all keys come back, to find the next one.
+4. Each day begins at 60% of the limit of the day before. If the first tempo is too fast already, it falls step by step until it is perfect, and stays there for four more.
 
 A mistake at a tempo that was clean on the day before ends the climb of the day, but it counts as a slip: the next day begins as if it had not happened. Six slips in a row in one key count as too fast.
-4. Each day begins at 60% of the limit of the day before. If the first tempo is too fast already, it falls step by step until it is perfect, and stays there for four more.
 
 The app keeps the fastest clean tempo.
 

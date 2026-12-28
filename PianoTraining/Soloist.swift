@@ -21,12 +21,18 @@ final class Soloist {
     private(set) var report: String?
     private(set) var points = 0.0
     private(set) var count = 0
+    /// Once the app has said its verdict beside the player's: the chords of the progression over which something was wrong, or only half right.
+    private(set) var faults: [Int: Mark] = [:]
     var accuracy: Double? { count == 0 ? nil : points / Double(count) }
 
     @ObservationIgnored private var item: String?
     @ObservationIgnored private var hits: [SoloExercise.Hit] = []
     @ObservationIgnored private var struck: [(time: Double, key: Int, velocity: Int, lasted: Double)] = []
     @ObservationIgnored private var tallies: [String: Tally] = [:]
+    /// It is over, and the player has not said yet how it went.
+    @ObservationIgnored private var open: SoloExercise?
+    /// What stands on the page was asked about, and the next one is not chosen yet.
+    @ObservationIgnored private var isPast = false
     /// When the first bar began, by the host clock.
     @ObservationIgnored private var begin = 0.0
     @ObservationIgnored private var deck: [String] = []
@@ -53,7 +59,8 @@ final class Soloist {
     func start(_ settings: Settings, waiting: Bool) {
         self.settings = settings
         log.notice("improvisation starts\(waiting ? ", waits for the pedal" : "")")
-        if exercise == nil { choose() }
+        close()
+        if exercise == nil || isPast { choose() }
         waiting ? phase = .ready : play()
     }
 
@@ -73,6 +80,8 @@ final class Soloist {
 
     func stop() {
         if phase != .stopped { log.notice("improvisation stops") }
+        // Left before the player's verdict: it counts all the same.
+        close()
         halt()
         phase = .stopped
     }
@@ -109,6 +118,7 @@ final class Soloist {
     private func choose() {
         let own = settings.solo
         turn += 1
+        (faults, isPast) = ([:], false)
         if settings.autoSolo {
             let next = course.next(not: item), isFirm = course.isFirm(next)
             // Once it is firm the chord symbols are enough; over a song they are from the beginning on.
@@ -158,6 +168,8 @@ final class Soloist {
             return stop()
         }
         halt()
+        // A message that waits comes before the count.
+        if Notices.shared.gap() { return phase = .ready }
         (phase, hits, struck) = (.playing, [], [])
         player.startClicks(Float(settings.clickLevel) / 100, weak: Float(settings.weakBeat) / 100, between: Float(settings.betweenBeat) / 100)
         // The app's part may begin long before the first bar.
@@ -192,7 +204,14 @@ final class Soloist {
             (beat, sounding) = (own, Set(exercise.phrases.filter { $0.on < own + 0.5 && $0.off > own }.map(\.key)))
         }
         try await pause(begin + seconds(exercise.beats) - now)
+        if settings.asksVerdict(.solo), exercise.isPlayed(hits) { return ask(exercise) }
         finish(exercise)
+        try await goOn()
+    }
+
+    /// The next one, after a while: with it the page changes, and the tempo.
+    private func goOn() async throws {
+        guard let exercise else { return stop() }
         if isOver?() == true { return stop() }
         // Time to read what was said, and to look at the next key.
         phase = .said
@@ -205,7 +224,7 @@ final class Soloist {
 
     /// "I can't play this", in a check-up: the next one comes.
     func pass() {
-        guard phase != .stopped, course.isPlacing, let item else { return }
+        guard phase != .stopped, !verdict.isOpen, course.isPlacing, let item else { return }
         halt()
         course.pass(item)
         if isOver?() == true { return stop() }
@@ -213,12 +232,49 @@ final class Soloist {
         play()
     }
 
+    /// The player says first how it went. A mark is on a chord of the progression, in whichever round something was wrong over it, as the page shows
+    /// one round.
+    private func ask(_ exercise: SoloExercise) {
+        (phase, open, isPast) = (.said, exercise, true)
+        (pressed, sounding) = ([:], [])
+        let hits = lasting(exercise), result = exercise.judged(hits)
+        let played = zip(hits.filter { $0.beat > -exercise.early && $0.beat < exercise.beats && exercise.isUsers(max(0, $0.beat)) }, result.fits).map { (key: $0.key, place: exercise.place(at: $0.beat), fits: $1 > 0) }
+        verdict.ask(.solo, settings, .init { key in
+            // In the octave where it was played, else in any.
+            let own = [played.filter { $0.key == key }, played.filter { ($0.key - key) % 12 == 0 }].first { !$0.isEmpty } ?? [], odd = own.filter { !$0.fits }
+            return (odd.isEmpty ? own : odd).map(\.place).reduce(into: []) { if !$0.contains($1) { $0.append($1) } }.sorted { $0.tick < $1.tick }
+        } judge: { [weak self] in
+            guard let self else { return .init(isCorrect: true, mistakes: []) }
+            let wrong = Set(result.wrong.map(exercise.place(at:))), half = Set(result.half.map(exercise.place(at:))).subtracting(wrong)
+            // The limit by which it counts: a check-up has its own.
+            let isCorrect = result.share >= (item != nil && course.isPlacing ? Double(settings.placeShare) / 100 : course.hard)
+            close()
+            faults = Dictionary((wrong.map { ($0.note!, Mark.wrong) }) + half.map { ($0.note!, .off) }) { first, _ in first }
+            // What still counts a half is a mistake only where nothing else is wrong.
+            return .init(isCorrect: isCorrect, mistakes: Array(wrong.isEmpty ? half : wrong), hasMore: !wrong.isEmpty || !half.isEmpty) { ($0 / 480, $0 / 1920) }
+        } goOn: { [weak self] in
+            guard let self else { return }
+            report = [verdict.said, report].compactMap { $0 }.joined(separator: "\n")
+            task = Task { try? await self.goOn() }
+        })
+    }
+
+    /// The verdict on what is over.
+    private func close() {
+        guard let own = open else { return }
+        open = nil
+        finish(own)
+    }
+
+    /// The keys as long as they were down; one that is still down sounds to the end.
+    private func lasting(_ exercise: SoloExercise) -> [SoloExercise.Hit] {
+        zip(hits, struck).map { SoloExercise.Hit(key: $0.key, beat: $0.beat, end: $1.lasted > 0 ? place($1.time + $1.lasted) : exercise.beats) }
+    }
+
     private func finish(_ exercise: SoloExercise) {
         guard exercise.isPlayed(hits) else { return report = "Nothing was played" }
         if let tune = exercise.tune { course.see(Songs.mark(tune.id)) } else if let idea { course.see(idea) }
-        // A key that is still down sounds to the end.
-        let hits = zip(hits, struck).map { SoloExercise.Hit(key: $0.key, beat: $0.beat, end: $1.lasted > 0 ? place($1.time + $1.lasted) : exercise.beats) }
-        let result = exercise.judged(hits), share = result.count == 0 ? 1 : result.right / Double(result.count), group = "\(exercise.progression.id):\(exercise.way.rawValue)"
+        let hits = lasting(exercise), result = exercise.judged(hits), share = result.share, group = "\(exercise.progression.id):\(exercise.way.rawValue)"
         (points, count) = (points + result.right, count + result.count)
         tallies[group] = tallies[group, default: Tally()] + Tally(points: result.right, count: result.count)
         statistics.set(.solo, tallies)
@@ -229,4 +285,10 @@ final class Soloist {
         statistics.notes.add(NoteLog.Exercise(kind: "solo", exercise: "\(group):\(exercise.step == .own ? shows ? "notes" : "symbols" : exercise.step.rawValue)", key: exercise.key.rawValue, tempo: tempo, beat: 480, hand: nil, share: share, notes: notes, wrong: [], automatic: settings.autoSolo))
         if let item { course.played(harmony: item, share: share) }
     }
+}
+
+extension SoloExercise {
+    /// The chord of the progression that sounds at a beat, as a place for a mark: its number, and where it begins in the round that stands on the page.
+    func place(at beat: Double) -> OwnVerdict.Place { place(of: moment(at: max(0, beat)) % progression.chords.count) }
+    func place(of chord: Int) -> OwnVerdict.Place { OwnVerdict.Place(note: chord, tick: Int(480 * moments[chord].from)) }
 }

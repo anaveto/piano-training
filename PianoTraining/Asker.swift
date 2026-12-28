@@ -394,6 +394,7 @@ final class Asker {
             if part.phrases.count == part.count, part.form == .free, walk?.extra.isEmpty != false { course.answer(whole: question.item, right: right, isAlone: !isReminded) } else { course.count(of: question.item) }
         } else { course.answer(heard: question.item, right: right, seconds: seconds) }
         if right, let mark = Songs.mark(title: question.says) { course.see(mark) }
+        if right, let tune = question.source { LeadBook.learn(tune) }
         // In place of a chord the item, and the key as its symbol.
         statistics.notes.add(NoteLog.Answer(kind: course.subject == .theory ? "theory" : "byear", notes: question.notes, chord: question.item, symbol: "\(question.key.rawValue)", played: strokes.isEmpty ? attempt.played : strokes.map(\.key), velocities: statistics.notes.velocities(attempt.played),
                                             right: right, seconds: seconds, automatic: isAutomatic))
