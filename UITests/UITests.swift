@@ -4670,11 +4670,16 @@ final class UITests: XCTestCase {
             sleep(1)
             shot("statistics, \(span)")
         }
-        app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Notes and chords by ear: Time'")).firstMatch.tap()
+        // The trainings stand below the chart and the numbers, by their cards.
+        let own = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Notes and chords by ear: '")).firstMatch
+        for _ in 0..<10 where !(own.exists && own.isHittable) { app.swipeUp(velocity: 400) }
+        own.tap()
         sleep(2)
         shot("one training")
         // The heading stands in capitals.
-        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label ==[c] 'Most errors, all time'")).firstMatch.waitForExistence(timeout: 3))
+        let errors = app.staticTexts.matching(NSPredicate(format: "label ==[c] 'Most errors, all time'")).firstMatch
+        for _ in 0..<8 where !errors.exists { app.swipeUp(velocity: 400) }
+        XCTAssertTrue(errors.waitForExistence(timeout: 3))
         app.buttons["Done"].tap()
         app.swipeUp()
         sleep(1)
