@@ -61,9 +61,9 @@ struct SightSetupView: View {
                     }
                     .pickerStyle(.segmented).padding(.vertical, 6)
                     Explanation(about: "\(Words.free.name): \(Words.free.about!) Bars that went wrong come once more; wrong again, and they become an exercise in “Learn a piece”.").padding(.vertical, 6)
-                    Number(.tempo, usual: nil, $settings.tempo, 20...240, step: 2) { "\($0) beats a minute" }.padding(.vertical, 6)
+                    Number(.tempo, usual: nil, $settings.tempo, 20...240, step: 2) { "\($0) quarter notes a minute" }.padding(.vertical, 6)
                     if settings.autoKeys, course.tempo(settings.tempo) < settings.tempo {
-                        LabeledContent("Tempo now", value: "\(course.tempo(settings.tempo)) beats a minute").padding(.vertical, 6)
+                        LabeledContent("Tempo now", value: "\(course.tempo(settings.tempo)) quarter notes a minute").padding(.vertical, 6)
                     }
                     Toggle(.metronome, isOn: $settings.metronome).padding(.vertical, 6)
                     Number("Exercises per key", "How many exercises follow each other in one key before the next key comes.", usual: Settings.first.perKey, $settings.perKey, 1...50) { "\($0) in a row" }.padding(.vertical, 6)

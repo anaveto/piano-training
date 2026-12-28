@@ -41,7 +41,7 @@ func expect(_ name: String, _ ok: Bool) { print(ok ? "ok  " : "BAD ", name); if 
             guard play else { return }
             // Exactly in time, then every note 40 ms late with a second one of the other hand.
             for (late, right) in [(0.0, 1.0), (0.015, 1.0)] {
-                var tapping = Passage.Tapping(split: exercise.on == .tap ? 60 : nil, share: 35, pulse: exercise.pulse, strong: exercise.strong)
+                var tapping = Passage.Tapping(split: exercise.on == .tap ? 60 : nil, share: 35)
                 tapping.bends = exercise.bends
                 let passage = Passage(piece, settings, tempo: sheet.tempo, hand: exercise.hand, extract: ("x", "Rhythm", 1), tapping: tapping)
                 passage.schedule(start: 10, tick: passage.pace)
@@ -78,7 +78,7 @@ func expect(_ name: String, _ ok: Bool) { print(ok ? "ok  " : "BAD ", name); if 
         var wrong: [String] = [], shapes: Set<String> = []
         for _ in 0..<60 {
             let bars = [4, 5, 8].randomElement()!, own = Rhythm.exercise(skill, with: [], in: skill.metres, bars: bars, .right, on: .tap, key: keys[7], tempo: 80), piece = try! own.sheet.engraved(engraver, flows: true).piece
-            var tapping = Passage.Tapping(split: 60, share: 35, pulse: own.pulse, strong: own.strong)
+            var tapping = Passage.Tapping(split: 60, share: 35)
             tapping.bends = own.bends
             let passage = Passage(piece, settings, tempo: own.sheet.tempo, hand: 0, extract: ("x", "Rhythm", 1), tapping: tapping)
             passage.schedule(start: 0, tick: passage.pace)
@@ -146,7 +146,7 @@ func expect(_ name: String, _ ok: Bool) { print(ok ? "ok  " : "BAD ", name); if 
     // MARK: Taps
     let three = Rhythm.exercise(Ratio(right: 4, left: 3), bars: 2, alone: nil, on: .tap, key: keys[7], tempo: 30), piece = try! three.sheet.engraved(engraver).piece
     func played(_ change: (Int, Double) -> [(key: Int, time: Double)]) -> Double {
-        let passage = Passage(piece, settings, tempo: 30, extract: ("x", "Rhythm", 1), tapping: .init(split: 60, share: 35, pulse: 480, strong: []))
+        let passage = Passage(piece, settings, tempo: 30, extract: ("x", "Rhythm", 1), tapping: .init(split: 60, share: 35))
         passage.schedule(start: 0, tick: passage.pace)
         let notes = piece.notes.filter { $0.key > 0 && $0.end > $0.start }
         for (key, time) in notes.flatMap({ change($0.staff, Double($0.start) * passage.pace) }).sorted(by: { $0.time < $1.time }) {
