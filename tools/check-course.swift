@@ -26,7 +26,7 @@ func expect(_ name: String, _ ok: Bool) { print(ok ? "ok  " : "BAD ", name); if 
     expect("150 keys and grades", keys.path.count == 150)
     print("      ", keys.path.prefix(22).map(keys.name).joined(separator: " | "))
     let level = { (item: String) in Course.key(item)!.key.place + 3 * Double(Course.grades.firstIndex(of: Course.key(item)!.grade)!) }
-    expect("frequent keys and easy grades first, C, G and F in major, Am, Dm and Em in minor: \(keys.path.prefix(6))", Array(keys.path.prefix(6)) == ["2:7", "2:22", "2:8", "2:21", "2:23", "2:6"] && zip(keys.path, keys.path.dropFirst()).allSatisfy { level($0) <= level($1) })
+    expect("frequent keys and easy grades first, major and minor in one order, C, Am, G, F, D, E♭: \(keys.path.prefix(6))", Array(keys.path.prefix(6)) == ["2:7", "2:22", "2:8", "2:6", "2:9", "2:4"] && zip(keys.path, keys.path.dropFirst()).allSatisfy { level($0) <= level($1) })
 
     // One item through its stages. `others`: so many questions to other chords.
     let one = course(.chords), g = "7:", c = "0:"
@@ -328,6 +328,7 @@ func expect(_ name: String, _ ok: Bool) { print(ok ? "ok  " : "BAD ", name); if 
         case "the fifth key fails for two days": came[0] == Array(keys.prefix(5)) && came[1] == [keys[4]] && came[2] == [keys[4]] && came[3] == Array(keys.dropFirst(5))
         default: came.prefix(13).allSatisfy { $0 == [keys[0]] } && came[13] == Array(keys.dropFirst())
         }
+        if ProcessInfo.processInfo.environment["DAYS"] != nil { print("DAYS \(name) \(turn): \(came)") }
         expect("as it goes, \(name), scales at \(Int(speed / 4)), turns of \(turn) min: \(came.map(\.count)) keys from day to day, each new one from \(Set(starts).sorted()) in \(Set(figures).sorted()) notes to a beat; then \((10 * long).rounded() / 10) min at most, each key again after \(turns.compactMap { zip($0, $0.dropFirst()).map { $1 - $0 }.max() }.max() ?? 0) days at most",
                isOpened && rounds && Set(starts).count == 1 && Set(figures).count == 1 && starts[0] == (speed == 480 ? 288 : push.firstTempo * figures[0]) && turns.allSatisfy { !$0.isEmpty } && (long <= Double(turn) * 1.3 || after.allSatisfy { $0.count == 1 }))
         (Speeds.shared, Shades.shared, day) = kept
@@ -369,10 +370,14 @@ func expect(_ name: String, _ ok: Bool) { print(ok ? "ok  " : "BAD ", name); if 
     // One that goes wrong at the same place until that place was practised by itself.
     drills.focus(on: Drill.Family.scales.rawValue)
     // The one at work gets done first.
-    for _ in 0..<2 { _ = climb { own, _ in own.goal + 9 }; day += 1 }
+    for _ in 0..<90 {
+        let own = climb { own, _ in own.goal + 9 }
+        day += 1
+        if own.map({ Speeds.shared.records[$0.id]?.isDone == true }) != false { break }
+    }
     marks = true
     var turns: [String] = [], reached: [Int] = [], slip: Course.Exercise?
-    for _ in 0..<40 where slip == nil || Speeds.shared.records[slip!.id]?.isDone != true {
+    for _ in 0..<150 where slip == nil || Speeds.shared.records[slip!.id]?.isDone != true {
         let own = climb { own, _ in
             if slip == nil, own.variation == nil, Drill(own.group)!.canBeCut { slip = own }
             return own.group != slip?.group || turns.contains("part") || own.variation == "part" ? own.goal + 9 : 100

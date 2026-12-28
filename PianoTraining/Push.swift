@@ -406,7 +406,8 @@ final class Speeds {
     }
 
     func shape(_ id: String, _ speed: Double, first: Int?) {
-        (records[id]?.shape, records[id]?.first) = (Int(speed.rounded()), first)
+        records[id]?.shape = Int(speed.rounded())
+        records[id]?.first = first
         keepRecords()
     }
 

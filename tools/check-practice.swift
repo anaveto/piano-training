@@ -62,7 +62,8 @@ struct Report {
     var turns: [(day: Int, group: String, kind: String, keys: Int, steps: Int, together: Int, alone: Int, seconds: Double, waits: Double)] = []
     /// Each exercise of Technique: the day on which it began, its first tempo, the day on which each key was clean there or faster, and those on which a further key came before the first
     /// one was clean there.
-    var ways: [String: (begun: Int, tempo: Int, keys: Int, went: [Int: Int], early: Int)] = [:]
+    struct Way { let begun: Int, tempo: Int, keys: Int; var went: [Int: Int] = [:], early = 0, turns: [Int: [Int]] = [:] }
+    var ways: [String: Way] = [:]
     /// Seconds of the climbs of Technique, and those of keys that went without a mistake at tempos that they had already on days before.
     var spent = (all: 0.0, known: 0.0)
     /// What the check-ups found: how strong each area is, and whether it was at work already.
@@ -274,7 +275,8 @@ struct Report {
                         }
                         if block.subject == .technique, exercise.variation == nil {
                             let failed = Set(plays.filter { !$0.isClean }.map(\.key))
-                            var way = report.ways[exercise.id] ?? (number, begins, exercise.keys.count, [:], 0)
+                            var way = report.ways[exercise.id] ?? Report.Way(begun: number, tempo: begins, keys: exercise.keys.count)
+                            for key in Set(plays.map(\.key)) { way.turns[key, default: []].append(number) }
                             for play in plays {
                                 report.spent.all += play.seconds
                                 if !failed.contains(play.key), climb.walls[play.key] == nil, play.tempo <= climb.before[play.key] ?? 0 { report.spent.known += play.seconds }
@@ -429,6 +431,9 @@ struct Report {
             print("KEYS of Technique with a turn \(it.keys.count), with two and more \(again.count): clean at \(per(mean(again.map(\.first)))) of the goal after the first, \(per(mean(again.map(\.last)))) after the last | a climb comes up to \(per(mean(it.reached))) of what the player can do | \(Dictionary(grouping: it.keys.values, by: \.area).sorted { $0.key < $1.key }.map { "\($0.dropFirst(10)) \($1.count) keys \(per(mean($1.map(\.first)))) to \(per(mean($1.map(\.last))))" }.joined(separator: ", "))")
             let ways = it.ways.values, there = ways.filter { $0.went.count == $0.keys }.map { Double($0.went.values.max()! - $0.begun + 1) }.sorted()
             print("WAYS exercises begun \(ways.count), all keys go at the first tempo in \(there.count), after \(there.isEmpty ? "-" : "\(Int(there[there.count / 2])) days in the middle, \(Int(there.last!)) at most"); keys that go \(ways.map(\.went.count).reduce(0, +)) of \(ways.map(\.keys).reduce(0, +)); a further key came before the first one went in \(ways.filter { $0.early > 0 }.count) of them | time on keys that went without a mistake where they had been before: \(per(it.spent.known / max(1, it.spent.all)))")
+            // Of the exercises whose keys all go: how long each key waited for its next turn.
+            let next = ways.filter { $0.went.count == $0.keys }.flatMap { way in way.turns.values.flatMap { turns in zip(turns.filter { $0 >= way.went.values.max()! }, turns.filter { $0 >= way.went.values.max()! }.dropFirst()).map { $1 - $0 } } }.sorted()
+            print("AGAIN once all keys go, each has its next turn after \(next.isEmpty ? "-" : "\(next[next.count / 2])") days in the middle, \(next.isEmpty ? "-" : "\(next[Int(0.9 * Double(next.count - 1))])") in nine of ten, \(next.last ?? 0) at most")
             for kind in ["first", "new keys", "all keys", "walls"] {
                 let own = it.turns.filter { $0.kind == kind }
                 func middle(_ value: (Int) -> Double) -> String { own.isEmpty ? "-" : fixed(own.indices.map(value).reduce(0, +) / Double(own.count)) }
