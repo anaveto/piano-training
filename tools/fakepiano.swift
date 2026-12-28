@@ -172,7 +172,7 @@ func improvise(_ begin: Double, _ motif: [Double], _ steps: [Int], copied: Doubl
         var second = line
         if !perfect {
             switch (goal, change) {
-            case ("change", "rhythm"): second = line.flatMap { own in own.off - own.on >= 1 ? [(own.key, own.on, own.on + 0.5), (own.key, own.on + 0.5, own.off)] : [own] }
+            case ("change", "rhythm"): second = line.flatMap { own -> [(key: Int, on: Double, off: Double)] in own.off - own.on >= 1 ? [(own.key, own.on, own.on + 0.5), (own.key, own.on + 0.5, own.off)] : [own] }
             case ("change", "end"): second = line.filter { $0.on < end - 4 } + [0, 1, 2].map { beat in let at = end - 4 + beat; return (near(76 - 3 * (Int(beat) % (notes == 0 ? 3 : notes)), at, not: line.last!.key), at, at + 1) }
             case ("change", _): second = stride(from: 0, to: end, by: 4).flatMap { from in
                 line.reduce(into: [(key: Int, on: Double, off: Double)]()) { out, own in
