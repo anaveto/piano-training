@@ -479,6 +479,14 @@ extension Quiz.Kind {
         case .word: "What does the word over the coloured notes ask for? Tap the answer, or play its key."
         case .onward: "The tune stops after the coloured chord. Play the next chords, which are named by their places in the key, in any position."
         case .between: "Play three chords in any position: the coloured one, the dominant of the chord after it, and that chord."
+        case .chain: "How do the roots of the coloured chords move? Tap the answer, or play its key."
+        case .carry: "The music stops after the coloured part. Play what comes next when it goes on in the same way: the root of the next chord, or the next notes of the tune, in any octave."
+        case .pattern: "The coloured bars come again right after, on other notes. How far away? Tap the answer, or play its key."
+        case .swap: "What is the coloured chord there for? Tap the answer, or play its key."
+        case .modal: "Which scale has all notes of the passage? Its tonic is named. Tap the answer, or play its key."
+        case .modern: "What are the coloured notes made of? Tap the answer, or play its key."
+        case .subject: "How far from the first voice does the second one begin? Tap the answer, or play its key."
+        case .long: "The beginning of a piece, and under it eight bars from later on. What begins there? Tap the answer, or play its key."
         case .repeats: "The coloured bar is played for the first or the second time. Play the first note of the bar that comes next."
         }
     }
@@ -536,6 +544,14 @@ extension Quiz.Kind {
         case .word: "Most of the words are Italian: rit. comes from ritardando, becoming slower, and dolce is sweet."
         case .onward: "Find the root of each chord first, then hear how each one wants to go to the next."
         case .between: "Go up a fifth from the root of the chord after it, and play a major chord with a small seventh there."
+        case .chain: "Find the root of each chord first, the lowest note when it stands on its root. Then compare each with the next."
+        case .carry: "Say the way from one chord or bar to the next. Then go the same way once more, with the signs of the key."
+        case .pattern: "Compare the first note of both, then the last one."
+        case .swap: "Look at the chord after it: how far does the root fall or rise?"
+        case .modal: "Look at the third above the tonic: major or minor. Then at the note below the tonic, and at the sixth."
+        case .modern: "Look at the distances: seconds, fourths or thirds, and whether they all stay the same."
+        case .subject: "Compare the first note of the second voice with the very first note, and see whether the steps after it are the same."
+        case .long: "Compare the first notes, the signs and the lowest notes with those of the first line."
         case .repeats: "Follow the page with a finger: back at the dots, over the first ending the second time, and after D.C. or D.S. without the repeats."
         }
     }
