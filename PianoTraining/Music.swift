@@ -147,6 +147,8 @@ struct Options: Codable, Equatable {
     /// It is played so many half steps above what is written; 0: another distance each time.
     var transposes = false
     var shift = 0
+    /// The signature of the key to play in, where a training names it: six flats and six sharps are the same keys.
+    var into: Int?
 
     enum Judged: String, Codable, CaseIterable { case no = "Off", shown = "Shown", counted = "Counts" }
     /// The loudness that the signs ask for, the melody louder than the rest, and the right pedal.
@@ -164,7 +166,9 @@ struct Options: Codable, Equatable {
         guard transposes else { return 0 }
         let by = shift != 0 ? shift : [-5, -4, -3, -2, -1, 1, 2, 3, 4, 5].randomElement()!, keys = piece.notes.map(\.key).filter { $0 > 0 }
         guard let low = keys.min(), let high = keys.max() else { return by }
-        return high + by > 108 ? by - 12 : low + by < 21 ? by + 12 : by
+        // An octave goes the other way then.
+        let back = abs(by) == 12 ? 24 : 12
+        return high + by > 108 ? by - back : low + by < 21 ? by + back : by
     }
 
     /// By the number of half steps.

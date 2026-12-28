@@ -21,14 +21,20 @@ struct Transposing: Codable, Equatable {
     enum Way: String, Codable, CaseIterable { case both = "Both", up = "Up", down = "Down" }
     enum Hands: String, Codable, CaseIterable { case both = "As written", right = "Right alone", left = "Left alone" }
 
-    /// By hand, and in the automatic mode if `chosen`: the music, the distances in half steps, which way, and the most sharps or flats of the written and of the other key.
+    /// By hand, and in the automatic mode if `chosen`: the music, the distances in half steps, which way, the most sharps or flats of the written and of the other key, and these keys themselves.
     var music = Set(Kind.allCases), far = Set(1...9), way = Way.both, signs = 6
+    var written = Transposing.allKeys, played = Transposing.allKeys
+    static let allKeys = MusicKey.major.union(MusicKey.minor)
     var chosen = false
     /// By hand: how hard the music is to read in the key that is played, in tenths of the measure of the extracts.
     var levelLow = 0, levelHigh = 50
     /// By hand.
     var hands = Hands.both
     var tempo = 60
+    /// The automatic mode: always so many quarter notes a minute; 0: as it goes.
+    var fixed = 0
+    /// The app plays each exercise first; and no beat, the music waits for the notes.
+    var listens = false, isFree = false
     /// Exercises in a row that keep the key and the distance.
     var perKey = 2
     /// How the chords of a lead sheet are played.
@@ -122,25 +128,35 @@ struct Transposing: Codable, Equatable {
         return Step(kind: kind, by: kind == .parts ? own.flatMap(\.by) : far.sorted().flatMap { [-$0, $0] }, keys: 7, isAlone: own.allSatisfy(\.isAlone), way: last.way, degrees: last.degrees, levels: 0...10, name: kind.name)
     }
 
-    /// The written signatures and the distances that a step may have, `isLimited`: of those only what is chosen.
-    func moves(_ step: Step, isLimited: Bool) -> [(sharps: Int, by: Int)] {
+    /// One exercise is written with so many sharps, flats as negative numbers, and is played so many half steps away, with the sharps `there`.
+    typealias Move = (sharps: Int, by: Int, there: Int)
+
+    /// Whether these two may be major keys, and minor ones, by what is chosen.
+    func modes(_ sharps: Int, _ there: Int) -> Set<Bool> {
+        Set([false, true].filter { isMinor in written.contains(MusicKey(rawValue: sharps + (isMinor ? 22 : 7))) && played.contains(MusicKey(rawValue: there + (isMinor ? 22 : 7))) })
+    }
+
+    /// The written signatures and the distances that a step may have, `isLimited`: of those only what is chosen, for music in these modes. The key to play in has the signature that is
+    /// usual, of those that are chosen any.
+    func moves(_ step: Step, isLimited: Bool, in modes: Set<Bool> = [false, true]) -> [Move] {
         if isLimited, !music.contains(step.kind) { return [] }
         let open = step.by.filter { !isLimited || far.contains(abs($0)) && (way == .both || ($0 > 0) == (way == .up)) }
-        func isIn(_ sharps: Int) -> Bool { MusicKey.place(signs: sharps) <= Double(step.keys) && (!isLimited || abs(sharps) <= signs) }
+        // Where the keys themselves are chosen, the step does not say how far they go.
+        func isIn(_ sharps: Int, _ keys: Set<MusicKey>) -> Bool { (isLimited && keys != Self.allKeys || MusicKey.place(signs: sharps) <= Double(step.keys)) && (!isLimited || abs(sharps) <= signs) }
         return open.flatMap { by in
-            (-6...6).filter { sharps in
-                let there = MusicKey(rawValue: sharps + 7).moved(by: by).sharps
-                return isIn(sharps) && isIn(there) && (!step.keepsLetters || there - sharps == 7 * by)
-            }.map { ($0, by) }
+            (isLimited ? -7...7 : -6...6).flatMap { sharps -> [Move] in
+                let usual = MusicKey(rawValue: sharps + 7).moved(by: by).sharps, all = isLimited && by % 12 != 0 ? [usual, usual - 12, usual + 12].filter { abs($0) <= 7 } : [usual]
+                return all.filter { isIn(sharps, written) && isIn($0, played) && (!step.keepsLetters || $0 - sharps == 7 * by) && (!isLimited || !self.modes(sharps, $0).isDisjoint(with: modes)) }.map { (sharps, by, $0) }
+            }
         }
     }
 
     /// One of them: each distance as often as the others. `share`: of its keys only so many, those that come first.
-    func move(_ step: Step, isLimited: Bool, share: Double = 1) -> (sharps: Int, by: Int)? {
-        let all = moves(step, isLimited: isLimited)
+    func move(_ step: Step, isLimited: Bool, in modes: Set<Bool> = [false, true], share: Double = 1) -> Move? {
+        let all = moves(step, isLimited: isLimited, in: modes)
         guard let by = Set(all.map(\.by)).randomElement() else { return nil }
-        func place(_ sharps: Int) -> Double { MusicKey.place(signs: sharps) + MusicKey.place(signs: MusicKey(rawValue: sharps + 7).moved(by: by).sharps) }
-        let own = all.filter { $0.by == by }.sorted { place($0.sharps) < place($1.sharps) }
+        func place(_ move: Move) -> Double { MusicKey.place(signs: move.sharps) + MusicKey.place(signs: move.there) }
+        let own = all.filter { $0.by == by }.sorted { place($0) < place($1) }
         return own.prefix(max(1, Int((share * Double(own.count)).rounded(.up)))).randomElement()
     }
 }

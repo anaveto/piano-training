@@ -2409,6 +2409,36 @@ final class UITests: XCTestCase {
         _ = text("MATCHES", "(?s).*level (4\\.[89]|[56]\\.[0-9]|7\\.[0-2]) to read in .*")
         shot("levels, by hand")
 
+        // Both keys by their names, seven sharps, an octave; heard first and in free tempo.
+        begin("{\(own)[\"line\"],\"signs\":6}}")
+        app.buttons["Transposing at sight"].tap()
+        let far = app.buttons["Octave"]; reach(far); far.tap()
+        let whole = app.buttons["Whole step"]; whole.tap()
+        for title in ["Keys of the page", "Keys to play in"] { reach(app.staticTexts.matching(NSPredicate(format: "label ==[c] %@", title)).firstMatch) }
+        let none = app.buttons.matching(NSPredicate(format: "label == 'None'")), sharp = app.buttons.matching(NSPredicate(format: "label == 'C♯'"))
+        reach(sharp.element(boundBy: 1))
+        for index in 0..<2 { none.element(boundBy: index).tap(); sharp.element(boundBy: index).tap() }
+        shot("keys by name")
+        for name in ["Free tempo", "Listen first"] { let own = app.switches.matching(NSPredicate(format: "label BEGINSWITH %@", name)).firstMatch; reach(own); own.switches.firstMatch.tap() }
+        shot("heard first, in free tempo")
+        step("pedal")
+        _ = text("BEGINSWITH", "Listen: ")
+        XCTAssertEqual(text("BEGINSWITH", "It sounds in "), "It sounds in C♯, an octave up")
+        shot("heard first")
+        XCTAssertEqual(text("BEGINSWITH", "Play it in "), "Play it in C♯, an octave up")
+        print("REPORT \(text("CONTAINS", "100% right · in C♯"))")
+        shot("in free tempo")
+        app.navigationBars.buttons.firstMatch.tap()
+        step("leave")
+        // The tempo of the automatic mode.
+        begin("{\"autoTransposing\":true}")
+        app.buttons["Transposing at sight"].tap()
+        let tempo = app.steppers["Tempo"]; reach(tempo)
+        XCTAssertTrue(app.staticTexts["as it goes"].exists)
+        for _ in 0..<3 { tempo.buttons.element(boundBy: 1).tap() }
+        XCTAssertTrue(app.staticTexts["30 quarter notes a minute"].waitForExistence(timeout: 5))
+        shot("tempo, automatic")
+
         // The chords that the user finds for a tune in Theory, played in another key.
         begin("{\(own)[\"own\"]},\"autoTheory\":false,\"theory\":{\"isTheory\":true,\"kinds\":[\"tune\"],\"chosen\":[\"tune:1\"],\"spacing\":2.5}}")
         app.buttons["Transposing at sight"].tap()
