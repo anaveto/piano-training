@@ -2594,11 +2594,11 @@ final class UITests: XCTestCase {
         step("loud")
         app.navigationBars.buttons.firstMatch.tap()
         enter(app.buttons["Chord notation"])
-        // The same one is still there; it was shown and counted before, so that playing it now counts nothing.
+        // Leaving the page has ended the session: the count begins anew, with the other one.
         see("Incorrect")
         shot("after a wrong answer")
         see("Correct")
-        XCTAssertEqual(score(), [])
+        XCTAssertEqual(score(), [0, 1, 0])
         step("perfect")
         app.navigationBars.buttons.firstMatch.tap()
         enter(app.buttons["Chord notation"])
