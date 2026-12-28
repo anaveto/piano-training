@@ -2616,10 +2616,7 @@ final class UITests: XCTestCase {
         app.buttons["Repertoire"].tap()
         try XCTSkipUnless(app.buttons["What is this piece?"].waitForExistence(timeout: 10), "this copy of the app has no collection to search in")
         app.buttons["What is this piece?"].tap()
-        app.buttons["Photo"].tap()
-        XCTAssertTrue(app.buttons["Cancel"].waitForExistence(timeout: 20))
-        sleep(3)
-        app.coordinate(withNormalizedOffset: CGVector(dx: 0.36, dy: 0.3)).tap()
+        photo("Photo")
         XCTAssertTrue(app.staticTexts["Reading the notes"].waitForExistence(timeout: 20))
         shot("reading")
         XCTAssertTrue(app.buttons["Record"].waitForExistence(timeout: 400))
@@ -2975,8 +2972,8 @@ final class UITests: XCTestCase {
     }
 
     /// The newest picture of the photo library, from the button that stands on the page; so many taps.
-    @discardableResult func photo(line: UInt = #line) -> Int {
-        app.buttons["Photo or screenshot"].tap()
+    @discardableResult func photo(_ button: String = "Photo or screenshot", line: UInt = #line) -> Int {
+        app.buttons[button].tap()
         let photo = app.images.matching(NSPredicate(format: "label BEGINSWITH 'Photo, '")).firstMatch
         XCTAssertTrue(photo.waitForExistence(timeout: 120), "the photo library", line: line)
         // Just after its start the simulator shows other pictures before the one of today.
@@ -3170,12 +3167,7 @@ final class UITests: XCTestCase {
         app.buttons["Learn a piece"].tap()
         try XCTSkipUnless(app.buttons["Photo or screenshot"].waitForExistence(timeout: 5), "this copy of the app has no reader")
         shot("ways")
-        app.buttons["Photo or screenshot"].tap()
-        XCTAssertTrue(app.buttons["Cancel"].waitForExistence(timeout: 20))
-        sleep(3)
-        shot("picker")
-        // The newest one; its elements change while the picker loads.
-        app.coordinate(withNormalizedOffset: CGVector(dx: 0.36, dy: 0.3)).tap()
+        photo()
         whole()
         XCTAssertTrue(app.staticTexts["Reading the notes"].waitForExistence(timeout: 20))
         shot("reading")
