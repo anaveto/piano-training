@@ -319,7 +319,7 @@ struct HomeSettings: View {
                             usual: Settings.first.motion, $settings.motion, least: 0, most: 1)
                 }
                 Section {
-                    let words = Words("Sound", "Where the app's notes and your keys sound. The metronome always comes from the iPad.")
+                    let words = Words("Sound", "Where the app's notes and your keys sound. With everything on the keyboard a Kawai piano can play the metronome, too.")
                     Explanation(about: words.about)
                     Picker(words, selection: $player.output) {
                         ForEach(Output.allCases, id: \.self) { Text($0.rawValue) }
