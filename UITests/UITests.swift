@@ -4617,7 +4617,7 @@ final class UITests: XCTestCase {
         step("picture")
         sleep(8)
         step("exact")
-        app.buttons["Pieces"].tap()
+        app.buttons["Learn a piece"].tap()
         try XCTSkipUnless(app.buttons["Photo or screenshot"].waitForExistence(timeout: 5), "this copy of the app has no reader")
         photo()
         whole()
