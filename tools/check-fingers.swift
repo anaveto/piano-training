@@ -7,7 +7,7 @@ import Foundation
 setvbuf(stdout, nil, _IOLBF, 0)
 struct Row: Decodable {
     struct Slice: Decodable {
-        struct Note: Decodable { let noteUid: String, midi: Int, onsetTick: Int, durationTick: Int, durationSec: Double, voice: Int, isTieStart: Bool, isTieStop: Bool, printed: Int? }
+        struct Note: Decodable { let noteUid: String, midi: Int, onsetTick: Int, durationTick: Int, durationSec: Double, voice: String, isTieStart: Bool, isTieStop: Bool, printed: Int? }
         struct Held: Decodable { let noteUid: String, midi: Int, onsetTick: Int, endTick: Int }
         let hand: String, onsetTick: Int, onsetSec: Double, phraseId: Int, isGrace: Bool, measureIndex: Int, notes: [Note], heldNotes: [Held]
     }
@@ -28,7 +28,7 @@ for line in try! String(contentsOfFile: arguments[1], encoding: .utf8).split(sep
     for note in row.slices.flatMap(\.notes) where ids[note.noteUid] == nil { ids[note.noteUid] = ids.count }
     let strikes = row.slices.map { slice in
         Fingers.Strike(isLeft: slice.hand == "LH", tick: slice.onsetTick, on: slice.onsetSec, phrase: slice.phraseId, bar: slice.measureIndex, isGrace: slice.isGrace,
-                       notes: slice.notes.map { Fingers.Note(id: ids[$0.noteUid]!, key: $0.midi, start: $0.onsetTick, end: $0.onsetTick + $0.durationTick, seconds: $0.durationSec, voice: $0.voice, isTiedOn: $0.isTieStart) },
+                       notes: slice.notes.map { Fingers.Note(id: ids[$0.noteUid]!, key: $0.midi, start: $0.onsetTick, end: $0.onsetTick + $0.durationTick, seconds: $0.durationSec, voice: Int($0.voice)!, isTiedOn: $0.isTieStart) },
                        held: slice.heldNotes.map { Fingers.Held(id: ids[$0.noteUid] ?? -1, key: $0.midi, start: $0.onsetTick, end: $0.endTick) })
     }
     if sums[row.kind] == nil { order.append(row.kind) }
