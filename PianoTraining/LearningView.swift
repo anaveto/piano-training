@@ -101,7 +101,6 @@ struct LearningView: View {
         // The bars that were reached now. When it was played more than once, a first reading is the first time, everything else the last.
         let new = piece.plays.filter { $0.value != running.before[$0.key] ?? [] }
         guard !new.isEmpty else { return }
-        Repertoire.shared.worked(on: id)
         guard new.count * 2 > piece.sheet.bars.count else { return }
         let results = new.compactMap { bar, plays -> (play: Work.Play, notes: Double)? in
             let before = running.before[bar]?.count ?? 0

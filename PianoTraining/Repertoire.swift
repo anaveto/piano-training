@@ -276,9 +276,11 @@ struct OwnPiece: Codable, Identifiable, Equatable {
     var pause: Int?
     /// The piece in Pieces that it is worked on in.
     var work: String?
+    /// When it was last played from beginning to end.
+    var through: Date?
 
     /// It comes back on this day.
-    var due: Date? { guard state == .can, let pause, let last = played.max() ?? learned else { return nil }; return Calendar.current.date(byAdding: .day, value: pause, to: last) }
+    var due: Date? { guard state == .can, let pause, let last = through ?? learned else { return nil }; return Calendar.current.date(byAdding: .day, value: pause, to: last) }
 }
 
 /// The user's own list, one file.
@@ -290,9 +292,11 @@ final class Repertoire {
     private(set) var all: [OwnPiece] = []
     /// Never suggested again.
     private(set) var unwanted: Set<String> = []
+    /// Pieces that were read at sight: they are on no list, and another one comes.
+    private(set) var seen: Set<String> = []
     @ObservationIgnored private let file: URL
     @ObservationIgnored let list: PieceList
-    private struct Saved: Codable { var version = 1, pieces: [OwnPiece], unwanted: Set<String>, books: [Book]? = nil }
+    private struct Saved: Codable { var version = 1, pieces: [OwnPiece], unwanted: Set<String>, books: [Book]? = nil, seen: Set<String>? = nil }
 
     init(_ root: URL = .applicationSupportDirectory, _ list: PieceList = .shared) {
         file = root.appending(path: "repertoire.json")
@@ -300,12 +304,13 @@ final class Repertoire {
         guard let saved = Kept.read(Saved.self, file, "Your repertoire") else { return }
         all = saved.pieces
         unwanted = saved.unwanted
+        seen = saved.seen ?? []
     }
 
     private func save() {
         do {
             try FileManager.default.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
-            try Kept.write(JSONEncoder().encode(Saved(pieces: all, unwanted: unwanted)), to: file)
+            try Kept.write(JSONEncoder().encode(Saved(pieces: all, unwanted: unwanted, seen: seen)), to: file)
         } catch { log.error("repertoire not written: \(error, privacy: .public)") }
     }
 
@@ -336,18 +341,26 @@ final class Repertoire {
 
     func remove(_ id: String) { all.removeAll { $0.id == id }; save() }
     func refuse(_ id: String) { unwanted.insert(id); save() }
+    func readAtSight(_ id: String) { seen.insert(id); save() }
 
-    /// Played through today; what is to stay ready comes back after a longer time than before.
-    func played(_ id: String) {
+    /// Played today; what is to stay ready comes back after a longer time than before when it was played from beginning to end.
+    func played(_ id: String, isWhole: Bool = true) {
         guard var own = self[id] else { return }
         let isDue = own.due.map { $0 <= .practice } ?? false
         if !own.played.contains(where: { Calendar.current.isDate($0, inSameDayAs: .practice) }) { own.played.append(.practice) }
-        if isDue, let pause = own.pause { own.pause = min(120, pause * 2) }
+        if isWhole {
+            if isDue, let pause = own.pause { own.pause = min(120, pause * 2) }
+            own.through = .practice
+        }
         put(own)
     }
 
-    /// The piece was worked on in Pieces: that is a day on which it was played.
-    func worked(on work: String) { if let own = all.first(where: { $0.work == work }) { played(own.id) } }
+    /// The piece was played in Pieces: that is a day on which it was played. `isWhole`: from beginning to end, right and near its tempo; then it is one that can be played.
+    func worked(on work: String, isWhole: Bool) {
+        guard let own = all.first(where: { $0.work == work }) else { return }
+        played(own.id, isWhole: isWhole)
+        if isWhole, var own = self[own.id], own.state != .can { move(&own, .can); put(own) }
+    }
 
     /// What is to stay ready and comes back today.
     var due: [OwnPiece] { all.filter { $0.due.map { $0 <= .practice } ?? false }.sorted { $0.due! < $1.due! } }
@@ -362,7 +375,7 @@ final class Repertoire {
         let rows = all.map { [$0.composer, $0.title, $0.state.rawValue, $0.level.map { String(format: "%.1f", $0) } ?? "", day($0.added), day($0.begun), day($0.learned), day($0.played.max()), $0.book, $0.note, $0.id] }
         return ([Self.heads] + rows).map { $0.map(cell).joined(separator: ",") }.joined(separator: "\r\n") + "\r\n"
     }
-    func whole() throws -> Data { try JSONEncoder().encode(Saved(pieces: all, unwanted: unwanted, books: Books.shared.all)) }
+    func whole() throws -> Data { try JSONEncoder().encode(Saved(pieces: all, unwanted: unwanted, books: Books.shared.all, seen: seen)) }
 
     /// A line of a file that fits several pieces or none.
     struct Unclear: Identifiable {
@@ -376,6 +389,7 @@ final class Repertoire {
         if let saved = try? JSONDecoder().decode(Saved.self, from: data) {
             for piece in saved.pieces where self[piece.id] == nil { all.append(piece) }
             unwanted.formUnion(saved.unwanted)
+            seen.formUnion(saved.seen ?? [])
             Books.shared.take(saved.books ?? [])
             save()
             return (saved.pieces.count, [])

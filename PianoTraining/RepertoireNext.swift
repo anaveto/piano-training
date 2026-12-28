@@ -24,6 +24,8 @@ struct NextPieces {
     let list: PieceList
     /// The user's pieces, and those that are never to come.
     let own: [OwnPiece], unwanted: Set<String>
+    /// Read at sight before.
+    var seen: Set<String> = []
     let weak: [Weak]
     /// The level that is read, on the scale.
     let reads: Double?
@@ -85,12 +87,12 @@ struct NextPieces {
                 composers.insert(best.work.c)
                 left.removeAll { $0 == best.area }
             }
-            if left.isEmpty || width == 12 { return out + (wish.focus.isEmpty ? [sight(wish, known, composers)].compactMap { $0 } : []) }
+            if left.isEmpty || width == 12 { return out + (wish.focus.isEmpty ? [sight(wish, known.union(seen), composers)].compactMap { $0 } : []) }
         }
         return []
     }
 
-    /// A short, easy piece that is read once or twice and never learned; another one each day.
+    /// A short, easy piece that is read once or twice and never learned; another one after it, and each day.
     private func sight(_ wish: Wish, _ known: Set<String>, _ composers: Set<Int>) -> Pick? {
         let level = max(0, (reads ?? max(1, centre - 2)) + 0.5 * Double(wish.shift))
         // Of the ones that lie nearest, and none that is much harder.
@@ -98,7 +100,7 @@ struct NextPieces {
             guard let read = work.read, read - level <= 1, (work.play ?? 0) - level <= 2.5, within?.contains(work.id) ?? work.isTyped, !known.contains(work.id), !composers.contains(work.c) else { return false }
             return work.bars.map { $0 <= 40 } ?? false
         }.sorted { (abs($0.read! - level), $0.id) < (abs($1.read! - level), $1.id) }.prefix(20)
-        if !open.isEmpty { return Pick(work: open[Int((UInt64(bitPattern: Int64(day)) &* 2654435761) % UInt64(open.count))], area: nil, reason: "Sight reading: read it once or twice, tomorrow comes another one") }
+        if !open.isEmpty { return Pick(work: open[Int((UInt64(bitPattern: Int64(day)) &* 2654435761) % UInt64(open.count))], area: nil, reason: "Sight reading: read it once or twice, then comes another one") }
         return nil
     }
 }

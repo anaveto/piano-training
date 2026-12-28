@@ -11,7 +11,13 @@ struct ScoreFinder: View {
     }
 
     @Environment(\.dismiss) private var dismiss
+    /// Pages are read only together with the note editor that shows them beside the reading and has a button for each sign.
+    static let readsScans = false
+    static func address(_ page: String) -> URL { URL(string: "https://imslp.org/wiki/" + (page.replacingOccurrences(of: " ", with: "_").addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? "")) ?? URL(string: "https://imslp.org")! }
+
     let title: String, composer: String, place: Place
+    /// No other piece of the list stands on the same page.
+    var isAlone = false
     let player: Player
     /// The piece that came in, ready in Pieces.
     let done: (Work) -> Void
@@ -26,7 +32,7 @@ struct ScoreFinder: View {
 
     private var address: URL {
         switch place {
-        case .imslp(let page): return URL(string: "https://imslp.org/wiki/" + (page.replacingOccurrences(of: " ", with: "_").addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? "")) ?? URL(string: "https://imslp.org")!
+        case .imslp(let page): return Self.address(page)
         case .museScore(let page):
             if let page, let url = URL(string: page) { return url }
             // Piano alone, what is rated most first.
@@ -77,9 +83,12 @@ struct ScoreFinder: View {
             let data = try Data(contentsOf: file)
             try? FileManager.default.removeItem(at: file)
             if data.prefix(5) == Data("%PDF-".utf8) {
+                guard Self.readsScans else { throw Sheet.Unfit("this is a PDF; choose MusicXML at Download") }
                 guard PhotoReader.isThere else { throw Sheet.Unfit("this copy of the app has no reader of pages") }
                 guard let own = PDFDocument(data: data), own.pageCount > 0 else { throw Sheet.Unfit("the pages cannot be opened") }
                 chosen = 0...(own.pageCount <= 16 ? own.pageCount - 1 : 0)
+                // Only a volume, or a page with several pieces, needs a choice.
+                if isAlone, own.pageCount <= 16 { return read(own) }
                 pages = own
                 return
             }

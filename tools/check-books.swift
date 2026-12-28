@@ -73,6 +73,10 @@ func check(_ right: Bool, _ what: String) {
         let empty = Books(folder, list, table, Catalogues { _ in Data("<x/>".utf8) })
         await empty.lookUp()
         check(empty[unknown]?.asked != nil && empty.isOpen(empty[unknown]!) && empty[unknown]?.title == "", "asked and not known")
+        let half = Books(folder.appending(path: "half"), list, table, Catalogues { url in if url.host()!.contains("harvard") { throw URLError(.timedOut) }; return Data("<x/>".utf8) })
+        half.add(number: unknown)
+        for _ in 0..<50 where !half.asked.isEmpty { try await Task.sleep(for: .milliseconds(20)) }
+        check(half[unknown] != nil && half[unknown]?.asked == nil, "one catalogue timed out: not taken as asked")
         let work = list["chopin-op28-4"]!, count = empty.pieces.count
         empty.change(unknown, work)
         check(empty.books(with: work.id).contains { $0.id == unknown } && empty.pieces.count >= count && empty.isOpen(empty[unknown]!), "a piece by hand")
@@ -84,6 +88,12 @@ func check(_ right: Bool, _ what: String) {
         let answer = """
             <recordData><record><datafield ind1="2" tag="024"><subfield code="a">9790999999997</subfield></datafield><datafield tag="100"><subfield code="a">Chopin, Frédéric</subfield></datafield><datafield tag="245"><subfield code="a">Walzer</subfield><subfield code="b">opus 18 &amp; 42 = Waltzes</subfield></datafield><datafield tag="264"><subfield code="b">Some house</subfield></datafield></record></recordData>
             """
+        let again = Books(folder.appending(path: "again"), list, table, Catalogues { _ in Data("<x/>".utf8) })
+        again.add(number: unknown)
+        for _ in 0..<100 where again[unknown]?.asked == nil { try await Task.sleep(for: .milliseconds(20)) }
+        let later = Books(folder.appending(path: "again"), list, table, Catalogues { _ in Data(answer.utf8) })
+        await later.lookUp()
+        check(!later.isOpen(later[unknown]!), "not found once: looked up again the next time, without a pause")
         let other = Books(folder.appending(path: "other"), list, table, Catalogues { _ in Data(answer.utf8) })
         other.add(number: unknown)
         for _ in 0..<100 where other[unknown]?.asked == nil { try await Task.sleep(for: .milliseconds(20)) }
@@ -108,7 +118,7 @@ func check(_ right: Bool, _ what: String) {
     if arguments.contains("net") {
         for number in ["9790500570011", "9783850557368", "9781554409372", "9780793525560", unknown] {
             start = Date()
-            let found = await Catalogues().books(number: number)
+            let found = await Catalogues().books(number: number)?.books
             print("net ", number, found.map { "\($0.count) answers: " + ($0.max { $0.lines.count < $1.lines.count }.map { "\($0.title) | \($0.detail) | \($0.lines.count) lines" } ?? "not known") } ?? "no connection", "\(Int(Date().timeIntervalSince(start) * 1000)) ms")
         }
     }
