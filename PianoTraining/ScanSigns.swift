@@ -868,6 +868,8 @@ struct ScanSigns {
             let own = look(j)
             Self.trace("touching \(own) bar \(columns[j].bar + 1) staff \(columns[j].staff) tick \(columns[j].tick)")
             if isClear(own) { found.append((own.name, j, columns[j].x)); continue }
+            // In thin print what stands nearby is too often a speck.
+            guard !ink.isPale else { continue }
             let near = { [columns, u] (i: Int) in columns[i].line == columns[j].line && !columns[i].isGrace && abs(columns[i].x - columns[j].x) < 14 * u }
             // One that was found nearby, and to which the reader put nothing, is the one that it meant.
             var goes = false
@@ -884,7 +886,7 @@ struct ScanSigns {
 
     /// Over the notes, and after them for a turn.
     private mutating func ornaments() {
-        guard !ink.isPale else { return }
+        guard !ink.isPale || !ink.isBlurred else { return }
         let names: Set = ["mordent", "inverted-mordent", "turn", "inverted-turn", "delayed-turn", "delayed-inverted-turn", "trill-mark"]
         var found: [(name: String, column: Int, x: Double)] = []
         for spot in spots {
@@ -917,7 +919,8 @@ struct ScanSigns {
         }
         for (name, i, _) in found {
             let c = columns[i], old = c.events.first { !sheet.bars[c.bar].voices[$0.voice].events[$0.event].marks.isDisjoint(with: names) } ?? c.events[0], was = sheet.bars[c.bar].voices[old.voice].events[old.event].marks
-            guard !was.contains(name) else { continue }
+            // Specks of thin print look like mordents: there the reader has to have seen one, too.
+            guard !was.contains(name), !ink.isPale || name.hasSuffix("turn") || !was.isDisjoint(with: names) else { continue }
             sheet.bars[c.bar].voices[old.voice].events[old.event].marks = was.subtracting(names).union([name])
             said.append("bar \(c.bar + 1): \(name) in place of \(was.intersection(names).sorted().first ?? "nothing")")
         }
@@ -1010,7 +1013,7 @@ struct ScanSigns {
     private mutating func words() {
         let lines = Set(columns.map(\.line)).sorted()
         guard !lines.isEmpty else { return }
-        var count = 0
+        var count = 0, dropped: [String] = []
         // The places are read side by side: it is by far the longest part.
         let places = rows().map { box in CGRect(x: (box.minX - 1.5 * u) * scale, y: (box.minY - 0.8 * u) * scale, width: (box.width + 3 * u) * scale, height: (box.height + 1.6 * u) * scale) }
         var reads = [[Text]](repeating: [], count: places.count)
@@ -1020,6 +1023,8 @@ struct ScanSigns {
         }
         for read in reads {
             count += 1
+            let before = said.count
+            defer { if said.count == before, read.contains(where: { $0.text.contains(where: \.isLetter) }) { dropped.append(read.map { "\"\($0.text)\" \(String(format: "%.1f", $0.sure))" }.joined(separator: " ")) } }
             read.forEach { Self.trace("text \($0)") }
             // No letter is a finger, those of the loudness neither.
             for text in read where text.sure >= 0.5 && text.text.contains(where: \.isLetter) { boxes.append(CGRect(x: text.from, y: text.y - 0.9 * u, width: text.to - text.from, height: 1.8 * u)) }
@@ -1059,7 +1064,7 @@ struct ScanSigns {
                 said.append("bar \(place.bar + 1): \"\(text)\"")
             }
         }
-        said.append("\(count) places read for words")
+        said.append("\(count) places read for words\(dropped.isEmpty ? "" : ", taken for none: \(dropped.joined(separator: ", "))")")
     }
     /// For tools/check-picture: what was seen where, and what became of it.
     nonisolated(unsafe) static var traced: ((String) -> Void)?
@@ -1071,7 +1076,6 @@ enum ScanTurn {
     /// What there is of staves in one position.
     struct Look: CustomStringConvertible {
         var staves = 0, clefs = 0, space = 0.0, isPale = false, edge = 0.0
-        /// Its edges are soft; pale lines alone are a worn print. A few bars taken from close by have wide edges, too, and so has much that is no music.
         var isBlurred = false
         var description: String {
             (staves == 0 ? "no staff seen" : "\(staves) staves seen, \(clefs) with a clef, lines \(String(format: "%.1f", space)) points apart\(isPale ? ", pale" : "")")
@@ -1083,7 +1087,7 @@ enum ScanTurn {
     static func needed(_ picture: CGImage) -> (turns: Int, look: Look) {
         func look(_ turns: Int) -> Look {
             guard let own = turned(picture, turns, most: 2000).flatMap(ScanInk.init) else { return Look() }
-            return Look(staves: own.staves.count, clefs: own.staves.count { staff in staff.clefs.contains { $0.x < staff.left + 0.3 * (staff.right - staff.left) } }, space: own.space * max(1, Double(max(picture.width, picture.height)) / 2000), isPale: own.isPale, edge: turns == 0 ? own.edge : 0, isBlurred: turns == 0 && !own.staves.isEmpty && own.edge > (own.staves.contains { !$0.clefs.isEmpty } ? max(4.3, 0.2 * own.space) : 4.3))
+            return Look(staves: own.staves.count, clefs: own.staves.count { staff in staff.clefs.contains { $0.x < staff.left + 0.3 * (staff.right - staff.left) } }, space: own.space * max(1, Double(max(picture.width, picture.height)) / 2000), isPale: own.isPale, edge: turns == 0 ? own.edge : 0, isBlurred: turns == 0 && own.isBlurred)
         }
         let own = look(0)
         if own.clefs > 0, 3 * own.clefs >= own.staves { return (0, own) }

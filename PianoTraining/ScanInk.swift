@@ -45,7 +45,7 @@ final class ScanInk {
     private var rows: [Int] = []
     private(set) lazy var spots: [Spot] = findSpots()
     private(set) var staves: [Staff] = []
-    /// Its lines are too pale for ink: the picture is blurred.
+    /// Its lines are too pale for ink: the picture is blurred, the print worn or the sheet leans.
     private(set) var isPale = false
     /// The page with its paper made even: 255 is paper.
     private let even: [UInt8]
@@ -67,6 +67,8 @@ final class ScanInk {
         func value(_ all: [Int], _ share: Double) -> Double { var sum = 0; return Double(all.firstIndex { sum += $0; return Double(sum) >= share * Double(count) } ?? 255) }
         return (255 - value(levels, 0.01)) / max(1, value(steps, 0.995))
     }()
+    /// Its edges are soft; pale lines alone are a worn print, or a sheet that leans. A few bars taken from close by have wide edges, too, and so has much that is no music.
+    private(set) lazy var isBlurred = !staves.isEmpty && edge > (staves.contains { !$0.clefs.isEmpty } ? max(4.3, 0.2 * space) : 4.3)
     /// 1 where there is ink, or a thin line that is only darker than what is around it.
     private(set) lazy var fine: [UInt8] = {
         let mean = Self.box(even.map(Float.init), width, height, max(5, Int(1.2 * space) | 1))
