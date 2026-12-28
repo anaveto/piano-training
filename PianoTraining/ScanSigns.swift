@@ -680,11 +680,11 @@ struct ScanSigns {
                     }
                 }
                 // The narrow 1 fits into a 4, a 2 and a letter, too: where another one is nearly as like it is that one.
-                best = best.filter { one in one.digit != 1 || !best.contains { $0.digit != 1 && abs($0.x - one.x) < 0.5 * u && abs($0.y - one.y) < 0.4 * high && $0.like > one.like - 0.07 } }
+                best = best.filter { one in one.digit != 1 || !best.contains { $0.digit != 1 && abs($0.x - one.x) < 0.5 * u && abs($0.y - one.y) < 0.4 * high && $0.like > one.like - 0.03 } }
                 for one in best.sorted(by: { $0.like > $1.like }) where !found.contains(where: { abs($0.digit.x - one.x) < 0.8 * u && abs($0.digit.y - one.y) < 0.6 * high }) {
                     guard !boxes.contains(where: { $0.contains(CGPoint(x: one.x, y: one.y)) }), let column = column(of: one, isAlone: false) else { continue }
                     let c = columns[column], off = abs(one.x - c.x) / u, far = min(abs(one.y - min(c.top, top(index(c), c.x))), abs(one.y - max(c.bottom, top(index(c), c.x) + 4 * gap(index(c))))) / u
-                    if (0.4...4.5).contains(far), one.like > 0.84 && off <= 0.5 || one.like > 0.8 && off <= 0.36 { found.append((one, column)) } else { unsure += 1; Self.trace("unsure \(one.digit) \(one.like) at \(one.x) \(one.y) bar \(columns[column].bar + 1)") }
+                    if (0.4...4.5).contains(far), one.like > (one.digit == 1 ? 0.86 : 0.84) && off <= 0.5 || one.like > (one.digit == 1 ? 0.86 : 0.8) && off <= 0.36 { found.append((one, column)) } else { unsure += 1; Self.trace("unsure \(one.digit) \(one.like) at \(one.x) \(one.y) bar \(columns[column].bar + 1)") }
                 }
             }
         }
@@ -784,11 +784,23 @@ struct ScanSigns {
         return best
     }
 
+    /// By how much the whole note looks more like the font's one with the stroke than like the other.
+    private func lookAlike(_ c: Column) -> Double {
+        func best(_ codes: [UInt16]) -> Double {
+            codes.flatMap { code in [0.85, 1, 1.15].compactMap { ScanInk.sign(code, space: u * $0, edge: 1)?.soft(max(0.6, 0.06 * u)) } }.map { shape -> Double in
+                var out = 0.0
+                for y in Int(c.top - 0.5 * u)...Int(c.top + 0.5 * u) { for x in Int(c.x - 1.6 * u)...Int(c.x + 0.6 * u) { out = max(out, soft.likeness(of: shape, x, y - Int(shape.line))) } }
+                return out
+            }.max() ?? 0
+        }
+        return best([0xE560, 0xE561]) - best([0xE562, 0xE563])
+    }
+
     private mutating func strokes() {
         var places: [(place: Sheet.Place, share: Double?)] = []
         for c in columns where c.isGrace && c.events.count == 1 && columns.count(where: { $0.isGrace && $0.bar == c.bar && $0.staff == c.staff && $0.tick == c.tick }) == 1 {
             // Several flags look like strokes; and small sixteenths alone are printed without one, all but 2 of 1,352.
-            let share = sheet.bars[c.bar].voices[c.events[0].voice].events[c.events[0].event].length.type == 8 ? stroke(c) : 0
+            let share = sheet.bars[c.bar].voices[c.events[0].voice].events[c.events[0].event].length.type == 8 ? stroke(c).flatMap { $0 < 0.68 && lookAlike(c) > 0.04 ? nil : $0 } : 0
             Self.trace("small bar \(c.bar + 1) \(c.tick) stroke \(share.map { String(format: "%.2f", $0) } ?? "no stem")")
             places.append((Sheet.Place(bar: c.bar, voice: c.events[0].voice, event: c.events[0].event), share.flatMap { (0.68...0.8).contains($0) ? nil : $0 }))
         }
@@ -837,8 +849,8 @@ struct ScanSigns {
             found.append((isAfter ? "delayed-" + best.name : best.name, i, x))
         }
         // The same sign was put to a note of the other hand, or beside it.
-        for (_, i, x) in found {
-            for (j, c) in columns.enumerated() where j != i && c.line == columns[i].line && abs(c.x - x) < 3 * u && !found.contains(where: { $0.column == j }) {
+        for (name, i, x) in found where name.hasSuffix("turn") {
+            for (j, c) in columns.enumerated() where j != i && c.line == columns[i].line && (-3 * u...(name.hasPrefix("delayed") ? 10 : 3) * u).contains(x - c.x) && !found.contains(where: { $0.column == j }) {
                 for one in c.events { sheet.bars[c.bar].voices[one.voice].events[one.event].marks.subtract(["turn", "inverted-turn", "delayed-turn", "delayed-inverted-turn"]) }
             }
         }

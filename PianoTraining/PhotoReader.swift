@@ -36,6 +36,8 @@ enum PhotoReader {
         var sheet = Sheet(), fixes = ScanFixes(), pages: [UIImage] = [], empty: [Int] = []
         /// The reading's number in the log.
         var number = 0
+        /// Small notes at which the picture does not show whether they have the stroke: they are written as most are, and found scores may know better.
+        var unclear: [Sheet.Place] = []
     }
 
     /// Each page is read by itself, as large as the reader takes it, repaired, and put below the ones before. `page` is asked for each when its turn comes.
@@ -52,7 +54,8 @@ enum PhotoReader {
                 let (picture, isBlurred) = await prepared(own, number + 1, note)
                 if isBlurred, let blurred, await !blurred(number + 1) { throw CancellationError() }
                 do {
-                    let (sheet, own) = try await read(picture, number + 1, note) { progress(number, $0) }
+                    let (sheet, own, unclear) = try await read(picture, number + 1, note) { progress(number, $0) }
+                    out.unclear += unclear.map { $0.moved(out.sheet.bars.count) }
                     out.fixes.add(own, bars: out.sheet.bars.count, down: top)
                     if out.sheet.bars.isEmpty { out.sheet = sheet.moved(down: top) } else { out.sheet.append(sheet.moved(down: top)) }
                 } catch {
@@ -121,7 +124,7 @@ enum PhotoReader {
     }
 
     /// Takes some seconds. `progress`: 0 to 1; false ends it. With what the app sees otherwise than the reader (ScanRepair.swift, ScanSigns.swift).
-    private static func read(_ picture: UIImage, _ page: Int, _ note: PhotoNote, progress: @escaping @Sendable (Double) -> Bool) async throws -> (sheet: Sheet, fixes: ScanFixes) {
+    private static func read(_ picture: UIImage, _ page: Int, _ note: PhotoNote, progress: @escaping @Sendable (Double) -> Bool) async throws -> (sheet: Sheet, fixes: ScanFixes, unclear: [Sheet.Place]) {
         #if canImport(PhotoScore)
         try await Task.detached(priority: .userInitiated) {
             let began = SystemClock.now()
@@ -156,12 +159,13 @@ enum PhotoReader {
             let own = ScanRepair.plain(sheet, file: Data(words.utf8), picture: image)
             let fixes = ScanFixes(own.changes, own.doubts, in: &sheet)
             note.say("page \(page): \(own.changes.count) corrections, \(own.doubts.count) doubts\((own.changes + own.doubts).prefix(30).map { "; " + $0.words }.joined())")
+            var unclear: [Sheet.Place] = []
             if let ink = ScanInk(image) {
                 let signs = ScanSigns.added(to: sheet, ink: ink, picture: image)
-                sheet = signs.sheet
+                (sheet, unclear) = (signs.sheet, signs.unclear)
                 signs.said.forEach { note.say("page \(page): \($0)") }
             } else { note.say("page \(page): no lines of a staff to be seen") }
-            return (sheet, fixes)
+            return (sheet, fixes, unclear)
         }.value
         #else
         throw Sheet.Unfit("no reader of pictures")
