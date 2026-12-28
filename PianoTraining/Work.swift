@@ -115,7 +115,8 @@ struct WorkPage: ViewModifier {
     private var isOver: Bool { isReady && engine.isAtEnd }
     private var name: String { engine.course.subject.rawValue }
     private var sign: PedalSign? {
-        if isOn { return engine.verdict.isOpen ? PedalSign(settings: settings, verdict: (engine.verdict, engine.course.subject)) : nil }
+        // Without the keyboard nothing goes on.
+        if isOn { return engine.verdict.isOpen && midi.connected != nil ? PedalSign(settings: settings, verdict: (engine.verdict, engine.course.subject)) : nil }
         return canStart ? PedalSign(settings: settings, sparesRight: engine.usesRightPedal) : nil
     }
     private var canStart: Bool { !isAway && !isEmpty && (!isOver || repeats) }
@@ -153,14 +154,19 @@ struct WorkPage: ViewModifier {
                     if down, running, engine.verdict.isOpen, engine.verdict.key(note) { return }
                     if down { statistics.notes.strike(note, velocity) }
                     engine.key(note, down, at: time, velocity: velocity)
-                    if running { practised() }
+                    if running, !engine.verdict.isOpen { practised() }
                 }
                 midi.onSustain = { engine.sustain($0, $1) }
+                practice?.settle = {
+                    engine.verdict.drop()
+                    engine.stop()
+                }
                 log.notice("work on \(name, privacy: .public) opens\(isOn ? "" : ", waits for the pedal", privacy: .public)")
                 UIApplication.shared.isIdleTimerDisabled = true
             }
             .onDisappear {
                 (midi.onKey, midi.onSustain) = (nil, nil)
+                practice?.settle = nil
                 if practice == nil { UIApplication.shared.isIdleTimerDisabled = false }
                 engine.verdict.drop()
                 engine.stop()
@@ -172,13 +178,18 @@ struct WorkPage: ViewModifier {
             .onChange(of: isOver) { if isOver { isOn = false } }
             .onChange(of: settings) {
                 tell()
-                if running {
-                    engine.verdict.drop()
-                    start(false)
-                }
+                // Also behind the page of the settings: what stood open was asked with the old ones.
+                engine.verdict.drop()
+                if running { start(false) }
             }
             // The time of the exercise ends where the player's verdict begins.
-            .onChange(of: engine.verdict.isOpen) { if engine.verdict.isOpen { rest() } else if running { practised() } }
+            .onChange(of: engine.verdict.isOpen) {
+                if engine.verdict.isOpen {
+                    rest()
+                    // An answer in words is given without a key: a message does not take the pedals from the panel.
+                    notices.played()
+                } else if running { practised() }
+            }
             .task(id: running) {
                 while running, !Task.isCancelled {
                     if engine.isAttended, !engine.verdict.isOpen { practised() }
