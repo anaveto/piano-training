@@ -115,12 +115,12 @@ struct WorkPage: ViewModifier {
     }
 
     private var isAway: Bool { midi.connected == nil || scenePhase != .active }
-    private var runs: Bool { isOn && !isAway && !isCovered && !isGuided && !isSet && !isEmpty }
+    private var runs: Bool { isOn && !isAway && !isAbove && !isEmpty }
     private var isOver: Bool { isReady && engine.isAtEnd }
     private var name: String { engine.course.subject.rawValue }
     private var canStart: Bool { !isAway && !isEmpty && (!isOver || repeats) }
     /// Something stands above the page.
-    private var isAbove: Bool { isCovered || isGuided }
+    private var isAbove: Bool { isCovered || isGuided || isSet }
 
     func body(content: Content) -> some View {
         content
@@ -140,7 +140,7 @@ struct WorkPage: ViewModifier {
                 }
                 if let practice { Button("End") { practice.end() } }
             }
-            .sheet(isPresented: $isSet) { SettingsMenu(subject: engine.course.subject, isSteered: practice != nil) }
+            .sheet(isPresented: $isSet) { SettingsMenu(subject: engine.course.subject, practice: practice) }
             .onPedal { if !isOn || settings.pedal != 64 || !engine.usesRightPedal { toggle() } }
             .onAppear {
                 before = before ?? statistics.today(home)
@@ -174,7 +174,7 @@ struct WorkPage: ViewModifier {
     }
 
     private func toggle() {
-        guard canStart, !isCovered, !isGuided, !isSet else { return }
+        guard canStart, !isAbove else { return }
         isOn.toggle()
     }
 

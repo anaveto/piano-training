@@ -126,7 +126,7 @@ private struct SessionView: View {
         }
         .font(.title3)
         .toolbar { SettingsButton(shows: $isSet) }
-        .sheet(isPresented: $isSet) { SettingsMenu(page: "Automatic practice", isSteered: true) }
+        .sheet(isPresented: $isSet) { SettingsMenu(page: "Automatic practice", practice: practice) }
         .safeAreaInset(edge: .bottom) {
             Button { dismiss() } label: { Text("Done").font(.title).frame(maxWidth: 400).padding(.vertical, 8) }
                 .buttonStyle(.main).padding(.bottom, 32)
@@ -159,7 +159,7 @@ private struct SessionView: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .overlay(alignment: .bottom) { if waits, midi.connected != nil { PedalSign(settings: practice.settings).padding(.bottom, 28) } }
             .toolbar { SettingsButton(shows: $isSet) }
-            .sheet(isPresented: $isSet) { SettingsMenu(subject: block.subject, isSteered: true) }
+            .sheet(isPresented: $isSet) { SettingsMenu(subject: block.subject, practice: practice) }
             .onPedal { if midi.connected != nil, !isSet { practice.begin(started: true) } }
             .onAppear { if practice.wantsBreak, !waits { midi.onKey = { _, down, _, _ in if down, !isSet { practice.begin() } } } }
             .task(id: midi.connected != nil && scenePhase == .active && !isSet) {

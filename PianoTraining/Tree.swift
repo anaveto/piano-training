@@ -348,17 +348,17 @@ struct SettingsMenu: View {
     @Environment(Statistics.self) private var statistics
     var subject: Subject?
     var page: String?
-    /// A session steers its trainings by itself.
-    var isSteered = false
+    /// The session that goes on below it: it steers its trainings by itself.
+    var practice: Practice?
 
-    var body: some View { Opened(Desk(SettingsPages(midi: midi, player: player, statistics: statistics), at: page ?? subject?.title), top: SettingsPages(midi: midi, player: player, statistics: statistics), isSteered: isSteered) }
+    var body: some View { Opened(Desk(SettingsPages(midi: midi, player: player, statistics: statistics), at: page ?? subject?.title), top: SettingsPages(midi: midi, player: player, statistics: statistics), practice: practice) }
 
     private struct Opened: View {
         @Environment(\.dismiss) private var dismiss
         @State private var desk: Desk
-        let top: SettingsPages, isSteered: Bool
+        let top: SettingsPages, practice: Practice?
 
-        init(_ desk: Desk, top: SettingsPages, isSteered: Bool) { (_desk, self.top, self.isSteered) = (State(initialValue: desk), top, isSteered) }
+        init(_ desk: Desk, top: SettingsPages, practice: Practice?) { (_desk, self.top, self.practice) = (State(initialValue: desk), top, practice) }
 
         var body: some View {
             NavigationStack(path: $desk.path) {
@@ -377,7 +377,7 @@ struct SettingsMenu: View {
             .task { await desk.renew() }
         }
 
-        private func adopt() { if !isSteered { Courses.shared.adopt(Store.shared.settings) } }
+        private func adopt() { if let practice { practice.adopt(Store.shared.settings) } else { Courses.shared.adopt(Store.shared.settings) } }
     }
 }
 
