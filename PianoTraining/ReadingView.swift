@@ -37,7 +37,7 @@ struct ReadingView: View {
                 }
             }
             chips("Kinds", nil, Set(library.works.map(\.kind)).sorted(), own.kinds)
-            chips("Metres", nil, ["2/4", "3/4", "4/4", "2/2", "3/8", "6/8", "9/8", "12/8"], own.metres)
+            chips("Metres", nil, ["2/4", "3/4", "4/4", "2/2", "3/8", "6/8", "9/8", "12/8"] + (isSpare ? [] : [Reading.changing]), own.metres)
             chips("Only music with", "Only music that has at least one of the ticked things comes, such as leaps.", Library.difficulties, own.marks)
             Section("Saved selections") {
                 ForEach(settings.readings.keys.sorted(), id: \.self) { name in

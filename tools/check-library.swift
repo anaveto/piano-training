@@ -95,6 +95,43 @@ let log = Logger(OSLog.disabled)
     say(count > 0 && lacking.isEmpty, "\(count) extracts with tuplets show their numbers, \(lacking.count) do not \(lacking.prefix(6))")
 }
 
+/// An extract that changes its metre is among those to read, at its level; each bar has its own beats, and a choice of metres has it only under its own name.
+@MainActor func metres(_ files: [URL]) {
+    let library = Library(files), changing = library.extracts.indices.filter { library.extracts[$0].changes }
+    guard !changing.isEmpty else { return }
+    var odd: [String] = [], others = 0
+    for index in changing {
+        guard let piece = try? library.piece(index, in: MusicKey(rawValue: library.extracts[index].isMinor ? 22 : 7)) else { odd.append("\(library.id(index)) not drawn"); continue }
+        let beats = Beats(piece), pulses = Pulses(piece)
+        for (number, bar) in piece.counted.enumerated() where number > 0 || piece.upbeat == 0 {
+            let first = beats.number(at: Double(bar.start)), lengths = bar.metre.lengths, quarter = Piece.isCompound(bar.metre.beats, bar.metre.unit) ? 12 * Piece.quarter / bar.metre.unit : Piece.quarter
+            // The last bar may end before its metre does.
+            let own = lengths.indices.map { beats[first + $0] }.filter { $0.tick < piece.begins[number + 1] }
+            if own.isEmpty || own.map(\.length) != Array(lengths.prefix(own.count)) || own[0].tick != bar.start || !own[0].isStrong || pulses[bar.start] != (pulses[bar.start].number, bar.start, quarter) { odd.append("\(library.id(index)) bar \(number + 1): \(own.map(\.length)) in \(bar.metre.groups)/\(bar.metre.unit)") }
+        }
+        guard Set(piece.counted.map(\.metre.quarters)).count > 1 else { continue }
+        others += 1
+        if piece.tempo(60) != Metre([4], 4).tempo(60) { odd.append("\(library.id(index)): \(piece.tempo(60))") }
+    }
+    say(Set(library.styles.values.joined()).isSuperset(of: changing) && odd.isEmpty, "\(changing.count) extracts change their metre and are read, each bar with its own beats, \(others) with beats of two lengths: \(odd.count) not \(odd.prefix(4))")
+    var reading = Reading()
+    reading.metres = [Reading.changing]
+    let chosen = Set(reading.extracts(of: library).values.joined())
+    reading.metres = ["3/4", "4/4"]
+    say(chosen == Set(changing) && Set(reading.extracts(of: library).values.joined()).isDisjoint(with: changing), "“\(Reading.changing)” chooses these alone, 3/4 and 4/4 none of them")
+    reading.metres = [Reading.changing]
+    var shelf = Shelf(reading, library, hasBook: false, seen: []), levels: [Int: Int] = [:], off = 0
+    for level in 1...10 {
+        for key in [7, 22].map(MusicKey.init) { for style in shelf.styles {
+            while let index = shelf.pop(style, key: key, level: Double(level)...Double(level), slack: 0.5, .new) {
+                levels[level, default: 0] += 1
+                if abs(library.level(index, sharps: key.sharps) - Double(level)) > 0.5 { off += 1 }
+            }
+        } }
+    }
+    say(off == 0 && levels.count > 5, "they come at their levels: \(levels.sorted { $0.key < $1.key }.map { "\($0.key): \($0.value)" }), \(off) elsewhere")
+}
+
 let words = CommandLine.arguments.dropFirst()
 MainActor.assumeIsolated { check(words.dropLast(2).map { URL(fileURLWithPath: $0) }, Int(words[words.endIndex - 2])!, Int(words.last!)!)
-    if words[words.endIndex - 2] == "0" { halves(words.dropLast(2).map { URL(fileURLWithPath: $0) }); tuplets(words.dropLast(2).map { URL(fileURLWithPath: $0) }) } }
+    if words[words.endIndex - 2] == "0" { halves(words.dropLast(2).map { URL(fileURLWithPath: $0) }); tuplets(words.dropLast(2).map { URL(fileURLWithPath: $0) }); metres(words.dropLast(2).map { URL(fileURLWithPath: $0) }) } }
