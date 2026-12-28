@@ -1,6 +1,25 @@
 import SwiftUI
 import UniformTypeIdentifiers
 
+/// What a tap that added a piece did, over the list wherever it stands, and the way to the piece.
+struct Added: View {
+    let own: OwnPiece
+    let undo: () -> Void, open: () -> Void
+
+    var body: some View {
+        HStack(spacing: 12) {
+            Image(systemName: "checkmark.circle.fill").foregroundStyle(.goodText)
+            Text("“\(own.title)” is in your repertoire: \(own.state.rawValue).").frame(maxWidth: .infinity, alignment: .leading)
+            Button("Undo") { undo() }.buttonStyle(.tall)
+            Button("Open") { open() }.buttonStyle(.main)
+        }
+        .font(.title3)
+        .padding(.horizontal, 20).padding(.vertical, 10)
+        .background(Color.card)
+        .overlay(alignment: .bottom) { Divider() }
+    }
+}
+
 /// The page of the repertoire: what comes next, the user's own pieces, and the search in all others.
 struct RepertoireView: View {
     let player: Player
@@ -17,6 +36,9 @@ struct RepertoireView: View {
     @State private var gives: Paper?
     @State private var message: String?
     @State private var unclear: [Repertoire.Unclear] = []
+    /// The piece that was added by hand last, and the one whose page is opened from there.
+    @State private var added: String?
+    @State private var opened: String?
 
     private var list: PieceList { mine.list }
 
@@ -39,6 +61,8 @@ struct RepertoireView: View {
         .searchable(text: $text, placement: .navigationBarDrawer(displayMode: .always), prompt: "Composer, title or number")
         .autocorrectionDisabled()
         .onPaper()
+        .safeAreaInset(edge: .top, spacing: 0) { if text.isEmpty, let own = added.flatMap({ mine[$0] }) { Added(own: own, undo: { mine.remove(own.id); added = nil }, open: { (opened, added) = (own.id, nil) }) } }
+        .navigationDestination(item: $opened) { page($0) }
         .navigationTitle("Repertoire")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
@@ -180,8 +204,10 @@ struct RepertoireView: View {
     private func page(_ id: String, isSight: Bool = false) -> some View { RepertoirePiece(player: player, statistics: statistics, course: courses.passages, id: id, isSight: isSight) }
 
     private func hand(_ title: String, _ composer: String) {
-        mine.put(OwnPiece(id: OwnPiece.id(title, composer), title: title, composer: composer))
+        let own = OwnPiece(id: OwnPiece.id(title, composer), title: title, composer: composer)
+        mine.put(own)
         text = ""
+        withAnimation { added = own.id }
     }
 
     // MARK: Files

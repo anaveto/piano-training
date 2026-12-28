@@ -200,7 +200,7 @@ struct IdentifyView: View {
             if search.phase == .done { results }
         }
         .font(.title3)
-        .safeAreaInset(edge: .top, spacing: 0) { if let own = added.flatMap({ mine[$0] }) { told(own) } }
+        .safeAreaInset(edge: .top, spacing: 0) { if let own = added.flatMap({ mine[$0] }) { Added(own: own, undo: { mine.remove(own.id); added = nil }, open: { opened = own.id }) } }
         .navigationDestination(item: $opened) { id in RepertoirePiece(player: player, statistics: statistics, course: courses.passages, id: id).onAppear { isBelow = true } }
         .onPaper()
         .navigationTitle("What is this piece?")
@@ -320,20 +320,6 @@ struct IdentifyView: View {
             if let own = mine[id] { Text(own.state.rawValue).font(.body).foregroundStyle(.goodText) } else { AddButton { add(id, title, composer) } }
         }
         return NavigationLink { RepertoirePiece(player: player, statistics: statistics, course: courses.passages, id: id, named: (title, composer)).onAppear { isBelow = true } } label: { words }
-    }
-
-    /// What the tap on a piece did, over the list wherever it stands, and the way to the piece.
-    private func told(_ own: OwnPiece) -> some View {
-        HStack(spacing: 12) {
-            Image(systemName: "checkmark.circle.fill").foregroundStyle(.goodText)
-            Text("“\(own.title)” is in your repertoire: \(own.state.rawValue).").frame(maxWidth: .infinity, alignment: .leading)
-            Button("Undo") { mine.remove(own.id); added = nil }.buttonStyle(.tall)
-            Button("Open") { opened = own.id }.buttonStyle(.main)
-        }
-        .font(.title3)
-        .padding(.horizontal, 20).padding(.vertical, 10)
-        .background(Color.card)
-        .overlay(alignment: .bottom) { Divider() }
     }
 
     private func play(_ match: Identifier.Match) {

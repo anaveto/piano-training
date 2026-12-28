@@ -3084,7 +3084,7 @@ final class UITests: XCTestCase {
         XCTAssertEqual(ends.filter { $0.value < 0.8 }.keys.sorted(), [], "\(ends)")
     }
 
-    /// A piece that no list knows, added by hand: it has every way to a score, and its name is what each place is asked for.
+    /// A piece that no list knows, added by hand: the app says so and leads to it, and it has every way to a score.
     func testPieceByHand() throws {
         try XCTSkipUnless(app.buttons["Repertoire"].waitForExistence(timeout: 5), "this copy of the app has no list of pieces")
         app.buttons["Repertoire"].tap()
@@ -3094,11 +3094,11 @@ final class UITests: XCTestCase {
         XCTAssertTrue(add.waitForExistence(timeout: 10))
         shot("search")
         add.tap()
-        if app.buttons["Cancel"].firstMatch.waitForExistence(timeout: 2) { app.buttons["Cancel"].firstMatch.tap() }
-        let piece = app.staticTexts["Zwiefacher vom Quittenhof"].firstMatch
-        XCTAssertTrue(piece.waitForExistence(timeout: 10))
-        scroll(to: piece)
-        piece.tap()
+        // It is said what the tap did, with the way to the piece.
+        XCTAssertTrue(any("is in your repertoire: Want to play").waitForExistence(timeout: 10))
+        shot("added")
+        app.buttons["Open"].firstMatch.tap()
+        XCTAssertTrue(app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Status'")).firstMatch.waitForExistence(timeout: 10))
         func way(_ name: String) -> XCUIElement { app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", name)).firstMatch }
         scroll(to: way("Choose pictures of the pages"))
         for name in ["IMSLP", "MuseScore", "Internet Archive", "Other places", "Open a file"] { XCTAssertTrue(way(name).exists, name) }
