@@ -14,7 +14,7 @@
 #                                        testImprovisation, testImitation, testImprovisationSongs, testAutomaticImprovisation, testEvenness, testShading, testTurns, testEarTogether, testSmallerPart, testFreeReading, testMakeExercise, testSideBySide, testSideBySideJazz, testOwnRecording, testTriads, testLeaps,
 #                                        testWall, testEndsAsked, testEndsPlayed, testFirstSteps, testCountOffSign, testPianoSounds, testDontKnowQuestions, testDontKnowReading, testDontKnowHarmony, testHarmonyMinor, testLeavingOut, testStaves, testDontKnow,
 #                                        testOwnChords, testStudies, testEmptyChoice, testBarsGone, testSigns, testEveryBlock, testFewBars, testFewBarsPieces, testFailedPhotoTechnique,
-#                                        testVerdictSettings, testVerdictReading, testVerdictDrills, testVerdictAnswers, testVerdictPages, testMessages, testPopUp, testMessageBetweenAreas, testKeysAsPedals, testKeysLearnt,
+#                                        testVerdictSettings, testVerdictReading, testVerdictDrills, testVerdictAnswers, testVerdictPages, testVerdictPieces, testVerdictPractice, testMessages, testPopUp, testMessageBetweenAreas, testKeysAsPedals, testKeysLearnt,
 #                                        testFindingMistakes
 #                                  writes TEST.log, TEST.piano.log and TEST.xcresult there
 set -u
@@ -191,6 +191,16 @@ saved["levels"] = dict(saved["curve"][-1]["levels"]); saved["results"] = []
 for number in range(200):
     marks = random.randrange(256); saved["results"].append({"id": str(number), "marks": marks, "sharps": number % 8, "off": (1.2 if marks & 2 else 0) - (0.6 if marks & 1 else 0) + random.uniform(-1, 1)})
 json.dump(saved, open(name, "w")); print("levels of", len(saved["curve"]), "days")
+PY
+      ;;
+      # The first chords are firm, and I V vi IV and I IV V I in G.
+      "STEP firm"*) python3 -I - "$(xcrun simctl get_app_container "$sim" "$bundle" data)" <<'PY' >> "$out/$test.log" 2>&1
+import json, os, sys
+folder = sys.argv[1] + "/Library/Application Support/course"; os.makedirs(folder, exist_ok=True)
+def keep(subject, items): json.dump({"version": 3, "items": {id: {"stage": "known", "steps": 9, "shown": True, "due": 99999, "gap": 30, "firm": place} for place, id in enumerate(items)}, "asked": 500, "times": [], "seen": [], "isPlaced": True, "ladder": 3}, open(f"{folder}/{subject}.json", "w"))
+keep("chords", [f"{root}:{kind}" for kind in ("", "m", "7", "m7", "maj7") for root in range(12)])
+keep("harmony", [f"{id}:{way}:8" for id in ("I-IV-V-I", "I-V-vi-IV") for way in ("root", "position")])
+print("firm: chords and two progressions in G")
 PY
       ;;
       # The passages were put away yesterday, clean in every key at the tempo of the piece.

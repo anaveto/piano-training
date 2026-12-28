@@ -14,12 +14,12 @@ struct PerformancesView: View {
 
     var body: some View {
         PaperList {
-            SwiftUI.Picker("", selection: $style) {
+            Picker("Kind of music", nil, selection: $style) {
                 Text("With a score").tag(String?.none)
                 ForEach(store.tunes.keys.sorted(), id: \.self) { Text($0.capitalizedFirst).tag(Optional($0)) }
                 if NoteWriter.isThere { Text("My recordings").tag(Optional(Recordings.style)) }
             }
-            .pickerStyle(.segmented)
+            .pickerStyle(.segmented).labelsHidden()
             if style != nil, style != Recordings.style { Text("The recording takes the place of the score: learn a passage from it note for note and play it.").foregroundStyle(Color.reading) }
             if style == Recordings.style {
                 Section {

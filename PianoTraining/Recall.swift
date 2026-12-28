@@ -183,7 +183,7 @@ struct WholeTune {
     init?(_ tune: Tune, _ song: Song? = nil, in key: MusicKey, turn: (phrase: Int, key: MusicKey)? = nil, isNumbered: Bool = false, swings: Bool? = nil) {
         guard let song = song ?? tune.song, key.isMinor == tune.minor else { return nil }
         let written = MusicKey(rawValue: song.sharps + (tune.minor ? 22 : 7)), parts = song.parts
-        (self.tune, self.key, self.turn, bar, self.parts, swings) = (tune, key, turn, song.whole, parts, (swings.map { $0 ? [[0, 8]] : [] } ?? song.swing ?? []).map { Piece.Swing(tick: $0[0], unit: $0[1]) })
+        (self.tune, self.key, self.turn, bar, self.parts, self.swings) = (tune, key, turn, song.whole, parts, (swings.map { $0 ? [[0, 8]] : [] } ?? song.swing ?? []).map { Piece.Swing(tick: $0[0], unit: $0[1]) })
         let place = turn.map { parts[$0.phrase].lowerBound } ?? .max
         let old = Question.tonic(written, from: 60), notes = song.written, middle = notes.map { $0.note.key - old.key }.reduce(0, +) / max(1, notes.count)
         var tonic = Question.tonic(key, from: 48)
