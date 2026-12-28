@@ -248,6 +248,20 @@ final class Player {
         return now + begin + late
     }
 
+    /// A sound of a hall (tools/make-hall.py), always from the iPad. `level`: 1 for as loud as it was recorded.
+    func play(sound name: String, _ level: Float) throws {
+        log.debug("sound of the hall: \(name, privacy: .public)")
+        #if !targetEnvironment(simulator)
+        let file = try AVAudioFile(forReading: Bundle.main.url(forResource: name, withExtension: "m4a")!), buffer = AVAudioPCMBuffer(pcmFormat: file.processingFormat, frameCapacity: AVAudioFrameCount(file.length))!
+        try file.read(into: buffer)
+        for frame in 0..<Int(buffer.frameLength) { buffer.floatChannelData![0][frame] *= level }
+        try startEngine()
+        node.stop()
+        node.scheduleBuffer(buffer)
+        node.play()
+        #endif
+    }
+
     func stop() {
         endSent()
         striking?.cancel()
@@ -257,7 +271,8 @@ final class Player {
 
     /// `level`: 1 for as loud as the recordings are. `weak`: the beats after the first of a bar, as a part of that; `between`: the ticks between beats, as a part of those.
     /// `sings`: a singer comes too.
-    func startClicks(_ level: Float, weak: Float, between: Float, sings: Bool = false) {
+    func startClicks(_ settings: Settings, sings: Bool = false) {
+        let level = Float(settings.clickLevel) / 100, weak = Float(settings.weakBeat) / 100, between = Float(settings.betweenBeat) / 100
         clicks = true
         loadTicks([1, weak, weak * between])
         forces = [level, level * weak, level * weak * between].map { UInt8(min(127, max(1, 100 * $0.squareRoot()))) }

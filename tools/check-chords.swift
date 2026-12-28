@@ -1,5 +1,5 @@
 // Checks the chord symbols (ChordTypes.swift): spelling, what counts as right, the frequencies, the saved ids.
-//   swiftc -swift-version 5 -o check-chords check-chords.swift(as main.swift) no-passages.swift ../PianoTraining/{Music,Evenness,Push,Kept,Day,Shade,Expression,ChordTypes,ChordOrder,Bank,Technique,Leaps,TechniqueForms,Rhythm,Harmony,OwnChords,Accompaniment,Voicing,Quiz,Swing,Finding,Theory,TheoryOrder,KeyOrder,Harmonising,Solo,SoloSong,Ideas,SameTune,Song,Sheet,SheetSigns,Engraver,Lead,Transposing,Sparing}.swift; check-chords
+//   swiftc -swift-version 5 -o check-chords check-chords.swift(as main.swift) no-passages.swift ../PianoTraining/{Music,Performing,Evenness,Push,Kept,Day,Shade,Expression,ChordTypes,ChordOrder,Bank,Technique,Leaps,TechniqueForms,Rhythm,Harmony,OwnChords,Accompaniment,Voicing,Quiz,Theory,TheoryOrder,KeyOrder,Harmonising,Solo,Sheet,Engraver,Lead,Swing,Finding,SoloSong,Ideas,SameTune,Song,SheetSigns,Transposing,Sparing,Scale,Library,Recall,Shift,SkillMap,Course,Statistics,EarRows,Areas,FirstSteps,Pieces,Placement,NoteLog,Notices,OwnVerdict,Repertoire,Practice,Books,WorkTime,Figures,OwnPlaying,Slips}.swift; check-chords
 import Foundation
 import os
 

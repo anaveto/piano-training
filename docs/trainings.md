@@ -1,6 +1,6 @@
 # The trainings in detail
 
-[README](../README.md) names the fifteen trainings in short. This page says what each of them holds.
+[README](../README.md) names the sixteen trainings in short. This page says what each of them holds.
 
 - Every training has an automatic mode, in which the app chooses what comes next and how hard it is, and the choice by hand: with "Automatic" off, everything on the training's first page can be set.
 - The info button on a first page says what the training is good for. The info button of an exercise says what is asked.
@@ -91,6 +91,7 @@ Single notes and the other questions take turns. With "Automatic" off, one of th
 - **Order of the notes.** First C4 to G4 on the white keys, then the rest of the octave and its black keys. The octave below comes next, with D5 and E5 among it, then the rest of the octave above. The far octaves come last.
 - **Rows** of three and more notes come from tunes as soon as five notes are known. The app moves a tune so that all its notes are known ones. Rows of two are made up. The steps that tunes take most often come most often.
 - **Several notes at once** wait until their parts are known: a row of thirds waits for its notes and for the third as an interval. A setting leaves these questions out.
+- **Chords of tunes known by ear** says how much of the chords in 911 tunes stands in the progressions that the player knows by ear, by root and third.
 - **Bars of real pieces** need the [extracts of Sight reading](music-files.md). 85% of the notes are enough, in any rhythm. Without the extracts there are none, and the other questions with several notes are made up.
 
 ### Playing by ear
@@ -173,7 +174,7 @@ The questions come in the order in which music needs them most often. The first 
 Exercises for the hands, in every key. [How it judges](how-it-judges.md#scales-and-exercises) is stricter than elsewhere.
 
 - **What is played:** scales, modes, pentatonics, arpeggios, seventh and ninth chords.
-- **In which form:** five fingers in one place, runs, chords, broken chords, octaves, thirds, fourths, sixths, trills, turns, one key with changing fingers, tremolo, locked hands. Chords also without their middle note, broken against the direction, or in two parts one after the other.
+- **In which form:** five fingers in one place, runs, chords, broken chords, octaves, octaves with held notes inside, thirds, fourths, sixths, trills, turns, one key with changing fingers, tremolo, locked hands. Chords also without their middle note, broken against the direction, or in two parts one after the other.
 - **Fingers:** the first 30 patterns of Hanon and patterns of one's own; the thumb passing under each finger; trills with each pair of fingers; one finger that holds its key while the others play.
 - **Voices and pedal:** the highest or the lowest note of each chord louder than the rest; the right pedal over chord changes, judged by when it comes up.
 - **Left hand:** patterns over chord changes, from Alberti bass to stride and walking bass.
@@ -226,13 +227,29 @@ The player's own music.
 - **Bars as an exercise:** chosen bars become an exercise in all 15 keys, slow at first and faster with each good round. Once they are known in their own key, they also come by heart: more of the notes are hidden each time, until all are.
 - **Theme in both hands:** the theme of a passage can become an exercise for both hands, one or two octaves apart.
 
+### Performing
+
+A piece once, from beginning to end, as before listeners.
+
+- **Cold start:** the home page names the piece in work until the first key of the day. One tap opens it, and the first key begins the only take: no count-in, metronome, colors, cursor or percentages, and the pedals only sound. Another piece, only a part of it, or playing by heart can be chosen before that.
+- **Afterwards:** one line, such as "To the end. One stop in bar 23, 3 seconds, then on.", the recording, and the bars of the slip, to be practised at once or put into Automatic practice. A later take on the same day is offered. The page of the piece shows the takes over the days, the cold ones and the later ones.
+- **Eight steps,** each opened by the one before it, or taken by hand at any time:
+  1. One take: a short piece of 8 to 16 bars, well below the level that is read.
+  2. Cold: the piece in work, first thing that day.
+  3. Going on: the page goes dark for five seconds, or somebody coughs.
+  4. Starting anywhere: the app names four of about six places in the piece, such as a double bar, another key or a phrase. The places can be changed.
+  5. By heart, cold: a finished piece before it is practised that day, on three days. The one that Repertoire asks for comes first; its pauses grow.
+  6. Several in a row: two pieces, later four or more, with the pauses.
+  7. Listeners: the same programme with the applause and the coughs of a hall, then for a camera, then for one person.
+  8. A recital: 15 minutes or more by heart, for people.
+
 ### Great performances
 
 Pianists play a piece, and the player plays after them. There is no mark and no score to reach.
 
 - **What there is:** pieces with a score, and jazz and pop recordings without one, each from easy to hard.
 - **The way:** the player's own playing first, then one pianist after the other in the video, each with a playing after it, and the own way again at the end. Then comes the next harder piece.
-- **Side by side:** the app finds the passage that was played and shows time and loudness of both over the bars. It names at most eight places that differ more than two pianists usually do there. Each can be heard from both, one after the other, on the same piano sound, or in the video.
+- **Side by side:** the app finds the passage that was played and shows time and loudness of both over the bars. It names at most eight places, those that differ most, and only where the difference is larger than what writing down a recording gets wrong. Each can be heard from both, one after the other, on the same piano sound, or in the video.
 - **Without a score** the recording takes its place: a passage is learned from it note for note, and places are named by the time in it.
 - **A recording of your own choice:** a sound file or a film, or music in the room through the iPad's microphone. The app writes down its notes on the iPad and does not keep the sound. The recording stands beside the pianists of its piece, or on its own under My recordings. One piano alone is what the app can write down; from far away or with noise more notes are missed.
 

@@ -28,6 +28,8 @@ struct Tune: Decodable {
 
     let id: String, title: String, by: String, year: String?, styles: [String], from: String, minor: Bool, extracts: [Extract]
     let song: Song?
+    /// It is played even and swung, as ballads are: both are right (tools/sight-reading/swing.py).
+    let either: Bool?
 
     var isSwung: Bool { extracts.contains { $0.swing?.contains { $0[1] > 0 } == true } }
     /// Two eighths are a beat of it.
@@ -38,6 +40,7 @@ struct Tune: Decodable {
         let swing = swings.map { $0 ? [[0, 8]] : [] } ?? own.swing ?? [], time = Sheet.Time(beats: own.time[0], unit: own.time[1])
         var plain = Sheet()
         (plain.title, plain.composer, plain.tempo, plain.isMinor) = (title, by, tempo, minor)
+        if either == true, swings == nil, swing.isEmpty, time.unit < 8 { plain.either = true }
         plain.bars = own.bars.enumerated().map { index, bar in
             let events = bar.n.map { n in
                 Sheet.Event(pitches: n[0] < 0 ? [] : [Sheet.Pitch(step: n[0], alter: n[1], isTied: n[6] == 1)], length: Sheet.Length(type: n[2], dots: n[3], actual: n[4], normal: n[5]))
@@ -280,21 +283,15 @@ struct Leads: Codable, Equatable {
     var tempo = 80
     /// Which accompaniment that was taken from a piece the left hand plays in "Tune and chords".
     var accompaniment: String?
-    var listens = false
     /// The app plays the tune that is accompanied.
     var tune = true
-    /// The app plays the bass where the voicing has none; the octave of a chord has to be right, too; milliseconds that are still green.
-    var bass = true
-    var exact = false
+    /// Milliseconds off the beat that are still green.
     var timing = 120
-    var judgeLength = true
     /// The automatic mode: only the chosen ways and keys; quarter notes a minute at the very start and at the most, and per cent by which that changes.
     var chosen = false
     var first = 60
     var most = 160
     var step = 5
-    /// What is new comes with all its notes written down, until it was right once.
-    var showsNew = false
 
     func isSwung(_ tune: Tune) -> Bool { swings[tune.id] ?? tune.isSwung }
     mutating func turnSwing(of tune: Tune) { swings[tune.id] = isSwung(tune) == tune.isSwung ? !tune.isSwung : nil }
@@ -304,7 +301,7 @@ struct Leads: Codable, Equatable {
         var all: [(level: Double, item: String)] = []
         let hasSongs = !LeadBook.isThere || !LeadBook.shared.takes(self, whole: true).isEmpty
         for way in LeadWay.allCases where (!chosen || ways.isEmpty || ways.contains(way)) && (hasSongs || !way.isWhole) {
-            for sharps in chosen && !keys.isEmpty ? keys.sorted() : Array(-7...7) { all.append((way.level + 0.35 * MusicKey(rawValue: sharps + 7).place, "\(way.rawValue):\(sharps)")) }
+            for sharps in chosen && !keys.isEmpty ? keys.sorted() : Array(-7...7) { all.append((way.level + 0.35 * MusicKey.place(signs: sharps), "\(way.rawValue):\(sharps)")) }
         }
         return all.sorted { ($0.level, $0.item) < ($1.level, $1.item) }.map(\.item)
     }
@@ -339,6 +336,8 @@ struct Under { let from: Int, to: Int, bass: Int, others: Set<Int>, top: Int }
 struct LeadExercise {
     let tune: Tune, way: LeadWay, key: MusicKey
     let sheet: Sheet
+    /// Even and swung eighths are both right.
+    var isEither: Bool { sheet.either == true }
     let symbols: [(tick: Int, name: String, form: String)], tensions: [(tick: Int, keys: Set<Int>)]
     /// What the app plays: the tune where the user accompanies it, and the bass where the voicing has none.
     let line: [(key: Int, start: Int, end: Int)], bass: [(key: Int, start: Int, end: Int)]

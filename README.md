@@ -2,11 +2,11 @@
 
 Piano Training is an iPad app for people who learn or play the piano. The iPad is connected to a digital piano. The app shows or plays something, you play it, and the app shows which notes were right and what was wrong with the others.
 
-Its fifteen trainings go from the names of the keys to difficult bars of your own pieces.
+Its sixteen trainings go from the names of the keys to a recital.
 
 ![The home page: a large button "Automatic practice", below it the fifteen trainings and Repertoire on six cards, Reading, Listening, Theory, Technique, Making music and Pieces, and at the bottom the practice time of today and of the past seven days](docs/pictures/home.png)
 
-This page describes version 35 (December 2026). The practice times and results in the pictures are made up.
+This page describes version 35.1 (December 2026). The practice times and results in the pictures are made up.
 
 ## What you need
 
@@ -49,6 +49,7 @@ This page describes version 35 (December 2026). The practice times and results i
 **Pieces**
 
 - **Learn a piece.** Your own music, from a MusicXML file, a photo ([one more step](#build)) or notes that you enter. You learn it step by step, and bars that go wrong become exercises.
+- **Performing.** A piece, once to the end, as before listeners, first thing each day.
 
 | ![Sight reading: a line of music with green and yellow notes and small signs beside the yellow ones, the next lines below, and at the bottom the result, 93% right](docs/pictures/sight-reading.png) | ![Scales and exercises: a scale in G major with green and yellow notes and small arrows, the next scales below, and at the bottom the result, 77% right, with what was uneven](docs/pictures/technique.png) |
 | --- | --- |
@@ -60,11 +61,11 @@ This page describes version 35 (December 2026). The practice times and results i
 
 After one tap the app leads you through the trainings.
 
-- The first time, a training begins with a short check-up.
+- Each training begins with a short check-up.
 - Your weakest area comes first, for a few minutes, then the next.
 - A new exercise begins with an ungraded practice round.
 - Scales and exercises, rhythms and your pieces have to be perfect before they get faster. Elsewhere the difficulty changes so that you get 80 to 90% right.
-- A pedal or a button on the screen starts and pauses.
+- A pedal or button starts and pauses.
 
 | ![Notes and chords by ear: four chords on a staff, named I, V, vi, IV, and below them the word Correct](docs/pictures/question.png) | ![Statistics: a bar chart of the practice time of seven days in the colors of the trainings, and below it the total time, the days with practice and the days in a row](docs/pictures/statistics.png) |
 | --- | --- |
@@ -125,16 +126,21 @@ The music for Sight reading and Lead sheets and the files of Repertoire are not 
 
 ## Credits and licenses
 
+**This project is in the public domain** ([LICENSE](LICENSE)). Anyone may use, change, share and sell it, for any purpose, without asking and without naming anyone.
+
+What others made keeps its own license and is named here. An app that is built with the photo reader may be passed on only as AGPL-3.0 asks, with its source; without the photo reader that does not apply.
+
 In this repository or in the app that it builds:
 
 - Voice (the singer of a song): [VocalSet](https://zenodo.org/records/1442513) by Julia Wilkins, Prem Seetharaman, Alison Wahl and Bryan Pardo, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); changed: three long tones of one singer moved to a note every three half steps, and looped (`tools/make-voice.py`).
 - Piano: [Salamander Grand Piano V3](https://archive.org/details/SalamanderGrandPianoV3) by Alexander Holm, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/); one velocity layer, cut and levelled.
 - Metronome (`Tick.wav`, `Tock.wav`, `Between.wav`): cut from [Sound Classic Metronome 96](https://commons.wikimedia.org/wiki/File:Sound_Classic_Metronome_96.ogg) by Olga Ernst, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/); the three files are under the same license.
+- Applause and coughs (`Applause.m4a`, `Cough1.m4a`, `Cough2.m4a`): cut from recordings by [Amada44](https://commons.wikimedia.org/wiki/File:Sound_Effects_-_Applause_after_a_concert.ogg) (CC0), [stilgar](https://commons.wikimedia.org/wiki/File:Man_coughing.ogg) (public domain) and [Ashe Kirk](https://commons.wikimedia.org/wiki/File:Woman_coughing_three_times.wav) (CC0).
 - Sheet music: [Verovio](https://github.com/rism-digital/verovio) by RISM Digital Center, LGPL-3.0. The app links it as a static library; with this repository and `tools/verovio/make.sh` you can build the app with another version of it.
 - Photo reader: uses homr (https://github.com/liebharc/homr), licensed under AGPL-3.0, through its Rust port [homr-rs](https://github.com/pzfreo/homr-rs), AGPL-3.0; its models are under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). `tools/photo-reader` is under AGPL-3.0 too.
 - Music font: Bravura by Steinberg, SIL Open Font License (`PianoTraining/Bravura-OFL.txt`).
 - Type on printed pages: Libre Bodoni, SIL Open Font License (`PianoTraining/LibreBodoni-OFL.txt`).
-- Voicings (`PianoTraining/Voicing.swift`): after the voicing dictionary of [tonal](https://github.com/tonaljs/tonal), MIT.
+- Voicings (`PianoTraining/Voicing.swift`): after the voicing dictionary of [tonal](https://github.com/tonaljs/tonal) by Felix Roos, MIT (`PianoTraining/Voicing-MIT.txt`).
 - Frequencies of chords (`PianoTraining/ChordOrder.swift`) and progressions (`PianoTraining/Harmony.swift`), counted from:
   - [Chordonomicon](https://huggingface.co/datasets/Musictheory94/Chordonomicon) (arXiv 2410.22046), CC BY-NC 4.0
   - the Real Book statistics of [ChoCo](https://github.com/smashub/choco)

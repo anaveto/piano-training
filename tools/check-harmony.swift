@@ -1,7 +1,7 @@
 // Progressions: every one with every voicing in every key has notes of its chords, in reach of the hands and near to each other; engraved,
 // and played exactly, each one is right.
 //   swiftc -O -swift-version 5 -I ../Verovio/include -L ../Verovio/macosx -o check-harmony check-harmony.swift(as main.swift) player.swift
-//   no-passages.swift ../PianoTraining/{Harmony,Voicing,Quiz,Finding,Theory,TheoryOrder,KeyOrder,Harmonising,Solo,SoloSong,Ideas,SameTune,Song,Sheet,SheetSigns,Signs,SheetEdit,SheetNotation,TechniqueNotation,Engraver,Passage,Swing,Expression,Bank,Music,Evenness,Push,Kept,Day,Shade,ChordTypes,ChordOrder,Technique,Leaps,TechniqueForms,Rhythm,Lead,Transposing,Sparing,OwnVerdict}.swift; check-harmony PART PARTS
+//   no-passages.swift ../PianoTraining/{Harmony,Voicing,Quiz,Theory,TheoryOrder,KeyOrder,Harmonising,Solo,Sheet,SheetNotation,TechniqueNotation,Engraver,Passage,Swing,Expression,Bank,Music,Performing,Evenness,Push,Kept,Day,Shade,ChordTypes,ChordOrder,Technique,Leaps,TechniqueForms,Rhythm,Lead,Finding,SoloSong,Ideas,SameTune,Song,SheetSigns,Signs,SheetEdit,Transposing,Sparing,OwnVerdict,Accompaniment,Ticks,NoteLog,Statistics,Scale,OwnChords,Notices,Library,Recall,Shift,SkillMap,Course,EarRows,Areas,FirstSteps,Pieces,Placement,Repertoire,Practice,Books,WorkTime,Figures,OwnPlaying,Slips,Returning}.swift; check-harmony PART PARTS
 // beside a folder `data`, see Engraver.swift.
 import Foundation
 import os
@@ -76,7 +76,7 @@ for progression in Progression.all {
     }
 }
 if part == 0 {
-    print("\(count) exercises, \(Progression.all.count) progressions, \(Harmony().items.count) items")
+    print("\(count) exercises, \(Progression.all.count) progressions, \(Harmony().items().count) items")
     print("forms: " + shown.filter { !$0.hasPrefix("upper") }.sorted().joined(separator: ", ") + "; upper, " + shown.filter { $0.hasPrefix("upper") }.sorted().prefix(6).joined(separator: ", "))
     for voicing in Voicing.allCases {
         let own = moves[voicing]!.sorted(), wide = widest[voicing]!
@@ -96,7 +96,7 @@ if part == 0 {
             if order == .fourths, keys.prefix(2).map(\.sharps) != (own.isMinor ? [-3, -4] : [0, -1]) { fail("\(own.title) by hand begins in \(keys[0].name)") }
         }
     }
-    print(Harmony().items.prefix(40).map { Harmony.name($0)! }.joined(separator: "; "))
+    print(Harmony().items().prefix(40).map { Harmony.name($0)! }.joined(separator: "; "))
 }
 
 /// `more`: a further key with the first note from this tick on.
@@ -119,7 +119,7 @@ MainActor.assumeIsolated {
     let engraver = Engraver(fonts: URL(fileURLWithPath: "data"))!
     var settings = Settings(), played = 0, added = 0
     settings.judgeRests = false
-    let all = Harmony().items.enumerated().filter { $0.offset % parts == part }.map(\.element)
+    let all = Harmony().items().enumerated().filter { $0.offset % parts == part }.map(\.element)
     for (index, item) in all.enumerated() {
         let (progression, voicing) = Harmony.split(item)!, pattern = Harmony.Pattern.allCases[index % 4]
         do {

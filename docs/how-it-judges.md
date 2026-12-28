@@ -44,7 +44,7 @@ Signs and colors can be switched off.
 
 ## Swing
 
-Music that is marked "swing" is judged as swung, in Sight reading, Learn a piece and Lead sheets. Many lead sheets of jazz standards have no mark. There the style of the tune decides: swing, up-tempo and jazz waltz are swung; ballads, bossa nova, Latin, funk and tunes in even eighths are not. A mark in the score comes first, and "Swing" beside each tune turns it on or off.
+Music that is marked "swing" is judged as swung, in Sight reading, Learn a piece and Lead sheets. Many lead sheets of jazz standards have no mark. There the style of the tune decides: swing, up-tempo and jazz waltz are swung; bossa nova, Latin, funk and tunes in even eighths are not. Ballads and some other tunes are played both ways: there even and swung eighths are both green. A mark in the score comes first, and "Swing" beside each tune, and at each piece in Pieces, turns it on or off.
 
 - How much is expected follows the tempo: 2 to 1 up to 100 beats a minute, 61 to 39 at 180, nearly even at 300.
 - In slow swing even eighths are yellow. Above 140 beats a minute even and swung ones are both green, because jazz pianists play so near to even there that no limit tells them apart.
@@ -58,6 +58,7 @@ Each stroke is judged by its exact moment and against those around it. The app s
 - Each note is compared with its neighbors. A note that is early, late, too loud or too soft is marked.
 - After each exercise the app names what was uneven, such as "4th of 4 early by 18 ms" or "2 beats uneven", and where the notes were on the metronome as a whole.
 - One beat that is slightly uneven counts as a mistake.
+- Where one finger holds a key while the others play, the held notes also count by themselves: if they are let go too early, the exercise is not perfect, however good the rest is.
 
 ### Faster when perfect
 
@@ -87,6 +88,18 @@ These cost nothing: a gray note, played or not; a bass note or a note of the cho
 In Notes and chords by ear, Playing by ear, Chord notation and Keys, intervals, analysis an answer is right or not. A single note by ear has to be found in its own octave. In the other questions by ear and in Keys, intervals, analysis any octave is right, unless the setting asks for the right one; a note that is read from the staff has to be played where it is written. In Chord notation a chord can be played with one hand or with both, in any position, unless the symbol names the lowest note. The app shows which kinds go wrong most often.
 
 A whole tune by ear counts as right when it can be recognised and no part of it is missing. A changed note, another rhythm, another tempo or another way to play the chords is no mistake.
+
+## Performing
+
+A take is compared with the page as a whole after it is over. There is no beat. What is said of it comes in this order:
+
+1. **Whether the end was reached.**
+2. **Stops:** more than 2 seconds longer than the music asks for. At a fermata, a rest and the end of a section it is 5 seconds.
+3. **What came after a slip:** on with the next note, farther on, or back. From three chords on that come again or are left out it counts as going back or leaving out. A repeat may be played or not.
+4. **How many of the notes came.** 90 of 100 are good.
+5. **Whether the tempo held.** Playing slower is no mistake.
+
+The app says it in words, without a grade, and it changes nothing in the other trainings. How well this works was measured with made-up playings of real pieces (`tools/check-perform.swift`).
 
 ## Your own verdict first
 

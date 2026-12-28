@@ -94,6 +94,15 @@ func expect(_ name: String, _ isRight: Bool, _ more: String = "") { print(isRigh
     var settings = Settings(); settings.technique.pieces = false
     let switched = course(settings), none = turns(switched, 6, clean: 0.7)
     expect("none when it is switched off", none.count == 6 && !none.contains { $0.isPiece })
+    // One key that goes is enough, and the piece stands in it where there is one.
+    (Speeds.shared, day) = (Speeds(isKept: false), day + 1); Speeds.shared.today = { day }
+    var few = Settings(); few.technique.keysADay = 1
+    let single = course(few), one = turns(single, 6, clean: 0.6), played = one.first { $0.isPiece }.map(\.name)
+    expect("after an exercise in one key", played.map { single.fast($0).count == 1 } ?? false, "\(one.map(\.name))")
+    if let played, let key = single.fast(played).first {
+        let there = Figures.book.all(Figures.name(played)!).contains { $0.key == key }, keys = (0..<20).compactMap { _ in Figures.row(played, 3, in: [key])?.key }
+        expect("in \(key.name), where there is such a piece", !there || keys.allSatisfy { $0 == key })
+    }
     day += 1
     let focused = course(); focused.focus(on: other)
     let own = turns(focused, 2, clean: 0.7)

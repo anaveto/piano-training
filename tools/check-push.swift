@@ -334,7 +334,7 @@ struct Day { var plays: [(key: Int, tempo: Int)] = [], texts: [String] = [], cli
     func turn(_ slips: Set<Int>) {
         var climb = goal.climb("a", [7], start: 60, most: 80, push)!, count = 0
         while !climb.isOver { let tempo = climb.tempo, isClean = !slips.contains(count); count += 1; _ = climb.count(isClean ? .clean : .mistake, push); _ = goal.keep(climb, of: "a", clean: isClean ? (7, tempo) : nil) }
-        goal.settle("a", [7], goal: 79, days: 3, gaps: (2, 2, 32), stuck: (5, 1)); now += 1
+        goal.settle("a", [7], goal: 79, days: 3, gaps: (2, { days, _ in 2 * days }), stuck: (5, 1)); now += 1
     }
     turn([]); turn([1]); let half = goal.records["a"]!; turn([]); turn([])
     say(half.atGoal == 1 && !half.isDone && goal.last["a:7"]!.tempo == 80 && goal.records["a"]!.atGoal == 3 && goal.records["a"]!.isDone, "a day with a slip is none of the three at the goal")

@@ -120,6 +120,10 @@ struct WorkPage: ViewModifier {
 
     func body(content: Content) -> some View {
         content
+            .safeAreaInset(edge: .top, spacing: 0) {
+                // Its place stays at the end, when there is nothing to do any more: the music does not move. A question says by itself what to do.
+                if settings.showsTask, !repeats, !(engine is any Asking) { ZStack { TaskLine(guide: engine.guide(settings)) }.padding(.horizontal, 20).frame(maxWidth: .infinity, minHeight: 40, maxHeight: 40).background(Color.paper) }
+            }
             .environment(\.sign, sign)
             .overlay {
                 if midi.connected == nil { Text("Keyboard disconnected").font(.title).padding(24).background(.regularMaterial, in: .capsule) }
@@ -322,6 +326,8 @@ struct PedalRows: View {
                     }
                     Button("A key of the piano…") { listen(act) }.disabled(midi.connected == nil)
                 }
+                // The app's own switch would stand there as grey rows that cannot be chosen.
+                .toggleStyle(.automatic)
             }
         }
         .padding(.vertical, 6)

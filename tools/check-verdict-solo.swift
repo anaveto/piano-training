@@ -105,10 +105,11 @@ func played(_ own: SoloExercise, _ way: Play) -> (hits: [Strike], wrong: Set<Int
     var settings: Settings
     /// How the exercise is played that is counted off next.
     var way = Play.exact
-    /// Of the last one: when its first bar began, the keys, the chords with a wrong one.
-    private(set) var begin = 0.0
+    /// Of the last one: when its first bar began, the beats counted before something sounded, the keys, the chords with a wrong one.
+    private(set) var begin = 0.0, counted = 0
     private(set) var last: (hits: [Strike], wrong: Set<Int>) = ([], [])
-    private(set) var begun = 0
+    /// How many were counted off, and how many of them were begun.
+    private(set) var counts = 0, begun = 0
     private var queue: [(time: Double, key: Int, down: Bool)] = []
     private var isRunning = true
     /// Looked at after every moment.
@@ -123,6 +124,14 @@ func played(_ own: SoloExercise, _ way: Play) -> (hits: [Strike], wrong: Set<Int
 
     func start() { trainer.start(settings, waiting: false) }
     func leave() { trainer.verdict.drop(); trainer.stop(); queue = [] }
+    /// Every key goes up in a pause.
+    func pause() {
+        for key in Set(queue.filter { !$0.down }.map(\.key)) { trainer.key(key, false, at: Clock.now) }
+        trainer.toggle()
+        queue = []
+    }
+    /// It is played, or counted off after the last one.
+    var goes: Bool { trainer.phase == .playing || trainer.phase == .said && !trainer.verdict.isOpen }
 
     /// Until everything whose time has come has run, and what runs waits for its next moment.
     private func rest() async {
@@ -141,12 +150,16 @@ func played(_ own: SoloExercise, _ way: Play) -> (hits: [Strike], wrong: Set<Int
             if trainer.verdict.isOpen { runs ? trainer.verdict.resume() : trainer.verdict.hold() } else if runs { start() } else if trainer.phase == .playing || trainer.phase == .said { trainer.toggle() }
             await rest()
         }
-        if player.performed.count > begun, trainer.phase == .playing, let own = trainer.exercise {
-            begun = player.performed.count
+        if player.performed.count > counts {
+            counts = player.performed.count
+            counted = Int(((player.performed.last!.at! - Clock.now - (trainer.phase == .playing ? settings.countWait : 0.1)) * Double(trainer.tempo) / 60).rounded())
+        }
+        if counts > begun, trainer.phase == .playing, let own = trainer.exercise {
+            begun = counts
             func seconds(_ beat: Double) -> Double { (own.isSwung ? SoloExercise.swung(beat, settings.solo.swing) : beat) * 60 / Double(trainer.tempo) }
-            begin = Clock.now + 0.4 - seconds(-own.lead)
+            begin = player.performed.last!.at! - seconds(trainer.from)
             last = played(own, way)
-            queue = last.hits.flatMap { [(begin + seconds($0.beat), $0.key, true), (begin + seconds($0.end!), $0.key, false)] }.sorted { ($0.0, $0.2 ? 1 : 0) < ($1.0, $1.2 ? 1 : 0) }
+            queue = last.hits.filter { $0.beat > trainer.from - 0.25 }.flatMap { [(begin + seconds($0.beat), $0.key, true), (begin + seconds($0.end!), $0.key, false)] }.sorted { ($0.0, $0.2 ? 1 : 0) < ($1.0, $1.2 ? 1 : 0) }
         }
         watch()
     }
@@ -224,7 +237,8 @@ func files(_ folder: URL) -> [String] { ((try? FileManager.default.contentsOfDir
                 for way in [Play.exact, .wrong(3), .wrong(30), .nothing, .little, .exact] {
                     page.way = way
                     await page.next()
-                    guard page.trainer.phase == .playing else { break }
+                    guard page.goes else { break }
+                    await page.go { page.trainer.phase == .playing }
                     await page.go { page.trainer.phase != .playing }
                     print("\(name): \(page.trainer.exercise.map { "\($0.progression.id) \($0.way) \($0.key.name)" } ?? "none") at \(page.trainer.tempo), \(page.trainer.points) of \(page.trainer.count), \(page.trainer.report ?? "")")
                 }
@@ -247,7 +261,7 @@ func files(_ folder: URL) -> [String] { ((try? FileManager.default.contentsOfDir
     settings.placeShare = 95
     let page = Page(settings), trainer = page.trainer, own = trainer.verdict
     let name = "\(isCheckUp ? "check-up" : isAutomatic ? "automatic" : "chosen"), \(way?.name ?? "all")\(line ? "" : " without a line") at \(tempo)"
-    var odd: [String] = [], told: [String] = [], asked = 0, met: Set<SoloWay> = []
+    var odd: [String] = [], told: [String] = [], asked = 0, met: Set<SoloWay> = [], key: MusicKey?
     var before = (report: trainer.report, count: trainer.count, tempo: trainer.tempo, lines: 0)
     func remember() { before = (trainer.report, trainer.count, trainer.tempo, Log.lines.count) }
     func same(_ when: String) {
@@ -262,11 +276,14 @@ func files(_ folder: URL) -> [String] { ((try? FileManager.default.contentsOfDir
     for (turn, play) in [Play.exact, .wrong(3), .wrong(40), .nothing, .wrong(2), .little, .wrong(40), .exact].enumerated() {
         page.way = play
         await page.next()
-        guard trainer.phase == .playing, let exercise = trainer.exercise else { told.append("over"); break }
+        guard trainer.phase != .stopped, let exercise = trainer.exercise else { told.append("over"); break }
         met.insert(exercise.way)
-        if abs(page.begin - Clock.now - 0.4 + (exercise.isSwung ? SoloExercise.swung(-exercise.lead, settings.solo.swing) : -exercise.lead) * 60 / Double(trainer.tempo)) > 0.001 || exercise.lead < 4 { odd.append("counted off for \(page.begin - Clock.now) s") }
+        let wanted = turn > 0 ? settings.beats(isSame: exercise.key.sharps == key?.sharps, bar: 4) : line && exercise.lead > 4 ? 0 : settings.countdown
+        if page.counted != wanted { odd.append("\(page.counted) beats counted, not \(wanted)") }
+        key = exercise.key
         remember()
         page.watch = { if trainer.phase == .playing, own.isOpen { odd.append("asked while it is played") }; if trainer.phase == .playing { same("while it is played") } }
+        await page.go { trainer.phase == .playing }
         await page.go { trainer.phase != .playing }
         page.watch = {}
         if case .nothing = play { if own.isOpen { odd.append("nothing played, and asked") }; told.append("nothing: \(trainer.report ?? "")"); continue }
@@ -347,15 +364,15 @@ func files(_ folder: URL) -> [String] { ((try? FileManager.default.contentsOfDir
         page.leave()
         expect("\(name), left before the verdict: it counts, once", reports() == 1 && trainer.count > 0 && trainer.phase == .stopped && !trainer.verdict.isOpen)
         page.start(); await page.next()
-        expect("\(name), opened again: the next one, and not that one once more", trainer.phase == .playing && (now() != first) && reports() == 1)
+        expect("\(name), opened again: the next one, and not that one once more", page.goes && (now() != first) && reports() == 1)
         await page.go { trainer.verdict.isOpen }
         trainer.verdict.act(.right)
         page.leave(); page.start(); await page.next()
-        expect("\(name), left after the verdict: it counted once, the next one comes", reports() == 2 && trainer.phase == .playing)
+        expect("\(name), left after the verdict: it counted once, the next one comes", reports() == 2 && page.goes)
         await page.go { trainer.verdict.isOpen }
         // As the page does where a setting changes.
         trainer.verdict.drop(); page.start(); await page.next()
-        expect("\(name), a setting changes before the verdict: it counts, the next one comes", reports() == 3 && trainer.phase == .playing && !trainer.verdict.isOpen)
+        expect("\(name), a setting changes before the verdict: it counts, the next one comes", reports() == 3 && page.goes)
         await page.go(2)
         let playing = now(), count = trainer.count
         page.leave(); page.start(); await page.next()
@@ -391,6 +408,38 @@ func files(_ folder: URL) -> [String] { ((try? FileManager.default.contentsOfDir
     page.leave()
 }
 
+/// A pause anywhere: it goes on with the bar in which it came, counted off, and what was played before that bar counts once, as without a pause.
+@MainActor func pausing() async {
+    UserDefaults.standard.register(defaults: ["checkUp": false])
+    var odd: [String] = [], count = 0, whole = ""
+    for (way, line) in [(SoloWay.tones, true), (.scale, false), (.guide, true), (.fours, false)] {
+        for pauses in [[], [0.3], [5.2], [2, 9.7, 10.1], [7.9, 14, 14.6, 23.3]] {
+            Check.dice = 7
+            let page = Page(setting(way, isAutomatic: false, tempo: 120, line: line, asks: false)), trainer = page.trainer
+            page.start()
+            await page.go(0)
+            for at in pauses {
+                let exercise = trainer.exercise!
+                guard exercise.first + at < exercise.beats - 1 else { continue }
+                await page.go { trainer.beat >= exercise.first + at }
+                let bar = 4 * (trainer.beat / 4).rounded(.down), begun = page.begun
+                page.pause()
+                await page.go(5)
+                if trainer.from != bar || trainer.phase != .ready || page.begun != begun { odd.append("\(way), paused at \(at): goes on at \(trainer.from), \(trainer.phase)") }
+                page.start()
+                await page.go(0)
+                if trainer.exercise?.key != exercise.key || page.counted != (bar == exercise.first && bar < 0 ? 0 : 4) { odd.append("\(way), after the pause at \(at): \(page.counted) beats counted") }
+                count += 1
+            }
+            await page.go { trainer.phase != .playing }
+            let own = "\(trainer.points.rounded()) of \(trainer.count), \(trainer.report ?? "")"
+            if pauses.isEmpty { whole = own } else if own != whole { odd.append("\(way), \(pauses): \(own), without a pause \(whole)") }
+            page.leave()
+        }
+    }
+    expect("\(count) pauses: each goes on with its bar, counted off, and the result is that without a pause\(odd.isEmpty ? "" : ": \(odd)")", odd.isEmpty)
+}
+
 /// "I can't play this".
 @MainActor func passing() async {
     UserDefaults.standard.register(defaults: ["checkUp": true])
@@ -400,7 +449,7 @@ func files(_ folder: URL) -> [String] { ((try? FileManager.default.contentsOfDir
     let first = trainer.exercise.map { "\($0.progression.id) \($0.way) \($0.key)" }, begun = page.begun
     trainer.pass()
     await page.go(0)
-    expect("check-up, passed: at once the next one, without a verdict", !trainer.verdict.isOpen && trainer.phase == .playing && page.begun == begun + 1 && trainer.exercise.map { "\($0.progression.id) \($0.way) \($0.key)" } != first && trainer.count == 0)
+    expect("check-up, passed: at once the next one, without a verdict", page.goes && page.begun == begun + 1 && trainer.exercise.map { "\($0.progression.id) \($0.way) \($0.key)" } != first && trainer.count == 0)
     page.leave()
     UserDefaults.standard.register(defaults: ["checkUp": false])
 }
@@ -421,20 +470,21 @@ func files(_ folder: URL) -> [String] { ((try? FileManager.default.contentsOfDir
                 await page.go(5)
                 for id in ["one", "two"] { notices.add(.init(id: id, text: id)) }
                 for id in ["one", "two"] {
+                    await page.go { trainer.phase == .playing }
+                    let begun = page.counts
                     await page.go { if notices.open != nil, trainer.phase == .playing { odd.append("in the middle") }; return trainer.phase != .playing }
                     if asks { trainer.verdict.act(.right); if notices.open != nil { odd.append("beside the verdict") }; trainer.verdict.act(.confirm) }
-                    let begun = page.begun
                     await page.go { notices.open != nil }
                     if notices.open?.id != id { odd.append("\(notices.open?.id ?? "none"), not \(id)") }
                     if holds {
                         await page.go(60)
-                        if page.begun != begun || trainer.phase != .ready || trainer.verdict.isOpen { odd.append("does not wait: \(trainer.phase)") }
+                        if page.counts != begun || trainer.phase != .ready || trainer.verdict.isOpen { odd.append("does not wait: \(trainer.phase)") }
                         _ = notices.act(.confirm)
                         await page.go(0)
                         if notices.open != nil { odd.append("the next one at the same place") }
                     } else { notices.dismiss() }
-                    if page.begun != begun + 1 || trainer.phase != .playing { odd.append("counted off \(page.begun - begun) times, \(trainer.phase)") }
-                    if let own = trainer.exercise, page.begin - Clock.now < 0.39 + own.lead * 60 / Double(trainer.tempo) { odd.append("counted off for \(page.begin - Clock.now) s") }
+                    if page.counts != begun + 1 || !page.goes { odd.append("counted off \(page.counts - begun) times, \(trainer.phase)") }
+                    if let own = trainer.exercise, page.counted < (own.first < 0 && holds ? 0 : 4) { odd.append("\(page.counted) beats counted") }
                 }
                 page.leave(); notices.dismiss(); _ = notices.gap(breakAfter: 0)
                 expect("\(holds ? "pop-ups" : "notices") \(asks ? "after the verdict" : "without the verdict") at \(tempo): one before each count-off, which comes whole and once\(odd.isEmpty ? "" : ": \(Set(odd).sorted())")", odd.isEmpty)
@@ -477,7 +527,7 @@ let part = CommandLine.arguments.count > 1 ? CommandLine.arguments[1] : ""
 if part == "off" { await off(); exit(0) }
 #if true
 if part.isEmpty || part == "rules" { rules() }
-if part.isEmpty || part == "pages" { await leaving(); await passing(); await messages() }
+if part.isEmpty || part == "pages" { await leaving(); await pausing(); await passing(); await messages() }
 if part.isEmpty || part == "verdicts" {
     for way in SoloWay.allCases {
         for tempo in [20, 300] {

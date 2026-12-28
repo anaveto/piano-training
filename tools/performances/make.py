@@ -13,10 +13,18 @@ import songs
 COMPOSERS = "Ludwig van Beethoven, Johann Sebastian Bach, Frédéric Chopin, Claude Debussy, Franz Schubert, Robert Schumann, Wolfgang Amadeus Mozart, Franz Liszt, Erik Satie, Johannes Brahms, Joseph Haydn, Felix Mendelssohn, Edvard Grieg, Maurice Ravel, Domenico Scarlatti, Pyotr Ilyich Tchaikovsky, Muzio Clementi, Friedrich Burgmüller, Antonín Dvořák, George Frideric Handel, Gabriel Fauré, Isaac Albéniz, Modest Mussorgsky, Alexander Scriabin".split(", ")
 KINDS = {"piano_teacher": "teacher", "virtuoso": "concert pianist", "child_professional": "young pianist"}
 
-def strokes(data):
+def strokes(data, pedal=True):
+    """second, key, velocity, length of each note; with `pedal`, the pedal holds it on until it comes up or the key is struck again, as with the user's own notes in the app"""
     score = Score.from_midi(data).to("second"); parts = [t.notes.numpy() for t in score.tracks if len(t.notes) and t.name != "melody"]
     if not parts: return None
-    a = np.concatenate([np.c_[p["time"], p["pitch"], p["velocity"], p["duration"]] for p in parts]); return a[np.lexsort((a[:, 1], a[:, 0]))]
+    a = np.concatenate([np.c_[p["time"], p["pitch"], p["velocity"], p["duration"]] for p in parts]); a = a[np.lexsort((a[:, 1], a[:, 0]))]
+    downs = sorted((p.time, p.time + p.duration) for t in score.tracks for p in t.pedals) if pedal else []
+    if downs:
+        downs = np.array(downs); end = a[:, 0] + a[:, 3]; i = np.searchsorted(downs[:, 0], end, "right") - 1; up = np.where(i >= 0, downs[np.maximum(i, 0), 1], 0)
+        again, later = np.full(len(a), np.inf), {}
+        for n in range(len(a) - 1, -1, -1): again[n] = later.get(a[n, 1], np.inf); later[a[n, 1]] = a[n, 0]
+        a[:, 3] = np.maximum(a[:, 3], np.minimum(up, again) - a[:, 0])
+    return a
 
 def packed(a, start):
     """by columns: ms after the note before, 4 ms of sound, key, velocity"""

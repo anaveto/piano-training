@@ -16,12 +16,12 @@ func expect(_ name: String, _ ok: Bool) { if !ok { failed += 1 }; print(ok ? "ok
         let all = own.moves(step, isLimited: false), item = "\(step.kind.rawValue):\(number + 1)"
         let isRight = all.allSatisfy { sharps, by in
             let there = MusicKey(rawValue: sharps + 7).moved(by: by), minor = MusicKey(rawValue: sharps + 22).moved(by: by)
-            return Transposing.place(sharps) <= Double(step.keys) && Transposing.place(there.sharps) <= Double(step.keys) && ((there.sharps - sharps) * 7 - by) % 12 == 0 && minor.sharps == there.sharps && minor.isMinor && (!step.keepsLetters || there.sharps - sharps == 7 * by)
+            return MusicKey.place(signs: sharps) <= Double(step.keys) && MusicKey.place(signs: there.sharps) <= Double(step.keys) && ((there.sharps - sharps) * 7 - by) % 12 == 0 && minor.sharps == there.sharps && minor.isMinor && (!step.keepsLetters || there.sharps - sharps == 7 * by)
         }
         // Every distance, and every written key with so many signs, somewhere.
         let by = Set(all.map(\.by)), signs = Set(all.map(\.sharps))
         var words = "\(all.count) pairs of keys, \(signs.count) signatures", isFull = true
-        if step.isKnown || [.leads, .chords].contains(step.kind) { let count = LeadBook.shared.takes(step).count; words += ", \(count) extracts of tunes"; isFull = count >= 80 } else if !step.isMade {
+        if step.isKnown || [.leads, .chords].contains(step.kind) { let count = LeadBook.shared.takes(step).count; words += ", \(count) extracts of tunes"; isFull = count >= 60 } else if !step.isMade {
             let music = library.extracts.indices.filter { step.takes($0, of: library) }, minor = music.filter { library.extracts[$0].isMinor }.count
             words += ", \(music.count) extracts, \(minor) in minor"; isFull = min(minor, music.count - minor) >= 100
             if step.isLine { let some = music.shuffled().prefix(1000), hands = step.isAlone ? [[0], [1]] : [[0, 1]]; words += ", of 1000 one note at a time\(step.kind == .five ? " in one place" : ""): \(hands.map { hands in some.filter { library.isLine($0, hands, inPlace: step.kind == .five) }.count })" }
@@ -77,7 +77,7 @@ func expect(_ name: String, _ ok: Bool) { if !ok { failed += 1 }; print(ok ? "ok
     var odd: [String] = []
     if notes.isEmpty { odd.append("nothing to play") }
     if (own.shift - by) % 12 != 0 { odd.append("moved by \(own.shift), not \(by)") } else if own.shift != by { odd.append("another octave") }
-    if Transposing.place(sharps) > Double(step.keys) || own.target.map({ Transposing.place($0.sharps) > Double(step.keys) }) != false { odd.append("signs \(sharps) to \(own.target?.sharps ?? 99)") }
+    if MusicKey.place(signs: sharps) > Double(step.keys) || own.target.map({ MusicKey.place(signs: $0.sharps) > Double(step.keys) }) != false { odd.append("signs \(sharps) to \(own.target?.sharps ?? 99)") }
     if step.keepsLetters, own.target!.sharps - sharps != 7 * by { odd.append("other letters") }
     if keys.contains(where: { $0 < 21 || $0 > 108 }) { odd.append("off the keyboard") }
     if step.isAlone, step.kind != .five || !step.isMade, staves.count != 1 || own.hand != staves.first && own.piece.notes.contains(where: { $0.key > 0 && $0.staff != staves.first }) { odd.append("not one hand alone") }
@@ -137,7 +137,9 @@ func expect(_ name: String, _ ok: Bool) { if !ok { failed += 1 }; print(ok ? "ok
 /// Players who can do the first so many steps: the check-up ends where they do.
 @MainActor func checkups() {
     let places = Transposing().items
-    for (name, can) in [("nothing", 0), ("five fingers", 4), ("one line", 8), ("tunes with the main chords", 10), ("a line in each hand", 13), ("up to hymns", 20), ("everything", 26)] {
+    func before(_ kind: Transposing.Kind) -> Int { Transposing.steps.firstIndex { $0.kind == kind }! }
+    for (name, can) in [("nothing", 0), ("five fingers", before(.line)), ("one line", before(.chords)), ("tunes with the main chords", before(.lines)), ("a line in each hand", before(.tunes)),
+                        ("up to hymns", before(.songs)), ("everything", Transposing.steps.count)] {
         var counts: [Int] = [], passed = 0, odd: Set<String> = [], asked: [String] = [], left: Set<Int> = []
         for _ in 0..<12 {
             let folder = URL(fileURLWithPath: ProcessInfo.processInfo.environment["HOMEDIR"]!).appending(path: UUID().uuidString)

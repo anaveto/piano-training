@@ -78,6 +78,18 @@ struct Numeral: Hashable {
     static func name(_ note: (letter: Int, alter: Int)) -> String { Music.letters[note.letter] + ["♭♭", "♭", "", "♯", "♯♯"][note.alter + 2] }
 }
 
+extension Numeral {
+    /// Its root and its third and fifth, as the ear takes them: "7M", "2m", "11d".
+    var sound: String {
+        let name = type.rawValue
+        return "\(semitones)" + (name.hasPrefix("dim") || name.hasPrefix("m7♭5") || name == "m9♭5" ? "d" : name.hasPrefix("m") && !name.hasPrefix("maj") ? "m" : "M")
+    }
+    /// Of a thousand chords in the tunes of Lead sheets so many are these.
+    static let inTunes = ["0M": 206, "7M": 177, "2m": 94, "5M": 69, "2M": 53, "9M": 51, "9m": 49, "4M": 31, "0m": 29, "4m": 28, "10M": 28, "5m": 24, "8M": 19, "11M": 18, "3M": 17, "7m": 17, "2d": 10, "1M": 10, "3d": 8, "6d": 7, "4d": 6, "6M": 5, "1d": 5]
+    /// How much of those chords these progressions have.
+    static func share(of progressions: [Progression]) -> Double { Set(progressions.flatMap(\.chords).map(\.sound)).reduce(0) { $0 + Double(inTunes[$1] ?? 0) } / 1000 }
+}
+
 /// A progression that is common in songs or in jazz.
 struct Progression: Identifiable {
     enum Group: String, CaseIterable { case first = "First steps", major = "Songs in major", minor = "Songs in minor", blues = "Blues", jazz = "Jazz in major", jazzMinor = "Jazz in minor", bass = "With a moving bass", moving = "Into another key" }
@@ -246,23 +258,15 @@ struct Harmony: Codable, Equatable {
     /// Quarter notes a minute; how often a short progression comes in each exercise.
     var tempo = 80
     var rounds = 2
-    /// The app plays the exercise first; the root, where the voicing has none. The octave has to be right, too; milliseconds that are still
-    /// green, and whether the length counts.
-    var listens = false
-    var bass = true
-    var exact = false
+    /// Milliseconds off the beat that are still green.
     var timing = 120
-    var judgeLength = true
-    /// The automatic mode: the frequencies that it goes by, only what is chosen; before a new one; quarter notes a minute at the most;
+    /// The automatic mode: only what is chosen; before a new one; quarter notes a minute at the most;
     /// per cent by which that changes, and of the firm exercises that come with only the numerals or in another pattern.
-    var source = ChordSource.both
     var chosen = false
     var practice = PracticeRound.beat
     var most = 200
     var step = 5
     var varied = 50
-    /// What is new comes with all its notes written down, until it was right once.
-    var showsNew = false
     /// 1 5 6- 4 in place of I V vi IV.
     var numbers = false
 
@@ -297,7 +301,7 @@ struct Harmony: Codable, Equatable {
 
     /// All items of the automatic mode, "I-V-vi-IV:close:7", the last number the key: the frequent ones and the easy voicings first, each in the keys in which
     /// most songs have it. A voicing that is one step harder comes where one that half as many songs have would; one chord and two before all others.
-    var items: [String] {
+    func items(_ source: ChordSource = .both) -> [String] {
         let every = chosen && !groups.isEmpty ? Set(groups) : nil
         var all: [(level: Double, item: String)] = []
         for own in Progression.all {

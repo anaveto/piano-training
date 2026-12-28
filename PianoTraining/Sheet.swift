@@ -110,6 +110,8 @@ struct Sheet: Codable, Equatable {
     /// Quarter notes a minute.
     var tempo = 80
     var bars: [Bar] = []
+    /// Its eighths may be played even or swung, as those of a ballad: both are right.
+    var either: Bool?
 
     struct Unfit: Error, CustomStringConvertible {
         let description: String
@@ -549,6 +551,7 @@ extension Sheet {
         for part in all {
             for (index, measure) in part.all("measure").prefix(bars.count).enumerated() where bars[index].swing == nil { bars[index].swing = measure.all("direction").compactMap(Self.swing).last }
         }
+        if Music.isEither(root) { either = true }
         for own in Music.swings(root) { if let bar = begins.dropLast().firstIndex(of: own.tick) { bars[bar].swing = own.unit } }
         isMinor = mode == "minor" || mode != "major" && looksMinor
         let of = "\(title), \(bars.count) bars"
@@ -608,8 +611,4 @@ enum Zip {
         }
         return out
     }
-}
-
-extension String {
-    var capitalizedFirst: String { prefix(1).uppercased() + dropFirst() }
 }

@@ -45,12 +45,7 @@ extension Course {
     /// What the line above an exercise says of it.
     func remark(_ item: String) -> String? { isPlacing ? "check-up" : isNew(item) ? "new" : nil }
     /// One comes the next time that the training begins.
-    var awaitsPlacement: Bool { isPlacing || (isUntouched || isOutdated || lacksSpeeds || lacksLeaps) && Self.checksUp && subject != .passages }
-    /// Chord notation: major and minor chords can be read, from which playing by chord symbols begins.
-    var readsChords: Bool {
-        let first = path.filter { ["", "m"].contains(Chord(id: $0)?.type.rawValue) }
-        return first.filter(isFirm).count >= min(8, first.count)
-    }
+    var awaitsPlacement: Bool { isPlacing || (isUntouched || isOutdated || lacksSpeeds || lacksLeaps) && Self.checksUp && ![.passages, .performing].contains(subject) }
     private var readsLevels: Bool { subject == .keys && !settings.reading.isBookAlone }
     /// The check-up goes by kinds; Technique by speeds, and extracts by levels.
     var hasKinds: Bool { !climbs && !readsLevels }
@@ -251,7 +246,7 @@ extension Course {
     }
 
     func startCheckUp() {
-        guard subject != .passages, !path.isEmpty else { return }
+        guard ![.passages, .performing].contains(subject), !path.isEmpty else { return }
         placement = Placement(rungs: subject == .technique ? probes.count : 0, size: path.count)
         if hasKinds { (placement!.plan, placement!.kinds) = (plan, [:]) }
         // One half of it was there before: the speeds, or the leaps.

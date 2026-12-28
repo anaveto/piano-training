@@ -26,6 +26,7 @@ struct Area: Hashable, Identifiable {
         case .mistakes: Finding.Step(rawValue: part)?.name ?? part
         case .technique: part
         case .passages: Pieces.shared.find(part + ":heart").map { $0.piece.name($0.excerpt) } ?? part
+        case .performing: Performing.Step(rawValue: part)?.name ?? part
         }
     }
 
@@ -41,7 +42,7 @@ extension Course {
         switch subject {
         case .chords, .keys, .transposing: ""
         case .notes: Quiz.kind(item)?.rawValue ?? ""
-        case .byEar, .shift, .theory, .rhythm, .leads, .passages, .spare, .mistakes: String(item.prefix { $0 != ":" })
+        case .byEar, .shift, .theory, .rhythm, .leads, .passages, .spare, .mistakes, .performing: String(item.prefix { $0 != ":" })
         case .harmony, .solo: item.split(separator: ":").dropFirst().first.map(String.init) ?? ""
         case .technique: Drill.split(item).flatMap { Drill($0.group)?.family.rawValue } ?? ""
         }
@@ -120,6 +121,13 @@ extension Course {
         if subject == .technique && part == Area.dynamics || subject == .keys && part == Area.free { return true }
         if climbs { return exercises(in: part).contains { isOpen($0) || smaller($0).map(isOpen) ?? false } }
         return (members[part] ?? []).contains { !isPutAway($0) && !isLater($0) && isReached($0) && !waits($0) && !isTooSoon($0) && (self[$0].stage != .known || self[$0].due <= today()) }
+    }
+
+    /// What is left of it today was learned and comes back: nothing new, and nothing that a right answer would bring further.
+    func hasOnlyBack(_ part: String) -> Bool {
+        if subject == .technique && part == Area.dynamics || subject == .keys && part == Area.free { return false }
+        if climbs { return !exercises(in: part).contains { isOpen($0) && !isDone($0) || smaller($0).map(isOpen) ?? false } }
+        return !(members[part] ?? []).contains { !isPutAway($0) && !later.contains($0) && (self[$0].stage == .learning ? self[$0].steps < needed($0) - 1 || self[$0].due <= today() : self[$0].stage == .waiting && hasKey($0)) }
     }
 
     /// The areas that can come now. Those at work that were not trained today, each by itself; and the weakest of those that were not begun, `new` a day,

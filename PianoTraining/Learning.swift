@@ -12,6 +12,8 @@ struct Way: Codable, Equatable {
     var wholes: [Reading] = [], frees: [Reading] = []
     /// The tempo of each bar in quarter notes a minute, the last time that it was played freely.
     var curve: [Double?]?
+    /// The bars from which the user wants to be able to begin (Takes.swift); none: as proposed.
+    var starts: [Int]?
 }
 
 extension Work {
