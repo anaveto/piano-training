@@ -123,25 +123,26 @@ struct TasteView: View {
     private func learn() { learned = Taste.learned(mine.ratings, mine.list) }
 
     private func row(_ tag: PieceTag) -> some View {
-        LabeledContent {
-            TagMenu(tag: tag)
-        } label: {
+        TagMenu(tag: tag) {
             let choice = mine.taste.choices[tag.id], likes: Bool? = choice == .like ? true : choice == .dislike ? false : choice?.hides ?? false ? nil : learned[tag].flatMap { abs($0) >= Taste.clear ? $0 > 0 : nil }
             TagMark(name: tag.name, likes: likes)
         }
     }
 }
 
-/// What a tag counts for.
-private struct TagMenu: View {
+/// What a tag counts for: a tap anywhere in the row.
+private struct TagMenu<Name: View>: View {
     let tag: PieceTag
+    @ViewBuilder let name: Name
     @State private var mine = Repertoire.shared
 
     var body: some View {
-        Menu(said) {
+        Menu {
             Button("By your ratings") { mine.taste.choices[tag.id] = nil }
             ForEach([Taste.Choice.like, .dislike, .paused], id: \.self) { choice in Button(choice.rawValue) { mine.taste.choices[tag.id] = choice } }
             Button(Taste.Choice.never.rawValue, role: .destructive) { mine.taste.choices[tag.id] = .never }
+        } label: {
+            HStack { name.foregroundStyle(Color.primary); Spacer(); Text(said) }.contentShape(.rect)
         }
         .accessibilityLabel("\(tag.name): \(said)")
     }
@@ -160,7 +161,7 @@ private struct AllTags: View {
             PaperList {
                 ForEach(PieceTag.Group.allCases, id: \.self) { group in
                     let tags = group == .composer ? composers : all[group] ?? []
-                    if !tags.isEmpty { Section(group.rawValue) { ForEach(tags) { tag in LabeledContent(tag.name) { TagMenu(tag: tag) } } } }
+                    if !tags.isEmpty { Section(group.rawValue) { ForEach(tags) { tag in TagMenu(tag: tag) { Text(tag.name) } } } }
                 }
             }
             .font(.title3)
