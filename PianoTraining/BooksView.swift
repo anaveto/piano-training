@@ -116,6 +116,7 @@ private struct BookRow: View {
         VStack(alignment: .leading, spacing: 2) {
             Text(book.name).lineLimit(2)
             Text([book.detail, state].filter { !$0.isEmpty }.joined(separator: " · ")).font(.body).foregroundStyle(.secondary)
+            if let why = book.unsure { Text("Not certain: \(why)").font(.body).foregroundStyle(.secondary) }
         }
     }
 }
@@ -143,6 +144,13 @@ struct BookPage: View {
                         VStack(alignment: .leading, spacing: 4) {
                             Text(book.name).font(.title2.bold())
                             if !book.title.isEmpty { Text([book.detail, id.hasPrefix("own-") ? "" : BookNumber.written(id)].filter { !$0.isEmpty }.joined(separator: " · ")).foregroundStyle(.secondary) }
+                        }
+                    }
+                    if let why = book.unsure {
+                        Section {
+                            Text("Not certain: \(why)").foregroundStyle(.secondary)
+                            Button("This is the book", systemImage: "checkmark") { books.settle(id) }
+                            Menu("Another book", systemImage: "books.vertical") { ForEach(books.others(than: book)) { other in Button(other.name) { books.fill(id, other) } } }
                         }
                     }
                     if books.asked.contains(id) || books.isOpen(book) { missing(book) }
