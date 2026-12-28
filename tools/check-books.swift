@@ -56,14 +56,75 @@ func check(_ right: Bool, _ what: String) {
                              ("9780634060380", 0), ("9781554407118", 20), ("9781554407125", 18), ("9781786016102", 4), ("9781786013088", 14), ("9781554409372", 20), ("9780857369192", 7), ("9780739002537", 0), ("9780849760082", 0)] {
         start = Date()
         guard let book = books.add(number: number) else { check(false, number); continue }
-        let lines = books.contents(book), count = BookReader.shown(lines.flatMap(\.works)).count
+        let lines = books.contents(book), count = books.pieces(in: book).works.count
         check(count >= least, "\(number) \(book.name) | \(book.detail): \(count) pieces, \(lines.filter { $0.works.isEmpty }.count) of \(lines.count) lines without one, \(Int(Date().timeIntervalSince(start) * 1000)) ms")
     }
     check(books.contents(books["9780634060380"]!).count >= 390, "the Real Book has its titles: \(books.contents(books["9780634060380"]!).count)")
-    if let one = table.search("HN 371").first { books.put(one); check(BookReader.shown(books.contents(one).flatMap(\.works)).count == 1, "a book with one piece: \(one.name)") }
+    if let one = table.search("HN 371").first { books.put(one); check(books.pieces(in: one).count == 1, "a book with one piece: \(one.name)") }
     check(books.add(number: "nothing") == nil && books.add(number: "0073999830590") == nil, "no number, no book")
     check(table.search("hn 185").first?.edition == "HN 185" && !table.search("chopin noct").isEmpty && table.search("").isEmpty && table.search("xqzwv").isEmpty, "typed: a number, words begun, nothing")
     for id in ["chopin-op9-2", "beethoven-op2-1"] { check(!books.books(with: id).isEmpty, "\(id) stands in \(books.names(with: id))") }
+
+    // How many pieces are in a book: those in print, not the works of the list.
+    for (composer, title, lines, count) in [("Bach", "Das wohltemperierte Klavier II, BWV 870 - 893", [], 24), ("Bach", "Inventionen und Sinfonien, BWV 772-801", [], 30), ("Bach", "BWV 870-BWV 893. Das Wohltemperierte Klavier 2", [], 24), ("Chopin, Frédéric", "Etiudy, op. 10, 25", ["Etudes op. 10", "Etudes op. 25", "Etudes for the \"Méthode des Méthodes\" Dbop. 36: f-Moll ; As-Dur ; Des-Dur"], 27),
+                                             ("Mozart", "Klaviersonaten", ["Sonate in C, KV 279 (189d)", "Fantasie in c, KV 475", "Sonate in F : 1. und 2. Satz: KV 533 ; 3. Satz: KV 494"], 3), ("Mozart", "Sonaten", ["Sonate in C, KV 279 (189d)", "Sonate in F, KV 280 (189e)", "Sonaten KV 279-280"], 2), ("Schubert, Franz", "D 780 (Op. 94), D 899 (Op. 90). Impromptus, Moments musicaux", [], 10),
+                                             ("Robert Schumann", "At the Piano - 6 well-known original pieces", ["op. 15,1", "op. 15,7", "op. 12 Heft 1", "op. 82", "op. 18", "op. 2"], 6), ("Robert Schumann", "Piano works", ["op. 15,1", "op. 82"], 10), ("Brahms", "51 Exercises for Piano", ["51 Exercises for Piano", "WoO 6,1a", "WoO 6,1b", "WoO 6,2"], 51), ("Bach", "Sinfonias", ["BWV 787", "BWV 791", "Sinfonia 5 (ornamented) E flat major BWV 791a", "Appendix: Ornamented versions (Sinfonias 4, 7)"], 2),
+                                             ("Grieg", "Pieces", ["op. 46,1", "op. 65,6"], 2), ("Brahms", "21 ungarische Tänze, WoO 1", [], 21), ("", "The Real Book", ["Tune up", "Tune down"], 2)] {
+        let book = Book(id: "x", title: title, composer: composer, lines: lines), own = reader.pieces(book, reader.read(book))
+        check(own.count == count, "\(composer): \(title), \(lines.count) lines: \(own.count) pieces, \(count) in the book")
+    }
+    let sonata = Book(id: "x", title: "Sonate", composer: "Mozart", lines: ["Sonate in C KV 545"], byHand: ["mozart-k545-m1", "chopin-op28-4"]), order = reader.pieces(Book(id: "x", title: "Préludes op. 28", composer: "Chopin"), reader.read(Book(id: "x", title: "Préludes op. 28", composer: "Chopin"))).works.map(\.id)
+    check(reader.pieces(sonata, reader.read(sonata)).count == 2, "a sonata, one movement of it by hand, and another piece: 2")
+    check(order == (1...24).map { "chopin-op28-\($0)" }, "in the order of their numbers: \(order.prefix(12).joined(separator: " "))")
+
+    // Any number that stands on a book.
+    for (text, has) in [("817388", "817388"), ("KPSZ-0500-R100", "KPSZ0500"), ("815737-R100", "815737"), ("818189- R100", "818189"), ("0038081032634", "038081032634"), ("0 38081 03263 4", "038081032634"), ("0-7390-2212-1", "9780739022122"), ("kpsz 0087", "KPSZ0087"), ("", "")] { check(BookNumber.plain(text) == has, "“\(text)” is compared as “\(BookNumber.plain(text))”") }
+    for (line, has) in [("ISBN 0-7390-2212-1", ["9780739022122"]), ("ISBN-13: 978-0-7390-2212-2", ["9780739022122"]), ("ISBN 0-7390-22I2-1", ["9780739022122"]), ("ISMN 979-0-2018-0185-8", ["9790201801858"]), ("M-2018-0185-8", ["9790201801858"]), ("979-0-2018-0185-8", ["9790201801858"]), ("ISBN 0-7390-2212-2", []), ("38081 03263", []), ("$30.99 in USA", []), ("KPSZ-0500-R100", []), ("Tel. 0 7390 2212 1", [])] { check(BookScan.numbers(line) == has, "in print “\(line)”: \(BookScan.numbers(line))") }
+    // What the iPad saw of the books that were refused on 28 December: the barcode, the print around it, and what comes of it.
+    func scan(_ codes: [String], _ print: [String], _ known: Set<String> = [], from start: Double = 0) -> [BookScan.Found] {
+        var scan = BookScan { known.contains(BookNumber.plain($0)) }, out: [BookScan.Found] = []
+        for step in 0..<8 { let now = Date(timeIntervalSince1970: start + Double(step) * 0.7); out += [codes.isEmpty ? nil : scan.see(codes: codes, now), scan.see(print: print, now)].compactMap { $0 } }
+        return out
+    }
+    let kawai = ["817388", "KPSZ-0500-R100", "Printed in Indonesia", "Not for Sale"], alfred = ["MOZART", "rly Advanced", "Imer) (1707)", "630", "$30.99 in USA", "38081 03263", "ISBN 0-7390-2212-1"]
+    check(scan(["817388"], kawai, ["817388"]).first == .book("817388", instead: nil), "Kawai's barcode, in the table")
+    check(scan(["815737-R100"], ["KPSZ-0139", "815737-R100"], ["815737"]).first == .book("815737-R100", instead: nil), "with a revision behind it")
+    check(scan(["999999"], kawai, ["KPSZ0500"]).first == .book("KPSZ-0500-R100", instead: nil), "by the number in print")
+    check(scan(["817388"], kawai) == [.unknown("817388")], "nobody knows it: its number, once: \(scan(["817388"], kawai))")
+    check(scan(["0038081032634"], alfred).first == .book("9780739022122", instead: nil), "a shop's barcode, the ISBN in print below it")
+    check(scan(["0038081032634"], alfred, ["038081032634"]).first == .book("0038081032634", instead: nil), "a shop's barcode that the table has")
+    check(scan(["0073999830590", "9780793525560"], []).first == .book("9780793525560", instead: nil), "two barcodes: the book's")
+    check(scan([], ["Verlag", "ISMN 979-0-2018-0185-8"]).first == .book("9790201801858", instead: nil), "no barcode, a number in print")
+    check(scan([], ["ISBN 0-7390-2212-1", "ISBN 0-7935-2556-X"]).isEmpty && scan([], kawai, ["817388"]).isEmpty, "several numbers in print, or a publisher's own without its barcode: nothing")
+    var late = BookScan { _ in false }
+    for step in 0..<5 { _ = late.see(codes: ["0073999830590"], Date(timeIntervalSince1970: Double(step) * 0.7)); _ = late.see(print: [], Date(timeIntervalSince1970: Double(step) * 0.7)) }
+    check(late.see(codes: ["9780793525560"], Date(timeIntervalSince1970: 3.5)) == .book("9780793525560", instead: "0073999830590") && late.see(codes: ["0073999830590"], Date(timeIntervalSince1970: 9)) == .book("9780793525560", instead: nil), "the shop's barcode went in first: the book takes its place, and it is known from then on")
+
+    // A new table: what it knows better takes the place of old copies, and what it gives comes in once.
+    func made(_ rows: String, given: String = "") throws -> BookTable {
+        let file = folder.appending(path: "table-\(rows.hashValue)-\(given.count)"), text = "{\"publishers\":[\"Kawai\",\"Alfred\"],\"books\":[\(rows)],\"given\":[\(given)]}"
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        try ((Data(text.utf8) as NSData).compressed(using: .lzma) as Data).write(to: file)
+        return BookTable(file)
+    }
+    let old = "{\"n\":[\"9780739036877\"],\"p\":1,\"c\":\"Bach\",\"t\":\"18 Short Preludes\"}", new = "{\"n\":[\"9780739036877\"],\"p\":1,\"c\":\"Bach\",\"t\":\"18 Short Preludes\",\"l\":[\"Prelude in C, BWV 924\",\"Prelude in D, BWV 925\"]}"
+    let gifts = "{\"n\":[\"817388\",\"KPSZ-0500\"],\"p\":0,\"t\":\"Burgmüller 25\",\"c\":\"Burgmüller\",\"l\":[\"op. 100 no. 1\"]},{\"n\":[\"038081032634\",\"9780739022122\"],\"p\":1,\"c\":\"Liszt\",\"t\":\"Technical Exercises\"}", root = folder.appending(path: "renewed"), silent = Catalogues { _ in throw URLError(.notConnectedToInternet) }
+    let shelf1 = try Books(root, list, made(old), silent)
+    shelf1.add(number: "9780739036877"); shelf1.put(Book(id: "own-1", title: "Mine", lines: ["A tune"])); shelf1.change("9780739036877", list["chopin-op28-4"]!)
+    let table2 = try made(new + "," + gifts, given: "\"KPSZ-0500-R100\",\"0038081032634\",\"9780739036877\"")
+    let shelf2 = Books(root, list, table2, silent)
+    shelf2.renew(table2)
+    check(shelf2["9780739036877"]?.lines.count == 2 && shelf2["9780739036877"]?.byHand == ["chopin-op28-4"] && shelf2["own-1"]?.lines == ["A tune"], "an old copy gets its contents; pieces by hand and books by hand stay")
+    check(shelf2.all.map(\.id) == ["817388", "9780739022122", "own-1", "9780739036877"], "the refused books are there: \(shelf2.all.map(\.name))")
+    shelf2.remove("817388")
+    let shelf3 = Books(root, list, table2, silent), table3 = try made(new + "," + gifts + "," + old.replacingOccurrences(of: "9780739036877", with: "9780793525560"), given: "\"817388\",\"KPSZ-0500\",\"038081032634\"")
+    shelf3.renew(table2)
+    check(shelf3.all == shelf2.all, "the same table a second time changes nothing")
+    shelf3.renew(table3)
+    check(shelf3["817388"] == nil || shelf3.all.count { $0.id == "817388" } == 0, "what was taken away does not come back")
+    check(shelf3.add(number: "817388")?.name == "Burgmüller 25" && shelf3.add(number: "KPSZ-0500")?.id == "817388" && shelf3.all.count { $0.id == "817388" } == 1, "scanned again it is there, once, by either number")
+    check(shelf3.add(number: "4711-A") == nil && shelf3.add(number: "4711-A", isAny: true)?.id == "4711A" && shelf3.isOpen(shelf3["4711A"]!), "a number that nobody knows")
+    check(shelf3.table.search("kpsz-0500").first?.id == "817388" && shelf3.table.search("817388").count == 1, "typed: a publisher's own number")
 
     // No connection, then an answer that knows nothing, then pieces by hand.
     let unknown = "9790999999997"
