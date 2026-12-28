@@ -188,6 +188,7 @@ struct SheetEditor: View {
         isReady = true
         picture = draft.picture
         (sheet, fixes) = (draft.work.sheet, draft.fixes)
+        if isScan { for bar in sheet.bars.indices { sheet.bars[bar].joinSigns() } }
         if let bars = draft.bars { (pick, goal) = (Pick(bars: bars), bars.lowerBound) }
         if draft.work.source == .hand, draft.isNew { (keys, cursor) = (.write, Spot(bar: 0, voice: 0, event: 0, pitch: nil)) }
         midi.onKey = { key, down, time, _ in
@@ -295,6 +296,8 @@ struct SheetEditor: View {
 
     /// One tap on a sign. One that goes from note to note asks for its end where a single note is chosen.
     private func put(_ id: String) {
+        // The same sign once more: no end is asked for.
+        if span?.id == id { return (span, said) = (nil, nil) }
         if keys == .change, ["slur", "crescendo", "diminuendo", "pedal"].contains(id), pick.bars == nil, pick.notes.count == 1, span == nil, !sheet.has(id, pick), let from = pick.notes.first {
             return (span, said) = ((id, from), "Tap the note where it ends.")
         }
@@ -492,8 +495,8 @@ struct SheetEditor: View {
         let isNumber = at.y < 0, hit = line.hit(at, width: place.value.width, reach: phase == .began ? 3 : 12)
         switch phase {
         case .began:
-            // Not on the picture.
-            guard at.x >= 0, at.x <= place.value.width, at.y >= -SheetLine.Numbers.height, at.y <= place.value.height else { return }
+            // Not on the picture, and not while a note is moved.
+            guard dragged == nil, at.x >= 0, at.x <= place.value.width, at.y >= -SheetLine.Numbers.height, at.y <= place.value.height else { return }
             (said, fingered, span) = (nil, 0, nil)
             holding = Hold(spot: isNumber ? nil : hit.spot, bar: hit.bar, before: pick.bars == nil && pick.notes.count == 1 ? pick.notes.first : nil)
             UIImpactFeedbackGenerator(style: .medium).impactOccurred()
@@ -533,8 +536,8 @@ struct SheetEditor: View {
         if keys == .write { if let spot { cursor = spot }; return }
         guard let spot else { return choose(bar) }
         if let span {
-            self.span = nil
             pick = sheet.choice(from: span.from, to: spot)
+            self.span = nil
             return put(span.id)
         }
         if adds {
@@ -556,6 +559,7 @@ struct SheetEditor: View {
 
     @State private var dragged: (spot: Spot, sheet: Sheet)?
     private func drag(_ spot: Spot, _ steps: Int, _ ends: Bool) {
+        guard holding == nil || dragged != nil else { return }
         if dragged == nil {
             dragged = (spot, sheet)
             if keys == .write { cursor = spot } else if !pick.notes.contains(spot) { pick = Pick([spot]) }
@@ -614,7 +618,7 @@ struct SheetEditor: View {
         keys == .change && pick.bars != nil ? ["repeat-begin", "repeat-end", "ending-1", "ending-2", "light-light", "light-heavy", "movement", "tempo", "8va", "8vb", "loco", "crescendo"]
             : ["slur", "tie", "grace-short", "trill-mark", "arpeggiate", "8va", "8vb", "crescendo", "diminuendo", "flat", "natural", "sharp"]
     }
-    private static let written = ["words": "Words …", "tempo": "Tempo …", "metronome": "♩ = …", "harmony": "Chord …", "rehearsal": "Letter …", "movement": "Name …"]
+    private static let written = ["words": "Words…", "tempo": "Tempo…", "metronome": "♩ =…", "harmony": "Chord…", "rehearsal": "Letter…", "movement": "Name…"]
     private var standing: [Standing] { keys == .change ? sheet.standing(pick) : [] }
 
     /// What stands at the chosen place: a tap takes it away, each thing by itself.
@@ -775,7 +779,7 @@ struct SheetEditor: View {
         if keys == .change, let range = sheet.bars(of: pick), pick.bars != nil || pick.notes.count > 1 {
             return pick.bars != nil ? sheet.name(range).capitalizedFirst + (range.count == 1 ? fault : "") : "\(pick.notes.count) notes in \(sheet.name(range))"
         }
-        return sheet.name(first.bar..<first.bar + 1).capitalizedFirst + fault + (midi.connected == nil ? ". Keyboard disconnected" : keys == .write ? ", press the next notes" : "")
+        return sheet.name(first.bar..<first.bar + 1).capitalizedFirst + fault + (keys == .write ? midi.connected == nil ? ". Keyboard disconnected" : ", press the next notes" : "")
     }
 
     private static func words(_ ticks: Int) -> String {

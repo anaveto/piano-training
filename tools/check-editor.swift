@@ -415,6 +415,12 @@ func page(_ folder: String) {
     done(own, "a slur of the left hand")
     _ = try! own.put("slur", on: pick)
     check(own == old, "and away again")
+    // The reader had two short ones in its place.
+    for (from, to) in [(at(1, 1, 0, own), at(1, 1, 1, own)), (at(1, 1, 1, own), at(2, 1, 0, own))] { _ = try! own.put("slur", on: own.choice(from: from, to: to)) }
+    check(own.slurs.count == old.slurs.count + 2, "two short slurs")
+    _ = try! own.put("slur", on: pick)
+    check(own.slurs.count == old.slurs.count + 1 && own.has("slur", pick), "one slur in place of two short ones")
+    own = old
     // Where one slur ends the next one begins.
     for slur in own.slurs where slur.from.bar >= 4 && slur.to.bar <= 7 && own.bars[slur.from.bar].voices[slur.from.voice].staff == 0 { own.take(away: Standing(what: .slur(slur), name: ""), of: Pick()) }
     let g = at(5, 0, 0, own), c = at(6, 0, 0, own), end = at(8, 0, 1, own)
