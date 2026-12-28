@@ -54,7 +54,7 @@ struct PiecesView: View {
                                     if !piece.weak.isEmpty { Text("\(piece.weak.reduce(0) { $0 + $1.count }) weak").foregroundStyle(.fairText) }
                                 }
                             }
-                            .swipeActions { Button("Delete", role: .destructive) { leaving = piece } }
+                            .swipeActions { Button("Delete", role: .destructive) { leaving = piece }.tint(.badText) }
                         }
                     }
                 }

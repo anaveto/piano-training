@@ -129,7 +129,7 @@ struct Strictness: View {
     var body: some View {
         Section("Strictness") {
             Limit(.timing, usual: Settings.first.timing, on: $settings.judgeTiming, $settings.timing, 25...300, step: 25) {
-                "up to \($0) ms early or late"
+                "\($0) ms early or late"
             }
             Limit(Words.noteLength.name, "\(Words.noteLength.about!) The number is for holding it too long. What is too short is set behind the gear.", usual: Settings.first.length, on: $settings.judgeLength, $settings.length, 5...100, step: 5) {
                 "held up to \(100 + $0)%"
@@ -387,7 +387,7 @@ private struct Foot: View {
             // To be read from the piano: the figures come only with the pause.
             VStack(alignment: .leading, spacing: 2) {
                 Text(reader.report ?? "").font(.title3).lineLimit(2).minimumScaleFactor(0.8)
-                if reader.phase != .playing, let figures = reader.figures { Text(figures).font(.callout).foregroundStyle(.secondary).lineLimit(1).minimumScaleFactor(0.7) }
+                if reader.phase != .playing, let figures = reader.figures { Text(figures).font(.callout).foregroundStyle(.secondary).lineLimit(1).minimumScaleFactor(0.82) }
             }
             .monospacedDigit().frame(maxWidth: .infinity, alignment: .leading)
             if reader.phase != .stopped { PassButton(course: reader.course, action: reader.pass) }

@@ -466,7 +466,7 @@ struct TaskLine: View {
             ViewThatFits(in: .horizontal) {
                 Text(guide.task).font(.title3.weight(.medium)).lineLimit(1)
                 Text(guide.task).font(.body.weight(.medium)).lineLimit(1)
-                Text(guide.task).font(.subheadline.weight(.medium)).lineLimit(2).minimumScaleFactor(0.8)
+                Text(guide.task).font(.subheadline.weight(.medium)).lineLimit(2).minimumScaleFactor(0.87)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }

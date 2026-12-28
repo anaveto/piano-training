@@ -84,7 +84,7 @@ struct RepertoireView: View {
                         Text(pick.reason).font(.body).foregroundStyle(.goodText)
                     }
                 }
-                .swipeActions { Button("Not this one", role: .destructive) { mine.refuse(pick.id); choose() } }
+                .swipeActions { Button("Not this one", role: .destructive) { mine.refuse(pick.id); choose() }.tint(.badText) }
             }
             if picks.isEmpty { Text(isChosen ? wish.fromBooks ?? false ? "Nothing in your books fits what is chosen here." : "Nothing fits what is chosen here." : "Looking…").foregroundStyle(.secondary) }
             Number("Easier or harder", "The app looks for pieces that you can learn soon. One step makes them about one level easier or harder.", usual: nil, $wish.shift, -5...5) {
@@ -119,7 +119,7 @@ struct RepertoireView: View {
                     .filter { !$0.isEmpty }.joined(separator: " · ")).font(.body).foregroundStyle(.secondary)
             }
         }
-        .swipeActions { Button("Remove", role: .destructive) { mine.remove(own.id) } }
+        .swipeActions { Button("Remove", role: .destructive) { mine.remove(own.id) }.tint(.badText) }
     }
 
     @ViewBuilder private var results: some View {

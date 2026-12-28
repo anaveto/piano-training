@@ -113,7 +113,7 @@ struct SkillsPage: View {
             }
             Text(line.away == 0 ? "today" : line.away == 1 ? "yesterday" : "\(line.away) days ago").foregroundStyle(.secondary).frame(width: 120, alignment: .trailing)
         }
-        .lineLimit(1).minimumScaleFactor(0.7)
+        .lineLimit(1).minimumScaleFactor(0.77)
         .accessibilityElement(children: .combine)
     }
 

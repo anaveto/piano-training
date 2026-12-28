@@ -45,7 +45,7 @@ struct ReadingView: View {
                             if settings.readings[name] == reading { Image(systemName: "checkmark") }
                         }
                     }
-                    .swipeActions { Button("Delete", role: .destructive) { settings.readings[name] = nil } }
+                    .swipeActions { Button("Delete", role: .destructive) { settings.readings[name] = nil }.tint(.badText) }
                 }
                 Button("Save this selection") { asksName = true }
             }

@@ -26,9 +26,9 @@ struct ErrorsView: View {
                 .pickerStyle(.segmented)
                 .fixedSize()
                 Button { showsProgress = true } label: {
-                    Image(systemName: "chart.line.uptrend.xyaxis").font(.title3).frame(width: 44, height: 32).contentShape(.rect)
+                    Image(systemName: "chart.line.uptrend.xyaxis").font(.title3).frame(width: 44, height: 44).contentShape(.rect)
                 }
-                .buttonStyle(.borderless)
+                .buttonStyle(.borderless).padding(.vertical, -6)
                 .accessibilityLabel("Progress")
             }
             if ranked.isEmpty { Text("No errors yet").font(.subheadline).foregroundStyle(.secondary) }
@@ -50,9 +50,9 @@ struct TallyRow: View {
     var body: some View {
         let wrong = tally.errors.formatted(.number.precision(.fractionLength(0...1)))
         GeometryReader { area in
-            let words = hasLongNames ? max(72, area.size.width * 0.4) : 72, room = max(0, area.size.width - words - 120)
+            let words = hasLongNames ? max(96, area.size.width * 0.4) : 96, room = max(0, area.size.width - words - 120)
             HStack(spacing: 12) {
-                Text(name).bold().lineLimit(1).minimumScaleFactor(0.6).frame(width: words, alignment: .leading)
+                Text(name).bold().lineLimit(1).minimumScaleFactor(0.87).frame(width: words, alignment: .leading)
                 HStack(spacing: 0) {
                     color.frame(width: room * tally.errors / Double(most))
                     Color.track.frame(width: room * tally.points / Double(most))

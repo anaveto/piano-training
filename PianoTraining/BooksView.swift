@@ -26,7 +26,7 @@ struct BooksView: View {
                     Section("\(books.all.count) book\(books.all.count == 1 ? "" : "s")") {
                         ForEach(books.all) { book in
                             NavigationLink { BookPage(player: player, statistics: statistics, course: course, id: book.id) } label: { BookRow(book: book, state: Self.state(book)) }
-                                .swipeActions { Button("Remove", role: .destructive) { books.remove(book.id) } }
+                                .swipeActions { Button("Remove", role: .destructive) { books.remove(book.id) }.tint(.badText) }
                         }
                     }
                 }
@@ -156,7 +156,7 @@ struct BookPage: View {
                                         if let own = mine[work.id] { Text(own.state.rawValue).font(.body).foregroundStyle(.goodText) }
                                     }
                                 }
-                                .swipeActions { if book.byHand.contains(work.id) { Button("Take out", role: .destructive) { books.change(id, work) } } }
+                                .swipeActions { if book.byHand.contains(work.id) { Button("Take out", role: .destructive) { books.change(id, work) }.tint(.badText) } }
                             }
                         }
                     }
