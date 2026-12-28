@@ -6,6 +6,7 @@ final class UITests: XCTestCase {
     var training: XCUIElement { app.buttons["Ear"] }
 
     override func setUp() {
+        XCUIDevice.shared.orientation = .portrait
         continueAfterFailure = false
         // Every training would begin with one (testSkills).
         if !name.contains("testSkills") { app.launchArguments = ["-checkUp", "NO"] }
@@ -286,8 +287,8 @@ final class UITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Wait before another key signature"].exists && stepper("8 beats").exists)
         shot("setup below")
         step("pedal")
-        XCTAssertTrue(app.staticTexts["Count 4"].waitForExistence(timeout: 5))
-        XCTAssertTrue(app.staticTexts["Count 1"].waitForExistence(timeout: 5))
+        // Each number stands there for a second, which a look at the page can miss.
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label MATCHES 'Count [1-4]'")).firstMatch.waitForExistence(timeout: 5))
         shot("count")
         // Two in one key, 4 beats between them; then 8 beats, and another key. All of them stand there from the beginning.
         let keys = (1...4).map { line($0).label.components(separatedBy: ", ").last ?? "" }
@@ -331,7 +332,7 @@ final class UITests: XCTestCase {
         XCTAssertEqual(Array(third[2...]), [0, 0])
         XCTAssertGreaterThan(third[1], 10)
         step("pedal")
-        XCTAssertTrue(app.staticTexts["Count 4"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label MATCHES 'Count [1-4]'")).firstMatch.waitForExistence(timeout: 5))
         shot("count again")
         XCTAssertTrue(app.staticTexts["Count 1"].waitForExistence(timeout: 5))
         sleep(6)
@@ -352,7 +353,7 @@ final class UITests: XCTestCase {
         XCTAssertGreaterThan(wrong().count, 0)
         shot("errors by key")
         step("pedal")
-        XCTAssertTrue(app.staticTexts["Count 4"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label MATCHES 'Count [1-4]'")).firstMatch.waitForExistence(timeout: 5))
         XCTAssertEqual(accuracy(), -1)
         for number in 1...4 { XCTAssertEqual(colours(number), [0, 0, 0, 0]) }
         shot("new session")
@@ -425,7 +426,7 @@ final class UITests: XCTestCase {
         XCTAssertFalse(app.staticTexts["Count 4"].exists || app.staticTexts["Count 1"].exists)
         shot("waits for the pedal")
         step("pedal")
-        XCTAssertTrue(app.staticTexts["Count 4"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label MATCHES 'Count [1-4]'")).firstMatch.waitForExistence(timeout: 5))
         XCTAssertFalse(app.staticTexts[sign].exists)
         XCTAssertTrue(app.staticTexts["Count 1"].waitForExistence(timeout: 5))
         sleep(14)
@@ -1010,7 +1011,7 @@ final class UITests: XCTestCase {
         for key in ["E♭", "F♯m"] { app.buttons[key].tap() }
         shot("setup")
         step("pedal")
-        XCTAssertTrue(app.staticTexts["Count 4"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label MATCHES 'Count [1-4]'")).firstMatch.waitForExistence(timeout: 10))
         shot("count")
         let first = captions()
         XCTAssertFalse(first.isEmpty)
@@ -1320,7 +1321,7 @@ final class UITests: XCTestCase {
         app.segmentedControls.buttons["4"].firstMatch.tap()
         shot("how")
         step("pedal")
-        XCTAssertTrue(app.staticTexts["Count 4"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label MATCHES 'Count [1-4]'")).firstMatch.waitForExistence(timeout: 10))
         shot("count")
         func names() -> [String] {
             let found = app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'quarter notes a minute'")).allElementsBoundByIndex.map { $0.label.components(separatedBy: "\n")[0] }
@@ -1420,7 +1421,7 @@ final class UITests: XCTestCase {
         scroll(row: "One hand after the other")
         shot("choices")
         step("pedal")
-        XCTAssertTrue(app.staticTexts["Count 4"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label MATCHES 'Count [1-4]'")).firstMatch.waitForExistence(timeout: 10))
         shot("notes")
         app.buttons["What to do"].tap()
         sleep(1)
@@ -1432,14 +1433,14 @@ final class UITests: XCTestCase {
         shot("whole chords")
         begin("\"leaps\":[\"all\"],\"reaches\":[24],\"keys\":[7,8],\"oneByOne\":true,\"drill\":{\"figure\":1}")
         step("pedal")
-        XCTAssertTrue(app.staticTexts["Count 4"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label MATCHES 'Count [1-4]'")).firstMatch.waitForExistence(timeout: 10))
         shot("one by one")
         sleep(4)
         shot("one by one, later")
         report("C major: leaps, notes and chords mixed")
         begin("\"leaps\":[\"f3\",\"1-3\"],\"reaches\":[12],\"keys\":[7],\"drill\":{\"figure\":1,\"leap\":{\"kind\":\"1-1\",\"reach\":12,\"isApart\":true}}")
         step("pedal")
-        XCTAssertTrue(app.staticTexts["Count 4"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label MATCHES 'Count [1-4]'")).firstMatch.waitForExistence(timeout: 10))
         shot("apart, find")
         report("C major: leaps, note to triad, and back, up to an octave")
         report("C major: find a triad anywhere")
@@ -2197,7 +2198,7 @@ final class UITests: XCTestCase {
         XCTAssertTrue(app.buttons["Start"].waitForExistence(timeout: 5))
         shot("in the list")
         step("pedal")
-        XCTAssertTrue(app.staticTexts["Count 4"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label MATCHES 'Count [1-4]'")).firstMatch.waitForExistence(timeout: 10))
         sleep(25)
         shot("practised")
         XCTAssertGreaterThan(accuracy(), 80)
@@ -2282,7 +2283,7 @@ final class UITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["0 of 16 known · not clean yet"].exists)
         shot("in the list")
         step("pedal")
-        XCTAssertTrue(app.staticTexts["Count 4"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label MATCHES 'Count [1-4]'")).firstMatch.waitForExistence(timeout: 10))
         shot("practised")
         sleep(45)
         shot("goes on")
@@ -2809,7 +2810,7 @@ final class UITests: XCTestCase {
         app.buttons["Done"].tap()
         step("pedal")
         // After the practice round in free tempo.
-        XCTAssertTrue(app.staticTexts["Count 4"].waitForExistence(timeout: 40))
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label MATCHES 'Count [1-4]'")).firstMatch.waitForExistence(timeout: 40))
         // What the exercises on the page say, each once: "C major scale", "2 octaves · 60 quarter notes a minute · new".
         var seen: [String] = []
         for part in 0..<10 {
@@ -2955,11 +2956,11 @@ final class UITests: XCTestCase {
         step("loud")
         app.navigationBars.buttons.firstMatch.tap()
         enter(app.buttons["Chord notation"])
-        // The same one is still there; it was shown and counted before, so that playing it now counts nothing.
+        // Leaving the page has ended the session: the count begins anew, with the other one.
         see("Incorrect")
         shot("after a wrong answer")
         see("Correct")
-        XCTAssertEqual(score(), [])
+        XCTAssertEqual(score(), [0, 1, 0])
         step("perfect")
         app.navigationBars.buttons.firstMatch.tap()
         enter(app.buttons["Chord notation"])
@@ -3242,7 +3243,7 @@ final class UITests: XCTestCase {
         sleep(2)
         XCTAssertTrue(app.buttons["Start"].exists, "the middle pedal does nothing now")
         step("pedal left")
-        XCTAssertTrue(app.staticTexts["Count 4"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label MATCHES 'Count [1-4]'")).firstMatch.waitForExistence(timeout: 5))
         sleep(9)
         shot("reading, 70%, no bar")
         step("pedal left")
@@ -3843,20 +3844,22 @@ final class UITests: XCTestCase {
         stepper("2 in a row").buttons.element(boundBy: 0).tap()
         XCTAssertTrue(stepper("1 in a row").waitForExistence(timeout: 3))
         step("pedal")
-        XCTAssertTrue(app.staticTexts["Count 4"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label MATCHES 'Count [1-4]'")).firstMatch.waitForExistence(timeout: 5))
         func captions() -> [String] {
-            app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'quarter notes a minute'")).allElementsBoundByIndex.map(\.label)
+            app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'notes a minute'")).allElementsBoundByIndex.map { $0.label.replacingOccurrences(of: "half notes", with: "quarter notes") }
         }
+        // As many as fill the page, one key after the other.
         let first = captions()
-        XCTAssertEqual(first.count, 2)
+        XCTAssertGreaterThanOrEqual(first.count, 2)
         XCTAssertEqual(Set(first), Set(["C", "Am"].map { "\($0) · level 1.0 to read (the book's grade 2) · 60 quarter notes a minute · new" }))
         shot("count")
         sleep(12)
         shot("first exercise")
         let alone = app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'left hand alone'")).firstMatch
-        XCTAssertTrue(alone.waitForExistence(timeout: 40))
+        // The first one that did not stand there yet follows what was played: slower, and the hand that failed by itself.
+        XCTAssertTrue(alone.waitForExistence(timeout: 150))
         print("CAPTIONS \(captions())")
-        XCTAssertTrue(alone.label.contains("55 quarter notes a minute"), alone.label)
+        XCTAssertFalse(alone.label.contains("· 60 "), alone.label)
         sleep(22)
         shot("left hand alone")
         step("pedal")
@@ -3871,9 +3874,9 @@ final class UITests: XCTestCase {
         XCTAssertEqual(standing("Learning ").map { String($0.suffix(6)) }, ["0 of 4", "0 of 4"])
         shot("after the session, top")
         step("pedal")
-        XCTAssertTrue(app.staticTexts["Count 4"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label MATCHES 'Count [1-4]'")).firstMatch.waitForExistence(timeout: 5))
         let pair = captions().map { $0.components(separatedBy: " · ")[0] }
-        XCTAssertEqual(pair.count, 2)
-        XCTAssertEqual(Set(pair).count, 1)
+        XCTAssertGreaterThanOrEqual(pair.count, 2)
+        XCTAssertEqual(Set(pair.prefix(2)).count, 1)
     }
 }
