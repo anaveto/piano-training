@@ -179,6 +179,8 @@ struct IdentifyView: View {
     let courses: Courses
     @State private var search = PieceSearch()
     @State private var mine = Repertoire.shared
+    /// Pieces that no list holds and that were added here, by their number in the collection: their rows say so, and open.
+    @State private var added: [Int: String] = [:]
     @State private var playing: Int?
     /// How often something was played: the end of an earlier one says nothing.
     @State private var turn = 0
@@ -292,7 +294,7 @@ struct IdentifyView: View {
     private func rows(_ matches: ArraySlice<Identifier.Match>) -> some View {
         ForEach(matches, id: \.piece) { match in
             let piece = search.piece(match), work = piece.id.flatMap { list[$0] }
-            row(work?.id ?? (match.piece < 0 ? piece.id : nil), work?.title ?? piece.title, work.map(list.composer) ?? piece.composer, work.map(detail) ?? "", match, piece.source)
+            row(work?.id ?? (match.piece < 0 ? piece.id : added[match.piece]), work?.title ?? piece.title, work.map(list.composer) ?? piece.composer, work.map(detail) ?? "", match, piece.source)
         }
     }
 
@@ -312,7 +314,7 @@ struct IdentifyView: View {
                 if source == .unsure { Text("The name is not checked").font(.body).foregroundStyle(.fairText) }
             }
             Spacer(minLength: 0)
-            if let id, let own = mine[id] { Text(own.state.rawValue).font(.body).foregroundStyle(.goodText) } else { AddButton { add(id, title, composer) } }
+            if let id, let own = mine[id] { Text(own.state.rawValue).font(.body).foregroundStyle(.goodText) } else { AddButton { let own = add(id, title, composer); if let match { added[match.piece] = own } } }
         }
         return Group { if let id { NavigationLink { RepertoirePiece(player: player, statistics: statistics, course: courses.passages, id: id).onAppear { isBelow = true } } label: { words } } else { words } }
     }
@@ -335,8 +337,10 @@ struct IdentifyView: View {
         search.name(own.id, own.title, own.composer)
     }
 
-    private func add(_ id: String?, _ title: String, _ composer: String) {
-        if let work = id.flatMap({ list[$0] }) { mine.add(work) } else { mine.put(OwnPiece(id: "own-" + Pieces.newID(), title: title, composer: composer)) }
+    private func add(_ id: String?, _ title: String, _ composer: String) -> String {
+        let own = id.flatMap { list[$0] }.map { mine.add($0) } ?? OwnPiece(id: "own-" + Pieces.newID(), title: title, composer: composer)
+        if mine[own.id] == nil { mine.put(own) }
+        return own.id
     }
 }
 
