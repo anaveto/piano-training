@@ -18,6 +18,8 @@ extension ShapeStyle where Self == Color {
     static var fairText: Color { Color(hex: 0x8F5F22) }
     static var badText: Color { Color(hex: 0xA04E45) }
     static var on: Color { Color(hex: 0x8DBB98) }
+    /// Long text that is to be read, beside its heading: the system's grey is too light for that on paper.
+    static var reading: Color { Color(hex: 0x6B665D) }
 }
 
 extension Color {
@@ -61,6 +63,17 @@ struct MainButton: ButtonStyle {
 
 extension ButtonStyle where Self == MainButton {
     static var main: MainButton { MainButton() }
+}
+
+/// The system's button with a grey ground, 44 points high as a finger needs it: by itself it is lower.
+struct TallButton: PrimitiveButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        Button(role: configuration.role, action: configuration.trigger) { configuration.label.frame(minHeight: 30) }.buttonStyle(.bordered)
+    }
+}
+
+extension PrimitiveButtonStyle where Self == TallButton {
+    static var tall: TallButton { TallButton() }
 }
 
 /// `Form` and `List` on paper.

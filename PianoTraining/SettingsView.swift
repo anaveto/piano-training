@@ -206,7 +206,7 @@ struct SettingsSheet: View {
             Toggle("The last one on another day", isOn: rule.nextDay)
             Number(isKeys ? "Other exercises between the first two" : "Other questions between the first two", rule.distance, 0...100) { "\($0)" }
             Factor("Then each time", rule.growth, 1...5) { "\($0) times as many" }
-            Number("By chance, up to", rule.chance, 0...100, step: 5) { "\($0) % more" }
+            Number("By chance, up to", rule.chance, 0...100, step: 5) { "\($0)% more" }
             Number(isKeys ? "An exercise under the target takes back" : "A miss takes back", rule.loss, 0...20) { $0 == 0 ? "all of them" : "\($0) of them" }
             Number("A known \(items.dropLast()) is learned again after", rule.slips, 1...10) { $0 == 1 ? "1 miss" : "\($0) misses in a row" }
             // The times of answers are kept for these two alone.
@@ -232,7 +232,7 @@ struct SettingsSheet: View {
             NavigationLink("Order") { OrderView(course: course, order: order) }
         }
         Section("Known \(items)") {
-            Number(isKeys ? "Share of the exercises" : "Share of the questions", rule.fresh, 0...100, step: 1) { "\($0) %" }
+            Number(isKeys ? "Share of the exercises" : "Share of the questions", rule.fresh, 0...100, step: 1) { "\($0)%" }
             Number("Back after", rule.days, 1...365) { counted($0, "day") }
             Factor("Then each time", rule.dayGrowth, 1...5) { "\($0) times as long" }
             Number("At the longest", rule.mostDays, 1...365) { counted($0, "day") }
@@ -255,7 +255,7 @@ struct SettingsSheet: View {
     @ViewBuilder private var notes: some View {
         Section("Ear training") {
             LabeledContent("Range") {
-                HStack(spacing: 0) {
+                HStack(spacing: 6) {
                     NotePicker(title: "Lowest note", value: $settings.autoLow, range: 21...settings.autoHigh)
                     Text("–")
                     NotePicker(title: "Highest note", value: $settings.autoHigh, range: settings.autoLow...108)
@@ -269,7 +269,7 @@ struct SettingsSheet: View {
         }
         Section("Page") {
             Seconds(title: "Wait before the first question", value: $settings.firstWait, least: 0)
-            Number("Size of the staff", $settings.staffSize, 40...200, step: 10) { "\($0) %" }
+            Number("Size of the staff", $settings.staffSize, 40...200, step: 10) { "\($0)%" }
             Number("Rows under “Most errors”", $settings.noteErrors, 1...10) { "\($0)" }
         }
     }
@@ -287,7 +287,7 @@ struct SettingsSheet: View {
             Toggle("Other bass notes, as C/D", isOn: $settings.otherBass)
             Toggle("Only chosen chords", isOn: $settings.autoChosen)
             if settings.autoChosen { NavigationLink("Chosen chords") { ChordPicker(settings: $settings).navigationTitle("Chosen chords") } }
-            Number("Other ways of writing, as CΔ for Cmaj7", $settings.otherWritings, 0...100, step: 1) { "\($0) %" }
+            Number("Other ways of writing, as CΔ for Cmaj7", $settings.otherWritings, 0...100, step: 1) { "\($0)%" }
             Toggle("Show the notes of a new chord", isOn: $settings.chordHelp)
             if settings.chordHelp { Seconds(title: "Without an answer, after", value: $settings.chordHelpAfter, least: 0, most: 60) }
             Seconds(title: "Length of the chord sound", value: $settings.chordDuration, least: 0.1)
@@ -304,7 +304,7 @@ struct SettingsSheet: View {
             Text("The fifth: in chords of four notes and more, unless the symbol changes it; in thirteenths also the ninth. With a bass note in the symbol, that one is always the lowest.")
         }
         Section("Page") {
-            Number("Size of the staff", $settings.staffSize, 40...200, step: 10) { "\($0) %" }
+            Number("Size of the staff", $settings.staffSize, 40...200, step: 10) { "\($0)%" }
             Number("Rows under “Most errors”", $settings.chordErrors, 1...10) { "\($0)" }
         }
     }
@@ -330,25 +330,25 @@ struct SettingsSheet: View {
         }
         Section("Page") {
             Seconds(title: "Wait before the first question", value: $settings.firstWait, least: 0)
-            Number("Size of the staff", $settings.staffSize, 40...200, step: 10) { "\($0) %" }
+            Number("Size of the staff", $settings.staffSize, 40...200, step: 10) { "\($0)%" }
             Number("Rows under “Most errors”", subject == .theory ? $settings.theoryErrors : $settings.byEarErrors, 1...10) { "\($0)" }
         }
     }
 
     @ViewBuilder private var reading: some View {
         Section {
-            Number("Target", $settings.target, 10...100, step: 1) { "\($0) % right" }
-            Number("Tolerance", $settings.margin, 0...50) { "\($0) % more or less" }
+            Number("Target", $settings.target, 10...100, step: 1) { "\($0)% right" }
+            Number("Tolerance", $settings.margin, 0...50) { "\($0)% more or less" }
             Number("Tempo change", $settings.tempoStep, 1...50) { "\($0) beats a minute" }
             Number("Slowest tempo", $settings.slowest, 10...240) { "\($0) beats a minute" }
             Toggle("Weaker hand alone", isOn: $settings.weakHand)
-            Number("An exercise counts from", $settings.leastPlayed, 0...100, step: 5) { "\($0) % of its keys" }
+            Number("An exercise counts from", $settings.leastPlayed, 0...100, step: 5) { "\($0)% of its keys" }
             Toggle("Levels follow your own results", isOn: $settings.fitsLevels)
             Toggle("Begin with first steps: one hand, five notes", isOn: $settings.firstSteps)
         } header: {
             Text("Automatic mode")
         } footer: {
-            Text("The tempo stays from \(max(0, settings.target - settings.margin)) to \(min(100, settings.target + settings.margin)) %. Own results: an extract with leaps counts as harder than its level when leaps go worse than the rest, and so with every other difficulty.")
+            Text("The tempo stays from \(max(0, settings.target - settings.margin)) to \(min(100, settings.target + settings.margin))%. Own results: an extract with leaps counts as harder than its level when leaps go worse than the rest, and so with every other difficulty.")
         }
         Section("Exercises") {
             HStack(spacing: 6) {
@@ -370,24 +370,24 @@ struct SettingsSheet: View {
             Number("New keys a day", $settings.playing.newKeys, 1...15) { "\($0)" }
             Number("New exercises a day from Sight reading in free tempo, of bars that went wrong twice", $settings.playing.made, 0...10) { "\($0)" }
             Pushing(push: $settings.push)
-            Number("Done passages in another rhythm", $settings.playing.varied, 0...100, step: 5) { "\($0) %" }
+            Number("Done passages in another rhythm", $settings.playing.varied, 0...100, step: 5) { "\($0)%" }
             Toggle("By heart, once it is known in its key", isOn: $settings.playing.heart)
             Toggle("At the end within the piece", isOn: $settings.playing.within)
-            Number("A passage counts from", $settings.leastPlayed, 0...100, step: 5) { "\($0) % of its keys" }
+            Number("A passage counts from", $settings.leastPlayed, 0...100, step: 5) { "\($0)% of its keys" }
             Toggle("Metronome", isOn: $settings.metronome)
             NoteColors(settings: $settings)
-        } header: { Text("Passages") } footer: { Text("Each day a passage goes once through the keys it has reached, faster until the first mistake; the keys that had one are then played alone, and are all that comes until they are past that tempo. By heart: more of the notes are hidden each day, until all are; each appears when it is played. Another rhythm: long and short notes in turn, short and long, or staccato.") }
+        } header: { Text("Passages") } footer: { Text("Each day a passage goes once through the keys it has reached, faster until the first mistake; the keys that had one are then played alone, and are all that comes until they are past that tempo. By heart: more of the notes are hidden each day, until all are; each appears when it is played. Another rhythm: long and short notes in turn, short and long, or staccato.\n\n\(Pushing.about)") }
     }
 
     @ViewBuilder private var solo: some View {
         let own = settings.solo
         Section {
-            Number("Target", $settings.soloTarget, 10...100, step: 1) { "\($0) % right" }
-            Number("Tolerance", $settings.soloMargin, 0...50) { "\($0) % more or less" }
+            Number("Target", $settings.soloTarget, 10...100, step: 1) { "\($0)% right" }
+            Number("Tolerance", $settings.soloMargin, 0...50) { "\($0)% more or less" }
             Choice("The most frequent ones first, in", ChordSource.allCases, $settings.solo.source, \.title)
             Number("Tempo at the very start", $settings.solo.first, 20...own.most, step: 5) { "\($0) quarter notes a minute" }
             Number("Fastest", $settings.solo.most, own.first...300, step: 5) { "\($0) quarter notes a minute" }
-            Number("Tempo change", $settings.solo.step, 1...20) { "\($0) %, up to three times as much" }
+            Number("Tempo change", $settings.solo.step, 1...20) { "\($0)%, up to three times as much" }
         } header: { Text("Automatic mode") } footer: { Text("The keyboard on the page shows what fits until a progression is firm. Then only its chord symbols are there.") }
         Section("Page") {
             Seconds(title: "Scroll to the next line", value: $settings.scroll, least: 0, most: 1, about: "How long the page takes to move up by a line. 0: at once.")
@@ -397,14 +397,14 @@ struct SettingsSheet: View {
 
     @ViewBuilder private var harmony: some View {
         Section {
-            Number("Target", $settings.harmonyTarget, 10...100, step: 1) { "\($0) % right" }
-            Number("Tolerance", $settings.harmonyMargin, 0...50) { "\($0) % more or less" }
+            Number("Target", $settings.harmonyTarget, 10...100, step: 1) { "\($0)% right" }
+            Number("Tolerance", $settings.harmonyMargin, 0...50) { "\($0)% more or less" }
             Choice("The most frequent ones first, in", ChordSource.allCases, $settings.harmony.source, \.title)
             Number("Fastest", $settings.harmony.most, settings.push.firstTempo...300, step: 5) { "\($0) quarter notes a minute" }
-            Number("Tempo change", $settings.harmony.step, 1...20) { "\($0) %, up to three times as much" }
+            Number("Tempo change", $settings.harmony.step, 1...20) { "\($0)%, up to three times as much" }
             Toggle("What is new with all its notes", isOn: $settings.harmony.showsNew)
-            Number("Firm ones by the numerals alone, or in another pattern", $settings.harmony.varied, 0...100, step: 5) { "\($0) %" }
-            Number("An exercise counts from", $settings.leastPlayed, 0...100, step: 5) { "\($0) % of its notes" }
+            Number("Firm ones by the numerals alone, or in another pattern", $settings.harmony.varied, 0...100, step: 5) { "\($0)%" }
+            Number("An exercise counts from", $settings.leastPlayed, 0...100, step: 5) { "\($0)% of its notes" }
         } header: {
             Text("Automatic mode")
         } footer: {
@@ -422,13 +422,13 @@ struct SettingsSheet: View {
     @ViewBuilder private var leads: some View {
         let own = settings.leads
         Section {
-            Number("Target", $settings.leadsTarget, 10...100, step: 1) { "\($0) % right" }
-            Number("Tolerance", $settings.leadsMargin, 0...50) { "\($0) % more or less" }
+            Number("Target", $settings.leadsTarget, 10...100, step: 1) { "\($0)% right" }
+            Number("Tolerance", $settings.leadsMargin, 0...50) { "\($0)% more or less" }
             Number("Tempo at the very start", $settings.leads.first, 20...own.most, step: 5) { "\($0) quarter notes a minute" }
             Number("Fastest", $settings.leads.most, own.first...300, step: 5) { "\($0) quarter notes a minute" }
-            Number("Tempo change", $settings.leads.step, 1...20) { "\($0) %, up to three times as much" }
+            Number("Tempo change", $settings.leads.step, 1...20) { "\($0)%, up to three times as much" }
             Toggle("What is new with all its notes", isOn: $settings.leads.showsNew)
-            Number("An exercise counts from", $settings.leastPlayed, 0...100, step: 5) { "\($0) % of its notes" }
+            Number("An exercise counts from", $settings.leastPlayed, 0...100, step: 5) { "\($0)% of its notes" }
         } header: {
             Text("Automatic mode")
         } footer: {
@@ -462,9 +462,9 @@ struct SettingsSheet: View {
     @ViewBuilder private var rhythm: some View {
         Section {
             Number("Fastest", $settings.rhythm.most, settings.push.firstTempo...300, step: 5) { "\($0) beats a minute" }
-            Number("Tempo change in the check-up", $settings.rhythm.step, 1...20) { "\($0) %, up to three times as much" }
-            Number("Firm rhythms on notes, or two ratios in turns", $settings.rhythm.varied, 0...100, step: 5) { "\($0) %" }
-            Number("An exercise counts from", $settings.leastPlayed, 0...100, step: 5) { "\($0) % of its notes" }
+            Number("Tempo change in the check-up", $settings.rhythm.step, 1...20) { "\($0)%, up to three times as much" }
+            Number("Firm rhythms on notes, or two ratios in turns", $settings.rhythm.varied, 0...100, step: 5) { "\($0)%" }
+            Number("An exercise counts from", $settings.leastPlayed, 0...100, step: 5) { "\($0)% of its notes" }
         } header: {
             Text("Automatic mode")
         } footer: {
@@ -472,7 +472,7 @@ struct SettingsSheet: View {
         }
         Section {
             Number("Right up to", $settings.rhythm.timing, 10...200, step: 5) { "\($0) ms early or late" }
-            Number("At most", $settings.rhythm.share, 5...50, step: 5) { "\($0) % of the time to the next note" }
+            Number("At most", $settings.rhythm.share, 5...50, step: 5) { "\($0)% of the time to the next note" }
             Toggle("Evenness, with the limits of Technique", isOn: $settings.rhythm.judgesEvenness)
             Number("The right hand's keys begin at", $settings.rhythm.split, 36...84) { "\(keyNames[$0 % 12])\($0 / 12 - 1)" }
         } header: {
@@ -488,13 +488,13 @@ struct SettingsSheet: View {
             Number("The check-up begins at", $settings.technique.first, 20...own.most, step: 10) { "\($0) notes a minute" }
             Number("A scale is done at", $settings.technique.most, own.first...1200, step: 20) { "\($0) notes a minute, sixteenths at \($0 / 4)" }
             Pushing(push: $settings.push)
-            Number("Wider leaps come when these are clean at", $settings.technique.opens, 20...100, step: 5) { "\($0) % of their last tempo" }
-            Number("Done ones that come back in another way", $settings.technique.varied, 0...100, step: 5) { "\($0) %" }
-            Number("An exercise counts from", $settings.leastPlayed, 0...100, step: 5) { "\($0) % of its keys" }
+            Number("Wider leaps come when these are clean at", $settings.technique.opens, 20...100, step: 5) { "\($0)% of their last tempo" }
+            Number("Done ones that come back in another way", $settings.technique.varied, 0...100, step: 5) { "\($0)%" }
+            Number("An exercise counts from", $settings.leastPlayed, 0...100, step: 5) { "\($0)% of its keys" }
         } header: {
             Text("Automatic mode")
         } footer: {
-            Text("One exercise of a group at a time goes through all its keys at one tempo, faster until the first mistake. The keys that had one are then played alone, and are all that comes on the next days until they are past that tempo. Chords, octaves and the like are done at less than a scale. Another way: another touch, accents, triplets, another first note, contrary motion, tenths or sixths.")
+            Text("One exercise of a group at a time goes through all its keys at one tempo, faster until the first mistake. The keys that had one are then played alone, and are all that comes on the next days until they are past that tempo. Chords, octaves and the like are done at less than a scale. Another way: another touch, accents, triplets, another first note, contrary motion, tenths or sixths.\n\n\(Pushing.about)")
         }
     }
 
@@ -503,14 +503,14 @@ struct SettingsSheet: View {
     @ViewBuilder private var judging: some View {
         Section("Strictness") {
             Number("A key belongs to a note up to", $settings.reach, 50...1000, step: 50) { "\($0) ms before or after" }
-            Number("Yellow counts", $settings.yellow, 0...100, step: 5) { "\($0) %" }
+            Number("Yellow counts", $settings.yellow, 0...100, step: 5) { "\($0)%" }
             Factor("A wrong key is one with a missed note for", $settings.mistakeBeats, 0...8) { $0 == "1" ? "1 beat" : "\($0) beats" }
             Number("Too short: not longer than the next shorter value in the exercise by", $settings.nextShare, 0...100, step: 5,
-                   about: "A note has to last longer than the next shorter kind in the same exercise. With 0 a quarter may be as short as an eighth. Higher is stricter.") { "\($0) % of the difference" }
+                   about: "A note has to last longer than the next shorter kind in the same exercise. With 0 a quarter may be as short as an eighth. Higher is stricter.") { "\($0)% of the difference" }
             Number("Too short: this much of the note is always enough", $settings.leastShare, 5...100, step: 5,
-                   about: "Up to one beat, a note held for this much of its length is never too short. A longer one has to reach its last beat.") { "\($0) %" }
+                   about: "Up to one beat, a note held for this much of its length is never too short. A longer one has to reach its last beat.") { "\($0)%" }
             Number("Too short: always under", $settings.aloneShare, 0...100, step: 5,
-                   about: "A note held for less than this much of its length is always too short, however fast the music is. Higher is stricter.") { "\($0) % of the note" }
+                   about: "A note held for less than this much of its length is always too short, however fast the music is. Higher is stricter.") { "\($0)% of the note" }
             Number("Too short: always when let go earlier than", $settings.mostEarly, 300...5000, step: 100,
                    about: "The most that a note may end before its time, however long it is. Lower is stricter.") { "\($0) ms before the end" }
             Number("Too short: before the same key again, never when lifted ahead by up to", $settings.repeatLift, 0...2000, step: 50,
@@ -520,10 +520,10 @@ struct SettingsSheet: View {
             Number("Too long: at the latest after", $settings.longest, 100...3000, step: 50,
                    about: "Even a long note may be held only this much too long. Lower is stricter.") { "\($0) ms" }
             Number("Too long: always when held longer by", $settings.longShare, 10...100, step: 5,
-                   about: "However fast the music is, a note may be held too long by this much of its own length at most. Lower is stricter.") { "\($0) % of the note" }
-            Number("Legato: share of the tolerance", $settings.legato, 0...200, step: 5) { "\($0) %" }
+                   about: "However fast the music is, a note may be held too long by this much of its own length at most. Lower is stricter.") { "\($0)% of the note" }
+            Number("Legato: share of the tolerance", $settings.legato, 0...200, step: 5) { "\($0)%" }
             Number("Staccato: held for at most", $settings.staccatoMost, 5...100, step: 5,
-                   about: "A staccato note that lasts longer than this much of its written length is too long. Shorter is right, too.") { "\($0) % of the note" }
+                   about: "A staccato note that lasts longer than this much of its written length is too long. Shorter is right, too.") { "\($0)% of the note" }
             Number("Staccato: always right up to", $settings.staccatoLeast, 0...1000, step: 10,
                    about: "A staccato note this short is right in any case, however fast the music is.") { "\($0) ms" }
         }
@@ -536,8 +536,8 @@ struct SettingsSheet: View {
         Section {
             Number("Count before the start", $settings.countdown, 1...16) { counted($0, "beat") }
             Seconds(title: "Wait before the count", value: $settings.countWait, least: 0)
-            Number("Metronome volume", $settings.clickLevel, 5...100, step: 5) { "\($0) %" }
-            Number("Beats after the first of a bar", $settings.weakBeat, 0...100, step: 5) { "\($0) % as loud" }
+            Number("Metronome volume", $settings.clickLevel, 5...100, step: 5) { "\($0)%" }
+            Number("Beats after the first of a bar", $settings.weakBeat, 0...100, step: 5) { "\($0)% as loud" }
             Toggle("Ticks between slow beats", isOn: $settings.divides)
             if settings.divides {
                 Number("Slow is below", $settings.divideBelow, 20...200, step: 5,
@@ -547,7 +547,7 @@ struct SettingsSheet: View {
                 Number("And at most", $settings.divideMost, 100...300, step: 10,
                        about: "A beat is not divided into faster ticks than this.") { "\($0) a minute" }
                 Number("Ticks between the beats", $settings.betweenBeat, 5...100, step: 5,
-                       about: "How loud they are beside the beats after the first of a bar. Lower is softer.") { "\($0) % as loud as those" }
+                       about: "How loud they are beside the beats after the first of a bar. Lower is softer.") { "\($0)% as loud as those" }
             }
         } header: { Text("Beat") } footer: {
             Text("A slow beat is easier to keep with ticks between. These sound small and high, a beat full and low. They go along with the music: two or four to a beat, three or six where it goes in threes, and none where the hands divide a beat too differently.")
@@ -556,9 +556,9 @@ struct SettingsSheet: View {
 
     @ViewBuilder private var look: some View {
         Section("Sheet music") {
-            ColorPicker("Right", selection: color($settings.rightColor), supportsOpacity: false)
-            ColorPicker("Off the beat or the length", selection: color($settings.offColor), supportsOpacity: false)
-            ColorPicker("Wrong", selection: color($settings.wrongColor), supportsOpacity: false)
+            ColorPicker("Color of right notes", selection: color($settings.rightColor), supportsOpacity: false)
+            ColorPicker("Color of notes off the beat or the length", selection: color($settings.offColor), supportsOpacity: false)
+            ColorPicker("Color of wrong notes", selection: color($settings.wrongColor), supportsOpacity: false)
             Toggle("Cursor that moves with the music", isOn: $settings.showsBar)
             if settings.showsBar {
                 LabeledContent("It moves") {
@@ -569,7 +569,7 @@ struct SettingsSheet: View {
             Toggle("Colours for a whole bar, when the next one begins", isOn: $settings.scoresBars)
             Toggle("What to play, in a line above the music", isOn: $settings.showsTask)
             // The lines are engraved for the whole width: larger ones would not fit on the page.
-            Number("Size", $settings.lineSize, 40...100, step: 5) { "\($0) % of the width" }
+            Number("Size", $settings.lineSize, 40...100, step: 5) { "\($0)% of the width" }
             Number("Exercises ready, automatic mode", $settings.autoAhead, 2...12) { "\($0), more where the page has room" }
             Number("Exercises ready, chosen keys", $settings.ahead, 2...12) { "\($0), more where the page has room" }
             Number("Rows under “Most errors”", subject == .technique ? $settings.techniqueErrors : subject == .rhythm ? $settings.rhythmErrors : subject == .harmony ? $settings.harmonyErrors : subject == .leads ? $settings.leadsErrors : subject == .transposing ? $settings.transposingErrors : subject == .passages ? $settings.passageErrors : $settings.keyErrors, 1...10) { "\($0)" }
@@ -598,7 +598,7 @@ struct FirstTime: View {
                 Picker("Practice round before a new exercise", selection: $settings[practice: subject]) { ForEach(PracticeRound.allCases, id: \.self) { Text($0.rawValue) } }.pickerStyle(.segmented).fixedSize()
             } label: {
                 Text("Practice round before a new exercise")
-                Text("The first time an exercise comes, it is only read. This round is not graded; the graded ones follow. In free tempo the music waits for each note.").font(.callout).foregroundStyle(.secondary)
+                Text("The first time an exercise comes, it is only read. This round is not graded; the graded ones follow. In free tempo the music waits for each note.").font(.callout)
             }
             Number("First tempo", $settings.push.firstTempo, 20...min(settings.rhythm.most, settings.harmony.most), step: 5,
                    about: "Of the first graded round, as the tempo stands above the music. What is slower than that when it is finished, as a slow piece, begins at its own tempo. The same value in Rhythm, Technique, Pieces and Progressions.") { "\($0) beats a minute" }
@@ -729,7 +729,7 @@ struct Number: View {
             Stepper(text(value), value: $value, in: range, step: step).fixedSize().accessibilityLabel(title)
         } label: {
             Text(title)
-            if let about { Text(about).font(.callout).foregroundStyle(.secondary) }
+            if let about { Text(about).font(.callout) }
         }
     }
 }
@@ -761,7 +761,7 @@ struct NotePicker: View {
         Picker(title, selection: $value) {
             ForEach(range, id: \.self) { Text("\(keyNames[$0 % 12])\($0 / 12 - 1)").tag($0) }
         }
-        .labelsHidden()
+        .pickerStyle(.menu).labelsHidden()
     }
 }
 
@@ -783,6 +783,6 @@ struct PassButton: View {
     let action: () -> Void
 
     var body: some View {
-        if course.isPlacing { Button(course.subject.isPlayed ? "I can’t play this" : "I don’t know", action: action).buttonStyle(.bordered).font(.title3) }
+        if course.isPlacing { Button(course.subject.isPlayed ? "I can’t play this" : "I don’t know", action: action).buttonStyle(.tall).font(.title3) }
     }
 }

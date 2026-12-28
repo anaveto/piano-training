@@ -446,7 +446,7 @@ private struct AreasPage: View {
                     }
                 }
             }
-            Section {} footer: { Text("How well an area is learned, 0 to 100 %: what is known of it, with what comes most often in music counting most. The lowest number comes first.") }
+            Section {} footer: { Text("How well an area is learned, 0 to 100%: what is known of it, with what comes most often in music counting most. The lowest number comes first.") }
         }
         .font(.title3)
         .navigationTitle("Areas")
@@ -493,8 +493,8 @@ struct PracticeSettings: View {
                      + (off.contains(Subject.chords.rawValue) && played.contains { !off.contains($0.rawValue) } ? " Progressions, Lead sheets and Improvisation are played from chord symbols: with Chord notation off they come as for someone who can read them." : ""))
             }
             Section {
-                Number("Right, at least", $settings.practiceLow, 50...settings.practiceHigh - 2) { "\($0) %" }
-                Number("Right, at most", $settings.practiceHigh, settings.practiceLow + 2...100) { "\($0) %" }
+                Number("Right, at least", $settings.practiceLow, 50...settings.practiceHigh - 2) { "\($0)%" }
+                Number("Right, at most", $settings.practiceHigh, settings.practiceLow + 2...100) { "\($0)%" }
                 Number("Progressions and Improvisation: one exercise on a day, at most", $settings.tries, 1...20) { counted($0, "time") }
             } header: {
                 Text("Target for reading, ear, theory and chords")
@@ -533,8 +533,8 @@ struct PracticeSettings: View {
                 Number("A check-up takes at most", $settings.placeMinutes, 3...60) { "\($0) min" }
                 Number("Questions, at most", $settings.placeQuestions, 10...300, step: 10) { "\($0)" }
                 Number("Exercises, at most", $settings.placeExercises, 4...60) { "\($0)" }
-                Number("An exercise is passed from", $settings.placeShare, 50...100, step: 5) { "\($0) % right" }
-                Number("Technique in the check-up: clean from", $settings.clean, 80...100) { "\($0) % right" }
+                Number("An exercise is passed from", $settings.placeShare, 50...100, step: 5) { "\($0)% right" }
+                Number("Technique in the check-up: clean from", $settings.clean, 80...100) { "\($0)% right" }
             } footer: {
                 Text("In 3 to 10 minutes it finds where to begin: from the easiest up, in growing steps, until something goes wrong; what is known takes no time. What it passes counts as known once it was right on two later days.")
             }
@@ -579,8 +579,7 @@ struct EarQuestion: View {
             }
             .buttonStyle(.plain)
             .accessibilityLabel("Play again")
-            Verdict(correct: trainer.incorrect ? false : trainer.phase == .shown ? true : nil)
-            Prompt(prompt, trainer.course, isAutomatic: settings.autoNotes, pass: trainer.pass)
+            Prompt(prompt, trainer.incorrect ? false : trainer.phase == .shown ? true : nil, trainer.course, isAutomatic: settings.autoNotes, pass: trainer.pass)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
@@ -633,16 +632,22 @@ struct ChordTrainingView: View {
     }
 }
 
+extension EnvironmentValues {
+    /// Whether the page lies across, where the settings under a question change its height.
+    @Entry var isAcross: Bool?
+}
+
 struct ChordQuestion: View {
     @Environment(Midi.self) private var midi
+    @Environment(\.isAcross) private var isAcross
     let trainer: ChordTrainer
     let settings: Settings
 
     var body: some View {
         VStack(spacing: 16) {
             GeometryReader { area in
-                // In landscape there is no height for the notes below the symbol.
-                let layout = area.size.width > 2 * area.size.height ? AnyLayout(HStackLayout(spacing: 16)) : AnyLayout(VStackLayout(spacing: 16))
+                // In landscape there is no height for the notes below the symbol; upright only with many rows of errors, as the notes need 160 points.
+                let layout = isAcross ?? (area.size.width > 2 * area.size.height) || area.size.height < 330 ? AnyLayout(HStackLayout(spacing: 16)) : AnyLayout(VStackLayout(spacing: 16))
                 layout {
                     VStack(spacing: 4) {
                         Text(trainer.chord == nil ? " " : trainer.symbol).font(.system(size: 96, weight: .medium))
@@ -659,8 +664,7 @@ struct ChordQuestion: View {
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
-            Verdict(correct: trainer.correct)
-            Prompt(prompt, trainer.course, isAutomatic: settings.autoChords, pass: trainer.pass)
+            Prompt(prompt, trainer.correct, trainer.course, isAutomatic: settings.autoChords, pass: trainer.pass)
         }
     }
 
@@ -701,7 +705,7 @@ struct TrainingView<Question: View, Controls: View>: View {
             let layout = wide ? AnyLayout(HStackLayout(spacing: 24)) : AnyLayout(VStackLayout(spacing: 24))
             VStack(spacing: 24) {
                 layout {
-                    question.frame(maxWidth: .infinity, maxHeight: .infinity)
+                    question.frame(maxWidth: .infinity, maxHeight: .infinity).environment(\.isAcross, wide)
                         .work(trainer, settings, waiting: settings.waitForPedal, isCovered: isCovered || showsProgress || showsSettings, isEmpty: isEmpty) { if !$0 { trainer.start(settings) } }
                     ErrorsView(subject: subject, rows: subject == .notes ? settings.noteErrors : subject == .byEar ? settings.byEarErrors : subject == .theory ? settings.theoryErrors : settings.chordErrors, color: settings.color(.wrong), showsProgress: $showsProgress)
                         .padding(16)
@@ -736,22 +740,28 @@ struct TrainingView<Question: View, Controls: View>: View {
     }
 }
 
-/// What to do now, and "I don't know" in a check-up. Both give their place to the sign of the pedal.
+/// Whether it was right, what to do now, and "I don't know" in a check-up. They give their place to the sign of the pedal.
 struct Prompt: View {
-    @Environment(\.waits) private var waits
+    @Environment(\.sign) private var sign
     let text: String
+    let correct: Bool?
     let course: Course
     let isAutomatic: Bool
     let pass: () -> Void
 
-    init(_ text: String, _ course: Course, isAutomatic: Bool, pass: @escaping () -> Void) { (self.text, self.course, self.isAutomatic, self.pass) = (text, course, isAutomatic, pass) }
+    init(_ text: String, _ correct: Bool?, _ course: Course, isAutomatic: Bool, pass: @escaping () -> Void) {
+        (self.text, self.correct, self.course, self.isAutomatic, self.pass) = (text, correct, course, isAutomatic, pass)
+    }
 
     var body: some View {
-        Group {
-            Text(text).font(.title2).foregroundStyle(.secondary).lineLimit(1).minimumScaleFactor(0.5)
+        VStack(spacing: 16) {
+            Verdict(correct: correct)
+            Text(text).font(.title2).foregroundStyle(.secondary).multilineTextAlignment(.center).lineLimit(2).minimumScaleFactor(0.5)
             if isAutomatic { PassButton(course: course, action: pass) }
         }
-        .opacity(waits ? 0 : 1)
+        .frame(maxWidth: .infinity)
+        .opacity(sign == nil ? 1 : 0)
+        .overlay(alignment: .bottom) { sign }
     }
 }
 
@@ -797,9 +807,11 @@ struct CourseView: View {
             HStack(spacing: 28) {
                 fact("Known", course.standing)
                 fact("Due today", "\(course.due.count)")
-                if let next = course.climbs ? course.newest : course.upcoming.map(course.name) { fact("Next", next) }
+                if !course.climbs, let next = course.upcoming { fact("Next", course.name(next)) }
                 Spacer(minLength: 0)
             }
+            // The name of a piece needs the whole line.
+            if course.climbs, let next = course.newest { fact("Next", next) }
         }
         .lineLimit(1).minimumScaleFactor(0.7)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -813,7 +825,7 @@ struct CourseView: View {
                 Text("Finds in a few minutes where to begin: from the easiest up, in growing steps.").foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             }
             Spacer(minLength: 0)
-            Button("Leave it out") { course.leaveCheckUp() }.buttonStyle(.bordered)
+            Button("Leave it out") { course.leaveCheckUp() }.buttonStyle(.tall)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -888,7 +900,7 @@ struct SoundSettings: View {
     @ViewBuilder private var material: some View {
         HStack(spacing: 32) {
             LabeledContent("Range") {
-                HStack(spacing: 0) {
+                HStack(spacing: 6) {
                     NotePicker(title: "Lowest note", value: $settings.low, range: 21...settings.high)
                     Text("–")
                     NotePicker(title: "Highest note", value: $settings.high, range: settings.low...108)
@@ -910,11 +922,8 @@ struct ChordSettings: View {
 
     var body: some View {
         HStack(spacing: 32) {
-            let automatic = Toggle("Automatic", isOn: $settings.autoChords)
-            if settings.autoChords {
-                automatic
-            } else {
-                automatic.fixedSize()
+            Toggle("Automatic", isOn: $settings.autoChords).fixedSize()
+            if settings.autoChords { Spacer(minLength: 0) } else {
                 Picker("Chords from", selection: $settings.byFrequency) {
                     Text("Chosen").tag(false)
                     Text("Most frequent").tag(true)
@@ -1008,7 +1017,7 @@ struct Seconds: View {
             .fixedSize().accessibilityLabel(title)
         } label: {
             Text(title)
-            if let about { Text(about).font(.callout).foregroundStyle(.secondary) }
+            if let about { Text(about).font(.callout) }
         }
     }
 }

@@ -114,7 +114,7 @@ struct RhythmView: View {
             if let metre {
                 HStack(spacing: 12) {
                     Text(metre.groups.isEmpty ? "Tap the groups" : metre.name).frame(minWidth: 200, alignment: .leading)
-                    ForEach([2, 3, 4], id: \.self) { group in Button("+\(group)") { self.metre?.groups.append(group) }.buttonStyle(.bordered).disabled(metre.beats > 20) }
+                    ForEach([2, 3, 4], id: \.self) { group in Button("+\(group)") { self.metre?.groups.append(group) }.buttonStyle(.tall).disabled(metre.beats > 20) }
                     Picker("Each beat", selection: Binding { metre.unit } set: { self.metre?.unit = $0 }) { ForEach([4, 8, 16], id: \.self) { Text("/\($0)") } }.pickerStyle(.segmented).fixedSize()
                     Spacer()
                     Button("Cancel") { self.metre = nil }.buttonStyle(.borderless)
@@ -130,10 +130,10 @@ struct RhythmView: View {
                 HStack(spacing: 24) {
                     Button("Another metre", systemImage: "plus") { metre = Metre([], 8) }
                     if !own.own.isEmpty {
-                        Button("Remove your own ones", role: .destructive) {
+                        Button(role: .destructive) {
                             settings.rhythm.metres.subtract(own.own)
                             settings.rhythm.own = []
-                        }
+                        } label: { Text("Remove your own ones").foregroundStyle(.badText) }
                     }
                 }
                 .buttonStyle(.borderless).padding(.vertical, 6)
@@ -162,7 +162,7 @@ struct RhythmView: View {
             if own.kind == .against {
                 Choice("Hands", [Rhythm.Hands.right, .left, .both], $settings.rhythm.pair, \.rawValue)
             } else {
-                Picker("Hands", selection: $settings.rhythm.hands) { ForEach(Rhythm.Hands.allCases, id: \.self) { Text($0.rawValue) } }.padding(.vertical, 6)
+                Picker("Hands", selection: $settings.rhythm.hands) { ForEach(Rhythm.Hands.allCases, id: \.self) { Text($0.rawValue) } }.pickerStyle(.menu).padding(.vertical, 6)
             }
             if own.chosenHands.alone != nil {
                 Toggle(own.kind == .against ? "The app plays the other hand" : "The app plays the beat with the other hand", isOn: $settings.rhythm.accompanied).padding(.vertical, 6)

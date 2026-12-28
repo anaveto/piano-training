@@ -23,7 +23,7 @@ struct SoloView: View {
                     Toggle("Automatic", isOn: $settings.autoSolo).padding(.vertical, 6)
                     if settings.autoSolo {
                         CourseView(course: course).padding(.vertical, 6)
-                        Number("Target", $settings.soloTarget, 10...100) { "\($0) % right" }.padding(.vertical, 6)
+                        Number("Target", $settings.soloTarget, 10...100) { "\($0)% right" }.padding(.vertical, 6)
                         Toggle("Only what is chosen", isOn: $settings.solo.chosen).padding(.vertical, 6)
                     }
                 } footer: {
@@ -77,7 +77,7 @@ struct SoloView: View {
             ForEach(SoloWay.allCases) { way in
                 Toggle(isOn: Binding { own.ways.contains(way) } set: { _ in settings.solo.ways.formSymmetricDifference([way]) }) {
                     Text(way.name)
-                    Text(way.details).font(.callout).foregroundStyle(.secondary)
+                    Text(way.details).font(.callout)
                 }
                 .padding(.vertical, 4)
             }
@@ -124,7 +124,7 @@ struct SoloAccuracy: View {
 
 /// The chords, the one that sounds marked, and a keyboard with the notes that fit.
 struct SoloStage: View {
-    @Environment(\.waits) private var waits
+    @Environment(\.sign) private var sign
     let trainer: Soloist
     let settings: Settings
     @State private var plate: Plate?
@@ -151,11 +151,13 @@ struct SoloStage: View {
                 }
                 chart(exercise, isOn ? now : nil)
                 Text(line(exercise)).font(.title2.bold()).foregroundStyle(isOn && trainer.beat >= 0 && !exercise.isUsers(trainer.beat) ? AnyShapeStyle(.secondary) : AnyShapeStyle(.primary)).lineLimit(1).minimumScaleFactor(0.5)
+                    // It says nothing while the work waits. At the lower end the sign would take its height from the keys.
+                    .frame(maxWidth: .infinity).overlay { sign?.fixedSize(horizontal: false, vertical: true) }
                 Spacer(minLength: 0)
                 KeysPicture(strong: trainer.shows ? exercise.way == .guide ? own.guide : own.tones : [], light: trainer.shows ? exercise.way == .tones ? [] : exercise.way == .guide ? own.scale : own.scale.subtracting(own.tones) : [],
                             pressed: trainer.pressed.mapValues { settings.color($0 ? .right : .wrong) }, sounding: trainer.sounding)
                     .frame(maxHeight: 220)
-                if trainer.phase != .stopped { PassButton(course: trainer.course, action: trainer.pass).opacity(waits ? 0 : 1) }
+                if trainer.phase != .stopped { PassButton(course: trainer.course, action: trainer.pass).opacity(sign == nil ? 1 : 0) }
             }
             .font(.title3)
             .frame(maxWidth: .infinity, maxHeight: .infinity)

@@ -1006,14 +1006,19 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
     expect("questions, seconds of the block: \(all)", all == [0, 5, 34, 34, 38, 38, 44])
     // The line at the top of the page.
     let lines: [(WorkTime, String)] = [
-        (WorkTime.block(130, limit: 300, word: "at most ", today: 1200), "2 min spent · at most 3 min left · 43 % done · 20 min today"),
-        (WorkTime.block(360, limit: 900, word: "at most ", share: 0.6, today: 360), "6 min spent · about 4 min left · 60 % done · 6 min today"),
-        (WorkTime.block(20, limit: 900, word: "at most ", share: 0, today: 20), "< 1 min spent · at most 15 min left · 0 % done · < 1 min today"),
+        (WorkTime.block(130, limit: 300, word: "at most ", today: 1200), "2 min spent · at most 3 min left · 43% done · 20 min today"),
+        (WorkTime.block(360, limit: 900, word: "at most ", share: 0.6, today: 360), "6 min spent · about 4 min left · 60% done · 6 min today"),
+        (WorkTime.block(20, limit: 900, word: "at most ", share: 0, today: 20), "< 1 min spent · at most 15 min left · 0% done · < 1 min today"),
         (WorkTime(spent: 420, today: 1860, isEndless: true), "7 min spent · no time limit · 31 min today"),
         (WorkTime.alone(720, today: 2220, target: nil), "12 min spent · 37 min today"),
-        (WorkTime.alone(240, today: 240, target: 600), "4 min spent · 6 min left · 40 % done · 4 min today"),
-        (WorkTime.alone(240, today: 840, target: 600), "4 min spent · 100 % done · 14 min today")]
+        (WorkTime.alone(240, today: 240, target: 600), "4 min spent · 6 min left · 40% done · 4 min today"),
+        (WorkTime.alone(240, today: 840, target: 600), "4 min spent · 100% done · 14 min today")]
     for (own, words) in lines { expect("the line of time: \(own.words)", own.words == words) }
+    let odd = (30..<570).filter { second in
+        let parts = WorkTime.block(Double(second), limit: 600, word: "", today: 0).words.components(separatedBy: " · ").prefix(2).map { Int($0.prefix { $0.isNumber }) ?? -99 }
+        return parts.reduce(0, +) != 10
+    }
+    expect("what is spent and what is left are 10 minutes together, at every second; not at \(odd.prefix(5))", odd.isEmpty)
 }
 
 @MainActor func wait(_ seconds: Double, until isDone: () -> Bool = { false }) {
