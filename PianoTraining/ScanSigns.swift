@@ -110,7 +110,10 @@ struct ScanSigns {
             func y(_ note: Note, _ height: Double, _ line: Int) -> Double { top(line + note.staff, note.spot.x) + (4 - height / 2) * staves[line + note.staff].gap / scale }
             let lines = 0..<staves.count - 1
             func off(_ line: Int) -> Double { ScanInk.median(notes.map { note in note.heights.map { abs(y(note, $0, line) - note.spot.y) }.min()! }) }
-            guard let line = lines.filter({ $0 >= last }).min(by: { off($0) < off($1) }), off(line) < 5 * u else { continue }
+            guard let line = lines.filter({ $0 >= last }).min(by: { off($0) < off($1) }), off(line) < 5 * u else {
+                Self.trace("bar \(number + 1) stands at no staff that was seen")
+                continue
+            }
             last = line
             var groups: [[Note]] = []
             for note in notes { if let i = groups.firstIndex(where: { $0[0].staff == note.staff && $0[0].tick == note.tick && $0[0].isGrace == note.isGrace && $0[0].order == note.order }) { groups[i].append(note) } else { groups.append([note]) } }
@@ -943,7 +946,7 @@ struct ScanSigns {
     /// Loudness is the reader's; and what is no word.
     private static func isWord(_ text: Text) -> Bool {
         let letters = text.text.filter(\.isLetter)
-        return text.sure >= 0.5 && letters.count * 10 >= text.text.count * 5 && !letters.lowercased().allSatisfy { "pfmsz".contains($0) }
+        return text.sure >= 0.5 && letters.count * 10 >= text.text.count * 5 && (!letters.lowercased().allSatisfy { "pfmsz".contains($0) } || text.text.lowercased().hasPrefix("m.s"))
     }
 
     /// Long enough to be one and no scrap of a sign: three letters, two of a script that writes a word with them, or "m.d.".
@@ -1024,7 +1027,8 @@ struct ScanSigns {
         for read in reads {
             count += 1
             let before = said.count
-            defer { if said.count == before, read.contains(where: { $0.text.contains(where: \.isLetter) }) { dropped.append(read.map { "\"\($0.text)\" \(String(format: "%.1f", $0.sure))" }.joined(separator: " ")) } }
+            var why = "not sure"
+            defer { if said.count == before, read.contains(where: { $0.text.contains(where: \.isLetter) }) { dropped.append(read.map { "\"\($0.text)\" \(String(format: "%.1f", $0.sure))" }.joined(separator: " ") + ": " + why) } }
             read.forEach { Self.trace("text \($0)") }
             // No letter is a finger, those of the loudness neither.
             for text in read where text.sure >= 0.5 && text.text.contains(where: \.isLetter) { boxes.append(CGRect(x: text.from, y: text.y - 0.9 * u, width: text.to - text.from, height: 1.8 * u)) }
@@ -1033,12 +1037,12 @@ struct ScanSigns {
             for text in read where text.sure >= 0.5 { if let last = groups.last?.last, text.from - last.to < 3.6 * u, abs(text.y - last.y) < 0.8 * u { groups[groups.count - 1].append(text) } else { groups.append([text]) } }
             for group in groups {
                 let own = group.drop { !Self.isWord($0) && $0.text.count(where: \.isLetter) < 1 }
-                guard own.contains(where: { Self.isWord($0) && Self.isWhole($0.text) }) || own.count == 2 && own.allSatisfy({ $0.text.count(where: \.isLetter) == 1 && $0.text.hasSuffix(".") }), let start = own.first else { continue }
+                guard own.contains(where: { Self.isWord($0) && Self.isWhole($0.text) }) || own.count == 2 && own.allSatisfy({ $0.text.count(where: \.isLetter) == 1 && $0.text.hasSuffix(".") }), let start = own.first else { why = "no whole word"; continue }
                 var words = own.map { Self.spelled($0.text) }
                 // The ornate sign of the pedal is read as "Led.", "Set." and the like; alone it is no word.
                 if let first = words.first?.split(separator: ".").first.map({ $0.filter(\.isLetter) }), first.count == 3, let second = first.dropFirst().first, "eеoё".contains(second), "dtlozoдтгл".contains(first.last!.lowercased()) {
                     let rest = words[0].split(separator: ".").dropFirst().joined(separator: ".")
-                    if words.count == 1, rest.isEmpty { continue }
+                    if words.count == 1, rest.isEmpty { why = "pedal"; continue }
                     words[0] = rest.isEmpty ? "Ped." : "Ped. " + rest
                 }
                 // The speed in numbers.
@@ -1047,19 +1051,21 @@ struct ScanSigns {
                 words = words.map { $0.trimmingCharacters(in: CharacterSet(charactersIn: "|'’‘`´_~<>=*^•·\"!¡")) }
                 while let last = words.last, !last.contains(where: { $0.isLetter || $0.isNumber || $0 == ")" }) { words.removeLast() }
                 while let first = words.first, !first.contains(where: { $0.isLetter || $0.isNumber || $0 == "(" }) || words.count > 1 && ["I", "L", "l", "i"].contains(first) { words.removeFirst() }
-                guard !words.isEmpty else { continue }
-                guard words.contains(where: Self.isWhole) || words.count == 2 else { continue }
+                // Single figures after a word are fingers.
+                while words.count > 1, let last = words.last, last.count == 1, "12345".contains(last) { words.removeLast() }
+                guard !words.isEmpty else { why = "no letters"; continue }
+                guard words.contains(where: Self.isWhole) || words.count == 2 else { why = "a scrap"; continue }
                 let text = words.joined(separator: " "), x = start.from, y = start.y
                 // The line to which it stands nearest: above, between its staves, or below.
                 func off(_ line: Int) -> Double { y < top(line, x) ? top(line, x) - y : max(0, y - top(line + 1, x) - 4 * gap(line + 1)) }
                 guard let line = lines.min(by: { off($0) < off($1) }) else { continue }
                 let isAbove = y < top(line, x), isBelow = y > top(line + 1, x) + 4 * gap(line + 1)
-                guard x > self.start(line) - 6 * u, off(line) < (isAbove ? 9 : 7) * u, let at = time(line, x + u) else { continue }
+                guard x > self.start(line) - 6 * u, off(line) < (isAbove ? 9 : 7) * u, let at = time(line, x + u) else { why = "far from the notes"; continue }
                 let begins = columns.filter { $0.line == line }.map(\.bar).min().map { $0 == 0 || sheet.bars[$0].time != nil || sheet.bars[$0 - 1].edge != nil } ?? false, isFirst = isAbove && begins && x < self.start(line) + 16 * u && text.first!.isUppercase
-                // The heading of the page: title, composer.
-                if isAbove, !isFirst, off(line) > 4.5 * u { continue }
+                // The heading of the page, over its first line: title, composer.
+                if isAbove, !isFirst, line == lines[0], off(line) > 4.5 * u, !Sheet.Sign.isTempo(text) { why = "heading"; continue }
                 let name = isFirst ? Sheet.Sign.isTempo(text) ? "tempo" : "movement" : Sheet.Sign.isJump(text) ? "jump" : isAbove && Sheet.Sign.isTempo(text) ? "tempo" : "words", place = isFirst ? (bar: columns.filter { $0.line == line }.map(\.bar).min()!, tick: 0) : at
-                guard !(sheet.bars[place.bar].signs ?? []).contains(where: { $0.text == text }) else { continue }
+                guard !(sheet.bars[place.bar].signs ?? []).contains(where: { $0.text == text }) else { why = "there already"; continue }
                 sheet.bars[place.bar].signs = (sheet.bars[place.bar].signs ?? []) + [Sheet.Sign(name: name, staff: isBelow ? 1 : 0, tick: place.tick, text: text, isAbove: name == "words" ? isAbove ? true : isBelow ? false : nil : nil)]
                 said.append("bar \(place.bar + 1): \"\(text)\"")
             }
