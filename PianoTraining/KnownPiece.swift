@@ -24,8 +24,6 @@ enum KnownPiece {
         var isThere = false
         /// How much each sign stands before the note, by its alteration; and whether the read note and the known one need one.
         var signs: [Int: Double] = [:], readNeeds = false, knownNeeds = false
-        /// A note close beside it has the sign that the known one would need: a sign seen there is that note's.
-        var isNext = false
 
         func moved(to spot: Sheet.Spot) -> Difference { var own = self; own.event = spot; return own }
     }
@@ -289,8 +287,10 @@ enum KnownPiece {
         // Under an octave line the note stands that much lower.
         func shown(_ step: Int, _ tick: Int) -> Int { step - 7 * read.up(bar, hand, tick) }
         /// Without a sign: as the key has it, or as a note before it in the bar.
-        func isFree(_ pitch: Sheet.Pitch, _ tick: Int, _ all: [Tone]) -> Bool {
-            let before = all.filter { $0.pitch.step == pitch.step && $0.tick < tick }.max { $0.tick < $1.tick }
+        func isFree(_ tone: Tone, _ tick: Int, _ all: [Tone]) -> Bool {
+            // A small note stands before the note of its time: the sign of that one is the last.
+            func order(_ tick: Int, _ isGrace: Bool) -> Int { 2 * tick + (isGrace ? 0 : 1) }
+            let pitch = tone.pitch, before = all.filter { $0.pitch.step == pitch.step && order($0.tick, $0.isGrace) < order(tick, tone.isGrace) }.max { order($0.tick, $0.isGrace) < order($1.tick, $1.isGrace) }
             return pitch.alter == before?.pitch.alter ?? MusicKey(rawValue: sharps + 7).sign(ofStep: ((pitch.step % 7) + 7) % 7)
         }
         /// A rest where the piece has a note.
@@ -316,8 +316,7 @@ enum KnownPiece {
                 return eye.signs(shown(tone.pitch.step, tick), near: at, rows)
             }
             for tone in extra { if let k = missing.firstIndex(where: { $0.pitch.step == tone.pitch.step }) {
-                out.append(Difference(kind: .sign, event: tone.spot, tick: tick, read: tone.pitch, known: missing[k].pitch, atRead: head(tone), atKnown: nil, isSmall: tone.isGrace, signs: signs(tone), readNeeds: !isFree(tone.pitch, tick, own), knownNeeds: !isFree(missing[k].pitch, tick, others),
-                                      isNext: own.contains { near in (1...2).contains(abs(near.pitch.step - tone.pitch.step)) && near.pitch.alter == missing[k].pitch.alter && !isFree(near.pitch, near.tick, own) && near.at.flatMap { a in tone.at.map { abs(a.x - $0.x) < 3 * (eye?.space ?? 0) } } ?? false }))
+                out.append(Difference(kind: .sign, event: tone.spot, tick: tick, read: tone.pitch, known: missing[k].pitch, atRead: head(tone), atKnown: nil, isSmall: tone.isGrace, signs: signs(tone), readNeeds: !isFree(tone, tick, own), knownNeeds: !isFree(missing[k], tick, others)))
                 missing.remove(at: k)
                 extra.removeAll { $0.spot == tone.spot }
             } }
@@ -378,7 +377,7 @@ enum KnownPiece {
             // A sign that was read and is not to be seen: a finger number, a stroke. A double flat is no shape of its own here.
             if own.readNeeds, own.signs[read.alter].map({ $0 >= 0.6 }) ?? true { return false }
             if !own.knownNeeds { return own.readNeeds }
-            return isOdd && !own.isNext && own.signs.max { $0.value < $1.value }.map { $0.key == known.alter && $0.value >= 0.7 } ?? false
+            return isOdd && own.signs.max { $0.value < $1.value }.map { $0.key == known.alter && $0.value >= 0.7 } ?? false
         case .other: return own.atRead ?? 1 < (isOdd ? 0.6 : 0.45) && own.atKnown ?? 0 >= 0.7 && !extra.contains(own.known!.key)
         // Where no head is found the place may be wrong: nothing that was read goes out.
         case .extra: return false
@@ -599,10 +598,23 @@ enum KnownPiece {
         for own in Dictionary(grouping: works.reduce(into: [ListedPiece]()) { if !$0.contains($1) { $0.append($1) } }, by: { whole($0.id) }).values.sorted(by: { $0.count > $1.count }) { if let name = name(own) { out.append(name) } }
         // What the notes say stands first.
         if let numbered, !works.contains(where: { whole($0.id) == whole(numbered.id) }) { out.insert(name([numbered])!, at: min(1, out.count)) }
-        let others = parts.filter { $0.piece.source != .checked || $0.piece.id.flatMap { list[$0] } == nil }.map { part in part.piece.id.flatMap { list[$0] }.flatMap { name([$0]) } ?? Name(title: part.piece.title, composer: part.piece.composer) }
-        // An uploader's name counts more than a heading only if the page has none.
-        if let printed { out.append(printed) }
-        out += others
+        /// What an uploader wrote is often a file's name. The list has the right one where composer and number are in it, or composer and a title of two words and more.
+        func listed(_ piece: Identifier.Piece) -> ListedPiece? {
+            if let own = Heading([piece.title, piece.composer]).work(in: list) { return own }
+            let words = Set(PieceList.split(piece.title + " " + piece.composer)), composers = Set(list.composers.indices.filter { PieceList.split(list.composers[$0].name).last.map { $0.count > 3 && words.contains($0) } ?? false })
+            let found = list.works.filter { composers.contains($0.c) }.map { (work: $0, words: PieceList.split($0.t)) }.filter { $0.words.count(where: { $0.count > 3 }) > 1 && $0.words.allSatisfy(words.contains) }, most = found.map(\.words.count).max()
+            let best = found.filter { $0.words.count == most }
+            return best.count == 1 ? best[0].work : nil
+        }
+        let others = parts.filter { $0.piece.source != .checked || $0.piece.id.flatMap { list[$0] } == nil }.map { part -> (name: Name, isListed: Bool) in
+            if let own = (part.piece.id.flatMap { list[$0] } ?? listed(part.piece)).flatMap({ name([$0]) }) { return (own, true) }
+            return (Name(title: part.piece.title, composer: part.piece.composer), false)
+        }
+        // The name by the notes stands before the heading; an uploader's alone only where both say the same, as it has the composer.
+        if let printed {
+            let words = Set(PieceList.split(printed.title).filter { $0.count > 4 }), isSame = { (one: (name: Name, isListed: Bool)) in one.isListed || !words.isDisjoint(with: PieceList.split(one.name.title)) }
+            out += others.filter(isSame).map(\.name) + [printed] + others.filter { !isSame($0) }.map(\.name)
+        } else { out += others.map(\.name) }
         return out.reduce(into: []) { if !$0.contains($1), !$1.title.isEmpty { $0.append($1) } }
     }
 
@@ -616,7 +628,7 @@ enum KnownPiece {
         langsam langsamer schnell schneller lebhaft bewegt bewegter massig massige gehend ruhig ruhiger rasch frisch und munter sehr nicht zu zart innig innigem einfach leicht kraftig feierlich fliessend etwas mit im zeitmass ausdruck breit getragen gemachlich heiter
         lent lente lentement modere vif vivement vite anime tres assez doux douce plus moins calme gai gaiement expressif avec sans expression grand grande emotion emu mouvement mouvt mouvemente retenu cedez reprenez le au et de delicatement delicat simplement gracieux gracieusement
         slow slowly fast quick quickly lively moderate moderately gently brightly steady steadily freely smoothly flowing tenderly briskly very not too with expression feeling and swing time of
-        edited arranged arr copyright page fur das for the pour piano klavier werke werk von by verlag edition gewidmet dedicated dedie dediee
+        edited arranged arr copyright page fur das for the pour scen scendo piano klavier werke werk von by verlag edition gewidmet dedicated dedie dediee
         """.split(whereSeparator: \.isWhitespace).map(String.init))
     /// A word of the list, one letter of a longer one misread: "1dagio cautabile".
     private static func isPlain(_ word: String) -> Bool {
@@ -630,29 +642,33 @@ enum KnownPiece {
     /// No title: tempo and character, a collected edition, a dedication.
     static func isNoTitle(_ line: String) -> Bool {
         let own = words(of: line).filter { $0.contains(where: \.isLetter) && $0.count > 1 }
-        return own.allSatisfy(isPlain) || own.contains { ["gewidmet", "dedicated", "dedie", "dediee"].contains($0) } || own.last.map { ["werke", "werk", "works", "oeuvres"].contains($0) } ?? false
+        guard let last = own.last else { return true }
+        // The edge of the picture may cut the last word; and a tempo may be a whole sentence: "Assez doux, mais d'une sonorité large".
+        let known = own.count(where: isPlain), isCut = last.count > 3 && plain.contains { $0.hasPrefix(last) }
+        return known == own.count || own.dropLast().allSatisfy(isPlain) && isCut || own.count > 3 && isPlain(own[0]) && 5 * known > 3 * own.count || own.contains { ["gewidmet", "dedicated", "dedie", "dediee"].contains($0) } || ["werke", "werk", "works", "oeuvres"].contains(last)
     }
 
     /// What stands printed over the music: the largest line, and the one with a composer's name.
     static func heading(_ lines: [Line], _ list: PieceList) -> Name? {
-        let names = Dictionary(list.composers.enumerated().flatMap { place, one in PieceList.split(one.name).filter { $0.count > 3 }.map { ($0, place) } }) { first, _ in first }
+        let names = Dictionary(grouping: list.composers.enumerated().compactMap { place, one in PieceList.split(one.name).last.map { (word: $0, place: place) } }) { $0.word }.mapValues { $0.map(\.place) }
         // Print on a photo is often read with a wrong letter: "Beerhoven".
-        let long = names.filter { $0.key.count > 6 }.map { (letters: Array($0.key.utf8), place: $0.value) }
+        let long = names.filter { $0.key.count > 6 }.map { (letters: Array($0.key.utf8), places: $0.value) }
+        /// The line is a name and nothing else: the surname last, before it given names, their first letters, "von"; before a long surname also one word that was misread.
         func composer(_ line: Line) -> Int? {
-            let own = PieceList.split(line.text)
-            guard own.count <= 6 else { return nil }
-            // The surname stands last.
-            for word in own.reversed() {
-                if let exact = names[word] { return exact }
-                if word.count > 6, let near = long.first(where: { PieceList.slips(Array(word.utf8), $0.letters, most: 1) <= 1 }) { return near.place }
+            var own = PieceList.split(line.text).filter { $0.first!.isLetter }
+            guard let last = own.popLast(), last.count > 3, own.count <= 6, names[last] != nil || !isPlain(last),
+                  let places = names[last] ?? (last.count > 6 ? long.first { PieceList.slips(Array(last.utf8), $0.letters, most: 1) <= 1 }?.places : nil) else { return nil }
+            func fits(_ place: Int) -> Bool {
+                let given = PieceList.split(list.composers[place].given ?? "")
+                return own.allSatisfy { word in word.count == 1 || ["von", "by", "van", "de", "di", "par", "music", "musik", "composed", "komponiert"].contains(word) || given.contains { $0.hasPrefix(word) || PieceList.slips(Array(word.utf8), Array($0.utf8), most: 1) <= 1 } }
             }
-            return nil
+            return places.first(where: fits) ?? (own.count == 1 && last.count > 6 && !["madame", "frau", "herrn", "fraulein", "clara"].contains(own[0]) ? places.first : nil)
         }
         let by = lines.first { composer($0) != nil }
-        // The largest line that is no tempo.
+        // The largest line that is no tempo, no name and no scrap of a word.
         let titles = lines.filter { line in
-            let own = PieceList.split(line.text).filter { $0.count > 2 && $0.first!.isLetter }
-            return !own.isEmpty && line.text != by?.text && !isNoTitle(line.text) && line.text.count { $0.isLetter } * 2 > line.text.count
+            let own = PieceList.split(line.text).filter { $0.count > 3 && $0.first!.isLetter }
+            return !own.isEmpty && composer(line) == nil && !isNoTitle(line.text) && line.text.count { $0.isLetter } * 2 > line.text.count
         }
         guard let title = titles.max(by: { $0.height < $1.height }) else { return nil }
         // What stands small right under it belongs to it: "(In G)".
