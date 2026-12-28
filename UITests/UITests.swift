@@ -3122,7 +3122,7 @@ final class UITests: XCTestCase {
         hand.tap(bar: 35); hand.tap("Name of a movement")
         app.typeText("Romanze")
         hand.tap("Write")
-        hand.fixed("the second movement by its name", hand.here("“Romanze”").count == 1 && !state.label.contains("too short"))
+        hand.fixed("the second movement by its name", hand.here("“Romanze”").count == 1 && state.label == "Bar 35")
         hand.tap(bar: 43); hand.tap("Repeat ends")
         hand.fixed("repeat ends in the second movement", hand.on("Repeat ends"))
         hand.tap(bar: 44); hand.tap("Repeat begins")
@@ -4543,6 +4543,7 @@ final class UITests: XCTestCase {
 final class Corrections {
     let test: UITests, app: XCUIApplication
     private(set) var taps = 0
+    private var isLost = false
     private var bar = 1
     var state: XCUIElement { app.staticTexts["State"] }
     var undo: XCUIElement { app.buttons["Undo"] }
@@ -4576,10 +4577,13 @@ final class Corrections {
                 bar = number
                 return origin.withOffset(CGVector(dx: frame.midX, dy: frame.midY))
             }
-            let isDown = frame.map { $0.midY > area.midY } ?? (turn < 20 ? number >= bar : number < bar), x = area.minX + 0.98 * area.width
+            let isDown = frame.map { $0.midY > area.midY } ?? (turn < 20 ? number >= bar : number < bar)
+            // Not each time at the same place: a handle or the chosen note may stand there.
+            let x = area.minX + [0.98, 0.55, 0.3][turn % 3] * area.width
             origin.withOffset(CGVector(dx: x, dy: area.minY + (isDown ? 0.7 : 0.3) * area.height)).press(forDuration: 0.01, thenDragTo: origin.withOffset(CGVector(dx: x, dy: area.minY + (isDown ? 0.4 : 0.6) * area.height)))
             usleep(500_000)
         }
+        isLost = true
         XCTFail("not on the page: \(text)", line: line)
         return origin
     }
@@ -4630,6 +4634,9 @@ final class Corrections {
     }
     func here(_ start: String) -> [String] { app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Take away: \(start)")).allElementsBoundByIndex.map(\.label) }
     func fixed(_ what: String, _ isRight: Bool, line: UInt = #line) {
+        // A tap that found no place says nothing of what is there.
+        let isRight = isRight && !isLost
+        isLost = false
         print("TAPS \(taps) \(isRight ? "" : "WRONG ")\(what) | \(state.label) | \(here(""))")
         test.shot(what)
         corrections += 1

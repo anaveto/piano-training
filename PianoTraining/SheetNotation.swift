@@ -188,8 +188,10 @@ extension Sheet {
             if isFile, number == 0 { measure.children.append(Node("sound", ["tempo": "\(tempo)"])) }
             if isFile, let swing = bar.swing { measure.children.append(Sign(name: "tempo", staff: 0, tick: 0, text: Piece.Swing(tick: 0, unit: swing).name).node()) }
             let ending = bar.ending, begins = ending != nil && (number == range.lowerBound || bars[number - 1].ending != ending), ends = ending != nil && (number + 1 == range.upperBound || bars[number + 1].ending != ending)
+            // For other programs the times by their numbers; the page has them as they are written.
+            let written = ending.map { $0.last?.isNumber == true ? $0 + "." : $0 } ?? "", times = isFile ? Self.passes(ending ?? "").map(String.init).joined(separator: ",") : written
             if bar.opens == true || begins {
-                measure.children.append(Node("barline", ["location": "left"], (bar.opens == true ? [Node("bar-style", text: "heavy-light")] : []) + (begins ? [Node("ending", ["number": Self.passes(ending!).map(String.init).joined(separator: ","), "type": "start"], text: ending!.last?.isNumber == true ? ending! + "." : ending!)] : [])
+                measure.children.append(Node("barline", ["location": "left"], (bar.opens == true ? [Node("bar-style", text: "heavy-light")] : []) + (begins ? [Node("ending", ["number": times, "type": "start"], text: written)] : [])
                                              + (bar.opens == true ? [Node("repeat", ["direction": "forward"])] : [])))
             }
             var changes = bar.clefs.filter { $0.tick > 0 && $0.tick < whole }
@@ -360,7 +362,7 @@ extension Sheet {
             go(to: whole)
             if ends || bar.closes != nil || bar.edge != nil {
                 let style = bar.closes != nil ? "light-heavy" : bar.edge
-                measure.children.append(Node("barline", ["location": "right"], (style.map { [Node("bar-style", text: $0)] } ?? []) + (ends ? [Node("ending", ["number": Self.passes(ending!).map(String.init).joined(separator: ","), "type": bar.closes == nil ? "discontinue" : "stop"])] : [])
+                measure.children.append(Node("barline", ["location": "right"], (style.map { [Node("bar-style", text: $0)] } ?? []) + (ends ? [Node("ending", ["number": times, "type": bar.closes == nil ? "discontinue" : "stop"])] : [])
                                              + (bar.closes.map { [Node("repeat", ["direction": "backward"].merging($0 > 2 ? ["times": "\($0)"] : [:]) { a, _ in a })] } ?? [])))
             }
             part.children.append(measure)

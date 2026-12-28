@@ -552,6 +552,8 @@ func page(_ folder: String) {
         try! last.write("ending", text, on: Pick(bars: 6..<8))
         check(Sheet.passes(last.bars[6].ending ?? "") == times && last.has("ending", Pick(bars: 6..<8)) == true, "ending " + text)
         done(last, "ending " + text)
+        let drawn = try! last.engraved(engraver, flows: true, empty: true).piece.lines.flatMap(\.words).map { $0.parts.map(\.text).joined() }
+        check(drawn.contains { $0.hasPrefix(text) }, "the page has the ending as it is written, \(text): \(drawn)")
     }
     // Notes beside the piece: shown, not asked for.
     var beside = own
