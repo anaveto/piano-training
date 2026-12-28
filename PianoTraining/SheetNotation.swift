@@ -233,7 +233,7 @@ extension Sheet {
                 let voice = last.voice
                 for index in spots.indices where spots[index].bar == last.bar && spots[index].voice == voice && spots[index].event == last.event && notes[index].touch == .plain && notes[index].end > notes[index].start {
                     let own = notes[index]
-                    notes[index] = Piece.Note(key: own.key, start: own.start, end: own.end, staff: own.staff, voice: own.voice, touch: .legato, last: own.last)
+                    notes[index] = Piece.Note(key: own.key, start: own.start, end: own.end, staff: own.staff, voice: own.voice, touch: .legato, last: own.last, marks: own.marks)
                 }
             }
         }
@@ -756,7 +756,7 @@ extension Piece {
             // Two voices may be tied to one note.
             let end = ends[tie.next] ?? b.end, last = b.end > b.start ? b.last ?? b.start : a.last, begin = b.end > b.start || ends[tie.next] == nil ? b.start : a.end
             ends[tie.next] = end
-            notes[tie.first] = Note(key: a.key, start: a.start, end: max(a.end, end), staff: a.staff, voice: a.voice, touch: a.touch, last: last)
+            notes[tie.first] = Note(key: a.key, start: a.start, end: max(a.end, end), staff: a.staff, voice: a.voice, touch: a.touch, last: last, marks: a.marks.union(b.marks.intersection(.fermata)))
             // With those that the line holds on from there: they have no time of their own.
             for index in notes.indices where index == tie.next || notes[index].key == b.key && notes[index].start == b.start && notes[index].end == b.start && notes[index].touch != .grace {
                 notes[index] = Note(key: b.key, start: a.start, end: a.start, staff: notes[index].staff, voice: notes[index].voice, touch: .plain)

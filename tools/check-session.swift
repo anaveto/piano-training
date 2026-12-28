@@ -122,6 +122,66 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
     } }
 }
 
+/// Marks that say how a note is played: how long, how loud, and where the beat waits.
+@MainActor func marks() {
+    // Every note held for a part of its length.
+    func words(_ bars: String, _ part: Double) -> String {
+        let own = passage(sheet([(0, bars)])); play(own, exact(own).map { var hit = $0; hit.off = hit.on + part * (hit.off - hit.on); return hit })
+        return Set(own.reasons.filter { $0.tick < 1440 }.flatMap(\.words)).sorted().joined(separator: ", ")
+    }
+    for (name, bars, wanted) in [
+        ("quarters without a mark", "C5:4 D5:4 E5:4 F5:4 | G5:1", ["short", "", "", "", "", "long"]), ("with a tenuto line", "C5:4- D5:4- E5:4- F5:4- | G5:1", ["short", "short", "short", "", "", "long"]),
+        ("dots under a slur", "C5:4'( D5:4' E5:4' F5:4') | G5:1", ["short", "", "", "", "", "long"]), ("the same beside eighths", "C5:4'( D5:4' E5:4' F5:4') | G5:8 A5:8 G5:2.", ["short", "", "", "", "", "long"]),
+        ("a line and a dot", "C5:4'- D5:4'- E5:4'- F5:4'- | G5:1", ["short", "", "", "", "", "long"]), ("under a slur", "C5:4( D5:4 E5:4 F5:4) | G5:1", ["short", "short", "short", "short", "", "long"]), ("with a dot", "C5:4' D5:4' E5:4' F5:4' | G5:1", ["", "", "", "", "long", "long"]),
+    ] {
+        let said = [0.15, 0.3, 0.5, 0.65, 1, 1.6].map { words(bars, $0) }
+        expect("\(name), held for 15, 30, 50, 65, 100 and 160 %: \(said)", said == wanted)
+    }
+    expect("portato that reaches into the next note by a tenth: \(words("C5:4'( D5:4' E5:4' F5:4') | G5:1", 1.1)), a note without a mark: \(words("C5:4 D5:4 E5:4 F5:4 | G5:1", 1.1))", words("C5:4'( D5:4' E5:4' F5:4') | G5:1", 1.1) == "long" && words("C5:4 D5:4 E5:4 F5:4 | G5:1", 1.1) == "")
+    // Accents are told, and change no colour.
+    for (more, text) in [(12, "accents 12 louder"), (0, "accents as loud as the rest"), (-5, "accents 5 softer")] {
+        let own = passage(sheet([(0, "C5:4 D5:4 E5:4> F5:4 | G5:4 F5:4 E5:4> D5:4")]))
+        play(own, exact(own).map { var hit = $0; if [2, 6].contains(Int((hit.on - 100).rounded())) { hit.vel += more }; return hit })
+        let said = own.express(touch: 0).text; expect("accents struck \(more) harder: \(said ?? "nothing"), \(percent(own)) %", said == text && percent(own) == 100)
+    }
+    let strict = Settings().strict
+    for (name, bars, wanted) in [("without an accent", "C5:4 D5:4 E5:4 F5:4 | G5:4 F5:4 E5:4 D5:4 | C5:1", ["loud"]), ("with one", "C5:4 D5:4 E5:4 F5:4 | G5:4> F5:4 E5:4 D5:4 | C5:1", [])] {
+        let own = Passage(try! sheet([(0, bars)]).engraved(theEngraver, tolerant: true).piece, Settings(), tempo: 60, extract: ("x", "", 1), strict: strict); own.schedule(start: 100, tick: own.pace)
+        play(own, exact(own).map { var hit = $0; if Int((hit.on - 100).rounded()) == 4 { hit.vel += 40 }; return hit })
+        let said = own.reasons.flatMap(\.words); expect("in Pieces a note 40 steps louder \(name): \(said)", said == wanted)
+    }
+    // A fermata on the last note of the second bar, with and without a rest after it: the next key comes later than written.
+    let plain = "C5:4 D5:4 E5:4 F5:4 | G5:4 F5:4 E5:4 D5:4^ | C5:4 D5:4 E5:4 F5:4 | G5:1", rest = "C5:4 D5:4 E5:4 F5:4 | G5:4 F5:4 E5:4^ r:4 | C5:4 D5:4 E5:4 F5:4 | G5:1"
+    for (name, bars, isOn, wait, lasts) in [("goes on in time", plain, true, 0.0, 0.0), ("waits for 2.3 s", plain, true, 2.3, 2.3), ("waits for 2.3 s before a rest", rest, true, 2.3, 2.3), ("waits, with the setting off", plain, false, 2.3, 0), ("comes 60 ms late", plain, true, 0.06, 0.06), ("does not go on", plain, true, 60, 5)] {
+        Clock.now = 1000; Speeds.shared = Speeds(isKept: false)
+        var settings = Settings(); settings.fermatas = isOn
+        let work = piece(sheet([(0, bars)])), (reader, player, _, hand) = session(.passages, settings); reader.start(settings, waiting: false, part: .init(id: work.id, bars: 0..<4, tempo: 60, repeats: true))
+        let own = reader.passages[0], next = 3840, begun = own.start, apart = reader.passages[1].start - own.end
+        hand.change = { number, tick, _, hit in
+            var hit = hit; guard number == 0 else { return [hit] }
+            if tick == next { hit.on += wait; hit.off += wait } else if tick == (bars == rest ? 2880 : 3360) { hit.off += wait }
+            return [hit]
+        }
+        hand.go(begun + 8 + min(wait, 6) + 7.9)
+        let moved = own.start - begun, came = begun + 8 + lasts, clicks = player.clicks.map(\.at).filter { $0 > begun - 0.001 && $0 < own.end - 0.001 }
+        let wanted = (0..<8).map { begun + Double($0) } + (0..<8).map { came + Double($0) }, words = Set(own.reasons.flatMap(\.words)).sorted()
+        let isRight = abs(moved - lasts) < 0.03 && clicks.count == wanted.count && zip(clicks, wanted).allSatisfy { abs($0 - $1) < 0.03 } && !player.between.contains { $0 > begun + 8 && $0 < came - 0.001 }
+        let follows = reader.passages[1].start - own.end
+        expect("a fermata, the player \(name): the beat waits \((moved * 100).rounded() / 100) s, \(words.isEmpty ? "all green" : words.joined(separator: ", ")), the next one \((follows * 100).rounded() / 100) s after its end", isRight && (wait == lasts ? words.isEmpty : !words.isEmpty) && follows > 0 && abs(follows - apart) < 1e-6)
+        reader.stop()
+    }
+    // A pause while the beat waits: after the count the music goes on with the same note.
+    Clock.now = 1000; Speeds.shared = Speeds(isKept: false)
+    let work = piece(sheet([(0, plain)])), (reader, player, _, hand) = session(.passages, Settings()); reader.start(Settings(), waiting: false, part: .init(id: work.id, bars: 0..<4, tempo: 60))
+    var isLate = true
+    hand.change = { _, tick, _, hit in var hit = hit; if tick == 3840, isLate { hit.on += 60; hit.off += 60 }; return [hit] }
+    hand.go(reader.passages[0].start + 9.5); let stood = player.clicks.count; reader.pause(); isLate = false
+    hand.go(Clock.now + 3); reader.resume(); hand.again(); let own = reader.passages[0]; hand.go(own.end - 0.02)
+    let clicks = player.clicks[stood...].map { Int((($0.at - own.start) / own.tick).rounded()) }, words = own.reasons.flatMap(\.words)
+    expect("a pause at a fermata: beats at \(clicks), \(words.isEmpty ? "all green" : words.joined(separator: ", "))", words.isEmpty && clicks == (4..<16).map { $0 * 480 })
+    reader.stop()
+}
+
 /// With settings that the app saved before, in the file that SETTINGS names: a count-off between two extracts in one key, no singer in songs, and
 /// without a wait one piece on the page.
 @MainActor func saved() {
@@ -315,6 +375,10 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
         expect("\(name) at \(tempo): \(heading), beats \(beats), ticks \(((gaps.min()! * 100).rounded()) / 100) to \(((gaps.max()! * 100).rounded()) / 100) s apart\(odd.isEmpty ? "" : ": \(odd)")", odd.isEmpty)
         reader.stop()
     } }
+    // A few notes across the beat are no other metre: 3 of 105 in 9/8, and none at all in 12/8.
+    func groups(_ beats: Int, _ plain: Int, _ across: Int) -> [Int] { Metre(beats, 8, notes: Array(repeating: 0..<240, count: plain) + Array(repeating: 480..<960, count: across)).groups }
+    let found = [groups(9, 102, 3), groups(9, 97, 4), groups(9, 78, 9), groups(12, 13, 5), groups(9, 0, 0)]
+    expect("notes across the beat, 3 of 105, 4 of 101, 9 of 87 in 9/8, 5 of 18 in 12/8: \(found)", found == [[3, 3, 3], [3, 3, 3], [2, 2, 2, 3], [3, 3, 3, 3], [3, 3, 3]])
     // A piece that changes its metre: the beat changes with it, and eighths tick where beats of two lengths meet.
     Clock.now = 1000; Speeds.shared = Speeds(isKept: false)
     var mixed = sheet([(0, "C5:4 D5:4 E5:4 F5:4 | C5:4 D5:4 E5:4 F5:4 | C5:4. D5:4. | C5:4. D5:4. | C5:2 D5:2")])
@@ -822,7 +886,7 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
             let name = "round \(number)", next = reader.passages[number + 1]
             let isSame = own.piece.notes.elementsEqual(next.piece.notes) { ($0.key, $0.start, $0.end, $0.staff) == ($1.key, $1.start, $1.end, $1.staff) }
             if !isSame || next.isPractice || own.shift != next.shift || own.swing != next.swing || own.caption?.contains("swing · swing") == true || !units.insert(unit(number)!).inserted { odd.append("\(name): the same does not follow, or it came before") }
-            if settings.push.tries > 1, reader.course.subject != .harmony, next.caption?.contains("check-up") != true, next.caption?.contains("try 1 of \(settings.push.tries)") != true || own.caption?.contains("try") == true { odd.append("\(name): \(next.caption ?? "")") }
+            if settings.push.tries > 1, reader.course.subject != .harmony, next.caption?.contains("check-up") != true, next.caption?.contains(", in real pieces") != true, next.caption?.contains("try 1 of \(settings.push.tries)") != true || own.caption?.contains("try") == true { odd.append("\(name): \(next.caption ?? "")") }
             if own.isFree != (way == .free) || own.score.count > 0 || !own.reasons.isEmpty || own.piece.notes.indices.contains(where: { own.shown($0) != nil }) { odd.append("\(name): graded") }
             if said[number] != "Practice round: not graded" { odd.append("\(name): \(said[number] ?? "nothing said")") }
             if reader.ending(of: reader.rows.last { $0.passage === own }!) == nil { odd.append("\(name): no count-off after it") }
@@ -1511,9 +1575,10 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
         var written: [Int] = [], real: [Int] = []
         var odd: [String] = [], ahead: [Int] = [], reports: [String] = [], asked: [String: Int] = [:], last = 0
         hand.change = { number, tick, key, hit in
-            let own = reader.passages[number], isShort = own.piece.notes.contains { $0.touch == .staccato && $0.key + own.shift == key && $0.start == tick }
-            var hit = isShort ? Hit(key: hit.key, on: hit.on, off: (hit.on + hit.off) / 2) : hit
-            if change == 1, tick == own.piece.notes.filter({ $0.key > 0 && (own.hand == nil || $0.staff == own.hand) }).map(\.start).max() { hit.key += 1 }
+            let own = reader.passages[number]
+            var hit = isShort(own, key, tick) ? Hit(key: hit.key, on: hit.on, off: (hit.on + hit.off) / 2) : hit
+            // The last note, at the time at which it sounds: with swing that is not the time at which it is written.
+            if change == 1, let last = own.piece.notes.filter({ $0.key > 0 && (own.hand == nil || $0.staff == own.hand) }).map(\.start).max(), tick == Int(own.sounds(last).rounded()) { hit.key += 1 }
             if change == 2 { hit.key -= own.shift }
             return [hit]
         }
@@ -1761,10 +1826,36 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
     ["check", "settings"].forEach { UserDefaults.standard.removeObject(forKey: $0) }
 }
 
+/// An exercise that is left alone is left out of the percentage and of the statistics, in the middle and as the last one before the page is left; what was
+/// played of the others counts as before.
+@MainActor func leftAlone() {
+    for (name, subject, own) in [("sight reading", Subject.keys, false), ("sight reading with the player's own verdict", .keys, true), ("rhythm", .rhythm, false), ("technique", .technique, false)] {
+        Clock.now = 1000
+        var settings = Settings(); (settings.autoKeys, settings.autoRhythm, settings.autoTechnique, settings.verdictEverywhere) = (false, false, false, own)
+        let (reader, _, statistics, hand) = session(subject, settings)
+        // The second and the fourth are left alone; in the third the first key is wrong, which is no mistake in Rhythm.
+        hand.change = { number, tick, _, hit in
+            var hit = hit
+            if number == 2, tick == 0 { hit.key += 1 }
+            return number % 2 == 1 ? [] : [hit]
+        }
+        reader.start(settings, waiting: false)
+        for _ in 0..<40 where reader.answered < 4 {
+            hand.go(Clock.now + 60) { reader.answered >= 4 || reader.verdict.isOpen }
+            if reader.verdict.isOpen { reader.verdict.act(.right); reader.verdict.act(.confirm) }
+        }
+        reader.stop()
+        let scores = [0, 2].map { reader.passages[$0].score }, points = scores[0].points + scores[1].points, count = scores[0].count + scores[1].count
+        let all = statistics.allTime(subject).values.reduce((points: 0.0, count: 0)) { ($0.points + $1.points, $0.count + $1.count) }
+        expect("\(name), two of four left alone: \(reader.accuracy.map { "\(Int(($0 * 100).rounded())) %" } ?? "-") at the top, \(Int(all.points)) of \(all.count) in the statistics, \(Int(points)) of \(count) in the two that were played",
+               reader.answered == 4 && count > 0 && all.count == count && abs(all.points - points) < 0.01 && abs((reader.accuracy ?? 0) - points / Double(count)) < 0.001)
+    }
+}
+
 MainActor.assumeIsolated {
     settle()
-    let all: [(name: String, run: () -> Void)] = [("slips", slips), ("told", told), ("elsewhere", elsewhere), ("pedalled", pedalled), ("cursors", cursors), ("saved", saved), ("thirds", thirds), ("pickups", pickups), ("lastNote", lastNote), ("borders", borders), ("swings", swings), ("countOffs", countOffs), ("waits", waits), ("compound", compound), ("ticksBetween", ticksBetween), ("legato", legato), ("evenness", evenness),
-                                                  ("library", library), ("pauses", pauses), ("upcoming", upcoming), ("firstTimes", firstTimes), ("firstEnds", firstEnds), ("clocks", clocks), ("questions", questions), ("solos", solos), ("yours", yours), ("logged", logged), ("transposed", transposed), ("sequences", sequences)]
+    let all: [(name: String, run: () -> Void)] = [("slips", slips), ("told", told), ("elsewhere", elsewhere), ("pedalled", pedalled), ("marks", marks), ("cursors", cursors), ("saved", saved), ("thirds", thirds), ("pickups", pickups), ("lastNote", lastNote), ("borders", borders), ("swings", swings), ("countOffs", countOffs), ("waits", waits), ("compound", compound), ("ticksBetween", ticksBetween), ("legato", legato), ("evenness", evenness),
+                                                  ("library", library), ("pauses", pauses), ("upcoming", upcoming), ("firstTimes", firstTimes), ("firstEnds", firstEnds), ("clocks", clocks), ("questions", questions), ("solos", solos), ("yours", yours), ("logged", logged), ("transposed", transposed), ("leftAlone", leftAlone), ("sequences", sequences)]
     // One of them alone, and of the pauses one training: "pauses rhythm".
     for own in all where CommandLine.arguments.count < 2 || own.name == CommandLine.arguments[1] { own.run() }
     print(failed == 0 ? "all checks passed" : "\(failed) checks failed")
