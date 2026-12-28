@@ -1496,6 +1496,8 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
         for automatic in [true, false] {
             var odd: [String] = []
             var all = changes
+            // Playing by ear has one kind: without it, by itself, all of it comes.
+            if subject == .byEar, automatic { all.removeAll { $0.name == "its kind is off" } }
             if name == "notes by ear", !automatic { all += [("the note is not chosen any more", false, { settings, note in settings.keys.remove(Int(note)! % 12) }), ("two in a row", false, { settings, _ in settings.count = 2 })] }
             if name == "chord notation", !automatic { all += [("the root is not chosen any more", false, { settings, item in settings.byFrequency = false; settings.roots.remove(Chord(id: item)!.root) }), ("another root is not", true, { settings, item in settings.roots.remove((Chord(id: item)!.root + 1) % 12) })] }
             // What is not limited is not limited by its kinds, and by itself nothing is chosen.
@@ -1507,7 +1509,8 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
                 let (reader, player, statistics, _) = session(subject, settings), course = reader.course
                 course.settled([])
                 let isNotes = name == "notes by ear", notes = Trainer(player, statistics, course), chords = ChordTrainer(player, statistics, course), others = Asker(player, statistics, course), trainer = isNotes ? notes as any Asking : subject == .chords ? chords as any Asking : others
-                if subject == .notes, automatic { course.focus(on: isNotes ? "" : "interval") }
+                // The single notes among them are asked by another trainer.
+                if subject == .notes, automatic || !isNotes { course.focus(on: isNotes ? "" : "interval") }
                 func question() -> String { isNotes ? "\(notes.question)" : subject == .chords ? chords.chord.map { "\($0.id) \(chords.symbol)" } ?? "-" : others.question.map { "\($0.item) \($0.key) \($0.notes)" } ?? "-" }
                 func item() -> String { isNotes ? "\(notes.question[0])" : subject == .chords ? chords.chord!.id : others.question!.item }
                 func isAsked() -> Bool { isNotes ? notes.phase == .answering : subject == .chords ? chords.isOpen : others.phase == .answering }
@@ -1645,7 +1648,11 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
                 }
                 if zip(names, names.dropFirst()).contains(where: ==) { odd.append("\(way): the same music follows: \(names.map { $0.prefix(40) })") }
                 if known(hands) != before { odd.append("\(way): what was left counts") }
-                if reader.phase == .stopped { odd.append("\(way): it ends after \(met.count)"); continue }
+                // Of one passage for one hand there is no other exercise: that is said, and it can still be played once more.
+                if reader.phase == .stopped {
+                    if own.subject != .passages || reader.report != "There is no other exercise now" || !reader.canRepeat(reader.passages[hands]) { odd.append("\(way): it ends after \(met.count), \(reader.report ?? "nothing said")") }
+                    done += 1; continue
+                }
                 let place = reader.playing
                 reader.resume(); hand.again(); hand.go(Clock.now + 900) { reader.phase == .stopped || reader.answered > place }
                 if reader.answered <= place || reader.passages[place].tapping?.isHeard != true && percent(reader.passages[place]) < 90 && !reader.passages[place].isPractice { odd.append("\(way): the next one is not played, \(reader.phase)") }
@@ -1692,6 +1699,7 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
         (settings.autoTechnique, settings.technique.pushes, settings.technique.keys, settings.technique.tempo) = (false, true, [MusicKey(rawValue: 7), MusicKey(rawValue: 8)], 100)
         settings.options.dynamics = .no; settings.push.again = 1
         let folder = home(), day = Speeds.shared.today
+        var ended = false
         /// Plays until it stops, right up to a tempo.
         func play(_ most: Int, anyway: Bool, own: SightReader.Part? = own) -> (reader: SightReader, course: Course, started: Bool) {
             let (reader, _, _, hand) = session(subject, settings, in: folder)
@@ -1703,6 +1711,8 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
             reader.start(settings, waiting: false, part: own, anyway: anyway)
             let started = reader.phase == .playing
             if started { hand.go(Clock.now + 6000) { reader.phase == .stopped } }
+            ended = reader.phase == .stopped
+            reader.stop()
             return (reader, reader.course, started)
         }
         // A passage has several exercises for a day: all of them.
@@ -1721,7 +1731,8 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
         for (most, how) in [(400, "right"), (0, "wrong")] {
             let extra = play(most, anyway: own == nil, own: again)
             if !extra.started || extra.reader.answered == 0 { odd.append("played \(how): it does not begin") }
-            if extra.reader.phase != .stopped { odd.append("played \(how): it does not end") }
+            // Fifteen keys that are all wrong fall to the slowest tempo one after the other: longer than anybody plays.
+            if !ended, own != nil || subject != .passages || how == "right" { odd.append("played \(how): it does not end") }
             if speeds() != before { odd.append("played \(how): the speeds are other ones") }
             if tomorrow() != next { odd.append("played \(how): the next day is another one, \(tomorrow()) for \(next)") }
             if extra.course.trained != turns || extra.course.anyway || !extra.course.skipped.isEmpty { odd.append("played \(how): the course is another one") }
@@ -1731,11 +1742,13 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
         expect("\(name) that had their turn today: played anyway, right and wrong; tomorrow \(next.prefix(90))\(odd.isEmpty ? "" : ": \(odd)")", odd.isEmpty)
         guard let own else { continue }
         // Step by step: the section, on the same day, again and again.
-        let steady = SightReader.Part.steady(own), plays = Pieces.shared[work.id]!.plays[0]?.count ?? 0, (reader, _, _, hand) = session(.passages, settings)
+        // Of each bar only the last results are kept.
+        var fresh = Pieces.shared[work.id]!; fresh.plays = [:]; Pieces.shared.save(fresh)
+        let steady = SightReader.Part.steady(own), (reader, _, _, hand) = session(.passages, settings)
         reader.start(settings, waiting: false, part: steady)
         hand.go(Clock.now + 600) { reader.phase == .stopped || reader.answered >= 3 }
         let tempos = Set(reader.passages.map(\.tempo))
-        expect("a section that had its turn today: at a steady \(steady.tempo), \(reader.answered) times", !steady.pushes && steady.repeats && steady.tempo == Speeds.shared.last[own.speed + ":0"]?.tempo && reader.answered >= 3 && tempos == [steady.tempo] && speeds() == before && (Pieces.shared[work.id]!.plays[0]?.count ?? 0) > plays)
+        expect("a section that had its turn today: at a steady \(steady.tempo), \(reader.answered) times", !steady.pushes && steady.repeats && steady.tempo == Speeds.shared.last[own.speed + ":0"]?.tempo && reader.answered >= 3 && tempos == [steady.tempo] && speeds() == before && (Pieces.shared[work.id]!.plays[0]?.count ?? 0) >= 3)
         reader.stop()
         Speeds.shared.today = { day() + 1 }
         expect("on the next day it gets faster again", SightReader.Part.steady(own) == own)
