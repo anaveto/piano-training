@@ -21,6 +21,7 @@ struct SpareView: View {
         SetUpPage(player, statistics, course, $settings, errorsBy: "step", isEmpty: false) {
             Section {
                 Toggle(.automatic, isOn: $settings.autoSpare).padding(.vertical, 6)
+                Menued(Words("Music", settings.spare.music.about), SpareMusic.allCases, $settings.spare.music, \.rawValue)
                 if settings.autoSpare {
                     CourseView(course: course).padding(.vertical, 6)
                 } else {

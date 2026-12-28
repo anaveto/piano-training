@@ -39,12 +39,14 @@ enum SpareStep: String, Codable, CaseIterable, Identifiable {
         case .own: "Choose what to leave out: the grey disappears on the first beat. You need the tune, the bass and one note of each chord."
         case .singer: "The app sings. Play the bass and the chords, and the tune only where nobody sings."
         case .choir: "Play the highest and the lowest voice, and as much of the others as you can."
-        case .stage: "Play the tune, the bass and one note of each chord, and as much more as you can."
+        case .stage: "Play the tune, the bass and one note of each chord, and as much more as you can. In an opera the app sings, and you need the tune only where nobody sings."
         }
     }
 
     /// The app plays what is left out.
     var sounds: Bool { self == .first || self == .strong }
+    /// The app sings the singers' part; as long as it does, the tune is theirs.
+    var sings: Bool { self == .singer || self == .stage }
     /// The tune counts.
     var hasTune: Bool { !sounds }
     /// From here on what is played beside it, in time, is a plus.
@@ -68,8 +70,21 @@ enum SpareStep: String, Codable, CaseIterable, Identifiable {
     static func hardest(for own: Double) -> Double { min(10, own + (own < 5.5 ? 2 : 3)) }
 }
 
+/// Which music its pages come from.
+enum SpareMusic: String, Codable, CaseIterable {
+    case all = "All kinds", theatre = "Opera and musicals"
+
+    var about: String {
+        switch self {
+        case .all: "Pieces for piano, songs, choirs, symphonies and operas, as each step needs them."
+        case .theatre: "Only music from operas, operettas and musicals. There is none for “With a choir”: that step has its hymns and chorales."
+        }
+    }
+}
+
 /// The settings of Leaving notes out at sight.
 struct Sparing: Codable, Equatable {
+    var music = SpareMusic.all
     /// Without the automatic mode: the step, and the levels of the pages, in tenths of the measure of the extracts.
     var step = SpareStep.first
     var levelLow = 20
@@ -163,7 +178,7 @@ struct Spare {
             var tune = Self.tune(piece, struck, line)
             if step == .outer { tune = tune.filter { note in spans.contains { $0.lowerBound == notes[note].start } } }
             // Where the singer has it, it is theirs.
-            if step == .singer { tune = tune.filter { note in !piece.sung.contains { $0.start < notes[note].start + Piece.quarter / 2 && $0.end > notes[note].start } } }
+            if step.sings { tune = tune.filter { note in !piece.sung.contains { $0.start < notes[note].start + Piece.quarter / 2 && $0.end > notes[note].start } } }
             for note in tune where parts[note] == nil { parts[note] = .tune }
         }
         if ![.first, .strong, .outer, .tune, .choir].contains(step) {

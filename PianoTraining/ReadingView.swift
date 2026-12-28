@@ -143,7 +143,7 @@ struct ReadingView: View {
         }
         if Bank.isThere { found["Exercises"] = Row(id: "Exercises", title: "Bach: BachScholar’s “Sight-Reading & Harmony”", depth: 0, places: [Reading.book]) }
         let order = ["Exercises", "Renaissance", "Baroque", "Classical", "Romantic", "Early modern", "Minimalist and new music", "Ragtime", "Jazz and blues", "Latin", "Gospel", "Soul and funk",
-                     "Country", "Pop and rock", "Musicals", "Film and TV", "Games", "Electronic", "New age", "Hymns", "Four parts", "Folk"]
+                     "Country", "Pop and rock", "Opera", "Musicals", "Film and TV", "Games", "Electronic", "New age", "Hymns", "Four parts", "Folk"]
         func place(_ row: Row) -> (Int, String) { (order.firstIndex(of: String(row.id.prefix { $0 != "/" })) ?? order.count, row.id) }
         rows = found.values.sorted { place($0) < place($1) }
     }

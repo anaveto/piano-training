@@ -1202,7 +1202,7 @@ final class SightReader {
             let isLow = settings.autoSpare && !course.isPlacing && asked.hasTune && course.takeStop(), step = isLow ? .strong : asked
             let own = course.pageLevel(asked), low = Double(settings.spare.levelLow) / 10
             let level = settings.autoSpare ? own - 0.5...own + 0.5 : low...max(low, Double(settings.spare.levelHigh) / 10)
-            var shelf = shelves[step] ?? Shelf(step, .shared, seen: course.seen.union(course.reading?.seen ?? []))
+            var shelf = shelves[step] ?? Shelf(step, .shared, settings.spare.music, seen: course.seen.union(course.reading?.seen ?? []))
             defer { shelves[step] = shelf }
             guard !shelf.isEmpty else { return nil }
             shelf.fit = settings.autoSpare ? course.reading?.fit : nil
@@ -1315,7 +1315,7 @@ final class SightReader {
             var judged = settings
             // How long a note lasts, and how loud it is, comes after the beat.
             (judged.judgeTiming, judged.judgeLength, judged.judgeRests, judged.judgeWrongKeys) = (true, false, false, true)
-            (judged.options.dynamics, judged.options.sings) = (.no, step == .singer)
+            (judged.options.dynamics, judged.options.sings) = (.no, step.sings)
             let parts = [step.name, key.name, Scale.reading.words(level), piece.tempo(settings.tempo), isAutomatic && course.isPlacing ? "check-up" : nil]
             let next = Passage(piece, judged, tempo: settings.tempo, caption: library.title(index) + "\n" + parts.compactMap { $0 }.joined(separator: " · "), item: step.rawValue,
                                extract: ("\(step.rawValue):\(id)", library.work(index).style, level), spare: spare)
