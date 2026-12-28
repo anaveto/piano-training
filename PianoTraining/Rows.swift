@@ -144,6 +144,15 @@ struct Number: View {
     }
 }
 
+/// The tempo where the app chooses: as it goes, kept as 0, or one that stays.
+struct SetTempo: View {
+    @Binding var tempo: Int
+
+    var body: some View {
+        Number(.setTempo, usual: nil, Binding { max(15, tempo) } set: { tempo = $0 < 20 ? 0 : $0 }, 15...240, step: 5) { $0 < 20 ? "as it goes" : "\($0) quarter notes a minute" }.padding(.vertical, 6)
+    }
+}
+
 /// The same in a bar where there is no room for its name.
 struct BareNumber<Value: Strideable>: View {
     let words: Words
@@ -361,6 +370,7 @@ extension Words {
     static let goalRhythms = Words("Goal tempo for rhythms", "A rhythm gets faster up to here and is done when it is perfect at this tempo. Fast figures are done at less. In 6/8, 9/8 and 12/8: dotted quarter notes.")
 
     static let tempo = Words("Tempo", nil)
+    static let setTempo = Words("Tempo", "As it goes: the app makes it faster or slower by how much is right. A tempo that you set stays as it is.")
     static let metronome = Words("Metronome", "Ticks while you play, on the beats of the metre: quarters in 4/4, halves in 2/2, dotted quarters in 6/8. Off: only the count before the start ticks.")
     static let listen = Words("Listen first", "The app plays the exercise, or the line to copy, once before you play it.")
     static let tune = Words("App plays the tune", "Where you only accompany, the app plays the tune. Off: you play the chords with the metronome alone.")

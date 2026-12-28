@@ -148,7 +148,7 @@ struct SheetLine: View {
 
     /// A line whose bars can be chosen (BarChoice.swift): each from above the upper staff to below the lower one.
     func stands(in places: BarPlaces) -> some View {
-        let top = Double(line.staves[0]) - 2 * Drawing.space, bottom = Double(line.staves[1]) + 6 * Drawing.space
+        let top = Double(line.staves[0]) - 2 * Drawing.space, bottom = Double(line.staves.last!) + 6 * Drawing.space
         return stands(in: places, Dictionary(uniqueKeysWithValues: bars.map { bar in
             let span = span(bar)
             return (bar, CGRect(x: (span.lowerBound + Drawing.margin) / Self.width, y: top / Self.width, width: (span.upperBound - span.lowerBound) / Self.width, height: (bottom - top) / Self.width))

@@ -132,7 +132,7 @@ struct AskedView: View {
             if trainer.question?.example == nil || trainer.question?.names.isEmpty == false { Text(names).font(.title2.bold()).lineLimit(1).minimumScaleFactor(0.4) }
             // While the player's own verdict is asked for, its room belongs to the notes.
             if !trainer.verdict.isOpen, trainer.course.subject != .theory || trainer.question?.tune != nil || trainer.question?.example != nil && trainer.question?.choices.isEmpty == false { again }
-            Prompt(prompt, trainer.incorrect ? false : trainer.phase == .shown ? true : nil, trainer.course, isAutomatic: settings[autoQuiz: trainer.course.subject], pass: trainer.pass)
+            Prompt(prompt, trainer.correct, trainer.course, isAutomatic: settings[autoQuiz: trainer.course.subject], pass: trainer.pass)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
@@ -297,12 +297,16 @@ struct ExampleView: View {
     var body: some View {
         VStack(spacing: 8) {
             if let plate {
-                ForEach(plate.engraving.lines.indices, id: \.self) { SheetLine(plate: plate, number: $0, chosen: isOpen || !example.isSecret ? example.chosen : [], hidden: isOpen ? [] : example.hidden) }
+                // All lines have the same size, however high each one is.
+                VStack(spacing: 0) {
+                    ForEach(plate.engraving.lines.indices, id: \.self) { SheetLine(plate: plate, number: $0, chosen: isOpen || !example.isSecret ? example.chosen : [], hidden: isOpen ? [] : example.hidden) }
+                }
+                .aspectRatio(SheetLine.width / Double(plate.engraving.piece.lines.reduce(0) { $0 + $1.height }), contentMode: .fit)
             }
             Text(isOpen ? example.title : " ").font(.callout).foregroundStyle(.secondary).lineLimit(1).minimumScaleFactor(0.6)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .onChange(of: "\(example.id) \(example.key.rawValue) \(example.marked?.lowerBound ?? 0) \(isOpen)", initial: true) { plate = example.piece.map { Plate($0, without: isOpen ? [] : example.hidden) } }
+        .onChange(of: "\(example.id) \(example.key.rawValue) \(example.marked?.lowerBound ?? 0) \(isOpen)", initial: true) { plate = (isOpen ? example.open ?? example.piece : example.piece).map { Plate($0, without: isOpen ? [] : example.hidden) } }
     }
 }
 

@@ -37,12 +37,13 @@ extension Sheet {
     /// The bars of each line are as many as fit, `most` at the most; a new key or metre begins a new line. A bar with more notes than
     /// a line has room for goes over several. `tolerant`: so does one that cannot be drawn on one line for another reason, in place of an error.
     /// `flows`: the metre may change within a line. `empty`: also the rests of a voice that has nothing else, beside another one. `stops`: bars that begin a line in any case.
+    /// `single`: one staff, for music of the right hand alone.
     /// `above`: another one's part of the same bars, on one staff over these two; its notes have the voices from 100 on.
-    func engraved(_ engraver: Engraver, most: Int = 4, exercise: Int = 0, tolerant: Bool = false, flows: Bool = false, empty: Bool = false, stops: Set<Int> = [], above: Sheet? = nil) throws -> Engraving {
+    func engraved(_ engraver: Engraver, most: Int = 4, exercise: Int = 0, tolerant: Bool = false, flows: Bool = false, empty: Bool = false, stops: Set<Int> = [], single: Bool = false, above: Sheet? = nil) throws -> Engraving {
         var sheet = self, reasons: [Int: String] = [:]
         while true {
             do {
-                var out = try sheet.engrave(engraver, most, exercise, tolerant, flows, empty, stops, above)
+                var out = try sheet.engrave(engraver, most, exercise, tolerant, flows, empty, stops, single, above)
                 (out.missing, out.reasons) = (Set(reasons.keys), reasons)
                 for (what, bars) in [("not drawn", reasons), ("drawn without being read back", out.unread)] where !bars.isEmpty {
                     log.error("\(self.title, privacy: .public), \(what, privacy: .public): \(bars.sorted { $0.key < $1.key }.map { "\(self.name($0.key..<$0.key + 1)), \($0.value)" }.joined(separator: "; "), privacy: .public)")
@@ -159,7 +160,7 @@ extension Sheet {
     /// A bar that cannot be drawn.
     private struct Broken: Error { let bar: Int, reason: Error }
 
-    private func engrave(_ engraver: Engraver, _ most: Int, _ exercise: Int, _ tolerant: Bool, _ flows: Bool, _ empty: Bool, _ stops: Set<Int>, _ above: Sheet?) throws -> Engraving {
+    private func engrave(_ engraver: Engraver, _ most: Int, _ exercise: Int, _ tolerant: Bool, _ flows: Bool, _ empty: Bool, _ stops: Set<Int>, _ single: Bool, _ above: Sheet?) throws -> Engraving {
         var pieces: [Piece] = [], spots: [Engraving.Spot] = [], lines: [Range<Int>] = [], broken: [(line: Int, spot: Engraving.Spot, next: Engraving.Spot)] = []
         var first = 0, full = 0, rows: [Engraving.Spot: Int] = [:], split: Set<Int> = [], unread: [Int: String] = [:]
         let held = self.ties(), slurs = self.slurs, others = above?.ties() ?? [:]
@@ -175,7 +176,7 @@ extension Sheet {
                 func isIn(_ spot: Engraving.Spot, _ sheet: Sheet) -> Bool { spot.bar == bar && !sheet.bars[bar].voices[spot.voice].events[spot.event].pitches.isEmpty }
                 var (music, notes) = try own.music(bar..<bar + 1, ties: held.filter { isIn($0.key, own) && isIn($0.value, own) }, slurs: self.slurs(slurs, of: bar, from: from, in: own), empty: empty, isPlain: above != nil, continues: from > 0)
                 if let theirs = above?.part(bar, from, to) { try own.add(theirs, others.filter { isIn($0.key, theirs) && isIn($0.value, theirs) }, bar..<bar + 1, to: music, &notes) }
-                return (try engraver.engrave(music, exercise: exercise, key: key(at: bar), keeps: empty, checks: checks), notes)
+                return (try engraver.engrave(single ? music.alone() : music, exercise: exercise, key: key(at: bar), keeps: empty, checks: checks), notes)
             }
         }
         /// A bar that has no room on one line, or cannot be drawn there: over more lines, at last without a look at what is drawn.
@@ -208,6 +209,7 @@ extension Sheet {
                 do {
                     var (music, own) = try music(first..<first + number, ties: held, slurs: slurs, empty: empty, isPlain: above != nil)
                     if let above { try add(above, others, first..<first + number, to: music, &own) }
+                    if single { music = music.alone() }
                     // Fewer bars than on the lines before are as wide as those, and the rest of the line stays empty; so does half of it beside a single bar.
                     let here = (first..<first + number).reduce(0) { $0 + ticks(of: $1) }, share = full > 0 ? Double(here) / Double(full) : bars.count == 1 ? 0.5 : 1
                     var piece: Piece?

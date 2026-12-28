@@ -1,5 +1,5 @@
 // The judge of one take (Take.swift): made-up playings of real pieces and extracts, with wrong notes, a stop, going back, jumping ahead, a slower tempo, an early end, long
-// holds at fermatas, rests and ends of sections, written repeats, a page that goes dark, a place in the middle. For each kind: how many of how many are judged rightly.
+// holds at fermatas, rests and ends of sections, written repeats, any bars of a piece, a page that goes dark, a place in the middle. For each kind: how many of how many are judged rightly.
 // Then what is kept of it (Takes.swift): one cold start a day, which piece, how much of it is known, the places to begin at; and the steps of the course.
 //   built as check-course.swift, with Take, Takes, Shorts, Alike, Repertoire and Books; beside it the .scores, Repertoire.pieces and Verovio's data; check-perform EMPTY_FOLDER [PLAYINGS]
 import Foundation
@@ -185,6 +185,39 @@ struct Pianist {
         expect("a place: \(kind)", all > 0 && Double(right) >= 0.9 * Double(all), "\(right) of \(all)")
     }
 
+    // MARK: Any bars
+    for (kind, bars) in [("one bar", 1...1), ("two to eight bars", 2...8), ("more than eight", 9...1000)] {
+        var right = 0, all = 0, wrongs: [String] = []
+        for _ in 0..<rounds {
+            let pick = Int.random(in: 0..<whole), own = music[pick], count = own.sheet.bars.count, long = Int.random(in: bars.lowerBound...min(bars.upperBound, count)), from = Int.random(in: 0...count - long), part = from..<from + long
+            let ground = Terrain(own.sheet, of: part, sections: own.sections)
+            // A bar of rests has nothing to play.
+            guard ground.bar(ground.start) == from, part.contains(ground.bar(ground.goal)) else { continue }
+            all += 1
+            let verdict = Judge(Pianist().play(ground, (ground.start...ground.goal).map { ($0, 0) }, tempo: 80), on: ground).verdict
+            if verdict.isReached, verdict.slips.isEmpty, abs(verdict.first - from) <= 1 { right += 1 } else if wrongs.count < 3 { wrongs.append("\(own.name) \(part): \(own.sheet.line(verdict))") }
+        }
+        expect("chosen bars, \(kind): from the first to the last", Double(right) >= 0.9 * Double(all), "\(right) of \(all) \(wrongs)")
+    }
+    // The same eight bars twice: what is played belongs to those that were chosen.
+    var twice = music.first { !$0.sheet.hasUpbeat }!.sheet
+    twice.bars = Array(twice.bars.prefix(8))
+    twice.join(twice)
+    var same = [0, 0]
+    for _ in 0..<rounds { for (index, part) in [0..<8, 8..<16].enumerated() {
+        let ground = Terrain(twice, of: part), verdict = Judge(Pianist().play(ground, (ground.start...ground.goal).map { ($0, 0) }, tempo: 80), on: ground).verdict
+        if verdict.isReached, verdict.first / 8 == index, verdict.last / 8 == index, verdict.slips.isEmpty { same[index] += 1 }
+    } }
+    expect("a passage that comes twice: the chosen one", same.allSatisfy { Double($0) >= 0.9 * Double(rounds) }, "\(same) of \(rounds)")
+    let turns = repeated.flatMap { own in own.marks.jumps.filter { $0.to + 1 < $0.from && $0.from - $0.to < 40 }.map { (own.name, own.sheet, own.marks, $0) } }
+    var turned = 0
+    for (_, sheet, marks, jump) in turns {
+        // From the middle of what is repeated: the repeat goes back to where the player began.
+        let part = (jump.to + jump.from) / 2..<jump.from + 1, ground = Terrain(sheet, of: part, jumps: marks.jumps), order = (0..<2).flatMap { _ in (ground.start...ground.goal).map { (chord: $0, wait: 0.0) } }
+        if !Judge(Pianist().play(ground, order, tempo: 80), on: ground).verdict.wentBack { turned += 1 }
+    }
+    expect("a repeat in the chosen bars goes back to the first of them", !turns.isEmpty && Double(turned) >= 0.9 * Double(turns.count), "\(turned) of \(turns.count)")
+
     // MARK: What is kept
     let home = folder.appending(path: "takes"), sheet = music[0].sheet, bars = sheet.bars.count
     (Pieces.shared, Takes.shared, Repertoire.shared) = (Pieces(home.appending(path: "pieces")), Takes(home.appending(path: "performing")), Repertoire(home))
@@ -230,6 +263,32 @@ struct Pianist {
     expect("by heart and several pieces wait for finished ones", !takes.isThere(.heart, limits) && !takes.isThere(.row, limits))
     for id in ["a", "b"] { Repertoire.shared.put(OwnPiece(id: id, state: .can, title: id, composer: "", work: id)) }
     expect("two finished pieces are a programme, the one that rested longest first", takes.isThere(.row, limits) && takes.programme(pieces: 2, minutes: 0).map(\.id) == ["b", "a"] && takes.isThere(.heart, limits))
+
+    // MARK: What the user chooses
+    takes.programme = ["c", "a"]
+    expect("a programme takes pieces that are not finished, too", takes.programme(pieces: 2, minutes: 0).map(\.id) == ["c", "a"] && !takes.finished.contains { $0.id == "c" })
+    takes.programme = []
+    expect("the app suggests only finished ones", takes.programme(pieces: 9, minutes: 99).map(\.id) == ["b", "a"])
+    let c = Pieces.shared["c"]!, usual = takes.bars(c)
+    takes.setBars(4..<9, of: "c")
+    expect("chosen bars, and the places in them", takes.bars(c) == 4..<9 && takes.places(c, limits).allSatisfy { (4..<9).contains($0) } && !takes.places(c, limits).isEmpty, "\(takes.places(c, limits))")
+    for day in 105...107 {
+        today = day
+        var own = entry("c", good, cold: true)
+        (own.bars, own.verdict.first, own.verdict.slips) = (4..<9, 4, [.init(bar: 6, seconds: 3, to: 6)])
+        takes.add(own, [], pedal: [])
+    }
+    expect("a bar that broke is that bar, wherever the take began", takes.breaks(c, limits) == [6], "\(takes.breaks(c, limits))")
+    takes.flush()
+    let file = home.appending(path: "performing/takes.json")
+    expect("the bars are read again", Takes(home.appending(path: "performing")).bars(c) == 4..<9)
+    var older = try JSONSerialization.jsonObject(with: Data(contentsOf: file)) as! [String: Any]
+    older["begins"] = nil
+    try JSONSerialization.data(withJSONObject: older).write(to: file)
+    let before = Takes(home.appending(path: "performing"))
+    expect("a file from before has its ends, and loses nothing", before.bars(c) == 0..<9 && before.all.count == takes.all.count)
+    takes.setBars(nil, of: "c")
+    expect("without a choice what is known", takes.bars(c) == usual && !takes.hasBars("c"), "\(usual)")
 
     // MARK: What is known
     var learned = Work(id: "d", sheet: music.max { $0.sheet.bars.count < $1.sheet.bars.count }!.sheet, source: .own)
@@ -277,6 +336,12 @@ struct Pianist {
     course.flush()
     let kept = Course(.performing, settings, home.appending(path: "course"))
     expect("the steps are read again", kept["take"] == course["take"] && kept["row"] == course["row"])
+
+    settings.performOrder = ["take", "start", "cold", "on", "heart", "row", "listeners", "recital"]
+    course.adopt(settings)
+    course.isThere = nil
+    expect("in an order of one's own the step before it opens the next one", course.path == settings.performOrder && course.opener(of: "start") == "take" && course.opener(of: "on") == "start" && course.isReached("start") && !course.isReached("on"), "\(course.path)")
+    settings.performOrder = []
 
     // MARK: Settings of an older version
     var old = try JSONSerialization.jsonObject(with: JSONEncoder().encode(settings)) as! [String: Any]

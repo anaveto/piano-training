@@ -179,8 +179,8 @@ struct SightReadingView: View {
     /// Begins the trial for the exercise at hand (WallView.swift).
     private let ask: StopButton.Ask?
 
-    init(_ player: Player, _ statistics: Statistics, _ course: Course, _ settings: Settings, waiting: Bool, practice: Practice? = nil, part: SightReader.Part? = nil, ask: StopButton.Ask? = nil) {
-        _reader = State(initialValue: SightReader(player, statistics, course))
+    init(_ player: Player, _ statistics: Statistics, _ course: Course, _ settings: Settings, waiting: Bool, practice: Practice? = nil, part: SightReader.Part? = nil, for sequences: [Together.Sequence] = [], ask: StopButton.Ask? = nil) {
+        _reader = State(initialValue: SightReader(player, statistics, course, for: sequences))
         (self.settings, self.waiting, self.practice, self.part, self.ask) = (settings, waiting, practice, part, ask)
     }
 
@@ -321,7 +321,7 @@ struct SightReadingView: View {
     private func words(_ passage: Passage) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             if passage.isPractice { Text("Practice round: this one is not graded").font(.title2.bold()) }
-            if let target = passage.target { Text("Play it in \(target.name), \(Options.steps(passage.shift))").font(.title2.bold()) }
+            if let target = passage.target { Text("\(passage.tapping?.isHeard == true ? "It sounds" : "Play it") in \(target.name), \(Options.steps(passage.shift))").font(.title2.bold()) }
             if let caption = passage.caption {
                 // What the app plays is said before the rest of the last line.
                 let lines = caption.components(separatedBy: "\n"), first = lines.dropLast().map { $0 + "\n" }.joined()
