@@ -559,6 +559,10 @@ func page(_ folder: String) {
     done(beside, "notes beside the piece")
     let asked = { (sheet: Sheet) in try! sheet.engraved(engraver, flows: true, empty: true).piece.notes.count { $0.key > 0 && $0.touch != .grace } }
     check(asked(own) - asked(beside) == 6, "six notes are not asked for: \(asked(own) - asked(beside))")
+    // A slur more is one line in the log, though all others get new numbers.
+    var slurred = own
+    _ = try! slurred.put("slur", on: own.choice(from: at(3, 0, 1, own), to: at(3, 0, 3, own)))
+    check(slurred.told(from: own).hasPrefix("+ slur ") || slurred.told(from: own).hasPrefix("- slur "), "only the slur is told: \(slurred.told(from: own))")
     // Two small notes stand under one beam, and one chosen apart has its flag.
     let small = Pick(Set(own.chosen(Pick(bars: 66..<67, hand: 0)).filter { own.event($0.spot)!.isGrace }.map(\.spot)))
     func smallBeams() -> [String] { try! own.whole().all("part/measure")[66].all("note").filter { $0.first("grace") != nil }.map { $0.first("beam")?.text ?? "-" } }

@@ -250,15 +250,18 @@ final class UITests: XCTestCase {
     /// A bar on a page where bars are chosen, by its number.
     func bar(_ number: Int) -> XCUIElement { app.buttons["Bar \(number)"].firstMatch }
 
-    /// Bars as a finger chooses them: a tap for one; for more it then rests on that one and is drawn to the last.
+    /// Bars as a finger chooses them: a tap for one; for more it then rests on that one and is drawn to the last. Where notes can be chosen, too, a place without one is taken.
     func choose(_ first: Int, to last: Int? = nil, line: UInt = #line) {
-        let middle = CGVector(dx: 0.5, dy: 0.5)
         XCTAssertTrue(bar(first).waitForExistence(timeout: 20), "no bar \(first)", line: line)
-        if !bar(first).isSelected { bar(first).coordinate(withNormalizedOffset: middle).tap() }
-        sleep(1)
+        var free = CGVector(dx: 0.5, dy: 0.5)
+        for place in [free, CGVector(dx: 0.96, dy: 0.5), CGVector(dx: 0.75, dy: 0.5), CGVector(dx: 0.96, dy: 0.97), CGVector(dx: 0.5, dy: 0.02)] where !bar(first).isSelected {
+            free = place
+            bar(first).coordinate(withNormalizedOffset: place).tap()
+            sleep(1)
+        }
         XCTAssertTrue(bar(first).isSelected, "bar \(first) is chosen", line: line)
         guard let last else { return }
-        bar(first).coordinate(withNormalizedOffset: middle).press(forDuration: 0.6, thenDragTo: bar(last).coordinate(withNormalizedOffset: middle))
+        bar(first).coordinate(withNormalizedOffset: free).press(forDuration: 0.6, thenDragTo: bar(last).coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)))
         sleep(1)
         XCTAssertTrue(bar(last).isSelected, "bars \(first) to \(last) are chosen", line: line)
     }
@@ -3065,6 +3068,8 @@ final class UITests: XCTestCase {
         sleep(1)
         shot("the piece, further down")
         // From bar 6 to a later one: all of them stay chosen when the notes are opened, and are seen.
+        for _ in 0..<3 { app.scrollViews.firstMatch.swipeDown(velocity: .fast) }
+        sleep(1)
         choose(6, to: 9)
         shot("bars chosen in the piece")
         app.buttons["Change notes"].tap()
@@ -3201,8 +3206,9 @@ final class UITests: XCTestCase {
         page.swipeDown(velocity: .fast)
         expect("and chooses nothing", 1...8)
         // At the edge the page goes on under the finger.
-        middle(5).tap()
+        // The page is higher while several bars are chosen: its edge is where it is then.
         let edge = origin.withOffset(CGVector(dx: page.frame.midX, dy: page.frame.maxY - 25))
+        middle(5).tap()
         middle(5).press(forDuration: 0.6, thenDragTo: edge, withVelocity: .default, thenHoldForDuration: 5)
         sleep(1)
         let state = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Bars 5 to '")).firstMatch

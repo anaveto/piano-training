@@ -38,15 +38,17 @@ extension Sheet {
         if old.title != title || old.composer != composer { out.append("title “\(old.title)” “\(old.composer)” to “\(title)” “\(composer)”") }
         if old.tempo != tempo { out.append("tempo \(old.tempo) to \(tempo)") }
         if old.isMinor != isMinor { out.append(isMinor ? "minor" : "major") }
+        // Without the slurs, which are told by their ends: a new one gives the others new numbers.
+        let before = old.unslurred, after = unslurred
         // Bars in front and at the end that stayed as they were; between them whole bars may have come or gone.
-        let front = zip(old.bars, bars).prefix { $0 == $1 }.count, end = zip(old.bars.dropFirst(front).reversed(), bars.dropFirst(front).reversed()).prefix { $0 == $1 }.count
+        let front = zip(before, after).prefix { $0 == $1 }.count, end = zip(before.dropFirst(front).reversed(), after.dropFirst(front).reversed()).prefix { $0 == $1 }.count
         let gone = front..<old.bars.count - end, new = front..<bars.count - end
         if gone.count != new.count {
             out.append(gone.count > new.count ? "\(gone.count - new.count) bars taken out, \(old.name(gone))" : "\(new.count - gone.count) bars put in, \(name(new))")
         } else {
-            let changed = new.filter { old.bars[$0] != bars[$0] }
+            let changed = new.filter { before[$0] != after[$0] }
             for bar in changed.prefix(most) {
-                let a = old.bars[bar], b = bars[bar]
+                let a = before[bar], b = after[bar]
                 for staff in 0...1 {
                     let left = a.voices.filter { $0.staff == staff }, right = b.voices.filter { $0.staff == staff }
                     guard left.map(\.events) != right.map(\.events) else { continue }
@@ -65,6 +67,17 @@ extension Sheet {
             out += was.subtracting(now).sorted { $0.from < $1.from }.prefix(most).map { "- slur " + say($0, in: old) } + now.subtracting(was).sorted { $0.from < $1.from }.prefix(most).map { "+ slur " + say($0, in: self) }
         }
         return out.isEmpty ? "nothing that can be named" : out.joined(separator: "; ")
+    }
+
+    private var unslurred: [Bar] {
+        bars.map { bar in
+            var own = bar
+            for voice in own.voices.indices { for event in own.voices[voice].events.indices {
+                own.voices[voice].events[event].slurs = nil
+                (own.voices[voice].events[event].slurBegins, own.voices[voice].events[event].slurEnds) = (0, 0)
+            } }
+            return own
+        }
     }
 
     /// The part of a row that differs, with one before and one after it.
