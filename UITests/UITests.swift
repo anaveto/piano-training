@@ -2597,7 +2597,7 @@ final class UITests: XCTestCase {
     }
 
     /// The six cards of the home screen with what stands on them.
-    private let cards = [("Reading", ["Sight reading", "Leaving notes out", "Lead sheets"]), ("Listening", ["Notes and chords by ear", "Playing by ear", "Transposing by ear"]), ("Theory", ["Chord notation", "Progressions", "Keys, intervals, analysis"]),
+    private let cards = [("Reading", ["Sight reading", "Leaving notes out", "Lead sheets", "Transposing at sight"]), ("Listening", ["Notes and chords by ear", "Playing by ear", "Transposing by ear"]), ("Theory", ["Chord notation", "Progressions", "Keys, intervals, analysis"]),
                          ("Technique", ["Scales and exercises", "Rhythm"]), ("Making music", ["Improvisation"]), ("Pieces", ["Learn a piece", "Repertoire", "Great performances"])]
     /// Two of them have their line where the app has their files.
     private let lists = ["Repertoire", "Great performances"]
@@ -2648,7 +2648,7 @@ final class UITests: XCTestCase {
             // One step back is the home screen, however many were opened.
             app.navigationBars.buttons.firstMatch.tap()
             XCTAssertTrue(app.buttons["Automatic practice"].waitForExistence(timeout: 5))
-            for (first, others) in [("Sight reading", ["Leaving notes out", "Lead sheets"]), ("Chord notation", ["Progressions", "Keys, intervals, analysis"]), ("Scales and exercises", ["Rhythm"]), ("Learn a piece", ["Repertoire", "Great performances"])] {
+            for (first, others) in [("Sight reading", ["Leaving notes out", "Lead sheets", "Transposing at sight"]), ("Chord notation", ["Progressions", "Keys, intervals, analysis"]), ("Scales and exercises", ["Rhythm"]), ("Learn a piece", ["Repertoire", "Great performances"])] {
                 app.buttons[first].tap()
                 if first != "Learn a piece" || lists.contains(where: { app.buttons[$0].exists }) { chosen(first) }
                 shot("\(first), \(way)")
