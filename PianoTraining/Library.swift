@@ -20,6 +20,8 @@ final class Library {
         let marks: Int
         /// 0 for notes as they are written, 1 for swung eighths, 2 for sixteenths, 3 where that changes inside.
         let swing: Int
+        /// The metre changes inside: only for Rhythm, which gives each bar its own beats.
+        let changes: Bool
         fileprivate let levels: Int
         /// Music for four voices comes on two staves, then on three and four.
         var layout = Music.Layout.two
@@ -32,7 +34,7 @@ final class Library {
 
     private(set) var works: [Work] = []
     private(set) var extracts: [Extract] = []
-    /// The extracts of each style, by their number.
+    /// The extracts of each style, by their number, those with one metre.
     private(set) var styles: [String: [Int]] = [:]
     private var files: [Data] = [], levels: [UInt8] = []
     private var texts: [Int: [Substring]] = [:]
@@ -44,7 +46,7 @@ final class Library {
         for url in files {
             do { try read(url) } catch { log.error("extracts not read: \(url.lastPathComponent, privacy: .public) \(error, privacy: .public)") }
         }
-        styles = Dictionary(grouping: extracts.indices) { works[extracts[$0].work].style }
+        styles = Dictionary(grouping: extracts.indices.filter { !extracts[$0].changes }) { works[extracts[$0].work].style }
         log.notice("\(self.extracts.count) extracts of \(self.works.count) pieces in \(Int(1000 * (ProcessInfo.processInfo.systemUptime - began))) ms")
     }
 
@@ -61,7 +63,7 @@ final class Library {
                 let at = 16 + 28 * index
                 func short(_ offset: Int) -> Int { Int(UInt16(littleEndian: bytes.loadUnaligned(fromByteOffset: at + offset, as: UInt16.self))) }
                 extracts.append(Extract(file: file, work: first + short(0), line: short(6), bar: short(2), bars: Int(bytes[at + 8]), isMinor: bytes[at + 9] == 1,
-                                        metre: "\(bytes[at + 11])/\(bytes[at + 12])", marks: short(4) & 0x1FFF, swing: short(4) >> 13, levels: levels.count))
+                                        metre: "\(bytes[at + 11])/\(bytes[at + 12])", marks: short(4) & 0x1FFF, swing: short(4) >> 13 & 3, changes: short(4) >> 15 == 1, levels: levels.count))
                 levels += bytes[at + 13..<at + 28]
             }
         }
@@ -70,7 +72,7 @@ final class Library {
             for layout in Music.Layout.allCases.dropFirst() {
                 let own = extracts[index]
                 extracts.append(Extract(file: own.file, work: own.work, line: own.line, bar: own.bar, bars: own.bars, isMinor: own.isMinor, metre: own.metre,
-                                        marks: own.marks | 1 << (9 + layout.rawValue), swing: own.swing, levels: own.levels, layout: layout))
+                                        marks: own.marks | 1 << (9 + layout.rawValue), swing: own.swing, changes: own.changes, levels: own.levels, layout: layout))
             }
         }
     }

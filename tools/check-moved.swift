@@ -105,6 +105,7 @@ func items(_ file: URL) -> [String: Plain] { json(file)["items"] as? [String: Pl
     func read(_ change: Plain) -> Settings {
         var all = try! JSONSerialization.jsonObject(with: JSONEncoder().encode(Settings())) as! Plain
         for key in ["heard", "heardRule", "asksNotes"] { all[key] = nil }
+        for key in ["byEar", "theory"] { var own = all[key] as! Plain; own["met"] = nil; all[key] = own }
         for (key, value) in change { if let value = value as? Plain, let old = all[key] as? Plain { all[key] = old.merging(value) { $1 } } else { all[key] = value } }
         return try! Settings(saved: JSONSerialization.data(withJSONObject: all))
     }

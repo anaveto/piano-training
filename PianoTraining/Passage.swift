@@ -209,7 +209,7 @@ final class Passage {
             return keys.isEmpty ? [72.0, 48.0][staff] : Double(keys.reduce(0, +)) / Double(keys.count)
         }
         border = (means[0] + means[1]) / 2
-        bars = [0] + stride(from: piece.upbeat > 0 ? piece.upbeat : piece.bar, to: piece.ticks, by: piece.bar) + [piece.ticks]
+        bars = piece.begins
     }
 
     /// Clears the marks and sets the time of the first note and the length of a tick.

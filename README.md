@@ -2,7 +2,7 @@
 
 Piano Training is an iPad app for people who learn or play the piano. The iPad is connected to a digital piano. The app shows or plays something, you play it on the piano, and the app shows which notes were right and what was wrong with the others.
 
-Its eleven trainings cover reading music, rhythm, playing by ear, chords and harmony, technique, improvisation, and difficult bars of your own pieces. The Repertoire page helps you find, learn and print pieces. Beginners can start with the names of the keys.
+Its eleven trainings go from the names of the keys to difficult bars of your own pieces. The Repertoire page helps you find, learn and print pieces.
 
 ![The home page: a large button "Automatic practice", below it the eleven trainings and Repertoire on six cards, Reading, Listening, Theory, Technique, Making music and Pieces, and at the bottom the practice time of today and of the past seven days](docs/pictures/home.png)
 
@@ -11,9 +11,9 @@ This page describes version 35 (December 2026). The practice times and results i
 ## What you need
 
 - An iPad with iPadOS 18 or later.
-- A digital piano or keyboard with MIDI, connected by Bluetooth or by cable. MIDI tells the app which key was pressed, when and how hard. The exercises are made for 88 keys. An acoustic piano alone does not work: the app does not use the microphone.
+- A digital piano or keyboard with MIDI, connected by Bluetooth or by cable. MIDI tells the app which key was pressed, when and how hard. The exercises are made for 88 keys. The app does not use the microphone, so an acoustic piano alone does not work.
 - A Mac with Xcode 27. The app is not in the App Store: you [build it](#build) yourself. With a free Apple account you have to repeat this every 7 days; your progress stays.
-- For Sight reading, Lead sheets and Repertoire, files that are not in this repository, because part of the music is under copyright. Those for the first two you can [make yourself](docs/music-files.md), with some work. Everything else works without them.
+- For Sight reading, Lead sheets and Repertoire, files that are not in this repository, because part of the music is under copyright. You can [make those for the first two](docs/music-files.md) yourself. Everything else works without them.
 
 ## The trainings
 
@@ -24,14 +24,14 @@ This page describes version 35 (December 2026). The practice times and results i
 
 **Listening**
 
-- **Notes and chords by ear.** The app plays a note, a few notes in a row, an interval, a chord, a scale, a bass line or a chord progression, and you find it.
+- **Notes and chords by ear.** The app plays a note, a few in a row, an interval, a chord, a scale, a bass line or a progression, and you find it.
 - **Playing by ear.** The app plays a phrase of a tune, and you play it back, in every key.
 
 **Theory**
 
 - **Chord notation.** You play the chord that a symbol, such as Cm7, stands for. There are 80 kinds, the most frequent first.
 - **Progressions.** Chord sequences from songs, blues and jazz, in every key.
-- **Keys, intervals, analysis.** Written questions, answered on the piano, from the names of the keys to chords and keys in real pieces, what is needed most often first.
+- **Keys, intervals, analysis.** Written questions, answered on the piano, from the names of the keys to chords and keys in real pieces.
 
 **Technique**
 
@@ -44,7 +44,7 @@ This page describes version 35 (December 2026). The practice times and results i
 
 **Pieces**
 
-- **Learn a piece.** Your own music, from a MusicXML file, from notes that you enter, or from a photo ([one more step](#build)). The app leads you through a piece step by step, and the bars that go wrong become exercises.
+- **Learn a piece.** Your own music, from a MusicXML file, from notes that you enter, or from a photo ([one more step](#build)). You learn a piece step by step, and the bars that go wrong become exercises.
 
 | ![Sight reading: a line of music with green and yellow notes and small signs beside the yellow ones, the next lines below, and at the bottom the result, 93% right](docs/pictures/sight-reading.png) | ![Scales and exercises: a scale in G major with green and yellow notes and small arrows, the next scales below, and at the bottom the result, 77% right, with what was uneven](docs/pictures/technique.png) |
 | --- | --- |
@@ -54,13 +54,13 @@ This page describes version 35 (December 2026). The practice times and results i
 
 ## Automatic practice
 
-One tap on the home page, and the app leads you through the trainings. You can also open each training yourself.
+One tap on the home page, and the app leads you through the trainings.
 
 - The first time, a training begins with a short check-up of what you know already.
 - Your weakest area comes first, for a few minutes, then the next.
 - A new exercise begins with an ungraded practice round.
 - Scales and exercises, rhythms and your pieces have to be perfect before they get faster. Elsewhere the difficulty changes so that you get 80 to 90% right.
-- The middle pedal, another one, or a button on the screen starts and pauses.
+- A pedal or a button on the screen starts and pauses.
 
 | ![Notes and chords by ear: four chords on a staff, named I, V, vi, IV, and below them the word Correct](docs/pictures/question.png) | ![Statistics: a bar chart of the practice time of seven days in the colors of the trainings, and below it the total time, the days with practice and the days in a row](docs/pictures/statistics.png) |
 | --- | --- |
