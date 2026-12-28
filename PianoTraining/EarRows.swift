@@ -93,6 +93,13 @@ struct EarRow {
         return judged.isRight ? all : all + moments.indices.map { (nil, $0, []) }
     }
 
+    /// What an answer says of each note; the one that stood there says nothing.
+    func tally(_ played: [Int], _ judged: Verdict?) -> [(String, Bool)] {
+        guard let judged else { return notes.map { ("\($0)", false) } }
+        let own = isLine ? zip(notes, played).map { ("\($0)", $0 == $1) } : zip(notes, judged.hits).map { ("\($0)", $1) }
+        return Array(own.dropFirst(isGiven && notes.count > 1 ? 1 : 0))
+    }
+
     // MARK: The path
 
     /// What has several notes at once, by the beginning of its items.
@@ -186,6 +193,17 @@ struct EarRow {
             return EarRow(moments.map { $0.map { key.written($0).note } }, item: item)
         }
         return nil
+    }
+}
+
+extension Question {
+    /// `duration`, `spacing`: of the notes one after the other. Bars of a piece go in their own time, but two moments of them are about as far apart.
+    init(_ row: EarRow, duration: Double, spacing: Double) {
+        self.init(item: row.item, kind: .melody, key: MusicKey(rawValue: 7))
+        (self.row, answer) = (row, row.moments)
+        let starts = Set(row.sounds.map { ($0.on * 100).rounded() / 100 }).sorted(), last = starts.last ?? 0
+        let pace = last > 0 ? min(1.5, max(0.5, (duration + spacing) * Double(starts.count - 1) / last)) : 1
+        sounds = row.sounds.map { .init(key: $0.key, on: $0.on * pace, off: $0.off * pace) }
     }
 }
 

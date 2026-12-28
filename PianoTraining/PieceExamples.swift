@@ -47,7 +47,8 @@ private extension Sheet {
 extension Question {
     /// A question with one right answer of a few, or the notes with which a chain or a pattern goes on, on a tune or on a piece.
     mutating func ask(_ row: ExampleBook.Row) -> Bool {
-        guard let example, let marked = example.marked ?? Optional(0..<0) else { return false }
+        guard let example else { return false }
+        let marked = example.marked ?? 0..<0
         func small(_ text: String) -> String { text.prefix(1).lowercased() + text.dropFirst() }
         let more = row.more, major = MusicKey(rawValue: example.key.sharps + 7)
         /// A chord as letters and half steps from the tonic, and its kind.

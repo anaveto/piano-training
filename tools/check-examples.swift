@@ -133,8 +133,10 @@ func strange(_ own: Question, _ example: Example, _ piece: Piece, _ sheet: Sheet
     func classes(_ ticks: Range<Int>) -> Set<[Int]> { Set(all.filter { ticks.contains($0.start) }.map { [$0.start - ticks.lowerBound, $0.key % 12] }) }
     switch own.kind {
     case .pattern:
-        let steps = zip(sheet.begins.indices.flatMap { sheet.struck(from: marked, bar: $0) }, sheet.begins.indices.flatMap { sheet.struck(from: marked.upperBound..<marked.upperBound + marked.count, bar: $0) }).map { $1 - $0 }
-        if Set(steps) != [(id.hasPrefix("up") ? 1 : -1) * Int(id.suffix(1))!] { note("moved by \(Set(steps))") }
+        // The highest notes, one after the other; one that is held over from the bar before may differ.
+        let ticks = Set(all.filter { $0.staff == 0 && marked.contains($0.start) }.map(\.start)), wanted = (id.hasPrefix("up") ? 1 : -1) * Int(id.suffix(1))!
+        let steps = ticks.compactMap { tick in sheet.struck(at: tick, staff: 0).last.flatMap { a in sheet.struck(at: tick + marked.count, staff: 0).last.map { $0.pitch.step - a.pitch.step } } }
+        if steps.filter({ $0 == wanted }).count * 5 < 4 * ticks.count { note("moved by \(Set(steps))") }
     case .modal:
         let scale = Set(all.map { $0.key % 12 }), wanted: [String: [Int]] = ["major": [0, 2, 4, 5, 7, 9, 11], "minor": [0, 2, 3, 5, 7, 8, 10], "harmonic": [0, 2, 3, 5, 7, 8, 11], "mixolydian": [0, 2, 4, 5, 7, 9, 10], "dorian": [0, 2, 3, 5, 7, 9, 10], "lydian": [0, 2, 4, 6, 7, 9, 11], "phrygian": [0, 1, 3, 5, 7, 8, 10]]
         let last = all.map(\.start).max()!, home = all.filter { $0.end > last }.map(\.key).min()!
@@ -149,14 +151,6 @@ func strange(_ own: Question, _ example: Example, _ piece: Piece, _ sheet: Sheet
     default: break
     }
     return odd
-}
-private extension Sheet {
-    /// The letters of the notes that begin within these ticks in one bar, one hand after the other.
-    func struck(from ticks: Range<Int>, bar: Int) -> [Int] {
-        let whole = begins[bar]..<begins[bar] + self.ticks(of: bar)
-        guard ticks.overlaps(whole) else { return [] }
-        return (0...1).flatMap { staff in Array(Set(bars[bar].voices.flatMap { zip($0.events, Sheet.starts($0.events, bar: self.ticks(of: bar))) }.map { begins[bar] + $0.1 })).sorted().filter(ticks.contains).flatMap { struck(at: $0, staff: staff).map(\.pitch.step) } }
-    }
 }
 
 let items = Quiz.theory.filter { Quiz.kind($0)!.isExample }, quiz = Quiz(.theory)

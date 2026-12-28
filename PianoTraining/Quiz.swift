@@ -288,6 +288,10 @@ struct Question {
     var names: [String] = [], says = ""
     /// The extract that a phrase is from.
     var source: String?
+    /// Single notes and what grows out of them: judged together.
+    var row: EarRow?
+    /// A chord symbol. Its answer stands there as it was played.
+    var sign: ChordSign?
     /// Seconds from the beginning of all, and when the last sound begins.
     var sounds: [Sheet.Sounding] = []
     var last: Double { sounds.map(\.on).max() ?? 0 }
@@ -331,6 +335,18 @@ struct Question {
     }
 
     init(item: String, kind: Quiz.Kind, key: MusicKey) { (self.item, self.kind, self.key) = (item, kind, key) }
+
+    init(_ sign: ChordSign) {
+        self.init(item: sign.chord.id, kind: .numeral, key: MusicKey(rawValue: 7))
+        (self.sign, answer) = (sign, [sign.chord.notes])
+    }
+
+    /// A key as it is written here, whether it is right or not.
+    func written(_ key: Int) -> Written {
+        guard let sign else { return self.key.written(key).note }
+        let note = Written(key: key)
+        return note.alter > 0 && sign.chord.notes.contains { $0.alter < 0 } ? Written(step: note.step + 1, alter: -1) : note
+    }
 
     init?(_ item: String, in key: MusicKey, tempo: Int, given isGiven: Bool, bass: Int = 72, upper: Int = 40, phrase: Int? = nil) {
         guard let kind = Quiz.kind(item) else { return nil }
@@ -606,7 +622,10 @@ struct Attempt {
     /// The answer and the other ways to play it, as far as they fit what was played.
     private var lines: [[[Written]]]
 
-    init(_ question: Question, exact: Bool) { (self.question, self.exact, lines) = (question, exact || question.clef != nil || question.isExact, [question.answer] + question.ways) }
+    init(_ question: Question, exact: Bool, down: Set<Int> = []) {
+        (self.question, self.exact, lines) = (question, exact || question.clef != nil || question.isExact, [question.answer] + question.ways)
+        held = question.sign?.own(down) ?? []
+    }
 
     private var want: [Written] { lines[0][done] }
     private var may: Set<Int> { question.may.isEmpty ? [] : question.may[done] }
@@ -618,6 +637,11 @@ struct Attempt {
     /// The same once more, with the keys that are down. After a wrong chord for a tune the ones before it stay. Of notes one after the other the last
     /// ones played may be its beginning already.
     func again(_ down: Set<Int>) -> Attempt {
+        if question.sign != nil {
+            var next = self
+            (next.played, next.fullest, next.isAgain) = ([], 0, true)
+            return next
+        }
         if question.tune != nil {
             var next = self
             (next.held, next.left, next.fullest, next.match, next.isAgain) = (down, [], 0, nil, true)
@@ -647,7 +671,31 @@ struct Attempt {
         return question.turned && own.min()! % 12 != keys.min()! % 12 ? .turned : .complete
     }
 
+    /// Of a chord symbol what stands there is judged, however it came together, and `played` is that.
+    private mutating func key(_ note: Int, _ down: Bool, _ sign: ChordSign) -> Verdict {
+        if down { held.insert(note) } else { held.remove(note) }
+        guard done == 0, down || isAgain || !played.isEmpty else { return .open }
+        if held.isEmpty {
+            // Let go before it was complete.
+            defer { fullest = 0 }
+            if fullest > 2 { played = [] }
+            return fullest > 2 ? .wrong : .open
+        }
+        let judgement = sign.judge(held)
+        if down || judgement == .right { played = held.sorted() }
+        if down { fullest = max(fullest, Set(held.map { $0 % 12 }).count) }
+        switch judgement {
+        case .right: return .complete
+        case .bass where down:
+            fullest = 0
+            return .turned
+        case .wrong where down: return .wrong
+        default: return .open
+        }
+    }
+
     mutating func key(_ note: Int, _ down: Bool) -> Verdict {
+        if let sign = question.sign { return key(note, down, sign) }
         guard down else {
             // Without its fifth a chord is there once a key goes up again.
             let own = held.subtracting(left)

@@ -50,11 +50,11 @@ struct Terrain {
     private(set) var loose: Set<Int> = []
     /// Jumps that the page asks for: from the chord before a repeat sign to where it leads.
     private(set) var links: [(from: Int, to: Int)] = []
-    /// The last chord of what is to be played, and the one at which it ends after a da capo.
-    let goal: Int, fine: Int?
+    /// The first and the last chord of what is to be played, and the one at which it ends after a da capo.
+    let start: Int, goal: Int, fine: Int?
 
-    /// `end`: so many bars are to be played; `sections`: the first bars of the sections; `jumps`: from the end of a bar to the beginning of another one; `fine`: the last bar after a da capo.
-    init(_ sheet: Sheet, to end: Int? = nil, sections: some Sequence<Int> = [], jumps: [Jump] = [], fine: Int? = nil) {
+    /// `part`: the bars that are to be played; `sections`: the first bars of the sections; `jumps`: from the end of a bar to the beginning of another one; `fine`: the last bar after a da capo.
+    init(_ sheet: Sheet, of part: Range<Int>? = nil, sections: some Sequence<Int> = [], jumps: [Jump] = [], fine: Int? = nil) {
         self.sheet = sheet
         notes = sheet.sounding(tempo: 60, .plain).sorted { ($0.on, $0.key) < ($1.on, $1.key) }
         bars = sheet.begins.map { Double($0) / 480 }
@@ -94,15 +94,17 @@ struct Terrain {
             while next < ends.count, ends[next].from <= chords[own].at + 0.01 { reach = max(reach, ends[next].to); next += 1 }
             if reach < chords[own + 1].at - 0.2 { loose.insert(own) }
         }
-        let bars = bars
+        let bars = bars, part = part ?? 0..<sheet.bars.count
         for bar in sections where bar > 0 && bar < sheet.bars.count { if let own = chord(bars[bar] - 0.02) { loose.insert(own) } }
         for jump in jumps where jump.from < sheet.bars.count && jump.to < sheet.bars.count {
             guard let from = chord(bars[jump.from + 1] - 0.02) else { continue }
-            let to = chords.partitioningPlace { $0.at >= bars[jump.to] - 0.01 }
+            // What is repeated of the bars that are played begins with them.
+            let to = chords.partitioningPlace { $0.at >= bars[part.contains(jump.from) ? max(jump.to, part.lowerBound) : jump.to] - 0.01 }
             if to < chords.count { links.append((from, to)); loose.insert(from) }
         }
         (self.chords, self.firsts) = (chords, firsts + [notes.count])
-        goal = max(0, end.flatMap { $0 < sheet.bars.count ? chord(bars[$0] - 0.02) : nil } ?? chords.count - 1)
+        start = max(0, min(chords.count - 1, chords.partitioningPlace { $0.at >= bars[part.lowerBound] - 0.01 }))
+        goal = max(start, part.upperBound < sheet.bars.count ? chord(bars[part.upperBound] - 0.02) ?? 0 : chords.count - 1)
         self.fine = fine.flatMap { $0 + 1 < sheet.bars.count ? chord(bars[$0 + 1] - 0.02) : nil }
     }
 
@@ -128,7 +130,7 @@ struct Route {
 
     private let ground: Terrain
     private(set) var heard: [Heard] = []
-    /// Points for being at each chord, the first place before all of them; the same before the last one that was heard.
+    /// Points for being at each chord, the first place before all of them; the same before the last one that was heard. It begins at the place before the first chord that is to be played.
     private var row: [Float], before: [Float]
     /// How each place was reached by what was heard, and from where a jump came.
     private var ways: [[UInt8]] = [], tops: [Int] = []
@@ -139,13 +141,14 @@ struct Route {
 
     init(_ ground: Terrain) {
         self.ground = ground
-        row = [0] + Array(repeating: -.infinity, count: ground.chords.count)
+        row = Array(repeating: -.infinity, count: ground.chords.count + 1)
+        row[ground.start] = 0
         before = row
         for (number, link) in ground.links.enumerated().prefix(50) { sources[link.to + 1, default: []].append(number) }
     }
 
     /// The chord that was reached; none before the first one.
-    var place: Int? { let top = Self.top(row); return top > 0 ? top - 1 : nil }
+    var place: Int? { let top = Self.top(row); return top == ground.start ? nil : top - 1 }
 
     mutating func hear(_ key: Int, at time: Double) {
         let number = heard.last?.strokes.upperBound ?? 0
