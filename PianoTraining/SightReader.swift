@@ -830,7 +830,7 @@ final class SightReader {
 
     /// An extract of a real piece with the pattern of a group, about as hard as what went well with it before; judged as what is read, not as an exercise.
     private func piece(with group: String) -> Passage? {
-        guard let figure = Figures.name(group), let row = Figures.row(group, course.pieceLevel(figure: figure), not: lastPiece), let drill = Drill(group) else { return nil }
+        guard let figure = Figures.name(group), let row = Figures.row(group, course.pieceLevel(figure: figure), in: course.fast(group), not: lastPiece), let drill = Drill(group) else { return nil }
         do {
             let library = Library.shared, piece = try library.piece(row.extract, in: row.key), tempo = settings.autoTechnique ? Figures.tempo(course.speed(group), row) : settings.technique.tempo, free = isFree
             var own = settings
