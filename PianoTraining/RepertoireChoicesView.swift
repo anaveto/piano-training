@@ -187,3 +187,35 @@ struct AimLevel: View {
         wish = new
     }
 }
+
+/// The menu that sorts and filters a list of pieces, and says what it is set to.
+struct OrderRow: View {
+    @Binding var order: PieceOrder
+    /// How the list is sorted without it.
+    let usual: String, shown: Int, all: Int
+
+    var body: some View {
+        Menu {
+            SwiftUI.Picker("Sort", selection: $order.sort) { ForEach(PieceOrder.Sort.allCases, id: \.self) { Text($0 == .usual ? usual : $0.rawValue) } }.pickerStyle(.inline)
+            several("Level", Array(0...11), $order.levels) { "\($0) to \($0 + 1)" }
+            several("Period", ListedPiece.Era.allCases.map(\.rawValue), $order.eras) { ListedPiece.Era(rawValue: $0)!.name }
+            several("Length", Array(PieceOrder.lengths.indices), $order.sizes) { PieceOrder.lengths[$0] }
+        } label: {
+            // As the system draws the menu of a picker.
+            HStack { Text("Sort and filter").foregroundStyle(Color.primary); Spacer(); HStack(spacing: 4) { Text(order.said ?? usual).multilineTextAlignment(.trailing); Image(systemName: "chevron.up.chevron.down").imageScale(.small) }.font(.body) }.contentShape(.rect)
+        }
+        // The app's own switch would stand there as grey rows that cannot be chosen.
+        .toggleStyle(.automatic)
+        .menuActionDismissBehavior(.disabled)
+        .accessibilityLabel("Sort and filter: \(order.said ?? usual)")
+        if order.isFiltered { Said("\(shown) of \(counted(all, "piece"))", "Show all") { (order.levels, order.eras, order.sizes) = ([], [], []) } }
+    }
+
+    private func several(_ name: String, _ all: [Int], _ chosen: Binding<Set<Int>>, _ said: @escaping (Int) -> String) -> some View {
+        Menu(name) {
+            ForEach(all + [PieceOrder.unknown], id: \.self) { one in
+                Toggle(one == PieceOrder.unknown ? "Not known" : said(one), nil, isOn: Binding { chosen.wrappedValue.contains(one) } set: { if $0 { chosen.wrappedValue.insert(one) } else { chosen.wrappedValue.remove(one) } })
+            }
+        }
+    }
+}

@@ -182,6 +182,25 @@ func check(_ right: Bool, _ what: String) {
         check(one.shift.keys.sorted() == ["e", "f"] && one.shift["e"]! > 0.9 && one.shift["f"]! < -0.9, "three times the practice: a level harder; a third of it: a level easier \(one.shift)")
         check(OwnLevels(tries: ["a": (3, 8), "e": (4, 34), "f": (5, 6)]).shift.isEmpty, "three pieces are too few to compare")
     }
+    // Sorted and filtered, by the search as in the own list; what is not known comes last or by itself.
+    do {
+        let kept = Repertoire(folder.appending(path: "sorted"), list), found = list.search("chopin", most: .max).works, bare = list.search("chopin", most: .max).bare
+        func sorted(_ order: PieceOrder) -> [ListedPiece] { order.arranged(found, kept.facts) }
+        check(sorted(.init()).map(\.id) == found.map(\.id) && found.count > 60, "as found: \(found.count) pieces")
+        for (sort, isRight) in [(PieceOrder.Sort.easiest, { $0.play ?? 99 <= $1.play ?? 99 }), (.hardest, { $0.play ?? -1 >= $1.play ?? -1 }), (.shortest, { $0.bars ?? 9999 <= $1.bars ?? 9999 }), (.longest, { $0.bars ?? -1 >= $1.bars ?? -1 }), (.oldest, { $0.era?.rawValue ?? 9 <= $1.era?.rawValue ?? 9 }), (.newest, { $0.era?.rawValue ?? -1 >= $1.era?.rawValue ?? -1 }), (.title, { $0.title.lowercased() <= $1.title.lowercased() })] as [(PieceOrder.Sort, (ListedPiece, ListedPiece) -> Bool)] {
+            let all = sorted(.init(sort: sort))
+            check(Set(all) == Set(found) && all.count == found.count && zip(all, all.dropFirst()).allSatisfy(isRight), "\(sort.rawValue): \(all.first?.title ?? "") to \(all.last?.title ?? "")")
+        }
+        let some = sorted(.init(levels: [0, 4], eras: [ListedPiece.Era.romantic.rawValue], sizes: [0]))
+        check(!some.isEmpty && some.allSatisfy { [0, 4].contains(Int($0.play!)) && $0.era == .romantic && $0.bars! <= 40 }, "level 0 to 1 and 4 to 5, romantic, up to 40 bars: \(some.count)")
+        let parts = [0, 1, 2, PieceOrder.unknown].map { sorted(.init(sizes: [$0])).count }
+        check(parts.reduce(0, +) == found.count && parts.allSatisfy { $0 > 0 }, "every piece has a length or it is not known: \(parts)")
+        check(PieceOrder(levels: [6]).arranged(bare, kept.facts).allSatisfy { $0.level.map { Int($0) == 6 } ?? false } && PieceOrder(levels: [11]).takes(.init(level: 12)), "titles that nobody has graded go by their estimate; 12 belongs to 11")
+        kept.add(found[0], .can)
+        kept.put(OwnPiece(id: "own-2", title: "By hand", composer: "Somebody", level: 0.5))
+        check(PieceOrder(sort: .easiest).arranged(kept.all, kept.facts).first?.id == "own-2" && PieceOrder(eras: [PieceOrder.unknown]).arranged(kept.all, kept.facts).map(\.id) == ["own-2"], "the own list, with a piece by hand")
+        check(PieceOrder(sort: .hardest, levels: [4, 5], eras: [2, -1]).said == "Hardest first · level 4 to 5, 5 to 6 · Romantic, not known", PieceOrder(sort: .hardest, levels: [4, 5], eras: [2, -1]).said ?? "")
+    }
     // The user's words over the list's: kept, used by the suggestions, and put back.
     do {
         let root = folder.appending(path: "corrected"), kept = Repertoire(root, list)

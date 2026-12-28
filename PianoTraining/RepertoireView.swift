@@ -22,6 +22,10 @@ struct RepertoireView: View {
     @State private var leftOut: [Trained] = []
     @State private var text = ""
     @State private var found: (works: [ListedPiece], bare: [PieceList.Bare], isSure: Bool) = ([], [], false)
+    /// Of what was found, what is shown: the 60 best of each kind, or sorted and filtered all of them.
+    @State private var shown: (works: [ListedPiece], bare: [PieceList.Bare]) = ([], [])
+    @State private var order = Kept.defaults(PieceOrder.self, "repertoireOrder") ?? PieceOrder()
+    @State private var searchOrder = Kept.defaults(PieceOrder.self, "searchOrder") ?? PieceOrder()
     /// What the libraries know of a search for which the list has nothing; no answer yet while they are asked.
     @State private var online: PieceLookup.Answer?
     @State private var isAsking = false
@@ -49,8 +53,10 @@ struct RepertoireView: View {
                         if rest > 0 { Text(now.isEmpty ? "\(counted(rest, "piece")) kept ready can wait: what comes back has had its share of today." : "\(counted(rest, "more piece")) after that, as far as the day's share goes.").foregroundStyle(.secondary) }
                     } header: { Text("To play again") } footer: { Text("Pieces you want to keep ready, the longest overdue first. “Step by step” begins with the hardest bars, then comes the whole piece. After how many days each comes back is set on its page.") }
                 }
+                let own = order.arranged(mine.all.sorted { (mine.composer($0), mine.title($0)) < (mine.composer($1), mine.title($1)) }, mine.facts)
+                if !mine.all.isEmpty { Section { OrderRow(order: $order, usual: "By composer", shown: own.count, all: mine.all.count) } header: { Text("Your pieces") } }
                 ForEach([OwnPiece.State.learning, .want, .can, .once]) { state in
-                    let own = mine.all.filter { $0.state == state }.sorted { (mine.composer($0), mine.title($0)) < (mine.composer($1), mine.title($1)) }
+                    let own = own.filter { $0.state == state }
                     if !own.isEmpty { Section(state.rawValue) { ForEach(own) { row($0) } } }
                 }
                 if mine.all.isEmpty { Section { Text("Your pieces go here. Search for one above and add it, or import a list from a file.").foregroundStyle(.secondary) } }
@@ -83,12 +89,13 @@ struct RepertoireView: View {
             try? await Task.sleep(for: .milliseconds(120))
             guard !Task.isCancelled else { return }
             let list = list, text = text
-            var found = await Task.detached { list.search(text) }.value
+            var found = await Task.detached { list.search(text, most: .max) }.value
             guard !Task.isCancelled else { return }
             // By the user's own title, too.
             let own = mine.corrected(matching: text)
             (found.works, found.isSure) = (own + found.works.filter { work in !own.contains(work) }, found.isSure || !own.isEmpty)
             self.found = found
+            arrange()
             if !text.isEmpty { log.notice("repertoire search “\(text, privacy: .public)”: \(found.works.count) pieces, \(found.bare.count) bare titles; first \(found.works.prefix(3).map(\.id).joined(separator: ", "), privacy: .public)") }
             await look(text)
         }
@@ -97,6 +104,11 @@ struct RepertoireView: View {
             Kept.set(wish, "nextPieces")
             turns = 1
             choose()
+        }
+        .onChange(of: order) { Kept.set(order, "repertoireOrder") }
+        .onChange(of: searchOrder) {
+            Kept.set(searchOrder, "searchOrder")
+            arrange()
         }
         .onChange(of: SkillMap.shared.isRead) { choose() }
         .onChange(of: Books.shared.pieces) { choose() }
@@ -184,11 +196,16 @@ struct RepertoireView: View {
         .deletes(mine.title(own), own.loss, word: "Remove", id: own.id, leaving: $leaving) { mine.remove(own.id) }
     }
 
+    private func arrange() {
+        shown = searchOrder.isUsual ? (Array(found.works.prefix(60)), Array(found.bare.prefix(60))) : (searchOrder.arranged(found.works.map(mine.shown), mine.facts), searchOrder.arranged(found.bare, mine.facts))
+    }
+
     @ViewBuilder private var results: some View {
+        if !(found.works.isEmpty && found.bare.isEmpty) { Section { OrderRow(order: $searchOrder, usual: "Best match first", shown: shown.works.count + shown.bare.count, all: found.works.count + found.bare.count) } }
         if found.works.isEmpty, found.bare.isEmpty, !isAsking, online?.pieces.isEmpty ?? true { Section { Text(nothing).foregroundStyle(.secondary) } }
-        if !found.works.isEmpty {
+        if !shown.works.isEmpty {
             Section {
-                ForEach(found.works.map(mine.shown)) { work in
+                ForEach(shown.works.map(mine.shown)) { work in
                     NavigationLink { page(work.id) } label: {
                         HStack {
                             VStack(alignment: .leading, spacing: 2) {
@@ -204,9 +221,9 @@ struct RepertoireView: View {
                 }
             }
         }
-        if !found.bare.isEmpty {
+        if !shown.bare.isEmpty {
             Section {
-                ForEach(found.bare) { one in
+                ForEach(shown.bare) { one in
                     HStack {
                         VStack(alignment: .leading, spacing: 2) {
                             Text(one.title)
