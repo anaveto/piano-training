@@ -92,7 +92,7 @@ enum PracticeRound: String, Codable, CaseIterable { case off = "Off", beat = "Wi
 struct Playing: Codable, Equatable {
     /// Before a new passage; and the new keys that one goes on to a day.
     var practice = PracticeRound.free
-    var newKeys = 3
+    var newKeys = KeysADay.asItGoes
     /// Exercises that Sight reading in free tempo makes a day of bars that went wrong twice.
     var made = 1
     /// Per cent of the firm passages that come in another rhythm.
@@ -535,6 +535,9 @@ struct Settings: Codable, Equatable {
         if let old = try JSONSerialization.jsonObject(with: data) as? [String: Any], old["leftButton"] == nil {
             if pedal == leftButton { leftButton = 66 }
             if pedal == rightButton { rightButton = 66 }
+            // All keys, and three new ones, were what the app came with before they came as it goes.
+            if technique.keysADay == KeysADay.all { technique.keysADay = KeysADay.asItGoes }
+            if playing.newKeys == 3 { playing.newKeys = KeysADay.asItGoes }
         }
         let first = Settings()
         // The limits of the tunes were whole numbers of the measure of the extracts.

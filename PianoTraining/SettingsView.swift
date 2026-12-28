@@ -449,7 +449,7 @@ struct SettingsSheet: View {
         } header: { Text("Pieces from a scan or a photo") }
         Section {
             Toggle("Hands apart at first", "A new passage is played by each hand alone on the first day, before both play it.", isOn: $settings.playing.apart)
-            Number("New keys a day", "How many keys a passage goes on to each day, until it has been in all of them.", usual: first.playing.newKeys, $settings.playing.newKeys, 1...15) { "\($0)" }
+            Number("New keys a day", "How many keys a passage goes on to each day, until it has been in all of them. As it goes: the next key comes once the last one goes at the first tempo.", usual: first.playing.newKeys, $settings.playing.newKeys, KeysADay.asItGoes...KeysADay.all, text: KeysADay.name)
             Number("New from Sight reading, a day", "Bars that go wrong twice in Sight reading, in free tempo, become exercises here. This many a day; 0: none.", usual: first.playing.made, $settings.playing.made, 0...10) { "\($0)" }
             Pushing(push: $settings.push)
             Number("Done passages in another rhythm", "How often a passage that is done comes back in long and short notes, or in staccato.", usual: first.playing.varied, $settings.playing.varied, 0...100, step: 5) { "\($0)%" }
@@ -571,7 +571,7 @@ struct SettingsSheet: View {
             Number("The check-up begins at", "The check-up begins at this tempo and gets faster while it goes well.", usual: first.technique.first, $settings.technique.first, 20...own.most, step: 10) { "\($0) notes a minute" }
             Number(.goalScales, usual: first.technique.most, $settings.technique.most, own.first...1200, step: 20) { "\($0) notes a minute, sixteenths at \($0 / 4)" }
             Pushing(push: $settings.push)
-            Number("Keys a day", "In how many of its 15 keys an exercise comes on one day, each up to the limit and back. Fewer: its turn is shorter and more areas fit into a day, but each key comes on fewer days.", usual: first.technique.keysADay, $settings.technique.keysADay, 2...15) { $0 == 15 ? "all" : "\($0)" }
+            Number("Keys a day", "As it goes: a new exercise begins in one key, and the next key comes once that one goes at the first tempo. When all 15 go, it comes in all of them. All: every key from the first day on.", usual: first.technique.keysADay, $settings.technique.keysADay, KeysADay.asItGoes...KeysADay.all, text: KeysADay.name)
             Number("Wider leaps come when these are clean at", "When the present leaps are perfect at this share of their goal tempo, wider ones come in. Lower: sooner.", usual: first.technique.opens, $settings.technique.opens, 20...100, step: 5) { "\($0)% of the goal tempo" }
             Number("Done ones that come back in another way", "How often an exercise that is done comes back with another touch, with accents, in triplets or in contrary motion.", usual: first.technique.varied, $settings.technique.varied, 0...100, step: 5) { "\($0)%" }
             leastPlayed

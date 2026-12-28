@@ -23,7 +23,8 @@ One tap on the home page, and the app leads through all trainings. It finds the 
 
 An exercise of Scales and exercises, a rhythm and a passage have to be perfect.
 
-- It is worked at one tempo through its keys, faster until the first mistakes. Then only the keys that failed come, from slower up to just before that tempo. Then it rests until the next day.
+- A new exercise begins in one key. The next key comes once that one goes at the first tempo. Whoever plays each new key right goes through all of them on the first day.
+- When all keys go, it is worked at one tempo through them, faster until the first mistakes. Then only the keys that failed come, from slower up to just before that tempo. Then it rests until the next day.
 - It comes a little every day until it was perfect at its full tempo on three days. Leaps take turns, and wider ones come in before that.
 - If it brings no gain for some days, only the notes or bars where it goes wrong come, until they are faster than the whole was.
 

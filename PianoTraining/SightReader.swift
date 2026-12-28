@@ -552,6 +552,12 @@ final class SightReader {
         going = runs.indices.first { !runs[$0].way.isOver } ?? (part?.repeats == true ? runs.indices.last : nil)
         let own = going.map { runs[$0] }
         (pace, pushed, climbing, beating, altered) = (own.map { ($0.way, $0.id) }, own?.pushed, own?.climbing, own?.beating ?? "", own?.altered)
+        // Whether another new key comes, the one that stands there tells.
+        if let own, let key = own.climb.unsure, turns.contains(where: { $0.key >= answered && $0.value.run == going && $0.value.key == key && !passages[$0.key].isBefore }) {
+            isWaiting = true
+            log.notice("no exercise after the \(self.passages.count) on the page: a new key decides whether others come")
+            return false
+        }
         ask()
         let isPlacing = isAutomatic && course.isPlacing, open = runs.filter { !$0.climb.isOver }
         course.leaving = Dictionary(open.map { run in (run.id, run.climbing.map { course.part(of: $0.item($0.keys[0])) } ?? "") }) { $1 }
@@ -1268,7 +1274,7 @@ final class SightReader {
     private func pushing(_ climb: Climb?) -> String? {
         guard let climb else { return nil }
         if climb.isFalling { return "slower until it is perfect" }
-        if let attempt = climb.attempt { return "\(climb.keys.count > 1 ? "\(climb.keys.count) keys, " : "")try \(attempt) of \(climb.tries!)" }
+        if let attempt = climb.attempt { return "\(climb.opens != nil ? "a new key, " : climb.keys.count > 1 ? "\(climb.keys.count) keys, " : "")try \(attempt) of \(climb.tries!)" }
         if climb.keys.count == 1, climb.walls.isEmpty { return climb.missed?[climb.key].map { "below the limit of \(climb.say($0))" } ?? "faster until the first mistake" }
         return climb.isAlone ? "by itself, up to \(climb.say(climb.top!))" : "\(climb.keys.count) keys, faster until the first mistake"
     }
