@@ -2191,7 +2191,7 @@ final class UITests: XCTestCase {
     }
 
     /// The six cards of the home screen with what stands on them.
-    private let cards = [("Reading", ["Sight reading", "Lead sheets"]), ("Listening", ["Notes and chords by ear", "Playing by ear"]), ("Theory", ["Chord notation", "Progressions", "Keys, intervals, analysis"]),
+    private let cards = [("Reading", ["Sight reading", "Lead sheets", "Transposing at sight"]), ("Listening", ["Notes and chords by ear", "Playing by ear"]), ("Theory", ["Chord notation", "Progressions", "Keys, intervals, analysis"]),
                          ("Technique", ["Scales and exercises", "Rhythm"]), ("Making music", ["Improvisation"]), ("Pieces", ["Learn a piece", "Repertoire"])]
 
     /// Each training stands under the name of its category and no other, nothing lies over anything or beyond the edge.
@@ -2241,7 +2241,7 @@ final class UITests: XCTestCase {
             // One step back is the home screen, however many were opened.
             app.navigationBars.buttons.firstMatch.tap()
             XCTAssertTrue(app.buttons["Automatic practice"].waitForExistence(timeout: 5))
-            for (first, others) in [("Sight reading", ["Lead sheets"]), ("Chord notation", ["Progressions", "Keys, intervals, analysis"]), ("Scales and exercises", ["Rhythm"]), ("Learn a piece", ["Repertoire"])] {
+            for (first, others) in [("Sight reading", ["Lead sheets", "Transposing at sight"]), ("Chord notation", ["Progressions", "Keys, intervals, analysis"]), ("Scales and exercises", ["Rhythm"]), ("Learn a piece", ["Repertoire"])] {
                 app.buttons[first].tap()
                 if first != "Learn a piece" || app.buttons["Repertoire"].exists { chosen(first) }
                 shot("\(first), \(way)")
