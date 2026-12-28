@@ -72,6 +72,36 @@ func check(_ right: Bool, _ what: String) {
         mine.remove(work.id)
     }
 
+    // The days: taken back, entered afterwards, also from before the app was there.
+    if let work = list.works.first(where: { $0.play != nil }) {
+        let kept = Repertoire(folder.appending(path: "days"), list), years = Calendar.current.date(from: DateComponents(year: 2011, month: 3, day: 5))!
+        func day(_ back: Int) -> Date { Calendar.current.date(byAdding: .day, value: -back, to: Calendar.current.startOfDay(for: .practice))! }
+        var own = kept.add(work, .can)
+        (own.pause, own.learned) = (7, day(9))
+        kept.put(own)
+        kept.played(work.id)
+        check(kept[work.id]?.pause == 14 && kept[work.id]?.isPlayed(on: .practice) ?? false, "played today")
+        kept.takeBack(work.id, .practice)
+        check(kept[work.id]?.pause == 7 && kept[work.id]?.played == [] && kept[work.id]?.through == nil && kept.due.count == 1, "taken back: no day, and it is due as before")
+        kept.played(work.id, on: day(1))
+        kept.played(work.id, on: years)
+        check(kept[work.id]?.played.count == 2 && kept[work.id]?.through == day(1), "two days entered: the later one counts for when it comes back")
+        kept.takeBack(work.id, day(1))
+        check(kept[work.id]?.through == years && Repertoire(folder.appending(path: "days"), list)[work.id]?.played == [years], "the later one deleted: the one from 2011 is left, also after a new start")
+        // Three pieces learned in a week each: the suggestions get harder by the same, in 2011 as today.
+        func centre(_ end: Date) -> Double {
+            let own = (0..<3).map { number in
+                var one = OwnPiece(id: "x\(number)", state: .can, title: "x", composer: "x", level: 6)
+                (one.begun, one.learned) = (Calendar.current.date(byAdding: .day, value: -7, to: end), end)
+                return one
+            }
+            return NextPieces(list: list, own: own, unwanted: [], weak: [], reads: 3, day: 9000).centre
+        }
+        check(centre(years) == centre(.practice) && centre(years) > 6 * 0.62 + 0.8, "learned in 2011 or now, the level is the same: \(centre(years))")
+        var old = OwnPiece(id: "y", state: .can, title: "y", composer: "y", level: 6)
+        check(NextPieces(list: list, own: [old], unwanted: [], weak: [], reads: 3, day: 9000).centre == { old.learned = years; return NextPieces(list: list, own: [old], unwanted: [], weak: [], reads: 3, day: 9000).centre }(), "the level of a piece counts with any date and without one")
+    }
+
     // Suggestions for someone at every level, from who has played nothing to the hardest pieces.
     let weak: [NextPieces.Weak] = [.init(area: .dynamics, share: nil, text: "Dynamic control: hardly practised yet"), .init(area: .leaps, share: 0.2, text: "Leaps: 20 % right"),
                                    .init(area: .syncopation, share: 0.31, text: "Syncopation: 31 % right"), .init(area: .cross, share: 0.59, text: "Cross rhythms: 59 % right")]

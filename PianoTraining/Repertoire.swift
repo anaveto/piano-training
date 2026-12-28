@@ -319,6 +319,11 @@ struct OwnPiece: Codable, Identifiable, Equatable {
     var work: String?
     /// When it was last played from beginning to end.
     var through: Date?
+    /// What the last day changed, for when it is taken back.
+    struct Before: Codable, Equatable { let day: Date; var through: Date?, pause: Int? }
+    var before: Before?
+
+    func isPlayed(on day: Date) -> Bool { played.contains { Calendar.current.isDate($0, inSameDayAs: day) } }
 
     /// It comes back on this day.
     var due: Date? { guard state == .can, let pause, let last = through ?? learned else { return nil }; return Calendar.current.date(byAdding: .day, value: pause, to: last) }
@@ -405,15 +410,33 @@ final class Repertoire {
     /// For the suggestions and the colours.
     var liking: Liking { Liking(values: taste.values(Taste.learned(ratings, list)), hidden: taste.hidden, weight: taste.weight.points) }
 
-    /// Played today; what is to stay ready comes back after a longer time than before when it was played from beginning to end.
-    func played(_ id: String, isWhole: Bool = true) {
+    /// Played today or on an earlier day; what is to stay ready comes back after a longer time than before when it was played from beginning to end.
+    func played(_ id: String, isWhole: Bool = true, on day: Date = .practice) {
         guard var own = self[id] else { return }
-        let isDue = own.due.map { $0 <= .practice } ?? false
-        if !own.played.contains(where: { Calendar.current.isDate($0, inSameDayAs: .practice) }) { own.played.append(.practice) }
-        if isWhole {
-            if isDue, let pause = own.pause { own.pause = pause * 2 }
-            own.through = .practice
+        let isDue = own.due.map { $0 <= day } ?? false
+        if !own.isPlayed(on: day) {
+            own.before = .init(day: day, through: own.through, pause: own.pause)
+            own.played.append(day)
         }
+        if isWhole, own.through.map({ $0 <= day }) ?? true {
+            if isDue, let pause = own.pause { own.pause = pause * 2 }
+            own.through = day
+        }
+        put(own)
+    }
+
+    /// It was not played on that day: what the day changed goes with it.
+    func takeBack(_ id: String, _ day: Date) {
+        guard var own = self[id] else { return }
+        func isIt(_ other: Date?) -> Bool { other.map { Calendar.current.isDate($0, inSameDayAs: day) } ?? false }
+        log.notice("repertoire: \(id, privacy: .public) not played on \(day.formatted(.iso8601.year().month().day()), privacy: .public)")
+        own.played.removeAll(where: isIt)
+        let earlier = own.played.filter { $0 < day }.max()
+        if isIt(own.through) {
+            own.through = isIt(own.before?.day) ? own.before?.through : earlier
+            if isIt(own.before?.day), let pause = own.before?.pause, own.pause == pause * 2 { own.pause = pause }
+        }
+        if isIt(own.before?.day) { own.before = nil } else if isIt(own.before?.through) { own.before?.through = earlier }
         put(own)
     }
 

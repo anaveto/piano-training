@@ -58,7 +58,8 @@ struct NextPieces {
     var centre: Double {
         let levels = own.filter { [.can, .once].contains($0.state) }.compactMap { one in (list[one.id]?.play ?? one.level).map { $0 + (shifts.shift[one.id] ?? 0) } }.sorted()
         var level = levels.isEmpty ? min(8, (reads ?? 2) + 1) : max(1, levels[min(levels.count - 1, levels.count * 9 / 10)] * 0.62)
-        let days = own.compactMap { one in one.begun.flatMap { begun in one.learned.map { $0.timeIntervalSince(begun) / 86400 } } }.suffix(5)
+        // Whatever year it was: a piece from before the app counts as one from now.
+        let days = own.compactMap { one in one.begun.flatMap { begun in one.learned.map { (end: $0, days: max(0, $0.timeIntervalSince(begun) / 86400)) } } }.sorted { $0.end < $1.end }.suffix(5).map(\.days)
         if days.count >= 2 { level += days.reduce(0) { $0 + ($1 < 10 ? 0.3 : $1 > 45 ? -0.3 : 0) } }
         return min(11, max(0.5, level))
     }
