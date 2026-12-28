@@ -413,13 +413,13 @@ final class Asker {
         guard phase == .answering, question != nil, attempt != nil, !verdict.isOpen else {
             if !down { taken?.key(note, false, now) }
             // Keys of a chord symbol that come down a moment later belong to the answer.
-            if down, correct == true, !verdict.isOpen, let own = question?.sign?.chord.written(self.down), !own.isEmpty { return question!.answer = [own] }
+            if down, correct == true, !verdict.isOpen, let sign = question?.sign, sign.judge(self.down) != .wrong, !sign.chord.written([note]).isEmpty { return stand(Array(self.down)) }
             if down { log.notice("no effect \(note): \(self.course.subject.rawValue, privacy: .public) is \("\(self.phase)", privacy: .public)") }
             return
         }
         if taken != nil { return take(note, down) }
         // A key goes up: the chord was meant as it stood.
-        if !down, let pending, pending.verdict == .complete, !pending.rest, attempt?.isNew(note) != false { goOn() }
+        if !down, let pending, pending.verdict == .complete, !pending.rest, attempt?.isNew(note) != false { goOn() } else if self.down.isEmpty, pending?.verdict == .turned { wrong(turned: true) }
         guard phase == .answering, attempt != nil else { return }
         // A chord symbol waits with its help, and what was wrong is so until all keys are up.
         let isSign = question?.sign != nil
