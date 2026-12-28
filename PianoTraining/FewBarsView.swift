@@ -385,7 +385,10 @@ struct OwnExercisesRows: View {
     var body: some View {
         Section {
             VStack(alignment: .leading, spacing: 12) {
-                Text("Make an exercise from your music").bold()
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Make an exercise from your music").bold()
+                    Explanation(about: "Tap the first and the last bar in the picture of a page. Only these bars are read and corrected. They are practised here and in Automatic practice, in every key.")
+                }
                 LazyVGrid(columns: [GridItem(.adaptive(minimum: 230), spacing: 12)], spacing: 12) {
                     if PhotoReader.isThere {
                         if Scanner.isThere { way("Camera", "camera") { own.showsCamera = true } }
@@ -396,7 +399,7 @@ struct OwnExercisesRows: View {
                 }
             }
             .padding(.vertical, 6)
-        } footer: { Text("Tap the first and the last bar in the picture of a page. Only these bars are read and corrected; they are practised here and in Automatic practice, in every key.") }
+        }
         if !pieces.exercises.isEmpty { Section("Your exercises") { ForEach(pieces.exercises) { work in ForEach(work.excerpts) { row($0, of: work) } } } }
     }
 
