@@ -109,7 +109,7 @@ final class ScanInk {
         staves = findStaves(runs, space)
         // In a blurred photo the lines are too pale for ink.
         let paler = Self.space(fine, width, height), thin = Self.runs(fine, width, height), pale = paler >= 5 ? findStaves(thin.runs, paler, long: 1, [0.91, 0.94, 0.97, 1, 1.03, 1.06, 1.09, 1.12]) : []
-        if pale.count >= 2 * max(1, staves.count) { (staves, space, isPale, black, runs, rows) = (pale, paler, true, fine, thin.runs, thin.rows) }
+        if pale.count >= 2 * max(1, staves.count) { (staves, space, isPale, self.black, runs, rows) = (pale, paler, true, fine, thin.runs, thin.rows) }
         for index in staves.indices { (staves[index].clefs, staves[index].hints) = clefs(of: staves[index]) }
     }
 
@@ -260,7 +260,7 @@ final class ScanInk {
                 for near in max(0, y - Int(5 * u))...min(height - 1, y + Int(5 * u)) { row[near] = 0 }
             }
         }
-        var used = Set<Int>(), found: [Staff] = []
+        var used = Set<Int>(), found: [Staff] = [], inks: [Double] = []
         for seed in seeds.sorted(by: { $0.value > $1.value }) where !used.contains(seed.strip * height + seed.y) {
             var points = [seed.strip: Double(seed.y)]
             for way in [1, -1] {
@@ -285,9 +285,13 @@ final class ScanInk {
                 strips.reduce(0) { sum, strip in let y = Int((points[strip]! + line * gap).rounded()); return sum + (max(0, min(height, y - 1))..<max(0, min(height, y + 2))).reduce(0) { max($0, share[strip][$1]) } } / Float(strips.count)
             }
             let gap = stretches.map { $0 * u }.max { a, b in (1...4).reduce(0) { $0 + ink(Double($1), a) } < (1...4).reduce(0) { $0 + ink(Double($1), b) } }!
+            inks.append(Double((0...4).reduce(0) { $0 + ink(Double($1), gap) } / 5))
             let off = ink(-1, gap) > ink(4, gap) + 0.2 ? -gap : ink(5, gap) > ink(0, gap) + 0.2 ? gap : 0, ys = strips.map { points[$0]! + off }
             found.append(Staff(xs: strips.map { Double(centres[$0]) }, ys: ys.indices.map { Self.median(Array(ys[max(0, $0 - 2)..<min(ys.count, $0 + 3)])) }, gap: gap))
         }
+        // The edge of the paper may look like one; its lines are much weaker.
+        let usual = Self.median(inks)
+        found = zip(found, inks).filter { $0.1 > 0.6 * usual }.map(\.0)
         // Pieces of a staff that is there already, and what is much shorter than the others, are none.
         let longest = found.map { $0.right - $0.left }.max() ?? 0
         var kept: [Staff] = []

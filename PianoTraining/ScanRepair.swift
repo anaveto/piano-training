@@ -58,7 +58,8 @@ enum ScanRepair {
         guard let root = Node.read(file), let ink = ScanInk(picture) else { return (sheet, [], []) }
         var page = Page(sheet, root, ink)
         page.clefs()
-        page.octaveLines()
+        // In a blurred picture noise stands in rows, too.
+        if !ink.isPale { page.octaveLines() }
         page.signs()
         page.turns()
         page.bars()
