@@ -46,7 +46,7 @@ extension Settings {
             (byEarRule, byEarOrder) = (first.byEarRule, first.byEarOrder)
             resetQuiz(subject)
         case .shift:
-            (shiftRule, shiftOrder, shiftErrors, staffSize, firstWait) = (first.shiftRule, first.shiftOrder, first.shiftErrors, first.staffSize, first.firstWait)
+            (shiftRule, shiftOrder) = (first.shiftRule, first.shiftOrder)
             resetQuiz(subject)
         case .theory:
             (theoryRule, theoryOrder) = (first.theoryRule, first.theoryOrder)
@@ -572,9 +572,11 @@ struct SettingsSheet: View {
 
     // MARK: Sight reading and Technique, with and without the automatic mode
 
+    private var leastPlayed: some View { Number(.counts, usual: first.leastPlayed, $settings.leastPlayed, 0...100, step: 5) { "\($0)% of its notes" } }
+
     @ViewBuilder private var judging: some View {
         Section("Strictness") {
-            Number(.counts, usual: first.leastPlayed, $settings.leastPlayed, 0...100, step: 5) { "\($0)% of its notes" }
+            leastPlayed
             Number("Early or late, at most", "A key this near to its note counts as early or late. Farther off it is a wrong key, and the note is missed.", usual: first.reach, $settings.reach, 50...1000, step: 50) { "\($0) ms before or after" }
             Number("Yellow counts", "How much a yellow note adds to the percentage. 100: as much as a green one. 0: nothing.", usual: first.yellow, $settings.yellow, 0...100, step: 5) { "\($0)%" }
             Factor("One mistake, not two, within", "A wrong key within this time after a missed note is counted together with it, as one mistake.", usual: first.mistakeBeats, $settings.mistakeBeats, 0...8) { $0 == "1" ? "1 beat" : "\($0) beats" }
