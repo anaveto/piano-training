@@ -37,7 +37,7 @@ struct ChordsView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) { Button("Cancel") { close() } }
-                ToolbarItem(placement: .topBarTrailing) { Button("Practise in every key") { save() }.buttonStyle(.main).disabled(own.chords.count < 2) }
+                ToolbarItem(placement: .topBarTrailing) { Button("Practise in every key") { save() }.buttonStyle(.main).fixedSize().disabled(own.chords.count < 2) }
             }
         }
         .interactiveDismissDisabled(!own.chords.isEmpty)

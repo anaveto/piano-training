@@ -46,7 +46,7 @@ struct ScorePages: View {
             ToolbarItemGroup(placement: .primaryAction) {
                 if Originals.shared.all.contains(where: { $0.id == taken.id }) { Button("Delete", systemImage: "trash") { isLeaving = true } }
                 if let url = Originals.shared.url(of: taken) { ShareLink("Save or open in another app", item: url).labelStyle(.iconOnly) }
-                Button("Print", systemImage: "printer") { printOut() }.labelStyle(.titleAndIcon).buttonStyle(.main).disabled(chosen.isEmpty || isMaking)
+                Button("Print", systemImage: "printer") { printOut() }.labelStyle(.titleAndIcon).buttonStyle(.main).fixedSize().disabled(chosen.isEmpty || isMaking)
                 Button("Done") { reading?.cancel(); close() }
             }
         }

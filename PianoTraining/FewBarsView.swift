@@ -406,9 +406,9 @@ struct KeepButtons: View {
 
     var body: some View {
         // Without a keyboard it can only be kept.
-        if midi.connected == nil { Button("Done") { keep(false) }.buttonStyle(.main).disabled(!isReady) } else {
+        if midi.connected == nil { Button("Done") { keep(false) }.buttonStyle(.main).fixedSize().disabled(!isReady) } else {
             Button("Done") { keep(false) }.disabled(!isReady)
-            Button("Practise") { keep(true) }.buttonStyle(.main).disabled(!isReady)
+            Button("Practise") { keep(true) }.buttonStyle(.main).fixedSize().disabled(!isReady)
         }
     }
 }

@@ -57,7 +57,7 @@ struct PrintSheet: View, Identifiable {
                 ToolbarItemGroup(placement: .primaryAction) {
                     if let score { ShareLink("Save as a PDF", item: Sheets(score: score), preview: SharePreview(score.title)).labelStyle(.iconOnly) }
                     Button("Print", systemImage: "printer") { if let score, let wrong = printer.print(score) { problem = wrong } }
-                        .labelStyle(.titleAndIcon).buttonStyle(.main).disabled(score == nil || isMaking)
+                        .labelStyle(.titleAndIcon).buttonStyle(.main).fixedSize().disabled(score == nil || isMaking)
                 }
             }
             .alert("Not done", isPresented: Binding { problem != nil && score != nil } set: { if !$0 { problem = nil } }) {} message: { Text(problem ?? "") }

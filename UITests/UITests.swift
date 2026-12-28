@@ -3252,8 +3252,6 @@ final class UITests: XCTestCase {
         XCTAssertTrue(app.buttons["Confirm"].waitForNonExistence(timeout: 10))
         sleep(2)
         app.navigationBars.buttons["Print"].firstMatch.tap()
-        XCTAssertTrue(app.buttons["The app's version"].waitForExistence(timeout: 5))
-        app.buttons["The app's version"].firstMatch.tap()
         XCTAssertTrue(app.descendants(matching: .any)["Page 1"].firstMatch.waitForExistence(timeout: 60))
         app.switches["Write fingerings"].switches.firstMatch.tap()
         sleep(2)

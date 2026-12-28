@@ -84,6 +84,7 @@ extension Subject {
 }
 
 /// The buttons that begin something.
+/// In a bar with `.fixedSize()`: iPadOS 27 gives the room to a long title and leaves the button without its word.
 struct MainButton: ButtonStyle {
     var side: CGFloat = 16
     @Environment(\.isEnabled) private var isEnabled
