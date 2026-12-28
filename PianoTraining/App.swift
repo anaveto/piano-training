@@ -754,7 +754,7 @@ struct ScoreText: View {
         if score.answers > 0 {
             let share = (Double(score.right) / Double(score.answers)).formatted(.percent.precision(.fractionLength(0)))
             Text("\(score.right)/\(score.answers)   \(share)")
-                .font(.title2.bold()).monospacedDigit()
+                .font(.title2.bold()).monospacedDigit().fixedSize()
                 .accessibilityLabel("Score \(score.right) of \(score.answers), \(share)")
         }
     }

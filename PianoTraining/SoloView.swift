@@ -112,7 +112,7 @@ struct SoloAccuracy: View {
 
     var body: some View {
         if let accuracy = trainer.accuracy {
-            Text(accuracy, format: .percent.precision(.fractionLength(0))).font(.title2.bold()).monospacedDigit()
+            Text(accuracy, format: .percent.precision(.fractionLength(0))).font(.title2.bold()).monospacedDigit().fixedSize()
                 .accessibilityLabel("Accuracy \(accuracy.formatted(.percent.precision(.fractionLength(0))))")
         }
     }
