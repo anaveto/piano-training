@@ -12,7 +12,7 @@ struct LeadView: View {
     }
 
     private var own: Leads { settings.leads }
-    private var hasExercises: Bool { settings.autoLeads ? !LeadBook.shared.takes(own).isEmpty : own.list.contains { !LeadBook.shared.takes(own, whole: $0.way.isWhole).isEmpty } }
+    private var hasExercises: Bool { settings.autoLeads ? !LeadBook.shared.takes(own, whole: own.whole && own.chosen).isEmpty : own.list.contains { !LeadBook.shared.takes(own, whole: own.isWhole($0.way, automatic: false)).isEmpty } }
 
     var body: some View {
         SetUpPage(player, statistics, course, $settings, errorsBy: "way of playing", isEmpty: !hasExercises) {
@@ -41,18 +41,20 @@ struct LeadView: View {
 
     @ViewBuilder private var tunes: some View {
         let takes = LeadBook.shared.takes(own), count = takes.count, tunes = Set(takes.map(\.tune)).count
-        let ways = settings.autoLeads && (!own.chosen || own.ways.isEmpty && own.rhythms.isEmpty) ? Set(LeadWay.allCases) : own.ways, whole = ways.contains(where: \.isWhole) ? LeadBook.shared.takes(own, whole: true).count : 0
+        let ways = settings.autoLeads && (!own.chosen || own.ways.isEmpty && own.rhythms.isEmpty) ? Set(LeadWay.allCases) : own.ways, wholes = ways.filter { own.isWhole($0, automatic: settings.autoLeads) }.count
+        let whole = wholes == 0 ? 0 : LeadBook.shared.takes(own, whole: true).count, parts = "\(count) exercise\(count == 1 ? "" : "s") from \(tunes) tune\(tunes == 1 ? "" : "s")", songs = "\(whole) whole tune\(whole == 1 ? "" : "s")"
         Section {
             NavigationLink {
                 TunesPage(settings: $settings)
             } label: {
                 LabeledContent("Tunes") { Text(own.tunes.isEmpty ? own.styles.isEmpty ? "All" : own.styles.sorted().joined(separator: ", ") : "\(own.tunes.count) chosen") }.padding(.vertical, 6)
             }
+            if !settings.autoLeads || own.chosen { Toggle("Whole tunes", "In every way of playing, from the first bar to the last. Off: four or eight bars at a time.", isOn: $settings.leads.whole).padding(.vertical, 6) }
             if !settings.autoLeads {
                 Toggle("Only tunes of some levels", "Off: tunes of every level come.", isOn: $settings.leads.byLevel).padding(.vertical, 6)
                 if own.byLevel { Levels(.tunes, .lead, $settings.leads.levelLow, $settings.leads.levelHigh).padding(.vertical, 6) }
             }
-        } footer: { Text("\(count) exercise\(count == 1 ? "" : "s") from \(tunes) tune\(tunes == 1 ? "" : "s")\(whole == 0 ? "" : " and \(whole) whole tune\(whole == 1 ? "" : "s")") to choose from") }
+        } footer: { Text((wholes == 0 ? parts : wholes == ways.count ? songs : "\(parts) and \(songs)") + " to choose from") }
     }
 
     @ViewBuilder private var ways: some View {
