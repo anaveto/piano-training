@@ -998,13 +998,32 @@ final class UITests: XCTestCase {
 
     /// Theory on passages of real pieces: the coloured chord, what comes after it, the key, the ending, a note outside the chord, and a change of key.
     func testTheoryPassages() {
-        for (kind, item, title, answer) in [
+        passages([
             ("made", "made:major:V7", "Which chord is coloured\\? The key is .* major", "V7 in .* major: .*7"),
             ("leads", "leads:major:V7/V", "Which chord comes next\\?", "V7/V leads to V in .* major: .*"),
             ("home", "home:minor", "Which key is this in\\? Play its tonic", ".* minor"),
             ("ending", "ending:half", "How does it end where the notes are coloured\\?", "Half cadence in .*"),
             ("foreign", "foreign:suspension", "The coloured note is not in its chord. What does it do\\?", "Suspension"),
-            ("moved", "moved:major:V", "It begins in .* major. In which key does it end\\? Play the tonic", ".* major, the key of V")] {
+            ("moved", "moved:major:V", "It begins in .* major. In which key does it end\\? Play the tonic", ".* major, the key of V")])
+    }
+
+    /// Theory on tunes with chord symbols, on whole tunes, and on what the hand has to do.
+    func testTheorySongs() {
+        passages([
+            ("chart", "chart:major:V7", "(Which chord is coloured\\?|In which bar is V7\\?) The key is .* major", "V7 in .* major: .*7"),
+            ("suits", "suits:major:V7/ii", ".* is V7/ii in .* major. Play a scale that goes with it, from .* to .*", "Over .*: .*"),
+            ("onward", "onward:major:2", "The tune stops after the coloured chord. Go on with .* in .* major", ".* – .*"),
+            ("returns", "returns:first", "The coloured part is the first one. In which line does it come back\\?", "The first part comes back in line ."),
+            ("built", "built:AABA", "How is this tune built\\?.*", "A A B A"),
+            ("repeats", "repeats:back", "The coloured bar is played for the .* time. Play the note with which the next bar begins", "Back to where the repeat begins: .*"),
+            ("goes", "goes:major:leading", "The coloured note wants to go on. Play the note that it leads to", ".*, the leading note of .*, goes up to .*"),
+            ("ornament", "ornament:rolled", "Play the coloured chord as its sign asks, one note after the other", "Rolled chord: .*"),
+            ("sign", "sign:8va", "Play the coloured note in the octave in which it sounds", "8va: an octave higher than it stands"),
+            ("word", "word:rit.", "What does “.*” ask for\\?", ".*: gradually slower")])
+    }
+
+    private func passages(_ rows: [(kind: String, item: String, title: String, answer: String)]) {
+        for (kind, item, title, answer) in rows {
             app.terminate()
             let settings = "{\"autoTheory\":false,\"theory\":{\"isTheory\":true,\"kinds\":[\"\(kind)\"],\"chosen\":[\"\(item)\"],\"spacing\":4}}"
             app.launchArguments = ["-checkUp", "NO", "-settings", "<" + Data(settings.utf8).map { String(format: "%02x", $0) }.joined() + ">"]
@@ -1304,7 +1323,7 @@ final class UITests: XCTestCase {
     func testImprovisationSongs() {
         func begin(_ way: String, _ song: String, _ steps: [String], automatic: Bool = false, tempo: Int = 180) {
             app.terminate()
-            let settings = "{\"autoSolo\":\(automatic),\"gap\":16,\"gapSame\":16,\"solo\":{\"progressions\":[],\"ways\":[\"\(way)\"],\"songs\":[\"\(song)\"],\"chosen\":true,\"tempo\":\(tempo),\"first\":\(tempo),\"toolProgressions\":0}}"
+            let settings = "{\"autoSolo\":\(automatic),\"gap\":16,\"gapSame\":16,\"solo\":{\"progressions\":[],\"ways\":[\"\(way)\"],\"songs\":[\"\(song)\"],\"chosen\":true,\"tempo\":\(tempo),\"first\":\(tempo)}}"
             app.launchArguments = ["-checkUp", "NO", "-settings", "<" + Data(settings.utf8).map { String(format: "%02x", $0) }.joined() + ">"]
             app.launch()
             for name in ["leave", "add A"] + steps { step(name) }
@@ -3163,6 +3182,25 @@ final class UITests: XCTestCase {
         let report = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'iiø7 V7♭9 i7 in C' AND label CONTAINS '100% right'")).firstMatch
         XCTAssertTrue(report.waitForExistence(timeout: 60))
         shot("played")
+    }
+
+    /// A chosen progression in a tune that has it: eight bars, then all of it.
+    func testHarmonyInSong() {
+        begin(#"{"gap":2,"gapSame":2,"autoHarmony":false,"harmony":{"progressions":["I-V-vi-IV"]}}"#, "Progressions")
+        let song = app.buttons.matching(NSPredicate(format: "label CONTAINS 'In a song'")).firstMatch
+        XCTAssertTrue(song.waitForExistence(timeout: 5))
+        XCTAssertTrue(song.isEnabled && song.isHittable && song.label.contains("I V vi IV in "), song.label)
+        shot("page")
+        song.tap()
+        said("(?s).*I V vi IV in [A-G][♭♯]? · .*", 20)
+        sleep(6)
+        shot("eight bars")
+        said("(?s).*: [0-9]{1,3} ?% right.*", 60)
+        sleep(20)
+        shot("all of it")
+        app.navigationBars.buttons.firstMatch.tap()
+        step("leave")
+        XCTAssertTrue(song.waitForExistence(timeout: 5) && song.isEnabled)
     }
 
     /// The automatic mode counts off a new progression; by hand two voicings, by chord symbols, whose notes come up afterwards, and by numerals in a pattern.
@@ -6785,6 +6823,28 @@ final class UITests: XCTestCase {
         goHome()
     }
 
+    /// Opens a step on the page Performing. `isReady`: whether Start can be tapped.
+    func take(_ name: String, isReady: Bool = true, line: UInt = #line) {
+        scroll(to: app.buttons[name], line: line)
+        app.buttons[name].tap()
+        XCTAssertTrue(app.buttons["Start"].waitForExistence(timeout: 5), name, line: line)
+        XCTAssertEqual(app.buttons["Start"].isEnabled, isReady, name, line: line)
+    }
+    /// Chooses a piece on the page of a step.
+    func pick(_ title: String, line: UInt = #line) {
+        app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Piece'")).firstMatch.tap()
+        let own = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", title)).firstMatch
+        XCTAssertTrue(own.waitForExistence(timeout: 5), title, line: line)
+        own.tap()
+        sleep(1)
+    }
+    /// From what came of a take to the page Performing.
+    func back() {
+        app.buttons["Done"].tap()
+        XCTAssertTrue(app.buttons["Start"].waitForExistence(timeout: 5))
+        app.navigationBars.buttons.firstMatch.tap()
+    }
+
     var coldStart: XCUIElement { app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Cold start: '")).firstMatch }
 
     /// The cold start: it stands on the home page until the first key of the day; one take with a stop in it, what is said of it, no second one that day, and one the next day.
@@ -6797,6 +6857,24 @@ final class UITests: XCTestCase {
         XCTAssertTrue(coldStart.waitForExistence(timeout: 5))
         print("CARD \(coldStart.label)")
         both("home with the cold start")
+        // Pieces that are not finished: by heart, and several in a row. The app takes none, by hand each can be chosen.
+        app.buttons["Performing"].tap()
+        take("5. By heart, cold", isReady: false)
+        pick("Prelude in A major")
+        shot("by heart, a piece that is not finished")
+        XCTAssertTrue(app.buttons["Start"].isEnabled, "by heart, a piece that is not finished")
+        app.navigationBars.buttons.firstMatch.tap()
+        take("6. Several in a row", isReady: false)
+        let other = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Prelude in A major'")).firstMatch
+        scroll(to: other)
+        other.tap()
+        sleep(1)
+        both("several in a row, a piece that is not finished")
+        XCTAssertTrue(app.buttons["Start"].isEnabled, "several in a row, a piece that is not finished")
+        scroll(to: app.buttons["As suggested"])
+        app.buttons["As suggested"].tap()
+        XCTAssertFalse(app.buttons["Start"].isEnabled, "as suggested: none")
+        goHome()
         // To open it is no take, nor does the pedal begin one.
         coldStart.tap()
         see("The first key begins. From there on to the end, whatever happens.")
@@ -6861,6 +6939,76 @@ final class UITests: XCTestCase {
         app.swipeUp()
         sleep(1)
         XCTAssertEqual(app.staticTexts.matching(NSPredicate(format: "label ENDSWITH ' · cold'")).count, 1, "only the first one was cold")
+        // The page of the cold start later that day: any bars, and Start opens an ordinary take.
+        app.swipeDown()
+        app.swipeDown()
+        take("2. Cold")
+        see("Something was played already today. Tomorrow again; now it is an ordinary take.")
+        app.buttons["Choose the bars"].tap()
+        choose(5, to: 8)
+        both("the bars")
+        app.buttons["Done"].tap()
+        XCTAssertTrue(any("Bars 5 to 8").waitForExistence(timeout: 5))
+        both("the cold start later that day")
+        step("silent")
+        app.buttons["Start"].tap()
+        XCTAssertTrue(app.buttons.matching(NSPredicate(format: "label ENDSWITH 'bars 5 to 8, change'")).firstMatch.waitForExistence(timeout: 10))
+        sleep(2)
+        shot("bars 5 to 8 before the first key")
+        app.navigationBars.buttons.firstMatch.tap()
+        XCTAssertTrue(app.buttons["Start"].waitForExistence(timeout: 5))
+        step("loud")
+        app.buttons["Start"].tap()
+        XCTAssertEqual(said(), "To the end of bar 8, without a stop.")
+        shot("bars 5 to 8, played")
+        back()
+        // One take with a piece of one's own.
+        take("1. One take")
+        pick("Prelude in A major")
+        shot("one take, a piece of one's own")
+        app.buttons["Start"].tap()
+        XCTAssertEqual(said(), "To the end of bar 8, without a stop.")
+        XCTAssertFalse(app.buttons["Another one"].exists, "it was chosen")
+        XCTAssertTrue(app.buttons["Once more"].exists)
+        back()
+        // Going on with nothing that happens, and the same step once more.
+        take("3. Going on")
+        for name in ["The page goes dark", "Somebody coughs"] {
+            scroll(to: app.switches[name])
+            app.switches[name].switches.firstMatch.tap()
+        }
+        sleep(1)
+        for name in ["The page goes dark", "Somebody coughs"] { XCTAssertEqual(app.switches[name].value as? String, "0", name) }
+        shot("nothing happens")
+        app.buttons["Start"].tap()
+        XCTAssertEqual(said(), "To the end of bar 8, without a stop.")
+        XCTAssertFalse(any("anything happened").exists)
+        app.buttons["Once more"].tap()
+        see("Whatever happens, play on.")
+        XCTAssertEqual(said(), "To the end of bar 8, without a stop.")
+        shot("once more")
+        back()
+        // The steps in an order of one's own.
+        app.buttons["Settings"].tap()
+        scroll(to: app.buttons["Order"])
+        app.buttons["Order"].tap()
+        XCTAssertTrue(app.buttons["A recital next"].waitForExistence(timeout: 5))
+        app.buttons["A recital next"].tap()
+        sleep(1)
+        shot("the order")
+        app.navigationBars.buttons.firstMatch.tap()
+        app.buttons["Done"].tap()
+        let recital = app.buttons.matching(NSPredicate(format: "label ENDSWITH '. A recital'")).firstMatch
+        XCTAssertTrue(recital.waitForExistence(timeout: 5))
+        print("ORDER \(recital.label)")
+        XCTAssertNotEqual(recital.label, "8. A recital", "it stands further up")
+        both("the way in an order of one's own")
+        // Back to what the app takes of the piece.
+        take("2. Cold")
+        app.buttons["Choose the bars"].tap()
+        XCTAssertTrue(app.buttons["As suggested"].waitForExistence(timeout: 5))
+        app.buttons["As suggested"].tap()
+        XCTAssertTrue(any("The whole piece").waitForExistence(timeout: 5))
         goHome()
         // A day later it is there again, also after a start of the app.
         app.terminate()
@@ -6891,11 +7039,6 @@ final class UITests: XCTestCase {
             shot(name)
             step("loud")
             app.buttons["Start"].tap()
-        }
-        func back() {
-            app.buttons["Done"].tap()
-            XCTAssertTrue(app.buttons["Start"].waitForExistence(timeout: 5))
-            app.navigationBars.buttons.firstMatch.tap()
         }
         begin("1. One take")
         sleep(4)
@@ -6929,7 +7072,7 @@ final class UITests: XCTestCase {
             app.buttons[name].tap()
             XCTAssertTrue(app.buttons["Start"].waitForExistence(timeout: 5))
             sleep(1)
-            XCTAssertFalse(app.buttons["Start"].isEnabled, "\(name): nothing for it yet")
+            XCTAssertTrue(app.buttons["Start"].isEnabled, "\(name): the piece was played as a whole")
             shot(name)
             app.navigationBars.buttons.firstMatch.tap()
         }

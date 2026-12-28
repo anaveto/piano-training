@@ -67,7 +67,7 @@ extension Settings {
             resetJudging()
         case .solo:
             (soloRule, soloOrder, chordSource, scroll, showsTask) = (first.soloRule, first.soloOrder, first.chordSource, first.scroll, first.showsTask)
-            (solo.first, solo.most, solo.step, solo.toolProgressions, solo.toolKeys) = (first.solo.first, first.solo.most, first.solo.step, first.solo.toolProgressions, first.solo.toolKeys)
+            (solo.first, solo.most, solo.step) = (first.solo.first, first.solo.most, first.solo.step)
             resetBeat()
         case .leads:
             (leadsRule, leadsOrder, showsNew) = (first.leadsRule, first.leadsOrder, first.showsNew)
@@ -215,7 +215,7 @@ struct SettingsSheet: View {
                     rule($settings.passageRule, Settings.first.passageRule, of: "passages")
                     judging
                     look
-                case .performing: PerformRows(settings: $settings)
+                case .performing: PerformRows(course: course, settings: $settings)
                 case .harmony:
                     harmony
                     FirstTime(settings: $settings, subject: subject)
@@ -345,13 +345,7 @@ struct SettingsSheet: View {
     /// The times of answers are kept.
     private var isTimed: Bool { [.notes, .chords].contains(subject) }
 
-    private var orderLink: some View {
-        NavigationLink { OrderView(course: course, order: order) } label: {
-            Text("Order")
-            Explanation(about: "The order in which new ones come in. You can drag each to another place or put it next.")
-        }
-        .accessibilityLabel("Order")
-    }
+    private var orderLink: some View { OrderLink(course: course, order: order) }
 
     /// The days until something known comes once more.
     @ViewBuilder private func comesBack(_ rule: Binding<Rule>, _ first: Rule) -> some View {
@@ -515,10 +509,6 @@ struct SettingsSheet: View {
             Number(.fastest, usual: first.solo.most, $settings.solo.most, own.first...300, step: 5) { "\($0) quarter notes a minute" }
             Number(.change, usual: first.solo.step, $settings.solo.step, 1...20) { "\($0)%" }
         } header: { Text("Automatic mode") } footer: { Text("The keyboard on the page shows what fits until a progression goes well. Then only its chord symbols are there.") }
-        Section {
-            Number("Progressions that have to be known", "Your own ideas come once so many progressions go well, in each way of playing for itself. 0: from the beginning.", usual: first.solo.toolProgressions, $settings.solo.toolProgressions, 0...81) { $0 == 0 ? "none" : "\($0)" }
-            Number("Keys for each of them", "In so many keys each of these has to be known.", usual: first.solo.toolKeys, $settings.solo.toolKeys, 0...15) { $0 == 1 ? "1 key" : "\($0) keys" }
-        } header: { Text("Before you play your own ideas") } footer: { Text("Until then you copy an idea, change one thing of it, and play one like it. Tunes that you change and whole songs wait for the same.") }
         Section("Page") {
             scroll
             showsTask
@@ -804,6 +794,20 @@ struct FirstTime: View {
             Number("Tries at the first tempo", "A new exercise gets slower only if the last try has a mistake. Each key has its own tries, but after three failed keys all get slower. Used in “Progressions”, “Scales and exercises”, “Rhythm” and “Learn a piece”.",
                    usual: Settings.first.push.tries, $settings.push.tries, 1...5) { "\($0)" }
         }
+    }
+}
+
+/// The way to the order of a training.
+struct OrderLink: View {
+    let course: Course
+    @Binding var order: [String]
+
+    var body: some View {
+        NavigationLink { OrderView(course: course, order: $order) } label: {
+            Text("Order")
+            Explanation(about: "The order in which new ones come in. You can drag each to another place or put it next.")
+        }
+        .accessibilityLabel("Order")
     }
 }
 

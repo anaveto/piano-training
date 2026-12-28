@@ -179,8 +179,8 @@ struct SightReadingView: View {
     /// Begins the trial for the exercise at hand (WallView.swift).
     private let ask: StopButton.Ask?
 
-    init(_ player: Player, _ statistics: Statistics, _ course: Course, _ settings: Settings, waiting: Bool, practice: Practice? = nil, part: SightReader.Part? = nil, ask: StopButton.Ask? = nil) {
-        _reader = State(initialValue: SightReader(player, statistics, course))
+    init(_ player: Player, _ statistics: Statistics, _ course: Course, _ settings: Settings, waiting: Bool, practice: Practice? = nil, part: SightReader.Part? = nil, for sequences: [Together.Sequence] = [], ask: StopButton.Ask? = nil) {
+        _reader = State(initialValue: SightReader(player, statistics, course, for: sequences))
         (self.settings, self.waiting, self.practice, self.part, self.ask) = (settings, waiting, practice, part, ask)
     }
 
