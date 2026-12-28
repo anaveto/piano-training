@@ -2989,7 +2989,7 @@ final class UITests: XCTestCase {
         func address(_ text: String) {
             let words = app.textFields["Words"]
             words.tap()
-            if let old = words.value as? String { words.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: old.count)) }
+            app.buttons["Empty the field"].tap()
             words.typeText(text + "\n")
         }
         open("Mutopia")
@@ -3087,7 +3087,7 @@ final class UITests: XCTestCase {
         let words = app.textFields["Words"]
         XCTAssertTrue(words.waitForExistence(timeout: 10))
         words.tap()
-        if let old = words.value as? String { words.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: old.count)) }
+        app.buttons["Empty the field"].tap()
         words.typeText("https://raw.githubusercontent.com/musetrainer/library/master/scores/Chopin_-_Nocturne_Op_9_No_2_E_Flat_Major.mxl\n")
         XCTAssertTrue(line(1).waitForExistence(timeout: 90))
         sleep(1)

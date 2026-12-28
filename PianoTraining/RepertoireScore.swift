@@ -66,6 +66,7 @@ struct ScoreFinder: View {
             HStack(spacing: 12) {
                 Picker("Place", nil, selection: $place) { ForEach(ScorePlace.allCases) { Text($0.rawValue).tag($0) } }.pickerStyle(.menu).labelsHidden().fixedSize()
                 TextField("Words", text: $text).textFieldStyle(.roundedBorder).autocorrectionDisabled().textInputAutocapitalization(.never).submitLabel(.search).onSubmit { search(text) }
+                    .overlay(alignment: .trailing) { if !text.isEmpty { Button("Empty the field", systemImage: "xmark.circle.fill") { text = "" }.labelStyle(.iconOnly).foregroundStyle(.secondary).frame(width: 44, height: 44) } }
                 Menu("Other words", systemImage: "text.magnifyingglass") { ForEach(words.ways, id: \.self) { way in Button(way) { search(way) } } }.labelStyle(.iconOnly).frame(minWidth: 44, minHeight: 44)
                 Button("Search") { search(text) }.buttonStyle(.tall)
             }
