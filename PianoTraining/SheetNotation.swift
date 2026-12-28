@@ -32,7 +32,7 @@ extension Sheet {
                 // The bars that do not even stand alone; if each does, all of the line.
                 let held = sheet.ties(), alone = error.bars.filter { bar in
                     do {
-                        _ = try engraver.engrave(sheet.music(bar..<bar + 1, ties: held).0, exercise: 0, key: sheet.key(at: bar))
+                        _ = try engraver.engrave(sheet.music(bar..<bar + 1, ties: held, empty: empty).0, exercise: 0, key: sheet.key(at: bar), keeps: empty)
                         return false
                     } catch { return true }
                 }

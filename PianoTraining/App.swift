@@ -871,7 +871,7 @@ struct CourseView: View {
             ForEach(learning.prefix(count), id: \.self) { item in
                 let right = course[item].steps
                 HStack(spacing: 10) {
-                    Text(course.name(item)).bold()
+                    Text(course.short(item)).bold()
                     if course.needed > 8 {
                         Text("\(right) of \(course.needed)").foregroundStyle(.secondary).monospacedDigit()
                     } else {
