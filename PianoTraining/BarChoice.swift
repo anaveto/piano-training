@@ -232,7 +232,8 @@ struct Pull: UIGestureRecognizerRepresentable {
         return own
     }
     func handleUIGestureRecognizerAction(_ recognizer: UILongPressGestureRecognizer, context: Context) {
-        let place = context.converter.location(in: .named(BarPlaces.space)), finger = recognizer.location(in: nil)
+        // Not `in: nil`: with the iPad on its side that gives across for down, and a finger that goes sideways scrolls the page.
+        let place = context.converter.location(in: .named(BarPlaces.space)), finger = recognizer.location(in: recognizer.view?.window)
         switch recognizer.state {
         case .began:
             context.coordinator.begin(finger, at: place, in: recognizer.view) { pulled($0, .moved) }

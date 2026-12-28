@@ -3646,9 +3646,14 @@ final class UITests: XCTestCase {
         hand.fixed("another length", hand.on("Quarter"))
         undo.tap()
         hand.tap(3, "right", 1)
+        // By its height against a note beside it: 30 points are an octave on some pages, and the letter stays.
+        func above() -> Double { hand.height(3, "right", 3, isSeen: false) - hand.height(3, "right", 1, isSeen: false) }
+        let old = above()
         hand.lift(3, "right", 1, 30)
         sleep(1)
-        hand.fixed("a note dragged up", hand.here("Slur C–A").isEmpty && hand.here("Slur").count == 1)
+        let new = above()
+        print("LIFTED \(old) to \(new)")
+        hand.fixed("a note dragged up", new > old + 15 && hand.here("Slur").count == 1)
         undo.tap()
         hand.tap(bar: 24); hand.tap("Double bar line")
         hand.fixed("double bar line", hand.on("Double bar line"))
@@ -3856,6 +3861,25 @@ final class UITests: XCTestCase {
         expect("at the upper edge and sideways", number...number + 1)
         XCTAssertEqual(bar(number).frame.minY, height, accuracy: 2, "the page stays")
         shot("on its side, at the upper edge")
+        // Along a line to its end, where the finger is further across than the page is high: the page stays.
+        func line(near height: Double) -> [(key: Int, value: CGRect)] {
+            var all: [Int: CGRect] = [:]
+            func walk(_ one: XCUIElementSnapshot) {
+                if one.label.hasPrefix("Bar "), let number = Int(one.label.dropFirst(4)) { all[number] = one.frame }
+                one.children.forEach(walk)
+            }
+            if let now = try? page.snapshot() { walk(now) }
+            guard let own = all.values.min(by: { abs($0.midY - height) < abs($1.midY - height) }) else { return [] }
+            return all.filter { abs($0.value.midY - own.midY) < 3 }.sorted { $0.key < $1.key }
+        }
+        func along(_ what: String, _ line: [(key: Int, value: CGRect)], to part: Double) throws {
+            let first = try XCTUnwrap(line.first), last = try XCTUnwrap(line.last)
+            origin.withOffset(CGVector(dx: first.value.midX, dy: first.value.midY)).press(forDuration: 0.6, thenDragTo: origin.withOffset(CGVector(dx: last.value.midX, dy: last.value.minY + part * last.value.height)), withVelocity: .default, thenHoldForDuration: 2)
+            expect(what, first.key...last.key)
+            XCTAssertEqual(bar(first.key).frame.minY, first.value.minY, accuracy: 2, "the page stays: \(what)")
+            shot("on its side, \(what)")
+        }
+        try along("along a line to its end", line(near: page.frame.midY), to: 0.5)
         XCUIDevice.shared.orientation = .portrait
     }
 
@@ -5266,6 +5290,8 @@ final class Corrections {
     private(set) var taps = 0
     private var isLost = false
     private var bar = 1
+    /// Where the last one found stands. A coordinate's `screenPoint` has x and y changed over with the iPad on its side.
+    private var spot = CGPoint.zero
     var state: XCUIElement { app.staticTexts["State"] }
     var undo: XCUIElement { app.buttons["Undo"] }
     private var page: XCUIElement { app.scrollViews.firstMatch }
@@ -5318,7 +5344,7 @@ final class Corrections {
         for turn in 0..<90 {
             let frame = (try? page.snapshot()).flatMap(search)
             if let frame, frame.midY > area.minY + 50, frame.midY < area.maxY - 50 {
-                bar = number
+                (bar, spot) = (number, CGPoint(x: frame.midX, y: frame.midY))
                 return origin.withOffset(CGVector(dx: frame.midX, dy: frame.midY))
             }
             let isDown = frame.map { $0.midY > area.midY } ?? (turn < 45 ? number >= bar : number < bar)
@@ -5352,14 +5378,14 @@ final class Corrections {
     }
     /// The free place in a bar between its two staves, in the middle between the first notes of both hands.
     func tapBeside(_ number: Int) {
-        let right = note(number, "right", 1), below = note(number, "left", 1), above = right.screenPoint
-        app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: above.x, dy: (above.y + below.screenPoint.y) / 2)).tap()
+        _ = (note(number, "right", 1), note(number, "left", 1))
+        app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: spot.x, dy: (height(number, "right", 1, isSeen: false) + spot.y) / 2)).tap()
         taps += 1
         usleep(500_000)
     }
     /// Where a note stands on the screen; `isSeen`: after it was scrolled to.
     func height(_ number: Int, _ hand: String, _ index: Int, isSeen: Bool = true) -> Double {
-        if isSeen { return note(number, hand, index).screenPoint.y }
+        if isSeen { return (note(number, hand, index), spot.y).1 }
         let text = ", bar \(number), \(hand) hand, \(index)"
         func search(_ own: XCUIElementSnapshot) -> Double? { own.label.hasSuffix(text) ? own.frame.midY : own.children.lazy.compactMap { search($0) }.first }
         return (try? page.snapshot()).flatMap(search) ?? -.infinity
