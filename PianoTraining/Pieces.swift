@@ -330,6 +330,7 @@ extension Sheet {
             }
             var left = right
             left.staff = 1
+            for event in left.events.indices { left.events[event].slurs = left.events[event].slurs?.map { SlurEnd(id: $0.id + 1_000_000, begins: $0.begins) } }
             for event in left.events.indices { for note in left.events[event].pitches.indices { left.events[event].pitches[note].step -= 7 * octaves } }
             out.bars[index].voices = [right, left]
             (out.bars[index].clefs, out.bars[index].octaves) = ([], nil)
@@ -364,7 +365,7 @@ extension Sheet {
                 if rhythm == .staccato {
                     for i in events.indices where !events[i].pitches.isEmpty && !events[i].isGrace {
                         events[i].marks.insert("staccato")
-                        (events[i].slurBegins, events[i].slurEnds) = (0, 0)
+                        (events[i].slurBegins, events[i].slurEnds, events[i].slurs) = (0, 0, nil)
                     }
                 } else {
                     var i = 0

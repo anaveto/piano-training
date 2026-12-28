@@ -2209,7 +2209,9 @@ final class UITests: XCTestCase {
         app.buttons["Redo"].tap()
         XCTAssertTrue(app.staticTexts["Bar 3, press the next notes"].waitForExistence(timeout: 5))
         // One note changed with the tools.
+        app.buttons["Keyboard"].tap()
         app.buttons["Keys change the note"].tap()
+        app.buttons["Notes"].firstMatch.tap()
         line(1).coordinate(withNormalizedOffset: CGVector(dx: 0.52, dy: 0.25)).tap()
         shot("chosen")
         app.buttons["Higher"].tap()
@@ -2758,14 +2760,23 @@ final class UITests: XCTestCase {
         XCTAssertTrue(app.descendants(matching: .any)["Picture"].firstMatch.exists, "the scan stands beside the reading")
         for way in ["upright", "across"] {
             if way == "across" { XCUIDevice.shared.orientation = .landscapeLeft; sleep(3); shot("read, across") }
-            // An ornament on chosen notes: one finger over them, one tap.
-            let from = line(1).coordinate(withNormalizedOffset: CGVector(dx: 0.2, dy: 0.3)), to = line(1).coordinate(withNormalizedOffset: CGVector(dx: 0.45, dy: 0.32))
-            from.press(forDuration: 0.05, thenDragTo: to)
+            // A finger that comes down on a note and moves on scrolls: nothing is chosen, nothing changes.
+            let first = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS ', bar 1, right hand, 1'")).firstMatch, before = first.frame.minY
+            first.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).press(forDuration: 0.01, thenDragTo: first.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: -9)))
+            sleep(1)
+            print("SCROLLED \(before) to \(first.exists ? "\(first.frame.minY)" : "out of sight")")
+            XCTAssertTrue(!first.exists || first.frame.minY < before - 20, "a plain drag scrolls")
+            XCTAssertFalse(undo.isEnabled, "and changes nothing")
+            app.scrollViews.firstMatch.swipeDown(velocity: .fast)
+            sleep(1)
+            // An ornament on chosen notes: a finger that rests on the first and goes to the last, one tap.
+            let last = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS ', bar 2, right hand, 1'")).firstMatch
+            first.press(forDuration: 0.7, thenDragTo: last)
             sleep(1)
             print("CHOSEN \(state.label)")
             XCTAssertTrue(state.label.contains("notes in bar"), state.label)
             shot("notes chosen, \(way)")
-            app.buttons["Trill"].tap()
+            app.buttons["Trill"].firstMatch.tap()
             sleep(1)
             print("TRILL \(state.label) \(app.buttons["Trill"].isSelected)")
             XCTAssertTrue(app.buttons["Trill"].isSelected)

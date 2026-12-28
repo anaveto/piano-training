@@ -168,7 +168,7 @@ struct ScoreFinder: View {
                     }
                     // The pages stand one below the other, and each note where it is on them.
                     fixes.add(own, bars: whole?.bars.count ?? 0, down: top)
-                    whole = whole.map { own in var own = own; own.bars += sheet.moved(down: top).bars; return own } ?? sheet
+                    whole = whole.map { own in var own = own; own.append(sheet.moved(down: top)); return own } ?? sheet
                     pictures.append(picture)
                     top += picture.size.height
                 } catch {

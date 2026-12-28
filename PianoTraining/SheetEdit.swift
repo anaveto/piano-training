@@ -96,6 +96,13 @@ extension Sheet {
         bars[spot.bar].isRepaired = false
     }
 
+    /// The bars of the next page after its own.
+    mutating func append(_ other: Sheet) {
+        let before = slurs, count = bars.count, after = other.slurs
+        bars += other.bars
+        if !before.isEmpty || !after.isEmpty { set(slurs: before + after.map { Slur(from: $0.from.moved(count), to: $0.to.moved(count)) }) }
+    }
+
     mutating func insertBar(after bar: Int) { bars.insert(Bar(), at: min(bar + 1, bars.count)) }
 
     /// What holds from it on stays.
