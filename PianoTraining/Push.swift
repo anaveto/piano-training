@@ -267,7 +267,7 @@ struct Climb: Codable, Equatable {
     }
 
     /// The tempo of the beat.
-    func say(_ tempo: Int) -> Int { Int((Double(tempo) / max(0.5, per)).rounded()) }
+    func say(_ tempo: Int) -> Int { Int((Double(tempo) / max(0.25, per)).rounded()) }
 
     static func list(_ names: [String]) -> String { names.count < 2 ? names.first ?? "" : names.dropLast().joined(separator: ", ") + " and " + names.last! }
 }

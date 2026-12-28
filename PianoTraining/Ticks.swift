@@ -27,32 +27,99 @@ enum Ticks {
         return fitting.first { Double($0) * 60 / seconds > Double(settings.divideLeast) - 0.01 } ?? fitting.max() ?? 1
     }
 
+    /// Where they sound after a beat that lasts so many seconds.
+    static func places(_ beat: Beats.Beat, _ seconds: Double, _ hands: [Int]?, _ settings: Settings) -> [Int] {
+        func places(_ count: Int) -> [Int] { (1..<count).map { beat.tick + $0 * beat.length / count } }
+        // Beats that are not as long as each other are told by the notes that they are made of.
+        if settings.divides, let part = beat.part, part < beat.length, beat.length % part == 0 {
+            let count = beat.length / part, each = seconds / Double(count)
+            if 60 / each < Double(settings.divideMost) + 0.01 { return places(count * parts(each, [], settings)) }
+        }
+        return places(parts(seconds, hands ?? [beat.isCompound ? 3 : 2], isCompound: beat.isCompound, settings))
+    }
+
     static func common(_ a: Int, _ b: Int) -> Int { b == 0 ? a : common(b, a % b) }
 }
 
+/// Where the metronome beats in a piece, bar by bar as each is counted. The beats below 0 are those before the music: as if its first bar went on backwards.
+struct Beats {
+    /// `part`: what the beats of its bar and of the bars beside it have in common, where they are not all as long.
+    struct Beat {
+        let tick: Int, length: Int, isStrong: Bool, part: Int?
+        var isCompound: Bool { 2880 % length == 0 && 1920 % length != 0 }
+    }
+    private var all: [Beat] = []
+    private let metre: Metre, zero: Int, end: Int
+    /// The shortest beat, and how many there are in the first bar.
+    let shortest: Int, count: Int
+
+    /// Bar after bar of one metre, without an end.
+    init(_ metre: Metre) { (self.metre, zero, end, shortest, count) = (metre, 0, .max, metre.lengths.min()!, metre.lengths.count) }
+
+    init(_ piece: Piece) {
+        let bars = piece.counted.isEmpty ? ([0] + stride(from: piece.upbeat > 0 ? piece.upbeat : piece.bar, to: piece.ticks, by: piece.bar)).map { ($0, piece.metre) } : piece.counted
+        (metre, end) = (bars[0].1, piece.ticks)
+        // An upbeat is the end of a bar.
+        zero = piece.upbeat > 0 ? piece.upbeat - metre.ticks : 0
+        (shortest, count) = (metre.lengths.min()!, metre.lengths.count)
+        for (index, bar) in bars.enumerated() {
+            let next = index + 1 < bars.count ? bars[index + 1].0 : end, part = Self.part(bars[max(0, index - 1)...min(index + 1, bars.count - 1)].map(\.1))
+            var tick = index == 0 ? zero : bar.0
+            while tick < next {
+                for beat in bar.1.lengths {
+                    if tick >= bar.0, tick < next { all.append(Beat(tick: tick, length: next < end ? min(beat, next - tick) : beat, isStrong: bar.1.strong.contains((tick - (index == 0 ? zero : bar.0)) % bar.1.ticks), part: part)) }
+                    tick += beat
+                }
+            }
+        }
+    }
+
+    private static func part(_ metres: [Metre]) -> Int? {
+        let lengths = Set(metres.flatMap(\.lengths))
+        return lengths.count > 1 ? lengths.reduce(0, Ticks.common) : nil
+    }
+
+    subscript(number: Int) -> Beat {
+        if number >= 0, !all.isEmpty { return number < all.count ? all[number] : Beat(tick: end, length: shortest, isStrong: false, part: nil) }
+        let lengths = metre.lengths, starts = lengths.indices.map { lengths[..<$0].reduce(0, +) }
+        let place = (starts.firstIndex(of: (all.first?.tick ?? 0) - zero) ?? count) + number, bar = Int((Double(place) / Double(count)).rounded(.down)), own = place - bar * count
+        return Beat(tick: zero + bar * metre.ticks + starts[own], length: lengths[own], isStrong: metre.strong.contains(starts[own]), part: all.first?.part ?? Self.part([metre]))
+    }
+
+    /// How long so many beats are that come before another one, in ticks.
+    func span(_ count: Int, before number: Int = 0) -> Int { self[number].tick - self[number - count].tick }
+
+    /// The beat that has begun at a tick.
+    func number(at tick: Double) -> Int {
+        guard let first = all.first, tick >= Double(first.tick) else { return (1...).lazy.map { -$0 }.first { Double(self[$0].tick) <= tick }! }
+        var (low, high) = (0, all.count)
+        while high - low > 1 { let middle = (low + high) / 2; if Double(all[middle].tick) <= tick { low = middle } else { high = middle } }
+        return low
+    }
+}
+
 extension Passage {
-    /// The ticks that sound after the beat at this one, before the next.
-    func ticks(after at: Int, _ settings: Settings) -> [Int] {
+    /// The ticks that sound after a beat, before the next.
+    func ticks(after number: Int, _ settings: Settings) -> [Int] {
+        let own = beats[number], at = own.tick
         // Where the beat is left to the player, it is left altogether.
         if let own = tapping, own.isSparse, own.bends.contains(where: { at >= $0.start && at < $0.end }) { return [] }
-        let beat = beat, seconds = (sounds(at + beat) - sounds(at)) * tick, isCompound = beat % 360 == 0
-        guard Ticks.parts(seconds, [], isCompound: isCompound, settings) > 1 else { return [] }
+        let beat = own.length, seconds = (sounds(at + beat) - sounds(at)) * tick
+        guard Ticks.parts(seconds, [], isCompound: own.isCompound, settings) > 1 else { return Ticks.places(own, seconds, nil, settings).filter { $0 < piece.ticks } }
         // Swung: the second note of the pair, or even thirds, in which it lies.
         if tapping?.bends.isEmpty != false, let all = swung.parts(from: at, to: at + beat) {
             let count = Ticks.parts(seconds, of: all, settings), begin = sounds(at)
             return (count == 2 ? [at + beat / 2] : (1..<count).map { Int(swung.written(begin + Double($0 * beat) / Double(count)).rounded()) }).filter { $0 < piece.ticks }
         }
-        func number(_ tick: Int) -> Int { Int((Double(tick - piece.upbeat % beat) / Double(beat)).rounded(.down)) }
-        // What each hand has of each beat, as the largest part that all of its notes and rests lie on.
+        // What each hand has of each beat as long as this one, as the largest part that all of its notes and rests lie on.
         var parts: [Int: [Int: Int]] = [:]
         for (index, note) in piece.notes.enumerated() where note.end > note.start && note.touch != .grace && note.touch != .ornament && isPlayed(index) {
-            let own = number(note.start), into = note.start - piece.upbeat % beat - own * beat
-            if into > 0 { parts[own, default: [:]][note.staff] = Ticks.common(parts[own]?[note.staff] ?? beat, into) }
+            let own = beats.number(at: Double(note.start)), into = note.start - beats[own].tick
+            if into > 0, beats[own].length == beat { parts[own, default: [:]][note.staff] = Ticks.common(parts[own]?[note.staff] ?? beat, into) }
         }
         let all = parts.mapValues { $0.values.map { beat / $0 }.sorted() }
         // A beat with nothing in it, one of the count too, ticks as most of the others do.
         let usual = Dictionary(grouping: all.values) { $0 }.max { ($0.value.count, $1.key.count, $1.key.reduce(0, +)) < ($1.value.count, $0.key.count, $0.key.reduce(0, +)) }?.key
-        let count = Ticks.parts(seconds, all[number(at)] ?? usual ?? [isCompound ? 3 : 2], isCompound: isCompound, settings)
-        return (1..<count).map { at + $0 * beat / count }.filter { $0 < piece.ticks }
+        return Ticks.places(own, seconds, all[number] ?? usual, settings).filter { $0 < piece.ticks }
     }
 }

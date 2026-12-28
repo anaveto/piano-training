@@ -32,15 +32,15 @@ final class Passage {
     private(set) var tempo: Int
     /// Not while an exercise that comes before it decides: then the place of the number is empty.
     private(set) var hasTempo = true
-    /// What the metronome counts: in an extract quarters, or eighths where the metre does; in 6/8 and the like dotted quarters.
-    var beat: Int { tapping?.pulse ?? (piece.isCompound ? 3 * piece.beat : grade == nil ? min(Piece.quarter, piece.beat) : piece.beat) }
+    /// Where the metronome beats, and its beat; the shortest where they differ.
+    @ObservationIgnored let beats: Beats
+    var beat: Int { beats.shortest }
     /// Of Rhythm and Progressions: how it is played, and what is right.
     struct Tapping {
         /// Any key counts, from this one on for the right hand.
         var split: Int?
         /// Green is at most so many per cent of the time to the next note.
         var share = 100
-        var pulse = Piece.quarter, strong: Set<Int> = []
         /// The app plays it, or the other hand.
         var isHeard = false, isAccompanied = false
         /// Of a progression: what stands above the staves, from which tick on, a second line under it; the notes that the app plays with it, and their name.
@@ -184,7 +184,7 @@ final class Passage {
     }
 
     init(_ piece: Piece, _ settings: Settings, grade: Int? = nil, tempo: Int? = nil, hand: Int? = nil, caption: String? = nil, item: String? = nil, extract: (id: String, style: String, level: Double)? = nil, strict: Strict? = nil, accent: Int = 0, shade: Shade? = nil, tapping: Tapping? = nil, heart: Double = 0, isStepwise: Bool = false, isByHand: Bool = false, swing: Double = 0.5) {
-        self.piece = piece
+        (self.piece, beats) = (piece, Beats(piece))
         (self.tapping, self.strict, self.accent, self.shade, self.isStepwise, self.isByHand) = (tapping, strict, accent, shade, isStepwise, isByHand)
         secret = heart > 0 ? piece.secret(heart, hand, rests: settings.judgeRests) : tapping?.secret ?? []
         self.settings = settings
