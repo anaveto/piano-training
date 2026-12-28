@@ -1,5 +1,5 @@
 // Counts answers over several days in a folder of its own, and reads them back as a new start of the app does.
-//   swiftc -swift-version 5 -o check-statistics check-statistics.swift(as main.swift) ../PianoTraining/{Statistics,NoteLog,Music,Evenness,Push,Kept,Day,Shade,Expression,Bank,ChordTypes,ChordOrder,Technique,Leaps,TechniqueForms,Rhythm,Harmony,OwnChords,Accompaniment,Voicing,Quiz,Theory,Harmonising,Solo,Lead,Sheet,SheetSigns,Engraver}.swift; check-statistics EMPTY_FOLDER
+//   swiftc -swift-version 5 -o check-statistics check-statistics.swift(as main.swift) no-passages.swift ../PianoTraining/{Statistics,NoteLog,Music,Evenness,Push,Kept,Day,Shade,Expression,Bank,ChordTypes,ChordOrder,Technique,Leaps,TechniqueForms,Rhythm,Harmony,OwnChords,Accompaniment,Voicing,Quiz,Theory,TheoryOrder,KeyOrder,Harmonising,Solo,Lead,Sheet,SheetSigns,Engraver}.swift; check-statistics EMPTY_FOLDER
 import Foundation
 import os
 
@@ -9,6 +9,9 @@ func expect(_ name: String, _ ok: Bool) { print(ok ? "ok  " : "BAD ", name); if 
 @MainActor func go() {
     let folder = URL(fileURLWithPath: CommandLine.arguments[1]).appending(path: "statistics")
     func day(_ number: Int, _ hour: Int = 12) -> Date { Calendar.current.date(from: DateComponents(year: 2026, month: 12, day: number, hour: hour))! }
+    let placed = Category.allCases.flatMap(\.subjects)
+    expect("each training stands in one category", placed.count == Subject.allCases.count && Set(placed) == Set(Subject.allCases))
+    expect("those of a list by category, and only the categories that have one", Category.of([.solo, .rhythm, .technique]) == [.technique, .music] && Category.technique.among([.solo, .rhythm, .technique]) == [.technique, .rhythm])
     var s = Statistics(folder)
     expect("nothing at first", s.history(.notes).isEmpty && s.allTime(.keys).isEmpty)
     s.begin(.notes, now: day(24))

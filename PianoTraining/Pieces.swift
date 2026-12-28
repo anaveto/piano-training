@@ -37,6 +37,8 @@ struct Work: Codable, Equatable, Identifiable {
     var photo: Int?
     /// Where the page asks for swing was read; nothing in pieces from before the app did so.
     var readsSwing: Bool?
+    /// Made in Technique from a few bars: no piece, and in no list of them (FewBars.swift).
+    var isExercise: Bool?
 
     var title: String { sheet.title.isEmpty ? "Without a name" : sheet.title }
 
@@ -62,7 +64,8 @@ struct Work: Codable, Equatable, Identifiable {
             let own = excerpt.bars.clamped(to: 0..<old.count).compactMap { place[$0] }
             guard let first = own.first, let last = own.last else { return nil }
             var excerpt = excerpt
-            excerpt.bars = first..<last + 1
+            // An exercise is all of its bars, those that were added as well.
+            excerpt.bars = isExercise == true && excerpt.bars == 0..<old.count ? 0..<new.bars.count : first..<last + 1
             return excerpt
         }
         sheet = new
@@ -166,6 +169,12 @@ final class Pieces {
     }
 
     subscript(_ id: String) -> Work? { all.first { $0.id == id } }
+
+    /// The pieces, and what was made in Technique.
+    var listed: [Work] { all.filter { $0.isExercise != true } }
+    var exercises: [Work] { all.filter { $0.isExercise == true } }
+    /// Of a piece, a passage or an item: "3f2a91bc", "3f2a91bc/1", "3f2a91bc/1:7".
+    func isExercise(_ part: String) -> Bool { let id = part.prefix { $0 != "/" }; return all.contains { $0.isExercise == true && $0.id == id } }
 
     static func newID() -> String { String(UUID().uuidString.prefix(8)).lowercased() }
 

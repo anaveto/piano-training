@@ -11,7 +11,7 @@ Its lists, its scores and its notes for the search are files that are not in thi
 - A search for a piece that the list does not hold goes on by itself in the catalogues of three open libraries: Harvard, swisscovery (Switzerland) and the Austrian Library Network. They hold the contents of many printed collections. Only the words of the search are sent. "Add" puts a piece found there on the player's own list, with an estimated level marked "about".
 - What is nowhere to be found can be added by hand.
 - Each piece can go on the player's own list: want to play, learning, can play, once played.
-- What is played in Pieces is noted by itself, with its day. A clean play-through makes a piece "Can play": 95% of the notes right, at four fifths of the tempo or more, and no bar in which the music stood still.
+- What is played in Learn a piece is noted by itself, with its day. A clean play-through makes a piece "Can play": 95% of the notes right, at four fifths of the tempo or more, and no bar in which the music stood still.
 - "Keep it ready" brings a piece that can be played back after 7 days, then after longer times.
 - The list can be saved as a file or as a table, and taken in again.
 
@@ -52,8 +52,9 @@ Bars are numbered as in print: an upbeat has no number. Repeats, endings and cha
 
 ## My books
 
-- The app knows 8,915 books of piano music. A book is added by its barcode, held to the camera, or by its title or number. The next pieces can then come only from one's own books.
+- The app knows 8,960 books of piano music. A book is added by its barcode, held to the camera, or by its title or number. The next pieces can then come only from one's own books.
 - A book that the app does not know is looked up in library catalogues and at publishers on the internet. Only its number or title is sent.
+- A book without contents gets them from pictures of its contents pages, several in one go. They are read on the iPad; what is wrong is taken out with a tap.
 
 ## What is this piece?
 

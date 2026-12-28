@@ -38,7 +38,7 @@ struct Drawing { init(_ line: Piece.Line, of piece: Piece, secret: Set<Int> = []
     func stop() { stops += 1 }
     /// The ticks between the beats.
     var between: [Double] = []
-    func startClicks(_ level: Float, weak: Float, between: Float) {}
+    func startClicks(_ level: Float, weak: Float, between: Float, sings: Bool = false) {}
     func click(at time: Double, strong: Bool, between isBetween: Bool = false) { if isBetween { between.append(time) } else { clicks.append((time, strong)) } }
     func stopClicks() {}
 }

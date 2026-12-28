@@ -29,7 +29,13 @@ func text(_ piece: Piece, _ from: Int = 0) -> String {
     for group in course.patterns.values.joined().sorted() {
         guard let drill = Drill(group), let key = drill.keys.min(by: { abs($0.sharps) < abs($1.sharps) }) else { continue }
         let own = Drill(group, speed: 60, hand: nil, variation: nil).fitted(in: key), fingers = drill.given + (drill.form == .repeated || drill.form == .held ? drill.short : "")
-        drills.append((group, text(try own.piece(in: key, engraver)) + " " + fingers))
+        // Leaps are drawn anew each time: one draw may miss the notes in which two scales differ.
+        let notes = try (drill.form == .reach ? [0, 1, 2, 3] : [own.seed]).map { seed in
+            var own = own
+            own.seed = seed
+            return text(try own.piece(in: key, engraver))
+        }.joined(separator: " | ")
+        drills.append((group, notes + " " + fingers))
     }
     if ProcessInfo.processInfo.environment["LIST"] != nil { for (name, notes) in drills { print("DRILL", name, notes) } }
     same("Technique", drills)
@@ -50,18 +56,18 @@ func text(_ piece: Piece, _ from: Int = 0) -> String {
     })
     same("Rhythm", Skill.all.map { own in (own.id, "\(own.figures) \(own.metres) \(own.bars) \(own.swings) \(own.group == .tempo ? own.id : "")") })
 
-    // What sounds and what is answered, from the lowest note; Theory: what stands there, what is asked in words, and what is answered, from the tonic.
+    // What sounds and what is answered, from the lowest note; Theory: what stands there, the passage too, what is asked in words, and what is answered, from the tonic.
     func one(_ item: String, _ settings: Quiz) -> MusicKey { settings.keys(for: item, all: true).min { (abs($0.sharps), $0.rawValue) < (abs($1.sharps), $1.rawValue) }! }
-    same("Ear", Quiz.items.compactMap { item in
+    same("By ear", Quiz.items.compactMap { item in
         guard ![.melody, .voices, .side].contains(Quiz.kind(item)!), let own = Question(item, in: one(item, Quiz()), tempo: 90, given: true, phrase: 0) else { return nil }
         let low = own.sounds.map(\.key).min() ?? 0
         return (item, own.sounds.map { "\($0.key - low) \(Int(100 * $0.on)) \(Int(100 * $0.off))" }.sorted().joined(separator: ",") + " \(own.answer.map { $0.map { $0.key - low } })")
     })
     same("Theory", Quiz.theory.compactMap { item in
-        let key = one(item, Quiz(isTheory: true))
+        let key = one(item, Quiz(.theory))
         guard let own = Question.theory(item, in: key, tempo: 90), own.tune == nil else { return nil }
         let home = Question.tonic(key, from: 57).key, kind = Quiz.kind(item)!
-        return (item, "\(kind) \(key.isMinor) \(own.clef.map { "\($0)" } ?? "") \(own.asks ?? "") \(own.figures ?? "") \(own.given.map { $0.map { $0.key - home } }) \(own.answer.map { $0.map { $0.key - home } }) \(kind == .signature ? item : "")")
+        return (item, "\(kind) \(key.isMinor) \(own.clef.map { "\($0)" } ?? "") \(own.asks ?? "") \(own.example.map { "\($0.id) \($0.chosen) \(own.choices)" } ?? "") \(own.figures ?? "") \(own.given.map { $0.map { $0.key - home } }) \(own.answer.map { $0.map { $0.key - home } }) \(kind == .signature ? item : "")")
     })
     // The book: what it prints in two grades counts as played in both.
     var book: [(name: String, notes: String)] = []

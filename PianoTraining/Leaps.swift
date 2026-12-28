@@ -1,7 +1,7 @@
 import Foundation
 
 /// Leaps that are drawn anew each time, so that they have to be read and the hands find their places by themselves: from a small reach to
-/// two octaves, from one note to whole chords, up and down, from every step of every key, each hand by itself and both together, there
+/// four octaves, from one note to whole chords, up and down, from every step of every key, each hand by itself and both together, there
 /// each with leaps of its own.
 struct Leap: Codable, Hashable {
     /// What lies at both ends. `find`: nothing before it, the hand comes from off the keys.
@@ -48,8 +48,8 @@ struct Leap: Codable, Hashable {
     }
 
     /// As far as the hand moves, from its middle to its middle, in half steps.
-    static let reaches = [4, 7, 12, 16, 24]
-    static func name(_ reach: Int) -> String { [4: "a third", 7: "a fifth", 12: "an octave", 16: "a tenth", 24: "two octaves"][reach] ?? "\(reach) half steps" }
+    static let reaches = [4, 7, 12, 16, 24, 36, 48]
+    static func name(_ reach: Int) -> String { [4: "a third", 7: "a fifth", 12: "an octave", 16: "a tenth", 24: "two octaves", 36: "three octaves", 48: "four octaves"][reach] ?? "\(reach) half steps" }
 
     var kind = Kind.notes
     var reach = 12
@@ -71,7 +71,8 @@ struct Leap: Codable, Hashable {
     /// the hands one after the other.
     static let ready: [Leap] = {
         let all: [(Kind, [Int])] = [(.notes, [4, 7, 12]), (.findNote, [0]), (.notes, [16, 24]), (.notePair, [7, 12, 24]), (.findPair, [0]), (.pairs, [7, 12, 24]), (.noteTriad, [7, 12, 24]), (.findTriad, [0]), (.triads, [7, 12, 24]),
-                                    (.noteChord, [7, 12, 24]), (.findChord, [0]), (.chords, [12, 24]), (.mixed, [24])]
+                                    (.noteChord, [7, 12, 24]), (.findChord, [0]), (.chords, [12, 24]), (.mixed, [24]),
+                                    (.notes, [36]), (.notePair, [36]), (.pairs, [36]), (.noteTriad, [36]), (.triads, [36]), (.noteChord, [36]), (.chords, [36]), (.mixed, [36]), (.notes, [48])]
         return all.flatMap { kind, reaches in reaches.flatMap { [Leap(kind, $0, isApart: true), Leap(kind, $0)] } }
     }()
     private static let places = Dictionary(uniqueKeysWithValues: ready.enumerated().map { ($1, $0) })
@@ -91,8 +92,8 @@ struct Leap: Codable, Hashable {
         }
     }
 
-    /// Where the right and the left hand go: as far as the arm reaches without a turn of the body.
-    private static let fields = [55...93, 29...67]
+    /// Where the right and the left hand go: as far as the arm reaches without a turn of the body, and beyond two octaves the body goes along.
+    var fields: [ClosedRange<Int>] { reach > 24 ? [48...100, 24...76] : [55...93, 29...67] }
 
     /// What the hand can take, in steps of the scale from its lowest note: thirds to octaves, triads in each position, chords of four notes.
     private static let shapes: [Int: [[Int]]] = [1: [[0]], 2: (2...7).map { [0, $0] }, 3: [[0, 2, 4], [0, 2, 5], [0, 3, 5]], 4: [[0, 2, 4, 7], [0, 2, 5, 7], [0, 3, 5, 7], [0, 2, 4, 6]]]
@@ -109,7 +110,7 @@ struct Leap: Codable, Hashable {
                 shapes.filter { low + $0.last! < scale.count }.map { shape in shape.map { scale[low + $0] } }.filter { field.contains($0.last!.key) }
             }
         }
-        let places = Self.fields.map { field in Self.shapes.mapValues { all($0, in: field) } }
+        let places = fields.map { field in Self.shapes.mapValues { all($0, in: field) } }
         func middle(_ tones: [Drill.Tone]) -> Double { Double(tones[0].key + tones.last!.key) / 2 }
         /// Beyond the smaller reach before it; of the smallest one a third, not a step.
         let before = Double(Self.reaches.last { $0 < reach } ?? 2)

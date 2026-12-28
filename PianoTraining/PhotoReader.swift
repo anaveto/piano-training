@@ -54,7 +54,11 @@ enum PhotoReader {
                 guard progress(number, 0) else { throw CancellationError() }
                 guard let own = page(number) else { note.say("page \(number + 1): no picture"); continue }
                 let (picture, isBlurred) = await prepared(own, number + 1, note)
-                if isBlurred, let blurred, await !blurred(number + 1) { throw CancellationError() }
+                if isBlurred, let blurred {
+                    note.say("page \(number + 1): asks, as it is blurred")
+                    guard await blurred(number + 1) else { throw CancellationError() }
+                    note.say("page \(number + 1): is read as it is")
+                }
                 do {
                     let (sheet, own, unclear) = try await read(picture, number + 1, note) { progress(number, $0) }
                     out.unclear += unclear.map { $0.moved(out.sheet.bars.count) }
@@ -76,7 +80,7 @@ enum PhotoReader {
         }
         // Once for all pages: the piece that it is, and what is known of it where they leave something open.
         if knows {
-            let found = await KnownPiece.look(out.sheet, out.fixes, out.pages)
+            let found = await KnownPiece.look(out.sheet, out.fixes, out.unclear, out.pages)
             (out.sheet, out.fixes, out.names) = (found.sheet, found.fixes, found.names)
         }
         // A bar that does not add up, or was made to.
@@ -98,7 +102,7 @@ enum PhotoReader {
             guard let image = picture.cgImage else { return (picture, false) }
             let (turns, look) = ScanTurn.needed(image)
             note.say("page \(page): \(image.width) x \(image.height), turned by \(turns) quarters, \(look); kept as \(kept)")
-            return (turns == 0 ? picture : ScanTurn.turned(image, turns).map { UIImage(cgImage: $0) } ?? picture, look.isPale && look.clefs > 0)
+            return (turns == 0 ? picture : ScanTurn.turned(image, turns).map { UIImage(cgImage: $0) } ?? picture, look.isBlurred)
         }.value
     }
 
@@ -163,13 +167,14 @@ enum PhotoReader {
             var sheet = try Sheet(file: Data(words.utf8))
             sheet.repairRhythm()
             note.say("page \(page): lengths changed in bars \(sheet.bars.indices.filter { sheet.bars[$0].isRepaired }.map { String($0 + 1) }.joined(separator: " "))")
-            let own = ScanRepair.plain(sheet, file: Data(words.utf8), picture: image)
-            let fixes = ScanFixes(own.changes, own.doubts, in: &sheet)
+            let ink = ScanInk(image), own = ScanRepair.plain(sheet, file: Data(words.utf8), picture: image, ink: ink)
+            var fixes = ScanFixes(own.changes, own.doubts, in: &sheet)
             note.say("page \(page): \(own.changes.count) corrections, \(own.doubts.count) doubts\((own.changes + own.doubts).prefix(30).map { "; " + $0.words }.joined())")
             var unclear: [Sheet.Place] = []
-            if let ink = ScanInk(image) {
+            if let ink {
                 let signs = ScanSigns.added(to: sheet, ink: ink, picture: image)
                 (sheet, unclear) = (signs.sheet, signs.unclear)
+                fixes.add(ScanFixes([], signs.doubts, in: &sheet), bars: 0, down: 0)
                 signs.said.forEach { note.say("page \(page): \($0)") }
             } else { note.say("page \(page): no lines of a staff to be seen") }
             return (sheet, fixes, unclear)
@@ -224,6 +229,8 @@ private enum SystemClock { static func now() -> Double { Double(DispatchTime.now
 struct Scanner: UIViewControllerRepresentable {
     @Environment(\.dismiss) private var dismiss
     let take: (UIImage) -> Void
+    /// Each page by itself, where they are no music.
+    var takeEach: (([UIImage]) -> Void)?
 
     static var isThere: Bool { VNDocumentCameraViewController.isSupported }
 
@@ -245,7 +252,9 @@ struct Scanner: UIViewControllerRepresentable {
         func documentCameraViewController(_ controller: VNDocumentCameraViewController, didFinishWith scan: VNDocumentCameraScan) {
             let pages = (0..<scan.pageCount).map { scan.imageOfPage(at: $0) }
             owner.dismiss()
-            if !pages.isEmpty { owner.take(PhotoReader.joined(pages.map { PhotoReader.upright($0, most: PhotoReader.height(of: pages.count)) })) }
+            if pages.isEmpty { return }
+            if let each = owner.takeEach { return each(pages) }
+            owner.take(PhotoReader.joined(pages.map { PhotoReader.upright($0, most: PhotoReader.height(of: pages.count)) }))
         }
 
         func documentCameraViewControllerDidCancel(_ controller: VNDocumentCameraViewController) { owner.dismiss() }

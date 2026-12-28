@@ -4,8 +4,8 @@ One tap on the home page, and the app leads through all trainings. It finds the 
 
 ## What comes next
 
-- **Areas.** Each training is made of areas, about 150 in all: a kind of question, a rhythm such as 3 against 2, a way of playing progressions, a group of Technique, a passage of the player's own.
-- **The weakest first.** The weakest area comes first, for one short turn a day, then the next weakest, until all were trained. Which new one begins first follows from the check-ups.
+- **Areas.** Each training is made of areas, about 150 in all: a kind of question, a rhythm such as 3 against 2, a way of playing progressions, a group of Scales and exercises, a passage of the player's own.
+- **The weakest first.** The weakest area comes first, for one short turn a day, then the next weakest, until all were trained. When a day is too short for all weak areas, they take turns, so that none is left out for long. Which new one begins first follows from the check-ups.
 - **Without end.** When all areas had their turn, what never runs out goes on: Sight reading, Lead sheets, Improvisation and the melodies of Playing by ear, longer and harder the better they go.
 - **What goes wrong in music**, such as octaves, a rhythm of 3 against 2 or a kind of chord, comes first in the training that helps with it.
 - **Chord symbols.** Progressions, Lead sheets and Improvisation begin when the symbols of major and minor chords can be read.
@@ -14,14 +14,14 @@ One tap on the home page, and the app leads through all trainings. It finds the 
 
 ## The first time: a practice round
 
-- A new rhythm, exercise of Technique, passage or progression comes as a practice round first. It is only read, and nothing of it is graded.
-- At first the practice round has the metronome in Rhythm and Progressions. In Technique and Pieces it is in free tempo, where the music waits for each note.
+- A new rhythm, exercise of Scales and exercises, passage or progression comes as a practice round first. It is only read, and nothing of it is graded.
+- At first the practice round has the metronome in Rhythm and Progressions. In Scales and exercises and Learn a piece it is in free tempo, where the music waits for each note.
 - The graded rounds begin at 60 beats a minute. Only a second one with a mistake makes it slower.
 - The practice round, the first tempo and the number of tries can be changed, and the practice round can be left out.
 
 ## What has to be perfect
 
-An exercise of Technique, a rhythm and a passage have to be perfect.
+An exercise of Scales and exercises, a rhythm and a passage have to be perfect.
 
 - It is worked at one tempo through its keys, faster until the first mistakes. Then only the keys that failed come, from slower up to just before that tempo. Then it rests until the next day.
 - It comes a little every day until it was perfect at its full tempo on three days. Leaps take turns, and wider ones come in before that.
@@ -53,7 +53,7 @@ In all other trainings 80 to 90% are to be right. Tempo and difficulty follow th
 
 ## The home page, Skills and Statistics
 
-- **Home page.** The trainings stand in columns, by what they train. Below them: "Today", the time of today; "Weakest area", the one that Automatic practice takes first; "Past 7 days", the minutes of each day. A tap opens each: the time of each training against a daily target, the five weakest areas with their reasons, and a chart of the week.
+- **Home page.** The trainings stand in columns, by what they train. Below them: "Today", the time of today; "Weakest area", the one that is least firm; "Past 7 days", the minutes of each day. A tap opens each: the time of each training against a daily target, the five weakest areas with their reasons, and a chart of the week.
 - **Skills** shows what the notes and answers say about the player: ledger lines, leaps, accidentals, each interval and kind of chord, each hand, each note value and more, with a share of right ones and its margin. At its top stands what needs attention: what is clearly weaker than the rest, what fell in the past week, and what does not move. The automatic modes then ask more of it.
 - **Statistics** show the time and the results of each training over 7 days, 30 days, 12 months or all time, and in Sight reading the level that is read, day by day.
 

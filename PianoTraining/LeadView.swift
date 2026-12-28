@@ -43,6 +43,7 @@ struct LeadView: View {
                 Section {
                     if !settings.autoLeads { Number(.tempo, usual: nil, $settings.leads.tempo, 20...300, step: 2) { "\($0) quarter notes a minute" }.padding(.vertical, 6) }
                     Toggle(.metronome, isOn: $settings.metronome).padding(.vertical, 6)
+                    Toggle(.tune, isOn: $settings.leads.tune).padding(.vertical, 6)
                     Toggle(.bass, isOn: $settings.leads.bass).padding(.vertical, 6)
                     Toggle(.listen, isOn: $settings.leads.listens).padding(.vertical, 6)
                     Waits(settings: $settings)
@@ -132,28 +133,33 @@ struct TunesPage: View {
         let book = LeadBook.shared, own = settings.leads
         let found = book.tunes.filter { (own.styles.isEmpty || !own.styles.isDisjoint(with: $0.styles)) && (search.isEmpty || $0.title.localizedStandardContains(search) || $0.by.localizedStandardContains(search)) }.sorted { $0.title.localizedStandardCompare($1.title) == .orderedAscending }
         PaperList {
-            Section("Styles") {
+            Section {
                 LazyVGrid(columns: [GridItem(.adaptive(minimum: 170), spacing: 8)], spacing: 8) {
                     ForEach(book.styles, id: \.self) { style in
                         Chip(title: style, on: own.styles.contains(style)) { settings.leads.styles.formSymmetricDifference([style]) }
                     }
                 }
                 .padding(.vertical, 6)
-            }
+            } header: { Text("Styles") } footer: { Text("“Swing” is on where the score says so, or where the tune is known as swing. Tap it to have a tune played and graded the other way.") }
             Section {
                 if !own.tunes.isEmpty { Button("Clear the choice: all come") { settings.leads.tunes = [] }.padding(.vertical, 6) }
                 ForEach(found, id: \.id) { tune in
-                    Button { settings.leads.tunes.formSymmetricDifference([tune.id]) } label: {
-                        HStack {
-                            VStack(alignment: .leading) {
-                                Text(tune.title).foregroundStyle(Color.primary)
-                                Text([tune.by, tune.year ?? ""].filter { !$0.isEmpty }.joined(separator: ", ")).font(.callout).foregroundStyle(.secondary)
+                    HStack(spacing: 16) {
+                        Button { settings.leads.tunes.formSymmetricDifference([tune.id]) } label: {
+                            HStack {
+                                VStack(alignment: .leading) {
+                                    Text(tune.title).foregroundStyle(Color.primary)
+                                    Text([tune.by, tune.year ?? ""].filter { !$0.isEmpty }.joined(separator: ", ")).font(.callout).foregroundStyle(.secondary)
+                                }
+                                Spacer()
+                                if own.tunes.contains(tune.id) { Image(systemName: "checkmark").bold().foregroundStyle(Color.accentColor) }
                             }
-                            Spacer()
-                            if own.tunes.contains(tune.id) { Image(systemName: "checkmark").bold() }
+                            .contentShape(.rect)
                         }
+                        .buttonStyle(.plain)
+                        .accessibilityAddTraits(own.tunes.contains(tune.id) ? .isSelected : [])
+                        if tune.canSwing { Chip(title: "Swing", on: own.isSwung(tune)) { settings.leads.turnSwing(of: tune) }.frame(width: 84).accessibilityLabel("Swing, \(tune.title)") }
                     }
-                    .accessibilityAddTraits(own.tunes.contains(tune.id) ? .isSelected : [])
                 }
             } header: { Text("\(found.count) tune\(found.count == 1 ? "" : "s")") } footer: { Text("Jazz standards from MuseScore, their chords compared with those of the collection iRb; the other tunes from OpenEWLD.") }
         }

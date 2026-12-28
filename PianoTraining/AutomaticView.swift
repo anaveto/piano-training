@@ -42,7 +42,7 @@ private struct SessionView: View {
                     if practice.stage == .card { Card(practice: practice, block: block) } else {
                         header(block)
                         switch block.subject {
-                        case .notes: AskingBlock(trainer: Trainer(player, statistics, courses.notes), practice: practice) { EarQuestion(trainer: $0, settings: practice.settings) }
+                        case .notes: AskingBlock(trainer: EarTrainer(player, statistics, courses.notes), practice: practice) { HeardView(trainer: $0, settings: practice.settings) }
                         case .chords: AskingBlock(trainer: ChordTrainer(player, statistics, courses.chords), practice: practice) { ChordQuestion(trainer: $0, settings: practice.settings) }
                         case .byEar, .theory: AskingBlock(trainer: Asker(player, statistics, courses[block.subject]), practice: practice) { AskedView(trainer: $0, settings: practice.settings) }
                         case .solo: SoloBlock(practice, player, statistics, courses.solo)
@@ -60,7 +60,7 @@ private struct SessionView: View {
             controls(block)
             // How much of it is done.
             GeometryReader { area in
-                block.subject.color.frame(width: area.size.width * (practice.left?.share ?? 0))
+                block.home.color.frame(width: area.size.width * (practice.left?.share ?? 0))
             }
             .frame(height: 5).background(Color.track)
             .accessibilityElement().accessibilityLabel("Progress of this block").accessibilityValue(practice.left?.share.map { $0.formatted(.percent.precision(.fractionLength(0))) } ?? "")
@@ -69,7 +69,7 @@ private struct SessionView: View {
 
     private func controls(_ block: Practice.Block) -> some View {
         HStack(spacing: 16) {
-            Circle().fill(block.subject.color).frame(width: 14, height: 14)
+            Circle().fill(block.home.color).frame(width: 14, height: 14)
             // The buttons are never cut; a long name gets smaller.
             Text(block.title).bold().minimumScaleFactor(0.6).layoutPriority(1)
             // It stood on the card before; here only where there is room for all of it.
@@ -96,7 +96,7 @@ private struct SessionView: View {
     }
 
     private func skip() {
-        guard let subject = practice.block?.subject else { return }
+        guard let subject = practice.block?.home else { return }
         let tallies = statistics.session(subject).values.reduce(Tally(), +)
         practice.finish(share: tallies.count == 0 ? nil : tallies.points / Double(tallies.count))
     }
@@ -108,7 +108,7 @@ private struct SessionView: View {
                 ForEach(practice.blocks) { block in
                     VStack(alignment: .leading, spacing: 6) {
                         HStack(spacing: 10) {
-                            Circle().fill(block.subject.color).frame(width: 12, height: 12)
+                            Circle().fill(block.home.color).frame(width: 12, height: 12)
                             Text(block.title).bold()
                             Spacer()
                             if let share = block.share { Text("\(share.formatted(.percent.precision(.fractionLength(0)))) right").foregroundStyle(.secondary) }
@@ -142,7 +142,7 @@ private struct SessionView: View {
         var body: some View {
             VStack(spacing: 20) {
                 Text(block.id == 0 ? "First" : "Next").font(.title2).foregroundStyle(.secondary)
-                Circle().fill(block.subject.color).frame(width: 36, height: 36)
+                Circle().fill(block.home.color).frame(width: 36, height: 36)
                 Text(block.title).font(.system(size: 64, weight: .bold)).multilineTextAlignment(.center).lineLimit(2).minimumScaleFactor(0.5).padding(.horizontal, 32)
                 Text(midi.connected == nil ? "Keyboard disconnected" : block.reason).font(.title2)
                 if practice.wantsBreak { Text("\(spoken(practice.total)) so far: time for a short break.\(waits ? "" : " Any key to go on.")").font(.title2).foregroundStyle(.secondary) }
@@ -157,7 +157,7 @@ private struct SessionView: View {
             .onPedal { if midi.connected != nil { practice.begin(started: true) } }
             .onAppear { if practice.wantsBreak, !waits { midi.onKey = { _, down, _, _ in if down { practice.begin() } } } }
             .task(id: midi.connected != nil && scenePhase == .active) {
-                guard !practice.wantsBreak, midi.connected != nil, scenePhase == .active, (try? await Task.sleep(for: .seconds(practice.settings.practiceCard))) != nil else { return }
+                guard !practice.wantsBreak, midi.connected != nil, scenePhase == .active, (try? await pause(Double(practice.settings.practiceCard))) != nil else { return }
                 practice.begin()
             }
         }
