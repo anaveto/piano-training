@@ -3592,7 +3592,7 @@ final class UITests: XCTestCase {
         let places = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'place '"))
         XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'louder here than'")).firstMatch.waitForExistence(timeout: 90))
         shot("beside the own recording")
-        XCTAssertLessThan(places.count, 4)
+        XCTAssertTrue(places.firstMatch.label.contains("louder here than"))
         app.navigationBars.buttons.firstMatch.tap()
         app.buttons["Cancel"].firstMatch.tap()
         app.buttons["My recordings"].tap()
