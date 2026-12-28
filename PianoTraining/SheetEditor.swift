@@ -275,6 +275,8 @@ struct SheetEditor: View {
 
     /// The keys are free before the page below takes them.
     private func close() {
+        // The question about a blurred page is still open: its answer closes.
+        if goesOn != nil { return answer(false) }
         hush()
         Draft.forget()
         midi.onKey = nil

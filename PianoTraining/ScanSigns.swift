@@ -41,14 +41,25 @@ struct ScanSigns {
     /// `said`: what was found, for the log.
     static func added(to sheet: Sheet, ink: ScanInk, picture: CGImage) -> (sheet: Sheet, said: [String], unclear: [Sheet.Place], doubts: [ScanRepair.Change]) {
         let staves = "\(ink.staves.count) staves, \(ink.staves.count { !$0.clefs.isEmpty }) with a clef, lines \(String(format: "%.1f", ink.space)) points apart\(ink.isPale ? ", pale" : "")"
+        let start = clock()
+        defer { trace("cpu signs \(String(format: "%.2f", Double(clock() - start) / Double(CLOCKS_PER_SEC)))") }
         guard var own = ScanSigns(sheet, ink, picture) else { return (sheet, [staves + ": no signs looked for"], [], []) }
+        trace("cpu columns \(String(format: "%.2f", Double(clock() - start) / Double(CLOCKS_PER_SEC)))")
         own.said.insert(staves + ", \(own.columns.count { $0.isSure }) of \(own.columns.count) heads found again", at: 0)
+        var last = clock()
+        func took(_ part: String) { let now = clock(); trace("cpu \(part) \(String(format: "%.2f", Double(now - last) / Double(CLOCKS_PER_SEC)))"); last = now }
         own.words()
+        took("words")
         own.fingers()
+        took("fingers")
         own.hairpins()
+        took("hairpins")
         own.slurs()
+        took("slurs")
         own.strokes()
+        took("strokes")
         own.ornaments()
+        took("ornaments")
         return (own.sheet, own.said, own.unclear, own.doubts)
     }
 
@@ -1000,8 +1011,14 @@ struct ScanSigns {
         let lines = Set(columns.map(\.line)).sorted()
         guard !lines.isEmpty else { return }
         var count = 0
-        for box in rows() {
-            let read = texts(CGRect(x: (box.minX - 1.5 * u) * scale, y: (box.minY - 0.8 * u) * scale, width: (box.width + 3 * u) * scale, height: (box.height + 1.6 * u) * scale)).sorted { $0.from < $1.from }
+        // The places are read side by side: it is by far the longest part.
+        let places = rows().map { box in CGRect(x: (box.minX - 1.5 * u) * scale, y: (box.minY - 0.8 * u) * scale, width: (box.width + 3 * u) * scale, height: (box.height + 1.6 * u) * scale) }
+        var reads = [[Text]](repeating: [], count: places.count)
+        reads.withUnsafeMutableBufferPointer { out in
+            nonisolated(unsafe) let out = out
+            DispatchQueue.concurrentPerform(iterations: places.count) { [self] in out[$0] = texts(places[$0]).sorted { $0.from < $1.from } }
+        }
+        for read in reads {
             count += 1
             read.forEach { Self.trace("text \($0)") }
             // No letter is a finger, those of the loudness neither.
