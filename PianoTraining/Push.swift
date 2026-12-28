@@ -248,7 +248,7 @@ struct Climb: Codable, Equatable {
         clean = now
         if opens == true, goesOn != true {
             isOver = true
-            return "clean at \(say(now)) in \(keys.count == 1 ? "the last new key" : "all \(keys.count) new keys"): rests until tomorrow, then faster"
+            return "clean at \(say(now)) in \(keys.count == 1 ? "the last new key" : "all \(keys.count) new keys"): rests until tomorrow"
         }
         let next = min(most, faster(push))
         if now >= most {
