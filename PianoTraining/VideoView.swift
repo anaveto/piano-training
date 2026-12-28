@@ -72,7 +72,7 @@ final class Video: NSObject, WKScriptMessageHandler {
             isPlaying = false
             problem = switch Int(more ?? 0) {
             case 100: "This video is no longer on YouTube."
-            case 101, 150: "YouTube shows this video only on its own page."
+            case 101, 150: "YouTube does not show this video here."
             default: "The video needs the internet."
             }
         default: break

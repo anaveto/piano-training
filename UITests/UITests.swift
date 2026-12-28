@@ -2656,7 +2656,7 @@ final class UITests: XCTestCase {
         shot("jazz")
         app.searchFields.firstMatch.tap()
         app.searchFields.firstMatch.typeText("Blue Monk")
-        app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Blue Monk'")).firstMatch.tap()
+        app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Blue Monk,'")).firstMatch.tap()
         let pianists = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'pianist '"))
         XCTAssertTrue(pianists.firstMatch.waitForExistence(timeout: 20))
         sleep(5)
@@ -2665,6 +2665,8 @@ final class UITests: XCTestCase {
         let place = app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'louder here than'")).firstMatch
         XCTAssertTrue(place.waitForExistence(timeout: 90))
         shot("compared")
+        // Its own notes were played with one place louder: that place alone is left.
+        XCTAssertLessThan(app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'place '")).count, 3)
         app.swipeUp()
         app.buttons["In the video"].firstMatch.tap()
         sleep(6)
@@ -2712,8 +2714,7 @@ final class UITests: XCTestCase {
         shot("the one played after")
         XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'louder here than'")).firstMatch.exists)
         XCTAssertLessThan(places.count, 3)
-        app.buttons["In the video"].firstMatch.tap()
-        sleep(6)
+        if app.buttons["In the video"].firstMatch.exists { app.buttons["In the video"].firstMatch.tap(); sleep(6) }
         shot("video")
         app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Next'")).firstMatch.tap()
         sleep(2)

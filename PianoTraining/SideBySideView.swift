@@ -100,20 +100,22 @@ struct SideBySideView: View {
 
     @ViewBuilder private var watching: some View {
         if let one = page.performance(page.second) {
-            if one.video != nil {
+            if let problem = one.video == nil ? nil : video.problem { Text(problem).foregroundStyle(Color.reading) } else if one.video != nil {
                 VideoView(video: video).aspectRatio(16 / 9, contentMode: .fit).frame(maxHeight: 360).clipShape(.rect(cornerRadius: 10)).frame(maxWidth: .infinity)
-                if let problem = video.problem { Text(problem).foregroundStyle(Color.reading) }
             }
             HStack(spacing: 14) {
                 Button(playing?.who == page.second && playing?.bars == whole ? "Stop" : "Hear \(one.player) from the notes", systemImage: playing?.who == page.second && playing?.bars == whole ? "stop.fill" : "pianokeys") {
                     if playing != nil { hush() } else { play([page.second!], whole) }
                 }
                 .buttonStyle(.bordered)
-                if one.video == nil || video.problem != nil { Button("Look for the video on YouTube", systemImage: "magnifyingglass") { search(one) }.buttonStyle(.bordered) }
+                if !isSeen(one) { Button("Look for the video on YouTube", systemImage: "magnifyingglass") { search(one) }.buttonStyle(.bordered) }
             }
             .lineLimit(1).minimumScaleFactor(0.7)
         }
     }
+
+    /// Its video can be watched here.
+    private func isSeen(_ one: Performance?) -> Bool { one?.video != nil && video.problem == nil }
 
     private var whole: Range<Int> { page.second.flatMap { page.takes[$0] }?.bars(page.ground) ?? 0..<page.ground.begins.count - 1 }
 
@@ -132,7 +134,7 @@ struct SideBySideView: View {
         if page.isLost { return "These notes are not found in the piece. Play at least one or two bars of it." }
         switch page.step {
         case .playFirst: return "Play the piece or a passage in your own way first, before you hear anybody."
-        case .hear(let name): return "\(page.performance(page.second)?.video == nil ? "Hear" : "Watch") \(name) now. Listen for one thing at a time: first the loudness, then where the time goes."
+        case .hear(let name): return "\(isSeen(page.performance(page.second)) ? "Watch" : "Hear") \(name) now. Listen for one thing at a time: first the loudness, then where the time goes."
         case .imitate(let name): return "Play the same passage as \(name) does. It is compared by itself when you stop."
         case .look: return page.differences.isEmpty ? "No place differs by more than two pianists usually do." : "These places differ most. Hear both, and play again if you like."
         case .ownWay: return "Now play it in your own way again, with nobody in the ear."
@@ -202,7 +204,7 @@ struct SideBySideView: View {
             if let a = page.first { Button(page.title(a), systemImage: "speaker.wave.2.fill") { play([a], bars) }.accessibilityIdentifier("hear first") }
             if let b = page.second { Button(page.title(b), systemImage: "speaker.wave.2.fill") { play([b], bars) }.accessibilityIdentifier("hear second") }
             if let a = page.first, let b = page.second { Button("One after the other", systemImage: "arrow.left.arrow.right") { play([b, a], bars) } }
-            if let one = page.performance(page.second), one.video != nil, let take = page.takes[page.second!] {
+            if let one = page.performance(page.second), isSeen(one), let take = page.takes[page.second!] {
                 Button("In the video", systemImage: "play.rectangle") {
                     hush(); page.began(page.second)
                     let own = take.passage(bars, page.ground), start = one.start ?? 0
