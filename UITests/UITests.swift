@@ -526,10 +526,15 @@ final class UITests: XCTestCase {
         see("Connected")
         app.buttons["Sight reading"].tap()
         XCTAssertTrue(app.buttons["Start"].waitForExistence(timeout: 5))
-        scroll("Note colors")
+        scroll("Wrong keys")
         stands("held up to 130%")
-        XCTAssertEqual(["Timing", "Note length", "Rests", "Wrong keys", "Note colors"].map { app.switches[$0].value as? String }, ["0", "1", "1", "0", "1"])
+        XCTAssertEqual(["Timing", "Note length", "Rests", "Wrong keys"].map { app.switches[$0].value as? String }, ["0", "1", "1", "0"])
+        app.buttons["Settings"].tap()
+        for _ in 0..<40 where !app.switches["Note colors"].isHittable { app.swipeUp(velocity: 500) }
+        XCTAssertEqual(app.switches["Note colors"].value as? String, "1")
         flip("Note colors")
+        app.buttons["Done"].tap()
+        sleep(1)
         step("pedal")
         XCTAssertTrue(app.staticTexts["Count 1"].waitForExistence(timeout: 10))
         hold(60) { !line(1).exists || colours(1)[0] < 5 }
@@ -1003,10 +1008,14 @@ final class UITests: XCTestCase {
         shot("own")
         said(".*: [0-9]+ ?% right · the line: [0-9]+ of [0-9]+ notes · .*notes fit")
         shot("tones said")
-        // The pedal stops it, and begins again.
+        // The pedal stops it, and it goes on with the same bar, counted off.
         sleep(8)
         step("pedal")
         see(sign)
+        shot("paused")
+        step("pedal")
+        XCTAssertTrue(app.staticTexts["Count 4"].waitForExistence(timeout: 3))
+        shot("goes on")
 
         begin("scale", "I7*4-IV7*2-I7*2-V7-IV7-I7-V7", ["exact"], ",\"shows\":false")
         step("pedal")
@@ -1856,6 +1865,7 @@ final class UITests: XCTestCase {
             ("thirds", "major", "Thirds", #""figure":1,"loudness":"Right hand louder""#, "C major scale in thirds", ["100% right"]),
             ("trills", "major", "Trills", #""figure":4,"hands":0"#, "C major, trills", ["100% right"]),
             ("held", "major", "One note held", #""figure":2,"motion":"Contrary""#, "C major, one note held", ["100% right"]),
+            ("held octaves", "major", "Octaves with held notes inside", #""figure":2"#, "C major in octaves with held notes inside", ["100% right"]),
             ("swing", "major", "Scale or arpeggio", #""figure":2,"swing":67,"motion":"Left hand plays ii–V–I""#, "C major scale", ["100% right"]),
             ("alberti", "cadence", "Alberti bass", #""figure":4"#, "C major: I–IV–V7–I, alberti bass", ["100% right"]),
             ("walking", "blues", "Walking bass", #""figure":2"#, "C major: 12-bar blues, walking bass", []),
@@ -4525,12 +4535,12 @@ final class UITests: XCTestCase {
         XCTAssertTrue(standing("Learning ").allSatisfy { $0.hasSuffix(" of 7") })
         app.navigationBars.buttons.firstMatch.tap()
         app.buttons["Sight reading"].tap()
-        XCTAssertTrue(stepper("80% right, Target").waitForExistence(timeout: 5))
-        stepper("80% right, Target").buttons.element(boundBy: 1).tap()
-        XCTAssertTrue(stepper("81% right, Target").waitForExistence(timeout: 3))
+        XCTAssertTrue(app.buttons["Settings"].waitForExistence(timeout: 5))
         shot("sight reading")
         app.buttons["Settings"].tap()
-        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'The tempo stays from 76 to 86%'")).firstMatch.waitForExistence(timeout: 5))
+        XCTAssertTrue(stepper("80%, Easier below").waitForExistence(timeout: 5))
+        stepper("80%, Easier below").buttons.element(boundBy: 1).tap()
+        XCTAssertTrue(stepper("81%, Easier below").waitForExistence(timeout: 3))
         pages("reading", 4)
         set("4 beats, Count before the start", 0, 2)
         XCTAssertTrue(stepper("2 beats, Count before the start").waitForExistence(timeout: 3))

@@ -65,6 +65,7 @@ Each stroke is judged by its exact moment and against those around it. The app s
 - Each note is compared with its neighbors. A note that is early, late, too loud or too soft is marked.
 - After each exercise the app names what was uneven, such as "4th of 4 early by 18 ms" or "2 beats uneven", and where the notes were on the metronome as a whole.
 - One beat that is slightly uneven counts as a mistake.
+- Where one finger holds a key while the others play, the held notes also count by themselves: if they are let go too early, the exercise is not perfect, however good the rest is.
 
 ### Faster when perfect
 
