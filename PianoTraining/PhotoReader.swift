@@ -76,7 +76,7 @@ enum PhotoReader {
         }
         // Once for all pages: the piece that it is, and what is known of it where they leave something open.
         if knows {
-            let found = await KnownPiece.look(out.sheet, out.fixes, out.pages)
+            let found = await KnownPiece.look(out.sheet, out.fixes, out.unclear, out.pages)
             (out.sheet, out.fixes, out.names) = (found.sheet, found.fixes, found.names)
         }
         // A bar that does not add up, or was made to.

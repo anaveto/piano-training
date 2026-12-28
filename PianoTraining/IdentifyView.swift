@@ -151,7 +151,7 @@ final class PieceSearch {
 
 extension KnownPiece {
     /// With what the app holds: its collection, its list and its scores. `pages`: one below the other, as the notes have their places.
-    @MainActor static func look(_ sheet: Sheet, _ fixes: ScanFixes, _ pages: [UIImage]) async -> Found {
+    @MainActor static func look(_ sheet: Sheet, _ fixes: ScanFixes, _ unclear: [Sheet.Place], _ pages: [UIImage]) async -> Found {
         let shelf = Pieces.shared.scores
         var words: [Line] = []
         if let first = pages.first { words = await PieceSearch.words(first) }
@@ -162,7 +162,7 @@ extension KnownPiece {
         }
         let began = Date()
         let found = await Task.detached(priority: .userInitiated) { [words, pictures] in
-            look(sheet, fixes, words: words, pictures: pictures, identifier: Identifier(PieceSearch.file), list: .shared) { id in
+            look(sheet, fixes, unclear, words: words, pictures: pictures, identifier: Identifier(PieceSearch.file), list: .shared) { id in
                 shelf.flatMap { shelf in shelf.entries.first { $0.id == id }.flatMap { try? Sheet(file: shelf.text($0)) } }
             }
         }.value
