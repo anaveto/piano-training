@@ -243,7 +243,7 @@ struct Guide: Equatable {
         case .mistakes:
             guard let (step, _) = Finding.split(item) else { return nil }
             let one = settings[act: .left], other = settings[act: .right], names = step.isPair ? ("the first one", "the second one") : ("Incorrect", "Correct")
-            let task = step == .own ? "Something that you played today, as you played it. Say what went wrong." : step.isPair ? "The same music twice, once with a mistake. Say which one is wrong" + (step.asksPlace ? step.asksKind ? ", where, and what it is." : ", and where." : ".")
+            let task = step == .own ? "Something that you played yourself, as it sounded. Say what went wrong." : step.isPair ? "The same music twice, once with a mistake. Say which one is wrong" + (step.asksPlace ? step.asksKind ? ", where, and what it is." : ", and where." : ".")
                 : step == .heart ? "First as it is written, then to be judged: is it the same? If not, say what is wrong." : "Is it as it is written? If not, say what is wrong."
             return Guide("\(Subject.mistakes.title): \(step.name.lowercased())", task, [
                 "What to do": "Read along while it sounds. The answer need not wait for the end." + (step.asksPlace ? " A mistake is pointed out with a tap on its note, or with its key on the piano; the same key again takes the next place where it stands." : "")

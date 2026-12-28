@@ -119,17 +119,17 @@ final class Finder {
 
     private func make(_ item: String) -> Slipped? {
         if item == Finding.own {
-            while let take = OwnPlaying.shared.next(besides: course.seen) {
+            while let take = OwnPlaying.shared.next(own, besides: course.seen) {
                 course.see(take.name)
-                if let own = Slipped.own(take) { return own }
+                if let question = Slipped.own(take) { return question }
             }
             return nil
         }
         guard let step = Finding.split(item)?.step else { return nil }
-        let state = course[item], done = settings.autoFinding ? state.stage == .known ? 6 : course.isPlacing ? 2 : state.steps : 3
+        guard settings.autoFinding else { return .new(item, level: own.levels, done: 3, tempo: own.tempo, seen: course.seen, bars: own.bars == 0 ? nil : own.bars, keys: own.keys) }
+        let state = course[item], done = state.stage == .known ? 6 : course.isPlacing ? 2 : state.steps
         // Easy music first, and harder with what was right.
-        let level = settings.autoFinding ? 1...min(10, step.level + 0.5 * Double(done)) : 1...Double(max(1, own.level))
-        return .new(item, level: level, done: done, tempo: own.tempo, seen: course.seen, isSure: course.isPlacing && settings.autoFinding)
+        return .new(item, level: 1...min(10, step.level + 0.5 * Double(done)), done: done, tempo: own.tempo, seen: course.seen, isSure: course.isPlacing)
     }
 
     private func put(_ question: Slipped, isNew: Bool) async throws {
@@ -183,9 +183,9 @@ final class Finder {
 
     // MARK: The answer
 
-    /// Which of two is wrong; or of one, whether it is.
+    /// Which of two is wrong; or of one, whether it is. It can be said while the music sounds, which stops then.
     func choose(_ version: Int) {
-        guard phase == .asking, !isNew, self.version == nil, let question, question.step.isPair || isHeard else { return }
+        guard phase == .asking, !isNew, self.version == nil, let question else { return }
         quiet()
         self.version = version
         if !question.step.asksPlace || !question.step.isPair && version == 1 { finish() }
@@ -274,14 +274,16 @@ final class Finder {
         }
     }
 
-    /// "I don't know", in a check-up.
+    /// "I don't know": a check-up asks no more of that kind, and else it is a wrong answer.
     func pass() {
-        guard phase == .asking, course.isPlacing, let question else { return }
+        guard canPass, let question else { return }
+        let isPlacing = settings.autoFinding && course.isPlacing
         quiet()
-        count(question, false, isKnown: false)
-        course.pass(question.item)
+        count(question, false, isKnown: !isPlacing)
+        if isPlacing { course.pass(question.item) }
         show(false)
     }
+    var canPass: Bool { phase == .asking && !isNew && question != nil }
 
     private func finish() {
         guard phase == .asking, let question, let version else { return }

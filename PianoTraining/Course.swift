@@ -341,7 +341,7 @@ final class Course {
     private var isAtWholes: Bool { hasWholes && focus.map(Quiz.isWhole) == true }
     func isPutAway(_ item: String) -> Bool {
         // Something of today that went a little wrong has to be there.
-        if subject == .mistakes, item == Finding.own { return OwnPlaying.shared.next(besides: seen) == nil }
+        if subject == .mistakes, item == Finding.own { return OwnPlaying.shared.next(settings.finding, besides: seen) == nil }
         guard isDaily(item), !isPlacing else { return false }
         // A rhythm that is stuck rests for some days.
         if subject == .rhythm, let due = Speeds.shared.records[Self.id(rhythm: item)]?.due, due > today() { return true }

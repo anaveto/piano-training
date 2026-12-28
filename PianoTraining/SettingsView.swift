@@ -423,12 +423,19 @@ struct SettingsSheet: View {
         if subject != .notes { page }
     }
 
-    private var finding: some View {
+    @ViewBuilder private var finding: some View {
         Section("Questions") {
             Toggle("Show something new first", "The first time with a kind of mistake the answer stands there from the beginning, and nothing counts.", isOn: $settings.finding.showNew)
             Seconds(Words("Time to play it right", "After the answer the beat with the mistake can be played as it is written. While you play the page waits. 0: it is not asked for."), usual: first.finding.fix, $settings.finding.fix, least: 0)
             Seconds(.firstWait, usual: first.firstWait, $settings.firstWait, least: 0)
             errors
+        }
+        Section(Finding.Step.own.name) {
+            ForEach(Finding.Source.allCases, id: \.self) { source in
+                Toggle(source.name, source.about, isOn: Binding { settings.finding.sources.contains(source.rawValue) } set: { _ in settings.finding.sources.formSymmetricDifference([source.rawValue]) })
+            }
+            Number("Days", "How far back it goes. 1: only what was played today.", usual: first.finding.days, $settings.finding.days, 1...60) { counted($0, "day") }
+            Number("Mistakes at most", "What had more of them does not come.", usual: first.finding.most, $settings.finding.most, 1...9) { counted($0, "mistake") }
         }
     }
 
@@ -852,12 +859,13 @@ struct Waits: View {
     }
 }
 
-/// In a check-up nobody has to guess.
+/// In a check-up nobody has to guess; `isOpen`: nor anywhere else.
 struct PassButton: View {
     let course: Course
+    var isOpen = false
     let action: () -> Void
 
     var body: some View {
-        if course.isPlacing { Button(course.subject.isPlayed ? "I can’t play this" : "I don’t know", action: action).buttonStyle(.tall).font(.title3) }
+        if course.isPlacing || isOpen { Button(course.subject.isPlayed ? "I can’t play this" : "I don’t know", action: action).buttonStyle(.tall).font(.title3) }
     }
 }

@@ -4,14 +4,18 @@ import SwiftUI
 struct FindView: View {
     @State private var finder: Finder
     @State private var settings = Settings.load()
+    @State private var chooses = false
 
     init(_ player: Player, _ statistics: Statistics, _ course: Course) { _finder = State(initialValue: Finder(player, statistics, course)) }
 
     var body: some View {
-        TrainingView(title: Subject.mistakes.title, trainer: finder, settings: $settings, share: 0.3, isBroad: true) {
+        TrainingView(title: Subject.mistakes.title, trainer: finder, settings: $settings, isCovered: chooses, isEmpty: !settings.autoFinding && settings.finding.isEmpty, share: 0.3, isBroad: true) {
             FoundView(finder: finder, settings: settings)
         } controls: {
-            FindRows(settings: $settings, course: finder.course)
+            FindRows(settings: $settings, course: finder.course, chooses: $chooses)
+        }
+        .sheet(isPresented: $chooses) {
+            NavigationStack { FindPicker(own: $settings.finding).navigationTitle("What to find").toolbar { Button("Done") { chooses = false } } }.presentationSizing(.page)
         }
     }
 }
@@ -20,6 +24,11 @@ struct FindView: View {
 private struct FindRows: View {
     @Binding var settings: Settings
     let course: Course
+    @Binding var chooses: Bool
+    private var chosen: String {
+        let own = settings.finding, steps = Finding.Step.allCases.filter { own.chosen.contains($0.rawValue) }.map(\.name), kinds = Finding.Kind.allCases.filter { own.kinds.contains($0.rawValue) }.map(\.name)
+        return ((steps.isEmpty ? ["All steps"] : steps) + kinds).joined(separator: ", ")
+    }
 
     var body: some View {
         Toggle(.automatic, isOn: $settings.autoFinding)
@@ -28,13 +37,40 @@ private struct FindRows: View {
             Seconds(.pause, usual: Settings.first.finding.spacing, $settings.finding.spacing, least: 0.5)
         }
         if settings.autoFinding { CourseView(course: course) } else {
-            LazyVGrid(columns: [GridItem(.adaptive(minimum: 150), spacing: 6)], spacing: 6) {
-                ForEach(Finding.Step.allCases, id: \.self) { step in
-                    Chip(title: step.name, on: settings.finding.chosen.contains(step.rawValue)) { settings.finding.chosen.formSymmetricDifference([step.rawValue]) }
-                }
+            HStack {
+                Text(chosen).lineLimit(1).minimumScaleFactor(0.6)
+                Spacer()
+                Button("Choose") { chooses = true }
             }
-            Number("Hardest music", "The level of the music at most, from 1 to 10. With no step chosen above all of them come.", usual: nil, $settings.finding.level, 1...10) { "level \($0)" }
         }
+    }
+}
+
+/// By hand: the steps, the kinds of mistakes, and the music.
+private struct FindPicker: View {
+    @Binding var own: Finding
+
+    var body: some View {
+        PaperForm {
+            Section { chips(Finding.Step.allCases.map { ($0.rawValue, $0.name) }, $own.chosen) } header: { Text("Steps") } footer: { Text("With none chosen all of them come.") }
+            Section { chips(Finding.Kind.allCases.map { ($0.rawValue, $0.name) }, $own.kinds) } header: { Text("Kinds of mistakes") } footer: {
+                Text("With none chosen each step has its own. Else each step asks for those that it can have, and “\(Finding.Step.own.name)” comes only if it is chosen above.")
+            }
+            Section("Music") {
+                Levels(.levels, .reading, $own.levelLow, $own.levelHigh).padding(.vertical, 6)
+                Number("Bars at most", "The easy steps have two bars, the others four.", usual: nil, $own.bars, 0...4) { $0 == 0 ? "as the step has them" : counted($0, "bar") }.padding(.vertical, 6)
+            }
+            Section { SightKeyPicker(keys: $own.keys) } header: { Text("Keys") } footer: { Text("With all of them the music comes in the key it is written in.") }
+        }
+        .font(.title3)
+        .navigationBarTitleDisplayMode(.inline)
+    }
+
+    private func chips(_ all: [(id: String, name: String)], _ chosen: Binding<Set<String>>) -> some View {
+        LazyVGrid(columns: [GridItem(.adaptive(minimum: 150), spacing: 6)], spacing: 6) {
+            ForEach(all, id: \.id) { one in Chip(title: one.name, on: chosen.wrappedValue.contains(one.id)) { chosen.wrappedValue.formSymmetricDifference([one.id]) } }
+        }
+        .padding(.vertical, 4)
     }
 }
 
@@ -57,7 +93,7 @@ struct FoundView: View {
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             buttons.frame(minHeight: 104).opacity(sign == nil ? 1 : 0)
-            Prompt(prompt, finder.isCorrect, finder.course, isAutomatic: settings.autoFinding, pass: finder.pass)
+            Prompt(prompt, finder.isCorrect, finder.course, isAutomatic: settings.autoFinding, canPass: finder.canPass, pass: finder.pass)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .onChange(of: finder.question.map { "\($0.id) \($0.item) \($0.hidden.count)" }, initial: true) { plate = finder.question.map { Plate($0.piece, without: $0.hidden) } }
@@ -77,9 +113,9 @@ struct FoundView: View {
                     // Of two versions one has one mistake: there the last word is enough, unless a key left the place open.
                     if !question.step.isPair || finder.isWhole { Button("Confirm", action: finder.confirm).font(.title3.bold()).buttonStyle(.main).disabled(!finder.isWhole) }
                 } else if finder.isOpen { again } else {
-                    ActButton(question.step.isPair ? "First" : "Incorrect", .left, settings) { finder.choose(0) }.disabled(!question.step.isPair && !finder.isHeard)
+                    ActButton(question.step.isPair ? "First" : "Incorrect", .left, settings) { finder.choose(0) }
                     again
-                    ActButton(question.step.isPair ? "Second" : "Correct", .right, settings) { finder.choose(1) }.disabled(!question.step.isPair && !finder.isHeard)
+                    ActButton(question.step.isPair ? "Second" : "Correct", .right, settings) { finder.choose(1) }
                 }
             }
         } else { Color.clear }
@@ -111,12 +147,16 @@ struct FoundView: View {
         case .what, .hands, .played, .hard: return "Which one is wrong, where, and what is it?"
         case .alone: return "Is it right? If not: where, and what is it?"
         case .heart: return "Is it as it is written?"
-        case .own: return "You played this today. What went wrong?"
+        case .own: return "You played this yourself. What went wrong?"
         }
     }
 
     private var prompt: String {
-        guard let question = finder.question else { return finder.phase == .stopped && finder.isWithout ? "Nothing of today is there to be found" : " " }
+        guard let question = finder.question else {
+            if !settings.autoFinding, settings.finding.isEmpty { return "Nothing is chosen" }
+            guard finder.phase == .stopped, finder.isWithout else { return " " }
+            return settings.autoFinding || settings.finding.list == [Finding.own] ? "Nothing that you played is there to be found" : "There is no music with that"
+        }
         let step = question.step, check = settings.autoFinding && finder.course.isPlacing ? "\(finder.course.placingText): " : ""
         if finder.phase == .shown { return answer(question) + (finder.wanted == nil || finder.isNew ? "" : finder.isFixed ? ". That is it" : ". Play the beat as it is written") }
         if finder.isNew { return answer(question) }
