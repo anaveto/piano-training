@@ -26,7 +26,7 @@ struct BooksView: View {
                     Section("\(books.all.count) book\(books.all.count == 1 ? "" : "s")") {
                         ForEach(books.all) { book in
                             NavigationLink { BookPage(player: player, statistics: statistics, course: course, id: book.id) } label: { BookRow(book: book, state: Self.state(book)) }
-                                .swipeActions { Button("Remove", role: .destructive) { books.remove(book.id) } }
+                                .swipeActions { Button("Remove", role: .destructive) { books.remove(book.id) }.tint(.badText) }
                         }
                     }
                 }
@@ -61,8 +61,8 @@ struct BooksView: View {
     /// How many pieces are in it, or what was not found.
     static func state(_ book: Book) -> String {
         let books = Books.shared
-        if books.asked.contains(book.id) { return "Looking it up …" }
-        if books.isOpen(book), book.byHand.isEmpty { return book.title.isEmpty ? book.asked == nil ? "Not looked up: no answer yet" : "Not found in any catalogue" : "Its pieces were not found" }
+        if books.asked.contains(book.id) { return "Looking it up…" }
+        if books.isOpen(book), book.byHand.isEmpty { return book.title.isEmpty ? book.asked == nil ? "Not looked up yet: no answer" : "Not found in any catalogue" : "Its pieces were not found" }
         let lines = books.contents(book), count = BookReader.shown(lines.flatMap(\.works)).count, others = lines.filter { $0.works.isEmpty }.count
         return "\(count + others) piece\(count + others == 1 ? "" : "s")"
     }
@@ -74,13 +74,13 @@ struct BooksView: View {
                     HStack {
                         BookRow(book: book, state: "")
                         Spacer()
-                        if books[book.id] != nil { Text("In your books").font(.body).foregroundStyle(.goodText) } else { Image(systemName: "plus.circle") }
+                        if books[book.id] != nil { Text("In your books").font(.body).foregroundStyle(.goodText) } else { Image(systemName: "plus.circle").foregroundStyle(Color.accentColor) }
                     }
                     .contentShape(.rect)
                 }
                 .foregroundStyle(.primary)
             }
-            if isAsking { HStack { Text("Looking it up …"); Spacer(); ProgressView() }.foregroundStyle(.secondary) }
+            if isAsking { HStack { Text("Looking it up…"); Spacer(); ProgressView() }.foregroundStyle(.secondary) }
             else if found.isEmpty {
                 if let number = BookNumber.read(text) { Button("Add \(BookNumber.written(number))") { add(number) } }
                 else { Button("Add “\(text)”") { put(Book(id: "own-" + Pieces.newID(), title: text)) } }
@@ -156,12 +156,12 @@ struct BookPage: View {
                                         if let own = mine[work.id] { Text(own.state.rawValue).font(.body).foregroundStyle(.goodText) }
                                     }
                                 }
-                                .swipeActions { if book.byHand.contains(work.id) { Button("Take out", role: .destructive) { books.change(id, work) } } }
+                                .swipeActions { if book.byHand.contains(work.id) { Button("Take out", role: .destructive) { books.change(id, work) }.tint(.badText) } }
                             }
                         }
                     }
                     if !unknown.isEmpty { Section("Also in the book, not in the list of pieces") { ForEach(Array(unknown.enumerated()), id: \.offset) { unlisted($0.element.text, book) } } }
-                    Section { Button("Remove this book", role: .destructive) { dismiss(); books.remove(id) } }
+                    Section { Button("Remove this book", role: .destructive) { dismiss(); books.remove(id) }.foregroundStyle(.badText) }
                 }
             }
         }
@@ -192,7 +192,7 @@ struct BookPage: View {
             Text(line)
             Spacer()
             if let own = mine.all.first(where: { $0.title == line && $0.book == book.name }) { Text(own.state.rawValue).font(.body).foregroundStyle(.goodText) } else {
-                Button("Add", systemImage: "plus.circle") { mine.put(OwnPiece(id: "own-" + Pieces.newID(), title: line, composer: book.by, book: book.name)) }.labelStyle(.iconOnly).buttonStyle(.borderless)
+                AddButton { mine.put(OwnPiece(id: "own-" + Pieces.newID(), title: line, composer: book.by, book: book.name)) }
             }
         }
     }
@@ -206,7 +206,7 @@ struct BookPage: View {
                     HStack {
                         name(work)
                         Spacer()
-                        if own.contains(work.id) { Label("In the book", systemImage: "checkmark").font(.body).foregroundStyle(.goodText) } else { Image(systemName: "plus.circle") }
+                        if own.contains(work.id) { Label("In the book", systemImage: "checkmark").font(.body).foregroundStyle(.goodText) } else { Image(systemName: "plus.circle").foregroundStyle(Color.accentColor) }
                     }
                     .contentShape(.rect)
                 }
@@ -219,12 +219,12 @@ struct BookPage: View {
     /// What was not found, and the two ways on: its title, or its pieces.
     private func missing(_ book: Book) -> some View {
         Section {
-            if books.asked.contains(id) { HStack { Text("Looking it up …"); Spacer(); ProgressView() }.foregroundStyle(.secondary) } else {
+            if books.asked.contains(id) { HStack { Text("Looking it up…"); Spacer(); ProgressView() }.foregroundStyle(.secondary) } else {
                 Text(book.title.isEmpty ? book.asked == nil ? "Not every catalogue answered. Look again, or type the title of the book, or add its pieces above." : "No catalogue knows this number. Type the title of the book, or add its pieces above."
                     : "What is in this book was not found. Add its pieces above, one tap each.").foregroundStyle(.secondary)
                 if id.hasPrefix("97") { Button("Look again", systemImage: "arrow.clockwise") { Task { await books.lookUp(id) } } }
                 if book.title.isEmpty || !others.isEmpty {
-                    TextField("Title of the book", text: $title).onSubmit {
+                    TextField("Title of the book", text: $title, prompt: Text("Title of the book").foregroundStyle(.secondary)).onSubmit {
                         guard !title.isEmpty else { return }
                         var named = book
                         named.title = title
@@ -256,7 +256,7 @@ private struct ScanView: View {
                     ContentUnavailableView { Label("The camera is off", systemImage: "camera") } description: { Text("Allow the camera for Piano Training in the settings of the iPad.") } actions: {
                         Button("Open the settings") { if let url = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(url) } }.buttonStyle(.main)
                     }
-                } else { BarcodeCamera(isRefused: $isRefused) { take($0) }.overlay(alignment: .bottom) { if isOther { Text("Not the number of a book. The right barcode begins with 978 or 979.").padding(12).background(Color.card, in: .rect(cornerRadius: 12)).padding() } } }
+                } else { BarcodeCamera(isRefused: $isRefused) { take($0) }.overlay(alignment: .bottom) { if isOther { Text("Not a book number. The right barcode begins with 978 or 979.").padding(12).background(Color.card, in: .rect(cornerRadius: 12)).padding() } } }
                 PaperList {
                     if scanned.isEmpty { Text("Hold the barcode on the back of the book in front of the camera.").foregroundStyle(.secondary) }
                     ForEach(scanned.compactMap { books[$0] }) { BookRow(book: $0, state: BooksView.state($0)) }
