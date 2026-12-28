@@ -2840,8 +2840,9 @@ final class UITests: XCTestCase {
         // A piece that is there, from the shelves.
         try XCTSkipUnless(app.buttons["Studies"].exists, "no pieces in this copy")
         app.buttons["Studies"].tap()
-        sleep(2)
-        app.cells.element(boundBy: 0).tap()
+        let study = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Op. 29 No. 3'")).firstMatch
+        XCTAssertTrue(study.waitForExistence(timeout: 10))
+        study.tap()
         sleep(2)
         app.navigationBars.buttons.firstMatch.tap()
         app.buttons["Technique"].tap()
