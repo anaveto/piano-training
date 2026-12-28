@@ -50,7 +50,7 @@ func text(_ piece: Piece, _ from: Int = 0) -> String {
     })
     same("Rhythm", Skill.all.map { own in (own.id, "\(own.figures) \(own.metres) \(own.bars) \(own.swings) \(own.group == .tempo ? own.id : "")") })
 
-    // What sounds and what is answered, from the lowest note; Theory: what stands there, what is asked in words, and what is answered, from the tonic.
+    // What sounds and what is answered, from the lowest note; Theory: what stands there, the passage too, what is asked in words, and what is answered, from the tonic.
     func one(_ item: String, _ settings: Quiz) -> MusicKey { settings.keys(for: item, all: true).min { (abs($0.sharps), $0.rawValue) < (abs($1.sharps), $1.rawValue) }! }
     same("By ear", Quiz.items.compactMap { item in
         guard ![.melody, .voices, .side].contains(Quiz.kind(item)!), let own = Question(item, in: one(item, Quiz()), tempo: 90, given: true, phrase: 0) else { return nil }
@@ -61,7 +61,7 @@ func text(_ piece: Piece, _ from: Int = 0) -> String {
         let key = one(item, Quiz(.theory))
         guard let own = Question.theory(item, in: key, tempo: 90), own.tune == nil else { return nil }
         let home = Question.tonic(key, from: 57).key, kind = Quiz.kind(item)!
-        return (item, "\(kind) \(key.isMinor) \(own.clef.map { "\($0)" } ?? "") \(own.asks ?? "") \(own.figures ?? "") \(own.given.map { $0.map { $0.key - home } }) \(own.answer.map { $0.map { $0.key - home } }) \(kind == .signature ? item : "")")
+        return (item, "\(kind) \(key.isMinor) \(own.clef.map { "\($0)" } ?? "") \(own.asks ?? "") \(own.example.map { "\($0.id) \($0.chosen) \(own.choices)" } ?? "") \(own.figures ?? "") \(own.given.map { $0.map { $0.key - home } }) \(own.answer.map { $0.map { $0.key - home } }) \(kind == .signature ? item : "")")
     })
     // The book: what it prints in two grades counts as played in both.
     var book: [(name: String, notes: String)] = []

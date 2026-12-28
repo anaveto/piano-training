@@ -886,8 +886,8 @@ struct Technique: Codable, Equatable {
         var all: [(level: Double, item: String)] = []
         for group in every {
             let drill = Drill(group)!, open = !chosen || keys.isEmpty ? drill.keys : drill.keys(for: keys)
-            for key in open.sorted(by: { (abs($0.sharps), -$0.sharps) < (abs($1.sharps), -$1.sharps) }) {
-                all.append((drill.source.level + drill.level + 0.35 * Double(abs(key.sharps)), "\(group):\(key.rawValue)"))
+            for key in open.sorted(by: { $0.place < $1.place }) {
+                all.append((drill.source.level + drill.level + 0.35 * key.place, "\(group):\(key.rawValue)"))
             }
         }
         return all.enumerated().sorted { ($0.element.level, $0.offset) < ($1.element.level, $1.offset) }.map(\.element.item)

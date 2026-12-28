@@ -304,6 +304,12 @@ extension Quiz.Kind {
         case .tune: "Play a chord that fits the notes of the tune, bar by bar."
         case .far: "Play the written note, in its octave."
         case .clef: "Play the written note; the clef is not treble or bass."
+        case .made: "A chord that is new: play its coloured notes together, with the same note at the bottom. Then say which chord it is, and later find it where nothing is coloured. Tap the answer, or play its key."
+        case .leads: "The music stops after the coloured notes. Play the chord that comes next, in any position."
+        case .home: "Play the tonic of the key that the passage is in."
+        case .ending: "How does the phrase come to rest? Tap the answer, or play its key."
+        case .foreign: "What does the coloured note do? Tap the answer, or play its key."
+        case .moved: "Play the tonic of the key in which the passage ends."
         }
     }
 
@@ -330,6 +336,12 @@ extension Quiz.Kind {
         case .tune: "Look for a chord that has the long notes and those on the beat. I, IV and V go with most tunes."
         case .far: "Count from the nearest octave that is known: each ledger line is a third."
         case .clef: "The alto and tenor clefs point at middle C, on the third and the fourth line; the soprano clef on the first."
+        case .made: "Find the lowest note first, then the others, each once. What does not fit into thirds over one root passes by and is left out."
+        case .leads: "Look for the leading note, a half step under its goal: it goes up, and the seventh of the chord goes down. What they reach belongs to the next chord."
+        case .home: "Look at the signature, at the signs in the bars, and at the last chord. A major key and a minor one share each signature."
+        case .ending: "Look at the last two chords and at the lowest notes: V to I closes, V alone leaves it open."
+        case .foreign: "Look at the note before and the note after: steps or a leap, the same direction or back?"
+        case .moved: "The passage begins in the key that is named. Look for signs that are new, and for the last V that goes to its I."
         }
     }
 }

@@ -756,6 +756,69 @@ final class UITests: XCTestCase {
         XCUIDevice.shared.orientation = .portrait
     }
 
+    /// Theory on passages of real pieces: the coloured chord, what comes after it, the key, the ending, a note outside the chord, and a change of key.
+    func testTheoryPassages() {
+        for (kind, item, title, answer) in [
+            ("made", "made:major:V7", "Which chord is coloured\\? The key is .* major", "V7 in .* major: .*7"),
+            ("leads", "leads:major:V7/V", "Which chord comes next\\?", "V7/V leads to V in .* major: .*"),
+            ("home", "home:minor", "Which key is this in\\? Play its tonic", ".* minor"),
+            ("ending", "ending:half", "How does it end where the notes are coloured\\?", "Half cadence in .*"),
+            ("foreign", "foreign:suspension", "The coloured note is not in its chord. What does it do\\?", "Suspension"),
+            ("moved", "moved:major:V", "It begins in .* major. In which key does it end\\? Play the tonic", ".* major, the key of V")] {
+            app.terminate()
+            let settings = "{\"autoTheory\":false,\"theory\":{\"isTheory\":true,\"kinds\":[\"\(kind)\"],\"chosen\":[\"\(item)\"],\"spacing\":4}}"
+            app.launchArguments = ["-checkUp", "NO", "-settings", "<" + Data(settings.utf8).map { String(format: "%02x", $0) }.joined() + ">"]
+            app.launch()
+            // A choice is tapped; the others are played.
+            let isTapped = kind == "foreign"
+            for name in ["leave", "add A", "perfect", "silent"] { step(name) }
+            see("Connected")
+            enter(app.buttons["Keys, intervals, analysis"])
+            func said(_ text: String) { XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label MATCHES %@", text)).firstMatch.waitForExistence(timeout: 40), text) }
+            said(title)
+            XCTAssertTrue(app.descendants(matching: .any)["Line 1, bars 1 to 4"].firstMatch.waitForExistence(timeout: 5) || app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH 'Line 1, bars 1 to'")).firstMatch.exists, item)
+            sleep(1)
+            shot("\(item) asked")
+            XCTAssertFalse(app.staticTexts["Correct"].exists, item)
+            if isTapped { app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'It is held over'")).firstMatch.tap() } else {
+                step("loud")
+                app.buttons["Play again"].tap()
+            }
+            said(answer)
+            sleep(1)
+            shot("\(item) right")
+            XCTAssertEqual(score().last, 100, item)
+        }
+    }
+
+    /// A new chord in the automatic mode: its coloured notes are played first, which counts nowhere; then its name is asked for, and that counts.
+    func testTheoryNewChord() {
+        let settings = "{\"autoTheory\":true,\"theoryOrder\":[\"made:major:V7\"],\"theory\":{\"isTheory\":true,\"spacing\":3}}"
+        app.launchArguments = ["-checkUp", "NO", "-settings", "<" + Data(settings.utf8).map { String(format: "%02x", $0) }.joined() + ">"]
+        app.launch()
+        for name in ["leave", "add A", "perfect", "silent"] { step(name) }
+        see("Connected")
+        enter(app.buttons["Keys, intervals, analysis"])
+        func said(_ text: String) { XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label MATCHES %@", text)).firstMatch.waitForExistence(timeout: 90), text) }
+        said("Play the coloured notes as one chord")
+        sleep(1)
+        shot("met")
+        let before = standing("Learning ")
+        step("loud")
+        app.buttons["Play again"].tap()
+        said("V7 in .* major: .*7")
+        shot("met right")
+        // Not in the score, and no step of the chord.
+        XCTAssertTrue(score().isEmpty, "\(score())")
+        XCTAssertEqual(standing("Learning ").first, before.first)
+        said("Which chord is coloured\\? The key is .* major")
+        shot("named")
+        said("V7 in .* major: .*7")
+        shot("named right")
+        XCTAssertEqual(score().last, 100)
+        XCTAssertNotEqual(standing("Learning ").first, before.first)
+    }
+
     /// By itself: the answer to something new stands there first.
     /// Over which chords, with which notes; the stand-in keyboard plays each fourth note wrong, or all by the rules.
     func testImprovisation() {
@@ -862,7 +925,7 @@ final class UITests: XCTestCase {
         see("Connected")
         enter(app.buttons["Keys, intervals, analysis"])
         // A new question comes without its answer.
-        see("Play C")
+        see("Play D")
         XCTAssertFalse(app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'New: '")).firstMatch.exists)
         shot("new")
         XCTAssertEqual(standing("Known: ").map { $0.hasPrefix("Known: 0 of ") }, [true])

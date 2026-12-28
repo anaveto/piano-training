@@ -17,6 +17,8 @@ final class Asker {
     private(set) var isTurned = false
     /// The automatic mode brings it in: its name and its notes stand there, and playing it is no answer yet.
     private(set) var isNew = false
+    /// A chord that is met for the first time, in a passage: playing its coloured notes is no answer yet, either.
+    private(set) var isMet = false
     private(set) var score = Score()
     private var attempt: Attempt?
     @ObservationIgnored private var misses = 0
@@ -92,11 +94,17 @@ final class Asker {
 
     /// Plays the question again; it is then answered from its beginning.
     func replay() {
-        guard phase == .answering, course.subject != .theory || question?.tune != nil else { return }
+        guard phase == .answering, course.subject != .theory || question?.tune != nil || question?.example != nil else { return }
         log.notice("question played again")
         task?.cancel()
         if question?.tune == nil { begin() }
         sound()
+    }
+
+    /// One of the answers in words is tapped: as its key.
+    func choose(_ number: Int) {
+        key(Question.keys[number], true)
+        key(Question.keys[number], false)
     }
 
     func key(_ note: Int, _ down: Bool) {
@@ -152,7 +160,7 @@ final class Asker {
         drop()
         guard let question else { return }
         log.notice("quiz \(question.item, privacy: .public) correct")
-        if isNew { course.shown(question.item) } else { count(true) }
+        if isNew || isMet { course.shown(question.item) } else { count(true) }
         // The tune is heard with the chords that were found.
         if let tune = question.tune { self.question?.sounds = tune.sounds(found.map(\.notes), tempo: own.tempo) }
         (phase, incorrect, isTurned, done) = (.shown, false, false, question.answer.count)
@@ -168,7 +176,7 @@ final class Asker {
             return
         }
         log.notice("quiz \(question.item, privacy: .public) incorrect after \(attempt.done), \(attempt.played, privacy: .public)")
-        if !isNew { count(false) }
+        if !isNew, !isMet { count(false) }
         (incorrect, isTurned, misses) = (true, turned, misses + 1)
         if own.shows, !isNew {
             (phase, done) = (.shown, question.answer.count)
@@ -261,24 +269,33 @@ final class Asker {
         guard let kind = Quiz.kind(item) else { return }
         var keys = own.keys(for: item, all: automatic && !own.limited)
         if automatic {
-            let few = keys.filter { abs($0.sharps) <= course.signs(for: item) }
+            // The keys that occur most come first, as many as there would be with so few signs.
+            let few = keys.filter { $0.place <= Double(course.signs(for: item)) }
             if !few.isEmpty { keys = few }
         }
         let key = self.keys.next(kind.rawValue, from: keys)
+        isNew = automatic && own.showNew && ![.melody, .voices, .side, .tune].contains(kind) && course.isNew(item)
+        isMet = isTheory && automatic && kind == .made && course.isNew(item)
         // No phrase twice, as long as there are others.
         for _ in 0..<30 {
-            question = isTheory ? .theory(item, in: key, tempo: own.tempo) : Question(item, in: key, tempo: own.tempo, given: own.given, bass: own.bassLevel, upper: own.chordLevel)
-            if kind != .melody || question.map({ isFresh($0) }) ?? false { break }
+            // Passages of real pieces are easy ones at first, and harder with each step.
+            var next = isTheory ? .theory(item, in: key, tempo: own.tempo, met: isMet, most: isMet ? 3 : automatic && !course.isPlacing ? course[item].stage == .known ? 10 : 3 + 2 * Double(course[item].steps) : 6)
+                : Question(item, in: key, tempo: own.tempo, given: own.given, bass: own.bassLevel, upper: own.chordLevel)
+            if kind == .melody || next?.example != nil, next.map({ isFresh($0) }) != true { question = next?.example == nil ? next : nil; continue }
+            if next?.engrave(tempo: own.tempo) == false { continue }
+            question = next
+            break
         }
         guard let question else { return log.error("quiz \(item, privacy: .public) cannot be asked in \(key.name, privacy: .public)") }
-        isNew = automatic && own.showNew && ![.melody, .voices, .side, .tune].contains(kind) && course.isNew(item)
         try await put(question, isCounted: false)
     }
 
     private func put(_ question: Question, isCounted: Bool) async throws {
         log.notice("quiz \(question.item, privacy: .public) asked in \(question.key.name, privacy: .public)\(self.isNew ? " new" : "", privacy: .public)")
         begin()
-        if course.subject == .theory { say(question, 0) } else {
+        // A passage with something new is heard before it is answered; the other questions of Theory are read.
+        let item = course[question.item], isFirst = question.example != nil && settings[autoQuiz: .theory] && !course.isPlacing && item.stage == .learning && item.steps == 0
+        if course.subject == .theory, !isFirst { say(question, 0) } else {
             sound()
             try await pause(question.last + 0.15)
         }
@@ -287,6 +304,7 @@ final class Asker {
     }
 
     private func isFresh(_ question: Question) -> Bool {
+        if let example = question.example { return phrases.insert("\(example.id) \(example.marked?.lowerBound ?? 0) \(question.kind)").inserted }
         let keys = question.notes
         return phrases.insert("\(question.says) \(keys.map { $0 - keys[0] })").inserted
     }

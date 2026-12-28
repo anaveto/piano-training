@@ -16,7 +16,7 @@ Theory:
 
 - **Chord notation**: the app shows a chord symbol, and you play the chord. It knows 80 kinds of chords on 12 roots, with inversions, other bass notes and other ways of writing: 2,508 chords in order of how often they are written.
 - **Progressions**: the 54 most frequent chord progressions of songs, blues and jazz, in every key and in time, before them one chord and two chords, thirteen with a moving bass such as V over its third, and nine that lead into another key and end there. Twelve voicings: the root alone, the chord on its root, close, open, shell, guide tones, rootless, fourths, drop 2, upper structures and others; a 9, 11 or 13 that a symbol names is in the hand above the root. You read them from notes, from chord symbols or from numerals; without notes, each chord appears on the staff after its beat, and any octave is right. The app can play the bass and can play each one to you first.
-- **Keys, intervals, analysis**: written questions, answered on the keys in every key: names of the keys, notes on the staff, key signatures, intervals above and below a note, by half steps and by name, degrees, Roman numerals with their inversions, secondary dominants and augmented sixths, scales and modes, cadences, guide tones and tritone substitutes, figured bass, notes far above and below the staves, the alto, tenor and soprano clefs, and tunes that need chords, where every chord that fits the notes is right.
+- **Keys, intervals, analysis**: written questions, answered on the keys in every key: names of the keys, notes on the staff, key signatures, intervals above and below a note, by half steps and by name, degrees, Roman numerals with their inversions, secondary dominants and augmented sixths, scales and modes, cadences, guide tones and tritone substitutes, figured bass, notes far above and below the staves, the alto, tenor and soprano clefs, and tunes that need chords, where every chord that fits the notes is right. Passages of real pieces, in every key, ask for the chord that coloured notes make, the key, the ending of a phrase, what a note outside the chord does, and where the key goes. The questions come in the order in which music needs them most often.
 
 Technique:
 
@@ -58,6 +58,8 @@ Sight reading uses files that are not in this repository. Without them the app r
 `tools/sight-reading/same.py` takes out of the extracts, the tunes and the pieces (below) what is there twice apart from its key.
 
 Lead sheets needs a file `NAME.leads`, also in `PianoTraining/`: eight or four bars of tunes with their chord symbols, each chord by its place in the key. `tools/sight-reading/make-leads.py` makes it from MusicXML files. Without one the home screen has no Lead sheets, and the melodies of Playing by ear are made up instead of cut from the tunes.
+
+The passages of “Keys, intervals, analysis” need a file `NAME.passages`, also in `PianoTraining/`: places in the extracts of a `.scores` file, with the chord, the key, the ending or the kind of note there. `tools/make-theory.py` makes it from pieces whose harmony experts have written down (the DCML corpora). Without one the training has no such questions. `tools/count-theory.py` makes the order of all questions, `TheoryOrder.swift`.
 
 “Learn a piece” can open two collections of ready scores, `PianoTraining/Own.pieces` ("My scores") and `PianoTraining/Studies.pieces` ("Studies", by composer): `tools/make-pieces.py` makes them from MusicXML files.
 

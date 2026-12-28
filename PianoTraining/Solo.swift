@@ -63,7 +63,7 @@ struct Solo: Codable, Equatable {
         }
     }
 
-    /// "I-V-vi-IV:tones:7", the last number the key: the frequent progressions, the narrow choices and few signs first.
+    /// "I-V-vi-IV:tones:7", the last number the key: the frequent progressions, the narrow choices and the keys that occur most first.
     var items: [String] {
         let every = chosen && !groups.isEmpty ? Set(groups) : nil
         var all: [(level: Double, item: String)] = []
@@ -72,7 +72,7 @@ struct Solo: Codable, Equatable {
                 let group = "\(own.id):\(way.rawValue)"
                 if let every, !every.contains(group) { continue }
                 let open = own.keys.filter { !chosen || keys.contains($0) || keys.contains($0.relative) && keys.isDisjoint(with: own.keys) }
-                for key in open.isEmpty ? own.keys : open { all.append((level + way.level + 0.35 * Double(abs(key.sharps)), "\(group):\(key.rawValue)")) }
+                for key in open.isEmpty ? own.keys : open { all.append((level + way.level + 0.35 * key.place, "\(group):\(key.rawValue)")) }
             }
         }
         return all.enumerated().sorted { ($0.element.level, $0.offset) < ($1.element.level, $1.offset) }.map(\.element.item)

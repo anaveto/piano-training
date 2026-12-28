@@ -125,11 +125,11 @@ struct Leads: Codable, Equatable {
     /// What is new comes with all its notes written down, until it was right once.
     var showsNew = false
 
-    /// "left:3": a way and a signature. The easy ways and few signs first.
+    /// "left:3": a way and a signature. The easy ways and the keys that occur most first.
     var items: [String] {
         var all: [(level: Double, item: String)] = []
         for way in LeadWay.allCases where !chosen || ways.isEmpty || ways.contains(way) {
-            for sharps in chosen && !keys.isEmpty ? keys.sorted() : Array(-7...7) { all.append((way.level + 0.35 * Double(abs(sharps)) + (sharps < 0 ? 0.01 : 0), "\(way.rawValue):\(sharps)")) }
+            for sharps in chosen && !keys.isEmpty ? keys.sorted() : Array(-7...7) { all.append((way.level + 0.35 * MusicKey(rawValue: sharps + 7).place, "\(way.rawValue):\(sharps)")) }
         }
         return all.sorted { ($0.level, $0.item) < ($1.level, $1.item) }.map(\.item)
     }
