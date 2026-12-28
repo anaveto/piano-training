@@ -174,13 +174,14 @@ def main():
         for i, own in enumerate(rows): [where[g].append(i) for g in own]
         for i, own in enumerate(rows):
             shared = collections.Counter(j for g in own for j in where[g] if j < i); j = next((j for j, n in shared.most_common(1) if n > 0.12 * min(len(own), len(rows[j]))), None); group[i] = group[j] if j is not None else i
-        known = {key(title): title for _, title in songs}; names_ = collections.defaultdict(list)
+        known = {key(title): title for _, title in songs}; names_ = collections.defaultdict(list); styles = collections.defaultdict(collections.Counter)
+        for j in group: styles[group[j]][all_[j][0]] += 1
         for j in group:
             if all_[j][1]: names_[group[j]].append(all_[j][1])
         print("of these without a name in Latin letters", sum(not x[1] for x in all_), "named by another recording with the same notes", sum(not x[1] and group[i] in names_ for i, x in enumerate(all_)))
         for i, (style, title, player, video, a, name) in enumerate(all_):
             if group[i] not in names_: continue
-            title = min(names_[group[i]], key=len); style = all_[group[i]][0]
+            title = min(names_[group[i]], key=len); style = max(("pop", "jazz"), key=lambda s: styles[group[i]][s])
             if style == "jazz": title = known.get(key(title), title)
             songs[(style, title)].append((level(a), player, video, a, name))
         more = json.load(open(folder + "same.json")) if os.path.exists(folder + "same.json") else {}
