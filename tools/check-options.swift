@@ -114,6 +114,28 @@ let log = Logger(OSLog.disabled)
     }
 }
 
+/// A note that is tied to a short one, before the same key or another one: held until the key has to come up again, and let go just before the tied one begins.
+@MainActor func tied() {
+    // Ticks of the tied note; from which tempo on the key cannot come up within it, so that nothing tells whether it was held.
+    for (name, last, border) in [("a 32nd", 60, 88), ("a sixteenth", 120, 163), ("an eighth", 240, 313), ("a quarter", 480, 613)] {
+        for isSame in [true, false] {
+            for tempo in [10, 60, 180, 300, 450] {
+                let long = 480 + last, starts = (0..<4).map { $0 * (long + 480) }
+                let notes = starts.flatMap { [Piece.Note(key: 60, start: $0, end: $0 + long, staff: 0, voice: 0, touch: .plain, last: $0 + 480), Piece.Note(key: isSame ? 60 : 62, start: $0 + long, end: $0 + long + 480, staff: 0, voice: 0, touch: .plain)] }
+                let piece = Piece(exercise: 0, key: MusicKey(rawValue: 7), beats: 4, unit: 4, upbeat: 0, ticks: starts[3] + long + 480, notes: notes, lines: [])
+                func short(_ held: Int, _ ahead: Double) -> Int {
+                    let own = Passage(piece, Settings(), tempo: tempo, extract: ("", "", 1)); own.schedule(start: 1000, tick: own.pace)
+                    _ = perform(own, notes.map { note in Press(key: note.key, on: 1000 + Double(note.start) * own.tick, off: 1000 + Double(note.start + (note.last == nil ? 400 : held)) * own.tick - (note.last == nil ? 0 : ahead)) })
+                    own.judge()
+                    return own.marks.indices.filter { $0 % 2 == 0 && own.marks[$0] != .right }.count
+                }
+                let full = short(long, isSame ? 0.03 : 0), early = short(470, 0), wanted = isSame && tempo >= border ? 0 : 4
+                say(full == 0 && early == wanted, "a quarter tied to \(name), then \(isSame ? "the same" : "another") key, at \(tempo): held \(full == 0 ? "green" : "\(full) of 4 not green"), let go before the tie \(early == 0 ? "green" : "\(early) of 4 not green")")
+            }
+        }
+    }
+}
+
 func with(_ piece: Piece, _ change: (inout Piece) -> Void) -> Piece { var piece = piece; change(&piece); return piece }
 
 @MainActor func extracts(_ files: [URL], _ part: Int, _ parts: Int) {
@@ -251,7 +273,7 @@ func with(_ piece: Piece, _ change: (inout Piece) -> Void) -> Piece { var piece 
 
 let arguments = CommandLine.arguments, part = Int(arguments[arguments.count - 2])!, parts = Int(arguments.last!)!
 MainActor.assumeIsolated {
-    if part == 0 { signs(); swung() }
+    if part == 0 { signs(); swung(); tied() }
     if arguments.count < 4 { return }
     extracts(arguments[1..<(arguments.count - 2)].map { URL(fileURLWithPath: $0) }, part, parts)
 }
