@@ -61,7 +61,8 @@ struct Ground {
     let beats: [Double], bars: [Int], begins: [Double]
 
     init(_ sheet: Sheet) {
-        notes = sheet.sounding(tempo: 60).sorted { ($0.on, $0.key) < ($1.on, $1.key) }
+        // As written, each bar once: the beats below count them so.
+        notes = sheet.sounding(tempo: 60, .plain).sorted { ($0.on, $0.key) < ($1.on, $1.key) }
         var beats: [Double] = [], own: [Int] = [], begins: [Double] = [], at = 0
         for bar in sheet.bars.indices {
             let ticks = sheet.ticks(of: bar), time = sheet.time(at: bar)

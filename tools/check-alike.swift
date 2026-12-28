@@ -25,7 +25,7 @@ func changed(_ take: Take, _ ground: Ground, _ bars: Range<Int>, _ side: Shaping
     }
 }
 
-var found: [Shaping.Side: (Int, Int)] = [:], selfs = 0, own = 0, pairs: [Int] = [], sides: [Shaping.Side: Int] = [:], part = (0, 0), times: [Double] = [], values: [Shaping.Side: [Double]] = [:]
+var found: [Shaping.Side: (Int, Int)] = [:], behind = 0, selfs = 0, own = 0, pairs: [Int] = [], sides: [Shaping.Side: Int] = [:], part = (0, 0), times: [Double] = [], values: [Shaping.Side: [Double]] = [:]
 let most = CommandLine.arguments.count > 3 ? Int(CommandLine.arguments[3])! : 40, names = store.order, chosen = stride(from: 0, to: names.count, by: max(1, names.count / most)).map { names[$0] }
 for piece in chosen {
     guard let entry = entries[piece], let text = try? (Data(file[entry.offset..<entry.offset + entry.length]) as NSData).decompressed(using: .lzma) as Data, let sheet = try? Sheet(file: text) else { continue }
@@ -33,6 +33,7 @@ for piece in chosen {
         let begin = Date(); defer { times.append(-begin.timeIntervalSinceNow) }
         return (try? store.strokes(one)).flatMap { Take($0, on: ground) }
     }
+    if let last = ground.notes.last?.on, last > ground.begins.last! { behind += 1; print("  \(piece): notes behind its last bar") }
     guard let first = all.first, first.laid.share > 0.85, sheet.bars.count > 11 else { continue }
     own += 1
     if !Difference.find(first.shape, first.shape, bars: ground.bars).isEmpty { selfs += 1 }
@@ -65,7 +66,7 @@ for piece in chosen {
         }
     }
 }
-print("pieces \(own); a playing beside itself has a place in \(selfs)")
+print("pieces \(own); a playing beside itself has a place in \(selfs); notes behind the last bar in \(behind)")
 for (side, count) in found.sorted(by: { $0.key.rawValue < $1.key.rawValue }) { print("two bars changed in \(side): first on the list in \(count.0) of \(count.1)") }
 print("four bars alone are found at their place in \(part.0) of \(part.1)")
 print("two pianists: places in the middle \(pairs.sorted()[pairs.count / 2]) of \(pairs.count) pairs, by side \(sides)")
