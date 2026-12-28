@@ -267,7 +267,7 @@ class Score:
 
     def around(self, wanted, had=()):
         """Where the extracts may stand that have one of the `wanted` things twice: {thing: a bar from 0 for each time}. The longest first, then those that have
-        most; none that holds one of `had`, (number of the first bar, bars), or lies in one. The metre changes only for the thing "changing"."""
+        most, then those that have one only once; none that holds one of `had`, (number of the first bar, bars), or lies in one. The metre changes only for the thing "changing"."""
         scores, _ = self.nodes(); out = []; long = [None] + [b['full'] for b in self.bars] + [None]
         # One bar written as two, for an upbeat or a repeat: 3/4 and 1/4 among bars of 4/4.
         halves = {i + k for i in range(len(self.bars) - 1) if long[i + 1] + long[i + 2] in (long[i], long[i + 3]) for k in (0, 1)} | {i for i, b in enumerate(self.bars) if b['metre'][0] == 1}
@@ -280,9 +280,10 @@ class Score:
                 if changes and halves & set(range(i, i + bars)): continue
                 if any(x['length'] != x['full'] for x in inside) or any(x['right'] or y['left'] for x, y in zip(inside, inside[1:])): continue
                 times = max(sum(i <= x < i + bars for x in at) if (thing == 'changing') == changes else 0 for thing, at in wanted.items())
-                if times < 2 or any(x <= i and i + bars <= y or i <= x and y <= i + bars for x, y in there): continue
-                out.append((-bars, -times, -scores.get(a, 0) - scores.get(b, 0), a, b))
-        return [(a, b, -bars) for bars, _, _, a, b in sorted(out)]
+                if times < 1 or changes and times < 2 or any(x <= i and i + bars <= y or i <= x and y <= i + bars for x, y in there): continue
+                if times < 2 and not any(i <= x < i + bars and not any(y <= x < z for y, z in there) for thing, at in wanted.items() if thing != 'changing' for x in at): continue
+                out.append((times < 2, -bars, -times, -scores.get(a, 0) - scores.get(b, 0), a, b))
+        return [(a, b, -bars) for _, bars, _, _, a, b in sorted(out)]
 
     # An extract
 

@@ -73,7 +73,7 @@ def find(sources, out):
                 if 5 <= max(right, left) <= 11: bars[f'{right}v{left}'].append(number)
         for i, (x, y) in enumerate(zip(score.bars, score.bars[1:])):
             if x['metre'] != y['metre']: bars['changing'] += [i, i + 1]
-        bars = {k: sorted(v) for k, v in bars.items() if len(v) > 1}
+        bars = {k: sorted(v) for k, v in bars.items() if v}
         if bars: rows.append(piece | dict(bars=bars, had=had[piece['id']])); print(piece['composer'], '|', piece['title'], '|', {k: len(v) for k, v in bars.items()}, flush=True)
     json.dump(rows, open(out, 'w'), ensure_ascii=False)
 def words(sources, out):
@@ -123,7 +123,7 @@ def make(files, out, order):
     for r in usual: metres[r[1]].add(r[9])
     works['changing'] |= {w for w, m in metres.items() if len(m) > 1}
     use = TEMPO | {k: 1000 * len(v) / len(all_) for k, v in works.items()}
-    twice = collections.Counter(r[0] for r in rows); found = collections.defaultdict(list)
+    twice = collections.Counter(r[0] for r in rows); found, once = collections.defaultdict(list), collections.defaultdict(list)
     for r in rows:
         if twice[r[0]] > 1: continue
         inside = {k for h in r[4:6] for k, v in h.items() if v}
@@ -131,13 +131,16 @@ def make(files, out, order):
         changes = 'changing' in inside
         for k in {'changing'} if changes else inside:
             least = 1 if k in ONCE else 2; bits = sum(1 << n for n in (0, 1) if r[4 + n].get(k, 0) >= least)
-            if bits: found[k].append([r[0], r[3], bits, int(not r[6] and all(use[o] >= use[k] for o in inside)), r[7], r[8], r[10], [], r[1], r[2]])
+            (found if bits else once)[k].append([r[0], r[3], bits or sum(1 << n for n in (0, 1) if r[4 + n].get(k, 0)), int(not r[6] and all(use[o] >= use[k] for o in inside)), r[7], r[8], r[10], [], r[1], r[2]])
         for k, n in r[6].items():
-            if n >= 2 and not changes: found[k].append([r[0], r[3], 3, int(len(r[6]) == 1), r[7], r[8], r[10], [], r[1], r[2]])
+            if not changes: (found if n >= 2 else once)[k].append([r[0], r[3], 3, int(len(r[6]) == 1), r[7], r[8], r[10], [], r[1], r[2]])
         # Swung eighths and a tempo that changes are not judged together.
         kind, change_ = change(tempi[r[0]]) if r[0] in tempi and not changes and not inside & {'swing', 'swingoff'} else (None, None)
         if kind:
             for k in (kind, 'alone'): found[k].append([r[0], r[3], 3, int(not r[6] and r[8] <= 4), r[7], r[8], r[10], change_, r[1], r[2]])
+    # What is rare may stand in an extract only once.
+    for k, own in once.items():
+        if len(found[k]) < 30: found[k] += own
     dice = random.Random(7); real = {}
     for k, own in found.items():
         dice.shuffle(own); groups = collections.defaultdict(list)
