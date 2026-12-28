@@ -124,7 +124,7 @@ In the automatic mode the tempo follows how well it goes, and the groups (scales
 
 The player's own music.
 
-- **Where it comes from:** a photo, a screenshot, a MusicXML file, or notes written by hand with the keys. The app reads a picture by itself, on the iPad. It shows the picture above and its reading below, and every note can be changed before it is kept. (The reader of pictures is built apart; see [Build](../README.md#build).)
+- **Where it comes from:** a photo, a screenshot, a MusicXML file, or notes written by hand with the keys. The app reads a picture by itself, on the iPad. It shows the picture above and its reading below, and every note can be changed before it is kept. (Photos need the photo reader; see [Build](../README.md#build).)
 - **Playing:** with the metronome, as strictly judged as Technique and with its "Push the speed", or in free tempo, where the music waits. The app can play the piece, too. The options of Sight reading are here as well.
 - **What goes wrong:** the app shows the bars that go wrong again and again, and names what makes chosen bars hard, such as thirds or broken octaves. It opens the exercise of Technique for it.
 - **Bars as an exercise:** chosen bars become an exercise in all 15 keys, slow at first and faster with each good round. Once they are known in their own key, they also come by heart: more of the notes are hidden each time, until all are.

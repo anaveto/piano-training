@@ -27,7 +27,7 @@ An exercise of Technique, a rhythm and a passage have to be perfect.
 - It comes a little every day until it was perfect at its full tempo on three days. Leaps take turns, and wider ones come in before that.
 - If it brings no gain for some days, only the notes or bars where it goes wrong come, until they are faster than the whole was.
 
-In all other trainings 80 to 90 % are to be right. Tempo and difficulty follow that.
+In all other trainings 80 to 90% are to be right. Tempo and difficulty follow that.
 
 ## The automatic mode of one training
 

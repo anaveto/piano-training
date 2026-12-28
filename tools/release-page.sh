@@ -33,7 +33,7 @@ for page in ["README.md"] + sorted(glob.glob("docs/*.md")):
             path, _, place = link.partition("#"); path = os.path.join(os.path.dirname(page), path) if path else page
             heads = [re.sub(r"[^\w\- ]", "", h).strip().lower().replace(" ", "-") for h in re.findall(r"^#+ (.*)$", open(path).read(), re.M)] if path.endswith(".md") and os.path.exists(path) else []
             if not os.path.exists(path) or place and place not in heads: print(f"{page}: {link} leads nowhere")
-    if page == "README.md": print(len(re.sub(r"!\[[^]]*\]|\]\([^)]*\)", " ", text.split("## For builders")[0]).split()), "words before the part for builders, descriptions of pictures left out")
+    if page == "README.md": print(len(re.findall(r"\S*\w\S*", re.sub(r"!\[[^]]*\]|\]\([^)]*\)", " ", text.split("## For builders")[0]))), "words before the part for builders, descriptions of pictures left out")
 for picture in glob.glob("docs/pictures/*.png"):
     if os.path.getsize(picture) > 300_000: print(f"{picture}: {os.path.getsize(picture) // 1000} kB, more than 300")
 PY

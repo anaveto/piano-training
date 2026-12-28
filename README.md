@@ -13,13 +13,13 @@ This page describes version 33 (December 2026). The practice times and results i
 - An iPad with iPadOS 18 or later.
 - A digital piano or keyboard with MIDI, connected by Bluetooth or by cable. MIDI tells the app which key was pressed, when and how hard. The exercises are made for 88 keys. The app does not listen through a microphone, so an acoustic piano alone does not work.
 - A Mac with Xcode 27. The app is not in the App Store: you [build it](#build) and put it on the iPad yourself. A free Apple account is enough, but then you have to install the app again every 7 days. Your progress stays.
-- For two trainings, Sight reading and Lead sheets, music files that you make yourself, which takes some work: see [Music files](docs/music-files.md). They are not in this repository, because part of the music is under copyright.
+- For two trainings, Sight reading and Lead sheets, music files that you make yourself, which takes some work: see [Music files](docs/music-files.md). They are not in this repository, because part of the music is under copyright. Everything else works without them.
 
 ## The trainings
 
 **Reading**
 
-- **Sight reading** (needs music files). Short extracts of real pieces that you have not seen before, in every key. For beginners it starts with one hand and three notes. You play with the metronome, or the music waits for you.
+- **Sight reading** (needs music files). Short extracts of real pieces and songs that you have not seen before, in every key. For beginners it starts with one hand and three notes. You play with the metronome, or the music waits for you.
 - **Rhythm.** Written rhythms for one hand or two, from quarter notes to clave patterns and 7 against 5.
 
 **Ear**
@@ -37,12 +37,12 @@ This page describes version 33 (December 2026). The practice times and results i
 **Playing**
 
 - **Technique.** Scales, arpeggios, chords, octaves, trills, leaps, finger patterns and pedal, in every key.
-- **Pieces.** Your own music, from a file, from notes that you enter, or from a photo (which needs one more step in the build). Choose the bars that go wrong, and they become an exercise in every key.
+- **Pieces.** Your own music, from a MusicXML file, from notes that you enter, or from a photo (which needs one more step in the build). Choose the bars that go wrong, and they become an exercise in every key.
 - **Improvisation.** The app plays bass and chords, and you make up a line over them, first with two notes, later with whole scales.
 
 | ![Sight reading: a line of music with green and yellow notes and small signs beside the yellow ones, the next lines below, and at the bottom the result, 93% right](docs/pictures/sight-reading.png) | ![Technique: a scale in G major with green and yellow notes and small arrows, the next scales below, and at the bottom the result, 77% right, with what was uneven](docs/pictures/technique.png) |
 | --- | --- |
-| **Sight reading.** The top line has been played. Green notes were right; the yellow ones were held too long by the pedal. The app plays the singer's melody, the pianist the piano part, here a whole step higher than written. Both are options. | **Technique.** An arrow to the left means early, to the right late, *f* too loud. The text at the bottom says what was uneven. "The wall" is the first tempo with mistakes, today 108 beats a minute. |
+| **Sight reading.** The piano part of a song; the app plays the singer's melody. Green notes were right, the yellow ones were held too long by the pedal. Here it is to be played a whole step higher than written. | **Technique.** An arrow to the left means early, to the right late, *f* too loud. The text at the bottom says what was uneven. "The wall" is the first tempo with mistakes, today 108 beats a minute. |
 
 [All trainings in detail](docs/trainings.md)
 
@@ -53,10 +53,10 @@ One tap on the home page, and the app leads you through the trainings.
 - The first time, a training begins with a short check-up of what you know already.
 - Your weakest area comes first, for a few minutes, then the next one.
 - A new exercise begins with a practice round, which is not graded.
-- Technique, rhythms and the bars of your pieces have to be perfect before they get faster. In the other trainings the difficulty changes so that you get 80 to 90 % right.
+- Technique, rhythms and the bars of your pieces have to be perfect before they get faster. In the other trainings the difficulty changes so that you get 80 to 90% right.
 - The middle pedal, another one that you choose, or a button on the screen starts and pauses.
 
-You can also open any training yourself.
+You can also open each training yourself.
 
 | ![Playing by ear: four chords on a staff, named I, V, vi, IV, and below them the word Correct](docs/pictures/question.png) | ![Statistics: a bar chart of the practice time of seven days in the colors of the trainings, and below it the total time, the days with practice and the days in a row](docs/pictures/statistics.png) |
 | --- | --- |
