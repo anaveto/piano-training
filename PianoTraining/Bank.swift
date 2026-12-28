@@ -281,7 +281,14 @@ struct Piece {
 
     /// How many quarter notes a beat of such a metre has.
     static func quarters(_ beats: Int, _ unit: Int) -> Double { isCompound(beats, unit) ? 12 / Double(unit) : 1 }
-    func tempo(_ quarters: Int) -> String { metre.tempo(quarters) }
+    /// In quarter notes where its bars have beats of several lengths.
+    func tempo(_ quarters: Int) -> String { pulse.tempo(quarters) }
+    var pulse: Metre { Set(counted.map(\.metre.quarters)).count > 1 ? Metre([4], 4) : metre }
+    /// The bar in which a tick lies, from 0, and how that one is counted.
+    func bar(at tick: Int) -> (number: Int, metre: Metre) {
+        let number = max(0, min(begins.count - 2, begins.lastIndex { $0 <= tick } ?? 0))
+        return (number, counted.isEmpty ? Metre(beats, unit) : counted[number].metre)
+    }
 }
 
 /// A major or minor key by its signature, from seven flats to seven sharps.
@@ -297,8 +304,8 @@ struct MusicKey: Hashable, Codable, RawRepresentable {
     var sharps: Int { rawValue % 15 - 7 }
     /// Of the other mode with the same signature.
     var relative: MusicKey { MusicKey(rawValue: (rawValue + 15) % 30) }
-    /// The key so many half steps above, from five flats to six sharps.
-    func moved(by shift: Int) -> MusicKey { MusicKey(rawValue: ((sharps + 7 * shift + 5) % 12 + 12) % 12 + 2 + (isMinor ? 15 : 0)) }
+    /// The key so many half steps above, from five flats to six sharps; an octave away it is the same one.
+    func moved(by shift: Int) -> MusicKey { shift % 12 == 0 ? self : MusicKey(rawValue: ((sharps + 7 * shift + 5) % 12 + 12) % 12 + 2 + (isMinor ? 15 : 0)) }
 
     var name: String {
         let place = sharps + (isMinor ? 4 : 1)

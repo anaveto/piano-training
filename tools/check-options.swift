@@ -1,7 +1,7 @@
 // Plays extracts to the judge with each of the reading options: swing, another key than written, the other hand by the app; and what is said
 // of the dynamics, the melody and the pedal, of music that is played as it is written and of music that is not.
 //   swiftc -O -swift-version 5 -I ../Verovio/include -L ../Verovio/macosx -o check-options check-options.swift(as main.swift) player.swift
-//     ../PianoTraining/{Bank,Library,Fit,Music,EarRows,Evenness,Push,Kept,Day,Shade,ChordTypes,ChordOrder,Technique,Leaps,FirstSteps,TechniqueForms,TechniqueNotation,Rhythm,RhythmPieces,RhythmOrder,Harmony,Voicing,Quiz,Theory,TheoryOrder,KeyOrder,Examples,Harmonising,Solo,SoloSong,Ideas,SameTune,Song,Sheet,SheetSigns,Signs,SheetPlayed,SheetNotation,SheetEdit,SheetRepair,Engraver,Lead,Transposing,Passage,Swing,Expression,RhythmWriter,Course,Placement,SkillMap,Statistics,NoteLog,Pieces,Repertoire,Books,Scale,Learning,Together,SongOrder,Sparing,OwnVerdict,Notices,Accompaniment,Ticks,Areas,Practice,OwnChords,WorkTime,Recall,Shift,Returning}.swift; check-options FILE.scores... PART PARTS; beside it a folder `data`, see Engraver.swift
+//     ../PianoTraining/{Bank,Library,Fit,Music,Evenness,Push,Kept,Day,Shade,ChordTypes,ChordOrder,Technique,Leaps,FirstSteps,TechniqueForms,TechniqueNotation,Rhythm,Harmony,Voicing,Quiz,Theory,TheoryOrder,KeyOrder,Examples,Harmonising,Solo,Sheet,SheetSigns,Signs,SheetPlayed,SheetNotation,SheetEdit,SheetRepair,Engraver,Lead,Transposing,Passage,Swing,Expression,RhythmWriter,Course,Placement,SkillMap,Statistics,Notices,NoteLog,OwnVerdict,Pieces,Repertoire,Books,ContentsPage,Taste,LevelGuess,OwnLevels,PieceLookup,RhythmPieces,RhythmOrder,Scale,Accompaniment,Together,Ticks,Areas,Practice,OwnChords,WorkTime,Returning,EarRows,SongExamples,SignExamples,SoloSong,Ideas,SameTune,Song,Learning,SongOrder,Sparing,Recall,Shift}.swift; check-options FILE.scores... PART PARTS; beside it a folder `data`, see Engraver.swift
 import Foundation
 import os
 
@@ -34,9 +34,9 @@ let log = Logger(OSLog.disabled)
         say(result.right == right && result.count == 1, "right hand \(upper), left hand \(lower): \(result.text)")
     }
 
-    let chords = (0..<12).flatMap { beat in [(72, 0), (64, 0), (48, 1)].map { Expression.Stroke(tick: beat * 480, key: $0.0, staff: $0.1, velocity: $0.0 == 72 ? 80 : 60) } }
-    say(Expression.melody(chords, bar: bar, upbeat: 0, least: 5) == .init(right: 3, count: 3, text: "melody 20 louder"), "melody above the rest")
-    say(Expression.melody(chords.map { .init(tick: $0.tick, key: $0.key, staff: $0.staff, velocity: 60) }, bar: bar, upbeat: 0, least: 5).right == 0, "melody as loud as the rest")
+    let begins = [0, bar, 2 * bar, 3 * bar], chords = (0..<12).flatMap { beat in [(72, 0), (64, 0), (48, 1)].map { Expression.Stroke(tick: beat * 480, key: $0.0, staff: $0.1, velocity: $0.0 == 72 ? 80 : 60) } }
+    say(Expression.melody(chords, begins: begins, least: 5) == .init(right: 3, count: 3, text: "melody 20 louder"), "melody above the rest")
+    say(Expression.melody(chords.map { .init(tick: $0.tick, key: $0.key, staff: $0.staff, velocity: 60) }, begins: begins, least: 5).right == 0, "melody as loud as the rest")
 
     let pedal = [Sign(kind: .down, staff: 1, start: 0, end: 0), Sign(kind: .up, staff: 1, start: bar, end: bar), Sign(kind: .down, staff: 1, start: bar, end: bar), Sign(kind: .up, staff: 1, start: 2 * bar, end: 2 * bar)]
     say(Expression.pedal(pedal, [(20, true), (1930, false), (2040, true), (3850, false)], notes: [], second: 480) == .init(right: 3, count: 3, text: "pedal 3 of 3"), "pedal as written")

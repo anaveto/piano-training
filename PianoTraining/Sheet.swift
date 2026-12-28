@@ -298,6 +298,14 @@ struct Sheet: Codable, Equatable {
         if hasNotes { out.bars.append(last) }
         return out
     }
+
+    /// A short bar at the beginning is an upbeat and has no number: as in print, the first full bar is bar 1.
+    var hasUpbeat: Bool { bars.count > 1 && ticks(of: 0) < time(at: 0).ticks }
+    func number(_ bar: Int) -> Int { bar + (hasUpbeat ? 0 : 1) }
+    func name(_ bars: Range<Int>) -> String {
+        let last = number(bars.upperBound - 1), first = min(last, max(1, number(bars.lowerBound)))
+        return last == 0 ? "upbeat" : first == last ? "bar \(first)" : "bars \(first) to \(last)"
+    }
 }
 
 extension Sheet.Pitch {
@@ -486,8 +494,13 @@ extension Sheet {
                                                                              actual: e.number("time-modification/actual-notes") ?? 1, normal: e.number("time-modification/normal-notes") ?? 1)
                             // Groups in groups by mistake, 6561 in the time of 256: Verovio does not count with such numbers.
                             if event.length.actual > 1000, length > 0 { (event.length.actual, event.length.normal) = (max(1, Int((event.length.plain / length).rounded())), 1) }
-                            // Two chords in tremolo are each written as long as both together.
-                            if event.length.actual == 2 * event.length.normal, event.length.type > 0 { (event.length.type, event.length.actual, event.length.normal) = (2 * event.length.type, 1, 1) }
+                            // Two chords in tremolo are each written as long as both together, also within a triplet: 6 in the time of 2 are then 3 in the time of 2.
+                            let isTurned = e.all("notations/ornaments/tremolo").contains { ["start", "stop"].contains($0.attributes["type"]) }
+                            if event.length.type > 0, event.length.actual == 2 * event.length.normal || isTurned && event.length.actual > 2 * event.length.normal {
+                                func common(_ a: Int, _ b: Int) -> Int { b == 0 ? a : common(b, a % b) }
+                                let actual = event.length.actual, normal = 2 * event.length.normal, own = common(actual, normal)
+                                event.length = Length(type: 2 * event.length.type, dots: event.length.dots, actual: actual / own, normal: normal / own)
+                            }
                             // The time that the file gives it counts, where the way of writing says another.
                             if !isGrace, !isWhole, abs(event.length.ticks - length) > 1.5 {
                                 event.length = Self.length(for: length, like: event.length)

@@ -156,6 +156,8 @@ func expect(_ name: String, _ ok: Bool) { print(ok ? "ok  " : "BAD ", name); if 
     let statistics = Statistics(root.appending(path: "statistics")), book = LeadBook.shared
     func course(_ subject: Subject, _ name: String = "course") -> Course { let own = Course(subject, settings, root.appending(path: name)); own.today = { day }; return own }
 
+    /// Eight bars, or whole tunes where there are none.
+    func inTunes(_ own: Progression) -> [LeadBook.Place: Set<Int>] { let all = Together.places(of: own), eight = all.filter { $0.key.extract != nil }; return eight.isEmpty ? all : eight }
     // Two that become firm one after the other: the later one first, in its key, eight bars and then all of the tune; what else stands in it needs no other one.
     let harmony = course(.harmony, "alone"), leads = course(.leads, "alone")
     func learn(_ id: String, _ key: MusicKey) {
@@ -185,6 +187,38 @@ func expect(_ name: String, _ ok: Bool) { print(ok ? "ok  " : "BAD ", name); if 
     expect("with four firm chords: \(few.map { "\($0.sequence.name(numbers: false)): \(book.tunes[$0.place.tune].title)" } ?? "none")", few.map { !book.known([$0.place], sharps: $0.sharps, anew.knows!).isEmpty } ?? true)
     anew.knows = { _ in false }
     expect("with no firm chord: none", Together.turn(anew) == nil)
+    // Where it stands in no eight bars it gets the whole tune at once, and has had it when that went well.
+    let long = course(.leads, "long"), only = Progression.all.filter { own in own.chords.count > 1 && !Together.places(of: own).isEmpty && !Together.places(of: own).contains { $0.key.extract != nil } }
+    print("   only in whole tunes: \(only.map(\.title))")
+    if let own = only.first {
+        long.sequences = { [Together.Sequence(progression: own, key: own.keys[7], way: .position)] }
+        let first = Together.turn(long)
+        if let first { long.sing(first, share: 0.3) }
+        let second = Together.turn(long)
+        if let second { long.sing(second, share: 1) }
+        expect("\(own.title): all of \(first.map { book.tunes[$0.place.tune].title } ?? "no tune"), once more after it went wrong, then done", first?.place.extract == nil && first?.isLast == true && first?.place == second?.place && Together.turn(long) == nil)
+    }
+    // A sequence stands in the key of the tune or in the relative one.
+    let odd = Progression.all.filter { $0.chords.count > 1 && $0.isTriads && $0.group != .blues }.filter { own in Together.places(of: own).contains { place, shifts in !shifts.isSubset(of: [0, book.tunes[place.tune].minor ? 3 : 9]) } }
+    expect("triads stand in the key of the tune or in the relative one, in no third: \(odd.map(\.title))", odd.isEmpty)
+    // "In a song" on the page of Progressions: whatever is firm in Lead sheets, eight bars and then all of the tune; the next time another one.
+    var some = settings
+    expect("its page, automatic: the firm ones", Together.played(harmony, some).map(\.id) == Together.sequences(harmony).map(\.id))
+    let new = course(.harmony, "new"), start = Together.played(new, some)
+    expect("before anything was played the first of all: \(start.map { $0.name(numbers: false) })", start.count == 1)
+    (some.autoHarmony, some.harmony.progressions, some.harmony.voicings, some.harmony.keys) = (false, ["I-V-vi-IV", "I*2"], [.shell, .close, .root], [g])
+    let mine = Together.played(new, some)
+    expect("by hand: the chosen ones, no single chord: \(mine.map { $0.name(numbers: false) })", mine.map { $0.name(numbers: false) } == ["I V vi IV in G"] && mine[0].way == .block)
+    let songs = course(.leads, "songs"); var tunes: [Int] = []
+    for _ in 0..<3 {
+        let next = Together.songs(for: mine[0], songs, not: [])
+        tunes.append(next[0].place.tune)
+        expect("eight bars and all of \(book.tunes[next[0].place.tune].title)", next.count == 2 && next[0].place.extract != nil && next[1].place == .init(tune: next[0].place.tune, extract: nil) && next[1].goesOn && next.allSatisfy { $0.item == "block:1" })
+        for one in next { songs.sing(one, share: 1) }
+        expect("it had its song", songs.sung(mine[0].id)?.isDone == true)
+    }
+    expect("another tune each time", zip(tunes, tunes.dropFirst()).allSatisfy { $0 != $1 })
+    expect("those that a tune has", Together.inSongs(mine, settings.leads).count == 1)
 
     // Weeks of Automatic practice.
     var courses: [Subject: Course] = [:]
@@ -213,7 +247,7 @@ func expect(_ name: String, _ ok: Bool) { print(ok ? "ok  " : "BAD ", name); if 
                             if firsts.count < 40 { firsts.append("\(turn.sequence.name(numbers: false)): \(book.tunes[turn.place.tune].title)") }
                             if Together.tonic(turn.sequence.key) != Together.tonic(list.first { $0.id == turn.id }!.key) { elsewhere += 1 }
                             // A newer one without a tune, that has tunes with firm chords in its own key.
-                            if list.prefix(while: { $0.id != turn.id }).contains(where: { newer in own.sung(newer.id) == nil && Together.places(of: newer.progression).contains { place, shifts in place.extract != nil && shifts.contains { shift in
+                            if list.prefix(while: { $0.id != turn.id }).contains(where: { newer in own.sung(newer.id) == nil && inTunes(newer.progression).contains { place, shifts in shifts.contains { shift in
                                 (-7...7).contains { sharps in (Together.tonic(MusicKey(rawValue: sharps + (book.tunes[place.tune].minor ? 22 : 7))) + shift - Together.tonic(newer.key)) % 12 == 0 && !book.known([place], sharps: sharps, own.knows!).isEmpty } } } }) { older += 1 }
                         }
                         if book.known([turn.place], sharps: turn.sharps, own.knows!).isEmpty { loose += 1 }
@@ -234,7 +268,7 @@ func expect(_ name: String, _ ok: Bool) { print(ok ? "ok  " : "BAD ", name); if 
         day += 1
         clock = Calendar.current.date(byAdding: .day, value: 1, to: Calendar.current.startOfDay(for: clock))! + 18 * 3600
     }
-    let with = firm.filter { id, state in Together.places(of: state.own).contains { $0.key.extract != nil } }, without = Set(firm.filter { with[$0.key] == nil }.map(\.value.own.title)).sorted()
+    let with = firm.filter { id, state in !Together.places(of: state.own).isEmpty }, without = Set(firm.filter { with[$0.key] == nil }.map(\.value.own.title)).sorted()
     let waits = with.compactMap { id, state in sung[id].map { $0 - state.day } }.sorted(), open = with.filter { sung[$0.key] == nil }.map { (name: $0.value.name, days: days - $0.value.day) }.sorted { $0.days > $1.days }
     print("   first ones: \(firsts.joined(separator: " | ")); \(had.count) tunes, \(again) times one that another progression had")
     print("   \(firm.count) progressions became firm in a key in \(days) days, the first on day \(firm.values.map(\.day).min() ?? -1); \(sung.count) had eight bars of a tune, \(whole.count) all of what there is; \(tunes) of \(tried) exercises were for them, \(elsewhere) in another key; without a tune in the app: \(without)")

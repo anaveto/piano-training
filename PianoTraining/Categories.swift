@@ -154,7 +154,7 @@ struct CategoryPage: View {
         case .training(.shift): QuizView(player, statistics, courses.shift)
         case .training(.theory): QuizView(player, statistics, courses.theory)
         case .training(.chords): ChordTrainingView(player, statistics, courses.chords)
-        case .training(.harmony): HarmonyView(player, statistics, courses.harmony)
+        case .training(.harmony): HarmonyView(player, statistics, courses.harmony, leads: courses.leads)
         case .training(.leads): LeadView(player, statistics, courses.leads)
         case .training(.keys): SightSetupView(player, statistics, courses.keys)
         case .training(.spare): SpareView(player, statistics, courses.spare)

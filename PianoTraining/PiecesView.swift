@@ -156,14 +156,12 @@ struct PiecesView: View {
                 Text("\(known) of \(items.count) known · \(clean == 0 ? "not clean yet" : "clean at \(Int((clean * 100).rounded()))% of the tempo")" + (keys == 15 ? "" : keys == 0 ? " · off the keyboard" : " · in \(keys) of 15 keys: the others would leave the keyboard")).font(.body).foregroundStyle(.secondary)
             }
         }
-        .swipeActions {
-            Button("Delete", role: .destructive) {
-                var piece = piece
-                piece.excerpts.removeAll { $0.id == excerpt.id }
-                pieces.save(piece)
-                course.forget(passages: [excerpt.id + ":"])
-                course.adopt(settings)
-            }
+        .deletes(piece.name(excerpt), "Its progress goes with it.", id: excerpt.id, leaving: $leaving) {
+            var piece = piece
+            piece.excerpts.removeAll { $0.id == excerpt.id }
+            pieces.save(piece)
+            course.forget(passages: [excerpt.id + ":"])
+            course.adopt(settings)
         }
     }
 
@@ -264,7 +262,7 @@ private struct ShelfView: View {
                 }
             }
             .font(.title3)
-            .searchable(text: $search, placement: .navigationBarDrawer(displayMode: .always), prompt: "Title or composer")
+            .searchable(text: $search, prompt: "Title or composer")
             .navigationTitle(shelf.title)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { Button("Done") { dismiss() } }
@@ -335,8 +333,9 @@ struct PieceView: View {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 20) {
                         if let plate {
-                            if !plate.engraving.missing.isEmpty {
-                                Text("Not shown, because the app cannot draw it: bar\(plate.engraving.missing.count == 1 ? "" : "s") \(plate.engraving.missing.sorted().map { "\($0 + 1)" }.joined(separator: ", "))").foregroundStyle(.secondary)
+                            let missing = plate.engraving.missing.sorted()
+                            if let bar = missing.first {
+                                Text((missing.count == 1 ? piece.sheet.name(bar..<bar + 1).capitalizedFirst + " is" : "Bars \(missing.map { "\(piece.sheet.number($0))" }.joined(separator: ", ")) are") + " missing here. The app has noted why.").foregroundStyle(.secondary)
                             }
                             LazyVStack(spacing: 16) {
                                 ForEach(plate.engraving.lines.indices, id: \.self) { number in
@@ -369,6 +368,7 @@ struct PieceView: View {
         }
         .sheet(isPresented: $prints) { if let piece { PrintSheet(piece) } }
         .navigationDestination(item: $part) { SightReadingView(player, statistics, course, settings, waiting: false, part: $0) }
+        .modifier(ReturnCount(work: id, isPlayed: part != nil))
         .fullScreenCover(item: $draft, onDismiss: { course.adopt(settings) }) { SheetEditor(player: player, draft: $0) }
         .task(id: piece?.sheet) { await engrave() }
         .onChange(of: settings) { settings.save() }
@@ -394,16 +394,17 @@ struct PieceView: View {
     private func controls(_ piece: Work) -> some View {
         VStack(spacing: 10) {
             ViewThatFits(in: .horizontal) {
-                HStack(spacing: 28) { how; what(piece); swing(piece) }
+                HStack(spacing: 28) { how(piece); what(piece); swing(piece) }
                 VStack(spacing: 10) {
-                    HStack(spacing: 28) { how; swing(piece) }
+                    HStack(spacing: 28) { how(piece); swing(piece) }
                     HStack(spacing: 28) { what(piece) }
                 }
                 VStack(spacing: 10) {
-                    HStack(spacing: 28) { how }
+                    HStack(spacing: 28) { how(piece) }
                     HStack(spacing: 28) { what(piece) }
                     swing(piece)
                 }
+                Flow(gap: 12) { how(piece); what(piece); swing(piece) }
             }
             VStack(alignment: .leading, spacing: 4) {
                 ForEach([Words.free, .pushes] + (piece.canSwing ? [.swung] : []), id: \.name) { Explanation(about: "\($0.name): \($0.about!)") }
@@ -413,7 +414,7 @@ struct PieceView: View {
         .padding(.horizontal, 20).padding(.vertical, 10)
     }
 
-    @ViewBuilder private var how: some View {
+    @ViewBuilder private func how(_ piece: Work) -> some View {
         Picker("Beat", nil, selection: $settings.playing.isFree) {
             Text("Metronome").tag(false)
             Text("Free tempo").tag(true)
@@ -421,6 +422,8 @@ struct PieceView: View {
         .pickerStyle(.segmented).fixedSize()
         // Its place stays, so that nothing beside it moves.
         BareNumber("Tempo", nil, $settings.playing.tempo, 20...150, step: 5) { "\($0)% (\(shown(tempo).prefix { $0 != " " }))" }.opacity(settings.playing.isFree ? 0 : 1).disabled(settings.playing.isFree)
+        // Only the whole piece has them.
+        if piece.sheet.hasRepeats { Toggle("Repeats as printed", nil, isOn: $settings.playing.asPrinted).fixedSize().opacity(chosen == nil ? 1 : 0).disabled(chosen != nil) }
     }
 
     @ViewBuilder private func swing(_ piece: Work) -> some View {
@@ -467,7 +470,7 @@ struct PieceView: View {
     private func shown(_ tempo: Int) -> String { (piece?.sheet.metres[bars.lowerBound].tempo(tempo)) ?? "\(tempo) quarter notes a minute" }
 
     private func part(at tempo: Int) -> SightReader.Part {
-        SightReader.Part(id: id, bars: bars, tempo: tempo, sharps: sharps, hand: hand == 2 ? nil : hand, isFree: settings.playing.isFree, repeats: settings.playing.repeats, pushes: settings.playing.pushes)
+        SightReader.Part(id: id, bars: bars, tempo: tempo, sharps: sharps, hand: hand == 2 ? nil : hand, isFree: settings.playing.isFree, repeats: settings.playing.repeats, pushes: settings.playing.pushes, asPrinted: settings.playing.asPrinted)
     }
 
     /// It was pushed to its limit today.
@@ -506,7 +509,7 @@ struct PieceView: View {
             if let best = Speeds.shared.best[part(at: tempo).speed + ":0"] { Text("Fastest clean: \(shown(best.tempo)), \(best.at.formatted(date: .abbreviated, time: .omitted))").foregroundStyle(.secondary) }
             HStack(spacing: 16) {
                 Button { listening == nil ? listen(piece) : hush() } label: { Label(listening == nil ? "Listen" : "Stop", systemImage: listening == nil ? "speaker.wave.2.fill" : "stop.fill").frame(maxWidth: .infinity, maxHeight: .infinity).padding(.vertical, 6) }.buttonStyle(.bordered)
-                Button { play() } label: { Label(rests ? "Rests until tomorrow" : midi.connected == nil ? "Keyboard disconnected" : "Play", systemImage: "play.fill").frame(maxWidth: .infinity, maxHeight: .infinity).padding(.vertical, 6) }.buttonStyle(.main).disabled(rests)
+                Button { play() } label: { Label(rests ? "Rests until tomorrow" : midi.connected == nil ? "Keyboard disconnected" : "Play", systemImage: "play.fill").frame(maxWidth: .infinity, maxHeight: .infinity).padding(.vertical, 6) }.buttonStyle(.main).disabled(rests || midi.connected == nil)
                 NavigationLink { SideBySideView(piece, player: player) } label: { Label("Side by side", systemImage: "person.2").frame(maxWidth: .infinity, maxHeight: .infinity).padding(.vertical, 6) }.buttonStyle(.bordered)
                 Button { practise(piece) } label: { Label(isPractised(piece) ? "Practised in every key" : "Practise in every key", systemImage: isPractised(piece) ? "checkmark" : "plus").frame(maxWidth: .infinity, maxHeight: .infinity).padding(.vertical, 6) }
                     .buttonStyle(.bordered).disabled(isPractised(piece))

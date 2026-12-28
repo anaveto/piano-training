@@ -24,7 +24,7 @@ final class NoteLog {
     /// was struck (-1: not known); of "spare" also what it was, 0 the bass, 1 of the tune, 2 of the chord. `wrong`: the tick, the number and the staff of each key that was not asked for.
     struct Exercise: Encodable {
         var at = Date.now.timeIntervalSince1970
-        /// Or "technique", "progression", "lead", "spare", "transposed"; "practice round" for one that was only read, without a share.
+        /// Or "technique", "progression", "lead", "spare" ("spare, no beat" in free tempo), "transposed"; "practice round" for one that was only read, without a share.
         var kind = "reading"
         let exercise: String
         let key: Int, tempo: Int, beat: Int

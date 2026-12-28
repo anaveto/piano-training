@@ -144,6 +144,15 @@ struct Number: View {
     }
 }
 
+/// The tempo where the app chooses: as it goes, kept as 0, or one that stays.
+struct SetTempo: View {
+    @Binding var tempo: Int
+
+    var body: some View {
+        Number(.setTempo, usual: nil, Binding { max(15, tempo) } set: { tempo = $0 < 20 ? 0 : $0 }, 15...240, step: 5) { $0 < 20 ? "as it goes" : "\($0) quarter notes a minute" }.padding(.vertical, 6)
+    }
+}
+
 /// The same in a bar where there is no room for its name.
 struct BareNumber<Value: Strideable>: View {
     let words: Words
@@ -361,7 +370,9 @@ extension Words {
     static let goalRhythms = Words("Goal tempo for rhythms", "A rhythm gets faster up to here and is done when it is perfect at this tempo. Fast figures are done at less. In 6/8, 9/8 and 12/8: dotted quarter notes.")
 
     static let tempo = Words("Tempo", nil)
+    static let setTempo = Words("Tempo", "As it goes: the app makes it faster or slower by how much is right. A tempo that you set stays as it is.")
     static let metronome = Words("Metronome", "Ticks while you play, on the beats of the metre: quarters in 4/4, halves in 2/2, dotted quarters in 6/8. Off: only the count before the start ticks.")
+    static let oneKey = Words("One key first", "The next key comes once the first one was right at the first tempo. Off: the keys do not wait for each other.")
     static let listen = Words("Listen first", "The app plays the exercise, or the line to copy, once before you play it.")
     static let tune = Words("App plays the tune", "Where you only accompany, the app plays the tune. Off: you play the chords with the metronome alone.")
     static let bass = Words("App plays the bass", "Where the hands leave out the lowest note of a chord, the app plays it. You do not play that note.")
@@ -394,13 +405,20 @@ extension Words {
     static let range = Words("Range", "The lowest and the highest note that is asked.")
 }
 
+/// The arrow of a row that unfolds in its place: down while it is closed, up while it is open. The grey one to the right belongs to a row that opens a page.
+struct UnfoldSign: View {
+    let isOpen: Bool
+
+    var body: some View { Image(systemName: "chevron.down").font(.footnote.bold()).foregroundStyle(.primary).rotationEffect(.degrees(isOpen ? 180 : 0)) }
+}
+
 extension View {
     /// A row that is deleted by a swipe once the question beside it is answered; `leaving` is the row that is asked about. The button in the swipe has no role: with
     /// `.destructive` the list takes the row away at the tap and brings it back, because it is still there.
-    func deletes<ID: Equatable>(_ title: String, _ about: String, id: ID, leaving: Binding<ID?>, delete: @escaping () -> Void) -> some View {
-        swipeActions { Button("Delete") { leaving.wrappedValue = id }.tint(.badText) }
-            .confirmationDialog("Delete “\(title)”?", isPresented: Binding { leaving.wrappedValue == id } set: { if !$0 { leaving.wrappedValue = nil } }, titleVisibility: .visible) {
-                Button("Delete", role: .destructive) {
+    func deletes<ID: Equatable>(_ title: String, _ about: String, word: String = "Delete", id: ID, leaving: Binding<ID?>, delete: @escaping () -> Void) -> some View {
+        swipeActions { Button(word) { leaving.wrappedValue = id }.tint(.badText) }
+            .confirmationDialog("\(word) “\(title)”?", isPresented: Binding { leaving.wrappedValue == id } set: { if !$0 { leaving.wrappedValue = nil } }, titleVisibility: .visible) {
+                Button(word, role: .destructive) {
                     // Answered first: a row that leaves with its question open asks once more.
                     leaving.wrappedValue = nil
                     withAnimation { delete() }

@@ -105,17 +105,18 @@ enum Together {
         }
     }
     /// A tune that has it: eight bars, and once they went well all of it. `sharps`: its signature; its own key may be another one than that of the progression.
-    /// `id`: what it is played for; `others`: what else stands there and is firm. `isLast`: no more of it comes.
+    /// `id`: what it is played for; `others`: what else stands there and is firm. `isLast`: no more of it comes. `goesOn`: all of the tune, after its eight bars.
     struct Turn {
-        let id: String, sequence: Sequence, others: [String], place: LeadBook.Place, sharps: Int, shift: Int, isLast: Bool
+        let id: String, sequence: Sequence, others: [String], place: LeadBook.Place, sharps: Int, shift: Int, isLast: Bool, goesOn: Bool
         var item: String { "\(sequence.way.rawValue):\(sharps)" }
+        var rest: Turn { Turn(id: id, sequence: sequence, others: others, place: .init(tune: place.tune, extract: nil), sharps: sharps, shift: shift, isLast: true, goesOn: true) }
     }
 
     /// The progressions that are firm in a key with their chords, not with their bass notes alone. The one that became so last goes before the others, and of those
-    /// from one check-up the one that most songs have.
-    @MainActor static func sequences(_ harmony: Course) -> [Sequence] {
+    /// from one check-up the one that most songs have. `items`: these instead of the firm ones.
+    @MainActor static func sequences(_ harmony: Course, of items: [String]? = nil) -> [Sequence] {
         var all: [Int: (own: Sequence, since: Int, isLeads: Bool)] = [:]
-        for item in harmony.path where harmony.isFirm(item) {
+        for item in items ?? harmony.path.filter(harmony.isFirm) {
             guard let own = place(item), let voicing = Harmony.split(item)?.voicing, voicing != .root, own.progression.chords.count > 1 else { continue }
             let way = LeadWay.allCases.first { $0.group == .accompany && $0.voicing == voicing }, since = harmony[item].firm ?? harmony[item].since, old = all[own.number]
             let isBetter = old.map { ($0.isLeads ? 1 : 0, $0.since) < (way == nil ? 0 : 1, since) } ?? true
@@ -126,7 +127,7 @@ enum Together {
     }
 
     @MainActor private static var having: [String: [LeadBook.Place: Set<Int>]] = [:]
-    private static let named = Dictionary(LeadBook.shared.all.map { (LeadBook.shared.id($0), $0) }) { first, _ in first }
+    private static let named = Dictionary((LeadBook.shared.all + LeadBook.shared.songs).map { (LeadBook.shared.id($0), $0) }) { first, _ in first }
 
     /// The tunes that have a progression, see LeadBook.
     @MainActor static func places(of own: Progression) -> [LeadBook.Place: Set<Int>] {
@@ -135,9 +136,10 @@ enum Together {
     }
 
     /// What Lead sheets plays next for the progressions that are firm: all of a tune whose eight bars went well, else eight bars for the first one that has had no
-    /// tune yet, in its key, or in another one where there is none. Only with chords that are firm, and first where those of the whole tune are, too.
-    @MainActor static func turn(_ leads: Course, not recent: [LeadBook.Place] = []) -> Turn? {
-        guard !leads.isPlacing, let all = leads.sequences?(), !all.isEmpty else { return nil }
+    /// tune yet, in its key, or in another one where there is none; all of a tune at once where it stands in no eight bars. Only with chords that are firm, and first
+    /// where those of the whole tune are, too. `chosen`: for these, in their way, and once more for one that had all of its tune.
+    @MainActor static func turn(_ leads: Course, for chosen: [Sequence]? = nil, not recent: [LeadBook.Place] = []) -> Turn? {
+        guard chosen != nil || !leads.isPlacing, let all = chosen ?? leads.sequences?(), !all.isEmpty else { return nil }
         let book = LeadBook.shared, some = Set(book.takes(leads.settings.leads)), whole = Set(book.takes(leads.settings.leads, whole: true)), path = Set(leads.path)
         var open: [Int: Set<LeadBook.Place>] = [:], new: [Sequence] = []
         func isOpen(_ place: LeadBook.Place, _ sharps: Int) -> Bool {
@@ -147,32 +149,32 @@ enum Together {
         func song(_ place: LeadBook.Place) -> LeadBook.Place? { whole.contains(.init(tune: place.tune, extract: nil)) ? .init(tune: place.tune, extract: nil) : nil }
         /// In its way, or in another one of that kind where only that one was chosen.
         func fitting(_ own: Sequence, _ sharps: Int) -> LeadWay? {
-            ([own.way] + LeadWay.allCases.filter { $0.group == .accompany && $0 != .bass }).first { path.contains("\($0.rawValue):\(sharps)") }
+            chosen != nil ? own.way : ([own.way] + LeadWay.allCases.filter { $0.group == .accompany && $0 != .bass }).first { path.contains("\($0.rawValue):\(sharps)") }
         }
         /// The signatures in which a tune has this tonic, the one that is written most first.
         func signatures(_ tonic: Int, isMinor: Bool) -> [Int] {
             (0..<15).map { MusicKey(rawValue: $0 + (isMinor ? 15 : 0)) }.filter { Together.tonic($0) == tonic }.sorted { MusicKey.uses[$0.rawValue] > MusicKey.uses[$1.rawValue] }.map(\.sharps)
         }
-        func made(_ own: Sequence, _ place: LeadBook.Place, _ shift: Int, _ sharps: Int) -> Turn? {
+        func made(_ own: Sequence, _ place: LeadBook.Place, _ shift: Int, _ sharps: Int, goesOn: Bool = false) -> Turn? {
             guard let way = fitting(own, sharps) else { return nil }
             let tune = tonic(MusicKey(rawValue: sharps + (book.tunes[place.tune].minor ? 22 : 7)))
             // Written as the tune is where both have one signature.
             let keys = own.progression.keys.filter { tonic($0) == (tune + shift) % 12 }, key = keys.first { $0.sharps == sharps } ?? keys.max { MusicKey.uses[$0.rawValue] < MusicKey.uses[$1.rawValue] }!
             let others = new.filter { $0.id != own.id && (places(of: $0.progression)[place] ?? []).contains((tonic($0.key) - tune + 12) % 12) }.map(\.id)
-            return Turn(id: own.id, sequence: Sequence(progression: own.progression, key: key, way: way), others: others, place: place, sharps: sharps, shift: shift, isLast: place.extract == nil || song(place) == nil)
+            return Turn(id: own.id, sequence: Sequence(progression: own.progression, key: key, way: way), others: others, place: place, sharps: sharps, shift: shift, isLast: place.extract == nil || song(place) == nil, goesOn: goesOn)
         }
         let had = Set(all.compactMap { leads.sung($0.id).flatMap { named[$0.place]?.tune } })
         var begun: [(own: Sequence, state: Course.Sung, place: LeadBook.Place)] = []
         for own in all {
-            guard let state = leads.sung(own.id) else { new.append(own); continue }
+            guard let state = leads.sung(own.id), !state.isDone || chosen == nil else { new.append(own); continue }
             guard !state.isDone else { continue }
-            if let place = named[state.place], some.contains(place) { begun.append((own, state, place)) } else { new.append(own) }
+            if let place = named[state.place], some.contains(place) || whole.contains(place), chosen == nil || !recent.contains(place) { begun.append((own, state, place)) } else { new.append(own) }
         }
         for (own, state, part) in begun {
-            if let place = state.turns == 0 ? part : song(part), isOpen(place, state.sharps), let next = made(own, place, state.shift, state.sharps) { return next }
+            if let place = state.turns == 0 ? part : song(part), isOpen(place, state.sharps), let next = made(own, place, state.shift, state.sharps, goesOn: state.turns > 0) { return next }
         }
         for own in new {
-            let has = places(of: own.progression).filter { some.contains($0.key) }
+            let every = places(of: own.progression), eight = every.filter { some.contains($0.key) }, has = eight.isEmpty ? every.filter { whole.contains($0.key) } : eight
             let others = own.progression.keys.sorted { MusicKey.uses[$0.rawValue] > MusicKey.uses[$1.rawValue] }.map(tonic)
             for home in has.isEmpty ? [] : [tonic(own.key)] + others {
                 var groups: [[Int]: [LeadBook.Place]] = [:]
@@ -186,11 +188,29 @@ enum Together {
                 }
                 // The best ones; among as good ones the key in which there are more.
                 guard let (name, places) = groups.min(by: { ($0.key[0], -$0.value.count, $0.key[1], $0.key[2]) < ($1.key[0], -$1.value.count, $1.key[1], $1.key[2]) }) else { continue }
-                let sorted = places.sorted { ($0.tune, $0.extract!) < ($1.tune, $1.extract!) }, fresh = sorted.filter { !had.contains($0.tune) }
+                let sorted = places.sorted { ($0.tune, $0.extract ?? -1) < ($1.tune, $1.extract ?? -1) }, fresh = sorted.filter { !had.contains($0.tune) }
                 if let place = book.pick(fresh.isEmpty ? sorted : fresh, near: leads.tuneLevel, not: recent, sharps: name[2], leads.settings.chordSource), let next = made(own, place, name[1], name[2]) { return next }
             }
         }
         return nil
+    }
+
+    /// What "In a song" on the page of Progressions is for: the firm ones; before there is one those that went well once, else the first of all. Without the automatic mode the chosen ones.
+    @MainActor static func played(_ harmony: Course, _ settings: Settings) -> [Sequence] {
+        guard settings.autoHarmony else { return sequences(harmony, of: settings.harmony.list.map { "\($0.progression.id):\($0.voicing.rawValue):\($0.key.rawValue)" }) }
+        let firm = sequences(harmony), begun = firm.isEmpty ? sequences(harmony, of: harmony.path.filter { harmony[$0].steps > 0 }) : firm
+        return begun.isEmpty ? harmony.path.lazy.map { sequences(harmony, of: [$0]) }.first { !$0.isEmpty } ?? [] : begun
+    }
+
+    /// Those of them that a tune has.
+    @MainActor static func inSongs(_ all: [Sequence], _ leads: Leads) -> [Sequence] {
+        let takes = LeadBook.shared.takes(leads) + LeadBook.shared.takes(leads, whole: true)
+        return all.filter { own in let places = places(of: own.progression); return takes.contains { places[$0] != nil } }
+    }
+
+    /// Eight bars of a tune for one of them, and then all of it.
+    @MainActor static func songs(for own: Sequence, _ leads: Course, not recent: [LeadBook.Place]) -> [Turn] {
+        turn(leads, for: [own], not: recent).map { $0.isLast ? [$0] : [$0, $0.rest] } ?? []
     }
 
     // MARK: What comes later
@@ -218,27 +238,73 @@ enum Together {
     }
 }
 
+/// What kind of music a song is: by it the first one to improvise over is like those that the player plays.
+enum SongStyle: CaseIterable {
+    case pop, jazz, folk, stage, latin, classical
+
+    /// As the tunes, the scores for Sight reading and the tags of the list of pieces have them.
+    private static let names: [SongStyle: Set<String>] = [
+        .pop: ["Pop", "Rock", "Funk / Soul", "Reggae", "Electronic", "Pop and rock"], .jazz: ["Jazz", "Jazz standards", "Blues", "Jazz and blues", "Ragtime", "jazz", "blues", "boogie", "rag"],
+        .folk: ["Folk, World, & Country", "Folk", "Country", "Hymns", "Gospel"], .stage: ["Stage & Screen", "Musicals", "Film and TV"], .latin: ["Latin", "latin", "tango"],
+        .classical: ["Classical", "Renaissance", "Baroque", "Romantic", "Early modern", "Minimalist and new music", "Four parts"]]
+    static func of(_ own: some Sequence<String>) -> Set<SongStyle> { let own = Set(own); return Set(allCases.filter { !names[$0]!.isDisjoint(with: own) }) }
+    static func of(_ work: ListedPiece) -> Set<SongStyle> {
+        let own = of(work.tags ?? [])
+        return own.isEmpty && work.era.map { $0 != .modern } == true ? [.classical] : own
+    }
+}
+
 extension Songs {
+    private static let styles = Dictionary(all.compactMap { song in LeadBook.shared.named[song.id].map { (song.id, SongStyle.of($0.styles)) } }) { first, _ in first }
+    private static func plain(_ title: String) -> String { title.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: nil).filter { $0.isLetter || $0.isNumber } }
+    /// The styles of all tunes and scores in the app by their titles.
+    private static let titled = Dictionary(LeadBook.shared.tunes.map { (plain($0.title), SongStyle.of($0.styles)) } + Library.shared.works.map { (plain($0.title), SongStyle.of([$0.style])) }) { $0.isEmpty ? $1 : $0 }
+
+    /// The style of most songs that the player plays: those in Repertoire but for what is only wanted, those in Pieces, and what was chosen in Lead sheets. Without any of these
+    /// the tunes that were played there and by ear, which the app chose. Empty where nothing is known.
+    @MainActor static func played(_ leads: Course?, met: Set<String>) -> Set<SongStyle> {
+        let mine = Repertoire.shared, book = LeadBook.shared
+        var own = mine.all.filter { $0.state != .want }.map { piece in mine.list[piece.id].map(SongStyle.of).flatMap { $0.isEmpty ? nil : $0 } ?? titled[plain(piece.title)] ?? [] }
+        // Studies that the app has ready are no choice of a style until they are played.
+        own += Pieces.shared.all.filter { $0.isExercise != true && ($0.source != .own || !$0.plays.isEmpty) }.map { titled[plain($0.title)] ?? [] }
+        if let chosen = leads?.settings.leads { own += chosen.styles.map { SongStyle.of([$0]) } + chosen.tunes.map { SongStyle.of(book.named[$0]?.styles ?? []) } }
+        if own.allSatisfy(\.isEmpty) { own = met.map { styles[String($0.dropFirst(mark("").count))] ?? [] } }
+        let count = Dictionary(own.flatMap { $0 }.map { ($0, 1) }, uniquingKeysWith: +), most = count.values.max()
+        return Set(count.filter { $0.value == most }.keys)
+    }
+
+    /// The first song to improvise over: the easiest of the short ones in such a style; where nothing is known of the player, or none is like that, a blues of twelve bars.
+    static func first(_ open: [Entry], _ played: Set<SongStyle>) -> Entry? {
+        let like = open.filter { styles[$0.id].map { !$0.isDisjoint(with: played) } ?? false }, own = like.isEmpty ? open.filter(\.isBlues) : like, short = own.filter { $0.bars <= 16 }
+        return short.min { ($0.level, $0.id) < ($1.level, $1.id) } ?? own.min { ($0.bars, $0.level, $0.id) < ($1.bars, $1.level, $1.id) }
+    }
+
     /// What waits, and what comes first: a song waits until its chords are firm; a tune that was met comes before the others, and a song whose progressions
     /// are firm. `isStrict`: as in Automatic practice; else nothing waits while no song has all its chords firm.
     @MainActor static func arrange(_ courses: [Subject: Course], isStrict: Bool) {
         guard let solo = courses[.solo], !all.isEmpty else { return }
+        let own = solo.settings.solo
+        func items(_ song: Entry, _ way: SoloWay) -> [String] { own.chosen ? own.items(song, way) : [song.item(way)] }
         let met = [Subject.leads, .byEar, .solo].reduce(into: Set<String>()) { $0.formUnion(courses[$1]?.seen ?? []) }
         let progressions = Set((courses[.harmony].map { own in own.items(.learning).filter(own.isFirm) + own.items(.known) } ?? []).compactMap { item in Harmony.key(item).map { "\(item.prefix { $0 != ":" }):\(Together.tonic($0))" } })
         solo.sooner = Set(all.flatMap { song in
-            (met.contains(mark(song.id)) ? [song.item(.half), song.item(.varied)] : []) + (!song.progressions.isEmpty && song.progressions.allSatisfy(progressions.contains) ? [song.item(.chorus)] : [])
+            (met.contains(mark(song.id)) ? items(song, .half) + items(song, .varied) : []) + (!song.progressions.isEmpty && song.progressions.allSatisfy(progressions.contains) ? items(song, .chorus) : [])
         })
         func isWaiting(_ item: String) -> Bool { solo[item].stage == .waiting || solo.isNew(item) }
-        // The first song to improvise over is a blues, where one was chosen: the others come once it was played. Tunes to vary are not held up.
-        let path = Set(solo.path), blues = all.filter { $0.isBlues && path.contains($0.item(.chorus)) }
-        let held = blues.isEmpty || !blues.allSatisfy({ isWaiting($0.item(.chorus)) }) ? [] : Set(all.filter { !$0.isBlues }.map { $0.item(.chorus) }.filter(isWaiting))
-        solo.sooner.subtract(held)
-        guard let chords = courses[.chords] else { return solo.later = held }
         // A chord that is not in the path, since it was not chosen, holds up nothing.
-        let known = Set(chords.path), firm = Set((chords.items(.learning) + chords.items(.known)).filter(chords.isFirm))
+        let chords = courses[.chords], known = Set(chords?.path ?? []), firm = Set(chords.map { own in (own.items(.learning) + own.items(.known)).filter(own.isFirm) } ?? [])
         let (ready, waiting) = all.reduce(into: ([Entry](), [Entry]())) { if $1.chords.allSatisfy({ firm.contains($0) || !known.contains($0) }) { $0.0.append($1) } else { $0.1.append($1) } }
-        guard isStrict || ready.contains(where: { song in SoloWay.onSongs.contains { isWaiting(song.item($0)) } }) else { return solo.later = held }
+        // One song to improvise over comes first, if there is one whose chords are firm; the others once it was played. Tunes to vary are not held up, nor songs that were chosen.
+        let path = Set(solo.path), choruses = all.filter { items($0, .chorus).contains(where: path.contains) }
+        var held: Set<String> = []
+        if own.songs.isEmpty || !own.chosen, choruses.allSatisfy({ items($0, .chorus).allSatisfy(isWaiting) }) {
+            let style = played(courses[.leads], met: met), open = Set(choruses.map(\.id))
+            if let first = choruses.first(where: { items($0, .chorus).contains(where: solo.isNew) }) ?? first(ready.filter { open.contains($0.id) }, style) ?? first(choruses, style) { held = Set(choruses.filter { $0.id != first.id }.flatMap { items($0, .chorus) }) }
+        }
+        solo.sooner.subtract(held)
+        guard chords != nil else { return solo.later = held }
+        guard isStrict || ready.contains(where: { song in SoloWay.onSongs.contains { items(song, $0).contains(where: isWaiting) } }) else { return solo.later = held }
         // What was played once goes on.
-        solo.later = held.union(waiting.flatMap { song in SoloWay.onSongs.map(song.item).filter(isWaiting) })
+        solo.later = held.union(waiting.flatMap { song in SoloWay.onSongs.flatMap { items(song, $0) }.filter(isWaiting) })
     }
 }

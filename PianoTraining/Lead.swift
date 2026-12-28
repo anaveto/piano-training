@@ -189,12 +189,13 @@ extension LeadBook {
         init(_ chords: [(semitones: Int, type: ChordType, bass: Int)]) {
             func merged(_ all: [Step]) -> [Step] { all.reduce(into: []) { if $0.last != $1 { $0.append($1) } } }
             let all = chords.map { Step(place: $0.semitones % 12, low: ($0.semitones + $0.bass) % 12, kind: Self.kinds[$0.type]!) }
-            func triad(_ kind: Character) -> Character { ["7": "M", "h": "d", "x": "m"][kind] ?? kind }
             full = merged(all.map { Step(place: $0.place, low: $0.place, kind: $0.kind) })
-            plain = merged(all.map { Step(place: $0.place, low: $0.place, kind: triad($0.kind)) })
-            low = merged(all.map { Step(place: $0.place, low: $0.low, kind: triad($0.kind)) })
+            plain = merged(all.map { Step(place: $0.place, low: $0.place, kind: Self.triad($0.kind)) })
+            low = merged(all.map { Step(place: $0.place, low: $0.low, kind: Self.triad($0.kind)) })
         }
 
+        static func triad(_ kind: Character) -> Character { ["7": "M", "h": "d", "x": "m"][kind] ?? kind }
+        static func isMinor(_ type: ChordType) -> Bool { !["M", "7", "+"].contains(kinds[type]!) }
         private static let kinds = Dictionary(uniqueKeysWithValues: ChordType.allCases.map { type -> (ChordType, Character) in
             func has(_ letters: Int, _ semitones: Int) -> Bool { type.intervals.contains { $0.letters == letters && $0.semitones == semitones } }
             if has(2, 3) { return (type, has(4, 6) ? has(6, 10) ? "h" : "d" : has(6, 11) ? "x" : "m") }
@@ -204,7 +205,8 @@ extension LeadBook {
 
     /// The places that have a progression, each with the keys in which it stands there, in half steps above that of the tune. It is looked for as
     /// tools/count-progressions.py counts it. Among triads a seventh or another added note makes no difference; else a sixth chord or a triad may stand for a major or
-    /// minor seventh, not for a dominant one; one with sevenths that ends on the tonic, and a blues, may stand in any key.
+    /// minor seventh, not for a dominant one; one with sevenths that ends on the tonic, and a blues, may stand in any key. All others stand in the key of the tune, or in
+    /// the one with the same signature: many tunes in minor have a part in major, and the other way round.
     func places(of own: Progression) -> [Place: Set<Int>] {
         let steps = Steps(own.chords.map { chord in
             (chord.semitones, chord.type, chord.bass.flatMap { bass in chord.type.intervals.first { $0.letters + 1 == bass } ?? chord.type.intervals.last }?.semitones ?? 0)
@@ -213,13 +215,30 @@ extension LeadBook {
         var looked = isLow ? steps.low : isPlain ? steps.plain : steps.full
         // The turnaround at the end of a blues is played in many ways.
         if isBlues, let last = looked.lastIndex(of: looked[0]) { looked = Array(looked[...last]) }
+        // Among chords with sevenths a triad may be any chord on it, unless the next one on that root is what the sequence is about.
+        let isMixed = !isLow && !isPlain && zip(own.chords, own.chords.dropFirst()).allSatisfy { $0.semitones != $1.semitones }
+        let triads = looked.indices.map { isMixed && ["", "m", "dim"].contains(own.chords[$0].type.rawValue) }
+        func stands(in chords: [Step], at first: Int, _ shift: Int) -> Bool {
+            var next = first
+            for (step, isTriad) in zip(looked, triads) {
+                func fits() -> Bool {
+                    guard next < chords.count else { return false }
+                    return chords[next] == Step(place: (step.place + shift) % 12, low: (step.low + shift) % 12, kind: isTriad ? chords[next].kind : step.kind) && (!isTriad || Steps.triad(chords[next].kind) == step.kind)
+                }
+                guard fits() else { return false }
+                next += 1
+                while isTriad, fits() { next += 1 }
+            }
+            return true
+        }
+        // As its tonic says: one that begins on ii in major is none in minor.
+        let isMinor = own.chords.first { $0.semitones == 0 }.map { Steps.isMinor($0.type) } ?? own.isMinor
         var out: [Place: Set<Int>] = [:]
-        for (place, all) in self.steps where isAnywhere || tunes[place.tune].minor == own.isMinor {
-            let chords = isLow ? all.low : isPlain ? all.plain : all.full
+        for (place, all) in self.steps {
+            let chords = isLow ? all.low : isPlain ? all.plain : all.full, own = tunes[place.tune].minor == isMinor ? 0 : isMinor ? 9 : 3
             for first in 0..<max(0, chords.count - looked.count + 1) {
                 let shift = (chords[first].place - looked[0].place + 12) % 12
-                guard isAnywhere || shift == 0 else { continue }
-                if looked.indices.allSatisfy({ chords[first + $0] == Step(place: (looked[$0].place + shift) % 12, low: (looked[$0].low + shift) % 12, kind: looked[$0].kind) }) { out[place, default: []].insert(shift) }
+                if isAnywhere || shift == own, stands(in: chords, at: first, shift) { out[place, default: []].insert(shift) }
             }
         }
         return out
@@ -274,6 +293,8 @@ struct Leads: Codable, Equatable {
     var tunes: Set<String> = [], styles: Set<String> = []
     /// Tunes that are swung with this user, or even, against their file.
     var swings: [String: Bool] = [:]
+    /// Every way of playing goes through whole tunes, by hand and with "Only what is chosen".
+    var whole = false
     var byLevel = false
     /// In tenths of the measure of the extracts.
     var levelLow = 0
@@ -289,9 +310,12 @@ struct Leads: Codable, Equatable {
     var timing = 120
     /// The automatic mode: only the chosen ways and keys; quarter notes a minute at the very start and at the most, and per cent by which that changes.
     var chosen = false
+    var oneKey = true
     var first = 60
     var most = 160
     var step = 5
+
+    func isWhole(_ way: LeadWay, automatic: Bool) -> Bool { way.isWhole || whole && (!automatic || chosen) }
 
     func isSwung(_ tune: Tune) -> Bool { swings[tune.id] ?? tune.isSwung }
     mutating func turnSwing(of tune: Tune) { swings[tune.id] = isSwung(tune) == tune.isSwung ? !tune.isSwung : nil }
