@@ -127,12 +127,19 @@ extension UITests {
         markLine("Pieces")
     }
 
+    func testVerdictPractice() { automatic(["byEar", "chords", "notes", "solo", "theory"]) }
+
+    func testVerdictPracticeReading() { automatic(["harmony", "keys", "leads"]) }
+
+    func testVerdictPracticeDrills() { automatic(["rhythm", "technique", "transposing"]) }
+
     /// Each training by itself in Automatic practice, from its check-up on: the verdict is asked for there, too, and then the work goes on.
-    func testVerdictPractice() {
+    private func automatic(_ trainings: [String]) {
         let all = ["keys": "Sight reading", "rhythm": "Rhythm", "technique": "Scales and exercises", "harmony": "Progressions", "leads": "Lead sheets", "transposing": "Transposing at sight", "notes": "Notes and chords by ear", "byEar": "Playing by ear", "chords": "Chord notation", "theory": "Keys, intervals, analysis", "solo": "Improvisation"]
-        for (own, title) in all.sorted(by: { $0.key < $1.key }) {
+        for own in trainings {
+            let title = all[own]!
             let others = (all.keys + ["passages"]).filter { $0 != own }.map { "\"\($0)\"" }.joined(separator: ",")
-            fresh("{\"heard\":{},\"verdictEverywhere\":true,\"waitForPedal\":false,\"practiceWithout\":[\(others)],\"options\":{}}", nil, checkUp: true)
+            fresh("{\"heard\":{},\"verdictEverywhere\":true,\"waitForPedal\":false,\"practiceWithout\":[\(others)],\"options\":{}}", nil, ["exact"], checkUp: true)
             app.buttons["Automatic practice"].tap()
             XCTAssertTrue(question.waitForExistence(timeout: 180), "\(title): not asked")
             nothingSaid(title)
