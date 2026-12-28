@@ -67,6 +67,8 @@ private struct ChoosesBars: ViewModifier {
     /// Where the page's own measure begins on the screen, and what scrolls it under a finger on a handle.
     @State private var origin = CGPoint.zero
     @State private var edge = PageEdge()
+    /// A finger is on a handle; false again also when the system takes it away.
+    @GestureState private var isPulled = false
 
     func body(content: Content) -> some View {
         content
@@ -77,6 +79,11 @@ private struct ChoosesBars: ViewModifier {
                 if isOther { if phase != .began { _ = other?(place, phase) } } else { pull(place, phase) { places.bar(at: place, reach: 60) } }
             })
             .overlay(alignment: .topLeading) { ends }
+            .onChange(of: isPulled) {
+                guard !isPulled else { return }
+                edge.end()
+                fixed = nil
+            }
             .coordinateSpace(.named(BarPlaces.space))
     }
 
@@ -123,10 +130,7 @@ private struct ChoosesBars: ViewModifier {
                                     edge.move(finger, at: value.location)
                                     pull(value.location, .moved) { nil }
                                 }
-                            }.onEnded { value in
-                                edge.end()
-                                pull(value.location, .ended) { nil }
-                            })
+                            }.updating($isPulled) { _, isPulled, _ in isPulled = true })
                             .position(x: isEnd ? frame.maxX : frame.minX, y: frame.midY)
                     }
                 }
