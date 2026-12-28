@@ -176,7 +176,7 @@ private struct BarHandle: View {
     func begin(_ finger: CGPoint, at place: CGPoint, in view: UIView? = nil, moved: @escaping (CGPoint) -> Void) {
         end()
         (start, self.finger, self.place, self.moved, page) = (finger, finger, place, moved, Self.page(around: view) ?? Self.page(under: finger))
-        log.detail("bars: a finger at \(Int(finger.y)) on the screen, \(page.map { "the page there goes from \(Int($0.convert($0.bounds, to: nil).minY)) to \(Int($0.convert($0.bounds, to: nil).maxY)), \(Int($0.contentSize.height)) high" } ?? "no page there that scrolls")")
+        log.detail("bars: a finger at \(Int(finger.y)) on the screen, \(page.map { "the page there goes from \(Int($0.convert($0.bounds, to: $0.window).minY)) to \(Int($0.convert($0.bounds, to: $0.window).maxY)), \(Int($0.contentSize.height)) high" } ?? "no page there that scrolls")")
         link = CADisplayLink(target: self, selector: #selector(step))
         link?.add(to: .main, forMode: .common)
     }
@@ -200,7 +200,7 @@ private struct BarHandle: View {
         let windows = UIApplication.shared.connectedScenes.compactMap { ($0 as? UIWindowScene)?.keyWindow }
         func find(_ view: UIView) -> UIScrollView? {
             for own in view.subviews.reversed() where !own.isHidden { if let page = find(own) { return page } }
-            guard let page = view as? UIScrollView, page.contentSize.height > page.bounds.height + 1, page.convert(page.bounds, to: nil).contains(finger) else { return nil }
+            guard let page = view as? UIScrollView, page.contentSize.height > page.bounds.height + 1, page.convert(page.bounds, to: page.window).contains(finger) else { return nil }
             return page
         }
         return windows.lazy.compactMap(find).first
@@ -209,7 +209,7 @@ private struct BarHandle: View {
     @objc private func step() {
         guard let page else { return }
         // A low page has a narrow edge: on the side 70 points are half a line.
-        let area = page.convert(page.bounds, to: nil).inset(by: page.adjustedContentInset), edge = min(70, area.height / 10)
+        let area = page.convert(page.bounds, to: page.window).inset(by: page.adjustedContentInset), edge = min(70, area.height / 10)
         let speed = finger.y < area.minY + edge ? (finger.y - area.minY - edge) / edge : finger.y > area.maxY - edge ? (finger.y - area.maxY + edge) / edge : 0
         // One that came down there and goes sideways chooses in its line: only on its way to the edge the page moves.
         guard speed != 0, (finger.y - start.y) * speed > 0, abs(finger.y - start.y) > 12 else { return arrived = nil }
