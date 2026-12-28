@@ -228,7 +228,7 @@ struct Bending: Codable, Equatable {
 
     /// On notes that the app makes it is another number each time: that one, and some beside it; within a bar only further ones, as less is hardly heard there.
     func near(isFaster: Bool, isLong: Bool) -> [Double] {
-        let most = end(isFaster: isFaster, isLong: isLong) - 1, shares = isLong ? isFaster ? [5.0 / 12, 2.0 / 3, 1, 4.0 / 3] : [1.25, 1, 0.75, 0.5] : isFaster ? [1, 1.5, 2] : [5.0 / 3, 4.0 / 3, 1]
+        let most = end(isFaster: isFaster, isLong: isLong) - 1, shares: [Double] = isLong ? isFaster ? [5.0 / 12, 2.0 / 3, 1, 4.0 / 3] : [1.25, 1, 0.75, 0.5] : isFaster ? [1, 1.5, 2] : [5.0 / 3, 4.0 / 3, 1]
         return shares.map { max(0.3, min(2, (100 * (1 + most * $0)).rounded() / 100)) }
     }
 }
