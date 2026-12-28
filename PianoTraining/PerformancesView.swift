@@ -8,6 +8,8 @@ struct PerformancesView: View {
     @State private var style: String?
     @State private var piece: String?
     @State private var solo: Performance?
+    @State private var adds = false
+    @State private var recordings = Recordings.shared
     private let store = Performances.shared
 
     var body: some View {
@@ -15,15 +17,25 @@ struct PerformancesView: View {
             SwiftUI.Picker("", selection: $style) {
                 Text("With a score").tag(String?.none)
                 ForEach(store.tunes.keys.sorted(), id: \.self) { Text($0.capitalizedFirst).tag(Optional($0)) }
+                if NoteWriter.isThere { Text("My recordings").tag(Optional(Recordings.style)) }
             }
             .pickerStyle(.segmented)
             if style != nil { Text("The recording takes the place of the score: learn a passage from it note for note and play it.").foregroundStyle(Color.reading) }
+            if style == Recordings.style {
+                Section {
+                    ForEach(recordings.solos) { one in
+                        row(one.piece, one.player) { solo = one }.swipeActions { Button("Delete", role: .destructive) { recordings.delete(one.id) }.tint(.badText) }
+                    }
+                    Button("Add a recording", systemImage: "plus") { adds = true }
+                }
+            }
             ForEach(levels, id: \.0) { level, own in
                 Section("Level \(level)") { ForEach(own) { one in row(one.title, one.more) { open(one.id) } } }
             }
         }
         .font(.title3)
         .searchable(text: $search, placement: .navigationBarDrawer(displayMode: .always), prompt: "Title, composer or pianist")
+        .sheet(isPresented: $adds) { RecordingView(piece: nil, title: "", ground: nil) { solo = $0.performance } }
         .navigationTitle("Great performances")
         .navigationBarTitleDisplayMode(.inline)
         .navigationDestination(item: $piece) { id in if let piece = Pieces.shared[id] { SideBySideView(piece, player: player) } }
