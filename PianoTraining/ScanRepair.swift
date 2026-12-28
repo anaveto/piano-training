@@ -141,7 +141,7 @@ enum ScanRepair {
             // A broken staff line has others beside it.
             row.isStaff = [row.y1 - u, row.y1 + u].allSatisfy { y in
                 let columns = Int(row.x0)..<Int(row.x1) + 1
-                return Double(columns.count { x in (max(0, Int(y) - 2)..<max(0, min(ink.height, Int(y) + 3))).contains { ink.black[$0 * ink.width + min(x, ink.width - 1)] == 1 } }) > 0.35 * Double(columns.count)
+                return Double(columns.count { x in (max(0, min(ink.height, Int(y) - 2))..<max(0, min(ink.height, Int(y) + 3))).contains { ink.black[$0 * ink.width + min(x, ink.width - 1)] == 1 } }) > 0.35 * Double(columns.count)
             }
             if !corner(&row) {
                 let columns = max(0, Int(row.x1 - 0.6 * row.gap))..<max(1, min(ink.width, Int(row.x1 + row.gap) + Int(0.3 * u)))
