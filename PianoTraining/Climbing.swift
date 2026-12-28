@@ -1,7 +1,7 @@
 import Foundation
 
-/// The automatic mode of Technique and Pieces: one exercise at a time goes through all its keys, or some of them a day (Push.swift), once a day, until it is
-/// clean in all of them at the tempo that is wanted.
+/// The automatic mode of Technique and Pieces: one exercise in one key at a time is worked to its end for the day (Push.swift), then the next
+/// key, until the exercise had its time; over the days until it is clean in all keys at the tempo that is wanted.
 extension Course {
     struct Exercise {
         /// In the record of the speeds: "major:run", "major:run~staccato", "3f2a91bc/1", "3f2a91bc/1~heart".
@@ -11,9 +11,6 @@ extension Course {
         /// Something else about it: "staccato"; of a passage "right", "left", "own", "in" or "heart".
         var variation: String?
         let keys: [Int]
-        /// Those that come today: of a passage the ones that were played before and a few new ones, of an exercise of Technique some of them in turns.
-        var now: [Int] { met ?? keys }
-        var met: [Int]?
         /// Notes or chords a minute, for a passage quarter notes, at which it is done.
         let goal: Int
         var hand: Int? { variation == "right" ? 0 : variation == "left" ? 1 : nil }
@@ -49,29 +46,17 @@ extension Course {
         guard let (piece, own, _) = Pieces.shared.find(excerpt + ":heart") else { return [] }
         let items = members[excerpt] ?? [], keys = items.compactMap { Int($0.split(separator: ":").last!) }, goal = piece.sheet.tempo
         func one(_ variation: String?, _ keys: [Int]) -> Exercise {
-            let id = excerpt + (variation.map { "~" + $0 } ?? ""), speeds = Speeds.shared, begun = speeds.climbs[id].flatMap { $0.day == today() && $0.walls.isEmpty ? $0.keys : nil }
-            let old = keys.filter { speeds.last["\(id):\($0)"] != nil }, new = keys.filter { !old.contains($0) }.prefix(max(1, settings.playing.newKeys))
-            return Exercise(id: id, group: excerpt, variation: variation, keys: keys, met: begun ?? keys.filter { old.contains($0) || new.contains($0) }, goal: goal)
+            Exercise(id: excerpt + (variation.map { "~" + $0 } ?? ""), group: excerpt, variation: variation, keys: keys, goal: goal)
         }
         let apart = settings.playing.apart && (own.apart != nil || piece.staves(own.bars).count > 1)
         return (apart ? ["right", "left"] : []).map { one($0, Array(keys.prefix(1))) } + [one("own", Array(keys.prefix(1))), one(nil, keys)] + (items.contains(excerpt + ":in") ? [one("in", [99])] : []) + (items.contains(excerpt + ":heart") ? [one("heart", keys)] : [])
     }
 
-    /// An exercise of Technique in the keys of today: those at their wall, or else so many as are set, all as a rule, or the ones that waited longest. Each goes all the way
-    /// to its limit and back; the others have their turn on the next days.
-    private func some(_ exercise: Exercise) -> Exercise {
-        guard subject == .technique, exercise.variation != "part" else { return exercise }
-        let speeds = Speeds.shared, walls = speeds.walls[exercise.id] ?? [:]
-        var own = exercise
-        if let climb = speeds.climbs[exercise.id], climb.day == today() { own.met = climb.keys } else if !walls.isEmpty { own.met = exercise.keys.filter { walls[$0] != nil } } else {
-            func day(_ key: Int) -> Int { speeds.last["\(exercise.id):\(key)"]?.day ?? -1 }
-            let first = Set(exercise.keys.enumerated().sorted { (day($0.element), $0.offset) < (day($1.element), $1.offset) }.prefix(settings.technique.keysADay).map(\.element))
-            own.met = exercise.keys.filter(first.contains)
-        }
-        return own
+    /// So many turns it takes until each key had one, by how many had theirs today.
+    private func rounds(_ exercise: Exercise) -> Int {
+        let worked = max(1, Speeds.shared.climbs(today: exercise.id).count)
+        return (exercise.keys.count + worked - 1) / worked
     }
-    /// So many turns it takes until each key had one.
-    private func rounds(_ exercise: Exercise) -> Int { subject == .technique && exercise.variation != "part" ? max(1, (exercise.keys.count + settings.technique.keysADay - 1) / max(1, settings.technique.keysADay)) : 1 }
 
     private func isDone(_ exercise: Exercise) -> Bool {
         guard let record = Speeds.shared.records[exercise.id] else { return false }
@@ -84,15 +69,20 @@ extension Course {
     /// A smaller part of it that comes in its place, because it brought nothing for some turns: where it goes wrong, up to somewhat faster than the whole was clean.
     func smaller(_ exercise: Exercise) -> Exercise? {
         guard exercise.variation == nil, Speeds.shared.records[exercise.id + "~part"] != nil else { return nil }
-        let own = Speeds.shared.walls[exercise.id].map { walls in exercise.keys.filter { walls[$0] != nil } } ?? [], met = exercise.now.filter { Speeds.shared.last["\(exercise.id):\($0)"] != nil }, keys = !own.isEmpty ? own : met.isEmpty ? exercise.now : met
-        let clean = keys.compactMap { Speeds.shared.last["\(exercise.id):\($0)"]?.tempo }.max() ?? exercise.goal
+        let met = exercise.keys.filter { Speeds.shared.last["\(exercise.id):\($0)"] != nil }, keys = met.isEmpty ? exercise.keys : met
+        let clean = keys.compactMap { Speeds.shared.last["\(exercise.id):\($0)"]?.tempo }.filter { $0 > 0 }.max() ?? exercise.goal
         return Exercise(id: exercise.id + "~part", group: exercise.group, variation: "part", keys: keys, goal: min(exercise.goal, Int(1.17 * Double(clean))))
     }
+
+    /// The key that is worked now; none when the exercise had its time today, or all of them had theirs.
+    private func nextKey(_ exercise: Exercise) -> Int? { Speeds.shared.nextKey(exercise.id, exercise.keys, most: exercise.goal, per: per(exercise), settings.push) }
+    /// It was begun today, and a key of it still has its turn: nothing else comes before that.
+    private func isOpenToday(_ exercise: Exercise) -> Bool { !Speeds.shared.climbs(today: exercise.id).isEmpty && isOpen(exercise) }
 
     /// It can come today.
     func isOpen(_ exercise: Exercise) -> Bool {
         let speeds = Speeds.shared
-        if leaving[exercise.id] != nil || speeds.restsAnywhere(exercise.id) || exercise.keys.isEmpty || exercise.variation == nil && speeds.records[exercise.id + "~part"] != nil { return false }
+        if speeds.restsElsewhere(exercise.id) || nextKey(exercise) == nil || exercise.variation == nil && speeds.records[exercise.id + "~part"] != nil { return false }
         if exercise.isOnce { return speeds.records[exercise.id] == nil }
         if let due = speeds.records[exercise.id]?.due, due > today() { return false }
         guard subject == .passages, exercise.variation != "part", let own = passage(exercise.group).first(where: { $0.variation == nil }) else { return true }
@@ -131,6 +121,7 @@ extension Course {
     /// Of a group the exercise that is at work, else the next new one, else a done one that is due. Of a passage what comes next.
     private func next(in part: String) -> Exercise? {
         let all = exercises(in: part)
+        if let own = all.first(where: isOpenToday) { return own }
         if let part = all.lazy.compactMap(self.smaller).first(where: isOpen) { return part }
         if subject == .passages { return all.first { !isDone($0) && isOpen($0) } ?? all.first { !$0.isOnce && isOpen($0) } }
         if part == Drill.Family.leaps.rawValue, let own = leap(all) { return own }
@@ -161,9 +152,8 @@ extension Course {
     }
     private func isEnough(_ exercise: Exercise) -> Bool {
         guard let enough = enough(exercise) else { return false }
-        // Of the keys that came last, as many as come on a day: the first ones, from when it was new, have to wait until all others had their turn.
-        let keys = min(settings.technique.keysADay, exercise.keys.count), last = exercise.keys.compactMap { Speeds.shared.last["\(exercise.id):\($0)"] }.sorted { $0.day > $1.day }.prefix(keys)
-        return 5 * last.filter { $0.tempo >= enough }.count >= 4 * keys
+        let begun = exercise.keys.compactMap { Speeds.shared.last["\(exercise.id):\($0)"] }
+        return !begun.isEmpty && 5 * begun.filter { $0.tempo >= enough }.count >= 4 * begun.count
     }
 
     /// Leaps that were clean enough on their very first day: so are some of the next ones, more of them each time in a row. They take turns with the others until they are done.
@@ -191,8 +181,6 @@ extension Course {
         let ahead = open.first { !isEnough($0) && first($0) == nil }, after = open.filter { isEnough($0) || first($0).map(isEnough) == true }
         /// Who waits longest comes first; one in minor waits since its major was enough.
         func due(_ exercise: Exercise) -> Int { speeds.records[exercise.id]?.due ?? first(exercise).flatMap { speeds.records[$0.id]?.opened } ?? 0 }
-        // One that was broken off today goes on.
-        if let own = open.first(where: { speeds.climbs[$0.id].map { $0.day == today() && !$0.isOver } == true }) { return own }
         let back = after.min { due($0) < due($1) }, isBack = back != nil && (wentAhead || ahead == nil)
         lead = isBack ? nil : ahead?.group
         return isBack ? back : ahead
@@ -200,27 +188,24 @@ extension Course {
 
     /// What comes next of the area that is trained, or of the weakest group of Technique, the weakest passage; nothing when all had their turn today.
     func nextTurn(_ push: Push) -> Turn? {
-        // Which leaps come next hangs on how these went.
-        if leaving.values.contains(Drill.Family.leaps.rawValue) {
-            log.notice("no turn yet: the leaps on the page tell which ones come next")
-            return nil
-        }
-        func isTrained(_ part: String) -> Bool { self.isTrained(part) || leaving.values.contains(part) }
         if loud > 0 {
             loud -= 1
             return .loudness
         }
         if focus == Area.dynamics { return .loudness }
+        // What was begun goes on until it is put away.
+        let order = focus.map { [$0] } ?? own.map { (part: $0, strength: strength($0)) }.sorted { (isTrained($0.part) ? 1 : 0, $0.strength) < (isTrained($1.part) ? 1 : 0, $1.strength) }.map(\.part)
+        let begun = order.first { part in part != Area.dynamics && exercises(in: part).contains { isOpenToday($0) || smaller($0).map(isOpenToday) == true } }
         // Groups that were trained today come again when all were: another exercise of them.
-        for part in focus.map({ [$0] }) ?? own.map({ (part: $0, strength: strength($0)) }).sorted(by: { (isTrained($0.part) ? 1 : 0, $0.strength) < (isTrained($1.part) ? 1 : 0, $1.strength) }).map(\.part) {
+        for part in (begun.map { [$0] } ?? []) + order {
             if part == Area.dynamics {
                 if isTrained(part) { continue }
                 train(part)
                 loud = 7
                 return .loudness
             }
-            guard let own = next(in: part).map(some) else { continue }
-            if let climb = Speeds.shared.climb(own.id, own.now, start: Int(start(own).rounded()), most: own.goal, isNew: isNew(own), push) {
+            guard let own = next(in: part) else { continue }
+            if let climb = Speeds.shared.climb(own.id, own.keys, start: Int(start(own).rounded()), most: own.goal, per: per(own), reads: isNew(own) && settings[practice: subject] != .off, push) {
                 log.notice("turn of \(part, privacy: .public)\(self.focus == nil ? ", the weakest with \((1000 * self.strength(part)).rounded() / 1000)" : "", privacy: .public): climb \(own.id, privacy: .public) \(climb.account, privacy: .public)")
                 return .climb(own, climb)
             }
@@ -236,25 +221,26 @@ extension Course {
     func goal(rhythm item: String) -> Int { max(Climb.slowest + 1, Int((Double(settings.rhythm.most) * Rhythm.ease(item)).rounded())) }
     static func id(rhythm item: String) -> String { "rhythm/" + item }
 
-    /// A rhythm comes, each time in other bars, faster while it is perfect, until its first mistake; then once more from before it, and it is
-    /// put away until the next day. Nothing if it was today.
+    /// A rhythm comes, the same bars each time, until it is put away for the day. Nothing if it was today.
     func climb(rhythm item: String) -> Climb? {
         let isNew = isUnplayed(item)
-        let climb = Speeds.shared.climb(Self.id(rhythm: item), [0], start: isNew ? settings.push.firstTempo : Int(tempo(rhythm: item).rounded()), most: goal(rhythm: item), isNew: isNew, settings.push)
+        let climb = Speeds.shared.climb(Self.id(rhythm: item), [0], start: isNew ? settings.push.firstTempo : Int(tempo(rhythm: item).rounded()), most: goal(rhythm: item), reads: isNew && settings.rhythm.practice != .off, settings.push)
         log.notice("climb \(item, privacy: .public) \(climb?.account ?? "had its turn today", privacy: .public)")
         return climb
     }
 
-    /// One was begun and is not put away: it takes as long as it takes.
-    var isPushing: Bool { subject == .rhythm && !isPlacing && Speeds.shared.climbs.contains { $0.key.hasPrefix("rhythm/") && $0.value.day == today() && !$0.value.isOver && leaving[$0.key] == nil } }
+    /// One was begun and is not put away.
+    var isPushing: Bool { subject == .rhythm && !isPlacing && Speeds.shared.climbs.contains { $0.key.hasPrefix("rhythm/") && $0.value.day == today() && !$0.value.isOver } }
 
     /// It was put away for today.
     func climbed(rhythm item: String, _ climb: Climb) {
         let rule = rule, speeds = Speeds.shared, id = Self.id(rhythm: item), goal = goal(rhythm: item)
         speeds.settle(id, [0], goal: Int((0.99 * Double(goal)).rounded(.down)), days: settings.goalDays, gaps: (rule.days, rule.dayGrowth, rule.mostDays), stuck: (settings.stuckTurns, settings.stuckDays))
-        let tempo = speeds.last["\(id):0"]?.tempo ?? Climb.slowest, record = speeds.records[id]!
+        let tempo = max(Climb.slowest, speeds.last["\(id):0"]?.tempo ?? 0), record = speeds.records[id]!
         reach(item, Double(tempo))
         keep(item, isKnown: record.isDone, steps: Int(Double(tempo) / Double(goal) * Double(needed)), due: record.due)
+        // Learned: other bars the next time.
+        if record.isDone { speeds.learned(bars: item) }
         turnsDone += 1
         log.notice("put away \(id, privacy: .public): \(tempo) of \(goal); \(record.account(self.today()), privacy: .public)")
     }
@@ -264,33 +250,35 @@ extension Course {
 
     /// A pattern in the shape in which it is played today: that of the speed that is expected.
     func drill(_ exercise: Exercise, _ climb: Climb? = nil) -> Drill {
-        let speed = climb?.before.values.min().map(Double.init) ?? (climb?.tries != nil || isNew(exercise) ? speed(exercise.group) : Double((climb?.tempo ?? 0) * 4 / 3))
+        let speed = climb?.before.map(Double.init) ?? (climb == nil || climb!.isNew ? speed(exercise.group) : Double(climb!.tempo * 4 / 3))
         return Drill(exercise.group, speed: speed, hand: nil, variation: exercise.variation)
+    }
+
+    /// Notes, or of a passage quarter notes, to a beat of the metronome.
+    private func per(_ exercise: Exercise) -> Double {
+        guard subject == .passages else { return Double(Drill(exercise.group, speed: speed(exercise.group), hand: nil, variation: exercise.variation).figure) }
+        return Pieces.shared.find(exercise.group + ":heart").map { $0.0.sheet.time(at: $0.1.bars.lowerBound) }.map { Piece.quarters($0.beats, $0.unit) } ?? 1
     }
 
     /// The tempo of the very first time: of what is new the one that is set, in beats of the metronome; else three quarters of what is expected.
     private func start(_ exercise: Exercise) -> Double {
         func reached(_ id: String) -> Double? { Speeds.shared.last["\(id):\(exercise.keys[0])"].map { Double($0.tempo) } }
-        if isNew(exercise) {
-            let time = subject == .passages ? Pieces.shared.find(exercise.group + ":heart").map { $0.0.sheet.time(at: $0.1.bars.lowerBound) } : nil
-            return Double(settings.push.firstTempo) * (time.map { Piece.quarters($0.beats, $0.unit) } ?? Double(drill(exercise).figure))
-        }
+        if isNew(exercise) { return Double(settings.push.firstTempo) * per(exercise) }
         if subject == .passages {
             if exercise.variation == "part" { return 0.75 * Double(exercise.goal) / 1.17 }
             return 0.75 * (exercise.variation == nil ? reached(exercise.group + "~own") ?? Double(exercise.goal) : Double(exercise.goal))
         }
         if exercise.variation == "part" { return 0.75 * Double(exercise.goal) / 1.17 }
-        // In keys that it was not in yet it begins as one of the days before: the others tell the limit.
-        if exercise.variation == nil, settings.technique.keysADay < exercise.keys.count, isBegun(exercise) { return Double(settings.push.begins) / 100 * speed(exercise.group) }
         // Another way of playing it begins where the pattern itself stands.
         return 0.75 * (exercise.variation == nil ? speed(exercise.group) : 0.85 * max(speed(exercise.group), reached(exercise.group) ?? 0))
     }
 
-    /// An exercise was put away for today.
+    /// A key of an exercise was put away for today, and with it the exercise where no other key has its turn.
     func climbed(_ exercise: Exercise, _ climb: Climb) {
+        guard nextKey(exercise) == nil else { return }
         let rule = rule, speeds = Speeds.shared, hidden = exercise.variation == "heart" ? self.hidden(exercise) : 1, isFirst = speeds.records[exercise.id] == nil, rounds = rounds(exercise)
         // By heart it is done when all of it is hidden.
-        speeds.settle(exercise.id, exercise.keys, goal: hidden < 1 ? .max : Int((0.99 * Double(exercise.goal)).rounded(.down)), days: exercise.variation == "part" ? 1 : (settings.goalDays - 1) * rounds + 1, enough: enough(exercise), gaps: (rule.days, rule.dayGrowth, rule.mostDays), stuck: (settings.stuckTurns, settings.stuckDays), rounds: rounds)
+        speeds.settle(exercise.id, exercise.keys, goal: Int((0.99 * Double(exercise.goal)).rounded(.down)), days: hidden < 1 ? nil : exercise.variation == "part" ? 1 : settings.goalDays, isEnough: isEnough(exercise), gaps: (rule.days, rule.dayGrowth, rule.mostDays), stuck: (settings.stuckTurns, settings.stuckDays), rounds: rounds)
         if enough(exercise) != nil {
             wentAhead = lead == exercise.group
             if isFirst, wentAhead { stride(from: exercise) }
@@ -299,21 +287,22 @@ extension Course {
             // Clean up to there, and the whole of it comes back; no better either, and it rests.
             let isStuck = speeds.records[exercise.id]!.gap == settings.stuckDays && !speeds.records[exercise.id]!.isDone
             if speeds.records[exercise.id]!.isDone { speeds.lengthen(exercise.group) } else if isStuck { speeds.lengthen(exercise.group, after: settings.stuckDays) }
-            // While some keys stand at a wall they alone come: past it all keys come back, not a part of them.
-        } else if exercise.variation == nil, speeds.walls[exercise.id] != nil, speeds.isStuck(exercise.id, settings.partTurns, rounds), speeds.spot(exercise.id) != nil, canBeSmaller(exercise) { speeds.shorten(exercise.id) }
+        } else if exercise.variation == nil, speeds.isStuck(exercise.id, settings.partTurns, rounds), speeds.spot(exercise.id) != nil, canBeSmaller(exercise) { speeds.shorten(exercise.id) }
+        // Of an exercise with several passages the next one, once this one is learned.
+        if speeds.records[exercise.id]?.isDone == true { speeds.turnPage(exercise.id, exercise.keys) }
         for key in exercise.keys where !exercise.isOnce && exercise.variation != "part" && (exercise.variation == nil || subject == .passages) {
             guard let tempo = speeds.last["\(exercise.id):\(key)"]?.tempo else { continue }
             let share = min(1, Double(tempo) / Double(exercise.goal))
             keep(exercise.item(key), isKnown: speeds.records[exercise.id]!.isDone, steps: Int(share * Double(needed)), due: speeds.records[exercise.id]!.due)
         }
         if exercise.variation == nil {
-            let tempos = exercise.keys.map { speeds.last["\(exercise.id):\($0)"]?.tempo }, reached = Double((subject == .technique ? tempos.filter { $0 != nil } : tempos).map { $0 ?? 0 }.min() ?? 0)
+            let tempos = exercise.keys.map { speeds.last["\(exercise.id):\($0)"]?.tempo }, reached = Double((subject == .technique ? tempos.filter { $0 ?? 0 > 0 } : tempos).map { $0 ?? 0 }.min() ?? 0)
             // Of a passage the share of the piece's tempo.
             if reached > 0 { reach(exercise.group, subject == .passages ? reached / Double(exercise.goal) : reached) }
         }
         train(part(of: exercise.item(exercise.keys[0])))
         turnsDone += 1
-        log.notice("put away \(exercise.id, privacy: .public): \(climb.clean ?? 0) of \(exercise.goal), walls \(climb.stand.count); \(speeds.records[exercise.id]?.account(self.today()) ?? "the whole of it comes back", privacy: .public)\(speeds.records[exercise.id + "~part"] == nil ? "" : ", a part of it stands in its place", privacy: .public)")
+        log.notice("put away \(exercise.id, privacy: .public): \(climb.fastest ?? 0) of \(exercise.goal); \(speeds.records[exercise.id]?.account(self.today()) ?? "the whole of it comes back", privacy: .public)\(speeds.records[exercise.id + "~part"] == nil ? "" : ", a part of it stands in its place", privacy: .public)")
     }
 
     private func canBeSmaller(_ exercise: Exercise) -> Bool {

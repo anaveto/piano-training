@@ -31,14 +31,6 @@ struct TechniqueView: View {
     private var hasExercises: Bool { settings.autoTechnique || (own.pushes ? pushed.contains { $0.climb(own.tempo, settings.push) != nil } : !own.list.isEmpty) }
     /// How many of what is chosen are put away until tomorrow.
     private var resting: Int { pushed.filter { $0.climb(own.tempo, settings.push) == nil }.count }
-    /// The keys that are still at their wall.
-    private var walls: [(name: String, keys: String)] {
-        pushed.compactMap { own in
-            guard let walls = Speeds.shared.walls[own.id] else { return nil }
-            let keys = own.keys.compactMap { key in walls[key.rawValue].map { "\(own.name(key.rawValue)) \($0)" } }
-            return keys.isEmpty ? nil : (own.drill.name, keys.joined(separator: " · "))
-        }
-    }
 
     var body: some View {
         VStack(spacing: 24) {
@@ -68,7 +60,6 @@ struct TechniqueView: View {
                         Toggle(.free, isOn: $settings.technique.isFree).padding(.vertical, 6)
                         Toggle(.pushes, isOn: $settings.technique.pushes).disabled(own.isFree).padding(.vertical, 6)
                         if own.pushes, !own.isFree { Pushing(push: $settings.push).padding(.vertical, 6) }
-                        ForEach(walls, id: \.name) { wall in LabeledContent("\(wall.name): only these keys until past this tempo", value: wall.keys).padding(.vertical, 6) }
                         if !fastest.isEmpty { LabeledContent("Fastest clean", value: fastest).padding(.vertical, 6) }
                     }
                     Toggle(.metronome, isOn: $settings.metronome).padding(.vertical, 6)

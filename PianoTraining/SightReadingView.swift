@@ -179,15 +179,15 @@ struct Evenly: View {
 /// How a session pushes the speed.
 struct Pushing: View {
     @Binding var push: Push
-    static let about = "An exercise begins slowly, goes through its keys and gets faster until the first mistake or uneven beat: that is the limit of the day. You then play the keys with a mistake alone, from slower up to just below the limit. Then it rests until tomorrow. On the next days only these keys come, until they are perfect at the limit; then all of them again. If even the first tempo is too fast, it gets slower step by step until it is perfect, and stays there. The first time it begins at the tempo that you set."
+    static let about = "You work on one passage until it is done for the day. A new one: you read it once in free tempo, then it comes at the first tempo. After a mistake you play it in free tempo, so that your hands learn it right, and then slower: a new one at two thirds and at one third of the first tempo, one that you could play before at the tempo that was perfect. When it is perfect, it gets faster. After three failures in a row it rests until tomorrow."
 
     var body: some View {
         let first = Settings.first.push
         Number("The next day begins at", "How slowly an exercise begins, measured from the tempo of its last mistake. Lower is easier and takes longer.", usual: first.begins, $push.begins, 30...100, step: 5) { "\($0)% of the last limit" }
         Number("Faster each time by", "How much faster an exercise comes after it was perfect. Below the tempo of the day before it is twice as much.", usual: first.faster, $push.faster, 1...30) { "\($0)% faster" }
-        Number("A key with a mistake begins again at", "That key is then played alone, from this share of the tempo at which the mistake came.", usual: first.alone, $push.alone, 30...100, step: 5) { "\($0)% of the limit" }
+        Number("Rounds in free tempo after a mistake", "How often you play an exercise without a beat before it comes again in tempo.", usual: first.freeRounds, $push.freeRounds, 1...10) { "\($0)" }
+        Number("Longest time for one exercise", "After so many minutes on one day the next mistake is the last: you play the exercise in free tempo, and it rests until tomorrow. While it is perfect, it goes on.", usual: first.minutes, $push.minutes, 0...60) { $0 == 0 ? "no limit" : "\($0) min a day" }
         Number("Perfect times before it rests", "How often an exercise has to be perfect just below the tempo of its mistake. Then it rests until tomorrow.", usual: first.again, $push.again, 1...10) { "\($0)" }
-        Number("After a start that was too fast", "When even the first tempo was too fast, you play the exercise this many times more at the first tempo that was perfect.", usual: first.fallen, $push.fallen, 0...10) { "\($0) more" }
         Number("Bad days before it gets slower", "A mistake at a tempo that you already played perfectly is taken as a slip: the next day begins as before. After this many slips in a row in one key, that key gets slower.", usual: first.slips, $push.slips, 1...20) { "\($0)" }
     }
 }

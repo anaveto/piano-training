@@ -31,7 +31,6 @@ final class Passage {
     /// Beats a minute; of an extract, quarter notes.
     private(set) var tempo: Int
     /// Not while an exercise that comes before it decides: then the place of the number is empty.
-    private(set) var hasTempo = true
     /// Where the metronome beats, and its beat; the shortest where they differ.
     @ObservationIgnored let beats: Beats
     var beat: Int { beats.shortest }
@@ -94,17 +93,8 @@ final class Passage {
     @ObservationIgnored var cameIn: Double?
     /// The page shows it for the first time.
     var comesIn: Bool { cameIn.map { ProcessInfo.processInfo.systemUptime < $0 + 0.5 } ?? false }
-    /// Its speed is pushed: what its heading says at a tempo, `more` with it. Where its tempo hangs on the one before, `waits`, that one is judged in the first beat of the wait.
-    @ObservationIgnored var told: ((_ tempo: Int, _ more: String?, _ isKnown: Bool) -> (tempo: Int, caption: String, symbols: [(tick: Int, name: String, more: String)]))?
-    @ObservationIgnored var waits = false
-    /// The digits leave their place empty.
-    static func blank(_ text: String, unless isKnown: Bool) -> String { isKnown ? text : String(text.map { $0.isNumber ? "\u{2007}" : $0 }) }
-    func tell(_ tempo: Int, _ more: String?, _ isKnown: Bool) {
-        guard let own = told?(tempo, isKnown ? more : nil, isKnown) else { return }
-        (self.tempo, hasTempo, caption) = (own.tempo, isKnown, ([own.caption] + words).joined(separator: " · "))
-        if share == 0.5 { swung = swung.at(pace) }
-        if !own.symbols.isEmpty { tapping?.symbols = own.symbols }
-    }
+    /// Its speed is pushed (Push.swift): it never goes on from the one before as one piece.
+    @ObservationIgnored var isPushed = false
     let settings: Settings
     /// A press counts for a note up to so many seconds before or after its time.
     /// In Rhythm twice as far off as is green, at the most.
@@ -170,7 +160,7 @@ final class Passage {
     var isScheduled: Bool { tick > 0 }
 
     /// The same music to be read before it counts: with the metronome, or in free tempo; then the app plays nothing with it.
-    func practice(isFree: Bool, keepsSecret: Bool) -> Passage {
+    func practice(isFree: Bool, keepsSecret: Bool, round: String? = nil, without words: String? = nil) -> Passage {
         var settings = settings, plays = tapping
         (settings.options.transposes, settings.options.shift) = (shift != 0, shift)
         if isFree {
@@ -181,9 +171,9 @@ final class Passage {
             plays?.bends = []
         }
         // Without the words that it gets anew.
-        let head = caption.map { $0.components(separatedBy: " · ").dropLast(words.count).joined(separator: " · ") }
-        var lines = (told?(tempo, nil, true).caption ?? head ?? "").components(separatedBy: "\n")
-        if isFree { lines[lines.count - 1] = lines.last!.components(separatedBy: " · ").map { $0.contains(" a minute") ? "in free tempo" : $0 }.joined(separator: " · ") }
+        let head = caption.map { $0.components(separatedBy: " · ").dropLast(self.words.count).joined(separator: " · ") }
+        var lines = (head ?? "").components(separatedBy: "\n")
+        lines[lines.count - 1] = lines.last!.components(separatedBy: " · ").filter { $0 != words }.map { isFree && $0.contains(" a minute") ? round ?? "in free tempo" : $0 }.joined(separator: " · ")
         let own = Passage(piece, settings, grade: grade, tempo: tempo, hand: hand, caption: lines.joined(separator: "\n"), item: item, extract: (id, style ?? "", level ?? 0), accent: accent, tapping: plays, heart: isStepwise ? 1 : 0, isStepwise: isStepwise, isByHand: isByHand, swing: share)
         (own.isPractice, own.isFree, own.keepsSecret, own.bars, own.source) = (true, isFree, keepsSecret, bars, source)
         return own

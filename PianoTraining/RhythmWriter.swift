@@ -1,7 +1,8 @@
 import Foundation
 
 /// An exercise of Rhythm: its notes, and how they are played.
-struct RhythmExercise {
+struct RhythmExercise: Codable, Equatable {
+    struct Word: Codable, Equatable { let tick: Int, name: String, part: Double? }
     /// What it counts for: "eighths:1".
     var item: String
     let title: String, details: [String]
@@ -14,7 +15,7 @@ struct RhythmExercise {
     /// How it is counted; where that changes, by quarters.
     let metre: Metre
     /// Where the tempo changes, and what stands above the staves there; `part`: to which part of the tempo.
-    var bends: [Bend] = [], words: [(tick: Int, name: String, part: Double?)] = []
+    var bends: [Bend] = [], words: [Word] = []
     /// Beats a minute that make so many quarter notes.
     var share = 1.0
     var swings: Bool { Rhythm.split(item)?.skill?.swings ?? false }
@@ -63,7 +64,7 @@ extension Rhythm {
         let way = hands.alone != nil ? 1 : hands == .both && skill.bars.isEmpty ? 3 : 2, item = "\(skill.id):\(way)"
         let (bends, words) = skill.bends(number, of: first.ticks)
         return RhythmExercise(item: item, title: name(item)!, details: [skill.id == "changing" ? "" : first.name, metre.tempo(sheet.tempo)].filter { !$0.isEmpty },
-                              sheet: sheet, hand: hands.alone, on: on, level: skill.level, metre: metre, bends: bends, words: words, share: isThree ? 1.5 : 1)
+                              sheet: sheet, hand: hands.alone, on: on, level: skill.level, metre: metre, bends: bends, words: words.map { .init(tick: $0.tick, name: $0.name, part: $0.part) }, share: isThree ? 1.5 : 1)
     }
 
     /// Notes of the right hand against those of the left, over and over, and one stroke of both at the end. `other`: a ratio that takes turns with it.

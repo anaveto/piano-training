@@ -63,10 +63,10 @@ Each stroke is judged by its exact moment and against those around it. The app s
 
 "Get faster when perfect" finds the fastest tempo at which an exercise is clean, and moves it.
 
-1. It begins slowly and takes the exercise through all chosen keys at one tempo, faster each time all of them are clean, until the first mistakes. That is the limit of the day.
-2. Only the keys that had a mistake are then played alone, from slower back up to the tempo before the limit. Then the exercise is put away until the next day.
-3. On the next days it is only these keys, until each is clean at the limit. Then all keys come back, to find the next one.
-4. Each day begins at 60% of the limit of the day before. If the first tempo is too fast already, it falls step by step until it is perfect, and stays there for four more.
+1. One exercise in one key is worked until it is done for the day, always with the same notes. A new one is read once in free tempo and then comes at 60 beats a minute. Clean, it gets faster, by 8% and at least 5 beats.
+2. After a mistake come four rounds in free tempo. Then a new exercise comes at 40, and after another mistake at 20. One that was clean before goes back to the tempo before the mistake; clean there twice, it rests until the next day.
+3. After three failed rounds in a row, or the first one after ten minutes, come four last rounds in free tempo. Then it rests until the next day.
+4. Each further day begins at 60% of the last limit. The next key has its turn when the one before rests, the slowest ones first.
 
 A mistake at a tempo that was clean on the day before ends the climb of the day, but it counts as a slip: the next day begins as if it had not happened. Six slips in a row in one key count as too fast.
 

@@ -246,7 +246,7 @@ struct Harmony: Codable, Equatable {
     /// per cent by which that changes, and of the firm exercises that come with only the numerals or in another pattern.
     var source = ChordSource.both
     var chosen = false
-    var practice = PracticeRound.beat
+    var practice = PracticeRound.free
     var most = 200
     var step = 5
     var varied = 50

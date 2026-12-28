@@ -3,7 +3,7 @@ import Foundation
 // What Rhythm's exercises are made of, and what a session goes through. How they are written: RhythmWriter.swift.
 
 /// The tempo goes from one part of itself to another, evenly in time, as a runner slows down; after it it is the exercise's own again.
-struct Bend: Hashable {
+struct Bend: Codable, Hashable {
     let start: Int, end: Int, from: Double, to: Double
     private var change: Double { (to * to - from * from) / Double(end - start) }
     /// How long the ticks from its start on last, in ticks at the tempo itself, and back.
@@ -279,7 +279,7 @@ struct Rhythm: Codable, Equatable {
     /// or with another ratio.
     var chosen = false
     var against: Set<String> = []
-    var practice = PracticeRound.beat
+    var practice = PracticeRound.free
     var most = 120
     var step = 6
     var varied = 50
