@@ -819,7 +819,7 @@ struct WallRules: View {
                     Number("Clean below the limit", "Otherwise the exercise is not learned yet, and needs time.", usual: first.clean, $rule.clean, 50...100, step: 5) { "\($0) of 100 times" }
                     Number("Below the limit means", nil, usual: first.below, $rule.below, 50...100, step: 5) { "up to \($0)% of it" }
                     Number("Not when it is nearly done", nil, usual: first.share, $rule.share, 50...100) { "from \($0)% of the goal" }
-                } header: { Text("When a tempo is a limit") } footer: { Text("Tried on invented players: of 100 with one place that stops them about 95 were found, and of 100 who simply learn 3 were stopped for nothing.") }
+                } header: { Text("When a tempo is a limit") }
                 Section("Finding the place, and changing something there") {
                     Number("How fast the short groups are", "The groups of the trial, and the tempo that the place has to reach.", usual: first.trial, $rule.trial, 100...150, step: 5) { "\($0)% of the limit" }
                     Number("Your way and the new way begin at", nil, usual: first.slow, $rule.slow, 30...100, step: 5) { "\($0)% of the limit" }
