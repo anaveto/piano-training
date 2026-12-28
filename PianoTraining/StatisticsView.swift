@@ -122,7 +122,7 @@ struct ProgressSheet: View {
                     if points.count <= 10 { Text(point.share, format: .percent.precision(.fractionLength(0))).font(.caption) }
                 }
         }
-        .chartXScale(domain: min(points.first?.day ?? week, week)...now.addingTimeInterval(43200), range: .plotDimension(padding: 24))
+        .chartXScale(domain: min(points.first?.day ?? week, week)...now.addingTimeInterval(43200), range: .plotDimension(startPadding: 24, endPadding: 40))
         .chartYScale(domain: 0...1, range: .plotDimension(padding: 12))
         .chartYAxis { AxisMarks(format: .percent.precision(.fractionLength(0)), values: [0, 0.25, 0.5, 0.75, 1]) }
         .chartXAxis { AxisMarks(values: .automatic(desiredCount: 7)) { AxisGridLine(); AxisValueLabel(format: .dateTime.day().month()) } }
@@ -152,7 +152,7 @@ private struct ReadingLevels: View {
                 PointMark(x: .value("Day", point.id), y: .value("Level", point.level))
                     .annotation(position: .top) { if points.count <= 10 { Text(point.level, format: .number.precision(.fractionLength(1))).font(.caption) } }
             }
-            .chartXScale(domain: min(points.first?.id ?? week, week)...now.addingTimeInterval(43200), range: .plotDimension(padding: 24))
+            .chartXScale(domain: min(points.first?.id ?? week, week)...now.addingTimeInterval(43200), range: .plotDimension(startPadding: 24, endPadding: 40))
             .chartYScale(domain: 1...10, range: .plotDimension(padding: 12))
             .chartYAxis { AxisMarks(values: [1, 4, 7, 10]) }
             .chartXAxis { AxisMarks(values: .automatic(desiredCount: 7)) { AxisGridLine(); AxisValueLabel(format: .dateTime.day().month()) } }
