@@ -80,6 +80,21 @@ let log = Logger(OSLog.disabled)
     }
 }
 
+/// The page shows the number of every kind of tuplet in it, also where the passage comes from the middle of a piece that has it before.
+@MainActor func tuplets(_ files: [URL]) {
+    let library = Library(files)
+    var count = 0, lacking: [String] = []
+    for index in library.extracts.indices where index % 12 == 0 && library.extracts[index].layout == .two {
+        guard let root = try? library.music(index).root else { continue }
+        let numbers = Set(root.every("note").filter { $0.all("notations/tuplet").contains { $0.attributes["type"] == "start" } }.compactMap { $0.text("time-modification/actual-notes") })
+        guard !numbers.isEmpty, let piece = try? library.piece(index, in: MusicKey(rawValue: library.extracts[index].isMinor ? 22 : 7)) else { continue }
+        count += 1
+        let drawn = Set(piece.lines.flatMap(\.glyphs).filter { (0xE880...0xE889).contains($0.code) }.map { Character("\($0.code - 0xE880)") })
+        if !numbers.allSatisfy({ drawn.isSuperset(of: $0) }) { lacking.append("\(library.id(index)) \(numbers.sorted()) \(drawn.sorted())") }
+    }
+    say(count > 0 && lacking.isEmpty, "\(count) extracts with tuplets show their numbers, \(lacking.count) do not \(lacking.prefix(6))")
+}
+
 let words = CommandLine.arguments.dropFirst()
 MainActor.assumeIsolated { check(words.dropLast(2).map { URL(fileURLWithPath: $0) }, Int(words[words.endIndex - 2])!, Int(words.last!)!)
-    if words[words.endIndex - 2] == "0" { halves(words.dropLast(2).map { URL(fileURLWithPath: $0) }) } }
+    if words[words.endIndex - 2] == "0" { halves(words.dropLast(2).map { URL(fileURLWithPath: $0) }); tuplets(words.dropLast(2).map { URL(fileURLWithPath: $0) }) } }

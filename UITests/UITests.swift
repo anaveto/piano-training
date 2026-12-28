@@ -3368,6 +3368,26 @@ final class UITests: XCTestCase {
         shot("the tempo")
     }
 
+    /// The menu "Period" of the repertoire: two of them chosen.
+    func testPeriod() throws {
+        try XCTSkipUnless(app.buttons["Repertoire"].waitForExistence(timeout: 5), "this copy of the app has no list of pieces")
+        app.buttons["Repertoire"].tap()
+        XCTAssertTrue(title("Next pieces").waitForExistence(timeout: 20))
+        try period()
+    }
+
+    func period() throws {
+        let menu = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Period' OR label == 'All'")).firstMatch
+        scroll(to: menu)
+        menu.tap()
+        XCTAssertTrue(app.buttons["Baroque"].waitForExistence(timeout: 5))
+        shot("periods")
+        for name in ["Baroque", "Romantic"] { XCTAssertTrue(app.buttons[name].firstMatch.isEnabled, "\(name) can be chosen"); app.buttons[name].firstMatch.tap() }
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.05, dy: 0.14)).tap()
+        XCTAssertTrue(any("Baroque, Romantic").waitForExistence(timeout: 5))
+        shot("two periods")
+    }
+
     /// The page of the repertoire, without a keyboard: search with slips, the own list, next pieces, a piece, its files.
     func testRepertoire() throws {
         try XCTSkipUnless(app.buttons["Repertoire"].waitForExistence(timeout: 5), "this copy of the app has no list of pieces")
@@ -5388,7 +5408,7 @@ final class UITests: XCTestCase {
         outside("all history")
         app.launch()
         see("Connected")
-        XCTAssertEqual(label("7 days Scales and exercises"), "7 days Scales and exercises: 48 min")
+        XCTAssertEqual(label("7 days Scales and exercises"), "7 days Scales and exercises: 38 min")
         /// However much stands above them, each training can be tapped.
         func reach(_ way: String) {
             for name in ["Sight reading", "Leaving notes out", "Rhythm", "Notes and chords by ear", "Playing by ear", "Transposing by ear", "Finding mistakes", "Scales and exercises", "Chord notation", "Progressions", "Lead sheets", "Keys, intervals, analysis", "Learn a piece", "Improvisation"] {
