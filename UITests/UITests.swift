@@ -3349,6 +3349,7 @@ final class UITests: XCTestCase {
         // "Easy Living" and "Beauty and the Beast" are by others than the pieces of that name in the list.
         for own in ["Charlton", "Menken"] { XCTAssertFalse(any(own).exists, own) }
         shot("the Real Book, its pieces")
+        // Below the pieces of the list.
         scroll(to: title("Also in the book, not in the list of pieces"))
         scroll(to: app.buttons["Add"].firstMatch)
         app.buttons["Add"].firstMatch.tap()
