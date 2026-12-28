@@ -911,8 +911,8 @@ final class Passage {
         let same = all.filter { piece.notes[$0].key == tone }, written = same.isEmpty && tapping?.isAnywhere == true ? all.filter { (piece.notes[$0].key - tone) % 12 == 0 } : same
         if !written.isEmpty { return written.map { OwnVerdict.Place(note: $0, tick: piece.notes[$0].start, staff: piece.notes[$0].staff) }.sorted { ($0.tick, $0.staff) < ($1.tick, $1.staff) } }
         let wrong = extras.filter { $0.key == tone }.map(\.tick)
-        // In free tempo no key has a time.
-        return (wrong.isEmpty && !isFree ? heard.filter { $0.key == key }.map(\.on) : wrong).map { OwnVerdict.Place(note: nil, tick: within($0), staff: Double(tone) >= border ? 0 : 1) }
+        // In free tempo no key has a time of its own.
+        return (wrong.isEmpty && start > 0 ? heard.filter { $0.key == key }.map(\.on) : wrong).map { OwnVerdict.Place(note: nil, tick: within($0), staff: Double(tone) >= border ? 0 : 1) }
     }
 
     /// A key just before the first beat, or after the last bar, is marked in it.

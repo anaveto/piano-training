@@ -19,6 +19,12 @@ extension UITests {
     private var told: XCUIElement { app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'You: '")).firstMatch }
     private var message: XCUIElement { app.buttons.matching(NSPredicate(format: "label CONTAINS 'time for a short break'")).firstMatch }
 
+    /// The right pedal, once the keys are up: under a key that is down it is no button.
+    private func right() {
+        sleep(1)
+        step("pedal right")
+    }
+
     /// Nothing on the page says how it went.
     private func nothingSaid(_ title: String) {
         for text in ["Correct", "Incorrect"] { XCTAssertEqual(app.staticTexts.matching(identifier: text).count, app.buttons[text].staticTexts.matching(identifier: text).count, "\(title): \(text) stands beside the buttons, too") }
@@ -71,7 +77,7 @@ extension UITests {
             guard title == "Sight reading" else { continue }
             // The second one is left out by the keyboard, and not asked about; the third comes late.
             XCTAssertTrue(question.waitForExistence(timeout: 180), "\(title): not asked again")
-            step("pedal right")
+            right()
             XCTAssertTrue(told.waitForExistence(timeout: 5), title)
             XCTAssertTrue(told.label.hasPrefix("You: correct. The app: "), told.label)
             print("SAID \(title): \(told.label)")
@@ -132,7 +138,7 @@ extension UITests {
             nothingSaid(title)
             shot("\(title), Automatic practice")
             step("leave")
-            step("pedal right")
+            right()
             XCTAssertTrue(told.waitForExistence(timeout: 5), title)
             print("SAID \(title): \(told.label)")
             shot("\(title), Automatic practice, told")
@@ -160,7 +166,7 @@ extension UITests {
             // The same chord stands there until it is right.
             if title == "Chord notation" { sleep(1); step("again") }
             XCTAssertTrue(question.waitForExistence(timeout: 180), "\(title): the next one is not asked")
-            step("pedal right")
+            right()
             XCTAssertTrue(told.waitForExistence(timeout: 5), title)
             print("SAID \(title): \(told.label)")
         }
@@ -187,7 +193,7 @@ extension UITests {
         for round in 0..<4 {
             XCTAssertTrue(question.waitForExistence(timeout: 60), "round \(round): not asked")
             sleep(25)
-            step("pedal right")
+            right()
             XCTAssertTrue(told.waitForExistence(timeout: 5))
         }
         XCTAssertFalse(message.waitForExistence(timeout: 5), "the time of the verdict counts as practice")
@@ -211,7 +217,7 @@ extension UITests {
         XCTAssertFalse(app.buttons["Correct"].exists, "the verdict can be given without the keyboard")
         step("add A")
         XCTAssertTrue(question.waitForExistence(timeout: 15), "the verdict is gone")
-        step("pedal right")
+        right()
         XCTAssertTrue(told.waitForExistence(timeout: 5))
 
         // An answer in words under a message: the left pedal says incorrect.
@@ -221,7 +227,7 @@ extension UITests {
             XCTAssertTrue(answer.waitForExistence(timeout: 20))
             sleep(20)
             answer.tap()
-            step("pedal right")
+            right()
             XCTAssertTrue(told.waitForExistence(timeout: 5))
             if !app.buttons["Continue"].waitForNonExistence(timeout: 4) { step("pedal") }
             _ = message.waitForExistence(timeout: 3)
@@ -235,7 +241,7 @@ extension UITests {
         XCTAssertTrue(told.label.hasPrefix("You: incorrect."), told.label)
 
         // Skipped while it is open: the answer counts in what the session says at its end.
-        fresh(#"{"verdictEverywhere":true,"waitForPedal":false,"practiceWithout":["keys","rhythm","technique","harmony","leads","transposing","passages","solo","byEar","chords","theory"],"options":{}}"#, nil, ["perfect"])
+        fresh(#"{"verdictEverywhere":true,"waitForPedal":false,"practiceWithout":["keys","rhythm","technique","harmony","leads","transposing","passages","solo","byEar","chords","theory"],"options":{}}"#, nil, ["loud", "perfect"])
         app.buttons["Automatic practice"].tap()
         XCTAssertTrue(question.waitForExistence(timeout: 180), "not asked")
         app.buttons["Skip"].tap()

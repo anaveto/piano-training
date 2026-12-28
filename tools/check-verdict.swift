@@ -47,7 +47,8 @@ func expect(_ name: String, _ ok: Bool) { if !ok { failed += 1 }; print(ok ? "ok
                 return isFree && only != "free-left" ? [Hit(key: hit.key + 1, on: hit.on - 0.02, off: hit.on - 0.01), hit] : [Hit(key: hit.key + 1, on: hit.on, off: hit.off)]
             case "late": return [Hit(key: hit.key, on: hit.on + 0.13, off: hit.off + 0.13)]
             case "alone": return []
-            default: return [hit]
+            // A note with a dot is let go early.
+            default: return [Hit(key: hit.key, on: hit.on, off: isShort(r.passages[number], key, tick) ? (hit.on + hit.off) / 2 : hit.off)]
             }
         }
         if isFree, way == "alone" { continue }
@@ -182,7 +183,8 @@ func expect(_ name: String, _ ok: Bool) { if !ok { failed += 1 }; print(ok ? "ok
         var isEnded = false, count = 0
         (r.isOver, r.onEnd) = ({ _ in true }, { isEnded = true })
         r.start(settings, waiting: false)
-        hand.go(Clock.now + 1); hand.strike(Hit(key: 22, on: Clock.now, off: Clock.now + 0.1), at: Clock.now)
+        // Before all others: without a beat the hand plays all that is written at once.
+        hand.strike(Hit(key: 22, on: Clock.now, off: Clock.now + 0.1), at: Clock.now)
         while !isEnded, count < 12 {
             hand.go(Clock.now + 400) { r.verdict.isOpen || r.phase == .stopped }
             guard r.verdict.isOpen else { break }
