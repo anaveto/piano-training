@@ -5,6 +5,28 @@ struct SongPassage {
     let tune: Tune, bars: Range<Int>
     /// Where the form is asked for, the tune stands alone on one staff, four bars to a line from this bar on; what is before it is an upbeat.
     var first: Int?
+    /// The tune as it is written, with repeats, endings and jumps: its bars, by their numbers in the tune as it is played, and the signs.
+    struct Page {
+        let bars: [Int], signs: [(bar: Int, name: String, text: String)]
+
+        init?(_ more: [Any]) {
+            guard more.count > 4, let bars = more[3] as? [Int], let signs = more[4] as? [[Any]] else { return nil }
+            (self.bars, self.signs) = (bars, signs.compactMap { own in (own[0] as? Int).flatMap { bar in (own[1] as? String).map { (bar, $0, own[2] as? String ?? "") } } })
+        }
+
+        func mark(_ sheet: inout Sheet) {
+            for (bar, name, text) in signs where sheet.bars.indices.contains(bar) {
+                switch name {
+                case "opens": sheet.bars[bar].opens = true
+                case "closes": sheet.bars[bar].closes = 2
+                case "ending": sheet.bars[bar].ending = text
+                case "jump": sheet.bars[bar].signs = (sheet.bars[bar].signs ?? []) + [Sheet.Sign(name: name, staff: 0, tick: max(0, sheet.ticks(of: bar) - 480), text: text, isAbove: true)]
+                default: sheet.bars[bar].signs = (sheet.bars[bar].signs ?? []) + [Sheet.Sign(name: name, staff: 0, tick: 0, isAbove: true)]
+                }
+            }
+        }
+    }
+    var page: Page?
 
     /// "ewld-12@8-12"
     init?(_ id: String) {
@@ -15,7 +37,11 @@ struct SongPassage {
 
     static func isTune(_ id: String) -> Bool { id.contains("@") }
     var whole: Int { tune.song!.whole }
-    private var own: Tune.Extract { tune.song!.extract(bars, level: tune.level) }
+    var count: Int { page?.bars.count ?? bars.count }
+    private var own: Tune.Extract {
+        let song = tune.song!
+        return page.map { Tune.Extract(time: song.time, sharps: song.sharps, bars: $0.bars.map { song.bars[song.order[$0]] }, level: tune.level, number: nil, swing: nil) } ?? song.extract(bars, level: tune.level)
+    }
 
     /// The rests before an upbeat, which do not stand there.
     var silent: Int {
@@ -27,7 +53,7 @@ struct SongPassage {
         }
         return Int(ticks.rounded())
     }
-    var lines: Int { first.map { (bars.count - $0 + 3) / 4 } ?? 0 }
+    var lines: Int { first.map { (count - $0 + 3) / 4 } ?? 0 }
 
     /// The keys of the tune, as they are written, 0 to 11 from the tonic of its key, with how long each lasts within these ticks.
     func classes(_ part: Range<Int>) -> [Int: Int] {
@@ -39,23 +65,35 @@ struct SongPassage {
         return out
     }
 
+    /// The note with which a bar begins, in another key.
+    func note(first bar: Int, in key: MusicKey) -> Written? {
+        let song = tune.song!, from = Question.tonic(MusicKey(rawValue: song.sharps + (tune.minor ? 22 : 7)), from: 60), to = Question.tonic(key, from: 60)
+        return song.bars[song.order[bar]].n.first { $0[0] >= 0 }.map { Written(step: $0[0], alter: $0[1]) }.map { Question.above(to, $0.step - from.step, $0.key - from.key) }
+    }
+
     /// The drawing: tune and symbols, and under a passage the chords. `stop`: from there on without symbols.
     func piece(in key: MusicKey, until stop: Int? = nil) throws -> Piece {
         guard let engraver = Library.shared.engraver else { throw Music.Unfit("no engraver") }
+        let sheet = try sheet(in: key, until: stop)
+        return try first.map { try sheet.engraved(engraver, most: 5, flows: true, stops: Set(stride(from: $0 + 4, to: count, by: 4)), single: true).piece } ?? sheet.engraved(engraver, flows: true).piece
+    }
+
+    func sheet(in key: MusicKey, until stop: Int? = nil) throws -> Sheet {
         let ways: [LeadWay] = first == nil ? [.left, .roots] : [.whole]
         guard let made = ways.lazy.compactMap({ LeadExercise(tune, own, $0, sharps: key.sharps, tempo: 90, swings: false) }).first else { throw Music.Unfit("no lead sheet") }
         var sheet = made.sheet
         for (tick, name, _) in made.symbols where tick < stop ?? .max {
             sheet.bars[tick / whole].signs = (sheet.bars[tick / whole].signs ?? []) + [Sheet.Sign(name: "harmony", staff: 0, tick: tick % whole, text: name)]
         }
-        guard let first else { return try sheet.engraved(engraver, flows: true).piece }
+        guard first != nil else { return sheet }
         for bar in sheet.bars.indices { sheet.bars[bar].voices = Array(sheet.bars[bar].voices.prefix(1)) }
         let silent = silent
         if silent > 0 {
             sheet.bars[0].voices[0].events.removeAll { [events = sheet.bars[0].voices[0].events] own in events.prefix { $0.pitches.isEmpty }.contains { $0 == own } && own.pitches.isEmpty }
             (sheet.bars[0].ticks, sheet.bars[0].signs) = (whole - silent, sheet.bars[0].signs?.filter { $0.tick >= silent }.map { var own = $0; own.tick -= silent; return own })
         }
-        return try sheet.engraved(engraver, most: 5, flows: true, stops: Set(stride(from: first + 4, to: bars.count, by: 4)), single: true).piece
+        page?.mark(&sheet)
+        return sheet
     }
 }
 
@@ -121,6 +159,33 @@ extension Question {
             choose(Quiz.sections.map(\.name), right)
             (asks, says) = ("Which part of the tune is coloured?", Quiz.sections[right].name)
             example!.heard = [marked.lowerBound..<min(marked.upperBound, marked.lowerBound + 4 * song.whole)]
+        case .onward, .between:
+            guard let end = more[1] as? Int, let rows = more[2] as? [[Any]], let marked = example?.marked else { return false }
+            let chords = rows.compactMap { own -> (numeral: Numeral, name: String)? in
+                guard own.count > 3, let letter = own[0] as? Int, let semitones = own[1] as? Int, let type = (own[2] as? String).flatMap(ChordType.init), let name = own[3] as? String else { return nil }
+                return (Numeral(letter: letter, semitones: semitones, type: type), name)
+            }
+            guard chords.count == rows.count, chords.count > 1 else { return false }
+            (answer, names) = (chords.map { chord($0.numeral, from: 52) }, chords.map(\.name))
+            // A ninth, a sixth or a seventh may be there, and the fifth of a chord with a seventh may be missing.
+            may = zip(chords, answer).map { own, notes in Set((own.numeral.type.intervals[1].semitones == 3 ? [2, 10] : own.name.hasPrefix("V") ? [2, 9, 10] : [2, 9, 11]).map { (notes[0].key + $0) % 12 }) }
+            lacks = answer.map { $0.count == 4 && $0[2].key - $0[0].key == 7 ? [$0[2].key % 12] : [] }
+            says = chords.map { $0.numeral.symbol(in: major) }.joined(separator: " – ")
+            if kind == .onward {
+                (example!.stop, example!.end, example!.tones) = (marked.upperBound, end, answer[0].map { $0.key % 12 })
+                asks = "The tune stops after the coloured chord. Go on with \(names.joined(separator: " – ")) in \(key.full)"
+            } else {
+                let half = marked.lowerBound + marked.count / 2
+                example!.under = zip([marked.lowerBound..<half, half..<marked.upperBound, marked.upperBound..<end], answer).map { ($0, [$1[0].key - 12] + $1.map(\.key)) }
+                example!.heard = [marked.lowerBound..<end]
+                asks = "Play the coloured chord, the dominant of the chord after it, and that chord"
+            }
+        case .repeats:
+            guard let marked = example?.marked, let time = more[1] as? Int, let next = more[2] as? Int, let page = song.page, page.bars.indices.contains(next), let note = song.note(first: page.bars[next], in: example!.key) else { return false }
+            answer = [[note]]
+            asks = "The coloured bar is played for the \(["first", "second", "third"][min(time, 3) - 1]) time. Play the note with which the next bar begins"
+            says = ["back": "Back to where the repeat begins", "ending": "Over the first ending to the second one", "capo": "Back to the beginning", "segno": "Back to the sign", "coda": "From here to the coda"][rest]! + ": \(Chord.name(note))"
+            example!.heard = [marked, next * song.whole..<min(page.bars.count, next + 2) * song.whole]
         default: return false
         }
         return true

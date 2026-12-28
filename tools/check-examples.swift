@@ -61,6 +61,56 @@ func strange(_ own: Question, _ example: Example, _ piece: Piece, _ song: SongPa
             for a in 0..<4 { for b in a + 1..<4 where isSame(first + a * size, first + b * size, size) != (letters[a] == letters[b]) { note("parts \(a + 1) and \(b + 1) of \(name)") } }
         }
         if own.choices.count < 3 { note("choices \(own.choices)") }
+    case .onward, .between:
+        // The tune's own chords follow, and the new one leads to the last.
+        let here = changes.filter { $0.from >= begin + marked.lowerBound && $0.from < begin + song.bars.count * song.whole }, said = own.says.components(separatedBy: " – "), next = own.kind == .onward ? Array(here.dropFirst().prefix(said.count)) : Array(here.prefix(2))
+        let roots = own.answer.map { $0[0].key % 12 }, wanted = next.map { Numeral(letter: $0.chord.letter, semitones: $0.chord.semitones, type: $0.chord.type).root(in: example.key) }.map { Written(step: $0.letter + 28, alter: $0.alter).key % 12 }
+        if own.kind == .onward ? roots != wanted : [roots[0], roots[2]] != wanted || (roots[1] - roots[2] + 12) % 12 != 7 { note("\(own.says), and \(next.map { symbol($0.chord) }) stand there") }
+        if own.kind == .onward, piece.notes.indices.contains(where: { piece.notes[$0].start >= example.stop! && !example.hidden.contains($0) }) { note("the answer is seen") }
+        if own.names.count != own.answer.count { note("names \(own.names)") }
+    case .repeats:
+        // The way through the page, as the app plays it, goes from the coloured bar to that one.
+        guard let sheet = try? song.sheet(in: example.key) else { note("no sheet"); break }
+        let bar = marked.lowerBound / song.whole, order = sheet.order, time = ["first", "second", "third"].firstIndex { own.asks!.contains(" \($0) time") }! + 1
+        let places = order.indices.filter { order[$0] == bar }, next = places.count >= time && places[time - 1] + 1 < order.count ? order[places[time - 1] + 1] : nil
+        let first = next.flatMap { next in piece.notes.filter { $0.key > 0 && $0.start >= next * song.whole }.min { $0.start < $1.start } }
+        if next == nil || next == bar + 1 { note("after bar \(bar + 1) comes \(next.map { "bar \($0 + 1)" } ?? "nothing") in \(order.map { $0 + 1 })") }
+        else if first.map({ $0.key % 12 }) != own.answer[0][0].key % 12 { note("bar \(next! + 1) begins with \(first?.key ?? 0), not \(own.says)") }
+        if piece.lines.count != song.lines { note("\(piece.lines.count) lines, \(song.lines) asked for") }
+    default: break
+    }
+    return odd
+}
+
+/// What is not so in a question on a note, an ornament, a sign or a word.
+func strange(_ own: Question, _ example: Example, _ piece: Piece) -> [String] {
+    var odd: [String] = []
+    func note(_ text: String) { odd.append("\(own.item) \(example.id): \(text)") }
+    let rest = Quiz.rest(own.item), keys = example.chosen.map { piece.notes[$0].key }.sorted(), line = own.answer.map { $0[0].key }
+    if keys.isEmpty { note("nothing is coloured") }
+    if own.choices.isEmpty ? Quiz.explained(own.item) == nil : own.choices.count != 5 || Set(own.choices).count != 5 { note("choices \(own.choices)") }
+    switch own.kind {
+    case .goes:
+        let next = piece.notes.indices.filter { piece.notes[$0].key > 0 && piece.notes[$0].start == example.stop! }
+        if keys.count != 1 { note("\(keys.count) notes are coloured") }
+        if !next.contains(where: { piece.notes[$0].key % 12 == line[0] % 12 && abs(piece.notes[$0].key - keys[0]) <= 2 }) { note("it does not go to \(own.says)") }
+        if piece.notes.indices.contains(where: { piece.notes[$0].start >= example.stop! && !example.hidden.contains($0) }) { note("the answer is seen") }
+    case .ornament:
+        let main = example.only!.keys.max()!
+        if keys != example.only!.keys.sorted() { note("coloured \(keys)") }
+        if rest == "rolled" ? line != keys : ["crushed", "leaning", "several"].contains(rest) ? line.last != main || line.count < 2 : !line.allSatisfy({ abs($0 - main) <= 3 }) || !line.contains(main) { note("\(own.says)") }
+        // What sounds has the same notes in this order.
+        let heard = own.sounds.sorted { ($0.on, $0.key) < ($1.on, $1.key) }.map(\.key), all = [own.answer] + own.ways
+        if !["rolled", "leaning"].contains(rest), !all.contains(where: { way in var left = way.map { $0[0].key }[...]; for key in heard where key == left.first { left.removeFirst() }; return left.isEmpty }) { note("\(own.says) does not sound") }
+        for way in own.ways {
+            var attempt = Attempt(own, exact: false), last = Attempt.Verdict.open
+            for moment in way where last != .wrong { last = attempt.key(moment[0].key, true) }
+            if last != .right || Set(way.map { $0[0].key }) == Set(line) && way == own.answer { note("another way is not taken") }
+        }
+    case .sign where rest.hasPrefix("8v"):
+        if keys != [line[0]] { note("\(line[0]) is asked for, \(keys) coloured") }
+        if Attempt(own, exact: false).exact == false { note("any octave is taken") }
+    case .word: if !own.asks!.contains("“") { note(own.asks!) }
     default: break
     }
     return odd
@@ -81,10 +131,14 @@ for (number, item) in items.enumerated() where number % parts == part {
         guard isDrawn, let example = own.example, let piece = example.piece else { undrawn.append("\(item) \(own.example?.id ?? "")"); continue }
         if let extract = example.extract { levels.append(Library.shared.level(extract, sharps: example.key.sharps)) }
         if let song = example.song, own.kind != .leads { odd += strange(own, example, piece, song) }
+        if [.goes, .ornament, .sign, .word].contains(own.kind) { odd += strange(own, example, piece) }
         if own.sounds.isEmpty { odd.append("\(item) \(example.id): silent") }
         // The answer is right when it is played, and the tonic, the chord and the note fit what is coloured.
         var attempt = Attempt(own, exact: false), last = Attempt.Verdict.open
-        for note in own.isLine ? own.answer.flatMap({ $0 }) : own.answer[0] where last == .open || last == .moment { last = attempt.key(note.key, true); if last == .complete { last = attempt.advance() } }
+        for moment in own.answer where last == .open || last == .moment {
+            for note in moment { last = attempt.key(note.key, true); if last == .complete { last = attempt.advance() } }
+            for note in moment where last != .right { _ = attempt.key(note.key, false) }
+        }
         if last != .right { wrong.append("\(item) in \(key.name): \(last)") }
         if own.kind == .leads {
             // Nothing of what comes next stands there, and one of its notes sounds there.

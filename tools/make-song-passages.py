@@ -3,7 +3,7 @@
 whole tunes. The chords are those of the lead sheets, the form is found by comparing the parts of a tune with each other.
   make-song-passages.py Songs.passages NAME.leads... [--sources FOLDER.json] [--check IRB] [--counts OUT.json]
 FOLDER.json: {tune id: MusicXML file}; from the words sung there come verse and chorus. IRB: the folder with the .jazz files of iRb, whose section letters tell how many
-forms were found right. OUT.json: in how many of 1,000 tunes each thing is, for count-theory.py. The file: JSON, LZMA, {"chart": [...], "lead": [...], "aims": [...], "suits": [...], "returns": [...], "built": [...], "part": [...]}, each entry a list
+forms were found right. OUT.json: in how many of 1,000 tunes each thing is, for count-theory.py. The file: JSON, LZMA, {"chart": [...], "lead": [...], "aims": [...], "suits": [...], "returns": [...], "built": [...], "part": [...], "repeats": [...], "onward": [...], "between": [...]}, each entry a list
 [tune id@first bar-end, level 1 to 10, minor, from, to, more, ...]; from and to in ticks of the passage; chords as letters and half steps from the tonic of the signature's major key."""
 import sys, json, lzma, collections, re, os, glob, random, importlib.util, unicodedata
 import xml.etree.ElementTree as ET, zipfile
@@ -53,6 +53,7 @@ def named(chord, after, minor):
         if r7: return r7
     return (MINOR if minor else MAJOR).get(own, {}).get(r)
 GOALS = {False: {0: 'I', 5: 'IV', 7: 'V', 2: 'ii', 9: 'vi', 4: 'iii'}, True: {0: 'i', 5: 'iv', 7: 'V', 3: '♭III', 8: '♭VI', 10: '♭VII'}}
+def tonic(song, minor): return (7 * song['sharps'] + 9 * minor) % 12
 # MARK: The form
 def tune(a, b, by=0):
     """How much of the tune of two bars is the same, 0 to 1: the notes in pairs at the same place. `by`: half steps between them."""
@@ -157,6 +158,41 @@ def chorus(bars, words, names, first):
                     return at if at is not None and at >= first + 8 else None
             i = max(k, i + 1)
     return None
+def turns_of(w, path, songs, bars, whole):
+    """Where the tune, as it is written, goes on with another bar than the next one on the page. For each such place: ticks on the page, name, which time, the bar
+    that comes, the bars of the page by their numbers in the tune as it is played, and the signs [bar, name, text]."""
+    written = songs.leads.read(path); order, own = songs.way(written), w['song']['order']; marks = [b['marks'] for b in written]; groups = [g for g in songs.endings(marks) if len(g) > 1]
+    if len(order) != len(own) or any(own[i] != own[order.index(a)] for i, a in enumerate(order)): return
+    leaves = [(i, a, b) for i, (a, b) in enumerate(zip(order, order[1:])) if b != a + 1]; begin = 0
+    def named(a, b): return ('capo' if 'dacapo' in marks[a] and b == 0 else 'segno' if 'dalsegno' in marks[a] and 'segno' in marks[b] else 'back') if b <= a else 'coda' if 'coda' in marks[b] else 'ending'
+    backs = [a for i, a, b in leaves if named(a, b) == 'back']
+    def first(number):
+        """The note with which a bar begins; none where one is held over or a rest hides that."""
+        n = next((n for n in w['song']['bars'][own[number]]['n'] if n[0] >= 0), None); return bars[number][0][0][1] % 12 if n and bars[number][0] and bars[number][0][0][1] == key(n[0], n[1]) else None
+    for i, a, b in leaves:
+        name = named(a, b)
+        if name == 'back': begin = b
+        group = next((g for g in groups if g[0][0] - 1 <= a <= g[-1][1]), None)
+        low, high = (0, len(written) - 1) if name in ('capo', 'segno', 'coda') else (begin, group[-1][1] if group else min(a + 1, len(written) - 1))
+        if not low <= min(a, b) <= max(a, b) <= high or high - low + 1 not in range(3, 33) or any(k not in order for k in range(low, high + 1)) or backs.count(a) > 1 and name == 'back': continue
+        page = [order.index(k) for k in range(low, high + 1)]; signs = []
+        for k in range(low, high + 1):
+            here = marks[k]; put = lambda sign, text='': signs.append([k - low, sign, text])
+            if 'begin' in here: put('opens')
+            if k in backs: put('closes')
+            for g in groups:
+                for start, end, numbers in g:
+                    if start <= k <= end: put('ending', ', '.join(map(str, numbers)))
+            if 'segno' in here: put('segno')
+            if 'coda' in here: put('coda')
+            if 'tocoda' in here: put('jump', 'To Coda')
+            if 'fine' in here: put('jump', 'Fine')
+            way = ' al Coda' if any('coda' in m for m in marks) else ' al Fine' if any('fine' in m for m in marks) else ''
+            if 'dacapo' in here: put('jump', 'D.C.' + way)
+            if 'dalsegno' in here: put('jump', 'D.S.' + way)
+        goal, near = first(i + 1), first(order.index(a + 1)) if a + 1 in order else None
+        if goal is None or goal == near: continue
+        yield (a - low) * whole, (a - low + 1) * whole, name, order[:i + 1].count(a), b - low, page, signs
 def main(out_path, *paths):
     sources, irb, counts = {}, None, None
     if '--counts' in paths: at = paths.index('--counts'); counts = paths[at + 1]; paths = paths[:at] + paths[at + 2:]
@@ -189,6 +225,23 @@ def main(out_path, *paths):
             tones = {(own[1] + s) % 12 for s in {'': (0, 4, 7), '7': (0, 4, 7, 10), 'm': (0, 3, 7), 'm7': (0, 3, 7, 10), 'maj7': (0, 4, 7, 11), 'm7♭5': (0, 3, 6, 10), 'dim7': (0, 3, 6, 9), 'dim': (0, 3, 6)}[kind(own[2])]}
             if not tones <= ({0, 2, 3, 5, 7, 8, 10, 11} if minor else set(MAJ)): put('suits', start, 4, tick, min(end, limit), name, *at(own), own[2], name)
             if i + 1 >= len(chords): continue
+            # The tune goes on with the next two or three chords, all of them on this page.
+            for more in (2, 3):
+                after = list(range(i + 1, i + 1 + more)); last = after[-1]
+                if last >= len(chords) or any(not names[j] or chords[j][2] for j in after): continue
+                begin_ = max(0, min(passage(chords[last][0] // whole), n - 4)); far = (begin_ + 4) * whole
+                if tick < begin_ * whole or chords[last][0] >= far or ends[last - 1] - chords[i + 1][0] < 480 or chords[i + 1][0] - tick < 480: continue
+                put('onward', begin_, 4, tick, chords[i + 1][0], str(more), str(more), min(ends[last], far) - begin_ * whole, [[*at(chords[j][1]), kind(chords[j][1][2]), names[j]] for j in after])
+            # The dominant of the next chord fits in between, over the tune of the second half of this one.
+            to, half = GOALS[bool(minor)].get(chords[i + 1][1][1]), (tick + ends[i]) // 2; begin_ = passage(bar)
+            if to and kind(own[2]) in ('', 'maj7', 'm', 'm7') and kind(chords[i + 1][1][2]) in ('', 'maj7', 'm', 'm7') and names[i + 1] and not chords[i + 1][2] and 960 <= ends[i] - tick <= 2 * whole and ends[i] < (begin_ + 4) * whole and (chords[i + 1][1][1] - own[1]) % 12 not in (0, 5):
+                five = (chords[i + 1][1][1] + 7) % 12; tones, clash = 0, False
+                for number in range(half // whole, (ends[i] - 1) // whole + 1):
+                    for beat, k, length in bars[number][0]:
+                        a = max(half, number * whole + beat * 480); b = min(ends[i], number * whole + (beat + length) * 480)
+                        if b - a >= 240: step = (k - tonic(song, minor) - five) % 12; tones += step in (0, 4, 7, 10); clash |= step in (5, 11)
+                if tones and not clash:
+                    after = chords[i + 1]; put('between', begin_, 4, tick, ends[i], to, to, min(ends[i + 1], after[0] + whole, (begin_ + 4) * whole) - begin_ * whole, [[*at(own), kind(own[2]), name], [*at((after[1][0] + 4, five)), '7', 'V7/' + to if to not in ('I', 'i') else 'V7'], [*at(after[1]), kind(after[1][2]), names[i + 1]]])
             goal, stop = chords[i + 1], chords[i + 1][0]; is_home = (goal[1][1] - own[1]) % 12 == 5 and kind(goal[1][2]) in ('', 'maj7', 'm', 'm7'); place = stop // whole
             if kind(own[2]) == '7' and is_home and '/' in name or name in ('V', 'V7') and is_home:
                 start = max(0, min(passage(place) if (place - first) % 4 else place - 2, n - 4)); type_ = {'': '', 'maj7': 'maj7', 'm': 'm', 'm7': 'm7'}[kind(goal[1][2])]
@@ -211,12 +264,14 @@ def main(out_path, *paths):
             if shape == 'AABA':
                 for g, name in ((1, 'again'), (2, 'bridge'), (3, 'last')): out['part'].append([whole_id, level, minor, *ticks(g), name, first, size])
         if w['id'] in sources:
+            try: out['repeats'] += [[whole_id, level, minor, *r] for r in turns_of(w, sources[w['id']], songs, bars, whole)]
+            except Exception as e: why['repeats ' + type(e).__name__] += 1
             try: own = sung(w, sources[w['id']], songs)
             except Exception as e: why[type(e).__name__] += 1; own = None
             start = own and chorus(bars, *own, first)
             if start and (start - first) % 4 == 0 and start - first <= 32: out['returns'].append([f"{w['id']}@0-{min(n, start + 8)}", level, minor, first * whole, (first + 4) * whole, 'chorus', first, 4, start, ''])
     # Of each kind and group at most so many, over all levels and from as many tunes as there are.
-    random.seed(37); group = dict(chart=8, suits=8, lead=8, aims=8, returns=5, built=5, part=5)
+    random.seed(37); group = dict(chart=8, suits=8, lead=8, aims=8, returns=5, built=5, part=5, repeats=5, onward=5, between=5)
     if counts:
         tunes = collections.defaultdict(set)
         for name, rows in out.items():
