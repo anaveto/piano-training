@@ -325,6 +325,7 @@ extension Guide {
         ("Ledger line", ["ledger line"], "a short line for a note above or below the staff."),
         ("Clef", ["clef", "clefs"], "the sign at the beginning of a line. It says which note is where."),
         ("Legato, staccato", ["legato", "staccato"], "legato: each note is held until the next one sounds. Staccato: short, with a gap after it."),
+        ("Tenuto, portato", ["tenuto", "portato"], "tenuto, a line at the note: held for its length. Portato, dots under a slur or a dot with a line: between legato and staccato."),
     ]
 
     /// The words among them that stand in this text.

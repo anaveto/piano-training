@@ -607,7 +607,7 @@ struct EarQuestion: View {
             if judged.isShifted { return row.notes.count == 1 ? "The right note, in another octave" : "The right notes, in another octave" }
         }
         if !settings.autoNotes, settings.notes.isEmpty { return "No chosen note in this range" }
-        if trainer.given != nil { return " " }
+        if trainer.given != nil, !trainer.isNamed { return " " }
         switch trainer.phase {
         case .answering:
             let count = row.notes.count, what = row.item.split(separator: ":").first

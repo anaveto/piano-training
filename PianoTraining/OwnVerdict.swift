@@ -25,6 +25,8 @@ final class OwnVerdict {
         var marks = true
         /// Nothing tells where the answer ends: a key that comes before the player has said anything still belongs to it.
         var goesOn = false
+        /// Not where the notes of the answer stood there already: that says nothing about the player's ear for mistakes.
+        var counts = true
         let places: (_ key: Int) -> [Place]
         /// From here on the page shows the app's verdict.
         let judge: () -> Judged
@@ -128,10 +130,12 @@ final class OwnVerdict {
         let judged = asked.judge(), found = Self.found(marks, judged, near)
         (self.judged, stage) = (judged, .told)
         said = Self.words(isCorrect, judged, marks.isEmpty ? nil : found)
-        var all = Self.tallies, own = all[subject.rawValue] ?? Tally()
-        (own.asked, own.agreed) = (own.asked + 1, own.agreed + (isCorrect == judged.isCorrect ? 1 : 0))
-        all[subject.rawValue] = own
-        UserDefaults.standard.set(try? JSONEncoder().encode(all), forKey: "ownVerdicts")
+        if asked.counts {
+            var all = Self.tallies, own = all[subject.rawValue] ?? Tally()
+            (own.asked, own.agreed) = (own.asked + 1, own.agreed + (isCorrect == judged.isCorrect ? 1 : 0))
+            all[subject.rawValue] = own
+            UserDefaults.standard.set(try? JSONEncoder().encode(all), forKey: "ownVerdicts")
+        }
         note(.init(training: subject.rawValue, own: isCorrect, app: judged.isCorrect, marked: marks.count, found: found, mistakes: judged.mistakes.count))
         log.notice("own verdict \(isCorrect ? "correct" : "incorrect", privacy: .public), the app \(judged.isCorrect ? "correct" : "incorrect", privacy: .public), found \(found) of \(judged.mistakes.count)")
         resume()
@@ -193,16 +197,17 @@ struct PlayedAnswer {
     /// It was wrong, although no note in it was: some were missing.
     private(set) var isIncomplete = false
 
-    init(_ played: [[Written]]) {
+    /// `byChord`: a chord is right or wrong, and marked, as one.
+    init(_ played: [[Written]], byChord: Bool = false) {
         var number = 0
         for (tick, notes) in played.enumerated() {
-            moments.append(notes.indices.map { Note(written: notes[$0], place: .init(note: number + $0, tick: tick)) })
+            moments.append(notes.indices.map { Note(written: notes[$0], place: .init(note: byChord ? tick : number + $0, tick: tick)) })
             number += notes.count
         }
     }
 
     private var played: [Note] { moments.joined().filter { $0.place != nil } }
-    var mistakes: [OwnVerdict.Place] { played.filter { $0.isRight == false }.compactMap(\.place) }
+    var mistakes: [OwnVerdict.Place] { played.filter { $0.isRight == false }.compactMap(\.place).reduce(into: []) { if $0.last != $1 { $0.append($1) } } }
     func places(_ key: Int) -> [OwnVerdict.Place] { played.filter { $0.written.key == key }.compactMap(\.place) }
 
     /// A moment beside the one that was asked for there; either may be missing. `wrong`: its wrong keys, or nothing where all of it was right.
