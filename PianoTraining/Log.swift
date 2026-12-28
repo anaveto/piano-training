@@ -40,6 +40,9 @@ struct Log: Sendable {
     /// Only for the file: too much for the system's log, or known there.
     func detail(_ line: Line) { file.add(line.text) }
 
+    /// Keeps what a line cannot hold, a picture or a file, beside the log for a while. What comes back is its name there, for the line that tells why.
+    func keep(_ data: Data, _ name: String) -> String { file.keep(data, name) }
+
     /// Waits until all is on the disk.
     func flush() { file.flush() }
 }
@@ -47,23 +50,35 @@ struct Log: Sendable {
 /// One file for each day, "2026-12-26.log", every line with its time. The oldest are deleted.
 private final class LogFile: @unchecked Sendable {
     private static let days = 60, bytes = 300_000_000
+    /// The same for the kept files, "kept/2026-12-28/kept-2026-12-28-032815.123-4F1C-name.xml".
+    private static let keptDays = 30, keptBytes = 100_000_000
     private let queue = DispatchQueue(label: "log", qos: .utility)
     private let folder = URL.libraryDirectory.appending(path: "Logs")
-    private let time = DateFormatter(), day = DateFormatter()
-    private var name = "", handle: FileHandle?
+    private let time = DateFormatter(), day = DateFormatter(), stamp = DateFormatter()
+    private var name = "", handle: FileHandle?, missed = (lines: 0, reason: "")
 
     init() {
-        for form in [time, day] { form.locale = Locale(identifier: "en_US_POSIX") }
-        (time.dateFormat, day.dateFormat) = ("HH:mm:ss.SSS", "yyyy-MM-dd")
+        for form in [time, day, stamp] { form.locale = Locale(identifier: "en_US_POSIX") }
+        (time.dateFormat, day.dateFormat, stamp.dateFormat) = ("HH:mm:ss.SSS", "yyyy-MM-dd", "yyyy-MM-dd-HHmmss.SSS")
     }
 
     func add(_ text: String) {
         let now = Date.now
-        queue.async { [self] in
-            let name = day.string(from: now)
-            if name != self.name || handle == nil { open(name) }
-            try? handle?.write(contentsOf: Data("\(time.string(from: now)) \(text.replacingOccurrences(of: "\n", with: " / "))\n".utf8))
+        queue.async { [self] in write(text, now) }
+    }
+
+    private func write(_ text: String, _ now: Date) {
+        let name = day.string(from: now)
+        if name != self.name || handle == nil { open(name) }
+        func put(_ text: String) throws {
+            guard let handle else { throw CocoaError(.fileNoSuchFile) }
+            try handle.write(contentsOf: Data("\(time.string(from: now)) \(text.replacingOccurrences(of: "\n", with: " / "))\n".utf8))
         }
+        do {
+            if missed.lines > 0 { try put("ERROR the log did not take \(missed.lines) lines: \(missed.reason)") }
+            missed = (0, "")
+            try put(text)
+        } catch { missed = (missed.lines + 1, "\(error)") }
     }
 
     private func open(_ name: String) {
@@ -80,6 +95,40 @@ private final class LogFile: @unchecked Sendable {
         for (index, file) in old.enumerated() {
             sum += (try? file.resourceValues(forKeys: [.fileSizeKey]))?.fileSize ?? 0
             if index >= Self.days || index > 0 && sum > Self.bytes { try? FileManager.default.removeItem(at: file) }
+        }
+        let faults = ((try? FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil)) ?? []).filter { $0.lastPathComponent.hasPrefix("fault-") }.sorted { $0.lastPathComponent > $1.lastPathComponent }
+        for file in faults.dropFirst(Self.days) { try? FileManager.default.removeItem(at: file) }
+        clear(.now)
+    }
+
+    /// The copy on the Mac holds all of them in one folder: the name is one of its own.
+    func keep(_ data: Data, _ name: String) -> String {
+        let now = Date.now, own = "kept-\(stamp.string(from: now))-\(UUID().uuidString.prefix(4))-" + String(name.map { $0.isLetter || $0.isNumber || ".-_".contains($0) ? $0 : "_" }.suffix(60))
+        queue.async { [self] in
+            guard data.count <= Self.keptBytes else { return write("ERROR not kept: \(own), \(data.count) bytes, more than \(Self.keptBytes)", now) }
+            let folder = kept.appending(path: day.string(from: now))
+            do {
+                try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+                try data.write(to: folder.appending(path: own), options: .atomic)
+                write("kept \(own), \(data.count) bytes", now)
+            } catch { write("ERROR not kept: \(own), \(data.count) bytes: \(error)", now) }
+            clear(now)
+        }
+        return own
+    }
+
+    private var kept: URL { folder.appending(path: "kept") }
+
+    /// Their names sort by time.
+    private func clear(_ now: Date) {
+        let files = FileManager.default, first = day.string(from: now.addingTimeInterval(-86400 * Double(Self.keptDays)))
+        var sum = 0
+        for folder in ((try? files.contentsOfDirectory(at: kept, includingPropertiesForKeys: nil)) ?? []).sorted(by: { $0.lastPathComponent > $1.lastPathComponent }) {
+            for file in ((try? files.contentsOfDirectory(at: folder, includingPropertiesForKeys: [.fileSizeKey])) ?? []).sorted(by: { $0.lastPathComponent > $1.lastPathComponent }) {
+                sum += (try? file.resourceValues(forKeys: [.fileSizeKey]))?.fileSize ?? 0
+                if sum > Self.keptBytes { try? files.removeItem(at: file) }
+            }
+            if folder.lastPathComponent < first || (try? files.contentsOfDirectory(atPath: folder.path))?.isEmpty == true { try? files.removeItem(at: folder) }
         }
     }
 
@@ -114,7 +163,7 @@ final class Watch: NSObject, MXMetricManagerSubscriber {
         observe()
         UIViewController.watch()
         values = Self.defaults()
-        for (key, value) in values.sorted(by: { $0.key < $1.key }) { log.detail("setting \(key) = \(value)") }
+        Self.list(values)
         keep("active")
         beat()
     }
@@ -183,6 +232,17 @@ final class Watch: NSObject, MXMetricManagerSubscriber {
         let grown: Set = ["speeds", "lastSpeeds", "climbs", "walls", "records", "spots", "shades"]
         for (key, value) in UserDefaults.standard.persistentDomain(forName: Bundle.main.bundleIdentifier ?? "") ?? [:] where !grown.contains(key) { add(key, value) }
         return all
+    }
+
+    /// All of them once a day; at the other starts of the day those that are not as they were at the last one.
+    private static func list(_ values: [String: String]) {
+        Task.detached(priority: .utility) {
+            let file = URL.cachesDirectory.appending(path: "settings-in-the-log.json"), day = Date.now.formatted(.iso8601.year().month().day())
+            let last = (try? JSONDecoder().decode([String: String].self, from: Data(contentsOf: file))) ?? [:], old = last["day"] == day ? last : [:]
+            log.detail(old.isEmpty ? "settings, all \(values.count):" : "settings, those that changed since the last start:")
+            for key in Set(values.keys).union(old.keys).subtracting(["day"]).sorted() where old[key] != values[key] { log.detail("setting \(key) = \(values[key] ?? "none")") }
+            do { try JSONEncoder().encode(values.merging(["day": day]) { $1 }).write(to: file, options: .atomic) } catch { log.error("settings of this start not written: \(error)") }
+        }
     }
 
     private func changes() {
@@ -261,7 +321,7 @@ final class Watch: NSObject, MXMetricManagerSubscriber {
         for (index, payload) in payloads.enumerated() {
             let name = "fault-\(Int(Date.now.timeIntervalSince1970))-\(index).json"
             log.error("the system reports \(payload.crashDiagnostics?.count ?? 0) crashes, \(payload.hangDiagnostics?.count ?? 0) standstills, \(payload.cpuExceptionDiagnostics?.count ?? 0) of too much work: \(name)")
-            try? payload.jsonRepresentation().write(to: URL.libraryDirectory.appending(path: "Logs/" + name))
+            do { try payload.jsonRepresentation().write(to: URL.libraryDirectory.appending(path: "Logs/" + name)) } catch { log.error("\(name) not written: \(error)") }
         }
     }
     nonisolated func didReceive(_ payloads: [MXMetricPayload]) {}

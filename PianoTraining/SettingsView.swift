@@ -6,8 +6,12 @@ extension Settings {
         do { return try Settings(saved: data) } catch {
             log.error("settings not read: \(error, privacy: .public)")
             // One value that this version does not know: all others stay.
-            guard let all = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else { return Settings() }
+            guard let all = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else {
+                log.error("all settings begin anew, \(data.count) bytes kept as \(log.keep(data, "settings.json"))")
+                return Settings()
+            }
             let known = all.filter { key, value in (try? Settings(saved: JSONSerialization.data(withJSONObject: [key: value]))) != nil }
+            log.error("settings that begin anew: \(all.keys.filter { known[$0] == nil }.sorted()); all of them kept as \(log.keep(data, "settings.json"))")
             return (try? Settings(saved: JSONSerialization.data(withJSONObject: known))) ?? Settings()
         }
     }

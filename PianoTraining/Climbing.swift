@@ -177,7 +177,10 @@ extension Course {
     /// What comes next of the area that is trained, or of the weakest group of Technique, the weakest passage; nothing when all had their turn today.
     func nextTurn(_ push: Push) -> Turn? {
         // Which leaps come next hangs on how these went.
-        if leaving.values.contains(Drill.Family.leaps.rawValue) { return nil }
+        if leaving.values.contains(Drill.Family.leaps.rawValue) {
+            log.notice("no turn yet: the leaps on the page tell which ones come next")
+            return nil
+        }
         func isTrained(_ part: String) -> Bool { self.isTrained(part) || leaving.values.contains(part) }
         if loud > 0 {
             loud -= 1
@@ -193,8 +196,13 @@ extension Course {
                 return .loudness
             }
             guard let own = next(in: part) else { continue }
-            if let climb = Speeds.shared.climb(own.id, own.now, start: Int(start(own).rounded()), most: own.goal, isNew: isNew(own), push) { return .climb(own, climb) }
+            if let climb = Speeds.shared.climb(own.id, own.now, start: Int(start(own).rounded()), most: own.goal, isNew: isNew(own), push) {
+                log.notice("turn of \(part, privacy: .public)\(self.focus == nil ? ", the weakest with \((1000 * self.strength(part)).rounded() / 1000)" : "", privacy: .public): climb \(own.id, privacy: .public) \(climb.account, privacy: .public)")
+                return .climb(own, climb)
+            }
+            log.notice("no turn of \(own.id, privacy: .public): all its keys had theirs today")
         }
+        log.notice("no turn left in \(self.focus ?? "\(self.parts.count) parts", privacy: .public)")
         return nil
     }
 
@@ -208,7 +216,9 @@ extension Course {
     /// put away until the next day. Nothing if it was today.
     func climb(rhythm item: String) -> Climb? {
         let isNew = isUnplayed(item)
-        return Speeds.shared.climb(Self.id(rhythm: item), [0], start: isNew ? settings.push.firstTempo : Int(tempo(rhythm: item).rounded()), most: goal(rhythm: item), isNew: isNew, settings.push)
+        let climb = Speeds.shared.climb(Self.id(rhythm: item), [0], start: isNew ? settings.push.firstTempo : Int(tempo(rhythm: item).rounded()), most: goal(rhythm: item), isNew: isNew, settings.push)
+        log.notice("climb \(item, privacy: .public) \(climb?.account ?? "had its turn today", privacy: .public)")
+        return climb
     }
 
     /// One was begun and is not put away: it takes as long as it takes.
@@ -222,7 +232,7 @@ extension Course {
         reach(item, Double(tempo))
         keep(item, isKnown: record.isDone, steps: Int(Double(tempo) / Double(goal) * Double(needed)), due: record.due)
         turnsDone += 1
-        log.notice("put away \(id, privacy: .public): \(tempo) of \(goal)")
+        log.notice("put away \(id, privacy: .public): \(tempo) of \(goal); \(record.account(self.today()), privacy: .public)")
     }
 
     /// A pattern, or a passage in one hand or both, that was never played. Another way of playing it, more keys or less notes are not new.
@@ -277,7 +287,7 @@ extension Course {
         }
         train(part(of: exercise.item(exercise.keys[0])))
         turnsDone += 1
-        log.notice("put away \(exercise.id, privacy: .public): \(climb.clean ?? 0) of \(exercise.goal), walls \(climb.stand.count)")
+        log.notice("put away \(exercise.id, privacy: .public): \(climb.clean ?? 0) of \(exercise.goal), walls \(climb.stand.count); \(speeds.records[exercise.id]?.account(self.today()) ?? "the whole of it comes back", privacy: .public)\(speeds.records[exercise.id + "~part"] == nil ? "" : ", a part of it stands in its place", privacy: .public)")
     }
 
     private func canBeSmaller(_ exercise: Exercise) -> Bool {

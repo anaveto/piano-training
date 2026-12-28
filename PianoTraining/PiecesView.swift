@@ -91,7 +91,10 @@ struct PiecesView: View {
         .fullScreenCover(isPresented: $showsChords, onDismiss: { course.adopt(settings) }) { ChordsView(player: player) }
         .fullScreenCover(item: $pages, onDismiss: { course.adopt(settings) }) { ScoreFinder(title: $0.name, composer: "", place: .file($0.document), isAlone: true, player: player) { _ in } }
         .fileImporter(isPresented: $showsFiles, allowedContentTypes: PiecesView.types) { result in
-            do { take(try result.get()) } catch { problem = "The file was not opened: \(error.localizedDescription)" }
+            do { take(try result.get()) } catch {
+                log.error("file not opened: \(error)")
+                problem = "The file was not opened: \(error.localizedDescription)"
+            }
         }
         .alert("Not opened", isPresented: Binding { problem != nil } set: { if !$0 { problem = nil } }) {} message: { Text(problem ?? "") }
         .confirmationDialog("Delete “\(leaving?.title ?? "")”?", isPresented: Binding { leaving != nil } set: { if !$0 { leaving = nil } }, titleVisibility: .visible) {
@@ -205,10 +208,15 @@ struct PiecesView: View {
             // The system's copy of a file that another app handed over.
             if url.deletingLastPathComponent().lastPathComponent == "Inbox" { try? FileManager.default.removeItem(at: url) }
         }
+        var data = Data()
         do {
-            let data = try Data(contentsOf: url)
-            if let picture = UIImage(data: data) { return read(picture) }
+            data = try Data(contentsOf: url)
+            if let picture = UIImage(data: data) {
+                log.notice("file taken in: \(url.lastPathComponent), \(data.count) bytes, a picture of \(Int(picture.size.width)) x \(Int(picture.size.height))")
+                return read(picture)
+            }
             if let own = PDFDocument(data: data), own.pageCount > 0 {
+                log.notice("file taken in: \(url.lastPathComponent), \(data.count) bytes, a PDF of \(own.pageCount) pages\(PhotoReader.isThere ? "" : ", but this copy of the app has no reader")")
                 guard PhotoReader.isThere else { return problem = "This copy of the app has no reader of pages." }
                 return pages = Pages(name: url.deletingPathExtension().lastPathComponent, document: own)
             }
@@ -217,7 +225,11 @@ struct PiecesView: View {
             let piece = Work(id: Pieces.newID(), sheet: sheet, source: .file)
             pieces.save(piece)
             pieces.keep(data, "musicxml", of: piece.id)
-        } catch { problem = "\(url.lastPathComponent): \((error as? Sheet.Unfit)?.description ?? error.localizedDescription)" }
+            log.notice("file taken in: \(url.lastPathComponent), \(data.count) bytes, as \(piece.id), \(sheet.bars.count) bars")
+        } catch {
+            log.error("file not taken in: \(url.lastPathComponent), \(data.count) bytes\(data.isEmpty ? "" : ", kept as " + log.keep(data, url.lastPathComponent)): \(error)")
+            problem = "\(url.lastPathComponent): \((error as? Sheet.Unfit)?.description ?? error.localizedDescription)"
+        }
     }
 
     /// The picture, with the choice of all of it or only some of its bars.

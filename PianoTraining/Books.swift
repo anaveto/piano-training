@@ -475,7 +475,7 @@ struct Catalogues: Sendable {
     /// Side by side; the slow and the silent ones are left out, and then the answer is not whole.
     private func all(_ asks: [@Sendable () async throws -> [Book]]) async -> (books: [Book], isWhole: Bool)? {
         await withTaskGroup(of: [Book]?.self) { group in
-            for ask in asks { group.addTask { do { return try await ask() } catch { log.notice("a catalogue did not answer: \(error, privacy: .public)"); return nil } } }
+            for ask in asks { group.addTask { do { return try await ask() } catch { log.notice("a catalogue did not answer: \((error as? URLError)?.failingURL?.host() ?? "", privacy: .public) \(error, privacy: .public)"); return nil } } }
             var out: [Book]?, silent = 0
             for await found in group { if let found { out = (out ?? []) + found } else { silent += 1 } }
             return out.map { ($0, silent == 0) }
@@ -571,7 +571,12 @@ struct Catalogues: Sendable {
 
     static func open(_ data: Data) -> [Book] {
         struct Found: Decodable { struct Doc: Decodable { let title: String, subtitle: String?, author_name: [String]?, publisher: [String]?, isbn: [String]? }; let docs: [Doc] }
-        return ((try? JSONDecoder().decode(Found.self, from: data))?.docs ?? []).map { Book(id: $0.isbn?.compactMap(BookNumber.read).first ?? "", title: [$0.title, $0.subtitle ?? ""].filter { !$0.isEmpty }.joined(separator: ": "), composer: $0.author_name?.first ?? "", publisher: $0.publisher?.first ?? "") }
+        let docs: [Found.Doc]
+        do { docs = try JSONDecoder().decode(Found.self, from: data).docs } catch {
+            log.notice("the answer of Open Library was not read, \(data.count) bytes: \(error, privacy: .public)")
+            docs = []
+        }
+        return docs.map { Book(id: $0.isbn?.compactMap(BookNumber.read).first ?? "", title: [$0.title, $0.subtitle ?? ""].filter { !$0.isEmpty }.joined(separator: ": "), composer: $0.author_name?.first ?? "", publisher: $0.publisher?.first ?? "") }
     }
 }
 
@@ -671,7 +676,9 @@ final class Books {
 
     private func ask(_ number: String) async {
         defer { asked.remove(number) }
-        guard let answer = await catalogues.books(number: number), let own = self[number] else { return }
+        let began = Date()
+        guard let answer = await catalogues.books(number: number), let own = self[number] else { return log.notice("book \(number, privacy: .public): no catalogue answered") }
+        defer { log.notice("book \(number, privacy: .public): \(answer.books.count) answers\(answer.isWhole ? "" : ", not from all") in \(Int(1000 * Date().timeIntervalSince(began))) ms; “\(self[number]?.title ?? "", privacy: .public)”, \(self[number].map { self.contents($0).count } ?? 0) lines") }
         var found = answer.books
         // The table may hold it under another number.
         found += found.compactMap { table.like($0) }.map { var book = $0; book.id = number; return book }
@@ -684,6 +691,7 @@ final class Books {
         }
         // A title that the user typed stays.
         if best.title.isEmpty { best = own }
+        log.notice("book \(number, privacy: .public): \(found.map { "\($0.publisher) “\($0.title)”, \($0.lines.count) lines" }, privacy: .public)\(answer.isWhole ? "" : ", not every catalogue answered", privacy: .public); taken “\(best.title, privacy: .public)”, \(self.reader.read(best).flatMap(\.works).count) pieces")
         (best.byHand, best.added, best.asked) = (own.byHand, own.added, answer.isWhole ? .now : own.asked)
         put(best)
     }

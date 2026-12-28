@@ -304,6 +304,7 @@ extension Sheet {
         let isOwn = root.all("identification/encoding/software").contains { $0.text == Self.program }
         // Lengths that cannot be: the file is damaged.
         var mode: String?, marked = false, isBroken = false, endings: [(bars: ClosedRange<Int>, name: String)] = [], ending: (bar: Int, name: String)?
+        var left: [String: Int] = parts.count < all.count ? ["parts": all.count - parts.count] : [:]
         for (number, part) in parts.enumerated() {
             var divisions = 1.0, time = Time()
             // For a transposing instrument: how far it sounds from what is written, along the line of fifths and in half steps.
@@ -338,11 +339,14 @@ extension Sheet {
                         if let beats = e.text("time/beats"), let unit = e.number("time/beat-type") {
                             // "0/4" is no metre: each bar is as long as what stands in it.
                             let sum = beats.split(separator: "+").compactMap { Int($0.trimmingCharacters(in: .whitespaces)) }.filter { $0 < 1000 }.reduce(0, +)
-                            if (1...1000).contains(sum), [1, 2, 4, 8, 16, 32, 64].contains(unit) { time = Time(beats: sum, unit: unit) }
+                            if (1...1000).contains(sum), [1, 2, 4, 8, 16, 32, 64].contains(unit) { time = Time(beats: sum, unit: unit) } else { left["metres", default: 0] += 1 }
                             if number == 0, index == 0 || time != self.time(at: index) { bars[index].time = time }
                         }
                         for clef in e.all("clef") {
-                            guard let sign = clef.text("sign"), ["G", "F", "C"].contains(sign) else { continue }
+                            guard let sign = clef.text("sign"), ["G", "F", "C"].contains(sign) else {
+                                left["clefs", default: 0] += 1
+                                continue
+                            }
                             let own = piano == nil ? (parts.count == 1 ? alone : number) : min(1, (Int(clef.attributes["number"] ?? "1") ?? 1) - 1)
                             bars[index].clefs.append(Clef(staff: own, tick: Int(now.rounded()), sign: sign, line: clef.number("line") ?? (sign == "G" ? 2 : sign == "F" ? 4 : 3)))
                         }
@@ -369,7 +373,11 @@ extension Sheet {
                             } else if let begun = ending { endings.append((begun.bar...index, begun.name)); ending = nil }
                         }
                     case "note":
-                        if e.first("cue") != nil { if e.first("chord") == nil { now += ticks(e) }; continue }
+                        if e.first("cue") != nil {
+                            left["cue notes", default: 0] += 1
+                            if e.first("chord") == nil { now += ticks(e) }
+                            continue
+                        }
                         let voice = e.text("voice") ?? "1", length = ticks(e), isGrace = e.first("grace") != nil
                         if voices[voice] == nil {
                             voices[voice] = ([:], [], 0)
@@ -377,6 +385,7 @@ extension Sheet {
                         }
                         var own = voices[voice]!
                         let hand = staff(e), pitch = Self.pitch(e, hand).map { sounds == 0 ? $0 : $0.moved(by: turn, sounds) }
+                        if pitch == nil, e.first("rest") == nil { left["notes without a pitch", default: 0] += 1 }
                         if e.first("chord") != nil, var event = own.events.popLast() {
                             if let pitch { event.pitches.append(pitch) }
                             event.marks.formUnion(Self.marks(e))
@@ -391,7 +400,10 @@ extension Sheet {
                             // Two chords in tremolo are each written as long as both together.
                             if event.length.actual == 2 * event.length.normal, event.length.type > 0 { (event.length.type, event.length.actual, event.length.normal) = (2 * event.length.type, 1, 1) }
                             // The time that the file gives it counts, where the way of writing says another.
-                            if !isGrace, !isWhole, abs(event.length.ticks - length) > 1.5 { event.length = Self.length(for: length, like: event.length) }
+                            if !isGrace, !isWhole, abs(event.length.ticks - length) > 1.5 {
+                                event.length = Self.length(for: length, like: event.length)
+                                left["lengths as they were written", default: 0] += 1
+                            }
                             if e.attributes["print-object"] == "no", event.pitches.isEmpty { event = Event(gap: Int(length.rounded())) }
                             slurs.read(e, voice: "\(number) \(voice)", staff: hand, at: Double(index) * 100_000 + now, into: &event)
                             if isOwn { event.beam = ["continue", "end"].contains(e.all("beam").first { $0.attributes["number"] ?? "1" == "1" }?.text) }
@@ -460,6 +472,7 @@ extension Sheet {
         }
         for own in Music.swings(root) { if let bar = begins.dropLast().firstIndex(of: own.tick) { bars[bar].swing = own.unit } }
         isMinor = mode == "minor" || mode != "major" && looksMinor
+        if !left.isEmpty { log.notice("not taken from the score \(self.title, privacy: .public), \(self.bars.count) bars: \(left.sorted { $0.key < $1.key }.map { "\($0.value) \($0.key)" }.joined(separator: ", "), privacy: .public)") }
     }
 
     /// On its staff, which `isAcross` holds until the voice's own staff is known.
