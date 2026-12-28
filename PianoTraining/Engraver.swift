@@ -667,7 +667,11 @@ private struct Reader {
         // A note of a second voice may stand a little to the left of the one before it in time: the bar does not go back.
         var kept: [Piece.Column] = [], back = 0
         for (tick, x) in columns.sorted(by: { $0.key < $1.key }) {
-            if x > kept.last?.x ?? .min { kept.append(.init(tick: tick, x: x)) } else if kept.last!.x - x > space { back += 1 }
+            if x > kept.last?.x ?? .min { kept.append(.init(tick: tick, x: x)) } else if kept.last!.x - x > space {
+                back += 1
+                // It is the one before that stands too far to the right, such as a rest of another voice: that one is left out.
+                if kept.count > 1, x > kept[kept.count - 2].x { kept[kept.count - 1] = .init(tick: tick, x: x) }
+            }
         }
         if kept.first?.tick != 0 { throw Music.Unfit("nothing at the beginning") }
         if back > 1 { throw Music.Unfit("times out of order") }
