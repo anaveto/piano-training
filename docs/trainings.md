@@ -43,7 +43,10 @@ Real piano music that is too hard to read at sight, played in time with fewer no
     - songs, where the app sings, and music for a choir on four staves;
     - music for orchestra and stage, in pages of up to 16 bars, without any help.
 - **The level** follows the one in Sight reading. The pages are up to three levels above it.
-- **After three good pages** in a row the next step begins. After a stop an easier page comes, with only the bass on the strong beats.
+- **After three good pages** in a row the next step begins. After a stop an easier page comes, with only the bass on the strong beats. This page can be turned off in the settings of the training.
+- **By hand,** also with the automatic mode on: the keys, the music to read as in Sight reading, one hand alone, and the options while reading. Where the chosen music has nothing for a step, that step takes its pages from all of it.
+- **Listen first.** The app plays the whole page, then the player does.
+- **Free tempo.** The music waits for each note that counts. The app plays nothing with it, and these pages do not count for the next step.
 - **The tune** is taken to be the top line of the right hand. Where it is elsewhere, a tap on one of its notes in a break says so, and the app remembers it.
 
 ### Lead sheets
