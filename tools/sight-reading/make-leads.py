@@ -46,7 +46,7 @@ def read(path):
     if len(parts) != 1: raise Unfit("several parts")
     divisions, time, sharps, minor, bars, before = 1, (4, 4), 0, None, [], None
     for number, measure in enumerate(parts[0].findall("measure")):
-        now, notes, chords, breaks, marks = 0, [], [], [False, False], jumps(measure)
+        now, notes, chords, breaks, marks, strokes = 0, [], [], [False, False], jumps(measure), False
         try:
             for e in measure:
                 if e.tag == "attributes":
@@ -87,10 +87,15 @@ def read(path):
                     if abs(ticks - length * 480 / divisions) > 1: raise Unfit("a length that does not fit its note")
                     tied = any(t.get("type") == "start" for t in e.findall("tie"))
                     notes.append([pitch, kind, dots, ratio, tied and pitch is not None])
+                    # A stroke says only that somebody plays something here.
+                    strokes |= (e.findtext("notehead") or "").startswith("slash")
                     now += length
             whole = divisions * 4 * time[0] / time[1]
             is_full = abs(now - whole) < 0.01
             own = dict(notes=notes, chords=chords, time=time, sharps=sharps, minor=minor, full=is_full, marks=marks, ticks=round(now * 480 / divisions))
+            if strokes:
+                bars.append(own | dict(notes=[[None, *n[1:4], False] for n in notes], strokes=notes, breaks=[True, True], unfit="strokes in place of notes"))
+                continue
             # make-songs.py joins what a repeat cuts in two; an extract does without it.
             bars.append(own | (dict(breaks=breaks) if is_full or number == 0 else dict(breaks=[True, True], unfit="a bar that is not full")))
         except Unfit as why:

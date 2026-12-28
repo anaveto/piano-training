@@ -1,6 +1,6 @@
 import Foundation
 
-/// A whole tune as it is played, with its repeats, endings and jumps (tools/sight-reading/make-songs.py). 768 of the 909 tunes have one.
+/// A whole tune as it is played, with its repeats, endings and jumps (tools/sight-reading/make-songs.py). 755 of the 902 tunes have one.
 struct Song: Decodable {
     /// `bars`: those that differ. `order`: the way through them. `phrases`: the ticks at which one begins, that of the first note among them.
     let time: [Int], sharps: Int, bars: [Tune.Bar], order: [Int], phrases: [Int]
@@ -20,16 +20,18 @@ struct Song: Decodable {
     var parts: [Range<Int>] { phrases.indices.map { phrases[$0]..<($0 + 1 < phrases.count ? phrases[$0 + 1] : count * whole) } }
 
     /// The notes of the tune as they sound, tied ones in one; keys as written.
-    var line: [(key: Int, start: Int, end: Int)] {
-        var line: [(key: Int, start: Int, end: Int)] = [], isHeld = false
+    var line: [(key: Int, start: Int, end: Int)] { written.map { ($0.note.key, $0.start, $0.end) } }
+
+    var written: [(note: Written, start: Int, end: Int)] {
+        var line: [(note: Written, start: Int, end: Int)] = [], isHeld = false
         for (number, index) in order.enumerated() {
             var at = Double(number * whole)
             for n in bars[index].n {
                 let from = Int(at.rounded())
                 at += n[2] == 0 ? Double(whole) : 1920 / Double(n[2]) * (2 - pow(0.5, Double(n[3]))) * Double(n[5]) / Double(n[4])
                 guard n[0] >= 0 else { isHeld = false; continue }
-                let key = Sheet.Pitch(step: n[0], alter: n[1]).key
-                if isHeld, line.last?.key == key { line[line.count - 1].end = Int(at.rounded()) } else { line.append((key, from, Int(at.rounded()))) }
+                let note = Written(step: n[0], alter: n[1])
+                if isHeld, line.last?.note.key == note.key { line[line.count - 1].end = Int(at.rounded()) } else { line.append((note, from, Int(at.rounded()))) }
                 isHeld = n[6] == 1
             }
         }

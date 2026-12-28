@@ -4,14 +4,19 @@ import Foundation
 struct Quiz: Codable, Equatable {
     enum Kind: String, Codable, CaseIterable, Identifiable {
         case side, interval, degree, chord, mode, melody, voices, bass, progression
+        // Real music, whole tunes phrase by phrase (Recall.swift).
+        case whole, roots, backed, hands
         case name, staff, signature, above, place, numeral, scale, cadence, tones, figures, tune, far, clef
         // Of real pieces (Examples.swift).
         case made, leads, home, ending, foreign, moved
-        static let ear = Array(allCases.prefix(9)), theory = Array(allCases.dropFirst(9))
+        static let ear = Array(allCases.prefix(13)), theory = Array(allCases.dropFirst(13))
         var id: String { rawValue }
         var isTheory: Bool { Self.theory.contains(self) }
+        /// Each of its items is a tune.
+        var isWhole: Bool { [.whole, .roots, .backed].contains(self) }
         var isExample: Bool { [.made, .leads, .home, .ending, .foreign, .moved].contains(self) }
         var title: String { ["side": "Higher or lower", "voices": "Two voices at once", "mode": "Scales and modes", "name": "Names of the keys", "staff": "Notes on the staff", "interval": "Intervals", "degree": "Scale degrees", "chord": "Chords", "melody": "Melodies", "bass": "Bass lines", "progression": "Progressions",
+                                    "whole": "Whole tunes", "roots": "Whole tunes with their bass", "backed": "Whole tunes with chords", "hands": "Real pieces with both hands",
                                     "signature": "Key signatures", "above": "Intervals above and below a note", "place": "Scale degrees", "numeral": "Roman numerals", "scale": "Scales and modes", "cadence": "Cadences",
                                     "tones": "Guide tones, relatives, substitutes", "figures": "Figured bass", "tune": "Harmonising tunes",
                                     "far": "Notes far from the staff", "clef": "Other clefs",
@@ -20,6 +25,7 @@ struct Quiz: Codable, Equatable {
             ["side": "two notes: is the second one higher, lower or the same", "voices": "two lines together, first side by side, then each its own way", "mode": "one after the other up to the octave, from major to the blues scale", "name": "as F♯ or B♭, in any octave",
              "staff": "one written note on the lines and between them, treble and bass clef", "interval": "two notes, up, down or together", "degree": "one note after a cadence that gives the key", "chord": "the kind and which note is the lowest",
              "melody": "a phrase of a tune, longer and harder step by step", "bass": "the lowest notes of a progression", "progression": "its chords, in any position",
+             "whole": "phrase by phrase, then in a row, then all of it from memory", "roots": "a tune that is known, its bass notes under it", "backed": "a tune that is known, the left hand your own way", "hands": "one bar to four, both hands, in your own way",
              "signature": "the tonic of a signature, and the signs of a key in their order", "above": "as a minor sixth below D♭", "place": "as ♭6 in E♭ major", "numeral": "as V7/ii in A♭ major, in any position",
              "scale": "from the tonic up to the octave", "cadence": "two or three chords, in any position", "tones": "third and seventh, the relative key, the tritone substitute", "figures": "the chord over a bass note", "tune": "chords that fit the notes of a tune",
              "far": "one written note on ledger lines, in the octave in which it is written", "clef": "one written note in the alto, tenor or soprano clef",
@@ -83,6 +89,10 @@ struct Quiz: Codable, Equatable {
             // One that stands still is no line.
             if zip(own.chords, own.chords.dropFirst()).allSatisfy({ $0.semitones != $1.semitones }) { all.append((2 + level, "bass:\(own.id)")) }
         }
+        for level in 1...hands { all.append((6 + 1.1 * Double(level), "hands:\(level)")) }
+        for (rank, tune) in WholeTunes.all.enumerated() {
+            for (way, more) in [(Kind.whole, 0.0), (.roots, 1), (.backed, 2)] { all.append((5 + more + 0.1 * Double(rank), "\(way.rawValue):\(tune.id)")) }
+        }
         return all.enumerated().sorted { ($0.element.level, $0.offset) < ($1.element.level, $1.offset) }.map(\.element.item)
     }()
 
@@ -95,6 +105,10 @@ struct Quiz: Codable, Equatable {
     /// Which notes may be the lowest. Turned round, some chords are the same as others: Am7 over C is C6, and Am7♭5 Cm6.
     static func turns(_ type: String) -> [Int] { ["", "m", "dim"].contains(type) ? [0, 1, 2] : ["7", "maj7", "m(maj7)"].contains(type) ? [0, 1, 2, 3] : ["m7", "m7♭5"].contains(type) ? [0, 2, 3] : [0] }
 
+    /// Levels of real pieces with both hands; without the library there are none.
+    static let hands = Library.isThere ? 12 : 0
+    static func isWhole(_ item: String) -> Bool { kind(item)?.isWhole == true }
+
     static func kind(_ item: String) -> Kind? { Kind(rawValue: String(item.prefix { $0 != ":" })) }
     static func rest(_ item: String) -> String { String(item.drop { $0 != ":" }.dropFirst()) }
     private static func has(_ item: String, _ minor: Bool) -> Bool {
@@ -102,7 +116,8 @@ struct Quiz: Codable, Equatable {
         case .degree: rest(item).hasPrefix("minor") == minor
         case .bass, .progression: Progression.named[rest(item)]?.isMinor == minor
         case .chord: ["m", "m7", "m6", "m9", "m(maj7)", "dim", "dim7", "m7♭5"].contains(rest(item).split(separator: ":", omittingEmptySubsequences: false)[0]) == minor
-        case .melody, .voices: true
+        case .melody, .voices, .hands: true
+        case .whole, .roots, .backed: LeadBook.shared.named[rest(item)]?.minor == minor
         case .mode: Material.named[rest(item)]?.isMinor == minor
         default: !minor
         }
@@ -149,6 +164,10 @@ struct Quiz: Codable, Equatable {
         case .voices: return "Two voices, level \(rest)"
         case .bass: return Progression.named[rest].map { "Bass line of \($0.name ?? $0.title)" }
         case .progression: return Progression.named[rest].map { $0.name ?? $0.title }
+        case .whole: return LeadBook.shared.named[rest].map { "“\($0.title)”" }
+        case .roots: return LeadBook.shared.named[rest].map { "“\($0.title)” with its bass" }
+        case .backed: return LeadBook.shared.named[rest].map { "“\($0.title)” with chords" }
+        case .hands: return "Both hands, level \(rest)"
         default: return theoryName(item)
         }
     }
@@ -199,6 +218,9 @@ struct Question {
     var tune: Harmonising?
     /// A passage of a real piece; and answers in words, one of which is right.
     var example: Example?, choices: [String] = []
+    /// A part of a whole tune; and what is asked for where it is played in one's own way.
+    var part: Part?, want: Recall.Want?
+    struct Part { let title: String, form: WholeTune.Form, phrases: Range<Int>, count: Int, isFromMemory: Bool }
     /// What stands below each moment once it is right, and what is said at the end.
     var names: [String] = [], says = ""
     /// Seconds from the beginning of all, and when the last sound begins.
@@ -387,6 +409,9 @@ struct Phrase {
         let sorted = all.map { ($0.level, $0) }.sorted { $0.0 < $1.0 }.map(\.1)
         return (0..<levels).map { Array(sorted[sorted.count * $0 / levels..<sorted.count * ($0 + 1) / levels]) }
     }()
+
+    /// The first level whose phrases are as hard as this one.
+    static func step(_ level: Double) -> Int { (read.firstIndex { ($0.last?.level ?? 0) >= level } ?? levels - 1) + 1 }
 
     /// Without tunes in the app they are made up: steps along the scale, with more notes and more leaps from level to level.
     static func all(_ level: Int, minor: Bool) -> [Phrase] {

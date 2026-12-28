@@ -183,8 +183,17 @@ def main(path, out_path, *lists):
     for work in works:
         work.pop("song", None)
         if work["id"] not in files: left["no file"] += 1; continue
-        try: work["song"] = song(leads.read(files[work["id"]]), work["minor"])
+        try:
+            bars = leads.read(files[work["id"]])
+            # Extracts that were made before the strokes were known.
+            trace = lambda notes: json.dumps([[n[0] % 7 if n[0] >= 0 else -1] + n[1:] for n in notes])  # in any octave
+            strokes = {trace(written(b | {"notes": b["strokes"]}, work["minor"])[0]) for b in bars if "strokes" in b}
+            own = [e for e in work["extracts"] if not any(trace(b["n"]) in strokes for b in e["bars"])]
+            if len(own) < len(work["extracts"]): print(work["title"], len(work["extracts"]) - len(own), "of", len(work["extracts"]), "extracts were strokes")
+            work["extracts"] = own
+            work["song"] = song(bars, work["minor"])
         except Unfit as why: left[str(why)] += 1
+    works = [w for w in works if w["extracts"]]
     data = json.dumps(works, ensure_ascii=False, separators=(",", ":")).encode()
     open(out_path, "wb").write(lzma.compress(data, preset=9))
     songs = [w["song"] for w in works if "song" in w]

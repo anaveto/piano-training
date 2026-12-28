@@ -36,6 +36,7 @@ final class LeadBook {
     /// The public repository has none.
     static let isThere = Bundle.main.url(forResource: nil, withExtension: "leads") != nil
     let tunes: [Tune]
+    private(set) lazy var named = Dictionary(tunes.map { ($0.id, $0) }) { first, _ in first }
     /// Each extract: which tune, which of its extracts.
     let all: [(tune: Int, extract: Int)]
     let styles: [String]

@@ -138,7 +138,7 @@ final class Practice {
     }
 
     /// Reading takes always other music, a lead sheet another tune, a melody by ear another phrase, and what is made up is never the same.
-    private static let endless: [(subject: Subject, part: String?)] = [(.keys, nil), (.keys, Area.free), (.leads, nil), (.byEar, Quiz.Kind.melody.rawValue), (.solo, nil)]
+    private static let endless: [(subject: Subject, part: String?)] = [(.keys, nil), (.keys, Area.free), (.leads, nil), (.byEar, Quiz.Kind.melody.rawValue), (.byEar, Quiz.Kind.whole.rawValue), (.solo, nil)]
 
     /// What a session would begin with now.
     var needed: Need? { Self.needed(courses) }
@@ -253,7 +253,7 @@ final class Practice {
         write("begin")
     }
 
-    private func steps(_ course: Course) -> Int { course.items(.learning).reduce(course.items(.known).count * course.needed) { $0 + course[$1].steps } }
+    private func steps(_ course: Course) -> Int { course.items(.learning).reduce(course.items(.known).count * course.needed + course.walked) { $0 + course[$1].steps } }
 
     /// A sign of practice: the time since the last one counts for the block as it does for the day.
     func practise() {
