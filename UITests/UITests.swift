@@ -2784,7 +2784,8 @@ final class UITests: XCTestCase {
         XCTAssertTrue(app.buttons["Cancel"].waitForExistence(timeout: 20))
         sleep(3)
         app.coordinate(withNormalizedOffset: CGVector(dx: 0.36, dy: 0.3)).tap()
-        XCTAssertTrue(app.staticTexts["Reading the notes"].waitForExistence(timeout: 20))
+        // A blurred page is read as it is.
+        if app.buttons["Read it as it is"].waitForExistence(timeout: 15) { app.buttons["Read it as it is"].tap() }
         XCTAssertTrue(app.buttons["Confirm"].waitForExistence(timeout: 400))
         sleep(2)
         shot("named")

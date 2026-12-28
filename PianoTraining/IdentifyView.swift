@@ -142,7 +142,8 @@ final class PieceSearch {
             request.recognitionLanguages = ["en-US", "de-DE", "fr-FR", "it-IT", "ru-RU"]
             do { try VNImageRequestHandler(cgImage: image).perform([request]) } catch { log.error("words not read: \(error, privacy: .public)") }
             return (request.results ?? []).filter { $0.boundingBox.maxY > 0.6 }.sorted { ($1.boundingBox.maxY, $0.boundingBox.minX) < ($0.boundingBox.maxY, $1.boundingBox.minX) }.compactMap { found in
-                found.topCandidates(1).first.map { .init(text: $0.string, x: found.boundingBox.minX, y: 1 - found.boundingBox.maxY, height: found.boundingBox.height) }
+                // Notes read as letters come with a certainty of 0.3, print with 1.
+                found.topCandidates(1).first { $0.confidence >= 0.5 }.map { .init(text: $0.string, x: found.boundingBox.minX, y: 1 - found.boundingBox.maxY, height: found.boundingBox.height) }
             }
         }.value
     }
