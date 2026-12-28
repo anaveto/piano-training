@@ -6,7 +6,7 @@ import os
 
 let log = Logger(OSLog.disabled)
 // Without check-ups (tools/check-skills.swift has them), unless one is asked for: `CHECKUPS=1`, and `FROM=folder` begins with the progress saved there (Application Support/course).
-// `check-practice 4 56` runs one player for so many days; `MINUTES=60 SPEED=80` give the player so much time on every day and such fingers, `ENDS=hand` ends each day in the middle of what comes; `SHARES=1` prints each area's minutes, longest wait and strength.
+// `check-practice 4 56` runs one player for so many days; `MINUTES=60 SPEED=80` give the player so much time on every day and such fingers, `ENDS=hand` ends each day in the middle of what comes; `SHARES=1` prints each area's minutes, longest wait and strength; `KEYS=15 GAP=30` set "Keys a day" of Technique and the days that a firm area may wait.
 let environment = ProcessInfo.processInfo.environment
 UserDefaults.standard.register(defaults: ["checkUp": environment["CHECKUPS"] != nil])
 UserDefaults.standard.setVolatileDomain(["openBlock": Data(), "notToday": [String: Any]()], forName: UserDefaults.argumentDomain)
@@ -49,6 +49,11 @@ struct Report {
     var areas: [String: [Int]] = [:], seconds: [String: [Double]] = [:]
     /// How firm each area was at the beginning and at the end.
     var firm: [(begin: [String: Double], end: [String: Double])] = []
+    /// Of each area that is begun, not a quarter learned and has something to do: the days since its last turn, on each morning.
+    var waits: [Int] = []
+    /// Each exercise of Technique in each key: how fast it was clean after its first turn and after its last one, of what is wanted, and in how many turns it came. `reached`: how
+    /// near to what the player can do each climb came.
+    var keys: [String: (area: String, first: Double, last: Double, turns: Int)] = [:], reached: [Double] = []
     /// Each climb of Technique: what came, all keys or those with a wall, how many keys, tempos in all of them, times played there and by one key alone, seconds, and those of the count-offs.
     var turns: [(day: Int, group: String, kind: String, keys: Int, steps: Int, together: Int, alone: Int, seconds: Double, waits: Double)] = []
     /// What the check-ups found: how strong each area is, and whether it was at work already.
@@ -67,6 +72,8 @@ struct Report {
     }
     let statistics = Statistics(root.appending(path: "statistics")); statistics.idle = 300
     var settings = Settings()
+    if let own = environment["KEYS"].flatMap(Int.init) { settings.technique.keysADay = own }
+    if let own = environment["GAP"].flatMap(Int.init) { settings.practiceGap = own }
     var day = environment["FROM"] == nil ? 200 : 360, clock = Calendar.current.date(from: DateComponents(year: 2027, month: 1, day: 4, hour: 18))!
     (Speeds.shared, Shades.shared) = (Speeds(isKept: false), Shades(isKept: false))
     Speeds.shared.today = { day }; Shades.shared.today = { day }
@@ -111,6 +118,9 @@ struct Report {
             practice.now = { clock }; practice.start()
             var trained: Set<String> = [], played: Set<String> = [], tries: [String: Int] = [:], before: Subject?, free = 0.0
             func isLate() -> Bool { isEnded && clock.timeIntervalSince(begin) >= Double(minutes) * 60 }
+            for (subject, course) in courses {
+                for part in course.parts where course.trained[part] != nil && course.hasWork(part) && course.strength(part) < 0.25 { report.waits.append(day - (report.areas["\(subject.rawValue).\(part)"]?.last.map { $0 + day - number } ?? course.trained[part]!)) }
+            }
             // Where each area stood in the morning.
             let ranks = Dictionary(Practice.needs(courses).filter { $0.kind == .area }.enumerated().map { ("\($1.subject.rawValue).\($1.part!)", $0) }) { a, _ in a }
             while practice.stage != .done, clock.timeIntervalSince(begin) < Double(minutes) * 60 + 3600 {
@@ -244,6 +254,14 @@ struct Report {
                         if block.subject == .technique {
                             report.turns.append((number, own, isFirst ? "first" : climb.walls.isEmpty ? "all keys" : "walls", climb.keys.count, steps.count, count - alone, alone, clock.timeIntervalSince(started), waits))
                         }
+                        if block.subject == .technique, climb.isOver {
+                            for key in climb.keys {
+                                guard let last = Speeds.shared.last["\(exercise.id):\(key)"] else { continue }
+                                let share = min(1, Double(last.tempo) / Double(exercise.goal)), id = "\(exercise.id):\(key)", old = report.keys[id]
+                                report.keys[id] = (own, old?.first ?? share, share, (old?.turns ?? 0) + 1)
+                            }
+                            if climb.walls.isEmpty, let top = climb.reached.values.max() { report.reached.append(Double(top) / min(Double(exercise.goal), climb.keys.map(able).min()!)) }
+                        }
                         for key in keys { hands["\(exercise.id):\(key)"] = 1.02 * able(key) / Double(exercise.goal) }
                         new = true
                         if climb.isOver { course.climbed(exercise, climb) }
@@ -360,6 +378,11 @@ struct Report {
                 let gap = zip([-1] + turns, turns + [days]).map { $1 - $0 }.max() ?? days
                 print("SHARE \(id) | minutes a week \(fixed(own.reduce(0, +) / 60 / weeks)) | turns \(turns.count) | first \(turns.first.map { "\($0 + 1)" } ?? "-") | longest gap \(turns.isEmpty ? "-" : "\(gap)") | firm \(fixed(100 * (it.firm[0].begin[id] ?? 0))) to \(fixed(100 * end))")
             }
+            let waits = it.waits.sorted(), ends = it.firm[0].end.filter { !$0.key.hasPrefix("passages") }.map(\.value)
+            func at(_ share: Double) -> String { waits.isEmpty ? "-" : "\(waits[Int(share * Double(waits.count - 1))])" }
+            print("WAITS weak areas at work, a day \(fixed(Double(waits.count) / Double(max(1, it.days.count)))) | days since the last turn: middle \(at(0.5)), nine of ten \(at(0.9)), most \(at(1)) | all areas: mean firmness \(fixed(100 * it.firm[0].begin.filter { !$0.key.hasPrefix("passages") }.map(\.value).reduce(0, +) / Double(ends.count))) to \(fixed(100 * ends.reduce(0, +) / Double(ends.count))), a quarter learned \(ends.filter { $0 >= 0.25 }.count) of \(ends.count)")
+            let again = it.keys.values.filter { $0.turns > 1 }
+            print("KEYS of Technique with a turn \(it.keys.count), with two and more \(again.count): clean at \(per(mean(again.map(\.first)))) of the goal after the first, \(per(mean(again.map(\.last)))) after the last | a climb comes up to \(per(mean(it.reached))) of what the player can do | \(Dictionary(grouping: it.keys.values, by: \.area).sorted { $0.key < $1.key }.map { "\($0.dropFirst(10)) \($1.count) keys \(per(mean($1.map(\.first)))) to \(per(mean($1.map(\.last))))" }.joined(separator: ", "))")
             for kind in ["first", "all keys", "walls"] {
                 let own = it.turns.filter { $0.kind == kind }
                 func middle(_ value: (Int) -> Double) -> String { own.isEmpty ? "-" : fixed(own.indices.map(value).reduce(0, +) / Double(own.count)) }
@@ -376,7 +399,7 @@ struct Report {
         }
         print("   the first days: \(it.firsts.joined(separator: ", "))")
         expect("no area has two turns on a day \(it.twice.prefix(3))", it.twice.isEmpty)
-        expect("the weakest first, what never ends only when all had their turn \(it.unordered.prefix(3))", it.unordered.isEmpty)
+        expect("the weakest and what waited longest first, what never ends only when all had their turn \(it.unordered.prefix(3))", it.unordered.isEmpty)
         expect("nothing is played more often on a day than it should \(it.often.count) \(it.often.prefix(3))", it.often.isEmpty)
         expect("right between 72 and 95 % in each", it.clean.filter { ![.technique, .passages, .rhythm].contains($0.key) && $0.value.1 > 100 }.allSatisfy { (0.72...0.95).contains($0.value.0 / Double($0.value.1)) })
         // Weak ones catch up: at the end the trainings lie nearer to each other than what they gained.
