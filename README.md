@@ -6,7 +6,7 @@ Its twelve trainings go from the names of the keys to difficult bars of your own
 
 ![The home page: a large button "Automatic practice", below it the twelve trainings and Repertoire on six cards, Reading, Listening, Theory, Technique, Making music and Pieces, and at the bottom the practice time of today and of the past seven days](docs/pictures/home.png)
 
-This page describes version 35 (December 2026). The practice times and results in the pictures are made up.
+This page describes version 35.1 (December 2026). The practice times and results in the pictures are made up.
 
 ## What you need
 
@@ -120,6 +120,10 @@ The music for Sight reading and Lead sheets and the files of Repertoire are not 
 
 ## Credits and licenses
 
+**This project is in the public domain** ([LICENSE](LICENSE)). Anyone may use, change, share and sell it, for any purpose, without asking and without naming anyone.
+
+What others made keeps its own license and is named here. An app that is built with the photo reader may be passed on only as AGPL-3.0 asks, with its source; without the photo reader that does not apply.
+
 In this repository or in the app that it builds:
 
 - Voice (the singer of a song): [VocalSet](https://zenodo.org/records/1442513) by Julia Wilkins, Prem Seetharaman, Alison Wahl and Bryan Pardo, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); changed: three long tones of one singer moved to a note every three half steps, and looped (`tools/make-voice.py`).
@@ -129,7 +133,7 @@ In this repository or in the app that it builds:
 - Photo reader: uses homr (https://github.com/liebharc/homr), licensed under AGPL-3.0, through its Rust port [homr-rs](https://github.com/pzfreo/homr-rs), AGPL-3.0; its models are under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). `tools/photo-reader` is under AGPL-3.0 too.
 - Music font: Bravura by Steinberg, SIL Open Font License (`PianoTraining/Bravura-OFL.txt`).
 - Type on printed pages: Libre Bodoni, SIL Open Font License (`PianoTraining/LibreBodoni-OFL.txt`).
-- Voicings (`PianoTraining/Voicing.swift`): after the voicing dictionary of [tonal](https://github.com/tonaljs/tonal), MIT.
+- Voicings (`PianoTraining/Voicing.swift`): after the voicing dictionary of [tonal](https://github.com/tonaljs/tonal) by Felix Roos, MIT (`PianoTraining/Voicing-MIT.txt`).
 - Frequencies of chords (`PianoTraining/ChordOrder.swift`) and progressions (`PianoTraining/Harmony.swift`), counted from:
   - [Chordonomicon](https://huggingface.co/datasets/Musictheory94/Chordonomicon) (arXiv 2410.22046), CC BY-NC 4.0
   - the Real Book statistics of [ChoCo](https://github.com/smashub/choco)

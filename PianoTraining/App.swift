@@ -778,7 +778,7 @@ struct ScoreText: View {
     var body: some View {
         if let text = share?.formatted(.percent.precision(.fractionLength(0))) {
             Text((score.map { "\($0.right)/\($0.answers)   " } ?? "") + text)
-                .font(.title2.bold()).monospacedDigit()
+                .font(.title2.bold()).monospacedDigit().fixedSize()
                 .accessibilityLabel(score.map { "Score \($0.right) of \($0.answers), \(text)" } ?? "Accuracy \(text)")
         }
     }
