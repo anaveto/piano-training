@@ -1,6 +1,6 @@
 // Runs automatic practice (Practice.swift) with made-up players over half a year and checks what it gives them.
 //   swiftc -swift-version 5 -o check-practice check-practice.swift(as main.swift) ../PianoTraining/{Practice,Areas,Climbing,Rhythm,RhythmWriter,Course,SkillMap,Placement,Pieces,SheetEdit,SheetRepair,Sheet,SheetSigns,Signs,SheetPlayed,SheetNotation,TechniqueNotation,Engraver,Passage,Swing,Expression,Library,Fit,Statistics,NoteLog,Music,Evenness,Push,Kept,Day,Shade,Bank,ChordTypes,ChordOrder,Technique,Leaps,FirstSteps,TechniqueForms,Harmony,OwnChords,Accompaniment,Voicing,Quiz,Theory,Harmonising,Solo,Lead}.swift; check-practice
-// Each player runs in a process of their own, one after the other: the app keeps the open session in one place. Nothing is saved: a file for each answer would take minutes.
+// Each player runs in a process of their own, all at the same time. The app keeps the open session in one place, which they share: it is not read here. Nothing is saved: a file for each answer would take minutes.
 import Foundation
 import os
 
@@ -8,6 +8,7 @@ let log = Logger(OSLog.disabled)
 // Without check-ups (tools/check-skills.swift has them), unless one is asked for: `CHECKUPS=1`, and `FROM=folder` begins with the progress saved there (Application Support/course).
 let environment = ProcessInfo.processInfo.environment
 UserDefaults.standard.register(defaults: ["checkUp": environment["CHECKUPS"] != nil])
+UserDefaults.standard.setVolatileDomain(["openBlock": Data(), "notToday": [String: Any]()], forName: UserDefaults.argumentDomain)
 var bad = 0
 func expect(_ name: String, _ ok: Bool) { print(ok ? "ok  " : "BAD ", name); if !ok { bad += 1 } }
 

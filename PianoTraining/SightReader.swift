@@ -790,7 +790,7 @@ final class SightReader {
                     func told(_ tempo: Int?, _ more: String?, _ isKnown: Bool) -> (tempo: Int, caption: String, symbols: [(tick: Int, name: String, more: String)]) {
                         let beats = tempo.map(Double.init) ?? Double(exercise.sheet.tempo) / exercise.share
                         let texts = exercise.details.map { text in tempo.map { text.hasSuffix(" a minute") ? Passage.blank("\($0)", unless: isKnown) + text.drop { $0 != " " } : text } ?? text }
-                        let details = [exercise.on == .tap ? "any key" : piece.key.name, hands] + texts + [remark ?? more]
+                        let details = [exercise.on == .tap ? "any key" : piece.key.name, hands] + texts + [more ?? remark]
                         let symbols = exercise.words.map { word in (word.tick, word.name + (word.part.map { " to " + Passage.blank("\(Int(($0 * beats).rounded()))", unless: isKnown) } ?? ""), "") }
                         return (max(10, Int((exercise.share * beats).rounded())), words + "\n" + details.compactMap { $0 }.joined(separator: " · "), symbols)
                     }
@@ -1050,8 +1050,8 @@ final class SightReader {
                 pace?.climb.per = Piece.quarters(metre.beats, metre.unit)
                 func heading(_ tempo: Int, _ more: String?, _ isKnown: Bool) -> String {
                     let share = Double(tempo) / Double(max(1, piece.sheet.tempo))
-                    let words = [key?.name ?? "within the piece", some.map { "only \(piece.sheet.name($0)), where it goes wrong" }, hidden > 0 ? hidden < 1 ? "by heart, \(Int((100 * hidden).rounded())) % of the notes hidden" : "by heart" : nil, hand.map { $0 == 0 ? "right hand alone" : "left hand alone" }, altered.map { $0.rawValue.lowercased() },
-                             Passage.blank(metre.tempo(tempo) + (share < 0.995 ? ", \(Int((share * 100).rounded())) % of the piece's" : ""), unless: isKnown), more]
+                    let words = [key?.name ?? "within the piece", some.map { "only \(piece.sheet.name($0)), where it goes wrong" }, hidden > 0 ? hidden < 1 ? "by heart, \(Int((100 * hidden).rounded()))% of the notes hidden" : "by heart" : nil, hand.map { $0 == 0 ? "right hand alone" : "left hand alone" }, altered.map { $0.rawValue.lowercased() },
+                             Passage.blank(metre.tempo(tempo) + (share < 0.995 ? ", \(Int((share * 100).rounded()))% of the piece's" : ""), unless: isKnown), more]
                     return piece.name(own) + "\n" + words.compactMap { $0 }.joined(separator: " · ")
                 }
                 let next = Passage(engraving.piece, settings, tempo: climb.tempo, hand: hand, caption: heading(climb.tempo, pushing(pace?.climb), true), item: item, extract: (own.id, course.subject.title, 0), strict: settings.playing.isStrict ? settings.strict : nil, heart: hidden)
@@ -1357,9 +1357,10 @@ final class SightReader {
         }
         let entry = settings.easyFirst ? entries.min { (bank.density($0), $0.exercise) < (bank.density($1), $1.exercise) }! : entries.randomElement()!
         shown.insert("\(grade)-\(entry.exercise)")
-        let parts = [key.name, Course.words(grade), "\(tempo) beats a minute", hand.map { $0 == 0 ? "right hand alone" : "left hand alone" },
-                     course.remark(item)]
         let (piece, shade) = shaded(bank.piece(entry), hand)
+        // In 3/2 and 2/2 the half note goes at this tempo.
+        let parts = [key.name, Course.words(grade), "\(tempo) \(piece.unit == 2 ? "half" : "quarter") notes a minute", hand.map { $0 == 0 ? "right hand alone" : "left hand alone" },
+                     course.remark(item)]
         return Passage(piece, settings, grade: grade, tempo: tempo, hand: hand, caption: parts.compactMap { $0 }.joined(separator: " · "), shade: shade)
     }
 

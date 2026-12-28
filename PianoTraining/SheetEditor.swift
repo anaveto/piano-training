@@ -146,7 +146,7 @@ struct SheetEditor: View {
             }
             .confirmationDialog(draft.isNew ? "Leave without saving?" : "Leave without the changes?", isPresented: $leaves, titleVisibility: .visible) { Button("Leave", role: .destructive) { close() } }
             .sheet(isPresented: $showsFacts) { Facts(sheet: sheet, bar: first?.bar ?? 0, follows: isScan) { new in edit { $0 = new } } }
-            .sheet(isPresented: $showsSigns) { NavigationStack { SignsPage().toolbar { Button("Done") { showsSigns = false } } }.presentationSizing(.page) }
+            .sheet(isPresented: $showsSigns) { NavigationStack { SignsPage(showsWays: true).toolbar { Button("Done") { showsSigns = false } } }.presentationSizing(.page) }
             .alert("The picture was not read", isPresented: Binding { problem != nil } set: { if !$0 { problem = nil } }) {
                 Button("Write it by hand") {}
                 Button("Cancel", role: .cancel) { close() }
@@ -520,12 +520,12 @@ struct SheetEditor: View {
                         Text("Left").tag(1)
                     }
                     .pickerStyle(.segmented).fixedSize()
-                } else if keys == .change, !pick.isEmpty { Button("All like this") { (pick, fingered) = (sheet.alike(pick), 0) }.buttonStyle(.bordered).fixedSize() }
+                } else if keys == .change, !pick.isEmpty { Button("All like this") { (pick, fingered) = (sheet.alike(pick), 0) }.buttonStyle(.tall).fixedSize() }
                 if keys == .change { Toggle("Several", isOn: $adds).toggleStyle(.button).buttonStyle(.bordered).fixedSize() }
-                if !odd.isEmpty { Button { goToOdd() } label: { Label("\(odd.count) to look at", systemImage: "arrow.right").lineLimit(1) }.buttonStyle(.bordered).fixedSize().accessibilityLabel("Next bar to look at") }
+                if !odd.isEmpty { Button { goToOdd() } label: { Label("\(odd.count) to look at", systemImage: "arrow.right").lineLimit(1) }.buttonStyle(.tall).fixedSize().accessibilityLabel("Next bar to look at") }
                 Picker("Keys", selection: $keys) { ForEach(Keys.allCases, id: \.self) { Text($0.rawValue) } }.pickerStyle(.segmented).fixedSize()
                     .onChange(of: keys) { if keys == .write { cursor = sheet.chosen(pick, rests: true).first?.spot ?? Spot(bar: sheet.bars.count - 1, voice: 0, event: 0, pitch: nil) } else { pick = Pick(Set([cursor].compactMap { $0 })) } }
-                Button("Play it in time", systemImage: "record.circle") { record() }.labelStyle(.iconOnly).buttonStyle(.bordered).disabled(midi.connected == nil)
+                Button("Play it in time", systemImage: "record.circle") { record() }.labelStyle(.iconOnly).buttonStyle(.tall).disabled(midi.connected == nil)
             }
             // What a reading gets wrong most often, and the ornaments, stand here in any case.
             HStack(spacing: 6) { signs(["8va", "8vb", "loco", "trill-mark", "mordent", "turn", "arpeggiate", "grace-short", "flat", "natural", "sharp", "tie"]); SignButton("Delete", image: "trash") { delete() }.disabled(first == nil) }
@@ -628,7 +628,7 @@ struct SheetEditor: View {
     private var corrected: some View {
         let shown = fixes.items.indices.filter { fixes.items[$0].isDoubt || correctsScans }, now = shown.isEmpty ? nil : shown[min(looked, shown.count - 1)]
         return HStack(spacing: 10) {
-            Toggle("Correct plain cases by itself", isOn: Binding { correctsScans } set: { on in
+            Toggle(NoteSign.fixing.name, isOn: Binding { correctsScans } set: { on in
                 remember()
                 (correctsScans, looked) = (on, 0)
                 fixes.set(on, in: &sheet)
@@ -636,7 +636,7 @@ struct SheetEditor: View {
                 settings.correctsScans = on
                 settings.save()
             }).font(.callout).fixedSize()
-            Explanation(text: NoteSign.correcting)
+            AboutSwitch(text: NoteSign.fixing.text)
             if let now {
                 let item = fixes.items[now]
                 Text(item.words(in: sheet) + (item.isMade || item.isDoubt ? "" : " Taken back.")).font(.callout).lineLimit(2).minimumScaleFactor(0.7).frame(maxWidth: .infinity, alignment: .leading).accessibilityIdentifier("Change")
@@ -647,16 +647,16 @@ struct SheetEditor: View {
                         fixes.toggle(now, in: &sheet)
                         look(item.change)
                     }
-                    .buttonStyle(.bordered).fixedSize()
+                    .buttonStyle(.tall).fixedSize()
                 }
                 if item.isDoubt, !item.isMade {
                     Button("It is right") {
                         remember()
                         fixes.leave(now)
                     }
-                    .buttonStyle(.bordered).fixedSize()
+                    .buttonStyle(.tall).fixedSize()
                 }
-                Button { looked = (min(looked, shown.count - 1) + 1) % shown.count; look(fixes.items[shown[looked]].change) } label: { Label("\(min(looked, shown.count - 1) + 1) of \(shown.count)", systemImage: "chevron.right") }.buttonStyle(.bordered).fixedSize().accessibilityLabel("Next change")
+                Button { looked = (min(looked, shown.count - 1) + 1) % shown.count; look(fixes.items[shown[looked]].change) } label: { Label("\(min(looked, shown.count - 1) + 1) of \(shown.count)", systemImage: "chevron.right") }.buttonStyle(.tall).fixedSize().accessibilityLabel("Next change")
             } else { Text(correctsScans ? "Nothing was plain enough to be changed." : "").font(.callout).foregroundStyle(.secondary).frame(maxWidth: .infinity, alignment: .leading) }
         }
     }
@@ -758,7 +758,7 @@ struct SheetEditor: View {
 }
 
 /// What a switch does, behind an info button.
-private struct Explanation: View {
+private struct AboutSwitch: View {
     let text: String
     @State private var isShown = false
     var body: some View {
@@ -842,6 +842,7 @@ private struct Facts: View {
                         Picker("", selection: Binding { sheet.sharps(at: from) } set: { sheet.setSharps($0, at: from, follows: follows) }) {
                             ForEach(-7...7, id: \.self) { own in Text("\(MusicKey(rawValue: own + (sheet.isMinor ? 22 : 7)).name) (\(own == 0 ? "no signs" : "\(abs(own)) \(own > 0 ? "♯" : "♭")"))").tag(own) }
                         }
+                        .pickerStyle(.menu)
                     }
                     Number("Beats in a bar", Binding { sheet.time(at: from).beats } set: { sheet.setTime(Sheet.Time(beats: $0, unit: sheet.time(at: from).unit), at: from) }, 1...15) { "\($0)" }
                     LabeledContent("Each beat") {

@@ -17,8 +17,20 @@ struct NoteSign: Identifiable, Hashable {
     var glyphs: [UInt16] = [], text: String?
     let meaning: String, judged: Judged
 
-    /// What the switch "Correct plain cases by itself" does.
-    static let correcting = "While a page is read, the app looks at the picture once more. Octave lines that were missed, that ran on too long or that were none, changes of clef that were missed, double sharps and flats that were taken for naturals, and turns are put right by themselves. Each change is marked in green, and one tap takes it back. Where the app is not sure, nothing is changed: the place is marked for you."
+    /// The editor's setting, and what it does.
+    static let fixing = (name: "Fix clear reading errors automatically", text: "When the app reads a scan or a photo, it looks at the picture again and fixes what it clearly read wrong: octave lines, clefs, double sharps and flats, and turns. Each fix is marked green, and one tap takes it back. Where the app is not sure, it changes nothing and marks the place for you. Off: you see the page as it was first read.")
+    /// What can be chosen in the editor besides the signs.
+    static let ways = [
+        ("Choosing", "Tap a note. Tap it again for its whole chord. Draw a finger over several notes, or tap the numbers of the first and the last bar. A tap on the scan chooses the note there."),
+        ("Several", "On: each tap adds a note to what is chosen, or takes it out again. Off: a tap chooses that note alone."),
+        ("All like this", "Chooses every place in the piece that has the same notes in length and direction, in the same hand. One tap on a sign then changes them all."),
+        ("Both, Right, Left", "Which hand is meant when whole bars are chosen."),
+        ("Keys change the note", "A key of the piano takes the place of the chosen note. Its length stays."),
+        ("Keys write on", "Each key of the piano is written as the next note, in the length that you chose."),
+        ("Play it in time", "Play with the metronome from the chosen bar on. The app writes down what you played, with its rhythm."),
+        ("Picture beside or above the notes", "Where the scan stands. The iPad keeps one choice for upright and one for on its side."),
+        ("A keyboard with letters", "1 to 5 are fingers, and the next note is chosen by itself. The minus sign adds a change of finger. The arrows move the note up and down and lead to its neighbours."),
+    ]
 
     static let all: [NoteSign] = [
         // Notes.

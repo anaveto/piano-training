@@ -155,7 +155,7 @@ struct PrintSheet: View, Identifiable {
             if let chosen {
                 Text("Finger")
                 ForEach(1...5, id: \.self) { finger in Button("\(finger)") { write("\(finger)", chosen) }.buttonStyle(.main) }
-                Button("None") { write("", chosen) }.buttonStyle(.bordered)
+                Button("None") { write("", chosen) }.buttonStyle(.tall)
             } else { Text("Tap a note.").foregroundStyle(.secondary) }
         }
         .font(.title3)

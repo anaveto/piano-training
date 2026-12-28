@@ -203,8 +203,8 @@ struct IdentifyView: View {
                 Button(search.heard.notes.isEmpty ? "Record" : "Record anew", systemImage: "record.circle") { record(more: false) }.buttonStyle(.main).disabled(midi.connected == nil)
                 Spacer(minLength: 0)
                 if PhotoReader.isThere {
-                    if Scanner.isThere { Button("Camera", systemImage: "camera") { player.stop(); showsCamera = true }.buttonStyle(.bordered) }
-                    PhotosPicker(selection: $photo, matching: .images) { Label("Photo", systemImage: "photo") }.buttonStyle(.bordered)
+                    if Scanner.isThere { Button("Camera", systemImage: "camera") { player.stop(); showsCamera = true }.buttonStyle(.tall) }
+                    PhotosPicker(selection: $photo, matching: .images) { Label("Photo", systemImage: "photo") }.buttonStyle(.tall)
                 }
             }
             .lineLimit(1).minimumScaleFactor(0.7)

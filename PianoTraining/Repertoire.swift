@@ -78,6 +78,8 @@ struct ListedPiece: Decodable, Identifiable, Hashable {
     func strength(_ what: Trained) -> Int { trains?[what.rawValue] ?? 0 }
     var isTyped: Bool { scores?.contains { $0.first == "typed" } ?? false }
     var page: String? { scores?.first { $0.first == "imslp" }?.last }
+    /// The version at MuseScore that fits; empty where it was looked for and is not there, nothing where nobody looked.
+    var museScore: String? { scores?.first { $0.first == "musescore" }?.last }
     /// An estimate alone says "about 5", nothing finer.
     var playing: String? { play.map { sure ?? 0 >= 4 ? "about \(Int($0.rounded()))" : $0.formatted(.number.precision(.fractionLength(1))) } }
     var reading: String? { read.map { $0.formatted(.number.precision(.fractionLength(1))) } }
@@ -224,6 +226,14 @@ final class PieceList: Sendable {
         return (found.lazy.filter { $0.0 < self.works.count }.prefix(most).map { self.works[Int($0.0)] }, found.lazy.filter { $0.0 >= self.works.count }.prefix(most).map { self.bare[Int($0.0) - self.works.count] })
     }
 
+    /// The movements of a sonata, the pieces of a set, in their order.
+    func parts(of id: String) -> [ListedPiece] {
+        guard self[id] != nil else { return [] }
+        // The prelude goes before its fugue.
+        func place(_ work: ListedPiece) -> String { work.id.replacingOccurrences(of: "-fugue", with: "-q") }
+        return works.filter { $0.id.hasPrefix(id + "-") }.sorted { place($0).compare(place($1), options: .numeric) == .orderedAscending }
+    }
+
     /// Those that train the same, of the same time and about as hard, or at least half a level easier (-1) or harder (1); without scores by title and time alone.
     func like(_ work: ListedPiece, _ way: Int = 0, most: Int = 5) -> [ListedPiece] {
         let aim = (work.play ?? 0) + 1.2 * Double(way)
@@ -231,7 +241,8 @@ final class PieceList: Sendable {
             var sum = 1.2 * abs((other.play ?? 0) - aim) + (other.era == work.era ? 0 : 1) + (other.c == work.c ? 0.3 : 0)
             sum -= 0.8 * Double(Set(work.tags ?? []).intersection(other.tags ?? []).count)
             if work.trains != nil { sum += other.trains == nil ? 3 : Trained.allCases.map { Double(abs(work.strength($0) - other.strength($0))) }.reduce(0, +) / 250 }
-            return sum - min(0.4, 0.04 * Double(other.lists ?? 0))
+            // Of two that are as near, the one that is known better, and the one that can be opened here.
+            return sum - min(0.8, 0.06 * Double(other.lists ?? 0)) - (other.rank == nil ? 0 : 0.4) - (other.isTyped ? 0.5 : 0)
         }
         var perComposer: [Int: Int] = [:], out: [ListedPiece] = []
         for (_, other) in works.filter({ other in

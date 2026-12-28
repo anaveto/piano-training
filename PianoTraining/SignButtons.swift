@@ -54,8 +54,22 @@ struct SignPicture: View {
 
 /// All signs with their names and meanings: behind the info button of the editor, and in Theory.
 struct SignsPage: View {
+    /// Also how the editor itself is used.
+    var showsWays = false
+
     var body: some View {
         PaperList {
+            if showsWays {
+                Section("How to use the editor") {
+                    ForEach([NoteSign.ways[0], (NoteSign.fixing.name, NoteSign.fixing.text)] + NoteSign.ways.dropFirst(), id: \.0) { name, text in
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(name)
+                            Text(text).font(.body).foregroundStyle(.secondary)
+                        }
+                        .accessibilityElement(children: .combine)
+                    }
+                }
+            }
             ForEach(NoteSign.Group.allCases.filter { !NoteSign.group($0).isEmpty }, id: \.self) { group in
                 Section(group.rawValue) {
                     ForEach(NoteSign.group(group)) { sign in
