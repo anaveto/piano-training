@@ -38,6 +38,7 @@ Eight bars of a tune with chord symbols, in every key and in time. The tunes are
 - Where a symbol names another bass note, the left hand has it at the bottom.
 - It begins with bass notes alone under a tune. Each step adds something, up to stride, a walking bass that is written out, and notes that fill the gaps of the tune.
 - The notes of the chords appear when they are played.
+- Jazz standards that are known as swing are counted and judged as swing, also where their score does not say so. In the list of tunes "Swing" can be turned on or off for each.
 - Tempo and difficulty follow what is right.
 
 ## Listening
@@ -113,6 +114,7 @@ Exercises for the hands, in every key. [How it judges](how-it-judges.md#scales-a
 - **What stands on the page:** the notes with fingerings, the chord symbol alone, or only the next key to think of.
 - **Beat:** with the metronome, or in free tempo, where the music waits for each note. 1 to 9 notes to a beat, dotted, swung or repeated.
 - **Touch:** each hand with a touch and a loudness of its own.
+- **From your own music:** some bars of a page in a photo, of one of your pieces, or written by hand become an exercise in every key. Only the chosen bars are read and corrected, and no piece is added. (Photos need the photo reader; see [Build](../README.md#build).)
 
 In the automatic mode the tempo follows how well it goes, and the groups (scales, arpeggios, chords, octaves, double notes, fingers, leaps, left hand) take turns from day to day.
 
@@ -144,8 +146,8 @@ The app plays bass and chords.
 
 The player's own music.
 
-- **Where it comes from:** a photo, a screenshot, a MusicXML file, or notes written by hand with the keys. The app reads a picture by itself, on the iPad. It shows the picture above and its reading below, and every note can be changed before it is kept. (Photos need the photo reader; see [Build](../README.md#build).)
-- **Playing:** with the metronome, as strictly judged as Scales and exercises and with its "Push the speed", or in free tempo, where the music waits. The app can play the piece, too. The options of Sight reading are here as well.
+- **Where it comes from:** a photo, a screenshot, a MusicXML file, or notes written by hand with the keys. The app reads a picture by itself, on the iPad. It shows each line of the picture above its reading, or beside it. A tap chooses a note or a bar; a finger that rests and is then drawn chooses more. One more tap puts in a sign or takes it away: slurs, ornaments, fingerings, repeats, words and others. An info button explains every button. (Photos need the photo reader; see [Build](../README.md#build).)
+- **Playing:** with the metronome, as strictly judged as Scales and exercises and with its "Get faster when perfect", or in free tempo, where the music waits. The app can play the piece, too. The options of Sight reading are here as well.
 - **What goes wrong:** the app shows the bars that go wrong again and again, and names what makes chosen bars hard, such as thirds or broken octaves. It opens the exercise of Scales and exercises for it.
 - **Step by step:** the app leads through learning a piece, from the first reading to playing the whole freely; see [Repertoire](repertoire.md#step-by-step). Every piece can be [printed](repertoire.md#printing).
 - **Bars as an exercise:** chosen bars become an exercise in all 15 keys, slow at first and faster with each good round. Once they are known in their own key, they also come by heart: more of the notes are hidden each time, until all are.

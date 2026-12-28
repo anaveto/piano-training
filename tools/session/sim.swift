@@ -41,6 +41,11 @@ func sheet(_ voices: [(Int, String)], time: (Int, Int) = (4, 4), sharps: Int = 0
         return Hit(key: place[0] + p.shift, on: on, off: next <= end ? max(off - 0.05, (on + off) / 2) : off)
     }.sorted { ($0.on, $0.key) < ($1.on, $1.key) }
 }
+/// Staccato, unless another voice holds the key; `tick`: where it sounds.
+@MainActor func isShort(_ p: Passage, _ key: Int, _ tick: Int) -> Bool {
+    let here = p.piece.notes.indices.filter { p.isPlayed($0) }.map { p.piece.notes[$0] }.filter { $0.key + p.shift == key && $0.end > $0.start && abs(p.sounds($0.start) - Double(tick)) < 1 }
+    return here.contains { short in short.touch == .staccato && !here.contains { $0.touch != .staccato && $0.end >= short.end } }
+}
 /// Drives a passage alone through the same steps as SightReader.key.
 @MainActor func play(_ p: Passage, _ hits: [Hit], pedal: [(at: Double, down: Bool)] = [], tail: Double = 2) {
     var ev = hits.flatMap { [(t: $0.on, k: $0.key, d: true, v: $0.vel), (t: $0.off, k: $0.key, d: false, v: 0)] }

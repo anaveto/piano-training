@@ -64,12 +64,13 @@ let root = URL(fileURLWithPath: CommandLine.arguments[1])
             case .rhythm:
                 let share = min(1, max(0, (knows ? 0.93 : 0.55) + .random(in: -0.1...0.1)))
                 course.played(rhythm: item, share: share, staves: [share, share], alone: false)
+            case .byEar: hear(course, item, Double.random(in: 0..<1) < (knows ? 0.96 : 0.02))
             default: break
             }
         }
         return (questions, Double(course.path.filter { course.isFirm($0) || course[$0].stage == .known }.count) / Double(course.path.count), course)
     }
-    for subject in [Subject.notes, .chords, .rhythm] {
+    for subject in [Subject.notes, .byEar, .chords, .rhythm] {
         for skill in [0.0, 0.1, 0.4, 0.8, 1] {
             let all = (0..<40).map { run(subject, skill, "\(subject)-\(skill)-\($0)") }
             let questions = all.map(\.questions).sorted(), firm = all.map(\.firm).sorted()
@@ -169,7 +170,7 @@ let root = URL(fileURLWithPath: CommandLine.arguments[1])
                     if subject == .notes {
                         let own = course.next(not: previous.last.map { "\($0)" })
                         guard Quiz.kind(own) == nil else { hear(course, own, kind(course, own) != gap); continue }
-                        let (question, _) = course.question(own, after: previous), knows = !["black keys", "x"].contains(gap) || gap == "x" ? question.count == 1 : question.allSatisfy { ![1, 3, 6, 8, 10].contains($0 % 12) }
+                        let (question, _) = course.question(own, after: previous), knows = gap == "x" ? question.count == 1 : gap != "black keys" || question.allSatisfy { ![1, 3, 6, 8, 10].contains($0 % 12) }
                         course.answer(question, knows ? question : question.map { $0 + 1 }, seconds: 1)
                         previous = question
                         continue
