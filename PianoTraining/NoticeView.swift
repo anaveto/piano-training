@@ -1,8 +1,10 @@
 import SwiftUI
 
-/// What the app says without being asked (`Notices`), above every page: at the upper edge, where a tap takes it away, or as a pop-up that waits.
+/// What the app says without being asked (`Notices`), above every page: at the upper edge, where a tap or a swipe up takes it away, or as a pop-up that waits.
 struct NoticeView: View {
     private let notices = Notices.shared
+    /// How far a finger has drawn it.
+    @GestureState(resetTransaction: Transaction(animation: .default)) private var pulled = 0.0
 
     var body: some View {
         ZStack(alignment: notices.holds ? .center : .top) {
@@ -41,6 +43,8 @@ struct NoticeView: View {
         .overlay { Capsule().strokeBorder(Color.track, lineWidth: 1) }
         .shadow(color: .black.opacity(0.12), radius: 8, y: 3)
         .padding(.horizontal, 24)
+        .offset(y: min(0, pulled))
+        .simultaneousGesture(DragGesture(minimumDistance: 8).updating($pulled) { value, pulled, _ in pulled = value.translation.height }.onEnded { if $0.predictedEndTranslation.height < -30 { notices.dismiss() } })
     }
 
     private func popUp(_ notice: Notices.Notice) -> some View {

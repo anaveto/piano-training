@@ -150,6 +150,12 @@ func keys(_ sheet: Sheet) -> [[Int]] {
     check(low.map { [$0.start, $0.end, $0.last ?? $0.start] }.first == [0, 5760, 3840], "a note sounds on over the lines of its bar: \(low.map { [$0.start, $0.end, $0.last ?? -1] })")
     check(packed.piece.notes.filter { $0.start >= 1920 && $0.start < 3840 && $0.touch == .legato }.count == 90, "a slur goes on over them: \(packed.piece.notes.filter { $0.touch == .legato }.count) notes")
 
+    // Tremolos between two notes within triplets: each two are as long as one note of the triplet, and a half note beside them.
+    var turned = empty()
+    turned.bars[0].voices[0].events = (0..<6).map { .init(pitches: [.init(step: $0 % 2 == 0 ? 35 : 39, alter: 0)], length: .init(type: 8, actual: 3, normal: 2), marks: $0 % 2 == 0 ? ["tremolo-to-3"] : []) } + run(1, 2)
+    let written = try turned.file(), marks = Node.read(written)!.every("tremolo").compactMap { $0.attributes["type"] }, reread = try Sheet(file: written)
+    check(marks == ["start", "stop", "start", "stop", "start", "stop"] && reread.bars[0].voices[0] == turned.bars[0].voices[0] && (try? turned.engraved(engraver))?.piece.notes.filter { $0.key > 0 }.map(\.start) == [0, 160, 320, 480, 640, 800, 960], "tremolos within a triplet are drawn, written and read again: \(marks)")
+
     // Playing in time: what is written down is what was meant.
     for file in files where !file.lastPathComponent.hasPrefix("read-") {
         guard var own = try? Sheet(file: Data(contentsOf: file)) else { continue }
