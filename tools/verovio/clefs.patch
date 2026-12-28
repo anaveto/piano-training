@@ -1,0 +1,61 @@
+diff --git a/src/calcalignmentpitchposfunctor.cpp b/src/calcalignmentpitchposfunctor.cpp
+index 27ab4dc..f5a6c25 100644
+--- a/src/calcalignmentpitchposfunctor.cpp
++++ b/src/calcalignmentpitchposfunctor.cpp
+@@ -12,6 +12,7 @@
+ #include "cursor.h"
+ #include "custos.h"
+ #include "doc.h"
++#include "horizontalaligner.h"
+ #include "layer.h"
+ #include "mrest.h"
+ #include "nc.h"
+@@ -56,6 +57,24 @@ FunctorCode CalcAlignmentPitchPosFunctor::VisitLayerElement(LayerElement *layerE
+         layerElementY = layerElement->m_crossLayer->GetAtPos(layerElement->GetDrawingX());
+         staffY = layerElement->m_crossStaff;
+         layerY = layerElement->m_crossLayer;
++        // The clef by time, in any layer of that staff: there is no position on the page yet
++        const LayerElement *timed = layerElement->GetAlignment()
++            ? layerElement
++            : vrv_cast<const LayerElement *>(layerElement->GetFirstAncestor(CHORD));
++        ListOfObjects clefs = staffY->FindAllDescendantsByType(CLEF);
++        if (!clefs.empty() && timed && timed->GetAlignment()) {
++            layerElementY = NULL;
++            Fraction latest(0);
++            for (Object *object : clefs) {
++                Clef *clef = vrv_cast<Clef *>(object);
++                assert(clef);
++                if (clef->HasSameas() || !clef->GetAlignment()) continue;
++                const Fraction time = clef->GetAlignment()->GetTime();
++                if ((time > timed->GetAlignment()->GetTime()) || (time < latest)) continue;
++                latest = time;
++                layerElementY = clef;
++            }
++        }
+     }
+ 
+     // Adjust m_drawingYRel for notes and rests, etc.
+diff --git a/src/iomusxmlinput.cpp b/src/iomusxmlinput.cpp
+index 6620f76..a6d778f 100644
+--- a/src/iomusxmlinput.cpp
++++ b/src/iomusxmlinput.cpp
+@@ -338,7 +338,9 @@ void MusicXmlInput::InsertClefToLayer(Staff *staff, Layer *layer, Clef *clef, in
+                 // Always try to add clefs at the end of current duration, to honor their order in the musicxml
+                 const int actualScoreOnSet = start->first;
+                 auto end = m_layerTimes.at(otherLayer).upper_bound(actualScoreOnSet);
+-                LayerElement *layerElement = (--end)->second;
++                --end;
++                while ((end != start) && end->second->IsGraceNote()) --end;
++                LayerElement *layerElement = end->second;
+                 this->InsertClefIntoObject(layerElement, clefToAdd, otherLayer, actualScoreOnSet, true);
+             }
+         }
+@@ -3033,7 +3035,7 @@ void MusicXmlInput::ReadMusicXmlNote(
+         size_t limit = std::min(size_t(m_clefChanged), m_clefChangeQueue.size());
+         auto endIt = m_clefChangeQueue.begin() + limit;
+         // Adjust all clefs in the queue
+-        for (auto it = m_clefChangeQueue.begin(); it != endIt; ++it) {
++        for (auto it = m_clefChangeQueue.end() - limit; it != m_clefChangeQueue.end(); ++it) {
+             it->m_layer = layer;
+         }
+     }
