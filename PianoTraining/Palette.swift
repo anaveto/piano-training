@@ -91,7 +91,7 @@ struct MainButton: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .foregroundStyle(Color.primary.opacity(isEnabled ? 1 : 0.35))
-            .padding(.horizontal, side).padding(.vertical, 8)
+            .padding(.horizontal, side).padding(.vertical, 8).frame(minHeight: 44)
             .background(isEnabled ? Color.button : Color.track.opacity(0.6), in: .rect(cornerRadius: 16))
             .opacity(configuration.isPressed ? 0.6 : 1)
     }
