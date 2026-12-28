@@ -74,6 +74,7 @@ final class Practice {
             blocks = [Block(id: 0, subject: subject, part: open.part, kind: open.isFree ? .free : open.isCheckUp ? .checkUp : .area, reason: "Goes on where it was broken off", seconds: open.seconds)]
             return write("choice", reason: "broken off before")
         }
+        if let data = UserDefaults.standard.data(forKey: "openBlock") { log.notice("the block that was open does not go on, off today are \(self.without.map(\.rawValue).sorted(), privacy: .public): \(String(decoding: data, as: UTF8.self), privacy: .public)") }
         go()
     }
 
@@ -204,7 +205,10 @@ final class Practice {
         let over = settings.practiceLength > 0 && total >= Double(settings.practiceLength) * 60
         // Bars that went wrong a moment ago may have become an exercise.
         courses[.passages]?.adopt(settings)
-        guard !over, let next = choose() else { return end() }
+        guard !over, let next = choose() else {
+            log.notice("no further block: \(over ? "the time is over" : "nothing waits", privacy: .public); \(Int(self.total)) s of \(settings.practiceLength) min, left out \(self.without.map(\.rawValue).sorted(), privacy: .public)")
+            return end()
+        }
         blocks.append(Block(id: blocks.count, subject: next.subject, part: next.part, kind: next.kind, reason: next.reason))
         stage = .card
         keep()
@@ -308,6 +312,7 @@ final class Practice {
         guard stage == .training, let block, let course = courses[block.subject] else { return }
         if isEmpty {
             log.error("\(block.title, privacy: .public): nothing to play")
+            log.notice("nothing to play of \(block.part ?? "all", privacy: .public) in \(block.subject.rawValue, privacy: .public): \(course.path.count) items, \(course.learning.count) being learned, \(course.due.count) due, \(course.items(.waiting).count) waiting\(course.isSpent ? ", nothing left today" : "", privacy: .public)\(course.awaitsPlacement ? ", before its check-up" : "", privacy: .public)")
             without.insert(block.subject)
         }
         rest()

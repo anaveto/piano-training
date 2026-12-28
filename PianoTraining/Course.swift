@@ -457,6 +457,7 @@ final class Course {
             return item
         }
         if let item = once, !pending.contains(item), isInTurn(item) {
+            log.notice("next \(self.name(item), privacy: .public): once more")
             (once, last) = (nil, item)
             return item
         }
@@ -467,6 +468,7 @@ final class Course {
         if pace == .easier, Int.random(in: 0..<100) < 75 {
             let firm = free(due.isEmpty ? items(.learning).filter { !isDrilled($0) } + known : due)
             if let item = firm.randomElement() ?? free(drilled).filter({ self[$0].steps > 0 }).max(by: { self[$0].steps < self[$1].steps }) {
+                log.notice("next \(self.name(item), privacy: .public): a firm one, as it was too hard; \(firm.count) to choose from, the last was \(self.last ?? "none", privacy: .public)")
                 (back[item], last) = (nil, item)
                 return item
             }
@@ -478,6 +480,8 @@ final class Course {
         let mixed = Int.random(in: 0..<100) < rule.fresh ? overdue ?? (pace == .harder ? nil : weak.randomElement() ?? known.randomElement() ?? (subject.isPlayed && learning.contains(where: isNew) ? nil : old.randomElement())) : nil
         let item = taken.first ?? mixed ?? (pace == .harder ? learning.first(where: isNew) : nil) ?? longest(ready) ?? learning.first(where: isNew) ?? due.randomElement() ?? known.randomElement()
             ?? longest(old) ?? self.any
+        let why = item == taken.first ? "it comes back" : item == mixed ? "one that is known, between the others" : ready.contains(item) ? "its turn" : learning.contains { $0 == item && isNew($0) } ? "new" : due.contains(item) ? "due" : known.contains(item) ? "known, as nothing waits" : old.contains(item) ? "before its turn, as nothing waits" : "nothing else is left"
+        log.notice("next \(self.name(item), privacy: .public): \(why, privacy: .public); \(ready.count) of \(learning.count) being learned have their turn, \(due.count) due, \(known.count) known, \(self.pending.count) on the page, pace \("\(self.pace)", privacy: .public), the last was \(self.last ?? "none", privacy: .public)")
         back[item] = nil
         last = item
         return item
@@ -497,7 +501,7 @@ final class Course {
 
     /// Counts an answer. A right one that was slow is no step, but no miss either. `steps`: two for a key that was too easy.
     private func answer(_ item: String, right: Bool, quick: Bool, steps: Int = 1) {
-        guard place[item] != nil else { return }
+        guard place[item] != nil else { return log.notice("not counted: \(item, privacy: .public) is not in what \(self.subject.rawValue, privacy: .public) trains now") }
         var state = self[item]
         state.shown = true
         // One right answer can be luck: what the check-up took as learned needs a second one, on another day.
@@ -566,6 +570,7 @@ final class Course {
 
     /// The same by the seconds that the answer took. `usual`: they tell how long one takes for an answer.
     private func answer(_ item: String, right: Bool, seconds: Double, usual: Bool) {
+        log.notice("answer after \(seconds) s, \(self.limit.map { "quick up to \($0) s" } ?? "any time is quick", privacy: .public)")
         answer(item, right: right, quick: limit.map { seconds <= $0 } ?? true)
         if right, usual {
             saved.times = (saved.times + [seconds]).suffix(max(rule.times, rule.timesLeast))
@@ -980,7 +985,10 @@ extension Course {
     /// Counts a progression, whose tempo changes as the speed in Technique does. The last steps to being known need the tempo of the very start.
     /// The first tries of a new one that would make it slower change nothing: then it comes once more, and that is said here.
     @discardableResult func played(harmony item: String, _ variation: String? = nil, share: Double) -> Bool {
-        guard place[item] != nil else { return false }
+        guard place[item] != nil else {
+            log.notice("not counted: \(item, privacy: .public) is not in what \(self.subject.rawValue, privacy: .public) trains now")
+            return false
+        }
         let group = subject == .leads ? Leads.group(item) : Harmony.group(item), old = tempo(harmony: group, variation), new = old * pow(1 + Double(beat.step) / 100, (isPlacing ? 2 : 1) * off(share))
         if subject == .harmony, !isPlacing, variation == nil, new < old, isUnplayed(group), saved.tried?[group] ?? 0 < settings.push.tries - 1 {
             saved.tried = (saved.tried ?? [:]).merging([group: 1], uniquingKeysWith: +)
@@ -1022,7 +1030,7 @@ extension Course {
     /// Counts an exercise of Rhythm. In the check-up, on notes and in turns with another one its tempo follows the result; else it is pushed (Climbing.swift),
     /// `climb`: how far that is.
     func played(rhythm item: String, _ variation: String? = nil, share: Double, staves: [Double], alone: Bool, climb: Climb? = nil) {
-        guard let (_, _, way) = Rhythm.split(item), place[item] != nil, way == 1 || !alone else { return }
+        guard let (_, _, way) = Rhythm.split(item), place[item] != nil, way == 1 || !alone else { return log.notice("not counted: \(item, privacy: .public)\(alone ? " with one hand" : " is not in what is trained now", privacy: .public)") }
         if let climb {
             count(of: item, isClean: climb.isOver ? true : nil)
             if climb.isOver { climbed(rhythm: item, climb) }
@@ -1069,11 +1077,15 @@ extension Course {
     /// In between it stays, and is one step. One staff alone is practice: it counts neither way.
     func played(_ item: String, _ exercise: String, share: Double, staves: [Double], alone: Bool, tempo: Int, goal: Int, automatic: Bool) {
         saved.seen.insert(exercise)
-        if alone { return save() }
+        if alone {
+            log.notice("not counted: \(item, privacy: .public) with one hand")
+            return save()
+        }
         if automatic {
             saved.items[item, default: Item()].hand = weakHand(staves)
             let far = band == nil ? 1 : max(1, abs(off(share))), step = max(1, Int((far * Double(settings.tempoStep)).rounded()))
             saved.tempo = share < hard ? max(min(settings.slowest, goal), tempo - step) : share > easy ? min(goal, tempo + step) : tempo
+            log.notice("tempo of reading \(tempo) to \(self.saved.tempo ?? goal): \(share), slower below \(self.hard), faster above \(self.easy); next \(self.saved.items[item]?.hand.map { $0 == 0 ? "the right hand alone" : "the left hand alone" } ?? "both hands", privacy: .public)")
         }
         if isPlacing { return placed(item, share, level: Self.key(item).flatMap { Self.bookLevels[$0.grade] }) }
         note(share >= hard)

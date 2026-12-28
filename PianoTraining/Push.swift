@@ -78,6 +78,13 @@ struct Climb: Codable, Equatable {
         if !walls.isEmpty { begin(push) } else if let last = keys.compactMap(found).min() { tempo = begins(last, push) }
     }
 
+    /// For the log, as it begins.
+    var account: String {
+        func list(_ all: [Int: Int]) -> String { all.sorted { $0.key < $1.key }.map { "\($0.key) at \($0.value)" }.joined(separator: " ") }
+        return (["at \(tempo) of \(most == 400 ? "any" : "\(most)") in \(keys.count) keys"] + [tries.map { "new, \($0) tries" }, before.isEmpty ? nil : "clean before: " + list(before), limits?.isEmpty != false ? nil : "mistakes before: " + list(limits!),
+                                                                                                  walls.isEmpty ? nil : "walls: " + list(walls), clean.map { "goes on, clean today at \($0)" }].compactMap { $0 }).joined(separator: "; ")
+    }
+
     /// The limit of a key on the day before; one that is past it by now counts by what was clean.
     private func found(_ key: Int) -> Int? { [limits?[key], before[key]].compactMap { $0 }.max() }
     private func begins(_ limit: Int, _ push: Push) -> Int { min(most, max(Self.slowest, Int((Double(limit * push.begins) / 100).rounded()))) }
@@ -263,7 +270,12 @@ final class Speeds {
     /// An exercise of the automatic mode, over the days: at which tempo all its keys were clean after each of its last turns, whether it is
     /// done, and when it comes back. `atGoal`: on how many days it was clean in all keys at the tempo that is wanted.
     /// `opened`: the day from which it makes room for others. `count`: how many turns it had in all.
-    struct Record: Codable, Equatable { var turns: [Int] = [], isDone = false, due = 0, gap = 0, atGoal: Int? = nil, opened: Int? = nil, count: Int? = nil }
+    struct Record: Codable, Equatable {
+        var turns: [Int] = [], isDone = false, due = 0, gap = 0, atGoal: Int? = nil, opened: Int? = nil, count: Int? = nil
+
+        /// For the log.
+        func account(_ today: Int) -> String { "\(isDone ? "done" : gap > 0 ? "stuck" : "on its way"), \(count ?? 0) turns, \(atGoal ?? 0) days at its goal, the last tempos \(turns), again in \(due - today) days" }
+    }
 
     /// The checks set one that is not kept.
     static var shared = Speeds()
