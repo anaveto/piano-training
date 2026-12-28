@@ -123,15 +123,15 @@ func draw(_ found: PictureBars, on image: CGImage, to path: String) {
         check(Set(parts) == Set(wanted) && Set(course.areas(new: 9, most: 9).map(\.area.part)).isSubset(of: wanted), "without \(off.isEmpty ? "nothing" : off.sorted().joined(separator: " and ")): \(parts)")
     }
     settings.practiceWithout = ["passages"]
-    var clock = Date.now
+    var now = Date.now
     let practice = Practice([.passages: course], statistics, settings)
-    practice.now = { clock }
+    practice.now = { now }
     practice.start()
     check(practice.block?.part == id && practice.block?.title == "Technique: Bars 6 to 8 of Sonatina", "its card: \(practice.block?.title ?? "none")")
     practice.begin(started: true)
-    for _ in 0..<30 { practice.practise(); clock += 2 }
+    for _ in 0..<30 { practice.practise(); now += 2 }
     practice.rest()
-    check(statistics.today(.technique, now: clock) > 50 && statistics.today(.passages, now: clock) == 0, "its minutes: Technique \(Int(statistics.today(.technique, now: clock))) s, Pieces \(Int(statistics.today(.passages, now: clock))) s")
+    check(statistics.today(.technique, now: now) > 50 && statistics.today(.passages, now: now) == 0, "its minutes: Technique \(Int(statistics.today(.technique, now: now))) s, Pieces \(Int(statistics.today(.passages, now: now))) s")
     practice.leaveOut()
     check(practice.without == [.technique], "not today: \(practice.without.map(\.rawValue))")
     UserDefaults.standard.removeObject(forKey: "notToday")
@@ -153,8 +153,8 @@ let lines = try String(contentsOfFile: CommandLine.arguments[2], encoding: .utf8
 var (pages, bars, alone, times) = (0, 0, 0, [Double]())
 for line in lines {
     guard let image = picture(line[1]) else { check(false, "no picture \(line[0])"); continue }
-    let scale = min(1, wide / Double(image.width)), start = Date(), found = PictureBars(scale < 1 ? scaled(image, scale) : image).scaled(by: 1 / scale)
-    times.append(Date().timeIntervalSince(start))
+    let scale = min(1, wide / Double(image.width)), start = clock(), found = PictureBars(scale < 1 ? scaled(image, scale) : image).scaled(by: 1 / scale)
+    times.append(Double(clock() - start) / Double(CLOCKS_PER_SEC))
     if ProcessInfo.processInfo.environment["LINES"] != nil, let ink = ScanInk(scale < 1 ? scaled(image, scale) : image) { print("       space \(ink.space), staves \(ink.staves.map { "\(Int($0.left)) to \(Int($0.right)) at \(Int($0.middle))" })") }
     if CommandLine.arguments.count > 3 { draw(found, on: image, to: CommandLine.arguments[3] + "/" + line[0] + ".png") }
     // Any place in a bar is that bar, and each bar lies on the picture.
@@ -171,6 +171,26 @@ for line in lines {
         let spots = sheet.bars[bar].voices.flatMap { $0.events.compactMap(\.spot) }.filter { $0.y > 0 }, places = Dictionary(grouping: spots.compactMap(found.bar)) { $0 }
         guard let best = places.max(by: { $0.value.count < $1.value.count }), 2 * best.value.count > spots.count else { if !spots.isEmpty { astray += 1 }; continue }
         own[best.key, default: 0] += 1
+    }
+    // One line cut out of the page: written for the reader, or, when its reading is there, held against that of the whole page.
+    if let folder = ProcessInfo.processInfo.environment["CUTS"], !found.lines.isEmpty {
+        let line2 = min(2, found.lines.count - 1), first = found.lines[..<line2].reduce(0) { $0 + $1.bars.count }, chosen = first..<first + found.lines[line2].bars.count
+        let cut = found.cut(chosen, in: page.size), scale = min(1, 2600 / cut.width)
+        if let file = FileManager.default.contents(atPath: "\(folder)/\(line[0]).musicxml"), var part = try? Sheet(file: file) {
+            part.repairRhythm()
+            var whole = sheet
+            whole.repairRhythm()
+            let read = found.read(chosen, of: part, from: cut.origin, scale: scale), before = found.read(chosen, of: whole, from: .zero, scale: 1)
+            func keys(_ sheet: Sheet, _ bar: Int) -> [Int] { sheet.bars[bar].voices.flatMap { $0.events.flatMap { $0.pitches.map(\.key) } }.sorted() }
+            if let read, let before {
+                let alike = read.count == before.count ? zip(read, before).count { keys(part, $0) == keys(whole, $1) } : 0
+                print("       cut \(line[0]): \(read.count) of \(part.bars.count) bars, \(before.count) on the page, \(alike) with the same keys; metre \(part.time(at: read.lowerBound).beats)/\(part.time(at: read.lowerBound).unit), on the page \(whole.time(at: before.lowerBound).beats)/\(whole.time(at: before.lowerBound).unit); do not fit \(read.count { part.excess($0) != 0 || part.bars[$0].isRepaired }), on the page \(before.count { whole.excess($0) != 0 || whole.bars[$0].isRepaired }); signature \(part.sharps(at: read.lowerBound)), \(whole.sharps(at: before.lowerBound))")
+            } else { print("       cut \(line[0]): nothing read, \(part.bars.count) bars") }
+        } else if let own = image.cropping(to: cut) {
+            let out = CGImageDestinationCreateWithURL(URL(fileURLWithPath: "\(folder)/\(line[0]).png") as CFURL, UTType.png.identifier as CFString, 1, nil)!
+            CGImageDestinationAddImage(out, scaled(own, scale), nil)
+            CGImageDestinationFinalize(out)
+        }
     }
     let same = own.values.count { $0 == 1 }
     (pages, bars, alone) = (pages + 1, bars + sheet.bars.count, alone + same)

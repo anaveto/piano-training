@@ -150,6 +150,8 @@ final class SightReader {
     @ObservationIgnored private var tallies: [String: Tally] = [:]
 
     let course: Course
+    /// Under which training its errors are counted.
+    @ObservationIgnored private var home = Subject.keys
     /// The beat runs, and no note was missed since the last key: with nobody at the piano the time ends with the first one.
     var isAttended: Bool { phase == .playing && !isFree && passages.indices.contains(playing) && !passages[playing].isFree && !passages.prefix(playing + 1).suffix(2).contains { $0.wasMissed(after: touched) } }
     @ObservationIgnored private var touched = 0.0
@@ -206,7 +208,8 @@ final class SightReader {
         settled = (0, 0, 0)
         accuracy = nil
         tallies = [:]
-        statistics.begin(course.subject)
+        home = Area(subject: course.subject, part: part?.id ?? course.focus ?? "").home
+        statistics.begin(home)
         course.begin(SkillMap.shared.gaps(course.subject))
         shelf?.favour(course.gaps)
         (isFree, again, isSecond) = (part?.isFree == true || course.subject == .keys && !course.isPlacing && (settings.readsFree || course.readsFree) || course.subject == .technique && !settings.autoTechnique && settings.technique.isFree, nil, false)
@@ -1749,7 +1752,7 @@ final class SightReader {
     private func record() {
         var all = tallies
         for number in min(settled.passages, playing)...min(playing + 1, passages.count - 1) { count(number, in: &all) }
-        statistics.set(course.subject, all)
+        statistics.set(home, all)
     }
 
     /// Hands the beats up to a time to the player. Those before an exercise always sound.

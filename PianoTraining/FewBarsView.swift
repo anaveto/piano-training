@@ -427,7 +427,7 @@ struct OwnExercisesPages: ViewModifier {
 
     func body(content: Content) -> some View {
         content
-            .fullScreenCover(isPresented: $own.showsCamera) { Scanner { own.source = .picture($0) }.ignoresSafeArea() }
+            .fullScreenCover(isPresented: $own.showsCamera) { Scanner { (own.showsCamera, own.source) = (false, .picture($0)) }.ignoresSafeArea() }
             .fullScreenCover(item: $own.source) { source in FewBars(player: player, from: source) { keep($0, $1) } }
             .fullScreenCover(item: $own.changed, onDismiss: { course.adopt(settings) }) { SheetEditor(player: player, draft: $0) }
             .navigationDestination(isPresented: $own.plays) { SightReadingView(player, statistics, course, settings, waiting: settings.waitForPedal) }

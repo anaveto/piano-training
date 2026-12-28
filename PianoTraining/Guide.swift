@@ -363,6 +363,7 @@ extension Guide {
         case .technique:
             return Guide("Technique", "Exercises for the hands, through all keys, perfect before they get faster.", [
                 "What it is good for": "Even and controlled playing: scales, arpeggios, chords, octaves, leaps without looking, trills, loudness, voices and pedal.",
+                "From your music": "A few bars of a page in a photo, of a piece, or written by hand become an exercise of their own: first each hand, then both, then every key. No piece is added.",
                 "How it goes": climb + " When some keys fail, only they come on the next days, until they are past that tempo.",
                 "How fast": "The aim is even sixteenth notes at \(settings.technique.most / 4) beats a minute; less for chords, octaves and leaps.",
                 "The first time": new(.technique, settings),

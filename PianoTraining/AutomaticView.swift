@@ -96,7 +96,7 @@ private struct SessionView: View {
     }
 
     private func skip() {
-        guard let subject = practice.block?.subject else { return }
+        guard let subject = practice.block?.home else { return }
         let tallies = statistics.session(subject).values.reduce(Tally(), +)
         practice.finish(share: tallies.count == 0 ? nil : tallies.points / Double(tallies.count))
     }

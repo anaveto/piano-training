@@ -231,7 +231,8 @@ extension Subject {
         case .keys: return Int(item).map { MusicKey(rawValue: $0).name }
         case .chords:
             return Chord(id: item)?.symbol
-        case .technique: return Drill(item)?.name
+        // One that was made of the user's own music stands there with its name.
+        case .technique: return Drill(item)?.name ?? (item.contains(" ") ? item : nil)
         case .harmony: return Harmony.name(item)
         case .solo: return Solo.name(item)
         case .leads: return Leads.name(item)
