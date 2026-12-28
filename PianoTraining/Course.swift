@@ -1039,7 +1039,8 @@ extension Course {
         let own = settings.shifted, chosen = Shift.used(own.heardKeys)
         guard !isAutomatic || own.limited, !own.far.isEmpty || !chosen.isEmpty else { return nil }
         let usual = kind == .familiar || kind.isWhole ? Shift.tune(item).map { [heard($0, item, kind)] } : nil
-        let tries: [(heard: [MusicKey], far: Set<Int>)] = chosen.isEmpty ? [(usual ?? keys, own.far), ((0..<30).map(MusicKey.init), own.far)] : [(chosen, own.far), (chosen, [])]
+        let none: Set<Int> = [], every: [MusicKey] = (0..<30).map { MusicKey(rawValue: $0) }
+        let tries: [(heard: [MusicKey], far: Set<Int>)] = chosen.isEmpty ? [(usual ?? keys, own.far), (every, own.far)] : [(chosen, own.far), (chosen, none)]
         return tries.lazy.map { Shift.pairs($0.heard, keys, $0.far) }.first { !$0.isEmpty }
     }
 

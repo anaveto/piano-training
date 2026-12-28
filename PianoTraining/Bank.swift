@@ -282,8 +282,8 @@ struct Piece {
     /// How many quarter notes a beat of such a metre has.
     static func quarters(_ beats: Int, _ unit: Int) -> Double { isCompound(beats, unit) ? 12 / Double(unit) : 1 }
     /// In quarter notes where its bars have beats of several lengths.
-    func tempo(_ quarters: Int) -> String { pulse.tempo(quarters) }
-    var pulse: Metre { Set(counted.map(\.metre.quarters)).count > 1 ? Metre([4], 4) : metre }
+    func tempo(_ quarters: Int) -> String { countedAs.tempo(quarters) }
+    var countedAs: Metre { Set(counted.map(\.metre.quarters)).count > 1 ? Metre([4], 4) : metre }
     /// The bar in which a tick lies, from 0, and how that one is counted.
     func bar(at tick: Int) -> (number: Int, metre: Metre) {
         let number = max(0, min(begins.count - 2, begins.lastIndex { $0 <= tick } ?? 0))
