@@ -85,6 +85,13 @@ struct Climb: Codable, Equatable {
         if !walls.isEmpty { begin(push) } else if let last = keys.compactMap(found).min() { tempo = begins(last, push) }
     }
 
+    /// For the log, as it begins.
+    var account: String {
+        func list(_ all: [Int: Int]) -> String { all.sorted { $0.key < $1.key }.map { "\($0.key) at \($0.value)" }.joined(separator: " ") }
+        return (["at \(tempo) of \(most == 400 ? "any" : "\(most)") in \(keys.count) keys"] + [tries.map { "new, \($0) tries" }, before.isEmpty ? nil : "clean before: " + list(before), limits?.isEmpty != false ? nil : "mistakes before: " + list(limits!),
+                                                                                                  walls.isEmpty ? nil : "walls: " + list(walls), clean.map { "goes on, clean today at \($0)" }].compactMap { $0 }).joined(separator: "; ")
+    }
+
     /// The limit of a key on the day before; one that is past it by now counts by what was clean.
     private func found(_ key: Int) -> Int? { [limits?[key], before[key]].compactMap { $0 }.max() }
     private func begins(_ limit: Int, _ push: Push) -> Int { min(most, max(Self.slowest, Int((Double(limit * push.begins) / 100).rounded()))) }
@@ -284,7 +291,12 @@ final class Speeds {
     /// An exercise of the automatic mode, over the days: at which tempo all its keys were clean after each of its last turns, whether it is
     /// done, and when it comes back. `atGoal`: on how many days it was clean in all keys at the tempo that is wanted.
     /// `opened`: the day from which it makes room for others. `count`: how many turns it had in all.
-    struct Record: Codable, Equatable { var turns: [Int] = [], isDone = false, due = 0, gap = 0, atGoal: Int? = nil, opened: Int? = nil, count: Int? = nil }
+    struct Record: Codable, Equatable {
+        var turns: [Int] = [], isDone = false, due = 0, gap = 0, atGoal: Int? = nil, opened: Int? = nil, count: Int? = nil
+
+        /// For the log.
+        func account(_ today: Int) -> String { "\(isDone ? "done" : gap > 0 ? "stuck" : "on its way"), \(count ?? 0) turns, \(atGoal ?? 0) days at its goal, the last tempos \(turns), again in \(due - today) days" }
+    }
 
     /// The checks set one that is not kept.
     static var shared = Speeds()
@@ -364,7 +376,7 @@ final class Speeds {
         record.count = before + 1
         record.due = today() + max(1, record.gap)
         records[id] = record
-        if isKept { UserDefaults.standard.set(try? JSONEncoder().encode(records), forKey: "records") }
+        if isKept { Kept.set(records, "records") }
     }
 
     /// The check-up passed it at this tempo. It was not played there: the first mistake up to it is no slip.
@@ -372,7 +384,7 @@ final class Speeds {
         for key in keys where last["\(id):\(key)"] == nil { last["\(id):\(key)"] = Last(tempo: tempo, day: 0, isOver: false, slips: Array(repeating: tempo, count: push.slips - 1)) }
         records[id] = Record(due: due, opened: today())
         keepRecords()
-        if isKept { UserDefaults.standard.set(try? JSONEncoder().encode(last), forKey: "lastSpeeds") }
+        if isKept { Kept.set(last, "lastSpeeds") }
     }
 
     // MARK: A smaller part
@@ -380,7 +392,7 @@ final class Speeds {
     func note(_ places: [(place: Int, hand: Int)], of id: String, _ key: Int) {
         guard !places.isEmpty else { return }
         spots["\(id):\(key)"] = ((spots["\(id):\(key)"] ?? []) + places.map { [$0.place, $0.hand] }).suffix(30)
-        if isKept { UserDefaults.standard.set(try? JSONEncoder().encode(spots), forKey: "spots") }
+        if isKept { Kept.set(spots, "spots") }
     }
 
     /// Where it goes wrong most, in this key or in all of them, with the notes beside it; and in which hand, if nearly always in the same.
@@ -415,10 +427,10 @@ final class Speeds {
         records[id] = own
         keepRecords()
         guard isKept else { return }
-        for (value, key) in [(try? JSONEncoder().encode(last), "lastSpeeds"), (try? JSONEncoder().encode(climbs), "climbs"), (try? JSONEncoder().encode(walls), "walls"), (try? JSONEncoder().encode(spots), "spots")] { UserDefaults.standard.set(value, forKey: key) }
+        Kept.set(last, "lastSpeeds"); Kept.set(climbs, "climbs"); Kept.set(walls, "walls"); Kept.set(spots, "spots")
     }
 
-    private func keepRecords() { if isKept { UserDefaults.standard.set(try? JSONEncoder().encode(records), forKey: "records") } }
+    private func keepRecords() { if isKept { Kept.set(records, "records") } }
 
     /// What was deleted begins from the start if it comes again. `gone`: asked of the name of the exercise, without a key.
     func forget(_ gone: (String) -> Bool) {
@@ -427,8 +439,7 @@ final class Speeds {
         (best, last) = (best.filter { !gone(name(own($0.key))) }, last.filter { !gone(name(own($0.key))) })
         (climbs, walls, records) = (climbs.filter { !gone(name($0.key)) }, walls.filter { !gone(name($0.key)) }, records.filter { !gone(name($0.key)) })
         guard isKept else { return }
-        func save(_ value: some Encodable, _ key: String) { UserDefaults.standard.set(try? JSONEncoder().encode(value), forKey: key) }
-        save(best, "speeds"); save(last, "lastSpeeds"); save(climbs, "climbs"); save(walls, "walls"); save(records, "records")
+        Kept.set(best, "speeds"); Kept.set(last, "lastSpeeds"); Kept.set(climbs, "climbs"); Kept.set(walls, "walls"); Kept.set(records, "records")
     }
 
     /// Keeps where it stands. `clean`: the key and the tempo that were clean just now; whether that was never so fast before.
@@ -448,10 +459,10 @@ final class Speeds {
             isBest = true
         }
         if isKept {
-            UserDefaults.standard.set(try? JSONEncoder().encode(climbs), forKey: "climbs")
-            UserDefaults.standard.set(try? JSONEncoder().encode(last), forKey: "lastSpeeds")
-            UserDefaults.standard.set(try? JSONEncoder().encode(walls), forKey: "walls")
-            if isBest { UserDefaults.standard.set(try? JSONEncoder().encode(best), forKey: "speeds") }
+            Kept.set(climbs, "climbs")
+            Kept.set(last, "lastSpeeds")
+            Kept.set(walls, "walls")
+            if isBest { Kept.set(best, "speeds") }
         }
         return isBest
     }

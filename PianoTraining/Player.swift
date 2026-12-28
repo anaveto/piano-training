@@ -192,7 +192,10 @@ final class Player {
     /// Plays a piece, its times in seconds, and says when it began by the host clock: at once, or at a time that is given. `follows`: what sounds goes on to its end.
     @discardableResult func perform(_ notes: [Sheet.Sounding], at time: Double? = nil, follows: Bool = false) throws -> Double {
         if !follows { stop() }
-        guard let last = notes.map(\.off).max() else { return 0 }
+        guard let last = notes.map(\.off).max() else {
+            log.notice("the app plays nothing: no notes")
+            return 0
+        }
         let now = AVAudioTime.seconds(forHostTime: mach_absolute_time()), late = onKeyboard ? 0 : AVAudioSession.sharedInstance().outputLatency
         let begin = time.map { max(0.02, $0 - now - late) } ?? 0.15
         // The same key again needs a moment between; the singer's is another one.
@@ -282,7 +285,8 @@ final class Player {
     /// Headphones play late, Bluetooth ones by 0.1 to 0.2 s: the beat goes out that much earlier.
     private func tick(at time: Double, _ beat: Int, strong: Bool, between: Bool) {
         #if !targetEnvironment(simulator)
-        let start = time - AVAudioSession.sharedInstance().outputLatency
+        let start = time - AVAudioSession.sharedInstance().outputLatency, late = AVAudioTime.seconds(forHostTime: mach_absolute_time()) - start
+        if late > 0 { log.notice("a beat comes \(Int(1000 * late)) ms late") }
         clicker.scheduleBuffer(ticks[between ? 2 : beat % 2][strong ? 0 : 1], at: AVAudioTime(hostTime: AVAudioTime.hostTime(forSeconds: start)))
         #endif
     }
@@ -349,10 +353,15 @@ final class Player {
         #if !targetEnvironment(simulator) // The simulator plays on the Mac's speakers.
         guard !engine.isRunning else { return }
         let session = AVAudioSession.sharedInstance()
-        try session.setCategory(.playback)
-        try session.setPreferredIOBufferDuration(0.005)
-        try session.setActive(true)
-        try engine.start()
+        do {
+            try session.setCategory(.playback)
+            try session.setPreferredIOBufferDuration(0.005)
+            try session.setActive(true)
+            try engine.start()
+        } catch {
+            tell("does not begin")
+            throw error
+        }
         log.notice("engine on \(session.currentRoute.outputs.map { "\($0.portType.rawValue) \($0.portName)" }, privacy: .public) latency=\(session.outputLatency) buffer=\(session.ioBufferDuration)")
         #endif
     }

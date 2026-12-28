@@ -159,7 +159,12 @@ struct SoloStage: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .task(id: "\(exercise.key.rawValue) \(exercise.motif?.steps ?? []) \(exercise.motif?.beats ?? []) \(exercise.line.map(\.key)) \(exercise.line.map(\.on))") {
                 guard let sheet = exercise.written else { return plate = nil }
-                plate = await Task.detached(priority: .userInitiated) { try? Plate(sheet) }.value
+                plate = await Task.detached(priority: .userInitiated) { () -> Plate? in
+                do { return try Plate(sheet) } catch {
+                    log.error("not drawn: \(sheet.title), \(sheet.bars.count) bars: \(error)")
+                    return nil
+                }
+            }.value
             }
         }
     }

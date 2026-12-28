@@ -98,7 +98,10 @@ final class Asker {
             struck = now
             self.down.insert(note)
         } else { self.down.remove(note) }
-        guard phase == .answering, question != nil, attempt != nil else { return }
+        guard phase == .answering, question != nil, attempt != nil else {
+            if down { log.notice("no effect \(note): \(self.course.subject.rawValue, privacy: .public) is \("\(self.phase)", privacy: .public)") }
+            return
+        }
         // A key goes up: the chord was meant as it stood.
         if !down, let pending, pending.verdict == .complete, !pending.rest, attempt?.isNew(note) != false { goOn() }
         guard phase == .answering, attempt != nil else { return }
@@ -158,6 +161,7 @@ final class Asker {
         drop()
         guard let question, let attempt else { return }
         if searches {
+            log.notice("quiz \(question.item, privacy: .public) not it: \(attempt.played, privacy: .public), another try")
             let next = attempt.again(down)
             (self.attempt, incorrect, isTurned, done) = (next, next.played.isEmpty, turned, next.done)
             return
@@ -244,10 +248,13 @@ final class Asker {
         var item = ""
         if automatic { item = course.next(not: question?.item) } else {
             if deck.isEmpty { deck = own.list.shuffled() }
-            guard !deck.isEmpty else { return question = nil }
+            guard !deck.isEmpty else {
+                log.notice("no question: nothing is chosen in \(self.course.subject.rawValue, privacy: .public)")
+                return question = nil
+            }
             item = deck.removeLast()
         }
-        guard let kind = Quiz.kind(item) else { return }
+        guard let kind = Quiz.kind(item) else { return log.error("no question: \(item, privacy: .public) is of no kind") }
         var keys = own.keys(for: item, all: automatic && !own.limited)
         if automatic {
             let few = keys.filter { abs($0.sharps) <= course.signs(for: item) }
@@ -266,6 +273,8 @@ final class Asker {
 
     private func put(_ question: Question, isCounted: Bool) async throws {
         log.notice("quiz \(question.item, privacy: .public) asked in \(question.key.name, privacy: .public)\(self.isNew ? " new" : "", privacy: .public)")
+        let isOpen = isNew || helps, given = question.given.map { $0.map(\.key) }, answer = question.answer.map { $0.map(\.key) }
+        log.notice("on the page: \(question.asks ?? "no words", privacy: .public), \(question.signature) signs, notes \(isOpen ? answer : given, privacy: .public)\(isOpen ? ", the answer, as \(self.isNew ? "it is new" : "help")" : "", privacy: .public); the answer is \(answer, privacy: .public)\(isCounted ? ", counted already" : "", privacy: .public)")
         begin()
         if course.subject == .theory { say(question, 0) } else {
             sound()

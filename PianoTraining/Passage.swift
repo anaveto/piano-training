@@ -817,6 +817,18 @@ final class Passage {
         return all
     }
 
+    /// For the log, when it is over: what it was judged by, and each note that is not green with its reason.
+    var account: String {
+        let all = reasons.sorted { $0.tick < $1.tick }, colors = dues.compactMap { marks[$0.notes[0]] }, options = settings.options
+        func count(_ mark: Mark) -> Int { colors.filter { $0 == mark }.count }
+        let rules = [!steps.isEmpty ? "no beat" : settings.judgeTiming ? "timing within \(settings.timing) ms" + (tapping.map { ", \($0.share) % of the way to the next note" } ?? "") : "timing not judged", settings.judgeLength ? nil : "length not judged",
+                     settings.judgeWrongKeys ? nil : "other keys not counted", options.rhythmOnly ? "any key" : nil, options.transposes ? "\(shift) half steps from the page" : nil].compactMap { $0 }
+        let faults = isClean ? ["clean"] : [next == nil ? nil : "not to its end", wrong == 0 ? nil : "\(wrong) wrong", count(.off) == 0 ? nil : "\(count(.off)) of \(dues.count) yellow, \(settings.strict.offs) % allowed",
+                                            expressed.right == expressed.count ? nil : "loudness and pedal \(expressed.right) of \(expressed.count)", evenly?.isClean == false ? "uneven: " + evenly!.problems.joined(separator: ", ") : nil].compactMap { $0 }
+        return "\(count(.right)) green, \(count(.off)) yellow, \(count(.wrong)) red of \(dues.count), \(extras.count) other keys; \(rules.joined(separator: ", ")); \(faults.joined(separator: ", "))"
+            + all.map { "; \($0.mark == .off ? "yellow" : "red") at \(Int($0.tick)) staff \($0.staff): \($0.info.joined(separator: ", "))" }.joined()
+    }
+
     private static let letters = "CDEFGAB".map(String.init)
     private static func seconds(_ seconds: Double) -> String { seconds.formatted(.number.precision(.fractionLength(0...2)).locale(Locale(identifier: "en"))) }
     /// The next shorter value that stands in the exercise, and how many seconds it lasts here.
@@ -940,6 +952,7 @@ final class Passage {
         func take(_ due: Int, _ step: Int, _ time: Double) {
             (dues[due].state, dues[due].after, dues[due].velocity) = (.done, 0, velocity)
             set(due, .right)
+            log.notice("hit \(self.dues[due].key) \(self.place(due), privacy: .public), no beat")
             if struck[step] == nil { struck[step] = time }
         }
         func goOn() { while step < steps.count, steps[step].allSatisfy({ dues[$0].state != .waiting }) { step += 1 } }
@@ -950,7 +963,7 @@ final class Passage {
         }
         let now = Double(waiting!), before = step > 0 ? Double(begin(dues[steps[step - 1][0]])) : now
         // Of a trill the keys beside the note, and grace notes.
-        if ornaments.contains(where: { abs($0.key - key) <= 2 && $0.on >= before * tick - 0.001 && $0.on <= now * tick + 0.001 }) || graces.contains(where: { $0.key == key && $0.on >= before * tick - 0.001 && $0.on <= now * tick + 0.001 }) { return }
+        if ornaments.contains(where: { abs($0.key - key) <= 2 && $0.on >= before * tick - 0.001 && $0.on <= now * tick + 0.001 }) || graces.contains(where: { $0.key == key && $0.on >= before * tick - 0.001 && $0.on <= now * tick + 0.001 }) { return pass(key, "an ornament or a grace note") }
         let from = lead.last?.step ?? step
         if let next = due(in: from + 1).map({ ($0, from + 1) }) ?? (lead.isEmpty ? nil : due(in: from).map { ($0, from) }) {
             lead.append((next.1, next.0, time))
@@ -960,6 +973,7 @@ final class Passage {
                     for due in steps[index] where dues[due].state == .waiting && !lead.contains(where: { $0.due == due }) {
                         dues[due].state = .missed
                         set(due, .wrong)
+                        log.notice("missed \(self.dues[due].key) \(self.place(due), privacy: .public): the music went on without it")
                     }
                 }
                 lead.forEach { take($0.due, $0.step, $0.time) }
@@ -968,6 +982,7 @@ final class Passage {
                 return goOn()
             }
         } else { lead = [] }
+        log.notice("wrong \(key) at \(Int(now)): \(self.steps[self.step].filter { self.dues[$0].state == .waiting }.map { self.dues[$0].key }, privacy: .public) are due\(self.lead.isEmpty ? "" : "; it is what comes after them", privacy: .public)")
         extras.append(Extra(key: key, staff: Double(key) >= border ? 0 : 1, tick: now, after: now, rest: nil))
     }
 
@@ -1025,39 +1040,40 @@ final class Passage {
                 set(other, mark)
             }
         }
-        log.notice("hit \(self.dues[due].key) \(Int(late * 1000)) ms")
+        log.notice("hit \(self.dues[due].key) \(Int(late * 1000)) ms \(self.place(due), privacy: .public), \(mark == .right ? "green" : "yellow", privacy: .public), \(!self.settings.judgeTiming || self.dues[due].rolled ? "any time" : "\(Int(self.dues[due].exact * 1000)) ms", privacy: .public) allowed")
         compare(due)
     }
 
     /// A press that no waiting note is for. The right key far too late is no further mistake: its note is red already.
     /// Nor is a key from before a break that is played once more.
     func pressWrong(_ key: Int, at time: Double) {
-        if tapping?.isHeard == true { return }
+        if tapping?.isHeard == true { return pass(key, "the app plays") }
         // A tone of the chord once more, in another octave, is no mistake.
-        if tapping?.isAnywhere == true, dues.contains(where: { isAnywhere($0) && ($0.key - key) % 12 == 0 && time > $0.on - reach && time < $0.off }) { return }
+        if tapping?.isAnywhere == true, dues.contains(where: { isAnywhere($0) && ($0.key - key) % 12 == 0 && time > $0.on - reach && time < $0.off }) { return pass(key, "a tone of the chord in another octave") }
         if let tensions = tapping?.tensions, !tensions.isEmpty {
             // Of the chord that sounds, or of the next one just before it.
             let now = written((time - start) / tick), next = written((time + reach - start) / tick)
-            if [now, next].contains(where: { at in tensions.last { Double($0.tick) <= max(0, at) }?.keys.contains(key % 12) == true }) { return }
+            if [now, next].contains(where: { at in tensions.last { Double($0.tick) <= max(0, at) }?.keys.contains(key % 12) == true }) { return pass(key, "a tension of the chord") }
         }
         if let due = dues.firstIndex(where: { $0.key == key && $0.state == .again && time < $0.off }) {
             dues[due].state = .passed
-            return
+            return pass(key, "played before the break")
         }
         if let due = dues.firstIndex(where: { $0.key == key && $0.state == .missed && time - $0.on < Double(beat) * tick }) {
             (dues[due].state, dues[due].came) = (.passed, time - dues[due].on)
-            log.notice("far too late \(key) \(Int((time - self.dues[due].on) * 1000)) ms")
+            log.notice("far too late \(key) \(Int((time - self.dues[due].on) * 1000)) ms \(self.place(due), privacy: .public)")
             return
         }
         // A key beside an ornamented note, or a grace note.
-        if ornaments.contains(where: { abs($0.key - key) <= 2 && time > $0.on - reach && time < $0.off + Double(settings.timing) / 1000 }) || graces.contains(where: { $0.key == key && abs(time - $0.on) < 2 * reach }) { return }
-        log.notice("wrong \(key)")
+        if ornaments.contains(where: { abs($0.key - key) <= 2 && time > $0.on - reach && time < $0.off + Double(settings.timing) / 1000 }) || graces.contains(where: { $0.key == key && abs(time - $0.on) < 2 * reach }) { return pass(key, "an ornament or a grace note") }
+        let near = dues.indices.filter { [.waiting, .missed].contains(dues[$0].state) }.min { abs(dues[$0].on - time) < abs(dues[$1].on - time) }
+        log.notice("wrong \(key) at \(Int(self.written((time - self.start) / self.tick)))\(near.map { "; the nearest open note is \(self.dues[$0].key) \(self.place($0)), \(Int((time - self.dues[$0].on) * 1000)) ms" } ?? "; no note is open", privacy: .public)\(self.settings.judgeWrongKeys && !self.settings.options.rhythmOnly ? "" : "; not counted", privacy: .public)")
         guard settings.judgeWrongKeys, !settings.options.rhythmOnly else { return }
         let staff = Double(key) >= border ? 0 : 1
         let rest = rests.indices.first {
             rests[$0].staff == staff && !rests[$0].done && time >= rests[$0].on && time < rests[$0].off - reach
         }
-        if let rest { fail(rest) }
+        if let rest { fail(rest, "\(key) pressed") }
         extras.append(Extra(key: key, staff: staff, tick: written((time - start) / tick), after: (time - start) / tick, rest: rest.map { rests[$0].note }))
     }
 
@@ -1079,6 +1095,7 @@ final class Passage {
         guard time - dues[due].pressed < dues[due].held.lowerBound else { return }
         (dues[due].isShort, dues[due].sounded) = (true, time - dues[due].pressed)
         if isByPedal { dues[due].pedal = .upEarly }
+        log.notice("too short \(self.dues[due].key) \(self.place(due), privacy: .public): \(isByPedal ? "the pedal came up" : "the key came up", privacy: .public) after \(Int(self.dues[due].sounded * 1000)) ms, \(Int(self.dues[due].held.lowerBound * 1000)) asked")
         if marks[dues[due].notes[0]] == .right { set(due, .off) }
     }
 
@@ -1112,14 +1129,14 @@ final class Passage {
             if due.state == .waiting, time > due.on + due.late {
                 dues[index].state = .missed
                 set(index, .wrong)
-                log.notice("missed \(due.key)")
+                log.notice("missed \(due.key) \(self.place(index), privacy: .public), waited \(Int(due.late * 1000)) ms")
             } else if due.state == .held, !due.isResting, !due.isLong, time > due.pressed + due.held.upperBound {
                 if marks[due.notes[0]] == .right { set(index, .off) }
                 dues[index].isLong = true
-                log.notice("held too long \(due.key)")
+                log.notice("held too long \(due.key) \(self.place(index), privacy: .public), \(Int(due.held.upperBound * 1000)) ms allowed")
             } else if due.isRinging, !due.isLong, let more = due.ringsFor, time > due.off + more {
                 dues[index].isLong = true
-                log.notice("held too long by the pedal \(due.key)")
+                log.notice("held too long by the pedal \(due.key) \(self.place(index), privacy: .public), \(Int(more * 1000)) ms past its end allowed")
                 // One mistake counts once: a rest that the pedal fills shows it, not the note before.
                 if let rest = rests.firstIndex(where: { $0.staff == due.staff && abs($0.on - due.off) < 0.001 && marks[$0.note] != .wrong }) {
                     (rests[rest].done, dues[index].isResting) = (true, true)
@@ -1135,7 +1152,7 @@ final class Passage {
             if !rest.checked, time > rest.on + rest.slack {
                 rests[index].checked = true
                 let held = dues.indices.filter { dues[$0].state == .held && dues[$0].staff == rest.staff && dues[$0].voices.contains(rest.voice) && dues[$0].off <= rest.on + 0.001 }
-                if !held.isEmpty { fail(index) }
+                if !held.isEmpty { fail(index, "\(held.map { dues[$0].key }) still down") }
                 // One mistake counts once: the rest is red, the note before it no longer yellow.
                 for due in held {
                     dues[due].isResting = true
@@ -1150,11 +1167,15 @@ final class Passage {
         }
     }
 
-    private func fail(_ rest: Int) {
+    private func fail(_ rest: Int, _ why: String) {
         rests[rest].done = true
         marks[rests[rest].note] = .wrong
-        log.notice("rest not kept")
+        log.notice("rest not kept at \(self.piece.notes[self.rests[rest].note].start) staff \(self.rests[rest].staff): \(why, privacy: .public)")
     }
+
+    private func place(_ due: Int) -> String { "at \(begin(dues[due])) staff \(dues[due].staff)" }
+
+    private func pass(_ key: Int, _ why: String) { log.notice("no mistake \(key): \(why, privacy: .public)") }
 
     private func set(_ due: Int, _ mark: Mark) { dues[due].notes.forEach { marks[$0] = mark } }
 }

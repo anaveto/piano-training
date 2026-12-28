@@ -62,7 +62,10 @@ final class Trainer {
         if settings != self.settings { kept = nil }
         self.settings = settings
         log.notice("notes starts")
-        guard settings.autoNotes || !settings.notes.isEmpty else { return stop() }
+        guard settings.autoNotes || !settings.notes.isEmpty else {
+            log.notice("no question: no note is chosen")
+            return stop()
+        }
         (isNew, isNamed) = (false, false)
         phase = .playing
         incorrect = false
@@ -95,7 +98,10 @@ final class Trainer {
     }
 
     func key(_ note: Int, _ down: Bool) {
-        guard down, phase == .answering else { return }
+        guard down, phase == .answering else {
+            if down { log.notice("no effect \(note): notes is \("\(self.phase)", privacy: .public)") }
+            return
+        }
         if played.isEmpty {
             // An answer need not wait for the replay of a question that was heard before.
             task?.cancel()
@@ -300,7 +306,10 @@ final class ChordTrainer {
         guard let chord, pressed else { return }
         if self.held.isEmpty {
             // Let go before it was complete.
-            if correct == nil, answer.isEmpty, fullest > 2 { wrong() }
+            if correct == nil, answer.isEmpty, fullest > 2 {
+                log.notice("chord \(self.symbol, privacy: .public) let go before it was complete, \(self.fullest) notes at the most")
+                wrong()
+            }
             (fullest, counted) = (0, false)
         }
         guard !held.isEmpty else { return }
@@ -373,7 +382,7 @@ final class ChordTrainer {
 
     /// Playing the notes that stand there is no answer.
     private func count(_ right: Bool) {
-        guard let item, help.isEmpty else { return }
+        guard let item, help.isEmpty else { return log.notice("not counted: the notes of the chord stood there") }
         // Only the first answer counts.
         let seconds = asked.map { now - $0 }, keys = held.subtracting(left).sorted()
         if let seconds {
@@ -435,6 +444,7 @@ final class ChordTrainer {
         left = held.filter { chord?.pitchClasses.contains($0 % 12) != true }
         asked = again?.isCounted == true ? nil : now
         log.notice("chord \(self.chord == nil ? "-" : self.symbol, privacy: .public) asked \(self.item ?? "", privacy: .public)")
+        if chord == nil { log.error("no chord to ask: \(self.settings.autoChords ? "chosen by the course" : self.settings.byFrequency ? "the \(self.settings.frequentCount) most frequent" : "\(self.settings.chords.count) kinds on \(self.settings.roots.count) roots", privacy: .public)") }
         guard isNew || newWriting != nil, settings.chordHelp, help.isEmpty else { return }
         task = Task {
             do {
