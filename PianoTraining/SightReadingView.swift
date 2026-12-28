@@ -298,7 +298,10 @@ struct SightReadingView: View {
             let ending = reader.ending(of: row)
             LineView(row: row, reader: reader, settings: settings, isEnd: ending != .goesOn)
                 .overlay(alignment: .trailing) { if ending == .goesOn { GoesOn() } }
-            if case .counted(let beats) = ending { CountOff(row: row, reader: reader, beats: beats) }
+            if case .counted(let beats) = ending {
+                CountOff(row: row, reader: reader, beats: beats)
+                    .overlay(alignment: .trailing) { if canHear(row.passage), isBare(row.passage) { HStack(spacing: 24) { again(row.passage) }.padding(.leading, 12).background(Color.paper) } }
+            }
         }
         .frame(width: width)
         .padding(.vertical, 10)
@@ -340,7 +343,7 @@ struct SightReadingView: View {
 
     /// What an exercise is; in a break also what plays it again.
     @ViewBuilder private func heading(_ passage: Passage) -> some View {
-        let canHear = reader.phase != .playing && reader.phase != .ready && passage.heard.count > 3
+        let canHear = canHear(passage) && !(isBare(passage) && reader.rows.last { $0.passage === passage }.flatMap(reader.ending) != .goesOn)
         if passage.caption != nil || passage.target != nil || canHear {
             // In one line where the words need no other line for it.
             ViewThatFits(in: .horizontal) {
@@ -356,6 +359,10 @@ struct SightReadingView: View {
             }
         }
     }
+
+    private func canHear(_ passage: Passage) -> Bool { reader.phase != .playing && reader.phase != .ready && passage.heard.count > 3 }
+    /// Nothing stands above it: what plays it again would push the music down there, and stands at the count-off after it.
+    private func isBare(_ passage: Passage) -> Bool { passage.caption == nil && passage.target == nil && !passage.isPractice }
 
     private func words(_ passage: Passage) -> some View {
         VStack(alignment: .leading, spacing: 4) {
