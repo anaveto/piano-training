@@ -179,3 +179,72 @@ extension Settings {
         if verdictIn.count == Subject.allCases.filter(\.hasVerdict).count { (verdictEverywhere, verdictIn) = (true, []) }
     }
 }
+
+/// An answer as it was played. It stands on the page for the player's own verdict; what was right in it shows when the app has said so.
+struct PlayedAnswer {
+    struct Note {
+        var written: Written
+        /// None: it was asked for, and not played.
+        var place: OwnVerdict.Place?
+        /// Nothing before the app's verdict.
+        var isRight: Bool?
+    }
+    private(set) var moments: [[Note]] = []
+    /// It was wrong, although no note in it was: some were missing.
+    private(set) var isIncomplete = false
+
+    init(_ played: [[Written]]) {
+        var number = 0
+        for (tick, notes) in played.enumerated() {
+            moments.append(notes.indices.map { Note(written: notes[$0], place: .init(note: number + $0, tick: tick)) })
+            number += notes.count
+        }
+    }
+
+    private var played: [Note] { moments.joined().filter { $0.place != nil } }
+    var mistakes: [OwnVerdict.Place] { played.filter { $0.isRight == false }.compactMap(\.place) }
+    func places(_ key: Int) -> [OwnVerdict.Place] { played.filter { $0.written.key == key }.compactMap(\.place) }
+
+    /// A moment beside the one that was asked for there; either may be missing. `wrong`: its wrong keys, or nothing where all of it was right.
+    typealias Pair = (played: Int?, asked: Int?, wrong: Set<Int>?)
+
+    /// Notes one after the other beside what was asked for, with the least mistakes: a note too many or too few does not make all after it wrong.
+    static func lineUp(_ keys: [Int], _ count: Int, isRight: (_ played: Int, _ asked: Int) -> Bool) -> (cost: Int, pairs: [Pair]) {
+        // The least mistakes for the first i keys and the first j notes.
+        var costs = (0...keys.count).map { i in (0...count).map { i + $0 } }
+        for i in keys.indices { for j in 0..<count { costs[i + 1][j + 1] = min(costs[i][j] + (isRight(i, j) ? 0 : 1), costs[i][j + 1] + 1, costs[i + 1][j] + 1) } }
+        var pairs: [Pair] = [], i = keys.count, j = count
+        while i > 0 || j > 0 {
+            if i > 0, j > 0, costs[i][j] == costs[i - 1][j - 1] + (isRight(i - 1, j - 1) ? 0 : 1) {
+                (i, j) = (i - 1, j - 1)
+                pairs.append((i, j, isRight(i, j) ? nil : [keys[i]]))
+            } else if i > 0, costs[i][j] == costs[i - 1][j] + 1 {
+                i -= 1
+                pairs.append((i, nil, [keys[i]]))
+            } else {
+                j -= 1
+                pairs.append((nil, j, []))
+            }
+        }
+        return (costs[keys.count][count], pairs.reversed())
+    }
+
+    /// The app's verdict. Where it was wrong, what was asked for stands behind it, if it is to be told.
+    mutating func judge(_ pairs: [Pair], _ answer: [[Written]], tells: Bool) {
+        let before = moments
+        moments = []
+        for (played, asked, wrong) in pairs {
+            let own = asked.map { answer[$0] } ?? []
+            if let played {
+                moments.append(before[played].map { note in
+                    let key = note.written.key, isRight = wrong?.contains(key) != true
+                    // What is right is written as the question writes it.
+                    let name = isRight ? own.first { ($0.key - key) % 12 == 0 } : nil
+                    return Note(written: name.map { Written(step: $0.step + (key - $0.key) / 12 * 7, alter: $0.alter) } ?? note.written, place: note.place, isRight: isRight)
+                })
+            }
+            if tells, wrong != nil, !own.isEmpty { moments.append(own.map { Note(written: $0) }) }
+        }
+        isIncomplete = mistakes.isEmpty && pairs.contains { $0.wrong != nil }
+    }
+}
