@@ -264,6 +264,8 @@ struct Question {
     var hearings = 1
     /// What stands below each moment once it is right, and what is said at the end.
     var names: [String] = [], says = ""
+    /// The extract that a phrase is from.
+    var source: String?
     /// Seconds from the beginning of all, and when the last sound begins.
     var sounds: [Sheet.Sounding] = []
     var last: Double { sounds.map(\.on).max() ?? 0 }
@@ -384,7 +386,9 @@ struct Question {
             guard let level = Int(rest) else { return nil }
             let all = Phrase.all(level, minor: key.isMinor)
             guard !all.isEmpty else { return nil }
-            take(all[(phrase ?? Int.random(in: 0..<all.count)) % all.count], beat, given: isGiven)
+            let own = all[(phrase ?? Int.random(in: 0..<all.count)) % all.count]
+            take(own, beat, given: isGiven)
+            source = own.source
         default: return nil
         }
         guard answer.joined().allSatisfy({ (21...108).contains($0.key) }), sounds.allSatisfy({ (21...108).contains($0.key) }) else { return nil }
@@ -396,9 +400,11 @@ struct Question {
         let octave = Int((Double(67 - tonic.key - middle) / 12).rounded()), root = Written(step: tonic.step + 7 * octave, alter: tonic.alter)
         answer = own.notes.map { [Self.above(root, $0.letters, $0.semitones)] }
         (given, isLine) = (isGiven ? [answer[0]] : [], true)
+        let swung = Swung(own.swing.map { [Piece.Swing(tick: 0, unit: $0.unit)] } ?? [], upbeat: own.swing?.from ?? 0, pace: beat / 480, times: own.notes.flatMap { [$0.start, $0.start + $0.length] })
+        func second(_ tick: Int) -> Double { (swung.sounds(Double(tick)) - swung.sounds(0)) / 480 * beat }
         sounds = zip(own.notes, answer).map { note, moment in
-            let at = Double(note.start) / 480 * beat
-            return Sheet.Sounding(key: moment[0].key, on: at, off: at + 0.95 * Double(note.length) / 480 * beat)
+            let at = second(note.start)
+            return Sheet.Sounding(key: moment[0].key, on: at, off: at + 0.95 * (second(note.start + note.length) - at))
         }
         says = own.title
     }
@@ -408,6 +414,10 @@ struct Question {
 struct Phrase {
     struct Note: Hashable { let letters: Int, semitones: Int, start: Int, length: Int }
     let title: String, isMinor: Bool, notes: [Note]
+    /// The notes that are swung, 8 or 16, and where a pair of them begins.
+    var swing: (unit: Int, from: Int)?
+    /// The extract of the tune.
+    var source: String?
 
     static let levels = 12
 
@@ -424,7 +434,7 @@ struct Phrase {
     private static let read: [[Phrase]] = {
         var all: [Phrase] = [], met: Set<[Note]> = []
         for tune in LeadBook.shared.tunes {
-            for extract in tune.extracts {
+            for (place, extract) in tune.extracts.enumerated() {
                 let own = MusicKey(rawValue: extract.sharps + (tune.minor ? 22 : 7)), tonic = Question.tonic(own, from: 60), whole = 1920 * extract.time[0] / extract.time[1]
                 var notes: [(note: Written, start: Int, end: Int)] = [], isHeld = false
                 for (index, bar) in extract.bars.enumerated() {
@@ -445,7 +455,7 @@ struct Phrase {
                         guard (3...18).contains(part.count), let first = part.first else { continue }
                         let phrase = Phrase(title: "“\(tune.title)”", isMinor: tune.minor, notes: part.map {
                             Note(letters: $0.note.step - tonic.step, semitones: $0.note.key - tonic.key, start: $0.start - first.start, length: min(960, $0.end - $0.start))
-                        })
+                        }, swing: Self.swing(extract.swing, at: first.start), source: "\(tune.id)/\(extract.number ?? place + 1)")
                         let keys = phrase.notes.map(\.semitones)
                         if Set(keys).count > 1, keys.max()! - keys.min()! <= 19, met.insert(phrase.notes).inserted { all.append(phrase) }
                     }
@@ -456,6 +466,12 @@ struct Phrase {
         let sorted = all.map { ($0.level, $0) }.sorted { $0.0 < $1.0 }.map(\.1)
         return (0..<levels).map { Array(sorted[sorted.count * $0 / levels..<sorted.count * ($0 + 1) / levels]) }
     }()
+
+    /// What holds at a tick, with the beginning of a pair from there.
+    static func swing(_ marks: [[Int]]?, at tick: Int) -> (unit: Int, from: Int)? {
+        guard let mark = marks?.last(where: { $0[0] <= tick }), mark[1] > 0 else { return nil }
+        return (mark[1], mark[0] - tick)
+    }
 
     /// The first level whose phrases are as hard as this one.
     static func step(_ level: Double) -> Int { (read.firstIndex { ($0.last?.level ?? 0) >= level } ?? levels - 1) + 1 }

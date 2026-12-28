@@ -133,7 +133,7 @@ for step in OthersStep.allCases {
                 if step == .band ? own.stage == 3 && own.solos.isEmpty : step == .goesOn ? own.covered.isEmpty : step == .trouble ? own.jumps.isEmpty : step == .turns ? own.leads.isEmpty || own.leads(at: 0) && own.leads(at: own.total - 1) && own.leads.count == 1 : false { fail("\(what): without what the step is about") }
                 if step == .entries, own.from < 0, own.notes.first!.on >= 0 { fail("\(what): nothing to count to") }
                 // The page has the notes that are judged.
-                let sheet = Set(own.sheet.sounding(tempo: 60).map { [Int((480 * $0.on).rounded()), $0.key] })
+                let sheet = Set(own.sheet.sounding(tempo: 60, .plain).map { [Int((480 * $0.on).rounded()), $0.key] })
                 let missing = own.moments.flatMap { moment in moment.keys.map { [moment.page, $0] } }.filter { !sheet.contains($0) }
                 if !missing.isEmpty { fail("\(what): \(missing.count) of the notes are not on the page: \(missing.prefix(3))") }
             }
@@ -188,7 +188,7 @@ for own in all[.trouble] ?? [] {
     var run = OthersRun(own)
     run.begin(at: 100)
     _ = run.due(100, until: .infinity)
-    for (tick, group) in Dictionary(grouping: own.sheet.sounding(tempo: 60).map { ((480 * $0.on).rounded(), $0.key) }, by: { $0.0 }).sorted(by: { $0.key < $1.key }) { group.forEach { run.press($0.1, 50, at: 100 + tick / 8 / own.tempo) } }
+    for (tick, group) in Dictionary(grouping: own.sheet.sounding(tempo: 60, .plain).map { ((480 * $0.on).rounded(), $0.key) }, by: { $0.0 }).sorted(by: { $0.key < $1.key }) { group.forEach { run.press($0.1, 50, at: 100 + tick / 8 / own.tempo) } }
     if run.result(volume: 60, latest: 1000).isGood { deaf += 1 }
 }
 ok(deaf == 0, "who plays the page on when the singer jumps is good \(deaf) times")

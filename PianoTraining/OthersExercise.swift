@@ -61,7 +61,7 @@ struct Timeline {
                 all.append((a.tick + long * x, (2 * x3 - 3 * x2 + 1) * a.time + (x3 - 2 * x2 + x) * long * ends[at] + (3 * x2 - 2 * x3) * b.time + (x3 - x2) * long * ends[at + 1]))
             }
         }
-        points = all + [lines.last!]
+        self.init(all + [lines.last!])
         let zero = self.time(0)
         points = points.map { ($0.tick, $0.time - zero) }
     }
@@ -118,7 +118,7 @@ struct OthersExercise {
 
     // MARK: From a piece
 
-    init?(_ step: OthersStep, _ stage: Int, _ piece: Duet, _ cut: Duet.Cut, _ music: (own: Sheet, other: Sheet), curves: [[Double]], turn: Int, tempo share: Double) {
+    init?(_ step: OthersStep, _ stage: Int, _ piece: DuetPiece, _ cut: DuetPiece.Cut, _ music: (own: Sheet, other: Sheet), curves: [[Double]], turn: Int, tempo share: Double) {
         let count = min(music.own.bars.count, music.other.bars.count), bars = cut.bars.clamped(to: 0..<count)
         guard bars.count > 1 else { return nil }
         // Bars that the partner has before the user comes in stand before the page.

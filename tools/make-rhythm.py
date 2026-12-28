@@ -6,7 +6,7 @@
   make-rhythm.py find SOURCES.json OUT.json         the bars of whole pieces that have seven to a beat, a hand with 5 to 11 notes against the other one, or another metre than the
                                                     bar before: sources for tools/sight-reading/make-extracts.py, which leaves out by its own rules what cannot be cut
 Counted by work/learning-paths/counts/rhythm.py, without hymns and music for four voices. The file: JSON, LZMA. {"triplets": [...], "3v2": [...]}, each entry [extract id, level 1 to 10,
-hands that have it (1 right, 2 left), plain, signature (sharps, or flats below 0), notes of one hand in a beat at most, what is counted, in ticks, or 0 for the usual, changes of the tempo]: plain is 1 when nothing
+hands that have it (1 right, 2 left), plain, signature (sharps, or flats below 0), notes of one hand in a beat at most, 240 where eighths are counted and not what the metre says, else 0, changes of the tempo]: plain is 1 when nothing
 stands beside it that occurs less often; the changes are [[tick, "rit.", "accel." or "a tempo"], ..., [ticks of the extract]], only for the changes of tempo.
 A ratio is named by the right hand first. At most 30 for each thing, step of difficulty and plain or not, from as many pieces and styles as there are."""
 import sys, json, lzma, collections, os, random, re
@@ -45,8 +45,8 @@ def count(part, parts, out):
                 for h in hs: h['swing' + word] = h.get('eighths', 0); h['swingoff' + word] = h.get('offbeats', 0) + h.get('syncopes', 0)
             if len({b[2:] for b in bars}) > 1:
                 for h in hs: h['changing'] = 2
-            # 9/8 as 2+2+2+3 is counted in eighths, also where a bar of three beats ends it; so are quarters and eighths in turns.
-            pulse = 240 if len(twos) > 1 or len({b[3] for b in bars}) > 1 else 0
+            # 9/8 as 2+2+2+3 is counted in eighths, also where a bar of three beats ends it.
+            pulse = 240 if len(twos) > 1 else 0
             if len(twos) > 1:
                 for h in hs:
                     for k in ('compound', 'compoundrests', 'compound16', 'siciliano', 'duplets'): h.pop(k, 0)

@@ -5,12 +5,16 @@ import Foundation
 struct Sheet: Codable, Equatable {
     /// One key, in seconds.
     /// `velocity`: nothing where it is as loud as all that the app plays.
-    /// `isSung`: the singer's, by a voice.
-    struct Sounding { let key: Int, on: Double, off: Double; var velocity: Int?, isSung = false }
+    /// `isSung`: the singer's, by a voice. `isDrum`: of the drums, by its key in General MIDI.
+    struct Sounding { let key: Int, on: Double, off: Double; var velocity: Int?, isSung = false, isDrum = false }
 
     /// `step`: letters from C0, 7 to an octave. `isTied`: held into the next note. `isAcross`: on the other hand's staff.
     struct Pitch: Codable, Hashable {
         var step: Int, alter = 0, isTied = false, isAcross = false
+        /// As it stands beside the note: "3", or "4-5" where the finger changes.
+        var finger: String?
+        /// A sharp, flat or natural sign that is there though the key gives it already, or a reminder that is not to be there; nothing for the usual rule.
+        var sign: Bool?
         var key: Int {
             let octave = step >= 0 ? step / 7 : (step - 6) / 7
             return 12 * (octave + 1) + [0, 2, 4, 5, 7, 9, 11][step - 7 * octave] + alter
@@ -40,12 +44,19 @@ struct Sheet: Codable, Equatable {
         /// Time in which the voice is silent and nothing is written.
         var gap: Int?
         var isGrace = false
-        /// Staccato, accent, tenuto, trill-mark ... by their names in MusicXML.
+        /// Staccato, accent, tenuto, trill-mark ... by their names in MusicXML. Besides them "slash" and "long" for the two kinds of grace notes, "arpeggiate-down",
+        /// "tremolo-3" with its strokes, and up to the next note "tremolo-to-3", "glissando" and "slide".
         var marks: Set<String> = []
+        /// Slurs of music that the app writes itself: each ends in the voice in which it begins, the last one first.
         var slurBegins = 0, slurEnds = 0
+        /// Those of a page: both ends have the slur's number, whatever lies between (SheetSigns.swift).
+        var slurs: [SlurEnd]?
+        /// Under one beam with the note before it, or not; nothing for the usual groups.
+        var beam: Bool?
         /// Where a picture showed it.
         var spot: CGPoint?
     }
+    struct SlurEnd: Codable, Equatable { var id: Int, begins: Bool }
     struct Voice: Codable, Equatable { var staff: Int, events: [Event] = [] }
     struct Clef: Codable, Equatable {
         var staff: Int, tick = 0, sign = "G", line = 2
@@ -57,36 +68,39 @@ struct Sheet: Codable, Equatable {
         var beats = 4, unit = 4
         /// How the beams group its beats: 2, 2 and 3 of 7/8.
         var groups: [Int]?
+        /// How it is counted, where the page says so or the whole piece shows it.
+        var counted: Metre?
         var ticks: Int { beats * 1920 / unit }
+        /// 4/4 that is counted in halves shows it.
+        var sign: [String: String] { counted.map { $0 == Metre(beats, unit).halved && $0 != Metre(beats, unit) } == true ? ["symbol": "cut"] : [:] }
     }
-    /// Dynamics by their name, a hairpin ("crescendo", "diminuendo", "stop" with its number) or the pedal ("pedal start", "pedal stop", "pedal change").
+    /// Dynamics by their name, a hairpin ("crescendo", "diminuendo", "stop" with its number) or the pedal ("pedal start", "pedal stop", "pedal change"); with a text
+    /// "words", "tempo", "metronome", "rehearsal", "harmony", "jump" and "movement", the name of a part of the work; "segno" and "coda" (SheetSigns.swift).
     struct Sign: Codable, Equatable {
         var name: String, number = 1, staff: Int, tick: Int
-        /// What a sign of MusicXML is here.
-        static func names(_ kind: Node) -> [String] {
-            let type = kind.attributes["type"] ?? ""
-            switch kind.name {
-            case "dynamics": return kind.children.map(\.name).filter { Piece.Sign.levels[$0] != nil }
-            case "wedge" where ["crescendo", "diminuendo", "stop"].contains(type): return [type]
-            case "pedal" where ["start", "stop", "change"].contains(type): return ["pedal " + type]
-            default: return []
-            }
-        }
+        var text: String?, isAbove: Bool?
         var isHairpin: Bool { ["crescendo", "diminuendo", "stop"].contains(name) }
-        var node: Node {
-            let kind = isHairpin ? Node("wedge", ["type": name, "number": "\(number)"]) : name.hasPrefix("pedal ") ? Node("pedal", ["type": String(name.dropFirst(6)), "line": "no", "sign": "yes"]) : Node("dynamics", [:], [Node(name)])
-            return Node("direction", ["placement": "below"], [Node("direction-type", [:], [kind]), Node("staff", text: "\(staff + 1)")])
-        }
     }
+    /// An octave line within a bar: its notes sound so many octaves higher than they stand. `to`: nothing where it goes on to the end of the bar.
+    struct Octaves: Codable, Equatable { var staff: Int, from = 0, to: Int?, up: Int }
     struct Bar: Codable, Equatable {
         var voices: [Voice] = [Voice(staff: 0, events: [Event(length: Length(type: 0))]), Voice(staff: 1, events: [Event(length: Length(type: 0))])]
         /// What changes in it.
         var clefs: [Clef] = [], time: Time?, sharps: Int?
         /// The reading of the picture did not fit into the bar, and was changed until it did.
         var isRepaired = false
+        /// What was changed, in words.
+        var repair: String?
         /// An upbeat, or a bar that is shorter or longer than its metre.
         var ticks: Int?
         var signs: [Sign]?
+        var octaves: [Octaves]?
+        /// A repeat begins with it, or ends with it and is played so many times; it belongs to the first or second ending; its bar line, by the name in MusicXML.
+        var opens: Bool?, closes: Int?, ending: String?, edge: String?
+        /// Its keys and their lengths, without the signs.
+        var notes: [[String]] { voices.map { $0.events.map { "\($0.pitches.map(\.key).sorted()) \($0.length) \($0.isGrace) \($0.gap ?? 0)" } } }
+        /// Nothing but rests stands in it.
+        var isBare: Bool { voices.allSatisfy { $0.events.allSatisfy(\.pitches.isEmpty) } && [signs?.isEmpty, octaves?.isEmpty].allSatisfy { $0 != false } && opens != true && closes == nil && ending == nil && edge == nil }
         /// The page asks for swing from here on: 8 for eighths, 16 for sixteenths, 0 for straight ones.
         var swing: Int?
     }
@@ -106,6 +120,30 @@ struct Sheet: Codable, Equatable {
 
     func sharps(at bar: Int) -> Int { bars[...bar].last { $0.sharps != nil }?.sharps ?? 0 }
     func time(at bar: Int) -> Time { bars[...bar].last { $0.time != nil }?.time ?? Time() }
+    /// How each bar is counted: as the page says, else as the notes of all bars in this metre lie.
+    var metres: [Metre] {
+        var times: [Time] = [], notes: [[Range<Int>]] = [], own: [Int] = []
+        for (number, bar) in bars.enumerated() {
+            if let time = bar.time ?? (number == 0 ? Time() : nil), time != own.last.map({ times[$0] }) {
+                if let old = times.firstIndex(of: time) { own.append(old) } else {
+                    own.append(times.count)
+                    times.append(time)
+                    notes.append([])
+                }
+            } else { own.append(own.last!) }
+            // An upbeat is the end of a bar; others that are not whole say nothing.
+            let whole = times[own[number]].ticks, ticks = ticks(of: number), into = whole - ticks
+            guard into == 0 || number == 0 && into > 0 else { continue }
+            for voice in bar.voices {
+                let starts = Self.starts(voice.events, bar: ticks)
+                for (index, event) in voice.events.enumerated() where !event.isGrace && starts[index] < starts[index + 1] && (!event.pitches.isEmpty || starts[index + 1] - starts[index] < whole) {
+                    notes[own[number]] += Array(repeating: into + starts[index]..<into + starts[index + 1], count: max(1, event.pitches.count))
+                }
+            }
+        }
+        let all = zip(times, notes).map { time, notes in time.counted ?? time.groups.map { Metre($0, time.unit) } ?? Metre(time.beats, time.unit, notes: notes) }
+        return own.map { all[$0] }
+    }
     func ticks(of bar: Int) -> Int { bars[bar].ticks ?? time(at: bar).ticks }
     /// The tick at which each bar begins, and the end of the last one.
     var begins: [Int] { bars.indices.reduce(into: [0]) { $0.append($0.last! + ticks(of: $1)) } }
@@ -185,6 +223,13 @@ struct Sheet: Codable, Equatable {
         // Only where the keyboard ends does it go farther, the other way.
         if outside(shift) >= 1_000_000, let other = [up, up - 12].first(where: { outside($0) < 1_000_000 }) { shift = other }
         if outside(shift) >= 1_000_000 { throw Unfit("off the keyboard") }
+        var out = moved(by: steps, shift)
+        if out.bars[0].sharps == nil { out.bars[0].sharps = sharps }
+        return out
+    }
+
+    /// So many sharps more or flats fewer, and so many half steps up.
+    func moved(by steps: Int, _ shift: Int) -> Sheet {
         var out = self, far = steps
         for bar in out.bars.indices {
             // Where the key changes, the new one may be nearer the other way round: with four flats for eight sharps its notes are written with flats, too.
@@ -194,6 +239,7 @@ struct Sheet: Codable, Equatable {
                 while own + far < -7 { far += 12 }
                 out.bars[bar].sharps = own + far
             }
+            for sign in out.bars[bar].signs?.indices ?? 0..<0 where out.bars[bar].signs![sign].name == "harmony" { out.bars[bar].signs![sign].text = out.bars[bar].signs![sign].text.map { Self.moved(harmony: $0, by: far) } }
             for voice in out.bars[bar].voices.indices {
                 for event in out.bars[bar].voices[voice].events.indices {
                     let own = out.bars[bar].voices[voice].events[event]
@@ -202,7 +248,6 @@ struct Sheet: Codable, Equatable {
                 }
             }
         }
-        if out.bars[0].sharps == nil { out.bars[0].sharps = sharps }
         return out
     }
 
@@ -219,8 +264,14 @@ struct Sheet: Codable, Equatable {
         out.bars = Array(bars[range])
         out.bars[0].sharps = sharps(at: range.lowerBound)
         out.bars[0].time = time(at: range.lowerBound)
+        for (bar, metre) in zip(out.bars.indices, metres[range]) {
+            if let time = out.bars[bar].time, time.groups == nil, metre != Metre(time.beats, time.unit) { out.bars[bar].time!.counted = metre }
+        }
         out.bars[0].swing = swing(at: range.lowerBound)
         for staff in 0...1 where !out.bars[0].clefs.contains(where: { $0.staff == staff && $0.tick == 0 }) { out.bars[0].clefs.insert(clef(staff, at: range.lowerBound), at: 0) }
+        // A slur over the edge begins or ends with the passage.
+        let slurs = slurs(in: range)
+        if !slurs.isEmpty || out.bars.contains(where: \.hasSlurs) { out.set(slurs: slurs.map { own in Slur(from: own.from.moved(-range.lowerBound), to: own.to.moved(-range.lowerBound)) }) }
         guard after, range.upperBound < bars.count, sharps(at: range.upperBound) == sharps(at: range.upperBound - 1), time(at: range.upperBound) == time(at: range.upperBound - 1) else { return out }
         // What sounds on the first beat after it, as one chord for each hand that has a note there, in a bar of one beat.
         let metre = time(at: range.upperBound), beat = metre.unit >= 8 && metre.beats > 3 && metre.beats % 3 == 0 ? 3 * 1920 / metre.unit : 1920 / metre.unit
@@ -241,7 +292,7 @@ struct Sheet: Codable, Equatable {
 }
 
 extension Sheet.Pitch {
-    /// Along the line of fifths, which keeps letter and sign right, and by semitones.
+    /// Along the line of fifths, which keeps letter and sign right, and by semitones. Its finger is one of the own key alone.
     func moved(by steps: Int, _ shift: Int) -> Sheet.Pitch {
         let new = Music.along(Music.letters[step % 7], alter, steps), letter = Music.letters.firstIndex(of: new.step)!
         let octave = (key + shift - new.alter - [0, 2, 4, 5, 7, 9, 11][letter]) / 12 - 1
@@ -263,7 +314,6 @@ extension Sheet.Length {
 
 extension Sheet {
     private static let types = ["breve": 1, "whole": 1, "half": 2, "quarter": 4, "eighth": 8, "16th": 16, "32nd": 32, "64th": 64, "128th": 128]
-    private static let known: Set = ["staccato", "staccatissimo", "accent", "strong-accent", "tenuto", "trill-mark", "mordent", "inverted-mordent", "turn", "inverted-turn", "arpeggiate", "fermata"]
 
     /// A file as it is, or packed (.mxl).
     init(file data: Data) throws {
@@ -288,12 +338,15 @@ extension Sheet {
         guard !parts.isEmpty else { throw Unfit("no part") }
         let count = parts.map { $0.all("measure").count }.max()!
         bars = (0..<count).map { _ in Bar(voices: []) }
+        var spans: [(up: Int, staff: Int, bar: Int, tick: Int, last: Int, end: Int)] = [], slurs = SlurReader()
+        let isOwn = root.all("identification/encoding/software").contains { $0.text == Self.program }
         // Lengths that cannot be: the file is damaged.
-        var mode: String?, marked = false, isBroken = false, left: [String: Int] = parts.count < all.count ? ["parts": all.count - parts.count] : [:]
+        var mode: String?, marked = false, isBroken = false, endings: [(bars: ClosedRange<Int>, name: String)] = [], ending: (bar: Int, name: String)?
+        var left: [String: Int] = parts.count < all.count ? ["parts": all.count - parts.count] : [:]
         for (number, part) in parts.enumerated() {
             var divisions = 1.0, time = Time()
             // For a transposing instrument: how far it sounds from what is written, along the line of fifths and in half steps.
-            var turn = 0, sounds = 0
+            var turn = 0, sounds = 0, lines: [Int: (up: Int, bar: Int, tick: Int)] = [:]
             // One staff alone is the hand that its clef belongs to.
             let alone = all.count == 1 && piano == nil && part.every("clef").first?.text("sign") == "F" ? 1 : 0
             for (index, measure) in part.all("measure").enumerated() {
@@ -323,8 +376,11 @@ extension Sheet {
                         }
                         if let beats = e.text("time/beats"), let unit = e.number("time/beat-type") {
                             // "0/4" is no metre: each bar is as long as what stands in it.
-                            let sum = beats.split(separator: "+").compactMap { Int($0.trimmingCharacters(in: .whitespaces)) }.filter { $0 < 1000 }.reduce(0, +)
-                            if (1...1000).contains(sum), [1, 2, 4, 8, 16, 32, 64].contains(unit) { time = Time(beats: sum, unit: unit) } else { left["metres", default: 0] += 1 }
+                            let groups = beats.split(separator: "+").compactMap { Int($0.trimmingCharacters(in: .whitespaces)) }.filter { $0 < 1000 }, sum = groups.reduce(0, +)
+                            if (1...1000).contains(sum), [1, 2, 4, 8, 16, 32, 64].contains(unit) {
+                                time = Time(beats: sum, unit: unit, groups: groups.count > 1 && groups.allSatisfy((2...4).contains) ? groups : nil)
+                                if e.first("time")?.attributes["symbol"] == "cut", Metre(sum, unit).halved != Metre(sum, unit) { time.counted = Metre(sum, unit).halved }
+                            } else { left["metres", default: 0] += 1 }
                             if number == 0, index == 0 || time != self.time(at: index) { bars[index].time = time }
                         }
                         for clef in e.all("clef") {
@@ -339,15 +395,31 @@ extension Sheet {
                     case "forward": now += ticks(e)
                     case "direction", "sound":
                         if !marked, let own = (e.name == "sound" ? e : e.first("sound"))?.attributes["tempo"].flatMap(Double.init), (10..<1000).contains(own) { (tempo, marked) = (Int(own.rounded()), true) }
-                        for kind in e.all("direction-type").flatMap(\.children) {
-                            for name in Sign.names(kind) { bars[index].signs = (bars[index].signs ?? []) + [Sign(name: name, number: Int(kind.attributes["number"] ?? "") ?? 1, staff: staff(e), tick: max(0, Int(now.rounded())))] }
+                        // A tempo mark names the beat; a quarter note does not, as programs write it by themselves.
+                        if number == 0, let own = bars[index].time, let mark = e.first("direction-type/metronome"), mark.first("per-minute") != nil, mark.first("beat-unit-dot") == nil {
+                            let metre = Metre(own.beats, own.unit), unit = mark.text("beat-unit")
+                            if unit == "half", metre.halved != metre { bars[index].time!.counted = metre.halved }
+                            if unit == "eighth", own.unit == 8, own.beats % 3 == 0, own.beats > 3 { bars[index].time!.counted = Metre([own.beats], 8) }
+                        }
+                        let at = max(0, Int(now.rounded())), new = Sign.read(e, staff: staff(e), tick: at)
+                        if !new.isEmpty { bars[index].signs = (bars[index].signs ?? []) + new }
+                        for line in e.all("direction-type/octave-shift") {
+                            if let own = lines.removeValue(forKey: staff(e)) { spans.append((own.up, staff(e), own.bar, own.tick, index, at)) }
+                            if let type = line.attributes["type"], ["up", "down"].contains(type) { lines[staff(e)] = ((type == "down" ? 1 : -1) * ((Int(line.attributes["size"] ?? "") ?? 8) / 7), index, at) }
+                        }
+                    case "harmony":
+                        if let text = Self.harmony(e) { bars[index].signs = (bars[index].signs ?? []) + [Sign(name: "harmony", staff: staff(e), tick: max(0, Int(now.rounded())), text: turn == 0 ? text : Self.moved(harmony: text, by: turn))] }
+                    case "barline" where number == 0:
+                        let isLeft = e.attributes["location"] == "left", style = e.text("bar-style")
+                        if let own = e.first("repeat") { if own.attributes["direction"] == "forward" { bars[index].opens = true } else { bars[index].closes = max(2, Int(own.attributes["times"] ?? "") ?? 2) } }
+                        if let style, style != "regular", e.first("repeat") == nil, !isLeft || index > 0 { bars[isLeft ? index - 1 : index].edge = style }
+                        if let own = e.first("ending") {
+                            if own.attributes["type"] == "start" {
+                                if let ending { endings.append((ending.bar...ending.bar, ending.name)) }
+                                ending = (index, Self.ending(own.attributes["number"] ?? "1", own.text))
+                            } else if let begun = ending { endings.append((begun.bar...index, begun.name)); ending = nil }
                         }
                     case "note":
-                        if e.first("cue") != nil {
-                            left["cue notes", default: 0] += 1
-                            if e.first("chord") == nil { now += ticks(e) }
-                            continue
-                        }
                         let voice = e.text("voice") ?? "1", length = ticks(e), isGrace = e.first("grace") != nil
                         if voices[voice] == nil {
                             voices[voice] = ([:], [], 0)
@@ -359,6 +431,7 @@ extension Sheet {
                         if e.first("chord") != nil, var event = own.events.popLast() {
                             if let pitch { event.pitches.append(pitch) }
                             event.marks.formUnion(Self.marks(e))
+                            slurs.read(e, voice: "\(number) \(voice)", staff: hand, at: Double(index) * 100_000 + last, into: &event)
                             own.events.append(event)
                         } else {
                             if now - own.end > 0.5 { own.events.append(Event(gap: Int((now - own.end).rounded()))) }
@@ -374,7 +447,8 @@ extension Sheet {
                                 left["lengths as they were written", default: 0] += 1
                             }
                             if e.attributes["print-object"] == "no", event.pitches.isEmpty { event = Event(gap: Int(length.rounded())) }
-                            for slur in e.all("notations/slur") { if slur.attributes["type"] == "start" { event.slurBegins += 1 } else if slur.attributes["type"] == "stop" { event.slurEnds += 1 } }
+                            slurs.read(e, voice: "\(number) \(voice)", staff: hand, at: Double(index) * 100_000 + now, into: &event)
+                            if isOwn { event.beam = ["continue", "end"].contains(e.all("beam").first { $0.attributes["number"] ?? "1" == "1" }?.text) }
                             let at = (e.attributes["comment"] ?? "").components(separatedBy: "imgpos:").dropFirst().first?.split(whereSeparator: { !"-0123456789".contains($0) }).prefix(2).compactMap { Int($0) } ?? []
                             if at.count == 2 { event.spot = CGPoint(x: at[0], y: at[1]) }
                             own.events.append(event)
@@ -395,11 +469,21 @@ extension Sheet {
                     var own = voices[name]!
                     let staff = own.staff.max { ($0.value, -$0.key) < ($1.value, -$1.key) }?.key ?? 0
                     // A note's staff was written down as its own; here it becomes "the other one".
-                    for i in own.events.indices { own.events[i].pitches = own.events[i].pitches.map { Pitch(step: $0.step, alter: $0.alter, isTied: $0.isTied, isAcross: $0.isAcross != (staff == 1)) }.sorted { $0.key < $1.key } }
+                    for i in own.events.indices { own.events[i].pitches = own.events[i].pitches.map { var own = $0; own.isAcross = own.isAcross != (staff == 1); return own }.sorted { $0.key < $1.key } }
                     if own.events.contains(where: { $0.gap == nil }) { bars[index].voices.append(Voice(staff: staff, events: own.events)) }
                     place += 1
                 }
                 if abs(longest - Double(time.ticks)) > 1, longest > 0, piano != nil || number == 0 { bars[index].ticks = Int(longest.rounded()) }
+            }
+            // A line that never ends reaches to the end of its bar.
+            for (staff, own) in lines { spans.append((own.up, staff, own.bar, own.tick, own.bar + 1, 0)) }
+        }
+        if let ending { endings.append((ending.bar...ending.bar, ending.name)) }
+        for own in endings { for bar in own.bars { bars[bar].ending = own.name } }
+        for own in spans.sorted(by: { ($0.bar, $0.tick) < ($1.bar, $1.tick) }) {
+            for bar in own.bar...min(own.last, bars.count - 1) {
+                let from = bar == own.bar ? own.tick : 0, whole = ticks(of: bar), to = bar == own.last && own.end < whole ? own.end : nil
+                if from < to ?? whole { bars[bar].octaves = (bars[bar].octaves ?? []) + [Octaves(staff: own.staff, from: from, to: to, up: own.up)] }
             }
         }
         for index in bars.indices {
@@ -410,10 +494,17 @@ extension Sheet {
                 bars[index].voices[0].events[0] = Event(length: rest)
                 if gap - Int(rest.ticks) > 0 { bars[index].voices[0].events.insert(Event(gap: gap - Int(rest.ticks)), at: 1) }
             }
-            bars[index].signs?.sort { ($0.tick, $0.name == "stop" ? 0 : 1) < ($1.tick, $1.name == "stop" ? 0 : 1) }
+            // A clef at the end of a bar is one for the next.
+            for clef in bars[index].clefs where clef.tick >= ticks(of: index) && clef.tick > 0 {
+                bars[index].clefs.removeAll { $0 == clef }
+                if index + 1 < bars.count, !bars[index + 1].clefs.contains(where: { $0.staff == clef.staff && $0.tick == 0 }) { bars[index + 1].clefs.insert(Clef(staff: clef.staff, sign: clef.sign, line: clef.line), at: 0) }
+            }
+            bars[index].sortSigns()
             bars[index].voices = bars[index].voices.enumerated().sorted { ($0.element.staff, $0.offset) < ($1.element.staff, $1.offset) }.map(\.element)
         }
-        while let last = bars.last, bars.count > 1, last.voices.allSatisfy({ $0.events.allSatisfy(\.pitches.isEmpty) }) { bars.removeLast() }
+        while let last = bars.last, bars.count > 1, last.isBare { bars.removeLast() }
+        dropLooseSlurs()
+        if isOwn { usualBeams() }
         if isBroken { throw Unfit("a damaged file: some of its notes have no length that can be") }
         guard bars.contains(where: { $0.voices.contains { $0.events.contains { !$0.pitches.isEmpty } } }) else { throw Unfit("no notes") }
         if bars[0].sharps == nil { bars[0].sharps = 0 }
@@ -423,19 +514,17 @@ extension Sheet {
         }
         for own in Music.swings(root) { if let bar = begins.dropLast().firstIndex(of: own.tick) { bars[bar].swing = own.unit } }
         isMinor = mode == "minor" || mode != "major" && looksMinor
-        if !left.isEmpty { log.notice("not taken from the score \(self.title, privacy: .public), \(self.bars.count) bars: \(left.sorted { $0.key < $1.key }.map { "\($0.value) \($0.key)" }.joined(separator: ", "), privacy: .public)") }
+        let of = "\(title), \(bars.count) bars"
+        if !left.isEmpty { log.notice("not taken from the score \(of, privacy: .public): \(left.sorted { $0.key < $1.key }.map { "\($0.value) \($0.key)" }.joined(separator: ", "), privacy: .public)") }
     }
 
     /// On its staff, which `isAcross` holds until the voice's own staff is known.
     private static func pitch(_ e: Node, _ staff: Int) -> Pitch? {
         guard let step = e.text("pitch/step").flatMap({ Music.letters.firstIndex(of: $0) }), let octave = e.number("pitch/octave"), (-1...10).contains(octave) else { return nil }
-        return Pitch(step: step + 7 * octave, alter: max(-3, min(3, e.number("pitch/alter") ?? 0)), isTied: e.all("tie").contains { $0.attributes["type"] == "start" }, isAcross: staff == 1)
-    }
-
-    private static func marks(_ e: Node) -> Set<String> {
-        let all = Set(e.all("notations").flatMap { [$0] + $0.all("articulations") + $0.all("ornaments") }.flatMap { $0.children.map(\.name) }).intersection(known)
-        let signs = e.all("notations/ornaments/accidental-mark").filter { Music.marks[$0.text] != nil }
-        return all.union(signs.map { sign in (sign.attributes["placement"] == "below" ? "below " : "above ") + sign.text })
+        var own = Pitch(step: step + 7 * octave, alter: max(-3, min(3, e.number("pitch/alter") ?? 0)), isTied: e.all("tie").contains { $0.attributes["type"] == "start" }, isAcross: staff == 1)
+        own.finger = finger(e)
+        if e.first("accidental")?.attributes["cautionary"] == "yes" { own.sign = true }
+        return own
     }
 
     /// The way to write a length in ticks.

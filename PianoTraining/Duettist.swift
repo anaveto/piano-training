@@ -84,7 +84,7 @@ final class Duettist {
         (countdown, bar, breath, surprise, pressed, isLeading, waiting) = (nil, 0, nil, nil, [:], false, nil)
     }
 
-    var guide: Guide? { exercise.flatMap { Guide.of(.others, "\($0.step.rawValue):\($0.stage)", settings, .init(isCheckUp: settings.autoOthers && course.isPlacing, isPractice: isTrial)) } }
+    var guide: Guide? { exercise.flatMap { Guide.of(.others, "\($0.step.rawValue):\($0.stage)", settings, .init(isPractice: isTrial, isCheckUp: settings.autoOthers && course.isPlacing)) } }
     /// The partner plays, and the user counts or waits for it.
     var isAttended: Bool { phase == .playing && (countdown != nil || run.map { !$0.waitsForStart } ?? false) }
 

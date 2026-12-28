@@ -173,7 +173,7 @@ func improvise(_ begin: Double, _ motif: [Double], _ steps: [Int], copied: Doubl
         var second = line
         if !perfect {
             switch (goal, change) {
-            case ("change", "rhythm"): second = line.flatMap { own in own.off - own.on >= 1 ? [(own.key, own.on, own.on + 0.5), (own.key, own.on + 0.5, own.off)] : [own] }
+            case ("change", "rhythm"): second = line.flatMap { own -> [(key: Int, on: Double, off: Double)] in own.off - own.on >= 1 ? [(own.key, own.on, own.on + 0.5), (own.key, own.on + 0.5, own.off)] : [own] }
             case ("change", "end"): second = line.filter { $0.on < end - 4 } + [0, 1, 2].map { beat in let at = end - 4 + beat; return (near(76 - 3 * (Int(beat) % (notes == 0 ? 3 : notes)), at, not: line.last!.key), at, at + 1) }
             case ("change", _): second = stride(from: 0, to: end, by: 4).flatMap { from in
                 line.reduce(into: [(key: Int, on: Double, off: Double)]()) { out, own in
@@ -233,6 +233,7 @@ func improvise(_ begin: Double, _ motif: [Double], _ steps: [Int], copied: Doubl
 func leave() {
     planned.filter(\.up).forEach { $0.work() }
     (planned, starts) = ([], [])
+    chordsAsked += 1
 }
 
 func say(_ text: String) { print(text); fflush(stdout) }
@@ -264,6 +265,8 @@ var notesAsked = 0
 /// Counts the chords asked; the answers to a chord that is no longer asked are dropped.
 var chordsAsked = 0
 var turned = false
+/// What "again" plays: the right answer to the chord that was asked last.
+var rightChord: [Int] = []
 func playChord(_ id: String) {
     chordsAsked += 1
     if silent { return }
@@ -275,6 +278,7 @@ func playChord(_ id: String) {
     // The right notes with another one as the lowest.
     if turned, chord.bass != nil { wrong = [keys[1] - 24] + keys }
     let right = [keys[0] - 12] + keys.dropFirst().map { $0 > 71 ? $0 - 12 : $0 }
+    rightChord = right
     for (delay, answer) in perfect ? [(0.5, right)] : [(1.0, wrong), (3.0, right)] {
         for (index, note) in answer.enumerated() {
             DispatchQueue.main.asyncAfter(deadline: .now() + delay + Double(index) * 0.03) { if asked == chordsAsked { press(note, held: 0.8) } }
@@ -438,8 +442,19 @@ func command(_ line: String) {
         MIDIEndpointDispose(inputs.removeValue(forKey: words[1])!)
         say("remove \(words[1])")
     case "keys": strike(Array(words.dropFirst()), every: 0.4)
+    // A whole playing from a file: "second key velocity seconds" in each line.
+    case "play":
+        guard let source = sources.first(where: { $0.name == selected })?.ref, let text = try? String(contentsOfFile: words[1], encoding: .utf8) else { return say("no file to play") }
+        let now = Double(mach_absolute_time()) * Double(timebase.numer) / Double(timebase.denom) / 1e9 + 0.5
+        for line in text.split(separator: "\n") {
+            let own = line.split(separator: " ").compactMap { Double($0) }, key = UInt32(own[1]) << 8
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.5 + own[0]) { send([0x20900000 | key | UInt32(own[2])], source, at: now + own[0]) }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.5 + own[0] + own[3]) { send([0x20900000 | key], source, at: now + own[0] + own[3]) }
+        }
+        say("plays \(words[1])")
     case "perfect": perfect = true
     case "leave": leave()
+    case "again": rightChord.forEach { press($0, held: 0.8) }
     case "eager": eager = true
     case "upper": staff = 0
     case "exact": exact = true

@@ -34,7 +34,7 @@ extension UITests {
         step("add A")
         see("Connected")
         home {
-            let first = app.switches["Ear"]
+            let first = app.switches["Notes and chords by ear"]
             for _ in 0..<8 where !first.isHittable { app.swipeUp() }
             XCTAssertEqual(first.value as? String, "0", "off at first")
             shot("messages and verdict, home settings")
@@ -54,32 +54,20 @@ extension UITests {
         app.buttons["Done"].tap()
         app.navigationBars.buttons.firstMatch.tap()
         home {
-            for _ in 0..<8 where !app.switches["Ear"].isHittable { app.swipeUp() }
-            XCTAssertEqual(app.switches["Ear"].value as? String, "0", "off in this one alone")
+            for _ in 0..<8 where !app.switches["Notes and chords by ear"].isHittable { app.swipeUp() }
+            XCTAssertEqual(app.switches["Notes and chords by ear"].value as? String, "0", "off in this one alone")
             XCTAssertEqual(app.switches["Playing by ear"].value as? String, "1")
         }
     }
 
     /// Sheet music: the exercise stops, says nothing, and takes the verdict by pedal; a tap marks the place.
-    func testVerdictMusic() {
-        for title in ["Sight reading", "Rhythm", "Technique", "Progressions", "Lead sheets"] {
+    func testVerdictReading() { music(["Sight reading", "Rhythm"]) }
+    func testVerdictDrills() { music(["Scales and exercises", "Progressions", "Lead sheets", "Transposing at sight"]) }
+
+    private func music(_ titles: [String]) {
+        for title in titles {
             fresh(#"{"verdictEverywhere":true,"waitForPedal":false,"options":{}}"#, title)
-            XCTAssertTrue(question.waitForExistence(timeout: 120), "\(title): not asked")
-            nothingSaid(title)
-            XCTAssertTrue(app.buttons["Correct"].exists && app.buttons["Incorrect"].exists, title)
-            shot("\(title) asked")
-            step("pedal left")
-            see("Where was it? Tap the place, or play its key", 5)
-            app.otherElements.matching(NSPredicate(format: "label BEGINSWITH 'Line 1'")).firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.45, dy: 0.35)).tap()
-            see("1 place marked", 5)
-            shot("\(title) marked")
-            step("pedal")
-            XCTAssertTrue(told.waitForExistence(timeout: 5), title)
-            XCTAssertTrue(told.label.hasPrefix("You: incorrect. The app: "), told.label)
-            print("SAID \(title): \(told.label)")
-            shot("\(title) told")
-            step("pedal")
-            XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Count '")).firstMatch.waitForExistence(timeout: 6), "\(title): no count-off after it")
+            markLine(title)
             guard title == "Sight reading" else { continue }
             // The second one is left out by the keyboard, and not asked about; the third comes late.
             XCTAssertTrue(question.waitForExistence(timeout: 180), "\(title): not asked again")
@@ -93,33 +81,110 @@ extension UITests {
         }
     }
 
+    /// The exercise on the page is over: incorrect by the left pedal, a tap on its line, confirmed by the middle pedal; then the next one is counted off.
+    private func markLine(_ title: String) {
+        XCTAssertTrue(question.waitForExistence(timeout: 120), "\(title): not asked")
+        nothingSaid(title)
+        XCTAssertTrue(app.buttons["Correct"].exists && app.buttons["Incorrect"].exists, title)
+        shot("\(title) asked")
+        // What the keyboard still has to play would mark places.
+        step("leave")
+        sleep(1)
+        step("pedal left")
+        see("Where was it? Tap the place, or play its key", 5)
+        app.otherElements.matching(NSPredicate(format: "label BEGINSWITH 'Line ' AND value == 'not judged yet'")).firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.45, dy: 0.35)).tap()
+        see("1 place marked", 5)
+        shot("\(title) marked")
+        step("pedal")
+        XCTAssertTrue(told.waitForExistence(timeout: 5), title)
+        XCTAssertTrue(told.label.hasPrefix("You: incorrect. The app: "), told.label)
+        print("SAID \(title): \(told.label)")
+        shot("\(title) told")
+        step("pedal")
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Count '")).firstMatch.waitForExistence(timeout: 6), "\(title): no count-off after it")
+    }
+
+    /// A piece of one's own, written by hand as in testPieces: its passages are asked about like all sheet music.
+    func testVerdictPieces() {
+        fresh(#"{"verdictEverywhere":true,"options":{}}"#, nil, ["exact"])
+        app.buttons["Learn a piece"].tap()
+        app.buttons["Write by hand"].tap()
+        XCTAssertTrue(app.staticTexts["Bar 1, press the next notes"].waitForExistence(timeout: 10))
+        step("keys 60 62 64 65")
+        XCTAssertTrue(app.staticTexts["Bar 2, press the next notes"].waitForExistence(timeout: 10))
+        step("keys 67 65 64 62")
+        XCTAssertTrue(app.staticTexts["Bar 3, press the next notes"].waitForExistence(timeout: 10))
+        app.buttons["Confirm"].tap()
+        sleep(2)
+        shot("Pieces, the list")
+        step("pedal")
+        markLine("Pieces")
+    }
+
+    /// Each training by itself in Automatic practice, from its check-up on: the verdict is asked for there, too, and then the work goes on.
+    func testVerdictPractice() {
+        let all = ["keys": "Sight reading", "rhythm": "Rhythm", "technique": "Scales and exercises", "harmony": "Progressions", "leads": "Lead sheets", "transposing": "Transposing at sight", "notes": "Notes and chords by ear", "byEar": "Playing by ear", "chords": "Chord notation", "theory": "Keys, intervals, analysis", "solo": "Improvisation"]
+        for (own, title) in all.sorted(by: { $0.key < $1.key }) {
+            let others = (all.keys + ["passages"]).filter { $0 != own }.map { "\"\($0)\"" }.joined(separator: ",")
+            fresh("{\"heard\":{},\"verdictEverywhere\":true,\"waitForPedal\":false,\"practiceWithout\":[\(others)],\"options\":{}}", nil, checkUp: true)
+            app.buttons["Automatic practice"].tap()
+            XCTAssertTrue(question.waitForExistence(timeout: 180), "\(title): not asked")
+            nothingSaid(title)
+            shot("\(title), Automatic practice")
+            step("leave")
+            step("pedal right")
+            XCTAssertTrue(told.waitForExistence(timeout: 5), title)
+            print("SAID \(title): \(told.label)")
+            shot("\(title), Automatic practice, told")
+            // It goes on by itself where both say correct and nothing is to be read.
+            if !app.buttons["Continue"].waitForNonExistence(timeout: 4) { step("pedal") }
+            if title == "Chord notation" { sleep(1); step("again") }
+            XCTAssertTrue(question.waitForExistence(timeout: 180), "\(title): the next one is not asked")
+        }
+    }
+
     /// The trainings that ask, and Improvisation: the same panel in the same place.
     func testVerdictAnswers() {
-        for title in ["Ear", "Playing by ear", "Chord notation", "Theory", "Improvisation"] {
+        for title in ["Notes and chords by ear", "Playing by ear", "Chord notation", "Keys, intervals, analysis", "Improvisation"] {
             fresh(#"{"verdictEverywhere":true,"waitForPedal":false,"options":{}}"#, title)
             XCTAssertTrue(question.waitForExistence(timeout: 120), "\(title): not asked")
             nothingSaid(title)
             shot("\(title) asked")
+            step("leave")
             app.buttons["Incorrect"].tap()
-            sleep(1)
-            shot("\(title), incorrect")
-            if !told.exists { app.buttons["Confirm"].tap() }
+            markOne(title)
             XCTAssertTrue(told.waitForExistence(timeout: 5), title)
             print("SAID \(title): \(told.label)")
             shot("\(title) told")
             app.buttons["Continue"].tap()
-            XCTAssertTrue(question.waitForExistence(timeout: 120), "\(title): the next one is not asked")
+            // The same chord stands there until it is right.
+            if title == "Chord notation" { sleep(1); step("again") }
+            XCTAssertTrue(question.waitForExistence(timeout: 180), "\(title): the next one is not asked")
             step("pedal right")
             XCTAssertTrue(told.waitForExistence(timeout: 5), title)
             print("SAID \(title): \(told.label)")
         }
     }
 
+    /// A tap on the first note or chord that can be marked, and Confirm. One note alone is the mistake itself: there the app's verdict follows at once.
+    private func markOne(_ title: String) {
+        sleep(1)
+        guard !told.exists else { return shot("\(title), one note") }
+        let place = app.buttons.matching(NSPredicate(format: "label MATCHES '[A-G].*' AND NOT label IN {'Back', 'Confirm'}")).firstMatch
+        XCTAssertTrue(place.waitForExistence(timeout: 3), "\(title): nothing to mark")
+        print("MARKS \(title): \(place.label)")
+        place.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+        see("1 place marked", 5)
+        shot("\(title) marked")
+        app.buttons["Confirm"].tap()
+    }
+
     /// Upright and on its side: where the panel, the notice and the pop-up stand.
     func testVerdictPages() {
-        for title in ["Sight reading", "Ear", "Theory", "Improvisation"] {
+        for title in ["Sight reading", "Notes and chords by ear", "Playing by ear", "Chord notation", "Keys, intervals, analysis", "Improvisation"] {
             fresh(#"{"verdictEverywhere":true,"waitForPedal":false,"options":{}}"#, title)
             XCTAssertTrue(question.waitForExistence(timeout: 120), "\(title): not asked")
+            step("leave")
             for (way, name) in [(UIDeviceOrientation.portrait, "upright"), (.landscapeLeft, "on its side")] {
                 XCUIDevice.shared.orientation = way
                 sleep(2)
@@ -175,7 +240,7 @@ extension UITests {
 
     /// In Automatic practice between two areas, with the first settings but for the times.
     func testMessageBetweenAreas() {
-        fresh(#"{"practiceBreak":1,"practiceShort":1,"practiceBlock":1,"waitForPedal":false,"practiceWithout":["keys","rhythm","technique","harmony","leads","passages","solo","others"],"options":{}}"#, nil, ["perfect"])
+        fresh(#"{"practiceBreak":1,"practiceShort":1,"practiceBlock":1,"waitForPedal":false,"practiceWithout":["keys","rhythm","technique","harmony","leads","transposing","passages","solo","others"],"options":{}}"#, nil, ["perfect"])
         app.buttons["Automatic practice"].tap()
         XCTAssertTrue(message.waitForExistence(timeout: 240), "no message between two areas")
         XCTAssertTrue(app.staticTexts["Next"].exists, "on the card between two areas")
@@ -185,20 +250,20 @@ extension UITests {
 
     /// The settings ask for a key and take the next one that is pressed; then the pedal and the key both start and pause.
     func testKeysLearnt() {
-        fresh(#"{"options":{}}"#, nil, ["silent"])
-        home {
-            let row = app.buttons["Middle pedal"]
-            for _ in 0..<12 where !row.isHittable { app.swipeUp() }
-            row.tap()
-            shot("pedals and keys to choose")
-            app.buttons["A key of the piano…"].tap()
-            XCTAssertTrue(app.buttons["Press it on the piano now"].waitForExistence(timeout: 5))
-            shot("waits for a key")
-            step("keys 60")
-            XCTAssertTrue(app.buttons["Middle pedal or key C4"].waitForExistence(timeout: 5), "the key is taken")
-            shot("two for one")
-        }
-        training.tap()
+        fresh(#"{"options":{}}"#, "Notes and chords by ear", ["silent"])
+        app.buttons["Settings"].tap()
+        func row(_ text: String) -> XCUIElement { app.buttons.matching(NSPredicate(format: "label CONTAINS %@", text)).firstMatch }
+        for _ in 0..<15 where !(row("Middle pedal").exists && row("Middle pedal").isHittable) { app.swipeUp() }
+        row("Middle pedal").tap()
+        XCTAssertTrue(app.buttons["A key of the piano…"].waitForExistence(timeout: 5))
+        shot("pedals and keys to choose")
+        app.buttons["A key of the piano…"].tap()
+        XCTAssertTrue(row("Press it on the piano now").waitForExistence(timeout: 5))
+        shot("waits for a key")
+        step("keys 60")
+        XCTAssertTrue(row("Middle pedal or key C4").waitForExistence(timeout: 5), "the key is taken")
+        shot("two for one")
+        app.buttons["Done"].tap()
         let sign = "Press the middle pedal or the key C4 to start. Press it again to pause."
         see(sign)
         shot("sign with two")

@@ -28,6 +28,8 @@ final class Course {
         var hand: Int?
         /// The check-up took it as learned, and it was not asked since.
         var isTaken: Bool?
+        /// When it became firm, in questions as `since`.
+        var firm: Int?
 
         init() {}
 
@@ -44,6 +46,7 @@ final class Course {
             shown = try saved.decodeIfPresent(Bool.self, forKey: .shown) ?? shown
             hand = try saved.decodeIfPresent(Int.self, forKey: .hand)
             isTaken = try saved.decodeIfPresent(Bool.self, forKey: .isTaken)
+            firm = try saved.decodeIfPresent(Int.self, forKey: .firm)
         }
     }
 
@@ -69,9 +72,9 @@ final class Course {
         var curve: [Reached]?
         /// The day on which each part (Areas.swift) was trained last, and on which it was begun.
         var trained: [String: Int]?
+        /// And the one on which a turn of it was broken off after its least time.
+        var broken: [String: Int]?
         var began: [String: Int]?
-        /// On how many days.
-        var turns: [String: Int]?
         var day: Day?
         /// The check-up that runs (Placement.swift), and whether there was one.
         var placement: Placement?
@@ -95,8 +98,16 @@ final class Course {
         var pieces: [String: Double]?
         var piecesPlayed: [String: Int]?
         var owed: [String]?
+        /// Lead sheets: the tune that each firm progression has, by its name and key.
+        var sung: [String: Sung]?
     }
     struct Learnt: Codable { var turns = 0, day = 0 }
+    /// Eight bars of a tune in which a progression stands, `shift` half steps above the key of the tune: 1 when they went well, 2 when all of the tune did.
+    struct Sung: Codable {
+        let place: String, sharps: Int, shift: Int
+        var turns = 0
+        var isDone: Bool { turns > 1 }
+    }
 
     struct Walk: Codable, Equatable { var key: Int, step = 0 }
 
@@ -122,6 +133,8 @@ final class Course {
     /// Of Improvisation: tunes that were met, and songs whose progressions are firm. They come before the others of their area.
     @ObservationIgnored var sooner: Set<String> = []
     @ObservationIgnored private var toolsKnown: [SoloWay: Set<String>]?
+    /// The progressions that are firm, the newest first. Without it no tune comes for them.
+    @ObservationIgnored var sequences: (() -> [Together.Sequence])?
     /// Automatic practice trains one part at a time.
     private(set) var focus: String?
     /// Of Sight reading the area in free tempo.
@@ -200,7 +213,7 @@ final class Course {
         (notes.asked, notes.isPlaced, notes.ladder) = (asked, isPlaced ? true : nil, isPlaced ? min(notes.ladder ?? 0, byEar.ladder ?? 0) : nil)
         take(\.trained)
         take(\.began)
-        take(\.turns)
+        take(\.broken)
         take(\.doubts)
         if let day = byEar.day, day.day >= notes.day?.day ?? 0 {
             notes.day = Day(day: day.day, parts: (notes.day?.day == day.day ? notes.day!.parts : [:]).merging(day.parts.filter { isShort($0.key) }) { own, _ in own })
@@ -236,6 +249,7 @@ final class Course {
         case .solo: (settings.solo.items, settings.soloOrder)
         case .leads: (settings.leads.items, settings.leadsOrder)
         case .spare: (SpareStep.allCases.map(\.rawValue), settings.spareOrder)
+        case .transposing: (settings.transposing.items, settings.transposingOrder)
         case .others: (settings.others.path, settings.othersOrder)
         case .rhythm: (settings.rhythm.items, settings.rhythmOrder)
         case .passages: (Pieces.shared.items.filter(settings.playing.takes), settings.passageOrder)
@@ -283,18 +297,26 @@ final class Course {
 
     /// The parts and the day on which each was trained last.
     var trained: [String: Int] { saved.trained ?? [:] }
-    /// On how many days it had a turn.
-    func turns(_ part: String) -> Int { saved.turns?[part] ?? 0 }
     func isTrained(_ part: String) -> Bool { trained[part] == today() }
+    /// On which the first area had its turn.
+    var firstDay: Int? { saved.began?.values.min() }
     var begunToday: Int { (saved.began ?? [:]).values.filter { $0 == today() }.count }
 
     /// It has had its turn today.
     func train(_ part: String) {
         if !isAtWork(part) || trained[part] == nil { saved.began = (saved.began ?? [:]).merging([part: today()]) { old, _ in old } }
-        if trained[part] != today() { saved.turns = (saved.turns ?? [:]).merging([part: 1], uniquingKeysWith: +) }
         saved.trained = (saved.trained ?? [:]).merging([part: today()]) { $1 }
         save()
     }
+
+    /// Its turn was broken off: today it can go on, but tomorrow it does not go before those that had none.
+    func breakOff(_ part: String) {
+        saved.began = (saved.began ?? [:]).merging([part: today()]) { old, _ in old }
+        saved.broken = (saved.broken ?? [:]).merging([part: today()]) { $1 }
+        save()
+    }
+    /// The last day on which it was at work.
+    func last(_ part: String) -> Int? { [trained[part], saved.broken?[part]].compactMap { $0 }.max() }
 
     private var day: Day { saved.day.flatMap { $0.day == today() ? $0 : nil } ?? Day(day: today()) }
 
@@ -331,7 +353,7 @@ final class Course {
         save()
     }
 
-    private func isInTurn(_ item: String) -> Bool { (focus == nil || part(of: item) == focus) && !isPutAway(item) && !isLater(item) && isReached(item) }
+    private func isInTurn(_ item: String) -> Bool { (focus.map { part(of: item) == $0 } ?? !isElsewhere(part(of: item))) && !isPutAway(item) && !isLater(item) && isReached(item) }
 
     /// Others have to come before it: chords, or in Lead sheets the way of playing that it begins with.
     func isLater(_ item: String) -> Bool {
@@ -339,6 +361,10 @@ final class Course {
         guard subject == .leads, self[item].stage == .waiting, let before = Leads.before(item) else { return false }
         return place[before] != nil && !isFirm(before)
     }
+
+    /// An exercise that was made in Technique: Pieces leaves it out, on its page and in a session of its own.
+    private func isElsewhere(_ part: String) -> Bool { subject == .passages && Pieces.shared.isExercise(part) }
+    var own: [String] { parts.filter { !isElsewhere($0) } }
 
     var rule: Rule {
         switch subject {
@@ -354,6 +380,7 @@ final class Course {
         case .solo: settings.soloRule
         case .leads: settings.leadsRule
         case .spare: settings.spareRule
+        case .transposing: settings.transposingRule
         case .others: settings.othersRule
         case .rhythm: settings.rhythmRule
         case .passages: settings.passageRule
@@ -670,7 +697,7 @@ final class Course {
     /// Counts an answer. A right one that was slow is no step, but no miss either. `steps`: two for a key that was too easy.
     private func answer(_ item: String, right: Bool, quick: Bool, steps: Int = 1) {
         guard place[item] != nil else { return log.notice("not counted: \(item, privacy: .public) is not in what \(self.subject.rawValue, privacy: .public) trains now") }
-        let rule = self.rule(item), needed = rule.known
+        let rule = self.rule(item), needed = rule.known, wasFirm = isFirm(item)
         var state = self[item]
         state.shown = true
         // One right answer can be luck: what the check-up took as learned needs a second one, on another day.
@@ -713,6 +740,7 @@ final class Course {
             }
         }
         saved.items[item] = state
+        if !wasFirm, isFirm(item) { saved.items[item]!.firm = saved.asked }
         fill()
         save()
         log.notice("course \(self.name(item), privacy: .public) \(right ? quick ? "right" : "slow" : "wrong", privacy: .public): \(state.stage.rawValue, privacy: .public) \(state.steps); learning \(self.learning.map(self.name), privacy: .public) known \(self.items(.known).count)")
@@ -818,6 +846,7 @@ final class Course {
         case .solo: return Solo.name(item) ?? item
         case .leads: return Leads.name(item) ?? item
         case .spare: return SpareStep(rawValue: item)?.name ?? item
+        case .transposing: return Transposing.name(item) ?? item
         case .others: return OthersStep.split(item).map { "\($0.step.name), stage \($0.stage)" } ?? item
         case .rhythm: return Rhythm.name(item) ?? item
         case .technique: return Drill.split(item).flatMap { group, key in Drill(group)?.title(in: key) } ?? item
@@ -829,6 +858,7 @@ final class Course {
     /// How far it is, in words.
     var standing: String {
         let all = items(.known), known = all.count
+        if subject == .passages { return "\(items(.known).count { !isElsewhere(part(of: $0)) }) of \(path.count { !isElsewhere(part(of: $0)) })" }
         if subject == .chords, known > 0 { return "\(known) of \(path.count), \(settings.coverage(of: items(.known)).formatted(.percent.precision(.fractionLength(0)))) of all written ones" }
         // The tunes have no end.
         let tunes = hasWholes ? path.filter(Quiz.isWhole).count : 0
@@ -1076,7 +1106,7 @@ extension Course {
     static func words(_ grade: Int) -> String { "\(Scale.reading.words(bookLevels[grade] ?? 1.7)) (the book's grade \(grade))" }
     static func title(_ grade: Int) -> String { "\(Scale.reading.number(bookLevels[grade] ?? 1.7)) (grade \(grade))" }
     /// Under the one share an exercise was too hard, over the other too easy, as is one without a mistake in any case.
-    private var hard: Double { band?.lowerBound ?? Double(max(0, goal.target - goal.margin)) / 100 }
+    var hard: Double { band?.lowerBound ?? Double(max(0, goal.target - goal.margin)) / 100 }
     private var easy: Double { band?.upperBound ?? min(0.999, Double(goal.target + goal.margin) / 100) }
     /// The check-up of Technique: from this share on an exercise is clean.
     var clean: Double { Double(settings.clean) / 100 }
@@ -1089,6 +1119,7 @@ extension Course {
         case .solo: (settings.soloTarget, settings.soloMargin)
         case .leads: (settings.leadsTarget, settings.leadsMargin)
         case .spare: (settings.spareTarget, settings.spareMargin)
+        case .transposing: (settings.transposingTarget, settings.transposingMargin)
         case .rhythm: (settings.rhythmTarget, settings.rhythmMargin)
         default: (settings.target, settings.margin)
         }
@@ -1362,10 +1393,15 @@ extension Course {
 
     /// The tempo at the very start and at the most, per cent by which it changes, and how much slower a harder one begins.
     private var beat: (first: Int, most: Int, step: Int, pace: (String) -> Double) {
-        subject == .solo ? (settings.solo.first, settings.solo.most, settings.solo.step, Solo.pace) : subject == .leads ? (settings.leads.first, settings.leads.most, settings.leads.step, Leads.pace) : (settings.push.firstTempo, settings.harmony.most, settings.harmony.step, Harmony.pace)
+        switch subject {
+        case .solo: (settings.solo.first, settings.solo.most, settings.solo.step, Solo.pace)
+        case .leads: (settings.leads.first, settings.leads.most, settings.leads.step, Leads.pace)
+        case .transposing: (settings.transposing.first, settings.transposing.most, settings.transposing.step, { _ in 1 })
+        default: (settings.push.firstTempo, settings.harmony.most, settings.harmony.step, Harmony.pace)
+        }
     }
 
-    /// Of Lead sheets: how hard the tunes are, 1 to 10. It goes up and down with what is right, as the tempo does.
+    /// Of Lead sheets and Transposition: how hard the music is, 1 to 10. It goes up and down with what is right, as the tempo does.
     var tuneLevel: Double { saved.levels?["~tune"] ?? 1 }
     /// Where the left hand is free it begins anew with the easiest tunes, and a whole tune in a new key is easier than its parts would be.
     func tuneLevel(for item: String) -> Double {
@@ -1390,17 +1426,32 @@ extension Course {
 
     /// Counts a whole tune that was played: from the page it is one to learn by heart when it went well, from memory a step further.
     func learn(_ tune: String, _ item: String, share: Double) {
-        guard let (way, sharps) = Leads.split(item), way.isWhole else { return }
+        guard let (way, sharps) = Leads.split(item), way.isWhole, way.group == .yours else { return }
         let name = "\(tune):\(sharps)", old = saved.learnt?[name]
         guard old != nil || way == .heart || share >= hard else { return }
         saved.learnt = (saved.learnt ?? [:]).merging([name: Learnt(turns: (old?.turns ?? 0) + (way == .heart && share >= hard ? 1 : 0), day: today())]) { $1 }
         save()
     }
 
+    func sung(_ sequence: String) -> Sung? { saved.sung?[sequence] }
+
+    /// Counts a tune that was played for a firm progression; what else stands in it has had its tune then, too.
+    func sing(_ turn: Together.Turn, share: Double) {
+        let name = LeadBook.shared.id(turn.place), new = Sung(place: name, sharps: turn.sharps, shift: turn.shift)
+        var all = saved.sung ?? [:]
+        if turn.place.extract != nil, all[turn.id]?.place != name { all[turn.id] = new }
+        if share >= hard {
+            all[turn.id]?.turns = turn.isLast ? 2 : 1
+            for other in turn.others where all[other] == nil { all[other] = Sung(place: name, sharps: turn.sharps, shift: turn.shift, turns: 2) }
+        }
+        saved.sung = all
+        save()
+    }
+
     /// A rhythm has a tempo of its own once it was played.
     func wasPlayed(rhythm item: String) -> Bool { saved.levels?[item] != nil }
 
-    /// Quarter notes a minute at which a progression comes, "I-V-vi-IV:close", or a way of playing a lead sheet, in all keys the same: at first
+    /// Quarter notes a minute at which a progression comes, "I-V-vi-IV:close", or a way of playing a lead sheet, in all keys the same, or a step of Transposition: at first
     /// somewhat slower than those played before; a progression at the first tempo that is set, whatever a check-up found.
     /// With only the numerals, or in another pattern, a share of that, the same for all.
     func tempo(harmony group: String, _ variation: String? = nil) -> Double {
@@ -1408,7 +1459,9 @@ extension Course {
         let own = beat, others = (saved.levels ?? [:]).filter { !$0.key.hasPrefix("~") }.map { $1 / own.pace($0) }.sorted()
         if subject == .harmony, !isPlacing, isUnplayed(group) { return Double(min(own.first, own.most)) }
         let tempo = saved.levels?[group] ?? own.pace(group) * (others.isEmpty ? Double(own.first) : 0.9 * others[others.count / 2])
-        return min(Double(max(own.first, own.most)), max(20, tempo))
+        // A style gets no faster than its songs are.
+        let style = subject == .harmony ? Harmony.style(group) : subject == .leads ? Style.named[group] : nil
+        return min(Double(max(own.first, min(own.most, style?.tempo.upperBound ?? own.most))), max(20, tempo))
     }
 
     /// Counts a progression, whose tempo changes as the speed in Technique does. The last steps to being known need the tempo of the very start.
@@ -1418,20 +1471,21 @@ extension Course {
             log.notice("not counted: \(item, privacy: .public) is not in what \(self.subject.rawValue, privacy: .public) trains now")
             return false
         }
-        let group = subject == .leads ? Leads.group(item) : Harmony.group(item), old = tempo(harmony: group, variation), new = old * pow(1 + Double(beat.step) / 100, (isPlacing ? 2 : 1) * off(share))
+        let group = subject == .leads ? Leads.group(item) : subject == .transposing ? item : Harmony.group(item), old = tempo(harmony: group, variation), new = old * pow(1 + Double(beat.step) / 100, (isPlacing ? 2 : 1) * off(share))
         if subject == .harmony, !isPlacing, variation == nil, new < old, isUnplayed(group), saved.tried?[group] ?? 0 < settings.push.tries - 1 {
             saved.tried = (saved.tried ?? [:]).merging([group: 1], uniquingKeysWith: +)
-            once = item
-            log.notice("tempo of \(item, privacy: .public) stays at \(old): \(share), once more")
-            save()
-            return true
+            // It is one of the times that it may come on a day.
+            count(of: item, isClean: false)
+            if !isPutAway(item) { once = item }
+            log.notice("tempo of \(item, privacy: .public) stays at \(old): \(share)\(self.once == item ? ", once more" : "", privacy: .public)")
+            return once == item
         }
         let level = variation.map { ("~" + $0, min(1.2, new / tempo(harmony: group))) } ?? (group, new)
         saved.levels = (saved.levels ?? [:]).merging([level.0: level.1]) { $1 }
         if subject == .leads {
             let own = LeadWay(rawValue: group)?.group == .yours ? "~yours" : "~tune"
             saved.levels![own] = min(10, max(1, (saved.levels![own] ?? 1) + (isPlacing ? 0.6 : 0.2) * off(share)))
-        }
+        } else if subject == .transposing { saved.levels!["~tune"] = min(10, max(1, tuneLevel + (isPlacing ? 0.6 : 0.2) * off(share))) }
         log.notice("tempo of \(item, privacy: .public) \(variation ?? "", privacy: .public) \(old) to \(self.tempo(harmony: group, variation)): \(share)")
         // An idea is copied and changed before one like it is played: none of these is left out.
         let steps = subject == .solo && self[item].steps < 2 && Songs.split(item) == nil ? 1 : steps(share)
@@ -1530,8 +1584,9 @@ extension Course {
         saved.levels = saved.levels?.filter { stays($0.key + ":") }
         saved.read = saved.read?.filter { stays($0.key + ":") }
         saved.practised = saved.practised?.filter { stays($0.prefix { $0 != "~" } + ":") }
-        for part in Set((saved.trained ?? [:]).keys).union((saved.began ?? [:]).keys) where !stays(part + ":") {
+        for part in Set((saved.trained ?? [:]).keys).union((saved.began ?? [:]).keys).union((saved.broken ?? [:]).keys) where !stays(part + ":") {
             saved.trained?[part] = nil
+            saved.broken?[part] = nil
             saved.began?[part] = nil
         }
         Speeds.shared.forget { !stays($0 + ":") }

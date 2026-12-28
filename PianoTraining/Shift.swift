@@ -28,7 +28,7 @@ enum Shift {
         guard (4...14).contains(own.count), let begin = own.first?.start else { return nil }
         let steps = own.map(\.note.step), keys = own.map(\.note.key)
         guard steps.max()! - steps.min()! <= 4, keys.max()! - keys.min()! <= 7, Set(keys).count > 2 else { return nil }
-        return Phrase(title: "“\(tune.title)”", isMinor: tune.minor, notes: own.map { Phrase.Note(letters: $0.note.step - tonic.step, semitones: $0.note.key - tonic.key, start: $0.start - begin, length: min(960, $0.end - $0.start)) })
+        return Phrase(title: "“\(tune.title)”", isMinor: tune.minor, notes: own.map { Phrase.Note(letters: $0.note.step - tonic.step, semitones: $0.note.key - tonic.key, start: $0.start - begin, length: min(960, $0.end - $0.start)) }, swing: Phrase.swing(song.swing, at: begin))
     }
 
     /// Whole tunes that stay within an octave.
@@ -69,7 +69,7 @@ enum Shift {
         guard let number = Quiz.rest(item).split(separator: "/").dropFirst().first.flatMap({ Int($0) }) else { return tune.song }
         guard let own = tune.extracts.enumerated().first(where: { ($1.number ?? $0 + 1) == number })?.element else { return nil }
         let whole = 1920 * own.time[0] / own.time[1]
-        return Song(time: own.time, sharps: own.sharps, bars: own.bars, order: Array(own.bars.indices), phrases: [0, own.bars.count / 2 * whole])
+        return Song(time: own.time, sharps: own.sharps, bars: own.bars, order: Array(own.bars.indices), phrases: [0, own.bars.count / 2 * whole], swing: own.swing)
     }
 
     // MARK: The keys

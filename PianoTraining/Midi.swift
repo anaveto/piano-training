@@ -155,7 +155,7 @@ final class Midi: NSObject {
     }
 
     func scan(_ on: Bool) {
-        guard central.state == .poweredOn else { return log.notice("no search for keyboards: Bluetooth is \(central.state.rawValue), 5 is on") }
+        guard central.state == .poweredOn else { return log.notice("no search for keyboards: Bluetooth is \(self.central.state.rawValue), 5 is on") }
         if on { central.scanForPeripherals(withServices: [service]) } else { central.stopScan() }
     }
 
@@ -197,7 +197,7 @@ final class Midi: NSObject {
             listening = source
             destination = source == 0 ? 0 : destination(of: source)
             receives = destination != 0
-            if source != 0, !receives { log.notice("\(selectedName) takes no notes: nothing can be sent to it, \(MIDIGetNumberOfDestinations()) outputs are there") }
+            if source != 0, !receives { log.notice("\(self.selectedName) takes no notes: nothing can be sent to it, \(MIDIGetNumberOfDestinations()) outputs are there") }
             isTold = false
             setLocalControl()
             kawai.relink(receives)
@@ -222,7 +222,7 @@ final class Midi: NSObject {
     /// Sends one message (status without channel, two data bytes), now or later: on the channel that the keyboard itself plays on, or on another one, counted from 0.
     func send(_ message: [UInt8], after seconds: Double = 0, channel other: UInt8? = nil) {
         guard destination != 0 else {
-            if !isTold { log.notice("nothing is sent: \(listening == 0 ? "no keyboard is connected" : "\(selectedName) takes no notes")") }
+            if !isTold { log.notice("nothing is sent: \(self.listening == 0 ? "no keyboard is connected" : "\(self.selectedName) takes no notes")") }
             return isTold = true
         }
         send([message.reduce(UInt32(0x20)) { $0 << 8 | UInt32($1) } | UInt32(other ?? channel) << 16], after: seconds)
@@ -275,7 +275,7 @@ final class Midi: NSObject {
     private func updateBluetoothLink() {
         guard central?.state == .poweredOn, let id = selectedID, let uuid = UUID(uuidString: id) else { return }
         if nearby[id] == nil { nearby[id] = central.retrievePeripherals(withIdentifiers: [uuid]).first }
-        guard let peripheral = nearby[id] else { return log.notice("no link asked: the iPad does not know \(selectedName) \(id) any more, it has to be found") }
+        guard let peripheral = nearby[id] else { return log.notice("no link asked: the iPad does not know \(self.selectedName) \(id) any more, it has to be found") }
         if listening != 0 {
             if peripheral.state == .connected || peripheral.state == .connecting {
                 central.cancelPeripheralConnection(peripheral)

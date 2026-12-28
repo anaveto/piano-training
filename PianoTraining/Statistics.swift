@@ -5,14 +5,14 @@ import os
 /// What is counted: the notes of ear training, the chords, the keys of sight reading, the exercises of Technique, and the
 /// passages of pieces.
 enum Subject: String, CaseIterable, Identifiable {
-    case notes, byEar, shift, chords, harmony, leads, theory, keys, rhythm, technique, passages, solo, spare, mistakes, others
+    case notes, byEar, shift, chords, harmony, leads, theory, keys, transposing, rhythm, technique, passages, solo, spare, mistakes, others
 
     /// Those that this app has the material for, in the order of the categories.
     static let there = Category.allCases.flatMap(\.subjects).filter { ($0 != .leads || LeadBook.isThere) && ($0 != .mistakes || Finding.isThere) && ($0 != .spare || Library.isThere) && ($0 != .others || Others.isThere) }
 
     var id: Self { self }
     /// As on the home screen.
-    var title: String { ["notes": "Notes and chords by ear", "byEar": "Playing by ear", "shift": "Transposing by ear", "chords": "Chord notation", "harmony": "Progressions", "leads": "Lead sheets", "theory": "Keys, intervals, analysis", "keys": "Sight reading", "rhythm": "Rhythm", "technique": "Scales and exercises", "passages": "Learn a piece", "solo": "Improvisation", "spare": "Leaving notes out", "others": "Playing with others", "mistakes": "Finding mistakes"][rawValue]! }
+    var title: String { ["notes": "Notes and chords by ear", "byEar": "Playing by ear", "shift": "Transposing by ear", "chords": "Chord notation", "harmony": "Progressions", "leads": "Lead sheets", "theory": "Keys, intervals, analysis", "keys": "Sight reading", "transposing": "Transposing at sight", "rhythm": "Rhythm", "technique": "Scales and exercises", "passages": "Learn a piece", "solo": "Improvisation", "spare": "Leaving notes out", "mistakes": "Finding mistakes", "others": "Playing with others"][rawValue]! }
     /// Played from sheet music at a beat: how much of an exercise is right counts, not whether an answer is.
     var isPlayed: Bool { ![.notes, .byEar, .shift, .chords, .theory, .mistakes].contains(self) }
     /// The player's own verdict can come before the app's; where mistakes are what is asked for, it is the answer.
@@ -27,7 +27,7 @@ enum Category: String, CaseIterable, Identifiable {
 
     var subjects: [Subject] {
         switch self {
-        case .reading: [.keys, .spare, .leads]
+        case .reading: [.keys, .spare, .leads, .transposing]
         case .listening: [.notes, .byEar, .shift, .mistakes]
         case .theory: [.chords, .harmony, .theory]
         case .technique: [.technique, .rhythm]
@@ -263,11 +263,13 @@ extension Subject {
         case .keys: return Int(item).map { MusicKey(rawValue: $0).name }
         case .chords:
             return Chord(id: item)?.symbol
-        case .technique: return Drill(item)?.name
+        // One that was made of the user's own music stands there with its name.
+        case .technique: return Drill(item)?.name ?? (item.contains(" ") ? item : nil)
         case .harmony: return Harmony.name(item)
         case .solo: return Solo.name(item)
         case .leads: return Leads.name(item)
         case .spare: return SpareStep(rawValue: item)?.name
+        case .transposing: return Transposing.name(item)
         case .others: return OthersStep.split(item).map { "\($0.step.name), stage \($0.stage)" }
         case .rhythm: return Rhythm.name(item)
         case .passages: return item

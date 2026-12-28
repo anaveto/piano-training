@@ -172,16 +172,18 @@ struct WholeTune {
     /// The ticks of each phrase, and the chords that begin in them.
     let parts: [Range<Int>]
     let chords: [(from: Int, to: Int, chord: Numeral, bass: Written, name: String, key: MusicKey)]
+    private let swings: [Piece.Swing]
 
     /// The app plays, and nothing is asked; the line of one phrase, its bass notes or its chords one after the other; or all of it in one's own way.
     enum Form { case listen, line, bass, chords, free }
     struct Step { let form: Form, phrases: Range<Int> }
 
     /// `song`: a part of the tune in place of all of it. `isNumbered`: the chords are named by their place in the key.
-    init?(_ tune: Tune, _ song: Song? = nil, in key: MusicKey, turn: (phrase: Int, key: MusicKey)? = nil, isNumbered: Bool = false) {
+    /// `swings`: whether it is swung, where the user says it.
+    init?(_ tune: Tune, _ song: Song? = nil, in key: MusicKey, turn: (phrase: Int, key: MusicKey)? = nil, isNumbered: Bool = false, swings: Bool? = nil) {
         guard let song = song ?? tune.song, key.isMinor == tune.minor else { return nil }
         let written = MusicKey(rawValue: song.sharps + (tune.minor ? 22 : 7)), parts = song.parts
-        (self.tune, self.key, self.turn, bar, self.parts) = (tune, key, turn, song.whole, parts)
+        (self.tune, self.key, self.turn, bar, self.parts, self.swings) = (tune, key, turn, song.whole, parts, (swings.map { $0 ? [[0, 8]] : [] } ?? song.swing ?? []).map { Piece.Swing(tick: $0[0], unit: $0[1]) })
         let place = turn.map { parts[$0.phrase].lowerBound } ?? .max
         let old = Question.tonic(written, from: 60), notes = song.written, middle = notes.map { $0.note.key - old.key }.reduce(0, +) / max(1, notes.count)
         var tonic = Question.tonic(key, from: 48)
@@ -263,7 +265,8 @@ struct WholeTune {
         guard !notes.isEmpty else { return nil }
         // It begins with what sounds first.
         let begin = min(notes[0].start, step.form == .line ? .max : changes.map(\.from).filter { $0 >= parts[step.phrases.lowerBound].lowerBound || step.phrases.lowerBound == 0 }.min() ?? .max), beat = 60 / Double(tempo)
-        func second(_ tick: Int) -> Double { Double(max(0, tick - begin)) / 480 * beat }
+        let swung = Swung(swings, upbeat: 0, pace: beat / 480, times: notes.flatMap { [$0.start, $0.end] })
+        func second(_ tick: Int) -> Double { max(0, swung.sounds(Double(tick)) - swung.sounds(Double(begin))) / 480 * beat }
         let isAccompanied = kind != .whole || step.form == .listen, asksChords = step.form == .bass || step.form == .chords
         question.sounds = notes.map { Sheet.Sounding(key: $0.note.key, on: second($0.start), off: second($0.end) - 0.03 * beat, velocity: asksChords ? upper : nil) }
         let first = changes.prefix { $0.key == changes[0].key }, hands = [Array(first), Array(changes.dropFirst(first.count))].flatMap { own in own.first.flatMap { Voicing.close.voiced(own.map(\.chord), in: $0.key) } ?? [] }

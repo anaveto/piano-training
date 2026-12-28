@@ -121,7 +121,7 @@ if files.count > 4, files[1].lastPathComponent == "pages" {
     var near = 0, count = 0, times: [Double] = []
     for page in pages {
         guard let data = try? Data(contentsOf: files[4].appending(path: page.page + ".musicxml")), let sheet = try? Sheet(file: data) else { print("not opened: \(page.page)"); continue }
-        let notes = sheet.sounding(tempo: 60).map { note($0.on, $0.key, $0.off - $0.on) }, start = worked(), found = all.find(notes, isPage: true, cores: 1)
+        let notes = sheet.sounding(tempo: 60, .plain).map { note($0.on, $0.key, $0.off - $0.on) }, start = worked(), found = all.find(notes, isPage: true, cores: 1)
         times.append(worked() - start)
         let theirs = ((page.scores ?? []) + (page.aria ?? [])).compactMap { one -> Double? in if case .number(let value) = one[0] { return value }; return nil }.max() ?? 0, mine = found.first?.worth ?? 0
         count += 1

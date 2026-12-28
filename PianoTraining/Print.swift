@@ -1061,6 +1061,13 @@ extension Pieces {
         }
     }
 
+    /// A piece from before the app kept all signs of a page gets them from its file, where its notes are still those of the file.
+    func complete(_ id: String) {
+        guard var piece = self[id], piece.sheet.notesAlone.bars == piece.sheet.bars, let own = source(of: id).flatMap({ try? Sheet(file: $0) })?.fitted, own.notesAlone.bars == piece.sheet.cleared.bars, own.bars != piece.sheet.bars else { return }
+        piece.sheet.bars = own.bars
+        save(piece)
+    }
+
     /// The file itself; that of a ready score which was opened before files were kept comes from its shelf.
     func source(of id: String) -> Data? {
         if let own = kept(id, "musicxml") { return own }
@@ -1078,43 +1085,23 @@ extension Pieces {
 
 extension Sheet {
     /// The sheet as MusicXML. `file`: what it was read from. It comes back as it is where no note was changed; else the sheet takes over its
-    /// words, tempos, repeats, fingerings and lyrics.
+    /// lyrics, the one thing that it does not hold.
     func written(over file: Data? = nil) throws -> Data {
         var old: Sheet?
         if let file {
             // The app reads no MEI: an edition in it is printed as it is.
             if Printable.isMEI(file) { return file }
             do { old = try Sheet(file: file) } catch { log.error("printed without the words and fingerings of its file, \(self.title, privacy: .public): \(error, privacy: .public)") }
-            if let old, old.fitted.bars == cleared.bars { return file }
+            // One that was saved before the app kept these signs has its notes alone.
+            if let old, old.fitted.bars == cleared.bars || old.fitted.notesAlone.bars == cleared.bars { return file }
         }
-        let root = try whole(), part = root.all("part")[0], bars = part.all("measure")
-        // The app draws its octave lines itself: here the notes go back up, and the line is a sign.
-        let octaves = (root.attributes.removeValue(forKey: "octaves") ?? "").split(separator: " ").compactMap { Int($0) }, begins = begins
-        var lifted: [Int: [Int: Int]] = [0: [:], 1: [:]]
-        for at in stride(from: 0, to: octaves.count, by: 4) { if let bar = begins.firstIndex(of: octaves[at]) { lifted[octaves[at + 2]]![bar] = octaves[at + 3] } }
-        for (staff, own) in lifted {
-            for (bar, lift) in own {
-                for note in bars[bar].all("note") where note.number("staff") == staff + 1 { if let octave = note.first("pitch/octave") { octave.text = "\((Int(octave.text) ?? 4) + lift)" } }
-                func sign(_ type: String) -> Node { Node("direction", [:], [Node("direction-type", [:], [Node("octave-shift", ["type": type, "size": abs(lift) == 2 ? "15" : "8", "number": "\(staff + 1)"])]), Node("staff", text: "\(staff + 1)")]) }
-                if own[bar - 1] != lift { bars[bar].children.insert(sign(lift > 0 ? "down" : "up"), at: bars[bar].children.first?.name == "attributes" ? 1 : 0) }
-                if own[bar + 1] != lift { bars[bar].children.append(sign("stop")) }
-            }
-        }
-        // The signature of the first bar stands for all of them so far.
-        let changes = [0] + self.bars.indices.dropFirst().filter { sharps(at: $0) != sharps(at: $0 - 1) } + [self.bars.count]
-        for (from, to) in zip(changes, changes.dropFirst()) where from > 0 {
-            if let own = bars[from].first("attributes"), bars[from].children.first === own { own.children.insert(Node("key", [:], [Node("fifths", text: "\(sharps(at: from))")]), at: 0) } else {
-                bars[from].children.insert(Node("attributes", [:], [Node("key", [:], [Node("fifths", text: "\(sharps(at: from))")])]), at: 0)
-            }
-            for note in bars[from..<to].flatMap({ $0.all("note") }) { note.children.removeAll { $0.name == "accidental" } }
-            try Music.writeSigns(Node("part", [:], Array(bars[from..<to])), sharps(at: from))
-        }
+        let root = try whole(), bars = root.all("part")[0].all("measure")
         if let file, let old, let other = Node.read((try? Zip.score(file)) ?? file) { take(from: other, old.bars, into: bars) }
         root.children.insert(contentsOf: [Node("work", [:], [Node("work-title", text: title)]), Node("identification", [:], [Node("creator", ["type": "composer"], text: composer)])], at: 0)
         return Data(root.xml.utf8)
     }
 
-    private var cleared: Sheet {
+    fileprivate var cleared: Sheet {
         var out = fitted
         for bar in out.bars.indices { out.bars[bar].isRepaired = false }
         return out
@@ -1130,35 +1117,11 @@ extension Sheet {
             for bar in old.indices where place[bar] == nil { if let before = place[bar - 1], before + 1 < bars.count, !place.values.contains(before + 1) { place[bar] = before + 1 } }
         }
         let all = root.all("part"), piano = all.first { $0.every("staves").contains { Int($0.text) == 2 } }, parts = piano.map { [$0] } ?? Array(all.prefix(2))
-        for (number, part) in parts.enumerated() {
-            var divisions = 1.0
-            for (bar, measure) in part.all("measure").enumerated() {
-                var now = 0.0, words: [Node] = []
-                for e in measure.children {
-                    let length = Double(e.number("duration") ?? 0) * 480 / divisions
-                    switch e.name {
-                    case "attributes": if let own = e.number("divisions"), own > 0 { divisions = Double(own) }
-                    case "backup": now -= length
-                    case "forward": now += length
-                    case "note": if e.first("chord") == nil, e.first("grace") == nil { now += length }
-                    case "direction":
-                        let types = e.all("direction-type").filter { $0.children.contains { ["words", "metronome", "rehearsal", "segno", "coda", "symbol"].contains($0.name) } }
-                        guard !types.isEmpty else { continue }
-                        let at = Int((now + Double(e.number("offset") ?? 0) * 480 / divisions).rounded())
-                        words.append(Node("direction", e.attributes, types + [Node("offset", text: "\(at)")] + (piano == nil ? [Node("staff", text: "\(number + 1)")] : e.all("staff")) + e.all("sound")))
-                    default: break
-                    }
-                }
-                guard let to = place[bar] else { continue }
-                bars[to].children.insert(contentsOf: words, at: (bars[to].children.firstIndex { $0.name != "attributes" }) ?? bars[to].children.count)
-                guard number == 0 else { continue }
-                for line in measure.all("barline") { if line.attributes["location"] == "left" { bars[to].children.insert(line, at: 0) } else { bars[to].children.append(line) } }
-            }
+        for part in parts {
             let new = Node("part", [:], bars), notes = Dictionary(Printable.notes(new).compactMap { own in Printable.key(own.note).map { ("\(own.bar):\(own.tick):\($0)", own.note) } }) { first, _ in first }
             for (bar, note, tick) in Printable.notes(part) {
-                let kept = note.all("notations").flatMap { $0.all("technical") }, sung = note.all("lyric")
-                guard !kept.isEmpty || !sung.isEmpty, let to = place[bar], let key = Printable.key(note), let own = notes["\(to):\(tick):\(key)"] else { continue }
-                if !kept.isEmpty { own.children.append(Node("notations", [:], kept)) }
+                let sung = note.all("lyric")
+                guard !sung.isEmpty, let to = place[bar], let key = Printable.key(note), let own = notes["\(to):\(tick):\(key)"] else { continue }
                 own.children += sung
             }
         }

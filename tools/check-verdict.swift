@@ -20,7 +20,7 @@ func expect(_ name: String, _ ok: Bool) { if !ok { failed += 1 }; print(ok ? "ok
     UserDefaults.standard.register(defaults: ["checkUp": isCheckUp]); Speeds.shared = Speeds(isKept: false); Shades.shared = Shades(isKept: false)
     var settings = Settings()
     (settings.verdictEverywhere, settings.tempo, settings.options.dynamics) = (true, tempo, .no)
-    (settings.autoKeys, settings.autoRhythm, settings.autoTechnique, settings.autoHarmony, settings.autoLeads) = (isAutomatic, isAutomatic, isAutomatic, isAutomatic, isAutomatic)
+    (settings.autoKeys, settings.autoRhythm, settings.autoTechnique, settings.autoHarmony, settings.autoLeads, settings.autoTransposing) = (isAutomatic, isAutomatic, isAutomatic, isAutomatic, isAutomatic, isAutomatic)
     settings.readsFree = isFree
     let name = "\(subject.title), \(isCheckUp ? "check-up" : isAutomatic ? "automatic" : "chosen")\(part == nil ? "" : ", a piece by itself")\(isFree || part?.isFree == true ? ", free tempo" : "") at \(tempo)"
     let isFree = isFree || part?.isFree == true
@@ -272,7 +272,7 @@ MainActor.assumeIsolated {
         music(.passages, isAutomatic: true, isCheckUp: false, tempo: 60)
         for free in [false, true] { music(.passages, isAutomatic: true, isCheckUp: false, tempo: 60, part: .init(id: work.id, bars: 0..<3, tempo: 60, isFree: free, repeats: true)) }
     }
-    for subject in [Subject.keys, .rhythm, .technique, .harmony, .leads] where part.isEmpty || part == subject.rawValue {
+    for subject in [Subject.keys, .rhythm, .technique, .harmony, .leads, .transposing] where part.isEmpty || part == subject.rawValue {
         for tempo in subject == .keys ? [20, 60, 200] : [60] where only.isEmpty || only == "\(tempo)" { music(subject, isAutomatic: true, isCheckUp: false, tempo: tempo) }
         if only.isEmpty || only == "check-up" { music(subject, isAutomatic: true, isCheckUp: true, tempo: 60) }
         if only.isEmpty || only == "chosen" { music(subject, isAutomatic: false, isCheckUp: false, tempo: 60) }

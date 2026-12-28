@@ -35,7 +35,7 @@ extension Sheet {
         changePitches(spot) { pitch in
             // From the lowest key of a piano to the highest.
             let step = min(max(5, pitch.step + steps), 56)
-            pitch = Pitch(step: step, alter: steps % 7 == 0 ? pitch.alter : key.sign(ofStep: step), isTied: false, isAcross: pitch.isAcross)
+            (pitch.step, pitch.alter, pitch.isTied) = (step, steps % 7 == 0 ? pitch.alter : key.sign(ofStep: step), false)
         }
     }
 
@@ -43,8 +43,9 @@ extension Sheet {
     mutating func set(_ spot: Spot, keys: [Int], length: Length? = nil) {
         let sharps = sharps(at: spot.bar)
         change(spot) { event in
-            let isAcross = event.pitches.first?.isAcross ?? false
+            let old = event.pitches, isAcross = old.first?.isAcross ?? false
             event.pitches = keys.sorted().map { var new = Pitch(key: $0, sharps: sharps); new.isAcross = isAcross; return new }
+            if old.count == event.pitches.count { for index in old.indices { event.pitches[index].finger = old[index].finger } }
             event.gap = nil
             if event.length.type == 0 { event.length = length ?? Length() }
         }
@@ -93,6 +94,13 @@ extension Sheet {
             bars[spot.bar].voices[spot.voice].events[place].length.normal = own ? 1 : 2
         }
         bars[spot.bar].isRepaired = false
+    }
+
+    /// The bars of the next page after its own.
+    mutating func append(_ other: Sheet) {
+        let before = slurs, count = bars.count, after = other.slurs
+        bars += other.bars
+        if !before.isEmpty || !after.isEmpty { set(slurs: before + after.map { Slur(from: $0.from.moved(count), to: $0.to.moved(count)) }) }
     }
 
     mutating func insertBar(after bar: Int) { bars.insert(Bar(), at: min(bar + 1, bars.count)) }
@@ -265,33 +273,6 @@ extension Sheet {
     }
     /// Notes stay where they are; the signs before them change.
     mutating func setSharps(_ sharps: Int, at bar: Int) { if sharps != self.sharps(at: bar) || bar == 0 { bars[bar].sharps = sharps } }
-}
-
-extension Sheet {
-    /// The notes by seconds at so many quarter notes a minute, those tied together as one.
-    func sounding(tempo: Int, staff: Int? = nil) -> [Sounding] {
-        var out: [Sounding] = [], open: [Int: Int] = [:], begun = 0
-        let second = 1 / (8 * Double(tempo)), swung = swung(tempo: tempo)
-        for bar in bars.indices {
-            let whole = ticks(of: bar)
-            var all: [(tick: Int, end: Int, pitch: Pitch, short: Bool)] = []
-            for voice in bars[bar].voices {
-                let starts = Self.starts(voice.events, bar: whole)
-                for (index, event) in voice.events.enumerated() where event.gap == nil {
-                    for pitch in event.pitches where staff == nil || (pitch.isAcross ? 1 - voice.staff : voice.staff) == staff {
-                        all.append(event.isGrace ? (max(0, starts[index] - 60), starts[index], pitch, false) : (starts[index], starts[index + 1], pitch, event.marks.contains("staccato") || event.marks.contains("staccatissimo")))
-                    }
-                }
-            }
-            for note in all.sorted(by: { $0.tick < $1.tick }) {
-                let on = swung.sounds(Double(begun + note.tick)) * second, off = swung.sounds(Double(begun + (note.short ? note.tick + (note.end - note.tick) / 2 : note.end))) * second
-                if let before = open.removeValue(forKey: note.pitch.key), abs(out[before].off - on) < 0.01 { out[before] = Sounding(key: note.pitch.key, on: out[before].on, off: off) } else { out.append(Sounding(key: note.pitch.key, on: on, off: off)) }
-                if note.pitch.isTied { open[note.pitch.key] = out.lastIndex { $0.key == note.pitch.key } }
-            }
-            begun += whole
-        }
-        return out
-    }
 }
 
 extension MusicKey {

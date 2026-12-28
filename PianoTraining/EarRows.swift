@@ -27,10 +27,10 @@ struct EarRow {
 
     // MARK: What was played
 
-    /// `up`: how many keys had come down when this one went up; nothing while it is down.
-    struct Stroke { let key: Int; var up: Int? }
-    /// `hits`: which of the notes came. `isShifted`: all did, in another octave. `isApart`: all did, but what sounds together was not down together.
-    struct Verdict { var isRight = false, share = 0.0, hits: [Bool] = [], isShifted = false, isApart = false }
+    /// `up`: how many keys had come down when this one went up; nothing while it is down. `on`: when it came down.
+    struct Stroke { let key: Int; var up: Int?; var on = 0.0 }
+    /// `hits`: which of the notes came; `fits`: which of the keys belong there. `isShifted`: all did, in another octave. `isApart`: all did, but what sounds together was not down together.
+    struct Verdict { var isRight = false, share = 0.0, hits: [Bool] = [], fits: [Bool] = [], isShifted = false, isApart = false }
 
     /// Compares the keys in their order with the moments; inside of a moment the order is free, but the first key stays down until the last one comes.
     func judge(_ strokes: [Stroke]) -> Verdict {
@@ -46,15 +46,16 @@ struct EarRow {
                 }
             }
         }
-        var hits: [[Bool]] = [], end = played.count, isTogether = true
+        var hits: [[Bool]] = [], fits = played.map { _ in false }, end = played.count, isTogether = true
         for (index, moment) in asked.enumerated().reversed() {
             while end > 0, from[index + 1][end] == nil { end -= 1 }
             let begin = from[index + 1][end] ?? end
             hits.insert(moment.map { played[begin..<end].contains($0) }, at: 0)
+            for key in Set(moment) { if let index = played[begin..<end].firstIndex(of: key) { fits[index] = true } }
             if moment.count > 1, strokes[begin..<end].contains(where: { $0.up ?? end < end }) { isTogether = false }
             end = begin
         }
-        var out = Verdict(hits: Array(hits.joined()))
+        var out = Verdict(hits: Array(hits.joined()), fits: fits)
         out.share = 2 * Double(out.hits.filter { $0 }.count) / Double(max(1, count + played.count))
         let isWhole = out.share == 1
         out.isRight = isPiece ? out.share >= Self.enough : isWhole && isTogether
@@ -68,6 +69,27 @@ struct EarRow {
             }
         }
         return out
+    }
+
+    /// The keys as they were struck: in a row each by itself, else together what came within a quarter of a second.
+    func gathered(_ strokes: [Stroke]) -> [[Int]] {
+        var out: [[Int]] = []
+        for (index, stroke) in strokes.enumerated() {
+            if !isLine, index > 0, stroke.on - strokes[index - 1].on < 0.25 { out[out.count - 1].append(stroke.key) } else { out.append([stroke.key]) }
+        }
+        return out
+    }
+
+    /// The played moments beside those that were asked for. In a row they stand one beside the other; else what was asked for comes after all that was played.
+    func pairs(_ groups: [[Int]], _ judged: Verdict) -> [PlayedAnswer.Pair] {
+        var from = 0
+        let wrong = groups.map { keys in
+            defer { from += keys.count }
+            return Set(keys.enumerated().filter { !judged.fits[from + $0.offset] }.map(\.element))
+        }
+        if isLine, groups.count == moments.count { return groups.indices.map { ($0, $0, wrong[$0].isEmpty ? nil : wrong[$0]) } }
+        let all: [PlayedAnswer.Pair] = groups.indices.map { ($0, nil, wrong[$0].isEmpty ? nil : wrong[$0]) }
+        return judged.isRight ? all : all + moments.indices.map { (nil, $0, []) }
     }
 
     // MARK: The path
@@ -180,7 +202,7 @@ struct EarRow {
     /// The tunes phrase by phrase.
     nonisolated static func lines(of book: LeadBook) -> [Line] { book.tunes.flatMap { tune -> [Line] in
         guard let song = tune.song else {
-            return tune.extracts.map { own in Line(title: tune.title, keys: Song(time: own.time, sharps: own.sharps, bars: own.bars, order: Array(own.bars.indices), phrases: [0]).line.map(\.key)) }
+            return tune.extracts.map { own in Line(title: tune.title, keys: Song(time: own.time, sharps: own.sharps, bars: own.bars, order: Array(own.bars.indices), phrases: [0], swing: own.swing).line.map(\.key)) }
         }
         let line = song.line
         return song.parts.map { part in Line(title: tune.title, keys: line.filter { part.contains($0.start) }.map(\.key)) }
@@ -344,7 +366,7 @@ extension EarMusic.Piece {
     init?(_ sheet: Sheet, id: Int, title: String) {
         guard !sheet.bars.contains(where: { $0.voices.contains { $0.events.contains(where: \.isGrace) } }) else { return nil }
         // At 60 quarter notes a minute a second is one of them.
-        let hands = [0, 1].map { sheet.sounding(tempo: 60, staff: $0) }
+        let hands = [0, 1].map { sheet.sounding(tempo: 60, staff: $0, .plain) }
         var moments: [Moment] = [], starts: [Double] = [], at = 0.0
         for (hand, note) in hands.enumerated().flatMap({ hand, notes in notes.map { (hand, $0) } }).sorted(by: { ($0.1.on, $0.1.key) < ($1.1.on, $1.1.key) }) {
             if moments.last.map({ note.on - $0.at > 0.02 }) ?? true { moments.append(Moment(at: note.on)) }

@@ -1,7 +1,7 @@
 import Foundation
 
 /// A piece for the user and a partner, by what tools/make-duets.py found in it.
-struct Duet: Decodable {
+struct DuetPiece: Decodable {
     struct Change: Decodable {
         let bar: Int, tick: Int, what: String
         init(from decoder: Decoder) throws {
@@ -37,7 +37,7 @@ struct Duet: Decodable {
 /// All pieces with a partner: every file NAME.duets.
 final class Duets {
     static let shared = Duets()
-    private(set) var pieces: [Duet] = []
+    private(set) var pieces: [DuetPiece] = []
     private var files: [(data: Data, base: Int, from: Int)] = []
     /// Lengths of bars from real performances, as parts of what is usual in the bars around, for songs that nobody recorded.
     private(set) lazy var curves: [[Double]] = pieces.flatMap { piece in (piece.timing ?? []).map { row in Duets.parts(row) } }.filter { $0.count >= 8 }
@@ -48,7 +48,7 @@ final class Duets {
                 let data = try Data(contentsOf: url, options: .mappedIfSafe)
                 guard data.prefix(4) == Data("DUE1".utf8) else { throw CocoaError(.fileReadCorruptFile) }
                 let size = Int(UInt32(littleEndian: data.withUnsafeBytes { $0.loadUnaligned(fromByteOffset: 4, as: UInt32.self) }))
-                let all = try JSONDecoder().decode([Duet].self, from: try (Data(data[8..<8 + size]) as NSData).decompressed(using: .lzma) as Data)
+                let all = try JSONDecoder().decode([DuetPiece].self, from: try (Data(data[8..<8 + size]) as NSData).decompressed(using: .lzma) as Data)
                 files.append((data, 8 + size, pieces.count))
                 pieces += all
             } catch { log.error("\(url.lastPathComponent, privacy: .public): \(error, privacy: .public)") }
@@ -85,8 +85,8 @@ final class Duets {
     }
 
     /// Which bars come: of those that go with the step the ones whose level is nearest, and first what was not played yet.
-    func choose(_ step: OthersStep, _ stage: Int, level: Double, turn: Int, isSeen: (String) -> Bool) -> (piece: Int, cut: Duet.Cut)? {
-        struct Choice { let piece: Int, cut: Duet.Cut, far: Double }
+    func choose(_ step: OthersStep, _ stage: Int, level: Double, turn: Int, isSeen: (String) -> Bool) -> (piece: Int, cut: DuetPiece.Cut)? {
+        struct Choice { let piece: Int, cut: DuetPiece.Cut, far: Double }
         var all: [Choice] = []
         // For a free singer, those that real singers were measured in may be half a level further off.
         for (number, piece) in pieces.enumerated() {
@@ -100,9 +100,9 @@ final class Duets {
         let own = left[abs(turn &* 7919) % left.count]
         return (own.piece, own.cut)
     }
-    static func mark(_ piece: Duet, _ cut: Duet.Cut) -> String { "w:\(piece.id):\(cut.bars.lowerBound)" }
+    static func mark(_ piece: DuetPiece, _ cut: DuetPiece.Cut) -> String { "w:\(piece.id):\(cut.bars.lowerBound)" }
 
-    private static func fits(_ piece: Duet, _ step: OthersStep, _ stage: Int) -> Bool {
+    private static func fits(_ piece: DuetPiece, _ step: OthersStep, _ stage: Int) -> Bool {
         switch step {
         case .strict, .goesOn: stage > 1 || piece.kind != "sonata"
         case .entries, .trouble: piece.isSung
@@ -115,7 +115,7 @@ final class Duets {
         case .band: false
         }
     }
-    private static func fits(_ cut: Duet.Cut, _ step: OthersStep, _ stage: Int, _ turn: Int, _ piece: Duet) -> Bool {
+    private static func fits(_ cut: DuetPiece.Cut, _ step: OthersStep, _ stage: Int, _ turn: Int, _ piece: DuetPiece) -> Bool {
         switch step {
         case .strict, .goesOn, .balance: cut.kind == "strict"
         // In turns: alone before the singer, and bars to count.
