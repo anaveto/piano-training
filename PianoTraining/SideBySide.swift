@@ -7,7 +7,9 @@ final class SideBySide {
     enum Who: Hashable { case own(Date), pianist(String) }
     struct Own: Codable { let date: Date, strokes: [[Double]] }
 
-    let id: String, title: String, composer: String, ground: Ground, performances: [Performance]
+    let id: String, title: String, composer: String, ground: Ground
+    /// The pianists of the file, and behind them the recordings that the user added.
+    private(set) var performances: [Performance]
     /// Nothing for a recording without a score: its places are named by the time in it.
     let sheet: Sheet?
     /// Of a recording without a score: all pianists of its tune, this one among them.
@@ -37,7 +39,7 @@ final class SideBySide {
     static let kept = 10
 
     convenience init(_ piece: Work, _ store: Performances = .shared, folder: URL = SideBySide.folder) {
-        self.init(piece.id, piece.title, piece.sheet.composer, piece.sheet, Ground(piece.sheet), store.all[Self.name(piece)] ?? [], folder)
+        self.init(piece.id, piece.title, piece.sheet.composer, piece.sheet, Ground(piece.sheet), (store.all[Self.name(piece)] ?? []) + Recordings.shared.of(Self.name(piece)), folder)
     }
     /// A recording for which there is no score.
     convenience init?(_ solo: Performance, _ store: Performances = .shared, folder: URL = SideBySide.folder) {
@@ -59,8 +61,22 @@ final class SideBySide {
     }
 
     /// A score of the app's shelf has its name behind that of the shelf.
-    static func name(_ piece: Work) -> String { piece.id.hasPrefix("repertoire-") ? String(piece.id.dropFirst("repertoire-".count)) : piece.id }
+    static func name(_ piece: Work) -> String { name(piece.id) }
+    static func name(_ id: String) -> String { id.hasPrefix("repertoire-") ? String(id.dropFirst("repertoire-".count)) : id }
     static func has(_ piece: Work, _ store: Performances = .shared) -> Bool { store.all[name(piece)] != nil }
+
+    /// A recording that the user added stands beside the others and is the one to compare with.
+    func add(_ own: Recordings.Own) {
+        performances.append(own.performance)
+        second = .pianist(own.id)
+    }
+    func remove(_ id: String) {
+        Recordings.shared.delete(id)
+        performances.removeAll { $0.id == id }
+        takes[.pianist(id)] = nil
+        if first == .pianist(id) { first = own.first.map(Who.own) }
+        if second == .pianist(id) { second = performances.first.map { .pianist($0.id) } }
+    }
 
     func performance(_ who: Who?) -> Performance? { if case .pianist(let id) = who { performances.first { $0.id == id } } else { nil } }
     func title(_ who: Who?) -> String {

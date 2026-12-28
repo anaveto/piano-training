@@ -14,6 +14,7 @@ struct SideBySideView: View {
     @State private var playing: Playing?
     @State private var web: Web?
     @State private var next: String?
+    @State private var adds = false
 
     private struct Playing: Equatable { let who: SideBySide.Who, start: Double, from: Double, until: Double, bars: Range<Int> }
     private struct Web: Identifiable { let url: URL; var id: URL { url } }
@@ -43,6 +44,7 @@ struct SideBySideView: View {
         .background(Color.paper)
         .navigationTitle(page.title)
         .navigationBarTitleDisplayMode(.inline)
+        .sheet(isPresented: $adds) { RecordingView(piece: SideBySide.name(page.id), title: page.title, ground: page.ground) { page.add($0) } }
         .sheet(item: $web) { Safari(url: $0.url).ignoresSafeArea() }
         .navigationDestination(item: $next) { id in if let piece = Pieces.shared[id] { SideBySideView(piece, player: player) } }
         .task(id: [page.first, page.second, .pianist(page.id)]) { await page.load(); chosen = page.differences.first; passage = chosen?.bars }
@@ -52,12 +54,12 @@ struct SideBySideView: View {
                 try? await Task.sleep(for: .milliseconds(200))
                 let now = SightReader.now
                 if let playing, now > playing.until { self.playing = nil }
-                if playing == nil, !video.isPlaying { page.look(at: now) }
+                if playing == nil, !video.isPlaying, !adds { page.look(at: now) }
             }
         }
         .onAppear {
             show()
-            midi.onKey = { key, down, time, velocity in if playing == nil, !video.isPlaying { page.key(key, down, time, velocity) } }
+            midi.onKey = { key, down, time, velocity in if playing == nil, !video.isPlaying, !adds { page.key(key, down, time, velocity) } }
             midi.onSustain = { down, time in page.sustain(down, time) }
         }
         .onDisappear { hush(); midi.onKey = nil; midi.onSustain = nil }
@@ -84,7 +86,9 @@ struct SideBySideView: View {
                     .buttonStyle(.plain)
                     .accessibilityIdentifier("pianist \(one.player)")
                     .accessibilityAddTraits(isOn ? .isSelected : [])
+                    .contextMenu { if one.isAdded, page.sheet != nil { Button("Delete", systemImage: "trash", role: .destructive) { hush(); page.remove(one.id) } } }
                 }
+                if NoteWriter.isThere, page.sheet != nil { Button("Add a recording", systemImage: "plus") { hush(); page.drop(); adds = true }.buttonStyle(.bordered) }
             }
         }
     }
