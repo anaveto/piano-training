@@ -6,12 +6,15 @@ struct FewBars: View {
     enum Source: Identifiable {
         case picture(UIImage), pieces, draft(Draft)
         var id: String { switch self { case .picture(let picture): "picture \(ObjectIdentifier(picture).hashValue)"; case .pieces: "pieces"; case .draft(let draft): draft.id } }
-        /// "28 December, 02:55": two of one day have two names.
-        static var day: String { Date.now.formatted(.dateTime.day().month(.wide).hour(.twoDigits(amPM: .omitted)).minute().locale(Locale(identifier: "en_GB"))).replacing(" at ", with: ", ") }
+        /// "Photo of 28 December", and the next one of that day "Photo of 28 December, 2".
+        @MainActor static func name(_ kind: String) -> String {
+            let day = "\(kind) \(Date.now.formatted(.dateTime.day().month(.wide).locale(Locale(identifier: "en_GB"))))", names = Set(Pieces.shared.exercises.map(\.title))
+            return names.contains(day) ? (2...).lazy.map { "\(day), \($0)" }.first { !names.contains($0) }! : day
+        }
         /// Notes that are written by hand, or played.
         @MainActor static var hand: Source {
             var sheet = Sheet()
-            sheet.title = "Written on \(day)"
+            sheet.title = name("Written on")
             sheet.bars = [Sheet.Bar(clefs: [.treble, .bass], time: Sheet.Time(), sharps: 0)]
             return .draft(Draft(Work(id: Pieces.newID(), sheet: sheet, source: .hand, isExercise: true), isNew: true))
         }
@@ -207,7 +210,7 @@ private struct PageBars: View {
                 guard let few = bars.read(own, of: all, from: cut.origin, scale: scale, below: head) else { throw Sheet.Unfit("No notes were found in these bars.") }
                 log.notice("\(own.count) bars chosen, \(few.count) of \(all.bars.count) read are kept")
                 var (sheet, fixes) = all.few(few, found)
-                if sheet.title.isEmpty { sheet.title = "Photo of \(FewBars.Source.day)" }
+                if sheet.title.isEmpty { sheet.title = FewBars.Source.name("Photo of") }
                 let kept = await Task.detached(priority: .userInitiated) { Self.covered(part, cut, bars, own, scale, head) }.value
                 again()
                 read(Draft(Work(id: Pieces.newID(), sheet: sheet, source: .picture, isExercise: true), picture: kept, fixes: fixes, isNew: true))
