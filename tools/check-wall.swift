@@ -246,6 +246,60 @@ struct Life { var found: Int?, turn: Int?, wall: Wall?, isRight = false, plays =
     expect("where nothing helps: a rest for \(rests) of \(named), each change of the table and then seldom for \(seldoms), a new trial after that for \(again)", 10 * rests >= 7 * named && 10 * seldoms >= 6 * named && again > 0)
     expect("meanwhile the whole of it is never faster than \(rule.cap) % of the limit", faster == 0, "\(faster) times")
 
+    // MARK: Only one key is open
+    // A new exercise begins in one key, and there it has a wall below its first tempo. Until it is past that no other key comes, however many are set for a day.
+    for (keys, helps) in [(KeysADay.asItGoes, 0), (KeysADay.asItGoes, 1), (3, 0), (KeysADay.all, 0)] {
+        var some = settings
+        some.technique.keysADay = keys
+        let own = course(.technique, some), speeds = Speeds(isKept: false)
+        (Speeds.shared, day) = (speeds, 0)
+        speeds.today = { day }
+        own.reach(group, 300); own.focus(on: Drill.Family.scales.rawValue)
+        var came: [[Int]] = [], seen: [String] = [], isGood = false, over: Int?, fastest = 0, first = -1
+        while came.count < 60 {
+            if let (id, found) = own.wallTurn, let walled = own.walled(id, found) {
+                var wall = found
+                switch wall.step {
+                case .trial:
+                    let tick = walled.tick(wall.place)
+                    var trial = Wall.Trial(walled.groups, both: [])
+                    while let (group, _) = trial.next { let isIt = trial.groups[group].contains(tick) && trial.groups[group].lowerBound < tick; trial.count(!isIt, isIt ? .init(tick: tick, hand: 0) : nil) }
+                    wall.answered(trial, day)
+                    wall.table = [.init(kind: .turn), .init(kind: .black)]
+                case .ways:
+                    isGood = isGood || wall.change == helps
+                    wall.compared(isBetter: wall.change == helps, words: "new", day)
+                case .groups: wall.played(wall.top(rule), rule, day)
+                default: break
+                }
+                wall.isSaid = true
+                seen.append("\(day) \(found.step.rawValue) in \(wall.key)")
+                if wall.step == .whole, over == nil { over = came.count }
+                speeds.stop(wall, id)
+            }
+            guard case .climb(let exercise, var climb)? = own.nextTurn(push), exercise.id == group else { break }
+            if first < 0 { first = climb.key }
+            let start = climb.tempo, isAtWork = speeds.stops[group]?.isAtWork == true
+            var heard: [Int] = []
+            while !climb.isOver {
+                let (at, key) = (climb.tempo, climb.key), isClean = key != first || isGood || at <= 190
+                if !heard.contains(key) { heard.append(key) }
+                if isAtWork, let wall = speeds.stops[group] { fastest = max(fastest, 100 * at / wall.tempo) }
+                speeds.tried(group, key, at: at, isClean, isClean ? [] : [(5, 0)])
+                _ = climb.count(isClean ? .clean : .mistake, push)
+                _ = speeds.keep(climb, of: group, clean: isClean ? (key, at) : nil)
+            }
+            if came.isEmpty { print("     \(KeysADay.name(keys)): \(group) begins at \(start) in key \(first)") }
+            came.append(heard)
+            own.climbed(exercise, climb)
+            day += 1
+        }
+        let end = over ?? came.count, next = came.indices.first { $0 > 0 && came[$0] != [first] } ?? came.count
+        print("     \(seen.joined(separator: ", ")); keys from day to day \(came.map(\.count))")
+        expect("\(KeysADay.name(keys)), the first key stops below the first tempo and change \(helps + 1) helps: trial in that key, only it from the second day to day \(next), the work on the place over on day \(end), then the others: \(Set(came.joined()).count) of 15 keys within \(came.count) days, meanwhile \(fastest) % of the limit at most",
+               over != nil && seen.first?.hasSuffix("trial in \(first)") == true && next > end && next <= end + 3 && Set(came.joined()).count == 15 && fastest <= rule.cap)
+    }
+
     // MARK: Rhythms and progressions
     let beats = course(.rhythm), played = beats.path.compactMap { item -> (item: String, own: Walled, places: [Int])? in
         guard Rhythm.places(item) > 1, let own = beats.walled(Course.id(rhythm: item), Wall(key: 0, tempo: 60, place: 0, hand: 0, day: 0)), let bars = own.bars else { return nil }

@@ -11,3 +11,5 @@ let rhythmUses = """
 
 /// What there are extracts of real pieces for.
 let rhythmsInPieces: Set<String> = ["quarters", "eighths", "rests", "ties", "dotted", "syncopes", "offbeats", "dotted8", "sixteenths", "mixed", "slower", "rests16", "atempo", "triplets", "syncopes16", "compound", "tripletmixed", "compound16", "compoundrests", "changing", "3v2", "thirtyseconds", "2v3", "alone", "faster", "waves", "sixes", "tresillo", "charleston", "bigtriplets", "swing", "swingoff", "habanera", "siciliano", "duplets", "fives", "3v4", "4v3", "cinquillo", "hemiola8", "five4", "hemiola", "uneven", "5v2", "bossa", "son32", "son23", "5v3", "sevens", "8v3", "2v5", "9v2", "3v5", "rumba32", "5v4", "4v5"]
+/// Those that only one hand has there: 0 the right one, 1 the left one.
+let rhythmsOfOneHand: [String: Int] = ["sevens": 0]

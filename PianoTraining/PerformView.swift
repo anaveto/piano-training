@@ -159,7 +159,7 @@ private struct StepPage: View {
                     } header: { Text("Places") } footer: { Text("Where something new begins: a double bar, another key, a long rest, a phrase. A bar in which your cold start broke on \(limits.breaks) days is added by itself.") }
                 }
                 if step == .listeners {
-                    Section { Choice("Who listens", nil, Performing.Listener.allCases, $takes.listener, \.rawValue) } footer: { Text(takes.listener.about) }
+                    Section { Choice("Who listens", nil, Performing.Listener.allCases, $takes.listener, \.rawValue) } footer: { Text(takes.listener.about + "\nFor the feeling of a strange piano: many digital pianos have a setting “Touch curve”. With a lighter or a heavier one the same keys answer differently.") }
                 }
             }
             .font(.title3)

@@ -26,7 +26,7 @@ struct HomeCard<Short: View, Content: View>: View {
                     Text(title).bold()
                     Spacer(minLength: 0)
                     Text(value).monospacedDigit().multilineTextAlignment(.trailing)
-                    Image(systemName: "chevron.right").font(.footnote.bold()).foregroundStyle(.secondary).rotationEffect(.degrees(isOpen ? 90 : 0))
+                    UnfoldSign(isOpen: isOpen)
                 }
                 .contentShape(.rect)
             }
@@ -34,7 +34,7 @@ struct HomeCard<Short: View, Content: View>: View {
             .accessibilityElement(children: .ignore)
             .accessibilityAddTraits(.isButton)
             .accessibilityLabel("\(title): \(value)")
-            .accessibilityValue(isOpen ? "open" : "closed")
+            .accessibilityValue(isOpen ? "expanded" : "collapsed")
             if isOpen { content } else { short }
         }
         .font(.title3)
@@ -295,7 +295,6 @@ struct StatisticsPage: View {
     @Environment(Statistics.self) private var statistics
     let courses: Courses
     @State private var span = Span.month
-    @State private var detail: Subject?
 
     private var byMonth: Bool { span == .year || span == .all }
 
@@ -381,7 +380,6 @@ struct StatisticsPage: View {
         .font(.title3)
         .navigationTitle("Statistics")
         .navigationBarTitleDisplayMode(.inline)
-        .sheet(item: $detail) { ProgressSheet(subject: $0, color: wrong, course: courses[$0]) }
     }
 
     private func training(_ subject: Subject, _ days: [Date], _ all: Set<Date>) -> some View {
@@ -392,13 +390,11 @@ struct StatisticsPage: View {
                      (subject == .performing ? "Takes" : subject.isPlayed ? "Notes" : "Answers", "\(tally.count)"),
                      ("Right", tally.count == 0 ? "–" : (tally.points / Double(tally.count)).formatted(.percent.precision(.fractionLength(0)))),
                      ("Known now", course.standing)]
-        return Button { detail = subject } label: {
+        return NavigationLink { ProgressPage(subject: subject, color: wrong, course: course) } label: {
             VStack(alignment: .leading, spacing: 10) {
                 HStack(spacing: 8) {
                     Circle().fill(subject.color).frame(width: 12, height: 12)
                     Text(subject.title).bold()
-                    Spacer()
-                    Image(systemName: "chevron.right").font(.footnote.bold()).foregroundStyle(.tertiary)
                 }
                 HStack(alignment: .top, spacing: 12) {
                     ForEach(facts, id: \.0) { name, value in
@@ -412,9 +408,7 @@ struct StatisticsPage: View {
                 .minimumScaleFactor(0.7)
             }
             .padding(.vertical, 6)
-            .contentShape(.rect)
         }
-        .buttonStyle(.plain)
         .accessibilityElement(children: .ignore)
         .accessibilityAddTraits(.isButton)
         .accessibilityLabel("\(subject.title): " + facts.map { "\($0) \($1)" }.joined(separator: ", "))
