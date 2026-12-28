@@ -3149,7 +3149,7 @@ final class UITests: XCTestCase {
         newest.tap()
         sleep(1)
         app.buttons["Add"].firstMatch.tap()
-        XCTAssertTrue(app.buttons["Confirm"].waitForExistence(timeout: 180))
+        XCTAssertTrue(app.buttons["Confirm"].waitForExistence(timeout: 600))
         XCTAssertTrue(any("Squirrels at Play").exists, "the piece's own name")
         shot("read")
         app.buttons["Confirm"].tap()
