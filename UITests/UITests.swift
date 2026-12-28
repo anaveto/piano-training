@@ -991,13 +991,32 @@ final class UITests: XCTestCase {
 
     /// Theory on passages of real pieces: the coloured chord, what comes after it, the key, the ending, a note outside the chord, and a change of key.
     func testTheoryPassages() {
-        for (kind, item, title, answer) in [
+        passages([
             ("made", "made:major:V7", "Which chord is coloured\\? The key is .* major", "V7 in .* major: .*7"),
             ("leads", "leads:major:V7/V", "Which chord comes next\\?", "V7/V leads to V in .* major: .*"),
             ("home", "home:minor", "Which key is this in\\? Play its tonic", ".* minor"),
             ("ending", "ending:half", "How does it end where the notes are coloured\\?", "Half cadence in .*"),
             ("foreign", "foreign:suspension", "The coloured note is not in its chord. What does it do\\?", "Suspension"),
-            ("moved", "moved:major:V", "It begins in .* major. In which key does it end\\? Play the tonic", ".* major, the key of V")] {
+            ("moved", "moved:major:V", "It begins in .* major. In which key does it end\\? Play the tonic", ".* major, the key of V")])
+    }
+
+    /// Theory on tunes with chord symbols, on whole tunes, and on what the hand has to do.
+    func testTheorySongs() {
+        passages([
+            ("chart", "chart:major:V7", "(Which chord is coloured\\?|In which bar is V7\\?) The key is .* major", "V7 in .* major: .*7"),
+            ("suits", "suits:major:V7/ii", ".* is V7/ii in .* major. Play a scale that goes with it, from .* to .*", "Over .*: .*"),
+            ("onward", "onward:major:2", "The tune stops after the coloured chord. Go on with .* in .* major", ".* – .*"),
+            ("returns", "returns:first", "The coloured part is the first one. In which line does it come back\\?", "The first part comes back in line ."),
+            ("built", "built:AABA", "How is this tune built\\?.*", "A A B A"),
+            ("repeats", "repeats:back", "The coloured bar is played for the .* time. Play the note with which the next bar begins", "Back to where the repeat begins: .*"),
+            ("goes", "goes:major:leading", "The coloured note wants to go on. Play the note that it leads to", ".*, the leading note of .*, goes up to .*"),
+            ("ornament", "ornament:rolled", "Play the coloured chord as its sign asks, one note after the other", "Rolled chord: .*"),
+            ("sign", "sign:8va", "Play the coloured note in the octave in which it sounds", "8va: an octave higher than it stands"),
+            ("word", "word:rit.", "What does “.*” ask for\\?", ".*: gradually slower")])
+    }
+
+    private func passages(_ rows: [(kind: String, item: String, title: String, answer: String)]) {
+        for (kind, item, title, answer) in rows {
             app.terminate()
             let settings = "{\"autoTheory\":false,\"theory\":{\"isTheory\":true,\"kinds\":[\"\(kind)\"],\"chosen\":[\"\(item)\"],\"spacing\":4}}"
             app.launchArguments = ["-checkUp", "NO", "-settings", "<" + Data(settings.utf8).map { String(format: "%02x", $0) }.joined() + ">"]
