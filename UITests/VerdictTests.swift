@@ -27,6 +27,8 @@ extension UITests {
 
     /// Nothing on the page says how it went.
     private func nothingSaid(_ title: String) {
+        // The line of a tune is an element of its own for a moment, until the chords stand there to be marked.
+        sleep(1)
         for text in ["Correct", "Incorrect"] { XCTAssertEqual(app.staticTexts.matching(identifier: text).count, app.buttons[text].staticTexts.matching(identifier: text).count, "\(title): \(text) stands beside the buttons, too") }
         XCTAssertFalse(told.exists, title)
         // A line of the exercise says that it is not judged; one that was left out before it, or a practice round, may say more.
