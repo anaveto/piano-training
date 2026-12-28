@@ -17,6 +17,7 @@ All files go to `PianoTraining/` before the app is built. The first lines of eac
 | `Repertoire.pieces` | scores in Repertoire | no piece of the list has a score in the app |
 | `Books.list` | My books | every book is looked up on the internet |
 | `Identify.notes` | "What is this piece?" | the button is not there |
+| `Performances.data` | Great performances | the home page has no Great performances; "Side by side" compares only the player's own playings |
 
 The author's copy of the app holds about 78,000 extracts from 11,000 pieces for Sight reading, 908 tunes for Lead sheets and 942 ready scores. Where they come from stands under [Credits](../README.md#credits-and-licenses).
 
@@ -70,6 +71,13 @@ Sight reading takes both kinds, each by itself or both together.
 ## Files of Repertoire
 
 The tools that make these four files are not in this repository. `Repertoire.pieces` has the format of `Own.pieces`, with the ids of the list. The others are read by `Repertoire.swift`, `Books.swift` and `Identify.swift`.
+
+## Recordings for Great performances: Performances.data
+
+- The notes of pianists' recordings, each with its player and most with their video.
+- `tools/performances/` makes the file from the collections named under [Credits](../README.md#credits-and-licenses); the first lines of each tool say what it takes. `candidates.py` finds the recordings of each score, `heard.py` and `fans.py` ask how well known recording and pianist are, `songs.py` which song a video plays, `long.py` which pieces are inside a long video, and `make.py` packs them.
+- `tools/lay-performances.swift` lays every recording on its score; what does not fit is left out.
+- `tools/check-alike.swift` checks the places that differ: it changes a recording in known bars and looks whether these bars are found.
 
 ## The same music twice
 

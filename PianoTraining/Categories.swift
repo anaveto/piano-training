@@ -1,18 +1,18 @@
 import SwiftUI
 
-/// What a line on a card of the home screen opens: a training, or the list of pieces, which is none.
+/// What a line on a card of the home screen opens: a training, or one of the two lists of pieces, which are none.
 enum Place: Hashable, Identifiable {
-    case training(Subject), repertoire
+    case training(Subject), repertoire, performances
 
-    var id: String { subject?.rawValue ?? "repertoire" }
-    var title: String { subject?.title ?? "Repertoire" }
+    var id: String { subject?.rawValue ?? (self == .repertoire ? "repertoire" : "performances") }
+    var title: String { subject?.title ?? (self == .repertoire ? "Repertoire" : "Great performances") }
     var subject: Subject? { if case .training(let subject) = self { subject } else { nil } }
     /// Music can be photographed, changed and listened to without one.
     var needsKeyboard: Bool { subject != nil && subject != .passages && subject != .technique }
 }
 
 extension Category {
-    var places: [Place] { among(Subject.there).map(Place.training) + (self == .pieces && PieceList.isThere ? [.repertoire] : []) }
+    var places: [Place] { among(Subject.there).map(Place.training) + (self == .pieces ? (PieceList.isThere ? [.repertoire] : []) + (Performances.isThere ? [.performances] : []) : []) }
 
     /// Without those that were switched off.
     func places(_ settings: Settings) -> [Place] { places.filter { !settings.hidden.contains($0.id) } }
@@ -167,6 +167,7 @@ struct CategoryPage: View {
                 Songs.arrange([.solo: courses.solo, .chords: courses.chords, .harmony: courses.harmony, .leads: courses.leads, .byEar: courses.byEar], isStrict: false)
             }
         case .repertoire: RepertoireView(player: player, statistics: statistics, courses: courses)
+        case .performances: PerformancesView(player: player)
         }
     }
 }
