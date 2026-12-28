@@ -46,6 +46,8 @@ struct SheetLine: View {
     var position: ((Date) -> Double?)?
     var cursor = Cursor.notes
     var tap: ((Engraving.Spot?, Int) -> Void)?
+    /// Notes are written next: a tap anywhere on the staff of an empty bar means its rest, not the bar.
+    var fillsRests = false
     /// The one chosen note, which a finger drags up or down by so many steps; true at the end. A finger that comes down anywhere else scrolls.
     var handle: Engraving.Spot?
     var drag: ((Engraving.Spot, Int, Bool) -> Void)?
@@ -82,7 +84,7 @@ struct SheetLine: View {
             .contentShape(.rect)
             .gesture(SpatialTapGesture().onEnded { value in
                 let place = CGPoint(x: value.location.x / scale - Drawing.margin, y: value.location.y / scale)
-                tap?(note(at: place) ?? rest(at: place), bar(at: place.x))
+                tap?(note(at: place) ?? (fillsRests ? rest(at: place) : nil), bar(at: place.x))
             }, isEnabled: tap != nil)
             .overlay {
                 if let handle, let drag, let head = line.heads.first(where: { let own = plate.engraving.spots[$0.note]; return own.place == handle.place && (handle.pitch == nil || own.pitch == handle.pitch) }) {

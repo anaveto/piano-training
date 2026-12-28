@@ -76,7 +76,7 @@ enum PhotoReader {
         }
         // Once for all pages: the piece that it is, and what is known of it where they leave something open.
         if knows {
-            let found = await KnownPiece.look(out.sheet, out.fixes, out.pages)
+            let found = await KnownPiece.look(out.sheet, out.fixes, out.unclear, out.pages)
             (out.sheet, out.fixes, out.names) = (found.sheet, found.fixes, found.names)
         }
         // A bar that does not add up, or was made to.
@@ -164,12 +164,13 @@ enum PhotoReader {
             sheet.repairRhythm()
             note.say("page \(page): lengths changed in bars \(sheet.bars.indices.filter { sheet.bars[$0].isRepaired }.map { String($0 + 1) }.joined(separator: " "))")
             let own = ScanRepair.plain(sheet, file: Data(words.utf8), picture: image)
-            let fixes = ScanFixes(own.changes, own.doubts, in: &sheet)
+            var fixes = ScanFixes(own.changes, own.doubts, in: &sheet)
             note.say("page \(page): \(own.changes.count) corrections, \(own.doubts.count) doubts\((own.changes + own.doubts).prefix(30).map { "; " + $0.words }.joined())")
             var unclear: [Sheet.Place] = []
             if let ink = ScanInk(image) {
                 let signs = ScanSigns.added(to: sheet, ink: ink, picture: image)
                 (sheet, unclear) = (signs.sheet, signs.unclear)
+                fixes.add(ScanFixes([], signs.doubts, in: &sheet), bars: 0, down: 0)
                 signs.said.forEach { note.say("page \(page): \($0)") }
             } else { note.say("page \(page): no lines of a staff to be seen") }
             return (sheet, fixes, unclear)

@@ -152,7 +152,7 @@ extension Course {
     }
     /// It counts as clean at the tempo at which others come in, until it comes back.
     func take(_ group: String, due: Int) {
-        Speeds.shared.take(group, keysOf[group] ?? [], tempo: Int(placingSpeed(group).rounded(.up)), due: due)
+        Speeds.shared.take(group, keysOf[group] ?? [], tempo: Int(placingSpeed(group).rounded(.up)), due: due, settings.push)
     }
 
     /// Of the leaps two take turns. One goes ahead: the first in major that are not clean enough yet, so that wider ones and whole chords come soon. The other one

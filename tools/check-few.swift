@@ -162,6 +162,11 @@ for line in lines {
     if CommandLine.arguments.count > 3 { draw(found, on: image, to: CommandLine.arguments[3] + "/" + line[0] + ".png") }
     // A page that lies as it should is not turned, nor is one line of it that goes to the reader.
     if let folder = ProcessInfo.processInfo.environment["CUTS"] { for own in [image, picture("\(folder)/\(line[0]).png")].compactMap({ $0 }) where ScanTurn.needed(own).turns != 0 { check(false, "\(line[0]): \(own.width) x \(own.height) would be turned") } }
+    // Several pages in one go: PAGES gives how high each is; those without music are named.
+    if let heights = ProcessInfo.processInfo.environment["PAGES"]?.split(separator: " ").compactMap({ Double($0) }) {
+        let pages = heights.indices.map { CGRect(x: 0, y: heights[..<$0].reduce(0, +), width: Double(image.width), height: heights[$0]) }
+        print("       pages without bars: \(found.empty(of: pages))")
+    }
     // Any place in a bar is that bar, and each bar lies on the picture.
     let page = CGRect(x: 0, y: 0, width: image.width, height: image.height)
     for bar in 0..<found.count {

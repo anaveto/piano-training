@@ -78,6 +78,8 @@ private struct PageBars: View {
     /// The picture as it is shown, and in it the bars; nothing while they are looked for.
     @State private var page: UIImage?
     @State private var bars: PictureBars?
+    /// The numbers of the pages without any.
+    @State private var empty: [Int] = []
     @State private var places = BarPlaces()
     @State private var chosen: Range<Int>?
     /// How far the reading is, of the bars or, where the drawing does not tell them, of the page.
@@ -108,6 +110,7 @@ private struct PageBars: View {
                 if let page { Image(uiImage: page).resizable().aspectRatio(contentMode: .fit).accessibilityLabel("Picture").overlay { marks(page.size) } }
             }
             Divider()
+            if !empty.isEmpty { Text("No notes were found on page \(empty.map(String.init).joined(separator: ", ")).").font(.title3).frame(maxWidth: .infinity).padding(.horizontal, 20).padding(.top, 12).background(Color.card) }
             state.font(.title3).frame(maxWidth: .infinity, minHeight: 56).padding(.horizontal, 20).padding(.vertical, 12).background(Color.card)
         }
         .navigationTitle(whole == nil || isFew ? "Choose the bars" : "The photo")
@@ -190,17 +193,23 @@ private struct PageBars: View {
     private func look() async {
         guard page == nil else { return }
         let own = picture, (picture, shown) = await Task.detached(priority: .userInitiated) { () -> (UIImage, UIImage) in
-            let shown = Self.upright(own, Self.wide)
-            // The camera may hand over a page on its side.
-            guard let image = shown.cgImage, case let turns = ScanTurn.needed(image).turns, turns > 0, let all = PhotoReader.upright(own, most: 6000).cgImage, let turned = ScanTurn.turned(all, turns) else { return (own, shown) }
-            log.notice("the page is turned by \(turns) quarters")
-            return (UIImage(cgImage: turned), Self.upright(UIImage(cgImage: turned), Self.wide))
+            // The camera may hand over a page on its side, and several in one go.
+            let pages = own.pageBoxes.isEmpty ? [own] : PhotoReader.pages(of: own), turned = pages.enumerated().map { number, page in
+                guard let image = Self.upright(page, Self.wide).cgImage, case let turns = ScanTurn.needed(image).turns, turns > 0, let all = PhotoReader.upright(page, most: 6000).cgImage, let turned = ScanTurn.turned(all, turns) else { return page }
+                log.notice("page \(number + 1) is turned by \(turns) quarters")
+                return UIImage(cgImage: turned)
+            }
+            let all = PhotoReader.joined(turned)
+            return (all, Self.upright(all, Self.wide))
         }.value
         (sharp, page) = (picture, shown)
         Task { names = KnownPiece.names([], await PieceSearch.words(shown), .shared) }
         let began = SightReader.now, found = await Task.detached(priority: .userInitiated) { shown.cgImage.map(PictureBars.init) ?? PictureBars() }.value
         log.notice("\(found.count) bars in \(found.lines.count) lines found in the picture in \(SightReader.now - began) s")
-        if found.count > 0 { return bars = found }
+        if found.count > 0 {
+            empty = found.empty(of: picture.pageBoxes.map { $0.applying(CGAffineTransform(scaleX: shown.size.width / picture.size.width, y: shown.size.height / picture.size.height)) })
+            return bars = found
+        }
         // The lines alone do not tell them: the notes do, after some seconds.
         progress = 0
         do {

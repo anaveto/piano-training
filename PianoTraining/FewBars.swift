@@ -24,6 +24,9 @@ struct PictureBars: Equatable {
     }
     private func far(_ frame: CGRect, _ y: CGFloat) -> CGFloat { max(frame.minY - y, y - frame.maxY, 0) }
 
+    /// Of the pages of one go, one below the other, the numbers of those on which no bars were found.
+    func empty(of pages: [CGRect]) -> [Int] { pages.indices.filter { page in !lines.contains { pages[page].minY <= $0.frame.midY && $0.frame.midY < pages[page].maxY } }.map { $0 + 1 } }
+
     /// What belongs to a line: up to the middle between it and the next one, where slurs, fingers and words stand.
     private func room(_ line: Int) -> CGRect {
         let own = lines[line].frame, most = 7 * lines[line].space

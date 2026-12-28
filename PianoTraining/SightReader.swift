@@ -257,7 +257,7 @@ final class SightReader {
         advance(to: Self.now)
         // One that is over is judged at once: during the pause the next one stands there, and its tempo.
         if judging, phase == .playing, !isFree, passages[answered].next == nil, Self.now > passages[answered].end, answered < playing ? !passages[answered + 1].hasTempo : isWaiting {
-            log.notice("over before the pause and judged now: \(self.passages[self.answered].id, privacy: .public)")
+            log.notice("judged now, as it was over before the pause: \(self.passages[self.answered].id, privacy: .public)")
             passages[answered].leave()
             answer()
             fill()
@@ -573,6 +573,7 @@ final class SightReader {
             passage = next
         }
         passage.comesLate = phase == .playing && passages.last.map { Self.now > $0.end } == true
+        passage.cameIn = phase == .playing && (passages.count <= playing + 1 || passages.last?.comesIn == true) ? ProcessInfo.processInfo.systemUptime : nil
         if let part = parts[passages.count] { passage.bars = part.bars }
         if isAutomatic, course.isPlacing, var own = course.asks {
             if course.subject == .keys { own = .init(item: passage.item ?? own.item, level: course.placedLevel) }
@@ -588,7 +589,7 @@ final class SightReader {
         if let id {
             // Both stand there at once: what is graded after it is the same.
             let first = passage.practice(isFree: settings[practice: course.subject] == .free, keepsSecret: course.isPlacing), number = passages.count
-            (first.comesLate, passage.comesLate) = (passage.comesLate, false)
+            (first.comesLate, passage.comesLate, first.cameIn) = (passage.comesLate, false, passage.cameIn)
             practices[number] = id
             write(first)
             if phase == .playing, number > 0 { schedule(first, at: beginning(of: first, after: passages[number - 1])) }
@@ -936,8 +937,9 @@ final class SightReader {
                 let piece = try exercise.sheet.engraved(engraver, flows: true).piece, time = exercise.sheet.bars[0].time!, first = exercise.symbols.dropFirst().first?.tick ?? 0
                 var tapping = Passage.Tapping(share: 100, pulse: time.unit == 8 && time.beats % 3 == 0 ? 3 * Piece.quarter / 2 : Piece.quarter, strong: Set((0...exercise.sheet.bars.count).map { $0 * time.ticks }))
                 (tapping.symbols, tapping.tensions) = (exercise.symbols.map { ($0.tick, $0.name, $0.form) }, exercise.tensions)
-                tapping.bass = exercise.line + (own.bass ? exercise.bass : [])
-                tapping.plays = exercise.line.isEmpty ? own.bass && !exercise.bass.isEmpty ? "the bass" : nil : own.bass && !exercise.bass.isEmpty ? "the tune and the bass" : "the tune"
+                let line = own.tune ? exercise.line : [], bass = own.bass ? exercise.bass : []
+                tapping.bass = line + bass
+                tapping.plays = line.isEmpty ? bass.isEmpty ? nil : "the bass" : bass.isEmpty ? "the tune" : "the tune and the bass"
                 let chords = piece.notes.indices.filter { exercise.isChord(staff: piece.notes[$0].staff, start: piece.notes[$0].start, key: piece.notes[$0].key) }
                 if !showsNotes { (tapping.secret, tapping.shown, tapping.isAnywhere) = (Set(chords), first, !own.exact) }
                 var judged = settings
@@ -1033,8 +1035,12 @@ final class SightReader {
         sounding.insert(number)
         log.notice("the app plays \(own.count + bass.count) notes of \(passage.id, privacy: .public) at \(passage.start)")
         do {
-            let all = own.map { (notes[$0].key + passage.shift, notes[$0].start, notes[$0].end) } + bass, from = passage.sounds(tick)
-            try player.perform(all.map { Sheet.Sounding(key: $0.0, on: (passage.sounds($0.1) - from) * passage.tick, off: (passage.sounds($0.2) - from) * passage.tick) }, at: passage.start + from * passage.tick, follows: follows)
+            let from = passage.sounds(tick), isSung = passage.tapping == nil
+            func sounding(_ key: Int, _ start: Int, _ end: Int, isSung: Bool = false) -> Sheet.Sounding {
+                Sheet.Sounding(key: key, on: (passage.sounds(start) - from) * passage.tick, off: (passage.sounds(end) - from) * passage.tick, isSung: isSung)
+            }
+            try player.perform(own.map { sounding(notes[$0].key + passage.shift, notes[$0].start, notes[$0].end) } + bass.map { sounding($0.key, $0.start, $0.end, isSung: isSung) },
+                               at: passage.start + from * passage.tick, follows: follows)
         } catch { log.error("sound failed: \(error, privacy: .public)") }
     }
 
@@ -1667,7 +1673,7 @@ final class SightReader {
 
     private func goOn() {
         phase = .playing
-        player.startClicks(Float(settings.clickLevel) / 100, weak: Float(settings.weakBeat) / 100, between: Float(settings.betweenBeat) / 100)
+        player.startClicks(Float(settings.clickLevel) / 100, weak: Float(settings.weakBeat) / 100, between: Float(settings.betweenBeat) / 100, sings: settings.options.sings)
         task = Task {
             while !Task.isCancelled {
                 let time = Self.now

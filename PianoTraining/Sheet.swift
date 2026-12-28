@@ -5,7 +5,8 @@ import Foundation
 struct Sheet: Codable, Equatable {
     /// One key, in seconds.
     /// `velocity`: nothing where it is as loud as all that the app plays.
-    struct Sounding { let key: Int, on: Double, off: Double; var velocity: Int? }
+    /// `isSung`: the singer's, by a voice.
+    struct Sounding { let key: Int, on: Double, off: Double; var velocity: Int?, isSung = false }
 
     /// `step`: letters from C0, 7 to an octave. `isTied`: held into the next note. `isAcross`: on the other hand's staff.
     struct Pitch: Codable, Hashable {

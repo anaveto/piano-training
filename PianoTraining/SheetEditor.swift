@@ -552,7 +552,7 @@ struct SheetEditor: View {
     }
 
     private func sheetLine(_ plate: Plate, _ number: Int) -> SheetLine {
-        SheetLine(plate: plate, number: number, tint: tint, chosen: marked(plate), position: listening == nil && recorder == nil ? nil : position, tap: { spot, bar in tap(spot, bar) },
+        SheetLine(plate: plate, number: number, tint: tint, chosen: marked(plate), position: listening == nil && recorder == nil ? nil : position, tap: { spot, bar in tap(spot, bar) }, fillsRests: keys == .write,
                   handle: keys == .change && pick.bars == nil && pick.notes.count == 1 && !adds && span == nil ? pick.notes.first : nil, drag: drag)
     }
 

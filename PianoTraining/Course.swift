@@ -776,16 +776,16 @@ extension Course {
         }
     }
 
-    /// Few signs first; a harder grade begins in the easy keys while the one before goes on to three more signs. All keys
+    /// The keys that occur most first; a harder grade begins in them while the one before goes on to the next six, see `MusicKey.place`. All keys
     /// where none was chosen.
     private static func keys(_ settings: Settings) -> [String] {
-        var all: [(level: Int, item: String)] = []
+        var all: [(level: Double, item: String)] = []
         let chosen = grades.filter { settings.autoGrades.contains($0) }
         for (index, grade) in (chosen.isEmpty ? grades : chosen).enumerated() {
             for signs in 0...7 {
                 for sharps in signs == 0 ? [0] : [signs, -signs] {
                     for first in [7, 22] where !settings.autoKeysChosen || settings.sightKeys.isEmpty || settings.sightKeys.contains(MusicKey(rawValue: first + sharps)) {
-                        all.append((signs + settings.gradeSigns * index, "\(grade):\(first + sharps)"))
+                        all.append((MusicKey(rawValue: first + sharps).place + Double(settings.gradeSigns * index), "\(grade):\(first + sharps)"))
                     }
                 }
             }

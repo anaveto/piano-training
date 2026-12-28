@@ -88,6 +88,10 @@ final class Passage {
     @ObservationIgnored private var over: Double?
     /// It was not there yet when the one before was over: that one is judged in the first beats of the wait.
     var comesLate = false
+    /// When it was put where the user looks, because nothing stood ready below the one before: then it comes in from below like a page that scrolls.
+    @ObservationIgnored var cameIn: Double?
+    /// The page shows it for the first time.
+    var comesIn: Bool { cameIn.map { ProcessInfo.processInfo.systemUptime < $0 + 0.5 } ?? false }
     /// Its speed is pushed: what its heading says at a tempo, `more` with it. Where its tempo hangs on the one before, `waits`, that one is judged in the first beat of the wait.
     @ObservationIgnored var told: ((_ tempo: Int, _ more: String?, _ isKnown: Bool) -> (tempo: Int, caption: String, symbols: [(tick: Int, name: String, more: String)]))?
     @ObservationIgnored var waits = false

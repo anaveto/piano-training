@@ -250,15 +250,18 @@ final class UITests: XCTestCase {
     /// A bar on a page where bars are chosen, by its number.
     func bar(_ number: Int) -> XCUIElement { app.buttons["Bar \(number)"].firstMatch }
 
-    /// Bars as a finger chooses them: a tap for one; for more it then rests on that one and is drawn to the last.
+    /// Bars as a finger chooses them: a tap for one; for more it then rests on that one and is drawn to the last. Where notes can be chosen, too, a place without one is taken.
     func choose(_ first: Int, to last: Int? = nil, line: UInt = #line) {
-        let middle = CGVector(dx: 0.5, dy: 0.5)
         XCTAssertTrue(bar(first).waitForExistence(timeout: 20), "no bar \(first)", line: line)
-        if !bar(first).isSelected { bar(first).coordinate(withNormalizedOffset: middle).tap() }
-        sleep(1)
+        var free = CGVector(dx: 0.5, dy: 0.5)
+        for place in [free, CGVector(dx: 0.96, dy: 0.5), CGVector(dx: 0.75, dy: 0.5), CGVector(dx: 0.96, dy: 0.97), CGVector(dx: 0.5, dy: 0.02)] where !bar(first).isSelected {
+            free = place
+            bar(first).coordinate(withNormalizedOffset: place).tap()
+            sleep(1)
+        }
         XCTAssertTrue(bar(first).isSelected, "bar \(first) is chosen", line: line)
         guard let last else { return }
-        bar(first).coordinate(withNormalizedOffset: middle).press(forDuration: 0.6, thenDragTo: bar(last).coordinate(withNormalizedOffset: middle))
+        bar(first).coordinate(withNormalizedOffset: free).press(forDuration: 0.6, thenDragTo: bar(last).coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)))
         sleep(1)
         XCTAssertTrue(bar(last).isSelected, "bars \(first) to \(last) are chosen", line: line)
     }
@@ -921,20 +924,30 @@ final class UITests: XCTestCase {
     func testAutomaticEar() {
         step("add A")
         see("Connected")
+        // The made-up player waits until the page was read.
+        step("silent")
         enter(training)
         let new = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'New note: '")).firstMatch
-        XCTAssertTrue(new.waitForExistence(timeout: 5))
-        XCTAssertTrue(["C4", "E4", "G4"].contains { new.label.hasSuffix($0) }, new.label)
-        XCTAssertTrue(sheet.exists)
+        // It is heard first; its name comes with the first answer.
+        see("A new note: play what you hear")
+        XCTAssertFalse(new.exists)
         shot("new note")
         XCTAssertFalse(app.buttons["Notes asked, None"].exists || app.staticTexts["Range"].exists)
         XCTAssertEqual(app.steppers.count, 2)
         XCTAssertEqual(standing("Learning ").map { String($0.prefix(11)) }, ["Learning C4", "Learning E4", "Learning G4"])
         XCTAssertEqual(standing("Known: "), ["Known: 0 of 12 notes"])
+        step("keys 61")
         see("Incorrect")
-        // Playing a new note that stands there is no answer.
+        XCTAssertTrue(new.waitForExistence(timeout: 5))
+        let named = ["C4": 60, "E4": 64, "G4": 67][String(new.label.suffix(2))]
+        XCTAssertNotNil(named, new.label)
+        XCTAssertTrue(sheet.exists)
+        shot("named")
+        // Playing a new note is no answer.
         XCTAssertEqual(score(), [])
         step("perfect")
+        step("loud")
+        step("keys \(named ?? 60)")
         sleep(25)
         shot("goes on")
         let learning = standing("Learning ")
@@ -3264,6 +3277,8 @@ final class UITests: XCTestCase {
         sleep(1)
         shot("the piece, further down")
         // From bar 6 to a later one: all of them stay chosen when the notes are opened, and are seen.
+        for _ in 0..<3 { app.scrollViews.firstMatch.swipeDown(velocity: .fast) }
+        sleep(1)
         choose(6, to: 9)
         shot("bars chosen in the piece")
         app.buttons["Change notes"].tap()
@@ -3306,7 +3321,7 @@ final class UITests: XCTestCase {
         hand.tap(bar: 35); hand.tap("Name of a movement")
         app.typeText("Romanze")
         hand.tap("Write")
-        hand.fixed("the second movement by its name", hand.here("“Romanze”").count == 1 && !state.label.contains("too short"))
+        hand.fixed("the second movement by its name", hand.here("“Romanze”").count == 1 && state.label == "Bar 35")
         hand.tap(bar: 43); hand.tap("Repeat ends")
         hand.fixed("repeat ends in the second movement", hand.on("Repeat ends"))
         hand.tap(bar: 44); hand.tap("Repeat begins")
@@ -3400,8 +3415,9 @@ final class UITests: XCTestCase {
         page.swipeDown(velocity: .fast)
         expect("and chooses nothing", 1...8)
         // At the edge the page goes on under the finger.
-        middle(5).tap()
+        // The page is higher while several bars are chosen: its edge is where it is then.
         let edge = origin.withOffset(CGVector(dx: page.frame.midX, dy: page.frame.maxY - 25))
+        middle(5).tap()
         middle(5).press(forDuration: 0.6, thenDragTo: edge, withVelocity: .default, thenHoldForDuration: 5)
         sleep(1)
         let state = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Bars 5 to '")).firstMatch
@@ -4350,6 +4366,30 @@ final class UITests: XCTestCase {
         shot("another key without a wait")
     }
 
+    /// Everything on the keyboard: the metronome and the singer sound from a piano that answers, else from the iPad (what the piano gets stands in the log of
+    /// the test's keyboard), and the switch puts the metronome back on the iPad.
+    func testPianoSounds() {
+        func begin(_ keyboard: String, _ more: [String] = [], chooses: String? = nil) {
+            app.terminate()
+            let settings = #"{"tempo":100,"ahead":2,"reading":{"kinds":["Accompaniment"]},"options":{"sings":true}}"#
+            app.launchArguments = ["-checkUp", "NO", "-output", "Everything on the keyboard", "-settings", "<" + Data(settings.utf8).map { String(format: "%02x", $0) }.joined() + ">"] + more
+            app.launch()
+            for name in ["leave", keyboard, "exact"] { step(name) }
+            if let chooses { home { app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", chooses)).firstMatch.tap() } }
+            see("Connected")
+            app.buttons["Sight reading"].tap()
+            step("pedal")
+            sleep(12)
+            step("pedal")
+            sleep(2)
+        }
+        begin("add A")
+        app.navigationBars.buttons.firstMatch.tap()
+        home { shot("the switch"); XCTAssertTrue(app.switches["Metronome from the piano"].exists || app.switches.matching(NSPredicate(format: "label BEGINSWITH 'Metronome from the piano'")).firstMatch.exists) }
+        begin("add A", ["-clicksOnKeyboard", "NO"])
+        begin("add B", chooses: "Piano-B")
+    }
+
     /// In the check-up of each training there is a way out of guessing: the next question comes, and soon the check-up is over.
     func testDontKnowQuestions() { dontKnow(["notes", "byEar", "chords", "theory"]) }
     func testDontKnowReading() { dontKnow(["keys", "rhythm", "technique"]) }
@@ -4452,7 +4492,7 @@ final class UITests: XCTestCase {
         for name in ["leave", "add A", "silent"] { step(name) }
         see("Connected")
         training.tap()
-        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label == 'Play the note' OR label BEGINSWITH 'New note'")).firstMatch.waitForExistence(timeout: 10), "it begins by itself")
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label == 'Play the note' OR label BEGINSWITH 'A new note' OR label BEGINSWITH 'New note'")).firstMatch.waitForExistence(timeout: 10), "it begins by itself")
         step("pedal")
         sleep(2)
         XCTAssertTrue(app.buttons["Pause"].exists, "the middle pedal does nothing now")
@@ -4731,6 +4771,7 @@ final class UITests: XCTestCase {
 final class Corrections {
     let test: UITests, app: XCUIApplication
     private(set) var taps = 0
+    private var isLost = false
     private var bar = 1
     var state: XCUIElement { app.staticTexts["State"] }
     var undo: XCUIElement { app.buttons["Undo"] }
@@ -4764,10 +4805,13 @@ final class Corrections {
                 bar = number
                 return origin.withOffset(CGVector(dx: frame.midX, dy: frame.midY))
             }
-            let isDown = frame.map { $0.midY > area.midY } ?? (turn < 20 ? number >= bar : number < bar), x = area.minX + 0.98 * area.width
+            let isDown = frame.map { $0.midY > area.midY } ?? (turn < 20 ? number >= bar : number < bar)
+            // Not each time at the same place: a handle or the chosen note may stand there.
+            let x = area.minX + [0.98, 0.55, 0.3][turn % 3] * area.width
             origin.withOffset(CGVector(dx: x, dy: area.minY + (isDown ? 0.7 : 0.3) * area.height)).press(forDuration: 0.01, thenDragTo: origin.withOffset(CGVector(dx: x, dy: area.minY + (isDown ? 0.4 : 0.6) * area.height)))
             usleep(500_000)
         }
+        isLost = true
         XCTFail("not on the page: \(text)", line: line)
         return origin
     }
@@ -4818,6 +4862,9 @@ final class Corrections {
     }
     func here(_ start: String) -> [String] { app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Take away: \(start)")).allElementsBoundByIndex.map(\.label) }
     func fixed(_ what: String, _ isRight: Bool, line: UInt = #line) {
+        // A tap that found no place says nothing of what is there.
+        let isRight = isRight && !isLost
+        isLost = false
         print("TAPS \(taps) \(isRight ? "" : "WRONG ")\(what) | \(state.label) | \(here(""))")
         test.shot(what)
         corrections += 1
