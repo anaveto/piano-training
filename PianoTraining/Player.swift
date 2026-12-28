@@ -51,8 +51,16 @@ final class Player {
     private var softer: Float { pow(Float(strength) / 80, 2) }
 
     private var onKeyboard: Bool { output == .keyboard && midi.receives }
-    /// How long before a note sounds it has to go out where one plays along that nobody can foresee: a slice of the music, and what headphones need.
-    var ahead: Double { 0.07 + (onKeyboard ? 0 : AVAudioSession.sharedInstance().outputLatency) }
+    /// How long before a note sounds it has to go out where one plays along that nobody can foresee: a slice of the music, and from the iPad what headphones
+    /// and the slowest of its sounds need.
+    func ahead(for all: Set<Sheet.Instrument>) -> Double {
+        0.07 + (all.map(sound).filter { !isThere($0) }.map { AVAudioSession.sharedInstance().outputLatency + (Self.measured[$0]?.late ?? 0) }.max() ?? 0)
+    }
+    /// The iPad's sounds against its piano, as tools/measure-band.swift finds them: how many seconds later each is heard after the stroke, and what it takes
+    /// in dB to be as loud. The singer stays below the piano.
+    private static let measured: [Sheet.Instrument: (late: Double, gain: Float)] = [
+        .singer: (0.07, 0), .violin: (0.04, 3.9), .cello: (0.075, 3.5), .flute: (0.035, -4), .bass: (0.005, 1.5)
+    ]
     /// When everything sounds from the keyboard, the metronome too: a Kawai piano has one that it plays on being told, also in its headphones.
     var clicksOnKeyboard = UserDefaults.standard.object(forKey: "clicksOnKeyboard") as? Bool ?? true {
         didSet { UserDefaults.standard.set(clicksOnKeyboard, forKey: "clicksOnKeyboard") }
@@ -114,6 +122,22 @@ final class Player {
         return switch instrument { case .bass: .piano; case .violin, .cello, .flute: .singer; default: instrument }
     }
 
+    /// A second sound comes from the piano if that has one to spare, else from the iPad. So do the drums from its drum sounds, on the channel of the metronome.
+    private func isThere(_ instrument: Sheet.Instrument) -> Bool {
+        guard onKeyboard else { return false }
+        return switch instrument {
+        case .piano: true
+        case .drums: clicksOnKeyboard && midi.kawai.state == .signedIn
+        default: midi.kawai.sings(Self.second(instrument))
+        }
+    }
+    /// Whose sound it has. The bass is the piano's own if it has no other; and it has one second sound at a time: where several play with the piano, they all have that.
+    private func sound(_ instrument: Sheet.Instrument) -> Sheet.Instrument {
+        if isThere(instrument) || instrument == .drums { return instrument }
+        if onKeyboard, instrument == .bass { return .piano }
+        return second.flatMap { isThere($0) ? $0 : nil } ?? own(instrument)
+    }
+
     private func load(_ instrument: Sheet.Instrument) throws {
         guard loaded.insert(instrument).inserted else { return }
         let start = Date()
@@ -133,6 +157,7 @@ final class Player {
             loaded.remove(instrument)
             throw error
         }
+        samplers[instrument]!.overallGain = Self.measured[instrument]?.gain ?? 0
         log.notice("\(String(describing: instrument), privacy: .public) loaded in \(Date().timeIntervalSince(start)) s")
     }
 
@@ -221,16 +246,11 @@ final class Player {
         }
         let now = AVAudioTime.seconds(forHostTime: mach_absolute_time()), late = onKeyboard ? 0 : AVAudioSession.sharedInstance().outputLatency
         let begin = time.map { max(0.02, $0 - now - late) } ?? 0.15
-        // A second sound comes from the piano if that has one to spare, else from the iPad; the bass is the piano's own sound then.
-        // So do the drums from its drum sounds, on the channel of the metronome.
-        let drumsThere = clicksOnKeyboard && midi.kawai.state == .signedIn
-        func isThere(_ instrument: Sheet.Instrument) -> Bool { onKeyboard && (instrument == .piano || (instrument == .drums ? drumsThere : midi.kawai.sings(Self.second(instrument)))) }
-        // It has one second sound at a time: where several play with the piano, they all have that.
-        let shared = second.flatMap { isThere($0) ? $0 : nil }
+        let sounds = Dictionary(uniqueKeysWithValues: Set(notes.map(\.by)).map { ($0, sound($0)) })
         // The same key again needs a moment between; that of another instrument is another one.
         var next: [Sheet.Instrument: [Int: Double]] = [:]
         let notes = notes.sorted { $0.on > $1.on }.map { note in
-            let by = isThere(note.by) ? note.by : onKeyboard && note.by == .bass ? .piano : note.by == .drums ? .drums : shared ?? own(note.by)
+            let by = sounds[note.by]!
             defer { next[by, default: [:]][note.key] = note.on }
             return Sheet.Sounding(key: note.key, on: note.on, off: max(note.on + 0.03, min(note.off, (next[by]?[note.key] ?? .infinity) - 0.04)), velocity: note.velocity, by: by)
         }
@@ -255,7 +275,10 @@ final class Player {
         #endif
         let earlier = onKeyboard ? AVAudioSession.sharedInstance().outputLatency : 0
         var events: [(time: Double, status: UInt8, key: UInt8, force: UInt8, by: Sheet.Instrument)] = []
-        for note in here { events += [(note.on - earlier, 0x90, UInt8(note.key), force(note), note.by), (note.off - earlier, 0x80, UInt8(note.key), 0, note.by)] }
+        for note in here {
+            let sooner = earlier + (Self.measured[note.by]?.late ?? 0)
+            events += [(note.on - sooner, 0x90, UInt8(note.key), force(note), note.by), (note.off - sooner, 0x80, UInt8(note.key), 0, note.by)]
+        }
         events.sort { ($0.time, $0.status) < ($1.time, $1.status) }
         let strike = strike, before = striking, start = ContinuousClock.now, all = events
         striking = Task.detached(priority: .high) {

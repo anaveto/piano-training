@@ -40,6 +40,7 @@ struct Plate {
         performed.append((time, notes))
         return time ?? Clock.now
     }
+    func ahead(for all: Set<Sheet.Instrument>) -> Double { 0.07 }
     /// The questions of Ear and the chords.
     var played: [[Int]] = []
     func play(_ moments: [[Int]], duration: Double, spacing: Double) throws { played.append(moments.flatMap { $0 }) }

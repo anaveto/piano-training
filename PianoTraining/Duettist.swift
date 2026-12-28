@@ -214,7 +214,7 @@ final class Duettist {
         try await pause(begin - now)
         countdown = nil
         var next = 0
-        let ahead = player.ahead
+        let ahead = player.ahead(for: Set(exercise.notes.map(\.by)))
         while true {
             try await Task.sleep(for: .milliseconds(25))
             try Task.checkCancellation()
