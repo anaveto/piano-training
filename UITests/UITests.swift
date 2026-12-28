@@ -3614,6 +3614,8 @@ final class UITests: XCTestCase {
         XCTAssertTrue(app.searchFields.firstMatch.waitForExistence(timeout: 10))
         app.buttons["Pop"].tap()
         shot("pop")
+        app.buttons["Classical"].tap()
+        shot("classical")
         app.buttons["Jazz"].tap()
         shot("jazz")
         app.searchFields.firstMatch.tap()
@@ -3653,6 +3655,13 @@ final class UITests: XCTestCase {
         let pianists = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'pianist '"))
         XCTAssertTrue(pianists.firstMatch.waitForExistence(timeout: 20))
         XCTAssertGreaterThan(pianists.count, 1)
+        // The rest of the pianists behind the first ones, found by name.
+        let everybody = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'All ' AND label ENDSWITH ' recordings'")).firstMatch
+        for _ in 0..<4 where !everybody.isHittable { app.scrollViews.containing(.button, identifier: pianists.firstMatch.identifier).element(boundBy: 1).swipeLeft() }
+        everybody.tap()
+        XCTAssertTrue(app.buttons["Close"].waitForExistence(timeout: 5))
+        shot("all pianists")
+        app.buttons["Close"].tap()
         sleep(8)
         shot("before playing")
         step("play chopin-op28-7 1 12 17")
@@ -3698,6 +3707,19 @@ final class UITests: XCTestCase {
         XCTAssertTrue(add.waitForExistence(timeout: 20))
         add.tap()
         shot("file or room")
+        // A video is shown and can be written down. The microphone stays off here: it would be the Mac's.
+        app.buttons["Video on YouTube"].tap()
+        let address = app.textFields["Address of the video"]
+        XCTAssertTrue(address.waitForExistence(timeout: 5))
+        address.tap()
+        address.typeText("https://youtu.be/9BajgStzY9E?si=abc")
+        let follow = app.buttons["Write it down while it plays"]
+        XCTAssertTrue(follow.waitForExistence(timeout: 10))
+        XCTAssertTrue(follow.wait(for: \.isEnabled, toEqual: true, timeout: 40))
+        shot("a video")
+        app.buttons["Cancel"].firstMatch.tap()
+        XCTAssertTrue(add.waitForExistence(timeout: 5))
+        add.tap()
         app.buttons["Sound file"].tap()
         let file = app.cells.matching(NSPredicate(format: "label BEGINSWITH 'Recording'")).firstMatch
         if !file.waitForExistence(timeout: 10), app.buttons["Browse"].exists { app.buttons["Browse"].firstMatch.tap() }

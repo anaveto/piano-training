@@ -7,13 +7,13 @@ import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); sys.dont_write_bytecode = True
 import hard, make
 
-def whole(folder, short, parts, pedal=False):
+def whole(folder, short, parts, pedal=False, name=None):
     """all notes of a video, in its own seconds; without the pedal, which can hide the rest between two pieces"""
-    if not parts: a = make.strokes(open(folder + "piast/midi/" + short + ".mid", "rb").read(), pedal) if os.path.exists(folder + "piast/midi/" + short + ".mid") else None; return a if a is not None else np.zeros((0, 4))
+    if not parts: a = make.strokes(open(folder + "piast/midi/" + short + ".mid", "rb").read(), pedal, name) if os.path.exists(folder + "piast/midi/" + short + ".mid") else None; return a if a is not None else np.zeros((0, 4))
     out = []
     for number in parts:
         path = folder + f"piast/long/{short}_part_{number}.mid"
-        a = make.strokes(open(path, "rb").read(), pedal) if os.path.exists(path) else None
+        a = make.strokes(open(path, "rb").read(), pedal, name and (name, number)) if os.path.exists(path) else None
         if a is not None: a = a.copy(); a[:, 0] += 600 * (number - 1); out.append(a)
     a = np.concatenate(out) if out else np.zeros((0, 4)); return a[np.lexsort((a[:, 1], a[:, 0]))]
 
@@ -59,6 +59,8 @@ def main(folder):
             taken[(player, piece)] = dict(id=f"LONG_{video}_{int(a[i, 0])}", video=video, player=player, start=round(float(a[i, 0]) - 0.5, 1), end=round(float(a[j - 1, 0]), 1), style=style, piece=piece, like=like, shared=n, of=of, size=size, rows=(short, parts, int(i), int(j)))
     with open(folder + "long.jsonl", "w") as out:
         for x in taken.values():
-            short, parts, i, j = x.pop("rows"); a = whole(folder, short, parts, True)[i:j].copy(); a[:, 0] -= x["start"]; np.save(folder + "piast/cut/" + x["id"] + ".npy", a); out.write(json.dumps(x, ensure_ascii=False) + "\n"); count[x["style"]] += 1
+            short, parts, i, j = x.pop("rows"); a = whole(folder, short, parts, True, x["id"])[i:j].copy(); a[:, 0] -= x["start"]
+            if x["id"] in make.unheard or any((x["id"], number) in make.unheard for number in range(int(x["start"] // 600) + 1, int(x["end"] // 600) + 2)): x["pedal"] = False
+            np.save(folder + "piast/cut/" + x["id"] + ".npy", a); out.write(json.dumps(x, ensure_ascii=False) + "\n"); count[x["style"]] += 1
     print(dict(count), file=sys.stderr)
 if __name__ == "__main__": main(sys.argv[1] + "/")

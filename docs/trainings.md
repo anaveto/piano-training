@@ -229,11 +229,11 @@ The player's own music.
 
 Pianists play a piece, and the player plays after them. There is no mark and no score to reach.
 
-- **What there is:** pieces with a score, and jazz and pop recordings without one, each from easy to hard.
+- **What there is:** pieces with a score, and classical pieces, jazz and pop recordings without one, each from easy to hard. The best known pianists come first; the page opens eight and the rest on a tap.
 - **The way:** the player's own playing first, then one pianist after the other in the video, each with a playing after it, and the own way again at the end. Then comes the next harder piece.
-- **Side by side:** the app finds the passage that was played and shows time and loudness of both over the bars. It names at most eight places, those that differ most, and only where the difference is larger than what writing down a recording gets wrong. Each can be heard from both, one after the other, on the same piano sound, or in the video.
+- **Side by side:** the app finds the passage that was played and shows time and loudness of both over the bars. It names every place where the difference is larger than what writing down a recording gets wrong, the largest first; the page opens eight and the rest on a tap. Each can be heard from both, one after the other, on the same piano sound, or in the video.
 - **Without a score** the recording takes its place: a passage is learned from it note for note, and places are named by the time in it.
-- **A recording of your own choice:** a sound file or a film, or music in the room through the iPad's microphone. The app writes down its notes on the iPad and does not keep the sound. The recording stands beside the pianists of its piece, or on its own under My recordings. One piano alone is what the app can write down; from far away or with noise more notes are missed.
+- **A recording of your own choice:** a sound file or a film, a video on YouTube that no collection has, or music in the room. Video and room are heard through the iPad's microphone; the video is shown while it plays. The app writes down its notes on the iPad and does not keep the sound. The recording stands beside the pianists of its piece, or on its own under My recordings. One piano alone is what the app can write down; from far away or with noise more notes are missed.
 
 The recordings are not in this repository; see [music-files.md](music-files.md).
 

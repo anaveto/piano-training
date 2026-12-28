@@ -53,6 +53,18 @@ final class Video: NSObject, WKScriptMessageHandler {
         guard isReady else { wanted = (from, to); return }
         web.evaluateJavaScript("passage(\(from), \(to.map { "\($0)" } ?? "null"))")
     }
+    /// The second it stands at.
+    func now() async -> Double? { (try? await web.evaluateJavaScript("p && p.getCurrentTime ? p.getCurrentTime() : null") as? NSNumber)?.doubleValue }
+    /// Whose channel shows it, and what it is called there.
+    func names() async -> (channel: String, title: String)? {
+        guard let own = try? await web.evaluateJavaScript("p && p.getVideoData ? [p.getVideoData().author || '', p.getVideoData().title || ''] : null") as? [String], own.count == 2 else { return nil }
+        return (own[0].replacingOccurrences(of: " - Topic", with: ""), own[1])
+    }
+    /// The video that an address names: "https://www.youtube.com/watch?v=…", "https://youtu.be/…".
+    nonisolated static func id(_ address: String) -> String? {
+        guard let own = address.firstMatch(of: #/(?:youtu\.be\/|youtube(?:-nocookie)?\.com\/(?:watch\?(?:[^ ]*&)?v=|shorts\/|live\/|embed\/))([A-Za-z0-9_-]{11})(?![A-Za-z0-9_-])/#) else { return nil }
+        return String(own.1)
+    }
     func pause() { wanted = nil; web.evaluateJavaScript("if (p && p.pauseVideo) { end = null; p.pauseVideo(); }") }
 
     func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage) {

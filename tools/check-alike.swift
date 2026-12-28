@@ -31,17 +31,17 @@ for piece in chosen {
     guard let entry = entries[piece], let text = try? (Data(file[entry.offset..<entry.offset + entry.length]) as NSData).decompressed(using: .lzma) as Data, let sheet = try? Sheet(file: text) else { continue }
     let ground = Ground(sheet), all = (store.all[piece] ?? []).prefix(4).compactMap { one -> Take? in
         let begin = Date(); defer { times.append(-begin.timeIntervalSinceNow) }
-        return (try? store.strokes(one)).flatMap { Take($0, on: ground) }
+        return (try? store.strokes(one)).flatMap { Take($0, on: ground, lengths: one.pedal != false) }
     }
     if let last = ground.notes.last?.on, last > ground.begins.last! { behind += 1; print("  \(piece): notes behind its last bar") }
     guard let first = all.first, first.laid.share > 0.85, sheet.bars.count > 11 else { continue }
     own += 1
-    if !Difference.find(first.shape, first.shape, bars: ground.bars).isEmpty { selfs += 1 }
+    if !Difference.find(first, first, on: ground).isEmpty { selfs += 1 }
     // In the middle of what the recording holds: some are only a part of the piece.
     let whole = first.bars(ground), middle = (whole.lowerBound + whole.upperBound) / 2, bars = middle..<min(middle + 2, whole.upperBound)
     for side in [Shaping.Side.tempo, .loudness, .length] {
         guard let new = Take(changed(first, ground, bars, side), on: ground) else { continue }
-        let list = Difference.find(new.shape, first.shape, bars: ground.bars), old = found[side] ?? (0, 0)
+        let list = Difference.find(new, first, on: ground), old = found[side] ?? (0, 0)
         let isFound = list.first.map { $0.side == side && $0.bars.overlaps(bars) } ?? false
         if !isFound { print("  \(piece) \(side) bars \(bars.lowerBound + 1)-\(bars.upperBound) not first:", list.prefix(3).map { "\($0.bars.lowerBound + 1)-\($0.bars.upperBound) \($0.side) \(String(format: "%.2f", $0.amount))" }) }
         found[side] = (old.0 + (isFound ? 1 : 0), old.1 + 1)
@@ -57,7 +57,7 @@ for piece in chosen {
         part = (part.0 + (isFound || same ? 1 : 0), part.1 + 1)
     } else { print("  \(piece) bars \(cut) not found"); part.1 += 1 }
     for second in all.dropFirst() where second.laid.share > 0.85 {
-        let list = Difference.find(first.shape, second.shape, bars: ground.bars)
+        let list = Difference.find(first, second, on: ground)
         pairs.append(list.count); for one in list { sides[one.side, default: 0] += 1 }
         for side in Shaping.Side.allCases {
             let each = Difference.byBar(side, first.shape, second.shape, bars: ground.bars).values.sorted(); if each.count > 3 { let middle = each[each.count / 2]; values[side, default: []] += each.map { abs($0 - middle) } }

@@ -15,6 +15,10 @@ struct SideBySideView: View {
     @State private var web: Web?
     @State private var next: String?
     @State private var adds = false
+    /// All places are on the list, not only the largest.
+    @State private var isWhole = false
+    @State private var isChoosing = false
+    @State private var search = ""
 
     private struct Playing: Equatable { let who: SideBySide.Who, start: Double, from: Double, until: Double, bars: Range<Int> }
     private struct Web: Identifiable { let url: URL; var id: URL { url } }
@@ -46,8 +50,9 @@ struct SideBySideView: View {
         .navigationBarTitleDisplayMode(.inline)
         .sheet(isPresented: $adds) { RecordingView(piece: SideBySide.name(page.id), title: page.title, ground: page.ground, player: player) { page.add($0) } }
         .sheet(item: $web) { Safari(url: $0.url).ignoresSafeArea() }
+        .sheet(isPresented: $isChoosing) { everybody }
         .navigationDestination(item: $next) { id in if let piece = Pieces.shared[id] { SideBySideView(piece, player: player) } }
-        .task(id: [page.first, page.second, .pianist(page.id)]) { await page.load(); chosen = page.differences.first; passage = chosen?.bars }
+        .task(id: [page.first, page.second, .pianist(page.id)]) { await page.load(); isWhole = false; chosen = page.differences.first; passage = chosen?.bars }
         .task { guard let sheet = page.sheet?.fitted else { return }; plate = await Task.detached(priority: .userInitiated) { try? Plate(sheet) }.value }
         .task {
             while !Task.isCancelled {
@@ -70,28 +75,56 @@ struct SideBySideView: View {
 
     // MARK: The pianists
 
+    /// Everybody who is there: this recording's own, or all of its tune.
+    private var all: [Performance] { page.sheet == nil ? page.tune : page.performances }
+    /// What stays open of a long list, about as much as the page shows at once; the rest comes on a tap.
+    private static let open = 8
+
+    /// The first of them, the user's own additions, and the one that is chosen further down.
+    private var near: [Performance] { all.prefix(Self.open) + all.dropFirst(Self.open).filter { $0.isAdded || page.second == .pianist($0.id) } }
+
     private var pianists: some View {
         HStack(spacing: 10) {
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 10) {
-                    ForEach(page.sheet == nil ? page.tune : page.performances) { one in
+                    ForEach(near) { one in
                         let isOn = page.second == .pianist(one.id)
                         Button { choose(one) } label: {
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(one.player).bold()
-                                Text([one.year.map { "\($0)" }, Duration.seconds(one.seconds).formatted(.time(pattern: .minuteSecond)), one.video == nil ? "without video" : nil].compactMap { $0 }.joined(separator: ", ")).font(.subheadline).foregroundStyle(Color.reading)
-                            }
-                            .padding(.horizontal, 14).padding(.vertical, 8)
-                            .background(isOn ? Color.button : Color.card, in: .rect(cornerRadius: 10))
+                            VStack(alignment: .leading, spacing: 2) { Text(one.player).bold(); Text(about(one)).font(.subheadline).foregroundStyle(Color.reading) }
+                                .padding(.horizontal, 14).padding(.vertical, 8)
+                                .background(isOn ? Color.button : Color.card, in: .rect(cornerRadius: 10))
                         }
                         .buttonStyle(.plain)
                         .accessibilityIdentifier("pianist \(one.player)")
                         .accessibilityAddTraits(isOn ? .isSelected : [])
                         .contextMenu { if one.isAdded, page.sheet != nil { Button("Delete", systemImage: "trash", role: .destructive) { hush(); page.remove(one.id) } } }
                     }
+                    if all.count > near.count { Button("All \(all.count) recordings", systemImage: "list.bullet") { isChoosing = true }.buttonStyle(.bordered) }
                 }
             }
             if NoteWriter.isThere, page.sheet != nil { Button("Add a recording", systemImage: "plus") { hush(); page.drop(); adds = true }.buttonStyle(.bordered) }
+        }
+    }
+
+    private func about(_ one: Performance) -> String {
+        [one.year.map { "\($0)" }, Duration.seconds(one.seconds).formatted(.time(pattern: .minuteSecond)), one.video == nil ? "without video" : nil].compactMap { $0 }.joined(separator: ", ")
+    }
+
+    private var everybody: some View {
+        NavigationStack {
+            PaperList {
+                ForEach(all.filter { search.isEmpty || $0.player.localizedStandardContains(search) }) { one in
+                    Button { isChoosing = false; choose(one) } label: {
+                        HStack { Text(one.player).foregroundStyle(.primary); Spacer(); Text(about(one)).foregroundStyle(.secondary) }.contentShape(.rect)
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+            .font(.title3)
+            .searchable(text: $search, placement: .navigationBarDrawer(displayMode: .always), prompt: "Pianist")
+            .navigationTitle(page.title)
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Close") { isChoosing = false } } }
         }
     }
 
@@ -151,7 +184,7 @@ struct SideBySideView: View {
         case .playFirst: return "Play the piece or a passage in your own way first, before you hear anybody."
         case .hear(let name): return "\(isSeen(page.performance(page.second)) ? "Watch" : "Hear") \(name) now. Listen for one thing at a time: first the loudness, then where the time goes."
         case .imitate(let name): return "Play the same passage as \(name) does. It is compared by itself when you stop."
-        case .look: return page.differences.isEmpty ? "No place differs clearly. The lines show the small differences." : "These places differ most. Hear both, and play again if you like."
+        case .look: return page.differences.isEmpty ? "No place differs clearly. The lines show the small differences." : "The largest differences stand first. Hear both, and play again if you like.\(page.heard.count > 1 ? " When you have heard enough, play it in your own way again." : "")"
         case .ownWay: return "Now play it in your own way again, with nobody in the ear."
         }
     }
@@ -187,7 +220,7 @@ struct SideBySideView: View {
             Strips(a: a.shape, b: b.shape, ground: page.ground, bars: page.bars, differences: page.differences, chosen: passage) { bar in pick(bar) }
             if !page.differences.isEmpty {
                 VStack(alignment: .leading, spacing: 8) {
-                    ForEach(page.differences) { one in
+                    ForEach(places) { one in
                         Button { chosen = one; passage = one.bars } label: {
                             HStack { Text(page.name(one.bars).capitalizedFirst).bold().frame(width: 150, alignment: .leading); Text(one.text(page.title(page.first), page.title(page.second))); Spacer() }
                                 .padding(.horizontal, 14).padding(.vertical, 8)
@@ -196,6 +229,7 @@ struct SideBySideView: View {
                         .buttonStyle(.plain)
                         .accessibilityIdentifier("place \(one.id)")
                     }
+                    if places.count < page.differences.count { Button("All \(page.differences.count) places") { isWhole = true }.buttonStyle(.bordered) }
                     if let exactness { Text(exactness).font(.callout).foregroundStyle(Color.reading) }
                 }
             }
@@ -204,10 +238,13 @@ struct SideBySideView: View {
         if let plate { sheet(plate) }
     }
 
+    /// The largest ones, and one that was tapped in the lines or in the sheet.
+    private var places: [Difference] { isWhole ? page.differences : page.differences.prefix(Self.open) + page.differences.dropFirst(Self.open).filter { $0 == chosen } }
+
     private func choice(_ who: Binding<SideBySide.Who?>, _ color: Color) -> some View {
         Menu {
             ForEach(page.own, id: \.self) { date in Button("You, \(date.formatted(date: .abbreviated, time: .shortened))") { hush(); who.wrappedValue = .own(date) } }
-            ForEach(page.performances) { one in Button(one.player) { hush(); who.wrappedValue = .pianist(one.id) } }
+            ForEach(page.performances.filter { near.contains($0) || who.wrappedValue == .pianist($0.id) }) { one in Button(one.player) { hush(); who.wrappedValue = .pianist(one.id) } }
         } label: {
             HStack(spacing: 8) { Circle().fill(color).frame(width: 14, height: 14); Text(page.title(who.wrappedValue)).bold(); Image(systemName: "chevron.down").font(.footnote) }
         }
@@ -338,7 +375,7 @@ private struct Strips: View {
     }
 }
 
-private struct Safari: UIViewControllerRepresentable {
+struct Safari: UIViewControllerRepresentable {
     let url: URL
     func makeUIViewController(context: Context) -> SFSafariViewController { SFSafariViewController(url: url) }
     func updateUIViewController(_ controller: SFSafariViewController, context: Context) {}

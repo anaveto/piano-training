@@ -10,16 +10,20 @@ struct Performance: Decodable, Identifiable, Hashable {
     let seconds: Double
     /// Teachers and others whom the source does not name have no name of their own.
     let isNamed: Bool?
-    /// "jazz" or "pop": a recording without a score, whose own notes take its place; `piece` is its tune.
+    /// "classical", "jazz" or "pop": a recording without a score, whose own notes take its place; `piece` is its tune.
     let style: String?
     /// The recording whose notes it plays too.
     let ground: String?
+    /// False where the program that wrote the notes down did not hear when the pedal goes up: how long they sound says nothing.
+    let pedal: Bool?
+    /// The file that holds its notes, where one is not enough.
+    fileprivate let part: Int?
     fileprivate let offset: Int, length: Int
 
     /// A recording that the user added; its notes stand in a file of its own.
-    init(added id: String, piece: String, player: String, seconds: Double, style: String?) {
-        (self.piece, self.id, self.player, self.seconds, self.style) = (piece, id, player, seconds, style)
-        (year, video, start, isNamed, ground, offset, length) = (nil, nil, nil, nil, nil, -1, 0)
+    init(added id: String, piece: String, player: String, seconds: Double, style: String?, video: String?, start: Double?) {
+        (self.piece, self.id, self.player, self.seconds, self.style, self.video, self.start) = (piece, id, player, seconds, style, video, start)
+        (year, isNamed, ground, pedal, part, offset, length) = (nil, nil, nil, nil, nil, -1, 0)
     }
     var isAdded: Bool { offset < 0 }
 
@@ -38,15 +42,18 @@ final class Performances: Sendable {
     let levels: [String: Double]
     /// The recordings without a score by style and tune, and the tunes of each style, the easiest first.
     let solos: [String: [Performance]], tunes: [String: [String]]
-    private let file: Data
+    private let files: [Int: Data]
 
     private struct Head: Decodable { let performances: [Performance], order: [String], levels: [String: Double], tunes: [String: [String]]? }
 
     init(_ url: URL?) {
-        guard let url, let file = try? Data(contentsOf: url, options: .mappedIfSafe), file.prefix(4) == Data("PRF1".utf8) else { (all, order, levels, solos, tunes, file) = ([:], [], [:], [:], [:], Data()); return }
+        guard let url, let file = try? Data(contentsOf: url, options: .mappedIfSafe), file.prefix(4) == Data("PRF1".utf8) else { (all, order, levels, solos, tunes, files) = ([:], [], [:], [:], [:], [:]); return }
         let length = Int(UInt32(littleEndian: file.withUnsafeBytes { $0.loadUnaligned(fromByteOffset: 4, as: UInt32.self) }))
-        guard let head = try? JSONDecoder().decode(Head.self, from: file[8..<8 + length]) else { (all, order, levels, solos, tunes, self.file) = ([:], [], [:], [:], [:], Data()); return }
-        (all, order, levels, self.file) = (Dictionary(grouping: head.performances.filter { $0.style == nil }, by: \.piece), head.order, head.levels, file)
+        guard let head = try? JSONDecoder().decode(Head.self, from: file[8..<8 + length]) else { (all, order, levels, solos, tunes, files) = ([:], [], [:], [:], [:], [:]); return }
+        (all, order, levels) = (Dictionary(grouping: head.performances.filter { $0.style == nil }, by: \.piece), head.order, head.levels)
+        var files = [1: file]
+        for part in Set(head.performances.compactMap(\.part)) { files[part] = try? Data(contentsOf: url.deletingLastPathComponent().appending(path: url.deletingPathExtension().lastPathComponent + "-\(part).data"), options: .mappedIfSafe) }
+        self.files = files
         solos = Dictionary(grouping: head.performances.filter { $0.style != nil }) { Self.tune($0.style!, $0.piece) }
         tunes = head.tunes ?? [:]
     }
@@ -56,6 +63,7 @@ final class Performances: Sendable {
     /// Its notes. A note that the pedal holds sounds on, as in the sources.
     func strokes(_ performance: Performance) throws -> [Stroke] {
         if performance.isAdded { return try Recordings.strokes(performance.id) }
+        guard let file = files[performance.part ?? 1], file.count >= performance.offset + performance.length else { throw CocoaError(.fileNoSuchFile) }
         let data = try (Data(file[performance.offset..<performance.offset + performance.length]) as NSData).decompressed(using: .lzma) as Data
         // By columns: how long after the note before (ms), how long it sounds (4 ms), key, velocity.
         let count = data.count / 6

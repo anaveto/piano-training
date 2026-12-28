@@ -132,10 +132,12 @@ struct Shaping {
     var lines: [[Double?]]
     /// The playing's own middle, from which its line goes up and down.
     let middle: [Double]
+    /// Beats that have notes in the sheet and are left out, because too few of them were found.
+    let missed: Set<Int>
     subscript(_ side: Side) -> [Double?] { lines[side.rawValue] }
 
-    /// `beats`: where each beat begins, in quarter notes, and the end of the last one.
-    init(_ laid: Laid, _ strokes: [Stroke], on notes: [Sheet.Sounding], beats: [Double]) {
+    /// `beats`: where each beat begins, in quarter notes, and the end of the last one. `lengths`: whether the ends of the notes can be trusted. `common`: the notes whose loudness and length count, those that another playing has too.
+    init(_ laid: Laid, _ strokes: [Stroke], on notes: [Sheet.Sounding], beats: [Double], lengths: Bool = true, common: Set<Int>? = nil) {
         let count = beats.count - 1
         var tempo = [Double?](repeating: nil, count: count), loud = tempo, length = tempo, tune = tempo
         var own = [[(note: Int, stroke: Int)]](repeating: [], count: count), beat = 0
@@ -149,22 +151,24 @@ struct Shaping {
             while beat < count, note.on >= beats[beat + 1] - 0.001 { beat += 1 }
             if beat < count { asked[beat] += 1 }
         }
+        var missed: Set<Int> = []
         let used = Set(laid.pairs.map(\.stroke)), others = strokes.indices.filter { !used.contains($0) }.map { strokes[$0].on }.sorted()
         for beat in 0..<count {
             let (a, b) = (beats[beat], beats[beat + 1])
             // A beat says something only where most of its notes were found, and where the playing does not go elsewhere in between, as in a repeat.
-            guard Double(own[beat].count) >= 0.7 * Double(asked[beat]) else { continue }
+            guard Double(own[beat].count) >= 0.7 * Double(asked[beat]) else { missed.insert(beat); continue }
             if a >= laid.range.lowerBound - 0.001, b <= laid.range.upperBound + 0.001 {
                 let from = laid.time(at: a) + 0.03, to = laid.time(at: b) - 0.03
-                guard others.count(where: { $0 >= from && $0 < to }) <= own[beat].count else { continue }
+                guard others.count(where: { $0 >= from && $0 < to }) <= own[beat].count else { missed.insert(beat); continue }
             }
             if a >= laid.range.lowerBound - 0.001, b <= laid.range.upperBound + 0.001, !own[beat].isEmpty {
                 let seconds = laid.time(at: b) - laid.time(at: a)
                 if seconds > 0.02 { tempo[beat] = 60 * (b - a) / seconds }
             }
+            if let common { own[beat].removeAll { !common.contains($0.note) } }
             guard !own[beat].isEmpty else { continue }
             loud[beat] = own[beat].map { Double(strokes[$0.stroke].velocity) }.reduce(0, +) / Double(own[beat].count)
-            if let tempo = tempo[beat] {
+            if lengths, let tempo = tempo[beat] {
                 let parts = own[beat].map { (strokes[$0.stroke].off - strokes[$0.stroke].on) / max(0.02, (notes[$0.note].off - notes[$0.note].on) * 60 / tempo) }.sorted()
                 // Shorter than a third is short, longer than twice is held by the pedal: how much more a recording does not tell.
                 length[beat] = min(max(parts[parts.count / 2], 0.35), 2)
@@ -175,6 +179,7 @@ struct Shaping {
                 tune[beat] = mean(upper) - mean(lower)
             }
         }
+        self.missed = missed
         lines = [tempo, loud, length, tune]
         middle = lines.map { line in let all = line.compactMap { $0 }.sorted(); return all.isEmpty ? 0 : all[all.count / 2] }
     }
