@@ -11,9 +11,9 @@ enum Kept {
             log.error("\(name, privacy: .public) not read: \(error, privacy: .public)")
         }
         let old = older(file)
-        try? FileManager.default.moveItem(at: file, to: file.appendingPathExtension("unread-\(Int(Date.now.timeIntervalSince1970))"))
+        do { try FileManager.default.moveItem(at: file, to: file.appendingPathExtension("unread-\(Int(Date.now.timeIntervalSince1970))")) } catch { log.error("\(name, privacy: .public): what was not read is not kept: \(error, privacy: .public)") }
         let value = (try? Data(contentsOf: old)).flatMap { try? JSONDecoder().decode(type, from: $0) }
-        log.notice("\(name, privacy: .public): \(value != nil ? "the state of the day before took its place" : "it begins anew, no older state was read", privacy: .public); what was not read stays beside it")
+        log.notice("\(name, privacy: .public): \(value != nil ? "the state of the day before took its place" : "it begins anew, no older state was read", privacy: .public)")
         lost.append((name, value != nil))
         return value
     }
