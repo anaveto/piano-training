@@ -134,3 +134,25 @@ struct PaperList<Content: View>: View {
             .toggleStyle(SwitchToggleStyle(tint: .on))
     }
 }
+
+extension View {
+    /// The ground of a whole page. Held across, iPadOS goes on leaving room for a keyboard of the screen that has gone, and the page ends above it: room is left only while one is there.
+    func onPaper() -> some View { modifier(OnPaper()) }
+}
+
+private struct OnPaper: ViewModifier {
+    func body(content: Content) -> some View { content.background(Color.paper).ignoresSafeArea(.keyboard, edges: ScreenKeyboard.shared.isThere ? [] : .bottom) }
+}
+
+/// Whether a keyboard is on the screen, from the start of the app on.
+@MainActor @Observable
+final class ScreenKeyboard {
+    static let shared = ScreenKeyboard()
+    private(set) var isThere = false
+
+    private init() {
+        for (name, isThere) in [(UIResponder.keyboardWillShowNotification, true), (UIResponder.keyboardWillHideNotification, false)] {
+            NotificationCenter.default.addObserver(forName: name, object: nil, queue: .main) { _ in MainActor.assumeIsolated { ScreenKeyboard.shared.isThere = isThere } }
+        }
+    }
+}

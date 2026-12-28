@@ -114,7 +114,7 @@ struct CategoryPage: View {
         }
         .background(alignment: .top) { choice.hidden().onGeometryChange(for: Double.self) { $0.size.width } action: { wanted = $0 } }
         .onGeometryChange(for: Double.self) { $0.size.width } action: { width = $0 }
-        .background(Color.paper)
+        .onPaper()
         .onChange(of: place) { open = nil }
         .toolbar {
             ToolbarItem(placement: .principal) {

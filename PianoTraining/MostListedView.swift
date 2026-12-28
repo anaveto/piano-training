@@ -38,7 +38,7 @@ struct MostListedView: View {
             } footer: { Text("Counted in 31 sources: exam boards, teaching lists and graded collections. The most often named come first.") }
         }
         .font(.title3)
-        .background(Color.paper)
+        .onPaper()
         .navigationTitle("Most listed pieces")
         .navigationBarTitleDisplayMode(.inline)
         .onAppear { log.notice("most listed: level \(filter.level), \(found.count) pieces, first \(found.prefix(3).map(\.id).joined(separator: ", "), privacy: .public)") }

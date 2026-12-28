@@ -32,7 +32,7 @@ struct ChordsView: View {
             }
             .font(.title3)
             .padding(24)
-            .background(Color.paper)
+            .onPaper()
             .navigationTitle("Own chords")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

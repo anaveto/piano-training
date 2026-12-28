@@ -48,7 +48,7 @@ struct PrintSheet: View, Identifiable {
                 if writes { Divider(); hand }
             }
             .frame(maxWidth: .infinity)
-            .background(Color.paper)
+            .onPaper()
             .navigationTitle("Print")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -72,8 +72,8 @@ struct PrintSheet: View, Identifiable {
         if score != nil { try? await Task.sleep(for: .milliseconds(250)) }
         guard !Task.isCancelled else { return }
         isMaking = true
-        let (file, title, composer, paper, size, fingers) = (file, title, composer, paper, size, fingers)
-        let made = await Task.detached(priority: .userInitiated) { Result { try PrintedScore(file(), title: title, composer: composer, paper: paper, size: size, fingers: fingers) } }.value
+        let (file, title, composer, paper, size, fingers, numbers) = (file, title, composer, paper, size, fingers, Settings.load().playing.numbers)
+        let made = await Task.detached(priority: .userInitiated) { Result { try PrintedScore(file(), title: title, composer: composer, paper: paper, size: size, fingers: fingers, numbers: numbers) } }.value
         guard !Task.isCancelled else { return }
         isMaking = false
         switch made {
@@ -191,25 +191,37 @@ private struct Sheets: Transferable {
 }
 
 /// The system's print dialogue, on the paper that was chosen.
-private final class Printer: NSObject, UIPrintInteractionControllerDelegate {
+final class Printer: NSObject, UIPrintInteractionControllerDelegate {
     weak var place: UIView?
     private var paper = CGSize.zero
+    /// The dialogue is there.
+    private(set) var isOpen = false
 
     /// Nil, or what went wrong.
     func print(_ score: PrintedScore) -> String? {
-        let made = Result { try score.pdf() }
-        guard let place, let data = try? made.get(), UIPrintInteractionController.canPrint(data) else {
-            log.error("no print dialogue for \(score.title): \(made.map { "\($0.count) bytes of PDF" })")
+        do { return print(try score.pdf(), score.title, score.paper, sides: score.sides.count, in: .grayscale) } catch {
+            log.error("no PDF of \(score.title): \(error)")
             return "This score cannot be printed."
         }
-        let info = UIPrintInfo(dictionary: nil), controller = UIPrintInteractionController.shared
-        info.jobName = score.title
-        info.outputType = .grayscale
-        info.orientation = score.paper == .booklet ? .landscape : .portrait
-        info.duplex = score.sides.count == 1 ? .none : score.paper == .booklet ? .shortEdge : .longEdge
-        paper = CGSize(width: score.paper.sheet.width * PrintedScore.point, height: score.paper.sheet.height * PrintedScore.point)
+    }
+
+    func print(_ data: Data, _ title: String, _ own: PrintedScore.Paper, sides: Int, in colour: UIPrintInfo.OutputType) -> String? {
+        guard let place, UIPrintInteractionController.canPrint(data) else {
+            log.error("no print dialogue for \(title): \(data.count) bytes of PDF")
+            return "This score cannot be printed."
+        }
+        // 5: the best quality. iPadOS starts at normal without it and does not keep what was chosen (measured 28 December 2026; Apple does not document the key).
+        let info = UIPrintInfo(dictionary: ["UIPrintInfoQualityKey": 5]), controller = UIPrintInteractionController.shared
+        info.jobName = title
+        info.outputType = colour
+        info.orientation = own == .booklet ? .landscape : .portrait
+        info.duplex = sides == 1 ? .none : own == .booklet ? .shortEdge : .longEdge
+        paper = CGSize(width: own.sheet.width * PrintedScore.point, height: own.sheet.height * PrintedScore.point)
         (controller.printInfo, controller.printingItem, controller.delegate) = (info, data, self)
-        controller.present(from: place.bounds, in: place, animated: true) { _, _, error in if let error { log.error("not printed: \(error, privacy: .public)") } }
+        isOpen = controller.present(from: place.bounds, in: place, animated: true) { [weak self] _, isPrinted, error in
+            self?.isOpen = false
+            if let error { log.error("not printed: \(error, privacy: .public)") } else { log.notice("print of \(title), \(sides) sides on \(own.rawValue): \(isPrinted ? "sent" : "left")") }
+        }
         return nil
     }
 

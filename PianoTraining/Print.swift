@@ -12,6 +12,16 @@ struct PrintedScore: @unchecked Sendable {
         /// One page, and the sheet that goes through the printer.
         var page: CGSize { self == .henle ? CGSize(width: 235, height: 310) : CGSize(width: 210, height: 297) }
         var sheet: CGSize { self == .booklet ? CGSize(width: 420, height: 297) : page }
+
+        /// So many pages on the sides of the sheets, from left to right: each by its number from 0, or nothing.
+        func sides(_ count: Int, startsLeft: Bool = false) -> [[Int?]] {
+            guard self == .booklet else { return (0..<count).map { [$0] } }
+            if count == 1 { return [[nil, 0]] }
+            if count == 2 { return [[0, 1]] }
+            let skip = startsLeft ? 1 : 0, all = (count + skip + 3) / 4 * 4
+            func page(_ slot: Int) -> Int? { let own = slot - 1 - skip; return (0..<count).contains(own) ? own : nil }
+            return (0..<all / 4).flatMap { [[page(all - 2 * $0), page(1 + 2 * $0)], [page(2 + 2 * $0), page(all - 1 - 2 * $0)]] }
+        }
     }
     struct Unprintable: Error, CustomStringConvertible { let description: String }
 
@@ -37,7 +47,7 @@ struct PrintedScore: @unchecked Sendable {
         try await Task.detached(priority: .userInitiated) { try PrintedScore(file, title: title, composer: composer, source: source, paper: paper, size: size, fingers: fingers).pdf() }.value
     }
 
-    init(_ file: Data, title: String, composer: String, source: String = "", paper: Paper = .a4, size: Double = size, fingers: [String: String] = [:]) throws {
+    init(_ file: Data, title: String, composer: String, source: String = "", paper: Paper = .a4, size: Double = size, fingers: [String: String] = [:], numbers: BarNumbers = .lines) throws {
         let score = try Printable(file, fingers), (name, below, number) = Self.names(title.isEmpty ? score.title : title)
         self.paper = paper
         // The file's own second title, where it says more than the first one.
@@ -47,7 +57,7 @@ struct PrintedScore: @unchecked Sendable {
         places = Dictionary(score.notes.filter { !$0.place.isEmpty }.map { ($0.id, $0.place) }) { first, _ in first }
         foot = [source.isEmpty ? score.source : source, score.rights].filter { !$0.isEmpty }.joined(separator: " · ")
         let width = (paper.page.width - 2 * Self.side) * 100
-        lines = try PrintEngraver.shared.lines(score, width: width, size: size)
+        lines = try PrintEngraver.shared.lines(score, width: width, size: size, numbers: numbers)
         let drawn = Set(lines.flatMap(\.notes)), drawnBars = lines.reduce(0) { $0 + $1.bars.count }
         missing = drawnBars != score.count ? Array(0..<score.count) : Array(Set(score.notes.filter { $0.bar >= 0 && !drawn.contains($0.id) }.map(\.bar))).sorted()
         for line in lines.indices { lines[line].fit(width, size) }
@@ -130,14 +140,7 @@ struct PrintedScore: @unchecked Sendable {
     }
 
     /// What goes on each side of the sheets, from left to right: the pages by their number from 0, or nothing.
-    var sides: [[Int?]] {
-        guard paper == .booklet else { return pages.indices.map { [$0] } }
-        if pages.count == 1 { return [[nil, 0]] }
-        if pages.count == 2 { return [[0, 1]] }
-        let skip = startsLeft ? 1 : 0, all = (pages.count + skip + 3) / 4 * 4
-        func page(_ slot: Int) -> Int? { let own = slot - 1 - skip; return pages.indices.contains(own) ? own : nil }
-        return (0..<all / 4).flatMap { [[page(all - 2 * $0), page(1 + 2 * $0)], [page(2 + 2 * $0), page(all - 1 - 2 * $0)]] }
-    }
+    var sides: [[Int?]] { paper.sides(pages.count, startsLeft: startsLeft) }
 
     /// The note next to a point of a page, and where it stands, in millimetres.
     func note(at point: CGPoint, on page: Int) -> (place: String, box: CGRect)? {
@@ -228,7 +231,7 @@ struct Printable {
         if Self.isMEI(data) {
             let text = Self.cleaned(String(decoding: data, as: UTF8.self), fingers)
             guard let own = Node.read(Data(text.utf8)) else { throw PrintedScore.Unprintable(description: "a damaged MEI file") }
-            (root, mei) = (own, text)
+            (root, mei) = (own, Self.placeFingers(text, own))
             read(own)
             return
         }
@@ -251,7 +254,15 @@ struct Printable {
         }
         root.children.removeAll { ["credit", "defaults"].contains($0.name) }
         name()
-        for part in root.all("part") { clean(part) }
+        // The app counts the bars, as on the page of the piece.
+        let first = (try? Sheet(root))?.number(0) ?? 1
+        for part in root.all("part") {
+            clean(part)
+            for (bar, measure) in part.all("measure").enumerated() {
+                measure.attributes["number"] = "\(first + bar)"
+                measure.attributes["implicit"] = first + bar > 0 ? nil : "yes"
+            }
+        }
         rests = Self.rests(root)
         for part in root.all("part") {
             for (bar, note, tick) in Self.notes(part) {
@@ -261,6 +272,27 @@ struct Printable {
                 if !place.isEmpty, let finger = fingers[place] { Self.finger(note, finger) }
             }
             count = max(count, part.all("measure").count)
+        }
+        // Two parts of one staff each are a piano, as in Sheet.
+        let parts = root.all("part"), isPair = parts.count == 2 && !root.every("staves").contains { Int($0.text) ?? 1 > 1 }
+        for (number, part) in parts.enumerated() { Self.placeFingers(part, isLeft: isPair && number == 1) }
+    }
+
+    /// Fingers stand above the notes of the right hand and below those of the left one, where the file does not say another place.
+    private static func placeFingers(_ part: Node, isLeft: Bool) {
+        for measure in part.all("measure") {
+            // The hand of a voice is the staff on which most of its notes stand.
+            let voices = Dictionary(grouping: measure.all("note").filter { $0.first("pitch") != nil }) { $0.text("voice") ?? "1" }
+            for notes in voices.values {
+                let isBelow = isLeft || 2 * notes.count { $0.number("staff") ?? 1 > 1 } > notes.count
+                for note in notes {
+                    guard let own = Sheet.finger(note), let finger = note.first("notations/technical/fingering") else { continue }
+                    // One finger after the other stands in one line, as on the page.
+                    finger.text = own
+                    for technical in note.all("notations/technical") { technical.children.removeAll { $0.name == "fingering" && $0 !== finger } }
+                    if finger.attributes["placement"] == nil { finger.attributes["placement"] = isBelow ? "below" : "above" }
+                }
+            }
         }
     }
 
@@ -273,12 +305,37 @@ struct Printable {
             return parts[0] + parts.dropFirst().enumerated().map { (numbers.contains($0.offset) ? "<sb/>" : "") + "<measure " + $0.element }.joined()
         }
         for part in root.all("part") {
-            for (bar, measure) in part.all("measure").enumerated() {
+            let bars = part.all("measure")
+            for (bar, measure) in bars.enumerated() {
                 measure.children.removeAll { $0.name == "print" }
-                if bar > 0, begins.contains(bar) { measure.children.insert(Node("print", ["new-system": "yes"]), at: 0) }
+                if bar > 0, begins.contains(bar) {
+                    Self.moveStars(from: measure, to: bars[bar - 1])
+                    measure.children.insert(Node("print", ["new-system": "yes"]), at: 0)
+                }
             }
         }
         return root.xml
+    }
+
+    /// The star of a pedal that goes up with the first note of a line stands at the end of the line before (Sheet.Sign.parted).
+    private static func moveStars(from bar: Node, to before: Node) {
+        func step(_ e: Node) -> Double {
+            guard ["note", "backup", "forward"].contains(e.name), e.first("chord") == nil, e.first("grace") == nil else { return 0 }
+            return (Double(e.text("duration") ?? "") ?? 0) * (e.name == "backup" ? -1 : 1)
+        }
+        var now = 0.0, stars: [Node] = []
+        bar.children = bar.children.filter { e in
+            now += step(e)
+            guard now == 0, e.name == "direction", e.number("offset") ?? 0 == 0, let pedal = e.first("direction-type/pedal"), let type = pedal.attributes["type"], ["stop", "change"].contains(type) else { return true }
+            let star = e.copy()
+            star.first("direction-type/pedal")!.attributes["type"] = "stop"
+            stars.append(star)
+            pedal.attributes["type"] = "start"
+            return type == "change"
+        }
+        guard !stars.isEmpty else { return }
+        let ends = before.children.reduce(into: [0.0]) { $0.append($0.last! + step($1)) }, rest = Int(ends.max()! - ends.last!)
+        before.children += (rest > 0 ? [Node("forward", [:], [Node("duration", text: "\(rest)")])] : []) + stars
     }
 
     // MARK: MEI
@@ -312,6 +369,15 @@ struct Printable {
             }
             return bar
         }.joined(separator: "</measure>")
+    }
+
+    /// As those of MusicXML, by the staff of their note.
+    private static func placeFingers(_ text: String, _ root: Node) -> String {
+        let left = Set(root.every("staff").filter { $0.attributes["n"] == "2" }.flatMap { $0.every("note") }.compactMap { $0.attributes["xml:id"] })
+        return change(text, #"<fing\b[^>]*>"#) { own in
+            guard !own.contains(" place="), let note = own.components(separatedBy: "startid=\"#").last?.components(separatedBy: "\"").first, left.contains(note) else { return own }
+            return "<fing place=\"below\"" + own.dropFirst(5)
+        }
     }
 
     private static func change(_ text: String, _ pattern: String, _ new: (String) -> String) -> String {
@@ -821,7 +887,7 @@ final class PrintEngraver {
         return own
     }()
 
-    func lines(_ score: Printable, width: Double, size: Double) throws -> [Line] {
+    func lines(_ score: Printable, width: Double, size: Double, numbers: BarNumbers) throws -> [Line] {
         turn.lock()
         defer { turn.unlock() }
         guard let toolkit else { throw PrintedScore.Unprintable(description: "no engraver") }
@@ -830,7 +896,7 @@ final class PrintEngraver {
         func lay(_ xml: String, _ breaks: String, isLoose: Bool) throws -> [Line] {
             let options = """
                 {"pageWidth": \(Int(width / 10)), "pageHeight": 60000, "pageMarginTop": 0, "pageMarginBottom": 0, "pageMarginLeft": 0, "pageMarginRight": 0, "scale": 100, "unit": \(1.25 * size), \
-                "adjustPageHeight": true, "header": "none", "footer": "none", "svgViewBox": true, "font": "Bravura", "fontText": "Libre Bodoni", "mnumInterval": 0, "breaks": "\(breaks)", \
+                "adjustPageHeight": true, "header": "none", "footer": "none", "svgViewBox": true, "font": "Bravura", "fontText": "Libre Bodoni", "mnumInterval": \(numbers == .bars ? 1 : 0), "breaks": "\(breaks)", \
                 "noJustification": \(isLoose), "minLastJustification": 0.0, "justifyVertically": false, "mdivAll": true}
                 """
             guard vrvToolkit_setOptions(toolkit, options) else { throw PrintedScore.Unprintable(description: "no such settings") }
@@ -838,7 +904,7 @@ final class PrintEngraver {
             return try (1...max(1, vrvToolkit_getPageCount(toolkit))).flatMap { page in
                 try autoreleasepool {
                     guard let text = vrvToolkit_renderToSVG(toolkit, page, false), let svg = Node.read(Data(bytes: text, count: strlen(text))) else { throw PrintedScore.Unprintable(description: "no drawing") }
-                    var reader = LineReader()
+                    var reader = LineReader(hidden: numbers == .none ? "mNum" : nil)
                     return reader.read(svg)
                 }
             }
@@ -880,6 +946,10 @@ final class PrintEngraver {
 /// Verovio's drawing, taken apart into lines.
 private struct LineReader {
     private var lines: [Line] = [], signs: [String: Node] = [:]
+    /// What is not taken over.
+    private let hidden: Substring?
+
+    init(hidden: Substring?) { self.hidden = hidden }
 
     mutating func read(_ svg: Node) -> [Line] {
         for node in svg.all("defs").flatMap(\.children) { if let id = node.attributes["id"] { signs[id] = node } }
@@ -942,7 +1012,7 @@ private struct LineReader {
 
     private mutating func walk(_ node: Node, _ outer: CGAffineTransform, _ outerGroup: Int?) {
         let kinds = (node.attributes["class"] ?? "").split(separator: " ")
-        if node.name == "desc" || node.name == "style" || node.attributes["opacity"].flatMap(Double.init) == 0 || kinds.contains("placeholder") || kinds.contains("bounding-box") { return }
+        if node.name == "desc" || node.name == "style" || node.attributes["opacity"].flatMap(Double.init) == 0 || kinds.contains("placeholder") || kinds.contains("bounding-box") || hidden != nil && kinds.first == hidden { return }
         let own = node.name == "use" ? outer : Self.transform(node.attributes["transform"]).concatenating(outer)
         var group = outerGroup
         func value(_ key: String) -> CGFloat { CGFloat(Double(node.attributes[key] ?? "") ?? 0) }
@@ -1063,8 +1133,11 @@ extension Pieces {
 
     /// A piece from before the app kept all signs of a page gets them from its file, where its notes are still those of the file.
     func complete(_ id: String) {
-        guard var piece = self[id], piece.sheet.notesAlone.bars == piece.sheet.bars, let own = source(of: id).flatMap({ try? Sheet(file: $0) })?.fitted, own.notesAlone.bars == piece.sheet.cleared.bars, own.bars != piece.sheet.bars else { return }
-        piece.sheet.bars = own.bars
+        guard var piece = self[id], piece.isMended != true || piece.sheet.notesAlone.bars == piece.sheet.bars, let own = source(of: id).flatMap({ try? Sheet(file: $0) })?.fitted else { return }
+        let isAlone = piece.sheet.notesAlone.bars == piece.sheet.bars && own.notesAlone.bars == piece.sheet.cleared.bars
+        guard piece.isMended != true || isAlone && own.bars != piece.sheet.bars else { return }
+        if isAlone || own.usuallyFingered.bars == piece.sheet.cleared.bars { piece.sheet.bars = own.bars }
+        piece.isMended = true
         save(piece)
     }
 

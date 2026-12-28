@@ -217,7 +217,7 @@ struct SightReadingView: View {
             // At once, so that the page opens with all of them.
             provide()
         }
-        .background(Color.paper)
+        .onPaper()
         .navigationTitle(practice != nil ? "Automatic practice" : subject != .keys ? home.title : settings.autoKeys ? "Automatic" : settings.reading.isBookAlone ? Course.title(settings.grade) : "Sight reading")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar { ToolbarItem(placement: .topBarLeading) { ScoreText(share: reader.accuracy) } }

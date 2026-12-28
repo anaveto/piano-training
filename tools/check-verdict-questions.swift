@@ -174,8 +174,8 @@ func taking() {
             guard let question = question(item, key) else { continue }
             let right = question.answer.map { $0.map(\.key) }, isSingle = right.allSatisfy { $0.count == 1 }
             kinds.insert(Quiz.kind(item)!.rawValue); tried += 1
-            func take(_ moments: [[Int]], _ way: String) -> (taken: Taken, whole: Int?, events: Int) {
-                var taken = Taken(question, exact: false), whole: Int?
+            func take(_ moments: [[Int]], _ way: String) -> (taken: TakenAnswer, whole: Int?, events: Int) {
+                var taken = TakenAnswer(question, exact: false), whole: Int?
                 let events = played(moments, way)
                 for (index, event) in events.enumerated() {
                     taken.key(event.note, event.isDown, event.time)
@@ -183,7 +183,7 @@ func taking() {
                 }
                 return (taken, whole, events.count)
             }
-            func judged(_ taken: Taken) -> PlayedAnswer {
+            func judged(_ taken: TakenAnswer) -> PlayedAnswer {
                 var own = PlayedAnswer(taken.moments.map { $0.keys.sorted().map { Written(key: $0) } })
                 if question.hidesCount || taken.moments.count == right.count { own.judge(taken.pairs, question.answer, tells: true) }
                 return own
@@ -242,8 +242,8 @@ func tunes() {
     for level in 1...Harmonising.levels { for key in [MusicKey](Quiz().keys(for: "tune:\(level)", all: true).sorted { $0.rawValue < $1.rawValue }.enumerated().filter { $0.offset % 5 == 0 }.map(\.element)) {
         guard let question = question("tune:\(level)", key), let tune = question.tune else { continue }
         tried += 1
-        func take(_ moments: [[Int]], _ way: String) -> (taken: Taken, whole: Int?, events: Int) {
-            var taken = Taken(question, exact: false), whole: Int?
+        func take(_ moments: [[Int]], _ way: String) -> (taken: TakenAnswer, whole: Int?, events: Int) {
+            var taken = TakenAnswer(question, exact: false), whole: Int?
             let events = played(moments, way)
             for (index, event) in events.enumerated() {
                 taken.key(event.note, event.isDown, event.time)

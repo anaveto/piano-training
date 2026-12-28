@@ -4,6 +4,8 @@
 
 `tools/test.sh OUTPUT_DIR TEST...` runs the interface tests in the iPad simulator, with `tools/fakepiano.swift` as the keyboard. The names of the tests stand in the first lines of the script. The tests of Sight reading and Lead sheets need the [music files](music-files.md).
 
+What iPadOS makes of a print can be saved from its dialogue (share sign, "Save to Files"); the step `printed NAME` takes the file out of the simulator, and `tools/compare-print.swift` compares it page by page with the original. A test never taps "Print" in that dialogue: the simulator reaches the printers of the network.
+
 ## Checks of the rules
 
 `tools/check-*.swift` check the rules on the Mac, without a simulator. The first lines of each file say how to run it.

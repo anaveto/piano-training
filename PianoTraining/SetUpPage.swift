@@ -53,7 +53,7 @@ struct SetUpPage<Rows: View, More: View>: View {
             }
             StartButton(settings: settings, isDisabled: isEmpty, isCovered: isCovered || showsProgress || showsSettings) { (byPedal, anyway, started) = ($0, false, true) }
         }
-        .background(Color.paper)
+        .onPaper()
         .navigationTitle(subject.title)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar { SettingsButton(shows: $showsSettings); AboutButton(subject, settings) }

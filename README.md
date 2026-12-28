@@ -92,7 +92,7 @@ The Repertoire page needs files that cannot be made with this repository. Withou
 
 [All signs and limits](docs/how-it-judges.md)
 
-What you play stays on the iPad. It goes online only for books and pieces that it does not know, and for scores at IMSLP and MuseScore.
+What you play stays on the iPad. It goes online only for unknown books and pieces, and for scores at the sites that its pages name.
 
 ## For builders
 

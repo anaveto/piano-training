@@ -128,14 +128,19 @@ extension Sheet {
             + clefs.filter { from < $0.tick && $0.tick < to }.map { var own = $0; own.tick -= from; return own }
         // A hairpin that is open goes on, one that has ended does not begin again.
         let hairpins = Dictionary(signs.filter { $0.isHairpin && $0.tick < from }.map { ($0.number, $0) }) { $1 }.values.sorted { $0.number < $1.number }
-        out.bars[bar].signs = (hairpins + signs.filter { $0.tick >= from && ($0.tick < to || isLast) }).map { var own = $0; own.tick = max(0, own.tick - from); return own }
+        let here = (hairpins + signs.filter { $0.tick >= from && ($0.tick < to || isLast) }).map { var own = $0; own.tick = max(0, own.tick - from); return own }
+        out.bars[bar].signs = from > 0 ? here.compactMap { $0.parted.after } : here
         out.bars[bar].octaves = bars[bar].octaves?.compactMap { own in
             let end = min(own.to ?? whole, to)
             return max(own.from, from) < end ? Octaves(staff: own.staff, from: max(own.from, from) - from, to: end < to ? end - from : nil, up: own.up) : nil
         }
         out.bars[bar].ticks = to - from
         if from > 0 { out.bars[bar].opens = nil }
-        if !isLast { (out.bars[bar].closes, out.bars[bar].edge) = (nil, "none") }
+        if !isLast {
+            (out.bars[bar].closes, out.bars[bar].edge) = (nil, "none")
+            // As if the rest of the bar were the next one.
+            if bar + 1 < bars.count { out.bars[bar + 1].signs = signs.filter { $0.tick == to }.map { var own = $0; own.tick = 0; return own } }
+        }
         return out
     }
 
@@ -405,7 +410,7 @@ extension Sheet {
                 if begun <= own.begin, own.end <= begun + whole { room("stop", own.end) }
             }
             // One that stands behind the end, as in a bar that was read too long, comes at the end: none is lost.
-            for var sign in bar.signs ?? [] {
+            for var sign in isFile ? bar.signs ?? [] : signs(number, on: range) {
                 sign.tick = min(sign.tick, whole)
                 let isStop = sign.name == "stop"
                 if isStop, open.remove(sign.number) == nil { continue }
@@ -523,7 +528,7 @@ extension Sheet {
                             if let next = ties[spot], range.contains(next.bar) { kinds.append("start") }
                             note.children += kinds.map { Node("tie", ["type": $0]) }
                             notations = kinds.map { Node("tied", ["type": $0]) } + notations
-                            if let finger = event.pitches[p!].finger { notations.append(Node("technical", [:], [Node("fingering", text: finger)])) }
+                            if let finger = event.pitches[p!].finger { notations.append(Node("technical", [:], [Node("fingering", ["placement": event.pitches[p!].isFingerBelow ?? (voice.staff == 1) ? "below" : "above"], text: finger)])) }
                             if event.marks.contains("arpeggiate") { notations.append(Node("arpeggiate")) } else if event.marks.contains("arpeggiate-down") { notations.append(Node("arpeggiate", ["direction": "down"])) }
                             if event.marks.contains("non-arpeggiate"), event.pitches.count > 1, p == 0 || p == event.pitches.count - 1 { notations.append(Node("non-arpeggiate", ["type": p == 0 ? "bottom" : "top"])) }
                         }
@@ -582,6 +587,12 @@ extension Sheet {
         if continues { root.attributes["continues"] = "yes" }
         if !octaves.isEmpty { root.attributes["octaves"] = octaves.map(String.init).joined(separator: " ") }
         return (Music(root: root), spots)
+    }
+
+    /// The signs of a bar where these bars are a line: the star of a pedal that goes up with the first note of a line stands at the end of the line before.
+    private func signs(_ bar: Int, on line: Range<Int>) -> [Sign] {
+        let own = bars[bar].signs ?? [], isFirst = bar > 0 && bar == line.lowerBound, isLast = bar + 1 == line.upperBound && bar + 1 < bars.count
+        return (isFirst ? own.compactMap { $0.parted.after } : own) + (isLast ? bars[bar + 1].signs ?? [] : []).compactMap { $0.parted.before }.map { var star = $0; star.tick = ticks(of: bar); return star }
     }
 
     /// The octave lines over these bars, from bar to bar in one, in ticks from the first of them.

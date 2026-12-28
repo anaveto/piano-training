@@ -113,7 +113,7 @@ struct TasteView: View {
             }
         }
         .font(.title3)
-        .background(Color.paper)
+        .onPaper()
         .navigationTitle("Your taste")
         .navigationBarTitleDisplayMode(.inline)
         .onAppear { learn() }

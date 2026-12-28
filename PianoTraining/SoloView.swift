@@ -71,7 +71,7 @@ struct SoloPage: View {
             .padding(24)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .work(trainer, settings, waiting: waiting) { trainer.start(settings, waiting: $0) }
-            .background(Color.paper)
+            .onPaper()
             .navigationTitle("Improvisation")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .topBarLeading) { ScoreText(share: trainer.accuracy) } }

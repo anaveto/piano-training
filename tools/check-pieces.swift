@@ -81,6 +81,58 @@ func keys(_ sheet: Sheet) -> [[Int]] {
     check(begins(0) == [[0, 960], [0]] && begins(1) == begins(0) && read.fitted.bars.allSatisfy { ($0.ticks ?? 1920) == 1920 }, "a rest for the bar beside notes of its voice moves none of them: \(begins(0)) \(begins(1))")
     check(begins(2) == begins(0), "a note before its bar stands at its beginning: \(begins(2))")
     check(begins(3) == [[960], [0]], "a small note after silence: the next note keeps its time: \(begins(3))")
+
+    // Groups of 2 to 128 notes. A file cuts each to whole ticks and makes it good behind the group ("end"), as soon as a tick is lost ("soon"), or not at all ("even"):
+    // that is no silence, but a quarter that nobody plays is.
+    var wrong: [String] = [], unmended: [String] = []
+    for count in 2...128 {
+        for whole in [480, 960] {
+            for way in ["end", "soon", "even"] {
+                for silence in [0, 480] {
+                    let base = (0...6).map { 1 << $0 }.last { $0 < count }!, one = Double(whole) / Double(count), type = 1920 / whole * base
+                    guard type <= 128 else { continue }
+                    let names = [1: "whole", 2: "half", 4: "quarter", 8: "eighth", 16: "16th", 32: "32nd", 64: "64th", 128: "128th"]
+                    func note(_ step: String, _ length: Int, _ type: Int, _ more: String = "", staff: Int = 1) -> String {
+                        "<note><pitch><step>\(step)</step><octave>\(staff == 1 ? 5 : 3)</octave></pitch><duration>\(length)</duration><voice>\(4 * staff - 3)</voice><type>\(names[type]!)</type>\(more)<staff>\(staff)</staff></note>"
+                    }
+                    func on(_ length: Int) -> String { length > 0 ? "<forward><duration>\(length)</duration></forward>" : "" }
+                    var text = "", now = 0, old: [Sheet.Event] = []
+                    for index in 0..<count {
+                        let from = Int((Double(index) * one).rounded()), length = way == "even" ? Int((Double(index + 1) * one).rounded()) - from : Int(one), begin = way == "soon" ? Int(Double(index) * one) : now
+                        if begin > now { old.append(.init(gap: begin - now)) }
+                        text += on(begin - now) + (index == count / 2 ? "<direction><direction-type><dynamics><p/></dynamics></direction-type></direction>" : "")
+                            + note("C", length, type, "<time-modification><actual-notes>\(count)</actual-notes><normal-notes>\(base)</normal-notes></time-modification>")
+                        old.append(.init(pitches: [.init(step: 35, alter: 0)], length: .init(type: type, actual: count, normal: base)))
+                        now = begin + length
+                    }
+                    text += on(whole + silence - now)
+                    if whole + silence > now { old.append(.init(gap: whole + silence - now)) }
+                    for _ in 0..<(1920 - whole - silence) / 480 { text += note("D", 480, 4); old.append(.init(pitches: [.init(step: 36, alter: 0)], length: .init(type: 4))) }
+                    text += "<backup><duration>1920</duration></backup>" + (0..<4).map { _ in note("C", 480, 4, staff: 2) }.joined()
+                    let own = try Sheet(file: Data("<score-partwise><part-list><score-part id='P1'><part-name/></score-part></part-list><part id='P1'><measure number='1'><attributes><divisions>480</divisions><time><beats>4</beats><beat-type>4</beat-type></time><staves>2</staves><clef number='1'><sign>G</sign><line>2</line></clef><clef number='2'><sign>F</sign><line>4</line></clef></attributes>\(text)</measure></part></score-partwise>".utf8))
+                    let events = own.bars[0].voices[0].events, starts = Sheet.starts(events, bar: 1920), what = "\(count) in \(whole) \(way)\(silence > 0 ? " and silence" : "")"
+                    if events.compactMap(\.gap) != (silence > 0 ? [silence] : []) || starts.last != 1920 || own.bars[0].signs?.map(\.tick) != [starts[count / 2]] { wrong.append(what) }
+                    // The same as an earlier version kept it.
+                    var kept = own
+                    kept.bars[0].voices[0].events = old
+                    kept.mend()
+                    if kept.bars[0].voices[0].events.map(\.gap) != events.map(\.gap) { unmended.append(what) }
+                }
+            }
+        }
+    }
+    check(wrong.isEmpty, "groups of 2 to 128 notes: no silence from rounding, a real one stays, a sign stands at its note: \(wrong.count) wrong \(wrong.prefix(8))")
+    check(unmended.isEmpty, "the same in pieces that were kept with their rounding: \(unmended.count) wrong \(unmended.prefix(8))")
+
+    // A turn that the file has once as a sign and once as notes that it does not print, which an earlier version kept as notes.
+    func turned(_ steps: [Int], _ mark: String = "inverted-mordent", type: Int = 64) -> Int {
+        var sheet = empty()
+        sheet.bars[0].voices[0].events = [.init(pitches: [.init(step: 35, alter: 0)], length: .init(type: 4)), .init(pitches: [.init(step: 36, alter: 0)], length: .init(type: 8, actual: 3, normal: 2), marks: [mark])]
+        sheet.bars[0].voices.insert(.init(staff: 0, events: [.init(gap: 480)] + steps.map { .init(pitches: [.init(step: $0, alter: 0)], length: .init(type: type, dots: 2)) }), at: 1)
+        sheet.mend()
+        return sheet.bars[0].voices.count
+    }
+    check([turned([36, 37, 36]), turned([36, 37, 36], "staccato"), turned([36, 40, 36]), turned([36, 37]), turned([36, 37, 36], type: 16)] == [2, 3, 3, 3, 3], "the played notes of an ornament go, a voice of other notes stays")
     read = try score(["r 2 1 1, E5 2 1 1, back 4, C5 2 1 1, D5 2 1 1, back 2, r 2 1 1, \(bass)"])
     check(begins(0) == [[960], [0, 960], [0]] && (read.fitted.bars[0].ticks ?? 1920) == 1920, "a voice that goes back over its notes is two: \(begins(0))")
     read = try score(["C5 2 1 1 start, E5 2 1 1, \(bass)", "hidden 4 1 1 stop, \(bass)", "C5 4 1 1, back 4, r 2 5 2 start, C3 2 5 2", "C5 4 1 1, back 4, C3 2 5 2, r 2 5 2 stop"])

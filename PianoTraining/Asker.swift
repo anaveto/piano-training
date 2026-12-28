@@ -4,7 +4,7 @@ import Observation
 /// An answer that is taken as a whole, for the player's own verdict: what was played at each moment of the question, and what of it was right. As long as it is
 /// right, a chord ends as in an `Attempt` alone. After a wrong key only the hands say where the next one begins: with keys that come down when some of this
 /// chord go up, just before or just after.
-struct Taken {
+struct TakenAnswer {
     /// `low`: its lowest key, where only that one is wrong. `found`: a chord that fits the tune.
     struct Moment { var keys: Set<Int> = [], wrong: Set<Int> = [], low: Int?, isRight = false, found: Harmonising.Found? }
 
@@ -228,7 +228,7 @@ final class Asker {
     private(set) var score = Score()
     private var attempt: Attempt?
     /// In place of the attempt, where the player's own verdict comes first: the answer is taken as a whole.
-    private var taken: Taken?
+    private var taken: TakenAnswer?
     /// The app's verdict on it, until the player has said something. Who leaves before that has answered all the same.
     @ObservationIgnored private var judging: (() -> OwnVerdict.Judged)?
     /// When the answer has sounded.
@@ -576,7 +576,7 @@ final class Asker {
     private func begin() {
         guard let question else { return }
         (attempt, done, given) = (Attempt(question, exact: own.exact), 0, nil)
-        taken = settings.asksVerdict(course.subject) ? Taken(question, exact: own.exact) : nil
+        taken = settings.asksVerdict(course.subject) ? TakenAnswer(question, exact: own.exact) : nil
     }
 
     private func ask(_ again: (question: Question, isNew: Bool, helps: Bool, misses: Int, isCounted: Bool)? = nil, item given: String? = nil) async throws {
