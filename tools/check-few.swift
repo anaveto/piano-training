@@ -175,9 +175,9 @@ for line in lines {
         guard let best = places.max(by: { $0.value.count < $1.value.count }), 2 * best.value.count > spots.count else { if !spots.isEmpty { astray += 1 }; continue }
         own[best.key, default: 0] += 1
     }
-    // One line cut out of the page: written for the reader, or, when its reading is there, held against that of the whole page.
+    // One line cut out of the page, the third or LINE: written for the reader, or, when its reading is there, held against that of the whole page.
     if let folder = ProcessInfo.processInfo.environment["CUTS"], !found.lines.isEmpty {
-        let third = min(2, found.lines.count - 1), first = found.lines[..<third].reduce(0) { $0 + $1.bars.count }, chosen = first..<first + found.lines[third].bars.count
+        let third = min(Int(ProcessInfo.processInfo.environment["LINE"] ?? "3")! - 1, found.lines.count - 1), first = found.lines[..<third].reduce(0) { $0 + $1.bars.count }, chosen = first..<first + found.lines[third].bars.count
         let cut = found.cut(chosen, in: page.size), scale = min(1, 2600 / cut.width), begin = found.head(for: chosen, in: page.size), head = ((begin?.height ?? 0) * scale).rounded()
         if let file = FileManager.default.contents(atPath: "\(folder)/\(line[0]).musicxml"), var part = try? Sheet(file: file) {
             part.repairRhythm()

@@ -40,11 +40,12 @@ struct PictureBars: Equatable {
         return box.insetBy(dx: -margin, dy: 0).intersection(CGRect(origin: .zero, size: size)).integral
     }
 
-    /// The metre stands only at the beginning of the page: its beginning goes to the reader above lines that come after the first one.
+    /// The metre stands only where a piece or a movement begins, and that line is indented: its beginning goes to the reader above lines that come after it.
     func head(for bars: Range<Int>, in size: CGSize) -> CGRect? {
-        guard places[bars.lowerBound].line > 0 else { return nil }
+        let chosen = places[bars.lowerBound].line, first = (0...chosen).last { $0 + 1 < lines.count && lines[$0].frame.minX > lines[$0 + 1].frame.minX + 2.5 * lines[$0].space } ?? 0
+        guard first < chosen else { return nil }
         // A bar or two: a staff that is too short, as with an upbeat, is not seen.
-        let own = room(0), margin = 3 * lines[0].space, end = lines[0].bars.first { $0.upperBound > own.minX + 0.4 * own.width }?.upperBound ?? own.maxX
+        let own = room(first), margin = 3 * lines[first].space, end = lines[first].bars.first { $0.upperBound > own.minX + 0.4 * own.width }?.upperBound ?? own.maxX
         return CGRect(x: own.minX - margin, y: own.minY, width: end - own.minX + 1.3 * margin, height: own.height).intersection(CGRect(origin: .zero, size: size)).integral
     }
 
