@@ -2889,9 +2889,9 @@ final class UITests: XCTestCase {
 
     /// A bar that was read wrong and not noticed: the left hand of the first bar stands a step too high, and the keys of the paper are played.
     func testReadWrong() throws {
-        step("silent")
         step("add A")
         see("Connected")
+        step("still")
         step("picture")
         sleep(8)
         app.buttons["Pieces"].tap()
