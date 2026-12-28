@@ -310,8 +310,23 @@ extension View {
 
     init(_ top: SettingsPages, at page: String?) { (self.top, path) = (top, page.map { [[$0]] } ?? []) }
 
-    /// The names as they are by now, the entries of all lists with them: a search begins.
-    func renew() { nodes = top.all }
+    /// What a search asks; it is made beside the page.
+    private(set) var finder: Finder?
+    @ObservationIgnored private var made: [String] = []
+
+    /// The names as they are by now, the entries of all lists with them: the menu opens, or a search begins.
+    func renew() async {
+        nodes = top.all
+        let all = nodes.map(\.findable), names = all.map(\.id)
+        guard names != made else { return }
+        made = names
+        // Most of them are places in an order, and take the longest: what is searched for more comes first.
+        for some in [all.filter { $0.place.last != "Order" }, all] {
+            let finder = await Task.detached(priority: .userInitiated) { Finder(some) }.value
+            guard names == made else { return }
+            self.finder = finder
+        }
+    }
 
     func view(_ place: [String]) -> AnyView {
         // As the settings are now, so that what stands behind a choice of just before is there too.
@@ -359,6 +374,7 @@ struct SettingsMenu: View {
                 if !Task.isCancelled { adopt() }
             }
             .onDisappear { adopt() }
+            .task { await desk.renew() }
         }
 
         private func adopt() { if !isSteered { Courses.shared.adopt(Store.shared.settings) } }
@@ -375,7 +391,6 @@ struct PageView<Content: View>: View {
     var searches = true
     @ViewBuilder let content: () -> Content
     @State private var typed = ""
-    @State private var finder: Finder?
     @State private var light: String?
     @FocusState private var isTyping: Bool
 
@@ -395,19 +410,13 @@ struct PageView<Content: View>: View {
         .navigationTitle(place.last ?? "Settings")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { close() } } }
-        // The first letter stands there before the list is made: it has every place in every order.
-        .task(id: typed.isEmpty) {
-            guard !typed.isEmpty, (try? await Task.sleep(for: .milliseconds(30))) != nil else { return }
-            desk.renew()
-            let all = desk.nodes.map(\.findable)
-            finder = await Task.detached(priority: .userInitiated) { Finder(all) }.value
-        }
+        .task(id: typed.isEmpty) { if !typed.isEmpty { await desk.renew() } }
     }
 
     @ViewBuilder private var results: some View {
-        let nodes = desk.byID, found = finder?.find(typed).compactMap { nodes[$0.id] } ?? []
+        let nodes = desk.byID, found = desk.finder?.find(typed).compactMap { nodes[$0.id] } ?? []
         PaperList {
-            if finder == nil { ProgressView() } else if found.isEmpty { Text("Nothing found for “\(typed)”.").foregroundStyle(.secondary) }
+            if desk.finder == nil { ProgressView() } else if found.isEmpty { Text("Nothing found for “\(typed)”.").foregroundStyle(.secondary) }
             ForEach(found) { node in
                 Button {
                     (typed, isTyping) = ("", false)
