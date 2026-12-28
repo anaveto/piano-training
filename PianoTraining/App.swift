@@ -816,7 +816,7 @@ struct CourseView: View {
                 Text("Finds in a few minutes where to begin: from the easiest up, in growing steps.").foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             }
             Spacer(minLength: 0)
-            Button("Leave it out") { course.leaveCheckUp() }.buttonStyle(.bordered)
+            Button("Leave it out") { course.leaveCheckUp() }.buttonStyle(.tall)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }

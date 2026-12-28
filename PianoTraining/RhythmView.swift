@@ -114,7 +114,7 @@ struct RhythmView: View {
             if let metre {
                 HStack(spacing: 12) {
                     Text(metre.groups.isEmpty ? "Tap the groups" : metre.name).frame(minWidth: 200, alignment: .leading)
-                    ForEach([2, 3, 4], id: \.self) { group in Button("+\(group)") { self.metre?.groups.append(group) }.buttonStyle(.bordered).disabled(metre.beats > 20) }
+                    ForEach([2, 3, 4], id: \.self) { group in Button("+\(group)") { self.metre?.groups.append(group) }.buttonStyle(.tall).disabled(metre.beats > 20) }
                     Picker("Each beat", selection: Binding { metre.unit } set: { self.metre?.unit = $0 }) { ForEach([4, 8, 16], id: \.self) { Text("/\($0)") } }.pickerStyle(.segmented).fixedSize()
                     Spacer()
                     Button("Cancel") { self.metre = nil }.buttonStyle(.borderless)

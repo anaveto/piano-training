@@ -64,6 +64,17 @@ extension ButtonStyle where Self == MainButton {
     static var main: MainButton { MainButton() }
 }
 
+/// The system's button with a grey ground, 44 points high as a finger needs it: by itself it is lower.
+struct TallButton: PrimitiveButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        Button(role: configuration.role, action: configuration.trigger) { configuration.label.frame(minHeight: 30) }.buttonStyle(.bordered)
+    }
+}
+
+extension PrimitiveButtonStyle where Self == TallButton {
+    static var tall: TallButton { TallButton() }
+}
+
 /// `Form` and `List` on paper.
 struct PaperForm<Content: View>: View {
     @ViewBuilder let content: Content

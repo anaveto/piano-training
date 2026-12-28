@@ -26,8 +26,8 @@ struct ChordsView: View {
                     Text("Each other note of the upper hand on top, as passages of their own.").font(.callout)
                 }
                 HStack(spacing: 16) {
-                    Button("Take back the last one", systemImage: "arrow.uturn.backward") { own.removeLast() }.buttonStyle(.bordered).disabled(own.chords.isEmpty)
-                    Button("Listen", systemImage: "speaker.wave.2.fill") { listen() }.buttonStyle(.bordered).disabled(own.chords.count < 2)
+                    Button("Take back the last one", systemImage: "arrow.uturn.backward") { own.removeLast() }.buttonStyle(.tall).disabled(own.chords.isEmpty)
+                    Button("Listen", systemImage: "speaker.wave.2.fill") { listen() }.buttonStyle(.tall).disabled(own.chords.count < 2)
                     Spacer()
                     Text("\(own.tempo) quarter notes a minute").foregroundStyle(.secondary)
                 }

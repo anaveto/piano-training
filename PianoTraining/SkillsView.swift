@@ -125,7 +125,7 @@ struct SkillsPage: View {
             if course.isPlacing { Button("Leave it out") { course.leaveCheckUp(); placing += 1 } } else if !course.awaitsPlacement { Button("Check up") { course.startCheckUp(); placing += 1 } }
         }
         .id(placing)
-        .buttonStyle(.bordered)
+        .buttonStyle(.tall)
         .accessibilityElement(children: .contain)
         .accessibilityLabel("Check-up \(course.subject.title)")
     }

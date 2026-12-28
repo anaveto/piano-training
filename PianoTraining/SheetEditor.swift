@@ -292,9 +292,9 @@ struct SheetEditor: View {
         return VStack(spacing: 10) {
             HStack(spacing: 8) {
                 Text(state).lineLimit(1).minimumScaleFactor(0.6).frame(maxWidth: .infinity, alignment: .leading)
-                if !odd.isEmpty { Button { goToOdd() } label: { Label("\(odd.count) to look at", systemImage: "arrow.right").lineLimit(1) }.buttonStyle(.bordered).fixedSize().accessibilityLabel("Next bar to look at") }
+                if !odd.isEmpty { Button { goToOdd() } label: { Label("\(odd.count) to look at", systemImage: "arrow.right").lineLimit(1) }.buttonStyle(.tall).fixedSize().accessibilityLabel("Next bar to look at") }
                 Picker("Keys", selection: $keys) { ForEach(Keys.allCases, id: \.self) { Text($0.rawValue) } }.pickerStyle(.segmented).fixedSize()
-                Button { record() } label: { Label("Play it in time", systemImage: "record.circle").lineLimit(1) }.buttonStyle(.bordered).fixedSize().disabled(midi.connected == nil)
+                Button { record() } label: { Label("Play it in time", systemImage: "record.circle").lineLimit(1) }.buttonStyle(.tall).fixedSize().disabled(midi.connected == nil)
             }
             HStack(spacing: 6) {
                 ForEach(Array(zip([1, 2, 4, 8, 16, 32], ["Whole", "Half", "Quarter", "Eighth", "Sixteenth", "Thirty-second"])), id: \.0) { type, name in
