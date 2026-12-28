@@ -798,9 +798,11 @@ struct CourseView: View {
             HStack(spacing: 28) {
                 fact("Known", course.standing)
                 fact("Due today", "\(course.due.count)")
-                if let next = course.climbs ? course.newest : course.upcoming.map(course.name) { fact("Next", next) }
+                if !course.climbs, let next = course.upcoming { fact("Next", course.name(next)) }
                 Spacer(minLength: 0)
             }
+            // The name of a piece needs the whole line.
+            if course.climbs, let next = course.newest { fact("Next", next) }
         }
         .lineLimit(1).minimumScaleFactor(0.7)
         .frame(maxWidth: .infinity, alignment: .leading)
