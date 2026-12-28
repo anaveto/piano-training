@@ -6,8 +6,12 @@ extension Settings {
         do { return try Settings(saved: data) } catch {
             log.error("settings not read: \(error, privacy: .public)")
             // One value that this version does not know: all others stay.
-            guard let all = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else { return Settings() }
+            guard let all = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else {
+                log.error("all settings begin anew, \(data.count) bytes kept as \(log.keep(data, "settings.json"))")
+                return Settings()
+            }
             let known = all.filter { key, value in (try? Settings(saved: JSONSerialization.data(withJSONObject: [key: value]))) != nil }
+            log.error("settings that begin anew: \(all.keys.filter { known[$0] == nil }.sorted()); all of them kept as \(log.keep(data, "settings.json"))")
             return (try? Settings(saved: JSONSerialization.data(withJSONObject: known))) ?? Settings()
         }
     }
@@ -330,7 +334,7 @@ struct SettingsSheet: View {
             }
             Number("Notes in a row, at most", "The most notes in one question. It begins with one note and gets longer when all goes well.", usual: first.autoCount, $settings.autoCount, 1...20) { "\($0)" }
             Toggle("Several notes at once, two hands, bars of pieces", "After single notes come thirds, sixths and octaves in a row, chords among the notes, both hands, and bars of real pieces. Off: only one note after the other.", isOn: $settings.autoTogether)
-            Toggle("Show a new note before it is asked", "A new note comes alone the first time, and its place on the keyboard is shown. Off: it is asked at once.", isOn: $settings.showNew)
+            Toggle("Introduce a new note by itself", "A new note comes alone the first time and does not count. You hear it and try to find it, then it is shown with its name. Off: it is asked like any other.", isOn: $settings.showNew)
             Toggle("After a miss, also ask the note that was played", "The note that you played by mistake is asked soon, too, so that you learn to tell the two apart.", isOn: $settings.askMistaken)
             if settings.askMistaken { Number("Asked after", "How soon that note is asked. A higher number: later.", usual: first.mistakenWithin, $settings.mistakenWithin, 1...20) { $0 == 1 ? "1 other question" : "1 to \($0) other questions" } }
         }
@@ -379,7 +383,7 @@ struct SettingsSheet: View {
         let own = $settings[dynamicMember: \.[quiz: subject]], first = first[quiz: subject]
         Section {
             if subject == .notes { Toggle("Show the first note", "The first note is shown; of a chord the lowest one, of a progression the first chord. Off: only your ear helps.", isOn: own.given) }
-            Toggle("Show something new first", "A question of a new kind comes with its name and its answer the first time.", isOn: own.showNew)
+            Toggle("Introduce something new", subject == .theory ? "A question of a new kind comes with its answer the first time." : "The first question of a new kind does not count. You hear it and try it, then it is shown with its name.", isOn: own.showNew)
             Number("Show the notes after", "How many wrong answers it takes until the right notes are shown.", usual: first.help, own.help, 1...20) { $0 == 1 ? "1 miss" : "\($0) misses" }
             Toggle(.octave, isOn: own.exact)
             Toggle("Only chosen kinds and keys", "The app keeps to the kinds and keys ticked below. Off: it goes through all, from easy to hard.", isOn: own.limited)
@@ -436,10 +440,10 @@ struct SettingsSheet: View {
             }
             // The user's own order names every key and grade.
             if settings.keyOrder.isEmpty {
-                Number("Next level of the book after keys with", "With 3, the next level begins when the present one has come to keys with three sharps or flats. 0: all levels side by side.", usual: first.gradeSigns, $settings.gradeSigns, 0...7) { counted($0, "sign") }
+                Number("Next level of the book after", "With 7 keys, the next level begins when the present one has come to its seven most frequent keys, in major and in minor. 0 keys: all levels side by side.", usual: first.gradeSigns, $settings.gradeSigns, 0...7) { "\($0 == 0 ? 0 : 2 * $0 + 1) keys" }
             }
             Toggle("Bach exercises: fewest notes first", "Exercises with few notes come before fuller ones. Off: in any order.", isOn: $settings.easyFirst)
-            Toggle("Only chosen keys", "The app keeps to these keys. Off: all keys, those with few sharps and flats first.", isOn: $settings.autoKeysChosen)
+            Toggle("Only chosen keys", "The app keeps to these keys. Off: all keys, the most frequent ones first.", isOn: $settings.autoKeysChosen)
             if settings.autoKeysChosen { SightKeyPicker(keys: $settings.sightKeys) }
         }
     }

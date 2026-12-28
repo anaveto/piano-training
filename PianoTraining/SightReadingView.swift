@@ -187,6 +187,7 @@ struct Pushing: View {
         Number("A key with a mistake begins again at", "That key is then played alone, from this share of the tempo at which the mistake came.", usual: first.alone, $push.alone, 30...100, step: 5) { "\($0)% of the limit" }
         Number("Perfect times before it rests", "How often an exercise has to be perfect just below the tempo of its mistake. Then it rests until tomorrow.", usual: first.again, $push.again, 1...10) { "\($0)" }
         Number("After a start that was too fast", "When even the first tempo was too fast, you play the exercise this many times more at the first tempo that was perfect.", usual: first.fallen, $push.fallen, 0...10) { "\($0) more" }
+        Number("Bad days before it gets slower", "A mistake at a tempo that you already played perfectly is taken as a slip: the next day begins as before. After this many slips in a row in one key, that key gets slower.", usual: first.slips, $push.slips, 1...20) { "\($0)" }
     }
 }
 
@@ -210,7 +211,7 @@ struct SightReadingView: View {
             if reader.phase == .playing {
                 // Laid out from its first row on: a page that scrolls goes no further than there is music below, and what comes next may not be there yet.
                 let all = reader.rows, rows = open(page.size.height, width)
-                Lines(top: rows.startIndex, end: rows.endIndex, seconds: settings.scroll) { line(all[$0], width) }
+                Lines(top: rows.startIndex, end: rows.endIndex, seconds: settings.scroll) { line(all[$0], width).modifier(ComesIn(passage: all[$0].passage, height: page.size.height, seconds: settings.scroll)) }
                     .frame(width: page.size.width, height: page.size.height)
                     .clipped()
             } else {
@@ -418,8 +419,6 @@ struct Lines<Line: View>: View {
         Scrolled(top: Double(top)) {
             ForEach(min(from, top)..<max(end, top), id: \.self) { number in
                 line(number)
-                    // Only the page moves: what changes in a line, as the cursor, does so at once.
-                    .transaction { $0.animation = nil }
                     .accessibilityHidden(number < top)
                     .transition(.identity)
                     .layoutValue(key: Scrolled.Place.self, value: number)
@@ -428,6 +427,24 @@ struct Lines<Line: View>: View {
         // Back to the beginning goes at once.
         .animation(seconds > 0 && top > from ? .easeInOut(duration: seconds) : nil, value: top)
         .onChange(of: top, initial: true) { turn = ($0, $1) }
+    }
+}
+
+/// A line that was not there when the page had room for it comes in from below, once.
+struct ComesIn: ViewModifier {
+    let passage: Passage, height: Double, seconds: Double
+    @State private var isBelow: Bool
+
+    init(passage: Passage, height: Double, seconds: Double) {
+        (self.passage, self.height, self.seconds, _isBelow) = (passage, height, seconds, State(initialValue: passage.comesIn && seconds > 0))
+    }
+
+    func body(content: Content) -> some View {
+        content
+            // Only the page moves: what changes in a line, as the cursor, does so at once.
+            .transaction { $0.animation = nil }
+            .offset(y: isBelow ? height : 0)
+            .onAppear { if isBelow { withAnimation(.easeInOut(duration: seconds)) { isBelow = false } } }
     }
 }
 

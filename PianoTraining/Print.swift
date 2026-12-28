@@ -1052,13 +1052,25 @@ private struct LineReader {
 
 extension Pieces {
     /// The score to print: the file that the piece was read from, with the notes as they are now; without one, written out again.
-    func original(_ id: String) -> Data? { self[id].flatMap { try? $0.sheet.written(over: source(of: id)) } }
+    func original(_ id: String) -> Data? {
+        self[id].flatMap { piece in
+            do { return try piece.sheet.written(over: source(of: id)) } catch {
+                log.error("no file of \(id, privacy: .public): \(error, privacy: .public)")
+                return nil
+            }
+        }
+    }
 
     /// The file itself; that of a ready score which was opened before files were kept comes from its shelf.
     func source(of id: String) -> Data? {
         if let own = kept(id, "musicxml") { return own }
         for shelf in shelves + [scores].compactMap({ $0 }) {
-            if let entry = shelf.entries.first(where: { shelf.id.lowercased() + "-" + $0.id == id }) { return try? file(entry, of: shelf) }
+            if let entry = shelf.entries.first(where: { shelf.id.lowercased() + "-" + $0.id == id }) {
+                do { return try file(entry, of: shelf) } catch {
+                    log.error("the score of \(id, privacy: .public) not read: \(error, privacy: .public)")
+                    return nil
+                }
+            }
         }
         return nil
     }
@@ -1072,7 +1084,7 @@ extension Sheet {
         if let file {
             // The app reads no MEI: an edition in it is printed as it is.
             if Printable.isMEI(file) { return file }
-            old = try? Sheet(file: file)
+            do { old = try Sheet(file: file) } catch { log.error("printed without the words and fingerings of its file, \(self.title, privacy: .public): \(error, privacy: .public)") }
             if let old, old.fitted.bars == cleared.bars { return file }
         }
         let root = try whole(), part = root.all("part")[0], bars = part.all("measure")

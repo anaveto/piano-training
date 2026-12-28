@@ -32,10 +32,12 @@ final class Trainer {
     private(set) var strokes: [EarRow.Stroke] = []
     var played: [Int] { strokes.map(\.key) }
     private(set) var score = Score()
-    /// The question is a note that the automatic mode brings in: it stands on the staff, and playing it is no answer yet.
+    /// The question is a note that the automatic mode brings in: playing it is no answer yet.
     var isNew: Bool { row.isNew }
+    /// The new note was tried by ear: from then on it stands on the staff with its name.
+    private(set) var isNamed = false
     /// The question that stood open when it was stopped: it comes once more, and what was counted of it stays.
-    @ObservationIgnored private var kept: (row: EarRow, isCounted: Bool)?
+    @ObservationIgnored private var kept: (row: EarRow, isNamed: Bool, isCounted: Bool)?
     /// When the keyboard's turn began; nothing once the first answer to the question was given.
     @ObservationIgnored private var asked: Double?
     /// All keys since the question came.
@@ -70,8 +72,11 @@ final class Trainer {
         if settings != self.settings { kept = nil }
         self.settings = settings
         log.notice("notes starts")
-        guard settings.autoNotes || !settings.notes.isEmpty else { return stop() }
-        row.isNew = false
+        guard settings.autoNotes || !settings.notes.isEmpty else {
+            log.notice("no question: no note is chosen")
+            return stop()
+        }
+        (row.isNew, isNamed) = (false, false)
         phase = .playing
         incorrect = false
         strokes = []
@@ -92,8 +97,8 @@ final class Trainer {
         if phase != .stopped { log.notice("notes stops") }
         task?.cancel()
         player.stop()
-        if phase == .playing && isAsked || phase == .answering { kept = (row, phase == .answering && asked == nil) }
-        (phase, incorrect, row.isNew, row.isGiven, isAsked) = (.stopped, false, false, false, false)
+        if phase == .playing && isAsked || phase == .answering { kept = (row, isNamed, phase == .answering && asked == nil) }
+        (phase, incorrect, row.isNew, isNamed, row.isGiven, isAsked) = (.stopped, false, false, false, false, false)
     }
 
     /// A question is open: it sounds or waits for its answer.
@@ -109,7 +114,10 @@ final class Trainer {
     }
 
     func key(_ note: Int, _ down: Bool) {
-        guard phase == .answering else { return }
+        guard phase == .answering else {
+            if down { log.notice("no effect \(note): notes is \("\(self.phase)", privacy: .public)") }
+            return
+        }
         if !down {
             if let index = strokes.lastIndex(where: { $0.key == note && $0.up == nil }) { strokes[index].up = strokes.count }
             if let index = all.lastIndex(where: { $0.key == note && $0.up == nil }) { all[index].up = all.count }
@@ -141,6 +149,8 @@ final class Trainer {
         log.notice("played \(self.played, privacy: .public) correct=\(right)")
         (incorrect, isShifted, isApart, share) = (!right, verdict.isShifted, verdict.isApart, verdict.share)
         if isNew {
+            let byEar = right && !isNamed
+            isNamed = true
             if right {
                 course.shown("\(question[0])")
                 phase = .shown
@@ -149,7 +159,10 @@ final class Trainer {
             }
             return run {
                 try await pause(self.settings.spacing)
-                if right { try await self.ask() } else { self.sound() }
+                if !right || byEar { self.sound() }
+                // Found by ear: it sounds once more with its name.
+                if byEar { try await pause(self.times.end + self.settings.spacing) }
+                if right { try await self.ask() }
             }
         }
         // Only the first answer counts, and tells what is known: the next ones come after the question was heard again.
@@ -195,7 +208,7 @@ final class Trainer {
         }
     }
 
-    private func ask(_ again: (row: EarRow, isCounted: Bool)? = nil, item: String? = nil) async throws {
+    private func ask(_ again: (row: EarRow, isNamed: Bool, isCounted: Bool)? = nil, item: String? = nil) async throws {
         if again == nil, item == nil, isOver?() == true { return stop() }
         let item = item ?? (again == nil && settings.autoNotes ? course.next(not: question.last.map { "\($0)" }) : nil)
         if let item, isOther?(item) == true { return stop() }
@@ -204,6 +217,7 @@ final class Trainer {
         phase = .playing
         strokes = []
         (incorrect, isShifted, isApart) = (false, false, false)
+        isNamed = again?.isNamed ?? false
         row = again?.row ?? (settings.autoNotes ? course.question(item, after: question) : EarRow(nextQuestion(from: settings.notes, count: settings.count, after: question)))
         all = []
         log.notice("question \(self.question, privacy: .public)\(self.isNew ? " new" : "", privacy: .public) \(self.row.item, privacy: .public)")
@@ -351,7 +365,10 @@ final class ChordTrainer {
         guard let chord, pressed else { return }
         if self.held.isEmpty {
             // Let go before it was complete.
-            if correct == nil, answer.isEmpty, fullest > 2 { wrong() }
+            if correct == nil, answer.isEmpty, fullest > 2 {
+                log.notice("chord \(self.symbol, privacy: .public) let go before it was complete, \(self.fullest) notes at the most")
+                wrong()
+            }
             (fullest, counted) = (0, false)
         }
         guard !held.isEmpty else { return }
@@ -424,7 +441,7 @@ final class ChordTrainer {
 
     /// Playing the notes that stand there is no answer.
     private func count(_ right: Bool) {
-        guard let item, help.isEmpty else { return }
+        guard let item, help.isEmpty else { return log.notice("not counted: the notes of the chord stood there") }
         // Only the first answer counts.
         let seconds = asked.map { now - $0 }, keys = held.subtracting(left).sorted()
         if let seconds {
@@ -486,6 +503,7 @@ final class ChordTrainer {
         left = held.filter { chord?.pitchClasses.contains($0 % 12) != true }
         asked = again?.isCounted == true ? nil : now
         log.notice("chord \(self.chord == nil ? "-" : self.symbol, privacy: .public) asked \(self.item ?? "", privacy: .public)")
+        if chord == nil { log.error("no chord to ask: \(self.settings.autoChords ? "chosen by the course" : self.settings.byFrequency ? "the \(self.settings.frequentCount) most frequent" : "\(self.settings.chords.count) kinds on \(self.settings.roots.count) roots", privacy: .public)") }
         guard isNew || newWriting != nil, settings.chordHelp, help.isEmpty else { return }
         task = Task {
             do {

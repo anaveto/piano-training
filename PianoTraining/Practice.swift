@@ -74,6 +74,7 @@ final class Practice {
             blocks = [Block(id: 0, subject: subject, part: open.part, kind: open.isFree ? .free : open.isCheckUp ? .checkUp : .area, reason: "Goes on where it stopped", seconds: open.seconds)]
             return write("choice", reason: "stopped before")
         }
+        if let data = UserDefaults.standard.data(forKey: "openBlock") { log.notice("the block that was open does not go on, off today are \(self.without.map(\.rawValue).sorted(), privacy: .public): \(String(decoding: data, as: UTF8.self), privacy: .public)") }
         go()
     }
 
@@ -85,7 +86,7 @@ final class Practice {
     private func keep() {
         guard stage == .training, let block else { return UserDefaults.standard.removeObject(forKey: "openBlock") }
         let open = Open(day: Statistics.name(.practice), subject: block.subject.rawValue, part: block.part, isFree: block.kind == .free, isCheckUp: block.kind == .checkUp, seconds: block.seconds)
-        UserDefaults.standard.set(try? JSONEncoder().encode(open), forKey: "openBlock")
+        Kept.set(open, "openBlock")
     }
 
     /// The settings of a session: every training by itself, and the band in place of the target of sight reading.
@@ -218,7 +219,10 @@ final class Practice {
         courses[.passages]?.adopt(settings)
         for subject in [Subject.chords, .harmony, .leads, .solo] { courses[subject]?.arrange = { [weak self] in self.map { Self.arrange($0.courses, $0.without) } } }
         Self.arrange(courses, without)
-        guard !over, let next = choose() else { return end() }
+        guard !over, let next = choose() else {
+            log.notice("no further block: \(over ? "the time is over" : "nothing waits", privacy: .public); \(Int(self.total)) s of \(settings.practiceLength) min, left out \(self.without.map(\.rawValue).sorted(), privacy: .public)")
+            return end()
+        }
         blocks.append(Block(id: blocks.count, subject: next.subject, part: next.part, kind: next.kind, reason: next.reason))
         stage = .card
         keep()
@@ -341,6 +345,7 @@ final class Practice {
         guard stage == .training, let block, let course = courses[block.subject] else { return }
         if isEmpty {
             log.error("\(block.title, privacy: .public): nothing to play")
+            log.notice("nothing to play of \(block.part ?? "all", privacy: .public) in \(block.subject.rawValue, privacy: .public): \(course.path.count) items, \(course.learning.count) being learned, \(course.due.count) due, \(course.items(.waiting).count) waiting\(course.isSpent ? ", nothing left today" : "", privacy: .public)\(course.awaitsPlacement ? ", before its check-up" : "", privacy: .public)")
             without.insert(block.subject)
         }
         rest()

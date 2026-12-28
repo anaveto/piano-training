@@ -594,7 +594,7 @@ struct Settings: Codable, Equatable {
     }
 
     func save() {
-        UserDefaults.standard.set(try? JSONEncoder().encode(self), forKey: "settings")
+        Kept.set(self, "settings")
     }
 }
 
