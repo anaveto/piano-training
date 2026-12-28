@@ -1441,7 +1441,7 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
                 course.settled([])
                 let notes = Trainer(player, statistics, course), chords = ChordTrainer(player, statistics, course), others = Asker(player, statistics, course)
                 if subject == .notes, automatic { course.focus(on: isNotes ? "" : "interval") }
-                let trainer: any Asking = isNotes ? notes : subject == .chords ? chords : others
+                let trainer = isNotes ? notes as any Asking : subject == .chords ? chords as any Asking : others
                 func question() -> String { isNotes ? "\(notes.question)" : subject == .chords ? chords.chord?.id ?? "-" : others.question.map { "\($0.item) \($0.key) \($0.notes)" } ?? "-" }
                 func item() -> String { isNotes ? "\(notes.question[0])" : subject == .chords ? chords.chord!.id : others.question!.item }
                 func isAsked() -> Bool { isNotes ? notes.phase == .answering : subject == .chords ? chords.isOpen : others.phase == .answering }
@@ -1478,6 +1478,63 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
     trainer.course.settled([]); trainer.course.focus(on: ""); trainer.enter(); trainer.start(settings); wait(8) { trainer.phase == .answering }
     let note = "\(trainer.question[0])", isNew = trainer.isNew; trainer.pass()
     expect("“I don’t know” at a new note: it is named, and nothing counts", isNew && trainer.isNamed && trainer.phase == .shown && trainer.score.answers == 0 && trainer.course[note].shown && trainer.course[note].stage == .learning)
+    trainer.stop()
+}
+
+/// A setting is changed while a question stands open, on its page or behind the gear: the question stays where it could be asked with the new settings, too, and nothing is counted of it; else another one comes.
+@MainActor func changed() {
+    typealias Change = (name: String, stays: Bool, change: (inout Settings, String) -> Void)
+    func quiz(_ subject: Subject) -> [Change] {
+        [("the pause", true, { settings, _ in settings[quiz: subject].spacing += 0.1 }), ("the size of the staff", true, { settings, _ in settings.staffSize = 130 }), ("the octave", true, { settings, _ in settings[quiz: subject].exact.toggle() }),
+         ("the answer is played", true, { settings, _ in settings[quiz: subject].repeats.toggle() }), ("the tempo", true, { settings, _ in settings[quiz: subject].tempo = 120 }), ("what is given", false, { settings, _ in settings[quiz: subject].given.toggle() }),
+         ("its kind is off", false, { settings, item in settings[quiz: subject].limited = true; settings[quiz: subject].kinds.remove(Quiz.kind(item)!) }), ("Automatic", false, { settings, _ in settings[autoQuiz: subject].toggle() })]
+    }
+    let common: [Change] = [("the size of the staff", true, { settings, _ in settings.staffSize = 130 }), ("another training", true, { settings, _ in settings.tempo += 10 })]
+    let notes: [Change] = common + [("the pause", true, { settings, _ in settings.spacing += 0.1 }), ("the length of a note", true, { settings, _ in settings.duration += 0.1 }), ("Automatic", false, { settings, _ in settings.autoNotes.toggle() })]
+    let chords: [Change] = common + [("the answer is played", true, { settings, _ in settings.chordRepeat.toggle() }), ("the bass note", true, { settings, _ in settings.rootLowest.toggle() }), ("Automatic", false, { settings, _ in settings.autoChords.toggle() })]
+    for (name, subject, changes) in [("notes by ear", Subject.notes, notes), ("intervals and chords by ear", .notes, quiz(.notes)), ("playing by ear", .byEar, quiz(.byEar)), ("theory", .theory, quiz(.theory)), ("chord notation", .chords, chords)] {
+        for automatic in [true, false] {
+            var odd: [String] = []
+            var all = changes
+            if name == "notes by ear", !automatic { all += [("the note is not chosen any more", false, { settings, note in settings.keys.remove(Int(note)! % 12) }), ("two in a row", false, { settings, _ in settings.count = 2 })] }
+            if name == "chord notation", !automatic { all += [("the root is not chosen any more", false, { settings, item in settings.byFrequency = false; settings.roots.remove(Chord(id: item)!.root) }), ("another root is not", true, { settings, item in settings.roots.remove((Chord(id: item)!.root + 1) % 12) })] }
+            // What is not limited is not limited by its kinds, and by itself nothing is chosen.
+            for own in all { for isCovered in [false, true] {
+                var settings = Settings()
+                (settings.autoNotes, settings.autoByEar, settings.autoTheory, settings.autoChords, settings.byFrequency, settings.otherWritings) = (automatic, automatic, automatic, automatic, false, 0)
+                (settings.firstWait, settings.spacing, settings.duration, settings.showNew, settings.chordHelp) = (0.05, 0.05, 0.05, false, false)
+                for part in [Subject.notes, .byEar, .theory] { (settings[quiz: part].spacing, settings[quiz: part].tempo, settings[quiz: part].showNew) = (0.05, 240, false) }
+                let (reader, player, statistics, _) = session(subject, settings), course = reader.course
+                course.settled([])
+                let isNotes = name == "notes by ear", notes = Trainer(player, statistics, course), chords = ChordTrainer(player, statistics, course), others = Asker(player, statistics, course), trainer = isNotes ? notes as any Asking : subject == .chords ? chords as any Asking : others
+                if subject == .notes, automatic { course.focus(on: isNotes ? "" : "interval") }
+                func question() -> String { isNotes ? "\(notes.question)" : subject == .chords ? chords.chord.map { "\($0.id) \(chords.symbol)" } ?? "-" : others.question.map { "\($0.item) \($0.key) \($0.notes)" } ?? "-" }
+                func item() -> String { isNotes ? "\(notes.question[0])" : subject == .chords ? chords.chord!.id : others.question!.item }
+                func isAsked() -> Bool { isNotes ? notes.phase == .answering : subject == .chords ? chords.isOpen : others.phase == .answering }
+                trainer.enter(); trainer.start(settings); wait(12) { isAsked() }
+                let before = question(), length = others.question?.end ?? 0
+                own.change(&settings, item())
+                // As the page does it: the course first.
+                if isCovered { trainer.stop(); wait(0.02) }
+                course.adopt(settings); trainer.start(settings)
+                wait(0.03); wait(12) { isAsked() }
+                // Of a few items another question can be the same one.
+                if own.stays != (question() == before), own.stays || own.name != "Automatic" && own.name != "what is given" { odd.append("\(own.name)\(isCovered ? ", behind the gear" : ""): \(before) then \(question())") }
+                if trainer.score.answers != 0 { odd.append("\(own.name): counted") }
+                if own.name == "the tempo", abs((others.question?.end ?? 0) - 2 * length) > 0.01 { odd.append("the tempo: \(length) s then \(others.question?.end ?? 0) s") }
+                if own.name == "Automatic", !isNotes, subject != .chords, others.question == nil { odd.append("Automatic: no question") }
+                trainer.stop()
+            } }
+            expect("\(name), \(automatic ? "by itself" : "by hand"), a setting is changed: \(all.filter(\.stays).count) changes keep the open question, \(all.filter { !$0.stays }.count) bring another one\(odd.isEmpty ? "" : ": \(odd)")", odd.isEmpty)
+        }
+    }
+    // What was wrong before the change stays counted, once.
+    var settings = Settings(); (settings.autoNotes, settings.firstWait, settings.spacing, settings.duration) = (false, 0.05, 0.3, 0.05)
+    let (reader, player, statistics, _) = session(.notes, settings), trainer = Trainer(player, statistics, reader.course)
+    trainer.enter(); trainer.start(settings); wait(8) { trainer.phase == .answering }
+    let question = trainer.question; trainer.key(question[0] + 1, true); settings.staffSize = 130; trainer.start(settings); wait(8) { trainer.phase == .answering }
+    question.forEach { trainer.key($0, true) }
+    expect("a setting is changed after a wrong answer: the same question, counted once", trainer.question == question && trainer.score.answers == 1 && trainer.score.right == 0 && trainer.phase == .shown)
     trainer.stop()
 }
 
@@ -1837,7 +1894,7 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
 MainActor.assumeIsolated {
     settle()
     let all: [(name: String, run: () -> Void)] = [("slips", slips), ("told", told), ("elsewhere", elsewhere), ("pedalled", pedalled), ("marks", marks), ("cursors", cursors), ("saved", saved), ("thirds", thirds), ("pickups", pickups), ("lastNote", lastNote), ("borders", borders), ("swings", swings), ("countOffs", countOffs), ("waits", waits), ("compound", compound), ("ticksBetween", ticksBetween), ("legato", legato), ("evenness", evenness),
-                                                  ("library", library), ("pauses", pauses), ("upcoming", upcoming), ("firstTimes", firstTimes), ("newKeys", newKeys), ("firstEnds", firstEnds), ("clocks", clocks), ("questions", questions), ("tapped", tapped), ("skipped", skipped), ("solos", solos), ("logged", logged), ("transposed", transposed), ("leftAlone", leftAlone)]
+                                                  ("library", library), ("pauses", pauses), ("upcoming", upcoming), ("firstTimes", firstTimes), ("newKeys", newKeys), ("firstEnds", firstEnds), ("clocks", clocks), ("questions", questions), ("tapped", tapped), ("skipped", skipped), ("changed", changed), ("solos", solos), ("logged", logged), ("transposed", transposed), ("leftAlone", leftAlone)]
     // One of them alone, and of the pauses one training: "pauses rhythm".
     for own in all where CommandLine.arguments.count < 2 || own.name == CommandLine.arguments[1] { own.run() }
     print(failed == 0 ? "all checks passed" : "\(failed) checks failed")

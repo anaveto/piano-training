@@ -271,9 +271,10 @@ final class Asker {
 
     func start(_ settings: Settings) {
         settle()
-        let before = own.list
-        if settings != self.settings { kept = nil }
+        let before = own.list, tempo = own.tempo
+        kept = (kept ?? open).flatMap { stays($0.question, settings) ? $0 : nil }
         self.settings = settings
+        kept?.question.slow(by: Double(tempo) / Double(own.tempo))
         log.notice("\(self.course.subject.rawValue) starts")
         if own.list != before { deck = [] }
         (phase, incorrect, isTurned, isNew, helps, question, attempt, done) = (.playing, false, false, false, false, kept?.question, nil, 0)
@@ -305,7 +306,7 @@ final class Asker {
         task?.cancel()
         drop()
         player.stop()
-        if kept == nil, phase == .playing || phase == .answering, let question { kept = (question, isNew, helps, misses, misses > 0 || phase == .answering && asked == nil) }
+        kept = kept ?? open
         (phase, question, attempt, done, incorrect) = (.stopped, kept?.question, nil, 0, false)
         (taken, given) = (nil, nil)
     }
@@ -314,6 +315,18 @@ final class Asker {
         verdict.drop()
         if taken?.isUnfinished == true { judging = nil }
         _ = judging?()
+    }
+
+    /// What stands open.
+    private var open: (question: Question, isNew: Bool, helps: Bool, misses: Int, isCounted: Bool)? {
+        phase == .playing || phase == .answering ? question.map { ($0, isNew, helps, misses, misses > 0 || asked == nil) } : nil
+    }
+
+    /// It could be asked with these settings, too.
+    private func stays(_ question: Question, _ settings: Settings) -> Bool {
+        let old = own, new = settings[quiz: course.subject], automatic = settings[autoQuiz: course.subject]
+        return automatic == isAutomatic && (new.given, new.bassLevel, new.chordLevel) == (old.given, old.bassLevel, old.chordLevel) && (!isTapped || !question.choices.isEmpty)
+            && (automatic ? course.path : new.list).contains(question.item) && new.keys(for: question.item, all: automatic && !new.limited).contains(question.key)
     }
 
     /// Not in a check-up, which asks all kinds.

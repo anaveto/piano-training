@@ -224,7 +224,8 @@ struct Question {
     var last: Double { sounds.map(\.on).max() ?? 0 }
     var end: Double { sounds.map(\.off).max() ?? 0 }
     var notes: [Int] { answer.joined().map(\.key) }
-
+    /// The same at another tempo.
+    mutating func slow(by share: Double) { sounds = sounds.map { Sheet.Sounding(key: $0.key, on: share * $0.on, off: share * $0.off, velocity: $0.velocity) } }
     /// A note so many letters and half steps above another one, without three signs.
     static func above(_ root: Written, _ letters: Int, _ semitones: Int) -> Written {
         let key = root.key + semitones

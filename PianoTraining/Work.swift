@@ -190,6 +190,8 @@ struct WorkPage: ViewModifier {
                 tell()
                 // Also behind the page of the settings: what stood open was asked with the old ones.
                 engine.verdict.drop()
+                // It tells whether that can be asked with the new ones, too.
+                if practice == nil { engine.course.adopt(settings) }
                 if running { start(false) }
             }
             // The time of the exercise ends where the player's verdict begins.

@@ -70,14 +70,14 @@ final class Trainer {
     /// Starts with a new question.
     func start(_ settings: Settings) {
         settle()
-        if settings != self.settings { kept = nil }
+        kept = (kept ?? open).flatMap { stays($0.question, settings) ? $0 : nil }
         self.settings = settings
         log.notice("notes starts")
         guard settings.autoNotes || !settings.notes.isEmpty else {
             log.notice("no question: no note is chosen")
             return stop()
         }
-        (isNew, isNamed) = (false, false)
+        (isNew, isNamed, isAsked) = (false, false, false)
         phase = .playing
         incorrect = false
         (played, given) = ([], nil)
@@ -99,13 +99,21 @@ final class Trainer {
         settle()
         task?.cancel()
         player.stop()
-        if phase == .playing && isAsked || phase == .answering { kept = (question, isNew, isNamed, phase == .answering && asked == nil) }
+        kept = open ?? kept
         (phase, incorrect, isNew, isNamed, isAsked, given) = (.stopped, false, false, false, false, nil)
     }
 
     private func settle() {
         verdict.drop()
         _ = judging?()
+    }
+
+    /// What stands open.
+    private var open: (question: [Int], isNew: Bool, isNamed: Bool, isCounted: Bool)? { phase == .playing && isAsked || phase == .answering ? (question, isNew, isNamed, asked == nil) : nil }
+
+    /// It could be asked with these settings, too.
+    private func stays(_ question: [Int], _ settings: Settings) -> Bool {
+        settings.autoNotes == self.settings.autoNotes && (settings.autoNotes ? question.allSatisfy { course.path.contains("\($0)") } : question.count == settings.count && question.allSatisfy(settings.notes.contains))
     }
 
     /// A question is open: it sounds or waits for its answer.
@@ -362,7 +370,7 @@ final class ChordTrainer {
 
     func start(_ settings: Settings) {
         settle()
-        let again = settings == self.settings ? kept : nil
+        let again = (kept ?? open).flatMap { stays($0.chord, $0.symbol, settings) ? $0 : nil }
         (self.settings, kept, isOn) = (settings, nil, true)
         log.notice("chords starts")
         task?.cancel()
@@ -377,13 +385,22 @@ final class ChordTrainer {
         task?.cancel()
         drop()
         player.stop()
-        if isOn, answer.isEmpty, let chord { kept = (chord, symbol, isNew, newWriting, help, asked == nil) } else { (chord, help) = (nil, []) }
+        if let open { kept = open } else { (chord, help) = (nil, []) }
         (isOn, correct, answer, given) = (false, nil, [], nil)
     }
 
     private func settle() {
         verdict.drop()
         _ = judging?()
+    }
+
+    private var open: (chord: Chord, symbol: String, isNew: Bool, newWriting: String?, help: [Written], isCounted: Bool)? { isOn && answer.isEmpty ? chord.map { ($0, symbol, isNew, newWriting, help, asked == nil) } : nil }
+
+    /// It could be asked with these settings, too, and written like this.
+    private func stays(_ chord: Chord, _ symbol: String, _ settings: Settings) -> Bool {
+        guard settings.autoChords == self.settings.autoChords, settings.otherWritings > 0 || symbol == Chord(root: chord.root, type: chord.type, bass: chord.bass).symbol else { return false }
+        if settings.autoChords { return course.path.contains(chord.id) }
+        return settings.byFrequency ? settings.frequent.prefix(settings.frequentCount).contains { $0.id == chord.id } : settings.roots.contains(chord.root) && settings.chords.contains(chord.type)
     }
 
     /// A chord is open.
