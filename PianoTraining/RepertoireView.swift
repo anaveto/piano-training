@@ -185,12 +185,7 @@ struct RepertoireView: View {
     }
 
     @ViewBuilder private var results: some View {
-        if found.works.isEmpty, found.bare.isEmpty {
-            Section {
-                if !isAsking, online?.pieces.isEmpty ?? true { Text(nothing).foregroundStyle(.secondary) }
-                Button("Add “\(text)” by hand") { hand(text, "") }
-            }
-        }
+        if found.works.isEmpty, found.bare.isEmpty, !isAsking, online?.pieces.isEmpty ?? true { Section { Text(nothing).foregroundStyle(.secondary) } }
         if !found.works.isEmpty {
             Section {
                 ForEach(found.works.map(mine.shown)) { work in
@@ -239,6 +234,8 @@ struct RepertoireView: View {
                 }
             } header: { Text("Found online") } footer: { Text("These pieces are not in the app's own list. The words of your search went to \(PieceLookup.names), nothing else.") }
         }
+        // Whatever was found, it may be another one.
+        Section { Button("Add “\(text)” by hand") { hand(text, "") } }
     }
 
     private var nothing: String {
