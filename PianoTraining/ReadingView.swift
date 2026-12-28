@@ -50,6 +50,7 @@ struct ReadingView: View {
                 Button("Save this selection") { asksName = true }
             }
         }
+        .font(.title3)
         .navigationTitle("What to read")
         .navigationBarTitleDisplayMode(.inline)
         .onAppear(perform: count)

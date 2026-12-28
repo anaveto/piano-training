@@ -103,6 +103,7 @@ struct ProgressSheet: View {
                     }
                 }
             }
+            .font(.title3)
             .navigationTitle(subject.title)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { Button("Done") { dismiss() } }
