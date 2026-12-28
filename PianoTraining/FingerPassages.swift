@@ -104,7 +104,7 @@ extension Fingering {
         let line: Line?
         if let sheet = found.sheet { line = Line(sheet, stage, item: item, source: found.source, from: found.from, title: found.title ?? "", level: 0, hand: found.hand, isMoved: found.isMoved == true) } else {
             line = library.index(of: found.source).flatMap { index in
-                Self.line(.init(id: found.source, extract: index, level: 0, isPlain: true, key: .init(rawValue: 7), metre: "", density: 1, hands: found.hand.map { $0 + 1 } ?? 3, from: found.from, bars: found.bars), stage, item, library)
+                Self.line(.init(id: found.source, extract: index, level: 0, hands: found.hand.map { $0 + 1 } ?? 3, isPlain: true, key: .init(rawValue: 7), metre: "", density: 1, from: found.from, bars: found.bars), stage, item, library)
             }
         }
         // The library of another version may read it otherwise.
