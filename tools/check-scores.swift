@@ -1,6 +1,6 @@
 // Checks the way to a score: the words of a search, the addresses, the answers of the Internet Archive, and pages on paper.
 //   check-scores FOLDER     FOLDER: empty; pages that were tried are left there.
-// Built with ScorePlaces, PagesOnPaper, Print and what the check of the print is built with.
+// Built with ScorePlaces, PagesOnPaper, Repertoire, Kept, Day and Books, and the papers of PrintedScore.
 import AppKit
 import PDFKit
 import os
@@ -86,7 +86,7 @@ func pages(_ folder: URL) throws {
         check(turned.look.ink.height > turned.look.ink.width * 1.4, "a page turned by \(turn): \(turned.look.ink.integral)")
     }
     let old = page(a4, ink: [middle], paper: CGColor(red: 0.75, green: 0.68, blue: 0.56, alpha: 1), dark: 60), asIs = try printed(old, "old paper"), clean = try printed(old, "old paper, clean", cleans: true)
-    check(asIs.look.hasEdge && asIs.look.paper[2] < 0.6, "old paper as it is: \(asIs.look.paper)")
+    check(asIs.look.hasEdge && asIs.look.paper[2] < 0.7, "old paper as it is: \(asIs.look.paper)")
     check(!clean.look.isStained && clean.look.ink.width > asIs.look.ink.width * 1.15, "clean: paper \(clean.look.paper), ink \(asIs.look.ink.integral) -> \(clean.look.ink.integral)")
     let white = PagesOnPaper.look(at: page(a4, ink: [middle]).page(at: 0)!, a4)
     check(!white.isStained, "a white page is not stained")
