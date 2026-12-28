@@ -204,12 +204,20 @@ final class Practice {
         let over = settings.practiceLength > 0 && total >= Double(settings.practiceLength) * 60
         // Bars that went wrong a moment ago may have become an exercise.
         courses[.passages]?.adopt(settings)
+        arrange()
         guard !over, let next = choose() else { return end() }
         blocks.append(Block(id: blocks.count, subject: next.subject, part: next.part, kind: next.kind, reason: next.reason))
         stage = .card
         keep()
         let all = Self.needs(courses.filter { !without.contains($0.key) }, all: courses).map { (Area(subject: $0.subject, part: $0.part ?? "").id, $0.strength) }
         write("choice", reason: next.reason, needs: Dictionary(all) { first, _ in first })
+    }
+
+    /// A common progression comes before a rare chord, and no progression before its chords, while both trainings come today.
+    private func arrange() {
+        guard let chords = courses[.chords], let harmony = courses[.harmony] else { return }
+        let isBoth = !without.contains(.chords) && !without.contains(.harmony) && !harmony.awaitsPlacement && !Self.waits(.harmony, courses)
+        (chords.later, harmony.later) = isBoth ? Together.later(chords, harmony) : ([], [])
     }
 
     var total: Double { blocks.reduce(0) { $0 + $1.seconds } }
@@ -353,6 +361,7 @@ final class Practice {
         courses.values.forEach {
             $0.steer(nil)
             $0.focus(on: nil)
+            $0.later = []
         }
         if stage != .done { write("over", seconds: total, strengths: strengths) }
         stage = .done

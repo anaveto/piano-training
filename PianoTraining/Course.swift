@@ -102,6 +102,8 @@ final class Course {
     private(set) var members: [String: [String]] = [:]
     private(set) var patterns: [String: [String]] = [:]
     private(set) var keysOf: [String: [Int]] = [:]
+    /// Items that do not come in yet, because others have to come before them (Together.swift); Automatic practice sets them and leaves none behind.
+    @ObservationIgnored var later: Set<String> = []
     /// Automatic practice trains one part at a time.
     private(set) var focus: String?
     /// Of Sight reading the area in free tempo.
@@ -288,7 +290,7 @@ final class Course {
     var upcoming: String? {
         // A kind of chord that goes wrong in lead sheets comes before the more frequent ones.
         let called = subject == .chords ? SkillMap.shared.called(.chords) : [:]
-        return (called.isEmpty ? nil : path.first { self[$0].stage == .waiting && isOpen($0) && called[Chord(id: $0)?.type.rawValue ?? ""] != nil }) ?? path.first { self[$0].stage == .waiting && isOpen($0) }
+        return (called.isEmpty ? nil : path.first { self[$0].stage == .waiting && isOpen($0) && called[Chord(id: $0)?.type.rawValue ?? ""] != nil }) ?? path.first { self[$0].stage == .waiting && isOpen($0) && !later.contains($0) }
     }
 
     /// A passage is learnt by heart once it is known in its own key, which stands before it in the list of its piece.
@@ -304,7 +306,7 @@ final class Course {
         guard subject == .chords, Bool.random() else { return upcoming }
         func kind(_ item: String) -> Substring { item.drop { $0 != ":" } }
         let met = Set(saved.items.filter { $0.value.stage != .waiting }.keys.map(kind))
-        return path.first { self[$0].stage == .waiting && !met.contains(kind($0)) } ?? upcoming
+        return path.first { self[$0].stage == .waiting && !met.contains(kind($0)) && !later.contains($0) } ?? upcoming
     }
 
     /// The drill of it is over, or it is known.

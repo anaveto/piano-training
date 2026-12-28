@@ -282,16 +282,17 @@ struct Harmony: Codable, Equatable {
         }
     }
 
-    /// All items of the automatic mode, "I-V-vi-IV:close:7", the last number the key: the frequent ones and the easy voicings first, and the keys that occur most.
+    /// All items of the automatic mode, "I-V-vi-IV:close:7", the last number the key: the frequent ones and the easy voicings first, each in the keys in which
+    /// most songs have it. A voicing that is one step harder comes where one that half as many songs have would; one chord and two before all others.
     var items: [String] {
         let every = chosen && !groups.isEmpty ? Set(groups) : nil
         var all: [(level: Double, item: String)] = []
-        for (own, level) in Progression.ladder(source) {
+        for own in Progression.all {
             for voicing in Voicing.allCases where voicing.suits(own) {
                 let group = "\(own.id):\(voicing.rawValue)"
                 guard every?.contains(group) ?? (Self.same[group] == nil) else { continue }
                 let open = own.keys.filter { !chosen || keys.contains($0) || keys.contains($0.relative) && keys.isDisjoint(with: own.keys) }
-                for key in open.isEmpty ? own.keys : open { all.append((level + voicing.level + 0.35 * key.place, "\(group):\(key.rawValue)")) }
+                for key in open.isEmpty ? own.keys : open { all.append((voicing.level - log2(Together.share(own, in: key, source) * Together.spelled(key)) - (own.group == .first ? 1 : 0), "\(group):\(key.rawValue)")) }
             }
         }
         return all.enumerated().sorted { ($0.element.level, $0.offset) < ($1.element.level, $1.offset) }.map(\.element.item)
