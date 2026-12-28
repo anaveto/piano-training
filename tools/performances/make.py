@@ -46,6 +46,9 @@ def mixed(a, others):
         if heard: long[near] += np.log(np.maximum(b[own, 3], 0.02)); longs[near] += 1
     a = a.copy(); a[:, 2] = np.clip(np.round(loud / number), 1, 127); a[:, 3] = np.where(longs > 1, np.exp(long / longs), a[:, 3]); return a
 
+# Recordings of which the program did not hear the pedal.
+unheard = set()
+
 def strokes(data, pedal=True, name=None):
     """second, key, velocity, length of each note; with `pedal`, the pedal holds it on until it comes up or the key is struck again, as with the user's own notes in the app"""
     score = Score.from_midi(data).to("second"); parts = [t.notes.numpy() for t in score.tracks if len(t.notes) and t.name != "melody"]
