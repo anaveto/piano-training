@@ -32,3 +32,14 @@ DispatchQueue.concurrentPerform(iterations: store.all.count) { index in
     for performance in performances { lay(performance, piece, own.notes) }
     if !misfits.isEmpty { for other in others(piece) { if let ground = ground(other) { for performance in misfits { lay(performance, other, ground.notes, onlyIfFits: true) } } } }
 }
+/// Without a score: on the recording that takes its place.
+let solos = store.solos.filter { $0.value.contains { $0.ground != nil } }.sorted { $0.key < $1.key }
+DispatchQueue.concurrentPerform(iterations: solos.count) { index in
+    let (piece, performances) = solos[index]
+    guard let lead = performances.first(where: { $0.ground == nil }), let notes = (try? store.strokes(lead)).map(Ground.init)?.notes else { return }
+    lock.withLock { print("\(piece)\t\(lead.id)\t1.000\t1.000\t1.000\t\(notes.count)\t\(notes.count)\t0\t\(notes.last!.on)") }
+    for performance in performances where performance.ground == lead.id {
+        guard let strokes = try? store.strokes(performance), let laid = Laid(strokes, on: notes) else { continue }
+        lock.withLock { print("\(piece)\t\(performance.id)\t\(String(format: "%.3f\t%.3f\t%.3f\t%d\t%d\t%.2f\t%.2f", min(0.999, laid.share), Double(laid.pairs.count) / Double(max(1, notes.count)), Double(laid.pairs.count) / Double(max(1, strokes.count)), notes.count, strokes.count, laid.time(at: laid.range.lowerBound), laid.time(at: laid.range.upperBound)))") }
+    }
+}
