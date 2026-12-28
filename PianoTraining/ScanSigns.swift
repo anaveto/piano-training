@@ -342,23 +342,11 @@ struct ScanSigns {
 
     // MARK: Hairpins
 
-    /// How thick a line is, as most of its points have it.
-    private func thickness(_ stroke: Stroke) -> Double {
-        ScanInk.median(stride(from: 0, to: stroke.points.count, by: max(1, stroke.points.count / 24)).map { i -> Double in
-            let (x, y) = (Int(stroke.points[i].x), Int(stroke.points[i].y.rounded()))
-            func isInk(_ y: Int) -> Bool { (0..<page.width).contains(x) && (0..<page.height).contains(y) && black.values[y * page.width + x] >= 0.4 }
-            var (from, to) = (y, y)
-            while isInk(from - 1), y - from < Int(u) { from -= 1 }
-            while isInk(to + 1), to - y < Int(u) { to += 1 }
-            return Double(to - from + 1)
-        })
-    }
-
     private struct Pin { var from: Double, to: Double, y: Double, open: Double, close: Double }
 
     /// Two lines that meet at one end.
     private mutating func hairpins() {
-        let strokes = joined(chains(isOutside: true), gap: 2.5, isStraight: true).filter { stroke in stroke.length >= 1.2 * u && abs(stroke.to.y - stroke.from.y) < 0.35 * stroke.length && abs(stroke.bulge.high) < 0.2 * u + 0.006 * stroke.length && (ink.isPale || thickness(stroke) <= max(3, 0.28 * u)) && !boxes.contains { $0.minX < stroke.from.x + 0.3 * stroke.length && stroke.to.x - 0.3 * stroke.length < $0.maxX && $0.minY < stroke.from.y && stroke.from.y < $0.maxY } }
+        let strokes = joined(chains(isOutside: true), gap: 2.5, isStraight: true).filter { stroke in stroke.length >= 1.2 * u && abs(stroke.to.y - stroke.from.y) < 0.35 * stroke.length && abs(stroke.bulge.high) < 0.2 * u + 0.006 * stroke.length && !boxes.contains { $0.minX < stroke.from.x + 0.3 * stroke.length && stroke.to.x - 0.3 * stroke.length < $0.maxX && $0.minY < stroke.from.y && stroke.from.y < $0.maxY } }
         for (i, a) in strokes.enumerated() {
             for (j, b) in strokes.enumerated() where i != j {
                 let from = max(a.from.x, b.from.x), to = min(a.to.x, b.to.x)
