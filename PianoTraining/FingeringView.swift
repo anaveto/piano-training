@@ -6,13 +6,15 @@ struct FingeringView: View {
     let statistics: Statistics
     let course: Course
     @State private var settings = Settings.load()
+    @State private var looks = false
+    @State private var look = Look.kept
 
     init(_ player: Player, _ statistics: Statistics, _ course: Course) { (self.player, self.statistics, self.course) = (player, statistics, course) }
 
     private var hasExercises: Bool { settings.autoFingers || !settings.fingering.stages.isEmpty }
 
     var body: some View {
-        SetUpPage(player, statistics, course, $settings, errorsBy: "stage", isEmpty: !hasExercises) {
+        SetUpPage(player, statistics, course, $settings, errorsBy: "stage", isEmpty: !hasExercises, isCovered: looks) {
             Section {
                 Toggle(.automatic, isOn: $settings.autoFingers).padding(.vertical, 6)
                 if settings.autoFingers { CourseView(course: course).padding(.vertical, 6) }
@@ -28,7 +30,12 @@ struct FingeringView: View {
             }
         } more: {
             Section("Beat") { Toggle(.metronome, isOn: $settings.metronome).padding(.vertical, 6) }
+            Section("Can the camera see your fingers?") {
+                Text(look.map { "\($0.at.formatted(date: .abbreviated, time: .omitted)): \($0.text) \($0.sense)" } ?? Look.guess)
+                Button(look == nil ? "Look once" : "Look again") { looks = true }
+            }
         }
+        .sheet(isPresented: $looks, onDismiss: { look = Look.kept }) { LookPage() }
     }
 }
 
@@ -102,7 +109,7 @@ struct FingerStage: View {
     private func task(_ line: Fingering.Line) -> String {
         switch trainer.phase {
         case .stopped: return " "
-        case .find: return line.stage.task + " Nothing counts yet."
+        case .find: return line.stage.task + (trainer.divides ? " A tap on a note gives it to the other hand." : "") + " Nothing counts yet."
         case .tell(let hand): return "\(Self.hands[hand].capitalized) hand: which fingers were they? Play them on C D E F G, \(hand == 0 ? "the thumb" : "the little finger") on C."
         case .reach(let hand, let low, let high): return "Can your \(Self.hands[hand]) hand hold \(Fingering.name(low, line.sharps)) and \(Fingering.name(high, line.sharps)) at once? Hold the two keys, in any octave."
         case .answer: return trainer.answer.map { showsLoose ? "Without stretching" : $0.title } ?? " "
@@ -135,7 +142,8 @@ struct FingerStage: View {
                 let hand = line.hands[0], walk = trainer.walk
                 FingerSheet(line: line, plate: plate, numbers: trainer.told, chosen: walk.map { [Place(hand, $0.at)] } ?? [], brackets: walk?.groups.map { .init(staff: hand, from: line.moments[hand][$0.lowerBound].tick, to: line.moments[hand][$0.upperBound - 1].tick) } ?? [])
             default:
-                FingerSheet(line: line, plate: plate, numbers: trainer.numbers ?? [[], []], passage: trainer.passage, settings: settings, isMoving: trainer.beat != nil, verdict: settings.asksVerdict(.fingers) ? trainer.verdict : nil)
+                FingerSheet(line: line, plate: plate, numbers: trainer.numbers ?? [[], []], passage: trainer.passage, settings: settings, isMoving: trainer.beat != nil, verdict: settings.asksVerdict(.fingers) ? trainer.verdict : nil,
+                            take: trainer.divides ? { trainer.move($0.hand, $0.moment, $1) } : nil)
             }
         } else { ProgressView() }
     }
@@ -159,10 +167,13 @@ struct FingerStage: View {
         switch trainer.phase {
         case .stopped: EmptyView()
         case .find:
-            Buttons {
-                Button("Tell my fingers") { trainer.tell() }.buttonStyle(.main)
-                if !trainer.course.isPlacing { Button("Another passage") { trainer.leaveOut() }.buttonStyle(.tall) }
-                PassButton(course: trainer.course, action: trainer.pass)
+            VStack(spacing: 14) {
+                Buttons {
+                    Button("Tell my fingers") { trainer.tell() }.buttonStyle(.main)
+                    if !trainer.course.isPlacing { Button("Another passage") { trainer.leaveOut() }.buttonStyle(.tall) }
+                    PassButton(course: trainer.course, action: trainer.pass)
+                }
+                if let refusal = trainer.refusal { Text(refusal).font(.callout).foregroundStyle(.secondary) }
             }
         case .tell(let hand):
             VStack(spacing: 14) {
@@ -279,9 +290,13 @@ struct FingerSheet: View {
     /// Where the player's own verdict comes first: the marks, and then what the app heard, with its reasons.
     var verdict: OwnVerdict?
     var tap: ((Place) -> Void)?
+    /// The one key of it that was tapped, too.
+    var take: ((Place, Int) -> Void)?
     @State private var drawn: Plate?
+    /// What the other hand takes.
+    private static let moved = Color(hex: 0x5F7F9B)
 
-    private struct Shown: Equatable { let source: String, numbers: Fingering.Numbers, brackets: [Plate.Bracket], arrows: [Plate.Arrow] }
+    private struct Shown: Equatable { let source: String, moved: [Fingering.Moved], numbers: Fingering.Numbers, brackets: [Plate.Bracket], arrows: [Plate.Arrow] }
 
     var body: some View {
         let lines = drawn?.engraving.piece.lines ?? []
@@ -290,7 +305,7 @@ struct FingerSheet: View {
                 let notes = Set(chosen.flatMap(notes)), colors = colors
                 ForEach(lines.indices, id: \.self) { number in
                     SheetLine(plate: drawn, number: number, chosen: notes, colors: colors, position: position,
-                              cursor: settings?.cursor ?? .notes, tap: tap.map { tap in { spot, _ in if let place = spot.flatMap(place) { tap(place) } } })
+                              cursor: settings?.cursor ?? .notes, tap: tap == nil && take == nil ? nil : { spot, _ in if let (place, key) = spot.flatMap(place) { tap?(place); take?(place, key) } })
                         .overlay {
                             if let verdict, verdict.isOpen, let passage, let settings { RoundMarks(row: .init(id: number, passage: passage, line: lines[number], drawing: drawn.drawings[number], edges: drawn.edges[number]), verdict: verdict, settings: settings) }
                         }
@@ -299,10 +314,10 @@ struct FingerSheet: View {
         }
         .aspectRatio(SheetLine.width / Double(max(1, lines.reduce(0) { $0 + $1.height })), contentMode: .fit)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .onChange(of: Shown(source: "\(line.source) \(line.from) \(line.hand ?? 2)", numbers: numbers, brackets: brackets, arrows: arrows), initial: true) { drawn = plate.numbered(rows, groups: brackets, arrows: arrows) }
+        .onChange(of: Shown(source: "\(line.source) \(line.from) \(line.hand ?? 2)", moved: line.moved, numbers: numbers, brackets: brackets, arrows: arrows), initial: true) { drawn = plate.numbered(rows, groups: brackets, arrows: arrows) }
         .accessibilityElement(children: .combine)
         .accessibilityLabel("Passage")
-        .accessibilityValue(line.hands.map { hand in numbers[hand].map { $0.map(String.init).joined() }.joined(separator: " ") }.joined(separator: ", "))
+        .accessibilityValue(line.hands.map { hand in numbers[hand].map { $0.map(String.init).joined() }.joined(separator: " ") }.joined(separator: ", ") + (line.moved.isEmpty ? "" : ", \(counted(line.moved.count, "note")) in the other hand"))
     }
 
     /// Every note has its room, so that nothing moves when a number comes.
@@ -315,11 +330,13 @@ struct FingerSheet: View {
     private func notes(_ place: Place) -> [Int] {
         guard line.moments[place.hand].indices.contains(place.moment) else { return [] }
         let moment = line.moments[place.hand][place.moment], all = plate.engraving.piece.notes
-        return all.indices.filter { all[$0].staff == place.hand && all[$0].start == moment.tick && moment.keys.contains(all[$0].key) }
+        return all.indices.filter { hand(all[$0]) == place.hand && all[$0].start == moment.tick && moment.keys.contains(all[$0].key) }
     }
-    private func place(_ spot: Engraving.Spot) -> Place? {
+    private func hand(_ note: Piece.Note) -> Int { line.moved.contains { $0.holds(note) } ? 1 - note.staff : note.staff }
+    private func place(_ spot: Engraving.Spot) -> (Place, Int)? {
         guard let note = plate.notes(spot).min().map({ plate.engraving.piece.notes[$0] }), note.key > 0 else { return nil }
-        return line.moments[note.staff].lastIndex { $0.tick <= note.start && $0.keys.contains(note.key) }.map { Place(note.staff, $0) }
+        let hand = hand(note)
+        return line.moments[hand].lastIndex { $0.tick <= note.start && $0.keys.contains(note.key) }.map { (Place(hand, $0), note.key) }
     }
 
     private var position: ((Date) -> Double?)? {
@@ -329,8 +346,9 @@ struct FingerSheet: View {
     }
 
     private var colors: [Int: Color] {
-        guard let passage, let settings, settings.noteColors || verdict != nil else { return [:] }
-        return Dictionary(uniqueKeysWithValues: (part?.notes ?? Array(plate.engraving.piece.notes.indices)).enumerated().compactMap { note, own in passage.shown(note).map { (own, settings.color($0)) } })
+        let all = plate.engraving.piece.notes, moved = line.moved.isEmpty ? [:] : Dictionary(uniqueKeysWithValues: all.indices.filter { note in line.moved.contains { $0.holds(all[note]) } }.map { ($0, Self.moved) })
+        guard let passage, let settings, settings.noteColors || verdict != nil else { return moved }
+        return moved.merging((part?.notes ?? Array(all.indices)).enumerated().compactMap { note, own in passage.shown(note).map { (own, settings.color($0)) } }) { $1 }
     }
 }
 

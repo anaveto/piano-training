@@ -50,9 +50,9 @@ private struct SessionView: View {
                         case .fingers: Walls(player, statistics, courses.fingers, practice.settings, waiting: practice.waits, practice: practice) { FingerBlock(practice, player, statistics, courses.fingers, waiting: $0, ask: $1) }
                         case .others: OthersBlock(practice, player, statistics, courses.others)
                         case .performing: TakePage(step: block.part.flatMap(Performing.Step.init) ?? .take, player: player, courses: courses, practice: practice)
-                        case .technique, .passages:
+                        case .technique, .passages, .rhythm, .harmony:
                             Walls(player, statistics, courses[block.subject], practice.settings, waiting: practice.waits, practice: practice) { SightReadingView(player, statistics, courses[block.subject], practice.settings, waiting: $0, practice: practice, ask: $1) }
-                        case .harmony, .leads, .keys, .transposing, .rhythm, .spare: SightReadingView(player, statistics, courses[block.subject], practice.settings, waiting: practice.waits, practice: practice)
+                        case .leads, .keys, .transposing, .spare: SightReadingView(player, statistics, courses[block.subject], practice.settings, waiting: practice.waits, practice: practice)
                         }
                     }
                 }

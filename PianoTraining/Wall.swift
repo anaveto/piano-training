@@ -6,9 +6,9 @@ struct Wall: Codable, Equatable {
     /// When there is one, and what comes then. Per cent, but for turns and days.
     struct Rule: Codable, Equatable {
         var isOn = true
-        /// In so many turns of an exercise, within so many days, the fastest clean tempo has risen by less than this.
-        var turns = 7, within = 14, gain = 3
-        /// On so many of them it broke at the same place, at this share of the wall or faster.
+        /// In so many turns of an exercise, however many days lie between them, the fastest clean tempo has risen by less than this.
+        var turns = 7, gain = 3
+        /// In so many of them it broke at the same place, at this share of the wall or faster.
         var days = 5, near = 90
         /// Below this share of the wall so many of 100 tries were clean: it is learned.
         var below = 85, clean = 85
@@ -16,7 +16,7 @@ struct Wall: Codable, Equatable {
         var share = 97
         /// Of the wall: how fast the groups of the trial are, where both ways begin, and how fast the whole comes meanwhile.
         var trial = 115, slow = 60, cap = 85
-        /// Clean ones with each way at each tempo; the days on which the place has to be clean at the tempo of the trial; the days of rest after two changes.
+        /// Clean ones with each way at each tempo; the days on which the place has to be clean at the tempo of the trial; the turns that are left out after changes that did not help.
         var again = 3, sure = 2, rest = 14
     }
 
@@ -26,10 +26,14 @@ struct Wall: Codable, Equatable {
         var clean: [Int] = [], missed: [[Int]] = []
     }
 
-    /// `open`: no place was slower than the rest, and it goes on as before. `past`: it was got over, and what helped is kept.
-    enum Step: String, Codable { case trial, ways, groups, whole, rest, teacher, open, past }
+    /// `seldom`: every change that there is for it was tried. `past`: it was got over, and what helped is kept.
+    enum Step: String, Codable { case trial, ways, groups, whole, rest, seldom, past }
+    /// `all`: no place is slower than the rest.
     enum Answer: String, Codable { case place, joining, all }
+    /// One thing that is done in another way: a movement, or other fingers.
+    struct Change: Codable, Equatable { let kind: Kind; var fingers: Fingering.Numbers? }
 
+    /// Of an exercise whose notes are others each time it is 100, or 100 and its place (Drill.shape).
     let key: Int
     /// The tempo of it, and the note, chord or time at which it broke most often, with the hand; 2 for both.
     let tempo: Int, place: Int, hand: Int
@@ -40,27 +44,44 @@ struct Wall: Codable, Equatable {
     /// The group in which it stops, in ticks, and the step from note to note: which moment of the hand it goes to.
     var ticks: [Int]?, at: Int?, side: Int?
     var kinds: [Kind] = []
-    /// The change that is compared now or was last, of so many; the one that was better, and its words.
-    var change = 0, changes = 2, kept: Int?, words: String?
+    /// The changes that there are for it, one after the other: which of them is compared now or was last, the one that was better, and its words.
+    var table: [Change] = [], change = 0, kept: Int?, words: String?
     /// The fingers of this group, where the exercise has none of its own.
     var fingers: Fingering.Numbers?
+    /// The bars or notes of the trial, where an exercise has other ones each time: the days after it take the same.
+    var bars: RhythmExercise.Bars?, drawn: Drill.Drawn?
     /// The days on which the place was clean at the tempo of the trial.
     var sure: [Int] = []
     var hasRested = false
-    /// The player was told of the rest, or of the last word.
+    /// The player was told of the rest, or that it comes seldom.
     var isSaid = true
 
     init(key: Int, tempo: Int, place: Int, hand: Int, day: Int) { (self.key, self.tempo, self.place, self.hand, due, since) = (key, tempo, place, hand, day, day) }
 
     /// Ticks from one place to the next in a passage; in an exercise each of its notes or chords is one.
     static let grid = 120
+    /// So many turns of each exercise are kept.
+    static let kept = 60
+
+    /// The usual number of days from one turn to the next: one for who plays it every day, three for who plays it every third day. A holiday does not change it.
+    static func gap(_ days: [Int]) -> Int {
+        let between = zip(days.dropFirst(), days).map { $0 - $1 }.sorted()
+        return max(1, between.isEmpty ? 1 : between[between.count / 2])
+    }
 
     // MARK: Is it one?
 
+    /// An exercise whose notes are others each time has few places, and by chance alone one of them comes often: `share` says how often. Those that are up to `near` apart count as one.
+    struct Odds {
+        var near = 0
+        let share: (Int) -> Double
+        static func among(_ places: Int) -> Odds { .init { _ in 1 / Double(max(1, places)) } }
+    }
+
     /// By the turns up to now; `best`: the fastest clean tempo ever before them. Nothing as long as one of the four conditions does not hold.
-    static func found(_ turns: [Turn], since: Int = .min, best: Int = 0, goal: Int, _ rule: Rule) -> (tempo: Int, place: Int, hand: Int)? {
+    static func found(_ turns: [Turn], since: Int = .min, best: Int = 0, goal: Int, odds: Odds? = nil, _ rule: Rule) -> (tempo: Int, place: Int, hand: Int)? {
         let own = turns.filter { $0.day > since }.suffix(max(2, rule.turns)), old = turns.filter { $0.day < own.first?.day ?? 0 }
-        guard rule.isOn, own.count == max(2, rule.turns), own.last!.day - own.first!.day <= rule.within else { return nil }
+        guard rule.isOn, own.count == max(2, rule.turns) else { return nil }
         let before = max(best, old.flatMap(\.clean).max() ?? 0), now = own.flatMap(\.clean).max() ?? 0, wall = max(before, now)
         // It still grows, or it is nearly done.
         guard before > 0, 100 * now < (100 + rule.gain) * before, 100 * wall < rule.share * goal else { return nil }
@@ -68,11 +89,13 @@ struct Wall: Codable, Equatable {
         let slow = Double(rule.below * wall) / 100, clean = own.flatMap(\.clean).filter { Double($0) <= slow }.count, all = clean + own.flatMap(\.missed).filter { Double($0[0]) <= slow }.count
         guard all == 0 || 100 * clean >= rule.clean * all else { return nil }
         // Slips fall anywhere.
-        let broken = own.map { turn in turn.missed.filter { 100 * $0[0] > rule.near * wall }.map(places) }
-        func days(_ place: Int) -> Int { broken.filter { $0.contains { $0.contains { abs($0.place - place) < 2 } } }.count }
-        func times(_ place: Int) -> Int { broken.joined().filter { $0.contains { $0.place == place } }.count }
+        let broken = own.map { turn in turn.missed.filter { 100 * $0[0] > rule.near * wall }.map(places) }, near = odds?.near ?? 1
+        func days(_ place: Int) -> Int { broken.filter { $0.contains { $0.contains { abs($0.place - place) <= near } } }.count }
+        func times(_ place: Int) -> Int { broken.joined().filter { $0.contains { abs($0.place - place) <= (odds == nil ? 0 : near) } }.count }
         guard let top = Set(broken.joined().joined().map(\.place)).max(by: { (days($0), times($0), -$0) < (days($1), times($1), -$1) }), days(top) >= rule.days else { return nil }
-        let hands = broken.joined().joined().filter { abs($0.place - top) < 2 }.map(\.hand), left = Double(hands.reduce(0, +)) / Double(hands.count)
+        // Half way from what chance gives it to all of them.
+        if let share = odds?.share(top) { guard share < 1, Double(2 * times(top)) >= (1 + share) * Double(broken.joined().count) - 1e-9 else { return nil } }
+        let hands = broken.joined().joined().filter { abs($0.place - top) <= near }.map(\.hand), left = Double(hands.reduce(0, +)) / Double(hands.count)
         return (wall, top, left < 0.2 ? 0 : left > 0.8 ? 1 : 2)
     }
     private static func places(_ missed: [Int]) -> [(place: Int, hand: Int)] { stride(from: 1, to: missed.count - 1, by: 2).map { (missed[$0], missed[$0 + 1]) } }
@@ -88,16 +111,13 @@ struct Wall: Codable, Equatable {
     func top(_ rule: Rule) -> Int { tempo * rule.trial / 100 }
 
     mutating func answered(_ result: Trial, _ day: Int) {
-        answer = result.answer
-        switch result.answer {
-        case .all: (step, since) = (.open, day)
-        case .joining, .place: (step, due) = (.ways, day)
-        }
+        (answer, step, due) = (result.answer, .ways, day)
     }
 
-    /// Both ways were played. The new one is kept, or the next one is compared; without another one the place is practised as it was.
+    /// Both ways were played. The new one is kept; or a second one is compared at once; else the place is practised as it was. What is changed in all of it needs no place by itself.
     mutating func compared(isBetter: Bool, words: String, _ day: Int) {
-        if isBetter { (kept, self.words, step, due) = (change, words, .groups, day + 1) } else if change + 1 < min(2, changes) { change += 1 } else { (step, due) = (.groups, day + 1) }
+        if isBetter { (kept, self.words) = (change, words) } else if answer != .all, change == 0, table.count > 1 { return change = 1 }
+        if answer == .all { (step, since) = (.whole, day) } else { (step, due) = (.groups, day + 1) }
     }
 
     /// The place was played by itself, and was clean up to this tempo.
@@ -111,21 +131,29 @@ struct Wall: Codable, Equatable {
         if 100 * reached >= (100 + rule.gain) * tempo { step = .past }
     }
 
-    /// It stands at the same tempo again: the second change, then a rest, then it is one for a teacher.
-    mutating func again(_ rule: Rule, _ day: Int) {
+    /// It stands at the same tempo again. The second change comes, then a rest, and after each rest one more change until none is left; of what is changed in all of it each one has a rest after it.
+    /// Then it comes seldom, and when it stands once more, a new trial begins. `gap`: the usual days from one turn to the next.
+    mutating func again(_ rule: Rule, _ day: Int, gap: Int) {
         (since, sure) = (day, [])
-        if change + 1 < min(2, changes) { (change, step, due) = (change + 1, .ways, day) } else if !hasRested { (hasRested, step, due, isSaid) = (true, .rest, day + rule.rest, false) } else { (step, due, isSaid) = (.teacher, day, false) }
+        if change + 1 < table.count, hasRested || change == 0 && answer != .all { (change, step, due, hasRested) = (change + 1, .ways, day, false) }
+        else if !hasRested { (hasRested, step, due, isSaid) = (true, .rest, day + rule.rest * gap, false) } else { (step, due, isSaid) = (.seldom, day + max(2, rule.turns) * gap, false) }
     }
+    /// What was changed helped at its place, and now it stands at another one.
+    func isElsewhere(_ next: Wall, near: Int) -> Bool { key != next.key || kept != nil && answer != .all && abs(place - next.place) > near }
+    /// The days for which it stays away: of the rest, and later from one time to the next.
+    var away: Int { max(1, due - since) }
 }
 
 // MARK: The trial
 
 extension Wall {
     /// Each group of the exercise by itself, a beat and the first note after it, twice at the most. One place, or two, fail: it stops there, and each hand plays that group alone. None fails:
-    /// it is the joining. More: no place is slower than the rest.
+    /// it is the joining. More: no place is slower than the rest. Where the notes are others each time many groups have the same place: it stops there if two of three faults are at it.
     struct Trial: Equatable {
         /// From the first to the last tick at which something is struck.
         let groups: [ClosedRange<Int>]
+        /// Which place each tick of a hand is, where a place comes in many groups; those up to `near` apart are one.
+        let places: [[Int: Int]]?, near: Int
         /// Those in which both hands play.
         let both: Set<Int>
         private(set) var tries: [[Bool]]
@@ -135,7 +163,7 @@ extension Wall {
         /// Each hand by itself, in the group that failed.
         private(set) var alone: [[Bool]] = [[], []]
 
-        init(_ groups: [ClosedRange<Int>], both: Set<Int>) { (self.groups, self.both, tries) = (groups, both, groups.map { _ in [] }) }
+        init(_ groups: [ClosedRange<Int>], both: Set<Int>, places: [[Int: Int]]? = nil, near: Int = 0) { (self.groups, self.both, self.places, self.near, tries) = (groups, both, places, near, groups.map { _ in [] }) }
 
         private static func isOpen(_ tries: [Bool]) -> Bool { !tries.contains(true) && tries.count < 2 }
         /// The next group, and the hand that plays it alone.
@@ -152,11 +180,22 @@ extension Wall {
         }
 
         var played: Int { tries.filter { !Self.isOpen($0) }.count }
-        /// The groups that failed, those beside each other as one.
+        private var broken: [Int] { tries.indices.filter { tries[$0] == [false, false] } }
+        /// The groups that failed, those beside each other as one; where a place comes in many of them, those that failed at it.
         var failed: [[Int]] {
-            tries.indices.filter { tries[$0] == [false, false] }.reduce(into: []) { out, group in if out.last?.last == group - 1 { out[out.count - 1].append(group) } else { out.append([group]) } }
+            if let places {
+                func place(_ fault: Fault) -> Int? { places[fault.hand][fault.tick] }
+                let all = broken.flatMap { faults[$0] ?? [] }.compactMap(place)
+                func times(_ own: Int) -> (near: Int, exact: Int) { (all.filter { abs($0 - own) <= near }.count, all.filter { $0 == own }.count) }
+                guard let top = Set(all).max(by: { (times($0).near, times($0).exact, -$0) < (times($1).near, times($1).exact, -$1) }), 3 * times(top).near >= 2 * all.count else { return [] }
+                return broken.filter { faults[$0]?.compactMap(place).contains { abs($0 - top) <= near } == true }.map { [$0] }
+            }
+            return broken.reduce(into: []) { out, group in if out.last?.last == group - 1 { out[out.count - 1].append(group) } else { out.append([group]) } }
         }
-        var answer: Answer { failed.isEmpty ? groups.count > 1 ? .joining : .all : failed.count < 3 && failed.allSatisfy { $0.count < 3 } ? .place : .all }
+        var answer: Answer {
+            if broken.isEmpty { return groups.count > 1 ? .joining : .all }
+            return !failed.isEmpty && (places != nil || failed.count < 3 && failed.allSatisfy { $0.count < 3 }) ? .place : .all
+        }
         /// The hand that fails alone; 2 where each of them can do it, and it is the two together.
         func hand(_ usual: Int) -> Int {
             guard let group = failed.first?.first, both.contains(group) else { return usual }
@@ -171,9 +210,14 @@ extension Wall {
         guard let first = ticks.first, let last = ticks.last, first < last else { return [] }
         var size = max(60, beat)
         while size < last, ticks.count * size < 3 * (last - first) || (last - first) / size >= 12 { size *= 2 }
-        return stride(from: first / size * size, to: last, by: size).compactMap { from in
-            let own = ticks.filter { $0 >= from && $0 < from + size }
-            guard let start = own.first, let end = ticks.first(where: { $0 >= from + size }) ?? (own.count > 1 ? own.last : nil) else { return nil }
+        return groups(moments, at: Array(stride(from: first / size * size, to: last, by: size)))
+    }
+    /// From each of these ticks to the first note after the next one.
+    static func groups(_ moments: [[Fingering.Moment]], at edges: [Int]) -> [ClosedRange<Int>] {
+        let ticks = Set(moments.joined().map(\.tick)).sorted()
+        return edges.indices.compactMap { index in
+            let to = index + 1 < edges.count ? edges[index + 1] : Int.max, own = ticks.filter { $0 >= edges[index] && $0 < to }
+            guard let start = own.first, let end = ticks.first(where: { $0 >= to }) ?? (own.count > 1 ? own.last : nil) else { return nil }
             return start...end
         }
     }
@@ -185,7 +229,20 @@ extension Wall {
     /// What the hand has to do from one note to the next, the rarest first: it says most. The last two say how the parts fit together.
     enum Kind: String, Codable, CaseIterable {
         case octaves, chords, shake, leap, turn, same, wide, direction, black, fingers, joining, together
+        /// Of a rhythm, where no movement is named; from one chord to the next, where they share keys; and at any place other groups than those that are written.
+        case beat, common, grouped
 
+        /// A hand can be drawn for it.
+        var isDrawn: Bool { ![.together, .beat, .common, .grouped].contains(self) }
+        /// How it is tried before it is played at speed.
+        var steps: [String] {
+            switch self {
+            case .grouped: ["Only one group, up to the beat, and stop there.", "Group after group, with a rest on each beat.", "All of it slowly, without the rests."]
+            case .beat: ["Say it in time, without the piano.", "Only the last notes before the strong beat, and that beat.", "The whole group, slowly."]
+            case .common: ["Hold the first chord, and touch the new keys of the second one without a sound.", "The two chords, slowly, as often as you like.", "The same without looking at your hand."]
+            default: ["Only the movement, two notes long: on the closed lid, or in the air.", "The same two notes on the keys.", "The whole group, slowly. The movement may be larger than it will be later."]
+            }
+        }
         /// "The hand turns there."
         var text: String {
             switch self {
@@ -201,6 +258,9 @@ extension Wall {
             case .fingers: "Neighbouring fingers play neighbouring keys there."
             case .joining: "Each group goes by itself. It stops where one group goes over into the next."
             case .together: "Each hand can do it alone. It stops where both play together."
+            case .beat: "It is the same place in other bars, too."
+            case .common: "The two chords share a key."
+            case .grouped: "The notes go from beat to beat there."
             }
         }
         /// What to do in another way.
@@ -218,6 +278,9 @@ extension Wall {
             case .fingers: "The arm stands behind the finger that plays, the hand slightly turned towards it. The group ends on the next beat."
             case .joining: "Play each group with the first note of the next one. Touch that last key without a sound first; then play it and go on from there."
             case .together: "In this group two or three notes have to fall together. Play only those with both hands; then all the others with them."
+            case .beat: "The group does not begin on the strong beat: it goes there. Say its notes aloud up to the next strong beat, with the weight on that one, then play them like that."
+            case .common: "The keys that both chords have stay down. Only the others move, each to the nearest key of the next chord, and they move while the first chord still sounds."
+            case .grouped: "The groups do not begin on the beat. Each one begins with the note after it and goes to the next beat. Hear it in these groups, and play it like that."
             }
         }
         /// The same in a few words, for the line above the exercise.
@@ -235,6 +298,9 @@ extension Wall {
             case .fingers: "the arm stands behind the finger that plays"
             case .joining: "each group goes on to the first note of the next"
             case .together: "first the notes that fall together"
+            case .beat: "the group goes on to the next strong beat"
+            case .common: "common keys stay, the others go to the nearest key"
+            case .grouped: "each group goes to the next beat"
             }
         }
         /// How it is noticed without the app.
@@ -252,6 +318,9 @@ extension Wall {
             case .fingers: "The fourth finger’s note is as loud as the others."
             case .joining: "No gap is heard at the beat."
             case .together: "Both hands sound like one key."
+            case .beat: "The next strong beat comes by itself."
+            case .common: "No gap is heard between the chords."
+            case .grouped: "The note on the beat is where you arrive, not where you begin."
             }
         }
         /// The page of the teacher from whom it comes, Neil Stannard, who studied with Dorothy Taubman.
@@ -260,9 +329,9 @@ extension Wall {
                 switch self {
                 case .turn: "2015/07/speed-at-piano.html"
                 case .same, .black: "2013/07/fingering-repost.html"
-                case .direction, .joining: "2011/07/on-grouping-notes.html"
+                case .direction, .joining, .beat, .grouped: "2011/07/on-grouping-notes.html"
                 case .octaves, .fingers, .shake: "2026/12/weak-fourth-finger-and-what-about.html"
-                case .chords: "2022/04/birds-of-feather-technical-grouping-of.html"
+                case .chords, .common: "2022/04/birds-of-feather-technical-grouping-of.html"
                 case .wide, .leap: "search?q=leaps&max-results=20"
                 case .together: "2024/07/teaching-piano-at-early-grades-all.html"
                 }
@@ -303,8 +372,8 @@ extension Speeds {
     /// A turn of an exercise in a key: clean, or where it broke.
     func tried(_ id: String, _ key: Int, at tempo: Int, _ isClean: Bool, _ places: [(place: Int, hand: Int)]) {
         let name = "\(id):\(key)", today = today()
-        var own = (turns[name] ?? []).filter { $0.day > today - 28 }
-        if own.last?.day != today { own.append(.init(day: today)) }
+        var own = turns[name] ?? []
+        if own.last?.day != today { own = own.suffix(Wall.kept - 1) + [.init(day: today)] }
         if isClean { own[own.count - 1].clean.append(tempo) } else {
             var met: Set<[Int]> = []
             own[own.count - 1].missed.append([tempo] + places.map { [$0.place, $0.hand] }.filter { met.insert($0).inserted }.prefix(8).joined())
@@ -313,13 +382,19 @@ extension Speeds {
         keepWalls()
     }
 
+    /// The usual days from one turn of an exercise to the next, in whichever key, of so many of its last ones.
+    func gap(_ id: String, _ last: Int) -> Int {
+        Wall.gap(Set(turns.filter { $0.key.hasPrefix(id + ":") && !$0.key.dropFirst(id.count + 1).contains(":") }.flatMap { $0.value.map(\.day) }).sorted().suffix(max(2, last)))
+    }
+
     /// The key of an exercise that is at a wall now.
-    func wall(_ id: String, _ keys: [Int], goal: Int, _ rule: Wall.Rule) -> Wall? {
+    func wall(_ id: String, _ keys: [Int], goal: Int, odds: Wall.Odds? = nil, _ rule: Wall.Rule) -> Wall? {
         let since = stops[id]?.since ?? .min
         return keys.lazy.compactMap { key -> Wall? in
             let all = self.turns["\(id):\(key)"] ?? [], best = self.best["\(id):\(key)"].flatMap { best in all.contains { $0.clean.contains(best.tempo) } ? nil : best.tempo } ?? 0
             guard all.last?.day == self.today() else { return nil }
-            return Wall.found(all, since: since, best: best, goal: goal, rule).map { Wall(key: key, tempo: $0.tempo, place: $0.place, hand: $0.hand, day: self.today()) }
+            // Where each place has turns of its own, only that one can be found in them.
+            return Wall.found(all, since: since, best: best, goal: goal, odds: odds, rule).flatMap { key > Drill.marked && $0.place != key - Drill.marked ? nil : Wall(key: key, tempo: $0.tempo, place: $0.place, hand: $0.hand, day: self.today()) }
         }.first
     }
 
@@ -332,9 +407,9 @@ extension Speeds {
     func readTurns(_ folder: URL = .applicationSupportDirectory.appending(path: "notes")) {
         guard UserDefaults.standard.object(forKey: "turns") == nil else { return }
         keepWalls()
-        let today = today()
+        let today = today(), settings = Settings.load()
         Task {
-            let old = await Task.detached(priority: .utility) { Wall.turns(folder, today: today) }.value
+            let old = await Task.detached(priority: .utility) { Wall.turns(folder, today: today, settings) }.value
             guard !old.isEmpty else { return }
             turns.merge(old) { own, old in old.filter { $0.day < own.first?.day ?? .max } + own }
             keepWalls()
@@ -344,34 +419,120 @@ extension Speeds {
 }
 
 extension Wall {
-    /// The turns of the last four weeks as the log of the notes tells them (NoteLog.swift): of an exercise in its usual shape, and of a passage.
-    nonisolated static func turns(_ folder: URL, today: Int) -> [String: [Turn]] {
+    /// The turns of the last days of practice as the log of the notes tells them (NoteLog.swift): of an exercise in its usual shape, of a passage, a rhythm and a progression.
+    nonisolated static func turns(_ folder: URL, today: Int, _ settings: Settings = Settings()) -> [String: [Turn]] {
         struct Line: Decodable { let at: Double, kind: String?, exercise: String?, key: Int?, tempo: Int?, hand: Int?, share: Double?, notes: [[Int]]?, wrong: [[Int]]?, uneven: [String]?, automatic: Bool? }
         let calendar = Calendar.current, first = DateComponents(calendar: calendar, year: 2026, month: 1, day: 1).date!
         var out: [String: [Turn]] = [:]
-        for file in ((try? FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil)) ?? []).filter({ $0.pathExtension == "jsonl" }).sorted(by: { $0.lastPathComponent < $1.lastPathComponent }).suffix(28) {
+        for file in ((try? FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil)) ?? []).filter({ $0.pathExtension == "jsonl" }).sorted(by: { $0.lastPathComponent < $1.lastPathComponent }).suffix(kept) {
             for text in (try? Data(contentsOf: file))?.split(separator: UInt8(ascii: "\n")) ?? [] {
-                guard let own = try? JSONDecoder().decode(Line.self, from: text), own.automatic == true, own.hand == nil, own.share != nil, let id = own.exercise, let key = own.key, let tempo = own.tempo, let notes = own.notes else { continue }
-                let parts = id.split(separator: ":").map(String.init), name: String, tick: Int, speed: Int
+                guard let own = try? JSONDecoder().decode(Line.self, from: text), own.automatic == true, own.hand == nil || own.kind == "rhythm", let share = own.share, let id = own.exercise, let key = own.key, let tempo = own.tempo, let notes = own.notes else { continue }
+                let parts = id.split(separator: ":").map(String.init)
+                // [tick, key, staff, 2 for right…], and [tick, key, staff] of a key that was not asked for.
+                let faults = notes.filter { $0.count > 3 && (0...1).contains($0[3]) }.map { [$0[0], $0[2]] } + (own.wrong ?? []).filter { $0.count > 2 }.map { [$0[0], $0[2]] }
+                // Where it went wrong first, by the nearest note, for music that is another one each time.
+                let nearest = faults.map { $0[0] }.min().flatMap { first in notes.map { $0[0] }.min { abs($0 - first) < abs($1 - first) } }
+                func begun(_ place: (Int) -> Int?) -> [[Int]] { nearest.flatMap(place).map { place in Set(faults.filter { $0[0] == faults.map { $0[0] }.min()! }.map { $0[1] }).sorted().map { [place, $0] } } ?? [] }
+                var name: String, tick = grid, speed = tempo, line = 0, places: [[Int]]?, isClean = faults.isEmpty && own.uneven?.isEmpty != false
                 switch own.kind {
                 case "technique":
                     // "major:run:2o4" and no more: two octaves, four notes to a beat. Anything after it is another way of playing it.
-                    guard parts.count == 3, let figure = parts[2].split(separator: "o").last.flatMap({ Int($0) }), figure > 0 else { continue }
-                    (name, tick, speed) = ("\(parts[0]):\(parts[1])", 480 / figure, tempo * figure)
-                case "passage": (name, tick, speed) = (id, grid, tempo)
+                    guard parts.count == 3, let figure = parts[2].split(separator: "o").last.flatMap({ Int($0) }), figure > 0, Drill("\(parts[0]):\(parts[1])")?.isDrawn != true else { continue }
+                    (name, tick, speed, line) = ("\(parts[0]):\(parts[1])", 480 / figure, tempo * figure, key)
+                case "passage": (name, line) = (id, key)
+                case "rhythm":
+                    // A varied one has the same name; it comes only once it is firm.
+                    guard let starts = Rhythm.starts(id, to: notes.map { $0[0] }.max() ?? 0), let own = Rhythm.split(id) else { continue }
+                    (name, speed, places) = (Course.id(rhythm: id), own.skill?.metres.allSatisfy { $0.parts.allSatisfy { $0 == 720 } } == true ? tempo * 2 / 3 : tempo, begun { Rhythm.place($0, starts) })
+                case "progression":
+                    // "I-V-vi-IV:close:symbols:held": the same in another pattern, or with numerals only, has a tempo of its own.
+                    guard parts.count == 4, parts[3] == "held", parts[2] != "numerals" else { continue }
+                    name = Course.id(harmony: "\(parts[0]):\(parts[1])")
+                    (places, isClean) = (begun { Harmony.place(name.replacingOccurrences(of: "harmony/", with: ""), $0, rounds: settings.harmony.rounds) }, 200 * share >= Double(settings.practiceLow + settings.practiceHigh))
                 default: continue
                 }
                 let day = calendar.dateComponents([.day], from: first, to: Date(timeIntervalSince1970: own.at).ofPractice).day ?? 0
-                guard day > today - 28, day <= today else { continue }
-                // [tick, key, staff, 2 for right…], and [tick, key, staff] of a key that was not asked for.
-                let places = notes.filter { $0.count > 3 && (0...1).contains($0[3]) }.map { [$0[0] / tick, $0[2]] } + (own.wrong ?? []).filter { $0.count > 2 }.map { [$0[0] / tick, $0[2]] }
-                var turns = out["\(name):\(key)"] ?? [], met: Set<[Int]> = []
+                guard day <= today else { continue }
+                var turns = out["\(name):\(line)"] ?? [], met: Set<[Int]> = []
                 if turns.last?.day != day { turns.append(Turn(day: day)) }
-                if places.isEmpty, own.uneven?.isEmpty != false { turns[turns.count - 1].clean.append(speed) } else { turns[turns.count - 1].missed.append([speed] + places.filter { met.insert($0).inserted }.prefix(8).joined()) }
-                out["\(name):\(key)"] = turns
+                if isClean { turns[turns.count - 1].clean.append(speed) } else { turns[turns.count - 1].missed.append([speed] + (places ?? faults.map { [$0[0] / tick, $0[1]] }).filter { met.insert($0).inserted }.prefix(8).joined()) }
+                out["\(name):\(line)"] = turns
             }
         }
         return out
+    }
+}
+
+// MARK: Notes that are others each time
+
+/// Leaps, and four notes in every order: which notes come says nothing, but the same leap and the same step come again in all of them.
+extension Drill {
+    var isDrawn: Bool { form == .reach || form == .orders }
+    /// Added to a place where the record has it in the stead of a key.
+    static let marked = 100
+    /// From one group of four to the next.
+    static let seam = 60
+
+    /// Of each note of a hand the way to it: how many half steps the hand goes, from its middle to its middle; or from which of the five places under the hand to which, 34 for the third and
+    /// the fourth, there or back. Nothing for the first note, and where the hand rests.
+    func shapes(_ staff: Int, in key: MusicKey) -> [Int?] {
+        let line = hands(in: key)[staff]
+        if form == .orders {
+            return line.indices.map { index in
+                guard index > 0 else { return nil }
+                guard index % 4 > 0 else { return Self.seam }
+                let row = row(index / 4, of: line.count / 4), two = [row[index % 4 - 1], row[index % 4]].sorted()
+                return 10 * two[0] + two[1]
+            }
+        }
+        return Self.ways(line)
+    }
+    private static func ways(_ line: [[Tone]]) -> [Int?] {
+        var last: Double?
+        return line.map { tones in
+            guard !tones.isEmpty else { return nil }
+            let middle = Double(tones[0].key + tones.last!.key) / 2
+            defer { last = middle }
+            return last.map { Int(abs(middle - $0).rounded()) }
+        }
+    }
+    func shape(at tick: Int, _ staff: Int, in key: MusicKey) -> Int? {
+        let all = shapes(staff, in: key)
+        return origin(at: tick, staff, in: key).flatMap { all.indices.contains($0) ? all[$0] : nil }
+    }
+    /// The names under which a try of it stands in the record: each step of four notes has its own, since not all of them come in every order.
+    func marks(in key: MusicKey) -> [Int] {
+        guard form == .orders else { return [Self.marked] }
+        let all = shapes(hands == 1 ? 1 : 0, in: key)
+        return Set((cut.map { Array(all[$0.clamped(to: all.indices)].dropFirst()) } ?? all).compactMap { $0 }).sorted().map { Self.marked + $0 }
+    }
+    static let everyMark = [12, 13, 14, 15, 23, 24, 25, 34, 35, 45, seam].map { marked + $0 }
+
+    /// How often each place comes by chance: of leaps counted in twenty times, of four notes at most one step of four.
+    func odds(in key: MusicKey) -> Wall.Odds {
+        guard form == .reach else { return .init { _ in 0.25 } }
+        return .init(near: 1) { place in
+            var own = self
+            let all = (0..<20).flatMap { seed in own.seed = seed; return own.hands(in: key).flatMap { Self.ways($0).compactMap { $0 } } }
+            return Double(all.filter { abs($0 - place) < 2 }.count) / Double(max(1, all.count))
+        }
+    }
+
+    /// What is drawn for a trial.
+    struct Drawn: Codable, Equatable { var seed = 0, order = 0, four = [1, 2, 3, 4] }
+    /// Notes for a trial of this place: it comes in some of them, and in the others not. Four notes have another order in each group.
+    func drawn(for place: Int, _ hand: Int, in key: MusicKey) -> Drawn {
+        let near = form == .reach ? 1 : 0, all = form == .reach ? (0..<60).map { Drawn(seed: $0) } : (source.isChord ? [[1, 2, 3, 4]] : [[1, 2, 3, 4], [1, 2, 3, 5]]).flatMap { four in (0..<24).map { Drawn(order: $0, four: four) } }
+        func share(_ own: Drawn) -> Double {
+            let shapes = with(own).shapes(hand == 1 ? 1 : 0, in: key), size = form == .reach ? 1 : 4, groups = stride(from: 0, to: form == .reach ? shapes.count : shapes.count / 2, by: size).map { shapes[$0..<min(shapes.count, $0 + size)].compactMap { $0 } }.filter { !$0.isEmpty }
+            return Double(groups.filter { $0.contains { abs($0 - place) <= near } }.count) / Double(max(1, groups.count))
+        }
+        return all.map { ($0, abs(share($0) - 0.4)) }.min { $0.1 < $1.1 }!.0
+    }
+    func with(_ drawn: Drawn) -> Drill {
+        var own = self
+        if form == .reach { own.seed = drawn.seed } else { (own.order, own.four, own.isMixed) = (drawn.order, drawn.four, true) }
+        return own
     }
 }
 

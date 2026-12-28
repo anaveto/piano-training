@@ -343,8 +343,8 @@ final class Course {
         // Something of today that went a little wrong has to be there.
         if subject == .mistakes, item == Finding.own { return OwnPlaying.shared.next(besides: seen) == nil }
         guard isDaily(item), !isPlacing else { return false }
-        // A rhythm or a fingering that is stuck rests for some days.
-        if let id = pushed(item), let due = Speeds.shared.records[id]?.due, due > today() { return true }
+        // A rhythm or a fingering that is stuck rests for some days, a progression after two changes at its wall.
+        if let id = pushed(item) ?? (subject == .harmony ? Self.id(harmony: group(item)) : nil), let due = Speeds.shared.records[id]?.due, due > today() { return true }
         if subject == .performing, let step = Performing.Step(rawValue: item), isThere?(step, settings.performing) == false { return true }
         return day.done.contains(item) || day.tries[item] ?? 0 >= settings.tries
     }
@@ -983,6 +983,18 @@ extension Course {
         }
     }
 
+    /// How fast this player's scales and pieces go by now, as Scales and exercises and Learn a piece found it: Fingering asks for no more than that.
+    func fastness() -> Fingering.Speed {
+        let folder = file.deletingLastPathComponent().appending(path: Subject.technique.rawValue + ".json"), speeds = Speeds.shared
+        let levels = (try? Data(contentsOf: folder)).flatMap { try? JSONDecoder().decode(Saved.self, from: $0) }?.levels ?? [:]
+        // "3f2a91bc/1:7": one that was begun yesterday says how it begins, not how fast it goes.
+        let played = Dictionary(grouping: speeds.last.filter { !$0.key.contains("~") }) { String($0.key.prefix { $0 != ":" }) }.compactMap { id, own -> Double? in
+            guard let record = speeds.records[id], record.isDone || record.count ?? 0 > 2, let (piece, excerpt, _) = Pieces.shared.find(id + ":heart"), let tempo = own.map(\.value.tempo).max() else { return nil }
+            return Double(tempo) * Fingering.density(piece.sheet.excerpt(excerpt.bars))
+        }
+        return .init(patterns: levels.filter { Drill($0.key) != nil }, passages: played, found: Fingering.Shelf.shared.all.values.compactMap(\.notes), first: Double(settings.technique.first))
+    }
+
     /// The key in which it is played, and the one in which it is heard. A tune that begins within five fingers comes in one more key after the other, by their use, and is heard where Playing by ear
     /// learned it, or in C. So is a whole tune, or in its own key; once it was built up it is played in another one each time, and its chords come in the key of its bass.
     func keys(shifted item: String, among keys: [MusicKey], _ deck: inout KeyDeck, isAutomatic: Bool) -> (key: MusicKey, heard: MusicKey)? {
@@ -1499,10 +1511,14 @@ extension Course {
         if let variation { return max(20, tempo(harmony: group) * (saved.levels?["~" + variation] ?? 0.85)) }
         let own = beat, others = (saved.levels ?? [:]).filter { !$0.key.hasPrefix("~") }.map { $1 / own.pace($0) }.sorted()
         if subject == .harmony, !isPlacing, isUnplayed(group) { return Double(min(own.first, own.most)) }
-        let tempo = saved.levels?[group] ?? own.pace(group) * (others.isEmpty ? Double(own.first) : 0.9 * others[others.count / 2])
-        // A style gets no faster than its songs are.
-        let style = subject == .harmony ? Harmony.style(group) : subject == .leads ? Style.named[group] : nil
-        return min(Double(max(own.first, min(own.most, style?.tempo.upperBound ?? own.most))), max(20, tempo))
+        let tempo = saved.levels?[group] ?? own.pace(group) * (others.isEmpty ? Double(own.first) : 0.9 * others[others.count / 2]), limit = limit(harmony: group)
+        // At a wall it goes no faster than it is clean.
+        return min(Double(subject == .harmony ? Speeds.shared.stops[Self.id(harmony: group)]?.most(limit, settings.wall) ?? limit : limit), max(20, tempo))
+    }
+    /// The fastest at which it comes. A style gets no faster than its songs are.
+    func limit(harmony group: String) -> Int {
+        let own = beat, style = subject == .harmony ? Harmony.style(group) : subject == .leads ? Style.named[group] : nil
+        return max(own.first, min(own.most, style?.tempo.upperBound ?? own.most))
     }
 
     /// Counts a progression, whose tempo changes as the speed in Technique does. The last steps to being known need the tempo of the very start.
@@ -1541,7 +1557,7 @@ extension Course {
     }
 
     /// How far a share is off the middle of the band: 1 at its ends, 3 at the most.
-    private func off(_ share: Double) -> Double {
+    func off(_ share: Double) -> Double {
         max(-3, min(3, (share - middle) / max(0.01, (aim.upperBound - aim.lowerBound) / 2)))
     }
 

@@ -59,7 +59,7 @@ struct SetUpPage<Rows: View, More: View>: View {
             case .others: OthersPage(player, statistics, course, settings, waiting: waiting)
             // Where a tempo is raised a wall in it can be looked at.
             case .fingers: Walls(player, statistics, course, settings, waiting: waiting) { waits, ask in FingerPage(player, statistics, course, settings, waiting: waits, ask: ask) }
-            case .technique, .passages: Walls(player, statistics, course, settings, waiting: waiting) { waits, ask in SightReadingView(player, statistics, course, settings, waiting: waits, ask: ask) }
+            case .technique, .passages, .rhythm, .harmony: Walls(player, statistics, course, settings, waiting: waiting) { waits, ask in SightReadingView(player, statistics, course, settings, waiting: waits, ask: ask) }
             default: SightReadingView(player, statistics, course, settings, waiting: waiting)
             }
         }

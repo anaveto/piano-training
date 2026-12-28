@@ -87,6 +87,88 @@ func full(_ line: Fingering.Line, _ own: Fingering.Numbers) -> Fingering.Numbers
     }
     expect("a slip is corrected by a tap on the note: \(share(right, bare.count))", right == bare.count)
 
+    // MARK: How fast it has to go
+    // Three players by their scales, chords and pieces, one of whom nothing is known, and the player of whom only Fingering knows something.
+    let players: [(name: String, speed: Fingering.Speed)] = [("who begins", .init(first: 120)), ("slow", .init(patterns: ["major:run": 74, "minor:run": 70, "major:solid": 20, "major:octaves": 27])), ("middle", .init(patterns: ["major:run": 200, "major:solid": 70], passages: [170, 190, 180])),
+                                                               ("fast", .init(patterns: ["major:run": 480, "major:solid": 190], passages: [420])), ("known by five passages only", .init(found: [90, 100, 110, 80, 100]))]
+    var before = 0.0, unlike = 0
+    for (name, speed) in players {
+        var hand = own
+        hand.speed = speed
+        let goals = all.map { (Double(hand.tempo($0)), $0) }, notes = goals.map { $0 * $1.density }.sorted()
+        // Rounded, at least one more than the slowest tempo there is, and never faster than the settings say.
+        unlike += goals.filter { goal, line in goal != max(Double(Climb.slowest + 1), min(Double(own.most), (speed.notes(line.stage) * Double(own.share) / 100 / max(0.5, line.density)).rounded())) }.count
+        print("     \(name): scales go at \(Int(speed.notes(.five))) notes a minute, chords at \(Int(speed.notes(.chords))), octaves at \(Int(speed.notes(.octaves))); a passage is done at \(Int(notes[notes.count / 10])), \(Int(notes[notes.count / 2])), \(Int(notes[notes.count * 9 / 10])) notes a minute (10, 50, 90 of 100), \(Int(goals.map(\.0).sorted()[goals.count / 2])) quarter notes")
+        if ["slow", "middle", "fast"].contains(name) { if speed.notes(.five) <= before { unlike += 1 }; before = speed.notes(.five) }
+    }
+    expect("the goal of \(all.count) passages is \(own.share) % of what \(players.count) players play by now", unlike == 0, "\(unlike) are not")
+    var fingersOf = own; fingersOf.speed = players[3].speed
+    expect("the app's own fingers do not change with the player's speed", some.prefix(150).allSatisfy { fingersOf.solve($0) == own.solve($0) })
+    // As the course finds it: the levels of Scales and exercises in its file, a passage of a piece with some turns, and what was found here.
+    let place = root.appending(path: "speed"), scales = Course(.technique, Settings(), place)
+    scales.today = { 100 }
+    _ = scales.next(); scales.flush()
+    var file = (try? JSONSerialization.jsonObject(with: Data(contentsOf: place.appending(path: "technique.json")))) as? [String: Any] ?? [:]
+    file["levels"] = ["major:run": 150.0, "major:solid": 40.0]
+    try? JSONSerialization.data(withJSONObject: file).write(to: place.appending(path: "technique.json"))
+    let read = Course(.fingers, Settings(), place).fastness()
+    expect("the course reads how fast the scales go", read.patterns == ["major:run": 150, "major:solid": 40] && read.passages.isEmpty, "\(read)")
+
+    // A record of the app, where one is given: only looked at.
+    if let record = ProcessInfo.processInfo.environment["RECORD"] {
+        var hand = own
+        hand.speed = Course(.fingers, Settings(), URL(fileURLWithPath: record)).fastness()
+        print("     the record that was given: \(Fingering.stagesThere.map { "\($0.rawValue) \(Int(hand.speed.notes($0) * Double(hand.share) / 100))" }.joined(separator: ", ")) notes a minute; quarter notes in the middle", Int(all.map { Double(hand.tempo($0)) }.sorted()[all.count / 2]))
+    }
+
+    // MARK: Which hand takes it
+    let pairs = all.filter { $0.hands.count == 2 && $0.hand == nil }
+    var moves = 0, refused = 0, faults: [String: Int] = [:], tens = 0
+    func fault(_ name: String) { faults[name, default: 0] += 1 }
+    func notes(_ line: Fingering.Line) -> [[Int]] { line.moments.joined().flatMap { moment in moment.keys.map { [moment.tick, $0] } }.sorted { ($0[0], $0[1]) < ($1[0], $1[1]) } }
+    for line in pairs.prefix(400) {
+        let hand = Int.random(in: 0...1), moment = Int.random(in: 0..<line.moments[hand].count), key = line.moments[hand][moment].keys.randomElement()!, tick = line.moments[hand][moment].tick
+        let there = line.moments[1 - hand].first { $0.tick == tick }?.keys ?? []
+        guard let next = line.moving(hand, moment, key) else { refused += 1; if there.count < 5, !there.contains(key) { fault("refused without a reason") }; continue }
+        moves += 1
+        if there.count > 4 { tens += 1 }
+        if notes(next) != notes(line) { fault("other notes") }
+        guard let new = next.moments[1 - hand].firstIndex(where: { $0.tick == tick }), next.moments[1 - hand][new].keys.contains(key), next.moments[hand].first(where: { $0.tick == tick })?.keys.contains(key) != true else { fault("in the wrong hand"); continue }
+        if next.moving(1 - hand, new, key)?.moments != line.moments { fault("not taken back") }
+        let way = own.solve(next)
+        if !next.hands.allSatisfy({ hand in zip(next.moments[hand], way[hand]).allSatisfy { $0.keys.count == $1.count && Set($1).count == $1.count } }) || told(next, way) != way.enumerated().map({ next.hands.contains($0.offset) ? $0.element : [] }) { fault("no finger for each key") }
+        // It is kept, read again, and judged by the hand that takes it.
+        guard let piece = try? Plate(line.sheet).engraving.piece else { fault("not engraved"); continue }
+        let settings = Settings(), shared = piece.divided(next.moved)
+        func play(_ wrong: Bool) -> Passage {
+            let passage = Passage(shared, settings, tempo: 60, extract: ("x", "Fingering", 1), strict: settings.strict)
+            passage.schedule(start: 10, tick: passage.pace)
+            var isDone = false
+            let presses = score(passage).map { press -> Press in
+                guard wrong, !isDone, press.key == key, abs(press.on - (10 + Double(tick) / 480)) < 0.001 else { return press }
+                isDone = true
+                return Press(key: shared.notes.contains { $0.key == key + 1 && $0.start == tick } ? key - 1 : key + 1, on: press.on, off: press.off)
+            }
+            perform(passage, presses); passage.score(at: passage.end + 1); passage.judge()
+            return passage
+        }
+        if !play(false).isClean { fault("not clean when all is right") }
+        let slip = play(true)
+        if slip.isClean || !slip.faulty.contains(where: { $0.tick == tick && $0.staff == 1 - hand }) { fault("a wrong key counts for the other hand") }
+    }
+    expect("a tap gives a note to the other hand: \(moves) of \(moves + refused), \(refused) stay because it would have more than five keys or one twice; told, judged and taken back by the new division", faults.isEmpty && tens == 0 && moves > 50, "\(faults)")
+    // A found one keeps it.
+    Fingering.Shelf.shared = .init(isKept: false)
+    var keeps = 0, asked = 0
+    for line in pairs.shuffled().prefix(60) where !line.source.hasPrefix("own/") {
+        guard let next = line.hands.lazy.compactMap({ line.moving($0, 0, line.moments[$0][0].keys[0]) }).first else { continue }
+        asked += 1
+        Fingering.Shelf.shared["\(line.stage.rawValue):1"] = .init(source: line.source, from: line.from, bars: line.sheet.bars.count, hand: nil, fingers: own.solve(next), tempo: 60, day: 1, moved: next.moved)
+        if let again = own.line(line.stage, 1, item: "\(line.stage.rawValue):1"), again.moved == next.moved, again.moments == next.moments { keeps += 1 }
+    }
+    Fingering.Shelf.shared = .init(isKept: false)
+    expect("a passage that was found comes again with its notes in the same hands: \(share(keeps, asked))", keeps == asked && asked > 10)
+
     // MARK: Fingers that nobody chose
     // Sensible ones: printed, the app's, those without stretching. Careless ones: any finger, always the same one, up and down the hand whatever the notes do.
     var sensible: [Double] = prints.prefix(400).map { own.doubt($0.0, $0.1) }, careless: [Double] = []
@@ -273,11 +355,19 @@ func full(_ line: Fingering.Line, _ own: Fingering.Numbers) -> Fingering.Numbers
     expect("the check-up begins where it stops being easy: \(share(exact, runs)), one stage beside it \(share(near, runs)); \(questions.min() ?? 0) to \(questions.max() ?? 0) passages", 10 * near >= 9 * runs)
     UserDefaults.standard.set(false, forKey: "checkUp")
 
+    // MARK: Numbers from a file
+    let numbers = root.appending(path: "some.fingering")
+    try! Data(#"{"vertical":{"chordStretch":1.6},"horizontal":{"shiftCost":2.4}}"#.utf8).write(to: numbers)
+    let fromFile = try! Fingers.Weights(numbers), plain = Fingers.Weights()
+    expect("a file with two numbers changes these two", fromFile.vertical.chordStretch == 1.6 && fromFile.horizontal.shiftCost == 2.4 && fromFile.vertical.chordStretchAdj == plain.vertical.chordStretchAdj && fromFile.horizontal.crossBase == plain.horizontal.crossBase && fromFile.likely == plain.likely)
+
     // MARK: An older version
     let older = try! JSONSerialization.data(withJSONObject: ["tempo": 72, "practiceBlock": 7, "chordRule": ["known": 5]]), merged = try! Settings(saved: older)
     expect("settings without Fingering are read: \(merged.fingering.items.count) items, all else kept", merged.tempo == 72 && merged.practiceBlock == 7 && merged.fingering == Fingering() && merged.wall == Wall.Rule() && merged.autoFingers)
-    var changed = Settings(); changed.fingering.goal = 300; changed.fingering.reach = [7, 8]; changed.wall.turns = 9
+    var changed = Settings(); changed.fingering.share = 70; changed.fingering.reach = [7, 8]; changed.wall.turns = 9
     expect("its settings are read again", try! Settings(saved: JSONEncoder().encode(changed)) == changed)
+    let earlier = try! JSONSerialization.data(withJSONObject: ["fingering": ["goal": 300, "count": 8], "wall": ["within": 21, "turns": 9]]), later = try! Settings(saved: earlier)
+    expect("numbers that are gone do not disturb the others", later.fingering.count == 8 && later.fingering.share == own.share && later.wall.turns == 9 && later.wall.rest == Wall.Rule().rest)
     let new = course(), items = new.path.count
     expect("a course without a file begins at the first stage: \(items) items", items == Fingering.stagesThere.count * Fingering().count && new.items(.known).isEmpty && new.next().hasPrefix(Fingering.stagesThere[0].rawValue))
     Settings().save()

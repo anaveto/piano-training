@@ -2221,6 +2221,19 @@ final class UITests: XCTestCase {
         app.buttons["Fingering"].tap()
         XCTAssertTrue(app.buttons["Start"].waitForExistence(timeout: 5))
         shot("before")
+        // The one look: the simulator has no camera, and nothing was seen before.
+        let look = app.buttons["Look once"]
+        for _ in 0..<4 where !look.exists || !look.isHittable { app.swipeUp() }
+        text("By calculation the camera")
+        shot("before, the camera")
+        look.tap()
+        let allow = XCUIApplication(bundleIdentifier: "com.apple.springboard").buttons["Allow"]
+        if allow.waitForExistence(timeout: 3) { allow.tap() }
+        print("CAMERA \(text("camera on its front", 10))")
+        text("The pictures stay on the iPad")
+        shot("camera")
+        app.buttons["Done"].tap()
+        text("By calculation the camera")
         app.buttons["Start"].tap()
         see(sign, 5)
         step("pedal")
@@ -2291,13 +2304,17 @@ final class UITests: XCTestCase {
     }
 
     /// "Where does it stop?" on the page of an exercise: the groups, the place, what to change there, both ways, and back to the exercises. The second group always goes wrong, and the old way.
-    func testWhereItStops() {
+    func testWhereItStops() { whereItStops("Scales and exercises", "Each group by itself") }
+    /// The same at a progression, whose groups are the changes from one chord to the next.
+    func testWhereAProgressionStops() { whereItStops("Progressions", "Each change of chords by itself") }
+
+    private func whereItStops(_ training: String, _ each: String) {
         app.terminate()
         app.launchArguments = ["-checkUp", "NO", "-settings", "<" + Data("{\"gap\":4,\"gapSame\":4}".utf8).map { String(format: "%02x", $0) }.joined() + ">"]
         app.launch()
         for name in ["leave", "add A"] { step(name) }
         see("Connected")
-        app.buttons["Scales and exercises"].tap()
+        app.buttons[training].tap()
         XCTAssertTrue(app.buttons["Start"].waitForExistence(timeout: 5))
         app.buttons["Start"].tap()
         see(sign, 5)
@@ -2307,7 +2324,7 @@ final class UITests: XCTestCase {
         sleep(3)
         shot("exercise")
         ask.tap()
-        text("Each group by itself")
+        text(each)
         text("Group 1 of")
         shot("group")
         text("alone.", 120)
@@ -2336,6 +2353,50 @@ final class UITests: XCTestCase {
         XCTAssertTrue(ask.waitForExistence(timeout: 30), "the exercises do not come back")
         sleep(3)
         shot("exercises again")
+    }
+
+    /// Fingering for both hands: a tap on a note gives it to the other hand, another tap takes it back, and the fingers are asked for as the notes lie then.
+    func testFingeringHands() {
+        app.terminate()
+        app.launchArguments = ["-checkUp", "NO", "-settings", "<" + Data("{\"autoFingers\":false,\"fingering\":{\"stages\":[\"both\"]}}".utf8).map { String(format: "%02x", $0) }.joined() + ">"]
+        app.launch()
+        for name in ["leave", "add A"] { step(name) }
+        see("Connected")
+        app.buttons["Fingering"].tap()
+        XCTAssertTrue(app.buttons["Start"].waitForExistence(timeout: 5))
+        app.buttons["Start"].tap()
+        see(sign, 5)
+        step("pedal")
+        text("A tap on a note gives it to the other hand.")
+        let page = app.descendants(matching: .any)["Passage"].firstMatch
+        XCTAssertTrue(page.waitForExistence(timeout: 10), "no music")
+        sleep(1)
+        shot("both hands")
+        func moved() -> Bool { (page.value as? String ?? "").contains("in the other hand") }
+        var hit = 0.0
+        for place in stride(from: 0.2, to: 0.95, by: 0.03) where !moved() { hit = place; page.coordinate(withNormalizedOffset: CGVector(dx: place, dy: 0.3)).tap(); usleep(400_000) }
+        XCTAssertTrue(moved(), "no note went to the other hand")
+        print("MOVED \(page.value as? String ?? "")")
+        shot("one in the other hand")
+        page.coordinate(withNormalizedOffset: CGVector(dx: hit, dy: 0.3)).tap()
+        sleep(1)
+        XCTAssertFalse(moved(), "it was not taken back")
+        page.coordinate(withNormalizedOffset: CGVector(dx: hit, dy: 0.3)).tap()
+        sleep(1)
+        XCTAssertTrue(moved())
+        app.buttons["Tell my fingers"].tap()
+        let done = app.buttons["That’s it"]
+        for number in 0..<2 {
+            text("which fingers were they?")
+            let end = Date.now + 60
+            while !done.isEnabled, .now < end { usleep(300_000) }
+            XCTAssertTrue(done.isEnabled, "the fingers were not taken")
+            shot("told \(number)")
+            done.tap()
+            sleep(1)
+        }
+        XCTAssertTrue(app.buttons.matching(NSPredicate(format: "label IN {'Play both ways', 'Play it at speed'}")).firstMatch.waitForExistence(timeout: 10), "no answer")
+        shot("answer")
     }
 
     /// Dynamics: in Technique one that is chosen, played as asked and then all the same; another one each time; and signs in Sight reading.

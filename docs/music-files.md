@@ -13,6 +13,7 @@ All files go to `PianoTraining/` before the app is built. The first lines of eac
 | `NAME.rhythms` | the real pieces of Rhythm | Rhythm has no real pieces |
 | `NAME.figures` | the real pieces of Scales and exercises | no real pieces come after the exercises |
 | `NAME.fingers` | the passages of Fingering | the home page has no Fingering |
+| `NAME.fingering` | numbers for the app's own fingers | the app takes the numbers that a free program had set by hand |
 | `Own.pieces`, `Studies.pieces` | ready scores in Learn a piece | these two shelves are missing |
 | `Whole.songs`, `Tunes.ideas` | Improvisation | it has no whole songs; the app makes up the ideas to copy |
 | `Repertoire.list` | the list of Repertoire | the home page has no Repertoire |

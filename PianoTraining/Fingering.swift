@@ -48,8 +48,10 @@ struct Fingering: Codable, Equatable {
     var stages: Set<Stage> = [.five]
     /// Passages of each stage, and how many of them have to be found before the next stage opens.
     var count = 6, opens = 3
-    /// Notes a minute at which a passage is done, and beats a minute at most.
-    var goal = 240, most = 100
+    /// Per cent of the speed at which this player's scales and pieces go by now: there a passage is done. And beats a minute at most.
+    var share = 90, most = 100
+    /// That speed; whoever leads through an exercise asks the course for it.
+    var speed = Speed()
     /// Two ways are compared at so many tempos: from this share of the goal, per cent, up to all of it.
     var rounds = 3, first = 50
     /// So many clean times more, and one way is the better one.
@@ -64,6 +66,35 @@ struct Fingering: Codable, Equatable {
     var look = 1.5, wait = 8.0
     /// Right and left hand, in white keys: the widest that was held at once, and the narrowest that was too wide; 0 while nobody asked. An octave is 7.
     var reach = [0.0, 0.0], tooWide = [0.0, 0.0]
+
+    /// How fast this player plays by now, in notes a minute: by what was clean in all keys of a pattern in Scales and exercises, and by the passages of pieces that were at work for some turns.
+    struct Speed: Codable, Equatable {
+        var patterns: [String: Double] = [:], passages: [Double] = []
+        /// Without either: the passages of Fingering itself, and the speed at which Scales and exercises begins.
+        var found: [Double] = [], first = 120.0
+
+        init(patterns: [String: Double] = [:], passages: [Double] = [], found: [Double] = [], first: Double = 120) { (self.patterns, self.passages, self.found, self.first) = (patterns, passages, found, first) }
+        /// It is asked for anew each time, and is no setting.
+        init(from decoder: Decoder) throws { self.init() }
+        func encode(to encoder: Encoder) throws { _ = encoder.container(keyedBy: Key.self) }
+        private enum Key: CodingKey {}
+
+        /// The pattern that a stage goes like, where that is not a scale.
+        static func like(_ stage: Stage) -> String? { stage == .chords ? "major:solid" : stage == .octaves ? "major:octaves" : nil }
+        /// So much slower than a scale it goes.
+        static func ease(_ stage: Stage) -> Double { like(stage).map(Course.ease) ?? 1 }
+        private static func middle(_ own: [Double]) -> Double? { own.isEmpty ? nil : own.sorted()[own.count / 2] }
+
+        /// Between the scales and the pieces where both are known. Chords and octaves as the player's own go; without any as much slower than scales as elsewhere in the app.
+        func notes(_ stage: Stage) -> Double {
+            let plain = patterns.filter { Drill($0.key).map { $0.form != .reach } == true }, apart: Set<Drill.Family> = [.chords, .octaves, .double], own = Self.like(stage).flatMap { Drill($0)?.family }
+            let same = plain.filter { group, _ in Drill(group).map { own == nil ? !apart.contains($0.family) : $0.family == own } == true }
+            let scales = Self.middle((same.isEmpty ? plain : same).map { $1 / Course.ease($0) }), pieces = Self.middle(passages)
+            let speed = [scales, pieces].compactMap { $0 }
+            // Nobody knows yet: a little faster than what was clean.
+            return Self.ease(stage) * (speed.isEmpty ? max(first, 1.25 * (Self.middle(found) ?? 0)) : speed.reduce(0, +) / Double(speed.count))
+        }
+    }
 
     // MARK: What there is
 
@@ -93,20 +124,56 @@ struct Fingering: Codable, Equatable {
         let moments: [[Moment]]
         /// The fingers that stand in the printed score.
         var printed: Numbers
+        /// The notes that the player gave to the other hand. They stay where they stand.
+        let moved: [Moved]
+        private let text: String
 
-        init(_ sheet: Sheet, _ stage: Stage, item: String? = nil, source: String, from: Int = 0, title: String, level: Double, hand: Int?, printed: String = "") {
+        init(_ sheet: Sheet, _ stage: Stage, item: String? = nil, source: String, from: Int = 0, title: String, level: Double, hand: Int?, printed: String = "", moved: [Moved] = []) {
             let own = hand.map(sheet.alone) ?? sheet, moments = [0, 1].map { own.moments(staff: $0) }
-            (self.item, self.stage, self.source, self.from, self.title, self.level, self.sheet, self.hand, self.moments) = (item, stage, source, from, title, level, own, hand, moments)
-            self.printed = Fingering.numbers(printed, moments)
+            (self.item, self.stage, self.source, self.from, self.title, self.level, self.sheet, self.hand, self.moved, text) = (item, stage, source, from, title, level, own, hand, moved, printed)
+            (self.moments, self.printed) = Fingering.divided(moments, Fingering.numbers(printed, moments), moved)
+        }
+        func with(_ moved: [Moved]) -> Line { Line(sheet, stage, item: item, source: source, from: from, title: title, level: level, hand: hand, printed: text, moved: moved) }
+
+        /// The same with one more note in the other hand, or with that one back in its own. Nothing where a hand would have more than five keys at once, or one of them twice.
+        func moving(_ hand: Int, _ moment: Int, _ key: Int) -> Line? {
+            guard self.hand == nil, moments[hand].indices.contains(moment), let place = moments[hand][moment].keys.firstIndex(of: key) else { return nil }
+            let own = moments[hand][moment], back = moved.firstIndex { $0.staff == 1 - hand && $0.tick == own.tick && $0.key == key }
+            var next = moved
+            if let back { next.remove(at: back) } else { next.append(.init(staff: hand, key: key, tick: own.tick, end: own.ends[place])) }
+            let out = with(next)
+            return out.moments.joined().allSatisfy { $0.keys.count < 6 && Set($0.keys).count == $0.keys.count } ? out : nil
         }
 
         var hands: [Int] { [0, 1].filter { !moments[$0].isEmpty } }
         var sharps: Int { sheet.sharps(at: 0) }
-        /// The most strikes of one hand in a quarter.
-        var density: Double {
-            let time = sheet.time(at: 0)
-            return Double(sheet.density) * (Piece.isCompound(time.beats, time.unit) ? 480 / (3 * 1920 / Double(time.unit)) : 1)
+        var density: Double { Fingering.density(sheet) }
+    }
+    /// The most strikes of one hand in a quarter.
+    static func density(_ sheet: Sheet) -> Double {
+        let time = sheet.time(at: 0)
+        return Double(sheet.density) * (Piece.isCompound(time.beats, time.unit) ? 480 / (3 * 1920 / Double(time.unit)) : 1)
+    }
+
+    /// A note that the other hand takes; `staff`: the one on which it stands.
+    struct Moved: Codable, Hashable {
+        let staff: Int, key: Int, tick: Int, end: Int
+        func holds(_ note: Piece.Note) -> Bool { note.staff == staff && note.key == key && (tick..<max(tick + 1, end)).contains(note.start) }
+    }
+    /// What each hand strikes when some notes went to the other one. A printed finger was meant for the hand that had the note.
+    private static func divided(_ moments: [[Moment]], _ numbers: Numbers, _ moved: [Moved]) -> ([[Moment]], Numbers) {
+        guard !moved.isEmpty else { return (moments, numbers) }
+        var hands: [[Int: [(key: Int, end: Int, voice: Int, finger: Int)]]] = [[:], [:]]
+        for hand in 0...1 {
+            for (place, moment) in moments[hand].enumerated() {
+                for (index, key) in moment.keys.enumerated() {
+                    let goes = moved.contains { $0.staff == hand && $0.tick == moment.tick && $0.key == key }
+                    hands[goes ? 1 - hand : hand][moment.tick, default: []].append((key, moment.ends[index], moment.voices[index], goes ? 0 : numbers[hand][place][index]))
+                }
+            }
         }
+        let all = hands.map { own in own.sorted { $0.key < $1.key }.map { (tick: $0.key, notes: $0.value.sorted { $0.key < $1.key }) } }
+        return (all.map { $0.map { .init(tick: $0.tick, keys: $0.notes.map(\.key), ends: $0.notes.map(\.end), voices: $0.notes.map(\.voice)) } }, all.map { $0.map { $0.notes.map(\.finger) } })
     }
 
     /// "1230|5" to numbers for each key: right hand, left hand. Nothing where they do not fit.
@@ -121,7 +188,7 @@ struct Fingering: Codable, Equatable {
     static func text(_ numbers: Numbers) -> String { numbers.map { $0.joined().map(String.init).joined() }.joined(separator: "|") }
 
     /// Quarter notes a minute at which the passage is done.
-    func tempo(_ line: Line) -> Int { max(30, min(most, Int((Double(goal) / max(0.5, line.density)).rounded()))) }
+    func tempo(_ line: Line) -> Int { max(Climb.slowest + 1, min(most, Int((speed.notes(line.stage) * Double(share) / 100 / max(0.5, line.density)).rounded()))) }
     /// The tempos at which two ways are compared.
     func tempos(_ line: Line) -> [Int] {
         let goal = Double(tempo(line)), least = Double(min(100, max(10, first))) / 100
@@ -166,9 +233,12 @@ struct Fingering: Codable, Equatable {
 
     // MARK: Ways
 
+    /// Seconds of a tick when the music is played as it is meant: fingers are chosen for that, however slowly it goes now.
+    private func pace(_ line: Line) -> Double { 60 / min(100, max(30, 240 / max(0.5, line.density))) / 480 }
+
     /// The app's own way, or the one that does not stretch.
     func solve(_ line: Line, isLoose: Bool = false) -> Numbers {
-        let seconds = 60 / Double(tempo(line)) / 480
+        let seconds = pace(line)
         return [0, 1].map { hand in
             let strikes = Self.strikes(line.moments[hand], hand, seconds: seconds, bar: line.sheet.ticks(of: 0)), fingers = Fingers.solve(strikes, self.hand(hand, isLoose: isLoose))
             var id = -1
@@ -184,7 +254,7 @@ struct Fingering: Codable, Equatable {
     /// How much less likely a way is than the app's own, a note on the average, as the network sees it: above `careless` it looks as if the fingers were not chosen.
     func doubt(_ line: Line, _ told: Numbers) -> Double {
         guard let model = Fingers.Model.shared else { return 0 }
-        let own = solve(line), seconds = 60 / Double(tempo(line)) / 480
+        let own = solve(line), seconds = pace(line)
         return line.hands.map { hand -> Double in
             let chain = model.chain(Self.strikes(line.moments[hand], hand, seconds: seconds, bar: line.sheet.ticks(of: 0)))
             func score(_ numbers: [[Int]]) -> Double { model.score(chain, Dictionary(uniqueKeysWithValues: numbers.joined().enumerated().map { ($0.offset, max(1, $0.element)) })) }

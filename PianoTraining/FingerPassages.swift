@@ -14,6 +14,10 @@ extension Fingering {
         /// The player's own way won, or was as good.
         var isOwn = true
         var sheet: Sheet?, title: String?
+        /// Notes a minute at which it was clean, as fast as a scale would go then.
+        var notes: Double?
+        /// What the player gave to the other hand.
+        var moved: [Moved]?
     }
 
     /// All of them, by the item of the course. The checks set one that is not kept.
@@ -67,7 +71,7 @@ extension Fingering {
             }
         }
         // The library of another version may read it otherwise.
-        return line.flatMap { line in zip(line.moments, found.fingers).allSatisfy { $0.map(\.keys.count) == $1.map(\.count) } ? line : nil }
+        return line.map { line in found.moved.map(line.with) ?? line }.flatMap { line in zip(line.moments, found.fingers).allSatisfy { $0.map(\.keys.count) == $1.map(\.count) } ? line : nil }
     }
 
     /// Up to four bars of one of the user's own pieces, first those that go wrong.

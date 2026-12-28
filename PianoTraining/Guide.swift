@@ -623,10 +623,10 @@ extension Guide {
         Guide("Where a tempo stops", "Find the place, change something there, and let the piano decide.", [
             "Why it comes": "The exercise got no faster for some time, though all is clean below, and it went wrong at the same place. More of the same seldom helps then; doing something else there often does.",
             "1. Find the place": "Short groups, each by itself up to the first note of the next one, a little faster than your limit. Each has two tries. If one hand is enough to stop it, the app finds that out, too.",
-            "2. Change something": "One movement, or other fingers, for this kind of place. The drawing shows it at half the tempo. Begin without sound, then two notes, then the group.",
+            "2. Change something": "One movement, or other fingers, for this kind of place. The drawing shows it at half the tempo. Begin without sound, then two notes, then the group. In a rhythm it is another grouping, between two chords which keys stay down. Where no place is slower than the rest, one thing changes in all of it.",
             "3. Play both ways": "Yours and the new one, in turns, slowly, at your limit and faster. The new way stays only if it is clearly clean more often.",
             "4. The days after": "The place comes by itself for \(counted(rule.sure, "day")) or more, until it is clean faster than your limit. The whole exercise stays below the limit meanwhile, then it gets faster again.",
-            "If it does not help": "Something else comes, then a rest of \(counted(rule.rest, "day")). After that it is one for a teacher who watches.",
+            "If it does not help": "Something else comes, then it is left out for \(counted(rule.rest, "turn")): \(counted(rule.rest, "day")) if you play it every day, longer if you play less often. If the limit still stands, the next change comes, until each one that fits has had its turn. Then it comes once in \(counted(rule.turns, "turn")), and later the place is looked for anew.",
             "What the app knows": "It hears the result, not the movement. It names the place and what often helps there, never a cause.",
             "If it hurts": "Stop and rest."])
     }
@@ -654,6 +654,7 @@ extension Guide {
                 "What it is good for": "Keeping the beat, dividing it evenly, and playing two rhythms at once.",
                 "How hard": share + " You work on a weak rhythm until it is perfect.",
                 "In which order": "What music has most often comes first: quarters, eighths, rests, ties, dotted and syncopated notes, sixteenths, a ritardando, triplets; later 3 against 2, then what is rare. Each one on any key, then on simple notes (one note, five fingers, broken chords, a scale), then in real pieces, easy ones first.",
+                "When it gets no faster": stops(settings),
                 "The first time": new(.rhythm, settings),
                 "By hand": own])
         case .technique:
@@ -671,8 +672,9 @@ extension Guide {
                 "What it is good for": "A passage that is hard is often only fingered badly. Good fingers make it easier at once, and the same patterns come in every piece.",
                 "How it goes": "You find your own fingers, tell them to the app, and see another way. Where they differ you play both, slowly and then faster, and what goes better stays.",
                 "From easy to hard": "Five neighbouring keys first, then what easy music has most: an open hand, a key that comes again, a new place, thumb under. Then chords, held keys, octaves, both hands, and hard pieces, your own among them. In real pieces from the first day.",
+                "Where its fingers come from": "Printed numbers stand in the scores themselves. Where a score has none, the app looks for a way by itself, after the free program auto-fingering: a small network that learned from printed fingerings, and rules for reaching, crossing and moving" + (Fingers.Weights.isGiven ? ", some of them learned from the fingers of pianists" : ", set by hand") + ". No pianist has looked at these.",
                 "Small and large hands": "The app asks once how far each hand reaches, when a passage needs it, and then looks for fingers that fit your hand.",
-                "How fast": "A passage is done at \(settings.fingering.goal) notes a minute.",
+                "How fast": "A passage is done at \(settings.fingering.share)% of the speed at which your scales and pieces go by now, so it gets faster as you do. Chords and octaves go slower.",
                 "When it gets no faster": stops(settings),
                 "By hand": own])
         case .harmony:
@@ -680,6 +682,7 @@ extension Guide {
                 "What it is good for": "Knowing the progressions of songs, blues and jazz, and finding the shortest way from one chord to the next.",
                 "How hard": share,
                 "From easy to hard": "One chord, two chords, then whole progressions. First only the root, then the chord from its root up, then chords near each other, and chords without their root.",
+                "When it gets no faster": stops(settings),
                 "The first time": new(.harmony, settings),
                 "By hand": own])
         case .leads:

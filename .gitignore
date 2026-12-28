@@ -8,6 +8,7 @@
 *.rhythms
 *.figures
 *.fingers
+*.fingering
 *.duets
 # Made by tools/verovio/make.sh.
 /Verovio/

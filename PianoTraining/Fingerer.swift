@@ -72,7 +72,7 @@ final class Fingerer {
         self.settings = settings
         // What a hand reached since the page opened.
         let kept = Settings.load().fingering
-        (self.settings.fingering.reach, self.settings.fingering.tooWide) = (kept.reach, kept.tooWide)
+        (self.settings.fingering.reach, self.settings.fingering.tooWide, self.settings.fingering.speed) = (kept.reach, kept.tooWide, course.fastness())
         if phase == .stopped { log.notice("fingering starts\(waiting ? ", waits for the pedal" : "")") }
         if line == nil { choose() }
         isOn = !waiting
@@ -116,9 +116,11 @@ final class Fingerer {
     // MARK: What comes
 
     private func choose() {
+        // The goal grows with the player.
+        settings.fingering.speed = course.fastness()
         let own = settings.fingering, last = line?.source
         var line: Fingering.Line?
-        (told, telling, answer, takesLoose, walk, trial, climb, isShown, plate, item) = ([[], []], nil, nil, false, nil, nil, nil, false, nil, nil)
+        (told, telling, answer, takesLoose, walk, trial, climb, isShown, plate, item, refusal) = ([[], []], nil, nil, false, nil, nil, nil, false, nil, nil, nil)
         rounds.clear()
         if settings.autoFingers {
             let next = course.next(not: self.line?.item)
@@ -136,7 +138,8 @@ final class Fingerer {
         let sheet = line.sheet
         loading = Task { [weak self] in
             let plate = await Task.detached(priority: .userInitiated) { try? Plate(sheet) }.value
-            guard let self, self.line == line else { return }
+            // A note may have gone to the other hand meanwhile.
+            guard let self, self.line?.sheet == line.sheet else { return }
             if plate == nil { log.error("fingering not engraved: \(line.source, privacy: .public)") }
             self.plate = plate
         }
@@ -183,6 +186,18 @@ final class Fingerer {
     }
 
     // MARK: Finding and telling
+
+    /// A note may go to the other hand while its fingers are looked for, where both hands play.
+    var divides: Bool { phase == .find && line?.hand == nil && line?.hands.count == 2 || phase == .find && line?.moved.isEmpty == false }
+    /// Why a note stayed where it was.
+    private(set) var refusal: String?
+    func move(_ hand: Int, _ moment: Int, _ key: Int) {
+        guard divides, let line else { return }
+        guard let next = line.moving(hand, moment, key) else { return refusal = "The \(["left", "right"][hand]) hand would have more than five keys there, or this one twice." }
+        (self.line, refusal) = (next, nil)
+        rounds.clear()
+        log.notice("fingering note \(key) at \(line.moments[hand][moment].tick) goes to hand \(1 - hand); \(next.moved.count) in the other hand")
+    }
 
     /// The passage was tried: which fingers was it?
     func tell() {
@@ -290,7 +305,7 @@ final class Fingerer {
         let own = settings.fingering, wide = line.hands.flatMap { hand in line.moments[hand].filter { own.isTooWide($0, hand) }.map { (staff: hand, tick: $0.tick) } }
         var judged = settings
         (judged.options.rhythmOnly, judged.options.accompanied, judged.options.transposes, judged.options.hidesPlayed, judged.options.sings, judged.options.hands) = (false, false, false, false, false, 2)
-        let passage = Passage(plate.engraving.piece.rolled(wide), judged, tempo: tempo, hand: line.hand, item: line.item, extract: (line.source, Subject.fingers.title, line.level), strict: settings.strict)
+        let passage = Passage(plate.engraving.piece.divided(line.moved).rolled(wide), judged, tempo: tempo, hand: line.hand, item: line.item, extract: (line.source, Subject.fingers.title, line.level), strict: settings.strict)
         log.notice("fingering round tempo=\(self.tempo) way=\(self.trial?.next?.way ?? 0) hand=\(line.hand ?? 2)")
         // Time to read whose fingers come.
         passage.isWithheld = settings.asksVerdict(.fingers)
@@ -350,6 +365,7 @@ final class Fingerer {
         if climb.isOver {
             var found = Fingering.Shelf.shared[item]
             found?.tempo = max(climb.reached[0] ?? 0, Climb.slowest)
+            if let reached = climb.reached[0] { found?.notes = notes(line, reached) }
             Fingering.Shelf.shared[item] = found
             return said()
         }
@@ -372,11 +388,14 @@ final class Fingerer {
         if let item {
             let tempo = clean ?? max(Climb.slowest, settings.fingering.tempos(line)[0] * 3 / 4)
             Fingering.Shelf.shared[item] = .init(source: line.source, from: line.from, bars: line.sheet.bars.count, hand: line.hand, fingers: way, tempo: tempo, day: course.today(), isOwn: winner != 1,
-                                                 sheet: line.source.hasPrefix("own/") ? line.sheet : nil, title: line.source.hasPrefix("own/") ? line.title : nil)
+                                                 sheet: line.source.hasPrefix("own/") ? line.sheet : nil, title: line.source.hasPrefix("own/") ? line.title : nil, notes: clean.map { notes(line, $0) }, moved: line.moved.isEmpty ? nil : line.moved)
             course.found(item, tempo: tempo, goal: settings.fingering.tempo(line))
         }
         said()
     }
+
+    /// How fast a scale would go for whom this one is clean at a tempo.
+    private func notes(_ line: Fingering.Line, _ tempo: Int) -> Double { Double(tempo) * line.density / Fingering.Speed.ease(line.stage) }
 
     private func said() {
         phase = .said
@@ -493,6 +512,16 @@ extension Fingerer: Engine {
 }
 
 extension Piece {
+    /// The same, with these notes in the other hand: they stay on their staff.
+    func divided(_ moved: [Fingering.Moved]) -> Piece {
+        guard !moved.isEmpty else { return self }
+        let own = notes.map { note in
+            guard moved.contains(where: { $0.holds(note) }) else { return note }
+            return Note(key: note.key, start: note.start, end: note.end, staff: 1 - note.staff, voice: note.voice, touch: note.touch, row: note.row ?? note.staff, last: note.last)
+        }
+        return Piece(exercise: exercise, key: key, beats: beats, unit: unit, upbeat: upbeat, ticks: ticks, notes: own, lines: lines, signs: signs, sung: sung, swings: swings, extras: extras, counted: counted)
+    }
+
     /// The same, with these moments of a hand rolled: their notes may come one after the other.
     func rolled(_ moments: [(staff: Int, tick: Int)]) -> Piece {
         guard !moments.isEmpty else { return self }
