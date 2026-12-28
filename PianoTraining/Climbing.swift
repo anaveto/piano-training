@@ -73,7 +73,7 @@ extension Course {
     /// So many turns it takes until each key had one.
     private func rounds(_ exercise: Exercise) -> Int { subject == .technique && exercise.variation != "part" ? max(1, (exercise.keys.count + settings.technique.keysADay - 1) / max(1, settings.technique.keysADay)) : 1 }
 
-    private func isDone(_ exercise: Exercise) -> Bool {
+    func isDone(_ exercise: Exercise) -> Bool {
         guard let record = Speeds.shared.records[exercise.id] else { return false }
         return record.isDone || exercise.isOnce
     }
@@ -149,7 +149,7 @@ extension Course {
         guard let due = all.filter({ isDone($0) && isOpen($0) }).min(by: { Speeds.shared.records[$0.id]!.due < Speeds.shared.records[$1.id]!.due }) else { return new }
         // What is done comes back when nothing new is left, or when it has waited as long again as it should.
         let record = Speeds.shared.records[due.id]!
-        guard new == nil || today() - record.due > record.gap else { return new }
+        guard new == nil || today() - record.due > record.gap && Returning.shared.isOpen else { return new }
         guard Int.random(in: 0..<100) < settings.technique.varied else { return due }
         let variation = Drill.variation(due.group), own = Exercise(id: "\(due.group)~\(variation)", group: due.group, variation: variation, keys: due.keys, goal: goal(due.group, variation))
         return isOpen(own) ? own : due
@@ -251,7 +251,7 @@ extension Course {
     /// It was put away for today.
     func climbed(rhythm item: String, _ climb: Climb) {
         let rule = rule, speeds = Speeds.shared, id = Self.id(rhythm: item), goal = goal(rhythm: item)
-        speeds.settle(id, [0], goal: Int((0.99 * Double(goal)).rounded(.down)), days: settings.goalDays, gaps: (rule.days, rule.dayGrowth, rule.mostDays), stuck: (settings.stuckTurns, settings.stuckDays))
+        speeds.settle(id, [0], goal: Int((0.99 * Double(goal)).rounded(.down)), days: settings.goalDays, gaps: (rule.days, rule.dayGrowth), stuck: (settings.stuckTurns, settings.stuckDays))
         let tempo = speeds.last["\(id):0"]?.tempo ?? Climb.slowest, record = speeds.records[id]!
         reach(item, Double(tempo))
         keep(item, isKnown: record.isDone, steps: Int(Double(tempo) / Double(goal) * Double(needed)), due: record.due)
@@ -289,8 +289,9 @@ extension Course {
     /// An exercise was put away for today.
     func climbed(_ exercise: Exercise, _ climb: Climb) {
         let rule = rule, speeds = Speeds.shared, hidden = exercise.variation == "heart" ? self.hidden(exercise) : 1, isFirst = speeds.records[exercise.id] == nil, rounds = rounds(exercise)
+        Returning.shared.count(isBack: speeds.records[exercise.id]?.isDone == true)
         // By heart it is done when all of it is hidden.
-        speeds.settle(exercise.id, exercise.keys, goal: hidden < 1 ? .max : Int((0.99 * Double(exercise.goal)).rounded(.down)), days: exercise.variation == "part" ? 1 : (settings.goalDays - 1) * rounds + 1, enough: enough(exercise), gaps: (rule.days, rule.dayGrowth, rule.mostDays), stuck: (settings.stuckTurns, settings.stuckDays), rounds: rounds)
+        speeds.settle(exercise.id, exercise.keys, goal: hidden < 1 ? .max : Int((0.99 * Double(exercise.goal)).rounded(.down)), days: exercise.variation == "part" ? 1 : (settings.goalDays - 1) * rounds + 1, enough: enough(exercise), gaps: (rule.days, rule.dayGrowth), stuck: (settings.stuckTurns, settings.stuckDays), rounds: rounds)
         if enough(exercise) != nil {
             wentAhead = lead == exercise.group
             if isFirst, wentAhead { stride(from: exercise) }
@@ -338,7 +339,10 @@ extension Course {
     private func isPlain(_ group: String) -> Bool { Drill(group).map { [.run, .broken, .solid, .octaves, .turns].contains($0.form) } ?? false }
 
     /// An exercise that asked for a loudness; its speed says nothing about how fast it could be.
-    func played(loudness item: String) { count(of: item) }
+    func played(loudness item: String) {
+        Returning.shared.count(isBack: false)
+        count(of: item)
+    }
 
     // MARK: The order of the patterns
 
@@ -347,7 +351,7 @@ extension Course {
         "M:solid": 1611, "m:solid": 288, "major:five": 1500, "major:leaps": 1365, "major:thirds": 667, "harmonic:thirds": 115, "major:sixths": 244, "harmonic:sixths": 19, "major:run": 1006, "harmonic:run": 212, "chromatic:run": 28,
         "M:run": 644, "m:run": 350, "m7:run": 123, "7:run": 115, "maj7:run": 86, "dim:run": 82, "dim7:run": 33, "m7b5:run": 28, "aug:run": 11,
         "M:broken": 503, "m:broken": 258, "maj7:broken": 177, "m7:broken": 138, "7:broken": 90, "dim:broken": 75, "m7b5:broken": 26, "dim7:broken": 13, "aug:broken": 13,
-        "major:octaves": 401, "harmonic:octaves": 139, "major:brokenOctaves": 107, "harmonic:brokenOctaves": 51, "M:tremolo": 169, "m:tremolo": 66, "major:trills": 51,
+        "major:octaves": 401, "harmonic:octaves": 139, "major:brokenOctaves": 107, "harmonic:brokenOctaves": 51, "major:heldOctaves": 12, "harmonic:heldOctaves": 5, "M:tremolo": 169, "m:tremolo": 66, "major:trills": 51,
         "cadence:alberti": 90, "cadenceMinor:alberti": 28, "cadence:tenths": 22, "cadenceMinor:tenths": 16]
 
     /// Easy ones first, and what stands in much music before what stands in little: ten times as often is worth two levels.

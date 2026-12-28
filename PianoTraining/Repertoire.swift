@@ -31,7 +31,7 @@ enum Trained: String, Codable, CaseIterable, Identifiable {
         case .dynamics: ["t.loud"]
         case .voicing: ["t.form.sunk", "t.form.outer"]
         case .leaps: ["r.leap", "t.form.reach", "t.form.leaps", "t.form.stride"]
-        case .octaves: ["t.form.octaves", "t.form.brokenOctaves"]
+        case .octaves: ["t.form.octaves", "t.form.brokenOctaves", "t.form.heldOctaves"]
         case .chords: ["r.chords", "t.form.solid", "t.form.full"]
         case .doubleNotes: ["t.form.thirds", "t.form.fourths", "t.form.sixths"]
         case .runs: ["t.form.run", "r.sixteenths"]

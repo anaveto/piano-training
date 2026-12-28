@@ -324,6 +324,8 @@ struct PedalRows: View {
                     }
                     Button("A key of the piano…") { listen(act) }.disabled(midi.connected == nil)
                 }
+                // The app's own switch would stand there as grey rows that cannot be chosen.
+                .toggleStyle(.automatic)
             }
         }
         .padding(.vertical, 6)

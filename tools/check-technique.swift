@@ -1,7 +1,7 @@
 // Checks Technique: the fingers against the usual tables, then exercises of every kind, each in one key after another:
 // engraved with the keys that belong there, and played exactly, right all over.
 //   swiftc -O -swift-version 5 -I ../Verovio/include -L ../Verovio/macosx -o check-technique check-technique.swift(as main.swift) player.swift
-//   no-passages.swift ../PianoTraining/{Technique,Leaps,TechniqueForms,TechniqueNotation,SheetNotation,SheetEdit,SheetRepair,Engraver,Passage,OwnVerdict,Swing,Expression,Bank,Music,Evenness,Push,Kept,Day,Shade,ChordTypes,ChordOrder,Rhythm,Harmony,Voicing,Quiz,Theory,TheoryOrder,KeyOrder,Harmonising,Solo,Sheet,SheetSigns,Signs,SheetPlayed,Lead,Transposing,Finds}.swift; check-technique PART PARTS
+//   no-passages.swift ../PianoTraining/{Technique,Leaps,TechniqueForms,TechniqueNotation,SheetNotation,SheetEdit,SheetRepair,Engraver,Passage,OwnVerdict,Swing,Expression,Bank,Music,Evenness,Push,Kept,Day,Shade,ChordTypes,ChordOrder,Rhythm,Harmony,Voicing,Quiz,Theory,TheoryOrder,KeyOrder,Harmonising,Solo,Sheet,SheetSigns,Signs,SheetPlayed,Lead,Transposing,Finds,Ticks,NoteLog,Statistics,Scale,Accompaniment,Notices,OwnChords,Returning}.swift; check-technique PART PARTS
 // beside a folder `data`, see Engraver.swift.
 import Foundation
 import os
@@ -27,7 +27,8 @@ let log = Logger(OSLog.disabled)
         let drill = Drill(group)!, key = MusicKey(rawValue: key), own = drill.fingers(staff, drill.hands(in: key)[staff]).map { "\($0[0])" }.joined()
         say(own == usual, "\(drill.name) in \(key.name), \(staff == 0 ? "right" : "left") hand: \(own), usual \(usual)")
     }
-    for (group, staff, usual) in [("major:h1", 0, "1234543212345432"), ("major:h1", 1, "5432123454321234"), ("major:h2", 0, "1254343212543432"), ("major:p1235", 0, "12351235"), ("major:p1234", 1, "54325432"), ("M:full", 0, "123512451245"), ("M:full", 1, "542154215321")] {
+    for (group, staff, usual) in [("major:h1", 0, "1234543212345432"), ("major:h1", 1, "5432123454321234"), ("major:h2", 0, "1254343212543432"), ("major:p1235", 0, "12351235"), ("major:p1234", 1, "54325432"), ("M:full", 0, "123512451245"), ("M:full", 1, "542154215321"),
+                                   ("major:heldOctaves", 0, "12515151515151515125151515"), ("major:heldOctaves", 1, "52151515151515151521515151")] {
         let drill = Drill(group)!, own = drill.fingers(staff, drill.hands(in: MusicKey(rawValue: 7))[staff]).joined().prefix(usual.count).map(String.init).joined()
         say(own == usual, "\(drill.name) in C, \(staff == 0 ? "right" : "left") hand: \(own), usual \(usual)")
     }
@@ -90,8 +91,8 @@ let log = Logger(OSLog.disabled)
             let lines = drill.hands(in: key), lengths = drill.lengths(in: key), thumbs = drill.thumbs(in: key)
             for staff in 0...1 {
                 let written = Dictionary(grouping: piece.notes.filter { $0.staff == staff && $0.key > 0 }, by: \.start).sorted { $0.key < $1.key }
-                // The thumb's held note begins with the first one of each bar.
-                let every = Drill.starts(lengths[staff]), played = lines[staff].indices.filter { !lines[staff][$0].isEmpty }, starts = played.map { every[$0] }, asked = played.map { index in (lines[staff][index] + (every[index] % 1920 == 0 && every[index] / 1920 < thumbs[staff].count ? [thumbs[staff][every[index] / 1920]] : [])).map(\.key).sorted() }
+                // What is held begins with the first note of each bar; of octaves it is among the notes of that.
+                let every = Drill.starts(lengths[staff]), played = lines[staff].indices.filter { !lines[staff][$0].isEmpty }, starts = played.map { every[$0] }, asked = played.map { index in (lines[staff][index] + (form == .held && every[index] % 1920 == 0 && every[index] / 1920 < thumbs[staff].count ? [thumbs[staff][every[index] / 1920]] : [])).map(\.key).sorted() }
                 expect("the keys", written.map { $0.value.map(\.key).sorted() } == asked, "\(name) staff \(staff) \(written.map { $0.value.map(\.key).sorted() }.prefix(12)) \(asked.prefix(12))")
                 expect("the times", written.map(\.key) == starts, "\(name) staff \(staff) \(written.map(\.key).prefix(20)) \(starts.prefix(20))")
                 expect("no key twice at once", asked.allSatisfy { Set($0).count == $0.count }, name)
@@ -304,6 +305,47 @@ let log = Logger(OSLog.disabled)
     say(bad.isEmpty, "\(count) exercises with given fingers, wrong \(bad.count) \(bad.prefix(8))")
 }
 
+/// Octaves over held notes, in every key, for each hand and both, from slow to fast: a note inside them lasts the whole bar. Who holds it is right and
+/// clean, with octaves as short as a wrist makes them; let go in the middle of the bar it alone is yellow, and the exercise is not clean; left out it alone is red.
+@MainActor func heldOctaves() {
+    let engraver = Engraver(fonts: Bundle.main.url(forResource: "data", withExtension: nil)!)!
+    var bad: [String] = [], count = 0
+    for group in ["major:heldOctaves", "harmonic:heldOctaves"] { for key in Drill(group)!.keys { for hands in 0...2 { for figure in [1, 2, 4] {
+        var drill = Drill(group)!; (drill.hands, drill.figure) = (hands, figure)
+        drill = drill.fitted(in: key)
+        let name = "\(drill.title(in: key)), hands \(hands), \(figure) to a beat", piece = try! drill.piece(in: key, engraver, fingers: .all), last = piece.ticks - piece.bar
+        let notes = piece.notes.indices.filter { piece.notes[$0].key > 0 }, held = notes.filter { piece.notes[$0].start < last && piece.notes[$0].end - piece.notes[$0].start == piece.bar }
+        for staff in 0...1 where hands == 2 || hands == staff { for bar in stride(from: 0, through: last, by: piece.bar) {
+            let own = notes.map { piece.notes[$0] }.filter { $0.staff == staff && $0.start >= bar && $0.start < bar + piece.bar }, inner = own.filter { $0.end - $0.start == piece.bar }.map(\.key), moments = Dictionary(grouping: own.filter { $0.end - $0.start < piece.bar }, by: \.start)
+            if bar == last { if own.count != 3 || !moments.isEmpty { bad.append("\(name), staff \(staff): it ends with \(own.map(\.key))") }; continue }
+            if inner.count != 1 || moments.count != 4 * figure || !moments.values.allSatisfy({ $0.count == 2 && abs($0[0].key - $0[1].key) == 12 && inner.allSatisfy(($0.map(\.key).min()! + 1..<$0.map(\.key).max()!).contains) }) { bad.append("\(name), staff \(staff), bar \(bar / piece.bar + 1): \(inner) held, \(moments.count) octaves") }
+        } }
+        /// `octave`, `inner`: the part of its length for which each is held; an inner one is left out with nothing.
+        func play(_ tempo: Int, octave: Double = 1, inner: Double = 1) -> (marks: [Int], passage: Passage) {
+            let passage = Passage(piece, Settings(), tempo: tempo, hand: hands < 2 ? hands : nil, extract: (drill.id, "", 1), strict: Strict(), isByHand: true)
+            passage.schedule(start: 1000, tick: passage.pace)
+            let long = Set(held.map { [piece.notes[$0].key, piece.notes[$0].start] })
+            let presses = score(passage).compactMap { press -> Press? in
+                let start = Int(((press.on - 1000) / passage.pace).rounded()), isInner = long.contains([press.key, start])
+                return isInner && inner == 0 ? nil : Press(key: press.key, on: press.on, off: press.on + (press.off - press.on) * (isInner ? inner : start < last ? octave : 1))
+            }
+            // Without the notes that have no mark: the rests of a hand that does not play.
+            var marks = perform(passage, presses)
+            marks.remove(at: 3)
+            passage.judge()
+            return (marks, passage)
+        }
+        for tempo in [30, 45, 60, 90, 120] {
+            count += 1
+            for octave in [1, 0.6] { let own = play(tempo, octave: octave); if own.marks != [notes.count, 0, 0, 0] || !own.passage.isClean { bad.append("\(name) at \(tempo), octaves held \(octave): \(own.marks) of \(notes.count), \(own.passage.evenly?.problems ?? [])") } }
+            for part in [0.25, 0.5, 0.7] { let own = play(tempo, octave: 0.6, inner: part); if own.marks != [notes.count - held.count, held.count, 0, 0] || !held.allSatisfy({ own.passage.marks[$0] == .off }) || own.passage.isClean { bad.append("\(name) at \(tempo), let go after \(part): \(own.marks), \(held.count) held") } }
+            let without = play(tempo, inner: 0)
+            if without.marks != [notes.count - held.count, 0, held.count, 0] || !held.allSatisfy({ without.passage.marks[$0] == .wrong }) { bad.append("\(name) at \(tempo), without it: \(without.marks), \(held.count) held") }
+        }
+    } } } }
+    say(bad.isEmpty, "octaves over held notes, \(count) times in all keys at 30 to 120: wrong \(bad.count) \(bad.prefix(8))")
+}
+
 /// Over chord changes the pedal is asked for with each chord. Who changes it a moment after the new keys is right and clean in every key; too early, too
 /// late, held throughout, left out for one chord, or never used is not.
 @MainActor func pedal() {
@@ -394,7 +436,7 @@ let log = Logger(OSLog.disabled)
 
 /// What an exercise trains is found in it, so a passage like it leads there.
 @MainActor func found() {
-    for (group, repeats, name) in [("major:run", 1, "Scale run"), ("major:run", 4, "Repeated notes"), ("M:run", 1, "Arpeggio"), ("M:solid", 1, "Block chords"), ("major:octaves", 1, "Octaves"), ("major:brokenOctaves", 1, "Broken octaves"), ("chromatic:run", 1, "Chromatic run"),
+    for (group, repeats, name) in [("major:run", 1, "Scale run"), ("major:run", 4, "Repeated notes"), ("M:run", 1, "Arpeggio"), ("M:solid", 1, "Block chords"), ("major:octaves", 1, "Octaves"), ("major:brokenOctaves", 1, "Broken octaves"), ("major:heldOctaves", 1, "Octaves with held notes inside"), ("chromatic:run", 1, "Chromatic run"),
                                    ("major:thirds", 1, "Thirds in one hand"), ("major:sixths", 1, "Sixths in one hand"), ("major:trills", 1, "Trill"), ("major:doubleTrills", 1, "Trill in thirds"), ("M:tremolo", 1, "Tremolo"), ("major:leaps", 1, "Leaps"),
                                    ("cadence:alberti", 1, "Alberti bass"), ("cadence:tenths", 1, "Broken tenths")] {
         var drill = Drill(group)!; (drill.figure, drill.repeats, drill.octaves) = (group == "major:octaves" || group == "M:solid" ? 1 : 4, repeats, 2)
@@ -412,7 +454,7 @@ let log = Logger(OSLog.disabled)
 @MainActor func cuts() throws {
     let engraver = Engraver(fonts: Bundle.main.url(forResource: "data", withExtension: nil)!)!
     var count = 0, wrong: [String] = [], without: Set<String> = []
-    for group in ["major:run", "harmonic:run", "M:run", "7:run", "M:solid", "m:broken", "major:octaves", "major:brokenOctaves", "major:thirds", "major:sixths", "major:leaps", "major:h1", "M:tremolo", "major:trills", "major:held", "cadence:alberti"] {
+    for group in ["major:run", "harmonic:run", "M:run", "7:run", "M:solid", "m:broken", "major:octaves", "major:brokenOctaves", "major:thirds", "major:sixths", "major:leaps", "major:h1", "M:tremolo", "major:trills", "major:held", "major:heldOctaves", "cadence:alberti"] {
         for (key, speed) in [(0, 60.0), (3, 120), (7, 200), (12, 330), (14, 600)] {
             var drill = Drill(group, speed: speed, hand: key == 3 ? 0 : nil, variation: nil)
             let own = drill.keys[key], whole = drill.hands(in: own), lengths = drill.lengths(in: own)
@@ -452,6 +494,6 @@ let log = Logger(OSLog.disabled)
 MainActor.assumeIsolated {
     let part = Int(CommandLine.arguments[1])!, parts = Int(CommandLine.arguments[2])!
     if part == 0 { fingers(); evenness(); orders(); basses(); leaps(); loudness(); found(); try! cuts() }
-    if part == 0 || parts == 0 { voices(); pedal(); given() }
+    if part == 0 || parts == 0 { voices(); pedal(); given(); heldOctaves() }
     if parts > 0 { check(part, parts) }
 }

@@ -98,14 +98,17 @@ def words(sources, out):
             if not inside: continue
             # The same notes at the same places, or the bars have other numbers.
             if not all((a + n[0], n[2]) in heard for n in ns): wrong += 1; continue
+            # With the notes that begin after the word, up to the next one, and the bars that it has.
+            struck = {n[0] for n in ns}; until = [tick for tick, _ in inside[1:]] + [long]
+            inside = [[tick, kind, sum(tick < on < to for on in struck), next(b[1] and (to - tick) / b[1] for b in reversed(bars) if b[0] <= tick)] for (tick, kind), to in zip(inside, until)]
             rows[f"{x['w']['id']}:{x['bar']}-{x['bars']}"] = inside + [[long]]
     json.dump(rows, open(out, 'w')); print(len(rows), 'extracts with words for the tempo;', wrong, 'elsewhere in their piece')
 def change(row):
-    """What of Rhythm an extract with these words is for: "slower" and the like, or nothing; shorter than four beats no change is heard."""
+    """What of Rhythm an extract with these words is for: "slower" and the like, or nothing: a change is heard over four beats and two notes after the word, the first tempo over a whole bar and one note."""
     *own, (end,) = row; own = [w for w in own if w[1] != 'a tempo' or w is not own[0]]
     until = [w[0] for w in own[1:]] + [end]
-    if any(w[1] != 'a tempo' and to - w[0] < 1920 for w, to in zip(own, until)): return None, None
-    return CHANGES.get(tuple(w[1] for w in own)), own + [[end]]
+    if any(w[2] < 1 or w[3] < 1 if w[1] == 'a tempo' else w[2] < 2 or to - w[0] < 1920 for w, to in zip(own, until)): return None, None
+    return CHANGES.get(tuple(w[1] for w in own)), [w[:2] for w in own] + [[end]]
 def hash_(text): return sum(ord(c) * (i + 1) for i, c in enumerate(text))
 def make(files, out, order):
     read = [json.load(open(f)) for f in files]; tempi = {k: v for x in read if isinstance(x, dict) for k, v in x.items()}; rows = [r for x in read if isinstance(x, list) for r in x]; works = collections.defaultdict(set); usual = [r for r in rows if not r[12]]; all_ = {r[1] for r in usual}
@@ -124,13 +127,15 @@ def make(files, out, order):
     for r in rows:
         if twice[r[0]] > 1: continue
         inside = {k for h in r[4:6] for k, v in h.items() if v}
-        for k in inside:
+        # A metre that changes comes only where it is asked for.
+        changes = 'changing' in inside
+        for k in {'changing'} if changes else inside:
             least = 1 if k in ONCE else 2; bits = sum(1 << n for n in (0, 1) if r[4 + n].get(k, 0) >= least)
             if bits: found[k].append([r[0], r[3], bits, int(not r[6] and all(use[o] >= use[k] for o in inside)), r[7], r[8], r[10], [], r[1], r[2]])
         for k, n in r[6].items():
-            if n >= 2: found[k].append([r[0], r[3], 3, int(len(r[6]) == 1), r[7], r[8], r[10], [], r[1], r[2]])
+            if n >= 2 and not changes: found[k].append([r[0], r[3], 3, int(len(r[6]) == 1), r[7], r[8], r[10], [], r[1], r[2]])
         # Swung eighths and a tempo that changes are not judged together.
-        kind, change_ = change(tempi[r[0]]) if r[0] in tempi and not inside & {'swing', 'swingoff'} else (None, None)
+        kind, change_ = change(tempi[r[0]]) if r[0] in tempi and not changes and not inside & {'swing', 'swingoff'} else (None, None)
         if kind:
             for k in (kind, 'alone'): found[k].append([r[0], r[3], 3, int(not r[6] and r[8] <= 4), r[7], r[8], r[10], change_, r[1], r[2]])
     dice = random.Random(7); real = {}

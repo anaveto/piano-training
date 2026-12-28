@@ -1856,6 +1856,7 @@ final class UITests: XCTestCase {
             ("thirds", "major", "Thirds", #""figure":1,"loudness":"Right hand louder""#, "C major scale in thirds", ["100% right"]),
             ("trills", "major", "Trills", #""figure":4,"hands":0"#, "C major, trills", ["100% right"]),
             ("held", "major", "One note held", #""figure":2,"motion":"Contrary""#, "C major, one note held", ["100% right"]),
+            ("held octaves", "major", "Octaves with held notes inside", #""figure":2"#, "C major in octaves with held notes inside", ["100% right"]),
             ("swing", "major", "Scale or arpeggio", #""figure":2,"swing":67,"motion":"Left hand plays ii–V–I""#, "C major scale", ["100% right"]),
             ("alberti", "cadence", "Alberti bass", #""figure":4"#, "C major: I–IV–V7–I, alberti bass", ["100% right"]),
             ("walking", "blues", "Walking bass", #""figure":2"#, "C major: 12-bar blues, walking bass", []),
@@ -2687,6 +2688,14 @@ final class UITests: XCTestCase {
         app.staticTexts["C · 2 bars"].tap()
         XCTAssertTrue(line(1).waitForExistence(timeout: 10))
         shot("piece")
+        // Swing or even: as the score has it, and turned round by a tap.
+        let swing = app.buttons["Swing"], word = app.descendants(matching: .any).matching(NSPredicate(format: "label == 'Swing' AND elementType != %d", XCUIElement.ElementType.button.rawValue)).firstMatch
+        XCTAssertTrue(swing.isHittable && !swing.isSelected && !word.exists)
+        swing.tap()
+        XCTAssertTrue(word.waitForExistence(timeout: 10) && swing.isSelected)
+        shot("swing")
+        swing.tap()
+        XCTAssertTrue(word.waitForNonExistence(timeout: 10) && !swing.isSelected)
         app.buttons["Free tempo"].tap()
         app.buttons["Play"].tap()
         let report = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH '100% right · '")).firstMatch
@@ -3337,6 +3346,7 @@ final class UITests: XCTestCase {
         sleep(1)
         app.staticTexts["Autumn Leaves Jazz Piano"].firstMatch.tap()
         XCTAssertTrue(line(1).waitForExistence(timeout: 20))
+        XCTAssertTrue(app.buttons["Swing"].isHittable && app.buttons["Swing"].isSelected)
         shot("piece")
         choose(2)
         shot("first bar")

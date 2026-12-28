@@ -24,6 +24,8 @@ struct Tune: Decodable {
     struct Extract: Decodable { let time: [Int], sharps: Int, bars: [Bar], level: Double, number: Int?, swing: [[Int]]? }
 
     let id: String, title: String, by: String, year: String?, styles: [String], from: String, minor: Bool, extracts: [Extract]
+    /// It is played even and swung, as ballads are: both are right (tools/sight-reading/swing.py).
+    let either: Bool?
 
     var isSwung: Bool { extracts.contains { $0.swing?.contains { $0[1] > 0 } == true } }
     /// Two eighths are a beat of it.
@@ -34,6 +36,7 @@ struct Tune: Decodable {
         let swing = swings.map { $0 ? [[0, 8]] : [] } ?? own.swing ?? [], time = Sheet.Time(beats: own.time[0], unit: own.time[1])
         var plain = Sheet()
         (plain.title, plain.composer, plain.tempo, plain.isMinor) = (title, by, tempo, minor)
+        if either == true, swings == nil, swing.isEmpty, time.unit < 8 { plain.either = true }
         plain.bars = own.bars.enumerated().map { index, bar in
             let events = bar.n.map { n in
                 Sheet.Event(pitches: n[0] < 0 ? [] : [Sheet.Pitch(step: n[0], alter: n[1], isTied: n[6] == 1)], length: Sheet.Length(type: n[2], dots: n[3], actual: n[4], normal: n[5]))
@@ -71,6 +74,11 @@ final class LeadBook {
         return "\(tune.id)/\(tune.extracts[place].number ?? place + 1)"
     }
     func level(_ index: Int) -> Double { tunes[all[index].tune].extracts[all[index].extract].level }
+    /// How many of its chords are not among these, "0:m7", in the key with so many sharps.
+    func unread(_ index: Int, sharps: Int, _ reads: Set<String>) -> Int {
+        let tune = tunes[all[index].tune], key = sharps * 7 + (tune.minor ? 9 : 0) + 84
+        return Set(tune.extracts[all[index].extract].bars.flatMap(\.c).map { "\((key + $0.semitones) % 12):\($0.type.rawValue)" }).subtracting(reads).count
+    }
 
     /// The extracts that were played right: their tune in Lead sheets, a phrase of it by ear, or as they are written in Transposition.
     static var known: Set<String> { Set(UserDefaults.standard.stringArray(forKey: "knownTunes") ?? []) }
@@ -177,7 +185,7 @@ struct Leads: Codable, Equatable {
     var items: [String] {
         var all: [(level: Double, item: String)] = []
         for way in LeadWay.allCases where !chosen || ways.isEmpty || ways.contains(way) {
-            for sharps in chosen && !keys.isEmpty ? keys.sorted() : Array(-7...7) { all.append((way.level + 0.35 * MusicKey(rawValue: sharps + 7).place, "\(way.rawValue):\(sharps)")) }
+            for sharps in chosen && !keys.isEmpty ? keys.sorted() : Array(-7...7) { all.append((way.level + 0.35 * MusicKey.place(signs: sharps), "\(way.rawValue):\(sharps)")) }
         }
         return all.sorted { ($0.level, $0.item) < ($1.level, $1.item) }.map(\.item)
     }
@@ -206,6 +214,8 @@ struct Leads: Codable, Equatable {
 struct LeadExercise {
     let tune: Tune, way: LeadWay, key: MusicKey
     let sheet: Sheet
+    /// Even and swung eighths are both right.
+    var isEither: Bool { sheet.either == true }
     let symbols: [(tick: Int, name: String, form: String)], tensions: [(tick: Int, keys: Set<Int>)]
     /// What the app plays: the tune where the user accompanies it, and the bass where the voicing has none.
     let line: [(key: Int, start: Int, end: Int)], bass: [(key: Int, start: Int, end: Int)]

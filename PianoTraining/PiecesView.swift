@@ -420,15 +420,20 @@ struct PieceView: View {
     private func controls(_ piece: Work) -> some View {
         VStack(spacing: 10) {
             ViewThatFits(in: .horizontal) {
-                HStack(spacing: 28) { how(piece); what(piece) }
+                HStack(spacing: 28) { how(piece); what(piece); swing(piece) }
+                VStack(spacing: 10) {
+                    HStack(spacing: 28) { how(piece); swing(piece) }
+                    HStack(spacing: 28) { what(piece) }
+                }
                 VStack(spacing: 10) {
                     HStack(spacing: 28) { how(piece) }
                     HStack(spacing: 28) { what(piece) }
+                    swing(piece)
                 }
-                Flow(gap: 12) { how(piece); what(piece) }
+                Flow(gap: 12) { how(piece); what(piece); swing(piece) }
             }
             VStack(alignment: .leading, spacing: 4) {
-                ForEach([Words.free, .pushes], id: \.name) { Explanation(about: "\($0.name): \($0.about!)") }
+                ForEach([Words.free, .pushes] + (piece.canSwing ? [.swung] : []), id: \.name) { Explanation(about: "\($0.name): \($0.about!)") }
             }
         }
         .font(.title3)
@@ -445,6 +450,17 @@ struct PieceView: View {
         BareNumber("Tempo", nil, $settings.playing.tempo, 20...150, step: 5) { "\($0)% (\(shown(tempo).prefix { $0 != " " }))" }.opacity(settings.playing.isFree ? 0 : 1).disabled(settings.playing.isFree)
         // Only the whole piece has them.
         if piece.sheet.hasRepeats { Toggle("Repeats as printed", nil, isOn: $settings.playing.asPrinted).fixedSize().opacity(chosen == nil ? 1 : 0).disabled(chosen != nil) }
+    }
+
+    @ViewBuilder private func swing(_ piece: Work) -> some View {
+        if piece.canSwing {
+            Chip(title: Words.swung.name, on: piece.isSwung) {
+                var piece = piece
+                piece.turnSwing()
+                pieces.save(piece)
+            }
+            .frame(width: 84)
+        }
     }
 
     @ViewBuilder private func what(_ piece: Work) -> some View {
