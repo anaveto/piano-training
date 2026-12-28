@@ -130,7 +130,7 @@ struct AskedView: View {
             if trainer.question?.example == nil || trainer.question?.names.isEmpty == false { Text(names).font(.title2.bold()).lineLimit(1).minimumScaleFactor(0.4) }
             // While the player's own verdict is asked for, its room belongs to the notes.
             if !trainer.verdict.isOpen, trainer.course.subject != .theory || trainer.question?.tune != nil || trainer.question?.example != nil && trainer.question?.choices.isEmpty == false { again }
-            Prompt(prompt, trainer.incorrect ? false : trainer.phase == .shown ? true : nil, trainer.course, isAutomatic: settings[autoQuiz: trainer.course.subject], pass: trainer.pass)
+            Prompt(prompt, trainer.incorrect ? false : trainer.phase == .shown && !trainer.isPassed ? true : nil, isOpen: trainer.isOpen, pass: trainer.pass)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
@@ -149,7 +149,7 @@ struct AskedView: View {
     /// What the words and signs of the question mean: with what is new, and with the answer after a wrong one. In a check-up they are what is asked.
     private var explained: String? {
         let course = trainer.course
-        guard let question = trainer.question, trainer.isNamed || trainer.helps || trainer.incorrect && trainer.phase == .shown, !(settings[autoQuiz: course.subject] && course.isPlacing) else { return nil }
+        guard let question = trainer.question, trainer.isNamed || trainer.helps || (trainer.incorrect || trainer.isPassed) && trainer.phase == .shown, !(settings[autoQuiz: course.subject] && course.isPlacing) else { return nil }
         return Quiz.explained(question.item)
     }
 

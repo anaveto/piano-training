@@ -5371,6 +5371,8 @@ final class UITests: XCTestCase {
             app.buttons["Begin now"].tap()
             let button = app.buttons[questions.contains(own) ? "I don’t know" : "I can’t play this"]
             XCTAssertTrue(button.waitForExistence(timeout: 20), title)
+            // A question can be given up after the check-up, too: there the words above it tell.
+            let checks = questions.contains(own) ? app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Check-up, question'")).firstMatch : button
             sleep(3)
             shot("\(title) asked")
             button.tap()
@@ -5379,14 +5381,45 @@ final class UITests: XCTestCase {
             var taps = 1
             // Two or three kinds that are not known end it; Technique and Sight reading take some more.
             for _ in 0..<60 {
-                guard button.waitForExistence(timeout: 4) else { break }
-                if button.isHittable, button.isEnabled { button.tap(); taps += 1 }
+                guard checks.waitForExistence(timeout: questions.contains(own) ? 12 : 4) else { break }
+                if button.exists, button.isHittable, button.isEnabled { button.tap(); taps += 1 }
                 sleep(1)
             }
             print("TAPS \(title) \(taps)")
-            XCTAssertFalse(button.exists, "\(title): still a check-up after \(taps)")
+            XCTAssertFalse(checks.exists, "\(title): still a check-up after \(taps)")
             XCTAssertLessThan(taps, 25, title)
             shot("\(title) after it")
+        }
+    }
+
+    /// "I don't know" outside of a check-up: the answer stands there, nothing is called right, it is one miss, and the next question comes.
+    func testSkipQuestion() {
+        app.terminate()
+        // What is new is named first, and playing it is no answer yet: without that every question counts.
+        app.launchArguments = ["-checkUp", "NO", "-settings", "<" + Data("{\"showNew\":false,\"heard\":{\"showNew\":false},\"byEar\":{\"showNew\":false},\"waitForPedal\":true}".utf8).map { String(format: "%02x", $0) }.joined() + ">"]
+        app.launch()
+        step("leave")
+        step("silent")
+        step("add A")
+        see("Connected")
+        for title in ["Notes and chords by ear", "Playing by ear", "Chord notation", "Keys, intervals, analysis"] {
+            let button = app.buttons[title].firstMatch
+            for _ in 0..<4 where !button.isHittable { app.swipeUp(velocity: 500) }
+            enter(button)
+            let skip = app.buttons["I don’t know"].firstMatch
+            for number in 1...2 {
+                XCTAssertTrue(skip.waitForExistence(timeout: 40), "\(title), question \(number)")
+                if number == 1 { shot("\(title) asked") }
+                skip.tap()
+                let end = Date.now + 5
+                while score().count < 2 || score()[1] < number, .now < end { usleep(200_000) }
+                XCTAssertFalse(app.staticTexts["Correct"].exists || app.staticTexts["Incorrect"].exists, title)
+                if number == 1 { shot("\(title) given up") }
+                XCTAssertEqual(Array(score().prefix(2)), [0, number], title)
+                XCTAssertTrue(skip.waitForNonExistence(timeout: 10) || number > 1, title)
+            }
+            app.navigationBars.buttons.firstMatch.tap()
+            XCTAssertTrue(app.buttons["Automatic practice"].waitForExistence(timeout: 10), title)
         }
     }
 

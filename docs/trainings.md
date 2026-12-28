@@ -69,6 +69,8 @@ The app plays something, and the player plays it back, in every key. The first n
 
 Single notes and the other questions take turns. With "Automatic" off, one of the two is chosen.
 
+Here and in the three other trainings with questions, "I don't know" shows the answer at any time and brings the next question. It counts as a miss.
+
 ### Playing by ear
 
 The app plays a phrase of a tune, and the player plays it back, in every key, in 12 levels.

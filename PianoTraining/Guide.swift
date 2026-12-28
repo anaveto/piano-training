@@ -21,6 +21,7 @@ struct Guide: Equatable {
     private static let swing = "Of two eighths, or of two sixteenths where it says 16ths, play the first one longer: about 2 : 1 at slow tempos, closer to even at fast ones."
     private static let either = "This tune is played both ways, so both are right."
     private static let steady = "The tempo stays as you set it."
+    private static let skip = " “I don’t know” shows the answer and brings the next question. It counts as a miss."
     /// Of Technique: how many of the keys come on a day.
     private static func keys(_ settings: Settings) -> String {
         switch settings.technique.keysADay {
@@ -185,19 +186,19 @@ struct Guide: Equatable {
                 "What helps": "While it counts, look at signature, metre and the hardest bar. Keep your eyes ahead of your hands."])
         case .notes where Quiz.kind(item) == nil:
             return Guide(Subject.notes.title, "Listen, then play the same notes.", [
-                "What to do": "Listen, find the note on the piano, and play it in the same octave. Only your first answer counts, for the score at the top and for how soon the note comes again. The speaker button plays the question again.",
+                "What to do": "Listen, find the note on the piano, and play it in the same octave. Only your first answer counts, for the score at the top and for how soon the note comes again. The speaker button plays the question again." + skip,
                 "What helps": "Sing the note before you play it. New notes come one by one, among the ones you know.",
                 "From easy to hard": "One note at a time, then more octaves, then two or more notes in a row."])
         case .chords:
             return Guide("Chord notation", "Play the chord that the symbol names, in any octave.", [
-                "What to do": "All notes of the chord, in one hand or both, in any position. Only a letter after a slash, as in C/E, asks for that bass note.",
+                "What to do": "All notes of the chord, in one hand or both, in any position. Only a letter after a slash, as in C/E, asks for that bass note." + skip,
                 "Chord symbols": symbols + further,
                 "From easy to hard": "Major and minor chords first, then sevenths, then all others, the most frequent in music first.",
                 "Level": "Of the tunes whose symbols you can read: in four of five of them you know at least nine symbols of ten."])
         case .notes, .byEar, .theory:
             guard let kind = Quiz.kind(item) else { return nil }
             var own = Guide(kind.title, kind.task, [
-                "What to do": kind.help,
+                "What to do": kind.help + skip,
                 "What counts": kind == .side ? "Only the direction: any key above or below the first note, or the same key." : "The right notes" + ([.staff, .far, .clef].contains(kind) ? ", in the written octave." : (subject == .theory ? settings.theory : subject == .notes ? settings.heard : settings.byEar).exact ? ", in the right octave." : ", in any octave.") + (subject != .theory ? " The first try counts. The speaker button plays the question again." : "")])
             // What the very item means, unless that would be the answer.
             if facts.isOpen || !Quiz.isAnswer(item), let text = Quiz.explained(item, besides: facts.isOpen ? nil : facts.asked) { own.rows.insert(Row(head: Quiz.name(item) ?? kind.title, text: text), at: 0) }

@@ -231,16 +231,20 @@ final class Trainer {
         }))
     }
 
-    /// "I don't know", in a check-up: the answer stands there and sounds, and the next question comes.
+    /// It sounds or waits for its answer, which can be shown.
+    var isOpen: Bool { (phase == .answering || phase == .playing && isAsked) && !verdict.isOpen }
+
+    /// "I don't know": the answer stands there and sounds, and the next question comes. It counts as a miss.
     func pass() {
-        guard phase == .answering, course.isPlacing, !verdict.isOpen else { return }
-        if asked != nil {
-            course.pass(question.count > 1 ? "x\(question.count)" : "\(question[0])")
+        guard isOpen else { return }
+        if isNew { name(true) } else if asked != nil {
+            if course.isPlacing { course.pass(question.count > 1 ? "x\(question.count)" : "\(question[0])") } else { course.answer(question, question.map { _ in -1 }, seconds: 0) }
             score.add(false)
             statistics.add(.notes, question.map { ("\($0)", false) })
             statistics.notes.add(NoteLog.Answer(kind: "ear", notes: question, played: [], velocities: [], right: false, seconds: nil, automatic: settings.autoNotes))
         }
         (asked, played, phase, incorrect, isShifted) = (nil, [], .shown, false, false)
+        player.stop()
         run {
             self.sound()
             try await pause(self.times.end + self.settings.spacing)
@@ -269,9 +273,10 @@ final class Trainer {
         tail = []
         log.notice("question \(self.question, privacy: .public)\(self.isNew ? " new" : "", privacy: .public)")
         isAsked = true
+        asked = again?.isCounted == true ? nil : now
         sound()
         try await pause(times.lastStart)
-        asked = again?.isCounted == true ? nil : now
+        if asked != nil { asked = now }
         phase = .answering
     }
 
@@ -522,12 +527,15 @@ final class ChordTrainer {
         if isNew || newWriting != nil, settings.chordHelp { help = chord.notes } else if settings.chordShowAnswer { answer = chord.notes }
     }
 
-    /// "I don't know", in a check-up: the notes stand there and sound, and the next chord comes.
+    /// A chord waits for its answer, which can be shown.
+    var isOpen: Bool { isOn && chord != nil && answer.isEmpty && !verdict.isOpen }
+
+    /// "I don't know": the notes stand there and sound, and the next chord comes. It counts as a miss.
     func pass() {
-        guard isOn, course.isPlacing, answer.isEmpty, !verdict.isOpen, let chord, let item else { return }
+        guard isOpen, let chord, let item else { return }
         drop()
         if asked != nil {
-            course.pass(item)
+            if course.isPlacing { course.pass(item) } else { course.answer(chord: item, right: false, seconds: nil) }
             score.add(false)
             statistics.add(.chords, [(item, false)])
             statistics.notes.add(NoteLog.Answer(kind: "chord", chord: item, symbol: symbol, played: [], velocities: [], right: false, seconds: nil, automatic: settings.autoChords))

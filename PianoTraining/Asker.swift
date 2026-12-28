@@ -215,6 +215,8 @@ final class Asker {
     private(set) var incorrect = false
     /// The last wrong answer had the right notes, but another one as the lowest.
     private(set) var isTurned = false
+    /// The answer was asked for, and not given.
+    private(set) var isPassed = false
     /// The automatic mode brings it in: its name and its notes stand there, and playing it is no answer yet.
     private(set) var isNew = false
     /// A chord that is met for the first time, in a passage: playing its coloured notes is no answer yet, either.
@@ -514,19 +516,23 @@ final class Asker {
         }
     }
 
-    /// "I don't know", in a check-up: the answer stands there and sounds, and the next question comes.
+    /// It sounds or waits for its answer, which can be shown.
+    var isOpen: Bool { (phase == .answering || phase == .playing && question != nil && kept == nil) && !verdict.isOpen }
+
+    /// "I don't know": the answer stands there and sounds, and the next question comes. It counts as a miss.
     func pass() {
-        guard phase == .answering, course.isPlacing, !verdict.isOpen, let question else { return }
+        guard isOpen, let question else { return }
         drop()
-        if asked != nil {
+        player.stop()
+        if isNew || isMet { course.shown(question.item) } else if asked != nil {
             asked = nil
             score.add(false)
             statistics.add(course.subject, [(question.item, false)])
-            course.pass(question.item)
+            if course.isPlacing { course.pass(question.item) } else { course.answer(heard: question.item, right: false, seconds: 0) }
             statistics.notes.add(NoteLog.Answer(kind: course.subject == .theory ? "theory" : "byear", notes: question.notes, chord: question.item, symbol: "\(question.key.rawValue)", played: [], velocities: [],
                                                 right: false, seconds: nil, automatic: isAutomatic))
         }
-        (phase, incorrect, isTurned, done) = (.shown, false, false, question.answer.count)
+        (phase, incorrect, isTurned, isPassed, done) = (.shown, false, false, true, question.answer.count)
         next(playing: true)
     }
 
@@ -574,7 +580,7 @@ final class Asker {
         // A message holds the work: when it is gone the page starts it again. The other trainer has asked for one before it handed over.
         if given == nil, Notices.shared.gap() { return }
         let own = own, automatic = isAutomatic, isTheory = course.subject == .theory
-        (phase, incorrect, isTurned, isNew, helps, misses, asked) = (.playing, false, false, false, false, 0, nil)
+        (phase, incorrect, isTurned, isPassed, isNew, helps, misses, asked) = (.playing, false, false, false, false, false, 0, nil)
         var item = given ?? ""
         if given != nil {} else if automatic {
             item = isTapped ? course.next(not: question?.item, of: Self.isTapped) : course.next(not: question?.item)
@@ -620,13 +626,14 @@ final class Asker {
         let isOpen = isNamed || helps, given = question.given.map { $0.map(\.key) }, answer = question.answer.map { $0.map(\.key) }
         log.notice("on the page: \(question.asks ?? "no words", privacy: .public), \(question.signature) signs, notes \(isOpen ? answer : given, privacy: .public)\(isOpen ? ", the answer, as \(self.isNew ? "it is new" : "help")" : "", privacy: .public); the answer is \(answer, privacy: .public)\(isCounted ? ", counted already" : "", privacy: .public)")
         begin()
+        asked = isCounted ? nil : now
         // A passage with something new is heard before it is answered; the other questions of Theory are read.
         let item = course[question.item], isFirst = question.example != nil && settings[autoQuiz: .theory] && !course.isPlacing && item.stage == .learning && item.steps == 0
         if course.subject == .theory, !isFirst { say(question, 0) } else {
             sound()
             try await pause(question.last + 0.15)
         }
-        asked = isCounted ? nil : now
+        if asked != nil { asked = now }
         phase = .answering
     }
 

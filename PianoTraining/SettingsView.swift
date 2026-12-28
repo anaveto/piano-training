@@ -785,12 +785,12 @@ struct Waits: View {
     }
 }
 
-/// In a check-up nobody has to guess.
+/// In a check-up of what is played nobody has to guess.
 struct PassButton: View {
     let course: Course
     let action: () -> Void
 
     var body: some View {
-        if course.isPlacing { Button(course.subject.isPlayed ? "I can’t play this" : "I don’t know", action: action).buttonStyle(.tall).font(.title3) }
+        if course.isPlacing { Button("I can’t play this", action: action).buttonStyle(.tall).font(.title3) }
     }
 }

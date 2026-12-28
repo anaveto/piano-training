@@ -1426,6 +1426,61 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
     expect("without a keyboard nothing of what is played back comes\(others.isEmpty ? "" : ": \(others)")", others.isEmpty)
 }
 
+/// "I don't know", in each training with questions, by itself and by hand: while the question sounds, while it waits, after a wrong answer and after a pause. The answer stands there and is
+/// not called right, the next question comes, and it is one miss, for the score and for what the course knows.
+@MainActor func skipped() {
+    for (name, subject) in [("notes by ear", Subject.notes), ("intervals and chords by ear", .notes), ("playing by ear", .byEar), ("theory", .theory), ("chord notation", .chords)] {
+        for automatic in [true, false] {
+            var settings = Settings(), odd: [String] = []
+            (settings.autoNotes, settings.autoByEar, settings.autoTheory, settings.autoChords) = (automatic, automatic, automatic, automatic)
+            (settings.firstWait, settings.spacing, settings.duration, settings.chordSpacing, settings.chordDuration, settings.showNew, settings.chordHelp) = (0.05, 0.05, 0.05, 0.05, 0.05, false, false)
+            for own in [Subject.notes, .byEar, .theory] { (settings[quiz: own].spacing, settings[quiz: own].tempo, settings[quiz: own].showNew, settings[quiz: own].shows) = (0.05, 240, false, false) }
+            let isNotes = name == "notes by ear"
+            for way in ["at once", "while it sounds", "after a mistake", "after a pause", "after a mistake and a pause", "twice"] {
+                let (reader, player, statistics, _) = session(subject, settings), course = reader.course
+                course.settled([])
+                let notes = Trainer(player, statistics, course), chords = ChordTrainer(player, statistics, course), others = Asker(player, statistics, course)
+                if subject == .notes, automatic { course.focus(on: isNotes ? "" : "interval") }
+                let trainer: any Asking = isNotes ? notes : subject == .chords ? chords : others
+                func question() -> String { isNotes ? "\(notes.question)" : subject == .chords ? chords.chord?.id ?? "-" : others.question.map { "\($0.item) \($0.key) \($0.notes)" } ?? "-" }
+                func item() -> String { isNotes ? "\(notes.question[0])" : subject == .chords ? chords.chord!.id : others.question!.item }
+                func isAsked() -> Bool { isNotes ? notes.phase == .answering : subject == .chords ? chords.isOpen : others.phase == .answering }
+                func isShown() -> Bool { isNotes ? notes.phase == .shown && notes.played.isEmpty && !notes.incorrect : subject == .chords ? !chords.answer.isEmpty && chords.correct == nil : others.phase == .shown && others.isPassed && !others.incorrect }
+                func pass() { isNotes ? notes.pass() : subject == .chords ? chords.pass() : others.pass() }
+                func mistake() {
+                    let keys = isNotes ? notes.question.map { $0 + 1 } : subject == .chords ? chords.chord!.notes.map { $0.key + 1 } : others.question!.answer[0].map { $0.key + 1 }
+                    keys.forEach { trainer.key($0, true) }; wait(0.35); keys.forEach { trainer.key($0, false) }
+                }
+                trainer.enter(); trainer.start(settings)
+                // Theory is read, and a chord symbol, too: nothing sounds.
+                if way == "while it sounds" { wait(8) { isNotes ? notes.isOpen : subject == .chords ? chords.isOpen : others.isOpen } } else { wait(12) { isAsked() } }
+                let before = question(), own = item(), steps = course[own].steps
+                if way.contains("mistake") { mistake() }
+                if way.contains("pause") { trainer.stop(); wait(0.05); trainer.start(settings); wait(12) { isAsked() } }
+                if question() != before { odd.append("\(way): another question before it was given up") }
+                pass()
+                if !isShown() { odd.append("\(way): the answer does not stand there") }
+                if way == "twice" { pass() }
+                if trainer.score.answers != 1 || trainer.score.right != 0 { odd.append("\(way): \(trainer.score.right) of \(trainer.score.answers)") }
+                let all = statistics.session(subject).values.reduce(Tally(), +)
+                if all.count != 1 || all.points != 0 { odd.append("\(way): \(all.points) of \(all.count) in the statistics") }
+                if automatic, course[own].steps > steps || !course[own].shown { odd.append("\(way): the course does not count it") }
+                wait(20) { isAsked() && question() != before }
+                if !isAsked() || question() == before { odd.append("\(way): no other question comes") }
+                trainer.stop()
+            }
+            expect("“I don’t know” in \(name), \(automatic ? "by itself" : "by hand")\(odd.isEmpty ? "" : ": \(odd)")", odd.isEmpty)
+        }
+    }
+    // Something new is named, and was no question yet.
+    var settings = Settings(); (settings.firstWait, settings.spacing, settings.duration) = (0.05, 0.05, 0.05)
+    let (reader, player, statistics, _) = session(.notes, settings), trainer = Trainer(player, statistics, reader.course)
+    trainer.course.settled([]); trainer.course.focus(on: ""); trainer.enter(); trainer.start(settings); wait(8) { trainer.phase == .answering }
+    let note = "\(trainer.question[0])", isNew = trainer.isNew; trainer.pass()
+    expect("“I don’t know” at a new note: it is named, and nothing counts", isNew && trainer.isNamed && trainer.phase == .shown && trainer.score.answers == 0 && trainer.course[note].shown && trainer.course[note].stage == .learning)
+    trainer.stop()
+}
+
 @MainActor func ears() {
     var settings = Settings(); (settings.autoNotes, settings.firstWait, settings.spacing, settings.duration) = (false, 0.05, 0.3, 0.05)
     for count in [1, 3] {
@@ -1782,7 +1837,7 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
 MainActor.assumeIsolated {
     settle()
     let all: [(name: String, run: () -> Void)] = [("slips", slips), ("told", told), ("elsewhere", elsewhere), ("pedalled", pedalled), ("marks", marks), ("cursors", cursors), ("saved", saved), ("thirds", thirds), ("pickups", pickups), ("lastNote", lastNote), ("borders", borders), ("swings", swings), ("countOffs", countOffs), ("waits", waits), ("compound", compound), ("ticksBetween", ticksBetween), ("legato", legato), ("evenness", evenness),
-                                                  ("library", library), ("pauses", pauses), ("upcoming", upcoming), ("firstTimes", firstTimes), ("newKeys", newKeys), ("firstEnds", firstEnds), ("clocks", clocks), ("questions", questions), ("tapped", tapped), ("solos", solos), ("logged", logged), ("transposed", transposed), ("leftAlone", leftAlone)]
+                                                  ("library", library), ("pauses", pauses), ("upcoming", upcoming), ("firstTimes", firstTimes), ("newKeys", newKeys), ("firstEnds", firstEnds), ("clocks", clocks), ("questions", questions), ("tapped", tapped), ("skipped", skipped), ("solos", solos), ("logged", logged), ("transposed", transposed), ("leftAlone", leftAlone)]
     // One of them alone, and of the pauses one training: "pauses rhythm".
     for own in all where CommandLine.arguments.count < 2 || own.name == CommandLine.arguments[1] { own.run() }
     print(failed == 0 ? "all checks passed" : "\(failed) checks failed")

@@ -569,7 +569,7 @@ struct EarQuestion: View {
                 .buttonStyle(.plain)
                 .accessibilityLabel("Play again")
             }
-            Prompt(prompt, trainer.incorrect ? false : trainer.phase == .shown ? true : nil, trainer.course, isAutomatic: settings.autoNotes, pass: trainer.pass)
+            Prompt(prompt, trainer.incorrect ? false : trainer.phase == .shown && !trainer.played.isEmpty ? true : nil, isOpen: trainer.isOpen, pass: trainer.pass)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
@@ -656,7 +656,7 @@ struct ChordQuestion: View {
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
-            Prompt(prompt, trainer.correct, trainer.course, isAutomatic: settings.autoChords, pass: trainer.pass)
+            Prompt(prompt, trainer.correct, isOpen: trainer.isOpen, pass: trainer.pass)
         }
     }
 
@@ -738,24 +738,31 @@ struct TrainingView<Question: View, Controls: View>: View {
     }
 }
 
-/// Whether it was right, what to do now, and "I don't know" in a check-up. They give their place to the sign of the pedal.
+/// Whether it was right, what to do now, and "I don't know". They give their place to the sign of the pedal.
 struct Prompt: View {
     @Environment(\.sign) private var sign
     let text: String
     let correct: Bool?
-    let course: Course
-    let isAutomatic: Bool
+    /// A question waits for its answer.
+    let isOpen: Bool
     let pass: () -> Void
 
-    init(_ text: String, _ correct: Bool?, _ course: Course, isAutomatic: Bool, pass: @escaping () -> Void) {
-        (self.text, self.correct, self.course, self.isAutomatic, self.pass) = (text, correct, course, isAutomatic, pass)
-    }
+    init(_ text: String, _ correct: Bool?, isOpen: Bool, pass: @escaping () -> Void) { (self.text, self.correct, self.isOpen, self.pass) = (text, correct, isOpen, pass) }
+
+    private var skip: some View { Button("I don’t know", action: pass).buttonStyle(.tall).font(.title3).fixedSize().opacity(isOpen ? 1 : 0).disabled(!isOpen).accessibilityHidden(!isOpen) }
 
     var body: some View {
         VStack(spacing: 16) {
-            Verdict(correct: correct)
+            // Beside the verdict it takes no height from the notes.
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 12) {
+                    skip.hidden()
+                    Verdict(correct: correct).fixedSize().frame(maxWidth: .infinity)
+                    skip
+                }
+                VStack(spacing: 8) { Verdict(correct: correct); skip }
+            }
             Text(text).font(.title2).foregroundStyle(.secondary).multilineTextAlignment(.center).lineLimit(2).minimumScaleFactor(0.6)
-            if isAutomatic { PassButton(course: course, action: pass) }
         }
         // As high as the panel for the player's own verdict with a line above it, so that it covers no notes.
         .frame(maxWidth: .infinity, minHeight: sign?.verdict == nil ? nil : 104)
