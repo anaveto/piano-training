@@ -10,7 +10,7 @@ struct Words {
     func usual(_ value: String?) -> Words { value.map { Words(name, [about, "Usual: \($0)."].compactMap { $0 }.joined(separator: " ")) } ?? self }
 }
 
-/// The name, and the explanation under it. In the label of a row the system dims the second line.
+/// The name, and the explanation under it.
 struct Named: View {
     let words: Words
 
@@ -18,11 +18,11 @@ struct Named: View {
 
     var body: some View {
         Text(words.name)
-        if let about = words.about { Text(about).font(.callout) }
+        if let about = words.about { Text(about).font(.callout).foregroundStyle(.secondary) }
     }
 }
 
-/// The same where the system does not dim it.
+/// The explanation by itself.
 struct Explanation: View {
     let about: String?
 
@@ -337,7 +337,7 @@ struct Typed: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
-            TextField(words.name, text: $text)
+            TextField(words.name, text: $text, prompt: Text(words.name).foregroundStyle(.secondary))
             Explanation(about: words.about)
         }
     }
@@ -368,17 +368,17 @@ extension Words {
     static let bass = Words("App plays the bass", "Where the hands leave out the lowest note of a chord, the app plays it. You do not play that note.")
     static let otherHand = Words("App plays the other hand", "If you play with one hand, the app plays the part of the other one.")
     static let free = Words("Free tempo", "The music waits until each note is right. Otherwise it goes on in time, whatever you play.")
-    static let pushes = Words("Get faster when perfect", "After each perfect time it comes faster, until the first mistake. Then it goes back to just below that tempo.")
+    static let pushes = Words("Get faster when perfect", "After each perfect time it gets faster, until the first mistake. Then it goes back to just below that tempo.")
     static let swing = Words("Swing", "The first of two eighths gets this share of the beat, the second the rest. 67 : 33 is triplet swing; fast swing is nearer to 50 : 50.")
     static let scroll = Words("Scroll to the next line", "How long the page takes to move up by a line. 0: at once.")
 
     static let timing = Words("Timing", "A note this much too early or too late is still green, beyond it yellow. Higher is easier. 100 ms is a tenth of a second.")
     static let noteLength = Words("Note length", "A note that you let go too early or hold too long turns yellow.")
-    static let octave = Words("The octave has to be right", "An answer or a chord counts only in the octave that is meant. Off: any octave is right, unless the notes stand on the page.")
+    static let octave = Words("The octave has to be right", "An answer or a chord counts only in the right octave. Off: any octave is right, unless the notes are on the page.")
     static let evenness = Words("Evenness", "Each note is compared with the ones around it, and uneven ones turn yellow.")
 
     static let order = Words("From key to key", "Which key comes next. Fourths: C, F, B♭. Fifths: C, G, D. Half steps: C, D♭, D. Random: any.")
-    static let page = Words("What stands on the page", "How much is written down: all notes, or only a symbol or a name. What is hidden is shown after you played it.")
+    static let page = Words("What is on the page", "How much is written down: all notes, or only a symbol or a name. What is hidden appears after you play it.")
     static let showsNew = Words("Show the notes of new exercises", "A new exercise has its chords written out until it was right once. Off: only the chord symbols from the start.")
 
     static let pause = Words("Pause between questions", "How long the answer stays before the next question comes. Shorter is faster.")
@@ -390,6 +390,6 @@ extension Words {
     static let frequent = Words("Most frequent chords", "How many of the most frequent chords are asked. The percentage: how much of all written chords they are.")
     static let levels = Words("Level to read", "Only music between these two levels comes. The scale is the same in the whole app: 0 is the easiest, 12 the hardest.")
     static let tunes = Words("Level to read", "Only tunes between these two levels come. The scale is the same in the whole app, from 0 to 12; the tunes here go up to 6.")
-    static let book = Words("Bach exercises, level to read", "How hard they are to read. The book's own number stands in brackets.")
+    static let book = Words("Bach exercises, level to read", "How hard they are to read. The book's own number is in brackets.")
     static let range = Words("Range", "The lowest and the highest note that is asked.")
 }

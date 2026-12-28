@@ -16,7 +16,7 @@ struct ChordsView: View {
             VStack(alignment: .leading, spacing: 20) {
                 if midi.connected == nil { Label("Keyboard disconnected", systemImage: "pianokeys").foregroundStyle(.secondary) }
                 Text(own.chords.isEmpty ? "Play two or more chords, one after the other, as fast as they should go." : own.names.joined(separator: "   "))
-                    .font(own.chords.isEmpty ? .title3 : .title.bold()).foregroundStyle(own.chords.isEmpty ? .secondary : .primary)
+                    .font(own.chords.isEmpty ? .title3 : .title.bold()).foregroundStyle(own.chords.isEmpty ? Color.reading : .primary)
                 ScrollView {
                     if let plate { ForEach(plate.drawings.indices, id: \.self) { SheetLine(plate: plate, number: $0) } }
                 }

@@ -83,7 +83,7 @@ final class PieceSearch {
         load()
         let shifts = isEveryKey ? Array(-6...6) : [0], isPage = origin == .picture, known = known, began = Date(), loading = loading
         work = Task {
-            guard let own = await loading?.value else { (phase, problem) = (.done, "This copy of the app has no collection to search in."); return }
+            guard let own = await loading?.value else { (phase, problem) = (.done, "This copy of the app has no collection to search."); return }
             let (found, words) = await Task.detached(priority: .userInitiated) { (own.find(notes, isPage: isPage, shifts: shifts, known: known.map(\.score)), Heading(headings).work(in: .shared)) }.value
             guard !Task.isCancelled else { return }
             (identifier, matches) = (own, found)
@@ -191,7 +191,7 @@ struct IdentifyView: View {
 
     var body: some View {
         PaperList {
-            Section { ways } footer: { if search.phase == .empty { Text("Play some of the piece, from any place, as long as you like. 40 notes or more find it best. For a picture the first lines of the music are enough.") } }
+            Section { ways } footer: { if search.phase == .empty { Text("Play some of the piece, from anywhere, as long as you like. 40 notes or more work best. For a picture, the first lines of the music are enough.") } }
             if let problem = search.problem { Section { Text(problem).foregroundStyle(.secondary) } }
             if search.phase == .done { results }
         }
@@ -236,7 +236,7 @@ struct IdentifyView: View {
             if midi.connected == nil { Label("Keyboard disconnected", systemImage: "pianokeys").foregroundStyle(.secondary) }
             HStack(spacing: 16) {
                 if !search.heard.notes.isEmpty, search.origin == .keys { Button("Record more", systemImage: "record.circle") { record(more: true) }.buttonStyle(.main).disabled(midi.connected == nil) }
-                Button(search.heard.notes.isEmpty ? "Record" : "Record anew", systemImage: "record.circle") { record(more: false) }.buttonStyle(.main).disabled(midi.connected == nil)
+                Button(search.heard.notes.isEmpty ? "Record" : "Start over", systemImage: "record.circle") { record(more: false) }.buttonStyle(.main).disabled(midi.connected == nil)
                 Spacer(minLength: 0)
                 if PhotoReader.isThere {
                     if Scanner.isThere { Button("Camera", systemImage: "camera") { player.stop(); showsCamera = true }.buttonStyle(.tall) }
@@ -274,7 +274,7 @@ struct IdentifyView: View {
             Section {
                 if !search.isEveryKey, !search.matches.isEmpty, !isFound { Button("Search in every key", systemImage: "arrow.up.arrow.down") { player.stop(); search.everyKey() } }
                 Button("It is another piece", systemImage: "square.and.pencil") { player.stop(); isNaming = true }
-            } header: { if !isFound { Text(advice).textCase(nil).font(.body) } } footer: { Text("Give a piece that is not here its name, and the next search finds it by what you played or photographed.") }
+            } header: { if !isFound { Text(advice).textCase(nil).font(.title3) } } footer: { Text("Name a piece that is not here, and the next search finds it by what you played or photographed.") }
         }
         let others = search.matches.dropFirst(search.likely)
         if !others.isEmpty { Section { rows(others) } header: { Text(isFound ? "Unlikely from here on" : "Not certain, the best first") } } else if !isFound { Section { Text("Too few notes to search with.").foregroundStyle(.secondary) } }
@@ -304,7 +304,8 @@ struct IdentifyView: View {
                     if let match { Image(systemName: playing == match.piece ? "stop.circle" : "play.circle").font(.title2).foregroundStyle(Color.accentColor) }
                     VStack(alignment: .leading, spacing: 2) {
                         Text(title).foregroundStyle(.primary)
-                        Text([composer, detail].filter { !$0.isEmpty }.joined(separator: " · ")).font(.body).foregroundStyle(.secondary)
+                        let more = [composer, detail].filter { !$0.isEmpty }.joined(separator: " · ")
+                        if !more.isEmpty { Text(more).font(.body).foregroundStyle(.secondary) }
                         if source == .unsure { Text("The name is not checked").font(.body).foregroundStyle(.fairText) }
                     }
                     Spacer(minLength: 0)
@@ -312,10 +313,10 @@ struct IdentifyView: View {
                 .contentShape(.rect)
             }
             .buttonStyle(.plain)
-            if let id, let own = mine[id] { Text(own.state.rawValue).font(.body).foregroundStyle(.goodText) } else {
-                Button("Add", systemImage: "plus.circle") { add(id, title, composer) }.labelStyle(.iconOnly).buttonStyle(.borderless)
+            HStack(spacing: 0) {
+                if let id, let own = mine[id] { Text(own.state.rawValue).font(.body).foregroundStyle(.goodText) } else { AddButton { add(id, title, composer) } }
+                if let id { Button { opened = id } label: { Image(systemName: "chevron.right").frame(width: 44, height: 44).contentShape(.rect) }.buttonStyle(.borderless).accessibilityLabel("About the piece") }
             }
-            if let id { Button("About the piece", systemImage: "chevron.right") { opened = id }.labelStyle(.iconOnly).buttonStyle(.borderless) }
         }
     }
 
@@ -355,8 +356,8 @@ private struct NameView: View {
         NavigationStack {
             PaperList {
                 Section {
-                    TextField("Title", text: $title)
-                    TextField("Composer", text: $composer)
+                    TextField("Title", text: $title, prompt: Text("Title").foregroundStyle(.secondary))
+                    TextField("Composer", text: $composer, prompt: Text("Composer").foregroundStyle(.secondary))
                 }
                 if !title.isEmpty { Section { Button("Add “\(title)” as it is written") { take(nil, title, composer); dismiss() } } }
                 if !found.isEmpty {

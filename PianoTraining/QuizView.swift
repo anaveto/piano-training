@@ -198,7 +198,7 @@ struct QuizPicker: View {
                 ForEach(kinds) { kind in
                     Toggle(kind.title, kind.details, isOn: Binding { own.kinds.contains(kind) } set: { _ in own.kinds.formSymmetricDifference([kind]) })
                 }
-            } header: { Text("Kinds") } footer: { if !limits { Text("Of each kind everything is asked, or only what is chosen below.") } }
+            } header: { Text("Kinds") } footer: { if !limits { Text("Everything of each kind is asked, or only what you choose below.") } }
             Section("Keys") { SightKeyPicker(keys: $own.keys) }
             if own.isTheory { Section { NavigationLink("The signs of a score and what they mean") { SignsPage() } } }
             if !limits { ForEach(kinds.filter(own.kinds.contains)) { kind in items(kind) } }
