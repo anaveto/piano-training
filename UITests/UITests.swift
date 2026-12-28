@@ -2972,6 +2972,52 @@ final class UITests: XCTestCase {
         shot("tied to it")
     }
 
+    /// A file that a page of the web holds: tapped there, and by its address, with notes and with pages.
+    func testScoreFromWeb() throws {
+        try XCTSkipUnless(app.buttons["Repertoire"].waitForExistence(timeout: 5), "this copy of the app has no list of pieces")
+        app.buttons["Repertoire"].tap()
+        XCTAssertTrue(app.searchFields.firstMatch.waitForExistence(timeout: 10))
+        write("chopin nocturne op 9 no 2")
+        app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Nocturne'")).firstMatch.tap()
+        func way(_ name: String) -> XCUIElement { app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", name)).firstMatch }
+        func open(_ place: String) {
+            scroll(to: way("Other places"))
+            way("Other places").tap()
+            app.buttons[place].tap()
+            XCTAssertTrue(app.textFields["Words"].waitForExistence(timeout: 10))
+        }
+        func address(_ text: String) {
+            let words = app.textFields["Words"]
+            words.tap()
+            if let old = words.value as? String { words.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: old.count)) }
+            words.typeText(text + "\n")
+        }
+        open("Mutopia")
+        let link = app.webViews.links.matching(NSPredicate(format: "label BEGINSWITH 'A4 .pdf'")).firstMatch
+        let isThere = link.waitForExistence(timeout: 90)
+        shot("page of the web")
+        XCTAssertTrue(isThere, "the page of the web")
+        link.tap()
+        let isTaken = app.buttons["Read the notes"].waitForExistence(timeout: 90)
+        shot("pages from a link")
+        XCTAssertTrue(isTaken, "the file behind the link")
+        app.buttons["Done"].firstMatch.tap()
+        XCTAssertTrue(way("Print the original pages").waitForExistence(timeout: 20))
+        open("The web")
+        address("https://raw.githubusercontent.com/musetrainer/library/master/scores/Chopin_-_Nocturne_Op_9_No_2_E_Flat_Major.mxl")
+        let hasNotes = line(1).waitForExistence(timeout: 120)
+        shot("notes from an address")
+        XCTAssertTrue(hasNotes, "the file behind the address")
+        app.navigationBars.buttons.firstMatch.tap()
+        XCTAssertTrue(way("Work on it").waitForExistence(timeout: 10))
+        // An address that nobody answers: it is said.
+        open("The web")
+        address("https://no-such-place.invalid/score.pdf")
+        let isTold = app.alerts.firstMatch.waitForExistence(timeout: 60)
+        shot("no such page")
+        XCTAssertTrue(isTold, "a page that is not reached is told")
+    }
+
     func testScores() throws { try scores(.portrait) }
     func testScoresAcross() throws { try scores(.landscapeLeft) }
 
@@ -4450,6 +4496,30 @@ final class UITests: XCTestCase {
         shot("its pages")
         app.buttons["Read the notes"].tap()
         graded()
+    }
+
+    /// A file of 24 heavy pages: the app goes on while their small pictures are drawn, and also when the page closes meanwhile. The log says how long it stood still.
+    func testManyPages() throws {
+        step("add A")
+        see("Connected")
+        step("many pages")
+        sleep(8)
+        app.buttons["Learn a piece"].tap()
+        try XCTSkipUnless(app.buttons["Photo or screenshot"].waitForExistence(timeout: 5), "this copy of the app has no reader")
+        for turn in 1...2 {
+            app.buttons["From Files"].tap()
+            let file = app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH 'Many pages'")).firstMatch, here = app.cells["DOC.sidebar.item.On My iPad"]
+            if here.waitForExistence(timeout: 20) { here.tap() }
+            XCTAssertTrue(file.waitForExistence(timeout: 20), "the file in Files")
+            file.tap()
+            XCTAssertTrue(app.buttons["Page 1"].waitForExistence(timeout: 60), "the small pages")
+            if turn == 2 { sleep(20); shot("pages") }
+            app.buttons["Done"].firstMatch.tap()
+            XCTAssertTrue(app.buttons["Page 1"].waitForNonExistence(timeout: 60))
+            sleep(3)
+            step("standstills \(turn)")
+            sleep(3)
+        }
     }
 
     /// Reads, corrects one bar, plays it; then the bar as if it had been read wrong, played as the paper has it, and put right.

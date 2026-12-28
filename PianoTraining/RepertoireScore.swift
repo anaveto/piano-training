@@ -36,7 +36,7 @@ struct ScoreFinder: View {
             VStack(spacing: 0) {
                 bar
                 Divider()
-                if address != nil { Browser(web: web) { take($0) } failed: { problem = $0 } titled: { titled($0) } } else if place == .archive { archived } else { listed }
+                if address != nil { Browser(web: web) { take($0) } failed: { problem = $0 } seen: { seen($0) } } else if place == .archive { archived } else { listed }
             }
             .background(Color.paper)
             .navigationTitle(piece.title)
@@ -70,7 +70,7 @@ struct ScoreFinder: View {
                 Button("Search") { search(text) }.buttonStyle(.tall)
             }
             .font(.title3)
-            if !vain.isEmpty { Text("Nothing was found for “\(vain.joined(separator: "”, “"))”. These words are looked for now: “\(asked)”.").foregroundStyle(.fairText) }
+            if !vain.isEmpty { Text("Nothing was found for “\(vain.joined(separator: "”, “"))”. " + (asked.isEmpty ? "Write other words, or choose another place." : "These words are looked for now: “\(asked)”.")).foregroundStyle(.fairText) }
             Text(place.about).foregroundStyle(.secondary)
         }
         .font(.body)
@@ -105,12 +105,12 @@ struct ScoreFinder: View {
 
     private func show(_ url: URL) { address = url; web.view.load(URLRequest(url: url)) }
 
-    /// MuseScore says in the title of its page that nothing was found: then fewer words are looked for.
-    private func titled(_ title: String) {
-        guard place == .museScore, !asked.isEmpty, title.lowercased().hasPrefix("no results") else { return }
-        log.notice("MuseScore: nothing found for “\(asked)”")
-        guard let next = words.next(after: asked), let url = place.search(next) else { return }
+    /// A place says on its page that nothing was found: then fewer words are looked for. Not after a search that the user made on the page itself.
+    private func seen(_ page: String) {
+        guard !asked.isEmpty, place.isVain(page), web.view.url?.absoluteString.replacingOccurrences(of: "+", with: " ").removingPercentEncoding?.contains(asked) == true else { return }
+        log.notice("\(place.rawValue): nothing found for “\(asked)”")
         vain.append(asked)
+        guard let next = words.next(after: asked), let url = place.search(next) else { return asked = "" }
         (asked, text) = (next, next)
         show(url)
     }
@@ -307,17 +307,18 @@ private struct Browser: UIViewRepresentable {
     let web: Web
     let take: (URL) -> Void
     let failed: (String) -> Void
-    let titled: (String) -> Void
+    /// The title and the text of each page.
+    let seen: (String) -> Void
 
     func makeUIView(context: Context) -> WKWebView {
         let view = web.view
         view.navigationDelegate = context.coordinator
         view.uiDelegate = context.coordinator
         view.allowsBackForwardNavigationGestures = true
-        web.titled = titled
+        web.titled = seen
         return view
     }
-    func updateUIView(_ view: WKWebView, context: Context) { (context.coordinator.owner, web.titled) = (self, titled) }
+    func updateUIView(_ view: WKWebView, context: Context) { (context.coordinator.owner, web.titled) = (self, seen) }
     func makeCoordinator() -> Coordinator { Coordinator(self) }
 
     final class Coordinator: NSObject, WKNavigationDelegate, WKUIDelegate, WKDownloadDelegate {
@@ -335,8 +336,21 @@ private struct Browser: UIViewRepresentable {
         func webView(_ view: WKWebView, decidePolicyFor response: WKNavigationResponse) async -> WKNavigationResponsePolicy {
             let type = response.response.mimeType ?? "", name = response.response.suggestedFilename ?? ""
             let isScore = type == "application/pdf" || type.contains("musicxml") || ["pdf", "mxl", "musicxml", "mscz", "mid"].contains((name as NSString).pathExtension.lowercased())
-            return response.isForMainFrame && (isScore || !response.canShowMIMEType) ? .download : .allow
+            let isTaken = response.isForMainFrame && (isScore || !response.canShowMIMEType)
+            if isTaken { log.notice("\(name), \(type), \(response.response.expectedContentLength) bytes, from \(response.response.url?.host() ?? "?"): is taken") }
+            return isTaken ? .download : .allow
         }
+        func webView(_ view: WKWebView, didFinish navigation: WKNavigation?) {
+            Task { if let text = try? await view.evaluateJavaScript("document.body.innerText.slice(0, 20000)") as? String { owner.seen(text) } }
+        }
+        func webView(_ view: WKWebView, didCommit navigation: WKNavigation?) { log.notice("page of \(view.url?.host() ?? "?") opens") }
+        /// A page that is not reached is told, except where another one or a file took its place.
+        func webView(_ view: WKWebView, didFailProvisionalNavigation navigation: WKNavigation?, withError error: Error) {
+            let (kind, code) = ((error as NSError).domain, (error as NSError).code)
+            log.error("page not reached: \(kind) \(code), \(error.localizedDescription)")
+            if kind == NSURLErrorDomain, code != NSURLErrorCancelled { owner.failed(error.localizedDescription) }
+        }
+        func webViewWebContentProcessDidTerminate(_ view: WKWebView) { log.error("the browser stopped, the page is loaded again"); view.reload() }
         func webView(_ view: WKWebView, navigationAction: WKNavigationAction, didBecome download: WKDownload) { download.delegate = self }
         func webView(_ view: WKWebView, navigationResponse: WKNavigationResponse, didBecome download: WKDownload) { download.delegate = self }
 
@@ -344,6 +358,7 @@ private struct Browser: UIViewRepresentable {
             let folder = URL.temporaryDirectory.appending(path: UUID().uuidString), file = folder.appending(path: name)
             try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
             files[ObjectIdentifier(download)] = file
+            log.notice("\(name): loading")
             return file
         }
         func downloadDidFinish(_ download: WKDownload) { if let file = files.removeValue(forKey: ObjectIdentifier(download)) { owner.take(file) } }
