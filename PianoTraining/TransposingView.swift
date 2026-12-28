@@ -35,6 +35,7 @@ struct TransposingView: View {
             Section("Beat") {
                 if !settings.autoTransposing { Number(.tempo, usual: nil, $settings.transposing.tempo, 20...240, step: 2) { "\($0) quarter notes a minute" }.padding(.vertical, 6) }
                 Toggle(.metronome, isOn: $settings.metronome).padding(.vertical, 6)
+                MetronomeVolume().padding(.vertical, 6)
                 Waits(settings: $settings)
             }
             Strictness(settings: $settings, subject: .transposing)

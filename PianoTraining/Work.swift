@@ -15,6 +15,8 @@ import SwiftUI
     /// Some of what it asks is answered by a tap, and needs no keyboard. `isTapped`: only that comes.
     func hasTapped(_ settings: Settings) -> Bool
     var isTapped: Bool { get set }
+    /// The metronome ticks there.
+    var hasBeat: Bool { get }
     func guide(_ settings: Settings) -> Guide?
     /// A pause: what stands open comes again when it goes on.
     func hold()
@@ -28,6 +30,7 @@ extension Engine {
     var usesRightPedal: Bool { false }
     func hasTapped(_ settings: Settings) -> Bool { false }
     var isTapped: Bool { get { false } set {} }
+    var hasBeat: Bool { true }
     func hold() { stop() }
     func sustain(_ down: Bool, _ time: Double) {}
 }
@@ -43,6 +46,7 @@ extension Engine {
 }
 
 extension Asking {
+    var hasBeat: Bool { false }
     func key(_ note: Int, _ down: Bool, at time: Double, velocity: Int) { key(note, down) }
 }
 
@@ -142,6 +146,7 @@ struct WorkPage: ViewModifier {
             }
             .toolbar { if !isTitled { ToolbarItem(placement: .principal) { WorkTitle(subject: home, practice: practice, before: before ?? statistics.today(home)) } } }
             .toolbar {
+                if engine.hasBeat { MetronomeButton() }
                 GuideButton(guide: engine.guide(settings)) { isGuided = $0 }
                 if isOver, repeats {
                     Button("Again", systemImage: "arrow.counterclockwise") { toggle() }.disabled(!canStart)

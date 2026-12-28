@@ -260,9 +260,8 @@ struct HomeSettings: View {
                     .pickerStyle(.inline)
                     .labelsHidden()
                     Number("Loudness of the app", "How loud all notes are that the app plays: questions, the other hand, bass and tunes. The keys of the piano stay as they are.", usual: 49, $player.velocity, 4...124, step: 5) { "\(loudness($0)) (\($0) of 127)" }
-                    if player.output == .keyboard {
-                        Toggle("Metronome from the piano", "A Kawai piano plays it by itself, also in its headphones. Off, or where the piano does not answer: the iPad clicks.", isOn: $player.clicksOnKeyboard)
-                    }
+                    MetronomeVolume()
+                    if player.output == .keyboard { Toggle(.pianoClicks, isOn: $player.clicksOnKeyboard) }
                     // The recordings play only then; the keyboard and the sampler end a note by themselves.
                     if player.output == .separate || player.output == .keyboard && midi.connected != nil && !midi.receives {
                         Number("Each question note fades out in", "How long a note takes to die away when it ends. 0: it breaks off.", usual: 20, $player.fading, 0...500, step: 10) { "\($0) ms" }
@@ -303,7 +302,7 @@ struct HomeSettings: View {
                         (settings.verdictEverywhere, settings.verdictIn, settings.verdictNear) = (first.verdictEverywhere, first.verdictIn, first.verdictNear)
                         UserDefaults.standard.removeObject(forKey: "dayBegins")
                         (statistics.targets, statistics.idle) = ([:], 30)
-                        (player.output, player.velocity, player.fading, player.clicksOnKeyboard) = (.separate, 49, 20, true)
+                        (player.output, player.velocity, player.fading, player.clicksOnKeyboard, player.clickLevel) = (.separate, 49, 20, true, 100)
                     }
                 } footer: {
                     Text("The keyboard stays as chosen.")

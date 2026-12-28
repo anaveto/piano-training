@@ -56,6 +56,7 @@ struct SightSetupView: View {
                     LabeledContent("Tempo now", value: "\(course.tempo(settings.tempo)) quarter notes a minute").padding(.vertical, 6)
                 }
                 Toggle(.metronome, isOn: $settings.metronome).padding(.vertical, 6)
+                MetronomeVolume().padding(.vertical, 6)
                 Number("Exercises per key", "How many exercises follow each other in one key before the next key comes.", usual: Settings.first.perKey, $settings.perKey, 1...50) { "\($0) in a row" }.padding(.vertical, 6)
                 Waits(settings: $settings)
             }
