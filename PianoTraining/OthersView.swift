@@ -55,7 +55,7 @@ struct OthersView: View {
                 Menued("Length", "“Things go wrong” has at least 8 bars. A tune of the band that is not there as a whole has the bars that are there.", Others.lengths, $settings.others.bars, Others.length)
                 Menued("Your part", "With the tune you are the singer or the player, and the app is at the piano.", Others.Part.allCases, $settings.others.part, \.name)
             } header: { Text("Which music") } footer: { Text("Where nothing is chosen, the app chooses by step and level.") }
-            Section { Signatures(keys: $settings.others.keys) } header: { Text("Keys") } footer: { Text("By their signs. Where none is chosen, all of them come. Where too little music stands in your keys, other music is moved into them.") }
+            Section { SignPicker(keys: $settings.others.keys) } header: { Text("Keys") } footer: { Text("By their signs. Where none is chosen, all of them come. Where too little music stands in your keys, other music is moved into them.") }
             Section {
                 Toggle("The other part on the page", "Its notes stand above yours, as in real piano parts of songs.", isOn: $settings.others.voice).padding(.vertical, 6)
                 Toggle("Sign for the breath", "A circle that fills in the beat before the singer comes in. It stands for the breath that you would see and hear.", isOn: $settings.others.breath).padding(.vertical, 6)

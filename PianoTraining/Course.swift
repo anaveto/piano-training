@@ -461,19 +461,22 @@ final class Course {
         return self[Pieces.shared.items(of: excerpt, piece)[0]].stage == .known
     }
 
-    /// All of a tune is changed once its second half was, and that is firm.
+    /// All of a tune is changed once its second half was in that key, and that is firm, unless only this was chosen.
     func isTooSoon(_ item: String) -> Bool {
         guard subject == .solo, let (song, way) = Songs.split(item) else { return false }
-        return !hasOwn || way == .varied && !isFirm(song.item(.half))
+        let half = song.item(.half, in: Harmony.key(item))
+        return !hasOwn || way == .varied && place[half] != nil && !isFirm(half)
     }
 
     // MARK: Improvisation: from copying to one's own
 
     /// What is done with an idea over this progression: copied, changed, then one like it. One's own comes once these went well there, in this key and this way of playing.
+    /// Always the same where the player says so.
     func step(solo item: String) -> SoloStep {
         guard let way = Solo.way(item), !way.isOnSongs else { return .own }
         let own = self[item]
         if isPlacing { return .manner }
+        if let always = settings.solo.always { return always }
         if own.stage != .known { return own.steps == 0 ? .copy : own.steps == 1 ? .change : .manner }
         return way == .few ? .manner : .own
     }
@@ -493,12 +496,13 @@ final class Course {
         return known
     }
 
-    /// A further key of a progression, of an improvisation or of a way of playing lead sheets waits until one of its keys went clean at the first tempo.
+    /// A further key of a progression, of an improvisation or of a way of playing lead sheets waits until one of its keys went clean at the first tempo, unless "One key first" is off.
     func hasKey(_ item: String) -> Bool {
-        guard [.harmony, .solo, .leads].contains(subject), !isPlacing, let all = inKeys[group(item)], item != all.first(where: { !isLater($0) && isReached($0) }) else { return true }
+        guard isOneKey, !isPlacing, let all = inKeys[group(item)], item != all.first(where: { !isLater($0) && isReached($0) }) else { return true }
         let own = beat, group = group(item)
         return all.contains { self[$0].stage == .known || self[$0].steps > 0 } && tempo(harmony: group) >= 0.95 * Double(min(own.first, own.most)) * own.pace(group)
     }
+    private var isOneKey: Bool { switch subject { case .harmony: settings.harmony.oneKey; case .solo: settings.solo.oneKey; case .leads: settings.leads.oneKey; default: false } }
     private func group(_ item: String) -> String { subject == .leads ? Leads.group(item) : subject == .transposing ? item : Harmony.group(item) }
 
     /// For someone to whom the next ones are too easy: the first chord of a kind that was not met yet, on whatever root; in turns with
