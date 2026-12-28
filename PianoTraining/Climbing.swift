@@ -275,7 +275,7 @@ extension Course {
             }
             guard let own = next(in: part).map(some) else { continue }
             let isOpening = opens(own), goesOn = isOpening && own.now.count == own.keys.count && fitting(own, own.keys) == own.keys.count
-            if let climb = Speeds.shared.climb(own.id, own.now, start: Int(start(own).rounded()), most: own.goal, isNew: isNew(own) || isOpening, opens: isOpening, goesOn: goesOn, push) {
+            if let climb = Speeds.shared.climb(own.id, own.now, start: Int(start(own).rounded()), most: own.goal, isNew: isNew(own) || isOpening, opens: isOpening, goesOn: goesOn, known: subject == .technique && knowsSpeed ? Int(speed(own.group).rounded()) : nil, push) {
                 log.notice("turn of \(part, privacy: .public)\(self.focus == nil ? ", the weakest with \((1000 * self.strength(part)).rounded() / 1000)" : "", privacy: .public): climb \(own.id, privacy: .public) \(climb.account, privacy: .public)")
                 return .climb(own, climb)
             }
@@ -295,7 +295,7 @@ extension Course {
     /// put away until the next day. Nothing if it was today.
     func climb(rhythm item: String) -> Climb? {
         let isNew = isUnplayed(item)
-        let climb = Speeds.shared.climb(Self.id(rhythm: item), [0], start: Int((isNew ? settings.push.first(Double(settings.push.firstTempo), expected: tempo(rhythm: item)) : tempo(rhythm: item)).rounded()), most: goal(rhythm: item), isNew: isNew, settings.push)
+        let climb = Speeds.shared.climb(Self.id(rhythm: item), [0], start: Int((isNew ? settings.push.first(Double(settings.push.firstTempo), expected: tempo(rhythm: item)) : tempo(rhythm: item)).rounded()), most: goal(rhythm: item), isNew: isNew, known: Int(tempo(rhythm: item).rounded()), settings.push)
         log.notice("climb \(item, privacy: .public) \(climb?.account ?? "had its turn today", privacy: .public)")
         return climb
     }
