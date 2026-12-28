@@ -47,6 +47,16 @@ do {
         check((order(title, first, last) > 3) == back, "\(title), “\(last)”: \(back ? "goes back to the beginning" : "no jump on this page")")
     }
 }
+do {
+    // A minuet of two bars, its Fine, a trio of two, and back.
+    for (fine, last, count) in [("Fine", "D.C. al Fine", 6), ("Fine.", "D.C.", 6), ("FINE.", "D. C. AL FINE.", 6), ("Fin.", "Da Capo al Fine.", 6), ("Fine o da Capo", "D.C.", 6), ("poco a poco al Fine", "D.C.", 8)] {
+        var sheet = all[0].1
+        func bar(_ text: String?) -> Sheet.Bar { var own = Sheet.Bar(); own.signs = text.map { [Sheet.Sign(name: Sheet.Sign.isJump($0) ? "jump" : "words", staff: 0, tick: 0, text: $0)] }; return own }
+        (sheet.title, sheet.bars) = ("Menuet", [bar(nil), bar(fine == "Fine o da Capo" ? "Fine" : fine), bar(nil), bar(last)])
+        check(sheet.order.count == count, "“\(fine)” and “\(last)”: \(sheet.order.count) bars")
+    }
+    check(["Fine", "Fine.", "FINE.", "Fin.", "Fine o | da Capo"].allSatisfy(Sheet.Sign.isFine) && !["al Fine", "D.C. al Fine", "rit. al fine", "morendo jusqu'à la fin", "Final", "Finale"].contains(where: Sheet.Sign.isFine), "Fine in every spelling, and what is none")
+}
 var repeated = 0, bent = 0, longest = (0.0, "")
 for (name, sheet) in all {
     let (written, order) = sheet.writtenOut, bends = sheet.bends(order)
@@ -55,7 +65,7 @@ for (name, sheet) in all {
     let share = Double(order.count) / Double(sheet.bars.count)
     if share > longest.0 { longest = (share, name) }
     check(written.bars.count == order.count && zip(written.bars, order).allSatisfy { new, bar in new.voices.map { $0.events.map { $0.pitches.map(\.key) } } == sheet.bars[bar].voices.map { $0.events.map { $0.pitches.map(\.key) } } }, "· \(name): written out, the notes of each bar stay")
-    check(order.indices.allSatisfy { written.ticks(of: $0) == sheet.ticks(of: order[$0]) && written.sharps(at: $0) == sheet.sharps(at: order[$0]) && written.time(at: $0) == sheet.time(at: order[$0]) }, "· \(name): written out, each bar keeps its length, key and metre")
+    check(order.indices.allSatisfy { written.ticks(of: $0) == sheet.ticks(of: order[$0]) && written.sharps(at: $0) == sheet.sharps(at: order[$0]) && written.time(at: $0).beats == sheet.time(at: order[$0]).beats && written.time(at: $0).unit == sheet.time(at: order[$0]).unit }, "· \(name): written out, each bar keeps its length, key and metre")
     check(order.first == 0 && order.last! == sheet.bars.count - 1 || sheet.bars.contains { $0.signs?.contains { $0.name == "jump" } == true } || sheet.bars.contains { $0.ending != nil }, "· \(name): begins and ends where the page does")
     check(!written.hasRepeats, "· \(name): nothing is repeated any more")
     check(zip(bends, bends.dropFirst()).allSatisfy { $0.end <= $1.start } && bends.allSatisfy { $0.start < $0.end }, "· \(name): places in another tempo follow each other")
