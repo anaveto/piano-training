@@ -463,7 +463,8 @@ extension Sheet {
         }
         for own in Music.swings(root) { if let bar = begins.dropLast().firstIndex(of: own.tick) { bars[bar].swing = own.unit } }
         isMinor = mode == "minor" || mode != "major" && looksMinor
-        if !left.isEmpty { log.notice("not taken from the score \(self.title, privacy: .public), \(self.bars.count) bars: \(left.sorted { $0.key < $1.key }.map { "\($0.value) \($0.key)" }.joined(separator: ", "), privacy: .public)") }
+        let of = "\(title), \(bars.count) bars"
+        if !left.isEmpty { log.notice("not taken from the score \(of, privacy: .public): \(left.sorted { $0.key < $1.key }.map { "\($0.value) \($0.key)" }.joined(separator: ", "), privacy: .public)") }
     }
 
     /// On its staff, which `isAcross` holds until the voice's own staff is known.

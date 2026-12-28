@@ -82,6 +82,9 @@ final class UITests: XCTestCase {
 
     func stepper(_ start: String) -> XCUIElement { app.steppers.matching(NSPredicate(format: "label BEGINSWITH %@", start)).firstMatch }
 
+    /// The value of a setting with a stepper: it is read with the name of the setting.
+    func stands(_ value: String, line: UInt = #line) { XCTAssertTrue(stepper(value).waitForExistence(timeout: 15), "not seen: \(value)", line: line) }
+
     /// What stands behind the gear of the first page.
     /// Puts first values back: nothing changes until that is confirmed.
     func reset(_ name: String, line: UInt = #line) {
@@ -177,14 +180,14 @@ final class UITests: XCTestCase {
         minus(1)
         minus(1)
         app.switches["Play the answer"].switches.firstMatch.tap()
-        see("0.0 s")
+        stands("0.0 s, Silence after each note")
         sleep(6)
         shot("fast")
         app.terminate()
         app.launch()
         see("Connected")
         enter(training)
-        see("0.0 s")
+        stands("0.0 s, Silence after each note")
         XCTAssertEqual(app.switches["Play the answer"].value as? String, "0")
         XCTAssertEqual(app.switches["Automatic"].value as? String, "0")
         XCUIDevice.shared.orientation = .landscapeLeft
@@ -283,7 +286,7 @@ final class UITests: XCTestCase {
         XCTAssertTrue(app.buttons["Start"].waitForExistence(timeout: 5))
         shot("setup")
         app.swipeUp()
-        XCTAssertTrue(app.staticTexts["60 quarter notes a minute"].exists)
+        XCTAssertTrue(stepper("60 quarter notes a minute").exists)
         XCTAssertTrue(stepper("2 in a row").exists)
         XCTAssertTrue(app.staticTexts["Wait in the same key signature"].exists && stepper("4 beats").exists)
         XCTAssertTrue(app.staticTexts["Wait before another key signature"].exists && stepper("8 beats").exists)
@@ -377,14 +380,14 @@ final class UITests: XCTestCase {
         shot("setup")
         scroll("Wrong keys")
         shot("strictness")
-        see("100 ms early or late")
-        see("held up to 125%")
+        stands("100 ms early or late")
+        stands("held up to 125%")
         for name in ["Timing", "Note length", "Rests", "Wrong keys"] { XCTAssertEqual(app.switches[name].value as? String, "1", name) }
-        app.steppers["held up to 125%"].buttons.element(boundBy: 1).tap()
-        see("held up to 130%")
+        stepper("held up to 125%").buttons.element(boundBy: 1).tap()
+        stands("held up to 130%")
         flip("Timing")
         flip("Wrong keys")
-        XCTAssertFalse(app.staticTexts["100 ms early or late"].exists)
+        XCTAssertFalse(stepper("100 ms early or late").exists)
         shot("strictness changed")
         step("pedal")
         XCTAssertTrue(app.staticTexts["Count 1"].waitForExistence(timeout: 10))
@@ -399,7 +402,7 @@ final class UITests: XCTestCase {
         app.buttons["Sight reading"].tap()
         XCTAssertTrue(app.buttons["Start"].waitForExistence(timeout: 5))
         scroll("Note colors")
-        see("held up to 130%")
+        stands("held up to 130%")
         XCTAssertEqual(["Timing", "Note length", "Rests", "Wrong keys", "Note colors"].map { app.switches[$0].value as? String }, ["0", "1", "1", "0", "1"])
         flip("Note colors")
         step("pedal")
@@ -599,10 +602,12 @@ final class UITests: XCTestCase {
         manual(again: app.buttons["Chord notation"])
         see("Play the chord")
         shot("chord asked")
+        // None of them is right at first: more than one was asked where the page is read late.
+        func none() -> Bool { let own = score(); return own.count == 3 && own[0] == 0 && own[1] > 0 && own[2] == 0 }
         see("Incorrect")
-        XCTAssertEqual(score(), [0, 1, 0])
+        XCTAssertTrue(none())
         XCTAssertTrue(sheet.waitForExistence(timeout: 15))
-        XCTAssertEqual(score(), [0, 1, 0])
+        XCTAssertTrue(none())
         shot("chord correct")
         app.navigationBars.buttons.firstMatch.tap()
         enter(app.buttons["Chord notation"])
@@ -3482,7 +3487,8 @@ final class UITests: XCTestCase {
             sleep(2)
         }
         begin("add A")
-        app.navigationBars.buttons.firstMatch.tap()
+        // From the music over the page before it to the first page.
+        for _ in 0..<2 { app.navigationBars.buttons.firstMatch.tap(); sleep(1) }
         home { shot("the switch"); XCTAssertTrue(app.switches["Metronome from the piano"].exists || app.switches.matching(NSPredicate(format: "label BEGINSWITH 'Metronome from the piano'")).firstMatch.exists) }
         begin("add A", ["-clicksOnKeyboard", "NO"])
         begin("add B", chooses: "Piano-B")
