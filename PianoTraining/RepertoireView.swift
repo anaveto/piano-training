@@ -53,10 +53,10 @@ struct RepertoireView: View {
                         if rest > 0 { Text(now.isEmpty ? "\(counted(rest, "piece")) kept ready can wait: what comes back has had its share of today." : "\(counted(rest, "more piece")) after that, as far as the day's share goes.").foregroundStyle(.secondary) }
                     } header: { Text("To play again") } footer: { Text("Pieces you want to keep ready, the longest overdue first. “Step by step” begins with the hardest bars, then comes the whole piece. After how many days each comes back is set on its page.") }
                 }
-                let own = order.arranged(mine.all.sorted { (mine.composer($0), mine.title($0)) < (mine.composer($1), mine.title($1)) }, mine.facts)
-                if !mine.all.isEmpty { Section { OrderRow(order: $order, usual: "By composer", shown: own.count, all: mine.all.count) } header: { Text("Your pieces") } }
+                let sorted = order.arranged(mine.all.sorted { (mine.composer($0), mine.title($0)) < (mine.composer($1), mine.title($1)) }, mine.facts)
+                if !mine.all.isEmpty { Section { OrderRow(order: $order, usual: "By composer", shown: sorted.count, all: mine.all.count) } header: { Text("Your pieces") } }
                 ForEach([OwnPiece.State.learning, .want, .can, .once]) { state in
-                    let own = own.filter { $0.state == state }
+                    let own = sorted.filter { $0.state == state }
                     if !own.isEmpty { Section(state.rawValue) { ForEach(own) { row($0) } } }
                 }
                 if mine.all.isEmpty { Section { Text("Your pieces go here. Search for one above and add it, or import a list from a file.").foregroundStyle(.secondary) } }
@@ -513,7 +513,7 @@ struct RepertoirePiece: View {
                         TextField("Composer", text: text(\.composer), prompt: Text("Composer").foregroundStyle(.secondary))
                         OwnLevel("Level to play", "How hard the piece is to play, on the scale of the whole app: 12 is the hardest. It helps the app to choose the next ones.", Binding { own.level } set: { new in change { ($0.level, $0.isGuessed) = (new, false) } })
                         if own.isGuessed == true { Text("The app's estimate, from the composer and the title. Set it if you know better.").font(.body).foregroundStyle(.secondary) }
-                        Chosen("Trains", nil, Trained.allCases, Binding { Set((mine.corrections[id]?.trains ?? []).compactMap(Trained.init)) } set: { new in mine.correct(id) { $0.trains = new.isEmpty ? nil : Set(new.map(\.rawValue)) } }, none: "Not set") { $0.name }
+                        Chosen("Trains", nil, Trained.allCases, Binding { Set((mine.corrections[id]?.trains ?? []).compactMap(Trained.init(rawValue:))) } set: { new in mine.correct(id) { $0.trains = new.isEmpty ? nil : Set(new.map(\.rawValue)) } }, none: "Not set") { $0.name }
                     }
                     TextField("Book", text: text(\.book), prompt: Text("Book").foregroundStyle(.secondary))
                     TextField("Remarks", text: text(\.note), prompt: Text("Remarks").foregroundStyle(.secondary), axis: .vertical)

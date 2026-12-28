@@ -3259,6 +3259,148 @@ final class UITests: XCTestCase {
         shot("most listed")
     }
 
+    /// What the app decides, the user can put right: a suggestion swiped away, a day, the list's words for a piece, the order of a search, a piece in a book.
+    func testChoices() throws {
+        try XCTSkipUnless(app.buttons["Repertoire"].waitForExistence(timeout: 5), "this copy of the app has no list of pieces")
+        app.buttons["Repertoire"].tap()
+        XCTAssertTrue(title("Next pieces").waitForExistence(timeout: 20))
+        func row(_ text: String) -> XCUIElement { app.buttons.matching(NSPredicate(format: "label CONTAINS %@", text)).firstMatch }
+        func back() { app.navigationBars.buttons.firstMatch.tap() }
+        /// A menu that stays open goes with a tap beside it, one level at a time.
+        func close(_ inside: String) { for _ in 0..<3 where app.buttons[inside].exists { app.coordinate(withNormalizedOffset: CGVector(dx: 0.05, dy: 0.14)).tap(); sleep(1) } }
+        // Swiped away, named in a list, and brought back.
+        let picks = app.cells.containing(NSPredicate(format: "label CONTAINS ' to play '"))
+        XCTAssertTrue(picks.firstMatch.waitForExistence(timeout: 20))
+        let gone = picks.firstMatch.staticTexts.firstMatch.label
+        picks.firstMatch.swipeLeft(velocity: .slow)
+        XCTAssertTrue(app.buttons["Not this one"].firstMatch.waitForExistence(timeout: 5))
+        app.buttons["Not this one"].firstMatch.tap()
+        XCTAssertTrue(app.staticTexts[gone].waitForNonExistence(timeout: 10), gone)
+        scroll(to: row("Swiped away"))
+        row("Swiped away").tap()
+        XCTAssertTrue(app.navigationBars["Swiped away"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts[gone].exists)
+        shot("swiped away")
+        app.buttons["Bring back"].firstMatch.tap()
+        XCTAssertTrue(app.staticTexts["Nothing is swiped away."].waitForExistence(timeout: 5))
+        back()
+        backUp()
+        XCTAssertTrue(app.staticTexts[gone].waitForExistence(timeout: 15), "\(gone) is suggested again")
+        shot("brought back")
+        // A day taken back, one of the month before entered and deleted, and the date on which the piece was begun.
+        searchAnew("chopin op 28 no 7")
+        let prelude = app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'Prelude in A major'")).firstMatch
+        XCTAssertTrue(prelude.waitForExistence(timeout: 10))
+        prelude.tap()
+        XCTAssertTrue(any("Level to play").waitForExistence(timeout: 10))
+        app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Status'")).firstMatch.tap()
+        app.buttons["Once played"].tap()
+        XCTAssertTrue(app.buttons["Played today"].waitForExistence(timeout: 5))
+        app.buttons["Played today"].tap()
+        XCTAssertTrue(app.buttons["Undo"].waitForExistence(timeout: 5))
+        shot("played today")
+        app.buttons["Undo"].tap()
+        XCTAssertTrue(app.buttons["Played today"].waitForExistence(timeout: 5))
+        row("Days and dates").tap()
+        XCTAssertTrue(app.buttons["Set a date"].firstMatch.waitForExistence(timeout: 5))
+        app.buttons["Set a date"].firstMatch.tap()
+        XCTAssertTrue(app.buttons["Take the date away"].waitForExistence(timeout: 5))
+        let last = Calendar.current.date(byAdding: .month, value: -1, to: .now)!, day = Calendar.current.date(bySetting: .day, value: 12, of: Calendar.current.dateInterval(of: .month, for: last)!.start)!
+        app.datePickers.allElementsBoundByIndex.max { $0.frame.minY < $1.frame.minY }!.buttons.firstMatch.tap()
+        XCTAssertTrue(app.buttons["Previous Month"].waitForExistence(timeout: 5))
+        app.buttons["Previous Month"].tap()
+        sleep(1)
+        shot("the calendar")
+        app.buttons.matching(NSPredicate(format: "label MATCHES %@", ".*\\b12\\b.*")).allElementsBoundByIndex.last!.tap()
+        close("Previous Month")
+        app.buttons["Add this day"].tap()
+        XCTAssertTrue(title("Played on 1 day").waitForExistence(timeout: 5))
+        let entered = app.staticTexts[day.formatted(date: .long, time: .omitted)].firstMatch
+        XCTAssertTrue(entered.exists, "the day of the month before")
+        shot("a day entered")
+        entered.swipeLeft(velocity: .slow)
+        XCTAssertTrue(app.buttons["Delete"].firstMatch.waitForExistence(timeout: 5))
+        app.buttons["Delete"].firstMatch.tap()
+        XCTAssertTrue(app.sheets.matching(NSPredicate(format: "label BEGINSWITH %@", "Delete “")).firstMatch.waitForExistence(timeout: 5))
+        app.buttons.matching(identifier: "Delete").allElementsBoundByIndex.last!.tap()
+        XCTAssertTrue(title("Played on 1 day").waitForNonExistence(timeout: 5))
+        back()
+        // The list's title and level corrected, shown on the page, and put back.
+        for _ in 0..<4 where !row("Correct the piece").isHittable { pullDown() }
+        row("Correct the piece").tap()
+        XCTAssertTrue(app.textFields["Title"].waitForExistence(timeout: 5))
+        app.textFields["Title"].tap()
+        app.textFields["Title"].typeText("Zz")
+        app.steppers.firstMatch.buttons.element(boundBy: 1).tap()
+        XCTAssertTrue(app.buttons.matching(identifier: "As in the list").element(boundBy: 1).waitForExistence(timeout: 5), "one for the title, one for the level")
+        shot("corrected")
+        back()
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'Zz'")).firstMatch.waitForExistence(timeout: 5))
+        shot("the page with the user's title")
+        row("Correct the piece").tap()
+        for _ in 0..<2 { app.buttons["As in the list"].firstMatch.tap(); sleep(1) }
+        XCTAssertFalse(app.buttons["As in the list"].exists)
+        back()
+        XCTAssertTrue(prelude.waitForExistence(timeout: 5))
+        XCTAssertFalse(app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'Zz'")).firstMatch.exists)
+        back()
+        // A search, the hardest first, then one level of it alone.
+        searchAnew("clementi")
+        let order = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Sort and filter'")).firstMatch
+        XCTAssertTrue(order.waitForExistence(timeout: 10))
+        /// The levels on the page, from above.
+        func levels() -> [Double] {
+            app.staticTexts.matching(NSPredicate(format: "label MATCHES %@", ".* to play [0-9.]+.*")).allElementsBoundByIndex.map { ($0.frame.minY, $0.label) }.sorted { $0.0 < $1.0 }
+                .compactMap { one in one.1.range(of: "(?<= to play )[0-9.]+", options: .regularExpression).flatMap { Double(one.1[$0]) } }
+        }
+        order.tap()
+        XCTAssertTrue(app.buttons["Hardest first"].waitForExistence(timeout: 5))
+        shot("sort and filter")
+        app.buttons["Hardest first"].tap()
+        close("Hardest first")
+        XCTAssertTrue(row("Hardest first").waitForExistence(timeout: 5))
+        let sorted = levels()
+        print("SORTED \(sorted)")
+        XCTAssertTrue(sorted.count > 4 && zip(sorted, sorted.dropFirst()).allSatisfy { $0 >= $1 }, "\(sorted)")
+        order.tap()
+        app.buttons["Level"].firstMatch.tap()
+        XCTAssertTrue(app.buttons["3 to 4"].waitForExistence(timeout: 5))
+        app.buttons["3 to 4"].tap()
+        close("3 to 4")
+        close("Hardest first")
+        XCTAssertTrue(app.buttons["Show all"].waitForExistence(timeout: 5))
+        let some = levels()
+        XCTAssertTrue(!some.isEmpty && some.allSatisfy { (3...4).contains($0) }, "\(some)")
+        shot("level 3 to 4, the hardest first")
+        app.buttons["Show all"].tap()
+        XCTAssertTrue(app.buttons["Show all"].waitForNonExistence(timeout: 5))
+        endSearch()
+        // A piece taken out of a book that the app knows, and brought back.
+        app.buttons["My books"].tap()
+        XCTAssertTrue(app.navigationBars["My books"].waitForExistence(timeout: 5))
+        app.searchFields.firstMatch.tap()
+        app.searchFields.firstMatch.typeText("chopin nocturnes henle")
+        XCTAssertTrue(row("HN 185").waitForExistence(timeout: 10))
+        XCTAssertTrue(row("Add “chopin nocturnes henle”").exists, "by its title, too")
+        row("HN 185").tap()
+        XCTAssertTrue(row("HN 185").waitForExistence(timeout: 5))
+        row("HN 185").tap()
+        XCTAssertTrue(title("Pieces").waitForExistence(timeout: 5))
+        let first = app.cells.containing(NSPredicate(format: "label CONTAINS ' to play '")).firstMatch, name = first.staticTexts.firstMatch.label
+        first.swipeLeft(velocity: .slow)
+        XCTAssertTrue(app.buttons["Take out"].firstMatch.waitForExistence(timeout: 5))
+        app.buttons["Take out"].firstMatch.tap()
+        XCTAssertTrue(app.staticTexts[name].waitForNonExistence(timeout: 5), name)
+        scroll(to: app.buttons["Bring back"])
+        XCTAssertTrue(app.staticTexts[name].exists)
+        shot("taken out")
+        app.buttons["Bring back"].tap()
+        XCTAssertTrue(app.buttons["Bring back"].waitForNonExistence(timeout: 5))
+        for _ in 0..<8 where !app.staticTexts[name].exists { pullDown() }
+        XCTAssertTrue(app.staticTexts[name].exists)
+        shot("back in the book")
+    }
+
     /// A book that no source knows: a picture of its contents page gives its pieces, and a tap takes away a wrong one.
     func testBookPages() throws {
         step("picture")

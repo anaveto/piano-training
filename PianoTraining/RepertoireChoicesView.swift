@@ -141,8 +141,8 @@ struct CorrectionView: View {
         if mine.corrections[id]?[keyPath: part] != nil { Said("In the list: \(listed)", "As in the list") { text.wrappedValue = listed } }
     }
 
+    private func said(_ level: Double?) -> String { level?.formatted(.number.precision(.fractionLength(1))) ?? "not known" }
     @ViewBuilder private func level(_ name: String, _ about: String, _ part: WritableKeyPath<Correction, Double?>, _ now: Double?, _ listed: Double?) -> some View {
-        func said(_ level: Double?) -> String { level?.formatted(.number.precision(.fractionLength(1))) ?? "not known" }
         Labeled(name, about) {
             Stepper(said(now), value: Binding { now ?? 0 } set: { new in mine.correct(id) { $0[keyPath: part] = (2 * new).rounded() / 2 } }, in: 0...12, step: 0.5).fixedSize().accessibilityLabel(name)
         }
@@ -170,7 +170,6 @@ struct AimLevel: View {
     let centre: Double
 
     var body: some View {
-        func said(_ level: Double) -> String { level.formatted(.number.precision(.fractionLength(1))) }
         Labeled("Level", "About how hard the next pieces are to play, on the scale of the whole app: 12 is the hardest.") {
             Stepper(said(wish.aim(centre)), value: Binding { wish.aim(centre) } set: { set((2 * $0).rounded() / 2) }, in: 0.5...11.5, step: 0.5).fixedSize().accessibilityLabel("Level")
         }
@@ -179,6 +178,8 @@ struct AimLevel: View {
             Said("Set by you. By your pieces: \(said(own))", "By your pieces") { set(nil) }
         }
     }
+
+    private func said(_ level: Double) -> String { level.formatted(.number.precision(.fractionLength(1))) }
 
     /// The number is what counts: the steps to easier or harder begin at it again.
     private func set(_ level: Double?) {
