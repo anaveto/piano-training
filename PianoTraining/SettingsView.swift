@@ -153,7 +153,7 @@ struct TrainingRows: Rowed {
             Section {
                 ChordAsks()
                 ChordAnswers()
-                Titled("Without “Automatic”") { ChordFrom() }
+                When(!settings.autoChords, "Automatic", "off") { Titled("Without “Automatic”") { ChordFrom() } }
             }
             rule($settings.chordRule, Settings.first.chordRule, of: "chords")
             chords
@@ -328,14 +328,8 @@ struct TrainingRows: Rowed {
     /// The times of answers are kept.
     private var isTimed: Bool { [.notes, .chords].contains(subject) }
 
-    /// Several may have one name; the search leads to the first.
-    private static func once(_ names: [String]) -> [Leaf] {
-        var seen: Set<String> = []
-        return names.filter { seen.insert($0).inserted }.map { Leaf($0) }
-    }
-
     private var orderLink: some Part {
-        Page("Order", "The order in which new ones come in. You can drag each to another place or put it next.", searches: true, entries: { Self.once(course.path.map(course.name)) }) { OrderView(course: course, order: order) }
+        Page("Order", "The order in which new ones come in. You can drag each to another place or put it next.", searches: true, entries: { course.path.map { Leaf(course.name($0)) }.once }) { OrderView(course: course, order: order) }
     }
 
     /// The days until something known comes once more.

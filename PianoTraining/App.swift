@@ -721,6 +721,7 @@ struct TrainingView<Question: View, Controls: View>: View {
         .navigationBarTitleDisplayMode(.inline)
         .onAppear {
             // Another training may have changed them since this page was made.
+            course.adopt(settings)
             trainer.enter()
         }
         .onChange(of: settings) { course.adopt(settings) }

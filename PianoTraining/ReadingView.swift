@@ -5,8 +5,8 @@ struct ReadingView: View {
     /// The styles with their composers and collections, the kinds, the metres and what is hard.
     static var nodes: [Leaf] {
         let works = Library.shared.works, styles = Set(works.map(\.style))
-        return [everything, evenly].map { Leaf($0) } + styles.sorted().map { Leaf($0, also: ["Styles"]) } + Set(works.flatMap { [$0.composer, $0.collection] }).subtracting(styles).sorted().map { Leaf($0) }
-            + (Set(works.map(\.kind)).sorted() + metres + Library.difficulties).map { Leaf($0) }
+        return ([everything, evenly].map { Leaf($0) } + styles.sorted().map { Leaf($0, also: ["Styles"]) } + Set(works.flatMap { [$0.composer, $0.collection] }).subtracting(styles).sorted().map { Leaf($0) }
+            + (Set(works.map(\.kind)).sorted() + metres + Library.difficulties).map { Leaf($0) }).once
     }
     private static let everything = Words("Everything", "All styles, also those of later versions. Off: only the styles ticked below."), evenly = Words("Each style as often as the others", "Off: a style with more music comes more often.")
     private static let metres = ["2/4", "3/4", "4/4", "2/2", "3/8", "6/8", "9/8", "12/8"]

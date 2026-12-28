@@ -85,6 +85,7 @@ struct SightSetupView: View {
         .navigationDestination(isPresented: $started) { SightReadingView(player, statistics, course, settings, waiting: settings.waitForPedal && !byPedal) }
         .onAppear {
             // Another training may have changed them since this page was made.
+            course.adopt(settings)
         }
     }
 }

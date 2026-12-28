@@ -83,6 +83,7 @@ struct TechniqueView: View {
         .modifier(OwnExercisesPages(own: made, player: player, statistics: statistics, course: passages, settings: settings))
         .onAppear {
             // Another training may have changed them since this page was made.
+            course.adopt(settings)
         }
     }
 }

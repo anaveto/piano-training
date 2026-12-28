@@ -40,6 +40,8 @@ struct SoloView: View {
         .sheet(isPresented: $showsProgress) { ProgressSheet(subject: .solo, color: settings.color(.wrong)) }
         .navigationDestination(isPresented: $started) { SoloPage(player, statistics, course, settings, waiting: settings.waitForPedal && !byPedal) }
         .onAppear {
+            // Another training may have changed them since this page was made.
+            course.adopt(settings)
         }
     }
 }

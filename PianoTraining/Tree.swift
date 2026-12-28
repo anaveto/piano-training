@@ -222,7 +222,8 @@ struct Page<Content: Part>: Part {
     init<Shown: View>(_ name: String, _ about: String?, detail: String? = nil, searches: Bool = false, entries: @escaping @MainActor () -> [Leaf], @ViewBuilder list: @escaping () -> Shown) where Content == Parts< > {
         (words, self.detail) = (Words(name, about), detail)
         open = { place in AnyView(PageView(place: place, searches: !searches, content: list)) }
-        inside = entries
+        // Tens of thousands stand in the orders: only a search needs them, no page that opens.
+        inside = { Desk.isListing ? entries() : [] }
     }
 
     var body: some View {
@@ -291,12 +292,14 @@ extension View {
 
 /// Which page is open, and what a search leads to.
 @MainActor @Observable final class Desk {
+    /// The entries of the lists are asked for.
+    fileprivate(set) static var isListing = false
     struct Sought: Equatable { let place: [String], name: String }
 
     var path: [[String]]
     var sought: Sought?
     @ObservationIgnored private let top: SettingsPages
-    @ObservationIgnored private(set) lazy var nodes = top.nodes { didSet { ids = nil } }
+    @ObservationIgnored private(set) var nodes: [Leaf] = [] { didSet { ids = nil } }
     @ObservationIgnored private var ids: [String: Leaf]?
     var byID: [String: Leaf] {
         if let ids { return ids }
@@ -307,21 +310,19 @@ extension View {
 
     init(_ top: SettingsPages, at page: String?) { (self.top, path) = (top, page.map { [[$0]] } ?? []) }
 
-    /// The names as they are by now: a search begins.
-    func renew() { nodes = top.nodes }
+    /// The names as they are by now, the entries of all lists with them: a search begins.
+    func renew() { nodes = top.all }
 
     func view(_ place: [String]) -> AnyView {
-        func open() -> AnyView? { nodes.first { $0.open != nil && $0.route == place }?.open?(place) }
-        if let view = open() { return view }
-        renew()
-        return open() ?? AnyView(EmptyView())
+        // As the settings are now, so that what stands behind a choice of just before is there too.
+        top.nodes.first { $0.open != nil && $0.route == place }?.open?(place) ?? AnyView(EmptyView())
     }
 
     /// To the row itself, to the switch that it needs, or to the page.
     func go(to node: Leaf) {
         let place = node.needs?.place ?? (node.open == nil ? node.place : node.route)
         path = place.indices.map { Array(place[...$0]) }
-        sought = node.needs.map { Sought(place: place, name: $0.name) } ?? (node.open == nil ? Sought(place: place, name: node.key) : nil)
+        sought = node.needs.map { needs in Sought(place: place, name: nodes.first { $0.place == place && $0.words.name == needs.name }?.key ?? needs.name) } ?? (node.open == nil ? Sought(place: place, name: node.key) : nil)
     }
 }
 
@@ -458,14 +459,39 @@ struct OnStart<Content: View>: Part {
     var nodes: [Leaf] { [] }
 }
 
+extension [Leaf] {
+    /// Several may have one name; the search leads to the first.
+    var once: [Leaf] {
+        var seen: Set<String> = []
+        return filter { seen.insert($0.words.name).inserted }
+    }
+}
+
 // MARK: The list for the checks
 
 extension SettingsPages {
+    /// With the entries of all lists.
+    var all: [Leaf] {
+        Desk.isListing = true
+        defer { Desk.isListing = false }
+        return nodes
+    }
+
     /// Every setting with its place, as JSON.
     func write(to file: URL) {
         struct Line: Encodable { let id: String, name: String, about: String?, place: [String], also: [String], condition: String? }
-        let start = Date.now, nodes = nodes
-        print("made in \(Int(Date.now.timeIntervalSince(start) * 1000)) ms")
+        func timed<Value>(_ name: String, _ make: () -> Value) -> Value {
+            let start = Date.now, made = make()
+            print("\(name): \(Int(Date.now.timeIntervalSince(start) * 1000)) ms")
+            return made
+        }
+        _ = timed("the trainings read") { Courses.shared }
+        _ = timed("the music read") { (Library.shared.works.count, LeadBook.shared.tunes.count, PieceList.isThere) }
+        _ = timed("the pages alone") { self.nodes }
+        _ = timed("the pages alone, again") { self.nodes }
+        _ = timed("with all entries, the first time") { all }
+        let nodes = timed("with all entries, again") { all }
+        timed("a change taken over by all trainings") { Courses.shared.adopt(settings) }
         let lines = nodes.map { Line(id: $0.id, name: $0.words.name, about: $0.words.about, place: $0.told, also: $0.also, condition: $0.needs.map { "\($0.name) \($0.how)" }) }, coder = JSONEncoder()
         coder.outputFormatting = [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes]
         do { try coder.encode(lines).write(to: file) } catch { log.error("settings not listed: \(error, privacy: .public)") }
