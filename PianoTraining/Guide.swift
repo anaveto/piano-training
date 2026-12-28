@@ -20,6 +20,8 @@ struct Guide: Equatable {
     private static let colours = "Green is right, yellow not quite, red wrong or missing. The sign beside a note says what it was: early, late, short, long, the key that was played in its place. Tap it and it says so in words. Notes held by the pedal count for as long as they sound."
     private static let swing = "Of two eighths, or of two sixteenths where it says 16ths, the first one is longer: about 2 : 1 when they come slowly, nearer to even the faster they come."
     private static let steady = "It stays at the tempo that is set."
+    /// Of Technique: how many of the keys come on a day.
+    private static func keys(_ settings: Settings) -> String { settings.technique.keysADay < 15 ? " An exercise comes in \(counted(settings.technique.keysADay, "key")) a day; the others have their turn on the next days." : "" }
     private static let climb = "It begins slowly. Perfect, and it comes a little faster, until the first mistake. Then it goes back to just before that tempo, comes perfect a couple of times there, and is put away until tomorrow. A little every day: the tempo grows over days and weeks by itself, until the exercise is perfect at speed without effort."
 
     /// How an exercise begins that was never played.
@@ -124,7 +126,7 @@ struct Guide: Equatable {
                 "How loud": facts.loudness == nil ? nil : "As the signs between the staves say: pp very soft, p soft, mp and mf in between, f loud, ff very loud. crescendo: louder and louder. diminuendo: softer and softer.",
                 "\(drill.form.rawValue)": drill.help,
                 "What counts": facts.waits ? "Right notes. " + colours : "Right notes, and even ones: each is compared with its neighbours, in time and in loudness, as an ear hears it. " + (drill.form == .reach ? "How long a note is held does not count: the hand needs the time. " : "") + colours,
-                "How it goes on": facts.waits ? nil : facts.pushes ? climb + " When some keys fail, only they come until they are past that tempo." : steady,
+                "How it goes on": facts.waits ? nil : facts.pushes ? climb + Self.keys(settings) + " When some keys fail, only they come until they are past that tempo." : steady,
                 "How fast": "The aim is even sixteenth notes, four to a beat, at \(settings.technique.most / 4) beats a minute; less for chords, octaves and leaps. Beyond that it goes only when you set the tempo yourself."])
         case .passages:
             if facts.isPiece {
@@ -363,7 +365,7 @@ extension Guide {
         case .technique:
             return Guide("Technique", "Exercises for the hands, through all keys, perfect before they get faster.", [
                 "What it is good for": "Even and controlled playing: scales, arpeggios, chords, octaves, leaps without looking, trills, loudness, voices and pedal.",
-                "How it goes": climb + " When some keys fail, only they come on the next days, until they are past that tempo.",
+                "How it goes": climb + Self.keys(settings) + " When some keys fail, only they come on the next days, until they are past that tempo.",
                 "How fast": "The aim is even sixteenth notes at \(settings.technique.most / 4) beats a minute; less for chords, octaves and leaps.",
                 "The first time": new(.technique, settings),
                 "By hand": own])
