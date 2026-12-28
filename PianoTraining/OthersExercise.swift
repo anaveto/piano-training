@@ -328,9 +328,9 @@ struct OthersExercise {
     // MARK: With a band
 
     /// Chords without their root over the bass and the drums; the app plays the tune.
-    /// `swings`: whether it is swung, where the user says it.
-    init?(band tune: Tune, extract: Int, stage: Int, tempo: Double, turn: Int, swings: Bool? = nil) {
-        guard let made = LeadExercise(tune, extract, .spread, sharps: tune.extracts[extract].sharps, tempo: Int(tempo), swings: swings ?? Style.swings(tune)) else { return nil }
+    /// `swings`: whether it is swung, where the user says it. `style`: the band's, where the user chose one.
+    init?(band tune: Tune, extract: Int, stage: Int, tempo: Double, turn: Int, swings: Bool? = nil, style: Style? = nil) {
+        guard let made = LeadExercise(tune, extract, .spread, sharps: tune.extracts[extract].sharps, tempo: Int(tempo), swings: style?.isSwung ?? swings ?? Style.swings(tune)) else { return nil }
         let metre = made.sheet.time(at: 0), whole = metre.ticks, count = made.sheet.bars.count, own = Double(whole)
         guard metre.unit == 4, metre.beats >= 3, count >= 4 else { return nil }
         (step, self.stage, title, partner, mark) = (.band, stage, "\(tune.by.isEmpty ? "" : tune.by + ": ")\(tune.title)", "the band", "w:\(tune.id):\(extract)")
@@ -405,7 +405,7 @@ struct OthersExercise {
         let swung = Swung(made.sheet.swings, upbeat: 0, pace: 1 / 8 / tempo, times: made.line.flatMap { [$0.start, $0.end] })
         let points: [(tick: Double, time: Double)] = stride(from: -whole, through: (count + 1) * whole, by: 40).map { (Double($0), swung.sounds(Double($0)) / 8 / tempo) }
         plan = isSwung ? Timeline(points) : Timeline(from: 0, to: total, tempo: tempo)
-        if let style = Style.drummed(tune, [metre.beats, metre.unit], isSwung: isSwung) {
+        if let style = style ?? Style.drummed(tune, [metre.beats, metre.unit], isSwung: isSwung) {
             // At a stop the bass drum has the one stroke with all, and it comes early with a chord that does. Before the bars change hands the last beat says so.
             let turns = solo.flatMap { [$0.lowerBound * whole, $0.upperBound * whole] }.filter { $0 < count * whole }
             groove = style.id

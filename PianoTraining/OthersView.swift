@@ -12,7 +12,7 @@ struct OthersView: View {
     private var own: Others { settings.others }
 
     var body: some View {
-        SetUpPage(player, statistics, course, $settings, errorsBy: "step", isEmpty: false) {
+        SetUpPage(player, statistics, course, $settings, errorsBy: "step", isEmpty: settings.autoOthers ? own.path.isEmpty : !own.has(own.step, own.stage)) {
             Section {
                 Toggle(.automatic, isOn: $settings.autoOthers).padding(.vertical, 6)
                 if settings.autoOthers { CourseView(course: course).padding(.vertical, 6) } else {
@@ -27,6 +27,19 @@ struct OthersView: View {
                 Text("The app plays the other part: a singer, the second player at the piano, a band. It never stops for a mistake. Afterwards it says how far apart your notes were, in thousandths of a second. Two good players are usually 30 to 50 apart.")
             }
         } more: {
+            Section {
+                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 6), count: 4), spacing: 6) {
+                    ForEach(Partner.allCases) { partner in Chip(title: partner.name, on: own.partners.contains(partner)) { settings.others.partners.formSymmetricDifference([partner]) } }
+                }
+                .padding(.vertical, 6)
+                if settings.autoOthers ? own.steps.contains(.band) : own.step == .band {
+                    Picker("Style of the band", selection: $settings.others.style) {
+                        Text("As the song has it").tag(Style.Kind?.none)
+                        ForEach(Others.styles) { Text($0.kind.rawValue).tag(Style.Kind?.some($0.kind)) }
+                    }.pickerStyle(.menu).padding(.vertical, 6)
+                }
+            } header: { Text("Who plays with you") } footer: { Text("Where none is chosen, the step says who: a singer for most of them. Steps without music for your choice are left out.") }
+            Section { Signatures(keys: $settings.others.keys) } header: { Text("Keys") } footer: { Text("By their signs. Where none is chosen, all of them come.") }
             Section {
                 Toggle("The other part on the page", "Its notes stand above yours, as in real piano parts of songs.", isOn: $settings.others.voice).padding(.vertical, 6)
                 Toggle("Sign for the breath", "A circle that fills in the beat before the singer comes in. It stands for the breath that you would see and hear.", isOn: $settings.others.breath).padding(.vertical, 6)

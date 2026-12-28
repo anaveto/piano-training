@@ -162,6 +162,32 @@ for (step, made) in all {
 print("sounds: \(heard.sorted { $0.value > $1.value }.map { "\($0.key.rawValue) \($0.value)" }.joined(separator: ", ")); several partners at once in \(several)")
 let waits = duets.pieces.reduce(into: [Int: Int]()) { for cut in $1.cuts where cut.kind == "wait" { $0[min(16, cut.count), default: 0] += 1 } }
 ok(duets.pieces.contains { $0.kind == "trio" } && waits.filter { $0.key >= 4 }.values.reduce(0, +) >= 100, "long rests to count: \(waits.sorted { $0.key < $1.key }.map { "\($0.key) bars \($0.value)" }.joined(separator: ", "))")
+// What the user chooses comes: the partner, the key, the band's style.
+for partner in Partner.allCases {
+    var own = Others(), steps = 0, other = 0
+    own.partners = [partner]
+    for step in OthersStep.allCases where step != .band {
+        for stage in 1...3 {
+            let next = (0..<6).compactMap { duets.choose(step, stage, level: 4, turn: $0, own, isSeen: { _ in false }) }
+            if !next.isEmpty { steps += 1 }
+            other += next.count { duets.pieces[$0.piece].group != partner }
+        }
+    }
+    ok(steps >= 6 && other == 0, "\(partner.name): \(steps) of 27 stages have music, \(other) times another partner")
+}
+var inKey = Others(), beside = 0, without: [Int] = []
+for sharps in -6...6 {
+    inKey.keys = [sharps]
+    let next = (0..<12).compactMap { duets.choose(.strict, 2, level: 4, turn: $0, inKey, isSeen: { _ in false }) }
+    if next.isEmpty { without.append(sharps) }
+    beside += next.count { $0.cut.sharps != sharps }
+}
+ok(beside == 0 && without.isEmpty, "music in each key that is chosen, \(beside) times in another one; none for the signatures \(without)")
+let sample = book.tunes.prefix(40).compactMap { tune in tune.extracts.indices.first { tune.extracts[$0].bars.count >= 8 && tune.extracts[$0].time == [4, 4] }.map { (tune, $0) } }
+for style in Others.styles {
+    let bad = sample.filter { tune, extract in OthersExercise(band: tune, extract: extract, stage: 1, tempo: 90, turn: 0, style: style).map { $0.groove != style.id || $0.isSwung != style.isSwung } ?? true }.count
+    ok(10 * bad <= sample.count, "the band plays \(style.kind.rawValue) where it is chosen, but for \(bad) of \(sample.count) tunes")
+}
 // Who begins has the duets that were written for that.
 let firsts = (0..<20).compactMap { duets.choose(.strict, 1, level: 1.5, turn: $0, isSeen: { _ in false }) }
 ok(2 * firsts.count(where: { duets.pieces[$0.piece].begins == true }) > firsts.count, "the first steps have duets for beginners \(firsts.count(where: { duets.pieces[$0.piece].begins == true })) of \(firsts.count) times")

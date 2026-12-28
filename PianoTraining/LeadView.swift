@@ -65,19 +65,7 @@ struct LeadView: View {
         }
         Section { StylesPage.link($settings.leads.rhythms) } footer: { Text("The app plays the tune and the drums, you accompany in the rhythm of the style. Each style has songs of its own.") }
         Section {
-            HStack(spacing: 24) {
-                Button("All") { settings.leads.keys = Set(-7...7) }
-                Button("None") { settings.leads.keys = [] }
-            }
-            .buttonStyle(.borderless)
-            .padding(.vertical, 6)
-            HStack(spacing: 6) {
-                ForEach(-7...7, id: \.self) { sharps in
-                    Chip(title: sharps == 0 ? "–" : "\(abs(sharps))\(sharps > 0 ? "♯" : "♭")", on: own.keys.contains(sharps)) { settings.leads.keys.formSymmetricDifference([sharps]) }
-                        .accessibilityLabel(Leads.signs(sharps))
-                }
-            }
-            .padding(.vertical, 6)
+            Signatures(keys: $settings.leads.keys)
         } header: { Text("Keys") } footer: { Text("By their signs: a tune in minor comes in the minor key.") }
     }
 
@@ -87,6 +75,27 @@ struct LeadView: View {
             OwnAccompaniments(own: $settings.harmony.own, chosen: $settings.leads.accompaniment, all: settings.harmony.own, way: LeadWay.left.name)
             Menued(.order, Technique.Order.allCases, $settings.leads.order, \.rawValue)
         }
+    }
+}
+
+/// Keys by their signs, 7 flats to 7 sharps.
+struct Signatures: View {
+    @Binding var keys: Set<Int>
+
+    var body: some View {
+        HStack(spacing: 24) {
+            Button("All") { keys = Set(-7...7) }
+            Button("None") { keys = [] }
+        }
+        .buttonStyle(.borderless)
+        .padding(.vertical, 6)
+        HStack(spacing: 6) {
+            ForEach(-7...7, id: \.self) { sharps in
+                Chip(title: sharps == 0 ? "–" : "\(abs(sharps))\(sharps > 0 ? "♯" : "♭")", on: keys.contains(sharps)) { keys.formSymmetricDifference([sharps]) }
+                    .accessibilityLabel(Leads.signs(sharps))
+            }
+        }
+        .padding(.vertical, 6)
     }
 }
 

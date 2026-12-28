@@ -15,7 +15,7 @@ struct Style: Identifiable {
         }
     }
     /// What a band calls it. Several rhythms belong to one kind.
-    enum Kind: String, CaseIterable {
+    enum Kind: String, CaseIterable, Codable {
         case pop = "Pop", ballad = "Ballad", rock = "Rock", waltz = "Waltz", slow = "Slow in six", country = "Country", reggae = "Reggae", swing = "Swing", blues = "Blues shuffle", gospel = "Gospel", soul = "Soul", funk = "Funk",
              bossa = "Bossa nova", samba = "Samba", salsa = "Salsa"
         /// It can be told from the others by its rhythm: chords held or on every beat belong to all of them.

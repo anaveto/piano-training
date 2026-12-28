@@ -137,16 +137,17 @@ final class Duettist {
     }
 
     private func made(_ step: OthersStep, _ stage: Int, level: Double, share: Double) -> OthersExercise? {
+        let style = settings.others.style.flatMap { kind in Others.styles.first { $0.kind == kind } }
         for _ in 0..<12 {
             defer { turn += 1 }
             if step == .band {
-                let tunes = LeadBook.shared.tunes, all = tunes.indices.flatMap { tune in tunes[tune].extracts.indices.filter { tunes[tune].extracts[$0].bars.count >= 8 && tunes[tune].extracts[$0].time == [4, 4] }.map { (tune, $0) } }
+                let tunes = LeadBook.shared.tunes, all = tunes.indices.flatMap { tune in tunes[tune].extracts.indices.filter { tunes[tune].extracts[$0].bars.count >= 8 && tunes[tune].extracts[$0].time == [4, 4] && settings.others.takes(tunes[tune].extracts[$0].sharps) }.map { (tune, $0) } }
                 guard !all.isEmpty else { break }
                 let open = all.filter { !course.isSeen("w:\(tunes[$0.0].id):\($0.1)") }, (tune, extract) = (open.isEmpty ? all : open)[Int.random(in: 0..<max(1, open.isEmpty ? all.count : open.count))]
-                if let made = OthersExercise(band: tunes[tune], extract: extract, stage: stage, tempo: (100 * share).rounded(), turn: turn, swings: settings.leads.swings[tunes[tune].id]) { return made }
+                if let made = OthersExercise(band: tunes[tune], extract: extract, stage: stage, tempo: (100 * share).rounded(), turn: turn, swings: settings.leads.swings[tunes[tune].id], style: style) { return made }
                 continue
             }
-            guard let (piece, cut) = Duets.shared.choose(step, stage, level: level, turn: turn, isSeen: course.isSeen) else { break }
+            guard let (piece, cut) = Duets.shared.choose(step, stage, level: level, turn: turn, settings.others, isSeen: course.isSeen) else { break }
             do {
                 let music = try Duets.shared.music(piece)
                 if let made = OthersExercise(step, stage, Duets.shared.pieces[piece], cut, music, curves: Duets.shared.curves, turn: turn, tempo: share) { return made }

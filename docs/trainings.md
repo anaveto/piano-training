@@ -279,7 +279,8 @@ Each of the ten comes in three stages, with less help and a closer limit each ti
 - **What counts:** how far apart two notes are that belong together, see [How it judges](how-it-judges.md#playing-with-others). Nobody stops: after a slip the player goes on.
 - **After each try** the page says how far apart the notes were, who was first, and how much was in time. The same music comes up to three times, until it is good.
 - The tempo is 80% of the usual one in the first stage, 90% in the second and 100% in the third.
-- The check-up, the level of the music, the steps, the distance that is allowed, the partner's staff and loudness, a metronome and a bar that moves with the music are in the settings.
+- **By hand:** who plays with the player, the keys and the band's style can be chosen at any time; without "Automatic" also the step, its stage, the level and the tempo.
+- The check-up, the level of the music, the steps, the distance that is allowed, the partner's staff and loudness, a metronome and a bar that moves with the music are in the settings. The check-up, too, asks first for the player's own verdict where that is on.
 
 ## Pieces
 

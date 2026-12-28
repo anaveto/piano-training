@@ -155,7 +155,7 @@ class Model:
 
 def cuts(own, other, count, marks, level, whole):
     """[kind, from, to, level in tenths, how many]: "strict" bars in time with notes at the same time, "entry" bars that the player has alone before the partner,
-    "wait" bars that the partner has alone, "change" with a written change, "turn" with two phrases of the partner, "whole"."""
+    "wait" bars that the partner has alone, "change" with a written change, "turn" with two phrases of the partner, "whole"; at last the signs of the key."""
     out, shared = [], [len(own.onsets(i) & other.onsets(i)) for i in range(count)]
     def add(kind, a, b, n):
         levels = [level[i] for i in range(a, b) if level[i]]
@@ -203,7 +203,7 @@ def cuts(own, other, count, marks, level, whole):
         b = next((a + n for n in (8, 12, 16) if a + n <= count and sum(shared[a:a + n]) >= n), None)
         if b: add("turn", a, b, sum(1 for s in starts if a <= s < b)); last = a
     if whole and 8 <= count <= 80 and sum(shared) >= count: add("whole", 0, count, sum(other.sounds(i) for i in range(count)))
-    return out
+    return [c + [max(-7, min(7, sharps_at(own, c[1])))] for c in out]
 
 # ---- The parts that are kept
 

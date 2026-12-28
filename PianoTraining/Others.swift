@@ -64,8 +64,17 @@ enum OthersStep: String, CaseIterable, Codable, Identifiable {
     }
 }
 
+/// Who can play with the user, beside the band.
+enum Partner: String, CaseIterable, Codable, Identifiable {
+    case singer, hymn, pianist, violin, cello, flute, several
+    var id: String { rawValue }
+    var name: String { switch self { case .singer: "A singer"; case .hymn: "People who sing hymns"; case .pianist: "A second pianist"; case .violin: "A violin"; case .cello: "A cello"; case .flute: "A flute"; case .several: "Two to four players" } }
+}
+
 /// What is chosen for Playing with others.
 struct Others: Codable, Equatable {
+    /// With whom, and in which keys by their signs, 7 flats to 7 sharps; where none is chosen, all. The band's style, as a band calls it; nothing: as the song has it.
+    var partners: Set<Partner> = [], keys: Set<Int> = [], style: Style.Kind?
     /// Those that the automatic mode brings.
     var steps = Set(OthersStep.allCases)
     /// Without the automatic mode.
@@ -78,5 +87,12 @@ struct Others: Codable, Equatable {
     /// The public repository has no music with a partner.
     static let isThere = Bundle.main.url(forResource: nil, withExtension: "duets") != nil
 
-    var path: [String] { OthersStep.path.filter { OthersStep.split($0).map { steps.contains($0.step) } ?? false } }
+    /// Without the stages for which there is no music with the chosen partners and keys.
+    var path: [String] { OthersStep.path.filter { OthersStep.split($0).map { steps.contains($0.step) && has($0.step, $0.stage) } ?? false } }
+    func has(_ step: OthersStep, _ stage: Int) -> Bool { step == .band || partners.isEmpty && keys.isEmpty || Self.found(step, stage, self) }
+    /// Looks into the music; the app sets it (Duets.swift).
+    static var found: (OthersStep, Int, Others) -> Bool = { _, _, _ in true }
+    func takes(_ sharps: Int?) -> Bool { keys.isEmpty || sharps.map(keys.contains) ?? true }
+    /// The rhythms that the band can have by itself: one of each kind, in four.
+    static let styles = Style.Kind.allCases.compactMap { kind in Style.all.first { $0.kind == kind && $0.metre == .four && !$0.drums.isEmpty } }
 }
