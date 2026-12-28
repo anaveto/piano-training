@@ -96,6 +96,13 @@ extension Sheet {
             guard let a = spots.firstIndex(of: tie.spot), let b = spots.firstIndex(of: tie.next) else { return nil }
             return (tie.line, a, b)
         })
+        // Where a line has one note alone of a slur, there is a short curve beside it.
+        piece = piece.slurred(lines.enumerated().flatMap { number, line in
+            slurs.compactMap { own in
+                guard own.from.bar < line.lowerBound || own.to.bar >= line.upperBound, let part = clipped(own, to: line), part.from == part.to else { return nil }
+                return (number, Set(spots.indices.filter { spots[$0].place == part.from && spots[$0].pitch != nil }), own.from.bar < line.lowerBound)
+            }
+        })
         piece.extras = extras
         return Engraving(piece: piece, spots: spots, lines: lines)
     }
@@ -238,7 +245,9 @@ extension Sheet {
                 if begun <= own.begin, own.begin < begun + whole { room("crescendo", own.begin) }
                 if begun <= own.begin, own.end <= begun + whole { room("stop", own.end) }
             }
-            for sign in bar.signs ?? [] where sign.tick <= whole {
+            // One that stands behind the end, as in a bar that was read too long, comes at the end: none is lost.
+            for var sign in bar.signs ?? [] {
+                sign.tick = min(sign.tick, whole)
                 let isStop = sign.name == "stop"
                 if isStop, open.remove(sign.number) == nil { continue }
                 go(to: sign.tick)
@@ -451,7 +460,8 @@ extension Sheet {
                 let asked = plain.map(\.beam)
                 for event in plain.indices { plain[event].beam = nil }
                 let usual = beams(plain, Self.starts(plain, bar: ticks(of: bar)), bar, Tuplets(plain))
-                for event in plain.indices { if let own = asked[event], !plain[event].isGrace, !plain[event].pitches.isEmpty, plain[event].length.type >= 8, own != ["continue", "end"].contains(usual[event].first) { plain[event].beam = own } }
+                let pairs = Self.pairs(plain)
+                for event in plain.indices { if let own = asked[event], pairs[event] == nil, !plain[event].pitches.isEmpty, plain[event].length.type >= 8, own != ["continue", "end"].contains(usual[event].first) { plain[event].beam = own } }
                 bars[bar].voices[voice].events = plain
             }
         }
@@ -493,6 +503,13 @@ extension Sheet {
             group.append(index)
         }
         close()
+        // Small notes in a row have a beam of their own.
+        for (index, event) in events.enumerated() {
+            if !event.isGrace || event.pitches.isEmpty || flags(event) == 0 { close(); continue }
+            if event.beam == false { close() }
+            group.append(index)
+        }
+        close()
         return out
     }
 }
@@ -517,16 +534,34 @@ extension Piece {
             }
             func head(_ line: Int, _ note: Int) -> CGPoint? { lines[line].glyphs.first { $0.note == note && (0xE0A0...0xE0AF).contains($0.code & 0xFFFF % 0x2000 | 0xE000) }.map { CGPoint(x: $0.x, y: $0.y) } }
             guard let line = lines.indices.first(where: { lines[$0].start <= begin && begin < lines[$0].end }) else { continue }
-            func curve(_ x1: CGFloat, _ x2: CGFloat, _ y: CGFloat, _ note: Int) -> Shape {
-                let up: CGFloat = 0.9 * space, thick = 0.2 * space, w = (x2 - x1) / 3
-                return Shape(note: note, curved: true, points: [CGPoint(x: x1, y: y), CGPoint(x: x1 + w, y: y - up), CGPoint(x: x2 - w, y: y - up), CGPoint(x: x2, y: y),
-                                                               CGPoint(x: x2 - w, y: y - up - thick), CGPoint(x: x1 + w, y: y - up - thick), CGPoint(x: x1, y: y)])
-            }
-            if let from = head(tie.line, tie.first) { curves[tie.line, default: []].append(curve(from.x + 1.4 * space, CGFloat(lines[tie.line].columns.last!.x), from.y - 0.6 * space, tie.first)) }
-            if let to = head(line, tie.next) { curves[line, default: []].append(curve(to.x - 1.8 * space, to.x, to.y - 0.6 * space, tie.next)) }
+            if let from = head(tie.line, tie.first) { curves[tie.line, default: []].append(Self.curve(from.x + 1.4 * space, CGFloat(lines[tie.line].columns.last!.x), from.y - 0.6 * space, tie.first)) }
+            if let to = head(line, tie.next) { curves[line, default: []].append(Self.curve(to.x - 1.8 * space, to.x, to.y - 0.6 * space, tie.next)) }
         }
-        return Piece(exercise: exercise, key: key, beats: beats, unit: unit, upbeat: upbeat, ticks: ticks, notes: notes, lines: lines.enumerated().map { index, line in
+        return with(notes, curves)
+    }
+
+    private func with(_ notes: [Note], _ curves: [Int: [Shape]]) -> Piece {
+        Piece(exercise: exercise, key: key, beats: beats, unit: unit, upbeat: upbeat, ticks: ticks, notes: notes, lines: lines.enumerated().map { index, line in
             Line(start: line.start, end: line.end, height: line.height, staves: line.staves, columns: line.columns, glyphs: line.glyphs, strokes: line.strokes, shapes: line.shapes + (curves[index] ?? []), words: line.words)
         }, signs: signs, swings: swings)
+    }
+
+    private static func curve(_ x1: CGFloat, _ x2: CGFloat, _ y: CGFloat, _ note: Int, down: Bool = false) -> Shape {
+        let space = CGFloat(Engraver.space), up = (down ? -0.9 : 0.9) * space, thick = (down ? -0.2 : 0.2) * space, w = (x2 - x1) / 3
+        return Shape(note: note, curved: true, points: [CGPoint(x: x1, y: y), CGPoint(x: x1 + w, y: y - up), CGPoint(x: x2 - w, y: y - up), CGPoint(x: x2, y: y),
+                                                       CGPoint(x: x2 - w, y: y - up - thick), CGPoint(x: x1 + w, y: y - up - thick), CGPoint(x: x1, y: y)])
+    }
+
+    /// The end of a slur at the first note of a line, or its beginning at the last one: at the side of the heads, away from the stem.
+    fileprivate func slurred(_ parts: [(line: Int, notes: Set<Int>, ends: Bool)]) -> Piece {
+        var curves: [Int: [Shape]] = [:]
+        let space = CGFloat(Engraver.space)
+        for part in parts {
+            let line = lines[part.line], heads = line.glyphs.filter { part.notes.contains($0.note) && (0xE0A0...0xE0AF).contains($0.code & 0xFFFF % 0x2000 | 0xE000) }.sorted { $0.y < $1.y }
+            guard let top = heads.first, let bottom = heads.last, let staff = line.staves.min(by: { abs(CGFloat($0) + 2 * space - CGFloat(top.y)) < abs(CGFloat($1) + 2 * space - CGFloat(top.y)) }) else { continue }
+            let down = CGFloat(top.y + bottom.y) / 2 > CGFloat(staff) + 2.1 * space, head = down ? bottom : top, x = CGFloat(head.x) + 0.6 * space, y = CGFloat(head.y) + (down ? 0.9 : -0.9) * space
+            curves[part.line, default: []].append(part.ends ? Self.curve(x - 2.4 * space, x, y, head.note, down: down) : Self.curve(x, max(x + 2 * space, CGFloat(line.columns.last!.x)), y, head.note, down: down))
+        }
+        return curves.isEmpty ? self : with(notes, curves)
     }
 }

@@ -487,6 +487,18 @@ func page(_ folder: String) {
             check(other.slurs == own.slurs.filter { $0 != one }, "bar \(bar + 1): \(slur.name) goes alone")
         } }
     }
+    // Two small notes stand under one beam, and one chosen apart has its flag.
+    let small = Pick(Set(own.chosen(Pick(bars: 66..<67, hand: 0)).filter { own.event($0.spot)!.isGrace }.map(\.spot)))
+    func smallBeams() -> [String] { try! own.whole().all("part/measure")[66].all("note").filter { $0.first("grace") != nil }.map { $0.first("beam")?.text ?? "-" } }
+    check(small.notes.count == 2 && smallBeams() == ["begin", "end"], "two small notes under one beam: \(smallBeams())")
+    for spot in small.notes { own.change(spot) { $0.beam = false } }
+    check(smallBeams() == ["-", "-"], "and apart: \(smallBeams())")
+    done(own, "small notes apart")
+    for spot in small.notes { own.change(spot) { $0.beam = nil } }
+    // Two notes of full size that were small ones on the page.
+    var pair = own
+    _ = try! pair.put("grace-short", on: Pick(Set((3...4).map { at(68, 0, $0, pair) })))
+    done(pair, "two notes made small")
     // Lines as in the picture, though the reader changes the metre in them.
     let lines = try! own.engraved(engraver, most: 8, tolerant: true, flows: true, empty: true).lines
     print("the whole piece in \(lines.count) lines:", lines.map { "\($0.lowerBound + 1)–\($0.upperBound)" }.joined(separator: " "))

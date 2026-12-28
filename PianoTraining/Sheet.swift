@@ -394,7 +394,7 @@ extension Sheet {
                             if !isGrace, !isWhole, abs(event.length.ticks - length) > 1.5 { event.length = Self.length(for: length, like: event.length) }
                             if e.attributes["print-object"] == "no", event.pitches.isEmpty { event = Event(gap: Int(length.rounded())) }
                             slurs.read(e, voice: "\(number) \(voice)", staff: hand, at: Double(index) * 100_000 + now, into: &event)
-                            if isOwn, let beam = e.all("beam").first(where: { $0.attributes["number"] ?? "1" == "1" })?.text { event.beam = beam == "continue" || beam == "end" }
+                            if isOwn { event.beam = ["continue", "end"].contains(e.all("beam").first { $0.attributes["number"] ?? "1" == "1" }?.text) }
                             let at = (e.attributes["comment"] ?? "").components(separatedBy: "imgpos:").dropFirst().first?.split(whereSeparator: { !"-0123456789".contains($0) }).prefix(2).compactMap { Int($0) } ?? []
                             if at.count == 2 { event.spot = CGPoint(x: at[0], y: at[1]) }
                             own.events.append(event)

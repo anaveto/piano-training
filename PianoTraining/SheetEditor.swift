@@ -62,6 +62,8 @@ struct SheetEditor: View {
     @State private var adds = false
     /// The note that was chosen before this one, a finger that rests on the notes, and where the lines are for it.
     @State private var earlier: Spot?
+    /// One bar was chosen and nothing done with it yet: the next one is the last of all.
+    @State private var isChoosing = false
     @State private var holding: Hold?
     @State private var places = Places()
     /// A sign that goes from the chosen note to the one that is tapped next.
@@ -132,7 +134,7 @@ struct SheetEditor: View {
             }
             .background(Color.paper)
             .background { typed }
-            .navigationTitle(sheet.title.isEmpty ? draft.work.isExercise == true ? "New exercise" : "New piece" : sheet.title)
+            .navigationTitle(!sheet.title.isEmpty ? sheet.title : !draft.isNew ? draft.work.title : draft.work.isExercise == true ? "New exercise" : "New piece")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItemGroup(placement: .topBarLeading) {
@@ -265,6 +267,7 @@ struct SheetEditor: View {
         said = text
         guard new != sheet else { return }
         remember()
+        isChoosing = false
         fixes.follow(from: sheet, to: new)
         sheet = new
         if let chosen { pick = chosen }
@@ -554,7 +557,7 @@ struct SheetEditor: View {
     private func choose(_ bar: Int) {
         if keys == .write { keys = .change }
         (said, fingered, span, earlier) = (nil, 0, nil, nil)
-        if let own = pick.bars, own.count == 1, own.lowerBound != bar { pick = Pick(bars: min(own.lowerBound, bar)..<max(own.upperBound, bar + 1), hand: hand) } else { pick = Pick(bars: bar..<bar + 1, hand: hand) }
+        if isChoosing, let own = pick.bars, own.count == 1, own.lowerBound != bar { (isChoosing, pick) = (false, Pick(bars: min(own.lowerBound, bar)..<max(own.upperBound, bar + 1), hand: hand)) } else { (isChoosing, pick) = (true, Pick(bars: bar..<bar + 1, hand: hand)) }
     }
 
     @State private var dragged: (spot: Spot, sheet: Sheet)?

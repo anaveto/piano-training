@@ -237,6 +237,14 @@ extension Sheet {
 
     /// The parts of the slurs that lie in these bars: one that comes over the edge begins or ends there with the first or last note of its voice.
     func slurs(in range: Range<Int>, of all: [Slur]? = nil) -> [Slur] {
+        (all ?? slurs).compactMap { own in
+            guard let own = clipped(own, to: range), own.from != own.to, own.from.bar < own.to.bar || own.from.bar == own.to.bar && (own.from.voice != own.to.voice || own.from.event < own.to.event) else { return nil }
+            return own
+        }
+    }
+
+    /// The part of a slur that these bars have: from their first note of its voice, or to their last. One note alone where it ends at the first or begins at the last.
+    func clipped(_ own: Slur, to range: Range<Int>) -> Slur? {
         func edge(_ bars: [Int], _ lane: (staff: Int, number: Int), first: Bool) -> Place? {
             for bar in bars {
                 let voices = self.bars[bar].voices.indices.filter { self.bars[bar].voices[$0].staff == lane.staff }.sorted { abs(self.lane(bar, $0).number - lane.number) < abs(self.lane(bar, $1).number - lane.number) }
@@ -247,12 +255,10 @@ extension Sheet {
             }
             return nil
         }
-        return (all ?? slurs).compactMap { own in
-            guard own.from.bar < range.upperBound, own.to.bar >= range.lowerBound else { return nil }
-            let from = own.from.bar >= range.lowerBound ? own.from : edge(Array(range), lane(own.from.bar, own.from.voice), first: true), to = own.to.bar < range.upperBound ? own.to : edge(range.reversed(), lane(own.to.bar, own.to.voice), first: false)
-            guard let from, let to, from != to, from.bar < to.bar || from.bar == to.bar && (from.voice != to.voice || from.event < to.event) else { return nil }
-            return Slur(from: from, to: to)
-        }
+        guard own.from.bar < range.upperBound, own.to.bar >= range.lowerBound else { return nil }
+        let from = own.from.bar >= range.lowerBound ? own.from : edge(Array(range), lane(own.from.bar, own.from.voice), first: true), to = own.to.bar < range.upperBound ? own.to : edge(range.reversed(), lane(own.to.bar, own.to.voice), first: false)
+        guard let from, let to else { return nil }
+        return Slur(from: from, to: to)
     }
 }
 
