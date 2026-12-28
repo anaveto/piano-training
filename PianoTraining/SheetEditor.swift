@@ -170,10 +170,10 @@ struct SheetEditor: View {
                         if isScan {
                             Button(isBeside ? "Picture above the notes" : "Picture beside the notes", systemImage: isBeside ? "rectangle.split.1x2" : "rectangle.split.2x1") { if isAcross { besideAcross.toggle() } else { besideUpright.toggle() } }
                         }
-                        // An exercise has two buttons for its end, and a narrow page no room for the words beside "Done".
-                        if draft.work.isExercise == true || width < 1100 { Button("Title, key, metre", systemImage: "character.cursor.ibeam") { showsFacts = true } } else { Button("Title, key, metre") { showsFacts = true } }
+                        // An exercise has two buttons for its end, and needs their room.
+                        if draft.work.isExercise == true { Button("Title, key, metre", systemImage: "character.cursor.ibeam") { showsFacts = true } } else { Button("Title, key, metre") { showsFacts = true } }
                         Button(listening == nil && recorder == nil ? "Listen" : "Stop", systemImage: listening == nil && recorder == nil ? "speaker.wave.2.fill" : "stop.fill") { recorder != nil ? stopRecording() : listening == nil ? listen() : hush() }
-                        if draft.work.isExercise == true, draft.isNew, leave != nil { KeepButtons(isReady: hasNotes && recorder == nil) { confirm(starts: $0) } } else { Button("Done") { confirm() }.buttonStyle(.main).disabled(!hasNotes || recorder != nil) }
+                        if draft.work.isExercise == true, draft.isNew, leave != nil { KeepButtons(isReady: hasNotes && recorder == nil) { confirm(starts: $0) } } else { Button("Done") { confirm() }.buttonStyle(.main).fixedSize().disabled(!hasNotes || recorder != nil) }
                     }
                 }
             }
@@ -507,6 +507,7 @@ struct SheetEditor: View {
                 .padding(12)
                 .choosesBars(Binding { keys == .change ? pick.bars : nil } set: { choose($0) }, places, name: { sheet.name($0..<$0 + 1).capitalizedFirst }, other: hold)
             }
+            .clipped()
             .onChange(of: [goal ?? -1, page == nil ? 0 : 1]) {
                 guard let bar = goal, let page, let row = page.rows.firstIndex(where: { $0.lines.contains { page.plate.engraving.lines[$0].contains(bar) } }) else { return }
                 withAnimation(Settings.load().moving) { scroll.scrollTo(row, anchor: .center) }

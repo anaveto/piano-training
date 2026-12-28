@@ -38,6 +38,7 @@ struct ScorePages: View {
             if let document { if isChoosing { grid(document) } else { look(document) } } else { ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity) }
             if PhotoReader.isThere { Divider(); reader }
         }
+        .background(alignment: .topTrailing) { Printer.Place(printer: printer).frame(width: 90, height: 1) }
         .onPaper()
         .navigationTitle(taken.title)
         .navigationBarTitleDisplayMode(.inline)
@@ -45,7 +46,7 @@ struct ScorePages: View {
             ToolbarItemGroup(placement: .primaryAction) {
                 if Originals.shared.all.contains(where: { $0.id == taken.id }) { Button("Delete", systemImage: "trash") { isLeaving = true } }
                 if let url = Originals.shared.url(of: taken) { ShareLink("Save or open in another app", item: url).labelStyle(.iconOnly) }
-                Button("Print", systemImage: "printer") { printOut() }.labelStyle(.titleAndIcon).buttonStyle(.main).disabled(chosen.isEmpty || isMaking).background(Printer.Place(printer: printer))
+                Button("Print", systemImage: "printer") { printOut() }.labelStyle(.titleAndIcon).buttonStyle(.main).fixedSize().disabled(chosen.isEmpty || isMaking)
                 Button("Done") { reading?.cancel(); close() }
             }
         }
