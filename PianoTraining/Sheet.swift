@@ -110,6 +110,8 @@ struct Sheet: Codable, Equatable {
     /// Quarter notes a minute.
     var tempo = 80
     var bars: [Bar] = []
+    /// Its eighths may be played even or swung, as those of a ballad: both are right.
+    var either: Bool?
 
     struct Unfit: Error, CustomStringConvertible {
         let description: String
@@ -224,6 +226,13 @@ struct Sheet: Codable, Equatable {
         // Only where the keyboard ends does it go farther, the other way.
         if outside(shift) >= 1_000_000, let other = [up, up - 12].first(where: { outside($0) < 1_000_000 }) { shift = other }
         if outside(shift) >= 1_000_000 { throw Unfit("off the keyboard") }
+        var out = moved(by: steps, shift)
+        if out.bars[0].sharps == nil { out.bars[0].sharps = sharps }
+        return out
+    }
+
+    /// So many sharps more or flats fewer, and so many half steps up.
+    func moved(by steps: Int, _ shift: Int) -> Sheet {
         var out = self, far = steps
         for bar in out.bars.indices {
             // Where the key changes, the new one may be nearer the other way round: with four flats for eight sharps its notes are written with flats, too.
@@ -242,7 +251,6 @@ struct Sheet: Codable, Equatable {
                 }
             }
         }
-        if out.bars[0].sharps == nil { out.bars[0].sharps = sharps }
         return out
     }
 
@@ -561,6 +569,7 @@ extension Sheet {
         for part in all {
             for (index, measure) in part.all("measure").prefix(bars.count).enumerated() where bars[index].swing == nil { bars[index].swing = measure.all("direction").compactMap(Self.swing).last }
         }
+        if Music.isEither(root) { either = true }
         for own in Music.swings(root) { if let bar = begins.dropLast().firstIndex(of: own.tick) { bars[bar].swing = own.unit } }
         isMinor = mode == "minor" || mode != "major" && looksMinor
         let of = "\(title), \(bars.count) bars"

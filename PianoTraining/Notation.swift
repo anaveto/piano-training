@@ -15,15 +15,20 @@ struct NotationView: View {
 
     var body: some View {
         Canvas { context, area in
-            let layout = StaffLayout.fitting(moments, room, signature, clef, in: area), fits = layout.scale(in: area)
-            let scale = min(fits, min(fits, StaffLayout.largest) * size)
-            context.translateBy(x: (area.width - layout.width * scale) / 2, y: (area.height - layout.height * scale) / 2)
+            let (layout, scale, origin) = placed(in: area)
+            context.translateBy(x: origin.x, y: origin.y)
             context.scaleBy(x: scale, y: scale)
             context.fill(layout.lines, with: .foreground)
             context.fill(layout.glyphs, with: .foreground)
         }
         .accessibilityElement()
         .accessibilityLabel(moments.isEmpty ? "Empty staff" : "Sheet music")
+    }
+
+    /// The drawing, points to a staff space, and where its upper left corner stands.
+    func placed(in area: CGSize) -> (layout: StaffLayout, scale: Double, origin: CGPoint) {
+        let layout = StaffLayout.fitting(moments, room, signature, clef, in: area), fits = layout.scale(in: area), scale = min(fits, min(fits, StaffLayout.largest) * size)
+        return (layout, scale, CGPoint(x: (area.width - layout.width * scale) / 2, y: (area.height - layout.height * scale) / 2))
     }
 }
 
@@ -39,6 +44,8 @@ struct StaffLayout {
     private(set) var glyphs = Path()
     private(set) var width = 0.0
     private(set) var height = 0.0
+    /// Where each note's head is, moment by moment.
+    private(set) var heads: [[CGRect]] = []
 
     /// Staves that stay as they are while the notes on them change: for this many moments of one note each, all between
     /// two steps; `chords`: with room for more signs and for neighbouring notes. What needs more room than that gets it.
@@ -77,10 +84,8 @@ struct StaffLayout {
             for (index, moment) in moments.enumerated() {
                 for staff in staves.indices {
                     let isLow = staves.count == 2 ? staff == 1 : staves[0] == .bass, own = moment.indices.filter { staves.count == 1 || (moment[$0].step < 28) == isLow }
-                    guard let bottom = own.map({ moment[$0].step }).min(), let top = own.map({ moment[$0].step }).max() else { continue }
-                    let octaves = isLow ? -max(0, (Self.low - bottom + 6) / 7) : max(0, (top - Self.high + 6) / 7)
-                    // A chord whose other notes would leave the staff keeps its ledger lines.
-                    guard octaves != 0, isLow ? top - 7 * octaves <= 28 : bottom - 7 * octaves >= 28 else { continue }
+                    let octaves = OctaveLine.up(own.map { moment[$0].step - (isLow ? 18 : 30) }, isUpper: !isLow, beyond: 3)
+                    if octaves == 0 { continue }
                     lines[index][staff] = octaves
                     for note in own { placed[index][note].step -= 7 * octaves }
                 }
@@ -147,7 +152,8 @@ struct StaffLayout {
             }
             var previous: (step: Int, moved: Bool)?
             var moved = false
-            for note in moment.sorted(by: { $0.step < $1.step }) {
+            heads.append(moment.map { _ in .zero })
+            for (number, note) in moment.enumerated().sorted(by: { $0.element.step < $1.element.step }) {
                 // Of two neighbouring notes the upper one goes to the right.
                 let shift = previous.map { note.step - $0.step == 1 && !$0.moved } ?? false
                 previous = (note.step, shift)
@@ -155,6 +161,7 @@ struct StaffLayout {
                 let headX = x + (shift ? Self.head : 0)
                 let (staff, y) = place(note.step)
                 add(.wholeNote, x: headX, y: y)
+                heads[heads.count - 1][number] = CGRect(x: headX, y: y - 0.5, width: Self.head, height: 1)
                 for line in stride(from: staff.bottom + 10, through: max(note.step, staff.bottom + 9), by: 2) {
                     addLine(x: headX - 0.4, width: Self.head + 0.8, y: place(note.step).y + Double(note.step - line) / 2)
                 }

@@ -119,6 +119,12 @@ extension Passage {
             let count = Ticks.parts(seconds, of: all, settings), begin = sounds(at)
             return (count == 2 ? [at + beat / 2] : (1..<count).map { Int(swung.written(begin + Double($0 * beat) / Double(count)).rounded()) }).filter { $0 < piece.ticks }
         }
+        // Even or swung: sixths have both places, and pull to neither. Below 60 beats a minute they are up to a fifth faster than the usual limit: halves would
+        // ask for even notes, thirds for swung ones.
+        if isEither, beat == Piece.quarter, 6 * 60 / seconds < 1.2 * Double(settings.divideMost) + 0.01 {
+            let count = 6 * 60 / seconds > Double(settings.divideLeast) - 0.01 ? 6 : 12
+            return (1..<count).map { at + $0 * beat / count }.filter { $0 < piece.ticks }
+        }
         // Where the notes and rests of each hand begin in each beat as long as this one.
         var starts: [Int: [Int: Set<Int>]] = [:]
         for (index, note) in piece.notes.enumerated() where note.end > note.start && note.touch != .grace && note.touch != .ornament && isPlayed(index) {
@@ -129,5 +135,14 @@ extension Passage {
         // A beat with nothing in it, one of the count too, ticks as most of the others do.
         let usual = Dictionary(grouping: all.values) { $0 }.max { ($0.value.count, $1.key.count, $1.key.reduce(0, +)) < ($1.value.count, $0.key.count, $0.key.reduce(0, +)) }?.key
         return Ticks.places(own, seconds, all[number] ?? usual, settings).filter { $0 < piece.ticks }
+    }
+}
+
+extension Settings {
+    /// The beats counted between two exercises, by their key signatures. For none a bar or more, three beats at least, where the music does not go on: what
+    /// changes is heard before it is played.
+    func beats(isSame: Bool, bar: Int) -> Int {
+        let own = isSame ? gapSame : gap
+        return own == 0 ? (3 + bar - 1) / bar * bar : own
     }
 }

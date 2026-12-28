@@ -21,6 +21,18 @@ struct Engraving {
     var unread: [Int: String] = [:]
 }
 
+/// The one rule for octave lines, in music and in questions.
+enum OctaveLine {
+    /// How many octaves nearer to the staff notes that sound together, or in one bar, are written: where one lies beyond so many ledger lines above the upper
+    /// staff or below the lower one, and the others stay on the staff or next to it. `steps`: from the lowest line of the staff. Below 0: under a line.
+    static func up(_ steps: [Int], isUpper: Bool, beyond ledgers: Int) -> Int {
+        guard let low = steps.min(), let high = steps.max() else { return 0 }
+        let far = isUpper ? high - 9 - 2 * ledgers : -1 - 2 * ledgers - low
+        let own = (0...max(0, (far + 6) / 7)).last { $0 == 0 || (isUpper ? low - 7 * $0 >= -2 : high + 7 * $0 <= 10) }!
+        return isUpper ? own : -own
+    }
+}
+
 extension Sheet {
     /// The bars of each line are as many as fit, `most` at the most; a new key or metre begins a new line. A bar with more notes than
     /// a line has room for goes over several. `tolerant`: so does one that cannot be drawn on one line, in place of an error.
@@ -225,7 +237,7 @@ extension Sheet {
                 }
             }
         }
-        piece = Piece(exercise: exercise, key: key(at: 0), beats: time.beats, unit: time.unit, upbeat: upbeat, ticks: piece.ticks, notes: notes, lines: piece.lines, signs: piece.signs, swings: swings)
+        piece = Piece(exercise: exercise, key: key(at: 0), beats: time.beats, unit: time.unit, upbeat: upbeat, ticks: piece.ticks, notes: notes, lines: piece.lines, signs: piece.signs, swings: swings, isEither: either == true && swings.isEmpty)
         piece = piece.tied(broken.compactMap { tie in
             guard let a = spots.firstIndex(of: tie.spot), let b = spots.firstIndex(of: tie.next) else { return nil }
             return (tie.line, a, b)
@@ -341,8 +353,7 @@ extension Sheet {
                 && ![number, number - 1].contains(where: { range.contains($0) && bars[$0].voices.contains { $0.staff == staff && $0.events.last?.isGrace == true } }) {
                 let low = clef(staff, at: number).low
                 let steps = bar.voices.flatMap { voice in voice.events.flatMap { $0.pitches.filter { ($0.isAcross ? 1 - voice.staff : voice.staff) == staff }.map { $0.step - low } } }
-                if staff == 0, let top = steps.max(), top > 19, steps.min()! > 4 { lift[0] = top > 26 && steps.min()! > 11 ? 2 : 1 }
-                if staff == 1, let bottom = steps.min(), bottom < -11, steps.max()! < 4 { lift[1] = -1 }
+                lift[staff] = OctaveLine.up(steps, isUpper: staff == 0, beyond: 5)
                 if lift[staff] != 0 { octaves += [begun, begun + whole, staff, lift[staff]] }
             }
             if number == range.lowerBound {
@@ -761,7 +772,7 @@ extension Piece {
     private func with(_ notes: [Note], _ curves: [Int: [Shape]]) -> Piece {
         Piece(exercise: exercise, key: key, beats: beats, unit: unit, upbeat: upbeat, ticks: ticks, notes: notes, lines: lines.enumerated().map { index, line in
             Line(start: line.start, end: line.end, height: line.height, staves: line.staves, columns: line.columns, glyphs: line.glyphs, strokes: line.strokes, shapes: line.shapes + (curves[index] ?? []), words: line.words)
-        }, signs: signs, swings: swings)
+        }, signs: signs, swings: swings, isEither: isEither)
     }
 
     private static func curve(_ x1: CGFloat, _ x2: CGFloat, _ y: CGFloat, _ note: Int, down: Bool = false) -> Shape {

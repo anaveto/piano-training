@@ -258,6 +258,8 @@ struct Piece {
     var sung: [(key: Int, start: Int, end: Int)] = []
     /// Where the page asks for swing, in the order of time.
     var swings: [Swing] = []
+    /// The page is even, and swung eighths are as right: a ballad is played both ways.
+    var isEither = false
     /// Keys that a sign asks for besides the notes, from tick to tick (Signs.swift).
     struct Extra: Equatable { let keys: Set<Int>, start: Int, end: Int }
     var extras: [Extra] = []
@@ -265,6 +267,8 @@ struct Piece {
     var counted: [(start: Int, metre: Metre)] = []
     var metre: Metre { counted.first?.metre ?? Metre(beats, unit) }
 
+    /// Where its bars begin, and its end.
+    var begins: [Int] { counted.isEmpty ? [0] + stride(from: upbeat > 0 ? upbeat : bar, to: ticks, by: bar) + [ticks] : counted.map(\.start) + [ticks] }
     /// What the metre counts, and a bar.
     var beat: Int { 4 * Self.quarter / unit }
     var bar: Int { beats * beat }
@@ -290,6 +294,8 @@ struct MusicKey: Hashable, Codable, RawRepresentable {
     var sharps: Int { rawValue % 15 - 7 }
     /// Of the other mode with the same signature.
     var relative: MusicKey { MusicKey(rawValue: (rawValue + 15) % 30) }
+    /// The key so many half steps above, from five flats to six sharps.
+    func moved(by shift: Int) -> MusicKey { MusicKey(rawValue: ((sharps + 7 * shift + 5) % 12 + 12) % 12 + 2 + (isMinor ? 15 : 0)) }
 
     var name: String {
         let place = sharps + (isMinor ? 4 : 1)

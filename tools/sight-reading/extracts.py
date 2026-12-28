@@ -36,6 +36,27 @@ class Item:
     sounds = property(lambda self: self.notes[0].find('pitch') is not None)
 
 
+class Clock:
+    """The time in a bar, in quarters. A file with 480 parts of a quarter writes seven notes to a beat as 7 x 69 = 483 of them: there the kind of note says how long it is."""
+    kinds = {k: Fraction(4, 2 ** i) for i, k in enumerate(('whole', 'half', 'quarter', 'eighth', '16th', '32nd', '64th', '128th'))}
+
+    def __init__(self, division): self.division, self.now, self.wrong, self.known = division, Fraction(0), 0, {Fraction(0)}
+
+    def length(self, note):
+        said = Fraction(int(note.findtext('duration') or 0), self.division); kind = self.kinds.get(note.findtext('type'))
+        if not kind or note.find('time-modification') is None: return said
+        length = kind * (2 - Fraction(1, 2 ** len(note.findall('dot')))) * Fraction(int(note.findtext('time-modification/normal-notes')), int(note.findtext('time-modification/actual-notes')))
+        return length if abs(length - said) * self.division < 1 else said
+
+    def on(self, note, length):
+        self.now += length; self.known.add(self.now); self.wrong += abs(length - Fraction(int(note.findtext('duration') or 0), self.division))
+
+    def move(self, by):
+        """`backup` and `forward`: after rounded notes to the place next to it where a note began or ended."""
+        self.now += Fraction(by, self.division); near = min(self.known, key=lambda k: abs(k - self.now))
+        if abs(near - self.now) <= min(self.wrong, Fraction(1, 16)): self.now = near
+
+
 class Slurs:
     """Finds the two ends of each slur by their numbers, in the order of the document (as SlurReader in SheetSigns.swift). The same number
     may be open in both hands, and inside a bar an end may stand before its beginning."""
@@ -74,7 +95,7 @@ class Score:
             for part in parts[:-1]: self.sung += self.voice(part)
             parts, staves = parts[-1:], staves[-1:]
         if staves not in ([2], [1, 1]): raise Unfit(f'staves {staves}')
-        self.bars, self.items, self.marks, self.clefs, self.keys, self.slurs = [], [], [], [], [], []
+        self.bars, self.items, self.marks, self.clefs, self.keys, self.words, self.slurs = [], [], [], [], [], [], []
         for number, part in enumerate(parts): self.read(part, number if len(parts) == 2 else None)
         self.items.sort(key=lambda i: i.start)
         self.starting = [i.start for i in self.items]
@@ -83,45 +104,46 @@ class Score:
         """(key, start, end) of each note of a singer, those tied together as one."""
         division, start, move, out, open_ = 1, Fraction(0), 0, [], {}
         for bar in part.findall('measure'):
-            now = longest = last = Fraction(0)
+            clock, longest, last = Clock(division), Fraction(0), Fraction(0)
             for e in bar:
                 if e.tag == 'attributes':
-                    if e.find('divisions') is not None: division = int(e.findtext('divisions'))
+                    if e.find('divisions') is not None: division = clock.division = int(e.findtext('divisions'))
                     if e.find('transpose') is not None: move = int(e.findtext('transpose/chromatic') or 0) + 12 * int(e.findtext('transpose/octave-change') or 0)
-                elif e.tag in ('backup', 'forward'): now += Fraction(int(e.findtext('duration')) * (-1 if e.tag == 'backup' else 1), division)
+                elif e.tag in ('backup', 'forward'): clock.move(int(e.findtext('duration')) * (-1 if e.tag == 'backup' else 1))
                 elif e.tag == 'note' and e.find('grace') is None:
-                    length = Fraction(int(e.findtext('duration') or 0), division); begin = last if e.find('chord') is not None else now
-                    if e.find('chord') is None: last, now = now, now + length
+                    length = clock.length(e); begin = last if e.find('chord') is not None else clock.now
+                    if e.find('chord') is None: last = clock.now; clock.on(e, length)
                     # Small notes are another version, for other words.
                     if e.find('pitch') is not None and e.find('cue') is None and not (e.find('type') is not None and e.find('type').get('size') in ('cue', 'grace-cue')):
                         key, a, b = midi(e) + move, round((start + begin) * QUARTER), round((start + begin + length) * QUARTER); kinds = {t.get('type') for t in e.findall('tie')}
                         if 'stop' in kinds and key in open_ and abs(out[open_[key]][2] - a) < 3: out[open_[key]][2] = b
                         else: open_[key] = len(out); out.append([key, a, b])
                         if 'start' not in kinds: open_.pop(key, None)
-                longest = max(longest, now)
+                longest = max(longest, clock.now)
             start += longest
         self.sings_until = round(start * QUARTER)
         return out
 
     def read(self, part, staff):
         """`staff`: the only one of this part, or nothing when the part has both."""
-        division, start, metre, fifths, slurs = 1, Fraction(0), (4, 4), 0, Slurs()
+        division, start, metre, groups, fifths, slurs = 1, Fraction(0), (4, 4), None, 0, Slurs()
         for index, bar in enumerate(part.findall('measure')):
-            now = longest = Fraction(0); last = None; double = repeat = ending = False
+            longest = Fraction(0); last = None; double = repeat = ending = False
             if bar.find('attributes/divisions') is not None: division = int(bar.findtext('attributes/divisions'))
+            clock = Clock(division)
             tick = lambda time: round(time * QUARTER)
             place = lambda e, at: (int(e.findtext('staff') or 1) if staff is None else staff + 1)
             for e in bar:
                 if e.tag == 'note':
-                    length = Fraction(int(e.findtext('duration') or 0), division * 1)
-                    grace, begin = e.find('grace') is not None, now
+                    length = clock.length(e)
+                    grace, begin = e.find('grace') is not None, clock.now
                     if grace: length = Fraction(0)
-                    if e.find('chord') is not None: begin = last.begin if last else now
-                    else: now += length
-                    longest = max(longest, now)
-                    if e.find('cue') is not None and not grace: raise Unfit('cue notes')
-                    if not grace and e.find('type') is not None and e.find('type').get('size') in ('cue', 'grace-cue'): e.set('small', 'yes')
-                    seen, own = e.get('print-object') != 'no', (e, e.findtext('voice') or '1', place(e, now), tick(start + begin))
+                    if e.find('chord') is not None: begin = last.begin if last else clock.now
+                    elif not grace: clock.on(e, length)
+                    longest = max(longest, clock.now)
+                    # Small notes: `cut` leaves out the extracts that have them.
+                    if not grace and (e.find('cue') is not None or e.find('type') is not None and e.find('type').get('size') in ('cue', 'grace-cue')): e.set('small', 'yes')
+                    seen, own = e.get('print-object') != 'no', (e, e.findtext('voice') or '1', place(e, clock.now), tick(start + begin))
                     if not seen: slurs.read(*own, None); continue
                     e = copy.deepcopy(e)
                     if staff is not None:
@@ -133,20 +155,22 @@ class Score:
                         last = Item(tick(start + begin), tick(start + begin + length), voice, [e], grace); last.begin = begin
                         self.items.append(last)
                     slurs.read(*own, last)
-                elif e.tag == 'backup': now -= Fraction(int(e.findtext('duration')), division)
-                elif e.tag == 'forward':
-                    now += Fraction(int(e.findtext('duration')), division); longest = max(longest, now)
+                elif e.tag in ('backup', 'forward'):
+                    clock.move(int(e.findtext('duration')) * (-1 if e.tag == 'backup' else 1)); longest = max(longest, clock.now)
                 elif e.tag == 'attributes':
                     if e.find('time/beats') is not None:
-                        try: metre = (int(e.findtext('time/beats')), int(e.findtext('time/beat-type')))
-                        except ValueError: raise Unfit('metre ' + e.findtext('time/beats'))
+                        # Also 4+2+3 eighths, as Bartók writes his dances.
+                        beats = e.findtext('time/beats')
+                        try: metre, groups = (sum(map(int, beats.split('+'))), int(e.findtext('time/beat-type'))), beats if '+' in beats else None
+                        except ValueError: raise Unfit('metre ' + beats)
                     if e.find('key/fifths') is not None: fifths = int(e.findtext('key/fifths'))
                     for clef in e.findall('clef'):
-                        self.clefs.append((tick(start + now), staff + 1 if staff is not None else int(clef.get('number') or 1), clef))
+                        self.clefs.append((tick(start + clock.now), staff + 1 if staff is not None else int(clef.get('number') or 1), clef))
                 elif e.tag == 'direction':
-                    at = start + now + Fraction(int(e.findtext('offset') or 0), division)
+                    at = start + clock.now + Fraction(int(e.findtext('offset') or 0), division)
                     for kind in e.findall('direction-type/*'):
-                        if kind.tag in ('dynamics', 'wedge', 'pedal', 'octave-shift'): self.marks.append((tick(at), place(e, now), kind, e.get('placement')))
+                        if kind.tag == 'words': self.words.append((tick(at), kind.text or ''))
+                        if kind.tag in ('dynamics', 'wedge', 'pedal', 'octave-shift'): self.marks.append((tick(at), place(e, clock.now), kind, e.get('placement')))
                 elif e.tag == 'barline':
                     right = e.get('location', 'right') == 'right'
                     if e.find('repeat') is not None: repeat = repeat or (('right' if right else 'left'),)
@@ -154,7 +178,7 @@ class Score:
                     if right and e.findtext('bar-style') in ('light-light', 'light-heavy'): double = True
             full = Fraction(4 * metre[0], metre[1])
             if staff in (None, 0):
-                self.bars.append(dict(start=tick(start), length=tick(start + longest) - tick(start), full=round(full * QUARTER), metre=metre, fifths=fifths, double=double, number=bar.get('number'),
+                self.bars.append(dict(start=tick(start), length=tick(start + longest) - tick(start), full=round(full * QUARTER), metre=metre, groups=groups, fifths=fifths, double=double, number=bar.get('number'),
                                       left=bool(repeat) and 'left' in repeat or ending, right=bool(repeat) and 'right' in repeat))
             else:
                 if index >= len(self.bars) or abs(self.bars[index]['length'] - tick(longest)) > 2: raise Unfit('parts of different length')
@@ -235,6 +259,30 @@ class Score:
             if best[i][1] is None: i += 1
             else: out.append((times[i], best[i][1])); i = where[best[i][1]]
         return out
+
+    def number(self, index):
+        """The number of a bar as an extract gives it."""
+        own = self.bars[index]['number'] or ''
+        return int(own) if own.isdigit() else index + 1
+
+    def around(self, wanted, had=()):
+        """Where the extracts may stand that have one of the `wanted` things twice: {thing: a bar from 0 for each time}. The longest first, then those that have
+        most; none that holds one of `had`, (number of the first bar, bars), or lies in one. The metre changes only for the thing "changing"."""
+        scores, _ = self.nodes(); out = []; long = [None] + [b['full'] for b in self.bars] + [None]
+        # One bar written as two, for an upbeat or a repeat: 3/4 and 1/4 among bars of 4/4.
+        halves = {i + k for i in range(len(self.bars) - 1) if long[i + 1] + long[i + 2] in (long[i], long[i + 3]) for k in (0, 1)} | {i for i, b in enumerate(self.bars) if b['metre'][0] == 1}
+        there = [(i, i + bars) for number, bars in had for i in range(len(self.bars)) if self.number(i) == number]
+        # What an extract has twice already is not cut again a bar further on.
+        for x, y in there: wanted = {thing: at if thing == 'changing' or sum(x <= i < y for i in at) < 2 else [i for i in at if not x <= i < y] for thing, at in wanted.items()}
+        for bars in (4, 3, 2):
+            for i in range(len(self.bars) - bars + 1):
+                inside = self.bars[i:i + bars]; a, b = inside[0]['start'], inside[-1]['start'] + inside[-1]['length']; changes = len({x['metre'] for x in inside}) > 1
+                if changes and halves & set(range(i, i + bars)): continue
+                if any(x['length'] != x['full'] for x in inside) or any(x['right'] or y['left'] for x, y in zip(inside, inside[1:])): continue
+                times = max(sum(i <= x < i + bars for x in at) if (thing == 'changing') == changes else 0 for thing, at in wanted.items())
+                if times < 2 or any(x <= i and i + bars <= y or i <= x and y <= i + bars for x, y in there): continue
+                out.append((-bars, -times, -scores.get(a, 0) - scores.get(b, 0), a, b))
+        return [(a, b, -bars) for bars, _, _, a, b in sorted(out)]
 
     # An extract
 
@@ -337,8 +385,10 @@ class Score:
             if index == 0: ET.SubElement(head, 'divisions').text = str(QUARTER)
             if index == 0 or bar['fifths'] != fifths:
                 fifths = bar['fifths']; ET.SubElement(ET.SubElement(head, 'key'), 'fifths').text = str(fifths)
-            if index == 0:
+            if index == 0 or (bar['metre'], bar['groups']) != (bars[index - 1]['metre'], bars[index - 1]['groups']):
                 time = ET.SubElement(head, 'time'); ET.SubElement(time, 'beats').text, ET.SubElement(time, 'beat-type').text = map(str, bar['metre'])
+                if bar['groups']: time.set('groups', bar['groups'])
+            if index == 0:
                 ET.SubElement(head, 'staves').text = '2'
                 for staff in (1, 2):
                     clef = [c for t, s, c in self.clefs if s == staff and t <= a]
