@@ -1,19 +1,19 @@
 # Piano Training
 
-Piano Training is an iPad app for people who learn or play the piano. The iPad is connected to a digital piano. The app shows or plays something, you play it on the piano, and the app shows which notes were right and what was wrong with the others.
+Piano Training is an iPad app for people who learn or play the piano. The app shows or plays something, you play it on a digital piano connected to the iPad, and the app shows which notes were right and what was wrong with the others.
 
 Its twelve trainings go from the names of the keys to difficult bars of your own pieces. The Repertoire page helps you find, learn and print pieces.
 
 ![The home page: a large button "Automatic practice", below it the twelve trainings and Repertoire on six cards, Reading, Listening, Theory, Technique, Making music and Pieces, and at the bottom the practice time of today and of the past seven days](docs/pictures/home.png)
 
-This page describes version 35.3 (December 2026). The practice times and results in the pictures are made up.
+This page describes version 35.3 (December 2026). Practice times and results in the pictures are made up.
 
 ## What you need
 
 - An iPad with iPadOS 18 or later.
-- A digital piano or keyboard with MIDI, connected by Bluetooth or by cable. MIDI tells the app which key was pressed, when and how hard. The exercises are made for 88 keys. The app does not use the microphone, so an acoustic piano alone does not work. Without a keyboard every page opens, and questions that are answered by a tap can be practised.
+- A digital piano or keyboard with MIDI, connected by Bluetooth or cable. MIDI tells the app which key was pressed, when and how hard. The exercises are for 88 keys. The app does not use the microphone, so an acoustic piano alone does not work. Without a keyboard, you can open every page and practise questions answered by tapping.
 - A Mac with Xcode 27. The app is not in the App Store: you [build it](#build) yourself. With a free Apple account you repeat this every 7 days; your progress stays.
-- For Sight reading, Lead sheets and Repertoire, files that are not in this repository, because part of the music is under copyright. You can [make those for the first two](docs/music-files.md) yourself. Everything else works without them.
+- For Sight reading, Lead sheets and Repertoire, files that are not here, because part of the music is under copyright. You can [make those for the first two](docs/music-files.md). Everything else works without them.
 
 ## The trainings
 
@@ -71,7 +71,7 @@ One tap on the home page, and the app leads you through the trainings.
 
 ## Repertoire
 
-The Repertoire page needs files that are not in this repository and cannot be made with it. Without them, learning step by step and printing work with your own pieces.
+The Repertoire page needs files that cannot be made with this repository. Without them, learning step by step and printing work with your own pieces.
 
 - **Find.** 31,000 piano pieces with their level. The app suggests short ones for your weakest areas, or only from your own books.
 - **Learn and print.** 1,600 of them have a score in the app, to practice or print.
@@ -128,7 +128,7 @@ In this repository or in the app that it builds:
 
 - Voice (the singer of a song): [VocalSet](https://zenodo.org/records/1442513) by Julia Wilkins, Prem Seetharaman, Alison Wahl and Bryan Pardo, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); changed: three long tones of one singer moved to a note every three half steps, and looped (`tools/make-voice.py`).
 - Piano: [Salamander Grand Piano V3](https://archive.org/details/SalamanderGrandPianoV3) by Alexander Holm, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/); one velocity layer, cut and levelled.
-- Metronome (`Tick.wav`, `Between.wav`; `ClickOnBeat.wav` and `ClickBetween.wav`, which are not free and not here, take their place where they are): cut from [Sound Classic Metronome 96](https://commons.wikimedia.org/wiki/File:Sound_Classic_Metronome_96.ogg) by Olga Ernst, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/); the two files are under the same license.
+- Metronome (`Tick.wav`, `Between.wav`, in place of two private ones): cut from [Sound Classic Metronome 96](https://commons.wikimedia.org/wiki/File:Sound_Classic_Metronome_96.ogg) by Olga Ernst, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), as are both files.
 - Sheet music: [Verovio](https://github.com/rism-digital/verovio) by RISM Digital Center, LGPL-3.0. The app links it as a static library; with this repository and `tools/verovio/make.sh` you can build the app with another version of it.
 - Photo reader: uses homr (https://github.com/liebharc/homr), licensed under AGPL-3.0, through its Rust port [homr-rs](https://github.com/pzfreo/homr-rs), AGPL-3.0; its models are under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). `tools/photo-reader` is under AGPL-3.0 too.
 - Music font: Bravura by Steinberg, SIL Open Font License (`PianoTraining/Bravura-OFL.txt`).
