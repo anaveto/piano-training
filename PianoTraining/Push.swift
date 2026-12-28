@@ -19,8 +19,6 @@ struct Push: Codable, Equatable {
     var faster = 8
     /// So many slips in a row, at tempos that were clean on days before, are no slips any more.
     var slips = 6
-    /// How often a new progression is tried at its first tempo before it gets slower.
-    var tries = 2
 }
 
 /// The way of one passage through a day.

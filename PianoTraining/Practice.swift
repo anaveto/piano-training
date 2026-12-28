@@ -269,7 +269,7 @@ final class Practice {
             return over(course.turnsDone > turns && block.seconds >= short, "rests until another day")
         }
         if course.isPushing { return false }
-        if block.subject == .rhythm, block.kind == .area, over(course.turnsDone > turns && block.seconds >= short, "rests until another day") { return true }
+        if [.rhythm, .harmony].contains(block.subject), block.kind == .area, over(course.turnsDone > turns && block.seconds >= short, "rests until another day") { return true }
         if over(course.isSpent, "nothing is left of it today") { return true }
         let steps = steps(course)
         if steps > gain.steps { gain = (steps, block.seconds) }

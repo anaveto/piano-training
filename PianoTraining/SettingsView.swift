@@ -52,7 +52,7 @@ extension Settings {
         case .harmony:
             (harmonyRule, harmonyTarget, harmonyMargin, harmonyOrder) = (first.harmonyRule, first.harmonyTarget, first.harmonyMargin, first.harmonyOrder)
             (harmony.practice, harmony.most, harmony.step, harmony.varied, harmony.source) = (first.harmony.practice, first.harmony.most, first.harmony.step, first.harmony.varied, first.harmony.source)
-            (push.firstTempo, push.tries) = (first.push.firstTempo, first.push.tries)
+            push.firstTempo = first.push.firstTempo
             (harmony.timing, harmony.judgeLength, harmony.exact) = (first.harmony.timing, first.harmony.judgeLength, first.harmony.exact)
             (harmony.showsNew, harmony.listens) = (first.harmony.showsNew, first.harmony.listens)
             (harmonyErrors, easySteps, leastPlayed) = (first.harmonyErrors, first.easySteps, first.leastPlayed)
@@ -71,7 +71,7 @@ extension Settings {
         case .rhythm:
             (rhythmRule, rhythmTarget, rhythmMargin, rhythmOrder) = (first.rhythmRule, first.rhythmTarget, first.rhythmMargin, first.rhythmOrder)
             (rhythm.practice, rhythm.most, rhythm.step, rhythm.varied) = (first.rhythm.practice, first.rhythm.most, first.rhythm.step, first.rhythm.varied)
-            (push.firstTempo, push.tries) = (first.push.firstTempo, first.push.tries)
+            push.firstTempo = first.push.firstTempo
             (rhythm.timing, rhythm.share, rhythm.split) = (first.rhythm.timing, first.rhythm.share, first.rhythm.split)
             (rhythm.judgesEvenness, rhythm.listens) = (first.rhythm.judgesEvenness, first.rhythm.listens)
             (rhythmErrors, weakHand, easySteps, leastPlayed) = (first.rhythmErrors, first.weakHand, first.easySteps, first.leastPlayed)
@@ -627,7 +627,7 @@ struct SettingsSheet: View {
     }
 }
 
-/// How an exercise begins that was never played. The round before it is chosen for each training; the first tempo and the tries there are the same in all four.
+/// How an exercise begins that was never played. The round before it is chosen for each training; the first tempo is the same in all four.
 struct FirstTime: View {
     @Binding var settings: Settings
     let subject: Subject
@@ -643,8 +643,6 @@ struct FirstTime: View {
             .padding(.vertical, 4)
             Number("First tempo", "The tempo of the first graded round. Slow pieces begin at their own tempo. Used in “Progressions”, “Scales and exercises”, “Rhythm” and “Learn a piece”. In 6/8, 9/8 and 12/8: dotted quarter notes.",
                    usual: Settings.first.push.firstTempo, $settings.push.firstTempo, 20...min(settings.rhythm.most, settings.harmony.most), step: 5) { "\($0) quarter notes a minute" }
-            Number("Tries at the first tempo", "A new exercise gets slower only if the last try has a mistake. Each key has its own tries, but after three failed keys all get slower. Used in “Progressions”, “Scales and exercises”, “Rhythm” and “Learn a piece”.",
-                   usual: Settings.first.push.tries, $settings.push.tries, 1...5) { "\($0)" }
         }
     }
 }
