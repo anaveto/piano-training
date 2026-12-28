@@ -183,6 +183,7 @@ final class Speeds {
     /// The checks set another day.
     @ObservationIgnored var today: () -> Int = { Date.days(since: 2026) }
     @ObservationIgnored private let isKept: Bool
+    @ObservationIgnored private var unfit: Set<String> = []
 
     init(isKept: Bool = true) {
         func saved<Value: Decodable>(_ key: String) -> [String: Value] { !isKept ? [:] : Kept.defaults([String: Value].self, key) ?? [:] }
@@ -202,6 +203,11 @@ final class Speeds {
 
     /// Those of an exercise that were worked today, in each of its keys.
     func climbs(today id: String) -> [Climb] { climbs.filter { $0.value.day == today() && Self.name($0.key) == id }.map(\.value) }
+    /// It cannot be drawn in this key. Until the app starts again it is left out, so that another one has its turn.
+    func leaveOut(_ id: String, _ key: Int) {
+        unfit.insert("\(id):\(key)")
+        climbs["\(id):\(key)"] = nil
+    }
     /// It had its time for today, all its keys together.
     func isLate(_ id: String, _ push: Push) -> Bool { push.minutes > 0 && climbs(today: id).reduce(0) { $0 + $1.seconds } >= Double(60 * push.minutes) }
 
@@ -210,7 +216,7 @@ final class Speeds {
     /// The key that is worked now: the one that is not at its end, and else, while there is time, the next one. Before the first key goes at the first tempo
     /// there is no other. Then come those that are much slower than the fastest one, a new one, and the one that waited longest.
     func nextKey(_ id: String, _ keys: [Int], most: Int = 400, per: Double = 1, _ push: Push) -> Int? {
-        let open = keys.filter { !rests(id, $0) }, all = climbs(today: id)
+        let keys = keys.filter { !unfit.contains("\(id):\($0)") }, open = keys.filter { !rests(id, $0) }, all = climbs(today: id)
         if let own = all.first(where: { !$0.isOver && open.contains($0.key) }) { return own.key }
         guard !isLate(id, push) else { return nil }
         let begun = keys.filter { last["\(id):\($0)"] != nil || tempo(id, $0) != nil }, fastest = begun.compactMap { tempo(id, $0) }.max() ?? 0
