@@ -13,7 +13,7 @@
 #                                        testReadingOptions, testTechniqueForms, testPlayingByEar, testAutomaticPlayingByEar,
 #                                        testTheory, testTheoryPassages, testTheoryNewChord, testAutomaticTheory, testFourParts, testByHeart, testImprovisation, testAutomaticImprovisation, testEvenness, testShading,
 #                                        testTurns, testSmallerPart, testFreeReading, testMakeExercise, testTriads, testLeaps, testWall, testEndsAsked, testEndsPlayed, testFirstSteps, testCountOffSign, testPianoSounds, testDontKnowQuestions, testDontKnowReading, testDontKnowHarmony, testHarmonyMinor, testStaves, testDontKnow, testOwnChords, testStudies, testEmptyChoice, testBarsGone, testSigns, testEveryBlock, testFewBars, testFewBarsPieces, testFailedPhotoTechnique,
-#                                        testVerdictSettings, testVerdictReading, testVerdictDrills, testVerdictAnswers, testVerdictPages, testMessages, testPopUp, testMessageBetweenAreas, testKeysAsPedals, testKeysLearnt
+#                                        testVerdictSettings, testVerdictReading, testVerdictDrills, testVerdictAnswers, testVerdictPages, testVerdictPieces, testVerdictPractice, testMessages, testPopUp, testMessageBetweenAreas, testKeysAsPedals, testKeysLearnt
 #                                  writes TEST.log, TEST.piano.log and TEST.xcresult there
 set -u
 here="${0:A:h}"; out="$1"; mkdir -p "$out"
@@ -23,7 +23,7 @@ parts=("$here/no-passages.swift" "$here/../PianoTraining/"{Music,Scale,Swing,Eve
 # The keyboard is built again only when something in it is newer.
 if [[ ! -x "$out/fakepiano" || -n "$(find "$here/fakepiano.swift" "$here/fakepiano.plist" $parts -newer "$out/fakepiano")" ]]; then
   cp "$here/fakepiano.swift" "$out/main.swift"
-  { print 'import Foundation'; sed -n '/^enum Subject/,/^}/p' "$here/../PianoTraining/Statistics.swift"; } > "$out/subject.swift"
+  { print 'import Foundation'; sed -n '/^enum Subject/,/^}/p' "$here/../PianoTraining/Statistics.swift" | sed '/static let there = /d'; } > "$out/subject.swift"
   xcrun -sdk iphonesimulator swiftc -target arm64-apple-ios18.0-simulator -I "$here/../Verovio/include" -L "$here/../Verovio/iphonesimulator" \
     -o "$out/fakepiano.new" "$out/main.swift" "$out/subject.swift" $parts \
     -Xlinker -sectcreate -Xlinker __TEXT -Xlinker __info_plist -Xlinker "$here/fakepiano.plist" && mv "$out/fakepiano.new" "$out/fakepiano" || exit 1

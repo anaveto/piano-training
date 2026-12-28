@@ -150,7 +150,7 @@ struct WorkPage: ViewModifier {
                 tell()
                 engine.verdict.note = { statistics.notes.add($0) }
                 midi.onKey = { note, down, time, velocity in
-                    if down, running, engine.verdict.isOpen { return engine.verdict.key(note) }
+                    if down, running, engine.verdict.isOpen, engine.verdict.key(note) { return }
                     if down { statistics.notes.strike(note, velocity) }
                     engine.key(note, down, at: time, velocity: velocity)
                     if running { practised() }
