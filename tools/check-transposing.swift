@@ -1,5 +1,5 @@
-// Transposition: that each step holds what it says (distance, signs, hands, compass), that none is empty, that by hand only what is chosen comes, at the levels that are set, that the chords which the player found come in another key, and that a check-up finds its place.
-//   tools/session/build.sh OUT tools/check-transposing.swift; HOMEDIR=(an empty folder) OUT [steps|exercises|chosen|levels|own|checkups], beside it the .scores, the .leads and a folder `data`, see Engraver.swift
+// Transposition: that each step holds what it says (distance, signs, hands, compass), that none is empty, that by hand only what is chosen comes, at the levels that are set and in the keys that are named, that the chords which the player found come in another key, and that a check-up finds its place.
+//   tools/session/build.sh OUT tools/check-transposing.swift; HOMEDIR=(an empty folder) OUT [steps|exercises|chosen|keys|levels|own|checkups], beside it the .scores, the .leads and a folder `data`, see Engraver.swift
 import Foundation
 
 setvbuf(stdout, nil, _IOLBF, 0)
@@ -21,9 +21,9 @@ func expect(_ name: String, _ ok: Bool) { if !ok { failed += 1 }; print(ok ? "ok
     expect("with them they do", own.items.filter { $0.hasPrefix("own") } == ["own:30", "own:31", "own:32"] && own.list.contains("own:0") && own.items == Transposing.order.map(\.item))
     for (number, step) in Transposing.steps.enumerated() {
         let all = own.moves(step, isLimited: false), item = "\(step.kind.rawValue):\(number + 1)"
-        let isRight = all.allSatisfy { sharps, by in
+        let isRight = all.allSatisfy { sharps, by, signs in
             let there = MusicKey(rawValue: sharps + 7).moved(by: by), minor = MusicKey(rawValue: sharps + 22).moved(by: by)
-            return MusicKey.place(signs: sharps) <= Double(step.keys) && MusicKey.place(signs: there.sharps) <= Double(step.keys) && ((there.sharps - sharps) * 7 - by) % 12 == 0 && minor.sharps == there.sharps && minor.isMinor && (!step.keepsLetters || there.sharps - sharps == 7 * by)
+            return MusicKey.place(signs: sharps) <= Double(step.keys) && MusicKey.place(signs: there.sharps) <= Double(step.keys) && signs == there.sharps && ((there.sharps - sharps) * 7 - by) % 12 == 0 && minor.sharps == there.sharps && minor.isMinor && (!step.keepsLetters || there.sharps - sharps == 7 * by)
         }
         // Every distance, and every written key with so many signs, somewhere.
         let by = Set(all.map(\.by)), signs = Set(all.map(\.sharps))
@@ -88,7 +88,7 @@ func forget() { UserDefaults.standard.removeObject(forKey: "harmonised") }
     return (0..<count).compactMap { number in
         // The step in place of the one that the course names, every second time a new key.
         if let item, reader.heard == nil, let step = settings.transposing.step(item), number % 2 == 0 || step.isKnown, let next = settings.transposing.move(step, isLimited: settings.transposing.chosen) {
-            (reader.move, reader.series) = ((item, step, next.sharps, next.by, !step.isMade && number % 6 == 0), (item, step.isKnown ? 1 : 2))
+            (reader.move, reader.series) = ((item, step, next.sharps, next.by, next.there, !step.isMade && number % 6 == 0, [false, true]), (item, step.isKnown ? 1 : 2))
         }
         return reader.transposed().map { reader.passages.append($0); return ($0, reader.move!.step, reader.move!.by) }
     }
@@ -171,6 +171,64 @@ func forget() { UserDefaults.standard.removeObject(forKey: "harmonised") }
     expect("nothing to choose from: the list is empty", settings.transposing.list.isEmpty && made(1, settings, nil).isEmpty)
 }
 
+/// The key of the page and the key to play in by their names, also with seven signs, and as far as an octave.
+@MainActor func keys() {
+    harmonise(80)
+    let all = Transposing.allKeys
+    func named(_ names: String...) -> Set<MusicKey> { let own = Set(all.filter { names.contains($0.name) }); expect("the keys \(names)", own.count == names.count); return own }
+    struct Choice { let name: String, by: Set<Int>, kinds: Int, set: (inout Transposing) -> Void }
+    let count = Transposing.Kind.allCases.count
+    // Parts go only a whole step, a minor third, a fifth or a major sixth down.
+    let ways = [
+        Choice(name: "from E♭ to F", by: [2, -10], kinds: count - 1) { own in (own.written, own.played) = (named("E♭"), named("F")); own.far.formUnion([10]) },
+        Choice(name: "to G♭, not to F♯", by: [], kinds: count) { own in own.played = named("G♭") },
+        Choice(name: "from C to C♯, seven sharps", by: [1, -11], kinds: count - 1) { own in (own.written, own.played, own.signs) = (named("C"), named("C♯"), 7); own.far.formUnion([11]) },
+        Choice(name: "a page with seven signs", by: [], kinds: count) { own in (own.written, own.signs) = (named("C♯", "C♭", "A♯m", "A♭m"), 7) },
+        Choice(name: "only to minor keys", by: [], kinds: count) { own in own.played = MusicKey.minor },
+        Choice(name: "to B and D♭, written in any major key", by: [], kinds: count) { own in (own.written, own.played) = (MusicKey.major, named("B", "D♭")) },
+        Choice(name: "an octave", by: [12, -12], kinds: count - 1) { own in own.far = [12] },
+        Choice(name: "an octave down", by: [-12], kinds: count - 1) { own in (own.far, own.way) = ([12], .down) },
+        Choice(name: "ten and eleven half steps", by: [10, -10, 11, -11], kinds: count - 1) { own in own.far = [10, 11] }]
+    for way in ways { for automatic in [false, true] {
+        var settings = Settings(); (settings.autoTransposing, settings.transposing.chosen) = (automatic, automatic); way.set(&settings.transposing)
+        let own = settings.transposing, name = "\(automatic ? "automatic, only what is chosen" : "by hand"), \(way.name)"
+        // By hand each kind alone, so that none is left out; the steps of the automatic mode have no more than a sixth.
+        if automatic, own.far.isDisjoint(with: 1...9) { expect("\(name): no step goes so far", own.items.isEmpty); continue }
+        var music: [(passage: Passage, step: Transposing.Step, by: Int)] = [], kinds = 0, short: [String] = []
+        let lists: [Set<Transposing.Kind>] = automatic ? [own.music] : own.music.sorted { $0.rawValue < $1.rawValue }.map { [$0] }
+        for list in lists {
+            settings.transposing.music = list
+            // The chords of one's own, and tunes on four chords, may be there in one of the two modes alone.
+            guard automatic || !settings.transposing.list.isEmpty else { short.append(list.first!.rawValue); continue }
+            let some = made(automatic ? 40 : 12, settings, nil)
+            if some.count != (automatic ? 40 : 12) { short.append("\(list.count == 1 ? list.first!.rawValue : "all") \(some.count)") }
+            (music, kinds) = (music + some, kinds + 1)
+        }
+        let odd = music.filter { $0.passage.shift != 0 || $0.step.kind != .five }.filter { one in
+            let page = one.passage.piece.key, there = one.passage.target, notes = one.passage.piece.notes.filter { $0.key > 0 }.map { $0.key + one.passage.shift }
+            return there == nil || !own.written.contains(page) || !own.played.contains(there!) || !way.by.isEmpty && !way.by.contains(one.by) || (one.passage.shift - one.by) % 12 != 0 || notes.contains { !(21...108).contains($0) }
+                || one.passage.caption?.contains(page.name) != true || abs(one.by) == 12 && there != page
+        }
+        let pages = Set(music.map(\.passage.piece.key.name)), others = Set(music.compactMap { $0.passage.target?.name }), turned = music.filter { $0.passage.shift != $0.by && $0.passage.shift != 0 }.count
+        expect("\(name): \(music.count) exercises, \(kinds) kinds, written in \(pages.count) keys, played in \(others.count <= 4 ? "\(others.sorted())" : "\(others.count)"), \(turned) in another octave, without \(short); not as chosen \(odd.count) \(odd.prefix(3).map { "\($0.step.kind) \($0.passage.piece.key.name) \($0.passage.shift) \($0.passage.target?.name ?? "-")" })",
+               odd.isEmpty && !music.isEmpty && (automatic ? short.isEmpty : kinds >= way.kinds - 2))
+    } }
+    // Where nothing fits, nothing begins; a limit of signs holds for the named keys, too.
+    var settings = Settings(); settings.autoTransposing = false
+    (settings.transposing.written, settings.transposing.played, settings.transposing.far) = (named("C"), named("D"), [3])
+    expect("no distance leads there: nothing to begin", settings.transposing.list.isEmpty && made(1, settings, nil).isEmpty)
+    (settings.transposing.far, settings.transposing.signs) = ([2], 1)
+    let few = settings.transposing.list
+    settings.transposing.signs = 2
+    expect("D has two sharps: nothing with one at the most, then \(settings.transposing.list.count) kinds", few.isEmpty && settings.transposing.list.count >= count - 3)
+    // What was set before stays as it was.
+    let old = try! Settings(saved: Data(#"{"transposing":{"far":[2,3],"signs":4,"tempo":72}}"#.utf8)).transposing, first = Transposing()
+    expect("settings from before: any key, as it goes, not heard first, with the beat", (old.far, old.signs, old.tempo) == ([2, 3], 4, 72) && (old.written, old.played) == (all, all) && (old.fixed, old.listens, old.isFree) == (0, false, false) && first.far == Set(1...9) && first.signs == 6)
+    // The app by itself: the keys of each step are those of before, five flats to six sharps to play in.
+    let there = Set(Transposing.steps.flatMap { first.moves($0, isLimited: false).map(\.there) })
+    expect("automatic: played with \(there.min()!) to \(there.max()!) signs", there == Set(-5...6))
+}
+
 /// How hard the music is: by hand what the page says of it lies between the levels that are set, or it is the nearest that there is; in the automatic mode it follows the player.
 @MainActor func levels() {
     harmonise(80)
@@ -200,7 +258,7 @@ func forget() { UserDefaults.standard.removeObject(forKey: "harmonised") }
             let step = settings.transposing.step(item)!
             let all = (0..<16).compactMap { _ -> Passage? in
                 let next = settings.transposing.move(step, isLimited: false)!
-                (reader.move, reader.series) = ((item, step, next.sharps, next.by, false), (item, 2))
+                (reader.move, reader.series) = ((item, step, next.sharps, next.by, next.there, false, [false, true]), (item, 2))
                 return reader.transposed().map { reader.passages.append($0); return $0 }
             }
             means.append(all.compactMap(level).reduce(0, +) / Double(max(1, all.count))); shown.append(scale.level(reader.course.tuneLevel))
@@ -303,6 +361,7 @@ MainActor.assumeIsolated {
     if ["", "steps"].contains(part) { order(); known() }
     if ["", "exercises"].contains(part) { exercises() }
     if ["", "chosen"].contains(part) { chosen() }
+    if ["", "keys"].contains(part) { keys() }
     if ["", "levels"].contains(part) { levels() }
     if ["", "own"].contains(part) { own() }
     if ["", "checkups"].contains(part) { checkups(hasOwn: false); checkups(hasOwn: true) }

@@ -370,6 +370,8 @@ final class Asker {
         let verdict = attempt!.key(note, down)
         if down || pending?.rest == true { drop() }
         done = attempt!.done
+        // Of notes that are as right as others the one that was played stands there.
+        if verdict == .moment || verdict == .right, let question, question.isLine, !question.others.isEmpty || !question.ways.isEmpty { self.question!.answer = question.answered(attempt!.played.suffix(done).map { [$0] }) }
         switch verdict {
         case .open, .moment: break
         case .right: right()
@@ -427,7 +429,7 @@ final class Asker {
                     Harmonised.keep(tune, found)
                 }
                 own.judge(taken.pairs, zip(taken.moments, question.answer).map { $0.found?.notes ?? $1 }, tells: false)
-            } else { own.judge(taken.pairs, question.answer, tells: phase == .shown || helps || isNamed) }
+            } else { own.judge(taken.pairs, question.answered(taken.moments.map(\.keys)), tells: phase == .shown || helps || isNamed) }
             given = own
             return .init(isCorrect: right, mistakes: own.mistakes, part: { place in question.tune.map { ($0.places[place].from, $0.bar(of: place)) } ?? (place, place) }, count: { [self] in count($0, right, taken.played, seconds) })
         }

@@ -49,6 +49,7 @@ func share(_ own: SoloExercise, _ hits: [Hit]) -> Double { let result = own.judg
 @MainActor func course() {
     UserDefaults.standard.register(defaults: ["checkUp": false])
     let folder = FileManager.default.temporaryDirectory.appending(path: "check-ideas-\(ProcessInfo.processInfo.processIdentifier)")
+    (Repertoire.shared, Pieces.shared) = (Repertoire(folder.appending(path: "none")), Pieces(folder.appending(path: "none")))
     var day = 100
     let own = Course(.solo, Settings(), folder); own.today = { day }
     own.focus(on: SoloWay.tones.rawValue)
@@ -60,35 +61,51 @@ func share(_ own: SoloExercise, _ hits: [Hit]) -> Double { let result = own.judg
     say("over new chords one note of each, then two, then all: \(notes)", Array(notes.prefix(3)) == [1, 2, 0] && Set(notes.dropFirst(2)) == [0] && own.notes(solo: one) == 0)
     say("the scale has no such bound", own.path.first { Solo.way($0) == .scale }.map { own.notes(solo: $0) } == 0)
     say("an item goes from copying on, and leaves nothing out: \(seen.map(\.rawValue).joined(separator: " "))", Array(seen.prefix(3)) == [.copy, .change, .manner] && Set(seen.dropFirst(2)) == [.manner] && own[one].stage == .known)
-    say("known, but without the tools: one like it", own.step(solo: one) == .manner)
-    let names = Array(Progression.ladder(.both).map(\.0).filter { $0.keys.count >= 3 && !one.hasPrefix($0.id + ":") }.prefix(5)), group = { (own: Progression, way: SoloWay) in "\(own.id):\(way.rawValue)" }
-    func learn(_ progression: Progression, _ way: SoloWay, _ keys: Int) { for key in progression.keys.prefix(keys) { own.keep("\(group(progression, way)):\(key.rawValue)", isKnown: true, steps: 0, due: 999) } }
-    for progression in names.dropLast() { learn(progression, .tones, 3) }
-    learn(names.last!, .tones, 2)
-    let item = "\(group(names[0], .tones)):\(names[0].keys[0].rawValue)"
-    say("four progressions in three keys and a fifth in two: not yet", own.step(solo: item) == .manner)
-    say("and no song", !own.hasWork("half") && !own.hasWork("chorus"))
-    learn(names.last!, .tones, 3)
-    say("five in three keys each: one's own", own.step(solo: item) == .own)
-    learn(names[0], .scale, 3)
-    say("with the scale not yet: that opens for itself", own.step(solo: "\(group(names[0], .scale)):\(names[0].keys[0].rawValue)") == .manner)
+    let name = String(one.prefix { $0 != ":" }), key = one.split(separator: ":")[2]
+    say("copied, changed and twice one like it: now one's own, there", own.step(solo: one) == .own)
+    // One idea after the other is copied, as many as there are progressions and keys: nothing opens anywhere else.
+    let others = own.path.filter { $0 != one && Solo.way($0) != nil && Songs.split($0) == nil && Solo.way($0) != .few }
+    say("not in another key, not over another progression, not with the scale: \(others.count) looked at", !others.isEmpty && others.allSatisfy { own.step(solo: $0) == .copy })
+    let few = "\(name):few:\(key)"
+    own.keep(few, isKnown: true, steps: 0, due: 999)
+    say("on two notes it stays one like it", !own.path.contains(few) || own.step(solo: few) == .manner)
+    let fresh = Course(.solo, Settings(), folder.appending(path: "fresh"))
+    say("no song before that, nor with two notes alone", { () -> Bool in
+        fresh.keep(few, isKnown: true, steps: 0, due: 999)
+        return !fresh.hasWork("half") && !fresh.hasWork("chorus")
+    }())
     if !Songs.all.isEmpty {
-        say("now the songs come", own.hasWork("half") && own.hasWork("chorus"))
-        for source in ChordSource.allCases { say("a blues of twelve bars is the first chorus, \(source.title): \(Songs.order(.chorus, source)[0].title)", Songs.order(.chorus, source)[0].isBlues && Songs.order(.chorus, source)[0].bars == 12) }
-        let blues = Songs.order(.chorus, .both)[0].item(.chorus), others = Songs.all.filter { !$0.isBlues }.map { $0.item(.chorus) }
+        say("the songs come with the first ideas of one's own", own.hasWork("half") && own.hasWork("chorus"))
+        let first = Songs.first(Songs.all, [])!, blues = first.item(.chorus), others = Songs.all.filter { $0.id != first.id }.map { $0.item(.chorus) }
+        say("nothing is known of the player: a blues of twelve bars is the first chorus: \(first.title)", first.isBlues && first.bars == 12 && Songs.played(nil, met: []).isEmpty)
+        for style in SongStyle.allCases {
+            let own = Songs.first(Songs.all, [style])!, isLike = SongStyle.of(LeadBook.shared.named[own.id]!.styles).contains(style)
+            say("who plays \(style): \(own.title), \(own.bars) bars, level \(own.level)", isLike && (own.bars <= 16 || !Songs.all.contains { $0.bars <= 16 && SongStyle.of(LeadBook.shared.named[$0.id]!.styles).contains(style) }) || !isLike && own.isBlues)
+        }
         Songs.arrange([.solo: own], isStrict: true)
         say("the other choruses wait for it, tunes to vary do not", own.later == Set(others))
-        own.keep(blues, isKnown: false, steps: 1, due: 0); own.see(Songs.mark(String(blues.prefix { $0 != ":" })))
+        // Where the style comes from: what was played in Lead sheets, unless something was chosen; that, or a piece in Repertoire that is more than wanted.
+        let pop = LeadBook.shared.tunes.first { SongStyle.of($0.styles) == [.pop] }!, jazz = Songs.all.filter { SongStyle.of(LeadBook.shared.named[$0.id]!.styles) == [.jazz] }.map { Songs.mark($0.id) }
+        var liked = Settings(); liked.leads.styles = ["Pop"]
+        let leads = Course(.leads, liked, folder.appending(path: "leads"))
+        say("tunes that were met: \(Songs.played(nil, met: Set(jazz)))", Songs.played(nil, met: Set(jazz)) == [.jazz])
+        say("a style that was chosen in Lead sheets goes before them: \(Songs.played(leads, met: Set(jazz)))", Songs.played(leads, met: Set(jazz)) == [.pop])
+        Repertoire.shared.put(OwnPiece(id: "own-1", state: .want, title: pop.title, composer: pop.by, level: 3))
+        say("a piece that is only wanted says nothing", Songs.played(nil, met: []).isEmpty)
+        Repertoire.shared.put(OwnPiece(id: "own-1", state: .can, title: pop.title, composer: pop.by, level: 3))
+        say("\(pop.title) in Repertoire: \(Songs.played(nil, met: []))", Songs.played(nil, met: []) == [.pop])
+        Songs.arrange([.solo: own], isStrict: true)
+        let like = Songs.first(Songs.all, [.pop])!
+        say("then \(like.title) is the first, and the blues waits, too", own.later == Set(Songs.all.filter { $0.id != like.id }.map { $0.item(.chorus) }))
+        Repertoire.shared = Repertoire(folder.appending(path: "none"))
+        own.keep(blues, isKnown: false, steps: 1, due: 0); own.see(Songs.mark(first.id))
         Songs.arrange([.solo: own], isStrict: true)
         say("once it was played they come", own.later.isEmpty)
         var some = Settings(); (some.solo.chosen, some.solo.ways, some.solo.songs) = (true, [.chorus], [Songs.all.first { !$0.isBlues }!.id])
         let chosen = Course(.solo, some, folder.appending(path: "chosen"))
         Songs.arrange([.solo: chosen], isStrict: true)
-        say("a song that was chosen waits for no blues", chosen.later.isEmpty && chosen.path.count == 1)
+        say("a song that was chosen waits for none", chosen.later.isEmpty && chosen.path.count == 1)
     }
-    var settings = Settings(); (settings.solo.toolProgressions, settings.solo.toolKeys) = (1, 1)
-    own.adopt(settings)
-    say("both numbers can be set: one progression in one key", own.step(solo: "\(group(names[0], .scale)):\(names[0].keys[0].rawValue)") == .own)
     own.flush()
 }
 
