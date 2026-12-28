@@ -2501,7 +2501,7 @@ final class UITests: XCTestCase {
         shot("landscape")
         home {
             app.buttons["Home screen and daily targets"].firstMatch.tap()
-            XCTAssertTrue(app.switches["Rhythm"].waitForExistence(timeout: 5))
+            scroll(to: app.switches["Rhythm"])
             app.switches["Rhythm"].switches.firstMatch.tap()
             app.navigationBars["Home screen and daily targets"].buttons.firstMatch.tap()
         }
