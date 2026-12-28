@@ -5,10 +5,6 @@ struct RhythmView: View {
     let player: Player
     let statistics: Statistics
     let course: Course
-    @State private var showsProgress = false
-    @State private var showsSettings = false
-    @State private var started = false
-    @State private var byPedal = false
     @State private var settings = Settings.load()
     /// The metre that is being put together.
     @State private var metre: Metre?
@@ -21,66 +17,35 @@ struct RhythmView: View {
     private var hasExercises: Bool { settings.autoRhythm || (own.kind == .against || !own.skills.isEmpty) && (own.on == .tap || !own.keys.isEmpty) && (own.on != .pieces || !own.inPieces.there.isEmpty) }
 
     var body: some View {
-        VStack(spacing: 24) {
-            PaperList {
-                Section {
-                    Toggle(.automatic, isOn: $settings.autoRhythm).padding(.vertical, 6)
-                    if settings.autoRhythm {
-                        CourseView(course: course).padding(.vertical, 6)
-                        if !course.levels.isEmpty {
-                            LabeledContent("Your tempo", value: course.levels.sorted { $0.value > $1.value }.compactMap { item, tempo in Rhythm.name(item).map { "\($0) \(Int(tempo))" } }.prefix(4).joined(separator: " · "))
-                                .padding(.vertical, 6)
-                        }
-                        LabeledContent("Target", value: "perfect, up to \(own.most) quarter notes a minute").padding(.vertical, 6)
-                        Toggle(.chosen, isOn: $settings.rhythm.chosen).padding(.vertical, 6)
-                    } else {
-                        Choice("Exercise", "Read: play what is written. Echo: listen, then play the same. Polyrhythm: two rhythms at once, one in each hand.", Rhythm.Kind.allCases, $settings.rhythm.kind, \.rawValue)
+        SetUpPage(player, statistics, course, $settings, errorsBy: "rhythm", isEmpty: !hasExercises) {
+            Section {
+                AutomaticRows(course, isOn: $settings.autoRhythm, chosen: $settings.rhythm.chosen) {
+                    if !course.levels.isEmpty {
+                        LabeledContent("Your tempo", value: course.levels.sorted { $0.value > $1.value }.compactMap { item, tempo in Rhythm.name(item).map { "\($0) \(Int(tempo))" } }.prefix(4).joined(separator: " · "))
+                            .padding(.vertical, 6)
                     }
-                } footer: {
-                    if settings.autoRhythm { Text("Play what is written. Where only a rhythm is written, any key counts: the right hand's keys begin at \(keyNames[own.split % 12])\(own.split / 12 - 1).") } else if own.kind == .echo { Text("The notes appear as you play.") }
+                    LabeledContent("Target", value: "perfect, up to \(own.most) quarter notes a minute").padding(.vertical, 6)
                 }
-                if settings.autoRhythm ? own.chosen : own.kind != .against { skills }
-                if settings.autoRhythm, own.chosen { ratios }
-                if !settings.autoRhythm {
-                    if own.kind == .against { against } else { metres }
-                    how
-                }
-                if !statistics.allTime(.rhythm).isEmpty {
-                    Section("Errors by rhythm") {
-                        ErrorsView(subject: .rhythm, rows: settings.rhythmErrors, color: settings.color(.wrong), showsProgress: $showsProgress, fallsBack: true).padding(.vertical, 6)
-                    }
-                }
-                Section("Beat") {
-                    if !settings.autoRhythm { Number(Words.tempo.name, "In 6/8, 9/8 and 12/8: dotted quarter notes.", usual: nil, $settings.rhythm.tempo, 20...300, step: 2) { "\($0) quarter notes a minute" }.padding(.vertical, 6) }
-                    Toggle(.metronome, isOn: $settings.metronome).padding(.vertical, 6)
-                    Number(.swing, usual: nil, $settings.rhythm.swing, 52...75) { "\($0) : \(100 - $0)" + ($0 == 67 ? ", as in triplets" : "") }.padding(.vertical, 6)
-                    Number("Bars of an exercise", nil, usual: nil, $settings.rhythm.bars, 1...16) { "\($0)" }.padding(.vertical, 6)
-                    if settings.autoRhythm || own.kind != .echo { Toggle(.listen, isOn: $settings.rhythm.listens).padding(.vertical, 6) }
-                    Waits(settings: $settings)
-                }
-                Section("Strictness") {
-                    Number(.timing, usual: Settings.first.rhythm.timing, $settings.rhythm.timing, 10...200, step: 5) { "\($0) ms early or late" }.padding(.vertical, 6)
-                    Toggle(.noteLength, isOn: $settings.rhythm.judgeLength).padding(.vertical, 6)
-                }
-                Section("Sheet music") { NoteColors(settings: $settings) }
+                if !settings.autoRhythm { Choice("Exercise", "Read: play what is written. Echo: listen, then play the same. Polyrhythm: two rhythms at once, one in each hand.", Rhythm.Kind.allCases, $settings.rhythm.kind, \.rawValue) }
+            } footer: {
+                if settings.autoRhythm { Text("Play what is written. Where only a rhythm is written, any key counts: the right hand's keys begin at \(keyNames[own.split % 12])\(own.split / 12 - 1).") } else if own.kind == .echo { Text("The notes appear as you play.") }
             }
-            .font(.title3)
-            StartButton(settings: settings, isDisabled: !hasExercises, isCovered: showsProgress || showsSettings) { (byPedal, started) = ($0, true) }
-        }
-        .background(Color.paper)
-        .navigationTitle("Rhythm")
-        .navigationBarTitleDisplayMode(.inline)
-        .onChange(of: settings) {
-            settings.save()
-            course.adopt(settings)
-        }
-        .toolbar { AboutButton(.rhythm, settings); SettingsButton(shows: $showsSettings) }
-        .sheet(isPresented: $showsSettings) { SettingsSheet(course: course, settings: $settings) }
-        .sheet(isPresented: $showsProgress) { ProgressSheet(subject: .rhythm, color: settings.color(.wrong)) }
-        .navigationDestination(isPresented: $started) { SightReadingView(player, statistics, course, settings, waiting: settings.waitForPedal && !byPedal) }
-        .onAppear {
-            // Another training may have changed them since this page was made.
-            settings = .load()
+            if settings.autoRhythm ? own.chosen : own.kind != .against { skills }
+            if settings.autoRhythm, own.chosen { ratios }
+            if !settings.autoRhythm {
+                if own.kind == .against { against } else { metres }
+                how
+            }
+        } more: {
+            Section("Beat") {
+                if !settings.autoRhythm { Number(Words.tempo.name, "In 6/8, 9/8 and 12/8: dotted quarter notes.", usual: nil, $settings.rhythm.tempo, 20...300, step: 2) { "\($0) quarter notes a minute" }.padding(.vertical, 6) }
+                Toggle(.metronome, isOn: $settings.metronome).padding(.vertical, 6)
+                Number(.swing, usual: nil, $settings.rhythm.swing, 52...75) { "\($0) : \(100 - $0)" + ($0 == 67 ? ", as in triplets" : "") }.padding(.vertical, 6)
+                Number("Bars of an exercise", nil, usual: nil, $settings.rhythm.bars, 1...16) { "\($0)" }.padding(.vertical, 6)
+                if settings.autoRhythm || own.kind != .echo { Toggle(.listen, isOn: $settings.listens).padding(.vertical, 6) }
+                Waits(settings: $settings)
+            }
+            Strictness(settings: $settings, subject: .rhythm)
         }
     }
 
@@ -176,7 +141,7 @@ struct RhythmView: View {
                 Toggle(own.kind == .against ? .otherHand : Words(Words.otherHand.name, "The app plays the beat with the hand that you do not use."), isOn: $settings.rhythm.accompanied).padding(.vertical, 6)
             }
             Choice("Played on", "Any key: only the rhythm counts. The others: the written notes have to be right, too. In real pieces the app plays the hand that you do not use.", Rhythm.On.allCases, $settings.rhythm.on, \.rawValue)
-            if own.on == .pieces { Number("How hard", "1: the easiest pieces with the rhythm. 10: the hardest.", usual: Settings.first.rhythm.level, $settings.rhythm.level, 1...10) { "\($0)" }.padding(.vertical, 6) }
+            if own.on == .pieces { Number("How hard", "1: the easiest pieces with the rhythm. 10: the hardest.", usual: nil, $settings.rhythm.level, 0...10) { $0 == 0 ? "as in Automatic: \(Int(course.pieceLevel.rounded()))" : "\($0)" }.padding(.vertical, 6) }
         } header: { Text("How") } footer: { if let lacking { Text(lacking) } }
         if own.on != .tap { Section("Keys") { SightKeyPicker(keys: $settings.rhythm.keys) } }
     }

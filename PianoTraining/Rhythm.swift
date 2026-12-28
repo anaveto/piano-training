@@ -259,14 +259,13 @@ struct Rhythm: Codable, Equatable {
     /// Of two rhythms against each other: both, or each alone at first.
     var pair = Hands.both
     var on = On.tap
-    /// How hard the real pieces are, 1 to 10.
-    var level = 3
+    /// How hard the real pieces are, 1 to 10; 0: as hard as the automatic mode has come.
+    var level = 0
     var bars = 4
     var ratio = Ratio()
     /// Another ratio that takes turns with it.
     var switches = false
     var other = Ratio(right: 4, left: 3)
-    var listens = false
     /// One hand alone: the app plays the other one.
     var accompanied = false
     var keys = MusicKey.major.union(MusicKey.minor)
@@ -276,8 +275,7 @@ struct Rhythm: Codable, Equatable {
     /// Milliseconds off the beat that are green, and at most so many per cent of the time to the hand's next note.
     var timing = 70
     var share = 35
-    /// How long the keys are held counts too; and each stroke is compared with those around it, by the limits of Technique.
-    var judgeLength = true
+    /// Each stroke is compared with those around it, by the limits of Technique.
     var judgesEvenness = true
     /// From this key on it is the right hand.
     var split = 60
