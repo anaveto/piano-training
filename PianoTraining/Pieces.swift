@@ -43,10 +43,11 @@ struct Work: Codable, Equatable, Identifiable {
         Set(sheet.bars[bars].flatMap { bar in bar.voices.flatMap { voice in voice.events.flatMap { $0.pitches.map { $0.isAcross ? 1 - voice.staff : voice.staff } } } })
     }
 
+    /// Bars that are counted from the first one of an exercise; those of a piece are named by its sheet.
     static func name(_ bars: Range<Int>) -> String { bars.count == 1 ? "bar \(bars.lowerBound + 1)" : "bars \(bars.lowerBound + 1) to \(bars.upperBound)" }
     func name(_ excerpt: Excerpt) -> String {
         if let name = excerpt.name { return "\(title), \(name)" }
-        return (excerpt.bars == 0..<sheet.bars.count ? title : "\(title), \(Self.name(excerpt.bars))") + (excerpt.apart.map { ", both hands \($0 == 1 ? "one octave" : "two octaves") apart" } ?? "")
+        return (excerpt.bars == 0..<sheet.bars.count ? title : "\(title), \(sheet.name(excerpt.bars))") + (excerpt.apart.map { ", both hands \($0 == 1 ? "one octave" : "two octaves") apart" } ?? "")
     }
 
     /// Another version of the same sheet. What was practised moves along with its bars: a bar that stayed as it is finds its place again, and
@@ -295,6 +296,14 @@ final class Pieces {
 }
 
 extension Sheet {
+    /// A short bar at the beginning is an upbeat and has no number: as in print, the first full bar is bar 1.
+    var hasUpbeat: Bool { bars.count > 1 && ticks(of: 0) < time(at: 0).ticks }
+    func number(_ bar: Int) -> Int { bar + (hasUpbeat ? 0 : 1) }
+    func name(_ bars: Range<Int>) -> String {
+        let last = number(bars.upperBound - 1), first = min(last, max(1, number(bars.lowerBound)))
+        return last == 0 ? "upbeat" : first == last ? "bar \(first)" : "bars \(first) to \(last)"
+    }
+
     /// The theme alone, in both hands, so many octaves apart: the upper line of the right hand, of the left one in a bar where the right one rests.
     func doubled(_ octaves: Int) -> Sheet {
         var out = self

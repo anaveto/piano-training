@@ -28,20 +28,20 @@ struct LearningView: View {
                 } header: { Text("Read it") }
                 Section {
                     ForEach(piece.sections, id: \.self) { section in
-                        row(Work.name(section).capitalizedFirst, said(piece.hold(section)), next == .section(section), hold: piece.hold(section)) { go(.section(section)) }
+                        row(piece.sheet.name(section).capitalizedFirst, said(piece.hold(section)), next == .section(section), hold: piece.hold(section)) { go(.section(section)) }
                         if let join = piece.joins.first(where: { $0.lowerBound == section.upperBound - 1 }), piece.hold(section) >= .firm {
-                            row("Into the next section, \(Work.name(join))", said(piece.hold(join)), next == .join(join), hold: piece.hold(join)) { go(.join(join)) }
+                            row("Into the next section, \(piece.sheet.name(join))", said(piece.hold(join)), next == .join(join), hold: piece.hold(join)) { go(.join(join)) }
                         }
                     }
                     Button("Change the sections") { changes = true }
                 } header: { Text("Section by section") } footer: { Text("With the metronome, faster when it is clean. A section is firm after three right times in a row, and done when the first try on a later day is right as well.") }
                 if !piece.weak.isEmpty {
-                    Section { ForEach(piece.weak, id: \.self) { bars in row(Work.name(bars).capitalizedFirst, bars.allSatisfy { (piece.plays[$0] ?? []).suffix(3).allSatisfy { $0.share >= 0.9 } } ? "The notes are right, but the music stands still there" : "Goes wrong again and again", false) { go(.section(bars)) } } } header: { Text("Hard spots") }
+                    Section { ForEach(piece.weak, id: \.self) { bars in row(piece.sheet.name(bars).capitalizedFirst, bars.allSatisfy { (piece.plays[$0] ?? []).suffix(3).allSatisfy { $0.share >= 0.9 } } ? "The notes are right, but the music stands still there" : "Goes wrong again and again", false) { go(.section(bars)) } } } header: { Text("Hard spots") }
                 }
                 Section {
                     row("The whole piece with the metronome", way.wholes.last.map(words) ?? "When the sections are firm", next == .whole, hold: way.wholes.contains { $0.share >= 0.95 } ? .done : nil) { go(.whole) }
                     row("The whole piece, free", way.frees.last.map(words) ?? "Without a beat: the music follows you", next == .free, hold: way.frees.isEmpty ? nil : .done) { go(.free) }
-                    if let curve = way.curve, curve.compactMap(\.self).count > 2 { TempoCurve(tempos: curve) }
+                    if let curve = way.curve, curve.compactMap(\.self).count > 2 { TempoCurve(tempos: curve, first: piece.sheet.number(0)) }
                 } header: { Text("All together") }
             }
         }
@@ -128,9 +128,11 @@ struct LearningView: View {
 /// Where time was given and taken: the tempo of each bar beside the usual one.
 private struct TempoCurve: View {
     let tempos: [Double?]
+    /// The number of the first bar.
+    let first: Int
 
     var body: some View {
-        let known = tempos.enumerated().compactMap { bar, tempo in tempo.map { (bar: bar + 1, tempo: $0) } }, usual = known.map(\.tempo).sorted()[known.count / 2]
+        let known = tempos.enumerated().compactMap { bar, tempo in tempo.map { (bar: bar + first, tempo: $0) } }, usual = known.map(\.tempo).sorted()[known.count / 2]
         VStack(alignment: .leading, spacing: 10) {
             Text("Your tempo, bar by bar").foregroundStyle(.secondary).font(.body)
             Chart {
@@ -145,7 +147,7 @@ private struct TempoCurve: View {
                     AxisValueLabel { Text("\(Int((mark.as(Double.self) ?? usual).rounded()))") }
                 }
             }
-            .chartXScale(domain: 1...max(2, tempos.count))
+            .chartXScale(domain: first...first + max(1, tempos.count - 1))
             .chartPlotStyle { $0.clipped() }
             .frame(height: 170)
         }
@@ -167,7 +169,7 @@ private struct SectionsView: View {
                     let begins = Set(piece.sections.map(\.lowerBound))
                     LazyVGrid(columns: [GridItem(.adaptive(minimum: 64), spacing: 10)], spacing: 10) {
                         ForEach(piece.sheet.bars.indices, id: \.self) { bar in
-                            Button("\(bar + 1)") {
+                            Button(piece.sheet.number(bar) == 0 ? "Upbeat" : "\(piece.sheet.number(bar))") {
                                 var own = begins
                                 if own.contains(bar) { own.remove(bar) } else { own.insert(bar) }
                                 change { $0.begins = own.sorted() }
@@ -175,7 +177,7 @@ private struct SectionsView: View {
                             .frame(maxWidth: .infinity, minHeight: 48)
                             .background(begins.contains(bar) ? Color.button : Color.card, in: .rect(cornerRadius: 10))
                             .foregroundStyle(Color.primary).buttonStyle(.plain).disabled(bar == 0)
-                            .accessibilityLabel("Bar \(bar + 1)" + (begins.contains(bar) ? ", a section begins" : ""))
+                            .accessibilityLabel(piece.sheet.name(bar..<bar + 1).capitalizedFirst + (begins.contains(bar) ? ", a section begins" : ""))
                         }
                     }
                     .padding(20)

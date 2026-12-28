@@ -22,8 +22,7 @@ extension Work {
         var points = 0.0
         let own = bars[bar], next = bars[bar + 1]
         if next.sharps != nil || next.time != nil { points += 2 }
-        // An upbeat at the beginning is no bar of its own.
-        let place = bar + (hasUpbeat ? 0 : 1)
+        let place = sheet.number(bar)
         if place > 0, place % 4 == 0 { points += 1.5 }
         if place > 0, place % 8 == 0 { points += 1 }
         let ticks = sheet.ticks(of: bar)
@@ -39,8 +38,6 @@ extension Work {
         }
         return points
     }
-
-    private var hasUpbeat: Bool { sheet.bars.count > 1 && Double(sheet.ticks(of: 0)) < 0.8 * Double(sheet.ticks(of: 1)) }
 
     /// About so many bars are learned at once: fewer where they are full of notes.
     var stretch: Int {
