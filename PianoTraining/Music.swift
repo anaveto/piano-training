@@ -163,6 +163,32 @@ struct Options: Codable, Equatable {
 /// The pedals by their controller numbers.
 let pedalNames = [66: "middle", 67: "left", 64: "right"]
 
+/// What pedals or keys of the piano do besides music: `confirm` also starts, pauses and goes on; the other two are the buttons
+/// that stand side by side on a page.
+enum Act: CaseIterable {
+    case confirm, left, right
+
+    /// The pedals have their controller numbers, the keys of the piano theirs from 1000 on.
+    static let pedals = [67, 66, 64]
+    static func number(ofKey key: Int) -> Int { 1000 + key }
+    /// "the middle pedal", "the key A0".
+    static func name(_ number: Int) -> String {
+        guard number >= 1000 else { return "the \(pedalNames[number] ?? "middle") pedal" }
+        let key = number - 1000
+        return "the key \(["C", "C♯", "D", "D♯", "E", "F", "F♯", "G", "G♯", "A", "A♯", "B"][key % 12])\(key / 12 - 1)"
+    }
+    /// "the middle pedal or the key A0".
+    static func names(_ numbers: [Int]) -> String { numbers.map(name).joined(separator: " or ") }
+    /// "Middle pedal or key A0".
+    static func title(_ numbers: [Int]) -> String {
+        let all = numbers.map { String(name($0).dropFirst(4)) }.joined(separator: " or ")
+        return all.prefix(1).uppercased() + all.dropFirst()
+    }
+}
+
+/// How near a mark has to be to a mistake.
+enum Nearness: String, Codable, CaseIterable { case note = "The note", beat = "The beat", bar = "The bar" }
+
 enum Cursor: String, Codable, CaseIterable { case notes = "Note by note", beats = "Beat by beat", bars = "Bar by bar", smooth = "Evenly" }
 
 struct Settings: Codable, Equatable {
@@ -419,6 +445,21 @@ struct Settings: Codable, Equatable {
     var scoresBars = true
     /// The controller number of the pedal that starts and pauses: 66 the middle one, 67 the left, 64 the right.
     var pedal = 66
+    /// What presses the left and the right one of two buttons: a pedal, or a key (`Act`).
+    var leftButton = 67
+    var rightButton = 64
+    /// Other pedals and keys that do the same as these three.
+    var alsoPedal: [Int] = [], alsoLeft: [Int] = [], alsoRight: [Int] = []
+    /// The player says first how it went: in every training, also in those of a later version, or in these.
+    var verdictEverywhere = false
+    var verdictIn: Set<String> = []
+    var verdictNear = Nearness.beat
+    /// Minutes of practice until a break is suggested outside automatic practice, 0 for never; minutes without practice that are a break.
+    var otherBreak = 0
+    var breakLength = 5
+    /// What the app says without being asked stands so many seconds, or as a pop-up until it is taken away.
+    var noticeSeconds = 8
+    var noticeHolds = false
     /// A key counts for a note up to so many milliseconds before or after it.
     var reach = 300
     /// Notes shorter than so many milliseconds may be off by as much as one of this length.
@@ -481,6 +522,11 @@ struct Settings: Codable, Equatable {
         if let old = try JSONSerialization.jsonObject(with: data) as? [String: Any], old["cursor"] == nil { (harmony.judgeLength, leads.judgeLength, rhythm.judgeLength, theory.showNew) = (true, true, true, false) }
         // Before version 23 a rhythm was known at the tempo of its start, and could go on up to 160.
         if let old = try JSONSerialization.jsonObject(with: data) as? [String: Any], (old["harmony"] as? [String: Any])?["showsNew"] == nil, rhythm.most == 160 { rhythm.most = Rhythm().most }
+        // Before version 36 only one pedal did something: the others give way to it.
+        if let old = try JSONSerialization.jsonObject(with: data) as? [String: Any], old["leftButton"] == nil {
+            if pedal == leftButton { leftButton = 66 }
+            if pedal == rightButton { rightButton = 66 }
+        }
         let first = Settings()
         // The limits of the tunes were whole numbers of the measure of the extracts.
         if let old = (try JSONSerialization.jsonObject(with: data) as? [String: Any])?["leads"] as? [String: Any], old["levelLow"] == nil, let low = old["lowest"] as? Int, let high = old["highest"] as? Int {
@@ -566,6 +612,35 @@ struct Settings: Codable, Equatable {
     func save() {
         Kept.set(self, "settings")
     }
+
+    /// The pedals and keys of an act, at least one.
+    subscript(act act: Act) -> [Int] {
+        get { switch act { case .confirm: [pedal] + alsoPedal; case .left: [leftButton] + alsoLeft; case .right: [rightButton] + alsoRight } }
+        set {
+            guard let first = newValue.first else { return }
+            let more = Array(newValue.dropFirst())
+            switch act { case .confirm: (pedal, alsoPedal) = (first, more); case .left: (leftButton, alsoLeft) = (first, more); case .right: (rightButton, alsoRight) = (first, more) }
+        }
+    }
+
+    /// Gives an act one more pedal or key, or takes it away again. The only one of another act changes places with the first one of this.
+    mutating func turn(_ number: Int, for act: Act) {
+        let own = self[act: act]
+        if own.contains(number) {
+            if own.count > 1 { self[act: act] = own.filter { $0 != number } }
+            return
+        }
+        guard let other = acts[number] else { return self[act: act].append(number) }
+        if self[act: other].count > 1 {
+            self[act: other].removeAll { $0 == number }
+            self[act: act].append(number)
+        } else {
+            self[act: other] = [self[act: act][0]]
+            self[act: act][0] = number
+        }
+    }
+
+    var acts: [Int: Act] { Dictionary(Act.allCases.flatMap { act in self[act: act].map { ($0, act) } }) { first, _ in first } }
 }
 
 /// A random question in which no note follows itself, also not the last note of the previous question, and which is

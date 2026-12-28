@@ -26,6 +26,7 @@ extension Settings {
     /// The first values again for all that stands behind the gear of one training.
     mutating func reset(_ subject: Subject) {
         let first = Settings()
+        askVerdict(false, in: subject)
         switch subject {
         case .notes:
             (noteRule, autoLow, autoHigh, autoCount) = (first.noteRule, first.autoLow, first.autoHigh, first.autoCount)
@@ -195,6 +196,7 @@ struct SettingsSheet: View {
                     judging
                     look
                 }
+                VerdictRows(settings: $settings, subject: subject)
                 PedalRows(settings: $settings)
                 Section {
                     ResetButton(title: "Default values", loss: "Every setting on this page goes back to its first value, your own order too. The other trainings, the settings of the home screen, answers and progress stay.") {
