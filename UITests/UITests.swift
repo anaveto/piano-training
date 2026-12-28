@@ -2981,7 +2981,7 @@ final class UITests: XCTestCase {
         app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Nocturne'")).firstMatch.tap()
         func way(_ name: String) -> XCUIElement { app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", name)).firstMatch }
         func open(_ place: String) {
-            scroll(to: way("Other places"))
+            scroll(to: way("Choose pictures of the pages"))
             way("Other places").tap()
             app.buttons[place].tap()
             XCTAssertTrue(app.textFields["Words"].waitForExistence(timeout: 10))

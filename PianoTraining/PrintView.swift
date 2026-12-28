@@ -210,7 +210,8 @@ final class Printer: NSObject, UIPrintInteractionControllerDelegate {
             log.error("no print dialogue for \(title): \(data.count) bytes of PDF")
             return "This score cannot be printed."
         }
-        let info = UIPrintInfo(dictionary: nil), controller = UIPrintInteractionController.shared
+        // 5: the best quality. iPadOS starts at normal without it and does not keep what was chosen (measured 28 December 2026; Apple does not document the key).
+        let info = UIPrintInfo(dictionary: ["UIPrintInfoQualityKey": 5]), controller = UIPrintInteractionController.shared
         info.jobName = title
         info.outputType = colour
         info.orientation = own == .booklet ? .landscape : .portrait
