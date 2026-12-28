@@ -99,6 +99,20 @@ if part == 0 {
         }
     }
     print("\(under) whole tunes with chords under them, each in one key")
+    // By hand every way of playing goes through whole tunes; a way that a tune has no voicing for leaves it out.
+    var ways: [String] = []
+    for way in LeadWay.allCases where way.group != .accompany && !way.isWhole {
+        var built = 0
+        for (number, place) in book.songs.enumerated() {
+            let tune = book.tunes[place.tune], sharps = [-6, -1, 0, 3, 5][number % 5]
+            guard let it = LeadExercise(tune, book.music(place), way, sharps: sharps, tempo: 80) else { continue }
+            built += 1
+            if it.sheet.bars.count != tune.song!.count || it.sheet.bars.indices.contains(where: { it.sheet.excess($0) != 0 }) { fail("bars not full", "\(tune.title) whole \(way) \(sharps)") }
+        }
+        ways.append("\(way.rawValue) \(built)")
+        if built * 10 < book.songs.count * 9 { fail("whole tunes in one way", "\(way): \(built) of \(book.songs.count)") }
+    }
+    print("of \(book.songs.count) whole tunes: \(ways.joined(separator: ", "))")
     // The order: the rarest chord of each tune occurs no more often than that of the one before.
     for sharps in [0, 3, -5] {
         let sorted = book.byChords(book.all, sharps: sharps, .both), some = book.known(book.all, sharps: sharps) { Together.share(chord: $0, .both) >= 300 }
