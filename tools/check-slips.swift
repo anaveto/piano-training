@@ -41,7 +41,7 @@ struct Weeks { var tempo: [Int] = [], can: [Int] = [], rounds: [Int] = [], minut
                 _ = climb.count(isClean ? .clean : .mistake, push)
                 _ = speeds.keep(climb, of: "a", clean: isClean ? (key, tempo) : nil)
             }
-            speeds.settle("a", keys, goal: 475, days: 3, gaps: (2, 2), stuck: (5, 1))
+            speeds.settle("a", keys, goal: 475, days: 3, gaps: (2, { days, _ in 2 * days }), stuck: (5, 1))
             if who == .better { for key in played { can[key]! *= 1.01 } }
             out.turns += 1; out.rounds.append(rounds); out.minutes.append(seconds / 60); out.fastest.append(climb.reached.values.max() ?? 0)
         }

@@ -210,7 +210,7 @@ private struct SoloBlock: View {
                     return true
                 }
             }
-            .toolbar { ToolbarItem(placement: .topBarLeading) { SoloAccuracy(trainer: trainer) } }
+            .toolbar { ToolbarItem(placement: .topBarLeading) { ScoreText(share: trainer.accuracy) } }
     }
 }
 

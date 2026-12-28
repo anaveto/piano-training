@@ -1017,15 +1017,15 @@ final class Recorder {
 
     init(_ player: Player, bar: Int, tempo: Int, metre: Metre) {
         (self.player, self.bar, tick) = (player, bar, 1 / (8 * Double(tempo)))
-        let first = Settings(), beats = Beats(metre), whole = metre.ticks, tick = tick, start = SightReader.now + 0.5 + Double(whole) * tick
+        let settings = Settings.load(), beats = Beats(metre), whole = metre.ticks, tick = tick, start = SightReader.now + 0.5 + Double(whole) * tick
         self.start = start
-        player.startClicks(1, weak: 0.6, between: Float(first.betweenBeat) / 100)
+        player.startClicks(settings)
         task = Task {
             var next = -metre.lengths.count
             while !Task.isCancelled {
                 while case let beat = beats[next], start + Double(beat.tick) * tick < SightReader.now + 0.5 {
                     player.click(at: start + Double(beat.tick) * tick, strong: beat.isStrong)
-                    for part in Ticks.places(beat, Double(beat.length) * tick, [], first) { player.click(at: start + Double(part) * tick, strong: false, between: true) }
+                    for part in Ticks.places(beat, Double(beat.length) * tick, [], settings) { player.click(at: start + Double(part) * tick, strong: false, between: true) }
                     next += 1
                 }
                 try? await Task.sleep(for: .milliseconds(50))

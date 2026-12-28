@@ -210,8 +210,8 @@ final class Course {
         case .theory: (settings.theory.path, settings.theoryOrder)
         case .keys: (Self.keys(settings), settings.keyOrder)
         case .technique: (settings.technique.items, settings.techniqueOrder)
-        case .harmony: (settings.harmony.items, settings.harmonyOrder)
-        case .solo: (settings.solo.items, settings.soloOrder)
+        case .harmony: (settings.harmony.items(settings.chordSource), settings.harmonyOrder)
+        case .solo: (settings.solo.items(settings.chordSource), settings.soloOrder)
         case .leads: (settings.leads.items, settings.leadsOrder)
         case .transposing: (settings.transposing.items, settings.transposingOrder)
         case .rhythm: (settings.rhythm.items, settings.rhythmOrder)
@@ -613,7 +613,7 @@ final class Course {
             state.misses = right ? 0 : state.misses + 1
             if right {
                 if state.due <= today() {
-                    if quick { state.gap = max(state.gap + 1, Int((Double(state.gap) * rule.dayGrowth).rounded())) }
+                    if quick { state.gap = rule.gap(after: state.gap, late: today() - state.due) }
                     state.due = today() + (quick ? state.gap : rule.soonDays)
                 }
             } else if state.misses < rule.slips {
@@ -851,23 +851,15 @@ extension Course {
     static func words(_ grade: Int) -> String { "\(Scale.reading.words(bookLevels[grade] ?? 1.7)) (the book's grade \(grade))" }
     static func title(_ grade: Int) -> String { "\(Scale.reading.number(bookLevels[grade] ?? 1.7)) (grade \(grade))" }
     /// Under the one share an exercise was too hard, over the other too easy, as is one without a mistake in any case.
-    var hard: Double { band?.lowerBound ?? Double(max(0, goal.target - goal.margin)) / 100 }
-    private var easy: Double { band?.upperBound ?? min(0.999, Double(goal.target + goal.margin) / 100) }
+    var hard: Double { aim.lowerBound }
+    private var easy: Double { band?.upperBound ?? min(0.999, aim.upperBound) }
     /// The check-up of Technique: from this share on an exercise is clean.
     var clean: Double { Double(settings.clean) / 100 }
     private func steps(_ share: Double) -> Int { share > (band == nil ? easy : 0.998) ? settings.easySteps : 1 }
     /// The hand to play alone the next time: where one was too hard and the other was not.
     private func weakHand(_ staves: [Double]) -> Int? { settings.weakHand ? staves.firstIndex { $0 < hard }.flatMap { staves[1 - $0] >= easy ? $0 : nil } : nil }
-    private var goal: (target: Int, margin: Int) {
-        switch subject {
-        case .harmony: (settings.harmonyTarget, settings.harmonyMargin)
-        case .solo: (settings.soloTarget, settings.soloMargin)
-        case .leads: (settings.leadsTarget, settings.leadsMargin)
-        case .transposing: (settings.transposingTarget, settings.transposingMargin)
-        case .rhythm: (settings.rhythmTarget, settings.rhythmMargin)
-        default: (settings.target, settings.margin)
-        }
-    }
+    private var aim: ClosedRange<Double> { band ?? Double(settings.practiceLow) / 100...Double(settings.practiceHigh) / 100 }
+    private var middle: Double { (aim.lowerBound + aim.upperBound) / 2 }
 
     /// The keys that occur most first; a harder grade begins in them while the one before goes on to the next six, see `MusicKey.place`. All keys
     /// where none was chosen.
@@ -926,7 +918,7 @@ extension Course {
     /// Counts one of them: it moves the levels of all styles, since none has begun yet.
     func played(first level: Double, _ item: String, share: Double) {
         if isPlacing { return placed(item, share, level: level) }
-        let aim = band.map { ($0.lowerBound + $0.upperBound) / 2 } ?? Double(settings.target) / 100, old = firstLevel ?? level, seems = level + max(-1, min(1, (share - aim) / 0.1)), change = 0.3 * (seems - old)
+        let old = firstLevel ?? level, seems = level + max(-1, min(1, (share - middle) / 0.1)), change = 0.3 * (seems - old)
         note(share >= hard)
         saved.levels = (saved.levels ?? [:]).merging(levels.mapValues { min(10, max(lowest, $0 + change)) }) { $1 }
         saved.curve = (saved.curve ?? []).filter { $0.day != today() } + [Reached(day: today(), levels: levels)]
@@ -952,7 +944,7 @@ extension Course {
     func played(free id: String, level given: Double, marks: Int, sharps: Int, share: Double) {
         saved.seen.insert(id)
         let level = min(10, max(1, given + (fit?.off(marks, sharps: sharps, id: id) ?? 0))), old = freeLevel, count = saved.read?["~free"] ?? 0
-        let aim = band.map { ($0.lowerBound + $0.upperBound) / 2 } ?? Double(settings.target) / 100, seems = level + max(-3, min(3, (share - aim) / 0.1))
+        let seems = level + max(-3, min(3, (share - middle) / 0.1))
         saved.levels = (saved.levels ?? [:]).merging(["~free": min(10, max(1, old + (seems - old) * (count < 10 ? 0.3 : 0.15)))]) { $1 }
         saved.read = (saved.read ?? [:]).merging(["~free": count + 1]) { $1 }
         log.notice("level in free tempo \(old) to \(self.freeLevel): \(share) at \(level)")
@@ -990,9 +982,7 @@ extension Course {
         if isPlacing { return placed(item, share, level: level) }
         saved.items[item, default: Item()].hand = weakHand(staves)
         let old = self.level(style), count = saved.read?[style] ?? 0
-        // Automatic practice keeps to the middle of its band.
-        let aim = band.map { ($0.lowerBound + $0.upperBound) / 2 } ?? Double(settings.target) / 100
-        let more = max(-3, min(3, (share - aim) / 0.1)), seems = level + more
+        let more = max(-3, min(3, (share - middle) / 0.1)), seems = level + more
         saved.results = ((saved.results ?? []) + [Fit.Result(id: id, marks: marks, sharps: sharps, off: old - given - more)]).suffix(Fit.kept)
         fitted = nil
         note(share >= hard)
@@ -1119,10 +1109,9 @@ extension Course {
         return false
     }
 
-    /// How far a share is off the target: 1 where the tolerance ends, 3 at the most.
+    /// How far a share is off the middle of the band: 1 at its ends, 3 at the most.
     private func off(_ share: Double) -> Double {
-        let (middle, half) = band.map { (($0.lowerBound + $0.upperBound) / 2, ($0.upperBound - $0.lowerBound) / 2) } ?? (Double(goal.target) / 100, Double(goal.margin) / 100)
-        return max(-3, min(3, (share - middle) / max(0.01, half)))
+        max(-3, min(3, (share - middle) / max(0.01, (aim.upperBound - aim.lowerBound) / 2)))
     }
 
     /// Beats a minute at which a rhythm comes: at first somewhat slower than those played before. On notes, or with another ratio in turns,

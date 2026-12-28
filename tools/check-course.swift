@@ -52,6 +52,8 @@ func expect(_ name: String, _ ok: Bool) { print(ok ? "ok  " : "BAD ", name); if 
     var gaps: [Int] = []
     for _ in 0..<6 { day = one[g].due; one.answer(chord: g, right: true, seconds: 1); gaps.append(one[g].due - day) }
     expect("comes back after 4, 8, 16, 32, 64 days, without end: \(gaps)", gaps == [4, 8, 16, 32, 64, 128])
+    day = one[g].due + 32; one.answer(chord: g, right: true, seconds: 1)
+    expect("right 32 days late after 128: half of the 32 counts, twice 144 days", one[g].due - day == 288)
     day = one[g].due; one.answer(chord: g, right: true, seconds: 100)
     expect("slow: again the next day, still known", one[g].due == day + 1 && one[g].stage == .known)
     one.answer(chord: g, right: false, seconds: 1)
@@ -159,7 +161,7 @@ func expect(_ name: String, _ ok: Bool) { print(ok ? "ok  " : "BAD ", name); if 
     expect("new notes asked at once", !blind.question(after: []).new)
     let sight = course(.keys, set { $0.autoGrades = [4, 10]; $0.autoKeysChosen = true; $0.sightKeys = MusicKey.major; $0.gradeSigns = 7 })
     expect("grades 4 and 10, major keys, the harder one last", sight.path.count == 30 && sight.path.prefix(14).allSatisfy { $0.hasPrefix("4:") } && sight.path.last!.hasPrefix("10:"))
-    let aim = course(.keys, set { $0.target = 95; $0.margin = 5; $0.tempoStep = 10; $0.slowest = 45; $0.weakHand = false; $0.easySteps = 4 })
+    let aim = course(.keys, set { ($0.practiceLow, $0.practiceHigh) = (90, 100); $0.tempoStep = 10; $0.slowest = 45; $0.weakHand = false; $0.easySteps = 4 })
     func exercise(_ share: Double, _ tempo: Int) { aim.played("2:7", "2-1", share: share, staves: [1, 0.5], alone: false, tempo: tempo, goal: 60, automatic: true) }
     exercise(0.89, 60)
     expect("target 95: 89 % is too hard, 10 slower, no hand alone", aim.tempo(60) == 50 && aim["2:7"].hand == nil)
@@ -171,7 +173,7 @@ func expect(_ name: String, _ ok: Bool) { print(ok ? "ok  " : "BAD ", name); if 
     expect("one over the target is enough", aim["2:7"].stage == .known)
     // Extracts: the level of each style goes to where the target is met, wherever it begins, and stays there.
     for (reader, target, band) in [(1.5, 80, nil), (6, 80, nil), (9, 70, nil), (4, 80, 0.8...0.9)] as [(Double, Int, ClosedRange<Double>?)] {
-        let it = course(.keys, set { $0.target = target }); it.steer(band)
+        let it = course(.keys, set { ($0.practiceLow, $0.practiceHigh) = (target - 5, target + 5) }); it.steer(band)
         var shares: [Double] = [], needed = 0
         for number in 0..<120 {
             let item = it.next(), style = ["Baroque", "Folk"][number % 2], level = min(10, max(1, it.level(style) + .random(in: -0.5...0.5)))
@@ -453,9 +455,14 @@ func expect(_ name: String, _ ok: Bool) { print(ok ? "ok  " : "BAD ", name); if 
     let saved = try! JSONSerialization.data(withJSONObject: ["tempo": 72, "length": 40, "byFrequency": true, "keys": [0, 4], "chordRule": ["known": 5]])
     let merged = try! Settings(saved: saved)
     expect("settings of an older version", merged.tempo == 72 && merged.length == 40 && merged.byFrequency && merged.keys == [0, 4] && merged.chordRule.known == 5
-           && merged.chordRule.firm == 3 && merged.noteRule == Settings().noteRule && merged.target == 80)
-    var all = Settings(); all.target = 70; all.noteRule.growth = 1.5; all.rightColor = [0.1, 0.2, 0.3]; all.sightKeys = MusicKey.minor
+           && merged.chordRule.firm == 3 && merged.noteRule == Settings().noteRule && merged.practiceLow == 80)
+    var all = Settings(); all.practiceLow = 70; all.noteRule.growth = 1.5; all.rightColor = [0.1, 0.2, 0.3]; all.sightKeys = MusicKey.minor
     expect("saved and read again", try! Settings(saved: JSONEncoder().encode(all)) == all)
+    // What several trainings had each for itself until version 35.
+    let several = try! Settings(saved: JSONSerialization.data(withJSONObject: ["harmony": ["listens": false, "exact": true, "bass": true, "showsNew": true, "source": "both"], "leads": ["listens": false, "exact": false, "bass": false],
+                                                                               "rhythm": ["listens": true, "most": 160], "solo": ["source": "jazz"], "noteErrors": 5, "keyErrors": 8] as [String: Any]))
+    expect("set in one of them, set for all", several.listens && several.exact && !several.playsBass && several.showsNew && several.chordSource == .jazz && several.errors == 8 && several.rhythm.most == 160)
+    expect("only once", { var own = several; (own.listens, own.errors) = (false, 5); return try! Settings(saved: JSONEncoder().encode(own)) == own }())
 
     // Sessions with a learner. `chance`: the share of right answers to an item asked for the nth time.
     for (name, subject, days, perDay, chance) in [
@@ -517,7 +524,7 @@ func expect(_ name: String, _ ok: Bool) { print(ok ? "ok  " : "BAD ", name); if 
     expect("D taken for E: both come back: \(order)", after == 0 && order.contains(62) && order.contains(64))
     expect("quick is within twice the usual time: \(mix.limit("60") ?? 0)", mix.limit("60") == 2)
 
-    // Sight reading: about 80 % right. The tempo, one hand alone, exercises played.
+    // Sight reading: 80 to 90 % right. The tempo, one hand alone, exercises played.
     let read = course(.keys), key = "2:7"
     func play(_ share: Double, _ staves: [Double] = [0.8, 0.8], alone: Bool = false, at tempo: Int) {
         read.played(key, "2-\(Int.random(in: 1...90))", share: share, staves: staves, alone: alone, tempo: tempo, goal: 60, automatic: true)
@@ -526,8 +533,8 @@ func expect(_ name: String, _ ok: Bool) { print(ok ? "ok  " : "BAD ", name); if 
     expect("70 %: 5 slower", read.tempo(60) == 55 && read[key].steps == 0)
     for _ in 0..<5 { play(0.8, at: 55) }
     expect("80 %: the tempo stays, however often; below the goal it is no step", read.tempo(60) == 55 && read[key].steps == 0)
-    play(0.9, at: 55)
-    expect("90 %: faster", read.tempo(60) == 60 && read[key].steps == 0)
+    play(0.92, at: 55)
+    expect("92 %: faster", read.tempo(60) == 60 && read[key].steps == 0)
     for tempo in stride(from: 60, through: 20, by: -5) { play(0.2, at: tempo) }
     expect("not under 20, not over the goal", read.tempo(60) == 20 && read.tempo(10) == 10)
     play(0.7, [0.95, 0.5], at: 40)

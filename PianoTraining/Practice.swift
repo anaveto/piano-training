@@ -90,17 +90,11 @@ final class Practice {
         Kept.set(open, "openBlock")
     }
 
-    /// The settings of a session: every training by itself, and the band in place of the target of sight reading.
+    /// The settings of a session: every training by itself.
     private static func steered(_ settings: Settings) -> Settings {
         var settings = settings
         (settings.autoSolo, settings.autoTheory, settings.autoNotes, settings.autoByEar, settings.autoChords, settings.autoKeys, settings.autoTechnique, settings.autoRhythm, settings.autoHarmony, settings.autoLeads, settings.autoTransposing) = (true, true, true, true, true, true, true, true, true, true, true)
         (settings.readsFree, settings.leavesAreas) = (false, true)
-        (settings.target, settings.margin) = ((settings.practiceLow + settings.practiceHigh) / 2, max(1, (settings.practiceHigh - settings.practiceLow) / 2))
-        (settings.rhythmTarget, settings.rhythmMargin) = (settings.target, settings.margin)
-        (settings.harmonyTarget, settings.harmonyMargin) = (settings.target, settings.margin)
-        (settings.leadsTarget, settings.leadsMargin) = (settings.target, settings.margin)
-        (settings.transposingTarget, settings.transposingMargin) = (settings.target, settings.margin)
-        (settings.soloTarget, settings.soloMargin) = (settings.target, settings.margin)
         return settings
     }
 
@@ -111,8 +105,6 @@ final class Practice {
         /// How firm it is, 0 to 1, and by what it stands in line.
         let strength: Double, reason: String
         var rank = 0.0
-        /// Only things that were learned and come back are left of it, and they have had their share of the day (Returning.swift).
-        var waits = false
         @MainActor var title: String { Block(id: 0, subject: subject, part: part, reason: "").title }
         var id: String { "\(subject.rawValue).\(part ?? "")" }
         @MainActor var home: Subject { Area(subject: subject, part: part ?? "").home }
@@ -136,7 +128,9 @@ final class Practice {
         return open.filter(\.awaitsPlacement).map { Need(subject: $0.subject, part: nil, kind: .checkUp, strength: 0, reason: "Check-up: finds where to begin") }
             + areas.map { course, own in
                 Need(subject: course.subject, part: own.area.part, kind: .area, strength: own.strength,
-                     reason: course.isAtWall(own.area.part) ? "The keys that failed last time" : course.call(own.area.part).map { "Goes wrong in music: \($0.ability.name.replacingOccurrences(of: "In music: ", with: "")), \(SkillReport.percent($0.share)) right" } ?? (own.strength < 0.005 ? "New: not learned yet" : (own.isNew ? "New, and among the weakest: " : own.strength < Course.weak ? "Among the weakest: " : "") + "\(SkillReport.percent(own.strength)) learned" + (own.waited > 1 && !own.isNew ? ", last worked on \(own.waited) days ago" : "")), rank: own.rank, waits: !Returning.shared.isOpen && course.hasOnlyBack(own.area.part))
+                     reason: course.isAtWall(own.area.part) ? "The keys that failed last time" : course.call(own.area.part).map { "Goes wrong in music: \($0.ability.name.replacingOccurrences(of: "In music: ", with: "")), \(SkillReport.percent($0.share)) right" } ?? (own.strength < 0.005 ? "New: not learned yet" : (own.isNew ? "New, and among the weakest: " : own.strength < Course.weak ? "Among the weakest: " : "") + "\(SkillReport.percent(own.strength)) learned" + (own.waited > 1 && !own.isNew ? ", last worked on \(own.waited) days ago" : "")),
+                     // What was learned and comes back has had its share of the day (Returning.swift): it goes on when nothing else waits.
+                     rank: own.rank + (!Returning.shared.isOpen && course.hasOnlyBack(own.area.part) ? 10_000 : 0))
             }.sorted { $0.rank < $1.rank }
     }
 
@@ -150,8 +144,7 @@ final class Practice {
     static func needed(_ courses: [Subject: Course]) -> Need? {
         let without = notToday
         return arranged(courses, without) {
-            let all = needs(courses).filter { !without.contains($0.home) }
-            return all.first { !$0.waits } ?? free(courses.filter { !without.contains($0.key) }, 0, all: courses) ?? all.first
+            needs(courses).first { !without.contains($0.home) } ?? free(courses.filter { !without.contains($0.key) }, 0, all: courses)
         }
     }
 
@@ -184,8 +177,9 @@ final class Practice {
     /// The first in line, and not the same training twice in a row while another one waits.
     private func choose() -> Need? {
         let open = courses.filter { !without.contains($0.key) }, all = waiting
-        let now = all.filter { !$0.waits }
-        return now.first { $0.kind == .checkUp } ?? now.first { $0.subject != block?.subject } ?? now.first ?? Self.free(open, blocks.filter { $0.kind == .free }.count, all: courses) ?? all.first
+        // Without another training that waits for the same turn: what was learned does not go before it.
+        let now = all.first.map { first in all.filter { ($0.rank < 10_000) == (first.rank < 10_000) } } ?? []
+        return now.first { $0.kind == .checkUp } ?? now.first { $0.subject != block?.subject } ?? now.first ?? Self.free(open, blocks.filter { $0.kind == .free }.count, all: courses)
     }
 
     // MARK: What is written down of it
