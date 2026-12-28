@@ -30,6 +30,10 @@ struct DuetPiece: Decodable {
 
     /// The partner is a singer, or sounds as one: a hymn's tune, a violin.
     var isSung: Bool { ["song", "hymn", "sonata"].contains(kind) }
+    /// With whose sound the partner is heard.
+    var instrument: Sheet.Instrument {
+        switch partner { case "the violin": .violin; case "the cello": .cello; case "the flute": .flute; default: isSung ? .singer : .piano }
+    }
     var partner: String { by ?? ["song": "the singer", "hymn": "the congregation", "low": "the upper voices", "sonata": "the violin"][kind] ?? "the other player" }
     var name: String { "\(composer): \(title)" + (side.map { " (\($0) part)" } ?? kind == "low" ? " (lower voices)" : "") }
 }

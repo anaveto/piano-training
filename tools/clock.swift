@@ -5,7 +5,7 @@ import Foundation
 @MainActor protocol Engine: AnyObject {}
 
 @MainActor final class Player {
-    func startClicks(_ loudness: Float, weak: Float, between: Float) {}
+    func startClicks(_ settings: Settings) {}
     func click(at: Double, strong: Bool, between: Bool = false) {}
     func stopClicks() {}
 }

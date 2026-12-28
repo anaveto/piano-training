@@ -161,7 +161,7 @@ struct Guide: Equatable {
                     "The styles that the app knows": known + ". You learned their rhythms in the steps before; other common ones of each style are right, too.",
                     "Chord symbols": symbols + further,
                     "“Swing” over the music": facts.isSwung ? swing : nil,
-                    "What counts": "Two things. The rhythm: when you strike bass and chords is compared with the rhythms of the style, bar by bar. And the chords: to each symbol its bass note, and the third or the seventh, at any time before the next symbol. " + (way == .choice ? "The second half has to be in another style than the first. " : "") + colours,
+                    "What counts": "Two things. The rhythm: when you strike bass and chords is compared with the rhythms of the style, bar by bar. And the chords: to each symbol its bass note, and the third or the seventh, at any time before the next symbol. " + (way == .choice ? "The app marks the part of the song whose tune comes back: there your style changes, and each part keeps its own. Where no part comes back, the style changes in the middle. " : "") + colours,
                     "What is never wrong": "Every other note of the chord, its ninth, and over a seventh chord on the way home its thirteenth; in the last beat before a new symbol also a step to its bass note.",
                     "What helps": way == .named ? "Listen to the two bars of drums. Where are bass drum and snare drum? The left hand goes with the bass drum." : "Look at the tempo and at the words of the title: a slow song can be a ballad or gospel, a fast one country or samba. There is no wrong choice."])
             }
@@ -477,7 +477,7 @@ extension LeadWay {
         case .heart: "From memory: right hand the tune, left hand as you like, to each symbol its bass note and the third or seventh."
         case .chart: "A chord for each number: left hand the root, or the number after the stroke; right hand the chord."
         case .named: "The app names a style and plays two bars of drums. Then accompany the tune in that style: bass left, chords right."
-        case .choice: "Accompany the song in a style that you choose, bass left, chords right. From the middle on take another one."
+        case .choice: "Accompany the song in a style that you choose, bass left, chords right. Change it where the app says so, and go back to it."
         }
     }
 }

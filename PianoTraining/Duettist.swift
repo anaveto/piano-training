@@ -169,13 +169,13 @@ final class Duettist {
         own.loose = Double(settings.others.close) / 100
         run = OthersRun(own)
         let base = Double(player.velocity * settings.others.loud) / 100
-        player.startClicks(Float(settings.clickLevel) / 100, weak: Float(settings.weakBeat) / 100, between: Float(settings.betweenBeat) / 100, sings: exercise.notes.contains(where: \.isSung))
+        player.startClicks(settings, with: exercise.notes.first { $0.by != .piano }?.by)
         log.notice("others \(exercise.step.rawValue, privacy: .public):\(exercise.stage) \(exercise.mark, privacy: .public) level=\(exercise.level) tempo=\(exercise.tempo) from=\(exercise.from) to=\(exercise.total) moments=\(exercise.moments.count) notes=\(exercise.notes.count) drums=\(exercise.groove, privacy: .public):\(exercise.strokes.count) trial=\(self.isTrial) again=\(self.tried)")
         task = Task { do { try await go(exercise, base) } catch is CancellationError {} catch { log.error("sound failed: \(error, privacy: .public)") } }
     }
 
     private func sounding(_ all: [(note: OthersExercise.Note, on: Double, off: Double)], _ base: Double, from: Double) -> [Sheet.Sounding] {
-        all.map { Sheet.Sounding(key: $0.note.key, on: $0.on - from, off: $0.off - from, velocity: Int((base * $0.note.force).rounded()), isSung: $0.note.isSung) }
+        all.map { Sheet.Sounding(key: $0.note.key, on: $0.on - from, off: $0.off - from, velocity: Int((base * $0.note.force).rounded()), by: $0.note.by) }
     }
 
     private func go(_ exercise: OthersExercise, _ base: Double) async throws {
@@ -195,7 +195,7 @@ final class Duettist {
                 let start = (all.map(\.on) + drums.map(\.time)).min() ?? begin
                 // A stroke ends by itself.
                 try player.perform(sounding(all, base, from: start) + drums.map { beat, time in
-                    Sheet.Sounding(key: beat.key, on: time - start, off: time - start + 0.05, velocity: Int((127 * beat.force * Double(settings.harmony.drumming) / 100).rounded()), isDrum: true)
+                    Sheet.Sounding(key: beat.key, on: time - start, off: time - start + 0.05, velocity: Int((127 * beat.force * Double(settings.harmony.drumming) / 100).rounded()), by: .drums)
                 }, at: start)
             }
         } else { player.stop() }

@@ -1465,6 +1465,12 @@ extension Course {
         return (isBack ? known : nil)?.id ?? own.filter { $0.state.turns < needed }.max { ($0.state.turns, $0.state.day, $0.id) < ($1.state.turns, $1.state.day, $1.id) }?.id
     }
 
+    /// The key of the next number chart: the first one until a chart went well, then for each another one, the most frequent first, of those in which the chords of a song are known.
+    func chartKey(_ fits: (Int) -> Bool) -> Int {
+        let own = settings.leads, all = (own.chosen && !own.keys.isEmpty ? Array(own.keys) : Array(-7...7)).sorted { MusicKey.place(signs: $0) < MusicKey.place(signs: $1) }, open = all.filter(fits)
+        return open.isEmpty ? all[0] : open[(saved.read?[LeadWay.chart.rawValue] ?? 0) % open.count]
+    }
+
     /// Counts a whole tune that was played: from the page it is one to learn by heart when it went well, from memory a step further.
     func learn(_ tune: String, _ item: String, share: Double) {
         guard let (way, sharps) = Leads.split(item), way.isWhole, way.group == .yours else { return }
@@ -1524,6 +1530,8 @@ extension Course {
         let level = variation.map { ("~" + $0, min(1.2, new / tempo(harmony: group))) } ?? (group, new)
         saved.levels = (saved.levels ?? [:]).merging([level.0: level.1]) { $1 }
         if subject == .leads {
+            let charts = LeadWay.chart.rawValue
+            if group == charts, share >= hard || saved.read?[charts] != nil { saved.read = (saved.read ?? [:]).merging([charts: 1], uniquingKeysWith: +) }
             let own = LeadWay(rawValue: group)?.group == .yours ? "~yours" : "~tune"
             saved.levels![own] = min(10, max(1, (saved.levels![own] ?? 1) + (isPlacing ? 0.6 : 0.2) * off(share)))
         } else if subject == .transposing { saved.levels!["~tune"] = min(10, max(1, tuneLevel + (isPlacing ? 0.6 : 0.2) * off(share))) }

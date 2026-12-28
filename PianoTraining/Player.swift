@@ -19,26 +19,21 @@ final class Player {
     @ObservationIgnored private let midi: Midi
     @ObservationIgnored private var engine = AVAudioEngine()
     @ObservationIgnored private var node = AVAudioPlayerNode()
-    @ObservationIgnored private var piano = AVAudioUnitSampler()
-    /// The singer (tools/make-voice.py).
-    @ObservationIgnored private var singer = AVAudioUnitSampler()
-    /// The drums of a style (tools/make-drums.py).
-    @ObservationIgnored private var drummer = AVAudioUnitSampler()
-    /// Who plays a note.
-    private enum Part: CaseIterable { case piano, singer, drums }
+    /// One for each that plays. Files: Piano.sf2, Voice.sf2 (tools/make-voice.py), and Band.sf2 (tools/cut-band.py) for the drums, the bass and the strings.
+    /// Without that file the drums are those of Drums.sf2 (tools/make-drums.py), the bass is the piano's and the strings are the singer's.
+    @ObservationIgnored private var samplers = [Sheet.Instrument: AVAudioUnitSampler](uniqueKeysWithValues: Sheet.Instrument.allCases.map { ($0, AVAudioUnitSampler()) })
+    @ObservationIgnored private var loaded: Set<Sheet.Instrument> = []
+    @ObservationIgnored private let band = Bundle.main.url(forResource: "Band", withExtension: "sf2")
     /// The metronome.
     @ObservationIgnored private var clicker = AVAudioPlayerNode()
     @ObservationIgnored private var clicks = false
-    @ObservationIgnored private var pianoLoaded = false
-    @ObservationIgnored private var singerLoaded = false
-    @ObservationIgnored private var drummerLoaded = false
     /// How loud the clicks are: the first of a bar, the others, those between.
     @ObservationIgnored private var forces: [UInt8] = [100, 80, 40]
     @ObservationIgnored private var playsKeys = false
     /// The last question on the sampler.
     @ObservationIgnored private var striking: Task<Void, Never>?
     /// The last question sent to the keyboard, and when it ends.
-    @ObservationIgnored private var sent: (notes: [Int], sung: [Int], end: Date) = ([], [], .distantPast)
+    @ObservationIgnored private var sent: (notes: [Int], second: [Int], end: Date) = ([], [], .distantPast)
     @ObservationIgnored private let format = AVAudioFormat(standardFormatWithSampleRate: 44100, channels: 1)!
     /// Milliseconds in which a note of the recordings fades out.
     var fading = UserDefaults.standard.object(forKey: "fading") as? Int ?? 20 {
@@ -79,7 +74,8 @@ final class Player {
                 log.notice("sound is set up anew")
                 let keys = self.playsKeys
                 self.playKeys(false)
-                (self.engine, self.node, self.piano, self.singer, self.drummer, self.clicker, self.pianoLoaded, self.singerLoaded, self.drummerLoaded) = (.init(), .init(), .init(), .init(), .init(), .init(), false, false, false)
+                (self.engine, self.node, self.clicker, self.loaded) = (.init(), .init(), .init(), [])
+                self.samplers = self.samplers.mapValues { _ in .init() }
                 self.connect()
                 self.playKeys(keys)
                 if self.clicks { do { try self.startEngine(); self.playClicker() } catch { log.error("sound failed: \(error, privacy: .public)") } }
@@ -101,38 +97,41 @@ final class Player {
 
     private func connect() {
         engine.attach(node)
-        engine.attach(piano)
-        engine.attach(singer)
-        engine.attach(drummer)
         engine.attach(clicker)
         engine.connect(node, to: engine.mainMixerNode, format: format)
-        engine.connect(piano, to: engine.mainMixerNode, format: nil)
-        engine.connect(singer, to: engine.mainMixerNode, format: nil)
-        engine.connect(drummer, to: engine.mainMixerNode, format: nil)
         engine.connect(clicker, to: engine.mainMixerNode, format: format)
+        for sampler in samplers.values {
+            engine.attach(sampler)
+            engine.connect(sampler, to: engine.mainMixerNode, format: nil)
+        }
     }
 
-    private func loadPiano() throws {
-        guard !pianoLoaded else { return }
+    /// Whose sound it has when the iPad plays it.
+    private func own(_ instrument: Sheet.Instrument) -> Sheet.Instrument {
+        guard band == nil else { return instrument }
+        return switch instrument { case .bass: .piano; case .violin, .cello, .flute: .singer; default: instrument }
+    }
+
+    private func load(_ instrument: Sheet.Instrument) throws {
+        guard loaded.insert(instrument).inserted else { return }
         let start = Date()
-        try piano.loadSoundBankInstrument(at: Bundle.main.url(forResource: "Piano", withExtension: "sf2")!, program: 0,
-                                          bankMSB: UInt8(kAUSampler_DefaultMelodicBankMSB), bankLSB: 0)
-        pianoLoaded = true
-        log.notice("piano loaded in \(Date().timeIntervalSince(start)) s")
-    }
-
-    private func loadSinger() throws {
-        guard !singerLoaded else { return }
-        try singer.loadSoundBankInstrument(at: Bundle.main.url(forResource: "Voice", withExtension: "sf2")!, program: 0,
-                                           bankMSB: UInt8(kAUSampler_DefaultMelodicBankMSB), bankLSB: 0)
-        singerLoaded = true
-    }
-
-    private func loadDrummer() throws {
-        guard !drummerLoaded else { return }
-        try drummer.loadSoundBankInstrument(at: Bundle.main.url(forResource: "Drums", withExtension: "sf2")!, program: 0,
-                                            bankMSB: UInt8(kAUSampler_DefaultMelodicBankMSB), bankLSB: 0)
-        drummerLoaded = true
+        func file(_ name: String) -> URL { Bundle.main.url(forResource: name, withExtension: "sf2")! }
+        let (url, program): (URL, UInt8) = switch instrument {
+        case .piano: (file("Piano"), 0)
+        case .singer: (file("Voice"), 0)
+        case .drums: (band ?? file("Drums"), 0)
+        case .bass: (band!, 32)
+        case .violin: (band!, 40)
+        case .cello: (band!, 42)
+        case .flute: (band!, 73)
+        }
+        do {
+            try samplers[instrument]!.loadSoundBankInstrument(at: url, program: program, bankMSB: UInt8(kAUSampler_DefaultMelodicBankMSB), bankLSB: 0)
+        } catch {
+            loaded.remove(instrument)
+            throw error
+        }
+        log.notice("\(String(describing: instrument), privacy: .public) loaded in \(Date().timeIntervalSince(start)) s")
     }
 
     /// While on, the iPad plays the keys and pedals, and the keyboard's own sound is off.
@@ -140,7 +139,7 @@ final class Player {
         guard on != playsKeys else { return }
         do {
             if on {
-                try loadPiano()
+                try load(.piano)
                 try startEngine()
             }
         } catch {
@@ -154,7 +153,7 @@ final class Player {
         midi.silent = on
         if !on {
             stop()
-            piano.reset()
+            samplers[.piano]!.reset()
         }
     }
 
@@ -220,51 +219,48 @@ final class Player {
         }
         let now = AVAudioTime.seconds(forHostTime: mach_absolute_time()), late = onKeyboard ? 0 : AVAudioSession.sharedInstance().outputLatency
         let begin = time.map { max(0.02, $0 - now - late) } ?? 0.15
-        // The same key again needs a moment between; the singer's is another one, and so is that of the drums.
-        var next: [Int: Double] = [:]
-        let notes = notes.sorted { $0.on > $1.on }.map { note in
-            let own = note.isSung ? -note.key : note.isDrum ? 1000 + note.key : note.key
-            defer { next[own] = note.on }
-            return Sheet.Sounding(key: note.key, on: note.on, off: max(note.on + 0.03, min(note.off, (next[own] ?? .infinity) - 0.04)), velocity: note.velocity, isSung: note.isSung, isDrum: note.isDrum)
-        }
-        func force(_ note: Sheet.Sounding) -> UInt8 { note.velocity.map { UInt8(min(127, max(1, $0))) } ?? strength }
-        // The singer sounds from the piano if that has a voice to spare, else from the iPad.
+        // A second sound comes from the piano if that has one to spare, else from the iPad; the bass is the piano's own sound then.
         // So do the drums from its drum sounds, on the channel of the metronome.
         let drumsThere = clicksOnKeyboard && midi.kawai.state == .signedIn
-        func isThere(_ note: Sheet.Sounding) -> Bool { onKeyboard && (note.isSung ? midi.kawai.sings : note.isDrum ? drumsThere : true) }
-        let there = notes.filter(isThere), here = notes.filter { !isThere($0) }
+        func isThere(_ instrument: Sheet.Instrument) -> Bool { onKeyboard && (instrument == .piano || (instrument == .drums ? drumsThere : midi.kawai.sings(Self.second(instrument)))) }
+        // The same key again needs a moment between; that of another instrument is another one.
+        var next: [Sheet.Instrument: [Int: Double]] = [:]
+        let notes = notes.sorted { $0.on > $1.on }.map { note in
+            let by = isThere(note.by) ? note.by : onKeyboard && note.by == .bass ? .piano : own(note.by)
+            defer { next[by, default: [:]][note.key] = note.on }
+            return Sheet.Sounding(key: note.key, on: note.on, off: max(note.on + 0.03, min(note.off, (next[by]?[note.key] ?? .infinity) - 0.04)), velocity: note.velocity, by: by)
+        }
+        func force(_ note: Sheet.Sounding) -> UInt8 { note.velocity.map { UInt8(min(127, max(1, $0))) } ?? strength }
+        let there = notes.filter { isThere($0.by) }, here = notes.filter { !isThere($0.by) }
         if onKeyboard {
             for note in there.reversed() {
-                let channel: UInt8? = note.isSung ? 1 : note.isDrum ? 9 : nil
+                let channel: UInt8? = note.by == .piano ? nil : note.by == .drums ? 9 : 1
                 midi.send([0x90, UInt8(note.key), force(note)], after: begin + note.on, channel: channel)
                 midi.send([0x80, UInt8(note.key), 64], after: begin + note.off, channel: channel)
             }
-            sent = ((follows ? sent.notes : []) + there.filter { !$0.isSung && !$0.isDrum }.map(\.key), (follows ? sent.sung : []) + there.filter(\.isSung).map(\.key), Date() + begin + last)
+            sent = ((follows ? sent.notes : []) + there.filter { $0.by == .piano }.map(\.key), (follows ? sent.second : []) + there.filter { $0.by != .piano && $0.by != .drums }.map(\.key), Date() + begin + last)
         }
-        let isSung = here.contains(where: \.isSung)
-        if !follows, notes.contains(where: \.isSung) { log.notice("the singer sounds from \(isSung ? "the iPad" : "the piano", privacy: .public)") }
+        if !follows {
+            func names(_ notes: [Sheet.Sounding]) -> String { Sheet.Instrument.allCases.filter { one in notes.contains { $0.by == one } }.map { "\($0)" }.joined(separator: ", ") }
+            log.notice("from the piano: \(names(there), privacy: .public); from the iPad: \(names(here), privacy: .public)")
+        }
         guard !here.isEmpty else { return now + begin }
         #if !targetEnvironment(simulator)
-        if here.contains(where: { !$0.isSung && !$0.isDrum }) { try loadPiano() }
-        if isSung { try loadSinger() }
-        if here.contains(where: \.isDrum) { try loadDrummer() }
+        try Set(here.map(\.by)).forEach(load)
         try startEngine()
         #endif
         let earlier = onKeyboard ? AVAudioSession.sharedInstance().outputLatency : 0
-        var events: [(time: Double, status: UInt8, key: UInt8, force: UInt8, part: Part)] = []
-        for note in here {
-            let part = note.isSung ? Part.singer : note.isDrum ? .drums : .piano
-            events += [(note.on - earlier, 0x90, UInt8(note.key), force(note), part), (note.off - earlier, 0x80, UInt8(note.key), 0, part)]
-        }
+        var events: [(time: Double, status: UInt8, key: UInt8, force: UInt8, by: Sheet.Instrument)] = []
+        for note in here { events += [(note.on - earlier, 0x90, UInt8(note.key), force(note), note.by), (note.off - earlier, 0x80, UInt8(note.key), 0, note.by)] }
         events.sort { ($0.time, $0.status) < ($1.time, $1.status) }
         let strike = strike, before = striking, start = ContinuousClock.now, all = events
         striking = Task.detached(priority: .high) {
             if !follows { await before?.value }
             await withTaskCancellationHandler {
-                defer { for part in Part.allCases { Set(all.filter { $0.part == part }.map(\.key)).forEach { strike(0x80, $0, 0, part) } } }
+                defer { for one in Sheet.Instrument.allCases { Set(all.filter { $0.by == one }.map(\.key)).forEach { strike(0x80, $0, 0, one) } } }
                 for event in all {
                     guard (try? await Task.sleep(until: start + .seconds(begin + event.time), tolerance: .zero)) != nil else { return }
-                    strike(event.status, event.key, event.force, event.part)
+                    strike(event.status, event.key, event.force, event.by)
                 }
             } onCancel: { if follows { before?.cancel() } }
         }
@@ -293,13 +289,13 @@ final class Player {
     }
 
     /// `level`: 1 for as loud as the recordings are. `weak`: the beats after the first of a bar, as a part of that; `between`: the ticks between beats, as a part of those.
-    /// `sings`: a singer comes too.
-    func startClicks(_ settings: Settings, sings: Bool = false) {
+    /// `with`: who plays with the piano, beside the drums.
+    func startClicks(_ settings: Settings, with second: Sheet.Instrument? = nil) {
         let level = Float(settings.clickLevel) / 100, weak = Float(settings.weakBeat) / 100, between = Float(settings.betweenBeat) / 100
         clicks = true
         loadTicks([1, weak, weak * between])
         forces = [level, level * weak, level * weak * between].map { UInt8(min(127, max(1, 100 * $0.squareRoot()))) }
-        if onKeyboard, clicksOnKeyboard || sings { midi.kawai.begin(voice: sings) }
+        if onKeyboard, clicksOnKeyboard || second != nil { midi.kawai.begin(voice: second.flatMap(Self.second)) }
         clicker.volume = level
         do {
             try startEngine()
@@ -379,17 +375,22 @@ final class Player {
         } }
     }
 
-    /// Plays a note or a pedal on the sampler, or on the singer's or the drums'. Audio units take MIDI on any thread.
-    private var strike: @Sendable (_ status: UInt8, _ first: UInt8, _ second: UInt8, _ part: Part) -> Void {
-        nonisolated(unsafe) let unit = piano.audioUnit, voice = singer.audioUnit, drums = drummer.audioUnit
-        return { status, first, second, part in MusicDeviceMIDIEvent(part == .singer ? voice : part == .drums ? drums : unit, UInt32(status), UInt32(first), UInt32(second), 0) }
+    /// Plays a note or a pedal on somebody's sampler. Audio units take MIDI on any thread.
+    private var strike: @Sendable (_ status: UInt8, _ first: UInt8, _ second: UInt8, _ by: Sheet.Instrument) -> Void {
+        nonisolated(unsafe) let units = samplers.mapValues(\.audioUnit)
+        return { status, first, second, by in MusicDeviceMIDIEvent(units[by]!, UInt32(status), UInt32(first), UInt32(second), 0) }
+    }
+
+    /// The sound of a Kawai piano for each that plays on its second channel.
+    private static func second(_ instrument: Sheet.Instrument) -> [UInt8]? {
+        switch instrument { case .piano, .drums: nil; case .singer: Kawai.voice; case .bass: Kawai.bass; case .violin: Kawai.violin; case .cello: Kawai.cello; case .flute: Kawai.flute }
     }
 
     private func endSent() {
         guard sent.end > Date() else { return }
         midi.cancel()
         Set(sent.notes).forEach { midi.send([0x80, UInt8($0), 64]) }
-        Set(sent.sung).forEach { midi.send([0x80, UInt8($0), 64], channel: 1) }
+        Set(sent.second).forEach { midi.send([0x80, UInt8($0), 64], channel: 1) }
         sent = ([], [], .distantPast)
     }
 

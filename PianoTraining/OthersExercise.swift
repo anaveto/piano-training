@@ -72,7 +72,7 @@ struct Timeline {
 struct OthersExercise {
     /// What the user has to play at a time. `isFree`: it says nothing, because the partner has just jumped.
     struct Moment { let tick: Double, keys: Set<Int>, page: Int; var isFree = false }
-    struct Note { let key: Int, on: Double, off: Double; var force = 1.0, isSung = false }
+    struct Note { let key: Int, on: Double, off: Double; var force = 1.0, by = Sheet.Instrument.piano }
     struct Word: Hashable { let tick: Int, text: String }
     struct Jump { let at: Double, what: String }
     /// The page asks the leader for something.
@@ -146,9 +146,9 @@ struct OthersExercise {
             Dictionary(grouping: all) { $0.on }.map { Moment(tick: $0.key + shift, keys: Set($0.value.map(\.key)), page: Int($0.key), isFree: isFree) }.sorted { $0.tick < $1.tick }
         }
         self.moments = moments(mine.filter { $0.on >= 0 })
-        // The app's voice reaches up to D♯6; what lies higher is played by its piano.
-        let isSung = piece.isSung && (theirs.map(\.key).max() ?? 0) <= 88
-        notes = theirs.map { Note(key: $0.key, on: $0.on, off: min($0.off, total), isSung: isSung) }
+        // The app's voice reaches up to D♯6: a part that goes higher is played by a violin.
+        let by = piece.instrument == .singer && (theirs.map(\.key).max() ?? 0) > 88 ? .violin : piece.instrument
+        notes = theirs.map { Note(key: $0.key, on: $0.on, off: min($0.off, total), by: by) }
         lines = (shown.lowerBound...shown.upperBound).map { (Double(begins[$0] - zero), begins[$0] - zero) }
         /// The user's own part is played by the app where the user counts.
         if alone > 0 { notes += mine.filter { $0.on < 0 }.map { Note(key: $0.key, on: $0.on, off: min($0.off, 0), force: 0.8) } }
@@ -289,7 +289,7 @@ struct OthersExercise {
                 let begin = lines[stretch.from].tick, end = lines[stretch.to].tick, shift = at - begin
                 order += (stretch.from..<stretch.to).map { (lines[$0].tick + shift, lines[$0].page) }
                 own += self.moments.filter { begin <= $0.tick && $0.tick < end }.map { Moment(tick: $0.tick + shift, keys: $0.keys, page: $0.page, isFree: $0.tick + shift < free + long && free >= 0) }
-                if !stretch.isFree { sung += notes.filter { begin <= $0.on && $0.on < end }.map { Note(key: $0.key, on: $0.on + shift, off: min($0.off, end) + shift, force: $0.force, isSung: $0.isSung) } }
+                if !stretch.isFree { sung += notes.filter { begin <= $0.on && $0.on < end }.map { Note(key: $0.key, on: $0.on + shift, off: min($0.off, end) + shift, force: $0.force, by: $0.by) } }
                 at += end - begin
             }
             guard !jumps.isEmpty else { return nil }
@@ -393,8 +393,8 @@ struct OthersExercise {
         for (at, note) in made.bass.enumerated() where !isStopped(note.start) {
             let end = at + 1 < made.bass.count ? made.bass[at + 1].start : note.end, half = note.start + 960
             let first = end - note.start > 960 && metre.beats == 4 ? half : end, isEarly = pushes.contains(note.start - 240), on = note.start - (isEarly ? 240 : 0)
-            notes.append(Note(key: note.key, on: Double(on), off: Double(cutOff(note.start, first)), force: 0.95))
-            if first == half, !isStopped(half) { notes.append(Note(key: note.key + 7 <= 55 ? note.key + 7 : note.key - 5, on: Double(half), off: Double(end), force: 0.85)) }
+            notes.append(Note(key: note.key, on: Double(on), off: Double(cutOff(note.start, first)), force: 0.95, by: .bass))
+            if first == half, !isStopped(half) { notes.append(Note(key: note.key + 7 <= 55 ? note.key + 7 : note.key - 5, on: Double(half), off: Double(end), force: 0.85, by: .bass)) }
         }
         notes.sort { ($0.on, $0.key) < ($1.on, $1.key) }
         solos = solo.map { Double($0.lowerBound * whole)..<Double($0.upperBound * whole) }
