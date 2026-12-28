@@ -9,7 +9,7 @@ Its lists, its scores and its notes for the search are files that are not in thi
 - 31,303 piano pieces with their level, and 64,272 titles that nobody has graded.
 - The search takes a composer, a title or a number, and finds a piece with typing slips, too. What is not there can be added by hand.
 - Each piece can go on the player's own list: want to play, learning, can play, once played.
-- What is played in Pieces is noted by itself, with its day. A clean play-through makes a piece "Can play": 95% of the notes right, at four fifths of the tempo or more, and no bar in which the music stood still.
+- What is played in Learn a piece is noted by itself, with its day. A clean play-through makes a piece "Can play": 95% of the notes right, at four fifths of the tempo or more, and no bar in which the music stood still.
 - "Keep it ready" brings a piece that can be played back after 7 days, then after longer times.
 - The list can be saved as a file or as a table, and taken in again.
 
@@ -50,7 +50,7 @@ Bars are numbered as in print: an upbeat has no number. Repeats, endings and cha
 
 ## My books
 
-- The app knows 8,915 books of piano music. A book is added by its barcode, held to the camera, or by its title or number. The next pieces can then come only from one's own books.
+- The app knows 8,841 books of piano music. A book is added by its barcode, held to the camera, or by its title or number. The next pieces can then come only from one's own books.
 - A book that the app does not know is looked up in library catalogues and at publishers on the internet. Only its number or title is sent.
 
 ## What is this piece?

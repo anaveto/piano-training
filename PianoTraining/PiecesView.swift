@@ -26,27 +26,30 @@ struct PiecesView: View {
     @State private var pages: Pages?
     @State private var problem: String?
     @State private var leaving: Work?
+    /// A picture of which all bars are wanted, or only some; and the exercise that was made of these.
+    @State private var page: FewBars.Source?
+    @State private var made: String?
 
     init(_ player: Player, _ statistics: Statistics, _ course: Course) { (self.player, self.statistics, self.course) = (player, statistics, course) }
 
     /// Every passage had its turn today.
-    private var isDone: Bool { !course.path.isEmpty && !course.parts.contains(where: course.hasWork) }
+    private var isDone: Bool { !course.own.isEmpty && !course.own.contains(where: course.hasWork) }
 
     var body: some View {
         VStack(spacing: 24) {
             PaperList {
-                Section { new } header: { Text("New") } footer: { Text("Add a piece and mark the bars that go wrong: you practise them here, and in Automatic practice, in every key.") }
-                if !course.path.isEmpty {
+                Section { new } header: { Text("New") } footer: { Text(made.map { "“\($0)” is kept in Scales and exercises, under “Your exercises”." } ?? "Add a piece and mark the bars that go wrong: you practise them here, and in Automatic practice, in every key.") }
+                if !course.own.isEmpty {
                     Section("Practised in every key") {
                         CourseView(course: course).padding(.vertical, 6)
-                        ForEach(pieces.all) { piece in ForEach(piece.excerpts) { row($0, of: piece) } }
+                        ForEach(pieces.listed) { piece in ForEach(piece.excerpts) { row($0, of: piece) } }
                     }
-                } else if pieces.all.contains(where: { !$0.excerpts.isEmpty }) {
-                    Section("Practised in every key") { ForEach(pieces.all) { piece in ForEach(piece.excerpts) { row($0, of: piece) } } }
+                } else if pieces.listed.contains(where: { !$0.excerpts.isEmpty }) {
+                    Section("Practised in every key") { ForEach(pieces.listed) { piece in ForEach(piece.excerpts) { row($0, of: piece) } } }
                 }
-                if !pieces.all.isEmpty {
+                if !pieces.listed.isEmpty {
                     Section("Pieces") {
-                        ForEach(pieces.all) { piece in
+                        ForEach(pieces.listed) { piece in
                             NavigationLink { PieceView(player: player, statistics: statistics, course: course, id: piece.id) } label: {
                                 HStack {
                                     VStack(alignment: .leading, spacing: 2) {
@@ -62,7 +65,7 @@ struct PiecesView: View {
                         }
                     }
                 }
-                if !pieces.all.isEmpty {
+                if !pieces.listed.isEmpty {
                     Section {
                         NavigationLink("Options while playing") { OptionsPage(settings: $settings) }.padding(.vertical, 6)
                     } footer: { Text("Bars that disappear, the other hand by the app, another key, dynamics, melody and pedal.") }
@@ -73,10 +76,10 @@ struct PiecesView: View {
             }
             .font(.title3)
             if isDone { Text("Everything rests until tomorrow.").font(.title3).foregroundStyle(.secondary) }
-            StartButton(settings: settings, isDisabled: course.path.isEmpty || isDone || midi.connected == nil, isCovered: draft != nil || pages != nil || showsSettings || showsProgress || shelf != nil || showsFiles || showsCamera || showsChords) { (byPedal, started) = ($0, true) }
+            StartButton(settings: settings, isDisabled: course.own.isEmpty || isDone || midi.connected == nil, isCovered: draft != nil || page != nil || pages != nil || showsSettings || showsProgress || shelf != nil || showsFiles || showsCamera || showsChords) { (byPedal, started) = ($0, true) }
         }
         .background(Color.paper)
-        .navigationTitle("Pieces")
+        .navigationTitle(Subject.passages.title)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar { AboutButton(.passages, settings); SettingsButton(shows: $showsSettings) }
         .sheet(isPresented: $showsSettings) { SettingsSheet(course: course, settings: $settings) }
@@ -84,6 +87,7 @@ struct PiecesView: View {
         .sheet(item: $shelf) { shelf in ShelfView(shelf: shelf) { open($0, of: shelf) } }
         .fullScreenCover(isPresented: $showsCamera) { Scanner { picture in read(picture) }.ignoresSafeArea() }
         .fullScreenCover(item: $draft, onDismiss: { course.adopt(settings) }) { SheetEditor(player: player, draft: $0) }
+        .fullScreenCover(item: $page, onDismiss: { course.adopt(settings) }) { source in FewBars(player: player, from: source, hasWhole: true) { keep($0, $1) } }
         .fullScreenCover(isPresented: $showsChords, onDismiss: { course.adopt(settings) }) { ChordsView(player: player) }
         .fullScreenCover(item: $pages, onDismiss: { course.adopt(settings) }) { ScoreFinder(title: $0.name, composer: "", place: .file($0.document), isAlone: true, player: player) { _ in } }
         .fileImporter(isPresented: $showsFiles, allowedContentTypes: PiecesView.types) { result in
@@ -125,7 +129,8 @@ struct PiecesView: View {
         .onAppear {
             settings = .load()
             course.adopt(settings)
-            if draft == nil { draft = Draft.kept }
+            course.focus(on: nil)
+            if draft == nil, page == nil, let left = Draft.kept, left.work.isExercise != true { draft = left }
             Inbox.shared.isOpen = true
         }
     }
@@ -155,7 +160,7 @@ struct PiecesView: View {
 
     private func way(_ title: String, _ image: String, _ go: @escaping () -> Void) -> some View { Button(action: go) { Way(title: title, image: image) }.buttonStyle(.plain) }
 
-    private struct Way: View {
+    struct Way: View {
         let title: String, image: String
         var body: some View {
             Label(title, systemImage: image).lineLimit(1).minimumScaleFactor(0.7).frame(maxWidth: .infinity, minHeight: 52)
@@ -227,11 +232,24 @@ struct PiecesView: View {
         }
     }
 
-    /// The picture opens the editor, where the reading appears under it.
+    /// The picture, with the choice of all of it or only some of its bars.
     private func read(_ picture: UIImage) {
         showsCamera = false
         guard PhotoReader.isThere else { return problem = "This copy of the app has no reader of pictures." }
-        draft = Draft(Work(id: Pieces.newID(), sheet: Sheet(), source: .picture), picture: picture, isNew: true)
+        page = .picture(picture)
+    }
+
+    private func keep(_ work: Work, _ starts: Bool) {
+        course.adopt(settings)
+        guard work.isExercise == true else { return }
+        made = work.title
+        guard starts, let own = work.excerpts.first else { return }
+        course.focus(on: own.id)
+        // The page above has to be gone first.
+        Task {
+            try? await Task.sleep(for: .seconds(0.6))
+            (byPedal, started) = (false, true)
+        }
     }
 }
 
@@ -458,7 +476,7 @@ struct PieceView: View {
         }
     }
     /// By the beats of the first bar that is played.
-    private func shown(_ tempo: Int) -> String { (piece?.sheet.time(at: bars.lowerBound)).map { Piece.tempo(tempo, $0.beats, $0.unit) } ?? "\(tempo) quarter notes a minute" }
+    private func shown(_ tempo: Int) -> String { (piece?.sheet.metres[bars.lowerBound].tempo(tempo)) ?? "\(tempo) quarter notes a minute" }
 
     private func part(at tempo: Int) -> SightReader.Part {
         SightReader.Part(id: id, bars: bars, tempo: tempo, sharps: sharps, hand: hand == 2 ? nil : hand, isFree: settings.playing.isFree, repeats: settings.playing.repeats, pushes: settings.playing.pushes, asPrinted: settings.playing.asPrinted)
@@ -532,7 +550,7 @@ struct PieceView: View {
         guard !bars.isEmpty else { return }
         pieces.add(bars, of: id, apart: apart)
         course.adopt(settings)
-        message = "\(piece.sheet.name(bars).capitalizedFirst)\(apart == nil ? "" : ", its theme in both hands"): in every key from now on, under “Pieces” and in Automatic practice."
+        message = "\(piece.sheet.name(bars).capitalizedFirst)\(apart == nil ? "" : ", its theme in both hands"): in every key from now on, under “\(piece.isExercise == true ? "Scales and exercises" : "Learn a piece")” and in Automatic practice."
     }
 
     /// Its left hand goes under progressions, and under tunes in the same metre.

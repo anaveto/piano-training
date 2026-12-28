@@ -332,6 +332,17 @@ func order() {
     check(got == [1, 2, 3, 4, 5, 2, 3, 6], "D.S. al Coda: \(got)")
     got = bars(5) { put(&$0, "repeat-end", 2...2); put(&$0, "Fine", 3...3); put(&$0, "D.C. al Fine", 5...5) }
     check(got == [1, 2, 1, 2, 3, 4, 5, 1, 2, 3], "after D.C. without the repeats: \(got)")
+    // A da capo that names another piece is no jump on this page.
+    func bar(_ text: String? = nil, _ name: String = "words") -> Sheet.Bar { var own = Sheet.Bar(); own.signs = text.map { [Sheet.Sign(name: name, staff: 0, tick: 0, text: $0)] }; return own }
+    func order(_ title: String, _ first: String?, _ last: String) -> Int {
+        var own = sheet(["C5:1"], ["C3:1"])
+        (own.title, own.bars) = (title, [bar(first), bar(), bar(last, "jump")])
+        return own.order.count
+    }
+    for (title, first, last, back) in [("Bourrée II", nil, "[Bourrée I da capo]", false), ("Trio", nil, "Menuett da capo.", false), ("Menuet II", nil, "Menuet I da capo", false), ("Water Music", "Minuet", "play repeat signs after D.C.", false),
+                                       ("Sonata", "MENUETTO.", "Menuetto D.C.", true), ("Sonata", "Scherzo", "Scherzo D. C.", true), ("Menuet", nil, "Menuetto da capo", true), ("Mazurka", nil, "D.C.", true), ("Study", "Fine", "Minore D.C. al Fine", true), ("Minuetto", nil, "Da Capo il Maggiore", true)] as [(String, String?, String, Bool)] {
+        check((order(title, first, last) > 3) == back, "\(title), “\(last)”: \(back ? "goes back to the beginning" : "no jump on this page")")
+    }
     // The clock goes through the page as the music does.
     var own = sheet(["C5:1", "D5:1", "E5:1"], ["C3:1", "C3:1", "C3:1"])
     own.tempo = 120
@@ -408,6 +419,56 @@ func fixes() {
     var one = first, two = first, pages = ScanFixes([line], [], in: &one)
     pages.add(ScanFixes([line], [doubt], in: &two), bars: 20, down: 1000)
     check(pages.items.map(\.id) == [0, 1, 2] && pages.items[1].change.bars == 21...23 && pages.items[1].change.notes[0].spot.y == 1100, "the second page: \(pages.items)")
+}
+
+/// What is chosen may be gone: the empty last bar that "Confirm" takes out, a bar that was deleted, bars that Undo takes back. Nothing ends the app then, and nothing changes.
+func gone() {
+    var long = sheet(["C5:4 D5:4 E5:4 F5:4", "G5:4 F5:4 E5:4 D5:4", "C5:1", "D5:1"], ["C3:1", "G3:1", "C3:1", "G3:1"]), empty = long
+    empty.insertBar(after: 3)
+    let one = sheet(["C5:1"], ["C3:1"])
+    func at(_ bar: Int) -> Spot { Spot(bar: bar, voice: 0, event: 0, pitch: nil) }
+    func ask(_ sheet: Sheet, _ choice: Pick, _ what: String, isGone: Bool) {
+        for sign in NoteSign.all {
+            var own = sheet
+            _ = own.has(sign.id, choice)
+            let isDone = (try? own.put(sign.id, on: choice)) != nil
+            if isGone { check(own == sheet, "\(what), \(sign.name): changes something") } else if isDone { _ = try! own.whole() }
+            for text in ["", "1.-3.", "mfp"] { var own = sheet; try? own.write(sign.id, text, on: choice); if isGone { check(own == sheet, "\(what), \(sign.name) “\(text)”: changes something") } }
+        }
+        for change in [{ try $0.move(choice, steps: 1) }, { _ = try $0.shift(choice, later: true) }, { $0.delete(choice) }, { $0.tuplet(3, 2, on: choice) }, { _ = $0.addNotes(choice) }, { $0.changeNotes(choice) { $1.finger = "1" } }] as [(inout Sheet) throws -> Void] {
+            var own = sheet
+            try? change(&own)
+            if isGone { check(own == sheet, "\(what): changes something") }
+        }
+        _ = (sheet.standing(choice), sheet.alike(choice), sheet.bars(of: choice), sheet.choice(from: at(0), to: choice.notes.first ?? at(choice.bars!.lowerBound)))
+        for bar in choice.bars ?? 0..<12 { var own = sheet; _ = (own.excess(bar), own.looseTuplets(bar), own.fit(bar)); if isGone, !sheet.bars.indices.contains(bar) { check(own == sheet, "\(what): a bar that is gone is made to fit") } }
+    }
+    for (sheet, what) in [(long, "four bars"), (one, "one bar")] {
+        let count = sheet.bars.count
+        ask(sheet, Pick(bars: count..<count + 1), what + ", the bar after the last", isGone: true)
+        ask(sheet, Pick(bars: 9..<12), what + ", bars far behind", isGone: true)
+        ask(sheet, Pick([at(count)]), what + ", a note after the last bar", isGone: true)
+        ask(sheet, Pick(bars: count - 1..<count + 3), what + ", bars of which some are gone", isGone: false)
+        ask(sheet, Pick(bars: count - 1..<count), what + ", the last bar", isGone: false)
+    }
+    // The empty last bar, chosen and then taken out, as by "Confirm".
+    ask(empty, Pick(bars: 4..<5), "the empty last bar", isGone: false)
+    ask(empty, Pick([at(4)]), "a rest in the empty last bar", isGone: false)
+    while empty.bars.last!.isBare { empty.bars.removeLast() }
+    check(empty.bars.count == 4, "the empty bar goes")
+    ask(empty, Pick(bars: 4..<5), "the empty last bar, taken out", isGone: true)
+    ask(empty, Pick([at(4)]), "its rest, taken out", isGone: true)
+    // The chosen bar deleted; and what Undo brings back.
+    let before = long
+    try! long.deleteBars(3..<4)
+    ask(long, Pick(bars: 3..<4), "a deleted bar", isGone: true)
+    ask(before, Pick(bars: 3..<4), "brought back", isGone: false)
+    var last = one
+    check((try? last.deleteBars(0..<1)) == nil && last == one, "the only bar stays")
+    // A repeat over a block whose end is gone.
+    var block = long
+    _ = try? block.put("repeat", on: Pick(bars: 1..<9))
+    check(block.bars[1].opens == true && block.bars[2].closes != nil, "a repeat to the last bar that is there")
 }
 
 /// The corrections of a page that was read badly, one after the other. FOLDER: two pieces as the app keeps them, which are not in the repository.
@@ -552,6 +613,8 @@ func page(_ folder: String) {
         try! last.write("ending", text, on: Pick(bars: 6..<8))
         check(Sheet.passes(last.bars[6].ending ?? "") == times && last.has("ending", Pick(bars: 6..<8)) == true, "ending " + text)
         done(last, "ending " + text)
+        let drawn = try! last.engraved(engraver, flows: true, empty: true).piece.lines.flatMap(\.words).map { $0.parts.map(\.text).joined() }
+        check(drawn.contains { $0.hasPrefix(text) }, "the page has the ending as it is written, \(text): \(drawn)")
     }
     // Notes beside the piece: shown, not asked for.
     var beside = own
@@ -559,6 +622,31 @@ func page(_ folder: String) {
     done(beside, "notes beside the piece")
     let asked = { (sheet: Sheet) in try! sheet.engraved(engraver, flows: true, empty: true).piece.notes.count { $0.key > 0 && $0.touch != .grace } }
     check(asked(own) - asked(beside) == 6, "six notes are not asked for: \(asked(own) - asked(beside))")
+    // Bars of an uneven metre that lack an eighth: they add up again, and their beams go by the groups that the other bars show.
+    for (beats, unit, groups) in [(7, 8, [2, 2, 3]), (7, 8, [3, 2, 2]), (5, 8, [2, 3]), (5, 4, [])] as [(Int, Int, [Int])] {
+        var odd = Sheet()
+        let long = groups.map { Sheet.Event(pitches: [Sheet.Pitch(step: 28, alter: 0)], length: Sheet.Length(type: 4, dots: $0 == 3 ? 1 : 0)) }
+        func short(_ count: Int) -> [Sheet.Event] { (0..<count).map { Sheet.Event(pitches: [Sheet.Pitch(step: 35 + $0 % 5, alter: 0)], length: Sheet.Length(type: 8)) } }
+        let eighths = beats * 8 / unit
+        odd.bars = (0..<4).map { number in
+            var bar = Sheet.Bar()
+            bar.voices = [Sheet.Voice(staff: 0, events: short(number == 2 ? eighths - 1 : eighths)), Sheet.Voice(staff: 1, events: groups.isEmpty ? (0..<beats).map { _ in Sheet.Event(pitches: [Sheet.Pitch(step: 28, alter: 0)], length: Sheet.Length(type: 4)) } : long)]
+            return bar
+        }
+        (odd.bars[0].clefs, odd.bars[0].time, odd.bars[0].sharps) = ([.treble, .bass], Sheet.Time(beats: beats, unit: unit), 0)
+        check(odd.excess(2) != 0, "\(beats)/\(unit): a bar lacks an eighth")
+        let told = odd.fit(2)
+        check(odd.excess(2) == 0 && told != nil, "\(beats)/\(unit) adds up: \(told ?? "nothing")")
+        done(odd, "\(beats)/\(unit) \(groups)")
+        // Where each beam begins, in eighths.
+        let own = beams(odd, 1), begins = own.indices.filter { own[$0] == "begin" }
+        let wanted = groups.isEmpty ? (0..<beats).map { 2 * $0 } : groups.reduce(into: [0]) { $0.append($0.last! + $1) }.dropLast()
+        check(begins == Array(wanted), "\(beats)/\(unit) \(groups): beams begin at \(begins), not at \(wanted)")
+    }
+    // A slur more is one line in the log, though all others get new numbers.
+    var slurred = own
+    _ = try! slurred.put("slur", on: own.choice(from: at(3, 0, 1, own), to: at(3, 0, 3, own)))
+    check(slurred.told(from: own).hasPrefix("+ slur ") || slurred.told(from: own).hasPrefix("- slur "), "only the slur is told: \(slurred.told(from: own))")
     // Two small notes stand under one beam, and one chosen apart has its flag.
     let small = Pick(Set(own.chosen(Pick(bars: 66..<67, hand: 0)).filter { own.event($0.spot)!.isGrace }.map(\.spot)))
     func smallBeams() -> [String] { try! own.whole().all("part/measure")[66].all("note").filter { $0.first("grace") != nil }.map { $0.first("beam")?.text ?? "-" } }
@@ -589,7 +677,7 @@ func explained(_ source: String) {
     check(count > 30, "only \(count) buttons found")
 }
 
-if files.first == "-page" { page(files[1]) } else if files.first == "-ways" { explained(files[1]) } else if files.first == "-fixes" {
+if files.first == "-gone" { gone() } else if files.first == "-page" { page(files[1]) } else if files.first == "-ways" { explained(files[1]) } else if files.first == "-fixes" {
     // PICTURES READINGS: what the app corrects on each page, made, drawn, written and read, taken back one by one and all together.
     var pages = 0, made = 0, doubts = 0, kinds: [String: Int] = [:]
     for name in try! FileManager.default.contentsOfDirectory(atPath: files[1]).sorted() where name.hasPrefix("scan_") {

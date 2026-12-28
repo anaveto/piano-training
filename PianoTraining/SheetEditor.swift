@@ -50,8 +50,11 @@ struct SheetEditor: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.scenePhase) private var scenePhase
     @Environment(Midi.self) private var midi
+    static let nothingRead = "No notes were found in it. Take each page by itself, from straight above and so close that it fills the picture, and wait until its lines are sharp."
     let player: Player
     let draft: Draft
+    /// Where it is a part of another page: what was saved, and whether it begins at once.
+    var leave: ((_ saved: Work?, _ starts: Bool) -> Void)?
     @State private var sheet = Sheet()
     @State private var before: [Moment] = []
     @State private var after: [Moment] = []
@@ -106,6 +109,7 @@ struct SheetEditor: View {
     @AppStorage("editorBesideAcross") private var besideAcross = true
     @AppStorage("editorBesideUpright") private var besideUpright = false
     @State private var isAcross = false
+    @State private var width = 1000.0
     private var isBeside: Bool { isAcross ? besideAcross : besideUpright }
 
     private struct Hold { let spot: Spot, before: Spot?; var isMoved = false }
@@ -122,8 +126,18 @@ struct SheetEditor: View {
                     if let progress {
                         if let picture { Image(uiImage: picture).resizable().scaledToFit().frame(maxWidth: .infinity, maxHeight: area.size.height * 0.6).accessibilityLabel("Picture") }
                         VStack(spacing: 16) {
-                            Text("Reading the notes").font(.title2)
-                            ProgressView(value: progress).frame(maxWidth: 420)
+                            // On the page itself: an alert that comes while the page still opens is lost.
+                            if let blurredPage {
+                                Text("Page \(blurredPage) is blurred").font(.title2)
+                                Text("Its lines are too soft: notes, slurs and fingers would be read wrong. Hold the iPad still, straight above the page, until the lines are sharp.").multilineTextAlignment(.center).frame(maxWidth: 520)
+                                HStack(spacing: 16) {
+                                    Button("Take it again") { answer(false) }.buttonStyle(.main)
+                                    Button("Read it as it is") { answer(true) }.buttonStyle(.tall)
+                                }
+                            } else {
+                                Text("Reading the notes").font(.title2)
+                                ProgressView(value: progress).frame(maxWidth: 420)
+                            }
                         }
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                     } else {
@@ -137,11 +151,11 @@ struct SheetEditor: View {
                         tools.disabled(recorder != nil)
                     }
                 }
-                .onChange(of: area.size, initial: true) { isAcross = area.size.width > area.size.height }
+                .onChange(of: area.size, initial: true) { (isAcross, width) = (area.size.width > area.size.height, area.size.width) }
             }
             .background(Color.paper)
             .background { typed }
-            .navigationTitle(!sheet.title.isEmpty ? sheet.title : draft.isNew ? "New piece" : draft.work.title)
+            .navigationTitle(!sheet.title.isEmpty ? sheet.title : !draft.isNew ? draft.work.title : draft.work.isExercise == true ? "New exercise" : "New piece")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItemGroup(placement: .topBarLeading) {
@@ -155,19 +169,16 @@ struct SheetEditor: View {
                         if isScan {
                             Button(isBeside ? "Picture above the notes" : "Picture beside the notes", systemImage: isBeside ? "rectangle.split.1x2" : "rectangle.split.2x1") { if isAcross { besideAcross.toggle() } else { besideUpright.toggle() } }
                         }
-                        Button("Title, key, metre") { showsFacts = true }
+                        // An exercise has two buttons for its end, and needs their room.
+                        if draft.work.isExercise == true { Button("Title, key, metre", systemImage: "character.cursor.ibeam") { showsFacts = true } } else { Button("Title, key, metre") { showsFacts = true } }
                         Button(listening == nil && recorder == nil ? "Listen" : "Stop", systemImage: listening == nil && recorder == nil ? "speaker.wave.2.fill" : "stop.fill") { recorder != nil ? stopRecording() : listening == nil ? listen() : hush() }
-                        Button("Confirm") { confirm() }.buttonStyle(.main).disabled(!hasNotes || recorder != nil)
+                        if draft.work.isExercise == true, draft.isNew, leave != nil { KeepButtons(isReady: hasNotes && recorder == nil) { confirm(starts: $0) } } else { Button(draft.work.isExercise == true ? "Done" : "Confirm") { confirm() }.buttonStyle(.main).disabled(!hasNotes || recorder != nil) }
                     }
                 }
             }
             .confirmationDialog(draft.isNew ? "Leave without saving?" : "Leave without the changes?", isPresented: $leaves, titleVisibility: .visible) { Button("Leave", role: .destructive) { close() } }
             .sheet(isPresented: $showsFacts) { Facts(sheet: sheet, bar: first?.bar ?? 0, follows: isScan) { new in Touched.name = "Title, key, metre"; edit { $0 = new } } }
             .sheet(isPresented: $showsSigns) { NavigationStack { SignsPage(showsWays: true).toolbar { Button("Done") { showsSigns = false } } }.presentationSizing(.page) }
-            .alert("Page \(blurredPage ?? 1) is blurred", isPresented: Binding { blurredPage != nil } set: { if !$0 { blurredPage = nil } }) {
-                Button("Take it again") { answer(false) }
-                Button("Read it as it is") { answer(true) }
-            } message: { Text("Its lines are too pale. Notes, slurs and fingers would be read wrong. Hold the iPad still, straight above the page, until the lines are sharp.") }
             .alert("The picture was not read", isPresented: Binding { problem != nil } set: { if !$0 { problem = nil } }) {
                 Button("Write it by hand") {}
                 Button("Cancel", role: .cancel) { close() }
@@ -242,7 +253,7 @@ struct SheetEditor: View {
                 if !found.empty.isEmpty { said = "No notes were found on page \(found.empty.map(String.init).joined(separator: ", "))." }
             } catch is CancellationError { return close() } catch {
                 log.error("picture not read: \(error, privacy: .public)")
-                problem = "No notes were found in it. Take each page by itself, from straight above and so close that it fills the picture, and wait until its lines are sharp."
+                problem = Self.nothingRead
                 sheet.bars = [Sheet.Bar(clefs: [.treble, .bass], time: Sheet.Time(), sharps: 0)]
                 (keys, cursor) = (.write, Spot(bar: 0, voice: 0, event: 0, pitch: nil))
             }
@@ -268,16 +279,20 @@ struct SheetEditor: View {
     }
 
     /// The keys are free before the page below takes them.
-    private func close() {
+    private func close(_ saved: Work? = nil, starts: Bool = false) {
+        // The question about a blurred page is still open: its answer closes.
+        if goesOn != nil { return answer(false) }
         hush()
         Draft.forget()
         midi.onKey = nil
-        dismiss()
+        if let leave { leave(saved, starts) } else { dismiss() }
     }
 
     /// Only now something is saved.
-    private func confirm() {
+    private func confirm(starts: Bool = false) {
         note("Confirm, \(sheet.bars.count) bars, \(before.count) steps")
+        // Not in the sheet of the page, which is drawn once more while it closes, with what is chosen in it.
+        var sheet = sheet
         // Bars that nothing was written into, at the end.
         while sheet.bars.count > 1, sheet.bars.last!.isBare { sheet.bars.removeLast() }
         var work = Pieces.shared[draft.work.id] ?? draft.work
@@ -285,14 +300,14 @@ struct SheetEditor: View {
         sheet.sortChords()
         work.take(sheet.fitted)
         // A passage by itself is practised from now on; a longer piece when its bars are chosen.
-        if draft.isNew, work.excerpts.isEmpty, sheet.bars.count <= 8 { work.excerpts = [Excerpt(id: "\(work.id)/1", bars: 0..<sheet.bars.count)] }
+        if draft.isNew, work.excerpts.isEmpty, sheet.bars.count <= 8 || work.isExercise == true { work.excerpts = [Excerpt(id: "\(work.id)/1", bars: 0..<sheet.bars.count)] }
         work.photo = photo ?? work.photo
         Pieces.shared.save(work)
         if let photo {
             log.notice("photo \(photo): became the piece \(work.id), \(sheet.bars.count) bars")
         }
         if draft.isNew, let data = picture?.jpegData(compressionQuality: 0.8) { Pieces.shared.save(picture: data, of: work.id) }
-        close()
+        close(work, starts: starts)
     }
 
     // MARK: Changes
@@ -351,7 +366,10 @@ struct SheetEditor: View {
     /// What the tools change: all that is chosen, or while the keys write on the note written last.
     private var target: Pick { keys == .write ? Pick(Set([cursor.flatMap { sheet.written(before: $0) }].compactMap { $0 })) : pick }
     /// The first note of it.
-    private var first: Spot? { keys == .write ? cursor : sheet.chosen(pick, rests: true).first?.spot ?? pick.bars.map { Spot(bar: $0.lowerBound, voice: 0, event: 0, pitch: nil) } }
+    private var first: Spot? {
+        let own = keys == .write ? cursor : sheet.chosen(pick, rests: true).first?.spot ?? pick.bars.map { Spot(bar: $0.lowerBound, voice: 0, event: 0, pitch: nil) }
+        return own.flatMap { sheet.bars.indices.contains($0.bar) ? $0 : nil }
+    }
 
     /// One tap on a sign. One that goes from note to note asks for its end where a single note is chosen.
     private func put(_ id: String) {
@@ -548,7 +566,7 @@ struct SheetEditor: View {
     }
 
     private func sheetLine(_ plate: Plate, _ number: Int) -> SheetLine {
-        SheetLine(plate: plate, number: number, tint: tint, chosen: marked(plate), position: listening == nil && recorder == nil ? nil : position, tap: { spot, bar in tap(spot, bar) },
+        SheetLine(plate: plate, number: number, tint: tint, chosen: marked(plate), position: listening == nil && recorder == nil ? nil : position, tap: { spot, bar in tap(spot, bar) }, fillsRests: keys == .write,
                   handle: keys == .change && pick.bars == nil && pick.notes.count == 1 && !adds && span == nil ? pick.notes.first : nil, drag: drag)
     }
 
@@ -645,31 +663,15 @@ struct SheetEditor: View {
     private var tools: some View {
         VStack(spacing: 8) {
             if isScan, draft.isNew { corrected }
-            HStack(spacing: 8) {
-                Text(state).lineLimit(2).minimumScaleFactor(0.6).frame(maxWidth: standing.isEmpty ? .infinity : nil, alignment: .leading).accessibilityIdentifier("State")
-                if !standing.isEmpty { here }
-                if let bar = first?.bar, sheet.bars[bar].ticks == nil, sheet.excess(bar) != 0 { Button("Make it fit") { Touched.name = "Make it fit"; var new = sheet; let done = new.fit(bar); take(new, saying: done ?? "Nothing fits by itself: please compare with the page.") }.buttonStyle(.tall).fixedSize() }
-                if keys == .change, pick.bars != nil {
-                    Picker("Hands", nil, selection: Binding { pick.hand } set: { (hand, pick.hand) = ($0, $0) }) {
-                        Text("Both").tag(2)
-                        Text("Right").tag(0)
-                        Text("Left").tag(1)
-                    }
-                    .pickerStyle(.segmented).fixedSize()
-                } else if keys == .change, let earlier, pick.notes.count == 1, let own = pick.notes.first, own.place != earlier.place {
-                    Button("Choose up to here") { (pick, self.earlier) = (sheet.choice(from: earlier, to: own), nil) }.buttonStyle(.tall).fixedSize()
-                } else if keys == .change, let first, sheet.event(first)?.isGrace == true {
-                    Toggle("Stroke at all small notes", nil, isOn: Binding { sheet.hasStrokes } set: { on in Touched.name = "Stroke at all small notes"; edit { $0.stroke(on) } }).toggleStyle(.button).buttonStyle(.bordered).fixedSize()
-                } else if keys == .change, !pick.isEmpty { Button("All like this") { (pick, fingered) = (sheet.alike(pick), 0) }.buttonStyle(.tall).fixedSize() }
-                if keys == .change { Toggle("Several", nil, isOn: $adds).toggleStyle(.button).buttonStyle(.bordered).fixedSize() }
-                if !odd.isEmpty { Button { goToOdd() } label: { Label("\(odd.count) to look at", systemImage: "arrow.right").lineLimit(1) }.buttonStyle(.tall).fixedSize().accessibilityLabel("Next bar to look at") }
-            }
+            // What stands at the chosen place goes between the state and its buttons where all of it has room there, else in a row of its own: no name is cut off or
+            // hidden by a button. Upright that row is always there, so that the buttons above it stay in place.
+            if width < 1100 { status(false); here } else if standing.isEmpty { status(false) } else { ViewThatFits(in: .horizontal) { status(true); VStack(spacing: 8) { status(false); here } } }
             // What is put in or taken out most often stands here in any case.
-            HStack(spacing: 6) { signs(quick); SignButton("Delete", image: "trash") { delete() }.disabled(first == nil) }
-            HStack(spacing: 6) {
+            if width < 700 { LazyVGrid(columns: [GridItem(.adaptive(minimum: 46), spacing: 6)], spacing: 6) { most } } else { HStack(spacing: 6) { most } }
+            Sideways(isOn: width < 700) {
                 ForEach(NoteSign.Group.allCases, id: \.self) { own in
                     Button { group = group == own ? nil : own } label: {
-                        Text(own.rawValue).font(.callout.weight(group == own ? .semibold : .regular)).lineLimit(1).minimumScaleFactor(0.6).frame(maxWidth: .infinity, minHeight: 34).background(group == own ? Color.button : Color.track.opacity(0.4), in: .capsule).contentShape(.capsule)
+                        Text(own.rawValue).font(.callout.weight(group == own ? .semibold : .regular)).lineLimit(1).minimumScaleFactor(0.8).padding(.horizontal, width < 700 ? 12 : 0).frame(maxWidth: .infinity, minHeight: 34).background(group == own ? Color.button : Color.track.opacity(0.4), in: .capsule).contentShape(.capsule)
                     }
                     .buttonStyle(.plain).accessibilityAddTraits(group == own ? .isSelected : [])
                 }
@@ -679,6 +681,42 @@ struct SheetEditor: View {
         .font(.title3)
         .padding(.horizontal, 12).padding(.vertical, 8)
         .background(Color.card)
+    }
+
+    @ViewBuilder private var most: some View {
+        signs(quick)
+        SignButton("Delete", image: "trash") { delete() }.disabled(first == nil)
+    }
+
+    /// What is chosen, and what can be done with it as a whole; with the names of what stands there, if they are to be in the same row.
+    @ViewBuilder private func status(_ isWhole: Bool) -> some View {
+        let words = Text(state).accessibilityIdentifier("State"), buttons = HStack(spacing: 8) { asWhole }
+        if isWhole {
+            HStack(spacing: 8) { words.lineLimit(1); things; Spacer(minLength: 0); buttons }
+        } else {
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 8) { words.lineLimit(2).frame(minWidth: 150, idealWidth: 150, maxWidth: .infinity, alignment: .leading); buttons }
+                VStack(alignment: .leading, spacing: 8) { words.lineLimit(2); ScrollView(.horizontal, showsIndicators: false) { buttons } }
+            }
+        }
+    }
+    @ViewBuilder private var asWhole: some View {
+        if let bar = first?.bar, sheet.bars[bar].ticks == nil, sheet.excess(bar) != 0 { Button("Make it fit") { Touched.name = "Make it fit"; var new = sheet; let done = new.fit(bar); take(new, saying: done ?? "Nothing fits by itself: please compare with the page.") }.buttonStyle(.tall).fixedSize() }
+        if keys == .change, pick.bars != nil {
+            Picker("Hands", nil, selection: Binding { pick.hand } set: { (hand, pick.hand) = ($0, $0) }) {
+                Text("Both").tag(2)
+                Text("Right").tag(0)
+                Text("Left").tag(1)
+            }
+            .pickerStyle(.segmented).fixedSize()
+        } else if keys == .change, pick.bars == nil, let first, sheet.event(first)?.isGrace == true {
+            // Before the way up to it, for which there is the finger that rests and draws, too.
+            Toggle("Stroke at all small notes", nil, isOn: Binding { sheet.hasStrokes } set: { on in Touched.name = "Stroke at all small notes"; edit { $0.stroke(on) } }).toggleStyle(.button).buttonStyle(.bordered).fixedSize()
+        } else if keys == .change, let earlier, pick.notes.count == 1, let own = pick.notes.first, own.place != earlier.place {
+            Button("Choose up to here") { (pick, self.earlier) = (sheet.choice(from: earlier, to: own), nil) }.buttonStyle(.tall).fixedSize()
+        } else if keys == .change, !pick.isEmpty { Button("All like this") { (pick, fingered) = (sheet.alike(pick), 0) }.buttonStyle(.tall).fixedSize() }
+        if keys == .change { Toggle("Several", nil, isOn: $adds).toggleStyle(.button).buttonStyle(.bordered).fixedSize() }
+        if !odd.isEmpty { Button { goToOdd() } label: { Label("\(odd.count) to look at", systemImage: "arrow.right").lineLimit(1) }.buttonStyle(.tall).fixedSize().accessibilityLabel("Next bar to look at") }
     }
 
     /// For notes, and for bars.
@@ -692,15 +730,20 @@ struct SheetEditor: View {
     private var standing: [Standing] { keys == .change ? sheet.standing(pick) : [] }
 
     /// What stands at the chosen place: a tap takes it away, each thing by itself.
-    private var here: some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 6) {
-                ForEach(standing) { own in
-                    Button { let on = pick; Touched.name = "Take away “\(own.name)”"; edit { $0.take(away: own, of: on) } } label: { Label(own.name, systemImage: "xmark").labelStyle(Crossed()) }.buttonStyle(.plain).accessibilityLabel("Take away: \(own.name)")
-                }
+    private var here: some View { ScrollView(.horizontal, showsIndicators: false) { things }.frame(height: 40) }
+    private var things: some View {
+        HStack(spacing: 6) {
+            ForEach(standing) { own in
+                Button { let on = pick; Touched.name = "Take away “\(own.name)”"; edit { $0.take(away: own, of: on) } } label: { Label(own.name, systemImage: "xmark").labelStyle(Crossed()) }.buttonStyle(.plain).accessibilityLabel("Take away: \(own.name)")
             }
         }
-        .frame(maxWidth: .infinity)
+        .fixedSize()
+    }
+    /// A row that goes sideways where it is too narrow.
+    private struct Sideways<Content: View>: View {
+        let isOn: Bool
+        @ViewBuilder let content: Content
+        var body: some View { if isOn { ScrollView(.horizontal, showsIndicators: false) { HStack(spacing: 6) { content } } } else { HStack(spacing: 6) { content } } }
     }
     private struct Crossed: LabelStyle {
         func makeBody(configuration: Configuration) -> some View {
@@ -710,19 +753,19 @@ struct SheetEditor: View {
 
     /// What the keys of the piano do.
     private var keyboard: some View {
-        HStack(spacing: 12) {
+        (width < 700 ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8)) : AnyLayout(HStackLayout(spacing: 12))) {
             Picker("Keys", nil, selection: $keys) { ForEach(Keys.allCases, id: \.self) { Text($0.rawValue) } }.pickerStyle(.segmented).fixedSize()
                 .onChange(of: keys) { if keys == .write { cursor = sheet.chosen(pick, rests: true).first?.spot ?? Spot(bar: sheet.bars.count - 1, voice: 0, event: 0, pitch: nil) } else { pick = Pick(Set([cursor].compactMap { $0 })) } }
             Button("Play it in time", systemImage: "record.circle") { record() }.buttonStyle(.tall).disabled(midi.connected == nil)
-            Spacer(minLength: 0)
         }
-        .frame(minHeight: isAcross ? 44 : 94, alignment: .top)
+        .frame(maxWidth: .infinity, minHeight: isAcross ? 44 : 94, alignment: .topLeading)
     }
 
     private func signs(_ ids: [String]) -> some View {
         let on = target
         return ForEach(ids, id: \.self) { id in
-            if let text = Self.written[id] { SignButton(NoteSign.named[id]!.name, text: text) { entry = Entry(id: id, text: written(id)) } } else { SignButton(NoteSign.named[id]!, isOn: !on.isEmpty && sheet.has(id, on)) { put(id) } }
+            // Without its dots in the row of narrow buttons, where the letters would shrink below 13 points.
+            if let text = Self.written[id] { SignButton(NoteSign.named[id]!.name, text: ids == quick ? text.replacingOccurrences(of: "…", with: "") : text) { entry = Entry(id: id, text: written(id)) } } else { SignButton(NoteSign.named[id]!, isOn: !on.isEmpty && sheet.has(id, on)) { put(id) } }
         }
     }
 
@@ -807,41 +850,50 @@ struct SheetEditor: View {
     /// The switch, and what the app did by itself: each change by itself can be looked at and taken back.
     private var corrected: some View {
         let shown = fixes.items.indices.filter { fixes.items[$0].isDoubt || correctsScans }, now = shown.isEmpty ? nil : shown[min(looked, shown.count - 1)]
-        return HStack(spacing: 10) {
-            Toggle(NoteSign.fixing.name, nil, isOn: Binding { correctsScans } set: { on in
-                let old = sheet
-                remember()
-                (correctsScans, looked) = (on, 0)
-                fixes.set(on, in: &sheet)
-                change(from: old, by: "The app's own corrections \(on ? "on" : "off")")
-                var settings = Settings.load()
-                settings.correctsScans = on
-                settings.save()
-            }).font(.callout).fixedSize()
-            AboutSwitch(text: NoteSign.fixing.text)
+        let row = width < 1100 ? AnyLayout(VStackLayout(alignment: .leading, spacing: 6)) : AnyLayout(HStackLayout(spacing: 10))
+        return row {
+            HStack(spacing: 10) {
+                Toggle(NoteSign.fixing.name, nil, isOn: Binding { correctsScans } set: { on in
+                    let old = sheet
+                    remember()
+                    (correctsScans, looked) = (on, 0)
+                    fixes.set(on, in: &sheet)
+                    change(from: old, by: "The app's own corrections \(on ? "on" : "off")")
+                    var settings = Settings.load()
+                    settings.correctsScans = on
+                    settings.save()
+                }).font(.callout).fixedSize(horizontal: width >= 500, vertical: true)
+                AboutSwitch(text: NoteSign.fixing.text)
+            }
             if let now {
                 let item = fixes.items[now]
-                Text(item.words(in: sheet) + (item.isMade || item.isDoubt ? "" : " Taken back.")).font(.callout).lineLimit(2).minimumScaleFactor(0.7).frame(maxWidth: .infinity, alignment: .leading).accessibilityIdentifier("Change")
-                // A doubt about a whole bar is only a place to look at.
-                if !item.change.notes.isEmpty || item.change.swap != nil {
-                    Button(item.isMade ? "Take back" : item.isDoubt ? "Correct it" : "Make it again") {
-                        let old = sheet
-                        remember()
-                        fixes.toggle(now, in: &sheet)
-                        change(from: old, by: "\(item.isMade ? "Take back" : "Correct it") “\(item.words(in: sheet))”")
-                        look(item.change)
+                let words = Text(item.words(in: sheet) + (item.isMade || item.isDoubt ? "" : " Taken back.")).font(.callout).lineLimit(2).minimumScaleFactor(0.7).accessibilityIdentifier("Change")
+                let buttons = HStack(spacing: 10) {
+                    // A doubt about a whole bar is only a place to look at.
+                    if !item.change.notes.isEmpty || item.change.swap != nil {
+                        Button(item.isMade ? "Take back" : item.isDoubt ? "Correct it" : "Make it again") {
+                            let old = sheet
+                            remember()
+                            fixes.toggle(now, in: &sheet)
+                            change(from: old, by: "\(item.isMade ? "Take back" : "Correct it") “\(item.words(in: sheet))”")
+                            look(item.change)
+                        }
+                        .buttonStyle(.tall).fixedSize()
                     }
-                    .buttonStyle(.tall).fixedSize()
-                }
-                if item.isDoubt, !item.isMade {
-                    Button("It is right") {
-                        remember()
-                        fixes.leave(now)
-                        note("It is right: “\(item.words(in: sheet))”")
+                    if item.isDoubt, !item.isMade {
+                        Button("It is right") {
+                            remember()
+                            fixes.leave(now)
+                            note("It is right: “\(item.words(in: sheet))”")
+                        }
+                        .buttonStyle(.tall).fixedSize()
                     }
-                    .buttonStyle(.tall).fixedSize()
+                    Button { looked = (min(looked, shown.count - 1) + 1) % shown.count; look(fixes.items[shown[looked]].change) } label: { Label("\(min(looked, shown.count - 1) + 1) of \(shown.count)", systemImage: "chevron.right") }.buttonStyle(.tall).fixedSize().accessibilityLabel("Next change")
                 }
-                Button { looked = (min(looked, shown.count - 1) + 1) % shown.count; look(fixes.items[shown[looked]].change) } label: { Label("\(min(looked, shown.count - 1) + 1) of \(shown.count)", systemImage: "chevron.right") }.buttonStyle(.tall).fixedSize().accessibilityLabel("Next change")
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 10) { words.frame(minWidth: 150, idealWidth: 150, maxWidth: .infinity, alignment: .leading); buttons }
+                    VStack(alignment: .leading, spacing: 6) { words; buttons }
+                }
             } else { Text(correctsScans ? "Nothing was plain enough to be changed." : "").font(.callout).foregroundStyle(.secondary).frame(maxWidth: .infinity, alignment: .leading) }
         }
     }
@@ -932,7 +984,7 @@ struct SheetEditor: View {
     private func record() {
         hush()
         let bar = first?.bar ?? 0
-        recorder = Recorder(player, bar: bar, tempo: sheet.tempo, time: sheet.time(at: bar))
+        recorder = Recorder(player, bar: bar, tempo: sheet.tempo, metre: sheet.metres[bar])
     }
 
     private func stopRecording() {
@@ -963,19 +1015,18 @@ final class Recorder {
     private(set) var played: [Sheet.Played] = []
     private var task: Task<Void, Never>?
 
-    init(_ player: Player, bar: Int, tempo: Int, time: Sheet.Time) {
+    init(_ player: Player, bar: Int, tempo: Int, metre: Metre) {
         (self.player, self.bar, tick) = (player, bar, 1 / (8 * Double(tempo)))
-        let first = Settings(), isCompound = Piece.isCompound(time.beats, time.unit), beat = isCompound ? 5760 / time.unit : min(480, 1920 / time.unit)
-        let parts = Ticks.parts(Double(beat) * tick, [isCompound ? 3 : 2], isCompound: isCompound, first), whole = time.ticks, tick = tick, start = SightReader.now + 0.5 + Double(whole) * tick
+        let first = Settings(), beats = Beats(metre), whole = metre.ticks, tick = tick, start = SightReader.now + 0.5 + Double(whole) * tick
         self.start = start
         player.startClicks(1, weak: 0.6, between: Float(first.betweenBeat) / 100)
         task = Task {
-            var next = -whole
+            var next = -metre.lengths.count
             while !Task.isCancelled {
-                while start + Double(next) * tick < SightReader.now + 0.5 {
-                    player.click(at: start + Double(next) * tick, strong: next % whole == 0)
-                    for part in 1..<parts { player.click(at: start + Double(next + part * beat / parts) * tick, strong: false, between: true) }
-                    next += beat
+                while case let beat = beats[next], start + Double(beat.tick) * tick < SightReader.now + 0.5 {
+                    player.click(at: start + Double(beat.tick) * tick, strong: beat.isStrong)
+                    for part in Ticks.places(beat, Double(beat.length) * tick, [], first) { player.click(at: start + Double(part) * tick, strong: false, between: true) }
+                    next += 1
                 }
                 try? await Task.sleep(for: .milliseconds(50))
             }
@@ -1016,7 +1067,7 @@ private struct Facts: View {
                 Section {
                     TextField("Title", text: $sheet.title)
                     TextField("Composer", text: $sheet.composer)
-                    Number("Tempo", nil, usual: nil, $sheet.tempo, 20...300, step: 2) { Piece.tempo($0, sheet.time(at: 0).beats, sheet.time(at: 0).unit) }
+                    Number("Tempo", nil, usual: nil, $sheet.tempo, 20...300, step: 2) { sheet.metres[0].tempo($0) }
                 }
                 Section {
                     if bar > 0 { Toggle("From \(sheet.name(bar..<bar + 1)) on, not from the beginning", nil, isOn: $isHere) }

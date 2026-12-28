@@ -813,6 +813,8 @@ struct Technique: Codable, Equatable {
     var varied = 50
     /// Per cent of its last tempo at which leaps have to be clean in every key before wider ones, or those of more notes, come in.
     var opens = 60
+    /// In so many of its keys an exercise of the automatic mode comes on one day, all as a rule; the others have their turn on the next days.
+    var keysADay = 15
 
     /// The hands one after the other or together is chosen with the hands.
     private var chosenLeaps: [Leap] {
@@ -886,8 +888,8 @@ struct Technique: Codable, Equatable {
         var all: [(level: Double, item: String)] = []
         for group in every {
             let drill = Drill(group)!, open = !chosen || keys.isEmpty ? drill.keys : drill.keys(for: keys)
-            for key in open.sorted(by: { (abs($0.sharps), -$0.sharps) < (abs($1.sharps), -$1.sharps) }) {
-                all.append((drill.source.level + drill.level + 0.35 * Double(abs(key.sharps)), "\(group):\(key.rawValue)"))
+            for key in open.sorted(by: { $0.place < $1.place }) {
+                all.append((drill.source.level + drill.level + 0.35 * key.place, "\(group):\(key.rawValue)"))
             }
         }
         return all.enumerated().sorted { ($0.element.level, $0.offset) < ($1.element.level, $1.offset) }.map(\.element.item)
@@ -896,6 +898,8 @@ struct Technique: Codable, Equatable {
 
 extension Drill.Form {
     var short: String { "\(self)" }
+    /// By that name; to look through all of them for each exercise took most of the time in which the weakest area is found.
+    fileprivate static let named = Dictionary(uniqueKeysWithValues: allCases.map { ($0.short, $0) })
     /// How much harder than the scale it is, and how many notes or chords of it are played in the time of one note of that.
     private var measure: (level: Double, pace: Double) {
         switch self {
@@ -968,7 +972,7 @@ extension Drill {
         let parts = group.split(separator: ":").map(String.init)
         guard parts.count > 1, Material.named[parts[0]] != nil else { return nil }
         material = parts[0]
-        if let form = Form.allCases.first(where: { $0.short == parts[1] }) { self.form = form } else if let own = Self.fingered.first(where: { $0.id == parts[1] }) { (form, given, holder) = (own.form, own.given, own.holder) } else if Pattern.named(parts[1]) != nil { (form, pattern) = (.pattern, parts[1]) } else if let own = Leap(id: parts[1]) { (form, leap) = (.reach, own) } else { return nil }
+        if let form = Form.named[parts[1]] { self.form = form } else if let own = Self.fingered.first(where: { $0.id == parts[1] }) { (form, given, holder) = (own.form, own.given, own.holder) } else if Pattern.named(parts[1]) != nil { (form, pattern) = (.pattern, parts[1]) } else if let own = Leap(id: parts[1]) { (form, leap) = (.reach, own) } else { return nil }
     }
 
     static func split(_ item: String) -> (group: String, key: MusicKey)? {

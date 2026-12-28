@@ -55,6 +55,18 @@ final class ScanInk {
         for i in even.indices { out.values[i] = Float(255 - even[i]) / 255 }
         return out
     }()
+    /// How many points it takes from paper to ink at the steepest edges, the rim of the picture left out: 2 to 3 in a sharp one.
+    private(set) lazy var edge: Double = {
+        var steps = [Int](repeating: 0, count: 256), levels = steps, count = 0
+        for y in height / 10..<height - height / 10 - 1 { for x in width / 10..<width - width / 10 - 1 where x > 0 && y > 0 {
+            let i = y * width + x
+            steps[max(abs(Int(even[i + 1]) - Int(even[i - 1])), abs(Int(even[i + width]) - Int(even[i - width]))) / 2] += 1
+            levels[Int(even[i])] += 1
+            count += 1
+        } }
+        func value(_ all: [Int], _ share: Double) -> Double { var sum = 0; return Double(all.firstIndex { sum += $0; return Double(sum) >= share * Double(count) } ?? 255) }
+        return (255 - value(levels, 0.01)) / max(1, value(steps, 0.995))
+    }()
     /// 1 where there is ink, or a thin line that is only darker than what is around it.
     private(set) lazy var fine: [UInt8] = {
         let mean = Self.box(even.map(Float.init), width, height, max(5, Int(1.2 * space) | 1))
@@ -285,7 +297,11 @@ final class ScanInk {
                 strips.reduce(0) { sum, strip in let y = Int((points[strip]! + line * gap).rounded()); return sum + (max(0, min(height, y - 1))..<max(0, min(height, y + 2))).reduce(0) { max($0, share[strip][$1]) } } / Float(strips.count)
             }
             let gap = stretches.map { $0 * u }.max { a, b in (1...4).reduce(0) { $0 + ink(Double($1), a) } < (1...4).reduce(0) { $0 + ink(Double($1), b) } }!
-            inks.append(Double((0...4).reduce(0) { $0 + ink(Double($1), gap) } / 5))
+            // Between its lines there is paper: a dark table beside the page has lines everywhere.
+            var value: Float = 0
+            for line in 0..<5 { value += ink(Double(line), gap) / 5 }
+            for line in 0..<4 { value -= ink(Double(line) + 0.5, gap) / 4 }
+            inks.append(Double(value))
             let off = ink(-1, gap) > ink(4, gap) + 0.2 ? -gap : ink(5, gap) > ink(0, gap) + 0.2 ? gap : 0, ys = strips.map { points[$0]! + off }
             found.append(Staff(xs: strips.map { Double(centres[$0]) }, ys: ys.indices.map { Self.median(Array(ys[max(0, $0 - 2)..<min(ys.count, $0 + 3)])) }, gap: gap))
         }

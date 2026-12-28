@@ -32,15 +32,17 @@ final class Passage {
     private(set) var tempo: Int
     /// Not while an exercise that comes before it decides: then the place of the number is empty.
     private(set) var hasTempo = true
-    /// What the metronome counts: in an extract quarters, or eighths where the metre does; in 6/8 and the like dotted quarters.
-    var beat: Int { tapping?.pulse ?? (piece.isCompound ? 3 * piece.beat : grade == nil ? min(Piece.quarter, piece.beat) : piece.beat) }
+    /// Where the metronome beats, and its beat; the shortest where they differ.
+    @ObservationIgnored let beats: Beats
+    var beat: Int { beats.shortest }
+    /// So far reaches one mistake: a note as the metre is written in, three where they go in threes, and of an extract no more than a quarter.
+    private let lapse: Int
     /// Of Rhythm and Progressions: how it is played, and what is right.
     struct Tapping {
         /// Any key counts, from this one on for the right hand.
         var split: Int?
         /// Green is at most so many per cent of the time to the next note.
         var share = 100
-        var pulse = Piece.quarter, strong: Set<Int> = []
         /// The app plays it, or the other hand.
         var isHeard = false, isAccompanied = false
         /// Of a progression: what stands above the staves, from which tick on, a second line under it; the notes that the app plays with it, and their name.
@@ -91,6 +93,10 @@ final class Passage {
     @ObservationIgnored private var over: Double?
     /// It was not there yet when the one before was over: that one is judged in the first beats of the wait.
     var comesLate = false
+    /// When it was put where the user looks, because nothing stood ready below the one before: then it comes in from below like a page that scrolls.
+    @ObservationIgnored var cameIn: Double?
+    /// The page shows it for the first time.
+    var comesIn: Bool { cameIn.map { ProcessInfo.processInfo.systemUptime < $0 + 0.5 } ?? false }
     /// Its speed is pushed: what its heading says at a tempo, `more` with it. Where its tempo hangs on the one before, `waits`, that one is judged in the first beat of the wait.
     @ObservationIgnored var told: ((_ tempo: Int, _ more: String?, _ isKnown: Bool) -> (tempo: Int, caption: String, symbols: [(tick: Int, name: String, more: String)]))?
     @ObservationIgnored var waits = false
@@ -187,11 +193,14 @@ final class Passage {
     }
 
     init(_ piece: Piece, _ settings: Settings, grade: Int? = nil, tempo: Int? = nil, hand: Int? = nil, caption: String? = nil, item: String? = nil, extract: (id: String, style: String, level: Double)? = nil, strict: Strict? = nil, accent: Int = 0, shade: Shade? = nil, tapping: Tapping? = nil, heart: Double = 0, isStepwise: Bool = false, isByHand: Bool = false, swing: Double = 0.5) {
-        self.piece = piece
+        (self.piece, beats) = (piece, Beats(piece))
         (self.tapping, self.strict, self.accent, self.shade, self.isStepwise, self.isByHand) = (tapping, strict, accent, shade, isStepwise, isByHand)
         secret = heart > 0 ? piece.secret(heart, hand, rests: settings.judgeRests) : tapping?.secret ?? []
         self.settings = settings
         self.grade = extract == nil ? grade ?? settings.grade : nil
+        let units = tapping == nil || piece.counted.isEmpty ? [(piece.beats, piece.unit)] : piece.counted.map { ($0.metre.beats, $0.metre.unit) }
+        let written = Set(units.map { Piece.isCompound($0, $1) ? 5760 / $1 : tapping == nil && extract != nil ? min(Piece.quarter, 1920 / $1) : 1920 / $1 })
+        lapse = written.count == 1 ? written.first! : Piece.quarter / 2
         id = extract?.id ?? "\(grade ?? settings.grade)-\(piece.exercise)"
         (style, level, self.item) = (extract?.style, extract?.level, item)
         let tempo = tempo ?? settings.tempo
@@ -495,7 +504,7 @@ final class Passage {
         for extra in extras {
             let time = start + extra.after * tick
             let near = missed.indices.map { (index: $0, late: time - missed[$0].on, staff: missed[$0].staff == extra.staff ? 0 : 1) }
-                .filter { $0.late >= -reach && $0.late < settings.mistakeBeats * Double(beat) * tick }.min { (abs($0.late), $0.staff) < (abs($1.late), $1.staff) }
+                .filter { $0.late >= -reach && $0.late < settings.mistakeBeats * Double(lapse) * tick }.min { (abs($0.late), $0.staff) < (abs($1.late), $1.staff) }
             if let near {
                 spoiled[missed[near.index].notes[0]] = extra
                 missed.remove(at: near.index)
@@ -1060,7 +1069,7 @@ final class Passage {
             dues[due].state = .passed
             return pass(key, "played before the break")
         }
-        if let due = dues.firstIndex(where: { $0.key == key && $0.state == .missed && time - $0.on < Double(beat) * tick }) {
+        if let due = dues.firstIndex(where: { $0.key == key && $0.state == .missed && time - $0.on < Double(lapse) * tick }) {
             (dues[due].state, dues[due].came) = (.passed, time - dues[due].on)
             log.notice("far too late \(key) \(Int((time - self.dues[due].on) * 1000)) ms \(self.place(due), privacy: .public)")
             return

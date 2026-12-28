@@ -20,10 +20,14 @@ struct Tune: Decodable {
         let n: [[Int]], c: [Change]
     }
     /// `number`: its place in the tune, from 1 on, where parts that came again are left out (tools/sight-reading/same.py).
-    /// `swing`: from which tick on it is swung, and what, see `Piece.Swing` (tools/sight-reading/swing.py).
+    /// `swing`: from which tick on it is swung, and what, see `Piece.Swing` (tools/sight-reading/swing.py); by the score, or by the style of the standard.
     struct Extract: Decodable { let time: [Int], sharps: Int, bars: [Bar], level: Double, number: Int?, swing: [[Int]]? }
 
     let id: String, title: String, by: String, year: String?, styles: [String], from: String, minor: Bool, extracts: [Extract]
+
+    var isSwung: Bool { extracts.contains { $0.swing?.contains { $0[1] > 0 } == true } }
+    /// Two eighths are a beat of it.
+    var canSwing: Bool { extracts.contains { $0.time[1] < 8 } }
 }
 
 /// All tunes in the app: every file NAME.leads.
@@ -82,11 +86,11 @@ enum LeadWay: String, Codable, CaseIterable, Identifiable {
          "block": "Accompany: root and chord", "guide": "Accompany: root, third and seventh", "spread": "Accompany: rootless, two hands", "stride": "Tune and stride", "walking": "Tune and walking bass", "fills": "Tune with fills"][rawValue]!
     }
     var details: String {
-        ["bass": "the app plays the tune; the left hand the note that each symbol names", "position": "the app plays the tune; the left hand each chord from its root up, 1 3 5 or 1 3 5 7, even if the symbol names another bass note",
+        ["bass": "the left hand plays the note that each symbol names", "position": "the left hand plays each chord from its root up, 1 3 5 or 1 3 5 7, even if the symbol names another bass note",
          "roots": "the left hand plays the note that each symbol names", "left": "the left hand plays each chord in the nearest position, over the bass note that the symbol names", "shell": "root and seventh, or root and third; for G/B the B instead of the root",
-         "rootless": "third, fifth, seventh and ninth; the app plays the bass", "under": "the right hand has two notes of the chord under the tune at each new chord, the left hand the bass",
-         "block": "the app plays the tune; left hand the root, right hand the chord", "guide": "the app plays the tune; left hand the root, right hand third and seventh",
-         "spread": "the app plays the tune and the bass; third and seventh left, ninth and fifth right",
+         "rootless": "third, fifth, seventh and ninth", "under": "the right hand has two notes of the chord under the tune at each new chord, the left hand the bass",
+         "block": "left hand the root, right hand the chord", "guide": "left hand the root, right hand third and seventh",
+         "spread": "third and seventh left, ninth and fifth right",
          "stride": "the left hand has the bass note on the strong beats and the chord on the others", "walking": "the left hand walks from chord to chord, a note on each beat; it is written out", "fills": "where the tune pauses, the right hand fills in with chord notes, written out; the left hand has the chords"][rawValue]!
     }
     /// How much harder than the first one, in steps of the path, and how fast against it.
@@ -102,6 +106,8 @@ struct Leads: Codable, Equatable {
     var order = Technique.Order.fourths
     /// Where none is chosen, all.
     var tunes: Set<String> = [], styles: Set<String> = []
+    /// Tunes that are swung with this user, or even, against their file.
+    var swings: [String: Bool] = [:]
     var byLevel = false
     /// In tenths of the measure of the extracts.
     var levelLow = 0
@@ -112,6 +118,8 @@ struct Leads: Codable, Equatable {
     /// Which accompaniment that was taken from a piece the left hand plays in "Tune and chords".
     var accompaniment: String?
     var listens = false
+    /// The app plays the tune that is accompanied.
+    var tune = true
     /// The app plays the bass where the voicing has none; the octave of a chord has to be right, too; milliseconds that are still green.
     var bass = true
     var exact = false
@@ -125,11 +133,14 @@ struct Leads: Codable, Equatable {
     /// What is new comes with all its notes written down, until it was right once.
     var showsNew = false
 
-    /// "left:3": a way and a signature. The easy ways and few signs first.
+    func isSwung(_ tune: Tune) -> Bool { swings[tune.id] ?? tune.isSwung }
+    mutating func turnSwing(of tune: Tune) { swings[tune.id] = isSwung(tune) == tune.isSwung ? !tune.isSwung : nil }
+
+    /// "left:3": a way and a signature. The easy ways and the keys that occur most first.
     var items: [String] {
         var all: [(level: Double, item: String)] = []
         for way in LeadWay.allCases where !chosen || ways.isEmpty || ways.contains(way) {
-            for sharps in chosen && !keys.isEmpty ? keys.sorted() : Array(-7...7) { all.append((way.level + 0.35 * Double(abs(sharps)) + (sharps < 0 ? 0.01 : 0), "\(way.rawValue):\(sharps)")) }
+            for sharps in chosen && !keys.isEmpty ? keys.sorted() : Array(-7...7) { all.append((way.level + 0.35 * MusicKey(rawValue: sharps + 7).place, "\(way.rawValue):\(sharps)")) }
         }
         return all.sorted { ($0.level, $0.item) < ($1.level, $1.item) }.map(\.item)
     }
@@ -278,16 +289,18 @@ struct LeadExercise {
         return found
     }
 
-    init?(_ tune: Tune, _ number: Int, _ way: LeadWay, sharps: Int, tempo: Int, own accompaniment: Accompaniment? = nil, start: Int = 0) {
+    /// `swings`: whether it is swung, where the user says it.
+    init?(_ tune: Tune, _ number: Int, _ way: LeadWay, sharps: Int, tempo: Int, swings: Bool? = nil, own accompaniment: Accompaniment? = nil, start: Int = 0) {
         let own = tune.extracts[number], time = Sheet.Time(beats: own.time[0], unit: own.time[1]), whole = time.ticks
         (self.tune, self.way, key) = (tune, way, MusicKey(rawValue: sharps + (tune.minor ? 22 : 7)))
         var plain = Sheet()
         (plain.title, plain.composer, plain.tempo, plain.isMinor) = (tune.title, tune.by, tempo, tune.minor)
+        let swing = swings.map { $0 ? [[0, 8]] : [] } ?? own.swing ?? []
         plain.bars = own.bars.enumerated().map { index, bar in
             let events = bar.n.map { n in
                 Sheet.Event(pitches: n[0] < 0 ? [] : [Sheet.Pitch(step: n[0], alter: n[1], isTied: n[6] == 1)], length: Sheet.Length(type: n[2], dots: n[3], actual: n[4], normal: n[5]))
             }
-            return Sheet.Bar(voices: [Sheet.Voice(staff: 0, events: events)], time: index == 0 ? time : nil, sharps: index == 0 ? own.sharps : nil, swing: own.swing?.first { $0[0] == index * whole }?[1])
+            return Sheet.Bar(voices: [Sheet.Voice(staff: 0, events: events)], time: index == 0 ? time : nil, sharps: index == 0 ? own.sharps : nil, swing: swing.first { $0[0] == index * whole }?[1])
         }
         guard var sheet = try? plain.transposed(to: sharps) else {
             log.notice("the tune \(tune.title, privacy: .public) cannot stand in \(sharps) signs")

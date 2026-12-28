@@ -5,7 +5,7 @@ extension Quiz {
     /// The name of such an item, or what is said of it, is the answer: it waits until the answer stands there.
     static func isAnswer(_ item: String) -> Bool {
         guard let kind = kind(item) else { return true }
-        return !kind.isTheory || kind == .clef || kind == .signature && item.contains("tonic")
+        return !kind.isTheory || kind == .clef || kind.isExample || kind == .signature && item.contains("tonic")
     }
 
     /// One to three short sentences for the item, with an example in C, or in G where the question itself is in C. Nothing for a written note and for tunes.
@@ -36,6 +36,21 @@ extension Quiz {
             guard let (clef, step) = place(rest) else { return nil }
             let line = ["first", "second", "third", "fourth", "fifth"][(28 - clef.bottom) / 2], far = step - 28
             return "The \(clef) clef marks middle C, on the \(line) line from below. Each line and each space from there is one letter further: this one is \(far == 0 ? "middle C itself" : "\(abs(far)) \(abs(far) == 1 ? "letter" : "letters") \(far > 0 ? "above" : "below") it")."
+        case .made:
+            guard parts.count == 2 else { return nil }
+            return "Each note once, close together, the lowest one at the bottom." + (numeral("numeral:" + rest, parts[1], isMinor: parts[0] == "minor", besides: key).map { " " + $0 } ?? "")
+        case .leads:
+            guard parts.count == 2 else { return nil }
+            let own = Quiz.parts(parts[1]), goal = own.goal ?? (parts[0] == "minor" ? "i" : "I")
+            return "\(parts[1]) wants to go to \(goal). " + (own.chord.hasPrefix("V") ? "Its third is a half step below the goal and goes up" + (own.chord.hasSuffix("7") ? "; its seventh goes a step down." : ".") : "Its root is a half step below the goal and goes up; the others go down by step.")
+        case .home: return parts.count > 1 ? "The signs at the clef belong to the key of the whole piece. Here it has gone to another one: look which signs stand in the bars, and on which chord it comes to rest."
+            : "The signs at the clef leave two keys. The one is home whose fifth leads to it: look at the last bass note, and in minor for a raised 7."
+        case .ending: return ["perfect": "V, then I, both on their roots, with the tonic in the tune: the strongest ending, a full stop.", "imperfect": "V, then I, but the tune ends on 3 or 5, or a chord is turned: a rest, no full stop.",
+                              "half": "The phrase stops on V, as a question does: an answer follows.", "deceptive": "V leads home, but another chord comes, mostly vi: the music has to go on.", "plagal": "IV, then I, as the Amen of a hymn."][rest]
+        case .foreign: return ["passing": "It fills the way between two notes of the chord, step by step in one direction.", "neighbour": "It goes a step away from a note of the chord and comes back to it.",
+                               "suspension": "It belonged to the chord before, stays while the chord changes, and falls a step.", "appoggiatura": "It comes by a leap, on a strong beat, and leans on the note a step beside it.",
+                               "anticipation": "It belongs to the next chord and is there a moment too early."][rest]
+        case .moved: return "New signs in the bars tell it. A sharp that stays is often the 7 of the new key, a flat its 4. The new key is sure where its V goes to its I."
         case .side, .voices, .melody, .staff, .far, .tune, nil: return nil
         }
     }
@@ -125,15 +140,10 @@ extension Quiz {
             let more = text.hasPrefix("Ger") ? "German sixth: ♭6, 1, ♭3 and ♯4." : text.hasPrefix("Fr") ? "French sixth: ♭6, 1, 2 and ♯4." : "Italian sixth: ♭6, 1 and ♯4."
             return more + " It leads to V: the lowest and the highest note each move out a half step, to 5." + end
         }
-        if let turned = inverted(text), let bass = turned.bass {
-            let figures = text.drop { !$0.isNumber }
-            return "\(turned.text.prefix { $0 != "/" }) with its \([3: "third", 5: "fifth", 7: "seventh"][bass]!) as the lowest note: that is what \(figures) means." + end
-        }
-        let halves = text.split(separator: "/").map(String.init)
-        if halves.count == 2 {
-            let far = numerals.first { $0.text == halves[1] && $0.minor == isMinor }.map { chord($0.text) } ?? chord(halves[1])
-            let goal = far.symbol(in: home)
-            return "The \(halves[0]) of another key, as if \(halves[1]) were home. In \(home.full) \(halves[1]) is \(goal); its \(halves[0]) is \(own.says), \(notes)."
+        let (name, figure, goal) = parts(text)
+        if let bass = chord(text).bass { return "\(name)\(goal.map { " of the key of \($0)" } ?? "") with its \([3: "third", 5: "fifth", 7: "seventh"][bass]!) as the lowest note: that is what \(figure) says." + end }
+        if let goal {
+            return "The \(name) of another key, as if \(goal) were home. In \(home.full) \(goal) is \(chord(goal).symbol(in: home)); its \(name) is \(own.says), \(notes)."
         }
         let numeral = chord(text), usual = (isMinor ? [0, 2, 3, 5, 7, 8, 10] : [0, 2, 4, 5, 7, 9, 11])[numeral.letter], far = numeral.semitones - usual
         return "On the \(ordinal(numeral.letter + 1)) note of the \(isMinor ? "minor" : "major") key\(far == 0 ? "" : ", a half step \(far > 0 ? "higher" : "lower")"): \(shape(numeral.type))." + end

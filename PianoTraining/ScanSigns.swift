@@ -24,6 +24,8 @@ struct ScanSigns {
     private var said: [String] = []
     /// Small notes at which the picture does not show whether they have the stroke.
     private var unclear: [Sheet.Place] = []
+    /// Where something stands that may be a finger: it is not written, only shown.
+    private var doubts: [ScanRepair.Change] = []
 
     struct Column {
         let bar: Int, staff: Int, tick: Int, isGrace: Bool, line: Int
@@ -37,17 +39,28 @@ struct ScanSigns {
     }
 
     /// `said`: what was found, for the log.
-    static func added(to sheet: Sheet, ink: ScanInk, picture: CGImage) -> (sheet: Sheet, said: [String], unclear: [Sheet.Place]) {
+    static func added(to sheet: Sheet, ink: ScanInk, picture: CGImage) -> (sheet: Sheet, said: [String], unclear: [Sheet.Place], doubts: [ScanRepair.Change]) {
         let staves = "\(ink.staves.count) staves, \(ink.staves.count { !$0.clefs.isEmpty }) with a clef, lines \(String(format: "%.1f", ink.space)) points apart\(ink.isPale ? ", pale" : "")"
-        guard var own = ScanSigns(sheet, ink, picture) else { return (sheet, [staves + ": no signs looked for"], []) }
+        let start = clock()
+        defer { trace("cpu signs \(String(format: "%.2f", Double(clock() - start) / Double(CLOCKS_PER_SEC)))") }
+        guard var own = ScanSigns(sheet, ink, picture) else { return (sheet, [staves + ": no signs looked for"], [], []) }
+        trace("cpu columns \(String(format: "%.2f", Double(clock() - start) / Double(CLOCKS_PER_SEC)))")
         own.said.insert(staves + ", \(own.columns.count { $0.isSure }) of \(own.columns.count) heads found again", at: 0)
+        var last = clock()
+        func took(_ part: String) { let now = clock(); trace("cpu \(part) \(String(format: "%.2f", Double(now - last) / Double(CLOCKS_PER_SEC)))"); last = now }
         own.words()
+        took("words")
         own.fingers()
+        took("fingers")
         own.hairpins()
+        took("hairpins")
         own.slurs()
+        took("slurs")
         own.strokes()
+        took("strokes")
         own.ornaments()
-        return (own.sheet, own.said, own.unclear)
+        took("ornaments")
+        return (own.sheet, own.said, own.unclear, own.doubts)
     }
 
     private init?(_ sheet: Sheet, _ ink: ScanInk, _ picture: CGImage) {
@@ -665,7 +678,7 @@ struct ScanSigns {
             for one in own { let part = soft.part(Int((one.x - Double(wide) / 2).rounded()), Int((one.y - Double(size) / 2).rounded()), wide, size); for i in sum.values.indices { sum.values[i] += part.values[i] / Float(own.count) } }
             shapes.append((digit, sum))
         }
-        var unsure = 0
+        var unsure = 0, maybe: Set<Int> = []
         // Where one touches a slur or another figure it is looked for with the page's own shapes.
         for i in columns.indices where !ink.isPale {
             let c = columns[i], staff = index(c), over = min(c.top, top(staff, c.x)), under = max(c.bottom, top(staff, c.x) + 4 * gap(staff))
@@ -684,12 +697,20 @@ struct ScanSigns {
                 for one in best.sorted(by: { $0.like > $1.like }) where !found.contains(where: { abs($0.digit.x - one.x) < 0.8 * u && abs($0.digit.y - one.y) < 0.6 * high }) {
                     guard !boxes.contains(where: { $0.contains(CGPoint(x: one.x, y: one.y)) }), let column = column(of: one, isAlone: false) else { continue }
                     let c = columns[column], off = abs(one.x - c.x) / u, far = min(abs(one.y - min(c.top, top(index(c), c.x))), abs(one.y - max(c.bottom, top(index(c), c.x) + 4 * gap(index(c))))) / u
-                    if (0.4...4.5).contains(far), one.like > (one.digit == 1 ? 0.86 : 0.84) && off <= 0.5 || one.like > (one.digit == 1 ? 0.86 : 0.8) && off <= 0.36 { found.append((one, column)) } else { unsure += 1; Self.trace("unsure \(one.digit) \(one.like) at \(one.x) \(one.y) bar \(columns[column].bar + 1)") }
+                    if (0.4...(one.like > 0.88 ? 6 : 4.5)).contains(far), one.like > (one.digit == 1 ? 0.86 : 0.84) && off <= 0.5 || one.like > (one.digit == 1 ? 0.86 : 0.8) && off <= 0.36 { found.append((one, column)) } else {
+                        unsure += 1
+                        if off <= 0.36, c.heads.allSatisfy({ abs($0 + c.down - one.y) > 1.25 * u }) { maybe.insert(column) }
+                        Self.trace("unsure \(one.digit) \(one.like) at \(one.x) \(one.y) bar \(columns[column].bar + 1)") }
                 }
             }
         }
         for one in found { let c = columns[one.column]; Self.trace("finger \(one.digit.digit) like \(one.digit.like) at \(one.digit.x) \(one.digit.y) for \(c.bar + 1) \(c.staff) \(c.tick) \(c.isGrace ? 1 : 0) note \(c.x) \(c.top) \(c.bottom)") }
-        said.append("\(found.count) fingers, \(unsure) places not sure")
+        maybe.subtract(found.map(\.column))
+        said.append("\(found.count) fingers, \(unsure) places not sure, \(maybe.count) of them likely")
+        // Many of them on one page are something else.
+        if maybe.count <= 12 {
+            doubts = maybe.sorted().enumerated().map { ScanRepair.Change(id: $0, kind: .bar, bars: columns[$1].bar...columns[$1].bar, staff: columns[$1].staff, text: "A finger number in @ is not clear.", notes: []) }
+        }
         for (i, own) in Dictionary(grouping: found, by: \.column) {
             // High figures belong to high notes.
             let c = columns[i], fingers = own.map(\.digit).sorted { $0.y > $1.y }
@@ -824,6 +845,43 @@ struct ScanSigns {
         ScanInk.sign(UInt16(code), space: 60, edge: 0).map { (name, ScanInk.figure($0, 24, 16), Double($0.width) / Double($0.height)) }
     }
 
+    /// What the reader saw and no ink by itself shows touches its note or the staff: the signs are laid over the note, else over those nearby that have none.
+    private mutating func findTouching(_ names: Set<String>, _ found: inout [(name: String, column: Int, x: Double)]) {
+        func isMarked(_ i: Int) -> Bool { columns[i].events.contains { !sheet.bars[columns[i].bar].voices[$0.voice].events[$0.event].marks.isDisjoint(with: names) } }
+        let open = columns.indices.filter { i in isMarked(i) && !found.contains { $0.column == i } }
+        guard !open.isEmpty else { return }
+        let kinds = [("trill-mark", 0xE566), ("mordent", 0xE56D), ("inverted-mordent", 0xE56C), ("inverted-mordent", 0xE56E), ("turn", 0xE567), ("inverted-turn", 0xE568)].flatMap { name, code in
+            [0.9, 1, 1.1].compactMap { size in ScanInk.sign(UInt16(code), space: u * size, edge: 1).map { (name: name, shape: $0.soft(max(0.6, 0.06 * u))) } }
+        }
+        func look(_ i: Int) -> (name: String, like: Double, other: Double) {
+            let c = columns[i], over = min(c.top + c.down, top(index(c), c.x))
+            var likes: [String: Double] = [:]
+            for (name, shape) in kinds {
+                for y in Int(over - 3.4 * u)...Int(over - 0.4 * u) { for x in Int(c.x - 1.2 * u)...Int(c.x + 1.2 * u) { likes[name] = max(likes[name] ?? 0, soft.likeness(of: shape, x - shape.width / 2, y - shape.height / 2)) } }
+            }
+            let order = likes.sorted { $0.value > $1.value }
+            return (order[0].key, order[0].value, order[1].value)
+        }
+        func isClear(_ own: (name: String, like: Double, other: Double)) -> Bool { own.like > 0.62 && own.like - own.other > 0.03 }
+        var taken: Set<Int> = []
+        for j in open {
+            let own = look(j)
+            Self.trace("touching \(own) bar \(columns[j].bar + 1) staff \(columns[j].staff) tick \(columns[j].tick)")
+            if isClear(own) { found.append((own.name, j, columns[j].x)); continue }
+            let near = { [columns, u] (i: Int) in columns[i].line == columns[j].line && !columns[i].isGrace && abs(columns[i].x - columns[j].x) < 14 * u }
+            // One that was found nearby, and to which the reader put nothing, is the one that it meant.
+            var goes = false
+            if let k = found.map(\.column).filter({ near($0) && !isMarked($0) && !taken.contains($0) }).min(by: { abs(columns[$0].x - columns[j].x) < abs(columns[$1].x - columns[j].x) }) {
+                (goes, _) = (true, taken.insert(k))
+            } else if let best = columns.indices.filter({ i in near(i) && !isMarked(i) && !found.contains { $0.column == i } }).map({ ($0, look($0)) }).max(by: { $0.1.like < $1.1.like }), isClear(best.1) {
+                (goes, _) = (true, taken.insert(best.0))
+                found.append((best.1.name, best.0, columns[best.0].x))
+            }
+            guard goes else { continue }
+            for one in columns[j].events { sheet.bars[columns[j].bar].voices[one.voice].events[one.event].marks.subtract(names) }
+        }
+    }
+
     /// Over the notes, and after them for a turn.
     private mutating func ornaments() {
         guard !ink.isPale else { return }
@@ -850,6 +908,7 @@ struct ScanSigns {
             guard !isAfter || best.name.hasSuffix("turn") else { continue }
             found.append((isAfter ? "delayed-" + best.name : best.name, i, x))
         }
+        findTouching(names, &found)
         // The same sign was put to a note of the other hand, or beside it.
         for (name, i, x) in found where name.hasSuffix("turn") {
             for (j, c) in columns.enumerated() where j != i && c.line == columns[i].line && (-3 * u...(name.hasPrefix("delayed") ? 10 : 3) * u).contains(x - c.x) && !found.contains(where: { $0.column == j }) {
@@ -952,8 +1011,14 @@ struct ScanSigns {
         let lines = Set(columns.map(\.line)).sorted()
         guard !lines.isEmpty else { return }
         var count = 0
-        for box in rows() {
-            let read = texts(CGRect(x: (box.minX - 1.5 * u) * scale, y: (box.minY - 0.8 * u) * scale, width: (box.width + 3 * u) * scale, height: (box.height + 1.6 * u) * scale)).sorted { $0.from < $1.from }
+        // The places are read side by side: it is by far the longest part.
+        let places = rows().map { box in CGRect(x: (box.minX - 1.5 * u) * scale, y: (box.minY - 0.8 * u) * scale, width: (box.width + 3 * u) * scale, height: (box.height + 1.6 * u) * scale) }
+        var reads = [[Text]](repeating: [], count: places.count)
+        reads.withUnsafeMutableBufferPointer { out in
+            nonisolated(unsafe) let out = out
+            DispatchQueue.concurrentPerform(iterations: places.count) { [self] in out[$0] = texts(places[$0]).sorted { $0.from < $1.from } }
+        }
+        for read in reads {
             count += 1
             read.forEach { Self.trace("text \($0)") }
             // No letter is a finger, those of the loudness neither.
@@ -1005,20 +1070,28 @@ struct ScanSigns {
 enum ScanTurn {
     /// What there is of staves in one position.
     struct Look: CustomStringConvertible {
-        var staves = 0, clefs = 0, space = 0.0, isPale = false
-        var description: String { staves == 0 ? "no staff seen" : "\(staves) staves seen, \(clefs) with a clef, lines \(String(format: "%.1f", space)) points apart\(isPale ? ", pale: blurred" : "")" }
+        var staves = 0, clefs = 0, space = 0.0, isPale = false, edge = 0.0
+        /// Its edges are soft; pale lines alone are a worn print. A few bars taken from close by have wide edges, too, and so has much that is no music.
+        var isBlurred = false
+        var description: String {
+            (staves == 0 ? "no staff seen" : "\(staves) staves seen, \(clefs) with a clef, lines \(String(format: "%.1f", space)) points apart\(isPale ? ", pale" : "")")
+                + (edge > 0 ? ", edges \(String(format: "%.1f", edge)) points wide" : "") + (isBlurred ? ": blurred" : "")
+        }
     }
 
     /// The quarter turns to the right after which its clefs stand at the left.
     static func needed(_ picture: CGImage) -> (turns: Int, look: Look) {
         func look(_ turns: Int) -> Look {
             guard let own = turned(picture, turns, most: 2000).flatMap(ScanInk.init) else { return Look() }
-            return Look(staves: own.staves.count, clefs: own.staves.count { staff in staff.clefs.contains { $0.x < staff.left + 0.3 * (staff.right - staff.left) } }, space: own.space * max(1, Double(max(picture.width, picture.height)) / 2000), isPale: own.isPale)
+            return Look(staves: own.staves.count, clefs: own.staves.count { staff in staff.clefs.contains { $0.x < staff.left + 0.3 * (staff.right - staff.left) } }, space: own.space * max(1, Double(max(picture.width, picture.height)) / 2000), isPale: own.isPale, edge: turns == 0 ? own.edge : 0, isBlurred: turns == 0 && !own.staves.isEmpty && own.edge > (own.staves.contains { !$0.clefs.isEmpty } ? max(4.3, 0.2 * own.space) : 4.3))
         }
         let own = look(0)
         if own.clefs > 0, 3 * own.clefs >= own.staves { return (0, own) }
         let best = (1...3).map { (turns: $0, seen: look($0)) }.max { ($0.seen.clefs, $0.seen.staves) < ($1.seen.clefs, $1.seen.staves) }!
-        return best.seen.clefs > own.clefs + 1 && 3 * best.seen.clefs >= best.seen.staves ? (best.turns, best.seen) : (0, own)
+        guard best.seen.clefs > own.clefs + 1, 3 * best.seen.clefs >= best.seen.staves else { return (0, own) }
+        var seen = best.seen
+        (seen.edge, seen.isBlurred) = (own.edge, own.isBlurred)
+        return (best.turns, seen)
     }
 
     static func turned(_ picture: CGImage, _ turns: Int, most: Int? = nil) -> CGImage? {

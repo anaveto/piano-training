@@ -1,7 +1,7 @@
 // Progressions: every one with every voicing in every key has notes of its chords, in reach of the hands and near to each other; engraved,
 // and played exactly, each one is right.
 //   swiftc -O -swift-version 5 -I ../Verovio/include -L ../Verovio/macosx -o check-harmony check-harmony.swift(as main.swift) player.swift
-//   ../PianoTraining/{Harmony,Voicing,Quiz,Theory,Harmonising,Solo,Sheet,SheetSigns,Signs,SheetEdit,SheetNotation,TechniqueNotation,Engraver,Passage,Swing,Expression,Bank,Music,Evenness,Push,Kept,Day,Shade,ChordTypes,ChordOrder,Technique,Leaps,TechniqueForms,Rhythm,Lead}.swift; check-harmony PART PARTS
+//   no-passages.swift ../PianoTraining/{Harmony,Voicing,Quiz,Theory,TheoryOrder,KeyOrder,Harmonising,Solo,Sheet,SheetSigns,Signs,SheetEdit,SheetNotation,TechniqueNotation,Engraver,Passage,Swing,Expression,Bank,Music,Evenness,Push,Kept,Day,Shade,ChordTypes,ChordOrder,Technique,Leaps,TechniqueForms,Rhythm,Lead}.swift; check-harmony PART PARTS
 // beside a folder `data`, see Engraver.swift.
 import Foundation
 import os
@@ -101,7 +101,7 @@ if part == 0 {
 
 /// `more`: a further key with the first note from this tick on.
 @MainActor func playedExactly(_ piece: Piece, _ settings: Settings, tensions: [(tick: Int, keys: Set<Int>)] = [], more: (tick: Int, key: Int)? = nil) -> Double {
-    var tapping = Passage.Tapping(share: 100, pulse: 480)
+    var tapping = Passage.Tapping(share: 100)
     tapping.tensions = tensions
     let passage = Passage(piece, settings, tempo: 80, extract: ("check", "", 0), tapping: tapping)
     passage.schedule(start: 100, tick: passage.pace)

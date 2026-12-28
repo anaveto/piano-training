@@ -166,14 +166,14 @@ private struct BarHandle: View {
 
 /// Scrolls the page on while a finger is near its upper or lower edge.
 @MainActor final class PageEdge: NSObject {
-    private var link: CADisplayLink?, finger = CGPoint.zero, place = CGPoint.zero
+    private var link: CADisplayLink?, finger = CGPoint.zero, place = CGPoint.zero, start = CGPoint.zero
     private var moved: ((CGPoint) -> Void)?
     private weak var page: UIScrollView?
 
     /// `finger`: on the screen; `place`: in the page's own measure, which is what `moved` gets as the page goes on.
     func begin(_ finger: CGPoint, at place: CGPoint, in view: UIView? = nil, moved: @escaping (CGPoint) -> Void) {
         end()
-        (self.finger, self.place, self.moved, page) = (finger, place, moved, Self.page(around: view) ?? Self.page(under: finger))
+        (start, self.finger, self.place, self.moved, page) = (finger, finger, place, moved, Self.page(around: view) ?? Self.page(under: finger))
         log.detail("bars: a finger at \(Int(finger.y)) on the screen, \(page.map { "the page there goes from \(Int($0.convert($0.bounds, to: nil).minY)) to \(Int($0.convert($0.bounds, to: nil).maxY)), \(Int($0.contentSize.height)) high" } ?? "no page there that scrolls")")
         link = CADisplayLink(target: self, selector: #selector(step))
         link?.add(to: .main, forMode: .common)
@@ -208,7 +208,8 @@ private struct BarHandle: View {
         guard let page else { return }
         let edge = 70.0, area = page.convert(page.bounds, to: nil).inset(by: page.adjustedContentInset)
         let speed = finger.y < area.minY + edge ? (finger.y - area.minY - edge) / edge : finger.y > area.maxY - edge ? (finger.y - area.maxY + edge) / edge : 0
-        guard speed != 0 else { return }
+        // One that came down there and goes sideways chooses in its line: only on its way to the edge the page moves.
+        guard speed != 0, (finger.y - start.y) * speed > 0, abs(finger.y - start.y) > 12 else { return }
         let old = page.contentOffset.y, top = -page.adjustedContentInset.top
         let new = min(max(old + 14 * max(-1, min(1, speed)), top), max(top, page.contentSize.height + page.adjustedContentInset.bottom - page.bounds.height))
         guard new != old else { return }
