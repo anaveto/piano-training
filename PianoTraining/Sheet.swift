@@ -4,7 +4,7 @@ import Foundation
 /// engraved line by line in any key. Times are ticks, 480 to a quarter.
 struct Sheet: Codable, Equatable {
     /// Who plays a note.
-    enum Instrument: CaseIterable { case piano, singer, drums, bass, violin, cello, flute }
+    enum Instrument: String, CaseIterable, Decodable { case piano, singer, drums, bass, violin, cello, flute }
     /// One key, in seconds; of the drums by its number in General MIDI.
     /// `velocity`: nothing where it is as loud as all that the app plays.
     struct Sounding { let key: Int, on: Double, off: Double; var velocity: Int?, by = Instrument.piano }

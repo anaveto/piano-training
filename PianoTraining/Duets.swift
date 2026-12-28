@@ -23,18 +23,22 @@ struct DuetPiece: Decodable {
     }
     let id: String, title: String, composer: String, kind: String, tempo: Int, bars: Int, changes: [Change], cuts: [Cut], own: [Int], other: [Int], at: Int, size: Int
     var side: String?
-    /// Who the partner is, in a sonata.
+    /// Who the partner is, in a sonata, and where several play with the piano with what each of them is heard, the highest first.
     var by: String?
+    var with: [Sheet.Instrument]?
+    /// Written for those who begin to play with another one: it comes before others that are as near.
+    var begins: Bool?
     /// How long each bar takes in real performances, in hundredths of a second.
     var timing: [[Int]]?
 
     /// The partner is a singer, or sounds as one: a hymn's tune, a violin.
-    var isSung: Bool { ["song", "hymn", "sonata"].contains(kind) }
+    var isSung: Bool { ["song", "hymn", "sonata", "trio"].contains(kind) }
     /// With whose sound the partner is heard.
     var instrument: Sheet.Instrument {
+        if let first = with?.first { return first }
         switch partner { case "the violin": .violin; case "the cello": .cello; case "the flute": .flute; default: isSung ? .singer : .piano }
     }
-    var partner: String { by ?? ["song": "the singer", "hymn": "the congregation", "low": "the upper voices", "sonata": "the violin"][kind] ?? "the other player" }
+    var partner: String { by ?? ["song": "the singer", "hymn": "the congregation", "low": "the upper voices", "sonata": "the violin", "trio": "the ensemble"][kind] ?? "the other player" }
     var name: String { "\(composer): \(title)" + (side.map { " (\($0) part)" } ?? kind == "low" ? " (lower voices)" : "") }
 }
 
@@ -59,25 +63,28 @@ final class Duets {
         }
     }
 
-    /// The user's part, and the partner's.
-    func music(_ number: Int) throws -> (own: Sheet, other: Sheet) {
+    /// The user's part, and the partner's; of several partners the highest, and the others by themselves.
+    func music(_ number: Int) throws -> (own: Sheet, other: Sheet, more: [Sheet]) {
         guard let file = files.last(where: { $0.from <= number }) else { throw CocoaError(.fileNoSuchFile) }
         let piece = pieces[number], from = file.base + piece.at
         guard let root = Node.read(try (Data(file.data[from..<from + piece.size]) as NSData).decompressed(using: .lzma) as Data) else { throw Sheet.Unfit("not a MusicXML file") }
         let parts = root.all("part")
         func sheet(_ numbers: [Int]) throws -> Sheet { try Sheet(Node("score-partwise", ["version": "4.0"], numbers.filter(parts.indices.contains).map { parts[$0] })) }
-        var own = try sheet(piece.own), other = try sheet(piece.other)
+        var own = try sheet(piece.own), others = try piece.with == nil ? [sheet(piece.other)] : piece.other.map { try sheet([$0]) }
         (own.title, own.composer, own.tempo) = (piece.title, piece.composer, piece.tempo)
         // Bars without notes at the end were left out of each by itself.
-        let count = max(own.bars.count, other.bars.count)
+        let count = max(own.bars.count, others.map(\.bars.count).max()!)
         while own.bars.count < count { own.bars.append(Sheet.Bar()) }
-        while other.bars.count < count { other.bars.append(Sheet.Bar()) }
+        for other in others.indices { while others[other].bars.count < count { others[other].bars.append(Sheet.Bar()) } }
         // One of them may write down how long an upbeat is where the other one has a rest for the whole bar.
-        for bar in 0..<count where own.ticks(of: bar) != other.ticks(of: bar) {
-            let ticks = min(own.ticks(of: bar), other.ticks(of: bar))
-            (own.bars[bar].ticks, other.bars[bar].ticks) = (ticks, ticks)
+        for other in others.indices {
+            for bar in 0..<count where own.ticks(of: bar) != others[other].ticks(of: bar) {
+                let ticks = min(own.ticks(of: bar), others[other].ticks(of: bar))
+                own.bars[bar].ticks = ticks
+                for other in others.indices { others[other].bars[bar].ticks = ticks }
+            }
         }
-        return (own.fitted, other.fitted)
+        return (own.fitted, others[0].fitted, others.dropFirst().map(\.fitted))
     }
 
     /// Each bar against the middle one of the nine around it.
@@ -95,7 +102,7 @@ final class Duets {
         // For a free singer, those that real singers were measured in may be half a level further off.
         for (number, piece) in pieces.enumerated() {
             guard Self.fits(piece, step, stage) else { continue }
-            for cut in piece.cuts where Self.fits(cut, step, stage, turn, piece) { all.append(Choice(piece: number, cut: cut, far: max(0, abs(cut.level - level + (cut.level > level ? 0.2 : 0)) - (step == .free && piece.timing != nil ? 0.5 : 0)))) }
+            for cut in piece.cuts where Self.fits(cut, step, stage, turn, piece) { all.append(Choice(piece: number, cut: cut, far: max(0, abs(cut.level - level + (cut.level > level ? 0.2 : 0)) - (step == .free && piece.timing != nil ? 0.5 : piece.begins == true && [.strict, .goesOn].contains(step) ? 1 : 0)))) }
         }
         guard !all.isEmpty else { return nil }
         // The nearest thirty, or all that are near.
@@ -108,7 +115,7 @@ final class Duets {
 
     private static func fits(_ piece: DuetPiece, _ step: OthersStep, _ stage: Int) -> Bool {
         switch step {
-        case .strict, .goesOn: stage > 1 || piece.kind != "sonata"
+        case .strict, .goesOn: stage > 1 || !["sonata", "trio"].contains(piece.kind)
         case .entries, .trouble: piece.isSung
         case .changes: piece.kind == "song"
         case .free: piece.kind == "song"

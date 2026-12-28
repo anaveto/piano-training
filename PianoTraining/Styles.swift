@@ -87,8 +87,8 @@ struct Style: Identifiable {
                                      "Let Us Break Bread Together", "Come Sunday", "The Preacher", "I Wish I Knew How It Would Feel To Be Free", "Sometimes I Feel Like a Motherless Child", "Were You There When They Crucified My Lord",
                                      "Satan, Your Kingdom Must Come Down", "Joshua Fit the Battle of Jericho", "Life's Railway to Heaven", "Georgia On My Mind"]
     private static let blue: Set = ["Now's The Time", "Fine And Mellow", "Sonnymoon For Two", "Sandu", "Straight No Chaser", "Cheryl", "Bags' Groove", "C Jam Blues", "Blues In The Closet", "Equinox", "Turnaround", "Blues March", "St. Louis Blues", "See See Rider Blues",
-                                    "Trouble in Mind Blues", "I Believe I'll Dust My Broom", "West End Blues", "Tin Roof Blues", "Route 66", "Freddie Freeloader", "Things Ain't What They Used To Be", "Careless Love", "Frankie and Johnny"]
-    private static let souls: Set = ["For Once In My Life", "Try A Little Tenderness", "God Bless The Child", "Since I Fell For You", "On Broadway", "I Wish I Knew How It Would Feel To Be Free", "Georgia On My Mind", "Don't Know Why", "Moondance", "This Masquerade", "Work Song"]
+                                    "Trouble in Mind Blues", "I Believe I'll Dust My Broom", "West End Blues", "Tin Roof Blues", "Route 66", "Freddie Freeloader", "Things Ain't What They Used To Be", "Careless Love", "Frankie and Johnny", "Why Don't You Do Right?"]
+    private static let souls: Set = ["For Once In My Life", "Try A Little Tenderness", "God Bless The Child", "Since I Fell For You", "On Broadway", "I Wish I Knew How It Would Feel To Be Free", "Georgia On My Mind", "Don't Know Why", "Moondance", "This Masquerade", "Work Song", "Prisoner of Love"]
     private static let bossas: Set = ["Triste", "Corcovado", "If You Never Come To Me", "How Insensitive", "O Grande Amor", "Once I Loved", "Dindi", "Chega De Saudade (No More Blues)", "Desafinado", "Agua De Beber", "One Note Samba", "Blue Bossa", "Recado Bossa Nova",
                                       "Recordame", "Ceora", "The Shadow Of Your Smile", "The Dolphin", "Manha De Carnaval (Black Orpheus)", "So Many Stars", "Estate", "Watch What Happens", "Bossa Antigua", "Song For My Father", "Lucky Southern", "The Look Of Love"]
 
@@ -121,7 +121,7 @@ struct Style: Identifiable {
               right: "x-x-x-x-x-x-", left: "1-----1-----", drums: [(36, "x..........."), (38, "......x....."), (42, "x.x.x.x.x.x.")], progressions: ["I*2", "i*2", "I-vi-IV-V", "I-V-vi-IV"], after: "waltz"),
         Style(id: "country", name: "Country: bass and chord in turn", details: "the left hand has the bass note on 1 and the fifth on 3, the right hand the chord on 2 and 4, short", step: .offbeat, kind: .country, level: 3.6, tempo: 87...130, isDry: true,
               right: "....x-......x-..", left: "1---....5---....", drums: [(36, "x.......x......."), (38, "..o.x.o...o.x.o."), (42, "..x...x...x...x.")], progressions: ["I*2", "I-IV-I-V", "I-IV-V-I", "I-V-IV-I"],
-              songs: ["Red River Valley", "Banks of the Ohio", "Wagon Wheels", "The Prisoner's Song", "Life's Railway to Heaven", "Hobo's Meditation", "My Little Lady", "Freight Train", "Oh! Susanna", "Have You Ever Been Lonely?", "Careless Love"], tags: ["Folk, World, & Country"], after: "beats",
+              songs: ["Red River Valley", "Banks of the Ohio", "Wagon Wheels", "The Prisoner's Song", "Life's Railway to Heaven", "Hobo's Meditation", "My Little Lady", "Freight Train", "Oh! Susanna", "Have You Ever Been Lonely?", "Careless Love", "Alabama Jubilee", "The Entertainer", "That's a Plenty"], tags: ["Folk, World, & Country"], after: "beats",
               others: [("....x-......x-x-", "1---....5---...."), ("....x-x-....x-x-", "1---....5---....")]),
         Style(id: "reggae", name: "Reggae: between the beats", details: "the right hand has the chord half a beat after each beat, short; the app plays the bass", step: .offbeat, kind: .reggae, level: 3.9, tempo: 60...100, isDry: true,
               right: "..x-..x-..x-..x-", bass: "1-----..1---5---", drums: [(36, "........x......."), (37, "........x......."), (42, "x.x.x.x.x.x.x.x.")], progressions: ["I*2", "i*2", "I-V-vi-IV", "i-♭VII-♭VI-♭VII", "I-IV-V-I"], tags: ["Reggae", "Rock", "Pop"], after: "eighths"),
@@ -129,7 +129,7 @@ struct Style: Identifiable {
               right: "..x-..x-..x-..x-", left: "1-----..1---5---", drums: [(36, "........x......."), (37, "........x......."), (42, "x.x.x.x.x.x.x.x.")], progressions: ["I*2", "i*2", "I-V-vi-IV", "i-♭VII-♭VI-♭VII"], tags: ["Reggae", "Rock", "Pop"], after: "reggae",
               others: [("..x-..x-..x-..x-", "1-------1-------"), ("..x-..x-..x-..x-", "1---------------"), ("..x-..x-..x-..x-", "........1---5---"), ("..xx..xx..xx..xx", "1-----..1---5---")]),
         Style(id: "swing", name: "Swing: 1 and the and after 2", details: "the right hand has third and seventh on 1 and late after 2, swung; the app walks in the bass", step: .swing, kind: .swing, level: 4.4, tempo: 85...160, isSwung: true, voicing: .guide,
-              right: "x-----x---......", bass: "walk", drums: swing, progressions: ["I*2", "ii7-V7-Imaj7*2", "Imaj7-vi7-ii7-V7", "I7*4-IV7*2-I7*2-V7-IV7-I7-V7"], tags: ["Jazz"], after: "push",
+              right: "x-----x---......", bass: "walk", drums: swing, progressions: ["I*2", "ii7-V7-Imaj7*2", "Imaj7-vi7-ii7-V7", "I7*4-IV7*2-I7*2-V7-IV7-I7-V7"], songs: ["That Old Black Magic"], tags: ["Jazz"], after: "push",
               others: [("......x-......x-", "1---------------"), ("..x-......x-....", "1---------------"), ("x-----x---......", "1-------1-------"), ("......x-......x-", "1-------1-------"), ("x-----x---......", "1-----1---......")]),
         Style(id: "shuffle", name: "Blues shuffle", details: "the left hand has root and fifth, then root and sixth, twice each, in swung eighths; the right hand third and seventh on 2 and 4", step: .swing, kind: .blues, level: 4.7, tempo: 77...128, isSwung: true, voicing: .guide,
               right: "....x---....x---", left: "a-a-b-b-a-a-b-b-", drums: [(36, "x.......x......."), (38, "....x.......x..."), (51, "x.x.x.x.x.x.x.x.")], progressions: ["I7*4-IV7*2-I7*2-V7-IV7-I7-V7", "I7-IV7-I7*2-IV7*2-I7*2-V7-IV7-I7-V7"], songs: blue, tags: ["Blues"], after: "swing",
@@ -336,15 +336,24 @@ extension Style {
 // MARK: Which songs
 
 extension Style {
-    /// The tunes that are played like that: its own songs, where there are enough of them, else also those that are filed under it, else all in its metre.
+    /// Its own song: by the title, or because it is filed under what a band calls the style.
+    private func has(_ tune: Tune) -> Bool { songs.contains(tune.title) || tune.styles.contains(kind.rawValue) }
+
+    /// A score often does not say that it is swung: a song that only swung styles have in their lists is.
+    static func swings(_ tune: Tune) -> Bool? {
+        let own = all.filter { $0.songs.contains(tune.title) }
+        return !tune.isSwung && !own.isEmpty && own.allSatisfy(\.isSwung) ? true : nil
+    }
+
+    /// The tunes that are played like that: its own songs, where there are enough of them, else also those that are filed under one near it, else all in its metre.
     func tunes(_ places: [LeadBook.Place], of book: LeadBook) -> [LeadBook.Place] {
         let fitting = places.filter { place in
             let tune = book.tunes[place.tune]
             return suits(place.extract.map { tune.extracts[$0].time } ?? tune.song!.time)
         }
-        let own = fitting.filter { songs.contains(book.tunes[$0.tune].title) }
+        let own = fitting.filter { has(book.tunes[$0.tune]) }
         if Set(own.map(\.tune)).count >= 5 { return own }
-        let more = own + fitting.filter { !songs.contains(book.tunes[$0.tune].title) && !tags.isDisjoint(with: book.tunes[$0.tune].styles) }
+        let more = own + fitting.filter { !has(book.tunes[$0.tune]) && !tags.isDisjoint(with: book.tunes[$0.tune].styles) }
         return Set(more.map(\.tune)).count >= 5 ? more : fitting
     }
 
@@ -352,7 +361,7 @@ extension Style {
     /// because most of the standards that are not swung are ballads.
     static func drummed(_ tune: Tune, _ time: [Int], isSwung: Bool) -> Style? {
         let all = Style.all.filter { !$0.drums.isEmpty && $0.suits(time) }, own = all.filter { $0.isSwung == isSwung }
-        return own.first { $0.songs.contains(tune.title) } ?? own.first { !$0.tags.isDisjoint(with: tune.styles) } ?? own.first { $0.kind == (isSwung ? .swing : .pop) } ?? all.first
+        return own.first { $0.songs.contains(tune.title) } ?? own.first { $0.has(tune) } ?? own.first { !$0.tags.isDisjoint(with: tune.styles) } ?? own.first { $0.kind == (isSwung ? .swing : .pop) } ?? all.first
     }
 }
 

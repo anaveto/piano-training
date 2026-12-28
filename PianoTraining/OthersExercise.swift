@@ -120,7 +120,7 @@ struct OthersExercise {
 
     // MARK: From a piece
 
-    init?(_ step: OthersStep, _ stage: Int, _ piece: DuetPiece, _ cut: DuetPiece.Cut, _ music: (own: Sheet, other: Sheet), curves: [[Double]], turn: Int, tempo share: Double) {
+    init?(_ step: OthersStep, _ stage: Int, _ piece: DuetPiece, _ cut: DuetPiece.Cut, _ music: (own: Sheet, other: Sheet, more: [Sheet]), curves: [[Double]], turn: Int, tempo share: Double) {
         let count = min(music.own.bars.count, music.other.bars.count), bars = cut.bars.clamped(to: 0..<count)
         guard bars.count > 1 else { return nil }
         // Bars that the partner has before the user comes in stand before the page.
@@ -141,14 +141,14 @@ struct OthersExercise {
         func played(_ sheet: Sheet) -> [(on: Double, off: Double, key: Int)] { sheet.sounding(tempo: 60).map { ((480 * $0.on).rounded() - Double(zero), (480 * $0.off).rounded() - Double(zero), $0.key) } }
         var graces: Set<[Int]> = []
         for bar in bars { for voice in music.own.bars[bar].voices { for (event, start) in zip(voice.events, Sheet.starts(voice.events, bar: music.own.ticks(of: bar))) where event.isGrace { event.pitches.forEach { graces.insert([begins[bar] - zero + max(0, start - 60), $0.key]) } } } }
-        let mine = played(music.own).filter { $0.on >= from && $0.on < total && !graces.contains([Int($0.on), $0.key]) }, theirs = played(music.other).filter { $0.on >= from && $0.on < total }
+        let mine = played(music.own).filter { $0.on >= from && $0.on < total && !graces.contains([Int($0.on), $0.key]) }, voices = ([music.other] + music.more).map { played($0).filter { $0.on >= from && $0.on < total } }, theirs = voices.flatMap { $0 }.sorted { ($0.on, $0.key) < ($1.on, $1.key) }
         func moments(_ all: [(on: Double, off: Double, key: Int)], _ isFree: Bool = false, at shift: Double = 0) -> [Moment] {
             Dictionary(grouping: all) { $0.on }.map { Moment(tick: $0.key + shift, keys: Set($0.value.map(\.key)), page: Int($0.key), isFree: isFree) }.sorted { $0.tick < $1.tick }
         }
         self.moments = moments(mine.filter { $0.on >= 0 })
         // The app's voice reaches up to D♯6: a part that goes higher is played by a violin.
         let by = piece.instrument == .singer && (theirs.map(\.key).max() ?? 0) > 88 ? .violin : piece.instrument
-        notes = theirs.map { Note(key: $0.key, on: $0.on, off: min($0.off, total), by: by) }
+        notes = voices.enumerated().flatMap { index, all in all.map { Note(key: $0.key, on: $0.on, off: min($0.off, total), by: piece.with.map { $0[min(index, $0.count - 1)] } ?? by) } }.sorted { $0.on < $1.on }
         lines = (shown.lowerBound...shown.upperBound).map { (Double(begins[$0] - zero), begins[$0] - zero) }
         /// The user's own part is played by the app where the user counts.
         if alone > 0 { notes += mine.filter { $0.on < 0 }.map { Note(key: $0.key, on: $0.on, off: min($0.off, 0), force: 0.8) } }
@@ -330,7 +330,7 @@ struct OthersExercise {
     /// Chords without their root over the bass and the drums; the app plays the tune.
     /// `swings`: whether it is swung, where the user says it.
     init?(band tune: Tune, extract: Int, stage: Int, tempo: Double, turn: Int, swings: Bool? = nil) {
-        guard let made = LeadExercise(tune, extract, .spread, sharps: tune.extracts[extract].sharps, tempo: Int(tempo), swings: swings) else { return nil }
+        guard let made = LeadExercise(tune, extract, .spread, sharps: tune.extracts[extract].sharps, tempo: Int(tempo), swings: swings ?? Style.swings(tune)) else { return nil }
         let metre = made.sheet.time(at: 0), whole = metre.ticks, count = made.sheet.bars.count, own = Double(whole)
         guard metre.unit == 4, metre.beats >= 3, count >= 4 else { return nil }
         (step, self.stage, title, partner, mark) = (.band, stage, "\(tune.by.isEmpty ? "" : tune.by + ": ")\(tune.title)", "the band", "w:\(tune.id):\(extract)")

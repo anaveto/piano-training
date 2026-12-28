@@ -262,8 +262,8 @@ final class Duettist {
         (countdown, breath, surprise, pressed, isLeading) = (nil, nil, nil, [:], false)
     }
 
-    /// Whether the player says first how it went. In a check-up nobody is asked.
-    var asks: Bool { settings.asksVerdict(.others) && !(settings.autoOthers && course.isPlacing) }
+    /// Whether the player says first how it went, in a check-up as well.
+    var asks: Bool { settings.asksVerdict(.others) }
 
     /// The player says first how it went, also after a round without a mark. A mark is on a bar of the page.
     private func ask(_ run: OthersRun, _ result: OthersRun.Result) {

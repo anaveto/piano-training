@@ -144,6 +144,28 @@ for step in OthersStep.allCases {
 }
 print("slowest to make: \(Int(1000 * slowest)) ms")
 
+// Each partner is heard with its own sound; what is too high for the singer has the violin's.
+let byID = Dictionary(duets.pieces.map { ($0.id, $0) }) { first, _ in first }
+for piece in duets.pieces { if let with = piece.with, with.count != piece.other.count || piece.kind != "trio" { fail("\(piece.id): \(with.count) sounds for \(piece.other.count) partners") } }
+var heard: [Sheet.Instrument: Int] = [:], several = 0
+for (step, made) in all {
+    for own in made {
+        let by = Set(own.notes.map(\.by))
+        for one in by { heard[one, default: 0] += 1 }
+        if step == .band { if !by.contains(.bass) { fail("\(own.mark): a band without a bass") }; continue }
+        guard let piece = byID[String(own.mark.dropFirst(2).prefix(upTo: own.mark.dropFirst(2).lastIndex(of: ":")!))] else { fail("\(own.mark): of no piece"); continue }
+        let known: Set<Sheet.Instrument> = piece.with.map(Set.init) ?? (piece.instrument == .singer ? [.singer, .violin] : [piece.instrument])
+        if !by.isSubset(of: known) { fail("\(own.mark): \(by.map(\.rawValue)) in place of \(known.map(\.rawValue))") }
+        if by.count > 1, piece.with != nil { several += 1 }
+    }
+}
+print("sounds: \(heard.sorted { $0.value > $1.value }.map { "\($0.key.rawValue) \($0.value)" }.joined(separator: ", ")); several partners at once in \(several)")
+let waits = duets.pieces.reduce(into: [Int: Int]()) { for cut in $1.cuts where cut.kind == "wait" { $0[min(16, cut.count), default: 0] += 1 } }
+ok(duets.pieces.contains { $0.kind == "trio" } && waits.filter { $0.key >= 4 }.values.reduce(0, +) >= 100, "long rests to count: \(waits.sorted { $0.key < $1.key }.map { "\($0.key) bars \($0.value)" }.joined(separator: ", "))")
+// Who begins has the duets that were written for that.
+let firsts = (0..<20).compactMap { duets.choose(.strict, 1, level: 1.5, turn: $0, isSeen: { _ in false }) }
+ok(2 * firsts.count(where: { duets.pieces[$0.piece].begins == true }) > firsts.count, "the first steps have duets for beginners \(firsts.count(where: { duets.pieces[$0.piece].begins == true })) of \(firsts.count) times")
+
 // The band's drums, with each tune that it can play: those of its style, on each beat, silent at a stop, early with a chord that is early, and heard where the bars change hands.
 var grooves: [String: Int] = [:], bands = 0, swinging = 0, even = 0
 for tune in book.tunes {
@@ -153,6 +175,9 @@ for tune in book.tunes {
         guard let own = OthersExercise(band: tune, extract: extract, stage: stage, tempo: 90, turn: bands) else { continue }
         bands += 1
         if stage == 1 { plain = own; grooves[own.groove, default: 0] += 1 }
+        // A song that only swung styles have in their lists is swung, and has the drums of one of them, also where its score does not say so.
+        let lists = Style.all.filter { $0.songs.contains(tune.title) }
+        if stage == 1, !lists.isEmpty, lists.allSatisfy(\.isSwung), !own.isSwung || !lists.contains(where: { $0.id == own.groove }) { fail("drums \(own.mark): \(own.groove), not one of \(lists.map(\.id))") }
         let what = "drums \(stage) \(own.mark) \(own.groove)", ticks = Set(own.strokes.map(\.tick)), end = Int(own.total), bars = Array(stride(from: 0, to: end, by: 1920))
         let stops = own.words.filter { $0.text == "stop" }.map(\.tick), turns = own.solos.flatMap { [Int($0.lowerBound), Int($0.upperBound)] }.filter { $0 < end }
         func has(_ key: Int, _ tick: Int) -> Bool { own.strokes.contains { $0.key == key && $0.tick == tick } }
@@ -264,6 +289,32 @@ if let engraver = Engraver(fonts: URL(fileURLWithPath: "data")) {
     }
     print("pages: \(drawn) with the partner's staff, \(alone) that have none, \(broken.values.reduce(0, +)) only without it: \(broken)")
     ok(broken.values.reduce(0, +) * 20 <= max(1, drawn), "nineteen of twenty pages have the partner's staff")
+
+    // A bar with 96 small notes in one of the parts goes over several lines, and each note of both parts stands there once, at its time.
+    func music(_ small: Bool, _ staves: Int, key step: Int) -> Sheet {
+        var out = Sheet()
+        for bar in 0..<3 {
+            let isFull = small && bar == 1, length = isFull ? Sheet.Length(type: 64, dots: 0, actual: 3, normal: 2) : Sheet.Length(type: 4, dots: 0, actual: 1, normal: 1)
+            out.bars.append(Sheet.Bar(voices: (0..<staves).map { staff in
+                let isMany = isFull && staff == 0, quarter = Sheet.Length(type: 4, dots: 0, actual: 1, normal: 1)
+                return Sheet.Voice(staff: staff, events: (0..<(isMany ? 96 : 4)).map { Sheet.Event(pitches: [Sheet.Pitch(step: (staff == 0 ? step : step - 14) + $0 % 5)], length: isMany ? length : quarter) })
+            }, time: bar == 0 ? Sheet.Time() : nil, sharps: bar == 0 ? 0 : nil))
+        }
+        return out
+    }
+    for (own, theirs, what) in [(music(false, 2, key: 35), music(true, 1, key: 37), "the partner's part"), (music(true, 2, key: 35), music(false, 1, key: 37), "the player's part")] {
+        do {
+            let page = try own.engraved(engraver, above: theirs), rows = page.lines.filter { $0 == 1..<2 }.count
+            var there: [String: Int] = [:], late = 0
+            for (spot, note) in zip(page.spots, page.piece.notes) where spot.pitch != nil {
+                there["\(spot.bar) \(spot.voice) \(spot.event)", default: 0] += 1
+                let voices = (spot.voice >= 100 ? theirs : own).bars[spot.bar].voices
+                if note.start != 1920 * spot.bar + Sheet.starts(voices[spot.voice % 100].events, bar: 1920)[spot.event] { late += 1 }
+            }
+            let wanted = [own, theirs].flatMap(\.bars).flatMap(\.voices).reduce(0) { $0 + $1.events.count }
+            ok(rows > 1 && there.count == wanted && there.values.allSatisfy { $0 == 1 } && late == 0 && page.unread.isEmpty, "a bar with 96 notes in \(what) goes over \(rows) lines; \(there.count) of \(wanted) notes there, \(late) at another time")
+        } catch { fail("a bar with 96 notes in \(what): \(error)") }
+    }
 }
 if let place = CommandLine.arguments.dropFirst().first {
     // To look at: the first lines of a page of each step.

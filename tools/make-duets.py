@@ -3,7 +3,9 @@
 [--duets FOLDER duets.json] [--timing SWD_FOLDER]
 
 LIEDER: a copy of https://github.com/OpenScore/Lieder (CC0). PARTS_FOLDER: hymns and chorales, two voices on each staff.
-duets.json: the scores for four hands, or for one instrument and piano, as {file: {"title", "composer", "source", "licence", "kind": "duet" or "sonata", "tempo", "partner": "the violin"}}.
+duets.json: the scores with a piano, as {file: {"title", "composer", "source", "licence", "kind", "tempo", "partner": "the violin"}}; a file is looked for in FOLDER, or where its whole path says.
+"kind": "duet" for four hands, "sonata" for one instrument and piano, "song" for a voice and piano, "trio" for a piano with two to four others. "id": where the piece has one of its own;
+"begins": true where it was written for those who begin to play with another one. "known": it goes in only where some of it is no harder than this level.
 SWD_FOLDER: ann_audio_measure of the Schubert Winterreise Dataset (https://zenodo.org/records/10839767, CC BY 3.0): when each bar begins in nine recordings.
 OUT.duets: "DUE1", the length of the list, the list as JSON, then the parts of each score as MusicXML, packed with LZMA (xz) for iOS's own unpacker.
 
@@ -184,7 +186,7 @@ def cuts(own, other, count, marks, level, whole):
     silent = 0
     for i in range(count):
         if own.sounds(i):
-            if silent and silent <= 8 and all(other.sounds(k) for k in range(i - silent, i)) and i + 2 <= count: add("wait", i - silent, min(count, i + 4), silent)
+            if silent and silent <= 16 and all(other.sounds(k) for k in range(i - silent, i)) and i + 2 <= count: add("wait", i - silent, min(count, i + 4), silent)
             silent = 0
         else: silent += 1
     last = -9
@@ -253,6 +255,17 @@ def tempo(own, other):
     text = " ".join(w[2] for p in (own, other) for w in p.words if w[0] == 0)
     said = next((t for pattern, t in TEMPI if re.search(pattern, text)), None)
     return round(min(240, max(30, own.tempo or other.tempo or said or 80)))
+
+def sound(root, part):
+    """With which of the app's sounds a part is heard: by its program in General MIDI, else by its name."""
+    head = next((p for p in root.iter("score-part") if p.get("id") == part.get("id")), None)
+    if head is None: return "piano"
+    program = next((int(e.text) for e in head.iter("midi-program") if (e.text or "").isdigit()), 0); name = " ".join(e.text or "" for t in ("part-name", "instrument-name") for e in head.iter(t)).lower()
+    if any(s in name for s in ("voice", "sopran", "alto ", "tenor", "bariton", "vocal", "sing", "chant", "canto", "gesang")) and "sax" not in name or program in (53, 54, 55): return "singer"
+    if 33 <= program <= 40 or program == 44 or "contrabass" in name or "double bass" in name: return "bass"
+    if program in (42, 43, 58, 59, 61, 67, 68, 71) or any(s in name for s in ("cello", "viola", "bassoon", "horn")): return "cello"
+    if 73 <= program <= 80 or "flute" in name or "recorder" in name: return "flute"
+    return "violin" if program in (41, 49, 50, 57, 65, 66, 69, 70, 72) or any(s in name for s in ("violin", "clarinet", "oboe", "trumpet")) else "piano"
 
 def entry(row, mine, theirs, model, levels=None, shift=0, whole=True, kind=None, **more):
     a, b = Part(mine), Part(theirs)
@@ -323,21 +336,25 @@ def main():
     if a.duets:
         for name, row in json.load(open(a.duets[1])).items():
             root = opened(pathlib.Path(a.duets[0]) / name); parts = root.findall("part"); staves = [max([int(s.text) for s in q.iter("staves")] or [1]) for q in parts]
-            row["id"] = "pdmx_" + name.split(".")[0][-12:]
+            row["id"] = row.get("id") or "pdmx_" + pathlib.Path(name).name.split(".")[0][-12:]; row.setdefault("composer", "")
             if row["kind"] == "duet":
                 sides = [[0], [1]] if staves == [2, 2] else [[0, 1], [2, 3]] if staves == [1, 1, 1, 1] else None
                 if not sides: left["duet of another shape"] += 1; print("shape", row["title"], staves); continue
                 found = [entry(dict(row, id=row["id"] + s), [parts[i] for i in x], [parts[i] for i in y], model, whole=True, kind="duet", own=x, other=y, side=s[1:]) for s, x, y in (("/upper", sides[0], sides[1]), ("/lower", sides[1], sides[0]))]
             else:
-                if sorted(staves) != [1, 2]: left["sonata of another shape"] += 1; print("shape", row["title"], staves); continue
-                x, y = staves.index(2), staves.index(1)
-                found = [entry(row, [parts[x]], [parts[y]], model, kind="sonata", own=[x], other=[y])]
-            found = [e for e in found if e]
+                # The partners from the highest down.
+                if sorted(staves) != [1, 2] and not (row["kind"] == "trio" and staves.count(2) == 1 and 3 <= len(staves) <= 5 and max(staves) == 2): left[row["kind"] + " of another shape"] += 1; print("shape", row["title"], staves); continue
+                def height(i): keys = [n[1] for b in Part([parts[i]]).bars for n in b["notes"]]; return -sum(keys) / max(1, len(keys))
+                x = staves.index(2); y = sorted((i for i in range(len(staves)) if i != x), key=height)
+                found = [entry(row, [parts[x]], [parts[i] for i in y], model, kind=row["kind"], own=[x], other=y)]
+                if found[0] and row["kind"] == "trio": found[0]["with"] = [sound(root, parts[i]) for i in y]
+            found = [e for e in found if e and ("known" not in row or min(c[3] for c in e["cuts"]) <= 10 * row["known"])]
             if not found: left["duet with no place for a step"] += 1; continue
             files.append(score([lean(q, f"P{i + 1}") for i, q in enumerate(parts)]))
             for e in found:
                 e["file"] = len(files) - 1; e["tempo"] = row.get("tempo") or e["tempo"]; entries.append(e)
                 if row.get("partner"): e["by"] = row["partner"]
+                if row.get("begins"): e["begins"] = True
     for row, e in ((None, e) for e in entries): e["cuts"] = [c for c in e["cuts"] if c[3] <= 10 * a.most or "timing" in e]
     entries = [e for e in entries if e["cuts"]]; used = sorted({e["file"] for e in entries}); place = {f: i for i, f in enumerate(used)}; files = [files[f] for f in used]
     at = 0; where = []

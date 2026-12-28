@@ -27,6 +27,8 @@ final class Player {
     /// The metronome.
     @ObservationIgnored private var clicker = AVAudioPlayerNode()
     @ObservationIgnored private var clicks = false
+    /// Who plays with the piano now, beside the drums.
+    @ObservationIgnored private var second: Sheet.Instrument?
     /// How loud the clicks are: the first of a bar, the others, those between.
     @ObservationIgnored private var forces: [UInt8] = [100, 80, 40]
     @ObservationIgnored private var playsKeys = false
@@ -223,10 +225,12 @@ final class Player {
         // So do the drums from its drum sounds, on the channel of the metronome.
         let drumsThere = clicksOnKeyboard && midi.kawai.state == .signedIn
         func isThere(_ instrument: Sheet.Instrument) -> Bool { onKeyboard && (instrument == .piano || (instrument == .drums ? drumsThere : midi.kawai.sings(Self.second(instrument)))) }
+        // It has one second sound at a time: where several play with the piano, they all have that.
+        let shared = second.flatMap { isThere($0) ? $0 : nil }
         // The same key again needs a moment between; that of another instrument is another one.
         var next: [Sheet.Instrument: [Int: Double]] = [:]
         let notes = notes.sorted { $0.on > $1.on }.map { note in
-            let by = isThere(note.by) ? note.by : onKeyboard && note.by == .bass ? .piano : own(note.by)
+            let by = isThere(note.by) ? note.by : onKeyboard && note.by == .bass ? .piano : note.by == .drums ? .drums : shared ?? own(note.by)
             defer { next[by, default: [:]][note.key] = note.on }
             return Sheet.Sounding(key: note.key, on: note.on, off: max(note.on + 0.03, min(note.off, (next[by]?[note.key] ?? .infinity) - 0.04)), velocity: note.velocity, by: by)
         }
@@ -292,7 +296,7 @@ final class Player {
     /// `with`: who plays with the piano, beside the drums.
     func startClicks(_ settings: Settings, with second: Sheet.Instrument? = nil) {
         let level = Float(settings.clickLevel) / 100, weak = Float(settings.weakBeat) / 100, between = Float(settings.betweenBeat) / 100
-        clicks = true
+        (clicks, self.second) = (true, second)
         loadTicks([1, weak, weak * between])
         forces = [level, level * weak, level * weak * between].map { UInt8(min(127, max(1, 100 * $0.squareRoot()))) }
         if onKeyboard, clicksOnKeyboard || second != nil { midi.kawai.begin(voice: second.flatMap(Self.second)) }

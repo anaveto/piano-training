@@ -58,7 +58,7 @@ Eight bars of a tune with chord symbols, or a whole tune, in every key and in ti
 - The notes of the chords appear when they are played.
 - Jazz standards that are known as swing are counted and judged as swing, also where their score does not say so. In the list of tunes "Swing" can be turned on or off for each.
 - 24 rhythms to accompany a song with, from chords on 1 and 3 to the montuno of salsa: see [Styles](#styles).
-- A whole song can come as a number chart: `1 5 6- 4`, four bars to a line, in any key. The key is said only before the start.
+- A whole song can come as a number chart: `1 5 6- 4`, four bars to a line. The key is said only before the start. Who begins has one key; later each song has a key of its own, the frequent ones first.
 - Tempo and difficulty follow what is right.
 
 ### Transposing at sight
@@ -167,7 +167,7 @@ How to accompany a song in the way of its style. Each one comes on a single chor
 | 7 | gospel, slow and fast; soul; funk |
 | 8 | bossa nova; samba; montuno over the clave |
 | 9 | one song, three styles: the app names a style and plays two bars of drums, and nothing is written |
-| 10 | a whole song in a style of the player's choice, and in another one from the middle on |
+| 10 | a whole song in a style of the player's choice, and in another one for the part whose tune comes back, as a chorus does; a song without such a part changes in the middle |
 
 - The app plays the drums, and the bass where the left hand has none.
 - The first bars are written out. After that the page shows only the symbols.
@@ -268,12 +268,13 @@ The app sings or plays one part, and the player plays the piano part. The partne
 - **Balance:** the singer gets softer and louder, and the player stays a little softer.
 - **You lead:** the player sets the tempo, slows down and holds. The app follows, though not all the way.
 - **Leading in turns:** the player leads one phrase and follows in the next.
-- **With a band:** bass and drums play with the player, over the tunes of Lead sheets: chords without their root, then chords that come early and stops, then four bars of the player's own in turns with the band. The drums are those of Accompanying: swing where the tune is swung, else those of the tune's style.
+- **With a band:** bass and drums play with the player, over the tunes of Lead sheets: chords without their root, then chords that come early and stops, then four bars of the player's own in turns with the band. The drums are those of Accompanying: swing where the tune is swung, else those of the tune's style. A blues is swung also where its score does not say so.
 - **Things go wrong:** the singer comes in late, skips a bar or goes back. Both find each other again within a bar.
 
 Each of the ten comes in three stages, with less help and a closer limit each time.
 
-- **The music:** songs with their singer, hymns with their tune or without their bass, and pieces for four hands or with a violin, a cello or a flute. The app's voice sings the line of these instruments; what is too high for it, the piano plays.
+- **The music:** songs with their singer, hymns with their tune or without their bass, pieces for four hands or with a violin, a cello or a flute, and pieces in which two to four others play with the piano. The first steps begin with Diabelli's duets on five notes, op. 149.
+- **The sounds:** each partner has its own: singer, violin, cello, flute, bass, drums. On a digital piano that has them, they come from the piano; it has one of them at a time beside the drums, so several partners share one there. What is too high for the singer, the violin plays. The sounds of the iPad stand in a file that this repository does not have (`Band.sf2`, made by `tools/cut-band.py`); without it the singer and the piano take their place.
 - **The sign for a breath:** a circle beside the music fills in the beat before an entry, as a singer breathes in before the first note. It can be switched off.
 - **What counts:** how far apart two notes are that belong together, see [How it judges](how-it-judges.md#playing-with-others). Nobody stops: after a slip the player goes on.
 - **After each try** the page says how far apart the notes were, who was first, and how much was in time. The same music comes up to three times, until it is good.
