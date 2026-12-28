@@ -17,9 +17,11 @@ final class Asker {
     private(set) var isTurned = false
     /// The automatic mode brings it in: its name and its notes stand there, and playing it is no answer yet.
     private(set) var isNew = false
+    /// What is new stands there with its name: by ear once it was tried, in Theory at once.
+    var isNamed: Bool { isNew && (misses > 0 || phase == .shown || course.subject == .theory) }
     private(set) var score = Score()
     private var attempt: Attempt?
-    @ObservationIgnored private var misses = 0
+    private var misses = 0
     /// The question that stood open when it was stopped: it comes once more, and what was counted of it stays.
     @ObservationIgnored private var kept: (question: Question, isNew: Bool, helps: Bool, misses: Int, isCounted: Bool)?
     /// When the keyboard's turn began; nothing once the first answer was given. And when a key came down last.
@@ -70,7 +72,7 @@ final class Asker {
 
     /// What is asked for in the question at hand.
     func guide(_ settings: Settings) -> Guide? {
-        question.flatMap { Guide.of(course.subject, $0.item, settings, .init(isCheckUp: settings[autoQuiz: course.subject] && course.isPlacing, isOpen: isNew || helps || phase == .shown, asked: $0.key)) }
+        question.flatMap { Guide.of(course.subject, $0.item, settings, .init(isCheckUp: settings[autoQuiz: course.subject] && course.isPlacing, isOpen: isNamed || helps || phase == .shown, asked: $0.key)) }
     }
 
     func stop() {
@@ -96,7 +98,10 @@ final class Asker {
             struck = now
             self.down.insert(note)
         } else { self.down.remove(note) }
-        guard phase == .answering, question != nil, attempt != nil else { return }
+        guard phase == .answering, question != nil, attempt != nil else {
+            if down { log.notice("no effect \(note): \(self.course.subject.rawValue, privacy: .public) is \("\(self.phase)", privacy: .public)") }
+            return
+        }
         // A key goes up: the chord was meant as it stood.
         if !down, let pending, pending.verdict == .complete, !pending.rest, attempt?.isNew(note) != false { goOn() }
         guard phase == .answering, attempt != nil else { return }
@@ -148,13 +153,15 @@ final class Asker {
         // The tune is heard with the chords that were found.
         if let tune = question.tune { self.question?.sounds = tune.sounds(found.map(\.notes), tempo: own.tempo) }
         (phase, incorrect, isTurned, done) = (.shown, false, false, question.answer.count)
-        next(playing: own.repeats && !isNew)
+        // Found by ear: it sounds once more with its name.
+        next(playing: isNew ? misses == 0 && course.subject != .theory : own.repeats)
     }
 
     private func wrong(turned: Bool = false) {
         drop()
         guard let question, let attempt else { return }
         if searches {
+            log.notice("quiz \(question.item, privacy: .public) not it: \(attempt.played, privacy: .public), another try")
             let next = attempt.again(down)
             (self.attempt, incorrect, isTurned, done) = (next, next.played.isEmpty, turned, next.done)
             return
@@ -241,10 +248,13 @@ final class Asker {
         var item = ""
         if automatic { item = course.next(not: question?.item) } else {
             if deck.isEmpty { deck = own.list.shuffled() }
-            guard !deck.isEmpty else { return question = nil }
+            guard !deck.isEmpty else {
+                log.notice("no question: nothing is chosen in \(self.course.subject.rawValue, privacy: .public)")
+                return question = nil
+            }
             item = deck.removeLast()
         }
-        guard let kind = Quiz.kind(item) else { return }
+        guard let kind = Quiz.kind(item) else { return log.error("no question: \(item, privacy: .public) is of no kind") }
         var keys = own.keys(for: item, all: automatic && !own.limited)
         if automatic {
             let few = keys.filter { abs($0.sharps) <= course.signs(for: item) }
@@ -263,6 +273,8 @@ final class Asker {
 
     private func put(_ question: Question, isCounted: Bool) async throws {
         log.notice("quiz \(question.item, privacy: .public) asked in \(question.key.name, privacy: .public)\(self.isNew ? " new" : "", privacy: .public)")
+        let isOpen = isNew || helps, given = question.given.map { $0.map(\.key) }, answer = question.answer.map { $0.map(\.key) }
+        log.notice("on the page: \(question.asks ?? "no words", privacy: .public), \(question.signature) signs, notes \(isOpen ? answer : given, privacy: .public)\(isOpen ? ", the answer, as \(self.isNew ? "it is new" : "help")" : "", privacy: .public); the answer is \(answer, privacy: .public)\(isCounted ? ", counted already" : "", privacy: .public)")
         begin()
         if course.subject == .theory { say(question, 0) } else {
             sound()
