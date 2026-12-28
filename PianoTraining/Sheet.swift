@@ -459,7 +459,8 @@ extension Sheet {
                             }
                             // A rest for the whole bar that something follows has a length.
                             if let rest = own.last.rest, own.events[rest].length.type == 0, own.events[rest].gap == nil { own.events[rest].length = Length.filling(Int(own.last.length.rounded())) }
-                            if begin - own.end > 0.5 {
+                            // Less than that is the rounding of a file.
+                            if begin - own.end > 5 {
                                 own.events.append(Event(gap: Int((begin - own.end).rounded())))
                                 own.end = begin
                             }
