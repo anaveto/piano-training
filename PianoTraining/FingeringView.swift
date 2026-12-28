@@ -185,7 +185,7 @@ struct FingerStage: View {
                     Text(showsLoose ? Fingering.looseText : answer.text).multilineTextAlignment(.center).frame(maxWidth: 800).fixedSize(horizontal: false, vertical: true)
                     Buttons {
                         Button((showsLoose ? answer.loose : answer.other) == nil ? "Play it at speed" : "Play both ways") { trainer.compare(loose: showsLoose) }.buttonStyle(.main)
-                        if answer.loose != nil { Button(showsLoose ? "Back" : "Without stretching") { showsLoose.toggle() }.buttonStyle(.tall) }
+                        if answer.loose != nil { Button(showsLoose ? "With stretching" : "Without stretching") { showsLoose.toggle() }.buttonStyle(.tall) }
                         if !trainer.groups.isEmpty { Button("In groups first") { trainer.inGroups() }.buttonStyle(.tall) }
                         Button("Other fingers") { trainer.tell() }.buttonStyle(.tall)
                     }
