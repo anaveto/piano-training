@@ -44,7 +44,7 @@ This page describes version 35 (December 2026). The practice times and results i
 
 **Pieces**
 
-- **Learn a piece.** Your own music, from a MusicXML file, from notes that you enter, or from a photo ([one more step](#build)). You learn a piece step by step, and the bars that go wrong become exercises.
+- **Learn a piece.** Your own music, from a MusicXML file, a photo ([one more step](#build)) or notes that you enter. You learn a piece step by step, and the bars that go wrong become exercises.
 
 | ![Sight reading: a line of music with green and yellow notes and small signs beside the yellow ones, the next lines below, and at the bottom the result, 93% right](docs/pictures/sight-reading.png) | ![Scales and exercises: a scale in G major with green and yellow notes and small arrows, the next scales below, and at the bottom the result, 77% right, with what was uneven](docs/pictures/technique.png) |
 | --- | --- |
@@ -70,7 +70,7 @@ One tap on the home page, and the app leads you through the trainings.
 
 ## Repertoire
 
-The Repertoire page needs files that are not in this repository and cannot be made with it. Without them, learning step by step and printing still work with your own pieces.
+The Repertoire page needs files that are not in this repository and cannot be made with it. Without them, learning step by step and printing work with your own pieces.
 
 - **Find.** 31,000 piano pieces with their level. The app suggests short ones for your weakest areas, or only from your own books.
 - **Learn and print.** 1,600 of them have a score in the app, to practice or print.
