@@ -781,19 +781,18 @@ struct CourseView: View {
             // As many as have room with their names.
             if course.climbs { climbing } else {
                 ViewThatFits(in: .horizontal) {
-                    learning(most)
-                    learning(max(0, most - 1))
+                    learning(most).fixedSize()
+                    if most > 2 { learning(most - 1).fixedSize() }
+                    if most > 1 { learning(1).fixedSize() }
                     learning(min(1, most))
                 }
             }
-            HStack(spacing: 28) {
-                fact("Known", course.standing)
-                fact("Due today", "\(course.due.count)")
-                if !course.climbs, let next = course.upcoming { fact("Next", course.name(next)) }
-                Spacer(minLength: 0)
+            // What comes next goes below where there is no room for it; the name of a piece needs the whole line.
+            let next = course.climbs ? course.newest : course.upcoming.map(course.name)
+            ViewThatFits(in: .horizontal) {
+                if !course.climbs { HStack(spacing: 28) { known; if let next { fact("Next", next) } }.fixedSize() }
+                VStack(alignment: .leading, spacing: 14) { HStack(spacing: 28) { known }; if let next { fact("Next", next) } }
             }
-            // The name of a piece needs the whole line.
-            if course.climbs, let next = course.newest { fact("Next", next) }
         }
         .lineLimit(1).minimumScaleFactor(0.7)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -849,6 +848,11 @@ struct CourseView: View {
             if learning.count > count, count > 0 { Text("and \(learning.count - count) more").foregroundStyle(.secondary) }
             Spacer(minLength: 0)
         }
+    }
+
+    @ViewBuilder private var known: some View {
+        fact("Known", course.standing)
+        fact("Due today", "\(course.due.count)")
     }
 
     private func fact(_ name: String, _ value: String) -> some View {
