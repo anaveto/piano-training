@@ -75,6 +75,8 @@ final class UITests: XCTestCase {
             let button = app.buttons[title].firstMatch
             XCTAssertTrue(button.waitForExistence(timeout: 10), title)
             button.tap()
+            // The page before it has gone, else both are looked at.
+            XCTAssertTrue(app.buttons["Automatic practice"].firstMatch.waitForNonExistence(timeout: 20), "\(title) opens")
             sleep(1)
             try through(title, 4)
             try settings(title, 8)
