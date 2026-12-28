@@ -123,8 +123,11 @@ extension SoloExercise {
 
     // MARK: What is said of it
 
-    /// So long before the first beat a note belongs to it already; after the bars that were played back it is the last of them.
-    var early: Double { modelled > 0 ? min(0.3, max(0.05, (modelled - (line.last { $0.on < modelled }?.on ?? 0)) / 2)) : 0.55 }
+    /// So long before a beat a note belongs to it already: less where the line has a note just before it.
+    func edge(_ beat: Double) -> Double { line.last { $0.on < beat }.map { min(0.3, max(0.05, (beat - $0.on) / 2)) } ?? 0.3 }
+
+    /// The same before the first beat; after the bars that were played back it is the last of them.
+    var early: Double { modelled > 0 ? edge(modelled) : 0.55 }
 
     /// More of the tune's notes than this, and a part is a copy: one slip in ten changes nothing, two notes in ten are a change.
     static let copy = 0.8
@@ -158,7 +161,7 @@ extension SoloExercise {
     /// Of a part of the tune and of what was played there, so much is the same: the note, in any octave, and its beat. Nothing where hardly a note was played.
     func copied(_ played: [Hit], _ part: Range<Double>) -> Double? {
         var left = line.filter { part.contains($0.on) }
-        let own = played.filter { $0.beat >= part.lowerBound - 0.3 && $0.beat < part.upperBound - 0.3 }, all = own.count + left.count
+        let own = played.filter { $0.beat >= part.lowerBound - edge(part.lowerBound) && $0.beat < part.upperBound - edge(part.upperBound) }, all = own.count + left.count
         let same = own.filter { hit in
             guard let index = left.indices.filter({ (left[$0].key - hit.key) % 12 == 0 && abs(left[$0].on - hit.beat) <= 0.35 }).min(by: { abs(left[$0].on - hit.beat) < abs(left[$1].on - hit.beat) }) else { return false }
             left.remove(at: index)
@@ -173,7 +176,7 @@ extension SoloExercise {
         let hits = hits.filter { $0.beat > -early && $0.beat < beats }
         guard !hits.isEmpty else { return Result(fits: [], right: 0, count: 1, text: "nothing was played") }
         // The tune's own notes are never wrong.
-        let fits = zip(hits, judged(own: hits, from: 0).fits).map { isTune($0.key, at: $0.beat) ? 1 : $1 }, free = hits.indices.filter { hits[$0].beat >= half - 0.3 }.map { fits[$0] }
+        let fits = zip(hits, judged(own: hits, from: 0).fits).map { isTune($0.key, at: $0.beat) ? 1 : $1 }, free = hits.indices.filter { hits[$0].beat >= half - edge(half) }.map { fits[$0] }
         // Who comes to rest on the last chord, or in the last bar, has played to the end.
         let end = max(beats - 2 * bar, min(beats - bar, moments.last!.from)), last = hits.map { max($0.beat, $0.end ?? $0.beat) }.max()!
         // Where the tune is silent the player may be.

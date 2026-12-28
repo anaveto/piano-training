@@ -178,14 +178,14 @@ extension SoloExercise {
             return (kept >= 0.6, (end ?? 1) <= Self.copy, [end == nil ? "the end is missing" : end! <= Self.copy ? "another end" : "the end is as it was", kept >= 0.6 ? "the rest is the idea" : "the rest is not the idea"])
         case .place:
             // In each bar its rhythm, and up and down as it goes.
-            let first = line.filter { $0.on < 4 }, bars = Int(round / 4)
+            let first = line.filter { $0.on < 4 }, bars = Int(round / 4), early = edge(4)
             let there = (0..<bars).filter { bar in
-                let own = played.filter { $0.beat >= Double(4 * bar) - 0.3 && $0.beat < Double(4 * bar) + 3.7 }
+                let own = played.filter { $0.beat >= Double(4 * bar) - (bar == 0 ? 0.3 : early) && $0.beat < Double(4 * bar + 4) - early }
                 guard own.count == first.count, zip(own, first).allSatisfy({ abs($0.beat - Double(4 * bar) - $1.on) <= 0.35 }) else { return false }
                 let turns = zip(own, own.dropFirst()).map { ($1.key - $0.key).signum() }, wanted = zip(first, first.dropFirst()).map { ($1.key - $0.key).signum() }
                 return 2 * zip(turns, wanted).filter { $0 == $1 }.count >= wanted.count
             }.count
-            let isKept = 4 * there >= 3 * bars, isNew = played.contains { $0.beat >= 3.7 }
+            let isKept = 4 * there >= 3 * bars, isNew = played.contains { $0.beat >= 4 - early }
             return (isKept, isNew, ["the idea in \(there) of \(bars) bars"])
         }
     }
