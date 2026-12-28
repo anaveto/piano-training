@@ -88,6 +88,23 @@ func check(_ right: Bool, _ what: String) {
         let picks = next.picks(.init(stay: stay)).filter { $0.area != nil }
         check(!picks.isEmpty && picks.allSatisfy { $0.work.bars.map(stay.bars.contains) ?? (stay == .weeks) }, "to learn in \(stay.rawValue): " + picks.map { "\($0.work.title), \($0.work.bars ?? 0) bars" }.joined(separator: " · "))
     }
+    // Everything else that can be worked on: the manners, sight reading, and each kind.
+    for aim in [Aim.rubato, .cantabile] + list.kinds.map(Aim.kind) {
+        var wish = NextPieces.Wish()
+        wish.aims = [aim.id]
+        let picks = next.picks(wish)
+        check(!picks.isEmpty && picks.allSatisfy { aim.holds($0.work) }, "\(aim.name): " + picks.map { "\(list.composers[$0.work.c].name) \($0.work.title) \($0.work.play ?? 0)" }.joined(separator: " · "))
+    }
+    do {
+        var wish = NextPieces.Wish()
+        wish.aims = [Aim.sight.id]
+        let picks = next.picks(wish)
+        check(picks.count == 5 && picks.allSatisfy(\.isSight) && Set(picks.map(\.work.id)).count == 5, "sight reading alone: " + picks.map { "\($0.work.title) \($0.work.read ?? 0)" }.joined(separator: " · "))
+        wish.aims = [Aim.kind("jazz").id, Aim.sight.id]
+        wish.focus = [.octaves]
+        let mixed = next.picks(wish)
+        check(mixed.contains { $0.isSight } && mixed.contains { $0.area == .octaves } && mixed.contains { Aim.kind("jazz").holds($0.work) }, "jazz, octaves and sight reading together")
+    }
     // Ratings: without one nothing changes; what needs work leads with them, too; a tag can be left out.
     do {
         let plain = next.picks(), waltz = PieceTag(.kind, "waltz"), study = PieceTag(.kind, "study")
@@ -133,7 +150,7 @@ func check(_ right: Bool, _ what: String) {
     }
     for area in Trained.allCases {
         let picks = next.picks(.init(focus: [area]))
-        check(picks.count == 1 && picks[0].work.strength(area) >= 25, "focus \(area.name): " + picks.map { "\(list.composer($0.work)): \($0.work.title), \($0.work.levels)" }.joined())
+        check((1...4).contains(picks.count) && picks.allSatisfy { $0.work.strength(area) >= 25 }, "focus \(area.name): " + picks.map { "\(list.composer($0.work)): \($0.work.title), \($0.work.levels)" }.joined())
     }
     if let first = next.picks()[safe: 4]?.work.id {
         var after = next

@@ -26,6 +26,9 @@ extension PieceList {
         return out + [PieceTag(.composer, composer(work))]
     }
 
+    /// The kinds of pieces that the list knows, by name.
+    var kinds: [String] { allTags.filter { $0.group == .kind }.map(\.value) }
+
     /// Every one that can be chosen, but the composers.
     var allTags: [PieceTag] {
         Set(works.flatMap { $0.tags ?? [] }).subtracting(["set", "arrangement", "runs", "octaves", "chords", "arpeggios", "double notes"]).sorted().map { PieceTag(.kind, $0) }
@@ -93,5 +96,42 @@ struct Liking {
     /// The tags of a piece that are liked or disliked, the clearest first.
     func marks(_ work: ListedPiece, _ list: PieceList) -> [(tag: PieceTag, likes: Bool)] {
         list.tags(of: work).compactMap { tag in values[tag].flatMap { abs($0) >= Taste.clear ? (tag, $0) : nil } }.sorted { abs($0.1) > abs($1.1) }.map { ($0.0, $0.1 > 0) }
+    }
+}
+
+/// What Next pieces can be set to beside the areas that are counted in the notes: reading at sight, a manner of playing, a style or a kind of piece.
+enum Aim: Hashable, Identifiable {
+    case sight, rubato, cantabile
+    /// A kind of piece from the list's own words: jazz, blues, waltz, fugue.
+    case kind(String)
+
+    var id: String { switch self { case .sight: "sight"; case .rubato: "rubato"; case .cantabile: "cantabile"; case .kind(let word): "kind:" + word } }
+    init?(id: String) {
+        switch id {
+        case "sight": self = .sight
+        case "rubato": self = .rubato
+        case "cantabile": self = .cantabile
+        default:
+            guard id.hasPrefix("kind:") else { return nil }
+            self = .kind(String(id.dropFirst(5)))
+        }
+    }
+    var name: String { switch self { case .sight: "Sight reading"; case .rubato: "Rubato"; case .cantabile: "Cantabile"; case .kind(let word): word.prefix(1).uppercased() + word.dropFirst() } }
+
+    /// Styles first, then all other kinds.
+    static let styles = ["jazz", "blues", "boogie", "rag", "latin", "tango"]
+
+    /// Rubato and a singing tone stand in no score. They go by the kinds of piece that live from them, and by words of the title.
+    func holds(_ work: ListedPiece) -> Bool {
+        let kinds = Set(work.tags ?? []), title = (work.title + " " + (work.of ?? "")).lowercased()
+        switch self {
+        case .sight: return false
+        case .kind(let word): return kinds.contains(word)
+        case .rubato:
+            guard work.era == .romantic || work.era == .twentieth else { return false }
+            return !kinds.isDisjoint(with: ["nocturne", "mazurka", "ballade", "romance", "impromptu", "intermezzo", "barcarolle", "rhapsody", "fantasy", "waltz"]) || ["rubato", "elegy", "élégie", "elegie", "lyric"].contains(where: title.contains)
+        case .cantabile:
+            return !kinds.isDisjoint(with: ["nocturne", "song", "romance", "barcarolle", "lullaby"]) || ["cantabile", "aria", "arietta", "melody", "melodie", "mélodie", "cantilena", "arioso", "sostenuto", "without words", "ohne worte"].contains(where: title.contains)
+        }
     }
 }
