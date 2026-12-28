@@ -14,7 +14,7 @@
 #                                        testImprovisation, testImitation, testImprovisationSongs, testAutomaticImprovisation, testEvenness, testShading, testTurns, testEarTogether, testSmallerPart, testFreeReading, testMakeExercise, testSideBySide, testSideBySideJazz, testTriads, testLeaps,
 #                                        testWall, testEndsAsked, testEndsPlayed, testFirstSteps, testCountOffSign, testPianoSounds, testDontKnowQuestions, testDontKnowReading, testDontKnowHarmony, testHarmonyMinor, testLeavingOut, testStaves, testDontKnow,
 #                                        testOwnChords, testStudies, testEmptyChoice, testBarsGone, testSigns, testEveryBlock, testFewBars, testFewBarsPieces, testFailedPhotoTechnique,
-#                                        testVerdictSettings, testVerdictReading, testVerdictDrills, testVerdictAnswers, testVerdictPages, testMessages, testPopUp, testMessageBetweenAreas, testKeysAsPedals, testKeysLearnt,
+#                                        testVerdictSettings, testVerdictReading, testVerdictDrills, testVerdictAnswers, testVerdictPages, testVerdictPieces, testVerdictPractice, testMessages, testPopUp, testMessageBetweenAreas, testKeysAsPedals, testKeysLearnt,
 #                                        testFindingMistakes
 #                                  writes TEST.log, TEST.piano.log and TEST.xcresult there
 set -u
