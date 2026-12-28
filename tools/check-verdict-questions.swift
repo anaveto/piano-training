@@ -540,6 +540,15 @@ let ways = ["right, says right", "wrong, says wrong", "right, says wrong", "wron
             UserDefaults.standard.register(defaults: ["checkUp": isCheckUp])
             for subject in [Subject.notes, .chords, .byEar, .theory] { run("\(subject.rawValue), automatic\(isCheckUp ? ", check-up" : "")", subject, settings, ways + ways) }
         }
+        // What is new comes first when the training begins: each way on the first question of all. In Theory it is brought in with its notes, or only met in a passage.
+        for (subject, place, kinds, brings) in [(Subject.notes, "notes", [Quiz.Kind](), true), (.notes, "besides notes", [.interval, .chord], true), (.byEar, "", [], true), (.theory, "", [], true), (.theory, "in a passage", [.made], false)] {
+            var own = settings
+            own.asksNotes = place == "notes"
+            (own[quiz: subject].showNew, own[quiz: subject].limited, own[quiz: subject].kinds) = (brings, !kinds.isEmpty, kinds.isEmpty ? own[quiz: subject].kinds : Set(kinds))
+            let before = shownOnes
+            for way in ways { run("\(subject.rawValue) \(place), the first one", subject, own, [way]) }
+            print("    \(subject.rawValue) \(place): \(shownOnes - before) of \(ways.count) were new")
+        }
     }
     print("goes on by itself after \(glances.map { String(format: "%.2f", $0) }.sorted().first ?? "-") s and more, \(glances.count) times")
     expect(shownOnes > 20, "only \(shownOnes) questions were new")

@@ -1974,7 +1974,7 @@ final class SightReader {
 
     private func reckon() {
         while settled.passages < playing - 1 {
-            let score = isLeft(settled.passages) ? (0, 0) : passages[settled.passages].score
+            let score = isLeft(settled.passages) ? (points: 0, count: 0) : passages[settled.passages].score
             count(settled.passages, in: &tallies)
             settled = (settled.passages + 1, settled.points + score.points, settled.count + score.count)
             record()
