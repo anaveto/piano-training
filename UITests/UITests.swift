@@ -75,6 +75,8 @@ final class UITests: XCTestCase {
             let button = app.buttons[title].firstMatch
             XCTAssertTrue(button.waitForExistence(timeout: 10), title)
             button.tap()
+            // The page before it has gone, else both are looked at.
+            XCTAssertTrue(app.buttons["Automatic practice"].firstMatch.waitForNonExistence(timeout: 20), "\(title) opens")
             sleep(1)
             try through(title, 4)
             try settings(title, 8)
@@ -105,6 +107,16 @@ final class UITests: XCTestCase {
 
     func see(_ text: String, _ seconds: Double = 15, line: UInt = #line) {
         XCTAssertTrue(app.staticTexts[text].waitForExistence(timeout: seconds), "not seen: \(text)", line: line)
+    }
+
+    /// Whether a text stands further down on a long page, whose rows are there only near what it shows; the page goes back as far
+    /// as it came, and no further: at its top a swipe down would close it.
+    func below(_ text: String) -> Bool {
+        sleep(1)
+        var swipes = 0
+        while swipes < 10, !app.staticTexts[text].exists { app.swipeUp(velocity: 400); swipes += 1 }
+        defer { for _ in 0..<swipes { app.swipeDown(velocity: 400) }; sleep(1) }
+        return app.staticTexts[text].exists
     }
 
     func shot(_ name: String) {
@@ -464,8 +476,9 @@ final class UITests: XCTestCase {
         XCTAssertTrue(app.buttons["Start"].waitForExistence(timeout: 5))
         sleep(1)
         XCTAssertTrue(app.buttons["Start"].exists)
-        // The keys of this session: the second line was not played.
+        // The keys of this session: the second line was not played. They stand below the choice of keys.
         app.swipeDown()
+        for _ in 0..<6 where !app.staticTexts["Most errors"].exists { app.swipeUp(velocity: 400) }
         XCTAssertTrue(app.staticTexts["Most errors"].waitForExistence(timeout: 3))
         XCTAssertGreaterThan(wrong().count, 0)
         shot("errors by key")
@@ -1458,7 +1471,7 @@ final class UITests: XCTestCase {
         let reading = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Sight reading: '")).firstMatch
         for _ in 0..<6 where !(reading.exists && reading.isHittable) { app.swipeUp(velocity: 400) }
         reading.tap()
-        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label ==[c] 'Level that you read'")).firstMatch.waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label ==[c] 'Your level to read'")).firstMatch.waitForExistence(timeout: 5))
         shot("levels")
         app.swipeUp(velocity: 400)
         XCTAssertTrue(app.staticTexts["Leaps"].waitForExistence(timeout: 5))
@@ -1510,7 +1523,8 @@ final class UITests: XCTestCase {
         XCTAssertTrue(app.buttons["Pause"].waitForExistence(timeout: 10))
         XCTAssertFalse(again.exists)
 
-        begin(#"{"options":{"hands":0,"accompanied":true,"dynamics":"Off"}}"#, ["upper"])
+        // With the steps of loudness, else these count as settings of an old version, in which loudness counted always.
+        begin(#"{"levels":[22,32,44,56,68,82,96,110],"options":{"hands":0,"accompanied":true,"dynamics":"Off"}}"#, ["upper"])
         step("pedal")
         text("The app plays the", 20)
         sleep(25)
@@ -1695,7 +1709,7 @@ final class UITests: XCTestCase {
     private func scroll(row part: String, line: UInt = #line) {
         let row = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", part)).firstMatch
         func isSeen() -> Bool { row.exists && row.frame.maxY < app.buttons["Start"].frame.minY }
-        for _ in 0..<14 where !isSeen() { app.swipeUp(velocity: 400) }
+        for _ in 0..<26 where !isSeen() { app.swipeUp(velocity: 400) }
         XCTAssertTrue(isSeen(), part, line: line)
     }
 
@@ -2186,6 +2200,7 @@ final class UITests: XCTestCase {
         XCTAssertTrue(app.buttons["Start"].waitForExistence(timeout: 5))
         for _ in 0..<24 where !app.segmentedControls.buttons["Numerals"].isHittable { app.swipeUp(velocity: 500) }
         app.segmentedControls.buttons["Numerals"].tap()
+        for _ in 0..<12 where !app.segmentedControls.buttons["Charleston"].isHittable { app.swipeUp(velocity: 400) }
         app.segmentedControls.buttons["Charleston"].tap()
         step("pedal")
         chords("ii7 V7 Imaj7")
@@ -2427,7 +2442,8 @@ final class UITests: XCTestCase {
         let question = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Check-up, question'")).firstMatch
         XCTAssertTrue(question.waitForExistence(timeout: 10))
         shot("check-up")
-        XCTAssertTrue(app.staticTexts["Known"].waitForExistence(timeout: 100) || !standing("Known: ").isEmpty)
+        // Notes, intervals, chords and more in one check-up.
+        XCTAssertTrue(app.staticTexts["Known"].waitForExistence(timeout: 400) || !standing("Known: ").isEmpty)
         shot("after it")
         print("STANDING \(standing("Known: ")) \(standing("Learning "))")
         XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label MATCHES 'and [0-9]{2,} more'")).firstMatch.exists)
@@ -3254,6 +3270,8 @@ final class UITests: XCTestCase {
         let own = photos.cells.matching(NSPredicate(format: "label CONTAINS 'Piano Training'")).firstMatch
         XCTAssertTrue(own.waitForExistence(timeout: 5))
         own.tap()
+        // The app has to come by itself; the picture shows what stands there instead.
+        if !app.wait(for: .runningForeground, timeout: 30) { shot("the app does not come") }
         whole()
         XCTAssertTrue(app.staticTexts["Reading the notes"].waitForExistence(timeout: 30))
         shot("reading")
@@ -3818,9 +3836,14 @@ final class UITests: XCTestCase {
         hand.fixed("another length", hand.on("Quarter"))
         undo.tap()
         hand.tap(3, "right", 1)
+        // By its height against a note beside it: 30 points are an octave on some pages, and the letter stays.
+        func above() -> Double { hand.height(3, "right", 3, isSeen: false) - hand.height(3, "right", 1, isSeen: false) }
+        let old = above()
         hand.lift(3, "right", 1, 30)
         sleep(1)
-        hand.fixed("a note dragged up", hand.here("Slur C–A").isEmpty && hand.here("Slur").count == 1)
+        let new = above()
+        print("LIFTED \(old) to \(new)")
+        hand.fixed("a note dragged up", new > old + 15 && hand.here("Slur").count == 1)
         undo.tap()
         hand.tap(bar: 24); hand.tap("Double bar line")
         hand.fixed("double bar line", hand.on("Double bar line"))
@@ -4011,7 +4034,7 @@ final class UITests: XCTestCase {
         // On its side: a finger that comes down close to the upper edge and goes sideways chooses in its line, and the page stays.
         XCUIDevice.shared.orientation = .landscapeLeft
         sleep(3)
-        let high = page.frame.minY + 35
+        let high = page.frame.minY + 25
         func isThere(_ number: Int) -> Bool { bar(number).exists && bar(number).frame.minY < high - 8 && bar(number).frame.maxY > high + 8 }
         func pair() -> Int? { page.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Bar '")).allElementsBoundByIndex.compactMap { Int($0.label.dropFirst(4)) }.sorted().first { isThere($0) && isThere($0 + 1) } }
         var own = pair()
@@ -4028,6 +4051,60 @@ final class UITests: XCTestCase {
         expect("at the upper edge and sideways", number...number + 1)
         XCTAssertEqual(bar(number).frame.minY, height, accuracy: 2, "the page stays")
         shot("on its side, at the upper edge")
+        // Along a line to its end, where the finger is further across than the page is high: the page stays.
+        func line(near height: Double) -> [(key: Int, value: CGRect)] {
+            var all: [Int: CGRect] = [:]
+            func walk(_ one: XCUIElementSnapshot) {
+                if one.label.hasPrefix("Bar "), let number = Int(one.label.dropFirst(4)) { all[number] = one.frame }
+                one.children.forEach(walk)
+            }
+            if let now = try? page.snapshot() { walk(now) }
+            guard let own = all.values.min(by: { abs($0.midY - height) < abs($1.midY - height) }) else { return [] }
+            return all.filter { abs($0.value.midY - own.midY) < 3 }.sorted { $0.key < $1.key }
+        }
+        func along(_ what: String, _ line: some Collection<(key: Int, value: CGRect)>, to part: Double) throws {
+            let line = Array(line), first = try XCTUnwrap(line.first), last = try XCTUnwrap(line.last)
+            origin.withOffset(CGVector(dx: first.value.midX, dy: first.value.midY)).press(forDuration: 0.6, thenDragTo: origin.withOffset(CGVector(dx: last.value.midX, dy: last.value.minY + part * last.value.height)), withVelocity: .default, thenHoldForDuration: 2)
+            expect(what, first.key...last.key)
+            XCTAssertEqual(bar(first.key).frame.minY, first.value.minY, accuracy: 2, "the page stays: \(what)")
+            shot("on its side, \(what)")
+        }
+        try along("along a line to its end", line(near: page.frame.midY), to: 0.5)
+        // The handle at the end, back along the line.
+        let row = line(near: page.frame.midY)
+        if row.count > 2, let end = row.last?.value {
+            origin.withOffset(CGVector(dx: end.maxX, dy: end.maxY + 7)).press(forDuration: 0.1, thenDragTo: origin.withOffset(CGVector(dx: row[1].value.midX, dy: row[1].value.midY)), withVelocity: .default, thenHoldForDuration: 1)
+            expect("on its side, the handle at the end", row[0].key...row[1].key)
+            XCTAssertEqual(bar(row[0].key).frame.minY, row[0].value.minY, accuracy: 2, "the page stays under the handle")
+        }
+        // The left hand's staff of the lower line, a little above the edge that scrolls.
+        let staff = 0.78, edgeAbove = min(70, page.frame.height / 10)
+        func low() -> [(key: Int, value: CGRect)] { line(near: page.frame.maxY - 100) }
+        func room() -> Double { low().first.map { page.frame.maxY - $0.value.minY - staff * $0.value.height } ?? 0 }
+        for _ in 0..<10 {
+            let way = edgeAbove + 13 - room()
+            guard abs(way) > 9 else { break }
+            let from = origin.withOffset(CGVector(dx: page.frame.midX, dy: page.frame.midY))
+            // The page follows after the first ten points.
+            from.press(forDuration: 0.01, thenDragTo: from.withOffset(CGVector(dx: 0, dy: -way - (way > 0 ? 10 : -10))), withVelocity: .slow, thenHoldForDuration: 0.3)
+            sleep(1)
+        }
+        print("CHOICE the left hand stands \(room()) above the edge, which scrolls from \(edgeAbove)")
+        XCTAssertEqual(room(), edgeAbove + 13, accuracy: 9, "the lower line stands near the edge")
+        try along("to the left hand of the lower line", low(), to: staff)
+        // Turned the other way; there at the lower edge the page goes on, as upright.
+        XCUIDevice.shared.orientation = .landscapeRight
+        sleep(3)
+        page.swipeDown(velocity: .fast)
+        sleep(2)
+        try along("the other way round, along a line", line(near: page.frame.midY).suffix(2), to: 0.5)
+        let from = try XCTUnwrap(line(near: page.frame.midY).first), lowest = line(near: page.frame.maxY).last?.key ?? 77
+        origin.withOffset(CGVector(dx: from.value.midX, dy: from.value.midY)).press(forDuration: 0.6, thenDragTo: origin.withOffset(CGVector(dx: page.frame.midX, dy: page.frame.maxY - 12)), withVelocity: .default, thenHoldForDuration: 4)
+        sleep(1)
+        let further = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Bars \(from.key) to '")).firstMatch, end = further.exists ? Int(further.label.split(separator: " ").last ?? "") ?? 0 : 0
+        print("CHOICE on its side at the lower edge: \(from.key) to \(end), seen before to \(lowest)")
+        XCTAssertTrue(end > lowest, "the page goes on at the lower edge on its side: \(end)")
+        shot("on its side, gone on at the lower edge")
         XCUIDevice.shared.orientation = .portrait
     }
 
@@ -4479,12 +4556,12 @@ final class UITests: XCTestCase {
         XCTAssertTrue(app.buttons["Settings"].waitForExistence(timeout: 5))
         app.buttons["Settings"].tap()
         XCTAssertTrue(stepper("7 right in a row, Known after").waitForExistence(timeout: 5))
-        XCTAssertTrue(app.staticTexts["At least 2, 4, 8, 16, 32 other questions between. The last one on another day."].exists)
+        XCTAssertTrue(below("At least 2, 4, 8, 16, 32 other questions between. The last one on another day."))
         pages("chords", 2)
         set("7 right in a row, Known after", 0, 5)
         XCTAssertTrue(stepper("2 right in a row, Known after").waitForExistence(timeout: 3))
         flip("The last one on another day")
-        XCTAssertTrue(app.staticTexts["At least 2 other questions between."].waitForExistence(timeout: 3))
+        XCTAssertTrue(below("At least 2 other questions between."))
         shot("chords, own rule")
         step("perfect")
         app.buttons["Done"].tap()
@@ -4560,7 +4637,7 @@ final class UITests: XCTestCase {
         XCTAssertTrue(app.buttons["Settings"].waitForExistence(timeout: 5))
         app.buttons["Settings"].tap()
         sleep(1)
-        for _ in 0..<16 where !app.buttons["Default values"].isHittable { app.swipeUp() }
+        for _ in 0..<40 where !(app.colorWells.firstMatch.exists && app.colorWells.firstMatch.isHittable) { app.swipeUp(velocity: 500) }
         app.colorWells.firstMatch.tap()
         let grid = app.otherElements["Color Spectrum"].firstMatch
         XCTAssertTrue(grid.waitForExistence(timeout: 5))
@@ -4729,11 +4806,14 @@ final class UITests: XCTestCase {
             app.buttons["Home screen and daily targets"].firstMatch.tap()
             XCTAssertTrue(app.switches["Rhythm"].waitForExistence(timeout: 5))
             // One minute is no step of the target: five are, and the days before are made by "STEP history".
-            stepper("10 minutes a day, Chord notation").buttons.element(boundBy: 0).tap()
             stepper("10 minutes a day, Sight reading").buttons.element(boundBy: 0).tap()
             XCTAssertTrue(stepper("5 minutes a day, Sight reading").waitForExistence(timeout: 3))
             stepper("5 minutes a day, Sight reading").buttons.element(boundBy: 0).tap()
             XCTAssertTrue(stepper("no target, Sight reading").waitForExistence(timeout: 3))
+            // Further down: its row is there once the page has been scrolled to it.
+            let target = stepper("10 minutes a day, Chord notation")
+            for _ in 0..<8 where !(target.exists && target.isHittable) { app.swipeUp(velocity: 400) }
+            target.buttons.element(boundBy: 0).tap()
             shot("targets")
             app.navigationBars["Home screen"].buttons.firstMatch.tap()
         }
@@ -5415,10 +5495,10 @@ final class UITests: XCTestCase {
         app.navigationBars.buttons.firstMatch.tap()
         XCTAssertTrue(app.buttons["Start"].waitForExistence(timeout: 5))
         shot("after the session")
+        for _ in 0..<12 where !(stepper("1 in a row").exists && stepper("1 in a row").isHittable) { app.swipeUp(velocity: 400) }
         stepper("1 in a row").buttons.element(boundBy: 1).tap()
         XCTAssertTrue(stepper("2 in a row").waitForExistence(timeout: 3))
-        app.swipeDown()
-        app.swipeDown()
+        for _ in 0..<5 { app.swipeDown(velocity: .fast) }
         XCTAssertEqual(standing("Learning ").map { String($0.suffix(6)) }, ["0 of 4", "0 of 4"])
         shot("after the session, top")
         step("pedal")
@@ -5435,6 +5515,8 @@ final class Corrections {
     private(set) var taps = 0
     private var isLost = false
     private var bar = 1
+    /// Where the last one found stands. A coordinate's `screenPoint` has x and y changed over with the iPad on its side.
+    private var spot = CGPoint.zero
     var state: XCUIElement { app.staticTexts["State"] }
     var undo: XCUIElement { app.buttons["Undo"] }
     private var page: XCUIElement { app.scrollViews.firstMatch }
@@ -5487,7 +5569,7 @@ final class Corrections {
         for turn in 0..<90 {
             let frame = (try? page.snapshot()).flatMap(search)
             if let frame, frame.midY > area.minY + 50, frame.midY < area.maxY - 50 {
-                bar = number
+                (bar, spot) = (number, CGPoint(x: frame.midX, y: frame.midY))
                 return origin.withOffset(CGVector(dx: frame.midX, dy: frame.midY))
             }
             let isDown = frame.map { $0.midY > area.midY } ?? (turn < 45 ? number >= bar : number < bar)
@@ -5521,14 +5603,14 @@ final class Corrections {
     }
     /// The free place in a bar between its two staves, in the middle between the first notes of both hands.
     func tapBeside(_ number: Int) {
-        let right = note(number, "right", 1), below = note(number, "left", 1), above = right.screenPoint
-        app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: above.x, dy: (above.y + below.screenPoint.y) / 2)).tap()
+        _ = (note(number, "right", 1), note(number, "left", 1))
+        app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: spot.x, dy: (height(number, "right", 1, isSeen: false) + spot.y) / 2)).tap()
         taps += 1
         usleep(500_000)
     }
     /// Where a note stands on the screen; `isSeen`: after it was scrolled to.
     func height(_ number: Int, _ hand: String, _ index: Int, isSeen: Bool = true) -> Double {
-        if isSeen { return note(number, hand, index).screenPoint.y }
+        if isSeen { return (note(number, hand, index), spot.y).1 }
         let text = ", bar \(number), \(hand) hand, \(index)"
         func search(_ own: XCUIElementSnapshot) -> Double? { own.label.hasSuffix(text) ? own.frame.midY : own.children.lazy.compactMap { search($0) }.first }
         return (try? page.snapshot()).flatMap(search) ?? -.infinity

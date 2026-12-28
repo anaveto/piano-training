@@ -615,8 +615,10 @@ private struct Reader {
             }
             strokes.append(.init(note: owner, x1: x + w / 2, y1: y, x2: x + w / 2, y2: y + h, width: w))
         case "ellipse":
-            if name != "dots" && kind != "dots" { throw Music.Unfit("ellipse in \(kind)") }
             let r = value("rx")
+            // A dotted bar line: its points stand for the line, whose place is that of a bar line.
+            if kind == "barLine" { strokes.append(.init(note: owner, x1: value("cx"), y1: value("cy") - r, x2: value("cx"), y2: value("cy") + r, width: 2 * r)); break }
+            if name != "dots" && kind != "dots" { throw Music.Unfit("ellipse in \(kind)") }
             glyphs.append(.init(note: owner, code: 0xE1E7 + (r < 30 ? 0x2000 : 0), x: value("cx") - r, y: value("cy")))      // an augmentation dot
         case "text":
             var parts: [Piece.Word.Part] = []
