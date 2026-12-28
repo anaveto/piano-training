@@ -2852,10 +2852,12 @@ final class UITests: XCTestCase {
         XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'The words of your search went to'")).firstMatch.exists)
         app.buttons.matching(identifier: "Add").allElementsBoundByIndex.last!.tap()
         app.buttons["Cancel"].firstMatch.tap()
-        XCTAssertTrue(title("Want to play").waitForExistence(timeout: 5))
+        // The own list stands below the next pieces.
+        scroll(to: title("Want to play"))
         XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'to play about'")).firstMatch.waitForExistence(timeout: 5))
         shot("on the list")
         // Nowhere to be found: it can be added by hand.
+        backUp()
         search.tap()
         search.typeText("xqzwv kjhgf")
         XCTAssertTrue(app.staticTexts["Nothing found, here or online."].waitForExistence(timeout: 40))
