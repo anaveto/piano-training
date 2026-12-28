@@ -56,10 +56,9 @@ struct Rule: Codable, Equatable {
     var start: Int
     /// Per cent of the questions that go to what is known.
     var fresh = 33
-    /// Days until a known item comes back, by how much that grows each time, and the most.
+    /// Days until a known item comes back, and by how much that grows each time, without end.
     var days: Int
     var dayGrowth = 2.0
-    var mostDays = 32
     /// The same after a slow answer, or a miss that does not make it one to be learned.
     var soonDays = 1
 
@@ -404,6 +403,8 @@ struct Settings: Codable, Equatable {
     var practiceOpen = 2
     /// While the days are too short for all areas: one of which nothing is learned comes back every day, one that is no longer weak after so many, a firmer one later.
     var practiceGap = 10
+    /// Per cent of the practice of a day that go to what was learned and comes back, at most.
+    var practiceBack = 15
     var practiceBreak = 30
     /// Seconds that what comes next is announced; minutes without a gain after which a turn ends.
     var practiceCard = 4

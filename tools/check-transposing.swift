@@ -16,7 +16,7 @@ func expect(_ name: String, _ ok: Bool) { if !ok { failed += 1 }; print(ok ? "ok
         let all = own.moves(step, isLimited: false), item = "\(step.kind.rawValue):\(number + 1)"
         let isRight = all.allSatisfy { sharps, by in
             let there = MusicKey(rawValue: sharps + 7).moved(by: by), minor = MusicKey(rawValue: sharps + 22).moved(by: by)
-            return Transposing.place(sharps) <= Double(step.keys) && Transposing.place(there.sharps) <= Double(step.keys) && ((there.sharps - sharps) * 7 - by) % 12 == 0 && minor.sharps == there.sharps && minor.isMinor && (!step.keepsLetters || there.sharps - sharps == 7 * by)
+            return MusicKey.place(signs: sharps) <= Double(step.keys) && MusicKey.place(signs: there.sharps) <= Double(step.keys) && ((there.sharps - sharps) * 7 - by) % 12 == 0 && minor.sharps == there.sharps && minor.isMinor && (!step.keepsLetters || there.sharps - sharps == 7 * by)
         }
         // Every distance, and every written key with so many signs, somewhere.
         let by = Set(all.map(\.by)), signs = Set(all.map(\.sharps))
@@ -77,7 +77,7 @@ func expect(_ name: String, _ ok: Bool) { if !ok { failed += 1 }; print(ok ? "ok
     var odd: [String] = []
     if notes.isEmpty { odd.append("nothing to play") }
     if (own.shift - by) % 12 != 0 { odd.append("moved by \(own.shift), not \(by)") } else if own.shift != by { odd.append("another octave") }
-    if Transposing.place(sharps) > Double(step.keys) || own.target.map({ Transposing.place($0.sharps) > Double(step.keys) }) != false { odd.append("signs \(sharps) to \(own.target?.sharps ?? 99)") }
+    if MusicKey.place(signs: sharps) > Double(step.keys) || own.target.map({ MusicKey.place(signs: $0.sharps) > Double(step.keys) }) != false { odd.append("signs \(sharps) to \(own.target?.sharps ?? 99)") }
     if step.keepsLetters, own.target!.sharps - sharps != 7 * by { odd.append("other letters") }
     if keys.contains(where: { $0 < 21 || $0 > 108 }) { odd.append("off the keyboard") }
     if step.isAlone, step.kind != .five || !step.isMade, staves.count != 1 || own.hand != staves.first && own.piece.notes.contains(where: { $0.key > 0 && $0.staff != staves.first }) { odd.append("not one hand alone") }
