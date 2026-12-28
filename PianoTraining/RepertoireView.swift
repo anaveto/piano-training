@@ -193,7 +193,11 @@ struct RepertoireView: View {
             let data = try Data(contentsOf: url), taken = mine.take(data)
             log.notice("list taken in: \(url.lastPathComponent), \(data.count) bytes, \(taken.count) pieces, unclear \(taken.unclear.map(\.line))\(taken.count > 0 && taken.unclear.isEmpty ? "" : ", kept as " + log.keep(data, url.lastPathComponent))")
             unclear = taken.unclear
-            if taken.unclear.isEmpty { message = taken.count == 0 ? "No piece was found in the file." : "\(taken.count) piece\(taken.count == 1 ? "" : "s") imported." }
+            if taken.unclear.isEmpty, taken.count == 0 { message = "No piece was found in the file." }
+            if taken.count > 0 {
+                Notices.shared.add(.init(id: "imported", text: "\(taken.count) piece\(taken.count == 1 ? "" : "s") imported", icon: "checkmark.circle"))
+                Notices.shared.gap(breakAfter: 0)
+            }
             choose()
         } catch {
             log.error("list not opened: \(error)")
@@ -249,6 +253,7 @@ struct AddButton: View {
 private struct UnclearView: View {
     @Environment(\.dismiss) private var dismiss
     @Binding var lines: [Repertoire.Unclear]
+    @State private var leaves = false
 
     var body: some View {
         NavigationStack {
@@ -269,9 +274,14 @@ private struct UnclearView: View {
             .font(.title3)
             .navigationTitle("Which piece is it?")
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar { Button("Done") { lines = []; dismiss() } }
+            .toolbar {
+                Button("Done") { leaves = true }
+                    .confirmationDialog("Leave out the other \(lines.count == 1 ? "line" : "\(lines.count) lines")?", isPresented: $leaves, titleVisibility: .visible) { Button("Leave out", role: .destructive) { lines = []; dismiss() } }
+            }
         }
         .presentationSizing(.page)
+        // Drawn down, it would lose the lines that are left.
+        .interactiveDismissDisabled()
     }
 
     private func done(_ line: Repertoire.Unclear) { lines.removeAll { $0.id == line.id } }

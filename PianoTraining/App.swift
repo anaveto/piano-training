@@ -104,7 +104,7 @@ struct HomeView: View {
             .toolbar {
                 // What is as it should be needs no more than this.
                 if let keyboard = midi.connected { ToolbarItem(placement: .topBarLeading) { KeyboardRow(keyboard: keyboard).fixedSize() } }
-                ToolbarItemGroup(placement: .topBarTrailing) { AboutButton(nil, settings); SettingsButton(shows: $showsSettings) }
+                ToolbarItemGroup(placement: .topBarTrailing) { SettingsButton(shows: $showsSettings); AboutButton(nil, settings) }
             }
             .sheet(isPresented: $showsSettings, onDismiss: { settings = .load() }) { HomeSettings(courses: courses) }
             .onAppear {
