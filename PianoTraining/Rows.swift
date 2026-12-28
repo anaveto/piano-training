@@ -337,7 +337,7 @@ struct Typed: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
-            TextField(words.name, text: $text)
+            TextField(words.name, text: $text, prompt: Text(words.name).foregroundStyle(.secondary))
             Explanation(about: words.about)
         }
     }

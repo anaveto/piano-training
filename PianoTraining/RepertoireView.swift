@@ -140,7 +140,7 @@ struct RepertoireView: View {
                             }
                             Spacer()
                             if let own = mine[work.id] { Text(own.state.rawValue).font(.body).foregroundStyle(.goodText) } else {
-                                Button("Add", systemImage: "plus.circle") { mine.add(work) }.labelStyle(.iconOnly).buttonStyle(.borderless)
+                                AddButton { mine.add(work) }
                             }
                         }
                     }
@@ -156,7 +156,7 @@ struct RepertoireView: View {
                             Text(list.name(one.c)).font(.body).foregroundStyle(.secondary)
                         }
                         Spacer()
-                        Button("Add", systemImage: "plus.circle") { hand(one.title, list.name(one.c)) }.labelStyle(.iconOnly).buttonStyle(.borderless)
+                        AddButton { hand(one.title, list.name(one.c)) }
                     }
                 }
             } header: { Text("Without a level") }
@@ -206,14 +206,26 @@ private struct Chosen<Value: Hashable>: View {
 
     var body: some View {
         Labeled(words) {
-            Menu(chosen.isEmpty ? none : all.filter(chosen.contains).map(name).joined(separator: ", ")) {
+            Menu {
                 Button(none) { chosen = [] }
                 ForEach(all, id: \.self) { one in
                     Toggle(name(one), nil, isOn: Binding { chosen.contains(one) } set: { if $0 { chosen.insert(one) } else { chosen.remove(one) } })
                 }
+            } label: {
+                // As the system draws the menu of a picker.
+                HStack(spacing: 4) { Text(chosen.isEmpty ? none : all.filter(chosen.contains).map(name).joined(separator: ", ")); Image(systemName: "chevron.up.chevron.down").imageScale(.small) }.font(.body)
             }
             .menuActionDismissBehavior(.disabled)
         }
+    }
+}
+
+/// Puts a piece on the user's list.
+struct AddButton: View {
+    let add: () -> Void
+
+    var body: some View {
+        Button(action: add) { Image(systemName: "plus.circle").frame(width: 44, height: 44).contentShape(.rect) }.buttonStyle(.borderless).accessibilityLabel("Add")
     }
 }
 
@@ -234,7 +246,7 @@ private struct UnclearView: View {
                             Repertoire.shared.put(OwnPiece(id: "own-" + Pieces.newID(), state: line.state ?? .once, title: line.line, composer: ""))
                             done(line)
                         }
-                        Button("Leave out", role: .destructive) { done(line) }
+                        Button("Leave out", role: .destructive) { done(line) }.foregroundStyle(.badText)
                     }
                 }
             }
@@ -291,6 +303,7 @@ struct RepertoirePiece: View {
                     Text("Not on your list").tag(OwnPiece.State?.none)
                     ForEach(OwnPiece.State.allCases) { Text($0.rawValue).tag(OwnPiece.State?.some($0)) }
                 }
+                .pickerStyle(.menu)
                 if let own {
                     Button("Played today") { mine.played(id) }.disabled(own.played.contains { Calendar.current.isDate($0, inSameDayAs: .practice) })
                     if let last = own.played.max() { LabeledContent("Last played", value: last.formatted(date: .long, time: .omitted)) }
@@ -299,12 +312,12 @@ struct RepertoirePiece: View {
                         if let due = own.due { LabeledContent("Comes back", value: due.formatted(date: .long, time: .omitted)) }
                     }
                     if work == nil {
-                        TextField("Title", text: text(\.title))
-                        TextField("Composer", text: text(\.composer))
+                        TextField("Title", text: text(\.title), prompt: Text("Title").foregroundStyle(.secondary))
+                        TextField("Composer", text: text(\.composer), prompt: Text("Composer").foregroundStyle(.secondary))
                         OwnLevel("Level to play", "How hard the piece is to play, on the scale of the whole app: 12 is the hardest. It helps the app to choose the next ones.", Binding { own.level } set: { new in change { $0.level = new } })
                     }
-                    TextField("Book", text: text(\.book))
-                    TextField("Remarks", text: text(\.note), axis: .vertical)
+                    TextField("Book", text: text(\.book), prompt: Text("Book").foregroundStyle(.secondary))
+                    TextField("Remarks", text: text(\.note), prompt: Text("Remarks").foregroundStyle(.secondary), axis: .vertical)
                 }
             }
             Section {
