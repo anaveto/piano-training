@@ -22,6 +22,8 @@ enum EditorWays {
             Way("What the signs mean", "This page."),
             Way("Picture above the notes", "The picture stands above its notes. The iPad keeps one choice for upright and one for on its side."),
             Way("Picture beside the notes", "The picture stands to the left of its notes."),
+            Way("The piece's name", "What the app read or found on the page. A tap offers the other pieces that it may be."),
+            Way("Another name", "Opens the page for the title and the composer."),
             Way("Title, key, metre", "The name and the composer, the tempo, the key and the metre, from the chosen bar on or for all of it."),
             Way("Listen", "Plays the piece as it stands now, from its beginning, with ornaments, repeats and changes of tempo."),
             Way("Stop", "Ends it."),

@@ -2,9 +2,26 @@
 //   check-editor FONTS FILE...     FONTS: Verovio/data; FILE: MusicXML, among them pages that were read from scans. "-files" before them: only read, written and read again.
 import Foundation
 import ImageIO
-import os
 
-let log = Logger(subsystem: "check", category: "check")
+/// In place of the app's log (Log.swift): what it is told is not shown.
+struct Log: Sendable {
+    struct Line: ExpressibleByStringInterpolation {
+        enum Privacy { case `public` }
+        struct StringInterpolation: StringInterpolationProtocol {
+            init(literalCapacity: Int, interpolationCount: Int) {}
+            mutating func appendLiteral(_ literal: String) {}
+            mutating func appendInterpolation(_ value: some Any, privacy: Privacy = .public) {}
+        }
+        init(stringLiteral value: String) {}
+        init(stringInterpolation: StringInterpolation) {}
+    }
+    func notice(_ line: Line) {}
+    func debug(_ line: Line) {}
+    func error(_ line: Line) {}
+    func detail(_ line: Line) {}
+    func keep(_ data: Data, _ name: String) -> String { name }
+}
+let log = Log()
 var failed = 0, done = 0
 setvbuf(stdout, nil, _IOLBF, 0)
 func check(_ right: Bool, _ what: @autoclosure () -> String) {
@@ -91,7 +108,7 @@ func drawn(_ sheet: Sheet, _ what: String, _ sign: NoteSign? = nil) {
         // The wave stands upright.
         case "arpeggiate", "arpeggiate-down": own.piece.lines.contains { $0.glyphs.contains { $0.code >= Piece.Glyph.upright } }
         case "15ma", "15mb": !codes.isDisjoint(with: [0xE514, 0xE515, 0xE51D])
-        case "repeat-begin", "repeat-end": codes.contains(0xE044)
+        case "repeat", "repeat-begin", "repeat-end": codes.contains(0xE044)
         case "grace-short", "grace-long": own.piece.notes.contains { $0.touch == .grace }
         case "glissando": codes.contains(0xEAAF)
         case "delayed-turn": codes.contains(0xE567)
@@ -157,7 +174,7 @@ func buttons(_ sheet: Sheet, _ name: String) {
                 if let up = NoteSign.octaves[sign.id], up != 0, !wasOn { check(keys(own, choice).sorted() == keys(sheet, choice).map { $0 + 12 * up }.sorted() || choice.notes.first?.pitch != nil, "\(what): the notes do not sound \(up) octaves away") }
                 if sign.judged == .yes || sign.judged == .page, [.fingers, .notes].contains(sign.group) == false { _ = played(own) }
                 if sign.group == .fingers { check(played(own) == before, "\(what): sounds otherwise") }
-                if [.ornaments].contains(sign.group), !wasOn, !["grace-long", "non-arpeggiate"].contains(sign.id) { check(played(own) != before, "\(what): is not heard") }
+                if [.ornaments].contains(sign.group), !wasOn, !["grace-long", "non-arpeggiate", "cue"].contains(sign.id) { check(played(own) != before, "\(what): is not heard") }
                 // The same tap once more takes it away.
                 if !["treble", "bass", "loco", "sharp", "flat", "natural", "double-sharp", "flat-flat", "separate", "grace-short", "grace-long", "tuplet", "tie"].contains(sign.id), !wasOn {
                     var back = own
@@ -494,6 +511,54 @@ func page(_ folder: String) {
     check(own.excess(34) != 0 && own.excess(43) != 0 && parts.excess(34) == 0 && parts.excess(43) == 0, "half bars: \([34, 43].map { (own.excess($0), parts.excess($0)) })")
     done(parts, "half bars at a movement and at a repeat")
     check(!["8va", "8vb"].contains { own.has($0, Pick([at(67, 0, 2, own)])) }, "a small note alone is under no octave line")
+    // A repeat of a block with one tap; at the beginning of a movement without the first sign.
+    var block = parts
+    _ = try! block.put("repeat", on: Pick(bars: 8..<24))
+    check(block.bars[8].opens == true && block.bars[23].closes != nil && block.has("repeat", Pick(bars: 8..<24)), "a block is repeated")
+    _ = try! block.put("repeat", on: Pick(bars: 8..<24))
+    check(block == parts, "and is not")
+    _ = try! block.put("repeat", on: Pick(bars: 34..<43))
+    check(block.bars[34].opens == nil && block.bars[42].closes != nil && block.has("repeat", Pick(bars: 34..<43)), "from the beginning of a movement: only the end")
+    done(block, "a block repeated")
+    // The stroke of every small note at once.
+    var strokes = own
+    strokes.stroke(true)
+    check(!own.hasStrokes && strokes.hasStrokes && strokes.bars.flatMap(\.voices).flatMap(\.events).filter { $0.isGrace && $0.marks.contains("slash") }.count == own.bars.flatMap(\.voices).flatMap(\.events).filter(\.isGrace).count, "every small note has its stroke")
+    done(strokes, "strokes")
+    print("LOG", strokes.told(from: own))
+    strokes.stroke(false)
+    check(strokes == own, "and none")
+    // Any words, whatever they are.
+    var words = own
+    try! words.write("words", "supercalafragalistically", on: Pick([at(3, 0, 0, own)]))
+    done(words, "words of one's own")
+    check(try! words.engraved(engraver, flows: true, empty: true).piece.lines.contains { $0.words.contains { $0.parts.contains { $0.text == "supercalafragalistically" } } }, "words of one's own stand there")
+    // What the log says of each: the bar, the hand, what stood there and what came.
+    print("LOG", words.told(from: own)); print("LOG", block.told(from: parts)); print("LOG", parts.told(from: own))
+    var one = own
+    one.changeNotes(Pick([at(5, 0, 0, own)])) { $1.alter = 1 }
+    one.change(at(5, 0, 0, own)) { $0.length.type = 4 }
+    print("LOG", one.told(from: own))
+    // Every loudness and every ending, not only the frequent ones.
+    for text in ["mfp", "sff", "ppppp", "fffff", "pppp", "ffff"] {
+        var loud = own
+        try! loud.write("loudness", text, on: Pick([at(3, 0, 0, own)]))
+        check(loud.bars[2].signs?.contains { $0.name == text } == true, text + " is there")
+        done(loud, text)
+    }
+    check((try? own.write("loudness", "loud", on: Pick([at(3, 0, 0, own)]))) == nil, "no letters of loudness")
+    for (text, times) in [("3", [3]), ("1., 2.", [1, 2]), ("1.-3.", [1, 2, 3])] {
+        var last = own
+        try! last.write("ending", text, on: Pick(bars: 6..<8))
+        check(Sheet.passes(last.bars[6].ending ?? "") == times && last.has("ending", Pick(bars: 6..<8)) == true, "ending " + text)
+        done(last, "ending " + text)
+    }
+    // Notes beside the piece: shown, not asked for.
+    var beside = own
+    _ = try! beside.put("cue", on: own.choice(from: at(3, 0, 0, own), to: at(4, 0, 0, own)))
+    done(beside, "notes beside the piece")
+    let asked = { (sheet: Sheet) in try! sheet.engraved(engraver, flows: true, empty: true).piece.notes.count { $0.key > 0 && $0.touch != .grace } }
+    check(asked(own) - asked(beside) == 6, "six notes are not asked for: \(asked(own) - asked(beside))")
     // Two small notes stand under one beam, and one chosen apart has its flag.
     let small = Pick(Set(own.chosen(Pick(bars: 66..<67, hand: 0)).filter { own.event($0.spot)!.isGrace }.map(\.spot)))
     func smallBeams() -> [String] { try! own.whole().all("part/measure")[66].all("note").filter { $0.first("grace") != nil }.map { $0.first("beam")?.text ?? "-" } }
@@ -511,7 +576,20 @@ func page(_ folder: String) {
     print("the whole piece in \(lines.count) lines:", lines.map { "\($0.lowerBound + 1)–\($0.upperBound)" }.joined(separator: " "))
 }
 
-if files.first == "-page" { page(files[1]) } else if files.first == "-fixes" {
+/// Every button of the editor's page is explained behind its info button.
+func explained(_ source: String) {
+    let text = try! String(contentsOf: URL(fileURLWithPath: source), encoding: .utf8), signs = Set(NoteSign.all.map(\.name)), all = EditorWays.names.union(signs)
+    // Those of the questions that the page asks, and of the page behind "Title, key, metre".
+    let others: Set = ["Done", "Leave", "Write it by hand", "Read it as it is", "Take it again", "Picture", "Notes follow the key"]
+    var count = 0
+    for name in text.matches(of: #/(SignButton|Button|Toggle)\("([^"\\]+)"/#).map({ String($0.output.2) }) + text.matches(of: #/accessibilityLabel\("([^"\\]+)"/#).map({ String($0.output.1) }) where !others.contains(name) {
+        count += 1
+        check(all.contains(name), "not explained: \(name)")
+    }
+    check(count > 30, "only \(count) buttons found")
+}
+
+if files.first == "-page" { page(files[1]) } else if files.first == "-ways" { explained(files[1]) } else if files.first == "-fixes" {
     // PICTURES READINGS: what the app corrects on each page, made, drawn, written and read, taken back one by one and all together.
     var pages = 0, made = 0, doubts = 0, kinds: [String: Int] = [:]
     for name in try! FileManager.default.contentsOfDirectory(atPath: files[1]).sorted() where name.hasPrefix("scan_") {

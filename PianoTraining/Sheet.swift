@@ -369,15 +369,10 @@ extension Sheet {
                         if let own = e.first("ending") {
                             if own.attributes["type"] == "start" {
                                 if let ending { endings.append((ending.bar...ending.bar, ending.name)) }
-                                ending = (index, own.attributes["number"] ?? "1")
+                                ending = (index, Self.ending(own.attributes["number"] ?? "1", own.text))
                             } else if let begun = ending { endings.append((begun.bar...index, begun.name)); ending = nil }
                         }
                     case "note":
-                        if e.first("cue") != nil {
-                            left["cue notes", default: 0] += 1
-                            if e.first("chord") == nil { now += ticks(e) }
-                            continue
-                        }
                         let voice = e.text("voice") ?? "1", length = ticks(e), isGrace = e.first("grace") != nil
                         if voices[voice] == nil {
                             voices[voice] = ([:], [], 0)
@@ -472,7 +467,8 @@ extension Sheet {
         }
         for own in Music.swings(root) { if let bar = begins.dropLast().firstIndex(of: own.tick) { bars[bar].swing = own.unit } }
         isMinor = mode == "minor" || mode != "major" && looksMinor
-        if !left.isEmpty { log.notice("not taken from the score \(self.title, privacy: .public), \(self.bars.count) bars: \(left.sorted { $0.key < $1.key }.map { "\($0.value) \($0.key)" }.joined(separator: ", "), privacy: .public)") }
+        let (title, length) = (title, bars.count)
+        if !left.isEmpty { log.notice("not taken from the score \(title, privacy: .public), \(length) bars: \(left.sorted { $0.key < $1.key }.map { "\($0.value) \($0.key)" }.joined(separator: ", "), privacy: .public)") }
     }
 
     /// On its staff, which `isAcross` holds until the voice's own staff is known.

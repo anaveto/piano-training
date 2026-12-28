@@ -9,7 +9,7 @@
 #                                        testAutomaticEar, testAutomaticChords, testAutomaticReading, testOptions, testColor,
 #                                        testOrder, testPage, testPractice, testChordSymbols, testAutomaticPractice,
 #                                        testExtracts, testAutomaticExtracts, testTechnique, testAutomaticTechnique, testPracticeRound, testPieces,
-#                                        testMyScores, testPicture, testScanEditor, testReadPicture, testReadPDF, testReadWrong, testShare, testRhythm, testSkills, testHarmony, testLeads,
+#                                        testMyScores, testPicture, testScanEditor, testReadPicture, testReadPDF, testReadWrong, testFailedPhoto, testPhotoLog, testShare, testRhythm, testSkills, testHarmony, testLeads,
 #                                        testReadingOptions, testTechniqueForms, testPlayingByEar, testAutomaticPlayingByEar,
 #                                        testTheory, testAutomaticTheory, testFourParts, testByHeart, testImprovisation, testAutomaticImprovisation, testEvenness, testShading,
 #                                        testTurns, testSmallerPart, testFreeReading, testMakeExercise, testTriads, testLeaps, testWall, testEndsAsked, testEndsPlayed, testFirstSteps, testCountOffSign, testDontKnowQuestions, testDontKnowReading, testDontKnowHarmony, testHarmonyMinor, testStaves, testDontKnow, testOwnChords, testStudies, testEmptyChoice, testBarsGone, testSigns, testEveryBlock
@@ -68,6 +68,30 @@ run() {
       # A picture for the photo library: $PICTURE, or what is on the screen now.
       "STEP picture"*) [[ -n "${PICTURE:-}" ]] && cp "$PICTURE" "$out/$test.photo.png" || xcrun simctl io "$sim" screenshot "$out/$test.photo.png" 2>/dev/null
                        xcrun simctl addmedia "$sim" "$out/$test.photo.png";;
+      # A page with lines of grey bars and no staff: as the newest photo, and as a file of two pages in Files.
+      "STEP no music"*) python3 -I - "$out/$test.photo.png" "$out/No music.pdf" <<'PY'
+import struct, sys, zlib
+w, h = 1500, 2000; rows = [bytes([0]) + bytes(250 if not (150 < y < 1850 and y % 60 < 22) else v for x in range(w) for v in [90 if 150 < x < 1200 + (y // 60 * 37) % 200 and x % 170 > 30 else 250]) for y in range(h)]
+def part(kind, data): return struct.pack(">I", len(data)) + kind + data + struct.pack(">I", zlib.crc32(kind + data))
+open(sys.argv[1], "wb").write(b"\x89PNG\r\n\x1a\n" + part(b"IHDR", struct.pack(">IIBBBBB", w, h, 8, 0, 0, 0, 0)) + part(b"IDAT", zlib.compress(b"".join(rows))) + part(b"IEND", b""))
+marks = "0.4 g " + " ".join(f"{60 + x * 70} {700 - y * 25} 58 9 re f" for y in range(25) for x in range(6)); page = "<</Type/Page/Parent 2 0 R/MediaBox[0 0 595 842]/Contents 5 0 R>>"
+parts = ["<</Type/Catalog/Pages 2 0 R>>", "<</Type/Pages/Kids[3 0 R 4 0 R]/Count 2>>", page, page, f"<</Length {len(marks)}>>stream\n{marks}\nendstream"]; text = "%PDF-1.4\n"; at = []
+for number, own in enumerate(parts, 1): at.append(len(text)); text += f"{number} 0 obj{own}endobj\n"
+start = len(text); text += f"xref\n0 {len(parts) + 1}\n0000000000 65535 f \n" + "".join(f"{place:010d} 00000 n \n" for place in at) + f"trailer<</Size {len(parts) + 1}/Root 1 0 R>>\nstartxref\n{start}\n%%EOF"; open(sys.argv[2], "w").write(text)
+PY
+                        xcrun simctl addmedia "$sim" "$out/$test.photo.png"
+                        for group in "$HOME/Library/Developer/CoreSimulator/Devices/$sim/data/Containers/Shared/AppGroup/"*; do
+                          grep -q "FileProvider.LocalStorage" "$group/.com.apple.mobile_container_manager.metadata.plist" 2>/dev/null && mkdir -p "$group/File Provider Storage" && cp "$out/No music.pdf" "$group/File Provider Storage/"
+                        done;;
+      # What lies beside the log of the newest reading: each picture and what the reader wrote; and its steps in the log.
+      "STEP kept"*) python3 -I - "$(xcrun simctl get_app_container "$sim" "$bundle" data)" <<'PY' >> "$out/$test.log" 2>&1
+import glob, os, re, sys, time
+time.sleep(2); logs = sys.argv[1] + "/Library/Logs"; lines = [line for name in sorted(glob.glob(logs + "/*.log")) for line in open(name, errors="replace") if " photo " in line]; numbers = [int(own) for line in lines for own in re.findall(r" photo (\d+):", line)]
+number = max(numbers, default=0); steps = [line.strip() for line in lines if f" photo {number}:" in line]; files = {os.path.basename(name): os.path.getsize(name) for name in glob.glob(logs + "/kept/*/*") if f"-photo{number}-" in name}; pages = sum("turned by" in line for line in steps)
+print("KEPT", files); print("\n".join(steps)); whole = pages > 0 and all(any(name.endswith(f"-photo{number}-page{page}.{kind}") and size > 0 and any(name in step for step in steps) for name, size in files.items()) for page in range(1, pages + 1) for kind in ("jpg", "musicxml"))
+print("KEPT", "ok" if whole and ("failed" in steps[-1] or "became the piece" in steps[-1]) else "BAD", "reading", number, "with", pages, "pages")
+PY
+      ;;
       "STEP silent"*) print "silent" >&3;;
       # It hears nothing more of the app and plays only "keys".
       "STEP still"*) kill $stream 2>/dev/null;;
