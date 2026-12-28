@@ -3061,6 +3061,39 @@ final class UITests: XCTestCase {
         for own in [app.switches["Repeats as printed"], app.buttons["Both"]] { XCTAssertTrue(own.exists && page.contains(own.frame), "\(own) stands on the page") }
     }
 
+    /// A piece that the app has no notes of gets them from a picture of the user's book, and keeps its name.
+    func testFromBook() throws {
+        step("picture")
+        sleep(6)
+        try XCTSkipUnless(app.buttons["Repertoire"].waitForExistence(timeout: 5), "this copy of the app has no list of pieces")
+        app.buttons["Repertoire"].tap()
+        app.searchFields.firstMatch.tap()
+        app.searchFields.firstMatch.typeText("berlin squirrels at play")
+        let piece = app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'Squirrels at Play'")).firstMatch
+        XCTAssertTrue(piece.waitForExistence(timeout: 10))
+        piece.tap()
+        let choose = app.buttons["Choose pictures of them"]
+        scroll(to: choose)
+        shot("no notes")
+        XCTAssertFalse(app.buttons["Work on it"].exists)
+        choose.tap()
+        XCTAssertTrue(app.buttons["Cancel"].waitForExistence(timeout: 20))
+        sleep(4)
+        // The newest one; on a large iPad the pictures stand in a window.
+        app.coordinate(withNormalizedOffset: app.frame.width > 900 ? CGVector(dx: 0.39, dy: 0.49) : CGVector(dx: 0.36, dy: 0.3)).tap()
+        sleep(1)
+        app.buttons["Add"].firstMatch.tap()
+        XCTAssertTrue(app.buttons["Confirm"].waitForExistence(timeout: 180))
+        XCTAssertTrue(any("Squirrels at Play").exists, "the piece's own name")
+        shot("read")
+        app.buttons["Confirm"].tap()
+        XCTAssertTrue(line(1).waitForExistence(timeout: 30))
+        shot("the piece")
+        app.navigationBars.buttons.firstMatch.tap()
+        XCTAssertTrue(app.buttons["Work on it"].waitForExistence(timeout: 10))
+        shot("tied to it")
+    }
+
     /// The menu "Period" of the repertoire: two of them chosen.
     func testPeriod() throws {
         try XCTSkipUnless(app.buttons["Repertoire"].waitForExistence(timeout: 5), "this copy of the app has no list of pieces")

@@ -20,6 +20,8 @@ struct ScoreFinder: View {
     let title: String, composer: String, place: Place
     /// No other piece of the list stands on the same page.
     var isAlone = false
+    /// The pages belong to a piece whose name is known; it stands over what they say.
+    var isKnown = false
     let player: Player
     /// The piece that came in, ready in Pieces.
     let done: (Work) -> Void
@@ -173,8 +175,8 @@ struct ScoreFinder: View {
             progress = nil
             guard let found else { return problem = "No notes were found on these pages." }
             var sheet = found.sheet
-            // A file's own name counts only where the pages say none.
-            if !place.isFile || sheet.title.isEmpty { (sheet.title, sheet.composer) = (title, composer) }
+            // The name of a file counts only where the pages say none.
+            if isKnown || !place.isFile || sheet.title.isEmpty { (sheet.title, sheet.composer) = (title, composer) }
             let work = Work(id: Pieces.newID(), sheet: sheet, source: .picture)
             read = work.id
             draft = Draft(work, picture: PhotoReader.joined(found.pages), fixes: found.fixes, names: found.names, photo: found.number, isNew: true)
