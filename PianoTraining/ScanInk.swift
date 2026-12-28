@@ -9,7 +9,7 @@ final class ScanInk {
     /// 1 where there is ink.
     let black: [UInt8]
     /// From one line of a staff to the next.
-    let space: Double
+    private(set) var space: Double
 
     /// Ink from edge to edge in one row.
     struct Run { let y: Int, from: Int, to: Int; var spot = 0 }
@@ -41,7 +41,14 @@ final class ScanInk {
     private(set) var runs: [Run] = []
     private var rows: [Int] = []
     private(set) lazy var spots: [Spot] = findSpots()
-    private(set) lazy var staves: [Staff] = findStaves()
+    private(set) var staves: [Staff] = []
+    /// The page with its paper made even: 255 is paper.
+    private let even: [UInt8]
+    /// 1 where there is ink, or a thin line that is only darker than what is around it.
+    private(set) lazy var fine: [UInt8] = {
+        let mean = Self.box(even.map(Float.init), width, height, max(5, Int(1.2 * space) | 1))
+        return black.indices.map { black[$0] == 1 || Float(even[$0]) < mean[$0] - 12 ? 1 : 0 }
+    }()
     /// Without the lines of the staves.
     private(set) lazy var signs: Shape = withoutStaves()
 
@@ -85,8 +92,19 @@ final class ScanInk {
             if value > best { (best, limit) = (value, level) }
         }
         let black = even.map { $0 <= limit ? UInt8(1) : 0 }
-        (self.width, self.height, self.black, space) = (width, height, black, Self.space(black, width, height))
+        (self.width, self.height, self.black, self.even, space) = (width, height, black, even, Self.space(black, width, height))
         guard space >= 5 else { return nil }
+        (runs, rows) = Self.runs(black, width, height)
+        staves = findStaves(runs, space)
+        // In a blurred photo the lines are too pale for ink.
+        let paler = Self.space(fine, width, height), pale = paler >= 5 ? findStaves(Self.runs(fine, width, height).runs, paler) : []
+        if pale.count > staves.count { (staves, space) = (pale, paler) }
+        for index in staves.indices { (staves[index].clefs, staves[index].hints) = clefs(of: staves[index]) }
+    }
+
+    /// From edge to edge in each row, and where each row begins.
+    private static func runs(_ black: [UInt8], _ width: Int, _ height: Int) -> (runs: [Run], rows: [Int]) {
+        var runs: [Run] = [], rows: [Int] = []
         for y in 0..<height {
             rows.append(runs.count)
             var x = 0
@@ -98,6 +116,7 @@ final class ScanInk {
             }
         }
         rows.append(runs.count)
+        return (runs, rows)
     }
 
     /// The mean of a square around each point; the edges are mirrored.
@@ -194,8 +213,8 @@ final class ScanInk {
     // MARK: Staves
 
     /// Five level lines at an even distance, followed from strip to strip.
-    private func findStaves() -> [Staff] {
-        let u = space, step = max(8, Int(2 * u)), half = Int(3 * u), long = max(3, Int(2.5 * u)), centres = Array(stride(from: half, to: width - half, by: step))
+    private func findStaves(_ runs: [Run], _ u: Double) -> [Staff] {
+        let step = max(8, Int(2 * u)), half = Int(3 * u), long = max(3, Int(2.5 * u)), centres = Array(stride(from: half, to: width - half, by: step))
         guard centres.count > 5 else { return [] }
         // The share of long level ink in each row of a strip.
         var share = [[Float]](repeating: [Float](repeating: 0, count: height), count: centres.count)
@@ -210,7 +229,8 @@ final class ScanInk {
         // How well a staff would begin at each row; a line may lean by a point, one of five may be broken.
         let fits: [[Float]] = share.map { strip in
             var wide = strip
-            for y in 1..<height - 1 { wide[y] = max(strip[y - 1], strip[y], strip[y + 1]) }
+            let lean = max(1, Int(u / 9))
+            for y in lean..<height - lean { wide[y] = strip[(y - lean)...(y + lean)].max()! }
             var out = [Float](repeating: 0, count: height)
             for distance in [0.97 * u, u, 1.03 * u] {
                 let offsets = (0..<5).map { Int((Double($0) * distance).rounded()) }
@@ -249,7 +269,11 @@ final class ScanInk {
             let strips = points.keys.sorted()
             for strip in strips { for y in max(0, Int(points[strip]!) - Int(4.5 * u))..<Int(points[strip]!) + Int(4.5 * u) { used.insert(strip * height + y) } }
             guard Double(strips.count * step) >= 12 * u else { continue }
-            let ys = strips.map { points[$0]! }
+            // Where one line is worn the row above or below may have been taken for it.
+            func ink(_ line: Double) -> Float {
+                strips.reduce(0) { sum, strip in let y = Int((points[strip]! + line * u).rounded()); return sum + (max(0, min(height, y - 1))..<max(0, min(height, y + 2))).reduce(0) { max($0, share[strip][$1]) } } / Float(strips.count)
+            }
+            let off = ink(-1) > ink(4) + 0.2 ? -u : ink(5) > ink(0) + 0.2 ? u : 0, ys = strips.map { points[$0]! + off }
             found.append(Staff(xs: strips.map { Double(centres[$0]) }, ys: ys.indices.map { Self.median(Array(ys[max(0, $0 - 2)..<min(ys.count, $0 + 3)])) }))
         }
         // Pieces of a staff that is there already, and what is much shorter than the others, are none.
@@ -258,9 +282,7 @@ final class ScanInk {
         for staff in found.sorted(by: { $0.right - $0.left > $1.right - $1.left }) where staff.right - staff.left >= 0.35 * longest {
             if !kept.contains(where: { other in staff.xs.contains { other.left...other.right ~= $0 && abs(other.top(at: $0) - staff.top(at: $0)) < 5 * u } }) { kept.append(staff) }
         }
-        kept.sort { $0.middle < $1.middle }
-        for index in kept.indices { (kept[index].clefs, kept[index].hints) = clefs(of: kept[index]) }
-        return kept
+        return kept.sorted { $0.middle < $1.middle }
     }
 
     private func withoutStaves() -> Shape {
