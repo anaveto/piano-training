@@ -259,18 +259,36 @@ final class UITests: XCTestCase {
     /// The menu bar of iPadOS 26 and later, drawn down from the upper edge: the settings of the page that is open are in it.
     func testMenuBar() throws {
         guard #available(iOS 26, *) else { throw XCTSkip("no menu bar") }
-        func at(_ y: Double) -> XCUICoordinate { app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: y)) }
-        at(0).press(forDuration: 0.05, thenDragTo: at(0.15), withVelocity: 600, thenHoldForDuration: 0)
-        sleep(2)
-        shot("menu bar")
-        let own = app.menuBarItems["Piano Training"].firstMatch
-        if !own.waitForExistence(timeout: 5) { print("MENUS app\n\(app.menuBars.debugDescription)\nMENUS system\n\(XCUIApplication(bundleIdentifier: "com.apple.springboard").debugDescription)") }
+        let board = XCUIApplication(bundleIdentifier: "com.apple.springboard"), own = app.menuBarItems["Piano Training"].firstMatch
+        func at(_ y: Double) -> XCUICoordinate { board.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0)).withOffset(CGVector(dx: 0, dy: y)) }
+        for (way, open) in [("slow", { at(1).press(forDuration: 0.1, thenDragTo: at(90), withVelocity: 150, thenHoldForDuration: 0.3) }), ("short", { at(0).press(forDuration: 0, thenDragTo: at(40), withVelocity: 300, thenHoldForDuration: 0) }),
+                            ("pointer", { at(0).hover() }), ("fast", { at(2).press(forDuration: 0, thenDragTo: at(300), withVelocity: 1500, thenHoldForDuration: 0) })] as [(String, () -> Void)] where !own.exists {
+            open()
+            sleep(2)
+            shot("menu bar \(way)")
+            print("MENU \(way): app \(app.menuBarItems.count) \(app.menuItems.count), system \(board.menuBarItems.count) \(board.menuItems.count)")
+        }
         XCTAssertTrue(own.exists)
         own.tap()
         shot("menu of the app")
         app.descendants(matching: .any)["Settings of This Page…"].firstMatch.tap()
-        XCTAssertTrue(app.navigationBars["Settings"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["Done"].waitForExistence(timeout: 5))
         shot("settings from the menu bar")
+    }
+
+    /// With an attached keyboard ⌘F opens the search field, as everywhere on an iPad.
+    func testFindKey() throws {
+        try XCTSkipUnless(app.buttons["Repertoire"].waitForExistence(timeout: 5), "this copy of the app has no list of pieces")
+        app.buttons["Repertoire"].tap()
+        let mine = app.buttons["My books"]
+        XCTAssertTrue(mine.waitForExistence(timeout: 20))
+        mine.tap()
+        XCTAssertTrue(app.searchFields.firstMatch.waitForExistence(timeout: 5))
+        app.typeKey("f", modifierFlags: .command)
+        sleep(1)
+        app.typeText("nocturnes")
+        shot("command F")
+        XCTAssertEqual(app.searchFields.firstMatch.value as? String, "nocturnes")
     }
 
     /// Two notes, keys, no spacing, no repetition, settings kept, landscape.
@@ -2798,11 +2816,19 @@ final class UITests: XCTestCase {
         XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH[c] 'Likely'")).firstMatch.exists)
         let first = app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'Elise'")).firstMatch
         XCTAssertTrue(first.exists)
-        app.buttons["Play"].firstMatch.tap()
-        sleep(1)
+        // The buttons of a row that opens a page stand inside it.
+        let row = app.cells.containing(NSPredicate(format: "label CONTAINS 'Elise, WoO 59'")).firstMatch
+        row.buttons["Play"].firstMatch.tap()
+        XCTAssertTrue(row.buttons["Stop"].firstMatch.waitForExistence(timeout: 5))
         shot("heard")
-        app.buttons["Add"].firstMatch.tap()
-        see("Want to play")
+        row.buttons["Add"].firstMatch.tap()
+        XCTAssertTrue(row.staticTexts["Want to play"].waitForExistence(timeout: 5))
+        // One that stands in no list.
+        let states = app.staticTexts.matching(identifier: "Want to play"), before = states.count
+        app.cells.containing(.button, identifier: "plus.circle").firstMatch.buttons["Add"].firstMatch.tap()
+        sleep(1)
+        XCTAssertEqual(states.count, before + 1)
+        shot("added")
         first.tap()
         see("Level to play")
         app.navigationBars.buttons.firstMatch.tap()
