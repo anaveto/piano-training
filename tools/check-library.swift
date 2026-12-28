@@ -28,7 +28,7 @@ let log = Logger(OSLog.disabled)
                 let mine = piece.notes.indices.filter { passage.isPlayed($0) }.map { piece.notes[$0] }
                 let short = Set(mine.filter { note in
                     note.touch == .staccato && !mine.contains { $0.key == note.key && $0.start == note.start && $0.touch != .staccato && $0.end >= note.end }
-                }.map { [$0.key, $0.start] })
+                }.map { [$0.key, Int(passage.sounds($0.start).rounded())] })   // where it sounds: swung notes come later
                 return perform(passage, presses(score(passage).map { press in
                     let start = Int(((press.on - 1000) / passage.tick).rounded())
                     return short.contains([press.key, start]) ? Press(key: press.key, on: press.on, off: (press.on + press.off) / 2) : press

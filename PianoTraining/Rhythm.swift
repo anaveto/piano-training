@@ -150,7 +150,7 @@ struct Skill: Identifiable, Hashable {
         Skill("faster", "Accelerando", .tempo, 4.5, ["8 8", "8 8", "4"]),
         Skill("atempo", "Ritardando, then in tempo", .tempo, 5, ["8 8", "8 8", "4"]),
         Skill("waves", "Accelerando, then ritardando", .tempo, 6, ["8 8", "8 8", "4"]),
-        Skill("alone", "Slower and faster by oneself", .tempo, 7, ["8 8", "8 8", "4"]),
+        Skill("alone", "Slower and faster on your own", .tempo, 7, ["8 8", "8 8", "4"]),
         Skill("tresillo", "Tresillo, 3+3+2", .patterns, 4.5, [], bars: ["4. 4. 4"]),
         Skill("charleston", "Charleston", .patterns, 4.5, [], bars: ["4. 8 2r"]),
         Skill("habanera", "Habanera", .patterns, 5, [], [Metre([2], 4)], bars: ["8. 16 8 8"]),

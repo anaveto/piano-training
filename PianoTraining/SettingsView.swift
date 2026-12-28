@@ -487,7 +487,7 @@ struct SettingsSheet: View {
         Section {
             Number(.goalRhythms, usual: first.rhythm.most, $settings.rhythm.most, settings.push.firstTempo...300, step: 5) { "\($0) quarter notes a minute" }
             Number("Tempo change in the check-up", "How much faster or slower the next exercise of the check-up is, after too many or too few right notes. The harder forms follow it, too.", usual: first.rhythm.step, $settings.rhythm.step, 1...20) { "\($0)%" }
-            Number("Harder forms of what goes well", "How often a rhythm that goes well comes with written notes in place of any key, or as two polyrhythms in turns.", usual: first.rhythm.varied, $settings.rhythm.varied, 0...100, step: 5) { "\($0)%" }
+            Number("Harder forms of what goes well", "How often a rhythm that goes well comes with written notes instead of any key, or as two polyrhythms in turn.", usual: first.rhythm.varied, $settings.rhythm.varied, 0...100, step: 5) { "\($0)%" }
             leastPlayed
         } header: {
             Text("Automatic mode")
@@ -572,7 +572,7 @@ struct SettingsSheet: View {
                 Number("Loudness of these ticks", "How loud they are beside the beats after the first of a bar. Lower is softer.", usual: first.betweenBeat, $settings.betweenBeat, 5...100, step: 5) { "\($0)% as loud as those" }
             }
         } header: { Text("Beat") } footer: {
-            Text("The ticks between sound small and high, a beat full and low. They go along with the music: two or four to a beat, three or six where it goes in threes, and none where the hands divide a beat too differently.")
+            Text("Ticks between beats sound light and high, a beat full and low. They follow the music: two or four to a beat, three or six where it goes in threes, and none where the hands divide a beat too differently.")
         }
     }
 
@@ -588,7 +588,7 @@ struct SettingsSheet: View {
             Toggle("What to play, in a line above the music", nil, isOn: $settings.showsTask)
             // The lines are engraved for the whole width: larger ones would not fit on the page.
             Number("Size of the music", "How wide a line of music is on the page. Smaller leaves room for more lines.", usual: first.lineSize, $settings.lineSize, 40...100, step: 5) { "\($0)% of the width" }
-            Number("Exercises ready, automatic mode", "How many exercises stand on the page in advance, more where it has room. With fewer, a result changes sooner what comes next.", usual: first.autoAhead, $settings.autoAhead, 2...12) { "\($0)" }
+            Number("Exercises ready, automatic mode", "How many exercises are on the page in advance, more where there is room. With fewer, a result changes sooner what comes next.", usual: first.autoAhead, $settings.autoAhead, 2...12) { "\($0)" }
             Number("Exercises ready, chosen keys", "The same when the app does not choose what comes.", usual: first.ahead, $settings.ahead, 2...12) { "\($0)" }
             Number(.errors, usual: Settings.first[keyPath: errors], $settings[dynamicMember: errors], 1...10) { "\($0)" }
         }
@@ -658,7 +658,7 @@ struct OrderView: View {
         .autocorrectionDisabled().textInputAutocapitalization(.never)
         .navigationTitle("Order")
         .toolbar {
-            ResetButton(title: "Default order", loss: "Your own order is given up. Answers and progress stay.") { order = [] }.disabled(order.isEmpty)
+            ResetButton(title: "Default order", loss: "Your own order is lost. Answers and progress stay.") { order = [] }.disabled(order.isEmpty)
         }
     }
 

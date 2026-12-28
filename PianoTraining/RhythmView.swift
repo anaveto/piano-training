@@ -137,7 +137,7 @@ struct RhythmView: View {
                 }
                 .buttonStyle(.borderless).padding(.vertical, 6)
             }
-        } header: { Text("Metres") } footer: { Text("With none chosen, each rhythm comes in the metres that it is usual in.") }
+        } header: { Text("Metres") } footer: { Text("With none chosen, each rhythm comes in its usual metres.") }
     }
 
     @ViewBuilder private var against: some View {

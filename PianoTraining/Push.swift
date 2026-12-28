@@ -198,7 +198,7 @@ struct Climb: Codable, Equatable {
                 (queue, failed) = (failed + queue, [])
                 guard now > Self.slowest else {
                     isOver = true
-                    return "not clean at \(say(now)): put away until tomorrow"
+                    return "not clean at \(say(now)): rests until tomorrow"
                 }
                 fallen = slower(now, push)
                 begin(push)
@@ -212,19 +212,19 @@ struct Climb: Codable, Equatable {
             failed.append(key)
         }
         queue.removeFirst()
-        guard queue.isEmpty else { return turn == .clean ? "clean at \(say(now))" : "\(say(now)) is the wall today" }
+        guard queue.isEmpty else { return turn == .clean ? "clean at \(say(now))" : "\(say(now)) is the limit today" }
         guard failed.isEmpty else {
             // At the first tempo already: these keys come slower, the others were fine.
             if clean == nil { fallen = slower(now, push) }
             queue = failed
             begin(push)
-            return "\(say(now)) is the wall today: \(Self.list(failed.map(name))) alone now, " + (clean.map { "from \(say(tempo)) up to \(say($0))" } ?? "now \(say(tempo))")
+            return "\(say(now)) is the limit today: \(Self.list(failed.map(name))) alone now, " + (clean.map { "from \(say(tempo)) up to \(say($0))" } ?? "now \(say(tempo))")
         }
         clean = now
         let next = min(most, faster(push))
         if now >= most {
             isOver = true
-            return "clean\(all) at \(say(now)), as fast as it has to be: put away until tomorrow"
+            return "clean\(all) at \(say(now)), fast enough: rests until tomorrow"
         }
         (tempo, queue) = (next, keys)
         return "clean\(all) at \(say(now)), now \(say(next))"
@@ -253,14 +253,14 @@ struct Climb: Codable, Equatable {
 
     /// On to the next key that had a mistake, or away with it until tomorrow.
     private mutating func done(_ text: String, _ push: Push, _ name: (Int) -> String) -> String {
-        let key = queue.removeFirst(), text = text + (walls[key].map { reached[key] ?? 0 >= $0 ? ", past the wall" : "" } ?? "")
+        let key = queue.removeFirst(), text = text + (walls[key].map { reached[key] ?? 0 >= $0 ? ", past the old limit" : "" } ?? "")
         // After a start that was too fast for most keys the next one begins where the best of these was clean.
         if fallen != nil, failed.isEmpty, let limit, let best = reached.values.filter({ $0 < limit }).max() { fallen = best }
         guard let next = queue.first else {
             isOver = true
             // Tomorrow it is only about the keys whose wall stands.
             let stand = keys.count > 1 || !walls.isEmpty ? keys.filter { self.stand[$0] != nil } : []
-            return text + (keys.count == 1 && walls.isEmpty ? missed?[key].map { ", before the limit of \(say($0))" } ?? "" : "") + ": put away until tomorrow" + (stand.isEmpty ? walls.isEmpty ? "" : ", then all keys again" : ", then \(Self.list(stand.map(name))) again")
+            return text + (keys.count == 1 && walls.isEmpty ? missed?[key].map { ", below the limit of \(say($0))" } ?? "" : "") + ": rests until tomorrow" + (stand.isEmpty ? walls.isEmpty ? "" : ", then all keys again" : ", then \(Self.list(stand.map(name))) again")
         }
         begin(push)
         return "\(text); \(name(next)) alone now, " + (fallen == nil ? "from \(say(tempo)) up to \(say(top!))" : "\(say(tempo))")
