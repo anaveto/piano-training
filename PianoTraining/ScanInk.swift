@@ -123,7 +123,11 @@ final class ScanInk {
         staves = findStaves(runs, space)
         // In a blurred photo the lines are too pale for ink.
         let paler = Self.space(fine, width, height), thin = Self.runs(fine, width, height), pale = paler >= 5 ? findStaves(thin.runs, paler, long: 1, [0.91, 0.94, 0.97, 1, 1.03, 1.06, 1.09, 1.12]) : []
-        if pale.count >= 2 * max(1, staves.count) { (staves, space, isPale, self.black, runs, rows) = (pale, paler, true, fine, thin.runs, thin.rows) }
+        if pale.count >= 2 * max(1, staves.count) { (staves, space, isPale, self.black, runs, rows) = (pale, paler, true, fine, thin.runs, thin.rows) } else {
+            // On a sheet that leans the lines stand wider at one end of the page.
+            let own = staves
+            staves = (own + pale.filter { new in !own.contains { other in new.xs.contains { other.left...other.right ~= $0 && abs(other.top(at: $0) - new.top(at: $0)) < 5 * space } } }).sorted { $0.middle < $1.middle }
+        }
         for index in staves.indices { (staves[index].clefs, staves[index].hints) = clefs(of: staves[index]) }
     }
 

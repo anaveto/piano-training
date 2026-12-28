@@ -755,7 +755,7 @@ struct ScanSigns {
             return best
         }.max() ?? 0
         Self.trace("sign \(like) before bar \(c.bar + 1) staff \(c.staff) tick \(c.tick) step \(pitch.step)")
-        return like > 0.62
+        return like > 0.58
     }
 
     /// The note to which a figure belongs: it stands above or below it, or close before a chord.
@@ -908,7 +908,7 @@ struct ScanSigns {
             let best = likes[0], other = likes.first { $0.name != best.name }!, off = (x - columns[i].x) / u
             Self.trace("ornament \(best.name) \(String(format: "%.2f", best.like)) then \(other.name) \(String(format: "%.2f", other.like)) at \(x) \(y) off \(String(format: "%.1f", off)) bar \(columns[i].bar + 1) staff \(columns[i].staff) tick \(columns[i].tick)")
             // A blurred one is less like the drawn one, but like no other.
-            guard best.like > 0.6 && best.like - other.like > 0.03 || best.like > 0.45 && best.like - other.like > 0.25, names.contains(best.name) else { continue }
+            guard best.like > 0.6 && best.like - other.like > 0.03 || best.like > 0.45 && best.like - other.like > 0.3, names.contains(best.name) else { continue }
             let isAfter = off > 1.6
             guard !isAfter || best.name.hasSuffix("turn") else { continue }
             found.append((isAfter ? "delayed-" + best.name : best.name, i, x))
