@@ -36,7 +36,7 @@ index 27ab4dc..f5a6c25 100644
  
      // Adjust m_drawingYRel for notes and rests, etc.
 diff --git a/src/iomusxmlinput.cpp b/src/iomusxmlinput.cpp
-index 6620f76..a6d778f 100644
+index 6620f76..7c89443 100644
 --- a/src/iomusxmlinput.cpp
 +++ b/src/iomusxmlinput.cpp
 @@ -338,7 +338,9 @@ void MusicXmlInput::InsertClefToLayer(Staff *staff, Layer *layer, Clef *clef, in
@@ -50,7 +50,39 @@ index 6620f76..a6d778f 100644
                  this->InsertClefIntoObject(layerElement, clefToAdd, otherLayer, actualScoreOnSet, true);
              }
          }
-@@ -3033,7 +3035,7 @@ void MusicXmlInput::ReadMusicXmlNote(
+@@ -468,7 +470,7 @@ void MusicXmlInput::AddLayerElement(Layer *layer, LayerElement *element, int dur
+     int currTime = 0;
+     if (m_layerEndTimes.contains(layer)) currTime = m_layerEndTimes.at(layer);
+     if ((layer->GetChildren().size() == 0 && m_durTotal > 0) || currTime < m_durTotal) {
+-        this->FillSpace(layer, m_durTotal - currTime, true);
++        this->FillSpace(layer, m_durTotal - currTime, true, currTime);
+     }
+ 
+     if (m_elementStackMap.at(layer).empty()) {
+@@ -585,9 +587,10 @@ void MusicXmlInput::FillSpace(Layer *layer, int dur, bool withClefs, int offset)
+         int processed = 0;
+         for (auto &clefChange : m_clefChangeQueue) {
+             if (clefChange.m_layer != layer) continue;
+-            if (clefChange.m_scoreOnset < dur) {
+-                durs.push_back(clefChange.m_scoreOnset - processed);
+-                processed = clefChange.m_scoreOnset;
++            const int onset = clefChange.m_scoreOnset - offset;
++            if ((onset > processed) && (onset < dur)) {
++                durs.push_back(onset - processed);
++                processed = onset;
+             }
+         }
+         if (processed > 0 && processed < dur) {
+@@ -597,7 +600,7 @@ void MusicXmlInput::FillSpace(Layer *layer, int dur, bool withClefs, int offset)
+             int processed = 0;
+             for (auto durList : durs) {
+                 // Call it recursively with split durations and the processed offset
+-                this->FillSpace(layer, durList, false, processed);
++                this->FillSpace(layer, durList, false, offset + processed);
+                 processed += durList;
+             }
+             return;
+@@ -3033,7 +3036,7 @@ void MusicXmlInput::ReadMusicXmlNote(
          size_t limit = std::min(size_t(m_clefChanged), m_clefChangeQueue.size());
          auto endIt = m_clefChangeQueue.begin() + limit;
          // Adjust all clefs in the queue
