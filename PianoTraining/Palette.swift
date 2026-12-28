@@ -140,7 +140,11 @@ extension View {
 }
 
 private struct OnPaper: ViewModifier {
-    func body(content: Content) -> some View { content.background(Color.paper).ignoresSafeArea(.keyboard, edges: ScreenKeyboard.shared.isThere ? [] : .bottom) }
+    func body(content: Content) -> some View {
+        content.background(Color.paper).ignoresSafeArea(.keyboard, edges: ScreenKeyboard.shared.isThere ? [] : .bottom)
+            // The first one does not reach the lower edge after a keyboard in a sheet.
+            .background { Color.paper.ignoresSafeArea() }
+    }
 }
 
 /// Whether a keyboard is on the screen, from the start of the app on.
