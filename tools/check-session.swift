@@ -327,7 +327,7 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
            beats == [0, 480, 960, 1440, 1920, 2400, 2880, 3360, 3840, 4560, 5280, 6000, 6720, 7680] && places(player.clicks.filter(\.strong).map(\.at)) == [0, 1920, 3840, 5280, 6720] && between.filter { $0 < 1920 }.isEmpty && between.filter { (1920..<3840).contains($0) } == [2160, 2640, 3120, 3600])
     reader.stop()
     // Every other bar without the metronome, whatever its length.
-    Clock.now = 2000; var silent = Settings(); (silent.options.clickBars, silent.options.silentBars) = (1, 1)
+    Clock.now = 2000; var silent = Settings(); (silent.playing.options.clickBars, silent.playing.options.silentBars) = (1, 1)
     let (other, clicker, _, fingers) = session(.passages, silent); other.start(silent, waiting: false, part: .init(id: work.id, bars: 0..<5, tempo: 60))
     let same = other.passages[0]; fingers.go(same.end - 0.02)
     let left = clicker.clicks.map { Int((($0.at - same.start) / same.tick).rounded()) }.filter { (0..<same.piece.ticks).contains($0) }
@@ -438,7 +438,7 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
     for tempo in [30, 45] { read("4/4", plain, tempo, tempo == 30 ? 4 : 2, pauses: true); read("three against two", against, tempo, 6, pauses: true) }
     var off = Settings(); off.divides = false
     read("switched off, 4/4", plain, 30, 1, with: off)
-    var some = Settings(); (some.options.clickBars, some.options.silentBars) = (1, 1)
+    var some = Settings(); (some.playing.options.clickBars, some.playing.options.silentBars) = (1, 1)
     read("every other bar silent, 4/4", plain, 45, 2, with: some)
     func tap(_ name: String, _ tempo: Int, _ parts: Int, pauses: Bool = false, _ change: (inout Rhythm) -> Void) {
         var settings = Settings(); settings.autoRhythm = false; settings.rhythm.tempo = tempo; change(&settings.rhythm)

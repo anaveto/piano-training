@@ -225,7 +225,7 @@ final class Passage {
 
     /// Played in another key than written, with something wrong: the same music in the key that was to be played, with the marks of its notes.
     func moved(with engraver: Engraver) -> Passage? {
-        guard let target, scored > 0, marks.contains(.wrong) || !extras.isEmpty else { return nil }
+        guard let target, scored > 0, !isWithheld, marks.contains(.wrong) || !extras.isEmpty else { return nil }
         if let last = answer, last.marks == marks, last.count == extras.count { return last.passage }
         guard let sheet = music?.sheet.moved(by: target.sharps - piece.key.sharps, shift), let own = try? sheet.engraved(engraver, tolerant: true).piece else { return nil }
         var plain = settings
@@ -899,7 +899,7 @@ final class Passage {
     /// What the player's own verdict is held against. Red is a mistake; yellow is one only where nothing is red and it is not clean all the same.
     var judged: OwnVerdict.Judged {
         let all = reasons, red = all.filter { $0.mark == .wrong }, isClean = isClean
-        let mistakes = (isClean ? [] : red.isEmpty ? all : red).map { OwnVerdict.Place(note: $0.note, tick: Int($0.tick), staff: $0.staff) }
+        let mistakes = (isClean ? [] : red.isEmpty ? all : red).map { OwnVerdict.Place(note: $0.note, tick: within($0.tick), staff: $0.staff) }
         return OwnVerdict.Judged(isCorrect: isClean, mistakes: mistakes, hasMore: !all.isEmpty) { [bars, beat, piece] tick in
             (Int((Double(tick - piece.upbeat) / Double(beat)).rounded(.down)), bars.lastIndex { $0 <= tick } ?? 0)
         }
@@ -910,8 +910,13 @@ final class Passage {
         let tone = tapping?.split == nil ? key - shift : own(key, at: 0), all = piece.notes.indices.filter { isPlayed($0) && piece.notes[$0].key > 0 && piece.notes[$0].end > piece.notes[$0].start }
         let same = all.filter { piece.notes[$0].key == tone }, written = same.isEmpty && tapping?.isAnywhere == true ? all.filter { (piece.notes[$0].key - tone) % 12 == 0 } : same
         if !written.isEmpty { return written.map { OwnVerdict.Place(note: $0, tick: piece.notes[$0].start, staff: piece.notes[$0].staff) }.sorted { ($0.tick, $0.staff) < ($1.tick, $1.staff) } }
-        return heard.filter { $0.key == key }.map { OwnVerdict.Place(note: nil, tick: min(piece.ticks - 1, max(0, Int($0.on.rounded()))), staff: Double(tone) >= border ? 0 : 1) }
+        let wrong = extras.filter { $0.key == tone }.map(\.tick)
+        // In free tempo no key has a time of its own.
+        return (wrong.isEmpty && start > 0 ? heard.filter { $0.key == key }.map(\.on) : wrong).map { OwnVerdict.Place(note: nil, tick: within($0), staff: Double(tone) >= border ? 0 : 1) }
     }
+
+    /// A key just before the first beat, or after the last bar, is marked in it.
+    private func within(_ tick: Double) -> Int { min(piece.ticks - 1, max(0, Int(tick))) }
 
     /// Someone played, right or wrong: as many keys, at least, as the share that is set.
     var isPlayed: Bool { 100 * (dues.filter { marks[$0.notes[0]] == .right || marks[$0.notes[0]] == .off }.count + extras.count) >= settings.leastPlayed * dues.count }
