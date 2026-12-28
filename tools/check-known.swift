@@ -1,0 +1,69 @@
+// Checks what is known of a piece against pages that were read from pictures: the name, and the notes that it decides.
+//   check-known LIST FOLDER [Identify.notes Repertoire.list]     LIST: lines of NAME, picture, what the reader wrote and the typed score, with tabs between;
+//   FOLDER/NAME.json: the notes before and after, and the changes. WORDS=FILE: the lines of text of each page (work: scripts/identify/ocr.swift). (Bravura.otf stands beside the program)
+import Foundation
+import ImageIO
+import os
+
+let log = Logger(subsystem: "check", category: "check")
+var failed = 0
+setvbuf(stdout, nil, _IOLBF, 0)
+func check(_ right: Bool, _ what: String) {
+    if !right { failed += 1 }
+    print(right ? "ok  " : "BAD ", what)
+}
+func worked() -> Double { Double(clock_gettime_nsec_np(CLOCK_PROCESS_CPUTIME_ID)) / 1e9 }
+func picture(_ path: String) -> CGImage? { CGImageSourceCreateWithURL(URL(fileURLWithPath: path) as CFURL, nil).flatMap { CGImageSourceCreateImageAtIndex($0, 0, nil) } }
+/// Bar by bar: beginning, key, hand, length, step, alteration of each note.
+func shown(_ sheet: Sheet) -> [[String: Any]] {
+    sheet.bars.indices.map { bar in
+        let own = sheet.bars[bar], whole = sheet.ticks(of: bar)
+        return ["whole": whole, "excess": sheet.excess(bar), "odd": KnownPiece.isOdd(sheet, bar), "notes": own.voices.flatMap { voice -> [[Int]] in
+            let starts = Sheet.starts(voice.events, bar: whole)
+            return voice.events.enumerated().flatMap { place, event in event.pitches.map { [starts[place], $0.key, $0.isAcross ? 1 - voice.staff : voice.staff, event.isGrace ? 0 : starts[place + 1] - starts[place], $0.step, $0.alter] } }
+        }]
+    }
+}
+
+let files = CommandLine.arguments, folder = URL(fileURLWithPath: files[2]), identifier = files.count > 4 ? Identifier(URL(fileURLWithPath: files[3])) : nil, list = PieceList(files.count > 4 ? URL(fileURLWithPath: files[4]) : nil)
+var words: [String: [KnownPiece.Line]] = [:]
+if let file = ProcessInfo.processInfo.environment["WORDS"] {
+    for line in try String(contentsOfFile: file, encoding: .utf8).split(separator: "\n") {
+        guard let own = try JSONSerialization.jsonObject(with: Data(line.utf8)) as? [String: Any], let path = own["file"] as? String, let lines = own["lines"] as? [[String: Any]] else { continue }
+        words[URL(fileURLWithPath: path).deletingPathExtension().lastPathComponent] = lines.map { .init(text: $0["text"] as? String ?? "", x: $0["x"] as? Double ?? 0, y: $0["y"] as? Double ?? 0, height: $0["h"] as? Double ?? 0) }
+    }
+}
+var pages = 0, changed = 0
+for line in try String(contentsOfFile: files[1], encoding: .utf8).split(separator: "\n").map({ $0.components(separatedBy: "\t") }) {
+    guard let image = picture(line[1]), let file = FileManager.default.contents(atPath: line[2]), var sheet = try? Sheet(file: file) else { check(false, "\(line[0]) is not there"); continue }
+    sheet.repairRhythm()
+    let own = ScanRepair.plain(sheet, file: file, picture: image)
+    let fixes = ScanFixes(own.changes, own.doubts, in: &sheet)
+    let typed = line.count > 3 ? FileManager.default.contents(atPath: line[3]).flatMap { try? Sheet(file: $0) } : nil
+    var found = KnownPiece.Found(sheet: sheet, fixes: fixes), start = worked()
+    if identifier != nil { found = KnownPiece.look(sheet, fixes, words: words[line[0]] ?? [], pictures: [], identifier: identifier, list: list) { _ in nil } }
+    let named = worked() - start
+    start = worked()
+    if let typed { found.fixes.add(KnownPiece.compared(sheet, with: typed, [KnownPiece.Eye(image)].compactMap { $0 }, first: 1000), to: &found.sheet) }
+    let compared = worked() - start, known = found.fixes.items.filter { $0.change.kind == .known }
+    (pages, changed) = (pages + 1, changed + known.count)
+    print("PAGE \(line[0]): \(found.names.prefix(3).map { "\($0.composer): \($0.title)" }.joined(separator: " | ")) \(String(format: "%.1f s, %.1f s", named, compared))")
+    for item in known { print("     ", item.words(in: found.sheet)) }
+    // Each taken back alone, and all of them, is what it was.
+    var back = found
+    for index in back.fixes.items.indices where back.fixes.items[index].change.kind == .known { back.fixes.toggle(index, in: &back.sheet) }
+    if back.sheet.bars != sheet.bars { check(false, "\(line[0]): taken back, it is not what it was") }
+    for index in found.fixes.items.indices where found.fixes.items[index].change.kind == .known {
+        var one = found
+        one.fixes.toggle(index, in: &one.sheet)
+        let bar = found.fixes.items[index].change.bars.lowerBound
+        if one.sheet.bars[bar] != sheet.bars[bar] || one.sheet.bars.indices.contains(where: { $0 != bar && one.sheet.bars[$0] != found.sheet.bars[$0] }) { check(false, "\(line[0]): bar \(bar + 1) does not go back alone") }
+        one.fixes.toggle(index, in: &one.sheet)
+        if one.sheet != found.sheet { check(false, "\(line[0]): bar \(bar + 1) does not come again") }
+    }
+    let out: [String: Any] = ["before": shown(sheet), "after": shown(found.sheet), "known": known.map { ["bar": $0.change.bars.lowerBound, "words": $0.change.words] as [String: Any] }]
+    try JSONSerialization.data(withJSONObject: out).write(to: folder.appending(path: line[0] + ".json"))
+}
+check(pages > 0, "\(pages) pages, \(changed) bars changed")
+print(failed == 0 ? "all right" : "\(failed) bad")
+exit(failed == 0 ? 0 : 1)
