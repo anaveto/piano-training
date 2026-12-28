@@ -1576,8 +1576,8 @@ final class UITests: XCTestCase {
             app.buttons[name].firstMatch.tap()
         }
         shot("notes")
-        for _ in 0..<16 where !app.buttons["Block chords"].isHittable { app.swipeUp(velocity: 400) }
-        for _ in 0..<8 where !app.buttons["None"].firstMatch.isHittable { app.swipeUp(velocity: 400) }
+        for _ in 0..<16 where !app.switches["Block chords"].isHittable { app.swipeUp(velocity: 400) }
+        for _ in 0..<20 where !app.buttons["None"].firstMatch.isHittable { app.swipeUp(velocity: 400) }
         app.buttons.matching(identifier: "None").allElementsBoundByIndex.last { $0.isHittable }!.tap()
         for _ in 0..<8 where !app.buttons["F♯m"].isHittable { app.swipeUp(velocity: 400) }
         for key in ["E♭", "A", "F♯m"] { app.buttons[key].tap() }
@@ -1964,10 +1964,11 @@ final class UITests: XCTestCase {
         go("echo", "Listen", "")
         app.swipeDown(velocity: 3000)
         app.segmentedControls.buttons["Read"].tap()
-        XCTAssertTrue(app.buttons["Quarters and halves"].waitForExistence(timeout: 5))
-        for name in ["Quarters and halves", "Eighths"] { app.buttons[name].firstMatch.tap() }
-        for _ in 0..<16 where !app.buttons["Eighths in twos and threes"].isHittable { app.swipeUp(velocity: 400) }
-        app.buttons["Eighths in twos and threes"].firstMatch.tap()
+        XCTAssertTrue(app.switches["Quarters and halves"].waitForExistence(timeout: 5))
+        for name in ["Quarters and halves", "Eighths", "Eighths in twos and threes"] {
+            for _ in 0..<16 where !app.switches[name].isHittable { app.swipeUp(velocity: 400) }
+            app.switches[name].switches.firstMatch.tap()
+        }
         for _ in 0..<16 where !app.buttons["Another metre"].isHittable { app.swipeUp(velocity: 400) }
         app.buttons["Another metre"].tap()
         for name in ["+3", "+2", "+3"] { app.buttons[name].tap() }

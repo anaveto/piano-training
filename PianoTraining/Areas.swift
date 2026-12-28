@@ -27,6 +27,22 @@ struct Area: Hashable, Identifiable {
         }
     }
 
+    /// What is trained in it.
+    @MainActor var about: String? {
+        switch subject {
+        case .keys: part == Area.free ? "harder music than in time: it waits until each note is right" : "new music at your level, played in time"
+        case .notes where part.isEmpty: "a note sounds, and you play it"
+        case .chords: "a symbol such as Cm7 stands there, and you play the chord"
+        case .notes, .byEar, .theory: Quiz.Kind(rawValue: part)?.details
+        case .rhythm: Skill.named[part]?.about ?? Ratio(part)?.about
+        case .harmony: Voicing(rawValue: part)?.details
+        case .solo: SoloWay(rawValue: part)?.details
+        case .leads: LeadWay(rawValue: part)?.details
+        case .technique: part == Area.dynamics ? "scales and exercises at an easy tempo, played loud, soft, louder or softer as the signs say" : Drill.Family(rawValue: part)?.about
+        case .passages: Pieces.shared.isExercise(part) ? "an exercise that you made" : "a passage that you learn in “\(subject.title)”"
+        }
+    }
+
     /// The area of Technique whose exercises ask for a loudness, at an easy tempo.
     static let dynamics = "Dynamics"
     /// The area of Sight reading where the music waits for the notes: harder music than in time.

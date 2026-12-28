@@ -165,7 +165,7 @@ struct TechniqueMaterial: View {
 
     static func nodes(_ own: Technique) -> [Leaf] {
         func needs(_ form: Drill.Form, _ leaves: [Leaf]) -> [Leaf] { own.forms.contains(form) ? leaves : leaves.map { $0.needing(form.rawValue, "chosen") } }
-        return Material.all.map { Leaf($0.name, also: [$0.group.rawValue]) } + Drill.Form.allCases.map { Leaf($0.rawValue, also: [$0.group.rawValue]) }
+        return Material.all.map { Leaf($0.name, also: [$0.group.rawValue]) } + Drill.Form.allCases.map { Leaf(Words($0.rawValue, $0.about), also: [$0.group.rawValue]) }
             + needs(.pattern, patterns(own).map { Leaf($0.name, also: ["Finger patterns"]) })
             + needs(.reach, Leap.Kind.allCases.map { Leaf(big($0.name), also: ["Leaps"]) } + Leap.reaches.map { Leaf(big(Leap.name($0)), also: ["Leaps"]) } + [Leaf(apart)]) + SightKeyPicker(keys: .constant([])).nodes
     }
@@ -196,16 +196,11 @@ struct TechniqueMaterial: View {
         }
         Section {
             ForEach(Drill.Form.Group.allCases, id: \.self) { group in
-                VStack(alignment: .leading, spacing: 8) {
-                    Text(group.rawValue).foregroundStyle(.secondary)
-                    LazyVGrid(columns: [GridItem(.adaptive(minimum: 170), spacing: 8)], spacing: 8) {
-                        ForEach(Drill.Form.allCases.filter { $0.group == group }, id: \.self) { form in
-                            Chip(title: form.rawValue, on: own.forms.contains(form)) { settings.technique.forms.formSymmetricDifference([form]) }.spot(form.rawValue)
-                                .opacity(possible.contains(form) ? 1 : 0.35)
-                        }
-                    }
+                Text(group.rawValue).foregroundStyle(.secondary)
+                ForEach(Drill.Form.allCases.filter { $0.group == group }, id: \.self) { form in
+                    Toggle(form.rawValue, form.about, isOn: Binding { own.forms.contains(form) } set: { _ in settings.technique.forms.formSymmetricDifference([form]) }).spot(form.rawValue)
+                        .opacity(possible.contains(form) ? 1 : 0.35)
                 }
-                .padding(.vertical, 6)
             }
         } header: {
             Text("Played as")

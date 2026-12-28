@@ -404,11 +404,12 @@ struct AreaRows: Rowed {
                     Titled(subject.title) {
                     Section {
                         Each(areas) { area in
-                            Toggle(Words(area.name, nil), isOn: Binding { !settings.practiceWithoutAreas.contains(area.id) } set: {
+                            let words = Words(area.name, area.about)
+                            Toggle(words, isOn: Binding { !settings.practiceWithoutAreas.contains(area.id) } set: {
                                 if $0 { settings.practiceWithoutAreas.remove(area.id) } else { settings.practiceWithoutAreas.insert(area.id) }
                             }) {
                                 HStack {
-                                    Text(area.name)
+                                    Named(words, stacked: true)
                                     Spacer()
                                     Text(state(courses[area.subject], area.part)).foregroundStyle(.secondary).monospacedDigit()
                                 }

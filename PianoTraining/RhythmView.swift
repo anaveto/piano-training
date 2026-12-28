@@ -154,7 +154,7 @@ struct RhythmMaterial: View {
     private var own: Rhythm { settings.rhythm }
 
     static func nodes(_ own: Rhythm) -> [Leaf] {
-        Skill.all.map { Leaf($0.name, also: [$0.group.rawValue]) } + Ratio.ready.map { Leaf($0.name, also: ["Polyrhythm"]) } + (Metre.common + own.own).map { Leaf($0.name, also: ["Metre"]) }
+        Skill.all.map { Leaf(Words($0.name, $0.about), also: [$0.group.rawValue]) } + Ratio.ready.map { Leaf(Words($0.name, $0.about), also: ["Polyrhythm"]) } + (Metre.common + own.own).map { Leaf($0.name, also: ["Metre"]) }
     }
 
     var body: some View {
@@ -164,26 +164,26 @@ struct RhythmMaterial: View {
     }
 
     @ViewBuilder private var skills: some View {
-        Section("Rhythms") {
+        Section {
             HStack(spacing: 24) {
                 Button("All") { settings.rhythm.skills = Set(Skill.all.map(\.id)) }
                 Button("None") { settings.rhythm.skills = [] }
             }
             .buttonStyle(.borderless).padding(.vertical, 6)
-            ForEach(Skill.Group.allCases, id: \.self) { group in
-                VStack(alignment: .leading, spacing: 8) {
-                    Text(group.rawValue).foregroundStyle(.secondary)
-                    chips(Skill.all.filter { $0.group == group }, width: 220, \.name, on: { own.skills.contains($0.id) }) { settings.rhythm.skills.formSymmetricDifference([$0.id]) }
+        } header: { Text("Rhythms") }
+        ForEach(Skill.Group.allCases, id: \.self) { group in
+            Section(group.rawValue) {
+                ForEach(Skill.all.filter { $0.group == group }) { skill in
+                    Toggle(skill.name, skill.about, isOn: Binding { own.skills.contains(skill.id) } set: { _ in settings.rhythm.skills.formSymmetricDifference([skill.id]) }).spot(skill.name)
                 }
-                .padding(.vertical, 6)
             }
         }
     }
 
     @ViewBuilder private var ratios: some View {
-        Section("Polyrhythms, right against left") {
+        Section {
             chips(Ratio.ready, width: 130, \.name, on: { own.against.contains($0.id) }) { settings.rhythm.against.formSymmetricDifference([$0.id]) }.padding(.vertical, 6)
-        }
+        } header: { Text("Polyrhythms, right against left") } footer: { Text("3 against 2: \(Ratio().about).") }
     }
 
     @ViewBuilder private var metres: some View {
