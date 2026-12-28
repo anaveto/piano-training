@@ -82,7 +82,10 @@ struct PiecesView: View {
         .fullScreenCover(item: $draft, onDismiss: { course.adopt(settings) }) { SheetEditor(player: player, draft: $0) }
         .fullScreenCover(isPresented: $showsChords, onDismiss: { course.adopt(settings) }) { ChordsView(player: player) }
         .fileImporter(isPresented: $showsFiles, allowedContentTypes: PiecesView.types) { result in
-            do { take(try result.get()) } catch { problem = "The file was not opened: \(error.localizedDescription)" }
+            do { take(try result.get()) } catch {
+                log.error("file not opened: \(error)")
+                problem = "The file was not opened: \(error.localizedDescription)"
+            }
         }
         .alert("Not opened", isPresented: Binding { problem != nil } set: { if !$0 { problem = nil } }) {} message: { Text(problem ?? "") }
         .confirmationDialog("Delete “\(leaving?.title ?? "")”?", isPresented: Binding { leaving != nil } set: { if !$0 { leaving = nil } }, titleVisibility: .visible) {
@@ -195,15 +198,23 @@ struct PiecesView: View {
             // The system's copy of a file that another app handed over.
             if url.deletingLastPathComponent().lastPathComponent == "Inbox" { try? FileManager.default.removeItem(at: url) }
         }
+        var data = Data()
         do {
-            let data = try Data(contentsOf: url)
-            if let picture = UIImage(data: data) { return read(picture) }
+            data = try Data(contentsOf: url)
+            if let picture = UIImage(data: data) {
+                log.notice("file taken in: \(url.lastPathComponent), \(data.count) bytes, a picture of \(Int(picture.size.width)) x \(Int(picture.size.height))")
+                return read(picture)
+            }
             var sheet = try Sheet(file: data)
             if sheet.title.isEmpty { sheet.title = url.deletingPathExtension().lastPathComponent }
             let piece = Work(id: Pieces.newID(), sheet: sheet, source: .file)
             pieces.save(piece)
             pieces.keep(data, "musicxml", of: piece.id)
-        } catch { problem = "\(url.lastPathComponent): \((error as? Sheet.Unfit)?.description ?? error.localizedDescription)" }
+            log.notice("file taken in: \(url.lastPathComponent), \(data.count) bytes, as \(piece.id), \(sheet.bars.count) bars")
+        } catch {
+            log.error("file not taken in: \(url.lastPathComponent), \(data.count) bytes\(data.isEmpty ? "" : ", kept as " + log.keep(data, url.lastPathComponent)): \(error)")
+            problem = "\(url.lastPathComponent): \((error as? Sheet.Unfit)?.description ?? error.localizedDescription)"
+        }
     }
 
     /// The picture opens the editor, where the reading appears under it.
@@ -436,7 +447,7 @@ struct PieceView: View {
         }
     }
     /// By the beats of the first bar that is played.
-    private func shown(_ tempo: Int) -> String { (piece?.sheet.time(at: bars.lowerBound)).map { Piece.tempo(tempo, $0.beats, $0.unit) } ?? "\(tempo) quarter notes a minute" }
+    private func shown(_ tempo: Int) -> String { (piece?.sheet.metres[bars.lowerBound].tempo(tempo)) ?? "\(tempo) quarter notes a minute" }
 
     private func part(at tempo: Int) -> SightReader.Part {
         SightReader.Part(id: id, bars: bars, tempo: tempo, sharps: sharps, hand: hand == 2 ? nil : hand, isFree: settings.playing.isFree, repeats: settings.playing.repeats, pushes: settings.playing.pushes)

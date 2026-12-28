@@ -519,7 +519,7 @@ struct PracticeSettings: View {
             }
             Section {
                 Number(.goalScales, usual: first.technique.most / 4, Binding { settings.technique.most / 4 } set: { settings.technique.most = 4 * $0 }, 30...300, step: 5) { "sixteenths at \($0) beats a minute" }
-                Number(.goalRhythms, usual: first.rhythm.most, $settings.rhythm.most, max(30, settings.push.firstTempo)...300, step: 5) { "\($0) beats a minute" }
+                Number(.goalRhythms, usual: first.rhythm.most, $settings.rhythm.most, max(30, settings.push.firstTempo)...300, step: 5) { "\($0) quarter notes a minute" }
                 Number("Done when perfect on", "On this many days an exercise of Technique, Rhythm or Pieces has to be perfect at its goal tempo, one of Technique in each of its keys. Then it is done and comes back seldom.", usual: first.goalDays, $settings.goalDays, 1...30) { counted($0, "day") }
                 Number("The hard spot alone after", "When an exercise of Technique or a passage gets no faster for this long, only the notes that go wrong come for a while. An exercise of Technique counts so many turns of each of its keys.", usual: first.partTurns, $settings.partTurns, 0...30) { $0 == 0 ? "never" : counted($0, "day") + " without a gain" }
                 Number("Put aside after", "When an exercise gets no faster for this many days, it is left out for a while. An exercise of Technique counts so many turns of each of its keys.", usual: first.stuckTurns, $settings.stuckTurns, 0...30) { $0 == 0 ? "never" : counted($0, "day") + " without a gain" }
@@ -588,7 +588,7 @@ struct EarQuestion: View {
 
     var body: some View {
         VStack(spacing: 16) {
-            NotationView(moments: trainer.phase == .shown || trainer.isNew ? trainer.question.map { [Written(key: $0)] } : [], room: room, size: Double(settings.staffSize) / 100)
+            NotationView(moments: trainer.phase == .shown || trainer.isNamed ? trainer.question.map { [Written(key: $0)] } : [], room: room, size: Double(settings.staffSize) / 100)
                 .frame(maxHeight: .infinity)
             Button(action: trainer.replay) {
                 Image(systemName: "speaker.wave.2.fill").font(.system(size: 30))
@@ -615,9 +615,10 @@ struct EarQuestion: View {
         switch trainer.phase {
         case .answering:
             let count = trainer.question.count
-            return trainer.isNew ? "New note: \(trainer.course.name("\(trainer.question[0])"))" : count == 1 ? "Play the note"
+            return trainer.isNamed ? "New note: \(trainer.course.name("\(trainer.question[0])"))" : trainer.isNew ? "A new note: play what you hear" : count == 1 ? "Play the note"
                 : "Play the \(count) notes: \(trainer.played.count) of \(count)"
-        case .shown, .stopped: return " "
+        case .shown: return trainer.isNamed ? "New note: \(trainer.course.name("\(trainer.question[0])"))" : " "
+        case .stopped: return " "
         case .playing: return "Listen"
         }
     }

@@ -457,7 +457,7 @@ struct SheetEditor: View {
     private func record() {
         hush()
         let bar = chosen?.bar ?? 0
-        recorder = Recorder(player, bar: bar, tempo: sheet.tempo, time: sheet.time(at: bar))
+        recorder = Recorder(player, bar: bar, tempo: sheet.tempo, metre: sheet.metres[bar])
     }
 
     private func stopRecording() {
@@ -477,19 +477,18 @@ final class Recorder {
     private(set) var played: [Sheet.Played] = []
     private var task: Task<Void, Never>?
 
-    init(_ player: Player, bar: Int, tempo: Int, time: Sheet.Time) {
+    init(_ player: Player, bar: Int, tempo: Int, metre: Metre) {
         (self.player, self.bar, tick) = (player, bar, 1 / (8 * Double(tempo)))
-        let first = Settings(), isCompound = Piece.isCompound(time.beats, time.unit), beat = isCompound ? 5760 / time.unit : min(480, 1920 / time.unit)
-        let parts = Ticks.parts(Double(beat) * tick, [isCompound ? 3 : 2], isCompound: isCompound, first), whole = time.ticks, tick = tick, start = SightReader.now + 0.5 + Double(whole) * tick
+        let first = Settings(), beats = Beats(metre), whole = metre.ticks, tick = tick, start = SightReader.now + 0.5 + Double(whole) * tick
         self.start = start
         player.startClicks(1, weak: 0.6, between: Float(first.betweenBeat) / 100)
         task = Task {
-            var next = -whole
+            var next = -metre.lengths.count
             while !Task.isCancelled {
-                while start + Double(next) * tick < SightReader.now + 0.5 {
-                    player.click(at: start + Double(next) * tick, strong: next % whole == 0)
-                    for part in 1..<parts { player.click(at: start + Double(next + part * beat / parts) * tick, strong: false, between: true) }
-                    next += beat
+                while case let beat = beats[next], start + Double(beat.tick) * tick < SightReader.now + 0.5 {
+                    player.click(at: start + Double(beat.tick) * tick, strong: beat.isStrong)
+                    for part in Ticks.places(beat, Double(beat.length) * tick, [], first) { player.click(at: start + Double(part) * tick, strong: false, between: true) }
+                    next += 1
                 }
                 try? await Task.sleep(for: .milliseconds(50))
             }
@@ -528,7 +527,7 @@ private struct Facts: View {
                 Section {
                     TextField("Title", text: $sheet.title)
                     TextField("Composer", text: $sheet.composer)
-                    Number("Tempo", nil, usual: nil, $sheet.tempo, 20...300, step: 2) { Piece.tempo($0, sheet.time(at: 0).beats, sheet.time(at: 0).unit) }
+                    Number("Tempo", nil, usual: nil, $sheet.tempo, 20...300, step: 2) { sheet.metres[0].tempo($0) }
                 }
                 Section {
                     if bar > 0 { Toggle("From bar \(bar + 1) on, not from the beginning", nil, isOn: $isHere) }

@@ -27,7 +27,7 @@ struct Guide: Equatable {
     /// How an exercise begins that was never played.
     private static func new(_ subject: Subject, _ settings: Settings) -> String {
         let practice = settings[practice: subject], tries = settings.push.tries
-        return (practice == .off ? "It" : "It starts with a practice round, \(practice == .free ? "in free tempo" : "with the metronome"), which is not graded. Then it") + " begins at \(settings.push.firstTempo) beats a minute"
+        return (practice == .off ? "It" : "It starts with a practice round, \(practice == .free ? "in free tempo" : "with the metronome"), which is not graded. Then it") + " begins at \(settings.push.firstTempo) quarter notes a minute"
             + (tries > 1 ? ". It gets slower only if \(tries) tries go wrong there." : ".") + " The gear on this page changes that."
     }
 
@@ -93,12 +93,14 @@ struct Guide: Equatable {
                 "From easy to hard": "One chord, two chords, then progressions from songs, blues and jazz. First only the root, then the chord from its root up, the chord closest to the one before, chords without their root, and finally a triad of another root over third and seventh."])
         case .leads:
             guard let way = LeadWay(rawValue: parts[0]) else { return nil }
-            let voicing = way.voicing, task = pattern.map { "Right hand the tune, \($0)" } ?? way.task
+            let voicing = way.voicing, tune = way.group == .accompany && settings.leads.tune, bass = settings.leads.bass && voicing?.needsBass == true && way != .left
+            let plays = tune || bass ? "The app plays the " + (tune ? bass ? "tune and the bass." : "tune." : "bass.") : nil
+            let task = pattern.map { "Right hand the tune, \($0)" } ?? [way.task, plays].compactMap { $0 }.joined(separator: " ")
             return Guide("Lead sheets", task, [
                 "What a lead sheet is": "Just a tune with chord symbols above it. In sight reading every note is written; here you make the chords from the symbols.",
-                "On the page": (way.group == .accompany ? "The chord symbols\(facts.shown == .notes ? " and the notes" : " over empty bars"): the app plays the tune." : "The tune, with the chord symbols above it.") + (facts.shown == .notes ? " The chords are written out." : " Only the first chord is written out, to show where to begin." + later) + (way == .walking ? " The bass line is written." : way == .fills ? " The fills are written out." : ""),
+                "On the page": (way.group == .accompany ? "The chord symbols\(facts.shown == .notes ? " and the notes" : " over empty bars")" + (tune ? ": the app plays the tune." : ".") : "The tune, with the chord symbols above it.") + (facts.shown == .notes ? " The chords are written out." : " Only the first chord is written out, to show where to begin." + later) + (way == .walking ? " The bass line is written." : way == .fills ? " The fills are written out." : ""),
                 "What to play": task,
-                "What the app plays": way.group == .accompany ? "The tune" + (settings.leads.bass && voicing?.needsBass == true && way != .left ? ", and the bass note of each chord." : ".") : settings.leads.bass && voicing?.needsBass == true && way != .left ? "The bass note of each chord." : "Only the metronome.",
+                "What the app plays": tune ? "The tune" + (bass ? ", and the bass note of each chord." : ".") : bass ? "The bass note of each chord." : "Only the metronome.",
                 "Chord symbols": symbols + further + ([.position, .left, .shell].contains(way) ? " Leave that bass note out here: a bass player would play it." : ""),
                 "“Swing” over the music": facts.isSwung ? swing : nil,
                 "What counts": "The right keys, those of the chords\(octave(settings.leads.exact).dropFirst()), on the beat, and held until the next chord. " + colours,
@@ -250,16 +252,16 @@ extension Voicing {
 extension LeadWay {
     var task: String {
         switch self {
-        case .bass: "Left hand: only the note that each symbol names. The app plays the tune."
-        case .position: "Left hand: each chord from its root up. The app plays the tune."
+        case .bass: "Left hand: only the note that each symbol names."
+        case .position: "Left hand: each chord from its root up."
         case .roots: "Right hand the tune, left hand only the note that each symbol names."
         case .left: "Right hand the tune, left hand each chord, close to the one before."
         case .shell: "Right hand the tune, left hand root and seventh, or root and third, as the small line under the symbol says."
-        case .rootless: "Right hand the tune, left hand each chord without its root. The app plays the bass."
+        case .rootless: "Right hand the tune, left hand each chord without its root."
         case .under: "Right hand the tune with two notes of the chord under it, left hand the bass note."
-        case .block: "Left hand the root, right hand the chord. The app plays the tune."
-        case .guide: "Left hand the root, right hand third and seventh. The app plays the tune."
-        case .spread: "Left hand third and seventh, right hand ninth and fifth. The app plays tune and bass."
+        case .block: "Left hand the root, right hand the chord."
+        case .guide: "Left hand the root, right hand third and seventh."
+        case .spread: "Left hand third and seventh, right hand ninth and fifth."
         case .stride: "Right hand the tune, left hand the bass note on the strong beats and the chord on the others."
         case .walking: "Right hand the tune, left hand the written bass line, in even steps."
         case .fills: "Where the tune pauses, the right hand fills in with the written notes of the chord. Left hand each chord."

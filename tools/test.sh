@@ -176,6 +176,6 @@ PY
   grep -E "error:|Test Case.*(passed|failed)" "$out/$test.log"
   [[ -n "${KEEP:-}" ]] || xcrun simctl shutdown "$sim"
 }
-sims=("iPad (10th generation)" "iPad Air 11-inch (M2)")
+sims=("${SIM1:-iPad (10th generation)}" "${SIM2:-iPad Air 11-inch (M2)}")
 for test in ${@:2}; do run "$test" "${sims[1]}" & shift sims; done
 wait

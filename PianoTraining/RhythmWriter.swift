@@ -11,8 +11,8 @@ struct RhythmExercise {
     /// The app plays the other hand.
     var isAccompanied = false
     let on: Rhythm.On, level: Double
-    /// What the metronome counts, in ticks, and where its strong beats are.
-    let pulse: Int, strong: Set<Int>
+    /// How it is counted; where that changes, by quarters.
+    let metre: Metre
     /// Where the tempo changes, and what stands above the staves there; `part`: to which part of the tempo.
     var bends: [Bend] = [], words: [(tick: Int, name: String, part: Double?)] = []
     /// Beats a minute that make so many quarter notes.
@@ -50,22 +50,20 @@ extension Rhythm {
         case .beatRight: [beat(), voice()]
         case .both: skill.bars.isEmpty ? [voice(), voice()] : [voice(), beat()]
         }
-        var sheet = Sheet(), strong: Set<Int> = [], begun = 0
+        var sheet = Sheet()
         for (index, metre) in own.enumerated() {
             var bar = Sheet.Bar()
             for staff in 0...1 { if let events = staves[staff]?[index] { bar.voices[staff].events = events } }
             if index == 0 || own[index - 1] != metre { bar.time = Sheet.Time(beats: metre.beats, unit: metre.unit, groups: metre.groups) }
-            strong.formUnion(metre.strong.map { $0 + begun })
-            begun += metre.ticks
             sheet.bars.append(bar)
         }
-        let isThree = own.allSatisfy { $0.parts.allSatisfy { $0 % 360 == 0 && $0 % 480 != 0 } }, pulses = Set(own.map(\.pulse))
+        let isThree = own.allSatisfy { $0.parts.allSatisfy { $0 % 360 == 0 && $0 % 480 != 0 } }, metre = Set(own.map(\.quarters)).count == 1 ? first : Metre([4], 4)
         sheet.tempo = max(10, Int((isThree ? 1.5 * tempo : tempo).rounded()))
         put(&sheet, on, key)
         let way = hands.alone != nil ? 1 : hands == .both && skill.bars.isEmpty ? 3 : 2, item = "\(skill.id):\(way)"
         let (bends, words) = skill.bends(number, of: first.ticks)
-        return RhythmExercise(item: item, title: name(item)!, details: [skill.id == "changing" ? "" : first.name, "\(Int(tempo.rounded())) \(isThree ? "dotted quarters" : "quarter notes") a minute"].filter { !$0.isEmpty },
-                              sheet: sheet, hand: hands.alone, on: on, level: skill.level, pulse: pulses.count == 1 ? pulses.first! : 240, strong: strong, bends: bends, words: words, share: isThree ? 1.5 : 1)
+        return RhythmExercise(item: item, title: name(item)!, details: [skill.id == "changing" ? "" : first.name, metre.tempo(sheet.tempo)].filter { !$0.isEmpty },
+                              sheet: sheet, hand: hands.alone, on: on, level: skill.level, metre: metre, bends: bends, words: words, share: isThree ? 1.5 : 1)
     }
 
     /// Notes of the right hand against those of the left, over and over, and one stroke of both at the end. `other`: a ratio that takes turns with it.
@@ -87,10 +85,10 @@ extension Rhythm {
         sheet.bars.append(last)
         sheet.tempo = max(10, Int(tempo.rounded()))
         put(&sheet, on, key)
-        let bar = time.ticks, item = "\(ratio.id):0"
+        let item = "\(ratio.id):0"
         let details = [beats == 1 ? "" : "over \(beats) beats", "\(Int(tempo.rounded())) quarter notes a minute", other == nil && alone == nil ? ratio.grid ?? "" : ""]
         return RhythmExercise(item: item, title: Ratio(right: ratio.right, left: ratio.left).name + (other.map { ", then \($0.right) against \($0.left)" } ?? ""), details: details.filter { !$0.isEmpty },
-                              sheet: sheet, hand: alone, on: on, level: ratio.level, pulse: 480, strong: Set((0...count).map { $0 * bar }))
+                              sheet: sheet, hand: alone, on: on, level: ratio.level, metre: Metre(time.beats, time.unit))
     }
 
     /// Stands for the tone that a note gets at the end.

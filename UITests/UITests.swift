@@ -82,6 +82,9 @@ final class UITests: XCTestCase {
 
     func stepper(_ start: String) -> XCUIElement { app.steppers.matching(NSPredicate(format: "label BEGINSWITH %@", start)).firstMatch }
 
+    /// The value of a setting with a stepper: it is read with the name of the setting.
+    func stands(_ value: String, line: UInt = #line) { XCTAssertTrue(stepper(value).waitForExistence(timeout: 15), "not seen: \(value)", line: line) }
+
     /// What stands behind the gear of the first page.
     /// Puts first values back: nothing changes until that is confirmed.
     func reset(_ name: String, line: UInt = #line) {
@@ -177,14 +180,14 @@ final class UITests: XCTestCase {
         minus(1)
         minus(1)
         app.switches["Play the answer"].switches.firstMatch.tap()
-        see("0.0 s")
+        stands("0.0 s, Silence after each note")
         sleep(6)
         shot("fast")
         app.terminate()
         app.launch()
         see("Connected")
         enter(training)
-        see("0.0 s")
+        stands("0.0 s, Silence after each note")
         XCTAssertEqual(app.switches["Play the answer"].value as? String, "0")
         XCTAssertEqual(app.switches["Automatic"].value as? String, "0")
         XCUIDevice.shared.orientation = .landscapeLeft
@@ -283,7 +286,7 @@ final class UITests: XCTestCase {
         XCTAssertTrue(app.buttons["Start"].waitForExistence(timeout: 5))
         shot("setup")
         app.swipeUp()
-        XCTAssertTrue(app.staticTexts["60 beats a minute"].exists)
+        XCTAssertTrue(stepper("60 quarter notes a minute").exists)
         XCTAssertTrue(stepper("2 in a row").exists)
         XCTAssertTrue(app.staticTexts["Wait in the same key signature"].exists && stepper("4 beats").exists)
         XCTAssertTrue(app.staticTexts["Wait before another key signature"].exists && stepper("8 beats").exists)
@@ -377,14 +380,14 @@ final class UITests: XCTestCase {
         shot("setup")
         scroll("Wrong keys")
         shot("strictness")
-        see("100 ms early or late")
-        see("held up to 125%")
+        stands("100 ms early or late")
+        stands("held up to 125%")
         for name in ["Timing", "Note length", "Rests", "Wrong keys"] { XCTAssertEqual(app.switches[name].value as? String, "1", name) }
-        app.steppers["held up to 125%"].buttons.element(boundBy: 1).tap()
-        see("held up to 130%")
+        stepper("held up to 125%").buttons.element(boundBy: 1).tap()
+        stands("held up to 130%")
         flip("Timing")
         flip("Wrong keys")
-        XCTAssertFalse(app.staticTexts["100 ms early or late"].exists)
+        XCTAssertFalse(stepper("100 ms early or late").exists)
         shot("strictness changed")
         step("pedal")
         XCTAssertTrue(app.staticTexts["Count 1"].waitForExistence(timeout: 10))
@@ -399,7 +402,7 @@ final class UITests: XCTestCase {
         app.buttons["Sight reading"].tap()
         XCTAssertTrue(app.buttons["Start"].waitForExistence(timeout: 5))
         scroll("Note colors")
-        see("held up to 130%")
+        stands("held up to 130%")
         XCTAssertEqual(["Timing", "Note length", "Rests", "Wrong keys", "Note colors"].map { app.switches[$0].value as? String }, ["0", "1", "1", "0", "1"])
         flip("Note colors")
         step("pedal")
@@ -599,10 +602,12 @@ final class UITests: XCTestCase {
         manual(again: app.buttons["Chord notation"])
         see("Play the chord")
         shot("chord asked")
+        // None of them is right at first: more than one was asked where the page is read late.
+        func none() -> Bool { let own = score(); return own.count == 3 && own[0] == 0 && own[1] > 0 && own[2] == 0 }
         see("Incorrect")
-        XCTAssertEqual(score(), [0, 1, 0])
+        XCTAssertTrue(none())
         XCTAssertTrue(sheet.waitForExistence(timeout: 15))
-        XCTAssertEqual(score(), [0, 1, 0])
+        XCTAssertTrue(none())
         shot("chord correct")
         app.navigationBars.buttons.firstMatch.tap()
         enter(app.buttons["Chord notation"])
@@ -905,20 +910,30 @@ final class UITests: XCTestCase {
     func testAutomaticEar() {
         step("add A")
         see("Connected")
+        // The made-up player waits until the page was read.
+        step("silent")
         enter(training)
         let new = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'New note: '")).firstMatch
-        XCTAssertTrue(new.waitForExistence(timeout: 5))
-        XCTAssertTrue(["C4", "E4", "G4"].contains { new.label.hasSuffix($0) }, new.label)
-        XCTAssertTrue(sheet.exists)
+        // It is heard first; its name comes with the first answer.
+        see("A new note: play what you hear")
+        XCTAssertFalse(new.exists)
         shot("new note")
         XCTAssertFalse(app.buttons["Notes asked, None"].exists || app.staticTexts["Range"].exists)
         XCTAssertEqual(app.steppers.count, 2)
         XCTAssertEqual(standing("Learning ").map { String($0.prefix(11)) }, ["Learning C4", "Learning E4", "Learning G4"])
         XCTAssertEqual(standing("Known: "), ["Known: 0 of 12 notes"])
+        step("keys 61")
         see("Incorrect")
-        // Playing a new note that stands there is no answer.
+        XCTAssertTrue(new.waitForExistence(timeout: 5))
+        let named = ["C4": 60, "E4": 64, "G4": 67][String(new.label.suffix(2))]
+        XCTAssertNotNil(named, new.label)
+        XCTAssertTrue(sheet.exists)
+        shot("named")
+        // Playing a new note is no answer.
         XCTAssertEqual(score(), [])
         step("perfect")
+        step("loud")
+        step("keys \(named ?? 60)")
         sleep(25)
         shot("goes on")
         let learning = standing("Learning ")
@@ -2810,7 +2825,7 @@ final class UITests: XCTestCase {
         }
         XCTAssertTrue(app.buttons["With the metronome"].isSelected)
         shot("settings")
-        let first = stepper("60 beats a minute")
+        let first = stepper("60 quarter notes a minute")
         find(first)
         first.buttons.element(boundBy: 1).tap()
         app.buttons["Off"].tap()
@@ -2821,8 +2836,8 @@ final class UITests: XCTestCase {
         app.buttons["Settings"].tap()
         find(app.buttons["In free tempo"])
         XCTAssertTrue(app.buttons["In free tempo"].isSelected)
-        find(stepper("65 beats a minute"))
-        XCTAssertTrue(stepper("65 beats a minute").exists)
+        find(stepper("65 quarter notes a minute"))
+        XCTAssertTrue(stepper("65 quarter notes a minute").exists)
         shot("settings of Technique")
         app.buttons["Done"].tap()
     }
@@ -3472,7 +3487,8 @@ final class UITests: XCTestCase {
             sleep(2)
         }
         begin("add A")
-        app.navigationBars.buttons.firstMatch.tap()
+        // From the music over the page before it to the first page.
+        for _ in 0..<2 { app.navigationBars.buttons.firstMatch.tap(); sleep(1) }
         home { shot("the switch"); XCTAssertTrue(app.switches["Metronome from the piano"].exists || app.switches.matching(NSPredicate(format: "label BEGINSWITH 'Metronome from the piano'")).firstMatch.exists) }
         begin("add A", ["-clicksOnKeyboard", "NO"])
         begin("add B", chooses: "Piano-B")
@@ -3580,7 +3596,7 @@ final class UITests: XCTestCase {
         for name in ["leave", "add A", "silent"] { step(name) }
         see("Connected")
         training.tap()
-        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label == 'Play the note' OR label BEGINSWITH 'New note'")).firstMatch.waitForExistence(timeout: 10), "it begins by itself")
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label == 'Play the note' OR label BEGINSWITH 'A new note' OR label BEGINSWITH 'New note'")).firstMatch.waitForExistence(timeout: 10), "it begins by itself")
         step("pedal")
         sleep(2)
         XCTAssertTrue(app.buttons["Pause"].exists, "the middle pedal does nothing now")
@@ -3669,7 +3685,7 @@ final class UITests: XCTestCase {
             shot("areas")
             app.navigationBars["Areas"].buttons.firstMatch.tap()
             XCTAssertTrue(app.switches["Ear"].waitForExistence(timeout: 5))
-            app.swipeUp()
+            for _ in 0..<12 where !stepper("5 min, An area has its turn for at most").isHittable { app.swipeUp(velocity: 400) }
             for (minutes, bound) in [3, 2].map({ ($0, "least") }) + [5, 4, 3, 2].map({ ($0, "most") }) {
                 let it = stepper("\(minutes) min, An area has its turn for at \(bound)")
                 XCTAssertTrue(it.waitForExistence(timeout: 3), "\(minutes) \(bound)")

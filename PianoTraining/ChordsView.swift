@@ -50,7 +50,12 @@ struct ChordsView: View {
     private func engrave() async {
         guard !own.chords.isEmpty else { return plate = nil }
         let sheet = own.sheet(every: isEvery).fitted
-        let made = await Task.detached(priority: .userInitiated) { try? Plate(sheet) }.value
+        let made = await Task.detached(priority: .userInitiated) { () -> Plate? in
+                do { return try Plate(sheet) } catch {
+                    log.error("not drawn: \(sheet.title), \(sheet.bars.count) bars: \(error)")
+                    return nil
+                }
+            }.value
         if !Task.isCancelled, let made { plate = made }
     }
 

@@ -24,8 +24,8 @@ func expect(_ name: String, _ ok: Bool) { print(ok ? "ok  " : "BAD ", name); if 
     expect("\(FrequentChord.all.count) chords from G and C on", chords.path.count == FrequentChord.all.count && chords.path.contains("0:|4") && chords.learning.map(chords.name) == ["G", "C"])
     expect("150 keys and grades", keys.path.count == 150)
     print("      ", keys.path.prefix(22).map(keys.name).joined(separator: " | "))
-    let level = { (item: String) in abs(Course.key(item)!.key.sharps) + 3 * Course.grades.firstIndex(of: Course.key(item)!.grade)! }
-    expect("few signs and easy grades first", zip(keys.path, keys.path.dropFirst()).allSatisfy { level($0) <= level($1) })
+    let level = { (item: String) in Course.key(item)!.key.place + 3 * Double(Course.grades.firstIndex(of: Course.key(item)!.grade)!) }
+    expect("frequent keys and easy grades first, C, G and F in major, Am, Dm and Em in minor: \(keys.path.prefix(6))", Array(keys.path.prefix(6)) == ["2:7", "2:22", "2:8", "2:21", "2:23", "2:6"] && zip(keys.path, keys.path.dropFirst()).allSatisfy { level($0) <= level($1) })
 
     // One item through its stages. `others`: so many questions to other chords.
     let one = course(.chords), g = "7:", c = "0:"
@@ -519,7 +519,7 @@ func expect(_ name: String, _ ok: Bool) { print(ok ? "ok  " : "BAD ", name); if 
     for _ in 0..<3 { play(0.8, at: 60) }
     expect("three at the goal: not yet", read[key].stage == .learning && read[key].steps == 3)
     play(0.8, at: 60)
-    expect("the fourth: known, the next key comes in", read[key].stage == .known && read.learning.map(read.name) == ["Am, grade 2", "G, grade 2"])
+    expect("the fourth: known, the next key comes in", read[key].stage == .known && read.learning.map(read.name) == ["Am, \(Course.words(2))", "G, \(Course.words(2))"])
     let easy = course(.keys)
     for _ in 0..<2 { easy.played(key, "2-1", share: 0.95, staves: [0.95, 0.95], alone: false, tempo: 60, goal: 60, automatic: true) }
     expect("too easy: two are enough", easy[key].stage == .known)

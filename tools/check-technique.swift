@@ -138,7 +138,7 @@ let log = Logger(OSLog.disabled)
                 for tones in own {
                     let keys = tones.map(\.key)
                     if keys != keys.sorted() || Set(keys).count != keys.count || keys.last! - keys[0] > 12 { bad.append("no hand takes \(keys)") }
-                    if keys[0] < [55, 29][staff] || keys.last! > [93, 67][staff] || !keys.allSatisfy({ scale.contains($0 % 12) }) { bad.append("\(keys) in \(key.name), staff \(staff)") }
+                    if !leap.fields[staff].contains(keys[0]) || !leap.fields[staff].contains(keys.last!) || !keys.allSatisfy({ scale.contains($0 % 12) }) { bad.append("\(keys) in \(key.name), staff \(staff)") }
                     all.insert(keys[0] % 12)
                 }
                 first.insert(own[0][0].key % 12)
