@@ -970,8 +970,8 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
         go(reader.passages[0].start - 0.1)
         agree("the count-off", Clock.now - 3000)
         while reader.passages.count < 3 { go(Clock.now + 0.5) }
-        // A fast one is over in less than three seconds. The pause comes before its last note, or the next one would come after it.
-        let own = reader.passages[2], last = own.piece.notes.indices.filter(own.isPlayed).map { own.piece.notes[$0].start }.max()!
+        // A fast one is over in less than three seconds. The pause comes before its last key, or the next one would come after it.
+        let own = reader.passages[2], last = own.piece.notes.indices.filter { own.isPlayed($0) && own.piece.notes[$0].key > 0 && own.piece.notes[$0].end > own.piece.notes[$0].start }.map { own.piece.notes[$0].start }.max()!
         go(own.start + min(3, own.sounds(last) * own.tick / 2))
         agree("two exercises and the count-offs", Clock.now - 3000)
         let before = Clock.now - 3000
