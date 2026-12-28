@@ -581,12 +581,10 @@ struct LineView: View {
             let scale = size.width / (Drawing.margin + reader.width)
             context.scaleBy(x: scale, y: scale)
             context.translateBy(x: Drawing.margin, y: 0)
-            row.drawing.ground.forEach { context.fill($0, with: .foreground) }
-            if isEnd { row.closing.forEach { context.fill($0, with: .foreground) } }
-            for (note, paths) in row.drawing.around where passage.isSeen(note) { paths.forEach { context.fill($0, with: .foreground) } }
-            for (note, paths) in row.drawing.notes where passage.isSeen(note) {
-                let plain: GraphicsContext.Shading = passage.isPlayed(note) ? .foreground : .color(Color.track)
-                paths.forEach { context.fill($0, with: colored ? passage.shown(note).map { .color(settings.color($0)) } ?? plain : plain) }
+            row.drawing.draw(in: context, with: (isEnd ? row.closing : []) + row.drawing.around.filter { passage.isSeen($0.note) }.flatMap(\.paths)) { note in
+                guard passage.isSeen(note) else { return nil }
+                if colored, let mark = passage.shown(note) { return .color(settings.color(mark)) }
+                return passage.isPlayed(note) ? .foreground : .color(Color.track)
             }
             for extra in colored && !passage.isPractice ? passage.extras : [] where extra.tick >= Double(row.line.start) && extra.tick < Double(row.line.end) && passage.isScored(at: extra.tick) {
                 row.drawing.paths(of: extra, in: row).forEach { context.fill($0, with: .color(settings.color(.wrong))) }
@@ -603,20 +601,7 @@ struct LineView: View {
         .overlay { if colored, saysWhy { ReasonsView(row: row, width: reader.width, settings: settings) } }
         .overlay { if passage === reader.asked { MarksView(row: row, width: reader.width, marks: reader.verdict.marks) } }
         .overlay {
-            if settings.showsBar, row.id == reader.current, reader.phase != .stopped {
-                TimelineView(.animation) { timeline in
-                    Canvas { context, size in
-                        // The date makes each frame a new drawing.
-                        _ = timeline.date
-                        guard let x = reader.position(in: row) else { return }
-                        let scale = size.width / (Drawing.margin + reader.width), space = Drawing.space * scale
-                        let top = Double(row.line.staves[0]) * scale - 3 * space
-                        let bar = CGRect(x: (Drawing.margin + x) * scale - 0.4 * space, y: top, width: 2 * space,
-                                         height: Double(row.line.staves.last!) * scale + 7 * space - top)
-                        context.fill(Path(roundedRect: bar, cornerRadius: space / 2), with: .color(.accentColor.opacity(0.22)))
-                    }
-                }
-            }
+            if settings.showsBar, row.id == reader.current, reader.phase != .stopped { MovingBar(line: row.line, width: Drawing.margin + reader.width) { _ in reader.position(in: row) } }
         }
         .aspectRatio((Drawing.margin + reader.width) / Double(row.line.height), contentMode: .fit)
         .accessibilityElement()
@@ -625,6 +610,26 @@ struct LineView: View {
     }
 
     private func count(_ mark: Mark) -> Int { row.drawing.notes.filter { row.passage.shown($0.note) == mark }.count }
+}
+
+/// Where the music is in a line, at a time: from above the upper staff to below the lower one.
+struct MovingBar: View {
+    let line: Piece.Line
+    /// Of the whole line, in the units of the engraving.
+    let width: Double
+    let place: (Date) -> Double?
+
+    var body: some View {
+        TimelineView(.animation) { timeline in
+            Canvas { context, size in
+                guard let x = place(timeline.date) else { return }
+                let scale = size.width / width, space = Drawing.space * scale, top = Double(line.staves[0]) * scale - 3 * space
+                let bar = CGRect(x: (Drawing.margin + x) * scale - 0.4 * space, y: top, width: 2 * space, height: Double(line.staves.last!) * scale + 7 * space - top)
+                context.fill(Path(roundedRect: bar, cornerRadius: space / 2), with: .color(.accentColor.opacity(0.22)))
+            }
+        }
+        .allowsHitTesting(false)
+    }
 }
 
 extension SightReader.Row {
@@ -697,6 +702,12 @@ struct Drawing {
         ground = paths.removeValue(forKey: -1) ?? []
         around = paths.filter { $0.key < -1 }.map { (-2 - $0.key, $0.value) }
         notes = paths.filter { $0.key >= 0 }.sorted { $0.key < $1.key }.map { ($0.key, $0.value) }
+    }
+
+    /// What stays black, with `more` of it, and each note in its own colour, or not at all.
+    func draw(in context: GraphicsContext, with more: [Path] = [], _ color: (Int) -> GraphicsContext.Shading?) {
+        (ground + more).forEach { context.fill($0, with: .foreground) }
+        for (note, paths) in notes { if let own = color(note) { paths.forEach { context.fill($0, with: own) } } }
     }
 
     /// Boxes a staff space wide around a shape.
