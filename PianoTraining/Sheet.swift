@@ -105,8 +105,6 @@ struct Sheet: Codable, Equatable {
 
     func sharps(at bar: Int) -> Int { bars[...bar].last { $0.sharps != nil }?.sharps ?? 0 }
     func time(at bar: Int) -> Time { bars[...bar].last { $0.time != nil }?.time ?? Time() }
-    /// The tick at which each bar begins, and the end of the last one.
-    var begins: [Int] { bars.indices.reduce(into: [0]) { $0.append($0.last! + ticks(of: $1)) } }
     func ticks(of bar: Int) -> Int { bars[bar].ticks ?? time(at: bar).ticks }
     /// The tick at which each bar begins, and the end of the last one.
     var begins: [Int] { bars.indices.reduce(into: [0]) { $0.append($0.last! + ticks(of: $1)) } }
