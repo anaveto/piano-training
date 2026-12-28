@@ -33,9 +33,9 @@ import Foundation
         return ([drill.material] + plain).map { "\($0):\(form.short)" }
     }
 
-    /// One that has the pattern of a group, about as hard as `level`.
-    static func row(_ group: String, _ level: Double, not last: String? = nil) -> RhythmBook.Row? {
-        name(group).flatMap { book.row($0, level, not: last) }
+    /// One that has the pattern of a group, about as hard as `level`, in one of the keys if there is any.
+    static func row(_ group: String, _ level: Double, in keys: Set<MusicKey> = [], not last: String? = nil) -> RhythmBook.Row? {
+        name(group).flatMap { book.row($0, level, in: keys, not: last) }
     }
 
     /// Beats a minute for an extract: somewhat slower than the exercise was clean, as there is more to read than the pattern. `speed`: its notes a minute.

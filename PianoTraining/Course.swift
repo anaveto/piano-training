@@ -1565,11 +1565,13 @@ extension Course {
         save()
     }
 
+    /// The keys in which an exercise goes well enough for a real piece with its pattern: one is enough, and the piece stands in one of them where there is such a piece.
+    func fast(_ group: String) -> Set<MusicKey> {
+        Set((keysOf[group] ?? []).filter { 100 * (Speeds.shared.last["\(group):\($0)"]?.tempo ?? 0) >= settings.technique.piecesFrom * goal(group) }.map { MusicKey(rawValue: $0) })
+    }
     /// After an exercise that goes well enough one real piece with its pattern comes.
     func owe(_ exercise: Exercise) {
-        guard subject == .technique, settings.technique.pieces, !owed.contains(exercise.group), Figures.name(exercise.group) != nil else { return }
-        let slowest = exercise.keys.map { Speeds.shared.last["\(exercise.group):\($0)"]?.tempo ?? 0 }.min() ?? 0
-        guard 100 * slowest >= settings.technique.piecesFrom * goal(exercise.group) else { return }
+        guard subject == .technique, settings.technique.pieces, !owed.contains(exercise.group), Figures.name(exercise.group) != nil, !fast(exercise.group).isEmpty else { return }
         saved.owed = owed + [exercise.group]
         save()
     }
