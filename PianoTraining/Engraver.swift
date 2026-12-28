@@ -480,9 +480,9 @@ private struct Timed {
             return (bars[bar].start, times[bar].attributes["symbol"] == "cut" ? metre.halved : metre)
         }
     }
-    /// From where to where in its bar each note, rest and beam goes.
+    /// From where to where in its bar each note, rest and beam goes. In 9/8 a beam over the sixteenths of a quarter says nothing: programs draw it so by themselves.
     private func spans(_ kinds: [[Int]]) -> [[Range<Int>]] {
-        var spans: [[Range<Int>]] = Array(repeating: [], count: bars.count), open: [String: Int] = [:], bar = 0
+        var spans: [[Range<Int>]] = Array(repeating: [], count: bars.count), open: [String: (from: Int, count: Int)] = [:], bar = 0
         for (start, length, note) in order where note.first("grace") == nil {
             while bar + 1 < bars.count, start >= bars[bar + 1].start { bar += 1 }
             let whole = kinds[bar][0] * 4 * Piece.quarter / kinds[bar][1]
@@ -491,7 +491,9 @@ private struct Timed {
             if length < whole || note.first("pitch") != nil { spans[bar].append(into..<into + length) }
             guard note.first("chord") == nil else { continue }
             for beam in note.all("beam") where beam.attributes["number"] ?? "1" == "1" {
-                if beam.text == "begin" { open[voice] = into } else if beam.text == "end", let begun = open.removeValue(forKey: voice), begun < into { spans[bar].append(begun..<into + length) }
+                if beam.text == "begin" { open[voice] = (into, 1) } else { open[voice]?.count += 1 }
+                guard beam.text == "end", let begun = open.removeValue(forKey: voice), begun.from < into, kinds[bar] != [9, 8] || begun.count == 2 || into + length - begun.from != 480 else { continue }
+                spans[bar].append(begun.from..<into + length)
             }
         }
         return spans

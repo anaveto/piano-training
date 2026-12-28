@@ -67,16 +67,20 @@ struct Metre: Codable, Hashable {
         let best = crossed.indices.min { crossed[$0] < crossed[$1] }!
         if crossed[best] <= crossed[0] - 2, 2 * crossed[best] <= crossed[0] { groups = all[best] } else if unit < 8, !isEven, crossed.dropFirst().contains(where: { $0 <= crossed[0] }) { groups = [beats] }
     }
+    /// From where to where in the bar each group goes.
+    private static func spans(_ groups: [Int], _ unit: Int) -> [Range<Int>] { groups.indices.map { index in let begin = groups[..<index].reduce(0, +) * 1920 / unit; return begin..<begin + groups[index] * 1920 / unit } }
     /// How many of the notes lie across a border of the groups without filling whole ones.
     private static func crossed(_ groups: [Int], _ unit: Int, _ notes: [Range<Int>]) -> Int {
-        let edges = groups.reduce(into: [0]) { $0.append($0.last! + $1 * 1920 / unit) }
+        let edges = spans(groups, unit).map(\.lowerBound) + [groups.reduce(0, +) * 1920 / unit]
         return notes.filter { note in edges.contains { note.lowerBound < $0 && $0 < note.upperBound } && !(edges.contains(note.lowerBound) && edges.contains(note.upperBound)) }.count
     }
-    /// How each of these bars of a metre is counted, by its notes: as all bars are, but in uneven eighths, and in 9/8, in the groups of another bar where its own notes lie
-    /// better in these. Blue Rondo à la Turk has three bars of 2+2+2+3, then one of 3+3+3.
+    /// How each of these bars of a metre is counted, by its notes: as all bars are, but in uneven eighths, and in 9/8, in the groups of other bars where its own notes lie better in these.
+    /// Blue Rondo à la Turk has three bars of 2+2+2+3, then one of 3+3+3. Two bars have to show such groups, the usual ones one bar: a note, a rest or a beam for each, and none across.
     func each(_ bars: [[Range<Int>]]) -> [Metre] {
         guard unit == 8, groups.count > 1, beats % 3 != 0 || beats == 9 else { return bars.map { _ in self } }
-        let found = bars.map { Metre(beats, unit, notes: $0).groups }, kinds = found.reduce(into: [groups]) { if !$0.contains($1) { $0.append($1) } }
+        let kinds = [groups] + Self.parts(beats).filter { way in
+            way != groups && bars.filter { notes in Self.crossed(way, unit, notes) == 0 && Self.spans(way, unit).allSatisfy(notes.contains) }.count >= (way == Self.usual(beats, unit) ? 1 : 2)
+        }
         return bars.map { notes in Metre(kinds.min { Self.crossed($0, unit, notes) < Self.crossed($1, unit, notes) }!, unit) }
     }
     /// Counted in halves, as the sign for it says.

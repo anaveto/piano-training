@@ -62,7 +62,9 @@ final class SightReader {
     @ObservationIgnored private var played: [Int: (drill: Drill, item: String, variation: String?)] = [:]
     /// Of Rhythm: the chosen ones still to come, the one that was heard and is played next, what each exercise is, which of them the app has begun
     /// to play, and when each hand struck last.
-    @ObservationIgnored private var skills: [Skill] = [], things: [String] = []
+    @ObservationIgnored private var skills: [Skill] = []
+    /// The chosen rhythms that are still to come in real pieces.
+    @ObservationIgnored private var things: [String] = []
     @ObservationIgnored private var heard: Passage?
     /// The extract that Rhythm took last.
     @ObservationIgnored private var lastPiece: String?

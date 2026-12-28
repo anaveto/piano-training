@@ -1920,6 +1920,39 @@ final class UITests: XCTestCase {
         }
     }
 
+    /// Real pieces chosen on the page: for the left hand while the app plays the right one, for both hands, and three against two for the right hand. The stand-in keyboard plays them exactly.
+    func testRhythmPiecesByHand() {
+        for (name, kind, hands, title, says) in [("left", "\"skills\":[\"eighths\"]", "Left", "Eighths, in real pieces", "left hand"), ("both", "\"skills\":[\"triplets\"]", "Both", "Triplets, in real pieces", nil),
+                                                 ("against", "\"kind\":\"Polyrhythm\",\"ratio\":{\"right\":3,\"left\":2,\"beats\":1}", "Right", "3 against 2, in real pieces", "right hand")] {
+            app.terminate()
+            let settings = "{\"gap\":4,\"gapSame\":4,\"waitForPedal\":true,\"autoRhythm\":false,\"rhythm\":{\"tempo\":50,\"hands\":\"Both\",\"pair\":\"Both\",\(kind)}}"
+            app.launchArguments = ["-checkUp", "NO", "-settings", "<" + Data(settings.utf8).map { String(format: "%02x", $0) }.joined() + ">"]
+            app.launch()
+            for name in ["leave", "exact", "add A"] { step(name) }
+            see("Connected")
+            app.buttons["Rhythm"].tap()
+            XCTAssertTrue(app.switches["Automatic"].waitForExistence(timeout: 5))
+            let real = app.segmentedControls.buttons["In real pieces"]
+            for _ in 0..<20 where !real.isHittable { app.swipeUp(velocity: 400) }
+            real.tap()
+            if name == "against" { app.segmentedControls.buttons[hands].firstMatch.tap() } else {
+                app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Hands'")).firstMatch.tap()
+                XCTAssertFalse(app.buttons["Right, beat in the left"].exists, "the beat is no hand of a real piece")
+                app.buttons[hands].firstMatch.tap()
+            }
+            stands("How hard")
+            shot("\(name) chosen")
+            step("pedal")
+            sleep(6)
+            shot(name)
+            if let says { XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", says)).firstMatch.exists, says) }
+            let report = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@ AND label CONTAINS '% right'", title + ":")).firstMatch
+            XCTAssertTrue(report.waitForExistence(timeout: 90), title)
+            XCTAssertTrue(report.label.contains("100% right"), report.label)
+            shot("\(name) played")
+        }
+    }
+
     /// By itself: a new rhythm is played first, then it is the user's turn. By hand: an echo, two rhythms against each other, and a metre of one's own on notes.
     func testRhythm() {
         step("exact")
