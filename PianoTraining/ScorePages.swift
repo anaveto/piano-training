@@ -164,6 +164,8 @@ struct ScorePages: View {
             .padding(20)
         }
         .font(.title3)
+        // Held across, a row that is half in sight else goes on over the bar below.
+        .clipped()
     }
 
     // MARK: Print

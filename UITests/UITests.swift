@@ -3243,6 +3243,8 @@ final class UITests: XCTestCase {
         sleep(1)
         shot("notes from a file")
         app.navigationBars.buttons.firstMatch.tap()
+        XCTAssertTrue(original.waitForExistence(timeout: 10) || way("IMSLP").exists)
+        for _ in 0..<6 where !(way("Work on it").exists && way("Work on it").isHittable) { pullDown() }
         XCTAssertTrue(way("Work on it").waitForExistence(timeout: 10))
         XCTAssertTrue(original.exists)
         XCTAssertTrue(way("Print the app's version").exists)
@@ -5947,9 +5949,13 @@ final class UITests: XCTestCase {
         XCUIDevice.shared.orientation = .landscapeLeft
         sleep(3)
         shot("across")
+        app.switches["Write fingerings"].switches.firstMatch.tap()
+        see("Tap a note.", 5)
+        app.swipeUp(velocity: 200)
+        sleep(1)
+        shot("across, fingerings")
         XCUIDevice.shared.orientation = .portrait
         sleep(3)
-        app.switches["Write fingerings"].switches.firstMatch.tap()
         see("Tap a note.", 5)
         // The rows of the page from the top, until a note is under the finger.
         search: for y in stride(from: 0.16, through: 0.5, by: 0.01) {
