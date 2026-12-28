@@ -713,7 +713,7 @@ final class UITests: XCTestCase {
             ("cadence", "cadence:minor:deceptive", "Play a deceptive cadence in .* minor", ".* – .*"),
             ("scale", "scale:dorian", "Play .* Dorian scale, up to the octave", "([A-G].? ?){8}"),
             ("figures", "figures:4–3", "Play the figured bass in .*", ".* – .*"),
-            ("tune", "tune:3", "Find chords for the tune in .*", "“.*”: .* – .*")] {
+            ("tune", "tune:3", "Find chords for the tune in .*", "“.*”(: .* – .*)?")] {
             begin(kind, item, ["perfect"], ",\"spacing\":2.5")
             said(title)
             if kind == "tune" { XCTAssertTrue(sheet.waitForExistence(timeout: 10)) }
