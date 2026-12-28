@@ -105,14 +105,14 @@ final class PieceSearch {
         (heard, matches, named, likely, problem, origin, isEveryKey, phase) = (Heard(), [], nil, 0, nil, .picture, false, .reading(0))
         load()
         work = Task {
-            let upright = PhotoReader.upright(picture)
-            async let words = Self.words(upright)
+            let pages = PhotoReader.pages(of: picture), count = pages.count
+            async let words = Self.words(pages[0])
             var sheet: Sheet?
             do {
-                (sheet, _) = try await PhotoReader.read(upright) { share in
-                    Task { @MainActor in if case .reading = self.phase { self.phase = .reading(share) } }
+                sheet = try await PhotoReader.read(count, from: "What is this piece") { page, share in
+                    Task { @MainActor in if case .reading(let now) = self.phase { self.phase = .reading(max(now, (Double(page) + share) / Double(count))) } }
                     return true
-                }
+                } page: { pages[$0] }.sheet
             } catch { log.error("picture not read: \(error, privacy: .public)") }
             let headings = await words
             guard !Task.isCancelled else { return }
