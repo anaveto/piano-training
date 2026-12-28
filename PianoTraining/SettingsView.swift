@@ -530,9 +530,9 @@ struct SettingsSheet: View {
 
     @ViewBuilder private var look: some View {
         Section("Sheet music") {
-            ColorPicker("Right", selection: color($settings.rightColor), supportsOpacity: false)
-            ColorPicker("Off the beat or the length", selection: color($settings.offColor), supportsOpacity: false)
-            ColorPicker("Wrong", selection: color($settings.wrongColor), supportsOpacity: false)
+            ColorPicker("Color of right notes", selection: color($settings.rightColor), supportsOpacity: false)
+            ColorPicker("Color of notes off the beat or the length", selection: color($settings.offColor), supportsOpacity: false)
+            ColorPicker("Color of wrong notes", selection: color($settings.wrongColor), supportsOpacity: false)
             Toggle("Cursor that moves with the music", isOn: $settings.showsBar)
             if settings.showsBar {
                 LabeledContent("It moves") {
