@@ -581,7 +581,7 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
             // Of a block all of it, in fewer steps.
             if isBlock { settings.push.faster = 25 }
             let (reader, sound, statistics, hand) = session(subject, settings), practice = Practice([subject: reader.course], statistics, settings)
-            var wrong: [Int: Bool] = [:], odd: [String] = [], page: [Passage] = [], turns: [Int] = [], late = 0, tempos: [Int: Int] = [:], last = -1, before = 0, sign = 0.0
+            var wrong: [Int: Bool] = [:], odd: [String] = [], page: [Passage] = [], turns: [Int] = [], late = 0, open: Set<Int> = [], tempos: [Int: Int] = [:], last = -1, before = 0, sign = 0.0
             hand.step = 0.02
             hand.change = { number, tick, key, hit in
                 if wrong[number] == nil { wrong[number] = Double.random(in: 0..<1) < share }
@@ -596,8 +596,8 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
             }
             reader.start(settings, waiting: false, part: isPart ? .init(id: work.id, bars: 0..<3, tempo: 60, pushes: true) : nil)
             guard reader.phase == .playing, reader.course.isPlacing == isCheckUp else { odd.append("it does not begin so"); expect("\(name): \(odd)", false); continue }
-            // The check-up, or so many exercises.
-            hand.go(Clock.now + 9000) {
+            // The check-up, or so many exercises. A block in which nothing is right is long: each key falls to the slowest tempo.
+            hand.go(Clock.now + 24_000) {
                 if isBlock, Clock.now >= sign + 1 { sign = Clock.now; practice.practise() }
                 guard reader.passages.count != before || reader.playing != last || reader.passages.indices.contains(where: { tempos[$0] == nil && reader.passages[$0].hasTempo }) else { return false }
                 let now = reader.passages
@@ -610,7 +610,9 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
                 for (number, own) in now.enumerated() where (own.caption ?? "").contains("\u{2007}") == own.hasTempo { odd.append("the heading of \(number): \(own.caption ?? "")") }
                 if reader.playing != last {
                     turns.append(now.count - 1 - reader.playing)
-                    if turns.last! < 2, !reader.isWaiting, !reader.isLast { odd.append("only \(turns.last!) more at \(reader.playing)") }
+                    // Only what stands on the page tells whether the check-up goes on.
+                    if isCheckUp, !reader.course.asksMore { open.insert(turns.count - 1) }
+                    if turns.last! < 2, !reader.isWaiting, !reader.isLast, !open.contains(turns.count - 1) { odd.append("only \(turns.last!) more at \(reader.playing)") }
                 }
                 (page, before, last) = (now, now.count, reader.playing)
                 return isCheckUp ? !reader.course.isPlacing : !isBlock && reader.playing == 16
@@ -622,7 +624,7 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
             }
             if isBlock, !isCheckUp, reader.phase != .stopped || Speeds.shared.climbs.values.contains(where: { !$0.isOver }) { odd.append("the block does not end when it is put away: \(reader.phase), \(Speeds.shared.climbs.values.filter { !$0.isOver }.count) open, \(Int(practice.block?.seconds ?? 0)) s of the block; \(page.suffix(3).map { ($0.item ?? "") + " " + ($0.caption ?? "") })") }
             if isBlock, isCheckUp { hand.go(Clock.now + 60) { reader.phase == .stopped }; if reader.phase != .stopped { odd.append("the block goes on after the check-up") } }
-            let count = reader.answered, left = isCheckUp ? page.firstIndex(where: \.comesLate) ?? page.count : page.count, short = turns.indices.filter { turns[$0] < min(2, left - 1 - $0) }.count
+            let count = reader.answered, left = isCheckUp ? page.firstIndex(where: \.comesLate) ?? page.count : page.count, short = turns.indices.filter { turns[$0] < min(2, left - 1 - $0) && !open.contains($0) }.count
             if isCheckUp, short > 0 { odd.append("too few stand there") }
             expect("\(name)\(isBlock ? ", as a block" : ""), \(player): \(count) exercises, \(turns.map(String.init).joined()) more at each turn, \(short) times short, \(late) came late\(odd.isEmpty ? "" : "; \(odd.count) \(odd.prefix(4))")", odd.isEmpty && count > 1)
             reader.stop()
