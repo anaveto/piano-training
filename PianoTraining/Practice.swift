@@ -85,7 +85,7 @@ final class Practice {
     private func keep() {
         guard stage == .training, let block else { return UserDefaults.standard.removeObject(forKey: "openBlock") }
         let open = Open(day: Statistics.name(.practice), subject: block.subject.rawValue, part: block.part, isFree: block.kind == .free, isCheckUp: block.kind == .checkUp, seconds: block.seconds)
-        UserDefaults.standard.set(try? JSONEncoder().encode(open), forKey: "openBlock")
+        Kept.set(open, "openBlock")
     }
 
     /// The settings of a session: every training by itself, and the band in place of the target of sight reading.

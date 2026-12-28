@@ -170,7 +170,7 @@ struct PrintSheet: View, Identifiable {
     private func write(_ finger: String, _ note: String) {
         fingers[note] = finger
         chosen = nil
-        if let data = try? JSONEncoder().encode(fingers) { Pieces.shared.keep(data, "fingers", of: id) }
+        do { Pieces.shared.keep(try JSONEncoder().encode(fingers), "fingers", of: id) } catch { log.error("fingerings of \(id) not written: \(error)") }
     }
 }
 

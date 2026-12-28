@@ -173,7 +173,7 @@ final class SkillMap {
         queue.async { [saved, isRead, folder, file, names] in
             let before = isRead ? saved : (try? JSONDecoder().decode(Saved.self, from: Data(contentsOf: file))).flatMap { $0.version == saved.version ? $0 : nil } ?? saved
             let new = Self.read(before, folder), report = SkillReport((new ?? before).days, names)
-            if let new { try? JSONEncoder().encode(new).write(to: file, options: .atomic) }
+            if let new { do { try JSONEncoder().encode(new).write(to: file, options: .atomic) } catch { log.error("skill map not written: \(error, privacy: .public)") } }
             Task { @MainActor in (self.saved, self.report, self.isRead) = (new ?? before, report, true) }
         }
     }

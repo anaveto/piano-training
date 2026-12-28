@@ -340,7 +340,7 @@ final class Speeds {
         record.count = before + 1
         record.due = today() + max(1, record.gap)
         records[id] = record
-        if isKept { UserDefaults.standard.set(try? JSONEncoder().encode(records), forKey: "records") }
+        if isKept { Kept.set(records, "records") }
     }
 
     /// The check-up passed it at this tempo.
@@ -348,7 +348,7 @@ final class Speeds {
         for key in keys where last["\(id):\(key)"] == nil { last["\(id):\(key)"] = Last(tempo: tempo, day: 0, isOver: false) }
         records[id] = Record(due: due, opened: today())
         keepRecords()
-        if isKept { UserDefaults.standard.set(try? JSONEncoder().encode(last), forKey: "lastSpeeds") }
+        if isKept { Kept.set(last, "lastSpeeds") }
     }
 
     // MARK: A smaller part
@@ -356,7 +356,7 @@ final class Speeds {
     func note(_ places: [(place: Int, hand: Int)], of id: String, _ key: Int) {
         guard !places.isEmpty else { return }
         spots["\(id):\(key)"] = ((spots["\(id):\(key)"] ?? []) + places.map { [$0.place, $0.hand] }).suffix(30)
-        if isKept { UserDefaults.standard.set(try? JSONEncoder().encode(spots), forKey: "spots") }
+        if isKept { Kept.set(spots, "spots") }
     }
 
     /// Where it goes wrong most, in this key or in all of them, with the notes beside it; and in which hand, if nearly always in the same.
@@ -391,10 +391,10 @@ final class Speeds {
         records[id] = own
         keepRecords()
         guard isKept else { return }
-        for (value, key) in [(try? JSONEncoder().encode(last), "lastSpeeds"), (try? JSONEncoder().encode(climbs), "climbs"), (try? JSONEncoder().encode(walls), "walls"), (try? JSONEncoder().encode(spots), "spots")] { UserDefaults.standard.set(value, forKey: key) }
+        Kept.set(last, "lastSpeeds"); Kept.set(climbs, "climbs"); Kept.set(walls, "walls"); Kept.set(spots, "spots")
     }
 
-    private func keepRecords() { if isKept { UserDefaults.standard.set(try? JSONEncoder().encode(records), forKey: "records") } }
+    private func keepRecords() { if isKept { Kept.set(records, "records") } }
 
     /// What was deleted begins from the start if it comes again. `gone`: asked of the name of the exercise, without a key.
     func forget(_ gone: (String) -> Bool) {
@@ -403,8 +403,7 @@ final class Speeds {
         (best, last) = (best.filter { !gone(name(own($0.key))) }, last.filter { !gone(name(own($0.key))) })
         (climbs, walls, records) = (climbs.filter { !gone(name($0.key)) }, walls.filter { !gone(name($0.key)) }, records.filter { !gone(name($0.key)) })
         guard isKept else { return }
-        func save(_ value: some Encodable, _ key: String) { UserDefaults.standard.set(try? JSONEncoder().encode(value), forKey: key) }
-        save(best, "speeds"); save(last, "lastSpeeds"); save(climbs, "climbs"); save(walls, "walls"); save(records, "records")
+        Kept.set(best, "speeds"); Kept.set(last, "lastSpeeds"); Kept.set(climbs, "climbs"); Kept.set(walls, "walls"); Kept.set(records, "records")
     }
 
     /// Keeps where it stands. `clean`: the key and the tempo that were clean just now; whether that was never so fast before.
@@ -424,10 +423,10 @@ final class Speeds {
             isBest = true
         }
         if isKept {
-            UserDefaults.standard.set(try? JSONEncoder().encode(climbs), forKey: "climbs")
-            UserDefaults.standard.set(try? JSONEncoder().encode(last), forKey: "lastSpeeds")
-            UserDefaults.standard.set(try? JSONEncoder().encode(walls), forKey: "walls")
-            if isBest { UserDefaults.standard.set(try? JSONEncoder().encode(best), forKey: "speeds") }
+            Kept.set(climbs, "climbs")
+            Kept.set(last, "lastSpeeds")
+            Kept.set(walls, "walls")
+            if isBest { Kept.set(best, "speeds") }
         }
         return isBest
     }

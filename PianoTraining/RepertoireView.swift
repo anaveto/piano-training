@@ -65,7 +65,7 @@ struct RepertoireView: View {
         }
         .onAppear { choose() }
         .onChange(of: wish) {
-            UserDefaults.standard.set(try? JSONEncoder().encode(wish), forKey: "nextPieces")
+            Kept.set(wish, "nextPieces")
             choose()
         }
         .onChange(of: SkillMap.shared.isRead) { choose() }

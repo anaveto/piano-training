@@ -40,4 +40,11 @@ enum Kept {
             return nil
         }
     }
+
+    /// What cannot be written leaves the old value there.
+    static func set(_ value: some Encodable, _ key: String) {
+        do { UserDefaults.standard.set(try JSONEncoder().encode(value), forKey: key) } catch {
+            log.error("\(key, privacy: .public) not written, the old value stays: \(error, privacy: .public)")
+        }
+    }
 }
