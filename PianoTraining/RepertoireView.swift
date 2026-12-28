@@ -292,6 +292,8 @@ private struct WorkOn: View {
                 Menu("Styles") { ForEach(Aim.styles.filter(kinds.contains), id: \.self) { toggle(.kind($0)) } }
                 Menu("Kinds of pieces") { ForEach(kinds.filter { !Aim.styles.contains($0) }, id: \.self) { toggle(.kind($0)) } }
             }
+            // The app's own switch would stand there as grey rows that cannot be chosen.
+            .toggleStyle(.automatic)
             .menuActionDismissBehavior(.disabled)
         }
     }
@@ -328,6 +330,8 @@ struct Chosen<Value: Hashable>: View {
                 // As the system draws the menu of a picker.
                 HStack(spacing: 4) { Text(chosen.isEmpty ? none : all.filter(chosen.contains).map(name).joined(separator: ", ")); Image(systemName: "chevron.up.chevron.down").imageScale(.small) }.font(.body)
             }
+            // The app's own switch would stand there as grey rows that cannot be chosen.
+            .toggleStyle(.automatic)
             .menuActionDismissBehavior(.disabled)
         }
     }

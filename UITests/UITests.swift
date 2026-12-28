@@ -2999,7 +2999,7 @@ final class UITests: XCTestCase {
         menu.tap()
         XCTAssertTrue(app.buttons["Baroque"].waitForExistence(timeout: 5))
         shot("periods")
-        for name in ["Baroque", "Romantic"] { XCTAssertTrue(app.buttons[name].isEnabled, name); app.buttons[name].tap() }
+        for name in ["Baroque", "Romantic"] { XCTAssertTrue(app.buttons[name].firstMatch.isEnabled, "\(name) can be chosen"); app.buttons[name].firstMatch.tap() }
         app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.02)).tap()
         XCTAssertTrue(any("Baroque, Romantic").waitForExistence(timeout: 5))
         shot("two periods")
