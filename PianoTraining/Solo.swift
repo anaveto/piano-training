@@ -14,8 +14,8 @@ enum SoloWay: String, Codable, CaseIterable, Identifiable {
     var name: String { ["few": "Two notes", "altered": "Altered scales", "tones": "Chord tones", "scale": "Scale of each chord", "guide": "Guide tones", "fours": "Trading fours", "motif": "A motif",
                                "half": "A tune, its second half changed", "varied": "A tune, all of it changed", "chorus": "A chorus over a song"][rawValue]! }
     var details: String {
-        ["few": "ideas of two notes, the same over all chords", "altered": "over each dominant chord that leads home its altered scale, with ♭9, ♯9, ♯11 and ♭13; over the others the scale of the chord",
-         "tones": "only notes of the chord that sounds", "scale": "all notes of the scale that goes with each chord; a half step on the way counts, too", "guide": "each new chord begins with its third or seventh on top; then any notes of its scale",
+        ["few": "ideas of two notes, the same over all chords", "altered": "over each dominant chord that leads home, its altered scale, with ♭9, ♯9, ♯11 and ♭13; over the others, their own scale",
+         "tones": "only notes of the current chord", "scale": "all notes of the scale that goes with each chord; a half step on the way counts, too", "guide": "each new chord begins with its third or seventh on top; then any notes of its scale",
          "fours": "the app plays four bars, then you do", "motif": "a short motif in every bar, moved so that it fits the chord",
          "half": "the app plays a tune over its chords; you play its first half as it is, and make the second half your own", "varied": "the app plays a tune over its chords; you play it as it is, then changed from beginning to end",
          "chorus": "you play back the first bars of a tune; then the app plays bass and chords of the whole song, and you improvise over all of it"][rawValue]!

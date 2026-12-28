@@ -16,15 +16,12 @@ struct ChordsView: View {
             VStack(alignment: .leading, spacing: 20) {
                 if midi.connected == nil { Label("Keyboard disconnected", systemImage: "pianokeys").foregroundStyle(.secondary) }
                 Text(own.chords.isEmpty ? "Play two or more chords, one after the other, as fast as they should go." : own.names.joined(separator: "   "))
-                    .font(own.chords.isEmpty ? .title3 : .title.bold()).foregroundStyle(own.chords.isEmpty ? .secondary : .primary)
+                    .font(own.chords.isEmpty ? .title3 : .title.bold()).foregroundStyle(own.chords.isEmpty ? Color.reading : .primary)
                 ScrollView {
                     if let plate { ForEach(plate.drawings.indices, id: \.self) { SheetLine(plate: plate, number: $0) } }
                 }
                 if let problem { Text(problem).foregroundStyle(.secondary) }
-                Toggle(isOn: $isEvery) {
-                    Text("In every position")
-                    Text("Each other note of the upper hand on top, as passages of their own.").font(.callout)
-                }
+                Toggle("In every position", "Each other note of the upper hand on top, as passages of their own.", isOn: $isEvery)
                 HStack(spacing: 16) {
                     Button("Take back the last one", systemImage: "arrow.uturn.backward") { own.removeLast() }.buttonStyle(.tall).disabled(own.chords.isEmpty)
                     Button("Listen", systemImage: "speaker.wave.2.fill") { listen() }.buttonStyle(.tall).disabled(own.chords.count < 2)

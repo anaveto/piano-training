@@ -93,7 +93,7 @@ extension Quiz {
         case .name: return "The key \(rest)"
         case .staff: return place(rest).map { clef, step in "\("CDEFGAB".map(String.init)[step % 7])\(step / 7) on the \(clef) staff" }
         case .far, .clef: return place(rest).map { clef, step in "\("CDEFGAB".map(String.init)[step % 7])\(step / 7) \(parts[0] == "far" ? "\(step > clef.bottom ? "above" : "below") the \(clef) staff" : "in the \(clef) clef")" }
-        case .tune: return "Harmonising tunes, level \(rest)"
+        case .tune: return "Harmonising tunes, \(Scale.tune.words(Double(rest) ?? 1))"
         case .made: return parts.count == 2 ? "\(parts[1]) in real pieces in \(parts[0])" : nil
         case .leads: return parts.count == 2 ? "Where \(parts[1]) leads in \(parts[0])" : nil
         case .home: return "Pieces in \(parts[0])" + (parts.count > 1 ? " with the signs of another key" : "")

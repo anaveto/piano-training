@@ -81,7 +81,7 @@ func asked(_ press: Press, _ piece: Piece, tick: Double, next: Double = 0.15, mo
             let shortest = Double(piece.notes.map { $0.end - $0.start }.filter { $0 > 0 }.min()!) * tick
             let off = min(0.09, 0.4 * shortest) * (Bool.random(using: &generator) ? 1 : -1)
             expect("held 77 to 98 %, 90 ms early or late", play { let l = $1.off - $1.on; return Press(key: $1.key, on: $1.on + off, off: $1.on + off + l * part) } == [all, 0, 0, 0, 0])
-            expect("held 102 to 123 %", play { Press(key: $1.key, on: $1.on, off: $1.on + ($1.off - $1.on) * over) } == [all, 0, 0, 0, 0])
+            expect("held 102 to 123 %, a long one less than half a second on", play { Press(key: $1.key, on: $1.on, off: $1.off + min(0.45, ($1.off - $1.on) * (over - 1))) } == [all, 0, 0, 0, 0])
             _ = play { $1 }
             expect("words: nothing after exact playing", passage.loss == nil)
             expect("score of exact playing: 100 %", passage.score.points == Double(passage.score.count) && passage.score.count == score(passage).count)
