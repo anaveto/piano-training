@@ -12,7 +12,8 @@ enum KnownPiece {
     struct Difference {
         enum Kind: String { case sign, other, extra, missing }
         let kind: Kind
-        let event: Sheet.Spot?, tick: Int
+        private(set) var event: Sheet.Spot?
+        let tick: Int
         let read: Sheet.Pitch?, known: Sheet.Pitch?
         /// How much a head stands where the reading has it, and where the known note would be; nothing where the staff was not found.
         let atRead: Double?, atKnown: Double?
@@ -23,6 +24,8 @@ enum KnownPiece {
         var isThere = false
         /// How much each sign stands before the note, by its alteration; and whether the read note and the known one need one.
         var signs: [Int: Double] = [:], readNeeds = false, knownNeeds = false
+
+        func moved(to spot: Sheet.Spot) -> Difference { var own = self; own.event = spot; return own }
     }
 
     // MARK: Bars side by side
@@ -385,7 +388,8 @@ enum KnownPiece {
     private static func marks(_ own: Difference, isOdd: Bool) -> Bool {
         switch own.kind {
         case .sign: isOdd || own.readNeeds || own.signs.max { $0.value < $1.value }.map { $0.key == own.known?.alter && $0.value >= 0.6 } ?? false
-        case .other: isOdd || (own.atKnown ?? 0) - (own.atRead ?? 1) >= -0.1
+        // Where the staff was not found in the picture, the ink says nothing against the score.
+        case .other: isOdd || own.atKnown.map { $0 - (own.atRead ?? 0) >= -0.1 } ?? true
         case .missing: own.event != nil && own.atKnown ?? 0 >= 0.85 && !own.isThere
         case .extra: false
         }
@@ -421,7 +425,9 @@ enum KnownPiece {
                 (whole.ticks, whole.isRepaired) = (known.bars[other].ticks, false)
                 if bar > 0 { whole.time = known.time(at: other) == read.time(at: bar - 1) ? nil : whole.time }
                 whole.voices = whole.voices.enumerated().sorted { ($0.element.staff, $0.offset) < ($1.element.staff, $1.offset) }.map(\.element)
-                if sums(whole, known.ticks(of: other)) {
+                var tried = read
+                tried.bars[bar] = whole
+                if sums(whole, known.ticks(of: other)), sounds(tried, bar) != sounds(read, bar) || tried.ticks(of: bar) != read.ticks(of: bar) {
                     (new, isWhole) = (whole, true)
                     for hand in 0...1 where whole.voices.filter({ $0.staff == hand }) != read.bars[bar].voices.filter({ $0.staff == hand }) { hands.insert(hand); words += sides[hand].taken.map(Self.words) }
                 }
@@ -432,7 +438,14 @@ enum KnownPiece {
             // Later notes first, so that the places of the others hold.
             func inOrder(_ all: [Difference]) -> [Difference] { all.sorted { ($0.event?.event ?? 0, $0.event?.pitch ?? 0) > ($1.event?.event ?? 0, $1.event?.pitch ?? 0) } }
             var otherwise = new
-            let open = isWhole ? [] : sides.map { side in inOrder(side.left).filter { put($0, into: &otherwise) } }
+            // A hand that did not come in with its lengths has its voices as they were, in another place perhaps.
+            func inNew(_ own: Difference, _ hand: Int) -> Difference? {
+                guard isWhole else { return own }
+                guard let at = own.event, !hands.contains(hand), let rank = read.bars[bar].voices.indices.filter({ read.bars[bar].voices[$0].staff == hand }).firstIndex(of: at.voice) else { return nil }
+                let place = new.voices.indices.filter { new.voices[$0].staff == hand }[rank]
+                return own.moved(to: .init(bar: at.bar, voice: place, event: at.event, pitch: at.pitch))
+            }
+            let open = (0...1).map { hand in inOrder(sides[hand].left).compactMap { inNew($0, hand) }.filter { put($0, into: &otherwise) } }
             if open.contains(where: { !$0.isEmpty }) {
                 let all = open.flatMap(\.self), said = all.count > 3 ? "\(all.count) notes otherwise" : all.map(Self.words).joined(separator: ", ")
                 var mark = ScanRepair.Change(id: id + read.bars.count + bar, kind: .known, bars: bar...bar, staff: open[0].isEmpty ? 1 : 0, text: "The score of the piece has \(said) in bar \(bar + 1).", notes: [])
@@ -459,6 +472,11 @@ enum KnownPiece {
     /// The hands of a bar: keys and lengths in ticks.
     private static func line(_ bar: Sheet.Bar) -> String {
         bar.voices.map { voice in (voice.staff == 0 ? "R " : "L ") + voice.events.map { ($0.isGrace ? "g" : "") + ($0.pitches.isEmpty ? "r" : $0.pitches.map { "\($0.key)" }.joined(separator: "+")) + "/\(Int($0.length.ticks))" }.joined(separator: " ") }.joined(separator: " ")
+    }
+
+    /// What is heard of a bar. Where that is the same, only rests and voices are written otherwise, and the page keeps its own.
+    private static func sounds(_ sheet: Sheet, _ bar: Int) -> Set<[Int]> {
+        Set((0...1).flatMap { hand in tones(sheet, bar, hand).map { [hand, $0.tick, $0.end, $0.pitch.key, $0.pitch.isTied ? 1 : 0, $0.isGrace ? 1 : 0] } })
     }
 
     /// Both hands fill the bar.
