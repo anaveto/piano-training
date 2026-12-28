@@ -24,8 +24,14 @@ struct WorkTime: Equatable {
         WorkTime(spent: seconds, today: today, left: target.map { max(0, $0 - today) }, share: target.map { min(1, today / $0) })
     }
 
+    /// Rounded to the other side than what is spent, so that both together are the whole time.
+    private func remaining(_ seconds: Double) -> String {
+        let minutes = Int((seconds / 60 - 0.5).rounded(.up))
+        return minutes > 0 ? "\(word)\(minutes) min left" : word.isEmpty ? "< 1 min left" : "\(word)1 min left"
+    }
+
     var words: String {
-        [spoken(spent.rounded(.down)) + " spent", left.flatMap { $0 > 0 ? "\(word)\(Int(($0 / 60).rounded(.up))) min left" : nil }, share.map { "\(Int((100 * $0).rounded(.down))) % done" }, isEndless ? "no time limit" : nil,
+        [spoken(spent.rounded(.down)) + " spent", left.flatMap { $0 > 0 ? remaining($0) : nil }, share.map { "\(Int((100 * $0).rounded(.down)))% done" }, isEndless ? "no time limit" : nil,
          spoken(today) + " today"].compactMap { $0 }.joined(separator: " · ")
     }
 }
