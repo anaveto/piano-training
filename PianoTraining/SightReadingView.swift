@@ -37,7 +37,7 @@ struct SightSetupView: View {
                         if !course.levels.isEmpty {
                             LabeledContent("Your level", value: course.levels.sorted { $0.key < $1.key }.map { "\($0.key) \($0.value.formatted(.number.precision(.fractionLength(1))))" }.joined(separator: " · ")).padding(.vertical, 6)
                         }
-                        Number("Target", $settings.target, 10...100) { "\($0) % right" }.padding(.vertical, 6)
+                        Number("Target", $settings.target, 10...100) { "\($0)% right" }.padding(.vertical, 6)
                     } else {
                         // Each row only where its music was chosen.
                         if !settings.reading.isBookAlone {
@@ -151,7 +151,7 @@ struct Strictness: View {
                 "up to \($0) ms early or late"
             }
             Limit(title: "Note length", on: $settings.judgeLength, value: $settings.length, range: 5...100, step: 5) {
-                "held up to \(100 + $0) %"
+                "held up to \(100 + $0)%"
             }
             Toggle("Rests", isOn: $settings.judgeRests).padding(.vertical, 6)
             Toggle("Wrong keys", isOn: $settings.judgeWrongKeys).padding(.vertical, 6)
@@ -175,20 +175,20 @@ struct Evenly: View {
 
     var body: some View {
         Section {
-            Limit(title: "Uneven notes", on: $strict.judgesTime, value: $strict.share, range: 3...50, step: 1) { "up to \($0) % of a note" }
+            Limit(title: "Uneven notes", on: $strict.judgesTime, value: $strict.share, range: 3...50, step: 1) { "up to \($0)% of a note" }
             if strict.judgesTime { Number("In any case even up to", $strict.least, 3...50) { "\($0) ms" }.padding(.vertical, 6) }
-            Limit(title: "Off the metronome on the whole", on: $strict.judgesBeat, value: $strict.beatShare, range: 5...100, step: 5) { "up to \($0) % of a note" }
+            Limit(title: "Off the metronome on the whole", on: $strict.judgesBeat, value: $strict.beatShare, range: 5...100, step: 5) { "up to \($0)% of a note" }
             if strict.judgesBeat { Number("In any case on the beat up to", $strict.beatLeast, 5...100, step: 5) { "\($0) ms" }.padding(.vertical, 6) }
             Limit(title: "Single notes too loud or too soft", on: $strict.judgesLoudness, value: $strict.loudness, range: 4...60, step: 1) { "up to \($0) of 127 steps" }
             Number("Loudness asked for: up to", $strict.level, 5...30) { "\((Double($0) / 10).formatted()) level\($0 == 10 ? "" : "s") off" }.padding(.vertical, 6)
-            Number("A crescendo or diminuendo: at least", $strict.change, 10...100, step: 5) { "\($0) % of what is asked for" }.padding(.vertical, 6)
+            Number("A crescendo or diminuendo: at least", $strict.change, 10...100, step: 5) { "\($0)% of what is asked for" }.padding(.vertical, 6)
             Number("One note of a chord louder than the others: by", $strict.voice, 3...40) { "\($0) of 127 at least" }.padding(.vertical, 6)
-            Number("Yellow notes in an exercise that is clean", $strict.offs, 0...50) { "up to \($0) %" }.padding(.vertical, 6)
+            Number("Yellow notes in an exercise that is clean", $strict.offs, 0...50) { "up to \($0)%" }.padding(.vertical, 6)
             Limit(title: "Hands and chords together", on: $strict.judgesHands, value: $strict.hands, range: 5...100, step: 5) { "up to \($0) ms apart" }
         } header: {
             Text("Evenness")
         } footer: {
-            Text("Each note is compared with the four before and after it. An exercise is clean when nothing is wrong or left out, at most \(strict.offs) % of the notes are yellow for their time or their length, no beat is uneven, no place in the beat always early or late, and no note far too loud or too soft.")
+            Text("Each note is compared with the four before and after it. An exercise is clean when nothing is wrong or left out, at most \(strict.offs)% of the notes are yellow for their time or their length, no beat is uneven, no place in the beat always early or late, and no note far too loud or too soft.")
         }
     }
 }
@@ -199,9 +199,9 @@ struct Pushing: View {
     static let about = "An exercise begins slowly, goes through all its keys and comes faster until the first mistake or uneven beat: that is the limit of the day. The keys with a mistake are then played alone, from slower back up to before the limit. Then it is put away until tomorrow. On the next days only these keys come, until they are clean at the limit; then all of them again. If the first tempo is too fast already, it falls step by step until it is perfect, and stays there. The first time it begins at the tempo that is set."
 
     var body: some View {
-        Number("The next day begins at", $push.begins, 30...100, step: 5) { "\($0) % of the last limit" }
-        Number("After a clean round", $push.faster, 1...30) { "\($0) % faster" }
-        Number("A key with a mistake begins by itself at", $push.alone, 30...100, step: 5) { "\($0) % of the limit" }
+        Number("The next day begins at", $push.begins, 30...100, step: 5) { "\($0)% of the last limit" }
+        Number("After a clean round", $push.faster, 1...30) { "\($0)% faster" }
+        Number("A key with a mistake begins by itself at", $push.alone, 30...100, step: 5) { "\($0)% of the limit" }
         Number("Before the limit", $push.again, 1...10) { "\($0) clean" }
         Number("After a start that was too fast", $push.fallen, 0...10) { "\($0) more at the first clean tempo" }
     }

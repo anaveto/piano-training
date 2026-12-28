@@ -25,7 +25,7 @@ struct LeadView: View {
                     Toggle("Automatic", isOn: $settings.autoLeads).padding(.vertical, 6)
                     if settings.autoLeads {
                         CourseView(course: course).padding(.vertical, 6)
-                        Number("Target", $settings.leadsTarget, 10...100) { "\($0) % right" }.padding(.vertical, 6)
+                        Number("Target", $settings.leadsTarget, 10...100) { "\($0)% right" }.padding(.vertical, 6)
                         Toggle("Only what is chosen", isOn: $settings.leads.chosen).padding(.vertical, 6)
                     }
                 } footer: {

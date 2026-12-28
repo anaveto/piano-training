@@ -25,7 +25,7 @@ struct HarmonyView: View {
                     Toggle("Automatic", isOn: $settings.autoHarmony).padding(.vertical, 6)
                     if settings.autoHarmony {
                         CourseView(course: course).padding(.vertical, 6)
-                        Number("Target", $settings.harmonyTarget, 10...100) { "\($0) % right" }.padding(.vertical, 6)
+                        Number("Target", $settings.harmonyTarget, 10...100) { "\($0)% right" }.padding(.vertical, 6)
                         Toggle("Only what is chosen", isOn: $settings.harmony.chosen).padding(.vertical, 6)
                     }
                 } footer: {

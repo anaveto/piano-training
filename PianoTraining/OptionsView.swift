@@ -42,7 +42,7 @@ struct OptionsSection: View {
         }
         Section {
             choice("Dynamics", $options.dynamics)
-            if options.dynamics != .no { Number("Signs where the music has none", $options.shaded, 0...100, step: 10) { $0 == 0 ? "never" : "in \($0) % of the exercises" }.padding(.vertical, 6) }
+            if options.dynamics != .no { Number("Signs where the music has none", $options.shaded, 0...100, step: 10) { $0 == 0 ? "never" : "in \($0)% of the exercises" }.padding(.vertical, 6) }
             choice("Melody louder", $options.melody)
             if options.melody != .no { Number("Louder by at least", $options.melodyLeast, 1...40) { "\($0) of 127" }.padding(.vertical, 6) }
             choice("Pedal", $options.pedal)

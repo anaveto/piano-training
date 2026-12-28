@@ -166,7 +166,7 @@ struct PiecesView: View {
         }) {
             VStack(alignment: .leading, spacing: 2) {
                 Text(piece.name(excerpt))
-                Text("\(known) of \(items.count) known · \(clean == 0 ? "not clean yet" : "clean at \(Int((clean * 100).rounded())) % of the tempo")" + (keys == 15 ? "" : keys == 0 ? " · lies beside the keyboard" : " · in \(keys) of 15 keys: in the others it would leave the keyboard")).font(.body).foregroundStyle(.secondary)
+                Text("\(known) of \(items.count) known · \(clean == 0 ? "not clean yet" : "clean at \(Int((clean * 100).rounded()))% of the tempo")" + (keys == 15 ? "" : keys == 0 ? " · lies beside the keyboard" : " · in \(keys) of 15 keys: in the others it would leave the keyboard")).font(.body).foregroundStyle(.secondary)
             }
         }
         .swipeActions {
@@ -391,7 +391,7 @@ struct PieceView: View {
             Text("Free tempo").tag(true)
         }
         .pickerStyle(.segmented).fixedSize()
-        if !settings.playing.isFree { Stepper("\(settings.playing.tempo) % (\(shown(tempo).prefix { $0 != " " }))", value: $settings.playing.tempo, in: 20...150, step: 5).fixedSize().accessibilityLabel("Tempo") }
+        if !settings.playing.isFree { Stepper("\(settings.playing.tempo)% (\(shown(tempo).prefix { $0 != " " }))", value: $settings.playing.tempo, in: 20...150, step: 5).fixedSize().accessibilityLabel("Tempo") }
     }
 
     @ViewBuilder private func what(_ piece: Work) -> some View {

@@ -314,7 +314,7 @@ struct SkillReport: Sendable {
 
     private(set) var lines: [Line] = [], gaps: [Gap] = [], moved: [Change] = [], stuck: [Change] = []
 
-    static func percent(_ share: Double) -> String { "\(Int((100 * share).rounded())) %" }
+    static func percent(_ share: Double) -> String { "\(Int((100 * share).rounded()))%" }
 
     init() {}
 
@@ -364,7 +364,7 @@ struct SkillReport: Sendable {
                 let change = Change(ability: ability, before: share(own[0]), now: share(own[1]), count: own[1].count), size = abs(change.now - change.before)
                 return size >= 0.07 && abs(apart(own[0], own[1])) > 3.5 ? (change, size * Double(own[1].count).squareRoot()) : nil
             }
-            // Practised for two weeks and more, below 75 %, and neither better nor worse than before.
+            // Practised for two weeks and more, below 75%, and neither better nor worse than before.
             stuck += each(letter, [rows(letter, 42, 14), rows(letter, 14)]) { ability, own, rest in
                 guard own.allSatisfy({ $0.count >= ability.least }) else { return nil }
                 let change = Change(ability: ability, before: share(own[0]), now: share(own[1]), count: own[1].count)

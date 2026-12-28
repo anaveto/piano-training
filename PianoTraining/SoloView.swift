@@ -23,7 +23,7 @@ struct SoloView: View {
                     Toggle("Automatic", isOn: $settings.autoSolo).padding(.vertical, 6)
                     if settings.autoSolo {
                         CourseView(course: course).padding(.vertical, 6)
-                        Number("Target", $settings.soloTarget, 10...100) { "\($0) % right" }.padding(.vertical, 6)
+                        Number("Target", $settings.soloTarget, 10...100) { "\($0)% right" }.padding(.vertical, 6)
                         Toggle("Only what is chosen", isOn: $settings.solo.chosen).padding(.vertical, 6)
                     }
                 } footer: {

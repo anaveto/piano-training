@@ -140,7 +140,7 @@ struct Guide: Equatable {
         case .keys:
             let own = settings.options
             return Guide("Sight reading", facts.waits ? "No beat: the music waits until each note is right. Look ahead." : (facts.key.map { "Play it in \($0), not as it is written, in time." } ?? "Play what is written, in time.") + " Keep going if you make mistakes.", [
-                "On the page": facts.waits ? "Music that is harder than in time. It waits at each note. Bars that went wrong come once more." : "Music that was not seen before, about as hard as what comes out 80 to 90 % right. The easiest pieces, below level 1, are for one hand that stays in its place: a finger for each of five notes. The upright bar shows where the music is.",
+                "On the page": facts.waits ? "Music that is harder than in time. It waits at each note. Bars that went wrong come once more." : "Music that was not seen before, about as hard as what comes out 80 to 90% right. The easiest pieces, below level 1, are for one hand that stays in its place: a finger for each of five notes. The upright bar shows where the music is.",
                 "“Swing” over the music": facts.isSwung ? swing : nil,
                 "In another key": facts.key.map { "All notes move by the same distance, so that the piece sounds higher or lower but the same. Think of \($0) and of the steps between the notes." },
                 "What the app plays": facts.waits ? nil : own.sings ? "In songs, the singer's part." : own.accompanied ? "The other hand." : "Only the metronome.",
@@ -337,7 +337,7 @@ extension Quiz.Kind {
 extension Guide {
     /// What a training is for and how it goes on, for the page on which it is set up; of none, the automatic practice.
     static func about(_ subject: Subject?, _ settings: Settings) -> Guide {
-        func share(_ target: Int) -> String { "As hard as what comes out about \(target) % right: easier after mistakes, harder when it goes well." }
+        func share(_ target: Int) -> String { "As hard as what comes out about \(target)% right: easier after mistakes, harder when it goes well." }
         let own = "Switch “Automatic” off to choose everything on this page."
         switch subject {
         case nil:

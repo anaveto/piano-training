@@ -443,7 +443,7 @@ private struct AreasPage: View {
                     }
                 }
             }
-            Section {} footer: { Text("How well an area is learned, 0 to 100 %: what is known of it, with what comes most often in music counting most. The lowest number comes first.") }
+            Section {} footer: { Text("How well an area is learned, 0 to 100%: what is known of it, with what comes most often in music counting most. The lowest number comes first.") }
         }
         .font(.title3)
         .navigationTitle("Areas")
@@ -490,8 +490,8 @@ struct PracticeSettings: View {
                      + (off.contains(Subject.chords.rawValue) && played.contains { !off.contains($0.rawValue) } ? " Progressions, Lead sheets and Improvisation are played from chord symbols: with Chord notation off they come as for someone who can read them." : ""))
             }
             Section {
-                Number("Right, at least", $settings.practiceLow, 50...settings.practiceHigh - 2) { "\($0) %" }
-                Number("Right, at most", $settings.practiceHigh, settings.practiceLow + 2...100) { "\($0) %" }
+                Number("Right, at least", $settings.practiceLow, 50...settings.practiceHigh - 2) { "\($0)%" }
+                Number("Right, at most", $settings.practiceHigh, settings.practiceLow + 2...100) { "\($0)%" }
                 Number("Progressions and Improvisation: one exercise on a day, at most", $settings.tries, 1...20) { counted($0, "time") }
             } header: {
                 Text("Target for reading, ear, theory and chords")
@@ -530,8 +530,8 @@ struct PracticeSettings: View {
                 Number("A check-up takes at most", $settings.placeMinutes, 3...60) { "\($0) min" }
                 Number("Questions, at most", $settings.placeQuestions, 10...300, step: 10) { "\($0)" }
                 Number("Exercises, at most", $settings.placeExercises, 4...60) { "\($0)" }
-                Number("An exercise is passed from", $settings.placeShare, 50...100, step: 5) { "\($0) % right" }
-                Number("Technique in the check-up: clean from", $settings.clean, 80...100) { "\($0) % right" }
+                Number("An exercise is passed from", $settings.placeShare, 50...100, step: 5) { "\($0)% right" }
+                Number("Technique in the check-up: clean from", $settings.clean, 80...100) { "\($0)% right" }
             } footer: {
                 Text("In 3 to 10 minutes it finds where to begin: from the easiest up, in growing steps, until something goes wrong; what is known takes no time. What it passes counts as known once it was right on two later days.")
             }
