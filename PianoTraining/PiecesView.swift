@@ -1,3 +1,4 @@
+import PDFKit
 import PhotosUI
 import SwiftUI
 import UniformTypeIdentifiers
@@ -20,6 +21,9 @@ struct PiecesView: View {
     @State private var showsChords = false
     @State private var photo: PhotosPickerItem?
     @State private var draft: Draft?
+    /// A PDF whose pages are read.
+    private struct Pages: Identifiable { let name: String, document: PDFDocument; var id: String { name } }
+    @State private var pages: Pages?
     @State private var problem: String?
     @State private var leaving: Work?
 
@@ -69,7 +73,7 @@ struct PiecesView: View {
             }
             .font(.title3)
             if isDone { Text("All of it is put away until tomorrow.").font(.title3).foregroundStyle(.secondary) }
-            StartButton(settings: settings, isDisabled: course.path.isEmpty || isDone || midi.connected == nil, isCovered: draft != nil || showsSettings || showsProgress || shelf != nil || showsFiles || showsCamera || showsChords) { (byPedal, started) = ($0, true) }
+            StartButton(settings: settings, isDisabled: course.path.isEmpty || isDone || midi.connected == nil, isCovered: draft != nil || pages != nil || showsSettings || showsProgress || shelf != nil || showsFiles || showsCamera || showsChords) { (byPedal, started) = ($0, true) }
         }
         .background(Color.paper)
         .navigationTitle("Pieces")
@@ -81,8 +85,12 @@ struct PiecesView: View {
         .fullScreenCover(isPresented: $showsCamera) { Scanner { picture in read(picture) }.ignoresSafeArea() }
         .fullScreenCover(item: $draft, onDismiss: { course.adopt(settings) }) { SheetEditor(player: player, draft: $0) }
         .fullScreenCover(isPresented: $showsChords, onDismiss: { course.adopt(settings) }) { ChordsView(player: player) }
+        .fullScreenCover(item: $pages, onDismiss: { course.adopt(settings) }) { ScoreFinder(title: $0.name, composer: "", place: .file($0.document), isAlone: true, player: player) { _ in } }
         .fileImporter(isPresented: $showsFiles, allowedContentTypes: PiecesView.types) { result in
-            do { take(try result.get()) } catch { problem = "The file was not opened: \(error.localizedDescription)" }
+            do { take(try result.get()) } catch {
+                log.error("file not opened: \(error)")
+                problem = "The file was not opened: \(error.localizedDescription)"
+            }
         }
         .alert("Not opened", isPresented: Binding { problem != nil } set: { if !$0 { problem = nil } }) {} message: { Text(problem ?? "") }
         .confirmationDialog("Delete “\(leaving?.title ?? "")”?", isPresented: Binding { leaving != nil } set: { if !$0 { leaving = nil } }, titleVisibility: .visible) {
@@ -122,7 +130,7 @@ struct PiecesView: View {
         }
     }
 
-    static let types: [UTType] = [.image, .xml, .zip] + ["musicxml", "mxl"].compactMap { UTType(filenameExtension: $0) }
+    static let types: [UTType] = [.image, .pdf, .xml, .zip] + ["musicxml", "mxl"].compactMap { UTType(filenameExtension: $0) }
 
     @ViewBuilder private var new: some View {
         LazyVGrid(columns: Array(repeating: GridItem(spacing: 12), count: 3), spacing: 12) {
@@ -195,15 +203,28 @@ struct PiecesView: View {
             // The system's copy of a file that another app handed over.
             if url.deletingLastPathComponent().lastPathComponent == "Inbox" { try? FileManager.default.removeItem(at: url) }
         }
+        var data = Data()
         do {
-            let data = try Data(contentsOf: url)
-            if let picture = UIImage(data: data) { return read(picture) }
+            data = try Data(contentsOf: url)
+            if let picture = UIImage(data: data) {
+                log.notice("file taken in: \(url.lastPathComponent), \(data.count) bytes, a picture of \(Int(picture.size.width)) x \(Int(picture.size.height))")
+                return read(picture)
+            }
+            if let own = PDFDocument(data: data), own.pageCount > 0 {
+                log.notice("file taken in: \(url.lastPathComponent), \(data.count) bytes, a PDF of \(own.pageCount) pages\(PhotoReader.isThere ? "" : ", but this copy of the app has no reader")")
+                guard PhotoReader.isThere else { return problem = "This copy of the app has no reader of pages." }
+                return pages = Pages(name: url.deletingPathExtension().lastPathComponent, document: own)
+            }
             var sheet = try Sheet(file: data)
             if sheet.title.isEmpty { sheet.title = url.deletingPathExtension().lastPathComponent }
             let piece = Work(id: Pieces.newID(), sheet: sheet, source: .file)
             pieces.save(piece)
             pieces.keep(data, "musicxml", of: piece.id)
-        } catch { problem = "\(url.lastPathComponent): \((error as? Sheet.Unfit)?.description ?? error.localizedDescription)" }
+            log.notice("file taken in: \(url.lastPathComponent), \(data.count) bytes, as \(piece.id), \(sheet.bars.count) bars")
+        } catch {
+            log.error("file not taken in: \(url.lastPathComponent), \(data.count) bytes\(data.isEmpty ? "" : ", kept as " + log.keep(data, url.lastPathComponent)): \(error)")
+            problem = "\(url.lastPathComponent): \((error as? Sheet.Unfit)?.description ?? error.localizedDescription)"
+        }
     }
 
     /// The picture opens the editor, where the reading appears under it.
@@ -275,7 +296,7 @@ private struct ShelfView: View {
     }
 }
 
-/// A piece: played, listened to, and its passages chosen by two taps.
+/// A piece: played, listened to, and its passages chosen by a finger.
 struct PieceView: View {
     @Environment(Midi.self) private var midi
     let player: Player
@@ -287,14 +308,13 @@ struct PieceView: View {
     @State private var plate: Plate?
     @State private var problem: String?
     @State private var marked: Range<Int>?
-    /// The tap that begins a choice; the second one ends it.
-    @State private var begun: Int?
+    @State private var places = BarPlaces()
     @State private var hand = 2
     @State private var sharps: Int?
     @State private var part: SightReader.Part?
     @State private var drill: Exercise?
     @State private var draft: Draft?
-    @State private var listening: (start: Double, bars: Range<Int>, tempo: Int, swung: Swung)?
+    @State private var listening: (start: Double, bars: Range<Int>, clock: Sheet.Clock)?
     @State private var message: String?
     @State private var showsOptions = false
     @State private var prints = false
@@ -311,10 +331,6 @@ struct PieceView: View {
     private var chosen: Range<Int>? {
         get { marked.map { $0.clamped(to: 0..<(piece?.sheet.bars.count ?? 0)) }.flatMap { $0.isEmpty ? nil : $0 } }
         nonmutating set { marked = newValue }
-    }
-    private var first: Int? {
-        get { begun.flatMap { $0 < piece?.sheet.bars.count ?? 0 ? $0 : nil } }
-        nonmutating set { begun = newValue }
     }
     private var bars: Range<Int> { chosen ?? 0..<(piece?.sheet.bars.count ?? 0) }
     private var tempo: Int { max(10, (piece?.sheet.tempo ?? 60) * settings.playing.tempo / 100) }
@@ -334,10 +350,11 @@ struct PieceView: View {
                                 ForEach(plate.engraving.lines.indices, id: \.self) { number in
                                     VStack(spacing: 2) {
                                         SwingMarks(plate.engraving.piece, plate.engraving.piece.lines[number], width: SheetLine.width - Drawing.margin)
-                                        SheetLine(plate: plate, number: number, tint: { tint($0, piece) }, position: listening == nil ? nil : position, cursor: settings.cursor, tap: { _, bar in tap(bar) })
+                                        SheetLine(plate: plate, number: number, tint: { tint($0, piece) }, position: listening == nil ? nil : position, cursor: settings.cursor).stands(in: places)
                                     }
                                 }
                             }
+                            .choosesBars(Binding { chosen } set: { (chosen, message) = ($0, nil) }, places) { piece.sheet.name($0..<$0 + 1).capitalizedFirst }
                         } else if let problem { Text(problem) } else { ProgressView().frame(maxWidth: .infinity).padding(60) }
                     }
                     .padding(20)
@@ -353,7 +370,7 @@ struct PieceView: View {
             NavigationLink("Step by step") { LearningView(player: player, statistics: statistics, course: course, id: id) }
             Button("Print", systemImage: "printer") { prints = true }
             Button("Options") { showsOptions = true }
-            Button("Change notes") { if let piece { draft = Draft(piece, picture: UIImage(contentsOfFile: pieces.picture(id).path), isNew: false) } }
+            Button("Change notes") { if let piece { draft = Draft(piece, picture: UIImage(contentsOfFile: pieces.picture(id).path), bars: chosen, isNew: false) } }
         }
         .sheet(isPresented: $showsOptions) {
             NavigationStack { OptionsPage(settings: $settings).toolbar { Button("Done") { showsOptions = false } } }
@@ -364,7 +381,10 @@ struct PieceView: View {
         .task(id: piece?.sheet) { await engrave() }
         .onChange(of: settings) { settings.save() }
         .onPedal { if draft == nil, !showsOptions, !prints, piece != nil { play() } }
-        .onAppear { settings = .load() }
+        .onAppear {
+            settings = .load()
+            pieces.complete(id)
+        }
         .onDisappear { hush() }
     }
 
@@ -446,8 +466,8 @@ struct PieceView: View {
 
     private func actions(_ piece: Work) -> some View {
         VStack(alignment: .leading, spacing: 12) {
-            if chosen == nil, first == nil {
-                if piece.weak.isEmpty { Text("Tap the first and the last bar of a passage to choose it.").foregroundStyle(.secondary) } else {
+            if chosen == nil {
+                if piece.weak.isEmpty { Text("Tap a bar to choose it. For a passage, rest your finger on its first bar and draw to the last one.").foregroundStyle(.secondary) } else {
                     ScrollView(.horizontal, showsIndicators: false) {
                         HStack(spacing: 10) {
                             Text("Goes wrong again and again:")
@@ -457,15 +477,18 @@ struct PieceView: View {
                 }
             } else {
                 HStack(spacing: 14) {
-                    Text(first.map { "From \(piece.sheet.name($0..<$0 + 1)): tap the last bar" } ?? piece.sheet.name(bars).capitalizedFirst).bold()
-                    Button("All bars") { (chosen, first) = (nil, nil) }.buttonStyle(.tall)
-                    if first == nil {
+                    Text(piece.sheet.name(bars).capitalizedFirst).bold()
+                    Button("All bars") { chosen = nil }.buttonStyle(.tall)
+                    if chosen != nil {
                         ForEach(piece.sheet.finds(bars).prefix(3)) { find in
                             if let material = find.material, let form = find.form { Button(find.name, systemImage: "figure.strengthtraining.traditional") { train(material, form, find.repeats) }.buttonStyle(.tall) } else { Text(find.name).foregroundStyle(.secondary) }
                         }
                     }
                 }
                 .lineLimit(1).minimumScaleFactor(0.7)
+            }
+            if chosen != nil, let page = UIImage(contentsOfFile: pieces.picture(id).path) {
+                Button("Compare with the page", systemImage: "doc.viewfinder") { draft = Draft(piece, picture: page, bars: chosen, isNew: false) }.buttonStyle(.tall)
             }
             if chosen?.count == 1, let bar = chosen?.lowerBound, let own = Accompaniment(piece.sheet, bar: bar, id: "\(id)/\(bar)"), !settings.harmony.own.contains(where: { $0.id == own.id }) {
                 Button("Use the left hand under other chords", systemImage: "pianokeys") { use(own) }.buttonStyle(.tall)
@@ -485,7 +508,6 @@ struct PieceView: View {
                     .buttonStyle(.bordered).menuOrder(.fixed)
             }
             .lineLimit(2).minimumScaleFactor(0.7).fixedSize(horizontal: false, vertical: true)
-            .disabled(first != nil)
         }
         .font(.title3)
         .padding(.horizontal, 20).padding(.vertical, 14)
@@ -494,15 +516,10 @@ struct PieceView: View {
 
     /// Chosen bars, else how the last plays of a bar went.
     private func tint(_ bar: Int, _ piece: Work) -> Color? {
-        if first == bar || first == nil && chosen?.contains(bar) == true { return .accentColor.opacity(0.18) }
+        if chosen?.contains(bar) == true { return .accentColor.opacity(0.18) }
         guard let plays = piece.plays[bar]?.suffix(3), !plays.isEmpty else { return nil }
         let share = plays.reduce(0) { $0 + $1.share } / Double(plays.count)
         return settings.color(piece.isWeak(bar) || share < 0.75 ? .wrong : share < 0.95 || plays.contains(where: \.isSlow) ? .off : .right).opacity(0.28)
-    }
-
-    private func tap(_ bar: Int) {
-        message = nil
-        if let from = first { (chosen, first) = (min(from, bar)..<max(from, bar) + 1, nil) } else { (first, chosen) = (bar, nil) }
     }
 
     private func isPractised(_ piece: Work, _ apart: Int? = nil) -> Bool { piece.excerpts.contains { $0.bars == bars && $0.isOn && $0.apart == apart } }
@@ -524,7 +541,7 @@ struct PieceView: View {
     private func play() {
         if rests { return }
         hush()
-        guard midi.connected != nil, first == nil, !bars.isEmpty else { return }
+        guard midi.connected != nil, !bars.isEmpty else { return }
         part = part(at: tempo)
     }
 
@@ -540,10 +557,10 @@ struct PieceView: View {
         do {
             var sheet = piece.sheet.fitted.excerpt(bars)
             if let sharps { sheet = try sheet.transposed(to: sharps) }
-            let start = try player.perform(sheet.sounding(tempo: tempo, staff: hand == 2 ? nil : hand)), own = bars, now = tempo
-            listening = (start, own, now, sheet.swung(tempo: now))
+            let start = try player.perform(sheet.sounding(tempo: tempo, staff: hand == 2 ? nil : hand)), own = bars, clock = sheet.clock(tempo: tempo)
+            listening = (start, own, clock)
             Task {
-                try? await Task.sleep(for: .seconds(start - SightReader.now + Double(sheet.begins.last!) / 8 / Double(now)))
+                try? await Task.sleep(for: .seconds(start - SightReader.now + clock.end))
                 if listening?.start == start { listening = nil }
             }
         } catch {
@@ -560,7 +577,7 @@ struct PieceView: View {
 
     private func position(_ date: Date) -> Double? {
         guard let listening, let plate else { return nil }
-        let tick = listening.swung.written((SightReader.now - listening.start) * 8 * Double(listening.tempo)) + Double(plate.begins[listening.bars.lowerBound])
+        let tick = listening.clock.tick(SightReader.now - listening.start) + Double(plate.begins[listening.bars.lowerBound])
         return tick < Double(plate.begins[listening.bars.upperBound]) ? tick : nil
     }
 }

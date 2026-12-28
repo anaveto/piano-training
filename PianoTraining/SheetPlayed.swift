@@ -1,0 +1,220 @@
+import Foundation
+
+// A sheet as the app plays it: with its ornaments, repeats, tempo and pedal.
+
+extension Sheet {
+    /// How the signs are carried out that leave it open.
+    struct Manner {
+        /// The notes as they are written, each bar once: no ornament, repeat, change of tempo or pedal. Otherwise: notes of a trill or a tremolo a second, the seconds of one note of a mordent, a turn, a rolled chord and a short grace note, and how much longer a fermata is.
+        var isPlain = false, trill = 12.0, quick = 0.07, rolled = 0.045, grace = 0.08, fermata = 1.8, caesura = 0.4
+        static let plain = Manner(isPlain: true, rolled: 0, grace: 0.03)
+    }
+
+    /// The bars as they come: repeats twice, or as often as they say; first and second endings; D.C. and D.S. once, without the repeats, up to Fine or over to the coda.
+    var order: [Int] {
+        func has(_ bar: Int, _ name: String, _ test: (String) -> Bool = { _ in true }) -> Bool { bars[bar].signs?.contains { $0.name == name && test(($0.text ?? "").lowercased().replacingOccurrences(of: " ", with: "")) } == true }
+        func passes(_ bar: Int) -> [Int] { (bars[bar].ending ?? "").split { !$0.isNumber }.compactMap { Int($0) } }
+        var out: [Int] = [], bar = 0, start = 0, time = 1, isBack = false, takesCoda = false
+        while bar < bars.count, out.count < 20 * bars.count {
+            if bars[bar].opens == true, start != bar { (start, time) = (bar, 1) }
+            let own = passes(bar)
+            // The other endings are left out; after a jump back it is the last one.
+            if !own.isEmpty, isBack ? bars[bar].closes != nil && bars.indices.contains(bar + 1) && !passes(bar + 1).isEmpty || (bars[(bar + 1)...].first { $0.ending != bars[bar].ending }?.ending != nil) : !own.contains(time) { bar += 1; continue }
+            out.append(bar)
+            if isBack {
+                if has(bar, "jump", { $0 == "fine" }) { return out }
+                if takesCoda, has(bar, "jump", { $0.contains("tocoda") }), let coda = bars.indices.last(where: { has($0, "coda") }), coda > bar { (bar, takesCoda) = (coda, false); continue }
+            } else {
+                if let times = bars[bar].closes, time < max(times, own.max() ?? 0) { (bar, time) = (start, time + 1); continue }
+                if bars[bar].closes != nil { (start, time) = (bar + 1, bars.indices.contains(bar + 1) && !passes(bar + 1).isEmpty ? time : 1) } else if own.isEmpty, time > 1, bars[start...bar].contains(where: { $0.closes != nil }) { (start, time) = (bar, 1) }
+                if has(bar, "jump", { $0.contains("d.c") || $0.contains("dacapo") }) { (takesCoda, isBack, bar) = (true, true, 0); continue }
+                if has(bar, "jump", { $0.contains("d.s") || $0.contains("dalsegno") }), let segno = bars.indices.first(where: { has($0, "segno") }), segno <= bar { (takesCoda, isBack, bar) = (true, true, segno); continue }
+            }
+            bar += 1
+        }
+        return out
+    }
+
+    /// The ticks of the page by the seconds in which they are played.
+    struct Clock {
+        fileprivate struct Span { let time: Double, tick: Int, end: Int, second: Double }
+        fileprivate var spans: [Span] = []
+        /// Pairs of eighths or sixteenths that the page wants swung.
+        fileprivate var swung: Swung?
+        private(set) var end = 0.0
+        fileprivate mutating func add(_ tick: Int, _ end: Int, _ second: Double) {
+            guard end > tick else { return }
+            spans.append(Span(time: self.end, tick: tick, end: end, second: second))
+            self.end += Double(end - tick) * second
+        }
+        /// Where the music stands, in ticks from the first bar of the page.
+        func tick(_ time: Double) -> Double {
+            guard let own = spans.last(where: { $0.time <= time }) ?? spans.first else { return 0 }
+            let tick = min(Double(own.end), Double(own.tick) + max(0, time - own.time) / own.second)
+            return swung?.written(tick) ?? tick
+        }
+    }
+
+    /// `tempo`: of the first bar; signs for another one change it in the same measure.
+    func clock(tempo: Int, _ manner: Manner = Manner()) -> Clock { pass(tempo: tempo, manner).clock }
+
+    /// Each bar as it comes, with the seconds at each of its ticks.
+    private func pass(tempo: Int, _ manner: Manner) -> (clock: Clock, bars: [(bar: Int, first: Int, count: Int)]) {
+        var clock = Clock(swung: manner.isPlain || !bars.contains { $0.swing ?? 0 > 0 } ? nil : swung(tempo: tempo)), rows: [(bar: Int, first: Int, count: Int)] = []
+        let begins = begins, share = Double(tempo) / Double(max(1, self.tempo))
+        // What the page says on the way to each bar holds there also after a jump.
+        var speeds: [Double] = [], now = Double(self.tempo)
+        for bar in bars.indices { speeds.append(now); for sign in manner.isPlain ? [] : bars[bar].signs ?? [] { if let own = sign.speed { now = own } } }
+        for bar in manner.isPlain ? Array(bars.indices) : order {
+            let whole = ticks(of: bar), first = clock.spans.count
+            var speed = speeds[bar], longer: [(from: Int, to: Int)] = [], pauses: Set<Int> = []
+            for voice in manner.isPlain ? [] : bars[bar].voices {
+                let starts = Self.starts(voice.events, bar: whole)
+                for (index, event) in voice.events.enumerated() where !event.isGrace {
+                    if event.marks.contains("fermata") { longer.append((starts[index], min(whole, starts[index + 1]))) }
+                    if event.marks.contains("caesura") { pauses.insert(min(whole, starts[index + 1])) }
+                }
+            }
+            // The last part of the longest note under a fermata holds the time.
+            let held = Dictionary(longer.map { ($0.to, $0.from) }) { max($0, $1) }
+            let changes = manner.isPlain ? [] : (bars[bar].signs ?? []).compactMap { sign in sign.speed.map { (min(whole, sign.tick), $0) } }
+            let edges = Set([0, whole] + changes.map(\.0) + held.flatMap { [$0.key, $0.value] } + pauses.flatMap { [$0, max(0, $0 - 1)] }).sorted()
+            for (from, to) in zip(edges, edges.dropFirst()) {
+                for change in changes where change.0 == from { speed = change.1 }
+                var second = 1 / (8 * speed * share)
+                if held.contains(where: { $0.value <= from && to <= $0.key }) { second *= manner.fermata }
+                if pauses.contains(to), to - from == 1 { second += manner.caesura }
+                clock.add(begins[bar] + from, begins[bar] + to, second)
+            }
+            rows.append((bar, first, clock.spans.count - first))
+        }
+        return (clock, rows)
+    }
+
+    /// The notes by seconds at so many quarter notes a minute, those tied together as one.
+    func sounding(tempo: Int, staff: Int? = nil, _ manner: Manner = Manner()) -> [Sounding] {
+        let (clock, rows) = pass(tempo: tempo, manner), begins = begins
+        var out: [Sounding] = [], open: [Int: Int] = [:], pedals: [(time: Double, isDown: Bool)] = []
+        let velocity = loudness
+        for (row, own) in rows.enumerated() {
+            let bar = own.bar, whole = ticks(of: bar), spans = clock.spans[own.first..<own.first + own.count]
+            func time(_ tick: Double) -> Double {
+                let written = Double(begins[bar]) + tick, at = clock.swung?.sounds(written) ?? written
+                guard let span = spans.last(where: { Double($0.tick) <= at }) ?? spans.first else { return 0 }
+                return span.time + (at - Double(span.tick)) * span.second
+            }
+            // A tie goes on only into the bar that follows on the page.
+            if row > 0, rows[row - 1].bar + 1 != bar { open = [:] }
+            var all: [(on: Double, off: Double, pitch: Pitch, velocity: Int?, isTied: Bool)] = []
+            for voice in bars[bar].voices {
+                let starts = Self.starts(voice.events, bar: whole)
+                for (index, event) in voice.events.enumerated() where event.gap == nil {
+                    let pitches = event.pitches.filter { staff == nil || ($0.isAcross ? 1 - voice.staff : voice.staff) == staff }
+                    guard !pitches.isEmpty else { continue }
+                    let force = velocity(voice.staff, begins[bar] + starts[index], event, bars[bar], starts[index])
+                    if event.isGrace {
+                        // Short ones come before the beat, one after the other; a long one takes half of the note after it.
+                        let after = voice.events[index...].prefix { $0.isGrace }.count, main = index + after
+                        if event.marks.contains("long"), main < voice.events.count {
+                            let on = time(Double(starts[main])), half = (time(Double(starts[main + 1])) - on) / 2, before = voice.events[..<index].reversed().prefix { $0.isGrace }.count, count = Double(before + after)
+                            all += pitches.map { (on + half * Double(before) / count, on + half * Double(before + 1) / count, $0, force, false) }
+                        } else {
+                            let on = time(Double(starts[index])) - Double(after) * manner.grace
+                            all += pitches.map { (max(0, on), max(0, on) + manner.grace, $0, force, false) }
+                        }
+                        continue
+                    }
+                    var on = time(Double(starts[index]))
+                    let end = time(Double(min(whole, starts[index + 1]))), length = end - on
+                    let small = voice.events[..<index].reversed().prefix { $0.isGrace }
+                    if small.contains(where: { $0.marks.contains("long") }) { on += length / 2 }
+                    let isShort = event.marks.contains("staccato") || event.marks.contains("staccatissimo") || event.marks.contains("spiccato")
+                    let off = isShort ? on + (end - on) / (event.marks.contains("staccatissimo") ? 4 : 2) : event.marks.contains("breath-mark") ? on + (end - on) * 0.75 : end
+                    if !manner.isPlain, let notes = played(event, pitches, from: on, to: off, bar: bar, next: index + 1 < voice.events.count ? voice.events[index + 1] : nil, manner) {
+                        all += notes.map { ($0.on, $0.off, $0.pitch, force, false) }
+                        continue
+                    }
+                    // The second of a tremolo's two chords is in the first one's time already.
+                    if !manner.isPlain, index > 0, voice.events[index - 1].marks.contains(where: { $0.hasPrefix("tremolo-to-") }), voice.events[index - 1].length == event.length { continue }
+                    let order = event.marks.contains("arpeggiate-down") ? pitches.reversed() : pitches, isRolled = event.marks.contains("arpeggiate") || event.marks.contains("arpeggiate-down")
+                    let step = isRolled ? min(manner.rolled, length / 2 / Double(max(1, order.count))) : 0
+                    all += order.enumerated().map { (on + Double($0.offset) * step, off, $0.element, force, $0.element.isTied && !isShort) }
+                }
+            }
+            for note in all.sorted(by: { $0.on < $1.on }) {
+                if let before = open.removeValue(forKey: note.pitch.key), abs(out[before].off - note.on) < 0.01 { out[before] = Sounding(key: note.pitch.key, on: out[before].on, off: note.off, velocity: out[before].velocity) } else { out.append(Sounding(key: note.pitch.key, on: note.on, off: note.off, velocity: note.velocity)) }
+                if note.isTied { open[note.pitch.key] = out.lastIndex { $0.key == note.pitch.key } }
+            }
+            for sign in bars[bar].signs ?? [] where sign.name.hasPrefix("pedal ") && !manner.isPlain {
+                if sign.name != "pedal start" { pedals.append((time(Double(sign.tick)), false)) }
+                if sign.name != "pedal stop" { pedals.append((time(Double(sign.tick)), true)) }
+            }
+        }
+        guard !pedals.isEmpty else { return out }
+        // A key that is let go while the pedal is down sounds on until it comes up.
+        return out.map { note in
+            guard let last = pedals.last(where: { $0.time < note.off - 0.001 }), last.isDown else { return note }
+            return Sounding(key: note.key, on: note.on, off: max(note.off, pedals.first { !$0.isDown && $0.time >= note.off - 0.001 }?.time ?? clock.end), velocity: note.velocity)
+        }
+    }
+
+    /// An ornament, a tremolo or a glissando note by note; nothing where the note is struck once.
+    private func played(_ event: Event, _ pitches: [Pitch], from: Double, to: Double, bar: Int, next: Event?, _ manner: Manner) -> [(pitch: Pitch, on: Double, off: Double)]? {
+        let length = to - from, main = pitches.last!, rest = pitches.dropLast().map { (pitch: $0, on: from, off: to) }
+        func near(_ up: Bool) -> Pitch {
+            let step = main.step + (up ? 1 : -1), words = event.marks.first { $0.hasPrefix(up ? "above " : "below ") }?.components(separatedBy: " ")
+            return Pitch(step: max(0, step), alter: words.flatMap { Music.marks[$0[1]] } ?? key(at: bar).sign(ofStep: max(0, step)))
+        }
+        func turns(_ groups: [[Pitch]], _ count: Int) -> [(pitch: Pitch, on: Double, off: Double)] {
+            let own = length / Double(count)
+            return (0..<count).flatMap { place in groups[place % groups.count].map { ($0, from + Double(place) * own, from + Double(place + 1) * own) } }
+        }
+        /// The quick notes first, the note itself for the rest of its time.
+        func quickly(_ notes: [Pitch]) -> [(pitch: Pitch, on: Double, off: Double)] {
+            let own = min(manner.quick, length / Double(notes.count + 1))
+            return rest + notes.enumerated().map { ($0.element, from + Double($0.offset) * own, from + Double($0.offset + 1) * own) } + [(main, from + Double(notes.count) * own, to)]
+        }
+        if event.marks.contains("trill-mark") || event.marks.contains("wavy-line") { return rest + turns([[main], [near(true)]], max(3, Int(length * manner.trill) / 2 * 2 + 1)) }
+        if event.marks.contains("mordent") { return quickly([main, near(false)]) }
+        if event.marks.contains("inverted-mordent") { return quickly([main, near(true)]) }
+        if event.marks.contains("turn") { return quickly([near(true), main, near(false)]) }
+        if event.marks.contains("inverted-turn") { return quickly([near(false), main, near(true)]) }
+        for (name, first) in [("delayed-turn", true), ("delayed-inverted-turn", false)] where event.marks.contains(name) {
+            let own = min(manner.quick, length / 6), start = to - 4 * own
+            return rest + [(main, from, start)] + [near(first), main, near(!first), main].enumerated().map { ($0.element, start + Double($0.offset) * own, start + Double($0.offset + 1) * own) }
+        }
+        if event.marks.contains(where: { $0.hasPrefix("tremolo-to-") }), let next, next.length == event.length, !next.pitches.isEmpty {
+            let own = 2 * length, count = max(2, Int(own * manner.trill) / 2 * 2)
+            return (0..<count).flatMap { place in (place % 2 == 0 ? pitches : next.pitches).map { ($0, from + Double(place) * own / Double(count), from + Double(place + 1) * own / Double(count)) } }
+        }
+        if let mark = event.marks.first(where: { $0.hasPrefix("tremolo-") && !$0.contains("to") }) {
+            // One stroke is eighths, two are sixteenths.
+            let strokes = Double(String(mark.last!)) ?? 3, count = max(2, Int((event.length.ticks / (480 / pow(2, strokes))).rounded()))
+            return turns([pitches], min(count, max(2, Int(length * 1.5 * manner.trill))))
+        }
+        if event.marks.contains("glissando"), let next, let goal = next.pitches.last, abs(goal.step - main.step) > 1 {
+            let steps = Array(stride(from: main.step, to: goal.step, by: (goal.step - main.step).signum())), hold = length / 3, own = (length - hold) / Double(steps.count)
+            return rest + steps.enumerated().map { (Pitch(step: $0.element, alter: $0.offset == 0 ? main.alter : 0), $0.offset == 0 ? from : from + hold + Double($0.offset) * own, from + hold + Double($0.offset + 1) * own) }
+        }
+        return nil
+    }
+
+    /// How hard a note is struck by the signs, or nothing where the sheet has none for it.
+    private var loudness: (_ staff: Int, _ tick: Int, _ event: Event, _ bar: Bar, _ here: Int) -> Int? {
+        var signs: [Piece.Sign] = [], open: [Int: (sign: Sign, at: Int)] = [:], begun = 0
+        for bar in bars.indices {
+            for sign in bars[bar].signs ?? [] {
+                if let level = Piece.Sign.levels[sign.name] { signs.append(.init(kind: .level(level), staff: sign.staff, start: begun + sign.tick, end: begun + sign.tick)) }
+                if sign.name == "stop", let own = open.removeValue(forKey: sign.number) { signs.append(.init(kind: own.sign.name == "crescendo" ? .louder : .softer, staff: own.sign.staff, start: own.at, end: begun + sign.tick)) }
+                if sign.isHairpin, sign.name != "stop" { open[sign.number] = (sign, begun + sign.tick) }
+            }
+            begun += ticks(of: bar)
+        }
+        let asked = signs.isEmpty ? nil : Expression.asked(signs.sorted { $0.start < $1.start }, ticks: begun)
+        return { staff, tick, event, bar, here in
+            let more = event.marks.contains("strong-accent") ? 24.0 : event.marks.contains("accent") || bar.signs?.contains { $0.tick == here && Sign.accents.contains($0.name) } == true ? 16 : 0
+            guard let own = asked?(staff, tick) ?? (more > 0 ? 64 : nil) else { return nil }
+            return min(120, Int((own + more).rounded()))
+        }
+    }
+}

@@ -211,9 +211,12 @@ struct Music {
                 let isTwo = heads[Moment(begin: begin, main: main, place: place)]!.count > 1, isUnsure = isTwo || isOpen.contains(place)
                 if isTwo { isOpen.insert(place) } else { isOpen.remove(place) }
                 // A tie carries its sign over the bar line, for itself only.
+                let asked = note.attributes.removeValue(forKey: "sign")
                 if note.all("tie").contains(where: { $0.attributes["type"] == "stop" }) { continue }
                 let usual = now[place] ?? signature[step]!, reminder = now[place] == nil && before[place] ?? alter != alter
-                if alter != usual || reminder || isUnsure { note.children.insert(Node("accidental", text: sign), at: note.children.lastIndex { head.contains($0.name) }! + 1) }
+                if alter == usual, !isUnsure, let asked {
+                    if asked == "yes" { note.children.insert(Node("accidental", ["cautionary": "yes"], text: sign), at: note.children.lastIndex { head.contains($0.name) }! + 1) }
+                } else if alter != usual || reminder || isUnsure { note.children.insert(Node("accidental", text: sign), at: note.children.lastIndex { head.contains($0.name) }! + 1) }
                 now[place] = alter
             }
             before = Dictionary(row.map { let p = pitch($0.note); return (Place(staff: $0.note.text("staff") ?? "", step: p.step, octave: p.octave), p.alter) }) { $1 }
@@ -312,7 +315,7 @@ final class Engraver {
         enableLog(false)
         let options = """
             {"pageWidth": \(Self.page(1)), "pageHeight": 6000, "scale": 40, "adjustPageHeight": true, "breaks": "auto", "header": "none", \
-            "footer": "none", "svgViewBox": true, "font": "Bravura", "minLastJustification": 0.0, "mnumInterval": 0, "staffLineWidth": 0.22}
+            "footer": "none", "svgViewBox": true, "font": "Bravura", "minLastJustification": 0.0, "mnumInterval": 0, "staffLineWidth": 0.22, "fingeringScale": 1.0}
             """
         guard vrvToolkit_setOptions(toolkit, options) else { return nil }
     }
@@ -322,11 +325,25 @@ final class Engraver {
     /// How much of the page's width the music takes.
     private var share = 1.0
 
+    /// Lines of the note editor as they were made: a change in one bar engraves its line alone anew.
+    private var made: [String: Result<Piece, Error>] = [:]
+
     /// Throws `Wide` for what does not fit on the line, and `Music.Unfit` for what the app cannot show or judge.
-    /// `share`: how much of the width it takes.
-    func engrave(_ music: Music, exercise: Int, key: MusicKey, share: Double = 1) throws -> Piece {
+    /// `share`: how much of the width it takes. `keeps`: the same music comes again soon.
+    func engrave(_ music: Music, exercise: Int, key: MusicKey, share: Double = 1, keeps: Bool = false) throws -> Piece {
         turn.lock()
         defer { turn.unlock() }
+        guard keeps else { return try make(music, exercise: exercise, key: key, share: share) }
+        let name = "\(share) \(key.rawValue) \(exercise) " + music.root.xml
+        if let own = made[name] { return try own.get() }
+        let new = Result { try make(music, exercise: exercise, key: key, share: share) }
+        // Some pages of music; an old one is not worth a list of its own.
+        if made.count > 400 { made = [:] }
+        made[name] = new
+        return try new.get()
+    }
+
+    private func make(_ music: Music, exercise: Int, key: MusicKey, share: Double) throws -> Piece {
         if share != self.share, vrvToolkit_setOptions(toolkit, "{\"pageWidth\": \(Self.page(share))}") { self.share = share }
         let root = music.root.copy(), score = Timed(root)
         if score.total > 32767 { throw Music.Unfit("too long") }
@@ -337,13 +354,14 @@ final class Engraver {
         let swings = Music.swings(root)
         root.attributes["swing"] = nil
         let octaves = (root.attributes.removeValue(forKey: "octaves") ?? "").split(separator: " ").map { Int($0)! }
+        let showsTempo = root.attributes.removeValue(forKey: "tempo") != nil
         let hands = (root.attributes.removeValue(forKey: "hands") ?? "0 1").split(separator: " ").map { Int($0)! }
         let notes = score.judged(), time = root.every("time").first!
         let beats = time.number("beats")!, unit = time.number("beat-type")!, full = beats * 4 * Piece.quarter / unit
         guard vrvToolkit_loadData(toolkit, root.xml) else { throw Music.Unfit("not read by Verovio") }
         if vrvToolkit_getPageCount(toolkit) != 1 { throw Wide() }
         guard let text = vrvToolkit_renderToSVG(toolkit, 1, false), let svg = Node.read(Data(bytes: text, count: strlen(text))) else { throw Music.Unfit("no drawing") }
-        var drawing = Reader(notes: notes, starts: score.order.map(\.start), tied: score.order.map { Timed.tie($0.note, "stop") }, sharps: music.sharps, rows: hands.count)
+        var drawing = Reader(notes: notes, starts: score.order.map(\.start), tied: score.order.map { Timed.tie($0.note, "stop") }, sharps: music.sharps, rows: hands.count, showsTempo: showsTempo)
         let line = try drawing.read(svg, total: score.total, octaveLines: stride(from: 0, to: octaves.count, by: 4).map { Array(octaves[$0..<$0 + 4]) }, margin: Self.margin)
         return Piece(exercise: exercise, key: key, beats: beats, unit: unit, upbeat: score.bars[0].length == full ? 0 : score.bars[0].length,
                      ticks: score.total, notes: hands.count == 2 ? notes : notes.map { .init(key: $0.key, start: $0.start, end: $0.end, staff: hands[$0.staff], voice: $0.voice, touch: $0.touch, row: $0.staff, last: $0.last) }, lines: [line], signs: score.signs.sorted { $0.start < $1.start }, sung: sung, swings: swings)
@@ -364,6 +382,7 @@ private struct Timed {
                 let type = sign.attributes["type"] ?? "", number = sign.attributes["number"] ?? "1"
                 switch sign.name {
                 case "dynamics": sign.children.compactMap { Piece.Sign.levels[$0.name] }.forEach { add(.level($0)) }
+                case "wedge" where sign.attributes["id"]?.hasPrefix("octave-") == true: break
                 case "wedge" where type == "stop":
                     if let begun = open.removeValue(forKey: number), begun.start < now { signs.append(.init(kind: begun.kind, staff: begun.staff, start: begun.start, end: now)) }
                 case "wedge" where type == "crescendo" || type == "diminuendo": open[number] = (type == "crescendo" ? .louder : .softer, staff, now)
@@ -404,13 +423,14 @@ private struct Timed {
         func has(_ note: Node, _ path: String) -> Bool { note.all("notations").contains { $0.first(path) != nil } }
         func place(_ note: Node) -> Place { Place(staff: (note.number("staff") ?? 1) - 1, voice: note.number("voice") ?? 1) }
         let keys = order.map { $0.note.first("pitch") == nil ? 0 : Int($0.note.attributes["key"]!)! }, places = order.map { place($0.note) }
-        var slurs: [(voice: Int, start: Int, end: Int)] = [], open: [String: (voice: Int, start: Int)] = [:]
+        // From one voice to another the end may stand before the beginning.
+        var slurs: [(voice: Int, start: Int, end: Int)] = [], open: [String: (voice: Int, start: Int)] = [:], early: [String: Int] = [:]
         for (index, entry) in order.enumerated() {
             for kind in ["stop", "start"] {
                 for slur in entry.note.all("notations/slur") where slur.attributes["type"] == kind {
                     let number = slur.attributes["number"] ?? "1"
-                    if kind == "start" { open[number] = (places[index].voice, entry.start) }
-                    else if let begun = open.removeValue(forKey: number) { slurs.append((begun.voice, begun.start, entry.start)) }
+                    if kind == "start" { if let end = early.removeValue(forKey: number), end > entry.start { slurs.append((places[index].voice, entry.start, end)) } else { open[number] = (places[index].voice, entry.start) } }
+                    else if let begun = open.removeValue(forKey: number) { slurs.append((begun.voice, begun.start, entry.start)) } else { early[number] = entry.start }
                 }
             }
         }
@@ -458,16 +478,21 @@ private struct Reader {
     private var glyphs: [Piece.Glyph] = [], strokes: [Piece.Stroke] = [], shapes: [Piece.Shape] = []
     private var staves: [(y: Int, left: Int, right: Int, width: Int)] = [], columns: [Int: Int] = [:], seen: [Int] = [], bars: [Int] = []
     private var heads: [(note: Int, x: Int, y: Int)] = [], signs: [Int: Int] = [:], clefs: [(x: Int, y: Int, code: Int)] = []
-    private var octaves: [(left: Int, right: Int, y: Int, code: Int)] = []
+    private var octaves: [(left: Int, right: Int, y: Int, code: Int)] = [], words: [Piece.Word] = []
+    /// Octave lines by their times, and the height of the room between the staves that a hairpin kept for one of them.
+    private var given: [[Int]] = [], rooms: [Int: Int] = [:]
+    /// Around which point the signs are turned upright that are drawn now: the wave of a rolled chord.
+    private var turned: (x: Int, y: Int)?
 
     private static let space = Engraver.space
     private static let alter = [0xE260: -1, 0xE261: 0, 0xE262: 1, 0xE263: 2, 0xE264: -2]
     /// The step (from C0) of the line that the clef names.
     private static let clefSteps = [0xE050: 32, 0xE07A: 32, 0xE062: 24, 0xE07C: 24, 0xE05C: 28, 0xE07B: 28, 0xE052: 25]
-    private static let left: Set = ["sb", "pb", "mNum", "section", "scoreDef", "tempo"]
+    private let left: Set<String>
 
-    init(notes: [Piece.Note], starts: [Int], tied: [Bool], sharps: Int, rows: Int) {
+    init(notes: [Piece.Note], starts: [Int], tied: [Bool], sharps: Int, rows: Int, showsTempo: Bool) {
         (self.notes, self.starts, self.tied, self.rows) = (notes, starts, tied, rows)
+        left = Set(["sb", "pb", "mNum", "section", "scoreDef"] + (showsTempo ? [] : ["tempo"]))
         // C is 0: F C G D A E B is 3 0 4 1 5 2 6.
         let order = [3, 0, 4, 1, 5, 2, 6]
         signature = Dictionary(uniqueKeysWithValues: (sharps > 0 ? order.prefix(sharps) : order.suffix(-sharps)).map { ($0, sharps.signum()) })
@@ -513,7 +538,12 @@ private struct Reader {
 
     private mutating func walk(_ e: Node, _ above: Int, _ kind: String) throws {
         let classes = e.attributes["class"] ?? "", name = String(classes.prefix { $0 != " " }), before = strokes.count
-        if Self.left.contains(name) || classes.contains("placeholder") { return }
+        if name == "hairpin", let id = e.attributes["id"], id.hasPrefix("octave-"), let number = Int(id.dropFirst(7)) {
+            let points = e.every("polyline").flatMap { Self.numbers($0.attributes["points"] ?? "") }, all = stride(from: 1, to: points.count, by: 2).map { points[$0] }
+            if let top = all.min(), let bottom = all.max() { rooms[number] = (top + bottom) / 2 }
+            return
+        }
+        if left.contains(name) || classes.contains("placeholder") { return }
         var owner = above
         if ["note", "rest", "mRest"].contains(name), let id = e.attributes["id"], id.first == "n", let index = Int(id.dropFirst()), notes.indices.contains(index) {
             owner = index
@@ -521,6 +551,9 @@ private struct Reader {
         }
         // The stem and the dots of a chord belong to its highest note, as -2 less its number: they stay black.
         if name == "chord", let top = e.children.compactMap({ $0.attributes["id"].flatMap { $0.first == "n" ? Int($0.dropFirst()) : nil } }).filter(notes.indices.contains).max() { owner = -2 - top }
+        let above_ = turned
+        defer { turned = above_ }
+        if let turn = e.attributes["transform"], turn.hasPrefix("rotate(-90") { let own = Self.numbers(String(turn.dropFirst(10))); if own.count == 2 { turned = (own[0], own[1]) } }
         func value(_ key: String) -> Int { Int((Double(e.attributes[key] ?? "") ?? 0).rounded(.toNearestOrEven)) }
         let width = Int(Double(e.attributes["stroke-width"] ?? "") ?? 0)
         switch e.name {
@@ -529,7 +562,7 @@ private struct Reader {
             let parts = transform.components(separatedBy: "scale("), at = Self.numbers(parts[0])
             let scale = parts[1].dropLast().components(separatedBy: ", ")
             guard scale[0] == scale[1], let size = ["0.72": 0, "0.54": 0x2000, "0.36": 0x4000][scale[0]] else { throw Music.Unfit("sign of size \(scale) in \(kind)") }
-            glyphs.append(.init(note: owner, code: code + size, x: at[0], y: at[1]))
+            if let turned { glyphs.append(.init(note: owner, code: Piece.Glyph.upright + code + size, x: turned.x + at[1] - turned.y, y: turned.y - at[0] + turned.x)) } else { glyphs.append(.init(note: owner, code: code + size, x: at[0], y: at[1])) }
             if kind == "notehead" { heads.append((owner, at[0], at[1])) }
             else if kind == "accid", owner >= 0, let alter = Self.alter[code] { signs[owner] = alter }
             else if kind == "clef" || (0xE050...0xE07F).contains(code) { clefs.append((at[0], at[1], code)) }
@@ -556,12 +589,27 @@ private struct Reader {
             shapes.append(.init(note: owner, curved: false, points: stride(from: 0, to: points.count, by: 2).map { CGPoint(x: points[$0], y: points[$0 + 1]) }))
         case "rect":
             let (x, y, w, h) = (value("x"), value("y"), value("width"), value("height"))
+            // The frame of a letter or a number.
+            if e.attributes["fill-opacity"] == "0" {
+                for (x1, y1, x2, y2) in [(x, y, x + w, y), (x, y + h, x + w, y + h), (x, y, x, y + h), (x + w, y, x + w, y + h)] { strokes.append(.init(note: owner, x1: x1, y1: y1, x2: x2, y2: y2, width: width)) }
+                break
+            }
             strokes.append(.init(note: owner, x1: x + w / 2, y1: y, x2: x + w / 2, y2: y + h, width: w))
         case "ellipse":
             if name != "dots" && kind != "dots" { throw Music.Unfit("ellipse in \(kind)") }
             let r = value("rx")
             glyphs.append(.init(note: owner, code: 0xE1E7 + (r < 30 ? 0x2000 : 0), x: value("cx") - r, y: value("cy")))      // an augmentation dot
-        case "text", "tspan": throw Music.Unfit("text in \(kind)")
+        case "text":
+            var parts: [Piece.Word.Part] = []
+            func read(_ node: Node, _ size: Double, _ isMusic: Bool, _ isBold: Bool, _ isItalic: Bool) {
+                let own = node.attributes, size = own["font-size"].flatMap { Double($0.dropLast(2)) } ?? size, isMusic = own["font-family"].map { $0 == "Bravura" } ?? isMusic
+                let isBold = own["font-weight"].map { $0 == "bold" } ?? isBold, isItalic = own["font-style"].map { $0 == "italic" } ?? isItalic
+                if node.children.isEmpty { if !node.text.isEmpty, size > 0 { parts.append(.init(text: node.text, size: size, isMusic: isMusic, isBold: isBold, isItalic: isItalic)) } } else { node.children.forEach { read($0, size, isMusic, isBold, isItalic) } }
+            }
+            read(e, 0, false, false, false)
+            if !parts.isEmpty { words.append(.init(x: value("x"), y: value("y"), anchor: ["middle": 0.5, "end": 1][e.attributes["text-anchor"] ?? ""] ?? 0, parts: parts)) }
+            return
+        case "tspan": throw Music.Unfit("text in \(kind)")
         default: break
         }
         for child in e.children { try walk(child, owner, name.isEmpty ? kind : name) }
@@ -582,11 +630,14 @@ private struct Reader {
         }
         guard Set(seen).count == notes.count, seen.count == notes.count else { throw Music.Unfit(Set(seen).count < notes.count ? "note not drawn" : "note drawn twice") }
         var height = Self.numbers(box)[3] - 2 * margin, tops = (0..<rows).map { all[5 * $0] }
-        for octaveLine in octaveLines { try draw(octaveLine, &height, &tops) }
+        given = octaveLines
+        for (number, octaveLine) in octaveLines.enumerated() { try draw(octaveLine, rooms[number], &height, &tops) }
         try readBack(tops)
         let right = staves.map(\.right).max()!
         // The star that ends a pedal stands behind the last note: at the end of a row it stays on the page. It is 1.8 spaces wide.
         glyphs = glyphs.map { $0.code == 0xE655 ? .init(note: $0.note, code: $0.code, x: min($0.x, right - space * 9 / 5), y: $0.y) : $0 }
+        // Words that would go on beyond the line end with it.
+        for index in words.indices where words[index].anchor == 0 { words[index].x = max(0, min(words[index].x, right + margin - Int(words[index].parts.reduce(0) { $0 + 0.5 * $1.size * Double($1.text.count) }))) }
         // A rest for the whole first bar stands in its middle: the bar begins as far to its left as it ends to its right.
         if columns[0] == nil, let rest = glyphs.first(where: { $0.note >= 0 && notes[$0.note].key == 0 && notes[$0.note].start == 0 }), let end = bars.filter({ $0 > rest.x }).min() {
             columns[0] = max(staves.map(\.left).min()!, 2 * rest.x + space - end)
@@ -598,16 +649,26 @@ private struct Reader {
         }
         if kept.first?.tick != 0 { throw Music.Unfit("nothing at the beginning") }
         if back > 1 { throw Music.Unfit("times out of order") }
-        return Piece.Line(start: 0, end: total, height: height, staves: tops, columns: kept + [.init(tick: total, x: right)], glyphs: glyphs, strokes: strokes, shapes: shapes)
+        return Piece.Line(start: 0, end: total, height: height, staves: tops, columns: kept + [.init(tick: total, x: right)], glyphs: glyphs, strokes: strokes, shapes: shapes, words: words)
     }
 
-    /// An octave line: from its first note to its last, clear of everything there.
-    private mutating func draw(_ octaveLine: [Int], _ height: inout Int, _ tops: inout [Int]) throws {
+    /// An octave line: from its first note to its last, clear of everything there. `room`: its height between the staves.
+    private mutating func draw(_ octaveLine: [Int], _ room: Int?, _ height: inout Int, _ tops: inout [Int]) throws {
         let space = Self.space, (start, stop, staff, up) = (octaveLine[0], octaveLine[1], octaveLine[2], octaveLine[3])
         let under = heads.filter { start <= starts[$0.note] && starts[$0.note] < stop && notes[$0.note].staff == staff }.map(\.x)
         if under.isEmpty { return }
-        if abs(up) > 2 || (up > 0) != (staff == 0) { throw Music.Unfit("octave line between the staves") }
+        if abs(up) > 3 { throw Music.Unfit("octave line") }
         let a = under.min()! - space / 2, b = under.max()! + space * 3 / 2, one = up.signum()
+        if (up > 0) != (staff == 0) {
+            // Over a note alone the hairpin has no width, and keeps no room: then as near to the notes as it can.
+            let own = heads.filter { start <= starts[$0.note] && starts[$0.note] < stop && notes[$0.note].staff == staff }.map(\.y), room = room ?? (up > 0 ? min(own.min()!, tops[1]) - 3 * space / 2 : max(own.max()!, tops[0] + 4 * space) + 3 * space / 2)
+            // There the sign says in full which way it goes.
+            glyphs.append(.init(note: -1, code: [1: 0xE511, 2: 0xE515, 3: 0xE518, -1: 0xE51C, -2: 0xE51D, -3: 0xE51E][up]!, x: a, y: room + space * 3 / 5))
+            let from = a + space * (abs(up) == 1 ? 3 : 4)
+            if from < b { for part in Self.dashes([from, room, b, room], [90, 90]) { strokes.append(.init(note: -1, x1: part[0], y1: part[1], x2: part[2], y2: part[3], width: 20)) } }
+            strokes.append(.init(note: -1, x1: max(from, b), y1: room, x2: max(from, b), y2: room + one * space, width: 20))
+            return
+        }
         var near = [up > 0 ? tops[0] : tops[1] + 4 * space]
         near += glyphs.filter { a - space < $0.x && $0.x < b }.map { $0.y - one * space }
         near += strokes.filter { $0.x1 < b && $0.x2 > a && $0.x2 - $0.x1 < 20 * space }.flatMap { [$0.y1, $0.y2] }
@@ -624,11 +685,12 @@ private struct Reader {
             heads = heads.map { ($0.note, $0.x, $0.y + down) }
             clefs = clefs.map { ($0.x, $0.y + down, $0.code) }
             octaves = octaves.map { ($0.left, $0.right, $0.y + down, $0.code) }
+            words = words.map { $0.moved(down) }
+            rooms = rooms.mapValues { $0 + down }
         }
         height = max(height, y + space)
-        let code = abs(up) == 1 ? 0xE510 : 0xE514, level = y - (up > 0 ? space * 5 / 4 : 0)
+        let code = [0xE510, 0xE514, 0xE517][abs(up) - 1], level = y - (up > 0 ? space * 5 / 4 : 0)
         glyphs.append(.init(note: -1, code: code, x: a, y: y))
-        octaves.append((a, b, y, code))
         for part in Self.dashes([a + space * (abs(up) == 1 ? 2 : 3), level, b, level], [90, 90]) {
             strokes.append(.init(note: -1, x1: part[0], y1: part[1], x2: part[2], y2: part[3], width: 20))
         }
@@ -653,7 +715,7 @@ private struct Reader {
             let place = Place(staff: note.staff, step: step, bar: bars.filter { $0 < head.x }.count)
             if let sign = signs[head.note] ?? together[Moment(staff: note.staff, step: head.y, start: note.start, key: note.key)] { raised[place] = sign }
             let usual = signature[step % 7] ?? 0, alter = raised[place] ?? usual, natural = 12 * (step / 7 + 1) + [0, 2, 4, 5, 7, 9, 11][step % 7]
-            var shift = 0
+            var shift = 12 * (given.first { $0[2] == note.staff && $0[0] <= starts[head.note] && starts[head.note] < $0[1] }?[3] ?? 0)
             for line in octaves where line.left <= head.x && head.x < line.right && (note.staff == 0 ? line.y < middle : line.y > tops[0] + 4 * space) {
                 shift = (line.code < 0xE514 ? 12 : 24) * (line.y < tops[note.staff] + 2 * space ? 1 : -1)
             }

@@ -74,7 +74,7 @@ struct RepertoireView: View {
         }
         .onAppear { choose() }
         .onChange(of: wish) {
-            UserDefaults.standard.set(try? JSONEncoder().encode(wish), forKey: "nextPieces")
+            Kept.set(wish, "nextPieces")
             choose()
         }
         .onChange(of: SkillMap.shared.isRead) { choose() }
@@ -208,18 +208,25 @@ struct RepertoireView: View {
     // MARK: Files
 
     private func give(whole: Bool) {
-        do { gives = Paper(data: whole ? try mine.whole() : Data(("\u{FEFF}" + mine.table()).utf8), type: whole ? .json : .commaSeparatedText) } catch { message = "Not saved: \(error.localizedDescription)" }
+        do { gives = Paper(data: whole ? try mine.whole() : Data(("\u{FEFF}" + mine.table()).utf8), type: whole ? .json : .commaSeparatedText) } catch {
+            log.error("repertoire not given out: \(error)")
+            message = "Not saved: \(error.localizedDescription)"
+        }
     }
 
     private func take(_ result: Result<URL, Error>) {
         do {
             let url = try result.get(), secured = url.startAccessingSecurityScopedResource()
             defer { if secured { url.stopAccessingSecurityScopedResource() } }
-            let taken = mine.take(try Data(contentsOf: url))
+            let data = try Data(contentsOf: url), taken = mine.take(data)
+            log.notice("list taken in: \(url.lastPathComponent), \(data.count) bytes, \(taken.count) pieces, unclear \(taken.unclear.map(\.line))\(taken.count > 0 && taken.unclear.isEmpty ? "" : ", kept as " + log.keep(data, url.lastPathComponent))")
             unclear = taken.unclear
             if taken.unclear.isEmpty { message = taken.count == 0 ? "No piece was found in the file." : "\(taken.count) piece\(taken.count == 1 ? "" : "s") taken in." }
             choose()
-        } catch { message = "The file was not opened: \(error.localizedDescription)" }
+        } catch {
+            log.error("list not opened: \(error)")
+            message = "The file was not opened: \(error.localizedDescription)"
+        }
     }
 
     /// What goes into a file.
@@ -468,7 +475,10 @@ struct RepertoirePiece: View {
     /// As it is worked on, or the score of the list.
     private func printOut() {
         if let there = own?.work.flatMap({ Pieces.shared[$0] }) { return printed = PrintSheet(there) }
-        guard let (entry, shelf) = work.flatMap(Pieces.shared.score) else { return problem = "The score is not in this copy of the app." }
+        guard let (entry, shelf) = work.flatMap(Pieces.shared.score) else {
+            log.error("no score to print of \(id): \(Pieces.shared.scores?.entries.count ?? 0) scores are here")
+            return problem = "The score is not in this copy of the app."
+        }
         log.notice("print \(entry.id, privacy: .public) of \(shelf.id, privacy: .public)")
         printed = PrintSheet(entry, of: shelf)
     }
@@ -476,7 +486,10 @@ struct RepertoirePiece: View {
     /// Opens it in Pieces: the one that is there, or the score of the list for the first time.
     private func open() {
         if let there = own?.work, Pieces.shared[there] != nil { return opened = there }
-        guard let work, let (entry, shelf) = Pieces.shared.score(of: work) else { return problem = "The score is not in this copy of the app." }
+        guard let work, let (entry, shelf) = Pieces.shared.score(of: work) else {
+            log.error("no score to open of \(id): \(Pieces.shared.scores?.entries.count ?? 0) scores are here")
+            return problem = "The score is not in this copy of the app."
+        }
         do {
             let piece = try Pieces.shared.open(entry, of: shelf)
             log.notice("work on \(work.id, privacy: .public): score \(entry.id, privacy: .public) of \(shelf.id, privacy: .public), \(piece.sheet.bars.count) bars")

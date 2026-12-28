@@ -31,7 +31,12 @@ struct PrintSheet: View, Identifiable {
     }
     private init(_ id: String, _ title: String, _ composer: String, _ file: @escaping @Sendable () throws -> Data) {
         (self.id, self.title, self.composer, self.file) = (id, title, composer, file)
-        _fingers = State(initialValue: Pieces.shared.kept(id, "fingers").flatMap { try? JSONDecoder().decode([String: String].self, from: $0) } ?? [:])
+        _fingers = State(initialValue: Pieces.shared.kept(id, "fingers").flatMap {
+            do { return try JSONDecoder().decode([String: String].self, from: $0) } catch {
+                log.error("fingerings of \(id) not read, \($0.count) bytes: \(error)")
+                return nil
+            }
+        } ?? [:])
     }
 
     var body: some View {
@@ -72,10 +77,12 @@ struct PrintSheet: View, Identifiable {
         guard !Task.isCancelled else { return }
         isMaking = false
         switch made {
-        case .success(let new): (score, problem) = (new, nil)
+        case .success(let new):
+            log.notice("print of \(id): \(new.pages.count) pages, \(paper.rawValue), staff \(size) mm, \(fingers.count) fingerings\(new.missing.isEmpty ? "" : ", not all notes drawn in bars \(new.missing.map { $0 + 1 })")")
+            (score, problem) = (new, nil)
         case .failure(let error):
-            log.error("not printed: \(error, privacy: .public)")
             (score, problem) = (nil, "This score cannot be printed.")
+            Task.detached { [id] in log.error("not printed: \(id), \((try? file()).map { "\($0.count) bytes, kept as " + log.keep($0, id + ".musicxml") } ?? "no file"): \(error, privacy: .public)") }
         }
     }
 
@@ -170,7 +177,7 @@ struct PrintSheet: View, Identifiable {
     private func write(_ finger: String, _ note: String) {
         fingers[note] = finger
         chosen = nil
-        if let data = try? JSONEncoder().encode(fingers) { Pieces.shared.keep(data, "fingers", of: id) }
+        do { Pieces.shared.keep(try JSONEncoder().encode(fingers), "fingers", of: id) } catch { log.error("fingerings of \(id) not written: \(error)") }
     }
 }
 
@@ -189,7 +196,11 @@ private final class Printer: NSObject, UIPrintInteractionControllerDelegate {
 
     /// Nil, or what went wrong.
     func print(_ score: PrintedScore) -> String? {
-        guard let place, let data = try? score.pdf(), UIPrintInteractionController.canPrint(data) else { return "This score cannot be printed." }
+        let made = Result { try score.pdf() }
+        guard let place, let data = try? made.get(), UIPrintInteractionController.canPrint(data) else {
+            log.error("no print dialogue for \(score.title): \(made.map { "\($0.count) bytes of PDF" })")
+            return "This score cannot be printed."
+        }
         let info = UIPrintInfo(dictionary: nil), controller = UIPrintInteractionController.shared
         info.jobName = score.title
         info.outputType = .grayscale

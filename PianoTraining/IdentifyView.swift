@@ -109,14 +109,14 @@ final class PieceSearch {
             async let words = Self.words(upright)
             var sheet: Sheet?
             do {
-                sheet = try await PhotoReader.read(upright) { share in
+                (sheet, _) = try await PhotoReader.read(upright) { share in
                     Task { @MainActor in if case .reading = self.phase { self.phase = .reading(share) } }
                     return true
                 }
             } catch { log.error("picture not read: \(error, privacy: .public)") }
             let headings = await words
             guard !Task.isCancelled else { return }
-            read = (sheet?.sounding(tempo: 60) ?? []).map { Identifier.Note(time: $0.on, key: $0.key, length: $0.off - $0.on) }
+            read = (sheet?.sounding(tempo: 60, .plain) ?? []).map { Identifier.Note(time: $0.on, key: $0.key, length: $0.off - $0.on) }
             if read.isEmpty { problem = "No music was found in the picture." }
             find(read, headings: headings)
         }

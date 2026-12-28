@@ -147,7 +147,12 @@ struct TuneView: View {
         .accessibilityLabel("Sheet music")
         .task(id: "\(tune.title) \(tune.key.rawValue) \(tune.line.map(\.key)) \(found)") {
             let sheet = tune.sheet(found.map(\.notes))
-            let made = await Task.detached(priority: .userInitiated) { try? Plate(sheet) }.value
+            let made = await Task.detached(priority: .userInitiated) { () -> Plate? in
+                do { return try Plate(sheet) } catch {
+                    log.error("not drawn: \(sheet.title), \(sheet.bars.count) bars: \(error)")
+                    return nil
+                }
+            }.value
             if !Task.isCancelled { plate = made }
         }
     }
@@ -195,6 +200,7 @@ struct QuizPicker: View {
                 }
             } header: { Text("Kinds") } footer: { if !limits { Text("Of each kind everything is asked, or only what is chosen below.") } }
             Section("Keys") { SightKeyPicker(keys: $own.keys) }
+            if own.isTheory { Section { NavigationLink("The signs of a score and what they mean") { SignsPage() } } }
             if !limits { ForEach(kinds.filter(own.kinds.contains)) { kind in items(kind) } }
         }
         .font(.title3)
