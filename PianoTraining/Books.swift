@@ -671,7 +671,9 @@ final class Books {
 
     private func ask(_ number: String) async {
         defer { asked.remove(number) }
-        guard let answer = await catalogues.books(number: number), let own = self[number] else { return }
+        let began = Date()
+        guard let answer = await catalogues.books(number: number), let own = self[number] else { return log.notice("book \(number, privacy: .public): no catalogue answered") }
+        defer { log.notice("book \(number, privacy: .public): \(answer.books.count) answers\(answer.isWhole ? "" : ", not from all") in \(Int(1000 * Date().timeIntervalSince(began))) ms; “\(self[number]?.title ?? "", privacy: .public)”, \(self[number].map { self.contents($0).count } ?? 0) lines") }
         var found = answer.books
         // The table may hold it under another number.
         found += found.compactMap { table.like($0) }.map { var book = $0; book.id = number; return book }

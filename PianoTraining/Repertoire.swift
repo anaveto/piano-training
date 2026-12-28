@@ -129,6 +129,7 @@ final class PieceList: Sendable {
         var places = Dictionary(works.enumerated().map { ($0.element.id, $0.offset) }) { first, _ in first }
         for (old, new) in own.joined ?? [:] where places[old] == nil { places[old] = places[new] }
         self.places = places
+        log.notice("list of pieces: \(own.works.count) works, \((own.titles ?? []).count) bare titles, \(own.works.filter(\.isTyped).count) with a score")
         let names = composers.map { one in Self.split(([one.name, one.given ?? ""] + (one.also ?? [])).joined(separator: " ")) + Self.split(one.name).filter { $0.count > 4 }.map(Self.sound) }
         var words: [String: [Int32]] = [:]
         for (place, work) in works.enumerated() {
@@ -351,13 +352,15 @@ final class Repertoire {
     }
 
     func move(_ own: inout OwnPiece, _ state: OwnPiece.State) {
+        let line = "repertoire: \(own.id) from \(own.state.rawValue) to \(state.rawValue)"
+        log.notice("\(line, privacy: .public)")
         own.state = state
         if state == .learning, own.begun == nil { own.begun = .practice }
         if state == .can, own.learned == nil { own.learned = .practice }
     }
 
-    func remove(_ id: String) { all.removeAll { $0.id == id }; save() }
-    func refuse(_ id: String) { unwanted.insert(id); save() }
+    func remove(_ id: String) { log.notice("repertoire: \(id, privacy: .public) taken off the list"); all.removeAll { $0.id == id }; save() }
+    func refuse(_ id: String) { log.notice("repertoire: \(id, privacy: .public) not wanted"); unwanted.insert(id); save() }
     func readAtSight(_ id: String) { seen.insert(id); save() }
 
     /// Played today; what is to stay ready comes back after a longer time than before when it was played from beginning to end.
@@ -375,6 +378,7 @@ final class Repertoire {
     /// The piece was played in Pieces: that is a day on which it was played. `isWhole`: from beginning to end, right and near its tempo; then it is one that can be played.
     func worked(on work: String, isWhole: Bool) {
         guard let own = all.first(where: { $0.work == work }) else { return }
+        log.notice("repertoire: \(own.id, privacy: .public) played in Pieces\(isWhole ? ", from beginning to end" : "")")
         played(own.id, isWhole: isWhole)
         if isWhole, var own = self[own.id], own.state != .can { move(&own, .can); put(own) }
     }

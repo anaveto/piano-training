@@ -61,7 +61,9 @@ struct RepertoireView: View {
             guard !Task.isCancelled else { return }
             let list = list, text = text
             let found = await Task.detached { list.search(text) }.value
-            if !Task.isCancelled { self.found = found }
+            guard !Task.isCancelled else { return }
+            self.found = found
+            if !text.isEmpty { log.notice("repertoire search “\(text, privacy: .public)”: \(found.works.count) pieces, \(found.bare.count) bare titles; first \(found.works.prefix(3).map(\.id).joined(separator: ", "), privacy: .public)") }
         }
         .onAppear { choose() }
         .onChange(of: wish) {
@@ -104,7 +106,12 @@ struct RepertoireView: View {
         choosing?.cancel()
         choosing = Task {
             let new = await Task.detached(priority: .userInitiated) { next.picks(wish) }.value
-            if !Task.isCancelled { (picks, isChosen) = (new, true) }
+            guard !Task.isCancelled else { return }
+            if new.map(\.id) != picks.map(\.id) {
+                log.notice("next pieces around level \(next.centre.formatted(.number.precision(.fractionLength(1)))), reads \(reads?.formatted(.number.precision(.fractionLength(1))) ?? "nothing yet", privacy: .public), wish \(wish.shift) \(wish.stay.rawValue, privacy: .public) \(wish.focus.map(\.rawValue).joined(separator: "+"), privacy: .public); weakest \(next.weak.prefix(5).map { "\($0.area.rawValue) \($0.share.map { "\(Int(100 * $0))%" } ?? "unknown")" }.joined(separator: ", "), privacy: .public)")
+                for pick in new { log.notice("  \(pick.id, privacy: .public) for \(pick.area?.rawValue ?? "sight reading", privacy: .public), play \(pick.work.play ?? 0), read \(pick.work.read ?? 0), trains it \(pick.area.map(pick.work.strength) ?? 0)") }
+            }
+            (picks, isChosen) = (new, true)
         }
     }
 
@@ -399,6 +406,7 @@ struct RepertoirePiece: View {
     private func printOut() {
         if let there = own?.work.flatMap({ Pieces.shared[$0] }) { return printed = PrintSheet(there) }
         guard let (entry, shelf) = work.flatMap(Pieces.shared.score) else { return problem = "The score is not in this copy of the app." }
+        log.notice("print \(entry.id, privacy: .public) of \(shelf.id, privacy: .public)")
         printed = PrintSheet(entry, of: shelf)
     }
 
@@ -408,6 +416,7 @@ struct RepertoirePiece: View {
         guard let work, let (entry, shelf) = Pieces.shared.score(of: work) else { return problem = "The score is not in this copy of the app." }
         do {
             let piece = try Pieces.shared.open(entry, of: shelf)
+            log.notice("work on \(work.id, privacy: .public): score \(entry.id, privacy: .public) of \(shelf.id, privacy: .public), \(piece.sheet.bars.count) bars")
             if isSight, own == nil { mine.readAtSight(id) } else if own == nil || own?.state == .want { mine.add(work, .learning) }
             change { $0.work = piece.id }
             opened = piece.id
