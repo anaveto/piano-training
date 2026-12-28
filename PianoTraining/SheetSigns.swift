@@ -70,6 +70,11 @@ extension Sheet.Sign {
 
     /// "Fine", as pages print it: "Fine.", "FINE", "Fin", "Fine o da capo"; not "al Fine", which goes there.
     static func isFine(_ text: String) -> Bool { ["fine", "fin"].contains(text.lowercased().split { !$0.isLetter }.first.map(String.init) ?? "") }
+    /// The heading of the middle part of a menuet or a scherzo: "Trio", "Menuetto II".
+    static func isTrio(_ text: String) -> Bool {
+        let own = text.lowercased().split { !$0.isLetter && !$0.isNumber }.map(String.init)
+        return own.first == "trio" && own.count < 4 || own.count == 2 && ["ii", "2", "secondo"].contains(own[1])
+    }
     /// "D.C. al Fine", "To Coda", "Fine": words that say where to go on.
     static func isJump(_ text: String) -> Bool {
         let own = text.lowercased().replacingOccurrences(of: " ", with: "")
@@ -190,6 +195,11 @@ extension Sheet {
     static func finger(_ e: Node) -> String? {
         let own = e.all("notations/technical/fingering").map { $0.text.trimmingCharacters(in: .whitespacesAndNewlines) }.filter { !$0.isEmpty }
         return own.isEmpty ? nil : own.joined(separator: "-")
+    }
+
+    /// Two neighbours that are played in turn, as one tremolo: the first one has the mark.
+    static func areTurned(_ a: Event, _ b: Event) -> Bool {
+        a.marks.contains { $0.hasPrefix("tremolo-to-") } && [a, b].allSatisfy { !$0.isGrace && !$0.pitches.isEmpty && $0.length.type > 1 } && a.length.actual == b.length.actual && a.length.normal == b.length.normal
     }
 
     /// Its marks as MusicXML has them. `strokes`: of a tremolo between it and the next note ("start"), or the one before ("stop"). `glides`: whether the next note is there.

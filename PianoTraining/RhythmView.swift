@@ -15,7 +15,7 @@ struct RhythmView: View {
     }
 
     private var own: Rhythm { settings.rhythm }
-    private var hasExercises: Bool { settings.autoRhythm || (own.kind == .against || !own.skills.isEmpty) && (own.on == .tap || !own.keys.isEmpty) }
+    private var hasExercises: Bool { settings.autoRhythm || (own.kind == .against || !own.skills.isEmpty) && (own.on == .tap || !own.keys.isEmpty) && (own.on != .pieces || !own.inPieces.there.isEmpty) }
 
     var body: some View {
         SetUpPage(player, statistics, course, $settings, errorsBy: "rhythm", isEmpty: !hasExercises) {
@@ -115,28 +115,38 @@ struct RhythmView: View {
                   on: { own.ratio.right == $0.right && own.ratio.left == $0.left }) { (settings.rhythm.ratio.right, settings.rhythm.ratio.left, settings.rhythm.ratio.beats) = ($0.right, $0.left, $0.right > 10 ? 4 : 1) }.padding(.vertical, 6)
             Number("Right hand", "How many even notes this hand plays against those of the other one.", usual: nil, $settings.rhythm.ratio.right, 1...24) { $0 == 1 ? "1 note" : "\($0) notes" }.padding(.vertical, 6)
             Number("Left hand", "How many even notes this hand plays against those of the other one.", usual: nil, $settings.rhythm.ratio.left, 1...24) { $0 == 1 ? "1 note" : "\($0) notes" }.padding(.vertical, 6)
-            Choice("Together in", "The number of beats in which both hands play all their notes and meet again.", [1, 2, 3, 4], $settings.rhythm.ratio.beats) { counted($0, "beat") }
+            if own.on != .pieces { Choice("Together in", "The number of beats in which both hands play all their notes and meet again.", [1, 2, 3, 4], $settings.rhythm.ratio.beats) { counted($0, "beat") } }
             if let grid = own.ratio.grid { LabeledContent("Together", value: grid).padding(.vertical, 6) }
-            Toggle("In turns with another one", "Two polyrhythms follow each other, such as 3 against 2 and 4 against 3.", isOn: $settings.rhythm.switches).padding(.vertical, 6)
-            if own.switches {
+            if own.on != .pieces { Toggle("In turns with another one", "Two polyrhythms follow each other, such as 3 against 2 and 4 against 3.", isOn: $settings.rhythm.switches).padding(.vertical, 6) }
+            if own.switches, own.on != .pieces {
                 Number("Its right hand", nil, usual: nil, $settings.rhythm.other.right, 1...24) { "\($0) notes" }.padding(.vertical, 6)
                 Number("Its left hand", nil, usual: nil, $settings.rhythm.other.left, 1...24) { "\($0) notes" }.padding(.vertical, 6)
             }
         } header: { Text("Right against left") } footer: { Text("B both hands, R right, L left, in equal parts of the time.") }
     }
 
+    /// What is chosen and stands in no real piece.
+    private var lacking: String? {
+        let names = own.on == .pieces ? own.inPieces.lacking.compactMap { id in Skill.named[id]?.name ?? Ratio(id)?.name } : []
+        guard let last = names.last else { return nil }
+        return "No real piece here has \(names.count == 1 ? last : names.dropLast().joined(separator: ", ") + " or " + last)" + (own.chosenHands.alone.map { [" in the right hand.", " in the left hand."][$0] } ?? ".")
+    }
+
     @ViewBuilder private var how: some View {
-        Section("How") {
+        Section {
             if own.kind == .against {
                 Choice("Hands", nil, [Rhythm.Hands.right, .left, .both], $settings.rhythm.pair, \.rawValue)
             } else {
-                Menued("Hands", nil, Rhythm.Hands.allCases, $settings.rhythm.hands, \.rawValue)
+                // In a real piece the other hand has its own notes, and not the beat.
+                let isReal = own.on == .pieces, hands = isReal ? Binding { own.hands.alone == nil ? .both : own.hands } set: { settings.rhythm.hands = $0 } : $settings.rhythm.hands
+                Menued("Hands", nil, isReal ? [.right, .left, .both] : Rhythm.Hands.allCases, hands, \.rawValue)
             }
-            if own.chosenHands.alone != nil {
+            if own.chosenHands.alone != nil, own.on != .pieces {
                 Toggle(own.kind == .against ? .otherHand : Words(Words.otherHand.name, "The app plays the beat with the hand that you do not use."), isOn: $settings.rhythm.accompanied).padding(.vertical, 6)
             }
-            Choice("Played on", "Any key: only the rhythm counts. The others: the written notes have to be right, too.", Rhythm.On.allCases, $settings.rhythm.on, \.rawValue)
-        }
+            Choice("Played on", "Any key: only the rhythm counts. The others: the written notes have to be right, too. In real pieces the app plays the hand that you do not use.", Rhythm.On.allCases, $settings.rhythm.on, \.rawValue)
+            if own.on == .pieces { Number("How hard", "1: the easiest pieces with the rhythm. 10: the hardest.", usual: nil, $settings.rhythm.level, 0...10) { $0 == 0 ? "as in Automatic: \(Int(course.pieceLevel.rounded()))" : "\($0)" }.padding(.vertical, 6) }
+        } header: { Text("How") } footer: { if let lacking { Text(lacking) } }
         if own.on != .tap { Section("Keys") { SightKeyPicker(keys: $settings.rhythm.keys) } }
     }
 

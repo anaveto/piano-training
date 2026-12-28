@@ -129,7 +129,7 @@ func draw(_ found: PictureBars, on image: CGImage, to path: String) {
     let practice = Practice([.passages: course], statistics, settings)
     practice.now = { now }
     practice.start()
-    check(practice.block?.part == id && practice.block?.title == "Technique: Bars 6 to 8 of Sonatina", "its card: \(practice.block?.title ?? "none")")
+    check(practice.block?.part == id && practice.block?.title == "Scales and exercises: Bars 6 to 8 of Sonatina", "its card: \(practice.block?.title ?? "none")")
     practice.begin(started: true)
     for _ in 0..<30 { practice.practise(); now += 2 }
     practice.rest()
@@ -153,19 +153,19 @@ guard CommandLine.arguments.count > 2 else {
     exit(failed == 0 ? 0 : 1)
 }
 let lines = try String(contentsOfFile: CommandLine.arguments[2], encoding: .utf8).split(separator: "\n").map { $0.components(separatedBy: "\t") }, wide = Double(ProcessInfo.processInfo.environment["WIDE"] ?? "2000")!
-var (pages, bars, alone, times) = (0, 0, 0, [Double]())
+var (pagesRead, bars, alone, times) = (0, 0, 0, [Double]())
 for line in lines {
     guard let image = picture(line[1]) else { check(false, "no picture \(line[0])"); continue }
     let scale = min(1, wide / Double(image.width)), start = clock(), heights = (ProcessInfo.processInfo.environment["PAGES"] ?? "").split(separator: " ").compactMap { Double($0) }
-    let pages = heights.indices.map { CGRect(x: 0, y: heights[..<$0].reduce(0, +), width: Double(image.width), height: heights[$0]) }
-    let found = PictureBars(scale < 1 ? scaled(image, scale) : image, pages: pages.map { $0.applying(CGAffineTransform(scaleX: scale, y: scale)) }).scaled(by: 1 / scale)
+    let boxes = heights.indices.map { CGRect(x: 0, y: heights[..<$0].reduce(0, +), width: Double(image.width), height: heights[$0]) }
+    let found = PictureBars(scale < 1 ? scaled(image, scale) : image, pages: boxes.map { $0.applying(CGAffineTransform(scaleX: scale, y: scale)) }).scaled(by: 1 / scale)
     times.append(Double(clock() - start) / Double(CLOCKS_PER_SEC))
     if ProcessInfo.processInfo.environment["LINES"] != nil, let ink = ScanInk(scale < 1 ? scaled(image, scale) : image) { print("       space \(ink.space), staves \(ink.staves.map { "\(Int($0.left)) to \(Int($0.right)) at \(Int($0.middle))" })") }
     if CommandLine.arguments.count > 3 { draw(found, on: image, to: CommandLine.arguments[3] + "/" + line[0] + ".png") }
     // A page that lies as it should is not turned, nor is one line of it that goes to the reader.
     if let folder = ProcessInfo.processInfo.environment["CUTS"] { for own in [image, picture("\(folder)/\(line[0]).png")].compactMap({ $0 }) where ScanTurn.needed(own).turns != 0 { check(false, "\(line[0]): \(own.width) x \(own.height) would be turned") } }
     // Several pages in one go: PAGES gives how high each is; those without music are named.
-    if !pages.isEmpty { print("       pages without bars: \(found.empty(of: pages))") }
+    if !boxes.isEmpty { print("       pages without bars: \(found.empty(of: boxes))") }
     // Any place in a bar is that bar, and each bar lies on the picture.
     let page = CGRect(x: 0, y: 0, width: image.width, height: image.height)
     for bar in 0..<found.count {
@@ -207,9 +207,9 @@ for line in lines {
         }
     }
     let same = own.values.count { $0 == 1 }
-    (pages, bars, alone) = (pages + 1, bars + sheet.bars.count, alone + same)
+    (pagesRead, bars, alone) = (pagesRead + 1, bars + sheet.bars.count, alone + same)
     print("    \(line[0]): \(sheet.bars.count) bars read, \(found.count) found \(found.lines.map(\.bars.count)), \(same) the same, \(own.values.count { $0 > 1 }) hold more than one, \(found.count - own.count) with nothing read, \(astray) astray, \(String(format: "%.2f s", times.last!))")
 }
-if pages > 0 { check(alone * 10 > bars * 9, "\(pages) pages: \(alone) of \(bars) bars found as they were read; \(String(format: "%.2f", times.sorted()[times.count / 2])) s a page, at most \(String(format: "%.2f", times.max()!))") }
+if pagesRead > 0 { check(alone * 10 > bars * 9, "\(pagesRead) pages: \(alone) of \(bars) bars found as they were read; \(String(format: "%.2f", times.sorted()[times.count / 2])) s a page, at most \(String(format: "%.2f", times.max()!))") }
 print(failed == 0 ? "all right" : "\(failed) bad")
 exit(failed == 0 ? 0 : 1)

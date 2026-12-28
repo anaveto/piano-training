@@ -122,29 +122,35 @@ struct Sheet: Codable, Equatable {
 
     func sharps(at bar: Int) -> Int { bars[...bar].last { $0.sharps != nil }?.sharps ?? 0 }
     func time(at bar: Int) -> Time { bars[...bar].last { $0.time != nil }?.time ?? Time() }
-    /// How each bar is counted: as the page says, else as the notes of all bars in this metre lie.
-    var metres: [Metre] {
+    /// How each bar is counted: as the page says, else as the notes of all bars in this metre lie, and as its own do where uneven groups take turns.
+    var metres: [Metre] { counts.map(\.own) }
+    private var counts: [(all: Metre, own: Metre)] {
         var times: [Time] = [], notes: [[Range<Int>]] = [], own: [Int] = []
         for (number, bar) in bars.enumerated() {
             if let time = bar.time ?? (number == 0 ? Time() : nil), time != own.last.map({ times[$0] }) {
                 if let old = times.firstIndex(of: time) { own.append(old) } else {
                     own.append(times.count)
                     times.append(time)
-                    notes.append([])
                 }
             } else { own.append(own.last!) }
+            notes.append([])
             // An upbeat is the end of a bar; others that are not whole say nothing.
             let whole = times[own[number]].ticks, ticks = ticks(of: number), into = whole - ticks
             guard into == 0 || number == 0 && into > 0 else { continue }
             for voice in bar.voices {
                 let starts = Self.starts(voice.events, bar: ticks)
                 for (index, event) in voice.events.enumerated() where !event.isGrace && starts[index] < starts[index + 1] && (!event.pitches.isEmpty || starts[index + 1] - starts[index] < whole) {
-                    notes[own[number]] += Array(repeating: into + starts[index]..<into + starts[index + 1], count: max(1, event.pitches.count))
+                    notes[number] += Array(repeating: into + starts[index]..<into + starts[index + 1], count: max(1, event.pitches.count))
                 }
             }
         }
-        let all = zip(times, notes).map { time, notes in time.counted ?? time.groups.map { Metre($0, time.unit) } ?? Metre(time.beats, time.unit, notes: notes) }
-        return own.map { all[$0] }
+        var counts: [(all: Metre, own: Metre)] = own.map { _ in (Metre([4], 4), Metre([4], 4)) }
+        for (kind, time) in times.enumerated() {
+            let inside = own.indices.filter { own[$0] == kind }, notes = inside.map { notes[$0] }
+            let all = time.counted ?? time.groups.map { Metre($0, time.unit) } ?? Metre(time.beats, time.unit, notes: notes.flatMap { $0 })
+            for (bar, metre) in zip(inside, time.groups == nil ? all.each(notes) : notes.map { _ in all }) { counts[bar] = (all, metre) }
+        }
+        return counts
     }
     func ticks(of bar: Int) -> Int { bars[bar].ticks ?? time(at: bar).ticks }
     /// The tick at which each bar begins, and the end of the last one.
@@ -267,7 +273,7 @@ struct Sheet: Codable, Equatable {
         out.bars = Array(bars[range])
         out.bars[0].sharps = sharps(at: range.lowerBound)
         out.bars[0].time = time(at: range.lowerBound)
-        for (bar, metre) in zip(out.bars.indices, metres[range]) {
+        for (bar, metre) in zip(out.bars.indices, counts[range].map(\.all)) {
             if let time = out.bars[bar].time, time.groups == nil, metre != Metre(time.beats, time.unit) { out.bars[bar].time!.counted = metre }
         }
         out.bars[0].swing = swing(at: range.lowerBound)
@@ -291,6 +297,14 @@ struct Sheet: Codable, Equatable {
         last.ticks = beat
         if hasNotes { out.bars.append(last) }
         return out
+    }
+
+    /// A short bar at the beginning is an upbeat and has no number: as in print, the first full bar is bar 1.
+    var hasUpbeat: Bool { bars.count > 1 && ticks(of: 0) < time(at: 0).ticks }
+    func number(_ bar: Int) -> Int { bar + (hasUpbeat ? 0 : 1) }
+    func name(_ bars: Range<Int>) -> String {
+        let last = number(bars.upperBound - 1), first = min(last, max(1, number(bars.lowerBound)))
+        return last == 0 ? "upbeat" : first == last ? "bar \(first)" : "bars \(first) to \(last)"
     }
 }
 
@@ -480,8 +494,13 @@ extension Sheet {
                                                                              actual: e.number("time-modification/actual-notes") ?? 1, normal: e.number("time-modification/normal-notes") ?? 1)
                             // Groups in groups by mistake, 6561 in the time of 256: Verovio does not count with such numbers.
                             if event.length.actual > 1000, length > 0 { (event.length.actual, event.length.normal) = (max(1, Int((event.length.plain / length).rounded())), 1) }
-                            // Two chords in tremolo are each written as long as both together.
-                            if event.length.actual == 2 * event.length.normal, event.length.type > 0 { (event.length.type, event.length.actual, event.length.normal) = (2 * event.length.type, 1, 1) }
+                            // Two chords in tremolo are each written as long as both together, also within a triplet: 6 in the time of 2 are then 3 in the time of 2.
+                            let isTurned = e.all("notations/ornaments/tremolo").contains { ["start", "stop"].contains($0.attributes["type"]) }
+                            if event.length.type > 0, event.length.actual == 2 * event.length.normal || isTurned && event.length.actual > 2 * event.length.normal {
+                                func common(_ a: Int, _ b: Int) -> Int { b == 0 ? a : common(b, a % b) }
+                                let actual = event.length.actual, normal = 2 * event.length.normal, own = common(actual, normal)
+                                event.length = Length(type: 2 * event.length.type, dots: event.length.dots, actual: actual / own, normal: normal / own)
+                            }
                             // The time that the file gives it counts, where the way of writing says another.
                             if !isGrace, !isWhole, abs(event.length.ticks - length) > 1.5 {
                                 event.length = Self.length(for: length, like: event.length)
