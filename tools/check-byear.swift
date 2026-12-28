@@ -1,0 +1,122 @@
+// Playing by ear against the real SightReader and Passage, as a keyboard plays it by time.
+//   tools/session/build.sh OUT tools/check-byear.swift; beside OUT the folder `data` (Engraver.swift) and the *.leads; HOMEDIR=an empty folder OUT
+import Foundation
+
+var bad = 0
+func expect(_ name: String, _ ok: Bool, _ more: String = "") { if !ok { bad += 1 }; print(ok ? "ok  " : "BAD ", name, more) }
+typealias Plan = ([Hit], Passage) -> [Hit]
+struct Run { let r: SightReader, st: Statistics, hand: Hand, course: Course }
+
+@MainActor func begin(_ level: Int, _ tempo: Int = 90, exact: Bool = false, alone: Bool = false, automatic: Bool = false, _ plan: Plan? = nil) -> Run {
+    var settings = Settings()
+    (settings.autoByEar, settings.byEar.chosen, settings.byEar.tempo, settings.byEar.exact) = (automatic, ["melody:\(level)"], tempo, exact)
+    let (r, _, st, hand) = session(.byEar, settings)
+    if !alone { r.course.phraseWasRight() }
+    var planned: Set<Int> = []
+    if let plan { hand.change = { n, _, _, _ in planned.insert(n).inserted ? plan(exact2(r.passages[n]), r.passages[n]) : [] } }
+    r.start(settings, waiting: false)
+    return Run(r: r, st: st, hand: hand, course: r.course)
+}
+@MainActor func exact2(_ p: Passage) -> [Hit] { exact(p) }
+@MainActor func finish(_ run: Run, _ answered: Int) { run.hand.go(Clock.now + 240) { run.r.answered >= answered || run.r.phase == .stopped } }
+@MainActor func rest(_ p: Passage) -> Piece.Note? { let first = p.piece.notes.filter { $0.key > 0 }.map(\.start).min()!, last = p.piece.notes.filter { $0.key > 0 }.map(\.start).max()!; return p.piece.notes.first { $0.key == 0 && $0.staff == 0 && $0.start > first && $0.start < last && $0.end > $0.start } }
+
+@MainActor func go() {
+    settle()
+    // MARK: The phrases
+    var metres: [String: Int] = [:], unwritten = 0, all = 0
+    for level in 1...Phrase.levels {
+        let own = Phrase.all(level, minor: false) + Phrase.all(level, minor: true)
+        func share(_ test: (Phrase) -> Bool) -> String { "\(100 * own.filter(test).count / max(1, own.count)) %" }
+        print("level \(level): \(own.count) phrases; rests", share { zip($0.notes, $0.notes.dropFirst()).contains { $0.start + $0.length < $1.start } }, "upbeats", share { $0.upbeat > 0 }, "triplets", share { $0.notes.contains { $0.start % 30 != 0 } }, "off the beat", share { own in own.notes.contains { $0.start % own.time.beat != 0 } })
+        for one in own.shuffled().prefix(5) { print("    \(one.time.beats)/\(one.time.unit)\(one.upbeat > 0 ? " upbeat \(one.upbeat)" : "")", one.notes.map { "\($0.semitones)@\($0.start):\($0.length)" }.joined(separator: " ")) }
+        for (index, one) in Phrase.all(level, minor: false).enumerated() where index % 7 == 0 {
+            all += 1
+            metres["\(one.time.beats)/\(one.time.unit)", default: 0] += 1
+            guard let question = Question("melody:\(level)", in: MusicKey(rawValue: 7), tempo: 90, given: true, phrase: index), let sheet = question.sheet(tempo: 90), let piece = try? sheet.engraved(theEngraver, flows: true).piece else { unwritten += 1; continue }
+            // What is written sounds as the phrase does, ties joined.
+            var line: [(Int, Int, Int)] = []
+            for note in piece.notes.filter({ $0.key > 0 && $0.end > $0.start }).sorted(by: { $0.start < $1.start }) { line.append((note.key, note.start, note.end)) }
+            let asked = zip(question.notes, one.notes).map { ($0, $1.start, $1.start + $1.length) }
+            if line.count != asked.count || !zip(line, asked).allSatisfy({ $0.0 == $1.0 && abs($0.1 - $1.1) < 2 && abs($0.2 - $1.2) < 2 }) || piece.upbeat != one.upbeat { unwritten += 1; if unwritten < 4 { print("    not as asked:", line, asked, piece.upbeat, one.upbeat) } }
+        }
+    }
+    expect("written as they sound: \(all) phrases", unwritten == 0, "\(unwritten) are not; metres \(metres)")
+
+    // MARK: Judged
+    let second: (Passage) -> Double = { p in exact(p).map(\.on).sorted()[1] }
+    let plans: [(String, Bool?, Plan)] = [
+        ("all right", true, { h, _ in h }),
+        ("another octave", true, { h, _ in h.map { Hit(key: $0.key + 12, on: $0.on, off: $0.off) } }),
+        ("wrong lengths", false, { h, _ in h.map { Hit(key: $0.key, on: $0.on, off: $0.on + 0.25 * ($0.off - $0.on)) } }),
+        ("a rest left out", false, { h, p in rest(p).map { r in h.map { let by = $0.on >= p.start + Double(r.end) * p.tick - 0.01 ? Double(r.end - r.start) * p.tick : 0; return Hit(key: $0.key, on: $0.on - by, off: $0.off - by) } } ?? [] }),
+        ("at 80 %", false, { h, p in h.map { Hit(key: $0.key, on: p.start + ($0.on - p.start) / 0.8, off: p.start + ($0.off - p.start) / 0.8) } }),
+        ("300 ms early", false, { h, _ in h.map { Hit(key: $0.key, on: $0.on - 0.3, off: $0.off - 0.3) } }),
+        ("a wrong note", false, { h, p in h.map { $0.on == second(p) ? Hit(key: $0.key + 1, on: $0.on, off: $0.off) : $0 } }),
+        ("a note left out", false, { h, p in h.filter { $0.on != second(p) } }),
+        ("nothing", nil, { _, _ in [] })]
+    for level in [1, 3, 6, 12] { for tempo in [50, 160] { for (name, isRight, plan) in plans {
+        let run = begin(level, tempo, plan)
+        finish(run, 2)
+        let p = run.r.passages[1], asked = run.st.session(.byEar).values.reduce(Tally(), +), time = run.r.asked[1]!.sheet.bars[0].time!
+        if name == "a rest left out", rest(p) == nil { print("--   level \(level) at \(tempo) \(name): the phrase has none"); continue }
+        let got = run.r.repeated == nil, wanted = isRight == true ? 1.0 : 0
+        let isIt: Bool = isRight == nil ? asked.count == 0 && !got : got == isRight && asked.count == 1 && asked.points == wanted
+        expect("level \(level) at \(tempo) \(time.beats)/\(time.unit)\(p.piece.upbeat > 0 ? " upbeat" : "") \(name)", isIt, "\(summary(p)); course \(asked.points)/\(asked.count); \(row(p))")
+    } } }
+    do {
+        let run = begin(3, 90, exact: true, plans[1].2)
+        finish(run, 2)
+        expect("another octave where the right one is asked for", run.r.repeated != nil, summary(run.r.passages[1]))
+    }
+    // MARK: Three times
+    do {
+        let run = begin(3, 90, plans[6].2)
+        finish(run, 2)
+        let id = run.r.repeated?.question.notes
+        finish(run, 4); finish(run, 6)
+        let r = run.r, hidden = [1, 3, 5].map { !r.passages[$0].secret.isEmpty }, tally = run.st.session(.byEar).values.reduce(Tally(), +)
+        run.hand.go(Clock.now + 6) { r.passages.count > 7 }
+        expect("three times, the last with its notes, then another one", hidden == [true, true, false] && r.asked[5]?.question.notes == id && r.asked[7]?.time == 1 && r.asked[7]?.question.notes != id, "hidden \(hidden)")
+        expect("only the first answer counts", tally.count == 1, "\(tally.count)")
+    }
+    // MARK: Notes alone
+    do {
+        let run = begin(1, alone: true), r = run.r
+        expect("the first phrase of all: no beat", r.passages[1].isFree && !r.passages[1].isPractice)
+        finish(run, 2)
+        expect("its notes are right: counted", r.repeated == nil && run.st.session(.byEar).values.reduce(Tally(), +).points == 1, summary(r.passages[1]))
+        run.hand.go(Clock.now + 60) { r.passages.count > 3 }
+        let after = r.passages.count > 3 && !r.passages[3].isFree
+        finish(run, 4)
+        expect("from then on with the beat", after && r.passages[3].isScheduled, summary(r.passages[min(3, r.passages.count - 1)]))
+        run.course.answer(heard: "melody:1", right: false, seconds: 1)
+        expect("a wrong one brings notes alone not back", !run.course.countsNotesAlone("melody:1"))
+    }
+    // MARK: Pause
+    for (name, stop) in [("listening", 0.5), ("count-off", -0.5), ("playing", 0.4)] {
+        let run = begin(3, 90), r = run.r
+        run.hand.go(Clock.now + 60) { name == "listening" ? Clock.now > r.passages[0].start + stop : r.passages[1].isScheduled && Clock.now > r.passages[1].start + stop }
+        r.pause()
+        let playing = r.playing, from = r.from
+        Clock.now += 3
+        r.resume(); run.hand.again()
+        finish(run, 2)
+        expect("a pause while \(name), then on", (name == "listening" ? playing == 0 && from == 0 : playing == 1) && r.repeated == nil, "from \(from) of \(playing); \(summary(r.passages[1]))")
+    }
+    // MARK: The check-up
+    do {
+        let run = begin(1, alone: true, automatic: true), r = run.r
+        expect("the check-up: with the beat", run.course.isPlacing && !r.passages[1].isFree)
+        run.hand.change = { _, _, _, h in [Hit(key: h.key + 1, on: h.on, off: h.off)] }
+        finish(run, 2)
+        expect("a wrong one is not heard again", r.repeated == nil)
+        run.hand.go(Clock.now + 30) { r.passages.count > 3 }
+        let before = r.passages.count
+        r.pass()
+        expect("I don't know: goes on", r.phase == .stopped || r.passages.count >= 3, "\(before) stood, \(r.passages.count) stand, \(r.phase); \(run.st.session(.byEar).values.reduce(Tally(), +).count) answers")
+    }
+}
+MainActor.assumeIsolated { go() }
+print(bad == 0 ? "all checks passed" : "\(bad) bad")
+exit(bad == 0 ? 0 : 1)
