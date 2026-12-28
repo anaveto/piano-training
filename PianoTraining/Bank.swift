@@ -258,6 +258,8 @@ struct Piece {
     var sung: [(key: Int, start: Int, end: Int)] = []
     /// Where the page asks for swing, in the order of time.
     var swings: [Swing] = []
+    /// The page is even, and swung eighths are as right: a ballad is played both ways.
+    var isEither = false
     /// Keys that a sign asks for besides the notes, from tick to tick (Signs.swift).
     struct Extra: Equatable { let keys: Set<Int>, start: Int, end: Int }
     var extras: [Extra] = []

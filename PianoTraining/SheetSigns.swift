@@ -192,6 +192,11 @@ extension Sheet {
         return own.isEmpty ? nil : own.joined(separator: "-")
     }
 
+    /// Two neighbours that are played in turn, as one tremolo: the first one has the mark.
+    static func areTurned(_ a: Event, _ b: Event) -> Bool {
+        a.marks.contains { $0.hasPrefix("tremolo-to-") } && [a, b].allSatisfy { !$0.isGrace && !$0.pitches.isEmpty && $0.length.type > 1 } && a.length.actual == b.length.actual && a.length.normal == b.length.normal
+    }
+
     /// Its marks as MusicXML has them. `strokes`: of a tremolo between it and the next note ("start"), or the one before ("stop"). `glides`: whether the next note is there.
     static func notations(_ event: Event, tremolo: (type: String, strokes: String)?, glides: Bool) -> [Node] {
         var out: [Node] = []
@@ -262,6 +267,29 @@ extension Sheet {
     /// One that lost an end, as where a reader saw only a part of it, is none.
     mutating func dropLooseSlurs() { if bars.contains(where: \.hasSlurs) { set(slurs: slurs) } }
 
+    /// The slurs of a file that have both their ends, each at a note, as Verovio has none at rests: one that begins at a rest or in silence begins at the
+    /// next note of its voice, one that ends there ends at the note before.
+    mutating func slursToNotes() {
+        guard bars.contains(where: \.hasSlurs) else { return }
+        set(slurs: slurs.compactMap { own in
+            func event(_ place: Place) -> Event { bars[place.bar].voices[place.voice].events[place.event] }
+            func start(_ place: Place) -> Int { Self.starts(bars[place.bar].voices[place.voice].events, bar: ticks(of: place.bar))[place.event] }
+            func note(from place: Place, by step: Int) -> Place? {
+                let own = lane(place.bar, place.voice)
+                for bar in stride(from: place.bar, through: step > 0 ? bars.count - 1 : 0, by: step) {
+                    guard let voice = bars[bar].voices.indices.first(where: { lane(bar, $0) == own }) else { continue }
+                    let events = bars[bar].voices[voice].events, first = bar == place.bar ? place.event : step > 0 ? 0 : events.count - 1
+                    if let found = stride(from: first, to: step > 0 ? events.count : -1, by: step).first(where: { !events[$0].pitches.isEmpty }) { return Place(bar: bar, voice: voice, event: found) }
+                }
+                return nil
+            }
+            guard event(own.from).pitches.isEmpty || event(own.to).pitches.isEmpty else { return own }
+            guard let from = note(from: own.from, by: 1), let to = note(from: own.to, by: -1), from != to, from.bar <= to.bar else { return nil }
+            if from.bar == to.bar, start(from) > start(to) || start(from) == start(to) && !event(from).isGrace { return nil }
+            return Slur(from: from, to: to)
+        })
+    }
+
     /// The parts of the slurs that lie in these bars: one that comes over the edge begins or ends there with the first or last note of its voice.
     func slurs(in range: Range<Int>, of all: [Slur]? = nil) -> [Slur] {
         (all ?? slurs).compactMap { own in
@@ -295,7 +323,7 @@ extension Sheet.Bar {
 
 /// Finds the two ends of each slur in a file by their numbers. The same number may be open in both hands, and an end may stand before its beginning.
 struct SlurReader {
-    private var open: [(number: String, voice: String, staff: Int, id: Int)] = [], early: [(number: String, id: Int, time: Double)] = [], count = 0
+    private var open: [(number: String, voice: String, staff: Int, id: Int)] = [], early: [(number: String, voice: String, id: Int, time: Double)] = [], count = 0
 
     mutating func read(_ e: Node, voice: String, staff: Int, at time: Double, into event: inout Sheet.Event) {
         for slur in e.all("notations/slur").sorted(by: { ($0.attributes["type"] == "stop" ? 0 : 1) < ($1.attributes["type"] == "stop" ? 0 : 1) }) {
@@ -303,7 +331,7 @@ struct SlurReader {
             func add(_ id: Int, _ begins: Bool) { event.slurs = (event.slurs ?? []) + [Sheet.SlurEnd(id: id, begins: begins)] }
             switch slur.attributes["type"] {
             case "start":
-                if let index = early.lastIndex(where: { $0.number == number && $0.time > time }) { add(early.remove(at: index).id, true); continue }
+                if let index = early.lastIndex(where: { $0.number == number && ($0.time > time || $0.time == time && $0.voice != voice) }) { add(early.remove(at: index).id, true); continue }
                 // The one before it with this number never ended.
                 open.removeAll { $0.number == number && $0.voice == voice }
                 count += 1
@@ -313,7 +341,7 @@ struct SlurReader {
                 let mine = open.indices.filter { open[$0].number == number }
                 if let index = mine.last(where: { open[$0].voice == voice }) ?? mine.last(where: { open[$0].staff == staff }) ?? mine.last { add(open.remove(at: index).id, false) } else {
                     count += 1
-                    early.append((number, count, time))
+                    early.append((number, voice, count, time))
                     add(count, false)
                 }
             default: break
