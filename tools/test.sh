@@ -12,7 +12,7 @@
 #                                        testMyScores, testPicture, testScanEditor, testCorrectPage, testCorrectPageAcross, testCorrectWhole, testCorrectWholeAcross, testEditorRows, testBarChoice, testConfirm, testReadPicture, testReadPDF, testReadWrong, testFailedPhoto, testPhotoLog, testShare, testRhythm, testSkills, testHarmony, testLeads,
 #                                        testReadingOptions, testTechniqueForms, testPlayingByEar, testAutomaticPlayingByEar,
 #                                        testTheory, testTheoryPassages, testTheoryNewChord, testAutomaticTheory, testFourParts, testByHeart, testImprovisation, testAutomaticImprovisation, testEvenness, testShading,
-#                                        testTurns, testSmallerPart, testFreeReading, testMakeExercise, testTriads, testLeaps, testWall, testEndsAsked, testEndsPlayed, testFirstSteps, testCountOffSign, testPianoSounds, testDontKnowQuestions, testDontKnowReading, testDontKnowHarmony, testHarmonyMinor, testStaves, testDontKnow, testOwnChords, testStudies, testEmptyChoice, testBarsGone, testSigns, testEveryBlock, testFewBars, testFewBarsPieces, testFailedPhotoTechnique, testPeriod, testDelete, testRefuse
+#                                        testTurns, testSmallerPart, testFreeReading, testMakeExercise, testTriads, testLeaps, testWall, testEndsAsked, testEndsPlayed, testFirstSteps, testCountOffSign, testPianoSounds, testDontKnowQuestions, testDontKnowReading, testDontKnowHarmony, testHarmonyMinor, testStaves, testDontKnow, testOwnChords, testStudies, testEmptyChoice, testBooks, testBooksRenewed, testBarsGone, testSigns, testEveryBlock, testFewBars, testFewBarsPieces, testFailedPhotoTechnique, testPeriod, testDelete, testRefuse
 #                                  writes TEST.log, TEST.piano.log and TEST.xcresult there
 set -u
 here="${0:A:h}"; out="$1"; mkdir -p "$out"
@@ -106,6 +106,8 @@ print("KEPT", files); print("\n".join(steps)); whole = pages > 0 and all(any(nam
 print("KEPT", "ok" if whole and ended(steps) else "BAD", "reading", number, "with", pages, "pages")
 PY
       ;;
+      # The books of an older version, from the file $BOOKS.
+      "STEP own books"*) own="$(xcrun simctl get_app_container "$sim" "$bundle" data)/Library/Application Support"; [[ -f "${BOOKS:-}" ]] && mkdir -p "$own" && cp "$BOOKS" "$own/books.json";;
       "STEP silent"*) print "silent" >&3;;
       # It hears nothing more of the app and plays only "keys".
       "STEP still"*) kill $stream 2>/dev/null;;
