@@ -72,11 +72,10 @@ struct ActButton: View {
     init(_ name: String, _ act: Act, _ settings: Settings, action: @escaping () -> Void) { (self.name, self.act, self.settings, self.action) = (name, act, settings, action) }
 
     var body: some View {
-        let hint = Act.name(settings[act: act]).replacing("the ", with: "", maxReplacements: 1)
         Button(action: action) {
             VStack(spacing: 0) {
                 Text(name).font(.title3.bold())
-                Text(hint.prefix(1).uppercased() + hint.dropFirst()).font(.caption).opacity(0.75)
+                Text(Act.title(settings[act: act])).font(.caption).opacity(0.75)
             }
             .lineLimit(1).minimumScaleFactor(0.7).frame(minWidth: 116)
         }
@@ -104,7 +103,7 @@ struct VerdictPanel: View {
                 ActButton("Confirm", .right, settings) { verdict.act(.right) }
             case .told:
                 let tally = OwnVerdict.tally(subject)
-                words(verdict.said ?? " ", "Your verdict was the app's \(tally.agreed) of \(tally.asked) times")
+                words(verdict.said ?? " ", "Your verdict was right \(tally.agreed) of \(tally.asked) times")
                 ActButton("Continue", .confirm, settings) { verdict.act(.confirm) }
             case nil: EmptyView()
             }
@@ -149,7 +148,7 @@ struct VerdictRows: View {
     }
 
     private var nearness: some View {
-        Choice("A mistake counts as found when you mark", "How near your mark has to be to the mistake, in the same hand.", Nearness.allCases, $settings.verdictNear) { $0.rawValue }
+        Choice("A mistake counts as found when you mark", "How near your mark has to be to the mistake, in the same hand. For a key too many either hand counts.", Nearness.allCases, $settings.verdictNear) { $0.rawValue }
     }
 
     private func asks(_ subject: Subject) -> Binding<Bool> { Binding { settings.asksVerdict(subject) } set: { settings.askVerdict($0, in: subject) } }

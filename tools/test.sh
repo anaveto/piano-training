@@ -12,7 +12,8 @@
 #                                        testMyScores, testPicture, testShare, testRhythm, testSkills, testHarmony, testLeads,
 #                                        testReadingOptions, testTechniqueForms, testPlayingByEar, testAutomaticPlayingByEar,
 #                                        testTheory, testAutomaticTheory, testFourParts, testByHeart, testImprovisation, testAutomaticImprovisation, testEvenness, testShading,
-#                                        testTurns, testSmallerPart, testFreeReading, testMakeExercise, testTriads, testLeaps, testWall, testEndsAsked, testEndsPlayed, testFirstSteps, testCountOffSign, testDontKnowQuestions, testDontKnowReading, testDontKnowHarmony, testHarmonyMinor, testStaves, testDontKnow, testOwnChords, testStudies, testEmptyChoice, testBarsGone, testSigns, testEveryBlock
+#                                        testTurns, testSmallerPart, testFreeReading, testMakeExercise, testTriads, testLeaps, testWall, testEndsAsked, testEndsPlayed, testFirstSteps, testCountOffSign, testDontKnowQuestions, testDontKnowReading, testDontKnowHarmony, testHarmonyMinor, testStaves, testDontKnow, testOwnChords, testStudies, testEmptyChoice, testBarsGone, testSigns, testEveryBlock,
+#                                        testVerdictSettings, testVerdictMusic, testVerdictAnswers, testVerdictPages, testMessages, testPopUp, testMessageBetweenAreas, testKeysAsPedals, testKeysLearnt
 #                                  writes TEST.log, TEST.piano.log and TEST.xcresult there
 set -u
 here="${0:A:h}"; out="$1"; mkdir -p "$out"
@@ -53,6 +54,7 @@ run() {
       "STEP eager"*) print "eager" >&3;;
       "STEP leave"*) print "leave" >&3;;
       "STEP pedal left"*) print "pedal 67" >&3;;
+      "STEP pedal right"*) print "pedal 64" >&3;;
       "STEP pedal"*) print "pedal" >&3;;
       "STEP upper"*) print "upper" >&3;;
       "STEP exact"*) print "exact" >&3;;

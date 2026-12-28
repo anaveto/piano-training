@@ -9,4 +9,4 @@ cp $2 $build/main.swift
 { print 'import Foundation'; sed -n '/^struct WorkTime/,/^}/p' $root/PianoTraining/WorkTime.swift } > $build/WorkTime.swift
 # Everything without a page of its own and without what only an iPad has.
 app=(${(f)"$(grep -LE '@main|: View \{|: View, |^import (CoreMIDI|CoreBluetooth|UIKit|VisionKit|Vision|PhotosUI)|class (Player|SightReader)\b' $root/PianoTraining/*.swift)"} $root/PianoTraining/Guide.swift)
-xcrun swiftc -Onone -swift-version 5 -target arm64-apple-macos15.0 -I $root/Verovio/include -L $root/Verovio/macosx -o $1 $build/main.swift $root/tools/session/*.swift $build/{SightReader,WorkTime}.swift $app
+xcrun swiftc -Onone -wmo -num-threads 6 -swift-version 5 -target arm64-apple-macos15.0 -I $root/Verovio/include -L $root/Verovio/macosx -o $1 $build/main.swift $root/tools/session/*.swift $build/{SightReader,WorkTime}.swift $app

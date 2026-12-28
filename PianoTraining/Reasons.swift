@@ -36,6 +36,56 @@ struct ReasonsView: View {
     }
 }
 
+/// Where the player says that something went wrong: a ring around the note, or a ring with a cross at the edge of the staff for a key too many.
+struct MarksView: View {
+    let row: SightReader.Row
+    let width: Double
+    let marks: Set<OwnVerdict.Place>
+    @Environment(Told.self) private var told: Told?
+    @State private var id = UUID()
+    static let color = Color(hex: 0x4E7F98)
+
+    var body: some View {
+        Canvas { context, size in
+            let scale = size.width / (Drawing.margin + width), space = Drawing.space * scale
+            for mark in marks {
+                guard let middle = row.middle(of: mark) else { continue }
+                let at = CGPoint(x: middle.x * scale, y: middle.y * scale), half = max(9, 1.25 * space)
+                context.stroke(Path(ellipseIn: CGRect(x: at.x - half, y: at.y - half, width: 2 * half, height: 2 * half)), with: .color(Self.color), lineWidth: 2.5)
+                guard mark.note == nil else { continue }
+                var cross = Path()
+                cross.addLines([CGPoint(x: at.x - half / 2, y: at.y), CGPoint(x: at.x + half / 2, y: at.y)])
+                cross.addLines([CGPoint(x: at.x, y: at.y - half / 2), CGPoint(x: at.x, y: at.y + half / 2)])
+                context.stroke(cross, with: .color(Self.color), lineWidth: 2)
+            }
+        }
+        .onGeometryChange(for: CGRect.self) { $0.frame(in: .named(Told.page)) } action: { told?.marked[id] = (row, width, $0) }
+        .onDisappear { told?.marked[id] = nil }
+        .allowsHitTesting(false)
+        .accessibilityElement().accessibilityLabel("Marked").accessibilityValue("\(marks.filter { row.middle(of: $0) != nil }.count)")
+    }
+}
+
+extension SightReader.Row {
+    /// Of a mark, in the units of the engraving from the left edge on; none where it is not in this line.
+    func middle(of place: OwnVerdict.Place) -> CGPoint? {
+        if let note = place.note { return drawing.heads[note].map { CGPoint(x: Drawing.margin + $0.x, y: $0.y) } }
+        guard place.tick >= Int(line.start), place.tick < Int(line.end), let top = line.staves.first, let bottom = line.staves.last else { return nil }
+        return CGPoint(x: Drawing.margin + line.x(Double(place.tick)) + 0.6 * Drawing.space, y: place.staff == 0 ? Double(top) - 2 * Drawing.space : Double(bottom) + 6 * Drawing.space)
+    }
+
+    /// A key too many at this place: the staff by its height, the moment by the notes around it.
+    func free(_ at: CGPoint) -> OwnVerdict.Place? {
+        guard let top = line.staves.first, let bottom = line.staves.last else { return nil }
+        let own = Set(passage.piece.notes.map(\.staff)), middle = (Double(top) + Double(bottom) + 4 * Drawing.space) / 2
+        let staff = own.count < 2 || line.staves.count < 2 ? own.first ?? 0 : at.y < middle ? 0 : 1, x = at.x - Drawing.margin - 0.6 * Drawing.space
+        var low = Double(line.start), high = Double(line.end) - 1
+        // The places grow with the time.
+        for _ in 0..<20 { let half = (low + high) / 2; if line.x(half) < x { low = half } else { high = half } }
+        return OwnVerdict.Place(note: nil, tick: Int(low.rounded()), staff: staff)
+    }
+}
+
 extension Settings {
     /// Of a sign: dark enough to be read on its own colour.
     func ink(_ mark: Mark) -> Color { color(mark).mix(with: .black, by: 0.62) }
@@ -250,8 +300,19 @@ final class Told {
     static let reach = 22.0
 
     private(set) var open: Open?
-    /// The lines that are on the page, and where.
+    /// The lines that are on the page, and where; and those whose mistakes the player points out.
     @ObservationIgnored var lines: [UUID: (row: SightReader.Row, width: Double, frame: CGRect)] = [:]
+    @ObservationIgnored var marked: [UUID: (row: SightReader.Row, width: Double, frame: CGRect)] = [:]
+
+    /// Where a tap means a mistake: a mark that stands there, else the nearest note, else a key too many in the staff that is nearest.
+    func place(_ point: CGPoint, among marks: Set<OwnVerdict.Place>) -> OwnVerdict.Place? {
+        guard let own = marked.values.first(where: { $0.frame.insetBy(dx: 0, dy: -Self.reach / 2).contains(point) }) else { return nil }
+        let row = own.row, scale = own.frame.width / (Drawing.margin + own.width), at = CGPoint(x: (point.x - own.frame.minX) / scale, y: (point.y - own.frame.minY) / scale)
+        func far(_ place: OwnVerdict.Place) -> Double { row.middle(of: place).map { hypot($0.x - at.x, $0.y - at.y) * scale } ?? .infinity }
+        func nearest(_ all: [OwnVerdict.Place]) -> OwnVerdict.Place? { all.map { ($0, far($0)) }.filter { $0.1 < Self.reach }.min { $0.1 < $1.1 }?.0 }
+        let notes = row.passage.piece.notes
+        return nearest(Array(marks)) ?? nearest(row.drawing.heads.keys.filter { row.passage.isPlayed($0) && notes[$0].key > 0 }.map { OwnVerdict.Place(note: $0, tick: notes[$0].start, staff: notes[$0].staff) }) ?? row.free(at)
+    }
 
     /// The sign nearest to a tap opens; the next tap closes it, or opens another one.
     func tap(_ point: CGPoint) {
@@ -279,16 +340,21 @@ struct TellsWhy: ViewModifier {
     @State private var told = Told()
 
     func body(content: Content) -> some View {
-        content.tellsWhy(told, settings)
+        content.tellsWhy(told, settings) { point in
+            guard reader.verdict.stage == .marking else { return false }
+            if let place = told.place(point, among: reader.verdict.marks) { reader.verdict.mark(place) }
+            return true
+        }
             .onChange(of: reader.current) { told.close() }
             .onChange(of: reader.phase) { told.close() }
     }
 }
 
 extension View {
-    func tellsWhy(_ told: Told, _ settings: Settings) -> some View {
+    /// `takes`: the tap means something else now.
+    func tellsWhy(_ told: Told, _ settings: Settings, takes: @escaping (CGPoint) -> Bool = { _ in false }) -> some View {
         contentShape(Rectangle())
-            .onTapGesture(coordinateSpace: .named(Told.page)) { told.tap($0) }
+            .onTapGesture(coordinateSpace: .named(Told.page)) { if !takes($0) { told.tap($0) } }
             .overlay { GeometryReader { page in if let open = told.open { WhyView(open: open, settings: settings, page: page.size) } }.allowsHitTesting(false).accessibilityHidden(true) }
             .coordinateSpace(.named(Told.page))
             .environment(told)

@@ -16,17 +16,20 @@ func expect(_ name: String, _ ok: Bool) { if !ok { failed += 1 }; print(ok ? "ok
 }
 
 /// Exercises one after the other: exact, with a wrong key, with a late note, one that was left alone.
-@MainActor func music(_ subject: Subject, isAutomatic: Bool, isCheckUp: Bool, tempo: Int, isFree: Bool = false) {
+@MainActor func music(_ subject: Subject, isAutomatic: Bool, isCheckUp: Bool, tempo: Int, isFree: Bool = false, part: SightReader.Part? = nil) {
     UserDefaults.standard.register(defaults: ["checkUp": isCheckUp]); Speeds.shared = Speeds(isKept: false); Shades.shared = Shades(isKept: false)
     var settings = Settings()
     (settings.verdictEverywhere, settings.tempo, settings.options.dynamics) = (true, tempo, .no)
     (settings.autoKeys, settings.autoRhythm, settings.autoTechnique, settings.autoHarmony, settings.autoLeads) = (isAutomatic, isAutomatic, isAutomatic, isAutomatic, isAutomatic)
     settings.readsFree = isFree
-    let name = "\(subject.title), \(isCheckUp ? "check-up" : isAutomatic ? "automatic" : "chosen")\(isFree ? ", free tempo" : "") at \(tempo)"
+    let name = "\(subject.title), \(isCheckUp ? "check-up" : isAutomatic ? "automatic" : "chosen")\(part == nil ? "" : ", a piece by itself")\(isFree || part?.isFree == true ? ", free tempo" : "") at \(tempo)"
+    let isFree = isFree || part?.isFree == true
     let (r, _, _, hand) = session(subject, settings), own = r.verdict
     var odd: [String] = [], ways: [String] = [], shown = 0
     var wrong: (number: Int, tick: Int, key: Int)?
-    r.start(settings, waiting: false)
+    hand.step = 0.01
+    var looked = 0.0
+    r.start(settings, waiting: false, part: part)
     guard r.phase == .playing else { return expect("\(name): nothing to play", false) }
     for turn in 0..<8 {
         let way = ["exact", "wrong", "late", "alone"][turn % 4]
@@ -37,7 +40,10 @@ func expect(_ name: String, _ ok: Bool) { if !ok { failed += 1 }; print(ok ? "ok
             case "wrong" where wrong == nil || wrong! == (number, tick, key):
                 guard r.passages[number].piece.notes.contains(where: { $0.start > 0 }) == false || tick > 0 else { return [hit] }
                 wrong = (number, tick, key)
-                return [Hit(key: hit.key + 1, on: hit.on, off: hit.off)]
+                // Where any key counts, only one that is left out is a mistake.
+                if r.passages[number].tapping?.split != nil { return [] }
+                // In free tempo the music waits for the right key, so it follows the wrong one, as a player would do it.
+                return isFree && only != "free-left" ? [Hit(key: hit.key + 1, on: hit.on - 0.02, off: hit.on - 0.01), hit] : [Hit(key: hit.key + 1, on: hit.on, off: hit.off)]
             case "late": return [Hit(key: hit.key, on: hit.on + 0.13, off: hit.off + 0.13)]
             case "alone": return []
             default: return [hit]
@@ -46,7 +52,8 @@ func expect(_ name: String, _ ok: Bool) { if !ok { failed += 1 }; print(ok ? "ok
         if isFree, way == "alone" { continue }
         let before = r.playing, begun = Clock.now
         hand.go(Clock.now + 400) {
-            for number in r.answered..<r.passages.count where !r.passages[number].isPractice && r.passages[number].tapping?.isHeard != true { odd += leaks(r.passages[number]).map { "\($0) shows in exercise \(number)" } }
+            for number in r.answered..<r.passages.count where Clock.now > looked + 0.1 && !r.passages[number].isPractice && r.passages[number].tapping?.isHeard != true { odd += leaks(r.passages[number]).map { "\($0) shows in exercise \(number)" } }
+            if Clock.now > looked + 0.1 { looked = Clock.now }
             return own.isOpen || r.phase == .stopped || way == "alone" && r.answered > before + 1
         }
         if r.phase == .stopped { ways.append("over"); break }
@@ -57,7 +64,7 @@ func expect(_ name: String, _ ok: Bool) { if !ok { failed += 1 }; print(ok ? "ok
             r.resume(); hand.again()
             continue
         }
-        guard own.stage == .asked, let asked = r.asked, r.phase == .paused else { odd.append("\(way): not asked after \(Int(Clock.now - begun)) s"); break }
+        guard own.stage == .asked, let asked = r.asked, r.phase == .paused else { odd.append("\(way): not asked after \(Int(Clock.now - begun)) s: \(r.phase), exercise \(r.playing), free \(r.passages[r.playing].isFree), waits at \(r.passages[r.playing].waiting ?? -1), wrong key \(wrong.map { "\($0.key) at \($0.tick)" } ?? "none")"); break }
         let report = r.report, accuracy = r.accuracy, answered = r.answered, playing = r.playing
         hand.go(Clock.now + 30)
         if own.stage != .asked || r.answered != answered || r.playing != playing { odd.append("goes on without a verdict") }
@@ -119,9 +126,10 @@ func expect(_ name: String, _ ok: Bool) { if !ok { failed += 1 }; print(ok ? "ok
     typealias Place = OwnVerdict.Place
     let judged = OwnVerdict.Judged(isCorrect: false, mistakes: [Place(note: 3, tick: 480, staff: 0), Place(note: nil, tick: 1000, staff: 1)]) { ($0 / 480, $0 / 1920) }
     func found(_ mark: Place, _ near: Nearness) -> Int { OwnVerdict.found([mark], judged, near) }
-    expect("the note itself", Nearness.allCases.allSatisfy { found(Place(note: 3, tick: 480, staff: 0), $0) == 1 })
-    expect("its neighbour in the beat, the bar, the other hand", [found(Place(note: 4, tick: 720, staff: 0), .note), found(Place(note: 4, tick: 720, staff: 0), .beat), found(Place(note: 9, tick: 1700, staff: 0), .beat), found(Place(note: 9, tick: 1700, staff: 0), .bar), found(Place(note: 9, tick: 480, staff: 1), .beat)] == [0, 1, 0, 1, 0])
+    expect("the note itself", Nearness.allCases.allSatisfy { found(Place(note: 3, tick: 480, staff: 0), $0) == ($0 == .bar ? 2 : 1) })
+    expect("its neighbour in the beat, the bar, the other hand", [found(Place(note: 4, tick: 720, staff: 0), .note), found(Place(note: 4, tick: 720, staff: 0), .beat), found(Place(note: 9, tick: 1700, staff: 0), .beat), found(Place(note: 9, tick: 1700, staff: 0), .bar), found(Place(note: 9, tick: 480, staff: 1), .beat)] == [0, 1, 0, 2, 0])
     expect("a key too many, by its beat also where the note is wanted", found(Place(note: nil, tick: 1100, staff: 1), .note) == 1)
+    expect("a key too many in either hand, a note that is written only in its own", found(Place(note: 7, tick: 1100, staff: 0), .beat) == 1 && found(Place(note: 7, tick: 500, staff: 1), .beat) == 0)
     expect("the words", OwnVerdict.words(false, judged, 1) == "You: incorrect. The app: incorrect. Found 1 of 2." && OwnVerdict.words(true, judged, nil) == "You: correct. The app: incorrect. 2 mistakes."
            && OwnVerdict.words(true, .init(isCorrect: true, mistakes: []), nil) == "You: correct. The app: correct." && OwnVerdict.words(false, .init(isCorrect: true, mistakes: []), 0) == "You: incorrect. The app: correct.")
 }
@@ -201,6 +209,12 @@ func expect(_ name: String, _ ok: Bool) { if !ok { failed += 1 }; print(ok ? "ok
         }
         hand.go(r.passages[1].end + 0.1)
         expect("the exercise after it is judged as always: \(summary(r.passages[1]))", r.passages[1].score.count > 0 && r.passages[1].wrong == 0)
+        // What an exact hand gets a yellow note for, before the message and after it.
+        for number in 0...1 {
+            let own = r.passages[number], why = Dictionary(grouping: own.reasons.flatMap(\.slips).map { "\($0)" }, by: { $0 }).mapValues(\.count)
+            let short = own.piece.notes.indices.filter { own.marks[$0] == .off }.filter { own.piece.notes[$0].touch == .staccato }.count
+            print("     exercise \(number): \(own.id) at \(own.tempo): \(summary(own)) \(why)\(why.isEmpty ? "" : ", \(short) of the yellow notes have a staccato dot, and the hand holds each note to its end")")
+        }
         r.stop(); notices.dismiss()
     }
 }
@@ -209,22 +223,33 @@ func expect(_ name: String, _ ok: Bool) { if !ok { failed += 1 }; print(ok ? "ok
 func acts() {
     var settings = Settings()
     expect("at first: middle confirms, left and right are the buttons", settings.acts == [66: .confirm, 67: .left, 64: .right])
-    settings[act: .left] = 66
-    expect("one that is taken changes places", settings.acts == [67: .confirm, 66: .left, 64: .right])
+    settings.turn(66, for: .left)
+    expect("the only one of another act changes places", settings.acts == [67: .confirm, 66: .left, 64: .right])
+    settings = Settings(); settings.turn(Act.number(ofKey: 60), for: .confirm); settings.turn(Act.number(ofKey: 36), for: .confirm)
+    expect("several do the same", settings[act: .confirm] == [66, 1060, 1036] && settings.acts.count == 5)
+    expect("their names: \(Act.title(settings[act: .confirm]))", Act.names(settings[act: .confirm]) == "the middle pedal or the key C4 or the key C2" && Act.title([1021]) == "Key A0" && Act.title([64, 1108]) == "Right pedal or key C8")
+    settings.turn(1060, for: .right)
+    expect("one of several goes over to another act", settings[act: .confirm] == [66, 1036] && settings[act: .right] == [64, 1060])
+    for number in [66, 1036, 66] { settings.turn(number, for: .confirm) }
+    expect("the last one stays, and what was taken away comes back", settings[act: .confirm] == [1036, 66])
+    let saved = try! Settings(saved: JSONEncoder().encode(settings))
+    expect("they are saved", saved.acts == settings.acts && saved[act: .right] == [64, 1060])
+    // Each pedal and each key of the longest and the shortest keyboard, for each act, one after the other.
     var odd: [String] = []
+    let numbers = Act.pedals + (21...108).map(Act.number(ofKey:))
     for act in Act.allCases {
-        for number in Act.choices {
-            for other in Act.choices {
-                var own = Settings()
-                own[act: act] = number; own[act: act] = other
-                if own.acts.count != 3 || own[act: act] != other { odd.append("\(act) \(number) \(other)") }
+        for number in numbers {
+            var own = Settings()
+            for other in numbers {
+                own.turn(number, for: act); own.turn(other, for: act); own.turn(other, for: .left)
+                let all = Act.allCases.flatMap { own[act: $0] }
+                if Set(all).count != all.count || Act.allCases.contains(where: { own[act: $0].isEmpty }) || own.acts.count != all.count { odd.append("\(act) \(number) \(other)") }
             }
         }
     }
-    expect("every pedal and key for every act, one after the other: \(odd.count) with two acts on one", odd.isEmpty)
-    expect("their names", Act.choices.map(Act.name) == ["the left pedal", "the middle pedal", "the right pedal", "the key A0", "the key A♯0", "the key B0", "the key A♯7", "the key B7", "the key C8"])
+    expect("each of \(numbers.count) pedals and keys for every act: \(odd.count) with two acts on one, or an act with none", odd.isEmpty)
     for (pedal, wanted) in [(66, [66: Act.confirm, 67: .left, 64: .right]), (67, [67: .confirm, 66: .left, 64: .right]), (64, [64: .confirm, 67: .left, 66: .right])] {
-        expect("saved before with the \(pedalNames[pedal]!) pedal", try! Settings(saved: Data("{\"pedal\":\(pedal)}".utf8)).acts == wanted)
+        expect("saved before with the \(pedalNames[pedal]!) pedal", try! Settings(saved: Data("{\"pedal\":\(pedal),\"options\":{}}".utf8)).acts == wanted)
     }
     var own = Settings()
     own.askVerdict(true, in: .rhythm)
@@ -236,15 +261,22 @@ func acts() {
     expect("off at first, and no break but in automatic practice", !Subject.allCases.contains(where: Settings().asksVerdict) && Settings().otherBreak == 0 && Settings().practiceBreak == 30)
 }
 
-settle()
-let part = CommandLine.arguments.count > 1 ? CommandLine.arguments[1] : ""
-if part.isEmpty || part == "rules" { acts(); words(); messages(); waits(); pauses() }
-if part.isEmpty || part == "music" {
-    for subject in [Subject.keys, .rhythm, .technique, .harmony, .leads] {
-        for tempo in subject == .keys ? [20, 60, 200] : [60] { music(subject, isAutomatic: true, isCheckUp: false, tempo: tempo) }
-        music(subject, isAutomatic: true, isCheckUp: true, tempo: 60)
-        music(subject, isAutomatic: false, isCheckUp: false, tempo: 60)
+/// `rules`, or a training by its name in the code, as `keys`, and one case of it, as `check-up`; without either all of it.
+let part = CommandLine.arguments.count > 1 ? CommandLine.arguments[1] : "", only = CommandLine.arguments.count > 2 ? CommandLine.arguments[2] : ""
+MainActor.assumeIsolated {
+    settle()
+    if part.isEmpty || part == "rules" { acts(); words(); messages(); waits(); pauses() }
+    if part.isEmpty || part == "passages" {
+        var work = piece(sheet([(0, "C4:4 D4:4 E4:4 F4:4 | G4:4 A4:4 B4:4 G4:4 | C5:1"), (1, "C3:1 | G3:1 | C3:1")]))
+        work.excerpts = [Excerpt(id: work.id + "/1", bars: 0..<3)]; Pieces.shared.save(work)
+        music(.passages, isAutomatic: true, isCheckUp: false, tempo: 60)
+        for free in [false, true] { music(.passages, isAutomatic: true, isCheckUp: false, tempo: 60, part: .init(id: work.id, bars: 0..<3, tempo: 60, isFree: free, repeats: true)) }
     }
-    music(.keys, isAutomatic: false, isCheckUp: false, tempo: 60, isFree: true)
+    for subject in [Subject.keys, .rhythm, .technique, .harmony, .leads] where part.isEmpty || part == subject.rawValue {
+        for tempo in subject == .keys ? [20, 60, 200] : [60] where only.isEmpty || only == "\(tempo)" { music(subject, isAutomatic: true, isCheckUp: false, tempo: tempo) }
+        if only.isEmpty || only == "check-up" { music(subject, isAutomatic: true, isCheckUp: true, tempo: 60) }
+        if only.isEmpty || only == "chosen" { music(subject, isAutomatic: false, isCheckUp: false, tempo: 60) }
+        if subject == .keys, only.isEmpty || only.hasPrefix("free") { music(.keys, isAutomatic: false, isCheckUp: false, tempo: 60, isFree: true) }
+    }
 }
 print(failed == 0 ? "all right" : "\(failed) BAD")
