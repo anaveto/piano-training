@@ -321,8 +321,8 @@ func expect(_ name: String, _ ok: Bool) { print(ok ? "ok  " : "BAD ", name); if 
         // The days on which its keys opened, and those after them.
         let opened = came.indices.first { Set(came[...$0].joined()).count == 15 } ?? 0, after = Array(came.dropFirst(opened + 1)), long = minutes.dropFirst(opened + 1).max() ?? 0
         let turns = keys.map { key in after.indices.filter { after[$0].contains(key) } }, rounds = zip(after.indices, after).allSatisfy { index, now in now.allSatisfy { key in keys.allSatisfy { other in
-            // None comes a third time before each had its second one, and so on.
-            after[..<index].filter { $0.contains(key) }.count <= after[..<index].filter { $0.contains(other) }.count + 1 } } }
+            // None comes a third time before each had its second one, and so on; with the day on which it is alone after it failed, twice as often.
+            after[..<index].filter { $0.contains(key) }.count <= after[..<index].filter { $0.contains(other) }.count + 2 } } }
         let isOpened = switch name {
         case "all keys at once": came[0] == keys
         case "the fifth key fails for two days": came[0] == Array(keys.prefix(5)) && came[1] == [keys[4]] && came[2] == [keys[4]] && came[3] == Array(keys.dropFirst(5))
@@ -361,6 +361,7 @@ func expect(_ name: String, _ ok: Bool) { print(ok ? "ok  " : "BAD ", name); if 
         if let own = climb({ own, _ in own.goal + 9 }) {
             let place = ladder.firstIndex(of: own.group) ?? -1, far = zip(leapt, kinds).filter { $0.1 != "minor" }.map(\.0).max() ?? -1
             leapt.append(place); kinds.append(own.group.hasPrefix("harmonic") ? "minor" : place <= far ? "back" : "ahead")
+            if ProcessInfo.processInfo.environment["DAYS"] != nil { print("LEAP \(place) \(own.id) \(kinds.last!) strides \(drills.strides) record \(Speeds.shared.records[own.id].map { "\($0.count ?? -1) turns, first \($0.first ?? -1)" } ?? "-") tempos \(own.keys.map { Speeds.shared.last["\(own.id):\($0)"]?.tempo ?? 0 }), goal \(own.goal)") }
         }
         day += 1
     }

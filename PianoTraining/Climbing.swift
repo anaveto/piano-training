@@ -91,9 +91,10 @@ extension Course {
             return left >= 0
         }.count)
     }
-    /// How long a key of it takes on a day, up to its limit and back, for one who plays it as on the last days; what was never played, at the speed that is expected.
+    /// How long a key of it takes on a day, up to its limit and back, for one who plays it as on the last days; before a limit was found, up to the speed that is expected.
     private func seconds(_ exercise: Exercise, _ key: Int) -> Double {
-        let last = Speeds.shared.last["\(exercise.id):\(key)"], start = Int(start(exercise).rounded()), able = last?.tempo ?? max(start, subject == .technique ? Int(speed(exercise.group)) : exercise.goal)
+        let last = Speeds.shared.last["\(exercise.id):\(key)"], start = Int(start(exercise).rounded())
+        let able = max(last?.tempo ?? start, last?.limit != nil ? 0 : subject == .technique ? Speeds.shared.records[exercise.id]?.shape ?? Int(speed(exercise.group)) : exercise.goal)
         var climb = Climb(day: 0, keys: [key], start: start, before: last.map { [key: $0.tempo] } ?? [:], limits: last?.limit.map { [key: $0] } ?? [:], walls: (Speeds.shared.walls[exercise.id]?[key]).map { [key: $0] } ?? [:], most: exercise.goal, settings.push)
         // Beats of the notes and of what is counted off before them, and how many of them its tempo has to a beat.
         var (length, figure) = (0.0, 1.0), sum = 0.0
