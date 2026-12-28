@@ -2925,6 +2925,12 @@ final class UITests: XCTestCase {
     }
 
     /// The user's books, without a keyboard: by number and by title, one that nobody knows, pieces by hand, and what follows for the other pages. The camera is not in the simulator.
+    /// How many books stand in "My books".
+    func shelf() -> Int {
+        let header = app.descendants(matching: .any).matching(NSPredicate(format: "label MATCHES[c] '[0-9]+ books?'")).firstMatch
+        return header.exists ? Int(header.label.components(separatedBy: " ")[0]) ?? 0 : 0
+    }
+
     func testBooks() throws {
         try XCTSkipUnless(app.buttons["Repertoire"].waitForExistence(timeout: 5), "this copy of the app has no list of pieces")
         app.buttons["Repertoire"].tap()
@@ -2935,6 +2941,9 @@ final class UITests: XCTestCase {
         XCTAssertTrue(app.navigationBars["My books"].waitForExistence(timeout: 5))
         shot("no books")
         let search = app.searchFields.firstMatch
+        sleep(2)
+        // Books that the table gives are there from the start.
+        let given = shelf()
         func type(_ text: String) { search.tap(); search.typeText(text) }
         func row(_ text: String) -> XCUIElement { app.buttons.matching(NSPredicate(format: "label CONTAINS %@", text)).firstMatch }
         // A title, one tap.
@@ -2942,10 +2951,10 @@ final class UITests: XCTestCase {
         XCTAssertTrue(row("HN 185").waitForExistence(timeout: 10))
         shot("typed title")
         row("HN 185").tap()
-        XCTAssertTrue(title("1 book").waitForExistence(timeout: 5))
+        XCTAssertTrue(title("\(given + 1) book\(given == 0 ? "" : "s")").waitForExistence(timeout: 5))
         // Numbers as under a barcode: single works, the Real Book, and one that nobody has.
         for number in ["9790201800325", "9780634060380", "9781554407125", "9790999999997"] { type(number + "\n") }
-        XCTAssertTrue(title("5 books").waitForExistence(timeout: 5))
+        XCTAssertTrue(title("\(given + 5) books").waitForExistence(timeout: 5))
         XCTAssertTrue(row("Not found in any catalogue").waitForExistence(timeout: 40))
         shot("books")
         row("HN 185").tap()
@@ -2997,7 +3006,7 @@ final class UITests: XCTestCase {
         app.buttons["Repertoire"].tap()
         XCTAssertTrue(mine.waitForExistence(timeout: 20))
         mine.tap()
-        XCTAssertTrue(title("5 books").waitForExistence(timeout: 10))
+        XCTAssertTrue(title("\(given + 5) books").waitForExistence(timeout: 10))
     }
 
     /// The books of an older version (tools/test.sh puts the file $BOOKS there): the new table mends them and gives those that the camera refused.
@@ -3012,12 +3021,10 @@ final class UITests: XCTestCase {
             XCTAssertTrue(app.buttons["My books"].waitForExistence(timeout: 20))
             app.buttons["My books"].tap()
         }
-        let books = app.staticTexts.matching(NSPredicate(format: "label ENDSWITH ' books'")).firstMatch
-        func count() -> Int { Int(books.label.components(separatedBy: " ")[0]) ?? 0 }
         open()
-        XCTAssertTrue(books.waitForExistence(timeout: 10))
+        XCTAssertTrue(app.cells.firstMatch.waitForExistence(timeout: 10))
         sleep(3)
-        let all = count()
+        let all = shelf()
         print("BOOKS \(all)")
         shot("books")
         var seen: [String] = []
@@ -3034,25 +3041,25 @@ final class UITests: XCTestCase {
         // A refused book: its pieces, taken away, away for good, and there again by its number.
         let own = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Kawai' AND label CONTAINS 'Chopin' AND label CONTAINS '12 pieces'")).firstMatch
         XCTAssertTrue(own.waitForExistence(timeout: 10))
-        XCTAssertEqual(count(), all)
+        XCTAssertEqual(shelf(), all)
         own.tap()
         XCTAssertTrue(app.staticTexts["Pieces"].firstMatch.waitForExistence(timeout: 5))
         shot("a refused book")
         scroll(to: app.buttons["Remove this book"])
         app.buttons["Remove this book"].tap()
-        XCTAssertTrue(app.staticTexts["\(all - 1) books"].waitForExistence(timeout: 5))
+        XCTAssertTrue(title("\(all - 1) books").waitForExistence(timeout: 5))
         app.terminate()
         open()
-        XCTAssertTrue(books.waitForExistence(timeout: 10))
+        XCTAssertTrue(app.cells.firstMatch.waitForExistence(timeout: 10))
         sleep(3)
-        XCTAssertEqual(count(), all - 1)
+        XCTAssertEqual(shelf(), all - 1)
         for number in ["818717\n", "038081032634\n"] {
             app.searchFields.firstMatch.tap()
             app.searchFields.firstMatch.typeText(number)
             sleep(2)
             shot("typed \(number.dropLast())")
         }
-        XCTAssertTrue(app.staticTexts["\(all) books"].waitForExistence(timeout: 5))
+        XCTAssertTrue(title("\(all) books").waitForExistence(timeout: 5))
     }
 
     func testMyScores() throws {
