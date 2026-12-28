@@ -189,7 +189,6 @@ struct HomeView: View {
     }
 
     private var shown: [Subject] { Subject.there.filter { !settings.hidden.contains($0.rawValue) } }
-
 }
 
 struct KeyboardRow: View {
