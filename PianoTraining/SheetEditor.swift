@@ -290,6 +290,8 @@ struct SheetEditor: View {
     /// Only now something is saved.
     private func confirm(starts: Bool = false) {
         note("Confirm, \(sheet.bars.count) bars, \(before.count) steps")
+        // Not in the sheet of the page, which is drawn once more while it closes, with what is chosen in it.
+        var sheet = sheet
         // Bars that nothing was written into, at the end.
         while sheet.bars.count > 1, sheet.bars.last!.isBare { sheet.bars.removeLast() }
         var work = Pieces.shared[draft.work.id] ?? draft.work
@@ -363,7 +365,10 @@ struct SheetEditor: View {
     /// What the tools change: all that is chosen, or while the keys write on the note written last.
     private var target: Pick { keys == .write ? Pick(Set([cursor.flatMap { sheet.written(before: $0) }].compactMap { $0 })) : pick }
     /// The first note of it.
-    private var first: Spot? { keys == .write ? cursor : sheet.chosen(pick, rests: true).first?.spot ?? pick.bars.map { Spot(bar: $0.lowerBound, voice: 0, event: 0, pitch: nil) } }
+    private var first: Spot? {
+        let own = keys == .write ? cursor : sheet.chosen(pick, rests: true).first?.spot ?? pick.bars.map { Spot(bar: $0.lowerBound, voice: 0, event: 0, pitch: nil) }
+        return own.flatMap { sheet.bars.indices.contains($0.bar) ? $0 : nil }
+    }
 
     /// One tap on a sign. One that goes from note to note asks for its end where a single note is chosen.
     private func put(_ id: String) {

@@ -167,6 +167,7 @@ struct Sheet: Codable, Equatable {
 
     /// How much too long a bar is, or too short (negative); 0 where each staff fills it. A second voice may end before.
     func excess(_ bar: Int) -> Int {
+        guard bars.indices.contains(bar) else { return 0 }
         let whole = ticks(of: bar)
         let ends = (0...1).compactMap { staff in bars[bar].voices.filter { $0.staff == staff && !$0.events.isEmpty }.map { Self.starts($0.events, bar: whole).last! - whole }.max() }
         return ends.contains { $0 > 0 } ? ends.max()! : ends.min() ?? 0

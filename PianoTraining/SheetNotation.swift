@@ -456,7 +456,7 @@ extension Sheet {
 
     /// Notes of a triplet, or of another such group, that lacks its other notes.
     func looseTuplets(_ bar: Int) -> [Engraving.Spot] {
-        bars[bar].voices.indices.flatMap { voice in Tuplets(bars[bar].voices[voice].events).loose.map { Engraving.Spot(bar: bar, voice: voice, event: $0, pitch: nil) } }
+        !bars.indices.contains(bar) ? [] : bars[bar].voices.indices.flatMap { voice in Tuplets(bars[bar].voices[voice].events).loose.map { Engraving.Spot(bar: bar, voice: voice, event: $0, pitch: nil) } }
     }
 
     /// After a file of the app itself was read: a beam that stands as usual is not kept as one that was asked for.

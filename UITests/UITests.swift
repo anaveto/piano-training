@@ -4286,6 +4286,63 @@ final class UITests: XCTestCase {
         }
     }
 
+    /// "Confirm" with an empty last bar in which the cursor stands, or which is chosen: it goes, and the piece opens with all its others. In a photo a bar is written by hand; then "Change notes" adds one and leaves it empty. $PICTURE: a page in 2/4.
+    func testConfirm() throws {
+        step("add A")
+        see("Connected")
+        step("picture")
+        sleep(8)
+        step("exact")
+        app.buttons["Pieces"].tap()
+        try XCTSkipUnless(app.buttons["Photo or screenshot"].waitForExistence(timeout: 5), "this copy of the app has no reader")
+        photo()
+        whole()
+        if app.buttons["Read it as it is"].waitForExistence(timeout: 15) { app.buttons["Read it as it is"].tap() }
+        XCTAssertTrue(app.buttons["Confirm"].waitForExistence(timeout: 400))
+        XCTAssertTrue(line(1).waitForExistence(timeout: 30))
+        /// The number of the last bar, at the end of the page.
+        func last() -> Int {
+            for _ in 0..<4 { app.scrollViews.firstMatch.swipeUp(velocity: .fast) }
+            sleep(1)
+            return app.scrollViews.firstMatch.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Bar '")).allElementsBoundByIndex.compactMap { Int($0.label.dropFirst(4)) }.max() ?? 0
+        }
+        let read = last()
+        XCTAssertGreaterThan(read, 1)
+        app.buttons["Bars"].firstMatch.tap()
+        app.buttons["Add a bar after it"].tap()
+        XCTAssertEqual(last(), read + 1)
+        choose(read + 1)
+        app.buttons["Keyboard"].tap()
+        app.buttons["Keys write on"].tap()
+        step("keys 60 62")
+        XCTAssertTrue(app.staticTexts["Bar \(read + 2), press the next notes"].waitForExistence(timeout: 10), app.staticTexts["State"].label)
+        shot("a bar written by hand")
+        app.buttons["Confirm"].tap()
+        XCTAssertTrue(app.buttons["Start"].waitForExistence(timeout: 15), "the app is still there")
+        let piece = app.staticTexts.matching(NSPredicate(format: "label ENDSWITH %@", " \(read + 1) bars")).firstMatch
+        for _ in 0..<6 where !piece.isHittable { app.swipeUp(velocity: 400) }
+        print("PIECE \(piece.label)")
+        piece.tap()
+        XCTAssertTrue(app.buttons["Change notes"].waitForExistence(timeout: 10))
+        XCTAssertTrue(line(1).waitForExistence(timeout: 20))
+        XCTAssertEqual(last(), read + 1, "all its bars")
+        shot("the piece")
+        // One more, left empty and chosen.
+        app.buttons["Change notes"].tap()
+        XCTAssertTrue(app.buttons["Bars"].firstMatch.waitForExistence(timeout: 15))
+        XCTAssertEqual(last(), read + 1)
+        app.buttons["Bars"].firstMatch.tap()
+        app.buttons["Add a bar after it"].tap()
+        XCTAssertEqual(last(), read + 2)
+        choose(read + 2)
+        shot("an empty bar chosen")
+        app.buttons["Confirm"].tap()
+        XCTAssertTrue(app.buttons["Change notes"].waitForExistence(timeout: 15), "the app is still there")
+        XCTAssertTrue(line(1).waitForExistence(timeout: 20) || line(2).exists)
+        XCTAssertEqual(last(), read + 1, "all its bars, without the empty one")
+        shot("the piece again")
+    }
+
     /// Bars that were chosen and are gone after "Change notes": the page goes on with what is there.
     func testBarsGone() {
         step("add A")
@@ -4304,6 +4361,8 @@ final class UITests: XCTestCase {
         print("PIECE \(piece.label)")
         piece.tap()
         XCTAssertTrue(line(1).waitForExistence(timeout: 10))
+        // The empty bar in which the next note would have come is not kept.
+        XCTAssertTrue(bar(3).exists && !bar(4).exists, "three bars")
         choose(3)
         shot("last bar chosen")
         app.buttons["Change notes"].tap()
