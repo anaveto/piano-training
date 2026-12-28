@@ -109,20 +109,20 @@ extension Course {
 
     /// The areas that can come now. Those at work that were not trained today, each by itself; and the weakest of those that were not begun, `new` a day,
     /// while fewer than `most` of those at work are still weak, in Technique always. How weak it is the check-up has found; of equal ones the first of the path comes.
-    /// `rank`: by what they stand in line, the smallest first. The weak ones stand before all others, the weakest first; but on short days, which do not hold all of
-    /// them, they take turns: it is in how many days one should come again, by the days since it came. Then come the others, the weakest first. How firm one is
-    /// that never had a turn is only guessed: it has its first one among the weak.
+    /// `rank`: by what they stand in line, the smallest first: in how many days one should come again, by the days since it came. So the weakest come most often, and
+    /// on short days, which do not hold all of them, they take turns. The weak ones stand before all others. How firm one is that never had a turn is only guessed: it
+    /// has its first one among the weak.
     func areas(new: Int, most: Int, since: Int? = nil) -> [(area: Area, strength: Double, isNew: Bool, waited: Int, rank: Double)] {
         open(new: new, most: most).map {
             let waited = waited($0.area.part, since: since)
-            return ($0.area, $0.strength, $0.isNew, waited, $0.isNew || $0.strength < Self.weak ? gap($0.strength) / Double(waited) : 1000 + $0.strength)
+            return ($0.area, $0.strength, $0.isNew, waited, gap($0.strength) / Double(waited) + ($0.isNew || $0.strength < Self.weak ? 0 : 1000))
         }
     }
 
     /// The days since it was at work. What never had a turn waits since the first day of the practice, `since`.
     func waited(_ part: String, since: Int?) -> Int { max(1, today() - (last(part) ?? since.map { $0 - 1 } ?? today())) }
-    /// Nothing learned: every day; nearly firm: so many days as are set.
-    func gap(_ strength: Double) -> Double { 1 + min(1, strength / Self.weak) * Double(max(1, settings.practiceGap) - 1) }
+    /// Nothing learned: every day; at the border of the weak ones: so many days as are set; the firmer, the longer.
+    func gap(_ strength: Double) -> Double { 1 + strength / Self.weak * Double(max(1, settings.practiceGap) - 1) }
 
     private func open(new: Int, most: Int) -> [(area: Area, strength: Double, isNew: Bool)] {
         let wanted = parts.filter { !settings.practiceWithoutAreas.contains(Area(subject: subject, part: $0).id) }, open = wanted.filter { !isTrained($0) && hasWork($0) }
