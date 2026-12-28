@@ -529,7 +529,8 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
             let wanted = (before.indices.first { before[$0].end > Clock.now }) ?? before.count
             hand.go(Clock.now + 60); reader.resume(); hand.again()
             let isSame = reader.playing == own && zip(reader.passages, page).allSatisfy { $0 === $1 } && reader.passages.count >= page.count && zip(before, page).allSatisfy { $0 === $1 } && page.count >= before.count
-            hand.go(Clock.now + 900) { reader.phase == .stopped || !ends && reader.answered >= page.count }
+            // At the end of a block an exercise of Technique still goes through all its keys up to its goal.
+            hand.go(Clock.now + (ends ? 9000 : 900)) { reader.phase == .stopped || !ends && reader.answered >= page.count }
             let left = page.indices.filter { $0 >= min(own, wanted) && page[$0].tapping?.isHeard != true && (!page[$0].isPlayed || !page[$0].isPractice && percent(page[$0]) < 90) }
             (count, examples) = (count + 1, examples + (isExample ? 1 : 0))
             // One whose notes were all played goes on with the next.
