@@ -2616,7 +2616,8 @@ final class UITests: XCTestCase {
         let report = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH '100% right · '")).firstMatch
         XCTAssertTrue(report.waitForExistence(timeout: 30))
         print("REPORT \(report.label)")
-        XCTAssertTrue(app.buttons["Again"].exists)
+        // On iPadOS 27 the buttons of the bar change with a movement.
+        XCTAssertTrue(app.buttons["Again"].waitForExistence(timeout: 5))
         shot("free tempo")
         app.navigationBars.buttons.firstMatch.tap()
         XCTAssertTrue(app.buttons["Metronome"].waitForExistence(timeout: 5))
