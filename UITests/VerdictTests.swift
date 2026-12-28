@@ -179,11 +179,40 @@ extension UITests {
         }
     }
 
+    /// A tune whose chords the player chooses: one chord for each place, then the verdict; a tap marks a chord. The first answer has a wrong last chord.
+    func testVerdictTune() {
+        fresh(#"{"verdictEverywhere":true,"waitForPedal":false,"autoTheory":false,"theory":{"isTheory":true,"kinds":["tune"],"chosen":["tune:3"]},"options":{}}"#, "Keys, intervals, analysis")
+        XCTAssertTrue(question.waitForExistence(timeout: 60), "not asked")
+        nothingSaid("tune")
+        shot("tune asked")
+        app.buttons["Incorrect"].tap()
+        markOne("tune")
+        XCTAssertTrue(told.waitForExistence(timeout: 5))
+        print("SAID tune: \(told.label)")
+        shot("tune told")
+        app.buttons["Continue"].tap()
+        XCTAssertTrue(question.waitForExistence(timeout: 60), "not asked again")
+        shot("tune asked again")
+        right()
+        XCTAssertTrue(told.waitForExistence(timeout: 5))
+        XCTAssertEqual(told.label, "You: correct. The app: correct.")
+        shot("tune right")
+        XCTAssertTrue(question.waitForExistence(timeout: 60), "the next one is not asked")
+        XCUIDevice.shared.orientation = .landscapeLeft
+        sleep(3)
+        shot("tune asked, on its side")
+        app.buttons["Incorrect"].tap()
+        markOne("tune")
+        XCTAssertTrue(told.waitForExistence(timeout: 5))
+        shot("tune told, on its side")
+        XCUIDevice.shared.orientation = .portrait
+    }
+
     /// A tap on the first note or chord that can be marked, and Confirm. One note alone is the mistake itself: there the app's verdict follows at once.
     private func markOne(_ title: String) {
         sleep(1)
         guard !told.exists else { return shot("\(title), one note") }
-        let place = app.buttons.matching(NSPredicate(format: "label MATCHES '[A-G].*' AND NOT label IN {'Back', 'Confirm'}")).firstMatch
+        let place = app.buttons.matching(NSPredicate(format: "label MATCHES '[A-G].*' AND NOT label IN {'Back', 'Confirm', 'Choose'}")).firstMatch
         XCTAssertTrue(place.waitForExistence(timeout: 3), "\(title): nothing to mark")
         print("MARKS \(title): \(place.label)")
         place.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()

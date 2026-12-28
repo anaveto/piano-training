@@ -225,6 +225,79 @@ func taking() {
     print("taken as a whole: \(tried) questions of \(kinds.count) kinds, \(checks) checks")
 }
 
+/// A key that fits no chord of a place beside these ones, or three keys that do not.
+func strange(_ tune: Harmonising, _ place: Int) -> [Int]? {
+    let all = Array(48...62)
+    for a in all { for b in all where b > a { for c in all where c > b {
+        let classes = Set([a, b, c].map { $0 % 12 })
+        if classes.count == 3, !tune.fits[place].contains(where: { classes.isSubset(of: $0.classes) }) { return [a, b, c] }
+    } } }
+    return nil
+}
+
+/// Tunes whose chords are looked for: any that fit are right, and the wrong one is found, however they are played.
+func tunes() {
+    let before = checks
+    var tried = 0
+    for level in 1...Harmonising.levels { for key in [MusicKey](Quiz().keys(for: "tune:\(level)", all: true).sorted { $0.rawValue < $1.rawValue }.enumerated().filter { $0.offset % 5 == 0 }.map(\.element)) {
+        guard let question = question("tune:\(level)", key), let tune = question.tune else { continue }
+        tried += 1
+        func take(_ moments: [[Int]], _ way: String) -> (taken: Taken, whole: Int?, events: Int) {
+            var taken = Taken(question, exact: false), whole: Int?
+            let events = played(moments, way)
+            for (index, event) in events.enumerated() {
+                taken.key(event.note, event.isDown, event.time)
+                if whole == nil, taken.isWhole { whole = index }
+            }
+            return (taken, whole, events.count)
+        }
+        /// The same without the player's own verdict: right all along, chord by chord.
+        func passes(_ moments: [[Int]]) -> Bool {
+            var attempt = Attempt(question, exact: false)
+            for keys in moments {
+                var last = Attempt.Verdict.open
+                for key in keys { last = attempt.key(key, true); if last == .wrong { return false } }
+                guard last == .complete else { return false }
+                _ = attempt.advance()
+                for key in keys { _ = attempt.key(key, false) }
+            }
+            return attempt.found.count == moments.count
+        }
+        /// Bound to the chord before, a wrong one can fit with the keys that are still down: then it is right, with the verdict and without.
+        func isWrong(_ keys: [Int], after before: [Int]?, _ place: Int) -> Bool {
+            var attempt = Attempt(question, exact: false)
+            for _ in 0..<max(0, place - 1) { _ = attempt.advance() }
+            if let before { for key in before { _ = attempt.key(key, true) }; _ = attempt.advance() }
+            return keys.filter { before?.contains($0) != true }.contains { attempt.key($0, true) == .wrong }
+        }
+        func keys(_ classes: Set<Int>) -> [Int] { classes.map { 48 + $0 }.sorted() }
+        let own = question.answer.map { $0.map(\.key) }, others = tune.fits.map { keys($0.last!.classes) }, longest = tune.fits.map { keys($0.max { $0.classes.count < $1.classes.count }!.classes) }
+        for (kind, right) in [("its own chords", own), ("other chords", others), ("the longest ones", longest)] where passes(right) {
+            for way in ["together", "legato", "rolled"] {
+                // Slowly rolled the first notes of a long chord are one that fits, and the next key is the next chord: as without the verdict.
+                if way == "rolled", kind == "the longest ones" { continue }
+                let name = "tune \(level) in \(key.name), \(kind), \(way)", (taken, whole, count) = take(right, way)
+                // Where the hands leave nothing to strike, or only one key, nobody can tell two chords from one.
+                if way == "legato", zip(right, right.dropFirst()).contains(where: { Set($1).subtracting($0).count < 2 }) { continue }
+                expect(taken.isRight && taken.moments.count == right.count && whole == count - 1, "\(name), \(right): right, but \(taken.moments.map { ($0.keys.sorted(), $0.isRight) }), whole at \(whole as Any) of \(count)")
+                expect(taken.moments.map { $0.found?.name }.allSatisfy { $0 != nil }, "\(name): without a name")
+                for place in Set([0, right.count / 2, right.count - 1]) {
+                    guard let wrong = strange(tune, place) else { continue }
+                    var moments = right
+                    moments[place] = wrong
+                    if way == "legato", zip(moments, moments.dropFirst()).contains(where: { Set($1).subtracting($0).count < 2 }) || !isWrong(wrong, after: place > 0 ? right[place - 1] : nil, place) { continue }
+                    let (taken, whole, count) = take(moments, way)
+                    var given = PlayedAnswer(taken.moments.map { tune.written($0.keys) }, byChord: true)
+                    if taken.moments.count == right.count { given.judge(taken.pairs, question.answer, tells: false) }
+                    expect(!taken.isRight && taken.moments.indices.filter { !taken.moments[$0].isRight } == [place] && whole == count - 1, "\(name), \(moments): wrong at \(place), but \(taken.moments.map { ($0.keys.sorted(), $0.isRight) }), whole at \(whole as Any) of \(count)")
+                    expect(given.mistakes == [.init(note: place, tick: place)] && !given.isIncomplete, "\(name): wrong at \(place), marked \(given.mistakes)")
+                }
+            }
+        }
+    } }
+    print("tunes: \(tried), \(checks - before) checks")
+}
+
 /// One training with its page, as far as that takes part: keys go to the verdict while it is open.
 @MainActor final class Rig {
     let subject: Subject, player: Player, statistics: Statistics, course: Course, folder: URL, trainer: any Asking
@@ -243,25 +316,32 @@ func taking() {
     }
 
     var isOpen: Bool { ear.map { $0.phase == .answering } ?? asker.map { $0.phase == .answering } ?? (chords!.chord != nil && chords!.answer.isEmpty) }
-    /// Its notes stand there, or nothing is right or wrong.
-    var isShown: Bool { ear?.isNew ?? asker.map { $0.isNew || $0.isMet || $0.helps || $0.question?.tune != nil } ?? !chords!.help.isEmpty }
+    /// It is new, or its notes stand there: the verdict is asked for, and nothing is counted.
+    var isShown: Bool { ear?.isNew ?? asker.map { $0.isNew || $0.isMet || $0.helps } ?? !chords!.help.isEmpty }
+    /// The notes of the answer stand there.
+    var isOpenBook: Bool { ear?.isNamed ?? asker.map { $0.isMet || ($0.helps || $0.isNamed) && $0.question?.tune == nil } ?? !chords!.help.isEmpty }
+    var tune: Harmonising? { asker?.question?.tune }
+    /// After a wrong answer to what is new its notes stand there, whatever is set.
+    var isNew: Bool { ear?.isNew ?? asker?.isNew ?? (chords!.isNew || chords!.newWriting != nil) }
     var id: String { ear.map { "\($0.question)" } ?? asker.map { "\($0.question?.item ?? "-") \($0.question?.key.name ?? "-") \($0.question?.notes ?? [])" } ?? "\(chords!.chord?.id ?? "-") \(chords!.symbol)" }
     var given: PlayedAnswer? { ear.map(\.given) ?? asker.map(\.given) ?? chords!.given }
     /// All that could tell whether it was right: what the page shows, what is counted, what sounds.
     var told: String {
         let page = ear.map { "\($0.phase) \($0.incorrect) \($0.isShifted)" } ?? asker.map { "\($0.phase) \($0.incorrect) \($0.isTurned) \($0.done) \($0.helps)" } ?? "\(chords!.correct as Any) \(chords!.isTurned) \(chords!.answer.count) \(chords!.help.count)"
-        return "\(page) \(trainer.score) \(answers(statistics, folder).count) \(player.performed.count + player.played.count) \(given?.moments.joined().contains { $0.isRight != nil || $0.place == nil } ?? false)"
+        let names = asker.flatMap { own in own.question?.tune.map { $0.places.indices.compactMap(own.name) } } ?? []
+        return "\(page) \(names) \(trainer.score) \(answers(statistics, folder).count) \(player.performed.count + player.played.count) \(given?.moments.joined().contains { $0.isRight != nil || $0.place == nil } ?? false)"
     }
     var log: Int { answers(statistics, folder).count }
 
     var right: [[Int]] { ear.map { $0.question.map { [$0] } } ?? asker.map { $0.question!.answer.map { $0.map(\.key) } } ?? [chords!.chord!.notes.map(\.key)] }
-    /// One key wrong, and which.
-    var wrong: (moments: [[Int]], key: Int) {
+    /// One key wrong, or one chord for a tune, and which.
+    var wrong: (moments: [[Int]], key: Int, place: Int) {
         var all = right
+        if let tune { let place = all.indices.sorted { abs($0 - all.count / 2) < abs($1 - all.count / 2) }.first { strange(tune, $0) != nil }!; all[place] = strange(tune, place)!; return (all, all[place][0], place) }
         let place = all.count / 2, last = all[place].count - 1
         let key = asker.map { strange($0.question!, place, all[place][last], not: all[place])! } ?? chords.map { own in (all[0].max()!...).first { own.chord!.written([$0]).isEmpty }! } ?? all[place][last] + 1
         all[place][last] = key
-        return (all, key)
+        return (all, key, place)
     }
 
     func key(_ note: Int, _ down: Bool) {
@@ -299,8 +379,8 @@ func taking() {
     func change() { verdict.drop(); settings.staffSize += 1; trainer.start(settings) }
 }
 
-/// Seconds until it went on by itself.
-@MainActor var glances: [Double] = []
+/// Seconds until it went on by itself, and how many of the questions were new or stood there.
+@MainActor var glances: [Double] = [], shownOnes = 0
 
 /// One question after the other, each way of answering and of judging in turn.
 @MainActor func asking(_ name: String, _ rig: Rig, _ ways: [String], shows: Bool) {
@@ -309,18 +389,10 @@ func taking() {
         func wrong(_ what: String) { odd.append("\(way), \(rig.id): \(what)") }
         rig.next()
         guard rig.isOpen else { wrong("no question"); break }
-        if rig.isShown {
-            // Without a verdict, as ever.
-            if rig.asker?.question?.tune != nil { break }
-            let moments = rig.right
-            for moment in moments { moment.forEach { rig.key($0, true) }; moment.forEach { rig.key($0, false) } }
-            if rig.verdict.isOpen { wrong("a verdict on what only stands there") }
-            wait(1) { !rig.isOpen }
-            if rig.isOpen { wrong("what stands there and is played does not go on") }
-            rig.next()
-            guard rig.isOpen, !rig.isShown else { continue }
-        }
-        let id = rig.id, score = rig.trainer.score, log = rig.log, isRight = way.hasPrefix("right"), (moments, key) = isRight ? (rig.right, 0) : rig.wrong, sounds = rig.player.performed.count + rig.player.played.count
+        // What is new, or stands there, counts for nothing.
+        let isShown = rig.isShown, isOpenBook = rig.isOpenBook, isNew = rig.isNew, tally = OwnVerdict.tally(rig.subject).asked, more = isShown ? 0 : 1
+        if isShown { shownOnes += 1 }
+        let id = rig.id, score = rig.trainer.score, log = rig.log, isRight = way.hasPrefix("right"), (moments, key, place) = isRight ? (rig.right, 0, 0) : rig.wrong, sounds = rig.player.performed.count + rig.player.played.count
         if way == "wrong, too few keys" {
             let all = moments.count > 1 ? Array(moments.dropLast()) : [Array(moments[0].prefix(1))]
             guard moments.joined().count > 1, rig.asker?.question?.hidesCount != true else { continue }
@@ -335,7 +407,7 @@ func taking() {
         let isOne = moments.joined().count == 1
         if isOne != (rig.given == nil) { wrong("the notes on the page: \(rig.given?.moments.count ?? 0)") }
         func counted(_ when: String) {
-            if rig.trainer.score.answers != score.answers + 1 || rig.trainer.score.right != score.right + (isRight ? 1 : 0) || rig.log != log + 1 { wrong("\(when): \(rig.trainer.score) after \(score), \(rig.log - log) in the log") }
+            if rig.trainer.score.answers != score.answers + more || rig.trainer.score.right != score.right + (isRight ? more : 0) || rig.log != log + more { wrong("\(when): \(rig.trainer.score) after \(score), \(rig.log - log) in the log") }
         }
         if way.contains("left") || way.contains("changed") {
             if way.contains("told") { rig.verdict.act(.right); counted("told") }
@@ -344,16 +416,14 @@ func taking() {
             wait(30) { rig.isOpen }
             counted("after it")
             // A wrong one whose answer was not told comes once more, and is counted already.
-            if !isRight, !shows, way.contains("left") {
+            if !isRight, !shows || isNew, way.contains("left") {
                 if rig.id != id { wrong("another question before it was right") }
-                if rig.isShown { for moment in rig.right { moment.forEach { rig.key($0, true) }; moment.forEach { rig.key($0, false) } } } else {
-                    if let leak = rig.play(rig.right) { wrong("once more: \(leak)") }
-                    rig.verdict.act(.right)
-                    if rig.verdict.judged?.isCorrect != true { wrong("once more: not right") }
-                    rig.verdict.act(.confirm)
-                }
+                if let leak = rig.play(rig.right) { wrong("once more: \(leak)") }
+                rig.verdict.act(.right)
+                if rig.verdict.judged?.isCorrect != true { wrong("once more: not right") }
+                rig.verdict.act(.confirm)
                 wait(5) { !rig.isOpen || rig.id != id }
-                if rig.trainer.score.answers != score.answers + 1 { wrong("once more: counted twice") }
+                if rig.trainer.score.answers != score.answers + more { wrong("once more: counted twice") }
             }
             continue
         }
@@ -362,12 +432,13 @@ func taking() {
         func onceMore() {
             wait(5) { rig.given == nil }
             if rig.id != id { wrong("another question before it was right") }
-            let stands = rig.isShown
-            if let leak = stands ? nil : rig.play(rig.right) { wrong("again: \(leak)") }
-            if stands { for moment in rig.right { moment.forEach { rig.key($0, true) }; moment.forEach { rig.key($0, false) } }; wait(1) { !rig.isOpen } }
-            if stands == rig.verdict.isOpen { wrong("again: the verdict \(rig.verdict.isOpen)") }
-            if !stands { rig.verdict.act(.right); if rig.verdict.judged?.isCorrect != true { wrong("again: not right") }; rig.verdict.act(.confirm) }
-            if rig.trainer.score.answers != score.answers + 1 { wrong("again: counted twice") }
+            let stands = rig.isOpenBook, tally = OwnVerdict.tally(rig.subject).asked
+            if let leak = rig.play(rig.right) { wrong("again: \(leak)") }
+            rig.verdict.act(.right)
+            if rig.verdict.judged?.isCorrect != true { wrong("again: not right") }
+            if OwnVerdict.tally(rig.subject).asked != tally + (stands ? 0 : 1) { wrong("again: \(OwnVerdict.tally(rig.subject)) verdicts after \(tally)\(stands ? ", though the notes stood there" : "")") }
+            rig.verdict.act(.confirm)
+            if rig.trainer.score.answers != score.answers + more { wrong("again: counted twice") }
         }
         // The player's own verdict.
         let said = now
@@ -376,7 +447,7 @@ func taking() {
             if isOne != (rig.verdict.stage == .told) { wrong("what is to be marked") }
             if !isOne {
                 // The same key once more goes on to its next note on the page.
-                for _ in 0..<20 where !rig.verdict.marks.contains(where: { isRight || $0.tick == moments.count / 2 }) { rig.key(isRight ? moments[0][0] : key, true); rig.key(isRight ? moments[0][0] : key, false) }
+                for _ in 0..<20 where !rig.verdict.marks.contains(where: { isRight || $0.tick == place }) { rig.key(isRight ? moments[0][0] : key, true); rig.key(isRight ? moments[0][0] : key, false) }
                 if rig.verdict.marks.count != 1 { wrong("\(rig.verdict.marks.count) marks by the key") }
                 if rig.told != before { wrong("\(before) became \(rig.told) while it is marked") }
                 rig.verdict.act(.right)
@@ -384,14 +455,19 @@ func taking() {
         }
         guard rig.verdict.stage == .told, let judged = rig.verdict.judged else { wrong("not told"); break }
         counted("told")
-        let isTold = rig.ear.map { $0.phase == .shown } ?? rig.asker.map { $0.phase == .shown || $0.helps } ?? !(rig.chords!.answer.isEmpty && rig.chords!.help.isEmpty)
+        if OwnVerdict.tally(rig.subject).asked != tally + (isOpenBook ? 0 : 1) { wrong("\(OwnVerdict.tally(rig.subject)) verdicts after \(tally)\(isOpenBook ? ", though the notes stood there" : "")") }
+        let isTold = rig.tune == nil && rig.ear.map { $0.phase == .shown || $0.isNamed } ?? rig.asker.map { $0.phase == .shown || $0.helps || $0.isNamed } ?? !(rig.chords!.answer.isEmpty && rig.chords!.help.isEmpty)
         let own = rig.given!, behind = own.moments.joined().contains { $0.place == nil }
         if judged.isCorrect != isRight || isRight != judged.mistakes.isEmpty { wrong("judged \(judged.isCorrect), \(judged.mistakes)") }
-        if !isRight, own.moments.joined().filter({ $0.isRight == false }).map(\.written.key) != [key] { wrong("the wrong notes: \(own)") }
+        if let tune = rig.tune {
+            let names = tune.places.indices.map { rig.asker!.name(at: $0) }
+            if names.indices.filter({ names[$0] == nil }) != (isRight ? [] : [place]) || Set(own.moments.joined().filter { $0.isRight == false }.compactMap { $0.place?.tick }) != (isRight ? [] : [place]) { wrong("the chords: \(names), \(own)") }
+        } else if !isRight, own.moments.joined().filter({ $0.isRight == false }).map(\.written.key) != [key] { wrong("the wrong notes: \(own)") }
         if behind != (!isRight && isTold) { wrong("the right answer behind it: \(behind)") }
         if !isRight, !isOne, way.contains("says wrong"), rig.verdict.said?.contains("Found 1 of 1.") != true { wrong(rig.verdict.said ?? "nothing said") }
         let isHeard = rig.player.performed.count + rig.player.played.count > sounds
-        let should = rig.ear.map { $0.phase == .shown && (!isRight || rig.settings.repeatCorrect) } ?? rig.asker.map { $0.phase == .shown && (!isRight || rig.settings[quiz: rig.subject].repeats) } ?? (!rig.chords!.answer.isEmpty && (!isRight || rig.settings.chordRepeat))
+        // What is new sounds once more with its name, where it was found by ear.
+        let should = rig.ear.map { $0.phase == .shown && (!isRight || (isNew ? !isOpenBook : rig.settings.repeatCorrect)) } ?? rig.asker.map { $0.phase == .shown && (!isRight || (isNew ? !isOpenBook && rig.subject != .theory : rig.settings[quiz: rig.subject].repeats)) } ?? (!rig.chords!.answer.isEmpty && (!isRight || rig.settings.chordRepeat))
         if isHeard != should { wrong("the answer sounds: \(isHeard)") }
         let isOver = rig.ear.map { $0.phase == .shown } ?? rig.asker.map { $0.phase == .shown } ?? !rig.chords!.answer.isEmpty
         if way.contains("message") {
@@ -466,7 +542,8 @@ let ways = ["right, says right", "wrong, says wrong", "right, says wrong", "wron
         }
     }
     print("goes on by itself after \(glances.map { String(format: "%.2f", $0) }.sorted().first ?? "-") s and more, \(glances.count) times")
-    print("trainings: \(count) answers, \(checks) checks, \(Int(Date.now.timeIntervalSince(started))) s")
+    expect(shownOnes > 20, "only \(shownOnes) questions were new")
+    print("trainings: \(count) answers, \(shownOnes) to what was new or stood there, \(checks) checks, \(Int(Date.now.timeIntervalSince(started))) s")
 }
 
 /// What two keys more or less do to an answer whose end nobody knows, and to a chord.
@@ -536,6 +613,11 @@ let ways = ["right, says right", "wrong, says wrong", "right, says wrong", "wron
     let two = new.right[0].prefix(2)
     two.forEach { new.key($0, true) }; wait(1); expect(new.chords?.help.isEmpty == true, "chord: help during a search")
     two.forEach { new.key($0, false) }; wait(1); expect(new.chords?.help.isEmpty == false && !new.verdict.isOpen, "chord: no help after a search")
+    // Its notes are played as they stand there: the verdict is asked for, and neither the chord nor the verdict counts.
+    let answers = new.trainer.score.answers, verdicts = OwnVerdict.tally(.chords).asked, standing = new.right[0]
+    standing.forEach { new.key($0, true) }; standing.forEach { new.key($0, false) }
+    expect(new.verdict.stage == .asked, "chord: no verdict on the notes that stand there"); new.verdict.act(.right)
+    expect(new.verdict.judged?.isCorrect == true && new.trainer.score.answers == answers && OwnVerdict.tally(.chords).asked == verdicts, "chord: the notes that stand there counted, \(new.trainer.score)")
     new.leave()
     UserDefaults.standard.register(defaults: ["checkUp": false])
 
@@ -557,6 +639,7 @@ let ways = ["right, says right", "wrong, says wrong", "right, says wrong", "wron
 
 MainActor.assumeIsolated {
     taking()
+    tunes()
     ends()
     trainings()
 }
