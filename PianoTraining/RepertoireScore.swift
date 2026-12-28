@@ -177,10 +177,9 @@ struct ScoreFinder: View {
                 Task { @MainActor in if let page = progress?.page, page <= place { progress = (place, numbers.count, share) } }
                 return !Task.isCancelled
             } page: { place in
-                own.page(at: numbers[place]).map { page in
-                    let box = page.bounds(for: .cropBox), scale = 2600 / max(box.width, box.height), size = CGSize(width: box.width * scale, height: box.height * scale)
-                    return PhotoReader.upright(page.thumbnail(of: size, for: .cropBox), most: 2600)
-                }
+                guard let page = own.page(at: numbers[place]) else { return nil }
+                let box = page.bounds(for: .cropBox), scale = 2600 / max(box.width, box.height), size = CGSize(width: box.width * scale, height: box.height * scale)
+                return await Drawer.shared.picture(page, size).map { PhotoReader.upright($0, most: 2600) }
             }
             guard !Task.isCancelled else { return }
             progress = nil
@@ -216,8 +215,14 @@ private struct Thumb: View {
     var body: some View {
         Group { if let picture { Image(uiImage: picture).resizable().scaledToFit() } else { Color.paper } }
             .aspectRatio(0.72, contentMode: .fit).background(Color.paper).clipShape(.rect(cornerRadius: 6))
-            .task { picture = page?.thumbnail(of: CGSize(width: 360, height: 500), for: .cropBox) }
+            .task { if let page { picture = await Drawer.shared.picture(page, CGSize(width: 360, height: 500)) } }
     }
+}
+
+/// Draws the pages of a file, one after the other, beside the main thread: a page of a scan takes up to a second. Those that nobody waits for any more are left out.
+private actor Drawer {
+    static let shared = Drawer()
+    func picture(_ page: PDFPage, _ size: CGSize) -> UIImage? { Task.isCancelled ? nil : page.thumbnail(of: size, for: .cropBox) }
 }
 
 /// A web page whose downloads come to the app.

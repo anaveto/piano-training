@@ -14,7 +14,7 @@ struct MostListedView: View {
         let list = mine.list, found = list.most(filter, centre: centre, without: filter.hidesOwn ? Set(mine.all.map(\.id)) : [])
         PaperList {
             Section {
-                Menued("Level", "How hard the pieces are to play. “About yours”: from a level below yours to a level above.", [PieceList.Most.own] + Array(0...11), $filter.level) { $0 == PieceList.Most.own ? centre == nil ? "All" : "About yours" : "\($0) to \($0 + 1)" }
+                Menued("Level", "How hard the pieces are to play. “About yours”: from a level below yours to a level above.", [PieceList.Most.own] + list.levels, $filter.level) { $0 == PieceList.Most.own ? centre == nil ? "All" : "About yours" : "\($0) to \($0 + 1)" }
                 Chosen("Period", nil, ListedPiece.Era.allCases.map(\.rawValue), $filter.eras, none: "All") { ListedPiece.Era(rawValue: $0)!.name }
                 Chosen("Kinds of pieces", nil, list.kinds, $filter.kinds, none: "All") { $0.prefix(1).uppercased() + $0.dropFirst() }
                 Toggle("Without the pieces on your list", "What you want to play, learn or can play already is left out.", isOn: $filter.hidesOwn)

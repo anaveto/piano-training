@@ -519,6 +519,11 @@ final class BookReader {
                     if worth > best + 0.001 { (best, hits) = (worth, [entry]) } else if abs(worth - best) <= 0.001, hits.last?.work != entry.work { hits.append(entry) }
                 }
             }
+            // "Blue in Green" is not "Blue and Green Day", nor "Sweet Georgia Bright" "Sweet Georgia Brown": two words in common are not enough where the rest says something of its own.
+            if numbers.isEmpty, best < 0.99 {
+                hits = hits.filter { hit in ([hit.work.t] + (hit.work.also ?? [])).contains { isSaid($0, in: String(title), asked, name) } }
+                guard !hits.isEmpty else { continue }
+            }
             // One piece may stand in the list under several names, but not many pieces under one: "Hungarian dance" is one of them.
             guard best >= 0.66, hits.count <= 3 || Self.kinds.isDisjoint(with: Self.all(text)) && Set(hits.compactMap { $0.numbers.first.map { "\($0.kind)\($0.group) \($0.low)" } }).count <= 1 else { continue }
             // "Bourrée" by Handel, "Tarantelle" by Heller: he wrote several, and the line does not say which.
@@ -534,6 +539,26 @@ final class BookReader {
         }
         return namesakes.isEmpty ? [] : sameTitle(text, namesakes.sorted())
     }
+
+    /// The line has this title, or a part of it in one piece ("Over the Rainbow"), in two languages or with something in brackets; or the two differ in words that say nothing.
+    private func isSaid(_ title: String, in line: String, _ asked: Set<Set<String>>, _ composer: Set<String>) -> Bool {
+        // With its small words: "in" is not "and".
+        func phrase(_ text: some StringProtocol) -> String { " " + Self.tokens(String(text)).map(\.text).filter { $0.contains { $0.isLetter || $0.isNumber } }.joined(separator: " ") + " " }
+        let own = phrase(title), parts = [phrase(line)] + line.split(whereSeparator: "/()[]".contains).map { phrase($0) }
+        /// More than "dance" or "in G".
+        func hasName(_ text: String) -> Bool { !Self.bareWords(text).filter { $0.count > 2 && Int($0) == nil }.isSubset(of: Self.bare) }
+        if parts.contains(where: { hasName($0) && own.contains($0) || hasName(own) && $0.contains(own) }) { return true }
+        let words = Self.bareWords(title).subtracting(composer)
+        return asked.contains { asked in
+            let rest = words.symmetricDifference(asked)
+            return words.intersection(asked).count > 2 || rest.allSatisfy { word in
+                word.count < 3 || Int(word) != nil || Self.roman(word) != nil || Self.bare.contains(word) || Self.some.contains(word) || Self.empty.contains(word)
+                    // "Les vents en courroux", with one letter less.
+                    || word.count > 5 && rest.contains { $0 != word && abs($0.count - word.count) < 2 && PieceList.slips(Array($0.utf8), Array(word.utf8), most: 1) <= 1 }
+            }
+        }
+    }
+    private static let empty: Set<String> = ["arrangement", "arranged", "arr", "book", "version", "easy", "opening", "main", "opus", "posth", "posthumous", "anhang", "anh", "appendix", "saint"]
 
     /// "Arabesque, op. 100 no. 2", "A giddy girl": without a composer a title counts where it fits the pieces of one alone.
     private func unnamed(_ text: String, _ numbers: [Number]) -> [ListedPiece] {
@@ -621,13 +646,15 @@ final class BookReader {
     private func isNamesake(_ text: String, _ place: Int) -> Bool {
         let given = PieceList.split(list.composers[place].given ?? ""), surname = Set(PieceList.split(list.composers[place].name).map(PieceList.sound))
         guard !given.isEmpty, let colon = text.firstRange(of: ": "), Set(given.filter { $0.count > 2 }).isDisjoint(with: PieceList.split(String(text[..<colon.lowerBound]))) else { return false }
-        let others = text[..<colon.lowerBound].split(whereSeparator: "&/,;+".contains).compactMap { one -> [Character]? in
+        let others = text[..<colon.lowerBound].split(whereSeparator: "&/,;+".contains).compactMap { one -> [String]? in
             // "attrib. Beethoven": a name begins with a capital.
             let words = one.split { !$0.isLetter && $0 != "ʹ" }.map { (word: PieceList.split(String($0)).first.map { Self.spelled[$0] ?? $0 } ?? "", isLarge: $0.first!.isUppercase) }
             guard let at = words.lastIndex(where: { surname.contains(PieceList.sound($0.word)) }) else { return nil }
-            return words[..<at].filter { $0.isLarge && $0.word.count > 2 && !surname.contains(PieceList.sound($0.word)) }.compactMap(\.word.first)
+            return words[..<at].filter { $0.isLarge && $0.word.count > 2 && !surname.contains(PieceList.sound($0.word)) }.map(\.word)
         }
-        return !others.isEmpty && others.allSatisfy { !$0.isEmpty && Set($0).isDisjoint(with: given.compactMap(\.first)) }
+        // "Miles" is neither Charles nor Milton; "Frederic" is Frédéric, and Peter Tchaikovsky Pyotr, as there is one whom everybody knows.
+        let isKnown = byComposer[place]?.count ?? 0 > 50
+        return !others.isEmpty && others.allSatisfy { names in !names.isEmpty && !names.contains { name in given.contains { own in own.first == name.first && (own.count < 3 || isKnown || PieceList.slips(Array(own.utf8), Array(name.utf8), most: 3) <= max(2, name.count / 3) || name.count < 4 && own.hasPrefix(name.prefix(2))) } } }
     }
     /// The list has some works under another of that surname, who arranged them: "Freddie Freeloader". Its whole title has to stand in the line.
     private func sameTitle(_ text: String, _ composers: [Int]) -> [ListedPiece] {
@@ -666,7 +693,7 @@ final class BookReader {
         }
         return nil
     }
-    private static let asWords: Set<String> = ["page", "march", "field", "bridge", "bull", "piece", "short", "song", "rose", "king", "english", "french", "russian", "traditional", "german", "book", "major", "minor", "etude", "dance", "waltz", "morning", "evening", "land", "winter", "summer", "young", "little", "big", "black", "white", "green", "brown", "wood", "stone", "bell", "bells", "fox", "wolf", "love", "day", "may", "moon", "star", "sea", "real", "classical", "piano", "grade", "level", "solo", "prelude", "variation", "sonata", "sonatina", "minuet", "mazurka", "nocturne", "scherzo", "ballad", "fugue", "rondo", "toccata", "polonaise", "contents", "page", "album", "volume", "music", "index", "compositions"]
+    private static let asWords: Set<String> = ["woo", "page", "march", "field", "bridge", "bull", "piece", "short", "song", "rose", "king", "english", "french", "russian", "traditional", "german", "book", "major", "minor", "etude", "dance", "waltz", "morning", "evening", "land", "winter", "summer", "young", "little", "big", "black", "white", "green", "brown", "wood", "stone", "bell", "bells", "fox", "wolf", "love", "day", "may", "moon", "star", "sea", "real", "classical", "piano", "grade", "level", "solo", "prelude", "variation", "sonata", "sonatina", "minuet", "mazurka", "nocturne", "scherzo", "ballad", "fugue", "rondo", "toccata", "polonaise", "contents", "page", "album", "volume", "music", "index", "compositions"]
 
     // MARK: Words
 
@@ -814,20 +841,20 @@ struct BookScan {
         /// What the barcode holds; nobody knows it.
         case unknown(String)
     }
-    /// The table has this number.
-    let isKnown: (String) -> Bool
+    /// The book that the table has under this number.
+    let known: (String) -> String?
     /// A barcode that is no book's number: since when it is seen, when last, and how often the print around it was read.
     private var code: (text: String, since: Date, last: Date, reads: Int, isTaken: Bool)?
     /// Shops' barcodes that stood beside the number of a book.
     private var beside: [String: String] = [:]
-    /// An ISBN in print without a barcode counts once it was read twice.
-    private var printed = ""
+    /// A number in print without a barcode counts once it was read twice; between two readings the print is tried on its side.
+    private var printed: (text: String, at: Date)?
 
-    init(_ isKnown: @escaping (String) -> Bool) { self.isKnown = isKnown }
+    init(_ known: @escaping (String) -> String?) { self.known = known }
 
     /// The barcodes of one picture.
     mutating func see(codes: [String], _ now: Date = .now) -> Found? {
-        if let number = codes.first(where: { BookNumber.read($0) != nil }) ?? codes.first(where: isKnown) ?? codes.compactMap({ beside[$0] }).first {
+        if let number = codes.first(where: { BookNumber.read($0) != nil }) ?? codes.first(where: { known($0) != nil }) ?? codes.compactMap({ beside[$0] }).first {
             for other in codes where other != number { beside[other] = number }
             return found(number, now)
         }
@@ -839,24 +866,25 @@ struct BookScan {
     /// The print of one picture, line by line.
     mutating func see(print lines: [String], _ now: Date = .now) -> Found? {
         let isBeside = code.map { now.timeIntervalSince($0.last) < 1.5 } ?? false, numbers = Set(lines.flatMap(Self.numbers))
-        if numbers.count == 1, let number = numbers.first {
-            if isBeside || printed == number { return found(number, now) }
-            printed = number
-            return nil
-        }
-        printed = ""
+        if numbers.count == 1, let number = numbers.first { return isBeside || isAgain(number, now) ? found(number, now) : nil }
+        // The publisher's own number, as a line by itself: "817391", "KPSZ-0503-R100" are one book. Several books stand there in an advertisement.
+        let own = lines.filter { $0.filter(\.isNumber).count > 3 && known($0) != nil }, books = Set(own.compactMap(known))
+        if numbers.isEmpty, books.count == 1, let number = own.first, isBeside || isAgain(books.first!, now) { return found(number, now) }
         guard isBeside, !code!.isTaken else { return nil }
-        if let number = lines.first(where: { $0.filter(\.isNumber).count > 3 && isKnown($0) }) { return found(number, now) }
         code!.reads += 1
         guard code!.reads > 3, now.timeIntervalSince(code!.since) > 1.5 else { return nil }
         code!.isTaken = true
         return .unknown(code!.text)
     }
+    private mutating func isAgain(_ number: String, _ now: Date) -> Bool {
+        defer { printed = (number, now) }
+        return printed.map { $0.text == number && now.timeIntervalSince($0.at) < 4 } ?? false
+    }
     /// The number beside the barcode is being looked for.
     var isReading: Bool { code.map { !$0.isTaken } ?? false }
 
     private mutating func found(_ number: String, _ now: Date) -> Found {
-        defer { (code, printed) = (nil, "") }
+        defer { (code, printed) = (nil, nil) }
         guard let code, now.timeIntervalSince(code.last) < 1.5 else { return .book(number, instead: nil) }
         beside[code.text] = number
         return .book(number, instead: code.isTaken ? code.text : nil)
@@ -865,6 +893,8 @@ struct BookScan {
     /// ISBN and ISMN in a line of print: "ISBN 0-7390-2212-1", "M-2018-0185-8", "979-0-2018-0185-8".
     static func numbers(_ line: String) -> [String] {
         let line = line.uppercased().replacingOccurrences(of: "[–—‐]", with: "-", options: .regularExpression)
+        // The digits below the bars: "9 780739 022122", with the price behind them or not.
+        if let digits = Catalogues.matches("^\\s*(9\\s*7[89][0-9 >]{10,16}?)(?:\\s+[0-9]{2}|\\s+[0-9]{5})?\\s*>?\\s*$", line).first, let number = BookNumber.read(digits[1]) { return [number] }
         return Catalogues.matches("(?:IS[BM]N[-: ]*(?:1[03])?[-: ]*)((?:97[89][- ]?)?[0-9M][0-9OIL -]{7,14}[0-9X])(?![0-9])|(?<![0-9])(97[89][- ]?[0-9][0-9 -]{8,12}[0-9])(?![0-9])|(?<![A-Z0-9])(M[- ]?[0-9][0-9 -]{7,10}[0-9])(?![0-9])", line).compactMap { hit in
             // In print, O and 0 look alike.
             BookNumber.read((hit[1] + hit[2] + hit[3]).replacingOccurrences(of: "O", with: "0").replacingOccurrences(of: "[IL]", with: "1", options: .regularExpression))

@@ -138,6 +138,9 @@ extension PieceList {
         var eras: Set<Int> = [], kinds: Set<String> = [], hidesOwn = false
     }
 
+    /// The levels at which the list has pieces.
+    var levels: [Int] { Set(works.compactMap { $0.play.map { Int($0) } }).sorted() }
+
     /// The pieces that the most lists name, the most often named first. A set as a whole is no piece to learn.
     func most(_ filter: Most, centre: Double?, without own: Set<String>) -> [ListedPiece] {
         // A piece at the edge belongs to the level that begins there.
