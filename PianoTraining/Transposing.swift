@@ -12,9 +12,9 @@ struct Transposing: Codable, Equatable {
              "all": "Music of all kinds"][rawValue]!
         }
         var details: String {
-            ["five": "Each finger has its key, and the hand goes to another place as a whole.", "line": "A tune for one hand.", "chords": "The left hand has the chords on I, ii, IV and V under the tune, all written out.", "lines": "One note at a time in each hand.", "tunes": "A tune with chords that are written out.",
-             "leads": "A tune with chord symbols over it: the symbols are moved in the head as well.", "hymns": "Four voices.", "songs": "What the piano has under a singer, for a voice that wants it higher or lower.",
-             "parts": "For clarinet, trumpet, horn or saxophone. It sounds lower than it is written, and is played as it sounds.", "all": "Every style, both hands."][rawValue]!
+            ["five": "Each finger has its key, and your hand moves to another place as a whole.", "line": "A tune for one hand.", "chords": "The left hand has the chords on I, ii, IV and V under the tune, all written out.", "lines": "One note at a time in each hand.", "tunes": "A tune with chords that are written out.",
+             "leads": "A tune with chord symbols above it. You move the symbols to the other key in your head, too.", "hymns": "Four voices.", "songs": "What the piano plays under a singer, for a voice that wants it higher or lower.",
+             "parts": "For clarinet, trumpet, horn or saxophone. It sounds lower than it is written, and you play it as it sounds.", "all": "Every style, both hands."][rawValue]!
         }
     }
     enum Way: String, Codable, CaseIterable { case both = "Both", up = "Up", down = "Down" }
