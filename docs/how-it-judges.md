@@ -78,6 +78,18 @@ In Notes and chords by ear, Playing by ear, Chord notation and Keys, intervals, 
 
 A whole tune by ear counts as right when it can be recognised and no part of it is missing. A changed note, another rhythm, another tempo or another way to play the chords is no mistake.
 
+## Performing
+
+A take is compared with the page as a whole after it is over. There is no beat. What is said of it comes in this order:
+
+1. **Whether the end was reached.**
+2. **Stops:** more than 2 seconds longer than the music asks for. At a fermata, a rest and the end of a section it is 5 seconds.
+3. **What came after a slip:** on with the next note, farther on, or back. From three chords on that come again or are left out it counts as going back or leaving out. A repeat may be played or not.
+4. **How many of the notes came.** 90 of 100 are good.
+5. **Whether the tempo held.** Playing slower is no mistake.
+
+The app says it in words, without a grade, and it changes nothing in the other trainings. How well this works was measured with made-up playings of real pieces (`tools/check-perform.swift`).
+
 ## What is not judged
 
 In Improvisation the app says how many notes fit the chords, and gives no marks for taste.

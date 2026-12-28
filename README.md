@@ -2,7 +2,7 @@
 
 Piano Training is an iPad app for people who learn or play the piano. The iPad is connected to a digital piano. The app shows or plays something, you play it on the piano, and the app shows which notes were right and what was wrong with the others.
 
-Its eleven trainings cover reading music, rhythm, playing by ear, chords and harmony, technique, improvisation, and difficult bars of your own pieces. The Repertoire page helps you find, learn and print pieces. Beginners can start with the names of the keys.
+Its twelve trainings cover reading music, rhythm, playing by ear, chords and harmony, technique, improvisation, difficult bars of your own pieces, and performing. The Repertoire page helps you find, learn and print pieces. Beginners can start with the names of the keys.
 
 ![The home page: a large button "Automatic practice", below it the eleven trainings and Repertoire on six cards, Reading, Listening, Theory, Technique, Making music and Pieces, and at the bottom the practice time of today and of the past seven days](docs/pictures/home.png)
 
@@ -45,6 +45,7 @@ This page describes version 35 (December 2026). The practice times and results i
 **Pieces**
 
 - **Learn a piece.** Your own music, from a MusicXML file, from notes that you enter, or from a photo ([one more step](#build)). The app leads you through a piece step by step, and the bars that go wrong become exercises.
+- **Performing.** A piece once, from beginning to end, as before listeners: cold, first thing in the day, then by heart, then several in a row, up to a recital.
 
 | ![Sight reading: a line of music with green and yellow notes and small signs beside the yellow ones, the next lines below, and at the bottom the result, 93% right](docs/pictures/sight-reading.png) | ![Scales and exercises: a scale in G major with green and yellow notes and small arrows, the next scales below, and at the bottom the result, 77% right, with what was uneven](docs/pictures/technique.png) |
 | --- | --- |
@@ -123,6 +124,7 @@ In this repository or in the app that it builds:
 
 - Piano: [Salamander Grand Piano V3](https://archive.org/details/SalamanderGrandPianoV3) by Alexander Holm, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/); one velocity layer, cut and levelled.
 - Metronome (`Tick.wav`, `Tock.wav`, `Between.wav`): cut from [Sound Classic Metronome 96](https://commons.wikimedia.org/wiki/File:Sound_Classic_Metronome_96.ogg) by Olga Ernst, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/); the three files are under the same license.
+- Applause and coughs (`Applause.m4a`, `Cough1.m4a`, `Cough2.m4a`): cut from recordings by [Amada44](https://commons.wikimedia.org/wiki/File:Sound_Effects_-_Applause_after_a_concert.ogg) (CC0), [stilgar](https://commons.wikimedia.org/wiki/File:Man_coughing.ogg) (public domain) and [Ashe Kirk](https://commons.wikimedia.org/wiki/File:Woman_coughing_three_times.wav) (CC0).
 - Sheet music: [Verovio](https://github.com/rism-digital/verovio) by RISM Digital Center, LGPL-3.0. The app links it as a static library; with this repository and `tools/verovio/make.sh` you can build the app with another version of it.
 - Photo reader: uses homr (https://github.com/liebharc/homr), licensed under AGPL-3.0, through its Rust port [homr-rs](https://github.com/pzfreo/homr-rs), AGPL-3.0; its models are under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). `tools/photo-reader` is under AGPL-3.0 too.
 - Music font: Bravura by Steinberg, SIL Open Font License (`PianoTraining/Bravura-OFL.txt`).

@@ -265,7 +265,9 @@ extension Sheet {
     private static let known: Set = ["staccato", "staccatissimo", "accent", "strong-accent", "tenuto", "trill-mark", "mordent", "inverted-mordent", "turn", "inverted-turn", "arpeggiate", "fermata"]
 
     /// A file as it is, or packed (.mxl).
-    init(file data: Data) throws {
+    init(file data: Data) throws { try self.init(Self.root(file: data)) }
+
+    static func root(file data: Data) throws -> Node {
         var text = data
         if data.prefix(2) == Data("PK".utf8) {
             let files = try Zip.files(data)
@@ -274,7 +276,7 @@ extension Sheet {
             text = try file()
         }
         guard let root = Node.read(text) else { throw Unfit("not a MusicXML file") }
-        try self.init(root)
+        return root
     }
 
     init(_ root: Node) throws {

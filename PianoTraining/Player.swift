@@ -212,6 +212,20 @@ final class Player {
         return now + begin + late
     }
 
+    /// A sound of a hall (tools/make-hall.py), always from the iPad. `level`: 1 for as loud as it was recorded.
+    func play(sound name: String, _ level: Float) throws {
+        log.debug("sound of the hall: \(name, privacy: .public)")
+        #if !targetEnvironment(simulator)
+        let file = try AVAudioFile(forReading: Bundle.main.url(forResource: name, withExtension: "m4a")!), buffer = AVAudioPCMBuffer(pcmFormat: file.processingFormat, frameCapacity: AVAudioFrameCount(file.length))!
+        try file.read(into: buffer)
+        for frame in 0..<Int(buffer.frameLength) { buffer.floatChannelData![0][frame] *= level }
+        try startEngine()
+        node.stop()
+        node.scheduleBuffer(buffer)
+        node.play()
+        #endif
+    }
+
     func stop() {
         endSent()
         striking?.cancel()

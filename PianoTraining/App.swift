@@ -11,6 +11,7 @@ struct PianoTrainingApp: App {
         Watch.shared.begin()
         let midi = Midi()
         midi.pedal = Settings.load().pedal
+        midi.onStruck = { Takes.shared.struck() }
         _midi = State(initialValue: midi)
         _player = State(initialValue: Player(midi))
         // White otherwise, or almost.
@@ -46,13 +47,18 @@ struct Courses {
     let solo = Course(.solo, .load())
     let rhythm = Course(.rhythm, .load())
     let passages = Course(.passages, .load())
+    let performing = {
+        let course = Course(.performing, .load())
+        course.isThere = { Takes.shared.isThere($0, $1) }
+        return course
+    }()
 
-    subscript(_ subject: Subject) -> Course { switch subject { case .notes: notes; case .byEar: byEar; case .chords: chords; case .harmony: harmony; case .leads: leads; case .theory: theory; case .keys: keys; case .rhythm: rhythm; case .technique: technique; case .passages: passages; case .solo: solo } }
+    subscript(_ subject: Subject) -> Course { switch subject { case .notes: notes; case .byEar: byEar; case .chords: chords; case .harmony: harmony; case .leads: leads; case .theory: theory; case .keys: keys; case .rhythm: rhythm; case .technique: technique; case .passages: passages; case .solo: solo; case .performing: performing } }
 
     /// Those whose selection holds nothing that could be played: they would show an empty page.
     func empty(_ settings: Settings) -> [Subject] {
         Subject.there.filter { subject in
-            guard subject != .passages, !settings.practiceWithout.contains(subject.rawValue) else { return false }
+            guard ![.passages, .performing].contains(subject), !settings.practiceWithout.contains(subject.rawValue) else { return false }
             return subject == .keys && settings.reading.isEmpty || self[subject].isEmpty
         }
     }
@@ -63,6 +69,7 @@ struct Courses {
         if LeadBook.isThere { all[.leads] = leads }
         if Bank.isThere || !Library.shared.extracts.isEmpty { all[.keys] = keys }
         if !passages.path.isEmpty { all[.passages] = passages }
+        if !performing.path.isEmpty { all[.performing] = performing }
         let empty = empty(settings)
         return all.filter { !settings.practiceWithout.contains($0.key.rawValue) && !empty.contains($0.key) }
     }
@@ -87,6 +94,7 @@ struct HomeView: View {
                 ScrollView {
                     VStack(spacing: isLow ? 14 : 20) {
                         if midi.connected == nil { state }
+                        ColdStart(courses: courses, settings: settings)
                         practice
                         notices
                         CategoryCards(courses: courses, settings: settings, width: width - 48)

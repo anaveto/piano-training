@@ -1,6 +1,6 @@
 # The trainings in detail
 
-[README](../README.md) names the eleven trainings in short. This page says what each of them holds.
+[README](../README.md) names the twelve trainings in short. This page says what each of them holds.
 
 - Every training has an automatic mode, in which the app chooses what comes next and how hard it is, and the choice by hand: with "Automatic" off, everything on the training's first page can be set.
 - The info button on a first page says what the training is good for. The info button of an exercise says what is asked.
@@ -157,6 +157,22 @@ The player's own music.
 - **Step by step:** the app leads through learning a piece, from the first reading to playing the whole freely; see [Repertoire](repertoire.md#step-by-step). Every piece can be [printed](repertoire.md#printing).
 - **Bars as an exercise:** chosen bars become an exercise in all 15 keys, slow at first and faster with each good round. Once they are known in their own key, they also come by heart: more of the notes are hidden each time, until all are.
 - **Theme in both hands:** the theme of a passage can become an exercise for both hands, one or two octaves apart.
+
+### Performing
+
+A piece once, from beginning to end, as before listeners.
+
+- **Cold start:** the home page names the piece in work until the first key of the day. One tap opens it, and the first key begins the only take: no count-in, metronome, colors, cursor or percentages, and the pedals only sound. Another piece, only a part of it, or playing by heart can be chosen before that.
+- **Afterwards:** one line, such as "To the end. One stop in bar 23, 3 seconds, then on.", the recording, and the bars of the slip, to be practised at once or put into Automatic practice. A later take on the same day is offered. The page of the piece shows the takes over the days, the cold ones and the later ones.
+- **Eight steps,** each opened by the one before it, or taken by hand at any time:
+  1. One take: a short piece of 8 to 16 bars, well below the level that is read.
+  2. Cold: the piece in work, first thing that day.
+  3. Going on: the page goes dark for five seconds, or somebody coughs.
+  4. Starting anywhere: the app names four of about six places in the piece, such as a double bar, another key or a phrase. The places can be changed.
+  5. By heart, cold: a finished piece before it is practised that day, on three days. The one that Repertoire asks for comes first; its pauses grow.
+  6. Several in a row: two pieces, later four or more, with the pauses.
+  7. Listeners: the same programme with the applause and the coughs of a hall, then for a camera, then for one person.
+  8. A recital: 15 minutes or more by heart, for people.
 
 ## Dynamics
 

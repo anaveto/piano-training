@@ -33,7 +33,7 @@ struct SkillsPage: View {
     @State private var open: Set<Subject> = []
     @State private var placing = 0
 
-    private let subjects = Subject.there.filter { $0 != .passages }
+    private let subjects = Subject.there.filter { ![.passages, .performing].contains($0) }
 
     var body: some View {
         let report = SkillMap.shared.report, notices = SkillMap.shared.notices(statistics, Set(courses.all(Settings.load()).keys))

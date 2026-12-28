@@ -160,6 +160,7 @@ struct CategoryPage: View {
         case .training(.technique): TechniqueView(player, statistics, courses.technique)
         case .training(.passages): PiecesView(player, statistics, courses.passages)
         case .training(.solo): SoloView(player, statistics, courses.solo)
+        case .training(.performing): PerformView(player, statistics, courses)
         case .repertoire: RepertoireView(player: player, statistics: statistics, courses: courses)
         }
     }
