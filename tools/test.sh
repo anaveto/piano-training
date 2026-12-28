@@ -30,9 +30,12 @@ run() {
   local test="$1" sim film fifo="$out/$1.fifo"
   sim="$(xcrun simctl list devices available | grep -F "    $2 (" | sed -nE '1s/.*\(([0-9A-F-]{36})\).*/\1/p')"
   rm -rf "$out/$test.xcresult" "$fifo" "$out/$test.log" "$out/$test.steps"; mkfifo "$fifo"
-  xcrun simctl shutdown "$sim" 2>/dev/null   # a run that was broken off leaves its keyboard there
-  xcrun simctl boot "$sim" --disabledJob=com.apple.telephonyutilities.callservicesd \
-    --disabledJob=com.apple.audio.systemsoundserver-simd 2>/dev/null
+  # With KEEP set the simulator of the run before goes on: a start costs the Mac more than the test.
+  if [[ -z "${KEEP:-}" ]] || ! xcrun simctl list devices | grep -F "$sim" | grep -F Booted > /dev/null; then
+    xcrun simctl shutdown "$sim" 2>/dev/null   # a run that was broken off leaves its keyboard there
+    xcrun simctl boot "$sim" --disabledJob=com.apple.telephonyutilities.callservicesd \
+      --disabledJob=com.apple.audio.systemsoundserver-simd 2>/dev/null
+  fi
   xcrun simctl bootstatus "$sim" >/dev/null
   xcrun simctl ui "$sim" appearance dark   # as the user's iPad; the app stays light
   xcrun simctl uninstall "$sim" "$bundle"
@@ -168,7 +171,7 @@ PY
   done
   print quit >&3; exec 3>&-; kill $stream 2>/dev/null
   grep -E "error:|Test Case.*(passed|failed)" "$out/$test.log"
-  xcrun simctl shutdown "$sim"
+  [[ -n "${KEEP:-}" ]] || xcrun simctl shutdown "$sim"
 }
 sims=("iPad (10th generation)" "iPad Air 11-inch (M2)")
 for test in ${@:2}; do run "$test" "${sims[1]}" & shift sims; done
