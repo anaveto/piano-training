@@ -98,7 +98,7 @@ enum PhotoReader {
             guard let image = picture.cgImage else { return (picture, false) }
             let (turns, look) = ScanTurn.needed(image)
             note.say("page \(page): \(image.width) x \(image.height), turned by \(turns) quarters, \(look); kept as \(kept)")
-            return (turns == 0 ? picture : ScanTurn.turned(image, turns).map { UIImage(cgImage: $0) } ?? picture, look.isPale && look.clefs > 0)
+            return (turns == 0 ? picture : ScanTurn.turned(image, turns).map { UIImage(cgImage: $0) } ?? picture, look.isBlurred)
         }.value
     }
 
