@@ -244,7 +244,7 @@ func expect(_ name: String, _ ok: Bool) { print(ok ? "ok  " : "BAD ", name); if 
     let again = days[0].first { Drill($0.group)!.family != .leaps }!
     drills.focus(on: Drill(again.group)!.family.rawValue)
     // Until the walls are passed, then in each key on so many days at the tempo that is wanted; a few keys come on a day.
-    let round = (15 + settings.technique.keysADay - 1) / settings.technique.keysADay, times = (settings.goalDays - 1) * round + 1
+    let round = settings.technique.keysADay == KeysADay.asItGoes ? 1 : (15 + settings.technique.keysADay - 1) / settings.technique.keysADay, times = (settings.goalDays - 1) * round + 1
     var daily: [String?] = [], atGoal: [Int] = []
     for _ in 0..<60 where Speeds.shared.records[again.id]?.isDone != true { day += 1; daily.append(climb({ own, _ in own.goal + 9 })?.id); atGoal.append(Speeds.shared.records[again.id]?.atGoal ?? 0) }
     expect("in one group: this one again every day, and done when each key was clean at its tempo on \(settings.goalDays) days: \(atGoal)",
@@ -289,6 +289,44 @@ func expect(_ name: String, _ ok: Bool) { print(ok ? "ok  " : "BAD ", name); if 
         expect("\(some) of the 15 keys a day: \(came.prefix(4)) …, done after \(came.count) days", came[0].count == some && came[1] == [came[0][0]] && Set(round.flatMap { $0 }).count == 15
             && came.allSatisfy { $0.count <= some } && limits.allSatisfy { $0 } && Speeds.shared.records[first!]!.isDone)
         (Speeds.shared, Shades.shared, day) = kept
+    }
+    // As it goes, over the days: an exercise of a scale's shape, for one who cannot play it at the first tempo in C, then can; for one who can at once; and for one whom the fifth key stops.
+    for (name, able) in [("not at 60 in C for 12 days", { _, day in day < 12 ? 50 : 900 }), ("all keys at once", { _, _ in 900 }), ("the fifth key fails for two days", { place, day in place == 4 && day < 2 ? 50 : 900 })] as [(String, (Int, Int) -> Double)] {
+        let kept = (Speeds.shared, Shades.shared, day), first = 500
+        (Speeds.shared, Shades.shared, day) = (Speeds(isKept: false), Shades(isKept: false), first)
+        Speeds.shared.today = { day }; Shades.shared.today = { day }
+        let own = course(.technique)
+        own.reach("major:run", 300); own.focus(on: Drill.Family.scales.rawValue)
+        var came: [[Int]] = [], starts: [Int] = [], figures: [Int] = [], keys: [Int] = []
+        while came.count < 18 {
+            guard case .climb(let exercise, var climb)? = own.nextTurn(push), came.isEmpty || exercise.variation == nil else { break }
+            keys = exercise.keys
+            let figure = own.drill(exercise, climb).figure
+            if climb.opens != nil { starts.append(climb.tempo); figures.append(figure) }
+            var heard: [Int] = []
+            while !climb.isOver {
+                let key = climb.key, tempo = climb.tempo, isClean = Double(tempo) / Double(figure) <= able(keys.firstIndex(of: key)!, day - first)
+                if !heard.contains(key) { heard.append(key) }
+                _ = climb.count(isClean ? .clean : .mistake, push); _ = Speeds.shared.keep(climb, of: exercise.id, clean: isClean ? (key, tempo) : nil)
+            }
+            came.append(heard); own.climbed(exercise, climb); day += 1
+        }
+        let sizes = came.map(\.count), isRight = switch name {
+        case "all keys at once": came[0] == keys && sizes.allSatisfy { $0 == 15 }
+        case "the fifth key fails for two days": came[0] == Array(keys.prefix(5)) && came[1] == [keys[4]] && came[2] == [keys[4]] && came[3] == Array(keys.dropFirst(5)) && Set(came[4]) == Set(keys)
+        default: came.prefix(13).allSatisfy { $0 == [keys[0]] } && came[13] == Array(keys.dropFirst()) && Set(came[14]) == Set(keys)
+        }
+        expect("as it goes, \(name): \(sizes) keys from day to day, each new one from \(Set(starts).sorted()) in \(Set(figures).sorted()) notes to a beat", isRight && Set(starts).count == 1 && Set(figures).count == 1 && starts[0] == push.firstTempo * figures[0])
+        (Speeds.shared, Shades.shared, day) = kept
+    }
+    // Settings that an earlier version saved: all keys and three new ones were not chosen by anybody; another number was.
+    for (keys, new, wanted) in [(15, 3, [0, 0]), (3, 1, [3, 1]), (14, 15, [14, 15])] {
+        var old = try! JSONSerialization.jsonObject(with: JSONEncoder().encode(Settings())) as! [String: Any], technique = old["technique"] as! [String: Any], playing = old["playing"] as! [String: Any]
+        (technique["keysADay"], playing["newKeys"]) = (keys, new); (old["technique"], old["playing"], old["leftButton"]) = (technique, playing, nil)
+        let before = try! Settings(saved: JSONSerialization.data(withJSONObject: old))
+        old["leftButton"] = 66
+        let after = try! Settings(saved: JSONSerialization.data(withJSONObject: old))
+        expect("saved with \(keys) keys and \(new) new ones a day: \(KeysADay.name(before.technique.keysADay)), \(KeysADay.name(before.playing.newKeys)); by this version it stays", [before.technique.keysADay, before.playing.newKeys] == wanted && [after.technique.keysADay, after.playing.newKeys] == [keys, new])
     }
     // Each leap weighs as much as it is frequent in music: whoever has those up to an octave is strong, the widest hardly count.
     for (name, reaches, wanted) in [("up to an octave", 1...12, 0.8...0.9), ("two octaves", 13...24, 0.08...0.16), ("three and four octaves", 25...48, 0.001...0.01)] {

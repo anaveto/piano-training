@@ -1019,10 +1019,11 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
         tell("\(subject.rawValue), never clean", never, never.tempos.count > 5 && zip(never.tempos, never.tempos.dropFirst()).allSatisfy { $1 <= $0 } && (subject == .harmony ? never.tempos.last! == 20 : never.climbs.last! == Climb.slowest))
     }
 
-    // One key and all fifteen: one practice round, and each key has its own two tries, until three keys have failed and fewer were clean. Then nothing comes at 60 any more.
+    // One key and all fifteen: one practice round, and each key has its own two tries. All keys a day: until three keys have failed and fewer were clean. As it goes: until the first one
+    // failed, of the others only what stood on the page. Then nothing comes at 60 any more.
     if part.isEmpty || part == "keys" {
-        for keys in [1, 2, 3, 12, 15] { for every in keys < 4 ? [1] : [1, 4] {
-            var settings = first; (settings.technique.keys, settings.technique.materials, settings.technique.forms, settings.technique.chosen) = (Set((0..<keys).map { MusicKey(rawValue: $0) }), ["major"], [.run], true)
+        for keys in [1, 2, 3, 12, 15] { for every in keys < 4 ? [1] : [1, 4] { for way in [KeysADay.all, KeysADay.asItGoes] {
+            var settings = first; settings.technique.keysADay = way; (settings.technique.keys, settings.technique.materials, settings.technique.forms, settings.technique.chosen) = (Set((0..<keys).map { MusicKey(rawValue: $0) }), ["major"], [.run], true)
             fresh(false)
             let run = First(.technique, settings, home()), reader = run.reader
             (run.every, run.misses) = (every, 2)
@@ -1030,11 +1031,12 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
             run.go { reader.phase == .stopped || reader.answered > 0 && reader.turns[1].map { reader.runs[$0.run].climb.isOver } == true || reader.answered > 200 }
             run.look(first.technique.practice, settings)
             let graded = reader.passages.indices.filter { $0 < reader.answered && !reader.passages[$0].isBefore }, own = Dictionary(grouping: graded) { reader.passages[$0].piece.key }, count = reader.passages.prefix(reader.answered).filter(\.isPractice).count
-            let at = graded.filter { beats(reader.passages[$0]) == 60 }, failed = own.values.filter { $0.count > 1 && at.contains($0[1]) && run.misses($0[1]) }.map { $0[1] }.sorted(), wanted = every > 1 ? keys / every : min(3, keys)
-            let isRight = failed.count == wanted && (every > 1 ? at.count == keys + wanted : !at.contains { $0 > failed.last ?? 0 })
-            expect("\(keys) keys, \(every > 1 ? "every fourth one" : "each") missed twice: \(count) practice round, \(own.count) keys in \(graded.count) rounds, \(at.count) of them at 60, where \(failed.count) failed, the last one in round \((failed.last ?? 0) + 1 - count), then \(graded.first { $0 > at.last ?? 0 }.map { beats(reader.passages[$0]) } ?? 0)\(run.odd.isEmpty ? "" : "; \(run.odd.prefix(3))")", count == 1 && own.count == keys && isRight && run.odd.isEmpty)
+            let at = graded.filter { beats(reader.passages[$0]) == 60 }, failed = own.values.filter { $0.count > 1 && at.contains($0[1]) && run.misses($0[1]) }.map { $0[1] }.sorted(), opens = way == KeysADay.asItGoes && keys > 1, wanted = opens ? 1 : every > 1 ? keys / every : min(3, keys)
+            let isRight = failed.count == wanted && (opens ? every > 1 ? (4...3 + settings.autoAhead).contains(own.count) : own.count == 1 && at.count == 2
+                                                         : every > 1 ? at.count == keys + wanted : !at.contains { $0 > failed.last ?? 0 })
+            expect("\(keys) keys, \(KeysADay.name(way)), \(every > 1 ? "every fourth one" : "each") missed twice: \(count) practice round, \(own.count) keys in \(graded.count) rounds, \(at.count) of them at 60, where \(failed.count) failed, the last one in round \((failed.last ?? 0) + 1 - count), then \(graded.first { $0 > at.last ?? 0 }.map { beats(reader.passages[$0]) } ?? 0)\(run.odd.isEmpty ? "" : "; \(run.odd.prefix(3))")", count == 1 && (opens || own.count == keys) && isRight && run.odd.isEmpty)
             reader.stop()
-        } }
+        } } }
     }
 
     // Each kind of rhythm: its beat is that of the metronome, a dotted quarter in 6/8.

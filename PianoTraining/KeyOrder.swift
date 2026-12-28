@@ -5,7 +5,7 @@ import Foundation
 extension MusicKey {
     static let uses: [Double] = [1.5, 14.4, 35.8, 59.4, 97.2, 93.5, 135.9, 208.2, 147.3, 112.3, 68.5, 59.3, 21.7, 9.1, 2.8,
                                  1.5, 14.1, 27.0, 44.6, 71.8, 77.5, 93.2, 152.0, 86.6, 53.3, 40.1, 38.3, 13.9, 5.3, 1.8]
-    private static let places: [Double] = uses.indices.map { own in Double(uses.indices.filter { uses[$0] > uses[own] || uses[$0] == uses[own] && $0 < own }.count) / 4 }
-    /// Its place among all 30 keys, major and minor together, the most frequent first, on the measure of signs: 0 for the first one, 7.25 for the last.
+    private static let places: [Double] = uses.indices.map { own in Double(uses.indices.filter { uses[$0] > uses[own] || uses[$0] == uses[own] && $0 < own }.count) * 7 / 29 }
+    /// Its place among all 30 keys, major and minor together, the most frequent first, on the measure of signs: 0 for the first one, 7 for the last.
     var place: Double { Self.places[rawValue] }
 }

@@ -1,13 +1,5 @@
 import Foundation
 
-/// In how many of its keys an exercise, or a passage, comes on one day.
-enum KeysADay {
-    /// One at first, and the next one as soon as it goes there at the first tempo; all of them once each does.
-    static let asItGoes = 0
-    static let all = 15
-    static func name(_ count: Int) -> String { count == asItGoes ? "as it goes" : count == all ? "all" : "\(count)" }
-}
-
 /// The automatic mode of Technique and Pieces: one exercise at a time goes through its keys (Push.swift), once a day, until it is clean in all of them at the
 /// tempo that is wanted.
 extension Course {

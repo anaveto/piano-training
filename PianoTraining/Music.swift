@@ -85,6 +85,14 @@ struct Reading: Codable, Equatable {
     var hasBook: Bool { takes(Self.book) && kinds.isEmpty && metres.isEmpty && marks.isEmpty }
 }
 
+/// In how many of its keys an exercise, or a passage, comes on one day.
+enum KeysADay {
+    /// One at first, and the next one as soon as it goes there at the first tempo; all of them once each does.
+    static let asItGoes = 0
+    static let all = 15
+    static func name(_ count: Int) -> String { count == asItGoes ? "as it goes" : count == all ? "all" : "\(count)" }
+}
+
 /// The first time with an exercise it is only read: with the metronome, or the music waits for the notes. That round is not graded.
 enum PracticeRound: String, Codable, CaseIterable { case off = "Off", beat = "With the metronome", free = "In free tempo" }
 

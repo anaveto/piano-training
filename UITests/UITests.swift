@@ -4284,6 +4284,32 @@ final class UITests: XCTestCase {
         XCTAssertGreaterThan(accuracy(), 97)
     }
 
+    /// Whoever cannot play a new exercise in C gets no other key: nothing is played, and only C stands on the page.
+    func testOneKeyFirst() {
+        app.terminate()
+        app.launchArguments = ["-checkUp", "NO", "-settings", "<" + Data(#"{"technique":{"practice":"Off"}}"#.utf8).map { String(format: "%02x", $0) }.joined() + ">"]
+        app.launch()
+        for name in ["silent", "add A"] { step(name) }
+        see("Connected")
+        app.buttons["Scales and exercises"].tap()
+        XCTAssertTrue(app.switches["Automatic"].waitForExistence(timeout: 5))
+        app.buttons["Settings"].tap()
+        XCTAssertTrue(app.buttons["Done"].waitForExistence(timeout: 5))
+        let keys = stepper("as it goes, Keys a day")
+        for _ in 0..<16 where !keys.isHittable { app.swipeUp(velocity: 500) }
+        XCTAssertTrue(keys.exists)
+        shot("settings")
+        app.buttons["Done"].tap()
+        step("pedal")
+        var seen: Set<String> = []
+        for part in 0..<8 {
+            seen.formUnion(app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'quarter notes a minute'")).allElementsBoundByIndex.map { $0.label.components(separatedBy: "\n")[0] })
+            if part % 3 == 0 { shot("part \(part)") }
+            sleep(10)
+        }
+        XCTAssertEqual(seen, ["C major, five fingers in one place"])
+    }
+
     /// A new exercise: a practice round that is not graded, then the first tempo. The settings of it stand on the page of each training; the first tempo is that of all.
     func testPracticeRound() {
         let sign = "Practice round: this one is not graded"
