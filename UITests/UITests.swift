@@ -1301,7 +1301,10 @@ final class UITests: XCTestCase {
         shot("home")
         app.buttons["Technique"].tap()
         manual()
-        for name in ["Harmonic minor", "Dorian", "Major triad"] { app.buttons[name].firstMatch.tap() }
+        for name in ["Harmonic minor", "Dorian", "Major triad"] {
+            for _ in 0..<4 where !app.buttons[name].firstMatch.isHittable { app.swipeUp(velocity: 400) }
+            app.buttons[name].firstMatch.tap()
+        }
         shot("notes")
         for _ in 0..<8 where !app.buttons["Block chords"].isHittable { app.swipeUp(velocity: 400) }
         for _ in 0..<4 where !app.buttons["None"].firstMatch.isHittable { app.swipeUp(velocity: 400) }
