@@ -44,7 +44,7 @@ This page describes version 35 (December 2026). The practice times and results i
 
 **Making music**
 
-- **Improvisation.** You copy short ideas over bass and chords, change them, and later play your own, at last over whole songs.
+- **Improvisation.** You copy short ideas over chords, change them, and later play your own, at last over whole songs.
 - **Playing with others.** The app sings or plays the other part. You follow, lead, and find your way back.
 
 **Pieces**
@@ -62,7 +62,7 @@ This page describes version 35 (December 2026). The practice times and results i
 After one tap the app leads you through the trainings.
 
 - The first time, a training begins with a short check-up.
-- Your weakest area comes first, for a few minutes, then the next.
+- Your weakest area comes first, then the next.
 - A new exercise begins with an ungraded practice round.
 - Scales and exercises, rhythms and your pieces have to be perfect before they get faster. Elsewhere the difficulty changes so that you get 80 to 90% right.
 - A pedal or a button on the screen starts and pauses.
