@@ -36,7 +36,9 @@ final class Listener {
         guard let own = recorder else { return nil }
         recorder = nil
         own.stop()
-        try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
+        // The mode for measuring would stay, and make what the app plays softer.
+        let session = AVAudioSession.sharedInstance()
+        do { try session.setActive(false, options: .notifyOthersOnDeactivation); try session.setCategory(.playback, mode: .default) } catch { log.error("microphone not given back: \(error, privacy: .public)") }
         return own.url
     }
 
@@ -84,9 +86,12 @@ struct RecordingView: View {
             if case .success(let url) = result { write(url, name: url.deletingPathExtension().lastPathComponent) } else if case .failure(let error) = result { step = .problem("The file was not opened: \(error.localizedDescription)") }
         }
         .onDisappear { work?.cancel(); if listener.end() != nil { player.rest(false) } }
-        .onChange(of: step == .choice || step == .naming) { _, waits in UIApplication.shared.isIdleTimerDisabled = !waits }
+        .onChange(of: isBusy) { UIApplication.shared.isIdleTimerDisabled = isBusy }
         .onDisappear { UIApplication.shared.isIdleTimerDisabled = false }
     }
+
+    /// The iPad stays awake then.
+    private var isBusy: Bool { switch step { case .listening, .writing: true; default: false } }
 
     private var choice: some View {
         VStack(spacing: 16) {
