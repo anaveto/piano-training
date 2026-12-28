@@ -341,7 +341,7 @@ extension Words {
     static let goalRhythms = Words("Goal tempo for rhythms", "A rhythm gets faster up to here and is done when it is perfect at this tempo. Fast figures are done at less.")
 
     static let tempo = Words("Tempo", nil)
-    static let metronome = Words("Metronome", nil)
+    static let metronome = Words("Metronome", "Ticks while you play. Off: only the count before the start ticks.")
     static let listen = Words("Listen first", "The app plays the exercise, or the line to copy, once before you play it.")
     static let bass = Words("App plays the bass", "Where the hands leave out the lowest note of a chord, the app plays it. You do not play that note.")
     static let otherHand = Words("App plays the other hand", "If you play with one hand, the app plays the part of the other one.")
