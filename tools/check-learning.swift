@@ -55,6 +55,12 @@ do {
         (sheet.title, sheet.bars) = ("Menuet", [bar(nil), bar(fine == "Fine o da Capo" ? "Fine" : fine), bar(nil), bar(last)])
         check(sheet.order.count == count, "“\(fine)” and “\(last)”: \(sheet.order.count) bars")
     }
+    for (heading, count) in [("Trio", 6), ("TRIO.", 6), ("Menuetto II", 6), ("dolce", 8)] {
+        var sheet = all[0].1
+        func bar(_ text: String?) -> Sheet.Bar { var own = Sheet.Bar(); own.signs = text.map { [Sheet.Sign(name: Sheet.Sign.isJump($0) ? "jump" : "words", staff: 0, tick: 0, text: $0)] }; return own }
+        (sheet.title, sheet.bars) = ("Menuetto", [bar(nil), bar(nil), bar(heading), bar("Menuetto da capo")])
+        check(sheet.order.count == count, "no Fine, “\(heading)”: \(sheet.order.count) bars")
+    }
     check(["Fine", "Fine.", "FINE.", "Fin.", "Fine o | da Capo"].allSatisfy(Sheet.Sign.isFine) && !["al Fine", "D.C. al Fine", "rit. al fine", "morendo jusqu'à la fin", "Final", "Finale"].contains(where: Sheet.Sign.isFine), "Fine in every spelling, and what is none")
 }
 var repeated = 0, bent = 0, longest = (0.0, "")

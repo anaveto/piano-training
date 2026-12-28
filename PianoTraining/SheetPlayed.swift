@@ -31,8 +31,12 @@ extension Sheet {
         func has(_ bar: Int, _ name: String, _ test: (String) -> Bool = { _ in true }) -> Bool { bars[bar].signs?.contains { $0.name == name && test(($0.text ?? "").lowercased().replacingOccurrences(of: " ", with: "")) } == true }
         func passes(_ bar: Int) -> [Int] { Self.passes(bars[bar].ending ?? "") }
         func leads(_ bar: Int) -> Bool { bars[bar].signs?.contains { $0.name == "jump" && isHere($0.text ?? "") } ?? false }
+        // Without a Fine on the page the first part ends where its trio begins.
+        let trio = bars.contains { $0.signs?.contains { $0.name == "jump" && Sign.isFine($0.text ?? "") } == true } ? nil
+            : bars.indices.dropFirst().first { bars[$0].signs?.contains { ["words", "tempo", "movement"].contains($0.name) && Sign.isTrio($0.text ?? "") } == true }
         var out: [Int] = [], bar = 0, start = 0, time = 1, isBack = false, takesCoda = false
         while bar < bars.count, out.count < 20 * bars.count {
+            if isBack, let trio, bar >= trio { return out }
             if bars[bar].opens == true, start != bar { (start, time) = (bar, 1) }
             let own = passes(bar)
             // The other endings are left out; after a jump back it is the last one.
