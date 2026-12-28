@@ -124,6 +124,15 @@ final class BookReader {
     /// The composers by the sound of their names.
     private var named: [String: [Int]] = [:]
     /// The same names by how they begin, and what was asked before: a page is read in several ways.
+    /// Who has a piece with this title, or with this number: for lines without a composer.
+    private lazy var titled: (names: [Set<String>: Set<Int>], numbers: [String: Set<Int>]) = {
+        var names: [Set<String>: Set<Int>] = [:], numbers: [String: Set<Int>] = [:]
+        for work in list.works {
+            for title in [work.t] + (work.also ?? []) { names[Self.words(title).0.subtracting(Self.plain), default: []].insert(work.c) }
+            for number in Self.numbers(in: work.n ?? "") where work.lists ?? 0 > 1 { numbers["\(number.kind) \(number.group) \(number.low)", default: []].insert(work.c) }
+        }
+        return (names, numbers)
+    }()
     private lazy var begins = Dictionary(grouping: named.keys.map { ($0, Array($0.utf8)) }) { $0.1.prefix(3) }
     private var known: [String: [Int]] = [:], nearly: [String: Int?] = [:]
 
@@ -198,6 +207,16 @@ final class BookReader {
         return all.map(\.work)
     }
 
+    /// Made once: a pattern in a function is built anew at each call.
+    private enum Pattern {
+        nonisolated(unsafe) static let numbered = #/(?i)\bno\.? ?(\d{1,2})(?: in [^,(]{1,20})?,? (?:from|aus|of) /#
+        nonisolated(unsafe) static let movement = #/\(([IV]{1,3})[:)]/#
+        nonisolated(unsafe) static let asides = #/\(.*?\)|\[.*?\]|,?\s*\b(?:H|L|B|P|F|W|R|Wq|Kk|Falck)\.?\s*\d+[a-z]?(?:\/\d+)?/#
+        nonisolated(unsafe) static let from = #/(?i)\bfrom\b/#
+        nonisolated(unsafe) static let fromOther = #/(?i)\b(?:from|aus)\b/#
+        nonisolated(unsafe) static let key = #/\b[Ii]n ([A-G])(?:[ \-]?([Ff]lat|[Ss]harp|♭|♯))?(?![\w♭♯'’])(?![ \-]*(?i:major|minor|flat|sharp|dur|moll|maj|min))/#
+    }
+
     // MARK: A line
 
     /// What a piece for piano alone does not have in its title.
@@ -212,11 +231,11 @@ final class BookReader {
     func line(_ text: String, _ composer: Int? = nil) -> [ListedPiece] {
         var numbers = Self.numbers(in: text), isNumbered = false
         // "No. 10 from Album for the young, op. 68"
-        if numbers.count == 1, numbers[0].parts.isEmpty, numbers[0].low == numbers[0].high, let part = text.firstMatch(of: #/(?i)\bno\.? ?(\d{1,2})(?: in [^,(]{1,20})?,? (?:from|aus|of) /#).flatMap({ Int($0.1) }) { (numbers[0].parts, isNumbered) = ([part...part], true) }
+        if numbers.count == 1, numbers[0].parts.isEmpty, numbers[0].low == numbers[0].high, let part = text.firstMatch(of: Pattern.numbered).flatMap({ Int($0.1) }) { (numbers[0].parts, isNumbered) = ([part...part], true) }
         // "Op. 9 No. 12 (D. 365)": the part belongs to both.
         if let parts = numbers.first(where: { !$0.parts.isEmpty }), numbers.count == 2 { for at in numbers.indices where numbers[at].parts.isEmpty && numbers[at].kind != parts.kind { numbers[at].parts = parts.parts } }
         let found = composer.map { [$0] } ?? (composers(in: text) ?? []) + numbers.compactMap { Self.owners[$0.kind] }.compactMap { self.composer($0) }
-        if found.isEmpty { return unnamed(text, !numbers.isEmpty) }
+        if found.isEmpty { return unnamed(text, numbers) }
         for composer in found {
             let own = entries(composer), name = Set(PieceList.split(list.name(composer))), (words, key) = Self.words(text)
             let byNumber = numbers.flatMap { works($0, own) }
@@ -235,7 +254,7 @@ final class BookReader {
                     if (1...2).contains(same.count) { return Self.once(same.map(\.work)) }
                 }
                 // "Sonata in C major, K. 330 (I)", "(III: Rondo alla Turca)"
-                if let part = text.firstMatch(of: #/\(([IV]{1,3})[:)]/#).flatMap({ Self.roman(String($0.1).lowercased()) }), byNumber.contains(where: { ($0.n ?? "").contains("mvt") }) { return Self.once(own.filter { entry in entry.movement == part && byNumber.contains(entry.work) }.map(\.work)) }
+                if let part = text.firstMatch(of: Pattern.movement).flatMap({ Self.roman(String($0.1).lowercased()) }), byNumber.contains(where: { ($0.n ?? "").contains("mvt") }) { return Self.once(own.filter { entry in entry.movement == part && byNumber.contains(entry.work) }.map(\.work)) }
                 if isNumbered { return Self.once(byNumber.filter { !($0.n ?? "").contains("mvt") }) }
                 guard !Self.some.isDisjoint(with: Self.all(text)) else { return Self.once(byNumber) }
                 // Only a part of it stands in the book: the one whose name is in the line.
@@ -254,7 +273,7 @@ final class BookReader {
             var title = Substring(text)
             if let colon = title.firstIndex(of: ":"), !name.isDisjoint(with: PieceList.split(String(title[..<colon]))) { title = title[title.index(after: colon)...] } else if let line = title.range(of: " / ", options: .backwards) { title = title[..<line.lowerBound] }
             // "H. 220" where the list counts by another catalogue.
-            let short = title.replacing(#/\(.*?\)|\[.*?\]|,?\s*\b(?:H|L|B|P|F|W|R|Wq|Kk|Falck)\.?\s*\d+[a-z]?(?:\/\d+)?/#, with: " ").split(separator: #/(?i)\bfrom\b/#).first.map(String.init) ?? ""
+            let short = title.replacing(Pattern.asides, with: " ").split(separator: Pattern.from).first.map(String.init) ?? ""
             let asked = Set([words, Self.words(short).0].map { $0.subtracting(Self.plain).subtracting(name) }).filter { !$0.isEmpty }
             var best = 0.0, hits: [Entry] = []
             for entry in own where key == nil || entry.key == nil || key == entry.key {
@@ -268,11 +287,11 @@ final class BookReader {
             // One piece may stand in the list under several names, but not many pieces under one: "Hungarian dance" is one of them.
             guard best >= 0.66, hits.count <= 3 || Self.kinds.isDisjoint(with: Self.all(text)) && Set(hits.compactMap { $0.numbers.first.map { "\($0.kind)\($0.group) \($0.low)" } }).count <= 1 else { continue }
             // "Bourrée" by Handel, "Tarantelle" by Heller: he wrote several, and the line does not say which.
-            if key == nil, numbers.isEmpty, asked.contains(where: { $0.isSubset(of: Self.bare) }) {
-                let alike = own.filter { entry in entry.names.contains { name in asked.contains { $0.isSubset(of: Self.bare) && $0.isSubset(of: name) } } }
-                guard Set(alike.map { entry in entry.numbers.first.map { "\($0.kind)\($0.group) \($0.low) \($0.parts)" } ?? entry.work.id }).count < 3 else { continue }
+            if numbers.isEmpty, asked.contains(where: { $0.isSubset(of: Self.bare) }) {
+                let alike = own.filter { entry in (key == nil || entry.key == key) && entry.names.contains { name in asked.contains { $0.isSubset(of: Self.bare) && $0.isSubset(of: name) } } }
+                guard Set(alike.map { entry in entry.numbers.first.map { "\($0.kind)\($0.group) \($0.low) \($0.parts)" } ?? entry.work.id }).count < (key == nil ? 3 : 4) else { continue }
                 // "Aria from Toccata seconda": the other work has to be there, too.
-                let from = title.split(separator: #/(?i)\b(?:from|aus)\b/#).dropFirst().map(String.init).joined(separator: " "), rest = Self.words(from).0.subtracting(Self.plain).subtracting(Self.bare)
+                let from = title.split(separator: Pattern.fromOther).dropFirst().map(String.init).joined(separator: " "), rest = Self.words(from).0.subtracting(Self.plain).subtracting(Self.bare)
                 guard rest.isEmpty || hits.contains(where: { hit in !hit.set.union(hit.names.joined()).isDisjoint(with: rest) }) else { continue }
             }
             let sets = hits.flatMap { hit in hit.numbers.first.map { number in hit.isMovement || !number.parts.isEmpty ? [] : works(number, own) } ?? [] }
@@ -282,14 +301,16 @@ final class BookReader {
     }
 
     /// "Arabesque, op. 100 no. 2", "A giddy girl": without a composer a title counts where it fits the pieces of one alone.
-    private func unnamed(_ text: String, _ hasNumber: Bool) -> [ListedPiece] {
-        let words = Self.words(text).0.subtracting(Self.plain).filter { Int($0) == nil }
+    private func unnamed(_ text: String, _ numbers: [Number]) -> [ListedPiece] {
+        let words = Self.words(text).0.subtracting(Self.plain).filter { Int($0) == nil }, hasNumber = !numbers.isEmpty
         guard hasNumber ? !words.isEmpty : words.count > 1 && !words.isSubset(of: Self.kinds.union(Self.common)) else { return [] }
+        // Two composers with a piece of this name: whose it is, the line does not say.
+        guard hasNumber || Set((titled.names[words] ?? []).map { list.composers[$0].name }).count == 1 else { return [] }
         var fits: [[ListedPiece]] = []
-        for one in Set(list.search(text, most: 12).works.map(\.c)) {
+        for one in hasNumber ? Set(numbers.flatMap { titled.numbers["\($0.kind) \($0.group) \($0.low)"] ?? [] }) : titled.names[words] ?? [] {
             let own = line(text, one)
-            // The number alone is no proof: most composers have an op. 10.
-            if own.contains(where: { work in ([work.t] + (work.also ?? [])).contains { hasNumber ? !Self.words($0).0.isDisjoint(with: words) : Self.words($0).0.subtracting(Self.plain) == words } }) { fits.append(own) }
+            // The number alone is no proof: most composers have an op. 10. And one that stands in a single list may be any piece of that name (work: books.md, "Without a composer").
+            if own.contains(where: { $0.lists ?? 0 > 1 }), own.contains(where: { work in ([work.t] + (work.also ?? [])).contains { hasNumber ? !Self.words($0).0.isDisjoint(with: words) : Self.words($0).0.subtracting(Self.plain) == words } }) { fits.append(own) }
         }
         return fits.count == 1 ? fits[0] : []
     }
@@ -395,7 +416,7 @@ final class BookReader {
     /// The words of a title in one language and in the singular, and its key.
     static func words(_ text: String) -> (Set<String>, key: String?) {
         // "Minuet in G", "Nocturne in B flat": major, as it is not said.
-        if let hit = text.firstMatch(of: #/\b[Ii]n ([A-G])(?:[ \-]?([Ff]lat|[Ss]harp|♭|♯))?(?![\w♭♯'’])(?![ \-]*(?i:major|minor|flat|sharp|dur|moll|maj|min))/#) {
+        if text.contains("n "), let hit = text.firstMatch(of: Pattern.key) {
             let sign = hit.2.map { "sS♯".contains($0.first!) ? " sharp" : " flat" } ?? ""
             return words(text.replacingCharacters(in: hit.range, with: "in \(hit.1)\(sign) major"))
         }
@@ -691,9 +712,20 @@ final class Books {
     init(_ root: URL = .applicationSupportDirectory, _ list: PieceList = .shared, _ table: BookTable? = nil, _ catalogues: Catalogues = Catalogues()) {
         (file, given, reader, self.catalogues) = (root.appending(path: "books.json"), table, BookReader(list), catalogues)
         all = Kept.read([Book].self, file, "Your books") ?? []
-        for book in all { read[book.id] = reader.read(book) }
-        gather()
+        guard !all.isEmpty else { return }
+        isReading = true
+        // A shelf of books takes a second or more: beside the page.
+        let books = all, isRead = Task.detached(priority: .userInitiated) { let reader = BookReader(list); return books.map { ($0.id, reader.read($0)) } }
+        reading = Task {
+            for (id, lines) in await isRead.value where read[id] == nil && self[id] != nil { read[id] = lines }
+            isReading = false
+            gather()
+        }
     }
+    /// The books of the file are being read.
+    private(set) var isReading = false
+    @ObservationIgnored private var reading: Task<Void, Never>?
+    func ready() async { await reading?.value }
 
     private func gather() { pieces = Set(read.values.flatMap { $0.flatMap { $0.works.map(\.id) } }) }
 
@@ -706,11 +738,11 @@ final class Books {
     }
 
     subscript(_ id: String) -> Book? { all.first { $0.id == id } }
-    func contents(_ book: Book) -> [BookReader.Line] { read[book.id] ?? reader.read(book) }
+    func contents(_ book: Book) -> [BookReader.Line] { read[book.id] ?? (isReading && self[book.id] != nil ? [] : reader.read(book)) }
     func books(with id: String) -> [Book] { pieces.contains(id) ? all.filter { read[$0.id]?.contains { $0.works.contains { $0.id == id } } ?? false } : [] }
     func names(with id: String) -> String { books(with: id).map { [$0.name, $0.edition].filter { !$0.isEmpty }.joined(separator: ", ") }.joined(separator: " · ") }
     /// No source has said what is in it.
-    func isOpen(_ book: Book) -> Bool { book.lines.isEmpty && !contents(book).contains { !$0.works.isEmpty && $0.works.map(\.id) != book.byHand } }
+    func isOpen(_ book: Book) -> Bool { !(isReading && read[book.id] == nil) && book.lines.isEmpty && !contents(book).contains { !$0.works.isEmpty && $0.works.map(\.id) != book.byHand } }
 
     func put(_ book: Book) {
         read[book.id] = reader.read(book)
@@ -786,6 +818,7 @@ final class Books {
 
     /// Asks the catalogues for the books of which nothing is known, each time that the books are looked at.
     func lookUp() async {
+        await ready()
         for book in all where isOpen(book) && book.id.hasPrefix("97") { await lookUp(book.id) }
     }
 

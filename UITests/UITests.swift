@@ -2596,17 +2596,18 @@ final class UITests: XCTestCase {
         let search = app.searchFields.firstMatch
         XCTAssertTrue(search.waitForExistence(timeout: 10))
         search.tap()
-        search.typeText("9780000000002\n")
+        search.typeText("9790999999997\n")
         func row(_ text: String) -> XCUIElement { app.buttons.matching(NSPredicate(format: "label CONTAINS %@", text)).firstMatch }
-        XCTAssertTrue(row("978-0000000002").waitForExistence(timeout: 10))
+        XCTAssertTrue(row("979-0-999999997").waitForExistence(timeout: 10))
         for _ in 0..<40 where row("Looking it up").exists { sleep(1) }
-        row("978-0000000002").tap()
+        row("979-0-999999997").tap()
         XCTAssertTrue(app.buttons["Choose pictures of them"].waitForExistence(timeout: 30))
         shot("no contents")
         app.buttons["Choose pictures of them"].tap()
         XCTAssertTrue(app.buttons["Cancel"].waitForExistence(timeout: 20))
         sleep(4)
-        app.coordinate(withNormalizedOffset: CGVector(dx: 0.36, dy: 0.3)).tap()
+        // The newest one; on a large iPad the pictures stand in a window.
+        app.coordinate(withNormalizedOffset: app.frame.width > 900 ? CGVector(dx: 0.39, dy: 0.49) : CGVector(dx: 0.36, dy: 0.3)).tap()
         sleep(1)
         shot("picker")
         app.buttons["Add"].firstMatch.tap()
@@ -2627,7 +2628,7 @@ final class UITests: XCTestCase {
         app.buttons["Repertoire"].tap()
         XCTAssertTrue(app.buttons["My books"].waitForExistence(timeout: 20))
         app.buttons["My books"].tap()
-        XCTAssertTrue(row("978-0000000002").waitForExistence(timeout: 10))
+        XCTAssertTrue(row("979-0-999999997").waitForExistence(timeout: 10))
         XCTAssertTrue(row("pieces").exists)
         shot("after a new start")
     }

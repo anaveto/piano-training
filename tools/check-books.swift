@@ -66,7 +66,7 @@ func printed(_ words: [(String, Double, Double)], slant: Double = 0) -> CGImage 
     check(ids("Köhler, Louis", "Studies", ["Op. 190 No. 27"]).allSatisfy { $0.hasPrefix("kohler") || $0.hasPrefix("koehler") }, "and his own pieces")
     check(ids("Somebody", "Clementi -- Six Sonatinas, Op. 36").contains("clementi-op36-1"), "the composer in the title, under the name of an editor")
     for (line, has) in [("Arabesque, Op. 100, No. 2", "burgmuller-op100-2"), ("Écossaise in G Major, WoO 23", "beethoven-woo23"), ("Franz Joseph Haydn: Sonatina in G Major, H. XVI No. 8", "haydn-hobxvi-8")] { check(reader.line(line).contains { $0.id.hasPrefix(has) } && reader.line(line).allSatisfy { $0.id.hasPrefix(has.split(separator: "-")[0]) }, "“\(line)”: \(reader.line(line).map(\.id))") }
-    for line in ["Autumn Leaves", "Brahms, J.: Hungarian dance", "Mozart: Minuet in B-flat Major, K. 15pp", "Beethoven: Sonata"] { check(reader.line(line).isEmpty, "“\(line)” does not say which piece") }
+    for line in ["Autumn Leaves", "Dearly Beloved", "Chelsea Bridge", "Brahms, J.: Hungarian dance", "Mozart: Minuet in B-flat Major, K. 15pp", "Beethoven: Sonata"] { check(reader.line(line).isEmpty, "“\(line)” does not say which piece") }
 
     // The twenty books of the first test, by their barcodes.
     Books.shared = Books(folder, list, table, Catalogues { _ in throw URLError(.notConnectedToInternet) })
@@ -154,7 +154,11 @@ func printed(_ words: [(String, Double, Double)], slant: Double = 0) -> CGImage 
     photographed.change(unknown, list["chopin-op28-7"]!)
     photographed.takeOut(unknown, list["chopin-op28-7"]!)
     check(!photographed.pieces.contains("chopin-op28-4") && !photographed.pieces.contains("chopin-op28-7") && photographed.pieces.contains("kuhlau-op20-1"), "a wrong piece taken out, and one put in by hand")
-    check(Books(folder.appending(path: "photo"), list, table).pieces == photographed.pieces, "it stays so after a new start")
+    start = Date()
+    let anew = Books(folder.appending(path: "photo"), list, table)
+    let time = Int(Date().timeIntervalSince(start) * 1000)
+    await anew.ready()
+    check(anew.pieces == photographed.pieces && !anew.isReading, "it stays so after a new start, which waits \(time) ms for it")
     if let sonata = table.search("HN 1").first { photographed.put(sonata); photographed.takeOut(sonata.id, list["mozart-k279"]!); check(!photographed.pieces.contains { $0.hasPrefix("mozart-k279") } && photographed.pieces.contains("mozart-k280-m1"), "a sonata goes with its movements") }
 
     // Everything in one file, and back.

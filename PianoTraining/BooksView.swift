@@ -63,6 +63,7 @@ struct BooksView: View {
     static func state(_ book: Book) -> String {
         let books = Books.shared
         if books.asked.contains(book.id) { return "Looking it up …" }
+        if books.isReading, books.contents(book).isEmpty { return "" }
         if books.isOpen(book), book.byHand.isEmpty { return book.title.isEmpty ? book.asked == nil ? "Not looked up: no answer yet" : "Not found in any catalogue" : "Its pieces were not found" }
         let lines = books.contents(book), count = BookReader.shown(lines.flatMap(\.works)).count, others = lines.filter { $0.works.isEmpty }.count
         return "\(count + others) piece\(count + others == 1 ? "" : "s")"
@@ -274,7 +275,7 @@ struct BookPage: View {
     private func missing(_ book: Book) -> some View {
         Section {
             if books.asked.contains(id) { HStack { Text("Looking it up …"); Spacer(); ProgressView() }.foregroundStyle(.secondary) } else {
-                Text(book.title.isEmpty ? book.asked == nil ? "Not every catalogue answered. Look again, or type the title of the book, or add its pieces above." : "No catalogue knows this number. Type the title of the book, or add its pieces above."
+                Text(book.title.isEmpty ? book.asked == nil ? "Not every catalogue answered. Look again, or take a picture of the contents pages." : "No catalogue knows this number. A picture of the contents pages is enough, or type the title of the book, or add its pieces above."
                     : "What is in this book was not found. A picture of its contents pages is enough, or add its pieces above, one tap each.").foregroundStyle(.secondary)
                 pictures
                 if id.hasPrefix("97") { Button("Look again", systemImage: "arrow.clockwise") { Task { await books.lookUp(id) } } }
