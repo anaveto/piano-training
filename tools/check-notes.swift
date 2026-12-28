@@ -1,5 +1,5 @@
 // Whether the notes that the app writes down from sound are those that were played.
-//   check-notes NoteWriter.mlpackage SOUND NOTES.txt ...     NOTES.txt: a line "seconds key velocity" for each note, SOUND: any sound file
+//   check-notes Transcriber.mlpackage SOUND NOTES.txt ...     NOTES.txt: a line "seconds key velocity" for each note, SOUND: any sound file
 // Built with NoteWriter.swift and Alike.swift, as tools/check-alike.swift.
 import CoreML
 import Foundation
