@@ -96,12 +96,13 @@ def main():
     if what == "chosen":
         for line in open(folder + "shares.tsv"):
             f = line.rstrip("\n").split("\t")
-            if len(f) == 7: shares[(f[0], f[1])] = (float(f[2]), float(f[3]), float(f[4]))
+            if len(f) == 9: shares[(f[0], f[1])] = (float(f[2]), float(f[3]), float(f[4]), float(f[7]), float(f[8]))   # the last two: from which second to which the piece sounds
     # What fits another number of its set better belongs there.
     named_ = collections.defaultdict(list); given = {(c["piece"], c["id"]) for c in candidates}
     for c in candidates: named_[c["id"]].append(c)
     moved = [dict(named_[i][0], piece=p) for p, i in shares if (p, i) not in given and i in named_]; candidates += moved
     if moved: print("moved to another number of the set:", len(moved), "recordings of", len({c["piece"] for c in moved}), "pieces")
+    half = lambda piece: re.search(r"-(prelude|fugue)$", piece)
     raw = zipfile.ZipFile(folder + "raw.zip"); inside = {n.removeprefix("PianoCoRe/raw/"): n for n in raw.namelist() if n.endswith(".mid")} if os.path.exists(folder + "raw.zip") else {}
     majeppa = {os.path.basename(f)[:-4]: f for f in glob.glob(folder + "majeppa/**/*.mid", recursive=True)}
     pieces = collections.defaultdict(list)
@@ -134,7 +135,7 @@ def main():
             for number, t in enumerate([t for t in fits if not t["player"]][:max(0, (5 if piece.startswith("own-") else 3) - len(takes))]): takes.append(dict(t, player="Pianist " + "ABCDE"[number], named=False))
             seen = [t for t in takes if t["video"]][:5]; takes = sorted(seen + [t for t in takes if t not in seen][:8 - len(seen)], key=takes.index)
         else:
-            some = [t for t in takes if t["video"]][:30] + [t for t in takes if not t["video"] and t["player"]][:20]
+            wide = 2 if half(piece) else 1; some = [t for t in takes if t["video"]][:30 * wide] + [t for t in takes if not t["video"] and t["player"]][:20 * wide]
             takes = some + ([t for t in takes if not t["video"] and not t["player"] and t.get("refined")][:40 if piece.startswith("own-") else 10] if len({t["player"] for t in some}) < 6 else [])
         for t in takes:
             if t.get("file"): data = open(t["file"], "rb").read() if os.path.exists(t["file"]) else None
@@ -143,6 +144,9 @@ def main():
             try: a = np.load(t["file"]) if t.get("file", "").endswith(".npy") else strokes(data) if data else None
             except Exception: a = None
             if a is None or len(a) < 20: lost["no notes"] += 1; continue
+            # Prelude and fugue in one recording: the part that is asked for.
+            if what == "chosen" and half(piece) and shares[(piece, t["id"])][2] < 0.85:
+                begin, end = shares[(piece, t["id"])][3:]; begin = max(0, begin - 0.5); a = a[(a[:, 0] >= begin) & (a[:, 0] <= end + 0.1)].copy(); a[:, 0] -= begin; t["start"] = (t.get("start") or 0) + begin
             blob = packed(a, 0); entry = dict(piece=piece, id=t["id"], player=t["player"] or KINDS.get(t.get("level"), ""), seconds=round(float((a[:, 0] + a[:, 3]).max()), 1), offset=at, length=len(blob))
             if t["year"]: entry["year"] = t["year"]
             if t["video"]: entry.update(video=t["video"], start=round(t.get("start") or 0, 1))

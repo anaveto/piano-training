@@ -105,6 +105,12 @@ extension Course {
         Speeds.shared.share(exercise.id, exercise.keys, goal: exercise.goal, expected: subject == .technique && knowsSpeed && Drill(exercise.group)?.form != .reach ? speed(exercise.group) : 0)
     }
 
+    /// How often a leap comes in music, a third of the time in minor; nothing for all else, which was not counted.
+    func often(_ exercise: Exercise) -> Double? {
+        guard subject == .technique, let drill = Drill(exercise.group), drill.form == .reach else { return nil }
+        return drill.leap.often * (drill.source.isMinor ? 0.33 : 0.67)
+    }
+
     /// The exercises that were begun and are not done yet, with how far each is on the way to its tempo in all keys.
     var atWork: [(name: String, share: Double)] {
         own.flatMap(exercises).filter { isBegun($0) && !isDone($0) }.map { (title($0), Speeds.shared.share($0.id, $0.keys, goal: $0.goal, expected: 0)) }

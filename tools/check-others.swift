@@ -1,5 +1,5 @@
 // Playing with others: every step in every stage at every level has music; made-up players who keep strict time, drift, rush, leave out a bar, stop or go
-// their own way play it, and what is said of each is what was done; how far the partner that follows is from them, in thousandths of a second.
+// their own way play it, and what is said of each is what was done; how far the partner that follows is from them, in thousandths of a second; the band's drums.
 //   swiftc -O -swift-version 5 -I ../Verovio/include -L ../Verovio/macosx -o check-others check-others.swift(as main.swift)
 //   ../PianoTraining/{Duets,OthersExercise,OthersRun,SheetView}.swift and those of check-course.swift; beside it the .duets and .leads files, Verovio's data in data/
 import AppKit
@@ -143,6 +143,49 @@ for step in OthersStep.allCases {
     ok(none.isEmpty, "\(step.name) has music in each stage at each level")
 }
 print("slowest to make: \(Int(1000 * slowest)) ms")
+
+// The band's drums, with each tune that it can play: those of its style, on each beat, silent at a stop, early with a chord that is early, and heard where the bars change hands.
+var grooves: [String: Int] = [:], bands = 0, swinging = 0, even = 0
+for tune in book.tunes {
+    guard let extract = tune.extracts.indices.first(where: { tune.extracts[$0].bars.count >= 8 && tune.extracts[$0].time == [4, 4] }) else { continue }
+    var plain: OthersExercise?
+    for stage in 1...3 {
+        guard let own = OthersExercise(band: tune, extract: extract, stage: stage, tempo: 90, turn: bands) else { continue }
+        bands += 1
+        if stage == 1 { plain = own; grooves[own.groove, default: 0] += 1 }
+        let what = "drums \(stage) \(own.mark) \(own.groove)", ticks = Set(own.strokes.map(\.tick)), end = Int(own.total), bars = Array(stride(from: 0, to: end, by: 1920))
+        let stops = own.words.filter { $0.text == "stop" }.map(\.tick), turns = own.solos.flatMap { [Int($0.lowerBound), Int($0.upperBound)] }.filter { $0 < end }
+        func has(_ key: Int, _ tick: Int) -> Bool { own.strokes.contains { $0.key == key && $0.tick == tick } }
+        func isSilent(_ tick: Int) -> Bool { stops.contains { $0 < tick && tick < $0 + 1920 } }
+        // In country only the bass drum has the beat that a chord has just come before.
+        if stride(from: 0, to: end, by: 480).contains(where: { !isSilent($0) && !ticks.contains($0) && !(stage == 2 && has(36, $0 - 240)) }) { fail("\(what): a beat without a stroke") }
+        if ticks.contains(where: { isSilent($0) || $0 < 0 || $0 >= end }) { fail("\(what): strokes at a stop or outside of the music") }
+        if Set(own.strokes.map { [$0.tick, $0.key] }).count < own.strokes.count { fail("\(what): a stroke twice") }
+        if stage == 2, stops.isEmpty || !stops.allSatisfy({ has(36, $0) }) { fail("\(what): no stroke with all at a stop") }
+        if stage == 3, turns.isEmpty || !turns.allSatisfy({ has(38, $0 - 480) && has(45, $0 - 240) }) { fail("\(what): the change is not heard") }
+        // A chord that the first stage has on the bar line, and the second half a beat before it.
+        if stage == 2, let plain {
+            let before = Set(plain.moments.map(\.tick)), after = Set(own.moments.map(\.tick)), early = bars.filter { before.contains(Double($0)) && !after.contains(Double($0)) && after.contains(Double($0 - 240)) }
+            if early.isEmpty { fail("\(what): no chord comes early") }
+            if !early.allSatisfy({ has(36, $0 - 240) && !has(36, $0) }) { fail("\(what): the bass drum does not come early") }
+        }
+        // Each beat is as long as the others; where it is swung its first half is longer.
+        let spans = stride(from: 0.0, to: own.total, by: 480).map { (own.plan.time($0 + 480) - own.plan.time($0), (own.plan.time($0 + 240) - own.plan.time($0)) / own.pulse($0)) }
+        if spans.contains(where: { abs($0.0 - 60 / 90) > 1e-6 }) { fail("\(what): the beats are not equally long") }
+        if !own.isSwung, spans.contains(where: { abs($0.1 - 0.5) > 1e-6 }) { fail("\(what): swung where it is not to be") }
+        if own.isSwung { swinging += 1; if !spans.contains(where: { $0.1 > 0.6 }) { even += 1 } }
+        // Without its notes a moment counts where there is a stroke, and only there.
+        if bands % 20 == 0 {
+            var bare = own
+            bare.notes = []
+            let shared = bare.moments.filter { ticks.contains(Int($0.tick)) }.count, one = play(bare, .listens)
+            if one.result.hits == one.result.count, one.result.pairs != shared { fail("\(what): \(one.result.pairs) moments count, \(shared) have a stroke") }
+        }
+    }
+}
+print("drums: \(bands) made, \(swinging) swung; tunes by style: \(grooves.sorted { $0.value > $1.value }.map { "\($0.key) \($0.value)" }.joined(separator: ", "))")
+ok(grooves[""] == nil && grooves.count >= 8, "each tune has the drums of a style, \(grooves.count) of them")
+ok(swinging > 0 && 20 * even <= swinging, "swung tunes have swung drums but for \(even), whose beats all have sixteenths")
 
 // What is said of each player.
 for step in OthersStep.allCases {

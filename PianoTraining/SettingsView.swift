@@ -87,6 +87,7 @@ extension Settings {
         case .others:
             (othersRule, othersOrder, othersErrors, scroll) = (first.othersRule, first.othersOrder, first.othersErrors, first.scroll)
             (others.tries, others.close, others.loud, others.steps) = (first.others.tries, first.others.close, first.others.loud, first.others.steps)
+            (harmony.drums, harmony.drumming) = (first.harmony.drums, first.harmony.drumming)
         case .rhythm:
             (rhythmRule, rhythmTarget, rhythmMargin, rhythmOrder) = (first.rhythmRule, first.rhythmTarget, first.rhythmMargin, first.rhythmOrder)
             (rhythm.practice, rhythm.most, rhythm.step, rhythm.varied) = (first.rhythm.practice, first.rhythm.most, first.rhythm.step, first.rhythm.varied)
@@ -651,6 +652,7 @@ struct SettingsSheet: View {
                 }).padding(.vertical, 4)
             }
         } header: { Text("Steps that come") } footer: { Text("In the automatic mode. One at least stays on.") }
+        Section("With a band") { Drums(settings: $settings) }
         Section("Page") {
             scroll
             Number(.errors, usual: first.othersErrors, $settings.othersErrors, 1...10) { "\($0)" }

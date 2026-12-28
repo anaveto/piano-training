@@ -4,25 +4,32 @@ import Foundation
 struct Difference: Identifiable, Equatable {
     /// Bars of the sheet, from 0.
     let bars: Range<Int>
-    let side: Shape.Side
+    let side: Shaping.Side
     /// The first playing against the second, both seen from their own middle: above 0 faster, louder, longer, or with the tune more in front.
     let amount: Double
     var id: String { "\(bars.lowerBound)-\(bars.upperBound)-\(side.rawValue)" }
 
-    /// What two pianists differ by in three of four bars, measured on 123 pairs (tools/check-alike.swift): tempo and length in powers of two, loudness and tune in steps of 127.
-    static let usual: [Shape.Side: Double] = [.tempo: 0.19, .loudness: 9, .length: 0.59, .tune: 7.8]
+    /// What two pianists differ by in three of four bars, measured on 2,235 pairs (tools/check-alike.swift): tempo in powers of two, loudness in steps of 127.
+    /// Length, in powers of two, and tune, in steps, lie higher: in one bar of fifty, writing a recording down is wrong by more, measured on 15 recordings with known keys.
+    static let usual: [Shaping.Side: Double] = [.tempo: 0.19, .loudness: 9, .length: 0.73, .tune: 10]
+
+    /// How far two playings differ in each bar. The tempo goes by the time of the whole bar: a beat that is laid wrongly makes the one beside it wrong the other way.
+    static func byBar(_ side: Shaping.Side, _ a: Shaping, _ b: Shaping, bars beats: [Int]) -> [Int: Double] {
+        var sums: [Int: (a: Double, b: Double, count: Double)] = [:]
+        for beat in beats.indices {
+            guard let x = a.off(side, beat), let y = b.off(side, beat) else { continue }
+            let old = sums[beats[beat]] ?? (0, 0, 0), new = side == .tempo ? (exp2(-x), exp2(-y)) : (x, y)
+            sums[beats[beat]] = (old.a + new.0, old.b + new.1, old.count + 1)
+        }
+        return sums.mapValues { side == .tempo ? log2($0.b / $0.a) : ($0.a - $0.b) / $0.count }
+    }
 
     /// The places that differ most, the largest first; bars next to each other that differ in the same way are one. `beats`: the bar of each beat.
-    static func find(_ a: Shape, _ b: Shape, bars beats: [Int], most: Int = 8) -> [Difference] {
+    static func find(_ a: Shaping, _ b: Shaping, bars beats: [Int], most: Int = 8) -> [Difference] {
         var all: [Difference] = []
-        for side in Shape.Side.allCases {
-            var sums: [Int: (Double, Int)] = [:]
-            for beat in beats.indices {
-                guard let x = a.off(side, beat), let y = b.off(side, beat) else { continue }
-                let old = sums[beats[beat]] ?? (0, 0); sums[beats[beat]] = (old.0 + x - y, old.1 + 1)
-            }
+        for side in Shaping.Side.allCases {
             // The middle of what differs is no difference: one plays the whole passage faster or louder.
-            let values = sums.mapValues { $0.0 / Double($0.1) }, sorted = values.values.sorted()
+            let values = byBar(side, a, b, bars: beats), sorted = values.values.sorted()
             guard !sorted.isEmpty else { continue }
             let middle = sorted[sorted.count / 2], usual = usual[side]!
             var run: (from: Int, to: Int, sum: Double)?
@@ -61,7 +68,8 @@ struct Ground {
     let beats: [Double], bars: [Int], begins: [Double]
 
     init(_ sheet: Sheet) {
-        notes = sheet.sounding(tempo: 60).sorted { ($0.on, $0.key) < ($1.on, $1.key) }
+        // As written, each bar once: the beats below count them so.
+        notes = sheet.sounding(tempo: 60, .plain).sorted { ($0.on, $0.key) < ($1.on, $1.key) }
         var beats: [Double] = [], own: [Int] = [], begins: [Double] = [], at = 0
         for bar in sheet.bars.indices {
             let ticks = sheet.ticks(of: bar), time = sheet.time(at: bar)
@@ -88,11 +96,11 @@ struct Ground {
 
 /// A playing laid on a piece.
 struct Take {
-    let strokes: [Stroke], laid: Laid, shape: Shape
+    let strokes: [Stroke], laid: Laid, shape: Shaping
     init?(_ strokes: [Stroke], on ground: Ground) {
         guard let laid = Laid(strokes, on: ground.notes) else { return nil }
         (self.strokes, self.laid) = (strokes, laid)
-        shape = Shape(laid, strokes, on: ground.notes, beats: ground.beats)
+        shape = Shaping(laid, strokes, on: ground.notes, beats: ground.beats)
     }
     /// The bars that were played, those at the ends when at least their second half was.
     func bars(_ ground: Ground) -> Range<Int> { let a = ground.bar(at: laid.range.lowerBound), b = ground.bar(at: laid.range.upperBound); return a..<b + 1 }

@@ -182,19 +182,18 @@ struct OthersRun {
         var out = Result()
         out.isPlayed = !played.isEmpty || !presses.isEmpty && !exercise.solos.isEmpty
         let total = min(exercise.total, tick(latest))
-        /// Moments at which the partner has a note, too; the drums have one on each beat.
-        let theirs = Set(exercise.notes.map(\.on))
-        func isShared(_ tick: Double) -> Bool { theirs.contains(tick) || exercise.hasDrums && !exercise.isStop(tick) && tick.truncatingRemainder(dividingBy: beat) == 0 }
+        /// The ticks at which the partner has a note, or its drums a stroke.
+        let theirs = Set(exercise.notes.map(\.on) + exercise.strokes.map { Double($0.tick) })
         var bars = [(hits: Int, count: Int, gaps: [Double])](repeating: (0, 0, []), count: exercise.lines.count), gaps: [Double] = []
         for (index, moment) in exercise.moments.enumerated() where moment.tick < total {
             let own = played[index], bar = max(0, exercise.lines.lastIndex { $0.tick <= moment.tick } ?? 0)
-            let pace = exercise.plan.pace(moment.tick) * stretch, reach = min(0.4, max(0.2, 0.4 * beat * pace))
+            let pulse = exercise.pulse(moment.tick) * stretch, reach = min(0.4, max(0.2, 0.4 * pulse))
             var isHit = false, gap = 0.0
             if let own, 2 * own.times.count >= moment.keys.count {
                 let times = own.times.values.sorted(), partner = sent[moment.tick] ?? own.partner
                 gap = times[times.count / 2] - partner
                 // Where the user leads the partner is the one who is late.
-                isHit = abs(gap) <= reach || exercise.leads(at: moment.tick) && abs(times[0] - own.partner) <= 2.5 * beat * pace
+                isHit = abs(gap) <= reach || exercise.leads(at: moment.tick) && abs(times[0] - own.partner) <= 2.5 * pulse
             }
             if moment.isFree { continue }
             bars[bar].count += 1
@@ -203,7 +202,7 @@ struct OthersRun {
             bars[bar].hits += 1
             out.hits += 1
             let isCue = exercise.cues.contains(moment.tick)
-            if !isCue, abs(gap) <= reach, isShared(moment.tick), exercise.windows.isEmpty || exercise.windows.contains(where: { $0.contains(moment.tick) }) {
+            if !isCue, abs(gap) <= reach, theirs.contains(moment.tick), exercise.windows.isEmpty || exercise.windows.contains(where: { $0.contains(moment.tick) }) {
                 gaps.append(1000 * gap)
                 bars[bar].gaps.append(1000 * abs(gap))
             }

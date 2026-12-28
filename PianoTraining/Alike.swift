@@ -126,7 +126,7 @@ struct Laid {
 }
 
 /// How a playing is shaped, beat by beat of the sheet; nothing where it says nothing.
-struct Shape {
+struct Shaping {
     /// Quarter notes a minute; how hard the keys are struck, 1 to 127; how much of their written length the notes sound; how much harder the tune is struck than the rest.
     enum Side: Int, CaseIterable { case tempo, loudness, length, tune }
     var lines: [[Double?]]
@@ -153,7 +153,8 @@ struct Shape {
             loud[beat] = own[beat].map { Double(strokes[$0.stroke].velocity) }.reduce(0, +) / Double(own[beat].count)
             if let tempo = tempo[beat] {
                 let parts = own[beat].map { (strokes[$0.stroke].off - strokes[$0.stroke].on) / max(0.02, (notes[$0.note].off - notes[$0.note].on) * 60 / tempo) }.sorted()
-                length[beat] = parts[parts.count / 2]
+                // Shorter than a third is short, longer than twice is held by the pedal: how much more a recording does not tell.
+                length[beat] = min(max(parts[parts.count / 2], 0.35), 2)
             }
             let top = own[beat].map { notes[$0.note].key }.max()!, (upper, lower) = (own[beat].filter { notes[$0.note].key >= top - 4 }, own[beat].filter { notes[$0.note].key < top - 4 })
             if !lower.isEmpty {

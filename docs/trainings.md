@@ -266,7 +266,7 @@ The app sings or plays one part, and the player plays the piano part. The partne
 - **Balance:** the singer gets softer and louder, and the player stays a little softer.
 - **You lead:** the player sets the tempo, slows down and holds. The app follows, though not all the way.
 - **Leading in turns:** the player leads one phrase and follows in the next.
-- **With a band:** bass and drums play with the player, over the tunes of Lead sheets: chords without their root, then chords that come early and stops, then four bars of the player's own in turns with the band.
+- **With a band:** bass and drums play with the player, over the tunes of Lead sheets: chords without their root, then chords that come early and stops, then four bars of the player's own in turns with the band. The drums are those of Accompanying: swing where the tune is swung, else those of the tune's style.
 - **Things go wrong:** the singer comes in late, skips a bar or goes back. Both find each other again within a bar.
 
 Each of the ten comes in three stages, with less help and a closer limit each time.

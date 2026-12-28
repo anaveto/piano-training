@@ -80,18 +80,16 @@ struct EarRow {
         return out
     }
 
-    /// A moment beside the one that was asked for there; either may be missing. `wrong`: its wrong keys, or nothing where all of it was right.
-    typealias Pair = (played: Int?, asked: Int?, wrong: Set<Int>?)
-
-    /// The played moments beside those that were asked for. In a row they stand one beside the other; else what was asked for comes after all that was played.
-    func pairs(_ groups: [[Int]], _ judged: Verdict) -> [Pair] {
+    /// The played moments beside those that were asked for. In a row they stand one beside the other, and a note too many or too few does not make all after it wrong;
+    /// else what was asked for comes after all that was played.
+    func pairs(_ groups: [[Int]], _ judged: Verdict) -> [PlayedAnswer.Pair] {
         var from = 0
         let wrong = groups.map { keys in
             defer { from += keys.count }
             return Set(keys.enumerated().filter { !judged.fits[from + $0.offset] }.map(\.element))
         }
-        if isLine, groups.count == moments.count { return groups.indices.map { ($0, $0, wrong[$0].isEmpty ? nil : wrong[$0]) } }
-        let all: [Pair] = groups.indices.map { ($0, nil, wrong[$0].isEmpty ? nil : wrong[$0]) }
+        if isLine { return PlayedAnswer.lineUp(groups.map { $0[0] }, moments.count) { groups[$0][0] == moments[$1][0].key }.pairs.filter { !judged.isRight || $0.played != nil } }
+        let all: [PlayedAnswer.Pair] = groups.indices.map { ($0, nil, wrong[$0].isEmpty ? nil : wrong[$0]) }
         return judged.isRight ? all : all + moments.indices.map { (nil, $0, []) }
     }
 

@@ -13,7 +13,10 @@ def features(a):
                      key.max() - key.min(), len(set(key.tolist())), np.log(whole), np.log(len(on)), np.std(a[:, 2]), len(set((key % 12).tolist())) , np.log1p(np.percentile(strikes, 97))])
 
 def learn(X, y, weight=3.0):
-    middle, spread = X[:, 1:].mean(0), X[:, 1:].std(0) + 1e-9; Z = np.c_[np.ones(len(X)), (X[:, 1:] - middle) / spread]; own = np.linalg.solve(Z.T @ Z + weight * np.diag([0] + [1] * (Z.shape[1] - 1)), Z.T @ y)
+    # Few pieces of known level are easy: without weights every easy one is reckoned a level too hard.
+    band = np.clip(y.astype(int), 2, 9); w = (1 / np.bincount(band, minlength=10)[band]) ** 0.75; w *= len(y) / w.sum()
+    middle, spread = np.average(X[:, 1:], axis=0, weights=w), X[:, 1:].std(0) + 1e-9; Z = np.c_[np.ones(len(X)), (X[:, 1:] - middle) / spread]
+    own = np.linalg.solve((Z * w[:, None]).T @ Z + weight * np.diag([0] + [1] * (Z.shape[1] - 1)), (Z * w[:, None]).T @ y)
     return lambda x: np.clip(np.c_[np.ones(len(np.atleast_2d(x))), (np.atleast_2d(x)[:, 1:] - middle) / spread] @ own, 0.5, 10)
 
 def read(path):
@@ -27,7 +30,8 @@ def known(path, levels, shares, most=3):
     head, notes = read(path); X, y, piece, seen = [], [], [], {}
     for e in head["performances"]:
         p = e["piece"]
-        if levels.get(p, 99) > 10 or shares.get((p, e["id"]), (0, 0))[0] < 0.85 or shares[(p, e["id"])][1] < 0.8 or seen.get(p, 0) >= most: continue
+        if p.endswith(("-prelude", "-fugue")): continue   # 90 pieces of one work would weigh too much
+        if levels.get(p, 99) > 10 or shares.get((p, e["id"]), (0, 0))[0] < 0.85 or shares[(p, e["id"])][1] < 0.8 or shares[(p, e["id"])][2] < 0.6 or seen.get(p, 0) >= most: continue
         seen[p] = seen.get(p, 0) + 1; X.append(features(notes(e))); y.append(levels[p]); piece.append(p)
     return np.array(X), np.array(y), np.array(piece)
 
@@ -35,7 +39,7 @@ if __name__ == "__main__":
     folder = sys.argv[1] + "/"; levels = json.load(open(folder + "levels.json")); shares = {}
     for line in open(folder + "shares.tsv"):
         f = line.rstrip("\n").split("\t")
-        if len(f) == 7: shares[(f[0], f[1])] = (float(f[2]), float(f[3]))
+        if len(f) == 9: shares[(f[0], f[1])] = (float(f[2]), float(f[3]), float(f[4]))
     X, y, piece = known(folder + "Candidates.data", levels, shares); names = sorted(set(piece)); rng = np.random.default_rng(1); fold = dict(zip(names, rng.integers(0, 5, len(names)))); f = np.array([fold[p] for p in piece]); out = np.zeros(len(y))
     for k in range(5): out[f == k] = learn(X[f != k], y[f != k])(X[f == k])
     print(len(names), "pieces,", len(y), "recordings; off by", np.round(np.percentile(np.abs(out - y), [50, 80, 95]), 2), "levels; correlation", round(np.corrcoef(out, y)[0, 1], 2), "against always the middle:", round(float(np.median(np.abs(y - np.median(y)))), 2))

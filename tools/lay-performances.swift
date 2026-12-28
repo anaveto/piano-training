@@ -27,7 +27,7 @@ DispatchQueue.concurrentPerform(iterations: store.all.count) { index in
         let laid = Laid(strokes, on: notes)
         let all = laid.map { Double($0.pairs.count) / Double(max(1, notes.count)) } ?? 0, own = laid.map { Double($0.pairs.count) / Double(max(1, strokes.count)) } ?? 0
         if onlyIfFits { guard laid?.share ?? 0 >= 0.85, all >= 0.6 else { return } } else if laid?.share ?? 0 < 0.5 { misfits.append(performance) }
-        lock.withLock { print("\(piece)\t\(performance.id)\t\(String(format: "%.3f\t%.3f\t%.3f\t%d\t%d", laid?.share ?? 0, all, own, notes.count, strokes.count))") }
+        lock.withLock { print("\(piece)\t\(performance.id)\t\(String(format: "%.3f\t%.3f\t%.3f\t%d\t%d\t%.2f\t%.2f", laid?.share ?? 0, all, own, notes.count, strokes.count, laid.map { $0.time(at: $0.range.lowerBound) } ?? 0, laid.map { $0.time(at: $0.range.upperBound) } ?? 0))") }
     }
     for performance in performances { lay(performance, piece, own.notes) }
     if !misfits.isEmpty { for other in others(piece) { if let ground = ground(other) { for performance in misfits { lay(performance, other, ground.notes, onlyIfFits: true) } } } }

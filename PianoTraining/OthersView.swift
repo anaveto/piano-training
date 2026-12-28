@@ -36,6 +36,7 @@ struct OthersView: View {
                     Toggle("Sign for the breath", "A circle that fills in the beat before the singer comes in. It stands for the breath that you would see and hear.", isOn: $settings.others.breath).padding(.vertical, 6)
                     Toggle("Mark the place", "A bar moves with the music. It makes it easier not to get lost, and you listen less.", isOn: $settings.others.cursor).padding(.vertical, 6)
                     Toggle("Metronome while you play", "Only where the other part keeps one tempo. Off: you hear the beat from the other part, as in real life.", isOn: $settings.others.clicks).padding(.vertical, 6)
+                    if settings.autoOthers ? own.steps.contains(.band) : own.step == .band { Drums(settings: $settings) }
                     Waits(settings: $settings)
                 } header: { Text("How") }
                 if !statistics.allTime(.others).isEmpty {
