@@ -2999,35 +2999,66 @@ final class UITests: XCTestCase {
         shot("its page")
     }
 
-    /// What opens over the page of a piece fills its sheet, held across, too: after a search with the keyboard of the screen, and from the list.
+    /// What opens over the page of a piece fills its sheet, held across, too: after a search with the keyboard of the screen, from the list, with the keyboard in the sheet itself, and for a score of the user.
     func testSheetsAcross() throws {
         try XCTSkipUnless(app.buttons["Repertoire"].waitForExistence(timeout: 5), "this copy of the app has no list of pieces")
         XCUIDevice.shared.orientation = .landscapeLeft
         let piece = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Au matin'")).firstMatch
-        var ends: [CGFloat] = []
-        for isSearched in [true, false] {
-            app.buttons["Repertoire"].tap()
-            XCTAssertTrue(app.searchFields.firstMatch.waitForExistence(timeout: 10))
-            if isSearched {
-                write("godard au matin")
-                XCTAssertTrue(piece.waitForExistence(timeout: 10))
-                app.buttons["Add"].firstMatch.tap()
-            } else { scroll(to: piece) }
-            piece.tap()
-            let page = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'IMSLP'")).firstMatch
-            scroll(to: page)
-            page.tap()
-            let web = app.webViews.firstMatch
-            XCTAssertTrue(web.waitForExistence(timeout: 20))
+        func way(_ name: String) -> XCUIElement { app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", name)).firstMatch }
+        var ends: [String: CGFloat] = [:]
+        func fills(_ name: String, _ element: XCUIElement) {
+            XCTAssertTrue(element.waitForExistence(timeout: 90), name)
             sleep(3)
-            print("FILLS \(isSearched) web \(web.frame) app \(app.frame) keyboards \(app.keyboards.allElementsBoundByIndex.map(\.frame))")
-            shot("sheet \(isSearched ? "after a search" : "from the list")")
-            ends.append(web.frame.maxY / app.frame.height)
+            print("FILLS \(name): \(element.frame) of \(app.frame), keyboards \(app.keyboards.count)")
+            shot(name)
+            ends[name] = element.frame.maxY / app.frame.height
             app.terminate()
             app.launch()
         }
+        func search(_ text: String) {
+            app.buttons["Repertoire"].tap()
+            XCTAssertTrue(app.searchFields.firstMatch.waitForExistence(timeout: 10))
+            write(text)
+            XCTAssertTrue(piece.waitForExistence(timeout: 10))
+        }
+        search("godard au matin")
+        app.buttons["Add"].firstMatch.tap()
+        piece.tap()
+        scroll(to: way("IMSLP"))
+        way("IMSLP").tap()
+        fills("after a search", app.webViews.firstMatch)
+        app.buttons["Repertoire"].tap()
+        scroll(to: piece)
+        piece.tap()
+        scroll(to: way("IMSLP"))
+        way("IMSLP").tap()
+        fills("from the list", app.webViews.firstMatch)
+        search("godard au matin")
+        piece.tap()
+        scroll(to: way("Internet Archive"))
+        way("Internet Archive").tap()
+        let scan = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Godard'")).firstMatch
+        XCTAssertTrue(scan.waitForExistence(timeout: 40))
+        app.textFields["Words"].tap()
+        XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 10))
+        scan.tap()
+        fills("with the keyboard in the sheet", app.descendants(matching: .any).matching(identifier: "Pages as they came").firstMatch)
+        app.buttons["Learn a piece"].tap()
+        if app.buttons["My scores"].waitForExistence(timeout: 5) {
+            app.buttons["My scores"].tap()
+            write("nocturne op 9")
+            let name = app.staticTexts["Chopin - Nocturne Op 9 No 2 (E Flat Major)"].firstMatch
+            XCTAssertTrue(name.waitForExistence(timeout: 10))
+            name.tap()
+            sleep(2)
+            name.tap()
+            XCTAssertTrue(line(1).waitForExistence(timeout: 30))
+            app.navigationBars.buttons["Print"].tap()
+            XCTAssertTrue(app.descendants(matching: .any)["Page 1"].firstMatch.waitForExistence(timeout: 60))
+            fills("a score of the user", app.scrollViews.containing(NSPredicate(format: "label == 'Page 1'")).firstMatch)
+        }
         XCUIDevice.shared.orientation = .portrait
-        XCTAssertGreaterThan(ends.min() ?? 0, 0.8, "down to its end: \(ends)")
+        XCTAssertEqual(ends.filter { $0.value < 0.8 }.keys.sorted(), [], "\(ends)")
     }
 
     /// A piece that no list knows, added by hand: it has every way to a score, and its name is what each place is asked for.
