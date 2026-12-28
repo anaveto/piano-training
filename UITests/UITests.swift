@@ -3487,7 +3487,8 @@ final class UITests: XCTestCase {
             sleep(2)
         }
         begin("add A")
-        app.navigationBars.buttons.firstMatch.tap()
+        // From the music over the page before it to the first page.
+        for _ in 0..<2 { app.navigationBars.buttons.firstMatch.tap(); sleep(1) }
         home { shot("the switch"); XCTAssertTrue(app.switches["Metronome from the piano"].exists || app.switches.matching(NSPredicate(format: "label BEGINSWITH 'Metronome from the piano'")).firstMatch.exists) }
         begin("add A", ["-clicksOnKeyboard", "NO"])
         begin("add B", chooses: "Piano-B")

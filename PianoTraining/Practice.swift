@@ -206,7 +206,7 @@ final class Practice {
         // Bars that went wrong a moment ago may have become an exercise.
         courses[.passages]?.adopt(settings)
         guard !over, let next = choose() else {
-            log.notice("no further block: \(over ? "the time is over" : "nothing waits", privacy: .public); \(Int(self.total)) s of \(settings.practiceLength) min, left out \(self.without.map(\.rawValue).sorted(), privacy: .public)")
+            log.notice("no further block: \(over ? "the time is over" : "nothing waits", privacy: .public); \(Int(self.total)) s of \(self.settings.practiceLength) min, left out \(self.without.map(\.rawValue).sorted(), privacy: .public)")
             return end()
         }
         blocks.append(Block(id: blocks.count, subject: next.subject, part: next.part, kind: next.kind, reason: next.reason))

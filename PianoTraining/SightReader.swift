@@ -176,7 +176,7 @@ final class SightReader {
     /// Begins a session with the first exercises ahead.
     func start(_ settings: Settings, waiting: Bool, part: Part? = nil) {
         guard phase == .stopped else { return }
-        log.notice("\(course.subject.rawValue) starts\(waiting ? ", waits for the pedal" : "")\(part.map { ": \($0.id)" } ?? "")")
+        log.notice("\(self.course.subject.rawValue) starts\(waiting ? ", waits for the pedal" : "")\(part.map { ": \($0.id)" } ?? "")")
         self.settings = settings
         self.part = part
         Expression.usual = settings.levels.map(Double.init)
@@ -354,7 +354,7 @@ final class SightReader {
         if answered < passages.count, passages[answered].isPractice, passages[answered].isThrough { answer() }
         // Of a piece also the bars that were reached count.
         if part != nil, answered < passages.count { answer() }
-        log.notice("\(course.subject.rawValue) stops after \(answered) exercises")
+        log.notice("\(self.course.subject.rawValue) stops after \(self.answered) exercises")
         course.waiting = []
         if isAutomatic { course.closeCheckUp() }
         phase = .stopped
@@ -1453,7 +1453,7 @@ final class SightReader {
                 }
                 Speeds.shared.note(places, of: climbing.id, stood.key)
             }
-            log.notice("push \(id) \(passage.isClean ? "clean" : "mistake"): \(turn!)\(runs[stood.run].climb.isOver ? "; put away" : "")")
+            log.notice("push \(id) \(passage.isClean ? "clean" : "mistake"): \(self.turn!)\(self.runs[stood.run].climb.isOver ? "; put away" : "")")
         }
         statistics.notes.add(NoteLog.Exercise(kind: beat != nil ? "rhythm" : chords != nil ? "progression" : sheet != nil ? "lead" : own != nil ? "technique" : part == nil ? isFree ? "free" : "reading" : part!.item == nil ? "piece" : "passage", exercise: passage.id, key: passage.piece.key.rawValue, tempo: passage.tempo,
                                               beat: Int((1 / passage.pace * 60 / Double(passage.tempo)).rounded()), hand: passage.hand, share: share(score), notes: passage.played,
@@ -1747,7 +1747,7 @@ final class SightReader {
         record()
         answer()
         course.waiting = []
-        log.notice("\(course.subject.rawValue) stops after \(answered) exercises: the last one is over")
+        log.notice("\(self.course.subject.rawValue) stops after \(self.answered) exercises: the last one is over")
         phase = .stopped
         end()
         onEnd?()
