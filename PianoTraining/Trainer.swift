@@ -132,7 +132,7 @@ final class Trainer {
         }
         played.append(note)
         tail = Array((tail + [note]).suffix(question.count))
-        let asks = settings.asksVerdict(course.subject) && !isNew
+        let asks = settings.asksVerdict(course.subject)
         // After a wrong answer the right one counts wherever it begins.
         if asked == nil, !asks, tail == question { played = tail }
         guard played.count == question.count else { return }
@@ -140,13 +140,7 @@ final class Trainer {
         let right = judge(asked.map { now - $0 })
         if isNew {
             let byEar = right && !isNamed
-            isNamed = true
-            if right {
-                course.shown("\(question[0])")
-                phase = .shown
-            } else {
-                played = []
-            }
+            name(right)
             return run {
                 try await pause(self.settings.spacing)
                 if !right || byEar { self.sound() }
@@ -166,6 +160,17 @@ final class Trainer {
             } else {
                 self.sound()
             }
+        }
+    }
+
+    /// A new note was tried, and has its name from now on.
+    private func name(_ right: Bool) {
+        isNamed = true
+        if right {
+            course.shown("\(question[0])")
+            phase = .shown
+        } else {
+            played = []
         }
     }
 
@@ -194,17 +199,21 @@ final class Trainer {
         let played = played, seconds = asked.map { now - $0 }, asked = question.map { [Written(key: $0)] }
         var own = PlayedAnswer(played.map { [Written(key: $0)] })
         if played.count > 1 { given = own }
+        let stood = isNamed
         judging = { [self] in
             judging = nil
             let right = judge(seconds)
-            own.judge(PlayedAnswer.lineUp(played, asked.count) { played[$0] == asked[$1][0].key }.pairs, asked, tells: phase == .shown)
+            if isNew { name(right) }
+            own.judge(PlayedAnswer.lineUp(played, asked.count) { played[$0] == asked[$1][0].key }.pairs, asked, tells: phase == .shown || isNamed)
             given = own
             return .init(isCorrect: right, mistakes: own.mistakes)
         }
-        verdict.ask(course.subject, settings, .init(marks: played.count > 1, places: { own.places($0) }, judge: { [self] in
+        // A new note that was found by ear sounds once more with its name.
+        let isHeard = isNew ? !stood : settings.repeatCorrect
+        verdict.ask(course.subject, settings, .init(marks: played.count > 1, counts: !stood, places: { own.places($0) }, judge: { [self] in
             let judged = judging!()
             heard = 0
-            if phase == .shown, incorrect || settings.repeatCorrect {
+            if phase == .shown, incorrect || isHeard {
                 sound()
                 heard = now + times.end + settings.spacing
             }
@@ -390,8 +399,7 @@ final class ChordTrainer {
         let held = self.held.subtracting(left)
         drop()
         guard let chord, pressed, !verdict.isOpen else { return }
-        // Playing the notes that stand there is no answer.
-        if settings.asksVerdict(course.subject), help.isEmpty, answer.isEmpty { return take(down, held, chord) }
+        if settings.asksVerdict(course.subject), answer.isEmpty { return take(down, held, chord) }
         if self.held.isEmpty {
             // Let go before it was complete.
             if correct == nil, answer.isEmpty, fullest > 2 {
@@ -461,7 +469,7 @@ final class ChordTrainer {
             given = own
             return .init(isCorrect: right, mistakes: own.mistakes)
         }
-        verdict.ask(course.subject, settings, .init(places: { own.places($0) }, judge: { [self] in
+        verdict.ask(course.subject, settings, .init(counts: help.isEmpty, places: { own.places($0) }, judge: { [self] in
             let judged = judging!()
             heard = 0
             if !answer.isEmpty, !judged.isCorrect || settings.chordRepeat { heard = now + sound() }

@@ -584,7 +584,7 @@ struct EarQuestion: View {
     private var state: String {
         if trainer.incorrect, trainer.isShifted { return trainer.question.count == 1 ? "The right note, in another octave" : "The right notes, in another octave" }
         if !settings.autoNotes, settings.notes.isEmpty { return "No chosen note in this range" }
-        if trainer.given != nil { return " " }
+        if trainer.given != nil, !trainer.isNamed { return " " }
         switch trainer.phase {
         case .answering:
             let count = trainer.question.count

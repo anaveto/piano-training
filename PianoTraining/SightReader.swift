@@ -1545,6 +1545,9 @@ final class SightReader {
         if passage.isPlayed { log.notice("judged \(passage.id, privacy: .public): \(passage.account, privacy: .public)") } else {
             let struck = passage.played.filter { $0[3] > 0 }.count
             log.notice("not judged \(passage.id, privacy: .public): left alone, \(struck) of \(passage.played.count) notes and \(passage.extras.count) other keys, \(self.settings.leastPlayed) % asked")
+            // It counted as long as it might still have been played.
+            reckon()
+            record()
         }
         // It counts for what it asked, whatever stands there by now.
         course.answers = questions[number]
@@ -1974,14 +1977,19 @@ final class SightReader {
         if now != hidden { hidden = now }
     }
 
+    /// An exercise that is over and was left alone counts for nothing, as `answer` has it.
+    private func isLeft(_ number: Int) -> Bool {
+        number < answered && !passages[number].isPlayed && !(parts[number].map { $0.item == nil } == true && passages[number].score.points > 0)
+    }
+
     private func reckon() {
         while settled.passages < playing - 1 {
-            let score = passages[settled.passages].score
+            let score = isLeft(settled.passages) ? (points: 0, count: 0) : passages[settled.passages].score
             count(settled.passages, in: &tallies)
             settled = (settled.passages + 1, settled.points + score.points, settled.count + score.count)
             record()
         }
-        let open = passages[settled.passages...min(playing + 1, passages.count - 1)].map(\.scoreShown)
+        let open = (settled.passages...min(playing + 1, passages.count - 1)).filter { !isLeft($0) }.map { passages[$0].scoreShown }
         let count = open.reduce(settled.count) { $0 + $1.count }
         let share = count == 0 ? nil : open.reduce(settled.points) { $0 + $1.points } / Double(count)
         if share != accuracy { accuracy = share }
@@ -1990,7 +1998,7 @@ final class SightReader {
     /// By key, in Technique and for passages by what is played.
     private func count(_ number: Int, in tallies: inout [String: Tally]) {
         // A tune as it is written, before it is moved.
-        if course.subject == .transposing, passages[number].shift == 0 { return }
+        if course.subject == .transposing && passages[number].shift == 0 || isLeft(number) { return }
         let passage = passages[number], score = passage.score, step = course.subject == .transposing ? passage.item : nil
         let own: String? = beaten[number]?.exercise.item ?? voiced[number].map { Harmony.group($0.item) } ?? led[number].map { Leads.group($0.item) } ?? played[number].map { "\($0.drill.material):\($0.drill.form.short)" } ?? parts[number]?.name, item = step ?? own ?? "\(passage.piece.key.rawValue)"
         if score.count > 0 { tallies[item] = tallies[item, default: Tally()] + Tally(points: score.points, count: score.count) }
