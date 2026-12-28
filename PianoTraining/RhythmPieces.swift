@@ -64,7 +64,7 @@ extension Rhythm {
 
     /// An extract with it, in the key in which it was written, about as hard as `level`. `tempo`: beats a minute where a beat has three notes at most; slower where it has more, down to half,
     /// but for `isExact`. `hand`: this hand has the rhythm and plays alone, the app plays the other one.
-    static func exercise(_ item: String, level: Double, in keys: Set<MusicKey> = [], hand: Int? = nil, metres: Set<Metre> = [], not last: String? = nil, tempo: Double, isExact: Bool = false, _ library: Library = .shared, _ book: RhythmBook = .shared) -> RhythmExercise? {
+    static func exercise(_ item: String, level: Double, in keys: Set<MusicKey> = [], hand: Int? = nil, metres: Set<Metre> = [], not last: String? = nil, tempo: Double, isExact: Bool = false, bending: Bending = Bending(), _ library: Library = .shared, _ book: RhythmBook = .shared) -> RhythmExercise? {
         guard let (skill, ratio, _) = split(item), let row = book.row(skill?.id ?? ratio!.id, level, in: keys, hand: hand, metres: metres, not: last) else { return nil }
         let extract = library.extracts[row.extract], metre = extract.metre.split(separator: "/").compactMap { Int($0) }
         guard metre.count == 2 else { return nil }
@@ -75,7 +75,7 @@ extension Rhythm {
         var next = RhythmExercise(item: item, title: name(item)!, details: [library.title(row.extract)], sheet: sheet, hand: hand, isAccompanied: hand != nil, on: .pieces, level: row.level, metre: Metre(metre[0], metre[1]), share: share)
         next.piece = (row.extract, row.id, row.key)
         next.single = [1: 0, 2: 1][row.hands]
-        (next.bends, next.words) = bends(row.changes)
+        (next.bends, next.words) = bends(row.changes, bending)
         return next
     }
 
@@ -87,10 +87,10 @@ extension Rhythm {
     }
 
     /// How the tempo changes at such words: evenly up to the next one or the end, over two bars and more a little further. After an accelerando a ritardando leads back.
-    static func bends(_ changes: [(tick: Int, name: String)]) -> (bends: [Bend], words: [(tick: Int, name: String, part: Double?)]) {
+    static func bends(_ changes: [(tick: Int, name: String)], _ bending: Bending = Bending()) -> (bends: [Bend], words: [(tick: Int, name: String, part: Double?)]) {
         var bends: [Bend] = [], words: [(tick: Int, name: String, part: Double?)] = [], now = 1.0
         for (own, next) in zip(changes, changes.dropFirst()) {
-            let isLong = next.tick - own.tick >= 3840, to = own.name == "a tempo" ? 1 : own.name == "accel." ? (isLong ? 1.6 : 1.4) : now > 1 ? 1 : isLong ? 0.6 : 0.7
+            let isLong = next.tick - own.tick >= 3840, isFaster = own.name == "accel.", to = own.name == "a tempo" || !isFaster && now > 1 ? 1 : bending.end(isFaster: isFaster, isLong: isLong)
             if own.name != "a tempo" { bends.append(Bend(start: own.tick, end: next.tick, from: now, to: to)) }
             words.append((own.tick, own.name, own.name == "a tempo" ? nil : to))
             now = to

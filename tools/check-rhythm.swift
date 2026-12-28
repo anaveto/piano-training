@@ -76,6 +76,20 @@ func expect(_ name: String, _ ok: Bool) { print(ok ? "ok  " : "BAD ", name); if 
     expect("rhythms: \(made) made, \(failed)", failed.isEmpty)
 
     // MARK: Slower and faster
+    // How far: the usual numbers, and those that the user sets, in real pieces and near them on other notes.
+    for (own, meant, near) in [(Bending(), [0.7, 0.6, 1.4, 1.6], [[0.5, 0.6, 0.7], [0.5, 0.6, 0.7, 0.8], [1.4, 1.6, 1.8], [1.25, 1.4, 1.6, 1.8]]),
+                               (Bending(slowShort: 85, slowLong: 40, fastShort: 120, fastLong: 200), [0.85, 0.4, 1.2, 2], [[0.75, 0.8, 0.85], [0.3, 0.4, 0.55, 0.7], [1.2, 1.3, 1.4], [1.42, 1.67, 2]])] {
+        let kinds = [("rit.", 1920), ("rit.", 3840), ("accel.", 1920), ("accel.", 3840)], ends = kinds.map { name, long in Rhythm.bends([(480, name), (480 + long, "")], own) }
+        expect("in real pieces the tempo goes to \(ends.map { $0.bends[0].to })", ends.map { $0.bends[0].to } == meant && ends.map { $0.words[0].part } == meant && ends.allSatisfy { $0.bends[0].from == 1 })
+        let back = Rhythm.bends([(0, "accel."), (1920, "rit."), (3840, "")], own).bends
+        expect("after an accelerando back to 1: \(back.map(\.to))", back.map(\.to) == [meant[2], 1])
+        var drawn: [Set<Double>] = Array(repeating: [], count: 4)
+        for (at, (id, bars)) in [("slower", 4), ("slower", 8), ("faster", 4), ("faster", 8)].enumerated() { for _ in 0..<300 {
+            let bend = Rhythm.exercise(Skill.named[id]!, with: [], in: [Metre([4], 4)], bars: bars, .right, on: .tap, key: keys[7], tempo: 80, bending: own).bends[0]
+            if (bend.end - bend.start >= 3840) == (at % 2 == 1) { drawn[at].insert(bend.to) }
+        } }
+        expect("on other notes near that: \(drawn.map { $0.sorted() })", zip(drawn, near).allSatisfy { $0 == Set($1) })
+    }
     for skill in Skill.all where skill.group == .tempo {
         var wrong: [String] = [], shapes: Set<String> = []
         for _ in 0..<60 {
