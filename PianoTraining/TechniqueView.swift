@@ -60,7 +60,7 @@ struct TechniqueView: View {
                 Section("Beat") {
                     if !settings.autoTechnique {
                         LabeledContent("Tempo") {
-                            Stepper("\(own.tempo) beats a minute", value: $settings.technique.tempo, in: 20...300, step: 2).fixedSize()
+                            Stepper("\(own.tempo) quarter notes a minute", value: $settings.technique.tempo, in: 20...300, step: 2).fixedSize()
                         }
                         .padding(.vertical, 6)
                         Toggle("Free tempo: the music waits for each note", isOn: $settings.technique.isFree).padding(.vertical, 6)

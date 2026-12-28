@@ -1350,9 +1350,10 @@ final class SightReader {
         }
         let entry = settings.easyFirst ? entries.min { (bank.density($0), $0.exercise) < (bank.density($1), $1.exercise) }! : entries.randomElement()!
         shown.insert("\(grade)-\(entry.exercise)")
-        let parts = [key.name, "grade \(grade)", "\(tempo) beats a minute", hand.map { $0 == 0 ? "right hand alone" : "left hand alone" },
-                     course.remark(item)]
         let (piece, shade) = shaded(bank.piece(entry), hand)
+        // In 3/2 and 2/2 the half note goes at this tempo.
+        let parts = [key.name, "grade \(grade)", "\(tempo) \(piece.unit == 2 ? "half" : "quarter") notes a minute", hand.map { $0 == 0 ? "right hand alone" : "left hand alone" },
+                     course.remark(item)]
         return Passage(piece, settings, grade: grade, tempo: tempo, hand: hand, caption: parts.compactMap { $0 }.joined(separator: " · "), shade: shade)
     }
 

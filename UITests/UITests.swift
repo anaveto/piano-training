@@ -3393,18 +3393,18 @@ final class UITests: XCTestCase {
         step("pedal")
         XCTAssertTrue(app.staticTexts["Count 4"].waitForExistence(timeout: 5))
         func captions() -> [String] {
-            app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'beats a minute'")).allElementsBoundByIndex.map(\.label)
+            app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'quarter notes a minute'")).allElementsBoundByIndex.map(\.label)
         }
         let first = captions()
         XCTAssertEqual(first.count, 2)
-        XCTAssertEqual(Set(first), ["C · grade 2 · 60 beats a minute · new", "Am · grade 2 · 60 beats a minute · new"])
+        XCTAssertEqual(Set(first), ["C · grade 2 · 60 quarter notes a minute · new", "Am · grade 2 · 60 quarter notes a minute · new"])
         shot("count")
         sleep(12)
         shot("first exercise")
         let alone = app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'left hand alone'")).firstMatch
         XCTAssertTrue(alone.waitForExistence(timeout: 40))
         print("CAPTIONS \(captions())")
-        XCTAssertTrue(alone.label.contains("55 beats a minute"), alone.label)
+        XCTAssertTrue(alone.label.contains("55 quarter notes a minute"), alone.label)
         sleep(22)
         shot("left hand alone")
         step("pedal")
