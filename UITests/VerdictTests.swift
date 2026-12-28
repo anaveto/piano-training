@@ -67,25 +67,7 @@ extension UITests {
     private func music(_ titles: [String]) {
         for title in titles {
             fresh(#"{"verdictEverywhere":true,"waitForPedal":false,"options":{}}"#, title)
-            XCTAssertTrue(question.waitForExistence(timeout: 120), "\(title): not asked")
-            nothingSaid(title)
-            XCTAssertTrue(app.buttons["Correct"].exists && app.buttons["Incorrect"].exists, title)
-            shot("\(title) asked")
-            // What the keyboard still has to play would mark places.
-            step("leave")
-            sleep(1)
-            step("pedal left")
-            see("Where was it? Tap the place, or play its key", 5)
-            app.otherElements.matching(NSPredicate(format: "label BEGINSWITH 'Line ' AND value == 'not judged yet'")).firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.45, dy: 0.35)).tap()
-            see("1 place marked", 5)
-            shot("\(title) marked")
-            step("pedal")
-            XCTAssertTrue(told.waitForExistence(timeout: 5), title)
-            XCTAssertTrue(told.label.hasPrefix("You: incorrect. The app: "), told.label)
-            print("SAID \(title): \(told.label)")
-            shot("\(title) told")
-            step("pedal")
-            XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Count '")).firstMatch.waitForExistence(timeout: 6), "\(title): no count-off after it")
+            markLine(title)
             guard title == "Sight reading" else { continue }
             // The second one is left out by the keyboard, and not asked about; the third comes late.
             XCTAssertTrue(question.waitForExistence(timeout: 180), "\(title): not asked again")
@@ -96,6 +78,68 @@ extension UITests {
             shot("\(title), correct")
             app.buttons["Continue"].tap()
             XCTAssertTrue(app.buttons["Pause"].waitForExistence(timeout: 5))
+        }
+    }
+
+    /// The exercise on the page is over: incorrect by the left pedal, a tap on its line, confirmed by the middle pedal; then the next one is counted off.
+    private func markLine(_ title: String) {
+        XCTAssertTrue(question.waitForExistence(timeout: 120), "\(title): not asked")
+        nothingSaid(title)
+        XCTAssertTrue(app.buttons["Correct"].exists && app.buttons["Incorrect"].exists, title)
+        shot("\(title) asked")
+        // What the keyboard still has to play would mark places.
+        step("leave")
+        sleep(1)
+        step("pedal left")
+        see("Where was it? Tap the place, or play its key", 5)
+        app.otherElements.matching(NSPredicate(format: "label BEGINSWITH 'Line ' AND value == 'not judged yet'")).firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.45, dy: 0.35)).tap()
+        see("1 place marked", 5)
+        shot("\(title) marked")
+        step("pedal")
+        XCTAssertTrue(told.waitForExistence(timeout: 5), title)
+        XCTAssertTrue(told.label.hasPrefix("You: incorrect. The app: "), told.label)
+        print("SAID \(title): \(told.label)")
+        shot("\(title) told")
+        step("pedal")
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Count '")).firstMatch.waitForExistence(timeout: 6), "\(title): no count-off after it")
+    }
+
+    /// A piece of one's own, written by hand as in testPieces: its passages are asked about like all sheet music.
+    func testVerdictPieces() {
+        fresh(#"{"verdictEverywhere":true,"options":{}}"#, nil, ["exact"])
+        app.buttons["Pieces"].tap()
+        app.buttons["Write by hand"].tap()
+        XCTAssertTrue(app.staticTexts["Bar 1, press the next notes"].waitForExistence(timeout: 10))
+        step("keys 60 62 64 65")
+        XCTAssertTrue(app.staticTexts["Bar 2, press the next notes"].waitForExistence(timeout: 10))
+        step("keys 67 65 64 62")
+        XCTAssertTrue(app.staticTexts["Bar 3, press the next notes"].waitForExistence(timeout: 10))
+        app.buttons["Confirm"].tap()
+        sleep(2)
+        shot("Pieces, the list")
+        step("pedal")
+        markLine("Pieces")
+    }
+
+    /// Each training by itself in Automatic practice, from its check-up on: the verdict is asked for there, too, and then the work goes on.
+    func testVerdictPractice() {
+        let all = ["keys": "Sight reading", "rhythm": "Rhythm", "technique": "Technique", "harmony": "Progressions", "leads": "Lead sheets", "notes": "Ear", "byEar": "Playing by ear", "chords": "Chord notation", "theory": "Theory", "solo": "Improvisation"]
+        for (own, title) in all.sorted(by: { $0.key < $1.key }) {
+            let others = (all.keys + ["passages"]).filter { $0 != own }.map { "\"\($0)\"" }.joined(separator: ",")
+            fresh("{\"verdictEverywhere\":true,\"waitForPedal\":false,\"practiceWithout\":[\(others)],\"options\":{}}", nil, checkUp: true)
+            app.buttons["Automatic practice"].tap()
+            XCTAssertTrue(question.waitForExistence(timeout: 180), "\(title): not asked")
+            nothingSaid(title)
+            shot("\(title), Automatic practice")
+            step("leave")
+            step("pedal right")
+            XCTAssertTrue(told.waitForExistence(timeout: 5), title)
+            print("SAID \(title): \(told.label)")
+            shot("\(title), Automatic practice, told")
+            // It goes on by itself where both say correct and nothing is to be read.
+            if !app.buttons["Continue"].waitForNonExistence(timeout: 4) { step("pedal") }
+            if title == "Chord notation" { sleep(1); step("again") }
+            XCTAssertTrue(question.waitForExistence(timeout: 180), "\(title): the next one is not asked")
         }
     }
 
