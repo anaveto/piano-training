@@ -21,9 +21,9 @@ struct OwnLevels: Equatable {
         shift = rest.mapValues { min(1, max(-1, ($0 - usual) / Self.slope / 2)) }.filter { abs($0.value) >= 0.4 }
     }
 
-    @MainActor init(_ own: [OwnPiece], _ list: PieceList, _ pieces: Pieces) {
+    @MainActor init(_ own: [OwnPiece], _ pieces: Pieces, level: (OwnPiece) -> Double?) {
         self.init(tries: Dictionary(uniqueKeysWithValues: own.compactMap { one in
-            guard [.can, .once].contains(one.state), let learned = one.learned, let level = list[one.id]?.play ?? one.level, let work = one.work.flatMap({ pieces[$0] }) else { return nil }
+            guard [.can, .once].contains(one.state), let learned = one.learned, let level = level(one), let work = one.work.flatMap({ pieces[$0] }) else { return nil }
             // Only the days up to the one on which it was learned: what comes back later is no work on it.
             let last = Date.days(since: 2026) - max(0, Calendar.current.dateComponents([.day], from: learned, to: .practice).day ?? 0)
             let counts = work.plays.values.map { $0.filter { $0.day.map { $0 <= last } ?? true }.count }.filter { $0 > 0 }

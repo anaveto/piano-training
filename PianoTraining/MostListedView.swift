@@ -11,7 +11,7 @@ struct MostListedView: View {
     @State private var filter = Kept.defaults(PieceList.Most.self, "mostListed") ?? PieceList.Most()
 
     var body: some View {
-        let list = mine.list, found = list.most(filter, centre: centre, without: filter.hidesOwn ? Set(mine.all.map(\.id)) : [])
+        let list = mine.list, found = list.most(filter, centre: centre, without: filter.hidesOwn ? Set(mine.all.map(\.id)) : [], corrections: mine.corrections)
         PaperList {
             Section {
                 Menued("Level", "How hard the pieces are to play. “About yours”: from a level below yours to a level above.", [PieceList.Most.own] + Array(0...11), $filter.level) { $0 == PieceList.Most.own ? centre == nil ? "All" : "About yours" : "\($0) to \($0 + 1)" }
@@ -25,7 +25,7 @@ struct MostListedView: View {
                         HStack {
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(work.title)
-                                Text([list.composer(work), work.levels, "in \(work.lists ?? 1) list\(work.lists ?? 1 == 1 ? "" : "s")"].filter { !$0.isEmpty }.joined(separator: " · ")).font(.body).foregroundStyle(.secondary)
+                                Text([mine.composer(work), work.levels, "in \(work.lists ?? 1) list\(work.lists ?? 1 == 1 ? "" : "s")"].filter { !$0.isEmpty }.joined(separator: " · ")).font(.body).foregroundStyle(.secondary)
                             }
                             Spacer()
                             if let own = mine[work.id] { Text(own.state.rawValue).font(.body).foregroundStyle(.goodText) } else {

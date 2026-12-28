@@ -41,8 +41,13 @@ struct NextPieces {
     let day: Int
     /// What was harder or easier for the user than its level says.
     var shifts = OwnLevels()
+    /// What the user says of pieces in place of the list.
+    var corrections: [String: Correction] = [:]
     /// The pieces that may be chosen; all without it.
     var within: Set<String>? = nil
+
+    private var works: [ListedPiece] { corrections.isEmpty ? list.works : list.works.map { $0.corrected(corrections[$0.id]) } }
+    private func level(_ own: OwnPiece) -> Double? { list[own.id].flatMap { $0.corrected(corrections[$0.id]).play } ?? own.level }
 
     /// The areas by how much is missing. What was hardly played yet, but can be practised in the app, stands in the middle: nothing is known of it.
     static func weak(_ lines: [SkillReport.Line]) -> [Weak] {
@@ -56,7 +61,7 @@ struct NextPieces {
 
     /// Where the pieces to learn lie: about two thirds of the hardest that were played, so that each is learned in a short time. How long the last ones took moves it.
     var centre: Double {
-        let levels = own.filter { [.can, .once].contains($0.state) }.compactMap { one in (list[one.id]?.play ?? one.level).map { $0 + (shifts.shift[one.id] ?? 0) } }.sorted()
+        let levels = own.filter { [.can, .once].contains($0.state) }.compactMap { one in level(one).map { $0 + (shifts.shift[one.id] ?? 0) } }.sorted()
         var level = levels.isEmpty ? min(8, (reads ?? 2) + 1) : max(1, levels[min(levels.count - 1, levels.count * 9 / 10)] * 0.62)
         // Whatever year it was: a piece from before the app counts as one from now.
         let days = own.compactMap { one in one.begun.flatMap { begun in one.learned.map { (end: $0, days: max(0, $0.timeIntervalSince(begun) / 86400)) } } }.sorted { $0.end < $1.end }.suffix(5).map(\.days)
@@ -76,10 +81,10 @@ struct NextPieces {
         let isFree = wish.focus.isEmpty && others.isEmpty
         let named = isFree ? Array(weak.filter { !liking.hidden.contains(PieceTag(.trains, $0.area.rawValue)) }.prefix(4)).map(\.area) : weak.map(\.area).filter(wish.focus.contains) + Trained.allCases.filter { area in wish.focus.contains(area) && !weak.contains { $0.area == area } }
         let areas = named.map { Goal(area: $0) } + others.map { Goal(aim: $0) }
-        let met = Set(own.compactMap { list[$0.id]?.era })
+        let works = works, met = Set(own.compactMap { list[$0.id]?.era })
         // The longer way at the ends of the scale, where few pieces are.
         for width in [1.0, 1.7, 3, 12] {
-            let open = list.works.filter { work in
+            let open = works.filter { work in
                 guard let play = work.play, play - centre <= min(width, 1.7), centre - play <= width, !known.contains(work.id), !(work.of.map(known.contains) ?? false), work.trains != nil || others.contains { $0.holds(work) }, !liking.hides(work, list), within?.contains(work.id) ?? true else { return false }
                 return (wish.eras.isEmpty || work.era.map { wish.eras.contains($0.rawValue) } ?? false) && (work.bars.map(wish.stay.bars.contains) ?? (wish.stay == .weeks))
             }
@@ -119,7 +124,7 @@ struct NextPieces {
     private func sight(_ wish: Wish, _ known: Set<String>, _ composers: Set<Int>) -> Pick? {
         let level = max(0, (reads ?? max(1, centre - 2)) + 0.5 * Double(wish.shift))
         // Of the ones that lie nearest, and none that is much harder.
-        let near = list.works.filter { work in
+        let near = works.filter { work in
             guard let read = work.read, read - level <= 1, (work.play ?? 0) - level <= 2.5, within?.contains(work.id) ?? work.isTyped, !known.contains(work.id), !composers.contains(work.c), !liking.hides(work, list) else { return false }
             return work.bars.map { $0 <= 40 } ?? false
         }.sorted { (abs($0.read! - level), $0.id) < (abs($1.read! - level), $1.id) }.prefix(20)
@@ -140,10 +145,10 @@ extension PieceList {
     }
 
     /// The pieces that the most lists name, the most often named first. A set as a whole is no piece to learn.
-    func most(_ filter: Most, centre: Double?, without own: Set<String>) -> [ListedPiece] {
+    func most(_ filter: Most, centre: Double?, without own: Set<String>, corrections: [String: Correction] = [:]) -> [ListedPiece] {
         // A piece at the edge belongs to the level that begins there.
         let range = filter.level != Most.own ? Double(filter.level)..<Double(filter.level + 1) : centre.map { $0 - 1..<$0 + 1 } ?? 0..<13
-        return works.filter { work in
+        return (corrections.isEmpty ? works : works.map { $0.corrected(corrections[$0.id]) }).filter { work in
             guard let play = work.play, range.contains(play), work.lists ?? 0 > 0, !(work.tags?.contains("set") ?? false), !own.contains(work.id) else { return false }
             return (filter.eras.isEmpty || work.era.map { filter.eras.contains($0.rawValue) } ?? false) && (filter.kinds.isEmpty || !filter.kinds.isDisjoint(with: work.tags ?? []))
         }.sorted { ($1.lists!, $0.rank ?? 99, $0.id) < ($0.lists!, $1.rank ?? 99, $1.id) }.prefix(200).map { $0 }

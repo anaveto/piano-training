@@ -247,9 +247,10 @@ struct BookPage: View {
     private func away(_ label: String, _ act: @escaping () -> Void) -> some View { Button(label, systemImage: "minus.circle.fill", role: .destructive, action: act).labelStyle(.iconOnly).buttonStyle(.borderless).foregroundStyle(.badText) }
 
     private func name(_ work: ListedPiece) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
+        let work = mine.shown(work)
+        return VStack(alignment: .leading, spacing: 2) {
             Text(work.title)
-            Text([mine.list.composer(work), work.of ?? "", work.levels].filter { !$0.isEmpty }.joined(separator: " · ")).font(.body).foregroundStyle(.secondary)
+            Text([mine.composer(work), work.of ?? "", work.levels].filter { !$0.isEmpty }.joined(separator: " · ")).font(.body).foregroundStyle(.secondary)
         }
     }
 

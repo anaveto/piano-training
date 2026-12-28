@@ -47,7 +47,7 @@ struct RepertoireView: View {
                     } header: { Text("To play again") } footer: { Text("Pieces you want to keep ready, the longest overdue first. “Step by step” begins with the hardest bars, then comes the whole piece. Each time, they come back later.") }
                 }
                 ForEach([OwnPiece.State.learning, .want, .can, .once]) { state in
-                    let own = mine.all.filter { $0.state == state }.sorted { ($0.composer, $0.title) < ($1.composer, $1.title) }
+                    let own = mine.all.filter { $0.state == state }.sorted { (mine.composer($0), mine.title($0)) < (mine.composer($1), mine.title($1)) }
                     if !own.isEmpty { Section(state.rawValue) { ForEach(own) { row($0) } } }
                 }
                 if mine.all.isEmpty { Section { Text("Your pieces go here. Search for one above and add it, or import a list from a file.").foregroundStyle(.secondary) } }
@@ -80,8 +80,11 @@ struct RepertoireView: View {
             try? await Task.sleep(for: .milliseconds(120))
             guard !Task.isCancelled else { return }
             let list = list, text = text
-            let found = await Task.detached { list.search(text) }.value
+            var found = await Task.detached { list.search(text) }.value
             guard !Task.isCancelled else { return }
+            // By the user's own title, too.
+            let own = mine.corrected(matching: text)
+            (found.works, found.isSure) = (own + found.works.filter { work in !own.contains(work) }, found.isSure || !own.isEmpty)
             self.found = found
             if !text.isEmpty { log.notice("repertoire search “\(text, privacy: .public)”: \(found.works.count) pieces, \(found.bare.count) bare titles; first \(found.works.prefix(3).map(\.id).joined(separator: ", "), privacy: .public)") }
             await look(text)
@@ -104,7 +107,7 @@ struct RepertoireView: View {
                 NavigationLink { page(pick.work.id, isSight: pick.isSight) } label: {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(pick.work.title)
-                        Text([list.composer(pick.work), pick.work.levels, Books.shared.names(with: pick.id)].filter { !$0.isEmpty }.joined(separator: " · ")).font(.body).foregroundStyle(.secondary)
+                        Text([mine.composer(pick.work), pick.work.levels, Books.shared.names(with: pick.id)].filter { !$0.isEmpty }.joined(separator: " · ")).font(.body).foregroundStyle(.secondary)
                         Text(pick.reason).font(.body).foregroundStyle(.goodText)
                         let marks = liking.marks(pick.work, list)
                         if !marks.isEmpty { Flow(gap: 6) { ForEach(marks.prefix(5), id: \.tag) { TagMark(name: $0.tag.name, likes: $0.likes) } }.padding(.top, 2) }
@@ -145,7 +148,7 @@ struct RepertoireView: View {
     private func choose(moves: Bool = false) {
         guard PieceList.isThere else { return }
         let keys = courses.keys.levels.values, reads = keys.isEmpty ? nil : Scale.reading.level(keys.reduce(0, +) / Double(keys.count))
-        let next = NextPieces(list: list, own: mine.all, unwanted: mine.unwanted, seen: mine.seen, liking: mine.liking, weak: NextPieces.weak(SkillMap.shared.report.lines), reads: reads, day: Date.days(since: 2001), shifts: OwnLevels(mine.all, list, .shared), within: wish.fromBooks ?? false && !Books.shared.all.isEmpty ? Books.shared.pieces : nil), wish = wish
+        let next = NextPieces(list: list, own: mine.all, unwanted: mine.unwanted, seen: mine.seen, liking: mine.liking, weak: NextPieces.weak(SkillMap.shared.report.lines), reads: reads, day: Date.days(since: 2001), shifts: OwnLevels(mine.all, .shared, level: mine.level), corrections: mine.corrections, within: wish.fromBooks ?? false && !Books.shared.all.isEmpty ? Books.shared.pieces : nil), wish = wish
         liking = next.liking
         leftOut = wish.focus.isEmpty && wish.aims == nil ? next.weak.prefix(4).map(\.area).filter { next.liking.hidden.contains(PieceTag(.trains, $0.rawValue)) } : []
         choosing?.cancel()
@@ -166,12 +169,12 @@ struct RepertoireView: View {
     private func row(_ own: OwnPiece) -> some View {
         NavigationLink { page(own.id) } label: {
             VStack(alignment: .leading, spacing: 2) {
-                Text(own.title)
-                Text([own.composer, list[own.id]?.levels ?? own.level.map { own.isGuessed == true ? "to play about \(Int($0.rounded()))" : "to play \($0.formatted(.number.precision(.fractionLength(1))))" } ?? "", own.played.max().map { "played \($0.formatted(date: .abbreviated, time: .omitted))" } ?? "", own.book]
+                Text(mine.title(own))
+                Text([mine.composer(own), mine.work(own.id)?.levels ?? own.level.map { own.isGuessed == true ? "to play about \(Int($0.rounded()))" : "to play \($0.formatted(.number.precision(.fractionLength(1))))" } ?? "", own.played.max().map { "played \($0.formatted(date: .abbreviated, time: .omitted))" } ?? "", own.book]
                     .filter { !$0.isEmpty }.joined(separator: " · ")).font(.body).foregroundStyle(.secondary)
             }
         }
-        .deletes(own.title, own.loss, word: "Remove", id: own.id, leaving: $leaving) { mine.remove(own.id) }
+        .deletes(mine.title(own), own.loss, word: "Remove", id: own.id, leaving: $leaving) { mine.remove(own.id) }
     }
 
     @ViewBuilder private var results: some View {
@@ -183,12 +186,12 @@ struct RepertoireView: View {
         }
         if !found.works.isEmpty {
             Section {
-                ForEach(found.works) { work in
+                ForEach(found.works.map(mine.shown)) { work in
                     NavigationLink { page(work.id) } label: {
                         HStack {
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(work.title)
-                                Text([list.composer(work), work.of ?? "", work.levels, Books.shared.names(with: work.id)].filter { !$0.isEmpty }.joined(separator: " · ")).font(.body).foregroundStyle(.secondary)
+                                Text([mine.composer(work), work.of ?? "", work.levels, Books.shared.names(with: work.id)].filter { !$0.isEmpty }.joined(separator: " · ")).font(.body).foregroundStyle(.secondary)
                             }
                             Spacer()
                             if let own = mine[work.id] { Text(own.state.rawValue).font(.body).foregroundStyle(.goodText) } else {
@@ -448,10 +451,10 @@ struct RepertoirePiece: View {
     /// Movements, or the pieces of a set.
     @State private var parts: [ListedPiece] = []
 
-    private var work: ListedPiece? { mine.list[id] }
+    private var work: ListedPiece? { mine.work(id) }
     private var own: OwnPiece? { mine[id] }
     private var title: String { work?.title ?? own?.title ?? "" }
-    private var composer: String { work.map(mine.list.composer) ?? own?.composer ?? "" }
+    private var composer: String { work.map(mine.composer) ?? own?.composer ?? "" }
 
     var body: some View {
         PaperList {
@@ -461,13 +464,14 @@ struct RepertoirePiece: View {
                     Text([composer, work?.of ?? "", work?.era?.name ?? "", work?.bars.map { "\($0) bars" } ?? ""].filter { !$0.isEmpty }.joined(separator: " · ")).foregroundStyle(.secondary)
                 }
                 if let level = work?.playing { LabeledContent("Level to play", value: level) }
-                if let play = work?.play, let shift = OwnLevels(mine.all, mine.list, .shared).shift[id] {
+                if let play = work?.play, let shift = OwnLevels(mine.all, .shared, level: mine.level).shift[id] {
                     LabeledContent { Text("about \((play + shift).formatted(.number.precision(.fractionLength(1))))") } label: { Named(Words("For you", shift > 0 ? "It took you more practice than other pieces of its level. Next pieces counts with it." : "It took you less practice than other pieces of its level. Next pieces counts with it.")) }
                 }
                 if let level = work?.reading { LabeledContent("Level to read", value: level) }
                 if let work {
                     let trains = Trained.allCases.filter { work.strength($0) >= 75 }.sorted { work.strength($0) > work.strength($1) }
-                    if !trains.isEmpty { LabeledContent("Trains", value: trains.prefix(5).map(\.name).joined(separator: ", ")) }
+                    if !trains.isEmpty { LabeledContent("Trains", value: trains.prefix(mine.corrections[work.id]?.trains == nil ? 5 : trains.count).map(\.name).joined(separator: ", ")) }
+                    NavigationLink("Correct the piece") { CorrectionView(id: work.id) }
                 }
             }
             Section {
@@ -490,6 +494,7 @@ struct RepertoirePiece: View {
                         TextField("Composer", text: text(\.composer), prompt: Text("Composer").foregroundStyle(.secondary))
                         OwnLevel("Level to play", "How hard the piece is to play, on the scale of the whole app: 12 is the hardest. It helps the app to choose the next ones.", Binding { own.level } set: { new in change { ($0.level, $0.isGuessed) = (new, false) } })
                         if own.isGuessed == true { Text("The app's estimate, from the composer and the title. Set it if you know better.").font(.body).foregroundStyle(.secondary) }
+                        Chosen("Trains", nil, Trained.allCases, Binding { Set((mine.corrections[id]?.trains ?? []).compactMap(Trained.init)) } set: { new in mine.correct(id) { $0.trains = new.isEmpty ? nil : Set(new.map(\.rawValue)) } }, none: "Not set") { $0.name }
                     }
                     TextField("Book", text: text(\.book), prompt: Text("Book").foregroundStyle(.secondary))
                     TextField("Remarks", text: text(\.note), prompt: Text("Remarks").foregroundStyle(.secondary), axis: .vertical)
@@ -522,8 +527,8 @@ struct RepertoirePiece: View {
                 Section("Its parts") { ForEach(parts) { part in
                     NavigationLink { RepertoirePiece(player: player, statistics: statistics, course: course, id: part.id) } label: {
                         VStack(alignment: .leading, spacing: 2) {
-                            Text(part.title)
-                            Text(part.levels + (part.isTyped ? " · score in the app" : "")).font(.body).foregroundStyle(.secondary)
+                            Text(mine.shown(part).title)
+                            Text(mine.shown(part).levels + (part.isTyped ? " · score in the app" : "")).font(.body).foregroundStyle(.secondary)
                         }
                     }
                 } }
@@ -535,8 +540,8 @@ struct RepertoirePiece: View {
                     if let all = like[way], !all.isEmpty { Section(name) { ForEach(all) { other in
                         NavigationLink { RepertoirePiece(player: player, statistics: statistics, course: course, id: other.id) } label: {
                             VStack(alignment: .leading, spacing: 2) {
-                                Text(other.title)
-                                Text("\(mine.list.composer(other)) · \(other.levels)").font(.body).foregroundStyle(.secondary)
+                                Text(mine.shown(other).title)
+                                Text("\(mine.composer(other)) · \(mine.shown(other).levels)").font(.body).foregroundStyle(.secondary)
                             }
                         }
                     } } }

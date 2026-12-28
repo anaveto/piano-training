@@ -134,6 +134,48 @@ func check(_ right: Bool, _ what: String) {
         check(one.shift.keys.sorted() == ["e", "f"] && one.shift["e"]! > 0.9 && one.shift["f"]! < -0.9, "three times the practice: a level harder; a third of it: a level easier \(one.shift)")
         check(OwnLevels(tries: ["a": (3, 8), "e": (4, 34), "f": (5, 6)]).shift.isEmpty, "three pieces are too few to compare")
     }
+    // The user's words over the list's: kept, used by the suggestions, and put back.
+    do {
+        let root = folder.appending(path: "corrected"), kept = Repertoire(root, list)
+        var now = next
+        func picks(_ shift: Int, _ wish: NextPieces.Wish = .init()) -> [NextPieces.Pick] { var wish = wish; wish.shift = shift; now.corrections = kept.corrections; return now.picks(wish) }
+        let one = picks(0)[0].work, bare = list.works.first { $0.trains == nil && abs(($0.play ?? 0) - next.centre) < 0.3 && $0.sure ?? 0 < 3 && $0.bars == nil }!
+        kept.correct(one.id) { ($0.title, $0.play) = ("My own title", 10) }
+        kept.correct(bare.id) { $0.trains = [Trained.octaves.rawValue, Trained.leaps.rawValue] }
+        check(kept.work(one.id)?.title == "My own title" && kept.work(one.id)?.playing == "10.0" && kept.corrected(matching: "my own tit").map(\.id) == [one.id], "title and level by the user, found by that title")
+        check(!picks(0).contains { $0.id == one.id }, "a piece set to level 10 is no longer suggested at \(next.centre)")
+        check(kept.work(bare.id)?.trained == [.octaves, .leaps] && picks(0, .init(focus: [.octaves])).contains { $0.id == bare.id }, "what it trains was not known: said by the user, it is suggested for that (\(bare.title))")
+        let own = kept.add(kept.work(one.id)!, .can)
+        check(own.title == one.title && kept.title(own) == "My own title" && kept.level(own) == 10, "on the list with the user's words, and the list's are not lost")
+        var plays = next
+        (plays.own, plays.corrections) = ([own], kept.corrections)
+        check(abs(plays.centre - 6.2) < 0.01, "the user's level of a piece that can be played moves the suggestions: \(plays.centre)")
+        let whole = try kept.whole(), other = Repertoire(folder.appending(path: "corrected-2"), list)
+        _ = other.take(whole)
+        check(Repertoire(root, list).corrections == kept.corrections && other.corrections == kept.corrections, "there after a new start, and out of a file")
+        for id in [one.id, bare.id] { kept.correct(id) { $0 = Correction() } }
+        check(kept.corrections.isEmpty && kept.work(one.id)?.title == one.title && kept.work(one.id)?.play == one.play, "as in the list again")
+        kept.correct("own-1") { $0.trains = [Trained.runs.rawValue] }
+        kept.put(OwnPiece(id: "own-1", title: "By hand", composer: ""))
+        kept.remove("own-1")
+        check(kept.corrections.isEmpty, "a piece by hand takes them with it")
+    }
+    // What version 35 wrote is read, and what is written now has all that 35 reads, in its form.
+    do {
+        struct Then: Decodable {
+            struct Piece: Decodable { let id: String, state: OwnPiece.State, title: String, composer: String, level: Double?, isGuessed: Bool?, added: Date, begun: Date?, learned: Date?, played: [Date], book: String, note: String, pause: Int?, work: String?, through: Date? }
+            let version: Int, pieces: [Piece], unwanted: Set<String>, seen: Set<String>?, ratings: [String: Rating]?, taste: Taste?
+        }
+        let root = folder.appending(path: "then"), text = "{\"version\":1,\"unwanted\":[\"chopin-op28-7\"],\"seen\":[],\"pieces\":[{\"id\":\"chopin-op28-4\",\"state\":\"Can play\",\"title\":\"Prelude\",\"composer\":\"Chopin\",\"level\":4.5,\"added\":788000000,\"learned\":788100000,\"played\":[788100000],\"book\":\"HN 73\",\"note\":\"slowly\",\"pause\":28,\"through\":788100000}]}"
+        try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+        try Data(text.utf8).write(to: root.appending(path: "repertoire.json"))
+        let kept = Repertoire(root, list)
+        check(kept.all.count == 1 && kept.all[0].pause == 28 && kept.all[0].note == "slowly" && kept.unwanted == ["chopin-op28-7"], "the file of version 35 opens")
+        kept.correct("chopin-op28-4") { $0.play = 5 }
+        kept.played("chopin-op28-4")
+        let then = try JSONDecoder().decode(Then.self, from: Data(contentsOf: root.appending(path: "repertoire.json")))
+        check(then.pieces.count == 1 && then.pieces[0].book == "HN 73" && then.pieces[0].level == 4.5 && then.pieces[0].played.count == 2, "version 35 opens the file of now")
+    }
     // The most listed pieces, level by level.
     for level in [PieceList.Most.own] + Array(0...11) {
         var most = PieceList.Most()

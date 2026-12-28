@@ -106,7 +106,7 @@ struct TasteView: View {
             if !mine.ratings.isEmpty {
                 Section("Rated pieces") {
                     ForEach(mine.ratings.sorted { $0.value.day > $1.value.day }, id: \.key) { id, rating in
-                        LabeledContent(mine.list[id]?.title ?? mine[id]?.title ?? id) { Text(String(repeating: "★", count: rating.stars)).foregroundStyle(Color.fair).accessibilityLabel("\(rating.stars) stars") }
+                        LabeledContent(mine.work(id)?.title ?? mine[id]?.title ?? id) { Text(String(repeating: "★", count: rating.stars)).foregroundStyle(Color.fair).accessibilityLabel("\(rating.stars) stars") }
                             .swipeActions { Button("Take the rating away", role: .destructive) { mine.rate(id, nil); learn() } }
                     }
                 }

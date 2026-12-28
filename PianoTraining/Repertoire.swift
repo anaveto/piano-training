@@ -342,10 +342,12 @@ final class Repertoire {
     private(set) var seen: Set<String> = []
     /// How pieces were liked, on the list or not, and what the user set for the suggestions.
     private(set) var ratings: [String: Rating] = [:]
+    /// What the user says of a piece in place of the list, on the user's list or not (RepertoireChoices.swift).
+    private(set) var corrections: [String: Correction] = [:]
     var taste = Taste() { didSet { if taste != oldValue { save() } } }
     @ObservationIgnored private let file: URL
     @ObservationIgnored let list: PieceList
-    private struct Saved: Codable { var version = 1, pieces: [OwnPiece], unwanted: Set<String>, books: [Book]? = nil, seen: Set<String>? = nil, ratings: [String: Rating]? = nil, taste: Taste? = nil }
+    private struct Saved: Codable { var version = 1, pieces: [OwnPiece], unwanted: Set<String>, books: [Book]? = nil, seen: Set<String>? = nil, ratings: [String: Rating]? = nil, taste: Taste? = nil, corrections: [String: Correction]? = nil }
 
     init(_ root: URL = .applicationSupportDirectory, _ list: PieceList = .shared) {
         file = root.appending(path: "repertoire.json")
@@ -356,12 +358,14 @@ final class Repertoire {
         seen = saved.seen ?? []
         ratings = saved.ratings ?? [:]
         taste = saved.taste ?? Taste()
+        // An entry of the list may have gone into another one since.
+        corrections = Dictionary((saved.corrections ?? [:]).map { (list[$0.key]?.id ?? $0.key, $0.value) }) { first, _ in first }
     }
 
     private func save() {
         do {
             try FileManager.default.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
-            try Kept.write(JSONEncoder().encode(Saved(pieces: all, unwanted: unwanted, seen: seen, ratings: ratings, taste: taste)), to: file)
+            try Kept.write(JSONEncoder().encode(Saved(pieces: all, unwanted: unwanted, seen: seen, ratings: ratings, taste: taste, corrections: corrections)), to: file)
         } catch { log.error("repertoire not written: \(error, privacy: .public)") }
     }
 
@@ -387,6 +391,8 @@ final class Repertoire {
             if own.state != state { move(&own, state); put(own) }
             return own
         }
+        // As the list has it: the user's own words stand beside it.
+        let work = list[work.id] ?? work
         var own = OwnPiece(id: work.id, title: work.title, composer: list.composer(work), level: work.play)
         move(&own, state)
         put(own)
@@ -401,12 +407,20 @@ final class Repertoire {
         if state == .can, own.learned == nil { own.learned = .practice }
     }
 
-    func remove(_ id: String) { log.notice("repertoire: \(id, privacy: .public) taken off the list"); all.removeAll { $0.id == id }; save() }
+    func remove(_ id: String) { log.notice("repertoire: \(id, privacy: .public) taken off the list"); all.removeAll { $0.id == id }; if list[id] == nil { corrections[id] = nil }; save() }
     func refuse(_ id: String) { log.notice("repertoire: \(id, privacy: .public) not wanted"); unwanted.insert(id); save() }
     func readAtSight(_ id: String) { seen.insert(id); save() }
     /// Swiped away or read at sight: it may be suggested again.
     func bringBack(_ id: String) { log.notice("repertoire: \(id, privacy: .public) brought back"); unwanted.remove(id); seen.remove(id); save() }
     func rate(_ id: String, _ rating: Rating?) { ratings[id] = rating; save() }
+    func correct(_ id: String, _ how: (inout Correction) -> Void) {
+        let old = corrections[id] ?? Correction()
+        var new = old
+        how(&new)
+        guard new != old else { return }
+        corrections[id] = new == Correction() ? nil : new
+        save()
+    }
     /// For the suggestions and the colours.
     var liking: Liking { Liking(values: taste.values(Taste.learned(ratings, list)), hidden: taste.hidden, weight: taste.weight.points) }
 
@@ -461,10 +475,10 @@ final class Repertoire {
     func table() -> String {
         func cell(_ text: String) -> String { text.contains(where: { ",\"\n\r".contains($0) }) ? "\"" + text.replacingOccurrences(of: "\"", with: "\"\"") + "\"" : text }
         func day(_ date: Date?) -> String { date?.formatted(.iso8601.year().month().day()) ?? "" }
-        let rows = all.map { [$0.composer, $0.title, $0.state.rawValue, $0.level.map { String(format: "%.1f", $0) } ?? "", day($0.added), day($0.begun), day($0.learned), day($0.played.max()), $0.book, $0.note, $0.id] }
+        let rows = all.map { [composer($0), title($0), $0.state.rawValue, (corrections[$0.id]?.play ?? $0.level).map { String(format: "%.1f", $0) } ?? "", day($0.added), day($0.begun), day($0.learned), day($0.played.max()), $0.book, $0.note, $0.id] }
         return ([Self.heads] + rows).map { $0.map(cell).joined(separator: ",") }.joined(separator: "\r\n") + "\r\n"
     }
-    func whole() throws -> Data { try JSONEncoder().encode(Saved(pieces: all, unwanted: unwanted, books: Books.shared.all, seen: seen, ratings: ratings, taste: taste)) }
+    func whole() throws -> Data { try JSONEncoder().encode(Saved(pieces: all, unwanted: unwanted, books: Books.shared.all, seen: seen, ratings: ratings, taste: taste, corrections: corrections)) }
 
     /// A line of a file that fits several pieces or none.
     struct Unclear: Identifiable {
@@ -482,6 +496,7 @@ final class Repertoire {
             // The later rating of a piece counts.
             ratings.merge(saved.ratings ?? [:]) { $0.day > $1.day ? $0 : $1 }
             if let other = saved.taste, taste == Taste() { taste = other }
+            corrections.merge(saved.corrections ?? [:]) { own, _ in own }
             Books.shared.take(saved.books ?? [])
             save()
             return (saved.pieces.count, [])

@@ -35,7 +35,7 @@ struct SwipedView: View {
     }
 
     @ViewBuilder private func part(_ name: String, _ ids: Set<String>) -> some View {
-        let all = ids.map { id in (id: id, title: mine.list[id]?.title ?? mine[id]?.title ?? id, by: mine.list[id].map(mine.list.composer) ?? "") }.sorted { ($0.by, $0.title) < ($1.by, $1.title) }
+        let all = ids.map { id in (id: id, title: mine.work(id)?.title ?? mine[id]?.title ?? id, by: mine.list[id].map(mine.composer) ?? "") }.sorted { ($0.by, $0.title) < ($1.by, $1.title) }
         if !all.isEmpty {
             Section(name) {
                 ForEach(all, id: \.id) { one in
@@ -43,7 +43,7 @@ struct SwipedView: View {
                         HStack {
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(one.title)
-                                Text([one.by, mine.list[one.id]?.levels ?? ""].filter { !$0.isEmpty }.joined(separator: " · ")).font(.body).foregroundStyle(.secondary)
+                                Text([one.by, mine.work(one.id)?.levels ?? ""].filter { !$0.isEmpty }.joined(separator: " · ")).font(.body).foregroundStyle(.secondary)
                             }
                             Spacer()
                             Button("Bring back") { withAnimation { mine.bringBack(one.id) } }.buttonStyle(.borderless)
@@ -101,5 +101,51 @@ struct DaysView: View {
                 Button("Take the date away", systemImage: "xmark.circle") { change(nil) }.labelStyle(.iconOnly).buttonStyle(.borderless)
             }
         } else { LabeledContent(name) { Button("Set a date") { change(range.upperBound) }.buttonStyle(.borderless) } }
+    }
+}
+
+/// What the list says of a piece, to be put right. The user's words stand over the list's until they are put back.
+struct CorrectionView: View {
+    let id: String
+    @State private var mine = Repertoire.shared
+    @State private var title = ""
+    @State private var composer = ""
+
+    var body: some View {
+        PaperList {
+            if let listed = mine.list[id], let work = mine.work(id) {
+                Section {
+                    words("Title", $title, \.title, listed.title)
+                    words("Composer", $composer, \.composer, mine.list.composer(listed))
+                }
+                Section {
+                    level("Level to play", "How hard the piece is to play, on the scale of the whole app: 12 is the hardest.", \.play, work.play, listed.play)
+                    level("Level to read", "How hard it is to read at sight, on the same scale.", \.read, work.read, listed.read)
+                    let trained = Trained.allCases.filter(listed.trained.contains).map(\.name).joined(separator: ", ")
+                    Chosen("Trains", "Several at once.", Trained.allCases, Binding { work.trained } set: { new in mine.correct(id) { $0.trains = new == listed.trained ? nil : Set(new.map(\.rawValue)) } }, none: "Not known") { $0.name }
+                    if mine.corrections[id]?.trains != nil { Said("In the list: \(trained.isEmpty ? "not known" : trained)", "As in the list") { mine.correct(id) { $0.trains = nil } } }
+                } footer: { Text("Next pieces goes by the levels and by what the piece trains, as you set them here.") }
+            }
+        }
+        .font(.title3)
+        .background(Color.paper)
+        .navigationTitle("Correct the piece")
+        .navigationBarTitleDisplayMode(.inline)
+        .onAppear { if let work = mine.work(id) { (title, composer) = (work.title, mine.composer(work)) } }
+    }
+
+    /// An empty field is as in the list, whose words stand in it in grey.
+    @ViewBuilder private func words(_ name: String, _ text: Binding<String>, _ part: WritableKeyPath<Correction, String?>, _ listed: String) -> some View {
+        Labeled(name, nil) { TextField(name, text: text, prompt: Text(listed).foregroundStyle(.secondary)).multilineTextAlignment(.trailing) }
+            .onChange(of: text.wrappedValue) { _, new in mine.correct(id) { $0[keyPath: part] = new.isEmpty || new == listed ? nil : new } }
+        if mine.corrections[id]?[keyPath: part] != nil { Said("In the list: \(listed)", "As in the list") { text.wrappedValue = listed } }
+    }
+
+    @ViewBuilder private func level(_ name: String, _ about: String, _ part: WritableKeyPath<Correction, Double?>, _ now: Double?, _ listed: Double?) -> some View {
+        func said(_ level: Double?) -> String { level?.formatted(.number.precision(.fractionLength(1))) ?? "not known" }
+        Labeled(name, about) {
+            Stepper(said(now), value: Binding { now ?? 0 } set: { new in mine.correct(id) { $0[keyPath: part] = (2 * new).rounded() / 2 } }, in: 0...12, step: 0.5).fixedSize().accessibilityLabel(name)
+        }
+        if mine.corrections[id]?[keyPath: part] != nil { Said("In the list: \(said(listed))", "As in the list") { mine.correct(id) { $0[keyPath: part] = nil } } }
     }
 }
