@@ -95,7 +95,7 @@ struct Day { var plays: [(key: Int, tempo: Int)] = [], texts: [String] = [], cli
         let some = opening(keys, push, days: 5, onPage: onPage) { key, day in key == 9 && day == 0 ? 45 : 90 }
         say(Set(some.days[0].map(\.key)) == Set(keys.prefix(4)) && Set(some.days[1].map(\.key)) == [9] && Set(some.days[2].map(\.key)) == Set(keys.dropFirst(4)) && Set(some.days[3].map(\.key)) == Set(keys),
             "D does not go: \(some.days.prefix(4).map { Set($0.map(\.key)).count }) keys on the first four days, D alone on the second")
-        say(some.texts.contains { $0.contains("no other key today") } && some.texts.contains { $0.hasSuffix("then faster") }, "and the page says so")
+        say(some.texts.contains { $0.contains("no other key today") } && some.texts.contains { $0.hasSuffix("new keys: rests until tomorrow") }, "and the page says so")
     }
     // Where something new begins: at 60, or at 60 % of what is expected; how many rounds it takes from there up to 120.
     func rounds(_ start: Double) -> Int { var climb = Climb(day: 0, keys: [7], start: Int(start), push), count = 0; while climb.tempo < 120 { _ = climb.count(.clean, push); count += 1 }; return count }
