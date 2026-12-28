@@ -326,6 +326,13 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
     expect("4/4, 6/8, 2/2 in one piece: beats at \(beats), between them \(between.count), strong \(places(player.clicks.filter(\.strong).map(\.at)))",
            beats == [0, 480, 960, 1440, 1920, 2400, 2880, 3360, 3840, 4560, 5280, 6000, 6720, 7680] && places(player.clicks.filter(\.strong).map(\.at)) == [0, 1920, 3840, 5280, 6720] && between.filter { $0 < 1920 }.isEmpty && between.filter { (1920..<3840).contains($0) } == [2160, 2640, 3120, 3600])
     reader.stop()
+    // Every other bar without the metronome, whatever its length.
+    Clock.now = 2000; var silent = Settings(); (silent.options.clickBars, silent.options.silentBars) = (1, 1)
+    let (other, clicker, _, fingers) = session(.passages, silent); other.start(silent, waiting: false, part: .init(id: work.id, bars: 0..<5, tempo: 60))
+    let same = other.passages[0]; fingers.go(same.end - 0.02)
+    let left = clicker.clicks.map { Int((($0.at - same.start) / same.tick).rounded()) }.filter { (0..<same.piece.ticks).contains($0) }
+    expect("every other bar of it silent: beats at \(left)", left == [0, 480, 960, 1440, 3840, 4560, 6720, 7680])
+    other.stop()
     // What the page says goes before the rule: groups, the sign for halves, a tempo mark that names halves or eighths.
     func read(_ time: String, _ mark: String = "") -> String {
         let text = "<score-partwise><part-list><score-part id='P1'><part-name/></score-part></part-list><part id='P1'><measure number='1'><attributes><divisions>2</divisions>\(time)</attributes>\(mark)<note><pitch><step>C</step><octave>5</octave></pitch><duration>8</duration><type>whole</type></note></measure></part></score-partwise>"
