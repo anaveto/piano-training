@@ -223,7 +223,7 @@ final class Soloist {
         statistics.set(.solo, tallies)
         report = "\(exercise.tune?.title ?? exercise.key.name): \(share.formatted(.percent.precision(.fractionLength(0)))) right · \(result.text)\(exercise.source.map { " · \($0)" } ?? "")"
         log.notice("report \(self.report!, privacy: .public)")
-        let own = hits.enumerated().filter { $0.element.beat > -exercise.early && $0.element.beat < exercise.beats && exercise.isUsers(max(0, $0.element.beat)) }
+        let early = exercise.early, own = hits.enumerated().filter { $0.element.beat > -early && $0.element.beat < exercise.beats && exercise.isUsers(max(0, $0.element.beat)) }
         let notes = zip(own, result.fits).map { hit, fit in [Int(hit.element.beat * 480), hit.element.key, 0, Int(2 * fit), 0, Int(struck[hit.offset].lasted * Double(tempo) * 8), struck[hit.offset].velocity] }
         statistics.notes.add(NoteLog.Exercise(kind: "solo", exercise: "\(group):\(exercise.step == .own ? shows ? "notes" : "symbols" : exercise.step.rawValue)", key: exercise.key.rawValue, tempo: tempo, beat: 480, hand: nil, share: share, notes: notes, wrong: [], automatic: settings.autoSolo))
         if let item { course.played(harmony: item, share: share) }
