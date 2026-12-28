@@ -150,11 +150,15 @@ extension Sheet {
         let part = Node("part", ["id": "P1"]), root = Node("score-partwise", ["version": "4.0"], [Node("part-list", [:], [Node("score-part", ["id": "P1"], [Node("part-name")])]), part])
         var spots: [Engraving.Spot] = [], octaves: [Int] = [], begun = 0, open: Set<Int> = []
         let metres = metres
-        // The slurs of each event by numbers that no other one has nearby; hairpins that the line before left open go on from its first note.
-        var curves: [Place: (stops: [Int], starts: [Int])] = [:], hairpins: [Int: String] = [:]
-        for (index, own) in slurs(in: range, of: all).enumerated() {
-            curves[own.from, default: ([], [])].starts.append(index % 16 + 1)
-            curves[own.to, default: ([], [])].stops.append(index % 16 + 1)
+        // The slurs of each event by numbers, the same one again only where the slur before it has ended, also in the order of the file: in an earlier bar, or
+        // before it in its voice. Hairpins that the line before left open go on from its first note.
+        var curves: [Place: (stops: [Int], starts: [Int])] = [:], hairpins: [Int: String] = [:], numbers: [Slur] = []
+        for own in slurs(in: range, of: all).sorted(by: { ($0.from, $0.to) < ($1.from, $1.to) }) {
+            let bar = own.from.bar, voice = own.from.voice
+            let index = numbers.firstIndex { $0.to.bar < bar || $0.to.bar == bar && $0.to.event < own.from.event && [$0.from, $0.to, own.to].allSatisfy { $0.bar != bar || $0.voice == voice } } ?? numbers.count
+            if index < numbers.count { numbers[index] = own } else { numbers.append(own) }
+            curves[own.from, default: ([], [])].starts.append(index + 1)
+            curves[own.to, default: ([], [])].stops.append(index + 1)
         }
         for bar in bars[..<range.lowerBound] {
             for sign in bar.signs ?? [] where sign.isHairpin { hairpins[sign.number] = sign.name == "stop" ? nil : sign.name }

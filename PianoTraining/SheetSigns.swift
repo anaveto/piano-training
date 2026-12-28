@@ -289,7 +289,7 @@ extension Sheet.Bar {
 
 /// Finds the two ends of each slur in a file by their numbers. The same number may be open in both hands, and an end may stand before its beginning.
 struct SlurReader {
-    private var open: [(number: String, voice: String, staff: Int, id: Int)] = [], early: [(number: String, id: Int, time: Double)] = [], count = 0
+    private var open: [(number: String, voice: String, staff: Int, id: Int)] = [], early: [(number: String, voice: String, id: Int, time: Double)] = [], count = 0
 
     mutating func read(_ e: Node, voice: String, staff: Int, at time: Double, into event: inout Sheet.Event) {
         for slur in e.all("notations/slur").sorted(by: { ($0.attributes["type"] == "stop" ? 0 : 1) < ($1.attributes["type"] == "stop" ? 0 : 1) }) {
@@ -297,7 +297,7 @@ struct SlurReader {
             func add(_ id: Int, _ begins: Bool) { event.slurs = (event.slurs ?? []) + [Sheet.SlurEnd(id: id, begins: begins)] }
             switch slur.attributes["type"] {
             case "start":
-                if let index = early.lastIndex(where: { $0.number == number && $0.time > time }) { add(early.remove(at: index).id, true); continue }
+                if let index = early.lastIndex(where: { $0.number == number && ($0.time > time || $0.time == time && $0.voice != voice) }) { add(early.remove(at: index).id, true); continue }
                 // The one before it with this number never ended.
                 open.removeAll { $0.number == number && $0.voice == voice }
                 count += 1
@@ -307,7 +307,7 @@ struct SlurReader {
                 let mine = open.indices.filter { open[$0].number == number }
                 if let index = mine.last(where: { open[$0].voice == voice }) ?? mine.last(where: { open[$0].staff == staff }) ?? mine.last { add(open.remove(at: index).id, false) } else {
                     count += 1
-                    early.append((number, count, time))
+                    early.append((number, voice, count, time))
                     add(count, false)
                 }
             default: break
