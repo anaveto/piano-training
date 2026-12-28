@@ -122,7 +122,12 @@ struct SideBySideView: View {
 
     /// How far the places can be trusted where one of the two is a recording; the user's own playings are exact.
     /// Beside another playing, 93 of 100 places are right by the exact keys: measured on 54 recordings that were written down by the collection's program.
-    private var exactness: String? { [page.first, page.second].contains { page.performance($0) != nil } ? "A program wrote down the notes of the recording: about 1 place in 14 is its mistake. Your ears decide." : nil }
+    /// The app's own writing down errs less, in 1 place of 100 on 15 clean recordings; how much in a room with noise is not measured.
+    private var exactness: String? {
+        let recordings = [page.first, page.second].compactMap { page.performance($0) }
+        if recordings.isEmpty { return nil }
+        return recordings.allSatisfy(\.isAdded) ? "The app wrote down the notes of the recording: a few places can be its mistake. Your ears decide." : "A program wrote down the notes of the recording: about 1 place in 14 is its mistake. Your ears decide."
+    }
 
     /// Its video can be watched here.
     private func isSeen(_ one: Performance?) -> Bool { one?.video != nil && video.problem == nil }
