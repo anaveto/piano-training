@@ -3138,7 +3138,8 @@ final class UITests: XCTestCase {
         sleep(1)
         shot("remarks")
         XCTAssertTrue(app.keyboards.firstMatch.exists)
-        XCTAssertLessThanOrEqual(remarks.frame.maxY, app.keyboards.firstMatch.frame.minY)
+        let written = app.descendants(matching: .any).matching(NSPredicate(format: "value == 'slow'")).firstMatch
+        XCTAssertLessThanOrEqual(written.frame.maxY, app.keyboards.firstMatch.frame.minY)
         XCUIDevice.shared.orientation = .portrait
     }
 
@@ -3195,6 +3196,7 @@ final class UITests: XCTestCase {
     func scores(_ held: UIDeviceOrientation) throws {
         try XCTSkipUnless(app.buttons["Repertoire"].waitForExistence(timeout: 5), "this copy of the app has no list of pieces")
         XCUIDevice.shared.orientation = held
+        sleep(3)
         app.buttons["Repertoire"].tap()
         XCTAssertTrue(app.searchFields.firstMatch.waitForExistence(timeout: 10))
         write("godard au matin")
@@ -3240,12 +3242,7 @@ final class UITests: XCTestCase {
         XCTAssertEqual(app.textFields["Pages"].value as? String, "2-3")
         shot("pages chosen")
         app.buttons["Look at them"].tap()
-        app.buttons["Print"].firstMatch.tap()
-        sleep(12)
-        shot("print dialogue")
-        print("DIALOGUE \(app.debugDescription.contains("Copies"))")
-        app.coordinate(withNormalizedOffset: CGVector(dx: 0.03, dy: 0.97)).tap()
-        sleep(2)
+        dialogue(app.buttons["Print"].firstMatch)
         app.buttons["Done"].firstMatch.tap()
         // It stays there, and every other way as well.
         let original = way("Print the original pages")
@@ -3263,6 +3260,25 @@ final class UITests: XCTestCase {
         XCTAssertTrue(line(1).waitForExistence(timeout: 90))
         sleep(1)
         shot("notes from a file")
+        // On this way, after a keyboard in a sheet, music went on under the rows below it.
+        app.swipeUp(velocity: 6000)
+        app.swipeUp(velocity: 6000)
+        sleep(3)
+        shot("the last line")
+        app.buttons["Change notes"].firstMatch.tap()
+        XCTAssertTrue(app.buttons["Confirm"].waitForExistence(timeout: 60))
+        sleep(3)
+        shot("the note editor")
+        app.buttons["Cancel"].firstMatch.tap()
+        XCTAssertTrue(app.buttons["Confirm"].waitForNonExistence(timeout: 10))
+        sleep(2)
+        app.navigationBars.buttons["Print"].firstMatch.tap()
+        XCTAssertTrue(app.descendants(matching: .any)["Page 1"].firstMatch.waitForExistence(timeout: 60))
+        app.switches["Write fingerings"].switches.firstMatch.tap()
+        sleep(2)
+        shot("the app's version")
+        app.navigationBars["Print"].buttons["Done"].tap()
+        sleep(2)
         app.navigationBars.buttons.firstMatch.tap()
         XCTAssertTrue(original.waitForExistence(timeout: 10) || way("IMSLP").exists)
         for _ in 0..<6 where !(way("Work on it").exists && way("Work on it").isHittable) { pullDown() }
@@ -4031,9 +4047,11 @@ final class UITests: XCTestCase {
         try XCTSkipUnless(app.buttons["Photo or screenshot"].waitForExistence(timeout: 5), "this copy of the app has no reader")
         app.buttons["Photo or screenshot"].tap()
         XCTAssertTrue(app.buttons["Cancel"].waitForExistence(timeout: 20))
-        // The newest one stands first.
+        // The newest one stands first. That of this test is of this minute.
         let photo = newest
         XCTAssertTrue(photo.waitForExistence(timeout: 30))
+        for _ in 0..<60 where !(0...2).contains(where: { photo.label.contains((Date.now - 60 * Double($0)).formatted(date: .omitted, time: .shortened)) }) { sleep(1) }
+        print("PICTURE \(photo.label)")
         sleep(2)
         photo.tap()
         whole()
@@ -4743,12 +4761,7 @@ final class UITests: XCTestCase {
                 XCTAssertTrue(any("The pages as they were published: 3 pages").waitForExistence(timeout: 20))
                 sleep(3)
                 shot("the last piece")
-                app.buttons["Print"].firstMatch.tap()
-                sleep(12)
-                shot("print dialogue")
-                print("DIALOGUE \(app.debugDescription.contains("Copies"))")
-                app.coordinate(withNormalizedOffset: CGVector(dx: 0.03, dy: 0.97)).tap()
-                sleep(2)
+                dialogue(app.buttons["Print"].firstMatch)
             }
             app.buttons["Done"].firstMatch.tap()
             XCTAssertTrue(app.buttons["Page 1"].waitForNonExistence(timeout: 60))
@@ -6003,6 +6016,9 @@ final class UITests: XCTestCase {
         let page = app.descendants(matching: .any)["Page 1"].firstMatch
         XCTAssertTrue(page.waitForExistence(timeout: 60))
         shot("A4")
+        // The page below has a button of the same name, and it stays in sight on iPadOS 27.
+        let own = app.navigationBars["Print"].buttons["Print"].firstMatch
+        dialogue(own)
         for paper in ["A3 booklet", "Henle's size"] {
             app.buttons[paper].tap()
             sleep(6)
@@ -6044,12 +6060,19 @@ final class UITests: XCTestCase {
         app.buttons["4"].tap()
         sleep(5)
         shot("fingering")
-        // The page below has a button of the same name, and it stays in sight on iPadOS 27.
-        app.navigationBars["Print"].buttons["Print"].firstMatch.tap()
-        let isOpen = any("Copies").waitForExistence(timeout: 30)
+        dialogue(own)
+    }
+
+    /// iPadOS's print dialogue opens, and a tap beside it closes it. "Print" in it is never tapped: the simulator reaches the printers of the house.
+    private func dialogue(_ button: XCUIElement) {
+        button.tap()
+        let isOpen = app.staticTexts["Copies"].firstMatch.waitForExistence(timeout: 30)
+        sleep(4)
         shot("print dialogue")
         print("DIALOGUE \(isOpen)")
         XCTAssertTrue(isOpen, "iPadOS's print dialogue")
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.03, dy: 0.97)).tap()
+        sleep(2)
     }
 
     func testAutomaticReading() {
