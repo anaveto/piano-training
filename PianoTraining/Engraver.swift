@@ -409,7 +409,7 @@ final class Engraver {
         guard vrvToolkit_loadData(toolkit, root.xml) else { throw Music.Unfit("not read by Verovio") }
         if vrvToolkit_getPageCount(toolkit) != 1 { throw Wide() }
         guard let text = vrvToolkit_renderToSVG(toolkit, 1, false), let svg = Node.read(Data(bytes: text, count: strlen(text))) else { throw Music.Unfit("no drawing") }
-        var drawing = Reader(notes: notes, starts: score.order.map(\.start), tied: score.order.map { Timed.tie($0.note, "stop") }, sharps: music.sharps, rows: hands.count, showsTempo: showsTempo)
+        var drawing = Reader(notes: notes, starts: score.order.enumerated().map { $0.element.start - (score.late.contains($0.offset) ? 1 : 0) }, tied: score.order.map { Timed.tie($0.note, "stop") }, sharps: music.sharps, rows: hands.count, showsTempo: showsTempo)
         let line = try drawing.read(svg, total: score.total, octaveLines: stride(from: 0, to: octaves.count, by: 4).map { Array(octaves[$0..<$0 + 4]) }, margin: Self.margin, checks: checks, continues: continues)
         return Piece(exercise: exercise, key: key, beats: beats, unit: unit, upbeat: score.bars[0].length == full ? 0 : score.bars[0].length,
                      ticks: score.total, notes: hands.count == 2 ? notes : notes.map { .init(key: $0.key, start: $0.start, end: $0.end, staff: hands[$0.staff], voice: $0.voice, touch: $0.touch, row: $0.staff, last: $0.last) }, lines: [line], signs: score.signs.sorted { $0.start < $1.start }, sung: sung, swings: swings, isEither: isEither, counted: counted)
@@ -421,6 +421,8 @@ private struct Timed {
     private(set) var order: [(start: Int, length: Int, note: Node)] = [], bars: [(start: Int, length: Int)] = [], total = 0, signs: [Piece.Sign] = []
     /// The metre of each bar.
     private var times: [Node] = []
+    /// Small notes behind the last note of their bar: the next bar begins at the same time, and they stand before it.
+    private(set) var late: Set<Int> = []
 
     init(_ root: Node) {
         var open: [String: (kind: Piece.Sign.Kind, staff: Int, start: Int)] = [:]
@@ -445,6 +447,7 @@ private struct Timed {
         }
         for bar in root.all("part/measure") {
             var now = 0, longest = 0, last = 0
+            let first = order.count
             for e in bar.children {
                 switch e.name {
                 case "note":
@@ -458,6 +461,7 @@ private struct Timed {
                 }
                 longest = max(longest, now)
             }
+            late.formUnion(order.indices[first...].filter { order[$0].start == total + longest && order[$0].note.first("grace") != nil })
             bars.append((total, longest))
             times.append(bar.first("attributes/time") ?? times.last ?? root.every("time").first!)
             total += longest

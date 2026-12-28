@@ -355,8 +355,7 @@ extension Sheet {
             // Octave lines of its own; else far above the staff one takes the notes down, below the lower one up.
             var lift = [0, 0]
             let shifts = (bar.octaves ?? []).filter { $0.from < whole }.map { (staff: $0.staff, from: $0.from, to: min(whole, $0.to ?? whole), up: $0.up) }
-            for staff in 0...1 where !isFile && !shifts.contains(where: { $0.staff == staff }) && !bar.clefs.contains(where: { $0.staff == staff && $0.tick > 0 })
-                && ![number, number - 1].contains(where: { range.contains($0) && bars[$0].voices.contains { $0.staff == staff && $0.events.last?.isGrace == true } }) {
+            for staff in 0...1 where !isFile && !shifts.contains(where: { $0.staff == staff }) && !bar.clefs.contains(where: { $0.staff == staff && $0.tick > 0 }) {
                 let low = clef(staff, at: number).low
                 let steps = bar.voices.flatMap { voice in voice.events.flatMap { $0.pitches.filter { ($0.isAcross ? 1 - voice.staff : voice.staff) == staff }.map { $0.step - low } } }
                 lift[staff] = OctaveLine.up(steps, isUpper: staff == 0, beyond: 5)
@@ -453,8 +452,10 @@ extension Sheet {
             }
             // Four to a staff, as MuseScore counts them; more get numbers that neither staff has.
             func called(_ place: Int, _ staff: Int) -> String { "\(place < 4 ? 4 * staff + place + 1 : 2 * place + staff + 1)" }
+            // Behind such a rest Verovio puts the clef of the next bar at the beginning of this one.
             func isFiller(_ voice: Voice) -> Bool {
-                !isFile && homes[voice.staff] == nil && voice.events.allSatisfy(\.pitches.isEmpty) && bar.voices.contains { other in other.staff != voice.staff && other.events.contains { $0.pitches.contains(where: \.isAcross) } }
+                let isLast = number + 1 < range.upperBound && bars[number + 1].clefs.contains { $0.staff == voice.staff && $0.tick == 0 } && !changes.contains { $0.staff == voice.staff }
+                return !isFile && (homes[voice.staff] == nil || isLast) && voice.events.allSatisfy(\.pitches.isEmpty) && bar.voices.contains { other in other.staff != voice.staff && other.events.contains { $0.pitches.contains(where: \.isAcross) } }
             }
             for (v, voice) in bar.voices.enumerated() {
                 let events = isFile ? voice.events : Self.filled(voice.events)
@@ -505,7 +506,7 @@ extension Sheet {
                             if pitch.isAcross { staff = 1 - staff }
                             if !isFile { note.attributes["key"] = "\(pitch.key)" }
                             if let sign = pitch.sign { note.attributes["sign"] = sign ? "yes" : "no" }
-                            note.children.append(Node("pitch", [:], [Node("step", text: Music.letters[pitch.step % 7]), Node("alter", text: "\(pitch.alter)"), Node("octave", text: "\(pitch.step / 7 - (isFile ? 0 : shifts.first { $0.staff == staff && $0.from <= start && start < $0.to }?.up ?? lift[staff]))")]))
+                            note.children.append(Node("pitch", [:], [Node("step", text: Music.letters[pitch.step % 7]), Node("alter", text: "\(pitch.alter)"), Node("octave", text: "\(pitch.step / 7 - (isFile ? 0 : shifts.first { $0.staff == staff && $0.from <= min(start, whole - 1) && min(start, whole - 1) < $0.to }?.up ?? lift[staff]))")]))
                         } else { note.children.append(Node("rest", event.length.type == 0 ? ["measure": "yes"] : [:])) }
                         if !event.isGrace { note.children.append(Node("duration", text: "\(ticks)")) }
                         if p != nil {
