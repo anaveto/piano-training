@@ -130,7 +130,7 @@ final class Course {
     @ObservationIgnored var knows: ((String) -> Bool)?
     /// Of Improvisation: tunes that were met, and songs whose progressions are firm. They come before the others of their area.
     @ObservationIgnored var sooner: Set<String> = []
-    @ObservationIgnored private var toolsKnown: [SoloWay: Set<String>]?
+    @ObservationIgnored private var ownKnown: Bool?
     /// The progressions that are firm, the newest first. Without it no tune comes for them.
     @ObservationIgnored var sequences: (() -> [Together.Sequence])?
     /// Automatic practice trains one part at a time.
@@ -233,7 +233,7 @@ final class Course {
     /// Goes on by these settings. Items that they leave out keep what they have.
     func adopt(_ settings: Settings) {
         self.settings = settings
-        toolsKnown = nil
+        ownKnown = nil
         let (all, order) = switch subject {
         case .notes: (Settings.woven(settings.noteItems.filter { hasPieces || !$0.hasPrefix("r:") }, settings.heard.path), settings.noteOrder)
         case .chords: (Self.chords(settings), settings.chordOrder)
@@ -437,18 +437,18 @@ final class Course {
     /// All of a tune is changed once its second half was, and that is firm.
     func isTooSoon(_ item: String) -> Bool {
         guard subject == .solo, let (song, way) = Songs.split(item) else { return false }
-        return !hasTools || way == .varied && !isFirm(song.item(.half))
+        return !hasOwn || way == .varied && !isFirm(song.item(.half))
     }
 
     // MARK: Improvisation: from copying to one's own
 
-    /// What is done with an idea over this progression: copied, changed, then one like it; one's own once the tools for it are there.
+    /// What is done with an idea over this progression: copied, changed, then one like it. One's own comes once these went well there, in this key and this way of playing.
     func step(solo item: String) -> SoloStep {
         guard let way = Solo.way(item), !way.isOnSongs else { return .own }
         let own = self[item]
         if isPlacing { return .manner }
         if own.stage != .known { return own.steps == 0 ? .copy : own.steps == 1 ? .change : .manner }
-        return way != .few && (tools[way]?.contains { item.hasPrefix($0 + ":") } ?? false) ? .own : .manner
+        return way == .few ? .manner : .own
     }
 
     /// How many notes of each chord: over new chords one, then two, then all of them; 0 for all.
@@ -457,23 +457,14 @@ final class Course {
         return isPlacing || own.stage == .known || Solo.way(item) != .tones || own.steps > 1 ? 0 : own.steps + 1
     }
 
-    /// Of each way of playing the progressions that are known in enough keys, once there are enough of them.
-    private var tools: [SoloWay: Set<String>] {
-        if let known = toolsKnown { return known }
-        let own = settings.solo, open = Dictionary(grouping: path.filter { Songs.split($0) == nil }) { Harmony.group($0) }
-        var out: [SoloWay: Set<String>] = [:]
-        for (group, items) in Dictionary(grouping: saved.items.filter { $0.value.stage == .known }.keys, by: { Harmony.group($0) }) {
-            guard let (progression, way) = Solo.split(group), items.count >= min(own.toolKeys, max(1, open[group]?.count ?? 0)) else { continue }
-            out[way, default: []].insert(progression.id)
-        }
-        // Where fewer were chosen, all of these.
-        out = out.filter { way, some in some.count >= min(own.toolProgressions, max(1, open.keys.filter { Solo.way($0) == way }.count)) }
-        if own.toolProgressions == 0 || own.toolKeys == 0 { for way in SoloWay.allCases { out[way] = Set(Progression.all.map(\.id)) } }
-        toolsKnown = out
-        return out
+    /// Before whole songs one's own ideas have opened over one progression at least. Where nothing was chosen that leads there, nothing holds them up.
+    private var hasOwn: Bool {
+        if let known = ownKnown { return known }
+        func leads(_ item: String) -> Bool { Solo.way(item).map { $0 != .few && !$0.isOnSongs } ?? false }
+        let known = saved.items.contains { $0.value.stage == .known && leads($0.key) } || !path.contains(where: leads)
+        ownKnown = known
+        return known
     }
-    /// The whole songs wait for the tools of one way, whichever.
-    private var hasTools: Bool { tools.contains { $0.key != .few } }
 
     /// For someone to whom the next ones are too easy: the first chord of a kind that was not met yet, on whatever root; in turns with
     /// the next one, or the frequent chords would wait behind rare kinds.
@@ -801,7 +792,7 @@ final class Course {
     private func fill() {
         // There the exercises are chosen in Climbing.swift.
         if climbs { return }
-        toolsKnown = nil
+        ownKnown = nil
         arrange?()
         // What is put away until tomorrow is still being learned; when nothing else is left, a new one comes all the same.
         func open() -> Int { items(.learning).filter { isDrilled($0) && (focus == nil || part(of: $0) == focus) && !isLater($0) }.count }
@@ -814,7 +805,7 @@ final class Course {
     }
 
     private func save() {
-        toolsKnown = nil
+        ownKnown = nil
         queue.async { [saved, file] in
             do {
                 try FileManager.default.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
@@ -1360,7 +1351,7 @@ extension Course {
         (state.stage, state.shown, state.due) = (isKnown ? .known : .learning, true, due)
         state.steps = isKnown ? needed : min(needed - 1, steps)
         saved.items[item] = state
-        toolsKnown = nil
+        ownKnown = nil
     }
 
     /// The tempo at the very start and at the most, per cent by which it changes, and how much slower a harder one begins.
@@ -1411,9 +1402,9 @@ extension Course {
     func sing(_ turn: Together.Turn, share: Double) {
         let name = LeadBook.shared.id(turn.place), new = Sung(place: name, sharps: turn.sharps, shift: turn.shift)
         var all = saved.sung ?? [:]
-        if turn.place.extract != nil, all[turn.id]?.place != name { all[turn.id] = new }
+        if !turn.goesOn || all[turn.id] == nil, all[turn.id]?.place != name { all[turn.id] = new }
         if share >= hard {
-            all[turn.id]?.turns = turn.isLast ? 2 : 1
+            all[turn.id]!.turns = max(all[turn.id]!.turns, turn.isLast ? 2 : 1)
             for other in turn.others where all[other] == nil { all[other] = Sung(place: name, sharps: turn.sharps, shift: turn.shift, turns: 2) }
         }
         saved.sung = all

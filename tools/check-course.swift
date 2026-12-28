@@ -573,9 +573,11 @@ func expect(_ name: String, _ ok: Bool) { print(ok ? "ok  " : "BAD ", name); if 
     /// Improvisation over whole songs; the list `Whole.songs` stands beside the check.
     func songs() {
         guard !Songs.all.isEmpty else { return print("     no songs beside the check: nothing of them was looked at") }
-        // The tools for ideas of one's own are there; check-ideas.swift has them.
-        var ready = Settings(); ready.solo.toolProgressions = 0
-        let solo = course(.solo, ready), chords = course(.chords), harmony = course(.harmony), leads = course(.leads), all = [Subject.solo: solo, .chords: chords, .harmony: harmony, .leads: leads]
+        // One's own ideas are open over one progression; check-ideas.swift has what comes before. Nothing is known of what the player plays.
+        let none = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
+        (Repertoire.shared, Pieces.shared) = (Repertoire(none), Pieces(none))
+        func opened() -> Course { let own = course(.solo); own.keep(own.path.first { Solo.way($0) == .tones }!, isKnown: true, steps: 0, due: 999); return own }
+        let solo = opened(), chords = course(.chords), harmony = course(.harmony), leads = course(.leads), all = [Subject.solo: solo, .chords: chords, .harmony: harmony, .leads: leads]
         let isSong = { (item: String) in Songs.split(item) != nil }, before = Array(solo.path.prefix { !isSong($0) })
         func firm(_ course: Course, _ items: [String]) { for item in items { course.keep(item, isKnown: true, steps: 0, due: 999) } }
         expect("the areas of Improvisation: the ways over progressions, then the songs: \(solo.parts.joined(separator: " "))", Set(solo.parts.prefix(7)) == Set(SoloWay.allCases.filter { !$0.isOnSongs }.map(\.rawValue)) && solo.parts.suffix(3) == ["half", "varied", "chorus"])
@@ -591,8 +593,8 @@ func expect(_ name: String, _ ok: Bool) { print(ok ? "ok  " : "BAD ", name); if 
         Songs.arrange(all, isStrict: true)
         expect("Automatic practice: without firm chords all songs wait", Songs.all.allSatisfy { solo.later.contains($0.item(.chorus)) && solo.later.contains($0.item(.half)) } && !solo.hasWork("chorus") && !solo.hasWork("half"))
         Songs.arrange(all, isStrict: false)
-        let blues = Songs.order(.chorus, .both)[0], place = blues.chords.map { chords.path.firstIndex(of: $0) ?? -1 }
-        expect("by itself: then only the choruses do, for the first one, a blues", solo.later == Set(Songs.all.filter { !$0.isBlues }.map { $0.item(.chorus) }))
+        let blues = Songs.first(Songs.all, [])!, place = blues.chords.map { chords.path.firstIndex(of: $0) ?? -1 }
+        expect("by itself: then only the choruses do, for the first one, a blues", solo.later == Set(Songs.all.filter { $0.id != blues.id }.map { $0.item(.chorus) }))
         expect("it is \(blues.title), \(blues.bars) bars; its chords stand at \(place.map { $0 + 1 }.sorted()) in Chord notation", blues.isBlues && blues.bars == 12 && !place.contains(-1))
         firm(chords, Array(chords.path.prefix(8)))
         Songs.arrange(all, isStrict: true)
@@ -615,7 +617,7 @@ func expect(_ name: String, _ ok: Bool) { print(ok ? "ok  " : "BAD ", name); if 
         expect("a chorus over the one whose chords and progressions come most: \(solo.learning.first(where: isSong).map(solo.name) ?? "none")", solo.learning.first(where: isSong) == Songs.order(.chorus, .both).first { song in open.contains { $0.id == song.id } }!.item(.chorus))
 
         // What comes sooner.
-        let again = course(.solo, ready), met = Songs.order(.half, .both).filter { song in open.contains { $0.id == song.id } }.last!
+        let again = opened(), met = Songs.order(.half, .both).filter { song in open.contains { $0.id == song.id } }.last!
         leads.see(Songs.mark(met.id))
         firm(again, [blues.item(.chorus)])
         Songs.arrange([.solo: again, .chords: chords, .harmony: harmony, .leads: leads], isStrict: true)

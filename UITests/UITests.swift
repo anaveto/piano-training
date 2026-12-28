@@ -1189,7 +1189,7 @@ final class UITests: XCTestCase {
     func testImprovisationSongs() {
         func begin(_ way: String, _ song: String, _ steps: [String], automatic: Bool = false, tempo: Int = 180) {
             app.terminate()
-            let settings = "{\"autoSolo\":\(automatic),\"gap\":16,\"gapSame\":16,\"solo\":{\"progressions\":[],\"ways\":[\"\(way)\"],\"songs\":[\"\(song)\"],\"chosen\":true,\"tempo\":\(tempo),\"first\":\(tempo),\"toolProgressions\":0}}"
+            let settings = "{\"autoSolo\":\(automatic),\"gap\":16,\"gapSame\":16,\"solo\":{\"progressions\":[],\"ways\":[\"\(way)\"],\"songs\":[\"\(song)\"],\"chosen\":true,\"tempo\":\(tempo),\"first\":\(tempo)}}"
             app.launchArguments = ["-checkUp", "NO", "-settings", "<" + Data(settings.utf8).map { String(format: "%02x", $0) }.joined() + ">"]
             app.launch()
             for name in ["leave", "add A"] + steps { step(name) }
@@ -2658,6 +2658,25 @@ final class UITests: XCTestCase {
         let report = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'iiø7 V7♭9 i7 in C' AND label CONTAINS '100% right'")).firstMatch
         XCTAssertTrue(report.waitForExistence(timeout: 60))
         shot("played")
+    }
+
+    /// A chosen progression in a tune that has it: eight bars, then all of it.
+    func testHarmonyInSong() {
+        begin(#"{"gap":2,"gapSame":2,"autoHarmony":false,"harmony":{"progressions":["I-V-vi-IV"]}}"#, "Progressions")
+        let song = app.buttons.matching(NSPredicate(format: "label CONTAINS 'In a song'")).firstMatch
+        XCTAssertTrue(song.waitForExistence(timeout: 5))
+        XCTAssertTrue(song.isEnabled && song.isHittable && song.label.contains("I V vi IV in "), song.label)
+        shot("page")
+        song.tap()
+        said("(?s).*I V vi IV in [A-G][♭♯]? · .*", 20)
+        sleep(6)
+        shot("eight bars")
+        said("(?s).*: [0-9]{1,3} ?% right.*", 60)
+        sleep(20)
+        shot("all of it")
+        app.navigationBars.buttons.firstMatch.tap()
+        step("leave")
+        XCTAssertTrue(song.waitForExistence(timeout: 5) && song.isEnabled)
     }
 
     /// The automatic mode counts off a new progression; by hand two voicings, by chord symbols, whose notes come up afterwards, and by numerals in a pattern.

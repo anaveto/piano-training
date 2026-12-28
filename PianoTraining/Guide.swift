@@ -246,7 +246,7 @@ struct Guide: Equatable {
                 "What counts": step == .copy ? "The right notes at the right time." : step == .change ? "That the idea is still there, that the one thing is new, that you keep going, and how many notes fit."
                     : step == .manner ? "That it is like the idea and no copy, that you keep going, and how many notes fit." : fours ? "How many notes fit." : "How much of the line was right; whether your own went on without a gap; and how many of its notes fit. There are no marks for taste.",
                 "Where the ideas come from": Ideas.all.bars.isEmpty ? nil : "From the tunes of the app, those first that many tunes have.",
-                "From easy to hard": "Each progression four times: copy, change, and twice one like it. Your own ideas come once \(own.toolProgressions) progressions are known in \(own.toolKeys) keys each; the settings of the automatic mode have both numbers. Then tunes that are changed, and whole songs."])
+                "From easy to hard": "Each progression in each key: copy, change, and twice one like it. Once that goes well, your own ideas come there, while the next progression begins with copying. Then tunes that are changed, and whole songs."])
         }
     }
 
@@ -258,7 +258,7 @@ struct Guide: Equatable {
             "1. Listen": !own.listens ? nil : isChorus ? "The app plays the first four bars of the tune, and you play them back." : "The app plays the tune over its chords: once, or twice where you have not met it yet." + (own.writes ? " It stands on the staff until your turn comes." : ""),
             "2. Your turn": isChorus ? "Bass and chords begin again and go on to the end of the song. Go with them, and come to rest with them."
                 : way == .half ? "The chords begin again. Play the first half of the tune as you remember it; then go on in your own way: other notes, another rhythm, more notes or fewer." : "The chords begin again. Play the tune once as it is; the time after that play around it: other notes, another rhythm, more notes or fewer.",
-            "How long": isChorus ? "A blues of twelve bars first, then the others, short ones before long ones." : "Eight bars at first, then sixteen, and all of the tune once it is known.",
+            "How long": isChorus ? "First a short song like those that you play, or a blues of twelve bars. Then the others, short ones before long ones." : "Eight bars at first, then sixteen, and all of the tune once it is known.",
             "Chord symbols": symbols,
             "Which notes": "Those of the tune, and those that go with the chord that sounds; a half step on the way counts, too.",
             "What counts": (isChorus ? "Whether its first bars were right when you played them back, you kept going to the end of the song, and how many notes fit."
@@ -523,6 +523,7 @@ extension Guide {
                 "What it is good for": "Knowing the progressions of songs, blues and jazz, and finding the shortest way from one chord to the next.",
                 "How hard": share(settings.harmonyTarget),
                 "From easy to hard": "One chord, two chords, then whole progressions. First only the root, then the chord from its root up, then chords near each other, and chords without their root.",
+                "In a song": "A tune that has these chords. The app plays the tune, and you play the chords: first eight bars, then the whole song. The next time another tune comes.",
                 "The first time": new(.harmony, settings),
                 "By hand": own])
         case .leads:
@@ -531,7 +532,7 @@ extension Guide {
                 "How hard": share(settings.leadsTarget),
                 "From easy to hard": "Bass notes under a tune that the app plays, whole chords under it, then tune and chords together, and finally bass and chord in turn and a walking bass. Beside that the left hand becomes free: eight bars with only the tune and the symbols, then whole tunes, then the same from memory.",
                 "Which tunes come first": "Those whose chords occur most, as in Chord notation, near your level. In Automatic practice only tunes whose chords are firm in Chord notation.",
-                "Progressions in real songs": "In Automatic practice each progression that is firm in Progressions comes in a real song, the newest one first: the app plays the tune, and you play the chords. First eight bars, then the whole song. It is in the key in which the progression is firm, or in another one if no tune with firm chords has it there. The name of the progression is over the music: “I V vi IV in G”.",
+                "Progressions in real songs": "In Automatic practice each progression that is firm in Progressions comes in a real song, the newest one first: the app plays the tune, and you play the chords. First eight bars, then the whole song. It is in the key in which the progression is firm, or in another one if no tune with firm chords has it there. The name of the progression is over the music: “I V vi IV in G”. At any other time you find them with “In a song” on the page of Progressions.",
                 "By hand": own])
         case .spare:
             return Guide(Subject.spare.title, "Music that is too hard to read at sight, played in time all the same, with fewer notes.", [

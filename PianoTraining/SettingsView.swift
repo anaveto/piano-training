@@ -64,7 +64,7 @@ extension Settings {
             resetJudging()
         case .solo:
             (soloRule, soloTarget, soloMargin, soloOrder) = (first.soloRule, first.soloTarget, first.soloMargin, first.soloOrder)
-            (solo.first, solo.most, solo.step, solo.source, solo.toolProgressions, solo.toolKeys) = (first.solo.first, first.solo.most, first.solo.step, first.solo.source, first.solo.toolProgressions, first.solo.toolKeys)
+            (solo.first, solo.most, solo.step, solo.source) = (first.solo.first, first.solo.most, first.solo.step, first.solo.source)
             (soloErrors, easySteps, scroll) = (first.soloErrors, first.easySteps, first.scroll)
         case .leads:
             (leadsRule, leadsTarget, leadsMargin, leadsOrder) = (first.leadsRule, first.leadsTarget, first.leadsMargin, first.leadsOrder)
@@ -484,10 +484,6 @@ struct SettingsSheet: View {
             Number(.fastest, usual: first.solo.most, $settings.solo.most, own.first...300, step: 5) { "\($0) quarter notes a minute" }
             Number(.change, usual: first.solo.step, $settings.solo.step, 1...20) { "\($0)%" }
         } header: { Text("Automatic mode") } footer: { Text("The keyboard on the page shows what fits until a progression goes well. Then only its chord symbols are there.") }
-        Section {
-            Number("Progressions that have to be known", "Your own ideas come once so many progressions go well, in each way of playing for itself. 0: from the beginning.", usual: first.solo.toolProgressions, $settings.solo.toolProgressions, 0...81) { $0 == 0 ? "none" : "\($0)" }
-            Number("Keys for each of them", "In so many keys each of these has to be known.", usual: first.solo.toolKeys, $settings.solo.toolKeys, 0...15) { $0 == 1 ? "1 key" : "\($0) keys" }
-        } header: { Text("Before you play your own ideas") } footer: { Text("Until then you copy an idea, change one thing of it, and play one like it. Tunes that you change and whole songs wait for the same.") }
         Section("Page") {
             scroll
             Number(.errors, usual: first.soloErrors, $settings.soloErrors, 1...10) { "\($0)" }

@@ -4,19 +4,29 @@ import SwiftUI
 struct HarmonyView: View {
     let player: Player
     let statistics: Statistics
-    let course: Course
+    let course: Course, leads: Course
     @State private var showsProgress = false
     @State private var showsSettings = false
     @State private var started = false
     @State private var byPedal = false
+    /// "In a song", and the progressions that have one.
+    @State private var sings = false
+    @State private var sequences: [Together.Sequence] = []
     @State private var settings = Settings.load()
 
-    init(_ player: Player, _ statistics: Statistics, _ course: Course) {
-        (self.player, self.statistics, self.course) = (player, statistics, course)
+    init(_ player: Player, _ statistics: Statistics, _ course: Course, leads: Course) {
+        (self.player, self.statistics, self.course, self.leads) = (player, statistics, course, leads)
     }
 
     private var own: Harmony { settings.harmony }
     private var hasExercises: Bool { settings.autoHarmony || !own.list.isEmpty }
+    /// Lead sheets with what is set on its page, at the tempo that it has reached.
+    private var song: Settings {
+        var own = settings
+        if own.autoLeads { own.leads.tempo = Int(leads.tempo(harmony: LeadWay.position.rawValue).rounded()) }
+        own.autoLeads = false
+        return own
+    }
 
     var body: some View {
         VStack(spacing: 24) {
@@ -30,6 +40,14 @@ struct HarmonyView: View {
                     }
                 } footer: {
                     Text(settings.autoHarmony ? "From easy to hard, each in all keys. \(settings.harmony.listens ? "The app plays each one first. " : "")\(settings.harmony.showsNew ? "A new one shows its notes; later only the chord symbols." : "")" : "Every chosen progression with every chosen voicing that fits it, in all chosen keys.")
+                }
+                if LeadBook.isThere {
+                    Section {
+                        Button { sings = true } label: {
+                            LabeledContent { Text(sequences.first?.name(numbers: own.numbers) ?? "None of these is in a tune") } label: { Label("In a song", systemImage: "music.note.list") }.padding(.vertical, 6)
+                        }
+                        .disabled(sequences.isEmpty)
+                    } footer: { Text("A tune that has these chords, and you play them under it: eight bars first, then all of it.") }
                 }
                 if !settings.autoHarmony || own.chosen { material }
                 if !settings.autoHarmony { how }
@@ -67,6 +85,11 @@ struct HarmonyView: View {
         .sheet(isPresented: $showsSettings) { SettingsSheet(course: course, settings: $settings) }
         .sheet(isPresented: $showsProgress) { ProgressSheet(subject: .harmony, color: settings.color(.wrong)) }
         .navigationDestination(isPresented: $started) { SightReadingView(player, statistics, course, settings, waiting: settings.waitForPedal && !byPedal) }
+        .navigationDestination(isPresented: $sings) { SightReadingView(player, statistics, leads, song, waiting: settings.waitForPedal, for: sequences) }
+        .task(id: "\(settings.autoHarmony) \(own.groups) \(own.keys.map(\.rawValue).sorted()) \(sings || started)") {
+            guard LeadBook.isThere, !sings, !started else { return }
+            sequences = Together.inSongs(Together.played(course, settings), leads.settings.leads)
+        }
         .onAppear {
             // Another training may have changed them since this page was made.
             settings = .load()

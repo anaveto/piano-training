@@ -63,9 +63,6 @@ struct Solo: Codable, Equatable {
     var goal = SoloStep.copy
     /// Of each chord so many notes, by hand, in the way that asks for its notes; 3 for all of them.
     var notes = 3
-    /// One's own comes in the automatic mode once so many progressions are known in so many keys each.
-    var toolProgressions = 5
-    var toolKeys = 3
     /// The automatic mode, as in Progressions.
     var source = ChordSource.both
     var chosen = false

@@ -1572,6 +1572,15 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
            && stride(from: 0, to: 6, by: 2).allSatisfy { bars[$0] <= 9 && bars[$0 + 1] > bars[$0] && own[$0].passage.caption!.prefix { $0 != "\n" } == own[$0 + 1].passage.caption!.prefix { $0 != "\n" } })
     expect("each had its song", all.allSatisfy { reader.course.sung($0.id)?.isDone == true })
     reader.stop()
+    // "In a song" on the page of Progressions: nothing but these, each with its eight bars and all of its tune, then others.
+    settings.autoLeads = false
+    let (songs, _, _, own) = session(.leads, settings, for: Array(all.prefix(2)))
+    songs.start(settings, waiting: false)
+    while songs.answered < 6 { let next = songs.answered + 1; own.go(Clock.now + 900) { songs.answered >= next }; if songs.answered < next { break } }
+    let sung = songs.passages.prefix(songs.answered), titles = sung.map { String($0.caption!.prefix { $0 != "\n" }) }
+    expect("in a song: \(sung.map { "\($0.caption!.replacingOccurrences(of: "\n", with: " | ")), \(percent($0)) %" })", sung.count == 6 && zip(sung, [0, 0, 1, 1, 0, 0]).allSatisfy { $0.caption!.contains("\n" + names[$1] + " · ") && percent($0) == 100 }
+           && titles[0] == titles[1] && titles[2] == titles[3] && titles[4] == titles[5] && titles[0] != titles[4])
+    songs.stop()
 }
 
 /// Music that says that it is swung: the exercises in a row in one key are all swung alike or all straight, and only those are played through; the ticks
