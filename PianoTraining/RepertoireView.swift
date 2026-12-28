@@ -130,7 +130,7 @@ struct RepertoireView: View {
                     .filter { !$0.isEmpty }.joined(separator: " · ")).font(.body).foregroundStyle(.secondary)
             }
         }
-        .deletes(own.title, OwnPiece.lost, word: "Remove", id: own.id, leaving: $leaving) { mine.remove(own.id) }
+        .deletes(own.title, own.loss, word: "Remove", id: own.id, leaving: $leaving) { mine.remove(own.id) }
     }
 
     @ViewBuilder private var results: some View {
@@ -244,7 +244,11 @@ private struct Chosen<Value: Hashable>: View {
     }
 }
 
-private extension OwnPiece { static let lost = "The days on which you played it, its book and your remarks go with it." }
+private extension OwnPiece {
+    /// The days on which it was played, the book and the remarks are kept nowhere else.
+    var isKept: Bool { !played.isEmpty || !book.isEmpty || !note.isEmpty }
+    var loss: String { isKept ? "The days on which you played it, its book and your remarks go with it." : "Nothing else goes with it." }
+}
 
 /// Puts a piece on the user's list.
 struct AddButton: View {
@@ -337,7 +341,7 @@ struct RepertoirePiece: View {
                     ForEach(OwnPiece.State.allCases) { Text($0.rawValue).tag(OwnPiece.State?.some($0)) }
                 }
                 .pickerStyle(.menu)
-                .confirmationDialog("Remove “\(title)” from your list?", isPresented: $leaves, titleVisibility: .visible) { Button("Remove", role: .destructive) { mine.remove(id) } } message: { Text(OwnPiece.lost) }
+                .confirmationDialog("Remove “\(title)” from your list?", isPresented: $leaves, titleVisibility: .visible) { Button("Remove", role: .destructive) { mine.remove(id) } } message: { Text(own?.loss ?? "") }
                 if let own {
                     Button("Played today") { mine.played(id) }.disabled(own.played.contains { Calendar.current.isDate($0, inSameDayAs: .practice) })
                     if let last = own.played.max() { LabeledContent("Last played", value: last.formatted(date: .long, time: .omitted)) }
@@ -436,8 +440,7 @@ struct RepertoirePiece: View {
     private func text(_ part: WritableKeyPath<OwnPiece, String>) -> Binding<String> { Binding { own?[keyPath: part] ?? "" } set: { new in change { $0[keyPath: part] = new } } }
 
     private func set(_ state: OwnPiece.State?) {
-        // The days on which it was played, the book and the remarks are kept nowhere else.
-        guard let state else { return if let own, !own.played.isEmpty || !own.book.isEmpty || !own.note.isEmpty { leaves = true } else { mine.remove(id) } }
+        guard let state else { return if own?.isKept == true { leaves = true } else { mine.remove(id) } }
         if let work { mine.add(work, state) } else { change { mine.move(&$0, state) } }
     }
 

@@ -221,14 +221,15 @@ private struct Thumb: View {
 /// A web page whose downloads come to the app.
 /// The page of the browser, and whether there is one before and after it.
 @MainActor @Observable private final class Web {
-    @ObservationIgnored let view = WKWebView()
     private(set) var goesBack = false
     private(set) var goesOn = false
     @ObservationIgnored private var watched: [NSKeyValueObservation] = []
-
-    init() {
+    /// Made once it is seen.
+    @ObservationIgnored private(set) lazy var view: WKWebView = {
+        let view = WKWebView()
         watched = [view.observe(\.canGoBack) { [weak self] view, _ in MainActor.assumeIsolated { self?.goesBack = view.canGoBack } }, view.observe(\.canGoForward) { [weak self] view, _ in MainActor.assumeIsolated { self?.goesOn = view.canGoForward } }]
-    }
+        return view
+    }()
 }
 
 private struct Browser: UIViewRepresentable {

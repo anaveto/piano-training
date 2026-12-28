@@ -27,7 +27,7 @@ struct BooksView: View {
                     Section("\(books.all.count) book\(books.all.count == 1 ? "" : "s")") {
                         ForEach(books.all) { book in
                             NavigationLink { BookPage(player: player, statistics: statistics, course: course, id: book.id) } label: { BookRow(book: book, state: Self.state(book)) }
-                                .deletes(book.name, "The pieces that you added to it by hand go with it.", word: "Remove", id: book.id, leaving: $leaving) { books.remove(book.id) }
+                                .deletes(book.name, book.loss, word: "Remove", id: book.id, leaving: $leaving) { books.remove(book.id) }
                         }
                     }
                 }
@@ -165,7 +165,7 @@ struct BookPage: View {
                     if !unknown.isEmpty { Section("Also in the book, not in the list of pieces") { ForEach(Array(unknown.enumerated()), id: \.offset) { unlisted($0.element.text, book) } } }
                     Section {
                         Button("Remove this book", role: .destructive) { leaves = true }.foregroundStyle(.badText)
-                            .confirmationDialog("Remove “\(book.name)”?", isPresented: $leaves, titleVisibility: .visible) { Button("Remove", role: .destructive) { dismiss(); books.remove(id) } } message: { Text("The pieces that you added to it by hand go with it.") }
+                            .confirmationDialog("Remove “\(book.name)”?", isPresented: $leaves, titleVisibility: .visible) { Button("Remove", role: .destructive) { dismiss(); books.remove(id) } } message: { Text(book.loss) }
                     }
                 }
             }
@@ -358,3 +358,5 @@ private struct BarcodeCamera: UIViewRepresentable {
         }
     }
 }
+
+private extension Book { var loss: String { byHand.isEmpty ? "Nothing else goes with it." : "The pieces that you added to it by hand go with it." } }
