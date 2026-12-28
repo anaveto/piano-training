@@ -717,7 +717,7 @@ struct OrderView: View {
             }
         }
         .environment(\.editMode, .constant(.active))
-        .searchable(text: $search, placement: .navigationBarDrawer(displayMode: .always))
+        .searchable(text: $search)
         .autocorrectionDisabled().textInputAutocapitalization(.never)
         .navigationTitle("Order")
         .toolbar {

@@ -398,7 +398,7 @@ extension Words {
 struct UnfoldSign: View {
     let isOpen: Bool
 
-    var body: some View { Image(systemName: "chevron.down").font(.footnote.bold()).foregroundStyle(Color.accentColor).rotationEffect(.degrees(isOpen ? 180 : 0)) }
+    var body: some View { Image(systemName: "chevron.down").font(.footnote.bold()).foregroundStyle(.primary).rotationEffect(.degrees(isOpen ? 180 : 0)) }
 }
 
 extension View {
