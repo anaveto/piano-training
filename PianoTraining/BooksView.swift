@@ -318,7 +318,7 @@ private struct ScanView: View {
     /// The last one first.
     @State private var scanned: [String] = []
     /// Not watched: it changes with every picture.
-    private final class Sight { var scan = BookScan { text in MainActor.assumeIsolated { Books.shared.table[text] != nil } } }
+    private final class Sight { var scan = BookScan { text in MainActor.assumeIsolated { Books.shared.table[text]?.id } } }
     @State private var sight = Sight()
     @State private var isReading = false
     @State private var isRefused = false
@@ -461,8 +461,8 @@ private struct BarcodeCamera: UIViewRepresentable {
         }
         func stop() { queue.async { [session] in session.stopRunning() } }
         func turn(_ angle: CGFloat) { reading.async { self.angle = angle } }
-        /// All kinds that carry a number; not the squares, which hold addresses of the web.
-        private static let kinds: Set<AVMetadataObject.ObjectType> = [.ean13, .ean8, .upce, .code39, .code39Mod43, .code93, .code128, .interleaved2of5, .itf14, .codabar, .gs1DataBar, .gs1DataBarExpanded, .gs1DataBarLimited]
+        /// All kinds that carry a number; not the squares, which hold addresses of the web, nor UPC-E, which no book has and which is read out of a barcode that is cut off.
+        private static let kinds: Set<AVMetadataObject.ObjectType> = [.ean13, .ean8, .code39, .code39Mod43, .code93, .code128, .interleaved2of5, .itf14, .codabar, .gs1DataBar, .gs1DataBarExpanded, .gs1DataBarLimited]
 
         func metadataOutput(_ output: AVCaptureMetadataOutput, didOutput objects: [AVMetadataObject], from connection: AVCaptureConnection) {
             let codes = objects.compactMap { ($0 as? AVMetadataMachineReadableCodeObject).flatMap { one in one.stringValue.map { (kind: one.type.rawValue, text: $0) } } }
