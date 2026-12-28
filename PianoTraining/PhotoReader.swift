@@ -38,11 +38,13 @@ enum PhotoReader {
         var number = 0
         /// Small notes at which the picture does not show whether they have the stroke: they are written as most are, and found scores may know better.
         var unclear: [Sheet.Place] = []
+        /// Which piece it may be, the likeliest first (KnownPiece.swift).
+        var names: [KnownPiece.Name] = []
     }
 
     /// Each page is read by itself, as large as the reader takes it, repaired, and put below the ones before. `page` is asked for each when its turn comes.
-    /// `source`: where the pictures come from, for the log. `keepsEmpty`: a page without notes stays in the picture. `blurred`: a page is not sharp; false ends the reading.
-    @MainActor static func read(_ count: Int, from source: String, keepsEmpty: Bool = false, blurred: ((Int) async -> Bool)? = nil, progress: @escaping @Sendable (Int, Double) -> Bool,
+    /// `source`: where the pictures come from, for the log. `knows`: which piece it is, is looked for. `keepsEmpty`: a page without notes stays in the picture. `blurred`: a page is not sharp; false ends the reading.
+    @MainActor static func read(_ count: Int, from source: String, keepsEmpty: Bool = false, knows: Bool = true, blurred: ((Int) async -> Bool)? = nil, progress: @escaping @Sendable (Int, Double) -> Bool,
                                 page: (Int) -> UIImage?) async throws -> Reading {
         let note = PhotoNote("\(source), \(count) page\(count == 1 ? "" : "s")")
         var out = Reading(), top: CGFloat = 0, failure: Error?
@@ -72,6 +74,11 @@ enum PhotoReader {
             note.say(error is CancellationError ? "given up" : "failed, \(error)")
             throw error
         }
+        // Once for all pages: the piece that it is, and what is known of it where they leave something open.
+        if knows {
+            let found = await KnownPiece.look(out.sheet, out.fixes, out.pages)
+            (out.sheet, out.fixes, out.names) = (found.sheet, found.fixes, found.names)
+        }
         // A bar that does not add up, or was made to.
         let bars = out.sheet.bars, wrong = bars.indices.filter { bars[$0].isRepaired || out.sheet.excess($0) != 0 }
         note.say("done: \(bars.count) bars, \(wrong.count) that did not add up\(wrong.isEmpty ? "" : " (\(wrong.prefix(40).map { String($0 + 1) }.joined(separator: " ")))"), \(out.empty.count) pages without notes\(4 * wrong.count > bars.count ? ": a poor reading" : "")")
@@ -80,7 +87,7 @@ enum PhotoReader {
 
     /// One picture alone, for a part of a page.
     static func read(_ picture: UIImage, progress: @escaping @Sendable (Double) -> Bool) async throws -> (sheet: Sheet, fixes: ScanFixes) {
-        let out = try await read(1, from: "a part of a page", progress: { progress($1) }, page: { _ in picture })
+        let out = try await read(1, from: "a part of a page", knows: false, progress: { progress($1) }, page: { _ in picture })
         return (out.sheet, out.fixes)
     }
 

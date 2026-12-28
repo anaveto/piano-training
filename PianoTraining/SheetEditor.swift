@@ -6,6 +6,8 @@ struct Draft: Identifiable {
     var picture: UIImage?
     /// What the app corrected in the reading.
     var fixes = ScanFixes()
+    /// The names that the piece may have.
+    var names: [KnownPiece.Name] = []
     /// The number of its reading in the log.
     var photo: Int?
     /// The bars that are chosen when it opens.
@@ -13,7 +15,7 @@ struct Draft: Identifiable {
     let isNew: Bool
     var id: String { work.id }
 
-    init(_ work: Work, picture: UIImage? = nil, fixes: ScanFixes = ScanFixes(), photo: Int? = nil, bars: Range<Int>? = nil, isNew: Bool) { (self.work, self.picture, self.fixes, self.photo, self.bars, self.isNew) = (work, picture, fixes, photo, bars, isNew) }
+    init(_ work: Work, picture: UIImage? = nil, fixes: ScanFixes = ScanFixes(), names: [KnownPiece.Name] = [], photo: Int? = nil, bars: Range<Int>? = nil, isNew: Bool) { (self.work, self.picture, self.fixes, self.names, self.photo, self.bars, self.isNew) = (work, picture, fixes, names, photo, bars, isNew) }
 
     // The system may end the app while it is in the background: what was not confirmed yet comes back when Pieces opens.
     private struct Unsaved: Codable { let work: Work, isNew: Bool }
@@ -97,6 +99,7 @@ struct SheetEditor: View {
     @State private var goal: Int?
     /// What the app corrected by itself, where it is not sure, and which of them is looked at.
     @State private var fixes = ScanFixes()
+    @State private var names: [KnownPiece.Name] = []
     @State private var looked = 0
     @State private var correctsScans = Settings.load().correctsScans
     /// The picture stands beside the notes, not above them: on its side, and upright.
@@ -124,6 +127,7 @@ struct SheetEditor: View {
                         }
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                     } else {
+                        if isScan { name }
                         notes(isBeside: isScan && isBeside)
                             .overlay(alignment: .bottom) {
                                 // What the last tap did, or why it did nothing.
@@ -189,13 +193,29 @@ struct SheetEditor: View {
         }
     }
 
+    /// Title and composer of a page, as they were found; a tap offers the others that it may have.
+    private var name: some View {
+        Menu {
+            ForEach(names.filter { $0.title != sheet.title || $0.composer != sheet.composer }, id: \.self) { own in Button([own.title, own.composer].filter { !$0.isEmpty }.joined(separator: ", ")) { edit { ($0.title, $0.composer) = (own.title, own.composer) } } }
+            Button("Another name", systemImage: "square.and.pencil") { showsFacts = true }
+        } label: {
+            HStack(spacing: 6) {
+                Text(sheet.title.isEmpty ? "Which piece is it?" : sheet.title).foregroundStyle(.primary)
+                if !sheet.composer.isEmpty { Text(sheet.composer).foregroundStyle(.secondary) }
+                Image(systemName: "chevron.down").font(.caption)
+            }
+            .lineLimit(1).minimumScaleFactor(0.6).frame(maxWidth: .infinity, minHeight: 32).padding(.horizontal, 16)
+        }
+        .accessibilityIdentifier("Name of the piece")
+    }
+
     private var hasNotes: Bool { sheet.bars.contains { $0.voices.contains { $0.events.contains { !$0.pitches.isEmpty } } } }
 
     private func open() async {
         guard !isReady else { return }
         isReady = true
         picture = draft.picture
-        (sheet, fixes, photo) = (draft.work.sheet, draft.fixes, draft.photo)
+        (sheet, fixes, names, photo) = (draft.work.sheet, draft.fixes, draft.names, draft.photo)
         if isScan { for bar in sheet.bars.indices { sheet.bars[bar].joinSigns() } }
         if let bars = draft.bars { (pick, goal) = (Pick(bars: bars), bars.lowerBound) }
         note("opens, \(draft.isNew ? "new" : "to change notes"), \(draft.work.source.rawValue), \(sheet.bars.count) bars\(draft.bars.map { ", chosen \(sheet.name($0))" } ?? "")\(picture == nil ? "" : ", with its picture")")
@@ -216,7 +236,7 @@ struct SheetEditor: View {
                     Task { @MainActor in if let now = progress { progress = max(now, (Double(page) + share) / Double(count)) } }
                     return true
                 } page: { pages[$0] }
-                (sheet, fixes, photo, self.picture) = (found.sheet, found.fixes, found.number, PhotoReader.joined(found.pages))
+                (sheet, fixes, names, photo, self.picture) = (found.sheet, found.fixes, found.names, found.number, PhotoReader.joined(found.pages))
                 if !found.empty.isEmpty { said = "No notes were found on page \(found.empty.map(String.init).joined(separator: ", "))." }
             } catch is CancellationError { return close() } catch {
                 log.error("picture not read: \(error, privacy: .public)")
@@ -798,7 +818,7 @@ struct SheetEditor: View {
                 let item = fixes.items[now]
                 Text(item.words(in: sheet) + (item.isMade || item.isDoubt ? "" : " Taken back.")).font(.callout).lineLimit(2).minimumScaleFactor(0.7).frame(maxWidth: .infinity, alignment: .leading).accessibilityIdentifier("Change")
                 // A doubt about a whole bar is only a place to look at.
-                if !item.change.notes.isEmpty {
+                if !item.change.notes.isEmpty || item.change.swap != nil {
                     Button(item.isMade ? "Take back" : item.isDoubt ? "Correct it" : "Make it again") {
                         let old = sheet
                         remember()

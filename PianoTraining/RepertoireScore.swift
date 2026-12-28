@@ -173,10 +173,11 @@ struct ScoreFinder: View {
             progress = nil
             guard let found else { return problem = "No notes were found on these pages." }
             var sheet = found.sheet
-            (sheet.title, sheet.composer) = (title, composer)
+            // A file's own name counts only where the pages say none.
+            if !place.isFile || sheet.title.isEmpty { (sheet.title, sheet.composer) = (title, composer) }
             let work = Work(id: Pieces.newID(), sheet: sheet, source: .picture)
             read = work.id
-            draft = Draft(work, picture: PhotoReader.joined(found.pages), fixes: found.fixes, photo: found.number, isNew: true)
+            draft = Draft(work, picture: PhotoReader.joined(found.pages), fixes: found.fixes, names: found.names, photo: found.number, isNew: true)
         }
     }
 

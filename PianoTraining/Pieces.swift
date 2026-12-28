@@ -134,7 +134,7 @@ final class Pieces {
             (self.id, self.title, self.entries, self.file) = (id, title, entries, file)
         }
 
-        fileprivate func text(_ entry: Entry) throws -> Data { try (Data(file[entry.offset..<entry.offset + entry.length]) as NSData).decompressed(using: .lzma) as Data }
+        func text(_ entry: Entry) throws -> Data { try (Data(file[entry.offset..<entry.offset + entry.length]) as NSData).decompressed(using: .lzma) as Data }
 
         /// The composers as they stand in the file, each once.
         var composers: [String] { entries.reduce(into: []) { if $0.last != $1.composer, !$0.contains($1.composer) { $0.append($1.composer) } } }
