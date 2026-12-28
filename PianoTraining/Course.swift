@@ -1363,7 +1363,7 @@ extension Course {
 
     /// Counts a whole tune that was played: from the page it is one to learn by heart when it went well, from memory a step further.
     func learn(_ tune: String, _ item: String, share: Double) {
-        guard let (way, sharps) = Leads.split(item), way.isWhole else { return }
+        guard let (way, sharps) = Leads.split(item), way.isWhole, way.group == .yours else { return }
         let name = "\(tune):\(sharps)", old = saved.learnt?[name]
         guard old != nil || way == .heart || share >= hard else { return }
         saved.learnt = (saved.learnt ?? [:]).merging([name: Learnt(turns: (old?.turns ?? 0) + (way == .heart && share >= hard ? 1 : 0), day: today())]) { $1 }
@@ -1381,7 +1381,9 @@ extension Course {
         let own = beat, others = (saved.levels ?? [:]).filter { !$0.key.hasPrefix("~") }.map { $1 / own.pace($0) }.sorted()
         if subject == .harmony, !isPlacing, isUnplayed(group) { return Double(min(own.first, own.most)) }
         let tempo = saved.levels?[group] ?? own.pace(group) * (others.isEmpty ? Double(own.first) : 0.9 * others[others.count / 2])
-        return min(Double(max(own.first, own.most)), max(20, tempo))
+        // A style gets no faster than its songs are.
+        let style = subject == .harmony ? Harmony.style(group) : subject == .leads ? Style.named[group] : nil
+        return min(Double(max(own.first, min(own.most, style?.tempo.upperBound ?? own.most))), max(20, tempo))
     }
 
     /// Counts a progression, whose tempo changes as the speed in Technique does. The last steps to being known need the tempo of the very start.
