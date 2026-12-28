@@ -368,17 +368,21 @@ extension Slipped {
     }
 
     /// Music that was not heard in this training yet, with the mistake that the item asks for. `level`: of the music. `isSure`: of one version none that is right.
-    @MainActor static func new(_ item: String, level: ClosedRange<Double>, done: Int, tempo: Int, seen: Set<String>, isSure: Bool = false, _ library: Library = .shared) -> Slipped? {
-        guard let (step, kinds) = Finding.split(item), step != .own else { return nil }
+    /// `bars`: at most, where the step does not say it; `keys`: it comes in one of these, else as it is written.
+    @MainActor static func new(_ item: String, level: ClosedRange<Double>, done: Int, tempo: Int, seen: Set<String>, isSure: Bool = false, bars: Int? = nil, keys: Set<MusicKey> = Finding.everyKey, _ library: Library = .shared) -> Slipped? {
+        guard let (step, kinds) = Finding.split(item), step != .own, !keys.isEmpty else { return nil }
+        let bars = bars ?? step.bars
         // How many of them there are is not said.
         let count = step.isPair ? 1 : [isSure ? 1 : 0, 1, Int.random(in: 2...3)].randomElement()!, plain = plain(step, done)
         var tried = seen
         for number in 0..<60 {
-            guard let index = SlipShelf.of(library).take(level, tried), let engraver = library.engraver, let whole = try? library.music(index) else { return nil }
+            let asked = keys == Finding.everyKey ? nil : keys.randomElement()
+            guard let index = SlipShelf.of(library).take(level, tried, in: asked), let engraver = library.engraver, let whole = try? library.music(index) else { return nil }
             // What cannot be used does not come once more.
             tried.insert("find " + library.id(index))
             if kinds == [.pedal], whole.root.every("pedal").isEmpty { continue }
-            guard let music = whole.first(step.bars), let piece = try? engraver.engrave(music, exercise: index, key: MusicKey(rawValue: music.sharps + 7 + (library.extracts[index].isMinor ? 15 : 0))) else { continue }
+            let key = asked ?? MusicKey(rawValue: whole.sharps + 7 + (library.extracts[index].isMinor ? 15 : 0))
+            guard let music = try? whole.first(bars)?.transposed(to: key.sharps), let piece = try? engraver.engrave(music, exercise: index, key: key) else { continue }
             let hand = step.isOneHand ? Self.hand(piece) : nil
             guard !step.isOneHand || hand != nil, let slips = Slips(piece, hand: hand, tempo: tempo) else { continue }
             if hand == nil, !(0...1).allSatisfy({ staff in slips.right.contains { $0.staff == staff } }) { continue }
@@ -395,7 +399,7 @@ extension Slipped {
             }
             guard mistakes.count >= min(1, count) else { continue }
             mistakes.sort { $0.tick < $1.tick }
-            return Slipped(item: item, step: step, id: library.id(index), title: library.title(index, most: step.bars), slips: slips, played: played, mistakes: mistakes, wrong: Int.random(in: 0...1))
+            return Slipped(item: item, step: step, id: library.id(index), title: library.title(index, most: bars), slips: slips, played: played, mistakes: mistakes, wrong: Int.random(in: 0...1))
         }
         return nil
     }
@@ -427,8 +431,9 @@ final class SlipShelf {
     }
     private init(_ library: Library) { self.library = library }
 
-    /// One of any style, each as often as the others: not harder than that, and none twice while there are others.
-    func take(_ level: ClosedRange<Double>, _ seen: Set<String>) -> Int? {
+    /// One of any style, each as often as the others: not harder than that, and none twice while there are others. `key`: as hard as it is there, and of its mode.
+    func take(_ level: ClosedRange<Double>, _ seen: Set<String>, in key: MusicKey? = nil) -> Int? {
+        let pool = key.map { key in self.pool.map { style in style.filter { library.extracts[$0.index].isMinor == key.isMinor }.map { (index: $0.index, level: library.level($0.index, sharps: key.sharps)) } } } ?? self.pool
         for wider in [0.0, 1, 3, 10] {
             let open = pool.map { style in style.filter { $0.level <= level.upperBound + wider && $0.level >= level.lowerBound - wider } }.filter { !$0.isEmpty }
             guard !open.isEmpty else { continue }
@@ -439,6 +444,6 @@ final class SlipShelf {
                 return index
             }
         }
-        return pool.randomElement()?.randomElement()?.index
+        return pool.filter { !$0.isEmpty }.randomElement()?.randomElement()?.index
     }
 }

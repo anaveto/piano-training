@@ -24,7 +24,7 @@ struct Guide: Equatable {
     /// Of Technique: how many of the keys come on a day.
     private static func keys(_ settings: Settings) -> String {
         switch settings.technique.keysADay {
-        case KeysADay.asItGoes: " A new exercise begins in one key. When that one goes at the first tempo, the next key comes. When all keys go, as many come on a day as fit into a short turn, and the others on the next days."
+        case KeysADay.asItGoes: " A new exercise begins in one key. When that one goes at the first tempo, the next key comes. As many keys come on a day as fit into a short turn, and the others on the next days."
         case KeysADay.all: ""
         case let some: " You play an exercise in \(counted(some, "key")) a day; the other keys have their turn on the next days."
         }
@@ -334,7 +334,7 @@ struct Guide: Equatable {
         case .mistakes:
             guard let (step, _) = Finding.split(item) else { return nil }
             let one = settings[act: .left], other = settings[act: .right], names = step.isPair ? ("the first one", "the second one") : ("Incorrect", "Correct")
-            let task = step == .own ? "Something that you played today, as you played it. Say what went wrong." : step.isPair ? "The same music twice, once with a mistake. Say which one is wrong" + (step.asksPlace ? step.asksKind ? ", where, and what it is." : ", and where." : ".")
+            let task = step == .own ? "Something that you played yourself, as it sounded. Say what went wrong." : step.isPair ? "The same music twice, once with a mistake. Say which one is wrong" + (step.asksPlace ? step.asksKind ? ", where, and what it is." : ", and where." : ".")
                 : step == .heart ? "First as it is written, then to be judged: is it the same? If not, say what is wrong." : "Is it as it is written? If not, say what is wrong."
             return Guide("\(Subject.mistakes.title): \(step.name.lowercased())", task, [
                 "What to do": "Read along while it sounds. The answer need not wait for the end." + (step.asksPlace ? " A mistake is pointed out with a tap on its note, or with its key on the piano; the same key again takes the next place where it stands." : "")
@@ -586,6 +586,14 @@ extension Quiz.Kind {
         case .word: "What does the word over the coloured notes ask for? Tap the answer, or play its key."
         case .onward: "The tune stops after the coloured chord. Play the next chords, which are named by their places in the key, in any position."
         case .between: "Play three chords in any position: the coloured one, the dominant of the chord after it, and that chord."
+        case .chain: "How do the roots of the coloured chords move? Tap the answer, or play its key."
+        case .carry: "The music stops after the coloured part. Play what comes next when it goes on in the same way: the root of the next chord, or the next notes of the tune, in any octave."
+        case .pattern: "The coloured bars come again right after, on other notes. How far away? Tap the answer, or play its key."
+        case .swap: "What is the coloured chord there for? Tap the answer, or play its key."
+        case .modal: "Which scale has all notes of the passage? Its tonic is named. Tap the answer, or play its key."
+        case .modern: "What are the coloured notes made of? Tap the answer, or play its key."
+        case .subject: "How far from the first voice does the second one begin? Tap the answer, or play its key."
+        case .long: "The beginning of a piece, and under it eight bars from later on. What begins there? Tap the answer, or play its key."
         case .repeats: "The coloured bar is played for the first or the second time. Play the first note of the bar that comes next."
         }
     }
@@ -643,6 +651,14 @@ extension Quiz.Kind {
         case .word: "Most of the words are Italian: rit. comes from ritardando, becoming slower, and dolce is sweet."
         case .onward: "Find the root of each chord first, then hear how each one wants to go to the next."
         case .between: "Go up a fifth from the root of the chord after it, and play a major chord with a small seventh there."
+        case .chain: "Find the root of each chord first, the lowest note when it stands on its root. Then compare each with the next."
+        case .carry: "Say the way from one chord or bar to the next. Then go the same way once more, with the signs of the key."
+        case .pattern: "Compare the first note of both, then the last one."
+        case .swap: "Look at the chord after it: how far does the root fall or rise?"
+        case .modal: "Look at the third above the tonic: major or minor. Then at the note below the tonic, and at the sixth."
+        case .modern: "Look at the distances: seconds, fourths or thirds, and whether they all stay the same."
+        case .subject: "Compare the first note of the second voice with the very first note, and see whether the steps after it are the same."
+        case .long: "Compare the first notes, the signs and the lowest notes with those of the first line."
         case .repeats: "Follow the page with a finger: back at the dots, over the first ending the second time, and after D.C. or D.S. without the repeats."
         }
     }

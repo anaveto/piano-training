@@ -1,5 +1,5 @@
 // Playing by ear and Theory: every item in every key can be asked, what sounds is what is asked, and the answers are judged as a player means them.
-//   swiftc -swift-version 5 -o check-quiz check-quiz.swift(as main.swift) ../PianoTraining/{Quiz,Theory,TheoryOrder,KeyOrder,Examples,SongExamples,SignExamples,Harmonising,Solo,SoloSong,Ideas,SameTune,Song,Rhythm,RhythmPieces,RhythmOrder,RhythmWriter,Course,SkillMap,Placement,Pieces,Repertoire,Books,SheetEdit,SheetRepair,Sheet,SheetSigns,Signs,SheetPlayed,SheetNotation,TechniqueForms,TechniqueNotation,Engraver,Passage,Swing,Expression,Library,Fit,Statistics,NoteLog,Music,EarRows,Evenness,Push,Kept,Day,Shade,Bank,ChordTypes,ChordOrder,Technique,Harmony,OwnChords,Accompaniment,Voicing,Lead,Transposing,Leaps,FirstSteps,Explained,Guide,Scale,Learning,Together,SongOrder,WorkTime,Ticks,Sparing,OwnVerdict,Notices,Areas,Practice,Recall,Shift,Returning,Performing,Finding,Slips,OwnPlaying,Figures,Styles,Others,Climbing,FigureOrder,Finds,Stumbles,Fingers,Fingering,FingerOrder,Wall,FingerPassages}.swift; check-quiz FOLDER_FOR_FILES [LIST: print the explanations]
+//   swiftc -swift-version 5 -o check-quiz check-quiz.swift(as main.swift) ../PianoTraining/{Quiz,Theory,TheoryOrder,KeyOrder,Examples,SongExamples,SignExamples,PieceExamples,Harmonising,Solo,SoloSong,Ideas,SameTune,Song,Rhythm,RhythmPieces,RhythmOrder,RhythmWriter,Course,SkillMap,Placement,Pieces,Repertoire,Books,SheetEdit,SheetRepair,Sheet,SheetSigns,Signs,SheetPlayed,SheetNotation,TechniqueForms,TechniqueNotation,Engraver,Passage,Swing,Expression,Library,Fit,Statistics,NoteLog,Music,EarRows,Evenness,Push,Kept,Day,Shade,Bank,ChordTypes,ChordOrder,Technique,Harmony,OwnChords,Accompaniment,Voicing,Lead,Transposing,Leaps,FirstSteps,Explained,Guide,Scale,Learning,Together,SongOrder,WorkTime,Ticks,Sparing,OwnVerdict,Notices,Areas,Practice,Recall,Shift,Returning,Performing,Finding,Slips,OwnPlaying,Figures,Styles,Others,Climbing,FigureOrder,Finds,Stumbles,Fingers,Fingering,FingerOrder,Wall,FingerPassages}.swift; check-quiz FOLDER_FOR_FILES [LIST: print the explanations]
 import Foundation
 import os
 import SwiftUI
@@ -434,6 +434,18 @@ func corrected(_ heard: Question, at place: Int, holds: Bool) -> Bool? {
     }
 }
 MainActor.assumeIsolated { go() }
+
+// What was played in place of the answer stands there, and when the question is put again all that was right before is right.
+func line(_ keys: [Int]) -> [[Written]] { keys.map { [Written(key: $0)] } }
+for (name, second) in [("another way", [62, 60, 62, 60]), ("another note", [60, 61, 60, 62])] {
+    var own = Question(item: "ornament:trill", kind: .ornament, key: MusicKey(rawValue: 7)); (own.answer, own.isLine) = (line([60, 62, 60, 62]), true)
+    if name == "another way" { own.ways = [line(second)] } else { own.others = [1: line([61])] }
+    for played in [second, [60, 62, 60, 62], second] {
+        own.stand(played.map { [$0] })
+        let again = [[60, 62, 60, 62], second].map { keys in play(own) { $0 = keys.map { [$0] } }.last == .right }
+        expect("\(name): \(played) stands there, and both are right again", own.notes == played && again == [true, true], "\(own.notes) \(again)")
+    }
+}
 
 // How much of the chords of tunes the progressions by ear have, known one after the other.
 let byEar = Quiz.items.filter { $0.hasPrefix("progression:") }.map { Progression.named[String($0.dropFirst(12))]! }, shares = byEar.indices.map { Numeral.share(of: Array(byEar[...$0])) }

@@ -25,7 +25,8 @@
 #                                        testFindingMistakes, testPerforming, testPerformingSteps, testWithOthers, testDelete, testRefuse, testFromBook,
 #                                        testEveryPageUpright, testEveryPageAcross, testCategories, testSplitScreen, testHomePage, testIdentify, testIdentifyPicture,
 #                                        testLearning, testReturn, testLookUp, testRepertoire, testTaste, testBookPages, testBooks, testBooksRenewed, testPhotoName,
-#                                        testPedal, testPrint, testFingeringHands, testWhereAProgressionStops, testWhereLeapsStop
+#                                        testPedal, testPrint, testFingeringHands, testWhereAProgressionStops, testWhereLeapsStop, testRhythmPiecesByHand, testRitardando,
+#                                        testReadingChangingMetre
 #                                  writes TEST.log, TEST.piano.log and TEST.xcresult there
 set -u
 here="${0:A:h}"; out="$1"; mkdir -p "$out"
@@ -265,6 +266,15 @@ PY
                        [[ "$(plutil -extract MCMMetadataIdentifier raw "$group/.com.apple.mobile_container_manager.metadata.plist")" == group.com.apple.FileProvider.LocalStorage ]] || continue
                        mkdir -p "$group/File Provider Storage"; "$out/sound" "$here/../PianoTraining/Piano.sf2" "$out/$test.sounding" "$group/File Provider Storage/Recording.wav" >> "$out/$test.log" 2>&1
                      done;;
+      # What was played today was played yesterday, and the sixth note of each piece was left out.
+      "STEP yesterday"*) python3 -I - "$(xcrun simctl get_app_container "$sim" "$bundle" data)" <<'PY' >> "$out/$test.log" 2>&1
+import datetime, json, os, sys
+folder = sys.argv[1] + "/Library/Application Support/notes"; today = (datetime.datetime.now() - datetime.timedelta(hours=4)).date(); lines = [json.loads(line) for line in open(f"{folder}/{today}.jsonl")]
+for own in lines:
+    if own["kind"] == "piece": note = sorted(own["notes"])[5]; note[3:7] = [0, -9999, -1, -1]; print("left out:", note, "of", own["exercise"])
+open(f"{folder}/{today - datetime.timedelta(1)}.jsonl", "w").write("".join(json.dumps(own) + "\n" for own in lines)); os.remove(f"{folder}/{today}.jsonl")
+PY
+      ;;
       # The pieces of the app were learned eight days ago, with bars 2 to 3 and 9 as their hard spots.
       "STEP learned"*) python3 -I - "$(xcrun simctl get_app_container "$sim" "$bundle" data)" <<'PY' >> "$out/$test.log" 2>&1
 import datetime, glob, json, sys

@@ -31,7 +31,7 @@ struct Plate {
 
     /// Music that is no sheet, as an extract to read; notes that are left out, with their stems.
     init(_ piece: Piece, without hidden: Set<Int> = []) {
-        let begins = Array(stride(from: 0, to: piece.ticks, by: piece.bar)) + [piece.ticks]
+        let begins = piece.begins
         engraving = Engraving(piece: piece, spots: [], lines: piece.lines.map { line in (begins.lastIndex { $0 <= line.start } ?? 0)..<max(1, begins.firstIndex { $0 >= line.end } ?? begins.count - 1) })
         (self.begins, drawings, edges, beats) = (begins, piece.lines.map { Drawing($0, of: piece, secret: hidden) }, piece.lines.map(\.edges), Beats(piece))
     }
