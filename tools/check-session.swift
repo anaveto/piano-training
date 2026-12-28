@@ -480,7 +480,7 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
 
 /// A training as it is set, and whether it begins with a check-up.
 @MainActor let trainings: [(name: String, subject: Subject, isCheckUp: Bool, part: Bool, set: (inout Settings) -> Void)] = {
-    let subjects: [(Subject, WritableKeyPath<Settings, Bool>)] = [(.rhythm, \.autoRhythm), (.technique, \.autoTechnique), (.harmony, \.autoHarmony), (.leads, \.autoLeads), (.keys, \.autoKeys)]
+    let subjects: [(Subject, WritableKeyPath<Settings, Bool>)] = [(.rhythm, \.autoRhythm), (.technique, \.autoTechnique), (.harmony, \.autoHarmony), (.leads, \.autoLeads), (.keys, \.autoKeys), (.spare, \.autoSpare)]
     var all: [(name: String, subject: Subject, isCheckUp: Bool, part: Bool, set: (inout Settings) -> Void)] = []
     for (subject, automatic) in subjects {
         all += [("\(subject.rawValue), check-up", subject, true, false, { _ in }), ("\(subject.rawValue), automatic", subject, false, false, { _ in }), ("\(subject.rawValue), chosen", subject, false, false, { $0[keyPath: automatic] = false })]

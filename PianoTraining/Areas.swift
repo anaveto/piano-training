@@ -18,6 +18,7 @@ struct Area: Hashable, Identifiable {
         case .harmony: Voicing(rawValue: part)?.name ?? part
         case .solo: SoloWay(rawValue: part)?.name ?? part
         case .leads: LeadWay(rawValue: part)?.name ?? part
+        case .spare: SpareStep(rawValue: part)?.name ?? part
         case .technique: part
         case .passages: Pieces.shared.find(part + ":heart").map { $0.piece.name($0.excerpt) } ?? part
         }
@@ -35,7 +36,7 @@ extension Course {
         switch subject {
         case .chords, .keys: ""
         case .notes: Quiz.kind(item)?.rawValue ?? ""
-        case .byEar, .theory, .rhythm, .leads, .passages: String(item.prefix { $0 != ":" })
+        case .byEar, .theory, .rhythm, .leads, .passages, .spare: String(item.prefix { $0 != ":" })
         case .harmony, .solo: item.split(separator: ":").dropFirst().first.map(String.init) ?? ""
         case .technique: Drill.split(item).flatMap { Drill($0.group)?.family.rawValue } ?? ""
         }
@@ -106,6 +107,8 @@ extension Course {
     func hasWork(_ part: String) -> Bool {
         if subject == .technique && part == Area.dynamics || subject == .keys && part == Area.free { return true }
         if climbs { return exercises(in: part).contains { isOpen($0) || smaller($0).map(isOpen) ?? false } }
+        // One step after the other: each takes help away.
+        if subject == .spare, !isAtWork(part), !isReached(part) { return false }
         return (members[part] ?? []).contains { !isPutAway($0) && (self[$0].stage != .known || self[$0].due <= today()) }
     }
 

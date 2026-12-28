@@ -57,7 +57,7 @@ struct Guide: Equatable {
         }
         guard facts.isCheckUp else { return own }
         own.isCheckUp = true
-        let kept: Set = ["Practice round", "On the page", "What to play", "What the app plays", "What counts", "1. Listen", "2. Copy", "3. Your own", "Trading fours"]
+        let kept: Set = ["Practice round", "On the page", "What to play", "What the app plays", "What counts", "What costs nothing", "The strong beats", "1. Listen", "2. Copy", "3. Your own", "Trading fours"]
         own.rows = own.rows.filter { kept.contains($0.head) || subject == .notes && Quiz.kind(item) == nil && $0.head == "What to do" }
         if subject == .chords { own.rows.append(Row(head: "What counts", text: "All notes of the chord, in one hand or in both, in any position.")) }
         own.rows.append(Row(head: "In a check-up", text: "No sign or word is explained yet: what is not known is explained when it is worked on."))
@@ -146,6 +146,18 @@ struct Guide: Equatable {
                 "What the app plays": facts.waits ? nil : own.sings ? "In songs, the singer's part." : own.accompanied ? "The other hand." : "Only the metronome.",
                 "What counts": facts.waits ? "The right keys. " + colours : "The right keys, on the beat, held as long as they are written. " + colours,
                 "What helps": "Look at signature, metre and the hardest bar while it counts. Keep the eyes ahead of the hands."])
+        case .spare:
+            guard let step = SpareStep(rawValue: parts[0]) else { return nil }
+            let help = step.kind != nil ? "Only what this step is about is grey. Of the black notes, too, all may go but the tune, the bass and one note of each chord."
+                : step == .stage ? "The page as it is printed. When a bar was played, what could have been left out turns grey." : step.isOpen ? "What may be left out is grey until the first beat, and again when the bar was played." : "Black notes count. Grey ones may be left out."
+            return Guide("Leaving notes out: \(step.name.prefix(1).lowercased() + step.name.dropFirst())", step.task + " Keep going.", [
+                "On the page": "Real piano music, harder than what goes in Sight reading. " + help,
+                "The strong beats": "1 and 3 in 4/4, both beats in 6/8, 1 in 2/4 and 3/4.",
+                "The one more note": [.first, .strong, .outer, .tune, .choir].contains(step) ? nil : "Where bass and tune do not have it, the third above the bass. It says whether the chord is major or minor. Else the seventh. In any octave; of a broken chord it may come on the beat.",
+                "What the app plays": step.sounds ? "The grey notes, and the metronome." : step == .singer ? "The singer’s line." : "Only the metronome.",
+                "What counts": "First the beat: it goes on, whatever happens. Then the notes that have to be there, on time. How long they are held does not count. " + colours,
+                "What costs nothing": "Notes that are left out, or played as well. A bass note or a note of the chord in another octave, or with the other hand. One more note of the same chord.",
+                "The wrong line": step.hasTune ? "The tune is the top line of the right hand. Where the music has it elsewhere: stop, tap “The tune is another line”, and tap one of its notes. The app keeps that." : nil])
         case .notes where Quiz.kind(item) == nil:
             return Guide(Subject.notes.title, "Notes sound: play the same ones.", [
                 "What to do": "Listen, find the note on the piano, and play it, in the same octave. The first answer to a question counts, in the number at the top and for how soon the note comes again. The button with the loudspeaker plays the question again.",
@@ -391,6 +403,13 @@ extension Guide {
                 "What it is good for": "Playing songs and jazz standards from a songbook, alone or with a singer.",
                 "How hard": share(settings.leadsTarget),
                 "From easy to hard": "Bass notes under a tune that the app plays, whole chords under it, then tune and chords together, and at last bass and chord in turns and a walking bass.",
+                "By hand": own])
+        case .spare:
+            return Guide(Subject.spare.title, "Music that is too hard for reading, played at once and in time, with fewer notes.", [
+                "What it is good for": "Playing with a singer, a choir or an orchestra, where nobody waits. The beat, the bass, the tune and the chord stay; octaves, repeated notes, figures and inner notes go.",
+                "How hard": "The pages stand up to three levels above what goes in Sight reading. " + share(settings.spareTarget),
+                "From easy to hard": "The first beat of each bar, every strong beat, bass and tune, one note more for the chord. Then the grey that shows what may go is taken away, step by step. At last songs with a singer, music for a choir, symphonies and operas.",
+                "What counts": "The beat goes on: a note on \(settings.spare.beats)% of the strong beats, and never two of them in a row without one; two bass notes of three. Few wrong keys.",
                 "By hand": own])
         case .solo:
             return Guide("Improvisation", "Making up a line over chords that go by.", [

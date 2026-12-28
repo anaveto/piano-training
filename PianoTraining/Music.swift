@@ -177,6 +177,7 @@ struct Settings: Codable, Equatable {
     var autoRhythm = true
     var autoHarmony = true
     var autoLeads = true
+    var autoSpare = true
     var duration = 0.2
     /// Time between two notes: in a sequence, from an answer to its replay, and from there to the next question.
     var spacing = 0.2
@@ -233,6 +234,8 @@ struct Settings: Codable, Equatable {
     var soloRule = Rule(known: 4, slips: 2, firm: 2, most: 4, start: 2, days: 2)
     var harmonyRule = Rule(known: 4, slips: 2, firm: 2, most: 4, start: 2, days: 2)
     var leadsRule = Rule(known: 4, slips: 2, firm: 2, most: 4, start: 2, days: 2)
+    /// Three good pages in a row are firm, and one step is at work at a time.
+    var spareRule = Rule(known: 4, distance: 0, slips: 2, firm: 3, few: 1, most: 2, start: 1, days: 2)
     var rhythmRule = Rule(known: 4, slips: 2, firm: 2, most: 4, start: 2, days: 2)
     var passageRule = Rule(known: 4, slips: 2, firm: 2, most: 4, start: 1, days: 2)
     /// The notes that the automatic mode brings in, and the most in a row.
@@ -253,6 +256,7 @@ struct Settings: Codable, Equatable {
     var harmonyOrder: [String] = []
     var soloOrder: [String] = []
     var leadsOrder: [String] = []
+    var spareOrder: [String] = []
     var rhythmOrder: [String] = []
     var passageOrder: [String] = []
     /// Seconds before the first question, and before the count of sight reading.
@@ -273,6 +277,7 @@ struct Settings: Codable, Equatable {
     var harmonyErrors = 5
     var soloErrors = 5
     var leadsErrors = 5
+    var spareErrors = 5
     var rhythmErrors = 5
     var passageErrors = 5
     /// Per cent of the size that the staff has by itself, and of the page's width for sight reading.
@@ -318,6 +323,9 @@ struct Settings: Codable, Equatable {
     var leadsTarget = 85
     var leadsMargin = 5
     var leads = Leads()
+    var spareTarget = 85
+    var spareMargin = 5
+    var spare = Sparing()
     var rhythmTarget = 85
     var rhythmMargin = 5
     var rhythm = Rhythm()

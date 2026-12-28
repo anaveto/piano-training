@@ -1,5 +1,5 @@
 // Runs automatic practice (Practice.swift) with made-up players over half a year and checks what it gives them.
-//   swiftc -swift-version 5 -o check-practice check-practice.swift(as main.swift) ../PianoTraining/{Practice,Areas,Climbing,Rhythm,RhythmWriter,Course,SkillMap,Placement,Pieces,SheetEdit,SheetRepair,Sheet,SheetNotation,TechniqueNotation,Engraver,Passage,Swing,Expression,Library,Fit,Statistics,NoteLog,Music,Evenness,Push,Kept,Day,Shade,Bank,ChordTypes,ChordOrder,Technique,Leaps,FirstSteps,TechniqueForms,Harmony,OwnChords,Accompaniment,Voicing,Quiz,Theory,TheoryOrder,KeyOrder,Examples,Harmonising,Solo,Lead}.swift; check-practice
+//   swiftc -swift-version 5 -o check-practice check-practice.swift(as main.swift) ../PianoTraining/{Practice,Areas,Climbing,Rhythm,RhythmWriter,Course,SkillMap,Placement,Pieces,SheetEdit,SheetRepair,Sheet,SheetNotation,TechniqueNotation,Engraver,Passage,Swing,Expression,Library,Fit,Statistics,NoteLog,Music,Evenness,Push,Kept,Day,Shade,Bank,ChordTypes,ChordOrder,Technique,Leaps,FirstSteps,TechniqueForms,Harmony,OwnChords,Accompaniment,Voicing,Quiz,Theory,TheoryOrder,KeyOrder,Examples,Harmonising,Solo,Lead,Sparing}.swift; check-practice
 // Each player runs in a process of their own, all at the same time. The app keeps the open session in one place, which they share: it is not read here. Nothing is saved: a file for each answer would take minutes.
 import Foundation
 import os
@@ -72,6 +72,7 @@ struct Report {
     Pieces.shared = Pieces(root.appending(path: "pieces")); if environment["FROM"] == nil { Pieces.shared.save(piece) }
     var plays: [String: Double] = [:], courses: [Subject: Course] = [:]
     for subject in Subject.allCases { courses[subject] = Course(subject, settings, root.appending(path: "course")); courses[subject]!.today = { day } }
+    courses[.spare]!.reading = courses[.keys]
     // The check-up of Technique has found the speed.
     if environment["CHECKUPS"] == nil { courses[.technique]!.reach("major:run", player.speed) }
     func worse(_ own: String) -> Double { player.worse[own] ?? player.worse[String(own.prefix { $0 != "." })] ?? 1 }
@@ -258,6 +259,13 @@ struct Report {
                         let skill = min(2.5, (plays[group] ?? player.speed / 250 * worse("\(block.subject.rawValue).\(course.part(of: item))")) * 1.02); plays[group] = skill
                         result = attempt(tempo, 60 * Leads.pace(group) * skill * (course[item].shown ? 1 : 0.9) * pow(0.95, course.tuneLevel - 1))
                         course.played(harmony: item, share: result)
+                    case .spare:
+                        // Half of the notes of a page make it about two levels easier; each step gets easier with every page.
+                        let item = course.next(), step = SpareStep(rawValue: item)!, isLow = step.hasTune && course.takeStop(), beats = 8; clock += 26
+                        let skill = min(1.5, (plays["spare " + item] ?? 0) + 0.1); plays["spare " + item] = skill
+                        result = min(1, max(0.1, 1 - 0.1 * max(0, course.pageLevel(step) - (isLow ? 4 : 1) - ability - skill + .random(in: -0.7...0.7))))
+                        let held = (0..<beats).map { _ in Double.random(in: 0..<1) < result }
+                        course.played(spare: item, ids: ["page \(turn)"], .init(beats: held, points: 16 * result, count: 16, keys: 20, wrong: result < 0.8 ? 2 : 0, more: 0), isLow: isLow); turn += 1
                     }
                     practice.practise()
                     if new { continue }

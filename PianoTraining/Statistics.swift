@@ -5,14 +5,14 @@ import os
 /// What is counted: the notes of ear training, the chords, the keys of sight reading, the exercises of Technique, and the
 /// passages of pieces.
 enum Subject: String, CaseIterable, Identifiable {
-    case notes, byEar, chords, harmony, leads, theory, keys, rhythm, technique, passages, solo
+    case notes, byEar, chords, harmony, leads, theory, keys, rhythm, technique, passages, solo, spare
 
     /// Those that this app has the material for, in the order of the categories.
-    static let there = Category.allCases.flatMap(\.subjects).filter { $0 != .leads || LeadBook.isThere }
+    static let there = Category.allCases.flatMap(\.subjects).filter { $0 != .leads || LeadBook.isThere }.filter { $0 != .spare || Library.isThere }
 
     var id: Self { self }
     /// As on the home screen.
-    var title: String { ["notes": "Notes and chords by ear", "byEar": "Playing by ear", "chords": "Chord notation", "harmony": "Progressions", "leads": "Lead sheets", "theory": "Keys, intervals, analysis", "keys": "Sight reading", "rhythm": "Rhythm", "technique": "Scales and exercises", "passages": "Learn a piece", "solo": "Improvisation"][rawValue]! }
+    var title: String { ["notes": "Notes and chords by ear", "byEar": "Playing by ear", "chords": "Chord notation", "harmony": "Progressions", "leads": "Lead sheets", "theory": "Keys, intervals, analysis", "keys": "Sight reading", "rhythm": "Rhythm", "technique": "Scales and exercises", "passages": "Learn a piece", "solo": "Improvisation", "spare": "Leaving notes out"][rawValue]! }
     /// Played from sheet music at a beat: how much of an exercise is right counts, not whether an answer is.
     var isPlayed: Bool { ![.notes, .byEar, .chords, .theory].contains(self) }
 }
@@ -25,7 +25,7 @@ enum Category: String, CaseIterable, Identifiable {
 
     var subjects: [Subject] {
         switch self {
-        case .reading: [.keys, .leads]
+        case .reading: [.keys, .spare, .leads]
         case .listening: [.notes, .byEar]
         case .theory: [.chords, .harmony, .theory]
         case .technique: [.technique, .rhythm]
@@ -264,6 +264,7 @@ extension Subject {
         case .harmony: return Harmony.name(item)
         case .solo: return Solo.name(item)
         case .leads: return Leads.name(item)
+        case .spare: return SpareStep(rawValue: item)?.name
         case .rhythm: return Rhythm.name(item)
         case .passages: return item
         }
