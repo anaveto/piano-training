@@ -16,7 +16,7 @@ All files go to `PianoTraining/` before the app is built. The first lines of eac
 | `Books.list` | My books | every book is looked up on the internet |
 | `Identify.notes` | "What is this piece?" | the button is not there |
 
-The author's copy of the app holds about 78,000 extracts from 11,000 pieces for Sight reading, 902 tunes for Lead sheets and 942 ready scores. Where they come from stands under [Credits](../README.md#credits-and-licenses).
+The author's copy of the app holds about 78,000 extracts from 11,000 pieces for Sight reading, 908 tunes for Lead sheets and 942 ready scores. Where they come from stands under [Credits](../README.md#credits-and-licenses).
 
 ## Extracts for Sight reading: NAME.scores
 
@@ -39,6 +39,8 @@ Sight reading takes both kinds, each by itself or both together.
 - `tools/sight-reading/make-leads.py` makes the file from MusicXML files with chord symbols:
 
       python3 -I tools/sight-reading/make-leads.py LIST.json PianoTraining/NAME.leads
+
+- `tools/sight-reading/swing.py` writes into it, and into NAME.scores, where the music is swung.
 
 ## Questions on real pieces: NAME.passages
 

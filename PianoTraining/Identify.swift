@@ -102,6 +102,17 @@ final class Identifier: @unchecked Sendable {
         queue.waitUntilAllOperationsAreFinished()
     }
 
+    /// For the log: the figures of a match and what it is.
+    func line(_ match: Match) -> String {
+        guard match.piece >= 0 else { return String(format: "%.2f named by the user, ", match.worth) + "\(-match.piece)" }
+        let piece = pieces[match.piece]
+        return String(format: "%.2f ", match.worth) + (piece.id ?? "\(piece.composer): \(piece.title)") + " (\(piece.source), item \(match.item))"
+    }
+    /// Its times are those of a score, in quarters.
+    func isTyped(_ item: Int) -> Bool { 0..<typed ~= item }
+    /// All of an item.
+    func notes(of item: Int) -> [Note] { notes(Match(piece: items[item].piece, score: 1, unevenness: 0, item: item, range: 0..<items[item].events, shift: 0)) }
+
     // MARK: What is looked for
 
     /// Notes as chords: `starts` in `keys`, the lowest first.
@@ -464,10 +475,12 @@ struct Heading {
         let number = "(?:no?[.ºo°r]*|n[.ºo°r]+|/|,)\\s*"
         each("\\b(?:op|opus|oeuvre)[.:;,]?\\s*(\\d{1,3})(?:[a-z]?[\\s,.]*\(number)(\\d{1,2})\\b)?") { parts in
             guard let own = parts[0] else { return }
-            var inner = parts[1]
+            var inner = parts[1], isGuess = false
             // "Op. 10" on one line, "No. 3" on another.
-            if inner == nil { var all: Set<String> = []; each("\\bn[.ºo°r]+\\s*(\\d{1,2})\\b") { if let one = $0[0] { all.insert(one) } }; if all.count == 1 { inner = all.first } }
+            if inner == nil { var all: Set<String> = []; each("\\bn[.ºo°r]+\\s*(\\d{1,2})\\b") { if let one = $0[0] { all.insert(one) } }; if all.count == 1 { (inner, isGuess) = (all.first, true) } }
             found.append("op\(own)" + (inner.map { "-\($0)" } ?? ""))
+            // "Sonata No. 8, Op. 13": the number may be that of the sonata.
+            if isGuess { found.append("op\(own)") }
         }
         each("\\bbwv\\.?\\s*(anh\\.?\\s*)?(\\d{1,4})") { found.append("bwv" + ($0[0] == nil ? "" : "anh") + ($0[1] ?? "")) }
         each("\\b(?:kv|k)[.\\s]{0,3}(\\d{1,3})\\b") { found.append("k" + ($0[0] ?? "")) }

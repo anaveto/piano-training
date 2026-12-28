@@ -323,6 +323,8 @@ struct Settings: Codable, Equatable {
     var rhythm = Rhythm()
     /// And for passages.
     var playing = Playing()
+    /// Plain errors of a page that was read are corrected by the app itself (ScanRepair.swift).
+    var correctsScans = true
     var tempoStep = 5
     var slowest = 20
     /// Steps that an exercise above the target is worth.

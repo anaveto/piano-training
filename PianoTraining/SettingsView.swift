@@ -433,6 +433,9 @@ struct SettingsSheet: View {
 
     @ViewBuilder private var passages: some View {
         Section {
+            Toggle(NoteSign.fixing.name, NoteSign.fixing.text, isOn: $settings.correctsScans)
+        } header: { Text("Pieces from a scan or a photo") }
+        Section {
             Toggle("Hands apart at first", "A new passage is played by each hand alone on the first day, before both play it.", isOn: $settings.playing.apart)
             Number("New keys a day", "How many keys a passage goes on to each day, until it has been in all of them.", usual: first.playing.newKeys, $settings.playing.newKeys, 1...15) { "\($0)" }
             Number("New from Sight reading, a day", "Bars that go wrong twice in Sight reading, in free tempo, become exercises here. This many a day; 0: none.", usual: first.playing.made, $settings.playing.made, 0...10) { "\($0)" }

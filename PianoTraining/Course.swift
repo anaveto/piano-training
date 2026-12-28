@@ -289,7 +289,11 @@ final class Course {
         save()
     }
 
-    private func isInTurn(_ item: String) -> Bool { (focus == nil || part(of: item) == focus) && !isPutAway(item) }
+    private func isInTurn(_ item: String) -> Bool { (focus.map { part(of: item) == $0 } ?? !isElsewhere(part(of: item))) && !isPutAway(item) }
+
+    /// An exercise that was made in Technique: Pieces leaves it out, on its page and in a session of its own.
+    private func isElsewhere(_ part: String) -> Bool { subject == .passages && Pieces.shared.isExercise(part) }
+    var own: [String] { parts.filter { !isElsewhere($0) } }
 
     var rule: Rule {
         switch subject {
@@ -711,6 +715,7 @@ final class Course {
     /// How far it is, in words.
     var standing: String {
         let all = items(.known), known = all.count
+        if subject == .passages { return "\(items(.known).count { !isElsewhere(part(of: $0)) }) of \(path.count { !isElsewhere(part(of: $0)) })" }
         if subject == .chords, known > 0 { return "\(known) of \(path.count), \(settings.coverage(of: items(.known)).formatted(.percent.precision(.fractionLength(0)))) of all written ones" }
         guard subject == .notes else { return "\(known) of \(path.count)" }
         // The octaves below and above count when the first one is through.

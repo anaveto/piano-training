@@ -1,7 +1,7 @@
 // Plays extracts to the judge with each of the reading options: swing, another key than written, the other hand by the app; and what is said
 // of the dynamics, the melody and the pedal, of music that is played as it is written and of music that is not.
 //   swiftc -O -swift-version 5 -I ../Verovio/include -L ../Verovio/macosx -o check-options check-options.swift(as main.swift) player.swift
-//     ../PianoTraining/{Bank,Library,Fit,Music,Evenness,Push,Kept,Day,Shade,ChordTypes,ChordOrder,Technique,Leaps,FirstSteps,TechniqueForms,TechniqueNotation,Rhythm,Harmony,Voicing,Quiz,Theory,TheoryOrder,KeyOrder,Examples,Harmonising,Solo,Sheet,SheetNotation,SheetEdit,SheetRepair,Engraver,Lead,Passage,Swing,Expression,RhythmWriter,Course,Placement,SkillMap,Statistics,NoteLog,Pieces}.swift; check-options FILE.scores... PART PARTS; beside it a folder `data`, see Engraver.swift
+//     ../PianoTraining/{Bank,Library,Fit,Music,Evenness,Push,Kept,Day,Shade,ChordTypes,ChordOrder,Technique,Leaps,FirstSteps,TechniqueForms,TechniqueNotation,Rhythm,Harmony,Voicing,Quiz,Theory,TheoryOrder,KeyOrder,Examples,Harmonising,Solo,Sheet,SheetSigns,Signs,SheetPlayed,SheetNotation,SheetEdit,SheetRepair,Engraver,Lead,Passage,Swing,Expression,RhythmWriter,Course,Placement,SkillMap,Statistics,NoteLog,Pieces}.swift; check-options FILE.scores... PART PARTS; beside it a folder `data`, see Engraver.swift
 import Foundation
 import os
 
@@ -109,7 +109,7 @@ let log = Logger(OSLog.disabled)
                                                               ("beside threes", 10, (1..<12).map { 500 * Double($0) }), ("beside threes", 30, [666.7, 1333.3]), ("beside threes", 45, [444.4, 888.9]), ("beside threes", 300, [])]
     for (kind, tempo, ms) in ticks {
         let own = Passage(piece(kind, bars: 1, .plain), Settings(), tempo: tempo, extract: ("", "", 1)); own.schedule(start: 0, tick: own.pace)
-        let found = own.ticks(after: 480, own.settings).map { ((own.sounds($0) - own.sounds(480)) * own.tick * 10000).rounded() / 10 }
+        let found = own.ticks(after: 1, own.settings).map { ((own.sounds($0) - own.sounds(480)) * own.tick * 10000).rounded() / 10 }
         say(found.count == ms.count && zip(found, ms).allSatisfy { abs($0 - $1) < 1.1 }, "ticks between the beats, \(kind) at \(tempo): \(found) ms")
     }
 }
