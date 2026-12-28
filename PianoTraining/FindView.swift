@@ -57,7 +57,7 @@ struct FoundView: View {
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             buttons.frame(minHeight: 104).opacity(sign == nil ? 1 : 0)
-            Prompt(prompt, finder.isCorrect, finder.course, isAutomatic: settings.autoFinding, pass: finder.pass)
+            Prompt(prompt, finder.isCorrect, finder.course, pass: finder.phase == .stopped ? nil : finder.pass)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .onChange(of: finder.question.map { "\($0.id) \($0.item) \($0.hidden.count)" }, initial: true) { plate = finder.question.map { Plate($0.piece, without: $0.hidden) } }

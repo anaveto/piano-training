@@ -588,7 +588,7 @@ struct EarQuestion: View {
                 .buttonStyle(.plain)
                 .accessibilityLabel("Play again")
             }
-            Prompt(prompt, trainer.correct, trainer.course, isAutomatic: settings.autoNotes, pass: trainer.pass)
+            Prompt(prompt, trainer.correct, trainer.course, pass: trainer.phase == .stopped ? nil : trainer.pass)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
@@ -687,7 +687,7 @@ struct ChordQuestion: View {
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
-            Prompt(prompt, trainer.correct, trainer.course, isAutomatic: settings.autoChords, pass: trainer.pass)
+            Prompt(prompt, trainer.correct, trainer.course, pass: trainer.phase == .stopped ? nil : trainer.pass)
         }
     }
 
@@ -788,18 +788,18 @@ struct Prompt: View {
     let text: String
     let correct: Bool?
     let course: Course
-    let isAutomatic: Bool
-    let pass: () -> Void
+    /// Nothing while no question is open.
+    let pass: (() -> Void)?
 
-    init(_ text: String, _ correct: Bool?, _ course: Course, isAutomatic: Bool, pass: @escaping () -> Void) {
-        (self.text, self.correct, self.course, self.isAutomatic, self.pass) = (text, correct, course, isAutomatic, pass)
+    init(_ text: String, _ correct: Bool?, _ course: Course, pass: (() -> Void)?) {
+        (self.text, self.correct, self.course, self.pass) = (text, correct, course, pass)
     }
 
     var body: some View {
         VStack(spacing: 16) {
             Verdict(correct: correct)
             Text(text).font(.title2).foregroundStyle(.secondary).multilineTextAlignment(.center).lineLimit(2).minimumScaleFactor(0.6)
-            if isAutomatic { PassButton(course: course, action: pass) }
+            if let pass { PassButton(course: course, action: pass) }
         }
         // As high as the panel for the player's own verdict with a line above it, so that it covers no notes.
         .frame(maxWidth: .infinity, minHeight: sign?.verdict == nil ? nil : 104)
@@ -989,6 +989,14 @@ struct SoundSettings: View {
                 .fixedSize()
             }
             Number("Notes in a row", "How many notes each question has, one after the other. More is harder.", usual: nil, $settings.count, 1...Int.max) { "\($0)" }
+        }
+        VStack(alignment: .leading, spacing: 6) {
+            LazyVGrid(columns: [GridItem(.adaptive(minimum: 170), spacing: 8)], spacing: 8) {
+                ForEach([(EarRow.single, "One note after the other")] + ["p", "m", "b", "r"].map { ($0, EarRow.together[$0]!) }, id: \.0) { kind, name in
+                    Chip(title: name, on: settings.rowKinds.contains(kind)) { settings.rowKinds.formSymmetricDifference([kind]) }
+                }
+            }
+            if settings.rowKinds.contains("r") { Number("Bars of a piece at once", "85% of their notes are enough. They need a range of two octaves.", usual: Settings.first.rowBars, $settings.rowBars, 1...8) { "\($0)" } }
         }
         KeyPicker("Notes asked", "Which of the 12 notes come, in every octave of the range.", keys: $settings.keys)
     }

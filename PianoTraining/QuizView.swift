@@ -132,7 +132,7 @@ struct AskedView: View {
             if trainer.question?.example == nil || trainer.question?.names.isEmpty == false { Text(names).font(.title2.bold()).lineLimit(1).minimumScaleFactor(0.4) }
             // While the player's own verdict is asked for, its room belongs to the notes.
             if !trainer.verdict.isOpen, trainer.course.subject != .theory || trainer.question?.tune != nil || trainer.question?.example != nil && trainer.question?.choices.isEmpty == false { again }
-            Prompt(prompt, trainer.correct, trainer.course, isAutomatic: settings[autoQuiz: trainer.course.subject], pass: trainer.pass)
+            Prompt(prompt, trainer.correct, trainer.course, pass: trainer.phase == .stopped ? nil : trainer.pass)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
@@ -442,7 +442,8 @@ struct QuizPicker: View {
                     Toggle(kind.title, kind.details, isOn: Binding { own.kinds.contains(kind) } set: { _ in own.kinds.formSymmetricDifference([kind]) })
                 }
             } header: { Text("Kinds") } footer: { if !limits { Text("Everything of each kind is asked, or only what you choose below.") } }
-            Section("Keys") { SightKeyPicker(keys: $own.keys) }
+            Section(own.place == .shift ? "Keys to play in" : "Keys") { SightKeyPicker(keys: $own.keys) }
+            if own.place == .shift { heard }
             if own.place == .theory { Section { NavigationLink("The signs of a score and what they mean") { SignsPage() } } }
             if !limits { ForEach(kinds.filter(own.kinds.contains)) { kind in items(kind) } }
         }
@@ -460,7 +461,26 @@ struct QuizPicker: View {
         let all = own.all.filter { Quiz.kind($0) == kind }, chosen = own.chosen.intersection(all).count
         return Section(kind.title) {
             NavigationLink { WholeTunesPage(own: $own, kind: kind, all: all) } label: { LabeledContent("Tunes", value: chosen == 0 ? "All" : "\(chosen) chosen") }
+            Choice("Begin with", "With which step a tune begins; the others follow. “Where it was left”: it is built up from its first phrase to all of it, over several days.",
+                   Quiz.Begin.allCases.filter { $0 != .listen || [.whole, .memory, .bassed, .song].contains(kind) }, Binding { own.begin(kind.rawValue) } set: { own.begins[kind.rawValue] = $0 }, \.rawValue)
         }
+    }
+
+    /// Transposing by ear: where it sounds first.
+    @ViewBuilder private var heard: some View {
+        Section {
+            SightKeyPicker(keys: $own.heardKeys)
+        } header: { Text("Keys to hear it in") } footer: { Text("With none ticked the app chooses. A tune that you know by ear is heard in the key in which you learned it.") }
+        Section {
+            LazyVGrid(columns: [GridItem(.adaptive(minimum: 130), spacing: 8)], spacing: 8) {
+                ForEach(1...6, id: \.self) { far in
+                    let name = Options.distances[far]
+                    Chip(title: name.prefix(1).uppercased() + name.dropFirst(), on: own.far.contains(far)) { own.far.formSymmetricDifference([far]) }
+                }
+            }
+            .padding(.vertical, 6)
+        } header: { Text("How far") } footer: { Text("Up or down, the nearer way. With none ticked: any distance. Where no two of the keys that you ticked are so far apart, the keys count.") }
+        .buttonStyle(.borderless)
     }
 
     private func single(_ kind: Quiz.Kind) -> some View {

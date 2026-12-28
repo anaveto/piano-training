@@ -5988,7 +5988,7 @@ final class UITests: XCTestCase {
             app.buttons["Automatic practice"].tap()
             XCTAssertTrue(app.buttons["Begin now"].waitForExistence(timeout: 5), title)
             app.buttons["Begin now"].tap()
-            let button = app.buttons[questions.contains(own) ? "I don’t know" : "I can’t play this"]
+            let button = app.buttons[questions.contains(own) ? "I don’t know" : "I can’t play this"], check = app.staticTexts.matching(NSPredicate(format: "label CONTAINS[c] 'check-up'")).firstMatch
             XCTAssertTrue(button.waitForExistence(timeout: 20), title)
             sleep(3)
             shot("\(title) asked")
@@ -5998,12 +5998,14 @@ final class UITests: XCTestCase {
             var taps = 1
             // Two or three kinds that are not known end it; Technique and Sight reading take some more.
             for _ in 0..<60 {
-                guard button.waitForExistence(timeout: 4) else { break }
+                // A question can be skipped after the check-up, too.
+                guard (questions.contains(own) ? check : button).waitForExistence(timeout: 4) else { break }
                 if button.isHittable, button.isEnabled { button.tap(); taps += 1 }
                 sleep(1)
             }
             print("TAPS \(title) \(taps)")
-            XCTAssertFalse(button.exists, "\(title): still a check-up after \(taps)")
+            XCTAssertFalse(questions.contains(own) ? check.exists : button.exists, "\(title): still a check-up after \(taps)")
+            if questions.contains(own) { XCTAssertTrue(button.exists, "\(title): no question can be skipped") }
             XCTAssertLessThan(taps, 25, title)
             shot("\(title) after it")
         }

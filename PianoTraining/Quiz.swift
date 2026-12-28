@@ -71,6 +71,20 @@ struct Quiz: Codable, Equatable {
     var repeats = false
     var shows = false
     var help = 2
+    /// With which step a whole tune of each kind begins, without the automatic mode.
+    enum Begin: String, Codable, CaseIterable {
+        case left = "Where it was left", listen = "Listening", phrase = "One phrase", more = "Several phrases", all = "All of it"
+        func fits(_ step: WholeTune.Step) -> Bool {
+            switch self { case .left, .all: false; case .listen: step.form == .listen; case .phrase: step.form != .listen && step.phrases.count == 1; case .more: step.form == .free && step.phrases.count > 1 }
+        }
+    }
+    var begins: [String: Begin] = [:]
+    func begin(_ item: String) -> Begin { begins[String(item.prefix { $0 != ":" })] ?? .left }
+    /// Transposing by ear: the keys in which it is heard, and how many half steps from there to the key in which it is played; any where none is chosen.
+    var heardKeys: Set<MusicKey> = []
+    var far: Set<Int> = []
+    /// After a mistake it is asked where it was heard, then in the new key again.
+    var goesBack = true
     /// The automatic mode: something new is named and shown the first time; only the chosen kinds and keys.
     var showNew = true
     var limited = false

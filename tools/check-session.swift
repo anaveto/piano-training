@@ -1,6 +1,6 @@
 // Drives whole sessions with a clock and a keyboard of their own, through the same entry points as the app: what a slip costs, chords struck
 // one after the other, the metronome before a pickup, a pause at the end, exercises without a gap, legato at speed, evenness in Rhythm,
-// music in another key than written, pauses at any moment in every training, the right answer after a wrong one, the time of a block.
+// music in another key than written, pauses at any moment in every training, the right answer after a wrong one, what can be chosen freely, the time of a block.
 //   tools/session/build.sh OUT tools/check-session.swift; HOMEDIR=(an empty folder) OUT, beside it the .scores and a folder `data`, see Engraver.swift
 import Foundation
 
@@ -1963,10 +1963,223 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
     }
 }
 
+/// What can be set freely where questions are asked: every question can be skipped; whole tunes begin with any step and stay in no key that is not chosen; the key in which something is heard and
+/// how far it moves; the way after a mistake; rows with several notes at once by hand; and every chord that is ticked.
+@MainActor func choices() {
+    var settings = Settings(); (settings.firstWait, settings.duration, settings.spacing, settings.chordSpacing) = (0.02, 0.02, 0.05, 0.05)
+    for subject in [Subject.notes, .byEar, .shift, .theory] { (settings[quiz: subject].spacing, settings[quiz: subject].tempo) = (0.05, 240) }
+    func trainer(_ subject: Subject, _ settings: Settings, in folder: URL? = nil) -> (own: Asker, player: Player, statistics: Statistics) {
+        let (reader, player, statistics, _) = session(subject, settings, in: folder), own = Asker(player, statistics, reader.course)
+        own.course.settled([]); own.enter(); own.start(settings)
+        return (own, player, statistics)
+    }
+    func counted(_ statistics: Statistics, _ subject: Subject) -> Int { statistics.allTime(subject).values.reduce(0) { $0 + $1.count } }
+
+    // Every question can be skipped, by hand and in the automatic mode: its answer stands there, it is one miss, and another one comes.
+    for (name, subject, isNotes) in [("single notes", Subject.notes, true), ("notes and chords by ear", .notes, false), ("playing by ear", .byEar, false), ("transposing by ear", .shift, false), ("theory", .theory, false), ("chord notation", .chords, false)] {
+        for isAutomatic in [false, true] {
+            var settings = settings; (settings[autoQuiz: subject], settings.asksNotes) = (isAutomatic, isNotes)
+            let (own, _, statistics) = trainer(subject, settings)
+            if own.course.isPlacing { expect("\(name): no check-up", false) }
+            var odd: [String] = [], misses = 0
+            for number in 0..<6 {
+                wait(30) { own.phase == .answering }
+                guard own.phase == .answering, let question = own.question else { odd.append("question \(number): \(own.phase)"); break }
+                // A question that was begun can be skipped, too, and one that is new is met with it.
+                if number % 2 == 1, let first = question.answer.first?.first, question.want == nil { own.key(first.key, true); own.key(first.key, false); wait(0.4) }
+                guard own.phase == .answering, own.question?.item == question.item else { continue }
+                let before = own.score, isFirst = own.isNew || own.isMet
+                own.pass()
+                misses += own.score.answers - before.answers
+                if own.phase != .shown || own.done != question.answer.count || own.score.right != before.right { odd.append("\(question.item): \(own.phase), \(own.done) of \(question.answer.count), \(own.score.right) right") }
+                if own.score.answers != before.answers + (isFirst || own.helps ? 0 : 1) { odd.append("\(question.item): counted \(own.score.answers - before.answers)") }
+                if isFirst, own.course.isNew(question.item) { odd.append("\(question.item): still new") }
+                wait(30) { own.phase != .shown }
+            }
+            if misses == 0, !isAutomatic || subject == .byEar { odd.append("no miss counted") }
+            if own.score.answers > 0, counted(statistics, subject) == 0 { odd.append("nothing in the statistics") }
+            own.stop()
+            expect("\(name), \(isAutomatic ? "automatic" : "by hand"): skipped, \(misses) misses\(odd.isEmpty ? "" : ": \(odd)")", odd.isEmpty)
+        }
+    }
+    for isAutomatic in [false, true] {
+        var settings = settings; (settings.autoFinding, settings.finding.showNew, settings.finding.spacing, settings.finding.fix) = (isAutomatic, false, 0.05, 0)
+        let (reader, player, statistics, _) = session(.mistakes, settings), finder = Finder(player, statistics, reader.course)
+        finder.course.settled([]); finder.enter(); finder.start(settings)
+        wait(30) { finder.phase == .asking && finder.question != nil }
+        let first = finder.question?.id
+        finder.pass()
+        let isShown = finder.phase == .shown && finder.isCorrect == false && finder.score.answers == 1 && finder.score.right == 0
+        wait(60) { finder.phase == .asking && finder.question?.id != first }
+        expect("finding mistakes, \(isAutomatic ? "automatic" : "by hand"): skipped, \(finder.score.answers) miss", first != nil && isShown && counted(statistics, .mistakes) == 1 && finder.phase == .asking)
+        finder.stop()
+    }
+
+    // A whole tune begins with the step that is chosen, goes on from there, and leaves where it was built up to as it was.
+    for (subject, kind) in [(Subject.byEar, Quiz.Kind.whole), (.byEar, .roots), (.shift, .memory), (.shift, .bassed)] {
+        guard let item = settings[quiz: subject].all.first(where: { Quiz.kind($0) == kind }) else { expect("\(kind) is there", false); continue }
+        var odd: [String] = []
+        for begin in Quiz.Begin.allCases where begin != .listen || kind != .roots {
+            var settings = settings; settings[autoQuiz: subject] = false
+            (settings[quiz: subject].kinds, settings[quiz: subject].chosen, settings[quiz: subject].begins) = ([kind], [item], [kind.rawValue: begin])
+            let folder = home(), key = MusicKey(rawValue: (Shift.tune(item)?.minor == true ? 22 : 7) + (Shift.song(item)?.sharps == 1 ? 3 : 1))
+            let (reader, _, _, _) = session(subject, settings, in: folder)
+            reader.course.walk(item, .init(key: key.rawValue, step: 2)); reader.course.flush()
+            let (own, _, _) = trainer(subject, settings, in: folder)
+            wait(30) { own.question?.part != nil }
+            guard let part = own.question?.part else { odd.append("\(begin.rawValue): nothing asked"); own.stop(); continue }
+            let isAll = part.phrases.count == part.count
+            let fits = switch begin { case .left: part.form != .listen; case .listen: part.form == .listen; case .phrase: part.form != .listen && part.phrases == 0..<1; case .more: part.form == .free && part.phrases.count > 1; case .all: part.form == .free && isAll }
+            if !fits { odd.append("\(begin.rawValue): \(part.form) \(part.phrases) of \(part.count)") }
+            own.pass()
+            if !isAll { wait(30) { own.phase != .shown && own.question?.part.map { $0.phrases != part.phrases || $0.form != part.form } != false } }
+            if !isAll, own.question?.part.map({ $0.phrases == part.phrases && $0.form == part.form }) != false { odd.append("\(begin.rawValue): it does not go on") }
+            if own.course.walk(item) != Course.Walk(key: key.rawValue, step: begin == .left ? 3 : 2) { odd.append("\(begin.rawValue): kept at \(own.course.walk(item).map { "\($0)" } ?? "nothing")") }
+            own.stop()
+        }
+        expect("\(kind.title): begins with any step\(odd.isEmpty ? "" : ": \(odd)")", odd.isEmpty)
+    }
+
+    // The key in which a tune was begun goes once it is not among the chosen ones, and stays as long as it is.
+    for (subject, kind) in [(Subject.byEar, Quiz.Kind.whole), (.byEar, .backed), (.shift, .memory)] {
+        guard let item = settings[quiz: subject].all.first(where: { Quiz.kind($0) == kind }) else { expect("\(kind) is there", false); continue }
+        // A tune is not played in the key in which it is heard.
+        let first = Shift.tune(item)?.minor == true ? 15 : 0, all = MusicKey.major.union(MusicKey.minor), song = MusicKey(rawValue: first + 7 + (Shift.song(item)?.sharps ?? 0))
+        let others = (first..<first + 15).filter { !Shift.isSame(MusicKey(rawValue: $0), song) }
+        var settings = settings, odd: [String] = []; settings[autoQuiz: subject] = false
+        (settings[quiz: subject].kinds, settings[quiz: subject].chosen) = ([kind], [item])
+        let (own, _, _) = trainer(subject, settings)
+        for (name, keys) in [("two keys", [others[9], others[4]]), ("one key", [others[5]]), ("all keys", all.map(\.rawValue)), ("another one", [others[8]])] {
+            let before = own.question?.key
+            settings[quiz: subject].keys = Set(keys.map(MusicKey.init))
+            own.start(settings)
+            wait(30) { own.question?.part != nil }
+            guard let key = own.question?.key else { odd.append("\(name): nothing asked"); continue }
+            if !settings[quiz: subject].keys.contains(key) { odd.append("\(name): \(key.name)") }
+            if name == "all keys", key != before { odd.append("\(name): \(before?.name ?? "-") went to \(key.name)") }
+        }
+        own.stop()
+        expect("\(kind.title): the chosen keys\(odd.isEmpty ? "" : ": \(odd)")", odd.isEmpty)
+    }
+
+    // The first note stands there, or not.
+    for (subject, start) in [(Subject.notes, "interval"), (.byEar, "melody"), (.shift, "phrase"), (.shift, "row")] {
+        for isGiven in [true, false] {
+            var settings = settings; (settings[autoQuiz: subject], settings.asksNotes, settings[quiz: subject].given) = (false, false, isGiven)
+            (settings[quiz: subject].kinds, settings[quiz: subject].chosen) = ([Quiz.kind(start + ":")!], [])
+            let (own, _, _) = trainer(subject, settings)
+            wait(30) { own.phase == .answering }
+            expect("\(start): the first note \(isGiven ? "stands there" : "is not shown")", own.question.map { $0.given.joined().isEmpty != isGiven } == true)
+            own.stop()
+        }
+    }
+
+    // Transposing by ear: heard in the chosen keys, so many half steps away, of every kind and in both modes.
+    var wrong: [String] = [], pairs = 0
+    for isAutomatic in [false, true] {
+        for kind in Quiz.Kind.all(in: .shift) {
+            guard let item = Shift.items.first(where: { Quiz.kind($0) == kind }) else { wrong.append("\(kind) is not there"); continue }
+            let isMinor = kind == .row ? Progression.named[Quiz.rest(item)]?.isMinor == true : Shift.tune(item)?.minor == true, first = isMinor ? 15 : 0
+            for far in [[], [1], [2], [3], [4], [5], [6], [2, 5]] as [Set<Int>] {
+                for heard in [[], [first + 7], [first + 8, first + 3]] as [[Int]] {
+                    for keys in [Set(0..<30), [first + 7], [first + 7, first + 9]] as [Set<Int>] {
+                        var settings = settings; (settings.autoShift, settings.shifted.limited, settings.shifted.far, settings.shifted.heardKeys, settings.shifted.keys) = (isAutomatic, true, far, Set(heard.map(MusicKey.init)), Set(keys.map(MusicKey.init)))
+                        let course = Course(.shift, settings, home()), open = settings.shifted.keys(for: item, all: false)
+                        var deck = KeyDeck()
+                        for _ in 0..<4 {
+                            guard let (key, from) = course.keys(shifted: item, among: open, &deck, isAutomatic: isAutomatic) else { wrong.append("\(item): no keys"); break }
+                            pairs += 1
+                            let isFar = far.isEmpty || far.contains(abs(Shift.distance(from, key))), name = "\(kind) heard \(from.name), played \(key.name), far \(far.sorted()), heard \(heard), keys \(keys.count)"
+                            if Shift.isSame(from, key) { wrong.append("\(name): the same key") }
+                            // With one key for both nothing fits: then it goes on as without a choice.
+                            let couples = Shift.pairs(heard.map(MusicKey.init), open, far), isPossible = heard.isEmpty || !couples.isEmpty, hasHeard = heard.isEmpty || !Shift.pairs(heard.map(MusicKey.init), open, []).isEmpty
+                            if isPossible, !isFar { wrong.append("\(name): the distance") }
+                            if !heard.isEmpty, hasHeard, !heard.contains(from.rawValue) { wrong.append("\(name): the key in which it is heard") }
+                            if hasHeard, !(far.isEmpty && heard.isEmpty), !open.contains(key) { wrong.append("\(name): the key in which it is played") }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    expect("transposing by ear: \(pairs) pairs of keys as they are chosen\(wrong.isEmpty ? "" : ": \(wrong.count) not, \(wrong.prefix(6))")", wrong.isEmpty && pairs > 1000)
+
+    // After a mistake: first where it was heard, or in the new key at once.
+    for goesBack in [true, false] {
+        var settings = settings, odd: [String] = []; (settings.autoShift, settings.shifted.goesBack, settings.shifted.kinds, settings.shifted.chosen) = (false, goesBack, [.phrase], ["phrase:3"])
+        let (own, player, _) = trainer(.shift, settings)
+        wait(30) { own.phase == .answering }
+        if let question = own.question {
+            let sounds = player.performed.count
+            own.key(question.answer[0][0].key + 1, true); own.key(question.answer[0][0].key + 1, false)
+            wait(12) { player.performed.count > sounds }
+            if (own.question?.isAgain == true) != goesBack || (own.question?.key == question.key) == goesBack { odd.append("asked in \(own.question?.key.name ?? "-") after \(question.key.name)") }
+            if !goesBack {
+                for note in question.notes { own.key(note, true); wait(0.01); own.key(note, false) }
+                wait(2) { own.phase == .shown }
+                if own.phase != .shown || own.score.answers != 1 || own.score.right != 0 { odd.append("\(own.phase), \(own.score.right) of \(own.score.answers)") }
+            }
+        } else { odd.append("nothing asked") }
+        own.stop()
+        expect("transposing by ear, after a mistake \(goesBack ? "first where it was heard" : "in the new key at once")\(odd.isEmpty ? "" : ": \(odd)")", odd.isEmpty)
+    }
+
+    // Rows with several notes at once by hand, from one moment to many, as far as the range has room.
+    EarMusic.shared.prepare(pieces: true)
+    wait(20) { EarMusic.shared.library != nil }
+    for (low, high) in [(60, 71), (48, 71), (36, 84), (21, 108)] {
+        for kind in ["p", "m", "b", "r"] {
+            var lacks: [String] = [], found: Set<String> = [], longest = 0.0
+            for count in kind == "r" ? [1, 2, 3, 4, 6, 8] : [1, 2, 3, 4, 5, 6, 8, 12, 20] {
+                var settings = settings; (settings.autoNotes, settings.low, settings.high, settings.rowKinds, settings.count, settings.rowBars) = (false, low, high, [kind], count, count)
+                let course = Course(.notes, settings, home())
+                var made = 0
+                for _ in 0..<10 {
+                    let began = Date.now, row = course.row(after: [])
+                    longest = max(longest, Date.now.timeIntervalSince(began))
+                    if row.item.hasPrefix(kind) { made += 1; found.insert(row.item) }
+                    if !row.notes.allSatisfy(settings.notes.contains) { lacks.append("\(count): notes out of the range") }
+                    if kind != "r", row.item.hasPrefix(kind), row.moments.count != count { lacks.append("\(count): \(row.moments.count) moments") }
+                    if !row.item.hasPrefix(kind), row.moments.count != count { lacks.append("\(count): not even a row") }
+                }
+                if made < 10 { lacks.append("\(count): \(made) of 10") }
+            }
+            let isWide = high - low >= (kind == "r" ? 48 : kind == "b" ? 23 : 11)
+            print("     rows by hand, \(EarRow.together[kind]!), \(low) to \(high): \(found.count) kinds, at most \((longest * 1000).rounded()) ms\(lacks.isEmpty ? "" : "; \(lacks)")")
+            expect("rows by hand, \(EarRow.together[kind]!), \(low) to \(high)", !isWide || lacks.isEmpty)
+        }
+    }
+    do {
+        var settings = settings; (settings.autoNotes, settings.asksNotes, settings.low, settings.high, settings.count, settings.rowKinds) = (false, true, 36, 84, 3, ["x", "p", "m", "b", "r"])
+        let (own, _, statistics) = trainer(.notes, settings)
+        var kinds: [String: Int] = [:], odd: [String] = []
+        for number in 0..<40 {
+            wait(20) { own.phase == .answering }
+            guard own.phase == .answering, let row = own.question?.row else { odd.append("question \(number): \(own.phase)"); break }
+            kinds[row.item.isEmpty ? "x" : String(row.item.prefix(1)), default: 0] += 1
+            for moment in row.moments { moment.forEach { own.key($0.key, true) }; wait(0.01); moment.forEach { own.key($0.key, false) } }
+            wait(3) { own.phase == .shown }
+            if own.phase != .shown || own.score.right != number + 1 { odd.append("\(row.item): \(own.phase), \(own.score.right) of \(own.score.answers)") }
+        }
+        own.stop()
+        expect("rows by hand, all kinds chosen: \(kinds), \(own.score.right) right, \(counted(statistics, .notes)) notes in the statistics\(odd.isEmpty ? "" : ": \(odd.prefix(4))")", odd.isEmpty && kinds.count == 5)
+    }
+
+    // Chord notation: every chord that is ticked comes, however rare it is, and the number of frequent ones holds the others.
+    for (name, types, roots) in [("the rarest kind", [ChordType.allCases.last!], Set(0..<12)), ("one chord", [ChordType(rawValue: "13♯11")!], [6]), ("all kinds", ChordType.allCases, Set(0..<12))] {
+        var settings = settings; (settings.autoChords, settings.autoChosen, settings.autoFrequent, settings.chords, settings.roots) = (true, true, 5, Set(types), roots)
+        let path = Course(.chords, settings, home()).path, missing = types.flatMap { type in roots.map { Chord(root: $0, type: type).id } }.filter { !path.contains($0) }
+        let odd = path.filter { id in Chord(id: id).map { types.contains($0.type) && roots.contains($0.root) } != true }
+        expect("chosen chords, \(name): \(path.count) in the path, \(missing.count) of the ticked ones missing, \(odd.count) others", missing.isEmpty && odd.isEmpty && Set(path).count == path.count)
+        settings.autoChosen = false
+        expect("chosen chords off: the \(settings.autoFrequent) most frequent", Course(.chords, settings, home()).path.count == 5)
+    }
+}
+
 MainActor.assumeIsolated {
     settle()
     let all: [(name: String, run: () -> Void)] = [("slips", slips), ("told", told), ("elsewhere", elsewhere), ("pedalled", pedalled), ("marks", marks), ("cursors", cursors), ("saved", saved), ("thirds", thirds), ("pickups", pickups), ("lastNote", lastNote), ("borders", borders), ("swings", swings), ("countOffs", countOffs), ("waits", waits), ("compound", compound), ("ticksBetween", ticksBetween), ("legato", legato), ("evenness", evenness),
-                                                  ("library", library), ("pauses", pauses), ("upcoming", upcoming), ("firstTimes", firstTimes), ("newKeys", newKeys), ("firstEnds", firstEnds), ("clocks", clocks), ("questions", questions), ("shifted", shifted), ("solos", solos), ("yours", yours), ("logged", logged), ("transposed", transposed), ("leftAlone", leftAlone), ("sequences", sequences)]
+                                                  ("library", library), ("pauses", pauses), ("upcoming", upcoming), ("firstTimes", firstTimes), ("newKeys", newKeys), ("firstEnds", firstEnds), ("clocks", clocks), ("questions", questions), ("shifted", shifted), ("solos", solos), ("yours", yours), ("logged", logged), ("transposed", transposed), ("leftAlone", leftAlone), ("sequences", sequences), ("choices", choices)]
     // One of them alone, and of the pauses one training: "pauses rhythm".
     for own in all where CommandLine.arguments.count < 2 || own.name == CommandLine.arguments[1] { own.run() }
     print(failed == 0 ? "all checks passed" : "\(failed) checks failed")

@@ -274,11 +274,16 @@ final class Finder {
         }
     }
 
-    /// "I don't know", in a check-up.
+    /// "I don't know": the answer stands there, and it counts as a miss.
     func pass() {
-        guard phase == .asking, course.isPlacing, let question else { return }
+        guard phase == .asking, let question else { return }
         quiet()
-        count(question, false, isKnown: false)
+        if isNew, !course.isPlacing {
+            course.shown(question.item)
+            phase = .shown
+            return run { try await self.goOn() }
+        }
+        count(question, false, isKnown: !course.isPlacing)
         course.pass(question.item)
         show(false)
     }

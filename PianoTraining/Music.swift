@@ -231,6 +231,9 @@ struct Settings: Codable, Equatable {
     var high = 71
     var keys = Set(0..<12)
     var count = 1
+    /// The kinds of rows that are asked by hand (EarRow.together), and how many bars of a piece at once.
+    var rowKinds: Set = ["x"]
+    var rowBars = 1
     var repeatCorrect = true
     /// After a wrong answer the question is shown and played, and the next one follows; otherwise it is asked again.
     var showAnswer = false
@@ -662,6 +665,14 @@ struct Settings: Codable, Equatable {
         let near = groups[3].map(String.init)
         return groups[0].map(String.init) + rows(2...3) + groups[1].map(String.init) + rows(4...4) + groups[2].map(String.init) + rows(5...5) + near.prefix(13) + rows(6...6) + pairs
             + near.dropFirst(13) + rows(7...7) + mixed + hands + rows(8...8) + some(35, [("r:1", 4), ("r:2", 4), ("r:4", 4)]) + groups[4].map(String.init) + rows(9...99)
+    }
+
+    /// By hand: what there is of the chosen kinds with several notes at once, inside of the range.
+    var rowItems: [String] {
+        let width = (notes.last ?? 0) - (notes.first ?? 0)
+        func some(_ kind: String, _ least: Int, _ items: [String]) -> [String] { rowKinds.contains(kind) && width >= least ? items : [] }
+        return some("p", 4, ["p:third:\(count)"]) + some("p", 9, ["p:sixth:\(count)"]) + some("p", 12, ["p:octave:\(count)"] + (count > 1 ? ["p:mixed:\(count)"] : []))
+            + some("m", 7, ["m:pair:\(count)", "m:chord:\(count)"]) + some("b", 12, ["12", "13", "22", "23", "33"].map { "b:\($0):\(count)" }) + some("r", 24, ["r:\(rowBars)"])
     }
 
     /// One of the one and one of the other in turns, until one of them ends.
