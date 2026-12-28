@@ -3018,14 +3018,15 @@ final class UITests: XCTestCase {
         shot("your taste")
         app.buttons["Set another word"].tap()
         XCTAssertTrue(app.navigationBars["Words"].waitForExistence(timeout: 5))
-        XCTAssertTrue(app.buttons["Dance: By your ratings"].waitForExistence(timeout: 10))
+        func word(_ text: String) -> XCUIElement { app.buttons.matching(NSPredicate(format: "label CONTAINS %@", text)).firstMatch }
+        XCTAssertTrue(word("Dance: By your ratings").waitForExistence(timeout: 10))
         shot("words")
-        for (word, choice) in [("Dance", "Not for now"), ("Leaps", "Never")] {
-            let row = app.buttons["\(word): By your ratings"]
+        for (name, choice) in [("Dance", "Not for now"), ("Leaps", "Never")] {
+            let row = word("\(name): By your ratings")
             scroll(to: row)
             row.tap()
             app.buttons[choice].firstMatch.tap()
-            XCTAssertTrue(app.buttons["\(word): \(choice)"].waitForExistence(timeout: 5), word)
+            XCTAssertTrue(word("\(name): \(choice)").waitForExistence(timeout: 5), name)
         }
         app.buttons["Done"].tap()
         app.navigationBars.buttons.firstMatch.tap()
