@@ -1,0 +1,45 @@
+# Music files
+
+The app has room for music that is not in this repository: part of it is under copyright, and part of the files may not be passed on. Without them the app runs. Two trainings need such files, Sight reading and Lead sheets. All others work without them.
+
+All files go to `PianoTraining/` before the app is built. The first lines of each tool say what it takes, what it needs and what it writes.
+
+| File | For | Without it |
+| --- | --- | --- |
+| `NAME.scores`, `Bach-2.bank` to `Bach-10.bank` | Sight reading | the page says "No exercises" |
+| `NAME.leads` | Lead sheets | the home page has no Lead sheets; the melodies of Playing by ear are made up instead of cut from the tunes |
+| `Own.pieces`, `Studies.pieces` | ready scores in Pieces | these two shelves are missing |
+
+The author's copy of the app holds about 78,000 extracts from 11,000 pieces for Sight reading, 909 tunes for Lead sheets and 942 ready scores. Where they come from stands under [Credits](../README.md#credits-and-licenses).
+
+## Extracts for Sight reading: NAME.scores
+
+- Extracts of at most four bars from real pieces. A file holds each extract once, as MusicXML, with its level (1 to 10) in every key. The app moves it to the key that is asked for and engraves it.
+- `tools/sight-reading/make-extracts.py` makes the file from your own MusicXML files. It leaves out every extract that does not read back note for note in all 15 keys of its mode. It takes the most work to set up: it needs a model for the levels (`levels.py`) and a program that checks the engraving (`check-extracts.swift`), both in the same folder.
+- Songs keep the singer's notes for the app to play.
+- Music for four voices (hymns, chorales) comes on two staves and, set by the app, on three and four, also with alto and tenor clefs. `tools/sight-reading/parts.py` prepares it.
+
+## Exercises for Sight reading: Bach-2.bank to Bach-10.bank
+
+- Exercises of a book under copyright (BachScholar, "Sight-Reading & Harmony"), one file for each grade.
+- `tools/sight-reading/make-bank.py` makes them from your own MusicXML files, one for each exercise, engraved in every key.
+
+Sight reading takes both kinds, each by itself or both together.
+
+## Tunes for Lead sheets: NAME.leads
+
+- Eight or four bars of tunes with their chord symbols, each chord by its place in the key.
+- `tools/sight-reading/make-leads.py` makes the file from MusicXML files with chord symbols:
+
+      python3 -I tools/sight-reading/make-leads.py LIST.json PianoTraining/NAME.leads
+
+## Ready scores for Pieces: Own.pieces and Studies.pieces
+
+- Two collections, "My scores" and "Studies" (by composer).
+- `tools/make-pieces.py` makes them from MusicXML files:
+
+      python3 -I tools/make-pieces.py LIST.json FOLDER PianoTraining/Own.pieces
+
+## The same music twice
+
+`tools/sight-reading/same.py` takes out of the extracts, the tunes and the pieces what is there twice apart from its key.
