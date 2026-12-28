@@ -35,19 +35,16 @@ struct SightSetupView: View {
                     if settings.autoKeys {
                         CourseView(course: course).padding(.vertical, 6)
                         if !course.levels.isEmpty {
-                            LabeledContent("Your level", value: course.levels.sorted { $0.key < $1.key }.map { "\($0.key) \($0.value.formatted(.number.precision(.fractionLength(1))))" }.joined(separator: " · ")).padding(.vertical, 6)
+                            LabeledContent("Your level to read", value: course.levels.sorted { $0.key < $1.key }.map { "\($0.key) \(Scale.reading.number($0.value))" }.joined(separator: " · ")).padding(.vertical, 6)
                         }
                         Number(.target, usual: Settings.first.target, $settings.target, 10...100) { "\($0)% right" }.padding(.vertical, 6)
                     } else {
                         // Each row only where its music was chosen.
                         if !settings.reading.isBookAlone {
-                            FromTo("Level of the music", "Only music between these two levels comes: 0 is the easiest, 10 the hardest.", $settings.levelLow, $settings.levelHigh, 0...100, step: 5) {
-                                (Double($0) / 10).formatted(.number.precision(.fractionLength(1)))
-                            }
-                            .padding(.vertical, 6)
+                            Levels(.levels, .reading, $settings.levelLow, $settings.levelHigh).padding(.vertical, 6)
                         }
                         if settings.reading.hasBook, Bank.isThere {
-                            Choice("Difficulty of the Bach exercises", "Grade 2 is the easiest, grade 10 the hardest.", Course.grades, $settings.grade) { "Grade \($0)" }
+                            Choice(.book, Course.grades, $settings.grade, Course.title)
                         }
                     }
                 }
@@ -165,7 +162,7 @@ struct Evenly: View {
             Limit("Ahead of or behind the beat", "How far a whole run of notes may be ahead of the metronome or behind it, even if it is even. Lower is stricter.", usual: first.beatShare, on: $strict.judgesBeat, $strict.beatShare, 5...100, step: 5) { "up to \($0)% of a note" }
             if strict.judgesBeat { Number("In any case on the beat up to", "Being ahead of or behind the metronome by less than this never counts.", usual: first.beatLeast, $strict.beatLeast, 5...100, step: 5) { "\($0) ms" }.padding(.vertical, 6) }
             Limit("Single notes too loud or too soft", "How far a note may stand out from the ones around it, in 127 steps from softest to loudest. Lower is stricter.", usual: first.loudness, on: $strict.judgesLoudness, $strict.loudness, 4...60, step: 1) { "up to \($0) of 127 steps" }
-            Number("Loudness asked for: up to", "How far from the sign is still right. One level is the step from p to mp. Lower is stricter.", usual: first.level, $strict.level, 5...30) { "\((Double($0) / 10).formatted()) level\($0 == 10 ? "" : "s") off" }.padding(.vertical, 6)
+            Number("Loudness asked for: up to", "How far from the sign is still right. One step is from p to mp. Lower is stricter.", usual: first.level, $strict.level, 5...30) { "\((Double($0) / 10).formatted()) step\($0 == 10 ? "" : "s") off" }.padding(.vertical, 6)
             Number("A crescendo or diminuendo: at least", "How much of the change that is asked for has to be heard. Higher is stricter.", usual: first.change, $strict.change, 10...100, step: 5) { "\($0)% of what is asked for" }.padding(.vertical, 6)
             Number("One note of a chord louder than the others: by", "Where the highest or lowest note of each chord is to stand out: how much louder it has to be.", usual: first.voice, $strict.voice, 3...40) { "\($0) of 127 at least" }.padding(.vertical, 6)
             Number("Yellow notes in a perfect exercise", "How many notes may be yellow in an exercise that still counts as perfect. With 0 every note has to be green.", usual: first.offs, $strict.offs, 0...50) { "up to \($0)%" }.padding(.vertical, 6)
@@ -243,7 +240,7 @@ struct SightReadingView: View {
             provide()
         }
         .background(Color.paper)
-        .navigationTitle(practice != nil ? "Automatic practice" : subject != .keys ? subject.title : settings.autoKeys ? "Automatic" : settings.reading.isBookAlone ? "Grade \(settings.grade)" : "Sight reading")
+        .navigationTitle(practice != nil ? "Automatic practice" : subject != .keys ? subject.title : settings.autoKeys ? "Automatic" : settings.reading.isBookAlone ? Course.title(settings.grade) : "Sight reading")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             if let accuracy = reader.accuracy {

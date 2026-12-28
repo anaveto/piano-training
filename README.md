@@ -44,6 +44,8 @@ Lead sheets needs a file `NAME.leads`, also in `PianoTraining/`: eight or four b
 
 Pieces can open two collections of ready scores, `PianoTraining/Own.pieces` ("My scores") and `PianoTraining/Studies.pieces` ("Studies", by composer): `tools/make-pieces.py` makes them from MusicXML files.
 
+"What is this piece?" on Repertoire searches in `PianoTraining/Identify.notes`: the notes of typed scores (DCML, PDMX, Humdrum and MEI collections) and of recordings ([Aria-MIDI](https://huggingface.co/datasets/loubb/aria-midi)). Parts of them are under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/), so the file is not here. Without it the button is not there.
+
 ## Tests
 
 - `tools/test.sh OUTPUT_DIR TEST...` runs the interface tests in the iPad simulator, with `tools/fakepiano.swift` as the keyboard. The sight reading tests need the exercise files.
@@ -57,6 +59,7 @@ Pieces can open two collections of ready scores, `PianoTraining/Own.pieces` ("My
 - Sheet music: [Verovio](https://github.com/rism-digital/verovio) by RISM Digital Center, LGPL-3.0. The app links it as a static library; with this repository and `tools/verovio/make.sh` you can build the app with another version of it.
 - Reader of pictures: uses homr (https://github.com/liebharc/homr), licensed under AGPL-3.0, through its Rust port [homr-rs](https://github.com/pzfreo/homr-rs), AGPL-3.0; its models are under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). `tools/photo-reader` is under AGPL-3.0 too.
 - Music font: Bravura by Steinberg, SIL Open Font License (`PianoTraining/Bravura-OFL.txt`).
+- Type on printed pages: Libre Bodoni, SIL Open Font License (`PianoTraining/LibreBodoni-OFL.txt`).
 - Tunes of Lead sheets, in the author's own app: [OpenEWLD](https://github.com/00sapo/OpenEWLD), lead sheets in the public domain; and jazz standards typed by users of [MuseScore](https://musescore.com), taken where their chords are those of the iRealPro Corpus (above). The files are not in this repository.
 - Songs with their singer's line, in the author's own app: [OpenScore Lieder Corpus](https://github.com/OpenScore/Lieder), CC0. The file is not in this repository.
 - Pieces for piano, in the author's own app: [PDMX](https://github.com/pnlong/PDMX), of which only what is in the public domain or CC0 is taken, and masses by Palestrina from the corpus of [music21](https://github.com/cuthbertLab/music21). The files are not in this repository.

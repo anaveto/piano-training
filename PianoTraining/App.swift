@@ -22,6 +22,7 @@ struct PianoTrainingApp: App {
         Task.detached {
             _ = Glyph.paths
             _ = Library.shared
+            _ = PieceList.shared
         }
     }
 
@@ -117,7 +118,10 @@ struct HomeView: View {
                                 ForEach(row, id: \.self) { group in
                                     VStack(alignment: .leading, spacing: 10) {
                                         Text(group.rawValue).font(.headline).foregroundStyle(.secondary).padding(.leading, 6).accessibilityAddTraits(.isHeader)
-                                        ForEach(group.trainings(shown)) { button($0, width < 800 ? .title3 : .title2, isLow) }
+                                        ForEach(group.trainings(shown)) { subject in
+                                            button(subject, width < 800 ? .title3 : .title2, isLow)
+                                            if subject == .passages, PieceList.isThere { repertoire(width < 800 ? .title3 : .title2, isLow) }
+                                        }
                                     }
                                     .frame(maxWidth: .infinity)
                                 }
@@ -238,6 +242,14 @@ struct HomeView: View {
         case .passages: PiecesView(player, statistics, courses.passages)
         case .solo: SoloView(player, statistics, courses.solo)
         }
+    }
+
+    /// The list of pieces, which is no training: it needs no keyboard.
+    private func repertoire(_ font: Font, _ isLow: Bool) -> some View {
+        NavigationLink { RepertoireView(player: player, statistics: statistics, courses: courses) } label: {
+            Text("Repertoire").font(font).lineLimit(type.isAccessibilitySize ? 2 : 1).minimumScaleFactor(0.7).frame(maxWidth: .infinity, minHeight: isLow ? 36 : 44)
+        }
+        .buttonStyle(MainButton(side: 8))
     }
 
     private func button(_ subject: Subject, _ font: Font, _ isLow: Bool) -> some View {

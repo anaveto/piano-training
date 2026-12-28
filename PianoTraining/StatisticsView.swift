@@ -141,33 +141,33 @@ private struct ReadingLevels: View {
         let first = DateComponents(calendar: .current, year: 2026, month: 1, day: 1).date!
         return course.curve.compactMap { own in
             let level = style.map { own.levels[$0] } ?? (own.levels.isEmpty ? nil : own.levels.values.reduce(0, +) / Double(own.levels.count))
-            return level.map { Point(id: Calendar.current.date(byAdding: .day, value: own.day, to: first)!, level: $0) }
+            return level.map { Point(id: Calendar.current.date(byAdding: .day, value: own.day, to: first)!, level: Scale.reading.level($0)) }
         }
     }
 
     var body: some View {
         let points = points, now = Calendar.current.startOfDay(for: .practice), week = Calendar.current.date(byAdding: .day, value: -6, to: now)!
-        Section("Level that you read") {
+        Section("Your level to read") {
             Chart(points) { point in
                 LineMark(x: .value("Day", point.id), y: .value("Level", point.level))
                 PointMark(x: .value("Day", point.id), y: .value("Level", point.level))
                     .annotation(position: .top) { if points.count <= 10 { Text(point.level, format: .number.precision(.fractionLength(1))).font(.caption) } }
             }
             .chartXScale(domain: min(points.first?.id ?? week, week)...now.addingTimeInterval(43200), range: .plotDimension(startPadding: 24, endPadding: 40))
-            .chartYScale(domain: 1...10, range: .plotDimension(padding: 12))
-            .chartYAxis { AxisMarks(values: [1, 4, 7, 10]) }
+            .chartYScale(domain: Scale.reading.range, range: .plotDimension(padding: 12))
+            .chartYAxis { AxisMarks(values: .stride(by: 3)) }
             .chartXAxis { AxisMarks(values: .automatic(desiredCount: 7)) { AxisGridLine(); AxisValueLabel(format: .dateTime.day().month()) } }
             .frame(height: 200).padding(.vertical, 8)
             Picker("Style", nil, selection: $style) {
                 Text("All, on average").tag(String?.none)
-                ForEach(course.levels.keys.sorted(), id: \.self) { own in Text("\(own), \(course.levels[own]!.formatted(.number.precision(.fractionLength(1))))").tag(String?.some(own)) }
+                ForEach(course.levels.keys.sorted(), id: \.self) { own in Text("\(own), \(Scale.reading.number(course.levels[own]!))").tag(String?.some(own)) }
             }
             .pickerStyle(.menu)
         }
         if let fit = course.fit, !gaps(fit).isEmpty {
             Section {
                 ForEach(gaps(fit), id: \.name) { gap in
-                    LabeledContent(gap.name.capitalizedFirst, value: "\(abs(gap.off).formatted(.number.precision(.fractionLength(1)))) \(gap.off > 0 ? "harder" : "easier"), \(gap.count) extracts")
+                    LabeledContent(gap.name.capitalizedFirst, value: "\(abs(steps(gap.off)).formatted(.number.precision(.fractionLength(1)))) \(gap.off > 0 ? "harder" : "easier"), \(gap.count) extracts")
                 }
             } header: {
                 Text("Against the levels, by your own results")
@@ -175,6 +175,12 @@ private struct ReadingLevels: View {
                 Text("In levels, from the last \(course.extractsRead) extracts. The automatic mode chooses by it.")
             }
         }
+    }
+
+    /// On the scale, from the level that is read now.
+    private func steps(_ off: Double) -> Double {
+        let now = course.levels.isEmpty ? 1 : course.levels.values.reduce(0, +) / Double(course.levels.count)
+        return Scale.reading.level(now + max(0, off)) - Scale.reading.level(now + min(0, off))
     }
 
     /// What makes a difference and was met often enough.

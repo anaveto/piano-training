@@ -139,9 +139,9 @@ struct Quiz: Codable, Equatable {
             guard parts.count == 2, let turn = Int(parts[1]) else { return nil }
             return (["": "Major chord", "m": "Minor chord", "dim": "Diminished chord", "aug": "Augmented chord"][parts[0]] ?? "\(parts[0]) chord") + turned(turn)
         case .mode: return Material.named[rest].map { "\($0.name) scale" }
-        case .melody: return "Melodies, level \(rest)"
+        case .melody: return "Melodies, \(Scale.melody.words(Double(rest) ?? 1))"
         case .side: return Int(rest).flatMap { sizes.indices.contains($0) ? "Higher or lower, \(["a", "e", "i", "o"].contains(sizes[$0].prefix(1)) ? "an" : "a") \(sizes[$0]) apart" : nil }
-        case .voices: return "Two voices, level \(rest)"
+        case .voices: return "Two voices, \(Scale.voices.words(Double(rest) ?? 1))"
         case .bass: return Progression.named[rest].map { "Bass line of \($0.name ?? $0.title)" }
         case .progression: return Progression.named[rest].map { $0.name ?? $0.title }
         default: return theoryName(item)

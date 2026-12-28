@@ -1,0 +1,265 @@
+import PDFKit
+import SwiftUI
+import WebKit
+
+/// The way to a score that is not in the app: the page that has it opens, the user taps Download there, and the app takes the file.
+struct ScoreFinder: View {
+    enum Place: Identifiable {
+        case imslp(String), museScore(String?)
+        var id: String { switch self { case .imslp(let page): page; case .museScore(let page): page ?? "MuseScore" } }
+        var name: String { switch self { case .imslp: "IMSLP"; case .museScore: "MuseScore" } }
+    }
+
+    @Environment(\.dismiss) private var dismiss
+    /// Pages are read only together with the note editor that shows them beside the reading and has a button for each sign.
+    static let readsScans = false
+    static func address(_ page: String) -> URL { URL(string: "https://imslp.org/wiki/" + (page.replacingOccurrences(of: " ", with: "_").addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? "")) ?? URL(string: "https://imslp.org")! }
+
+    let title: String, composer: String, place: Place
+    /// No other piece of the list stands on the same page.
+    var isAlone = false
+    let player: Player
+    /// The piece that came in, ready in Pieces.
+    let done: (Work) -> Void
+    /// What was read from the pages, beside them, before it is confirmed.
+    @State private var draft: Draft?
+    @State private var pages: PDFDocument?
+    @State private var chosen: ClosedRange<Int> = 0...0
+    @State private var progress: (page: Int, of: Int, share: Double)?
+    @State private var problem: String?
+    @State private var reading: Task<Void, Never>?
+    @State private var read = ""
+
+    private var address: URL {
+        switch place {
+        case .imslp(let page): return Self.address(page)
+        case .museScore(let page):
+            if let page, let url = URL(string: page) { return url }
+            // Piano alone, what is rated most first.
+            var parts = URLComponents(string: "https://musescore.com/sheetmusic")!
+            parts.queryItems = [URLQueryItem(name: "instrument", value: "2"), URLQueryItem(name: "instrumentation", value: "114"), URLQueryItem(name: "sort", value: "rating"), URLQueryItem(name: "text", value: "\(composer) \(title)")]
+            return parts.url!
+        }
+    }
+
+    var body: some View {
+        NavigationStack {
+            Group {
+                if let progress { wait(progress) } else if let pages { choice(pages) } else {
+                    VStack(spacing: 0) {
+                        Text(hint).font(.body).frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 20).padding(.vertical, 10).background(Color.card)
+                        Browser(address: address) { take($0) } failed: { problem = $0 }
+                    }
+                }
+            }
+            .background(Color.paper)
+            .navigationTitle(title)
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button(progress == nil && pages != nil ? "Back" : "Cancel") {
+                        reading?.cancel()
+                        if progress != nil { progress = nil } else if pages != nil { pages = nil } else { dismiss() }
+                    }
+                }
+            }
+            .alert("Not taken in", isPresented: Binding { problem != nil } set: { if !$0 { problem = nil } }) {} message: { Text(problem ?? "") }
+        }
+        .interactiveDismissDisabled(progress != nil)
+        .fullScreenCover(item: $draft, onDismiss: { if let work = Pieces.shared[read] { done(work); dismiss() } }) { SheetEditor(player: player, draft: $0) }
+    }
+
+    private var hint: String {
+        switch place {
+        case .imslp: "Tap the arrow beside an edition, if there is one an urtext edition. Some files come only after 15 seconds. The app then reads the notes from the pages."
+        case .museScore: "Choose a version for piano, tap Download, then MusicXML. That needs a MuseScore subscription that includes downloads. If MuseScore refuses, try another version, or play the piece from your book."
+        }
+    }
+
+    // MARK: The file
+
+    private func take(_ file: URL) {
+        do {
+            let data = try Data(contentsOf: file)
+            try? FileManager.default.removeItem(at: file)
+            if data.prefix(5) == Data("%PDF-".utf8) {
+                guard Self.readsScans else { throw Sheet.Unfit("this is a PDF; choose MusicXML at Download") }
+                guard PhotoReader.isThere else { throw Sheet.Unfit("this copy of the app has no reader of pages") }
+                guard let own = PDFDocument(data: data), own.pageCount > 0 else { throw Sheet.Unfit("the pages cannot be opened") }
+                chosen = 0...(own.pageCount <= 16 ? own.pageCount - 1 : 0)
+                // Only a volume, or a page with several pieces, needs a choice.
+                if isAlone, own.pageCount <= 16 { return read(own) }
+                pages = own
+                return
+            }
+            var sheet = try Sheet(file: data)
+            (sheet.title, sheet.composer) = (title, composer)
+            finish(Work(id: Pieces.newID(), sheet: sheet, source: .file))
+        } catch { problem = ["mscz", "mid", "mp3"].contains(file.pathExtension) ? "This is a file for \(file.pathExtension == "mscz" ? "the program MuseScore" : "listening"). Choose MusicXML at Download." : (error as? Sheet.Unfit)?.description ?? error.localizedDescription }
+    }
+
+    /// Which pages are the piece: a file may hold a whole volume.
+    private func choice(_ own: PDFDocument) -> some View {
+        VStack(spacing: 0) {
+            ScrollView {
+                LazyVGrid(columns: [GridItem(.adaptive(minimum: 150), spacing: 16)], spacing: 16) {
+                    ForEach(0..<own.pageCount, id: \.self) { number in
+                        let isIn = chosen.contains(number)
+                        Button {
+                            // The first tap begins, a later page ends.
+                            chosen = chosen.count == 1 && number > chosen.lowerBound ? chosen.lowerBound...number : number...number
+                        } label: {
+                            VStack(spacing: 4) {
+                                Thumb(page: own.page(at: number)).overlay { RoundedRectangle(cornerRadius: 6).stroke(isIn ? Color.good : Color.track, lineWidth: isIn ? 4 : 1) }
+                                Text("\(number + 1)").foregroundStyle(isIn ? .goodText : .secondary)
+                            }
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel("Page \(number + 1)")
+                        .accessibilityAddTraits(isIn ? .isSelected : [])
+                    }
+                }
+                .padding(20)
+            }
+            VStack(spacing: 8) {
+                Text("Tap the first and the last page of the piece.").foregroundStyle(.secondary)
+                Button { read(own) } label: { Text("Read \(chosen.count) page\(chosen.count == 1 ? "" : "s")").font(.title2).frame(maxWidth: 420, minHeight: 36) }.buttonStyle(.main)
+            }
+            .padding(16)
+        }
+        .font(.title3)
+    }
+
+    private func wait(_ now: (page: Int, of: Int, share: Double)) -> some View {
+        VStack(spacing: 16) {
+            Text("Reading the notes").font(.title2)
+            ProgressView(value: (Double(now.page) + now.share) / Double(now.of)).frame(maxWidth: 420)
+            Text("Page \(now.page + 1) of \(now.of)").foregroundStyle(.secondary)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+
+    /// Page after page, each as large as the reader takes it.
+    private func read(_ own: PDFDocument) {
+        let numbers = Array(chosen)
+        progress = (0, numbers.count, 0)
+        reading = Task {
+            var whole: Sheet?, empty: [Int] = [], pictures: [UIImage] = [], top: CGFloat = 0
+            for (place, number) in numbers.enumerated() {
+                guard !Task.isCancelled, let page = own.page(at: number) else { return }
+                progress = (place, numbers.count, 0)
+                let box = page.bounds(for: .cropBox), scale = 2600 / max(box.width, box.height), size = CGSize(width: box.width * scale, height: box.height * scale)
+                let picture = PhotoReader.upright(page.thumbnail(of: size, for: .cropBox), most: 2600)
+                do {
+                    let sheet = try await PhotoReader.read(picture) { share in
+                        Task { @MainActor in if progress?.page == place { progress?.share = share } }
+                        return !Task.isCancelled
+                    }
+                    // The pages stand one below the other, and each note where it is on them.
+                    whole = whole.map { own in var own = own; own.bars += sheet.moved(down: top).bars; return own } ?? sheet
+                    pictures.append(picture)
+                    top += picture.size.height
+                } catch {
+                    log.error("page \(number + 1): \(error, privacy: .public)")
+                    empty.append(number + 1)
+                }
+            }
+            guard !Task.isCancelled else { return }
+            progress = nil
+            guard var sheet = whole else { return problem = "No notes were found on these pages." }
+            (sheet.title, sheet.composer) = (title, composer)
+            if !empty.isEmpty { log.notice("pages without notes: \(empty)") }
+            let work = Work(id: Pieces.newID(), sheet: sheet, source: .picture)
+            read = work.id
+            draft = Draft(work, picture: Self.joined(pictures), isNew: true)
+        }
+    }
+
+    private static func joined(_ pages: [UIImage]) -> UIImage {
+        if pages.count == 1 { return pages[0] }
+        let format = UIGraphicsImageRendererFormat()
+        (format.scale, format.opaque) = (1, true)
+        return UIGraphicsImageRenderer(size: CGSize(width: pages.map(\.size.width).max()!, height: pages.reduce(0) { $0 + $1.size.height }), format: format).image { context in
+            UIColor.white.setFill()
+            context.fill(CGRect(origin: .zero, size: context.format.bounds.size))
+            var top: CGFloat = 0
+            for page in pages {
+                page.draw(at: CGPoint(x: 0, y: top))
+                top += page.size.height
+            }
+        }
+    }
+
+    private func finish(_ work: Work) {
+        Pieces.shared.save(work)
+        done(work)
+        dismiss()
+    }
+}
+
+private extension Sheet {
+    /// The places in the picture so much further down.
+    func moved(down: CGFloat) -> Sheet {
+        var own = self
+        for bar in own.bars.indices { for voice in own.bars[bar].voices.indices { for event in own.bars[bar].voices[voice].events.indices { own.bars[bar].voices[voice].events[event].spot?.y += down } } }
+        return own
+    }
+}
+
+private struct Thumb: View {
+    let page: PDFPage?
+    @State private var picture: UIImage?
+    var body: some View {
+        Group { if let picture { Image(uiImage: picture).resizable().scaledToFit() } else { Color.white } }
+            .aspectRatio(0.72, contentMode: .fit).background(.white).clipShape(.rect(cornerRadius: 6))
+            .task { picture = page?.thumbnail(of: CGSize(width: 360, height: 500), for: .cropBox) }
+    }
+}
+
+/// A web page whose downloads come to the app.
+private struct Browser: UIViewRepresentable {
+    let address: URL
+    let take: (URL) -> Void
+    let failed: (String) -> Void
+
+    func makeUIView(context: Context) -> WKWebView {
+        let view = WKWebView()
+        view.navigationDelegate = context.coordinator
+        view.uiDelegate = context.coordinator
+        view.allowsBackForwardNavigationGestures = true
+        view.load(URLRequest(url: address))
+        return view
+    }
+    func updateUIView(_ view: WKWebView, context: Context) {}
+    func makeCoordinator() -> Coordinator { Coordinator(self) }
+
+    final class Coordinator: NSObject, WKNavigationDelegate, WKUIDelegate, WKDownloadDelegate {
+        let owner: Browser
+        private var files: [ObjectIdentifier: URL] = [:]
+        init(_ owner: Browser) { self.owner = owner }
+
+        // A link that would open another window opens here.
+        func webView(_ view: WKWebView, createWebViewWith configuration: WKWebViewConfiguration, for action: WKNavigationAction, windowFeatures: WKWindowFeatures) -> WKWebView? {
+            if action.targetFrame == nil { view.load(action.request) }
+            return nil
+        }
+        func webView(_ view: WKWebView, decidePolicyFor action: WKNavigationAction) async -> WKNavigationActionPolicy { action.shouldPerformDownload ? .download : .allow }
+        /// A score is taken, not shown.
+        func webView(_ view: WKWebView, decidePolicyFor response: WKNavigationResponse) async -> WKNavigationResponsePolicy {
+            let type = response.response.mimeType ?? "", name = response.response.suggestedFilename ?? ""
+            let isScore = type == "application/pdf" || type.contains("musicxml") || ["pdf", "mxl", "musicxml", "mscz", "mid"].contains((name as NSString).pathExtension.lowercased())
+            return response.isForMainFrame && (isScore || !response.canShowMIMEType) ? .download : .allow
+        }
+        func webView(_ view: WKWebView, navigationAction: WKNavigationAction, didBecome download: WKDownload) { download.delegate = self }
+        func webView(_ view: WKWebView, navigationResponse: WKNavigationResponse, didBecome download: WKDownload) { download.delegate = self }
+
+        func download(_ download: WKDownload, decideDestinationUsing response: URLResponse, suggestedFilename name: String) async -> URL? {
+            let folder = URL.temporaryDirectory.appending(path: UUID().uuidString), file = folder.appending(path: name)
+            try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+            files[ObjectIdentifier(download)] = file
+            return file
+        }
+        func downloadDidFinish(_ download: WKDownload) { if let file = files.removeValue(forKey: ObjectIdentifier(download)) { owner.take(file) } }
+        func download(_ download: WKDownload, didFailWithError error: Error, resumeData: Data?) { owner.failed(error.localizedDescription) }
+    }
+}

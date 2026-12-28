@@ -83,11 +83,8 @@ struct LeadView: View {
                 LabeledContent("Tunes") { Text(own.tunes.isEmpty ? own.styles.isEmpty ? "All" : own.styles.sorted().joined(separator: ", ") : "\(own.tunes.count) chosen") }.padding(.vertical, 6)
             }
             if !settings.autoLeads {
-                Toggle("By difficulty", "Only tunes between two levels come: 1 is the easiest, 10 the hardest.", isOn: $settings.leads.byLevel).padding(.vertical, 6)
-                if own.byLevel {
-                    Number("From", nil, usual: nil, $settings.leads.lowest, 1...own.highest) { "\($0)" }.padding(.vertical, 6)
-                    Number("To", nil, usual: nil, $settings.leads.highest, own.lowest...10) { "\($0)" }.padding(.vertical, 6)
-                }
+                Toggle("Only tunes of some levels", "Off: tunes of every level come.", isOn: $settings.leads.byLevel).padding(.vertical, 6)
+                if own.byLevel { Levels(.tunes, .lead, $settings.leads.levelLow, $settings.leads.levelHigh).padding(.vertical, 6) }
             }
         } footer: { Text("\(count) exercise\(count == 1 ? "" : "s") from \(tunes) tune\(tunes == 1 ? "" : "s") to choose from") }
     }

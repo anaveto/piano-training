@@ -224,6 +224,6 @@ struct QuizPicker: View {
 
     private func title(_ item: String, _ kind: Quiz.Kind) -> String {
         let name = Quiz.name(item) ?? item
-        return kind == .bass ? name.replacingOccurrences(of: "Bass line of ", with: "") : kind == .melody ? name.replacingOccurrences(of: "Melodies, level", with: "Level") : name
+        return kind == .bass ? name.replacingOccurrences(of: "Bass line of ", with: "") : kind == .melody ? name.replacingOccurrences(of: "Melodies, about", with: "About") : name
     }
 }

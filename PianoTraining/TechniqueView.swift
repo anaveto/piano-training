@@ -258,9 +258,9 @@ struct Shading: View {
     var body: some View {
         Menued("Loudness", "How loud to play, such as p all through or a crescendo. Free: no loudness is asked for, or in Pieces the one in the music.", Drill.Loudness.allCases, Binding { shade?.shape ?? .free } set: { shape in
             if shape == .free { shade = nil } else { own.wrappedValue.shape = shape }
-        }, \.rawValue)
+        }, \.name)
         if let shade, !shade.shape.isVoice {
-            Menued(shade.shape == .level ? "Level" : "Softest", nil, Array(1...(shade.shape == .level ? 6 : 5)), own.low) { Shade.names[$0] ?? "" }
+            Menued(shade.shape == .level ? "How loud" : "Softest", nil, Array(1...(shade.shape == .level ? 6 : 5)), own.low) { Shade.names[$0] ?? "" }
             if shade.shape != .level {
                 Menued("Loudest", nil, Array(2...6), own.high) { Shade.names[$0] ?? "" }
                 if ![.right, .left].contains(shade.shape) { Menued(shade.shape == .echo ? "Each lasts" : "Each change lasts", shade.shape == .echo ? "How long the loud and the soft part each take." : "How long one crescendo or diminuendo takes.", Shade.lengths, own.beats) { $0 == 0 ? shade.shape == .echo ? "A bar" : "The whole exercise" : counted($0, "beat") } }

@@ -126,7 +126,8 @@ struct SheetEditor: View {
         midi.onKey = { key, down, time, _ in
             if let recorder { recorder.key(key, down, time) } else if down { press(key, time) }
         }
-        guard draft.isNew, let picture else { return }
+        // One that was read page after page has its notes already.
+        guard draft.isNew, let picture, sheet.bars.isEmpty else { return }
         progress = 0
         let upright = PhotoReader.upright(picture)
         self.picture = upright

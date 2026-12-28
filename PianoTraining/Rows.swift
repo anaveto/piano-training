@@ -145,39 +145,72 @@ struct Number: View {
 }
 
 /// The same in a bar where there is no room for its name.
-struct BareNumber: View {
+struct BareNumber<Value: Strideable>: View {
     let words: Words
-    @Binding var value: Int
-    let range: ClosedRange<Int>
-    let step: Int
-    let text: (Int) -> String
+    @Binding var value: Value
+    let range: ClosedRange<Value>
+    let step: Value.Stride
+    let text: (Value) -> String
 
-    init(_ name: String, _ about: String?, _ value: Binding<Int>, _ range: ClosedRange<Int>, step: Int = 1, text: @escaping (Int) -> String) {
+    init(_ name: String, _ about: String?, _ value: Binding<Value>, _ range: ClosedRange<Value>, step: Value.Stride = 1, text: @escaping (Value) -> String) {
         (words, _value, self.range, self.step, self.text) = (Words(name, about), value, range, step, text)
     }
 
     var body: some View { Stepper(text(value), value: $value, in: range, step: step).fixedSize().accessibilityLabel(words.name).accessibilityHint(words.about ?? "") }
 }
 
-/// Two numbers, from the one to the other.
-struct FromTo: View {
+/// From one level to another, on the app's scale in steps of a half; kept in tenths of the own measure.
+struct Levels: View {
     let words: Words
+    let scale: Scale
     @Binding var low: Int
     @Binding var high: Int
-    let range: ClosedRange<Int>
-    let step: Int
-    let text: (Int) -> String
 
-    init(_ name: String, _ about: String?, _ low: Binding<Int>, _ high: Binding<Int>, _ range: ClosedRange<Int>, step: Int = 1, text: @escaping (Int) -> String) {
-        (words, _low, _high, self.range, self.step, self.text) = (Words(name, about), low, high, range, step, text)
-    }
+    init(_ words: Words, _ scale: Scale, _ low: Binding<Int>, _ high: Binding<Int>) { (self.words, self.scale, _low, _high) = (words, scale, low, high) }
 
     var body: some View {
         Labeled(words) {
             HStack(spacing: 20) {
-                Stepper("from \(text(low))", value: $low, in: range, step: step).fixedSize()
-                Stepper("to \(text(high))", value: $high, in: range, step: step).fixedSize()
+                Stepper("from \(scale.half(low).formatted(.number.precision(.fractionLength(1))))", value: shown($low), in: scale.halves, step: 0.5).fixedSize()
+                Stepper("to \(scale.half(high).formatted(.number.precision(.fractionLength(1))))", value: shown($high), in: scale.halves, step: 0.5).fixedSize()
             }
+        }
+    }
+
+    private func shown(_ own: Binding<Int>) -> Binding<Double> { Binding { scale.half(own.wrappedValue) } set: { own.wrappedValue = scale.tenths($0) } }
+}
+
+/// One level on the app's scale, or none.
+struct OwnLevel: View {
+    let words: Words
+    @Binding var level: Double?
+
+    init(_ name: String, _ about: String?, _ level: Binding<Double?>) { (words, _level) = (Words(name, about), level) }
+
+    var body: some View {
+        Labeled(words) {
+            Stepper(level?.formatted(.number.precision(.fractionLength(1))) ?? "not set", value: Binding { level ?? 0 } set: { level = $0 == 0 ? nil : $0 }, in: 0...12, step: 0.5)
+                .fixedSize().accessibilityLabel(words.name)
+        }
+    }
+}
+
+/// Several of a few, chosen in a menu that stays open.
+struct Several<Value: Hashable>: View {
+    let words: Words, all: [Value], none: String, name: (Value) -> String
+    @Binding var chosen: Set<Value>
+
+    init(_ title: String, _ about: String?, _ all: [Value], _ chosen: Binding<Set<Value>>, none: String, name: @escaping (Value) -> String) { (words, self.all, _chosen, self.none, self.name) = (Words(title, about), all, chosen, none, name) }
+
+    var body: some View {
+        Labeled(words) {
+            Menu(chosen.isEmpty ? none : all.filter(chosen.contains).map(name).joined(separator: ", ")) {
+                Button(none) { chosen = [] }
+                ForEach(all, id: \.self) { one in
+                    SwiftUI.Toggle(name(one), isOn: Binding { chosen.contains(one) } set: { if $0 { chosen.insert(one) } else { chosen.remove(one) } })
+                }
+            }
+            .menuActionDismissBehavior(.disabled)
         }
     }
 }
@@ -366,5 +399,8 @@ extension Words {
     static let staffSize = Words("Size of the staff", "How large the notes are. The same in Ear, Playing by ear, Theory and Chord notation.")
     static let errors = Words("Rows under “Most errors”", "How many lines the list of most errors has. Each training has its own number.")
     static let frequent = Words("Most frequent chords", "How many of the most frequent chords are asked. The percentage: how much of all written chords they are.")
+    static let levels = Words("Level to read", "Only music between these two levels comes. The scale is the same in the whole app: 0 is the easiest, 12 the hardest.")
+    static let tunes = Words("Level to read", "Only tunes between these two levels come. The scale is the same in the whole app, from 0 to 12; the tunes here go up to 6.")
+    static let book = Words("Bach exercises, level to read", "How hard they are to read. The book's own number stands in brackets.")
     static let range = Words("Range", "The lowest and the highest note that is asked.")
 }

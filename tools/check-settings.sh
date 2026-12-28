@@ -1,7 +1,7 @@
 #!/bin/zsh
 # Every setting has its explanation at its place: the rows of PianoTraining/Rows.swift are not compiled without one, or a `nil`, and no page goes round them.
 cd ${0:h}/../PianoTraining
-# What a style, a sheet or its composer is called is no setting.
-found=$(grep -nE '(^|[^A-Za-z0-9_.])(Stepper|Slider|ColorPicker|DatePicker|TextField) *[({]|SwiftUI\.(Toggle|Picker|Stepper)' *.swift | grep -v '^Rows.swift:' | grep -vE '^[^:]*:[0-9]+: *//|TextField\("(Name|Title|Composer)"')
+# What a style, a piece or a book is called, and a remark, are no settings.
+found=$(grep -nE '(^|[^A-Za-z0-9_.])(Stepper|Slider|ColorPicker|DatePicker|TextField) *[({]|SwiftUI\.(Toggle|Picker|Stepper)' *.swift | grep -v '^Rows.swift:' | grep -vE '^[^:]*:[0-9]+: *//|TextField\("(Name|Title|Title of the book|Composer|Book|Remarks)"')
 [[ -z $found ]] && { echo "ok   every setting stands in a row that has its explanation"; exit 0 }
 echo "BAD  $found"; exit 1

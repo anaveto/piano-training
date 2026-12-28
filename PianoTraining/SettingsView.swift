@@ -387,17 +387,17 @@ struct SettingsSheet: View {
         }
         Section("Exercises") {
             VStack(alignment: .leading, spacing: 8) {
-                Text("Grades of the Bach exercises")
-                Explanation(about: "Grade 2 is the easiest, grade 10 the hardest. Only the ticked ones come.")
+                Text("Levels of the Bach exercises")
+                Explanation(about: "\(Words.book.about!) Only the ticked ones come.")
                 HStack(spacing: 6) {
                     ForEach(Course.grades, id: \.self) { grade in
-                        Chip(title: "Grade \(grade)", on: settings.autoGrades.contains(grade)) { settings.autoGrades.formSymmetricDifference([grade]) }
+                        Chip(title: Course.title(grade), on: settings.autoGrades.contains(grade)) { settings.autoGrades.formSymmetricDifference([grade]) }
                     }
                 }
             }
             // The user's own order names every key and grade.
             if settings.keyOrder.isEmpty {
-                Number("Next grade after keys with", "With 3, the next grade begins when the present one has come to keys with three sharps or flats. 0: all grades side by side.", usual: first.gradeSigns, $settings.gradeSigns, 0...7) { counted($0, "sign") }
+                Number("Next level of the book after keys with", "With 3, the next level begins when the present one has come to keys with three sharps or flats. 0: all levels side by side.", usual: first.gradeSigns, $settings.gradeSigns, 0...7) { counted($0, "sign") }
             }
             Toggle("Bach exercises: fewest notes first", "Exercises with few notes come before fuller ones. Off: in any order.", isOn: $settings.easyFirst)
             Toggle("Only chosen keys", "The app keeps to these keys. Off: all keys, those with few sharps and flats first.", isOn: $settings.autoKeysChosen)
@@ -472,7 +472,7 @@ struct SettingsSheet: View {
         } header: {
             Text("Automatic mode")
         } footer: {
-            Text("Of the chords only the first one is written out. The tempo and the difficulty of the tunes follow how much is right.")
+            Text("Of the chords only the first one is written out. The tempo and the level of the tunes follow how much is right.")
         }
         Section {
             Number(.timing, usual: first.leads.timing, $settings.leads.timing, 10...300, step: 10) { "\($0) ms early or late" }
