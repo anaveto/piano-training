@@ -36,6 +36,7 @@ Pieces read pictures only with a reader that is built apart: run `tools/photo-re
 Sight reading uses files that are not in this repository. Without them the app runs, and sight reading says "No exercises". It takes two kinds, each by itself or both together, in `PianoTraining/`:
 
 - `NAME.scores`: extracts of at most four bars from real pieces. A file holds each extract once, as MusicXML, with its level (1 to 10) in every key. The app moves it to the key that is asked for and engraves it. `tools/sight-reading/make-extracts.py` makes the file from your own MusicXML files. It leaves out every extract that does not read back note for note in all 15 keys of its mode. Songs keep the singer's notes for the app to play. Music for four voices (hymns, chorales) comes on two staves and, set by the app, on three and four, also with alto and tenor clefs; `tools/sight-reading/parts.py` prepares it.
+- `Halves.list`: which of the extracts in 4/4 their page counts in halves, by the sign for it or by a tempo mark. `tools/sight-reading/halves.py` makes it from the same MusicXML files; without it they are counted in quarters.
 - `Bach-2.bank` to `Bach-10.bank`: exercises of a book under copyright (BachScholar, "Sight-Reading & Harmony"), one file for each grade. `tools/sight-reading/make-bank.py` makes them from your own MusicXML files, one for each exercise, engraved in every key.
 
 `tools/sight-reading/same.py` takes out of the extracts, the tunes and the pieces (below) what is there twice apart from its key.
