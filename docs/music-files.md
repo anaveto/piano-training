@@ -6,18 +6,21 @@ All files go to `PianoTraining/` before the app is built. The first lines of eac
 
 | File | For | Without it |
 | --- | --- | --- |
-| `NAME.scores`, `Bach-2.bank` to `Bach-10.bank` | Sight reading | the page says "No exercises" |
+| `NAME.scores`, `Bach-2.bank` to `Bach-10.bank` | Sight reading, Transposing at sight; `NAME.scores` also for Leaving notes out and for the bars of real pieces in Notes and chords by ear | the page of Sight reading says "No exercises", and Transposing at sight has only tunes that the app makes; without `NAME.scores` the home page has no Leaving notes out, and Notes and chords by ear has no such bars |
 | `Halves.list` | Sight reading | extracts in 4/4 whose page counts halves tick quarters |
-| `NAME.leads` | Lead sheets | the home page has no Lead sheets; the melodies of Playing by ear are made up instead of cut from the tunes |
+| `NAME.leads` | Lead sheets, Transposing at sight | the home page has no Lead sheets; the melodies of Playing by ear are made up instead of cut from the tunes |
 | `NAME.passages` | questions on real pieces in Keys, intervals, analysis | the training has no such questions |
+| `NAME.rhythms` | the real pieces of Rhythm | Rhythm has no real pieces |
+| `NAME.figures` | the real pieces of Scales and exercises | no real pieces come after the exercises |
 | `Own.pieces`, `Studies.pieces` | ready scores in Learn a piece | these two shelves are missing |
+| `Whole.songs`, `Tunes.ideas` | Improvisation | it has no whole songs; the app makes up the ideas to copy |
 | `Repertoire.list` | the list of Repertoire | the home page has no Repertoire |
 | `Repertoire.pieces` | scores in Repertoire | no piece of the list has a score in the app |
 | `Books.list` | My books | every book is looked up on the internet |
 | `Identify.notes` | "What is this piece?" | the button is not there |
 | `Performances.data` | Great performances | the home page has no Great performances; "Side by side" compares only the player's own playings |
 
-The author's copy of the app holds about 78,000 extracts from 11,000 pieces for Sight reading, 902 tunes for Lead sheets and 942 ready scores. Where they come from stands under [Credits](../README.md#credits-and-licenses).
+The author's copy of the app holds about 78,000 extracts from 11,000 pieces for Sight reading, 908 tunes for Lead sheets and 942 ready scores. Where they come from stands under [Credits](../README.md#credits-and-licenses).
 
 ## Extracts for Sight reading: NAME.scores
 
@@ -41,11 +44,28 @@ Sight reading takes both kinds, each by itself or both together.
 
       python3 -I tools/sight-reading/make-leads.py LIST.json PianoTraining/NAME.leads
 
+- `tools/sight-reading/swing.py` writes into it, and into NAME.scores, where the music is swung.
+- `tools/sight-reading/make-songs.py` adds the whole tunes, which the ways with whole tunes need.
+- Two files for Improvisation are made from the `.leads` files, and have to be made again when one of these changes: `order-songs.py` lists the whole tunes in `Whole.songs`, `make-ideas.py` writes the ideas to copy into `Tunes.ideas`:
+
+      python3 -I tools/sight-reading/order-songs.py PianoTraining
+      python3 -I tools/sight-reading/make-ideas.py PianoTraining
+
 ## Questions on real pieces: NAME.passages
 
 - Places in the extracts of a `.scores` file, with the chord, the key, the ending or the kind of note there.
 - `tools/make-theory.py` makes it from pieces whose harmony experts have written down (the DCML corpora).
 - `tools/count-theory.py` makes the order of all questions, `TheoryOrder.swift`.
+
+## Real pieces of Rhythm: NAME.rhythms
+
+- Which extracts of the `.scores` files have which rhythm. `tools/make-rhythm.py` counts and makes it, and the order of the rhythms with it, `RhythmOrder.swift`.
+- The same tool finds the bars of whole pieces that have a rare rhythm or change their metre. `tools/sight-reading/make-extracts.py` cuts extracts around them into a `.scores` file.
+
+## Real pieces after the exercises: NAME.figures
+
+- Extracts of the `.scores` files with what an exercise trains, such as a scale run or an Alberti bass.
+- `tools/count-figures.swift` finds them, and `tools/make-figures.py` chooses among them. It also makes the order by how many pieces have each, `FigureOrder.swift`.
 
 ## Ready scores for Learn a piece: Own.pieces and Studies.pieces
 

@@ -10,7 +10,7 @@ struct PianoTrainingApp: App {
     init() {
         Watch.shared.begin()
         let midi = Midi()
-        midi.pedal = Settings.load().pedal
+        midi.acts = Settings.load().acts
         _midi = State(initialValue: midi)
         _player = State(initialValue: Player(midi))
         // White otherwise, or almost.
@@ -29,6 +29,7 @@ struct PianoTrainingApp: App {
     var body: some Scene {
         WindowGroup {
             HomeView(courses: courses).environment(midi).environment(player).environment(statistics)
+                .overlay { NoticeView() }
                 .toggleStyle(SwitchToggleStyle(tint: .on))
                 .onOpenURL { Inbox.shared.file = $0 }
         }
@@ -40,14 +41,22 @@ struct PianoTrainingApp: App {
 struct Courses {
     let notes = Course(.notes, .load()), chords = Course(.chords, .load()), keys = Course(.keys, .load()), technique = Course(.technique, .load())
     let harmony = Course(.harmony, .load())
-    let byEar = Course(.byEar, .load())
+    let byEar = Course(.byEar, .load()), shift = Course(.shift, .load())
     let theory = Course(.theory, .load())
     let leads = Course(.leads, .load())
+    let transposing = Course(.transposing, .load())
     let solo = Course(.solo, .load())
     let rhythm = Course(.rhythm, .load())
     let passages = Course(.passages, .load())
+    let spare = Course(.spare, .load())
+    let mistakes = Course(.mistakes, .load())
 
-    subscript(_ subject: Subject) -> Course { switch subject { case .notes: notes; case .byEar: byEar; case .chords: chords; case .harmony: harmony; case .leads: leads; case .theory: theory; case .keys: keys; case .rhythm: rhythm; case .technique: technique; case .passages: passages; case .solo: solo } }
+    init() {
+        // How hard its pages are hangs on what is read in Sight reading.
+        spare.reading = keys
+    }
+
+    subscript(_ subject: Subject) -> Course { switch subject { case .notes: notes; case .byEar: byEar; case .shift: shift; case .chords: chords; case .harmony: harmony; case .leads: leads; case .transposing: transposing; case .theory: theory; case .keys: keys; case .rhythm: rhythm; case .technique: technique; case .passages: passages; case .solo: solo; case .spare: spare; case .mistakes: mistakes } }
 
     /// Those whose selection holds nothing that could be played: they would show an empty page.
     func empty(_ settings: Settings) -> [Subject] {
@@ -59,12 +68,16 @@ struct Courses {
 
     /// Those that automatic practice leads through. Sight reading needs its exercises, and Pieces a passage.
     func all(_ settings: Settings) -> [Subject: Course] {
-        var all: [Subject: Course] = [.notes: notes, .byEar: byEar, .chords: chords, .harmony: harmony, .theory: theory, .rhythm: rhythm, .technique: technique, .solo: solo]
+        var all: [Subject: Course] = [.notes: notes, .byEar: byEar, .shift: shift, .chords: chords, .harmony: harmony, .theory: theory, .rhythm: rhythm, .technique: technique, .solo: solo, .transposing: transposing]
         if LeadBook.isThere { all[.leads] = leads }
+        if Finding.isThere { all[.mistakes] = mistakes }
         if Bank.isThere || !Library.shared.extracts.isEmpty { all[.keys] = keys }
-        if !passages.path.isEmpty { all[.passages] = passages }
+        if !Library.shared.extracts.isEmpty { all[.spare] = spare }
         let empty = empty(settings)
-        return all.filter { !settings.practiceWithout.contains($0.key.rawValue) && !empty.contains($0.key) }
+        all = all.filter { !settings.practiceWithout.contains($0.key.rawValue) && !empty.contains($0.key) }
+        // Passages of pieces, and the exercises that were made in Technique.
+        if passages.parts.contains(where: { !Area(subject: .passages, part: $0).isOff(settings) }) { all[.passages] = passages }
+        return all
     }
 }
 
@@ -245,8 +258,10 @@ struct HomeSettings: View {
                     Seconds("Animations", "How long parts of a page take to open, close or move. 0: at once. The scroll of the music has its own setting, behind the gear of each training.",
                             usual: Settings.first.motion, $settings.motion, least: 0, most: 1)
                 }
+                NoticeRows(settings: $settings)
+                VerdictRows(settings: $settings)
                 Section {
-                    let words = Words("Sound", "Where the app's notes and your keys sound. The metronome always comes from the iPad.")
+                    let words = Words("Sound", "Where the app's notes and your keys sound. With everything on the keyboard a Kawai piano can play the metronome, too.")
                     Explanation(about: words.about)
                     Picker(words, selection: $player.output) {
                         ForEach(Output.allCases, id: \.self) { Text($0.rawValue) }
@@ -282,17 +297,19 @@ struct HomeSettings: View {
                     }
                 }
                 Section {
-                    ResetButton(title: "Default values", loss: "The trainings on the home screen, the daily targets, the pause, automatic practice, the sound and its loudness go back to their first values. The settings of each training, behind the gear on its page, stay, and so do answers and progress.") {
+                    ResetButton(title: "Default values", loss: "The trainings on the home screen, the daily targets, the pause, breaks and messages, your own verdict, automatic practice, the sound and its loudness go back to their first values. The settings of each training, behind the gear on its page, stay, and so do answers and progress.") {
                         let first = Settings()
                         (settings.practiceLow, settings.practiceHigh, settings.practiceShort) = (first.practiceLow, first.practiceHigh, first.practiceShort)
                         (settings.practiceBlock, settings.practiceLength, settings.practiceWithout) = (first.practiceBlock, first.practiceLength, first.practiceWithout)
-                        (settings.practiceWithoutAreas, settings.practiceNew, settings.practiceOpen, settings.practiceBreak) = (first.practiceWithoutAreas, first.practiceNew, first.practiceOpen, first.practiceBreak)
+                        (settings.practiceWithoutAreas, settings.practiceNew, settings.practiceOpen, settings.practiceGap, settings.practiceBreak) = (first.practiceWithoutAreas, first.practiceNew, first.practiceOpen, first.practiceGap, first.practiceBreak)
                         (settings.practiceCard, settings.practiceStall, settings.placeMinutes) = (first.practiceCard, first.practiceStall, first.placeMinutes)
                         (settings.placeQuestions, settings.placeExercises, settings.placeShare) = (first.placeQuestions, first.placeExercises, first.placeShare)
                         (settings.clean, settings.tries, settings.goalDays, settings.partTurns, settings.stuckTurns, settings.stuckDays) = (first.clean, first.tries, first.goalDays, first.partTurns, first.stuckTurns, first.stuckDays)
                         (settings.technique.most, settings.rhythm.most) = (first.technique.most, first.rhythm.most)
                         UserDefaults.standard.removeObject(forKey: "checkUp")
                         (settings.hidden, settings.homeOpen, settings.motion) = ([], [], first.motion)
+                        (settings.otherBreak, settings.breakLength, settings.noticeHolds, settings.noticeSeconds) = (first.otherBreak, first.breakLength, first.noticeHolds, first.noticeSeconds)
+                        (settings.verdictEverywhere, settings.verdictIn, settings.verdictNear) = (first.verdictEverywhere, first.verdictIn, first.verdictNear)
                         UserDefaults.standard.removeObject(forKey: "dayBegins")
                         (statistics.targets, statistics.idle) = ([:], 30)
                         (player.output, player.velocity, player.fading, player.clicksOnKeyboard) = (.separate, 49, 20, true)
@@ -384,7 +401,7 @@ private struct AreasPage: View {
         PaperForm {
             Section {} footer: { Text("An area is one skill, such as 3 against 2. One that is off does not come. The number says how well it is learned, from 0 to 100%; what comes most often in music counts most. The lowest number comes first.") }
             ForEach(Subject.there.filter { !settings.practiceWithout.contains($0.rawValue) }) { subject in
-                let course = courses[subject], areas = course.parts.map { Area(subject: subject, part: $0) }
+                let areas = ([subject] + (subject == .technique ? [.passages] : [])).flatMap { own in courses[own].parts.map { Area(subject: own, part: $0) } }.filter { $0.home == subject }
                 if !areas.isEmpty {
                     Section {
                         ForEach(areas) { area in
@@ -394,7 +411,7 @@ private struct AreasPage: View {
                                 HStack {
                                     Text(area.name)
                                     Spacer()
-                                    Text(state(course, area.part)).foregroundStyle(.secondary).monospacedDigit()
+                                    Text(state(courses[area.subject], area.part)).foregroundStyle(.secondary).monospacedDigit()
                                 }
                             }
                         }
@@ -413,7 +430,7 @@ private struct AreasPage: View {
     }
 
     private func state(_ course: Course, _ part: String) -> String {
-        if Practice.waits(course.subject, courses.all(settings)) { return "after Chord notation" }
+        if Practice.waits(course.subject, courses.all(settings)) { return course.subject == .shift ? "after Playing by ear" : course.subject == .spare ? "after the first steps of Sight reading" : "after Chord notation" }
         if course.awaitsPlacement { return "check-up first" }
         guard course.isAtWork(part) else { return "not begun" }
         return SkillReport.percent(course.strength(part)) + (course.isTrained(part) ? ", trained today" : "")
@@ -462,7 +479,7 @@ struct PracticeSettings: View {
             } header: {
                 Text("Target for reading, ear, theory and chords")
             } footer: {
-                Text("It holds for the answers in “Notes and chords by ear”, “Playing by ear”, “Chord notation” and “Keys, intervals, analysis”, and for the notes in “Sight reading”, “Lead sheets”, “Progressions” and “Improvisation”.")
+                Text("It holds for the answers in “Notes and chords by ear”, “Playing by ear”, “Transposing by ear”, “Chord notation” and “Keys, intervals, analysis”, and for the notes in “Sight reading”, “Leaving notes out”, “Transposing at sight”, “Lead sheets”, “Progressions” and “Improvisation”.")
             }
             Section {
                 Number(.goalScales, usual: first.technique.most / 4, Binding { settings.technique.most / 4 } set: { settings.technique.most = 4 * $0 }, 30...300, step: 5) { "sixteenths at \($0) beats a minute" }
@@ -480,22 +497,23 @@ struct PracticeSettings: View {
                 Number("An area has its turn for at least", "The time before the next area may come. “Scales and exercises”, “Rhythm” and “Learn a piece” take the time they need.", usual: first.practiceShort, $settings.practiceShort, 1...settings.practiceBlock) { "\($0) min" }
                 Number("An area has its turn for at most", "The time after which the next area comes. At the end of a session, what never runs out, such as Sight reading, gets twice as long.", usual: first.practiceBlock, $settings.practiceBlock, settings.practiceShort...60) { "\($0) min" }
                 Number("New areas a day in each training", "How many new skills are begun on one day in each training. 0: nothing new.", usual: first.practiceNew, $settings.practiceNew, 0...10) { "\($0)" }
-                Number("Weak areas of one training at work at a time", "No new skill is begun while this many of a training are still weak, under 25% learned.", usual: first.practiceOpen, $settings.practiceOpen, 1...20) { "\($0)" }
+                Number("Weak areas of one training at work at a time", "No new skill is begun while this many of a training are still weak, under 25% learned. The groups of Technique take months and are begun all the same.", usual: first.practiceOpen, $settings.practiceOpen, 1...20) { "\($0)" }
+                Number("Weak areas take turns within", "When a day is too short for all areas, the weak ones, under 25% learned, come first: one of which nothing is learned every day, one near 25% after this long. The others follow, the firmer the later. “1 day”: what waited longest comes first, however weak it is.", usual: first.practiceGap, $settings.practiceGap, 1...30) { counted($0, "day") }
                 Number("Next area without progress for", "When you have learned nothing new for this long, the next area comes earlier. The least time of an area is kept.", usual: first.practiceStall, $settings.practiceStall, 1...30) { "\($0) min" }
                 Number("What comes next is announced for", "How long the name of the next area is shown before it opens.", usual: first.practiceCard, $settings.practiceCard, 1...30) { "\($0) s" }
                 Number("A new day begins at", "Practice after midnight still counts for the day before, until this hour.", usual: 4, $dayBegins, 0...8) { "\($0):00" }
-                Number("Suggests a break after", "After this much practice the app suggests a short break and waits until you go on.", usual: first.practiceBreak, $settings.practiceBreak, 0...120, step: 5) { $0 == 0 ? "never" : "\($0) min" }
+                Number("Suggests a break after", "After this much practice a message suggests a short break, before the next area. It stops nothing, unless you want messages to wait: in the settings of the home screen.", usual: first.practiceBreak, $settings.practiceBreak, 0...120, step: 5) { $0 == 0 ? "never" : "\($0) min" }
                 Number("A session ends after", "Automatic practice ends by itself after this time, when the present area is over. “No time”: you end it yourself.", usual: nil, $settings.practiceLength, 0...180, step: 5) { $0 == 0 ? "no time" : "\($0) min" }
             } header: {
                 Text("Turns")
             } footer: {
-                Text("What is weakest comes first, for one short turn a day; then the next weakest, until everything was trained. After that comes what never runs out: sight reading, lead sheets, melodies by ear, improvisation. Progressions, Lead sheets and Improvisation wait until you can read the first major and minor chords. Only the time in which an exercise or a question is open counts for a turn and for a check-up: no count-off, no wait, no pause.")
+                Text("What is weakest comes first, for one short turn a day; then the next weakest, until everything was trained. When a day is too short for all weak areas, they take turns, so that none is left out for long. After that comes what never runs out: sight reading, transposing at sight, lead sheets, melodies by ear, improvisation. Progressions, Lead sheets and Improvisation wait until you can read the first major and minor chords, and Leaving notes out until you are past the first steps of Sight reading. Only the time in which an exercise or a question is open counts for a turn and for a check-up: no count-off, no wait, no pause.")
             }
             Section {
                 Toggle("Check-up at the very start of a training", "The first time, exercises from easy to hard find out where to begin. Off: every training begins with the easiest.", isOn: $checksUp)
                 Number("A check-up takes at most", "The longest a check-up takes. Then the training begins with what was found until then.", usual: first.placeMinutes, $settings.placeMinutes, 3...60) { "\($0) min" }
-                Number("Questions in a check-up, at most", "The most questions in a check-up of “Notes and chords by ear”, “Playing by ear”, “Chord notation” or “Keys, intervals, analysis”. Most end before.", usual: first.placeQuestions, $settings.placeQuestions, 10...300, step: 10) { "\($0)" }
-                Number("Exercises in a check-up, at most", "The most exercises in a check-up of Rhythm, Progressions, Lead sheets or Improvisation. Sight reading ends after 10 at the latest.", usual: first.placeExercises, $settings.placeExercises, 4...60) { "\($0)" }
+                Number("Questions in a check-up, at most", "The most questions in a check-up of “Notes and chords by ear”, “Playing by ear”, “Transposing by ear”, “Chord notation” or “Keys, intervals, analysis”. Most end before.", usual: first.placeQuestions, $settings.placeQuestions, 10...300, step: 10) { "\($0)" }
+                Number("Exercises in a check-up, at most", "The most exercises in a check-up of Rhythm, Transposing at sight, Progressions, Lead sheets, Leaving notes out or Improvisation. Sight reading ends after 10 at the latest.", usual: first.placeExercises, $settings.placeExercises, 4...60) { "\($0)" }
                 Number("Check-up: harder from", "In a check-up, an exercise with this much right counts as known, and a harder one follows.", usual: first.placeShare, $settings.placeShare, 50...100, step: 5) { "\($0)% right" }
                 Number("Check-up of “Scales and exercises”: faster from", "In the check-up, an exercise with this much right comes again, faster. With less, the training begins at the last tempo that went well. Leaps have a limit of their own, 85%.", usual: first.clean, $settings.clean, 80...100) { "\($0)% right" }
             } footer: {
@@ -544,7 +562,7 @@ struct EarQuestion: View {
 
     var body: some View {
         VStack(spacing: 16) {
-            NotationView(moments: trainer.phase == .shown || trainer.isNamed ? trainer.question.map { [Written(key: $0)] } : [], room: room, size: Double(settings.staffSize) / 100)
+            NotationView(moments: trainer.phase == .shown || trainer.isNamed ? trainer.row.moments : trainer.row.isGiven ? [[trainer.row.moments[0][0]]] : [], room: room, size: Double(settings.staffSize) / 100)
                 .frame(maxHeight: .infinity)
             Button(action: trainer.replay) {
                 Image(systemName: "speaker.wave.2.fill").font(.system(size: 30))
@@ -560,20 +578,27 @@ struct EarQuestion: View {
     /// The staves for every question that these settings allow, as long as this one.
     private var room: StaffLayout.Room {
         let steps = (settings.autoNotes ? trainer.course.room : settings.notes).map { Written(key: $0).step }
-        return .init(steps: (steps.min() ?? 28)...(steps.max() ?? 34), count: trainer.question.isEmpty ? settings.autoNotes ? 1 : settings.count : trainer.question.count)
+        return .init(steps: (steps.min() ?? 28)...(steps.max() ?? 34), count: trainer.question.isEmpty ? settings.autoNotes ? 1 : settings.count : trainer.row.moments.count, chords: !trainer.row.isLine)
     }
 
     private var prompt: String { settings.autoNotes && trainer.course.isPlacing ? [trainer.course.placingText, state].filter { $0 != " " }.joined(separator: ": ") : state }
 
     private var state: String {
+        if trainer.incorrect, trainer.isApart { return "The right notes, but not together" }
+        if trainer.incorrect, trainer.row.isPiece { return "\(SkillReport.percent(trainer.share)) of the notes; \(SkillReport.percent(EarRow.enough)) are enough" }
         if trainer.incorrect, trainer.isShifted { return trainer.question.count == 1 ? "The right note, in another octave" : "The right notes, in another octave" }
         if !settings.autoNotes, settings.notes.isEmpty { return "No chosen note in this range" }
         switch trainer.phase {
         case .answering:
-            let count = trainer.question.count
-            return trainer.isNamed ? "New note: \(trainer.course.name("\(trainer.question[0])"))" : trainer.isNew ? "A new note: play what you hear" : count == 1 ? "Play the note"
-                : "Play the \(count) notes: \(trainer.played.count) of \(count)"
-        case .shown: return trainer.isNamed ? "New note: \(trainer.course.name("\(trainer.question[0])"))" : " "
+            let count = trainer.question.count, row = trainer.row, what = row.item.split(separator: ":").first
+            if trainer.isNamed { return "New note: \(trainer.course.name("\(trainer.question[0])"))" }
+            if trainer.isNew { return "A new note: play what you hear" }
+            if count == 1 { return "Play the note" }
+            let task = row.isLine ? "Play the \(count) notes" : what == "p" ? "Play the \(row.moments.count) pairs" : what == "m" ? "Play notes and \(row.item.contains("pair") ? "pairs" : "chords")"
+                : what == "r" ? row.item == "r:1" ? "Play the bar with both hands" : "Play the \(row.item.dropFirst(2)) bars with both hands" : "Play with both hands"
+            return "\(task)\(row.isGiven ? ", the first note stands there" : ""): \(trainer.played.count) of \(count)\(row.isLine ? "" : " notes")"
+        // Where it is from.
+        case .shown: return trainer.isNamed ? "New note: \(trainer.course.name("\(trainer.question[0])"))" : trainer.row.title ?? " "
         case .stopped: return " "
         case .playing: return "Listen"
         }
@@ -667,6 +692,8 @@ struct TrainingView<Question: View, Controls: View>: View {
     var isEmpty = false
     /// The most of the page's height that the settings take.
     var share = 0.38
+    /// The question needs the whole width: what else stands beside it goes below.
+    var isBroad = false
     @ViewBuilder let question: Question
     @ViewBuilder let controls: Controls
     @State private var showsProgress = false
@@ -678,25 +705,17 @@ struct TrainingView<Question: View, Controls: View>: View {
     var body: some View {
         GeometryReader { area in
             let wide = area.size.width > area.size.height
-            let layout = wide ? AnyLayout(HStackLayout(spacing: 24)) : AnyLayout(VStackLayout(spacing: 24))
+            let row = AnyLayout(HStackLayout(spacing: 24)), column = AnyLayout(VStackLayout(spacing: 24))
             VStack(spacing: 24) {
-                layout {
+                (wide && !isBroad ? row : column) {
                     question.frame(maxWidth: .infinity, maxHeight: .infinity).environment(\.isAcross, wide)
                         .work(trainer, settings, waiting: settings.waitForPedal, isCovered: isCovered || showsProgress || showsSettings, isEmpty: isEmpty, isTitled: true) { if !$0 { trainer.start(settings) } }
-                    ErrorsView(subject: subject, rows: subject == .notes ? settings.noteErrors : subject == .byEar ? settings.byEarErrors : subject == .theory ? settings.theoryErrors : settings.chordErrors, color: settings.color(.wrong), showsProgress: $showsProgress)
-                        .padding(16)
-                        .background(Color.card, in: .rect(cornerRadius: 16))
-                        .frame(width: wide ? 400 : nil)
+                    if !(wide && isBroad) { errors(wide) }
                 }
-                // The question keeps its room: the settings scroll where they need more than theirs.
-                ViewThatFits(in: .vertical) {
-                    VStack(spacing: 16) { controls }.padding(24)
-                    ScrollView { VStack(spacing: 16) { controls }.padding(24) }.scrollIndicatorsFlash(onAppear: true)
+                (wide ? row : column) {
+                    if wide, isBroad { below(area.size.height).frame(maxHeight: .infinity, alignment: .top); errors(wide) } else { below(area.size.height) }
                 }
-                .font(.title3)
-                .frame(maxHeight: share * area.size.height)
                 .fixedSize(horizontal: false, vertical: true)
-                .background(Color.card, in: .rect(cornerRadius: 16))
             }
             .padding(24)
         }
@@ -716,6 +735,25 @@ struct TrainingView<Question: View, Controls: View>: View {
             settings.save()
             course.adopt(settings)
         }
+    }
+
+    private func errors(_ wide: Bool) -> some View {
+        ErrorsView(subject: subject, rows: subject == .notes ? settings.noteErrors : subject == .byEar ? settings.byEarErrors : subject == .shift ? settings.shiftErrors : subject == .theory ? settings.theoryErrors : subject == .mistakes ? settings.findingErrors : settings.chordErrors, color: settings.color(.wrong), showsProgress: $showsProgress)
+            .padding(16)
+            .background(Color.card, in: .rect(cornerRadius: 16))
+            .frame(width: wide ? 400 : nil)
+    }
+
+    /// The question keeps its room: the settings scroll where they need more than theirs.
+    private func below(_ height: CGFloat) -> some View {
+        ViewThatFits(in: .vertical) {
+            VStack(spacing: 16) { controls }.padding(24)
+            ScrollView { VStack(spacing: 16) { controls }.padding(24) }.scrollIndicatorsFlash(onAppear: true)
+        }
+        .font(.title3)
+        .frame(maxHeight: share * height)
+        .fixedSize(horizontal: false, vertical: true)
+        .background(Color.card, in: .rect(cornerRadius: 16))
     }
 }
 

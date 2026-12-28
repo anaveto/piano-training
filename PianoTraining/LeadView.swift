@@ -16,7 +16,7 @@ struct LeadView: View {
     }
 
     private var own: Leads { settings.leads }
-    private var hasExercises: Bool { (settings.autoLeads || !own.list.isEmpty) && !LeadBook.shared.takes(own).isEmpty }
+    private var hasExercises: Bool { settings.autoLeads ? !LeadBook.shared.takes(own).isEmpty : own.list.contains { !LeadBook.shared.takes(own, whole: $0.way.isWhole).isEmpty } }
 
     var body: some View {
         VStack(spacing: 24) {
@@ -29,7 +29,7 @@ struct LeadView: View {
                         Toggle(.chosen, isOn: $settings.leads.chosen).padding(.vertical, 6)
                     }
                 } footer: {
-                    Text(settings.autoLeads ? "Eight bars of a tune with its chord symbols, in all keys. In a new key the chords are written out; later they appear once you have played them. Tempo and tunes get harder as you improve."
+                    Text(settings.autoLeads ? "Eight bars of a tune with its chord symbols, in all keys. In a new key the chords are written out; later they appear once you have played them. When tune and chords go well, the left hand is yours: first in eight bars, then in whole tunes, then from memory. Tempo and tunes get harder as you improve."
                          : "Every chosen way in every chosen key. Tunes come at random; chosen ones from beginning to end.")
                 }
                 tunes
@@ -76,7 +76,8 @@ struct LeadView: View {
     }
 
     @ViewBuilder private var tunes: some View {
-        let takes = LeadBook.shared.takes(own), count = takes.count, tunes = Set(takes.map { LeadBook.shared.all[$0].tune }).count
+        let takes = LeadBook.shared.takes(own), count = takes.count, tunes = Set(takes.map(\.tune)).count
+        let ways = settings.autoLeads && (!own.chosen || own.ways.isEmpty) ? Set(LeadWay.allCases) : own.ways, whole = ways.contains(where: \.isWhole) ? LeadBook.shared.takes(own, whole: true).count : 0
         Section {
             NavigationLink {
                 TunesPage(settings: $settings)
@@ -87,7 +88,7 @@ struct LeadView: View {
                 Toggle("Only tunes of some levels", "Off: tunes of every level come.", isOn: $settings.leads.byLevel).padding(.vertical, 6)
                 if own.byLevel { Levels(.tunes, .lead, $settings.leads.levelLow, $settings.leads.levelHigh).padding(.vertical, 6) }
             }
-        } footer: { Text("\(count) exercise\(count == 1 ? "" : "s") from \(tunes) tune\(tunes == 1 ? "" : "s") to choose from") }
+        } footer: { Text("\(count) exercise\(count == 1 ? "" : "s") from \(tunes) tune\(tunes == 1 ? "" : "s")\(whole == 0 ? "" : " and \(whole) whole tune\(whole == 1 ? "" : "s")") to choose from") }
     }
 
     @ViewBuilder private var ways: some View {
@@ -133,28 +134,33 @@ struct TunesPage: View {
         let book = LeadBook.shared, own = settings.leads
         let found = book.tunes.filter { (own.styles.isEmpty || !own.styles.isDisjoint(with: $0.styles)) && (search.isEmpty || $0.title.localizedStandardContains(search) || $0.by.localizedStandardContains(search)) }.sorted { $0.title.localizedStandardCompare($1.title) == .orderedAscending }
         PaperList {
-            Section("Styles") {
+            Section {
                 LazyVGrid(columns: [GridItem(.adaptive(minimum: 170), spacing: 8)], spacing: 8) {
                     ForEach(book.styles, id: \.self) { style in
                         Chip(title: style, on: own.styles.contains(style)) { settings.leads.styles.formSymmetricDifference([style]) }
                     }
                 }
                 .padding(.vertical, 6)
-            }
+            } header: { Text("Styles") } footer: { Text("“Swing” is on where the score says so, or where the tune is known as swing. Tap it to have a tune played and graded the other way.") }
             Section {
                 if !own.tunes.isEmpty { Button("Clear the choice: all come") { settings.leads.tunes = [] }.padding(.vertical, 6) }
                 ForEach(found, id: \.id) { tune in
-                    Button { settings.leads.tunes.formSymmetricDifference([tune.id]) } label: {
-                        HStack {
-                            VStack(alignment: .leading) {
-                                Text(tune.title).foregroundStyle(Color.primary)
-                                Text([tune.by, tune.year ?? ""].filter { !$0.isEmpty }.joined(separator: ", ")).font(.callout).foregroundStyle(.secondary)
+                    HStack(spacing: 16) {
+                        Button { settings.leads.tunes.formSymmetricDifference([tune.id]) } label: {
+                            HStack {
+                                VStack(alignment: .leading) {
+                                    Text(tune.title).foregroundStyle(Color.primary)
+                                    Text([tune.by, tune.year ?? ""].filter { !$0.isEmpty }.joined(separator: ", ")).font(.callout).foregroundStyle(.secondary)
+                                }
+                                Spacer()
+                                if own.tunes.contains(tune.id) { Image(systemName: "checkmark").bold().foregroundStyle(Color.accentColor) }
                             }
-                            Spacer()
-                            if own.tunes.contains(tune.id) { Image(systemName: "checkmark").bold() }
+                            .contentShape(.rect)
                         }
+                        .buttonStyle(.plain)
+                        .accessibilityAddTraits(own.tunes.contains(tune.id) ? .isSelected : [])
+                        if tune.canSwing { Chip(title: "Swing", on: own.isSwung(tune)) { settings.leads.turnSwing(of: tune) }.frame(width: 84).accessibilityLabel("Swing, \(tune.title)") }
                     }
-                    .accessibilityAddTraits(own.tunes.contains(tune.id) ? .isSelected : [])
                 }
             } header: { Text("\(found.count) tune\(found.count == 1 ? "" : "s")") } footer: { Text("Jazz standards from MuseScore, their chords compared with those of the collection iRb; the other tunes from OpenEWLD.") }
         }

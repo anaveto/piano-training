@@ -28,6 +28,17 @@ struct Numeral: Hashable {
         type = ChordType(rawValue: roman == roman.lowercased() ? Self.small[rest]! : rest)!
     }
 
+    /// "1 5 6- 4", as bands in Nashville write it. In minor the home chord is 6-, so that the same chords have the same numbers in major and in minor.
+    func number(isMinor: Bool) -> String {
+        func place(_ letter: Int, _ semitones: Int) -> String {
+            let own = isMinor ? (letter: (letter + 5) % 7, semitones: (semitones + 9) % 12) : (letter: letter, semitones: semitones), off = (own.semitones - Self.scale[own.letter] + 18) % 12 - 6
+            return (off < 0 ? "♭" : off > 0 ? "♯" : "") + "\(own.letter + 1)"
+        }
+        let name = type.rawValue, kind = name.hasPrefix("dim") ? "°" + name.dropFirst(3) : name.hasPrefix("m") && !name.hasPrefix("maj") ? "-" + name.dropFirst() : name
+        let low = bass.flatMap { bass in type.intervals.first { $0.letters + 1 == bass } ?? type.intervals.last }
+        return place(letter, semitones) + kind + (low.map { "/" + place((letter + $0.letters) % 7, (semitones + $0.semitones) % 12) } ?? "")
+    }
+
     init(letter: Int, semitones: Int, type: ChordType) { (text, self.letter, self.semitones, self.type, beats) = ("", letter, semitones, type, 4) }
 
     /// Its root in a key; no root has two signs.
@@ -252,6 +263,8 @@ struct Harmony: Codable, Equatable {
     var varied = 50
     /// What is new comes with all its notes written down, until it was right once.
     var showsNew = false
+    /// 1 5 6- 4 in place of I V vi IV.
+    var numbers = false
 
     /// Those of a bar in 4/4.
     var fitting: [Accompaniment] { own.filter { $0.ticks == 1920 } }
@@ -282,16 +295,17 @@ struct Harmony: Codable, Equatable {
         }
     }
 
-    /// All items of the automatic mode, "I-V-vi-IV:close:7", the last number the key: the frequent ones and the easy voicings first, and the keys that occur most.
+    /// All items of the automatic mode, "I-V-vi-IV:close:7", the last number the key: the frequent ones and the easy voicings first, each in the keys in which
+    /// most songs have it. A voicing that is one step harder comes where one that half as many songs have would; one chord and two before all others.
     var items: [String] {
         let every = chosen && !groups.isEmpty ? Set(groups) : nil
         var all: [(level: Double, item: String)] = []
-        for (own, level) in Progression.ladder(source) {
+        for own in Progression.all {
             for voicing in Voicing.allCases where voicing.suits(own) {
                 let group = "\(own.id):\(voicing.rawValue)"
                 guard every?.contains(group) ?? (Self.same[group] == nil) else { continue }
                 let open = own.keys.filter { !chosen || keys.contains($0) || keys.contains($0.relative) && keys.isDisjoint(with: own.keys) }
-                for key in open.isEmpty ? own.keys : open { all.append((level + voicing.level + 0.35 * key.place, "\(group):\(key.rawValue)")) }
+                for key in open.isEmpty ? own.keys : open { all.append((voicing.level - log2(Together.share(own, in: key, source) * Together.spelled(key)) - (own.group == .first ? 1 : 0), "\(group):\(key.rawValue)")) }
             }
         }
         return all.enumerated().sorted { ($0.element.level, $0.offset) < ($1.element.level, $1.offset) }.map(\.element.item)

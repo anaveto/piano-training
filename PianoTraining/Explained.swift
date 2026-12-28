@@ -51,7 +51,7 @@ extension Quiz {
                                "suspension": "It belonged to the chord before, stays while the chord changes, and falls a step.", "appoggiatura": "It comes by a leap, on a strong beat, and leans on the note a step beside it.",
                                "anticipation": "It belongs to the next chord and is there a moment too early."][rest]
         case .moved: return "New signs in the bars tell it. A sharp that stays is often the 7 of the new key, a flat its 4. The new key is sure where its V goes to its I."
-        case .side, .voices, .melody, .staff, .far, .tune, nil: return nil
+        case .side, .voices, .melody, .whole, .roots, .backed, .hands, .familiar, .phrase, .memory, .bassed, .chorded, .row, .both, .song, .staff, .far, .tune, nil: return nil
         }
     }
 

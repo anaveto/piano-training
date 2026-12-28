@@ -1,6 +1,6 @@
 #!/bin/zsh
 # Runs the app in the iPad simulator from a fresh install, with tools/fakepiano.swift as the keyboard: the tests run
-# at the same time, two at most, each in its own simulator. The simulator starts without its call and system sound
+# at the same time, two unless SIMS names more simulators, each in its own. The simulator starts without its call and system sound
 # services: their sound stream made the Mac's speakers crackle (2026-12-25; none in the runs since). The app plays
 # nothing in the simulator.
 #   test.sh OUTPUT_DIR TEST...     TEST: testDefaults, testSettings, testChords, testChordAnswers, testSound, testEager,
@@ -9,19 +9,27 @@
 #                                        testAutomaticEar, testAutomaticChords, testAutomaticReading, testOptions, testColor,
 #                                        testOrder, testPage, testPractice, testChordSymbols, testAutomaticPractice,
 #                                        testExtracts, testAutomaticExtracts, testTechnique, testAutomaticTechnique, testPracticeRound, testPieces,
-#                                        testMyScores, testPicture, testShare, testRhythm, testSkills, testHarmony, testLeads,
-#                                        testReadingOptions, testTechniqueForms, testPlayingByEar, testAutomaticPlayingByEar,
-#                                        testTheory, testTheoryPassages, testTheoryNewChord, testAutomaticTheory, testFourParts, testByHeart, testImprovisation, testAutomaticImprovisation, testEvenness, testShading,
-#                                        testTurns, testSmallerPart, testFreeReading, testMakeExercise, testSideBySide, testSideBySideJazz, testOwnRecording, testTriads, testLeaps, testWall, testEndsAsked, testEndsPlayed, testFirstSteps, testCountOffSign, testPianoSounds, testDontKnowQuestions, testDontKnowReading, testDontKnowHarmony, testHarmonyMinor, testStaves, testDontKnow, testOwnChords, testStudies, testEmptyChoice, testBarsGone, testSigns, testEveryBlock
+#                                        testMyScores, testPicture, testScanEditor, testReadPicture, testReadPDF, testReadWrong, testFailedPhoto, testPhotoLog, testShare, testRhythm, testRhythmPieces, testSkills, testHarmony, testLeads, testTransposition, testLeadsYours,
+#                                        testReadingOptions, testTechniqueForms, testPlayingByEar, testAutomaticPlayingByEar, testTransposingByEar, testTheory, testTheoryPassages, testTheoryNewChord, testAutomaticTheory, testFourParts, testByHeart,
+#                                        testImprovisation, testImitation, testImprovisationSongs, testAutomaticImprovisation, testEvenness, testShading, testTurns, testEarTogether, testSmallerPart, testFreeReading, testMakeExercise, testSideBySide, testSideBySideJazz, testOwnRecording, testTriads, testLeaps,
+#                                        testWall, testEndsAsked, testEndsPlayed, testFirstSteps, testCountOffSign, testPianoSounds, testDontKnowQuestions, testDontKnowReading, testDontKnowHarmony, testHarmonyMinor, testLeavingOut, testStaves, testDontKnow,
+#                                        testOwnChords, testStudies, testEmptyChoice, testBarsGone, testSigns, testEveryBlock, testFewBars, testFewBarsPieces, testFailedPhotoTechnique,
+#                                        testVerdictSettings, testVerdictReading, testVerdictDrills, testVerdictAnswers, testVerdictPages, testMessages, testPopUp, testMessageBetweenAreas, testKeysAsPedals, testKeysLearnt,
+#                                        testFindingMistakes
 #                                  writes TEST.log, TEST.piano.log and TEST.xcresult there
 set -u
 here="${0:A:h}"; out="$1"; mkdir -p "$out"
 export DEVELOPER_DIR=/Applications/Xcode-27.2.0.app/Contents/Developer
 bundle="$(sed -nE 's/.*PRODUCT_BUNDLE_IDENTIFIER = ([^;]*); INFO.*/\1/p' "$here/../PianoTraining.xcodeproj/project.pbxproj")"
-cp "$here/fakepiano.swift" "$out/main.swift"
-xcrun -sdk iphonesimulator swiftc -target arm64-apple-ios18.0-simulator -I "$here/../Verovio/include" -L "$here/../Verovio/iphonesimulator" \
-  -o "$out/fakepiano" "$out/main.swift" "$here/no-passages.swift" "$here/../PianoTraining/"{Music,Scale,Swing,Evenness,Push,Kept,Day,Shade,Expression,Bank,ChordTypes,ChordOrder,Technique,Leaps,TechniqueForms,Rhythm,Harmony,OwnChords,Accompaniment,Voicing,Quiz,Theory,TheoryOrder,KeyOrder,Harmonising,Solo,Lead,Sheet,Engraver}.swift \
-  -Xlinker -sectcreate -Xlinker __TEXT -Xlinker __info_plist -Xlinker "$here/fakepiano.plist" || exit 1
+parts=("$here/no-passages.swift" "$here/no-tunes.swift" "$here/../PianoTraining/"{Music,Scale,Swing,Evenness,Push,Kept,Day,Shade,Expression,Bank,ChordTypes,ChordOrder,Technique,Leaps,TechniqueForms,Rhythm,Harmony,OwnChords,Accompaniment,Voicing,Quiz,Finding,Theory,TheoryOrder,KeyOrder,Harmonising,Solo,SoloSong,Ideas,SameTune,Song,Lead,Transposing,SongOrder,Sheet,SheetSigns,SheetNotation,SheetEdit,Signs,TechniqueNotation,Engraver,Sparing}.swift)
+# The keyboard is built again only when something in it is newer.
+if [[ ! -x "$out/fakepiano" || -n "$(find "$here/fakepiano.swift" "$here/fakepiano.plist" $parts -newer "$out/fakepiano")" ]]; then
+  cp "$here/fakepiano.swift" "$out/main.swift"
+  { print 'import Foundation'; sed -n '/^enum Subject/,/^}/p' "$here/../PianoTraining/Statistics.swift"; } > "$out/subject.swift"
+  xcrun -sdk iphonesimulator swiftc -target arm64-apple-ios18.0-simulator -I "$here/../Verovio/include" -L "$here/../Verovio/iphonesimulator" \
+    -o "$out/fakepiano.new" "$out/main.swift" "$out/subject.swift" $parts \
+    -Xlinker -sectcreate -Xlinker __TEXT -Xlinker __info_plist -Xlinker "$here/fakepiano.plist" && mv "$out/fakepiano.new" "$out/fakepiano" || exit 1
+fi
 common=(-project "$here/../PianoTraining.xcodeproj" -scheme PianoTraining -derivedDataPath "$out/dd")
 xcodebuild $common -destination "generic/platform=iOS Simulator" build-for-testing > "$out/build.log" 2>&1 ||
   { grep "error:" "$out/build.log"; exit 1; }
@@ -74,24 +82,65 @@ run() {
       "STEP perfect"*) print "perfect" >&3;;
       "STEP eager"*) print "eager" >&3;;
       "STEP leave"*) print "leave" >&3;;
+      "STEP again"*) print "again" >&3;;
       "STEP pedal left"*) print "pedal 67" >&3;;
+      "STEP pedal right"*) print "pedal 64" >&3;;
       "STEP pedal"*) print "pedal" >&3;;
       "STEP upper"*) print "upper" >&3;;
       "STEP exact"*) print "exact" >&3;;
       "STEP sings"*) print "sings" >&3;;
       "STEP uneven"*) print "uneven" >&3;;
       "STEP even"*) print "even" >&3;;
+      "STEP bass"*) print "bass" >&3;;
       "STEP flat"*) print "flat" >&3;;
       "STEP shaded"*) print "shaded" >&3;;
       "STEP keys"*) print -r -- "${line#STEP }" >&3;;
       # A picture for the photo library: $PICTURE, or what is on the screen now.
       "STEP picture"*) [[ -n "${PICTURE:-}" ]] && cp "$PICTURE" "$out/$test.photo.png" || xcrun simctl io "$sim" screenshot "$out/$test.photo.png" 2>/dev/null
                        xcrun simctl addmedia "$sim" "$out/$test.photo.png";;
+      # The progress of one training, by its name inside the app.
+      "STEP forget "*) rm -f "$(xcrun simctl get_app_container "$sim" "$bundle" data)/Library/Application Support/course/${line#STEP forget }.json";;
+      # A page with lines of grey bars and no staff: as the newest photo, and as a file of two pages in Files.
+      "STEP no music"*) python3 -I - "$out/$test.photo.png" "$out/No music.pdf" <<'PY'
+import struct, sys, zlib
+w, h = 1500, 2000; rows = [bytes([0]) + bytes(250 if not (150 < y < 1850 and y % 60 < 22) else v for x in range(w) for v in [90 if 150 < x < 1200 + (y // 60 * 37) % 200 and x % 170 > 30 else 250]) for y in range(h)]
+def part(kind, data): return struct.pack(">I", len(data)) + kind + data + struct.pack(">I", zlib.crc32(kind + data))
+open(sys.argv[1], "wb").write(b"\x89PNG\r\n\x1a\n" + part(b"IHDR", struct.pack(">IIBBBBB", w, h, 8, 0, 0, 0, 0)) + part(b"IDAT", zlib.compress(b"".join(rows))) + part(b"IEND", b""))
+marks = "0.4 g " + " ".join(f"{60 + x * 70} {700 - y * 25} 58 9 re f" for y in range(25) for x in range(6)); page = "<</Type/Page/Parent 2 0 R/MediaBox[0 0 595 842]/Contents 5 0 R>>"
+parts = ["<</Type/Catalog/Pages 2 0 R>>", "<</Type/Pages/Kids[3 0 R 4 0 R]/Count 2>>", page, page, f"<</Length {len(marks)}>>stream\n{marks}\nendstream"]; text = "%PDF-1.4\n"; at = []
+for number, own in enumerate(parts, 1): at.append(len(text)); text += f"{number} 0 obj{own}endobj\n"
+start = len(text); text += f"xref\n0 {len(parts) + 1}\n0000000000 65535 f \n" + "".join(f"{place:010d} 00000 n \n" for place in at) + f"trailer<</Size {len(parts) + 1}/Root 1 0 R>>\nstartxref\n{start}\n%%EOF"; open(sys.argv[2], "w").write(text)
+PY
+                        xcrun simctl addmedia "$sim" "$out/$test.photo.png"
+                        for group in "$HOME/Library/Developer/CoreSimulator/Devices/$sim/data/Containers/Shared/AppGroup/"*; do
+                          grep -q "FileProvider.LocalStorage" "$group/.com.apple.mobile_container_manager.metadata.plist" 2>/dev/null && mkdir -p "$group/File Provider Storage" && cp "$out/No music.pdf" "$group/File Provider Storage/"
+                        done;;
+      # What lies beside the log of the newest reading: each picture and what the reader wrote; and its steps in the log.
+      "STEP kept"*) python3 -I - "$(xcrun simctl get_app_container "$sim" "$bundle" data)" <<'PY' >> "$out/$test.log" 2>&1
+import glob, os, re, sys, time
+time.sleep(2); logs = sys.argv[1] + "/Library/Logs"; lines = [line for name in sorted(glob.glob(logs + "/*.log")) for line in open(name, errors="replace") if " photo " in line]; numbers = [int(own) for line in lines for own in re.findall(r" photo (\d+):", line)]
+number = max(numbers, default=0); steps = [line.strip() for line in lines if f" photo {number}:" in line]; files = {os.path.basename(name): os.path.getsize(name) for name in glob.glob(logs + "/kept/*/*") if f"-photo{number}-" in name}; pages = sum("turned by" in line for line in steps)
+print("KEPT", files); print("\n".join(steps)); whole = pages > 0 and all(any(name.endswith(f"-photo{number}-page{page}.{kind}") and size > 0 and any(name in step for step in steps) for name, size in files.items()) for page in range(1, pages + 1) for kind in ("jpg", "musicxml"))
+print("KEPT", "ok" if whole and ("failed" in steps[-1] or "became the piece" in steps[-1]) else "BAD", "reading", number, "with", pages, "pages")
+PY
+      ;;
       "STEP silent"*) print "silent" >&3;;
+      # It hears nothing more of the app and plays only "keys".
+      "STEP still"*) kill $stream 2>/dev/null;;
       "STEP film"*) xcrun simctl io "$sim" recordVideo --codec h264 --force "$out/$test.mp4" >/dev/null 2>&1 & film=$!;;
       "STEP cut"*) kill -INT "${film:-0}" 2>/dev/null; wait "${film:-0}" 2>/dev/null;;
       "STEP loud"*) print "loud" >&3;;
       "STEP turned"*) print "turned" >&3;;
+      # All of Ear is known but this item.
+      "STEP ear "*) python3 -I - "$(xcrun simctl get_app_container "$sim" "$bundle" data)" "${line#STEP ear }" <<'PY' >> "$out/$test.log" 2>&1
+import datetime, json, os, sys
+folder = sys.argv[1] + "/Library/Application Support/course"; os.makedirs(folder, exist_ok=True); today = ((datetime.datetime.now() - datetime.timedelta(hours=4)).date() - datetime.date(2026, 1, 1)).days
+items = [str(note) for note in range(48, 84)] + [f"x{count}" for count in range(2, 9)] + [f"p:{kind}:{count}" for kind in ("third", "octave", "sixth", "mixed") for count in (2, 3, 4)] + [f"m:{kind}:{count}" for kind in ("pair", "chord") for count in (3, 4, 6)]
+items += [f"b:{kind}:{count}" for kind in (12, 13, 22, 23, 33) for count in (1, 2, 3)] + [f"r:{count}" for count in (1, 2, 4)]
+known = {item: {"stage": "known", "steps": 7, "due": today + 5, "gap": 8, "shown": True} for item in items if item != sys.argv[2].strip()}
+json.dump({"version": 3, "items": known, "asked": 4000, "times": [], "seen": [], "isPlaced": True, "ladder": 3}, open(folder + "/notes.json", "w")); print("all known but", sys.argv[2])
+PY
+      ;;
       # Practice on days before, two years back at most, and 6 minutes more today.
       "STEP history"*) python3 -I - "$(xcrun simctl get_app_container "$sim" "$bundle" data)" <<'PY' >> "$out/$test.log" 2>&1
 import datetime, json, sys
@@ -109,7 +158,7 @@ import datetime, json, os, sys
 name = sys.argv[1] + "/Library/Application Support/times.json"; os.makedirs(os.path.dirname(name), exist_ok=True); saved = json.load(open(name)) if os.path.exists(name) else {}; today = (datetime.datetime.now() - datetime.timedelta(hours=4)).date()
 for back in range(7):
     day = saved.setdefault(str(today - datetime.timedelta(back)), {})
-    for place, subject in enumerate(["byEar", "harmony", "leads", "theory", "rhythm", "technique", "passages", "solo"]):
+    for place, subject in enumerate(["byEar", "harmony", "leads", "transposing", "theory", "rhythm", "technique", "passages", "solo", "spare"]):
         if (back + place) % 4: day[subject] = day.get(subject, 0) + 60 * (4 + (3 * back + 5 * place) % 9)
 json.dump(saved, open(name, "w"))
 PY
@@ -200,6 +249,10 @@ PY
   grep -E "error:|Test Case.*(passed|failed)" "$out/$test.log"
   [[ -n "${KEEP:-}" ]] || xcrun simctl shutdown "$sim"
 }
-sims=("${SIM1:-iPad (10th generation)}" "${SIM2:-iPad Air 11-inch (M2)}")
-for test in ${@:2}; do run "$test" "${sims[1]}" & shift sims; done
+# Two simulators, or those of SIMS (names with commas between them): each takes the next test that none has taken.
+sims=("${(@s:,:)${SIMS:-${SIM1:-iPad (10th generation)},${SIM2:-iPad Air 11-inch (M2)}}}")
+taken="$(mktemp -d)"
+for sim in $sims; do
+  { for test in ${@:2}; do mkdir "$taken/$test" 2>/dev/null && run "$test" "$sim"; done } &
+done
 wait

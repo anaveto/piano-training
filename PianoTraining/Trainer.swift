@@ -15,6 +15,7 @@ struct Score {
 /// Single notes by ear: plays a random sequence, compares it with what the keyboard sends, then goes on or repeats it.
 @MainActor @Observable
 final class Trainer {
+    let verdict = OwnVerdict()
     /// `shown`: from a correct answer to the next question, and after a wrong one if so set; the sheet music stands then.
     enum Phase { case stopped, playing, answering, shown }
 
@@ -23,19 +24,25 @@ final class Trainer {
     private(set) var incorrect = false
     /// The notes were right, but lay in another octave.
     private(set) var isShifted = false
-    private(set) var question: [Int] = []
-    private(set) var played: [Int] = []
+    /// The notes were right, but those of one moment were not down together.
+    private(set) var isApart = false
+    /// How much of the bars of a piece was right in the last answer.
+    private(set) var share = 0.0
+    private(set) var row = EarRow([Int]())
+    var question: [Int] { row.notes }
+    private(set) var strokes: [EarRow.Stroke] = []
+    var played: [Int] { strokes.map(\.key) }
     private(set) var score = Score()
     /// The question is a note that the automatic mode brings in: playing it is no answer yet.
-    private(set) var isNew = false
+    var isNew: Bool { row.isNew }
     /// The new note was tried by ear: from then on it stands on the staff with its name.
     private(set) var isNamed = false
     /// The question that stood open when it was stopped: it comes once more, and what was counted of it stays.
-    @ObservationIgnored private var kept: (question: [Int], isNew: Bool, isNamed: Bool, isCounted: Bool)?
+    @ObservationIgnored private var kept: (row: EarRow, isNamed: Bool, isCounted: Bool)?
     /// When the keyboard's turn began; nothing once the first answer to the question was given.
     @ObservationIgnored private var asked: Double?
-    /// The last keys, as many as were asked.
-    @ObservationIgnored private var tail: [Int] = []
+    /// All keys since the question came.
+    @ObservationIgnored private var all: [EarRow.Stroke] = []
     /// A question has sounded since it was started.
     private var isAsked = false
     @ObservationIgnored private var settings = Settings()
@@ -58,6 +65,7 @@ final class Trainer {
         score = Score()
         statistics.begin(.notes)
         course.begin(SkillMap.shared.gaps(course.subject))
+        EarMusic.shared.prepare(pieces: false)
     }
 
     /// Starts with a new question.
@@ -69,10 +77,10 @@ final class Trainer {
             log.notice("no question: no note is chosen")
             return stop()
         }
-        (isNew, isNamed) = (false, false)
+        (row.isNew, isNamed) = (false, false)
         phase = .playing
         incorrect = false
-        played = []
+        strokes = []
         // The settings may still be changing.
         run {
             try await pause(self.settings.firstWait)
@@ -90,8 +98,8 @@ final class Trainer {
         if phase != .stopped { log.notice("notes stops") }
         task?.cancel()
         player.stop()
-        if phase == .playing && isAsked || phase == .answering { kept = (question, isNew, isNamed, phase == .answering && asked == nil) }
-        (phase, incorrect, isNew, isNamed, isAsked) = (.stopped, false, false, false, false)
+        if phase == .playing && isAsked || phase == .answering { kept = (row, isNamed, phase == .answering && asked == nil) }
+        (phase, incorrect, row.isNew, isNamed, row.isGiven, isAsked) = (.stopped, false, false, false, false, false)
     }
 
     /// A question is open: it sounds or waits for its answer.
@@ -102,28 +110,45 @@ final class Trainer {
         guard phase == .answering else { return }
         log.notice("question played again")
         task?.cancel()
-        played = []
+        strokes = []
         sound()
     }
 
     func key(_ note: Int, _ down: Bool) {
-        guard down, phase == .answering else {
+        guard phase == .answering else {
             if down { log.notice("no effect \(note): notes is \("\(self.phase)", privacy: .public)") }
             return
         }
-        if played.isEmpty {
+        if !down {
+            if let index = strokes.lastIndex(where: { $0.key == note && $0.up == nil }) { strokes[index].up = strokes.count }
+            if let index = all.lastIndex(where: { $0.key == note && $0.up == nil }) { all[index].up = all.count }
+            return
+        }
+        if strokes.isEmpty {
             // An answer need not wait for the replay of a question that was heard before.
             task?.cancel()
-            (incorrect, isShifted) = (false, false)
+            (incorrect, isShifted, isApart) = (false, false, false)
         }
-        played.append(note)
-        tail = Array((tail + [note]).suffix(question.count))
+        strokes.append(.init(key: note))
+        all.append(.init(key: note))
         // After a wrong answer the right one counts wherever it begins.
-        if asked == nil, tail == question { played = tail }
-        guard played.count == question.count else { return }
-        let right = played == question
+        if asked == nil, all.count >= question.count {
+            let before = all.count - question.count, last = all[before...].map { EarRow.Stroke(key: $0.key, up: $0.up.map { $0 - before }) }
+            if row.judge(last).isRight { strokes = last }
+        }
+        guard strokes.count == question.count else {
+            // Bars of a piece may lack some notes: once enough is right, they are over when nothing comes any more.
+            if row.isPiece, row.judge(strokes).isRight { run { try await pause(2); self.judge() } }
+            return
+        }
+        judge()
+    }
+
+    /// The answer has as many notes as the question, or has come to its end.
+    private func judge() {
+        let verdict = row.judge(strokes), right = verdict.isRight
         log.notice("played \(self.played, privacy: .public) correct=\(right)")
-        (incorrect, isShifted) = (!right, !right && played.map { $0 % 12 } == question.map { $0 % 12 })
+        (incorrect, isShifted, isApart, share) = (!right, verdict.isShifted, verdict.isApart, verdict.share)
         if isNew {
             let byEar = right && !isNamed
             isNamed = true
@@ -131,7 +156,7 @@ final class Trainer {
                 course.shown("\(question[0])")
                 phase = .shown
             } else {
-                played = []
+                strokes = []
             }
             return run {
                 try await pause(self.settings.spacing)
@@ -144,15 +169,15 @@ final class Trainer {
         // Only the first answer counts, and tells what is known: the next ones come after the question was heard again.
         let seconds = asked.map { now - $0 }
         if let seconds {
-            course.answer(question, played, seconds: seconds)
+            course.answer(row, played, isRight: right, seconds: max(0, seconds))
             score.add(right)
-            statistics.add(.notes, zip(question, played).map { ("\($0)", $0 == $1) })
+            statistics.add(.notes, (row.isLine ? zip(question, played).map { ("\($0)", $0 == $1) } : zip(question, verdict.hits).map { ("\($0)", $1) }).dropFirst(row.isGiven && question.count > 1 ? 1 : 0).map { $0 })
         }
         asked = nil
-        statistics.notes.add(NoteLog.Answer(kind: "ear", notes: question, played: played, velocities: statistics.notes.velocities(played),
+        statistics.notes.add(NoteLog.Answer(kind: "ear", notes: question, chord: EarRow.isTogether(row.item) ? row.item : nil, played: played, velocities: statistics.notes.velocities(played),
                                             right: right, seconds: seconds, automatic: settings.autoNotes))
         let show = right || settings.showAnswer
-        if show { phase = .shown } else { played = [] }
+        if show { phase = .shown } else { strokes = [] }
         run {
             try await pause(self.settings.spacing)
             if show {
@@ -171,12 +196,12 @@ final class Trainer {
     func pass() {
         guard phase == .answering, course.isPlacing else { return }
         if asked != nil {
-            course.pass(question.count > 1 ? "x\(question.count)" : "\(question[0])")
+            course.pass(row.item)
             score.add(false)
             statistics.add(.notes, question.map { ("\($0)", false) })
-            statistics.notes.add(NoteLog.Answer(kind: "ear", notes: question, played: [], velocities: [], right: false, seconds: nil, automatic: settings.autoNotes))
+            statistics.notes.add(NoteLog.Answer(kind: "ear", notes: question, chord: EarRow.isTogether(row.item) ? row.item : nil, played: [], velocities: [], right: false, seconds: nil, automatic: settings.autoNotes))
         }
-        (asked, played, phase, incorrect, isShifted) = (nil, [], .shown, false, false)
+        (asked, strokes, phase, incorrect, isShifted, isApart) = (nil, [], .shown, false, false, false)
         run {
             self.sound()
             try await pause(self.times.end + self.settings.spacing)
@@ -184,38 +209,62 @@ final class Trainer {
         }
     }
 
-    private func ask(_ again: (question: [Int], isNew: Bool, isNamed: Bool, isCounted: Bool)? = nil, item: String? = nil) async throws {
+    private func ask(_ again: (row: EarRow, isNamed: Bool, isCounted: Bool)? = nil, item: String? = nil) async throws {
         if again == nil, item == nil, isOver?() == true { return stop() }
         let item = item ?? (again == nil && settings.autoNotes ? course.next(not: question.last.map { "\($0)" }) : nil)
         if let item, isOther?(item) == true { return stop() }
+        if again == nil, settings.autoNotes { try await course.readAhead() }
         kept = nil
         phase = .playing
-        played = []
-        incorrect = false
+        strokes = []
+        (incorrect, isShifted, isApart) = (false, false, false)
         isNamed = again?.isNamed ?? false
-        if let again { (question, isNew) = (again.question, again.isNew) } else if settings.autoNotes {
-            (question, isNew) = course.question(item, after: question)
-        } else {
-            question = nextQuestion(from: settings.notes, count: settings.count, after: question)
-        }
-        tail = []
-        log.notice("question \(self.question, privacy: .public)\(self.isNew ? " new" : "", privacy: .public)")
+        row = again?.row ?? (settings.autoNotes ? course.question(item, after: question) : EarRow(nextQuestion(from: settings.notes, count: settings.count, after: question)))
+        all = []
+        log.notice("question \(self.question, privacy: .public)\(self.isNew ? " new" : "", privacy: .public) \(self.row.item, privacy: .public)")
         isAsked = true
         sound()
+        if settings.autoNotes, course.wantsPieces { EarMusic.shared.prepare(pieces: true); course.lookAhead() }
         try await pause(times.lastStart)
         asked = again?.isCounted == true ? nil : now
         phase = .answering
+        guard row.isTwice else { return }
+        // Once more for whoever has not begun; the time counts from there.
+        try await pause(times.end - times.lastStart + 1)
+        log.notice("a second time")
+        play()
+        if asked != nil { asked = now + times.lastStart }
+    }
+
+    /// Seconds between two moments of a piece are at least those between two notes of a row.
+    private var pace: Double {
+        let starts = Set(row.sounds.map { ($0.on * 100).rounded() / 100 }).sorted()
+        guard let last = starts.last, last > 0 else { return 1 }
+        return min(1.5, max(0.5, (settings.duration + settings.spacing) * Double(starts.count - 1) / last))
     }
 
     private var times: (lastStart: Double, end: Double) {
-        player.times(question.count, duration: settings.duration, spacing: settings.spacing)
+        let own = player.times(row.moments.count, duration: settings.duration, spacing: settings.spacing)
+        guard !row.sounds.isEmpty else { return own }
+        // `perform` begins a little later.
+        let late = player.times(1, duration: 0, spacing: 0).lastStart + 0.15
+        return ((row.sounds.map(\.on).max() ?? 0) * pace + late, (row.sounds.map(\.off).max() ?? 0) * pace + late)
     }
 
     private func sound() {
-        log.notice("sound \(self.question, privacy: .public) duration=\(self.settings.duration) spacing=\(self.settings.spacing)")
-        do { try player.play(question.map { [$0] }, duration: settings.duration, spacing: settings.spacing) } catch {
-            log.error("sound failed: \(error, privacy: .public)")
+        if row.isLine { log.notice("sound \(self.question, privacy: .public) duration=\(self.settings.duration) spacing=\(self.settings.spacing)") } else {
+            log.notice("heard \(self.row.moments.map { $0.map { "\($0.key)" }.joined(separator: "+") }.joined(separator: " "), privacy: .public) last=\(self.times.lastStart)")
         }
+        play()
+    }
+
+    private func play() {
+        do {
+            if row.sounds.isEmpty { try player.play(row.moments.map { $0.map(\.key) }, duration: settings.duration, spacing: settings.spacing) } else {
+                let pace = pace
+                try player.perform(row.sounds.map { .init(key: $0.key, on: $0.on * pace, off: $0.off * pace) })
+            }
+        } catch { log.error("sound failed: \(error, privacy: .public)") }
     }
 
     private func run(_ work: @escaping () async throws -> Void) {
@@ -227,6 +276,7 @@ final class Trainer {
 /// Chord training: shows a chord symbol until the keys held down are the notes of that chord, in any octave and order.
 @MainActor @Observable
 final class ChordTrainer {
+    let verdict = OwnVerdict()
     private(set) var chord: Chord?
     /// The chord as it is written this time.
     private(set) var symbol = ""
@@ -505,7 +555,9 @@ final class ChordTrainer {
 
 var now: Double { ProcessInfo.processInfo.systemUptime }
 
-/// Without a tolerance it ends up to a twentieth later, and a key on the last note of a long row was lost.
-func pause(_ seconds: Double) async throws {
+/// Without a tolerance it ends up to a twentieth later, and a key on the last note of a long row was lost. Where it is stopped in the moment in which it
+/// ends, nothing comes after it either: a chord was asked after the page had stopped.
+@MainActor func pause(_ seconds: Double) async throws {
     try await Task.sleep(for: .seconds(seconds), tolerance: .zero)
+    try Task.checkCancellation()
 }

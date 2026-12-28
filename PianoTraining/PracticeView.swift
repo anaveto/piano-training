@@ -390,7 +390,7 @@ struct StatisticsPage: View {
         let reached = days.filter { statistics.isReached(subject, on: $0) }.count
         let course = courses[subject]
         let facts = [("Time", spoken(seconds(subject, days))), ("Target reached", statistics.target(subject) == nil ? "–" : reached == 1 ? "1 day" : "\(reached) days"),
-                     ([.notes, .chords, .byEar, .theory].contains(subject) ? "Answers" : "Notes", "\(tally.count)"),
+                     (subject.isPlayed ? "Notes" : "Answers", "\(tally.count)"),
                      ("Right", tally.count == 0 ? "–" : (tally.points / Double(tally.count)).formatted(.percent.precision(.fractionLength(0)))),
                      ("Known now", course.standing)]
         return Button { detail = subject } label: {
@@ -437,7 +437,7 @@ struct StatisticsPage: View {
                 AxisValueLabel(format: byMonth ? .dateTime.month(.abbreviated) : .dateTime.day().month(.abbreviated), centered: span != .month)
             }
         }
-        // All eleven names do not fit in one row: they stand above.
+        // All the names do not fit in one row: they stand above.
         .chartLegend(.hidden)
     }
 }

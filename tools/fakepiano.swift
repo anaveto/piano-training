@@ -104,7 +104,8 @@ func read(_ line: String) {
     let moments = Set(notes.map { $0[1] }).sorted()
     for (place, group) in Dictionary(grouping: notes, by: { [$0[0], $0[1]] }) {
         let next = notes.filter { $0[0] == place[0] && $0[1] > place[1] }.map { $0[1] }.min() ?? .max
-        let end = min(group.map { $0[2] }.max()!, next), key = UInt32(place[0]) << 8
+        let isBass = misses && group[0][3] == 1 && !notes.contains { $0[3] == 1 && $0[1] == place[1] && $0[0] < place[0] }
+        let end = min(group.map { $0[2] }.max()!, next), key = UInt32(isBass ? place[0] - 1 : place[0]) << 8
         // A key that was struck again since stays down: the exercise played late may reach into the next one.
         var strike = 0
         let number = moments.firstIndex(of: place[1])!, off = uneven ? [0, 0.016, -0.014, 0][number % 4] : 0
@@ -146,8 +147,47 @@ func answer(_ moments: [[Int]], after last: Double) {
 /// Improvisation: what the app says about the exercise, then what is played over it. Each fourth note does not fit, unless all is to be right.
 var solo: (way: String, tempo: Double, swing: Double) = ("", 60, 50)
 var changes: [(from: Double, to: Double, tones: [Int], scale: [Int], guide: [Int])] = []
+/// Where the second half of a tune begins, which is to be changed; how long its first bars are played back before; what is done with an idea,
+/// and with how many notes of each chord, 0 for all.
+var half = 0.0, modelled = 0.0, goal = "own", change = "", notes = 0
 func improvise(_ begin: Double, _ motif: [Double], _ steps: [Int], copied: Double, line: [(key: Int, on: Double, off: Double)]) {
     if silent { return }
+    var line = line, copied = copied
+    if ["half", "varied", "chorus"].contains(solo.way) {
+        // Over a song: a line of its own, after the first half of the tune where that is to stay; "perfect" plays the whole tune as it was.
+        let end = changes.last!.to, from = perfect && solo.way != "chorus" ? end : half
+        let model = line.filter { $0.on < modelled - 0.01 }.map { (key: $0.key, on: $0.on - modelled, off: $0.off - modelled) }
+        line = line.filter { $0.on < from - 0.01 } + stride(from: from, to: end, by: 1).enumerated().map { index, beat in
+            let scale = changes.last { $0.from <= beat }!.scale, open = (60...84).filter { scale.contains($0 % 12) }
+            return (open.min { (abs($0 - 70 - 2 * (index % 4)), $0) < (abs($1 - 70 - 2 * (index % 4)), $1) }!, beat, beat + 1)
+        }
+        line = model + line
+        copied = 0.001
+    }
+    if goal != "own", copied > 0.001 {
+        // The idea twice; the second time as it is asked, or with "perfect" as it was.
+        let round = copied, end = changes.last!.to - round
+        func over(_ beat: Double) -> [Int] { let own = changes.last { $0.from <= beat }!; return ["tones", "few"].contains(solo.way) ? own.tones : own.scale }
+        func near(_ key: Int, _ beat: Double, not old: Int? = nil) -> Int { (55...90).filter { over(beat).contains($0 % 12) && $0 != old }.min { (abs($0 - key), $0) < (abs($1 - key), $1) }! }
+        var second = line
+        if !perfect {
+            switch (goal, change) {
+            case ("change", "rhythm"): second = line.flatMap { own in own.off - own.on >= 1 ? [(own.key, own.on, own.on + 0.5), (own.key, own.on + 0.5, own.off)] : [own] }
+            case ("change", "end"): second = line.filter { $0.on < end - 4 } + [0, 1, 2].map { beat in let at = end - 4 + beat; return (near(76 - 3 * (Int(beat) % (notes == 0 ? 3 : notes)), at, not: line.last!.key), at, at + 1) }
+            case ("change", _): second = stride(from: 0, to: end, by: 4).flatMap { from in
+                line.reduce(into: [(key: Int, on: Double, off: Double)]()) { out, own in
+                    let last = out.last?.key, up = last == nil ? 0 : own.key - line[out.count - 1].key, open = (50...95).filter { over(from + own.on).contains($0 % 12) }
+                    let key = last == nil ? near(own.key, from) : up > 0 ? open.first { $0 > last! }! : up < 0 ? open.last { $0 < last! }! : near(last!, from + own.on)
+                    out.append((key, from + own.on, from + own.off))
+                }
+            }
+            case ("manner", _): second = line.map { (near($0.key + 2, $0.on, not: $0.key), $0.on, $0.off) }
+            default: break
+            }
+        }
+        line += second.map { ($0.key, $0.on + round, $0.off + round) }
+        copied = 0.001
+    }
     if copied > 0 {
         // The line as the app played it, and the same once more as one's own.
         starts.append(begin)
@@ -156,7 +196,7 @@ func improvise(_ begin: Double, _ motif: [Double], _ steps: [Int], copied: Doubl
             let whole = beat.rounded(.down), part = beat - whole, share = solo.swing / 100, late = part < 0.5 ? part * 2 * share : share + (part - 0.5) * 2 * (1 - share)
             return begin + (whole + late) * 60 / solo.tempo
         }
-        for (index, own) in (line + line.map { ($0.key, $0.on + copied, $0.off + copied) }).enumerated() {
+        for (index, own) in (copied < 1 ? line : line + line.map { ($0.key, $0.on + copied, $0.off + copied) }).enumerated() {
             let struck = UInt32(!exact && !perfect && index % 4 == 3 ? own.key + 1 : own.key) << 8
             planned.append((time(own.on), begin, false, { send([0x20900050 | struck], source) }))
             planned.append((max(time(own.on) + 0.05, time(own.off) - 0.05), begin, true, { send([0x20900000 | struck], source) }))
@@ -192,6 +232,7 @@ func improvise(_ begin: Double, _ motif: [Double], _ steps: [Int], copied: Doubl
 func leave() {
     planned.filter(\.up).forEach { $0.work() }
     (planned, starts) = ([], [])
+    chordsAsked += 1
 }
 
 func say(_ text: String) { print(text); fflush(stdout) }
@@ -206,6 +247,8 @@ var lastQuestion: [Int] = []
 /// Sight reading: plays only this staff, all of it right, or both without a mistake.
 var staff: Int?
 var exact = false
+/// The lowest note of the lower staff is each time a half step too low.
+var misses = false
 /// Of four notes the second one late and the third one early, and the tenth note far too loud.
 var uneven = false
 /// All as loud as each other, whatever the signs ask for.
@@ -221,6 +264,8 @@ var notesAsked = 0
 /// Counts the chords asked; the answers to a chord that is no longer asked are dropped.
 var chordsAsked = 0
 var turned = false
+/// What "again" plays: the right answer to the chord that was asked last.
+var rightChord: [Int] = []
 func playChord(_ id: String) {
     chordsAsked += 1
     if silent { return }
@@ -232,6 +277,7 @@ func playChord(_ id: String) {
     // The right notes with another one as the lowest.
     if turned, chord.bass != nil { wrong = [keys[1] - 24] + keys }
     let right = [keys[0] - 12] + keys.dropFirst().map { $0 > 71 ? $0 - 12 : $0 }
+    rightChord = right
     for (delay, answer) in perfect ? [(0.5, right)] : [(1.0, wrong), (3.0, right)] {
         for (index, note) in answer.enumerated() {
             DispatchQueue.main.asyncAfter(deadline: .now() + delay + Double(index) * 0.03) { if asked == chordsAsked { press(note, held: 0.8) } }
@@ -239,6 +285,37 @@ func playChord(_ id: String) {
     }
 }
 let start = Date()
+
+/// A pedal by its controller number: down and up again.
+func pedal(_ number: UInt32) {
+    guard let source = sources.first(where: { $0.name == selected })?.ref else { return }
+    send([0x20B0007F | number << 8], source)
+    DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) { send([0x20B00000 | number << 8], source) }
+}
+
+/// Finding mistakes, by pedals and keys alone: which version, then each mistake with its key, as often as it takes to come to its place, and its kind.
+var mistakesAsked = 0
+func find(_ text: String) {
+    mistakesAsked += 1
+    if silent { return }
+    func value(_ name: String) -> String { text.components(separatedBy: " " + name + "=").last!.split(separator: " ").first.map(String.init) ?? "" }
+    let isOne = ["alone", "heart", "own"].contains(value("step")), isWrong = !perfect && !isOne && mistakesAsked % 2 == 1, version = (value("version") == "0") != isWrong ? 0 : 1, kinds = value("kinds").split(separator: ",").map(String.init), asked = mistakesAsked
+    let marks = text.split(separator: " ").filter { $0.filter { $0 == ":" }.count == 3 }.map { $0.split(separator: ":").map(String.init) }
+    var time = 0.6
+    func next(_ work: @escaping () -> Void) {
+        DispatchQueue.main.asyncAfter(deadline: .now() + time) { if asked == mistakesAsked { work() } }
+        time += 0.45
+    }
+    if value("step") != "own" { next { pedal(version == 0 ? 67 : 64) } }
+    if isOne ? version == 1 : value("step") == "which" { return }
+    for mark in marks {
+        if let key = Int(mark[1]), key > 0 { for _ in 0..<Int(mark[2])! { next { press(key) } } }
+        if value("step") == "place" { if Int(mark[3])! > 1 { next { pedal(66) } }; continue }
+        for _ in 0...(kinds.firstIndex(of: mark[0]) ?? 0) { next { pedal(64) } }
+        next { pedal(66) }
+    }
+    if isOne { next { pedal(66) } }
+}
 /// A long piece in free tempo comes in several lines.
 var moments: [String] = []
 func handleLine(_ line: String) {
@@ -271,6 +348,7 @@ func handleLine(_ line: String) {
             changes.append((Double(value("from"))!, Double(value("to"))!, list("tones").map { Int($0) }, list("scale").map { Int($0) }, list("guide").map { Int($0) }))
         } else {
             let line = value("line").split(separator: ",").map { $0.split(whereSeparator: { "@:".contains($0) }).map { Double($0)! } }
+            half = Double(value("half"))!; modelled = Double(value("modelled"))!; goal = value("goal"); change = value("change"); notes = Int(value("notes"))!
             improvise(Double(value("begin"))!, list("motif"), list("steps").map { Int($0) }, copied: Double(value("copied"))!, line: line.map { (Int($0[0]), $0[1], $0[2]) })
         }
         return
@@ -284,6 +362,7 @@ func handleLine(_ line: String) {
         }
         return
     }
+    if text.hasPrefix("mistakes ") { find(text); return }
     if text.hasPrefix("chord "), let asked = text.range(of: " asked ") { playChord(String(text[asked.upperBound...])); return }
     guard text.hasPrefix("sound ["), let open = text.firstIndex(of: "["), let close = text.firstIndex(of: "]") else { return }
     let notes = text[text.index(after: open)..<close].split(separator: ",").map { Int($0.trimmingCharacters(in: .whitespaces))! }
@@ -318,11 +397,8 @@ func command(_ line: String) {
     let words = line.split(separator: " ").map(String.init)
     switch words.first {
     case "pedal":
-        guard let source = sources.first(where: { $0.name == selected })?.ref else { return }
-        // By its controller number, the middle one if none is named.
-        let pedal = UInt32(words.dropFirst().first ?? "66")! << 8
-        send([0x20B0007F | pedal], source)
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) { send([0x20B00000 | pedal], source) }
+        // The middle one if none is named.
+        pedal(UInt32(words.dropFirst().first ?? "66")!)
     case "add":
         var source = MIDIEndpointRef()
         let status = MIDISourceCreateWithProtocol(client, words[1] as CFString, ._1_0, &source)
@@ -357,6 +433,7 @@ func command(_ line: String) {
         say("plays \(words[1])")
     case "perfect": perfect = true
     case "leave": leave()
+    case "again": rightChord.forEach { press($0, held: 0.8) }
     case "eager": eager = true
     case "upper": staff = 0
     case "exact": exact = true
@@ -365,6 +442,7 @@ func command(_ line: String) {
     case "flat": flat = true
     case "shaded": flat = false
     case "even": uneven = false
+    case "bass": misses = true
     case "turned": turned = true
     case "silent": silent = true
     case "loud": silent = false

@@ -19,7 +19,7 @@ struct Press { let key: Int, on: Double, off: Double }
         passage.advance(to: event.time)
         if !event.down {
             if let hold = held.removeValue(forKey: event.key) {
-                if let due = hold { passage.release(due, at: event.time) }
+                if let due = hold { passage.release(due, at: event.time) } else { passage.lift(event.key, at: event.time) }
             }
         } else if let match = passage.match(passage.own(event.key, at: event.time), at: event.time) {
             passage.press(match.due, late: match.late); held[event.key] = .some(match.due)

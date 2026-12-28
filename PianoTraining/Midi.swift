@@ -21,14 +21,21 @@ final class Midi: NSObject {
     private(set) var linked: String?
     /// `time`: when the key moved, in seconds of the clock that Core MIDI uses.
     @ObservationIgnored var onKey: ((_ note: Int, _ down: Bool, _ time: Double, _ velocity: Int) -> Void)?
-    /// What the pedal with the controller number `pedal` does on the pages that stand open; the one on top has it.
-    @ObservationIgnored var pedalActions: [(id: ObjectIdentifier, action: () -> Void)] = []
+    /// What the pedals and keys with an act do on the pages that stand open; the one on top has them. `false`: it has no use for this one.
+    @ObservationIgnored var pedalActions: [(id: ObjectIdentifier, action: (Act) -> Bool)] = []
     /// The same for the record of the sound.
     @ObservationIgnored var onMoved: (() -> Void)?
-    @ObservationIgnored var pedal = 66
+    @ObservationIgnored var acts = Settings().acts
+    /// The one that was pressed last for an act.
+    @ObservationIgnored private(set) var pressed = 66
+    /// Takes the next pedal or key that goes down, which then does nothing else: the settings ask for one.
+    @ObservationIgnored var learn: ((Int) -> Void)?
     /// The right pedal went down or up, at a time of that clock.
     @ObservationIgnored var onSustain: ((_ down: Bool, _ time: Double) -> Void)?
     @ObservationIgnored private var pedalsDown: Set<Int> = []
+    @ObservationIgnored private var keysDown: Set<Int> = []
+    /// Those of them that did an act: they are no notes.
+    @ObservationIgnored private var keysTaken: Set<Int> = []
     /// Gets the keys and pedals on Core MIDI's own thread, before `onKey`.
     @ObservationIgnored let listener = OSAllocatedUnfairLock<(@Sendable (UInt8, UInt8, UInt8) -> Void)?>(initialState: nil)
     /// The connected keyboard takes notes.
@@ -85,7 +92,7 @@ final class Midi: NSObject {
             let time = AVAudioTime.seconds(forHostTime: sent == 0 || sent > now ? now : sent)
             DispatchQueue.main.async {
                 self?.channel = channel
-                keys.forEach { self?.onKey?($0.note, $0.down, time, Int($0.velocity)) }
+                keys.forEach { self?.moveKey($0.note, $0.down, time, Int($0.velocity)) }
             }
         }
         let given = MIDIOutputPortCreate(client, "Output" as CFString, &output)
@@ -100,11 +107,40 @@ final class Midi: NSObject {
         if down { pedalsDown.insert(number) } else { pedalsDown.remove(number) }
         log.notice("\(pedalNames[number] ?? "\(number)", privacy: .public) pedal \(down ? "down" : "up", privacy: .public)")
         if number == 64 { onSustain?(down, time) }
-        guard number == pedal else { return }
+        guard down, !learns(number), let own = acts[number] else { return }
+        pressed = number
+        // Under what still sounds from the last keys the right pedal is a pedal.
+        if own == .confirm || number != 64 || keysDown.isEmpty { act(own) }
+        if own == .confirm { onMoved?() }
+    }
+
+    private func moveKey(_ note: Int, _ down: Bool, _ time: Double, _ velocity: Int) {
+        if down { keysDown.insert(note) } else { keysDown.remove(note) }
         if down {
-            pedalActions.last?.action()
-            onMoved?()
+            let number = Act.number(ofKey: note)
+            pressed = number
+            if learns(number) || acts[number].map(act) == true {
+                keysTaken.insert(note)
+                return
+            }
         }
+        if !down, keysTaken.remove(note) != nil { return }
+        onKey?(note, down, time, velocity)
+        if down { Notices.shared.played() }
+    }
+
+    private func learns(_ number: Int) -> Bool {
+        guard let learn, number >= 1000 || Act.pedals.contains(number) else { return false }
+        self.learn = nil
+        learn(number)
+        return true
+    }
+
+    /// What the app says by itself stands above every page.
+    @discardableResult private func act(_ act: Act) -> Bool {
+        let isUsed = Notices.shared.act(act) || pedalActions.last?.action(act) == true
+        if isUsed { log.notice("act \("\(act)", privacy: .public)") }
+        return isUsed
     }
 
     func select(_ keyboard: Keyboard) {
@@ -119,7 +155,7 @@ final class Midi: NSObject {
     }
 
     func scan(_ on: Bool) {
-        guard central.state == .poweredOn else { return log.notice("no search for keyboards: Bluetooth is \(central.state.rawValue), 5 is on") }
+        guard central.state == .poweredOn else { return log.notice("no search for keyboards: Bluetooth is \(self.central.state.rawValue), 5 is on") }
         if on { central.scanForPeripherals(withServices: [service]) } else { central.stopScan() }
     }
 
@@ -151,7 +187,7 @@ final class Midi: NSObject {
             if listening != 0 { MIDIPortDisconnectSource(port, listening) }
             // Of a pedal that was down when the link broke no end comes.
             if pedalsDown.contains(64) { onSustain?(false, AVAudioTime.seconds(forHostTime: mach_absolute_time())) }
-            pedalsDown = []
+            (pedalsDown, keysDown, keysTaken) = ([], [], [])
             if source != 0 {
                 let status = MIDIPortConnectSource(port, source, nil)
                 log.notice("connected \(self.selectedName, privacy: .public) status=\(status)")
@@ -161,7 +197,7 @@ final class Midi: NSObject {
             listening = source
             destination = source == 0 ? 0 : destination(of: source)
             receives = destination != 0
-            if source != 0, !receives { log.notice("\(selectedName) takes no notes: nothing can be sent to it, \(MIDIGetNumberOfDestinations()) outputs are there") }
+            if source != 0, !receives { log.notice("\(self.selectedName) takes no notes: nothing can be sent to it, \(MIDIGetNumberOfDestinations()) outputs are there") }
             isTold = false
             setLocalControl()
             kawai.relink(receives)
@@ -186,7 +222,7 @@ final class Midi: NSObject {
     /// Sends one message (status without channel, two data bytes), now or later: on the channel that the keyboard itself plays on, or on another one, counted from 0.
     func send(_ message: [UInt8], after seconds: Double = 0, channel other: UInt8? = nil) {
         guard destination != 0 else {
-            if !isTold { log.notice("nothing is sent: \(listening == 0 ? "no keyboard is connected" : "\(selectedName) takes no notes")") }
+            if !isTold { log.notice("nothing is sent: \(self.listening == 0 ? "no keyboard is connected" : "\(self.selectedName) takes no notes")") }
             return isTold = true
         }
         send([message.reduce(UInt32(0x20)) { $0 << 8 | UInt32($1) } | UInt32(other ?? channel) << 16], after: seconds)
@@ -239,7 +275,7 @@ final class Midi: NSObject {
     private func updateBluetoothLink() {
         guard central?.state == .poweredOn, let id = selectedID, let uuid = UUID(uuidString: id) else { return }
         if nearby[id] == nil { nearby[id] = central.retrievePeripherals(withIdentifiers: [uuid]).first }
-        guard let peripheral = nearby[id] else { return log.notice("no link asked: the iPad does not know \(selectedName) \(id) any more, it has to be found") }
+        guard let peripheral = nearby[id] else { return log.notice("no link asked: the iPad does not know \(self.selectedName) \(id) any more, it has to be found") }
         if listening != 0 {
             if peripheral.state == .connected || peripheral.state == .connecting {
                 central.cancelPeripheralConnection(peripheral)

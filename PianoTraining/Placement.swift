@@ -58,8 +58,13 @@ extension Course {
     /// The kinds of the path in the order in which they come in, with their items, the easy ones first.
     private var kinds: [(name: String, items: [String])] {
         var order: [String] = [], all: [String: [String]] = [:]
-        for item in path {
+        // A whole tune takes too long for a check-up: it comes when its phrases, or its parts, go well.
+        for item in path where !(hasWholes && Quiz.isWhole(item)) && (subject != .leads || Leads.split(item)?.way.isWhole != true) {
             let own = kind(of: item)
+            // A song is played, not taken as learned with another one.
+            if subject == .solo, SoloWay(rawValue: own)?.isOnSongs == true { continue }
+            // Which of two is wrong is asked with the place of it, and one's own playing is not there to order.
+            if subject == .mistakes, ["which", "own"].contains(own) { continue }
             if all[own] == nil { order.append(own) }
             all[own, default: []].append(item)
         }
@@ -79,8 +84,8 @@ extension Course {
 
     private var most: Int { subject.isPlayed ? settings.placeExercises : settings.placeQuestions }
     /// So many harder questions have to be right before a whole kind is taken as learned: one alone may be luck, or the one that is known.
-    /// An exercise is no luck, and notes are counted together.
-    private func sure(_ item: String) -> Int { subject.isPlayed || isNote(item) ? 1 : 2 }
+    /// An exercise is no luck, nor are version, place and kind of a mistake, and notes are counted together.
+    private func sure(_ item: String) -> Int { subject.isPlayed || isNote(item) || subject == .mistakes ? 1 : 2 }
     /// A single note, or some in a row.
     private func isNote(_ item: String) -> Bool { subject == .notes && Quiz.kind(item) == nil }
 
@@ -382,6 +387,7 @@ extension Course {
                 unasked.append(kind.items[Self.easy(kind.items) - 1])
             }
         }
+        if subject == .mistakes { passed.formUnion(path.filter { $0.hasPrefix("which:") && passed.contains($0.replacing("which:", with: "place:")) }) }
         passed.subtract(own.missed)
         settled(path.filter(passed.contains), first: unasked, isWhole: isWhole || own.isOver || own.questions >= most)
         log.notice("check-up of \(self.subject.rawValue, privacy: .public) over after \(own.questions): \(passed.count) of \(self.path.count), not known \(own.unknown.joined(separator: " "), privacy: .public)")

@@ -1,5 +1,5 @@
 // Rhythm's exercises: every bar is full, all can be engraved, and played exactly each one is right.
-//   swiftc -swift-version 5 -o check-rhythm check-rhythm.swift(as main.swift) ../PianoTraining/{Rhythm,RhythmWriter,Course,SkillMap,Placement,Pieces,SheetEdit,SheetRepair,Sheet,SheetNotation,TechniqueNotation,Engraver,Passage,Swing,Expression,Library,Fit,Statistics,NoteLog,Music,Evenness,Push,Kept,Day,Shade,Bank,ChordTypes,ChordOrder,Technique,Leaps,FirstSteps,TechniqueForms,Harmony,OwnChords,Accompaniment,Voicing,Quiz,Theory,TheoryOrder,KeyOrder,Examples,Harmonising,Solo,Lead}.swift; beside it a folder `data`, see Engraver.swift.
+//   swiftc -swift-version 5 -o check-rhythm check-rhythm.swift(as main.swift) ../PianoTraining/{Rhythm,RhythmPieces,RhythmOrder,RhythmWriter,Course,SkillMap,Placement,Pieces,SheetEdit,SheetRepair,Sheet,SheetSigns,Signs,SheetPlayed,SheetNotation,TechniqueNotation,Engraver,Passage,Swing,Expression,Library,Fit,Statistics,NoteLog,Music,EarRows,Evenness,Push,Kept,Day,Shade,Bank,ChordTypes,ChordOrder,Technique,Leaps,FirstSteps,TechniqueForms,Harmony,OwnChords,Accompaniment,Voicing,Quiz,Finding,Slips,OwnPlaying,OwnVerdict,Theory,TheoryOrder,KeyOrder,Examples,Harmonising,Solo,SoloSong,Ideas,SameTune,Song,Lead,Transposing,Scale,Learning,Together,SongOrder,Sparing}.swift; beside it a folder `data`, see Engraver.swift.
 import Foundation
 import os
 
@@ -34,10 +34,10 @@ func expect(_ name: String, _ ok: Bool) { print(ok ? "ok  " : "BAD ", name); if 
             if sheet.bars[bar].voices.allSatisfy({ $0.events.allSatisfy { $0.pitches.isEmpty } }) { empty += 1 }
         }
         do {
-            let began = Date(), piece = try sheet.engraved(engraver, flows: true).piece
+            let began = Date(), (_, piece) = try exercise.engraved(engraver)
             slowest = max(slowest, Date().timeIntervalSince(began))
             let ticks = sheet.bars.indices.reduce(0) { $0 + sheet.ticks(of: $1) }
-            if piece.ticks != ticks { failed["\(name): \(piece.ticks) of \(ticks) ticks", default: 0] += 1 }
+            if exercise.piece == nil, piece.ticks != ticks { failed["\(name): \(piece.ticks) of \(ticks) ticks", default: 0] += 1 }
             guard play else { return }
             // Exactly in time, then every note 40 ms late with a second one of the other hand.
             for (late, right) in [(0.0, 1.0), (0.015, 1.0)] {
@@ -49,7 +49,9 @@ func expect(_ name: String, _ ok: Bool) { print(ok ? "ok  " : "BAD ", name); if 
                 for moment in Dictionary(grouping: notes, by: \.start).sorted(by: { $0.key < $1.key }) {
                     let time = 10 + passage.sounds(moment.key) * passage.pace + late
                     passage.advance(to: time)
-                    for note in moment.value {
+                    // In a real piece both hands may have the same key.
+                    var struck: Set<Int> = []
+                    for note in moment.value where exercise.piece == nil || struck.insert(note.key).inserted {
                         let key = passage.own(exercise.on == .tap ? note.staff == 0 ? 77 : 41 : note.key, at: time)
                         if let match = passage.match(key, at: time) { passage.press(match.due, late: match.late) } else { passage.pressWrong(key, at: time) }
                     }
@@ -62,8 +64,8 @@ func expect(_ name: String, _ ok: Bool) { print(ok ? "ok  " : "BAD ", name); if 
     }
     for skill in Skill.all {
         for hands in Rhythm.Hands.allCases {
-            for round in 0..<6 {
-                let others = round % 2 == 0 ? [] : Skill.all.filter { $0.level <= skill.level }, on = Rhythm.On.allCases[round % 4]
+            for round in 0..<10 {
+                let others = round % 2 == 0 ? [] : Skill.all.filter { $0.level <= skill.level }, on = Rhythm.On.allCases[round % 5]
                 let exercise = Rhythm.exercise(skill, with: others, in: skill.metres, bars: round == 5 ? 7 : 4, hands, on: on, key: keys.randomElement()!, tempo: 60)
                 check(exercise, skill.id, play: true)
                 let own = Set(skill.figures.flatMap(\.signs).map(\.length)), has = exercise.sheet.bars.contains { $0.voices.contains { $0.events.contains { own.contains($0.length) } } }
@@ -132,6 +134,55 @@ func expect(_ name: String, _ ok: Bool) { print(ok ? "ok  " : "BAD ", name); if 
     expect("against each other: \(made) made, \(failed)", failed.isEmpty)
     print("    slowest to engrave: \(Int(slowest * 1000)) ms")
 
+    // MARK: Real pieces
+    (failed, made) = ([:], 0)
+    var levels: [Double: [Double]] = [:], few: [String] = [], lacking: [String] = [], slow = 0
+    for thing in rhythmsInPieces.sorted() {
+        let all = RhythmBook.shared.all(thing)
+        if all.count < 3 { few.append("\(thing): \(all.count)") }
+        for level in [1.0, 3, 5, 8] {
+            for _ in 0..<3 {
+                guard let own = Rhythm.exercise("\(thing):4", level: level, tempo: 42) else { lacking.append(thing); continue }
+                check(own, "\(thing) in \(own.piece!.id)", play: true)
+                if all.count >= 12 { levels[level, default: []].append(own.level) }
+                if own.level > level, all.filter({ $0.level <= level }).count >= 12 { lacking.append("\(thing): \(own.level) for \(level)") }
+                if Double(own.sheet.tempo) / own.share < 19.5 { slow += 1 }
+                // The tempo changes as the name says, for four beats or more each time, and the bars have beats of their own.
+                let names = own.words.map(\.name), wanted = ["slower": [["rit."]], "faster": [["accel."]], "atempo": [["rit.", "a tempo"]], "waves": [["accel.", "rit."]]], ticks = try! Library.shared.piece(own.piece!.extract, in: own.piece!.key).ticks
+                if let kind = wanted[thing] ?? (thing == "alone" ? Array(wanted.values.joined()) : nil) {
+                    if !kind.contains(names) || own.bends.isEmpty || own.bends.contains(where: { $0.end - $0.start < 1920 || $0.end > ticks || $0.start < 0 }) || own.bends.contains(where: { bend in (bend.to < bend.from) != own.words.contains { $0.tick == bend.start && $0.name == "rit." } }) { lacking.append("\(thing) in \(own.piece!.id): \(names) \(own.bends)") }
+                } else if !names.isEmpty { lacking.append("\(thing): \(names)") }
+                if (thing == "changing") != Library.shared.extracts[own.piece!.extract].changes { lacking.append("\(thing) in \(own.piece!.id), metres") }
+                // So many notes of one hand against so many of the other between two that begin together.
+                if let ratio = Ratio(thing), let piece = try? Library.shared.piece(own.piece!.extract, in: own.piece!.key) {
+                    let struck = (0...1).map { staff in Set(piece.notes.filter { $0.staff == staff && $0.key > 0 && $0.end > $0.start }.map(\.start)) }, both = struck[0].intersection(struck[1]).sorted() + [piece.ticks]
+                    if !zip(both, both.dropFirst()).contains(where: { from, to in (0...1).map { staff in struck[staff].filter { $0 >= from && $0 < to }.count } == [ratio.right, ratio.left] }) { lacking.append("\(thing) not in \(own.piece!.id)") }
+                }
+            }
+        }
+    }
+    let means = levels.mapValues { $0.reduce(0, +) / Double($0.count) }.sorted { $0.key < $1.key }.map { ($0.key, ($0.value * 10).rounded() / 10) }
+    expect("in real pieces: \(made) of \(rhythmsInPieces.count) rhythms, too few \(few), lacking \(lacking.prefix(5)); levels \(means); slower than 20 beats a minute: \(slow)", few.isEmpty && lacking.isEmpty && zip(means, means.dropFirst()).allSatisfy { $0.1 < $1.1 } && slow == 0)
+    expect("and played exactly each is right: \(failed.count) not, \(failed.sorted { $0.value > $1.value }.prefix(6))", failed.isEmpty)
+    // MARK: Changing metres
+    let changing = Library.shared.extracts.indices.filter { Library.shared.extracts[$0].changes }, read = Set(Library.shared.styles.values.joined())
+    var odd: [String] = []
+    for index in changing {
+        guard let piece = try? Library.shared.piece(index, in: MusicKey(rawValue: 7)) else { odd.append("\(Library.shared.id(index)) not drawn"); continue }
+        if piece.counted.count != Library.shared.extracts[index].bars || Set(piece.counted.map(\.metre)).count < 2 || zip(piece.counted, zip(piece.begins, piece.begins.dropFirst())).dropFirst().contains(where: { $0.metre.ticks < $1.1 - $1.0 }) { odd.append("\(Library.shared.id(index)): \(piece.begins) \(piece.counted.map(\.metre.name))") }
+    }
+    expect("\(changing.count) extracts change their metre, each with its bars \(odd.prefix(4)); Sight reading, which counts one metre, has none of them", odd.isEmpty && read.isDisjoint(with: changing) && (changing.isEmpty || rhythmsInPieces.contains("changing")))
+    let twos = RhythmBook.shared.all("uneven").filter { Library.shared.extracts[$0.extract].metre == "9/8" }
+    let beats = twos.map { row -> Set<Int> in
+        var own = Rhythm.exercise("uneven:4", level: 1, tempo: 60)!
+        own.piece = (row.extract, row.id, row.key, row.pulse > 0)
+        return (try? own.engraved(engraver)).map { own, piece -> Set<Int> in let all = Beats(piece); return Set((0..<9).map { all[$0].length } + [Int(own.metre.quarters * 480)]) } ?? []
+    }
+    expect("9/8 as 2+2+2+3 is counted in eighths: \(twos.map(\.id)) \(beats.filter { $0 != [240] })", !twos.isEmpty && beats.allSatisfy { $0 == [240] })
+
+    let broken = Rhythm.exercise(Ratio(right: 3, left: 2), bars: 1, alone: nil, on: .broken, key: keys[7], tempo: 60), hands = broken.sheet.bars[0].voices[0...1].map { $0.events.map { "CDEFGAB".map(String.init)[$0.pitches[0].step % 7] }.joined() }
+    expect("3 against 2 on broken chords: \(hands)", hands == ["CEGCEG", "CECE"] && broken.item == "3v2:1")
+
     // MARK: All keys
     var tones: Set<Int> = [], outside = 0
     for key in keys {
@@ -167,6 +218,12 @@ func expect(_ name: String, _ ok: Bool) { print(ok ? "ok  " : "BAD ", name); if 
     // MARK: The path
     let items = Rhythm().items
     print("    \(items.count) items: " + items.prefix(24).compactMap(Rhythm.name).joined(separator: ", "))
+    let uses = items.map { Rhythm.uses[String($0.prefix { $0 != ":" })] ?? 0 }
+    expect("what music has most often comes first", zip(uses, uses.dropFirst()).allSatisfy { $0 >= $1 } && items.prefix(4) == ["quarters:1", "quarters:2", "quarters:5", "quarters:4"])
+    let without = Skill.all.map(\.id).filter { !rhythmsInPieces.contains($0) }
+    expect("every rhythm has a step on simple notes; without real pieces: \(without)", Skill.all.allSatisfy { items.contains("\($0.id):5") } && Ratio.ready.allSatisfy { items.contains("\($0.id):1") })
+    expect("simple notes are one note, five fingers, broken chords and a scale", Set(Rhythm.simple(false)) == Set(Rhythm.On.allCases).subtracting([.tap]) && Rhythm.simple(true).first == .broken && Set(Rhythm.simple(true)) == Set(Rhythm.simple(false)))
+    expect("every rhythm ends in real pieces where there are some", rhythmsInPieces.allSatisfy { items.contains("\($0):4") && !items.contains("\($0):3") })
     expect("every item has a name and a tempo", items.allSatisfy { Rhythm.name($0) != nil && Rhythm.pace($0) > 0.1 && Rhythm.pace($0) <= 1 } && Set(items).count == items.count)
     print("    beginning tempo: " + ["eighths:1", "sixteenths:1", "sixteenths:3", "sevens:1", "compound16:1", "3v2:0", "4v3:0", "5v4:0", "9v8:0"].map { "\($0) \(Int(60 * Rhythm.pace($0)))" }.joined(separator: ", "))
 }

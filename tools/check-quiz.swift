@@ -1,5 +1,5 @@
 // Playing by ear and Theory: every item in every key can be asked, what sounds is what is asked, and the answers are judged as a player means them.
-//   swiftc -swift-version 5 -o check-quiz check-quiz.swift(as main.swift) ../PianoTraining/{Quiz,Theory,TheoryOrder,KeyOrder,Examples,Harmonising,Solo,Rhythm,RhythmWriter,Course,SkillMap,Placement,Pieces,SheetEdit,SheetRepair,Sheet,SheetNotation,TechniqueForms,TechniqueNotation,Engraver,Passage,Swing,Expression,Library,Fit,Statistics,NoteLog,Music,Evenness,Push,Kept,Day,Shade,Bank,ChordTypes,ChordOrder,Technique,Harmony,OwnChords,Accompaniment,Voicing,Lead,Leaps,FirstSteps,Explained,Guide}.swift; check-quiz FOLDER_FOR_FILES [LIST: print the explanations]
+//   swiftc -swift-version 5 -o check-quiz check-quiz.swift(as main.swift) ../PianoTraining/{Quiz,Finding,Slips,OwnPlaying,OwnVerdict,Theory,TheoryOrder,KeyOrder,Examples,Harmonising,Solo,SoloSong,Ideas,SameTune,Song,Rhythm,RhythmPieces,RhythmOrder,RhythmWriter,Course,SkillMap,Placement,Pieces,SheetEdit,SheetRepair,Sheet,SheetSigns,Signs,SheetPlayed,SheetNotation,TechniqueForms,TechniqueNotation,Engraver,Passage,Swing,Expression,Library,Fit,Statistics,NoteLog,Music,EarRows,Evenness,Push,Kept,Day,Shade,Bank,ChordTypes,ChordOrder,Technique,Harmony,OwnChords,Accompaniment,Voicing,Lead,Transposing,Leaps,FirstSteps,Explained,Guide,Scale,Learning,Together,SongOrder,WorkTime,Ticks,Sparing}.swift; check-quiz FOLDER_FOR_FILES [LIST: print the explanations]
 import Foundation
 import os
 import SwiftUI
@@ -356,6 +356,25 @@ func corrected(_ heard: Question, at place: Int, holds: Bool) -> Bool? {
         let own = Phrase.all(level, minor: false), sizes = own.map(\.notes.count)
         print("     level \(level): \(sizes.min()!) to \(sizes.max()!) notes, as \(own[own.count / 2].title) \(own[own.count / 2].notes.map(\.semitones))")
     }
+    // A phrase of a swung tune: its off-beats come late, and nothing else moves; the others sound as they are written.
+    var late = 0, onTime: [String] = [], moved: [String] = [], swung = 0
+    for level in 1...Phrase.levels {
+        for (number, own) in Phrase.all(level, minor: false).enumerated() {
+            guard let asked = Question("melody:\(level)", in: c, tempo: 90, given: true, phrase: number) else { continue }
+            let begin = own.notes[0].start - (own.swing?.from ?? 0), pair = own.swing.map { 3840 / $0.unit } ?? 0
+            if own.swing != nil { swung += 1 }
+            // One that begins on an off-beat counts its time from there.
+            let isOff = pair > 0 && begin % pair != 0
+            for (note, sound) in zip(own.notes, asked.sounds) {
+                let into = pair > 0 ? (note.start - (own.swing?.from ?? 0)) % pair : 0, far = sound.on - Double(note.start) / 480 * 60 / 90
+                if pair > 0, 2 * into == pair, !isOff {
+                    let isEven = own.notes.contains { other in [other.start, other.start + other.length].contains { ($0 - note.start + into) / pair == 0 && $0 >= note.start - into && ($0 - note.start + into) % (pair / 2) != 0 } }
+                    if far > 0.05 { late += 1 } else if !isEven { onTime.append("\(own.title) \(note.start)") }
+                } else if !isOff, into == 0, abs(far) > 0.001 { moved.append("\(own.title) \(note.start)") }
+            }
+        }
+    }
+    expect("phrases of swung tunes are swung", late > 0 && onTime.isEmpty && moved.isEmpty, "\(swung) phrases, \(late) off-beats late, even \(onTime.count) \(onTime.prefix(3)), moved \(moved.count) \(moved.prefix(3))")
     // The key is the tune's: a phrase of its beginning in C and in E♭ is the same three half steps higher.
     let one = Question("melody:5", in: c, tempo: 90, given: true, phrase: 3)!, other = Question("melody:5", in: MusicKey(rawValue: 4), tempo: 90, given: true, phrase: 3)!
     expect("a melody moves with the key", Set(zip(one.notes, other.notes).map { ($1 - $0 + 120) % 12 }) == [3] && Set(zip(one.notes, other.notes).map { $1 - $0 }).count == 1)
