@@ -573,6 +573,8 @@ final class Course {
                 adopt(settings)
             }
         }
+        // The steps with chords of one's own are there once some were found.
+        if subject == .transposing { adopt(settings) }
         // Left before it counted, a new one comes again at once.
         if [.rhythm, .harmony].contains(subject), let own = last, isUnplayed(unit(own)) { last = nil }
         if isUntouched || isOutdated || lacksSpeeds || lacksLeaps, awaitsPlacement, placement == nil {
@@ -1409,6 +1411,7 @@ extension Course {
 
     /// Of Lead sheets and Transposition: how hard the music is, 1 to 10. It goes up and down with what is right, as the tempo does.
     var tuneLevel: Double { saved.levels?["~tune"] ?? 1 }
+    var hasTuneLevel: Bool { saved.levels?["~tune"] != nil }
     /// Where the left hand is free it begins anew with the easiest tunes, and a whole tune in a new key is easier than its parts would be.
     func tuneLevel(for item: String) -> Double {
         guard let way = Leads.split(item)?.way, way.group == .yours else { return tuneLevel }
