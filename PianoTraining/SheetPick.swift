@@ -231,6 +231,7 @@ extension Sheet {
             let alter = Music.marks[id]!
             return !own.isEmpty && own.allSatisfy { note in event(note.spot)!.pitches.enumerated().allSatisfy { note.pitches?.contains($0) == false || $1.alter == alter } }
         case "tie": return !own.isEmpty && own.allSatisfy { note in event(note.spot)!.pitches.enumerated().contains { note.pitches?.contains($0) != false && $1.isTied } }
+        case "wavy-line": return !own.isEmpty && stretches(choice).allSatisfy { stretch in stretch.spots.first.flatMap { event($0) }?.marks.contains("wavy-line") == true }
         case "slur": return stretches(choice).allSatisfy { stretch in stretch.spots.first.flatMap { event($0) }?.slurBegins ?? 0 > 0 } && !own.isEmpty
         case "grace-short": return !events.isEmpty && events.allSatisfy { $0.isGrace && $0.marks.contains("slash") }
         case "grace-long": return !events.isEmpty && events.allSatisfy { $0.isGrace && $0.marks.contains("long") }
@@ -263,6 +264,7 @@ extension Sheet {
             return (choice, more == 0 ? nil : "Also \(counted(more, "note")) later in the bar, as the sign holds to its end.")
         case "tie": try tie(choice, !isOn)
         case "slur": try slur(choice, !isOn)
+        case "wavy-line": try trill(choice, !isOn)
         case "grace-short", "grace-long": return try grace(id == "grace-short" ? "slash" : "long", on: choice, isOn: isOn)
         case _ where id.hasPrefix("finger-"): changeNotes(choice) { $1.finger = isOn ? nil : String(id.last!) }
         case _ where NoteSign.octaves[id] != nil:
@@ -409,6 +411,21 @@ extension Sheet {
         if !found { throw Pick.Refusal("A slur needs a note after this one.") }
     }
 
+    /// A trill whose line goes from the first note of each voice to its last.
+    private mutating func trill(_ choice: Pick, _ isOn: Bool) throws {
+        var found = false
+        for own in stretches(choice) {
+            for (_, spots) in Dictionary(grouping: own.spots.filter { event($0).map { !$0.isGrace && !$0.pitches.isEmpty } ?? false }, by: \.voice).sorted(by: { $0.key < $1.key }) {
+                let order = spots.sorted { ($0.bar, $0.event) < ($1.bar, $1.event) }
+                guard let from = order.first, let to = order.last else { continue }
+                found = true
+                change(from) { $0.marks = isOn ? $0.marks.subtracting(Self.turning).union(["trill-mark", "wavy-line"]) : $0.marks.subtracting(["trill-mark", "wavy-line"]) }
+                change(to) { if isOn { $0.marks.insert("wavy-line-end") } else { $0.marks.remove("wavy-line-end") } }
+            }
+        }
+        if !found { throw Pick.Refusal("Choose a note: a rest has no trill.") }
+    }
+
     // MARK: Octave lines
 
     /// How many octaves higher than it stands a note sounds.
@@ -521,6 +538,7 @@ extension Sheet {
     /// Marks of which a note has one at a time.
     private static func rivals(_ id: String) -> Set<String> {
         if turning.contains(id) { return turning }
+        if let place = ["above ", "below "].first(where: id.hasPrefix) { return Set(["sharp", "natural", "flat", "double-sharp", "flat-flat"].map { place + $0 }) }
         if id.hasSuffix("arpeggiate") || id == "arpeggiate-down" { return ["arpeggiate", "arpeggiate-down", "non-arpeggiate"] }
         if id.hasPrefix("tremolo") { return Set((1...4).flatMap { ["tremolo-\($0)", "tremolo-to-\($0)"] }) }
         return ["staccato", "staccatissimo", "detached-legato"].contains(id) ? ["staccato", "staccatissimo", "detached-legato", "spiccato"] : ["accent", "strong-accent"].contains(id) ? ["accent", "strong-accent"] : [id]
@@ -557,6 +575,8 @@ extension Sheet {
     /// Those that can have the sign: chords for a rolled one, the first of two for what goes to the next note.
     private func fitting(_ id: String, _ spots: [Spot]) -> [Spot] {
         if id.hasSuffix("arpeggiate") || id == "arpeggiate-down" { return spots.filter { event($0)!.pitches.count > 1 } }
+        // The neighbour of an ornament has it.
+        if id.contains(" ") { return spots.filter { !event($0)!.marks.isDisjoint(with: Self.turning) } }
         if id.hasPrefix("tremolo-to") {
             let all = spots.filter { spot in event(after: spot).map { $0.bar == spot.bar && event($0)!.length == event(spot)!.length && !event($0)!.pitches.isEmpty && !event($0)!.isGrace && event(spot)!.length.type > 1 && !event(spot)!.length.isTuplet } ?? false }.sorted { ($0.bar, $0.voice, $0.event) < ($1.bar, $1.voice, $1.event) }
             return all.reduce(into: []) { out, spot in if out.last.map({ $0.bar != spot.bar || $0.voice != spot.voice || $0.event + 1 != spot.event }) ?? true { out.append(spot) } }
@@ -572,11 +592,11 @@ extension Sheet {
     private mutating func each(_ id: String, _ spots: [Spot]) throws -> String? {
         let fitting = fitting(id, spots)
         if fitting.isEmpty {
-            throw Pick.Refusal(id == "non-arpeggiate" ? "Choose a chord." : id.hasPrefix("arpeggiate") ? "A rolled chord needs two notes or more: choose all of its notes." : id == "glissando" ? "A glissando needs a note after it that is more than one step away."
+            throw Pick.Refusal(id.contains(" ") ? "This sign belongs to a trill, a mordent or a turn: put that in first." : id == "non-arpeggiate" ? "Choose a chord." : id.hasPrefix("arpeggiate") ? "A rolled chord needs two notes or more: choose all of its notes." : id == "glissando" ? "A glissando needs a note after it that is more than one step away."
                                  : "This tremolo needs two neighbours of the same length, shorter than a whole note, in one bar.")
         }
         for spot in fitting { change(spot) { $0.marks = $0.marks.subtracting(Self.rivals(id)).union([id]) } }
-        return fitting.count == spots.count || id.hasPrefix("tremolo-to") || id == "glissando" ? nil : "\(counted(spots.count - fitting.count, "single note")) left as \(spots.count - fitting.count == 1 ? "it was" : "they were")."
+        return fitting.count == spots.count || id.hasPrefix("tremolo-to") || id == "glissando" || id.contains(" ") ? nil : "\(counted(spots.count - fitting.count, "single note")) left as \(spots.count - fitting.count == 1 ? "it was" : "they were")."
     }
 
     /// The one note that lasts so long, plain or in the tuplet of `own`.

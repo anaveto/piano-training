@@ -2832,7 +2832,9 @@ final class UITests: XCTestCase {
         try XCTSkipUnless(app.buttons["Photo or screenshot"].waitForExistence(timeout: 5), "this copy of the app has no reader")
         app.buttons["From Files"].tap()
         let file = app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH 'Two pages'")).firstMatch
-        if !file.waitForExistence(timeout: 10) { print("FILES \(app.debugDescription)") }
+        let here = app.cells["DOC.sidebar.item.On My iPad"]
+        if here.waitForExistence(timeout: 20) { here.tap() }
+        XCTAssertTrue(file.waitForExistence(timeout: 20), "the file in Files")
         file.tap()
         graded()
     }

@@ -64,6 +64,9 @@ struct SheetEditor: View {
     @State private var said: String?
     /// So many of the chosen notes have got their finger.
     @State private var fingered = 0
+    /// The note that got its finger last, and the one to which the next finger goes as well.
+    @State private var lately: Spot?
+    @State private var joined: Spot?
     @State private var entry: Entry?
     @State private var keys = Keys.change
     /// What is written next.
@@ -289,15 +292,27 @@ struct SheetEditor: View {
 
     /// A finger for the chosen note, and on to the next one; of several chosen notes one after the other.
     private func put(finger: Int) {
+        if let spot = joined {
+            joined = nil
+            guard finger > 0 else { return }
+            return edit { $0.changeNotes(Pick([spot])) { $1.finger = ($1.finger.map { $0 + "-" } ?? "") + "\(finger)" } }
+        }
         let all = sheet.chosen(target).flatMap { own in sheet.event(own.spot)!.pitches.indices.filter { own.pitches?.contains($0) ?? true }.map { Spot(bar: own.spot.bar, voice: own.spot.voice, event: own.spot.event, pitch: $0) } }
         guard !all.isEmpty else { return said = "Choose notes first." }
         let spot = all[min(fingered, all.count - 1)]
+        lately = finger == 0 ? nil : spot
         var new = sheet
         new.changeNotes(Pick([spot])) { $1.finger = finger == 0 || $1.finger == "\(finger)" && all.count == 1 ? nil : "\(finger)" }
         let done = fingered + 1
         if all.count == 1 {
             take(new, pick: finger == 0 || keys == .write ? nil : next(after: spot).map { Pick([$0]) }, saying: keys == .write ? nil : "Type the fingers one after the other.")
         } else { take(new, saying: done < all.count ? "Finger \(done + 1) of \(all.count)" : "All \(all.count) fingers are there."); fingered = done % all.count }
+    }
+
+    /// One finger after the other on the key that has got one: the next one goes there, too.
+    private func join() {
+        guard joined == nil, let lately, sheet.event(lately) != nil else { return joined = nil }
+        (joined, said) = (lately, "The next finger takes over the same key.")
     }
 
     /// The next note of a chord, or of the voice.
@@ -327,6 +342,7 @@ struct SheetEditor: View {
     private var typed: some View {
         Group {
             ForEach(0...5, id: \.self) { finger in Button("") { put(finger: finger) }.keyboardShortcut(KeyEquivalent(Character("\(finger)")), modifiers: []) }
+            Button("") { join() }.keyboardShortcut("-", modifiers: [])
             Button("") { move(1) }.keyboardShortcut(.upArrow, modifiers: [])
             Button("") { move(-1) }.keyboardShortcut(.downArrow, modifiers: [])
             Button("") { go(1) }.keyboardShortcut(.rightArrow, modifiers: [])
@@ -506,7 +522,7 @@ struct SheetEditor: View {
                     .buttonStyle(.plain).accessibilityAddTraits(group == own ? .isSelected : [])
                 }
             }
-            if let group { LazyVGrid(columns: [GridItem(.adaptive(minimum: group == .order || group == .words || group == .bars ? 92 : 46), spacing: 6)], spacing: 6) { buttons(group) }.id(group).frame(minHeight: isAcross ? 44 : 94, alignment: .top) }
+            if let group { LazyVGrid(columns: [GridItem(.adaptive(minimum: group == .order || group == .words || group == .bars ? 82 : 46), spacing: 6)], spacing: 6) { buttons(group) }.id(group).frame(minHeight: isAcross ? 44 : 94, alignment: .top) }
         }
         .font(.title3)
         .padding(.horizontal, 12).padding(.vertical, 8)
@@ -526,10 +542,11 @@ struct SheetEditor: View {
             signs(rest)
         case .fingers:
             ForEach(1...5, id: \.self) { finger in SignButton(NoteSign.named["finger-\(finger)"]!, isOn: !target.isEmpty && sheet.has("finger-\(finger)", target)) { put(finger: finger) } }
+            SignButton("Change of finger", text: "4 – 5", isOn: joined != nil) { join() }
             SignButton("No finger", text: "none") { put(finger: 0) }
         case .words:
             ForEach(rest, id: \.self) { id in SignButton(NoteSign.named[id]!.name, text: ["words": "Words …", "tempo": "Tempo …", "metronome": "♩ = …", "harmony": "Chord …", "rehearsal": "Letter …"][id]) { entry = Entry(id: id, text: written(id)) }.disabled(first == nil) }
-            ForEach(["cresc.", "dim.", "rit.", "a tempo", "legato", "dolce", "espressivo", "simile", "sempre"], id: \.self) { word in SignButton(word, text: word) { let on = target; edit { try $0.write("words", word, on: on) } }.disabled(first == nil) }
+            ForEach(["cresc.", "dim.", "rit.", "a tempo", "legato", "dolce", "simile", "m.d.", "m.g.", "una corda", "tre corde"], id: \.self) { word in SignButton(word, text: word) { let on = target; edit { try $0.write("words", word, on: on) } }.disabled(first == nil) }
         case .bars: bars
         default: signs(rest)
         }

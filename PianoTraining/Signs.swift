@@ -45,6 +45,13 @@ struct NoteSign: Identifiable, Hashable {
         .init(id: "non-arpeggiate", name: "Not rolled", group: .ornaments, text: "[ :", meaning: "All notes of the chord together, where others around it are rolled.", judged: .shown),
         .init(id: "tremolo-3", name: "Tremolo", group: .ornaments, glyphs: [0xE222], meaning: "The note or chord again and again, as fast as thirty-seconds.", judged: .beginning),
         .init(id: "tremolo-to-3", name: "Tremolo between two", group: .ornaments, text: "≡ 2", meaning: "Two notes or chords in quick turns, for as long as both last.", judged: .beginning),
+        .init(id: "wavy-line", name: "Long trill", group: .ornaments, glyphs: [0xE566, 0xE59D, 0xE59D], meaning: "A trill with a wavy line: it goes on over all the notes under the line.", judged: .beginning),
+        .init(id: "above sharp", name: "Sharp above the ornament", group: .ornaments, text: "♯ ↑", meaning: "The note above, which the ornament goes to, is a half step higher.", judged: .shown),
+        .init(id: "above natural", name: "Natural above the ornament", group: .ornaments, text: "♮ ↑", meaning: "The note above, which the ornament goes to, is neither sharp nor flat.", judged: .shown),
+        .init(id: "above flat", name: "Flat above the ornament", group: .ornaments, text: "♭ ↑", meaning: "The note above, which the ornament goes to, is a half step lower.", judged: .shown),
+        .init(id: "below sharp", name: "Sharp below the ornament", group: .ornaments, text: "♯ ↓", meaning: "The note below, which the ornament goes to, is a half step higher.", judged: .shown),
+        .init(id: "below natural", name: "Natural below the ornament", group: .ornaments, text: "♮ ↓", meaning: "The note below, which the ornament goes to, is neither sharp nor flat.", judged: .shown),
+        .init(id: "below flat", name: "Flat below the ornament", group: .ornaments, text: "♭ ↓", meaning: "The note below, which the ornament goes to, is a half step lower.", judged: .shown),
         .init(id: "glissando", name: "Glissando", group: .ornaments, text: "gliss.", meaning: "Slide over the keys from this note to the next one.", judged: .shown),
         // Octave lines.
         .init(id: "8va", name: "8va", group: .octaves, glyphs: [0xE511], meaning: "Everything under the line sounds an octave higher than it stands.", judged: .yes),
@@ -116,7 +123,7 @@ struct NoteSign: Identifiable, Hashable {
     static func group(_ group: Group) -> [NoteSign] { all.filter { $0.group == group } }
 
     /// The ones that go to a note or chord, as `Sheet.Event.marks` names them.
-    static let marks: Set<String> = Set(Sheet.articulations + Sheet.ornaments + ["arpeggiate", "arpeggiate-down", "non-arpeggiate", "fermata", "tremolo-3", "tremolo-to-3", "glissando"])
+    static let marks: Set<String> = Set(Sheet.articulations + Sheet.ornaments + ["above", "below"].flatMap { place in ["sharp", "natural", "flat"].map { place + " " + $0 } } + ["arpeggiate", "arpeggiate-down", "non-arpeggiate", "fermata", "tremolo-3", "tremolo-to-3", "glissando"])
     static let octaves = ["8va": 1, "8vb": -1, "15ma": 2, "15mb": -2, "loco": 0]
     static let levels = all.filter { $0.group == .loudness && $0.glyphs.count == 1 && !["crescendo", "diminuendo", "pedal"].contains($0.id) }.map(\.id)
 }

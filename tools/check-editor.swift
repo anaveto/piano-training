@@ -102,6 +102,7 @@ func drawn(_ sheet: Sheet, _ what: String, _ sign: NoteSign? = nil) {
         case "grace-short", "grace-long": own.piece.notes.contains { $0.touch == .grace }
         case "glissando": codes.contains(0xEAAF)
         case "delayed-turn": codes.contains(0xE567)
+        case "wavy-line": codes.contains(0xE566)
         case "detached-legato": !codes.isDisjoint(with: [0xE4B2, 0xE4B3]) || codes.isSuperset(of: [0xE4A4]) || codes.isSuperset(of: [0xE4A5])
         case "pp", "ppp", "mp", "mf", "ff", "fff", "fp", "sf", "sfz", "fz", "rfz", "sfp", "rf": !codes.isDisjoint(with: Set(0xE520...0xE54F))
         case _ where !sign.glyphs.isEmpty: !codes.isDisjoint(with: sign.glyphs.flatMap { [Int($0), Int($0) + 1] })
@@ -151,7 +152,7 @@ func buttons(_ sheet: Sheet, _ name: String) {
     choices += [("the first bar", Pick(bars: 0..<1)), ("the last bar", Pick(bars: last..<last + 1)), ("all bars", Pick(bars: 0..<last + 1)), ("the right hand", Pick(bars: 0..<last + 1, hand: 0)), ("the left hand", Pick(bars: 0..<last + 1, hand: 1))]
     let before = played(sheet)
     for (where_, choice) in choices where !choice.isEmpty {
-        for sign in NoteSign.all where ![.words].contains(sign.group) {
+        for sign in NoteSign.all where ![.words].contains(sign.group) && !sign.id.contains(" ") || sign.group == .order {
             let what = "\(name), \(sign.name) on \(where_)"
             var own = sheet
             do {
@@ -231,6 +232,18 @@ func ornaments() {
     one("C5:32 C5:32 C5:32 C5:32 C5:32 C5:32 C5:32 C5:32 E5:4 F5:2", "tremolo-3", 0, 8, "C5:4 E5:4 F5:2", ["tremolo-3"])
     one("C5:32 G5:32 C5:32 G5:32 C5:32 G5:32 C5:32 G5:32 E5:4 F5:2", "tremolo-to-3", 0, 8, "C5:8 G5:8 E5:4 F5:2", ["tremolo-to-3"])
     one("C5:16 D5:16 E5:16 F5:16 G5:4 F5:2", "glissando", 0, 5, "C5:4 G5:4 F5:2", ["glissando"])
+    // The neighbour of an ornament.
+    for (id, ornament, key) in [("above sharp", "trill-mark", 78), ("below sharp", "mordent", 75), ("above sharp", "turn", 78), ("below natural", "turn", 74)] {
+        var own = sheet(["E5:2 E5:2", "C5:1"], ["C3:1", "C3:1"]), spot = Pick([Spot(bar: 0, voice: 0, event: 0, pitch: nil)])
+        do {
+            check((try? own.put(id, on: spot)) == nil, "\(id) without an ornament")
+            spot = try own.put(ornament, on: spot).choice
+            _ = try own.put(id, on: spot)
+            check(own.has(id, spot) && own.sounding(tempo: 80).contains { $0.key == key }, "\(id) of a \(ornament): \(own.sounding(tempo: 80).map(\.key))")
+            drawn(own, "\(id) of a \(ornament)")
+            again(own, "\(id) of a \(ornament)")
+        } catch { check(false, "\(id) of a \(ornament): \(error)") }
+    }
     one("C5:4 E5:4 G5:4 C5:4", "trill-mark", 0, 4, "C5:4 E5:4 G5:4 C5:4", ["trill-mark"])
     one("D5:8 C5:8 E5:4 F5:2", "grace-short", 0, 1, "D5:g8 C5:4 E5:4 F5:2", ["slash"])
     one("D5:16 E5:16 C5:4 E5:4 F5:4 F5:8", "grace-short", 0, 2, "D5:g16 E5:g16 C5:4. E5:4 F5:4 F5:8", ["slash"])

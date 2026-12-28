@@ -1,7 +1,6 @@
 //! Reads a picture of sheet music with homr-rs, a port of homr (https://github.com/liebharc/homr), for a caller in C or Swift.
-mod second;
 use homr_rs::{
-    decoder::{Decoder, Step},
+    decoder::Decoder,
     encoder::{self, Encoder},
     musicxml::{generate_xml_with, XmlOptions},
     page::{analyse_page, PageMasks},
@@ -9,7 +8,7 @@ use homr_rs::{
     relations::RelationModels,
     score::{parse_staffs_with, symbol_center, PageMapping},
     segnet::Segnet,
-    staff_image::{prepare_staff, to_model_input, PreparedStaff},
+    staff_image::{prepare_staff, to_model_input},
     systems::repair_systems,
     tokens::{is_lower, Symbol, Vocab},
 };
@@ -41,8 +40,7 @@ impl Reader {
         })
     }
 
-    /// The page as MusicXML. Each note has comments: where it stands in the picture, how sure its reading is, from 0 to 1, and "apart" where two readings of
-    /// its bar differ.
+    /// The page as MusicXML. Each note has comments: where it stands in the picture, and how sure its reading is, from 0 to 1.
     /// `progress` gets the share that is done, and ends the reading with `false`.
     pub fn read(&self, picture: &Bgr, progress: &(dyn Fn(f64) -> bool + Sync)) -> Result<String, String> {
         let go = |share: f64| if progress(share) { Ok(()) } else { Err("stopped".to_string()) };
@@ -92,44 +90,24 @@ impl Reader {
         let (mut done, all) = (0, staffs.iter().map(|s| s.staffs.len()).sum::<usize>());
         let voices = parse_staffs_with(staffs, &mut |_, staff, grand, regions| {
             let prepared = prepare_staff(staff, &gray, regions)?;
-            let first = self.encoder.encode(&to_model_input(&prepared.canvas))?;
-            let one = self.symbols(&self.decoder.generate(&first)?, grand, &page, &prepared);
-            go(0.45 + 0.55 * (done as f64 + 0.4) / all as f64)?;
-            let closer = prepare_staff(staff, &gray, &second::closer(regions, staff, 3.0))?;
-            let contexts = [first, self.encoder.encode(&to_model_input(&closer.canvas))?];
-            let two = self.symbols(&self.decoder.generate(&contexts[1])?, grand, &page, &closer);
-            let both = self.symbols(&second::together(&self.decoder, &contexts)?, grand, &page, &prepared);
-            let apart = second::apart(&one, &two);
-            // The first of those with most bars that fill.
-            let mut symbols = [both, one, two].into_iter().rev().max_by_key(|s| second::filled(s)).unwrap();
-            let mut bar = 0;
-            for symbol in &mut symbols {
-                if apart(bar, is_lower(&symbol.position)) {
-                    symbol.extra.push("apart".into());
+            let steps = self.decoder.generate(&self.encoder.encode(&to_model_input(&prepared.canvas))?)?;
+            let mut symbols: Vec<Symbol> = vec![];
+            for step in &steps {
+                let Some(mut symbol) = step.symbol(&self.vocab) else { continue };
+                if !grand && is_lower(&symbol.position) {
+                    continue;
                 }
-                bar += (symbol.rhythm.contains("barline") || symbol.rhythm.contains("repeat")) as usize;
+                symbol.image_coordinates = symbol_center(&symbol).map(|c| page.apply(prepared.mapping.to_page(c)));
+                // The least sure of rhythm, pitch and sign.
+                let sure = (0..3).map(|i| share(&step.logits[i], step.tokens[i])).fold(1.0, f32::min);
+                symbol.extra = vec![format!("sure {sure:.3}")];
+                symbols.push(symbol);
             }
             done += 1;
             go(0.45 + 0.55 * done as f64 / all as f64)?;
             Ok(symbols)
         })?;
         generate_xml_with(&voices, "", XmlOptions { note_comments: Some(|symbol| symbol.extra.clone()) })
-    }
-
-    fn symbols(&self, steps: &[Step], grand: bool, page: &PageMapping, prepared: &PreparedStaff) -> Vec<Symbol> {
-        let mut symbols: Vec<Symbol> = vec![];
-        for step in steps {
-            let Some(mut symbol) = step.symbol(&self.vocab) else { continue };
-            if !grand && is_lower(&symbol.position) {
-                continue;
-            }
-            symbol.image_coordinates = symbol_center(&symbol).map(|c| page.apply(prepared.mapping.to_page(c)));
-            // The least sure of rhythm, pitch and sign.
-            let sure = (0..3).map(|i| share(&step.logits[i], step.tokens[i])).fold(1.0, f32::min);
-            symbol.extra = vec![format!("sure {sure:.3}")];
-            symbols.push(symbol);
-        }
-        symbols
     }
 }
 
