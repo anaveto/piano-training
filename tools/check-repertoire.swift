@@ -183,6 +183,18 @@ func check(_ right: Bool, _ what: String) {
         let picks = next.picks(.init(focus: [area]))
         check((1...4).contains(picks.count) && picks.allSatisfy { $0.work.strength(area) >= 25 }, "focus \(area.name): " + picks.map { "\(list.composer($0.work)): \($0.work.title), \($0.work.levels)" }.joined())
     }
+    // Swiped away, and brought back.
+    do {
+        let root = folder.appending(path: "swiped"), kept = Repertoire(root, list), one = next.picks()[0].id
+        func picks(_ mine: Repertoire) -> [String] { var now = next; (now.unwanted, now.seen) = (mine.unwanted, mine.seen); return now.picks().map(\.id) }
+        kept.refuse(one)
+        kept.readAtSight("chopin-op28-7")
+        check(Repertoire(root, list).unwanted == [one] && !picks(kept).contains(one), "swiped away: not suggested, and named")
+        kept.bringBack(one)
+        kept.bringBack("chopin-op28-7")
+        let later = Repertoire(root, list)
+        check(later.unwanted.isEmpty && later.seen.isEmpty && picks(later).contains(one), "brought back: suggested again, also after a new start")
+    }
     if let first = next.picks()[safe: 4]?.work.id {
         var after = next
         after.seen = [first]

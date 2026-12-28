@@ -331,7 +331,7 @@ final class Repertoire {
     static var shared = Repertoire()
 
     private(set) var all: [OwnPiece] = []
-    /// Never suggested again.
+    /// Not suggested until they are brought back.
     private(set) var unwanted: Set<String> = []
     /// Pieces that were read at sight: they are on no list, and another one comes.
     private(set) var seen: Set<String> = []
@@ -399,6 +399,8 @@ final class Repertoire {
     func remove(_ id: String) { log.notice("repertoire: \(id, privacy: .public) taken off the list"); all.removeAll { $0.id == id }; save() }
     func refuse(_ id: String) { log.notice("repertoire: \(id, privacy: .public) not wanted"); unwanted.insert(id); save() }
     func readAtSight(_ id: String) { seen.insert(id); save() }
+    /// Swiped away or read at sight: it may be suggested again.
+    func bringBack(_ id: String) { log.notice("repertoire: \(id, privacy: .public) brought back"); unwanted.remove(id); seen.remove(id); save() }
     func rate(_ id: String, _ rating: Rating?) { ratings[id] = rating; save() }
     /// For the suggestions and the colours.
     var liking: Liking { Liking(values: taste.values(Taste.learned(ratings, list)), hidden: taste.hidden, weight: taste.weight.points) }

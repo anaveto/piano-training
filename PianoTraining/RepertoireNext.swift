@@ -29,8 +29,8 @@ struct NextPieces {
     struct Weak { let area: Trained, share: Double?, text: String }
 
     let list: PieceList
-    /// The user's pieces, and those that are never to come.
-    let own: [OwnPiece], unwanted: Set<String>
+    /// The user's pieces, and those that were swiped away.
+    var own: [OwnPiece], unwanted: Set<String>
     /// Read at sight before.
     var seen: Set<String> = []
     var liking = Liking()

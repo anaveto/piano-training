@@ -136,8 +136,9 @@ struct RepertoireView: View {
             WorkOn(wish: $wish, kinds: list.kinds)
             if !Books.shared.all.isEmpty { Toggle("Only from my books", "Only pieces in the books under “My books” come. Off: any piece of the list.", isOn: Binding { wish.fromBooks ?? false } set: { wish.fromBooks = $0 }) }
             Chosen("Period", nil, ListedPiece.Era.allCases.map(\.rawValue), $wish.eras, none: "All") { ListedPiece.Era(rawValue: $0)!.name }
+            if !mine.unwanted.isEmpty || !mine.seen.isEmpty { NavigationLink { SwipedView(player: player, statistics: statistics, course: courses.passages) } label: { LabeledContent { Text("\(mine.unwanted.count + mine.seen.count)") } label: { Named(Words("Swiped away", "Also what you read at sight. Bring a piece back and it can be suggested again.")) } } }
             NavigationLink { TasteView() } label: { LabeledContent { Text(mine.taste.isOn ? mine.ratings.isEmpty ? "No ratings yet" : "\(mine.ratings.count) rated" : "Off") } label: { Named(Words("Your taste", "What you like and dislike, from your ratings or set by hand. Pieces that you would like come first; what needs work stays.")) } }
-        } header: { Text("Next pieces") } footer: { Text("Short pieces that train your weakest areas, easy enough to learn soon. Swipe a piece away and it does not come back.") }
+        } header: { Text("Next pieces") } footer: { Text("Short pieces that train your weakest areas, easy enough to learn soon. Swipe a piece away and it does not come until you bring it back.") }
     }
 
     /// `moves`: seen, as a row goes and the next one comes.
@@ -476,6 +477,7 @@ struct RepertoirePiece: View {
                 }
                 .pickerStyle(.menu)
                 .confirmationDialog("Remove “\(title)” from your list?", isPresented: $leaves, titleVisibility: .visible) { Button("Remove", role: .destructive) { mine.remove(id) } } message: { Text(own?.loss ?? "") }
+                if mine.unwanted.contains(id) { Said("Swiped away: it is not suggested.", "Bring back") { mine.bringBack(id) } }
                 if let own {
                     Button("Played today") { mine.played(id) }.disabled(own.played.contains { Calendar.current.isDate($0, inSameDayAs: .practice) })
                     if let last = own.played.max() { LabeledContent("Last played", value: last.formatted(date: .long, time: .omitted)) }
