@@ -18,8 +18,8 @@ struct RhythmExercise {
     var bends: [Bend] = [], words: [(tick: Int, name: String, part: Double?)] = []
     /// Beats a minute that make so many quarter notes.
     var share = 1.0
-    /// An extract of the library in place of the sheet, which has only its tempo. `byUnit`: what its metre counts is the beat, eighths in 9/8.
-    var piece: (extract: Int, id: String, key: MusicKey, byUnit: Bool)?
+    /// An extract of the library in place of the sheet, which has only its tempo. `single`: the only hand that has the rhythm there.
+    var piece: (extract: Int, id: String, key: MusicKey)?, single: Int?
     var swings: Bool { Rhythm.split(item)?.skill?.swings ?? false }
 }
 
@@ -206,7 +206,7 @@ extension Rhythm {
         // The hands never share a key.
         let base = staff == 0 ? 28 + letter + (on == .one && letter < 3 ? 7 : 0) : 21 + letter - (letter > 2 || on == .scale || on == .broken ? 7 : 0)
         let degree = switch on {
-        case .tap, .one: 0
+        case .tap, .one, .pieces: 0
         case .five: [0, 1, 2, 3, 4, 3, 2, 1][number % 8]
         // Up through the chord, as many notes as a round has; more of them up and down.
         case .broken: round <= 4 ? [0, 2, 4, 7][number % round] : [0, 2, 4, 7, 4, 2][number % 6]

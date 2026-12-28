@@ -35,7 +35,7 @@ enum OctaveLine {
 
 extension Sheet {
     /// The bars of each line are as many as fit, `most` at the most; a new key or metre begins a new line. A bar with more notes than
-    /// a line has room for goes over several. `tolerant`: so does one that cannot be drawn on one line, in place of an error.
+    /// a line has room for goes over several. `tolerant`: so does one that cannot be drawn on one line for another reason, in place of an error.
     /// `flows`: the metre may change within a line. `empty`: also the rests of a voice that has nothing else, beside another one. `stops`: bars that begin a line in any case.
     func engraved(_ engraver: Engraver, most: Int = 4, exercise: Int = 0, tolerant: Bool = false, flows: Bool = false, empty: Bool = false, stops: Set<Int> = []) throws -> Engraving {
         var sheet = self, reasons: [Int: String] = [:]
@@ -51,6 +51,15 @@ extension Sheet {
                 guard tolerant, reasons[error.bar] == nil else { throw error.reason }
                 (sheet.bars[error.bar].voices, reasons[error.bar]) = (Bar().voices, "\(error.reason)")
             }
+        }
+    }
+
+    /// An extract on one line, or on two where it is too wide, and more where one of its bars is.
+    static func engraved(_ music: Music, _ layout: Music.Layout = .two, _ engraver: Engraver, exercise: Int = 0, key: MusicKey) throws -> Piece {
+        do { return try engraver.engrave(try music.opened(layout), exercise: exercise, key: key) } catch is Engraver.Wide where layout == .two {
+            var sheet = try Sheet(music.root)
+            sheet.isMinor = key.isMinor
+            return try sheet.engraved(engraver, most: (sheet.bars.count + 1) / 2, exercise: exercise, flows: true).piece
         }
     }
 
@@ -168,7 +177,7 @@ extension Sheet {
         func alone(_ bar: Int, _ reason: Error?) throws {
             var reason = reason, own: [(Piece, [Engraving.Spot])]?
             for checks in tolerant ? [true, false] : [true] {
-                for count in tolerant ? [1, 2, 4].map({ $0 * crowds[bar] }) : [crowds[bar]] where own == nil && (reason == nil || !checks || count > 1) {
+                for count in [1, 2, 4].map({ $0 * crowds[bar] }) where own == nil && (reason == nil || !checks || count > 1) && (tolerant || reason == nil || reason is Engraver.Wide) {
                     do { own = try parts(bar, count, checks: checks) } catch { reason = reason ?? error }
                 }
                 if own != nil, !checks { unread[bar] = reason.map { "\($0)" } }
