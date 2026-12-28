@@ -8,7 +8,7 @@ let store = Performances(URL(fileURLWithPath: CommandLine.arguments[1])), file =
 struct Entry: Decodable { let id: String, offset: Int, length: Int }
 let length = Int(UInt32(littleEndian: file.withUnsafeBytes { $0.loadUnaligned(fromByteOffset: 4, as: UInt32.self) })), entries = Dictionary(uniqueKeysWithValues: try! JSONDecoder().decode([Entry].self, from: file[8..<8 + length]).map { ($0.id, $0) })
 
-/// The playing with these bars slower, louder or held longer; what comes after moves along.
+/// The playing with these bars slower, louder or shorter struck; what comes after moves along.
 func changed(_ take: Take, _ ground: Ground, _ bars: Range<Int>, _ side: Shaping.Side) -> [Stroke] {
     let from = take.laid.time(at: ground.begins[bars.lowerBound]), to = take.laid.time(at: ground.begins[bars.upperBound])
     func moved(_ time: Double) -> Double { time <= from ? time : time < to ? from + (time - from) * 1.35 : time + (to - from) * 0.35 }
@@ -18,7 +18,7 @@ func changed(_ take: Take, _ ground: Ground, _ bars: Range<Int>, _ side: Shaping
         switch side {
         case .tempo: (new.on, new.off) = (moved(stroke.on), moved(stroke.off))
         case .loudness: if isIn { new.velocity = min(127, stroke.velocity + 18) }
-        case .length: if isIn { new.off = stroke.on + (stroke.off - stroke.on) * 2.2 }
+        case .length: if isIn { new.off = stroke.on + (stroke.off - stroke.on) * 0.4 }
         case .tune: break
         }
         return new
@@ -60,9 +60,7 @@ for piece in chosen {
         let list = Difference.find(first.shape, second.shape, bars: ground.bars)
         pairs.append(list.count); for one in list { sides[one.side, default: 0] += 1 }
         for side in Shaping.Side.allCases {
-            var sums: [Int: (Double, Int)] = [:]
-            for beat in ground.bars.indices { if let x = first.shape.off(side, beat), let y = second.shape.off(side, beat) { let old = sums[ground.bars[beat]] ?? (0, 0); sums[ground.bars[beat]] = (old.0 + x - y, old.1 + 1) } }
-            let each = sums.values.map { $0.0 / Double($0.1) }.sorted(); if each.count > 3 { let middle = each[each.count / 2]; values[side, default: []] += each.map { abs($0 - middle) } }
+            let each = Difference.byBar(side, first.shape, second.shape, bars: ground.bars).values.sorted(); if each.count > 3 { let middle = each[each.count / 2]; values[side, default: []] += each.map { abs($0 - middle) } }
         }
     }
 }
