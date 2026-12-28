@@ -4543,11 +4543,14 @@ final class UITests: XCTestCase {
             app.buttons["Home screen and daily targets"].firstMatch.tap()
             XCTAssertTrue(app.switches["Rhythm"].waitForExistence(timeout: 5))
             // One minute is no step of the target: five are, and the days before are made by "STEP history".
-            stepper("10 minutes a day, Chord notation").buttons.element(boundBy: 0).tap()
             stepper("10 minutes a day, Sight reading").buttons.element(boundBy: 0).tap()
             XCTAssertTrue(stepper("5 minutes a day, Sight reading").waitForExistence(timeout: 3))
             stepper("5 minutes a day, Sight reading").buttons.element(boundBy: 0).tap()
             XCTAssertTrue(stepper("no target, Sight reading").waitForExistence(timeout: 3))
+            // Further down: its row is there once the page has been scrolled to it.
+            let target = stepper("10 minutes a day, Chord notation")
+            for _ in 0..<8 where !(target.exists && target.isHittable) { app.swipeUp(velocity: 400) }
+            target.buttons.element(boundBy: 0).tap()
             shot("targets")
             app.navigationBars["Home screen"].buttons.firstMatch.tap()
         }
