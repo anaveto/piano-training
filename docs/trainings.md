@@ -26,7 +26,7 @@ Sheet music with a metronome, in every key: extracts of at most four bars from r
 - **Four voices.** Hymns and chorales come on two staves, then on three and four, at last with alto and tenor clefs.
 - **Swing.** Music that is marked "swing" is judged as swung music. The page shows the mark.
 - **After each exercise** the app says what share was right and what cost most, such as wrong notes or notes let go too soon. It can also say how the dynamics, the melody above the rest and the pedal were, or count them.
-- **In a break** each exercise can be heard as it was played and as it is written. One button makes an exercise in every key of the bars that went wrong.
+- **In a break** each exercise can be heard as it was played and as it is written. "Once more" plays it again from its beginning, and "Next" goes on to another one; both are there in every training from sheet music and in Improvisation. One that was over counts only the first time. One button makes an exercise in every key of the bars that went wrong.
 - **Free tempo.** There is no beat, the music is harder and waits for the player. The bars that went wrong, or in which the music stood still, come once more. What goes wrong again becomes an exercise in Learn a piece.
 - **The level** of an extract also follows the player's own results: whether leaps, accidentals or other things are harder or easier for this player than for most.
 
@@ -69,6 +69,8 @@ The app plays something, and the player plays it back, in every key. The first n
 
 Single notes and the other questions take turns. With "Automatic" off, one of the two is chosen.
 
+Here and in the three other trainings with questions, "I don't know" shows the answer at any time and brings the next question. It counts as a miss.
+
 ### Playing by ear
 
 The app plays a phrase of a tune, and the player plays it back, in every key, in 12 levels.
@@ -107,7 +109,7 @@ Written questions, answered on the keys, in every key:
 - notes far above and below the staves, and the alto, tenor and soprano clefs;
 - tunes that need chords, where every chord that fits the notes is right.
 
-Passages of real pieces, in every key, ask for more: the chord that coloured notes make, the key, the ending of a phrase, what a note outside the chord does, and where the key goes. They need a music file; see [music-files.md](music-files.md).
+Passages of real pieces, in every key, ask for more: the chord that coloured notes make, the key, the ending of a phrase, what a note outside the chord does, and where the key goes. They need a music file; see [music-files.md](music-files.md). Where the answers stand on the page in words, a tap is enough: these questions run without a keyboard, and then only they come.
 
 The questions come in the order in which music needs them most often. The first time, a chord is played from its marked notes, which counts nowhere.
 

@@ -80,7 +80,7 @@ private struct SessionView: View {
             Spacer(minLength: 0)
             if let left = practice.left, !left.text.isEmpty { Text(left.text).monospacedDigit().lineLimit(1).fixedSize() }
             Group {
-                Button("Skip") { skip() }
+                Button(block.kind == .checkUp ? "Skip the check-up" : "Skip") { skip() }
                 Button(practice.more == 0 ? "More of this" : "+ \(Int(practice.more / 60)) min") { practice.addMore() }
                 Button("Not today") {
                     practice.leaveOut()

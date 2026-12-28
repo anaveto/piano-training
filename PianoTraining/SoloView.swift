@@ -81,6 +81,7 @@ struct SoloPage: View {
 /// The chords, the one that sounds marked, and a keyboard with the notes that fit.
 struct SoloStage: View {
     @Environment(\.sign) private var sign
+    @Environment(\.goOn) private var goOn
     let trainer: Soloist
     let settings: Settings
     @State private var plate: Plate?
@@ -112,6 +113,12 @@ struct SoloStage: View {
                 Text(text).font(.title2.bold()).foregroundStyle(isOn && beat >= 0 && !exercise.isUsers(beat) ? Color.reading : .primary).multilineTextAlignment(.center).lineLimit(text.contains("\n") ? 2 : 1).minimumScaleFactor(0.5)
                     // It says nothing while the work waits. At the lower end the sign would take its height from the keys.
                     .frame(maxWidth: .infinity).overlay { if !panel { sign?.fixedSize(horizontal: false, vertical: true) } }.overlay(alignment: .leading) { CountBadge(left: trainer.left) }.padding(.top, 8)
+                if trainer.phase == .ready {
+                    HStack(spacing: 24) {
+                        if let own = trainer.repeated { Button("Once more in \(own.key.name)", systemImage: "arrow.counterclockwise") { trainer.onceMore(); goOn() } }
+                        if trainer.canSkip { Button("Next", systemImage: "forward.end") { trainer.skip(); goOn() } }
+                    }
+                }
                 // Between the chords, which are tapped, and the keyboard, which gives it its height.
                 if panel, let sign { sign.clipShape(.rect(cornerRadius: 16)) }
                 Spacer(minLength: 0)

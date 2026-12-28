@@ -34,7 +34,7 @@ struct PiecesView: View {
     private var isDone: Bool { !course.own.isEmpty && !course.own.contains(where: course.hasWork) }
 
     var body: some View {
-        SetUpPage(player, statistics, course, $settings, errorsBy: "passage", isEmpty: course.own.isEmpty || isDone || midi.connected == nil,
+        SetUpPage(player, statistics, course, $settings, errorsBy: "passage", isEmpty: course.own.isEmpty || isDone,
                   isCovered: draft != nil || page != nil || pages != nil || shelf != nil || showsFiles || showsCamera || showsChords, note: isDone ? "Everything rests until tomorrow." : nil, calls: calls) {
             Section { new } header: { Text("New") } footer: { Text(made.map { "“\($0)” is kept in Scales and exercises, under “Your exercises”." } ?? "Add a piece and mark the bars that go wrong: you practise them here, and in Automatic practice, in every key.") }
             if !course.own.isEmpty {
@@ -506,10 +506,11 @@ struct PieceView: View {
                 Button("Use the left hand under other chords", systemImage: "pianokeys") { use(own) }.buttonStyle(.tall)
             }
             if let message { Text(message).foregroundStyle(.secondary) }
+            if rests { Text("It had its turn today and rests until tomorrow.").foregroundStyle(.secondary) }
             if let best = Speeds.shared.best[part(at: tempo).speed + ":0"] { Text("Fastest clean: \(shown(best.tempo)), \(best.at.formatted(date: .abbreviated, time: .omitted))").foregroundStyle(.secondary) }
             HStack(spacing: 16) {
                 Button { listening == nil ? listen(piece) : hush() } label: { Label(listening == nil ? "Listen" : "Stop", systemImage: listening == nil ? "speaker.wave.2.fill" : "stop.fill").frame(maxWidth: .infinity, maxHeight: .infinity).padding(.vertical, 6) }.buttonStyle(.bordered)
-                Button { play() } label: { Label(rests ? "Rests until tomorrow" : midi.connected == nil ? "Keyboard disconnected" : "Play", systemImage: "play.fill").frame(maxWidth: .infinity, maxHeight: .infinity).padding(.vertical, 6) }.buttonStyle(.main).disabled(rests || midi.connected == nil)
+                Button { play() } label: { Label(midi.connected == nil ? "Keyboard disconnected" : rests ? "Play it anyway" : "Play", systemImage: "play.fill").frame(maxWidth: .infinity, maxHeight: .infinity).padding(.vertical, 6) }.buttonStyle(.main).disabled(midi.connected == nil)
                 Button { practise(piece) } label: { Label(isPractised(piece) ? "Practised in every key" : "Practise in every key", systemImage: isPractised(piece) ? "checkmark" : "plus").frame(maxWidth: .infinity, maxHeight: .infinity).padding(.vertical, 6) }
                     .buttonStyle(.bordered).disabled(isPractised(piece))
                 Menu {
@@ -551,10 +552,11 @@ struct PieceView: View {
     }
 
     private func play() {
-        if rests { return }
         hush()
         guard midi.connected != nil, !bars.isEmpty else { return }
-        part = part(at: tempo)
+        var own = part(at: tempo)
+        own.anyway = rests
+        part = own
     }
 
     private func train(_ material: String, _ form: Drill.Form, _ repeats: Int) {

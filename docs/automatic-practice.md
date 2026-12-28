@@ -9,6 +9,7 @@ One tap on the home page, and the app leads through all trainings. It finds the 
 - **Without end.** When all areas had their turn, what never runs out goes on: Sight reading, Lead sheets, Transposing at sight, Improvisation and the melodies of Playing by ear, longer and harder the better they go.
 - **What goes wrong in music**, such as octaves, a rhythm of 3 against 2 or a kind of chord, comes first in the training that helps with it.
 - **Chord symbols.** Progressions, Lead sheets and Improvisation begin as soon as the chords of their first exercise can be read. For `V I` in C these are two chords.
+- "Skip" goes on to the next area. One that is skipped before its least time, 3 minutes unless it is set otherwise, keeps its turn and comes once more after all others. "Not today" leaves out the whole training until the next day.
 - The settings show how firm each area is, and each can be left out.
 - The day ends at four in the morning, unless it is set otherwise. Who plays on past midnight is still in the same day.
 
@@ -26,7 +27,7 @@ An exercise of Scales and exercises, a rhythm and a passage have to be perfect.
 - A new exercise begins in one key. The next key comes once that one goes at the first tempo. Whoever plays each new key right goes through as many on that day as fit into one turn, 5 minutes unless it is set otherwise, and through the others on the next days.
 - If a new one does not go at the first tempo, it falls until it goes there without a mistake: halfway to the tempo that the check-up found each time, and in small steps below that.
 - When all keys go, as many come on a day as fit into one turn, from the slow beginning up to the limit and back. A setting brings all keys, or a number of them, every day.
-- It is worked at one tempo through the keys of the day, faster until the first mistakes. Then only the keys that failed come, from slower up to just before that tempo. Then it rests until the next day.
+- It is worked at one tempo through the keys of the day, faster until the first mistakes. Then only the keys that failed come, from slower up to just before that tempo. Then it rests until the next day. "Play it anyway" begins it once more on the same day: it counts as practice of that day, and the next day begins as if it had not been.
 - It comes a little every day until it was perfect at its full tempo on three days. Leaps take turns, and wider ones come in before that.
 - If it brings no gain for some days, only the notes or bars where it goes wrong come, until they are faster than the whole was.
 
@@ -43,12 +44,14 @@ In all other trainings 80 to 90% are to be right. Tempo and difficulty follow th
 
 - A check-up at the very start of a training finds in a few minutes what someone knows, kind by kind.
 - It begins with the easiest. Two harder questions then tell of a whole kind of chord or question. After a few unknown ones in a row it ends. So one kind that is missing is found among all that are known.
-- It can be done again at any time.
+- It can be done again at any time. "Skip the check-up" leaves it out: the training begins with what was found until then.
 
 ## Starting and pausing
 
-- In every training the middle pedal starts, pauses and goes on, or another pedal that is chosen. The page says so while it waits. The same question or exercise waits, too.
+- In every training the middle pedal starts, pauses and goes on, or another pedal that is chosen. The page says so while it waits. The same question or exercise waits, too, also while a setting is changed that does not touch it.
+- Every page opens without a keyboard, with its settings and results. What needs keys says "Keyboard disconnected" and begins once there is one. Questions that are answered by a tap run without one.
 - Sheet music goes on where it was paused, and Improvisation with the bar in which it was paused. Both count off before it.
+- In a break "Once more" begins the exercise anew, and "Next" leaves it for another one, which counts for nothing. In a check-up "I can't play this" stands in place of "Next".
 - The right pedal, if it is chosen, does not pause where it is part of the playing: sheet music and Improvisation. The Pause button does it there.
 - The next exercises stand on the page before they are needed.
 
@@ -71,5 +74,5 @@ In all other trainings 80 to 90% are to be right. Tempo and difficulty follow th
 
 ## Settings and records
 
-- Nearly every number can be changed in the app.
+- Nearly every number can be changed in the app: with - and +, or typed after a tap on it.
 - Every answer and every note played is written to a file on the iPad, one for each day (`PianoTraining/NoteLog.swift`).

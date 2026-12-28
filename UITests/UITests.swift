@@ -218,12 +218,9 @@ final class UITests: XCTestCase {
 
     /// First start, defaults, wrong then right answer, sheet music, replay by the sound button, score.
     func testDefaults() {
-        XCTAssertFalse(training.isEnabled)
-        XCTAssertFalse(app.buttons["Chord notation"].isEnabled)
         shot("no keyboard")
         step("add A")
         see("Connected")
-        XCTAssertTrue(training.isEnabled)
         shot("home")
         enter(training)
         manual(again: training)
@@ -254,6 +251,65 @@ final class UITests: XCTestCase {
         see("Play the note")
         // The count begins anew; the keyboard may have answered again.
         XCTAssertLessThanOrEqual(score().dropFirst().first ?? 0, 1)
+    }
+
+    /// Without a keyboard every page opens with its settings and errors; what needs keys says so and does not begin.
+    func testNoKeyboard() {
+        for title in ["Notes and chords by ear", "Playing by ear", "Chord notation", "Sight reading", "Lead sheets", "Progressions", "Rhythm", "Scales and exercises", "Transposing at sight", "Improvisation", "Learn a piece"] {
+            let button = app.buttons[title].firstMatch
+            for _ in 0..<4 where !button.isHittable { app.swipeUp(velocity: 500) }
+            XCTAssertTrue(button.isEnabled, title)
+            button.tap()
+            see("Keyboard disconnected")
+            let start = app.buttons["Start"].exists ? app.buttons["Start"] : app.buttons["Begin"]
+            XCTAssertTrue(start.exists && !start.isEnabled, title)
+            XCTAssertFalse(app.staticTexts[sign].exists, title)
+            XCTAssertFalse(app.staticTexts["No chord is chosen"].exists, title)
+            shot("\(title), no keyboard")
+            app.buttons["Settings"].firstMatch.tap()
+            XCTAssertTrue(app.buttons["Done"].waitForExistence(timeout: 5), title)
+            app.buttons["Done"].tap()
+            sleep(1)
+            app.navigationBars.buttons.firstMatch.tap()
+            XCTAssertTrue(app.buttons["Automatic practice"].waitForExistence(timeout: 10), title)
+        }
+        for _ in 0..<4 where !app.buttons["Automatic practice"].isHittable { app.swipeDown(velocity: 500) }
+        app.buttons["Automatic practice"].tap()
+        see("Keyboard disconnected")
+        XCTAssertFalse(app.buttons["Begin now"].isEnabled)
+        shot("Automatic practice, no keyboard")
+        // It goes on where it stands once there is one.
+        step("silent")
+        step("add A")
+        XCTAssertTrue(app.staticTexts["Keyboard disconnected"].waitForNonExistence(timeout: 20))
+        XCTAssertTrue(app.buttons["Pause"].waitForExistence(timeout: 30) || app.buttons["Begin"].exists)
+    }
+
+    /// What is answered by a tap runs without a keyboard, question after question; the others come with it.
+    func testNoKeyboardTheory() {
+        app.terminate()
+        app.launchArguments = ["-checkUp", "NO", "-settings", "<" + Data("{\"autoTheory\":false,\"theory\":{\"isTheory\":true,\"kinds\":[\"ending\",\"foreign\",\"name\"],\"spacing\":1}}".utf8).map { String(format: "%02x", $0) }.joined() + ">"]
+        app.launch()
+        app.buttons["Keys, intervals, analysis"].tap()
+        see("The Play button at the top starts, the Pause button pauses.")
+        XCTAssertFalse(app.staticTexts["Keyboard disconnected"].exists)
+        shot("before the start")
+        app.buttons["Begin"].tap()
+        let choice = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'It is held over' OR label BEGINSWITH 'It stops on V'")).firstMatch
+        for number in 1...3 {
+            XCTAssertTrue(choice.waitForExistence(timeout: 40), "question \(number)")
+            see("Tap the answer")
+            if number == 1 { shot("a question") }
+            choice.tap()
+            let end = Date.now + 20
+            while score().count < 2 || score()[1] < number, .now < end { usleep(300_000) }
+            XCTAssertEqual(score()[1], number)
+        }
+        app.buttons["Pause"].tap()
+        XCTAssertTrue(app.buttons["Continue"].waitForExistence(timeout: 5))
+        step("silent")
+        step("add A")
+        see(sign, 30)
     }
 
     /// The menu bar of iPadOS 26 and later, drawn down from the upper edge: the settings of the page that is open are in it.
@@ -430,7 +486,6 @@ final class UITests: XCTestCase {
     /// with by the middle pedal. The keyboard plays the first line right with one wrong key, nothing of the second, the
     /// third late, the others right (tools/fakepiano.swift).
     func testReading() {
-        XCTAssertFalse(app.buttons["Sight reading"].isEnabled)
         step("add A")
         see("Connected")
         XCUIDevice.shared.orientation = .landscapeLeft
@@ -1791,6 +1846,87 @@ final class UITests: XCTestCase {
         XCTAssertTrue(more.waitForExistence(timeout: 5))
         XCTAssertTrue(more.label.contains("time ±"), more.label)
         shot("climbed")
+    }
+
+    /// A number of the settings is typed: a tap on it opens a field. One that is out of range is not taken, and an empty field changes nothing.
+    func testTypedNumber() {
+        app.buttons["Sight reading"].tap()
+        manual()
+        for _ in 0..<8 where !stepper("60 quarter notes a minute").isHittable { app.swipeUp(velocity: 400) }
+        func open(_ value: String) {
+            stepper(value).coordinate(withNormalizedOffset: CGVector(dx: 0.15, dy: 0.5)).tap()
+            XCTAssertTrue(app.textFields["Tempo"].waitForExistence(timeout: 5), "no field at \(value)")
+        }
+        open("60 quarter notes a minute")
+        see("From 20 to 240", 5)
+        shot("a field for the number")
+        app.textFields["Tempo"].typeText("61")
+        app.buttons["Done"].firstMatch.tap()
+        stands("61 quarter notes a minute")
+        open("61 quarter notes a minute")
+        app.textFields["Tempo"].typeText("900")
+        see("Only from 20 to 240", 5)
+        XCTAssertFalse(app.buttons["Done"].firstMatch.isEnabled)
+        shot("out of range")
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.03, dy: 0.3)).tap()
+        XCTAssertTrue(app.textFields["Tempo"].waitForNonExistence(timeout: 5))
+        stands("61 quarter notes a minute")
+        open("61 quarter notes a minute")
+        app.buttons["Done"].firstMatch.tap()
+        stands("61 quarter notes a minute")
+        // The stepper stays.
+        stepper("61 quarter notes a minute").buttons.element(boundBy: 1).tap()
+        stands("63 quarter notes a minute")
+    }
+
+    /// What had its turn today rests, and "Play it anyway" begins it all the same; afterwards it rests as before.
+    func testPlayAnyway() {
+        let today = Calendar.current.dateComponents([.day], from: DateComponents(calendar: .current, year: 2026, month: 1, day: 1).date!, to: .now - 4 * 3600).day!
+        push("{}", ["-lastSpeeds", "{\"major:run:2o4:7\":{\"tempo\":111,\"limit\":120,\"isOver\":true,\"day\":\(today)}}"], how: "even")
+        XCTAssertTrue(app.staticTexts["Everything rests until tomorrow."].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["Start"].isEnabled)
+        shot("rests")
+        app.buttons["Play it anyway"].tap()
+        XCTAssertTrue(app.buttons["Begin"].waitForExistence(timeout: 10))
+        step("pedal")
+        pushed("clean at 72, now")
+        shot("played anyway")
+        app.navigationBars.buttons.firstMatch.tap()
+        XCTAssertTrue(app.staticTexts["Everything rests until tomorrow."].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["Play it anyway"].isEnabled)
+        shot("rests as before")
+    }
+
+    /// Automatic practice: a check-up that is skipped leaves the training there, and an area that is skipped at once keeps its turn.
+    func testSkipInPractice() {
+        app.terminate()
+        let others = ["solo", "notes", "byEar", "chords", "harmony", "leads", "transposing", "keys", "rhythm", "technique", "passages"].map { "\"\($0)\"" }.joined(separator: ",")
+        app.launchArguments = ["-checkUp", "YES", "-settings", "<" + Data("{\"practiceWithout\":[\(others)],\"practiceCard\":1}".utf8).map { String(format: "%02x", $0) }.joined() + ">"]
+        app.launch()
+        for name in ["leave", "silent", "add A"] { step(name) }
+        see("Connected")
+        app.buttons["Automatic practice"].tap()
+        let check = app.buttons["Skip the check-up"].firstMatch, skip = app.buttons["Skip"].firstMatch
+        XCTAssertTrue(check.waitForExistence(timeout: 20))
+        shot("a check-up")
+        check.tap()
+        XCTAssertTrue(skip.waitForExistence(timeout: 20), "the training goes on without its check-up")
+        XCTAssertFalse(app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Check-up'")).firstMatch.exists)
+        func title() -> String { app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Keys, intervals, analysis: '")).firstMatch.label }
+        let first = title()
+        shot("an area")
+        skip.tap()
+        XCTAssertTrue(skip.waitForExistence(timeout: 20))
+        XCTAssertNotEqual(title(), first)
+        app.buttons["End"].tap()
+        XCTAssertTrue(app.buttons["Done"].waitForExistence(timeout: 5))
+        app.buttons["Done"].tap()
+        // It has not had its turn: a new session begins with it.
+        XCTAssertTrue(app.buttons["Automatic practice"].waitForExistence(timeout: 5))
+        app.buttons["Automatic practice"].tap()
+        XCTAssertTrue(skip.waitForExistence(timeout: 20))
+        XCTAssertEqual(title(), first)
+        shot("the same area again")
     }
 
     /// Two keys at one tempo; the one that fails at the wall comes alone, and is all that comes the next day.
@@ -5481,8 +5617,8 @@ final class UITests: XCTestCase {
             if others.count == 9 {
                 app.buttons["Automatic practice"].tap()
                 app.buttons["Begin now"].tap()
-                XCTAssertTrue(app.buttons["Skip"].waitForExistence(timeout: 10))
-                app.buttons["Skip"].tap()
+                XCTAssertTrue(app.buttons["Not today"].waitForExistence(timeout: 10))
+                app.buttons["Not today"].tap()
                 // Theory was all there was.
                 XCTAssertTrue(app.buttons["Done"].waitForExistence(timeout: 10))
                 shot("over")
@@ -5705,6 +5841,8 @@ final class UITests: XCTestCase {
             app.buttons["Begin now"].tap()
             let button = app.buttons[questions.contains(own) ? "I don’t know" : "I can’t play this"]
             XCTAssertTrue(button.waitForExistence(timeout: 20), title)
+            // A question can be given up after the check-up, too: there the words above it tell.
+            let checks = questions.contains(own) ? app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Check-up, question'")).firstMatch : button
             sleep(3)
             shot("\(title) asked")
             button.tap()
@@ -5713,14 +5851,88 @@ final class UITests: XCTestCase {
             var taps = 1
             // Two or three kinds that are not known end it; Technique and Sight reading take some more.
             for _ in 0..<60 {
-                guard button.waitForExistence(timeout: 4) else { break }
-                if button.isHittable, button.isEnabled { button.tap(); taps += 1 }
+                guard checks.waitForExistence(timeout: questions.contains(own) ? 12 : 4) else { break }
+                if button.exists, button.isHittable, button.isEnabled { button.tap(); taps += 1 }
                 sleep(1)
             }
             print("TAPS \(title) \(taps)")
-            XCTAssertFalse(button.exists, "\(title): still a check-up after \(taps)")
+            XCTAssertFalse(checks.exists, "\(title): still a check-up after \(taps)")
             XCTAssertLessThan(taps, 25, title)
             shot("\(title) after it")
+        }
+    }
+
+    /// "I don't know" outside of a check-up: the answer stands there, nothing is called right, it is one miss, and the next question comes.
+    func testSkipQuestion() {
+        app.terminate()
+        // What is new is named first, and playing it is no answer yet: without that every question counts.
+        app.launchArguments = ["-checkUp", "NO", "-settings", "<" + Data("{\"showNew\":false,\"heard\":{\"showNew\":false},\"byEar\":{\"showNew\":false},\"waitForPedal\":true}".utf8).map { String(format: "%02x", $0) }.joined() + ">"]
+        app.launch()
+        step("leave")
+        step("silent")
+        step("add A")
+        see("Connected")
+        for title in ["Notes and chords by ear", "Playing by ear", "Chord notation", "Keys, intervals, analysis"] {
+            let button = app.buttons[title].firstMatch
+            for _ in 0..<4 where !button.isHittable { app.swipeUp(velocity: 500) }
+            enter(button)
+            let skip = app.buttons["I don’t know"].firstMatch
+            for number in 1...2 {
+                XCTAssertTrue(skip.waitForExistence(timeout: 40), "\(title), question \(number)")
+                if number == 1 { shot("\(title) asked") }
+                skip.tap()
+                let end = Date.now + 5
+                while score().count < 2 || score()[1] < number, .now < end { usleep(200_000) }
+                XCTAssertFalse(app.staticTexts["Correct"].exists || app.staticTexts["Incorrect"].exists, title)
+                if number == 1 { shot("\(title) given up") }
+                XCTAssertEqual(Array(score().prefix(2)), [0, number], title)
+                XCTAssertTrue(skip.waitForNonExistence(timeout: 10) || number > 1, title)
+            }
+            app.navigationBars.buttons.firstMatch.tap()
+            XCTAssertTrue(app.buttons["Automatic practice"].waitForExistence(timeout: 10), title)
+        }
+    }
+
+    /// "Once more" and "Next" in the break of sheet music and of Improvisation: they wait for the pedal, or begin at once where nothing waits for it.
+    func testOnceMoreAndNext() {
+        for waits in [true, false] {
+            app.terminate()
+            app.launchArguments = ["-checkUp", "NO", "-settings", "<" + Data("{\"waitForPedal\":\(waits),\"options\":{}}".utf8).map { String(format: "%02x", $0) }.joined() + ">"]
+            app.launch()
+            for name in ["leave", "add A", "perfect"] { step(name) }
+            see("Connected")
+            for title in ["Sight reading", "Rhythm", "Scales and exercises", "Progressions", "Improvisation"] {
+                let name = "\(title)\(waits ? "" : ", without the pedal")", button = app.buttons[title].firstMatch
+                for _ in 0..<4 where !button.isHittable { app.swipeUp(velocity: 500) }
+                button.tap()
+                XCTAssertTrue(app.buttons["Start"].waitForExistence(timeout: 10), name)
+                app.buttons["Start"].tap()
+                if waits { app.buttons["Begin"].tap() }
+                XCTAssertTrue(app.buttons["Pause"].waitForExistence(timeout: 20), name)
+                sleep(14)
+                app.buttons["Pause"].tap()
+                let again = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Once more'")).firstMatch, next = app.buttons["Next"].firstMatch
+                XCTAssertTrue(again.waitForExistence(timeout: 5) && next.exists, name)
+                shot("\(name), a break")
+                for (what, choice) in [("once more", again), ("next", next)] {
+                    XCTAssertTrue(choice.isHittable, "\(name), \(what)")
+                    choice.tap()
+                    if waits {
+                        see(sign, 5)
+                        shot("\(name), \(what)")
+                        app.buttons["Continue"].tap()
+                    }
+                    XCTAssertTrue(app.buttons["Pause"].waitForExistence(timeout: 5), "\(name), \(what) does not begin")
+                    sleep(10)
+                    app.buttons["Pause"].tap()
+                    XCTAssertTrue(next.waitForExistence(timeout: 5), name)
+                }
+                shot("\(name), after both")
+                app.navigationBars.buttons.firstMatch.tap()
+                XCTAssertTrue(app.buttons["Start"].waitForExistence(timeout: 5), name)
+                app.navigationBars.buttons.firstMatch.tap()
+                XCTAssertTrue(app.buttons["Automatic practice"].waitForExistence(timeout: 5), name)
+            }
         }
     }
 

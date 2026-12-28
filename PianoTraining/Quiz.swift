@@ -14,6 +14,8 @@ struct Quiz: Codable, Equatable {
         var id: String { rawValue }
         var isTheory: Bool { Self.theory.contains(self) }
         var isExample: Bool { [.made, .leads, .home, .ending, .foreign, .moved].contains(self) }
+        /// The answers stand there in words, to be tapped.
+        var isTapped: Bool { [.made, .ending, .foreign].contains(self) }
         /// What is short is heard in Notes and chords by ear, a tune in Playing by ear.
         var place: Place { isTheory ? .theory : self == .melody ? .byEar : .notes }
         /// The three things that Theory asks, which are learned and judged apart.
@@ -222,7 +224,8 @@ struct Question {
     var last: Double { sounds.map(\.on).max() ?? 0 }
     var end: Double { sounds.map(\.off).max() ?? 0 }
     var notes: [Int] { answer.joined().map(\.key) }
-
+    /// The same at another tempo.
+    mutating func slow(by share: Double) { sounds = sounds.map { Sheet.Sounding(key: $0.key, on: share * $0.on, off: share * $0.off, velocity: $0.velocity) } }
     /// A note so many letters and half steps above another one, without three signs.
     static func above(_ root: Written, _ letters: Int, _ semitones: Int) -> Written {
         let key = root.key + semitones

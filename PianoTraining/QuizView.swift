@@ -130,7 +130,7 @@ struct AskedView: View {
             if trainer.question?.example == nil || trainer.question?.names.isEmpty == false { Text(names).font(.title2.bold()).lineLimit(1).minimumScaleFactor(0.4) }
             // While the player's own verdict is asked for, its room belongs to the notes.
             if !trainer.verdict.isOpen, trainer.course.subject != .theory || trainer.question?.tune != nil || trainer.question?.example != nil && trainer.question?.choices.isEmpty == false { again }
-            Prompt(prompt, trainer.incorrect ? false : trainer.phase == .shown ? true : nil, trainer.course, isAutomatic: settings[autoQuiz: trainer.course.subject], pass: trainer.pass)
+            Prompt(prompt, trainer.incorrect ? false : trainer.phase == .shown && !trainer.isPassed ? true : nil, isOpen: trainer.isOpen, pass: trainer.pass)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
@@ -149,7 +149,7 @@ struct AskedView: View {
     /// What the words and signs of the question mean: with what is new, and with the answer after a wrong one. In a check-up they are what is asked.
     private var explained: String? {
         let course = trainer.course
-        guard let question = trainer.question, trainer.isNamed || trainer.helps || trainer.incorrect && trainer.phase == .shown, !(settings[autoQuiz: course.subject] && course.isPlacing) else { return nil }
+        guard let question = trainer.question, trainer.isNamed || trainer.helps || (trainer.incorrect || trainer.isPassed) && trainer.phase == .shown, !(settings[autoQuiz: course.subject] && course.isPlacing) else { return nil }
         return Quiz.explained(question.item)
     }
 
@@ -214,7 +214,7 @@ struct AskedView: View {
         case .answering:
             let count = question.answer.count
             if question.hidesCount { return check + "Play the notes one after the other" + (trainer.reached == 0 ? "" : ": \(trainer.reached) so far") }
-            if !question.choices.isEmpty { return check + "Tap the answer, or play its key" }
+            if !question.choices.isEmpty { return check + (trainer.isTapped ? "Tap the answer" : "Tap the answer, or play its key") }
             if question.side != nil { return check + "Higher: any key to the right of it. Lower: any key to the left. The same: the same key" }
             return check + (count == 1 ? question.answer[0].count == 1 ? "Play the note" : question.kind == .interval ? "Play both notes" : "Play the chord"
                 : "Play the \(count) \(question.kind == .progression ? "chords" : question.kind == .voices ? "places" : "notes"): \(trainer.reached) of \(count)")

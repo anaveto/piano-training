@@ -215,6 +215,8 @@ final class Asker {
     private(set) var incorrect = false
     /// The last wrong answer had the right notes, but another one as the lowest.
     private(set) var isTurned = false
+    /// The answer was asked for, and not given.
+    private(set) var isPassed = false
     /// The automatic mode brings it in: its name and its notes stand there, and playing it is no answer yet.
     private(set) var isNew = false
     /// A chord that is met for the first time, in a passage: playing its coloured notes is no answer yet, either.
@@ -255,6 +257,8 @@ final class Asker {
     @ObservationIgnored var isOver: (() -> Bool)?
     /// Told what comes next; true when it is a question that another trainer asks (EarTrainer.swift).
     @ObservationIgnored var isOther: ((String) -> Bool)?
+    /// There is no keyboard: only what is answered by a tap comes.
+    @ObservationIgnored var isTapped = false
 
     init(_ player: Player, _ statistics: Statistics, _ course: Course) { (self.player, self.statistics, self.course) = (player, statistics, course) }
 
@@ -267,9 +271,10 @@ final class Asker {
 
     func start(_ settings: Settings) {
         settle()
-        let before = own.list
-        if settings != self.settings { kept = nil }
+        let before = own.list, tempo = own.tempo
+        kept = (kept ?? open).flatMap { stays($0.question, settings) ? $0 : nil }
         self.settings = settings
+        kept?.question.slow(by: Double(tempo) / Double(own.tempo))
         log.notice("\(self.course.subject.rawValue) starts")
         if own.list != before { deck = [] }
         (phase, incorrect, isTurned, isNew, helps, question, attempt, done) = (.playing, false, false, false, false, kept?.question, nil, 0)
@@ -301,7 +306,7 @@ final class Asker {
         task?.cancel()
         drop()
         player.stop()
-        if kept == nil, phase == .playing || phase == .answering, let question { kept = (question, isNew, helps, misses, misses > 0 || phase == .answering && asked == nil) }
+        kept = kept ?? open
         (phase, question, attempt, done, incorrect) = (.stopped, kept?.question, nil, 0, false)
         (taken, given) = (nil, nil)
     }
@@ -311,6 +316,25 @@ final class Asker {
         if taken?.isUnfinished == true { judging = nil }
         _ = judging?()
     }
+
+    /// What stands open.
+    private var open: (question: Question, isNew: Bool, helps: Bool, misses: Int, isCounted: Bool)? {
+        phase == .playing || phase == .answering ? question.map { ($0, isNew, helps, misses, misses > 0 || asked == nil) } : nil
+    }
+
+    /// It could be asked with these settings, too.
+    private func stays(_ question: Question, _ settings: Settings) -> Bool {
+        let old = own, new = settings[quiz: course.subject], automatic = settings[autoQuiz: course.subject]
+        return automatic == isAutomatic && (new.given, new.bassLevel, new.chordLevel) == (old.given, old.bassLevel, old.chordLevel) && (!isTapped || !question.choices.isEmpty)
+            && (automatic ? course.path : new.list).contains(question.item) && new.keys(for: question.item, all: automatic && !new.limited).contains(question.key)
+    }
+
+    /// Not in a check-up, which asks all kinds.
+    func hasTapped(_ settings: Settings) -> Bool {
+        let automatic = settings[autoQuiz: course.subject]
+        return course.subject == .theory && !(automatic && course.awaitsPlacement) && (automatic ? course.path : settings[quiz: .theory].list).contains(where: Self.isTapped)
+    }
+    private static func isTapped(_ item: String) -> Bool { Quiz.kind(item)?.isTapped == true }
 
     /// Plays the question again; it is then answered from its beginning.
     func replay() {
@@ -505,19 +529,23 @@ final class Asker {
         }
     }
 
-    /// "I don't know", in a check-up: the answer stands there and sounds, and the next question comes.
+    /// It sounds or waits for its answer, which can be shown.
+    var isOpen: Bool { (phase == .answering || phase == .playing && question != nil && kept == nil) && !verdict.isOpen }
+
+    /// "I don't know": the answer stands there and sounds, and the next question comes. It counts as a miss.
     func pass() {
-        guard phase == .answering, course.isPlacing, !verdict.isOpen, let question else { return }
+        guard isOpen, let question else { return }
         drop()
-        if asked != nil {
+        player.stop()
+        if isNew || isMet { course.shown(question.item) } else if asked != nil {
             asked = nil
             score.add(false)
             statistics.add(course.subject, [(question.item, false)])
-            course.pass(question.item)
+            if course.isPlacing { course.pass(question.item) } else { course.answer(heard: question.item, right: false, seconds: 0) }
             statistics.notes.add(NoteLog.Answer(kind: course.subject == .theory ? "theory" : "byear", notes: question.notes, chord: question.item, symbol: "\(question.key.rawValue)", played: [], velocities: [],
                                                 right: false, seconds: nil, automatic: isAutomatic))
         }
-        (phase, incorrect, isTurned, done) = (.shown, false, false, question.answer.count)
+        (phase, incorrect, isTurned, isPassed, done) = (.shown, false, false, true, question.answer.count)
         next(playing: true)
     }
 
@@ -565,16 +593,17 @@ final class Asker {
         // A message holds the work: when it is gone the page starts it again. The other trainer has asked for one before it handed over.
         if given == nil, Notices.shared.gap() { return }
         let own = own, automatic = isAutomatic, isTheory = course.subject == .theory
-        (phase, incorrect, isTurned, isNew, helps, misses, asked) = (.playing, false, false, false, false, 0, nil)
+        (phase, incorrect, isTurned, isPassed, isNew, helps, misses, asked) = (.playing, false, false, false, false, false, 0, nil)
         var item = given ?? ""
         if given != nil {} else if automatic {
-            item = course.next(not: question?.item)
+            item = isTapped ? course.next(not: question?.item, of: Self.isTapped) : course.next(not: question?.item)
             if isOther?(item) == true {
                 question = nil
                 return stop()
             }
         } else {
-            if deck.isEmpty { deck = own.list.shuffled() }
+            if isTapped { deck.removeAll { !Self.isTapped($0) } }
+            if deck.isEmpty { deck = own.list.filter { !isTapped || Self.isTapped($0) }.shuffled() }
             guard !deck.isEmpty else {
                 log.notice("no question: nothing is chosen in \(self.course.subject.rawValue, privacy: .public)")
                 return question = nil
@@ -590,7 +619,7 @@ final class Asker {
         }
         let key = self.keys.next(kind.rawValue, from: keys)
         isNew = automatic && own.showNew && ![.melody, .voices, .side, .tune].contains(kind) && course.isNew(item)
-        isMet = isTheory && automatic && kind == .made && course.isNew(item)
+        isMet = isTheory && automatic && kind == .made && course.isNew(item) && !isTapped
         // No phrase twice, as long as there are others.
         for _ in 0..<30 {
             // Passages of real pieces are easy ones at first, and harder with each step.
@@ -610,13 +639,14 @@ final class Asker {
         let isOpen = isNamed || helps, given = question.given.map { $0.map(\.key) }, answer = question.answer.map { $0.map(\.key) }
         log.notice("on the page: \(question.asks ?? "no words", privacy: .public), \(question.signature) signs, notes \(isOpen ? answer : given, privacy: .public)\(isOpen ? ", the answer, as \(self.isNew ? "it is new" : "help")" : "", privacy: .public); the answer is \(answer, privacy: .public)\(isCounted ? ", counted already" : "", privacy: .public)")
         begin()
+        asked = isCounted ? nil : now
         // A passage with something new is heard before it is answered; the other questions of Theory are read.
         let item = course[question.item], isFirst = question.example != nil && settings[autoQuiz: .theory] && !course.isPlacing && item.stage == .learning && item.steps == 0
         if course.subject == .theory, !isFirst { say(question, 0) } else {
             sound()
             try await pause(question.last + 0.15)
         }
-        asked = isCounted ? nil : now
+        if asked != nil { asked = now }
         phase = .answering
     }
 

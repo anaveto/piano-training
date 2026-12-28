@@ -23,6 +23,17 @@ extension Settings {
         (self[quiz: subject].bassLevel, self[quiz: subject].chordLevel) = (first.bassLevel, first.chordLevel)
     }
 
+    /// What of that other trainings have, too.
+    static func shared(_ subject: Subject) -> String {
+        var all = ["the rows under “Most errors”"]
+        if !subject.isPlayed { all.append("the size of the staff") }
+        if !subject.isPlayed, subject != .chords { all.append("the wait before the first question") }
+        if [.chords, .harmony, .solo].contains(subject) { all.append("“\(Words.source.name)”") }
+        if subject.isPlayed { all += subject == .solo ? ["the count-off", "the metronome"] : ["the page", "the count-off", "the metronome", "the colours", "what counts as right"] }
+        if [.technique, .passages].contains(subject) { all.append("how an exercise gets faster") } else if [.harmony, .rhythm].contains(subject) { all.append("the first tempo and its tries") }
+        return Climb.list(all)
+    }
+
     /// The first values again for all that stands behind the gear of one training.
     mutating func reset(_ subject: Subject) {
         let first = Settings()
@@ -221,7 +232,7 @@ struct SettingsSheet: View {
                 VerdictRows(settings: $settings, subject: subject)
                 PedalRows(settings: $settings)
                 Section {
-                    ResetButton(title: "Default values", loss: "Every setting on this page goes back to its first value, your own order too; what the pedals do, and from where on it gets easier or harder, stays. The other trainings, the settings of the home screen, answers and progress stay.") {
+                    ResetButton(title: "Default values", loss: "Every setting on this page goes back to its first value, your own order too; what the pedals do, and from where on it gets easier or harder, stays. For the other trainings this goes back, too: \(Settings.shared(subject)). What they have for themselves, the settings of the home screen, answers and progress stay.") {
                         settings.reset(subject)
                     }
                 }
@@ -785,12 +796,12 @@ struct Waits: View {
     }
 }
 
-/// In a check-up nobody has to guess.
+/// In a check-up of what is played nobody has to guess.
 struct PassButton: View {
     let course: Course
     let action: () -> Void
 
     var body: some View {
-        if course.isPlacing { Button(course.subject.isPlayed ? "I can’t play this" : "I don’t know", action: action).buttonStyle(.tall).font(.title3) }
+        if course.isPlacing { Button("I can’t play this", action: action).buttonStyle(.tall).font(.title3) }
     }
 }

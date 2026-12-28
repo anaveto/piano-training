@@ -883,7 +883,7 @@ struct Technique: Codable, Equatable {
             return own.id
         }
         func name(_ key: Int) -> String { String(drill.title(in: MusicKey(rawValue: key)).prefix { $0 != " " }) }
-        @MainActor func climb(_ start: Int, _ push: Push) -> Climb? { Speeds.shared.climb(id, keys.map(\.rawValue), start: start, push) }
+        @MainActor func climb(_ start: Int, anyway: Bool = false, _ push: Push) -> Climb? { Speeds.shared.climb(id, keys.map(\.rawValue), start: start, anyway: anyway, push) }
     }
 
     var exercises: [Exercise] {

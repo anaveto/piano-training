@@ -56,6 +56,8 @@ final class Practice {
     @ObservationIgnored private var turns = 0
     /// Why the block ended by itself.
     @ObservationIgnored private var ending: String?
+    /// The areas that were skipped before their least time, and how often: they keep their turn, and come after all others once more in this session.
+    @ObservationIgnored private var skipped: [String: Int] = [:]
     /// The block waits for the pedal.
     @ObservationIgnored private(set) var waits = false
     @ObservationIgnored var now: () -> Date = { .now }
@@ -174,9 +176,12 @@ final class Practice {
     /// All that waits, without what is put off for today: an exercise made in Technique goes with Technique.
     private var waiting: [Need] { Self.needs(courses.filter { $0.key == .passages || !without.contains($0.key) }, all: courses).filter { !without.contains($0.home) } }
 
+    private func id(_ block: Block) -> String { Need(subject: block.subject, part: block.part, kind: block.kind, strength: 0, reason: "").id }
+
     /// The first in line, and not the same training twice in a row while another one waits.
     private func choose() -> Need? {
-        let open = courses.filter { !without.contains($0.key) }, all = waiting
+        let open = courses.filter { !without.contains($0.key) }, waiting = self.waiting.filter { need in skipped[need.id] == nil || block.map(id) != need.id }
+        let all = (0...1).flatMap { times in waiting.filter { skipped[$0.id, default: 0] == times } }
         // Without another training that waits for the same turn: what was learned does not go before it.
         let now = all.first.map { first in all.filter { ($0.rank < 10_000) == (first.rank < 10_000) } } ?? []
         return now.first { $0.kind == .checkUp } ?? now.first { $0.subject != block?.subject } ?? now.first ?? Self.free(open, blocks.filter { $0.kind == .free }.count, all: courses)
@@ -339,10 +344,13 @@ final class Practice {
         }
         rest()
         blocks[blocks.count - 1].share = share
-        // Skipped: it goes on another day. After its time what was passed until then counts.
-        if block.kind == .checkUp, course.awaitsPlacement, !isLate(block) { if !isEmpty { putOff(block.subject) } } else { course.finishPlacing() }
+        // Skipped or late: what was passed until then counts, and the training begins without the rest of it.
+        if block.kind == .checkUp, course.awaitsPlacement { if !without.contains(block.home) { course.leaveCheckUp() } } else { course.finishPlacing() }
         blocks[blocks.count - 1].learned = block.kind == .checkUp ? course.awaitsPlacement ? [] : [course.begins] : course.path.filter { course.isFirm($0) && !firm.contains($0) }.map(course.name)
-        if block.kind == .area, !isEmpty { course.train(block.part ?? "", seconds: blocks[blocks.count - 1].seconds) }
+        if block.kind == .area, !isEmpty {
+            // Skipped before the least time it has not had its turn.
+            if ending != nil || blocks[blocks.count - 1].seconds >= Double(settings.practiceShort) * 60 { course.train(block.part ?? "", seconds: blocks[blocks.count - 1].seconds) } else { skipped[id(block), default: 0] += 1 }
+        }
         course.steer(nil)
         course.focus(on: nil)
         write("end", reason: ending ?? "skipped", seconds: block.seconds, share: share, learned: blocks[blocks.count - 1].learned)

@@ -415,8 +415,8 @@ func tunes() {
             if rig.verdict.isOpen || rig.given != nil { wrong("the verdict stays") }
             wait(30) { rig.isOpen }
             counted("after it")
-            // A wrong one whose answer was not told comes once more, and is counted already.
-            if !isRight, !shows || isNew, way.contains("left") {
+            // A wrong one whose answer was not told comes once more, after a changed setting too, and is counted already.
+            if !isRight, !shows || isNew {
                 if rig.id != id { wrong("another question before it was right") }
                 if let leak = rig.play(rig.right) { wrong("once more: \(leak)") }
                 rig.verdict.act(.right)

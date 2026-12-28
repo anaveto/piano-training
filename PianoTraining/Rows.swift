@@ -123,6 +123,58 @@ struct Labeled<Content: View>: View {
     var body: some View { LabeledContent { content } label: { Named(words) } }
 }
 
+/// The number beside a stepper. A tap on it opens a field, to type it.
+struct TypedNumber: View {
+    let name: String, text: String
+    /// What it is, and from where to where it goes, as the page shows it.
+    let now: Double, ends: ClosedRange<Double>
+    let hasParts: Bool, isThere: Bool
+    let take: (Double) -> Void
+    @State private var isOpen = false
+    @State private var typed = ""
+    @FocusState private var isTyping: Bool
+
+    init(_ name: String, _ value: Binding<Int>, _ range: ClosedRange<Int>, _ text: @escaping (Int) -> String) {
+        let typing = Typing(range: range, text: text)
+        (self.name, self.text, now, ends, hasParts, isThere) = (name, text(value.wrappedValue), typing.shown(value.wrappedValue), typing.ends, typing.ends.lowerBound != typing.ends.lowerBound.rounded(), typing.isThere)
+        take = { if let own = typing.value($0) { value.wrappedValue = own } }
+    }
+    /// With parts after the point, in steps of `grain`.
+    init(_ name: String, _ text: String, _ value: Binding<Double>, _ ends: ClosedRange<Double>, grain: Double = 0.1) {
+        (self.name, self.text, now, self.ends, hasParts, isThere) = (name, text, value.wrappedValue, ends, true, true)
+        take = { value.wrappedValue = min(ends.upperBound, max(ends.lowerBound, ($0 / grain).rounded() * grain)) }
+    }
+
+    private func said(_ number: Double) -> String { number.formatted(.number.precision(.fractionLength(0...1)).grouping(.never)) }
+    private var number: Double? { Double(typed.trimmingCharacters(in: .whitespaces).replacing(",", with: ".").replacing("−", with: "-")).flatMap { ends.contains($0) ? $0 : nil } }
+    private var isOut: Bool { !typed.isEmpty && number == nil }
+
+    var body: some View {
+        if !isThere { Text(text) } else {
+            Text(text).underline(pattern: .dot, color: .secondary).contentShape(.rect)
+                .onTapGesture { isOpen = true }
+                .popover(isPresented: $isOpen) { field }
+        }
+    }
+
+    private var field: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text(name).font(.headline)
+            HStack(spacing: 12) {
+                TextField(said(now), text: $typed).keyboardType(ends.lowerBound < 0 ? .numbersAndPunctuation : hasParts ? .decimalPad : .numberPad).textFieldStyle(.roundedBorder).focused($isTyping).frame(width: 120)
+                    .accessibilityLabel(name).onSubmit { if !isOut { isOpen = false } }
+                Button("Done") { isOpen = false }.disabled(isOut)
+            }
+            Text("\(isOut ? "Only from" : "From") \(said(ends.lowerBound)) to \(said(ends.upperBound))").font(.callout).foregroundStyle(isOut ? Color.badText : .secondary)
+        }
+        .font(.title3).padding(20)
+        .presentationCompactAdaptation(.popover)
+        .onAppear { (typed, isTyping) = ("", true) }
+        // Left empty or out of range the old one stays.
+        .onDisappear { if let number { take(number) } }
+    }
+}
+
 /// A whole number with its words. `usual`: the value that it begins with, where the explanation is to name it.
 struct Number: View {
     let words: Words
@@ -140,7 +192,7 @@ struct Number: View {
 
     var body: some View {
         // With two lines beside it the stepper would lose its name.
-        Labeled(words) { Stepper(text(value), value: $value, in: range, step: step).fixedSize().accessibilityLabel(words.name) }
+        Labeled(words) { Stepper(value: $value, in: range, step: step) { TypedNumber(words.name, $value, range, text) }.fixedSize().accessibilityLabel(words.name) }
     }
 }
 
@@ -150,13 +202,16 @@ struct BareNumber<Value: Strideable>: View {
     @Binding var value: Value
     let range: ClosedRange<Value>
     let step: Value.Stride
-    let text: (Value) -> String
+    let number: TypedNumber
 
-    init(_ name: String, _ about: String?, _ value: Binding<Value>, _ range: ClosedRange<Value>, step: Value.Stride = 1, text: @escaping (Value) -> String) {
-        (words, _value, self.range, self.step, self.text) = (Words(name, about), value, range, step, text)
+    init(_ name: String, _ about: String?, _ value: Binding<Int>, _ range: ClosedRange<Int>, step: Int = 1, text: @escaping (Int) -> String) where Value == Int {
+        (words, _value, self.range, self.step, number) = (Words(name, about), value, range, step, TypedNumber(name, value, range, text))
+    }
+    init(_ name: String, _ about: String?, _ value: Binding<Double>, _ range: ClosedRange<Double>, step: Double = 1, text: @escaping (Double) -> String) where Value == Double {
+        (words, _value, self.range, self.step, number) = (Words(name, about), value, range, step, TypedNumber(name, text(value.wrappedValue), value, range))
     }
 
-    var body: some View { Stepper(text(value), value: $value, in: range, step: step).fixedSize().accessibilityLabel(words.name).accessibilityHint(words.about ?? "") }
+    var body: some View { Stepper(value: $value, in: range, step: step) { number }.fixedSize().accessibilityLabel(words.name).accessibilityHint(words.about ?? "") }
 }
 
 /// From one level to another, on the app's scale in steps of a half; kept in tenths of the own measure.
@@ -182,8 +237,12 @@ struct Levels: View {
     }
 
     @ViewBuilder private var limits: some View {
-        Stepper("from \(scale.half(low).formatted(.number.precision(.fractionLength(1))))", value: shown($low), in: scale.halves, step: 0.5).fixedSize()
-        Stepper("to \(scale.half(high).formatted(.number.precision(.fractionLength(1))))", value: shown($high), in: scale.halves, step: 0.5).fixedSize()
+        limit("from", $low)
+        limit("to", $high)
+    }
+
+    private func limit(_ word: String, _ own: Binding<Int>) -> some View {
+        Stepper(value: shown(own), in: scale.halves, step: 0.5) { TypedNumber("\(words.name), \(word)", "\(word) \(scale.half(own.wrappedValue).formatted(.number.precision(.fractionLength(1))))", shown(own), scale.halves, grain: 0.5) }.fixedSize()
     }
 
     private func shown(_ own: Binding<Int>) -> Binding<Double> { Binding { scale.half(own.wrappedValue) } set: { own.wrappedValue = scale.tenths($0) } }
@@ -197,8 +256,9 @@ struct OwnLevel: View {
     init(_ name: String, _ about: String?, _ level: Binding<Double?>) { (words, _level) = (Words(name, about), level) }
 
     var body: some View {
+        let own = Binding { level ?? 0 } set: { level = $0 == 0 ? nil : $0 }
         Labeled(words) {
-            Stepper(level?.formatted(.number.precision(.fractionLength(1))) ?? "not set", value: Binding { level ?? 0 } set: { level = $0 == 0 ? nil : $0 }, in: 0...12, step: 0.5)
+            Stepper(value: own, in: 0...12, step: 0.5) { TypedNumber(words.name, level?.formatted(.number.precision(.fractionLength(1))) ?? "not set", own, 0...12, grain: 0.5) }
                 .fixedSize().accessibilityLabel(words.name)
         }
     }
@@ -218,7 +278,7 @@ struct Factor: View {
     private static func said(_ value: Double) -> String { value.formatted(.number.precision(.fractionLength(0...1))) }
 
     var body: some View {
-        Labeled(words) { Stepper(text(Self.said(value)), value: $value, in: range, step: 0.5).fixedSize().accessibilityLabel(words.name) }
+        Labeled(words) { Stepper(value: $value, in: range, step: 0.5) { TypedNumber(words.name, text(Self.said(value)), $value, range) }.fixedSize().accessibilityLabel(words.name) }
     }
 }
 
@@ -234,7 +294,7 @@ struct Seconds: View {
 
     var body: some View {
         Labeled(words) {
-            Stepper(Self.said(value), value: Binding(get: { value }, set: { value = ($0 * 10).rounded() / 10 }), in: least...most, step: 0.1)
+            Stepper(value: Binding(get: { value }, set: { value = ($0 * 10).rounded() / 10 }), in: least...most, step: 0.1) { TypedNumber(words.name, Self.said(value), $value, least...most) }
                 .fixedSize().accessibilityLabel(words.name)
         }
     }
@@ -276,7 +336,7 @@ struct Limit: View {
     }
 
     @ViewBuilder private var name: some View { Text(words.name); Spacer(minLength: 0) }
-    private var stepper: some View { Stepper(text(value), value: $value, in: range, step: step) }
+    private var stepper: some View { Stepper(value: $value, in: range, step: step) { TypedNumber(words.name, $value, range, text) } }
     private var toggle: some View { Toggle(words.name, nil, isOn: $on).labelsHidden() }
 }
 
@@ -292,7 +352,7 @@ struct ChordCount: View {
         let all = settings.frequent.count, now = min(count, all)
         Labeled(words) {
             Stepper {
-                Text("\(now)\(now == all ? ", all" : ""): \(settings.coverage(now).formatted(.percent.precision(.fractionLength(now == all ? 0 : 1)))) of all written ones")
+                TypedNumber(words.name, Binding { now } set: { set($0, all) }, 1...max(1, all)) { "\($0)\($0 == all ? ", all" : ""): \(settings.coverage($0).formatted(.percent.precision(.fractionLength($0 == all ? 0 : 1)))) of all written ones" }
             } onIncrement: {
                 set(now + step(now), all)
             } onDecrement: {
