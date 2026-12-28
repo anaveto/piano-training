@@ -107,7 +107,7 @@ Written questions, answered on the keys, in every key:
 - notes far above and below the staves, and the alto, tenor and soprano clefs;
 - tunes that need chords, where every chord that fits the notes is right.
 
-Passages of real pieces, in every key, ask for more: the chord that coloured notes make, the key, the ending of a phrase, what a note outside the chord does, and where the key goes. They need a music file; see [music-files.md](music-files.md).
+Passages of real pieces, in every key, ask for more: the chord that coloured notes make, the key, the ending of a phrase, what a note outside the chord does, and where the key goes. They need a music file; see [music-files.md](music-files.md). Where the answers stand on the page in words, a tap is enough: these questions run without a keyboard, and then only they come.
 
 The questions come in the order in which music needs them most often. The first time, a chord is played from its marked notes, which counts nowhere.
 

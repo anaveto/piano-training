@@ -285,6 +285,33 @@ final class UITests: XCTestCase {
         XCTAssertTrue(app.buttons["Pause"].waitForExistence(timeout: 30) || app.buttons["Begin"].exists)
     }
 
+    /// What is answered by a tap runs without a keyboard, question after question; the others come with it.
+    func testNoKeyboardTheory() {
+        app.terminate()
+        app.launchArguments = ["-checkUp", "NO", "-settings", "<" + Data("{\"autoTheory\":false,\"theory\":{\"isTheory\":true,\"kinds\":[\"ending\",\"foreign\",\"name\"],\"spacing\":1}}".utf8).map { String(format: "%02x", $0) }.joined() + ">"]
+        app.launch()
+        app.buttons["Keys, intervals, analysis"].tap()
+        see("The Play button at the top starts, the Pause button pauses.")
+        XCTAssertFalse(app.staticTexts["Keyboard disconnected"].exists)
+        shot("before the start")
+        app.buttons["Begin"].tap()
+        let choice = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'It is held over' OR label BEGINSWITH 'It stops on V'")).firstMatch
+        for number in 1...3 {
+            XCTAssertTrue(choice.waitForExistence(timeout: 40), "question \(number)")
+            see("Tap the answer")
+            if number == 1 { shot("a question") }
+            choice.tap()
+            let end = Date.now + 20
+            while score().count < 2 || score()[1] < number, .now < end { usleep(300_000) }
+            XCTAssertEqual(score()[1], number)
+        }
+        app.buttons["Pause"].tap()
+        XCTAssertTrue(app.buttons["Continue"].waitForExistence(timeout: 5))
+        step("silent")
+        step("add A")
+        see(sign, 30)
+    }
+
     /// The menu bar of iPadOS 26 and later, drawn down from the upper edge: the settings of the page that is open are in it.
     func testMenuBar() throws {
         guard #available(iOS 26, *) else { throw XCTSkip("no menu bar") }

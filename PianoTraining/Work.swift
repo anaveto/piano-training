@@ -12,6 +12,9 @@ import SwiftUI
     /// What the player says before the app does, where the settings ask for it. After an exercise or an answer the engine gives nothing away, asks with
     /// `verdict.ask`, and shows its own verdict only when `judge` is called; it says how it goes on.
     var verdict: OwnVerdict { get }
+    /// Some of what it asks is answered by a tap, and needs no keyboard. `isTapped`: only that comes.
+    func hasTapped(_ settings: Settings) -> Bool
+    var isTapped: Bool { get set }
     func guide(_ settings: Settings) -> Guide?
     /// A pause: what stands open comes again when it goes on.
     func hold()
@@ -23,6 +26,8 @@ import SwiftUI
 extension Engine {
     var isAtEnd: Bool { false }
     var usesRightPedal: Bool { false }
+    func hasTapped(_ settings: Settings) -> Bool { false }
+    var isTapped: Bool { get { false } set {} }
     func hold() { stop() }
     func sustain(_ down: Bool, _ time: Double) {}
 }
@@ -110,13 +115,14 @@ struct WorkPage: ViewModifier {
     }
 
     private let notices = Notices.shared
-    private var isAway: Bool { midi.connected == nil || scenePhase != .active }
+    /// Without the keyboard only what is answered by a tap goes on, and in Automatic practice nothing.
+    private var lacksKeys: Bool { midi.connected == nil && (practice != nil || !engine.hasTapped(settings)) }
+    private var isAway: Bool { lacksKeys || scenePhase != .active }
     private var runs: Bool { isOn && !isAway && !isCovered && !isGuided && !isEmpty && !notices.holds }
     private var isOver: Bool { isReady && engine.isAtEnd }
     private var name: String { engine.course.subject.rawValue }
     private var sign: PedalSign? {
-        // Without the keyboard nothing goes on.
-        if isOn { return engine.verdict.isOpen && midi.connected != nil ? PedalSign(settings: settings, verdict: (engine.verdict, engine.course.subject)) : nil }
+        if isOn { return engine.verdict.isOpen && !lacksKeys ? PedalSign(settings: settings, verdict: (engine.verdict, engine.course.subject)) : nil }
         return canStart ? PedalSign(settings: settings, sparesRight: engine.usesRightPedal) : nil
     }
     private var canStart: Bool { !isAway && !isEmpty && (!isOver || repeats) }
@@ -129,7 +135,7 @@ struct WorkPage: ViewModifier {
             }
             .environment(\.sign, sign)
             .overlay {
-                if midi.connected == nil { Text("Keyboard disconnected").font(.title).padding(24).background(.regularMaterial, in: .capsule) }
+                if lacksKeys { Text("Keyboard disconnected").font(.title).padding(24).background(.regularMaterial, in: .capsule) }
             }
             .toolbar { if !isTitled { ToolbarItem(placement: .principal) { WorkTitle(subject: home, practice: practice, before: before ?? statistics.today(home)) } } }
             .toolbar {
@@ -178,7 +184,7 @@ struct WorkPage: ViewModifier {
                 notices.isAtWork = false
                 log.notice("work on \(name, privacy: .public) closes")
             }
-            .onChange(of: [runs, isAway, isEmpty], initial: true) { update() }
+            .onChange(of: [runs, isAway, isEmpty, midi.connected == nil], initial: true) { update() }
             .onChange(of: isOver) { if isOver { isOn = false } }
             .onChange(of: settings) {
                 tell()
@@ -212,6 +218,7 @@ struct WorkPage: ViewModifier {
         if isAway, isReady, settings.waitForPedal { isOn = false }
         let ran = running
         running = runs
+        engine.isTapped = midi.connected == nil && practice == nil
         notices.isAtWork = running
         if engine.verdict.isOpen {
             running ? engine.verdict.resume() : engine.verdict.hold()
@@ -281,6 +288,7 @@ private struct PedalAction: ViewModifier {
 /// Says which pedal starts and pauses: before the start and in every pause, in every training. While the player's own verdict is asked for, the panel
 /// for it stands in the same place.
 struct PedalSign: View {
+    @Environment(Midi.self) private var midi
     let settings: Settings
     /// The right pedal is played with there, so that it cannot pause.
     var sparesRight = false
@@ -292,7 +300,7 @@ struct PedalSign: View {
 
     private var words: some View {
         let own = settings[act: .confirm], pausing = own.filter { !sparesRight || $0 != 64 }
-        return Text("Press \(Act.names(own)) to start. " + (pausing.isEmpty ? "The Pause button pauses." : pausing == own ? "Press it again to pause." : "Press \(Act.names(pausing)) to pause."))
+        return Text(midi.connected == nil ? "The Play button at the top starts, the Pause button pauses." : "Press \(Act.names(own)) to start. " + (pausing.isEmpty ? "The Pause button pauses." : pausing == own ? "Press it again to pause." : "Press \(Act.names(pausing)) to pause."))
             .font(.title2).lineLimit(1).minimumScaleFactor(0.6)
             .padding(.horizontal, 24).padding(.vertical, 14)
             .background(Color.track, in: .capsule)

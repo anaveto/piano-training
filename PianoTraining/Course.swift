@@ -585,6 +585,15 @@ final class Course {
         return item
     }
 
+    /// The next one of a part of them: the others wait, and new ones of these come in.
+    func next(not other: String?, of fits: (String) -> Bool) -> String {
+        later = Set(path.filter { !fits($0) })
+        defer { later = [] }
+        fill()
+        let item = next(not: other)
+        return fits(item) ? item : path.filter(fits).randomElement() ?? item
+    }
+
     /// Nothing else is left: the one that is drilled, the last one again, any of the area.
     private var any: String {
         if let item = drilled.first { return item }

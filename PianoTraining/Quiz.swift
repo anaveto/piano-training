@@ -14,6 +14,8 @@ struct Quiz: Codable, Equatable {
         var id: String { rawValue }
         var isTheory: Bool { Self.theory.contains(self) }
         var isExample: Bool { [.made, .leads, .home, .ending, .foreign, .moved].contains(self) }
+        /// The answers stand there in words, to be tapped.
+        var isTapped: Bool { [.made, .ending, .foreign].contains(self) }
         /// What is short is heard in Notes and chords by ear, a tune in Playing by ear.
         var place: Place { isTheory ? .theory : self == .melody ? .byEar : .notes }
         /// The three things that Theory asks, which are learned and judged apart.

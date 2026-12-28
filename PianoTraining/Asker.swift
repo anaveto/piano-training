@@ -255,6 +255,8 @@ final class Asker {
     @ObservationIgnored var isOver: (() -> Bool)?
     /// Told what comes next; true when it is a question that another trainer asks (EarTrainer.swift).
     @ObservationIgnored var isOther: ((String) -> Bool)?
+    /// There is no keyboard: only what is answered by a tap comes.
+    @ObservationIgnored var isTapped = false
 
     init(_ player: Player, _ statistics: Statistics, _ course: Course) { (self.player, self.statistics, self.course) = (player, statistics, course) }
 
@@ -311,6 +313,13 @@ final class Asker {
         if taken?.isUnfinished == true { judging = nil }
         _ = judging?()
     }
+
+    /// Not in a check-up, which asks all kinds.
+    func hasTapped(_ settings: Settings) -> Bool {
+        let automatic = settings[autoQuiz: course.subject]
+        return course.subject == .theory && !(automatic && course.awaitsPlacement) && (automatic ? course.path : settings[quiz: .theory].list).contains(where: Self.isTapped)
+    }
+    private static func isTapped(_ item: String) -> Bool { Quiz.kind(item)?.isTapped == true }
 
     /// Plays the question again; it is then answered from its beginning.
     func replay() {
@@ -568,13 +577,14 @@ final class Asker {
         (phase, incorrect, isTurned, isNew, helps, misses, asked) = (.playing, false, false, false, false, 0, nil)
         var item = given ?? ""
         if given != nil {} else if automatic {
-            item = course.next(not: question?.item)
+            item = isTapped ? course.next(not: question?.item, of: Self.isTapped) : course.next(not: question?.item)
             if isOther?(item) == true {
                 question = nil
                 return stop()
             }
         } else {
-            if deck.isEmpty { deck = own.list.shuffled() }
+            if isTapped { deck.removeAll { !Self.isTapped($0) } }
+            if deck.isEmpty { deck = own.list.filter { !isTapped || Self.isTapped($0) }.shuffled() }
             guard !deck.isEmpty else {
                 log.notice("no question: nothing is chosen in \(self.course.subject.rawValue, privacy: .public)")
                 return question = nil
@@ -590,7 +600,7 @@ final class Asker {
         }
         let key = self.keys.next(kind.rawValue, from: keys)
         isNew = automatic && own.showNew && ![.melody, .voices, .side, .tune].contains(kind) && course.isNew(item)
-        isMet = isTheory && automatic && kind == .made && course.isNew(item)
+        isMet = isTheory && automatic && kind == .made && course.isNew(item) && !isTapped
         // No phrase twice, as long as there are others.
         for _ in 0..<30 {
             // Passages of real pieces are easy ones at first, and harder with each step.

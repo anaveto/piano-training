@@ -1391,6 +1391,41 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
     trainer.stop()
 }
 
+/// Without a keyboard Theory brings only what is answered by a tap, by itself and by hand; what needs keys gives way when the keyboard goes, and comes again with it.
+@MainActor func tapped() {
+    for automatic in [true, false] {
+        var settings = Settings(); (settings.autoTheory, settings.firstWait, settings.theory.spacing, settings.theory.repeats, settings.theory.shows) = (automatic, 0.01, 0.01, false, true)
+        if !automatic { settings.theory.kinds = [.name, .ending, .foreign] }
+        let (reader, player, statistics, _) = session(.theory, settings), trainer = Asker(player, statistics, reader.course), name = automatic ? "by itself" : "by hand"
+        UserDefaults.standard.register(defaults: ["checkUp": true])
+        expect("without a keyboard, \(name): \(automatic ? "not while the check-up is to come" : "some of it is tapped")", trainer.hasTapped(settings) != automatic)
+        UserDefaults.standard.register(defaults: ["checkUp": false])
+        trainer.course.settled([]); trainer.enter()
+        var kinds: Set<String> = [], keyed = 0, unanswered = 0
+        (trainer.isTapped, trainer.verdict) = (true, OwnVerdict()); trainer.start(settings)
+        for number in 0..<30 {
+            wait(8) { trainer.phase == .answering }
+            guard let question = trainer.question, trainer.phase == .answering else { unanswered += 1; continue }
+            kinds.insert(question.kind.rawValue)
+            if question.choices.isEmpty || trainer.isMet { keyed += 1; continue }
+            trainer.choose(Question.keys.firstIndex(of: question.answer[0][0].key)!)
+            if trainer.score.answers != number + 1 { unanswered += 1 }
+            wait(3) { trainer.phase != .shown }
+        }
+        expect("without a keyboard, \(name): 30 questions of \(kinds.sorted()), \(keyed) need keys, \(unanswered) not answered, \(trainer.score.right) right", trainer.hasTapped(settings) && kinds.count > 1 && keyed == 0 && unanswered == 0 && trainer.score.right == 30)
+        // The keyboard is there again: the others come, too. It goes while one of them stands open.
+        trainer.isTapped = false; trainer.start(settings)
+        func open() { wait(8) { trainer.phase == .answering } }
+        for _ in 0..<80 where { open(); return trainer.question?.choices.isEmpty == false }() { trainer.choose(0); wait(3) { trainer.phase != .shown } }
+        let isKeyed = trainer.question?.choices.isEmpty == true
+        trainer.isTapped = true; trainer.start(settings); open()
+        expect("with a keyboard, \(name): what needs keys comes, too, and gives way when it goes", isKeyed && trainer.question?.choices.isEmpty == false)
+        trainer.stop()
+    }
+    let others = [Subject.notes, .byEar].filter { let (reader, player, statistics, _) = session($0, Settings()); return Asker(player, statistics, reader.course).hasTapped(Settings()) }
+    expect("without a keyboard nothing of what is played back comes\(others.isEmpty ? "" : ": \(others)")", others.isEmpty)
+}
+
 @MainActor func ears() {
     var settings = Settings(); (settings.autoNotes, settings.firstWait, settings.spacing, settings.duration) = (false, 0.05, 0.3, 0.05)
     for count in [1, 3] {
@@ -1747,7 +1782,7 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
 MainActor.assumeIsolated {
     settle()
     let all: [(name: String, run: () -> Void)] = [("slips", slips), ("told", told), ("elsewhere", elsewhere), ("pedalled", pedalled), ("marks", marks), ("cursors", cursors), ("saved", saved), ("thirds", thirds), ("pickups", pickups), ("lastNote", lastNote), ("borders", borders), ("swings", swings), ("countOffs", countOffs), ("waits", waits), ("compound", compound), ("ticksBetween", ticksBetween), ("legato", legato), ("evenness", evenness),
-                                                  ("library", library), ("pauses", pauses), ("upcoming", upcoming), ("firstTimes", firstTimes), ("newKeys", newKeys), ("firstEnds", firstEnds), ("clocks", clocks), ("questions", questions), ("solos", solos), ("logged", logged), ("transposed", transposed), ("leftAlone", leftAlone)]
+                                                  ("library", library), ("pauses", pauses), ("upcoming", upcoming), ("firstTimes", firstTimes), ("newKeys", newKeys), ("firstEnds", firstEnds), ("clocks", clocks), ("questions", questions), ("tapped", tapped), ("solos", solos), ("logged", logged), ("transposed", transposed), ("leftAlone", leftAlone)]
     // One of them alone, and of the pauses one training: "pauses rhythm".
     for own in all where CommandLine.arguments.count < 2 || own.name == CommandLine.arguments[1] { own.run() }
     print(failed == 0 ? "all checks passed" : "\(failed) checks failed")
