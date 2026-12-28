@@ -129,7 +129,7 @@ func draw(_ found: PictureBars, on image: CGImage, to path: String) {
     let practice = Practice([.passages: course], statistics, settings)
     practice.now = { now }
     practice.start()
-    check(practice.block?.part == id && practice.block?.title == "Technique: Bars 6 to 8 of Sonatina", "its card: \(practice.block?.title ?? "none")")
+    check(practice.block?.part == id && practice.block?.title == "Scales and exercises: Bars 6 to 8 of Sonatina", "its card: \(practice.block?.title ?? "none")")
     practice.begin(started: true)
     for _ in 0..<30 { practice.practise(); now += 2 }
     practice.rest()
@@ -153,7 +153,7 @@ guard CommandLine.arguments.count > 2 else {
     exit(failed == 0 ? 0 : 1)
 }
 let lines = try String(contentsOfFile: CommandLine.arguments[2], encoding: .utf8).split(separator: "\n").map { $0.components(separatedBy: "\t") }, wide = Double(ProcessInfo.processInfo.environment["WIDE"] ?? "2000")!
-var (pages, bars, alone, times) = (0, 0, 0, [Double]())
+var (pagesRead, bars, alone, times) = (0, 0, 0, [Double]())
 for line in lines {
     guard let image = picture(line[1]) else { check(false, "no picture \(line[0])"); continue }
     let scale = min(1, wide / Double(image.width)), start = clock(), heights = (ProcessInfo.processInfo.environment["PAGES"] ?? "").split(separator: " ").compactMap { Double($0) }
@@ -207,9 +207,9 @@ for line in lines {
         }
     }
     let same = own.values.count { $0 == 1 }
-    (pages, bars, alone) = (pages + 1, bars + sheet.bars.count, alone + same)
+    (pagesRead, bars, alone) = (pagesRead + 1, bars + sheet.bars.count, alone + same)
     print("    \(line[0]): \(sheet.bars.count) bars read, \(found.count) found \(found.lines.map(\.bars.count)), \(same) the same, \(own.values.count { $0 > 1 }) hold more than one, \(found.count - own.count) with nothing read, \(astray) astray, \(String(format: "%.2f s", times.last!))")
 }
-if pages > 0 { check(alone * 10 > bars * 9, "\(pages) pages: \(alone) of \(bars) bars found as they were read; \(String(format: "%.2f", times.sorted()[times.count / 2])) s a page, at most \(String(format: "%.2f", times.max()!))") }
+if pagesRead > 0 { check(alone * 10 > bars * 9, "\(pagesRead) pages: \(alone) of \(bars) bars found as they were read; \(String(format: "%.2f", times.sorted()[times.count / 2])) s a page, at most \(String(format: "%.2f", times.max()!))") }
 print(failed == 0 ? "all right" : "\(failed) bad")
 exit(failed == 0 ? 0 : 1)
