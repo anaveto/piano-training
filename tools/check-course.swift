@@ -326,7 +326,8 @@ func expect(_ name: String, _ ok: Bool) { print(ok ? "ok  " : "BAD ", name); if 
         let isOpened = switch name {
         case "all keys at once": came[0] == keys
         case "the fifth key fails for two days": came[0] == Array(keys.prefix(5)) && came[1] == [keys[4]] && came[2] == [keys[4]] && came[3] == Array(keys.dropFirst(5))
-        default: came.prefix(13).allSatisfy { $0 == [keys[0]] } && came[13] == Array(keys.dropFirst())
+        // On the first day of a faster player it may still fall short of the wall: its notes to a beat are those of the slow days.
+        default: came.firstIndex { $0 != [keys[0]] }.map { (13...14).contains($0) && came[$0] == Array(keys.dropFirst()) } == true
         }
         if ProcessInfo.processInfo.environment["DAYS"] != nil { print("DAYS \(name) \(turn): \(came)") }
         expect("as it goes, \(name), scales at \(Int(speed / 4)), turns of \(turn) min: \(came.map(\.count)) keys from day to day, each new one from \(Set(starts).sorted()) in \(Set(figures).sorted()) notes to a beat; then \((10 * long).rounded() / 10) min at most, each key again after \(turns.compactMap { zip($0, $0.dropFirst()).map { $1 - $0 }.max() }.max() ?? 0) days at most",

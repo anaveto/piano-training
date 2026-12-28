@@ -208,11 +208,12 @@ extension Course {
     }
     private func isEnough(_ exercise: Exercise) -> Bool {
         guard let enough = enough(exercise) else { return false }
-        // Of the keys that came last, as many as come on a day: the first ones, from when it was new, have to wait until all others had their turn. Those that only opened do not count.
-        let speeds = Speeds.shared, first = keysADay == KeysADay.asItGoes ? speeds.records[exercise.id]?.first : nil
-        let went = exercise.keys.compactMap { speeds.last["\(exercise.id):\($0)"] }, last = went.filter { $0.tempo != first }.sorted { $0.day > $1.day }
-        let keys = first == nil ? many(exercise) : min(many(exercise), max(1, last.count))
-        return went.count >= (first == nil ? 0 : exercise.keys.count) && 5 * last.prefix(keys).filter { $0.tempo >= enough }.count >= 4 * keys
+        // Of the keys that came last, as many as come on a day: the first ones, from when it was new, have to wait until all others had their turn.
+        let speeds = Speeds.shared, last = exercise.keys.compactMap { speeds.last["\(exercise.id):\($0)"] }.sorted { $0.day > $1.day }
+        // Those that only opened, or were taken as clean enough by others, tell nothing as soon as one was climbed.
+        let first = speeds.records[exercise.id]?.first, climbed = keysADay == KeysADay.asItGoes ? last.filter { $0.day > 0 && $0.tempo != first } : []
+        let some = climbed.isEmpty ? last : climbed, keys = climbed.isEmpty ? keysADay == KeysADay.asItGoes ? exercise.keys.count : many(exercise) : min(many(exercise), climbed.count)
+        return last.count >= keys && 5 * some.prefix(keys).filter { $0.tempo >= enough }.count >= 4 * keys
     }
 
     /// Leaps that were clean enough on their very first day: so are some of the next ones, more of them each time in a row. They take turns with the others until they are done.
