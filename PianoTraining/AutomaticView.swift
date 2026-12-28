@@ -199,8 +199,7 @@ private struct SoloBlock: View {
     }
 
     var body: some View {
-        // There is nothing to show before the trainer starts, and what is empty never appears: then it would never start.
-        ZStack { SoloStage(trainer: trainer, settings: practice.settings) }
+        SoloStage(trainer: trainer, settings: practice.settings)
             .padding(24)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .work(trainer, practice.settings, waiting: practice.waits, practice: practice) { trainer.start(practice.settings, waiting: $0) }
