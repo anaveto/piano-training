@@ -226,6 +226,48 @@ struct Music {
 }
 
 extension Music {
+    /// A page leaves out the numbers of tuplets that go on, and a passage out of it can lack the bar that has them: the first group of each kind, so many notes in so long a time, gets its number.
+    static func numberTuplets(_ root: Node) {
+        struct Kind: Hashable { let notes: Int, length: Int }
+        struct Group { let mark: Node, notes: Int, start: Int; var isBeamed = true }
+        var open: [String: Group] = [:], first: [Kind: [Group]] = [:], begin = 0
+        func close(_ own: Group, _ length: Int) {
+            let kind = Kind(notes: own.notes, length: length), start = first[kind]?.first?.start ?? .max
+            if own.start < start { first[kind] = [own] } else if own.start == start { first[kind]!.append(own) }
+        }
+        for bar in root.first("part")?.all("measure") ?? [] {
+            var now = 0, last = 0, end = 0
+            for e in bar.children {
+                let isMain = e.first("grace") == nil && e.first("chord") == nil, length = isMain ? e.number("duration") ?? 0 : 0
+                switch e.name {
+                case "backup": now -= length
+                case "forward": now += length
+                case "note":
+                    let voice = (e.text("voice") ?? "1") + ":", marks = e.all("notations/tuplet")
+                    if isMain { (last, now) = (now, now + length) }
+                    if let notes = e.number("time-modification/actual-notes") {
+                        for mark in marks where mark.attributes["type"] == "start" { open[voice + (mark.attributes["number"] ?? "1")] = Group(mark: mark, notes: notes, start: begin + last) }
+                    }
+                    if isMain, e.first("beam") == nil { for name in open.keys where name.hasPrefix(voice) { open[name]!.isBeamed = false } }
+                    for mark in marks where mark.attributes["type"] == "stop" {
+                        if let own = open.removeValue(forKey: voice + (mark.attributes["number"] ?? "1")) { close(own, begin + now - own.start) }
+                    }
+                default: break
+                }
+                end = max(end, now)
+            }
+            begin += end
+        }
+        // Those that end in another voice.
+        for own in open.values { close(own, 0) }
+        for groups in first.values where groups.allSatisfy({ $0.mark.attributes["show-number"] == "none" }) {
+            for own in groups {
+                own.mark.attributes["show-number"] = nil
+                if !own.isBeamed { own.mark.attributes["bracket"] = "yes" }
+            }
+        }
+    }
+
     /// How music in four voices stands on the page, from the easiest to the hardest.
     enum Layout: Int, CaseIterable {
         case two, three, four, clefs

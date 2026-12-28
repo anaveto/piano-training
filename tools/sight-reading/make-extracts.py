@@ -141,7 +141,7 @@ if __name__ == '__main__':
     names, body, used = [], [], {}; offset = 16 + 28 * len(kept)
     for index in sorted(texts):
         block = lzma.compress('\n'.join(texts[index]).encode(), preset=6); used[index] = len(names)
-        names.append({**{k: v for k, v in pieces[index].items() if k not in ('path', 'most', 'sings', 'bars', 'had')}, 'title': titles.clean(pieces[index]['title'], pieces[index]['composer']), 'offset': offset, 'length': len(block)}); body.append(block); offset += len(block)
+        names.append({**{k: v for k, v in pieces[index].items() if k not in ('path', 'most', 'sings', 'bars', 'had')}, 'title': titles.clean(pieces[index]['title'], pieces[index]['composer']), 'composer': titles.by(pieces[index]['composer']), 'offset': offset, 'length': len(block)}); body.append(block); offset += len(block)
     end = lzma.compress(json.dumps(names, ensure_ascii=False).encode(), preset=6)
     with open(target, 'wb') as f:
         f.write(b'SRB3' + struct.pack('<III', len(kept), offset, len(end)))
