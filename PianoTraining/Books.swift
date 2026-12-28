@@ -314,7 +314,9 @@ final class BookReader {
     func tidy(_ book: Book) -> Book {
         guard !(book.publisher.isEmpty && book.edition.isEmpty && book.composer.isEmpty) else { return book }
         var own = book
-        own.title = Self.tidy(title: Catalogues.plain(book.title))
+        // "<Smyrne.>" is no mark of the web.
+        let title = book.title.contains("&") ? Catalogues.plain(book.title) : book.title
+        own.title = Self.tidy(title: title)
         own.lines = book.lines.map { $0.contains("&") ? Catalogues.plain($0) : $0 }
         // "Polka [Pyotr Il'yich Tchaikovsky]" at each line: he is the composer of the book.
         let ends = Set(own.lines.map { line in line.hasSuffix("]") ? line.lastIndex(of: "[").map { String(line[$0...]) } ?? "" : "" })
@@ -326,15 +328,15 @@ final class BookReader {
         let by = Self.small(Book(id: "", composer: name).by), words = PieceList.split(by)
         // Who edited it did not write it.
         if Self.editors.contains(words.joined(separator: " ")) { own.composer = "" } else if ["various", "varios", "divers"].contains(words.first ?? "") { own.composer = "Various" } else {
-            let place = composers(in: name)?.first { isHe(name, $0) } ?? composer(name).flatMap { proves(own, $0) ? $0 : nil }
+            let place = composers(in: name)?.filter { isHe(name, $0) }.max { byComposer[$0]?.count ?? 0 < byComposer[$1]?.count ?? 0 } ?? composer(name).flatMap { proves(own, $0) ? $0 : nil }
             // The list has some with a first letter only: then the longer name stays.
-            own.composer = place.flatMap { place in (list.composers[place].given ?? "").contains { $0.isLowercase } && Set(PieceList.split(list.name(place))) != Set(words) ? list.name(place) : nil } ?? by
+            own.composer = place.flatMap { place in (list.composers[place].given ?? "").contains { $0.isLowercase } && (Set(PieceList.split(list.name(place))) != Set(words) || name == name.uppercased()) ? list.name(place) : nil } ?? by
         }
         // Not "Sixth Edition" nor "Christmas Music", which stand in the list as if they were composers.
-        let known = own.composer.isEmpty ? (composers(in: own.title) ?? []).filter { place in list.composers[place].born != nil && Self.plain.union(Self.part).isDisjoint(with: PieceList.split(list.composers[place].name)) && (byComposer[place]?.count ?? 0 > 40 || !Set(PieceList.split(list.composers[place].given ?? "").filter { $0.count > 2 }).isDisjoint(with: PieceList.split(own.title))) } : []
+        let known = own.composer.isEmpty ? (composers(in: own.title) ?? []).filter { place in list.composers[place].born != nil && Self.plain.union(Self.part).isDisjoint(with: PieceList.split(list.composers[place].name)) && (byComposer[place]?.count ?? 0 > 40 && list.composers[place].died ?? 3000 < 1980 || !Set(PieceList.split(list.composers[place].given ?? "").filter { $0.count > 2 }).isDisjoint(with: PieceList.split(own.title))) } : []
         if let place = known.first, Set(known.map { PieceList.sound(list.composers[$0].name) }).count == 1 { own.composer = list.name(place) }
         if own.composer.isEmpty, own.lines.count > 9 { own.composer = "Various" }
-        if isOnlyName(own) { own.title = Self.small(Catalogues.plain(book.title)) }
+        if isOnlyName(own) { own.title = Self.small(title) }
         guard let place = composer(own.composer) else { return own }
         // "Burgmüller -- 25 Progressive Pieces", "Tchaikovsky Album for the Young": his name stands beside the title already.
         let surname = PieceList.split(list.composers[place].name).map(PieceList.sound), parts = own.title.split(separator: " ")
@@ -361,8 +363,13 @@ final class BookReader {
         words.removeAll { surnames.contains(PieceList.sound($0)) || PieceList.split(one.name).contains($0) }
         let isKnown = byComposer[place]?.count ?? 0 > 50
         // "Chopin" alone is the one of whom everybody knows.
-        guard !words.isEmpty else { return isKnown && PieceList.split(name).count < 2 }
-        return words.allSatisfy { word in given.contains { $0.first == word.first && (word.count < 3 || $0.count < 3 || isKnown || PieceList.slips(Array($0.utf8), Array(word.utf8), most: 1) <= 1) } }
+        let short = PieceList.split(name).filter { $0.count < 3 && !["de", "da", "di", "du", "la", "le", "va", "jr", "dr"].contains($0) }
+        guard !words.isEmpty else { return isKnown && short.allSatisfy { word in given.contains { $0.first == word.first } } }
+        return words.enumerated().allSatisfy { at, word in given.enumerated().contains { place, own in
+            let slips = own.count < 3 ? 9 : PieceList.slips(Array(own.utf8), Array(word.utf8), most: 2)
+            // "Smyth, Ethel" is not Howard E. Smith.
+            return slips < 2 || isKnown && slips == 2 || own.first == word.first && (isKnown || (word.count < 3 || own.count < 3) && at == place)
+        } }
     }
     /// Its pieces are his: "Johann Burgmuller" of op. 100 is Friedrich.
     private func proves(_ book: Book, _ place: Int) -> Bool {
@@ -377,7 +384,7 @@ final class BookReader {
     private static func tidy(title: String) -> String {
         var own = small(title.replacingOccurrences(of: "[®™]", with: "", options: .regularExpression).split(whereSeparator: \.isWhitespace).joined(separator: " "))
         let sold = "librar(?:y|ies)\\b|piano (?:technique|method|solo|solos|duet|collection)\\b|media online|online audio|audio online|book only|book/online|spiral|softcover|paperback|hardcover|sheet music|with (?:cd|online|audio)|masterworks? edition|for the piano$|hal leonard|piano adventures"
-        for (pattern, with) in [(" / (?:hrsg|herausg|edited|ed\\.|eds\\.|rev|arr|by |von |par |nach |finger|compiled by|selected by).*$", ""), ("\\s*\\((?:v\\. ?\\d+|vol\\. ?\\d+|bk\\. ?\\d+|[^()]*\\b(?:s\\.|ser\\.|series|\(sold))[^()]*)\\)", ""), (" [-–] (?=[^():]*(?:\(sold))(?!.* [-–] )[^:]*$", ""), (" [-–] [^-–:]*(?:\(sold))[^:]*$", ""), (",? with (?:media|online|cd|audio)\\b.*$", "")] {
+        for (pattern, with) in [(" / (?:hrsg|herausg|edited|ed\\.|eds\\.|rev|arr|by |von |par |nach |finger|compiled by|selected by).*$", ""), ("(?<=\\b(\\d))\\s*\\((?:v|vol|bk)\\. ?\\1\\)", ""), ("\\s*\\((?:[^()]*\\b(?:s\\.|ser\\.|series|\(sold))[^()]*)\\)", ""), (" [-–] (?=[^():]*(?:\(sold))(?!.* [-–] )[^:]*$", ""), (" [-–] [^-–:]*(?:\(sold))[^:]*$", ""), (",? with (?:media|online|cd|audio)\\b.*$", "")] {
             let cut = own.replacingOccurrences(of: pattern, with: with, options: [.regularExpression, .caseInsensitive]).trimmingCharacters(in: .whitespaces)
             // What names a work stays: "Schumen - miniatures op. 29, piano solo".
             if cut.count > 3, numbers(in: cut).count == numbers(in: own).count { own = cut }
@@ -389,7 +396,7 @@ final class BookReader {
         guard text.contains(where: \.isLetter), text == text.uppercased(), text.filter(\.isLetter).count > 5 else { return text }
         return text.split(separator: " ").enumerated().map { at, word in
             let low = word.lowercased()
-            return ["op.", "no.", "nr."].contains(low) || at > 0 && ["of", "the", "and", "for", "in", "von", "van", "der", "die", "das", "de", "la", "le", "et", "und", "to", "a"].contains(low) ? low : catalogues[low] != nil || low.allSatisfy({ "ivx".contains($0) }) ? String(word) : word.prefix(1).uppercased() + String(low.dropFirst())
+            return low == "opus" ? "Opus" : ["op.", "no.", "nr."].contains(low) || at > 0 && ["of", "the", "and", "for", "in", "von", "van", "der", "die", "das", "de", "la", "le", "et", "und", "to", "a"].contains(low) ? low : catalogues[low] != nil || low.allSatisfy({ "ivx".contains($0) }) ? String(word) : word.prefix(1).uppercased() + String(low.dropFirst())
         }.joined(separator: " ")
     }
 
