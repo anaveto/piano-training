@@ -27,6 +27,7 @@ The author's copy of the app holds about 78,000 extracts from 11,000 pieces for 
 - Extracts of at most four bars from real pieces. A file holds each extract once, as MusicXML, with its level (1 to 10) in every key. The app moves it to the key that is asked for and engraves it.
 - `tools/sight-reading/make-extracts.py` makes the file from your own MusicXML files. It leaves out every extract that does not read back note for note in all 15 keys of its mode. It takes the most work to set up: it needs a model for the levels (`levels.py`) and a program that checks the engraving (`check-extracts.swift`), both in the same folder.
 - Songs keep the singer's notes for the app to play.
+- `tools/sight-reading/slurs.py` reads the slurs of a finished file again from the same MusicXML files and changes nothing else in it.
 - `Halves.list` names the extracts in 4/4 that their page counts in halves, by the sign for it or by a tempo mark. `tools/sight-reading/halves.py` makes it from the same MusicXML files; make it again when a `.scores` file changes.
 - Music for four voices (hymns, chorales) comes on two staves and, set by the app, on three and four, also with alto and tenor clefs. `tools/sight-reading/parts.py` prepares it.
 
