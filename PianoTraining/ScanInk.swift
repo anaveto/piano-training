@@ -7,7 +7,7 @@ import Foundation
 final class ScanInk {
     let width: Int, height: Int
     /// 1 where there is ink.
-    let black: [UInt8]
+    private(set) var black: [UInt8]
     /// From one line of a staff to the next.
     private(set) var space: Double
 
@@ -108,8 +108,8 @@ final class ScanInk {
         (runs, rows) = Self.runs(black, width, height)
         staves = findStaves(runs, space)
         // In a blurred photo the lines are too pale for ink.
-        let paler = Self.space(fine, width, height), pale = paler >= 5 ? findStaves(Self.runs(fine, width, height).runs, paler, long: 1, [0.91, 0.94, 0.97, 1, 1.03, 1.06, 1.09, 1.12]) : []
-        if pale.count >= 2 * max(1, staves.count) { (staves, space, isPale) = (pale, paler, true) }
+        let paler = Self.space(fine, width, height), thin = Self.runs(fine, width, height), pale = paler >= 5 ? findStaves(thin.runs, paler, long: 1, [0.91, 0.94, 0.97, 1, 1.03, 1.06, 1.09, 1.12]) : []
+        if pale.count >= 2 * max(1, staves.count) { (staves, space, isPale, black, runs, rows) = (pale, paler, true, fine, thin.runs, thin.rows) }
         for index in staves.indices { (staves[index].clefs, staves[index].hints) = clefs(of: staves[index]) }
     }
 
