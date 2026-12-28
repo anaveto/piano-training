@@ -112,7 +112,7 @@ struct BooksView: View {
     }
 }
 
-private struct BookRow: View {
+struct BookRow: View {
     let book: Book, state: String
 
     var body: some View {
@@ -200,6 +200,8 @@ struct BookPage: View {
                     }
                     if !books.asked.contains(id), !books.isOpen(book) { Section { pictures } footer: { Text("Is something missing? Pictures of the contents pages add what they name.") } }
                     Section {
+                        NavigationLink { BookNames(id: id) } label: { Named(Words("Title and edition", "Put right what the book is called.")) }
+                        if book.unsure == nil { NavigationLink { AnotherBook(id: id) } label: { Named(Words("Another book", "The number belongs to another book: choose which.")) } }
                         Button("Remove this book", role: .destructive) { leaves = true }.foregroundStyle(.badText)
                             .confirmationDialog("Remove “\(book.name)”?", isPresented: $leaves, titleVisibility: .visible) { Button("Remove", role: .destructive) { dismiss(); books.remove(id) } } message: { Text(book.loss) }
                     }

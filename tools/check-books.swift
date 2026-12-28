@@ -186,6 +186,30 @@ func printed(_ words: [(String, Double, Double)], slant: Double = 0) -> CGImage 
     shelf6.renew(open1); shelf6.renew(certain)
     check(shelf6.all.allSatisfy { $0.unsure == nil }, "a table that is certain takes the mark away")
 
+    // The user's own names for a book that is certain: they stay with a new table, its pieces stay, and they can be put back.
+    do {
+        let shelf = Books(folder.appending(path: "named"), list, certain, silent), id = "817387"
+        shelf.add(number: id)
+        let before = shelf.pieces(in: shelf[id]!).works.map(\.id), printed = shelf[id]!.names
+        shelf.name(id, .init(title: "My blue book", composer: "Several, with F. B.", publisher: "Kawai", edition: "2nd"))
+        check(shelf[id]?.name == "My blue book" && !before.isEmpty && shelf.pieces(in: shelf[id]!).works.map(\.id) == before, "called by the user, with the same pieces: \(before), \(shelf.pieces(in: shelf[id]!).works.map(\.id))")
+        let later = Books(folder.appending(path: "named"), list, open1, silent)
+        await later.ready()
+        later.renew(open1)
+        check(later[id]?.name == "My blue book" && later[id]?.edition == "2nd" && later[id]?.listed == printed && later.pieces(in: later[id]!).works.map(\.id) == before, "a new table leaves them")
+        later.name(id, printed)
+        check(later[id]?.listed == nil && later[id]?.names == printed, "as in the list again")
+        // Another book, although this one is certain.
+        later.fill(id, certain.search("Vorschule")[0])
+        check(later[id]?.title == "Vorschule" && later[id]?.id == id && later[id]?.isChosen == true, "another book for a number that was certain")
+        var typed = Book(id: "own-9", title: "Something")
+        typed.pages = ["Clementi: Sonatina Op. 36 No. 1"]
+        typed.lines = typed.pages!
+        later.put(typed)
+        later.fill("own-9", Book(id: "z", title: "Nobody knows it"))
+        check(later["own-9"]?.lines == typed.lines, "contents from pictures stay with a book of which nobody knows them")
+    }
+
     // No connection, then an answer that knows nothing, then pieces by hand.
     let unknown = "9790999999997"
     if let own = books.add(number: unknown) {

@@ -24,6 +24,21 @@ struct Book: Codable, Identifiable, Equatable {
     var unsure: String?
     /// The user has said which book it is: no table changes that.
     var isChosen: Bool?
+    /// What the table or a catalogue calls it, where the user calls it something else.
+    var listed: Names?
+    /// Lines from the user's own pictures of the contents pages.
+    var pages: [String]?
+
+    struct Names: Codable, Equatable { var title = "", composer = "", publisher = "", edition = "" }
+    var names: Names {
+        get { Names(title: title, composer: composer, publisher: publisher, edition: edition) }
+        set { (title, composer, publisher, edition) = (newValue.title, newValue.composer, newValue.publisher, newValue.edition) }
+    }
+    var printed: Names { listed ?? names }
+    /// The user's own names stay over it.
+    mutating func call(_ new: Names) {
+        if listed == nil { names = new } else { listed = new == names ? nil : new }
+    }
 
     var name: String { title.isEmpty ? BookNumber.written(id) : title }
     var by: String { composer.split(separator: ",").reversed().map { $0.trimmingCharacters(in: .whitespaces) }.joined(separator: " ") }
@@ -190,8 +205,19 @@ final class BookReader {
         let out = Set(book.without ?? [])
         /// With a sonata its movements go too.
         func isOut(_ work: ListedPiece) -> Bool { out.contains(work.id) || work.id.lastIndex(of: "-").map { out.contains(String(work.id[..<$0])) } ?? false }
-        let lines = out.isEmpty ? contents(book) : contents(book).map { line in Line(text: line.text, works: line.works.filter { !isOut($0) }) }
+        let lines = out.isEmpty ? called(book) : called(book).map { line in Line(text: line.text, works: line.works.filter { !isOut($0) }) }
         return lines + (book.byHand.isEmpty ? [] : [Line(text: "", works: book.byHand.compactMap { list[$0] })])
+    }
+
+    /// By the user's names for it, unless the printed ones find more: a book that the user calls "My Chopin" keeps its pieces.
+    private func called(_ book: Book) -> [Line] {
+        let own = contents(book)
+        guard let listed = book.listed else { return own }
+        var printed = book
+        printed.names = listed
+        let other = contents(printed)
+        func count(_ lines: [Line]) -> Int { lines.reduce(0) { $0 + $1.works.count } }
+        return count(own) == 0 || !book.lines.isEmpty && count(own) < count(other) ? other : own
     }
 
     private func contents(_ book: Book) -> [Line] {
@@ -226,7 +252,7 @@ final class BookReader {
     func pieces(_ book: Book, _ lines: [Line]) -> (works: [ListedPiece], others: [String], count: Int) {
         let own = Self.pieces(book, lines, isOneEach: false)
         // "17 well-known original pieces": the title has counted them. Then "op. 82" is one of its pieces and not all nine; or the list does not have all of "21 Hungarian Dances".
-        guard own.count > 0, book.byHand.isEmpty, let told = Self.told(book.title), told != own.count else { return own }
+        guard own.count > 0, book.byHand.isEmpty, let told = Self.told(book.title) ?? Self.told(book.printed.title), told != own.count else { return own }
         let single = Self.pieces(book, lines, isOneEach: true)
         if abs(single.count - told) <= max(2, told / 10), single.count < own.count { return single }
         return (own.works, own.others, book.lines.isEmpty && told > own.count ? told : own.count)
@@ -1086,11 +1112,16 @@ final class Books {
             var book = own
             if let entry = table[own.id].map(reader.tidy) {
                 // What the user has said stays; the same book may get its contents.
-                guard own.isChosen != true || entry.title == own.title else { continue }
+                guard own.isChosen != true && own.listed == nil || entry.title == own.printed.title else { continue }
                 if own.isChosen != true { book.unsure = entry.unsure }
-                (book.title, book.composer, book.publisher, book.edition) = (entry.title, entry.composer, entry.publisher, entry.edition)
+                book.call(entry.names)
                 if !entry.lines.isEmpty { book.lines = entry.lines.filter { !(own.withoutLines ?? []).contains($0) } }
-            } else { book = reader.tidy(own) }
+            } else {
+                book.names = own.printed
+                let tidy = reader.tidy(book)
+                (book.names, book.lines) = (own.names, tidy.lines)
+                book.call(tidy.names)
+            }
             guard book != own else { continue }
             (all[place], read[own.id]) = (book, reader.read(book))
             renewed.append("\(own.id) “\(own.title)”, \(own.lines.count) lines: “\(book.title)”, \(book.lines.count) lines")
@@ -1205,6 +1236,7 @@ final class Books {
         guard var now = self[id] else { return 0 }
         let new = lines.filter { !now.lines.contains($0) && !(now.withoutLines ?? []).contains($0) }
         now.lines += new
+        now.pages = (now.pages ?? []) + new
         put(now)
         log.notice("book \(id, privacy: .public): \(pages.count) contents pages read in \(Int(1000 * Date().timeIntervalSince(began))) ms, \(new.count) lines, \(self.contents(now).filter { !$0.works.isEmpty }.count) with a piece")
         return new.count
@@ -1215,6 +1247,17 @@ final class Books {
         guard let own = self[id] else { return }
         var book = other
         (book.id, book.byHand, book.added, book.asked, book.unsure, book.isChosen) = (own.id, own.byHand, own.added, own.asked, nil, true)
+        // Where nobody knows its contents, those from the user's pictures stay.
+        book.pages = own.pages
+        if book.lines.isEmpty, reader.read(other).allSatisfy(\.works.isEmpty) { book.lines = own.pages ?? [] }
+        put(book)
+    }
+
+    /// What the user calls it; the printed names again, and nothing of the user's is left.
+    func name(_ id: String, _ names: Book.Names) {
+        guard var book = self[id], !names.title.isEmpty, names != book.names else { return }
+        let printed = book.printed
+        (book.names, book.listed) = (names, names == printed || printed.title.isEmpty ? nil : printed)
         put(book)
     }
 
@@ -1276,7 +1319,8 @@ final class Books {
         if best.title.isEmpty { best = own }
         log.notice("book \(number, privacy: .public): \(found.map { "\($0.publisher) “\($0.title)”, \($0.lines.count) lines" }, privacy: .public)\(answer.isWhole ? "" : ", not every catalogue answered", privacy: .public); taken “\(best.title, privacy: .public)”, \(self.reader.read(best).flatMap(\.works).count) pieces")
         (best.byHand, best.added, best.asked, best.isChosen) = (own.byHand, own.added, answer.isWhole ? .now : own.asked, own.isChosen)
-        (best.without, best.withoutLines) = (own.without, own.withoutLines)
+        (best.without, best.withoutLines, best.pages) = (own.without, own.withoutLines, own.pages)
+        if own.listed != nil, best.listed == nil { (best.listed, best.names) = (best.names, own.names) }
         best.lines.removeAll { (own.withoutLines ?? []).contains($0) }
         put(best)
     }

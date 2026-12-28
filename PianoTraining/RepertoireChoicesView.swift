@@ -219,3 +219,84 @@ struct OrderRow: View {
         }
     }
 }
+
+/// What a book is called. The user's words stand over the printed ones until they are put back.
+struct BookNames: View {
+    let id: String
+    @State private var books = Books.shared
+    @State private var names = Book.Names()
+
+    var body: some View {
+        PaperList {
+            Section {
+                field("Title", $names.title)
+                field("Composer", $names.composer)
+                field("Publisher", $names.publisher)
+                field("Edition", $names.edition)
+            } footer: { Text("Its pieces stay as they are, unless your title finds others.") }
+            if let listed = books[id]?.listed {
+                Section { Said("In the list: \([listed.title, listed.composer, listed.publisher, listed.edition].filter { !$0.isEmpty }.joined(separator: " · "))", "As in the list") { names = listed; keep() } }
+            }
+        }
+        .font(.title3)
+        .background(Color.paper)
+        .navigationTitle("Title and edition")
+        .navigationBarTitleDisplayMode(.inline)
+        .onAppear { names = books[id]?.names ?? names }
+        .onSubmit { keep() }
+        .onDisappear { keep() }
+    }
+
+    private func field(_ name: String, _ text: Binding<String>) -> some View { Labeled(name, nil) { TextField(name, text: text, prompt: Text(name).foregroundStyle(.secondary)).multilineTextAlignment(.trailing) } }
+
+    /// The pieces of the user's list that name the book go along, unless another one has the same title.
+    private func keep() {
+        guard let old = books[id]?.name else { return }
+        books.name(id, names)
+        guard let new = books[id]?.name, new != old, !books.all.contains(where: { $0.name == old }) else { return }
+        for var own in Repertoire.shared.all where own.book == old {
+            own.book = new
+            Repertoire.shared.put(own)
+        }
+    }
+}
+
+/// Another book for the same number: one of the publisher's, or any by the search.
+struct AnotherBook: View {
+    @Environment(\.dismiss) private var dismiss
+    let id: String
+    @State private var books = Books.shared
+    @State private var text = ""
+    @State private var others: [Book] = []
+    @State private var found: [Book] = []
+    @State private var isAsking = false
+
+    var body: some View {
+        let all = text.isEmpty ? others : found
+        PaperList {
+            Section {
+                ForEach(all) { other in
+                    Button { books.fill(id, other); dismiss() } label: { HStack { BookRow(book: other, state: BooksView.state(other)); Spacer() }.contentShape(.rect) }.foregroundStyle(.primary)
+                }
+                if isAsking { HStack { Text("Looking it up…"); Spacer(); ProgressView() }.foregroundStyle(.secondary) } else if all.isEmpty { Text(text.isEmpty ? "Search for its title above." : "Nothing found.").foregroundStyle(.secondary) }
+            } header: { if text.isEmpty, !others.isEmpty { Text("Of the same publisher") } } footer: { Text("Title, composer and contents become those of the book you tap. The number and the pieces you added by hand stay.") }
+        }
+        .font(.title3)
+        .searchable(text: $text, prompt: "Title or number")
+        .autocorrectionDisabled()
+        .background(Color.paper)
+        .navigationTitle("Another book")
+        .navigationBarTitleDisplayMode(.inline)
+        .onAppear { if let book = books[id] { others = books.others(than: book) } }
+        .task(id: text) {
+            (found, isAsking) = (books.table.search(text), false)
+            guard found.isEmpty, text.count > 3 else { return }
+            isAsking = true
+            // The catalogues are asked once the typing has ended.
+            try? await Task.sleep(for: .milliseconds(700))
+            guard !Task.isCancelled else { return }
+            let new = await books.search(text)
+            if !Task.isCancelled { (found, isAsking) = (new, false) }
+        }
+    }
+}
