@@ -3227,7 +3227,7 @@ final class UITests: XCTestCase {
         for name in ["leave", "add A", "silent"] { step(name) }
         see("Connected")
         training.tap()
-        see("Play the note")
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label == 'Play the note' OR label BEGINSWITH 'New note'")).firstMatch.waitForExistence(timeout: 10), "it begins by itself")
         step("pedal")
         sleep(2)
         XCTAssertTrue(app.buttons["Pause"].exists, "the middle pedal does nothing now")
