@@ -129,7 +129,9 @@ struct PiecesView: View {
             if PhotoReader.isThere {
                 if Scanner.isThere { way("Camera", "camera") { showsCamera = true } }
                 PhotosPicker(selection: $photo, matching: .images) { Way(title: "Photo or screenshot", image: "photo") }.buttonStyle(.plain)
-                PasteButton(payloadType: Pasted.self) { items in if let picture = items.first?.picture { Task { @MainActor in read(picture) } } }.labelStyle(.titleAndIcon).buttonBorderShape(.roundedRectangle(radius: 10))
+                PasteButton(payloadType: Pasted.self) { items in if let picture = items.first?.picture { Task { @MainActor in read(picture) } } }.labelStyle(.titleAndIcon).buttonBorderShape(.roundedRectangle(radius: 10)).controlSize(.large)
+                    // The system draws it; behind it stands the tile of the others.
+                    .frame(maxWidth: .infinity, minHeight: 52).background(Color.track.opacity(0.5), in: .rect(cornerRadius: 10))
             }
             way("From Files", "folder") { showsFiles = true }
             way("Write by hand", "square.and.pencil") {
