@@ -6,7 +6,7 @@ Its eleven trainings go from the names of the keys to difficult bars of your own
 
 ![The home page: a large button "Automatic practice", below it the eleven trainings and Repertoire on six cards, Reading, Listening, Theory, Technique, Making music and Pieces, and at the bottom the practice time of today and of the past seven days](docs/pictures/home.png)
 
-This page describes version 35 (December 2026). The practice times and results in the pictures are made up.
+This page describes version 35.1 (December 2026). The practice times and results in the pictures are made up.
 
 ## What you need
 
