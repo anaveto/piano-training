@@ -5663,7 +5663,13 @@ final class UITests: XCTestCase {
             app.launchArguments = ["-checkUp", "NO", "-output", "Everything on the keyboard", "-settings", "<" + Data(settings.utf8).map { String(format: "%02x", $0) }.joined() + ">"] + more
             app.launch()
             for name in ["leave", keyboard, "exact"] { step(name) }
-            if let chooses { home { app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", chooses)).firstMatch.tap() } }
+            if let chooses {
+                home {
+                    let other = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", chooses)).firstMatch
+                    scroll(to: other)
+                    other.tap()
+                }
+            }
             see("Connected")
             app.buttons["Sight reading"].tap()
             step("pedal")
@@ -5687,10 +5693,12 @@ final class UITests: XCTestCase {
         app.launch()
         for name in ["leave", "add A", "exact"] { step(name) }
         see("Connected")
-        let volume = app.steppers["Metronome volume"].firstMatch
+        // Its value stands before its name: "100%, Metronome volume".
+        let volume = app.steppers.matching(NSPredicate(format: "label ENDSWITH %@", "Metronome volume")).firstMatch
+        func stands(at text: String, line: UInt = #line) { XCTAssertTrue(app.steppers["\(text), Metronome volume"].firstMatch.waitForExistence(timeout: 3), "\(text): \(volume.label)", line: line) }
         func change(_ count: Int, _ button: Int, to text: String, line: UInt = #line) {
             for _ in 0..<count { volume.buttons.element(boundBy: button).tap() }
-            XCTAssertTrue(any(text).waitForExistence(timeout: 3), text, line: line)
+            stands(at: text, line: line)
             print("VOLUME \(text)")
         }
         home {
@@ -5700,7 +5708,7 @@ final class UITests: XCTestCase {
         }
         app.buttons["Sight reading"].tap()
         scroll(to: volume)
-        XCTAssertTrue(any("120%").exists)
+        stands(at: "120%")
         change(4, 0, to: "100%")
         shot("training")
         step("pedal")
@@ -5728,7 +5736,7 @@ final class UITests: XCTestCase {
         see("Connected")
         home {
             scroll(to: volume)
-            XCTAssertTrue(any("60%").exists)
+            stands(at: "60%")
         }
     }
 
