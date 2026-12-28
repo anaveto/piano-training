@@ -5,10 +5,6 @@ struct HarmonyView: View {
     let player: Player
     let statistics: Statistics
     let course: Course, leads: Course
-    @State private var showsProgress = false
-    @State private var showsSettings = false
-    @State private var started = false
-    @State private var byPedal = false
     /// "In a song", and the progressions that have one.
     @State private var sings = false
     @State private var sequences: [Together.Sequence] = []
@@ -29,75 +25,42 @@ struct HarmonyView: View {
     }
 
     var body: some View {
-        VStack(spacing: 24) {
-            PaperList {
-                Section {
-                    Toggle(.automatic, isOn: $settings.autoHarmony).padding(.vertical, 6)
-                    if settings.autoHarmony {
-                        CourseView(course: course).padding(.vertical, 6)
-                        Number(.target, usual: Settings.first.harmonyTarget, $settings.harmonyTarget, 10...100) { "\($0)% right" }.padding(.vertical, 6)
-                        Toggle(.chosen, isOn: $settings.harmony.chosen).padding(.vertical, 6)
-                    }
-                } footer: {
-                    Text(settings.autoHarmony ? "From easy to hard, each in all keys. \(settings.harmony.listens ? "The app plays each one first. " : "")\(settings.harmony.showsNew ? "A new one shows its notes; later only the chord symbols." : "")" : "Every chosen progression with every chosen voicing that fits it, in all chosen keys.")
-                }
-                if LeadBook.isThere {
-                    Section {
-                        Button { sings = true } label: {
-                            LabeledContent { Text(sequences.first?.name(numbers: own.numbers) ?? "None of these is in a tune") } label: { Label("In a song", systemImage: "music.note.list") }.padding(.vertical, 6)
-                        }
-                        .disabled(sequences.isEmpty)
-                    } footer: { Text("A tune that has these chords, and you play them under it: eight bars first, then all of it.") }
-                }
-                if !settings.autoHarmony || own.chosen { material }
-                if !settings.autoHarmony { how }
-                if !statistics.allTime(.harmony).isEmpty {
-                    Section("Errors by progression") {
-                        ErrorsView(subject: .harmony, rows: settings.harmonyErrors, color: settings.color(.wrong), showsProgress: $showsProgress, fallsBack: true).padding(.vertical, 6)
-                    }
-                }
-                Section {
-                    if !settings.autoHarmony { Number(.tempo, usual: nil, $settings.harmony.tempo, 20...300, step: 2) { "\($0) quarter notes a minute" }.padding(.vertical, 6) }
-                    Toggle(.metronome, isOn: $settings.metronome).padding(.vertical, 6)
-                    Toggle(.bass, isOn: $settings.harmony.bass).padding(.vertical, 6)
-                    Number("Rounds of a short progression", "How often you play a progression of up to four bars in a row.", usual: Settings.first.harmony.rounds, $settings.harmony.rounds, 1...8) { "\($0)" }.padding(.vertical, 6)
-                    Toggle(.listen, isOn: $settings.harmony.listens).padding(.vertical, 6)
-                    Waits(settings: $settings)
-                } header: { Text("Beat") }
-                Section("Strictness") {
-                    Number(.timing, usual: Settings.first.harmony.timing, $settings.harmony.timing, 10...300, step: 10) { "\($0) ms early or late" }.padding(.vertical, 6)
-                    Toggle(.noteLength, isOn: $settings.harmony.judgeLength).padding(.vertical, 6)
-                    Toggle(.octave, isOn: $settings.harmony.exact).padding(.vertical, 6)
-                }
-                Section("Sheet music") { NoteColors(settings: $settings) }
+        SetUpPage(player, statistics, course, $settings, errorsBy: "progression", isEmpty: !hasExercises) {
+            Section {
+                AutomaticRows(course, isOn: $settings.autoHarmony, chosen: $settings.harmony.chosen)
+            } footer: {
+                Text(settings.autoHarmony ? "From easy to hard, each in all keys. \(settings.listens ? "The app plays each one first. " : "")\(settings.showsNew ? "A new one shows its notes; later only the chord symbols." : "")" : "Every chosen progression with every chosen voicing that fits it, in all chosen keys.")
             }
-            .font(.title3)
-            StartButton(settings: settings, isDisabled: !hasExercises, isCovered: showsProgress || showsSettings) { (byPedal, started) = ($0, true) }
+            if LeadBook.isThere {
+                Section {
+                    Button { sings = true } label: {
+                        LabeledContent { Text(sequences.first?.name(numbers: own.numbers) ?? "None of these is in a tune") } label: { Label("In a song", systemImage: "music.note.list") }.padding(.vertical, 6)
+                    }
+                    .disabled(sequences.isEmpty)
+                } footer: { Text("A tune that has these chords, and you play them under it: eight bars first, then all of it.") }
+            }
+            if !settings.autoHarmony || own.chosen { material }
+            if !settings.autoHarmony { how }
+        } more: {
+            Section {
+                if !settings.autoHarmony { Number(.tempo, usual: nil, $settings.harmony.tempo, 20...300, step: 2) { "\($0) quarter notes a minute" }.padding(.vertical, 6) }
+                Toggle(.metronome, isOn: $settings.metronome).padding(.vertical, 6)
+                Toggle(.bass, isOn: $settings.playsBass).padding(.vertical, 6)
+                Number("Rounds of a short progression", "How often you play a progression of up to four bars in a row.", usual: Settings.first.harmony.rounds, $settings.harmony.rounds, 1...8) { "\($0)" }.padding(.vertical, 6)
+                Toggle(.listen, isOn: $settings.listens).padding(.vertical, 6)
+                Waits(settings: $settings)
+            } header: { Text("Beat") }
+            Strictness(settings: $settings, subject: .harmony)
         }
-        .background(Color.paper)
-        .navigationTitle("Progressions")
-        .navigationBarTitleDisplayMode(.inline)
-        .onChange(of: settings) {
-            settings.save()
-            course.adopt(settings)
-        }
-        .toolbar { AboutButton(.harmony, settings); SettingsButton(shows: $showsSettings) }
-        .sheet(isPresented: $showsSettings) { SettingsSheet(course: course, settings: $settings) }
-        .sheet(isPresented: $showsProgress) { ProgressSheet(subject: .harmony, color: settings.color(.wrong)) }
-        .navigationDestination(isPresented: $started) { SightReadingView(player, statistics, course, settings, waiting: settings.waitForPedal && !byPedal) }
         .navigationDestination(isPresented: $sings) { SightReadingView(player, statistics, leads, song, waiting: settings.waitForPedal, for: sequences) }
-        .task(id: "\(settings.autoHarmony) \(own.groups) \(own.keys.map(\.rawValue).sorted()) \(sings || started)") {
-            guard LeadBook.isThere, !sings, !started else { return }
+        .task(id: "\(settings.autoHarmony) \(own.groups) \(own.keys.map(\.rawValue).sorted()) \(sings)") {
+            guard LeadBook.isThere, !sings else { return }
             sequences = Together.inSongs(Together.played(course, settings), leads.settings.leads)
-        }
-        .onAppear {
-            // Another training may have changed them since this page was made.
-            settings = .load()
         }
     }
 
     @ViewBuilder private var material: some View {
-        ProgressionPicker(chosen: $settings.harmony.progressions, source: own.source)
+        ProgressionPicker(chosen: $settings.harmony.progressions, source: settings.chordSource)
         Section {
             ForEach(Voicing.allCases, id: \.self) { voicing in
                 Toggle(voicing.name, voicing.details, isOn: Binding { own.voicings.contains(voicing) } set: { _ in settings.harmony.voicings.formSymmetricDifference([voicing]) }).padding(.vertical, 4)

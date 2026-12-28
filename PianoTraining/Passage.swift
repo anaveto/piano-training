@@ -331,14 +331,17 @@ final class Passage {
             }
         }
         let model = Dictionary(grouping: piece.notes.indices.filter { isModel($0) && piece.notes[$0].key > 0 }) { piece.notes[$0].start }
-        dues = (written + (tapping?.unders ?? []).flatMap { under -> [Due] in
+        let free = (tapping?.unders ?? []).flatMap { under -> [Due] in
             // Tied over a bar line one key has several notes.
             let own = (model[under.from] ?? []).sorted { piece.notes[$0].key < piece.notes[$1].key }, low = own.prefix { piece.notes[$0].key == piece.notes[own[0]].key }
-            return [(notes: Array(low), tones: [under.bass], isLow: true), (Array(own.dropFirst(low.count)), under.others, false)].filter { !$0.notes.isEmpty }.map { notes, tones, isLow in
-                Due(key: piece.notes[notes[0]].key, notes: notes, staff: 1, voices: [piece.notes[notes[0]].voice], on: time(under.from), off: time(under.to), early: reach, late: between(under.from, under.to),
-                    exact: .infinity, lag: 0, last: .infinity, rolled: false, held: 0...(.infinity), ringsFor: nil, isLeft: false, tones: tones, isLow: isLow, top: under.top)
+            let hands: [(notes: [Int], tones: Set<Int>, isLow: Bool)] = [(Array(low), [under.bass], true), (Array(own.dropFirst(low.count)), under.others, false)]
+            return hands.filter { !$0.notes.isEmpty }.map { notes, tones, isLow -> Due in
+                let first = piece.notes[notes[0]]
+                return Due(key: first.key, notes: notes, staff: 1, voices: [first.voice], on: time(under.from), off: time(under.to), early: reach, late: between(under.from, under.to),
+                           exact: .infinity, lag: 0, last: .infinity, rolled: false, held: 0...(.infinity), ringsFor: nil, isLeft: false, tones: tones, isLow: isLow, top: under.top)
             }
-        }).sorted { ($0.on, $0.key) < ($1.on, $1.key) }
+        }
+        dues = (written + free).sorted { ($0.on, $0.key) < ($1.on, $1.key) }
         if let spare {
             spares = dues.filter { !$0.notes.contains(where: spare.counts) }
             dues.removeAll { !$0.notes.contains(where: spare.counts) }

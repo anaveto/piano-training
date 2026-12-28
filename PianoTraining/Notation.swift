@@ -84,10 +84,8 @@ struct StaffLayout {
             for (index, moment) in moments.enumerated() {
                 for staff in staves.indices {
                     let isLow = staves.count == 2 ? staff == 1 : staves[0] == .bass, own = moment.indices.filter { staves.count == 1 || (moment[$0].step < 28) == isLow }
-                    guard let bottom = own.map({ moment[$0].step }).min(), let top = own.map({ moment[$0].step }).max() else { continue }
-                    let octaves = isLow ? -max(0, (Self.low - bottom + 6) / 7) : max(0, (top - Self.high + 6) / 7)
-                    // A chord whose other notes would leave the staff keeps its ledger lines.
-                    guard octaves != 0, isLow ? top - 7 * octaves <= 28 : bottom - 7 * octaves >= 28 else { continue }
+                    let octaves = OctaveLine.up(own.map { moment[$0].step - (isLow ? 18 : 30) }, isUpper: !isLow, beyond: 3)
+                    if octaves == 0 { continue }
                     lines[index][staff] = octaves
                     for note in own { placed[index][note].step -= 7 * octaves }
                 }
