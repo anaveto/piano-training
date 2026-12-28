@@ -523,7 +523,8 @@ private struct Reader {
     private static let space = Engraver.space
     private static let alter = [0xE260: -1, 0xE261: 0, 0xE262: 1, 0xE263: 2, 0xE264: -2]
     /// The step (from C0) of the line that the clef names.
-    private static let clefSteps = [0xE050: 32, 0xE07A: 32, 0xE062: 24, 0xE07C: 24, 0xE05C: 28, 0xE07B: 28, 0xE052: 25]
+    private static let clefSteps = [0xE050: 32, 0xE07A: 32, 0xE062: 24, 0xE07C: 24, 0xE05C: 28, 0xE07B: 28,
+                                    0xE051: 18, 0xE052: 25, 0xE053: 39, 0xE054: 46, 0xE05D: 21, 0xE063: 10, 0xE064: 17, 0xE065: 31, 0xE066: 38]
     private let left: Set<String>
 
     init(notes: [Piece.Note], starts: [Int], tied: [Bool], sharps: Int, rows: Int, showsTempo: Bool) {
@@ -632,8 +633,10 @@ private struct Reader {
             }
             strokes.append(.init(note: owner, x1: x + w / 2, y1: y, x2: x + w / 2, y2: y + h, width: w))
         case "ellipse":
-            if name != "dots" && kind != "dots" { throw Music.Unfit("ellipse in \(kind)") }
             let r = value("rx")
+            // A dotted bar line: its points stand for the line, whose place is that of a bar line.
+            if kind == "barLine" { strokes.append(.init(note: owner, x1: value("cx"), y1: value("cy") - r, x2: value("cx"), y2: value("cy") + r, width: 2 * r)); break }
+            if name != "dots" && kind != "dots" { throw Music.Unfit("ellipse in \(kind)") }
             glyphs.append(.init(note: owner, code: 0xE1E7 + (r < 30 ? 0x2000 : 0), x: value("cx") - r, y: value("cy")))      // an augmentation dot
         case "text":
             var parts: [Piece.Word.Part] = []
@@ -681,7 +684,11 @@ private struct Reader {
         // A note of a second voice may stand a little to the left of the one before it in time: the bar does not go back.
         var kept: [Piece.Column] = [], back = 0
         for (tick, x) in columns.sorted(by: { $0.key < $1.key }) {
-            if x > kept.last?.x ?? .min { kept.append(.init(tick: tick, x: x)) } else if kept.last!.x - x > space { back += 1 }
+            if x > kept.last?.x ?? .min { kept.append(.init(tick: tick, x: x)) } else if kept.last!.x - x > space {
+                back += 1
+                // It is the one before that stands too far to the right, such as a rest of another voice: that one is left out.
+                if kept.count > 1, x > kept[kept.count - 2].x { kept[kept.count - 1] = .init(tick: tick, x: x) }
+            }
         }
         if kept.first?.tick != 0 { throw Music.Unfit("nothing at the beginning") }
         if back > 1 { throw Music.Unfit("times out of order") }
