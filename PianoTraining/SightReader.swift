@@ -78,8 +78,9 @@ final class SightReader {
     @ObservationIgnored private var part: Part?
     /// No beat: the music waits for the notes. In Sight reading the bars that went wrong come once more, and what goes wrong again becomes an exercise.
     @ObservationIgnored private var isFree = false
-    @ObservationIgnored private var again: (passage: Passage, bars: Range<Int>)?
-    @ObservationIgnored private var isSecond = false
+    /// These come after what stands on the page already; `seconds`: the exercises that they became.
+    @ObservationIgnored private var again: [(passage: Passage, bars: Range<Int>)] = []
+    @ObservationIgnored private var seconds: Set<ObjectIdentifier> = []
     /// An exercise whose speed is pushed: how far it is by what was played, and how far when all that stands on the page is clean.
     private struct Run {
         var climb: Climb, way: Climb
@@ -209,7 +210,7 @@ final class SightReader {
         statistics.begin(course.subject)
         course.begin(SkillMap.shared.gaps(course.subject))
         shelf?.favour(course.gaps)
-        (isFree, again, isSecond) = (part?.isFree == true || course.subject == .keys && !course.isPlacing && (settings.readsFree || course.readsFree) || course.subject == .technique && !settings.autoTechnique && settings.technique.isFree, nil, false)
+        (isFree, again, seconds) = (part?.isFree == true || course.subject == .keys && !course.isPlacing && (settings.readsFree || course.readsFree) || course.subject == .technique && !settings.autoTechnique && settings.technique.isFree, [], [])
         if isFree, part == nil { (self.settings.options.rhythmOnly, self.settings.options.accompanied, self.settings.options.transposes, self.settings.options.hidesPlayed, self.settings.options.sings, self.settings.options.look) = (false, false, false, false, false, 0) }
         (answered, shown, series.left, hidden) = (0, [], 0, 0)
         (drills, played, parts, report, figures) = ([], [:], [:], nil, nil)
@@ -1279,14 +1280,14 @@ final class SightReader {
 
     /// In free tempo the bars of the last extract that went wrong, once more.
     private func second() -> Passage? {
-        guard let (passage, bars) = again else { return nil }
-        again = nil
+        guard !again.isEmpty else { return nil }
+        let (passage, bars) = again.removeFirst()
         guard let music = passage.music, let engraver = Library.shared.engraver else { return nil }
         do {
             let sheet = music.sheet.excerpt(bars), piece = try sheet.engraved(engraver, tolerant: true).piece
-            let next = Passage(piece, settings, tempo: passage.tempo, caption: (passage.caption?.split(separator: "\n").first.map(String.init) ?? sheet.title) + "\n" + [piece.key.name, "\(Work.name(bars)) of these, once more"].joined(separator: " · "), item: passage.item, extract: (passage.id, passage.style ?? "", passage.level ?? 0))
+            let next = Passage(piece, settings, tempo: passage.tempo, caption: (passage.caption?.split(separator: "\n").first.map(String.init) ?? sheet.title) + "\n" + [piece.key.name, "\(Work.name(bars)) once more"].joined(separator: " · "), item: passage.item, extract: (passage.id, passage.style ?? "", passage.level ?? 0))
             next.source = { Passage.Score(sheet: sheet, whole: music.sheet, first: bars.lowerBound) }
-            isSecond = true
+            seconds.insert(ObjectIdentifier(next))
             return next
         } catch {
             log.error("bars of \(passage.id, privacy: .public) once more: \(error, privacy: .public)")
@@ -1298,8 +1299,7 @@ final class SightReader {
     private func read(freely passage: Passage, _ share: Double) {
         let failed = passage.music.map { passage.failed(in: $0.sheet) } ?? []
         var words = [share.formatted(.percent.precision(.fractionLength(0))) + " right"] + (passage.ownTempo.map { [passage.piece.tempo($0)] } ?? [])
-        if isSecond {
-            isSecond = false
+        if seconds.remove(ObjectIdentifier(passage)) != nil {
             if failed.isEmpty { words.append("clean the second time") } else if course.madeToday < settings.playing.made {
                 passage.makeExercise()
                 if let made = passage.made {
@@ -1310,7 +1310,7 @@ final class SightReader {
         } else {
             if settings.autoKeys, let level = passage.level { course.played(free: passage.id, level: level, marks: passage.difficulties, sharps: passage.piece.key.sharps, share: passage.fluency ?? share) } else { course.see(passage.id) }
             if let first = failed.first, let last = failed.last, passage.level != nil {
-                again = (passage, first..<last + 1)
+                again.append((passage, first..<last + 1))
                 words.append("once more: \(Work.name(first..<last + 1))")
             }
         }
@@ -1521,7 +1521,7 @@ final class SightReader {
 
     /// How many exercises there are from the one that is played on: as many as the page shows, and the one after them. In the automatic mode what is
     /// played decides on the first that is not there yet.
-    private var ahead: Int { isFree && part == nil ? 1 : max(isAutomatic ? settings.autoAhead : settings.ahead, room) }
+    private var ahead: Int { max(isAutomatic ? settings.autoAhead : settings.ahead, room) }
 
     /// The seconds until what stands on the page is played.
     private var open: Double {
@@ -1691,9 +1691,10 @@ final class SightReader {
             }
             reckon()
             record()
-            // In reading what was played decides what comes.
+            // In reading the bars that went wrong come once more, after what stands on the page already and also when the time is over.
             if part == nil { answer() }
-            guard part != nil || again != nil || isOver?(open) != true, append() else { return finish() }
+            while passages.count < playing + 1 + ahead, part != nil || !again.isEmpty || isOver?(open) != true, append() {}
+            guard playing + 1 < passages.count else { return finish() }
             if part != nil { answer() }
             playing += 1
             passages[playing].free()
