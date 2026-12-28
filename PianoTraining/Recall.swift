@@ -36,9 +36,13 @@ enum Recall {
         return off > 6 ? min(off % 12, 12 - off % 12) : off
     }
 
-    /// Both lines in their order, note by note: a pair costs by its distance, a note without a partner a half.
+    /// What a pair costs: by its distance; and as much as a missing note where it lies in another octave, so that no bass note stands in for one of the tune.
+    private static func price(_ one: Int, _ other: Int) -> Float { min(1, Float(distance(one, other)) / 4 + (abs(one - other) > 6 ? 0.5 : 0)) }
+
+    /// Both lines in their order, note by note: a pair costs by its distance, a note without a partner a half. The octave of the whole is free.
     static func pair(_ want: [Int], _ played: [Int]) -> (share: Double, partners: [Int?]) {
         guard !want.isEmpty, !played.isEmpty else { return (0, Array(repeating: nil, count: want.count)) }
+        let octave = 12 * Int((Double(played.sorted()[played.count / 2] - want.sorted()[want.count / 2]) / 12).rounded()), want = want.map { $0 + octave }
         let width = played.count + 1
         var cost = [Float](repeating: 0, count: (want.count + 1) * width)
         for place in 0..<width { cost[place] = 0.5 * Float(place) }
@@ -46,15 +50,16 @@ enum Recall {
             let here = (row + 1) * width
             cost[here] = 0.5 * Float(row + 1)
             for place in 1..<width {
-                let both = cost[here - width + place - 1] + min(1, Float(distance(key, played[place - 1])) / 4)
+                let both = cost[here - width + place - 1] + price(key, played[place - 1])
                 cost[here + place] = min(both, cost[here - width + place] + 0.5, cost[here + place - 1] + 0.5)
             }
         }
         var partners = [Int?](repeating: nil, count: want.count), row = want.count, place = played.count
         while row > 0, place > 0 {
             let here = cost[row * width + place]
-            if here == cost[(row - 1) * width + place - 1] + min(1, Float(distance(want[row - 1], played[place - 1])) / 4) {
-                (partners[row - 1], row, place) = (place - 1, row - 1, place - 1)
+            if here == cost[(row - 1) * width + place - 1] + price(want[row - 1], played[place - 1]) {
+                // In another octave it is no note of the tune.
+                (partners[row - 1], row, place) = (abs(want[row - 1] - played[place - 1]) > 6 ? nil : place - 1, row - 1, place - 1)
             } else if here == cost[(row - 1) * width + place] + 0.5 { row -= 1 } else { place -= 1 }
         }
         return (Double(1 - cost.last! / (0.5 * Float(want.count + played.count))), partners)
@@ -101,14 +106,25 @@ enum Recall {
             parts[number] = (parts[number].all + 1, parts[number].found + (isFound[index] ? 1 : 0))
         }
         heard.lost = parts.indices.filter { Double(parts[$0].found) < least * Double(parts[$0].all) }
-        // No eight bars of it are missing, wherever they begin.
-        let isWhole = want.phrases.indices.allSatisfy { first in
-            let begin = min(want.phrases[first], (want.phrases.last { $0 <= max(0, (want.line.last?.at ?? 0) - 8 * want.bar) } ?? want.phrases[0])), own = want.phrases.indices.filter { want.phrases[$0] >= begin && want.phrases[$0] < begin + 8 * want.bar }
-            let (all, found) = own.reduce((0, 0)) { ($0.0 + parts[$1].all, $0.1 + parts[$1].found) }
-            return Double(found) >= least * Double(all)
+        // No seven bars of it are missing, wherever they begin: what comes twice can be paired with either. And not many notes fewer than it has.
+        var from = 0, found = 0, isWhole = 5 * best.line.count >= 4 * keys.count
+        for (index, note) in want.line.enumerated() {
+            if isFound[index] { found += 1 }
+            while note.at - want.line[from].at >= 7 * want.bar {
+                if index - from >= 5, 5 * (found - (isFound[index] ? 1 : 0)) < index - from { isWhole = false }
+                if isFound[from] { found -= 1 }
+                from += 1
+            }
+        }
+        // Nor phrases in a row that last six.
+        var row = 0
+        for (number, begin) in want.phrases.enumerated() {
+            row = heard.lost.contains(number) ? row + (number + 1 < want.phrases.count ? want.phrases[number + 1] : max(begin, want.line.last?.at ?? 0)) - begin : 0
+            if row >= 6 * want.bar { isWhole = false }
         }
         // When each tick of the tune was played.
         let fixed = want.line.indices.filter { isFound[$0] }.map { (Double(want.line[$0].at), strokes[best.line[best.partners[$0]!]].on) }
+        let isLed = Set(want.line.indices.filter { isFound[$0] }.map { best.line[best.partners[$0]!] })
         func time(_ tick: Int) -> Double {
             guard let first = fixed.first, let last = fixed.last, last.0 > first.0 else { return fixed.first?.1 ?? 0 }
             let tick = Double(tick), pace = (last.1 - first.1) / (last.0 - first.0)
@@ -118,16 +134,25 @@ enum Recall {
             return to.0 == from.0 ? to.1 : from.1 + (to.1 - from.1) * (tick - from.0) / (to.0 - from.0)
         }
         if !want.low.isEmpty { heard.low = pair(want.low.map(\.key), line(strokes, from: best.split, isHigh: false).map { strokes[$0].key }).share }
+        // The tune may bring the note that makes a chord, but not everywhere.
+        var bare = 0
         for (number, chord) in want.chords.enumerated() {
-            let (begin, end) = (time(chord.from), time(chord.to)), early = min(0.25, 0.2 * (end - begin))
+            // Before the first note of the tune and after its last there is nothing that says when.
+            let begin = fixed.first.map { Double(chord.from) < $0.0 } ?? true ? -Double.infinity : time(chord.from), end = fixed.last.map { Double(chord.to) > $0.0 } ?? true ? Double.infinity : time(chord.to)
+            let early = min(0.25, 0.2 * (end - begin))
             // What is struck while it goes, and what is held into most of it.
-            let own = strokes.filter { $0.on >= begin - early && $0.on < max(begin + 0.1, end - early) || $0.on < begin - early && $0.off ?? .infinity > (begin + end) / 2 }
-            let hand = own.filter { $0.key < best.split }
-            let isLow = hand.first.map { $0.key % 12 == chord.bass } ?? false || hand.min { $0.key < $1.key }.map { $0.key % 12 == chord.bass } ?? false
-            if !isLow || !chord.core.isEmpty && !own.contains(where: { chord.core.contains($0.key % 12) }) { heard.off.append(number) }
+            let own = strokes.indices.filter { index in
+                let own = strokes[index]
+                return own.on >= begin - early && own.on < max(begin + 0.1, end - early) || own.on < begin - early && own.off ?? .infinity > (end.isFinite ? (begin + end) / 2 : begin + 0.5)
+            }
+            // The hand below: what is no note of the tune.
+            let hand = own.filter { !isLed.contains($0) }.map { strokes[$0].key }
+            let isLow = begin.isFinite && end.isFinite ? hand.first.map { $0 % 12 == chord.bass } ?? false || hand.min().map { $0 % 12 == chord.bass } ?? false : hand.contains { $0 % 12 == chord.bass }
+            if !isLow || !chord.core.isEmpty && !own.contains(where: { chord.core.contains(strokes[$0].key % 12) }) { heard.off.append(number) }
+            if !chord.core.isEmpty, !hand.contains(where: { chord.core.contains($0 % 12) }) { bare += 1 }
         }
         let isTune = heard.share >= bound(want.bars) && isWhole
-        heard.isRight = isTune && heard.low >= bound(want.bars) - 0.05 && 4 * heard.off.count <= want.chords.count
+        heard.isRight = isTune && heard.low >= bound(want.bars) - 0.05 && 4 * heard.off.count <= max(want.chords.count, want.chords.count > 1 ? 4 : 0) && 2 * bare <= want.chords.count
         // Something has to be worked on: the phrase of which least was there.
         if !isTune, heard.lost.isEmpty, let worst = parts.indices.min(by: { parts[$0].found * parts[$1].all < parts[$1].found * parts[$0].all }) { heard.lost = [worst] }
         return heard
