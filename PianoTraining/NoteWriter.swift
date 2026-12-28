@@ -1,3 +1,4 @@
+import Accelerate
 import AVFoundation
 import CoreML
 
@@ -107,6 +108,8 @@ struct NoteWriter {
             sound.withUnsafeMutableBytes { _ = CMBlockBufferCopyDataBytes(block, atOffset: 0, dataLength: count * 4, destination: $0.baseAddress! + old * 4) }
         }
         if let problem = reader.error { throw problem }
-        return sound
+        // Two channels as one can go above full scale, and the network cuts off what is there.
+        let loudest = vDSP.maximumMagnitude(sound)
+        return loudest > 1 ? vDSP.divide(sound, loudest) : sound
     }
 }
