@@ -12,6 +12,8 @@ struct Sheet: Codable, Equatable {
         var step: Int, alter = 0, isTied = false, isAcross = false
         /// As it stands beside the note: "3", or "4-5" where the finger changes.
         var finger: String?
+        /// A sharp, flat or natural sign that is there though the key gives it already, or a reminder that is not to be there; nothing for the usual rule.
+        var sign: Bool?
         var key: Int {
             let octave = step >= 0 ? step / 7 : (step - 6) / 7
             return 12 * (octave + 1) + [0, 2, 4, 5, 7, 9, 11][step - 7 * octave] + alter
@@ -44,10 +46,16 @@ struct Sheet: Codable, Equatable {
         /// Staccato, accent, tenuto, trill-mark ... by their names in MusicXML. Besides them "slash" and "long" for the two kinds of grace notes, "arpeggiate-down",
         /// "tremolo-3" with its strokes, and up to the next note "tremolo-to-3", "glissando" and "slide".
         var marks: Set<String> = []
+        /// Slurs of music that the app writes itself: each ends in the voice in which it begins, the last one first.
         var slurBegins = 0, slurEnds = 0
+        /// Those of a page: both ends have the slur's number, whatever lies between (SheetSigns.swift).
+        var slurs: [SlurEnd]?
+        /// Under one beam with the note before it, or not; nothing for the usual groups.
+        var beam: Bool?
         /// Where a picture showed it.
         var spot: CGPoint?
     }
+    struct SlurEnd: Codable, Equatable { var id: Int, begins: Bool }
     struct Voice: Codable, Equatable { var staff: Int, events: [Event] = [] }
     struct Clef: Codable, Equatable {
         var staff: Int, tick = 0, sign = "G", line = 2
@@ -62,7 +70,7 @@ struct Sheet: Codable, Equatable {
         var ticks: Int { beats * 1920 / unit }
     }
     /// Dynamics by their name, a hairpin ("crescendo", "diminuendo", "stop" with its number) or the pedal ("pedal start", "pedal stop", "pedal change"); with a text
-    /// "words", "tempo", "metronome", "rehearsal", "harmony" and "jump"; "segno" and "coda" (SheetSigns.swift).
+    /// "words", "tempo", "metronome", "rehearsal", "harmony", "jump" and "movement", the name of a part of the work; "segno" and "coda" (SheetSigns.swift).
     struct Sign: Codable, Equatable {
         var name: String, number = 1, staff: Int, tick: Int
         var text: String?, isAbove: Bool?
@@ -76,6 +84,8 @@ struct Sheet: Codable, Equatable {
         var clefs: [Clef] = [], time: Time?, sharps: Int?
         /// The reading of the picture did not fit into the bar, and was changed until it did.
         var isRepaired = false
+        /// What was changed, in words.
+        var repair: String?
         /// An upbeat, or a bar that is shorter or longer than its metre.
         var ticks: Int?
         var signs: [Sign]?
@@ -221,6 +231,9 @@ struct Sheet: Codable, Equatable {
         out.bars[0].time = time(at: range.lowerBound)
         out.bars[0].swing = swing(at: range.lowerBound)
         for staff in 0...1 where !out.bars[0].clefs.contains(where: { $0.staff == staff && $0.tick == 0 }) { out.bars[0].clefs.insert(clef(staff, at: range.lowerBound), at: 0) }
+        // A slur over the edge begins or ends with the passage.
+        let slurs = slurs(in: range)
+        if !slurs.isEmpty || out.bars.contains(where: \.hasSlurs) { out.set(slurs: slurs.map { own in Slur(from: own.from.moved(-range.lowerBound), to: own.to.moved(-range.lowerBound)) }) }
         guard after, range.upperBound < bars.count, sharps(at: range.upperBound) == sharps(at: range.upperBound - 1), time(at: range.upperBound) == time(at: range.upperBound - 1) else { return out }
         // What sounds on the first beat after it, as one chord for each hand that has a note there, in a bar of one beat.
         let metre = time(at: range.upperBound), beat = metre.unit >= 8 && metre.beats > 3 && metre.beats % 3 == 0 ? 3 * 1920 / metre.unit : 1920 / metre.unit
@@ -287,7 +300,8 @@ extension Sheet {
         guard !parts.isEmpty else { throw Unfit("no part") }
         let count = parts.map { $0.all("measure").count }.max()!
         bars = (0..<count).map { _ in Bar(voices: []) }
-        var spans: [(up: Int, staff: Int, bar: Int, tick: Int, last: Int, end: Int)] = []
+        var spans: [(up: Int, staff: Int, bar: Int, tick: Int, last: Int, end: Int)] = [], slurs = SlurReader()
+        let isOwn = root.all("identification/encoding/software").contains { $0.text == Self.program }
         // Lengths that cannot be: the file is damaged.
         var mode: String?, marked = false, isBroken = false, endings: [(bars: ClosedRange<Int>, name: String)] = [], ending: (bar: Int, name: String)?
         for (number, part) in parts.enumerated() {
@@ -366,6 +380,7 @@ extension Sheet {
                         if e.first("chord") != nil, var event = own.events.popLast() {
                             if let pitch { event.pitches.append(pitch) }
                             event.marks.formUnion(Self.marks(e))
+                            slurs.read(e, voice: "\(number) \(voice)", staff: hand, at: Double(index) * 100_000 + last, into: &event)
                             own.events.append(event)
                         } else {
                             if now - own.end > 0.5 { own.events.append(Event(gap: Int((now - own.end).rounded()))) }
@@ -378,7 +393,8 @@ extension Sheet {
                             // The time that the file gives it counts, where the way of writing says another.
                             if !isGrace, !isWhole, abs(event.length.ticks - length) > 1.5 { event.length = Self.length(for: length, like: event.length) }
                             if e.attributes["print-object"] == "no", event.pitches.isEmpty { event = Event(gap: Int(length.rounded())) }
-                            for slur in e.all("notations/slur") { if slur.attributes["type"] == "start" { event.slurBegins += 1 } else if slur.attributes["type"] == "stop" { event.slurEnds += 1 } }
+                            slurs.read(e, voice: "\(number) \(voice)", staff: hand, at: Double(index) * 100_000 + now, into: &event)
+                            if isOwn, let beam = e.all("beam").first(where: { $0.attributes["number"] ?? "1" == "1" })?.text { event.beam = beam == "continue" || beam == "end" }
                             let at = (e.attributes["comment"] ?? "").components(separatedBy: "imgpos:").dropFirst().first?.split(whereSeparator: { !"-0123456789".contains($0) }).prefix(2).compactMap { Int($0) } ?? []
                             if at.count == 2 { event.spot = CGPoint(x: at[0], y: at[1]) }
                             own.events.append(event)
@@ -433,6 +449,8 @@ extension Sheet {
             bars[index].voices = bars[index].voices.enumerated().sorted { ($0.element.staff, $0.offset) < ($1.element.staff, $1.offset) }.map(\.element)
         }
         while let last = bars.last, bars.count > 1, last.isBare { bars.removeLast() }
+        dropLooseSlurs()
+        if isOwn { usualBeams() }
         if isBroken { throw Unfit("a damaged file: some of its notes have no length that can be") }
         guard bars.contains(where: { $0.voices.contains { $0.events.contains { !$0.pitches.isEmpty } } }) else { throw Unfit("no notes") }
         if bars[0].sharps == nil { bars[0].sharps = 0 }
@@ -449,6 +467,7 @@ extension Sheet {
         guard let step = e.text("pitch/step").flatMap({ Music.letters.firstIndex(of: $0) }), let octave = e.number("pitch/octave"), (-1...10).contains(octave) else { return nil }
         var own = Pitch(step: step + 7 * octave, alter: max(-3, min(3, e.number("pitch/alter") ?? 0)), isTied: e.all("tie").contains { $0.attributes["type"] == "start" }, isAcross: staff == 1)
         own.finger = finger(e)
+        if e.first("accidental")?.attributes["cautionary"] == "yes" { own.sign = true }
         return own
     }
 

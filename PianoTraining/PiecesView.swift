@@ -380,7 +380,7 @@ struct PieceView: View {
             NavigationLink("Step by step") { LearningView(player: player, statistics: statistics, course: course, id: id) }
             Button("Print", systemImage: "printer") { prints = true }
             Button("Options") { showsOptions = true }
-            Button("Change notes") { if let piece { draft = Draft(piece, picture: UIImage(contentsOfFile: pieces.picture(id).path), isNew: false) } }
+            Button("Change notes") { if let piece { draft = Draft(piece, picture: UIImage(contentsOfFile: pieces.picture(id).path), bars: first == nil ? chosen : first.map { $0..<$0 + 1 }, isNew: false) } }
         }
         .sheet(isPresented: $showsOptions) {
             NavigationStack { OptionsPage(settings: $settings).toolbar { Button("Done") { showsOptions = false } } }
@@ -492,8 +492,8 @@ struct PieceView: View {
                 }
                 .lineLimit(1).minimumScaleFactor(0.7)
             }
-            if let bar = chosen?.lowerBound, first == nil, let page = UIImage(contentsOfFile: pieces.picture(id).path) {
-                Button("Compare with the page", systemImage: "doc.viewfinder") { draft = Draft(piece, picture: page, bar: bar, isNew: false) }.buttonStyle(.tall)
+            if chosen != nil, first == nil, let page = UIImage(contentsOfFile: pieces.picture(id).path) {
+                Button("Compare with the page", systemImage: "doc.viewfinder") { draft = Draft(piece, picture: page, bars: chosen, isNew: false) }.buttonStyle(.tall)
             }
             if chosen?.count == 1, let bar = chosen?.lowerBound, let own = Accompaniment(piece.sheet, bar: bar, id: "\(id)/\(bar)"), !settings.harmony.own.contains(where: { $0.id == own.id }) {
                 Button("Use the left hand under other chords", systemImage: "pianokeys") { use(own) }.buttonStyle(.tall)

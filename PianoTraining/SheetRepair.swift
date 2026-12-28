@@ -2,6 +2,18 @@ import Foundation
 
 /// A reader of pictures sees the notes and their keys nearly always, their lengths less often: the metre, a triplet or a
 /// silent beat of a second voice are missed, and the bar does not fit. These rules find the lengths that do.
+extension Sheet.Event {
+    /// Its notes by their letters, or that it is a rest.
+    var name: String { pitches.isEmpty ? "a rest" : pitches.map { Music.letters[$0.step % 7] + ($0.alter > 0 ? "♯" : $0.alter < 0 ? "♭" : "") }.joined(separator: " ") }
+}
+extension Sheet.Length {
+    /// "a dotted quarter", "a triplet eighth".
+    var name: String {
+        let own = [0: "whole bar", 1: "whole note", 2: "half", 4: "quarter", 8: "eighth", 16: "sixteenth", 32: "thirty-second", 64: "sixty-fourth"][type] ?? "\(type)th", more = (dots > 1 ? "doubly dotted " : dots > 0 ? "dotted " : "") + (isTuplet ? actual == 3 ? "triplet " : "\(actual):\(normal) " : "")
+        return ((more + own).first.map { "aeiou".contains($0) } == true ? "an " : "a ") + more + own
+    }
+}
+
 extension Sheet {
     mutating func repairRhythm() {
         for bar in bars.indices { bars[bar].ticks = nil }
@@ -12,7 +24,50 @@ extension Sheet {
                 if let new = fitting(bars[bar].voices[voice].events, bar: bar, voice: voice) { bars[bar].voices[voice].events = new }
             }
             bars[bar].isRepaired = bars[bar] != before && excess(bar) == 0
+            bars[bar].repair = bars[bar].isRepaired ? Self.told(before, bars[bar]) : nil
         }
+    }
+
+    /// What was changed, note by note: "B: a half in place of a quarter".
+    private static func told(_ old: Bar, _ new: Bar) -> String {
+        var out: [String] = []
+        for (a, b) in zip(old.voices, new.voices) where a != b {
+            var left = a.events.filter { $0.gap == nil && !$0.isGrace }[...]
+            for event in b.events where event.gap == nil && !event.isGrace {
+                guard let index = left.firstIndex(where: { $0.spot == event.spot && $0.pitches == event.pitches }) else { continue }
+                out += left[left.startIndex..<index].map { "\($0.name) left out" }
+                if left[index].length != event.length { out.append("\(event.name): \(event.length.name) in place of \(left[index].length.name)") }
+                left = left[(index + 1)...]
+            }
+            out += left.map { "\($0.name) left out" }
+        }
+        // The same said of several notes in a row is said once.
+        let all = out.reduce(into: [String]()) { if $0.last != $1 { $0.append($1) } }
+        return all.isEmpty ? "a silence was put in" : all.prefix(3).joined(separator: "; ") + (all.count > 3 ? " and \(all.count - 3) more" : "")
+    }
+
+    /// A bar that does not add up, made to: triplets that lack a note become plain, then the lengths that the picture suggests, then a rest at the end. Says what was done.
+    mutating func fit(_ bar: Int) -> String? {
+        guard excess(bar) != 0 else { return nil }
+        let old = self, whole = ticks(of: bar)
+        for spot in looseTuplets(bar) { (bars[bar].voices[spot.voice].events[spot.event].length.actual, bars[bar].voices[spot.voice].events[spot.event].length.normal) = (1, 1) }
+        if excess(bar) != 0 {
+            self = old
+            for voice in bars[bar].voices.indices where isOdd(voice, in: bar) { if let new = fitting(bars[bar].voices[voice].events, bar: bar, voice: voice) { bars[bar].voices[voice].events = new } }
+        }
+        if excess(bar) != 0 {
+            self = old
+            for staff in 0...1 {
+                // Only the longest voice has to fill it.
+                guard let voice = bars[bar].voices.indices.filter({ bars[bar].voices[$0].staff == staff }).max(by: { Self.starts(bars[bar].voices[$0].events, bar: whole).last! < Self.starts(bars[bar].voices[$1].events, bar: whole).last! }) else { continue }
+                let left = whole - Self.starts(bars[bar].voices[voice].events, bar: whole).last!
+                if left > 2 { bars[bar].voices[voice].events += Self.lengths(left).map { Event(length: $0) } }
+                while Self.starts(bars[bar].voices[voice].events, bar: whole).last! > whole, let last = bars[bar].voices[voice].events.last, last.pitches.isEmpty, bars[bar].voices[voice].events.count > 1 { bars[bar].voices[voice].events.removeLast() }
+            }
+        }
+        guard excess(bar) == 0, bars[bar] != old.bars[bar] else { self = old; return nil }
+        (bars[bar].isRepaired, bars[bar].repair) = (false, nil)
+        return Self.told(old.bars[bar], bars[bar])
     }
 
     // MARK: The metre

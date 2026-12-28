@@ -6,12 +6,12 @@ struct Draft: Identifiable {
     var picture: UIImage?
     /// What the app corrected in the reading.
     var fixes = ScanFixes()
-    /// The bar at which it opens.
-    var bar: Int?
+    /// The bars that are chosen when it opens.
+    var bars: Range<Int>?
     let isNew: Bool
     var id: String { work.id }
 
-    init(_ work: Work, picture: UIImage? = nil, fixes: ScanFixes = ScanFixes(), bar: Int? = nil, isNew: Bool) { (self.work, self.picture, self.fixes, self.bar, self.isNew) = (work, picture, fixes, bar, isNew) }
+    init(_ work: Work, picture: UIImage? = nil, fixes: ScanFixes = ScanFixes(), bars: Range<Int>? = nil, isNew: Bool) { (self.work, self.picture, self.fixes, self.bars, self.isNew) = (work, picture, fixes, bars, isNew) }
 
     // The system may end the app while it is in the background: what was not confirmed yet comes back when Pieces opens.
     private struct Unsaved: Codable { let work: Work, isNew: Bool }
@@ -60,8 +60,12 @@ struct SheetEditor: View {
     @State private var hand = 2
     /// A tap adds to what is chosen.
     @State private var adds = false
-    @State private var framedFrom: Pick?
-    @State private var numbered: Pick?
+    /// The note that was chosen before this one, a finger that rests on the notes, and where the lines are for it.
+    @State private var earlier: Spot?
+    @State private var holding: Hold?
+    @State private var places = Places()
+    /// A sign that goes from the chosen note to the one that is tapped next.
+    @State private var span: (id: String, from: Spot)?
     @State private var group: NoteSign.Group? = .notes
     @State private var said: String?
     /// So many of the chosen notes have got their finger.
@@ -96,6 +100,8 @@ struct SheetEditor: View {
     @State private var isAcross = false
     private var isBeside: Bool { isAcross ? besideAcross : besideUpright }
 
+    private struct Hold { let spot: Spot?, bar: Int, before: Spot?; var isMoved = false }
+    private final class Places { var lines: [Int: CGRect] = [:] }
     private struct Moment { let sheet: Sheet, pick: Pick, cursor: Spot?, fixes: ScanFixes }
 
     private var odd: [Int] { sheet.bars.indices.filter { sheet.excess($0) != 0 && !(sheet.bars[$0].ticks != nil) || sheet.bars[$0].isRepaired } }
@@ -156,7 +162,7 @@ struct SheetEditor: View {
             } message: { Text(problem ?? "") }
             .alert(entry.flatMap { NoteSign.named[$0.id]?.name } ?? "", isPresented: Binding { entry != nil } set: { if !$0 { entry = nil } }) {
                 TextField(entry?.id == "tuplet" ? "11 : 8" : entry.flatMap { NoteSign.named[$0.id]?.text } ?? "", text: Binding { entry?.text ?? "" } set: { entry?.text = $0 })
-                Button("Write") { write() }
+                Button("Write") { write() }.keyboardShortcut(.defaultAction)
                 Button("Cancel", role: .cancel) {}
             } message: { Text(entry.flatMap { own in NoteSign.named[own.id].map { $0.meaning + (own.id == "tuplet" ? "" : " Without a text it goes.") } } ?? "") }
         }
@@ -182,7 +188,7 @@ struct SheetEditor: View {
         isReady = true
         picture = draft.picture
         (sheet, fixes) = (draft.work.sheet, draft.fixes)
-        if let bar = draft.bar { (pick, goal) = (Pick(bars: bar..<bar + 1), bar) }
+        if let bars = draft.bars { (pick, goal) = (Pick(bars: bars), bars.lowerBound) }
         if draft.work.source == .hand, draft.isNew { (keys, cursor) = (.write, Spot(bar: 0, voice: 0, event: 0, pitch: nil)) }
         midi.onKey = { key, down, time, _ in
             if let recorder { recorder.key(key, down, time) } else if down { press(key, time) }
@@ -233,7 +239,7 @@ struct SheetEditor: View {
         // Bars that nothing was written into, at the end.
         while sheet.bars.count > 1, sheet.bars.last!.isBare { sheet.bars.removeLast() }
         var work = Pieces.shared[draft.work.id] ?? draft.work
-        for bar in sheet.bars.indices { sheet.bars[bar].isRepaired = false }
+        for bar in sheet.bars.indices { (sheet.bars[bar].isRepaired, sheet.bars[bar].repair) = (false, nil) }
         sheet.sortChords()
         work.take(sheet.fitted)
         // A passage by itself is practised from now on; a longer piece when its bars are chosen.
@@ -287,8 +293,12 @@ struct SheetEditor: View {
     /// The first note of it.
     private var first: Spot? { keys == .write ? cursor : sheet.chosen(pick, rests: true).first?.spot ?? pick.bars.map { Spot(bar: $0.lowerBound, voice: 0, event: 0, pitch: nil) } }
 
-    /// One tap on a sign.
+    /// One tap on a sign. One that goes from note to note asks for its end where a single note is chosen.
     private func put(_ id: String) {
+        if keys == .change, ["slur", "crescendo", "diminuendo", "pedal"].contains(id), pick.bars == nil, pick.notes.count == 1, span == nil, !sheet.has(id, pick), let from = pick.notes.first {
+            return (span, said) = ((id, from), "Tap the note where it ends.")
+        }
+        span = nil
         guard isScan, let sign = ["treble": "G", "bass": "F"][id], let picture else { return put(id, rereads: false) }
         // Whether the notes move with the clef stands in the picture; one that holds there already changes nothing.
         var other = sheet
@@ -410,12 +420,18 @@ struct SheetEditor: View {
                     if let page { ForEach(page.rows.indices, id: \.self) { number in row(page, page.rows[number], isBeside).id(number) } }
                 }
                 .padding(12)
+                .coordinateSpace(.named("notes"))
+                .gesture(Holding { hold($0, $1) })
             }
-            .scrollDisabled(framedFrom != nil)
             .onChange(of: [goal ?? -1, page == nil ? 0 : 1]) {
                 guard let bar = goal, let page, let row = page.rows.firstIndex(where: { $0.lines.contains { page.plate.engraving.lines[$0].contains(bar) } }) else { return }
                 withAnimation(Settings.load().moving) { scroll.scrollTo(row, anchor: .center) }
                 goal = nil
+            }
+            // The line of a chosen note is seen whole, with its picture.
+            .onChange(of: first?.bar) {
+                guard goal == nil, holding == nil, let bar = first?.bar, let page, let row = page.rows.firstIndex(where: { $0.lines.contains { page.plate.engraving.lines[$0].contains(bar) } }) else { return }
+                withAnimation(Settings.load().moving) { scroll.scrollTo(row) }
             }
         }
     }
@@ -427,7 +443,7 @@ struct SheetEditor: View {
             let own = (keys == .write ? Pick(Set([cursor].compactMap { $0 })) : pick), spots = sheet.chosen(own, rests: true).filter { bars.contains($0.spot.bar) }.compactMap { sheet.event($0.spot)?.spot }
             let ground = own.bars == nil || spots.isEmpty ? nil : spots.reduce(CGRect(origin: spots[0], size: .zero)) { $0.union(CGRect(origin: $1, size: .zero)) }.insetBy(dx: -0.012 * frame.width, dy: -0.012 * frame.width).intersection(frame)
             let scan = ScanLine(picture: image, frame: frame, marks: own.bars == nil ? spots : [], ground: ground) { place in
-                if let spot = sheet.spot(near: place, within: 0.05 * frame.width, in: bars) { tap(spot) }
+                if let spot = sheet.spot(near: place, within: 0.05 * frame.width, in: bars) { tap(spot, spot.bar) }
             }
             if isBeside {
                 HStack(spacing: 10) {
@@ -439,13 +455,59 @@ struct SheetEditor: View {
     }
 
     private func line(_ plate: Plate, _ number: Int) -> some View {
-        let own = SheetLine(plate: plate, number: number, tint: tint, chosen: marked(plate), position: listening == nil && recorder == nil ? nil : position, tap: { spot, _ in tap(spot) }, drag: drag, frame: keys == .change ? frame : nil)
+        let own = sheetLine(plate, number)
         return VStack(spacing: 0) {
             SwingMarks(plate.engraving.piece, plate.engraving.piece.lines[number], width: SheetLine.width - Drawing.margin)
-            SheetLine.Numbers(line: own, chosen: keys == .change ? pick.bars : nil, name: { sheet.number($0) }) { from, to, ends in choose(min(from, to)..<max(from, to) + 1, ends) }
-            own
+            SheetLine.Numbers(line: own, chosen: keys == .change ? pick.bars : nil, name: { sheet.number($0) }) { choose($0) }
+            own.overlay { names(plate, number) }.onGeometryChange(for: CGRect.self) { $0.frame(in: .named("notes")) } action: { places.lines[number] = $0 }
         }
     }
+
+    /// Each note by its name and place, for those who do not see the page.
+    private func names(_ plate: Plate, _ number: Int) -> some View {
+        let line = plate.engraving.piece.lines[number], heads = Dictionary(line.heads.map { (plate.engraving.spots[$0.note].place, $0) }) { a, _ in a }.sorted { $0.key < $1.key }
+        return GeometryReader { area in
+            let scale = area.size.width / SheetLine.width
+            ForEach(heads, id: \.key) { place, head in
+                if let event = sheet.event(place.spot) {
+                    let staff = sheet.bars[place.bar].voices[place.voice].staff, voice = sheet.lane(place.bar, place.voice).number
+                    Color.clear.frame(width: 16, height: 16).accessibilityElement()
+                        .accessibilityLabel("\(event.name), \(sheet.name(place.bar..<place.bar + 1)), \(staff == 0 ? "right" : "left") hand\(voice > 0 ? ", voice \(voice + 1)" : ""), \(place.event + 1)")
+                        .offset(x: (Double(head.x) + 0.6 * Drawing.space + Drawing.margin) * scale - 8, y: Double(head.y) * scale - 8)
+                }
+            }
+        }
+        .allowsHitTesting(false)
+    }
+
+    private func sheetLine(_ plate: Plate, _ number: Int) -> SheetLine {
+        SheetLine(plate: plate, number: number, tint: tint, chosen: marked(plate), position: listening == nil && recorder == nil ? nil : position, tap: { spot, bar in tap(spot, bar) },
+                  handle: keys == .change && pick.bars == nil && pick.notes.count == 1 && !adds && span == nil ? pick.notes.first : nil, drag: drag)
+    }
+
+    /// A finger that rests on a note chooses from there to where it goes; without moving, from the note that was chosen before. On the numbers it chooses bars.
+    private func hold(_ point: CGPoint, _ phase: Holding.Phase) {
+        guard keys == .change, let page, let place = places.lines.filter({ page.plate.engraving.lines.indices.contains($0.key) }).min(by: { far($0.value, point) < far($1.value, point) }) else { return }
+        let line = sheetLine(page.plate, place.key), at = CGPoint(x: point.x - place.value.minX, y: point.y - place.value.minY)
+        let isNumber = at.y < 0, hit = line.hit(at, width: place.value.width, reach: phase == .began ? 3 : 12)
+        switch phase {
+        case .began:
+            // Not on the picture.
+            guard at.x >= 0, at.x <= place.value.width, at.y >= -SheetLine.Numbers.height, at.y <= place.value.height else { return }
+            (said, fingered, span) = (nil, 0, nil)
+            holding = Hold(spot: isNumber ? nil : hit.spot, bar: hit.bar, before: pick.bars == nil && pick.notes.count == 1 ? pick.notes.first : nil)
+            UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+            pick = isNumber || hit.spot == nil ? Pick(bars: hit.bar..<hit.bar + 1, hand: hand) : Pick([hit.spot!])
+        case .moved:
+            guard let own = holding else { return }
+            if let from = own.spot { if let to = hit.spot, to != from { holding?.isMoved = true; pick = sheet.choice(from: from, to: to) } }
+            else { pick = Pick(bars: min(own.bar, hit.bar)..<max(own.bar, hit.bar) + 1, hand: hand) }
+        case .ended:
+            if let own = holding, !own.isMoved, let to = own.spot, let from = own.before, from.place != to.place { pick = sheet.choice(from: from, to: to) }
+            (holding, earlier) = (nil, nil)
+        }
+    }
+    private func far(_ frame: CGRect, _ point: CGPoint) -> Double { max(0, frame.minY - SheetLine.Numbers.height - point.y, point.y - frame.maxY) }
 
     private func marked(_ plate: Plate) -> Set<Int> {
         let all = keys == .write ? Pick(Set([cursor].compactMap { $0 })) : pick
@@ -465,32 +527,31 @@ struct SheetEditor: View {
         return pick.bars?.contains(bar) == true || keys == .write && bar == cursor?.bar ? Color.track.opacity(0.4) : nil
     }
 
-    /// One note; the same once more: its whole chord. With "Several" each tap adds, or takes away.
-    private func tap(_ spot: Spot?) {
+    /// One note; the same once more: its whole chord. With "Several" each tap adds, or takes away. Beside the notes: the bar.
+    private func tap(_ spot: Spot?, _ bar: Int) {
         (said, fingered) = (nil, 0)
         if keys == .write { if let spot { cursor = spot }; return }
-        guard let spot else { if !adds { pick = Pick() }; return }
+        guard let spot else { return choose(bar) }
+        if let span {
+            self.span = nil
+            pick = sheet.choice(from: span.from, to: spot)
+            return put(span.id)
+        }
         if adds {
             var own = pick.bars == nil ? pick.notes : Set(sheet.chosen(pick).map(\.spot))
             if own.remove(spot) == nil { own.insert(spot) }
             pick = Pick(own)
-        } else if pick.notes == [spot], spot.pitch != nil { pick = Pick([Spot(bar: spot.bar, voice: spot.voice, event: spot.event, pitch: nil)]) } else { pick = Pick([spot]) }
+        } else if pick.notes == [spot], spot.pitch != nil { pick = Pick([Spot(bar: spot.bar, voice: spot.voice, event: spot.event, pitch: nil)]) } else {
+            earlier = pick.bars == nil && pick.notes.count == 1 ? pick.notes.first : nil
+            pick = Pick([spot])
+        }
     }
 
-    private func frame(_ spots: Set<Spot>, _ ends: Bool) {
-        if framedFrom == nil { framedFrom = adds ? pick : Pick() }
-        (said, fingered, pick) = (nil, 0, Pick(spots.union(framedFrom!.notes)))
-        if ends { framedFrom = nil }
-    }
-
-    /// Whole bars: a finger along their numbers, or one tap on the first and one on the last.
-    private func choose(_ bars: Range<Int>, _ ends: Bool) {
+    /// A whole bar; after it another one: all from the first to the last.
+    private func choose(_ bar: Int) {
         if keys == .write { keys = .change }
-        // What was chosen when the finger came down.
-        let old = numbered ?? pick
-        numbered = ends ? nil : old
-        (said, fingered) = (nil, 0)
-        if bars.count == 1, let own = old.bars, own.count == 1, own != bars { pick = Pick(bars: min(own.lowerBound, bars.lowerBound)..<max(own.upperBound, bars.upperBound), hand: hand) } else { pick = Pick(bars: bars, hand: hand) }
+        (said, fingered, span, earlier) = (nil, 0, nil, nil)
+        if let own = pick.bars, own.count == 1, own.lowerBound != bar { pick = Pick(bars: min(own.lowerBound, bar)..<max(own.upperBound, bar + 1), hand: hand) } else { pick = Pick(bars: bar..<bar + 1, hand: hand) }
     }
 
     @State private var dragged: (spot: Spot, sheet: Sheet)?
@@ -515,7 +576,9 @@ struct SheetEditor: View {
         VStack(spacing: 8) {
             if isScan, draft.isNew { corrected }
             HStack(spacing: 8) {
-                Text(state).lineLimit(2).minimumScaleFactor(0.6).frame(maxWidth: .infinity, alignment: .leading).accessibilityIdentifier("State")
+                Text(state).lineLimit(2).minimumScaleFactor(0.6).frame(maxWidth: standing.isEmpty ? .infinity : nil, alignment: .leading).accessibilityIdentifier("State")
+                if !standing.isEmpty { here }
+                if let bar = first?.bar, sheet.bars[bar].ticks == nil, sheet.excess(bar) != 0 { Button("Make it fit") { var new = sheet; let done = new.fit(bar); take(new, saying: done ?? "Nothing fits by itself: please compare with the page.") }.buttonStyle(.tall).fixedSize() }
                 if keys == .change, pick.bars != nil {
                     Picker("Hands", selection: Binding { pick.hand } set: { (hand, pick.hand) = ($0, $0) }) {
                         Text("Both").tag(2)
@@ -523,15 +586,14 @@ struct SheetEditor: View {
                         Text("Left").tag(1)
                     }
                     .pickerStyle(.segmented).fixedSize()
+                } else if keys == .change, let earlier, pick.notes.count == 1, let own = pick.notes.first, own.place != earlier.place {
+                    Button("Choose up to here") { (pick, self.earlier) = (sheet.choice(from: earlier, to: own), nil) }.buttonStyle(.tall).fixedSize()
                 } else if keys == .change, !pick.isEmpty { Button("All like this") { (pick, fingered) = (sheet.alike(pick), 0) }.buttonStyle(.tall).fixedSize() }
                 if keys == .change { Toggle("Several", isOn: $adds).toggleStyle(.button).buttonStyle(.bordered).fixedSize() }
                 if !odd.isEmpty { Button { goToOdd() } label: { Label("\(odd.count) to look at", systemImage: "arrow.right").lineLimit(1) }.buttonStyle(.tall).fixedSize().accessibilityLabel("Next bar to look at") }
-                Picker("Keys", selection: $keys) { ForEach(Keys.allCases, id: \.self) { Text($0.rawValue) } }.pickerStyle(.segmented).fixedSize()
-                    .onChange(of: keys) { if keys == .write { cursor = sheet.chosen(pick, rests: true).first?.spot ?? Spot(bar: sheet.bars.count - 1, voice: 0, event: 0, pitch: nil) } else { pick = Pick(Set([cursor].compactMap { $0 })) } }
-                Button("Play it in time", systemImage: "record.circle") { record() }.labelStyle(.iconOnly).buttonStyle(.tall).disabled(midi.connected == nil)
             }
-            // What a reading gets wrong most often, and the ornaments, stand here in any case.
-            HStack(spacing: 6) { signs(["8va", "8vb", "loco", "trill-mark", "mordent", "turn", "arpeggiate", "grace-short", "flat", "natural", "sharp", "tie"]); SignButton("Delete", image: "trash") { delete() }.disabled(first == nil) }
+            // What is put in or taken out most often stands here in any case.
+            HStack(spacing: 6) { signs(quick); SignButton("Delete", image: "trash") { delete() }.disabled(first == nil) }
             HStack(spacing: 6) {
                 ForEach(NoteSign.Group.allCases, id: \.self) { own in
                     Button { group = group == own ? nil : own } label: {
@@ -540,20 +602,58 @@ struct SheetEditor: View {
                     .buttonStyle(.plain).accessibilityAddTraits(group == own ? .isSelected : [])
                 }
             }
-            if let group { LazyVGrid(columns: [GridItem(.adaptive(minimum: group == .order || group == .words || group == .bars ? 82 : 46), spacing: 6)], spacing: 6) { buttons(group) }.id(group).frame(minHeight: isAcross ? 44 : 94, alignment: .top) }
+            if group == .keys { keyboard } else if let group { LazyVGrid(columns: [GridItem(.adaptive(minimum: group == .order || group == .words || group == .bars ? 82 : 46), spacing: 6)], spacing: 6) { buttons(group) }.id(group).frame(minHeight: isAcross ? 44 : 94, alignment: .top) }
         }
         .font(.title3)
         .padding(.horizontal, 12).padding(.vertical, 8)
         .background(Color.card)
     }
 
+    /// For notes, and for bars.
+    private var quick: [String] {
+        keys == .change && pick.bars != nil ? ["repeat-begin", "repeat-end", "ending-1", "ending-2", "light-light", "light-heavy", "movement", "tempo", "8va", "8vb", "loco", "crescendo"]
+            : ["slur", "tie", "grace-short", "trill-mark", "arpeggiate", "8va", "8vb", "crescendo", "diminuendo", "flat", "natural", "sharp"]
+    }
+    private static let written = ["words": "Words …", "tempo": "Tempo …", "metronome": "♩ = …", "harmony": "Chord …", "rehearsal": "Letter …", "movement": "Name …"]
+    private var standing: [Standing] { keys == .change ? sheet.standing(pick) : [] }
+
+    /// What stands at the chosen place: a tap takes it away, each thing by itself.
+    private var here: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 6) {
+                ForEach(standing) { own in
+                    Button { let on = pick; edit { $0.take(away: own, of: on) } } label: { Label(own.name, systemImage: "xmark").labelStyle(Crossed()) }.buttonStyle(.plain).accessibilityLabel("Take away: \(own.name)")
+                }
+            }
+        }
+        .frame(maxWidth: .infinity)
+    }
+    private struct Crossed: LabelStyle {
+        func makeBody(configuration: Configuration) -> some View {
+            HStack(spacing: 6) { configuration.title.lineLimit(1); configuration.icon.font(.footnote.bold()).foregroundStyle(.secondary) }.font(.callout).padding(.horizontal, 12).frame(minHeight: 40).background(Color.button.opacity(0.55), in: .capsule).contentShape(.capsule)
+        }
+    }
+
+    /// What the keys of the piano do.
+    private var keyboard: some View {
+        HStack(spacing: 12) {
+            Picker("Keys", selection: $keys) { ForEach(Keys.allCases, id: \.self) { Text($0.rawValue) } }.pickerStyle(.segmented).fixedSize()
+                .onChange(of: keys) { if keys == .write { cursor = sheet.chosen(pick, rests: true).first?.spot ?? Spot(bar: sheet.bars.count - 1, voice: 0, event: 0, pitch: nil) } else { pick = Pick(Set([cursor].compactMap { $0 })) } }
+            Button("Play it in time", systemImage: "record.circle") { record() }.buttonStyle(.tall).disabled(midi.connected == nil)
+            Spacer(minLength: 0)
+        }
+        .frame(minHeight: isAcross ? 44 : 94, alignment: .top)
+    }
+
     private func signs(_ ids: [String]) -> some View {
         let on = target
-        return ForEach(ids, id: \.self) { id in SignButton(NoteSign.named[id]!, isOn: !on.isEmpty && sheet.has(id, on)) { put(id) } }
+        return ForEach(ids, id: \.self) { id in
+            if let text = Self.written[id] { SignButton(NoteSign.named[id]!.name, text: text) { entry = Entry(id: id, text: written(id)) } } else { SignButton(NoteSign.named[id]!, isOn: !on.isEmpty && sheet.has(id, on)) { put(id) } }
+        }
     }
 
     @ViewBuilder private func buttons(_ group: NoteSign.Group) -> some View {
-        let quick: Set = ["8va", "8vb", "loco", "trill-mark", "mordent", "turn", "arpeggiate", "grace-short", "flat", "natural", "sharp", "tie"], rest = NoteSign.group(group).map(\.id).filter { !quick.contains($0) }
+        let rest = NoteSign.group(group).map(\.id).filter { !quick.contains($0) }
         switch group {
         case .notes: lengths
         case .octaves:
@@ -563,9 +663,10 @@ struct SheetEditor: View {
             SignButton("Change of finger", text: "4 – 5", isOn: joined != nil) { join() }
             SignButton("No finger", text: "none") { put(finger: 0) }
         case .words:
-            ForEach(rest, id: \.self) { id in SignButton(NoteSign.named[id]!.name, text: ["words": "Words …", "tempo": "Tempo …", "metronome": "♩ = …", "harmony": "Chord …", "rehearsal": "Letter …"][id]) { entry = Entry(id: id, text: written(id)) }.disabled(first == nil) }
-            ForEach(["cresc.", "dim.", "rit.", "a tempo", "legato", "dolce", "simile", "m.d.", "m.g.", "una corda", "tre corde"], id: \.self) { word in SignButton(word, text: word) { let on = target; edit { try $0.write("words", word, on: on) } }.disabled(first == nil) }
+            signs(rest)
+            ForEach(["dolce", "cresc.", "poco cresc.", "decresc.", "dim.", "rit.", "a tempo", "legato", "simile", "m.d.", "m.g.", "una corda", "tre corde"], id: \.self) { word in SignButton(word, text: word) { let on = target; edit { try $0.write("words", word, on: on) } }.disabled(first == nil) }
         case .bars: bars
+        case .keys: EmptyView()
         default: signs(rest)
         }
     }
@@ -598,7 +699,7 @@ struct SheetEditor: View {
         SignButton("Lower", image: "arrow.down") { move(-1) }
         SignButton("Octave higher", image: "arrow.up.to.line") { move(7) }
         SignButton("Octave lower", image: "arrow.down.to.line") { move(-7) }
-        signs(["double-sharp", "flat-flat", "treble", "bass"])
+        signs(["join", "separate", "double-sharp", "flat-flat", "treble", "bass"])
         SignButton("Earlier", image: "arrow.left") { shift(false) }
         SignButton("Later", image: "arrow.right") { shift(true) }
         SignButton("Note above it", text: "+ note") { var chosen = on; var new = sheet; chosen = new.addNotes(on); take(new, pick: keys == .change ? chosen : nil) }
@@ -667,9 +768,10 @@ struct SheetEditor: View {
     private func look(_ change: ScanRepair.Change) { (keys, pick, goal, said) = (.change, Pick(bars: change.bars.lowerBound..<change.bars.upperBound + 1, hand: change.staff), change.bars.lowerBound, nil) }
 
     private var state: String {
-        guard let first, sheet.bars.indices.contains(first.bar) else { return "Tap a note, draw over several, or tap the numbers of bars." }
+        guard let first, sheet.bars.indices.contains(first.bar) else { return "Tap a note or the number of a bar." }
         let bar = sheet.bars[first.bar], excess = bar.ticks == nil ? sheet.excess(first.bar) : 0
-        let fault = excess == 0 ? (bar.isRepaired ? ": made to fit with a triplet, please compare" : "") : ": \(Self.words(abs(excess))) too \(excess > 0 ? "long" : "short")"
+        let loose = excess == 0 ? [] : sheet.looseTuplets(first.bar).compactMap { sheet.event($0)?.name }
+        let fault = excess == 0 ? (bar.isRepaired ? ": changed until it added up (\(bar.repair ?? "lengths")). Please compare" : "") : !loose.isEmpty ? ": \(loose.joined(separator: ", ")) part of a triplet that lacks a note" : ": \(Self.words(abs(excess))) too \(excess > 0 ? "long" : "short")"
         if keys == .change, let range = sheet.bars(of: pick), pick.bars != nil || pick.notes.count > 1 {
             return pick.bars != nil ? sheet.name(range).capitalizedFirst + (range.count == 1 ? fault : "") : "\(pick.notes.count) notes in \(sheet.name(range))"
         }

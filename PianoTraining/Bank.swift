@@ -163,7 +163,8 @@ struct Piece {
         var place: Int { row ?? staff }
     }
     struct Column { let tick: Int, x: Int }
-    struct Glyph { let note: Int, code: Int, x: Int, y: Int }
+    /// `upright`: added to the code of a sign that is turned to stand on its left end, as the wave of a rolled chord.
+    struct Glyph { let note: Int, code: Int, x: Int, y: Int; static let upright = 0x40000 }
     struct Stroke { let note: Int, x1: Int, y1: Int, x2: Int, y2: Int, width: Int }
     struct Shape { let note: Int, curved: Bool, points: [CGPoint] }
     /// Text beside the notes, in parts of one style each; a part in the music font has its signs. `anchor`: 0 where it begins at x, 0.5 where its middle is there.

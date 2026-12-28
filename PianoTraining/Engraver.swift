@@ -211,9 +211,12 @@ struct Music {
                 let isTwo = heads[Moment(begin: begin, main: main, place: place)]!.count > 1, isUnsure = isTwo || isOpen.contains(place)
                 if isTwo { isOpen.insert(place) } else { isOpen.remove(place) }
                 // A tie carries its sign over the bar line, for itself only.
+                let asked = note.attributes.removeValue(forKey: "sign")
                 if note.all("tie").contains(where: { $0.attributes["type"] == "stop" }) { continue }
                 let usual = now[place] ?? signature[step]!, reminder = now[place] == nil && before[place] ?? alter != alter
-                if alter != usual || reminder || isUnsure { note.children.insert(Node("accidental", text: sign), at: note.children.lastIndex { head.contains($0.name) }! + 1) }
+                if alter == usual, !isUnsure, let asked {
+                    if asked == "yes" { note.children.insert(Node("accidental", ["cautionary": "yes"], text: sign), at: note.children.lastIndex { head.contains($0.name) }! + 1) }
+                } else if alter != usual || reminder || isUnsure { note.children.insert(Node("accidental", text: sign), at: note.children.lastIndex { head.contains($0.name) }! + 1) }
                 now[place] = alter
             }
             before = Dictionary(row.map { let p = pitch($0.note); return (Place(staff: $0.note.text("staff") ?? "", step: p.step, octave: p.octave), p.alter) }) { $1 }
@@ -420,13 +423,14 @@ private struct Timed {
         func has(_ note: Node, _ path: String) -> Bool { note.all("notations").contains { $0.first(path) != nil } }
         func place(_ note: Node) -> Place { Place(staff: (note.number("staff") ?? 1) - 1, voice: note.number("voice") ?? 1) }
         let keys = order.map { $0.note.first("pitch") == nil ? 0 : Int($0.note.attributes["key"]!)! }, places = order.map { place($0.note) }
-        var slurs: [(voice: Int, start: Int, end: Int)] = [], open: [String: (voice: Int, start: Int)] = [:]
+        // From one voice to another the end may stand before the beginning.
+        var slurs: [(voice: Int, start: Int, end: Int)] = [], open: [String: (voice: Int, start: Int)] = [:], early: [String: Int] = [:]
         for (index, entry) in order.enumerated() {
             for kind in ["stop", "start"] {
                 for slur in entry.note.all("notations/slur") where slur.attributes["type"] == kind {
                     let number = slur.attributes["number"] ?? "1"
-                    if kind == "start" { open[number] = (places[index].voice, entry.start) }
-                    else if let begun = open.removeValue(forKey: number) { slurs.append((begun.voice, begun.start, entry.start)) }
+                    if kind == "start" { if let end = early.removeValue(forKey: number), end > entry.start { slurs.append((places[index].voice, entry.start, end)) } else { open[number] = (places[index].voice, entry.start) } }
+                    else if let begun = open.removeValue(forKey: number) { slurs.append((begun.voice, begun.start, entry.start)) } else { early[number] = entry.start }
                 }
             }
         }
@@ -477,6 +481,8 @@ private struct Reader {
     private var octaves: [(left: Int, right: Int, y: Int, code: Int)] = [], words: [Piece.Word] = []
     /// Octave lines by their times, and the height of the room between the staves that a hairpin kept for one of them.
     private var given: [[Int]] = [], rooms: [Int: Int] = [:]
+    /// Around which point the signs are turned upright that are drawn now: the wave of a rolled chord.
+    private var turned: (x: Int, y: Int)?
 
     private static let space = Engraver.space
     private static let alter = [0xE260: -1, 0xE261: 0, 0xE262: 1, 0xE263: 2, 0xE264: -2]
@@ -545,6 +551,9 @@ private struct Reader {
         }
         // The stem and the dots of a chord belong to its highest note, as -2 less its number: they stay black.
         if name == "chord", let top = e.children.compactMap({ $0.attributes["id"].flatMap { $0.first == "n" ? Int($0.dropFirst()) : nil } }).filter(notes.indices.contains).max() { owner = -2 - top }
+        let above_ = turned
+        defer { turned = above_ }
+        if let turn = e.attributes["transform"], turn.hasPrefix("rotate(-90") { let own = Self.numbers(String(turn.dropFirst(10))); if own.count == 2 { turned = (own[0], own[1]) } }
         func value(_ key: String) -> Int { Int((Double(e.attributes[key] ?? "") ?? 0).rounded(.toNearestOrEven)) }
         let width = Int(Double(e.attributes["stroke-width"] ?? "") ?? 0)
         switch e.name {
@@ -553,7 +562,7 @@ private struct Reader {
             let parts = transform.components(separatedBy: "scale("), at = Self.numbers(parts[0])
             let scale = parts[1].dropLast().components(separatedBy: ", ")
             guard scale[0] == scale[1], let size = ["0.72": 0, "0.54": 0x2000, "0.36": 0x4000][scale[0]] else { throw Music.Unfit("sign of size \(scale) in \(kind)") }
-            glyphs.append(.init(note: owner, code: code + size, x: at[0], y: at[1]))
+            if let turned { glyphs.append(.init(note: owner, code: Piece.Glyph.upright + code + size, x: turned.x + at[1] - turned.y, y: turned.y - at[0] + turned.x)) } else { glyphs.append(.init(note: owner, code: code + size, x: at[0], y: at[1])) }
             if kind == "notehead" { heads.append((owner, at[0], at[1])) }
             else if kind == "accid", owner >= 0, let alter = Self.alter[code] { signs[owner] = alter }
             else if kind == "clef" || (0xE050...0xE07F).contains(code) { clefs.append((at[0], at[1], code)) }
