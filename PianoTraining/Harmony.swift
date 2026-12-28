@@ -31,7 +31,7 @@ struct Numeral: Hashable {
     /// "1 5 6- 4", as bands in Nashville write it. In minor the home chord is 6-, so that the same chords have the same numbers in major and in minor.
     func number(isMinor: Bool) -> String {
         func place(_ letter: Int, _ semitones: Int) -> String {
-            let own = isMinor ? (letter: (letter + 5) % 7, semitones: (semitones + 9) % 12) : (letter, semitones), off = (own.semitones - Self.scale[own.letter] + 18) % 12 - 6
+            let own = isMinor ? (letter: (letter + 5) % 7, semitones: (semitones + 9) % 12) : (letter: letter, semitones: semitones), off = (own.semitones - Self.scale[own.letter] + 18) % 12 - 6
             return (off < 0 ? "♭" : off > 0 ? "♯" : "") + "\(own.letter + 1)"
         }
         let name = type.rawValue, kind = name.hasPrefix("dim") ? "°" + name.dropFirst(3) : name.hasPrefix("m") && !name.hasPrefix("maj") ? "-" + name.dropFirst() : name
