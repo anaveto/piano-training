@@ -366,7 +366,7 @@ extension EarMusic.Piece {
     init?(_ sheet: Sheet, id: Int, title: String) {
         guard !sheet.bars.contains(where: { $0.voices.contains { $0.events.contains(where: \.isGrace) } }) else { return nil }
         // At 60 quarter notes a minute a second is one of them.
-        let hands = [0, 1].map { sheet.sounding(tempo: 60, staff: $0) }
+        let hands = [0, 1].map { sheet.sounding(tempo: 60, staff: $0, .plain) }
         var moments: [Moment] = [], starts: [Double] = [], at = 0.0
         for (hand, note) in hands.enumerated().flatMap({ hand, notes in notes.map { (hand, $0) } }).sorted(by: { ($0.1.on, $0.1.key) < ($1.1.on, $1.1.key) }) {
             if moments.last.map({ note.on - $0.at > 0.02 }) ?? true { moments.append(Moment(at: note.on)) }
