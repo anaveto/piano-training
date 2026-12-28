@@ -475,10 +475,12 @@ struct Heading {
         let number = "(?:no?[.ºo°r]*|n[.ºo°r]+|/|,)\\s*"
         each("\\b(?:op|opus|oeuvre)[.:;,]?\\s*(\\d{1,3})(?:[a-z]?[\\s,.]*\(number)(\\d{1,2})\\b)?") { parts in
             guard let own = parts[0] else { return }
-            var inner = parts[1]
+            var inner = parts[1], isGuess = false
             // "Op. 10" on one line, "No. 3" on another.
-            if inner == nil { var all: Set<String> = []; each("\\bn[.ºo°r]+\\s*(\\d{1,2})\\b") { if let one = $0[0] { all.insert(one) } }; if all.count == 1 { inner = all.first } }
+            if inner == nil { var all: Set<String> = []; each("\\bn[.ºo°r]+\\s*(\\d{1,2})\\b") { if let one = $0[0] { all.insert(one) } }; if all.count == 1 { (inner, isGuess) = (all.first, true) } }
             found.append("op\(own)" + (inner.map { "-\($0)" } ?? ""))
+            // "Sonata No. 8, Op. 13": the number may be that of the sonata.
+            if isGuess { found.append("op\(own)") }
         }
         each("\\bbwv\\.?\\s*(anh\\.?\\s*)?(\\d{1,4})") { found.append("bwv" + ($0[0] == nil ? "" : "anh") + ($0[1] ?? "")) }
         each("\\b(?:kv|k)[.\\s]{0,3}(\\d{1,3})\\b") { found.append("k" + ($0[0] ?? "")) }
