@@ -153,7 +153,8 @@ struct Shaping {
             loud[beat] = own[beat].map { Double(strokes[$0.stroke].velocity) }.reduce(0, +) / Double(own[beat].count)
             if let tempo = tempo[beat] {
                 let parts = own[beat].map { (strokes[$0.stroke].off - strokes[$0.stroke].on) / max(0.02, (notes[$0.note].off - notes[$0.note].on) * 60 / tempo) }.sorted()
-                length[beat] = parts[parts.count / 2]
+                // Shorter than a third is short, longer than twice is held by the pedal: how much more a recording does not tell.
+                length[beat] = min(max(parts[parts.count / 2], 0.35), 2)
             }
             let top = own[beat].map { notes[$0.note].key }.max()!, (upper, lower) = (own[beat].filter { notes[$0.note].key >= top - 4 }, own[beat].filter { notes[$0.note].key < top - 4 })
             if !lower.isEmpty {
