@@ -152,7 +152,7 @@ struct Guide: Equatable {
                 "What helps": "While it counts, look at signature, metre and the hardest bar. Keep your eyes ahead of your hands."])
         case .notes where Quiz.kind(item) == nil:
             return Guide(Subject.notes.title, "Listen, then play the same notes.", [
-                "What to do": "Listen, find the note on the piano, and play it in the same octave. Only your first answer counts, for the score at the top and for how soon the note comes again. The speaker button plays the question again.",
+                "What to do": "Listen. When the sign at the top says “Play”, find the note on the piano and play it in the same octave. Only your first answer counts, for the score at the top and for how soon the note comes again. The speaker button plays the question again.",
                 "What helps": "Sing the note before you play it. New notes come one by one, among the ones you know.",
                 "From easy to hard": "One note at a time, then more octaves, then two or more notes in a row."])
         case .chords:
@@ -163,7 +163,7 @@ struct Guide: Equatable {
         case .notes, .byEar, .theory:
             guard let kind = Quiz.kind(item) else { return nil }
             var own = Guide(kind.title, kind.task, [
-                "What to do": kind.help,
+                "What to do": kind.help + (subject == .theory ? "" : " The sign at the top says when to listen and when to play."),
                 "What counts": kind == .side ? "Only the direction: any key above or below the first note, or the same key." : "The right notes" + ([.staff, .far, .clef].contains(kind) ? ", in the written octave." : (subject == .theory ? settings.theory : subject == .notes ? settings.heard : settings.byEar).exact ? ", in the right octave." : ", in any octave.") + (subject != .theory ? " The first try counts. The speaker button plays the question again." : "")])
             // What the very item means, unless that would be the answer.
             if facts.isOpen || !Quiz.isAnswer(item), let text = Quiz.explained(item, besides: facts.isOpen ? nil : facts.asked) { own.rows.insert(Row(head: Quiz.name(item) ?? kind.title, text: text), at: 0) }
@@ -173,10 +173,10 @@ struct Guide: Equatable {
             let own = settings.solo, fours = way == .fours
             return Guide("Improvisation: \(way.name.lowercased())", way.task, [
                 "What it is": "Making up a line while the chords go by. You learn it like a language: first copy, then speak.",
-                "1. Listen": fours || !own.listens ? nil : "The app plays a short line over the chords, once round, and counts you in.",
+                "1. Listen": fours || !own.listens ? nil : "The app plays a short line over the chords, once round. Then it counts one bar: “Your turn in 4, 3, 2, 1” at the top of the page.",
                 "2. Copy": fours || own.matches == 0 ? nil : "Play the same line" + (own.along ? " together with the app" : "") + ". It is on the staff, and its keys light up on the keyboard as they sound. Any octave will do.",
                 "3. Your own": fours || own.frees == 0 ? nil : "The chords go on, and the line is yours. Keep going: a simple line without a gap is better than a clever one with holes. Repeat a bit of the line you copied, change its rhythm, turn it round.",
-                "Trading fours": fours ? "The app plays four bars, then you answer with four, and so on." : nil,
+                "Trading fours": fours ? "The app plays four bars, and the sign at the top counts down over the last of them. Then you answer with four, and so on." : nil,
                 "Chord symbols": symbols + further,
                 "Which notes": way.details.prefix(1).uppercased() + way.details.dropFirst() + "." + (facts.shown == .notes ? " They are marked in blue on the keyboard on the page; the dark ones belong to the current chord." : "") + " Orange is what the app plays, green a key you play that fits, red one that does not.",
                 "What counts": fours ? "How many notes fit." : "How much of the line was right; whether your own went on without a gap; and how many of its notes fit. There are no marks for taste.",

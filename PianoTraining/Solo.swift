@@ -231,18 +231,24 @@ struct SoloExercise {
         }
         let round = Double(4 * once * progression.bars), line = Self.line(moments.filter { $0.from < round }, once * progression.bars, way, motif, turn)
         (self.round, self.line, rest) = (round, line, Double(plan.rest))
-        (copied, lead) = (round * Double(plan.matches), plan.listens ? round : 4)
+        (copied, lead) = (round * Double(plan.matches), plan.listens ? round + 4 : 4)
         func moved(_ notes: [Note], _ beats: Double) -> [Note] { notes.map { Note(key: $0.key, on: $0.on + beats, off: $0.off + beats, force: $0.force) } }
-        // Before the first bar it sounds as it will.
-        self.backing = (plan.listens ? moved(backing.filter { $0.on < round }, -round) : []) + backing
-        phrases = (plan.listens ? moved(line, -round) : []) + (plan.along ? (0..<plan.matches).flatMap { moved(line, round * Double($0)) } : [])
+        // Before the first bar it sounds as it will; then a bar is counted without it.
+        self.backing = (plan.listens ? moved(backing.filter { $0.on < round }, -lead) : []) + backing
+        phrases = (plan.listens ? moved(line, -lead) : []) + (plan.along ? (0..<plan.matches).flatMap { moved(line, round * Double($0)) } : [])
     }
 
     /// What is asked at a beat.
     enum Stage { case count, listen, copy, own, app }
     func stage(at beat: Double) -> Stage {
-        if beat < 0 { return lead > 4 ? .listen : .count }
+        if beat < 0 { return beat < -4 ? .listen : .count }
         return way == .fours ? isUsers(beat) ? .own : .app : beat < copied ? .copy : .own
+    }
+
+    /// The beats left in the bar before the user's part: the one that is counted, or the last one of the app's four.
+    func left(at beat: Double) -> Int? {
+        guard beat < 0 || !isUsers(beat) else { return nil }
+        return (1...4).first { let next = beat.rounded(.down) + Double($0); return next >= 0 && next < beats && isUsers(next) }
     }
 
     /// A line to copy, of the notes that this way of playing asks for: few notes, the same rhythm in each bar, and small steps from one to the next.

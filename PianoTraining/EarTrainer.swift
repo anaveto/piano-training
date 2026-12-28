@@ -34,6 +34,9 @@ final class EarTrainer: Asking {
     var course: Course { notes.course }
     var score: Score { notes.score + short.score }
     var isAttended: Bool { current.isAttended }
+    var turn: Turn? { current.turn }
+    var takesTurns: Bool { true }
+    var strays: Int { notes.strays + short.strays }
 
     func enter() {
         notes.enter()
@@ -51,6 +54,10 @@ final class EarTrainer: Asking {
     }
 
     func stop() { current.stop() }
-    func key(_ note: Int, _ down: Bool) { current.key(note, down) }
+    func key(_ note: Int, _ down: Bool) {
+        // A key may go up when the other one asks already.
+        if !down, isNotes { short.key(note, false) }
+        current.key(note, down)
+    }
     func guide(_ settings: Settings) -> Guide? { current.guide(settings) }
 }
