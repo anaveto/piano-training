@@ -49,7 +49,7 @@ struct SoloView: View {
                 Toggle(way.name, way.details, isOn: Binding { own.ways.contains(way) } set: { _ in settings.solo.ways.formSymmetricDifference([way]) }).padding(.vertical, 4)
             }
         }
-        ProgressionPicker(chosen: $settings.solo.progressions, source: own.source)
+        ProgressionPicker(chosen: $settings.solo.progressions, source: settings.chordSource)
         Section("Keys") { SightKeyPicker(keys: $settings.solo.keys) }
     }
 }

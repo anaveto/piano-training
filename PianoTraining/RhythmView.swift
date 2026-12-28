@@ -42,13 +42,10 @@ struct RhythmView: View {
                 Toggle(.metronome, isOn: $settings.metronome).padding(.vertical, 6)
                 Number(.swing, usual: nil, $settings.rhythm.swing, 52...75) { "\($0) : \(100 - $0)" + ($0 == 67 ? ", as in triplets" : "") }.padding(.vertical, 6)
                 Number("Bars of an exercise", nil, usual: nil, $settings.rhythm.bars, 1...16) { "\($0)" }.padding(.vertical, 6)
-                if settings.autoRhythm || own.kind != .echo { Toggle(.listen, isOn: $settings.rhythm.listens).padding(.vertical, 6) }
+                if settings.autoRhythm || own.kind != .echo { Toggle(.listen, isOn: $settings.listens).padding(.vertical, 6) }
                 Waits(settings: $settings)
             }
-            Section("Strictness") {
-                Number(.timing, usual: Settings.first.rhythm.timing, $settings.rhythm.timing, 10...200, step: 5) { "\($0) ms early or late" }.padding(.vertical, 6)
-                Toggle(.noteLength, isOn: $settings.rhythm.judgeLength).padding(.vertical, 6)
-            }
+            Strictness(settings: $settings, subject: .rhythm)
         }
     }
 

@@ -290,30 +290,19 @@ struct Settings: Codable, Equatable {
     var firstWait = 0.5
     var countWait = 0.5
     /// Rows under "Most errors".
-    var noteErrors = 5
-    var byEarErrors = 5
+    var errors = 5
     var byEar = Quiz()
     var heard = Quiz(.notes)
     /// Notes and chords by ear without the automatic mode: single notes, or the other questions.
     var asksNotes = true
-    var theoryErrors = 5
     var theory = Quiz(.theory)
-    var chordErrors = 5
-    var keyErrors = 5
-    var techniqueErrors = 5
-    var harmonyErrors = 5
-    var soloErrors = 5
-    var leadsErrors = 5
-    var transposingErrors = 5
-    var rhythmErrors = 5
-    var passageErrors = 5
     /// Per cent of the size that the staff has by itself, and of the page's width for sight reading.
     var staffSize = 100
     var lineSize = 100
     /// The automatic mode's chords: so many of the most frequent ones, or of those only the chosen roots and chords.
     var autoFrequent = Settings.allChords
     var autoChosen = false
-    /// The frequencies, and whether symbols with a bass note come, too: one of the chord's own, or another one.
+    /// The frequencies, of progressions too, and whether symbols with a bass note come, too: one of the chord's own, or another one.
     var chordSource = ChordSource.both
     var inversions = true
     var otherBass = true
@@ -330,32 +319,24 @@ struct Settings: Codable, Equatable {
     /// Seconds that a chord sounds.
     var chordDuration = 0.5
 
-    /// Per cent right that sight reading aims at, and how far off it may be before the tempo changes.
-    var target = 80
-    var margin = 5
-    /// The same for Technique, where the speed changes.
     var technique = Technique()
     /// How even an exercise is played, in Technique and Pieces, and how a session pushes the speed.
     var strict = Strict()
     var push = Push()
     /// How hard the keys are struck from ppp to fff.
     var levels = [22, 32, 44, 56, 68, 82, 96, 110]
-    /// For Progressions, Lead sheets, Transposition and Rhythm, the tempo.
-    var harmonyTarget = 85
-    var harmonyMargin = 5
     var harmony = Harmony()
-    var soloTarget = 85
-    var soloMargin = 5
     var solo = Solo()
-    var leadsTarget = 85
-    var leadsMargin = 5
     var leads = Leads()
-    var transposingTarget = 85
-    var transposingMargin = 5
     var transposing = Transposing()
-    var rhythmTarget = 85
-    var rhythmMargin = 5
     var rhythm = Rhythm()
+    /// Where chords are played by their symbols: only the right octave counts, something new has its notes written out until it was right once, and the app
+    /// plays the bass note that the hands leave out.
+    var exact = false
+    var showsNew = false
+    var playsBass = true
+    /// The app plays the exercise first, where it has chords or a rhythm.
+    var listens = false
     /// And for passages.
     var playing = Playing()
     /// Plain errors of a page that was read are corrected by the app itself (ScanRepair.swift).
@@ -387,10 +368,10 @@ struct Settings: Codable, Equatable {
     /// While reading.
     var options = Options()
 
-    /// Automatic practice: per cent right at least and at most, minutes of a block at least and at most, minutes of a
-    /// session (0: no end), and the trainings that it leaves out.
+    /// Per cent right at least and at most, in each training by itself and in Automatic practice: below it gets easier, above harder.
     var practiceLow = 80
     var practiceHigh = 90
+    /// Automatic practice: minutes of a block at least and at most, minutes of a session (0: no end), and the trainings that it leaves out.
     var practiceShort = 3
     var practiceBlock = 5
     var practiceLength = 0
@@ -527,16 +508,23 @@ struct Settings: Codable, Equatable {
         if let old = try JSONSerialization.jsonObject(with: data) as? [String: Any], (old["push"] as? [String: Any])?["begins"] == nil, stuckDays == 7 { stuckDays = 1 }
         // Before version 18 the loudness was not judged unless the user chose it.
         if let old = try JSONSerialization.jsonObject(with: data) as? [String: Any], old["levels"] == nil { (self.options.dynamics, playing.options.dynamics) = (.counted, .counted) }
-        // Before version 22 the length was not judged in these unless the user chose it, and new questions of Theory came with their answer.
-        if let old = try JSONSerialization.jsonObject(with: data) as? [String: Any], old["cursor"] == nil { (harmony.judgeLength, leads.judgeLength, rhythm.judgeLength, theory.showNew) = (true, true, true, false) }
+        // Before version 22 new questions of Theory came with their answer.
+        if let old = try JSONSerialization.jsonObject(with: data) as? [String: Any], old["cursor"] == nil { theory.showNew = false }
         // Before version 23 a rhythm was known at the tempo of its start, and could go on up to 160.
-        if let old = try JSONSerialization.jsonObject(with: data) as? [String: Any], (old["harmony"] as? [String: Any])?["showsNew"] == nil, rhythm.most == 160 { rhythm.most = Rhythm().most }
+        if let old = try JSONSerialization.jsonObject(with: data) as? [String: Any], old["showsNew"] == nil, (old["harmony"] as? [String: Any])?["showsNew"] == nil, rhythm.most == 160 { rhythm.most = Rhythm().most }
         // Before version 36 only one pedal did something: the others give way to it.
         if let old = try JSONSerialization.jsonObject(with: data) as? [String: Any], old["leftButton"] == nil {
             if pedal == leftButton { leftButton = 66 }
             if pedal == rightButton { rightButton = 66 }
         }
         let first = Settings()
+        // Until version 35 several trainings had these each for itself: what was set in one of them is now that of all.
+        if let old = try JSONSerialization.jsonObject(with: data) as? [String: Any], old["listens"] == nil {
+            func own<Value: Equatable>(_ name: String, _ first: Value, _ trainings: [String] = ["harmony", "leads"]) -> Value { trainings.compactMap { (old[$0] as? [String: Any])?[name] as? Value }.first { $0 != first } ?? first }
+            (listens, exact, showsNew, playsBass) = (own("listens", first.listens, ["harmony", "leads", "rhythm"]), own("exact", first.exact), own("showsNew", first.showsNew), own("bass", first.playsBass))
+            if chordSource == first.chordSource { chordSource = ChordSource(rawValue: own("source", first.chordSource.rawValue, ["harmony", "solo"])) ?? first.chordSource }
+            errors = ["note", "byEar", "theory", "chord", "key", "technique", "harmony", "solo", "leads", "transposing", "rhythm", "passage"].compactMap { old[$0 + "Errors"] as? Int }.first { $0 != first.errors } ?? first.errors
+        }
         // The limits of the tunes were whole numbers of the measure of the extracts.
         if let old = (try JSONSerialization.jsonObject(with: data) as? [String: Any])?["leads"] as? [String: Any], old["levelLow"] == nil, let low = old["lowest"] as? Int, let high = old["highest"] as? Int {
             (leads.levelLow, leads.levelHigh) = (low == 1 ? 0 : 10 * low, 10 * high)

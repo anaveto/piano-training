@@ -37,7 +37,7 @@ struct SetUpPage<Rows: View, More: View>: View {
                 rows
                 if !statistics.allTime(subject).isEmpty {
                     Section("Errors by \(kind)") {
-                        ErrorsView(subject: subject, rows: settings[keyPath: subject.errors], color: settings.color(.wrong), showsProgress: $showsProgress, fallsBack: true).padding(.vertical, 6)
+                        ErrorsView(subject: subject, rows: settings.errors, color: settings.color(.wrong), showsProgress: $showsProgress, fallsBack: true).padding(.vertical, 6)
                     }
                 }
                 more
@@ -83,16 +83,6 @@ struct AutomaticRows<Facts: View>: View {
             CourseView(course: course).padding(.vertical, 6)
             facts
             Toggle(.chosen, isOn: $isChosen).padding(.vertical, 6)
-        }
-    }
-}
-
-extension Subject {
-    /// Rows of the list of its errors.
-    var errors: WritableKeyPath<Settings, Int> {
-        switch self {
-        case .notes: \.noteErrors; case .byEar: \.byEarErrors; case .theory: \.theoryErrors; case .chords: \.chordErrors; case .technique: \.techniqueErrors; case .rhythm: \.rhythmErrors; case .harmony: \.harmonyErrors
-        case .leads: \.leadsErrors; case .transposing: \.transposingErrors; case .solo: \.soloErrors; case .passages: \.passageErrors; case .keys: \.keyErrors
         }
     }
 }

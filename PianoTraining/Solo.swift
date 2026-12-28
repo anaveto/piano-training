@@ -47,7 +47,6 @@ struct Solo: Codable, Equatable {
     /// Of 100, for progressions of jazz and blues: the first of two eighths.
     var swing = 62
     /// The automatic mode, as in Progressions.
-    var source = ChordSource.both
     var chosen = false
     var first = 70
     var most = 200
@@ -64,7 +63,7 @@ struct Solo: Codable, Equatable {
     }
 
     /// "I-V-vi-IV:tones:7", the last number the key: the frequent progressions, the narrow choices and the keys that occur most first.
-    var items: [String] {
+    func items(_ source: ChordSource = .both) -> [String] {
         let every = chosen && !groups.isEmpty ? Set(groups) : nil
         var all: [(level: Double, item: String)] = []
         for (own, level) in Progression.ladder(source) {

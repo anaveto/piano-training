@@ -62,7 +62,7 @@ struct TechniqueView: View {
                 Toggle(.metronome, isOn: $settings.metronome).padding(.vertical, 6)
                 Waits(settings: $settings)
             } header: { Text("Beat") }
-            Strictness(settings: $settings)
+            Strictness(settings: $settings, subject: .technique)
             Evenly(strict: $settings.strict)
             Section("Sheet music") {
                 Choice("Finger numbers", "Which notes have the number of the finger beside them.", Technique.Fingers.allCases, $settings.technique.fingers, \.rawValue)

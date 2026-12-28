@@ -30,15 +30,11 @@ struct LeadView: View {
                 if !settings.autoLeads { Number(.tempo, usual: nil, $settings.leads.tempo, 20...300, step: 2) { "\($0) quarter notes a minute" }.padding(.vertical, 6) }
                 Toggle(.metronome, isOn: $settings.metronome).padding(.vertical, 6)
                 Toggle(.tune, isOn: $settings.leads.tune).padding(.vertical, 6)
-                Toggle(.bass, isOn: $settings.leads.bass).padding(.vertical, 6)
-                Toggle(.listen, isOn: $settings.leads.listens).padding(.vertical, 6)
+                Toggle(.bass, isOn: $settings.playsBass).padding(.vertical, 6)
+                Toggle(.listen, isOn: $settings.listens).padding(.vertical, 6)
                 Waits(settings: $settings)
             } header: { Text("Beat") }
-            Section("Strictness") {
-                Number(.timing, usual: Settings.first.leads.timing, $settings.leads.timing, 10...300, step: 10) { "\($0) ms early or late" }.padding(.vertical, 6)
-                Toggle(.noteLength, isOn: $settings.leads.judgeLength).padding(.vertical, 6)
-                Toggle(.octave, isOn: $settings.leads.exact).padding(.vertical, 6)
-            }
+            Strictness(settings: $settings, subject: .leads)
         }
     }
 

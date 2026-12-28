@@ -19,7 +19,7 @@ struct HarmonyView: View {
             Section {
                 AutomaticRows(course, isOn: $settings.autoHarmony, chosen: $settings.harmony.chosen)
             } footer: {
-                Text(settings.autoHarmony ? "From easy to hard, each in all keys. \(settings.harmony.listens ? "The app plays each one first. " : "")\(settings.harmony.showsNew ? "A new one shows its notes; later only the chord symbols." : "")" : "Every chosen progression with every chosen voicing that fits it, in all chosen keys.")
+                Text(settings.autoHarmony ? "From easy to hard, each in all keys. \(settings.listens ? "The app plays each one first. " : "")\(settings.showsNew ? "A new one shows its notes; later only the chord symbols." : "")" : "Every chosen progression with every chosen voicing that fits it, in all chosen keys.")
             }
             if !settings.autoHarmony || own.chosen { material }
             if !settings.autoHarmony { how }
@@ -27,21 +27,17 @@ struct HarmonyView: View {
             Section {
                 if !settings.autoHarmony { Number(.tempo, usual: nil, $settings.harmony.tempo, 20...300, step: 2) { "\($0) quarter notes a minute" }.padding(.vertical, 6) }
                 Toggle(.metronome, isOn: $settings.metronome).padding(.vertical, 6)
-                Toggle(.bass, isOn: $settings.harmony.bass).padding(.vertical, 6)
+                Toggle(.bass, isOn: $settings.playsBass).padding(.vertical, 6)
                 Number("Rounds of a short progression", "How often you play a progression of up to four bars in a row.", usual: Settings.first.harmony.rounds, $settings.harmony.rounds, 1...8) { "\($0)" }.padding(.vertical, 6)
-                Toggle(.listen, isOn: $settings.harmony.listens).padding(.vertical, 6)
+                Toggle(.listen, isOn: $settings.listens).padding(.vertical, 6)
                 Waits(settings: $settings)
             } header: { Text("Beat") }
-            Section("Strictness") {
-                Number(.timing, usual: Settings.first.harmony.timing, $settings.harmony.timing, 10...300, step: 10) { "\($0) ms early or late" }.padding(.vertical, 6)
-                Toggle(.noteLength, isOn: $settings.harmony.judgeLength).padding(.vertical, 6)
-                Toggle(.octave, isOn: $settings.harmony.exact).padding(.vertical, 6)
-            }
+            Strictness(settings: $settings, subject: .harmony)
         }
     }
 
     @ViewBuilder private var material: some View {
-        ProgressionPicker(chosen: $settings.harmony.progressions, source: own.source)
+        ProgressionPicker(chosen: $settings.harmony.progressions, source: settings.chordSource)
         Section {
             ForEach(Voicing.allCases, id: \.self) { voicing in
                 Toggle(voicing.name, voicing.details, isOn: Binding { own.voicings.contains(voicing) } set: { _ in settings.harmony.voicings.formSymmetricDifference([voicing]) }).padding(.vertical, 4)

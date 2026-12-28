@@ -28,7 +28,7 @@ struct TransposingView: View {
                 if !settings.autoTransposing { Choice("Hands", nil, Transposing.Hands.allCases, $settings.transposing.hands, \.rawValue) }
                 Number("Exercises per key and distance", "How many exercises follow each other before the key and the distance change. In a check-up they change each time.", usual: Settings.first.transposing.perKey, $settings.transposing.perKey, 1...20) { "\($0) in a row" }.padding(.vertical, 6)
                 if Transposing.Kind.there.contains(.leads) {
-                    Menued("Chords of a lead sheet", "What your left hand plays from the chord symbols. Whether the app plays the bass and whether the octave has to be right is set in Lead sheets.", LeadWay.allCases.filter { $0.group == .tune && !$0.isWritten }, $settings.transposing.chords, \.name)
+                    Menued("Chords of a lead sheet", "What your left hand plays from the chord symbols. Whether the app plays the bass and whether the octave has to be right is set in Lead sheets and Progressions.", LeadWay.allCases.filter { $0.group == .tune && !$0.isWritten }, $settings.transposing.chords, \.name)
                 }
             }
         } more: {
@@ -37,7 +37,7 @@ struct TransposingView: View {
                 Toggle(.metronome, isOn: $settings.metronome).padding(.vertical, 6)
                 Waits(settings: $settings)
             }
-            Strictness(settings: $settings)
+            Strictness(settings: $settings, subject: .transposing)
         }
     }
 

@@ -60,7 +60,7 @@ struct SightSetupView: View {
                 Waits(settings: $settings)
             }
             OptionsSection(options: $settings.options, metronome: settings.metronome)
-            Strictness(settings: $settings)
+            Strictness(settings: $settings, subject: .keys)
         }
     }
 }
@@ -91,20 +91,28 @@ struct SightKeyPicker: View {
     }
 }
 
-/// What is judged, the same for sight reading and Technique.
+/// What is judged, the same wherever there is sheet music; only how far off the beat is still green is set for each of three by itself.
 struct Strictness: View {
     @Binding var settings: Settings
+    let subject: Subject
+
+    private var timing: WritableKeyPath<Settings, Int> { switch subject { case .harmony: \.harmony.timing; case .leads: \.leads.timing; case .rhythm: \.rhythm.timing; default: \.timing } }
 
     var body: some View {
+        let isSymbols = [.harmony, .leads].contains(subject), usual = Settings.first[keyPath: timing]
         Section("Strictness") {
-            Limit(.timing, usual: Settings.first.timing, on: $settings.judgeTiming, $settings.timing, 25...300, step: 25) {
-                "\($0) ms early or late"
+            if isSymbols || subject == .rhythm {
+                Number(.timing, usual: usual, $settings[dynamicMember: timing], 10...300, step: 5) { "\($0) ms early or late" }.padding(.vertical, 6)
+            } else {
+                Limit(.timing, usual: usual, on: $settings.judgeTiming, $settings.timing, 10...300, step: 5) { "\($0) ms early or late" }
             }
             Limit(Words.noteLength.name, "\(Words.noteLength.about!) The number is for holding it too long. What is too short is set behind the gear.", usual: Settings.first.length, on: $settings.judgeLength, $settings.length, 5...100, step: 5) {
                 "held up to \(100 + $0)%"
             }
-            Toggle("Rests", "A key that you strike in a rest, or hold into it, turns the rest red.", isOn: $settings.judgeRests).padding(.vertical, 6)
-            Toggle("Wrong keys", "A key that is not in the music counts as a mistake and shows red. Off: only the written notes count.", isOn: $settings.judgeWrongKeys).padding(.vertical, 6)
+            if isSymbols { Toggle(.octave, isOn: $settings.exact).padding(.vertical, 6) } else if subject != .rhythm {
+                Toggle("Rests", "A key that you strike in a rest, or hold into it, turns the rest red.", isOn: $settings.judgeRests).padding(.vertical, 6)
+                Toggle("Wrong keys", "A key that is not in the music counts as a mistake and shows red. Off: only the written notes count.", isOn: $settings.judgeWrongKeys).padding(.vertical, 6)
+            }
         }
     }
 }

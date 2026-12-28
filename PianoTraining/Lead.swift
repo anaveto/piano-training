@@ -154,21 +154,15 @@ struct Leads: Codable, Equatable {
     var tempo = 80
     /// Which accompaniment that was taken from a piece the left hand plays in "Tune and chords".
     var accompaniment: String?
-    var listens = false
     /// The app plays the tune that is accompanied.
     var tune = true
-    /// The app plays the bass where the voicing has none; the octave of a chord has to be right, too; milliseconds that are still green.
-    var bass = true
-    var exact = false
+    /// Milliseconds off the beat that are still green.
     var timing = 120
-    var judgeLength = true
     /// The automatic mode: only the chosen ways and keys; quarter notes a minute at the very start and at the most, and per cent by which that changes.
     var chosen = false
     var first = 60
     var most = 160
     var step = 5
-    /// What is new comes with all its notes written down, until it was right once.
-    var showsNew = false
 
     func isSwung(_ tune: Tune) -> Bool { swings[tune.id] ?? tune.isSwung }
     mutating func turnSwing(of tune: Tune) { swings[tune.id] = isSwung(tune) == tune.isSwung ? !tune.isSwung : nil }
