@@ -37,7 +37,6 @@ final class EarTrainer: Asking {
     /// One for both: it stays the same whichever asks.
     var verdict: OwnVerdict { notes.verdict }
     var isAttended: Bool { current.isAttended }
-    var verdict: OwnVerdict { current.verdict }
 
     func enter() {
         notes.enter()
