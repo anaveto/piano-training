@@ -13,6 +13,7 @@ enum Kept {
         let old = older(file)
         try? FileManager.default.moveItem(at: file, to: file.appendingPathExtension("unread-\(Int(Date.now.timeIntervalSince1970))"))
         let value = (try? Data(contentsOf: old)).flatMap { try? JSONDecoder().decode(type, from: $0) }
+        log.notice("\(name, privacy: .public): \(value != nil ? "the state of the day before took its place" : "it begins anew, no older state was read", privacy: .public); what was not read stays beside it")
         lost.append((name, value != nil))
         return value
     }
@@ -22,7 +23,7 @@ enum Kept {
         let old = older(file), made = (try? old.resourceValues(forKeys: [.contentModificationDateKey]))?.contentModificationDate
         if FileManager.default.fileExists(atPath: file.path), made.map({ !Calendar.current.isDate($0.ofPractice, inSameDayAs: .practice) }) ?? true {
             try? FileManager.default.removeItem(at: old)
-            try? FileManager.default.copyItem(at: file, to: old)
+            do { try FileManager.default.copyItem(at: file, to: old) } catch { log.error("no copy of the day before: \(file.lastPathComponent, privacy: .public) \(error, privacy: .public)") }
             try? FileManager.default.setAttributes([.modificationDate: Date.now], ofItemAtPath: old.path)
         }
         try data.write(to: file, options: .atomic)
