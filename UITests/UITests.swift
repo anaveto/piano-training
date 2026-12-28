@@ -2642,6 +2642,39 @@ final class UITests: XCTestCase {
     }
 
     /// A pianist and the player side by side: the piece is found from easy to hard, the playing by itself, and the louder bars first on the list.
+    /// A recording without a score, learned from it note for note.
+    func testSideBySideJazz() throws {
+        step("add A")
+        see("Connected")
+        app.buttons["Pieces"].tap()
+        try XCTSkipUnless(app.buttons["Great performances"].waitForExistence(timeout: 5), "this copy of the app has none")
+        app.buttons["Great performances"].tap()
+        XCTAssertTrue(app.searchFields.firstMatch.waitForExistence(timeout: 10))
+        app.buttons["Pop"].tap()
+        shot("pop")
+        app.buttons["Jazz"].tap()
+        shot("jazz")
+        app.searchFields.firstMatch.tap()
+        app.searchFields.firstMatch.typeText("Blue Monk")
+        app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Blue Monk'")).firstMatch.tap()
+        let pianists = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'pianist '"))
+        XCTAssertTrue(pianists.firstMatch.waitForExistence(timeout: 20))
+        sleep(5)
+        shot("the recording")
+        step("play Blue_Monk 0 8 12")
+        let place = app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'louder here than'")).firstMatch
+        XCTAssertTrue(place.waitForExistence(timeout: 90))
+        shot("compared")
+        app.swipeUp()
+        app.buttons["In the video"].firstMatch.tap()
+        sleep(6)
+        shot("the passage in the video")
+        app.swipeDown()
+        app.swipeUp()
+        app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Next piece'")).firstMatch.tap()
+        XCTAssertFalse(app.navigationBars["Blue Monk"].waitForExistence(timeout: 2))
+        shot("next tune")
+    }
     func testSideBySide() throws {
         step("add A")
         see("Connected")

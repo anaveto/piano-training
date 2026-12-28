@@ -166,6 +166,7 @@ def main():
         songs = collections.defaultdict(list)
         for title, player, video, start, path, number in jazz(folder):
             a = strokes(open(path, "rb").read())
+            if a is not None: a = a[a[:, 0] > start - 0.5]   # its notes count from the video's beginning; before the start somebody speaks or claps
             if a is None or len(a) < 100: lost["jazz without notes"] += 1; continue
             songs[("jazz", title)].append((level(a), player, video, a, "PiJAMA_" + number))
         # Pop recordings with the same rows of notes are one song, whatever the videos are called.
