@@ -280,7 +280,7 @@ extension Course {
             // At a wall the whole of it goes no faster than it is clean.
             let most = Speeds.shared.stops[own.id]?.most(own.goal, settings.wall) ?? own.goal
             let isOpening = opens(own), goesOn = isOpening && own.now.count == own.keys.count && fitting(own, own.keys) == own.keys.count
-            if let climb = Speeds.shared.climb(own.id, own.now, start: Int(start(own).rounded()), most: most, isNew: isNew(own) || isOpening, opens: isOpening, goesOn: goesOn, push) {
+            if let climb = Speeds.shared.climb(own.id, own.now, start: Int(start(own).rounded()), most: most, isNew: isNew(own) || isOpening, opens: isOpening, goesOn: goesOn, known: subject == .technique && knowsSpeed ? Int(speed(own.group).rounded()) : nil, push) {
                 log.notice("turn of \(part, privacy: .public)\(self.focus == nil ? ", the weakest with \((1000 * self.strength(part)).rounded() / 1000)" : "", privacy: .public): climb \(own.id, privacy: .public) \(climb.account, privacy: .public)")
                 return .climb(own, climb)
             }
@@ -301,7 +301,7 @@ extension Course {
     func climb(rhythm item: String) -> Climb? {
         let isNew = isUnplayed(item), id = Self.id(rhythm: item), goal = goal(rhythm: item)
         let start = isNew ? settings.push.first(Double(settings.push.firstTempo), expected: tempo(rhythm: item)) : tempo(rhythm: item)
-        let climb = Speeds.shared.climb(id, [0], start: Int(start.rounded()), most: Speeds.shared.stops[id]?.most(goal, settings.wall) ?? goal, isNew: isNew, settings.push)
+        let climb = Speeds.shared.climb(id, [0], start: Int(start.rounded()), most: Speeds.shared.stops[id]?.most(goal, settings.wall) ?? goal, isNew: isNew, known: Int(tempo(rhythm: item).rounded()), settings.push)
         log.notice("climb \(item, privacy: .public) \(climb?.account ?? "had its turn today", privacy: .public)")
         return climb
     }
