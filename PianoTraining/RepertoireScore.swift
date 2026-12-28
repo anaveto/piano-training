@@ -155,55 +155,24 @@ struct ScoreFinder: View {
         let numbers = Array(chosen)
         progress = (0, numbers.count, 0)
         reading = Task {
-            var whole: Sheet?, fixes = ScanFixes(), empty: [Int] = [], pictures: [UIImage] = [], top: CGFloat = 0
-            for (place, number) in numbers.enumerated() {
-                guard !Task.isCancelled, let page = own.page(at: number) else { return }
-                progress = (place, numbers.count, 0)
-                let box = page.bounds(for: .cropBox), scale = 2600 / max(box.width, box.height), size = CGSize(width: box.width * scale, height: box.height * scale)
-                let picture = PhotoReader.upright(page.thumbnail(of: size, for: .cropBox), most: 2600)
-                do {
-                    let (sheet, own) = try await PhotoReader.read(picture) { share in
-                        Task { @MainActor in if progress?.page == place { progress?.share = share } }
-                        return !Task.isCancelled
-                    }
-                    // The pages stand one below the other, and each note where it is on them.
-                    fixes.add(own, bars: whole?.bars.count ?? 0, down: top)
-                    whole = whole.map { own in var own = own; own.append(sheet.moved(down: top)); return own } ?? sheet
-                    pictures.append(picture)
-                    top += picture.size.height
-                } catch {
-                    log.error("page \(number + 1): \(error, privacy: .public)")
-                    empty.append(number + 1)
+            let found = try? await PhotoReader.read(numbers.count, from: "pages \(numbers[0] + 1) to \(numbers[numbers.count - 1] + 1) of a file") { place, share in
+                Task { @MainActor in if let page = progress?.page, page <= place { progress = (place, numbers.count, share) } }
+                return !Task.isCancelled
+            } page: { place in
+                own.page(at: numbers[place]).map { page in
+                    let box = page.bounds(for: .cropBox), scale = 2600 / max(box.width, box.height), size = CGSize(width: box.width * scale, height: box.height * scale)
+                    return PhotoReader.upright(page.thumbnail(of: size, for: .cropBox), most: 2600)
                 }
             }
             guard !Task.isCancelled else { return }
-            guard var sheet = whole else { (progress, problem) = (nil, "No notes were found on these pages."); return }
-            // A file's own name counts only where the pages say none.
-            if !place.isFile { (sheet.title, sheet.composer) = (title, composer) }
-            let found = await KnownPiece.look(sheet, fixes, pictures)
-            guard !Task.isCancelled else { return }
             progress = nil
-            (sheet, fixes) = (found.sheet, found.fixes)
-            if sheet.title.isEmpty { (sheet.title, sheet.composer) = (title, composer) }
-            if !empty.isEmpty { log.notice("pages without notes: \(empty)") }
+            guard let found else { return problem = "No notes were found on these pages." }
+            var sheet = found.sheet
+            // A file's own name counts only where the pages say none.
+            if !place.isFile || sheet.title.isEmpty { (sheet.title, sheet.composer) = (title, composer) }
             let work = Work(id: Pieces.newID(), sheet: sheet, source: .picture)
             read = work.id
-            draft = Draft(work, picture: Self.joined(pictures), fixes: fixes, names: found.names, isNew: true)
-        }
-    }
-
-    private static func joined(_ pages: [UIImage]) -> UIImage {
-        if pages.count == 1 { return pages[0] }
-        let format = UIGraphicsImageRendererFormat()
-        (format.scale, format.opaque) = (1, true)
-        return UIGraphicsImageRenderer(size: CGSize(width: pages.map(\.size.width).max()!, height: pages.reduce(0) { $0 + $1.size.height }), format: format).image { context in
-            UIColor.white.setFill()
-            context.fill(CGRect(origin: .zero, size: context.format.bounds.size))
-            var top: CGFloat = 0
-            for page in pages {
-                page.draw(at: CGPoint(x: 0, y: top))
-                top += page.size.height
-            }
+            draft = Draft(work, picture: PhotoReader.joined(found.pages), fixes: found.fixes, names: found.names, photo: found.number, isNew: true)
         }
     }
 
@@ -214,7 +183,7 @@ struct ScoreFinder: View {
     }
 }
 
-private extension Sheet {
+extension Sheet {
     /// The places in the picture so much further down.
     func moved(down: CGFloat) -> Sheet {
         var own = self
