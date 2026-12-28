@@ -345,7 +345,7 @@ extension Guide {
         case nil:
             return Guide("Automatic practice", "It finds the weakest areas and works on each of them for a while every day.", [
                 "The first days": "Each training begins with a short check-up, from the easiest things up, until the first mistakes show where to begin. What is known already is left out.",
-                "Every day": "The weakest area comes first, for a short block, then the next one. One that waited longer than the others comes before them. When all of them had their turn, the areas follow that are not weak. After that comes what can be practised without end: sight reading, lead sheets, melodies by ear, improvisation.",
+                "Every day": "The weakest area comes first, for a short block, then the next one. When a day is too short for all weak ones, they take turns. When all of them had their turn, the areas follow that are not weak. After that comes what can be practised without end: sight reading, lead sheets, melodies by ear, improvisation.",
                 "How long": "As long as you like. End at any time: tomorrow it goes on where it matters most.",
                 "What is off": "The gear on this page switches trainings off, so that they do not come."])
         case .keys:

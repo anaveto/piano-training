@@ -155,9 +155,9 @@ extension Course {
     }
     private func isEnough(_ exercise: Exercise) -> Bool {
         guard let enough = enough(exercise) else { return false }
-        // Of the keys that had their turn, once these are as many as come on a day.
-        let tempos = exercise.keys.compactMap { Speeds.shared.last["\(exercise.id):\($0)"]?.tempo }
-        return tempos.count >= min(settings.technique.keysADay, exercise.keys.count) && 5 * tempos.filter { $0 >= enough }.count >= 4 * tempos.count
+        // Of the keys that came last, as many as come on a day: the first ones, from when it was new, have to wait until all others had their turn.
+        let keys = min(settings.technique.keysADay, exercise.keys.count), last = exercise.keys.compactMap { Speeds.shared.last["\(exercise.id):\($0)"] }.sorted { $0.day > $1.day }.prefix(keys)
+        return last.count == keys && 5 * last.filter { $0.tempo >= enough }.count >= 4 * keys
     }
 
     /// Leaps that were clean enough on their very first day: so are some of the next ones, more of them each time in a row. They take turns with the others until they are done.
@@ -274,7 +274,7 @@ extension Course {
     func climbed(_ exercise: Exercise, _ climb: Climb) {
         let rule = rule, speeds = Speeds.shared, hidden = exercise.variation == "heart" ? self.hidden(exercise) : 1, isFirst = speeds.records[exercise.id] == nil, rounds = rounds(exercise)
         // By heart it is done when all of it is hidden.
-        speeds.settle(exercise.id, exercise.keys, goal: hidden < 1 ? .max : Int((0.99 * Double(exercise.goal)).rounded(.down)), days: exercise.variation == "part" ? 1 : (settings.goalDays - 1) * rounds + 1, enough: enough(exercise), gaps: (rule.days, rule.dayGrowth, rule.mostDays), stuck: (settings.stuckTurns * rounds, settings.stuckDays))
+        speeds.settle(exercise.id, exercise.keys, goal: hidden < 1 ? .max : Int((0.99 * Double(exercise.goal)).rounded(.down)), days: exercise.variation == "part" ? 1 : (settings.goalDays - 1) * rounds + 1, enough: enough(exercise), gaps: (rule.days, rule.dayGrowth, rule.mostDays), stuck: (settings.stuckTurns, settings.stuckDays), rounds: rounds)
         if enough(exercise) != nil {
             wentAhead = lead == exercise.group
             if isFirst, wentAhead { stride(from: exercise) }
@@ -284,7 +284,7 @@ extension Course {
             let isStuck = speeds.records[exercise.id]!.gap == settings.stuckDays && !speeds.records[exercise.id]!.isDone
             if speeds.records[exercise.id]!.isDone { speeds.lengthen(exercise.group) } else if isStuck { speeds.lengthen(exercise.group, after: settings.stuckDays) }
             // While some keys stand at a wall they alone come: past it the others come back, not a part of them.
-        } else if exercise.variation == nil, speeds.walls[exercise.id] != nil, speeds.isStuck(exercise.id, settings.partTurns * rounds), speeds.spot(exercise.id) != nil, canBeSmaller(exercise) { speeds.shorten(exercise.id) }
+        } else if exercise.variation == nil, speeds.walls[exercise.id] != nil, speeds.isStuck(exercise.id, settings.partTurns, rounds), speeds.spot(exercise.id) != nil, canBeSmaller(exercise) { speeds.shorten(exercise.id) }
         for key in exercise.keys where !exercise.isOnce && exercise.variation != "part" && (exercise.variation == nil || subject == .passages) {
             guard let tempo = speeds.last["\(exercise.id):\(key)"]?.tempo else { continue }
             let share = min(1, Double(tempo) / Double(exercise.goal))

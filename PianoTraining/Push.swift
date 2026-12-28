@@ -282,7 +282,8 @@ final class Speeds {
     /// An exercise of the automatic mode, over the days: at which tempo all its keys were clean after each of its last turns, whether it is
     /// done, and when it comes back. `atGoal`: on how many days it was clean in all keys at the tempo that is wanted.
     /// `opened`: the day from which it makes room for others. `count`: how many turns it had in all.
-    struct Record: Codable, Equatable { var turns: [Int] = [], isDone = false, due = 0, gap = 0, atGoal: Int? = nil, opened: Int? = nil, count: Int? = nil }
+    /// `stood`: in how many turns in a row the same keys came to their wall and not past it.
+    struct Record: Codable, Equatable { var turns: [Int] = [], isDone = false, due = 0, gap = 0, atGoal: Int? = nil, opened: Int? = nil, count: Int? = nil, stood: Int? = nil }
 
     /// The checks set one that is not kept.
     static var shared = Speeds()
@@ -334,9 +335,9 @@ final class Speeds {
     }
 
     /// An exercise of the automatic mode was put away: is it done, stuck, or on its way? `gaps`: the days until it comes back once it is done, at first,
-    /// by how much they grow, and the most. `stuck`: after so many turns that brought nothing it rests for so many days. `enough`: at this tempo already
+    /// by how much they grow, and the most. `stuck`: after so many turns that brought nothing it rests for so many days; `rounds`: it takes so many until each key had one. `enough`: at this tempo already
     /// it makes room for others, with which it takes turns. `days`: on so many days it has to be clean at its tempo.
-    func settle(_ id: String, _ keys: [Int], goal: Int, days: Int = 1, enough: Int? = nil, gaps: (first: Int, growth: Double, most: Int), stuck: (turns: Int, days: Int)) {
+    func settle(_ id: String, _ keys: [Int], goal: Int, days: Int = 1, enough: Int? = nil, gaps: (first: Int, growth: Double, most: Int), stuck: (turns: Int, days: Int), rounds: Int = 1) {
         var record = records[id] ?? Record()
         let before = record.count ?? record.turns.count
         // What was clean today, not what is kept of the days before.
@@ -344,6 +345,7 @@ final class Speeds {
         let reached = keys.map { own?.keys.contains($0) == true ? own!.reached[$0] ?? 0 : last["\(id):\($0)"]?.tempo ?? 0 }.min() ?? 0, walls = walls[id]?.count ?? 0
         let longer = record.gap > 0 ? min(gaps.most, max(record.gap + 1, Int((Double(record.gap) * gaps.growth).rounded()))) : gaps.first
         let isThere = reached >= goal && walls == 0
+        record.stood = own?.walls.isEmpty == false && walls > 0 ? (record.stood ?? 0) + 1 : nil
         if isThere { record.atGoal = (record.atGoal ?? 0) + 1 }
         if isThere, record.atGoal! < days, !record.isDone {
             (record.gap, record.turns) = (0, [])
@@ -355,8 +357,8 @@ final class Speeds {
             (record.isDone, record.gap, record.turns) = (false, 0, [])
         } else {
             (record.isDone, record.gap) = (false, 0)
-            record.turns = (record.turns + [keys.reduce(0) { $0 + (last["\(id):\($1)"]?.tempo ?? 0) } / max(1, keys.count)]).suffix(stuck.turns + 1)
-            if stuck.turns > 0, record.turns.count > stuck.turns, Double(record.turns.last!) < 1.05 * Double(record.turns.first!) { (record.turns, record.gap) = ([record.turns.last!], stuck.days) }
+            record.turns = (record.turns + [keys.reduce(0) { $0 + (last["\(id):\($1)"]?.tempo ?? 0) } / max(1, keys.count)]).suffix(stuck.turns * rounds + 1)
+            if isStuck(record, stuck.turns, rounds) { (record.turns, record.gap) = ([record.turns.last!], stuck.days) }
         }
         if record.opened == nil, let enough, reached >= enough { record.opened = today() }
         record.count = before + 1
@@ -391,9 +393,11 @@ final class Speeds {
     }
 
     /// Whether the last turns of it, so many, brought nothing.
-    func isStuck(_ id: String, _ turns: Int) -> Bool {
-        guard turns > 0, let own = records[id], !own.isDone, own.turns.count > turns else { return false }
-        return Double(own.turns.last!) < 1.05 * Double(own.turns[own.turns.count - 1 - turns])
+    func isStuck(_ id: String, _ turns: Int, _ rounds: Int = 1) -> Bool { records[id].map { !$0.isDone && isStuck($0, turns, rounds) } ?? false }
+    /// While the same keys stand at their wall each turn counts, else so many in which each key had one.
+    private func isStuck(_ own: Record, _ some: Int, _ rounds: Int) -> Bool {
+        let turns = own.stood ?? 0 >= some ? some : some * rounds
+        return turns > 0 && own.turns.count > turns && Double(own.turns.last!) < 1.05 * Double(own.turns[own.turns.count - 1 - turns])
     }
 
     /// A smaller part of it comes in its place from tomorrow on.

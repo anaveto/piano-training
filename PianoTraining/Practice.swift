@@ -1,7 +1,7 @@
 import Foundation
 import Observation
 
-/// Automatic practice: what is weakest, and waited longest for how weak it is, comes first. Each area (Areas.swift) is worked on in one short block a day, since what was practised
+/// Automatic practice: what is weakest comes first; weak areas for which a day is too short take turns. Each area (Areas.swift) is worked on in one short block a day, since what was practised
 /// settles in sleep; when the weakest have had theirs, the next weakest follow, until all were trained. What time is left goes to what can be
 /// practised without end, as reading new music. The daily targets play no part in it.
 @MainActor @Observable

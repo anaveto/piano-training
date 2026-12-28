@@ -995,11 +995,11 @@ extension Course {
         let group = subject == .leads ? Leads.group(item) : Harmony.group(item), old = tempo(harmony: group, variation), new = old * pow(1 + Double(beat.step) / 100, (isPlacing ? 2 : 1) * off(share))
         if subject == .harmony, !isPlacing, variation == nil, new < old, isUnplayed(group), saved.tried?[group] ?? 0 < settings.push.tries - 1 {
             saved.tried = (saved.tried ?? [:]).merging([group: 1], uniquingKeysWith: +)
-            once = item
-            log.notice("tempo of \(item, privacy: .public) stays at \(old): \(share), once more")
+            log.notice("tempo of \(item, privacy: .public) stays at \(old): \(share)")
             // It is one of the times that it may come on a day.
             count(of: item, isClean: false)
-            return true
+            if !isPutAway(item) { once = item }
+            return once == item
         }
         let level = variation.map { ("~" + $0, min(1.2, new / tempo(harmony: group))) } ?? (group, new)
         saved.levels = (saved.levels ?? [:]).merging([level.0: level.1]) { $1 }

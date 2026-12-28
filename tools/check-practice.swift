@@ -6,7 +6,7 @@ import os
 
 let log = Logger(OSLog.disabled)
 // Without check-ups (tools/check-skills.swift has them), unless one is asked for: `CHECKUPS=1`, and `FROM=folder` begins with the progress saved there (Application Support/course).
-// `check-practice 4 56` runs one player for so many days; `MINUTES=60 SPEED=80` give the player so much time on every day and such fingers, `ENDS=hand` ends each day in the middle of what comes; `SHARES=1` prints each area's minutes, longest wait and strength; `KEYS=15 GAP=30` set "Keys a day" of Technique and the days that a firm area may wait.
+// `check-practice 4 56` runs one player for so many days; `MINUTES=60 SPEED=80` give the player so much time on every day and such fingers, `ENDS=hand` ends each day in the middle of what comes; `SHARES=1` prints each area's minutes, longest wait and strength; `KEYS=15 GAP=30` set "Keys a day" of Technique and the days within which weak areas take turns.
 let environment = ProcessInfo.processInfo.environment
 UserDefaults.standard.register(defaults: ["checkUp": environment["CHECKUPS"] != nil])
 UserDefaults.standard.setVolatileDomain(["openBlock": Data(), "notToday": [String: Any]()], forName: UserDefaults.argumentDomain)
@@ -51,6 +51,8 @@ struct Report {
     var firm: [(begin: [String: Double], end: [String: Double])] = []
     /// Of each area that is begun, not a quarter learned and has something to do: the days since its last turn, on each morning.
     var waits: [Int] = []
+    /// Turns of areas, and those before which a weaker one stood, by the reason: the first turn of an area, one that waited longer, the same training just before, none of these.
+    var order: [String: Int] = [:], passed: [String] = []
     /// Each exercise of Technique in each key: how fast it was clean after its first turn and after its last one, of what is wanted, and in how many turns it came. `reached`: how
     /// near to what the player can do each climb came.
     var keys: [String: (area: String, first: Double, last: Double, turns: Int)] = [:], reached: [Double] = []
@@ -130,6 +132,14 @@ struct Report {
                     if !trained.insert(own).inserted { report.twice.append("day \(number) \(own)") }
                     let all = Practice.needs(courses), others = all.filter { $0.subject != block.subject || $0.part == block.part }.sorted { $0.rank < $1.rank }, least = others.first { $0.subject != before } ?? others.first
                     if least?.subject != block.subject || least?.part != block.part { report.unordered.append("day \(number) \(own) \(all.first { $0.subject == block.subject && $0.part == block.part }?.strength ?? -1), before \(least.map { "\($0.subject.rawValue).\($0.part ?? "") \($0.strength)" } ?? "-")") }
+                    let mine = all.first { $0.subject == block.subject && $0.part == block.part }?.strength ?? 0, weaker = all.filter { $0.kind == .area && $0.strength < mine - 0.01 }
+                    report.order["turns", default: 0] += 1
+                    if let least = weaker.filter({ $0.subject != before }).min(by: { $0.strength < $1.strength }) {
+                        let mark = course.trained[block.part ?? ""], other = courses[least.subject]!.trained[least.part ?? ""]
+                        report.order[mark == nil ? "first turn" : mark! < other ?? -1 ? "waited longer" : "no reason", default: 0] += 1
+                        if mine >= 0.25, least.strength < 0.25, mark != nil { report.order["firm before weak", default: 0] += 1 }
+                        if mark != nil, mark! >= other ?? -1 { report.passed.append("day \(number) \(own) \(Int((100 * mine).rounded())) % before \(least.id) \(Int((100 * least.strength).rounded())) %") }
+                    } else if !weaker.isEmpty { report.order["same training just before", default: 0] += 1 }
                     report.areas[own, default: []].append(number)
                     if report.found.isEmpty, !all.contains(where: { $0.kind == .checkUp }) {
                         for (subject, course) in courses { for part in course.parts { report.found[Area(subject: subject, part: part).id] = (course.strength(part), course.isAtWork(part)) } }
@@ -373,7 +383,7 @@ struct Report {
             let weeks = Double(days) / 7
             func fixed(_ value: Double, _ digits: Int = 1) -> String { value.formatted(.number.precision(.fractionLength(digits)).grouping(.never)) }
             for (id, end) in it.firm[0].end.sorted(by: { $0.key < $1.key }) {
-                let turns = it.areas[id] ?? [], own = it.seconds[id] ?? []
+                let turns = it.areas[id] ?? it.areas[id + "."] ?? [], own = it.seconds[id] ?? []
                 // The longest wait, also before the first turn and after the last one.
                 let gap = zip([-1] + turns, turns + [days]).map { $1 - $0 }.max() ?? days
                 print("SHARE \(id) | minutes a week \(fixed(own.reduce(0, +) / 60 / weeks)) | turns \(turns.count) | first \(turns.first.map { "\($0 + 1)" } ?? "-") | longest gap \(turns.isEmpty ? "-" : "\(gap)") | firm \(fixed(100 * (it.firm[0].begin[id] ?? 0))) to \(fixed(100 * end))")
@@ -381,6 +391,7 @@ struct Report {
             let waits = it.waits.sorted(), ends = it.firm[0].end.filter { !$0.key.hasPrefix("passages") }.map(\.value)
             func at(_ share: Double) -> String { waits.isEmpty ? "-" : "\(waits[Int(share * Double(waits.count - 1))])" }
             print("WAITS weak areas at work, a day \(fixed(Double(waits.count) / Double(max(1, it.days.count)))) | days since the last turn: middle \(at(0.5)), nine of ten \(at(0.9)), most \(at(1)) | all areas: mean firmness \(fixed(100 * it.firm[0].begin.filter { !$0.key.hasPrefix("passages") }.map(\.value).reduce(0, +) / Double(ends.count))) to \(fixed(100 * ends.reduce(0, +) / Double(ends.count))), a quarter learned \(ends.filter { $0 >= 0.25 }.count) of \(ends.count)")
+            print("ORDER turns \(it.order["turns"] ?? 0), before a weaker one: \(["first turn", "waited longer", "same training just before", "no reason", "firm before weak"].map { "\($0) \(it.order[$0] ?? 0)" }.joined(separator: ", ")) \(it.passed.prefix(4))")
             let again = it.keys.values.filter { $0.turns > 1 }
             print("KEYS of Technique with a turn \(it.keys.count), with two and more \(again.count): clean at \(per(mean(again.map(\.first)))) of the goal after the first, \(per(mean(again.map(\.last)))) after the last | a climb comes up to \(per(mean(it.reached))) of what the player can do | \(Dictionary(grouping: it.keys.values, by: \.area).sorted { $0.key < $1.key }.map { "\($0.dropFirst(10)) \($1.count) keys \(per(mean($1.map(\.first)))) to \(per(mean($1.map(\.last))))" }.joined(separator: ", "))")
             for kind in ["first", "all keys", "walls"] {

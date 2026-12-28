@@ -360,7 +360,7 @@ struct Settings: Codable, Equatable {
     var practiceNew = 1
     /// So many areas of one training are weak and at work at a time.
     var practiceOpen = 2
-    /// An area comes back every day while nothing of it is learned, after so many days when all of it is.
+    /// While the days are too short for all weak areas: one of which nothing is learned comes back every day, one that is nearly firm after so many.
     var practiceGap = 10
     var practiceBreak = 30
     /// Seconds that what comes next is announced; minutes without a gain after which a turn ends.

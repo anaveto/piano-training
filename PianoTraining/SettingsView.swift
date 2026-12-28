@@ -512,7 +512,7 @@ struct SettingsSheet: View {
             Number("The check-up begins at", "The check-up begins at this tempo and gets faster while it goes well.", usual: first.technique.first, $settings.technique.first, 20...own.most, step: 10) { "\($0) notes a minute" }
             Number(.goalScales, usual: first.technique.most, $settings.technique.most, own.first...1200, step: 20) { "\($0) notes a minute, sixteenths at \($0 / 4)" }
             Pushing(push: $settings.push)
-            Number("Keys a day", "In so many keys an exercise comes on one day, each up to its limit and back; the other keys have their turn on the next days. More: longer turns, and fewer groups on a day. Keys that failed come alone, however many.", usual: first.technique.keysADay, $settings.technique.keysADay, 1...15) { $0 == 15 ? "all 15" : "\($0)" }
+            Number("Keys a day", "In so many keys an exercise comes on one day, each up to its limit and back; the other keys have their turn on the next days. More: longer turns, and fewer groups on a day. Keys that failed come alone, however many.", usual: first.technique.keysADay, $settings.technique.keysADay, 2...15) { $0 == 15 ? "all 15" : "\($0)" }
             Number("Wider leaps come when these are clean at", "When the present leaps are perfect at this share of their goal tempo, wider ones come in. Lower: sooner.", usual: first.technique.opens, $settings.technique.opens, 20...100, step: 5) { "\($0)% of the goal tempo" }
             Number("Done ones that come back in another way", "How often an exercise that is done comes back with another touch, with accents, in triplets or in contrary motion.", usual: first.technique.varied, $settings.technique.varied, 0...100, step: 5) { "\($0)%" }
             leastPlayed
