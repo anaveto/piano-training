@@ -71,25 +71,27 @@ struct SideBySideView: View {
     // MARK: The pianists
 
     private var pianists: some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 10) {
-                ForEach(page.sheet == nil ? page.tune : page.performances) { one in
-                    let isOn = page.second == .pianist(one.id)
-                    Button { choose(one) } label: {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(one.player).bold()
-                            Text([one.year.map { "\($0)" }, Duration.seconds(one.seconds).formatted(.time(pattern: .minuteSecond)), one.video == nil ? "without video" : nil].compactMap { $0 }.joined(separator: ", ")).font(.subheadline).foregroundStyle(Color.reading)
+        HStack(spacing: 10) {
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 10) {
+                    ForEach(page.sheet == nil ? page.tune : page.performances) { one in
+                        let isOn = page.second == .pianist(one.id)
+                        Button { choose(one) } label: {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(one.player).bold()
+                                Text([one.year.map { "\($0)" }, Duration.seconds(one.seconds).formatted(.time(pattern: .minuteSecond)), one.video == nil ? "without video" : nil].compactMap { $0 }.joined(separator: ", ")).font(.subheadline).foregroundStyle(Color.reading)
+                            }
+                            .padding(.horizontal, 14).padding(.vertical, 8)
+                            .background(isOn ? Color.button : Color.card, in: .rect(cornerRadius: 10))
                         }
-                        .padding(.horizontal, 14).padding(.vertical, 8)
-                        .background(isOn ? Color.button : Color.card, in: .rect(cornerRadius: 10))
+                        .buttonStyle(.plain)
+                        .accessibilityIdentifier("pianist \(one.player)")
+                        .accessibilityAddTraits(isOn ? .isSelected : [])
+                        .contextMenu { if one.isAdded, page.sheet != nil { Button("Delete", systemImage: "trash", role: .destructive) { hush(); page.remove(one.id) } } }
                     }
-                    .buttonStyle(.plain)
-                    .accessibilityIdentifier("pianist \(one.player)")
-                    .accessibilityAddTraits(isOn ? .isSelected : [])
-                    .contextMenu { if one.isAdded, page.sheet != nil { Button("Delete", systemImage: "trash", role: .destructive) { hush(); page.remove(one.id) } } }
                 }
-                if NoteWriter.isThere, page.sheet != nil { Button("Add a recording", systemImage: "plus") { hush(); page.drop(); adds = true }.buttonStyle(.bordered) }
             }
+            if NoteWriter.isThere, page.sheet != nil { Button("Add a recording", systemImage: "plus") { hush(); page.drop(); adds = true }.buttonStyle(.bordered) }
         }
     }
 

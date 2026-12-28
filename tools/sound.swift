@@ -8,7 +8,7 @@ var events = notes.flatMap { [(time: $0[0], key: UInt8($0[1]), velocity: UInt8($
 let end = events.last!.time + 2
 try engine.enableManualRenderingMode(.offline, format: format, maximumFrameCount: step)
 engine.attach(sampler)
-engine.connect(sampler, to: engine.mainMixerNode, format: nil)
+try engine.connectNode(sampler, to: engine.mainMixerNode, format: nil)
 try sampler.loadSoundBankInstrument(at: paths[0], program: 0, bankMSB: UInt8(kAUSampler_DefaultMelodicBankMSB), bankLSB: 0)
 try engine.start()
 let file = try AVAudioFile(forWriting: paths[2], settings: [AVFormatIDKey: kAudioFormatLinearPCM, AVSampleRateKey: 44100, AVNumberOfChannelsKey: 2, AVLinearPCMBitDepthKey: 16]), buffer = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: step)!
@@ -20,3 +20,4 @@ while Double(engine.manualRenderingSampleTime) / 44100 < end {
     guard try engine.renderOffline(step, to: buffer) == .success else { fatalError("not rendered") }
     try file.write(from: buffer)
 }
+file.close()
