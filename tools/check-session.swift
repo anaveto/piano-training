@@ -1680,6 +1680,115 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
     UserDefaults.standard.register(defaults: ["checkUp": false])
 }
 
+/// "Play it anyway": what had its turn today begins at once, and leaves the speeds, the course and the next day as they were. A section of a piece begins at a steady tempo instead.
+@MainActor func anyway() {
+    let speeds = { "\(Speeds.shared.last) \(Speeds.shared.climbs) \(Speeds.shared.walls) \(Speeds.shared.records) \(Speeds.shared.best.mapValues(\.tempo)) \(Speeds.shared.spots)" }
+    var work = piece(sheet([(0, "C4:4 D4:4 E4:4 F4:4 | G4:4 A4:4 B4:4 G4:4 | C5:1")]))
+    work.excerpts = [Excerpt(id: work.id + "/1", bars: 0..<3)]; Pieces.shared.save(work)
+    let part = SightReader.Part(id: work.id, bars: 0..<3, tempo: 60, pushes: true)
+    for (name, subject, own) in [("chosen exercises", Subject.technique, SightReader.Part?.none), ("an exercise of one's own, or a passage", .passages, nil), ("bars of a piece", .passages, part)] {
+        Clock.now = 2000; Speeds.shared = Speeds(isKept: false); UserDefaults.standard.register(defaults: ["checkUp": false])
+        var settings = Settings(), odd: [String] = []
+        (settings.autoTechnique, settings.technique.pushes, settings.technique.keys, settings.technique.tempo) = (false, true, [MusicKey(rawValue: 7), MusicKey(rawValue: 8)], 100)
+        settings.options.dynamics = .no; settings.push.again = 1
+        let folder = home(), day = Speeds.shared.today
+        /// Plays until it stops, right up to a tempo.
+        func play(_ most: Int, anyway: Bool, own: SightReader.Part? = own) -> (reader: SightReader, course: Course, started: Bool) {
+            let (reader, _, _, hand) = session(subject, settings, in: folder)
+            hand.change = { number, tick, key, hit in
+                let own = reader.passages[number], short = isShort(own, key, tick)
+                return own.tempo > most && tick >= own.piece.ticks / 3 && tick < own.piece.ticks / 2 ? [Hit(key: hit.key + 1, on: hit.on, off: hit.off)] : [short ? Hit(key: hit.key, on: hit.on, off: (hit.on + hit.off) / 2) : hit]
+            }
+            if subject == .passages, own == nil { reader.course.focus(on: work.id + "/1") }
+            reader.start(settings, waiting: false, part: own, anyway: anyway)
+            let started = reader.phase == .playing
+            if started { hand.go(Clock.now + 6000) { reader.phase == .stopped } }
+            return (reader, reader.course, started)
+        }
+        // A passage has several exercises for a day: all of them.
+        for _ in 0..<4 where play(110, anyway: false).started {}
+        let course = play(110, anyway: false)
+        if course.started { odd.append("it does not come to rest") }
+        if subject == .passages, own == nil, course.course.hasWork(work.id + "/1") { odd.append("the passage does not rest") }
+        /// What the next day would bring.
+        func tomorrow() -> String {
+            Speeds.shared.today = { day() + 1 }; defer { Speeds.shared.today = day }
+            let ids = Speeds.shared.climbs.keys.sorted()
+            return ids.map { id in "\(id) \(Speeds.shared.climb(id, Speeds.shared.climbs[id]!.keys, start: 60, settings.push)?.account ?? "none")" }.joined(separator: "; ")
+        }
+        let before = speeds(), next = tomorrow(), turns = course.course.trained
+        var again = own; again?.anyway = true
+        for (most, how) in [(400, "right"), (0, "wrong")] {
+            let extra = play(most, anyway: own == nil, own: again)
+            if !extra.started || extra.reader.answered == 0 { odd.append("played \(how): it does not begin") }
+            if extra.reader.phase != .stopped { odd.append("played \(how): it does not end") }
+            if speeds() != before { odd.append("played \(how): the speeds are other ones") }
+            if tomorrow() != next { odd.append("played \(how): the next day is another one, \(tomorrow()) for \(next)") }
+            if extra.course.trained != turns || extra.course.anyway || !extra.course.skipped.isEmpty { odd.append("played \(how): the course is another one") }
+            if extra.reader.statistics.today(extra.reader.home) < 0 || extra.reader.accuracy == nil { odd.append("played \(how): it is not counted for the day") }
+        }
+        if play(400, anyway: false).started { odd.append("without the word it begins, too") }
+        expect("\(name) that had their turn today: played anyway, right and wrong; tomorrow \(next.prefix(90))\(odd.isEmpty ? "" : ": \(odd)")", odd.isEmpty)
+        guard let own else { continue }
+        // Step by step: the section, on the same day, again and again.
+        let steady = SightReader.Part.steady(own), plays = Pieces.shared[work.id]!.plays[0]?.count ?? 0, (reader, _, _, hand) = session(.passages, settings)
+        reader.start(settings, waiting: false, part: steady)
+        hand.go(Clock.now + 600) { reader.phase == .stopped || reader.answered >= 3 }
+        let tempos = Set(reader.passages.map(\.tempo))
+        expect("a section that had its turn today: at a steady \(steady.tempo), \(reader.answered) times", !steady.pushes && steady.repeats && steady.tempo == Speeds.shared.last[own.speed + ":0"]?.tempo && reader.answered >= 3 && tempos == [steady.tempo] && speeds() == before && (Pieces.shared[work.id]!.plays[0]?.count ?? 0) > plays)
+        reader.stop()
+        Speeds.shared.today = { day() + 1 }
+        expect("on the next day it gets faster again", SightReader.Part.steady(own) == own)
+        Speeds.shared.today = day
+    }
+}
+
+/// Automatic practice: "Skip" uses up the turn of an area only after its least minutes, and one that was skipped before comes after all others, once more; a check-up that is skipped leaves the training there.
+@MainActor func skips() {
+    func begun(_ subjects: [Subject], checkUp: Bool) -> (practice: Practice, courses: [Subject: Course]) {
+        UserDefaults.standard.register(defaults: ["checkUp": checkUp]); UserDefaults.standard.removeObject(forKey: "openBlock"); UserDefaults.standard.removeObject(forKey: "notToday")
+        Clock.now = 2000; Speeds.shared = Speeds(isKept: false)
+        var settings = Settings(); (settings.practiceShort, settings.practiceNew, settings.practiceOpen) = (2, 2, 20)
+        let folder = home(), statistics = session(.chords, settings, in: folder).st, courses = Dictionary(uniqueKeysWithValues: subjects.map { ($0, Course($0, settings, folder.appending(path: "course"))) })
+        if !checkUp { courses.values.forEach { $0.settled([]) } }
+        let practice = Practice(courses, statistics, settings); practice.now = { Date(timeIntervalSince1970: Clock.now) }
+        practice.start()
+        return (practice, courses)
+    }
+    func name(_ practice: Practice) -> String { practice.stage == .done ? "the end" : practice.block.map { "\($0.subject.rawValue).\($0.part ?? "") \($0.kind)" } ?? "none" }
+    func work(_ practice: Practice, _ seconds: Int) { practice.begin(started: true); practice.practise(); for _ in 0..<(seconds / 5) { Clock.now += 5; practice.practise() } }
+    do {
+        let (practice, courses) = begun([.chords, .theory, .rhythm], checkUp: false), first = practice.block!
+        work(practice, 5); practice.finish(share: nil)
+        let isKept = !courses[first.subject]!.isTrained(first.part!)
+        var names = ["\(first.subject.rawValue).\(first.part!) area", name(practice)]
+        // The others have their least time and are skipped then.
+        while practice.stage != .done, practice.block!.kind == .area, names.count < 60 {
+            let own = practice.block!, isAgain = own.subject == first.subject && own.part == first.part
+            work(practice, isAgain ? 5 : 125); practice.finish(share: nil)
+            if !isAgain, !courses[own.subject]!.isTrained(own.part!) { names.append("not trained: \(own.title)") }
+            names.append(name(practice))
+        }
+        let places = names.indices.filter { names[$0] == names[0] }, others = names.dropFirst().filter { $0.hasSuffix(" area") && $0 != names[0] }
+        expect("an area skipped after 5 s keeps its turn, \(others.count) others come, then it once more: \(places), then \(names.last!)", isKept && places == [0, names.count - 2] && others.count > 3 && Set(others).count == others.count && !names.contains { $0.hasPrefix("not") } && !courses[first.subject]!.isTrained(first.part!))
+        practice.leave(Settings())
+    }
+    do {
+        let (practice, courses) = begun([.chords], checkUp: true), first = practice.block!
+        practice.begin(started: true); courses[.chords]!.begin()
+        let isPlacing = courses[.chords]!.isPlacing; practice.finish(share: nil)
+        expect("a check-up that is skipped: then \(name(practice)), off today \(practice.without.map(\.rawValue))", first.kind == .checkUp && isPlacing && !courses[.chords]!.awaitsPlacement && practice.block?.subject == .chords && practice.block?.kind == .area && practice.without.isEmpty)
+        practice.leave(Settings())
+    }
+    do {
+        let (practice, courses) = begun([.chords, .theory], checkUp: true), first = practice.block!.subject
+        practice.begin(started: true); courses[first]!.begin(); practice.leaveOut(); practice.finish(share: nil)
+        expect("“Not today” at a check-up: it stays for another day, then \(name(practice))", courses[first]!.awaitsPlacement && practice.without == [first] && practice.block?.subject != first)
+        practice.leave(Settings())
+    }
+    UserDefaults.standard.removeObject(forKey: "notToday"); UserDefaults.standard.removeObject(forKey: "openBlock"); UserDefaults.standard.register(defaults: ["checkUp": false])
+}
+
 /// The same in Improvisation.
 @MainActor func soloBreaks() {
     for automatic in [true, false] {
@@ -2009,7 +2118,7 @@ extension Solo { @MainActor static func items(of course: Course) -> [String] { c
 MainActor.assumeIsolated {
     settle()
     let all: [(name: String, run: () -> Void)] = [("slips", slips), ("told", told), ("elsewhere", elsewhere), ("pedalled", pedalled), ("marks", marks), ("cursors", cursors), ("saved", saved), ("thirds", thirds), ("pickups", pickups), ("lastNote", lastNote), ("borders", borders), ("swings", swings), ("countOffs", countOffs), ("waits", waits), ("compound", compound), ("ticksBetween", ticksBetween), ("legato", legato), ("evenness", evenness),
-                                                  ("library", library), ("pauses", pauses), ("upcoming", upcoming), ("firstTimes", firstTimes), ("newKeys", newKeys), ("firstEnds", firstEnds), ("clocks", clocks), ("questions", questions), ("tapped", tapped), ("skipped", skipped), ("changed", changed), ("breaks", breaks), ("soloBreaks", soloBreaks), ("solos", solos), ("logged", logged), ("transposed", transposed), ("leftAlone", leftAlone)]
+                                                  ("library", library), ("pauses", pauses), ("upcoming", upcoming), ("firstTimes", firstTimes), ("newKeys", newKeys), ("firstEnds", firstEnds), ("clocks", clocks), ("questions", questions), ("tapped", tapped), ("skipped", skipped), ("changed", changed), ("breaks", breaks), ("soloBreaks", soloBreaks), ("anyway", anyway), ("skips", skips), ("solos", solos), ("logged", logged), ("transposed", transposed), ("leftAlone", leftAlone)]
     // One of them alone, and of the pauses one training: "pauses rhythm".
     for own in all where CommandLine.arguments.count < 2 || own.name == CommandLine.arguments[1] { own.run() }
     print(failed == 0 ? "all checks passed" : "\(failed) checks failed")

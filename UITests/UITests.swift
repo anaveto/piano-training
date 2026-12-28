@@ -1837,6 +1837,56 @@ final class UITests: XCTestCase {
         shot("climbed")
     }
 
+    /// What had its turn today rests, and "Play it anyway" begins it all the same; afterwards it rests as before.
+    func testPlayAnyway() {
+        let today = Calendar.current.dateComponents([.day], from: DateComponents(calendar: .current, year: 2026, month: 1, day: 1).date!, to: .now - 4 * 3600).day!
+        push("{}", ["-lastSpeeds", "{\"major:run:2o4:7\":{\"tempo\":111,\"limit\":120,\"isOver\":true,\"day\":\(today)}}"], how: "even")
+        XCTAssertTrue(app.staticTexts["Everything rests until tomorrow."].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["Start"].isEnabled)
+        shot("rests")
+        app.buttons["Play it anyway"].tap()
+        XCTAssertTrue(app.buttons["Begin"].waitForExistence(timeout: 10))
+        step("pedal")
+        pushed("clean at 72, now")
+        shot("played anyway")
+        app.navigationBars.buttons.firstMatch.tap()
+        XCTAssertTrue(app.staticTexts["Everything rests until tomorrow."].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["Play it anyway"].isEnabled)
+        shot("rests as before")
+    }
+
+    /// Automatic practice: a check-up that is skipped leaves the training there, and an area that is skipped at once keeps its turn.
+    func testSkipInPractice() {
+        app.terminate()
+        let others = ["solo", "notes", "byEar", "chords", "harmony", "leads", "transposing", "keys", "rhythm", "technique", "passages"].map { "\"\($0)\"" }.joined(separator: ",")
+        app.launchArguments = ["-checkUp", "YES", "-settings", "<" + Data("{\"practiceWithout\":[\(others)],\"practiceCard\":1}".utf8).map { String(format: "%02x", $0) }.joined() + ">"]
+        app.launch()
+        for name in ["leave", "silent", "add A"] { step(name) }
+        see("Connected")
+        app.buttons["Automatic practice"].tap()
+        let check = app.buttons["Skip the check-up"].firstMatch, skip = app.buttons["Skip"].firstMatch
+        XCTAssertTrue(check.waitForExistence(timeout: 20))
+        shot("a check-up")
+        check.tap()
+        XCTAssertTrue(skip.waitForExistence(timeout: 20), "the training goes on without its check-up")
+        XCTAssertFalse(app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Check-up'")).firstMatch.exists)
+        func title() -> String { app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Keys, intervals, analysis: '")).firstMatch.label }
+        let first = title()
+        shot("an area")
+        skip.tap()
+        XCTAssertTrue(skip.waitForExistence(timeout: 20))
+        XCTAssertNotEqual(title(), first)
+        app.buttons["End"].tap()
+        XCTAssertTrue(app.buttons["Done"].waitForExistence(timeout: 5))
+        app.buttons["Done"].tap()
+        // It has not had its turn: a new session begins with it.
+        XCTAssertTrue(app.buttons["Automatic practice"].waitForExistence(timeout: 5))
+        app.buttons["Automatic practice"].tap()
+        XCTAssertTrue(skip.waitForExistence(timeout: 20))
+        XCTAssertEqual(title(), first)
+        shot("the same area again")
+    }
+
     /// Two keys at one tempo; the one that fails at the wall comes alone, and is all that comes the next day.
     func testWall() {
         push("{}", keys: "8,9", tempo: 100, how: "even")
@@ -5152,8 +5202,8 @@ final class UITests: XCTestCase {
             if others.count == 9 {
                 app.buttons["Automatic practice"].tap()
                 app.buttons["Begin now"].tap()
-                XCTAssertTrue(app.buttons["Skip"].waitForExistence(timeout: 10))
-                app.buttons["Skip"].tap()
+                XCTAssertTrue(app.buttons["Not today"].waitForExistence(timeout: 10))
+                app.buttons["Not today"].tap()
                 // Theory was all there was.
                 XCTAssertTrue(app.buttons["Done"].waitForExistence(timeout: 10))
                 shot("over")
