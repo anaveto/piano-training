@@ -396,7 +396,7 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
     let said = [read(time("3+2+2", 8)), read(time("4", 4, " symbol='cut'")), read(time("4", 4, " symbol='common'")), read(time("4", 4), mark("half")), read(time("4", 4), mark("half", "<beat-unit>quarter</beat-unit>")), read(time("2", 2), mark("quarter")), read(time("6", 8), mark("eighth")), read(time("6", 8), mark("quarter"))]
     expect("what the page says: \(said)", said == ["3+2+2/8 120 eighth notes a minute", "2+2/4 30 half notes a minute", "4/4 60 quarter notes a minute", "2+2/4 30 half notes a minute", "4/4 60 quarter notes a minute", "2/2 30 half notes a minute", "6/8 120 eighth notes a minute", "3+3/8 40 dotted quarter notes a minute"])
     var settings = Settings(); (settings.autoKeys, settings.waitForPedal, settings.reading.metres) = (false, false, ["3/8", "6/8", "9/8", "12/8"])
-    var seen: [String: Int] = [:], odd: [String] = []
+    var seen: [String: Int] = [:], odd: [String] = [], others: [String] = []
     for round in 0..<4 {
         Clock.now = 3000 + 2000 * Double(round)
         let (reader, player, _, hand) = session(.keys, settings); reader.start(settings, waiting: false)
@@ -404,6 +404,8 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
             guard reader.passages.count > number else { break }
             let own = reader.passages[number], start = number == 0 ? own.start : reader.passages[number - 1].end; hand.go(own.end + 1.2)
             guard own.piece.isCompound else { continue }
+            // Where the notes lie in other groups these are counted, as in Blue Rondo a la Turk: 32 of 12,393 such extracts.
+            guard own.piece.metre.lengths.allSatisfy({ $0 * own.piece.unit == 5760 }) else { others.append("\(own.id) \(own.piece.metre.groups)"); continue }
             seen["\(own.piece.beats)/\(own.piece.unit)", default: 0] += 1
             let beat = 720.0 * 8 / Double(own.piece.unit) * own.tick, heard = player.clicks.map(\.at).filter { $0 > start - 0.001 && $0 < own.end - 0.001 }
             if zip(heard, heard.dropFirst()).contains(where: { abs($1 - $0 - beat) > 0.002 }) { odd.append("\(own.id): clicks \(heard.prefix(5).map { ($0 - own.start) / beat })") }
@@ -414,7 +416,7 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
         }
         reader.stop()
     }
-    expect("extracts: \(seen.sorted { $0.key < $1.key }.map { "\($0.value) in \($0.key)" }.joined(separator: ", ")), odd \(odd.count) \(odd.prefix(3))", odd.isEmpty && !seen.isEmpty)
+    expect("extracts: \(seen.sorted { $0.key < $1.key }.map { "\($0.value) in \($0.key)" }.joined(separator: ", ")), in other groups \(others), odd \(odd.count) \(odd.prefix(3))", odd.isEmpty && !seen.isEmpty && others.count < 3)
 }
 
 /// Between slow beats the metronome ticks too, in the count and after a pause as well: at places where the written notes have their own, and never where a hand divides the beat otherwise.
