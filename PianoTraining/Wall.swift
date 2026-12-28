@@ -513,7 +513,7 @@ extension Drill {
         guard form == .reach else { return .init { _ in 0.25 } }
         return .init(near: 1) { place in
             var own = self
-            let all = (0..<20).flatMap { seed in own.seed = seed; return own.hands(in: key).flatMap { Self.ways($0).compactMap { $0 } } }
+            let all = (0..<20).flatMap { seed -> [Int] in own.seed = seed; return own.hands(in: key).flatMap { Self.ways($0).compactMap { $0 } } }
             return Double(all.filter { abs($0 - place) < 2 }.count) / Double(max(1, all.count))
         }
     }
@@ -522,7 +522,7 @@ extension Drill {
     struct Drawn: Codable, Equatable { var seed = 0, order = 0, four = [1, 2, 3, 4] }
     /// Notes for a trial of this place: it comes in some of them, and in the others not. Four notes have another order in each group.
     func drawn(for place: Int, _ hand: Int, in key: MusicKey) -> Drawn {
-        let near = form == .reach ? 1 : 0, all = form == .reach ? (0..<60).map { Drawn(seed: $0) } : (source.isChord ? [[1, 2, 3, 4]] : [[1, 2, 3, 4], [1, 2, 3, 5]]).flatMap { four in (0..<24).map { Drawn(order: $0, four: four) } }
+        let near = form == .reach ? 1 : 0, all: [Drawn] = form == .reach ? (0..<60).map { Drawn(seed: $0) } : (source.isChord ? [[1, 2, 3, 4]] : [[1, 2, 3, 4], [1, 2, 3, 5]]).flatMap { four in (0..<24).map { Drawn(order: $0, four: four) } }
         func share(_ own: Drawn) -> Double {
             let shapes = with(own).shapes(hand == 1 ? 1 : 0, in: key), size = form == .reach ? 1 : 4, groups = stride(from: 0, to: form == .reach ? shapes.count : shapes.count / 2, by: size).map { shapes[$0..<min(shapes.count, $0 + size)].compactMap { $0 } }.filter { !$0.isEmpty }
             return Double(groups.filter { $0.contains { abs($0 - place) <= near } }.count) / Double(max(1, groups.count))

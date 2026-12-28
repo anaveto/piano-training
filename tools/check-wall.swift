@@ -54,25 +54,27 @@ struct Learner {
 }
 
 /// `rest`: the day on which it is put away after two changes, the days from one turn to the next up to then, and the day on which it comes again.
-struct Life { var found: Int?, turn: Int?, wall: Wall?, isRight = false, plays = 0, done: Int?, past: Int?, seen: [String] = [], faster = 0, parts = 0, rest: (day: Int, gap: Int, back: Int?)? }
+struct Life { var found: Int?, turn: Int?, wall: Wall?, isRight = false, plays = 0, done: Int?, past: Int?, seen: [String] = [], faster = 0, parts = 0, rest: (day: Int, gap: Int, back: Int?)?, rests = 0 }
 
 @MainActor func go() async {
     let root = URL(fileURLWithPath: CommandLine.arguments[1]), players = CommandLine.arguments.count > 2 ? Int(CommandLine.arguments[2])! : 500
     let settings = Settings(), rule = settings.wall, push = settings.push, group = "major:run"
     var day = 0, number = 0
     Settings().save()
-    func course(_ subject: Subject = .technique) -> Course {
+    func course(_ subject: Subject = .technique, _ settings: Settings) -> Course {
         number += 1
         let course = Course(subject, settings, root.appending(path: "wall-\(number)"))
         course.today = { day }
         return course
     }
-    let shared = course(), goal = shared.goal(group), key = 7
+    func course(_ subject: Subject = .technique) -> Course { course(subject, settings) }
+    let shared = course(), goal = shared.goal(group), key = 7, blind: Course = { var own = settings; own.wall.isOn = false; return course(.technique, own) }()
 
-    /// So many turns of one player with one exercise. `every`: the days from one turn to the next; on each day without it something is forgotten. `helps`: whether a change at the wall lets the place get faster; nothing: only up to the answer of the trial.
-    func live(_ learner: Learner, keys: [Int], turns: Int, every: Int = 1, forgets: Double = 0, helps: Bool? = nil) -> Life {
-        var p = learner, out = Life()
-        let speeds = Speeds(isKept: false), own = shared
+    /// So many turns of one player with one exercise. `every`: the days from one turn to the next; on each day without it something is forgotten. `helps`: which change at the wall, by its number in the table, lets the place get faster, -1 for none; nothing: only up to
+    /// the answer of the trial. `sees`: the app looks for walls.
+    func live(_ learner: Learner, keys: [Int], turns: Int, every: Int = 1, forgets: Double = 0, helps: Int? = nil, sees: Bool = true) -> Life {
+        var p = learner, out = Life(), focus = p.places.first ?? 0
+        let speeds = Speeds(isKept: false), own = sees ? shared : blind
         (Speeds.shared, day) = (speeds, 0)
         speeds.today = { day }
         let whole = Course.Exercise(id: group, group: group, variation: nil, keys: keys, met: nil, goal: goal)
@@ -87,30 +89,33 @@ struct Life { var found: Int?, turn: Int?, wall: Wall?, isRight = false, plays =
             let today = 1 + p.form * gauss()
             // What stands at a wall comes first.
             if var wall = speeds.stops[group], wall.isDue(d) {
-                let limits = p.limits(today, wall.key), place = p.places.first ?? 0, near = max(0, place - 3)..<min(p.steps, place + 4)
+                let limits = p.limits(today, wall.key), near = wall.answer == .all ? 0..<p.steps : max(0, focus - 3)..<min(p.steps, focus + 4)
                 switch wall.step {
                 case .trial:
-                    let (answer, isRight, plays) = trial(p, limits, today, wall)
-                    (out.found, out.turn, out.isRight, out.plays) = (d, turn, isRight, plays)
+                    let (answer, place, plays) = trial(p, limits, today, wall)
+                    if out.found == nil { (out.found, out.turn, out.isRight, out.plays) = (d, turn, place != nil, plays) }
+                    focus = place ?? focus
                     wall.answered(answer, d)
-                    out.wall = wall
+                    if out.wall == nil { out.wall = wall }
                     if helps == nil { return out }
-                    wall.changes = 2
+                    wall.table = (answer.answer == .all ? [Wall.Kind.grouped, .fingers] : [.turn, .black, .grouped, .fingers]).map { .init(kind: $0) }
                 case .ways:
                     var both = Fingering.Trial([rule.slow, 100, rule.trial].flatMap { Array(repeating: wall.tempo * $0 / 100, count: rule.again) }, ahead: max(2, rule.again))
-                    while let next = both.next { let limit = limits[near].min()! * (helps == true && next.way == 1 ? 1.35 : 1); both.count(can(Double(next.tempo), limit), 1) }
+                    let isIt = wall.change == helps
+                    while let next = both.next { let limit = limits[near].min()! * (isIt && next.way == 1 ? 1.35 : 1); both.count(can(Double(next.tempo), limit), 1) }
                     wall.compared(isBetter: both.winner == 1, words: "new", d)
                     // What helped goes on helping.
-                    if both.winner == 1, helps == true { for step in near { p.top[step] = max(p.top[step], 1.4 * Double(wall.tempo)); p.first[step] = 1.2 * Double(wall.tempo) } }
+                    if both.winner == 1, isIt { for step in near { p.top[step] = max(p.top[step], 1.4 * Double(wall.tempo)); p.first[step] = max(p.first[step], 1.2 * Double(wall.tempo)) } }
                 case .groups:
                     if var climb = speeds.climb(group + "~place", [wall.key], start: wall.tempo * rule.slow / 100, most: wall.top(rule), push) {
                         while !climb.isOver { let at = climb.tempo, ok = p.breaks(Double(at), limits, today, near, slip: 0.3) == nil; _ = climb.count(ok ? .clean : .mistake, push); _ = speeds.keep(climb, of: group + "~place", clean: ok ? (wall.key, at) : nil) }
                         wall.played(climb.fastest?[wall.key] ?? 0, rule, d)
                     }
+                case .rest: out.rests += 1
                 default: break
                 }
                 wall.isSaid = true
-                out.seen.append("\(d) \(wall.step.rawValue)")
+                out.seen.append("\(d) \(wall.step.rawValue)\(wall.step == .ways ? " \(wall.change + 1)" : "")")
                 speeds.stop(wall, group)
             }
             guard let exercise = [own.smaller(whole), whole].compactMap({ $0 }).first(where: own.isOpen) else { continue }
@@ -142,7 +147,7 @@ struct Life { var found: Int?, turn: Int?, wall: Wall?, isRight = false, plays =
     /// Each group by itself; a step belongs to the group in which the note is that it goes to.
     let line = shared.walled(group, Wall(key: key, tempo: goal / 2, place: 0, hand: 0, day: 0))!, ticks = line.line.moments[0].map(\.tick), steps = ticks.count, parts = Wall.groups(line.line.moments, beat: 480)
     print("     \(group): \(steps) notes, goal \(goal) notes a minute, \(parts.count) groups")
-    func trial(_ p: Learner, _ limits: [Double], _ today: Double, _ wall: Wall) -> (Wall.Trial, Bool, Int) {
+    func trial(_ p: Learner, _ limits: [Double], _ today: Double, _ wall: Wall) -> (Wall.Trial, Int?, Int) {
         var trial = Wall.Trial(parts, both: Set(parts.indices)), plays = 0
         while let (group, hand) = trial.next {
             plays += 1
@@ -151,9 +156,9 @@ struct Life { var found: Int?, turn: Int?, wall: Wall?, isRight = false, plays =
             let broken = hand == 1 ? nil : p.breaks(Double(wall.top(rule)), limits, today, own.first!..<own.last! + 1, slip: 0.3)
             trial.count(broken == nil, broken.map { .init(tick: ticks[$0], hand: 0) })
         }
-        guard trial.answer == .place else { return (trial, false, plays) }
+        guard trial.answer == .place else { return (trial, nil, plays) }
         let named = trial.failed[0].map { parts[$0] }
-        return (trial, p.places.contains { place in named.contains { $0.contains(ticks[place]) } }, plays)
+        return (trial, p.places.first { place in named.contains { $0.contains(ticks[place]) } }, plays)
     }
 
     // MARK: Is it one?
@@ -179,35 +184,66 @@ struct Life { var found: Int?, turn: Int?, wall: Wall?, isRight = false, plays =
     } }
 
     // MARK: What comes after it
-    var past: [Int] = [], left: [String: Int] = [:], faster = 0, changed = 0
+    var left: [String: Int] = [:], faster = 0
     let count = players / 2
-    for _ in 0..<count {
-        let life = live(Learner(.wallOne, steps: steps, goal: Double(goal), keys: [key], form: 0.04), keys: [key], turns: 150, helps: true)
-        if let found = life.found, let own = life.past { past.append(own - found) }
-        if life.wall?.answer == .place || life.wall?.answer == .joining { changed += 1 }
-        faster += life.faster
+    /// Those whose trial gives one of these answers: how many get past the wall, and after how many days.
+    func past(_ kind: Kind, _ helps: Int, _ answers: [Wall.Answer], _ count: Int) -> (got: [Int], all: Int, done: Int) {
+        var got: [Int] = [], all = 0, done = 0
+        for _ in 0..<count {
+            let life = live(Learner(kind, steps: steps, goal: Double(goal), keys: [key], form: 0.04), keys: [key], turns: 250, helps: helps)
+            faster += life.faster
+            guard let answer = life.wall?.answer, answers.contains(answer) else { continue }
+            all += 1
+            if life.done != nil { done += 1 }
+            if let found = life.found, let own = life.past { got.append(own - found) }
+        }
+        return (got.sorted(), all, done)
     }
-    past.sort()
-    expect("where a change helps, \(past.count) of \(changed) get past the wall, \(past.isEmpty ? 0 : past[past.count / 2]) days after the trial, 9 of 10 within \(past.isEmpty ? 0 : past[past.count * 9 / 10])", 10 * past.count >= 8 * changed)
-    var way: [String] = [], rests = 0, teachers = 0, named = 0
+    for helps in 0..<4 {
+        let own = past(.wallOne, helps, [.place, .joining], helps == 0 ? count : count / 2)
+        expect("where change \(helps + 1) is the one that helps, \(own.got.count) of \(own.all) get past the wall, \(own.got.isEmpty ? 0 : own.got[own.got.count / 2]) days after the trial, 9 of 10 within \(own.got.isEmpty ? 0 : own.got[own.got.count * 9 / 10]); \(own.done) reach the goal", 10 * own.got.count >= 8 * own.all)
+    }
+    let two = past(.wallTwo, 0, [.place, .joining], count / 2)
+    expect("two places with a wall: \(two.got.count) of \(two.all) get past the first one, \(two.done) past both, up to the goal", 10 * two.got.count >= 8 * two.all && 10 * two.done >= 6 * two.all)
+    for helps in 0..<2 {
+        let own = past(.wallAll, helps, [.all], count)
+        expect("the whole hand has a wall and change \(helps + 1) of all of it helps: \(own.got.count) of \(own.all) get past it, \(own.got.isEmpty ? 0 : own.got[own.got.count / 2]) days after the trial", own.all == 0 || 10 * own.got.count >= 8 * own.all)
+    }
+    // What a change and a rest cost those who only learn slowly.
+    for kind in [Kind.learner, .slow, .careless] {
+        var all: [[Life]] = [[], []]
+        for number in 0..<count / 2 { for sees in [false, true] {
+            dice = Dice(s: UInt64(1000 + number))
+            let learner = Learner(kind, steps: steps, goal: Double(goal), keys: [key], form: 0.04)
+            all[sees ? 1 : 0].append(live(learner, keys: [key], turns: 200, helps: -1, sees: sees))
+        } }
+        let days = all.map { $0.map { $0.done ?? 200 }.sorted() }, middle = days.map { $0[$0.count / 2] }, rested = all[1].filter { $0.rests > 0 }.count
+        expect("\(kind.rawValue): \(percent(all[1].filter { $0.found != nil }.count, count / 2)) of 100 get a trial and \(percent(rested, count / 2)) a rest; at the goal after \(middle[1]) days in the middle, without the app's looking for walls after \(middle[0]); within 200 days \(all[1].filter { $0.done != nil }.count) and \(all[0].filter { $0.done != nil }.count) of \(count / 2)",
+               Double(middle[1]) <= 1.15 * Double(middle[0]) + 3)
+    }
+    dice = Dice(s: 11)
+    var way: [String] = [], rests = 0, seldoms = 0, again = 0, named = 0
     for every in 1...3 {
-        let lives = (0..<count / 4).map { _ in live(Learner(.wallOne, steps: steps, goal: Double(goal), keys: [key], form: 0.04), keys: [key], turns: 200, every: every, helps: false) }, all = lives.compactMap(\.rest)
+        let lives = (0..<count / 4).map { _ in live(Learner(.wallOne, steps: steps, goal: Double(goal), keys: [key], form: 0.04), keys: [key], turns: 200, every: every, helps: -1) }, all = lives.compactMap(\.rest)
         let left = all.compactMap { rest in rest.back.map { $0 - rest.day } }.sorted(), gaps = Dictionary(grouping: all, by: \.gap).mapValues(\.count).sorted { $0.key < $1.key }.map { "\($0.value) with \($0.key)" }.joined(separator: ", ")
         expect("who plays every \(every == 1 ? "day" : "\(every) days") and two changes did not help: it comes again after \(left.isEmpty ? 0 : left[left.count / 2]) days in the middle, \(left.first ?? 0) to \(left.last ?? 0)", left.count > count / 8 && left[left.count / 2] >= rule.rest * every && left[left.count / 2] <= (rule.rest + 1) * every, "days from turn to turn: \(gaps)")
     }
     for _ in 0..<count {
-        let life = live(Learner(.wallOne, steps: steps, goal: Double(goal), keys: [key], form: 0.04), keys: [key], turns: 200, helps: false)
+        let life = live(Learner(.wallOne, steps: steps, goal: Double(goal), keys: [key], form: 0.04), keys: [key], turns: 400, helps: -1)
         guard life.wall?.answer == .place || life.wall?.answer == .joining else { continue }
         named += 1
-        let steps = life.seen.map { String($0.split(separator: " ")[1]) }
+        let steps = life.seen.map { $0.split(separator: " ").dropFirst().joined(separator: " ") }
         if steps.contains("rest") { rests += 1 }
-        if steps.contains("teacher") { teachers += 1 }
+        if let end = steps.firstIndex(of: "seldom") {
+            seldoms += 1
+            if steps[end...].contains("ways 1") { again += 1 }
+            if way.isEmpty { way = life.seen }
+        }
         for step in Set(steps) { left[step, default: 0] += 1 }
-        if way.isEmpty, steps.contains("teacher") { way = life.seen }
         faster += life.faster
     }
     print("     where nothing helps, \(named) players:", left.sorted { $0.key < $1.key }.map { "\($0.key) \($0.value)" }.joined(separator: ", ")); print("     one of them:", way.joined(separator: ", "))
-    expect("where nothing helps: a rest for \(rests) of \(named), then the word on a teacher for \(teachers)", 10 * rests >= 7 * named && 10 * teachers >= 6 * named)
+    expect("where nothing helps: a rest for \(rests) of \(named), each change of the table and then seldom for \(seldoms), a new trial after that for \(again)", 10 * rests >= 7 * named && 10 * seldoms >= 6 * named && again > 0)
     expect("meanwhile the whole of it is never faster than \(rule.cap) % of the limit", faster == 0, "\(faster) times")
 
     // MARK: Rhythms and progressions
@@ -238,7 +274,7 @@ struct Life { var found: Int?, turn: Int?, wall: Wall?, isRight = false, plays =
             beats.climbed(rhythm: item, climb)
             p.practised += 1
             if let wall = speeds.stops[id], wall.step == .trial {
-                var trial = Wall.Trial(own.groups, both: [], starts: own.bars!.starts)
+                var trial = Wall.Trial(own.groups, both: [], places: own.places, near: own.near)
                 while let (group, _) = trial.next {
                     let ticks = own.line.moments.joined().map(\.tick).filter { trial.groups[group].contains($0) }.sorted()
                     let slip = u(0, 1) < 0.3 * p.slip ? ticks.randomElement(using: &dice) : nil
@@ -300,6 +336,82 @@ struct Life { var found: Int?, turn: Int?, wall: Wall?, isRight = false, plays =
             if kind != .wallOne { expect(said, 100 * found.count <= 5 * count) } else if sizes.upperBound == 4 { expect(said, 100 * found.count >= 80 * count && 100 * right >= 95 * found.count) } else { print("     \(said)") }
         } }
     }
+    // Leaps and four notes in any order: the notes are others each time, each distance or step has a limit.
+    let drawings = ["major:leap.1-1.7.t", "major:leap.1-1.12.a", "major:leap.1-1.24.t", "major:leap.3-3.12.t", "major:leap.f1.0.t", "major:orders", "M:orders"].filter { Drill($0) != nil }
+    struct Drawing { let places: [Int], tries: [(drill: Drill, notes: [(place: Int, hand: Int)])], share: (Int) -> Double }
+    var drawingOf: [String: Drawing] = [:]
+    for group in drawings {
+        let key = MusicKey(rawValue: 7), base = Drill(group, speed: Double(shared.goal(group)), hand: nil, variation: nil)
+        let all = (0..<150).map { number -> (drill: Drill, notes: [(place: Int, hand: Int)]) in
+            var own = base
+            if base.form == .reach { own.seed = 7000 + number } else { (own.order, own.four) = (number % 24, base.source.isChord || number / 24 % 2 == 0 ? [1, 2, 3, 4] : [1, 2, 3, 5]) }
+            let hands = (0...1).map { own.shapes($0, in: key) }
+            return (own, (0..<(hands.map(\.count).max() ?? 0)).flatMap { index in (0...1).compactMap { hand in hands[hand].indices.contains(index) ? hands[hand][index].map { ($0, hand) } : nil } })
+        }
+        drawingOf[group] = Drawing(places: Array(Set(all.flatMap { $0.notes.map(\.place) })).sorted(), tries: all, share: base.odds(in: key).share)
+        let each = Dictionary(grouping: all.flatMap(\.notes), by: \.place).mapValues(\.count), sum = each.values.reduce(0, +)
+        print("     \(group): \(all[0].notes.count) \(base.form == .reach ? "leaps" : "steps") a time, goal \(shared.goal(group)); of 100 by chance: \(each.sorted { $0.key < $1.key }.map { "\($0.key): \(percent($0.value, sum))" }.joined(separator: ", "))")
+    }
+    var drawnWalls: [String: Walled] = [:]
+    func drawn(_ kind: Kind, _ group: String, form: Double, every: Int) -> Life {
+        let own = shared, base = Drill(group)!, isLeap = base.form == .reach, pool = drawingOf[group]!, places = pool.places, goal = own.goal(group), keys = [7, 8, 6], speeds = Speeds(isKept: false)
+        var p = Learner(kind, steps: places.count, goal: Double(goal), keys: keys, form: form), out = Life()
+        // A place that comes often enough, as one draws it; far leaps are harder than near ones.
+        let common = places.filter { pool.share($0) > 0.1 }, wall = p.top.min()!, focus = common.randomElement(using: &dice)!, near = isLeap ? 1 : 0
+        if isLeap { for (index, place) in places.enumerated() { let far = Double(place) / Double(places.last!); (p.first[index], p.top[index]) = (p.first[index] * (1.2 - 0.2 * far), Double(goal) * (1.7 - 0.45 * far)) } }
+        if kind == .wallOne { for (index, place) in places.enumerated() { p.top[index] = abs(place - focus) <= near ? wall : max(p.top[index], 1.25 * Double(goal)); p.first[index] = min(p.first[index], 0.9 * p.top[index]) } }
+        (Speeds.shared, day) = (speeds, 0)
+        speeds.today = { day }
+        let whole = Course.Exercise(id: group, group: group, variation: nil, keys: keys, met: nil, goal: goal)
+        for turn in 0..<120 {
+            day = every * turn
+            let today = 1 + form * gauss()
+            var tries: [Int: Int] = [:]
+            guard own.isOpen(whole), var climb = speeds.climb(group, whole.now, start: 60, most: goal, isNew: turn == 0, push) else { continue }
+            var count = 0
+            while !climb.isOver, count < 400 {
+                count += 1
+                let at = climb.tempo, key = climb.key, limits = p.limits(today, key), number = isLeap ? Int.random(in: 0..<pool.tries.count, using: &dice) : tries[key] ?? Int.random(in: 0..<pool.tries.count, using: &dice), next = pool.tries[number]
+                tries[key] = number
+                let slip = u(0, 1) < p.slip ? next.notes.randomElement(using: &dice) : nil, broken = slip ?? next.notes.first { !can(Double(at), limits[places.firstIndex(of: $0.place)!]) }
+                for mark in next.drill.marks(in: MusicKey(rawValue: 7)) { speeds.tried(group, mark, at: at, broken == nil, broken.map { [$0] } ?? []) }
+                _ = climb.count(broken == nil ? .clean : .mistake, push)
+                _ = speeds.keep(climb, of: group, clean: broken == nil ? (key, at) : nil)
+                if climb.isOver { own.climbed(whole, climb) }
+            }
+            p.practised += 1
+            if let wall = speeds.stops[group], wall.step == .trial {
+                let name = "\(group) \(wall.place) \(wall.hand)", own = drawnWalls[name] ?? shared.walled(group, wall)!, limits = p.limits(today, 7)
+                drawnWalls[name] = own
+                var trial = Wall.Trial(own.groups, both: Set(own.groups.indices.filter { group in own.shapes.allSatisfy { $0.keys.contains { $0 > own.groups[group].lowerBound && own.groups[group].contains($0) } } }), places: own.places, near: own.near)
+                while let (number, hand) = trial.next {
+                    let ticks = own.groups[number], notes = (0...1).filter { hand == nil || $0 == hand }.flatMap { side in own.shapes[side].filter { $0.key > ticks.lowerBound && $0.key <= ticks.upperBound }.map { (tick: $0.key, hand: side, place: $0.value) } }.sorted { ($0.tick, $0.hand) < ($1.tick, $1.hand) }
+                    let broken = u(0, 1) < 0.3 * p.slip ? notes.randomElement(using: &dice) : notes.first { note in !can(Double(wall.top(rule)), limits[places.firstIndex(of: note.place) ?? places.indices.min { abs(places[$0] - note.place) < abs(places[$1] - note.place) }!]) }
+                    trial.count(broken == nil, broken.map { .init(tick: $0.tick, hand: $0.hand) })
+                }
+                let met = trial.answer == .place ? trial.failed[0].flatMap { trial.faults[$0] ?? [] }.compactMap { own.shapes[$0.hand][$0.tick] } : []
+                (out.found, out.turn, out.wall, out.isRight) = (day, turn, wall, kind == .wallOne && 2 * met.filter { abs($0 - focus) <= 2 * near }.count > met.count)
+                out.wall!.answer = trial.answer
+                return out
+            }
+            if speeds.records[group]?.isDone == true { out.done = turn; return out }
+        }
+        return out
+    }
+    for (name, some) in [("leaps", drawings.filter { Drill($0)!.form == .reach }), ("four notes in any order", drawings.filter { Drill($0)!.form == .orders })] { for every in 1...3 {
+        let count = max(20, players / 5)
+        for kind in [Kind.learner, .slow, .careless, .wallOne] {
+            let lives = (0..<count).map { drawn(kind, some[$0 % some.count], form: 0.04, every: every) }, found = lives.filter { $0.found != nil }, named = found.filter { $0.wall!.answer != .all }, right = named.filter(\.isRight).count
+            let said = "\(name), every \(every == 1 ? "day" : "\(every) days"), \(kind.rawValue): a wall for \(percent(found.count, count)) of 100, something is named for \(percent(named.count, count)), the right place in \(percent(right, named.count)) of 100, after \(found.isEmpty ? 0 : found.compactMap(\.turn).sorted()[found.count / 2]) turns; learned \(percent(lives.filter { $0.done != nil }.count, count))"
+            switch kind {
+            case .wallOne: expect(said, 100 * named.count >= 80 * count && 100 * right >= 95 * named.count)
+            case .learner: expect(said, 100 * named.count <= 5 * count)
+            case .careless: expect(said, 100 * named.count <= 3 * count)
+            default: print("     \(said)")
+            }
+        }
+    } }
+
     // Every progression has groups for the trial, and each place has its chord.
     var bare: [String] = [], tested = 0
     for (group, _, chords) in groups {
@@ -337,16 +449,22 @@ struct Life { var found: Int?, turn: Int?, wall: Wall?, isRight = false, plays =
 
     // MARK: Every exercise
     var without: [String] = [], few = 0, many = 0, seconds: [Double] = [], known = 0, all = 0
-    for group in shared.parts.flatMap({ shared.patterns[$0] ?? [] }) where Drill(group)!.form != .reach && Drill(group)!.form != .orders {
-        for key in [7, 1, 12] {
-            let wall = Wall(key: key, tempo: max(60, shared.goal(group) * 6 / 10), place: 3, hand: 2, day: 0)
+    for group in shared.parts.flatMap({ shared.patterns[$0] ?? [] }) {
+        let drill = Drill(group)!, some = drill.form == .orders ? [12, 34, Drill.seam] : drill.form == .reach && !drill.leap.kind.isFind ? [drill.leap.reach - 1] : [12]
+        for (key, place) in drill.isDrawn ? some.map({ (Drill.marked, $0) }) : [(7, 3), (1, 3), (12, 3)] {
+            let wall = Wall(key: key, tempo: max(60, shared.goal(group) * 6 / 10), place: place, hand: 2, day: 0)
             guard let own = shared.walled(group, wall) else { without.append("\(group):\(key)"); continue }
             all += 1
-            let groups = Wall.groups(own.line.moments, beat: 480), top = Double(own.say(wall.top(rule)))
+            let groups = own.groups, top = Double(own.say(wall.top(rule)))
+            if drill.isDrawn {
+                // The place is in some of the groups and not in all of them.
+                let with = groups.filter { group in own.shapes.contains { $0.contains { $0.key > group.lowerBound && group.contains($0.key) && abs($0.value - place) <= own.near } } }.count
+                if with == 0 || with == groups.count { without.append("\(group) \(place): in \(with) of \(groups.count) groups") }
+            }
             if groups.count < 2 { few += 1; without.append("\(group):\(key) \(groups.count)") }; if groups.count > 13 { many += 1 }
             seconds.append(groups.reduce(0) { $0 + 0.4 + settings.countWait + 0.7 + (Double(settings.countdown) + Double($1.upperBound - $1.lowerBound) / 480 + 0.5) * 60 / top })
             if own.fingers.joined().joined().allSatisfy({ $0 > 0 }) { known += 1 }
-            if !own.line.moments.joined().contains(where: { $0.tick == own.tick(3) }) { without.append("\(group):\(key) place") }
+            if !own.line.moments.joined().contains(where: { $0.tick == own.tick(place) }) { without.append("\(group):\(key) place") }
         }
     }
     seconds.sort()
@@ -356,10 +474,10 @@ struct Life { var found: Int?, turn: Int?, wall: Wall?, isRight = false, plays =
     // MARK: The groups are judged as they stand in the whole
     guard let engraver = Library.shared.engraver else { print("BAD  no engraver"); exit(1) }
     var clean = 0, met = 0, cut = 0, faults: [String] = []
-    for group in ["major:run", "minor:run", "major:broken", "major:solid", "major:octaves", "major:thirds", "chromatic:run"] where Drill(group) != nil {
-        for key in [7, 4, 10] {
-            guard let own = shared.walled(group, Wall(key: key, tempo: 240, place: 0, hand: 2, day: 0)), let whole = try? own.line.sheet.engraved(engraver).piece else { continue }
-            for ticks in Wall.groups(own.line.moments, beat: 480) { for hand in [nil, 0, 1] {
+    for group in ["major:run", "minor:run", "major:broken", "major:solid", "major:octaves", "major:thirds", "chromatic:run"] + drawings where Drill(group) != nil {
+        for key in Drill(group)!.isDrawn ? [Drill.marked] : [7, 4, 10] {
+            guard let own = shared.walled(group, Wall(key: key, tempo: 240, place: Drill(group)!.isDrawn ? 12 : 0, hand: 2, day: 0)), let whole = try? own.line.sheet.engraved(engraver).piece else { continue }
+            for ticks in own.groups { for hand in [nil, 0, 1] {
                 let (piece, notes, begins) = whole.part(ticks, hand)
                 guard !notes.isEmpty else { continue }
                 cut += 1
@@ -435,8 +553,8 @@ struct Life { var found: Int?, turn: Int?, wall: Wall?, isRight = false, plays =
             if isBoth, passage.hand != nil { return [] }
             return passage.hand == 1 ? [] : [[0, bad - (waller.part?.begins ?? 0)]]
         }
-        ends["\(kind.rawValue)\(kind == .all ? "" : helps ? ", helped" : ", not helped"): \(way(steps))", default: 0] += 1
-        if kind != .all, wall.answer != (kind == .place ? .place : .joining) { ends["wrong answer: \(kind.rawValue) as \(wall.answer?.rawValue ?? "none")", default: 0] += 1 }
+        ends["\(kind.rawValue)\(helps ? ", helped" : ", not helped"): \(way(steps))", default: 0] += 1
+        if wall.answer != kind { ends["wrong answer: \(kind.rawValue) as \(wall.answer?.rawValue ?? "none")", default: 0] += 1 }
         if kind == .place, wall.side != (isBoth ? 2 : 0) { ends["wrong hand", default: 0] += 1 }
         if kind == .place, !isBoth, let at = wall.at, ticks[at] != bad { ends["wrong note", default: 0] += 1 }
     }
@@ -463,10 +581,29 @@ struct Life { var found: Int?, turn: Int?, wall: Wall?, isRight = false, plays =
         if isRhythm ? Rhythm.place(tick, own.bars!.starts) != place : (own.chords.lastIndex { $0.tick <= tick } ?? 0) % own.round != place / 2 { ends["wrong place: \(id), \(own.place(tick) ?? "-") for \(own.place(own.tick(place)) ?? "-")", default: 0] += 1 }
         if isRhythm != (wall.kinds.first == .beat) { ends["wrong kind: \(id) \(wall.kinds)", default: 0] += 1 }
     }
+    // The same with leaps and with four notes in any order: one distance, or one step, stops them.
+    for run in 0..<12 {
+        Speeds.shared = Speeds(isKept: false); Speeds.shared.today = { day }; day = 10
+        let own = course(), group = drawings[run % drawings.count], drill = Drill(group)!, helps = run % 3 != 0, tempo = 120, place = drill.form == .orders ? [34, 12][run / 7] : drill.leap.kind.isFind ? 12 : drill.leap.reach - 1
+        let begun = Wall(key: Drill.marked + (drill.form == .orders ? place : 0), tempo: tempo, place: place, hand: 0, day: day)
+        var walled: Walled?
+        let (wall, steps) = await lead(own, group, begun, group) { waller, passage in
+            walled = waller.own
+            if isEasy(waller, tempo, helps) { return [] }
+            let begins = waller.part?.begins ?? 0
+            return Set(passage.piece.notes.filter { note in note.key > 0 && note.end > note.start && note.start > 0 && waller.own.shapes[note.staff][note.start + begins].map { abs($0 - place) <= waller.own.near } == true }.map { [$0.staff, $0.start] })
+        }
+        ends["\(drill.form == .reach ? "leaps" : "four notes")\(helps ? ", helped" : ", not helped"): \(way(steps))", default: 0] += 1
+        guard let walled, wall.answer == .place, let at = wall.at else { ends["wrong answer: \(group) at \(place) as \(wall.answer?.rawValue ?? "none")", default: 0] += 1; continue }
+        let hand = wall.side == 1 ? 1 : 0, tick = walled.line.moments[hand][at].tick
+        if walled.shapes[hand][tick].map({ abs($0 - place) <= walled.near }) != true { ends["wrong place: \(group), \(walled.shapes[hand][tick] ?? -1) for \(place)", default: 0] += 1 }
+        if (drill.form == .reach) != (wall.kinds.first { $0 != .together } == .leap) { ends["wrong kind: \(group) \(wall.kinds)", default: 0] += 1 }
+        if wall.drawn != walled.drawn || wall.table.count < 2 && drill.form == .orders { ends["wrong notes: \(group), \(wall.table.count) changes", default: 0] += 1 }
+    }
     for end in ends.sorted(by: { $0.key < $1.key }) { print("     \(end.value) × \(end.key)") }
     for text in asked.reduce(into: [String]())({ if !$0.contains($1) { $0.append($1) } }).prefix(30) { print("     \(text)") }
     lasted.sort()
-    expect("the engine leads 40 players through all of it, \(rounds) rounds; the first day takes \(Int((lasted.first ?? 0) / 60)) to \(Int((lasted.last ?? 0) / 60)) min", !ends.keys.contains { $0.hasPrefix("does not") || $0.hasPrefix("wrong") || $0.hasPrefix("no music") })
+    expect("the engine leads 52 players through all of it, \(rounds) rounds; the first day takes \(Int((lasted.first ?? 0) / 60)) to \(Int((lasted.last ?? 0) / 60)) min", !ends.keys.contains { $0.hasPrefix("does not") || $0.hasPrefix("wrong") || $0.hasPrefix("no music") })
     Settings().save()
     print(bad == 0 ? "All well." : "\(bad) BAD"); exit(bad == 0 ? 0 : 1)
 }

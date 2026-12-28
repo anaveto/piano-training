@@ -2310,10 +2310,12 @@ final class UITests: XCTestCase {
     func testWhereItStops() { whereItStops("Scales and exercises", "Each group by itself") }
     /// The same at a progression, whose groups are the changes from one chord to the next.
     func testWhereAProgressionStops() { whereItStops("Progressions", "Each change of chords by itself") }
+    /// Leaps are others each time: one distance stops them.
+    func testWhereLeapsStop() { whereItStops("Scales and exercises", "Each leap by itself", ",\"technique\":{\"chosen\":true,\"materials\":[\"major\"],\"forms\":[\"Leaps, without a look at the keys\"],\"leaps\":[\"1-1\"],\"reaches\":[12]}") }
 
-    private func whereItStops(_ training: String, _ each: String) {
+    private func whereItStops(_ training: String, _ each: String, _ more: String = "") {
         app.terminate()
-        app.launchArguments = ["-checkUp", "NO", "-settings", "<" + Data("{\"gap\":4,\"gapSame\":4}".utf8).map { String(format: "%02x", $0) }.joined() + ">"]
+        app.launchArguments = ["-checkUp", "NO", "-settings", "<" + Data("{\"gap\":4,\"gapSame\":4\(more)}".utf8).map { String(format: "%02x", $0) }.joined() + ">"]
         app.launch()
         for name in ["leave", "add A"] { step(name) }
         see("Connected")

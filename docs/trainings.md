@@ -215,7 +215,7 @@ Exercises for the hands, in every key. [How it judges](how-it-judges.md#scales-a
 
 In the automatic mode the tempo follows how well it goes, and the groups (scales, arpeggios, chords, octaves, double notes, fingers, leaps, left hand) take turns from day to day.
 
-- **Where a tempo stops:** when an exercise gets no faster although all is clean below, the app finds the place in a trial of about a minute, names what stands there and shows another movement for it, with a moving drawing. Then both ways are played in turns, and the better one stays. "Where does it stop?" asks for it at any time. Fingering, Learn a piece, Rhythm and Progressions have it, too; see [how it judges](how-it-judges.md#where-a-tempo-stops).
+- **Where a tempo stops:** when an exercise gets no faster although all is clean below, the app finds the place in a trial of about a minute, names what stands there and shows another movement for it, with a moving drawing. Where no place is slower than the rest, one thing changes in all of it. Then both ways are played in turns, and the better one stays. If the limit still stands, the exercise rests and the next change comes, until each one that fits has had its turn. "Where does it stop?" asks for it at any time. Fingering, Learn a piece, Rhythm and Progressions have it, too; see [how it judges](how-it-judges.md#where-a-tempo-stops).
 
 ### Fingering
 

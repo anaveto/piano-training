@@ -379,14 +379,14 @@ final class Waller {
     private var side: Int? { wall.side.flatMap { $0 < 2 ? $0 : nil } }
     var place: ClosedRange<Int> { wall.ticks.flatMap { $0.count == 2 && $0[0] <= $0[1] ? $0[0]...$0[1] : nil } ?? 0...max(1, line.moments[hand].last?.tick ?? 1) }
     /// The moments of the hand there.
-    var moments: Range<Int> { moments(place) }
+    var moments: Range<Int> { within(place) }
     /// Those that are drawn: of a change in all of it the group in which it broke most.
     var shown: Range<Int> {
         guard wall.answer == .all else { return moments }
         let tick = line.moments[hand].indices.contains(wall.at ?? 0) ? line.moments[hand][wall.at ?? 0].tick : 0
-        return moments((own.groups.last { $0.contains(tick) && $0.lowerBound < tick } ?? own.groups.first).map { $0 } ?? place)
+        return within(own.groups.last { $0.contains(tick) && $0.lowerBound < tick } ?? own.groups.first ?? place)
     }
-    private func moments(_ place: ClosedRange<Int>) -> Range<Int> {
+    private func within(_ place: ClosedRange<Int>) -> Range<Int> {
         let all = line.moments[hand], first = all.firstIndex { place.contains($0.tick) } ?? 0
         return first..<max(first + 1, (all.lastIndex { place.contains($0.tick) } ?? first) + 1)
     }
