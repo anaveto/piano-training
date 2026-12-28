@@ -21,17 +21,7 @@ struct LeadView: View {
     var body: some View {
         VStack(spacing: 24) {
             PaperList {
-                Section {
-                    Toggle(.automatic, isOn: $settings.autoLeads).padding(.vertical, 6)
-                    if settings.autoLeads {
-                        CourseView(course: course).padding(.vertical, 6)
-                        Number(.target, usual: Settings.first.leadsTarget, $settings.leadsTarget, 10...100) { "\($0)% right" }.padding(.vertical, 6)
-                        Toggle(.chosen, isOn: $settings.leads.chosen).padding(.vertical, 6)
-                    }
-                } footer: {
-                    Text(settings.autoLeads ? "Eight bars of a tune with its chord symbols, in all keys. In a new key the chords are written out; later they appear once you have played them. Tempo and tunes get harder as you improve."
-                         : "Every chosen way in every chosen key. Tunes come at random; chosen ones from beginning to end.")
-                }
+                LeadStart(course: course)
                 tunes
                 if !settings.autoLeads || own.chosen { ways }
                 if !settings.autoLeads { how }
@@ -40,21 +30,7 @@ struct LeadView: View {
                         ErrorsView(subject: .leads, rows: settings.leadsErrors, color: settings.color(.wrong), showsProgress: $showsProgress, fallsBack: true).padding(.vertical, 6)
                     }
                 }
-                Section {
-                    if !settings.autoLeads { Number(.tempo, usual: nil, $settings.leads.tempo, 20...300, step: 2) { "\($0) quarter notes a minute" }.padding(.vertical, 6) }
-                    Toggle(.metronome, isOn: $settings.metronome).padding(.vertical, 6)
-                    MetronomeVolume().padding(.vertical, 6)
-                    Toggle(.tune, isOn: $settings.leads.tune).padding(.vertical, 6)
-                    Toggle(.bass, isOn: $settings.leads.bass).padding(.vertical, 6)
-                    Toggle(.listen, isOn: $settings.leads.listens).padding(.vertical, 6)
-                    Waits(settings: $settings)
-                } header: { Text("Beat") }
-                Section("Strictness") {
-                    Number(.timing, usual: Settings.first.leads.timing, $settings.leads.timing, 10...300, step: 10) { "\($0) ms early or late" }.padding(.vertical, 6)
-                    Toggle(.noteLength, isOn: $settings.leads.judgeLength).padding(.vertical, 6)
-                    Toggle(.octave, isOn: $settings.leads.exact).padding(.vertical, 6)
-                }
-                Section("Sheet music") { NoteColors(settings: $settings) }
+                LeadBeat()
             }
             .font(.title3)
             StartButton(settings: settings, isDisabled: !hasExercises, isCovered: showsProgress || showsSettings) { (byPedal, started) = ($0, true) }
@@ -166,5 +142,48 @@ struct TunesPage: View {
         .navigationTitle("Tunes")
         .navigationBarTitleDisplayMode(.inline)
         .searchable(text: $search, placement: .navigationBarDrawer(displayMode: .always), prompt: "Title or composer")
+    }
+}
+
+/// What the start page of Lead sheets begins with.
+struct LeadStart: Rowed {
+    let course: Course
+    @Stored var settings
+
+    var rows: some Part {
+                Section {
+                    Toggle(.automatic, isOn: $settings.autoLeads).padding(.vertical, 6)
+                    When(settings.autoLeads, "Automatic") {
+                        OnStart { CourseView(course: course).padding(.vertical, 6) }
+                        OnStart { Number(.target, usual: Settings.first.leadsTarget, $settings.leadsTarget, 10...100) { "\($0)% right" }.padding(.vertical, 6) }
+                        Toggle(.chosen, isOn: $settings.leads.chosen).padding(.vertical, 6)
+                    }
+                } footer: {
+                    Text(settings.autoLeads ? "Eight bars of a tune with its chord symbols, in all keys. In a new key the chords are written out; later they appear once you have played them. Tempo and tunes get harder as you improve."
+                         : "Every chosen way in every chosen key. Tunes come at random; chosen ones from beginning to end.")
+                }
+    }
+}
+
+/// The beat and the strictness on that page.
+struct LeadBeat: Rowed {
+    @Stored var settings
+
+    var rows: some Part {
+                Section {
+                    When(!settings.autoLeads, "Automatic", "off") { Number(.tempo, usual: nil, $settings.leads.tempo, 20...300, step: 2) { "\($0) quarter notes a minute" }.padding(.vertical, 6) }
+                    OnStart { Toggle(.metronome, isOn: $settings.metronome).padding(.vertical, 6) }
+                    OnStart { MetronomeVolume().padding(.vertical, 6) }
+                    Toggle(.tune, isOn: $settings.leads.tune).padding(.vertical, 6)
+                    Toggle(.bass, isOn: $settings.leads.bass).padding(.vertical, 6)
+                    Toggle(.listen, isOn: $settings.leads.listens).padding(.vertical, 6)
+                    OnStart { Waits(settings: $settings) }
+                } header: { Text("Beat") }
+                Section("Strictness") {
+                    OnStart { Number(.timing, usual: Settings.first.leads.timing, $settings.leads.timing, 10...300, step: 10) { "\($0) ms early or late" }.padding(.vertical, 6) }
+                    OnStart { Toggle(.noteLength, isOn: $settings.leads.judgeLength).padding(.vertical, 6) }
+                    OnStart { Toggle(.octave, isOn: $settings.leads.exact).padding(.vertical, 6) }
+                }
+                Section("Sheet music") { NoteColors(settings: $settings) }
     }
 }

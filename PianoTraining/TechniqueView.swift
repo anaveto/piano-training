@@ -44,17 +44,7 @@ struct TechniqueView: View {
         VStack(spacing: 24) {
             PaperList {
                 OwnExercisesRows(own: made, course: passages, settings: settings)
-                Section {
-                    Toggle(.automatic, isOn: $settings.autoTechnique).padding(.vertical, 6)
-                    if settings.autoTechnique {
-                        CourseView(course: course).padding(.vertical, 6)
-                        if !course.levels.isEmpty {
-                            LabeledContent("Your speed", value: course.levels.sorted { $0.value > $1.value }.compactMap { group, speed in Drill(group).map { "\($0.name) \(Int(speed))" } }.prefix(4).joined(separator: " · ") + " notes a minute")
-                                .padding(.vertical, 6)
-                        }
-                        Toggle(.chosen, isOn: $settings.technique.chosen).padding(.vertical, 6)
-                    }
-                }
+                TechniqueStart(course: course)
                 if !settings.autoTechnique || own.chosen { material }
                 if !settings.autoTechnique { how }
                 if !statistics.allTime(.technique).isEmpty {
@@ -64,9 +54,7 @@ struct TechniqueView: View {
                 }
                 Section {
                     if !settings.autoTechnique {
-                        Number(.tempo, usual: nil, $settings.technique.tempo, 20...300, step: 2) { "\($0) quarter notes a minute" }.padding(.vertical, 6)
-                        Toggle(.free, isOn: $settings.technique.isFree).padding(.vertical, 6)
-                        Toggle(.pushes, isOn: $settings.technique.pushes).disabled(own.isFree).padding(.vertical, 6)
+                        TechniqueTempo()
                         if own.pushes, !own.isFree { Pushing(push: $settings.push).padding(.vertical, 6) }
                         ForEach(walls, id: \.name) { wall in LabeledContent("\(wall.name): only these keys until past this tempo", value: wall.keys).padding(.vertical, 6) }
                         if !fastest.isEmpty { LabeledContent("Fastest clean", value: fastest).padding(.vertical, 6) }
@@ -77,11 +65,7 @@ struct TechniqueView: View {
                 } header: { Text("Beat") } footer: { if !settings.autoTechnique, own.pushes, !own.isFree { Text(Pushing.about) } }
                 Strictness(settings: $settings)
                 Evenly(strict: $settings.strict)
-                Section("Sheet music") {
-                    Choice("Finger numbers", "Which notes have the number of the finger beside them.", Technique.Fingers.allCases, $settings.technique.fingers, \.rawValue)
-                    NoteColors(settings: $settings)
-                    Toggle("Leaps: hide the next note", "The next note appears only when you have played the one before it. Your hand has to find it at once.", isOn: $settings.technique.oneByOne).padding(.vertical, 6)
-                }
+                TechniqueSheet()
             }
             .font(.title3)
             if resting > 0 { Text(hasExercises ? "\(resting) rest\(resting == 1 ? "s" : "") until tomorrow" : "Everything rests until tomorrow.").font(.title3).foregroundStyle(.secondary) }
@@ -272,5 +256,52 @@ struct Shading: Rowed {
                 Only(![.right, .left].contains(shade.shape)) { Menued(shade.shape == .echo ? "Each lasts" : "Each change lasts", shade.shape == .echo ? "How long the loud and the soft part each take." : "How long one crescendo or diminuendo takes.", Shade.lengths, own.beats) { $0 == 0 ? shade.shape == .echo ? "A bar" : "The whole exercise" : counted($0, "beat") } }
             }
         }
+    }
+}
+
+/// What the start page of Scales and exercises begins with.
+struct TechniqueStart: Rowed {
+    let course: Course
+    @Stored var settings
+
+    var rows: some Part {
+                Section {
+                    Toggle(.automatic, isOn: $settings.autoTechnique).padding(.vertical, 6)
+                    When(settings.autoTechnique, "Automatic") {
+                        OnStart { CourseView(course: course).padding(.vertical, 6) }
+                        OnStart { if !course.levels.isEmpty {
+                            LabeledContent("Your speed", value: course.levels.sorted { $0.value > $1.value }.compactMap { group, speed in Drill(group).map { "\($0.name) \(Int(speed))" } }.prefix(4).joined(separator: " · ") + " notes a minute")
+                                .padding(.vertical, 6)
+                        } }
+                        Toggle(.chosen, isOn: $settings.technique.chosen).padding(.vertical, 6)
+                    }
+                }
+    }
+}
+
+/// The tempo of chosen exercises.
+struct TechniqueTempo: Rowed {
+    @Stored var settings
+    private var own: Technique { settings.technique }
+
+    var rows: some Part {
+        When(!settings.autoTechnique, "Automatic", "off") {
+                        Number(.tempo, usual: nil, $settings.technique.tempo, 20...300, step: 2) { "\($0) quarter notes a minute" }.padding(.vertical, 6)
+                        Toggle(.free, isOn: $settings.technique.isFree).padding(.vertical, 6)
+                        Toggle(.pushes, isOn: $settings.technique.pushes).disabled(own.isFree)
+        }
+    }
+}
+
+/// What stands beside the notes.
+struct TechniqueSheet: Rowed {
+    @Stored var settings
+
+    var rows: some Part {
+                Section("Sheet music") {
+                    Choice("Finger numbers", "Which notes have the number of the finger beside them.", Technique.Fingers.allCases, $settings.technique.fingers, \.rawValue)
+                    OnStart { NoteColors(settings: $settings) }
+                    Toggle("Leaps: hide the next note", "The next note appears only when you have played the one before it. Your hand has to find it at once.", isOn: $settings.technique.oneByOne).padding(.vertical, 6)
+                }
     }
 }

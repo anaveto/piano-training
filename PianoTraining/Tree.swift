@@ -405,3 +405,14 @@ private struct Led: ViewModifier {
         }
     }
 }
+
+/// On the start page of a training only: what the menu has elsewhere, among the shared settings or in the rows behind the gear, and what says how far it has come.
+struct OnStart<Content: View>: Part {
+    @Environment(\.place) private var place
+    let content: Content
+
+    init(@ViewBuilder _ content: () -> Content) { self.content = content() }
+
+    var body: some View { if place.isEmpty { content } }
+    var nodes: [Leaf] { [] }
+}

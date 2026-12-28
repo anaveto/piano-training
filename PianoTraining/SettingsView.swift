@@ -145,6 +145,18 @@ struct TrainingRows: Rowed {
             rule($settings.theoryRule, Settings.first.theoryRule, of: "questions")
             quiz
         case .keys:
+            Section {
+                Toggle(.automatic, isOn: $settings.autoKeys)
+                When(!settings.autoKeys, "Automatic", "off") {
+                    ReadingLevels()
+                    Page("Keys", nil, entries: { SightKeyPicker(keys: .constant([])).nodes }) { PaperForm { SightKeyPicker(keys: $settings.sightKeys) } }
+                }
+                Page("What to read", "The books, pieces and kinds of music that come.", entries: { [] }) { ReadingView(settings: $settings, course: course) }
+                Choice(.free, [false, true], $settings.readsFree) { $0 ? "Free tempo" : "In time" }
+                ReadingTempo()
+                ReadingTurns()
+            }
+            OptionsSection(options: $settings.options, metronome: settings.metronome)
             reading
             rule($settings.keyRule, Settings.first.keyRule, of: "keys")
         case .passages:
@@ -153,20 +165,34 @@ struct TrainingRows: Rowed {
             FirstTime(settings: $settings, subject: subject)
             rule($settings.passageRule, Settings.first.passageRule, of: "passages")
         case .harmony:
+            HarmonyStart(course: course)
+            Section { Page("Progressions, voicings, keys", "What is played while “Automatic” is off, or with “Only what is chosen”.", entries: { HarmonyMaterial.nodes }) { PaperForm { HarmonyMaterial() } } }
+            HarmonyWays()
+            HarmonyBeat()
             harmony
             FirstTime(settings: $settings, subject: subject)
             rule($settings.harmonyRule, Settings.first.harmonyRule, of: "progressions")
         case .solo:
+            SoloStart(course: course)
+            SoloWays()
             solo
             rule($settings.soloRule, Settings.first.soloRule, of: "improvisations")
         case .leads:
+            LeadStart(course: course)
+            LeadBeat()
             leads
             rule($settings.leadsRule, Settings.first.leadsRule, of: "lead sheet exercises")
         case .rhythm:
+            RhythmStart(course: course)
+            RhythmWays()
+            RhythmBeat()
             rhythm
             FirstTime(settings: $settings, subject: subject)
             rule($settings.rhythmRule, Settings.first.rhythmRule, of: "rhythms")
         case .technique:
+            TechniqueStart(course: course)
+            Section("Tempo") { TechniqueTempo() }
+            TechniqueSheet()
             technique
             FirstTime(settings: $settings, subject: subject)
             rule($settings.techniqueRule, Settings.first.techniqueRule, of: "exercises")
@@ -579,6 +605,7 @@ struct BeatRows: Rowed {
 
     var rows: some Part {
         Section {
+            Toggle(.metronome, isOn: $settings.metronome)
             Number("Count before the start", "How many beats tick before the music begins, and before it goes on after a pause.", usual: first.countdown, $settings.countdown, 1...16) { counted($0, "beat") }
             Seconds("Wait before the count", "The silence between the start and the first of these beats.", usual: first.countWait, $settings.countWait, least: 0)
             MetronomeVolume()

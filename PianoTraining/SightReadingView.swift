@@ -39,13 +39,7 @@ struct SightSetupView: View {
                         }
                         Number(.target, usual: Settings.first.target, $settings.target, 10...100) { "\($0)% right" }.padding(.vertical, 6)
                     } else {
-                        // Each row only where its music was chosen.
-                        if !settings.reading.isBookAlone {
-                            Levels(.levels, .reading, $settings.levelLow, $settings.levelHigh).padding(.vertical, 6)
-                        }
-                        if settings.reading.hasBook, Bank.isThere {
-                            Choice(.book, Course.grades, $settings.grade, Course.title)
-                        }
+                        ReadingLevels()
                     }
                 }
                 if !settings.autoKeys { Section("Keys") { SightKeyPicker(keys: $settings.sightKeys) } }
@@ -61,13 +55,13 @@ struct SightSetupView: View {
                     }
                     .pickerStyle(.segmented).padding(.vertical, 6)
                     Explanation(about: "\(Words.free.name): \(Words.free.about!) Bars that went wrong come once more; wrong again, and they become an exercise in “Learn a piece”.").padding(.vertical, 6)
-                    Number(.tempo, usual: nil, $settings.tempo, 20...240, step: 2) { "\($0) quarter notes a minute" }.padding(.vertical, 6)
+                    ReadingTempo()
                     if settings.autoKeys, course.tempo(settings.tempo) < settings.tempo {
                         LabeledContent("Tempo now", value: "\(course.tempo(settings.tempo)) quarter notes a minute").padding(.vertical, 6)
                     }
                     Toggle(.metronome, isOn: $settings.metronome).padding(.vertical, 6)
                     MetronomeVolume().padding(.vertical, 6)
-                    Number("Exercises per key", "How many exercises follow each other in one key before the next key comes.", usual: Settings.first.perKey, $settings.perKey, 1...50) { "\($0) in a row" }.padding(.vertical, 6)
+                    ReadingTurns()
                     Waits(settings: $settings)
                 }
                 OptionsSection(options: $settings.options, metronome: settings.metronome)
@@ -761,5 +755,38 @@ struct Drawing {
         // Small signs, as of grace notes: Engraver.swift.
         let (base, size) = code >= 0x12000 ? (code - 0x4000, 0.5) : code >= 0x10000 ? (code - 0x2000, 0.75) : (code, 1)
         return Glyph.path(UInt16(base)).applying(CGAffineTransform(translationX: x, y: y).scaledBy(x: size * space, y: size * space))
+    }
+}
+
+/// How hard the music is without the automatic mode.
+struct ReadingLevels: Rowed {
+    @Stored var settings
+
+    var rows: some Part {
+                        // Each row only where its music was chosen.
+                        When(!settings.reading.isBookAlone, "What to read", "at other music than the Bach exercises") {
+                            Levels(.levels, .reading, $settings.levelLow, $settings.levelHigh).padding(.vertical, 6)
+                        }
+                        When(settings.reading.hasBook && Bank.isThere, "What to read", "at the Bach exercises") {
+                            Choice(.book, Course.grades, $settings.grade, Course.title)
+                        }
+    }
+}
+
+/// The tempo of Sight reading.
+struct ReadingTempo: Rowed {
+    @Stored var settings
+
+    var rows: some Part {
+                    Number(.tempo, usual: nil, $settings.tempo, 20...240, step: 2) { "\($0) quarter notes a minute" }.padding(.vertical, 6)
+    }
+}
+
+/// How often a key comes in a row.
+struct ReadingTurns: Rowed {
+    @Stored var settings
+
+    var rows: some Part {
+                    Number("Exercises per key", "How many exercises follow each other in one key before the next key comes.", usual: Settings.first.perKey, $settings.perKey, 1...50) { "\($0) in a row" }.padding(.vertical, 6)
     }
 }

@@ -97,6 +97,7 @@ struct WorkPage: ViewModifier {
     /// Switched by the pedal and the button. What stands above the page only holds the work.
     @State private var isOn: Bool
     @State private var isGuided = false
+    @State private var isSet = false
     /// It stands ready, it was played, and it runs now.
     @State private var isReady = false
     @State private var began = false
@@ -110,7 +111,7 @@ struct WorkPage: ViewModifier {
     }
 
     private var isAway: Bool { midi.connected == nil || scenePhase != .active }
-    private var runs: Bool { isOn && !isAway && !isCovered && !isGuided && !isEmpty }
+    private var runs: Bool { isOn && !isAway && !isCovered && !isGuided && !isSet && !isEmpty }
     private var isOver: Bool { isReady && engine.isAtEnd }
     private var name: String { engine.course.subject.rawValue }
     private var canStart: Bool { !isAway && !isEmpty && (!isOver || repeats) }
@@ -125,6 +126,7 @@ struct WorkPage: ViewModifier {
             .toolbar {
                 if engine.hasBeat { MetronomeButton() }
                 GuideButton(guide: engine.guide(settings)) { isGuided = $0 }
+                SettingsButton(shows: $isSet)
                 if isOver, repeats {
                     Button("Again", systemImage: "arrow.counterclockwise") { toggle() }.disabled(!canStart)
                 } else {
@@ -132,6 +134,7 @@ struct WorkPage: ViewModifier {
                 }
                 if let practice { Button("End") { practice.end() } }
             }
+            .sheet(isPresented: $isSet) { SettingsMenu(subject: engine.course.subject, isSteered: practice != nil) }
             .onPedal { if !isOn || settings.pedal != 64 || !engine.usesRightPedal { toggle() } }
             .onAppear {
                 before = before ?? statistics.today(home)
@@ -163,7 +166,7 @@ struct WorkPage: ViewModifier {
     }
 
     private func toggle() {
-        guard canStart, !isCovered, !isGuided else { return }
+        guard canStart, !isCovered, !isGuided, !isSet else { return }
         isOn.toggle()
     }
 
