@@ -397,10 +397,10 @@ struct SettingsSheet: View {
             }
             // The user's own order names every key and grade.
             if settings.keyOrder.isEmpty {
-                Number("Next level of the book after keys with", "With 3, the next level begins when the present one has come to keys with three sharps or flats. 0: all levels side by side.", usual: first.gradeSigns, $settings.gradeSigns, 0...7) { counted($0, "sign") }
+                Number("Next level of the book after", "With 7 keys, the next level begins when the present one has come to its seven most frequent keys, in major and in minor. 0 keys: all levels side by side.", usual: first.gradeSigns, $settings.gradeSigns, 0...7) { "\($0 == 0 ? 0 : 2 * $0 + 1) keys" }
             }
             Toggle("Bach exercises: fewest notes first", "Exercises with few notes come before fuller ones. Off: in any order.", isOn: $settings.easyFirst)
-            Toggle("Only chosen keys", "The app keeps to these keys. Off: all keys, those with few sharps and flats first.", isOn: $settings.autoKeysChosen)
+            Toggle("Only chosen keys", "The app keeps to these keys. Off: all keys, the most frequent ones first.", isOn: $settings.autoKeysChosen)
             if settings.autoKeysChosen { SightKeyPicker(keys: $settings.sightKeys) }
         }
     }
