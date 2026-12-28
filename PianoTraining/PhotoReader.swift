@@ -54,7 +54,11 @@ enum PhotoReader {
                 guard progress(number, 0) else { throw CancellationError() }
                 guard let own = page(number) else { note.say("page \(number + 1): no picture"); continue }
                 let (picture, isBlurred) = await prepared(own, number + 1, note)
-                if isBlurred, let blurred, await !blurred(number + 1) { throw CancellationError() }
+                if isBlurred, let blurred {
+                    note.say("page \(number + 1): asks, as it is blurred")
+                    guard await blurred(number + 1) else { throw CancellationError() }
+                    note.say("page \(number + 1): is read as it is")
+                }
                 do {
                     let (sheet, own, unclear) = try await read(picture, number + 1, note) { progress(number, $0) }
                     out.unclear += unclear.map { $0.moved(out.sheet.bars.count) }
@@ -98,7 +102,7 @@ enum PhotoReader {
             guard let image = picture.cgImage else { return (picture, false) }
             let (turns, look) = ScanTurn.needed(image)
             note.say("page \(page): \(image.width) x \(image.height), turned by \(turns) quarters, \(look); kept as \(kept)")
-            return (turns == 0 ? picture : ScanTurn.turned(image, turns).map { UIImage(cgImage: $0) } ?? picture, look.isPale && look.clefs > 0)
+            return (turns == 0 ? picture : ScanTurn.turned(image, turns).map { UIImage(cgImage: $0) } ?? picture, look.isBlurred)
         }.value
     }
 
@@ -163,11 +167,11 @@ enum PhotoReader {
             var sheet = try Sheet(file: Data(words.utf8))
             sheet.repairRhythm()
             note.say("page \(page): lengths changed in bars \(sheet.bars.indices.filter { sheet.bars[$0].isRepaired }.map { String($0 + 1) }.joined(separator: " "))")
-            let own = ScanRepair.plain(sheet, file: Data(words.utf8), picture: image)
+            let ink = ScanInk(image), own = ScanRepair.plain(sheet, file: Data(words.utf8), picture: image, ink: ink)
             var fixes = ScanFixes(own.changes, own.doubts, in: &sheet)
             note.say("page \(page): \(own.changes.count) corrections, \(own.doubts.count) doubts\((own.changes + own.doubts).prefix(30).map { "; " + $0.words }.joined())")
             var unclear: [Sheet.Place] = []
-            if let ink = ScanInk(image) {
+            if let ink {
                 let signs = ScanSigns.added(to: sheet, ink: ink, picture: image)
                 (sheet, unclear) = (signs.sheet, signs.unclear)
                 fixes.add(ScanFixes([], signs.doubts, in: &sheet), bars: 0, down: 0)

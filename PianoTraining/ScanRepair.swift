@@ -59,8 +59,8 @@ enum ScanRepair {
 
     /// `file`: what the reader wrote for this picture, which `sheet` was made from. `changes` are made in the sheet; `doubts` are not, and can be with
     /// `made(in:)`. A doubt about a whole bar has no notes: it is only a place to look at.
-    static func plain(_ sheet: Sheet, file: Data, picture: CGImage) -> (sheet: Sheet, changes: [Change], doubts: [Change]) {
-        guard let root = Node.read(file), let ink = ScanInk(picture) else { return (sheet, [], []) }
+    static func plain(_ sheet: Sheet, file: Data, picture: CGImage, ink: ScanInk? = nil) -> (sheet: Sheet, changes: [Change], doubts: [Change]) {
+        guard let root = Node.read(file), let ink = ink ?? ScanInk(picture) else { return (sheet, [], []) }
         var page = Page(sheet, root, ink)
         page.clefs()
         // In a blurred picture noise stands in rows, too.

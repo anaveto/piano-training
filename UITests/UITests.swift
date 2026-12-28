@@ -3299,12 +3299,12 @@ final class UITests: XCTestCase {
         XCTAssertTrue(photo.waitForExistence(timeout: 30))
         sleep(2)
         photo.tap()
-        let blurred = app.alerts["Page 1 is blurred"], read = app.buttons["Confirm"]
+        let blurred = app.staticTexts["Page 1 is blurred"], read = app.buttons["Confirm"]
         for _ in 0..<200 where !blurred.exists && !read.exists { sleep(2) }
         if blurred.exists {
             shot("blurred")
-            print("SAID \(blurred.staticTexts.allElementsBoundByIndex.map(\.label))")
-            blurred.buttons["Read it as it is"].tap()
+            print("SAID \(app.staticTexts.allElementsBoundByIndex.map(\.label))")
+            app.buttons["Read it as it is"].tap()
         }
         XCTAssertTrue(read.waitForExistence(timeout: 600))
         sleep(3)

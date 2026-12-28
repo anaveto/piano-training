@@ -122,8 +122,18 @@ struct SheetEditor: View {
                     if let progress {
                         if let picture { Image(uiImage: picture).resizable().scaledToFit().frame(maxWidth: .infinity, maxHeight: area.size.height * 0.6).accessibilityLabel("Picture") }
                         VStack(spacing: 16) {
-                            Text("Reading the notes").font(.title2)
-                            ProgressView(value: progress).frame(maxWidth: 420)
+                            // On the page itself: an alert that comes while the page still opens is lost.
+                            if let blurredPage {
+                                Text("Page \(blurredPage) is blurred").font(.title2)
+                                Text("Its lines are too soft: notes, slurs and fingers would be read wrong. Hold the iPad still, straight above the page, until the lines are sharp.").multilineTextAlignment(.center).frame(maxWidth: 520)
+                                HStack(spacing: 16) {
+                                    Button("Take it again") { answer(false) }.buttonStyle(.main)
+                                    Button("Read it as it is") { answer(true) }.buttonStyle(.tall)
+                                }
+                            } else {
+                                Text("Reading the notes").font(.title2)
+                                ProgressView(value: progress).frame(maxWidth: 420)
+                            }
                         }
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                     } else {
@@ -164,10 +174,6 @@ struct SheetEditor: View {
             .confirmationDialog(draft.isNew ? "Leave without saving?" : "Leave without the changes?", isPresented: $leaves, titleVisibility: .visible) { Button("Leave", role: .destructive) { close() } }
             .sheet(isPresented: $showsFacts) { Facts(sheet: sheet, bar: first?.bar ?? 0, follows: isScan) { new in Touched.name = "Title, key, metre"; edit { $0 = new } } }
             .sheet(isPresented: $showsSigns) { NavigationStack { SignsPage(showsWays: true).toolbar { Button("Done") { showsSigns = false } } }.presentationSizing(.page) }
-            .alert("Page \(blurredPage ?? 1) is blurred", isPresented: Binding { blurredPage != nil } set: { if !$0 { blurredPage = nil } }) {
-                Button("Take it again") { answer(false) }
-                Button("Read it as it is") { answer(true) }
-            } message: { Text("Its lines are too pale. Notes, slurs and fingers would be read wrong. Hold the iPad still, straight above the page, until the lines are sharp.") }
             .alert("The picture was not read", isPresented: Binding { problem != nil } set: { if !$0 { problem = nil } }) {
                 Button("Write it by hand") {}
                 Button("Cancel", role: .cancel) { close() }
@@ -269,6 +275,8 @@ struct SheetEditor: View {
 
     /// The keys are free before the page below takes them.
     private func close() {
+        // The question about a blurred page is still open: its answer closes.
+        if goesOn != nil { return answer(false) }
         hush()
         Draft.forget()
         midi.onKey = nil
