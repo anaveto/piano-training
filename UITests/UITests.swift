@@ -1100,7 +1100,8 @@ final class UITests: XCTestCase {
         see(sign)
         shot("paused")
         step("pedal")
-        XCTAssertTrue(app.staticTexts["Count 4"].waitForExistence(timeout: 3))
+        // At 180 each number stands there for a third of a second.
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Count '")).firstMatch.waitForExistence(timeout: 3))
         shot("goes on")
 
         begin("scale", "I7*4-IV7*2-I7*2-V7-IV7-I7-V7", ["exact"], ",\"shows\":false")
@@ -2454,8 +2455,9 @@ final class UITests: XCTestCase {
         caption("One chord")
         see("Left hand: only the note that the symbol names, D for Dm7.")
         shot("counted off")
-        chords("C")
-        report("One chord in C")
+        // In the key in which most songs have it.
+        chords("G")
+        report("One chord in G")
         shot("automatic")
         app.navigationBars.buttons.firstMatch.tap()
         step("leave")
@@ -5010,7 +5012,7 @@ final class UITests: XCTestCase {
         XCTAssertGreaterThan(accuracy(), 97)
     }
 
-    /// Whoever cannot play a new exercise in C gets no other key: nothing is played, and only C stands on the page.
+    /// Whoever cannot play a new exercise in C gets no other key: nothing is played, and only C is counted off. The next key stands below without a tempo, and C takes its place.
     func testOneKeyFirst() {
         app.terminate()
         app.launchArguments = ["-checkUp", "NO", "-settings", "<" + Data(#"{"technique":{"practice":"Off"}}"#.utf8).map { String(format: "%02x", $0) }.joined() + ">"]
@@ -5029,7 +5031,7 @@ final class UITests: XCTestCase {
         step("pedal")
         var seen: Set<String> = []
         for part in 0..<8 {
-            seen.formUnion(app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'quarter notes a minute'")).allElementsBoundByIndex.map { $0.label.components(separatedBy: "\n")[0] })
+            seen.formUnion(app.staticTexts.matching(NSPredicate(format: "label MATCHES %@", "(?s).*[0-9]+ quarter notes a minute.*")).allElementsBoundByIndex.map { $0.label.components(separatedBy: "\n")[0] })
             if part % 3 == 0 { shot("part \(part)") }
             sleep(10)
         }
@@ -6083,7 +6085,7 @@ final class UITests: XCTestCase {
             func words() -> Set<String> {
                 var all: Set<String> = []
                 func add(_ part: XCUIElementSnapshot) {
-                    if part.elementType == .staticText { all.insert(part.label) }
+                    if [.staticText, .button].contains(part.elementType) { all.insert(part.label) }
                     part.children.forEach(add)
                 }
                 if let page = try? app.snapshot() { add(page) }

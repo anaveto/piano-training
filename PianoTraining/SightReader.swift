@@ -765,7 +765,7 @@ final class SightReader {
     /// Gives what stands on the page its tempo as soon as nothing that is played before it can change it. The notes stay in any case: a key that has its turn
     /// later than was thought goes on after them.
     private func settle() {
-        let push = settings.push, last = playing
+        let push = settings.push, last = playing, open = passages.filter { !$0.hasTempo }
         for index in runs.indices {
             // What stands after a new key that may not go is known when that one is over.
             var way = runs[index].climb, ways = [way], hangs = false
@@ -797,7 +797,7 @@ final class SightReader {
         // With another tempo what comes after it begins at another time.
         for number in passages.indices.dropFirst(playing + 1) where passages[number].start > 0 {
             let start = beginning(of: passages[number], after: passages[number - 1])
-            if start != passages[number].start || passages[number].tick != passages[number].pace { schedule(passages[number], at: start) }
+            if start != passages[number].start || passages[number].tick != passages[number].pace || passages[number].hasTempo && open.contains(where: { $0 === passages[number] }) { schedule(passages[number], at: start) }
         }
     }
 

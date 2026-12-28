@@ -249,8 +249,6 @@ struct HomeSettings: View {
                     Seconds("Animations", "How long parts of a page take to open, close or move. 0: at once. The scroll of the music has its own setting, behind the gear of each training.",
                             usual: Settings.first.motion, $settings.motion, least: 0, most: 1)
                 }
-                NoticeRows(settings: $settings)
-                VerdictRows(settings: $settings)
                 Section {
                     let words = Words("Sound", "Where the app's notes and your keys sound. With everything on the keyboard a Kawai piano can play the metronome, too.")
                     Explanation(about: words.about)
@@ -286,6 +284,8 @@ struct HomeSettings: View {
                         }
                     }
                 }
+                NoticeRows(settings: $settings)
+                VerdictRows(settings: $settings)
                 Section {
                     ResetButton(title: "Default values", loss: "The trainings on the home screen, the daily targets, the pause, breaks and messages, your own verdict, automatic practice, the sound and its loudness go back to their first values. The settings of each training, behind the gear on its page, stay, and so do answers and progress.") {
                         let first = Settings()
