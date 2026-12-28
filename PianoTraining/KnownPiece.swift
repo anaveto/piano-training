@@ -642,9 +642,35 @@ enum KnownPiece {
         }
     }
 
-    /// Once for a reading, after all its pages are read, repaired and joined. `score`: a typed score of the app.
-    static func look(_ sheet: Sheet, _ fixes: ScanFixes, words: [Line], pictures: [(image: CGImage, top: Double)], identifier: Identifier?, list: PieceList, cores: Int = 4, score: (String) -> Sheet?) -> Found {
-        var out = Found(sheet: sheet, fixes: fixes)
+    /// Small notes at which the picture does not show whether they have the stroke: as the known score has them, else as the clear ones of the same page, which the reading did already,
+    /// else as is usual in print: a single small eighth has it in 94 of 100 cases in Romantic music and 73 in Classical music, but in 26 in Baroque music.
+    static func strokes(_ sheet: Sheet, _ unclear: [Sheet.Place], known: Sheet, tops: [Double], isBaroque: Bool) -> Sheet {
+        var out = sheet
+        func has(_ sheet: Sheet, _ place: Sheet.Place) -> Bool { sheet.bars[place.bar].voices[place.voice].events[place.event].marks.contains("slash") }
+        /// Small notes that stand alone.
+        func single(_ sheet: Sheet, _ bar: Int) -> [Sheet.Place] {
+            sheet.bars[bar].voices.enumerated().flatMap { number, voice in
+                voice.events.indices.filter { voice.events[$0].isGrace && ($0 == 0 || !voice.events[$0 - 1].isGrace) && ($0 + 1 == voice.events.count || !voice.events[$0 + 1].isGrace) }.map { Sheet.Place(bar: bar, voice: number, event: $0) }
+            }
+        }
+        func page(_ bar: Int) -> Int { tops.lastIndex { $0 <= Double(sheet.bars[bar].voices.flatMap(\.events).compactMap(\.spot?.y).min() ?? 0) + 1 } ?? 0 }
+        let (pairs, agreement) = known.bars.isEmpty ? ([:], 0) : bars(sheet, known), clear = Set(sheet.bars.indices.flatMap { single(sheet, $0) }).subtracting(unclear), clearPages = Set(clear.map { page($0.bar) })
+        var said: [String] = []
+        for place in unclear where sheet.bars.indices.contains(place.bar) && sheet.bars[place.bar].voices.indices.contains(place.voice) && sheet.bars[place.bar].voices[place.voice].events.indices.contains(place.event) {
+            let own = sheet.bars[place.bar].voices[place.voice], keys = own.events[place.event].pitches.map(\.key)
+            let twin = agreement >= 0.85 ? pairs[place.bar].flatMap { bar in single(known, bar).first { known.bars[bar].voices[$0.voice].staff == own.staff && known.bars[bar].voices[$0.voice].events[$0.event].pitches.map(\.key) == keys } } : nil
+            let isOn: Bool, why: String
+            if let twin { (isOn, why) = (has(known, twin), "the score") } else if clearPages.contains(page(place.bar)) { (isOn, why) = (has(sheet, place), "the others of the page") } else { (isOn, why) = (!isBaroque, "what is usual") }
+            if isOn { out.bars[place.bar].voices[place.voice].events[place.event].marks.insert("slash") } else { out.bars[place.bar].voices[place.voice].events[place.event].marks.remove("slash") }
+            said.append("bar \(place.bar + 1) \(isOn ? "with" : "without") by \(why)")
+        }
+        if !said.isEmpty { log.notice("known piece: strokes of small notes: \(said.joined(separator: ", "), privacy: .public)") }
+        return out
+    }
+
+    /// Once for a reading, after all its pages are read, repaired and joined. `score`: a typed score of the app. `unclear`: small notes at which the picture does not show the stroke.
+    static func look(_ sheet: Sheet, _ fixes: ScanFixes, _ unclear: [Sheet.Place] = [], words: [Line], pictures: [(image: CGImage, top: Double)], identifier: Identifier?, list: PieceList, cores: Int = 4, score: (String) -> Sheet?) -> Found {
+        var sheet = sheet, out = Found(sheet: sheet, fixes: fixes)
         let parts = identifier.map { Self.parts(sheet, $0, cores: cores) } ?? []
         out.names = names(parts, words, list)
         if out.sheet.title.isEmpty, let name = out.names.first { (out.sheet.title, out.sheet.composer) = (name.title, name.composer) }
@@ -656,6 +682,11 @@ enum KnownPiece {
                 let end = notes.map(\.time).max().map { $0 + 4 } ?? 0
                 notes += identifier.notes(of: item).map { .init(time: $0.time + end, key: $0.key, length: $0.length) }
             }
+        }
+        if !unclear.isEmpty {
+            let composer = out.names.first?.composer ?? "", eras = composer.isEmpty ? [] : list.works.filter { list.composer($0) == composer }.compactMap(\.era)
+            sheet = strokes(sheet, unclear, known: known, tops: pictures.map(\.top), isBaroque: 2 * eras.count { $0 == .baroque } > eras.count)
+            out.sheet.bars = sheet.bars
         }
         guard !known.bars.isEmpty || !notes.isEmpty else { return out }
         let eyes = pictures.compactMap { Eye($0.image, top: $0.top) }

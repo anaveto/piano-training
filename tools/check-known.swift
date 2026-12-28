@@ -39,9 +39,17 @@ for line in try String(contentsOfFile: files[1], encoding: .utf8).split(separato
     sheet.repairRhythm()
     let own = ScanRepair.plain(sheet, file: file, picture: image)
     let fixes = ScanFixes(own.changes, own.doubts, in: &sheet)
+    // As the app reads: signs from the ink. NOSIGNS=1: without them.
+    var unclear: [Sheet.Place] = []
+    if ProcessInfo.processInfo.environment["NOSIGNS"] == nil, let ink = ScanInk(image) {
+        let signs = ScanSigns.added(to: sheet, ink: ink, picture: image)
+        (sheet, unclear) = (signs.sheet, signs.unclear)
+        // A change that is made or taken back puts the signs of its bar in order.
+        for bar in sheet.bars.indices { sheet.bars[bar].sortSigns() }
+    }
     let typed = line.count > 3 ? FileManager.default.contents(atPath: line[3]).flatMap { try? Sheet(file: $0) } : nil
     var found = KnownPiece.Found(sheet: sheet, fixes: fixes), start = worked()
-    if identifier != nil { found = KnownPiece.look(sheet, fixes, words: words[line[0]] ?? [], pictures: [], identifier: identifier, list: list) { _ in nil } }
+    if identifier != nil { found = KnownPiece.look(sheet, fixes, unclear, words: words[line[0]] ?? [], pictures: [], identifier: identifier, list: list) { _ in nil } }
     let named = worked() - start
     start = worked()
     if let typed {
@@ -53,6 +61,11 @@ for line in try String(contentsOfFile: files[1], encoding: .utf8).split(separato
         }
         found.fixes.add(own.changes, to: &found.sheet)
         found.fixes.add(doubts: own.doubts)
+    }
+    if let typed, !unclear.isEmpty {
+        let new = KnownPiece.strokes(sheet, unclear, known: typed, tops: [0], isBaroque: false), usual = [false, true].map { KnownPiece.strokes(sheet, unclear, known: Sheet(), tops: [0], isBaroque: $0) }
+        func has(_ sheet: Sheet) -> String { unclear.map { sheet.bars[$0.bar].voices[$0.voice].events[$0.event].marks.contains("slash") ? "1" : "0" }.joined() }
+        print("      strokes not clear in bars \(unclear.map { $0.bar + 1 }): read \(has(sheet)), by the score \(has(new)), without a score \(has(usual[0])), Baroque \(has(usual[1]))")
     }
     let compared = worked() - start, known = found.fixes.items.filter { $0.change.kind == .known && !$0.isDoubt }, marks = found.fixes.items.filter { $0.change.kind == .known && $0.isDoubt }
     (pages, changed) = (pages + 1, changed + known.count)
