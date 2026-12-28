@@ -1739,7 +1739,8 @@ final class UITests: XCTestCase {
 
     /// Three against two on broken chords, then in a real piece, and quarters in a real piece: the stand-in keyboard plays them exactly.
     func testRhythmPieces() {
-        for (item, name) in [("3v2:1", "3 against 2"), ("3v2:4", "3 against 2, in real pieces"), ("quarters:4", "Quarters and halves, in real pieces")] {
+        for (item, name) in [("3v2:1", "3 against 2"), ("3v2:4", "3 against 2, in real pieces"), ("quarters:5", "Quarters and halves, on simple notes"), ("quarters:4", "Quarters and halves, in real pieces"),
+                             ("slower:4", "Ritardando, in real pieces"), ("changing:4", "Changing metres, in real pieces")] {
             app.terminate()
             // What the one before began would come first.
             step("forget rhythm"); sleep(8)

@@ -45,6 +45,11 @@ Sight reading takes both kinds, each by itself or both together.
 - `tools/make-theory.py` makes it from pieces whose harmony experts have written down (the DCML corpora).
 - `tools/count-theory.py` makes the order of all questions, `TheoryOrder.swift`.
 
+## Real pieces of Rhythm: NAME.rhythms
+
+- Which extracts of the `.scores` files have which rhythm. `tools/make-rhythm.py` counts and makes it, and the order of the rhythms with it, `RhythmOrder.swift`.
+- The same tool finds the bars of whole pieces that have a rare rhythm or change their metre. `tools/sight-reading/make-extracts.py` cuts extracts around them into a `.scores` file.
+
 ## Ready scores for Learn a piece: Own.pieces and Studies.pieces
 
 - Two collections, "My scores" and "Studies" (by composer).

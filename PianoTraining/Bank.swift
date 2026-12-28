@@ -243,7 +243,11 @@ struct Piece {
     var sung: [(key: Int, start: Int, end: Int)] = []
     /// Where the page asks for swing, in the order of time.
     var swings: [Swing] = []
+    /// Where its bars begin, if the metre changes inside.
+    var starts: [Int] = []
 
+    /// Where its bars begin, and its end.
+    var begins: [Int] { starts.isEmpty ? [0] + stride(from: upbeat > 0 ? upbeat : bar, to: ticks, by: bar) + [ticks] : starts + [ticks] }
     /// What the metre counts, and a bar.
     var beat: Int { 4 * Self.quarter / unit }
     var bar: Int { beats * beat }
