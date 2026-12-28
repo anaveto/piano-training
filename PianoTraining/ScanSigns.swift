@@ -990,11 +990,17 @@ struct ScanSigns {
         }
     }
 
+    /// The most strokes that stand side by side in one row of its points.
+    private func strokes(_ spot: (x0: Int, x1: Int, y0: Int, y1: Int, count: Int)) -> Int {
+        (spot.y0..<spot.y1).map { y in (spot.x0..<spot.x1).count { page.values[y * page.width + $0] >= 0.4 && ($0 == spot.x0 || page.values[y * page.width + $0 - 1] < 0.4) } }.max() ?? 0
+    }
+
     /// Rows of small spots outside the staves, as letters stand: where to read.
     private mutating func rows() -> [CGRect] {
         let letters = spots.filter { spot in
             let (w, h, x, y) = (Double(spot.x1 - spot.x0), Double(spot.y1 - spot.y0), Double(spot.x0 + spot.x1) / 2, Double(spot.y0 + spot.y1) / 2)
-            return (0.3 * u...2.6 * u).contains(h) && (0.1 * u...4 * u).contains(w)
+            // Letters that touch make one wide spot; other than a slur, a hairpin or a beam it has many strokes side by side.
+            return (0.3 * u...2.6 * u).contains(h) && (0.1 * u...14 * u).contains(w) && (w <= 4 * u || h > 0.9 * u && Double(spot.count) > 0.3 * w * h && strokes(spot) > 5)
                 && !staves.indices.contains { staves[$0].left / scale - 6 * u < x && x < staves[$0].right / scale + 3 * u && top($0, x) + 0.3 * u < y && y < top($0, x) + 4 * gap($0) - 0.3 * u }
                 && !columns.contains { c in abs(c.x - x) < 0.9 * u && c.heads.contains { abs($0 + c.down - y) < 0.7 * u } }
         }.sorted { $0.x0 < $1.x0 }
@@ -1002,8 +1008,8 @@ struct ScanSigns {
         // What stands close before heads at their height are flats and sharps.
         let signs = letters.map { spot in columns.contains { c in (0.5 * u...2.6 * u).contains(c.x - Double(spot.x0 + spot.x1) / 2) && c.heads.contains { abs($0 + c.down - Double(spot.y0 + spot.y1) / 2) < 1.4 * u } } }
         for (spot, isSign) in zip(letters, signs) where !isSign {
-            let box = CGRect(x: spot.x0, y: spot.y0, width: spot.x1 - spot.x0, height: spot.y1 - spot.y0)
-            if let i = rows.lastIndex(where: { box.minX - $0.box.maxX < 1.1 * u && $0.box.minX <= box.minX && min($0.box.maxY, box.maxY) - max($0.box.minY, box.minY) > 0.3 * min($0.box.height, box.height) }) { rows[i] = (rows[i].box.union(box), rows[i].count + 1) } else { rows.append((box, 1)) }
+            let box = CGRect(x: spot.x0, y: spot.y0, width: spot.x1 - spot.x0, height: spot.y1 - spot.y0), count = box.width > 4 * u ? Int(box.width / (1.5 * u)) : 1
+            if let i = rows.lastIndex(where: { box.minX - $0.box.maxX < 1.1 * u && $0.box.minX <= box.minX && min($0.box.maxY, box.maxY) - max($0.box.minY, box.minY) > 0.3 * min($0.box.height, box.height) }) { rows[i] = (rows[i].box.union(box), rows[i].count + count) } else { rows.append((box, count)) }
         }
         // Words of one line are read together.
         var out: [CGRect] = []
@@ -1040,7 +1046,7 @@ struct ScanSigns {
                 guard own.contains(where: { Self.isWord($0) && Self.isWhole($0.text) }) || own.count == 2 && own.allSatisfy({ $0.text.count(where: \.isLetter) == 1 && $0.text.hasSuffix(".") }), let start = own.first else { why = "no whole word"; continue }
                 var words = own.map { Self.spelled($0.text) }
                 // The ornate sign of the pedal is read as "Led.", "Set." and the like; alone it is no word.
-                if let first = words.first?.split(separator: ".").first.map({ $0.filter(\.isLetter) }), first.count == 3, let second = first.dropFirst().first, "eеoё".contains(second), "dtlozoдтгл".contains(first.last!.lowercased()) {
+                if let first = words.first?.split(separator: ".").first.map({ $0.filter(\.isLetter) }), first.count == 3, let second = first.dropFirst().first, "eеoё".contains(second), "dtlozosдтгл".contains(first.last!.lowercased()), words.count == 1 || words[0].hasSuffix(".") {
                     let rest = words[0].split(separator: ".").dropFirst().joined(separator: ".")
                     if words.count == 1, rest.isEmpty { why = "pedal"; continue }
                     words[0] = rest.isEmpty ? "Ped." : "Ped. " + rest
@@ -1052,7 +1058,7 @@ struct ScanSigns {
                 while let last = words.last, !last.contains(where: { $0.isLetter || $0.isNumber || $0 == ")" }) { words.removeLast() }
                 while let first = words.first, !first.contains(where: { $0.isLetter || $0.isNumber || $0 == "(" }) || words.count > 1 && ["I", "L", "l", "i"].contains(first) { words.removeFirst() }
                 // Single figures after a word are fingers.
-                while words.count > 1, let last = words.last, last.count == 1, "12345".contains(last) { words.removeLast() }
+                while words.count > 1, let last = words.last, last.count == 1, last.first!.isNumber, "12345".contains(last) || words[0] == "Ped." { words.removeLast() }
                 guard !words.isEmpty else { why = "no letters"; continue }
                 guard words.contains(where: Self.isWhole) || words.count == 2 else { why = "a scrap"; continue }
                 let text = words.joined(separator: " "), x = start.from, y = start.y
