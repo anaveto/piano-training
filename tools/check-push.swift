@@ -221,7 +221,7 @@ struct Day { var plays: [(key: Int, tempo: Int)] = [], texts: [String] = [], cli
         let speeds = Speeds(isKept: false)
         speeds.today = { now }
         var plays: [(key: Int, tempo: Int)] = [], texts: [String] = [], climb = speeds.climb("a", keys, start: push.firstTempo, isNew: true, push)!
-        while !climb.isOver, plays.count < 800 {
+        while !climb.isOver, plays.count < 600 {
             // Broken off after each one, kept, read and begun again.
             if again, let kept = speeds.climbs["a"] { climb = try! JSONDecoder().decode(Climb.self, from: JSONEncoder().encode(kept)).again(push) }
             let (key, tempo) = (climb.key, climb.tempo), isClean = !wrong.contains(plays.count) && tempo <= 100
@@ -255,7 +255,7 @@ struct Day { var plays: [(key: Int, tempo: Int)] = [], texts: [String] = [], cli
     // Both ends: nothing clean in any key, with one to five tries, from 20 to 120.
     for (some, first, tries) in [([7], 20, 1), ([7], 20, 5), ([7], 120, 2), (keys, 20, 2), (keys, 60, 2), (keys, 60, 1), (keys, 120, 5), (Array(keys.prefix(2)), 60, 2)] {
         var push = Push(); (push.firstTempo, push.tries) = (first, tries)
-        let own = newly(some, by: push, wrong: Set(0..<800)), at = Dictionary(grouping: own.plays) { $0.key }.mapValues { $0.filter { $0.tempo == first }.count }
+        let own = newly(some, by: push, wrong: Set(0..<600)), at = Dictionary(grouping: own.plays) { $0.key }.mapValues { $0.filter { $0.tempo == first }.count }
         // Where it cannot get slower the key comes alone once more before it is put away.
         let isRight = at.count == some.count && at.values.allSatisfy { $0 == tries || first == Climb.slowest && $0 == tries + 1 } && own.plays.prefix(some.count * tries).allSatisfy { $0.tempo == first }
         say(isRight && own.climb.isOver && own.plays.allSatisfy { $0.tempo >= Climb.slowest }, "nothing clean from \(first), \(some.count) keys, \(tries) tries: each key \(Set(at.values).sorted()) times at \(first), \(own.plays.count) in all, the slowest \(own.plays.map(\.tempo).min()!)")
