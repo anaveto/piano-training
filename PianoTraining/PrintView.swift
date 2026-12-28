@@ -141,7 +141,7 @@ struct PrintSheet: View, Identifiable {
                 .gesture(SpatialTapGesture().onEnded { tap?(score.note(at: CGPoint(x: $0.location.x / scale, y: $0.location.y / scale), on: page)?.place) }, isEnabled: tap != nil)
             }
             .aspectRatio(paper.width / paper.height, contentMode: .fit)
-            .background(.white)
+            .background(Color.paper)
             .border(Color.track)
             .accessibilityElement()
             .accessibilityLabel("Page \(page + 1)")

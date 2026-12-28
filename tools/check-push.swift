@@ -247,7 +247,7 @@ struct Day { var plays: [(key: Int, tempo: Int)] = [], texts: [String] = [], cli
     say(newly(by: once, wrong: [0]).plays.map(\.tempo).prefix(2) == [60, 56], "one try: slower at once")
     say(newly(by: thrice, wrong: [0, 1]).plays.map(\.tempo).prefix(4) == [70, 70, 70, 76] && newly(by: thrice, wrong: [0, 1, 2]).plays.map(\.tempo).prefix(4) == [70, 70, 70, 65], "three tries at 70")
     say(newly(wrong: [0, 2]).plays.map(\.tempo).prefix(5) == [60, 60, 65, 60, 60], "from the second try at 60 on the first mistake is the limit")
-    // Through keys: the same key at once again; each has its own two tries, only in the first round.
+    // Through keys: the same key at once again; each has its own two tries, only in the first round, until three keys have failed and fewer were clean.
     let whole = newly(keys, wrong: [0, 3, 4]), heard = whole.plays.prefix(17), rest = whole.plays.dropFirst(17)
     print("     ", rounds(Day(plays: whole.plays)), whole.texts.prefix(6))
     say(heard.map(\.key) == [7, 7, 8, 6, 6] + keys.dropFirst(3) && heard.allSatisfy { $0.tempo == 60 }, "fifteen keys: a key that is not clean comes once more at once, all at 60")
@@ -255,11 +255,23 @@ struct Day { var plays: [(key: Int, tempo: Int)] = [], texts: [String] = [], cli
     // Both ends: nothing clean in any key, with one to five tries, from 20 to 120.
     for (some, first, tries) in [([7], 20, 1), ([7], 20, 5), ([7], 120, 2), (keys, 20, 2), (keys, 60, 2), (keys, 60, 1), (keys, 120, 5), (Array(keys.prefix(2)), 60, 2)] {
         var push = Push(); (push.firstTempo, push.tries) = (first, tries)
-        let own = newly(some, by: push, wrong: Set(0..<600)), at = Dictionary(grouping: own.plays) { $0.key }.mapValues { $0.filter { $0.tempo == first }.count }
-        // Where it cannot get slower the key comes alone once more before it is put away.
-        let isRight = at.count == some.count && at.values.allSatisfy { $0 == tries || first == Climb.slowest && $0 == tries + 1 } && own.plays.prefix(some.count * tries).allSatisfy { $0.tempo == first }
-        say(isRight && own.climb.isOver && own.plays.allSatisfy { $0.tempo >= Climb.slowest }, "nothing clean from \(first), \(some.count) keys, \(tries) tries: each key \(Set(at.values).sorted()) times at \(first), \(own.plays.count) in all, the slowest \(own.plays.map(\.tempo).min()!)")
+        let own = newly(some, by: push, wrong: Set(0..<600)), wanted = min(3, some.count) * tries, at = own.plays.prefix { $0.tempo == first }, all = Dictionary(grouping: at) { $0.key }.mapValues(\.count)
+        // Where it cannot get slower it is put away with that; else each key falls by itself.
+        let isRight = at.count == wanted && all.values.allSatisfy { $0 == tries } && own.plays.dropFirst(wanted).allSatisfy { $0.tempo < first } && Set(own.plays.map(\.key)).count == (first == Climb.slowest ? min(3, some.count) : some.count)
+        say(isRight && own.climb.isOver && own.plays.allSatisfy { $0.tempo >= Climb.slowest }, "nothing clean from \(first), \(some.count) keys, \(tries) tries: \(at.count) rounds at \(first), \(own.plays.count) in all, the slowest \(own.plays.map(\.tempo).min()!)")
     }
+    // How long it stays at 60: no key clean, and every fourth one not clean, which is no start that was too fast.
+    for (size, all, fourth) in [(1, 2, 1), (2, 4, 2), (3, 6, 3), (12, 6, 15), (15, 6, 18)] { for isAll in [true, false] {
+        let some = Array(keys.prefix(size)), missed = Set(isAll ? some : some.enumerated().filter { $0.offset % 4 == 3 }.map(\.element))
+        let counts = [1, 4, 6].map { onPage in
+            let speeds = Speeds(isKept: false)
+            speeds.today = { now }
+            let plays = play(speeds, push, some, onPage: onPage, isNew: true) { missed.contains($0) ? 50 : 100 }!.day.plays
+            return plays.filter { $0.tempo == 60 }.count
+        }
+        // What stands on the page already is played first.
+        say(counts[0] == (isAll ? all : fourth) && counts[1] <= max(all, fourth) + 4 && counts[2] <= max(all, fourth) + 6, "\(size) keys, \(isAll ? "none" : "all but \(missed.count)") clean: \(counts[0]) rounds at 60; with four and six on the page \(counts[1]) and \(counts[2])")
+    } }
     // A record is there already, or the day after: one try.
     let known = whole.speeds
     now = 61
@@ -274,6 +286,54 @@ struct Day { var plays: [(key: Int, tempo: Int)] = [], texts: [String] = [], cli
         twice = max(twice, Dictionary(grouping: day.plays.filter { $0.tempo == 60 && $0.tempo > can[$0.key]! }, by: \.key).mapValues(\.count).values.max() ?? 0)
     } } }
     say(ended == times && twice == 2, "on the page ahead: \(ended) of \(times) first days end; a key is not clean at 60 at most \(twice) times")
+
+    // One slip at the start of a day: what was clean before stays, in all keys, and so does the limit; no key comes alone the next day.
+    now = 70
+    let steady = Speeds(isKept: false)
+    steady.today = { now }
+    func day(_ slips: Set<Int> = [], can: Int = 100) -> Day { play(steady, push, keys, can: { _ in can }) { place, _ in slips.contains(place) ? .mistake : nil }! }
+    let found = day(); now = 71
+    // Past the wall of the first day.
+    while steady.walls["a"] != nil { _ = play(steady, push, keys) { _ in 110 }; now += 1 }
+    let kept = steady.last, slipping = day([4])
+    now += 1
+    say(kept.allSatisfy { key, last in steady.last[key]!.tempo == last.tempo && steady.last[key]!.limit == last.limit } && steady.walls.isEmpty && slipping.climb.clean == nil && slipping.climb.isOver, "a slip at \(slipping.plays[4].tempo) in one of fifteen keys, found \(found.climb.limit!) before: limits and tempos stay, and no wall")
+    let next1 = day([4])
+    say(next1.plays[0].tempo == slipping.plays[0].tempo && steady.last["a:\(keys[4])"]!.slips == [slipping.plays[4].tempo, next1.plays[4].tempo], "the same key slips again: still the same start, two slips in a row")
+    now += 1
+    _ = day([15 + 7])
+    say(steady.last["a:\(keys[4])"]!.slips == [] && steady.last["a:\(keys[7])"]!.slips!.count == 1, "clean there: its slips are gone")
+    now += 1
+    let above = day(can: 125), top = above.climb.limit!
+    say(top > 125 && Set(above.climb.stand.values) == [top] && steady.last["a:7"]!.limit == top, "the first mistake above what was clean is the limit: \(top)")
+    // Somewhat slower than before, a mistake a day: that is the limit when so many came in a row.
+    now = 80
+    let tired = Speeds(isKept: false)
+    tired.today = { now }
+    _ = play(tired, push) { _ in 100 }
+    let could = tired.last["a:7"]!
+    var begun: [Int] = [], fallen: [Int] = []
+    for _ in 0...Climb.slipsMost { now += 1; begun.append(play(tired, push) { _ in 80 }!.plays[0].tempo); fallen.append(tired.last["a:7"]!.tempo) }
+    print("     ", begun, fallen, could.tempo, could.limit!)
+    say(Set(begun.dropLast()).count == 1 && Set(fallen.prefix(Climb.slipsMost - 1)) == [could.tempo] && fallen.dropFirst(Climb.slipsMost - 1).allSatisfy { 70...80 ~= $0 } && begun.last! < begun[0], "clean at \(could.tempo) before, now at \(fallen.last!): the limit after \(Climb.slipsMost) mistakes in a row")
+    // Clean at the tempo that is wanted counts only on the day on which it was, not on one that ended with a slip.
+    now = 90
+    let goal = Speeds(isKept: false)
+    goal.today = { now }
+    func turn(_ slips: Set<Int>) {
+        var climb = goal.climb("a", [7], start: 60, most: 80, push)!, count = 0
+        while !climb.isOver { let tempo = climb.tempo, isClean = !slips.contains(count); count += 1; _ = climb.count(isClean ? .clean : .mistake, push); _ = goal.keep(climb, of: "a", clean: isClean ? (7, tempo) : nil) }
+        goal.settle("a", [7], goal: 79, days: 3, gaps: (2, 2, 32), stuck: (5, 1)); now += 1
+    }
+    turn([]); turn([1]); let half = goal.records["a"]!; turn([]); turn([])
+    say(half.atGoal == 1 && !half.isDone && goal.last["a:7"]!.tempo == 80 && goal.records["a"]!.atGoal == 3 && goal.records["a"]!.isDone, "a day with a slip is none of the three at the goal")
+    // Passed in a check-up, but never played: no slip.
+    let passed = Speeds(isKept: false)
+    passed.today = { now }
+    passed.take("a", [7], tempo: 90, due: now)
+    let real = play(passed, push) { _ in 40 }!
+    say(passed.last["a:7"]!.limit! < 50 && passed.last["a:7"]!.tempo <= 40, "passed at 90 without being played, clean at \(real.plays.last!.tempo): that counts at once")
+    say((try? JSONDecoder().decode(Speeds.Last.self, from: Data(#"{"tempo":70,"day":5,"isOver":true,"limit":76}"#.utf8))) == .init(tempo: 70, day: 5, isOver: true, limit: 76), "what an earlier version kept is read")
 
     // A player whose keys get better by 2 % a night when they are played: how many days until all are clean at 120.
     let month = Speeds(isKept: false)

@@ -93,6 +93,8 @@ final class PieceList: Sendable {
     struct Bare: Identifiable, Hashable { let c: Int, title: String; var id: String { "\(c) \(title)" } }
     private struct File: Decodable {
         let composers: [Composer], works: [ListedPiece], titles: [Title]?
+        /// Entries that went into another one: an id that was kept somewhere still finds its piece.
+        let joined: [String: String]?
         struct Title: Decodable {
             let c: Int, t: String
             init(from decoder: Decoder) throws {
@@ -117,12 +119,14 @@ final class PieceList: Sendable {
 
     /// `file`: the list, packed with LZMA; nothing without it, as in the public copy.
     init(_ file: URL?) {
-        var own = File(composers: [], works: [], titles: nil)
+        var own = File(composers: [], works: [], titles: nil, joined: nil)
         if let file {
             do { own = try JSONDecoder().decode(File.self, from: (Data(contentsOf: file) as NSData).decompressed(using: .lzma) as Data) } catch { log.error("the list of pieces: \(error, privacy: .public)") }
         }
         (composers, works, bare) = (own.composers, own.works, (own.titles ?? []).map { Bare(c: $0.c, title: $0.t) })
-        places = Dictionary(works.enumerated().map { ($0.element.id, $0.offset) }) { first, _ in first }
+        var places = Dictionary(works.enumerated().map { ($0.element.id, $0.offset) }) { first, _ in first }
+        for (old, new) in own.joined ?? [:] where places[old] == nil { places[old] = places[new] }
+        self.places = places
         let names = composers.map { one in Self.split(([one.name, one.given ?? ""] + (one.also ?? [])).joined(separator: " ")) + Self.split(one.name).filter { $0.count > 4 }.map(Self.sound) }
         var words: [String: [Int32]] = [:]
         for (place, work) in works.enumerated() {
