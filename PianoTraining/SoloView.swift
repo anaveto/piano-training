@@ -99,7 +99,7 @@ struct SoloStage: View {
 
     var body: some View {
         if let exercise = trainer.exercise {
-            let now = exercise.moment(at: place(exercise)), own = exercise.moments[now], isOn = trainer.phase == .playing, asks = settings.asksVerdict(.solo), panel = trainer.verdict.isOpen && sign?.verdict != nil, text = line(exercise)
+            let place = place(exercise), own = exercise.moments[exercise.moment(at: place)], isOn = trainer.phase == .playing, asks = settings.asksVerdict(.solo), panel = trainer.verdict.isOpen && sign?.verdict != nil, text = line(exercise)
             VStack(spacing: 18) {
                 VStack(spacing: 4) {
                     Text("\(exercise.way.name) in \(exercise.key.full)").font(.title.bold())
@@ -109,18 +109,18 @@ struct SoloStage: View {
                 .lineLimit(1).minimumScaleFactor(0.77)
                 if let plate, exercise.motif != nil || !exercise.line.isEmpty && settings.solo.writes {
                     // Four bars or so at a time; pale while the user plays a line of their own.
-                    let bar = exercise.round > 0 ? Int(place(exercise) / 4) : 0, number = plate.engraving.lines.firstIndex { $0.contains(bar) } ?? 0
+                    let bar = exercise.round > 0 ? Int(place / 4) : 0, number = plate.engraving.lines.firstIndex { $0.contains(bar) } ?? 0
                     // Each as high as the highest, so that one stands there alone.
                     let room = Color.clear.aspectRatio(SheetLine.width / Double(plate.engraving.piece.lines.map(\.height).max() ?? 1), contentMode: .fit)
                     room.overlay { Lines(top: number, end: plate.engraving.lines.count, seconds: settings.scroll) { number in room.overlay { SheetLine(plate: plate, number: number) }.transaction { $0.animation = nil } } }
                         .clipped().frame(maxWidth: 760, maxHeight: 240)
-                        .opacity(isOn && exercise.round > 0 && exercise.stage(at: trainer.beat) == .own ? 0.3 : 1)
+                        .opacity(isOn && exercise.round > 0 && exercise.stage(at: beat) == .own ? 0.3 : 1)
                         .accessibilityElement().accessibilityLabel(exercise.line.isEmpty ? "Motif" : "Line")
                 }
-                chart(exercise, isOn ? now : nil)
-                Text(text).font(.title2.bold()).foregroundStyle(isOn && trainer.beat >= 0 && !exercise.isUsers(trainer.beat) ? Color.reading : .primary).multilineTextAlignment(.center).lineLimit(text.contains("\n") ? 2 : 1).minimumScaleFactor(0.5)
+                chart(exercise, isOn || trainer.phase == .ready && trainer.from > exercise.first ? place : nil)
+                Text(text).font(.title2.bold()).foregroundStyle(isOn && beat >= 0 && !exercise.isUsers(beat) ? Color.reading : .primary).multilineTextAlignment(.center).lineLimit(text.contains("\n") ? 2 : 1).minimumScaleFactor(0.5)
                     // It says nothing while the work waits. At the lower end the sign would take its height from the keys.
-                    .frame(maxWidth: .infinity).overlay { if !panel { sign?.fixedSize(horizontal: false, vertical: true) } }.padding(.top, 8)
+                    .frame(maxWidth: .infinity).overlay { if !panel { sign?.fixedSize(horizontal: false, vertical: true) } }.overlay(alignment: .leading) { CountBadge(left: trainer.left) }.padding(.top, 8)
                 // Between the chords, which are tapped, and the keyboard, which gives it its height.
                 if panel, let sign { sign.clipShape(.rect(cornerRadius: 16)) }
                 Spacer(minLength: 0)
@@ -144,10 +144,11 @@ struct SoloStage: View {
         }
     }
 
+    /// While it is counted off, where it goes on.
+    private var beat: Double { max(trainer.beat, trainer.from) }
+
     /// The beat of the progression, also while the app plays it before the first bar.
-    private func place(_ exercise: SoloExercise) -> Double {
-        trainer.beat >= 0 ? trainer.beat : exercise.round > 0 && exercise.lead > 4 ? max(0, trainer.beat + exercise.lead) : 0
-    }
+    private func place(_ exercise: SoloExercise) -> Double { beat >= 0 ? beat : max(0, beat + exercise.lead) }
 
     private func line(_ exercise: SoloExercise) -> String {
         switch trainer.phase {
@@ -155,11 +156,9 @@ struct SoloStage: View {
         // What it says of the exercise before is not meant for this one.
         case .said: return trainer.verdict.isAsking ? " " : trainer.report ?? " "
         case .playing:
-            // Counted down in the last bar before.
-            let left = Int((-trainer.beat).rounded(.up)), count = trainer.beat < 0 && left <= 4 ? "\(left)" : nil
-            switch exercise.stage(at: trainer.beat) {
-            case .count: return count ?? " "
-            case .listen: return "Listen" + (count.map { " · \($0)" } ?? "")
+            switch exercise.stage(at: beat) {
+            case .count: return " "
+            case .listen: return "Listen"
             case .copy: return "Copy the line" + (settings.solo.along ? ", the app plays along" : "")
             case .own where exercise.round > 0: return "Your own line now: keep going"
             case .own: return exercise.way == .fours ? "You play" : settings.asksVerdict(.solo) ? " " : trainer.report ?? " "
@@ -169,20 +168,20 @@ struct SoloStage: View {
     }
 
     /// One round of the progression, four bars in a row. In the player's own verdict a tap on a chord marks what was played over it, in whichever round.
-    private func chart(_ exercise: SoloExercise, _ now: Int?) -> some View {
-        let count = exercise.progression.chords.count, bars = exercise.progression.bars, first = Array(exercise.moments.prefix(count).enumerated()), verdict = trainer.verdict
+    private func chart(_ exercise: SoloExercise, _ place: Double?) -> some View {
+        let count = exercise.progression.chords.count, bars = exercise.progression.bars, first = Array(exercise.moments.prefix(count).enumerated()), verdict = trainer.verdict, now = place.map(exercise.moment)
         return LazyVGrid(columns: Array(repeating: GridItem(spacing: 8), count: 4), spacing: 8) {
             ForEach(0..<bars, id: \.self) { bar in
                 let from = Double(4 * bar), here = first.filter { $0.element.from < from + 4 && $0.element.to > from }
                 HStack(spacing: 4) {
                     ForEach(here, id: \.offset) { index, own in
-                        let isNow = now.map { $0 % count == index } == true && Int(max(0, trainer.beat) / 4) % bars == bar, place = exercise.place(of: index), isMarked = verdict.marks.contains(place), fault = trainer.faults[index]
+                        let isNow = now.map { $0 % count == index } == true && Int(place! / 4) % bars == bar, mark = exercise.place(of: index), isMarked = verdict.marks.contains(mark), fault = trainer.faults[index]
                         Text(own.from >= from ? own.symbol : "–").font(.title.weight(isNow ? .bold : .regular)).lineLimit(1).minimumScaleFactor(0.4)
                             .frame(maxWidth: .infinity, minHeight: 52)
                             .background(fault.map { settings.color($0) } ?? (isNow ? Color.button : Color.card), in: .rect(cornerRadius: 8))
                             .overlay { if isMarked { RoundedRectangle(cornerRadius: 8).strokeBorder(Self.ring, lineWidth: 2.5) } }
                             .contentShape(.rect)
-                            .onTapGesture { verdict.mark(place) }
+                            .onTapGesture { verdict.mark(mark) }
                             .allowsHitTesting(verdict.stage == .marking)
                             .accessibilityAddTraits(verdict.stage == .marking ? .isButton : [])
                             .accessibilityAddTraits(isMarked ? .isSelected : [])

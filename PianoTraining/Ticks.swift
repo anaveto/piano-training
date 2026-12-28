@@ -131,3 +131,12 @@ extension Passage {
         return Ticks.places(own, seconds, all[number] ?? usual, settings).filter { $0 < piece.ticks }
     }
 }
+
+extension Settings {
+    /// The beats counted between two exercises, by their key signatures. For none a bar or more, three beats at least, where the music does not go on: what
+    /// changes is heard before it is played.
+    func beats(isSame: Bool, bar: Int) -> Int {
+        let own = isSame ? gapSame : gap
+        return own == 0 ? (3 + bar - 1) / bar * bar : own
+    }
+}

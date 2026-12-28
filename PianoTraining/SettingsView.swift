@@ -60,6 +60,7 @@ extension Settings {
         case .solo:
             (soloRule, soloOrder, chordSource, scroll) = (first.soloRule, first.soloOrder, first.chordSource, first.scroll)
             (solo.first, solo.most, solo.step) = (first.solo.first, first.solo.most, first.solo.step)
+            resetBeat()
         case .leads:
             (leadsRule, leadsOrder, showsNew) = (first.leadsRule, first.leadsOrder, first.showsNew)
             (leads.first, leads.most, leads.step) = (first.leads.first, first.leads.most, first.leads.step)
@@ -93,14 +94,19 @@ extension Settings {
         let first = Settings()
         (lineSize, showsBar, showsTask) = (first.lineSize, first.showsBar, first.showsTask)
         (cursor, scroll, scoresBars, longest) = (first.cursor, first.scroll, first.scoresBars, first.longest)
-        (countWait, autoAhead, weakBeat) = (first.countWait, first.autoAhead, first.weakBeat)
-        (divides, divideBelow, divideLeast, divideMost, betweenBeat) = (first.divides, first.divideBelow, first.divideLeast, first.divideMost, first.betweenBeat)
-        (countdown, ahead, clickLevel, reach, shortest) = (first.countdown, first.ahead, first.clickLevel, first.reach, first.shortest)
+        resetBeat()
+        (autoAhead, ahead, reach, shortest) = (first.autoAhead, first.ahead, first.reach, first.shortest)
         (legato, staccatoMost, staccatoLeast, longShare) = (first.legato, first.staccatoMost, first.staccatoLeast, first.longShare)
         (nextShare, leastShare, aloneShare, repeatLift, saysWhy) = (first.nextShare, first.leastShare, first.aloneShare, first.repeatLift, first.saysWhy)
         (mostEarly, noteColors, leastPlayed) = (first.mostEarly, first.noteColors, first.leastPlayed)
         (yellow, mistakeBeats) = (first.yellow, first.mistakeBeats)
         (rightColor, offColor, wrongColor, levels) = (first.rightColor, first.offColor, first.wrongColor, first.levels)
+    }
+
+    private mutating func resetBeat() {
+        let first = Settings()
+        (countdown, countWait, clickLevel, weakBeat) = (first.countdown, first.countWait, first.clickLevel, first.weakBeat)
+        (divides, divideBelow, divideLeast, divideMost, betweenBeat) = (first.divides, first.divideBelow, first.divideLeast, first.divideMost, first.betweenBeat)
     }
 
     func color(_ mark: Mark) -> Color {
@@ -174,6 +180,7 @@ struct SettingsSheet: View {
                 case .solo:
                     solo
                     rule($settings.soloRule, Settings.first.soloRule, of: "improvisations")
+                    beat
                 case .leads:
                     leads
                     rule($settings.leadsRule, Settings.first.leadsRule, of: "lead sheet exercises")
@@ -572,6 +579,11 @@ struct SettingsSheet: View {
                        (level == 0 ? 1 : settings.levels[level - 1] + 1)...(level == settings.levels.count - 1 ? 127 : settings.levels[level + 1] - 1)) { "\($0)" }
             }
         } header: { Text("Loudness") } footer: { Text("How hard a key is struck for each sign, from 1 to 127, as the keyboard sends it. Higher: the sign asks for a firmer touch.") }
+        beat
+    }
+
+    /// Of all that go in time, Improvisation too.
+    private var beat: some View {
         Section {
             Number("Count before the start", "How many beats tick before the music begins, and before it goes on after a pause.", usual: first.countdown, $settings.countdown, 1...16) { counted($0, "beat") }
             Seconds("Wait before the count", "The silence between the start and the first of these beats.", usual: first.countWait, $settings.countWait, least: 0)

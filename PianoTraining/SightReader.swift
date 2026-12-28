@@ -1697,12 +1697,8 @@ final class SightReader {
         log.notice("\(self.counted) beats counted before \(passage.id, privacy: .public), \(self.silence(before: passage, after: last)) silent, \(self.looks(passage)) to look: \(why, privacy: .public); set are \(isSame ? self.settings.gapSame : self.settings.gap) for \(isSame ? "the same key" : "another key", privacy: .public)")
     }
 
-    /// The beats that are set, by the key signatures. For none a bar or more, where the music does not go on: what changes is heard before it is played.
     private func beats(before passage: Passage, after last: Passage) -> Int {
-        let own = passage.piece.key.sharps == last.piece.key.sharps && passage.shift == last.shift ? settings.gapSame : settings.gap
-        // Whole bars, three beats at least.
-        let bar = passage.beats.count
-        return own == 0 ? (3 + bar - 1) / bar * bar : own
+        settings.beats(isSame: passage.piece.key.sharps == last.piece.key.sharps && passage.shift == last.shift, bar: passage.beats.count)
     }
 
     /// Without a wait the music goes on as if it were one piece, and nothing on the page parts it: no heading. What has another key signature, metre or
@@ -1818,7 +1814,7 @@ final class SightReader {
 
     private func goOn() {
         phase = .playing
-        player.startClicks(Float(settings.clickLevel) / 100, weak: Float(settings.weakBeat) / 100, between: Float(settings.betweenBeat) / 100, sings: settings.options.sings)
+        player.startClicks(settings, sings: settings.options.sings)
         task = Task {
             while !Task.isCancelled {
                 let time = Self.now

@@ -367,13 +367,7 @@ private struct Foot: View {
 
     private var said: some View {
         HStack(spacing: 20) {
-            ZStack {
-                if let count = reader.count {
-                    Text("\(count)").font(.system(size: 44, weight: .bold)).monospacedDigit().frame(width: 64, height: 64).background(Color.accentColor.opacity(0.22), in: .circle)
-                        .accessibilityLabel("Count \(count)")
-                }
-            }
-            .frame(width: 64)
+            ZStack { CountBadge(left: reader.count) }.frame(width: 64)
             // To be read from the piano: the figures come only with the pause.
             VStack(alignment: .leading, spacing: 2) {
                 Text(reader.report ?? "").font(.title3).lineLimit(2).minimumScaleFactor(0.8)
@@ -384,6 +378,17 @@ private struct Foot: View {
             if reader.phase != .stopped, !reader.verdict.isOpen { PassButton(course: reader.course, action: reader.pass) }
         }
         .padding(.horizontal, 20).frame(height: 72)
+    }
+}
+
+/// The beats left of the count before the music.
+struct CountBadge: View {
+    let left: Int?
+
+    var body: some View {
+        if let left {
+            Text("\(left)").font(.system(size: 44, weight: .bold)).monospacedDigit().frame(width: 64, height: 64).background(Color.accentColor.opacity(0.22), in: .circle).accessibilityLabel("Count \(left)")
+        }
     }
 }
 

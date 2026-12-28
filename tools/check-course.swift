@@ -521,7 +521,7 @@ func expect(_ name: String, _ ok: Bool) { print(ok ? "ok  " : "BAD ", name); if 
     expect("D taken for E: both come back: \(order)", after == 0 && order.contains(62) && order.contains(64))
     expect("quick is within twice the usual time: \(mix.limit("60") ?? 0)", mix.limit("60") == 2)
 
-    // Sight reading: about 80 % right. The tempo, one hand alone, exercises played.
+    // Sight reading: 80 to 90 % right. The tempo, one hand alone, exercises played.
     let read = course(.keys), key = "2:7"
     func play(_ share: Double, _ staves: [Double] = [0.8, 0.8], alone: Bool = false, at tempo: Int) {
         read.played(key, "2-\(Int.random(in: 1...90))", share: share, staves: staves, alone: alone, tempo: tempo, goal: 60, automatic: true)
@@ -530,8 +530,8 @@ func expect(_ name: String, _ ok: Bool) { print(ok ? "ok  " : "BAD ", name); if 
     expect("70 %: 5 slower", read.tempo(60) == 55 && read[key].steps == 0)
     for _ in 0..<5 { play(0.8, at: 55) }
     expect("80 %: the tempo stays, however often; below the goal it is no step", read.tempo(60) == 55 && read[key].steps == 0)
-    play(0.9, at: 55)
-    expect("90 %: faster", read.tempo(60) == 60 && read[key].steps == 0)
+    play(0.92, at: 55)
+    expect("92 %: faster", read.tempo(60) == 60 && read[key].steps == 0)
     for tempo in stride(from: 60, through: 20, by: -5) { play(0.2, at: tempo) }
     expect("not under 20, not over the goal", read.tempo(60) == 20 && read.tempo(10) == 10)
     play(0.7, [0.95, 0.5], at: 40)

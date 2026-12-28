@@ -1008,10 +1008,14 @@ final class UITests: XCTestCase {
         shot("own")
         said(".*: [0-9]+ ?% right · the line: [0-9]+ of [0-9]+ notes · .*notes fit")
         shot("tones said")
-        // The pedal stops it, and begins again.
+        // The pedal stops it, and it goes on with the same bar, counted off.
         sleep(8)
         step("pedal")
         see(sign)
+        shot("paused")
+        step("pedal")
+        XCTAssertTrue(app.staticTexts["Count 4"].waitForExistence(timeout: 3))
+        shot("goes on")
 
         begin("scale", "I7*4-IV7*2-I7*2-V7-IV7-I7-V7", ["exact"], ",\"shows\":false")
         step("pedal")

@@ -121,6 +121,8 @@ struct SoloExercise {
     private var rest = 3.0
 
     var beats: Double { Double(4 * bars) }
+    /// Where something sounds first: the line that the app plays alone, or the first bar.
+    var first: Double { lead > 4 ? -lead : 0 }
     func isUsers(_ beat: Double) -> Bool { way != .fours || Int(beat / 16) % 2 == 1 }
     func moment(at beat: Double) -> Int { moments.lastIndex { $0.from <= beat } ?? 0 }
 
