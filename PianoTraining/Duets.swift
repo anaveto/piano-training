@@ -88,12 +88,13 @@ final class Duets {
     func choose(_ step: OthersStep, _ stage: Int, level: Double, turn: Int, isSeen: (String) -> Bool) -> (piece: Int, cut: Duet.Cut)? {
         struct Choice { let piece: Int, cut: Duet.Cut, far: Double }
         var all: [Choice] = []
+        // For a free singer, those that real singers were measured in may be half a level further off.
         for (number, piece) in pieces.enumerated() {
             guard Self.fits(piece, step, stage) else { continue }
-            for cut in piece.cuts where Self.fits(cut, step, stage, turn, piece) { all.append(Choice(piece: number, cut: cut, far: abs(cut.level - level + (cut.level > level ? 0.2 : 0)))) }
+            for cut in piece.cuts where Self.fits(cut, step, stage, turn, piece) { all.append(Choice(piece: number, cut: cut, far: max(0, abs(cut.level - level + (cut.level > level ? 0.2 : 0)) - (step == .free && piece.timing != nil ? 0.5 : 0)))) }
         }
         guard !all.isEmpty else { return nil }
-        // The real singers are worth a step more; else the nearest thirty.
+        // The nearest thirty, or all that are near.
         let near = all.sorted { ($0.far, $0.piece, $0.cut.bars.lowerBound) < ($1.far, $1.piece, $1.cut.bars.lowerBound) }.prefix(max(30, all.count(where: { $0.far <= 0.4 })))
         let open = near.filter { !isSeen(Self.mark(pieces[$0.piece], $0.cut)) }, left = open.isEmpty ? Array(near) : open
         let own = left[abs(turn &* 7919) % left.count]

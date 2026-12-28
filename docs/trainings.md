@@ -1,6 +1,6 @@
 # The trainings in detail
 
-[README](../README.md) names the twelve trainings in short. This page says what each of them holds.
+[README](../README.md) names the trainings in short. This page says what each of them holds.
 
 - Every training has an automatic mode, in which the app chooses what comes next and how hard it is, and the choice by hand: with "Automatic" off, everything on the training's first page can be set.
 - The info button on a first page says what the training is good for. The info button of an exercise says what is asked.

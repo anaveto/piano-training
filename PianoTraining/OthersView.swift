@@ -29,7 +29,7 @@ struct OthersView: View {
                         Number(.tempo, usual: nil, $settings.others.share, 40...120, step: 5) { "\($0)% of the tempo on the page" }.padding(.vertical, 6)
                     }
                 } footer: {
-                    Text("The app plays the other part: a singer, the second player at the piano, a band. It never stops for a mistake. Afterwards it says how far apart your notes were, in thousandths of a second. What good players manage together is about 30.")
+                    Text("The app plays the other part: a singer, the second player at the piano, a band. It never stops for a mistake. Afterwards it says how far apart your notes were, in thousandths of a second. Two good players are usually 30 to 50 apart.")
                 }
                 Section {
                     Toggle("The other part on the page", "Its notes stand above yours, as in real piano parts of songs.", isOn: $settings.others.voice).padding(.vertical, 6)
