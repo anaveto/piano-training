@@ -2460,7 +2460,7 @@ final class UITests: XCTestCase {
             shot("\(training), practice round")
             see("Practice round: not graded", wait)
             shot("\(training), graded")
-            XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label MATCHES '100 ?% right.*' OR label CONTAINS 'clean at '")).firstMatch.waitForExistence(timeout: wait), training)
+            XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label MATCHES '(.*: )?100 ?% right.*' OR label CONTAINS 'clean at '")).firstMatch.waitForExistence(timeout: wait), training)
             shot("\(training), after it")
         }
         app.navigationBars.buttons.firstMatch.tap()
