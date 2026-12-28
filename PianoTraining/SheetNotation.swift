@@ -21,22 +21,26 @@ struct Engraving {
 
 extension Sheet {
     /// The bars of each line are as many as fit, `most` at the most; a new key or metre begins a new line. `tolerant`: a bar that
-    /// cannot be drawn stays empty, in place of an error. `flows`: the metre may change within a line.
+    /// cannot be drawn stays empty, in place of an error, and a line that cannot is broken. `flows`: the metre may change within a line.
     /// `empty`: also the rests of a voice that has nothing else, beside another one. `stops`: bars that begin a line in any case.
     func engraved(_ engraver: Engraver, most: Int = 4, exercise: Int = 0, tolerant: Bool = false, flows: Bool = false, empty: Bool = false, stops: Set<Int> = []) throws -> Engraving {
-        var sheet = self, reasons: [Int: String] = [:]
+        var sheet = self, reasons: [Int: String] = [:], stops = stops
         while true {
             do {
                 var out = try sheet.engrave(engraver, most, exercise, flows, empty, stops)
                 (out.missing, out.reasons) = (Set(reasons.keys), reasons)
                 return out
             } catch let error as Broken where tolerant {
-                // The bars that do not even stand alone; if each does, all of the line.
+                // The bars that do not even stand alone. If each does, the line is broken in two; a bar that fails only in its place is empty, too.
                 let held = sheet.ties(), alone = error.bars.filter { bar in
                     do {
                         _ = try engraver.engrave(sheet.music(bar..<bar + 1, ties: held, empty: empty).0, exercise: 0, key: sheet.key(at: bar), keeps: empty)
                         return false
                     } catch { return true }
+                }
+                if alone.isEmpty, error.bars.count > 1 {
+                    stops.insert(error.bars.lowerBound + error.bars.count / 2)
+                    continue
                 }
                 let bad = Set(alone.isEmpty ? Array(error.bars) : alone).subtracting(reasons.keys)
                 guard !bad.isEmpty else { throw error.reason }
@@ -64,7 +68,7 @@ extension Sheet {
                     let here = (first..<first + number).reduce(0) { $0 + ticks(of: $1) }, share = full > 0 ? Double(here) / Double(full) : bars.count == 1 ? 0.5 : 1
                     var piece: Piece?
                     for share in number == end - first ? [share, 1.35 * share] : [] where piece == nil && share < 0.8 {
-                        do { piece = try engraver.engrave(music, exercise: exercise, key: key(at: first), share: share, keeps: empty) } catch is Engraver.Wide {}
+                        do { piece = try engraver.engrave(music, exercise: exercise, key: key(at: first), share: share, keeps: empty) } catch {}
                     }
                     pieces.append(try piece ?? engraver.engrave(music, exercise: exercise, key: key(at: first), keeps: empty))
                     full = max(full, here)

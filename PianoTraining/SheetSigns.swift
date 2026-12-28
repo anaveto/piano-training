@@ -86,7 +86,11 @@ extension Sheet.Sign {
             if let place = e.attributes["placement"], (place == "above") != own.stands { own.isAbove = place == "above" }
             out.append(own)
         }
-        func plain(_ text: String) -> String { String(String.UnicodeScalarView(text.unicodeScalars.filter { !(0xE000...0xF8FF).contains($0.value) })).split(whereSeparator: \.isWhitespace).joined(separator: " ") }
+        func plain(_ text: String) -> String {
+            // MuseScore leaves its letters' style in some words: "<b><font face="FreeSans"/>D.C.</b>".
+            let text = text.replacingOccurrences(of: "</?[A-Za-z][^<>]*>", with: "", options: .regularExpression)
+            return String(String.UnicodeScalarView(text.unicodeScalars.filter { !(0xE000...0xF8FF).contains($0.value) })).split(whereSeparator: \.isWhitespace).joined(separator: " ")
+        }
         for kind in e.all("direction-type").flatMap(\.children) {
             let type = kind.attributes["type"] ?? ""
             switch kind.name {
