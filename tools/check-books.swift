@@ -159,7 +159,7 @@ func check(_ right: Bool, _ what: String) {
     // No connection, then an answer that knows nothing, then pieces by hand.
     let unknown = "9790999999997"
     if let own = books.add(number: unknown) {
-        try await Task.sleep(for: .milliseconds(300))
+        for _ in 0..<250 where !books.asked.isEmpty { try await Task.sleep(for: .milliseconds(20)) }
         check(books.isOpen(own) && books[unknown]?.asked == nil && books.asked.isEmpty, "no connection: the book stands there, and is asked for again")
         let empty = Books(folder, list, table, Catalogues { _ in Data("<x/>".utf8) })
         await empty.lookUp()
@@ -188,7 +188,8 @@ func check(_ right: Bool, _ what: String) {
         let other = Books(folder.appending(path: "other"), list, table, Catalogues { _ in Data(answer.utf8) })
         other.add(number: unknown)
         for _ in 0..<100 where other[unknown]?.asked == nil { try await Task.sleep(for: .milliseconds(20)) }
-        check(other.pieces.isSuperset(of: ["chopin-op18", "chopin-op42"]) && other.pieces.allSatisfy { $0.hasPrefix("chopin-op18") || $0.hasPrefix("chopin-op42") }, "a catalogue's answer: \(other[unknown]?.title ?? ""), \(other.pieces.sorted())")
+        let inside = Set(other[unknown].map { other.contents($0).flatMap { $0.works.map(\.id) } } ?? [])
+        check(inside.isSuperset(of: ["chopin-op18", "chopin-op42"]) && inside.allSatisfy { $0.hasPrefix("chopin-op18") || $0.hasPrefix("chopin-op42") }, "a catalogue's answer: \(other[unknown]?.title ?? ""), \(inside.sorted())")
     }
 
     // Everything in one file, and back.
