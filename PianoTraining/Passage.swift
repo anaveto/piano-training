@@ -200,7 +200,7 @@ final class Passage {
         let sung = options.sings && tapping == nil ? piece.sung : []
         swung = Swung(piece.swings, share: share, upbeat: piece.upbeat, pace: 60 / Double(tempo) / Double(self.grade == nil ? Piece.quarter : piece.beat),
                       times: piece.notes.flatMap { [$0.start, $0.end] } + ((tapping?.bass ?? []) + sung).flatMap { [$0.start, $0.end] })
-        let words = [caption, share > 0.5 ? "swing" : nil].compactMap { $0 }
+        let words = [caption, share > 0.5 && caption?.contains("swing") != true ? "swing" : nil].compactMap { $0 }
         self.caption = words.isEmpty ? nil : words.joined(separator: " · ")
         self.words = Array(words.dropFirst(caption == nil ? 0 : 1))
         marks = Array(repeating: nil, count: piece.notes.count)
@@ -808,7 +808,7 @@ final class Passage {
         for extra in extras where !told.contains(extra.after) {
             let isSpare = steps.isEmpty && (extra.rest != nil || additional.contains { $0.after == extra.after }), name = name(extra.key)
             all.append(Reason(note: nil, staff: extra.staff, tick: extra.tick, mark: .wrong, slips: [isSpare ? .extra : .wrong],
-                              info: [isSpare ? "\(name) extra: \(extra.rest == nil ? "no note stands there" : "a rest stands there")" : "\(name) is not asked for here"], extra: extra))
+                              info: [isSpare ? "\(name) extra: \(extra.rest == nil ? "there is no note there" : "there is a rest there")" : "\(name) is not asked for here"], extra: extra))
         }
         return all
     }

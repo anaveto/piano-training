@@ -57,12 +57,12 @@ struct SkillsPage: View {
                     ForEach(report.gaps) { gap in
                         LabeledContent { Text("\(SkillReport.percent(gap.share)), otherwise \(SkillReport.percent(gap.rest))").monospacedDigit() } label: { name(gap.ability, "\(gap.count) \(gap.ability.unit)") }
                     }
-                } header: { Text("Gaps") } footer: { Text("Clearly worse than the rest of the same training in the past 4 weeks. The automatic modes ask such things more often.") }
+                } header: { Text("Gaps") } footer: { Text("Clearly worse than the rest of the same training in the past 4 weeks. The automatic modes work on these more often.") }
             }
             if !report.moved.isEmpty || !report.stuck.isEmpty {
                 Section {
                     ForEach(report.moved) { change($0, $0.now > $0.before ? ("arrow.up.right", .good) : ("arrow.down.right", .fair)) }
-                    ForEach(report.stuck) { change($0, ("arrow.right", .secondary)) }
+                    ForEach(report.stuck) { change($0, ("arrow.right", .reading)) }
                 } header: { Text("This week") } footer: { Text("Arrows up and down: the past 7 days against the three weeks before. Arrows to the side: below 75% and no better for two weeks.") }
             }
             ForEach(subjects) { subject in
@@ -78,7 +78,7 @@ struct SkillsPage: View {
                     }
                 }
             }
-            Section {} footer: { Text("Per cent right in the past 4 weeks; ± how far off it may be by chance. What is weakest stands first.") }
+            Section {} footer: { Text("Per cent right in the past 4 weeks; ± how far off it may be by chance. The weakest come first.") }
         }
         .font(.title3)
         .navigationTitle("Skills")
@@ -113,7 +113,7 @@ struct SkillsPage: View {
             }
             Text(line.away == 0 ? "today" : line.away == 1 ? "yesterday" : "\(line.away) days ago").foregroundStyle(.secondary).frame(width: 120, alignment: .trailing)
         }
-        .lineLimit(1).minimumScaleFactor(0.7)
+        .lineLimit(1).minimumScaleFactor(0.77)
         .accessibilityElement(children: .combine)
     }
 
