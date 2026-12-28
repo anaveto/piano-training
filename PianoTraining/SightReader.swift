@@ -1197,7 +1197,7 @@ final class SightReader {
                 var sheet = try Pieces.shared.sheet(item, rhythm: altered)
                 let some = exercise.variation == "part" ? Speeds.shared.spot(exercise.group).map { max(0, min($0.place, sheet.bars.count - 2))..<min(sheet.bars.count, $0.place + 2) } : nil
                 if let some { sheet = sheet.excerpt(some) }
-                let engraving = try sheet.engraved(engraver), metre = engraving.piece
+                let engraving = try sheet.engraved(engraver, tolerant: true), metre = engraving.piece
                 let first = key == nil ? max(0, own.bars.lowerBound - 2) : own.bars.lowerBound
                 parts[passages.count] = (item, own.id, piece.name(own), piece.id, first, sheet.begins, altered == nil && hand == nil && some == nil && (key == nil || key?.sharps == piece.sheet.sharps(at: own.bars.lowerBound)))
                 pace?.climb.per = metre.metre.quarters

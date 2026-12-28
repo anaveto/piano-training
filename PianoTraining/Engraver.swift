@@ -365,33 +365,30 @@ final class Engraver {
     }
     deinit { vrvToolkit_destructor(toolkit) }
 
-    /// How close the notes stand: as usual, and where a bar is wider than the page.
-    private static let spacing = [false: (0.25, 0.6), true: (0.1, 0.45)]
     private static func page(_ share: Double) -> Int { (Int(Double(width * space) * share) + 2 * margin) / 10 }
     /// How much of the page's width the music takes.
-    private var share = 1.0, isClose = false
+    private var share = 1.0
 
     /// Lines of the note editor as they were made: a change in one bar engraves its line alone anew.
     private var made: [String: Result<Piece, Error>] = [:]
 
     /// Throws `Wide` for what does not fit on the line, and `Music.Unfit` for what the app cannot show or judge.
-    /// `share`: how much of the width it takes. `isClose`: with less room between the notes. `keeps`: the same music comes again soon.
-    func engrave(_ music: Music, exercise: Int, key: MusicKey, share: Double = 1, isClose: Bool = false, keeps: Bool = false) throws -> Piece {
+    /// `share`: how much of the width it takes. `keeps`: the same music comes again soon. `checks`: the notes are read back from the drawing.
+    func engrave(_ music: Music, exercise: Int, key: MusicKey, share: Double = 1, keeps: Bool = false, checks: Bool = true) throws -> Piece {
         turn.lock()
         defer { turn.unlock() }
-        guard keeps else { return try make(music, exercise: exercise, key: key, share: share, isClose: isClose) }
-        let name = "\(share) \(isClose) \(key.rawValue) \(exercise) " + music.root.xml
+        guard keeps, checks else { return try make(music, exercise: exercise, key: key, share: share, checks: checks) }
+        let name = "\(share) \(key.rawValue) \(exercise) " + music.root.xml
         if let own = made[name] { return try own.get() }
-        let new = Result { try make(music, exercise: exercise, key: key, share: share, isClose: isClose) }
+        let new = Result { try make(music, exercise: exercise, key: key, share: share) }
         // Some pages of music; an old one is not worth a list of its own.
         if made.count > 400 { made = [:] }
         made[name] = new
         return try new.get()
     }
 
-    private func make(_ music: Music, exercise: Int, key: MusicKey, share: Double, isClose: Bool) throws -> Piece {
+    private func make(_ music: Music, exercise: Int, key: MusicKey, share: Double, checks: Bool = true) throws -> Piece {
         if share != self.share, vrvToolkit_setOptions(toolkit, "{\"pageWidth\": \(Self.page(share))}") { self.share = share }
-        if isClose != self.isClose, let own = Self.spacing[isClose], vrvToolkit_setOptions(toolkit, "{\"spacingLinear\": \(own.0), \"spacingNonLinear\": \(own.1)}") { self.isClose = isClose }
         let root = music.root.copy(), score = Timed(root)
         if score.total > 32767 { throw Music.Unfit("too long") }
         if root.every("key").count > 1 { throw Music.Unfit("change of key") }
@@ -402,6 +399,8 @@ final class Engraver {
         root.attributes["swing"] = nil
         let octaves = (root.attributes.removeValue(forKey: "octaves") ?? "").split(separator: " ").map { Int($0)! }
         let showsTempo = root.attributes.removeValue(forKey: "tempo") != nil
+        // The bar goes on from the line before: it may begin with silence that nothing shows.
+        let continues = root.attributes.removeValue(forKey: "continues") != nil
         let hands = (root.attributes.removeValue(forKey: "hands") ?? "0 1").split(separator: " ").map { Int($0)! }
         let notes = score.judged(), time = root.every("time").first!
         let beats = time.number("beats")!, unit = time.number("beat-type")!, full = beats * 4 * Piece.quarter / unit, counted = score.counted()
@@ -411,7 +410,7 @@ final class Engraver {
         if vrvToolkit_getPageCount(toolkit) != 1 { throw Wide() }
         guard let text = vrvToolkit_renderToSVG(toolkit, 1, false), let svg = Node.read(Data(bytes: text, count: strlen(text))) else { throw Music.Unfit("no drawing") }
         var drawing = Reader(notes: notes, starts: score.order.map(\.start), tied: score.order.map { Timed.tie($0.note, "stop") }, sharps: music.sharps, rows: hands.count, showsTempo: showsTempo)
-        let line = try drawing.read(svg, total: score.total, octaveLines: stride(from: 0, to: octaves.count, by: 4).map { Array(octaves[$0..<$0 + 4]) }, margin: Self.margin)
+        let line = try drawing.read(svg, total: score.total, octaveLines: stride(from: 0, to: octaves.count, by: 4).map { Array(octaves[$0..<$0 + 4]) }, margin: Self.margin, checks: checks, continues: continues)
         return Piece(exercise: exercise, key: key, beats: beats, unit: unit, upbeat: score.bars[0].length == full ? 0 : score.bars[0].length,
                      ticks: score.total, notes: hands.count == 2 ? notes : notes.map { .init(key: $0.key, start: $0.start, end: $0.end, staff: hands[$0.staff], voice: $0.voice, touch: $0.touch, row: $0.staff, last: $0.last, marks: $0.marks) }, lines: [line], signs: score.signs.sorted { $0.start < $1.start }, sung: sung, swings: swings, isEither: isEither, counted: counted)
     }
@@ -716,7 +715,7 @@ private struct Reader {
         if name == "barLine" { bars.append(strokes[before...].map(\.x1).min() ?? 1_000_000) }
     }
 
-    mutating func read(_ svg: Node, total: Int, octaveLines: [[Int]], margin: Int) throws -> Piece.Line {
+    mutating func read(_ svg: Node, total: Int, octaveLines: [[Int]], margin: Int, checks: Bool = true, continues: Bool = false) throws -> Piece.Line {
         guard let definition = svg.first("svg"), let box = definition.attributes["viewBox"] else { throw Music.Unfit("no drawing") }
         let systems = svg.every("g").filter { ($0.attributes["class"] ?? "").prefix { $0 != " " } == "system" }
         if systems.count != 1 { throw Engraver.Wide() }
@@ -731,7 +730,7 @@ private struct Reader {
         var height = Self.numbers(box)[3] - 2 * margin, tops = (0..<rows).map { all[5 * $0] }
         given = octaveLines
         for (number, octaveLine) in octaveLines.enumerated() { try draw(octaveLine, rooms[number], &height, &tops) }
-        try readBack(tops)
+        if checks { try readBack(tops) }
         let right = staves.map(\.right).max()!
         // The star that ends a pedal stands behind the last note: at the end of a row it stays on the page. It is 1.8 spaces wide.
         glyphs = glyphs.map { $0.code == 0xE655 ? .init(note: $0.note, code: $0.code, x: min($0.x, right - space * 9 / 5), y: $0.y) : $0 }
@@ -750,8 +749,8 @@ private struct Reader {
                 if kept.count > 1, x > kept[kept.count - 2].x { kept[kept.count - 1] = .init(tick: tick, x: x) }
             }
         }
-        if kept.first?.tick != 0 { throw Music.Unfit("nothing at the beginning") }
-        if back > 1 { throw Music.Unfit("times out of order") }
+        if kept.first?.tick != 0 { if checks, !continues { throw Music.Unfit("nothing at the beginning") } else { kept.insert(.init(tick: 0, x: min(staves.map(\.left).min()! + 2 * space, (kept.first?.x ?? .max) - 1)), at: 0) } }
+        if checks, back > 1 { throw Music.Unfit("times out of order") }
         return Piece.Line(start: 0, end: total, height: height, staves: tops, columns: kept + [.init(tick: total, x: right)], glyphs: glyphs, strokes: strokes, shapes: shapes, words: words)
     }
 
