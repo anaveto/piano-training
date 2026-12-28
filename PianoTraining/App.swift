@@ -1003,7 +1003,7 @@ struct Seconds: View {
         LabeledContent {
             Stepper("\(value.formatted(.number.precision(.fractionLength(1)))) s",
                     value: Binding(get: { value }, set: { value = ($0 * 10).rounded() / 10 }), in: least...most, step: 0.1)
-            .fixedSize().accessibilityLabel("\(value.formatted(.number.precision(.fractionLength(1)))) s, \(title)")
+            .fixedSize().accessibilityLabel(title)
         } label: {
             Text(title)
             if let about { Text(about).font(.callout).foregroundStyle(.secondary) }
