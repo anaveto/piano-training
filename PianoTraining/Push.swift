@@ -174,8 +174,7 @@ struct Climb: Codable, Equatable {
         let all = keys.count > 2 ? " in all \(keys.count) keys" : keys.count == 2 ? " in both keys" : ""
         if turn != .clean {
             limit = now
-            // Of a new one each key has its tries first.
-            if clean == nil, tries == nil || queue.count == 1, failed.count + 1 >= min(3, keys.count), 2 * (failed.count + 1) > keys.count - queue.count + 1 {
+            if clean == nil, failed.count + 1 >= min(3, keys.count), 2 * (failed.count + 1) > keys.count - queue.count + 1 {
                 // The first time through, and more keys fail than not: it began too fast. These, and those that were not heard yet, each by itself.
                 (queue, failed) = (failed + queue, [])
                 guard now > Self.slowest else {

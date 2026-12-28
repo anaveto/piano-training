@@ -96,7 +96,7 @@ final class LeadBook {
         all.indices.filter { index in
             let tune = tunes[all[index].tune]
             return (settings.tunes.isEmpty || settings.tunes.contains(tune.id)) && (settings.styles.isEmpty || !settings.styles.isDisjoint(with: tune.styles))
-                && (!settings.byLevel || level(index) >= Double(settings.lowest) && level(index) <= Double(settings.highest))
+                && (!settings.byLevel || level(index) >= Double(settings.levelLow) / 10 && level(index) <= Double(settings.levelHigh) / 10)
         }
     }
 }
@@ -140,8 +140,9 @@ struct Leads: Codable, Equatable {
     /// Where none is chosen, all.
     var tunes: Set<String> = [], styles: Set<String> = []
     var byLevel = false
-    var lowest = 1
-    var highest = 10
+    /// In tenths of the measure of the extracts.
+    var levelLow = 0
+    var levelHigh = 100
     /// The notes of the chords stand there; else they come up after they were due.
     var showsNotes = false
     var tempo = 80

@@ -482,6 +482,10 @@ struct Settings: Codable, Equatable {
         // Before version 23 a rhythm was known at the tempo of its start, and could go on up to 160.
         if let old = try JSONSerialization.jsonObject(with: data) as? [String: Any], (old["harmony"] as? [String: Any])?["showsNew"] == nil, rhythm.most == 160 { rhythm.most = Rhythm().most }
         let first = Settings()
+        // The limits of the tunes were whole numbers of the measure of the extracts.
+        if let old = (try JSONSerialization.jsonObject(with: data) as? [String: Any])?["leads"] as? [String: Any], old["levelLow"] == nil, let low = old["lowest"] as? Int, let high = old["highest"] as? Int {
+            (leads.levelLow, leads.levelHigh) = (low == 1 ? 0 : 10 * low, 10 * high)
+        }
         // Before version 32 one wait stood for both, 4 at first, and none came where the key stayed.
         if let old = try JSONSerialization.jsonObject(with: data) as? [String: Any], old["gapSame"] == nil, gap == 4 { gap = first.gap }
         // Rhythm and Progressions had a first tempo each before; one that the user changed is now that of all.

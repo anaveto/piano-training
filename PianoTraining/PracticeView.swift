@@ -270,7 +270,7 @@ struct StatisticsPage: View {
         let timed = sums.filter { $0 > 0 }.count, streak = statistics.streak()
         PaperList {
             Section {
-                Picker("Time", selection: $span) { ForEach(Span.allCases, id: \.self) { Text($0.rawValue) } }.pickerStyle(.segmented)
+                Picker("Time", nil, selection: $span) { ForEach(Span.allCases, id: \.self) { Text($0.rawValue) } }.pickerStyle(.segmented)
                 LazyVGrid(columns: [GridItem(.adaptive(minimum: 170), alignment: .leading)], spacing: 6) {
                     ForEach(Subject.there) { subject in
                         HStack(spacing: 8) {

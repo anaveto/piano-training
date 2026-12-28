@@ -20,7 +20,7 @@ export DEVELOPER_DIR=/Applications/Xcode-27.2.0.app/Contents/Developer
 bundle="$(sed -nE 's/.*PRODUCT_BUNDLE_IDENTIFIER = ([^;]*); INFO.*/\1/p' "$here/../PianoTraining.xcodeproj/project.pbxproj")"
 cp "$here/fakepiano.swift" "$out/main.swift"
 xcrun -sdk iphonesimulator swiftc -target arm64-apple-ios18.0-simulator -I "$here/../Verovio/include" -L "$here/../Verovio/iphonesimulator" \
-  -o "$out/fakepiano" "$out/main.swift" "$here/../PianoTraining/"{Music,Swing,Evenness,Push,Kept,Day,Shade,Expression,Bank,ChordTypes,ChordOrder,Technique,Leaps,TechniqueForms,Rhythm,Harmony,OwnChords,Accompaniment,Voicing,Quiz,Theory,Harmonising,Solo,Lead,Transposing,Sheet,Engraver}.swift \
+  -o "$out/fakepiano" "$out/main.swift" "$here/../PianoTraining/"{Music,Scale,Swing,Evenness,Push,Kept,Day,Shade,Expression,Bank,ChordTypes,ChordOrder,Technique,Leaps,TechniqueForms,Rhythm,Harmony,OwnChords,Accompaniment,Voicing,Quiz,Theory,Harmonising,Solo,Lead,Transposing,Sheet,Engraver}.swift \
   -Xlinker -sectcreate -Xlinker __TEXT -Xlinker __info_plist -Xlinker "$here/fakepiano.plist" || exit 1
 common=(-project "$here/../PianoTraining.xcodeproj" -scheme PianoTraining -derivedDataPath "$out/dd")
 xcodebuild $common -destination "generic/platform=iOS Simulator" build-for-testing > "$out/build.log" 2>&1 ||
@@ -29,7 +29,7 @@ xcodebuild $common -destination "generic/platform=iOS Simulator" build-for-testi
 run() {
   local test="$1" sim film fifo="$out/$1.fifo"
   sim="$(xcrun simctl list devices available | grep -F "    $2 (" | sed -nE '1s/.*\(([0-9A-F-]{36})\).*/\1/p')"
-  rm -rf "$out/$test.xcresult" "$fifo" "$out/$test.log"; mkfifo "$fifo"
+  rm -rf "$out/$test.xcresult" "$fifo" "$out/$test.log" "$out/$test.steps"; mkfifo "$fifo"
   xcrun simctl shutdown "$sim" 2>/dev/null   # a run that was broken off leaves its keyboard there
   xcrun simctl boot "$sim" --disabledJob=com.apple.telephonyutilities.callservicesd \
     --disabledJob=com.apple.audio.systemsoundserver-simd 2>/dev/null
@@ -41,7 +41,7 @@ run() {
   exec 3> "$fifo"
   xcrun simctl spawn "$sim" log stream --level debug --style compact --predicate 'subsystem == "PianoTraining"' >&3 2>/dev/null &
   local stream=$!
-  xcodebuild $common -destination "platform=iOS Simulator,id=$sim" -only-testing:"UITests/UITests/$test" \
+  TEST_RUNNER_STEPS="$out/$test.steps" xcodebuild $common -destination "platform=iOS Simulator,id=$sim" -only-testing:"UITests/UITests/$test" \
     -resultBundlePath "$out/$test.xcresult" test-without-building 2>&1 | while IFS= read -r line; do
     print -r -- "$line" >> "$out/$test.log"
     case "$line" in
@@ -163,6 +163,8 @@ for name in glob.glob(sys.argv[1] + "/Library/Application Support/course/*.json"
 PY
       ;;
     esac
+    # A test that waits for a step reads here that it is done.
+    [[ "$line" == "STEP "* ]] && print -r -- "$line" >> "$out/$test.steps"
   done
   print quit >&3; exec 3>&-; kill $stream 2>/dev/null
   grep -E "error:|Test Case.*(passed|failed)" "$out/$test.log"

@@ -90,7 +90,9 @@ func expect(_ name: String, _ ok: Bool) { if !ok { failed += 1 }; print(ok ? "ok
     if step.kind == .parts, staves != [0] { odd.append("a part in the bass staff") }
     if step.kind == .five { for staff in staves { let own = notes.filter { $0.staff == staff }.map(\.key); if own.max()! - own.min()! > 7 { odd.append("a hand over \(own.max()! - own.min()!) half steps") } } }
     if [.line, .lines, .parts].contains(step.kind) { for staff in staves { if Dictionary(grouping: notes.filter { $0.staff == staff && $0.touch != .grace && $0.end > $0.start }, by: \.start).contains(where: { Set($0.value.map(\.key)).count > 1 }) { odd.append("two notes at a time") } } }
-    if own.caption?.range(of: #"level|difficulty"#, options: .regularExpression) != nil { odd.append("a number for the music: \(own.caption!)") }
+    // An extract says how hard it is to read in the key that is played; a tune that is known says nothing.
+    let words = own.caption ?? "", isExtract = !step.isKnown && ![.leads, .chords].contains(step.kind) && own.style != FirstSteps.style
+    if words.contains("difficulty") || words.contains(" to read") == step.isKnown || isExtract && !words.contains(" to read in \(own.target!.name) ") { odd.append("how hard it is: \(words)") }
     return odd
 }
 

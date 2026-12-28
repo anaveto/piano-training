@@ -21,24 +21,24 @@ struct TransposingView: View {
         VStack(spacing: 24) {
             PaperList {
                 Section {
-                    Switch("Automatic", "The app chooses what comes next, by what went right and wrong before. Off: only what is chosen on this page.", isOn: $settings.autoTransposing)
+                    Toggle(.automatic, isOn: $settings.autoTransposing).padding(.vertical, 6)
                     if settings.autoTransposing {
                         CourseView(course: course).padding(.vertical, 6)
-                        Number("Target", $settings.transposingTarget, 10...100, about: "With fewer right notes the music gets easier and slower, with more harder and faster.") { "\($0)% right" }.padding(.vertical, 6)
-                        Switch("Only what is chosen", "The app keeps to what is ticked below. Off: it goes through everything, from easy to hard.", isOn: $settings.transposing.chosen)
+                        Number(.target, usual: Settings.first.transposingTarget, $settings.transposingTarget, 10...100) { "\($0)% right" }.padding(.vertical, 6)
+                        Toggle(.chosen, isOn: $settings.transposing.chosen).padding(.vertical, 6)
                     }
                 } footer: {
-                    Text("The page stays in its key, and is played in another one: the line above the music says in which, and how far up or down that is. Each time other music comes, that nobody could know by heart; only the first step moves tunes that you have played before.")
+                    Text("The page stays in its key and you play it in another one: the line above the music says in which, and how far up or down that is. The music is new each time" + (settings.autoTransposing ? "; only the first step moves tunes that you have played before." : "."))
                 }
                 if !settings.autoTransposing || own.chosen {
                     music
                     distances
                 }
                 Section("How") {
-                    if !settings.autoTransposing { Choice("Hands", Transposing.Hands.allCases, $settings.transposing.hands, \.rawValue) }
-                    Number("The same key and distance", $settings.transposing.perKey, 1...20, about: "So many exercises follow each other before the key and the distance change. In a check-up they change each time.") { $0 == 1 ? "1 exercise" : "\($0) in a row" }.padding(.vertical, 6)
+                    if !settings.autoTransposing { Choice("Hands", nil, Transposing.Hands.allCases, $settings.transposing.hands, \.rawValue) }
+                    Number("Exercises per key and distance", "How many exercises follow each other before the key and the distance change. In a check-up they change each time.", usual: Settings.first.transposing.perKey, $settings.transposing.perKey, 1...20) { "\($0) in a row" }.padding(.vertical, 6)
                     if Transposing.Kind.there.contains(.leads) {
-                        Menued("Chords of a lead sheet", LeadWay.allCases.filter { $0.group == .tune && !$0.isWritten }, $settings.transposing.chords, \.name)
+                        Menued("Chords of a lead sheet", "What your left hand plays from the chord symbols. Whether the app plays the bass and whether the octave has to be right is set in Lead sheets.", LeadWay.allCases.filter { $0.group == .tune && !$0.isWritten }, $settings.transposing.chords, \.name)
                     }
                 }
                 if !statistics.allTime(.transposing).isEmpty {
@@ -47,8 +47,8 @@ struct TransposingView: View {
                     }
                 }
                 Section("Beat") {
-                    if !settings.autoTransposing { Number("Tempo", $settings.transposing.tempo, 20...240, step: 2) { "\($0) quarter notes a minute" }.padding(.vertical, 6) }
-                    Toggle("Metronome", isOn: $settings.metronome).padding(.vertical, 6)
+                    if !settings.autoTransposing { Number(.tempo, usual: nil, $settings.transposing.tempo, 20...240, step: 2) { "\($0) quarter notes a minute" }.padding(.vertical, 6) }
+                    Toggle(.metronome, isOn: $settings.metronome).padding(.vertical, 6)
                     Waits(settings: $settings)
                 }
                 Strictness(settings: $settings)
@@ -77,7 +77,7 @@ struct TransposingView: View {
     private var music: some View {
         Section("Music") {
             ForEach(Transposing.Kind.there) { kind in
-                Switch(kind.name, kind.details, isOn: Binding { own.music.contains(kind) } set: { _ in settings.transposing.music.formSymmetricDifference([kind]) })
+                Toggle(kind.name, kind.details, isOn: Binding { own.music.contains(kind) } set: { _ in settings.transposing.music.formSymmetricDifference([kind]) }).padding(.vertical, 6)
             }
         }
     }
@@ -91,27 +91,10 @@ struct TransposingView: View {
                 }
             }
             .padding(.vertical, 6)
-            Choice("Up or down", Transposing.Way.allCases, $settings.transposing.way, \.rawValue)
-            Number("Sharps or flats, at most", $settings.transposing.signs, 1...6, about: "In the key of the page and in the key that is played.") { "\($0)" }.padding(.vertical, 6)
+            Choice("Up or down", "Whether you play higher or lower than what is written.", Transposing.Way.allCases, $settings.transposing.way, \.rawValue)
+            Number("Sharps or flats, at most", "In the key of the page and in the key that you play. Fewer is easier.", usual: Settings.first.transposing.signs, $settings.transposing.signs, 1...6) { "\($0)" }.padding(.vertical, 6)
         } header: { Text("How far") } footer: {
             Text("A part for a wind instrument goes only down: a whole step or a minor third for a clarinet, a fifth for a horn, a major sixth for a saxophone.")
         }
-    }
-}
-
-/// A switch with what it does under its name.
-struct Switch: View {
-    let title: String, about: String
-    @Binding var isOn: Bool
-
-    init(_ title: String, _ about: String, isOn: Binding<Bool>) { (self.title, self.about, _isOn) = (title, about, isOn) }
-
-    var body: some View {
-        Toggle(isOn: $isOn) {
-            Text(title)
-            Text(about).font(.callout)
-        }
-        .accessibilityLabel(title).accessibilityHint(about)
-        .padding(.vertical, 6)
     }
 }

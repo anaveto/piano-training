@@ -401,6 +401,9 @@ final class Passage {
     /// Seconds by which joined notes overlap at any speed (Repp: 50 ms at four notes a second).
     private static let joined = 0.05
 
+    /// Seconds in which a finger comes up to strike the same key again: 9 of 10 lifts of pianists who do so every 100 to 150 ms.
+    private static let lift = 0.1
+
     /// How long a note has to sound, in ticks, so that it is not heard as a shorter one: longer than the next shorter length that stands in the exercise,
     /// and into the last one of its beats.
     private func least(_ length: Int, among values: [Int]) -> Double {
@@ -411,10 +414,12 @@ final class Passage {
     }
 
     /// `again`: the key is due again at the end of the note, so that it cannot be joined to it. `isLast`: nothing follows, it may be held as long as one likes.
-    /// However slow, a note ends no more than so many ms early; however fast, a part of it sounds; and of tied notes the last one does (`tied`).
+    /// However slow, a note ends no more than so many ms early; however fast, a part of it sounds; and of tied notes the last one does (`tied`),
+    /// as long as that leaves the time to lift the finger.
     private func held(_ length: Double, least: Double, tied: Double = 0, _ touch: Piece.Touch, again: Bool, isLast: Bool) -> ClosedRange<Double> {
         guard settings.judgeLength, !settings.options.rhythmOnly else { return 0...(.infinity) }
         let slow = max(least, length - Double(settings.mostEarly) / 1000), lifted = again ? min(slow, length - Double(settings.repeatLift) / 1000) : slow
+        let tied = again ? min(tied, length - min(Self.lift, Double(settings.repeatLift) / 1000)) : tied
         let least = max(lifted, tied, Double(settings.aloneShare) / 100 * length), spread = spread(length), tight = spread * Double(settings.legato) / 100, most = isLast ? .infinity : length + spread
         return switch touch {
         // At speed the tolerance is that of a longer note: there, too, the notes have to be joined.
@@ -992,6 +997,15 @@ final class Passage {
         let played = zip(steps, struck).compactMap { step, time in time.map { (tick: begin(dues[step[0]]), time: $0) } }
         guard let first = played.first, let last = played.last, last.time - first.time > 1 else { return nil }
         return Int((Double(last.tick - first.tick) / Double(Piece.quarter) / (last.time - first.time) * 60).rounded())
+    }
+
+    /// The same for each bar, up to the first note of the next one that was played; nothing where too little was.
+    func tempos(_ bars: [Int]) -> [Double?] {
+        let played = zip(steps, struck).compactMap { step, time in time.map { (tick: begin(dues[step[0]]), time: $0) } }
+        return zip(bars, bars.dropFirst()).map { from, to in
+            guard let first = played.first(where: { $0.tick >= from && $0.tick < to }), let last = played.first(where: { $0.tick >= to }) ?? played.last, last.tick > first.tick, last.time - first.time > 0.1 else { return nil }
+            return Double(last.tick - first.tick) / Double(Piece.quarter) / (last.time - first.time) * 60
+        }
     }
 
     /// The due note that a press at this time is for, and how far off it is.
