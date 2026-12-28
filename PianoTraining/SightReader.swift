@@ -451,7 +451,10 @@ final class SightReader {
                     if let other { runs[own.run].climb = climb.standing(other, settings.push).climb } else { course.skipped.insert(runs[own.run].id) }
                     stays = other == nil ? stays.filter { turns[$0]?.run != own.run } : Array(stays.drop { turns[$0]?.run == own.run && turns[$0]?.key == own.key })
                 }
-                if stays.count < passages.count - playing - 1 { keep(stays, from: playing + 1) }
+                if stays.count < passages.count - playing - 1 {
+                    if let last = passages.indices.last, !stays.contains(last) { heard = nil }
+                    keep(stays, from: playing + 1)
+                }
             }
             answered = playing + 1
         }

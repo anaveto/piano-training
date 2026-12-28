@@ -1624,6 +1624,7 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
             /// What the course and the speeds know of an exercise.
             func known(_ number: Int) -> String { "\(reader.item(of: number).map { "\(course[$0])" } ?? "") \(Speeds.shared.last) \(Speeds.shared.climbs) \(course.turnsDone) \(course.placement?.questions ?? -1)" }
             let after = way == "one before that" ? 2 : way == "one that is over" ? 1 : 0
+            func music(_ own: Passage) -> String { "\(own.id) \(own.piece.key.name) \(own.piece.notes.map { "\($0.key) \($0.start)-\($0.end)" })" }
             // So many graded ones were judged.
             func judged() -> Int { reader.passages.prefix(reader.answered).filter { !$0.isBefore }.count }
             if way == "the last one" {
@@ -1638,13 +1639,13 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
             if way.hasPrefix("next") {
                 if own.isCheckUp { if reader.canSkip { odd.append("next in a check-up") }; continue }
                 let before = known(hands)
-                var met = [ObjectIdentifier(atHand)], names = ["\(atHand.id) \(atHand.piece.key.name) \(atHand.piece.notes.map(\.key))"]
+                var met = [ObjectIdentifier(atHand)], names = [music(atHand)]
                 for _ in 0..<(way == "next" ? 1 : 5) where reader.canSkip {
                     reader.skip()
                     guard reader.phase != .stopped else { break }
                     let next = reader.passages[reader.playing]
                     if reader.phase != .ready || met.contains(ObjectIdentifier(next)) { odd.append("\(way): \(reader.phase), the same one stands there") }
-                    met.append(ObjectIdentifier(next)); names.append("\(next.id) \(next.piece.key.name) \(next.piece.notes.map(\.key))")
+                    met.append(ObjectIdentifier(next)); names.append(music(next))
                 }
                 if zip(names, names.dropFirst()).contains(where: ==) { odd.append("\(way): the same music follows: \(names.map { $0.prefix(40) })") }
                 if known(hands) != before { odd.append("\(way): what was left counts") }
