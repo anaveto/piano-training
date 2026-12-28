@@ -4295,6 +4295,30 @@ final class UITests: XCTestCase {
         graded()
     }
 
+    /// A file of 24 heavy pages: the app goes on while their small pictures are drawn, and also when the page closes meanwhile. The log says how long it stood still.
+    func testManyPages() throws {
+        step("add A")
+        see("Connected")
+        step("many pages")
+        sleep(8)
+        app.buttons["Learn a piece"].tap()
+        try XCTSkipUnless(app.buttons["Photo or screenshot"].waitForExistence(timeout: 5), "this copy of the app has no reader")
+        for turn in 1...2 {
+            app.buttons["From Files"].tap()
+            let file = app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH 'Many pages'")).firstMatch, here = app.cells["DOC.sidebar.item.On My iPad"]
+            if here.waitForExistence(timeout: 20) { here.tap() }
+            XCTAssertTrue(file.waitForExistence(timeout: 20), "the file in Files")
+            file.tap()
+            XCTAssertTrue(app.buttons["Page 1"].waitForExistence(timeout: 60), "the small pages")
+            if turn == 2 { sleep(20); shot("pages") }
+            app.buttons["Cancel"].tap()
+            XCTAssertTrue(app.buttons["Page 1"].waitForNonExistence(timeout: 60))
+            sleep(3)
+            step("standstills \(turn)")
+            sleep(3)
+        }
+    }
+
     /// Reads, corrects one bar, plays it; then the bar as if it had been read wrong, played as the paper has it, and put right.
     func graded() {
         XCTAssertTrue(app.buttons["Confirm"].waitForExistence(timeout: 400))
