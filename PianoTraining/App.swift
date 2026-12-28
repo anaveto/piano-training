@@ -792,7 +792,7 @@ struct Prompt: View {
             VStack(spacing: 4) {
                 // The panel has the app's verdict; what else is said of the answer stands above it.
                 if sign?.verdict?.own.stage == .told { Text(text).font(.title2).foregroundStyle(.secondary).lineLimit(1).minimumScaleFactor(0.5) }
-                sign
+                sign?.clipShape(.rect(cornerRadius: 16))
             }
         }
     }

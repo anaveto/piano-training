@@ -40,6 +40,27 @@ struct PlayedAnswer {
     /// A moment beside the one that was asked for there; either may be missing. `wrong`: its wrong keys, or nothing where all of it was right.
     typealias Pair = (played: Int?, asked: Int?, wrong: Set<Int>?)
 
+    /// Notes one after the other beside what was asked for, with the least mistakes: a note too many or too few does not make all after it wrong.
+    static func lineUp(_ keys: [Int], _ count: Int, isRight: (_ played: Int, _ asked: Int) -> Bool) -> (cost: Int, pairs: [Pair]) {
+        // The least mistakes for the first i keys and the first j notes.
+        var costs = (0...keys.count).map { i in (0...count).map { i + $0 } }
+        for i in keys.indices { for j in 0..<count { costs[i + 1][j + 1] = min(costs[i][j] + (isRight(i, j) ? 0 : 1), costs[i][j + 1] + 1, costs[i + 1][j] + 1) } }
+        var pairs: [Pair] = [], i = keys.count, j = count
+        while i > 0 || j > 0 {
+            if i > 0, j > 0, costs[i][j] == costs[i - 1][j - 1] + (isRight(i - 1, j - 1) ? 0 : 1) {
+                (i, j) = (i - 1, j - 1)
+                pairs.append((i, j, isRight(i, j) ? nil : [keys[i]]))
+            } else if i > 0, costs[i][j] == costs[i - 1][j] + 1 {
+                i -= 1
+                pairs.append((i, nil, [keys[i]]))
+            } else {
+                j -= 1
+                pairs.append((nil, j, []))
+            }
+        }
+        return (costs[keys.count][count], pairs.reversed())
+    }
+
     /// The app's verdict. Where it was wrong, what was asked for stands behind it, if it is to be told.
     mutating func judge(_ pairs: [Pair], _ answer: [[Written]], tells: Bool) {
         let before = moments
@@ -709,6 +730,8 @@ final class ChordTrainer {
         task = Task {
             do {
                 try await pause(settings.chordHelpAfter)
+                // An answer that has begun is taken whole.
+                while !taken.keys.isEmpty { try await pause(0.1) }
                 guard let chord, let item, answer.isEmpty, help.isEmpty else { return }
                 log.notice("chord \(self.symbol, privacy: .public) shown")
                 // A new way of writing says nothing about the chord.
