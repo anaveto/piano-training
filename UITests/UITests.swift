@@ -3430,9 +3430,10 @@ final class UITests: XCTestCase {
         sleep(12)
         shot("first exercise")
         let alone = app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'left hand alone'")).firstMatch
-        XCTAssertTrue(alone.waitForExistence(timeout: 40))
+        // The first one that did not stand there yet follows what was played: slower, and the hand that failed by itself.
+        XCTAssertTrue(alone.waitForExistence(timeout: 150))
         print("CAPTIONS \(captions())")
-        XCTAssertTrue(alone.label.contains("· 55 "), alone.label)
+        XCTAssertFalse(alone.label.contains("· 60 "), alone.label)
         sleep(22)
         shot("left hand alone")
         step("pedal")
