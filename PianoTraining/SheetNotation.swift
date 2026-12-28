@@ -357,12 +357,12 @@ extension Sheet {
         }
     }
 
-    /// The beams of each event, from the outer one: within a beat, eighths in two beats of 4/4, three in 6/8.
+    /// The beams of each event, from the outer one: within a beat, a quarter in 2/2 too, plain eighths in two quarters of 4/4 and 2/2, three in 6/8.
     private func beams(_ events: [Event], _ starts: [Int], _ bar: Int, _ tuplets: Tuplets) -> [[String]] {
         var out = [[String]](repeating: [], count: events.count), group: [Int] = []
-        let time = time(at: bar), isCompound = time.unit >= 8 && time.beats % 3 == 0, beat = isCompound ? 3 * 1920 / time.unit : max(480, 1920 / time.unit)
+        let time = time(at: bar), isCompound = time.unit >= 8 && time.beats % 3 == 0, beat = isCompound ? 3 * 1920 / time.unit : 480
         // An upbeat ends with the bar.
-        let shift = max(0, time.ticks - ticks(of: bar)) % beat
+        let late = max(0, time.ticks - ticks(of: bar)), shift = late % beat
         // The groups of an uneven metre.
         let edges = (time.unit >= 8 && shift == 0 ? time.groups ?? [] : []).reduce(into: [0]) { $0.append($0.last! + $1 * 1920 / time.unit) }
         /// Notes of one group of five over two beats stay together, too.
@@ -370,7 +370,7 @@ extension Sheet {
             let one = tuplets.all.firstIndex { $0.contains(a) }, other = tuplets.all.firstIndex { $0.contains(b) }
             if let group = one ?? other, starts[tuplets.all[group].upperBound + 1] - starts[tuplets.all[group].lowerBound] > wide { return one != other }
             if edges.count > 1 { return edges.lastIndex { $0 <= starts[a] } != edges.lastIndex { $0 <= starts[b] } }
-            return (starts[a] + shift) / wide != (starts[b] + shift) / wide
+            return (starts[a] + late) / wide != (starts[b] + late) / wide
         }
         func flags(_ event: Event) -> Int { [8: 1, 16: 2, 32: 3, 64: 4, 128: 5][event.length.type] ?? 0 }
         func close() {
@@ -387,7 +387,7 @@ extension Sheet {
         for (index, event) in events.enumerated() where !event.isGrace {
             guard event.gap == nil, !event.pitches.isEmpty, flags(event) > 0 else { close(); continue }
             if let first = group.first {
-                let wide = !isCompound && time.unit == 4 && time.beats % 2 == 0 && shift == 0 && (group + [index]).allSatisfy { flags(events[$0]) == 1 && !events[$0].length.isTuplet } ? 2 * beat : beat
+                let wide = !isCompound && (time.unit < 4 || time.unit == 4 && time.beats % 2 == 0) && shift == 0 && (group + [index]).allSatisfy { flags(events[$0]) == 1 && !events[$0].length.isTuplet } ? 2 * beat : beat
                 if isApart(first, index, wide) { close() }
             }
             group.append(index)
