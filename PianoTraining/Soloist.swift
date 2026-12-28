@@ -123,7 +123,10 @@ final class Soloist {
     }
 
     private func play() {
-        guard let exercise else { return stop() }
+        guard let exercise else {
+            log.error("no exercise for improvisation: \(self.item ?? "\(self.settings.solo.list.count) chosen", privacy: .public)")
+            return stop()
+        }
         halt()
         (phase, hits, struck) = (.playing, [], [])
         player.startClicks(Float(settings.clickLevel) / 100, weak: Float(settings.weakBeat) / 100, between: Float(settings.betweenBeat) / 100)

@@ -25,8 +25,8 @@ func expect(_ name: String, _ ok: Bool) { print(ok ? "ok  " : "BAD ", name); if 
     expect("\(FrequentChord.all.count) chords from G and C on", chords.path.count == FrequentChord.all.count && chords.path.contains("0:|4") && chords.learning.map(chords.name) == ["G", "C"])
     expect("150 keys and grades", keys.path.count == 150)
     print("      ", keys.path.prefix(22).map(keys.name).joined(separator: " | "))
-    let level = { (item: String) in abs(Course.key(item)!.key.sharps) + 3 * Course.grades.firstIndex(of: Course.key(item)!.grade)! }
-    expect("few signs and easy grades first", zip(keys.path, keys.path.dropFirst()).allSatisfy { level($0) <= level($1) })
+    let level = { (item: String) in Course.key(item)!.key.place + 3 * Double(Course.grades.firstIndex(of: Course.key(item)!.grade)!) }
+    expect("frequent keys and easy grades first, C, G and F in major, Am, Dm and Em in minor: \(keys.path.prefix(6))", Array(keys.path.prefix(6)) == ["2:7", "2:22", "2:8", "2:21", "2:23", "2:6"] && zip(keys.path, keys.path.dropFirst()).allSatisfy { level($0) <= level($1) })
 
     // One item through its stages. `others`: so many questions to other chords.
     let one = course(.chords), g = "7:", c = "0:"

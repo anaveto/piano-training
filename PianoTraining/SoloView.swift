@@ -140,7 +140,7 @@ struct SoloStage: View {
                     let bar = exercise.round > 0 ? Int(place(exercise) / 4) : 0, number = plate.engraving.lines.firstIndex { $0.contains(bar) } ?? 0
                     // Each as high as the highest, so that one stands there alone.
                     let room = Color.clear.aspectRatio(SheetLine.width / Double(plate.engraving.piece.lines.map(\.height).max() ?? 1), contentMode: .fit)
-                    room.overlay { Lines(top: number, end: plate.engraving.lines.count, seconds: settings.scroll) { number in room.overlay { SheetLine(plate: plate, number: number) } } }
+                    room.overlay { Lines(top: number, end: plate.engraving.lines.count, seconds: settings.scroll) { number in room.overlay { SheetLine(plate: plate, number: number) }.transaction { $0.animation = nil } } }
                         .clipped().frame(maxWidth: 760, maxHeight: 240)
                         .opacity(isOn && exercise.round > 0 && exercise.stage(at: trainer.beat) == .own ? 0.3 : 1)
                         .accessibilityElement().accessibilityLabel(exercise.line.isEmpty ? "Motif" : "Line")
@@ -159,7 +159,12 @@ struct SoloStage: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .task(id: "\(exercise.key.rawValue) \(exercise.motif?.steps ?? []) \(exercise.motif?.beats ?? []) \(exercise.line.map(\.key)) \(exercise.line.map(\.on))") {
                 guard let sheet = exercise.written else { return plate = nil }
-                plate = await Task.detached(priority: .userInitiated) { try? Plate(sheet) }.value
+                plate = await Task.detached(priority: .userInitiated) { () -> Plate? in
+                do { return try Plate(sheet) } catch {
+                    log.error("not drawn: \(sheet.title), \(sheet.bars.count) bars: \(error)")
+                    return nil
+                }
+            }.value
             }
         }
     }

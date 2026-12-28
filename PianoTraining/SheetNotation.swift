@@ -36,6 +36,7 @@ extension Sheet {
                 let bad = Set(alone.isEmpty ? Array(error.bars) : alone).subtracting(missing)
                 guard !bad.isEmpty else { throw error.reason }
                 missing.formUnion(bad)
+                log.notice("bars left empty in \(self.title, privacy: .public): \(bad.sorted().map { $0 + 1 }, privacy: .public), \(error.reason, privacy: .public)")
                 for bar in bad { sheet.bars[bar].voices = Bar().voices }
             } catch let error as Broken { throw error.reason }
         }
