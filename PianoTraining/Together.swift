@@ -41,7 +41,7 @@ enum Together {
     @MainActor private static var places: [String: Place] = [:], numbers: [String: Int] = [:]
     @MainActor private static func place(_ item: String) -> Place? {
         if let own = places[item] { return own }
-        guard let (own, _) = Harmony.split(item), let key = Harmony.key(item) else { return nil }
+        guard let own = Harmony.split(item)?.progression ?? Solo.split(item)?.progression, let key = Harmony.key(item) else { return nil }
         let root = tonic(key), name = "\(own.id):\(root)", number = numbers[name] ?? numbers.count
         numbers[name] = number
         places[item] = Place(progression: own, key: key, chords: own.chords.map { "\((root + $0.semitones) % 12):\($0.type.rawValue)" }, number: number)
@@ -49,9 +49,18 @@ enum Together {
     }
 
     /// Whether the chords of one progression at least are firm. A chord that is not in the path, since it was not chosen, holds up nothing.
-    @MainActor static func isReady(_ chords: Course, _ harmony: Course) -> Bool {
+    /// Of lead sheets those on I, IV and V of a key: 62 of the 100 easiest tunes have no others (tools/sight-reading's extracts of 28 December).
+    @MainActor static func isReady(_ chords: Course, _ own: Course) -> Bool {
         let path = Set(chords.path)
-        return harmony.path.contains { place($0)?.chords.allSatisfy { !path.contains($0) || chords.isFirm($0) } ?? false }
+        func isKnown(_ all: [String]) -> Bool { all.allSatisfy { !path.contains($0) || chords.isFirm($0) } }
+        if own.subject == .leads { return own.path.contains { Leads.split($0).map { next in isKnown([0, 5, 7].map { "\((tonic(MusicKey(rawValue: next.sharps + 7)) + $0) % 12):" }) } ?? false } }
+        return own.path.contains { place($0).map { isKnown($0.chords) } ?? false }
+    }
+
+    /// Improvisations over chords that are not firm yet.
+    @MainActor static func waiting(_ chords: Course, _ solo: Course) -> Set<String> {
+        let path = Set(chords.path)
+        return Set(solo.path.filter { solo[$0].stage == .waiting && place($0)?.chords.contains { path.contains($0) && !chords.isFirm($0) } ?? false })
     }
 
     /// What Automatic practice leaves for later in each of the two: a progression waits for its chords, and a chord for the progressions that more songs
