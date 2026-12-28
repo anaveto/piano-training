@@ -6,13 +6,13 @@ Its fourteen trainings go from the names of the keys to difficult bars of your o
 
 ![The home page: a large button "Automatic practice", below it the fourteen trainings and Repertoire on six cards, Reading, Listening, Theory, Technique, Making music and Pieces, and at the bottom the practice time of today and of the past seven days](docs/pictures/home.png)
 
-This page describes version 35.2 (December 2026). The practice times and results in the pictures are made up.
+This page describes version 35.3 (December 2026). The practice times and results in the pictures are made up.
 
 ## What you need
 
 - An iPad with iPadOS 18 or later.
 - A digital piano or keyboard with MIDI, connected by Bluetooth or by cable, best with 88 keys. The app does not use the microphone, so an acoustic piano does not work.
-- A Mac with Xcode 27. The app is not in the App Store: you [build it](#build) yourself. With a free Apple account repeat this every 7 days; your progress stays.
+- A Mac with Xcode 27. The app is not in the App Store: you [build it](#build) yourself. With a free Apple account repeat this every 7 days; progress stays.
 - For Sight reading, Leaving notes out, Lead sheets and Repertoire, files that are not in this repository, because part of the music is under copyright. You can [make them](docs/music-files.md) yourself, except those of Repertoire. Everything else works without them.
 
 ## The trainings
@@ -94,7 +94,7 @@ Repertoire needs files that cannot be made with this repository. Without them yo
 
 [All signs and limits](docs/how-it-judges.md)
 
-What you play stays on the iPad. The app goes online only for books and for scores at IMSLP and MuseScore.
+What you play stays on the iPad. The app goes online only for books, unknown pieces and scores at IMSLP and MuseScore.
 
 ## For builders
 
