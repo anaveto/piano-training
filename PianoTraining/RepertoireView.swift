@@ -1,3 +1,5 @@
+import PDFKit
+import PhotosUI
 import SwiftUI
 import UniformTypeIdentifiers
 
@@ -291,6 +293,11 @@ struct RepertoirePiece: View {
     @State private var opened: String?
     @State private var problem: String?
     @State private var finder: ScoreFinder.Place?
+    /// The pages of the user's own book: from the camera, from pictures, from a file.
+    @State private var showsCamera = false
+    @State private var photos: [PhotosPickerItem] = []
+    @State private var showsFiles = false
+    @State private var isPhotographed = false
     /// Easier (-1), alike and harder pieces.
     @State private var like: [Int: [ListedPiece]] = [:]
     @State private var printed: PrintSheet?
@@ -346,6 +353,11 @@ struct RepertoirePiece: View {
                 if let page = work?.page {
                     if ScoreFinder.readsScans { Button("Get it from IMSLP", systemImage: "doc.richtext") { finder = .imslp(page) } } else { Link(destination: ScoreFinder.address(page)) { Label("Scans at IMSLP, to look at or print", systemImage: "doc.richtext") } }
                 }
+                if !hasNotes, PhotoReader.isThere {
+                    if Scanner.isThere { Button("Photograph the pages", systemImage: "camera") { showsCamera = true } }
+                    PhotosPicker(selection: $photos, matching: .images) { Label("Choose pictures of them", systemImage: "photo.on.rectangle") }
+                    Button("Open a file", systemImage: "folder") { showsFiles = true }
+                }
                 // By hand, so only where nothing else has it.
                 if !hasNotes, !parts.contains(where: \.isTyped), work?.page == nil || !ScoreFinder.readsScans, work?.museScore != "" {
                     Button(work?.museScore == nil ? "Search for it at MuseScore" : "Get it from MuseScore", systemImage: "magnifyingglass") { finder = .museScore(work?.museScore) }
@@ -391,12 +403,25 @@ struct RepertoirePiece: View {
             like = await Task.detached { Dictionary(uniqueKeysWithValues: [-1, 0, 1].map { ($0, list.like(work, $0)) }) }.value
         }
         .sheet(item: $finder) { place in
-            ScoreFinder(title: title, composer: composer, place: place, isAlone: !mine.list.works.contains { $0.id != id && $0.page != nil && $0.page == work?.page }, player: player) { new in
-                if own == nil, let work { mine.add(work, .learning) }
-                change { $0.work = new.id }
-                opened = new.id
-            }
+            ScoreFinder(title: title, composer: composer, place: place, isAlone: isPhotographed || !mine.list.works.contains { $0.id != id && $0.page != nil && $0.page == work?.page }, isKnown: true, player: player) { tie($0) }
             .presentationSizing(.page)
+        }
+        .fullScreenCover(isPresented: $showsCamera) { Scanner(take: { _ in }, takeEach: { read($0) }).ignoresSafeArea() }
+        .onChange(of: photos) {
+            guard !photos.isEmpty else { return }
+            let chosen = photos
+            photos = []
+            Task {
+                var pages: [UIImage] = []
+                for one in chosen { if let data = try? await one.loadTransferable(type: Data.self), let page = UIImage(data: data) { pages.append(page) } }
+                read(pages)
+            }
+        }
+        .fileImporter(isPresented: $showsFiles, allowedContentTypes: PiecesView.types) { result in
+            switch result {
+            case .success(let file): take(file)
+            case .failure(let error): problem = error.localizedDescription
+            }
         }
         .sheet(item: $printed) { $0 }
         .navigationDestination(item: $opened) { PieceView(player: player, statistics: statistics, course: course, id: $0) }
@@ -408,8 +433,44 @@ struct RepertoirePiece: View {
     private var without: String {
         if parts.contains(where: \.isTyped) { return "The scores are with its parts below." }
         if work?.page != nil, ScoreFinder.readsScans { return "The app has no notes of this piece. It reads them from the pages at IMSLP." }
-        return (work?.page != nil ? "The app has no notes of this piece, and this version cannot read them from a scan. Print the scan and play from it" : "The app has no notes of this piece. Play it from your book")
+        return "The app has no notes of this piece" + (PhotoReader.isThere ? ". It reads them from your book, from pictures of the pages or from a file" : work?.page != nil ? ", and this version cannot read them from a scan. Print the scan and play from it" : ". Play it from your book")
             + (work?.museScore == nil ? ". Whether MuseScore has it is not known: the button searches there." : work?.museScore == "" ? ". It was not found at MuseScore." : ", or take the file from MuseScore.")
+    }
+
+    /// The score that came in belongs to this piece from now on.
+    private func tie(_ new: Work) {
+        if own == nil, let work { mine.add(work, .learning) }
+        change { $0.work = new.id }
+        opened = new.id
+    }
+
+    /// The pages of a book, all of them this piece.
+    private func read(_ pages: [UIImage]) {
+        showsCamera = false
+        let all = PDFDocument()
+        for page in pages { if let page = PDFPage(image: PhotoReader.upright(page, most: 2600)) { all.insert(page, at: all.pageCount) } }
+        guard all.pageCount > 0 else { return problem = "The pictures cannot be opened." }
+        log.notice("repertoire: \(all.pageCount) pictures of pages for \(id, privacy: .public)")
+        (isPhotographed, finder) = (true, .file(all))
+    }
+
+    private func take(_ file: URL) {
+        let secured = file.startAccessingSecurityScopedResource()
+        defer { if secured { file.stopAccessingSecurityScopedResource() } }
+        do {
+            let data = try Data(contentsOf: file)
+            log.notice("repertoire: file \(file.lastPathComponent), \(data.count) bytes, for \(id, privacy: .public)")
+            if let picture = UIImage(data: data) { return read([picture]) }
+            if let pages = PDFDocument(data: data), pages.pageCount > 0 { return (isPhotographed, finder) = (false, .file(pages)) }
+            var sheet = try Sheet(file: data)
+            (sheet.title, sheet.composer) = (title, composer)
+            let new = Work(id: Pieces.newID(), sheet: sheet, source: .file)
+            Pieces.shared.save(new)
+            tie(new)
+        } catch {
+            log.error("repertoire: file \(file.lastPathComponent) not taken in: \(error)")
+            problem = "\(file.lastPathComponent): \((error as? Sheet.Unfit)?.description ?? error.localizedDescription)"
+        }
     }
 
     private func change(_ how: (inout OwnPiece) -> Void) {
