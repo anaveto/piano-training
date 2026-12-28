@@ -60,9 +60,27 @@ if piece.sections.count > 1 {
     check(piece.next == .join(piece.joins[0]) || piece.hold(piece.joins[0]) >= .firm, "then the two are joined")
 }
 for _ in 0..<3 { play(bars, 1, day: 5) }
-check(piece.next == .whole, "all firm: the whole piece with the beat")
+check(piece.next(on: 5) == .whole, "all firm: the whole piece with the beat")
 piece.way!.wholes = [.init(day: 5, share: 0.97, slow: 0)]
-check(piece.next == .free, "at last freely")
+check(piece.next(on: 6) == .free, "at last freely")
+// It comes back.
+check(!piece.isBack(on: 11) && piece.isBack(on: 12), "a week without it: it is back")
+let hard = piece.spots
+check(!hard.isEmpty && hard.count <= 3 && hard.allSatisfy { $0.count <= 4 } && hard.contains { $0.lowerBound == first.lowerBound }, "its hard spots are where it went wrong: \(hard)")
+var back = piece
+for spot in hard {
+    check(back.next(on: 12) == .spot(spot), "first the hard spot \(spot)")
+    for bar in spot { back.plays[bar]! += [Work.Play(share: 1, day: 12)] }
+}
+check(back.next(on: 12) == .whole, "then the whole piece")
+for bar in bars { back.plays[bar]! += [Work.Play(share: 0.9, day: 12)] }
+check(!back.isBack(on: 12) && !back.isBack(on: 18) && back.isBack(on: 19), "played as a whole: it rests for a week, however it went")
+var stuck = piece
+for _ in 0..<3 { for bar in hard[0] { stuck.plays[bar]! += [Work.Play(share: 0.5, day: 12)] } }
+check(stuck.next(on: 12) != .spot(hard[0]), "three wrong tries are enough for a day")
+var smooth = piece
+smooth.plays = Dictionary(uniqueKeysWithValues: bars.map { ($0, [Work.Play(share: 1, day: 1)]) })
+check(smooth.spots.isEmpty && smooth.next(on: 12) == .whole, "without a hard spot the whole piece comes at once")
 piece.way!.begins = [0, 3, 3, 99]
 check(piece.sections == [0..<3, 3..<piece.sheet.bars.count], "sections as the user sets them, wrong places left out")
 var one = piece
