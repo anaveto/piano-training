@@ -6,7 +6,7 @@ Its twelve trainings go from the names of the keys to difficult bars of your own
 
 ![The home page: a large button "Automatic practice", below it the twelve trainings and Repertoire on six cards, Reading, Listening, Theory, Technique, Making music and Pieces, and at the bottom the practice time of today and of the past seven days](docs/pictures/home.png)
 
-This page describes version 35.2 (December 2026). The practice times and results in the pictures are made up.
+This page describes version 35.3 (December 2026). The practice times and results in the pictures are made up.
 
 ## What you need
 
@@ -92,7 +92,7 @@ The Repertoire page needs files that are not in this repository and cannot be ma
 
 [All signs and limits](docs/how-it-judges.md)
 
-What you play stays on the iPad. The app goes online only to look up books and to open scores at IMSLP and MuseScore.
+What you play stays on the iPad. The app goes online only to look up books and pieces that it does not know, and to open scores at IMSLP and MuseScore.
 
 ## For builders
 
