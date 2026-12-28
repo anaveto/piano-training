@@ -105,7 +105,7 @@ extension Passage {
         let beat = own.length, seconds = (sounds(at + beat) - sounds(at)) * tick
         guard Ticks.parts(seconds, [], isCompound: own.isCompound, settings) > 1 else { return Ticks.places(own, seconds, nil, settings).filter { $0 < piece.ticks } }
         // Swung: the second note of the pair, or even thirds, in which it lies.
-        if tapping?.bends.isEmpty != false, let all = swung.parts(from: at, to: at + beat) {
+        if turns.isEmpty, let all = swung.parts(from: at, to: at + beat) {
             let count = Ticks.parts(seconds, of: all, settings), begin = sounds(at)
             return (count == 2 ? [at + beat / 2] : (1..<count).map { Int(swung.written(begin + Double($0 * beat) / Double(count)).rounded()) }).filter { $0 < piece.ticks }
         }

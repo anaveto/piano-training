@@ -34,6 +34,22 @@ for part in ["Prelude in E minor, Op. 28 No. 4", "Für Elise", "K. 545, mvt 1", 
     if let (name, sheet) = all.first(where: { $0.0.contains(part) }) { print(name, "|", sheet.bars.count, "bars |", Work(id: "x", sheet: sheet, source: .own).sections.map { "\($0.lowerBound + 1)–\($0.upperBound)" }.joined(separator: " ")) }
 }
 
+// Whole pieces as they are printed: written out bar by bar with their repeats, and at the tempos of the page.
+var repeated = 0, bent = 0, longest = (0.0, "")
+for (name, sheet) in all {
+    let (written, order) = sheet.writtenOut, bends = sheet.bends(order)
+    repeated += sheet.hasRepeats ? 1 : 0
+    bent += bends.isEmpty ? 0 : 1
+    let share = Double(order.count) / Double(sheet.bars.count)
+    if share > longest.0 { longest = (share, name) }
+    check(written.bars.count == order.count && zip(written.bars, order).allSatisfy { new, bar in new.voices.map { $0.events.map { $0.pitches.map(\.key) } } == sheet.bars[bar].voices.map { $0.events.map { $0.pitches.map(\.key) } } }, "· \(name): written out, the notes of each bar stay")
+    check(order.indices.allSatisfy { written.ticks(of: $0) == sheet.ticks(of: order[$0]) && written.sharps(at: $0) == sheet.sharps(at: order[$0]) && written.time(at: $0) == sheet.time(at: order[$0]) }, "· \(name): written out, each bar keeps its length, key and metre")
+    check(order.first == 0 && order.last! == sheet.bars.count - 1 || sheet.bars.contains { $0.signs?.contains { $0.name == "jump" } == true } || sheet.bars.contains { $0.ending != nil }, "· \(name): begins and ends where the page does")
+    check(!written.hasRepeats, "· \(name): nothing is repeated any more")
+    check(zip(bends, bends.dropFirst()).allSatisfy { $0.end <= $1.start } && bends.allSatisfy { $0.start < $0.end }, "· \(name): places in another tempo follow each other")
+}
+print("\(repeated) of \(all.count) with repeats or jumps, \(bent) with changes of tempo; written out the longest is \(longest.0) times its page: \(longest.1)")
+
 // A piece of twelve bars, learned over three days.
 var piece = Work(id: "y", sheet: all.first { $0.1.bars.count == 12 }?.1 ?? all[0].1, source: .own)
 let bars = 0..<piece.sheet.bars.count

@@ -25,6 +25,8 @@ final class SightReader {
         var isFree = false, repeats = false
         /// Again and again, faster when it is clean.
         var pushes = false
+        /// With the repeats, endings and jumps of the page.
+        var asPrinted = false
         /// The passage in the record of the fastest tempos.
         var speed: String { "\(id)/\(bars.lowerBound)-\(bars.upperBound):\(sharps.map(String.init) ?? "own"):\(hand ?? 2)" }
     }
@@ -86,6 +88,8 @@ final class SightReader {
     @ObservationIgnored private var struck: [Int: Double] = [:]
     /// The same of passages and pieces: the passage as the course names it, or nothing; the piece, its first bar here, and where the bars begin.
     @ObservationIgnored private var parts: [Int: (item: String?, excerpt: String, name: String, piece: String, first: Int, bars: [Int], isOwn: Bool)] = [:]
+    /// Of a piece that is played as printed: which bar of the page each bar is.
+    @ObservationIgnored private var order: [Int]?
     @ObservationIgnored private var part: Part?
     /// No beat, and each passage goes on until the player is done with it. In Sight reading the bars that went wrong come once more, and what goes wrong again becomes an exercise.
     @ObservationIgnored private var isFree = false
@@ -1662,7 +1666,9 @@ final class SightReader {
         parts[passages.count] = (nil, "\(part.id)/", name, part.id, part.bars.lowerBound, [], part.hand == nil)
         do {
             guard let engraver = Library.shared.engraver else { throw Music.Unfit("no engraver") }
-            var sheet = piece.sheet.excerpt(part.bars)
+            let isWhole = part.bars == 0..<piece.sheet.bars.count, written = part.asPrinted && isWhole && piece.sheet.hasRepeats ? piece.sheet.writtenOut : nil
+            order = written?.bars
+            var sheet = written?.sheet ?? piece.sheet.excerpt(part.bars)
             if let sharps = part.sharps { sheet = try sheet.transposed(to: sharps) }
             // A loudness that is asked for takes the place of the piece's own.
             let shade = settings.playing.shade
@@ -1675,6 +1681,8 @@ final class SightReader {
                 return name + "\n" + words.compactMap { $0 }.joined(separator: " · ")
             }
             let next = Passage(shade.map(music.shaded) ?? music, settings, tempo: tempo, hand: part.hand, caption: heading(tempo, pace?.climb.words), extract: (part.id, course.subject.title, 0), strict: part.isFree || !settings.playing.isStrict && pace == nil ? nil : settings.strict, shade: shade)
+            next.bends = piece.sheet.bends(order ?? Array(part.bars))
+            log.notice("piece \(part.id, privacy: .public): \(sheet.bars.count) bars of \(piece.sheet.bars.count), \(next.bends.count) places in another tempo")
             return next
         } catch {
             log.error("piece \(part.id, privacy: .public): \(error, privacy: .public)")
@@ -2010,8 +2018,14 @@ final class SightReader {
             let shares = passage.shares(part.bars)
             // In its own key each bar's result is kept with the piece; bars that were not reached say nothing.
             if part.isOwn {
-                if self.part?.isFree == true { Pieces.shared.freely = (part.piece, part.first, passage.tempos(part.bars)) }
-                Pieces.shared.played(part.piece, Dictionary(uniqueKeysWithValues: shares.indices.compactMap { bar in shares[bar].map { (part.first + bar, Work.Play(share: $0)) } }))
+                let place = { (bar: Int) in self.order.map { $0.indices.contains(bar) ? $0[bar] : bar } ?? part.first + bar }
+                if self.part?.isFree == true {
+                    // Of a bar that was played twice the first time counts for the curve.
+                    let tempos = passage.tempos(part.bars), known = Dictionary(tempos.indices.map { (place($0), tempos[$0]) }) { a, _ in a }
+                    Pieces.shared.freely = (part.piece, part.first, order == nil ? tempos : (0...(known.keys.max() ?? 0)).map { known[$0] ?? nil })
+                }
+                // And of both times the worse one says how firm it is.
+                Pieces.shared.played(part.piece, Dictionary(shares.indices.compactMap { bar in shares[bar].map { (place(bar), Work.Play(share: $0)) } }) { a, b in Work.Play(share: min(a.share, b.share)) })
                 Repertoire.shared.worked(on: part.piece, isWhole: isThrough(passage, part.bars, of: part.piece))
             }
             if part.item != nil {
@@ -2021,7 +2035,7 @@ final class SightReader {
                 }
                 return
             }
-            let weak = shares.indices.filter { shares[$0].map { $0 < 0.9 } ?? false }.map { "\(Pieces.shared[part.piece]?.sheet.number(part.first + $0) ?? part.first + $0 + 1)" }
+            let weak = shares.indices.filter { shares[$0].map { $0 < 0.9 } ?? false }.map { bar in order.map { $0.indices.contains(bar) ? $0[bar] : bar } ?? part.first + bar }.reduce(into: [Int]()) { if !$0.contains($1) { $0.append($1) } }.map { "\(Pieces.shared[part.piece]?.sheet.number($0) ?? $0 + 1)" }
             report = [self.part?.isFree == true ? "Free tempo" : "\(share(score).formatted(.percent.precision(.fractionLength(0)))) right", self.part?.isFree == true ? passage.ownTempo.map(passage.piece.tempo) : verdict(passage),
                       expression.text, weak.isEmpty ? nil : "bar\(weak.count == 1 ? "" : "s") \(weak.prefix(12).joined(separator: ", ")) again"].compactMap { $0 }.joined(separator: " · ")
             log.notice("report \(self.report!, privacy: .public)")
