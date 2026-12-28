@@ -36,6 +36,8 @@ def entry(tune, table, chords, progressions):
     spans = [(max(first * whole, start) if i else first * whole, end, root, name) for i, ((start, root, name), end) in enumerate(zip(changes, ends))]
     # The most frequent progression at each chord, by how often it comes.
     best, found = [(RARE,) * 3 for _ in spans], set()
+    # A blues in major has a seventh on IV; without it its chords are those of many a folk tune.
+    sevenths = {root for _, _, root, name in spans if kind(name) == "D"}
     for line, own, way, small in table:
         if way == "bass" or way in ("triads", "place") and small != tune["minor"]: continue
         ident, seq = line.split("|")[1].strip().replace(" ", "-").replace(":", "*"), []
@@ -46,6 +48,7 @@ def entry(tune, table, chords, progressions):
         for i in range(len(seq) - len(own) + 1):
             tonic = (seq[i][0][0] - own[0][0]) % 12
             if way in ("triads", "place") and tonic != home or any(((seq[i + j][0][0] - tonic) % 12, seq[i + j][0][1]) != own[j] for j in range(len(own))): continue
+            if way == "blues" and own[0][1] == "M" and (tonic + 5) % 12 not in sevenths: continue
             share = progressions.get(f"{ident}:{tonic}")
             if not share: continue
             found.add(f"{ident}:{tonic}")
@@ -56,9 +59,9 @@ def entry(tune, table, chords, progressions):
     # Its beginning, eight bars of it, is varied: with two notes and more in a bar the tune can be recognised.
     def notes(some): return sum(1 for bar in some for i, n in enumerate(bar["n"]) if n[0] >= 0 and not (i and bar["n"][i - 1][6] == 1 and bar["n"][i - 1][0] == n[0]))
     varies = count >= 8 and notes(bars[first:first + 4]) >= 8 and notes(bars[first + 4:first + 8]) >= 8
-    # I in bars 1, 7 and 11, IV in bar 5, V or ii in bar 9.
+    # I in bars 1, 7 and 11, IV7 in bar 5, V or ii in bar 9.
     def at(number): return next((root - home) % 12 for start, end, root, _ in spans if start <= (first + number) * whole < end)
-    blues = count == 12 and [at(n) for n in (0, 4, 6, 10)] == [0, 5, 0, 0] and at(8) in (7, 2)
+    blues = count == 12 and [at(n) for n in (0, 4, 6, 10)] == [0, 5, 0, 0] and at(8) in (7, 2) and (tune["minor"] or (home + 5) % 12 in sevenths)
     level = sum(e["level"] for e in tune["extracts"]) / len(tune["extracts"])
     return [tune["id"], tune["title"], song["sharps"] + (22 if tune["minor"] else 7), count, f"{level:.1f}", int(varies), " ".join(f"{r:.2f}" for r in ranks),
             " ".join(sorted({f"{root}:{name}" for _, _, root, name in spans})), " ".join(sorted(found)), int(blues)]
