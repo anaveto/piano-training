@@ -36,26 +36,43 @@ enum Together {
     /// 0 for C: keys that sound the same have the same.
     static func tonic(_ key: MusicKey) -> Int { ((key.sharps * 7 + (key.isMinor ? 9 : 0)) % 12 + 12) % 12 }
 
+    /// One progression in one key, whatever its voicing.
+    private struct Place { let progression: Progression, key: MusicKey, chords: [String], number: Int }
+    @MainActor private static var places: [String: Place] = [:], numbers: [String: Int] = [:]
+    @MainActor private static func place(_ item: String) -> Place? {
+        if let own = places[item] { return own }
+        guard let (own, _) = Harmony.split(item), let key = Harmony.key(item) else { return nil }
+        let root = tonic(key), name = "\(own.id):\(root)", number = numbers[name] ?? numbers.count
+        numbers[name] = number
+        places[item] = Place(progression: own, key: key, chords: own.chords.map { "\((root + $0.semitones) % 12):\($0.type.rawValue)" }, number: number)
+        return places[item]
+    }
+
+    /// Whether the chords of one progression at least are firm. A chord that is not in the path, since it was not chosen, holds up nothing.
+    @MainActor static func isReady(_ chords: Course, _ harmony: Course) -> Bool {
+        let path = Set(chords.path)
+        return harmony.path.contains { place($0)?.chords.allSatisfy { !path.contains($0) || chords.isFirm($0) } ?? false }
+    }
+
     /// What Automatic practice leaves for later in each of the two: a progression waits for its chords, and a chord for the progressions that more songs
-    /// have, as soon as all chords of theirs are firm. A chord that is not in the path, since it was not chosen, holds up nothing.
+    /// have, as soon as all chords of theirs are firm.
     @MainActor static func later(_ chords: Course, _ harmony: Course) -> (chords: Set<String>, harmony: Set<String>) {
-        struct Place: Hashable { let progression: String, tonic: Int }
         let path = Set(chords.path), source = chords.settings.chordSource
-        var begun: Set<Place> = [], ready: [Place: Double] = [:], waiting: [(item: String, place: Place)] = [], known: [Place: Bool] = [:]
+        var begun: Set<Int> = [], ready: [Int: Double] = [:], waiting: [(item: String, number: Int)] = [], known: [Int: Bool] = [:]
         for item in harmony.path {
-            guard let (own, _) = Harmony.split(item), let key = Harmony.key(item) else { continue }
-            let place = Place(progression: own.id, tonic: tonic(key))
-            if harmony[item].stage != .waiting { begun.insert(place); continue }
-            waiting.append((item, place))
-            if known[place] == nil {
-                known[place] = own.chords.allSatisfy { chord in
-                    let id = "\((place.tonic + chord.semitones) % 12):\(chord.type.rawValue)"
-                    return !path.contains(id) || chords.isFirm(id)
-                }
-                if known[place]! { ready[place] = share(own, in: key, source) }
-            }
+            guard let own = place(item) else { continue }
+            // What came in before it was played has not begun.
+            if harmony[item].stage != .waiting && !harmony.isNew(item) { begun.insert(own.number); continue }
+            waiting.append((item, own.number))
+            guard known[own.number] == nil else { continue }
+            let isKnown = own.chords.allSatisfy { !path.contains($0) || chords.isFirm($0) }
+            known[own.number] = isKnown
+            if isKnown { ready[own.number] = share(own.progression, in: own.key, source) }
         }
         let next = ready.filter { !begun.contains($0.key) }.values.max() ?? 0
-        return (path.filter { chords[$0].stage == .waiting && share(chord: $0, source) < next }, Set(waiting.filter { known[$0.place] == false }.map(\.item)))
+        // A kind that goes wrong in lead sheets is not held up.
+        let called = SkillMap.shared.called(.chords)
+        func isCalled(_ item: String) -> Bool { !called.isEmpty && called[Chord(id: item)?.type.rawValue ?? ""] != nil }
+        return (next == 0 ? [] : path.filter { chords[$0].stage == .waiting && share(chord: $0, source) < next && !isCalled($0) }, Set(waiting.filter { known[$0.number] == false }.map(\.item)))
     }
 }

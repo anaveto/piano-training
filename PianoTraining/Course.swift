@@ -102,8 +102,9 @@ final class Course {
     private(set) var members: [String: [String]] = [:]
     private(set) var patterns: [String: [String]] = [:]
     private(set) var keysOf: [String: [Int]] = [:]
-    /// Items that do not come in yet, because others have to come before them (Together.swift); Automatic practice sets them and leaves none behind.
+    /// Items that do not come yet, because others have to come before them (Together.swift). Automatic practice sets them, anew before anything is brought in, and leaves none behind.
     @ObservationIgnored var later: Set<String> = []
+    @ObservationIgnored var arrange: (() -> Void)?
     /// Automatic practice trains one part at a time.
     private(set) var focus: String?
     /// Of Sight reading the area in free tempo.
@@ -241,7 +242,7 @@ final class Course {
         save()
     }
 
-    private func isInTurn(_ item: String) -> Bool { (focus == nil || part(of: item) == focus) && !isPutAway(item) }
+    private func isInTurn(_ item: String) -> Bool { (focus == nil || part(of: item) == focus) && !isPutAway(item) && !later.contains(item) }
 
     var rule: Rule {
         switch subject {
@@ -290,7 +291,7 @@ final class Course {
     var upcoming: String? {
         // A kind of chord that goes wrong in lead sheets comes before the more frequent ones.
         let called = subject == .chords ? SkillMap.shared.called(.chords) : [:]
-        return (called.isEmpty ? nil : path.first { self[$0].stage == .waiting && isOpen($0) && called[Chord(id: $0)?.type.rawValue ?? ""] != nil }) ?? path.first { self[$0].stage == .waiting && isOpen($0) && !later.contains($0) }
+        return (called.isEmpty ? nil : path.first { self[$0].stage == .waiting && isOpen($0) && called[Chord(id: $0)?.type.rawValue ?? ""] != nil }) ?? path.first { self[$0].stage == .waiting && isOpen($0) }
     }
 
     /// A passage is learnt by heart once it is known in its own key, which stands before it in the list of its piece.
@@ -602,8 +603,9 @@ final class Course {
     private func fill() {
         // There the exercises are chosen in Climbing.swift.
         if climbs { return }
+        arrange?()
         // What is put away until tomorrow is still being learned; when nothing else is left, a new one comes all the same.
-        func open() -> Int { items(.learning).filter { isDrilled($0) && (focus == nil || part(of: $0) == focus) }.count }
+        func open() -> Int { items(.learning).filter { isDrilled($0) && (focus == nil || part(of: $0) == focus) && !later.contains($0) }.count }
         while open() < rule.few || isDaily && learning.isEmpty && due.isEmpty || path.count - items(.waiting).count < rule.start, let item = upcoming { bring(item) }
     }
 
