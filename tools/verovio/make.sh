@@ -11,6 +11,9 @@ cd "$work"
 # before the grace notes at its time, not after them; a note that crosses to the other staff stands there under the clef of its time; silence in a voice is timed from the beginning
 # of the bar; and a tremolo has no time of its own beside that of its notes.
 git apply --reverse --check "$here/clefs.patch" 2>/dev/null || git apply "$here/clefs.patch"
+# The star of a pedal stands before the next "Ped." of its staff and after its own, and signs that follow each other closely push the notes apart; 6.5.0 sets each
+# below its note, one on top of the other.
+git apply --reverse --check "$here/pedals.patch" 2>/dev/null || git apply "$here/pedals.patch"
 common=(-O2 -w -fvisibility=hidden -DBROTLI_STATIC -DHB_LEAN -DHB_MINI -DHB_OPTIMIZE_SIZE_MORE '-DHB_CONFIG_OVERRIDE_H="verovio-hb-config.h"'
   -DNO_HUMDRUM_SUPPORT -DNO_ABC_SUPPORT -DNO_PAE_SUPPORT -DNO_GABC_SUPPORT -DNO_DARMS_SUPPORT -DNO_MXL_SUPPORT -DNO_EDIT_SUPPORT -DNO_RUNTIME)
 for folder in include include/{hum,utf8,vrv} libmei/{dist,addons} external/{crc,json,midifile/include,miniz-cpp,pugixml/src,tuning-library/include,harfbuzz/src,woff2/include,woff2/src,brotli/c/include}; do common+=(-I "$PWD/$folder"); done

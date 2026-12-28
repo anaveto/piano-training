@@ -124,6 +124,14 @@ extension Sheet.Sign {
         return out
     }
 
+    /// Where a line begins: what stands at the end of the line before, and what in this one.
+    var parted: (before: Sheet.Sign?, after: Sheet.Sign?) {
+        guard tick == 0, ["pedal stop", "pedal change"].contains(name) else { return (nil, self) }
+        var star = self, own = self
+        (star.name, own.name) = ("pedal stop", "pedal start")
+        return (star, name == "pedal change" ? own : nil)
+    }
+
     /// Quarter notes a minute from here on, where the sign says so.
     var speed: Double? {
         if name == "tempo" { return number > 1 ? Double(number) : nil }

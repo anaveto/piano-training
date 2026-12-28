@@ -1,0 +1,440 @@
+diff --git a/include/vrv/adjustpedalsxfunctor.h b/include/vrv/adjustpedalsxfunctor.h
+new file mode 100644
+index 0000000..92fc0d5
+--- /dev/null
++++ b/include/vrv/adjustpedalsxfunctor.h
+@@ -0,0 +1,72 @@
++/////////////////////////////////////////////////////////////////////////////
++// Name:        adjustpedalsxfunctor.h
++// Copyright (c) Authors and others. All rights reserved.
++/////////////////////////////////////////////////////////////////////////////
++
++#ifndef __VRV_ADJUSTPEDALSXFUNCTOR_H__
++#define __VRV_ADJUSTPEDALSXFUNCTOR_H__
++
++#include "functor.h"
++
++namespace vrv {
++
++//----------------------------------------------------------------------------
++// AdjustPedalsXFunctor
++//----------------------------------------------------------------------------
++
++/**
++ * This class makes room for pedal signs that follow each other closely on a staff: the star that ends a pedal stands
++ * between the sign of its pedal and the next one.
++ */
++class AdjustPedalsXFunctor : public DocFunctor {
++public:
++    /**
++     * @name Constructors, destructors
++     */
++    ///@{
++    AdjustPedalsXFunctor(Doc *doc);
++    virtual ~AdjustPedalsXFunctor() = default;
++    ///@}
++
++    /*
++     * Abstract base implementation
++     */
++    bool ImplementsEndInterface() const override { return true; }
++
++    /*
++     * Functor interface
++     */
++    ///@{
++    FunctorCode VisitMeasureEnd(Measure *measure) override;
++    FunctorCode VisitPedal(Pedal *pedal) override;
++    FunctorCode VisitSystem(System *system) override;
++    FunctorCode VisitSystemEnd(System *system) override;
++    ///@}
++
++private:
++    /** The last signs of a staff */
++    struct Last {
++        // The pedal that went down, its measure, and the width of the measures before the current one
++        Pedal *pedal = NULL;
++        Measure *measure = NULL;
++        int width = 0;
++        // The star after it
++        Pedal *star = NULL;
++    };
++    /** Widen a measure after the start of a pedal */
++    void Widen(Measure *measure, const Pedal *from, Alignment *to, int distance) const;
++
++public:
++    //
++private:
++    // The pedals of the current measure
++    std::vector<Pedal *> m_pedals;
++    // The last signs by staff
++    std::map<int, Last> m_last;
++    // The last measure of the system
++    Measure *m_lastMeasure;
++};
++
++} // namespace vrv
++
++#endif // __VRV_ADJUSTPEDALSXFUNCTOR_H__
+diff --git a/include/vrv/pedal.h b/include/vrv/pedal.h
+index e144ec9..c05ce90 100644
+--- a/include/vrv/pedal.h
++++ b/include/vrv/pedal.h
+@@ -92,6 +92,34 @@ public:
+      */
+     int GetLineWidth(const Doc *doc, int unit) const;
+ 
++    /**
++     * @name The pedal sign before and after a star on the same staff of the system, NULL without one
++     */
++    ///@{
++    const Pedal *GetPreviousPedal() const { return m_previousPedal; }
++    void SetNeighbors(const Pedal *previous, const Pedal *next)
++    {
++        m_previousPedal = previous;
++        m_nextPedal = next;
++    }
++    ///@}
++
++    /**
++     * Check if the pedal is drawn as a symbol, and not as a line only
++     */
++    bool IsDrawnAsSymbol() const;
++
++    /**
++     * Get the left and right position of the symbol.
++     * A star stands before the next pedal sign and after the previous one.
++     */
++    std::pair<int, int> GetSymbolExtent(const Doc *doc, const Measure *measure, int staffSize) const;
++
++    /**
++     * The space between two symbols
++     */
++    static int GetSpaceBetween(const Doc *doc, int staffSize);
++
+     //----------//
+     // Functors //
+     //----------//
+@@ -116,6 +144,11 @@ private:
+      * Resolved pedal style used for drawing
+      */
+     data_PEDALSTYLE m_drawingPedalStyle;
++    /**
++     * The pedal signs before and after a star
++     */
++    const Pedal *m_previousPedal;
++    const Pedal *m_nextPedal;
+ };
+ 
+ } // namespace vrv
+diff --git a/src/adjustpedalsxfunctor.cpp b/src/adjustpedalsxfunctor.cpp
+new file mode 100644
+index 0000000..1c602e3
+--- /dev/null
++++ b/src/adjustpedalsxfunctor.cpp
+@@ -0,0 +1,127 @@
++/////////////////////////////////////////////////////////////////////////////
++// Name:        adjustpedalsxfunctor.cpp
++// Copyright (c) Authors and others. All rights reserved.
++/////////////////////////////////////////////////////////////////////////////
++
++#include "adjustpedalsxfunctor.h"
++
++//----------------------------------------------------------------------------
++
++#include "doc.h"
++#include "horizontalaligner.h"
++#include "layerelement.h"
++#include "measure.h"
++#include "pedal.h"
++#include "staff.h"
++#include "system.h"
++
++//----------------------------------------------------------------------------
++
++namespace vrv {
++
++//----------------------------------------------------------------------------
++// AdjustPedalsXFunctor
++//----------------------------------------------------------------------------
++
++AdjustPedalsXFunctor::AdjustPedalsXFunctor(Doc *doc) : DocFunctor(doc)
++{
++    m_lastMeasure = NULL;
++}
++
++FunctorCode AdjustPedalsXFunctor::VisitSystem(System *system)
++{
++    m_pedals.clear();
++    m_last.clear();
++    m_lastMeasure = NULL;
++
++    return FUNCTOR_CONTINUE;
++}
++
++FunctorCode AdjustPedalsXFunctor::VisitPedal(Pedal *pedal)
++{
++    pedal->SetNeighbors(NULL, NULL);
++    if (pedal->IsDrawnAsSymbol() && pedal->GetStart() && pedal->GetStart()->GetAlignment()) m_pedals.push_back(pedal);
++
++    return FUNCTOR_CONTINUE;
++}
++
++FunctorCode AdjustPedalsXFunctor::VisitMeasureEnd(Measure *measure)
++{
++    auto isBefore = [](const Pedal *first, const Pedal *second) {
++        const Fraction time1 = first->GetStart()->GetAlignment()->GetTime();
++        const Fraction time2 = second->GetStart()->GetAlignment()->GetTime();
++        if (time1 != time2) return (time1 < time2);
++        return ((first->GetDir() == pedalLog_DIR_up) && (second->GetDir() != pedalLog_DIR_up));
++    };
++    std::stable_sort(m_pedals.begin(), m_pedals.end(), isBefore);
++
++    for (Pedal *pedal : m_pedals) {
++        const std::vector<Staff *> staves = pedal->GetTstampStaves(measure, pedal);
++        if (staves.empty()) continue;
++        const int staffSize = staves.front()->m_drawingStaffSize;
++        Last &last = m_last[staves.front()->GetN()];
++        if (pedal->GetDir() == pedalLog_DIR_up) {
++            pedal->SetNeighbors(last.pedal, NULL);
++            last.star = pedal;
++            continue;
++        }
++        if (last.star) last.star->SetNeighbors(last.star->GetPreviousPedal(), pedal);
++        if (last.pedal) {
++            const int gap = Pedal::GetSpaceBetween(m_doc, staffSize);
++            const int right = last.pedal->GetSymbolExtent(m_doc, last.measure, staffSize).second
++                - last.measure->GetDrawingX() - last.width;
++            const int left = pedal->GetSymbolExtent(m_doc, measure, staffSize).first - measure->GetDrawingX();
++            int overlap = right + gap - left;
++            if (last.star) overlap += m_doc->GetGlyphWidth(SMUFL_E655_keyboardPedalUp, staffSize, false) + gap;
++            if (overlap > 0) {
++                Alignment *to = (last.measure == measure) ? pedal->GetStart()->GetAlignment()
++                                                          : last.measure->m_measureAligner.GetRightBarLineAlignment();
++                this->Widen(last.measure, last.pedal, to, overlap);
++            }
++        }
++        last = Last();
++        last.pedal = pedal;
++        last.measure = measure;
++    }
++    m_pedals.clear();
++
++    for (auto &[staffN, last] : m_last) last.width += measure->GetWidth();
++    m_lastMeasure = measure;
++
++    return FUNCTOR_CONTINUE;
++}
++
++FunctorCode AdjustPedalsXFunctor::VisitSystemEnd(System *system)
++{
++    // The last symbols stand within the system
++    for (auto &[staffN, last] : m_last) {
++        if (!last.pedal || (last.measure != m_lastMeasure)) continue;
++        const std::vector<Staff *> staves = last.pedal->GetTstampStaves(last.measure, last.pedal);
++        if (staves.empty()) continue;
++        const int staffSize = staves.front()->m_drawingStaffSize;
++        int right
++            = last.pedal->GetSymbolExtent(m_doc, last.measure, staffSize).second - last.measure->GetDrawingX();
++        if (last.star) {
++            right += Pedal::GetSpaceBetween(m_doc, staffSize)
++                + m_doc->GetGlyphWidth(SMUFL_E655_keyboardPedalUp, staffSize, false);
++        }
++        const int overlap = right - last.measure->GetRightBarLineXRel();
++        if (overlap > 0) {
++            this->Widen(
++                last.measure, last.pedal, last.measure->m_measureAligner.GetRightBarLineAlignment(), overlap);
++        }
++    }
++
++    return FUNCTOR_CONTINUE;
++}
++
++void AdjustPedalsXFunctor::Widen(Measure *measure, const Pedal *from, Alignment *to, int distance) const
++{
++    Alignment *start = const_cast<Alignment *>(from->GetStart()->GetAlignment());
++    if (!to || (start->GetXRel() >= to->GetXRel())) return;
++
++    ArrayOfAdjustmentTuples adjustments{ std::make_tuple(start, to, distance) };
++    measure->m_measureAligner.AdjustProportionally(adjustments);
++}
++
++} // namespace vrv
+diff --git a/src/page.cpp b/src/page.cpp
+index da7c0dd..b2a26de 100644
+--- a/src/page.cpp
++++ b/src/page.cpp
+@@ -25,6 +25,7 @@
+ #include "adjustlayersfunctor.h"
+ #include "adjustneumexfunctor.h"
+ #include "adjustossiastaffdeffunctor.h"
++#include "adjustpedalsxfunctor.h"
+ #include "adjustslursfunctor.h"
+ #include "adjuststaffoverlapfunctor.h"
+ #include "adjustsylspacingfunctor.h"
+@@ -483,6 +484,10 @@ void Page::LayOutHorizontally()
+     AdjustTempoFunctor adjustTempo(doc);
+     this->Process(adjustTempo);
+ 
++    // Make room for pedal signs that follow each other closely
++    AdjustPedalsXFunctor adjustPedalsX(doc);
++    this->Process(adjustPedalsX);
++
+     // Adjust the position of the tuplets
+     AdjustTupletsXFunctor adjustTupletsX(doc);
+     this->Process(adjustTupletsX);
+diff --git a/src/pedal.cpp b/src/pedal.cpp
+index c73349f..5489d2f 100644
+--- a/src/pedal.cpp
++++ b/src/pedal.cpp
+@@ -76,6 +76,56 @@ void Pedal::Reset()
+     m_endJoint = PedalLineJoint::None;
+     m_startJoint = PedalLineJoint::None;
+     m_drawingPedalStyle = PEDALSTYLE_NONE;
++    m_previousPedal = NULL;
++    m_nextPedal = NULL;
++}
++
++bool Pedal::IsDrawnAsSymbol() const
++{
++    if (!this->HasDir() || (m_drawingPedalStyle == PEDALSTYLE_line)) return false;
++    if (m_drawingPedalStyle != PEDALSTYLE_pedline) return true;
++    return ((this->GetDir() != pedalLog_DIR_up) && (this->GetDir() != pedalLog_DIR_bounce)
++        && (m_startJoint == PedalLineJoint::None));
++}
++
++int Pedal::GetSpaceBetween(const Doc *doc, int staffSize)
++{
++    return doc->GetDrawingUnit(staffSize) / 2;
++}
++
++std::pair<int, int> Pedal::GetSymbolExtent(const Doc *doc, const Measure *measure, int staffSize) const
++{
++    const LayerElement *start = this->GetStart();
++    assert(start);
++
++    const bool isStar = (this->GetDir() == pedalLog_DIR_up);
++    const int starWidth = doc->GetGlyphWidth(SMUFL_E655_keyboardPedalUp, staffSize, false);
++    const int width = isStar ? starWidth : doc->GetGlyphWidth(this->GetPedalGlyph(), staffSize, false);
++
++    // Centered on a note, otherwise from its time on, or before the right barline
++    int left = start->GetDrawingX() + start->GetDrawingRadius(doc);
++    if (!start->Is(TIMESTAMP_ATTR)) {
++        left -= width / 2;
++    }
++    else if (start->GetAlignment()->GetTime() == measure->m_measureAligner.GetRightBarLineAlignment()->GetTime()) {
++        left = start->GetDrawingX() - width;
++    }
++
++    const int gap = Pedal::GetSpaceBetween(doc, staffSize);
++    if (isStar) {
++        const Object *system = this->GetFirstAncestor(SYSTEM);
++        if (m_nextPedal && (m_nextPedal->GetFirstAncestor(SYSTEM) == system)) {
++            const Measure *next = vrv_cast<const Measure *>(m_nextPedal->GetFirstAncestor(MEASURE));
++            left = std::min(left, m_nextPedal->GetSymbolExtent(doc, next, staffSize).first - gap - width);
++        }
++        if (m_previousPedal && (m_previousPedal->GetFirstAncestor(SYSTEM) == system)) {
++            const Measure *previous = vrv_cast<const Measure *>(m_previousPedal->GetFirstAncestor(MEASURE));
++            left = std::max(left, m_previousPedal->GetSymbolExtent(doc, previous, staffSize).second + gap);
++        }
++    }
++
++    const bool hasStar = (this->GetDir() == pedalLog_DIR_bounce) && (m_drawingPedalStyle != PEDALSTYLE_altpedstar);
++    return { left - (hasStar ? starWidth + gap : 0), left + width };
+ }
+ 
+ char32_t Pedal::GetPedalGlyph() const
+diff --git a/src/resetfunctor.cpp b/src/resetfunctor.cpp
+index 14e778d..593c0e1 100644
+--- a/src/resetfunctor.cpp
++++ b/src/resetfunctor.cpp
+@@ -456,6 +456,7 @@ FunctorCode ResetDataFunctor::VisitPedal(Pedal *pedal)
+     pedal->SetDrawingStyle(PEDALSTYLE_NONE);
+     pedal->SetEndJoint(PedalLineJoint::None);
+     pedal->SetStartJoint(PedalLineJoint::None);
++    pedal->SetNeighbors(NULL, NULL);
+ 
+     return FUNCTOR_CONTINUE;
+ }
+diff --git a/src/view_control.cpp b/src/view_control.cpp
+index 98f195a..0a8dab8 100644
+--- a/src/view_control.cpp
++++ b/src/view_control.cpp
+@@ -2619,65 +2619,34 @@ void View::DrawPedal(DeviceContext *dc, Pedal *pedal, Measure *measure, System *
+ 
+     dc->StartGraphic(pedal, "", pedal->GetID());
+ 
+-    const data_PEDALSTYLE style = pedal->GetDrawingStyle();
+-
+-    bool drawSymbol = (style != PEDALSTYLE_line);
+-    if (style == PEDALSTYLE_pedline) {
+-        if ((pedal->GetDir() == pedalLog_DIR_up) || (pedal->GetDir() == pedalLog_DIR_bounce)
+-            || (pedal->GetStartJoint() != PedalLineJoint::None)) {
+-            drawSymbol = false;
+-        }
+-    }
+-
+     // Draw a symbol, if it's not a line
+-    if (drawSymbol) {
+-
+-        bool bounceStar = true;
+-        if (style == PEDALSTYLE_altpedstar) bounceStar = false;
+-
+-        int drawingX = pedal->GetStart()->GetDrawingX() + pedal->GetStart()->GetDrawingRadius(m_doc);
+-
+-        data_HORIZONTALALIGNMENT alignment = HORIZONTALALIGNMENT_center;
+-        // center the pedal only with @startid
+-        if (pedal->GetStart()->Is(TIMESTAMP_ATTR)) {
+-            if (pedal->GetStart()->GetAlignment()->GetTime()
+-                == measure->m_measureAligner.GetRightBarLineAlignment()->GetTime()) {
+-                alignment = HORIZONTALALIGNMENT_right;
+-            }
+-            else {
+-                alignment = HORIZONTALALIGNMENT_left;
+-            }
+-        }
++    if (pedal->IsDrawnAsSymbol()) {
+ 
+         std::vector<Staff *> staffList = pedal->GetTstampStaves(measure, pedal);
+ 
+-        int code = SMUFL_E655_keyboardPedalUp;
+-        std::u32string str;
+-        if (bounceStar && (pedal->GetDir() == pedalLog_DIR_bounce)) {
+-            str.push_back(code);
+-            // Get the staff size of the first staff
+-            const int staffSize
+-                = (staffList.begin() != staffList.end()) ? (*staffList.begin())->m_drawingStaffSize : 100;
+-            drawingX -= m_doc->GetGlyphWidth(SMUFL_E655_keyboardPedalUp, staffSize, false);
+-        }
+-        if (pedal->GetDir() != pedalLog_DIR_up) {
+-            code = pedal->GetPedalGlyph();
+-        }
+-        str.push_back(code);
++        const bool isStar = (pedal->GetDir() == pedalLog_DIR_up);
++        const bool hasStar = (pedal->GetDir() == pedalLog_DIR_bounce)
++            && (pedal->GetDrawingStyle() != PEDALSTYLE_altpedstar);
++        std::u32string star, str;
++        star.push_back(SMUFL_E655_keyboardPedalUp);
++        str.push_back(isStar ? static_cast<char32_t>(SMUFL_E655_keyboardPedalUp) : pedal->GetPedalGlyph());
+ 
+         for (Staff *staff : staffList) {
+             if (!system->SetCurrentFloatingPositioner(staff->GetN(), pedal, pedal->GetStart(), staff)) {
+                 continue;
+             }
+             const int staffSize = staff->m_drawingStaffSize;
+-            int x = drawingX;
++            const auto [left, right] = pedal->GetSymbolExtent(m_doc, measure, staffSize);
++            int x = hasStar ? right - m_doc->GetGlyphWidth(pedal->GetPedalGlyph(), staffSize, false) : left;
+             int y = pedal->GetDrawingY();
++            const int starX = left - x;
+ 
+             this->SetOffsetStaffSize(pedal, staffSize);
+             this->CalcOffset(dc, x, y);
+ 
+             dc->SetFont(m_doc->GetDrawingSmuflFont(staffSize, false));
+-            this->DrawSmuflString(dc, x, y, str, alignment, staffSize);
++            if (hasStar) this->DrawSmuflString(dc, x + starX, y, star, HORIZONTALALIGNMENT_left, staffSize);
++            this->DrawSmuflString(dc, x, y, str, HORIZONTALALIGNMENT_left, staffSize);
+             dc->ResetFont();
+         }
+     }
