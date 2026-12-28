@@ -44,6 +44,8 @@ Lead sheets needs a file `NAME.leads`, also in `PianoTraining/`: eight or four b
 
 The passages of Theory need a file `NAME.passages`, also in `PianoTraining/`: places in the extracts of a `.scores` file, with the chord, the key, the ending or the kind of note there. `tools/make-theory.py` makes it from pieces whose harmony experts have written down (the DCML corpora). Without one Theory has no such questions. `tools/count-theory.py` makes the order of all questions, `TheoryOrder.swift`.
 
+The real pieces of Rhythm need a file `NAME.rhythms`, also in `PianoTraining/`: which extracts have which rhythm. `tools/make-rhythm.py` counts and makes it, and `RhythmOrder.swift` with it, the order of the rhythms. Without one Rhythm has no real pieces.
+
 Pieces can open two collections of ready scores, `PianoTraining/Own.pieces` ("My scores") and `PianoTraining/Studies.pieces` ("Studies", by composer): `tools/make-pieces.py` makes them from MusicXML files.
 
 ## Tests
