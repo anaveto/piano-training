@@ -129,7 +129,9 @@ struct PiecesView: View {
             if PhotoReader.isThere {
                 if Scanner.isThere { way("Camera", "camera") { showsCamera = true } }
                 PhotosPicker(selection: $photo, matching: .images) { Way(title: "Photo or screenshot", image: "photo") }.buttonStyle(.plain)
-                PasteButton(payloadType: Pasted.self) { items in if let picture = items.first?.picture { Task { @MainActor in read(picture) } } }.labelStyle(.titleAndIcon).buttonBorderShape(.roundedRectangle(radius: 10))
+                PasteButton(payloadType: Pasted.self) { items in if let picture = items.first?.picture { Task { @MainActor in read(picture) } } }.labelStyle(.titleAndIcon).buttonBorderShape(.roundedRectangle(radius: 10)).controlSize(.large)
+                    // The system draws it; behind it stands the tile of the others.
+                    .frame(maxWidth: .infinity, minHeight: 52).background(Color.track.opacity(0.5), in: .rect(cornerRadius: 10))
             }
             way("From Files", "folder") { showsFiles = true }
             way("Write by hand", "square.and.pencil") {
@@ -164,7 +166,7 @@ struct PiecesView: View {
         }) {
             VStack(alignment: .leading, spacing: 2) {
                 Text(piece.name(excerpt))
-                Text("\(known) of \(items.count) known · \(clean == 0 ? "not clean yet" : "clean at \(Int((clean * 100).rounded())) % of the tempo")" + (keys == 15 ? "" : keys == 0 ? " · lies beside the keyboard" : " · in \(keys) of 15 keys: in the others it would leave the keyboard")).font(.body).foregroundStyle(.secondary)
+                Text("\(known) of \(items.count) known · \(clean == 0 ? "not clean yet" : "clean at \(Int((clean * 100).rounded()))% of the tempo")" + (keys == 15 ? "" : keys == 0 ? " · lies beside the keyboard" : " · in \(keys) of 15 keys: in the others it would leave the keyboard")).font(.body).foregroundStyle(.secondary)
             }
         }
         .swipeActions {
@@ -389,7 +391,7 @@ struct PieceView: View {
             Text("Free tempo").tag(true)
         }
         .pickerStyle(.segmented).fixedSize()
-        if !settings.playing.isFree { Stepper("\(settings.playing.tempo) % (\(shown(tempo).prefix { $0 != " " }))", value: $settings.playing.tempo, in: 20...150, step: 5).fixedSize().accessibilityLabel("Tempo") }
+        if !settings.playing.isFree { Stepper("\(settings.playing.tempo)% (\(shown(tempo).prefix { $0 != " " }))", value: $settings.playing.tempo, in: 20...150, step: 5).fixedSize().accessibilityLabel("Tempo") }
     }
 
     @ViewBuilder private func what(_ piece: Work) -> some View {
@@ -438,24 +440,24 @@ struct PieceView: View {
                     ScrollView(.horizontal, showsIndicators: false) {
                         HStack(spacing: 10) {
                             Text("Goes wrong again and again:")
-                            ForEach(piece.weak, id: \.self) { bars in Button(Work.name(bars).capitalizedFirst) { chosen = bars }.buttonStyle(.bordered) }
+                            ForEach(piece.weak, id: \.self) { bars in Button(Work.name(bars).capitalizedFirst) { chosen = bars }.buttonStyle(.tall) }
                         }
                     }
                 }
             } else {
                 HStack(spacing: 14) {
                     Text(first.map { "From bar \($0 + 1): tap the last bar" } ?? Work.name(bars).capitalizedFirst).bold()
-                    Button("All bars") { (chosen, first) = (nil, nil) }.buttonStyle(.bordered)
+                    Button("All bars") { (chosen, first) = (nil, nil) }.buttonStyle(.tall)
                     if first == nil {
                         ForEach(piece.sheet.finds(bars).prefix(3)) { find in
-                            if let material = find.material, let form = find.form { Button(find.name, systemImage: "figure.strengthtraining.traditional") { train(material, form, find.repeats) }.buttonStyle(.bordered) } else { Text(find.name).foregroundStyle(.secondary) }
+                            if let material = find.material, let form = find.form { Button(find.name, systemImage: "figure.strengthtraining.traditional") { train(material, form, find.repeats) }.buttonStyle(.tall) } else { Text(find.name).foregroundStyle(.secondary) }
                         }
                     }
                 }
                 .lineLimit(1).minimumScaleFactor(0.7)
             }
             if chosen?.count == 1, let bar = chosen?.lowerBound, let own = Accompaniment(piece.sheet, bar: bar, id: "\(id)/\(bar)"), !settings.harmony.own.contains(where: { $0.id == own.id }) {
-                Button("Use the left hand under other chords", systemImage: "pianokeys") { use(own) }.buttonStyle(.bordered)
+                Button("Use the left hand under other chords", systemImage: "pianokeys") { use(own) }.buttonStyle(.tall)
             }
             if let message { Text(message).foregroundStyle(.secondary) }
             if let best = Speeds.shared.best[part(at: tempo).speed + ":0"] { Text("Fastest clean: \(shown(best.tempo)), \(best.at.formatted(date: .abbreviated, time: .omitted))").foregroundStyle(.secondary) }

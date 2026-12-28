@@ -25,7 +25,7 @@ struct WorkTime: Equatable {
     }
 
     var words: String {
-        [spoken(spent.rounded(.down)) + " spent", left.flatMap { $0 > 0 ? "\(word)\(Int(($0 / 60).rounded(.up))) min left" : nil }, share.map { "\(Int((100 * $0).rounded(.down))) % done" }, isEndless ? "no time limit" : nil,
+        [spoken(spent.rounded(.down)) + " spent", left.flatMap { $0 > 0 ? "\(word)\(Int(($0 / 60).rounded(.up))) min left" : nil }, share.map { "\(Int((100 * $0).rounded(.down)))% done" }, isEndless ? "no time limit" : nil,
          spoken(today) + " today"].compactMap { $0 }.joined(separator: " · ")
     }
 }
