@@ -2952,10 +2952,10 @@ final class UITests: XCTestCase {
         shot("no notes")
         XCTAssertFalse(app.buttons["Work on it"].exists)
         choose.tap()
-        XCTAssertTrue(app.buttons["Cancel"].waitForExistence(timeout: 20))
-        sleep(4)
-        // The newest one; on a large iPad the pictures stand in a window.
-        app.coordinate(withNormalizedOffset: app.frame.width > 900 ? CGVector(dx: 0.39, dy: 0.49) : CGVector(dx: 0.36, dy: 0.3)).tap()
+        let photo = newest
+        XCTAssertTrue(photo.waitForExistence(timeout: 40))
+        sleep(2)
+        photo.tap()
         sleep(1)
         app.buttons["Add"].firstMatch.tap()
         XCTAssertTrue(app.buttons["Read the notes"].waitForExistence(timeout: 30))
