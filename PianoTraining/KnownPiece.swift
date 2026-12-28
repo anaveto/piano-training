@@ -19,6 +19,8 @@ enum KnownPiece {
         /// The reader saw something there: a rest.
         var isRest = false
         var isSmall = false
+        /// The same key was read beside it.
+        var isThere = false
         /// How much each sign stands before the note, by its alteration; and whether the read note and the known one need one.
         var signs: [Int: Double] = [:], readNeeds = false, knownNeeds = false
     }
@@ -153,6 +155,7 @@ enum KnownPiece {
         let top: Double
         private let ink: ScanInk, systems: [[ScanInk.Staff]], signs: [Int: (line: Double, shape: ScanInk.Shape)]
         private var u: Double { ink.space }
+        var space: Double { ink.space }
 
         init?(_ picture: CGImage, top: Double = 0) {
             guard let ink = ScanInk(picture) else { return nil }
@@ -323,7 +326,7 @@ enum KnownPiece {
                 missing.removeAll { $0.spot == near.1.spot }
             }
             for tone in extra { out.append(Difference(kind: .extra, event: tone.spot, tick: tick, read: tone.pitch, known: nil, atRead: head(tone), atKnown: nil)) }
-            for tone in missing { out.append(Difference(kind: .missing, event: pair.read.first?.spot ?? silent?.spot, tick: tick, read: nil, known: tone.pitch, atRead: nil, atKnown: head(tone), isRest: silent != nil)) }
+            for tone in missing { out.append(Difference(kind: .missing, event: pair.read.first?.spot ?? silent?.spot, tick: tick, read: nil, known: tone.pitch, atRead: nil, atKnown: head(tone), isRest: silent != nil, isThere: own.contains { near in near.pitch.key == tone.pitch.key && near.at.map { abs(Double($0.x) - (at ?? 0)) < 1.5 * (eye?.space ?? 0) } ?? false })) }
         }
         return out
     }
@@ -371,9 +374,10 @@ enum KnownPiece {
             if !own.knownNeeds { return own.readNeeds }
             return isOdd && own.signs.max { $0.value < $1.value }.map { $0.key == known.alter && $0.value >= 0.7 } ?? false
         case .other: return own.atRead ?? 1 < (isOdd ? 0.6 : 0.45) && own.atKnown ?? 0 >= 0.7 && !extra.contains(own.known!.key)
-        case .extra: return own.atRead ?? 1 < (isOdd ? 0.45 : 0.3)
+        // Where no head is found the place may be wrong: nothing that was read goes out.
+        case .extra: return false
         // A rest was read where a head stands; a note that is there already does not come twice.
-        case .missing: return (isOdd || own.isRest) && own.atKnown ?? 0 >= (own.isRest ? 0.7 : 0.85) && !extra.contains(own.known!.key)
+        case .missing: return (isOdd || own.isRest) && own.atKnown ?? 0 >= (own.isRest ? 0.7 : 0.85) && !extra.contains(own.known!.key) && !own.isThere
         }
     }
 
