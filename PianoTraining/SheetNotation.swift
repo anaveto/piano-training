@@ -44,9 +44,28 @@ extension Sheet {
                 }
                 let bad = Set(alone.isEmpty ? Array(error.bars) : alone).subtracting(reasons.keys)
                 guard !bad.isEmpty else { throw error.reason }
-                for bar in bad { (sheet.bars[bar].voices, reasons[bar]) = (Bar().voices, "\(error.reason)") }
+                for bar in bad {
+                    let plain = sheet.plain(bar)
+                    if plain != sheet.bars[bar] {
+                        log.notice("\(self.title, privacy: .public), bar \(bar + 1) without its small notes and tremolos: \(String(describing: error.reason), privacy: .public)")
+                        sheet.bars[bar] = plain
+                    } else { (sheet.bars[bar].voices, reasons[bar]) = (Bar().voices, "\(error.reason)") }
+                }
             } catch let error as Broken { throw error.reason }
         }
+    }
+
+    /// A bar without the small notes beside the piece and without tremolos between two notes: they do not always fit into its time, or under a new clef.
+    private func plain(_ bar: Int) -> Bar {
+        var own = bars[bar]
+        for v in own.voices.indices {
+            let starts = Self.starts(own.voices[v].events, bar: ticks(of: bar))
+            for e in own.voices[v].events.indices {
+                if own.voices[v].events[e].marks.contains("cue") { own.voices[v].events[e] = Event(gap: starts[e + 1] - starts[e]) }
+                own.voices[v].events[e].marks = own.voices[v].events[e].marks.filter { !$0.hasPrefix("tremolo-to-") }
+            }
+        }
+        return own
     }
 
     /// A line that cannot be drawn.
@@ -214,7 +233,8 @@ extension Sheet {
             // Octave lines of its own; else far above the staff one takes the notes down, below the lower one up.
             var lift = [0, 0]
             let shifts = (bar.octaves ?? []).filter { $0.from < whole }.map { (staff: $0.staff, from: $0.from, to: min(whole, $0.to ?? whole), up: $0.up) }
-            for staff in 0...1 where !isFile && !shifts.contains(where: { $0.staff == staff }) && !bar.clefs.contains(where: { $0.staff == staff && $0.tick > 0 }) {
+            for staff in 0...1 where !isFile && !shifts.contains(where: { $0.staff == staff }) && !bar.clefs.contains(where: { $0.staff == staff && $0.tick > 0 })
+                && !bar.voices.contains(where: { $0.staff == staff && $0.events.last?.isGrace == true }) {
                 let low = clef(staff, at: number).low
                 let steps = bar.voices.flatMap { voice in voice.events.flatMap { $0.pitches.filter { ($0.isAcross ? 1 - voice.staff : voice.staff) == staff }.map { $0.step - low } } }
                 if staff == 0, let top = steps.max(), top > 19, steps.min()! > 4 { lift[0] = top > 26 && steps.min()! > 11 ? 2 : 1 }
