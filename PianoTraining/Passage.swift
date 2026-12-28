@@ -983,6 +983,15 @@ final class Passage {
         return Int((Double(last.tick - first.tick) / Double(Piece.quarter) / (last.time - first.time) * 60).rounded())
     }
 
+    /// The same for each bar, up to the first note of the next one that was played; nothing where too little was.
+    func tempos(_ bars: [Int]) -> [Double?] {
+        let played = zip(steps, struck).compactMap { step, time in time.map { (tick: begin(dues[step[0]]), time: $0) } }
+        return zip(bars, bars.dropFirst()).map { from, to in
+            guard let first = played.first(where: { $0.tick >= from && $0.tick < to }), let last = played.first(where: { $0.tick >= to }) ?? played.last, last.tick > first.tick, last.time - first.time > 0.1 else { return nil }
+            return Double(last.tick - first.tick) / Double(Piece.quarter) / (last.time - first.time) * 60
+        }
+    }
+
     /// The due note that a press at this time is for, and how far off it is.
     func match(_ key: Int, at time: Double) -> (due: Int, late: Double)? {
         // The keys of an ornament and the grace notes belong there, unless one comes in time for a later note.

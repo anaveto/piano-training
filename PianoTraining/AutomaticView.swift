@@ -42,7 +42,7 @@ private struct SessionView: View {
                     if practice.stage == .card { Card(practice: practice, block: block) } else {
                         header(block)
                         switch block.subject {
-                        case .notes: AskingBlock(trainer: Trainer(player, statistics, courses.notes), practice: practice) { EarQuestion(trainer: $0, settings: practice.settings) }
+                        case .notes: AskingBlock(trainer: EarTrainer(player, statistics, courses.notes), practice: practice) { HeardView(trainer: $0, settings: practice.settings) }
                         case .chords: AskingBlock(trainer: ChordTrainer(player, statistics, courses.chords), practice: practice) { ChordQuestion(trainer: $0, settings: practice.settings) }
                         case .byEar, .theory: AskingBlock(trainer: Asker(player, statistics, courses[block.subject]), practice: practice) { AskedView(trainer: $0, settings: practice.settings) }
                         case .solo: SoloBlock(practice, player, statistics, courses.solo)

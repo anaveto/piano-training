@@ -19,7 +19,8 @@ struct Excerpt: Codable, Equatable, Identifiable {
 struct Work: Codable, Equatable, Identifiable {
     enum Source: String, Codable { case file, picture, hand, own }
     /// One time through a bar: the share that was right, and whether it went much slower than the rest.
-    struct Play: Codable, Equatable { var share: Double, isSlow = false }
+    /// `day`: since 2026; the ones from before it was kept have none.
+    struct Play: Codable, Equatable { var share: Double, isSlow = false, day: Int? = nil }
 
     var id: String
     var sheet: Sheet
@@ -30,6 +31,8 @@ struct Work: Codable, Equatable, Identifiable {
     var plays: [Int: [Play]] = [:]
     /// The highest number that a passage of it ever had: none has it again, or it would take over the progress of one that is gone.
     var made: Int?
+    /// How it was read the first times, and what is chosen on the way to learning it (Learning.swift).
+    var way: Way?
     /// Where the page asks for swing was read; nothing in pieces from before the app did so.
     var readsSwing: Bool?
 
@@ -40,10 +43,11 @@ struct Work: Codable, Equatable, Identifiable {
         Set(sheet.bars[bars].flatMap { bar in bar.voices.flatMap { voice in voice.events.flatMap { $0.pitches.map { $0.isAcross ? 1 - voice.staff : voice.staff } } } })
     }
 
+    /// Bars that are counted from the first one of an exercise; those of a piece are named by its sheet.
     static func name(_ bars: Range<Int>) -> String { bars.count == 1 ? "bar \(bars.lowerBound + 1)" : "bars \(bars.lowerBound + 1) to \(bars.upperBound)" }
     func name(_ excerpt: Excerpt) -> String {
         if let name = excerpt.name { return "\(title), \(name)" }
-        return (excerpt.bars == 0..<sheet.bars.count ? title : "\(title), \(Self.name(excerpt.bars))") + (excerpt.apart.map { ", both hands \($0 == 1 ? "one octave" : "two octaves") apart" } ?? "")
+        return (excerpt.bars == 0..<sheet.bars.count ? title : "\(title), \(sheet.name(excerpt.bars))") + (excerpt.apart.map { ", both hands \($0 == 1 ? "one octave" : "two octaves") apart" } ?? "")
     }
 
     /// Another version of the same sheet. What was practised moves along with its bars: a bar that stayed as it is finds its place again, and
@@ -99,7 +103,7 @@ final class Pieces {
 
     /// Ready scores in the app's private files: each with its title, unpacked when it is opened.
     struct Shelf: Identifiable {
-        struct Entry: Decodable, Identifiable { let id: String, title: String, composer: String, offset: Int, length: Int }
+        struct Entry: Decodable, Identifiable { let id: String, title: String, composer: String, offset: Int, length: Int, source: String? }
         /// The file's name.
         let id: String
         let title: String, entries: [Entry]
@@ -118,6 +122,8 @@ final class Pieces {
         var composers: [String] { entries.reduce(into: []) { if $0.last != $1.composer, !$0.contains($1.composer) { $0.append($1.composer) } } }
     }
     @ObservationIgnored private(set) lazy var shelves = [Shelf("Own", "My scores"), Shelf("Studies", "Studies")].compactMap { $0 }
+    /// The scores of the pieces on the page Repertoire, by their number there.
+    @ObservationIgnored private(set) lazy var scores = Shelf("Repertoire", "Repertoire")
 
     init(_ folder: URL = .applicationSupportDirectory.appending(path: "pieces")) {
         self.folder = folder
@@ -160,7 +166,7 @@ final class Pieces {
     func delete(_ id: String) {
         all.removeAll { $0.id == id }
         queue.async { [folder] in
-            for name in [id + ".json", id + ".jpg"] { try? FileManager.default.removeItem(at: folder.appending(path: name)) }
+            for name in [id + ".json", id + ".jpg", id + ".musicxml", id + ".fingers"] { try? FileManager.default.removeItem(at: folder.appending(path: name)) }
         }
     }
 
@@ -178,15 +184,34 @@ final class Pieces {
         }
     }
 
+    /// What is kept beside a piece: the file that it was read from ("musicxml"), the user's own fingerings ("fingers").
+    func kept(_ id: String, _ kind: String) -> Data? {
+        flush()
+        return try? Data(contentsOf: folder.appending(path: id + "." + kind))
+    }
+    func keep(_ data: Data, _ kind: String, of id: String) {
+        queue.async { [folder] in
+            do {
+                try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+                try data.write(to: folder.appending(path: id + "." + kind), options: .atomic)
+            } catch { log.error("\(kind, privacy: .public) not written: \(error, privacy: .public)") }
+        }
+    }
+
+    /// The file of a ready score.
+    func file(_ entry: Shelf.Entry, of shelf: Shelf) throws -> Data { try shelf.text(entry) }
+
     /// A ready score as a piece; the same one again if it was opened before.
     func open(_ entry: Shelf.Entry, of shelf: Shelf) throws -> Work {
         let id = shelf.id.lowercased() + "-" + entry.id
         if let piece = self[id] { return piece }
-        var sheet = try Sheet(file: shelf.text(entry))
+        let text = try file(entry, of: shelf)
+        var sheet = try Sheet(file: text)
         (sheet.title, sheet.composer) = (entry.title, entry.composer)
         var piece = Work(id: id, sheet: sheet, source: .own)
         piece.readsSwing = true
         save(piece)
+        keep(text, "musicxml", of: id)
         return piece
     }
 
@@ -258,15 +283,27 @@ final class Pieces {
         return excerpt
     }
 
-    /// How each bar went; the last eight times are kept.
+    /// The tempo of each bar, from the first one on, when a piece was last played freely.
+    @ObservationIgnored var freely: (id: String, first: Int, tempos: [Double?])?
+
+    /// How each bar went; the last forty times are kept.
     func played(_ id: String, _ plays: [Int: Work.Play]) {
         guard var piece = self[id], !plays.isEmpty else { return }
-        for (bar, play) in plays { piece.plays[bar] = ((piece.plays[bar] ?? []) + [play]).suffix(8) }
+        let day = Date.days(since: 2026)
+        for (bar, play) in plays { piece.plays[bar] = ((piece.plays[bar] ?? []) + [Work.Play(share: play.share, isSlow: play.isSlow, day: day)]).suffix(40) }
         save(piece)
     }
 }
 
 extension Sheet {
+    /// A short bar at the beginning is an upbeat and has no number: as in print, the first full bar is bar 1.
+    var hasUpbeat: Bool { bars.count > 1 && ticks(of: 0) < time(at: 0).ticks }
+    func number(_ bar: Int) -> Int { bar + (hasUpbeat ? 0 : 1) }
+    func name(_ bars: Range<Int>) -> String {
+        let last = number(bars.upperBound - 1), first = min(last, max(1, number(bars.lowerBound)))
+        return last == 0 ? "upbeat" : first == last ? "bar \(first)" : "bars \(first) to \(last)"
+    }
+
     /// The theme alone, in both hands, so many octaves apart: the upper line of the right hand, of the left one in a bar where the right one rests.
     func doubled(_ octaves: Int) -> Sheet {
         var out = self

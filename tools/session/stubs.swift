@@ -42,4 +42,4 @@ struct Drawing { init(_ line: Piece.Line, of piece: Piece, secret: Set<Int> = []
     func stopClicks() {}
 }
 
-extension Color { static let paper = Color.white, card = Color.white }
+extension Color { static let paper = Color.white, card = Color.white }; extension ShapeStyle where Self == Color { static var reading: Color { .black } }
