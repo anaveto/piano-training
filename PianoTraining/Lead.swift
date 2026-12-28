@@ -451,8 +451,8 @@ struct LeadExercise {
         guard var sheet = try? plain.transposed(to: sharps) else { return nil }
         let isFree = way.group == .yours, line = Self.line(sheet, whole), changes = isFree ? Self.symbols(own, whole) : Self.changes(own, whole)
         var symbols: [(Int, String, String)] = []
-        // Only a free left hand can wait for the first chord.
-        guard !changes.isEmpty, isFree || changes[0].from == 0 else { return nil }
+        // A free left hand and chords without the tune can wait for the first chord.
+        guard !changes.isEmpty, isFree || way.group == .accompany || changes[0].from == 0 else { return nil }
         let numerals = changes.map { Numeral(letter: $0.chord.letter, semitones: $0.chord.semitones, type: $0.chord.type) }, key = key
         func name(_ change: Tune.Change) -> String {
             let chord = Numeral(letter: change.letter, semitones: change.semitones, type: change.type)
@@ -480,9 +480,16 @@ struct LeadExercise {
         let lowest = changes.map { change in line.filter { $0.start < change.to && $0.end > change.from }.map(\.key).min() ?? 72 }
         var chords: Set<[Int]> = [], unders: [Under] = []
         func add(_ hands: [[[Sheet.Pitch]]], to sheet: inout Sheet) {
-            for bar in sheet.bars.indices where !isFree {
+            for bar in sheet.bars.indices {
                 if way.group == .accompany { sheet.bars[bar].voices = [Sheet.Voice(staff: 0)] }
                 sheet.bars[bar].voices.append(Sheet.Voice(staff: 1))
+            }
+            // What comes before the first chord is a rest.
+            var at = 0
+            while at < changes[0].from {
+                let length = Sheet.Length.filling(min(changes[0].from, (at / whole + 1) * whole) - at)
+                for staff in 0...1 where staff == 1 || way.group == .accompany { sheet.bars[at / whole].voices[staff].events.append(Sheet.Event(length: length)) }
+                at += Int(length.plain)
             }
             for (change, own) in zip(changes, hands) {
                 for staff in 0...1 where staff == 1 || way.group == .accompany {
@@ -512,14 +519,6 @@ struct LeadExercise {
                 unders.append(Under(from: changes[index].from, to: changes[index].to, bass: bass[index].key % 12, others: Set(telling.map { ($0.key % 12 + 12) % 12 }),
                                     top: line.filter { $0.start < changes[index].to && $0.end > changes[index].from }.map(\.key).max() ?? 128))
                 return own.count > 1 || own.count == other.count ? own : other
-            }
-            for bar in sheet.bars.indices { sheet.bars[bar].voices.append(Sheet.Voice(staff: 1)) }
-            // What comes before the first chord is a rest.
-            var at = 0
-            while at < changes[0].from {
-                let length = Sheet.Length.filling(min(changes[0].from, (at / whole + 1) * whole) - at)
-                sheet.bars[at / whole].voices[1].events.append(Sheet.Event(length: length))
-                at += Int(length.plain)
             }
             add(hands.map { [[], $0] }, to: &sheet)
         } else if way == .left, let accompaniment, accompaniment.ticks == whole {

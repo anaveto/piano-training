@@ -152,7 +152,7 @@ enum Together {
             let others = new.filter { $0.id != own.id && (places(of: $0.progression)[place] ?? []).contains((tonic($0.key) - tune + 12) % 12) }.map(\.id)
             return Turn(id: own.id, sequence: Sequence(progression: own.progression, key: key, way: way), others: others, place: place, sharps: sharps, shift: shift, isLast: place.extract == nil || song(place) == nil)
         }
-        let had = recent + all.compactMap { leads.sung($0.id).flatMap { named[$0.place] } }
+        let had = Set(all.compactMap { leads.sung($0.id).flatMap { named[$0.place]?.tune } })
         var begun: [(own: Sequence, state: Course.Sung, place: LeadBook.Place)] = []
         for own in all {
             guard let state = leads.sung(own.id) else { new.append(own); continue }
@@ -177,8 +177,8 @@ enum Together {
                 }
                 // The best ones; among as good ones the key in which there are more.
                 guard let (name, places) = groups.min(by: { ($0.key[0], -$0.value.count, $0.key[1], $0.key[2]) < ($1.key[0], -$1.value.count, $1.key[1], $1.key[2]) }) else { continue }
-                let sorted = places.sorted { ($0.tune, $0.extract!) < ($1.tune, $1.extract!) }
-                if let place = book.pick(sorted, near: leads.tuneLevel, not: had, sharps: name[2], leads.settings.chordSource), let next = made(own, place, name[1], name[2]) { return next }
+                let sorted = places.sorted { ($0.tune, $0.extract!) < ($1.tune, $1.extract!) }, fresh = sorted.filter { !had.contains($0.tune) }
+                if let place = book.pick(fresh.isEmpty ? sorted : fresh, near: leads.tuneLevel, not: recent, sharps: name[2], leads.settings.chordSource), let next = made(own, place, name[1], name[2]) { return next }
             }
         }
         return nil

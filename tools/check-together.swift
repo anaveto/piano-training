@@ -190,7 +190,7 @@ func expect(_ name: String, _ ok: Bool) { print(ok ? "ok  " : "BAD ", name); if 
     var courses: [Subject: Course] = [:]
     for subject in [Subject.chords, .harmony, .leads] { courses[subject] = course(subject) }
     let (reads, own) = (courses[.harmony]!, courses[.leads]!)
-    var firm: [String: (day: Int, name: String, own: Progression)] = [:], sung: [String: Int] = [:], whole: [String: Int] = [:], tried = 0, tunes = 0, spent = 0.0, most = 0.0, older = 0, loose = 0, elsewhere = 0, firsts: [String] = [], recent: [LeadBook.Place] = []
+    var firm: [String: (day: Int, name: String, own: Progression)] = [:], sung: [String: Int] = [:], whole: [String: Int] = [:], tried = 0, tunes = 0, spent = 0.0, most = 0.0, older = 0, loose = 0, elsewhere = 0, firsts: [String] = [], again = 0, had: Set<Int> = [], recent: [LeadBook.Place] = []
     for number in 1...days {
         let begin = clock, practice = Practice(courses, statistics, settings)
         practice.now = { clock }; practice.start()
@@ -209,6 +209,7 @@ func expect(_ name: String, _ ok: Bool) { print(ok ? "ok  " : "BAD ", name); if 
                         tunes += 1; recent = (recent + [turn.place]).suffix(60)
                         let list = Together.sequences(reads)
                         if own.sung(turn.id) == nil {
+                            if !had.insert(turn.place.tune).inserted { again += 1 }
                             if firsts.count < 40 { firsts.append("\(turn.sequence.name(numbers: false)): \(book.tunes[turn.place.tune].title)") }
                             if Together.tonic(turn.sequence.key) != Together.tonic(list.first { $0.id == turn.id }!.key) { elsewhere += 1 }
                             // A newer one without a tune, that has tunes with firm chords in its own key.
@@ -235,7 +236,7 @@ func expect(_ name: String, _ ok: Bool) { print(ok ? "ok  " : "BAD ", name); if 
     }
     let with = firm.filter { id, state in Together.places(of: state.own).contains { $0.key.extract != nil } }, without = Set(firm.filter { with[$0.key] == nil }.map(\.value.own.title)).sorted()
     let waits = with.compactMap { id, state in sung[id].map { $0 - state.day } }.sorted(), open = with.filter { sung[$0.key] == nil }.map { (name: $0.value.name, days: days - $0.value.day) }.sorted { $0.days > $1.days }
-    print("   first ones: \(firsts.joined(separator: " | "))")
+    print("   first ones: \(firsts.joined(separator: " | ")); \(had.count) tunes, \(again) times one that another progression had")
     print("   \(firm.count) progressions became firm in a key in \(days) days, the first on day \(firm.values.map(\.day).min() ?? -1); \(sung.count) had eight bars of a tune, \(whole.count) all of what there is; \(tunes) of \(tried) exercises were for them, \(elsewhere) in another key; without a tune in the app: \(without)")
     print("   the look for a tune: \((10 * spent / Double(max(1, tried))).rounded() / 10) ms of the processor in the middle, \(most.rounded()) at the most")
     expect("each has a tune within days: \(waits.last ?? -1) at the most, \(waits.isEmpty ? -1 : waits[waits.count / 2]) in the middle; still to come \(open.prefix(5))", !waits.isEmpty && waits.last! <= 5 && open.allSatisfy { $0.days <= 5 })
