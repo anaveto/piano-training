@@ -174,7 +174,7 @@ The questions come in the order in which music needs them most often. The first 
 Exercises for the hands, in every key. [How it judges](how-it-judges.md#scales-and-exercises) is stricter than elsewhere.
 
 - **What is played:** scales, modes, pentatonics, arpeggios, seventh and ninth chords.
-- **In which form:** five fingers in one place, runs, chords, broken chords, octaves, thirds, fourths, sixths, trills, turns, one key with changing fingers, tremolo, locked hands. Chords also without their middle note, broken against the direction, or in two parts one after the other.
+- **In which form:** five fingers in one place, runs, chords, broken chords, octaves, octaves with held notes inside, thirds, fourths, sixths, trills, turns, one key with changing fingers, tremolo, locked hands. Chords also without their middle note, broken against the direction, or in two parts one after the other.
 - **Fingers:** the first 30 patterns of Hanon and patterns of one's own; the thumb passing under each finger; trills with each pair of fingers; one finger that holds its key while the others play.
 - **Voices and pedal:** the highest or the lowest note of each chord louder than the rest; the right pedal over chord changes, judged by when it comes up.
 - **Left hand:** patterns over chord changes, from Alberti bass to stride and walking bass.
