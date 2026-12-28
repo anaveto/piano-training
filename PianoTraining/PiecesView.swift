@@ -23,7 +23,7 @@ struct PiecesView: View {
     private struct Pages: Identifiable { let name: String, document: PDFDocument; var id: String { name } }
     @State private var pages: Pages?
     @State private var problem: String?
-    @State private var leaving: Work?
+    @State private var leaving: String?
     /// A picture of which all bars are wanted, or only some; and the exercise that was made of these.
     @State private var page: FewBars.Source?
     @State private var made: String?
@@ -59,7 +59,11 @@ struct PiecesView: View {
                                 if !piece.weak.isEmpty { Text("\(piece.weak.reduce(0) { $0 + $1.count }) weak").foregroundStyle(.fairText) }
                             }
                         }
-                        .swipeActions { Button("Delete", role: .destructive) { leaving = piece }.tint(.badText) }
+                        .deletes(piece.title, "Its passages and their progress go with it.", id: piece.id, leaving: $leaving) {
+                            pieces.delete(piece.id)
+                            course.forget(passages: [piece.id + "/"])
+                            course.adopt(settings)
+                        }
                     }
                 }
             }
@@ -82,15 +86,6 @@ struct PiecesView: View {
             }
         }
         .alert("Not opened", isPresented: Binding { problem != nil } set: { if !$0 { problem = nil } }) {} message: { Text(problem ?? "") }
-        .confirmationDialog("Delete “\(leaving?.title ?? "")”?", isPresented: Binding { leaving != nil } set: { if !$0 { leaving = nil } }, titleVisibility: .visible) {
-            Button("Delete", role: .destructive) {
-                if let leaving {
-                    pieces.delete(leaving.id)
-                    course.forget(passages: [leaving.id + "/"])
-                }
-                course.adopt(settings)
-            }
-        } message: { Text("Its passages and their progress go with it.") }
         .onChange(of: photo) {
             guard let photo else { return }
             Task {
