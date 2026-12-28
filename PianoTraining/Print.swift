@@ -302,12 +302,37 @@ struct Printable {
             return parts[0] + parts.dropFirst().enumerated().map { (numbers.contains($0.offset) ? "<sb/>" : "") + "<measure " + $0.element }.joined()
         }
         for part in root.all("part") {
-            for (bar, measure) in part.all("measure").enumerated() {
+            let bars = part.all("measure")
+            for (bar, measure) in bars.enumerated() {
                 measure.children.removeAll { $0.name == "print" }
-                if bar > 0, begins.contains(bar) { measure.children.insert(Node("print", ["new-system": "yes"]), at: 0) }
+                if bar > 0, begins.contains(bar) {
+                    Self.moveStars(from: measure, to: bars[bar - 1])
+                    measure.children.insert(Node("print", ["new-system": "yes"]), at: 0)
+                }
             }
         }
         return root.xml
+    }
+
+    /// The star of a pedal that goes up with the first note of a line stands at the end of the line before (Sheet.Sign.parted).
+    private static func moveStars(from bar: Node, to before: Node) {
+        func step(_ e: Node) -> Double {
+            guard ["note", "backup", "forward"].contains(e.name), e.first("chord") == nil, e.first("grace") == nil else { return 0 }
+            return (Double(e.text("duration") ?? "") ?? 0) * (e.name == "backup" ? -1 : 1)
+        }
+        var now = 0.0, stars: [Node] = []
+        bar.children = bar.children.filter { e in
+            now += step(e)
+            guard now == 0, e.name == "direction", e.number("offset") ?? 0 == 0, let pedal = e.first("direction-type/pedal"), let type = pedal.attributes["type"], ["stop", "change"].contains(type) else { return true }
+            let star = e.copy()
+            star.first("direction-type/pedal")!.attributes["type"] = "stop"
+            stars.append(star)
+            pedal.attributes["type"] = "start"
+            return type == "change"
+        }
+        guard !stars.isEmpty else { return }
+        let ends = before.children.reduce(into: [0.0]) { $0.append($0.last! + step($1)) }, rest = Int(ends.max()! - ends.last!)
+        before.children += (rest > 0 ? [Node("forward", [:], [Node("duration", text: "\(rest)")])] : []) + stars
     }
 
     // MARK: MEI
