@@ -3844,7 +3844,7 @@ final class UITests: XCTestCase {
         // On its side: a finger that comes down close to the upper edge and goes sideways chooses in its line, and the page stays.
         XCUIDevice.shared.orientation = .landscapeLeft
         sleep(3)
-        let high = page.frame.minY + 35
+        let high = page.frame.minY + 25
         func isThere(_ number: Int) -> Bool { bar(number).exists && bar(number).frame.minY < high - 8 && bar(number).frame.maxY > high + 8 }
         func pair() -> Int? { page.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Bar '")).allElementsBoundByIndex.compactMap { Int($0.label.dropFirst(4)) }.sorted().first { isThere($0) && isThere($0 + 1) } }
         var own = pair()
@@ -3880,6 +3880,21 @@ final class UITests: XCTestCase {
             shot("on its side, \(what)")
         }
         try along("along a line to its end", line(near: page.frame.midY), to: 0.5)
+        // The left hand's staff of the lower line, a little above the edge that scrolls.
+        let staff = 0.78, edgeAbove = min(70, page.frame.height / 10)
+        func low() -> [(key: Int, value: CGRect)] { line(near: page.frame.maxY - 100) }
+        func room() -> Double { low().first.map { page.frame.maxY - $0.value.minY - staff * $0.value.height } ?? 0 }
+        for _ in 0..<10 {
+            let way = edgeAbove + 13 - room()
+            guard abs(way) > 9 else { break }
+            let from = origin.withOffset(CGVector(dx: page.frame.midX, dy: page.frame.midY))
+            // The page follows after the first ten points.
+            from.press(forDuration: 0.01, thenDragTo: from.withOffset(CGVector(dx: 0, dy: -way - (way > 0 ? 10 : -10))), withVelocity: .slow, thenHoldForDuration: 0.3)
+            sleep(1)
+        }
+        print("CHOICE the left hand stands \(room()) above the edge, which scrolls from \(edgeAbove)")
+        XCTAssertEqual(room(), edgeAbove + 13, accuracy: 9, "the lower line stands near the edge")
+        try along("to the left hand of the lower line", low(), to: staff)
         XCUIDevice.shared.orientation = .portrait
     }
 
