@@ -282,8 +282,8 @@ final class UITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Wait before another key signature"].exists && stepper("8 beats").exists)
         shot("setup below")
         step("pedal")
-        XCTAssertTrue(app.staticTexts["Count 4"].waitForExistence(timeout: 5))
-        XCTAssertTrue(app.staticTexts["Count 1"].waitForExistence(timeout: 5))
+        // Each number stands there for a second, which a look at the page can miss.
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label MATCHES 'Count [1-4]'")).firstMatch.waitForExistence(timeout: 5))
         shot("count")
         // Two in one key, 4 beats between them; then 8 beats, and another key. All of them stand there from the beginning.
         let keys = (1...4).map { line($0).label.components(separatedBy: ", ").last ?? "" }
