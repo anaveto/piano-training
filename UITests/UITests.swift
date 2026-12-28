@@ -4020,6 +4020,7 @@ final class UITests: XCTestCase {
         XCTAssertTrue(line(1).waitForExistence(timeout: 30))
         sleep(2)
         shot("read, upright")
+        XCTAssertGreaterThan(app.buttons["Confirm"].frame.width, 60, "the bar has room for the whole word")
         let state = app.staticTexts["State"], undo = app.buttons["Undo"]
         XCTAssertTrue(app.descendants(matching: .any)["Picture"].firstMatch.exists, "the scan stands beside the reading")
         for way in ["upright", "across"] {
