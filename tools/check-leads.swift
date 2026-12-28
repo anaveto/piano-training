@@ -105,7 +105,7 @@ for way in LeadWay.allCases { let own = (moves[way] ?? [0]).sorted(); print("\(w
 
 /// `secret`: the notes of the chords are hidden, and are played an octave lower.
 @MainActor func playedExactly(_ piece: Piece, _ settings: Settings, secret: Set<Int> = []) -> (Double, Int) {
-    var tapping = Passage.Tapping(share: 100, pulse: 480)
+    var tapping = Passage.Tapping(share: 100)
     (tapping.secret, tapping.isAnywhere) = (secret, !secret.isEmpty)
     let passage = Passage(piece, settings, tempo: 80, extract: ("check", "", 0), tapping: tapping)
     passage.schedule(start: 100, tick: passage.pace)

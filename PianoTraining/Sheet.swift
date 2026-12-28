@@ -68,7 +68,11 @@ struct Sheet: Codable, Equatable {
         var beats = 4, unit = 4
         /// How the beams group its beats: 2, 2 and 3 of 7/8.
         var groups: [Int]?
+        /// How it is counted, where the page says so or the whole piece shows it.
+        var counted: Metre?
         var ticks: Int { beats * 1920 / unit }
+        /// 4/4 that is counted in halves shows it.
+        var sign: [String: String] { counted.map { $0 == Metre(beats, unit).halved && $0 != Metre(beats, unit) } == true ? ["symbol": "cut"] : [:] }
     }
     /// Dynamics by their name, a hairpin ("crescendo", "diminuendo", "stop" with its number) or the pedal ("pedal start", "pedal stop", "pedal change"); with a text
     /// "words", "tempo", "metronome", "rehearsal", "harmony", "jump" and "movement", the name of a part of the work; "segno" and "coda" (SheetSigns.swift).
@@ -116,6 +120,30 @@ struct Sheet: Codable, Equatable {
 
     func sharps(at bar: Int) -> Int { bars[...bar].last { $0.sharps != nil }?.sharps ?? 0 }
     func time(at bar: Int) -> Time { bars[...bar].last { $0.time != nil }?.time ?? Time() }
+    /// How each bar is counted: as the page says, else as the notes of all bars in this metre lie.
+    var metres: [Metre] {
+        var times: [Time] = [], notes: [[Range<Int>]] = [], own: [Int] = []
+        for (number, bar) in bars.enumerated() {
+            if let time = bar.time ?? (number == 0 ? Time() : nil), time != own.last.map({ times[$0] }) {
+                if let old = times.firstIndex(of: time) { own.append(old) } else {
+                    own.append(times.count)
+                    times.append(time)
+                    notes.append([])
+                }
+            } else { own.append(own.last!) }
+            // An upbeat is the end of a bar; others that are not whole say nothing.
+            let whole = times[own[number]].ticks, ticks = ticks(of: number), into = whole - ticks
+            guard into == 0 || number == 0 && into > 0 else { continue }
+            for voice in bar.voices {
+                let starts = Self.starts(voice.events, bar: ticks)
+                for (index, event) in voice.events.enumerated() where !event.isGrace && starts[index] < starts[index + 1] && (!event.pitches.isEmpty || starts[index + 1] - starts[index] < whole) {
+                    notes[own[number]] += Array(repeating: into + starts[index]..<into + starts[index + 1], count: max(1, event.pitches.count))
+                }
+            }
+        }
+        let all = zip(times, notes).map { time, notes in time.counted ?? time.groups.map { Metre($0, time.unit) } ?? Metre(time.beats, time.unit, notes: notes) }
+        return own.map { all[$0] }
+    }
     func ticks(of bar: Int) -> Int { bars[bar].ticks ?? time(at: bar).ticks }
     /// The tick at which each bar begins, and the end of the last one.
     var begins: [Int] { bars.indices.reduce(into: [0]) { $0.append($0.last! + ticks(of: $1)) } }
@@ -230,6 +258,9 @@ struct Sheet: Codable, Equatable {
         out.bars = Array(bars[range])
         out.bars[0].sharps = sharps(at: range.lowerBound)
         out.bars[0].time = time(at: range.lowerBound)
+        for (bar, metre) in zip(out.bars.indices, metres[range]) {
+            if let time = out.bars[bar].time, time.groups == nil, metre != Metre(time.beats, time.unit) { out.bars[bar].time!.counted = metre }
+        }
         out.bars[0].swing = swing(at: range.lowerBound)
         for staff in 0...1 where !out.bars[0].clefs.contains(where: { $0.staff == staff && $0.tick == 0 }) { out.bars[0].clefs.insert(clef(staff, at: range.lowerBound), at: 0) }
         // A slur over the edge begins or ends with the passage.
@@ -339,8 +370,11 @@ extension Sheet {
                         }
                         if let beats = e.text("time/beats"), let unit = e.number("time/beat-type") {
                             // "0/4" is no metre: each bar is as long as what stands in it.
-                            let sum = beats.split(separator: "+").compactMap { Int($0.trimmingCharacters(in: .whitespaces)) }.filter { $0 < 1000 }.reduce(0, +)
-                            if (1...1000).contains(sum), [1, 2, 4, 8, 16, 32, 64].contains(unit) { time = Time(beats: sum, unit: unit) } else { left["metres", default: 0] += 1 }
+                            let groups = beats.split(separator: "+").compactMap { Int($0.trimmingCharacters(in: .whitespaces)) }.filter { $0 < 1000 }, sum = groups.reduce(0, +)
+                            if (1...1000).contains(sum), [1, 2, 4, 8, 16, 32, 64].contains(unit) {
+                                time = Time(beats: sum, unit: unit, groups: groups.count > 1 && groups.allSatisfy((2...4).contains) ? groups : nil)
+                                if e.first("time")?.attributes["symbol"] == "cut", Metre(sum, unit).halved != Metre(sum, unit) { time.counted = Metre(sum, unit).halved }
+                            } else { left["metres", default: 0] += 1 }
                             if number == 0, index == 0 || time != self.time(at: index) { bars[index].time = time }
                         }
                         for clef in e.all("clef") {
@@ -355,6 +389,12 @@ extension Sheet {
                     case "forward": now += ticks(e)
                     case "direction", "sound":
                         if !marked, let own = (e.name == "sound" ? e : e.first("sound"))?.attributes["tempo"].flatMap(Double.init), (10..<1000).contains(own) { (tempo, marked) = (Int(own.rounded()), true) }
+                        // A tempo mark names the beat; a quarter note does not, as programs write it by themselves.
+                        if number == 0, let own = bars[index].time, let mark = e.first("direction-type/metronome"), mark.first("per-minute") != nil, mark.first("beat-unit-dot") == nil {
+                            let metre = Metre(own.beats, own.unit), unit = mark.text("beat-unit")
+                            if unit == "half", metre.halved != metre { bars[index].time!.counted = metre.halved }
+                            if unit == "eighth", own.unit == 8, own.beats % 3 == 0, own.beats > 3 { bars[index].time!.counted = Metre([own.beats], 8) }
+                        }
                         let at = max(0, Int(now.rounded())), new = Sign.read(e, staff: staff(e), tick: at)
                         if !new.isEmpty { bars[index].signs = (bars[index].signs ?? []) + new }
                         for line in e.all("direction-type/octave-shift") {
@@ -468,8 +508,8 @@ extension Sheet {
         }
         for own in Music.swings(root) { if let bar = begins.dropLast().firstIndex(of: own.tick) { bars[bar].swing = own.unit } }
         isMinor = mode == "minor" || mode != "major" && looksMinor
-        let (title, length) = (title, bars.count)
-        if !left.isEmpty { log.notice("not taken from the score \(title, privacy: .public), \(length) bars: \(left.sorted { $0.key < $1.key }.map { "\($0.value) \($0.key)" }.joined(separator: ", "), privacy: .public)") }
+        let of = "\(title), \(bars.count) bars"
+        if !left.isEmpty { log.notice("not taken from the score \(of, privacy: .public): \(left.sorted { $0.key < $1.key }.map { "\($0.value) \($0.key)" }.joined(separator: ", "), privacy: .public)") }
     }
 
     /// On its staff, which `isAcross` holds until the voice's own staff is known.

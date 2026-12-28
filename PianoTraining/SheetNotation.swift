@@ -105,6 +105,7 @@ extension Sheet {
             }
         })
         piece.extras = extras
+        piece.counted = zip(begins, metres).map { ($0, $1) }
         return Engraving(piece: piece, spots: spots, lines: lines)
     }
 
@@ -148,6 +149,7 @@ extension Sheet {
     private func music(_ range: Range<Int>, ties: [Engraving.Spot: Engraving.Spot], slurs all: [Slur]? = nil, empty: Bool = false, isFile: Bool = false) throws -> (Music, [Engraving.Spot]) {
         let part = Node("part", ["id": "P1"]), root = Node("score-partwise", ["version": "4.0"], [Node("part-list", [:], [Node("score-part", ["id": "P1"], [Node("part-name")])]), part])
         var spots: [Engraving.Spot] = [], octaves: [Int] = [], begun = 0, open: Set<Int> = []
+        let metres = metres
         // The slurs of each event by numbers that no other one has nearby; hairpins that the line before left open go on from its first note.
         var curves: [Place: (stops: [Int], starts: [Int])] = [:], hairpins: [Int: String] = [:]
         for (index, own) in slurs(in: range, of: all).enumerated() {
@@ -177,11 +179,11 @@ extension Sheet {
                 let time = time(at: number), isNew = number == 0 || bar.time != nil && bar.time != self.time(at: number - 1)
                 measure.children.append(Node("attributes", [:], [
                     Node("divisions", text: "480"), Node("key", [:], [Node("fifths", text: "\(sharps)")] + (isFile ? [Node("mode", text: isMinor ? "minor" : "major")] : [])),
-                    Node("time", isNew ? [:] : ["print-object": "no"], [Node("beats", text: "\(time.beats)"), Node("beat-type", text: "\(time.unit)")]), Node("staves", text: "2"),
+                    Node("time", (isNew ? [:] : ["print-object": "no"]).merging(time.sign) { a, _ in a }, [Node("beats", text: "\(time.beats)"), Node("beat-type", text: "\(time.unit)")]), Node("staves", text: "2"),
                     text(clef(0, at: number)), text(clef(1, at: number))]))
             } else {
                 let new = bar.clefs.filter { $0.tick == 0 && $0 != lastClef($0.staff, before: number) }
-                let time = bar.time.map { $0 == self.time(at: number - 1) ? [] : [Node("time", [:], [Node("beats", text: "\($0.beats)"), Node("beat-type", text: "\($0.unit)")])] } ?? []
+                let time = bar.time.map { $0 == self.time(at: number - 1) ? [] : [Node("time", $0.sign, [Node("beats", text: "\($0.beats)"), Node("beat-type", text: "\($0.unit)")])] } ?? []
                 let key = isFile && bar.sharps.map { $0 != self.sharps(at: number - 1) } ?? false ? [Node("key", [:], [Node("fifths", text: "\(bar.sharps!)")])] : []
                 if !new.isEmpty || !time.isEmpty || !key.isEmpty { measure.children.append(Node("attributes", [:], key + time + new.map(text))) }
             }
@@ -286,7 +288,7 @@ extension Sheet {
                 go(to: tick)
             }
             for (v, voice) in bar.voices.enumerated() {
-                let starts = Self.starts(voice.events, bar: whole), tuplets = Tuplets(voice.events), beams = beams(voice.events, starts, number, tuplets), pairs = Self.pairs(voice.events)
+                let starts = Self.starts(voice.events, bar: whole), tuplets = Tuplets(voice.events), beams = beams(voice.events, starts, number, tuplets, metres[number]), pairs = Self.pairs(voice.events)
                 if voice.events.allSatisfy({ $0.gap != nil }) { continue }
                 if !empty, voice.events.allSatisfy(\.pitches.isEmpty), bar.voices.contains(where: { $0.staff == voice.staff && $0 != voice && $0.events.contains { !$0.pitches.isEmpty } && $0.events[0].gap == nil }) { continue }
                 let name = "\(voice.staff * 4 + bar.voices[..<v].filter { $0.staff == voice.staff }.count + 1)"
@@ -459,12 +461,13 @@ extension Sheet {
 
     /// After a file of the app itself was read: a beam that stands as usual is not kept as one that was asked for.
     mutating func usualBeams() {
+        let metres = metres
         for bar in bars.indices {
             for voice in bars[bar].voices.indices {
                 var plain = bars[bar].voices[voice].events
                 let asked = plain.map(\.beam)
                 for event in plain.indices { plain[event].beam = nil }
-                let usual = beams(plain, Self.starts(plain, bar: ticks(of: bar)), bar, Tuplets(plain))
+                let usual = beams(plain, Self.starts(plain, bar: ticks(of: bar)), bar, Tuplets(plain), metres[bar])
                 let pairs = Self.pairs(plain)
                 for event in plain.indices { if let own = asked[event], pairs[event] == nil, !plain[event].pitches.isEmpty, plain[event].length.type >= 8, own != ["continue", "end"].contains(usual[event].first) { plain[event].beam = own } }
                 bars[bar].voices[voice].events = plain
@@ -473,13 +476,13 @@ extension Sheet {
     }
 
     /// The beams of each event, from the outer one: within a beat, eighths in two beats of 4/4, three in 6/8.
-    private func beams(_ events: [Event], _ starts: [Int], _ bar: Int, _ tuplets: Tuplets) -> [[String]] {
+    private func beams(_ events: [Event], _ starts: [Int], _ bar: Int, _ tuplets: Tuplets, _ metre: Metre) -> [[String]] {
         var out = [[String]](repeating: [], count: events.count), group: [Int] = []
         let time = time(at: bar), isCompound = time.unit >= 8 && time.beats % 3 == 0, beat = isCompound ? 3 * 1920 / time.unit : max(480, 1920 / time.unit)
         // An upbeat ends with the bar.
         let shift = max(0, time.ticks - ticks(of: bar)) % beat
-        // The groups of an uneven metre.
-        let edges = (time.unit >= 8 && shift == 0 ? time.groups ?? [] : []).reduce(into: [0]) { $0.append($0.last! + $1 * 1920 / time.unit) }
+        // The groups of an uneven metre, as the page says or as its notes show.
+        let edges = (time.unit >= 8 && shift == 0 ? time.groups ?? (Set(metre.groups).count > 1 ? metre.groups : []) : []).reduce(into: [0]) { $0.append($0.last! + $1 * 1920 / time.unit) }
         /// Notes of one group of five over two beats stay together, too.
         func isApart(_ a: Int, _ b: Int, _ wide: Int) -> Bool {
             let one = tuplets.all.firstIndex { $0.contains(a) }, other = tuplets.all.firstIndex { $0.contains(b) }

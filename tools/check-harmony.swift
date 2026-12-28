@@ -101,7 +101,7 @@ if part == 0 {
 
 /// `more`: a further key with the first note from this tick on.
 @MainActor func playedExactly(_ piece: Piece, _ settings: Settings, tensions: [(tick: Int, keys: Set<Int>)] = [], more: (tick: Int, key: Int)? = nil) -> Double {
-    var tapping = Passage.Tapping(share: 100, pulse: 480)
+    var tapping = Passage.Tapping(share: 100)
     tapping.tensions = tensions
     let passage = Passage(piece, settings, tempo: 80, extract: ("check", "", 0), tapping: tapping)
     passage.schedule(start: 100, tick: passage.pace)

@@ -561,6 +561,27 @@ func page(_ folder: String) {
     done(beside, "notes beside the piece")
     let asked = { (sheet: Sheet) in try! sheet.engraved(engraver, flows: true, empty: true).piece.notes.count { $0.key > 0 && $0.touch != .grace } }
     check(asked(own) - asked(beside) == 6, "six notes are not asked for: \(asked(own) - asked(beside))")
+    // Bars of an uneven metre that lack an eighth: they add up again, and their beams go by the groups that the other bars show.
+    for (beats, unit, groups) in [(7, 8, [2, 2, 3]), (7, 8, [3, 2, 2]), (5, 8, [2, 3]), (5, 4, [])] as [(Int, Int, [Int])] {
+        var odd = Sheet()
+        let long = groups.map { Sheet.Event(pitches: [Sheet.Pitch(step: 28, alter: 0)], length: Sheet.Length(type: 4, dots: $0 == 3 ? 1 : 0)) }
+        func short(_ count: Int) -> [Sheet.Event] { (0..<count).map { Sheet.Event(pitches: [Sheet.Pitch(step: 35 + $0 % 5, alter: 0)], length: Sheet.Length(type: 8)) } }
+        let eighths = beats * 8 / unit
+        odd.bars = (0..<4).map { number in
+            var bar = Sheet.Bar()
+            bar.voices = [Sheet.Voice(staff: 0, events: short(number == 2 ? eighths - 1 : eighths)), Sheet.Voice(staff: 1, events: groups.isEmpty ? (0..<beats).map { _ in Sheet.Event(pitches: [Sheet.Pitch(step: 28, alter: 0)], length: Sheet.Length(type: 4)) } : long)]
+            return bar
+        }
+        (odd.bars[0].clefs, odd.bars[0].time, odd.bars[0].sharps) = ([.treble, .bass], Sheet.Time(beats: beats, unit: unit), 0)
+        check(odd.excess(2) != 0, "\(beats)/\(unit): a bar lacks an eighth")
+        let told = odd.fit(2)
+        check(odd.excess(2) == 0 && told != nil, "\(beats)/\(unit) adds up: \(told ?? "nothing")")
+        done(odd, "\(beats)/\(unit) \(groups)")
+        // Where each beam begins, in eighths.
+        let own = beams(odd, 1), begins = own.indices.filter { own[$0] == "begin" }
+        let wanted = groups.isEmpty ? (0..<beats).map { 2 * $0 } : groups.reduce(into: [0]) { $0.append($0.last! + $1) }.dropLast()
+        check(begins == Array(wanted), "\(beats)/\(unit) \(groups): beams begin at \(begins), not at \(wanted)")
+    }
     // A slur more is one line in the log, though all others get new numbers.
     var slurred = own
     _ = try! slurred.put("slur", on: own.choice(from: at(3, 0, 1, own), to: at(3, 0, 3, own)))
