@@ -1,7 +1,7 @@
 import CoreGraphics
 import Foundation
 
-/// The bars of a page as they stand in its picture, found by the lines alone: the first and the last one are chosen there before a note is read.
+/// The bars of a page as they stand in its picture, found by the lines alone: they are chosen there before a note is read.
 struct PictureBars: Equatable {
     /// A line of music, from the top of its upper staff to the bottom of its lower one, and its bars from left to right.
     struct Line: Equatable { var frame: CGRect, bars: [ClosedRange<CGFloat>], space: CGFloat }

@@ -1,7 +1,7 @@
 import PhotosUI
 import SwiftUI
 
-/// From a page, or from a piece that is there, to an exercise from a few of its bars: the first and the last one are tapped, and only these are read, corrected and kept.
+/// From a page, or from a piece that is there, to an exercise from a few of its bars: they are chosen as everywhere (BarChoice.swift), and only these are read, corrected and kept.
 struct FewBars: View {
     enum Source: Identifiable {
         case picture(UIImage), pieces, draft(Draft)
@@ -70,13 +70,25 @@ private struct PageBars: View {
     /// The picture as it is shown, and in it the bars; nothing while they are looked for.
     @State private var page: UIImage?
     @State private var bars: PictureBars?
-    @State private var first: Int?
+    @State private var places = BarPlaces()
     @State private var chosen: Range<Int>?
+    /// How far the reading is, of the bars or, where the drawing does not tell them, of the page.
     @State private var progress: Double?
-    @State private var reading: Task<Void, Never>?
+    @State private var reading: (task: Task<Void, Never>, stop: Stop)?
+    /// What was read of the bars that are chosen now: it begins as soon as the choice stands, and is shown when it is asked for.
+    @State private var draft: Draft?
+    @State private var isAsked = false
     @State private var problem: String?
     /// "Only some bars" was tapped, or a bar.
     @State private var isFew = false
+
+    /// Tells the reader, which works beside this page, that nobody waits for it any more.
+    private final class Stop: @unchecked Sendable {
+        private let lock = NSLock()
+        private var own = false
+        var isSet: Bool { lock.withLock { own } }
+        func set() { lock.withLock { own = true } }
+    }
 
     /// Where a page is wider than this, nothing more of its bar lines is seen; two pages one below the other have the same width.
     private static let wide = 2000.0
@@ -93,9 +105,10 @@ private struct PageBars: View {
         .navigationTitle(whole == nil || isFew ? "Choose the bars" : "The photo")
         .navigationBarTitleDisplayMode(.inline)
         .task { await look() }
-        .onDisappear { reading?.cancel() }
+        .task(id: chosen) { await prepare() }
+        .onDisappear { stop() }
         .alert("The bars were not read", isPresented: Binding { problem != nil } set: { if !$0 { problem = nil } }) {
-            Button("Choose again") {}
+            Button("Choose others") { chosen = nil }
             Button("Write them by hand") { if case .draft(let own) = FewBars.Source.hand { read(own) } }
         } message: { Text(problem ?? "") }
     }
@@ -106,24 +119,31 @@ private struct PageBars: View {
             ZStack(alignment: .topLeading) {
                 Color.clear
                 ForEach(0..<(bars?.count ?? 0), id: \.self) { bar in
-                    let box = bars!.box(bar).intersection(CGRect(origin: .zero, size: size)), isIn = chosen?.contains(bar) ?? (first == bar)
+                    let box = box(bar, scale, size), isIn = chosen?.contains(bar) == true
                     RoundedRectangle(cornerRadius: 6).fill(isIn ? Color.accentColor.opacity(0.22) : .clear).stroke(isIn ? Color.accentColor : .accentColor.opacity(0.3), lineWidth: isIn ? 2 : 1)
-                        .frame(width: max(1, box.width * scale - 3), height: max(1, box.height * scale - 3))
-                        .accessibilityElement().accessibilityLabel("Bar \(bar + 1) in the picture").accessibilityAddTraits(isIn ? [.isButton, .isSelected] : .isButton)
-                        .offset(x: box.minX * scale + 1.5, y: box.minY * scale + 1.5)
+                        .frame(width: max(1, box.width - 3), height: max(1, box.height - 3)).offset(x: box.minX + 1.5, y: box.minY + 1.5)
                 }
             }
-            .contentShape(.rect)
-            .gesture(SpatialTapGesture().onEnded { tap(CGPoint(x: $0.location.x / scale, y: $0.location.y / scale)) })
+            .stands(in: places, Dictionary(uniqueKeysWithValues: (0..<(bars?.count ?? 0)).map { ($0, box($0, 1 / size.width, size)) }))
+            .choosesBars($chosen, places) { "Bar \($0 + 1) in the picture" }
         }
     }
+    private func box(_ bar: Int, _ scale: CGFloat, _ size: CGSize) -> CGRect { bars!.box(bar).intersection(CGRect(origin: .zero, size: size)).applying(CGAffineTransform(scaleX: scale, y: scale)) }
 
     @ViewBuilder private var state: some View {
-        if let progress, let chosen {
+        if let chosen {
             HStack(spacing: 20) {
-                Text("Reading \(chosen.count) bar\(chosen.count == 1 ? "" : "s")")
-                ProgressView(value: progress).frame(maxWidth: 320)
-                Button("Choose again") { again() }.buttonStyle(.tall)
+                if isAsked {
+                    Text("Reading \(counted(chosen.count, "bar"))")
+                    ProgressView(value: progress ?? 0).frame(maxWidth: 320)
+                    Button("Stop") { isAsked = false }.buttonStyle(.tall)
+                } else {
+                    Text("Drag an end to change the choice.").foregroundStyle(.secondary).frame(maxWidth: .infinity, alignment: .leading)
+                    Button("Read \(counted(chosen.count, "bar"))") {
+                        isAsked = true
+                        show()
+                    }.buttonStyle(.main)
+                }
             }
         } else if bars == nil {
             HStack(spacing: 20) {
@@ -147,7 +167,7 @@ private struct PageBars: View {
                 Button { whole() } label: { choice("The whole piece", "Read, corrected and kept in Pieces") }.buttonStyle(.bordered)
                 Button { isFew = true } label: { choice("Only some bars", "An exercise in every key; no piece is added") }.buttonStyle(.bordered)
             }
-        } else { Text(first == nil ? "Tap the first bar." : "Tap the last bar. For one bar alone tap it again.") }
+        } else { Text("Tap a bar. For several, rest your finger on the first one and draw to the last one.") }
     }
 
     private func choice(_ title: String, _ text: String) -> some View {
@@ -181,46 +201,59 @@ private struct PageBars: View {
         progress = nil
     }
 
-    private func tap(_ place: CGPoint) {
-        guard progress == nil, let bar = bars?.bar(at: place) else { return }
-        isFew = true
-        guard let from = first else { return (first, chosen) = (bar, nil) }
-        (chosen, first) = (min(from, bar)..<max(from, bar) + 1, nil)
-        read(chosen!)
+    private func stop() {
+        reading?.task.cancel()
+        reading?.stop.set()
+        (reading, draft, isAsked) = (nil, nil, false)
+        if bars != nil { progress = nil }
     }
 
-    private func again() {
-        reading?.cancel()
-        (reading, progress, chosen, first) = (nil, nil, nil, nil)
+    /// Another choice: what was read of the last one goes, and a moment later these are read.
+    private func prepare() async {
+        stop()
+        guard let chosen else { return }
+        isFew = true
+        guard (try? await Task.sleep(for: .seconds(0.6))) != nil, reading == nil else { return }
+        read(chosen)
+    }
+
+    /// The editor, once it is asked for and there is something to show.
+    private func show() {
+        guard isAsked, let chosen else { return }
+        if let own = draft { (draft, isAsked) = (nil, false); read(own) } else if reading == nil { read(chosen) }
     }
 
     /// Only the lines on which they stand are read, as sharp as the photo is, and of these only the chosen bars are kept.
     private func read(_ own: Range<Int>) {
         guard let bars, let page else { return }
         progress = 0
+        let stop = Stop()
         let cut = bars.cut(own, in: page.size), first = bars.head(for: own, in: page.size), picture = picture
-        reading = Task {
+        reading = (Task {
             do {
                 let (part, scale, head) = await Task.detached(priority: .userInitiated) { Self.part(cut, below: first, of: picture, shown: page.size) }.value
                 let (all, found) = try await PhotoReader.read(part) { share in
-                    Task { @MainActor in if progress != nil, chosen == own { progress = share } }
-                    return !Task.isCancelled
+                    Task { @MainActor in if chosen == own, !stop.isSet { progress = share } }
+                    return !stop.isSet
                 }
-                guard !Task.isCancelled else { return }
+                guard !stop.isSet else { return }
                 guard let few = bars.read(own, of: all, from: cut.origin, scale: scale, below: head) else { throw Sheet.Unfit("No notes were found in these bars.") }
                 log.notice("\(own.count) bars chosen, \(few.count) of \(all.bars.count) read are kept")
                 var (sheet, fixes) = all.few(few, found)
                 if sheet.title.isEmpty { sheet.title = FewBars.Source.name("Photo of") }
                 let kept = await Task.detached(priority: .userInitiated) { Self.covered(part, cut, bars, own, scale, head) }.value
-                again()
-                read(Draft(Work(id: Pieces.newID(), sheet: sheet, source: .picture, isExercise: true), picture: kept, fixes: fixes, isNew: true))
+                guard !stop.isSet else { return }
+                draft = Draft(Work(id: Pieces.newID(), sheet: sheet, source: .picture, isExercise: true), picture: kept, fixes: fixes, isNew: true)
+                show()
             } catch {
-                guard !Task.isCancelled else { return }
+                guard !stop.isSet else { return }
                 log.error("bars not read: \(error, privacy: .public)")
-                again()
-                problem = (error as? Sheet.Unfit)?.description ?? "No music was found in it."
+                let wasAsked = isAsked
+                self.stop()
+                // Nobody has asked yet: it is tried again then.
+                if wasAsked { problem = (error as? Sheet.Unfit)?.description ?? "No music was found in it." }
             }
-        }
+        }, stop)
     }
 
     /// A part of the picture from its own points, at most as wide as the reader takes it; above it the first bar of the page, and how high that is.
@@ -288,7 +321,7 @@ private struct PieceBars: View {
     let done: (Work, Bool) -> Void
     @State private var plate: Plate?
     @State private var isBad = false
-    @State private var first: Int?
+    @State private var places = BarPlaces()
     @State private var chosen: Range<Int>?
 
     var body: some View {
@@ -297,15 +330,16 @@ private struct PieceBars: View {
                 if let plate {
                     LazyVStack(spacing: 16) {
                         ForEach(plate.engraving.lines.indices, id: \.self) { number in
-                            SheetLine(plate: plate, number: number, tint: { $0 == first || chosen?.contains($0) == true ? .accentColor.opacity(0.18) : nil }, tap: { _, bar in tap(bar) })
+                            SheetLine(plate: plate, number: number, tint: { chosen?.contains($0) == true ? .accentColor.opacity(0.18) : nil }).stands(in: places)
                         }
                     }
+                    .choosesBars($chosen, places) { piece.sheet.name($0..<$0 + 1).capitalizedFirst }
                     .padding(20)
                 } else if isBad { Text("This score cannot be shown.").padding(60) } else { ProgressView().padding(60) }
             }
             Divider()
             HStack(spacing: 16) {
-                Text(first != nil ? "Tap the last bar. For one bar alone tap it again." : chosen.map { piece.sheet.name($0).capitalizedFirst } ?? "Tap the first bar.").frame(maxWidth: .infinity, alignment: chosen == nil ? .center : .leading)
+                Text(chosen.map { piece.sheet.name($0).capitalizedFirst } ?? "Tap a bar. For several, rest your finger on the first one and draw to the last one.").frame(maxWidth: .infinity, alignment: chosen == nil ? .center : .leading)
                 if let chosen { KeepButtons(isReady: true) { done(piece.exercise(chosen), $0) } }
             }
             .font(.title3).frame(minHeight: 56).padding(.horizontal, 20).padding(.vertical, 12).background(Color.card)
@@ -319,8 +353,6 @@ private struct PieceBars: View {
             isBad = plate == nil
         }
     }
-
-    private func tap(_ bar: Int) { if let from = first { (chosen, first) = (min(from, bar)..<max(from, bar) + 1, nil) } else { (first, chosen) = (bar, nil) } }
 }
 
 /// The end of the way to an exercise: it begins at once, or it is only kept. `keep`: whether it begins.
@@ -387,7 +419,7 @@ struct OwnExercisesRows: View {
             VStack(alignment: .leading, spacing: 12) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Make an exercise from your music").bold()
-                    Explanation(about: "Tap the first and the last bar in the picture of a page. Only these bars are read and corrected. They are practised here and in Automatic practice, in every key.")
+                    Explanation(about: "Choose the bars in the picture of a page. Only these are read and corrected. They are practised here and in Automatic practice, in every key.")
                 }
                 LazyVGrid(columns: [GridItem(.adaptive(minimum: 230), spacing: 12)], spacing: 12) {
                     if PhotoReader.isThere {
@@ -449,7 +481,7 @@ struct OwnExercisesPages: ViewModifier {
             .navigationDestination(isPresented: $own.plays) { SightReadingView(player, statistics, course, settings, waiting: settings.waitForPedal) }
             .navigationDestination(item: $own.opened) { PieceView(player: player, statistics: statistics, course: course, id: $0) }
             .alert("Not opened", isPresented: Binding { own.problem != nil } set: { if !$0 { own.problem = nil } }) {} message: { Text(own.problem ?? "") }
-            .confirmationDialog("Delete “\(own.leaving?.title ?? "")”?", isPresented: Binding { own.leaving != nil } set: { if !$0 { own.leaving = nil } }, titleVisibility: .visible) {
+            .alert("Delete “\(own.leaving?.title ?? "")”?", isPresented: Binding { own.leaving != nil } set: { if !$0 { own.leaving = nil } }) {
                 Button("Delete", role: .destructive) {
                     if let leaving = own.leaving {
                         Pieces.shared.delete(leaving.id)

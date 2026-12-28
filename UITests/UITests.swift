@@ -2746,27 +2746,28 @@ final class UITests: XCTestCase {
         return 2
     }
 
-    /// The first and the last bar in the picture, each tapped at another place in it; the editor shows them and no other.
+    /// Bars in the picture, from the first to the last one by a finger that rests and draws, or one by a tap; the editor shows them and no other. So many touches.
     @discardableResult func bars(_ first: Int, _ last: Int, at place: CGVector = CGVector(dx: 0.5, dy: 0.5), _ name: String, line: UInt = #line) -> Int {
         func bar(_ number: Int) -> XCUIElement { app.descendants(matching: .any)["Bar \(number) in the picture"].firstMatch }
         XCTAssertTrue(bar(1).waitForExistence(timeout: 60), "the bars of the picture", line: line)
         sleep(1)
         shot("\(name), the picture")
-        for (tap, own) in [first, last].enumerated() {
-            for _ in 0..<12 where !bar(own).isHittable { app.swipeUp(velocity: 300) }
-            bar(own).coordinate(withNormalizedOffset: place).tap()
-            if tap == 0 { XCTAssertTrue(app.staticTexts["Tap the last bar. For one bar alone tap it again."].waitForExistence(timeout: 5), line: line); shot("\(name), the first bar") }
-        }
+        for _ in 0..<12 where !app.windows.firstMatch.frame.insetBy(dx: 0, dy: 130).contains(CGPoint(x: bar(last).frame.midX, y: bar(last).frame.midY)) { app.swipeUp(velocity: 300) }
+        let from = bar(first).coordinate(withNormalizedOffset: place)
+        if first == last { from.tap() } else { from.press(forDuration: 0.7, thenDragTo: bar(last).coordinate(withNormalizedOffset: place)) }
+        let count = last - first + 1, read = app.buttons["Read \(count) bar\(count == 1 ? "" : "s")"]
+        XCTAssertTrue(read.waitForExistence(timeout: 5), "\(count) bars are chosen", line: line)
+        for number in first...last { XCTAssertTrue(bar(number).isSelected, "bar \(number)", line: line) }
+        shot("\(name), chosen")
         let began = Date.now
-        shot("\(name), the last bar")
+        read.tap()
         XCTAssertTrue(app.buttons["Done"].waitForExistence(timeout: 240), "the editor", line: line)
-        print("READ in \(Date.now.timeIntervalSince(began)) s")
+        print("READ in \(Date.now.timeIntervalSince(began)) s after the tap")
         XCTAssertTrue(self.line(1).waitForExistence(timeout: 30), line: line)
         sleep(2)
         shot("\(name), to correct")
-        let count = last - first + 1
-        XCTAssertTrue(app.descendants(matching: .any)["Bar number \(count)"].firstMatch.exists, "\(count) bars", line: line)
-        XCTAssertFalse(app.descendants(matching: .any)["Bar number \(count + 1)"].firstMatch.exists, "only \(count) bars", line: line)
+        XCTAssertTrue(self.bar(count).exists, "\(count) bars", line: line)
+        XCTAssertFalse(self.bar(count + 1).exists, "only \(count) bars", line: line)
         return 2
     }
 
@@ -2784,7 +2785,7 @@ final class UITests: XCTestCase {
         photo()
         bars(1, 5, at: CGVector(dx: 0.5, dy: 0.5), "upright")
         // One of them is corrected as in any piece.
-        app.descendants(matching: .any)["Bar number 1"].firstMatch.tap()
+        choose(1)
         app.buttons["Touch"].firstMatch.tap()
         app.buttons["Tenuto"].firstMatch.tap()
         sleep(1)
@@ -2849,6 +2850,23 @@ final class UITests: XCTestCase {
         XCTAssertTrue(app.buttons["The whole piece"].exists)
         shot("all or some")
         some.tap()
+        // A tap chooses, a tap on another bar chooses that one instead, a tap on the only one takes it away.
+        let two = [2, 7].map { app.descendants(matching: .any)["Bar \($0) in the picture"].firstMatch }
+        XCTAssertTrue(two[0].waitForExistence(timeout: 60))
+        for own in two { own.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap(); sleep(1) }
+        XCTAssertEqual(two.map(\.isSelected), [false, true])
+        two[1].coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+        sleep(1)
+        XCTAssertEqual(two.map(\.isSelected), [false, false])
+        // The knobs at both ends change the choice: below the last bar, above the first one.
+        let near = (1...4).map { app.descendants(matching: .any)["Bar \($0) in the picture"].firstMatch }, middle = CGVector(dx: 0.5, dy: 0.5)
+        near[2].coordinate(withNormalizedOffset: middle).tap()
+        XCTAssertTrue(app.buttons["Read 1 bar"].waitForExistence(timeout: 5))
+        near[2].coordinate(withNormalizedOffset: CGVector(dx: 1, dy: 1)).withOffset(CGVector(dx: 0, dy: 7)).press(forDuration: 0.1, thenDragTo: near[3].coordinate(withNormalizedOffset: middle))
+        XCTAssertTrue(app.buttons["Read 2 bars"].waitForExistence(timeout: 5), "the end is drawn on")
+        near[2].coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: 0, dy: -7)).press(forDuration: 0.1, thenDragTo: near[0].coordinate(withNormalizedOffset: middle))
+        XCTAssertTrue(app.buttons["Read 4 bars"].waitForExistence(timeout: 5), "the beginning is drawn on")
+        shot("drawn by its ends")
         // One bar alone.
         bars(3, 3, "from Pieces")
         app.buttons["Done"].tap()
@@ -2867,11 +2885,9 @@ final class UITests: XCTestCase {
         XCTAssertTrue(app.buttons["From one of your pieces"].waitForExistence(timeout: 10))
         shot("Technique with a piece")
         app.buttons["From one of your pieces"].tap()
-        XCTAssertTrue(app.staticTexts["Tap the first bar."].waitForExistence(timeout: 20))
+        XCTAssertTrue(any("Tap a bar.").waitForExistence(timeout: 20))
         XCTAssertTrue(line(1).waitForExistence(timeout: 20))
-        line(1).coordinate(withNormalizedOffset: CGVector(dx: 0.25, dy: 0.5)).tap()
-        sleep(1)
-        line(1).coordinate(withNormalizedOffset: CGVector(dx: 0.75, dy: 0.5)).tap()
+        line(1).coordinate(withNormalizedOffset: CGVector(dx: 0.25, dy: 0.5)).press(forDuration: 0.7, thenDragTo: line(1).coordinate(withNormalizedOffset: CGVector(dx: 0.75, dy: 0.5)))
         XCTAssertTrue(app.buttons["Practise"].waitForExistence(timeout: 5))
         shot("bars of a piece")
         app.buttons["Practise"].tap()
@@ -2893,9 +2909,9 @@ final class UITests: XCTestCase {
         XCTAssertTrue(more.firstMatch.waitForExistence(timeout: 10))
         more.firstMatch.tap()
         app.buttons["Delete"].firstMatch.tap()
-        sleep(1)
+        XCTAssertTrue(app.alerts.buttons["Delete"].waitForExistence(timeout: 5))
         shot("deleting")
-        app.buttons["Delete"].firstMatch.tap()
+        app.alerts.buttons["Delete"].tap()
         sleep(1)
         XCTAssertEqual(more.count, before - 1)
         shot("one left")
