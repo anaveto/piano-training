@@ -384,8 +384,9 @@ extension Sheet {
                                 continue
                             }
                             let own = piano == nil ? (parts.count == 1 ? alone : number) : min(1, (Int(clef.attributes["number"] ?? "1") ?? 1) - 1)
-                            bars[index].clefs.removeAll { $0.staff == own && $0.tick == Int(now.rounded()) }
-                            bars[index].clefs.append(Clef(staff: own, tick: Int(now.rounded()), sign: sign, line: clef.number("line") ?? (sign == "G" ? 2 : sign == "F" ? 4 : 3)))
+                            let at = Int(max(0, now).rounded())
+                            bars[index].clefs.removeAll { $0.staff == own && $0.tick == at }
+                            bars[index].clefs.append(Clef(staff: own, tick: at, sign: sign, line: clef.number("line") ?? (sign == "G" ? 2 : sign == "F" ? 4 : 3)))
                         }
                     case "backup": now -= ticks(e)
                     case "forward": now += ticks(e)
