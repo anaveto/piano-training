@@ -29,6 +29,74 @@ enum PhotoReader {
         }
     }
 
+    // MARK: Pages
+
+    /// What was read from the pages of one go, which stand one below the other; `empty`: the numbers of those without notes.
+    struct Reading {
+        var sheet = Sheet(), fixes = ScanFixes(), pages: [UIImage] = [], empty: [Int] = []
+    }
+
+    /// Each page is read by itself, as large as the reader takes it, repaired, and put below the ones before. `page` is asked for each when its turn comes.
+    /// `keepsEmpty`: a page without notes stays in the picture.
+    @MainActor static func read(_ count: Int, keepsEmpty: Bool = false, progress: @escaping @Sendable (Int, Double) -> Bool, page: (Int) -> UIImage?) async throws -> Reading {
+        var out = Reading(), top: CGFloat = 0, failure: Error?
+        for number in 0..<count {
+            guard progress(number, 0) else { throw CancellationError() }
+            guard let own = page(number) else { continue }
+            let picture = await straight(own)
+            do {
+                let (sheet, own) = try await read(picture) { progress(number, $0) }
+                out.fixes.add(own, bars: out.sheet.bars.count, down: top)
+                if out.sheet.bars.isEmpty { out.sheet = sheet.moved(down: top) } else { out.sheet.append(sheet.moved(down: top)) }
+            } catch {
+                log.error("page \(number + 1): \(error, privacy: .public)")
+                (failure, out.empty) = (error, out.empty + [number + 1])
+                guard keepsEmpty else { continue }
+            }
+            out.pages.append(picture)
+            top += picture.size.height
+        }
+        guard !out.sheet.bars.isEmpty else { throw failure ?? Sheet.Unfit("no notes") }
+        return out
+    }
+
+    /// The camera may hand over a page on its side.
+    private static func straight(_ picture: UIImage) async -> UIImage {
+        await Task.detached(priority: .userInitiated) {
+            guard let image = picture.cgImage, case let turns = ScanTurn.needed(image), turns > 0, let own = ScanTurn.turned(image, turns) else { return picture }
+            log.notice("page turned by \(turns) quarters")
+            return UIImage(cgImage: own)
+        }.value
+    }
+
+    /// How high a page is kept: the reader takes no more than 1920 points of width, and no screen shows a picture higher than 16,000.
+    static func height(of count: Int) -> CGFloat { max(1600, min(3000, 16_000 / CGFloat(max(1, count)))) }
+
+    /// One below the other. The picture knows where each begins.
+    static func joined(_ pages: [UIImage]) -> UIImage {
+        guard pages.count > 1 else { return pages[0] }
+        let format = UIGraphicsImageRendererFormat()
+        (format.scale, format.opaque) = (1, true)
+        var boxes: [CGRect] = [], top: CGFloat = 0
+        for page in pages {
+            boxes.append(CGRect(origin: CGPoint(x: 0, y: top), size: page.size))
+            top += page.size.height
+        }
+        let out = UIGraphicsImageRenderer(size: CGSize(width: pages.map(\.size.width).max()!, height: top), format: format).image { context in
+            UIColor.white.setFill()
+            context.fill(CGRect(origin: .zero, size: context.format.bounds.size))
+            for (page, box) in zip(pages, boxes) { page.draw(at: box.origin) }
+        }
+        out.pageBoxes = boxes
+        return out
+    }
+
+    /// The pages of a picture, upright.
+    static func pages(of picture: UIImage) -> [UIImage] {
+        let own = picture.pageBoxes.compactMap { picture.cgImage?.cropping(to: $0) }.map { UIImage(cgImage: $0) }
+        return own.isEmpty ? [upright(picture)] : own
+    }
+
     /// Takes some seconds. `progress`: 0 to 1; false ends it. With what the app sees otherwise than the reader (ScanRepair.swift).
     static func read(_ picture: UIImage, progress: @escaping @Sendable (Double) -> Bool) async throws -> (sheet: Sheet, fixes: ScanFixes) {
         #if canImport(PhotoScore)
@@ -62,6 +130,8 @@ enum PhotoReader {
             sheet.repairRhythm()
             let own = ScanRepair.plain(sheet, file: Data(words.utf8), picture: image)
             let fixes = ScanFixes(own.changes, own.doubts, in: &sheet)
+            if let ink = ScanInk(image) { sheet = ScanSigns.added(to: sheet, ink: ink, picture: image) }
+            log.notice("repaired and its signs found after \(SystemClock.now() - began) s")
             return (sheet, fixes)
         }.value
         #else
@@ -78,6 +148,15 @@ enum PhotoReader {
         return go(0, [])
     }
     #endif
+}
+
+extension UIImage {
+    private static let boxes = malloc(1)!
+    /// Where the pages of one go stand in it, one below the other; none for a single page.
+    fileprivate(set) var pageBoxes: [CGRect] {
+        get { objc_getAssociatedObject(self, Self.boxes) as? [CGRect] ?? [] }
+        set { objc_setAssociatedObject(self, Self.boxes, newValue, .OBJC_ASSOCIATION_RETAIN) }
+    }
 }
 
 private enum SystemClock { static func now() -> Double { Double(DispatchTime.now().uptimeNanoseconds) / 1e9 } }
@@ -107,16 +186,7 @@ struct Scanner: UIViewControllerRepresentable {
         func documentCameraViewController(_ controller: VNDocumentCameraViewController, didFinishWith scan: VNDocumentCameraScan) {
             let pages = (0..<scan.pageCount).map { scan.imageOfPage(at: $0) }
             owner.dismiss()
-            guard let first = pages.first else { return }
-            if pages.count == 1 { return owner.take(first) }
-            let width = pages.map(\.size.width).max()!, height = pages.reduce(0) { $0 + $1.size.height }
-            owner.take(UIGraphicsImageRenderer(size: CGSize(width: width, height: height)).image { _ in
-                var top: CGFloat = 0
-                for page in pages {
-                    page.draw(at: CGPoint(x: 0, y: top))
-                    top += page.size.height
-                }
-            })
+            if !pages.isEmpty { owner.take(PhotoReader.joined(pages.map { PhotoReader.upright($0, most: PhotoReader.height(of: pages.count)) })) }
         }
 
         func documentCameraViewControllerDidCancel(_ controller: VNDocumentCameraViewController) { owner.dismiss() }

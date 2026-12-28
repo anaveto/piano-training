@@ -502,6 +502,12 @@ extension Sheet {
             group.append(index)
         }
         close()
+        // Small notes that stand together hang under a beam of their own.
+        for (index, event) in events.enumerated() where event.isGrace && !event.pitches.isEmpty && flags(event) > 0 {
+            if let last = group.last, last + 1 != index { close() }
+            group.append(index)
+        }
+        close()
         return out
     }
 }
