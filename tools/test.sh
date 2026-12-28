@@ -33,8 +33,11 @@ run() {
   # With KEEP set the simulator of the run before goes on: a start costs the Mac more than the test.
   if [[ -z "${KEEP:-}" ]] || ! xcrun simctl list devices | grep -F "$sim" | grep -F Booted > /dev/null; then
     xcrun simctl shutdown "$sim" 2>/dev/null   # a run that was broken off leaves its keyboard there
-    xcrun simctl boot "$sim" --disabledJob=com.apple.telephonyutilities.callservicesd \
-      --disabledJob=com.apple.audio.systemsoundserver-simd 2>/dev/null
+    for try in 1 2 3; do
+      xcrun simctl boot "$sim" --disabledJob=com.apple.telephonyutilities.callservicesd \
+        --disabledJob=com.apple.audio.systemsoundserver-simd && break
+      xcrun simctl list devices | grep -F "$sim" | grep -F Booted > /dev/null && break; sleep 10   # a loaded Mac refuses it at times
+    done
   fi
   xcrun simctl bootstatus "$sim" >/dev/null
   xcrun simctl ui "$sim" appearance dark   # as the user's iPad; the app stays light
