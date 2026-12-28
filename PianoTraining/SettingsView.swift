@@ -577,7 +577,7 @@ struct FirstTime: View {
             Number("First tempo", $settings.push.firstTempo, 20...min(settings.rhythm.most, settings.harmony.most), step: 5,
                    about: "The tempo of the first graded round. Slow pieces begin at their own tempo. Used in Rhythm, Technique, Pieces and Progressions.") { "\($0) beats a minute" }
             Number("Tries at the first tempo", $settings.push.tries, 1...5,
-                   about: "A new exercise gets slower only if the last try has a mistake. Each key has its own tries. Used in Rhythm, Technique, Pieces and Progressions.") { "\($0)" }
+                   about: "A new exercise gets slower only if the last try has a mistake. Each key has its own tries, but after three failed keys all get slower. Used in Rhythm, Technique, Pieces and Progressions.") { "\($0)" }
         }
     }
 }
