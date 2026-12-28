@@ -182,7 +182,8 @@ struct IdentifyView: View {
     @State private var playing: Int?
     /// How often something was played: the end of an earlier one says nothing.
     @State private var turn = 0
-    @State private var opened: String?
+    /// The page of a piece lies above this one.
+    @State private var isBelow = false
     @State private var showsCamera = false
     @State private var photo: PhotosPickerItem?
     @State private var isNaming = false
@@ -199,7 +200,6 @@ struct IdentifyView: View {
         .background(Color.paper)
         .navigationTitle("What is this piece?")
         .navigationBarTitleDisplayMode(.inline)
-        .navigationDestination(item: $opened) { RepertoirePiece(player: player, statistics: statistics, course: courses.passages, id: $0) }
         .sheet(isPresented: $isNaming) { NameView(list: list) { work, title, composer in name(work, title, composer) } }
         .fullScreenCover(isPresented: $showsCamera) { Scanner { picture in show(picture) }.ignoresSafeArea() }
         .onChange(of: photo) {
@@ -207,14 +207,16 @@ struct IdentifyView: View {
             self.photo = nil
             Task { if let data = try? await photo.loadTransferable(type: Data.self), let picture = UIImage(data: data) { show(picture) } }
         }
-        .onAppear { midi.onKey = { key, down, time, _ in search.key(key, down, time) } }
+        .onAppear {
+            isBelow = false
+            midi.onKey = { key, down, time, _ in search.key(key, down, time) }
+        }
         .onDisappear {
             midi.onKey = nil
             UIApplication.shared.isIdleTimerDisabled = false
             player.stop()
             playing = nil
-            // The page of a piece lies above this one.
-            if opened == nil { search.leave() }
+            if !isBelow { search.leave() }
         }
         .onChange(of: search.phase == .recording) { _, on in UIApplication.shared.isIdleTimerDisabled = on }
         .onChange(of: midi.connected == nil) { _, isGone in if isGone { search.stop() } }
@@ -267,7 +269,7 @@ struct IdentifyView: View {
             Section { row(named.work.id, named.work.title, list.composer(named.work), detail(named.work), named.match, nil) } header: { Text("By the heading") } footer: { Text(named.fits ? "The music fits too." : "Only the words say so: the music was not recognised.") }
         }
         if search.likely > 0 {
-            Section { rows(search.matches.prefix(search.likely)) } header: { Text(search.likely == 1 ? "Likely" : "Likely, the best first") } footer: { Text("Tap a piece to hear the passage that fits.") }
+            Section { rows(search.matches.prefix(search.likely)) } header: { Text(search.likely == 1 ? "Likely" : "Likely, the best first") } footer: { Text("The play button lets you hear the passage that fits.") }
         }
         // Above the others, whose list is as long as the collection.
         if search.hasNotes {
@@ -283,8 +285,8 @@ struct IdentifyView: View {
     private var isFound: Bool { search.likely > 0 || search.named?.fits ?? false }
 
     private var advice: String {
-        search.origin == .picture ? "None of them fits well: the piece may be missing here, as most film and pop music is." : search.heard.notes.count < 40 ? "\(search.heard.notes.count) note\(search.heard.notes.count == 1 ? " is" : "s are") few. Record more, or tap a piece to hear whether it is the one."
-            : "None of them fits well: the piece may be missing here, as most film and pop music is. Tap one to hear the passage that fits best."
+        search.origin == .picture ? "None of them fits well: the piece may be missing here, as most film and pop music is." : search.heard.notes.count < 40 ? "\(search.heard.notes.count) note\(search.heard.notes.count == 1 ? " is" : "s are") few. Record more, or play one to hear whether it is the piece."
+            : "None of them fits well: the piece may be missing here, as most film and pop music is. Play one to hear the passage that fits best."
     }
 
     private func rows(_ matches: ArraySlice<Identifier.Match>) -> some View {
@@ -298,26 +300,21 @@ struct IdentifyView: View {
     private func detail(_ work: ListedPiece) -> String { [work.of ?? "", work.levels].filter { !$0.isEmpty }.joined(separator: " · ") }
 
     private func row(_ id: String?, _ title: String, _ composer: String, _ detail: String, _ match: Identifier.Match?, _ source: Identifier.Piece.Source?) -> some View {
-        HStack(spacing: 16) {
-            Button { if let match { play(match) } } label: {
-                HStack(spacing: 12) {
-                    if let match { Image(systemName: playing == match.piece ? "stop.circle" : "play.circle").font(.title2).foregroundStyle(Color.accentColor) }
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(title).foregroundStyle(.primary)
-                        let more = [composer, detail].filter { !$0.isEmpty }.joined(separator: " · ")
-                        if !more.isEmpty { Text(more).font(.body).foregroundStyle(.secondary) }
-                        if source == .unsure { Text("The name is not checked").font(.body).foregroundStyle(.fairText) }
-                    }
-                    Spacer(minLength: 0)
-                }
-                .contentShape(.rect)
+        let words = HStack(spacing: 12) {
+            if let match {
+                let isOn = playing == match.piece
+                Button { play(match) } label: { Image(systemName: isOn ? "stop.circle" : "play.circle").font(.title2).frame(width: 44, height: 44).contentShape(.rect) }.buttonStyle(.borderless).accessibilityLabel(isOn ? "Stop" : "Play")
             }
-            .buttonStyle(.plain)
-            HStack(spacing: 0) {
-                if let id, let own = mine[id] { Text(own.state.rawValue).font(.body).foregroundStyle(.goodText) } else { AddButton { add(id, title, composer) } }
-                if let id { Button { opened = id } label: { Image(systemName: "chevron.right").frame(width: 44, height: 44).contentShape(.rect) }.buttonStyle(.borderless).accessibilityLabel("About the piece") }
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title)
+                let more = [composer, detail].filter { !$0.isEmpty }.joined(separator: " · ")
+                if !more.isEmpty { Text(more).font(.body).foregroundStyle(.secondary) }
+                if source == .unsure { Text("The name is not checked").font(.body).foregroundStyle(.fairText) }
             }
+            Spacer(minLength: 0)
+            if let id, let own = mine[id] { Text(own.state.rawValue).font(.body).foregroundStyle(.goodText) } else { AddButton { add(id, title, composer) } }
         }
+        return Group { if let id { NavigationLink { RepertoirePiece(player: player, statistics: statistics, course: courses.passages, id: id).onAppear { isBelow = true } } label: { words } } else { words } }
     }
 
     private func play(_ match: Identifier.Match) {
@@ -378,7 +375,7 @@ private struct NameView: View {
             .autocorrectionDisabled()
             .navigationTitle("Which piece is it?")
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar { Button("Cancel") { dismiss() } }
+            .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } } }
         }
         .presentationSizing(.page)
     }

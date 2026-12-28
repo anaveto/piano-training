@@ -396,13 +396,20 @@ extension Words {
     static let range = Words("Range", "The lowest and the highest note that is asked.")
 }
 
+/// The arrow of a row that unfolds in its place: down while it is closed, up while it is open. The grey one to the right belongs to a row that opens a page.
+struct UnfoldSign: View {
+    let isOpen: Bool
+
+    var body: some View { Image(systemName: "chevron.down").font(.footnote.bold()).foregroundStyle(.primary).rotationEffect(.degrees(isOpen ? 180 : 0)) }
+}
+
 extension View {
     /// A row that is deleted by a swipe once the question beside it is answered; `leaving` is the row that is asked about. The button in the swipe has no role: with
     /// `.destructive` the list takes the row away at the tap and brings it back, because it is still there.
-    func deletes<ID: Equatable>(_ title: String, _ about: String, id: ID, leaving: Binding<ID?>, delete: @escaping () -> Void) -> some View {
-        swipeActions { Button("Delete") { leaving.wrappedValue = id }.tint(.badText) }
-            .confirmationDialog("Delete “\(title)”?", isPresented: Binding { leaving.wrappedValue == id } set: { if !$0 { leaving.wrappedValue = nil } }, titleVisibility: .visible) {
-                Button("Delete", role: .destructive) {
+    func deletes<ID: Equatable>(_ title: String, _ about: String, word: String = "Delete", id: ID, leaving: Binding<ID?>, delete: @escaping () -> Void) -> some View {
+        swipeActions { Button(word) { leaving.wrappedValue = id }.tint(.badText) }
+            .confirmationDialog("\(word) “\(title)”?", isPresented: Binding { leaving.wrappedValue == id } set: { if !$0 { leaving.wrappedValue = nil } }, titleVisibility: .visible) {
+                Button(word, role: .destructive) {
                     // Answered first: a row that leaves with its question open asks once more.
                     leaving.wrappedValue = nil
                     withAnimation { delete() }
