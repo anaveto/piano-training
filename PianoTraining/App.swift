@@ -325,6 +325,9 @@ struct HomeSettings: View {
                     .pickerStyle(.inline)
                     .labelsHidden()
                     Number("Loudness of the app", "How loud all notes are that the app plays: questions, the other hand, bass and tunes. The keys of the piano stay as they are.", usual: 49, $player.velocity, 4...124, step: 5) { "\(loudness($0)) (\($0) of 127)" }
+                    if player.output == .keyboard {
+                        Toggle("Metronome from the piano", "A Kawai piano plays it by itself, also in its headphones. Off, or where the piano does not answer: the iPad clicks.", isOn: $player.clicksOnKeyboard)
+                    }
                     // The recordings play only then; the keyboard and the sampler end a note by themselves.
                     if player.output == .separate || player.output == .keyboard && midi.connected != nil && !midi.receives {
                         Number("Each question note fades out in", "How long a note takes to die away when it ends. 0: it breaks off.", usual: 20, $player.fading, 0...500, step: 10) { "\($0) ms" }
@@ -363,7 +366,7 @@ struct HomeSettings: View {
                         (settings.hidden, settings.homeOpen, settings.motion) = ([], [], first.motion)
                         UserDefaults.standard.removeObject(forKey: "dayBegins")
                         (statistics.targets, statistics.idle) = ([:], 30)
-                        (player.output, player.velocity, player.fading) = (.separate, 49, 20)
+                        (player.output, player.velocity, player.fading, player.clicksOnKeyboard) = (.separate, 49, 20, true)
                     }
                 } footer: {
                     Text("The keyboard stays as chosen.")
@@ -584,7 +587,7 @@ struct EarQuestion: View {
 
     var body: some View {
         VStack(spacing: 16) {
-            NotationView(moments: trainer.phase == .shown || trainer.isNew ? trainer.question.map { [Written(key: $0)] } : [], room: room, size: Double(settings.staffSize) / 100)
+            NotationView(moments: trainer.phase == .shown || trainer.isNamed ? trainer.question.map { [Written(key: $0)] } : [], room: room, size: Double(settings.staffSize) / 100)
                 .frame(maxHeight: .infinity)
             Button(action: trainer.replay) {
                 Image(systemName: "speaker.wave.2.fill").font(.system(size: 30))
@@ -611,9 +614,10 @@ struct EarQuestion: View {
         switch trainer.phase {
         case .answering:
             let count = trainer.question.count
-            return trainer.isNew ? "New note: \(trainer.course.name("\(trainer.question[0])"))" : count == 1 ? "Play the note"
+            return trainer.isNamed ? "New note: \(trainer.course.name("\(trainer.question[0])"))" : trainer.isNew ? "A new note: play what you hear" : count == 1 ? "Play the note"
                 : "Play the \(count) notes: \(trainer.played.count) of \(count)"
-        case .shown, .stopped: return " "
+        case .shown: return trainer.isNamed ? "New note: \(trainer.course.name("\(trainer.question[0])"))" : " "
+        case .stopped: return " "
         case .playing: return "Listen"
         }
     }
