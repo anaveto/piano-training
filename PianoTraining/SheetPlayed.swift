@@ -13,7 +13,7 @@ extension Sheet {
     /// The bars as they come: repeats twice, or as often as they say; first and second endings; D.C. and D.S. once, without the repeats, up to Fine or over to the coda.
     var order: [Int] {
         func has(_ bar: Int, _ name: String, _ test: (String) -> Bool = { _ in true }) -> Bool { bars[bar].signs?.contains { $0.name == name && test(($0.text ?? "").lowercased().replacingOccurrences(of: " ", with: "")) } == true }
-        func passes(_ bar: Int) -> [Int] { (bars[bar].ending ?? "").split { !$0.isNumber }.compactMap { Int($0) } }
+        func passes(_ bar: Int) -> [Int] { Self.passes(bars[bar].ending ?? "") }
         var out: [Int] = [], bar = 0, start = 0, time = 1, isBack = false, takesCoda = false
         while bar < bars.count, out.count < 20 * bars.count {
             if bars[bar].opens == true, start != bar { (start, time) = (bar, 1) }
@@ -204,7 +204,7 @@ extension Sheet {
         var signs: [Piece.Sign] = [], open: [Int: (sign: Sign, at: Int)] = [:], begun = 0
         for bar in bars.indices {
             for sign in bars[bar].signs ?? [] {
-                if let level = Piece.Sign.levels[sign.name] { signs.append(.init(kind: .level(level), staff: sign.staff, start: begun + sign.tick, end: begun + sign.tick)) }
+                if let level = Piece.Sign.level(sign.name) { signs.append(.init(kind: .level(level), staff: sign.staff, start: begun + sign.tick, end: begun + sign.tick)) }
                 if sign.name == "stop", let own = open.removeValue(forKey: sign.number) { signs.append(.init(kind: own.sign.name == "crescendo" ? .louder : .softer, staff: own.sign.staff, start: own.at, end: begun + sign.tick)) }
                 if sign.isHairpin, sign.name != "stop" { open[sign.number] = (sign, begun + sign.tick) }
             }
@@ -215,6 +215,16 @@ extension Sheet {
             let more = event.marks.contains("strong-accent") ? 24.0 : event.marks.contains("accent") || bar.signs?.contains { $0.tick == here && Sign.accents.contains($0.name) } == true ? 16 : 0
             guard let own = asked?(staff, tick) ?? (more > 0 ? 64 : nil) else { return nil }
             return min(120, Int((own + more).rounded()))
+        }
+    }
+}
+
+extension Sheet {
+    /// The times through that an ending is for: "1., 2." the first and the second, "1.-3." the first three.
+    static func passes(_ ending: String) -> [Int] {
+        ending.replacingOccurrences(of: "–", with: "-").split { $0 == "," || $0 == ";" || $0 == "+" || $0 == "/" }.flatMap { part -> [Int] in
+            let numbers = part.split { !$0.isNumber }.compactMap { Int($0) }.filter { (1...20).contains($0) }
+            return part.contains("-") && numbers.count == 2 && numbers[0] < numbers[1] ? Array(numbers[0]...numbers[1]) : numbers
         }
     }
 }

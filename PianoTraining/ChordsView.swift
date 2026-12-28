@@ -21,10 +21,7 @@ struct ChordsView: View {
                     if let plate { ForEach(plate.drawings.indices, id: \.self) { SheetLine(plate: plate, number: $0) } }
                 }
                 if let problem { Text(problem).foregroundStyle(.secondary) }
-                Toggle(isOn: $isEvery) {
-                    Text("In every position")
-                    Text("Each other note of the upper hand on top, as passages of their own.").font(.callout)
-                }
+                Toggle("In every position", "Each other note of the upper hand on top, as passages of their own.", isOn: $isEvery)
                 HStack(spacing: 16) {
                     Button("Take back the last one", systemImage: "arrow.uturn.backward") { own.removeLast() }.buttonStyle(.tall).disabled(own.chords.isEmpty)
                     Button("Listen", systemImage: "speaker.wave.2.fill") { listen() }.buttonStyle(.tall).disabled(own.chords.count < 2)
@@ -53,7 +50,12 @@ struct ChordsView: View {
     private func engrave() async {
         guard !own.chords.isEmpty else { return plate = nil }
         let sheet = own.sheet(every: isEvery).fitted
-        let made = await Task.detached(priority: .userInitiated) { try? Plate(sheet) }.value
+        let made = await Task.detached(priority: .userInitiated) { () -> Plate? in
+                do { return try Plate(sheet) } catch {
+                    log.error("not drawn: \(sheet.title), \(sheet.bars.count) bars: \(error)")
+                    return nil
+                }
+            }.value
         if !Task.isCancelled, let made { plate = made }
     }
 

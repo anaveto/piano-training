@@ -381,7 +381,7 @@ private struct Timed {
             for sign in direction.all("direction-type").flatMap(\.children) {
                 let type = sign.attributes["type"] ?? "", number = sign.attributes["number"] ?? "1"
                 switch sign.name {
-                case "dynamics": sign.children.compactMap { Piece.Sign.levels[$0.name] }.forEach { add(.level($0)) }
+                case "dynamics": sign.children.compactMap { Piece.Sign.level($0.name == "other-dynamics" ? $0.text : $0.name) }.forEach { add(.level($0)) }
                 case "wedge" where sign.attributes["id"]?.hasPrefix("octave-") == true: break
                 case "wedge" where type == "stop":
                     if let begun = open.removeValue(forKey: number), begun.start < now { signs.append(.init(kind: begun.kind, staff: begun.staff, start: begun.start, end: now)) }
@@ -448,6 +448,8 @@ private struct Timed {
                 notes[i] = Piece.Note(key: keys[i], start: start, end: end, staff: places[i].staff, voice: places[i].voice, touch: touch)
             }
             if entry.note.first("grace") != nil { set(index, start, start, .grace); continue }
+            // Beside the piece: not judged either, but it has its time.
+            if keys[index] > 0, entry.note.first("cue") != nil { set(index, start, end, .grace); continue }
             if keys[index] == 0 { set(index, start, end, .plain); continue }
             var chain: [Int] = [], at = index
             while Self.tie(order[at].note, "start") {
@@ -567,7 +569,7 @@ private struct Reader {
             else if kind == "accid", owner >= 0, let alter = Self.alter[code] { signs[owner] = alter }
             else if kind == "clef" || (0xE050...0xE07F).contains(code) { clefs.append((at[0], at[1], code)) }
             else if kind == "octave" { octaves.append((at[0], at[0], at[1], code)) }
-            if owner >= 0, kind == "notehead" || name == "rest" || kind == "rest", notes[owner].touch != .grace {
+            if owner >= 0, kind == "notehead" || name == "rest" || kind == "rest", notes[owner].touch != .grace || notes[owner].end > notes[owner].start {
                 columns[starts[owner]] = min(columns[starts[owner]] ?? at[0], at[0])
             }
         case "path":

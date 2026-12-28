@@ -289,7 +289,10 @@ struct LeadExercise {
             }
             return Sheet.Bar(voices: [Sheet.Voice(staff: 0, events: events)], time: index == 0 ? time : nil, sharps: index == 0 ? own.sharps : nil, swing: own.swing?.first { $0[0] == index * whole }?[1])
         }
-        guard var sheet = try? plain.transposed(to: sharps) else { return nil }
+        guard var sheet = try? plain.transposed(to: sharps) else {
+            log.notice("the tune \(tune.title, privacy: .public) cannot stand in \(sharps) signs")
+            return nil
+        }
         let line = Self.line(sheet, whole), changes = Self.changes(own, whole)
         var symbols: [(Int, String, String)] = []
         guard !changes.isEmpty, changes[0].from == 0 else { return nil }

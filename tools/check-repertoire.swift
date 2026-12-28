@@ -98,9 +98,11 @@ func check(_ right: Bool, _ what: String) {
         check(after.picks()[safe: 4].map { $0.work.id != first && $0.area == nil } ?? false, "read at sight: another one comes on the same day")
     }
     check(next.picks()[safe: 4]?.work.id != NextPieces(list: list, own: [], unwanted: [], weak: weak, reads: 4, day: 9001).picks()[safe: 4]?.work.id, "another piece to read the next day")
-    for (id, count) in [("beethoven-op53", 3), ("schumann-op15", 13), ("bach-bwv847", 1)] {
+    let sonatina = list.search("beethoven sonatina in g").works.filter { $0.title.contains("Anh. 5") && $0.of == nil }
+    check(sonatina.map(\.id) == ["beethoven-anh5-1"] && list["beethoven-moderato-m1-2"]?.id == "beethoven-anh5-1-m1", "the Sonatina in G stands once, and an old id finds it: \(sonatina.map(\.title))")
+    for (id, count) in [("beethoven-anh5-1", 2), ("beethoven-op53", 3), ("schumann-op15", 13), ("bach-bwv847", 1)] {
         let parts = list.parts(of: id)
-        check(parts.count >= count && parts.contains(where: \.isTyped), "\(id), its parts: " + parts.map { $0.title + ($0.isTyped ? "" : " (no score)") }.joined(separator: " · "))
+        check(parts.count >= count && (id == "beethoven-anh5-1" || parts.contains(where: \.isTyped)), "\(id), its parts: " + parts.map { $0.title + ($0.isTyped ? "" : " (no score)") }.joined(separator: " · "))
     }
     if let one = list.search("chopin op 28 no 4").works.first { for way in -1...1 {
             let all = list.like(one, way)

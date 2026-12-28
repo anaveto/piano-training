@@ -96,6 +96,8 @@ private final class LogFile: @unchecked Sendable {
             sum += (try? file.resourceValues(forKeys: [.fileSizeKey]))?.fileSize ?? 0
             if index >= Self.days || index > 0 && sum > Self.bytes { try? FileManager.default.removeItem(at: file) }
         }
+        let faults = ((try? FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil)) ?? []).filter { $0.lastPathComponent.hasPrefix("fault-") }.sorted { $0.lastPathComponent > $1.lastPathComponent }
+        for file in faults.dropFirst(Self.days) { try? FileManager.default.removeItem(at: file) }
         clear(.now)
     }
 
@@ -161,7 +163,7 @@ final class Watch: NSObject, MXMetricManagerSubscriber {
         observe()
         UIViewController.watch()
         values = Self.defaults()
-        for (key, value) in values.sorted(by: { $0.key < $1.key }) { log.detail("setting \(key) = \(value)") }
+        Self.list(values)
         keep("active")
         beat()
     }
@@ -230,6 +232,17 @@ final class Watch: NSObject, MXMetricManagerSubscriber {
         let grown: Set = ["speeds", "lastSpeeds", "climbs", "walls", "records", "spots", "shades"]
         for (key, value) in UserDefaults.standard.persistentDomain(forName: Bundle.main.bundleIdentifier ?? "") ?? [:] where !grown.contains(key) { add(key, value) }
         return all
+    }
+
+    /// All of them once a day; at the other starts of the day those that are not as they were at the last one.
+    private static func list(_ values: [String: String]) {
+        Task.detached(priority: .utility) {
+            let file = URL.cachesDirectory.appending(path: "settings-in-the-log.json"), day = Date.now.formatted(.iso8601.year().month().day())
+            let last = (try? JSONDecoder().decode([String: String].self, from: Data(contentsOf: file))) ?? [:], old = last["day"] == day ? last : [:]
+            log.detail(old.isEmpty ? "settings, all \(values.count):" : "settings, those that changed since the last start:")
+            for key in Set(values.keys).union(old.keys).subtracting(["day"]).sorted() where old[key] != values[key] { log.detail("setting \(key) = \(values[key] ?? "none")") }
+            do { try JSONEncoder().encode(values.merging(["day": day]) { $1 }).write(to: file, options: .atomic) } catch { log.error("settings of this start not written: \(error)") }
+        }
     }
 
     private func changes() {
@@ -308,7 +321,7 @@ final class Watch: NSObject, MXMetricManagerSubscriber {
         for (index, payload) in payloads.enumerated() {
             let name = "fault-\(Int(Date.now.timeIntervalSince1970))-\(index).json"
             log.error("the system reports \(payload.crashDiagnostics?.count ?? 0) crashes, \(payload.hangDiagnostics?.count ?? 0) standstills, \(payload.cpuExceptionDiagnostics?.count ?? 0) of too much work: \(name)")
-            try? payload.jsonRepresentation().write(to: URL.libraryDirectory.appending(path: "Logs/" + name))
+            do { try payload.jsonRepresentation().write(to: URL.libraryDirectory.appending(path: "Logs/" + name)) } catch { log.error("\(name) not written: \(error)") }
         }
     }
     nonisolated func didReceive(_ payloads: [MXMetricPayload]) {}

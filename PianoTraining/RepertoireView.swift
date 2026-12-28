@@ -61,11 +61,13 @@ struct RepertoireView: View {
             guard !Task.isCancelled else { return }
             let list = list, text = text
             let found = await Task.detached { list.search(text) }.value
-            if !Task.isCancelled { self.found = found }
+            guard !Task.isCancelled else { return }
+            self.found = found
+            if !text.isEmpty { log.notice("repertoire search “\(text, privacy: .public)”: \(found.works.count) pieces, \(found.bare.count) bare titles; first \(found.works.prefix(3).map(\.id).joined(separator: ", "), privacy: .public)") }
         }
         .onAppear { choose() }
         .onChange(of: wish) {
-            UserDefaults.standard.set(try? JSONEncoder().encode(wish), forKey: "nextPieces")
+            Kept.set(wish, "nextPieces")
             choose()
         }
         .onChange(of: SkillMap.shared.isRead) { choose() }
@@ -87,13 +89,13 @@ struct RepertoireView: View {
                 .swipeActions { Button("Not this one", role: .destructive) { mine.refuse(pick.id); choose() } }
             }
             if picks.isEmpty { Text(isChosen ? wish.fromBooks ?? false ? "Nothing in your books fits what is chosen here." : "Nothing fits what is chosen here." : "Looking…").foregroundStyle(.secondary) }
-            LabeledContent("Easier or harder") {
-                Stepper(wish.shift == 0 ? "as it suits you" : "\(abs(wish.shift)) step\(abs(wish.shift) == 1 ? "" : "s") \(wish.shift < 0 ? "easier" : "harder")", value: $wish.shift, in: -5...5).fixedSize()
+            Number("Easier or harder", "The app looks for pieces that you can learn soon. One step makes them about one level easier or harder.", usual: nil, $wish.shift, -5...5) {
+                $0 == 0 ? "as it suits you" : "\(abs($0)) step\(abs($0) == 1 ? "" : "s") \($0 < 0 ? "easier" : "harder")"
             }
-            Picker("To learn in", selection: $wish.stay) { ForEach(NextPieces.Stay.allCases, id: \.self) { Text($0.rawValue) } }.pickerStyle(.menu)
-            Chosen("Work on", Trained.allCases, $wish.focus, none: "Your weakest areas") { $0.name }
-            if !Books.shared.all.isEmpty { Toggle("Only from my books", isOn: Binding { wish.fromBooks ?? false } set: { wish.fromBooks = $0 }) }
-            Chosen("Period", ListedPiece.Era.allCases.map(\.rawValue), $wish.eras, none: "All") { ListedPiece.Era(rawValue: $0)!.name }
+            Picker("To learn in", "How long one piece may take you. Days: short, easier pieces. Months: long, harder ones.", selection: $wish.stay) { ForEach(NextPieces.Stay.allCases, id: \.self) { Text($0.rawValue) } }.pickerStyle(.menu)
+            Chosen("Work on", "What the pieces train. “Your weakest areas”: where the least was right so far.", Trained.allCases, $wish.focus, none: "Your weakest areas") { $0.name }
+            if !Books.shared.all.isEmpty { Toggle("Only from my books", "Only pieces in the books under “My books” come. Off: any piece of the list.", isOn: Binding { wish.fromBooks ?? false } set: { wish.fromBooks = $0 }) }
+            Chosen("Period", nil, ListedPiece.Era.allCases.map(\.rawValue), $wish.eras, none: "All") { ListedPiece.Era(rawValue: $0)!.name }
         } header: { Text("Next pieces") } footer: { Text("Short pieces that train what goes least well, easy enough to be learned soon. Swipe a piece away and it does not come again.") }
     }
 
@@ -104,7 +106,12 @@ struct RepertoireView: View {
         choosing?.cancel()
         choosing = Task {
             let new = await Task.detached(priority: .userInitiated) { next.picks(wish) }.value
-            if !Task.isCancelled { (picks, isChosen) = (new, true) }
+            guard !Task.isCancelled else { return }
+            if new.map(\.id) != picks.map(\.id) {
+                log.notice("next pieces around level \(next.centre.formatted(.number.precision(.fractionLength(1)))), reads \(reads?.formatted(.number.precision(.fractionLength(1))) ?? "nothing yet", privacy: .public), wish \(wish.shift) \(wish.stay.rawValue, privacy: .public) \(wish.focus.map(\.rawValue).joined(separator: "+"), privacy: .public); weakest \(next.weak.prefix(5).map { "\($0.area.rawValue) \($0.share.map { "\(Int(100 * $0))%" } ?? "unknown")" }.joined(separator: ", "), privacy: .public)")
+                for pick in new { log.notice("  \(pick.id, privacy: .public) for \(pick.area?.rawValue ?? "sight reading", privacy: .public), play \(pick.work.play ?? 0), read \(pick.work.read ?? 0), trains it \(pick.area.map(pick.work.strength) ?? 0)") }
+            }
+            (picks, isChosen) = (new, true)
         }
     }
 
@@ -173,18 +180,25 @@ struct RepertoireView: View {
     // MARK: Files
 
     private func give(whole: Bool) {
-        do { gives = Paper(data: whole ? try mine.whole() : Data(("\u{FEFF}" + mine.table()).utf8), type: whole ? .json : .commaSeparatedText) } catch { message = "Not saved: \(error.localizedDescription)" }
+        do { gives = Paper(data: whole ? try mine.whole() : Data(("\u{FEFF}" + mine.table()).utf8), type: whole ? .json : .commaSeparatedText) } catch {
+            log.error("repertoire not given out: \(error)")
+            message = "Not saved: \(error.localizedDescription)"
+        }
     }
 
     private func take(_ result: Result<URL, Error>) {
         do {
             let url = try result.get(), secured = url.startAccessingSecurityScopedResource()
             defer { if secured { url.stopAccessingSecurityScopedResource() } }
-            let taken = mine.take(try Data(contentsOf: url))
+            let data = try Data(contentsOf: url), taken = mine.take(data)
+            log.notice("list taken in: \(url.lastPathComponent), \(data.count) bytes, \(taken.count) pieces, unclear \(taken.unclear.map(\.line))\(taken.count > 0 && taken.unclear.isEmpty ? "" : ", kept as " + log.keep(data, url.lastPathComponent))")
             unclear = taken.unclear
             if taken.unclear.isEmpty { message = taken.count == 0 ? "No piece was found in the file." : "\(taken.count) piece\(taken.count == 1 ? "" : "s") taken in." }
             choose()
-        } catch { message = "The file was not opened: \(error.localizedDescription)" }
+        } catch {
+            log.error("list not opened: \(error)")
+            message = "The file was not opened: \(error.localizedDescription)"
+        }
     }
 
     /// What goes into a file.
@@ -199,17 +213,17 @@ struct RepertoireView: View {
 
 /// Several of a few, chosen in a menu that stays open.
 private struct Chosen<Value: Hashable>: View {
-    let title: String, all: [Value], none: String, name: (Value) -> String
+    let words: Words, all: [Value], none: String, name: (Value) -> String
     @Binding var chosen: Set<Value>
 
-    init(_ title: String, _ all: [Value], _ chosen: Binding<Set<Value>>, none: String, name: @escaping (Value) -> String) { (self.title, self.all, _chosen, self.none, self.name) = (title, all, chosen, none, name) }
+    init(_ title: String, _ about: String?, _ all: [Value], _ chosen: Binding<Set<Value>>, none: String, name: @escaping (Value) -> String) { (words, self.all, _chosen, self.none, self.name) = (Words(title, about), all, chosen, none, name) }
 
     var body: some View {
-        LabeledContent(title) {
+        Labeled(words) {
             Menu(chosen.isEmpty ? none : all.filter(chosen.contains).map(name).joined(separator: ", ")) {
                 Button(none) { chosen = [] }
                 ForEach(all, id: \.self) { one in
-                    Toggle(name(one), isOn: Binding { chosen.contains(one) } set: { if $0 { chosen.insert(one) } else { chosen.remove(one) } })
+                    Toggle(name(one), nil, isOn: Binding { chosen.contains(one) } set: { if $0 { chosen.insert(one) } else { chosen.remove(one) } })
                 }
             }
             .menuActionDismissBehavior(.disabled)
@@ -287,7 +301,7 @@ struct RepertoirePiece: View {
                 }
             }
             Section {
-                Picker("Status", selection: Binding { own?.state } set: { set($0) }) {
+                Picker("Status", "How far you are with this piece. What you can play or once played tells the app how hard the next ones may be.", selection: Binding { own?.state } set: { set($0) }) {
                     Text("Not on your list").tag(OwnPiece.State?.none)
                     ForEach(OwnPiece.State.allCases) { Text($0.rawValue).tag(OwnPiece.State?.some($0)) }
                 }
@@ -295,15 +309,13 @@ struct RepertoirePiece: View {
                     Button("Played today") { mine.played(id) }.disabled(own.played.contains { Calendar.current.isDate($0, inSameDayAs: .practice) })
                     if let last = own.played.max() { LabeledContent("Last played", value: last.formatted(date: .long, time: .omitted)) }
                     if own.state == .can {
-                        Toggle("Keep it ready", isOn: Binding { own.pause != nil } set: { on in change { $0.pause = on ? 7 : nil } })
+                        Toggle("Keep it ready", "The piece comes back to be played again: first after 7 days, then after twice as long each time, up to 120 days.", isOn: Binding { own.pause != nil } set: { on in change { $0.pause = on ? 7 : nil } })
                         if let due = own.due { LabeledContent("Comes back", value: due.formatted(date: .long, time: .omitted)) }
                     }
                     if work == nil {
                         TextField("Title", text: text(\.title))
                         TextField("Composer", text: text(\.composer))
-                        LabeledContent("Level to play") {
-                            Stepper(own.level?.formatted(.number.precision(.fractionLength(1))) ?? "not set", value: Binding { own.level ?? 0 } set: { new in change { $0.level = new == 0 ? nil : new } }, in: 0...12, step: 0.5).fixedSize()
-                        }
+                        OwnLevel("Level to play", "How hard the piece is to play, on the scale of the whole app: 12 is the hardest. It helps the app to choose the next ones.", Binding { own.level } set: { new in change { $0.level = new } })
                     }
                     TextField("Book", text: text(\.book))
                     TextField("Remarks", text: text(\.note), axis: .vertical)
@@ -322,7 +334,7 @@ struct RepertoirePiece: View {
                     Button(work?.museScore == nil ? "Search for it at MuseScore" : "Get it from MuseScore", systemImage: "magnifyingglass") { finder = .museScore(work?.museScore) }
                 }
             } header: { Text("Score") } footer: {
-                if let source = Pieces.shared.scores?.entries.first(where: { $0.id == id })?.source { Text("In the app: \(source).") } else if own?.work.flatMap({ Pieces.shared[$0] }) == nil {
+                if let there = work.flatMap(Pieces.shared.score) { Text(there.shelf.id == "Own" ? "In the app: “\(there.entry.title)” of your own scores." : "In the app: \(there.entry.source ?? "a free file").") } else if own?.work.flatMap({ Pieces.shared[$0] }) == nil {
                     Text(without)
                 }
             }
@@ -398,16 +410,24 @@ struct RepertoirePiece: View {
     /// As it is worked on, or the score of the list.
     private func printOut() {
         if let there = own?.work.flatMap({ Pieces.shared[$0] }) { return printed = PrintSheet(there) }
-        guard let work, let shelf = Pieces.shared.scores, let entry = shelf.entries.first(where: { $0.id == work.id }) else { return problem = "The score is not in this copy of the app." }
+        guard let (entry, shelf) = work.flatMap(Pieces.shared.score) else {
+            log.error("no score to print of \(id): \(Pieces.shared.scores?.entries.count ?? 0) scores are here")
+            return problem = "The score is not in this copy of the app."
+        }
+        log.notice("print \(entry.id, privacy: .public) of \(shelf.id, privacy: .public)")
         printed = PrintSheet(entry, of: shelf)
     }
 
     /// Opens it in Pieces: the one that is there, or the score of the list for the first time.
     private func open() {
         if let there = own?.work, Pieces.shared[there] != nil { return opened = there }
-        guard let work, let entry = Pieces.shared.scores?.entries.first(where: { $0.id == work.id }), let shelf = Pieces.shared.scores else { return problem = "The score is not in this copy of the app." }
+        guard let work, let (entry, shelf) = Pieces.shared.score(of: work) else {
+            log.error("no score to open of \(id): \(Pieces.shared.scores?.entries.count ?? 0) scores are here")
+            return problem = "The score is not in this copy of the app."
+        }
         do {
             let piece = try Pieces.shared.open(entry, of: shelf)
+            log.notice("work on \(work.id, privacy: .public): score \(entry.id, privacy: .public) of \(shelf.id, privacy: .public), \(piece.sheet.bars.count) bars")
             if isSight, own == nil { mine.readAtSight(id) } else if own == nil || own?.state == .want { mine.add(work, .learning) }
             change { $0.work = piece.id }
             opened = piece.id

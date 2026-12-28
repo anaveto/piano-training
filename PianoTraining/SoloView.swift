@@ -20,11 +20,11 @@ struct SoloView: View {
         VStack(spacing: 24) {
             PaperList {
                 Section {
-                    Toggle("Automatic", isOn: $settings.autoSolo).padding(.vertical, 6)
+                    Toggle(.automatic, isOn: $settings.autoSolo).padding(.vertical, 6)
                     if settings.autoSolo {
                         CourseView(course: course).padding(.vertical, 6)
-                        Number("Target", $settings.soloTarget, 10...100) { "\($0)% right" }.padding(.vertical, 6)
-                        Toggle("Only what is chosen", isOn: $settings.solo.chosen).padding(.vertical, 6)
+                        Number(.target, usual: Settings.first.soloTarget, $settings.soloTarget, 10...100) { "\($0)% right" }.padding(.vertical, 6)
+                        Toggle(.chosen, isOn: $settings.solo.chosen).padding(.vertical, 6)
                     }
                 } footer: {
                     Text("The app plays bass and chords, and you play over them: first a short line together with the app, then your own. It says how much of the line was right, whether you kept going, and how many notes fit; it gives no marks for taste." + (settings.autoSolo ? " The most frequent progressions first, each in all keys, from the notes of the chord to a motif that you carry through." : ""))
@@ -32,21 +32,21 @@ struct SoloView: View {
                 if !settings.autoSolo || own.chosen { material }
                 Section {
                     if !settings.autoSolo {
-                        Menued("From key to key", Technique.Order.allCases, $settings.solo.order, \.rawValue)
-                        Number("Tempo", $settings.solo.tempo, 20...300, step: 2) { "\($0) quarter notes a minute" }.padding(.vertical, 6)
+                        Menued(.order, Technique.Order.allCases, $settings.solo.order, \.rawValue)
+                        Number(.tempo, usual: nil, $settings.solo.tempo, 20...300, step: 2) { "\($0) quarter notes a minute" }.padding(.vertical, 6)
                     }
-                    Toggle("First the app plays a line alone", isOn: $settings.solo.listens).padding(.vertical, 6)
-                    Number("Copy that line", $settings.solo.matches, 0...4) { $0 == 0 ? "not" : $0 == 1 ? "once" : "\($0) times" }.padding(.vertical, 6)
-                    Toggle("The app plays it along", isOn: $settings.solo.along).disabled(own.matches == 0).padding(.vertical, 6)
-                    Toggle("The line stands on a staff", isOn: $settings.solo.writes).padding(.vertical, 6)
-                    Number("Then your own line", $settings.solo.frees, own.matches == 0 ? 1...8 : 0...8) { $0 == 0 ? "not" : $0 == 1 ? "once round" : "\($0) times round" }.padding(.vertical, 6)
-                    Number("A silence is a gap from", $settings.solo.rest, 1...16) { "\($0) beats on" }.padding(.vertical, 6)
-                    if own.ways.contains(.fours) || settings.autoSolo { Number("Trading fours in each key", $settings.solo.bars, 8...64, step: 8) { "at least \($0) bars" }.padding(.vertical, 6) }
-                    Toggle("Show the notes that fit", isOn: $settings.solo.shows).padding(.vertical, 6)
-                    Toggle("The app plays the chords", isOn: $settings.solo.chords).padding(.vertical, 6)
-                    Toggle("The app plays the bass", isOn: $settings.solo.bass).padding(.vertical, 6)
+                    Toggle(.listen, isOn: $settings.solo.listens).padding(.vertical, 6)
+                    Number("Copy the line", "How often you play the line after the app, before a line of your own comes.", usual: Settings.first.solo.matches, $settings.solo.matches, 0...4) { $0 == 0 ? "not" : $0 == 1 ? "once" : "\($0) times" }.padding(.vertical, 6)
+                    Toggle("App plays the line along", "The line sounds while you copy it. Off: only the chords and the bass sound.", isOn: $settings.solo.along).disabled(own.matches == 0).padding(.vertical, 6)
+                    Toggle("The line stands on a staff", "The line to copy stands there in notes. Off: you only hear it, and its keys light up on the keyboard.", isOn: $settings.solo.writes).padding(.vertical, 6)
+                    Number("Then your own line", "How often the chords go round for a line that you make up. The app counts how many of its notes fit.", usual: Settings.first.solo.frees, $settings.solo.frees, own.matches == 0 ? 1...8 : 0...8) { $0 == 0 ? "not" : $0 == 1 ? "once round" : "\($0) times round" }.padding(.vertical, 6)
+                    Number("A silence is a gap from", "A silence this long in your own line is called a gap afterwards. Higher is easier.", usual: Settings.first.solo.rest, $settings.solo.rest, 1...16) { "\($0) beats on" }.padding(.vertical, 6)
+                    if own.ways.contains(.fours) || settings.autoSolo { Number("Trading fours in each key", "The app plays four bars, then you play four, in turns. After this many bars the next key comes.", usual: Settings.first.solo.bars, $settings.solo.bars, 8...64, step: 8) { "at least \($0) bars" }.padding(.vertical, 6) }
+                    Toggle("Show the notes that fit", "The keys that go with each chord are marked on the keyboard on the page.", isOn: $settings.solo.shows).padding(.vertical, 6)
+                    Toggle("App plays the chords", nil, isOn: $settings.solo.chords).padding(.vertical, 6)
+                    Toggle("App plays the bass", nil, isOn: $settings.solo.bass).padding(.vertical, 6)
                     Swing(swing: $settings.solo.swing)
-                    Toggle("Metronome", isOn: $settings.metronome).padding(.vertical, 6)
+                    Toggle(.metronome, isOn: $settings.metronome).padding(.vertical, 6)
                     Waits(settings: $settings)
                 } header: { Text("How") } footer: { Text("Swing holds for jazz and blues; there the metronome sounds on two and four, and on every beat where these are so slow that it ticks between them.") }
                 if !statistics.allTime(.solo).isEmpty {
@@ -75,11 +75,7 @@ struct SoloView: View {
     @ViewBuilder private var material: some View {
         Section("What to play") {
             ForEach(SoloWay.allCases) { way in
-                Toggle(isOn: Binding { own.ways.contains(way) } set: { _ in settings.solo.ways.formSymmetricDifference([way]) }) {
-                    Text(way.name)
-                    Text(way.details).font(.callout)
-                }
-                .padding(.vertical, 4)
+                Toggle(way.name, way.details, isOn: Binding { own.ways.contains(way) } set: { _ in settings.solo.ways.formSymmetricDifference([way]) }).padding(.vertical, 4)
             }
         }
         ProgressionPicker(chosen: $settings.solo.progressions, source: own.source)
@@ -163,7 +159,12 @@ struct SoloStage: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .task(id: "\(exercise.key.rawValue) \(exercise.motif?.steps ?? []) \(exercise.motif?.beats ?? []) \(exercise.line.map(\.key)) \(exercise.line.map(\.on))") {
                 guard let sheet = exercise.written else { return plate = nil }
-                plate = await Task.detached(priority: .userInitiated) { try? Plate(sheet) }.value
+                plate = await Task.detached(priority: .userInitiated) { () -> Plate? in
+                do { return try Plate(sheet) } catch {
+                    log.error("not drawn: \(sheet.title), \(sheet.bars.count) bars: \(error)")
+                    return nil
+                }
+            }.value
             }
         }
     }

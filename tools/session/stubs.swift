@@ -18,7 +18,7 @@ struct Log: Sendable {
     func put(_ l: Line) { if Log.on { Log.lines.append(String(format: "%.3f ", Clock.now) + l.text) } }
     func notice(_ l: Line) { put(l) }
     func debug(_ l: Line) {}
-    func error(_ l: Line) { print("LOG ERROR", l.text) }
+    func error(_ l: Line) { put(Line(stringLiteral: "ERROR " + l.text)); print("LOG ERROR", l.text) }
     func detail(_ l: Line) {}
     func keep(_ data: Data, _ name: String) -> String { name }
 }

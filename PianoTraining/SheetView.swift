@@ -1,4 +1,11 @@
+import os
 import SwiftUI
+
+/// What the log said last of bars that could not be drawn.
+private enum Undrawn {
+    private static let last = OSAllocatedUnfairLock(initialState: "")
+    static func isNew(_ bars: String) -> Bool { last.withLock { old in defer { old = bars }; return old != bars } }
+}
 
 /// An engraved sheet with its drawings, made once.
 struct Plate {
@@ -14,6 +21,10 @@ struct Plate {
         let own = try sheet.engraved(engraver, most: most, tolerant: tolerant, flows: true, empty: empty, stops: stops)
         (engraving, begins, drawings) = (own, sheet.begins, own.piece.lines.map { Drawing($0, of: own.piece) })
         edges = own.piece.lines.map(\.edges)
+        guard !own.reasons.isEmpty else { return }
+        let bars = own.reasons.sorted { $0.key < $1.key }.map { "\(sheet.name($0.key..<$0.key + 1)): \($0.value)" }.joined(separator: "; ")
+        // Once for the same bars: the page is made anew with each change.
+        if Undrawn.isNew(bars) { log.error("not drawn, \(bars), \((try? JSONEncoder().encode(sheet)).map { log.keep($0, "sheet.json") } ?? "not kept")") }
     }
 
     /// The notes of the drawing that stand for a note, or a chord, of the sheet.
@@ -107,6 +118,15 @@ struct SheetLine: View {
         return (note(at: own, reach: reach), bar(at: own.x))
     }
 
+    /// A line whose bars can be chosen (BarChoice.swift): each from above the upper staff to below the lower one.
+    func stands(in places: BarPlaces) -> some View {
+        let top = Double(line.staves[0]) - 2 * Drawing.space, bottom = Double(line.staves[1]) + 6 * Drawing.space
+        return stands(in: places, Dictionary(uniqueKeysWithValues: bars.map { bar in
+            let span = span(bar)
+            return (bar, CGRect(x: (span.lowerBound + Drawing.margin) / Self.width, y: top / Self.width, width: (span.upperBound - span.lowerBound) / Self.width, height: (bottom - top) / Self.width))
+        }))
+    }
+
     fileprivate func bar(at x: Double) -> Int { bars.last { span($0).lowerBound <= x } ?? bars.lowerBound }
 
     /// The head or rest that is nearest, in so many spaces.
@@ -142,7 +162,6 @@ struct SheetLine: View {
                         Text(name(bar) == 0 ? "Upbeat" : "\(name(bar))").lineLimit(1).font(.footnote.monospacedDigit().weight(isIn ? .bold : .regular)).foregroundStyle(isIn ? Color.primary : .secondary)
                             .padding(.leading, 6).frame(width: max(24, (span.upperBound - span.lowerBound) * scale - 3), height: area.size.height, alignment: .leading)
                             .background(isIn ? Color.button : Color.track.opacity(0.35), in: .rect(cornerRadius: 5))
-                            .accessibilityElement().accessibilityLabel(name(bar) == 0 ? "Upbeat" : "Bar number \(name(bar))").accessibilityAddTraits(isIn ? [.isButton, .isSelected] : .isButton)
                             .offset(x: (span.lowerBound + Drawing.margin) * scale)
                     }
                 }
@@ -150,31 +169,13 @@ struct SheetLine: View {
                 .gesture(SpatialTapGesture().onEnded { value in choose(line.bar(at: value.location.x / scale - Drawing.margin)) })
             }
             .frame(height: Self.height)
+            // The bars themselves have their names (BarChoice.swift).
+            .accessibilityHidden(true)
         }
     }
 
     /// Without what makes a sign small.
     private static func plain(_ code: Int) -> Int { code >= 0x12000 ? code - 0x4000 : code >= 0x10000 ? code - 0x2000 : code }
-}
-
-/// A finger that rests a moment and then moves. One that moves at once scrolls.
-struct Holding: UIGestureRecognizerRepresentable {
-    enum Phase { case began, moved, ended }
-    let held: (CGPoint, Phase) -> Void
-
-    func makeUIGestureRecognizer(context: Context) -> UILongPressGestureRecognizer {
-        let own = UILongPressGestureRecognizer()
-        own.minimumPressDuration = 0.35
-        return own
-    }
-    func handleUIGestureRecognizerAction(_ recognizer: UILongPressGestureRecognizer, context: Context) {
-        switch recognizer.state {
-        case .began: held(context.converter.localLocation, .began)
-        case .changed: held(context.converter.localLocation, .moved)
-        case .ended, .cancelled, .failed: held(context.converter.localLocation, .ended)
-        default: break
-        }
-    }
 }
 
 /// What a finger takes hold of at the chosen note: it goes up or down by whole steps. A tap goes to the note under the finger, which may be the one beside it.

@@ -33,6 +33,8 @@ struct Work: Codable, Equatable, Identifiable {
     var made: Int?
     /// How it was read the first times, and what is chosen on the way to learning it (Learning.swift).
     var way: Way?
+    /// The number of the photo that it was read from, as the log and the kept pictures have it.
+    var photo: Int?
     /// Where the page asks for swing was read; nothing in pieces from before the app did so.
     var readsSwing: Bool?
 
@@ -116,9 +118,19 @@ final class Pieces {
         fileprivate let file: Data
 
         fileprivate init?(_ id: String, _ title: String) {
-            guard let file = Bundle.main.url(forResource: id, withExtension: "pieces").flatMap({ try? Data(contentsOf: $0, options: .mappedIfSafe) }), file.prefix(4) == Data("PCS1".utf8) else { return nil }
+            guard let url = Bundle.main.url(forResource: id, withExtension: "pieces") else {
+                log.notice("no shelf \(id, privacy: .public) in this copy of the app")
+                return nil
+            }
+            guard let file = try? Data(contentsOf: url, options: .mappedIfSafe), file.prefix(4) == Data("PCS1".utf8) else {
+                log.error("shelf \(id, privacy: .public) not read")
+                return nil
+            }
             let length = Int(UInt32(littleEndian: file.withUnsafeBytes { $0.loadUnaligned(fromByteOffset: 4, as: UInt32.self) }))
-            guard let entries = try? JSONDecoder().decode([Entry].self, from: file[8..<8 + length]) else { return nil }
+            guard let entries = try? JSONDecoder().decode([Entry].self, from: file[8..<8 + length]) else {
+                log.error("shelf \(id, privacy: .public): its list of \(length) bytes not read")
+                return nil
+            }
             (self.id, self.title, self.entries, self.file) = (id, title, entries, file)
         }
 
@@ -202,6 +214,13 @@ final class Pieces {
                 try data.write(to: folder.appending(path: id + "." + kind), options: .atomic)
             } catch { log.error("\(kind, privacy: .public) not written: \(error, privacy: .public)") }
         }
+    }
+
+    /// The score that the app holds of a piece of the list: one of the list, or one of the user's own.
+    func score(of work: ListedPiece) -> (entry: Shelf.Entry, shelf: Shelf)? {
+        if let scores, let entry = scores.entries.first(where: { $0.id == work.id }) { return (entry, scores) }
+        guard let mine = work.mine, let shelf = shelves.first(where: { $0.id == "Own" }) else { return nil }
+        return shelf.entries.first { $0.id == mine }.map { ($0, shelf) }
     }
 
     /// The file of a ready score.

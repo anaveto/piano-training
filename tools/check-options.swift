@@ -194,7 +194,9 @@ func with(_ piece: Piece, _ change: (inout Piece) -> Void) -> Piece { var piece 
             // Twice as many pairs a minute as beats where it swings in sixteenths, and in 2/2.
             let pairs = Int((60 / (Double(piece.swings.first { $0.unit > 0 }!.pair) * own.pace)).rounded())
             swings[pairs, default: []].append((moments, isTold))
-            if pairs <= 100 { expect("played even", isTold, "\(name) at \(tempo): \(count) of \(offs.count) green, \(said) told") }
+            // Where the unit changes, each off-beat by the pairs a minute of its own.
+            let slow = offs.filter { 60 / (Double(own.swung.place(piece.notes[$0].start)!.own.length) * own.pace) < 100.5 }, green = slow.filter { own.marks[$0] == .right }.count
+            if !slow.isEmpty { expect("played even", green == 0 && said > 0, "\(name) at \(tempo): \(green) of \(slow.count) green, \(said) told") }
         }
         if library.extracts[index].swing > 0 { swung += 1 }
         var passage: Passage, marks: [Int]

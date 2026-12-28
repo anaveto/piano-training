@@ -245,6 +245,13 @@ struct Piece {
         enum Kind: Equatable { case level(Double), louder, softer, down, up }
         let kind: Kind, staff: Int, start: Int, end: Int
         static let levels = ["pppp": 0.0, "ppp": 0, "pp": 1, "p": 2, "mp": 3, "mf": 4, "f": 5, "ff": 6, "fff": 7, "ffff": 7, "fp": 2]
+        /// Also of more letters: from three on they are as soft or as loud as it goes, and after "mfp" or "ffp" it is soft.
+        static func level(_ name: String) -> Double? {
+            if let own = levels[name] { return own }
+            if name.count > 4, name.allSatisfy({ $0 == "p" }) { return 0 }
+            if name.count > 4, name.allSatisfy({ $0 == "f" }) { return 7 }
+            return ["mfp", "ffp", "fffp"].contains(name) ? 2 : nil
+        }
     }
     var signs: [Sign] = []
     /// What a singer has above it: played by the app, not printed.
