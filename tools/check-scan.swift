@@ -33,6 +33,15 @@ for line in lines {
     if back != sheet { check(false, "\(line[0]): taken back, it is not what it was") }
     if notes(mixed).map(\.key) != notes(sheet).map(\.key) { print("    \(line[0]): the order in which they are taken back matters in \(zip(notes(mixed), notes(sheet)).count { $0.key != $1.key }) notes") }
     for change in changes where change.made(in: change.undone(in: new)) != new { check(false, "\(line[0]): \(change.words) does not come back alone") }
+    // As a second page: 12 bars and 3000 points further.
+    var second = sheet
+    second.bars = Array(repeating: Sheet.Bar(), count: 12) + sheet.bars.map { bar in
+        var bar = bar
+        for voice in bar.voices.indices { for event in bar.voices[voice].events.indices { if let spot = bar.voices[voice].events[event].spot { bar.voices[voice].events[event].spot = CGPoint(x: spot.x, y: spot.y + 3000) } } }
+        return bar
+    }
+    let later = changes.enumerated().map { $1.placed(after: 12, down: 3000, id: 100 + $0) }.reduce(second) { $1.made(in: $0) }
+    if later.bars.dropFirst(12).map({ $0.voices.map { $0.events.map(\.pitches) } }) != new.bars.map({ $0.voices.map { $0.events.map(\.pitches) } }) { check(false, "\(line[0]): on a second page the changes are others") }
     if new.bars.count != sheet.bars.count || notes(new).count != notes(sheet).count { check(false, "\(line[0]): notes are lost") }
     if let low = notes(new).map(\.key).min(), let high = notes(new).map(\.key).max(), low < 21 || high > 108 { print("    \(line[0]): \(low) to \(high) is off the keyboard; as read \(notes(sheet).map(\.key).min()!) to \(notes(sheet).map(\.key).max()!)") }
     let out: [String: Any] = ["notes": zip(notes(sheet), notes(new)).map { [$0.bar, Int($0.spot.x), Int($0.spot.y), $0.key, $1.key] },
