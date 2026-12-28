@@ -17,6 +17,7 @@ struct RepertoireView: View {
     @State private var gives: Paper?
     @State private var message: String?
     @State private var unclear: [Repertoire.Unclear] = []
+    @State private var leaving: String?
 
     private var list: PieceList { mine.list }
 
@@ -126,7 +127,7 @@ struct RepertoireView: View {
                     .filter { !$0.isEmpty }.joined(separator: " · ")).font(.body).foregroundStyle(.secondary)
             }
         }
-        .swipeActions { Button("Remove", role: .destructive) { mine.remove(own.id) }.tint(.badText) }
+        .deletes(own.title, OwnPiece.lost, word: "Remove", id: own.id, leaving: $leaving) { mine.remove(own.id) }
     }
 
     @ViewBuilder private var results: some View {
@@ -240,6 +241,8 @@ private struct Chosen<Value: Hashable>: View {
     }
 }
 
+private extension OwnPiece { static let lost = "The days on which you played it, its book and your remarks go with it." }
+
 /// Puts a piece on the user's list.
 struct AddButton: View {
     let add: () -> Void
@@ -298,6 +301,7 @@ struct RepertoirePiece: View {
     @State private var mine = Repertoire.shared
     @State private var opened: String?
     @State private var problem: String?
+    @State private var leaves = false
     @State private var finder: ScoreFinder.Place?
     /// Easier (-1), alike and harder pieces.
     @State private var like: [Int: [ListedPiece]] = [:]
@@ -330,6 +334,7 @@ struct RepertoirePiece: View {
                     ForEach(OwnPiece.State.allCases) { Text($0.rawValue).tag(OwnPiece.State?.some($0)) }
                 }
                 .pickerStyle(.menu)
+                .confirmationDialog("Remove “\(title)” from your list?", isPresented: $leaves, titleVisibility: .visible) { Button("Remove", role: .destructive) { mine.remove(id) } } message: { Text(OwnPiece.lost) }
                 if let own {
                     Button("Played today") { mine.played(id) }.disabled(own.played.contains { Calendar.current.isDate($0, inSameDayAs: .practice) })
                     if let last = own.played.max() { LabeledContent("Last played", value: last.formatted(date: .long, time: .omitted)) }
@@ -428,7 +433,8 @@ struct RepertoirePiece: View {
     private func text(_ part: WritableKeyPath<OwnPiece, String>) -> Binding<String> { Binding { own?[keyPath: part] ?? "" } set: { new in change { $0[keyPath: part] = new } } }
 
     private func set(_ state: OwnPiece.State?) {
-        guard let state else { return mine.remove(id) }
+        // The days on which it was played, the book and the remarks are kept nowhere else.
+        guard let state else { return if let own, !own.played.isEmpty || !own.book.isEmpty || !own.note.isEmpty { leaves = true } else { mine.remove(id) } }
         if let work { mine.add(work, state) } else { change { mine.move(&$0, state) } }
     }
 

@@ -7,6 +7,7 @@ struct ReadingView: View {
     @State private var open: Set<String> = []
     @State private var name = ""
     @State private var asksName = false
+    @State private var leaving: String?
 
     private struct Row: Identifiable {
         let id: String, title: String, depth: Int
@@ -45,7 +46,7 @@ struct ReadingView: View {
                             if settings.readings[name] == reading { Image(systemName: "checkmark") }
                         }
                     }
-                    .swipeActions { Button("Delete", role: .destructive) { settings.readings[name] = nil }.tint(.badText) }
+                    .deletes(name, "What is chosen now stays.", id: name, leaving: $leaving) { settings.readings[name] = nil }
                 }
                 Button("Save this selection") { asksName = true }
             }

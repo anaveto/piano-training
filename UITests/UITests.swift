@@ -3262,6 +3262,12 @@ final class UITests: XCTestCase {
                 rows.firstMatch.swipeLeft(velocity: .slow)
                 XCTAssertTrue(app.buttons[button].firstMatch.waitForExistence(timeout: 5))
                 app.buttons[button].firstMatch.tap()
+                // What cannot be brought back is asked about.
+                if button == "Remove" {
+                    XCTAssertTrue(app.sheets.matching(NSPredicate(format: "label BEGINSWITH %@", "Remove “")).firstMatch.waitForExistence(timeout: 5))
+                    XCTAssertTrue(rows.firstMatch.exists)
+                    app.buttons.matching(identifier: button).allElementsBoundByIndex.last!.tap()
+                }
                 sleep(2)
                 // Before anything is asked of the page, which can set it right.
                 let picture = XCUIScreen.main.screenshot()
