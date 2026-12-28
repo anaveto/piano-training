@@ -23,6 +23,8 @@ final class OwnVerdict {
     /// What an engine asks for. `places`: where on the page a key of the piano is written, in order; nothing to mark where one note was all.
     struct Asked {
         var marks = true
+        /// Nothing tells where the answer ends: a key that comes before the player has said anything still belongs to it.
+        var goesOn = false
         let places: (_ key: Int) -> [Place]
         /// From here on the page shows the app's verdict.
         let judge: () -> Judged
@@ -103,8 +105,13 @@ final class OwnVerdict {
     }
 
     /// A key of the piano marks its next note on the page; the same key once more moves the mark on to the one after, past the last one it is gone.
-    func key(_ key: Int) {
-        guard stage == .marking, let all = asked?.places(key), !all.isEmpty else { return }
+    /// `false`: the key is none for the verdict, the answer goes on with it.
+    @discardableResult func key(_ key: Int) -> Bool {
+        if stage == .asked, asked?.goesOn == true {
+            drop()
+            return false
+        }
+        guard stage == .marking, let all = asked?.places(key), !all.isEmpty else { return true }
         var from = 0
         if let last, last.key == key, let index = all.firstIndex(of: last.place) {
             marks.remove(last.place)
@@ -113,6 +120,7 @@ final class OwnVerdict {
         let next = all[from...].first { !marks.contains($0) }
         if let next { marks.insert(next) }
         last = next.map { (key, $0) }
+        return true
     }
 
     private func judge() {
