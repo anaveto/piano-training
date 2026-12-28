@@ -16,8 +16,10 @@ LOWEST = {'G': 30, 'F': 18, 'C': 28}        # step of the lowest line, counted f
 USUAL = {'G': 2, 'F': 4, 'C': 1}
 TREBLE, BASS = ('G', 2, 0), ('F', 4, 0)
 # MuseScore's names of the clefs.
-NAMES = {'G': TREBLE, 'G8vb': ('G', 2, -1), 'G8vbo': ('G', 2, -1), 'G15mb': ('G', 2, -2), 'G8va': ('G', 2, 1), 'G15ma': ('G', 2, 2), 'G1': ('G', 1, 0), 'F': BASS, 'F8vb': ('F', 4, -1), 'F15mb': ('F', 4, -2),
+NAMES = {'G': TREBLE, 'G8vb': ('G', 2, -1), 'G8vbo': ('G', 2, -1), 'G15mb': ('G', 2, -2), 'G8va': ('G', 2, 1), 'G15ma': ('G', 2, 2), 'G8vbp': TREBLE, 'G1': ('G', 1, 0), 'F': BASS, 'F8vb': ('F', 4, -1), 'F15mb': ('F', 4, -2),
          'F8va': ('F', 4, 1), 'F15ma': ('F', 4, 2), 'F3': ('F', 3, 0), 'F5': ('F', 5, 0), 'C1': ('C', 1, 0), 'C2': ('C', 2, 0), 'C3': ('C', 3, 0), 'C4': ('C', 4, 0), 'C5': ('C', 5, 0)}
+# The first MuseScore numbered them.
+NAMES.update({str(number): NAMES[name] for number, name in {0: 'G', 1: 'G8va', 2: 'G15ma', 3: 'G8vb', 4: 'F', 5: 'F8vb', 6: 'F15mb', 7: 'F3', 8: 'F5', 9: 'C1', 10: 'C2', 11: 'C3', 12: 'C4', 15: 'C5', 16: 'G1', 17: 'F8va', 18: 'F15ma'}.items()})
 
 
 def load(path):
@@ -50,7 +52,7 @@ def firsts(path):
             for voice in bar.findall('voice') or [bar]:
                 for e in voice:
                     if e.tag in ('Chord', 'Rest', 'location', 'Tuplet', 'tick', 'move'): break
-                    if e.tag == 'Clef' and index: own[index] = NAMES.get(e.findtext('concertClefType') or e.findtext('subtype') or 'G')
+                    if e.tag == 'Clef' and index: own[index] = NAMES.get((e.findtext('concertClefType') or e.findtext('subtype') or 'G').split('_')[0])     # F_19C: how it was drawn then
     return out, count
 
 
@@ -75,12 +77,23 @@ class Staff:
                 elif e.tag in ('backup', 'forward'): now += Fraction(int(e.findtext('duration')) * (-1 if e.tag == 'backup' else 1), division)
             self.clefs[index].sort(key=lambda c: c[0])
 
+    def worse(self, bar, clef, now, wanted):
+        """Whether a clef of the original costs its notes a ledger line each, as in some free arrangements; the clef before it is the better one to read."""
+        notes = []
+        for index in range(bar, len(self.bars)):
+            until = next((t for t, _ in self.clefs[index]), None) if index > bar or self.clefs[index] else None
+            if index > bar and wanted.get(index): break
+            notes += [k for t, k in self.notes[index] if until is None or t < until]
+            if until is not None: break
+        n = len(notes)
+        return n >= 4 and sum(ledger(k, clef) - ledger(k, now) for k in notes) >= n
+
     def lost(self):
         """{bar: clef} by the ledger lines: where bars from one on stand many lines off their staff and the other clef holds them, up to the next clef that is there."""
         out, now, begun = {}, TREBLE, 0; runs = []       # (first bar, clef that holds, [(bar, its lines, the other's, notes)])
         for index in range(len(self.bars)):
             written = self.clefs[index]
-            if written and written[0][0] == 0: now = written[0][1]; runs.append((index, now, []))
+            if written and written[0][0] == 0: now = [c for t, c in written if t == 0][-1]; runs.append((index, now, []))      # of two at one place the later one counts
             elif not runs: runs.append((index, now, []))
             until = next((t for t, _ in written if t > 0), None)
             here = [k for t, k in self.notes[index] if until is None or t < until]
@@ -109,8 +122,14 @@ class Staff:
 PRICE, MANY, FEW = 20, 2, 1      # measured against 1,750 originals: finds 8 of 10 lost clefs, and changes 2 of 1,000 notes whose clef was the writer's own
 
 
-def mend(root, original=None):
-    """Writes the lost clefs into the score; how many they were."""
+def fill(element, clef):
+    for e in list(element): element.remove(e)
+    ET.SubElement(element, 'sign').text = clef[0]; ET.SubElement(element, 'line').text = str(clef[1])
+    if clef[2]: ET.SubElement(element, 'clef-octave-change').text = str(clef[2])
+
+
+def mend(root, original=None, free=False):
+    """Writes the lost clefs into the score; how many they were. `free`: an arrangement, no edition, whose clefs count only where they can be read."""
     parts, known, count, number = root.findall('part'), None, 0, 0
     staves = [max([int(e.text) for e in p.iter('staves')] or [1]) for p in parts]
     if original:
@@ -121,20 +140,17 @@ def mend(root, original=None):
             number += 1; here = Staff(part, staff); now = TREBLE
             wanted = known[number] if known is not None else here.lost()
             for index, bar in enumerate(here.bars):
-                clef, written = wanted.get(index), here.clefs[index]
-                if clef == BASS and index == 0 and written and written[0][0] == 0 and known is None:
-                    # The first clef itself is wrong: a bass whose clef was never typed.
-                    old = next(c for c in bar.iter('clef') if int(c.get('number') or 1) == staff)
-                    for e in list(old): old.remove(e)
-                    ET.SubElement(old, 'sign').text = clef[0]; ET.SubElement(old, 'line').text = str(clef[1]); count += 1; now = clef; written = written[1:]
-                elif clef and not (written and written[0][0] == 0) and clef != now:
+                clef, written = wanted.get(index), here.clefs[index]; there = [c for t, c in written if t == 0]
+                if clef and there:
+                    # Another one stands in its place: that of the end of the bar before, or a first clef that was never typed.
+                    if clef != there[-1] and (index > 0 if known is not None else index == 0 and clef == BASS):
+                        fill([c for c in bar.iter('clef') if int(c.get('number') or 1) == staff][len(there) - 1], clef); count += 1; written = [w for w in written if w[0] > 0]; now = clef
+                elif clef and clef != now and not (free and known is not None and here.worse(index, clef, now, wanted)):
                     head = next((e for e in bar if e.tag in ('attributes', 'note', 'backup', 'forward')), None)
                     if head is None or head.tag != 'attributes':
                         head = ET.Element('attributes'); bar.insert(next((i for i, e in enumerate(bar) if e.tag not in ('print', 'barline', 'sound')), len(bar)), head)
-                    new = ET.Element('clef', number=str(staff)); ET.SubElement(new, 'sign').text = clef[0]; ET.SubElement(new, 'line').text = str(clef[1])
-                    if clef[2]: ET.SubElement(new, 'clef-octave-change').text = str(clef[2])
                     order = ('footnote', 'level', 'divisions', 'key', 'time', 'staves', 'part-symbol', 'instruments', 'clef')
-                    head.insert(sum(e.tag in order for e in head), new); count += 1; now = clef
+                    new = ET.Element('clef', number=str(staff)); fill(new, clef); head.insert(sum(e.tag in order for e in head), new); count += 1; now = clef
                 if written: now = written[-1][1]
     return count
 

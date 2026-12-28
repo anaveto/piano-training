@@ -43,7 +43,7 @@ class Score:
         `voices`: four of them, which the hands share as they can. `original`: the MuseScore file it was made from, for the clefs that got lost.
         `about`: title and composer, where the score may be for two players; nothing for a collection of keyboard music."""
         self.shared = voices
-        root = clefs.load(path); self.mended = clefs.mend(root, original)
+        root = clefs.load(path); self.mended = clefs.mend(root, original, about is not None)
         parts = [p for p in root.findall('part') if p.find('.//note/pitch') is not None]
         staves = [max([int(e.text) for e in p.iter('staves')] or [1]) for p in parts]
         self.sung = []
@@ -52,7 +52,8 @@ class Score:
             for part in parts[:-1]: self.sung += self.voice(part)
             parts, staves = parts[-1:], staves[-1:]
         if staves not in ([2], [1, 1]): raise Unfit(f'staves {staves}')
-        if staves == [1, 1] and about is not None:
+        self.pair = staves == [1, 1] and about is not None
+        if self.pair:
             names = {p.get('id'): p.findtext('part-name') or '' for p in root.iter('score-part')}
             try: parts = clefs.hands(parts, [names.get(p.get('id'), '') for p in parts], about)
             except clefs.TwoPlayers as e: raise Unfit(str(e))
