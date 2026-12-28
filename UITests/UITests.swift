@@ -2812,7 +2812,7 @@ final class UITests: XCTestCase {
         XCTAssertTrue(training.waitForExistence(timeout: 20))
         open()
         app.buttons["Step by step"].tap()
-        XCTAssertTrue(any("It comes back today").waitForExistence(timeout: 10))
+        XCTAssertTrue(title("It comes back today").waitForExistence(timeout: 10))
         shot("it comes back")
         func spot(_ text: String) -> XCUIElement { app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Bar' AND label CONTAINS %@", text)).firstMatch }
         let first = spot("Once right, or three tries").label
@@ -3010,15 +3010,16 @@ final class UITests: XCTestCase {
         taste.tap()
         XCTAssertTrue(app.navigationBars["Your taste"].waitForExistence(timeout: 5))
         shot("your taste")
-        app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Leaps: '")).firstMatch.tap()
-        app.buttons["Never"].firstMatch.tap()
-        XCTAssertTrue(app.buttons["Leaps: Never"].waitForExistence(timeout: 5))
         app.buttons["Set another word"].tap()
         XCTAssertTrue(app.navigationBars["Words"].waitForExistence(timeout: 5))
         shot("words")
-        app.buttons["Dance: By your ratings"].tap()
-        app.buttons["Not for now"].firstMatch.tap()
-        XCTAssertTrue(app.buttons["Dance: Not for now"].waitForExistence(timeout: 5))
+        for (word, choice) in [("Dance", "Not for now"), ("Leaps", "Never")] {
+            let row = app.buttons["\(word): By your ratings"]
+            scroll(to: row)
+            row.tap()
+            app.buttons[choice].firstMatch.tap()
+            XCTAssertTrue(app.buttons["\(word): \(choice)"].waitForExistence(timeout: 5), word)
+        }
         app.buttons["Done"].tap()
         app.navigationBars.buttons.firstMatch.tap()
         XCTAssertTrue(any("Leaps needs work, but you left it out").waitForExistence(timeout: 15))
