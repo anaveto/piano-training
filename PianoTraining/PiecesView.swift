@@ -340,8 +340,9 @@ struct PieceView: View {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 20) {
                         if let plate {
-                            if !plate.engraving.missing.isEmpty {
-                                Text("Not shown, because the app cannot draw it: bar\(plate.engraving.missing.count == 1 ? "" : "s") \(plate.engraving.missing.sorted().map { "\($0 + 1)" }.joined(separator: ", "))").foregroundStyle(.secondary)
+                            let missing = plate.engraving.missing.sorted()
+                            if let bar = missing.first {
+                                Text((missing.count == 1 ? piece.sheet.name(bar..<bar + 1).capitalizedFirst + " is" : "Bars \(missing.map { "\(piece.sheet.number($0))" }.joined(separator: ", ")) are") + " missing here. The app has noted why.").foregroundStyle(.secondary)
                             }
                             LazyVStack(spacing: 16) {
                                 ForEach(plate.engraving.lines.indices, id: \.self) { number in

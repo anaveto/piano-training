@@ -43,7 +43,9 @@ extension Sheet {
             do {
                 var out = try sheet.engrave(engraver, most, exercise, tolerant, flows, empty, stops)
                 (out.missing, out.reasons) = (Set(reasons.keys), reasons)
-                if !out.unread.isEmpty { log.error("\(self.title, privacy: .public): drawn without being read back: \(out.unread.sorted { $0.key < $1.key }.map { "bar \($0.key + 1), \($0.value)" }.joined(separator: "; "), privacy: .public)") }
+                for (what, bars) in [("not drawn", reasons), ("drawn without being read back", out.unread)] where !bars.isEmpty {
+                    log.error("\(self.title, privacy: .public), \(what, privacy: .public): \(bars.sorted { $0.key < $1.key }.map { "\(self.name($0.key..<$0.key + 1)), \($0.value)" }.joined(separator: "; "), privacy: .public)")
+                }
                 return out
             } catch let error as Broken {
                 guard tolerant, reasons[error.bar] == nil else { throw error.reason }
