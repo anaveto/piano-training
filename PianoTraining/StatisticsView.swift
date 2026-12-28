@@ -74,10 +74,19 @@ struct TallyRow: View {
     }
 }
 
-/// The share of right answers on each day, of all or of one note, chord or key, and all of them with their errors.
+/// The progress of a training above its own page.
 struct ProgressSheet: View {
-    @Environment(Statistics.self) private var statistics
     @Environment(\.dismiss) private var dismiss
+    let subject: Subject
+    let color: Color
+    var course: Course?
+
+    var body: some View { NavigationStack { ProgressPage(subject: subject, color: color, course: course).toolbar { Button("Done") { dismiss() } } } }
+}
+
+/// The share of right answers on each day, of all or of one note, chord or key, and all of them with their errors.
+struct ProgressPage: View {
+    @Environment(Statistics.self) private var statistics
     let subject: Subject
     let color: Color
     /// Of Sight reading, Chord notation and Notes and chords by ear, for what is known.
@@ -87,28 +96,25 @@ struct ProgressSheet: View {
     var body: some View {
         let ranked = subject.ranked(statistics.allTime(subject))
         let total = sum(statistics.allTime(subject))
-        NavigationStack {
-            PaperList {
-                Section {
-                    chart.frame(height: 220).padding(.vertical, 8)
-                    Text(total.count == 0 ? "No answers yet"
-                         : "All time: \((total.points / Double(total.count)).formatted(.percent.precision(.fractionLength(0)))) right of \(total.count)")
-                } header: {
-                    // As written: the heading's capitals would make another chord of it.
-                    Text("Right by day" + (chosen.map { ": \($0)" } ?? "")).textCase(chosen == nil ? .uppercase : nil)
-                }
-                if let course, subject == .keys, !course.curve.isEmpty { ReadingLevels(course: course) }
-                if let course, subject == .chords { Section { LabeledContent("Reads the symbols of tunes", value: "up to level \(course.settings.symbolLevel(of: course.items(.known)))") } }
-                if let course, subject == .notes { Section { LabeledContent("Chords of tunes known by ear", value: course.tuneChords) } }
-                let parts = subject == .theory ? Quiz.Kind.Part.allCases.map { (name: $0.rawValue, tally: sum(statistics.allTime(subject), of: $0.rawValue)) }.filter { $0.tally.count > 0 } : []
-                if !parts.isEmpty { Section("By what is asked") { rows(parts) } }
-                Section("Most errors, all time") { rows(ranked) }
+        PaperList {
+            Section {
+                chart.frame(height: 220).padding(.vertical, 8)
+                Text(total.count == 0 ? "No answers yet"
+                     : "All time: \((total.points / Double(total.count)).formatted(.percent.precision(.fractionLength(0)))) right of \(total.count)")
+            } header: {
+                // As written: the heading's capitals would make another chord of it.
+                Text("Right by day" + (chosen.map { ": \($0)" } ?? "")).textCase(chosen == nil ? .uppercase : nil)
             }
-            .font(.title3)
-            .navigationTitle(subject.title)
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar { Button("Done") { dismiss() } }
+            if let course, subject == .keys, !course.curve.isEmpty { ReadingLevels(course: course) }
+            if let course, subject == .chords { Section { LabeledContent("Reads the symbols of tunes", value: "up to level \(course.settings.symbolLevel(of: course.items(.known)))") } }
+            if let course, subject == .notes { Section { LabeledContent("Chords of tunes known by ear", value: course.tuneChords) } }
+            let parts = subject == .theory ? Quiz.Kind.Part.allCases.map { (name: $0.rawValue, tally: sum(statistics.allTime(subject), of: $0.rawValue)) }.filter { $0.tally.count > 0 } : []
+            if !parts.isEmpty { Section("By what is asked") { rows(parts) } }
+            Section("Most errors, all time") { rows(ranked) }
         }
+        .font(.title3)
+        .navigationTitle(subject.title)
+        .navigationBarTitleDisplayMode(.inline)
     }
 
     /// What one row counts; all of them without one. A part of Theory has the questions of several.

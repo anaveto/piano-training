@@ -16,9 +16,12 @@ struct TransposingView: View {
     var body: some View {
         SetUpPage(player, statistics, course, $settings, errorsBy: "music and distance", isEmpty: settings.autoTransposing ? course.isEmpty : own.list.isEmpty) {
             Section {
-                AutomaticRows(course, isOn: $settings.autoTransposing, chosen: $settings.transposing.chosen)
+                AutomaticRows(course, isOn: $settings.autoTransposing, chosen: $settings.transposing.chosen) {
+                    if course.hasTuneLevel { LabeledContent("Your level to read", value: Scale.reading.number(course.tuneLevel)).padding(.vertical, 6) }
+                }
+                if !settings.autoTransposing { Levels(.levels, .reading, $settings.transposing.levelLow, $settings.transposing.levelHigh).padding(.vertical, 6) }
             } footer: {
-                Text("The page stays in its key and you play it in another one: the line above the music says in which, and how far up or down that is. The music is new each time" + (settings.autoTransposing ? "; only the first step moves tunes that you have played before." : "."))
+                Text("The page stays in its key and you play it in another one: the line above the music says in which, and how far up or down that is. The music is new each time" + (settings.autoTransposing ? "; only the first step moves tunes that you have played before." : ". The level is that of the key that you play."))
             }
             if !settings.autoTransposing || own.chosen {
                 music
@@ -44,7 +47,7 @@ struct TransposingView: View {
     private var music: some View {
         Section("Music") {
             ForEach(Transposing.Kind.there) { kind in
-                Toggle(kind.name, kind.details, isOn: Binding { own.music.contains(kind) } set: { _ in settings.transposing.music.formSymmetricDifference([kind]) }).padding(.vertical, 6)
+                Toggle(kind.name, kind.details + (kind.hasMusic ? "" : " There are none yet."), isOn: Binding { own.music.contains(kind) } set: { _ in settings.transposing.music.formSymmetricDifference([kind]) }).padding(.vertical, 6)
             }
         }
     }

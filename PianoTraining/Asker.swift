@@ -426,7 +426,10 @@ final class Asker {
             if right || self.own.shows && !isNew { (phase, done) = (.shown, question.answer.count) } else if misses >= self.own.help { helps = true }
             if let tune = question.tune {
                 // The tune is heard with the chords that were found.
-                if right { self.question?.sounds = tune.sounds(found.map(\.notes), tempo: self.own.tempo) }
+                if right {
+                    self.question?.sounds = tune.sounds(found.map(\.notes), tempo: self.own.tempo)
+                    Harmonised.keep(tune, found)
+                }
                 own.judge(taken.pairs, zip(taken.moments, question.answer).map { $0.found?.notes ?? $1 }, tells: false)
             } else { own.judge(taken.pairs, question.answered(taken.moments.map(\.keys)), tells: phase == .shown || helps || isNamed) }
             given = own
@@ -681,7 +684,10 @@ final class Asker {
         if isNew || isMet { course.shown(question.item) } else { count(true, strokes.isEmpty ? attempt?.played ?? [] : strokes.map(\.key), asked.map { now - $0 }) }
         advance()
         // The tune is heard with the chords that were found.
-        if let tune = question.tune { self.question?.sounds = tune.sounds(found.map(\.notes), tempo: own.tempo) }
+        if let tune = question.tune {
+            self.question?.sounds = tune.sounds(found.map(\.notes), tempo: own.tempo)
+            Harmonised.keep(tune, found)
+        }
         (phase, incorrect, isTurned, done) = (.shown, false, false, question.answer.count)
         // Found by ear: it sounds once more with its name.
         next(playing: isNew ? misses == 0 && course.subject != .theory : own.repeats)
