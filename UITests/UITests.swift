@@ -5472,6 +5472,8 @@ final class UITests: XCTestCase {
 
     /// Another colour for the right notes, picked as the user does; the pictures show it on the staff.
     func testColor() {
+        // In a simulator without the services that no test needs it is a button, else a colour well.
+        let well = app.descendants(matching: .any)["Color of right notes"].firstMatch
         step("add A")
         see("Connected")
         app.buttons["Sight reading"].tap()
@@ -5479,7 +5481,7 @@ final class UITests: XCTestCase {
         XCTAssertTrue(app.buttons["Settings"].waitForExistence(timeout: 5))
         app.buttons["Settings"].tap()
         lead(to: "Sheet music and colors")
-        app.colorWells.firstMatch.tap()
+        well.tap()
         let grid = app.otherElements["Color Spectrum"].firstMatch
         XCTAssertTrue(grid.waitForExistence(timeout: 5))
         // A blue in the middle of the grid's second column.
@@ -5490,7 +5492,7 @@ final class UITests: XCTestCase {
         settled(1)
         shot("beside")
         print("PICKER still there: \(grid.exists)")
-        func right() -> String { app.colorWells.firstMatch.value as? String ?? "" }
+        func right() -> String { well.value as? String ?? "" }
         XCTAssertTrue(right().contains("blue"), right())
         app.buttons["Done"].tap()
         settled(1)
