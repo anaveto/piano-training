@@ -16,10 +16,35 @@ final class UITests: XCTestCase {
 
     /// Every page that opens from the first one, with its settings, upright and on its side: no button covers another one or hangs over the edge. The pictures
     /// show the rest.
-    func testEveryPageUpright() throws { try everyPage(.portrait) }
-    func testEveryPageAcross() throws { try everyPage(.landscapeLeft) }
+    func testHomeUpright() throws { try everyPage(nil, .portrait) }
+    func testHomeAcross() throws { try everyPage(nil, .landscapeLeft) }
+    func testSightReadingUpright() throws { try everyPage("Sight reading", .portrait) }
+    func testSightReadingAcross() throws { try everyPage("Sight reading", .landscapeLeft) }
+    func testLeadSheetsUpright() throws { try everyPage("Lead sheets", .portrait) }
+    func testLeadSheetsAcross() throws { try everyPage("Lead sheets", .landscapeLeft) }
+    func testNotesByEarUpright() throws { try everyPage("Notes and chords by ear", .portrait) }
+    func testNotesByEarAcross() throws { try everyPage("Notes and chords by ear", .landscapeLeft) }
+    func testPlayingByEarUpright() throws { try everyPage("Playing by ear", .portrait) }
+    func testPlayingByEarAcross() throws { try everyPage("Playing by ear", .landscapeLeft) }
+    func testChordNotationUpright() throws { try everyPage("Chord notation", .portrait) }
+    func testChordNotationAcross() throws { try everyPage("Chord notation", .landscapeLeft) }
+    func testProgressionsUpright() throws { try everyPage("Progressions", .portrait) }
+    func testProgressionsAcross() throws { try everyPage("Progressions", .landscapeLeft) }
+    func testKeysUpright() throws { try everyPage("Keys, intervals, analysis", .portrait) }
+    func testKeysAcross() throws { try everyPage("Keys, intervals, analysis", .landscapeLeft) }
+    func testScalesUpright() throws { try everyPage("Scales and exercises", .portrait) }
+    func testScalesAcross() throws { try everyPage("Scales and exercises", .landscapeLeft) }
+    func testRhythmUpright() throws { try everyPage("Rhythm", .portrait) }
+    func testRhythmAcross() throws { try everyPage("Rhythm", .landscapeLeft) }
+    func testImprovisationUpright() throws { try everyPage("Improvisation", .portrait) }
+    func testImprovisationAcross() throws { try everyPage("Improvisation", .landscapeLeft) }
+    func testLearnAPieceUpright() throws { try everyPage("Learn a piece", .portrait) }
+    func testLearnAPieceAcross() throws { try everyPage("Learn a piece", .landscapeLeft) }
+    func testRepertoireUpright() throws { try everyPage("Repertoire", .portrait) }
+    func testRepertoireAcross() throws { try everyPage("Repertoire", .landscapeLeft) }
 
-    private func everyPage(_ way: UIDeviceOrientation) throws {
+    /// The page behind that button of the first page; the first page itself without one.
+    private func everyPage(_ title: String?, _ way: UIDeviceOrientation) throws {
         step("silent")
         step("add A")
         see("Connected")
@@ -68,10 +93,7 @@ final class UITests: XCTestCase {
             app.buttons["Done"].firstMatch.tap()
             sleep(1)
         }
-        try through("home", 2)
-        app.swipeDown(velocity: 2000)
-        try settings("home", 6)
-        for title in ["Sight reading", "Lead sheets", "Notes and chords by ear", "Playing by ear", "Chord notation", "Progressions", "Keys, intervals, analysis", "Scales and exercises", "Rhythm", "Improvisation", "Learn a piece", "Repertoire"] {
+        if let title {
             let button = app.buttons[title].firstMatch
             XCTAssertTrue(button.waitForExistence(timeout: 10), title)
             button.tap()
@@ -82,6 +104,10 @@ final class UITests: XCTestCase {
             try settings(title, 8)
             app.navigationBars.buttons.firstMatch.tap()
             XCTAssertTrue(app.buttons["Automatic practice"].waitForExistence(timeout: 10), "back from \(title)")
+        } else {
+            try through("home", 2)
+            app.swipeDown(velocity: 2000)
+            try settings("home", 6)
         }
         odd.forEach { print("ODD \($0)") }
         print("LOOKED at \(looks) screens")
@@ -6254,4 +6280,19 @@ final class Corrections {
         taps = 0
     }
     func on(_ name: String) -> Bool { app.buttons[name].firstMatch.isSelected }
+}
+
+/// In place of XCTest's own, which look for the first time after a second and then write a description of the page before each further look.
+extension XCUIElement {
+    @nonobjc func waitForExistence(timeout: TimeInterval) -> Bool { stands(true, timeout) }
+    @nonobjc func waitForNonExistence(timeout: TimeInterval) -> Bool { stands(false, timeout) }
+
+    private func stands(_ there: Bool, _ timeout: TimeInterval) -> Bool {
+        let end = Date.now + timeout
+        while exists != there {
+            if .now >= end { return false }
+            RunLoop.current.run(until: .now + 0.2)
+        }
+        return true
+    }
 }

@@ -1,6 +1,9 @@
 #!/bin/zsh
 # Runs the app in the iPad simulator from a fresh install, with tools/fakepiano.swift as the keyboard: the tests run
-# at the same time, two unless SIMS names more simulators, each in its own. The simulator starts without its call and system sound
+# at the same time, the longest first, each in a simulator of its own: "Test iPad 1", "Test iPad 2" and on, which all runs on this Mac share,
+# as many as the number in ~/Library/Caches/piano-training-tests/size says, read anew before each test;
+# or those of SIMS (names with commas between them). Of two runs the one with fewer tests has the next free one, so that a small
+# change does not wait for a full set. The simulator starts without its call and system sound
 # services: their sound stream made the Mac's speakers crackle (2026-12-25; none in the runs since). The app plays
 # nothing in the simulator.
 #   test.sh OUTPUT_DIR TEST...     TEST: testDefaults, testSettings, testChords, testChordAnswers, testSound, testEager,
@@ -12,7 +15,8 @@
 #                                        testMyScores, testBarNumbers, testPicture, testScanEditor, testCorrectPage, testCorrectPageAcross, testCorrectWhole, testCorrectWholeAcross, testEditorRows, testBarChoice, testConfirm, testReadPicture, testReadPDF, testManyPages, testReadWrong, testFailedPhoto, testPhotoLog, testShare, testRhythm, testSkills, testHarmony, testLeads,
 #                                        testReadingOptions, testTechniqueForms, testPlayingByEar, testAutomaticPlayingByEar,
 #                                        testTheory, testTheoryPassages, testTheoryNewChord, testAutomaticTheory, testFourParts, testByHeart, testImprovisation, testAutomaticImprovisation, testEvenness, testShading,
-#                                        testTurns, testSmallerPart, testFreeReading, testMakeExercise, testTriads, testLeaps, testWall, testEndsAsked, testEndsPlayed, testFirstSteps, testCountOffSign, testPianoSounds, testMetronome, testDontKnowQuestions, testDontKnowReading, testDontKnowHarmony, testHarmonyMinor, testStaves, testDontKnow, testOwnChords, testStudies, testEmptyChoice, testBooks, testBooksRenewed, testBarsGone, testSigns, testEveryBlock, testFewBars, testFewBarsPieces, testFailedPhotoTechnique, testPeriod, testFromBook, testScores, testScoresAcross, testScoreFromWeb, testPageAtIMSLP, testDelete, testRefuse
+#                                        testTurns, testSmallerPart, testFreeReading, testMakeExercise, testTriads, testLeaps, testWall, testEndsAsked, testEndsPlayed, testFirstSteps, testCountOffSign, testPianoSounds, testMetronome, testDontKnowQuestions, testDontKnowReading, testDontKnowHarmony, testHarmonyMinor, testStaves, testDontKnow, testOwnChords, testStudies, testEmptyChoice, testBooks, testBooksRenewed, testBarsGone, testSigns, testEveryBlock, testFewBars, testFewBarsPieces, testFailedPhotoTechnique, testPeriod, testFromBook, testScores, testScoresAcross, testScoreFromWeb, testPageAtIMSLP, testDelete, testRefuse,
+#                                        test and Home, SightReading, LeadSheets, NotesByEar, PlayingByEar, ChordNotation, Progressions, Keys, Scales, Rhythm, Improvisation, LearnAPiece, Repertoire and Upright or Across: every page behind that button
 #                                  writes TEST.log, TEST.piano.log and TEST.xcresult there
 set -u
 here="${0:A:h}"; out="$1"; mkdir -p "$out"
@@ -237,12 +241,59 @@ PY
   done
   print quit >&3; exec 3>&-; kill $stream 2>/dev/null
   grep -E "error:|Test Case.*(passed|failed)" "$out/$test.log"
+  local took="$(sed -nE "s/^Test Case.* $test\]' passed \(([0-9]+).*/\1/p" "$out/$test.log")"
+  [[ -z "$took" ]] || print "$took" > "$shared/$test.seconds"
   [[ -n "${KEEP:-}" ]] || xcrun simctl shutdown "$sim"
 }
-# Two simulators, or those of SIMS (names with commas between them): each takes the next test that none has taken.
-sims=("${(@s:,:)${SIMS:-${SIM1:-iPad (10th generation)},${SIM2:-iPad Air 11-inch (M2)}}}")
+zmodload zsh/system
+shared="$HOME/Library/Caches/piano-training-tests"; mkdir -p "$shared"   # the locks of the simulators, who waits, how long each test took
+tests=(${(f)"$(for test in ${@:2}; do print "$(cat "$shared/$test.seconds" 2>/dev/null || print 9999) $test"; done | sort -rn | sed 's/.* //')"})
 taken="$(mktemp -d)"
-for sim in $sims; do
-  { for test in ${@:2}; do mkdir "$taken/$test" 2>/dev/null && run "$test" "$sim"; done } &
-done
-wait
+size() { cat "$shared/size" 2>/dev/null || print 6 }
+# Whether a process of a mark "NAME.PID" is still there.
+lives() { kill -0 "${1##*.}" 2>/dev/null }
+
+# Waits for a simulator of the pool and holds it: its number in $held, the lock in $lock.
+hold() {
+  local mark="$shared/wait.$#tests.$sysparams[pid]" other smaller n
+  : > "$mark"
+  while true; do
+    smaller=
+    for other in "$shared"/wait.*(N); do
+      lives "$other" || { rm -f "$other"; continue; }
+      (( ${${other#*/wait.}%.*} < $#tests )) && smaller=1
+    done
+    [[ -n "$smaller" ]] || for (( n = 1; n <= $(size); n++ )); do
+      : >> "$shared/$n.lock"
+      zsystem flock -t 0 -f lock "$shared/$n.lock" 2>/dev/null && { held=$n; rm -f "$mark"; return; }
+    done
+    sleep 1
+  done
+}
+
+if [[ -n "${SIMS:-}" ]]; then
+  for sim in "${(@s:,:)SIMS}"; do
+    { for test in $tests; do mkdir "$taken/$test" 2>/dev/null && run "$test" "$sim"; done } &
+  done
+  wait
+else
+  KEEP=1
+  : > "$shared/run.$$"
+  for (( worker = 1; worker <= 14 && worker <= $#tests; worker++ )); do
+    { for test in $tests; do
+        mkdir "$taken/$test" 2>/dev/null || continue
+        hold; sim="Test iPad $held"
+        xcrun simctl list devices available | grep -F "    $sim (" > /dev/null || xcrun simctl create "$sim" "iPad (10th generation)" > /dev/null
+        # A run that was broken off leaves its keyboard there.
+        [[ -e "$shared/$held.busy" ]] && xcrun simctl shutdown "$sim" 2>/dev/null
+        : > "$shared/$held.busy"
+        run "$test" "$sim"
+        rm -f "$shared/$held.busy"; zsystem flock -u $lock
+      done } &
+  done
+  wait
+  rm -f "$shared/run.$$"
+  # The last run ends the simulators.
+  for other in "$shared"/run.*(N); do lives "$other" && exit; rm -f "$other"; done
+  for lock in "$shared"/*.lock(N); do xcrun simctl shutdown "Test iPad ${lock:t:r}" 2>/dev/null; done
+fi
