@@ -96,8 +96,6 @@ let log = Logger(OSLog.disabled)
                 expect("the times", written.map(\.key) == starts, "\(name) staff \(staff) \(written.map(\.key).prefix(20)) \(starts.prefix(20))")
                 expect("no key twice at once", asked.allSatisfy { Set($0).count == $0.count }, name)
             }
-            // Crossed hands may meet, and a scale in contrary motion begins with both thumbs on one key.
-            if hands == 2, motion != .crossed, !(motion == .contrary && form == .run) { expect("no key for both hands at once", Dictionary(grouping: piece.notes.filter { $0.key > 0 }, by: \.start).values.allSatisfy { Set($0.map(\.key)).count == $0.count }, "\(name) \(motion)") }
             expect("the loudness", form.isPedalled || ([.free, .top, .bottom].contains(drill.loudness) || hands < 2 && [.right, .left].contains(drill.loudness)) == piece.signs.isEmpty, "\(name) \(piece.signs.count)")
             if drill.touch == .legato, hands != 1, !lines[0].isEmpty {
                 let open = Set(piece.notes.filter { $0.staff == 0 && $0.key > 0 && $0.touch == .legato }.map(\.start)).count
@@ -449,7 +447,49 @@ let log = Logger(OSLog.disabled)
     say(Drill("dorian:run")!.keys(for: [MusicKey(rawValue: 25)]).map { Drill("dorian:run")!.title(in: $0) + " \($0.sharps)" } == ["F♯ Dorian scale 4"], "F♯m chosen: F♯ Dorian with four sharps")
 }
 
+/// Both hands in every exercise and key: none has to go to a key that the other one holds, strikes as well or has just left.
+@MainActor func apart(_ part: Int, _ parts: Int) {
+    typealias Slot = (keys: Set<Int>, start: Double, end: Double)
+    func meeting(_ hands: [[Slot]]) -> (Double, Set<Int>)? {
+        var first = 0
+        for own in hands[0] {
+            while first < hands[1].count, hands[1][first].end < own.start - 1 { first += 1 }
+            for other in hands[1][first...].prefix(while: { $0.start < own.end + 1 }) where other.end > own.start - 1 && !own.keys.isDisjoint(with: other.keys) { return (own.start, own.keys.intersection(other.keys)) }
+        }
+        return nil
+    }
+    var bad: [String: (count: Int, first: String)] = [:], count = 0, outside = 0, number = 0
+    for material in Material.all { for form in Drill.forms(material) { for motion in form.isBass || form == .reach ? [Drill.Motion.octave] : Drill.Motion.allCases {
+        for octaves in form.isBass || form == .reach ? [1] : [1, 2, 3, 4] { for figure in motion.isParallel ? [4] : [1, 2, 3, 4] {
+            var drill = Drill(material: material.id, form: form, hands: 2, motion: motion, octaves: octaves, figure: figure)
+            if drill.range < octaves { continue }
+            for key in drill.keys {
+                number += 1
+                guard number % parts == part else { continue }
+                (drill.start, drill.pattern, drill.order) = (form.isBass ? 0 : number / parts % 3, Pattern.ready[number / parts % Pattern.ready.count].id, number / parts % 24)
+                (drill.leap, drill.seed, drill.holder) = (Leap.ready[number / parts % Leap.ready.count], number, 1 + number / parts % 5)
+                let own = drill.fitted(in: key), lines = own.hands(in: key), lengths = own.lengths(in: key), thumbs = own.thumbs(in: key)
+                var hands = (0...1).map { staff -> [Slot] in
+                    var now = 0.0
+                    return zip(lines[staff], lengths[staff]).map { tones, length in defer { now += length.ticks }; return (Set(tones.map(\.key)), now, now + length.ticks) }
+                }
+                for staff in 0...1 where !thumbs[staff].isEmpty { hands[staff] = (hands[staff] + thumbs[staff].enumerated().map { ([$1.key], 1920 * Double($0), 1920 * Double($0 + 1)) }).sorted { $0.start < $1.start } }
+                count += 1
+                if !hands.joined().allSatisfy({ $0.keys.allSatisfy((21...108).contains) }) { outside += 1 }
+                if let (tick, keys) = meeting(hands) {
+                    let name = "\(form.rawValue), \(motion.rawValue), \(own.octaves)"
+                    bad[name] = ((bad[name]?.count ?? 0) + 1, bad[name]?.first ?? "\(own.id) in \(key.name) at \(Int(tick)): \(keys.sorted())")
+                }
+            }
+        } }
+    } } }
+    say(outside == 0, "\(count) exercises for both hands on the keyboard, \(outside) beyond it")
+    say(bad.isEmpty, "no hand goes to a key that the other one holds or has just left: \(bad.values.reduce(0) { $0 + $1.count }) do")
+    for (name, own) in bad.sorted(by: { $0.key < $1.key }) { say(false, "\(name): \(own.count), as \(own.first)") }
+}
+
 MainActor.assumeIsolated {
+    if CommandLine.arguments[1] == "apart" { return apart(Int(CommandLine.arguments[2])!, Int(CommandLine.arguments[3])!) }
     let part = Int(CommandLine.arguments[1])!, parts = Int(CommandLine.arguments[2])!
     if part == 0 { fingers(); evenness(); orders(); basses(); leaps(); loudness(); found(); try! cuts() }
     if part == 0 || parts == 0 { voices(); pedal(); given() }

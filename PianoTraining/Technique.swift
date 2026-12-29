@@ -475,25 +475,32 @@ extension Drill {
         }
     }
 
-    /// Whether both hands have a key in common at one moment; a chord of the left one lasts a bar.
-    private func meet(_ hands: [[[Tone]]]) -> Bool {
-        let keys = hands.map { $0.map { Set($0.map(\.key)) } }
-        if motion.isParallel { return zip(keys[0], keys[1]).contains { !$0.isDisjoint(with: $1) } }
-        let starts = Self.starts(timed(keys[0].count))
-        return keys[0].indices.contains { keys[1].indices.contains(starts[$0] / 1920) && !keys[0][$0].isDisjoint(with: keys[1][starts[$0] / 1920]) }
+    /// Whether a hand has to go to a key that the other one holds, strikes as well or has just left.
+    static func meet(_ hands: [[Strike]]) -> Bool {
+        let all = hands.map { line in zip(line, starts(line.map(\.length))).map { (keys: Set($0.tones.map(\.key)), start: $1, end: $1 + Int($0.length.ticks.rounded())) } }
+        var first = 0
+        for own in all[0] {
+            while first < all[1].count, all[1][first].end < own.start - 2 { first += 1 }
+            var next = first
+            while next < all[1].count, all[1][next].start <= own.end + 2 {
+                if !own.keys.isDisjoint(with: all[1][next].keys) { return true }
+                next += 1
+            }
+        }
+        return false
     }
 
     /// `base`, `low`: the octaves in which the right and the left hand begin, where they are an octave apart.
     private func placed(in key: MusicKey) -> (hands: [[[Tone]]], base: Int, low: Int) {
         // A hand that spans an octave is two octaves from the other one: the thumbs would share a key.
         let letter = Self.tonic(key.sharps, source).letter, apart = [.octaves, .brokenOctaves, .full].contains(form) ? 2 : 1
-        // The right hand goes an octave higher where it would meet the left one on a key.
+        // The right hand goes higher, or the left one where they are crossed, until no hand has to go to a key that the other one holds or has just left.
         var lift = 0, base = range > 2 || hands == 2 && motion == .crossed ? 3 : letter > 3 ? 3 : 4
         func both(_ base: Int) -> [[[Tone]]] {
-            let right = line(key.sharps, base: base + lift, upward: true, shift: motion == .third && hands == 2 ? third : 0)
-            let left = motion == .contrary && hands == 2 ? line(key.sharps, base: base - (form == .run ? 0 : apart), upward: false, left: true)
+            let right = line(key.sharps, base: base + (motion == .crossed ? 0 : lift), upward: true, shift: motion == .third && hands == 2 ? third : 0)
+            let left = motion == .contrary && hands == 2 ? line(key.sharps, base: base - apart, upward: false, left: true)
                 : hands == 2 && !motion.isParallel ? held(in: key, base: base - 1, bars: bars(of: right.count))
-                : line(key.sharps, base: hands < 2 ? base - 1 : motion == .crossed ? base + apart : base - apart, upward: true, shift: hands < 2 ? 0 : motion == .sixth ? third : motion == .behind ? -1 : 0, left: true)
+                : line(key.sharps, base: hands < 2 ? base - 1 : motion == .crossed ? base + apart + lift : base - apart, upward: true, shift: hands < 2 ? 0 : motion == .sixth ? third : motion == .behind ? -1 : 0, left: true)
             return [hands == 1 ? [] : right.flatMap { Array(repeating: $0, count: struck) }, hands == 0 ? [] : motion.isParallel || hands == 1 ? left.flatMap { Array(repeating: $0, count: struck) } : left]
         }
         func fit() {
@@ -501,9 +508,19 @@ extension Drill {
             while both(base).joined().joined().contains(where: { $0.key < 21 }) { base += 1 }
         }
         fit()
-        // Crossed hands may, and a scale in contrary motion begins with both thumbs on one key.
-        if hands == 2, motion != .crossed, !(motion == .contrary && form == .run), form == .held && !motion.isParallel || meet(both(base)) { lift = 1; fit() }
-        return (both(base), base + lift, motion == .crossed ? base + 1 : base - 1)
+        func meets() -> Bool {
+            let own = both(base), lengths = timed(own[0].count)
+            return Self.meet([zip(own[0], lengths).map { ($0, $1) }, own[1].enumerated().map { ($1, motion.isParallel ? lengths[$0] : Sheet.Length(type: 1)) }])
+        }
+        if hands == 2 {
+            if form == .held, !motion.isParallel { lift = 1; fit() }
+            let before = lift
+            while lift < 3, meets() { lift += 1; fit() }
+            // Moved apart they lie around the middle of the keyboard, between E4 and F4.
+            func middle() -> Int { let keys = both(base).joined().joined().map(\.key); return (keys.min() ?? 0) + (keys.max() ?? 0) }
+            if lift > before { while middle() > 141 { base -= 1 }; fit() }
+        }
+        return motion == .crossed ? (both(base), base, base + 1 + lift) : (both(base), base + lift, base - 1)
     }
 }
 
