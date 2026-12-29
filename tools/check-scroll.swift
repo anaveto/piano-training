@@ -45,7 +45,7 @@ final class Film: @unchecked Sendable {
                         let place = from + y * image.bytesPerRow + 4 * (image.width / 8 + x * image.width * 3 / 4 / columns)
                         (dark[y * columns + x], red[y * columns + x]) = (243 - min(243, place[1]), Int(place[2]) > Int(place[1]) + 22)
                     } }
-                    lock.lock(); frames.append(Frame(at: at, dark: dark, red: red)); let isKept = frames.count % 6 == 1; lock.unlock()
+                    lock.lock(); frames.append(Frame(at: at, dark: dark, red: red)); let isKept = frames.count % 3 == 1; lock.unlock()
                     if let folder, isKept {
                         DispatchQueue.global().async { try? NSBitmapImageRep(cgImage: image).representation(using: .jpeg, properties: [.compressionFactor: 0.6])!.write(to: folder.appending(path: String(format: "%010.0f.jpg", at * 1000))) }
                     }
@@ -89,7 +89,7 @@ let near = 0.05
     let gaps = all.filter { $0.count > 4 }.map { Int((($0[4] - $0[0]) * 5).rounded()) }
     guard let most = Dictionary(grouping: gaps, by: { $0 }).max(by: { $0.value.count < $1.value.count })?.key else { return ([], ["no staff in \(frames.count) pictures"], true) }
     let space = Double(most) / 20, foot = Double(page.upperBound) - 4 * space
-    var turns: [Move] = [], over = 0, apart = 0, new = 0, last: (at: Double, staves: [Double])?
+    var turns: [Move] = [], over: [Double] = [], apart = 0, new = 0, last: (at: Double, staves: [Double])?
     for (frame, own) in zip(frames, all) {
         var staves: [Double] = [], index = 0, loose = 0
         while index < own.count {
@@ -99,7 +99,7 @@ let near = 0.05
             index += 1
         }
         // One or two alone are signs of the pedal.
-        guard loose < 3 else { over += 1; last = nil; continue }
+        guard loose < 3 else { over.append(frame.at); last = nil; continue }
         defer { last = (frame.at, staves) }
         // The page opens with all that stands on it.
         guard let last, !last.staves.isEmpty, frame.at - last.at < 0.2 else { continue }
@@ -121,7 +121,7 @@ let near = 0.05
     // The film may end on the way of one, also at a picture that was taken twice.
     if let turn = turns.last, turn.after == nil || frames.last!.at - turn.to < 0.3 { turns.removeLast() }
     var faults: [String] = []
-    if over > 0 { faults.append("lines over each other in \(over) pictures") }
+    if !over.isEmpty { faults.append("lines over each other in \(over.count) pictures, \(over.prefix(4).map { "\(Int($0 * 1000))" }.joined(separator: " "))") }
     if apart > 0 { faults.append("not all by the same step in \(apart)") }
     if new > 0 { faults.append("something new on the page in \(new)") }
     // It took less than from the last picture before it to the first after it, and more than from the first to the last on the way.
@@ -167,20 +167,20 @@ MainActor.assumeIsolated {
     window.animationBehavior = .none; window.ignoresMouseEvents = true; window.contentView = NSHostingView(rootView: page); window.orderBack(nil)
     precondition(NSScreen.screens.allSatisfy { !$0.frame.intersects(window.frame) })
     var ends: [Double] = []
-    if kind == "free" {
-        // Four notes a second; there a line is over with its last one.
-        Timer.scheduledTimer(withTimeInterval: 0.25, repeats: true) { _ in MainActor.assumeIsolated {
-            guard reader.phase == .playing, let row = reader.rows.first(where: { $0.id == reader.current }), let tick = row.passage.waiting else { return }
-            let notes = row.passage.piece.notes, now = Clock.now
-            for key in Set(notes.indices.filter { notes[$0].start == tick && notes[$0].key > 0 }.map { notes[$0].key }) { reader.key(key, true, now); reader.key(key, false, now + 0.01) }
-            if let next = row.passage.waiting, next >= Int(row.line.end) { ends.append(now) }
-        } }
-    }
+    // What has no beat is played, four notes a second; there a line is over with its last one.
+    Timer.scheduledTimer(withTimeInterval: 0.25, repeats: true) { _ in MainActor.assumeIsolated {
+        guard reader.phase == .playing, let row = reader.rows.first(where: { $0.id == reader.current }), case let own = row.passage, let tick = own.waiting else { return }
+        let notes = own.piece.notes, now = Clock.now
+        for key in Set(notes.indices.filter { own.isPlayed($0) && notes[$0].start == tick && notes[$0].key > 0 && notes[$0].end > tick }.map { notes[$0].key + own.shift }) { reader.key(key, true, now); reader.key(key, false, now + 0.01) }
+        if let next = own.waiting, next >= Int(row.line.end) { ends.append(now) }
+    } }
     let film = Film()
     film.run(UInt32(window.windowNumber), height: Int(size.height))
     @MainActor func judged() {
         // Between the line that names the task and the one with the count, which has a space of 8 above it.
         // The last one on the page has none after it yet.
+        // A round without a beat is over a beat after its last note.
+        ends += Set(reader.rows.dropLast().filter(\.passage.isFree).map(\.passage.end)).filter { $0 < .infinity }
         ends += reader.rows.dropLast().filter { $0.passage.isScheduled && !$0.passage.isFree }.map { $0.passage.start + $0.passage.sounds(Int($0.line.end)) * $0.passage.tick }
         let frames = film.end(), (turns, faults, isKnown) = judge(frames, (part == nil ? 40 : 0)..<Int(size.height) - 80, seconds: seconds, ends: ends, least: isSlow ? 1 : 2)
         let name = ["counted": "reading, counted off", "joined": "reading without a count", "piece": "a piece", "free": "a piece in free tempo", "slow": "reading at 60, counted off"][kind] ?? "\(kind), counted off"
