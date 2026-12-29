@@ -248,7 +248,7 @@ struct ScorePages: OpenPage {
             var pictures: [UIImage] = []
             var work = work, top = 0.0
             for number in pages.chosen ?? [] {
-                guard let page = own.page(at: number), let picture = await Drawer.shared.picture(page, Self.size(of: page)) else { continue }
+                guard let page = own.page(at: number), let picture = await Drawer.shared.picture(page, Self.size(of: page)).map({ PhotoReader.upright($0, most: 2600) }) else { continue }
                 // Places on the page become places in the picture.
                 let box = page.bounds(for: .cropBox), scale = picture.size.width / (page.rotation % 180 == 0 ? box.width : box.height)
                 for bar in work.sheet.bars.indices where one.pages[bar] == number {

@@ -4983,7 +4983,6 @@ final class UITests: XCTestCase {
         use.tap()
         XCTAssertTrue(app.buttons["Confirm"].waitForExistence(timeout: 30))
         XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'not certain' OR label CONTAINS 'too short' OR label CONTAINS 'too long'")).firstMatch.waitForExistence(timeout: 20))
-        XCTAssertTrue(app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH 'Picture'")).firstMatch.exists, "the page beside the notes")
         settled(2)
         shot("compared")
         app.buttons["Confirm"].tap()

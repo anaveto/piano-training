@@ -206,6 +206,8 @@ struct PiecesView: View {
             log.error("\(entry.title, privacy: .public): \(error, privacy: .public)")
             problem = "“\(entry.title)” cannot be shown."
         }
+        // An exercise that is practised in every key at once is there to be started.
+        if entry.whole == true { course.adopt(settings) }
     }
 
     /// A file from Files or from another app: a score or a picture.
