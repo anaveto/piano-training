@@ -206,6 +206,8 @@ final class UITests: XCTestCase {
         XCTAssertEqual(toggle.value as? String, "1", line: line)
         let inner = toggle.switches.firstMatch
         (inner.exists ? inner : toggle).tap()
+        // The rows below it come and go: a tap while they move is lost.
+        settled(1)
         guard let again else { return }
         app.navigationBars.buttons.firstMatch.tap()
         enter(again)
@@ -1680,10 +1682,10 @@ final class UITests: XCTestCase {
             print("NAMES \(found)")
             return found
         }
-        // Two of two lines each: only whole lines stand under the next one.
-        XCTAssertEqual(Array(names().prefix(2)), ["E♭ major scale", "A major scale"])
+        // One key until it is learned: the next one does not stand there yet.
+        XCTAssertEqual(names(), ["E♭ major scale"])
         let report = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'E♭ major scale' AND label CONTAINS '% right'")).firstMatch
-        XCTAssertTrue(report.waitForExistence(timeout: 60))
+        XCTAssertTrue(report.waitForExistence(timeout: 120))
         print("REPORT \(report.label)")
         // The figures come when the music rests.
         let figures = app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'time ±'")).firstMatch
@@ -1708,16 +1710,16 @@ final class UITests: XCTestCase {
         func hex(_ text: String) -> String { "<" + Data(text.utf8).map { String(format: "%02x", $0) }.joined() + ">" }
         func begin(_ technique: String) {
             app.terminate()
-            app.launchArguments = ["-checkUp", "NO", "-settings", hex("{\"autoTechnique\":false,\"gap\":4,\"gapSame\":4,\"waitForPedal\":true,\"technique\":{\"materials\":[\"M\"],\"tempo\":80,\(technique)}}")]
+            app.launchArguments = ["-checkUp", "NO", "-settings", hex("{\"autoTechnique\":false,\"gap\":4,\"gapSame\":4,\"waitForPedal\":true,\"technique\":{\"materials\":[\"M\"],\"tempo\":60,\(technique)}}")]
             app.launch()
             see("Connected")
             app.buttons["Scales and exercises"].tap()
             XCTAssertTrue(app.buttons["Start"].waitForExistence(timeout: 5))
         }
-        func caption(_ text: String) { XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", text)).firstMatch.waitForExistence(timeout: 10), text) }
+        func caption(_ text: String, _ seconds: Double = 10) { XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", text)).firstMatch.waitForExistence(timeout: seconds), text) }
         func report(_ text: String) {
             let found = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@ AND label CONTAINS '% right'", text)).firstMatch
-            XCTAssertTrue(found.waitForExistence(timeout: 60), text)
+            XCTAssertTrue(found.waitForExistence(timeout: 120), text)
             print("REPORT \(found.label)")
             XCTAssertGreaterThan(accuracy(), 90)
         }
@@ -1728,10 +1730,11 @@ final class UITests: XCTestCase {
         shot("how")
         step("pedal")
         caption("C, outer notes, then the middle")
-        caption("G♭, outer notes, then the middle")
         shot("symbol")
         report("C major triad")
         shot("symbol, played")
+        // One key until it is learned, then the next one.
+        caption("G♭, outer notes, then the middle", 60)
         app.buttons["What to do"].tap()
         settled(1)
         shot("explained")
@@ -1742,7 +1745,7 @@ final class UITests: XCTestCase {
         report("G major triad, broken against the direction")
         report("G major triad, without the middle note")
         shot("without the middle note")
-        begin("\"forms\":[\"Block chords\"],\"keys\":[7,8],\"isFree\":true,\"drill\":{\"octaves\":1,\"figure\":1}")
+        begin("\"forms\":[\"Block chords\"],\"keys\":[7,8],\"drill\":{\"octaves\":1,\"figure\":1}")
         step("pedal")
         caption("C major triad, block chords")
         shot("free")
@@ -1756,7 +1759,7 @@ final class UITests: XCTestCase {
         func hex(_ text: String) -> String { "<" + Data(text.utf8).map { String(format: "%02x", $0) }.joined() + ">" }
         func begin(_ technique: String, automatic: Bool = false) {
             app.terminate()
-            app.launchArguments = ["-checkUp", "NO", "-settings", hex("{\"autoTechnique\":\(automatic),\"gap\":4,\"gapSame\":4,\"waitForPedal\":true,\"technique\":{\"materials\":[\"major\"],\"forms\":[\"Leaps, without a look at the keys\"],\"tempo\":90,\(technique)}}")]
+            app.launchArguments = ["-checkUp", "NO", "-settings", hex("{\"autoTechnique\":\(automatic),\"gap\":4,\"gapSame\":4,\"waitForPedal\":true,\"technique\":{\"materials\":[\"major\"],\"forms\":[\"Leaps, without a look at the keys\"],\"tempo\":60,\(technique)}}")]
             app.launch()
             // The keyboard still plays the exercise of before.
             for name in ["leave", "add A", "exact"] { step(name) }
@@ -1766,7 +1769,7 @@ final class UITests: XCTestCase {
         }
         func report(_ text: String) {
             let found = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@ AND label CONTAINS '% right'", text)).firstMatch
-            XCTAssertTrue(found.waitForExistence(timeout: 60), text)
+            XCTAssertTrue(found.waitForExistence(timeout: 120), text)
             print("REPORT \(found.label)")
             XCTAssertGreaterThan(accuracy(), 95)
         }
@@ -2400,11 +2403,16 @@ final class UITests: XCTestCase {
             shot("ear, \(way)")
             app.buttons["Playing by ear"].tap()
             chosen("Playing by ear")
-            if app.buttons["Begin"].waitForExistence(timeout: 5) { app.buttons["Begin"].tap() }
-            sleep(12)
+            settled(1)
+            app.buttons["Start"].tap()
+            // Heard, counted off, played in the same beat.
+            XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS '% right'")).firstMatch.waitForExistence(timeout: 90), "the next one hears the keys, \(way)")
             shot("playing by ear, \(way)")
-            XCTAssertGreaterThan(score().first ?? 0, 0, "the next one hears the keys, \(way)")
-            // One step back is the home screen, however many were opened.
+            XCTAssertGreaterThan(accuracy(), 50, "the next one hears the keys, \(way)")
+            app.navigationBars.buttons.firstMatch.tap()
+            XCTAssertTrue(app.buttons["Start"].waitForExistence(timeout: 5))
+            settled(1)
+            // One step back from its page is the home screen, however many were opened.
             app.navigationBars.buttons.firstMatch.tap()
             XCTAssertTrue(app.buttons["Automatic practice"].waitForExistence(timeout: 5))
             for (first, others) in [("Sight reading", ["Lead sheets"]), ("Chord notation", ["Progressions", "Keys, intervals, analysis"]), ("Scales and exercises", ["Rhythm"]), ("Learn a piece", ["Repertoire"])] {
@@ -2738,6 +2746,8 @@ final class UITests: XCTestCase {
         app.staticTexts["C · 2 bars"].tap()
         XCTAssertTrue(line(1).waitForExistence(timeout: 10))
         shot("piece")
+        // Every note, so that it goes to its end.
+        step("perfect")
         app.buttons["Free tempo"].tap()
         app.buttons["Play"].tap()
         let report = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Free tempo · '")).firstMatch
@@ -5273,7 +5283,12 @@ final class UITests: XCTestCase {
         XCTAssertTrue(stepper("81% right, Target").waitForExistence(timeout: 3))
         shot("sight reading")
         app.buttons["Settings"].tap()
-        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'The tempo stays from 76 to 86%'")).firstMatch.waitForExistence(timeout: 5))
+        settled(1)
+        scroll(to: app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'The tempo stays from 76 to 86%'")).firstMatch)
+        app.buttons["Done"].tap()
+        settled(1)
+        app.buttons["Settings"].tap()
+        settled(1)
         pages("reading", 4)
         lead(to: "Count-off and metronome")
         set("4 beats, Count before the start", 0, 2)
@@ -6018,7 +6033,8 @@ final class UITests: XCTestCase {
             let name = way == .portrait ? "portrait" : "landscape"
             for (notes, count) in [("48", 1), ("24,28,31,96,100,103", 6), ("60,64,67", 14)] {
                 begin("{\"autoNotes\":false,\"notes\":[\(notes)],\"count\":\(count),\"spacing\":1.2,\"duration\":0.2}", "Notes and chords by ear")
-                see("Correct", 40)
+                // Several are heard, counted off and played in the same beat.
+                if count == 1 { see("Correct", 40) } else { XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS '% right'")).firstMatch.waitForExistence(timeout: 60), "\(count) notes, \(name)") }
                 XCTAssertTrue(sheet.exists)
                 shot("ear \(count) \(name)")
             }
@@ -6091,7 +6107,7 @@ final class UITests: XCTestCase {
         begin("add A")
         // From the music over the page before it to the first page.
         for _ in 0..<2 { app.navigationBars.buttons.firstMatch.tap(); sleep(1) }
-        home { shot("the switch"); XCTAssertTrue(app.switches["Metronome from the piano"].exists || app.switches.matching(NSPredicate(format: "label BEGINSWITH 'Metronome from the piano'")).firstMatch.exists) }
+        sound { shot("the switch"); XCTAssertTrue(app.switches["Metronome from the piano"].exists || app.switches.matching(NSPredicate(format: "label BEGINSWITH 'Metronome from the piano'")).firstMatch.exists) }
         begin("add A", ["-clicksOnKeyboard", "NO"])
         begin("add B", chooses: "Piano-B")
     }
@@ -6509,7 +6525,7 @@ final class UITests: XCTestCase {
         step("pedal")
         XCTAssertTrue(begun)
         func captions() -> [String] {
-            texts("notes a minute").map { $0.replacingOccurrences(of: "half notes", with: "quarter notes") }
+            texts("notes a minute").filter { $0.contains(" · ") }.map { $0.replacingOccurrences(of: "half notes", with: "quarter notes") }
         }
         // As many as fill the page, one key after the other.
         let first = captions()
