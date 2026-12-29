@@ -41,11 +41,12 @@ extension Course {
     /// One at the very start of each training.
     static var checksUp: Bool { UserDefaults.standard.object(forKey: "checkUp") == nil || UserDefaults.standard.bool(forKey: "checkUp") }
 
-    var isPlacing: Bool { placement != nil }
+    /// One runs. It asks for all of the training: while one part is worked by itself it waits.
+    var isPlacing: Bool { placement != nil && focus == nil }
     /// What the line above an exercise says of it.
     func remark(_ item: String) -> String? { isPlacing ? "check-up" : isNew(item) ? "new" : nil }
     /// One comes the next time that the training begins.
-    var awaitsPlacement: Bool { isPlacing || (isUntouched || isOutdated || lacksSpeeds || lacksLeaps) && Self.checksUp && subject != .passages }
+    var awaitsPlacement: Bool { placement != nil || (isUntouched || isOutdated || lacksSpeeds || lacksLeaps) && Self.checksUp && subject != .passages }
     /// Chord notation: major and minor chords can be read, from which playing by chord symbols begins.
     var readsChords: Bool {
         let first = path.filter { ["", "m"].contains(Chord(id: $0)?.type.rawValue) }
@@ -256,6 +257,7 @@ extension Course {
 
     /// The next question of the check-up. `Course.next` asks for it.
     func nextPlaced(_ last: String?) -> String? {
+        guard isPlacing else { return nil }
         closeCheckUp()
         guard let own = expected else { return nil }
         guard own.size == path.count, !hasKinds || own.plan != nil else {
