@@ -70,8 +70,7 @@ run() {
   # "command": what a function of the shell starts (xcrun in ~/.zshenv) does not get the signal that ends it.
   command xcrun simctl spawn "$sim" "$out/fakepiano" < "$fifo" > "$out/$test.piano.log" 2>&1 &
   exec 3> "$fifo"
-  # From the app's own log file, not from "log stream": the Mac's log service, which all simulators share, gave the lines up to 79 s late with six of them at work (2026-12-29).
-  python3 -I "$here/follow-log.py" ~/Library/Developer/CoreSimulator/Devices/$sim/data/Containers/Data/Application >&3 2>/dev/null &
+  command xcrun simctl spawn "$sim" log stream --level debug --style compact --predicate 'subsystem == "PianoTraining"' >&3 2>/dev/null &
   local stream=$!
   TEST_RUNNER_STEPS="$out/$test.steps" xcodebuild $common -destination "platform=iOS Simulator,id=$sim" -only-testing:"UITests/UITests/$test" \
     -resultBundlePath "$out/$test.xcresult" test-without-building 2>&1 | while IFS= read -r line; do
