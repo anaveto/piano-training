@@ -25,6 +25,7 @@ struct RepertoireView: View {
     let player: Player
     let statistics: Statistics
     let courses: Courses
+    @Environment(\.horizontalSizeClass) private var size
     @State private var mine = Repertoire.shared
     private var wish: NextPieces.Wish { Wishes.shared.wish }
     @State private var showsSettings = false
@@ -68,7 +69,10 @@ struct RepertoireView: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             SettingsButton(shows: $showsSettings)
-            if PieceList.isThere { NavigationLink { BooksView(player: player, statistics: statistics, course: courses.passages) } label: { Text("My books") } }
+            if PieceList.isThere { NavigationLink { BooksView(player: player, statistics: statistics, course: courses.passages) } label: {
+                // In a narrow window the words would push the name of the page out of the bar, and with it the way to the other pages.
+                if size == .compact { Label("My books", systemImage: "books.vertical").labelStyle(.iconOnly) } else { Text("My books") }
+            } }
             Menu("Files", systemImage: "square.and.arrow.up.on.square") {
                 Button("Import a file", systemImage: "square.and.arrow.down") { takes = true }
                 Button("Save everything", systemImage: "doc") { give(whole: true) }

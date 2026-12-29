@@ -263,6 +263,8 @@ final class UITests: XCTestCase {
         for _ in 0..<40 where !(row.exists && row.isHittable) { app.swipeUp(velocity: 600) }
         row.tap()
         XCTAssertTrue(app.navigationBars[name].waitForExistence(timeout: 5), name, line: line)
+        // A tap while the page is still coming is lost.
+        settled(1)
     }
 
     /// Where the sound comes from and how loud, in the menu of the home page.
@@ -3825,6 +3827,8 @@ final class UITests: XCTestCase {
         // The newest one is the last. The question about notifications comes at any moment of the first start, over the pictures.
         for _ in 0..<5 where !photos.buttons["Share"].firstMatch.waitForExistence(timeout: 3) {
             if system.buttons["Don’t Allow"].exists { system.buttons["Don’t Allow"].tap() }
+            // The welcome comes late on a busy Mac.
+            if photos.buttons["Continue"].exists { photos.buttons["Continue"].tap() }
             all.element(boundBy: all.count - 1).tap()
         }
         settled(2)
@@ -5522,9 +5526,9 @@ final class UITests: XCTestCase {
         XCTAssertTrue(app.buttons["Settings"].waitForExistence(timeout: 5))
         app.buttons["Settings"].tap()
         lead(to: "Sheet music and colors")
-        well.tap()
         let grid = app.otherElements["Color Spectrum"].firstMatch
-        XCTAssertTrue(grid.waitForExistence(timeout: 5))
+        for _ in 0..<3 where !grid.exists { well.tap(); _ = grid.waitForExistence(timeout: 5) }
+        XCTAssertTrue(grid.exists)
         // A blue in the middle of the grid's second column.
         grid.coordinate(withNormalizedOffset: CGVector(dx: 0.125, dy: 0.45)).tap()
         shot("picker")

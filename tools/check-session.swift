@@ -1319,24 +1319,28 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
         wait(0.15) { sign.look(); return false }
         trainer.key(30, true); trainer.key(30, false)
         until("play"); print("    \(name): \(sign.told())")
-        same("\(name), the first question, one key too early", sign.take() + " \(trainer.strays)", "listen play 1")
+        // One note is all there is to hear: a key after its beginning is the answer.
+        same("\(name), the first question, one key too early", sign.take() + " \(trainer.strays)", "listen play \(asksNotes ? 0 : 1)")
         trainer.stop(); sign.look(); trainer.start(settings); until("play")
         same("\(name), after a pause", sign.take(), "- listen play")
         let keys = asksNotes ? trainer.notes.question.map { [$0] } : trainer.short.question!.answer.map { $0.map(\.key) }
-        for key in keys.joined() { trainer.key(key + 1, true) }; keys.joined().forEach { trainer.key($0 + 1, false) }
+        // Keys that are right in no octave: with a right one the question waits for the rest of the answer.
+        let classes = Set(keys.joined().map { $0 % 12 }), off = (1...11).first { step in !keys.joined().contains { classes.contains(($0 + step) % 12) } }!, low = (24...35).first { !classes.contains($0 % 12) }!
+        print("    \(name): \(keys), wrong by \(off), \(low)")
+        for key in keys.joined() { trainer.key(key + off, true) }; keys.joined().forEach { trainer.key($0 + off, false) }
         if !asksNotes {
             // More keys, and the last one stays down.
-            for _ in 0..<7 { wait(0.2) { sign.look(); return false }; trainer.key(31, true); trainer.key(31, false) }
-            trainer.key(31, true); wait(1.3) { sign.look(); return false }
+            for _ in 0..<7 { wait(0.2) { sign.look(); return false }; trainer.key(low, true); trainer.key(low, false) }
+            trainer.key(low, true); wait(1.3) { sign.look(); return false }
             same("\(name), while keys come and one is down", sign.take(), "play")
-            trainer.key(31, false)
+            trainer.key(low, false)
         }
         let up = now; until("listen"); let waited = now - up
         if !asksNotes { expect("turns, \(name): heard again \(String(format: "%.2f", waited)) s after the last key was up", waited > 0.99 && waited < 1.3) }
         until("play"); same("\(name), heard again", sign.take(), "play listen play")
         wait(0.4); asksNotes ? trainer.notes.replay() : trainer.short.replay(); sign.look()
         let stops = player.stops; trainer.key(keys[0][0], true)
-        same("\(name), a first key while it sounds again", sign.take() + " \(player.stops - stops) \(trainer.strays)", "listen play 1 1")
+        same("\(name), a first key while it sounds again", sign.take() + " \(player.stops - stops) \(trainer.strays)", asksNotes ? "listen - 1 0" : "listen play 1 1")
         for (index, key) in keys.joined().enumerated() where index > 0 { trainer.key(key, true) }
         keys.joined().forEach { trainer.key($0, false) }
         wait(6) { sign.look(); return sign.row.count == 4 }
