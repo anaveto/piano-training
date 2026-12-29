@@ -431,7 +431,7 @@ final class UITests: XCTestCase {
 
     func accuracy() -> Int {
         let text = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Accuracy '")).firstMatch
-        let label = text.exists ? text.label : ""
+        let label = text.waitForExistence(timeout: 5) ? text.label : ""
         print("ACCURACY \(label)")
         return Int(label.filter(\.isNumber)) ?? -1
     }
@@ -2255,7 +2255,8 @@ final class UITests: XCTestCase {
         shot("landscape")
         home {
             app.buttons["Home screen and daily targets"].firstMatch.tap()
-            XCTAssertTrue(app.switches["Rhythm"].waitForExistence(timeout: 5))
+            XCTAssertTrue(app.navigationBars["Home screen"].waitForExistence(timeout: 5))
+            scroll(to: app.switches["Rhythm"])
             app.switches["Rhythm"].switches.firstMatch.tap()
             app.navigationBars["Home screen"].buttons.firstMatch.tap()
         }
