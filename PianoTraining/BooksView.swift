@@ -26,7 +26,7 @@ struct BooksView: OpenPage {
                 if !books.all.isEmpty {
                     Section("\(books.all.count) book\(books.all.count == 1 ? "" : "s")") {
                         ForEach(books.all) { book in
-                            NavigationLink { BookPage(player: player, statistics: statistics, course: course, id: book.id) } label: { BookRow(book: book, state: Self.state(book)) }
+                            NavigationLink { Same(BookPage(player: player, statistics: statistics, course: course, id: book.id)) } label: { BookRow(book: book, state: Self.state(book)) }
                                 .swipeActions { Button("Remove", role: .destructive) { books.remove(book.id) }.tint(.badText) }
                         }
                     }
@@ -160,7 +160,7 @@ struct BookPage: OpenPage {
                     if !works.isEmpty {
                         Section("Pieces") {
                             ForEach(works) { work in
-                                NavigationLink { RepertoirePiece(player: player, statistics: statistics, course: course, id: work.id) } label: {
+                                NavigationLink { Same(RepertoirePiece(player: player, statistics: statistics, course: course, id: work.id)) } label: {
                                     HStack {
                                         name(work)
                                         Spacer()

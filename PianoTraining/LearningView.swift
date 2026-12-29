@@ -50,7 +50,7 @@ struct LearningView: OpenPage {
         .onPaper()
         .navigationTitle("Learn it step by step")
         .navigationBarTitleDisplayMode(.inline)
-        .navigationDestination(item: $part) { SightReadingView(player, statistics, course, settings, waiting: false, part: $0) }
+        .navigationDestination(item: $part) { Same(SightReadingView(player, statistics, course, settings, waiting: false, part: $0)) }
         .sheet(isPresented: $changes) { SectionsView(id: id) }
         .onAppear {
             finish()

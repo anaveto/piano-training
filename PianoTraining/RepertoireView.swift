@@ -47,7 +47,7 @@ struct RepertoireView: View {
     var body: some View {
         PaperList {
             if !text.isEmpty { results } else {
-                if PieceSearch.isThere { NavigationLink("What is this piece?") { IdentifyView(player: player, statistics: statistics, courses: courses) } }
+                if PieceSearch.isThere { NavigationLink("What is this piece?") { Same(IdentifyView(player: player, statistics: statistics, courses: courses)) } }
                 if PieceList.isThere { next }
                 if !mine.due.isEmpty {
                     Section { ForEach(mine.due) { row($0) } } header: { Text("To play again today") } footer: { Text("Pieces you want to keep ready. Each time, they come back later.") }
@@ -69,7 +69,7 @@ struct RepertoireView: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             SettingsButton(shows: $showsSettings)
-            if PieceList.isThere { NavigationLink { BooksView(player: player, statistics: statistics, course: courses.passages) } label: {
+            if PieceList.isThere { NavigationLink { Same(BooksView(player: player, statistics: statistics, course: courses.passages)) } label: {
                 // In a narrow window the words would push the name of the page out of the bar, and with it the way to the other pages.
                 if size == .compact { Label("My books", systemImage: "books.vertical").labelStyle(.iconOnly) } else { Text("My books") }
             } }
@@ -182,7 +182,7 @@ struct RepertoireView: View {
             Section {
                 ForEach(found.bare) { one in
                     let composer = list.name(one.c), id = OwnPiece.id(one.title, composer)
-                    NavigationLink { RepertoirePiece(player: player, statistics: statistics, course: courses.passages, id: id, named: (one.title, composer)) } label: {
+                    NavigationLink { Same(RepertoirePiece(player: player, statistics: statistics, course: courses.passages, id: id, named: (one.title, composer))) } label: {
                         HStack {
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(one.title)
@@ -199,7 +199,7 @@ struct RepertoireView: View {
         }
     }
 
-    private func page(_ id: String, isSight: Bool = false) -> some View { RepertoirePiece(player: player, statistics: statistics, course: courses.passages, id: id, isSight: isSight) }
+    private func page(_ id: String, isSight: Bool = false) -> some View { Same(RepertoirePiece(player: player, statistics: statistics, course: courses.passages, id: id, isSight: isSight)) }
 
     private func hand(_ title: String, _ composer: String) {
         let own = OwnPiece(id: OwnPiece.id(title, composer), title: title, composer: composer)
@@ -380,7 +380,7 @@ struct RepertoirePiece: OpenPage {
             }
             if !parts.isEmpty {
                 Section("Its parts") { ForEach(parts) { part in
-                    NavigationLink { RepertoirePiece(player: player, statistics: statistics, course: course, id: part.id) } label: {
+                    NavigationLink { Same(RepertoirePiece(player: player, statistics: statistics, course: course, id: part.id)) } label: {
                         VStack(alignment: .leading, spacing: 2) {
                             Text(part.title)
                             Text(part.levels + (part.isTyped ? " · score in the app" : "")).font(.body).foregroundStyle(.secondary)
@@ -390,11 +390,11 @@ struct RepertoirePiece: OpenPage {
             }
             PieceScores(desk: desk, piece: piece, listed: work, hasParts: parts.contains(where: \.isTyped), own: own?.work, open: { open($0, works: $1) }) { work in change { $0.work = work } }
             let books = Books.shared.books(with: id)
-            if !books.isEmpty { Section("In your books") { ForEach(books) { book in NavigationLink { BookPage(player: player, statistics: statistics, course: course, id: book.id) } label: { Text([book.name, book.detail].filter { !$0.isEmpty }.joined(separator: " · ")) } } } }
+            if !books.isEmpty { Section("In your books") { ForEach(books) { book in NavigationLink { Same(BookPage(player: player, statistics: statistics, course: course, id: book.id)) } label: { Text([book.name, book.detail].filter { !$0.isEmpty }.joined(separator: " · ")) } } } }
             if work != nil {
                 ForEach([(-1, "Easier, of the same kind"), (0, "More like this"), (1, "Harder, of the same kind")], id: \.0) { way, name in
                     if let all = like[way], !all.isEmpty { Section(name) { ForEach(all) { other in
-                        NavigationLink { RepertoirePiece(player: player, statistics: statistics, course: course, id: other.id) } label: {
+                        NavigationLink { Same(RepertoirePiece(player: player, statistics: statistics, course: course, id: other.id)) } label: {
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(other.title)
                                 Text("\(mine.list.composer(other)) · \(other.levels)").font(.body).foregroundStyle(.secondary)
@@ -415,7 +415,7 @@ struct RepertoirePiece: OpenPage {
             like = await Task.detached { Dictionary(uniqueKeysWithValues: [-1, 0, 1].map { ($0, list.like(work, $0)) }) }.value
         }
         .opensScores(desk, of: piece, player: player) { tie($0) }
-        .navigationDestination(item: $opened) { PieceView(player: player, statistics: statistics, course: course, id: $0) }
+        .navigationDestination(item: $opened) { Same(PieceView(player: player, statistics: statistics, course: course, id: $0)) }
         .onChange(of: own?.state, initial: true) { known() }
     }
 

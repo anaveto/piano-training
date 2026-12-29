@@ -122,7 +122,7 @@ struct HomeView: View {
                 Inbox.shared.isOpen = false
             }
             .onDisappear { midi.scan(false) }
-            .navigationDestination(isPresented: $opensPieces) { CategoryPage(places: Category.pieces.places, courses: courses, place: .training(.passages)) }
+            .navigationDestination(isPresented: $opensPieces) { Same(CategoryPage(places: Category.pieces.places, courses: courses, place: .training(.passages))) }
             .onChange(of: Inbox.shared.file, initial: true) { if Inbox.shared.file != nil, !Inbox.shared.isOpen { opensPieces = true } }
         }
         .onChange(of: scenePhase) { if scenePhase == .active { midi.refresh() } }
@@ -158,7 +158,7 @@ struct HomeView: View {
     /// One tap, and the app leads through everything; below it what it begins with, and why.
     private var practice: some View {
         let chosen = courses.all(settings), first = Practice.needed(chosen)
-        return NavigationLink { AutomaticView(player: player, courses: courses) } label: {
+        return NavigationLink { Same(AutomaticView(player: player, courses: courses)) } label: {
             VStack(spacing: 4) {
                 Text("Automatic practice").font(.title.bold())
                 if let first { Text("\(first.title). \(first.reason)").font(.title3).lineLimit(2).minimumScaleFactor(0.7) }

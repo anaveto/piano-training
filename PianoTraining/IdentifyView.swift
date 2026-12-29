@@ -201,7 +201,7 @@ struct IdentifyView: OpenPage {
         }
         .font(.title3)
         .safeAreaInset(edge: .top, spacing: 0) { if let own = added.flatMap({ mine[$0] }) { Added(own: own, undo: { mine.remove(own.id); added = nil }, open: { opened = own.id }) } }
-        .navigationDestination(item: $opened) { id in RepertoirePiece(player: player, statistics: statistics, course: courses.passages, id: id).onAppear { isBelow = true } }
+        .navigationDestination(item: $opened) { id in Same(RepertoirePiece(player: player, statistics: statistics, course: courses.passages, id: id)).onAppear { isBelow = true } }
         .onPaper()
         .navigationTitle("What is this piece?")
         .navigationBarTitleDisplayMode(.inline)
@@ -319,7 +319,7 @@ struct IdentifyView: OpenPage {
             Spacer(minLength: 0)
             if let own = mine[id] { Text(own.state.rawValue).font(.body).foregroundStyle(.goodText) } else { AddButton { add(id, title, composer) } }
         }
-        return NavigationLink { RepertoirePiece(player: player, statistics: statistics, course: courses.passages, id: id, named: (title, composer)).onAppear { isBelow = true } } label: { words }
+        return NavigationLink { Same(RepertoirePiece(player: player, statistics: statistics, course: courses.passages, id: id, named: (title, composer))).onAppear { isBelow = true } } label: { words }
     }
 
     private func play(_ match: Identifier.Match) {
