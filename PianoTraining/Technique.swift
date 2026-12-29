@@ -139,6 +139,29 @@ struct Drill: Codable, Hashable {
             default: nil
             }
         }
+        /// The explanation beside its switch, where every one has its own.
+        var about: String {
+            switch self {
+            case .run: "The notes one after the other, up and down again."
+            case .octaves: "Each note together with the one an octave higher, in one hand."
+            case .brokenOctaves: "Each note and the one an octave higher, one after the other, in one hand."
+            case .tremolo: "The lowest note of the chord and the others in quick turns."
+            case .thirds: "Two notes at once in one hand, a third apart."
+            case .fourths: "Two notes at once in one hand, a fourth apart."
+            case .sixths: "Two notes at once in one hand, a sixth apart."
+            case .doubleTrills: "Two thirds side by side in quick turns, in one hand."
+            case .trills: "Two keys side by side in quick turns."
+            case .turns: "Around each note: the one above it, itself, the one below it, itself."
+            case .pattern: "A short figure for the fingers that begins again on each step of the scale."
+            case .alberti: "The notes of each chord in the order lowest, highest, middle, highest."
+            case .waltz: "The bass note on the first beat, the chord on the two others."
+            case .stride: "A low bass note, then the chord higher up, in turns."
+            case .boogie: "A repeated bass figure of eighths, as in blues."
+            case .walking: "A bass line with a new note on each beat."
+            case .tenths: "The lowest note of the chord, its fifth and, an octave higher, its third, one after the other."
+            default: help!
+            }
+        }
     }
     enum Motion: String, Codable, CaseIterable {
         case octave = "An octave apart", third = "A tenth apart", sixth = "A sixth apart", contrary = "Contrary", crossed = "Hands crossed", behind = "Left hand one position behind", chord = "Left hand holds the chord", cadence = "Left hand plays ii–V–I"
@@ -974,7 +997,21 @@ extension Drill {
 
 extension Drill {
     /// The groups that take turns from day to day.
-    enum Family: String, CaseIterable { case scales = "Scales", arpeggios = "Arpeggios", chords = "Chords", octaves = "Octaves", double = "Double notes", fingers = "Fingers", leaps = "Leaps", left = "Left hand", pedal = "Pedal" }
+    enum Family: String, CaseIterable { case scales = "Scales", arpeggios = "Arpeggios", chords = "Chords", octaves = "Octaves", double = "Double notes", fingers = "Fingers", leaps = "Leaps", left = "Left hand", pedal = "Pedal"
+        var about: String {
+            switch self {
+            case .scales: "the notes of a key up and down, and five fingers in one place"
+            case .arpeggios: "the notes of a chord one after the other"
+            case .chords: "chords struck together, or split between the fingers"
+            case .octaves: "octaves in one hand, together or broken, and growing leaps"
+            case .double: "thirds, fourths and sixths in one hand"
+            case .fingers: "trills, turns, patterns, and one key with changing fingers"
+            case .leaps: "far keys, without a look at the hands"
+            case .left: "Alberti bass, waltz, stride, boogie, walking bass and broken tenths"
+            case .pedal: "chords and bass notes joined or held by the right pedal"
+            }
+        }
+    }
     var family: Family {
         switch form {
         case .run: source.isChord ? .arpeggios : .scales

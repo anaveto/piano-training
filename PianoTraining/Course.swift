@@ -88,6 +88,8 @@ final class Course {
         var doubts: [String: Int]?
         /// What had its practice round; and of Progressions the first tries that were not good enough and changed nothing.
         var practised: Set<String>?
+        /// Playing by ear: a phrase was right, or the check-up was passed. Since then the rhythm counts everywhere.
+        var phrased: Bool?
     }
 
     /// What was played today: how often each part and each exercise, and the exercises that are put away until tomorrow.
@@ -194,6 +196,10 @@ final class Course {
     }
 
     /// Goes on by these settings. Items that they leave out keep what they have.
+    /// The settings ask for it; in Automatic practice what stands open of an area that was just switched off is still played.
+    func asks(_ item: String) -> Bool { path.contains(item) || isOff(item) }
+    func isOff(_ item: String) -> Bool { settings.leavesAreas && Area(subject: subject, part: part(of: item)).isOff(settings) }
+
     func adopt(_ settings: Settings) {
         self.settings = settings
         let (all, order) = switch subject {
@@ -498,6 +504,7 @@ final class Course {
             for item in path where !taken.contains(item) && self[item].stage == .learning && isFirm(item) && (isOld || self[item].isTaken == true) { saved.items[item] = nil }
         }
         saved.ladder = subject == .technique ? 5 : 3
+        if subject == .byEar, !passed.isEmpty { saved.phrased = true }
         if climbs {
             saved.isPlaced = true
             return save()
@@ -677,6 +684,14 @@ final class Course {
         answer(chord, right: right, seconds: seconds ?? .infinity, usual: true)
     }
 
+    /// Of the easiest phrases only the notes count, until one of any level was right.
+    func countsNotesAlone(_ item: String) -> Bool { item == "melody:1" && saved.phrased != true }
+    func phraseWasRight() {
+        guard saved.phrased != true else { return }
+        saved.phrased = true
+        save()
+    }
+
     /// Counts the first answer to something that was heard, or asked in words.
     func answer(heard item: String, right: Bool, seconds: Double) {
         if isPlacing { return placed(item, right ? 1 : 0) }
@@ -794,17 +809,18 @@ extension Course {
 
     /// Counts the first answer to a question: each note for itself, and a sequence also as a whole. In a sequence a note
     /// takes less time than alone, so that only single notes tell the usual time.
-    func answer(_ question: [Int], _ played: [Int], seconds: Double) {
-        let count = question.count, each = seconds / Double(count)
-        if isPlacing { return placed(count > 1 ? "x\(count)" : "\(question[0])", question == played && each <= 5 ? 1 : 0) }
+    /// `right`: of a row that is played in time, where the keys alone do not tell.
+    func answer(_ question: [Int], _ played: [Int], seconds: Double, right: Bool? = nil) {
+        let count = question.count, each = seconds / Double(count), right = right ?? (question == played)
+        if isPlacing { return placed(count > 1 ? "x\(count)" : "\(question[0])", right && each <= 5 ? 1 : 0) }
         self.count(of: "\(question[0])")
-        self.note(question == played)
+        self.note(right)
         for (note, key) in zip(question, played) {
             answer("\(note)", right: note == key, seconds: each, usual: count == 1)
             // The note that it was taken for comes back beside it.
             if settings.askMistaken, note != key, self["\(key)"].stage != .waiting { back["\(key)"] = saved.asked + Int.random(in: 1...max(1, settings.mistakenWithin)) }
         }
-        if count > 1 { answer("x\(count)", right: question == played, seconds: each, usual: false) }
+        if count > 1 { answer("x\(count)", right: right, seconds: each, usual: false) }
     }
 
     /// Notes that are known or nearly so, those that are due first; none follows itself.
@@ -839,7 +855,7 @@ extension Course {
     static func words(_ grade: Int) -> String { "\(Scale.reading.words(bookLevels[grade] ?? 1.7)) (the book's grade \(grade))" }
     static func title(_ grade: Int) -> String { "\(Scale.reading.number(bookLevels[grade] ?? 1.7)) (grade \(grade))" }
     /// Under the one share an exercise was too hard, over the other too easy, as is one without a mistake in any case.
-    private var hard: Double { band?.lowerBound ?? Double(max(0, goal.target - goal.margin)) / 100 }
+    var hard: Double { band?.lowerBound ?? Double(max(0, goal.target - goal.margin)) / 100 }
     private var easy: Double { band?.upperBound ?? min(0.999, Double(goal.target + goal.margin) / 100) }
     /// The check-up of Technique: from this share on an exercise is clean.
     var clean: Double { Double(settings.clean) / 100 }

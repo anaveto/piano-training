@@ -30,12 +30,18 @@ final class Trainer {
     private(set) var isNew = false
     /// The new note was tried by ear: from then on it stands on the staff with its name.
     private(set) var isNamed = false
+    /// What to say of a question that stood open and went, as the settings no longer ask for it; until the next key.
+    var gone: String?
     /// The question that stood open when it was stopped: it comes once more, and what was counted of it stays.
     @ObservationIgnored private var kept: (question: [Int], isNew: Bool, isNamed: Bool, isCounted: Bool)?
     /// When the keyboard's turn began; nothing once the first answer to the question was given.
     @ObservationIgnored private var asked: Double?
     /// The last keys, as many as were asked.
     @ObservationIgnored private var tail: [Int] = []
+    /// The question sounds, for the first time or again, or the answer. The keys may answer already; the first one ends it.
+    private var isSounding = false
+    private(set) var strays = 0
+    @ObservationIgnored private var sounds: Task<Void, Never>?
     /// A question has sounded since it was started.
     private var isAsked = false
     @ObservationIgnored private var settings = Settings()
@@ -48,6 +54,8 @@ final class Trainer {
     @ObservationIgnored var isOver: (() -> Bool)?
     /// Told what comes next; true when it is a question that another trainer asks (EarTrainer.swift).
     @ObservationIgnored var isOther: ((String) -> Bool)?
+    /// Told of a row; true when it is played in time, by another trainer.
+    @ObservationIgnored var onRow: ((Question, _ isNew: Bool) -> Bool)?
 
     init(_ player: Player, _ statistics: Statistics, _ course: Course) {
         (self.player, self.statistics, self.course) = (player, statistics, course)
@@ -60,10 +68,45 @@ final class Trainer {
         course.begin(SkillMap.shared.gaps(course.subject))
     }
 
-    /// Starts with a new question.
-    func start(_ settings: Settings) {
-        if settings != self.settings { kept = nil }
+    /// The settings were changed: the open question stays, unless they no longer ask for it.
+    func adopt(_ settings: Settings) {
+        guard settings != self.settings else { return }
+        course.adopt(settings)
+        let runs = phase != .stopped, stays = question.isEmpty || fits(question, settings)
+        if runs, !stays { stop() }
+        take(settings)
+        if runs, !stays { start(settings) }
+    }
+
+    private func take(_ settings: Settings) {
+        if let own = kept, settings != self.settings, !fits(own.question, settings) {
+            say(own.question, settings)
+            kept = nil
+        }
         self.settings = settings
+    }
+
+    private func say(_ question: [Int], _ settings: Settings) {
+        log.notice("the open question \(question, privacy: .public) goes: \(settings.changes(since: self.settings), privacy: .public)")
+        gone = "“\(question.map { course.name("\($0)") }.joined(separator: " "))” is gone: the new settings ask for something else."
+    }
+
+    /// The settings were changed while another trainer plays a row of this one: whether they still ask for it.
+    func keeps(_ row: Question, _ settings: Settings) -> Bool {
+        course.adopt(settings)
+        let stays = fits(row.notes, settings)
+        if !stays { say(row.notes, settings) }
+        self.settings = settings
+        return stays
+    }
+
+    private func fits(_ question: [Int], _ new: Settings) -> Bool {
+        new.autoNotes == settings.autoNotes && (new.autoNotes ? question.allSatisfy { course.asks("\($0)") } && (question.count == 1 || course.asks("x\(question.count)")) : question.count == new.count && question.allSatisfy(new.notes.contains))
+    }
+
+    /// Starts with a new question, or with the one that stood open.
+    func start(_ settings: Settings) {
+        take(settings)
         log.notice("notes starts")
         guard settings.autoNotes || !settings.notes.isEmpty else {
             log.notice("no question: no note is chosen")
@@ -86,16 +129,24 @@ final class Trainer {
         run { try await self.ask(item: item) }
     }
 
+    /// The other trainer is done with its question: the next one.
+    func goOn(_ settings: Settings) {
+        self.settings = settings
+        run { try await self.ask() }
+    }
+
     func stop() {
         if phase != .stopped { log.notice("notes stops") }
         task?.cancel()
-        player.stop()
+        hush()
         if phase == .playing && isAsked || phase == .answering { kept = (question, isNew, isNamed, phase == .answering && asked == nil) }
         (phase, incorrect, isNew, isNamed, isAsked) = (.stopped, false, false, false, false)
     }
 
     /// A question is open: it sounds or waits for its answer.
     var isAttended: Bool { phase == .playing }
+
+    var turn: Turn? { phase == .stopped ? nil : phase == .playing || isSounding ? .listen : phase == .answering ? .play : nil }
 
     /// Plays the question again; a sequence is then answered from its first note.
     func replay() {
@@ -108,12 +159,17 @@ final class Trainer {
 
     func key(_ note: Int, _ down: Bool) {
         guard down, phase == .answering else {
-            if down { log.notice("no effect \(note): notes is \("\(self.phase)", privacy: .public)") }
+            if down {
+                log.notice("no effect \(note): notes is \("\(self.phase)", privacy: .public)")
+                if turn == .listen { strays += 1 }
+            }
             return
         }
+        if gone != nil { gone = nil }
         if played.isEmpty {
-            // An answer need not wait for the replay of a question that was heard before.
+            // An answer need not wait for the end of what is heard.
             task?.cancel()
+            if isSounding { hush() }
             (incorrect, isShifted) = (false, false)
         }
         played.append(note)
@@ -199,16 +255,17 @@ final class Trainer {
         if again == nil, item == nil, isOver?() == true { return stop() }
         let item = item ?? (again == nil && settings.autoNotes ? course.next(not: question.last.map { "\($0)" }) : nil)
         if let item, isOther?(item) == true { return stop() }
+        let next = again.map { ($0.question, $0.isNew) } ?? (settings.autoNotes ? course.question(item, after: question) : (nextQuestion(from: settings.notes, count: settings.count, after: question), false))
+        if next.0.count > 1, onRow?(Question(row: next.0), false) == true {
+            (phase, question) = (.stopped, next.0)
+            return stop()
+        }
         kept = nil
         phase = .playing
         played = []
         incorrect = false
         isNamed = again?.isNamed ?? false
-        if let again { (question, isNew) = (again.question, again.isNew) } else if settings.autoNotes {
-            (question, isNew) = course.question(item, after: question)
-        } else {
-            question = nextQuestion(from: settings.notes, count: settings.count, after: question)
-        }
+        (question, isNew) = next
         tail = []
         log.notice("question \(self.question, privacy: .public)\(self.isNew ? " new" : "", privacy: .public)")
         isAsked = true
@@ -227,6 +284,15 @@ final class Trainer {
         do { try player.play(question.map { [$0] }, duration: settings.duration, spacing: settings.spacing) } catch {
             log.error("sound failed: \(error, privacy: .public)")
         }
+        sounds?.cancel()
+        isSounding = true
+        sounds = Task { if (try? await pause(times.end)) != nil { isSounding = false } }
+    }
+
+    private func hush() {
+        sounds?.cancel()
+        isSounding = false
+        player.stop()
     }
 
     private func run(_ work: @escaping () async throws -> Void) {
@@ -259,6 +325,8 @@ final class ChordTrainer {
     @ObservationIgnored private var counted = false
     /// It runs. Stopped with a chord that stands open, this one comes once more, and what was counted of it stays.
     private var isOn = false
+    /// What to say of a question that stood open and went, as the settings no longer ask for it; until the next key.
+    private(set) var gone: String?
     @ObservationIgnored private var kept: (chord: Chord, symbol: String, isNew: Bool, newWriting: String?, help: [Written], isCounted: Bool)?
     /// Keys still down from the chord before that the new one does not have; they are no answer to it.
     @ObservationIgnored private var left: Set<Int> = []
@@ -289,8 +357,29 @@ final class ChordTrainer {
         course.begin(SkillMap.shared.gaps(course.subject))
     }
 
+    /// The settings were changed: the open chord stays, unless they no longer ask for it.
+    func adopt(_ settings: Settings) {
+        guard settings != self.settings else { return }
+        course.adopt(settings)
+        let runs = isOn && chord.map { fits($0, settings) } == false
+        if runs { stop() }
+        if let own = kept, !fits(own.chord, settings) {
+            log.notice("the open chord \(own.symbol, privacy: .public) goes: \(settings.changes(since: self.settings), privacy: .public)")
+            gone = "“\(own.symbol)” is gone: the new settings ask for something else."
+            (kept, chord, help) = (nil, nil, [])
+        }
+        self.settings = settings
+        if runs { start(settings) }
+    }
+
+    private func fits(_ chord: Chord, _ new: Settings) -> Bool {
+        guard new.autoChords == settings.autoChords else { return false }
+        if new.autoChords { return course.asks(chord.id) }
+        return new.byFrequency ? new.frequent.prefix(new.frequentCount).contains { $0.id == chord.id } : new.chords.contains(chord.type) && new.roots.contains(chord.root)
+    }
+
     func start(_ settings: Settings) {
-        let again = settings == self.settings ? kept : nil
+        let again = kept.flatMap { settings == self.settings || fits($0.chord, settings) ? $0 : nil }
         (self.settings, kept, isOn) = (settings, nil, true)
         log.notice("chords starts")
         task?.cancel()
@@ -316,6 +405,7 @@ final class ChordTrainer {
         // A key goes up: the chord was meant as it stood.
         if !down, let pending, pending.judgement == .right, !pending.rest { right() }
         if down {
+            if gone != nil { gone = nil }
             if held.isEmpty, correct == false, answer.isEmpty { (correct, isTurned) = (nil, false) }
             held.insert(note)
             pressed = true

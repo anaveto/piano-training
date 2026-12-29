@@ -15,7 +15,7 @@
 #                                        testMyScores, testBarNumbers, testPicture, testScanEditor, testCorrectPage, testCorrectPageAcross, testCorrectWhole, testCorrectWholeAcross, testEditorRows, testBarChoice, testConfirm, testReadPicture, testReadPDF, testManyPages, testReadWrong, testFailedPhoto, testPhotoLog, testShare, testRhythm, testSkills, testHarmony, testLeads,
 #                                        testReadingOptions, testTechniqueForms, testPlayingByEar, testAutomaticPlayingByEar,
 #                                        testTheory, testTheoryPassages, testTheoryNewChord, testAutomaticTheory, testFourParts, testByHeart, testImprovisation, testAutomaticImprovisation, testEvenness, testShading,
-#                                        testTurns, testSmallerPart, testFreeReading, testMakeExercise, testTriads, testLeaps, testWall, testEndsAsked, testEndsPlayed, testFirstSteps, testCountOffSign, testPianoSounds, testMetronome, testDontKnowQuestions, testDontKnowReading, testDontKnowHarmony, testHarmonyMinor, testStaves, testDontKnow, testOwnChords, testStudies, testEmptyChoice, testBooks, testBooksRenewed, testBarsGone, testSigns, testEveryBlock, testFewBars, testFewBarsPieces, testFailedPhotoTechnique, testPeriod, testFromBook, testScores, testScoresAcross, testScoreFromWeb, testPageAtIMSLP, testDelete, testRefuse,
+#                                        testTurns, testSmallerPart, testFreeReading, testMakeExercise, testTriads, testLeaps, testWall, testEndsAsked, testEndsPlayed, testFirstSteps, testCountOffSign, testPianoSounds, testMetronome, testDontKnowQuestions, testDontKnowReading, testDontKnowHarmony, testHarmonyMinor, testStaves, testDontKnow, testOwnChords, testStudies, testEmptyChoice, testBooks, testBooksRenewed, testBarsGone, testSigns, testEveryBlock, testFewBars, testFewBarsPieces, testFailedPhotoTechnique, testPeriod, testFromBook, testScores, testScoresAcross, testScoreFromWeb, testPageAtIMSLP, testDelete, testRefuse, testSettingsMenu, testSettingsSearch, testSettingsWhileWorking, testSettingsChangeWhileWorking, testSettingsFromElsewhere
 #                                        test and Home, SightReading, LeadSheets, NotesByEar, PlayingByEar, ChordNotation, Progressions, Keys, Scales, Rhythm, Improvisation, LearnAPiece, Repertoire and Upright or Across: every page behind that button
 #                                  writes TEST.log, TEST.piano.log and TEST.xcresult there
 set -u
@@ -156,6 +156,8 @@ PY
       ;;
       # All that an app has kept, from the folder $DATA: its own "Application Support". The app is closed meanwhile.
       "STEP own data"*) own="$(xcrun simctl get_app_container "$sim" "$bundle" data)/Library/Application Support"; [[ -d "${DATA:-}" ]] && mkdir -p "$own" && cp -R "$DATA/." "$own/";;
+      # The settings that lie beside that folder; the keyboard chosen there is none of the simulator's.
+      "STEP own settings"*) set="${DATA:h}/settings.plist"; if [[ -f "$set" ]]; then xcrun simctl spawn "$sim" defaults import "$bundle" "$set"; for key in keyboardID keyboardName; do xcrun simctl spawn "$sim" defaults delete "$bundle" $key; done; fi;;
       # The books of an older version, from the file $BOOKS.
       "STEP own books"*) own="$(xcrun simctl get_app_container "$sim" "$bundle" data)/Library/Application Support"; [[ -f "${BOOKS:-}" ]] && mkdir -p "$own" && cp "$BOOKS" "$own/books.json";;
       "STEP silent"*) print "silent" >&3;;

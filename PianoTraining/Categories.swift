@@ -71,8 +71,20 @@ struct CategoryCards: View {
     }
 }
 
+/// A page from which others open. iPadOS hands every open page over again when one of them offers its next page by a new closure. Drawn anew for that, the page would offer its own anew too:
+/// a circle, in which the app stood still for up to two minutes. So a page that is handed over as the same one stays as it is; what changes on it draws it anew as before.
+protocol OpenPage: View, Equatable {
+    /// What makes it another page than the one before.
+    nonisolated var page: String { get }
+}
+
+extension OpenPage {
+    nonisolated var page: String { "" }
+    nonisolated static func == (one: Self, other: Self) -> Bool { one.page == other.page }
+}
+
 /// The page of a training, and at its top the others of its category to move to.
-struct CategoryPage: View {
+struct CategoryPage: OpenPage {
     @Environment(Player.self) private var player
     @Environment(Statistics.self) private var statistics
     @Environment(\.horizontalSizeClass) private var size
@@ -80,6 +92,7 @@ struct CategoryPage: View {
     let places: [Place]
     let courses: Courses
     @State var place: Place
+    nonisolated var page: String { "\(places)" }
     /// The one whose page stands there. None on the way from one to another: the work of the one that is left has stopped before the next one begins.
     @State private var open: Place?
     /// Seconds of the training today, before its page opened.
@@ -150,7 +163,7 @@ struct CategoryPage: View {
     @ViewBuilder private func page(_ place: Place) -> some View {
         switch place {
         case .training(.notes): EarTrainingView(player, statistics, courses.notes)
-        case .training(.byEar): QuizView(player, statistics, courses.byEar)
+        case .training(.byEar): ByEarView(player, statistics, courses.byEar)
         case .training(.theory): QuizView(player, statistics, courses.theory)
         case .training(.chords): ChordTrainingView(player, statistics, courses.chords)
         case .training(.harmony): HarmonyView(player, statistics, courses.harmony)

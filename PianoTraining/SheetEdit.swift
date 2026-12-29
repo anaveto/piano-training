@@ -195,6 +195,46 @@ extension Sheet {
 
     // MARK: Played in time
 
+    /// Notes of each staff, in ticks from the beginning, as bars with their rests and ties. `upbeat`: the ticks of a first bar that is not whole.
+    init(_ staves: [[(pitches: [Pitch], start: Int, end: Int)]], time: Time, upbeat: Int = 0, key: MusicKey, tempo: Int) {
+        let whole = time.ticks, beat = time.beat, end = staves.joined().map(\.end).max() ?? 0, first = upbeat > 0 ? 1 : 0, count = first + max(0, end - upbeat + whole - 1) / whole
+        (self.tempo, isMinor) = (tempo, key.isMinor)
+        bars = (0..<count).map { _ in Bar() }
+        (bars[0].time, bars[0].sharps, bars[0].ticks) = (time, key.sharps, upbeat > 0 ? upbeat : nil)
+        for (staff, notes) in staves.enumerated() where !notes.isEmpty {
+            for bar in bars.indices { bars[bar].voices[staff].events = [] }
+            func put(_ pitches: [Pitch], _ from: Int, _ to: Int) {
+                var at = from
+                while at < to {
+                    let bar = at < upbeat ? 0 : first + (at - upbeat) / whole, into = at < upbeat ? whole - upbeat + at : (at - upbeat) % whole
+                    var stop = min(to, at + whole - into)
+                    let isOff = into % beat != 0, isThree = into % 30 != 0 || (stop - at) % 30 != 0, next = at + beat - into % beat
+                    if pitches.isEmpty, stop - at == whole {
+                        bars[bar].voices[staff].events.append(Event(length: Length(type: 0)))
+                        at = stop
+                        continue
+                    }
+                    // Beats are seen in rests, triplets and compound metres, and the middle of a bar of four.
+                    if stop > next {
+                        if isOff, pitches.isEmpty || isThree || beat == 720 { stop = next } else if isOff, whole == 1920, into < 960, into + stop - at > 960 { stop = at + 960 - into } else if !isOff, pitches.isEmpty || isThree { stop = at + (stop - at) / beat * beat }
+                    }
+                    for (index, length) in Self.lengths(stop - at).enumerated() {
+                        let isLast = stop == to && index + 1 == Self.lengths(stop - at).count
+                        bars[bar].voices[staff].events.append(Event(pitches: pitches.map { var own = $0; own.isTied = !isLast; return own }, length: length))
+                    }
+                    at = stop
+                }
+            }
+            var now = 0
+            for note in notes {
+                put([], now, note.start)
+                put(note.pitches, note.start, note.end)
+                now = note.end
+            }
+            put([], now, upbeat + (count - first) * whole)
+        }
+    }
+
     struct Played { var key: Int, on: Double, off: Double }
 
     /// Writes down what was played to the metronome, from a bar on: times in ticks from its beginning. Each beat is divided by two, three,

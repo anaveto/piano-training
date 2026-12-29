@@ -172,7 +172,7 @@ extension KnownPiece {
 }
 
 /// "What is this piece?": some of it is played or photographed, and the pieces that it may be from stand in a list, the likeliest first.
-struct IdentifyView: View {
+struct IdentifyView: OpenPage {
     @Environment(Midi.self) private var midi
     let player: Player
     let statistics: Statistics

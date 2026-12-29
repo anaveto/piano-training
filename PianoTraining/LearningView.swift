@@ -2,14 +2,15 @@ import Charts
 import SwiftUI
 
 /// The way in which a piece is learned, step by step, with what each step brought. Every step can be taken at any time.
-struct LearningView: View {
+struct LearningView: OpenPage {
     @Environment(Midi.self) private var midi
     let player: Player
     let statistics: Statistics
     let course: Course
     let id: String
+    nonisolated var page: String { id }
     @State private var pieces = Pieces.shared
-    @State private var settings = Settings.load()
+    @Stored var settings
     @State private var part: SightReader.Part?
     /// What is played now, and each bar's results before it.
     @State private var running: (stage: Work.Stage, before: [Int: [Work.Play]])?
@@ -52,7 +53,6 @@ struct LearningView: View {
         .navigationDestination(item: $part) { SightReadingView(player, statistics, course, settings, waiting: false, part: $0) }
         .sheet(isPresented: $changes) { SectionsView(id: id) }
         .onAppear {
-            settings = .load()
             finish()
         }
     }

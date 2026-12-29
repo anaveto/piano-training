@@ -18,6 +18,8 @@ struct RhythmExercise: Codable, Equatable {
     var bends: [Bend] = [], words: [Word] = []
     /// Beats a minute that make so many quarter notes.
     var share = 1.0
+    /// How many bars were asked for; a pattern may need more.
+    var asked: Int?
     var swings: Bool { Rhythm.split(item)?.skill?.swings ?? false }
 }
 
