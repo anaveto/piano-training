@@ -158,6 +158,7 @@ def mend(root, original=None, free=False):
 PLAYERS = re.compile(r"\b(?:violin\w*|fiddles?|flute|flauto|piccolo|recorder|oboe|clarinet|trumpet|horn|sax\w*|trombone|bassoon|(?:violon)?cello|viola|viol|bass guitar|guitar|banjo|mandolin|continuo|ground bass)\b", re.I)
 VOICES = re.compile(r"\b(?:descant|harmony|soprano|alto|tenor|segundo|secund[ao]|second[ao]|primo)\b", re.I)
 DUET = re.compile(r"\bdu(?:o|os|et|ets|ett|etto|etts|ette)\b|\b(?:for|para|für|pour) (?:two|2|zwei|deux|dos) (?!hands)", re.I)
+TWO_VOICES = re.compile(r"\b(?:2|two) voices\b", re.I)
 # They wrote for beginners at the keyboard, with both hands in the treble clef.
 KEYBOARD = re.compile(r"\b(?:Berens|Beyer|Czerny|K(?:ö|oe?)hler|Burgm(?:ü|ue?)ller|Gurlitt|Diabelli|T(?:ü|ue?)rk|Duvernoy|Lemoine|Hanon|Streabbog|Bart[óo]k|Gretchaninov|Kabalevsky|Schumann)\b", re.I)
 HANDS = re.compile(r"\b(?:right|left) ?hand\b|\b[rl]\.?h\b|\bhand\b", re.I)

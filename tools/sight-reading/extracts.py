@@ -52,6 +52,7 @@ class Score:
             for part in parts[:-1]: self.sung += self.voice(part)
             parts, staves = parts[-1:], staves[-1:]
         if staves not in ([2], [1, 1]): raise Unfit(f'staves {staves}')
+        if about and clefs.PLAYERS.search(about) and clefs.TWO_VOICES.search(about): raise Unfit('two instruments by name')
         self.pair = staves == [1, 1] and about is not None
         if self.pair:
             names = {p.get('id'): p.findtext('part-name') or '' for p in root.iter('score-part')}
