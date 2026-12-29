@@ -118,7 +118,7 @@ struct SoloStage: View {
                 KeysPicture(strong: trainer.shows ? exercise.way == .guide ? own.guide : own.tones : [], light: trainer.shows ? exercise.way == .tones ? [] : exercise.way == .guide ? own.scale : own.scale.subtracting(own.tones) : [],
                             pressed: trainer.pressed.mapValues { settings.color($0 ? .right : .wrong) }, sounding: trainer.sounding)
                     .frame(maxHeight: 220)
-                if trainer.phase != .stopped { PassButton(course: trainer.course, action: trainer.pass).opacity(sign == nil ? 1 : 0) }
+                if trainer.phase != .stopped { SkipButton(course: trainer.course, isCheckUp: trainer.isCheckUp, action: trainer.skip) }
             }
             .font(.title3)
             .frame(maxWidth: .infinity, maxHeight: .infinity)

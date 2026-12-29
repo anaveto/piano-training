@@ -137,7 +137,7 @@ struct AskedView: View {
             // The chords by their places in the key, as far as they are found.
             if trainer.question?.example == nil || trainer.question?.names.isEmpty == false { Text(names).font(.title2.bold()).lineLimit(1).minimumScaleFactor(0.4) }
             if trainer.course.subject != .theory || trainer.question?.tune != nil || trainer.question?.example != nil && trainer.question?.choices.isEmpty == false { again }
-            Prompt(prompt, trainer.incorrect ? false : trainer.phase == .shown ? true : nil, trainer.course, isAutomatic: settings[autoQuiz: trainer.course.subject], pass: trainer.pass)
+            Prompt(prompt, trainer.incorrect ? false : trainer.phase == .shown ? true : nil, trainer.course, isCheckUp: trainer.isCheckUp, skip: trainer.skip)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }

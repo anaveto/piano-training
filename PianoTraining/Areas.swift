@@ -47,7 +47,7 @@ struct Area: Hashable, Identifiable {
 
     /// The area of Technique whose exercises ask for a loudness, at an easy tempo.
     static let dynamics = "Dynamics"
-    /// The area of Sight reading where the music waits for the notes: harder music than in time.
+    /// The area of Sight reading without a beat: harder music than in time.
     static let free = "free"
 }
 

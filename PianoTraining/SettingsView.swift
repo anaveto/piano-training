@@ -479,7 +479,7 @@ struct TrainingRows: Rowed {
         } header: { Text("Pieces from a scan or a photo") }
         Section {
             Toggle("Hands apart at first", "A new passage is played by each hand alone on the first day, before both play it.", isOn: $settings.playing.apart)
-            Number("New from Sight reading, a day", "Bars that go wrong twice in Sight reading, in free tempo, become exercises here. This many a day; 0: none.", usual: first.playing.made, $settings.playing.made, 0...10) { "\($0)" }
+            Number("New from Sight reading, a day", "Bars in which you leave out notes twice in Sight reading, in free tempo, become exercises here. This many a day; 0: none.", usual: first.playing.made, $settings.playing.made, 0...10) { "\($0)" }
             Number("Done passages in another rhythm", "How often a passage that is done comes back in long and short notes, or in staccato.", usual: first.playing.varied, $settings.playing.varied, 0...100, step: 5) { "\($0)%" }
             Toggle("By heart", "When a passage is done in all keys, its notes are hidden, more of them each day, until none is left.", isOn: $settings.playing.heart)
             Toggle("At the end within the piece", "When a passage is done, it is played together with the bars around it.", isOn: $settings.playing.within)
@@ -714,7 +714,7 @@ struct FirstTime: Rowed {
 
     var rows: some Part {
         Section("Practice round") {
-            let words = Words("Practice round before a new exercise", "The first time through a new exercise is not graded. In free tempo the music waits for each note.")
+            let words = Words("Practice round before a new exercise", "The first time through a new exercise is not graded. In free tempo you play it as you like and say when you are done.")
             Setting(words, also: PracticeRound.allCases.map(\.rawValue)) { VStack(alignment: .leading, spacing: 6) {
                 Text(words.name)
                 Explanation(about: words.about)
@@ -826,12 +826,12 @@ struct Waits: Rowed {
     }
 }
 
-/// In a check-up nobody has to guess.
-struct PassButton: View {
-    let course: Course
+/// Leaves what is worked at the moment, in every training; the session goes on with the next. In a check-up nobody has to guess: there it is an answer.
+struct SkipButton: View {
+    let course: Course, isCheckUp: Bool
     let action: () -> Void
 
     var body: some View {
-        if course.isPlacing { Button(course.subject.isPlayed ? "I can’t play this" : "I don’t know", action: action).buttonStyle(.tall).font(.title3) }
+        Button(!isCheckUp ? "Skip" : course.subject.isPlayed ? "I can’t play this" : "I don’t know", action: action).buttonStyle(.tall).font(.title3).fixedSize()
     }
 }

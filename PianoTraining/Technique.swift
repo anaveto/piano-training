@@ -844,7 +844,7 @@ struct Technique: Codable, Equatable {
     /// What stands on the page; what is hidden comes up bar by bar, once it was played.
     enum Page: String, Codable, CaseIterable { case notes = "The notes", symbol = "The chord symbol or name", nothing = "Only what comes next" }
     var page = Page.notes
-    /// Without a beat: the music waits until each note is right.
+    /// Without a beat: the player says when it is over.
     var isFree = false
     /// Another loudness each time: those that went worst.
     var changes = false

@@ -366,7 +366,8 @@ func round(of climb: Climb, _ isClean: Bool) -> Climb.Turn { if case .free = cli
     let settings = Settings(), root = URL(fileURLWithPath: "/dev/null/none"), statistics = Statistics(root)
     statistics.idle = 300
     var day = 200, clock = Calendar.current.date(from: DateComponents(year: 2027, month: 1, day: 4, hour: 18))!, courses: [Subject: Course] = [:]
-    let sheet = { var own = Sheet(); own.bars = (0..<32).map { _ in Sheet.Bar() }; return own }()
+    // A C in each bar: without a note there is nothing to train.
+    let sheet = { var own = Sheet(), bar = Sheet.Bar(); bar.voices[0].events[0].pitches = [Sheet.Pitch(step: 35)]; own.bars = Array(repeating: bar, count: 32); return own }()
     func begin(own count: Int = 3) {
         (Speeds.shared, Shades.shared) = (Speeds(isKept: false), Shades(isKept: false))
         Speeds.shared.today = { day }; Shades.shared.today = { day }

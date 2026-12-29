@@ -80,10 +80,10 @@ struct Leap: Codable, Hashable {
         .notes: [4: 2262, 7: 2127, 12: 1332, 16: 132, 24: 90, 36: 12, 48: 2], .notePair: [7: 1076, 12: 411, 24: 160, 36: 9], .pairs: [7: 608, 12: 95, 24: 38, 36: 3],
         .noteTriad: [7: 285, 12: 175, 24: 107, 36: 6], .triads: [7: 125, 12: 15, 24: 4, 36: 0.1], .noteChord: [7: 41, 12: 14, 24: 16, 36: 2], .chords: [12: 25, 24: 1, 36: 0.1],
         .mixed: [24: 446, 36: 6], .findNote: [0: 186], .findPair: [0: 118], .findTriad: [0: 59], .findChord: [0: 14]]
-    /// How often it comes in music.
+    /// How often it comes in music: a leap that is worked twice, one hand after the other and both at once, weighs as much as one that is worked once.
     var often: Double {
         let own = Self.counts[kind]!
-        return own.filter { $0.key >= reach }.min { $0.key < $1.key }?.value ?? own.max { $0.key < $1.key }!.value
+        return (own.filter { $0.key >= reach }.min { $0.key < $1.key }?.value ?? own.max { $0.key < $1.key }!.value) / (fitsBoth ? 2 : 1)
     }
     private static let places = Dictionary(uniqueKeysWithValues: ready.enumerated().map { ($1, $0) })
     var level: Double { 0.12 * Double(Self.places[self] ?? 0) }

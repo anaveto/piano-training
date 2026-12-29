@@ -229,7 +229,7 @@ struct SightReadingView: OpenPage {
             // Its place stays at the end, when there is nothing to do any more: the music does not move.
             if settings.showsTask, part == nil { ZStack { TaskLine(guide: reader.guide) }.padding(.horizontal, 20).frame(maxWidth: .infinity, minHeight: 40, maxHeight: 40).background(Color.paper) }
         }
-        .safeAreaInset(edge: .bottom) { Foot(reader: reader) }
+        .safeAreaInset(edge: .bottom) { Foot(reader: reader, settings: settings) }
         .work(reader, settings, home: home, waiting: waiting, practice: practice, repeats: part != nil) { waits in
             reader.phase == .stopped ? reader.start(settings, waiting: waits, part: part) : reader.resume()
             // At once, so that the page opens with all of them.
@@ -261,7 +261,7 @@ struct RowView: View {
     var body: some View {
         VStack(spacing: 0) {
             MusicPage(reader: reader, settings: settings)
-            Foot(reader: reader)
+            Foot(reader: reader, settings: settings)
         }
     }
 }
@@ -413,10 +413,11 @@ struct MusicPage: View {
 private struct Foot: View {
     @Environment(\.sign) private var sign
     let reader: SightReader
+    let settings: Settings
 
     var body: some View {
         VStack(spacing: 0) {
-            if sign == nil || reader.report != nil || reader.phase != .stopped && reader.course.isPlacing { said }
+            if sign == nil || reader.report != nil || reader.phase != .stopped { said }
             if let sign { sign.frame(height: 72) }
         }
         .frame(maxWidth: .infinity).background(Color.card)
@@ -439,7 +440,18 @@ private struct Foot: View {
                 if reader.phase != .playing, let figures = reader.figures { Text(figures).font(.callout).foregroundStyle(.secondary).lineLimit(1).minimumScaleFactor(0.82) }
             }
             .monospacedDigit().frame(maxWidth: .infinity, alignment: .leading)
-            if reader.phase != .stopped { PassButton(course: reader.course, action: reader.pass) }
+            if reader.phase != .stopped { SkipButton(course: reader.course, isCheckUp: reader.isCheckUp, action: reader.skip) }
+            if reader.asksDone {
+                Button { reader.done() } label: {
+                    VStack(spacing: 0) {
+                        Text("Done").font(.title3.bold())
+                        // The right pedal belongs to the music here.
+                        if settings.pedal != 64 { Text("or the \(pedalNames[settings.pedal] ?? "middle") pedal").font(.footnote) }
+                    }
+                    .fixedSize().frame(minWidth: 130, minHeight: 44)
+                }
+                .buttonStyle(.main).accessibilityLabel("Done")
+            }
         }
         .padding(.horizontal, 20).frame(height: 72)
     }
@@ -640,7 +652,7 @@ struct LineView: View {
                 let plain: GraphicsContext.Shading = passage.isPlayed(note) ? .foreground : .color(Color.track)
                 paths.forEach { context.fill($0, with: colored ? passage.shown(note).map { .color(settings.color($0)) } ?? plain : plain) }
             }
-            for extra in colored && !passage.isPractice ? passage.extras : [] where extra.tick >= Double(row.line.start) && extra.tick < Double(row.line.end) && passage.isScored(at: extra.tick) {
+            for extra in colored ? passage.shownExtras : [] where extra.tick >= Double(row.line.start) && extra.tick < Double(row.line.end) && passage.isScored(at: extra.tick) {
                 row.drawing.paths(of: extra, in: row).forEach { context.fill($0, with: .color(settings.color(.wrong))) }
             }
             // The bars that have disappeared: the empty staves stay, with clef and key.
@@ -672,7 +684,7 @@ struct LineView: View {
         .aspectRatio((Drawing.margin + reader.width) / Double(row.line.height), contentMode: .fit)
         .accessibilityElement()
         .accessibilityLabel("Line \(row.id + 1), \(row.passage.piece.key.name)")
-        .accessibilityValue("green \(count(.right)), yellow \(count(.off)), red \(count(.wrong)), wrong keys \(row.passage.extras.count)" + (colored && settings.saysWhy ? row.reasons(1).flatMap(\.info).map { ", \($0)" }.joined() : ""))
+        .accessibilityValue("green \(count(.right)), yellow \(count(.off)), red \(count(.wrong)), wrong keys \(row.passage.shownExtras.count)" + (colored && settings.saysWhy ? row.reasons(1).flatMap(\.info).map { ", \($0)" }.joined() : ""))
     }
 
     private func count(_ mark: Mark) -> Int { row.drawing.notes.filter { row.passage.shown($0.note) == mark }.count }

@@ -252,11 +252,19 @@ func handleLine(_ line: String) {
     let text = String(line[range.upperBound...])
     say(String(format: "%6.2f  ", Date().timeIntervalSince(start)) + text)
     if text.hasPrefix("notes start=") { if !silent { read(text) }; return }
-    // A piece in free tempo: one moment after the other, a third of a second apart, with a pause in the middle.
+    // A piece in free tempo: one moment after the other, a third of a second apart, with a pause in the middle, where two are left out; "perfect" leaves out none. Then the pedal
+    // says that it is done.
     if text.hasPrefix("free ") {
+        if silent { return }
         if moments.isEmpty {
             leave()
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) { strike(moments, every: 0.33, pause: 2); moments = [] }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) {
+                let middle = moments.count / 2
+                DispatchQueue.main.asyncAfter(deadline: .now() + 3.5 + Double(moments.count) * 0.33) { command("pedal") }
+                if !perfect, moments.count > 7 { moments.replaceSubrange(middle..<middle + 2, with: ["", ""]) }
+                strike(moments, every: 0.33, pause: 2)
+                moments = []
+            }
         }
         moments += text.split(separator: " ").dropFirst().map(String.init)
         return

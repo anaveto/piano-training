@@ -85,7 +85,7 @@ struct Reading: Codable, Equatable {
     var hasBook: Bool { takes(Self.book) && kinds.isEmpty && metres.isEmpty && marks.isEmpty }
 }
 
-/// The first time with an exercise it is only read: with the metronome, or the music waits for the notes. That round is not graded.
+/// The first time with an exercise it is only read: with the metronome, or in free tempo. That round is not graded.
 enum PracticeRound: String, Codable, CaseIterable { case off = "Off", beat = "With the metronome", free = "In free tempo" }
 
 /// Which bars have their number above them, on the page of a piece and in print: as usual in print the first one of each line.
@@ -104,7 +104,7 @@ struct Playing: Codable, Equatable {
     var within = true
     var heart = true
     func takes(_ item: String) -> Bool { (within || !item.hasSuffix(":in")) && (heart || !item.hasSuffix(":heart")) }
-    /// A piece by itself: per cent of its tempo; no beat, the music waits for the notes; again and again.
+    /// A piece by itself: per cent of its tempo; no beat; again and again.
     var tempo = 100
     var isFree = false
     var repeats = false
@@ -210,7 +210,7 @@ struct Settings: Codable, Equatable {
     /// Beats between two exercises: where the key signature changes, and where it stays.
     var gap = 8
     var gapSame = 4
-    /// Sight reading without a beat: the music waits for the notes.
+    /// Sight reading without a beat.
     var readsFree = false
     /// The countdown begins at the pedal, not when the sheet music opens.
     var waitForPedal = true

@@ -9,8 +9,9 @@ import Foundation
     /// Seconds from one look at the clock to the next.
     var step = 0.004
     var queue: [Hit] = []
-    /// Where the music waits: seconds from one moment to the next, and when the next one is due.
-    var ease = 0.3, due = 0.0
+    /// In free tempo: seconds from one moment to the next, and when the next one is due; how far it is in which round. It plays each one through once, and says that it is done
+    /// if it `ends`.
+    var ease = 0.3, due = 0.0, free = (number: -1, next: 0), ends = true
     /// What is written, found once for each start.
     private var written: [Int: (start: Double, hits: [Hit])] = [:]
     /// How often the next row came to the top of the page in all sessions, by what followed, and where it did not as the one before was over.
@@ -40,18 +41,22 @@ import Foundation
             r.advance(to: Clock.now)
             guard r.phase == .playing else { continue }
             look()
-            if r.passages[r.playing].isFree, let tick = r.passages[r.playing].waiting, Clock.now >= due {
-                let p = r.passages[r.playing]
+            if r.asksDone, Clock.now >= due {
+                let p = r.passages[r.playing], ticks = Set(p.piece.notes.indices.filter { p.isPlayed($0) && p.piece.notes[$0].key > 0 && p.piece.notes[$0].end > p.piece.notes[$0].start }.map { p.piece.notes[$0].start }).sorted()
+                if free.number != r.playing { free = (r.playing, 0) }
+                due = Clock.now + ease
+                guard free.next < ticks.count else { if ends { r.done() }; continue }
+                let tick = ticks[free.next]
+                free.next += 1
                 for k in Set(p.piece.notes.indices.filter { p.isPlayed($0) && p.piece.notes[$0].start == tick && p.piece.notes[$0].key > 0 && p.piece.notes[$0].end > tick }.map { p.piece.notes[$0].key + p.shift }) {
                     for o in offs where o.k == k { r.key(k, false, Clock.now) }
                     offs.removeAll { $0.k == k }
                     strike(Hit(key: k, on: Clock.now, off: Clock.now + ease * 0.9), at: Clock.now)
                 }
-                due = Clock.now + ease
             }
             for n in r.playing...min(r.playing + 1, r.passages.count - 1) {
                 let p = r.passages[n]
-                guard p.tick > 0, !p.isFree, p.tapping?.isHeard != true else { continue }
+                guard p.tick > 0, !p.isFree, !r.isFree, p.tapping?.isHeard != true else { continue }
                 if written[n]?.start != p.start { written[n] = (p.start, exact(p)) }
                 for h in written[n]!.hits {
                     let tick = Int(((h.on - p.start) / p.tick).rounded()), id = "\(n) \(tick) \(h.key)"

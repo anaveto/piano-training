@@ -246,27 +246,41 @@ func turn(_ climb: Climb, _ isClean: Bool) -> Climb.Turn { if case .free = climb
     sheet.bars[1].voices[1].events = [Sheet.Event(pitches: [Sheet.Pitch(key: 48, sharps: 0), Sheet.Pitch(key: 52, sharps: 0)], length: .init(type: 1))]
     while sheet.bars.last == Sheet.Bar() { sheet.bars.removeLast() }
     let piece = try sheet.engraved(engraver).piece
-    func play(_ keys: [Int], slow: Int? = nil) -> Passage {
+    /// `isDone`: the player says so after the last key.
+    func play(_ keys: [Int], isDone: Bool = true) -> Passage {
         let passage = Passage(piece, Settings(), tempo: 60, extract: ("x", "Pieces", 0))
         passage.free()
         var now = 100.0
         for (index, key) in keys.enumerated() {
             // The left hand's chord comes with the right hand's note.
-            now += index == slow ? 3 : [48, 52].contains(key) || index > 0 && [48, 52].contains(keys[index - 1]) ? 0.02 : 0.5
+            now += [48, 52].contains(key) || index > 0 && [48, 52].contains(keys[index - 1]) ? 0.02 : 0.5
             passage.follow(key, at: now, velocity: 60)
         }
+        if isDone { passage.finish(at: now + 1) }
         return passage
     }
+    /// The keys that are green, and whether anything else shows.
+    func green(_ passage: Passage) -> [Int] { piece.notes.indices.filter { passage.shown($0) == .right }.map { piece.notes[$0].key }.sorted() }
+    func isPlain(_ passage: Passage) -> Bool { passage.shownExtras.isEmpty && piece.notes.indices.allSatisfy { [nil, .right].contains(passage.shown($0)) } }
     let right = [60, 62, 64, 65, 48, 52, 67, 69, 71, 72, 74, 76, 77, 79]
-    var passage = play(right)
-    check(passage.waiting == nil && passage.score.points == 14 && passage.extras.isEmpty, "free tempo: all right, at the end; \(passage.ownTempo ?? 0) quarters a minute")
+    var passage = play(right, isDone: false)
+    check(!passage.isDone && passage.waiting == nil && green(passage) == right.sorted(), "free tempo: all green at its last note, and it is not over")
+    passage = play(right)
+    check(passage.isDone && passage.score.points == 14 && passage.score.count == 14 && passage.longest == 1, "free tempo: all right when the player is done; \(passage.ownTempo ?? 0) quarters a minute")
     passage = play([60, 62, 63, 64, 65, 67, 52, 48, 69, 71, 72, 74, 76, 77, 79])
-    check(passage.waiting == nil && passage.score.points == 14 && passage.extras.count == 1, "one wrong key: the music waits for the right one")
+    check(passage.score.points == 14 && passage.score.count == 14 && isPlain(passage), "one other key on the way: nothing is wrong")
     passage = play([60, 62, 65, 67, 48, 52, 69, 71, 72, 74, 76, 77, 79])
-    check(passage.waiting == nil && passage.marks.filter { $0 == .wrong }.count == 1 && passage.extras.isEmpty, "one left out: red, and the music goes on after two right ones")
-    passage = play(right, slow: 10)
-    check(passage.hesitations(sheet.begins) == [false, false, true], "a hesitation in the third bar: \(passage.hesitations(sheet.begins))")
-    check(play([60, 62, 60, 61, 64]).shares(sheet.begins).map { $0 ?? -1 } == [0.6, -1, -1], "the share of a bar, and none for those not reached: \(play([60, 62, 60, 61, 64]).shares(sheet.begins))")
+    check(passage.score.points == 13 && passage.score.count == 14 && isPlain(passage) && !green(passage).contains(64), "one left out: it stays black, and its bar has \(passage.shares(sheet.begins).map { $0 ?? -1 })")
+    passage = play(right + right + right.prefix(3), isDone: false)
+    check(green(passage) == [60, 62, 64] && passage.place > 0, "played twice and begun once more: green shows the last time, \(green(passage))")
+    passage = play(Array(right.prefix(9)) + [67, 48, 52, 69, 71, 72] + [67, 48, 52, 69, 71, 72, 74], isDone: false)
+    check(green(passage) == [48, 52, 60, 62, 64, 65, 67, 69, 71, 72, 74], "the second bar three times, then on: \(green(passage))")
+    passage = play([60, 62, 74, 76], isDone: false)
+    check(green(passage) == [60, 62], "two keys that fit what comes later: nothing jumps ahead, \(green(passage))")
+    passage = play([60, 62, 74, 76, 77, 79], isDone: false)
+    check(green(passage) == [60, 62, 74, 76, 77, 79], "on in the third bar: green there, too, \(green(passage))")
+    check(play([60, 62, 60, 61, 64]).shares(sheet.begins).map { $0 ?? -1 } == [1, -1, -1], "what was not reached says nothing: \(play([60, 62, 60, 61, 64]).shares(sheet.begins))")
+    check(play([]).score.count == 0 && play([]).isDone, "done without a key")
 
     // The store.
     Pieces.shared = Pieces(folder.appending(path: "pieces"))

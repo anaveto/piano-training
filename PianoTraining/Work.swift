@@ -21,6 +21,9 @@ enum Turn: Equatable { case listen, soon(Int), play }
     /// The keys that came down before the user's turn and had no effect.
     var strays: Int { get }
     func guide(_ settings: Settings) -> Guide?
+    /// What is played now ends only when the player says so.
+    var asksDone: Bool { get }
+    func done()
     /// A pause: what stands open comes again when it goes on.
     func hold()
     /// The settings were changed since it began: what stands open goes on, comes again or gives its place to another one.
@@ -34,6 +37,8 @@ extension Engine {
     var isAtEnd: Bool { false }
     var usesRightPedal: Bool { false }
     var hasBeat: Bool { true }
+    var asksDone: Bool { false }
+    func done() {}
     var turn: Turn? { nil }
     var takesTurns: Bool { turn != nil }
     var strays: Int { 0 }
@@ -160,7 +165,8 @@ struct WorkPage: ViewModifier {
                 if let practice { Button("End") { practice.end() } }
             }
             .sheet(isPresented: $isSet) { SettingsMenu(subject: engine.course.subject, practice: practice) }
-            .onPedal { if !isOn || settings.pedal != 64 || !engine.usesRightPedal { toggle() } }
+            // In free tempo it says that the round is over: a pause is the button's there.
+            .onPedal { if !isOn || settings.pedal != 64 || !engine.usesRightPedal { if running, engine.asksDone { engine.done() } else { toggle() } } }
             .onAppear {
                 before = before ?? statistics.today(home)
                 midi.onKey = { note, down, time, velocity in
@@ -281,7 +287,7 @@ struct PedalRows: Rowed {
     var rows: some Part {
         Section {
             Toggle("Wait for the pedal to start", "Nothing begins before you press the pedal. Off: the music begins by itself.", isOn: $settings.waitForPedal)
-            Choice("Pedal that starts and pauses", "One press starts, the next one pauses. The right pedal only starts in trainings where it belongs to the music.", [67, 66, 64], $settings.pedal) { pedalNames[$0]!.capitalized }
+            Choice("Pedal that starts and pauses", "One press starts, the next one pauses. In free tempo it says that you are done with the round. The right pedal only starts in trainings where it belongs to the music.", [67, 66, 64], $settings.pedal) { pedalNames[$0]!.capitalized }
         } header: { Text("Pedal") } footer: { Text("The same in every training and in Automatic practice.") }
     }
 }
