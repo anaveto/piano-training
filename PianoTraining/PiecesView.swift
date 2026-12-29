@@ -289,7 +289,7 @@ private struct ShelfView: View {
 }
 
 /// A piece: played, listened to, and its passages chosen by a finger.
-struct PieceView: Page {
+struct PieceView: OpenPage {
     @Environment(Midi.self) private var midi
     let player: Player
     let statistics: Statistics

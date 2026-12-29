@@ -69,18 +69,18 @@ struct CategoryCards: View {
 
 /// A page from which others open. iPadOS hands every open page over again when one of them offers its next page by a new closure. Drawn anew for that, the page would offer its own anew too:
 /// a circle, in which the app stood still for up to two minutes. So a page that is handed over as the same one stays as it is; what changes on it draws it anew as before.
-protocol Page: View, Equatable {
+protocol OpenPage: View, Equatable {
     /// What makes it another page than the one before.
     nonisolated var page: String { get }
 }
 
-extension Page {
+extension OpenPage {
     nonisolated var page: String { "" }
     nonisolated static func == (one: Self, other: Self) -> Bool { one.page == other.page }
 }
 
 /// The page of a training, and at its top the others of its category to move to.
-struct CategoryPage: Page {
+struct CategoryPage: OpenPage {
     @Environment(Player.self) private var player
     @Environment(Statistics.self) private var statistics
     @Environment(\.horizontalSizeClass) private var size

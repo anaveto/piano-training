@@ -461,7 +461,7 @@ extension OwnPiece {
 }
 
 /// One piece: its levels, what it trains, how far the user is with it, and its scores.
-struct RepertoirePiece: Page {
+struct RepertoirePiece: OpenPage {
     let player: Player
     let statistics: Statistics
     let course: Course

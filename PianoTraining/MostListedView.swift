@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// The pieces by how many of the exam boards, teaching lists and collections name them: what is played and taught most, level by level.
-struct MostListedView: Page {
+struct MostListedView: OpenPage {
     let player: Player
     let statistics: Statistics
     let courses: Courses
