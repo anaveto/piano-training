@@ -6258,9 +6258,12 @@ final class Corrections {
         usleep(500_000)
     }
     func here(_ start: String) -> [String] { app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Take away: \(start)")).allElementsBoundByIndex.map(\.label) }
-    func fixed(_ what: String, _ isRight: Bool, line: UInt = #line) {
+    func fixed(_ what: String, _ isThere: @autoclosure () -> Bool, line: UInt = #line) {
+        // The page shows it a moment after the tap or the return key.
+        let end = Date.now + 5
+        while !isLost, !isThere(), .now < end { usleep(200_000) }
         // A tap that found no place says nothing of what is there.
-        let isRight = isRight && !isLost
+        let isRight = !isLost && isThere()
         isLost = false
         print("TAPS \(taps) \(isRight ? "" : "WRONG ")\(what) | \(state.label) | \(here(""))")
         test.shot(what)
