@@ -36,6 +36,8 @@ struct Report {
     var clean: [Subject: (Double, Int)] = [:], time: [Subject: Double] = [:], free = 0.0, checked = 0.0
     /// Days on which something was wrong: an area twice, not the weakest first, an exercise more often than it should.
     var twice: [String] = [], unordered: [String] = [], often: [String] = []
+    /// Days on which a training had two turns, and what came of the time without end, by the day.
+    var again: [String] = [], endless: [(day: Int, id: String)] = []
     /// Areas trained and waiting on each day.
     var days: [(trained: Int, open: Int, free: Double)] = []
     /// The strength of each training at some days.
@@ -85,7 +87,9 @@ func round(of climb: Climb, _ isClean: Bool) -> Climb.Turn { if case .free = cli
     var piece = Work(id: "piece", sheet: Sheet(), source: .hand)
     piece.sheet.bars = (0..<32).map { _ in Sheet.Bar() }
     piece.excerpts = (0..<2).map { Excerpt(id: "piece/\($0 + 1)", bars: 8 * $0..<8 * $0 + 4) }
-    Pieces.shared = Pieces(root.appending(path: "pieces")); if environment["FROM"] == nil { Pieces.shared.save(piece) }
+    // And one that the app made of bars that went wrong.
+    let made = Work(id: "0a1b2c3d", sheet: piece.sheet, source: .own, excerpts: [Excerpt(id: "0a1b2c3d/1", bars: 20..<22)])
+    Pieces.shared = Pieces(root.appending(path: "pieces")); if environment["FROM"] == nil { Pieces.shared.save(piece); Pieces.shared.save(made) }
     var plays: [String: Double] = [:], courses: [Subject: Course] = [:]
     for subject in Subject.allCases { courses[subject] = Course(subject, settings, root.appending(path: "course")); courses[subject]!.today = { day } }
     // The check-up of Technique has found the speed.
@@ -120,7 +124,7 @@ func round(of climb: Climb, _ isClean: Bool) -> Climb.Turn { if case .free = cli
             UserDefaults.standard.removeObject(forKey: "openBlock")
             let practice = Practice(courses, statistics, settings)
             practice.now = { clock }; practice.start()
-            var trained: Set<String> = [], played: Set<String> = [], tries: [String: Int] = [:], before: Subject?, free = 0.0
+            var trained: Set<String> = [], turns: Set<Subject> = [], played: Set<String> = [], tries: [String: Int] = [:], before: Subject?, free = 0.0
             func isLate() -> Bool { isEnded && clock.timeIntervalSince(begin) >= Double(minutes) * 60 }
             for (subject, course) in courses {
                 for part in course.parts where course.trained[part] != nil && course.hasWork(part) && course.strength(part) < 0.25 { report.waits.append(day - (report.areas["\(subject.rawValue).\(part)"]?.last.map { $0 + day - number } ?? course.trained[part]!)) }
@@ -132,6 +136,7 @@ func round(of climb: Climb, _ isClean: Bool) -> Climb.Turn { if case .free = cli
                 let own = "\(block.subject.rawValue).\(block.part ?? "")"
                 if block.kind == .area {
                     if !trained.insert(own).inserted { report.twice.append("day \(number) \(own)") }
+                    if !Area(subject: block.subject, part: block.part ?? "").isOwn, !turns.insert(block.subject).inserted { report.again.append("day \(number) \(own)") }
                     let all = Practice.needs(courses), others = all.filter { $0.subject != block.subject || $0.part == block.part }.sorted { $0.rank < $1.rank }, least = others.first { $0.subject != before } ?? others.first
                     if least?.subject != block.subject || least?.part != block.part { report.unordered.append("day \(number) \(own) \(all.first { $0.subject == block.subject && $0.part == block.part }?.strength ?? -1), before \(least.map { "\($0.subject.rawValue).\($0.part ?? "") \($0.strength)" } ?? "-")") }
                     let mine = all.first { $0.subject == block.subject && $0.part == block.part }?.strength ?? 0, weaker = all.filter { $0.kind == .area && $0.strength < mine - 0.01 }
@@ -147,7 +152,10 @@ func round(of climb: Climb, _ isClean: Bool) -> Climb.Turn { if case .free = cli
                         for (subject, course) in courses { for part in course.parts { report.found[Area(subject: subject, part: part).id] = (course.strength(part), course.isAtWork(part)) } }
                     }
                     if number < 3 { report.firsts.append("\(number + 1) \(block.title)") }
-                } else if block.kind == .free, !Practice.needs(courses).isEmpty { report.unordered.append("day \(number) free") }
+                } else if block.kind == .free {
+                    report.endless.append((number, own))
+                    if !Practice.needs(courses).isEmpty { report.unordered.append("day \(number) free") }
+                }
                 before = block.subject
                 clock += 4; practice.begin(); statistics.begin(block.subject, now: clock); practice.practise(); course.begin()
                 var previous: [Int] = [], rounds = 0
@@ -323,6 +331,7 @@ func round(of climb: Climb, _ isClean: Bool) -> Climb.Turn { if case .free = cli
                     case .solo:
                         // As the progressions: each way over each progression gets easier with every time and in every key.
                         let item = course.next(), group = Harmony.group(item), tempo = course.tempo(harmony: group); clock += 40
+                        if let part = block.part, course.part(of: item) != part { report.often.append("day \(number) \(item) in \(part)") }
                         let skill = min(2, (plays[group] ?? player.speed / 250 * worse("\(block.subject.rawValue).\(course.part(of: item))")) * 1.02); plays[group] = skill
                         result = attempt(tempo, 60 * Solo.pace(group) * skill * (course[item].shown ? 1 : 0.9))
                         course.played(harmony: item, share: result); tried(item, result)
@@ -352,7 +361,120 @@ func round(of climb: Climb, _ isClean: Bool) -> Climb.Turn { if case .free = cli
     return report
 }
 
+/// What comes on a day, with nobody at the piano: each block is ended after some minutes.
+@MainActor func turns() {
+    let settings = Settings(), root = URL(fileURLWithPath: "/dev/null/none"), statistics = Statistics(root)
+    statistics.idle = 300
+    var day = 200, clock = Calendar.current.date(from: DateComponents(year: 2027, month: 1, day: 4, hour: 18))!, courses: [Subject: Course] = [:]
+    let sheet = { var own = Sheet(); own.bars = (0..<32).map { _ in Sheet.Bar() }; return own }()
+    func begin(own count: Int = 3) {
+        (Speeds.shared, Shades.shared) = (Speeds(isKept: false), Shades(isKept: false))
+        Speeds.shared.today = { day }; Shades.shared.today = { day }
+        Pieces.shared = Pieces(root.appending(path: "pieces"))
+        // One by hand, one of a photo, and a passage that was marked in a piece of the app's shelves; then one that the app made.
+        let all = [Work(id: "11111111", sheet: sheet, source: .hand, excerpts: [Excerpt(id: "11111111/1", bars: 0..<4)], isExercise: true), Work(id: "22222222", sheet: sheet, source: .picture, excerpts: [Excerpt(id: "22222222/1", bars: 4..<8)], isExercise: true),
+                   Work(id: "studies-x", sheet: sheet, source: .own, excerpts: [Excerpt(id: "studies-x/1", bars: 8..<12)])]
+        for own in all.prefix(count) + [Work(id: "0a1b2c3d", sheet: sheet, source: .own, excerpts: [Excerpt(id: "0a1b2c3d/1", bars: 20..<22)])] { Pieces.shared.save(own) }
+        for subject in Subject.allCases { courses[subject] = Course(subject, settings, root); courses[subject]!.today = { day } }
+    }
+    func isOwn(_ block: Practice.Block) -> Bool { Area(subject: block.subject, part: block.part ?? "").isOwn }
+    func session(_ settings: Settings = settings) -> Practice { let own = Practice(courses, statistics, settings); own.now = { clock }; own.start(); return own }
+    /// So long at the piano; `then` ends it.
+    func work(_ practice: Practice, _ minutes: Double, then: @MainActor (Practice) -> Void = { $0.finish(share: nil) }) {
+        practice.begin(started: true); statistics.begin(practice.blocks.last!.subject, now: clock); practice.practise()
+        for _ in 0..<Int(minutes * 4) { clock += 15; practice.practise() }
+        then(practice)
+    }
+    func name(_ block: Practice.Block) -> String { (block.kind == .free ? "free " : isOwn(block) ? "own " : "") + block.subject.rawValue + (block.part.map { "." + $0 } ?? "") }
+    /// A day of so many minutes, five for each block.
+    func spend(_ minutes: Int) -> [Practice.Block] {
+        let practice = session()
+        for _ in 0..<minutes / 5 where practice.stage != .done { work(practice, 5) }
+        let all = Array(practice.blocks.dropLast())
+        practice.end()
+        (day, clock) = (day + 1, clock + 86400)
+        return all
+    }
+
+    begin()
+    let long = spend(240), had = long.filter { $0.kind == .area && !isOwn($0) }, own = long.filter(isOwn), free = long.filter { $0.kind == .free }
+    print("-- four hours: \(long.map(name).joined(separator: ", "))")
+    let open: Set<Subject> = [.notes, .chords, .theory, .rhythm, .byEar, .keys, .technique, .passages]
+    expect("each training has one turn, \(had.count)", had.count == open.count && Set(had.map(\.subject)) == open)
+    expect("then come all bars that were added, each once", own.count == 3 && Set(own.compactMap(\.part)).count == 3 && long.prefix(had.count + 3).allSatisfy { $0.kind == .area })
+    expect("then what never runs out, in turn: \(Set(free.map(name)).sorted())", free.count == long.count - had.count - 3 && zip(free, free.dropFirst()).allSatisfy { $0.subject != $1.subject } && Set(free.map(\.subject)) == [.keys, .byEar, .solo])
+    expect("without chord symbols Improvisation has two notes", free.filter { $0.subject == .solo }.allSatisfy { $0.part == SoloWay.few.rawValue })
+    let next = spend(240)
+    expect("the next day all of them again, the bars that were added, too", Set(next.filter { $0.kind == .area && !isOwn($0) }.map(\.subject)) == open && next.filter(isOwn).count == 3)
+    if let last = free.last, let first = next.first(where: { $0.kind == .free }) { expect("the time without end goes on where it stopped: \(name(last)), then \(name(first))", last.subject != first.subject) }
+
+    begin()
+    let short = (0..<20).map { _ in spend(15) }
+    for (number, blocks) in short.prefix(5).enumerated() { print("-- 15 minutes, day \(number + 1): \(blocks.map(name).joined(separator: ", "))") }
+    let all = open.map(\.rawValue) + ["11111111/1", "22222222/1", "studies-x/1"]
+    let gaps = all.map { id -> (id: String, gap: Int) in
+        let days = short.indices.filter { short[$0].contains { isOwn($0) ? $0.part == id : $0.subject.rawValue == id } }
+        return (id, zip([-1] + days, days + [short.count]).map { $1 - $0 }.max()!)
+    }
+    // Eleven turns, three a day.
+    expect("on short days everything comes, the longest wait \(gaps.max { $0.gap < $1.gap }!)", gaps.allSatisfy { $0.gap <= 7 })
+    expect("nothing without end before that, no training twice on a day", short.joined().allSatisfy { $0.kind == .area } && short.allSatisfy { day in Set(day.filter { !isOwn($0) }.map(\.subject)).count == day.filter { !isOwn($0) }.count })
+
+    begin()
+    let practice = session()
+    while let block = practice.block, block.kind == .area, !isOwn(block) { if block.subject == .technique { practice.begin(started: true); practice.leaveOut(); practice.finish(share: nil) } else { work(practice, 5) } }
+    expect("Scales and exercises not today: the bars that were added come all the same, \(practice.block.map(name) ?? "-")", practice.block.map(isOwn) == true && practice.without == [.technique])
+    let left = practice.block?.part
+    practice.begin(started: true); practice.leaveOut(); practice.finish(share: nil)
+    var others: [String?] = []
+    while let block = practice.block, isOwn(block) { others.append(block.part); work(practice, 5) }
+    expect("one of them not today: the two others come, \(others.compactMap { $0 })", others.count == 2 && !others.contains(left) && practice.without == [.technique])
+    practice.end()
+    (day, clock) = (day + 1, clock + 86400)
+
+    begin()
+    let first = session(), begun = first.block!.subject
+    work(first, 4) { $0.end() }
+    let second = session()
+    expect("ended after four minutes, a new start: \(begun.rawValue) had its turn, \(second.block.map(name) ?? "-") comes", second.block?.subject != begun)
+    let brief = second.block!.subject
+    work(second, 1) { $0.end() }
+    let third = session()
+    expect("ended after one minute, a new start: \(brief.rawValue) comes again", third.block?.subject == brief || Practice.needs(courses).contains { $0.subject == brief })
+    third.end()
+    // An exercise that is not worked to its end.
+    let rhythm = courses[.rhythm]!, part = Practice.needs(courses).first { $0.subject == .rhythm }?.part
+    rhythm.focus(on: part)
+    let item = rhythm.next()
+    if var climb = rhythm.climb(rhythm: item) {
+        _ = climb.count(round(of: climb, true), settings.push)
+        _ = Speeds.shared.keep(climb, of: Course.id(rhythm: item), clean: nil)
+    }
+    rhythm.focus(on: nil)
+    let fourth = session()
+    expect("a rhythm that is begun comes before all else: \(fourth.block.map(name) ?? "-")", fourth.block?.subject == .rhythm && fourth.block?.part == part)
+    work(fourth, 6) { $0.end() }
+    let fifth = session()
+    expect("ended in the middle of it after six minutes, a new start: it goes on", fifth.block?.subject == .rhythm && fifth.block?.part == part)
+    fifth.end()
+
+    // A check-up is no turn: the training has its own after it.
+    UserDefaults.standard.register(defaults: ["checkUp": true])
+    begin()
+    let checks = Practice.needs(courses)
+    expect("check-ups first, \(checks.filter { $0.kind == .checkUp }.count), Improvisation waits with its own", checks.prefix { $0.kind == .checkUp }.count == checks.filter { $0.kind == .checkUp }.count && checks.filter { $0.kind == .checkUp }.count == open.count - 1)
+    for course in courses.values where course.subject != .solo { course.leaveCheckUp() }
+    let after = spend(240), solo = courses[.solo]!
+    expect("Improvisation on two notes begins without its check-up, which still waits", after.contains { $0.subject == .solo && $0.kind == .free } && solo.placement == nil && solo.awaitsPlacement)
+    solo.focus(on: SoloWay.few.rawValue); solo.begin()
+    let two = (0..<20).map { _ in solo.next() }
+    expect("what comes in it has two notes: \(two.prefix(2))", solo.placement == nil && two.allSatisfy { solo.part(of: $0) == SoloWay.few.rawValue })
+    solo.focus(on: nil)
+    UserDefaults.standard.register(defaults: ["checkUp": environment["CHECKUPS"] != nil])
+}
+
 @MainActor func go() {
+    if CommandLine.arguments.count < 2 || CommandLine.arguments[1] == "turns" { turns(); if CommandLine.arguments.count > 1 { return print(bad == 0 ? "all checks passed" : "\(bad) BAD") } }
     let ear: [Subject: Double] = [.notes: 0.5, .chords: 0.45], slow: [Subject: Double] = [.notes: 0.18, .chords: 0.18]
     let players = [
         Player(name: "even, 30 minutes a day", first: ear, gain: slow, loss: 0.04, reads: 2, rises: 0.002, speed: 200, minutes: { _ in 30 }),
@@ -430,6 +552,11 @@ func round(of climb: Climb, _ isClean: Bool) -> Climb.Turn { if case .free = cli
         }
         print("   the first days: \(it.firsts.joined(separator: ", "))")
         expect("no area has two turns on a day \(it.twice.prefix(3))", it.twice.isEmpty)
+        expect("no training has two turns on a day \(it.again.count) \(it.again.prefix(3))", it.again.isEmpty)
+        let without = Dictionary(grouping: it.endless, by: \.id).mapValues { (first: $0[0].day + 1, count: $0.count) }.sorted { $0.key < $1.key }.map { "\($0.key) \($0.value.count), the first on day \($0.value.first)" }
+        print("   without end: \(without.joined(separator: "; "))")
+        // Whoever comes to it at all does not read only.
+        if it.endless.count > 8 { expect("the time without end has improvisation and melodies by ear, too", ["solo.", "byEar."].allSatisfy { own in it.endless.prefix(8).contains { $0.id.hasPrefix(own) } }) }
         expect("the weakest and what waited longest first, what never ends only when all had their turn \(it.unordered.prefix(3))", it.unordered.isEmpty)
         expect("nothing is played more often on a day than it should \(it.often.count) \(it.often.prefix(3))", it.often.isEmpty)
         expect("right between 72 and 95 % in each", it.clean.filter { ![.technique, .passages, .rhythm].contains($0.key) && $0.value.1 > 100 }.allSatisfy { (0.72...0.95).contains($0.value.0 / Double($0.value.1)) })

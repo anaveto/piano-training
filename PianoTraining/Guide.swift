@@ -367,7 +367,7 @@ extension Guide {
         case nil:
             return Guide("Automatic practice", "It finds your weakest areas and works on each for a while every day.", [
                 "The first days": "Each training begins with a short check-up, from the easiest things up, until the first mistakes show where to begin. What you already know is left out.",
-                "Every day": "The weakest area comes first, for a short block, then the next one. When a day is too short for all weak ones, they take turns. When all of them have had their turn, the areas that are not weak follow. After that comes what never runs out: sight reading, lead sheets, melodies by ear, improvisation.",
+                "Every day": "Each training has one turn a day, on the area that needs it most. Then come the bars that you added yourself, all of them. All the time that is left goes to what never runs out: sight reading, melodies by ear, improvisation, lead sheets. What a short day did not reach comes first the next day.",
                 "How long": "As long as you like. Stop at any time: tomorrow it goes on where it matters most.",
                 "What is off": "With the gear on this page you turn trainings off."])
         case .keys:

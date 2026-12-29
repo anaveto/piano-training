@@ -185,6 +185,16 @@ final class Pieces {
     /// Of a piece, a passage or an item: "3f2a91bc", "3f2a91bc/1", "3f2a91bc/1:7".
     func isExercise(_ part: String) -> Bool { let id = part.prefix { $0 != "/" }; return all.contains { $0.isExercise == true && $0.id == id } }
 
+    /// Bars that the user chose or made, not those that went wrong and that the app made an exercise of (Stumbles.swift): these are the first passage, without a name,
+    /// of music that came from no shelf and from no file.
+    func isOwn(_ part: String) -> Bool {
+        guard let work = self[String(part.prefix { $0 != "/" })] else { return false }
+        guard work.isExercise != true, work.source == .own, !work.id.contains("-") else { return true }
+        return work.excerpts.first { $0.id == part }.map { $0.number != 1 || $0.name != nil } ?? false
+    }
+    /// The day on which its music was added, as `Date.days` counts them.
+    func added(_ part: String) -> Int? { self[String(part.prefix { $0 != "/" })]?.added.day(since: 2026) }
+
     static func newID() -> String { String(UUID().uuidString.prefix(8)).lowercased() }
 
     func save(_ piece: Work) {

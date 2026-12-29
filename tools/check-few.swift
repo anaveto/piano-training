@@ -138,7 +138,7 @@ func turn(_ climb: Climb, _ isClean: Bool) -> Climb.Turn { if case .free = climb
     practice.rest()
     check(statistics.today(.technique, now: now) > 50 && statistics.today(.passages, now: now) == 0, "its minutes: Technique \(Int(statistics.today(.technique, now: now))) s, Pieces \(Int(statistics.today(.passages, now: now))) s")
     practice.leaveOut()
-    check(practice.without == [.technique], "not today: \(practice.without.map(\.rawValue))")
+    check(practice.without.isEmpty && course.isTrained(id), "not today: these bars, not all of Technique \(practice.without.map(\.rawValue))")
     practice.end()
     UserDefaults.standard.removeObject(forKey: "notToday")
 

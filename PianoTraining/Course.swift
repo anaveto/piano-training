@@ -72,6 +72,8 @@ final class Course {
         /// And the one on which a turn of it was broken off after its least time.
         var broken: [String: Int]?
         var began: [String: Int]?
+        /// What can be practised without end: its last turn, counted over all trainings.
+        var free: [String: Int]?
         var day: Day?
         /// The check-up that runs (Placement.swift), and whether there was one.
         var placement: Placement?
@@ -257,7 +259,19 @@ final class Course {
     func isTrained(_ part: String) -> Bool { trained[part] == today() }
     /// On which the first area had its turn.
     var firstDay: Int? { saved.began?.values.min() }
-    var begunToday: Int { (saved.began ?? [:]).values.filter { $0 == today() }.count }
+    var begunToday: Int { (saved.began ?? [:]).filter { $0.value == today() && !isOwn($0.key) }.count }
+    func isOwn(_ part: String) -> Bool { subject == .passages && Pieces.shared.isOwn(part) }
+    /// The training had its turn today: one of its areas was trained. Bars that the user added have turns of their own.
+    var hadTurn: Bool { trained.contains { $0.value == today() && !isOwn($0.key) } }
+    /// The last day on which an area of it was at work.
+    var lastDay: Int? { trained.merging(saved.broken ?? [:]) { max($0, $1) }.filter { !isOwn($0.key) }.values.max() }
+    /// The number of the last turn of what can be practised without end.
+    func turn(free part: String) -> Int { saved.free?[part] ?? 0 }
+    var lastFree: Int { saved.free?.values.max() ?? 0 }
+    func took(free part: String, _ turn: Int) {
+        saved.free = (saved.free ?? [:]).merging([part: turn]) { $1 }
+        save()
+    }
 
     /// It has had its turn today.
     func train(_ part: String) {
@@ -439,7 +453,7 @@ final class Course {
         (back, loudness, self.gaps) = ([:], nil, gaps)
         // Left before it counted, a new one comes again at once.
         if [.rhythm, .harmony].contains(subject), let own = last, isUnplayed(unit(own)) { last = nil }
-        if isUntouched || isOutdated || lacksSpeeds || lacksLeaps, awaitsPlacement, placement == nil {
+        if focus == nil, isUntouched || isOutdated || lacksSpeeds || lacksLeaps, awaitsPlacement, placement == nil {
             // The tempo is found anew, too.
             if isOutdated || lacksSpeeds { saved.levels = nil }
             startCheckUp()

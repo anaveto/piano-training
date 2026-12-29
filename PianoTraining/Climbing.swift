@@ -77,7 +77,7 @@ extension Course {
     /// The key that is worked now; none when the exercise had its time today, or all of them had theirs.
     private func nextKey(_ exercise: Exercise) -> Int? { Speeds.shared.nextKey(exercise.id, exercise.keys, most: exercise.goal, per: per(exercise), settings.push) }
     /// It was begun today, and a key of it still has its turn: nothing else comes before that.
-    private func isOpenToday(_ exercise: Exercise) -> Bool { !Speeds.shared.climbs(today: exercise.id).isEmpty && isOpen(exercise) }
+    func isOpenToday(_ exercise: Exercise) -> Bool { !Speeds.shared.climbs(today: exercise.id).isEmpty && isOpen(exercise) }
 
     /// It can come today.
     func isOpen(_ exercise: Exercise) -> Bool {
@@ -191,7 +191,7 @@ extension Course {
         if loudness != nil || focus == Area.dynamics { return .loudness }
         // What was begun goes on until it is put away.
         let order = focus.map { [$0] } ?? own.map { (part: $0, strength: strength($0)) }.sorted { (isTrained($0.part) ? 1 : 0, $0.strength) < (isTrained($1.part) ? 1 : 0, $1.strength) }.map(\.part)
-        let begun = order.first { part in part != Area.dynamics && exercises(in: part).contains { isOpenToday($0) || smaller($0).map(isOpenToday) == true } }
+        let begun = order.first(where: isMidway)
         // Groups that were trained today come again when all were: another exercise of them.
         for part in (begun.map { [$0] } ?? []) + order {
             if part == Area.dynamics {
@@ -252,13 +252,14 @@ extension Course {
     }
 
     /// The rhythm or progression that was begun today and is not put away, with its form: it goes on, also after a new start of the app.
-    var begun: String? {
+    var begun: String? { begun(in: focus) }
+    func begun(in area: String?) -> String? {
         guard subject == .rhythm || subject == .harmony, !isPlacing else { return nil }
         let start = subject == .rhythm ? "rhythm/" : "harmony/"
         return Speeds.shared.climbs.filter { $0.key.hasPrefix(start) && $0.value.day == today() && !$0.value.isOver }.keys.sorted().lazy.map { key in
             let own = key.dropFirst(start.count).split(separator: ":"), name = own.dropLast().joined(separator: ":"), item = Self.split(form: name).item
             return (name: name, item: self.subject == .rhythm ? item : "\(item):\(own.last ?? "")")
-        }.first { own in path.contains(own.item) && focus.map { part(of: own.item) == $0 } != false }?.name
+        }.first { own in path.contains(own.item) && area.map { part(of: own.item) == $0 } != false }?.name
     }
     /// One was begun and is not put away.
     var isPushing: Bool { begun != nil }

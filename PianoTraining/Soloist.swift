@@ -144,8 +144,8 @@ final class Soloist {
             let next = course.next(not: item)
             chosen = Solo.split(next).flatMap { parts in Harmony.key(next).map { (parts.progression, parts.way, $0) } }
             (item, tempo) = (next, max(20, Int(course.tempo(harmony: Harmony.group(next)).rounded())))
-            // Once it is firm the chord symbols are enough.
-            shows = own.shows && !course.isFirm(next)
+            // Once it is firm the chord symbols are enough. They do not tell the two notes.
+            shows = own.shows && (chosen?.way == .few || !course.isFirm(next))
         } else {
             if deck.isEmpty { deck = own.list.reversed() }
             chosen = deck.popLast()
