@@ -260,7 +260,7 @@ struct RowView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            MusicPage(reader: reader, settings: settings)
+            MusicPage(reader: reader, settings: settings, isBesideSettings: true)
             Foot(reader: reader, settings: settings)
         }
     }
@@ -270,6 +270,8 @@ struct RowView: View {
 struct MusicPage: View {
     let reader: SightReader
     let settings: Settings
+    /// A small area over the settings of a training: a row is seen whole there, and the count stands in the sign alone.
+    var isBesideSettings = false
 
     var body: some View {
         GeometryReader { page in
@@ -277,13 +279,14 @@ struct MusicPage: View {
             if reader.phase == .playing {
                 // Laid out from its first row on: a page that scrolls goes no further than there is music below, and what comes next may not be there yet.
                 let all = reader.rows, rows = open(page.size.height, width)
-                Lines(top: rows.startIndex, end: rows.endIndex, seconds: settings.scroll) { line(all[$0], width).modifier(ComesIn(passage: all[$0].passage, height: page.size.height, seconds: settings.scroll)) }
+                Lines(top: rows.startIndex, end: rows.endIndex, seconds: settings.scroll) { line(all[$0], in: all, width).modifier(ComesIn(passage: all[$0].passage, height: page.size.height, seconds: settings.scroll)) }
                     .frame(width: page.size.width, height: page.size.height)
                     .clipped()
             } else {
+                let all = reader.rows
                 ScrollViewReader { scroll in
                     ScrollView {
-                        LazyVStack(spacing: 0) { ForEach(reader.rows) { line($0, width) } }.frame(maxWidth: .infinity).padding(.bottom, max(0, page.size.height - 200))
+                        LazyVStack(spacing: 0) { ForEach(all) { line($0, in: all, width) } }.frame(maxWidth: .infinity).padding(.bottom, max(0, page.size.height - 200))
                     }
                     .onAppear { scroll.scrollTo(reader.current, anchor: .top) }
                 }
@@ -293,9 +296,9 @@ struct MusicPage: View {
         .background { GeometryReader { page in Color.clear.onChange(of: [page.size.width, page.size.height, Double(reader.rows.count)], initial: true) { reader.page = page.size; provide() } } }
     }
 
-    private func line(_ row: SightReader.Row, _ width: Double) -> some View {
+    private func line(_ row: SightReader.Row, in rows: [SightReader.Row], _ width: Double) -> some View {
         VStack(alignment: .leading, spacing: 4) {
-            counting(countOff(over: row))
+            counting(countOff(over: row, in: rows))
             if row.line.start == 0, !row.passage.goesOn || reader.phase != .playing { heading(row.passage) }
             SwingMarks(row.passage.piece, row.line, width: reader.width)
             if case let own = row.passage.symbols, !own.isEmpty { SymbolsView(row: row, symbols: own, width: reader.width) }
@@ -308,12 +311,12 @@ struct MusicPage: View {
         .padding(.vertical, 10)
     }
 
-    /// It stands over the exercise that it counts off, and goes to the top of the page with it.
-    private func countOff(over row: SightReader.Row) -> CountOff? { row.line.start == 0 && row.id > 0 ? countOff(after: reader.rows[row.id - 1]) : nil }
+    /// It stands over the exercise that it counts off, and goes to the top of the page with it. `rows`: those among which the row is drawn; the reader may have taken some off the page since.
+    private func countOff(over row: SightReader.Row, in rows: [SightReader.Row]) -> CountOff? { row.line.start == 0 && row.id > 0 ? countOff(after: rows[row.id - 1]) : nil }
     /// Only while the exercise that it counts off is not there yet.
     private func countOff(under row: SightReader.Row) -> CountOff? { row.id == reader.rows.count - 1 ? countOff(after: row) : nil }
     private func countOff(after row: SightReader.Row) -> CountOff? {
-        guard case .counted(let beats) = reader.ending(of: row) else { return nil }
+        guard !isBesideSettings, case .counted(let beats) = reader.ending(of: row) else { return nil }
         return CountOff(row: row, reader: reader, beats: beats)
     }
 
@@ -328,7 +331,7 @@ struct MusicPage: View {
         let words = row.line.start > 0 || row.passage.goesOn ? 0 : (row.passage.caption == nil ? 0 : 56) + (row.passage.target == nil ? 0 : 32) + (row.passage.isPractice ? 32 : 0), symbols = row.passage.tapping?.symbols ?? []
         return Double(row.line.height) * width / (Drawing.margin + reader.width) + Double(20 + words + (symbols.isEmpty ? 0 : symbols.contains { !$0.more.isEmpty } ? 66 : 46))
             + (SwingMarks(row.passage.piece, row.line, width: reader.width) == nil ? 0 : SwingMarks.height + 4)
-            + Double([countOff(over: row), countOff(under: row)].count { $0 != nil }) * (CountOff.height + 4)
+            + Double([countOff(over: row, in: reader.rows), countOff(under: row)].count { $0 != nil }) * (CountOff.height + 4)
     }
 
     /// As many exercises stand ready as the page has room for by the smallest so far, and one more: none is seen to come.
@@ -343,7 +346,11 @@ struct MusicPage: View {
         }
     }
 
-    private func width(_ page: CGSize) -> Double { max(1, (page.width - 40) * Double(settings.lineSize) / 100) }
+    private func width(_ page: CGSize) -> Double {
+        let wide = max(1, (page.width - 40) * Double(settings.lineSize) / 100)
+        guard isBesideSettings, let whole = reader.rows.map({ (page.height - high($0, 0)) * (Drawing.margin + reader.width) / Double($0.line.height) }).min() else { return wide }
+        return max(wide / 2, min(wide, whole))
+    }
 
     /// The rows on the page, the present one at its top; at its lower edge the music goes on, and one more stands below it.
     private func open(_ height: Double, _ width: Double) -> ArraySlice<SightReader.Row> {
