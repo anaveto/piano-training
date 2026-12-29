@@ -724,6 +724,7 @@ final class UITests: XCTestCase {
         // The session is new: one chord at most.
         XCTAssertLessThan(wrong().count, 2)
         app.buttons["All time"].tap()
+        for _ in 0..<10 where wrong().count <= 2 { usleep(500_000) }
         XCTAssertGreaterThan(wrong().count, 2)
         app.navigationBars.buttons.firstMatch.tap()
         enter(app.buttons["Notes and chords by ear"])
