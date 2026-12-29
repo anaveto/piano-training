@@ -17,7 +17,7 @@ One tap on the home page, and the app leads through all trainings. It finds the 
 ## The first time: a practice round
 
 - A new rhythm, exercise of Scales and exercises, passage or progression comes as a practice round first. It is only read, and nothing of it is graded.
-- At first the practice round has the metronome in Rhythm and Progressions. In Scales and exercises and Learn a piece it is in free tempo. A round in free tempo ends when the player presses Done or the pedal, whatever was played in it.
+- At first the practice round is in free tempo. A round in free tempo ends when the player presses Done or the pedal, whatever was played in it.
 - The graded rounds begin at 60 beats a minute. After a mistake come four rounds in free tempo, then 40; after another one four more, then 20. If that fails too, it rests until the next day after four last rounds in free tempo.
 - The first tempo and the number of rounds in free tempo can be changed. The practice round can be with the metronome, or left out.
 

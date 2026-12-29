@@ -255,6 +255,7 @@ func handleLine(_ line: String) {
     // A piece in free tempo: one moment after the other, a third of a second apart, with a pause in the middle, where two are left out; "perfect" leaves out none. Then the pedal
     // says that it is done.
     if text.hasPrefix("free ") {
+        if silent { return }
         if moments.isEmpty {
             leave()
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) {

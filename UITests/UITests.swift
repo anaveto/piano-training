@@ -140,6 +140,11 @@ final class UITests: XCTestCase {
         XCTAssertTrue(app.staticTexts[text].waitForExistence(timeout: seconds), "not seen: \(text)", line: line)
     }
 
+    /// The same of a text that goes on.
+    func see(beginning text: String, _ seconds: Double = 15, line: UInt = #line) {
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", text)).firstMatch.waitForExistence(timeout: seconds), "not seen: \(text)", line: line)
+    }
+
     /// Whether a text stands further down on a long page, whose rows are there only near what it shows; the page goes back as far
     /// as it came, and no further: at its top a swipe down would close it.
     func below(_ text: String) -> Bool {
@@ -4924,6 +4929,33 @@ final class UITests: XCTestCase {
         XCTAssertGreaterThan(accuracy(), 97)
     }
 
+    /// A round in free tempo stays until Done is tapped, whatever is played or not; Skip leaves the exercise, and another one comes.
+    func testDoneAndSkip() {
+        app.terminate()
+        app.launchArguments = ["-checkUp", "NO", "-settings", "<" + Data(#"{"waitForPedal":false}"#.utf8).map { String(format: "%02x", $0) }.joined() + ">"]
+        app.launch()
+        step("silent")
+        see("Connected")
+        app.buttons["Scales and exercises"].tap()
+        XCTAssertTrue(app.buttons["Start"].waitForExistence(timeout: 5))
+        app.buttons["Start"].tap()
+        let done = app.buttons["Done"], caption = app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'Free tempo, round 1'")).firstMatch
+        func name() -> String { caption.label.components(separatedBy: "\n")[0] }
+        XCTAssertTrue(done.waitForExistence(timeout: 20))
+        shot("free tempo")
+        let first = name()
+        sleep(4)
+        XCTAssertTrue(done.exists)
+        done.tap()
+        see(beginning: "Free tempo: ", 5)
+        XCTAssertFalse(done.exists)
+        shot("with the beat")
+        app.buttons["Skip"].tap()
+        XCTAssertTrue(done.waitForExistence(timeout: 20))
+        shot("skipped")
+        XCTAssertNotEqual(name(), first)
+    }
+
     /// A new exercise: a practice round that is not graded, then the first tempo. The settings of it stand on the page of each training; the first tempo is that of all.
     func testPracticeRound() {
         let sign = "Practice round: this one is not graded"
@@ -4938,7 +4970,7 @@ final class UITests: XCTestCase {
             app.buttons["Start"].tap()
             see(sign)
             shot("\(training), practice round")
-            see(training == "Progressions" ? "Practice round: not graded" : "Free tempo: ", wait)
+            see(beginning: "Free tempo: ", wait)
             shot("\(training), graded")
             XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label MATCHES '(.*: )?100 ?% right.*' OR label CONTAINS 'clean at '")).firstMatch.waitForExistence(timeout: wait), training)
             shot("\(training), after it")
@@ -4957,7 +4989,7 @@ final class UITests: XCTestCase {
             find(row)
             XCTAssertTrue(row.exists, name)
         }
-        XCTAssertTrue(app.buttons["With the metronome"].isSelected)
+        XCTAssertTrue(app.buttons["In free tempo"].isSelected)
         shot("settings")
         let first = stepper("60 quarter notes a minute")
         find(first)
