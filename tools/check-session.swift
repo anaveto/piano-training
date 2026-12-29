@@ -700,7 +700,8 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
             var settings = Settings(); (settings.gap, settings.gapSame, settings.autoRhythm, settings.autoHarmony) = (gap, same, false, false)
             // One round in free tempo and one at the first tempo, then the next exercise.
             (settings.rhythm.tempo, settings.harmony.tempo) = (settings.push.firstTempo, settings.push.firstTempo)
-            settings.harmony.keys = [MusicKey(rawValue: 7), MusicKey(rawValue: 22), MusicKey(rawValue: 4)]
+            // What is chosen is learned at the set tempo, one round in each key once it was read: so many keys that eight rounds follow.
+            settings.harmony.keys = Set([7, 22, 3, 4, 5, 6, 8, 9].map(MusicKey.init))
             // One of them in minor, so that C major and A minor follow each other.
             settings.harmony.progressions.insert(Progression.all.first { $0.isMinor && $0.bars == 4 && Voicing.close.suits($0) }!.id)
             let (reader, player, _, hand) = session(subject, settings); reader.start(settings, waiting: false)
@@ -717,7 +718,7 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
                 let isRight = next.comesLate ? min(3, set)...set ~= count && beats.map { $0 > count && next.start - last.end > 1.99 } != false : count == set && (beats ?? set) == set
                 if !isRight || next.goesOn { odd.append("\(isSame) \(next.isFree ? "free" : "in tempo")\(next.comesLate ? ", late" : ""): \(beats ?? 0) beats, \(count) heard, goes on \(next.goesOn)") }
             }
-            expect("\(subject.rawValue), \(gap) and \(same) beats between two rounds, \(late) of \(min(7, reader.passages.count - 1)) hang on the one before, signatures \(reader.passages.prefix(8).map(\.piece.key.sharps))\(reader.playing > 7 ? "" : ", \(reader.phase) at \(reader.playing) after \(Int(Clock.now - 3000)) s")\(odd.isEmpty ? "" : ": \(odd)")",
+            expect("\(subject.rawValue), \(gap) and \(same) beats between two rounds, \(late) of \(min(7, reader.passages.count - 1)) hang on the one before, signatures \(reader.passages.prefix(8).map { "\($0.piece.key.sharps)\($0.isFree ? " free" : "")" })\(reader.playing > 7 ? "" : ", \(reader.phase) at \(reader.playing) after \(Int(Clock.now - 3000)) s")\(odd.isEmpty ? "" : ": \(odd)")",
                    reader.playing > 7 && odd.isEmpty && (subject == .rhythm || kinds.count == 2))
             reader.stop()
         }
