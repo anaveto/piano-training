@@ -1438,7 +1438,7 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
         if !right { hand.change = { _, _, _, h in [Hit(key: h.key + 1, on: h.on, off: h.off)] } }
         hand.go(Clock.now + 400) { own.part != .rows }
     }
-    func isOpen(_ own: EarTrainer) -> Bool { own.part == .rows || (own.isNotes ? own.notes.phase : .stopped) == .answering || own.part == .short && own.short.phase == .answering }
+    func isOpen(_ own: EarTrainer) -> Bool { own.part == .rows && own.rows.phase == .playing || (own.isNotes ? own.notes.phase : .stopped) == .answering || own.part == .short && own.short.phase == .answering }
     var rows = 0
     /// Answers what stands open, right or wrong, and tells of which of the two it was.
     func answer(_ right: Bool) -> Bool? {
