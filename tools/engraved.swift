@@ -3,6 +3,7 @@
 //   built like check-course.swift, with EngravedInk and EngravedPage besides
 //   engraved doubts PDF FROM-TO [all]      bars that do not fill their metre and signs that found no place; all: every bar
 //   engraved json PDF FROM-TO OUT.json     systems, bars, notes and words
+//   engraved pieces PDF FROM-TO            what the app offers of these pages: each piece with its bars, notes and key
 //   engraved write PDF JOBS.json FOLDER    {"name", "title", "composer", "parts": [[page, system, first bar, last bar]], "minor", "sharps", "tempo", "parted", "joined"}
 //                                          each as MusicXML, read back and compared; parted: two voices on each staff; joined: a bar
 //                                          that the end of a line splits is one bar
@@ -174,6 +175,10 @@ func write() {
 
 switch CommandLine.arguments[1] {
 case "doubts": doubts(args[2].split(separator: "-").map { Int($0)! }, showsAll: args.count > 3)
+case "pieces":
+    let range = args[2].split(separator: "-").map { Int($0)! - 1 }, began = Date(), all = EngravedPiece.all(doc, Array(range[0]...range.last!))
+    for one in all { print(one.name, "\(one.sheet.bars.count) bars, \(one.sheet.bars.flatMap(\.voices).flatMap(\.events).reduce(0) { $0 + $1.pitches.count }) notes,", one.sheet.key(at: 0).name) }
+    print(all.count, "pieces,", String(format: "%.1f s", Date().timeIntervalSince(began)))
 case "json": json(args[2].split(separator: "-").map { Int($0)! })
 default: write()
 }

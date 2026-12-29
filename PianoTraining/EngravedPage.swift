@@ -784,3 +784,53 @@ struct EngravedPage {
         }
     }
 }
+
+/// The pieces on the pages of a file, with their notes as they are printed.
+struct EngravedPiece: Identifiable {
+    /// Its first page and line of music, counted from 0; `isAlone`: nothing else begins on that page.
+    let page: Int, line: Int
+    var isAlone = true
+    let sheet: Sheet
+    var id: String { "\(page)/\(line)" }
+    var name: String { "Page \(page + 1)" + (isAlone ? "" : ", line \(line + 1)") }
+
+    /// None where the pages are pictures, or hold more than is read of such a file: triplets, or more than two staves.
+    static func all(_ document: CGPDFDocument, _ pages: [Int]) -> [EngravedPiece] {
+        var found: [(page: Int, line: Int, systems: [EngravedPage.System])] = []
+        var seen = -1
+        for page in pages {
+            guard let own = document.page(at: page + 1) else { continue }
+            for (line, system) in EngravedPage(own).systems.enumerated() {
+                // A thick line ends a piece, and the next one says its metre, if they have any; so does one that says again the metre that holds already. A page of words parts them, too.
+                let before = found.last?.systems ?? [], metre = before.flatMap { [$0.time] + $0.bars.map(\.time) }.compactMap(\.self).last
+                let begins = before.last.map { $0.isLast && (system.time != nil || metre == nil) || system.time != nil && system.time == metre } ?? true
+                if begins || page > seen + 1 { found.append((page, line, [system])) } else { found[found.count - 1].systems.append(system) }
+                seen = page
+            }
+        }
+        var bars = 0, wrong = 0
+        for piece in found {
+            var time = Sheet.Time(), open = 0
+            let all = piece.systems.flatMap { system in system.bars.enumerated().map { (bar: $0.element, time: $0.offset == 0 ? $0.element.time ?? system.time : $0.element.time) } }
+            // Exercises may have no metre at all: their bars are as long as they are.
+            guard all.contains(where: { $0.time != nil }) else { bars += all.count; continue }
+            for (place, one) in all.enumerated() {
+                time = one.time ?? time
+                let ticks = EngravedPage.ticks(one.bar)
+                bars += 1
+                // An upbeat, the last bar, and a bar in two parts are shorter.
+                if ticks == time.ticks || ticks < time.ticks && (place == 0 || place == all.count - 1 || open + ticks == time.ticks) { open = 0 } else if ticks < time.ticks, open == 0 { open = ticks } else { wrong += 1; open = 0 }
+            }
+            wrong += open > 0 ? 1 : 0
+        }
+        guard bars > 0 else { return [] }
+        log.notice("notes in the file: pages \(pages.count), pieces \(found.count), bars \(bars), of the wrong length \(wrong)")
+        guard wrong * 20 <= bars else { return [] }
+        return found.map { piece in
+            var sheet = EngravedPage.sheet(piece.systems)
+            // The last note of the bass tells minor from major.
+            if let end = sheet.bars.last?.voices.flatMap({ $0.events.last?.pitches ?? [] }).map(\.key).min() { sheet.isMinor = end % 12 == ((7 * sheet.sharps(at: sheet.bars.count - 1) + 9) % 12 + 12) % 12 }
+            return EngravedPiece(page: piece.page, line: piece.line, isAlone: found.count { $0.page == piece.page } == 1, sheet: sheet)
+        }
+    }
+}

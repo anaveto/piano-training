@@ -26,6 +26,8 @@ struct Taken: Codable, Identifiable, Hashable {
     var work: String?
     /// The pages that the notes were read from.
     var from: String?
+    /// The pages are a book of the user's own (Books.swift).
+    var isBook: Bool?
 }
 
 /// All scores that came in, one file each beside a list of them.
@@ -70,6 +72,28 @@ final class Originals {
         return new
     }
 
+    /// A whole book, however large: it is copied from file to file and never read as a whole. The same file again is the one that is there.
+    func take(book url: URL, moves: Bool) async throws -> Taken {
+        let (folder, books) = (folder, all.filter { $0.isBook == true }), id = String(UUID().uuidString.prefix(8)).lowercased(), place = folder.appending(path: id + ".pdf")
+        let (same, count) = try await Task.detached(priority: .userInitiated) { () -> (Taken?, Int) in
+            guard let own = PDFDocument(url: url), own.pageCount > 0, !own.isLocked else { throw Sheet.Unfit("the pages cannot be opened") }
+            if let same = books.first(where: { $0.count == own.pageCount && FileManager.default.contentsEqual(atPath: folder.appending(path: $0.id + ".pdf").path, andPath: url.path) }) {
+                if moves { try FileManager.default.removeItem(at: url) }
+                return (same, own.pageCount)
+            }
+            try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+            if moves { try FileManager.default.moveItem(at: url, to: place) } else { try FileManager.default.copyItem(at: url, to: place) }
+            return (nil, own.pageCount)
+        }.value
+        if let same { return same }
+        let title = url.deletingPathExtension().lastPathComponent.replacingOccurrences(of: "_", with: " ")
+        let new = Taken(id: id, kind: .pages, piece: nil, title: title, composer: "", place: "Files", name: url.lastPathComponent, count: count, isBook: true)
+        log.notice("book \(url.lastPathComponent, privacy: .public): \(count) pages, kept as \(id)")
+        all.insert(new, at: 0)
+        save()
+        return new
+    }
+
     /// Pictures become pages, each as large as a sheet of paper.
     func take(pictures: [UIImage], from place: String, for piece: ScorePiece) throws -> Taken {
         guard let data = Self.pages(pictures).dataRepresentation() else { throw Sheet.Unfit("the pictures cannot be opened") }
@@ -90,7 +114,7 @@ final class Originals {
 
     /// The app read these notes from pages.
     func read(_ work: Work, from pages: Taken) {
-        add(work, Taken(kind: .reading, piece: pages.piece, title: pages.title, composer: pages.composer, place: pages.place, name: pages.name, work: work.id, from: pages.id))
+        add(work, Taken(kind: .reading, piece: pages.piece, title: pages.title, composer: pages.composer, place: pages.place, name: pages.name, chosen: pages.isBook == true ? pages.chosen : nil, work: work.id, from: pages.id))
     }
 
     private func add(_ work: Work, _ new: Taken) {
@@ -123,6 +147,7 @@ final class Originals {
     func of(_ piece: ScorePiece) -> [Taken] {
         let name = Self.name(piece.title, piece.composer)
         return all.filter { one in
+            one.isBook != true &&
             (one.piece != nil && one.piece == piece.id || !name.isEmpty && Self.name(one.title, one.composer) == name) && (one.kind == .pages || one.work.map { Pieces.shared[$0] != nil } ?? false)
         }
     }
@@ -138,14 +163,21 @@ final class Originals {
     }
 
     /// The pages that a piece was read from: the file as it came, or the picture that was kept of it.
-    func pages(of work: Work) -> Taken? { all.first { $0.work == work.id }.flatMap { own in all.first { $0.id == own.from } } ?? pictured(work) }
+    func pages(of work: Work) -> Taken? {
+        guard let own = all.first(where: { $0.work == work.id }), var pages = all.first(where: { $0.id == own.from }) else { return pictured(work) }
+        // Of a book those of the piece.
+        if pages.isBook == true { (pages.title, pages.chosen) = (own.title, own.chosen) }
+        return pages
+    }
+    /// The notes that were read before from these pages, by the name of the piece on them.
+    func reading(of pages: Taken, _ name: String) -> Work? { all.first { $0.kind == .reading && $0.from == pages.id && $0.name == name }.flatMap(\.work).flatMap { Pieces.shared[$0] } }
     private func pictured(_ work: Work) -> Taken? {
         guard work.source == .picture, FileManager.default.fileExists(atPath: Pieces.shared.picture(work.id).path) else { return nil }
         return Taken(id: "picture-" + work.id, kind: .pages, piece: nil, title: work.sheet.title, composer: work.sheet.composer, place: "Pages", name: "as the app kept them", added: work.added, work: nil)
     }
 
     /// Pages that belong to no piece, and of which none was made.
-    var loose: [Taken] { all.filter { one in one.kind == .pages && one.piece == nil && !all.contains { $0.from == one.id && $0.work.map { Pieces.shared[$0] != nil } ?? false } } }
+    var loose: [Taken] { all.filter { one in one.kind == .pages && one.piece == nil && one.isBook != true && !all.contains { $0.from == one.id && $0.work.map { Pieces.shared[$0] != nil } ?? false } } }
 
     /// The notes in use: as the user's own list has it, as it was chosen here, or the newest.
     func use(of piece: ScorePiece, _ own: String?) -> String? {
