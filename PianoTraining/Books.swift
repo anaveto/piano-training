@@ -905,10 +905,10 @@ final class Books {
 
     init(_ root: URL = .applicationSupportDirectory, _ list: PieceList = .shared, _ table: BookTable? = nil, _ catalogues: Catalogues = Catalogues()) {
         (file, seenFile, given, reader, self.catalogues) = (root.appending(path: "books.json"), root.appending(path: "books-seen.json"), table, BookReader(list), catalogues)
-        all = Kept.read([Book].self, file, "Your books") ?? []
+        all = Kept.read([Book].self, file, "your books") ?? []
         for book in all { read[book.id] = reader.read(book) }
         gather()
-        seen = Kept.read(Seen.self, seenFile, "What the table gave") ?? Seen()
+        seen = Kept.read(Seen.self, seenFile, "which books were given") ?? Seen()
         compare()
     }
 

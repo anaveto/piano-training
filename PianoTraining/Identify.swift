@@ -452,7 +452,7 @@ struct Known: Codable, Identifiable {
     }
     var score: Identifier.Score { .init(notes.filter { $0.count == 3 }.map { .init(time: $0[0], key: Int($0[1]), length: $0[2]) }) }
 
-    static func read(_ folder: URL = .applicationSupportDirectory) -> [Known] { Kept.read([Known].self, folder.appending(path: "known.json"), "The pieces you named") ?? [] }
+    static func read(_ folder: URL = .applicationSupportDirectory) -> [Known] { Kept.read([Known].self, folder.appending(path: "known.json"), "the pieces that you named") ?? [] }
     static func write(_ all: [Known], _ folder: URL = .applicationSupportDirectory) throws {
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         try Kept.write(JSONEncoder().encode(all), to: folder.appending(path: "known.json"))

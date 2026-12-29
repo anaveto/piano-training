@@ -140,7 +140,7 @@ final class Course {
         self.subject = subject
         file = folder.appending(path: subject.rawValue + ".json")
         if [.notes, .byEar].contains(subject) { Self.part(folder) }
-        if let old = Kept.read(Saved.self, file, subject.title) {
+        if let old = Kept.read(Saved.self, file, "the progress in " + subject.title) {
             saved = old
             if saved.version == nil { (saved.version, saved.items) = (2, [:]) }
         }

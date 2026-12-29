@@ -146,6 +146,23 @@ struct Climb: Codable, Equatable {
 
     /// The tempo of the beat.
     func say(_ tempo: Int) -> Int { Int((Double(tempo) / max(0.25, per)).rounded()) }
+
+    /// Until version 35.5 one climb had all keys of an exercise, one tempo after the other. Each key that had its turn gets its own.
+    private struct Older: Decodable {
+        let day: Int, keys: [Int], tempo: Int, isOver: Bool, reached: [Int: Int], failed: [Int]
+        let before: [Int: Int]?, limits: [Int: Int]?, slips: [Int: [Int]]?, fastest: [Int: Int]?, missed: [Int: Int]?, limit: Int?, most: Int?, per: Double?
+    }
+    static func each(_ data: Data) -> [Climb]? {
+        guard let own = try? JSONDecoder().decode(Older.self, from: data) else { return nil }
+        return own.keys.compactMap { key in
+            let clean = own.fastest?[key] ?? own.reached[key], missed = own.missed?[key] ?? (own.failed.contains(key) ? own.limit : nil)
+            guard clean != nil || missed != nil else { return nil }
+            var climb = Climb(day: own.day, key: key, start: own.tempo, before: own.before?[key], old: own.limits?[key], slips: own.slips?[key] ?? [], most: own.most ?? 400, per: own.per ?? 1, reads: false, Push())
+            (climb.clean, climb.missed, climb.tried, climb.isOver) = (clean.map { [$0] } ?? [], missed, missed, own.isOver)
+            climb.tempo = clean ?? climb.tempo
+            return climb
+        }
+    }
 }
 
 /// How fast each exercise and each passage was clean, in quarter notes a minute, and which are put away today.
@@ -189,9 +206,34 @@ final class Speeds {
     @ObservationIgnored private var unfit: Set<String> = []
 
     init(isKept: Bool = true) {
-        func saved<Value: Decodable>(_ key: String) -> [String: Value] { !isKept ? [:] : Kept.defaults([String: Value].self, key) ?? [:] }
-        (self.isKept, best, last, climbs, records, spots) = (isKept, saved("speeds"), saved("lastSpeeds"), saved("climbs"), saved("records"), saved("spots"))
-        (numbers, bars, hands) = (saved("numbers"), saved("bars"), saved("hands"))
+        var older: [String: Climb] = [:]
+        func saved<Value: Codable>(_ key: String, _ name: String, older: (String, Data) -> Bool = { _, _ in false }) -> [String: Value] { !isKept ? [:] : Kept.list(key, name, older: older) }
+        (self.isKept, best, last, records) = (isKept, saved("speeds", "best tempos"), saved("lastSpeeds", "last tempos"), saved("records", "exercises that come again on their day"))
+        (spots, numbers) = (saved("spots", "exercises with the places that went wrong"), saved("numbers", "exercises with the passage whose turn it is"))
+        (bars, hands) = (saved("bars", "rhythms that you work on"), saved("hands", "rhythms with the hand that plays them"))
+        climbs = saved("climbs", "exercises that you played today") { id, data in
+            guard let all = Climb.each(data) else { return false }
+            for climb in all { older["\(id):\(climb.key)"] = climb }
+            return true
+        }
+        if isKept { join(older) }
+    }
+
+    /// What versions until 35.5 kept in another form: the climbs of all keys together, and by the exercise the keys that failed and at which tempo. What was played since goes before it.
+    private func join(_ older: [String: Climb]) {
+        let walls = UserDefaults.standard.data(forKey: "walls")
+        guard !older.isEmpty || walls != nil else { return }
+        var new = older.compactMapValues(\.kept)
+        for (id, keys) in walls.flatMap({ try? JSONDecoder().decode([String: [Int: Int]].self, from: $0) }) ?? [:] {
+            for (key, tempo) in keys where new["\(id):\(key)"] == nil { new["\(id):\(key)"] = Last(tempo: 0, day: 0, isOver: false, tried: tempo) }
+        }
+        new = new.filter { last[$0.key] == nil && best[$0.key] == nil }
+        last.merge(new) { own, _ in own }
+        climbs.merge(older.filter { $0.value.day == today() }) { own, _ in own }
+        log.notice("from version 35.5 or before: \(older.count) climbs, of which today \(self.climbs.count); last tempos that were missing: \(new.map { "\($0.key) \($0.value.tempo), failed at \($0.value.tried ?? 0)" }.sorted(), privacy: .public)")
+        Kept.set(last, "lastSpeeds")
+        Kept.set(climbs, "climbs")
+        UserDefaults.standard.removeObject(forKey: "walls")
     }
 
     /// It was put away today in this key: it comes again tomorrow.

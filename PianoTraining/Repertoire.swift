@@ -355,7 +355,7 @@ final class Repertoire {
     init(_ root: URL = .applicationSupportDirectory, _ list: PieceList = .shared) {
         file = root.appending(path: "repertoire.json")
         self.list = list
-        guard let saved = Kept.read(Saved.self, file, "Your repertoire") else { return }
+        guard let saved = Kept.read(Saved.self, file, "your repertoire") else { return }
         all = saved.pieces
         unwanted = saved.unwanted
         seen = saved.seen ?? []

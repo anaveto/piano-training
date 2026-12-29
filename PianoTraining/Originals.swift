@@ -43,7 +43,7 @@ final class Originals {
 
     init(_ folder: URL = .applicationSupportDirectory.appending(path: "originals")) {
         self.folder = folder
-        guard let saved = Kept.read(Saved.self, folder.appending(path: "originals.json"), "Your scores") else { return }
+        guard let saved = Kept.read(Saved.self, folder.appending(path: "originals.json"), "the list of your scores") else { return }
         (all, uses) = (saved.all, saved.uses)
     }
 

@@ -174,8 +174,7 @@ struct HomeView: View {
     /// What would otherwise go wrong without a word.
     @ViewBuilder private var notices: some View {
         let empty = courses.empty(settings)
-        ForEach(Kept.lost.map { "\($0.name) could not be read. " + ($0.hasOlder ? "It goes on from the day before." : "It begins anew; the old file is kept.") }
-            + (empty.isEmpty ? [] : ["Left out of Automatic practice, because nothing goes with what is chosen there: " + empty.map(\.title).joined(separator: " · ")]), id: \.self) {
+        ForEach(Kept.lost + (empty.isEmpty ? [] : ["Left out of Automatic practice, because nothing goes with what is chosen there: " + empty.map(\.title).joined(separator: " · ")]), id: \.self) {
             Text($0).font(.title3).frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.horizontal, 20).padding(.vertical, 12).background(Color.card, in: .rect(cornerRadius: 16))
         }

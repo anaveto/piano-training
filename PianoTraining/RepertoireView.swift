@@ -475,7 +475,7 @@ struct RepertoirePiece: OpenPage {
 /// What the next pieces are to be like, kept by itself.
 @MainActor @Observable final class Wishes {
     static let shared = Wishes()
-    var wish = Kept.defaults(NextPieces.Wish.self, "nextPieces") ?? NextPieces.Wish() { didSet { if wish != oldValue { Kept.set(wish, "nextPieces") } } }
+    var wish = Kept.defaults(NextPieces.Wish.self, "nextPieces", "what you chose for new pieces") ?? NextPieces.Wish() { didSet { if wish != oldValue { Kept.set(wish, "nextPieces") } } }
 }
 
 /// The same as rows, on the page of Repertoire and in the menu.

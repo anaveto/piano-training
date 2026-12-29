@@ -1908,14 +1908,14 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
 
     // What cannot be written leaves the old value.
     Kept.set(["a": 1.5], "check")
-    let kept = lines { Kept.set(["a": Double.nan], "check") }, old = Kept.defaults([String: Double].self, "check")
+    let kept = lines { Kept.set(["a": Double.nan], "check") }, old = Kept.defaults([String: Double].self, "check", "")
     says("a value that cannot be written", kept, "ERROR check not written, the old value stays")
     expect("the old value stays: \(old ?? [:])", old == ["a": 1.5])
     var first = Settings(); first.tempo = 77; first.save()
     first.tempo = 78; first.rightColor = [.nan, 0, 0]
     let lost = lines { first.save() }
     says("settings that cannot be written", lost, "ERROR settings not written, the old value stays")
-    expect("the settings of before stay: \(Kept.defaults(Settings.self, "settings")?.tempo ?? 0)", Kept.defaults(Settings.self, "settings")?.tempo == 77)
+    expect("the settings of before stay: \(Kept.defaults(Settings.self, "settings", "")?.tempo ?? 0)", Kept.defaults(Settings.self, "settings", "")?.tempo == 77)
     ["check", "settings"].forEach { UserDefaults.standard.removeObject(forKey: $0) }
 }
 

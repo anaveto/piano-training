@@ -160,6 +160,7 @@ final class Pieces {
                 all.append(piece)
             } catch {
                 log.error("piece not read: \(file.lastPathComponent, privacy: .public) \(error, privacy: .public)")
+                Kept.miss("one of your pieces", "Its file is kept.")
             }
         }
         all.sort { $0.added > $1.added }
