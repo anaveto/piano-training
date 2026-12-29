@@ -227,15 +227,25 @@ struct Aside<Content: View>: Part {
     var nodes: [Leaf] { [] }
 }
 
+/// A page of the settings that opens from the start page of a training.
+private struct AlonePage: OpenPage {
+    let page: String
+    let content: @MainActor () -> AnyView
+
+    var body: some View { content().font(.title3).navigationTitle(page).navigationBarTitleDisplayMode(.inline) }
+}
+
 /// The row that leads to a page, with the page: one of settings, or a list with the entries that a search finds in it.
 struct Page<Content: Part>: Part {
     @Environment(\.place) private var place
+    @Environment(Desk.self) private var desk: Desk?
     let words: Words, detail: String?
-    private let open: @MainActor ([String]) -> AnyView, inside: @MainActor () -> [Leaf]
+    private let open: @MainActor ([String]) -> AnyView, alone: @MainActor () -> AnyView, inside: @MainActor () -> [Leaf]
 
     init(_ name: String, _ about: String?, detail: String? = nil, @Tree _ content: @escaping () -> Content) {
         (words, self.detail) = (Words(name, about), detail)
         open = { place in AnyView(PageView(place: place) { PaperForm { content() } }) }
+        alone = { AnyView(PaperForm { content() }) }
         inside = { content().nodes }
     }
     init(_ words: Words, @Tree _ content: @escaping () -> Content) { self.init(words.name, words.about, content) }
@@ -243,13 +253,16 @@ struct Page<Content: Part>: Part {
     init<Shown: View>(_ name: String, _ about: String?, detail: String? = nil, searches: Bool = false, entries: @escaping @MainActor () -> [Leaf], @ViewBuilder list: @escaping () -> Shown) where Content == Parts< > {
         (words, self.detail) = (Words(name, about), detail)
         open = { place in AnyView(PageView(place: place, searches: !searches, content: list)) }
+        alone = { AnyView(list()) }
         // Tens of thousands stand in the orders: only a search needs them, no page that opens.
         inside = { Desk.isListing ? entries() : [] }
     }
 
     var body: some View {
-        NavigationLink(value: place + [words.name]) { Named(Words(words.name, detail ?? words.about), stacked: true) }
-        .accessibilityLabel(words.name)
+        let row = Named(Words(words.name, detail ?? words.about), stacked: true)
+        // The start page of a training offers it, too: only the menu knows its pages by their place.
+        Group { if desk != nil { NavigationLink(value: place + [words.name]) { row } } else { NavigationLink { Same(AlonePage(page: words.name, content: alone)) } label: { row } } }
+        .accessibilityLabel(words.name).accessibilityValue(detail ?? "")
     }
     var nodes: [Leaf] { [Leaf(words, open: open)] + inside().map { $0.under(words.name) } }
 }

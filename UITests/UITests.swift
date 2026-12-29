@@ -930,7 +930,7 @@ final class UITests: XCTestCase {
             ("bass", #""kinds":["bass"],"chosen":["bass:ii7-V7-Imaj7*2"]"#, "Bass line in .*", ".*m7 – .*7 – .*maj7"),
             ("degree", #""kinds":["degree"],"chosen":["degree:major4","degree:minor3"]"#, "Note in .*", ".*3 in .*: .*"),
             ("interval", #""kinds":["interval"],"chosen":["interval:t9","interval:d3"]"#, "Interval", "M(ajor|inor) (sixth together|third down): .* – .*")] {
-            begin(own, ["perfect"])
+            begin(own, ["perfect", "exact"])
             // What has a beat is heard, counted off and played in the same beat.
             if ["progression", "bass", "mode", "voices"].contains(where: own.contains) {
                 see("Listen", 40)
@@ -1730,8 +1730,7 @@ final class UITests: XCTestCase {
             print("REPORT \(found.label)")
             XCTAssertGreaterThan(accuracy(), 90)
         }
-        step("add A")
-        step("perfect")
+        for name in ["add A", "perfect", "exact"] { step(name) }
         begin("\"forms\":[\"Outer notes, then the middle\"],\"keys\":[7,1],\"order\":\"Tritones\",\"page\":\"The chord symbol or name\",\"drill\":{\"octaves\":1,\"figure\":2,\"motion\":\"Left hand one position behind\"}")
         for _ in 0..<16 where !app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'What is on the page'")).firstMatch.isHittable { app.swipeUp(velocity: 500) }
         shot("how")
@@ -1806,7 +1805,7 @@ final class UITests: XCTestCase {
         XCTAssertTrue(begun)
         shot("apart, find")
         report("C major: leaps, note to triad, and back, up to an octave")
-        report("C major: find a triad anywhere")
+        report("C major: find a triad from off the keys")
         begin("\"chosen\":true,\"leaps\":[\"1-1\"],\"reaches\":[4],\"keys\":[7,8,9]", automatic: true)
         shot("automatic")
         step("pedal")
@@ -2140,7 +2139,8 @@ final class UITests: XCTestCase {
         shot("tunes")
         endSearch()
         app.navigationBars["Tunes"].buttons.firstMatch.tap()
-        XCTAssertTrue(app.buttons["Tunes, 1 chosen"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["Tunes"].waitForExistence(timeout: 5))
+        XCTAssertEqual(app.buttons["Tunes"].value as? String, "1 chosen")
         reach(way("Tune and chords"))
         way("Tune and chords").switches.firstMatch.tap()
         way("Tune and bass notes").switches.firstMatch.tap()
@@ -2394,7 +2394,7 @@ final class UITests: XCTestCase {
     func testCategories() {
         step("add A")
         see("Connected")
-        step("perfect")
+        for name in ["perfect", "exact"] { step(name) }
         /// The name in the switch, and whether it is the page at hand.
         func chosen(_ name: String, line: UInt = #line) {
             let one = app.buttons.matching(NSPredicate(format: "label == %@ AND selected == true", name)).firstMatch
@@ -5736,10 +5736,12 @@ final class UITests: XCTestCase {
         sleep(2)
         shot("ear, first size")
         app.buttons["Settings"].tap()
-        set("100%, Size of the staff", 0, 5)
-        XCTAssertTrue(stepper("50%, Size of the staff").waitForExistence(timeout: 3))
         set("5, Rows", 1, 5)
         XCTAssertTrue(stepper("10, Rows").waitForExistence(timeout: 3))
+        page("Questions") {
+            set("100%, Size of the staff", 0, 5)
+            XCTAssertTrue(stepper("50%, Size of the staff").waitForExistence(timeout: 3))
+        }
         shot("ear settings")
         app.buttons["Done"].tap()
         settled(2)
@@ -5753,11 +5755,14 @@ final class UITests: XCTestCase {
         app.buttons["Sight reading"].tap()
         XCTAssertTrue(app.buttons["Settings"].waitForExistence(timeout: 5))
         app.buttons["Settings"].tap()
-        for _ in 0..<20 where !app.switches["Cursor that moves with the music"].isHittable { app.swipeUp(velocity: 400) }
-        app.switches["Cursor that moves with the music"].switches.firstMatch.tap()
-        set("100% of the width, Size of the music", 0, 6)
-        XCTAssertTrue(stepper("70% of the width, Size of the music").waitForExistence(timeout: 3))
-        shot("reading settings, sheet music")
+        page("Sheet music and colors") {
+            for _ in 0..<20 where !app.switches["Cursor that moves with the music"].isHittable { app.swipeUp(velocity: 400) }
+            app.switches["Cursor that moves with the music"].switches.firstMatch.tap()
+            set("100% of the width, Size of the music", 0, 6)
+            XCTAssertTrue(stepper("70% of the width, Size of the music").waitForExistence(timeout: 3))
+            shot("reading settings, sheet music")
+        }
+        lead(to: "Pedal")
         for _ in 0..<20 where !app.buttons["Left"].isHittable { app.swipeUp(velocity: 400) }
         app.buttons["Left"].tap()
         shot("reading settings, pedal")
@@ -6041,7 +6046,7 @@ final class UITests: XCTestCase {
             app.terminate()
             app.launchArguments = ["-checkUp", "NO", "-settings", "<" + Data(settings.utf8).map { String(format: "%02x", $0) }.joined() + ">"]
             app.launch()
-            for name in ["leave", "add A", "perfect"] { step(name) }
+            for name in ["leave", "add A", "perfect", "exact"] { step(name) }
             see("Connected")
             enter(app.buttons[button])
         }
@@ -6054,7 +6059,7 @@ final class UITests: XCTestCase {
                 begin("{\"autoNotes\":false,\"notes\":[\(notes)],\"count\":\(count),\"spacing\":1.2,\"duration\":0.2}", "Notes and chords by ear")
                 // Several are heard, counted off and played in the same beat.
                 if count == 1 { see("Correct", 40) } else { XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS '% right'")).firstMatch.waitForExistence(timeout: 60), "\(count) notes, \(name)") }
-                XCTAssertTrue(sheet.exists)
+                XCTAssertTrue(count == 1 ? sheet.exists : line(1).exists)
                 shot("ear \(count) \(name)")
             }
             theory("signature", "signature:signs17")
@@ -6110,7 +6115,7 @@ final class UITests: XCTestCase {
             app.launch()
             for name in ["leave", keyboard, "exact"] { step(name) }
             if let chooses {
-                home {
+                sound {
                     let other = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", chooses)).firstMatch
                     scroll(to: other)
                     other.tap()

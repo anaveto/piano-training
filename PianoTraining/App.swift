@@ -536,7 +536,7 @@ struct EarTrainingView: View {
 
     var body: some View {
         TrainingView(title: trainer.course.subject.title, trainer: trainer, settings: $settings, isCovered: chooses,
-                     isEmpty: !settings.autoNotes && (settings.asksNotes ? settings.notes.isEmpty : settings.heard.list.isEmpty)) {
+                     isEmpty: !settings.autoNotes && (settings.asksNotes ? settings.notes.isEmpty : settings.heard.list.isEmpty), share: 0.3) {
             HeardView(trainer: trainer, settings: settings)
         } controls: {
             SoundSettings(settings: $settings, course: trainer.course, chooses: $chooses)
