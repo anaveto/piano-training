@@ -6289,3 +6289,15 @@ extension XCUIElement {
         return true
     }
 }
+
+/// A tap while the screen turns is lost: a turn goes on once it has ended.
+extension XCUIDevice {
+    @nonobjc var orientation: UIDeviceOrientation {
+        get { UIDeviceOrientation(rawValue: value(forKey: "orientation") as? Int ?? 0) ?? .unknown }
+        set {
+            guard newValue != orientation else { return }
+            setValue(newValue.rawValue, forKey: "orientation")
+            RunLoop.current.run(until: .now + 1)
+        }
+    }
+}
