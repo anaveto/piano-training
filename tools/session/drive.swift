@@ -13,7 +13,24 @@ import Foundation
     var ease = 0.3, due = 0.0
     /// What is written, found once for each start.
     private var written: [Int: (start: Double, hits: [Hit])] = [:]
+    /// How often the next row came to the top of the page in all sessions, by what followed, and where it did not as the one before was over.
+    static var turns: [String: Int] = [:], odd: [String] = []
+    private var shown = 0, isOverdue = false
     init(_ r: SightReader, _ st: Statistics) { (self.r, self.st) = (r, st) }
+    /// The row at the top is the one that the clock is in; the count-off belongs to what it counts off.
+    private func look() {
+        defer { shown = r.current }
+        guard r.rows.indices.contains(r.current) else { return }
+        func over(_ row: SightReader.Row) -> Double { row.passage.isScheduled && !row.passage.isFree ? row.passage.start + row.passage.sounds(Int(row.line.end)) * row.passage.tick : .infinity }
+        let row = r.rows[r.current], subject = r.course.subject.rawValue
+        // One that an answer decided comes to the page after the end of the one before, and to the top with the next look at the clock.
+        let wasOverdue = isOverdue; isOverdue = r.current + 1 < r.rows.count && Clock.now > over(row) + step
+        if wasOverdue, isOverdue, r.current == shown { Self.odd.append("\(subject): row \(row.id) of \(row.passage.id) stays \(Int((Clock.now - over(row)) * 1000)) ms") }
+        guard r.current == shown + 1 else { return }
+        let last = r.rows[shown], isFree = last.passage.isFree
+        if !isFree, Clock.now < over(last) - 0.001 { Self.odd.append("\(subject): row \(last.id) of \(last.passage.id) leaves \(Int((over(last) - Clock.now) * 1000)) ms before its end") }
+        Self.turns["\(subject), " + (isFree ? "free tempo" : last.passage === row.passage ? "next row" : row.passage.isFree ? "a round in free tempo" : "\(r.counted) beats"), default: 0] += 1
+    }
     func strike(_ h: Hit, at t: Double) { st.notes.strike(h.key, h.vel); r.key(h.key, true, t); offs.append((h.off, h.key)) }
     /// Runs until the time or until `stop` holds.
     func go(_ until: Double, stop: () -> Bool = { false }) {
@@ -22,6 +39,7 @@ import Foundation
             if r.phase != .playing { for o in offs where o.t <= Clock.now { r.key(o.k, false, o.t) }; offs.removeAll { $0.t <= Clock.now }; continue }
             r.advance(to: Clock.now)
             guard r.phase == .playing else { continue }
+            look()
             if r.passages[r.playing].isFree, let tick = r.passages[r.playing].waiting, Clock.now >= due {
                 let p = r.passages[r.playing]
                 for k in Set(p.piece.notes.indices.filter { p.isPlayed($0) && p.piece.notes[$0].start == tick && p.piece.notes[$0].key > 0 && p.piece.notes[$0].end > tick }.map { p.piece.notes[$0].key + p.shift }) {
