@@ -714,8 +714,16 @@ final class SightReader {
         if down { (near.last { $0.isScheduled && time > $0.start - 0.25 } ?? passages[playing]).keep(key, true, statistics.notes.velocities([key])[0], at: time) } else { near.forEach { $0.keep(key, false, 0, at: time) } }
         if isFree {
             if down {
+                // After an ornament at the end the next one begins with the first key that does not belong to it.
+                if passages[playing].waiting == nil, !passages[playing].isTurning(at: time, key: passages[playing].own(key, at: time)) { advance(to: time, isStruck: true) }
                 passages[playing].follow(passages[playing].own(key, at: time), at: time, velocity: statistics.notes.velocities([key])[0])
                 advance(to: time)
+                task?.cancel()
+                // No beat tells when the ornament is over: the time without a new key does.
+                if passages[playing].isOpen { task = Task { [weak self] in
+                    try? await Task.sleep(for: .seconds(0.6))
+                    if let self, !Task.isCancelled, phase == .playing, isFree { advance(to: Self.now) }
+                } }
             }
             return
         }
@@ -744,13 +752,17 @@ final class SightReader {
             struck[tone] = time
         }
         guard down else { return release(key, time) }
+        // The keys of an ornament belong there, unless one comes in time for a note of the next exercise.
+        let turning = near.last { $0.isScheduled && !$0.isFree && $0.isTurning($0.own(key, at: time), at: time) }
         let matches = near.compactMap { passage in passage.match(passage.own(key, at: time), at: time).map { (passage: passage, due: $0.due, late: $0.late) } }
+            .filter { turning == nil || $0.passage === turning || abs($0.late) <= Double(settings.timing) / 1000 }
         if let best = matches.min(by: { abs($0.late) < abs($1.late) }) {
             best.passage.press(best.due, late: best.late, velocity: statistics.notes.velocities([key])[0])
             held[key] = (best.passage, best.due)
         } else if time > begin - passages[playing].reach {
             // For the exercise whose open note is the nearest: a first note may come before the last bar is over.
-            let own = near.filter { $0 === passages[playing] || $0.isScheduled && !$0.isFree && time > $0.start - $0.reach }.min { $0.distance(at: time) < $1.distance(at: time) } ?? passages[playing]
+            // One that is over has to do with it only where a note of its end is still open.
+            let own = turning ?? near.filter { $0 === passages[playing] || $0.isScheduled && !$0.isFree && time > $0.start - $0.reach && (time < $0.end || $0.distance(at: time) < $0.reach) }.min { $0.distance(at: time) < $1.distance(at: time) } ?? passages[playing]
             own.pressWrong(own.own(key, at: time), at: time)
             held[key] = (own, nil)
             if own.tapping?.isHeard == true { strays += 1 }
@@ -2190,8 +2202,11 @@ final class SightReader {
         }
     }
 
-    private func advance(to time: Double) {
+    /// `isStruck`: the next key has nothing to do with the last ornament.
+    private func advance(to time: Double, isStruck: Bool = false) {
         if isFree {
+            passages[playing].settle(at: isStruck ? .infinity : time)
+            if !isStruck, passages[playing].isTurning(at: time) { return }
             let row = self.row(at: passages[playing].waiting ?? 0)
             if passages[playing].waiting != nil {
                 if row != current { current = row }
@@ -2237,7 +2252,10 @@ final class SightReader {
             return finish()
         }
         // Where there is nothing to play it is over at once.
-        if passages[playing].isFree { close(passages[playing], time) }
+        if passages[playing].isFree {
+            passages[playing].settle(at: time)
+            close(passages[playing], time)
+        }
         countOff(time)
         let own = passages[playing], tick = own.isFree ? Double(!own.isScheduled ? 0 : own.waiting ?? own.piece.ticks - 1) : own.written((time - own.start) / own.tick), row = self.row(at: max(from, Int(tick)))
         // The beats are those of the bars, not of the first note.
