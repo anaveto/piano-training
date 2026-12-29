@@ -71,8 +71,8 @@ struct CategoryCards: View {
     }
 }
 
-/// A page from which others open. iPadOS hands every open page over again when one of them offers its next page by a new closure. Drawn anew for that, the page would offer its own anew too:
-/// a circle, in which the app stood still for up to two minutes. So a page that is handed over as the same one stays as it is; what changes on it draws it anew as before.
+/// A page that opens from another one. iPadOS hands every open page over again when one of them changes what it offers: its next page, its title, its buttons. Drawn anew for that, the page
+/// would offer its own anew too: a circle, in which the app stood still for minutes. So a page that is handed over as the same one stays as it is; what changes on it draws it anew as before.
 protocol OpenPage: View, Equatable {
     /// What makes it another page than the one before.
     nonisolated var page: String { get }

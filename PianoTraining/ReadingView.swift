@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// "What to read": styles, composers and collections, each on, partly on or off, and filters across all of them.
-struct ReadingView: View {
+struct ReadingView: OpenPage {
     /// The styles with their composers and collections, the kinds, the metres and what is hard.
     static var nodes: [Leaf] {
         let works = Library.shared.works, styles = Set(works.map(\.style))

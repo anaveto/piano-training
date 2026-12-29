@@ -201,7 +201,7 @@ struct Pushing: Rowed {
     }
 }
 
-struct SightReadingView: View {
+struct SightReadingView: OpenPage {
     @State private var reader: SightReader
     private let settings: Settings
     private let waiting: Bool
@@ -214,6 +214,9 @@ struct SightReadingView: View {
         _reader = State(initialValue: SightReader(player, statistics, course))
         (self.settings, self.waiting, self.practice, self.part) = (settings, waiting, practice, part)
     }
+
+    /// The settings may change while it is open.
+    nonisolated static func == (one: Self, other: Self) -> Bool { one.waiting == other.waiting && one.practice === other.practice && one.part == other.part && one.settings == other.settings }
 
     var body: some View {
         MusicPage(reader: reader, settings: settings)

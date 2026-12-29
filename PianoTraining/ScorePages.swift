@@ -2,8 +2,9 @@ import PDFKit
 import SwiftUI
 
 /// The pages of a score as they were published: looked at, printed as they are, and read if the user asks for it.
-struct ScorePages: View {
+struct ScorePages: OpenPage {
     let taken: Taken
+    nonisolated var page: String { taken.id }
     let player: Player
     /// Closes the page.
     let close: () -> Void
