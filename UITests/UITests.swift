@@ -703,6 +703,7 @@ final class UITests: XCTestCase {
         sleep(2)
         app.buttons["Progress"].tap()
         XCTAssertTrue(app.buttons["Done"].waitForExistence(timeout: 5))
+        sleep(1)   // the page is over the other one
         let still = wrong()
         sleep(4)
         XCTAssertEqual(wrong(), still)
