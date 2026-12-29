@@ -2333,7 +2333,7 @@ final class UITests: XCTestCase {
         shot("landscape")
         home {
             app.buttons["Home screen and daily targets"].firstMatch.tap()
-            XCTAssertTrue(app.navigationBars["Home screen"].waitForExistence(timeout: 5))
+            XCTAssertTrue(app.navigationBars["Home screen and daily targets"].waitForExistence(timeout: 5))
             scroll(to: app.switches["Rhythm"])
             app.switches["Rhythm"].switches.firstMatch.tap()
             app.navigationBars["Home screen and daily targets"].buttons.firstMatch.tap()
@@ -5569,7 +5569,7 @@ final class UITests: XCTestCase {
     /// Another colour for the right notes, picked as the user does; the pictures show it on the staff.
     func testColor() {
         // In a simulator without the services that no test needs it is a button, else a colour well.
-        let well = app.descendants(matching: .any).matching(NSPredicate(format: "label == 'Color of right notes' AND elementType != %d", XCUIElement.ElementType.staticText.rawValue)).firstMatch
+        let well = app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH 'Color of right notes' AND elementType != %d", XCUIElement.ElementType.staticText.rawValue)).firstMatch
         step("add A")
         see("Connected")
         app.buttons["Sight reading"].tap()

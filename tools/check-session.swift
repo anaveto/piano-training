@@ -83,15 +83,15 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
             guard begin >= 0, reader.playing > begin else { return false }
             let own = reader.passages[begin + 1]
             guard own.isFree else { return stray != nil && Clock.now > own.end + 1 }
-            if stray == nil, reader.playing == begin + 1, own.waiting == own.piece.notes.filter({ $0.key > 0 && $0.touch != .grace && $0.end > $0.start }).map(\.start).max() {
+            if stray == nil, reader.playing == begin + 1, own.place == own.piece.notes.filter({ $0.key > 0 && $0.touch != .grace && $0.end > $0.start }).map(\.start).max() {
                 stray = low(begin + 1)
                 reader.key(stray!, true, Clock.now)
             }
             return stray != nil
         }
-        let found = stray == nil ? [] : reader.passages[begin...begin + 1].map { $0.extras.map(\.key) }, isFree = begin >= 0 && reader.passages[begin + 1].isFree
-        // Where the music waits, any key is the right one in Rhythm.
-        let wrong = isFree && reader.passages[begin + 1].tapping?.split != nil ? 0 : 1
+        let found = stray == nil ? [] : reader.passages[begin...begin + 1].map { $0.shownExtras.map(\.key) }, isFree = begin >= 0 && reader.passages[begin + 1].isFree
+        // In free tempo no key is wrong.
+        let wrong = isFree ? 0 : 1
         reader.stop()
         expect("\(own.name): a wrong key at the last note\(isFree ? " in free tempo" : ""), the line before with a note left out: \(found)", found.count == 2 && found[0].isEmpty && found[1].count == wrong)
     }
@@ -235,7 +235,7 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
                 statistics.notes.strike(key, 60); reader.key(key, true, Clock.now); reader.key(key, false, Clock.now + 0.1)
             }
             for _ in 0..<100 { Clock.now += 0.01; reader.advance(to: Clock.now) }
-            expect("in a session in free tempo: \(row(own)), wrong keys \(own.extras.map(\.key))", odd(own, [72]) == nil && own.waiting == nil)
+            expect("in a session in free tempo: \(row(own)), wrong keys \(own.shownExtras.map(\.key))", oddFreely(own) == nil && own.waiting == nil)
         } else {
             hand.change = { _, tick, _, hit in tick == 480 ? [Hit(key: 72, on: hit.on, off: hit.on + 0.1)] : [hit] }
             hand.go(own.start + 1.15)
@@ -927,7 +927,7 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
             if rounds % 2 == 0 { strike([all[0]]) }
             reader.done(); rounds += 1; run.hand.go(Clock.now + 0.4)
         }
-        expect("\(subject.rawValue), free tempo ends only when the player says so, \(rounds) rounds after a mistake\(odd.isEmpty ? "" : ": \(odd)")", odd.isEmpty && rounds == 4 && !reader.runs[0].climb.isOver && reader.runs[0].climb.tempo < 60)
+        expect("\(subject.rawValue), free tempo ends only when the player says so, \(rounds) rounds after a mistake, then \(reader.runs[0].climb.tempo)\(reader.runs[0].climb.isOver ? ", over" : "")\(odd.isEmpty ? "" : ": \(odd)")", odd.isEmpty && rounds == 4 && !reader.runs[0].climb.isOver && reader.runs[0].climb.tempo < 60)
         reader.stop()
     }
 }
