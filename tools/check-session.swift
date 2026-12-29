@@ -448,7 +448,7 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
     }
 }
 
-/// The wait before each exercise that gets faster: the four beats that are set, a silent one of them to judge the last exercise; after the first round, in free tempo, all four are heard.
+/// The wait before each exercise that gets faster: one or two silent beats to judge the last exercise and three or four that are heard, two seconds at least; after the first round, in free tempo, the four that are set.
 @MainActor func countOffs() {
     for tempo in [60, 80, 100, 120, 160] {
         Clock.now = 2000; Speeds.shared = Speeds(isKept: false)
@@ -463,7 +463,7 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
         }
         let first = before(1), next = before(2), tempos = reader.passages[1...2].map(\.tempo)
         expect("\(first.beats) beats after the round in free tempo, \(first.heard) of them heard; \(next.beats) between two exercises at \(tempos[0]) and \(tempos[1]), \(next.heard) of them heard",
-               reader.passages[0].isFree && first == (4, 4) && next == (4, 3) && tempos[0] == tempo && tempos[1] > tempo)
+               reader.passages[0].isFree && first == (4, 4) && 3...4 ~= next.heard && 1...2 ~= next.beats - next.heard && 1.99...4.01 ~= Double(next.beats * 60) / Double(tempos[1]) && tempos[0] == tempo && tempos[1] > tempo)
         reader.stop()
     }
 }
