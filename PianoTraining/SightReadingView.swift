@@ -29,7 +29,7 @@ struct SightSetupView: View {
             PaperList {
                 Section {
                     Toggle(.automatic, isOn: $settings.autoKeys).padding(.vertical, 6)
-                    NavigationLink { ReadingView(settings: $settings, course: course) } label: {
+                    NavigationLink { Same(ReadingView(settings: $settings, course: course)) } label: {
                         LabeledContent("What to read", value: settings.reading.name(settings.readings)).padding(.vertical, 6)
                     }
                     if settings.autoKeys {
@@ -82,7 +82,7 @@ struct SightSetupView: View {
         .toolbar { AboutButton(.keys, settings); SettingsButton(shows: $showsSettings) }
         .sheet(isPresented: $showsSettings) { SettingsMenu(subject: course.subject) }
         .sheet(isPresented: $showsProgress) { ProgressSheet(subject: .keys, color: settings.color(.wrong), course: course) }
-        .navigationDestination(isPresented: $started) { SightReadingView(player, statistics, course, settings, waiting: settings.waitForPedal && !byPedal) }
+        .navigationDestination(isPresented: $started) { Same(SightReadingView(player, statistics, course, settings, waiting: settings.waitForPedal && !byPedal)) }
         .onAppear {
             // Another training may have changed them since this page was made.
             course.adopt(settings)
@@ -205,6 +205,7 @@ struct SightReadingView: OpenPage {
     @State private var reader: SightReader
     private let settings: Settings
     private let waiting: Bool
+    private let subject: Subject
     /// The session that this is a part of.
     private let practice: Practice?
     /// A piece by itself.
@@ -212,11 +213,11 @@ struct SightReadingView: OpenPage {
 
     init(_ player: Player, _ statistics: Statistics, _ course: Course, _ settings: Settings, waiting: Bool, practice: Practice? = nil, part: SightReader.Part? = nil) {
         _reader = State(initialValue: SightReader(player, statistics, course))
-        (self.settings, self.waiting, self.practice, self.part) = (settings, waiting, practice, part)
+        (self.settings, self.waiting, self.practice, self.part, subject) = (settings, waiting, practice, part, course.subject)
     }
 
     /// The settings may change while it is open.
-    nonisolated static func == (one: Self, other: Self) -> Bool { one.waiting == other.waiting && one.practice === other.practice && one.part == other.part && one.settings == other.settings }
+    nonisolated static func == (one: Self, other: Self) -> Bool { one.subject == other.subject && one.waiting == other.waiting && one.practice === other.practice && one.part == other.part && one.settings == other.settings }
 
     var body: some View {
         MusicPage(reader: reader, settings: settings)
@@ -249,7 +250,6 @@ struct SightReadingView: OpenPage {
         }
     }
 
-    private var subject: Subject { reader.course.subject }
     private var home: Subject { Area(subject: subject, part: part?.id ?? reader.course.focus ?? "").home }
 }
 

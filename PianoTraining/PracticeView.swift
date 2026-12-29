@@ -280,8 +280,8 @@ struct WeekView: View {
                 Text("Pale: less than the target of the day").font(.footnote).foregroundStyle(.secondary)
             }
             HStack(spacing: 28) {
-                NavigationLink { SkillsPage(courses: courses) } label: { Label("Skills", systemImage: "list.bullet") }
-                NavigationLink { StatisticsPage(wrong: wrong, courses: courses) } label: { Label("Statistics", systemImage: "chart.bar.xaxis") }
+                NavigationLink { Same(SkillsPage(courses: courses)) } label: { Label("Skills", systemImage: "list.bullet") }
+                NavigationLink { Same(StatisticsPage(wrong: wrong, courses: courses)) } label: { Label("Statistics", systemImage: "chart.bar.xaxis") }
             }
         }
     }
@@ -289,6 +289,7 @@ struct WeekView: View {
 
 /// Everything about the practice: the time, by day or month, and for each training the answers and what is known.
 struct StatisticsPage: OpenPage {
+    nonisolated var page: String { "\(wrong)" }
     /// Of what was wrong.
     let wrong: Color
     enum Span: String, CaseIterable { case week = "7 days", month = "30 days", year = "12 months", all = "All time" }

@@ -20,7 +20,7 @@ struct WeakestView: View {
                 .multilineTextAlignment(.leading)
                 .accessibilityElement(children: .combine)
             }
-            NavigationLink { SkillsPage(courses: courses) } label: { Label("Skills", systemImage: "list.bullet") }.accessibilityIdentifier("Skills of the weakest")
+            NavigationLink { Same(SkillsPage(courses: courses)) } label: { Label("Skills", systemImage: "list.bullet") }.accessibilityIdentifier("Skills of the weakest")
         }
     }
 }

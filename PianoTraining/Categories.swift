@@ -51,7 +51,7 @@ struct CategoryCards: View {
             Label(category.rawValue, systemImage: category.icon).font(.title3.bold()).padding(.horizontal, 16).padding(.vertical, 8).frame(minHeight: 40).accessibilityAddTraits(.isHeader)
             ForEach(places) { place in
                 Divider().padding(.leading, 16)
-                NavigationLink { CategoryPage(places: places, courses: courses, place: place) } label: {
+                NavigationLink { Same(CategoryPage(places: places, courses: courses, place: place)) } label: {
                     HStack {
                         Text(place.title).font(.title3).multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
                         Spacer(minLength: 0)
@@ -83,6 +83,35 @@ extension OpenPage {
     nonisolated static func == (one: Self, other: Self) -> Bool { one.page == other.page }
 }
 
+/// A page as another one offers it: one reference, the same one as long as the page is the same. How two pages are compared is worked out by iPadOS in the background, when a processor is free;
+/// until then it compares their bytes, and a page has other bytes each time it is made. In the circle of that the background got no turn.
+struct Same<Page: OpenPage>: View {
+    private let given: Given<Page>
+    init(_ make: @autoclosure @escaping () -> Page) { given = .one(make) }
+    var body: some View { given.make() }
+}
+
+@MainActor private final class Given<Page: OpenPage> {
+    private let page: Page
+    /// Opened again, the page begins anew.
+    let make: () -> Page
+    private init(_ page: Page, _ make: @escaping () -> Page) { (self.page, self.make) = (page, make) }
+
+    static func one(_ make: @escaping () -> Page) -> Given {
+        let page = make(), type = ObjectIdentifier(Page.self), there = Offered.all[type, default: []].filter { $0.one != nil }
+        if let same = there.lazy.compactMap({ $0.one as? Given }).first(where: { $0.page == page }) { return same }
+        let new = Given(page, make)
+        Offered.all[type] = there + [Offered.Weak(one: new)]
+        return new
+    }
+}
+
+/// The pages that are open, or could be opened from one that is; no other page is kept.
+@MainActor private enum Offered {
+    struct Weak { weak var one: AnyObject? }
+    static var all: [ObjectIdentifier: [Weak]] = [:]
+}
+
 /// The page of a training, and at its top the others of its category to move to.
 struct CategoryPage: OpenPage {
     @Environment(Player.self) private var player
@@ -91,8 +120,10 @@ struct CategoryPage: OpenPage {
     /// Those of the category.
     let places: [Place]
     let courses: Courses
-    @State var place: Place
-    nonisolated var page: String { "\(places)" }
+    @State private var place: Place
+    /// The one it opens with.
+    private let first: Place
+    nonisolated var page: String { "\(places) \(first)" }
     /// The one whose page stands there. None on the way from one to another: the work of the one that is left has stopped before the next one begins.
     @State private var open: Place?
     /// Seconds of the training today, before its page opened.
@@ -103,6 +134,12 @@ struct CategoryPage: OpenPage {
 
     /// Where the switch stands: in the bar between its buttons, in a row of its own below it, or folded into a menu. One training alone has none.
     private enum Kind { case none, bar, row, menu }
+
+    init(places: [Place], courses: Courses, place: Place) {
+        (self.places, self.courses, first) = (places, courses, place)
+        _place = State(initialValue: place)
+    }
+
     private var kind: Kind {
         places.count < 2 ? .none : size == .compact || wanted > width - 32 ? .menu : wanted > width - 420 ? .row : .bar
     }

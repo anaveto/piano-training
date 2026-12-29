@@ -342,7 +342,7 @@ private struct PieceChoice: View {
         if all.count == 1 { PieceBars(piece: all[0], done: done) } else {
             PaperList {
                 ForEach(search.isEmpty ? all : all.filter { ($0.title + " " + $0.sheet.composer).localizedStandardContains(search) }) { piece in
-                    NavigationLink { PieceBars(piece: piece, done: done) } label: {
+                    NavigationLink { Same(PieceBars(piece: piece, done: done)) } label: {
                         VStack(alignment: .leading, spacing: 2) {
                             Text(piece.title)
                             Text([piece.sheet.composer, counted(piece.sheet.bars.count, "bar")].filter { !$0.isEmpty }.joined(separator: " · ")).font(.body).foregroundStyle(.secondary)
@@ -527,8 +527,8 @@ struct OwnExercisesPages: ViewModifier {
             .fullScreenCover(isPresented: $own.showsCamera) { Scanner { (own.showsCamera, own.source) = (false, .picture($0)) }.ignoresSafeArea() }
             .fullScreenCover(item: $own.source) { source in FewBars(player: player, from: source) { keep($0, $1) } }
             .fullScreenCover(item: $own.changed, onDismiss: { course.adopt(settings) }) { SheetEditor(player: player, draft: $0) }
-            .navigationDestination(isPresented: $own.plays) { SightReadingView(player, statistics, course, settings, waiting: settings.waitForPedal) }
-            .navigationDestination(item: $own.opened) { PieceView(player: player, statistics: statistics, course: course, id: $0) }
+            .navigationDestination(isPresented: $own.plays) { Same(SightReadingView(player, statistics, course, settings, waiting: settings.waitForPedal)) }
+            .navigationDestination(item: $own.opened) { Same(PieceView(player: player, statistics: statistics, course: course, id: $0)) }
             .alert("Not opened", isPresented: Binding { own.problem != nil } set: { if !$0 { own.problem = nil } }) {} message: { Text(own.problem ?? "") }
             .onAppear {
                 course.adopt(settings)

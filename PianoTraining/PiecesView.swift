@@ -50,7 +50,7 @@ struct PiecesView: View {
                 if !pieces.listed.isEmpty {
                     Section("Pieces") {
                         ForEach(pieces.listed) { piece in
-                            NavigationLink { PieceView(player: player, statistics: statistics, course: course, id: piece.id) } label: {
+                            NavigationLink { Same(PieceView(player: player, statistics: statistics, course: course, id: piece.id)) } label: {
                                 HStack {
                                     VStack(alignment: .leading, spacing: 2) {
                                         Text(piece.title)
@@ -109,7 +109,7 @@ struct PiecesView: View {
             }
         }
         .alert("Not opened", isPresented: Binding { problem != nil } set: { if !$0 { problem = nil } }) {} message: { Text(problem ?? "") }
-        .navigationDestination(isPresented: $started) { SightReadingView(player, statistics, course, settings, waiting: settings.waitForPedal && !byPedal) }
+        .navigationDestination(isPresented: $started) { Same(SightReadingView(player, statistics, course, settings, waiting: settings.waitForPedal && !byPedal)) }
         .onChange(of: settings) {
             course.adopt(settings)
         }
@@ -397,7 +397,7 @@ struct PieceView: OpenPage {
         .navigationTitle(piece?.title ?? "")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
-            NavigationLink("Step by step") { LearningView(player: player, statistics: statistics, course: course, id: id) }
+            NavigationLink("Step by step") { Same(LearningView(player: player, statistics: statistics, course: course, id: id)) }
             if original != nil {
                 Menu("Print", systemImage: "printer") {
                     Button("The app's version", systemImage: "music.note") { prints = true }
@@ -416,8 +416,8 @@ struct PieceView: OpenPage {
         .sheet(isPresented: $prints) { if let piece { PrintSheet(piece) } }
         .sheet(isPresented: $showsPages) { if let original { NavigationStack { ScorePages(taken: original, player: player, close: { showsPages = false }) { show($0) } }.presentationSizing(.page) } }
         .sheet(isPresented: $showsScores) { if let piece { ScoresSheet(piece: piece, player: player) { show($0) } } }
-        .navigationDestination(item: $other) { PieceView(player: player, statistics: statistics, course: course, id: $0) }
-        .navigationDestination(item: $part) { SightReadingView(player, statistics, course, settings, waiting: false, part: $0) }
+        .navigationDestination(item: $other) { Same(PieceView(player: player, statistics: statistics, course: course, id: $0)) }
+        .navigationDestination(item: $part) { Same(SightReadingView(player, statistics, course, settings, waiting: false, part: $0)) }
         .fullScreenCover(item: $draft, onDismiss: { course.adopt(settings) }) { SheetEditor(player: player, draft: $0) }
         .task(id: piece?.sheet) { await engrave() }
 
@@ -552,7 +552,7 @@ struct PieceView: OpenPage {
         }
         .font(.title3)
         .padding(.horizontal, 20).padding(.vertical, 14)
-        .navigationDestination(item: $drill) { SightReadingView(player, statistics, Course(.technique, $0.settings), $0.settings, waiting: false) }
+        .navigationDestination(item: $drill) { Same(SightReadingView(player, statistics, Course(.technique, $0.settings), $0.settings, waiting: false)) }
     }
 
     /// Chosen bars, else how the last plays of a bar went.
