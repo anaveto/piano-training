@@ -289,12 +289,13 @@ private struct ShelfView: View {
 }
 
 /// A piece: played, listened to, and its passages chosen by a finger.
-struct PieceView: View {
+struct PieceView: Page {
     @Environment(Midi.self) private var midi
     let player: Player
     let statistics: Statistics
     let course: Course
     let id: String
+    nonisolated var page: String { id }
     @State private var pieces = Pieces.shared
     @State private var settings = Settings.load()
     @State private var plate: Plate?

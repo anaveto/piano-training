@@ -1,12 +1,13 @@
 import SwiftUI
 
 /// The pieces by how many of the exam boards, teaching lists and collections name them: what is played and taught most, level by level.
-struct MostListedView: View {
+struct MostListedView: Page {
     let player: Player
     let statistics: Statistics
     let courses: Courses
     /// The user's own level; nothing where it is not known yet.
     let centre: Double?
+    nonisolated var page: String { "\(centre ?? 0)" }
     @State private var mine = Repertoire.shared
     @State private var filter = Kept.defaults(PieceList.Most.self, "mostListed") ?? PieceList.Most()
 

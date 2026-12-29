@@ -232,7 +232,7 @@ struct Scanner: UIViewControllerRepresentable {
     /// Each page by itself, where they are no music.
     var takeEach: (([UIImage]) -> Void)?
 
-    static var isThere: Bool { VNDocumentCameraViewController.isSupported }
+    static let isThere = VNDocumentCameraViewController.isSupported
 
     func makeUIViewController(context: Context) -> VNDocumentCameraViewController {
         let camera = VNDocumentCameraViewController()

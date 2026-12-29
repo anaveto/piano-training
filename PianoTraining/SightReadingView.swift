@@ -12,7 +12,7 @@ struct SightSetupView: View {
     }
 
     private var hasKeys: Bool { settings.autoKeys || !settings.sightKeys.isEmpty }
-    private var hasExercises: Bool { settings.reading.chosen?.isEmpty != true && (settings.reading.hasBook && Bank.isThere || !settings.reading.extracts(of: .shared).isEmpty) }
+    private var hasExercises: Bool { settings.reading.chosen?.isEmpty != true && !settings.reading.isEmpty }
 
     var body: some View {
         if Bank.isThere || !Library.shared.extracts.isEmpty { setup } else {

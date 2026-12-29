@@ -2,12 +2,13 @@ import Charts
 import SwiftUI
 
 /// The way in which a piece is learned, step by step, with what each step brought. Every step can be taken at any time.
-struct LearningView: View {
+struct LearningView: Page {
     @Environment(Midi.self) private var midi
     let player: Player
     let statistics: Statistics
     let course: Course
     let id: String
+    nonisolated var page: String { id }
     @State private var pieces = Pieces.shared
     @State private var settings = Settings.load()
     @State private var part: SightReader.Part?
