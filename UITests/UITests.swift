@@ -5202,7 +5202,9 @@ final class UITests: XCTestCase {
         shot("beside")
         print("PICKER still there: \(grid.exists)")
         func right() -> String { well.value as? String ?? "" }
-        XCTAssertTrue(right().contains("blue"), right())
+        // iPadOS 27 calls it azure.
+        func isBlue() -> Bool { right().contains("blue") || right().contains("azure") }
+        XCTAssertTrue(isBlue(), right())
         app.buttons["Done"].tap()
         sleep(1)
         shot("after Done")
@@ -5219,7 +5221,7 @@ final class UITests: XCTestCase {
         sleep(1)
         // The colours stand in the middle of a long page, the button at its end; each is there only near what the page shows.
         for _ in 0..<40 where !well.exists { app.swipeUp(velocity: 500) }
-        XCTAssertTrue(right().contains("blue"), right())
+        XCTAssertTrue(isBlue(), right())
         for _ in 0..<30 where !(app.buttons["Default values"].exists && app.buttons["Default values"].isHittable) { app.swipeUp(velocity: 800) }
         reset("Default values")
         sleep(1)
@@ -5815,7 +5817,7 @@ final class UITests: XCTestCase {
             sleep(3)
             step("pedal")
             see(sign, 5)
-            XCTAssertTrue(app.buttons["Continue"].exists, title)
+            XCTAssertTrue(app.buttons["Continue"].waitForExistence(timeout: 5), title)
             shot("\(title) paused")
             step("pedal")
             XCTAssertTrue(app.buttons["Pause"].waitForExistence(timeout: 5), "\(title) does not go on")
