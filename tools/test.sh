@@ -3,9 +3,9 @@
 # at the same time, the longest first, each in a simulator of its own: "Test iPad 1", "Test iPad 2" and on, which all runs on this Mac share,
 # as many as the number in ~/Library/Caches/piano-training-tests/size says, read anew before each test;
 # or those of SIMS (names with commas between them). Of two runs the one with fewer tests has the next free one, so that a small
-# change does not wait for a full set. The simulator starts without its call and system sound
-# services: their sound stream made the Mac's speakers crackle (2026-12-25; none in the runs since). The app plays
-# nothing in the simulator.
+# change does not wait for a full set. A simulator starts without the services in quiet-simulator.txt: with them it takes 6 GB of memory in
+# place of 2.5 and twice the processor (2026-12-28), and the sound stream of two of them made the Mac's speakers crackle (2026-12-25). The app
+# plays nothing in the simulator.
 #   test.sh OUTPUT_DIR TEST...     TEST: testDefaults, testSettings, testChords, testChordAnswers, testSound, testEager,
 #                                        testReading, testReadingKeys, testStrictness,
 #                                        testFrequency, testStatistics,
@@ -31,20 +31,33 @@ common=(-project "$here/../PianoTraining.xcodeproj" -scheme PianoTraining -deriv
 xcodebuild $common -destination "generic/platform=iOS Simulator" build-for-testing > "$out/build.log" 2>&1 ||
   { grep "error:" "$out/build.log"; exit 1; }
 
+# The simulator's launchd reads this file when it starts; on iOS 27.2 `simctl boot --disabledJob` does nothing.
+quiet() {
+  python3 -I - "$1" "$here/quiet-simulator.txt" <<'PY'
+import os, plistlib, sys
+folder = f"/private/var/tmp/com.apple.CoreSimulator.SimDevice.{sys.argv[1]}"; name = folder + "/disabled.plist"; os.makedirs(folder, mode=0o700, exist_ok=True)
+saved = plistlib.load(open(name, "rb")) if os.path.exists(name) else {}; saved |= {line.strip(): True for line in open(sys.argv[2]) if line.startswith("com.")}
+plistlib.dump(saved, open(name + ".new", "wb")); os.rename(name + ".new", name)
+PY
+}
+
 run() {
-  local test="$1" sim film fifo="$out/$1.fifo"
+  local test="$1" starts= sim film fifo="$out/$1.fifo"
   sim="$(xcrun simctl list devices available | grep -F "    $2 (" | sed -nE '1s/.*\(([0-9A-F-]{36})\).*/\1/p')"
   rm -rf "$out/$test.xcresult" "$fifo" "$out/$test.log" "$out/$test.steps"; mkfifo "$fifo"
   # With KEEP set the simulator of the run before goes on: a start costs the Mac more than the test.
   if [[ -z "${KEEP:-}" ]] || ! xcrun simctl list devices | grep -F "$sim" | grep -F Booted > /dev/null; then
     xcrun simctl shutdown "$sim" 2>/dev/null   # a run that was broken off leaves its keyboard there
+    quiet "$sim"
+    # One after the other: a start is the heaviest part.
+    : >> "$shared/start"; zsystem flock -f starts "$shared/start"
     for try in 1 2 3; do
-      xcrun simctl boot "$sim" --disabledJob=com.apple.telephonyutilities.callservicesd \
-        --disabledJob=com.apple.audio.systemsoundserver-simd && break
+      xcrun simctl boot "$sim" && break
       xcrun simctl list devices | grep -F "$sim" | grep -F Booted > /dev/null && break; sleep 10   # a loaded Mac refuses it at times
     done
   fi
   xcrun simctl bootstatus "$sim" >/dev/null
+  [[ -z "${starts:-}" ]] || { zsystem flock -u $starts; starts=; }
   xcrun simctl ui "$sim" appearance dark   # as the user's iPad; the app stays light
   xcrun simctl uninstall "$sim" "$bundle"
   xcrun simctl spawn "$sim" defaults delete "$bundle" 2>/dev/null   # what a test set up from outside stays there
