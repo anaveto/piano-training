@@ -57,14 +57,23 @@ final class Player {
             askPiano()
         }
     }
-    /// The volume of the metronome, per cent of its usual one, from the iPad and from the piano. It holds from the next click on.
-    var clickLevel = UserDefaults.standard.object(forKey: "clickLevel") as? Int ?? 100 {
+    /// The volume of the metronome, per cent, from the iPad and from the piano. It holds from the next click on.
+    var clickLevel = MetronomeGain.clamp(UserDefaults.standard.object(forKey: "clickLevel") as? Int ?? 100) {
         didSet {
+            let fixed = MetronomeGain.clamp(clickLevel)
+            if fixed != clickLevel { clickLevel = fixed; return }
             UserDefaults.standard.set(clickLevel, forKey: "clickLevel")
             setLevel()
         }
     }
-    static let clickLevels = 5...160
+    static let clickLevels = MetronomeGain.levels
+    /// Which sound the metronome plays from the iPad. The piano's own clicks, where it plays them, keep their sound.
+    var clickSound = MetronomeSound.load() {
+        didSet {
+            clickSound.save()
+            if clicks { loadTicks() }
+        }
+    }
 
     init(_ midi: Midi) {
         self.midi = midi
@@ -87,7 +96,7 @@ final class Player {
                 (self.engine, self.node, self.piano, self.singer, self.clicker, self.pianoLoaded, self.singerLoaded) = (.init(), .init(), .init(), .init(), .init(), false, false)
                 self.connect()
                 self.playKeys(keys)
-                if self.clicks { do { try self.startEngine(); self.playClicker() } catch { log.error("sound failed: \(error, privacy: .public)") } }
+                if self.clicks { do { try self.startEngine(); self.setLevel(); self.playClicker() } catch { log.error("sound failed: \(error, privacy: .public)") } }
             }
         }
         // Headphones plugged in or out stop the engine.
@@ -277,24 +286,24 @@ final class Player {
 
     private func askPiano() { if clicks, onKeyboard, clicksOnKeyboard || clicksSing { midi.kawai.begin(voice: clicksSing) } }
 
-    /// At the most, the recording is as loud as the iPad can play it, and the piano strikes with 126 of 127.
-    private func setLevel() { clicker.volume = min(1, 0.62 * Float(clickLevel) / 100) }
+    /// The same square curve and ceiling for the iPad's clicks and for the piano's own metronome.
+    private func setLevel() { clicker.volume = MetronomeGain.playerVolume(clickLevel) }
 
     /// How hard the piano strikes a click: its loudness goes by the square of that.
-    private func force(_ share: Float) -> UInt8 { UInt8(min(127, max(1, 100 * (share * Float(clickLevel) / 100).squareRoot()))) }
+    private func force(_ share: Float) -> UInt8 { MetronomeGain.keyboardForce(share: share, level: clickLevel) }
 
     /// Sounds one beat at a time of the host clock, or what is `between` two beats, by a click of its own: from the piano when everything sounds there and
     /// it has answered, else from the iPad.
     func click(at time: Double, strong: Bool, between: Bool = false) {
         log.debug("click at \(time) \(between ? "between" : "strong=\(strong)", privacy: .public)")
-        let kind = between ? 2 : strong ? 0 : 1
-        guard onKeyboard, clicksOnKeyboard else { return tick(at: time, kind) }
+        let kind = MetronomeClick(strong: strong, between: between)
+        guard onKeyboard, clicksOnKeyboard else { return tick(at: time, kind.rawValue) }
         midi.kawai.whenKnown { [weak self] byPiano in
             guard let self else { return }
-            guard byPiano else { return self.tick(at: time, kind) }
+            guard byPiano else { return self.tick(at: time, kind.rawValue) }
             // Of its drum sounds the stick on the rim, and two sticks struck together for what is between: dry clicks, the second one higher.
             let key: UInt8 = between ? 31 : 37, late = max(0, time - AVAudioTime.seconds(forHostTime: mach_absolute_time()))
-            self.midi.send([0x90, key, self.force(self.shares[kind])], after: late, channel: 9)
+            self.midi.send([0x90, key, self.force(self.shares[kind.rawValue])], after: late, channel: 9)
             self.midi.send([0x80, key, 0], after: late + 0.04, channel: 9)
         }
     }
@@ -335,17 +344,22 @@ final class Player {
         #endif
     }
 
-    /// Two clicks: one for the first beat of a bar and, softer, for the others, and a higher one for what is between. Those of a copy with the files that are
-    /// not in the repository (README.md), else those of a mechanical metronome (tools/make-ticks.py).
+    /// Three clicks: the first beat of a bar, the other beats, and what is between two beats. The last two are the same voice, the subdivision
+    /// slightly higher and shorter (tools/make-metronomes.py); the mechanical pair comes from tools/make-ticks.py, or from `ClickOnBeat`/`ClickBetween`
+    /// where a copy has them (README.md).
     @ObservationIgnored private var ticks: [AVAudioPCMBuffer] = []
-    @ObservationIgnored private var loaded: [Float] = []
+    @ObservationIgnored private var loadedSound: MetronomeSound?
+    @ObservationIgnored private var loadedShares: [Float] = []
 
     private func loadTicks() {
-        guard loaded != shares else { return }
-        loaded = shares
-        let own = ["ClickOnBeat", "ClickBetween"].compactMap { Bundle.main.url(forResource: $0, withExtension: "wav") }
-        let files = own.count == 2 ? own : ["Tick", "Between"].map { Bundle.main.url(forResource: $0, withExtension: "wav")! }
-        ticks = zip([files[0], files[0], files[1]], shares).map { url, share in
+        guard loadedSound != clickSound || loadedShares != shares else { return }
+        loadedSound = clickSound
+        loadedShares = shares
+        let privateClicks = [MetronomeSound.privateClicks.beat, MetronomeSound.privateClicks.subdivision]
+            .allSatisfy { Bundle.main.url(forResource: $0, withExtension: "wav") != nil }
+        let files = clickSound.files(privateClicks: privateClicks)
+        let urls = [files.beat, files.beat, files.subdivision].map { Bundle.main.url(forResource: $0, withExtension: "wav")! }
+        ticks = zip(urls, shares).map { url, share in
             let file = try! AVAudioFile(forReading: url)
             let buffer = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: AVAudioFrameCount(file.length))!
             try! file.read(into: buffer)

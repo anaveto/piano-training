@@ -281,7 +281,7 @@ struct SettingsPages: Rowed {
                     (settings.hidden, settings.homeOpen, settings.motion) = ([], [], first.motion)
                     UserDefaults.standard.removeObject(forKey: "dayBegins")
                     (statistics.targets, statistics.idle) = ([:], 30)
-                    (player.output, player.velocity, player.fading, player.clicksOnKeyboard, player.clickLevel) = (.separate, 49, 20, true, 100)
+                    (player.output, player.velocity, player.fading, player.clicksOnKeyboard, player.clickLevel, player.clickSound) = (.separate, 49, 20, true, 100, .default)
                 }
             } footer: { Text("The keyboard stays as chosen.") }
         }
@@ -301,6 +301,7 @@ struct SoundRows: Rowed {
                 Setting(words, also: Output.allCases.map(\.rawValue)) { Picker(words, selection: $player.output) { ForEach(Output.allCases, id: \.self) { Text($0.rawValue) } }.pickerStyle(.inline).labelsHidden() }
                 Number("Loudness of the app", "How loud all notes are that the app plays: questions, the other hand, bass and tunes. The keys of the piano stay as they are.", usual: 49, $player.velocity, 4...124, step: 5) { "\(loudness($0)) (\($0) of 127)" }
                 Aside { MetronomeVolume() }
+                Aside { MetronomeSoundRow() }
                 When(player.output == .keyboard, "Sound", "from the keyboard") { Toggle(.pianoClicks, isOn: $player.clicksOnKeyboard) }
                 // The recordings play only then; the keyboard and the sampler end a note by themselves.
                 When(player.output == .separate || player.output == .keyboard && midi.connected != nil && !midi.receives, "Sound", "from the iPad") {

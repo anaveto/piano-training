@@ -163,6 +163,18 @@ struct MetronomeVolume: Row {
     }
 }
 
+/// Which sound the metronome plays from the iPad: Korg KDM-3 by default, Piano Marvel, Mechanical, Woodblock or Beep.
+struct MetronomeSoundRow: Row {
+    @Environment(Player.self) private var player
+    let words = Words("Metronome sound", "Which tone it uses when the iPad plays it. From the piano, the piano's own sound.")
+
+    var body: some View {
+        @Bindable var player = player
+        SwiftUI.Picker(selection: $player.clickSound) { ForEach(MetronomeSound.allCases, id: \.self) { Text($0.rawValue).tag($0) } } label: { Named(words) }
+            .pickerStyle(.menu)
+    }
+}
+
 /// The same while it ticks, with where it comes from.
 struct MetronomeButton: View {
     @Environment(Player.self) private var player
@@ -174,6 +186,7 @@ struct MetronomeButton: View {
             .popover(isPresented: $isShown) {
                 VStack(alignment: .leading, spacing: 20) {
                     MetronomeVolume()
+                    MetronomeSoundRow()
                     if player.output == .keyboard { Toggle(.pianoClicks, isOn: $player.clicksOnKeyboard) }
                 }
                 .font(.title3).padding(20).frame(width: 460).fixedSize(horizontal: false, vertical: true).presentationBackground(Color.paper)

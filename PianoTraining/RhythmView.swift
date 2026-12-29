@@ -129,6 +129,7 @@ struct RhythmBeat: Rowed {
                     When(!settings.autoRhythm, "Automatic", "off") { Number(Words.tempo.name, "In 6/8, 9/8 and 12/8: dotted quarter notes.", usual: nil, $settings.rhythm.tempo, 20...300, step: 2) { "\($0) quarter notes a minute" }.padding(.vertical, 6) }
                     OnStart { Toggle(.metronome, isOn: $settings.metronome).padding(.vertical, 6) }
                     OnStart { MetronomeVolume().padding(.vertical, 6) }
+                    OnStart { MetronomeSoundRow().padding(.vertical, 6) }
                     Number(.swing, usual: nil, $settings.rhythm.swing, 52...75) { "\($0) : \(100 - $0)" + ($0 == 67 ? ", as in triplets" : "") }.padding(.vertical, 6)
                     Number("Bars of an exercise", "How long one exercise is.", usual: nil, $settings.rhythm.bars, 1...16) { "\($0)" }.padding(.vertical, 6)
                     When(settings.autoRhythm || own.kind != .echo, "Exercise", "other than Echo") { Toggle(.listen, isOn: $settings.rhythm.listens).padding(.vertical, 6) }

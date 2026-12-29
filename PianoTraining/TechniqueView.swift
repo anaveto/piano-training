@@ -51,6 +51,7 @@ struct TechniqueView: View {
                     }
                     Toggle(.metronome, isOn: $settings.metronome).padding(.vertical, 6)
                     MetronomeVolume().padding(.vertical, 6)
+                    MetronomeSoundRow().padding(.vertical, 6)
                     Waits(settings: $settings)
                 } header: { Text("Beat") } footer: { if !settings.autoTechnique, !own.isFree { Text(Pushing.about) } }
                 Strictness(settings: $settings)

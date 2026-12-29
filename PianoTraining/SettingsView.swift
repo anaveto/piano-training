@@ -654,6 +654,7 @@ struct BeatRows: Rowed {
             Number("Count before the start", "How many beats tick before the music begins, and before it goes on after a pause.", usual: first.countdown, $settings.countdown, 1...16) { counted($0, "beat") }
             Seconds("Wait before the count", "The silence between the start and the first of these beats.", usual: first.countWait, $settings.countWait, least: 0)
             MetronomeVolume()
+            MetronomeSoundRow()
             Number("Beats after the first of a bar", "Lower lets the first beat of each bar stand out more.", usual: first.weakBeat, $settings.weakBeat, 0...100, step: 5) { "\($0)% as loud" }
             Toggle("Ticks between slow beats", "At slow tempos softer ticks sound between the beats, so that the beat is easier to keep.", isOn: $settings.divides)
             When(settings.divides, "Ticks between slow beats") {
@@ -664,7 +665,7 @@ struct BeatRows: Rowed {
                 Number("Loudness of these ticks", "How loud they are beside the beats after the first of a bar. Lower is softer.", usual: first.betweenBeat, $settings.betweenBeat, 5...100, step: 5) { "\($0)% as loud as those" }
             }
         } header: { Text("Beat") } footer: {
-            Text("Ticks between beats sound light and high, a beat full and low. They follow the music: two or four to a beat, three or six where it goes in threes, and none where the hands divide a beat too differently.")
+            Text("Ticks between beats sound a little higher and shorter than a beat. They follow the music: two or four to a beat, three or six where it goes in threes, and none where the hands divide a beat too differently.")
         }
         Section("Between exercises") { Waits(settings: $settings) }
     }

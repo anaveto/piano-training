@@ -1,0 +1,155 @@
+// The metronome's sounds, its gain curve and the saved choice, on the Mac without audio hardware.
+//   swiftc -O -swift-version 5 -o check-metronome check-metronome.swift(as main.swift) ../PianoTraining/Metronome.swift; check-metronome ../PianoTraining
+import Foundation
+
+var failed = 0
+func expect(_ name: String, _ ok: Bool) { print(ok ? "ok  " : "BAD ", name); if !ok { failed += 1 } }
+func near(_ a: Float, _ b: Float, _ tolerance: Float = 0.0005) -> Bool { abs(a - b) <= tolerance }
+
+struct Wav {
+    let rate: Int, channels: Int, bits: Int
+    let samples: [Float]
+
+    init?(_ path: String) {
+        guard let data = try? Data(contentsOf: URL(fileURLWithPath: path)), data.count >= 44,
+              String(data: data[0..<4], encoding: .ascii) == "RIFF", String(data: data[8..<12], encoding: .ascii) == "WAVE" else { return nil }
+        func u16(_ at: Int) -> Int { Int(data[at]) | Int(data[at + 1]) << 8 }
+        func u32(_ at: Int) -> Int { Int(data[at]) | Int(data[at + 1]) << 8 | Int(data[at + 2]) << 16 | Int(data[at + 3]) << 24 }
+        var at = 12, rate = 0, channels = 0, bits = 0, format = 0
+        var pcm: [UInt8]?
+        while at + 8 <= data.count {
+            let id = String(data: data[at..<at + 4], encoding: .ascii) ?? ""
+            let size = u32(at + 4), start = at + 8
+            if id == "fmt " {
+                format = u16(start); channels = u16(start + 2); rate = u32(start + 4); bits = u16(start + 14)
+            } else if id == "data" {
+                pcm = [UInt8](data[start..<min(data.count, start + size)])
+            }
+            at = start + size + (size & 1)
+        }
+        guard format == 1, bits == 16, let pcm, channels > 0, rate > 0 else { return nil }
+        let count = pcm.count / 2
+        var samples = [Float](repeating: 0, count: count)
+        for i in 0..<count {
+            let value = Int16(bitPattern: UInt16(pcm[i * 2]) | UInt16(pcm[i * 2 + 1]) << 8)
+            samples[i] = Float(value) / 32768
+        }
+        self.rate = rate; self.channels = channels; self.bits = bits; self.samples = samples
+    }
+
+    var frameCount: Int { samples.count / channels }
+    var seconds: Double { Double(frameCount) / Double(rate) }
+    var peak: Float { samples.map { abs($0) }.max() ?? 0 }
+    var onset: Int { rate / 1000 }
+
+    func rms(milliseconds: Int) -> Float {
+        let n = min(rate * milliseconds / 1000, max(0, frameCount - onset))
+        guard n > 0 else { return 0 }
+        let sum = samples[onset..<onset + n].reduce(Float(0)) { $0 + $1 * $1 }
+        return (sum / Float(n)).squareRoot()
+    }
+
+    /// Hann-windowed 2048-point FFT, magnitude centroid in Hz and strongest bin.
+    var centroid: Double {
+        let n = 2048
+        guard onset + n <= frameCount else { return 0 }
+        var re = [Double](repeating: 0, count: n), im = [Double](repeating: 0, count: n)
+        for i in 0..<n {
+            let window = 0.5 - 0.5 * cos(2 * .pi * Double(i) / Double(n - 1))
+            re[i] = Double(samples[onset + i]) * window
+        }
+        var j = 0
+        for i in 1..<n {
+            var bit = n >> 1
+            while j & bit != 0 { j ^= bit; bit >>= 1 }
+            j ^= bit
+            if i < j { re.swapAt(i, j); im.swapAt(i, j) }
+        }
+        var length = 2
+        while length <= n {
+            let angle = -2 * Double.pi / Double(length), wr = cos(angle), wi = sin(angle)
+            for start in stride(from: 0, to: n, by: length) {
+                var cr = 1.0, ci = 0.0
+                for k in 0..<length / 2 {
+                    let a = start + k, b = a + length / 2
+                    let tr = re[b] * cr - im[b] * ci, ti = re[b] * ci + im[b] * cr
+                    re[b] = re[a] - tr; im[b] = im[a] - ti
+                    re[a] += tr; im[a] += ti
+                    (cr, ci) = (cr * wr - ci * wi, cr * wi + ci * wr)
+                }
+            }
+            length <<= 1
+        }
+        var total = 0.0, weighted = 0.0
+        for k in 1..<n / 2 {
+            let power = re[k] * re[k] + im[k] * im[k]
+            total += power
+            weighted += power * Double(k) * Double(rate) / Double(n)
+        }
+        return total > 0 ? weighted / total : 0
+    }
+}
+
+let folder = CommandLine.arguments.count > 1 ? CommandLine.arguments[1] : "../PianoTraining"
+
+// MARK: Sounds and files
+expect("default sound is the Korg KDM-3", MetronomeSound.default == .kdm3)
+expect("five sounds", MetronomeSound.allCases.count == 5 && Set(MetronomeSound.allCases.map(\.rawValue)).count == 5)
+expect("stored nil is the default", MetronomeSound.stored(nil) == .kdm3)
+expect("stored unknown is the default", MetronomeSound.stored("Triangle") == .kdm3)
+expect("stored names round-trip", MetronomeSound.allCases.allSatisfy { MetronomeSound.stored($0.rawValue) == $0 })
+let defaults = UserDefaults(suiteName: "check-metronome-\(ProcessInfo.processInfo.processIdentifier)")!
+defer { defaults.removePersistentDomain(forName: "check-metronome-\(ProcessInfo.processInfo.processIdentifier)") }
+expect("nothing saved yet gives the default", MetronomeSound.load(from: defaults) == .kdm3)
+for sound in MetronomeSound.allCases { sound.save(to: defaults); expect("saved \(sound.rawValue)", MetronomeSound.load(from: defaults) == sound) }
+defaults.set("nonsense", forKey: MetronomeSound.defaultsKey)
+expect("bad saved value gives the default", MetronomeSound.load(from: defaults) == .kdm3)
+expect("mechanical uses the mechanical pair", MetronomeSound.mechanical.files(privateClicks: false).beat == "Tick" && MetronomeSound.mechanical.files(privateClicks: false).subdivision == "Between")
+expect("mechanical uses private clicks only where present", MetronomeSound.mechanical.files(privateClicks: true).beat == "ClickOnBeat" && MetronomeSound.mechanical.files(privateClicks: true).subdivision == "ClickBetween")
+expect("other sounds ignore private clicks", MetronomeSound.kdm3.files(privateClicks: true).beat == "KDM3Beat" && MetronomeSound.beep.files(privateClicks: true).subdivision == "BeepSub")
+
+let ranges: [MetronomeSound: (beat: ClosedRange<Double>, sub: ClosedRange<Double>, beatLength: ClosedRange<Double>, subLength: ClosedRange<Double>)] = [
+    .kdm3: (1800...3300, 2300...4300, 0.19...0.22, 0.08...0.10),
+    .pianoMarvel: (4200...7500, 4800...8800, 0.14...0.17, 0.075...0.095),
+    .woodblock: (700...1600, 800...1900, 0.10...0.13, 0.06...0.09),
+    .beep: (700...1400, 800...1600, 0.10...0.13, 0.06...0.09),
+]
+for sound in [MetronomeSound.kdm3, .pianoMarvel, .woodblock, .beep] {
+    let names = sound.files(privateClicks: false), range = ranges[sound]!
+    guard let beat = Wav("\(folder)/\(names.beat).wav"), let sub = Wav("\(folder)/\(names.subdivision).wav") else { expect("\(sound.rawValue) files are readable", false); continue }
+    expect("\(sound.rawValue): 44.1 kHz mono 16-bit", beat.rate == 44100 && beat.channels == 1 && beat.bits == 16 && sub.rate == 44100 && sub.channels == 1 && sub.bits == 16)
+    expect("\(sound.rawValue): both peak at 0.9", near(beat.peak, 0.9, 0.001) && near(sub.peak, 0.9, 0.001))
+    expect("\(sound.rawValue): beat lasts \(beat.seconds)s and subdivision \(sub.seconds)s, shorter", range.beatLength.contains(beat.seconds) && range.subLength.contains(sub.seconds) && sub.seconds < beat.seconds * 0.85)
+    expect("\(sound.rawValue): silent 1 ms pre-roll", beat.samples.prefix(40).allSatisfy { abs($0) < 0.001 } && sub.samples.prefix(40).allSatisfy { abs($0) < 0.001 })
+    expect("\(sound.rawValue): ends near silence", abs(beat.samples.last ?? 1) < 0.01 && abs(sub.samples.last ?? 1) < 0.01)
+    expect("\(sound.rawValue): beat centroid \(Int(beat.centroid)) Hz in range", range.beat.contains(beat.centroid))
+    expect("\(sound.rawValue): subdivision centroid \(Int(sub.centroid)) Hz, higher than beat \(Int(beat.centroid)) Hz", range.sub.contains(sub.centroid) && sub.centroid > beat.centroid + 50)
+    print(String(format: "     %-13s beat %.3fs %.0f Hz, sub %.3fs %.0f Hz, rms20 %.1f%%", (sound.rawValue as NSString).utf8String!, beat.seconds, beat.centroid, sub.seconds, sub.centroid, 100 * beat.rms(milliseconds: 20)))
+}
+
+// MARK: Level and keyboard force
+expect("range is 5...100", MetronomeGain.levels == 5...100)
+expect("levels clamp at both ends", MetronomeGain.clamp(-1) == 5 && MetronomeGain.clamp(0) == 5 && MetronomeGain.clamp(5) == 5 && MetronomeGain.clamp(100) == 100 && MetronomeGain.clamp(120) == 100 && MetronomeGain.clamp(160) == 100)
+expect("square curve is 0.0025 at 5 %, 0.25 at 50 %, 1 at 100 %", near(MetronomeGain.amount(5), 0.0025, 0.00001) && near(MetronomeGain.amount(50), 0.25) && MetronomeGain.amount(100) == 1)
+expect("level is monotonic", zip(MetronomeGain.levels, MetronomeGain.levels.dropFirst()).allSatisfy { MetronomeGain.amount($0) < MetronomeGain.amount($1) })
+expect("100 % clicker gain is 0.35", near(MetronomeGain.playerVolume(100), 0.35) && near(MetronomeGain.playerVolume(5), 0.000875, 0.00001))
+let kdmBeat = Wav("\(folder)/KDM3Beat.wav")!
+let oldPeak5: Float = 0.9 * 0.62 * 5 / 100, newPeak5 = kdmBeat.peak * MetronomeGain.playerVolume(5)
+let oldPeak100: Float = 0.9 * 0.62, newPeak100 = kdmBeat.peak * MetronomeGain.playerVolume(100)
+expect("5 % click peak is below 0.002: \(newPeak5)", newPeak5 < 0.002)
+expect("100 % click peak is 0.315, under half scale: \(newPeak100)", near(newPeak100, 0.315, 0.001) && newPeak100 < 0.5)
+print(String(format: "     5 %%: old linear peak %.5f (%.1f dBFS) rms %.5f (%.1f dBFS); new square peak %.5f (%.1f dBFS) rms %.5f (%.1f dBFS)", oldPeak5, 20 * log10(oldPeak5), 0.9 * 0.62 * 5 / 100 * kdmBeat.rms(milliseconds: 20) / kdmBeat.peak, 20 * log10(0.9 * 0.62 * 5 / 100 * kdmBeat.rms(milliseconds: 20) / kdmBeat.peak), newPeak5, 20 * log10(newPeak5), newPeak5 * kdmBeat.rms(milliseconds: 20) / kdmBeat.peak, 20 * log10(newPeak5 * kdmBeat.rms(milliseconds: 20) / kdmBeat.peak)))
+print(String(format: "     100 %%: old linear peak %.5f (%.1f dBFS) rms %.5f (%.1f dBFS); new square peak %.5f (%.1f dBFS) rms %.5f (%.1f dBFS)", oldPeak100, 20 * log10(oldPeak100), 0.9 * 0.62 * kdmBeat.rms(milliseconds: 20) / kdmBeat.peak, 20 * log10(0.9 * 0.62 * kdmBeat.rms(milliseconds: 20) / kdmBeat.peak), newPeak100, 20 * log10(newPeak100), newPeak100 * kdmBeat.rms(milliseconds: 20) / kdmBeat.peak, 20 * log10(newPeak100 * kdmBeat.rms(milliseconds: 20) / kdmBeat.peak)))
+
+expect("100 % keyboard forces accent 75, beat 58, subdivision 45", MetronomeGain.keyboardForce(share: 1, level: 100) == 75 && MetronomeGain.keyboardForce(share: 0.6, level: 100) == 58 && MetronomeGain.keyboardForce(share: 0.36, level: 100) == 45)
+expect("5 % keyboard forces accent 4, beat 3, subdivision 2", MetronomeGain.keyboardForce(share: 1, level: 5) == 4 && MetronomeGain.keyboardForce(share: 0.6, level: 5) == 3 && MetronomeGain.keyboardForce(share: 0.36, level: 5) == 2)
+expect("keyboard force never exceeds 75 or drops under 1", MetronomeGain.levels.allSatisfy { level in [Float(1), 0.6, 0.36, 0.0001].allSatisfy { MetronomeGain.keyboardForce(share: $0, level: level) <= 75 && MetronomeGain.keyboardForce(share: $0, level: level) >= 1 } })
+expect("keyboard force rises with level and share", MetronomeGain.keyboardForce(share: 1, level: 50) > MetronomeGain.keyboardForce(share: 1, level: 5) && MetronomeGain.keyboardForce(share: 1, level: 100) > MetronomeGain.keyboardForce(share: 0.6, level: 100) && MetronomeGain.keyboardForce(share: 0.6, level: 100) > MetronomeGain.keyboardForce(share: 0.36, level: 100))
+
+// MARK: Click kinds and shares
+expect("click kinds: accent 0, beat 1, subdivision 2", MetronomeClick.accent.rawValue == 0 && MetronomeClick.beat.rawValue == 1 && MetronomeClick.subdivision.rawValue == 2)
+expect("strong beat is accent, weak beat is beat, between is subdivision", MetronomeClick(strong: true, between: false) == .accent && MetronomeClick(strong: false, between: false) == .beat && MetronomeClick(strong: false, between: true) == .subdivision && MetronomeClick(strong: true, between: true) == .subdivision)
+expect("shares: accent 1, beat weak, subdivision weak * between", MetronomeClick.accent.share(weak: 0.6, between: 0.4) == 1 && abs(MetronomeClick.beat.share(weak: 0.6, between: 0.4) - 0.6) < 0.0001 && abs(MetronomeClick.subdivision.share(weak: 0.6, between: 0.4) - 0.24) < 0.0001)
+
+print(failed == 0 ? "ok   metronome checks passed" : "BAD  \(failed) metronome check(s) failed")
+exit(failed == 0 ? 0 : 1)

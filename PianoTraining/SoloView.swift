@@ -258,6 +258,7 @@ struct SoloWays: Rowed {
                     Swing(swing: $settings.solo.swing)
                     OnStart { Toggle(.metronome, isOn: $settings.metronome).padding(.vertical, 6) }
                     OnStart { MetronomeVolume().padding(.vertical, 6) }
+                    OnStart { MetronomeSoundRow().padding(.vertical, 6) }
                     OnStart { Waits(settings: $settings) }
                 } header: { Text("How") } footer: { Text("Swing is for jazz and blues; there the metronome ticks on two and four, and on every beat when they are so slow that it ticks in between.") }
     }

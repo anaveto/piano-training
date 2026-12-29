@@ -6322,15 +6322,29 @@ final class UITests: XCTestCase {
             stands(at: text, line: line)
             print("VOLUME \(text)")
         }
+        let soundRow = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Metronome sound'")).firstMatch
+        func chooseSound(_ name: String, line: UInt = #line) {
+            scroll(to: soundRow)
+            soundRow.tap()
+            let choice = app.buttons[name].firstMatch
+            XCTAssertTrue(choice.waitForExistence(timeout: 5), "\(name) is not in the sound menu", line: line)
+            choice.tap()
+            XCTAssertTrue(any(name).waitForExistence(timeout: 5), "\(name) is not shown after choosing it", line: line)
+        }
         sound {
             scroll(to: volume)
-            change(4, 1, to: "120%")
+            volume.buttons.element(boundBy: 1).tap()
+            stands(at: "100%")
+            XCTAssertTrue(any("Korg KDM-3").waitForExistence(timeout: 5))
+            change(8, 0, to: "60%")
+            chooseSound("Piano Marvel")
             shot("home page")
         }
-        app.buttons["Sight reading"].tap()
+        app.buttons["Rhythm"].tap()
         scroll(to: volume)
-        stands(at: "120%")
-        change(4, 0, to: "100%")
+        stands(at: "60%")
+        XCTAssertTrue(any("Piano Marvel").waitForExistence(timeout: 5))
+        change(1, 1, to: "65%")
         shot("training")
         step("pedal")
         XCTAssertTrue(begun)
@@ -6338,9 +6352,12 @@ final class UITests: XCTestCase {
         app.buttons["Metronome volume"].tap()
         XCTAssertTrue(volume.waitForExistence(timeout: 5))
         shot("while it ticks")
-        change(12, 1, to: "160%")
+        change(12, 0, to: "5%")
+        volume.buttons.element(boundBy: 0).tap()
+        stands(at: "5%")
+        chooseSound("Woodblock")
         sleep(6)
-        change(20, 0, to: "60%")
+        change(11, 1, to: "60%")
         sleep(6)
         let source = app.switches["Metronome from the piano"].firstMatch
         source.switches.firstMatch.tap()
@@ -6358,6 +6375,7 @@ final class UITests: XCTestCase {
         sound {
             scroll(to: volume)
             stands(at: "60%")
+            XCTAssertTrue(any("Woodblock").waitForExistence(timeout: 5))
         }
     }
 
