@@ -2462,9 +2462,11 @@ final class UITests: XCTestCase {
                 XCTAssertTrue(menu.waitForExistence(timeout: 5), first)
                 XCTAssertTrue(menu.frame.minX >= app.windows.firstMatch.frame.minX && menu.frame.maxX <= app.windows.firstMatch.frame.maxX, "\(first) is cut off, \(way)")
                 shot("\(first) beside another app, \(way)")
-                // A tap while the page is still coming is lost.
-                for _ in 0..<3 where !app.buttons[next].exists { menu.tap(); _ = app.buttons[next].waitForExistence(timeout: 3) }
-                XCTAssertTrue(app.buttons[next].exists, next)
+                // A tap while the page is still coming is lost: the home page has a button of the same name, and it has to be gone.
+                XCTAssertTrue(app.buttons[next].waitForNonExistence(timeout: 5), next)
+                sleep(1)
+                menu.tap()
+                XCTAssertTrue(app.buttons[next].waitForExistence(timeout: 5), next)
                 shot("menu of \(first), \(way)")
                 app.buttons[next].tap()
                 XCTAssertTrue(app.navigationBars.buttons[next].waitForExistence(timeout: 5), next)
