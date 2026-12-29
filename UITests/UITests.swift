@@ -1563,6 +1563,40 @@ final class UITests: XCTestCase {
         shot("in Automatic practice")
     }
 
+    /// The passages out of hymns: those in two voices under "Hymns", those in four under "Four parts"; the first of each is played.
+    func testHymns() throws {
+        step("add A")
+        see("Connected")
+        step("exact")
+        app.buttons["Sight reading"].tap()
+        manual()
+        for (style, composer, voices) in [("Hymns", "Enchiridion Oder Handbüchlein", "two voices"), ("Four parts", "Alte Catholische Kirchengesäng", "four voices")] {
+            let own = app.buttons["Only \(composer)"]
+            reading {
+                let style = app.buttons["Open \(style)"]
+                for _ in 0..<8 where !style.isHittable { app.swipeUp(velocity: 400) }
+                style.tap()
+                for _ in 0..<20 where !(own.exists && own.isHittable) { app.swipeUp(velocity: 400) }
+                if own.exists { own.tap() }
+                shot(voices)
+            }
+            try XCTSkipUnless(app.buttons["What to read, \(composer)"].exists, "this copy of the app has no hymns")
+            let most = app.steppers.matching(NSPredicate(format: "label BEGINSWITH 'to '")).firstMatch.buttons.element(boundBy: 1)
+            for _ in 0..<12 where most.isEnabled { most.tap() }
+            step("pedal")
+            XCTAssertTrue(begun)
+            let first = captions()
+            XCTAssertFalse(first.isEmpty)
+            for (title, _) in first { XCTAssertTrue(title.contains(", \(voices)"), title) }
+            XCTAssertTrue(app.staticTexts["Count 1"].waitForExistence(timeout: 12))
+            hold(200) { !line(2).exists || colours(1)[0] < 8 }
+            shot("played, \(voices)")
+            XCTAssertGreaterThan(accuracy(), 70)
+            app.navigationBars.buttons.firstMatch.tap()
+            XCTAssertTrue(app.buttons["Start"].waitForExistence(timeout: 5))
+        }
+    }
+
     /// The automatic mode with everything: extracts of several styles near the first level, each in the key of the course.
     /// The bars disappear, five seconds to look at each exercise first.
     func testAutomaticExtracts() {
@@ -3453,7 +3487,10 @@ final class UITests: XCTestCase {
         try XCTSkipUnless(file.waitForExistence(timeout: 20), "$PICTURES names no book")
         file.tap()
         // A Mac with much to do lets the page of files miss a tap.
-        for _ in 0..<4 where app.buttons["Open"].waitForExistence(timeout: 3) { app.buttons["Open"].tap() }
+        for _ in 0..<4 where app.buttons["Open"].waitForExistence(timeout: 3) {
+            app.buttons["Open"].tap()
+            _ = app.buttons["Open"].waitForNonExistence(timeout: 5)
+        }
         XCTAssertTrue(row("21 pieces · 108 pages").waitForExistence(timeout: 60))
         XCTAssertEqual(shelf(), given + 1)
         shot("my books")
@@ -3467,6 +3504,7 @@ final class UITests: XCTestCase {
         XCTAssertTrue(row("Play and practise").waitForExistence(timeout: 20))
         settled(3)
         shot("its pages")
+        dialogue(app.buttons["Print"].firstMatch)
         row("Play and practise").tap()
         XCTAssertTrue(row("Page 83:").waitForExistence(timeout: 5))
         shot("the versions")
@@ -3484,6 +3522,7 @@ final class UITests: XCTestCase {
         for _ in 0..<8 where !name.isHittable { app.swipeUp() }
         name.tap(); name.typeText("Words before the music")
         app.textFields["Page"].tap(); app.textFields["Page"].typeText("3")
+        settled(1)   // the row moves with the keyboard
         app.buttons["Add"].tap()
         for _ in 0..<8 where !row("Words before the music").isHittable { app.swipeDown() }
         shot("a piece by hand")
