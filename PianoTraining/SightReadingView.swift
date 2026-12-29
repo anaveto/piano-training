@@ -295,19 +295,32 @@ struct MusicPage: View {
 
     private func line(_ row: SightReader.Row, _ width: Double) -> some View {
         VStack(alignment: .leading, spacing: 4) {
+            counting(countOff(over: row))
             if row.line.start == 0, !row.passage.goesOn || reader.phase != .playing { heading(row.passage) }
             SwingMarks(row.passage.piece, row.line, width: reader.width)
             if case let own = row.passage.symbols, !own.isEmpty { SymbolsView(row: row, symbols: own, width: reader.width) }
             let ending = reader.ending(of: row)
             LineView(row: row, reader: reader, settings: settings, isEnd: ending != .goesOn)
                 .overlay(alignment: .trailing) { if ending == .goesOn { GoesOn() } }
-            if case .counted(let beats) = ending {
-                CountOff(row: row, reader: reader, beats: beats)
-                    .overlay(alignment: .trailing) { if canHear(row.passage), isBare(row.passage) { HStack(spacing: 24) { again(row.passage) }.padding(.leading, 12).background(Color.paper) } }
-            }
+            counting(countOff(under: row))
         }
         .frame(width: width)
         .padding(.vertical, 10)
+    }
+
+    /// It stands over the exercise that it counts off, and goes to the top of the page with it.
+    private func countOff(over row: SightReader.Row) -> CountOff? { row.line.start == 0 && row.id > 0 ? countOff(after: reader.rows[row.id - 1]) : nil }
+    /// Only while the exercise that it counts off is not there yet.
+    private func countOff(under row: SightReader.Row) -> CountOff? { row.id == reader.rows.count - 1 ? countOff(after: row) : nil }
+    private func countOff(after row: SightReader.Row) -> CountOff? {
+        guard case .counted(let beats) = reader.ending(of: row) else { return nil }
+        return CountOff(row: row, reader: reader, beats: beats)
+    }
+
+    @ViewBuilder private func counting(_ own: CountOff?) -> some View {
+        if let own {
+            own.overlay(alignment: .trailing) { if canHear(own.row.passage), isBare(own.row.passage) { HStack(spacing: 24) { again(own.row.passage) }.padding(.leading, 12).background(Color.paper) } }
+        }
     }
 
     /// The height of a row while it is played.
@@ -315,7 +328,7 @@ struct MusicPage: View {
         let words = row.line.start > 0 || row.passage.goesOn ? 0 : (row.passage.caption == nil ? 0 : 56) + (row.passage.target == nil ? 0 : 32) + (row.passage.isPractice ? 32 : 0), symbols = row.passage.tapping?.symbols ?? []
         return Double(row.line.height) * width / (Drawing.margin + reader.width) + Double(20 + words + (symbols.isEmpty ? 0 : symbols.contains { !$0.more.isEmpty } ? 66 : 46))
             + (SwingMarks(row.passage.piece, row.line, width: reader.width) == nil ? 0 : SwingMarks.height + 4)
-            + (reader.ending(of: row).map { $0 == .goesOn } == false ? CountOff.height + 4 : 0)
+            + Double([countOff(over: row), countOff(under: row)].count { $0 != nil }) * (CountOff.height + 4)
     }
 
     /// As many exercises stand ready as the page has room for by the smallest so far, and one more: none is seen to come.
@@ -332,13 +345,11 @@ struct MusicPage: View {
 
     private func width(_ page: CGSize) -> Double { max(1, (page.width - 40) * Double(settings.lineSize) / 100) }
 
-    /// The rows on the page, from the top one on; at its lower edge the music goes on, and one more stands below it.
+    /// The rows on the page, the present one at its top; at its lower edge the music goes on, and one more stands below it.
     private func open(_ height: Double, _ width: Double) -> ArraySlice<SightReader.Row> {
         let rows = reader.rows
         guard rows.indices.contains(reader.current) else { return rows[...] }
-        func fits(_ range: ClosedRange<Int>) -> Bool { rows[range].reduce(0) { $0 + high($1, width) } <= height }
-        // Where there is room, the line before always stays, above the present one and the next.
-        let now = reader.current, first = now > 0 && (fits(now - 1...min(now + 1, rows.count - 1)) || reader.top < now && fits(now - 1...now)) ? now - 1 : now
+        let first = reader.current
         var last = first, room = height
         while last < rows.count, room > 0 { (room, last) = (room - high(rows[last], width), last + 1) }
         return rows[first..<min(last + 1, rows.count)]
