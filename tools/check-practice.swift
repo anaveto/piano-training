@@ -1,5 +1,5 @@
 // Runs automatic practice (Practice.swift) with made-up players over half a year and checks what it gives them.
-//   swiftc -swift-version 5 -o check-practice check-practice.swift(as main.swift) ../PianoTraining/{Practice,Changes,Areas,Climbing,Rhythm,RhythmWriter,Course,SkillMap,Placement,Pieces,Repertoire,Books,SheetEdit,SheetRepair,Sheet,SheetSigns,Signs,SheetPlayed,SheetNotation,TechniqueNotation,Engraver,Passage,Swing,Expression,Library,Fit,Statistics,NoteLog,Music,Evenness,Push,Kept,Day,Shade,Bank,ChordTypes,ChordOrder,Technique,Leaps,FirstSteps,TechniqueForms,Harmony,OwnChords,Accompaniment,Voicing,Quiz,Theory,TheoryOrder,KeyOrder,Examples,Harmonising,Solo,Lead}.swift; check-practice
+//   swiftc -swift-version 5 -o check-practice check-practice.swift(as main.swift) ../PianoTraining/{Practice,Changes,Areas,Climbing,Rhythm,RhythmWriter,Course,SkillMap,Placement,Pieces,Repertoire,Books,SheetEdit,SheetRepair,Sheet,SheetSigns,Signs,SheetPlayed,SheetNotation,TechniqueNotation,Engraver,Passage,Swing,Expression,Library,Fit,Statistics,NoteLog,Music,Evenness,Push,Kept,Day,Shade,Bank,ChordTypes,ChordOrder,Technique,Leaps,FirstSteps,TechniqueForms,Harmony,OwnChords,Accompaniment,Voicing,Quiz,Theory,TheoryOrder,KeyOrder,Examples,Harmonising,Solo,Lead,Finds,Learning,RepertoireNext,Scale,Stumbles,Ticks,WorkTime}.swift; check-practice
 // Each player runs in a process of their own, all at the same time. The app keeps the open session in one place, which they share: it is not read here. Nothing is saved: a file for each answer would take minutes.
 import Foundation
 import os
@@ -367,7 +367,7 @@ func round(of climb: Climb, _ isClean: Bool) -> Climb.Turn { if case .free = cli
     statistics.idle = 300
     var day = 200, clock = Calendar.current.date(from: DateComponents(year: 2027, month: 1, day: 4, hour: 18))!, courses: [Subject: Course] = [:]
     // A C in each bar: without a note there is nothing to train.
-    let sheet = { var own = Sheet(), bar = Sheet.Bar(); bar.voices[0].events[0].pitches = [Sheet.Pitch(step: 35)]; own.bars = Array(repeating: bar, count: 32); return own }()
+    let sheet = { var own = Sheet(), bar = Sheet.Bar(); bar.voices[0].events[0].pitches = [Sheet.Pitch(step: 35, alter: 0)]; own.bars = Array(repeating: bar, count: 32); return own }()
     func begin(own count: Int = 3) {
         (Speeds.shared, Shades.shared) = (Speeds(isKept: false), Shades(isKept: false))
         Speeds.shared.today = { day }; Shades.shared.today = { day }
