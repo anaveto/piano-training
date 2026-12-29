@@ -31,14 +31,10 @@ final class SightReader {
 
     private(set) var phase = Phase.stopped
     private(set) var rows: [Row] = []
-    /// The number of the row that is played now.
+    /// The number of the row that is played now, or that is counted off: the one at the top of the page.
     private(set) var current = 0
-    /// The row at the top of the page: the one before the present one until its last bar is scored, and between two exercises until the last two beats.
-    private(set) var top = 0
-    @ObservationIgnored private var turned = 0.0
     /// When the page began to scroll last.
     @ObservationIgnored private var moved = 0.0
-    private static let look = 1.0
     /// The beats left of the countdown, and from how many it counts.
     private(set) var count: Int?
     @ObservationIgnored private var counted = 0
@@ -205,7 +201,7 @@ final class SightReader {
         // SwiftUI may hand the reader of the session before to a new one.
         rows = []
         passages = []
-        (playing, from, current, top, isLast) = (0, 0, 0, 0, false)
+        (playing, from, current, isLast) = (0, 0, 0, false)
         settled = (0, 0, 0)
         accuracy = nil
         tallies = [:]
@@ -286,7 +282,6 @@ final class SightReader {
         playing = left
         from = max(0, beats[beats.number(at: Double(next))].tick)
         (current, hidden) = (row(at: from), 0)
-        top = current
         passages[..<playing].suffix(2).forEach { $0.open(to: $0.piece.ticks) }
         passages[playing].open(to: next)
         log.notice("paused; next \(self.passages[left].id, privacy: .public) at \(next), from \(self.from)")
@@ -346,7 +341,7 @@ final class SightReader {
         (playing, from) = (next, 0)
         sounding = sounding.filter { $0 < next }
         phase = .ready
-        (current, top) = (row(at: 0), row(at: 0))
+        current = row(at: 0)
         if !waits { run() }
     }
 
@@ -1654,7 +1649,7 @@ final class SightReader {
         click = (playing, number - settings.countdown)
         touched = Self.now
         current = row(at: from)
-        (top, turned, moved, counted) = (current, 0, 0, settings.countdown)
+        (moved, counted) = (0, settings.countdown)
         goOn()
     }
 
@@ -1669,7 +1664,7 @@ final class SightReader {
         (from, counted, click) = (0, 0, (playing + 1, 0))
         if phase != .playing {
             current = row(at: passage.waiting ?? 0)
-            (top, turned, moved) = (current, 0, 0)
+            moved = 0
         }
     }
 
@@ -1740,9 +1735,7 @@ final class SightReader {
         let left = max(0, own.beats.number(at: Double(from))) - own.beats.number(at: tick)
         let beat = left > 0 && left <= counted && tick < Double(from) ? left : nil
         if beat != count { count = beat }
-        if row != current { (current, turned, moved) = (row, time, time) }
-        let first = turned > 0 && row > 0 && (left > 2 || time < turned + Self.look) ? row - 1 : row
-        if first != top { (top, moved) = (first, time) }
+        if row != current { (current, moved) = (row, time) }
         if isStill(time) { fill() }
         hide(time)
         reckon()

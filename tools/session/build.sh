@@ -2,6 +2,8 @@
 # build.sh OUT MAIN.swift: a program that drives SightReader with a clock and a keyboard of its own, without the app's pages.
 # The reader's own state is opened and its clock replaced in a copy.
 set -e
+# The command line tools alone cannot build pages: they lack SwiftUI's macros.
+export DEVELOPER_DIR=/Applications/Xcode-27.2.0.app/Contents/Developer
 root=${0:A:h:h:h}; build=$(mktemp -d); trap 'rm -r $build' EXIT
 sed -E 's/private\(set\) //; s/private //; s/AVAudioTime.seconds\(forHostTime: mach_absolute_time\(\)\)/Clock.now/' $root/PianoTraining/SightReader.swift > $build/SightReader.swift
 cp $2 $build/main.swift
