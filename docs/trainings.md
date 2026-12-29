@@ -14,6 +14,7 @@ Sheet music with a metronome, in every key: extracts of at most four bars from r
 
 - **From the start.** Whoever begins to read starts with one hand that stays in its place, with a finger for each of three and then five notes.
 - **What to read.** Styles, composers, collections and difficulties can be chosen, or everything comes.
+- **Until it is perfect once.** Each passage is read once with the metronome. Over 90% right, the next one comes. Otherwise the same passage stays: in free tempo, then with the metronome, and so on, until one time with the metronome is perfect. Only the first time counts for the level. **Skip** leaves the passage. A setting brings each passage only once.
 - **The cursor** steps from note to note, by beats or by bars, or moves evenly.
 - **Options**, each a switch:
     - bars that disappear before they are played;
@@ -38,6 +39,7 @@ Eight bars of a tune with chord symbols, in every key and in time. The tunes are
 - Where a symbol names another bass note, the left hand has it at the bottom.
 - It begins with bass notes alone under a tune. Each step adds something, up to stride, a walking bass that is written out, and notes that fill the gaps of the tune.
 - The notes of the chords appear when they are played.
+- A tune stays until it is perfect once, as in Sight reading.
 - Jazz standards that are known as swing are counted and judged as swing, also where their score does not say so. In the list of tunes "Swing" can be turned on or off for each.
 - Tempo and difficulty follow what is right.
 
@@ -127,6 +129,7 @@ Rhythms to read, or to echo by ear, with one hand or two, on any key or on notes
 - Any 1 to 24 notes of one hand against 1 to 24 of the other.
 - The metronome ticks the beat of the metre, here and in every other training: halves in 2/2, dotted quarters in 6/8, dotted halves in 6/4, groups of two and three eighths in 5/8 and 7/8.
 - The metronome can tick on some beats only. Below 60 beats a minute smaller, higher ticks stand between the beats, here and in every other training with a beat.
+- A rhythm to echo stays until it is perfect once, as in Sight reading. It is heard before each time.
 - A new rhythm comes as a practice round first, which is not graded. Then it begins at 60 beats a minute and gets faster while it is perfect. The bars stay the same until they are learned. After a mistake come four rounds in free tempo, then a slower one. The aim is 120 beats a minute.
 
 ## Making music
@@ -136,6 +139,7 @@ Rhythms to read, or to echo by ear, with one hand or two, on any key or on notes
 The app plays bass and chords.
 
 - First it plays a line over them while it counts in. Then the player copies that line. Then the player makes up a line over the same chords. How often each of these comes can be set.
+- A line to copy, and the four bars that answer the app's, stay until they are perfect once, as in Sight reading. In free tempo the app plays its part first, and then the player has all the time.
 - Ways to play: with two notes only and a rhythm of one's own; with the notes of each chord; with its scale; from third or seventh to third or seventh; in turn with the app every four bars; with a short motif that is carried through; or with altered scales over the chords that lead home.
 - From one chord up to all 81 progressions, in every key.
 - Playing on without a gap counts first. A keyboard on the page shows the notes that fit. The app says how many of the played ones did, and gives no marks for taste.

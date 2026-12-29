@@ -48,6 +48,7 @@ struct SoloView: View {
                     Swing(swing: $settings.solo.swing)
                     Toggle(.metronome, isOn: $settings.metronome).padding(.vertical, 6)
                     MetronomeVolume().padding(.vertical, 6)
+                    OnceEach(settings: $settings)
                     Waits(settings: $settings)
                 } header: { Text("How") } footer: { Text("Swing is for jazz and blues; there the metronome ticks on two and four, and on every beat when they are so slow that it ticks in between.") }
                 if !statistics.allTime(.solo).isEmpty {
@@ -128,7 +129,8 @@ struct SoloStage: View {
 
     var body: some View {
         if let exercise = trainer.exercise {
-            let now = exercise.moment(at: place(exercise)), own = exercise.moments[now], isOn = trainer.phase == .playing
+            // Over which chord the player is in fours without a beat is not known.
+            let now = exercise.moment(at: place(exercise)), own = exercise.moments[now], isKnown = !trainer.asksDone || exercise.way != .fours, isOn = trainer.phase == .playing && isKnown, shows = trainer.shows && isKnown
             VStack(spacing: 18) {
                 VStack(spacing: 4) {
                     Text("\(exercise.way.name) in \(exercise.key.full)").font(.title.bold())
@@ -151,10 +153,15 @@ struct SoloStage: View {
                     // It says nothing while the work waits. At the lower end the sign would take its height from the keys.
                     .frame(maxWidth: .infinity).overlay { sign?.fixedSize(horizontal: false, vertical: true) }.padding(.top, 8)
                 Spacer(minLength: 0)
-                KeysPicture(strong: trainer.shows ? exercise.way == .guide ? own.guide : own.tones : [], light: trainer.shows ? exercise.way == .tones ? [] : exercise.way == .guide ? own.scale : own.scale.subtracting(own.tones) : [],
+                KeysPicture(strong: shows ? exercise.way == .guide ? own.guide : own.tones : [], light: shows ? exercise.way == .tones ? [] : exercise.way == .guide ? own.scale : own.scale.subtracting(own.tones) : [],
                             pressed: trainer.pressed.mapValues { settings.color($0 ? .right : .wrong) }, sounding: trainer.sounding)
                     .frame(maxHeight: 220)
-                if trainer.phase != .stopped { SkipButton(course: trainer.course, isCheckUp: trainer.isCheckUp, action: trainer.skip) }
+                if trainer.phase != .stopped {
+                    HStack(spacing: 20) {
+                        SkipButton(course: trainer.course, isCheckUp: trainer.isCheckUp, action: trainer.skip)
+                        if trainer.asksDone { DoneButton(pedal: settings.pedal, action: trainer.done) }
+                    }
+                }
             }
             .font(.title3)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -181,10 +188,11 @@ struct SoloStage: View {
         case .said: return trainer.report ?? " "
         case .playing:
             // Counted down in the last bar before.
+            if trainer.asksDone { return exercise.way == .fours ? "You play, as slowly as you like" : "Copy the line, as slowly as you like" }
             let left = Int((-trainer.beat).rounded(.up)), count = trainer.beat < 0 && left <= 4 ? "\(left)" : nil
             switch exercise.stage(at: trainer.beat) {
             case .count: return count ?? " "
-            case .listen: return "Listen" + (count.map { " · \($0)" } ?? "")
+            case .listen: return (trainer.isFree ? "Free tempo: listen first" : "Listen") + (count.map { " · \($0)" } ?? "")
             case .copy: return "Copy the line" + (settings.solo.along ? ", the app plays along" : "")
             case .own where exercise.round > 0: return "Your own line now: keep going"
             case .own: return exercise.way == .fours ? "You play" : trainer.report ?? " "

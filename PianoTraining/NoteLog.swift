@@ -42,6 +42,8 @@ final class NoteLog {
         var shade: String?
         var shaded: Double?
         let automatic: Bool
+        /// The same music once more, no longer at sight.
+        var again: Bool?
     }
 
     /// A step of automatic practice. `needs`: at a choice all that waited, by the training or its area, with the number it was chosen by.

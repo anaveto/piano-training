@@ -47,6 +47,7 @@ struct LeadView: View {
                     Toggle(.tune, isOn: $settings.leads.tune).padding(.vertical, 6)
                     Toggle(.bass, isOn: $settings.leads.bass).padding(.vertical, 6)
                     Toggle(.listen, isOn: $settings.leads.listens).padding(.vertical, 6)
+                    OnceEach(settings: $settings)
                     Waits(settings: $settings)
                 } header: { Text("Beat") }
                 Section("Strictness") {
