@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// Automatic practice. The session is made when the page opens, with the settings of that moment.
-struct AutomaticView: View {
+struct AutomaticView: Page {
     @Environment(Statistics.self) private var statistics
     let player: Player
     let courses: Courses

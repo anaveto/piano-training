@@ -3,7 +3,7 @@ import SwiftUI
 import Vision
 
 /// The user's printed books: a barcode or a typed title gives the book and the pieces in it.
-struct BooksView: View {
+struct BooksView: Page {
     let player: Player
     let statistics: Statistics
     let course: Course
@@ -122,12 +122,13 @@ private struct BookRow: View {
 }
 
 /// One book and the pieces in it; more of them by the search of Repertoire, one tap each.
-struct BookPage: View {
+struct BookPage: Page {
     @Environment(\.dismiss) private var dismiss
     let player: Player
     let statistics: Statistics
     let course: Course
     let id: String
+    nonisolated var page: String { id }
     @State private var books = Books.shared
     @State private var mine = Repertoire.shared
     @State private var text = ""
