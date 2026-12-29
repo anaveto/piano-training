@@ -5420,6 +5420,8 @@ final class UITests: XCTestCase {
         app.terminate()
         app.launchArguments = []
         app.launch()
+        // It asks and nobody answers, so that the same question stands there after the menu.
+        step("silent")
         see("Connected")
         enter(training)
         let question = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Check-up, question'")).firstMatch
