@@ -2,7 +2,7 @@ import Charts
 import SwiftUI
 
 /// The way in which a piece is learned, step by step, with what each step brought. Every step can be taken at any time.
-struct LearningView: Page {
+struct LearningView: OpenPage {
     @Environment(Midi.self) private var midi
     let player: Player
     let statistics: Statistics
