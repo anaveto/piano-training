@@ -16,7 +16,9 @@ struct RhythmView: View {
     }
 
     private var own: Rhythm { settings.rhythm }
-    private var hasExercises: Bool { settings.autoRhythm || (own.kind == .against || !own.skills.isEmpty) && (own.on == .tap || !own.keys.isEmpty) }
+    private var hasExercises: Bool { settings.autoRhythm || (own.kind == .against || !own.skills.isEmpty) && (own.on == .tap || !own.keys.isEmpty) && (own.kind == .echo || resting < own.works.count) }
+    /// How many of what is chosen are put away until tomorrow.
+    private var resting: Int { settings.autoRhythm || own.kind == .echo ? 0 : own.works.filter { $0.climb(own.tempo, settings.push) == nil }.count }
 
     var body: some View {
         VStack(spacing: 24) {
@@ -32,6 +34,7 @@ struct RhythmView: View {
                 RhythmBeat()
             }
             .font(.title3)
+            Resting(count: resting, isAll: !hasExercises)
             StartButton(settings: settings, isDisabled: !hasExercises, isCovered: showsProgress || showsSettings) { (byPedal, started) = ($0, true) }
         }
         .onPaper()

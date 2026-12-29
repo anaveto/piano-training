@@ -477,7 +477,7 @@ struct PracticeRows: Rowed {
             } header: {
                 Text("Target for exercises, rhythms and pieces: perfect")
             } footer: {
-                Text("Perfect: every note right, on the beat and even. An exercise begins slowly and gets faster after each perfect time, until the first mistake. Then it goes back to just below that tempo and rests until the next day. So it gets up to its goal tempo over the days. It goes faster than that only when you set the tempo yourself, in the training itself. How large the steps are stands in the settings of “Scales and exercises”.")
+                Text("Perfect: every note right, on the beat and even. An exercise begins slowly and gets faster after each perfect time, until the first mistake. Then you play it some times in free tempo, and it comes back at the tempo that was perfect. Perfect there again, it rests until the next day. So it gets up to its goal tempo over the days. It goes faster than that only when you set the tempo yourself, in the training itself. How large the steps are stands in the settings of “Scales and exercises”.")
             }
             Section {
                 Number("An area has its turn for at least", "The time before the next area may come. “Scales and exercises”, “Rhythm” and “Learn a piece” take the time they need.", usual: first.practiceShort, $settings.practiceShort, 1...settings.practiceBlock) { "\($0) min" }
@@ -545,12 +545,18 @@ struct EarTrainingView: View {
     }
 }
 
-/// Single notes, or one of the other questions.
+/// Single notes, one of the other questions, or sheet music for what has a beat.
 struct HeardView: View {
     let trainer: EarTrainer
     let settings: Settings
 
-    var body: some View { if trainer.isNotes { EarQuestion(trainer: trainer.notes, settings: settings) } else { AskedView(trainer: trainer.short, settings: settings) } }
+    var body: some View {
+        switch trainer.part {
+        case .notes: EarQuestion(trainer: trainer.notes, settings: settings)
+        case .short: AskedView(trainer: trainer.short, settings: settings)
+        case .rows: RowView(reader: trainer.rows, settings: settings)
+        }
+    }
 }
 
 struct EarQuestion: View {
@@ -590,8 +596,7 @@ struct EarQuestion: View {
             return trainer.isNamed ? "New note: \(trainer.course.name("\(trainer.question[0])"))" : trainer.isNew ? "A new note: play what you hear" : count == 1 ? "Play the note"
                 : "Play the \(count) notes: \(trainer.played.count) of \(count)"
         case .shown: return trainer.isNamed ? "New note: \(trainer.course.name("\(trainer.question[0])"))" : " "
-        case .stopped: return " "
-        case .playing: return "Listen"
+        case .stopped, .playing: return " "
         }
     }
 }

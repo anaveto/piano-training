@@ -1,8 +1,7 @@
 import Foundation
 
-/// Leaps that are drawn anew each time, so that they have to be read and the hands find their places by themselves: from a small reach to
-/// four octaves, from one note to whole chords, up and down, from every step of every key, each hand by itself and both together, there
-/// each with leaps of its own.
+/// Leaps between two positions of a hand, back and forth, the same for four bars: from the middle of the keyboard outwards and back, from a small
+/// reach to four octaves, from one note to whole chords. The next passage begins on the next degree of the key. Both hands go in mirror image.
 struct Leap: Codable, Hashable {
     /// What lies at both ends. `find`: nothing before it, the hand comes from off the keys.
     enum Kind: String, Codable, CaseIterable {
@@ -26,7 +25,7 @@ struct Leap: Codable, Hashable {
             }
         }
         /// How many notes are struck at the two ends in turn; nothing for any number.
-        fileprivate var ends: [Int] {
+        var ends: [Int] {
             switch self {
             case .notes: [1, 1]
             case .notePair: [1, 2]
@@ -47,7 +46,7 @@ struct Leap: Codable, Hashable {
         var pace: Double { [.notes: 0.3, .notePair: 0.27, .pairs: 0.25, .noteTriad: 0.24, .triads: 0.22, .noteChord: 0.22, .chords: 0.2, .mixed: 0.2][self] ?? 0.22 }
     }
 
-    /// As far as the hand moves, from its middle to its middle, in half steps.
+    /// As far as the hand moves, from the inner note of one position to that of the other, in half steps.
     static let reaches = [4, 7, 12, 16, 24, 36, 48]
     static func name(_ reach: Int) -> String { [4: "a third", 7: "a fifth", 12: "an octave", 16: "a tenth", 24: "two octaves", 36: "three octaves", 48: "four octaves"][reach] ?? "\(reach) half steps" }
 
@@ -57,7 +56,7 @@ struct Leap: Codable, Hashable {
     var isApart = false
 
     var id: String { "leap.\(kind.rawValue).\(kind.isFind ? 0 : reach).\(isApart ? "a" : "t")" }
-    var name: String { "\(kind.isFind ? "" : "leaps, ")\(kind.name)\(kind.isFind ? " anywhere" : ", up to \(Self.name(reach))")" }
+    var name: String { "\(kind.isFind ? "" : "leaps, ")\(kind.name)\(kind.isFind ? " from off the keys" : ", up to \(Self.name(reach))")" }
 
     init(_ kind: Kind = .notes, _ reach: Int = 12, isApart: Bool = false) { (self.kind, self.reach, self.isApart) = (kind, kind.isFind ? 0 : reach, isApart) }
 
@@ -73,7 +72,7 @@ struct Leap: Codable, Hashable {
         let all: [(Kind, [Int])] = [(.notes, [4, 7, 12]), (.findNote, [0]), (.notes, [16, 24]), (.notePair, [7, 12, 24]), (.findPair, [0]), (.pairs, [7, 12, 24]), (.noteTriad, [7, 12, 24]), (.findTriad, [0]), (.triads, [7, 12, 24]),
                                     (.noteChord, [7, 12, 24]), (.findChord, [0]), (.chords, [12, 24]), (.mixed, [24]),
                                     (.notes, [36]), (.notePair, [36]), (.pairs, [36]), (.noteTriad, [36]), (.triads, [36]), (.noteChord, [36]), (.chords, [36]), (.mixed, [36]), (.notes, [48])]
-        return all.flatMap { kind, reaches in reaches.flatMap { [Leap(kind, $0, isApart: true), Leap(kind, $0)] } }
+        return all.flatMap { kind, reaches in reaches.flatMap { [Leap(kind, $0, isApart: true), Leap(kind, $0)] } }.filter { $0.isApart || $0.fitsBoth }
     }()
     /// Of 10,000 times that a hand goes farther than a step in the music of the app, up to so far: 1,478,000 times in 78,925 extracts, each hand by itself
     /// (tools/count-leaps.py). What is found from off the keys comes after a rest; `mixed` are the ends that have no way of their own.
@@ -91,7 +90,13 @@ struct Leap: Codable, Hashable {
 
     // MARK: What is played
 
-    /// The same number gives the same leaps.
+    /// Whether the keyboard has room for both hands at the same time, each going outwards.
+    var fitsBoth: Bool { reach < 24 || reach == 24 && (kind.ends.max() ?? 3) < 3 }
+    /// How many passages there are in a key: a start on each degree, and of what is found with three reaches.
+    var passages: Int { kind.isFind ? 7 * Self.found.count : 7 }
+    private static let found = [12, 7, 16]
+
+    /// The same number gives the same chances.
     struct Dice: RandomNumberGenerator {
         var state: UInt64
         mutating func next() -> UInt64 {
@@ -103,91 +108,58 @@ struct Leap: Codable, Hashable {
         }
     }
 
-    /// Where the right and the left hand go: as far as the arm reaches without a turn of the body, and beyond two octaves the body goes along.
-    var fields: [ClosedRange<Int>] { reach > 24 ? [48...100, 24...76] : [55...93, 29...67] }
+    /// Position A begins here where the keyboard has room for B: the right hand's lowest key, the left hand's highest one.
+    private static let middles = [60...71, 49...60]
+    /// What the hand takes, in steps of the scale from its inner note outwards: a third, a triad, a triad with the octave. The left hand has the same chord under its root.
+    private static let shapes: [[Int: [Int]]] = [[1: [0], 2: [0, 2], 3: [0, 2, 4], 4: [0, 2, 4, 7]], [1: [0], 2: [0, -2], 3: [0, -3, -5], 4: [0, -3, -5, -7]]]
 
-    /// What the hand can take, in steps of the scale from its lowest note: thirds to octaves, triads in each position, chords of four notes.
-    private static let shapes: [Int: [[Int]]] = [1: [[0]], 2: (2...7).map { [0, $0] }, 3: [[0, 2, 4], [0, 2, 5], [0, 3, 5]], 4: [[0, 2, 4, 7], [0, 2, 5, 7], [0, 3, 5, 7], [0, 2, 4, 6]]]
+    /// The positions of a hand in the order in which they come again and again, for a hand that begins at this note of the scale.
+    private func positions(_ staff: Int, from index: Int, _ scale: [Drill.Tone], reach: Int) -> [[Drill.Tone]]? {
+        let way = staff == 0 ? 1 : -1, shapes = Self.shapes[staff]
+        func take(_ index: Int, _ size: Int) -> [Drill.Tone]? {
+            let all = shapes[size]!.map { index + $0 }.sorted()
+            guard all.allSatisfy(scale.indices.contains) else { return nil }
+            let tones = all.map { scale[$0] }
+            return tones.allSatisfy { (21...108).contains($0.key) } ? tones : nil
+        }
+        if kind == .mixed {
+            // Bass note, chord, the fifth of the chord above that bass note, chord; the right hand the same upwards, with the fifth below. Within less than an octave two notes of the scale.
+            let near = (1...7).last { scale.indices.contains(index + way * $0) && abs(scale[index + way * $0].key - scale[index].key) <= reach } ?? 1
+            let far = reach < 12 ? near : 7 * (reach / 12), back = reach < 12 ? min(2, near - 1) : staff == 0 ? 3 : 4
+            guard back > 0, let chord = take(index, 3), let first = take(index + way * far, 1), let second = take(index + way * (far - back), 1) else { return nil }
+            return [first, chord, second, chord]
+        }
+        let goal = scale[index].key + way * reach
+        guard let there = scale.indices.filter({ $0 != index }).min(by: { (abs(scale[$0].key - goal), abs($0 - index)) < (abs(scale[$1].key - goal), abs($1 - index)) }), abs(scale[there].key - goal) < 2,
+              let first = take(index, kind.ends[0]), let second = take(there, kind.ends.last!) else { return nil }
+        return [first, second]
+    }
 
-    /// What the right and the left hand strike at each beat or part of it; nothing where they rest. `scale`: the notes of the key from the lowest up.
-    /// `hands`: 0 right, 1 left, 2 both.
-    func lines(_ scale: [Drill.Tone], hands: Int, figure: Int, seed: Int) -> [[[Drill.Tone]]] {
-        var dice = Dice(state: UInt64(bitPattern: Int64(seed)))
-        // Two bars; one after the other each hand has one of them.
-        let count = kind.isFind ? 4 : isApart && hands == 2 ? 4 * figure : 8 * figure
-        func all(_ shapes: [[Int]], in field: ClosedRange<Int>) -> [[Drill.Tone]] {
-            let lows = scale.indices.filter { field.contains(scale[$0].key) }
-            return lows.flatMap { low -> [[Drill.Tone]] in
-                shapes.filter { low + $0.last! < scale.count }.map { shape in shape.map { scale[low + $0] } }.filter { field.contains($0.last!.key) }
-            }
+    /// What the right and the left hand strike at each beat or part of it; nothing where they rest. `scale`: the notes of the key from the lowest up, the first one
+    /// the tonic. `hands`: 0 right, 1 left, 2 both. `number`: the passage, 0 from the tonic, 1 from the degree above it and so on.
+    func lines(_ scale: [Drill.Tone], hands: Int, figure: Int, number: Int) -> [[[Drill.Tone]]] {
+        let place = (number % passages + passages) % passages, reach = kind.isFind ? Self.found[place / 7] : reach
+        let inTurn = hands == 2 && (isApart || !fitsBoth)
+        func far(_ index: Int, _ middle: ClosedRange<Int>) -> Int { max(0, middle.lowerBound - scale[index].key, scale[index].key - middle.upperBound) }
+        func nearest(_ staff: Int, _ middle: ClosedRange<Int>) -> (index: Int, positions: [[Drill.Tone]])? {
+            stride(from: place % 7, to: scale.count, by: 7).compactMap { index in positions(staff, from: index, scale, reach: reach).map { (index, $0) } }.min { far($0.0, middle) < far($1.0, middle) }
         }
-        let places = fields.map { field in Self.shapes.mapValues { all($0, in: field) } }
-        func middle(_ tones: [Drill.Tone]) -> Double { Double(tones[0].key + tones.last!.key) / 2 }
-        /// Beyond the smaller reach before it; of the smallest one a third, not a step.
-        let before = Double(Self.reaches.last { $0 < reach } ?? 2)
-
-        func size(_ staff: Int, _ index: Int) -> Int {
-            let ends = kind.ends
-            // One hand goes from one note to two while the other one goes from two to one.
-            return ends.isEmpty ? Int.random(in: 1...4, using: &dice) : ends[(index + staff) % ends.count]
+        /// Both at the same time: the left hand an octave under the right one.
+        func both() -> [[[Drill.Tone]]]? {
+            stride(from: place % 7 + 7, to: scale.count, by: 7).compactMap { index -> (Int, [[[Drill.Tone]]])? in
+                guard let right = positions(0, from: index, scale, reach: reach), let left = positions(1, from: index - 7, scale, reach: reach) else { return nil }
+                return (far(index, Self.middles[0]), [right, left])
+            }.min { $0.0 < $1.0 }?.1
         }
-        func next(_ staff: Int, _ index: Int, from last: [Drill.Tone]?, up: Bool?, beside other: [Drill.Tone]?) -> [Drill.Tone]? {
-            let all = places[staff][size(staff, index)]!.filter { tones in
-                // The hands do not cross.
-                other.map { staff == 0 ? tones[0].key > $0.last!.key : tones.last!.key < $0[0].key } ?? true
-            }
-            guard let last else { return all.randomElement(using: &dice) }
-            func fits(_ tones: [Drill.Tone], _ low: Double) -> Bool {
-                let way = middle(tones) - middle(last)
-                return abs(way) >= max(1, low) && (kind.isFind || abs(way) <= Double(reach)) && tones != last && up.map { $0 == (way > 0) } != false
-            }
-            // Mostly as far as it goes, some smaller ones among them.
-            let far = all.filter { fits($0, kind.isFind ? 5 : before + 0.5) }, any = all.filter { fits($0, 1) }
-            return (Int.random(in: 0..<4, using: &dice) > 0 && !far.isEmpty ? far : any).randomElement(using: &dice)
+        let own = hands == 2 && !inTurn ? both() ?? [[], []] : (0...1).map { hands == 1 - $0 ? [] : nearest($0, Self.middles[$0])?.positions ?? [] }
+        // Four bars; in turn each hand has two of them.
+        let count = (kind.isFind ? 8 : 16 * figure) / (inTurn ? 2 : 1), lines = own.map { positions -> [[Drill.Tone]] in
+            guard !positions.isEmpty else { return [] }
+            // The hand goes off the keys after each place.
+            return (0..<count).flatMap { index in [positions[index % positions.count]] + (kind.isFind ? [[]] : []) }
         }
-        /// The way: a hand does not go more than twice in one direction.
-        func turned(_ ways: [Bool]) -> Bool { ways.count > 1 && ways.suffix(2).allSatisfy { $0 == ways.last } ? !ways.last! : Bool.random(using: &dice) }
-
-        func alone(_ staff: Int) -> [[Drill.Tone]] {
-            var out: [[Drill.Tone]] = [], ways: [Bool] = []
-            for index in 0..<count {
-                let way = turned(ways), own = next(staff, index, from: out.last, up: way, beside: nil) ?? next(staff, index, from: out.last, up: !way, beside: nil) ?? out.last ?? []
-                if let last = out.last { ways.append(middle(own) > middle(last)) }
-                out.append(own)
-            }
-            return out
-        }
-        func both() -> [[[Drill.Tone]]] {
-            var out: [[[Drill.Tone]]] = [[], []], ways: [[Bool]] = [[], []]
-            for index in 0..<count {
-                // Both the same way, against each other, or each as it comes.
-                let relation = Int.random(in: 0..<3, using: &dice), right = turned(ways[0]), left = relation == 0 ? right : relation == 1 ? !right : turned(ways[1])
-                var found: [[Drill.Tone]]?
-                for (up, down) in [(right, left), (!right, !left), (right, !left), (!right, left)] where found == nil {
-                    for _ in 0..<6 where found == nil {
-                        guard let low = next(1, index, from: out[1].last, up: down, beside: nil), let high = next(0, index, from: out[0].last, up: up, beside: low) else { continue }
-                        found = [high, low]
-                    }
-                }
-                guard let found else { return out }
-                for staff in 0...1 {
-                    if let last = out[staff].last { ways[staff].append(middle(found[staff]) > middle(last)) }
-                    out[staff].append(found[staff])
-                }
-            }
-            return out
-        }
-
-        /// The hand goes off the keys after each place.
-        func spread(_ line: [[Drill.Tone]]) -> [[Drill.Tone]] { kind.isFind ? line.flatMap { [$0, []] } : line }
-        if hands < 2 { return hands == 0 ? [spread(alone(0)), []] : [[], spread(alone(1))] }
-        guard isApart else {
-            for _ in 0..<50 { let own = both(); if own[0].count == count { return own.map(spread) } }
-            return [spread(alone(0)), []]
-        }
-        let right = alone(0), left = alone(1)
-        if kind.isFind { return [right.prefix(2).flatMap { [$0, [], [], []] }, left.prefix(2).flatMap { [[], [], $0, []] }] }
-        let rest = Array(repeating: [Drill.Tone](), count: count)
-        return [right + rest, rest + left]
+        guard inTurn else { return lines }
+        let rest = Array(repeating: [Drill.Tone](), count: lines[0].count)
+        return [lines[0] + rest, rest + lines[1]]
     }
 }

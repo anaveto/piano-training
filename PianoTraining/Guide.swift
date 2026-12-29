@@ -22,14 +22,13 @@ struct Guide: Equatable {
     private static let doubled = " In a chord a note may be doubled in another octave."
     private static let steady = "The tempo stays as you set it."
     /// Of Technique: how many of the keys come on a day.
-    private static func keys(_ settings: Settings) -> String { settings.technique.keysADay < 15 ? " You play an exercise in \(settings.technique.keysADay) keys a day; the other keys have their turn on the next days." : "" }
-    private static let climb = "It begins slowly. Play it perfectly and it gets a little faster, until the first mistake. Then you play it just below that tempo until it is perfect a couple of times, and it rests until tomorrow. A little every day: over days and weeks the tempo grows by itself, until you play it at full speed with ease."
+    private static let climb = "You work on it until it is done for the day. Perfect, it gets a little faster. After a mistake you play it without a beat some times, so that your hands learn it right, and then slower. When it was perfect again a couple of times, or had its time, it rests until tomorrow. A little every day: over days and weeks the tempo grows by itself."
 
     /// How an exercise begins that was never played.
     private static func new(_ subject: Subject, _ settings: Settings) -> String {
-        let practice = settings[practice: subject], tries = settings.push.tries
-        return (practice == .off ? "It" : "It starts with a practice round, \(practice == .free ? "in free tempo" : "with the metronome"), which is not graded. Then it") + " begins at \(settings.push.firstTempo) quarter notes a minute"
-            + (tries > 1 ? ". It gets slower only if \(tries) tries go wrong there." : ".") + " The gear on this page changes that."
+        let practice = settings[practice: subject]
+        return (practice == .off ? "It" : "It starts with a practice round, \(practice == .free ? "in free tempo" : "with the metronome"), which is not graded. Then it") + " begins at \(settings.push.firstTempo) beats a minute"
+            + ". The gear on this page changes that."
     }
 
     /// What the exercise at hand asks for beyond its item.
@@ -125,12 +124,12 @@ struct Guide: Equatable {
             let page: String? = settings.autoTechnique || settings.technique.page == .notes ? nil
                 : "The exercise named above the staves. Its notes are hidden and appear bar by bar once you have played them" + (settings.technique.page == .nothing ? "; the next key comes by itself, in the chosen order." : ".")
             return Guide("\(Subject.technique.title): \(drill.family.rawValue)", facts.waits ? "No beat: the music waits until each note is right\(loudness)." : "Play it perfectly: every note right, even, on the beat\(loudness).", [
-                "What to play": page ?? (drill.form == .reach ? drill.leap.kind.isFind ? "Each written note or chord, with your hands off the keys before it." : "The written notes. They change each time." : drill.form.hasFingers ? "The written notes, with the written fingering." : "The written notes."),
+                "What to play": page ?? (drill.form == .reach ? drill.leap.kind.isFind ? "Each written note or chord, with your hands off the keys before it." : "The written notes: from one position to another and back, the same two for four bars." : drill.form.hasFingers ? "The written notes, with the written fingering." : "The written notes."),
                 "Where to look": drill.form == .reach ? "At the notes, not at your hands. Feel for the groups of two and three black keys; the corner of your eye sees the rest. Move to the next place at once and be there before the beat." : nil,
                 "How loud": facts.loudness == nil ? nil : "As the signs between the staves say: pp very soft, p soft, mp and mf in between, f loud, ff very loud. crescendo: gradually louder. diminuendo: gradually softer.",
                 "\(drill.form.rawValue)": drill.help,
                 "What counts": facts.waits ? "Right notes. " + colours : "Right notes, played evenly: each is compared with its neighbours, in time and in loudness, the way you hear it. " + (drill.form == .reach ? "How long you hold a note does not count: your hand needs the time. " : "") + colours,
-                "How it goes on": facts.waits ? nil : facts.pushes ? climb + Self.keys(settings) + " Keys that fail come alone until they are past that tempo." : steady,
+                "How it goes on": facts.waits ? nil : facts.pushes ? climb + " One key is worked at a time, then the next one." : steady,
                 "How fast": "The goal is even sixteenth notes, four to a beat, at \(settings.technique.most / 4) beats a minute; less for chords, octaves and leaps. It gets faster than that only if you set the tempo yourself."])
         case .passages:
             if facts.isPiece {
@@ -154,7 +153,7 @@ struct Guide: Equatable {
                 "What helps": "While it counts, look at signature, metre and the hardest bar. Keep your eyes ahead of your hands."])
         case .notes where Quiz.kind(item) == nil:
             return Guide(Subject.notes.title, "Listen, then play the same notes.", [
-                "What to do": "Listen, find the note on the piano, and play it in the same octave. Only your first answer counts, for the score at the top and for how soon the note comes again. The speaker button plays the question again.",
+                "What to do": "Listen. When the sign at the top says “Play”, find the note on the piano and play it in the same octave. Only your first answer counts, for the score at the top and for how soon the note comes again. The speaker button plays the question again.",
                 "What helps": "Sing the note before you play it. New notes come one by one, among the ones you know.",
                 "From easy to hard": "One note at a time, then more octaves, then two or more notes in a row."])
         case .chords:
@@ -166,8 +165,11 @@ struct Guide: Equatable {
             guard let kind = Quiz.kind(item) else { return nil }
             let isExact = (subject == .theory ? settings.theory : subject == .notes ? settings.heard : settings.byEar).exact
             var own = Guide(kind.title, kind.task, [
-                "What to do": kind.help,
-                "What counts": kind == .side ? "Only the direction: any key above or below the first note, or the same key." : "The right notes" + ([.staff, .far, .clef].contains(kind) ? ", in the written octave." : isExact ? ", in the right octave." : ", in any octave." + (kind.hasChords ? Self.doubled : "")) + (subject != .theory ? " The first try counts. The speaker button plays the question again." : "")])
+                "What to do": kind.help + (subject == .theory ? "" : " The sign at the top says when to listen and when to play."),
+                "What counts": kind.hasBeat && subject != .byEar ? "Notes, lengths, tempo and rests, as strictly as in Sight reading, \(isExact ? "in the right octave" : [.bass, .progression].contains(kind) ? "each in any octave" : "in any octave that you stay in")." + (kind == .progression && !isExact ? Self.doubled : "") + " The first try counts."
+                    : kind == .melody ? "Notes, lengths, tempo and rests, as strictly as in Sight reading, \(isExact ? "in the right octave" : "in any octave that you stay in"). Of the easiest phrases only the notes count, until one was right. The first try counts."
+                    : kind == .side ? "Only the direction: any key above or below the first note, or the same key."
+                    : "The right notes" + ([.staff, .far, .clef].contains(kind) ? ", in the written octave." : isExact ? ", in the right octave." : ", in any octave." + (kind.hasChords ? Self.doubled : "")) + (subject != .theory ? " The first try counts. The speaker button plays the question again." : "")])
             // What the very item means, unless that would be the answer.
             if facts.isOpen || !Quiz.isAnswer(item), let text = Quiz.explained(item, besides: facts.isOpen ? nil : facts.asked) { own.rows.insert(Row(head: Quiz.name(item) ?? kind.title, text: text), at: 0) }
             return own
@@ -176,10 +178,10 @@ struct Guide: Equatable {
             let own = settings.solo, fours = way == .fours
             return Guide("Improvisation: \(way.name.lowercased())", way.task, [
                 "What it is": "Making up a line while the chords go by. You learn it like a language: first copy, then speak.",
-                "1. Listen": fours || !own.listens ? nil : "The app plays a short line over the chords, once round, and counts you in.",
+                "1. Listen": fours || !own.listens ? nil : "The app plays a short line over the chords, once round. Then it counts one bar: “Your turn in 4, 3, 2, 1” at the top of the page.",
                 "2. Copy": fours || own.matches == 0 ? nil : "Play the same line" + (own.along ? " together with the app" : "") + ". It is on the staff, and its keys light up on the keyboard as they sound. Any octave will do.",
                 "3. Your own": fours || own.frees == 0 ? nil : "The chords go on, and the line is yours. Keep going: a simple line without a gap is better than a clever one with holes. Repeat a bit of the line you copied, change its rhythm, turn it round.",
-                "Trading fours": fours ? "The app plays four bars, then you answer with four, and so on." : nil,
+                "Trading fours": fours ? "The app plays four bars, and the sign at the top counts down over the last of them. Then you answer with four, and so on." : nil,
                 "Chord symbols": symbols + further,
                 "Which notes": way.details.prefix(1).uppercased() + way.details.dropFirst() + "." + (facts.shown == .notes ? " They are marked in blue on the keyboard on the page; the dark ones belong to the current chord." : "") + " Orange is what the app plays, green a key you play that fits, red one that does not.",
                 "What counts": fours ? "How many notes fit." : "How much of the line was right; whether your own went on without a gap; and how many of its notes fit. There are no marks for taste.",
@@ -333,7 +335,7 @@ extension Quiz.Kind {
         case .mode: "The first note is given. Listen for the half steps: in a major scale between 3 and 4 and between 7 and 8. A low third makes it minor, a high fourth or a low second gives a mode its colour."
         case .degree: "The chords tell you which note is home. Hear how far the last note is from it: 1 is home, 5 the fifth note of the scale."
         case .chord: "The lowest note is on the staff. Find the chord above it: is it major, minor, or a seventh chord?"
-        case .melody: "The first note is on the staff. Keep the whole phrase in your ear, then play it; the rhythm does not count."
+        case .melody: "The first note is on the staff. Listen to the whole phrase, wait for the count-off, then play it in the same beat, with its lengths and rests."
         case .bass, .progression: "The first chord is on the staff. Listen to the lowest notes first: they carry the progression."
         case .signature: "The last sharp is the note below the tonic of a major key; the last flat but one is the tonic itself, and a single flat is F major. No signs at all: C major. The minor key with the same signs is three half steps lower: A minor for C major. Sharps come as F C G D A E B, flats the other way round."
         case .above: "Count the letters first, including the written one: a sixth from D is B. Then add a sharp or flat if the half steps need it."
@@ -386,7 +388,7 @@ extension Guide {
             return Guide(Subject.technique.title, "Exercises for the hands, through all keys, perfect before they get faster.", [
                 "What it is good for": "Even and controlled playing: scales, arpeggios, chords, octaves, leaps without looking, trills, loudness, voices and pedal.",
                 "From your music": "A few bars of a page in a photo, of a piece, or written by hand become an exercise of their own: first each hand, then both, then every key. No piece is added.",
-                "How it goes": climb + Self.keys(settings) + " Keys that fail come alone on the next days, until they are past that tempo.",
+                "How it goes": climb + " One key is worked at a time, then the next one.",
                 "How fast": "The goal is even sixteenth notes at \(settings.technique.most / 4) beats a minute; slower for chords, octaves and leaps.",
                 "The first time": new(.technique, settings),
                 "By hand": own])

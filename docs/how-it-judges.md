@@ -63,10 +63,12 @@ Each stroke is judged by its exact moment and against those around it. The app s
 
 "Get faster when perfect" finds the fastest tempo at which an exercise is clean, and moves it.
 
-1. It begins slowly and takes the exercise through all chosen keys at one tempo, faster each time all of them are clean, until the first mistakes. That is the limit of the day.
-2. Only the keys that had a mistake are then played alone, from slower back up to the tempo before the limit. Then the exercise is put away until the next day.
-3. On the next days it is only these keys, until each is clean at the limit. Then all keys come back, to find the next one.
-4. Each day begins at 60% of the limit of the day before. If the first tempo is too fast already, it falls step by step until it is perfect, and stays there for four more.
+1. One exercise in one key is worked until it is done for the day, always with the same notes. A new one is read once in free tempo and then comes at 60 beats a minute. Clean, it gets faster, by 8% and at least 5 beats.
+2. After a mistake come four rounds in free tempo. Then a new exercise comes at 40, and after another mistake at 20. One that was clean before goes back to the tempo before the mistake; clean there twice, it rests until the next day.
+3. After three failed rounds in a row, or the first one after ten minutes, come four last rounds in free tempo. Then it rests until the next day.
+
+What is chosen by hand with a set tempo goes the same way, up to that tempo: clean there it is learned, and the next exercise or the next bars follow. The first tempo is 60, or the set one where that is slower. A rhythm on notes, or a progression with numerals alone or in another pattern, is an exercise of its own with its own notes.
+4. Each further day begins at 60% of the last limit. The next key has its turn when the one before rests, the slowest ones first.
 
 A mistake at a tempo that was clean on the day before ends the climb of the day, but it counts as a slip: the next day begins as if it had not happened. Six slips in a row in one key count as too fast.
 
@@ -74,7 +76,9 @@ The app keeps the fastest clean tempo.
 
 ## Questions
 
-In Notes and chords by ear, Playing by ear, Chord notation and Keys, intervals, analysis an answer is right or not. A single note by ear has to be found in its own octave. In the other questions by ear and in Keys, intervals, analysis any octave is right, unless the setting asks for the right one; a note that is read from the staff has to be played where it is written. In Chord notation a chord can be played with one hand or with both, in any position, unless the symbol names the lowest note. The app shows which kinds go wrong most often.
+In Notes and chords by ear, Chord notation and Keys, intervals, analysis an answer is right or not. A single note by ear has to be found in its own octave. In the other questions by ear and in Keys, intervals, analysis any octave is right, unless the setting asks for the right one; a note that is read from the staff has to be played where it is written. In Chord notation a chord can be played with one hand or with both, in any position, unless the symbol names the lowest note. The app shows which kinds go wrong most often.
+
+Playing by ear, and the rows of notes, scales, bass lines, two voices and progressions of Notes and chords by ear, are judged by the rules and settings of Sight reading. A phrase is right with as many points as Sight reading asks for and no key wrong or missed. Of the easiest phrases only the notes count, until one phrase was right.
 
 ## What is not judged
 

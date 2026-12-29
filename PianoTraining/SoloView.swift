@@ -134,7 +134,7 @@ struct SoloStage: View {
 
     /// The beat of the progression, also while the app plays it before the first bar.
     private func place(_ exercise: SoloExercise) -> Double {
-        trainer.beat >= 0 ? trainer.beat : exercise.round > 0 && exercise.lead > 4 ? max(0, trainer.beat + exercise.lead) : 0
+        trainer.beat >= 0 ? trainer.beat : exercise.stage(at: trainer.beat) == .listen ? max(0, trainer.beat + exercise.lead) : 0
     }
 
     private func line(_ exercise: SoloExercise) -> String {
@@ -142,15 +142,13 @@ struct SoloStage: View {
         case .stopped, .ready: return " "
         case .said: return trainer.report ?? " "
         case .playing:
-            // Counted down in the last bar before.
-            let left = Int((-trainer.beat).rounded(.up)), count = trainer.beat < 0 && left <= 4 ? "\(left)" : nil
+            // What the sign of the turn says does not stand here again.
             switch exercise.stage(at: trainer.beat) {
-            case .count: return count ?? " "
-            case .listen: return "Listen" + (count.map { " · \($0)" } ?? "")
+            case .count: return trainer.takesTurns ? " " : "\(Int((-trainer.beat).rounded(.up)))"
+            case .listen, .app: return " "
             case .copy: return "Copy the line" + (settings.solo.along ? ", the app plays along" : "")
             case .own where exercise.round > 0: return "Your own line now: keep going"
-            case .own: return exercise.way == .fours ? "You play" : trainer.report ?? " "
-            case .app: return "The app plays"
+            case .own: return exercise.way == .fours ? " " : trainer.report ?? " "
             }
         }
     }

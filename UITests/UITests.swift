@@ -872,17 +872,36 @@ final class UITests: XCTestCase {
         shot("choose items")
         app.buttons["Done"].tap()
 
+        // A melody runs as Sight reading does: heard, counted off, played in the same beat.
+        begin(#""kinds":["melody"],"chosen":["melody:6"],"tempo":120"#, ["perfect"])
+        app.buttons["Start"].tap()
+        see("Listen", 40)
+        said("(?s)Melody in .*")
+        shot("melody heard")
+        said("Your turn in [1-9]")
+        shot("melody counted")
+        see("Play", 15)
+        shot("melody played")
+
         for (name, own, title, answer) in [
             ("progression", #""kinds":["progression"],"chosen":["progression:I-V-vi-IV"]"#, "Progression in .*", "Four chords: .* – .* – .*m – .*"),
             ("bass", #""kinds":["bass"],"chosen":["bass:ii7-V7-Imaj7*2"]"#, "Bass line in .*", ".*m7 – .*7 – .*maj7"),
-            ("melody", #""kinds":["melody"],"chosen":["melody:6"],"tempo":120"#, "Melody in .*", "“.*”"),
             ("degree", #""kinds":["degree"],"chosen":["degree:major4","degree:minor3"]"#, "Note in .*", ".*3 in .*: .*"),
             ("interval", #""kinds":["interval"],"chosen":["interval:t9","interval:d3"]"#, "Interval", "M(ajor|inor) (sixth together|third down): .* – .*")] {
             begin(own, ["perfect"])
-            said(title)
-            said("Play .*")
-            shot("\(name) asked")
-            said(answer)
+            // What has a beat is heard, counted off and played in the same beat.
+            if ["progression", "bass", "mode", "voices"].contains(where: own.contains) {
+                see("Listen", 40)
+                shot("\(name) asked")
+                said("Your turn in [1-9]")
+                see("Play", 15)
+                said("\(answer) · .*% right.*")
+            } else {
+                said(title)
+                said("Play .*")
+                shot("\(name) asked")
+                said(answer)
+            }
             shot("\(name) right")
             XCTAssertEqual(score().last, 100, name)
         }
@@ -1054,6 +1073,7 @@ final class UITests: XCTestCase {
         sleep(9)
         shot("tones")
         // First the app plays alone, then the line is copied, then comes one's own.
+        see("Your turn in 4", 30)
         see("Copy the line, the app plays along", 15)
         sleep(1)
         shot("copy")
@@ -1081,10 +1101,11 @@ final class UITests: XCTestCase {
 
         begin("fours", "ii7-V7-Imaj7*2", ["exact"])
         step("pedal")
-        see("The app plays", 5)
+        see("Listen", 5)
         sleep(1)
         shot("the app plays")
-        see("You play", 10)
+        see("Your turn in 4", 15)
+        see("Play", 10)
         sleep(1)
         shot("you play")
         said(".*: 100 ?% right · .* notes fit")
@@ -1772,21 +1793,22 @@ final class UITests: XCTestCase {
         XCTAssertTrue(isSeen(), part, line: line)
     }
 
-    /// Sixteenths at 140, pushed: uneven ones are named and marked, and are the limit of the day; before it two even ones, and the exercise is put away
-    /// until tomorrow. The next day it comes again, slowly.
+    /// Sixteenths at 140, pushed: uneven ones are named and marked; four rounds in free tempo follow, then two thirds of the tempo. After the next limit two even ones, and the
+    /// exercise is put away until tomorrow. The next day it comes again, slowly.
     func testEvenness() {
         push("{}", how: "uneven")
         step("pedal")
-        let first = pushed("not clean at 140, too fast to begin with: now 130")
+        let first = pushed("not clean at 140: 4 in free tempo, then 93", 90)
         shot("uneven")
         for part in ["2nd of 4 late", "3rd of 4 early"] { XCTAssertTrue(first.contains(part), first) }
         step("even")
-        // The one that has begun is still uneven.
-        pushed("not clean at 130, now 120")
-        pushed("clean at 120, 4 more")
-        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS '120 quarter notes a minute · below the limit of 130'")).firstMatch.exists)
+        pushed("clean at 93, now 100", 120)
+        step("uneven")
+        pushed("in free tempo, then ", 90)
+        step("even")
+        pushed(", 1 more", 120)
         shot("even")
-        pushed("clean at 120, below the limit of 130: rests until tomorrow")
+        pushed("rests until tomorrow", 60)
         shot("away")
         app.navigationBars.buttons.firstMatch.tap()
         XCTAssertTrue(app.staticTexts["Everything rests until tomorrow."].waitForExistence(timeout: 5))
@@ -1803,7 +1825,7 @@ final class UITests: XCTestCase {
         pushed("clean at 101, now 111")
         pushed("clean at 111, now 133")
         step("uneven")
-        pushed("is the limit today, back to")
+        pushed("in free tempo, then ", 90)
         // The rest of it comes when the music rests.
         step("pedal")
         let more = app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'too loud'")).firstMatch
@@ -1812,23 +1834,20 @@ final class UITests: XCTestCase {
         shot("climbed")
     }
 
-    /// Two keys at one tempo; the one that fails at the wall comes alone, and is all that comes the next day.
+    /// Two keys, one after the other: the first one to its limit, four rounds in free tempo, back to what was clean, and only then the second one.
     func testWall() {
         push("{}", keys: "8,9", tempo: 100, how: "even")
         step("pedal")
-        pushed("clean at 100")
-        pushed("clean in both keys at 100, now 108")
+        pushed("clean at 100, now 108", 90)
         step("uneven")
-        let wall = pushed("alone now, from")
-        XCTAssertTrue(wall.contains("108 is the limit today") || wall.contains("117 is the limit today"), wall)
+        pushed("not clean at 1", 60)
         shot("wall")
         step("even")
-        pushed("rests until tomorrow, then ", 90)
+        pushed(", 1 more", 120)
+        pushed("rests until tomorrow", 60)
         shot("away")
-        app.navigationBars.buttons.firstMatch.tap()
-        XCTAssertTrue(app.staticTexts["Everything rests until tomorrow."].waitForExistence(timeout: 5))
-        scroll(row: "only these keys until past this tempo")
-        shot("walls")
+        pushed("clean at 100, now 108", 90)
+        shot("second key")
     }
 
     /// Dynamics: in Technique one that is chosen, played as asked and then all the same; another one each time; and signs in Sight reading.
@@ -1988,7 +2007,7 @@ final class UITests: XCTestCase {
         go("4 against 3", "4 against 3", "4 against 3")
         app.swipeDown(velocity: 3000)
         app.segmentedControls.buttons["Echo"].tap()
-        go("echo", "Listen", "")
+        go("echo", "Echo", "")
         app.swipeDown(velocity: 3000)
         app.segmentedControls.buttons["Read"].tap()
         XCTAssertTrue(app.switches["Quarters and halves"].waitForExistence(timeout: 5))
@@ -4927,9 +4946,9 @@ final class UITests: XCTestCase {
             sleep(12)
         }
         print("SEEN \(seen)")
-        // One exercise through its keys, at one tempo.
+        // One exercise in one key, faster while it is clean.
         XCTAssertTrue(seen.first?.hasPrefix("C major, five fingers in one place\n") ?? false, "\(seen)")
-        XCTAssertGreaterThan(Set(seen.map { $0.components(separatedBy: "\n")[0] }).count, 4)
+        XCTAssertEqual(Set(seen.map { $0.components(separatedBy: "\n")[0] }).count, 1)
         XCTAssertGreaterThan(accuracy(), 97)
     }
 
@@ -4947,7 +4966,7 @@ final class UITests: XCTestCase {
             app.buttons["Start"].tap()
             see(sign)
             shot("\(training), practice round")
-            see("Practice round: not graded", wait)
+            see(training == "Progressions" ? "Practice round: not graded" : "Free tempo: ", wait)
             shot("\(training), graded")
             XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label MATCHES '(.*: )?100 ?% right.*' OR label CONTAINS 'clean at '")).firstMatch.waitForExistence(timeout: wait), training)
             shot("\(training), after it")
@@ -4964,10 +4983,10 @@ final class UITests: XCTestCase {
         let round = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Practice round before a new exercise'")).firstMatch
         find(round)
         XCTAssertTrue(round.exists)
-        XCTAssertTrue(app.buttons["With the metronome"].isSelected)
+        XCTAssertTrue(app.buttons["In free tempo"].isSelected)
         app.buttons["Off"].tap()
         lead(to: "Tempo and practice round")
-        for name in ["First tempo", "Tries at the first tempo"] { XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", name)).firstMatch.waitForExistence(timeout: 5), name) }
+        for name in ["First tempo", "Rounds in free tempo after a mistake"] { XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", name)).firstMatch.waitForExistence(timeout: 5), name) }
         shot("settings")
         stepper("60 quarter notes a minute").buttons.element(boundBy: 1).tap()
         app.buttons["Done"].tap()

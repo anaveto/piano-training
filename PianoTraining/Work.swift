@@ -1,5 +1,8 @@
 import SwiftUI
 
+/// Whose turn it is where the app plays what is to be answered: it plays, or counts itself in; so many beats are left before the user's part; the user plays.
+enum Turn: Equatable { case listen, soon(Int), play }
+
 /// What does the work of a training: it asks or lays out, hears and judges. The page around it, `WorkPage`, is the same for all.
 @MainActor protocol Engine: AnyObject {
     var course: Course { get }
@@ -11,6 +14,12 @@ import SwiftUI
     var usesRightPedal: Bool { get }
     /// The metronome ticks there.
     var hasBeat: Bool { get }
+    /// Nothing in a pause, and where the app plays nothing to be answered.
+    var turn: Turn? { get }
+    /// The sign for it has its place on the page.
+    var takesTurns: Bool { get }
+    /// The keys that came down before the user's turn and had no effect.
+    var strays: Int { get }
     func guide(_ settings: Settings) -> Guide?
     /// A pause: what stands open comes again when it goes on.
     func hold()
@@ -25,6 +34,9 @@ extension Engine {
     var isAtEnd: Bool { false }
     var usesRightPedal: Bool { false }
     var hasBeat: Bool { true }
+    var turn: Turn? { nil }
+    var takesTurns: Bool { turn != nil }
+    var strays: Int { 0 }
     func hold() { stop() }
     func sustain(_ down: Bool, _ time: Double) {}
 }
@@ -47,6 +59,7 @@ extension Asking {
 }
 
 extension Trainer: Asking {
+    var takesTurns: Bool { true }
     func guide(_ settings: Settings) -> Guide? { .of(.notes, "", settings, .init(isCheckUp: settings.autoNotes && course.isPlacing)) }
 }
 
@@ -54,7 +67,9 @@ extension ChordTrainer: Asking {
     func guide(_ settings: Settings) -> Guide? { .of(.chords, "", settings, .init(isCheckUp: settings.autoChords && course.isPlacing)) }
 }
 
-extension Asker: Asking {}
+extension Asker: Asking {
+    var takesTurns: Bool { course.subject != .theory || turn != nil }
+}
 
 extension Soloist: Engine {
     var usesRightPedal: Bool { true }
@@ -106,6 +121,8 @@ struct WorkPage: ViewModifier {
     @State private var isReady = false
     @State private var began = false
     @State private var running = false
+    /// The sign of the turn came up: from then on it keeps its place.
+    @State private var hasTurns = false
     /// Seconds of this training today, before the page opened.
     @State private var before: Double?
 
@@ -124,6 +141,8 @@ struct WorkPage: ViewModifier {
 
     func body(content: Content) -> some View {
         content
+            .safeAreaInset(edge: .top, spacing: 0) { if hasTurns || engine.takesTurns { TurnPlace(engine: engine) } }
+            .onChange(of: engine.takesTurns, initial: true) { if engine.takesTurns { hasTurns = true } }
             .environment(\.sign, !isOn && canStart ? PedalSign(settings: settings, sparesRight: engine.usesRightPedal) : nil)
             .overlay {
                 if midi.connected == nil { Text("Keyboard disconnected").font(.title).padding(24).background(.regularMaterial, in: .capsule) }
@@ -206,6 +225,13 @@ struct WorkPage: ViewModifier {
 
     private func practised() { if let practice { practice.practise() } else { statistics.practise(home) } }
     private func rest() { if let practice { practice.rest() } else { statistics.rest() } }
+}
+
+/// Apart from the page, which need not be made anew with each beat.
+private struct TurnPlace: View {
+    let engine: any Engine
+
+    var body: some View { TurnSign(turn: engine.turn, strays: engine.strays).background(Color.paper) }
 }
 
 extension View {

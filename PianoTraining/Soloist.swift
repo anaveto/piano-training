@@ -18,6 +18,7 @@ final class Soloist {
     private(set) var pressed: [Int: Bool] = [:]
     private(set) var sounding: Set<Int> = []
     private(set) var report: String?
+    private(set) var strays = 0
     private(set) var points = 0.0
     private(set) var count = 0
     var accuracy: Double? { count == 0 ? nil : points / Double(count) }
@@ -31,7 +32,7 @@ final class Soloist {
     /// When the first bar began, by the host clock.
     @ObservationIgnored private var begin = 0.0
     @ObservationIgnored private var deck: [(progression: Progression, way: SoloWay, key: MusicKey)] = []
-    @ObservationIgnored private var turn = Int.random(in: 0..<1000)
+    @ObservationIgnored private var number = Int.random(in: 0..<1000)
     @ObservationIgnored private var settings = Settings()
     @ObservationIgnored private var task: Task<Void, Never>?
     @ObservationIgnored private let player: Player
@@ -92,6 +93,13 @@ final class Soloist {
     /// It is played, not counted off.
     var isAttended: Bool { phase == .playing && beat < 0 }
 
+    /// The app plays something alone that is to be answered.
+    var takesTurns: Bool { exercise.map { $0.lead > 4 || $0.way == .fours } ?? false }
+    var turn: Turn? {
+        guard phase == .playing, takesTurns, let exercise else { return nil }
+        return exercise.left(at: beat).map { .soon($0) } ?? (beat >= 0 && exercise.isUsers(beat) ? .play : .listen)
+    }
+
     func stop() {
         if phase != .stopped { log.notice("improvisation stops") }
         halt()
@@ -114,6 +122,8 @@ final class Soloist {
         }
         let at = place(time)
         pressed[note] = exercise.isRight(note, at: max(0, at))
+        // Half a beat around the user's part belongs to it.
+        if takesTurns, at < -0.55 || !exercise.isUsers(max(0, at - 0.55)) && !exercise.isUsers(max(0, at + 0.55)) { strays += 1 }
         guard at > -0.55 else { return }
         hits.append(.init(key: note, beat: at))
         struck.append((time, note, velocity, 0))
@@ -129,7 +139,7 @@ final class Soloist {
 
     private func choose() {
         let own = settings.solo
-        turn += 1
+        number += 1
         if settings.autoSolo {
             let next = course.next(not: item)
             chosen = Solo.split(next).flatMap { parts in Harmony.key(next).map { (parts.progression, parts.way, $0) } }
@@ -146,7 +156,7 @@ final class Soloist {
 
     private func make() {
         let own = settings.solo
-        exercise = chosen.map { SoloExercise($0.progression, $0.way, in: $0.key, bars: own.bars, turn: turn, chords: own.chords, bass: own.bass,
+        exercise = chosen.map { SoloExercise($0.progression, $0.way, in: $0.key, bars: own.bars, turn: number, chords: own.chords, bass: own.bass,
                                                plan: .init(listens: own.listens, matches: own.matches, frees: own.frees, along: own.along, rest: own.rest)) }
     }
 
@@ -156,7 +166,7 @@ final class Soloist {
             return stop()
         }
         halt()
-        (phase, hits, struck) = (.playing, [], [])
+        (phase, hits, struck, beat) = (.playing, [], [], -exercise.lead)
         player.startClicks(weak: Float(settings.weakBeat) / 100, between: Float(settings.betweenBeat) / 100)
         // The app's part may begin long before the first bar.
         let lead = -seconds(-exercise.lead)

@@ -21,18 +21,6 @@ struct Engraving {
     var unread: [Int: String] = [:]
 }
 
-/// The one rule for octave lines, in music and in questions.
-enum OctaveLine {
-    /// How many octaves nearer to the staff notes that sound together, or in one bar, are written: where one lies beyond so many ledger lines above the upper
-    /// staff or below the lower one, and the others stay on the staff or next to it. `steps`: from the lowest line of the staff. Below 0: under a line.
-    static func up(_ steps: [Int], isUpper: Bool, beyond ledgers: Int) -> Int {
-        guard let low = steps.min(), let high = steps.max() else { return 0 }
-        let far = isUpper ? high - 9 - 2 * ledgers : -1 - 2 * ledgers - low
-        let own = (0...max(0, (far + 6) / 7)).last { $0 == 0 || (isUpper ? low - 7 * $0 >= -2 : high + 7 * $0 <= 10) }!
-        return isUpper ? own : -own
-    }
-}
-
 extension Sheet {
     /// The bars of each line are as many as fit, `most` at the most; a new key or metre begins a new line. A bar with more notes than
     /// a line has room for goes over several. `tolerant`: so does one that cannot be drawn on one line, in place of an error.
@@ -357,16 +345,8 @@ extension Sheet {
                                              + (bar.opens == true ? [Node("repeat", ["direction": "forward"])] : [])))
             }
             var changes = bar.clefs.filter { $0.tick > 0 && $0.tick < whole }
-            // Octave lines of its own; else far above the staff one takes the notes down, below the lower one up.
-            var lift = [0, 0]
+            // Octave lines of its own; the engraver adds others.
             let shifts = (bar.octaves ?? []).filter { $0.from < whole }.map { (staff: $0.staff, from: $0.from, to: min(whole, $0.to ?? whole), up: $0.up) }
-            for staff in 0...1 where !isFile && !shifts.contains(where: { $0.staff == staff }) && !bar.clefs.contains(where: { $0.staff == staff && $0.tick > 0 })
-                && ![number, number - 1].contains(where: { range.contains($0) && bars[$0].voices.contains { $0.staff == staff && $0.events.last?.isGrace == true } }) {
-                let low = clef(staff, at: number).low
-                let steps = bar.voices.flatMap { voice in voice.events.flatMap { $0.pitches.filter { ($0.isAcross ? 1 - voice.staff : voice.staff) == staff }.map { $0.step - low } } }
-                lift[staff] = OctaveLine.up(steps, isUpper: staff == 0, beyond: 5)
-                if lift[staff] != 0 { octaves += [begun, begun + whole, staff, lift[staff]] }
-            }
             if number == range.lowerBound {
                 for (own, name) in hairpins.sorted(by: { $0.key < $1.key }) where !(bar.signs ?? []).contains(where: { $0.tick == 0 && $0.number == own && $0.isHairpin }) {
                     measure.children.append(Sign(name: name, number: own, staff: 0, tick: 0).node())
@@ -510,7 +490,7 @@ extension Sheet {
                             if pitch.isAcross { staff = 1 - staff }
                             if !isFile { note.attributes["key"] = "\(pitch.key)" }
                             if let sign = pitch.sign { note.attributes["sign"] = sign ? "yes" : "no" }
-                            note.children.append(Node("pitch", [:], [Node("step", text: Music.letters[pitch.step % 7]), Node("alter", text: "\(pitch.alter)"), Node("octave", text: "\(pitch.step / 7 - (isFile ? 0 : shifts.first { $0.staff == staff && $0.from <= start && start < $0.to }?.up ?? lift[staff]))")]))
+                            note.children.append(Node("pitch", [:], [Node("step", text: Music.letters[pitch.step % 7]), Node("alter", text: "\(pitch.alter)"), Node("octave", text: "\(pitch.step / 7 - (isFile ? 0 : shifts.first { $0.staff == staff && $0.from <= start && start < $0.to }?.up ?? 0))")]))
                         } else { note.children.append(Node("rest", event.length.type == 0 ? ["measure": "yes"] : [:])) }
                         if !event.isGrace { note.children.append(Node("duration", text: "\(ticks)")) }
                         if p != nil {
@@ -532,6 +512,7 @@ extension Sheet {
                             if pairs[e] != nil { note.children.append(Node("time-modification", [:], [Node("actual-notes", text: "\(2 * event.length.actual)"), Node("normal-notes", text: "\(event.length.normal)")])) }
                             else if event.length.isTuplet { note.children.append(Node("time-modification", [:], [Node("actual-notes", text: "\(event.length.actual)"), Node("normal-notes", text: "\(event.length.normal)")])) }
                         }
+                        if let way = ["up", "down"].first(where: { event.marks.contains("stem-\($0)") }) { note.children.append(Node("stem", text: way)) }
                         note.children.append(Node("staff", text: "\(staff + 1)"))
                         if p ?? 0 == 0, pairs[e] == nil { note.children += beams[e].enumerated().map { Node("beam", ["number": "\($0.offset + 1)"], text: $0.element) } }
                         if !notations.isEmpty { note.children.append(Node("notations", [:], notations)) }

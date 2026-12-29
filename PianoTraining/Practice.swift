@@ -290,17 +290,12 @@ final class Practice {
         if block.kind == .checkUp { return over(!course.awaitsPlacement, "the check-up is done") || over(isLate(block, after), "the time of a check-up is over") }
         let long = longest(block), short = min(long, Double(settings.practiceShort) * 60 + more)
         if course.climbs, block.part != Area.dynamics {
-            // It takes as long as it takes: until the exercise is put away, or all that a passage has for today.
-            let done = course.turnsDone + course.leaving.count
-            guard done > turns, block.seconds >= more else { return false }
-            // A few keys at their wall are soon done: then other leaps have the rest of the turn.
-            if block.part == Drill.Family.leaps.rawValue, block.seconds < short, course.hasWork(block.part!) {
-                turns = done
-                return false
-            }
-            return over(block.subject == .technique, "rests until another day") || over(!course.hasWork(block.part ?? ""), "nothing is left of it today")
+            // An exercise is worked to its end; while the least time of an area is not over another one follows.
+            if course.turnsDone > turns, over(!course.hasWork(block.part ?? ""), "nothing is left of it today") { return true }
+            return over(course.turnsDone > turns && block.seconds >= short, "rests until another day")
         }
         if course.isPushing { return false }
+        if [.rhythm, .harmony].contains(block.subject), block.kind == .area, over(course.turnsDone > turns && block.seconds >= short, "rests until another day") { return true }
         if over(course.isSpent, "nothing is left of it today") { return true }
         let steps = steps(course)
         if steps > gain.steps { gain = (steps, block.seconds) }

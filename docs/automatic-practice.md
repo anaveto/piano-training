@@ -16,14 +16,14 @@ One tap on the home page, and the app leads through all trainings. It finds the 
 
 - A new rhythm, exercise of Scales and exercises, passage or progression comes as a practice round first. It is only read, and nothing of it is graded.
 - At first the practice round has the metronome in Rhythm and Progressions. In Scales and exercises and Learn a piece it is in free tempo, where the music waits for each note.
-- The graded rounds begin at 60 beats a minute. Only a second one with a mistake makes it slower.
-- The practice round, the first tempo and the number of tries can be changed, and the practice round can be left out.
+- The graded rounds begin at 60 beats a minute. After a mistake come four rounds in free tempo, then 40; after another one four more, then 20. If that fails too, it rests until the next day after four last rounds in free tempo.
+- The first tempo and the number of rounds in free tempo can be changed. The practice round can be with the metronome, or left out.
 
 ## What has to be perfect
 
 An exercise of Scales and exercises, a rhythm and a passage have to be perfect.
 
-- It is worked at one tempo through its keys, faster until the first mistakes. Then only the keys that failed come, from slower up to just before that tempo. Then it rests until the next day.
+- One key is worked at a time, faster until its first mistake. After four rounds in free tempo it comes twice at the tempo that was clean before, and rests until the next day. Then the next key has its turn. After ten minutes no further key begins, and the next mistake is the last.
 - It comes a little every day until it was perfect at its full tempo on three days. Leaps take turns, and wider ones come in before that.
 - If it brings no gain for some days, only the notes or bars where it goes wrong come, until they are faster than the whole was.
 

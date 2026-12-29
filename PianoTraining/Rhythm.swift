@@ -3,7 +3,7 @@ import Foundation
 // What Rhythm's exercises are made of, and what a session goes through. How they are written: RhythmWriter.swift.
 
 /// The tempo goes from one part of itself to another, evenly in time, as a runner slows down; after it it is the exercise's own again.
-struct Bend: Hashable {
+struct Bend: Codable, Hashable {
     let start: Int, end: Int, from: Double, to: Double
     private var change: Double { (to * to - from * from) / Double(end - start) }
     /// How long the ticks from its start on last, in ticks at the tempo itself, and back.
@@ -175,12 +175,12 @@ struct Skill: Identifiable, Hashable {
     func fits(_ metre: Metre) -> Bool { bars.isEmpty ? figures.contains { figure in metre.plain.parts.contains { $0 <= figure.ticks && (figure.ticks % $0 == 0) && ($0 == 720) == Self.isThree(figure) } } : metres.contains(metre) }
 
     /// How the tempo changes over so many bars of so many ticks, and the words for it; nothing where it stays.
-    func bends(_ bars: Int, of bar: Int) -> (bends: [Bend], words: [(tick: Int, name: String, part: Double?)]) {
+    func bends(_ bars: Int, of bar: Int, by dice: inout Leap.Dice) -> (bends: [Bend], words: [(tick: Int, name: String, part: Double?)]) {
         guard group == .tempo else { return ([], []) }
-        let kind = id == "alone" ? ["slower", "faster", "atempo", "waves"].randomElement()! : id, half = bars / 2
+        let kind = id == "alone" ? ["slower", "faster", "atempo", "waves"].randomElement(using: &dice)! : id, half = bars / 2
         // Shorter than four beats, or a small change within a bar or two, is not heard.
-        let short = max(1, half / 2), long = kind == "waves" || short * bar < 1920 ? half : kind == "atempo" ? short : [half, short].randomElement()!, isLong = long * bar >= 3840
-        let slow = (isLong ? [0.5, 0.6, 0.7, 0.8] : [0.5, 0.6, 0.7]).randomElement()!, fast = (isLong ? [1.25, 1.4, 1.6, 1.8] : [1.4, 1.6, 1.8]).randomElement()!
+        let short = max(1, half / 2), long = kind == "waves" || short * bar < 1920 ? half : kind == "atempo" ? short : [half, short].randomElement(using: &dice)!, isLong = long * bar >= 3840
+        let slow = (isLong ? [0.5, 0.6, 0.7, 0.8] : [0.5, 0.6, 0.7]).randomElement(using: &dice)!, fast = (isLong ? [1.25, 1.4, 1.6, 1.8] : [1.4, 1.6, 1.8]).randomElement(using: &dice)!
         switch kind {
         case "slower", "faster":
             let first = bar * (bars - long), to = kind == "slower" ? slow : fast
@@ -297,13 +297,26 @@ struct Rhythm: Codable, Equatable {
     /// or with another ratio.
     var chosen = false
     var against: Set<String> = []
-    var practice = PracticeRound.beat
+    var practice = PracticeRound.free
     var most = 120
     var step = 6
     var varied = 50
 
     /// The hands of the kind that is chosen.
     var chosenHands: Hands { kind == .against ? pair : hands }
+
+    /// One of those that are chosen by hand, in the record of the speeds by all that its bars depend on.
+    struct Work {
+        let id: String, skill: Skill?, keys: [Int]
+        /// Where it stands on the way to the tempo that is set; nothing when it is put away.
+        @MainActor func climb(_ tempo: Int, _ push: Push) -> Climb? { Speeds.shared.climb(id, keys, start: min(push.firstTempo, tempo), upTo: tempo, push) }
+    }
+    var works: [Work] {
+        let own = keys.map(\.rawValue).sorted(), way = "\(on)/\(bars)\(accompanied ? "/with" : "")" + (on == .tap ? "" : "/" + own.map(String.init).joined(separator: "."))
+        guard kind != .against else { return [Work(id: "set/\(ratio.id)/\(switches ? other.id : "")/\(pair)/\(way)", skill: nil, keys: on == .tap ? [7] : own)] }
+        let metres = metres.map(\.name).sorted().joined(separator: ".")
+        return Skill.all.filter { skills.contains($0.id) }.map { Work(id: "set/\($0.id)/\(hands)/\(metres)/\(way)", skill: $0, keys: [0]) }
+    }
 
     /// "eighths:1": 1 one hand, 2 with the beat in the other one, 3 both hands; "3v2:0". The easy ones first.
     var items: [String] {

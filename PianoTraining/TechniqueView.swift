@@ -26,18 +26,10 @@ struct TechniqueView: View {
         let best = own.exercises.flatMap { own in own.keys.compactMap { key in Speeds.shared.best["\(own.id):\(key.rawValue)"].map { (name: own.drill.title(in: key), tempo: $0.tempo) } } }.sorted { $0.tempo > $1.tempo }
         return best.prefix(3).map { "\($0.name) \($0.tempo)" }.joined(separator: " · ") + (best.count > 3 ? " · and \(best.count - 3) more" : "")
     }
-    private var pushed: [Technique.Exercise] { settings.autoTechnique || !own.pushes ? [] : own.exercises }
-    private var hasExercises: Bool { settings.autoTechnique || (own.pushes ? pushed.contains { $0.climb(own.tempo, settings.push) != nil } : !own.list.isEmpty) }
+    private var pushed: [Technique.Exercise] { settings.autoTechnique || own.isFree ? [] : own.exercises }
+    private var hasExercises: Bool { settings.autoTechnique || (own.isFree ? !own.list.isEmpty : pushed.contains { $0.climb(own, settings.push) != nil }) }
     /// How many of what is chosen are put away until tomorrow.
-    private var resting: Int { pushed.filter { $0.climb(own.tempo, settings.push) == nil }.count }
-    /// The keys that are still at their wall.
-    private var walls: [(name: String, keys: String)] {
-        pushed.compactMap { own in
-            guard let walls = Speeds.shared.walls[own.id] else { return nil }
-            let keys = own.keys.compactMap { key in walls[key.rawValue].map { "\(own.name(key.rawValue)) \($0)" } }
-            return keys.isEmpty ? nil : (own.drill.name, keys.joined(separator: " · "))
-        }
-    }
+    private var resting: Int { pushed.filter { $0.climb(own, settings.push) == nil }.count }
 
     var body: some View {
         VStack(spacing: 24) {
@@ -54,20 +46,19 @@ struct TechniqueView: View {
                 Section {
                     if !settings.autoTechnique {
                         TechniqueTempo()
-                        if own.pushes, !own.isFree { Pushing(push: $settings.push).padding(.vertical, 6) }
-                        ForEach(walls, id: \.name) { wall in LabeledContent("\(wall.name): only these keys until past this tempo", value: wall.keys).padding(.vertical, 6) }
+                        if !own.isFree { Pushing(push: $settings.push).padding(.vertical, 6) }
                         if !fastest.isEmpty { LabeledContent("Fastest clean", value: fastest).padding(.vertical, 6) }
                     }
                     Toggle(.metronome, isOn: $settings.metronome).padding(.vertical, 6)
                     MetronomeVolume().padding(.vertical, 6)
                     Waits(settings: $settings)
-                } header: { Text("Beat") } footer: { if !settings.autoTechnique, own.pushes, !own.isFree { Text(Pushing.about) } }
+                } header: { Text("Beat") } footer: { if !settings.autoTechnique, !own.isFree { Text(Pushing.about) } }
                 Strictness(settings: $settings)
                 Evenly(strict: $settings.strict)
                 TechniqueSheet()
             }
             .font(.title3)
-            if resting > 0 { Text(hasExercises ? "\(resting) rest\(resting == 1 ? "s" : "") until tomorrow" : "Everything rests until tomorrow.").font(.title3).foregroundStyle(.secondary) }
+            Resting(count: resting, isAll: !hasExercises)
             StartButton(settings: settings, isDisabled: !hasExercises || midi.connected == nil, isCovered: showsProgress || showsSettings || made.isCovered) { (byPedal, started) = ($0, true) }
         }
         .onPaper()
@@ -160,7 +151,7 @@ struct TechniqueSheet: Rowed {
 struct TechniqueMaterial: View {
     @Stored var settings
     @State private var typed = ""
-    private static let apart = Words("One hand after the other", "The hands leap in turns. Off: both at the same time, which is harder.")
+    private static let apart = Words("One hand after the other", "The hands leap in turns, two bars each. Off: both at the same time, which is harder; the widest leaps come in turns in any case, the keyboard has no room for them.")
     private var own: Technique { settings.technique }
 
     static func nodes(_ own: Technique) -> [Leaf] {
@@ -255,7 +246,7 @@ struct TechniqueMaterial: View {
         } header: {
             Text("Leaps")
         } footer: {
-            Text("New leaps each time, up and down, from every note of the key. With both hands, each has its own leaps.")
+            Text("From one position to another and back, the same two for four bars. Both hands go outwards and back in mirror image.")
         }
     }
 
@@ -299,7 +290,7 @@ struct TechniqueWays: Rowed {
         Section {
             Menued(.order, Technique.Order.allCases, $settings.technique.order, \.rawValue)
             Menued(.page, Technique.Page.allCases, $settings.technique.page, \.rawValue)
-            Number("Times in each key", "How often an exercise comes in one key before the next key.", usual: nil, $settings.technique.times, 1...20) { "\($0)" }.padding(.vertical, 6)
+            When(own.isFree, "Free tempo") { Number("Times in each key", "How often an exercise comes in one key before the next key.", usual: nil, $settings.technique.times, 1...20) { "\($0)" }.padding(.vertical, 6) }
         }
         Section("How") {
             Choice("Hands", "Which hand plays the exercise.", [2, 0, 1], $settings.technique.drill.hands) { ["Right", "Left", "Both"][$0] }
