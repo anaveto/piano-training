@@ -2292,6 +2292,7 @@ final class UITests: XCTestCase {
 
     /// Each training stands under the name of its category and no other, nothing lies over anything or beyond the edge.
     private func columns(_ way: String) {
+        let window = app.windows.firstMatch.frame
         let heads = cards.reduce(into: [String: CGRect]()) { all, card in all[card.0] = app.staticTexts.matching(NSPredicate(format: "label == %@", card.0)).allElementsBoundByIndex.map(\.frame).min { $0.minY < $1.minY } }
         var all: [(String, CGRect)] = []
         for (card, names) in cards {
@@ -2302,7 +2303,7 @@ final class UITests: XCTestCase {
                 let own = heads.filter { $0.value.maxY <= frame.minY + 1 && $0.value.minX >= frame.minX - 2 && $0.value.minX < frame.maxX }.max { $0.value.maxY < $1.value.maxY }?.key
                 XCTAssertEqual(own, card, "\(name), \(way)")
                 XCTAssertGreaterThanOrEqual(frame.height, 44, "\(name), \(way)")
-                XCTAssertTrue(frame.minX >= 0 && frame.maxX <= app.frame.maxX, "\(name) is cut off, \(way)")
+                XCTAssertTrue(frame.minX >= window.minX && frame.maxX <= window.maxX, "\(name) is cut off, \(way)")
                 for (other, there) in all { XCTAssertFalse(frame.insetBy(dx: 1, dy: 1).intersects(there), "\(name) over \(other), \(way)") }
                 all.append((name, frame))
             }
@@ -2380,20 +2381,23 @@ final class UITests: XCTestCase {
     func testSplitScreen() {
         step("add A")
         see("Connected")
-        XCUIDevice.shared.orientation = .landscapeLeft
-        sleep(2)
-        // As with a finger: the three dots at the top, Split View, then the other app, by its place, since its icon says that it cannot be tapped.
-        app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0)).withOffset(CGVector(dx: 0, dy: 12)).tap()
-        let board = XCUIApplication(bundleIdentifier: "com.apple.springboard"), split = board.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Split View'")).firstMatch
-        XCTAssertTrue(split.waitForExistence(timeout: 5))
-        split.tap()
-        sleep(3)
-        board.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: 180, dy: 106)).tap()
-        sleep(5)
-        for way in ["on its side", "upright"] {
-            XCUIDevice.shared.orientation = way == "upright" ? .portrait : .landscapeLeft
-            sleep(3)
-            print("SPLIT \(way): \(app.frame)")
+        let board = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        func own(_ name: String) -> XCUIElement { board.descendants(matching: .any).matching(NSPredicate(format: "identifier BEGINSWITH %@ AND label CONTAINS 'Piano Training'", name)).firstMatch }
+        // The system keeps the size of a window even for a new installation: the whole screen again for the test that comes next.
+        addTeardownBlock {
+            guard own("window-controls:").exists else { return }
+            own("window-controls:").tap()
+            board.buttons["Zoom-button"].tap()
+            sleep(2)
+            print("SPLIT over: \(self.app.frame)")
+        }
+        // The window as large as it is beside another app; the iPad stays upright, since on its side a small window's elements are reported turned and at half their size (27.2).
+        for (way, width, height) in [("on its side", 585.0, 820.0), ("upright", 400, 1180)] {
+            // As with a finger: by the window's lower right corner, and the window stays in the middle, so half the way.
+            let corner = own("resize-grabber").coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+            corner.press(forDuration: 0.4, thenDragTo: corner.withOffset(CGVector(dx: (width - app.frame.width) / 2, dy: (height - app.frame.height) / 2)), withVelocity: 400, thenHoldForDuration: 0.3)
+            sleep(2)
+            print("SPLIT \(way): \(app.frame), on the screen \(app.windows.firstMatch.frame)")
             shot("beside another app, \(way)")
             XCTAssertLessThan(app.frame.width, 700, "it has only a part of the screen")
             columns("beside another app, \(way)")
@@ -2401,10 +2405,11 @@ final class UITests: XCTestCase {
                 app.buttons[first].tap()
                 let menu = app.navigationBars.buttons[first]
                 XCTAssertTrue(menu.waitForExistence(timeout: 5), first)
-                XCTAssertTrue(menu.frame.minX >= 0 && menu.frame.maxX <= app.frame.maxX, "\(first) is cut off, \(way)")
+                XCTAssertTrue(menu.frame.minX >= app.windows.firstMatch.frame.minX && menu.frame.maxX <= app.windows.firstMatch.frame.maxX, "\(first) is cut off, \(way)")
                 shot("\(first) beside another app, \(way)")
-                menu.tap()
-                XCTAssertTrue(app.buttons[next].waitForExistence(timeout: 5), next)
+                // A tap while the page is still coming is lost.
+                for _ in 0..<3 where !app.buttons[next].exists { menu.tap(); _ = app.buttons[next].waitForExistence(timeout: 3) }
+                XCTAssertTrue(app.buttons[next].exists, next)
                 shot("menu of \(first), \(way)")
                 app.buttons[next].tap()
                 XCTAssertTrue(app.navigationBars.buttons[next].waitForExistence(timeout: 5), next)
@@ -2415,11 +2420,10 @@ final class UITests: XCTestCase {
             }
             // What stands lower is reached by scrolling.
             let week = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Past 7 days: '")).firstMatch
-            for _ in 0..<4 where !week.isHittable { app.swipeUp(velocity: 500) }
+            for _ in 0..<4 where !week.isHittable { app.windows.firstMatch.swipeUp(velocity: 500) }
             XCTAssertTrue(week.isHittable)
-            app.swipeDown()
+            app.windows.firstMatch.swipeDown()
         }
-        XCUIDevice.shared.orientation = .portrait
     }
 
     /// The home screen: a card for each category; the numbers closed at first, opened by a tap, and as they were left at the next start.
@@ -3790,7 +3794,8 @@ final class UITests: XCTestCase {
         let all = app.buttons["The whole piece"]
         XCTAssertTrue(all.waitForExistence(timeout: 60), "the choice after the photo", line: line)
         shot("all or some")
-        all.tap()
+        // A tap while the page is still coming is lost.
+        for _ in 0..<3 where all.exists { all.tap(); _ = all.waitForNonExistence(timeout: 3) }
     }
 
     /// With the pieces of the folder $PIECES, as if the app had them already.
