@@ -72,7 +72,7 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
         var begin = -1, stray: Int?
         func low(_ number: Int) -> Int { reader.passages[number].piece.notes.filter { $0.key > 0 }.map(\.key).min()! - 3 + reader.passages[number].shift }
         hand.change = { number, tick, key, hit in
-            let notes = reader.passages[number].piece.notes.filter { $0.key > 0 && $0.touch != .grace && $0.end > $0.start }, last = notes.map(\.start).max()!
+            let own = reader.passages[number], last = own.piece.notes.indices.filter { own.isPlayed($0) && own.piece.notes[$0].key > 0 && own.piece.notes[$0].touch != .grace && own.piece.notes[$0].end > own.piece.notes[$0].start }.map { own.piece.notes[$0].start }.max() ?? 0
             guard stray == nil else { return [hit] }
             if begin < 0 { begin = number; return [] }
             guard number == begin + 1, tick == last else { return [hit] }
