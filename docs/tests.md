@@ -1,5 +1,7 @@
 # Tests and logs
 
+What runs before a branch goes into `main`, and what before a version goes on the iPad: [branches.md](branches.md).
+
 ## Where a test belongs
 
 - **A rule** is checked without a page, on a clock that the check moves: what is judged right, what comes next, when it counts off, what is saved, how a list or a correction behaves. It goes into the `tools/check-*.swift` of its subject; `tools/check-session.swift` plays whole sessions.
