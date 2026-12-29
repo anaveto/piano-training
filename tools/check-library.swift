@@ -8,7 +8,7 @@ let log = Logger(OSLog.disabled)
 
 @MainActor func check(_ files: [URL], _ part: Int, _ parts: Int) {
     let library = Library(files), keys = (0..<30).map { MusicKey(rawValue: $0) }
-    var bad: [String: [String]] = [:], count = 0, wide = 0, slowest = 0.0, total = 0.0, touches: [String: Int] = [:]
+    var bad: [String: [String]] = [:], count = 0, wide = 0, slowest = 0.0, total = 0.0, touches: [String: Int] = [:], ornaments = 0, spoiled = 0
     func expect(_ name: String, _ ok: Bool, _ what: String) { if !ok { bad[name, default: []].append(what) } }
     for index in library.extracts.indices where index % parts == part {
         let mine = keys.filter { $0.isMinor == library.extracts[index].isMinor }, key = mine[index / parts % mine.count]
@@ -45,23 +45,53 @@ let log = Logger(OSLog.disabled)
             let none = play { _ in [] }
             expect("nothing played: nothing right but rests", none[0] == piece.notes.indices.filter { passage.isPlayed($0) && piece.notes[$0].key == 0 }.count, "\(name) \(none)")
             guard hand == nil else { continue }
-            // The grace notes and one key beside each ornament as well: no mistake.
+            /// Whether no other note has one of these keys at that time.
+            func isFree(_ wanted: Set<Int>, _ note: Piece.Note, _ keys: [Press]) -> Bool {
+                let on = 1000 + passage.sounds(note.start) * passage.tick
+                return !keys.contains { wanted.contains($0.key) && ($0.key != note.key || abs($0.on - on) > 0.001) && $0.on < on + 0.7 && $0.off > on - 0.35 } && !piece.notes.contains { $0.touch == .grace && wanted.contains($0.key) && abs($0.start - note.start) < Piece.quarter }
+                    && !piece.notes.contains { $0.ornament != nil && $0.start < note.end && $0.end > note.start && ($0.key != note.key || $0.staff != note.staff) && abs($0.key - note.key) < 6 }
+            }
+            /// The ornament stroke by stroke, its first one on the beat.
+            func strokes(_ keys: [Int], _ note: Piece.Note) -> [Press] {
+                let on = 1000 + passage.sounds(note.start) * passage.tick, own = min(0.07, Double(note.end - note.start) * passage.tick / Double(keys.count + 2))
+                return keys.enumerated().map { Press(key: $0.element, on: on + Double($0.offset) * own, off: on + Double($0.offset + 1) * own - 0.004) }
+            }
+            // The grace notes and each ornament with its own keys as well: no mistake.
             let more = play { keys in
                 var all = keys
                 for note in piece.notes {
                     let on = 1000 + Double(note.start) * passage.tick
                     if note.touch == .grace, !all.contains(where: { $0.key == note.key && $0.on == on - 0.06 }) { all.append(Press(key: note.key, on: on - 0.06, off: on - 0.03)) }
-                    // Not where that key is due itself.
-                    let isDue = keys.contains { $0.key == note.key + 1 && abs($0.on - on - 0.05) < 0.2 || $0.key == note.key + 1 && $0.on < on && $0.off > on }
-                    if note.touch == .ornament, !isDue { all.append(Press(key: note.key + 1, on: on + 0.05, off: on + 0.09)) }
+                    // Not where one of its keys is due itself.
+                    guard let own = note.ornament, note.end > note.start, isFree(own.above.union(own.below).union([note.key]), note, keys) else { continue }
+                    let up = own.above.min(), down = own.below.max(), m = note.key
+                    let mine = switch own.order {
+                    case .ending: [m, up!, m, up!, m, down!, m]
+                    case .above: [up!, m, down!, m]
+                    case .below: [down!, m, up!, m]
+                    case .free: [m] + [up, down].compactMap { $0 }.flatMap { [$0, m] }
+                    }
+                    ornaments += 1
+                    all.removeAll { $0.key == m && abs($0.on - 1000 - passage.sounds(note.start) * passage.tick) < 0.001 }
+                    all += strokes(mine, note)
                 }
                 return all
             }
             let red = piece.notes.indices.filter { passage.marks[$0] == .wrong }.prefix(3).map { "\(piece.notes[$0])" }
             expect("with grace notes and ornaments: no wrong key", more[4] == 0 && more[2] == 0, "\(name) \(more) of \(judged) \(red) graces \(piece.notes.filter { $0.touch == .grace }.map { "\($0.key):\($0.start)" })")
+            expect("the ornaments: green", !piece.notes.indices.contains { piece.notes[$0].ornament != nil && passage.marks[$0] == .off }, "\(name) \(more)")
+            // One wrong key in each ornament: the key below at the beginning of a trill, else one that is not its own.
+            for note in piece.notes where note.ornament != nil && note.end > note.start {
+                let own = note.ornament!, m = note.key, mine = own.above.union(own.below)
+                guard let odd = own.order == .ending ? own.below.max() : [1, -1, 2, -2].map({ m + $0 }).first(where: { !mine.contains($0) }), isFree(mine.union([m, odd]), note, score(passage)) else { continue }
+                let odds = play { keys in keys.filter { $0.key != m || abs($0.on - 1000 - passage.sounds(note.start) * passage.tick) > 0.001 } + strokes([m, odd, m], note) }
+                let at = piece.notes.firstIndex { $0.ornament != nil && $0.key == m && $0.start == note.start && $0.staff == note.staff }!
+                spoiled += 1
+                expect("a wrong key in an ornament: the note is red, and it is one mistake", passage.marks[at] == .wrong && odds[4] == 1 && passage.wrong == 1 && passage.score.points == Double(passage.score.count) - 1, "\(name) \(m):\(note.start) with \(odd), \(own), \(odds)")
+            }
         }
     }
-    print("part \(part): \(count) extracts, \(wide) too wide in their key, \(Int(1000 * total / Double(max(1, count)))) ms each, slowest \(Int(1000 * slowest)) ms, \(touches.sorted { $0.key < $1.key }.map { "\($0.key) \($0.value)" }.joined(separator: ", "))")
+    print("part \(part): \(count) extracts, \(wide) too wide in their key, \(Int(1000 * total / Double(max(1, count)))) ms each, slowest \(Int(1000 * slowest)) ms, \(touches.sorted { $0.key < $1.key }.map { "\($0.key) \($0.value)" }.joined(separator: ", ")); \(ornaments) ornaments played, \(spoiled) with a wrong key")
     for (name, what) in bad.sorted(by: { $0.key < $1.key }) { say(false, "\(name): \(what.count), as \(what.prefix(4))") }
     if bad.isEmpty { say(true, "part \(part)") }
 }

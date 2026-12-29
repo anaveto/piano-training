@@ -7,6 +7,7 @@ struct NoteSign: Identifiable, Hashable {
     enum Judged: String {
         case yes = "It counts when you play."
         case beginning = "When you play, its beginning counts, not how it is carried out."
+        case keys = "When you play, its beginning and its keys count, not how many or how fast. Left out, the note stays green."
         case shown = "The app shows it and plays it to you; when you play, it does not count."
         case page = "The app shows it; it changes nothing in what is played or judged."
         case order = "“Listen” follows it. When you play, the bars come once each, in the order of the page."
@@ -34,26 +35,26 @@ struct NoteSign: Identifiable, Hashable {
         .init(id: "treble", name: "Treble clef", group: .notes, glyphs: [0xE050], meaning: "Its curl goes round the line of the G above middle C.", judged: .yes),
         .init(id: "bass", name: "Bass clef", group: .notes, glyphs: [0xE062], meaning: "Its two dots stand around the line of the F below middle C.", judged: .yes),
         // Ornaments.
-        .init(id: "trill-mark", name: "Trill", group: .ornaments, glyphs: [0xE566], meaning: "The note and the one above it in quick turns, as long as the note lasts.", judged: .beginning),
+        .init(id: "trill-mark", name: "Trill", group: .ornaments, glyphs: [0xE566], meaning: "The note and the one above it in quick turns, as long as the note lasts.", judged: .keys),
         .init(id: "arpeggiate", name: "Rolled chord", group: .ornaments, glyphs: [0xEAA9, 0xEAA9, 0xEAA9], meaning: "The notes of the chord quickly one after the other, from the lowest up.", judged: .beginning),
         .init(id: "grace-short", name: "Short grace note", group: .ornaments, glyphs: [0xE560], meaning: "A small note with a stroke through its stem: as short as possible, just before the note after it.", judged: .shown),
-        .init(id: "mordent", name: "Mordent", group: .ornaments, glyphs: [0xE56D], meaning: "The note, the one below it, and the note again, quickly.", judged: .beginning),
-        .init(id: "inverted-mordent", name: "Inverted mordent", group: .ornaments, glyphs: [0xE56C], meaning: "The note, the one above it, and the note again, quickly. Also called a short trill.", judged: .beginning),
-        .init(id: "turn", name: "Turn", group: .ornaments, glyphs: [0xE567], meaning: "Around the note: the one above, the note, the one below, the note.", judged: .beginning),
-        .init(id: "delayed-turn", name: "Turn after the note", group: .ornaments, glyphs: [0xECA5, 0xE567], meaning: "The sign stands to the right of the note: first the note, and the turn at the end of its time.", judged: .beginning),
-        .init(id: "inverted-turn", name: "Inverted turn", group: .ornaments, glyphs: [0xE568], meaning: "Around the note from below: the one below, the note, the one above, the note.", judged: .beginning),
+        .init(id: "mordent", name: "Mordent", group: .ornaments, glyphs: [0xE56D], meaning: "The note, the one below it, and the note again, quickly.", judged: .keys),
+        .init(id: "inverted-mordent", name: "Inverted mordent", group: .ornaments, glyphs: [0xE56C], meaning: "The note, the one above it, and the note again, quickly. Also called a short trill.", judged: .keys),
+        .init(id: "turn", name: "Turn", group: .ornaments, glyphs: [0xE567], meaning: "Around the note: the one above, the note, the one below, the note.", judged: .keys),
+        .init(id: "delayed-turn", name: "Turn after the note", group: .ornaments, glyphs: [0xECA5, 0xE567], meaning: "The sign stands to the right of the note: first the note, and the turn at the end of its time.", judged: .keys),
+        .init(id: "inverted-turn", name: "Inverted turn", group: .ornaments, glyphs: [0xE568], meaning: "Around the note from below: the one below, the note, the one above, the note.", judged: .keys),
         .init(id: "grace-long", name: "Long grace note", group: .ornaments, glyphs: [0xE562], meaning: "A small note without a stroke, on the beat: it takes half of the time of the note after it.", judged: .shown),
         .init(id: "arpeggiate-down", name: "Rolled downwards", group: .ornaments, glyphs: [0xEAAA, 0xEAAA, 0xEAAE], meaning: "The notes of the chord quickly one after the other, from the highest down.", judged: .beginning),
         .init(id: "non-arpeggiate", name: "Not rolled", group: .ornaments, text: "[ :", meaning: "All notes of the chord together, where others around it are rolled.", judged: .shown),
-        .init(id: "tremolo-3", name: "Tremolo", group: .ornaments, glyphs: [0xE222], meaning: "The note or chord again and again, as fast as thirty-seconds.", judged: .beginning),
-        .init(id: "tremolo-to-3", name: "Tremolo between two", group: .ornaments, text: "≡ 2", meaning: "Two notes or chords in quick turns, for as long as both last.", judged: .beginning),
-        .init(id: "wavy-line", name: "Long trill", group: .ornaments, glyphs: [0xE566, 0xE59D, 0xE59D], meaning: "A trill with a wavy line: it goes on over all the notes under the line.", judged: .beginning),
-        .init(id: "above sharp", name: "Sharp above the ornament", group: .ornaments, text: "♯ ↑", meaning: "The note above, which the ornament goes to, is a half step higher.", judged: .shown),
-        .init(id: "above natural", name: "Natural above the ornament", group: .ornaments, text: "♮ ↑", meaning: "The note above, which the ornament goes to, is neither sharp nor flat.", judged: .shown),
-        .init(id: "above flat", name: "Flat above the ornament", group: .ornaments, text: "♭ ↑", meaning: "The note above, which the ornament goes to, is a half step lower.", judged: .shown),
-        .init(id: "below sharp", name: "Sharp below the ornament", group: .ornaments, text: "♯ ↓", meaning: "The note below, which the ornament goes to, is a half step higher.", judged: .shown),
-        .init(id: "below natural", name: "Natural below the ornament", group: .ornaments, text: "♮ ↓", meaning: "The note below, which the ornament goes to, is neither sharp nor flat.", judged: .shown),
-        .init(id: "below flat", name: "Flat below the ornament", group: .ornaments, text: "♭ ↓", meaning: "The note below, which the ornament goes to, is a half step lower.", judged: .shown),
+        .init(id: "tremolo-3", name: "Tremolo", group: .ornaments, glyphs: [0xE222], meaning: "The note or chord again and again, as fast as thirty-seconds.", judged: .keys),
+        .init(id: "tremolo-to-3", name: "Tremolo between two", group: .ornaments, text: "≡ 2", meaning: "Two notes or chords in quick turns, for as long as both last.", judged: .keys),
+        .init(id: "wavy-line", name: "Long trill", group: .ornaments, glyphs: [0xE566, 0xE59D, 0xE59D], meaning: "A trill with a wavy line: it goes on over all the notes under the line.", judged: .keys),
+        .init(id: "above sharp", name: "Sharp above the ornament", group: .ornaments, text: "♯ ↑", meaning: "The note above, which the ornament goes to, is a half step higher.", judged: .keys),
+        .init(id: "above natural", name: "Natural above the ornament", group: .ornaments, text: "♮ ↑", meaning: "The note above, which the ornament goes to, is neither sharp nor flat.", judged: .keys),
+        .init(id: "above flat", name: "Flat above the ornament", group: .ornaments, text: "♭ ↑", meaning: "The note above, which the ornament goes to, is a half step lower.", judged: .keys),
+        .init(id: "below sharp", name: "Sharp below the ornament", group: .ornaments, text: "♯ ↓", meaning: "The note below, which the ornament goes to, is a half step higher.", judged: .keys),
+        .init(id: "below natural", name: "Natural below the ornament", group: .ornaments, text: "♮ ↓", meaning: "The note below, which the ornament goes to, is neither sharp nor flat.", judged: .keys),
+        .init(id: "below flat", name: "Flat below the ornament", group: .ornaments, text: "♭ ↓", meaning: "The note below, which the ornament goes to, is a half step lower.", judged: .keys),
         .init(id: "cue", name: "Small notes beside the piece", group: .ornaments, glyphs: [0xE0A4, 0xE0A4], meaning: "Notes in small print that another player has, or that show another way to play. They keep their time, and you need not play them.", judged: .shown),
         .init(id: "glissando", name: "Glissando", group: .ornaments, text: "gliss.", meaning: "Slide over the keys from this note to the next one.", judged: .shown),
         // Octave lines.
