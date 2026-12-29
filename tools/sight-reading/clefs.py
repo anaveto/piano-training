@@ -90,35 +90,38 @@ class Staff:
 
     def lost(self):
         """{bar: clef} by the ledger lines: where bars from one on stand many lines off their staff and the other clef holds them, up to the next clef that is there."""
-        out, now, begun = {}, TREBLE, 0; runs = []       # (first bar, clef that holds, [(bar, its lines, the other's, notes)])
+        out, now = {}, TREBLE; runs = []       # (the sign that begins it, clef that holds, [(bar, its lines, the other's, notes)])
         for index in range(len(self.bars)):
             written = self.clefs[index]
-            if written and written[0][0] == 0: now = [c for t, c in written if t == 0][-1]; runs.append((index, now, []))      # of two at one place the later one counts
-            elif not runs: runs.append((index, now, []))
+            if written and written[0][0] == 0: now = [c for t, c in written if t == 0][-1]; runs.append((written[0][1], now, []))      # of two at one place the later one counts
+            elif not runs: runs.append((None, now, []))
             until = next((t for t, _ in written if t > 0), None)
             here = [k for t, k in self.notes[index] if until is None or t < until]
             other = BASS if now[0] == 'G' else TREBLE
             runs[-1][2].append((index, sum(ledger(k, now) for k in here), sum(ledger(k, other) for k in here), len(here)))
-            if until is not None: now = written[-1][1]; runs.append((index + 1, now, []))
-        for _, clef, bars in runs:
+            if until is not None: now = written[-1][1]; runs.append((next(c for t, c in written if t > 0), now, []))
+        for (_, clef, bars), after in zip(runs, runs[1:] + [(None,)]):
             other = BASS if clef[0] == 'G' else TREBLE
+            # The same clef written once more: another one stood between and was lost.
+            price, many, few = PROVED if after[0] == clef else (PRICE, MANY, FEW)
             # The cheapest way through the bars, each change at a price.
-            cost, way = {0: (0, []), 1: (PRICE, [bars[0][0]] if bars else [])}, None
+            cost = {0: (0, []), 1: (price, [bars[0][0]] if bars else [])}
             for index, mine, others, _ in bars:
                 step = {}
                 for side, here in ((0, mine), (1, others)):
                     stay, turn = cost[side], cost[1 - side]
-                    best = stay if stay[0] <= turn[0] + PRICE else (turn[0] + PRICE, turn[1] + [index])
+                    best = stay if stay[0] <= turn[0] + price else (turn[0] + price, turn[1] + [index])
                     step[side] = (best[0] + here, best[1])
                 cost = step
             changes = min(cost.values(), key=lambda c: c[0])[1]; side = clef
             for k, bar in enumerate(changes):
                 side = other if side == clef else clef; stretch = [b for b in bars if bar <= b[0] < (changes[k + 1] if k + 1 < len(changes) else 1 << 30)]; n = max(1, sum(b[3] for b in stretch))
-                if side == other and (sum(b[1] for b in stretch) < MANY * n or sum(b[2] for b in stretch) > FEW * n or n < 4): continue
+                if side == other and (sum(b[1] for b in stretch) < many * n or sum(b[2] for b in stretch) > few * n or n < 4): continue
                 if side == other or out: out[bar] = side
         return out
 
 
+PROVED = 8, 1.5, 1               # price of a change, lines a note at least, under the other clef at most; where a clef that already holds is written again
 PRICE, MANY, FEW = 20, 2, 1      # measured against 1,750 originals: finds 8 of 10 lost clefs, and changes 2 of 1,000 notes whose clef was the writer's own
 
 
@@ -126,6 +129,21 @@ def fill(element, clef):
     for e in list(element): element.remove(e)
     ET.SubElement(element, 'sign').text = clef[0]; ET.SubElement(element, 'line').text = str(clef[1])
     if clef[2]: ET.SubElement(element, 'clef-octave-change').text = str(clef[2])
+
+
+def undone(part):
+    """Takes out a clef at the end of a bar where the next bar begins with another: they would be drawn on top of each other. How many there were."""
+    late, count = [], 0       # (clef, its attributes) at the end of the bar before
+    for bar in part.findall('measure'):
+        now, longest, clefs = 0, 0, []
+        for e in bar:
+            if e.tag == 'attributes': clefs += [(now, c, e) for c in e.findall('clef')]
+            elif e.tag in ('note', 'backup', 'forward') and e.find('chord') is None: now += int(e.findtext('duration') or 0) * (-1 if e.tag == 'backup' else 1); longest = max(longest, now)
+        begin = {c.get('number') for t, c, _ in clefs if t == 0}
+        for c, attributes in late:
+            if c.get('number') in begin: attributes.remove(c); count += 1
+        late = [(c, e) for t, c, e in clefs if t == longest > 0]
+    return count
 
 
 def mend(root, original=None, free=False):
@@ -142,8 +160,8 @@ def mend(root, original=None, free=False):
             for index, bar in enumerate(here.bars):
                 clef, written = wanted.get(index), here.clefs[index]; there = [c for t, c in written if t == 0]
                 if clef and there:
-                    # Another one stands in its place: that of the end of the bar before, or a first clef that was never typed.
-                    if clef != there[-1] and (index > 0 if known is not None else index == 0 and clef == BASS):
+                    # Another one stands in its place: that of the end of the bar before, or without an original one that nobody can read there.
+                    if clef != there[-1] and (index > 0 or known is None and clef == BASS):
                         fill([c for c in bar.iter('clef') if int(c.get('number') or 1) == staff][len(there) - 1], clef); count += 1; written = [w for w in written if w[0] > 0]; now = clef
                 elif clef and clef != now and not (free and known is not None and here.worse(index, clef, now, wanted)):
                     head = next((e for e in bar if e.tag in ('attributes', 'note', 'backup', 'forward')), None)
@@ -152,7 +170,7 @@ def mend(root, original=None, free=False):
                     order = ('footnote', 'level', 'divisions', 'key', 'time', 'staves', 'part-symbol', 'instruments', 'clef')
                     new = ET.Element('clef', number=str(staff)); fill(new, clef); head.insert(sum(e.tag in order for e in head), new); count += 1; now = clef
                 if written: now = written[-1][1]
-    return count
+    return count + sum(undone(p) for p in parts)
 
 
 PLAYERS = re.compile(r"\b(?:violin\w*|fiddles?|flute|flauto|piccolo|recorder|oboe|clarinet|trumpet|horn|sax\w*|trombone|bassoon|(?:violon)?cello|viola|viol|bass guitar|guitar|banjo|mandolin|continuo|ground bass)\b", re.I)
