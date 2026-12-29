@@ -927,7 +927,7 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
             if rounds % 2 == 0 { strike([all[0]]) }
             reader.done(); rounds += 1; run.hand.go(Clock.now + 0.4)
         }
-        expect("\(subject.rawValue), free tempo ends only when the player says so, \(rounds) rounds after a mistake, then \(reader.runs[0].climb.tempo)\(reader.runs[0].climb.isOver ? ", over" : "")\(odd.isEmpty ? "" : ": \(odd)")", odd.isEmpty && rounds == 4 && !reader.runs[0].climb.isOver && reader.runs[0].climb.tempo < 60)
+        expect("\(subject.rawValue), free tempo ends only when the player says so, \(rounds) rounds after a mistake, then \(reader.runs[0].climb.tempo) after \(reader.runs[0].climb.first)\(reader.runs[0].climb.isOver ? ", over" : "")\(odd.isEmpty ? "" : ": \(odd)")", odd.isEmpty && rounds == 4 && !reader.runs[0].climb.isOver && reader.runs[0].climb.tempo < reader.runs[0].climb.first)
         reader.stop()
     }
 }
