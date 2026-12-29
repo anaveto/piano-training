@@ -5418,7 +5418,11 @@ final class UITests: XCTestCase {
         }
         func plays() { XCTAssertTrue(app.staticTexts["Count 1"].waitForExistence(timeout: 15), "no count-off"); sleep(5) }
         let gone = app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'the new settings'")).firstMatch
-        step("add A")
+        // The round before the graded one with the beat, so that each start has its count-off.
+        app.terminate()
+        app.launchArguments = ["-checkUp", "NO", "-settings", "<" + Data(#"{"rhythm":{"practice":"With the metronome"}}"#.utf8).map { String(format: "%02x", $0) }.joined() + ">"]
+        app.launch()
+        for name in ["leave", "add A"] { step(name) }
         see("Connected")
         enter(app.buttons["Rhythm"])
         XCTAssertTrue(app.buttons["Start"].waitForExistence(timeout: 5))
@@ -5460,7 +5464,8 @@ final class UITests: XCTestCase {
         }
         XCTAssertTrue(gone.waitForExistence(timeout: 5), "nothing is said of the exercise that went")
         shot("another exercise")
-        plays()
+        // By hand the first round is always one in free tempo.
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'Free tempo, round 1'")).firstMatch.waitForExistence(timeout: 5))
         // On the page before it stands as in the menu.
         app.navigationBars.buttons.firstMatch.tap()
         XCTAssertTrue(app.switches["Automatic"].waitForExistence(timeout: 5))

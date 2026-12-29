@@ -34,6 +34,8 @@ let cases = [
     var settings = Settings()
     (settings.reading, settings.waitForPedal) = (Reading(), false)
     own.begin(&settings); more(&settings)
+    // What had its turn today in the session before is there again.
+    (Speeds.shared, Shades.shared) = (Speeds(isKept: false), Shades(isKept: false))
     let s = session(own.subject, settings)
     s.r.start(settings, waiting: false)
     return (s, settings)
@@ -44,7 +46,7 @@ let cases = [
         for (kind, change) in [("none", own.none), ("rules", own.rules), ("other", own.other), ("back", own.other)] {
             let (s, settings) = open(own), r = s.r
             guard r.phase == .playing else { return expect("\(own.name) begins", false) }
-            func middle(_ n: Int) { s.hand.go(Clock.now + 300) { r.playing == n && r.passages[n].tick > 0 && !r.passages[n].isFree && Clock.now > (r.passages[n].start + r.passages[n].end) / 2 || r.passages[n].isFree && r.playing == n && r.passages[n].played.contains { $0[3] > 0 } } }
+            func middle(_ n: Int) { s.hand.go(Clock.now + 300) { r.playing == n && r.passages.count > n && r.passages[n].tick > 0 && !r.passages[n].isFree && Clock.now > (r.passages[n].start + r.passages[n].end) / 2 || r.passages.count > n && r.passages[n].isFree && r.playing == n && r.passages[n].played.contains { $0[3] > 0 } } }
             switch moment {
             case "ready": r.pause()
             case "count-off": s.hand.go(Clock.now + 1); r.pause()
