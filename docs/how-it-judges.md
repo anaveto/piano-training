@@ -6,7 +6,7 @@ The app compares each key that is pressed with the written note: which key, when
 
 - **Green:** right.
 - **Yellow:** the right key, but not quite: a little early or late, too short, too long, or uneven.
-- **Red:** wrong or missing.
+- **Red:** wrong or missing. A note is wrong also when the right key follows, late, after a wrong one.
 
 The colors come for a whole bar at a time, once the next bar begins. A note is green up to 100 ms before or after its beat. A key belongs to a note up to 300 ms before or after it.
 
@@ -41,6 +41,25 @@ Signs and colors can be switched off.
 - **Staccato** is green up to three quarters of the length.
 - This holds from 10 to 300 beats a minute.
 - **The pedal** can hold a note as well as the hand. What counts is the sound. In Scales and exercises the fingers have to hold it.
+
+## Ornaments
+
+- An ornament is green when it begins in time and has only its own keys. How many strokes, how fast, and whether it begins with the note or the key beside it, is free. Left out, the note stays green.
+- One other key makes the note red, also when the right ones follow: one wrong note, and the page shows the key.
+
+| Ornament | Its keys beside the note |
+| --- | --- |
+| trill, short trill (inverted mordent) | the one above; the one below only at the end, as the trill closes |
+| mordent | the one below |
+| turn | the one above, then the one below |
+| inverted turn | the one below, then the one above |
+| tremolo on one note, between two notes | none; those of both |
+
+- The key above and the one below are the next notes of the scale, with the sharps and flats of the bar or the one at the ornament. Below, a half step is right as well.
+- A grace note may be left out. Another key in its place is a wrong key. The notes of a rolled chord may come one after the other, in any order.
+- An ornament that is written out in notes is judged note by note.
+
+The keys follow the tables of C. P. E. Bach (*Versuch*, chapter 2) and of J. S. Bach (the little book for Wilhelm Friedemann).
 
 ## Swing
 

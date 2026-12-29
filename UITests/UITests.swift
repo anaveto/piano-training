@@ -159,11 +159,11 @@ final class UITests: XCTestCase {
     func settled(_ most: Double) {
         let end = Date.now + most
         func picture() -> Data { RunLoop.current.run(until: .now + 0.15); return XCUIScreen.main.screenshot().pngRepresentation }
-        var last = picture()
+        // What a tap opens begins to move a moment later: two equal pictures are not enough.
+        var last = picture(), since = Date.now
         while Date.now < end {
             let now = picture()
-            if now == last { return }
-            last = now
+            if now != last { (last, since) = (now, .now) } else if Date.now.timeIntervalSince(since) > 0.6 { return }
         }
     }
 
@@ -246,6 +246,7 @@ final class UITests: XCTestCase {
     func home(_ change: () -> Void) {
         app.buttons["Settings"].tap()
         XCTAssertTrue(app.buttons["Done"].waitForExistence(timeout: 5))
+        settled(1)
         change()
         app.buttons["Done"].tap()
         settled(1)
@@ -268,6 +269,8 @@ final class UITests: XCTestCase {
         for _ in 0..<40 where !(row.exists && row.isHittable) { app.swipeUp(velocity: 600) }
         row.tap()
         XCTAssertTrue(app.navigationBars[name].waitForExistence(timeout: 5), name, line: line)
+        // A tap while the page is still coming is lost.
+        settled(1)
     }
 
     /// Where the sound comes from and how loud, in the menu of the home page.
@@ -474,9 +477,9 @@ final class UITests: XCTestCase {
         return (try? app.snapshot()).map(all) ?? []
     }
 
-    func accuracy() -> Int {
+    func accuracy(within most: Double = 5) -> Int {
         let text = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Accuracy '")).firstMatch
-        let label = text.waitForExistence(timeout: 5) ? text.label : ""
+        let label = text.waitForExistence(timeout: most) ? text.label : ""
         print("ACCURACY \(label)")
         return Int(label.filter(\.isNumber)) ?? -1
     }
@@ -571,7 +574,8 @@ final class UITests: XCTestCase {
         shot("errors by key")
         step("pedal")
         XCTAssertTrue(begun)
-        XCTAssertEqual(accuracy(), -1)
+        // At once: the piano plays when the count-off is over.
+        XCTAssertEqual(accuracy(within: 0), -1)
         for number in 1...4 { XCTAssertEqual(colours(number), [0, 0, 0, 0]) }
         shot("new session")
     }
@@ -678,6 +682,7 @@ final class UITests: XCTestCase {
         shot("settings, pedal")
         app.buttons["Done"].tap()
         XCTAssertTrue(app.buttons["Start"].waitForExistence(timeout: 5))
+        settled(1)
         app.buttons["Start"].tap()
         XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Count '")).firstMatch.waitForExistence(timeout: 5))
     }
@@ -1692,6 +1697,7 @@ final class UITests: XCTestCase {
         shot("goes on")
         app.navigationBars.buttons.firstMatch.tap()
         XCTAssertTrue(app.buttons["Start"].waitForExistence(timeout: 5))
+        settled(1)
         for _ in 0..<8 where !app.staticTexts["Errors by exercise"].exists { app.swipeUp(velocity: 400) }
         shot("errors")
     }
@@ -1902,6 +1908,7 @@ final class UITests: XCTestCase {
         begin("{\(common),\"technique\":{\"materials\":[\"major\"],\"forms\":[\"Scale or arpeggio\"],\"tempo\":120,\"keys\":[7],\"times\":9,\"drill\":{\"figure\":4,\"octaves\":2,\"loudness\":\"Growing, then fading\",\"softest\":1,\"loudest\":6}}}", ["shaded"])
         app.buttons["Scales and exercises"].tap()
         XCTAssertTrue(app.buttons["Start"].waitForExistence(timeout: 5))
+        settled(1)
         for _ in 0..<24 where !app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Each change lasts'")).firstMatch.isHittable { app.swipeUp(velocity: 400) }
         shot("chosen")
         step("pedal")
@@ -2308,6 +2315,7 @@ final class UITests: XCTestCase {
         app.navigationBars.buttons.firstMatch.tap()
         step("leave")
         XCTAssertTrue(app.buttons["Start"].waitForExistence(timeout: 5))
+        settled(1)
         for _ in 0..<24 where !app.segmentedControls.buttons["Numerals"].isHittable { app.swipeUp(velocity: 500) }
         app.segmentedControls.buttons["Numerals"].tap()
         for _ in 0..<12 where !app.segmentedControls.buttons["Charleston"].isHittable { app.swipeUp(velocity: 400) }
@@ -2647,6 +2655,7 @@ final class UITests: XCTestCase {
         app.buttons["Confirm"].tap()
         let own = app.staticTexts.matching(NSPredicate(format: "label MATCHES 'C · [0-9]+ bars?'")).firstMatch
         XCTAssertTrue(app.buttons["Start"].waitForExistence(timeout: 5))
+        settled(1)
         for _ in 0..<6 where !own.isHittable { app.swipeUp(velocity: 400) }
         own.tap()
         XCTAssertTrue(line(1).waitForExistence(timeout: 10))
@@ -3643,6 +3652,7 @@ final class UITests: XCTestCase {
         shot("piece landscape")
         app.navigationBars.buttons.firstMatch.tap()
         XCTAssertTrue(app.buttons["Start"].waitForExistence(timeout: 5))
+        settled(1)
         app.buttons["Start"].tap()
         step("pedal")
         XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'right hand alone'")).firstMatch.waitForExistence(timeout: 10))
@@ -3828,6 +3838,8 @@ final class UITests: XCTestCase {
         // The newest one is the last. The question about notifications comes at any moment of the first start, over the pictures.
         for _ in 0..<5 where !photos.buttons["Share"].firstMatch.waitForExistence(timeout: 3) {
             if system.buttons["Don’t Allow"].exists { system.buttons["Don’t Allow"].tap() }
+            // The welcome comes late on a busy Mac.
+            if photos.buttons["Continue"].exists { photos.buttons["Continue"].tap() }
             all.element(boundBy: all.count - 1).tap()
         }
         settled(2)
@@ -3853,6 +3865,7 @@ final class UITests: XCTestCase {
     func whole(line: UInt = #line) {
         let all = app.buttons["The whole piece"]
         XCTAssertTrue(all.waitForExistence(timeout: 60), "the choice after the photo", line: line)
+        settled(2)
         shot("all or some")
         // A tap while the page is still coming is lost.
         for _ in 0..<3 where all.exists { all.tap(); _ = all.waitForNonExistence(timeout: 3) }
@@ -4008,6 +4021,7 @@ final class UITests: XCTestCase {
         let some = app.buttons["Only some bars"]
         XCTAssertTrue(some.waitForExistence(timeout: 60))
         XCTAssertTrue(app.buttons["The whole piece"].exists)
+        settled(2)
         shot("all or some")
         some.tap()
         // A tap chooses, a tap on another bar chooses that one instead, a tap on the only one takes it away.
@@ -5039,6 +5053,7 @@ final class UITests: XCTestCase {
         see("Connected")
         app.buttons["Progressions"].tap()
         XCTAssertTrue(app.buttons["Start"].waitForExistence(timeout: 5))
+        settled(1)
         app.buttons["Settings"].tap()
         func find(_ element: XCUIElement) { for _ in 0..<16 where !element.isHittable { app.swipeUp(velocity: 500) } }
         let round = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Practice round before a new exercise'")).firstMatch
@@ -5192,6 +5207,7 @@ final class UITests: XCTestCase {
         see("Connected")
         sound {
             XCTAssertTrue(stepper("soft (49 of 127)").waitForExistence(timeout: 5))
+            settled(1)
             stepper("soft (49 of 127)").buttons.element(boundBy: 1).tap()
             XCTAssertTrue(stepper("soft (54 of 127)").waitForExistence(timeout: 3))
             shot("home settings")
@@ -5288,11 +5304,13 @@ final class UITests: XCTestCase {
         for name in trainings {
             enter(app.buttons[name])
             XCTAssertTrue(app.buttons["Settings"].firstMatch.waitForExistence(timeout: 10), name)
+            settled(1)
             app.buttons["Settings"].firstMatch.tap()
             XCTAssertTrue(app.navigationBars[name].buttons["Done"].waitForExistence(timeout: 5), "\(name): not its own page")
             shot("menu at \(name)")
             app.navigationBars[name].buttons.firstMatch.tap()
             XCTAssertTrue(app.navigationBars["Settings"].waitForExistence(timeout: 5), "\(name): no way up")
+            settled(1)
             app.buttons["Done"].firstMatch.tap()
             sleep(1)
             app.navigationBars.buttons.firstMatch.tap()
@@ -5302,6 +5320,7 @@ final class UITests: XCTestCase {
         enter(app.buttons["Rhythm"])
         app.buttons["Settings"].firstMatch.tap()
         XCTAssertTrue(app.navigationBars["Rhythm"].buttons["Done"].waitForExistence(timeout: 5))
+        settled(1)
         app.navigationBars["Rhythm"].buttons.firstMatch.tap()
         sleep(1)
         lead(to: "Sight reading")
@@ -5319,6 +5338,7 @@ final class UITests: XCTestCase {
     func testSettingsFromElsewhere() {
         func gear(_ name: String, top: Bool = true, line: UInt = #line) {
             XCTAssertTrue(app.buttons["Settings"].firstMatch.waitForExistence(timeout: 10), "\(name): no gear", line: line)
+            settled(1)
             app.buttons["Settings"].firstMatch.tap()
             let bar = app.navigationBars[name].buttons
             XCTAssertTrue(bar["Done"].waitForExistence(timeout: 5), "\(name): the menu does not open at it", line: line)
@@ -5354,10 +5374,12 @@ final class UITests: XCTestCase {
         shot("page of a piece")
         gear("Learn a piece")
         XCTAssertTrue(line(1).waitForExistence(timeout: 5), "the piece is gone after the menu")
+        settled(1)
         app.navigationBars.buttons.firstMatch.tap()
         sleep(1)
         app.navigationBars.buttons.firstMatch.tap()
         if app.buttons["Repertoire"].waitForExistence(timeout: 5) {
+            settled(1)
             app.buttons["Repertoire"].tap()
             XCTAssertTrue(title("Next pieces").waitForExistence(timeout: 10))
             gear("Repertoire")
@@ -5384,6 +5406,7 @@ final class UITests: XCTestCase {
         func find(_ text: String, _ name: String, tap: Bool = true) {
             let field = app.searchFields.firstMatch
             XCTAssertTrue(field.waitForExistence(timeout: 5))
+            settled(1)
             field.tap()
             field.typeText(text)
             let row = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", name)).firstMatch
@@ -5410,6 +5433,7 @@ final class UITests: XCTestCase {
         field.tap()
         field.typeText("xylophone")
         XCTAssertTrue(app.staticTexts["Nothing found for “xylophone”."].waitForExistence(timeout: 5))
+        settled(1)
         field.buttons.firstMatch.tap()
         // Behind a switch that is off: to the switch.
         find("Show them after", "Show them after", tap: false)
@@ -5443,6 +5467,7 @@ final class UITests: XCTestCase {
         see("Connected")
         enter(app.buttons["Rhythm"])
         XCTAssertTrue(app.buttons["Start"].waitForExistence(timeout: 5))
+        settled(1)
         app.buttons["Start"].tap()
         // Standing ready, in the count-off, in the middle, and in a pause.
         gear("Rhythm")
@@ -5494,6 +5519,7 @@ final class UITests: XCTestCase {
         see("Connected")
         enter(app.buttons["Rhythm"])
         XCTAssertTrue(app.buttons["Start"].waitForExistence(timeout: 5))
+        settled(1)
         app.buttons["Start"].tap()
         step("pedal")
         plays()
@@ -5543,7 +5569,7 @@ final class UITests: XCTestCase {
     /// Another colour for the right notes, picked as the user does; the pictures show it on the staff.
     func testColor() {
         // In a simulator without the services that no test needs it is a button, else a colour well.
-        let well = app.descendants(matching: .any)["Color of right notes"].firstMatch
+        let well = app.descendants(matching: .any).matching(NSPredicate(format: "label == 'Color of right notes' AND elementType != %d", XCUIElement.ElementType.staticText.rawValue)).firstMatch
         step("add A")
         see("Connected")
         app.buttons["Sight reading"].tap()
@@ -5551,9 +5577,9 @@ final class UITests: XCTestCase {
         XCTAssertTrue(app.buttons["Settings"].waitForExistence(timeout: 5))
         app.buttons["Settings"].tap()
         lead(to: "Sheet music and colors")
-        well.tap()
         let grid = app.otherElements["Color Spectrum"].firstMatch
-        XCTAssertTrue(grid.waitForExistence(timeout: 5))
+        for _ in 0..<3 where !grid.exists { well.tap(); _ = grid.waitForExistence(timeout: 5) }
+        XCTAssertTrue(grid.exists)
         // A blue in the middle of the grid's second column.
         grid.coordinate(withNormalizedOffset: CGVector(dx: 0.125, dy: 0.45)).tap()
         shot("picker")
@@ -6189,6 +6215,7 @@ final class UITests: XCTestCase {
             if app.buttons["Settings"].exists {
                 app.buttons["Settings"].tap()
                 XCTAssertTrue(app.buttons["Done"].waitForExistence(timeout: 5))
+                settled(1)
                 app.buttons["Done"].tap()
                 XCTAssertTrue(app.buttons["Pause"].waitForExistence(timeout: 5), "\(title) after the settings")
             }

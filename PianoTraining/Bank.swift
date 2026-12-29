@@ -150,8 +150,8 @@ struct Stack {
 struct Piece {
     static let quarter = 480
 
-    /// Legato: under a slur, with a note of the slur after it. A grace note is shown and not judged; of an ornament and of a
-    /// rolled chord only the beginning is.
+    /// Legato: under a slur, with a note of the slur after it. A grace note is shown and not judged; of an ornament the beginning
+    /// and the keys are, of a rolled chord only the beginning.
     enum Touch: Int { case plain, legato, staccato, grace, ornament, rolled }
     /// `key` is 0 for a rest. A note tied to the one before has no length of its own.
     /// `staff`: 0 for the right hand, 1 for the left one. `row`: the staff on which it stands, where there are more than two.
@@ -160,7 +160,17 @@ struct Piece {
         var row: Int?
         /// Where the last of the notes begins that are tied to it.
         var last: Int?
+        var ornament: Ornament?
         var place: Int { row ?? staff }
+    }
+    /// The keys above and below its note that an ornament goes to. How many strokes, how fast, and whether it begins with the note or the key beside it, is free
+    /// (C. P. E. Bach, "Versuch", chapter 2; J. S. Bach's table for Wilhelm Friedemann).
+    struct Ornament: Equatable {
+        /// Which of the two comes first; `ending`: the key below only at the end, after the one above, as a trill closes.
+        enum Order { case free, above, below, ending }
+        var above: Set<Int> = [], below: Set<Int> = [], order = Order.free
+        /// Of a sign that the app does not know.
+        static func any(_ key: Int) -> Ornament { Ornament(above: [key + 1, key + 2], below: [key - 1, key - 2]) }
     }
     struct Column { let tick: Int, x: Int }
     /// `upright`: added to the code of a sign that is turned to stand on its left end, as the wave of a rolled chord.

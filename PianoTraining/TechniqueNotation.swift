@@ -211,7 +211,7 @@ extension Piece {
         for part in parts {
             let first = notes.count, start = ticks
             func moved(_ note: Int) -> Int { note < -1 ? note - first : note < 0 ? note : note + first }
-            notes += part.notes.map { Note(key: $0.key, start: $0.start + start, end: $0.end + start, staff: $0.staff, voice: $0.voice, touch: $0.touch, row: $0.row, last: $0.last.map { $0 + start }) }
+            notes += part.notes.map { Note(key: $0.key, start: $0.start + start, end: $0.end + start, staff: $0.staff, voice: $0.voice, touch: $0.touch, row: $0.row, last: $0.last.map { $0 + start }, ornament: $0.ornament) }
             lines += part.lines.map { line in
                 let here = numbers.filter { $0.tick >= line.start + start && $0.tick < line.end + start }, step = Engraver.space * 2
                 // The rows' room, for as many as stand above each other.

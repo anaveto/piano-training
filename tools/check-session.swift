@@ -28,6 +28,16 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
         played { [Hit(key: 63, on: $0.on, off: $0.on + Double(ms) / 1000 - 0.01), Hit(key: 64, on: $0.on + Double(ms) / 1000, off: $0.off)] }
     }
     expect("the key beside it, corrected after 80 to 500 ms: \(after) %", after.allSatisfy { $0 >= without && $0 < 100 })
+    // Late alone it is yellow, late after a wrong key red; a wrong key after it changes nothing.
+    let colors = [(false, 0.15, 0.0), (true, 0.15, 0.0), (true, 0.28, 0.0), (false, 0.15, 0.3)].map { isWrong, late, again in
+        let own = passage(line)
+        play(own, exact(own).flatMap { hit -> [Hit] in
+            guard hit.key == 64, hit.on < 103 else { return [hit] }
+            return (isWrong ? [Hit(key: 63, on: hit.on, off: hit.on + 0.1)] : []) + [Hit(key: 64, on: hit.on + late, off: hit.off)] + (again > 0 ? [Hit(key: 63, on: hit.on + again, off: hit.on + again + 0.1)] : [])
+        })
+        return own.marks[own.piece.notes.firstIndex { $0.key == 64 }!]
+    }
+    expect("late, late after a wrong key by 150 and 280 ms, late and then a wrong key: \(colors.map { $0.map { "\($0)" } ?? "-" })", colors == [.off, .wrong, .wrong, .off])
 }
 
 /// What a tap on the sign beside a note says: with the numbers of what was played.
@@ -47,6 +57,195 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
     })
     let said = own.reasons.sorted { $0.tick < $1.tick }.flatMap(\.info).map { $0.components(separatedBy: ", green from")[0] }
     expect("the signs in words: \(said.joined(separator: "; "))", said == ["B♮ played instead of B♭", "C late by 120 ms", "C short, held 0.8 of 1.5 s, an eighth is 0.75 s", "A missed", "A key is still down in the rest"])
+}
+
+/// A wrong key belongs to the line that is played, also when all its notes were struck and one of the line before was left out.
+@MainActor func strays() {
+    var work = piece(sheet([(0, "C4:4 D4:4 E4:4 F4:4 | G4:4 A4:4 B4:4 G4:4 | C5:1")]))
+    work.excerpts = [Excerpt(id: work.id + "/1", bars: 0..<3)]; Pieces.shared.save(work)
+    for own in trainings where !own.isCheckUp && !own.part && !own.name.hasPrefix("heard first") {
+        Clock.now = 2000; Speeds.shared = Speeds(isKept: false)
+        var settings = Settings(); own.set(&settings); settings.options.dynamics = .no; settings[practice: own.subject] = .off
+        let (reader, _, _, hand) = session(own.subject, settings)
+        reader.start(settings, waiting: false)
+        // The first line that has a tempo, and the one after it: after a mistake most trainings go on in free tempo.
+        var begin = -1, stray: Int?
+        func low(_ number: Int) -> Int { reader.passages[number].piece.notes.filter { $0.key > 0 }.map(\.key).min()! - 3 + reader.passages[number].shift }
+        hand.change = { number, tick, key, hit in
+            let notes = reader.passages[number].piece.notes.filter { $0.key > 0 && $0.touch != .grace && $0.end > $0.start }, last = notes.map(\.start).max()!
+            guard stray == nil else { return [hit] }
+            if begin < 0 { begin = number; return [] }
+            guard number == begin + 1, tick == last else { return [hit] }
+            stray = low(number)
+            return [hit, Hit(key: stray!, on: hit.on + 0.35 * (hit.off - hit.on), off: hit.on + 0.45 * (hit.off - hit.on))]
+        }
+        hand.go(Clock.now + 300) {
+            guard begin >= 0, reader.playing > begin else { return false }
+            let own = reader.passages[begin + 1]
+            guard own.isFree else { return stray != nil && Clock.now > own.end + 1 }
+            if stray == nil, reader.playing == begin + 1, own.waiting == own.piece.notes.filter({ $0.key > 0 && $0.touch != .grace && $0.end > $0.start }).map(\.start).max() {
+                stray = low(begin + 1)
+                reader.key(stray!, true, Clock.now)
+            }
+            return stray != nil
+        }
+        let found = stray == nil ? [] : reader.passages[begin...begin + 1].map { $0.extras.map(\.key) }, isFree = begin >= 0 && reader.passages[begin + 1].isFree
+        // Where the music waits, any key is the right one in Rhythm.
+        let wrong = isFree && reader.passages[begin + 1].tapping?.split != nil ? 0 : 1
+        reader.stop()
+        expect("\(own.name): a wrong key at the last note\(isFree ? " in free tempo" : ""), the line before with a note left out: \(found)", found.count == 2 && found[0].isEmpty && found[1].count == wrong)
+    }
+}
+
+/// The keys of an ornament count: its own ones are right in any number, one that is not its own makes the note red and is one mistake.
+@MainActor func ornaments() {
+    /// In the left hand two octaves lower. The sign stands at one of the notes of the first bar.
+    func music(_ text: String, _ marks: Set<String>, at event: Int = 1, sharps: Int = 0, isLeft: Bool = false) -> Sheet {
+        let low = text.replacing(#/([A-G][#b]?)([0-9])/#) { "\($0.1)\(Int($0.2)! - 2)" }
+        var out = isLeft ? sheet([(0, text.split(separator: "|").map { _ in "r:1" }.joined(separator: " | ")), (1, low)], sharps: sharps) : sheet([(0, text)], sharps: sharps)
+        out.bars[0].voices[isLeft ? 1 : 0].events[event].marks.formUnion(marks)
+        return out
+    }
+    /// The key of this name nearest to another one.
+    func key(_ name: Substring, by near: Int) -> Int { let own = pitch(name + "5").key; return own + 12 * Int((Double(near - own) / 12).rounded()) }
+    /// The first ornamented note stroke by stroke, the other ones as they are written.
+    func strokes(_ own: Passage, _ hits: [Hit], _ names: String, each: Double) -> [Hit] {
+        let note = own.piece.notes.filter { $0.ornament != nil }.min { ($0.start, -$0.key) < ($1.start, -$1.key) }!, on = own.start + Double(note.start) * own.tick
+        return hits.flatMap { hit -> [Hit] in
+            guard hit.key == note.key, abs(hit.on - on) < 0.001 else { return [hit] }
+            let keys = names.split(separator: " ").map { key($0, by: note.key) }
+            return keys.enumerated().map { Hit(key: $0.element, on: on + Double($0.offset) * each, off: $0.offset == keys.count - 1 ? max(hit.off, on + Double(keys.count) * each) : on + Double($0.offset + 1) * each - 0.01) }
+        }
+    }
+    func freely(_ own: Passage, _ hits: [Hit]) {
+        own.free()
+        var now = 100.0, last = hits[0].on
+        for hit in hits.sorted(by: { ($0.on, $0.key) < ($1.on, $1.key) }) { now += min(0.45, hit.on - last); last = hit.on; own.follow(hit.key, at: now, velocity: 60) }
+        own.finish(at: now + 1)
+        own.judge()
+    }
+    /// In free tempo nothing is wrong, and all that was played is green, whatever keys the ornament had.
+    func oddFreely(_ own: Passage) -> String? {
+        let all = own.piece.notes.indices.filter { own.piece.notes[$0].key > 0 && own.piece.notes[$0].end > own.piece.notes[$0].start && own.piece.notes[$0].touch != .grace }
+        return own.shownExtras.isEmpty && Double(own.score.count) == own.score.points && all.allSatisfy { own.marks[$0] == .right } ? nil : "\(row(own)), shown \(own.shownExtras.map(\.key)), \(own.score.points) of \(own.score.count)"
+    }
+    /// What is not as it is to be.
+    func odd(_ own: Passage, _ wrong: Set<Int>) -> String? {
+        let all = own.piece.notes.indices.filter { own.piece.notes[$0].key > 0 && own.piece.notes[$0].end > own.piece.notes[$0].start && own.piece.notes[$0].touch != .grace }
+        let green = all.filter { own.marks[$0] == .right }, red = all.filter { own.marks[$0] == .wrong }, points = Double(own.score.count) - own.score.points
+        let isRight = Set(own.extras.map(\.key)) == wrong && own.extras.count == wrong.count && points == (wrong.isEmpty ? 0 : 1) && green.count == all.count - (wrong.isEmpty ? 0 : 1) && red.allSatisfy { own.piece.notes[$0].ornament != nil } && green.count + red.count == all.count
+        return isRight ? nil : "\(row(own)), wrong keys \(own.extras.map(\.key)), \(points) points lost"
+    }
+    let plain = "A4:4 D5:2 G4:4 | A4:1"
+    typealias Case = (name: String, text: String, marks: Set<String>, at: Int, sharps: Int, right: [String], wrong: [(String, String)])
+    let cases: [Case] = [
+        ("trill", plain, ["trill-mark"], 1, 0, ["D", "D E D E D", "E D E D", "D E D E D C D", "E D E D E D C# D", "D E D E D E D E D E D E D E"],
+         [("D C D C D E D E", "C"), ("C D E D E D", "C"), ("D E D C D E D", "C"), ("D E D E D F D E D", "F"), ("D Eb D Eb D", "Eb"), ("D E D E D B D", "B"), ("D C# D C D E D", "C C#")]),
+        ("trill, the note after it is its upper key", "A4:4 D5:2 E5:4 | A4:1", ["trill-mark"], 1, 0, ["D", "D E D E D", "E D E D C D"], [("D C D E D", "C")]),
+        ("trill, the note after it is the key below", "A4:4 D5:2 C5:4 | A4:1", ["trill-mark"], 1, 0, ["D", "D E D E D", "D E D E D C D"], [("D C D E D", "C"), ("D E D F D", "F")]),
+        ("trill with a flat", plain, ["trill-mark", "above flat"], 1, 0, ["D Eb D Eb D", "Eb D Eb D C D"], [("D E D E D", "E")]),
+        ("trill, the signature has a sharp", "A4:4 E5:2 G4:4 | A4:1", ["trill-mark"], 1, 2, ["E F# E F# E", "F# E F# E D E"], [("E F E F E", "F"), ("E D E F# E", "D")]),
+        ("trill, a flat before it in the bar", "Eb5:4 D5:2 G4:4 | A4:1", ["trill-mark"], 1, 0, ["D Eb D Eb D"], [("D E D E D", "E")]),
+        ("trill on the upper note of a chord", "A4:4 F4+D5:2 G4:4 | A4:1", ["trill-mark"], 1, 0, ["D E D E D", "D E D C D"], [("D C D E D", "C")]),
+        ("short trill", plain, ["inverted-mordent"], 1, 0, ["D", "D E D", "E D E D"], [("D C D", "C"), ("D Eb D", "Eb")]),
+        ("mordent", plain, ["mordent"], 1, 0, ["D", "D C D", "D C# D", "D C D C D"], [("D E D", "E"), ("D B D", "B")]),
+        ("turn", plain, ["turn"], 1, 0, ["D", "E D C D", "D E D C D", "E D C# D"], [("C D E D", "C"), ("E D B D", "B"), ("F D C D", "F")]),
+        ("turn after the note", plain, ["delayed-turn"], 1, 0, ["D", "D E D C D"], [("D C D E D", "C")]),
+        ("inverted turn", plain, ["inverted-turn"], 1, 0, ["D", "C D E D", "D C D E D"], [("E D C D", "E")]),
+        ("tremolo on one note", plain, ["tremolo-3"], 1, 0, ["D", "D D D D D D"], [("D D E D D", "E")])
+    ]
+    for own in cases {
+        let all: [(String, String)] = own.right.map { ($0, "") } + own.wrong
+        var wrong: [String] = [], count = 0
+        for isLeft in [false, true] { for isFree in [false, true] { for each in [0.06, 0.12] {
+            for (names, keys) in all {
+                let line = passage(music(own.text, own.marks, at: own.at, sharps: own.sharps, isLeft: isLeft)), hits = strokes(line, exact(line), names, each: each)
+                if isFree { freely(line, hits) } else { play(line, hits) }
+                let note = line.piece.notes.first { $0.ornament != nil }!.key
+                count += 1
+                let odds = Set(keys.split(separator: " ").map { key($0, by: note) })
+                if let what = isFree ? oddFreely(line) : odd(line, odds) { wrong.append("\(names), \(isLeft ? "left" : "right") hand\(isFree ? ", free" : ""), \(each) s: \(what)") }
+            }
+        } } }
+        expect("\(own.name), \(count) times: \(wrong.isEmpty ? "as it is to be" : "\(wrong.count) not, \(wrong.prefix(3))")", wrong.isEmpty)
+    }
+
+    // What a tap on the sign beside the note says.
+    let told = passage(music(plain, ["trill-mark"])); play(told, strokes(told, exact(told), "D C D C D E D E", each: 0.12))
+    expect("in words: \(told.reasons.flatMap(\.words)), \(told.reasons.flatMap(\.info))", told.reasons.flatMap(\.words) == ["played C"] && told.reasons.flatMap(\.info).map { $0.components(separatedBy: ", green from")[0] } == ["D with C in its ornament, which goes to E, and to C only at its end"])
+
+    // Between two notes, with grace notes, rolled, and written out.
+    func change(_ name: String, _ sheet: Sheet, _ isRight: Bool, _ change: (Hit) -> [Hit]) {
+        let own = passage(sheet); play(own, exact(own).flatMap(change))
+        expect("\(name): \(row(own)), wrong keys \(own.extras.map(\.key)), \(percent(own)) %", isRight == (percent(own) == 100) && isRight == own.extras.isEmpty)
+    }
+    let two = music("D5:2 G5:2 | A4:1", ["tremolo-to-3"], at: 0)
+    func turned(_ third: Int) -> (Hit) -> [Hit] {
+        { hit in
+            guard hit.on < 103 else { return [hit] }
+            return hit.key == 79 ? [] : (0..<20).map { number in
+                let on = hit.on + Double(number) * 0.2
+                return Hit(key: number == 3 ? third : number % 2 == 0 ? 74 : 79, on: on, off: on + 0.19)
+            }
+        }
+    }
+    change("a tremolo between two notes", two, true, turned(79))
+    change("a tremolo between two notes, one wrong key", two, false, turned(81))
+    func graced(_ key: Int) -> (Hit) -> [Hit] { { hit in hit.key == 74 ? [Hit(key: key, on: hit.on - 0.08, off: hit.on - 0.01), hit] : [hit] } }
+    let grace = sheet([(0, "A4:4 C5:8g D5:2 G4:4 | A4:1")])
+    change("a grace note", grace, true, graced(72))
+    change("another key instead of the grace note", grace, false, graced(71))
+    let rolled = music("A4:4 C4+E4+G4:2 G5:4 | A5:1", ["arpeggiate"])
+    change("a rolled chord", rolled, true) { hit in var hit = hit; if hit.on == 101 { hit.on += Double(hit.key - 60) * 0.02 }; return [hit] }
+    change("a rolled chord, one wrong key", rolled, false) { hit in var hit = hit; if hit.on == 101 { hit.on += Double(hit.key - 60) * 0.02; if hit.key == 64 { hit.key = 65 } }; return [hit] }
+    let long = sheet([(0, "D5:16 E5:16 D5:16 E5:16 D5:16 E5:16 D5:16 E5:16 D5:2 | A4:1")])
+    change("a trill written out", long, true) { [$0] }
+    change("a trill written out, begun with the key below", long, false) { hit in [Hit(key: hit.on == 100.25 ? 72 : hit.key, on: hit.on, off: hit.off)] }
+
+    // In a session, line after line without a gap, a trill at the end of one: where a wrong key goes, and what the next line begins with.
+    func lines(_ sheets: [Sheet], _ hits: ([Passage]) -> [Hit]) -> [Passage] {
+        Clock.now = 2000
+        let work = piece(sheet([(0, "C4:1")])), (reader, _, statistics, _) = session(.passages, Settings())
+        reader.start(Settings(), waiting: false, part: .init(id: work.id, bars: 0..<1, tempo: 60))
+        (reader.passages, reader.rows, reader.playing, reader.answered, reader.current, reader.isLast) = ([], [], 0, 100, 0, true)
+        var start = 2010.0
+        for sheet in sheets { let own = passage(sheet); own.schedule(start: start, tick: own.pace); reader.write(own); start = own.end }
+        let all = hits(reader.passages).flatMap { [(t: $0.on, key: $0.key, down: true), (t: $0.off, key: $0.key, down: false)] }.sorted { ($0.t, $0.down ? 1 : 0) < ($1.t, $1.down ? 1 : 0) }
+        func go(_ time: Double) { while Clock.now + 0.01 < time { Clock.now += 0.01; reader.advance(to: Clock.now) }; Clock.now = max(Clock.now, time) }
+        for own in all { go(own.t); if own.down { statistics.notes.strike(own.key, 60) }; reader.key(own.key, own.down, own.t) }
+        let own = reader.passages
+        go(start + 3); reader.stop()
+        return own
+    }
+    let first = sheet([(0, "E5:4 F5:4 G5:2 | E5:1"), (1, "C3:2 G3:2 | C3:1")]), ends = music("A4:4 B4:4 D5:2", ["trill-mark"], at: 2), next = sheet([(0, "C5:4 E5:4 G5:2")])
+    var own = lines([first, ends, next]) { all in exact(all[0]).filter { $0.key != 55 } + strokes(all[1], exact(all[1]), "D C D C D E D E D E D E D", each: 0.14) + exact(all[2]) }
+    expect("a trill begun with the key below, after a line with a note left out: \(own.map { row($0) }), wrong keys \(own.map { $0.extras.map(\.key) })", own[0].extras.isEmpty && odd(own[1], [72]) == nil && odd(own[2], []) == nil)
+    own = lines([first, ends, next]) { all in exact(all[0]) + strokes(all[1], exact(all[1]), "D E D E D E D E D E D C D", each: 0.14) + exact(all[2]) }
+    expect("a trill with its ending, then its lower key at once: \(own.map { row($0) }), wrong keys \(own.map { $0.extras.map(\.key) })", own.allSatisfy { odd($0, []) == nil })
+
+    // Begun again after a pause it counts anew; in free tempo it is over when no more keys come.
+    for isFree in [false, true] {
+        Clock.now = 2000
+        let work = piece(music("A4:4 D5:2 G4:4 | A4:4 B4:4 D5:2", ["trill-mark"])), (reader, _, statistics, hand) = session(.passages, Settings())
+        reader.start(Settings(), waiting: false, part: .init(id: work.id, bars: 0..<2, tempo: 60, isFree: isFree))
+        let own = reader.passages[0]
+        if isFree {
+            for key in [69, 74, 72, 74, 76, 74, 67, 69, 71, 74] {
+                for _ in 0..<15 { Clock.now += 0.01; reader.advance(to: Clock.now) }
+                statistics.notes.strike(key, 60); reader.key(key, true, Clock.now); reader.key(key, false, Clock.now + 0.1)
+            }
+            for _ in 0..<100 { Clock.now += 0.01; reader.advance(to: Clock.now) }
+            expect("in a session in free tempo: \(row(own)), wrong keys \(own.extras.map(\.key))", odd(own, [72]) == nil && own.waiting == nil)
+        } else {
+            hand.change = { _, tick, _, hit in tick == 480 ? [Hit(key: 72, on: hit.on, off: hit.on + 0.1)] : [hit] }
+            hand.go(own.start + 1.15)
+            let before = own.extras.map(\.key)
+            reader.pause(); reader.resume(); hand.again(); hand.change = { _, _, _, hit in [hit] }
+            hand.go(own.end + 1.5)
+            expect("a wrong key in it, a pause, and once more: \(before), then \(row(own)), wrong keys \(own.extras.map(\.key))", before == [72] && odd(own, []) == nil)
+        }
+        reader.stop()
+    }
 }
 
 /// Played in another key than written, a wrong key has the name of the key that was pressed, in the key that is played; its note stands on the page as it is written.
@@ -1413,24 +1612,28 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
         wait(0.15) { sign.look(); return false }
         trainer.key(30, true); trainer.key(30, false)
         until("play"); print("    \(name): \(sign.told())")
-        same("\(name), the first question, one key too early", sign.take() + " \(trainer.strays)", "listen play 1")
+        // One note is all there is to hear: a key after its beginning is the answer.
+        same("\(name), the first question, one key too early", sign.take() + " \(trainer.strays)", "listen play \(asksNotes ? 0 : 1)")
         trainer.stop(); sign.look(); trainer.start(settings); until("play")
         same("\(name), after a pause", sign.take(), "- listen play")
         let keys = asksNotes ? trainer.notes.question.map { [$0] } : trainer.short.question!.answer.map { $0.map(\.key) }
-        for key in keys.joined() { trainer.key(key + 1, true) }; keys.joined().forEach { trainer.key($0 + 1, false) }
+        // Keys that are right in no octave: with a right one the question waits for the rest of the answer.
+        let classes = Set(keys.joined().map { $0 % 12 }), off = (1...11).first { step in !keys.joined().contains { classes.contains(($0 + step) % 12) } }!, low = (24...35).first { !classes.contains($0 % 12) }!
+        print("    \(name): \(keys), wrong by \(off), \(low)")
+        for key in keys.joined() { trainer.key(key + off, true) }; keys.joined().forEach { trainer.key($0 + off, false) }
         if !asksNotes {
             // More keys, and the last one stays down.
-            for _ in 0..<7 { wait(0.2) { sign.look(); return false }; trainer.key(31, true); trainer.key(31, false) }
-            trainer.key(31, true); wait(1.3) { sign.look(); return false }
+            for _ in 0..<7 { wait(0.2) { sign.look(); return false }; trainer.key(low, true); trainer.key(low, false) }
+            trainer.key(low, true); wait(1.3) { sign.look(); return false }
             same("\(name), while keys come and one is down", sign.take(), "play")
-            trainer.key(31, false)
+            trainer.key(low, false)
         }
         let up = now; until("listen"); let waited = now - up
         if !asksNotes { expect("turns, \(name): heard again \(String(format: "%.2f", waited)) s after the last key was up", waited > 0.99 && waited < 1.3) }
         until("play"); same("\(name), heard again", sign.take(), "play listen play")
         wait(0.4); asksNotes ? trainer.notes.replay() : trainer.short.replay(); sign.look()
         let stops = player.stops; trainer.key(keys[0][0], true)
-        same("\(name), a first key while it sounds again", sign.take() + " \(player.stops - stops) \(trainer.strays)", "listen play 1 1")
+        same("\(name), a first key while it sounds again", sign.take() + " \(player.stops - stops) \(trainer.strays)", asksNotes ? "listen - 1 0" : "listen play 1 1")
         for (index, key) in keys.joined().enumerated() where index > 0 { trainer.key(key, true) }
         keys.joined().forEach { trainer.key($0, false) }
         wait(6) { sign.look(); return sign.row.count == 4 }
@@ -1716,7 +1919,7 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
 
 MainActor.assumeIsolated {
     settle()
-    let all: [(name: String, run: () -> Void)] = [("slips", slips), ("told", told), ("elsewhere", elsewhere), ("pedalled", pedalled), ("cursors", cursors), ("saved", saved), ("thirds", thirds), ("pickups", pickups), ("lastNote", lastNote), ("borders", borders), ("swings", swings), ("countOffs", countOffs), ("waits", waits), ("compound", compound), ("ticksBetween", ticksBetween), ("legato", legato), ("evenness", evenness),
+    let all: [(name: String, run: () -> Void)] = [("slips", slips), ("told", told), ("strays", strays), ("ornaments", ornaments), ("elsewhere", elsewhere), ("pedalled", pedalled), ("cursors", cursors), ("saved", saved), ("thirds", thirds), ("pickups", pickups), ("lastNote", lastNote), ("borders", borders), ("swings", swings), ("countOffs", countOffs), ("waits", waits), ("compound", compound), ("ticksBetween", ticksBetween), ("legato", legato), ("evenness", evenness),
                                                   ("library", library), ("pauses", pauses), ("upcoming", upcoming), ("firstTimes", firstTimes), ("ladder", ladder), ("whatever", whatever), ("skips", skips), ("clocks", clocks), ("questions", questions), ("solos", solos), ("turns", turns), ("logged", logged)]
     // One of them alone, and of the pauses one training: "pauses rhythm".
     for own in all where CommandLine.arguments.count < 2 || own.name == CommandLine.arguments[1] { own.run() }
