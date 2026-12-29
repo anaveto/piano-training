@@ -3,7 +3,7 @@
 Needs scikit-learn and pandas (pip). SOURCES.json: a list of pieces, {path, id, title, composer, style, collection, kind,
 source, licence}, `most` where harder extracts are not wanted, `least` where easier ones are not, `sings` for a song: the singer's notes go along,
 `piano`: of several pianos the number of the one that is taken, from 0; `shared`: four voices, which the hands share as they can; `free`: music without a metre, as chant. `bars`: only extracts around these bars, {thing: a bar
-from 0 for each time that it comes}, with one of the things twice; `had`: the extracts of the piece that are there, [first bar, bars] (tools/make-rhythm.py). LEVELS.pkl: the model for the level of an extract (levels.py). CHECK: check-extracts.swift, built; DATA: Verovio's
+from 0 for each time that it comes}, with one of the things twice; `had`: the extracts of the piece that are there, [first bar, bars] (tools/make-rhythm.py). `original`: the MuseScore file that `path` was made from, for the clefs that its export leaves out (clefs.py); `keyboard`: true for a collection of keyboard music, whose pieces are never for two players. LEVELS.pkl: the model for the level of an extract (levels.py). CHECK: check-extracts.swift, built; DATA: Verovio's
 data. An extract has four bars. It goes in when it can be engraved on one line or two and read back note by note in all 15 keys. With `parts` (music for four voices,
 parts.py) also on three and on four staves, there with three or two bars where it is too wide.
 
@@ -109,13 +109,18 @@ def place(score, number, root):
     return best[1] if best[0] > .9 else None
 
 
+def about(piece):
+    """Title and composer, by which music for two players is known; nothing for a collection of keyboard music and for four voices."""
+    return None if piece.get('keyboard') or is_shared(piece) else f"{piece['title']} {piece['composer']}"
+
+
 def one(job):
     """All extracts of one piece."""
     index, piece, old = job; out, why = [], collections.Counter()
     before = [(row, ET.fromstring(text)) for row, text in old]
     for _, root in before: met.add(alike(sounding(root)[0]))
     try:
-        score = extracts.Score(piece['path'], piece.get('sings', False), piece.get('piano'))
+        score = extracts.Score(piece['path'], piece.get('sings', False), piece.get('piano'), piece.get('original'), about(piece), is_shared(piece))
         there = [(row[8], place(score, struct.unpack('<H', row[2:4])[0], root)) for row, root in before]; short = [at for bars, at in there if at and bars < 4]
         windows = score.around(piece['bars'], piece.get('had', ())) if 'bars' in piece else [(a, b, 4) for a, b in score.windows(4, [at for bars, at in there if at and bars == 4], [a for a, _ in short])]
     except extracts.Unfit as e: return index, out, collections.Counter({'piece left out: ' + str(e): 1})
@@ -186,7 +191,7 @@ if __name__ == '__main__':
             table.append(struct.pack('<H', len(names)) + row[2:6] + struct.pack('<H', line) + row[8:])
             count[piece['style'], min(10, max(1, round(row[13 + home] / 25)))] += 1; flags.update(name for i, name in enumerate(DIFFICULTIES) if struct.unpack('<H', row[4:6])[0] >> i & 1)
         blocks.append(lzma.compress('\n'.join(text for _, text, *_ in mine).encode(), preset=6))
-        names.append(known.get(piece['id']) or {**{k: v for k, v in piece.items() if k not in ('path', 'most', 'least', 'sings', 'piano', 'shared', 'free', 'bars', 'had')}, 'title': titles.clean(piece['title'], piece['composer']), 'composer': titles.by(piece['composer'])})
+        names.append(known.get(piece['id']) or {**{k: v for k, v in piece.items() if k not in ('path', 'most', 'least', 'sings', 'piano', 'shared', 'free', 'bars', 'had', 'original', 'keyboard')}, 'title': titles.clean(piece['title'], piece['composer']), 'composer': titles.by(piece['composer'])})
     offset = 16 + 28 * len(table)
     for name, block in zip(names, blocks): name['offset'], name['length'] = offset, len(block); offset += len(block)
     end = lzma.compress(json.dumps(names, ensure_ascii=False).encode(), preset=6)

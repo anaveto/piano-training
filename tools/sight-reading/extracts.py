@@ -8,6 +8,7 @@ articulation, dynamics and pedal stay.
 import bisect, copy, re, sys, zipfile
 import xml.etree.ElementTree as ET
 from fractions import Fraction
+import clefs
 
 QUARTER = 480
 SEMITONES = dict(C=0, D=2, E=4, F=5, G=7, A=9, B=11)
@@ -79,13 +80,11 @@ class Slurs:
 
 
 class Score:
-    def __init__(self, path, sings=False, piano=None):
+    def __init__(self, path, sings=False, piano=None, original=None, about=None, shared=False):
         """`sings`: a song; the parts above the piano are not printed, but their notes go along for the app to play.
-        `piano`: of several pianos the number of the one that is taken, from 0."""
-        if path.endswith('.mxl'):
-            z = zipfile.ZipFile(path)
-            root = ET.fromstring(z.read(next(n for n in z.namelist() if n.endswith(('.xml', '.musicxml')) and 'META' not in n)))
-        else: root = ET.parse(path).getroot()
+        `piano`: of several pianos the number of the one that is taken, from 0. `original`: the MuseScore file it was made from, for the clefs that got lost.
+        `about`: title and composer, where the score may be for two players; nothing for a collection of keyboard music. `shared`: four voices, which the hands share."""
+        self.shared = shared; root = clefs.load(path); self.mended = clefs.mend(root, original, about is not None)
         parts = [p for p in root.findall('part') if p.find('.//note/pitch') is not None]
         staves = [max([int(e.text) for e in p.iter('staves')] or [1]) for p in parts]
         self.sung = []; self.staves = 2
@@ -102,6 +101,12 @@ class Score:
             parts, staves = parts[-1:], staves[-1:]
         if len(staves) == 1 and staves[0] > 2: self.staves = staves[0]
         elif staves not in ([2], [1, 1]): raise Unfit(f'staves {staves}')
+        if about and clefs.PLAYERS.search(about) and clefs.TWO_VOICES.search(about): raise Unfit('two instruments by name')
+        self.pair = staves == [1, 1] and about is not None
+        if self.pair:
+            names = {p.get('id'): p.findtext('part-name') or '' for p in root.iter('score-part')}
+            try: parts = clefs.hands(parts, [names.get(p.get('id'), '') for p in parts], about)
+            except clefs.TwoPlayers as e: raise Unfit(str(e))
         self.bars, self.items, self.marks, self.clefs, self.keys, self.words, self.slurs = [], [], [], [], [], [], []
         for number, part in enumerate(parts): self.read(part, number if len(parts) == 2 else None)
         self.items.sort(key=lambda i: i.start)
@@ -343,6 +348,14 @@ class Score:
             if len(used) > 3: raise Unfit('more than three staves')
             own = {s: k for k, s in enumerate(used, 1)}; items = [i for i in items if at(i.notes[0]) in own]
         staves = len(own)
+        if staves == 2 and not self.shared:
+            # One key for both hands now and then is struck by one of them; where it is so at half of the places, the left hand has nothing of its own.
+            struck = {s: {} for s in own}
+            for i in items:
+                for n in i.notes:
+                    if i.sounds and not i.grace and not any(t.get('type') == 'stop' for t in n.findall('tie')): struck[at(n)].setdefault(i.start, set()).add(midi(n))
+            upper, lower = struck.values(); both = upper.keys() & lower.keys(); same = sum(bool(upper[t] & lower[t]) for t in both)
+            if same >= 3 and 2 * same >= len(both): raise Unfit('both hands on the same keys')
         # Copies, without what does not belong here.
         copies = {}
         for item in items:
