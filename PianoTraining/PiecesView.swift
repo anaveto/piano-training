@@ -275,12 +275,12 @@ private struct ShelfView: View {
     @State private var search = ""
 
     var body: some View {
-        let found = search.isEmpty ? shelf.entries : shelf.entries.filter { ($0.title + " " + $0.composer).localizedStandardContains(search) }
+        let found = search.isEmpty ? shelf.entries : shelf.entries.filter { ($0.title + " " + $0.composer + " " + $0.heading).localizedStandardContains(search) }
         NavigationStack {
             PaperList {
                 if shelf.id == "Own" { ForEach(found) { row($0, $0.composer) } } else {
-                    ForEach(shelf.composers.filter { name in found.contains { $0.composer == name } }, id: \.self) { name in
-                        Section(name) { ForEach(found.filter { $0.composer == name }) { row($0, "") } }
+                    ForEach(shelf.headings.filter { name in found.contains { $0.heading == name } }, id: \.self) { name in
+                        Section(name) { ForEach(found.filter { $0.heading == name }) { row($0, $0.group == nil ? "" : $0.composer) } }
                     }
                 }
             }

@@ -116,7 +116,14 @@ final class Pieces {
 
     /// Ready scores in the app's private files: each with its title, unpacked when it is opened.
     struct Shelf: Identifiable {
-        struct Entry: Decodable, Identifiable { let id: String, title: String, composer: String, offset: Int, length: Int, source: String? }
+        struct Entry: Decodable, Identifiable {
+            let id: String, title: String, composer: String, offset: Int, length: Int, source: String?
+            /// The heading above it; without one it stands under its composer.
+            let group: String?
+            /// All of it is one exercise: it is practised in every key as soon as it is opened.
+            let whole: Bool?
+            var heading: String { group ?? composer }
+        }
         /// The file's name.
         let id: String
         let title: String, entries: [Entry]
@@ -141,10 +148,10 @@ final class Pieces {
 
         func text(_ entry: Entry) throws -> Data { try (Data(file[entry.offset..<entry.offset + entry.length]) as NSData).decompressed(using: .lzma) as Data }
 
-        /// The composers as they stand in the file, each once.
-        var composers: [String] { entries.reduce(into: []) { if $0.last != $1.composer, !$0.contains($1.composer) { $0.append($1.composer) } } }
+        /// The composers or other headings as they stand in the file, each once.
+        var headings: [String] { entries.reduce(into: []) { if $0.last != $1.heading, !$0.contains($1.heading) { $0.append($1.heading) } } }
     }
-    @ObservationIgnored private(set) lazy var shelves = [Shelf("Own", "My scores"), Shelf("Studies", "Studies")].compactMap { $0 }
+    @ObservationIgnored private(set) lazy var shelves = [Shelf("Own", "My scores"), Shelf("Studies", "Studies"), Shelf("Chorales", "Hymns and chorales")].compactMap { $0 }
     /// The scores of the pieces on the page Repertoire, by their number there.
     @ObservationIgnored private(set) lazy var scores = Shelf("Repertoire", "Repertoire")
 
@@ -264,6 +271,7 @@ final class Pieces {
         (sheet.title, sheet.composer) = (entry.title, entry.composer)
         var piece = Work(id: id, sheet: sheet, source: .own)
         piece.readsSwing = true
+        if entry.whole == true { piece.excerpts = [Excerpt(id: id + "/1", bars: sheet.bars.indices, after: false)] }
         save(piece)
         keep(text, "musicxml", of: id)
         return piece

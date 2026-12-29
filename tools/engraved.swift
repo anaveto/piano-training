@@ -1,0 +1,179 @@
+// The notes of a PDF that a program for notes made (EngravedPage.swift), on this Mac: what it doubts, all bars, or files of it. No music is in here:
+// the PDF is the user's own.
+//   built like check-course.swift, with EngravedInk and EngravedPage besides
+//   engraved doubts PDF FROM-TO [all]      bars that do not fill their metre and signs that found no place; all: every bar
+//   engraved json PDF FROM-TO OUT.json     systems, bars, notes and words
+//   engraved write PDF JOBS.json FOLDER    {"name", "title", "composer", "parts": [[page, system, first bar, last bar]], "minor", "sharps", "tempo", "parted", "joined"}
+//                                          each as MusicXML, read back and compared; parted: two voices on each staff; joined: a bar
+//                                          that the end of a line splits is one bar
+import CoreGraphics
+import Foundation
+import os
+let log = Logger(OSLog.disabled)
+let args = [""] + CommandLine.arguments.dropFirst(2)
+let doc = CGPDFDocument(URL(fileURLWithPath: args[1]) as CFURL)!
+
+func doubts(_ pages: [Int], showsAll: Bool) {
+    var time = Sheet.Time()
+    var bad = 0, bars = 0, notes = 0
+    for n in pages[0]...pages.last! {
+        let page = EngravedPage(doc.page(at: n)!)
+        for (i, system) in page.systems.enumerated() {
+            if let own = system.time { time = own }
+            for (b, bar) in system.bars.enumerated() {
+                bars += 1
+                let own = Double(EngravedPage.ticks(bar)) / 480
+                notes += bar.voices.flatMap(\.events).map(\.pitches.count).reduce(0, +)
+                var doubts = system.doubts.filter { $0.bar == b }.map(\.text)
+                if let new = bar.time { time = new }
+                // A line's first bar may be a pickup, its last one the rest of it.
+                if b > 0 && b + 1 < system.bars.count ? EngravedPage.ticks(bar) != time.ticks : EngravedPage.ticks(bar) > time.ticks { doubts.append("length \(own) in \(time.beats)/\(time.unit)") }
+                if showsAll { print("page \(n) system \(i) bar \(b) key \(system.sharps) time \(time.beats)/\(time.unit) length \(own) \(bar.opens == true ? "|:" : "")\(bar.closes != nil ? ":|" : "") \(bar.edge ?? "")", doubts)
+                    for voice in bar.voices { print("   staff \(voice.staff):", voice.events.map { e in e.gap.map { "gap\($0)" } ?? "\(e.pitches.map { "\(["C","D","E","F","G","A","B"][$0.step % 7])\(["bb","b","","#","x"][$0.alter + 2])\($0.step / 7)\($0.finger.map { "(\($0))" } ?? "")\($0.isTied ? "~" : "")" }.joined(separator: "+").isEmpty ? "r" : e.pitches.map { "\(["C","D","E","F","G","A","B"][$0.step % 7])\(["bb","b","","#","x"][$0.alter + 2])\($0.step / 7)\($0.finger.map { "(\($0))" } ?? "")\($0.isTied ? "~" : "")" }.joined(separator: "+")):\(e.length.type)\(String(repeating: ".", count: e.length.dots))\(e.marks.isEmpty ? "" : "\(e.marks)")" }.joined(separator: " ")) }
+                }
+                if !doubts.isEmpty { bad += 1; if !showsAll { print("page \(n) system \(i) bar \(b): \(doubts)") } }
+            }
+        }
+    }
+    print("bars \(bars), notes \(notes), bars with doubts \(bad)")
+}
+
+func json(_ pages: [Int]) {
+    var out: [[String: Any]] = []
+    for n in pages[0]...pages.last! {
+        let page = EngravedPage(doc.page(at: n)!)
+        let systems = page.systems.map { system -> [String: Any] in
+            ["sharps": system.sharps, "time": system.time.map { [$0.beats, $0.unit] } ?? [], "top": system.top, "bottom": system.bottom, "left": system.staves[0].left, "last": system.isLast,
+             "bars": system.bars.enumerated().map { number, bar -> [String: Any] in
+                var notes: [[Any]] = []
+                for (v, voice) in bar.voices.enumerated() {
+                    var now = 0
+                    for event in voice.events {
+                        let ticks = event.gap ?? (event.length.type == 0 ? 0 : Int(event.length.ticks))
+                        for pitch in event.pitches { notes.append([now, pitch.key, ticks, voice.staff, v, pitch.finger ?? "", pitch.isTied, event.marks.sorted().joined(separator: " "), pitch.step, pitch.alter]) }
+                        if !event.isGrace { now += ticks }
+                    }
+                }
+                return ["ticks": EngravedPage.ticks(bar), "notes": notes, "opens": bar.opens == true, "closes": bar.closes != nil, "edge": bar.edge ?? "", "from": system.edges[number].from, "to": system.edges[number].to, "sharps": bar.sharps ?? NSNull()]
+             }, "doubts": system.doubts.map { "\($0.bar): \($0.text)" }]
+        }
+        out.append(["page": n, "systems": systems, "lines": page.lines.map { [$0.text, $0.font, $0.size, $0.left, $0.right, $0.y] as [Any] }])
+    }
+    try! JSONSerialization.data(withJSONObject: out).write(to: URL(fileURLWithPath: args[3]))
+}
+
+/// All that the reader found, bar by bar, for the comparison with what the app reads from the file.
+func told(_ sheet: Sheet) -> [String] {
+    sheet.bars.enumerated().map { number, bar in
+        let voices = bar.voices.map { voice -> String in
+            var tick = 0.0
+            return "\(voice.staff): " + voice.events.map { event in
+                defer { tick += event.isGrace ? 0 : Double(event.gap ?? Int(event.length.ticks)) }
+                return event.gap != nil ? "" : "\(Int(tick)) \(event.pitches.map { "\($0.step).\($0.alter)\($0.isTied ? "~" : "")\($0.finger.map { "f" + $0 } ?? "")" }.sorted().joined(separator: "+")) \(event.length.type).\(event.length.dots) \(event.marks.sorted()) \((event.slurs ?? []).count)"
+            }.filter { !$0.isEmpty }.joined(separator: ", ")
+        }.sorted()
+        return "\(number) \(sheet.sharps(at: number)) \(voices)"
+    }
+}
+
+/// A bar that the print splits where a line ends, as one bar; not where a repeat stands between its parts.
+func joined(_ sheet: Sheet) -> Sheet {
+    var out = sheet
+    out.bars = []
+    var time = Sheet.Time()
+    for (number, bar) in sheet.bars.enumerated() {
+        let length = EngravedPage.ticks(bar)
+        time = bar.time ?? time
+        guard number > 1, let last = out.bars.last, bar.time == nil, bar.opens != true, last.closes == nil, EngravedPage.ticks(last) < time.ticks, EngravedPage.ticks(last) + length == time.ticks else { out.bars.append(bar); continue }
+        let begun = EngravedPage.ticks(last)
+        var voices = last.voices
+        for staff in 0...1 {
+            for (place, voice) in bar.voices.filter({ $0.staff == staff }).enumerated() {
+                let old = voices.indices.filter { voices[$0].staff == staff }
+                let index = place < old.count ? old[place] : voices.count
+                if index == voices.count { voices.append(Sheet.Voice(staff: staff)) }
+                let filled = Int(voices[index].events.reduce(0) { $0 + ($1.isGrace ? 0 : $1.gap.map(Double.init) ?? ($1.length.type == 0 ? Double(begun) : $1.length.ticks)) })
+                if filled < begun { var silence = Sheet.Event(); silence.gap = begun - filled; voices[index].events.append(silence) }
+                voices[index].events += voice.events
+            }
+        }
+        out.bars[out.bars.count - 1].voices = voices
+        out.bars[out.bars.count - 1].clefs += bar.clefs.map { var clef = $0; clef.tick += begun; return clef }
+        (out.bars[out.bars.count - 1].closes, out.bars[out.bars.count - 1].edge) = (bar.closes, bar.edge)
+    }
+    return out
+}
+
+/// Two voices on each staff, also where the print puts both on one stem or, in unison, on one note.
+func parted(_ sheet: Sheet) -> Sheet {
+    var out = sheet
+    for number in sheet.bars.indices {
+        let whole = sheet.ticks(of: number)
+        out.bars[number].voices = (0...1).flatMap { staff -> [Sheet.Voice] in
+            var lines = sheet.bars[number].voices.filter { $0.staff == staff }.map { voice in zip(voice.events, Sheet.starts(voice.events, bar: whole)).filter { $0.0.gap == nil }.map { (event: $0.0, start: $0.1) } }
+            guard !lines.isEmpty, lines.count < 3 else { return sheet.bars[number].voices.filter { $0.staff == staff } }
+            if lines.count == 1 { lines.append([]) }
+            let own = lines
+            for (one, other) in [(0, 1), (1, 0)] {
+                for (event, start) in own[one] where !own[other].contains(where: { $0.start < start + Int(event.length.ticks) && start < $0.start + Int($0.event.length.ticks) }) {
+                    guard event.pitches.count < 3, let place = lines[one].firstIndex(where: { $0.start == start }) else { continue }
+                    let both = event.pitches.sorted { $0.key > $1.key }
+                    var copy = event
+                    copy.marks = []; copy.slurs = nil
+                    if both.count == 2 { lines[one][place].event.pitches = [both[one]]; copy.pitches = [both[other]] }
+                    lines[other].append((copy, start))
+                }
+            }
+            let voices = lines.map { line -> Sheet.Voice? in
+                var now = 0, events: [Sheet.Event] = []
+                for (event, start) in line.sorted(by: { $0.start < $1.start }) {
+                    if start < now { return nil }
+                    if start > now { var silence = Sheet.Event(); silence.gap = start - now; events.append(silence) }
+                    events.append(event)
+                    now = start + (event.isGrace ? 0 : Int(event.length.type == 0 ? Double(whole) : event.length.ticks))
+                }
+                return Sheet.Voice(staff: staff, events: events)
+            }
+            // Voices that cannot be told apart stay as they are printed.
+            return voices.contains { $0 == nil } ? sheet.bars[number].voices.filter { $0.staff == staff } : voices.compactMap { $0 }.filter { !$0.events.isEmpty }
+        }
+    }
+    return out
+}
+
+func write() {
+    var (files, bars, apart) = (0, 0, 0)
+    var pages: [Int: EngravedPage] = [:]
+    for job in try! JSONSerialization.jsonObject(with: Data(contentsOf: URL(fileURLWithPath: args[2]))) as! [[String: Any]] {
+        var systems: [EngravedPage.System] = []
+        for part in job["parts"] as! [[Int]] {
+            if pages[part[0]] == nil { pages[part[0]] = EngravedPage(doc.page(at: part[0])!) }
+            var system = pages[part[0]]!.systems[part[1]]
+            let range = part[2]...min(part[3], system.bars.count - 1)
+            // A piece that begins within a line takes the key and metre that hold there.
+            if part[2] > 0 { system.time = system.bars[..<part[2]].last { $0.time != nil }?.time ?? system.time; system.slursIn = []; system.comes = [] }
+            (system.bars, system.edges, system.columns) = (Array(system.bars[range]), Array(system.edges[range]), Array(system.columns[range]))
+            systems.append(system)
+        }
+        var sheet = EngravedPage.sheet(systems)
+        (sheet.title, sheet.composer) = (job["title"] as! String, job["composer"] as? String ?? "")
+        sheet.isMinor = job["minor"] as? Bool ?? false
+        if let sharps = job["sharps"] as? Int { sheet.bars[0].sharps = sharps }
+        if let tempo = job["tempo"] as? Int { sheet.tempo = tempo }
+        if job["joined"] as? Bool == true { sheet = joined(sheet) }
+        if job["parted"] as? Bool == true { sheet = parted(sheet) }
+        let data = try! sheet.file()
+        try! data.write(to: URL(fileURLWithPath: args[3] + "/" + (job["name"] as! String) + ".musicxml"))
+        let (own, back) = (told(sheet), try! told(Sheet(file: data)))
+        files += 1; bars += own.count
+        if own.count != back.count { print(job["name"]!, "bars", own.count, back.count) }
+        for (a, b) in zip(own, back) where a != b { apart += 1; if apart < 12 { print(job["name"]!, "\n  read   ", a, "\n  written", b) } }
+    }
+    print("\(files) files, \(bars) bars; read back apart: \(apart)")
+}
+
+switch CommandLine.arguments[1] {
+case "doubts": doubts(args[2].split(separator: "-").map { Int($0)! }, showsAll: args.count > 3)
+case "json": json(args[2].split(separator: "-").map { Int($0)! })
+default: write()
+}
