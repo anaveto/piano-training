@@ -1905,7 +1905,7 @@ final class UITests: XCTestCase {
             XCTAssertTrue(found.waitForExistence(timeout: 60), "\(parts)", line: line)
             print("REPORT \(found.label)")
         }
-        let common = #""autoTechnique":false,"gap":4,"gapSame":4,"waitForPedal":true,"levels":[22,32,44,56,68,82,96,110]"#
+        let common = #""autoTechnique":false,"gap":4,"gapSame":4,"waitForPedal":true,"levels":[22,32,44,56,68,82,96,110],"push":{"firstTempo":60,"freeRounds":1,"begins":60}"#
         begin("{\(common),\"technique\":{\"materials\":[\"major\"],\"forms\":[\"Scale or arpeggio\"],\"tempo\":120,\"keys\":[7],\"times\":9,\"drill\":{\"figure\":4,\"octaves\":2,\"loudness\":\"Growing, then fading\",\"softest\":1,\"loudest\":6}}}", ["shaded"])
         app.buttons["Scales and exercises"].tap()
         XCTAssertTrue(app.buttons["Start"].waitForExistence(timeout: 5))
@@ -5351,8 +5351,9 @@ final class UITests: XCTestCase {
             app.buttons["Done"].firstMatch.tap()
             sleep(1)
         }
-        enter(app.buttons["Rhythm"])
-        gear("Rhythm")
+        // The exercises can be looked at without a keyboard.
+        enter(app.buttons["Scales and exercises"])
+        gear("Scales and exercises")
         app.navigationBars.buttons.firstMatch.tap()
         step("add A")
         see("Connected")
@@ -5461,10 +5462,11 @@ final class UITests: XCTestCase {
             XCTAssertTrue(app.navigationBars[name].buttons["Done"].waitForExistence(timeout: 5), "\(name): the menu does not open at it", line: line)
             sleep(3)
             shot("menu over \(name)")
-            app.buttons["Done"].firstMatch.tap()
+            app.navigationBars[name].buttons["Done"].tap()
             sleep(1)
         }
-        step("add A")
+        // Nobody plays: the round in free tempo stays.
+        for name in ["silent", "add A"] { step(name) }
         see("Connected")
         enter(app.buttons["Rhythm"])
         XCTAssertTrue(app.buttons["Start"].waitForExistence(timeout: 5))
@@ -5478,7 +5480,7 @@ final class UITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Count 1"].waitForExistence(timeout: 10), "no count-off after the menu")
         sleep(6)
         gear("Rhythm")
-        XCTAssertTrue(app.staticTexts["Count 1"].waitForExistence(timeout: 10), "it does not go on by itself")
+        XCTAssertTrue(app.buttons["Done"].waitForExistence(timeout: 10) && !app.buttons["Continue"].exists, "it does not go on by itself")
         app.buttons["Pause"].tap()
         gear("Rhythm")
         XCTAssertTrue(app.buttons["Continue"].waitForExistence(timeout: 5), "a pause stays one")
@@ -5694,7 +5696,7 @@ final class UITests: XCTestCase {
         }
         step("add A")
         see("Connected")
-        home { XCTAssertTrue(stepper("20 ms").exists) }
+        sound { XCTAssertTrue(stepper("20 ms").exists) }
         enter(training)
         XCTAssertTrue(app.buttons["Settings"].waitForExistence(timeout: 5))
         sleep(2)
