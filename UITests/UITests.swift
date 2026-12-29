@@ -911,7 +911,7 @@ final class UITests: XCTestCase {
 
         // A melody runs as Sight reading does: heard, counted off, played in the same beat.
         begin(#""kinds":["melody"],"chosen":["melody:6"],"tempo":120"#, ["perfect"])
-        app.buttons["Start"].tap()
+        step("pedal")
         see("Listen", 40)
         said("(?s)Melody in .*")
         shot("melody heard")
@@ -1954,7 +1954,7 @@ final class UITests: XCTestCase {
             for part in parts { XCTAssertTrue(found.label.contains(part), found.label, line: line) }
         }
         func reach(_ element: XCUIElement) { for _ in 0..<24 where !element.isHittable { app.swipeUp(velocity: 400) } }
-        let common = #""autoTechnique":false,"gap":2,"gapSame":2,"waitForPedal":true"#
+        let common = #""autoTechnique":false,"push":{"firstTempo":120},"gap":2,"gapSame":2,"waitForPedal":true"#
         begin("{\(common),\"technique\":{\"materials\":[\"major\"],\"forms\":[\"Finger patterns\"],\"patterns\":[],\"tempo\":90}}", ["exact"])
         app.buttons["Scales and exercises"].tap()
         reach(app.buttons["Hanon 1"])
@@ -2203,7 +2203,7 @@ final class UITests: XCTestCase {
 
     /// The same of what is played in time.
     func testEndsPlayed() {
-        let common = #""gap":2,"gapSame":2,"waitForPedal":true"#
+        let common = #""push":{"firstTempo":140},"gap":2,"gapSame":2,"waitForPedal":true"#
         for (name, page, settings, title) in [
             ("first", "Sight reading", "{\(common),\"autoKeys\":false,\"levelLow\":0,\"levelHigh\":5,\"tempo\":90,\"sightKeys\":[7]}", "First steps: .*"),
             ("five", "Scales and exercises", "{\(common),\"autoTechnique\":false,\"technique\":{\"materials\":[\"major\"],\"forms\":[\"Five fingers in one place\"],\"tempo\":100,\"drill\":{\"figure\":2}}}", "C major.*five fingers in one place.*"),
@@ -2404,7 +2404,7 @@ final class UITests: XCTestCase {
             app.buttons["Playing by ear"].tap()
             chosen("Playing by ear")
             settled(1)
-            app.buttons["Start"].tap()
+            step("pedal")
             // Heard, counted off, played in the same beat.
             XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS '% right'")).firstMatch.waitForExistence(timeout: 90), "the next one hears the keys, \(way)")
             shot("playing by ear, \(way)")
@@ -2460,13 +2460,21 @@ final class UITests: XCTestCase {
         see("Connected")
         let board = XCUIApplication(bundleIdentifier: "com.apple.springboard")
         func own(_ name: String) -> XCUIElement { board.descendants(matching: .any).matching(NSPredicate(format: "identifier BEGINSWITH %@ AND label CONTAINS 'Piano Training'", name)).firstMatch }
-        // The system keeps the size of a window even for a new installation: the whole screen again for the test that comes next.
+        // The system keeps the size of a window even for a new installation, and one of its own for each way the iPad is held: the whole screen again for the test that comes next.
         addTeardownBlock {
-            guard own("window-controls:").exists else { return }
-            own("window-controls:").tap()
-            board.buttons["Zoom-button"].tap()
-            sleep(2)
-            print("SPLIT over: \(self.app.frame)")
+            for way in [UIDeviceOrientation.landscapeLeft, .portrait] {
+                XCUIDevice.shared.orientation = way
+                sleep(2)
+                let isWhole = self.app.frame.width > (way == .portrait ? 800 : 1100)
+                print("SPLIT over, \(way == .portrait ? "upright" : "on its side"): \(self.app.frame)")
+                self.shot("over, \(way == .portrait ? "upright" : "on its side")")
+                guard !isWhole, own("window-controls:").exists else { continue }
+                own("window-controls:").tap()
+                board.buttons["Zoom-button"].tap()
+                sleep(2)
+                print("SPLIT whole again: \(self.app.frame)")
+                self.shot("whole again")
+            }
         }
         // The window as large as it is beside another app; the iPad stays upright, since on its side a small window's elements are reported turned and at half their size (27.2).
         for (way, width, height) in [("on its side", 585.0, 820.0), ("upright", 400, 1180)] {
@@ -2916,7 +2924,7 @@ final class UITests: XCTestCase {
         XCTAssertTrue(any("First reading").waitForExistence(timeout: 10))
         shot("before")
         any("First reading").tap()
-        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'right'")).firstMatch.waitForExistence(timeout: 240))
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Free tempo · '")).firstMatch.waitForExistence(timeout: 240))
         sleep(2)
         shot("read")
         app.navigationBars.buttons.firstMatch.tap()
@@ -2929,7 +2937,7 @@ final class UITests: XCTestCase {
         XCTAssertTrue(app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'Bars 1 to' AND NOT label CONTAINS 'Not begun'")).firstMatch.waitForExistence(timeout: 10))
         shot("after the section")
         any("The whole piece, free").tap()
-        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'right'")).firstMatch.waitForExistence(timeout: 240))
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Free tempo · '")).firstMatch.waitForExistence(timeout: 240))
         sleep(2)
         app.navigationBars.buttons.firstMatch.tap()
         XCTAssertTrue(app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH 'Your tempo, bar by bar'")).firstMatch.waitForExistence(timeout: 10))
@@ -5529,17 +5537,19 @@ final class UITests: XCTestCase {
         }
         func plays() { XCTAssertTrue(app.staticTexts["Count 1"].waitForExistence(timeout: 15), "no count-off"); sleep(5) }
         let gone = app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'the new settings'")).firstMatch
-        // The round before the graded one with the beat, so that each start has its count-off.
         app.terminate()
-        app.launchArguments = ["-checkUp", "NO", "-settings", "<" + Data(#"{"rhythm":{"practice":"With the metronome"}}"#.utf8).map { String(format: "%02x", $0) }.joined() + ">"]
+        app.launchArguments = ["-checkUp", "NO"]
         app.launch()
-        for name in ["leave", "add A"] { step(name) }
+        for name in ["leave", "add A", "silent"] { step(name) }
         see("Connected")
         enter(app.buttons["Rhythm"])
         XCTAssertTrue(app.buttons["Start"].waitForExistence(timeout: 5))
         settled(1)
         app.buttons["Start"].tap()
         step("pedal")
+        // The first round is one in free tempo; the one after it has the beat, so that each start has its count-off.
+        XCTAssertTrue(app.buttons["Done"].waitForExistence(timeout: 15))
+        app.buttons["Done"].tap()
         plays()
         shot("before a change")
         // The volume: the exercise goes on.
