@@ -1604,6 +1604,7 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
     func says(_ name: String, _ all: [String], _ parts: String...) {
         let found = parts.map { part in all.first { $0.contains(part) } }
         expect("\(name): \(found.map { $0.map { String($0.prefix(420)) } ?? "nothing" }.joined(separator: " | "))", found.allSatisfy { $0 != nil })
+        if found.contains(where: { $0 == nil }) { all.suffix(60).forEach { print("     \($0.prefix(200))") } }
     }
     func played(_ music: Sheet, _ settings: Settings = Settings(), isFree: Bool = false, _ change: @escaping (Hit) -> [Hit]) -> [String] {
         Clock.now = 2000
@@ -1658,7 +1659,8 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
     let more = lines {
         reader.start(settings, waiting: false)
         hand.change = { number, tick, _, hit in tick == 0 ? [hit, Hit(key: hit.key + 24, on: hit.on + 0.4, off: hit.off)] : [hit] }
-        hand.go(Clock.now + 12)
+        // The first round is in free tempo: nothing is wrong there.
+        hand.go(Clock.now + 40)
         reader.stop()
     }
     says("a key that is left without a mark", more, "a tone of the chord in another octave")
