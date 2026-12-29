@@ -61,9 +61,10 @@ run() {
   xcrun simctl ui "$sim" appearance dark   # as the user's iPad; the app stays light
   xcrun simctl uninstall "$sim" "$bundle"
   xcrun simctl spawn "$sim" defaults delete "$bundle" 2>/dev/null   # what a test set up from outside stays there
-  xcrun simctl spawn "$sim" "$out/fakepiano" < "$fifo" > "$out/$test.piano.log" 2>&1 &
+  # "command": what a function of the shell starts (xcrun in ~/.zshenv) does not get the signal that ends it.
+  command xcrun simctl spawn "$sim" "$out/fakepiano" < "$fifo" > "$out/$test.piano.log" 2>&1 &
   exec 3> "$fifo"
-  xcrun simctl spawn "$sim" log stream --level debug --style compact --predicate 'subsystem == "PianoTraining"' >&3 2>/dev/null &
+  command xcrun simctl spawn "$sim" log stream --level debug --style compact --predicate 'subsystem == "PianoTraining"' >&3 2>/dev/null &
   local stream=$!
   TEST_RUNNER_STEPS="$out/$test.steps" xcodebuild $common -destination "platform=iOS Simulator,id=$sim" -only-testing:"UITests/UITests/$test" \
     -resultBundlePath "$out/$test.xcresult" test-without-building 2>&1 | while IFS= read -r line; do
@@ -153,7 +154,7 @@ PY
       "STEP silent"*) print "silent" >&3;;
       # It hears nothing more of the app and plays only "keys".
       "STEP still"*) kill $stream 2>/dev/null;;
-      "STEP film"*) xcrun simctl io "$sim" recordVideo --codec h264 --force "$out/$test.mp4" >/dev/null 2>&1 & film=$!;;
+      "STEP film"*) command xcrun simctl io "$sim" recordVideo --codec h264 --force "$out/$test.mp4" >/dev/null 2>&1 & film=$!;;
       "STEP cut"*) kill -INT "${film:-0}" 2>/dev/null; wait "${film:-0}" 2>/dev/null;;
       "STEP loud"*) print "loud" >&3;;
       "STEP turned"*) print "turned" >&3;;
