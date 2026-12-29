@@ -20,6 +20,8 @@ What iPadOS makes of a print can be saved from its dialogue (share sign, "Save t
 
 `tools/check-figures.swift` checks the figures of Scales and exercises and the octave lines of all music: `leaps` (back and forth, within the reach), `places` (every leap in every key as drawn: at most three ledger lines, each position written in one way, the hand of each note known), `same` (the same number, the same notes), `leads`, `lines` and `exercises` (notes beyond the third ledger line), `ranges` (where each pattern lies) and `draw` (pictures).
 
+`tools/check-scroll.sh` films the page of the trainings on the Mac, off the screen, and holds each scroll against the clock of the music: when a line is over, when the next one starts to move, how long that takes, and whether lines stand over each other. `check-scroll.sh "820 1180 slow"` takes one film alone. It says `??` where the Mac was too busy to take the pictures; that is no result.
+
 ## Logs
 
 - The app writes a log for each day in its own folder (`Library/Logs`, kept for 60 days): keys, touches, pages, questions and answers, the steps of Automatic practice, changed settings, connections, faults and standstills.

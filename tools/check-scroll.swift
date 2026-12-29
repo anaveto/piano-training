@@ -38,7 +38,9 @@ final class Film: @unchecked Sendable {
             while true {
                 let at = CACurrentMediaTime()
                 // Alone, without its frame, a pixel to a point. While it opens it is smaller.
-                if let image = shot(.null, 8, window, 1 | 16)?.takeRetainedValue(), image.height == height, let data = image.dataProvider?.data, let from = CFDataGetBytePtr(data) {
+                // From a full Mac it comes shifted to the side at times, with white beside it and squares that are newer than the rest: no picture of the page.
+                if let image = shot(.null, 8, window, 1 | 16)?.takeRetainedValue(), image.height == height, let data = image.dataProvider?.data, let from = CFDataGetBytePtr(data),
+                   from[height / 2 * image.bytesPerRow + 4 * (image.width - 3)] < 250 {
                     precondition(image.bitsPerPixel == 32 && image.bitmapInfo.contains(.byteOrder32Little))
                     var dark = [UInt8](repeating: 0, count: height * columns), red = [Bool](repeating: false, count: height * columns)
                     for y in 0..<height { for x in 0..<columns {
@@ -147,7 +149,7 @@ MainActor.assumeIsolated {
     setenv("HOMEDIR", home.path, 1); settle()
     UserDefaults.standard.register(defaults: ["checkUp": false])
     // A piece scrolls more slowly here, as a setting that was changed.
-    let seconds = kind == "piece" ? 0.4 : 0.2, isSlow = kind == "slow", subject = Subject(rawValue: kind) ?? .keys, isPiece = kind == "piece" || kind == "free"
+    let seconds = kind == "piece" ? 0.4 : 0.2, isSlow = kind == "slow", subject = Subject(rawValue: kind) ?? .keys, isOne = isSlow || subject != .keys, isPiece = kind == "piece" || kind == "free"
     var own = try! JSONSerialization.jsonObject(with: JSONEncoder().encode(Settings())) as! [String: Any]
     own.merge(["waitForPedal": false, "autoKeys": false, "tempo": isSlow ? 60 : 300, "gap": kind == "joined" ? 0 : 8, "gapSame": kind == "joined" ? 0 : 4, "scroll": seconds]) { $1 }
     let settings = try! JSONDecoder().decode(Settings.self, from: JSONSerialization.data(withJSONObject: own))
@@ -182,7 +184,7 @@ MainActor.assumeIsolated {
         // A round without a beat is over a beat after its last note.
         ends += Set(reader.rows.dropLast().filter(\.passage.isFree).map(\.passage.end)).filter { $0 < .infinity }
         ends += reader.rows.dropLast().filter { $0.passage.isScheduled && !$0.passage.isFree }.map { $0.passage.start + $0.passage.sounds(Int($0.line.end)) * $0.passage.tick }
-        let frames = film.end(), (turns, faults, isKnown) = judge(frames, (part == nil ? 40 : 0)..<Int(size.height) - 80, seconds: seconds, ends: ends, least: isSlow ? 1 : 2)
+        let frames = film.end(), (turns, faults, isKnown) = judge(frames, (part == nil ? 40 : 0)..<Int(size.height) - 80, seconds: seconds, ends: ends, least: isOne ? 1 : 2)
         let name = ["counted": "reading, counted off", "joined": "reading without a count", "piece": "a piece", "free": "a piece in free tempo", "slow": "reading at 60, counted off"][kind] ?? "\(kind), counted off"
         let times = turns.map { "\(Int((($0.to - $0.from + $0.after! - $0.before) * 500).rounded()))" }.joined(separator: ", ")
         let begun = turns.map { turn in ends.filter { $0 < turn.from }.max().map { "\(Int(((turn.before + turn.from) / 2 - $0) * 1000))" } ?? "?" }.joined(separator: ", ")
@@ -192,7 +194,11 @@ MainActor.assumeIsolated {
         exit(faults.isEmpty && isKnown ? 0 : 1)
     }
     func after(_ seconds: Double, _ run: @escaping @MainActor () -> Void) { DispatchQueue.main.asyncAfter(deadline: .now() + seconds) { MainActor.assumeIsolated(run) } }
-    // A slow one only until the first exercise is over and most of the next one's count-off.
-    if isSlow { after(3) { after(max(0, reader.rows[0].passage.end - Clock.now) + 3.5) { judged() } } } else { after(18) { judged() } }
+    // At 60, where the other trainings begin, only until the first line is over and most of what is counted off after it. What a graded round decides comes later than its end.
+    guard isOne else { return after(18) { judged() } }
+    Timer.scheduledTimer(withTimeInterval: 0.1, repeats: true) { timer in MainActor.assumeIsolated {
+        guard reader.current > 0 else { return }
+        timer.invalidate(); after(3.5) { judged() }
+    } }
 }
 app.run()
