@@ -1477,6 +1477,7 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
         let one = own.score
         wait(20) { isOpen(own) }
         let goesOn = own.part == .rows
+        expect("\(name): what was played stands there while the next one is asked: \(own.rows.report ?? "nothing")", own.rows.report?.contains("100% right") == true)
         row(own, false)
         wait(20) { isOpen(own) }
         expect("\(name): paused and gone on with \(isSame), one right \(one.right) of \(one.answers), the next by itself \(goesOn), one wrong: \(own.score.right) of \(own.score.answers)", isSame && one.right == 1 && one.answers == 1 && goesOn && own.score.right == 1 && own.score.answers == 2 && own.part == .rows)

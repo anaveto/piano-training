@@ -11,6 +11,8 @@ final class EarTrainer: Asking {
     private(set) var part = Part.notes
     @ObservationIgnored private var drew = Part.notes
     @ObservationIgnored private var row: Question?
+    /// A row was played: what it brought stands there until the next question.
+    @ObservationIgnored private var next: Task<Void, Never>?
     var isNotes: Bool { part == .notes }
     /// Asked before each question: automatic practice goes on to another training.
     @ObservationIgnored var isOver: (() -> Bool)? {
@@ -35,8 +37,15 @@ final class EarTrainer: Asking {
         (notes.onRow, short.onRow) = ({ [unowned self] in take($0, $1) }, { [unowned self] in take($0, $1) })
         rows.onEnd = { [unowned self] in
             guard part == .rows else { return }
-            part = drew
-            drew == .notes ? notes.goOn(settings) : short.goOn(settings)
+            next?.cancel()
+            next = Task { [weak self] in
+                guard let self else { return }
+                if !self.rows.isLeft { try? await pause(self.settings.heard.spacing) }
+                guard !Task.isCancelled else { return }
+                self.next = nil
+                self.part = self.drew
+                self.drew == .notes ? self.notes.goOn(self.settings) : self.short.goOn(self.settings)
+            }
         }
     }
 
@@ -63,6 +72,7 @@ final class EarTrainer: Asking {
     func start(_ settings: Settings) {
         let isSame = settings == self.settings
         self.settings = settings
+        halt()
         if part == .rows {
             if isSame, rows.phase == .paused { return rows.resume() }
             // With other settings another question comes.
@@ -81,7 +91,7 @@ final class EarTrainer: Asking {
     func adopt(_ new: Settings) {
         guard new != settings else { return }
         settings = new
-        let side = part == .rows ? drew : part, runs = part == .rows ? rows.phase == .playing : (isNotes ? notes.phase != .stopped : short.phase != .stopped)
+        let side = part == .rows ? drew : part, runs = part == .rows ? rows.phase == .playing || next != nil : (isNotes ? notes.phase != .stopped : short.phase != .stopped)
         if !new.autoNotes, (side == .notes) != new.asksNotes { course.adopt(new) } else {
             switch part {
             case .notes: return notes.adopt(new)
@@ -96,7 +106,14 @@ final class EarTrainer: Asking {
     }
 
     var gone: String? { notes.gone ?? short.gone }
-    func stop() { switch part { case .notes: notes.stop(); case .short: short.stop(); case .rows: rows.pause() } }
+    func stop() {
+        halt()
+        switch part { case .notes: notes.stop(); case .short: short.stop(); case .rows: rows.pause() }
+    }
+    private func halt() {
+        next?.cancel()
+        next = nil
+    }
     func key(_ note: Int, _ down: Bool) {
         if down, gone != nil, turn != .listen { (notes.gone, short.gone) = (nil, nil) }
         // A key may go up when another one asks already.

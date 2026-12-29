@@ -229,7 +229,8 @@ final class SightReader {
         loosen()
         (again, seconds, before) = ([], [], [:])
         (answered, shown, series.left, hidden) = (0, [], 0, 0)
-        (drills, played, parts, report, figures) = ([], [:], [:], nil, nil)
+        // What a question of Notes and chords by ear brought stands there while the next one is asked.
+        (drills, played, parts, report, figures) = ([], [:], [:], given == nil ? nil : report, nil)
         (runs, turns, questions, isWaiting) = ([], [:], [:], false)
         (practices, opening, free) = ([:], nil, [:])
         if let part, part.pushes, !part.isFree {
@@ -1290,6 +1291,9 @@ final class SightReader {
 
     /// Counts anew.
     func enter() { score = Score() }
+
+    /// What was asked last was left.
+    var isLeft: Bool { passages.last?.isSkipped == true }
 
     /// One question of Notes and chords by ear that has a beat; `onEnd` tells when it is done with.
     func ask(_ question: Question, _ settings: Settings, isNew: Bool) {
