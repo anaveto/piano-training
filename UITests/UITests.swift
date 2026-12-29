@@ -5177,6 +5177,8 @@ final class UITests: XCTestCase {
 
     /// Another colour for the right notes, picked as the user does; the pictures show it on the staff.
     func testColor() {
+        // In a simulator without the services that no test needs it is a button, else a colour well.
+        let well = app.descendants(matching: .any)["Color of right notes"].firstMatch
         step("add A")
         see("Connected")
         app.buttons["Sight reading"].tap()
@@ -5184,8 +5186,8 @@ final class UITests: XCTestCase {
         XCTAssertTrue(app.buttons["Settings"].waitForExistence(timeout: 5))
         app.buttons["Settings"].tap()
         sleep(1)
-        for _ in 0..<40 where !(app.colorWells.firstMatch.exists && app.colorWells.firstMatch.isHittable) { app.swipeUp(velocity: 500) }
-        app.colorWells.firstMatch.tap()
+        for _ in 0..<40 where !(well.exists && well.isHittable) { app.swipeUp(velocity: 500) }
+        well.tap()
         let grid = app.otherElements["Color Spectrum"].firstMatch
         XCTAssertTrue(grid.waitForExistence(timeout: 5))
         // A blue in the middle of the grid's second column.
@@ -5196,7 +5198,7 @@ final class UITests: XCTestCase {
         sleep(1)
         shot("beside")
         print("PICKER still there: \(grid.exists)")
-        func right() -> String { app.colorWells.firstMatch.value as? String ?? "" }
+        func right() -> String { well.value as? String ?? "" }
         XCTAssertTrue(right().contains("blue"), right())
         app.buttons["Done"].tap()
         sleep(1)
@@ -5213,12 +5215,12 @@ final class UITests: XCTestCase {
         app.buttons["Settings"].tap()
         sleep(1)
         // The colours stand in the middle of a long page, the button at its end; each is there only near what the page shows.
-        for _ in 0..<40 where !app.colorWells.firstMatch.exists { app.swipeUp(velocity: 500) }
+        for _ in 0..<40 where !well.exists { app.swipeUp(velocity: 500) }
         XCTAssertTrue(right().contains("blue"), right())
         for _ in 0..<30 where !(app.buttons["Default values"].exists && app.buttons["Default values"].isHittable) { app.swipeUp(velocity: 800) }
         reset("Default values")
         sleep(1)
-        for _ in 0..<20 where !app.colorWells.firstMatch.exists { app.swipeDown(velocity: 400) }
+        for _ in 0..<20 where !well.exists { app.swipeDown(velocity: 400) }
         XCTAssertTrue(right().contains("green"), right())
     }
 
