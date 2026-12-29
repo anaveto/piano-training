@@ -31,6 +31,8 @@ struct Run { let r: SightReader, st: Statistics, hand: Hand, course: Course }
         let own = Phrase.all(level, minor: false) + Phrase.all(level, minor: true)
         func share(_ test: (Phrase) -> Bool) -> String { "\(100 * own.filter(test).count / max(1, own.count)) %" }
         print("level \(level): \(own.count) phrases; rests", share { zip($0.notes, $0.notes.dropFirst()).contains { $0.start + $0.length < $1.start } }, "upbeats", share { $0.upbeat > 0 }, "triplets", share { $0.notes.contains { $0.start % 30 != 0 } }, "off the beat", share { own in own.notes.contains { $0.start % own.time.beat != 0 } })
+        // The last note at 80 % is less than 0.2 s late.
+        print("    too short to tell 80 % of the tempo: at 160", share { Double($0.notes.last!.start) / 480 * 60 / 160 < 0.8 }, "at 90", share { Double($0.notes.last!.start) / 480 * 60 / 90 < 0.8 })
         for one in own.shuffled().prefix(5) { print("    \(one.time.beats)/\(one.time.unit)\(one.upbeat > 0 ? " upbeat \(one.upbeat)" : "")", one.notes.map { "\($0.semitones)@\($0.start):\($0.length)" }.joined(separator: " ")) }
         for (index, one) in Phrase.all(level, minor: false).enumerated() where index % 7 == 0 {
             all += 1
@@ -68,13 +70,15 @@ struct Run { let r: SightReader, st: Statistics, hand: Hand, course: Course }
     var cases = [1, 3, 6, 12].flatMap { level in [50, 160].flatMap { tempo in plans.map { (level, tempo, "", $0) } } }
     for (kind, _) in kinds { for tempo in [50, 160] { cases += plans.map { (6, tempo, kind, $0) } } }
     var met: [String: Int] = [:]
+    // Three quick notes at 80 % come hardly later than any note may: the last one has to be late by twice what is allowed, or nobody could tell.
+    func isLong(_ p: Passage, _ allowed: Int) -> Bool { 0.25 * Double(p.piece.notes.filter { $0.key > 0 }.map(\.start).max()!) * p.pace >= 2 * Double(allowed) / 1000 }
     for (level, tempo, kind, (name, isRight, plan)) in cases {
         var run = begin(level, tempo, plan)
-        if let fits = kinds.first(where: { $0.0 == kind })?.1 {
-            for _ in 0..<600 where !fits(run.r.asked[1]!.sheet) { run = begin(level, tempo, plan) }
-            guard fits(run.r.asked[1]!.sheet) else { expect("a phrase with \(kind)", false); continue }
-            met[kind, default: 0] += 1
-        }
+        let fits = kinds.first(where: { $0.0 == kind })?.1
+        func isFit() -> Bool { fits?(run.r.asked[1]!.sheet) != false && (name != "at 80 %" || isLong(run.r.passages[1], run.r.settings.timing)) }
+        for _ in 0..<600 where !isFit() { run = begin(level, tempo, plan) }
+        guard isFit() else { expect("a phrase\(kind.isEmpty ? "" : " with \(kind)") for \(name)", false); continue }
+        if fits != nil { met[kind, default: 0] += 1 }
         finish(run, 2)
         let p = run.r.passages[1], asked = run.st.session(.byEar).values.reduce(Tally(), +), time = run.r.asked[1]!.sheet.bars[0].time!
         if name == "a rest left out", rest(p) == nil { print("--   level \(level) at \(tempo) \(name): the phrase has none"); continue }

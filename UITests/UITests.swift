@@ -1279,7 +1279,8 @@ final class UITests: XCTestCase {
         app.launch()
         see("Connected")
         enter(training)
-        sleep(20)
+        // Between the notes come rows, which are counted off.
+        for _ in 0..<60 where known() == "0" { sleep(1) }
         XCTAssertGreaterThan(Int(known()) ?? 0, 0)
         shot("next day")
         manual()

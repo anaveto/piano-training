@@ -1310,7 +1310,8 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
     var settings = Settings(); (settings.autoNotes, settings.firstWait, settings.spacing, settings.duration, settings.count) = (false, 0.05, 0.3, 0.3, 2)
     (settings.heard.chosen, settings.heard.kinds, settings.heard.spacing, settings.heard.shows, settings.heard.repeats) = ([Quiz.items.first { $0.hasPrefix("interval:u7") }!], [.interval], 0.3, false, true)
     for asksNotes in [true, false] {
-        settings.asksNotes = asksNotes
+        // Notes in a row have a beat: check-byear has them.
+        (settings.asksNotes, settings.count) = (asksNotes, asksNotes ? 1 : 2)
         let (reader, player, statistics, _) = session(.notes, settings), trainer = EarTrainer(player, statistics, reader.course), sign = Turns(trainer) { now }, name = asksNotes ? "notes" : "intervals"
         func until(_ turn: String, _ most: Double = 8) { wait(most) { sign.look(); return sign.now == turn } }
         trainer.enter(); trainer.start(settings); sign.look()
@@ -1361,12 +1362,30 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
         same("\(name), while it waits", "\(sign.take()) \(reader.takesTurns)", "- true"); reader.resume()
         let heard = reader.passages[0], own = reader.passages[1]
         go(heard.start + 0.5); reader.key(30, true, Clock.now); reader.key(30, false, Clock.now)
-        go(own.start - 1.5 * own.reach - 0.02); reader.key(30, true, Clock.now); reader.key(30, false, Clock.now)
+        // A round in free tempo has no beginning before its beats are counted.
+        if own.isFree { go(heard.end + 0.05) }
+        let start = own.isFree ? reader.opening?.at ?? 0 : own.start
+        go(start - max(1.5 * own.reach, 0.3) - 0.02); reader.key(30, true, Clock.now); reader.key(30, false, Clock.now)
         let early = reader.strays
-        go(own.start + 0.1)
-        let clicks = player.clicks.filter { $0.at > heard.end - 0.01 && $0.at < own.start - 0.01 }.count, count = (1...max(1, clicks)).reversed().map { "\($0)" }.joined(separator: " ")
+        go(start + 0.1)
+        func counted(_ from: Double, _ to: Double) -> String { (1...max(1, player.clicks.filter { $0.at > from - 0.01 && $0.at < to - 0.01 }.count)).reversed().map { "\($0)" }.joined(separator: " ") }
         print("    \(name): \(sign.told())")
-        same("\(name), the first exercise, two keys too early", sign.take() + " \(early)", "- listen \(count) play 2")
+        same("\(name), the first exercise, two keys too early", sign.take() + " \(early)", "- listen \(counted(heard.end, start)) play 2")
+        // What is worked is read in free tempo first, then comes with the metronome: both are the user's turn.
+        if own.isFree {
+            func until(_ test: () -> Bool) { hand.go(Clock.now + 90) { sign.look(); return test() } }
+            until { own.waiting.map { $0 > own.piece.ticks / 2 } ?? true }; _ = sign.take(); reader.pause(); let paused = sign.take(); reader.resume(); hand.again()
+            until { own.end < .infinity }
+            same("\(name), a pause in free tempo", paused + " " + sign.take(), "- - play")
+            let next = reader.passages[2]
+            go(next.start + 0.5)
+            same("\(name), then with the metronome", sign.take(), "play \(counted(own.end, next.start)) play")
+            reader.pause(); let again = sign.take(); reader.resume(); hand.again(); go(next.end - 0.1)
+            same("\(name), a pause while it is played", again + " " + sign.take(), "- - " + (1...settings.countdown).reversed().map { "\($0) " }.joined() + "play")
+            expect("turns, \(name): no key of the exercise is too early", reader.strays == early)
+            reader.stop()
+            continue
+        }
         go((own.start + own.end) / 2); _ = sign.take(); reader.pause(); let paused = sign.take(); reader.resume(); hand.again()
         go(own.end - 0.1)
         same("\(name), a pause while it is played", paused + " " + sign.take(), "- - " + (1...settings.countdown).reversed().map { "\($0) " }.joined() + "play")
