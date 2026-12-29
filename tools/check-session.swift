@@ -709,13 +709,15 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
             if reader.playing != 0 || !reader.asksDone { odd.append("\(what): it went on") }
             if own.score.count != 0 || !own.shownExtras.isEmpty || own.piece.notes.indices.contains(where: { ![nil, .right].contains(own.shown($0)) }) || !own.reasons.isEmpty { odd.append("\(what): something is wrong or counted") }
         }
-        let all = notes.map(\.key), isTap = own.tapping?.split != nil
+        // Where one key is all there is, it is not certain which note was meant.
+        let all = notes.map(\.key), isTap = own.tapping?.split != nil || Set(all).count == 1
         strike(all); look("to the end"); run.hand.go(Clock.now + 60); look("a minute without a key")
         for time in 1...3 { strike(all); look("played again, \(time)"); if !isTap, own.piece.notes.indices.contains(where: { own.isPlayed($0) && own.piece.notes[$0].key > 0 && own.shown($0) != .right }) { odd.append("not all green") } }
         strike([30, 31, 33, 30]); look("wrong keys"); strike(Array(all.prefix(5))); look("begun again")
         if !isTap, let last = own.piece.notes.indices.last(where: { own.isPlayed($0) && own.piece.notes[$0].key > 0 }), own.shown(last) != nil { odd.append("begun again, and the end is green still") }
         reader.pause(); if reader.asksDone { odd.append("done in a pause") }; Clock.now += 30; reader.resume(); look("a pause")
-        reader.done(); run.hand.go(Clock.now + 0.1)
+        // The hands go back to the keys before the count-off.
+        reader.done(); run.hand.go(Clock.now + 0.4)
         if reader.playing != 1 || reader.asksDone { odd.append("done, and it does not go on") }
         // Four more, each with one key or none.
         run.go { reader.playing >= 2 && reader.asksDone }
@@ -724,7 +726,7 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
             run.hand.free.next = .max; run.hand.go(Clock.now + 5)
             if reader.playing != now { odd.append("round \(now): it went on by itself") }
             if rounds % 2 == 0 { strike([all[0]]) }
-            reader.done(); rounds += 1; run.hand.go(Clock.now + 0.1)
+            reader.done(); rounds += 1; run.hand.go(Clock.now + 0.4)
         }
         expect("\(subject.rawValue), free tempo ends only when the player says so, \(rounds) rounds after a mistake\(odd.isEmpty ? "" : ": \(odd)")", odd.isEmpty && rounds == 4 && !reader.runs[0].climb.isOver && reader.runs[0].climb.tempo < 60)
         reader.stop()
