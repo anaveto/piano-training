@@ -4671,6 +4671,8 @@ final class UITests: XCTestCase {
         if here.waitForExistence(timeout: 20) { here.tap() }
         XCTAssertTrue(file.waitForExistence(timeout: 20), "the file in Files")
         file.tap()
+        XCTAssertTrue(app.buttons["Read the notes"].waitForExistence(timeout: 30))
+        app.buttons["Read the notes"].tap()
         XCTAssertTrue(app.staticTexts["No notes were found on these pages."].waitForExistence(timeout: 400))
         shot("file not read")
         step("kept file")
