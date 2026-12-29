@@ -288,7 +288,7 @@ struct WeekView: View {
 }
 
 /// Everything about the practice: the time, by day or month, and for each training the answers and what is known.
-struct StatisticsPage: Page {
+struct StatisticsPage: OpenPage {
     /// Of what was wrong.
     let wrong: Color
     enum Span: String, CaseIterable { case week = "7 days", month = "30 days", year = "12 months", all = "All time" }

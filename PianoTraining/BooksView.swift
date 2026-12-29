@@ -3,7 +3,7 @@ import SwiftUI
 import Vision
 
 /// The user's printed books: a barcode or a typed title gives the book and the pieces in it.
-struct BooksView: Page {
+struct BooksView: OpenPage {
     let player: Player
     let statistics: Statistics
     let course: Course
@@ -122,7 +122,7 @@ private struct BookRow: View {
 }
 
 /// One book and the pieces in it; more of them by the search of Repertoire, one tap each.
-struct BookPage: Page {
+struct BookPage: OpenPage {
     @Environment(\.dismiss) private var dismiss
     let player: Player
     let statistics: Statistics
