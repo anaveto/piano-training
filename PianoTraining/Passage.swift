@@ -305,7 +305,6 @@ final class Passage {
             }
         }.sorted { ($0.on, $0.key) < ($1.on, $1.key) }
         ornaments = dues.indices.compactMap { index in dues[index].notes.map { piece.notes[$0] }.first { $0.touch == .ornament }.map { Carried(due: index, sign: $0.ornament ?? .any($0.key)) } }
-        (maybe, odd) = ([], [])
         rests = piece.notes.indices.filter { settings.judgeRests && piece.notes[$0].key == 0 && isPlayed($0) }.map {
             let rest = piece.notes[$0]
             // The note before may last into the rest as far as its own green reaches, but at least half of the rest is heard.
@@ -1127,6 +1126,8 @@ final class Passage {
 
     /// Whether a key has to do with an ornament: one of its own, or beside its note.
     private func isNear(_ key: Int, _ own: Carried) -> Bool { settings.options.rhythmOnly || abs(dues[own.due].key - key) <= 2 || own.sign.below.contains(key) || own.sign.above.contains(key) || isTurned(key, own) }
+    /// Seconds after its last stroke in which another key is still meant for it.
+    private static let stroke = 0.5
     /// A wrong key that was meant for it: beside its note, or beside one of its keys as it begins and while it goes on.
     private func isAmong(_ key: Int, _ own: Carried, at time: Double) -> Bool {
         abs(dues[own.due].key - key) <= 2 || (own.began == nil || time - own.last < Self.stroke) && own.sign.above.union(own.sign.below).contains { abs($0 - key) <= 2 }

@@ -58,6 +58,7 @@ Signs and colors can be switched off.
 - The key above and the one below are the next notes of the scale, with the sharps and flats of the bar or the one at the ornament. Below, a half step is right as well.
 - A grace note may be left out. Another key in its place is a wrong key. The notes of a rolled chord may come one after the other, in any order.
 - An ornament that is written out in notes is judged note by note.
+- In free tempo no key is wrong, and none in an ornament.
 
 The keys follow the tables of C. P. E. Bach (*Versuch*, chapter 2) and of J. S. Bach (the little book for Wilhelm Friedemann).
 
