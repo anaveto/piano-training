@@ -57,26 +57,23 @@ struct SetUpPage<Rows: View, More: View>: View {
         .navigationTitle(subject.title)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar { SettingsButton(shows: $showsSettings); AboutButton(subject, settings) }
-        .sheet(isPresented: $showsSettings) { SettingsSheet(course: course, settings: $settings) }
+        .sheet(isPresented: $showsSettings) { SettingsMenu(subject: subject) }
         .sheet(isPresented: $showsProgress) { ProgressSheet(subject: subject, color: settings.color(.wrong), course: subject == .keys ? course : nil) }
         .navigationDestination(isPresented: $started) {
             let waiting = settings.waitForPedal && !byPedal
             if subject == .solo { SoloPage(player, statistics, course, settings, waiting: waiting) } else { SightReadingView(player, statistics, course, settings, waiting: waiting, anyway: anyway) }
         }
-        .onChange(of: settings) {
-            settings.save()
-            course.adopt(settings)
-        }
+        .onChange(of: settings) { course.adopt(settings) }
         .onChange(of: calls) { (byPedal, anyway, started) = (false, false, true) }
         .onAppear {
             // Another training may have changed them since this page was made.
-            settings = .load()
+            course.adopt(settings)
         }
     }
 }
 
 /// Whether the app chooses what comes, and where it is then.
-struct AutomaticRows<Facts: View>: View {
+struct AutomaticRows<Facts: View>: Rowed {
     let course: Course
     @Binding var isOn: Bool
     @Binding var isChosen: Bool
@@ -84,11 +81,13 @@ struct AutomaticRows<Facts: View>: View {
 
     init(_ course: Course, isOn: Binding<Bool>, chosen: Binding<Bool>, @ViewBuilder facts: () -> Facts = { EmptyView() }) { (self.course, _isOn, _isChosen, self.facts) = (course, isOn, chosen, facts()) }
 
-    var body: some View {
+    var rows: some Part {
         Toggle(.automatic, isOn: $isOn).padding(.vertical, 6)
-        if isOn {
-            CourseView(course: course).padding(.vertical, 6)
-            facts
+        When(isOn, "Automatic") {
+            OnStart {
+                CourseView(course: course).padding(.vertical, 6)
+                facts
+            }
             Toggle(.chosen, isOn: $isChosen).padding(.vertical, 6)
         }
     }

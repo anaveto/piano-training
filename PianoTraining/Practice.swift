@@ -47,7 +47,11 @@ final class Practice {
     private(set) var more = 0.0
     @ObservationIgnored private let courses: [Subject: Course]
     @ObservationIgnored private let statistics: Statistics
-    @ObservationIgnored private(set) var settings: Settings
+    private(set) var settings: Settings
+    /// The user switched the area of the block off while it runs.
+    @ObservationIgnored private var isLeft = false
+    /// The trainings that are not at work have not heard of a change yet.
+    @ObservationIgnored private var isChanged = false
     /// What the block is for, what was firm before it, and when something was gained last, in its seconds.
     @ObservationIgnored private var aims: Set<String> = []
     @ObservationIgnored private var firm: Set<String> = []
@@ -90,6 +94,18 @@ final class Practice {
         guard stage == .training, let block else { return UserDefaults.standard.removeObject(forKey: "openBlock") }
         let open = Open(day: Statistics.name(.practice), subject: block.subject.rawValue, part: block.part, isFree: block.kind == .free, isCheckUp: block.kind == .checkUp, seconds: block.seconds)
         Kept.set(open, "openBlock")
+    }
+
+    /// The user changed the settings while the session runs: they hold at once, steered as before. The block, its time and what is reached in it stay.
+    func adopt(_ settings: Settings) {
+        let old = self.settings, new = Self.steered(settings)
+        guard new != old else { return }
+        (self.settings, isChanged) = (new, true)
+        guard stage == .training, let block, let course = courses[block.subject] else { return }
+        course.steer(Double(new.practiceLow) / 100...Double(new.practiceHigh) / 100, gently: blocks.count == 1)
+        let area = Area(subject: block.subject, part: block.part ?? "")
+        isLeft = area.isOff(new) && (isLeft || !area.isOff(old))
+        log.notice("the settings of the session: \(new.changes(since: old), privacy: .public)\(self.isLeft ? "; this area ends with what stands open" : "", privacy: .public)")
     }
 
     /// The settings of a session: every training by itself.
@@ -215,6 +231,9 @@ final class Practice {
         let over = settings.practiceLength > 0 && total >= Double(settings.practiceLength) * 60
         // Bars that went wrong a moment ago may have become an exercise.
         courses[.passages]?.adopt(settings)
+        // What was switched off or on since comes no more, or again.
+        if isChanged { courses.values.forEach { $0.adopt(settings) } }
+        isChanged = false
         for subject in [Subject.chords, .harmony, .solo] { courses[subject]?.arrange = { [weak self] in self.map { Self.arrange($0.courses, $0.without) } } }
         Self.arrange(courses, without)
         guard !over, let next = choose() else {
@@ -250,12 +269,18 @@ final class Practice {
     /// The card was seen: the training stands there, and begins with the pedal unless this has `started` it on the card.
     func begin(started: Bool = false) {
         guard stage == .card, let block, let course = courses[block.subject] else { return }
+        if isChanged, Area(subject: block.subject, part: block.part ?? "").isOff(settings) {
+            // Switched off while its card stood there.
+            blocks.removeLast()
+            return go()
+        }
         waits = settings.waitForPedal && !started
         course.adopt(settings)
         course.focus(on: block.part)
         course.steer(Double(settings.practiceLow) / 100...Double(settings.practiceHigh) / 100, gently: blocks.count == 1)
         aims = course.readsFree ? [] : Set(course.drilled + course.due.prefix(20))
         firm = Set(course.path.filter(course.isFirm))
+        isLeft = false
         (gain, more, turns, ending, climb) = ((steps(course), 0), 0, course.turnsDone, nil, nil)
         stage = .training
         keep()
@@ -281,6 +306,7 @@ final class Practice {
     /// `after`: so many seconds later, for what comes after exercises that stand on the page.
     func isOver(after: Double = 0) -> Bool {
         guard stage == .training, let block, let course = courses[block.subject] else { return true }
+        if over(isLeft, "it was switched off") { return true }
         if block.kind == .checkUp { return over(!course.awaitsPlacement, "the check-up is done") || over(isLate(block, after), "the time of a check-up is over") }
         let long = longest(block), short = min(long, Double(settings.practiceShort) * 60 + more)
         if course.climbs, block.part != Area.dynamics {

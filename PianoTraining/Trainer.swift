@@ -37,6 +37,8 @@ final class Trainer {
     @ObservationIgnored private var judging: (() -> OwnVerdict.Judged)?
     /// When the answer has sounded.
     @ObservationIgnored private var heard = 0.0
+    /// What to say of a question that stood open and went, as the settings no longer ask for it; until the next key.
+    private(set) var gone: String?
     /// The question that stood open when it was stopped: it comes once more, and what was counted of it stays.
     @ObservationIgnored private var kept: (question: [Int], isNew: Bool, isNamed: Bool, isCounted: Bool)?
     /// When the keyboard's turn began; nothing once the first answer to the question was given.
@@ -67,11 +69,30 @@ final class Trainer {
         course.begin(SkillMap.shared.gaps(course.subject))
     }
 
-    /// Starts with a new question.
+    /// The settings were changed: the open question stays, unless they no longer ask for it. It comes once more where the player's own verdict was switched on or off.
+    func adopt(_ settings: Settings) {
+        guard settings != self.settings else { return }
+        course.adopt(settings)
+        let runs = phase != .stopped, stays = question.isEmpty || stays(question, settings) && settings.asksVerdict(course.subject) == self.settings.asksVerdict(course.subject)
+        if runs, !stays { stop() }
+        take(settings)
+        if runs, !stays { start(settings) }
+    }
+
+    private func take(_ settings: Settings) {
+        if let own = kept, !stays(own.question, settings) {
+            log.notice("the open question \(own.question, privacy: .public) goes: \(settings.changes(since: self.settings), privacy: .public)")
+            gone = "“\(own.question.map { course.name("\($0)") }.joined(separator: " "))” is gone: the new settings ask for something else."
+            kept = nil
+        }
+        self.settings = settings
+    }
+
+    /// Starts with a new question, or with the one that stood open.
     func start(_ settings: Settings) {
         settle()
-        kept = (kept ?? open).flatMap { stays($0.question, settings) ? $0 : nil }
-        self.settings = settings
+        kept = kept ?? open
+        take(settings)
         log.notice("notes starts")
         guard settings.autoNotes || !settings.notes.isEmpty else {
             log.notice("no question: no note is chosen")
@@ -113,7 +134,7 @@ final class Trainer {
 
     /// It could be asked with these settings, too.
     private func stays(_ question: [Int], _ settings: Settings) -> Bool {
-        settings.autoNotes == self.settings.autoNotes && (settings.autoNotes ? question.allSatisfy { course.path.contains("\($0)") } : question.count == settings.count && question.allSatisfy(settings.notes.contains))
+        settings.autoNotes == self.settings.autoNotes && (settings.autoNotes ? question.allSatisfy { course.asks("\($0)") } : question.count == settings.count && question.allSatisfy(settings.notes.contains))
     }
 
     /// A question is open: it sounds or waits for its answer.
@@ -133,6 +154,7 @@ final class Trainer {
             if down { log.notice("no effect \(note): notes is \("\(self.phase)", privacy: .public)") }
             return
         }
+        if gone != nil { gone = nil }
         if played.isEmpty {
             // An answer need not wait for the replay of a question that was heard before.
             task?.cancel()
@@ -336,6 +358,8 @@ final class ChordTrainer {
     @ObservationIgnored private var asked: Double?
     /// The wrong answer is counted: once, until all keys are up.
     @ObservationIgnored private var counted = false
+    /// What to say of a question that stood open and went, as the settings no longer ask for it; until the next key.
+    private(set) var gone: String?
     /// It runs. Stopped with a chord that stands open, this one comes once more, and what was counted of it stays.
     private var isOn = false
     @ObservationIgnored private var kept: (chord: Chord, symbol: String, isNew: Bool, newWriting: String?, help: [Written], isCounted: Bool)?
@@ -366,6 +390,21 @@ final class ChordTrainer {
         score = Score()
         statistics.begin(.chords)
         course.begin(SkillMap.shared.gaps(course.subject))
+    }
+
+    /// The settings were changed: the open chord stays, unless they no longer ask for it, or comes once more as in `Trainer`.
+    func adopt(_ settings: Settings) {
+        guard settings != self.settings else { return }
+        course.adopt(settings)
+        let runs = isOn && chord.map { stays($0, symbol, settings) && settings.asksVerdict(course.subject) == self.settings.asksVerdict(course.subject) } == false
+        if runs { stop() }
+        if let own = kept, !stays(own.chord, own.symbol, settings) {
+            log.notice("the open chord \(own.symbol, privacy: .public) goes: \(settings.changes(since: self.settings), privacy: .public)")
+            gone = "“\(own.symbol)” is gone: the new settings ask for something else."
+            (kept, chord, help) = (nil, nil, [])
+        }
+        self.settings = settings
+        if runs { start(settings) }
     }
 
     func start(_ settings: Settings) {
@@ -399,7 +438,7 @@ final class ChordTrainer {
     /// It could be asked with these settings, too, and written like this.
     private func stays(_ chord: Chord, _ symbol: String, _ settings: Settings) -> Bool {
         guard settings.autoChords == self.settings.autoChords, settings.otherWritings > 0 || symbol == Chord(root: chord.root, type: chord.type, bass: chord.bass).symbol else { return false }
-        if settings.autoChords { return course.path.contains(chord.id) }
+        if settings.autoChords { return course.asks(chord.id) }
         return settings.byFrequency ? settings.frequent.prefix(settings.frequentCount).contains { $0.id == chord.id } : settings.roots.contains(chord.root) && settings.chords.contains(chord.type)
     }
 
@@ -411,6 +450,7 @@ final class ChordTrainer {
         // A key goes up: the chord was meant as it stood.
         if !down, let pending, pending.judgement == .right, !pending.rest { right() }
         if down {
+            if gone != nil { gone = nil }
             if held.isEmpty, correct == false, answer.isEmpty { (correct, isTurned) = (nil, false) }
             held.insert(note)
             pressed = true

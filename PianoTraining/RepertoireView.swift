@@ -26,7 +26,8 @@ struct RepertoireView: View {
     let statistics: Statistics
     let courses: Courses
     @State private var mine = Repertoire.shared
-    @State private var wish = Kept.defaults(NextPieces.Wish.self, "nextPieces") ?? NextPieces.Wish()
+    private var wish: NextPieces.Wish { Wishes.shared.wish }
+    @State private var showsSettings = false
     @State private var picks: [NextPieces.Pick] = []
     @State private var choosing: Task<Void, Never>?
     @State private var isChosen = false
@@ -83,6 +84,7 @@ struct RepertoireView: View {
         .navigationTitle("Repertoire")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
+            SettingsButton(shows: $showsSettings)
             if PieceList.isThere { NavigationLink { BooksView(player: player, statistics: statistics, course: courses.passages) } label: { Text("My books") } }
             Menu("More", systemImage: "ellipsis.circle") {
                 Button("Import a file", systemImage: "square.and.arrow.down") { takes = true }
@@ -109,10 +111,8 @@ struct RepertoireView: View {
             await look(text)
         }
         .onAppear { choose() }
-        .onChange(of: wish) {
-            Kept.set(wish, "nextPieces")
-            choose()
-        }
+        .onChange(of: wish) { choose() }
+        .sheet(isPresented: $showsSettings) { SettingsMenu(page: PieceList.isThere ? "Repertoire" : nil) }
         .onChange(of: SkillMap.shared.isRead) { choose() }
         .onChange(of: Books.shared.pieces) { choose() }
         .onChange(of: mine.taste) { choose() }
@@ -151,14 +151,7 @@ struct RepertoireView: View {
                     ForEach(paused) { tag in Button { mine.taste.choices[tag.id] = nil } label: { Label(tag.name, systemImage: "xmark").font(.callout).padding(.horizontal, 10).padding(.vertical, 5).background(Color.track.opacity(0.5), in: .capsule) }.buttonStyle(.plain).accessibilityLabel("Bring back \(tag.name)") }
                 }
             }
-            Number("Easier or harder", "The app looks for pieces that you can learn soon. One step makes them about one level easier or harder.", usual: nil, $wish.shift, -5...5) {
-                $0 == 0 ? "as it suits you" : "\(abs($0)) step\(abs($0) == 1 ? "" : "s") \($0 < 0 ? "easier" : "harder")"
-            }
-            Picker("To learn in", "How long one piece may take you. Days: short, easier pieces. Months: long, harder ones.", selection: $wish.stay) { ForEach(NextPieces.Stay.allCases, id: \.self) { Text($0.rawValue) } }.pickerStyle(.menu)
-            WorkOn(wish: $wish, kinds: list.kinds)
-            if !Books.shared.all.isEmpty { Toggle("Only from my books", "Only pieces in the books under “My books” come. Off: any piece of the list.", isOn: Binding { wish.fromBooks ?? false } set: { wish.fromBooks = $0 }) }
-            Chosen("Period", nil, ListedPiece.Era.allCases.map(\.rawValue), $wish.eras, none: "All") { ListedPiece.Era(rawValue: $0)!.name }
-            NavigationLink { TasteView() } label: { LabeledContent { Text(mine.taste.isOn ? mine.ratings.isEmpty ? "No ratings yet" : "\(mine.ratings.count) rated" : "Off") } label: { Named(Words("Your taste", "What you like and dislike, from your ratings or set by hand. Pieces that you would like come first; what needs work stays.")) } }
+            WishRows()
         } header: { Text("Next pieces") } footer: { Text("Short pieces that train your weakest areas, easy enough to learn soon. Swipe a piece away and it does not come back.") }
     }
 
@@ -322,13 +315,16 @@ struct RepertoireView: View {
 }
 
 /// What Next pieces is set to: the weakest areas, or any of the areas, manners, styles and kinds.
-private struct WorkOn: View {
+private struct WorkOn: Row {
     @Binding var wish: NextPieces.Wish
-    let kinds: [String]
+    let words = Words("Work on", "What the pieces train. “Your weakest areas”: where the least was right so far. Or what you choose: several at once, also rubato and cantabile, which go by the kind of piece, and any style.")
+    // They are gathered from the whole list: only a search needs them, no page that opens.
+    var said: [String] { Desk.isListing ? Trained.allCases.map(\.name) + ([.sight, .rubato, .cantabile] + Repertoire.shared.list.kinds.map(PieceAim.kind)).map(\.name) : [] }
 
     var body: some View {
-        Labeled("Work on", "What the pieces train. “Your weakest areas”: where the least was right so far. Or what you choose: several at once, also rubato and cantabile, which go by the kind of piece, and any style.") {
-            Menu(said) {
+        let kinds = Repertoire.shared.list.kinds
+        Labeled(words) {
+            Menu(chosen) {
                 Button("Your weakest areas") { (wish.focus, wish.aims) = ([], nil) }
                 toggle(.sight)
                 Menu("In the notes") { ForEach(Trained.allCases, id: \.self) { area in Toggle(area.name, nil, isOn: Binding { wish.focus.contains(area) } set: { if $0 { wish.focus.insert(area) } else { wish.focus.remove(area) } }) } }
@@ -350,14 +346,15 @@ private struct WorkOn: View {
         })
     }
 
-    private var said: String {
+    private var chosen: String {
         let names = Trained.allCases.filter(wish.focus.contains).map(\.name) + (wish.aims ?? []).compactMap(PieceAim.init(id:)).map(\.name).sorted()
         return names.isEmpty ? "Your weakest areas" : names.joined(separator: ", ")
     }
 }
 
 /// Several of a few, chosen in a menu that stays open.
-struct Chosen<Value: Hashable>: View {
+struct Chosen<Value: Hashable>: Row {
+    var said: [String] { all.map(name) }
     let words: Words, all: [Value], none: String, name: (Value) -> String
     @Binding var chosen: Set<Value>
 
@@ -618,5 +615,28 @@ struct RepertoirePiece: View {
         if isSight, own == nil { mine.readAtSight(id) } else if own == nil || own?.state == .want { set(.learning) }
         change { $0.work = notes }
         opened = notes
+    }
+}
+
+/// What the next pieces are to be like, kept by itself.
+@MainActor @Observable final class Wishes {
+    static let shared = Wishes()
+    var wish = Kept.defaults(NextPieces.Wish.self, "nextPieces") ?? NextPieces.Wish() { didSet { if wish != oldValue { Kept.set(wish, "nextPieces") } } }
+}
+
+/// The same as rows, on the page of Repertoire and in the menu.
+struct WishRows: Rowed {
+    var rows: some Part {
+        @Bindable var wishes = Wishes.shared
+        let mine = Repertoire.shared
+            Number("Easier or harder", "The app looks for pieces that you can learn soon. One step makes them about one level easier or harder.", usual: nil, $wishes.wish.shift, -5...5) {
+                $0 == 0 ? "as it suits you" : "\(abs($0)) step\(abs($0) == 1 ? "" : "s") \($0 < 0 ? "easier" : "harder")"
+            }
+            Menued("To learn in", "How long one piece may take you. Days: short, easier pieces. Months: long, harder ones.", NextPieces.Stay.allCases, $wishes.wish.stay, \.rawValue)
+            WorkOn(wish: $wishes.wish)
+            Only(!Books.shared.all.isEmpty) { Toggle("Only from my books", "Only pieces in the books under “My books” come. Off: any piece of the list.", isOn: Binding { wishes.wish.fromBooks ?? false } set: { wishes.wish.fromBooks = $0 }) }
+            Chosen("Period", "The time in which the pieces were written.", ListedPiece.Era.allCases.map(\.rawValue), $wishes.wish.eras, none: "All") { ListedPiece.Era(rawValue: $0)!.name }
+            Page("Your taste", "What you like and dislike, from your ratings or set by hand. Pieces that you would like come first; what needs work stays.",
+                 detail: mine.taste.isOn ? mine.ratings.isEmpty ? "No ratings yet" : "\(mine.ratings.count) rated" : "Off", entries: { TasteRows().nodes }) { TasteView() }
     }
 }

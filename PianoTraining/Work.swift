@@ -20,6 +20,8 @@ import SwiftUI
     func guide(_ settings: Settings) -> Guide?
     /// A pause: what stands open comes again when it goes on.
     func hold()
+    /// The settings were changed since it began: what stands open goes on, comes again or gives its place to another one.
+    func adopt(_ settings: Settings)
     func stop()
     func key(_ note: Int, _ down: Bool, at time: Double, velocity: Int)
     func sustain(_ down: Bool, _ time: Double)
@@ -39,6 +41,8 @@ extension Engine {
 @MainActor protocol Asking: Engine {
     var score: Score { get }
     var isOver: (() -> Bool)? { get set }
+    /// Said where the page says what to do: of a question that went with a change of the settings.
+    var gone: String? { get }
     func enter()
     /// Begins, or asks again what stood open.
     func start(_ settings: Settings)
@@ -108,6 +112,7 @@ struct WorkPage: ViewModifier {
     /// Switched by the pedal and the button. What stands above the page only holds the work.
     @State private var isOn: Bool
     @State private var isGuided = false
+    @State private var isSet = false
     /// It stands ready, it was played, and it runs now.
     @State private var isReady = false
     @State private var began = false
@@ -124,7 +129,7 @@ struct WorkPage: ViewModifier {
     /// Without the keyboard only what is answered by a tap goes on, and in Automatic practice nothing.
     private var lacksKeys: Bool { midi.connected == nil && (practice != nil || !engine.hasTapped(settings)) }
     private var isAway: Bool { lacksKeys || scenePhase != .active }
-    private var runs: Bool { isOn && !isAway && !isCovered && !isGuided && !isEmpty && !notices.holds }
+    private var runs: Bool { isOn && !isAway && !isAbove && !isEmpty && !notices.holds }
     private var isOver: Bool { isReady && engine.isAtEnd }
     private var name: String { engine.course.subject.rawValue }
     private var sign: PedalSign? {
@@ -132,6 +137,8 @@ struct WorkPage: ViewModifier {
         return canStart ? PedalSign(settings: settings, sparesRight: engine.usesRightPedal) : nil
     }
     private var canStart: Bool { !isAway && !isEmpty && (!isOver || repeats) }
+    /// Something stands above the page.
+    private var isAbove: Bool { isCovered || isGuided || isSet }
 
     func body(content: Content) -> some View {
         content
@@ -148,6 +155,7 @@ struct WorkPage: ViewModifier {
             .toolbar {
                 if engine.hasBeat { MetronomeButton() }
                 GuideButton(guide: engine.guide(settings)) { isGuided = $0 }
+                SettingsButton(shows: $isSet)
                 if isOver, repeats {
                     Button("Again", systemImage: "arrow.counterclockwise") { toggle() }.disabled(!canStart)
                 } else {
@@ -155,6 +163,7 @@ struct WorkPage: ViewModifier {
                 }
                 if let practice { Button("End") { practice.end() } }
             }
+            .sheet(isPresented: $isSet) { SettingsMenu(subject: engine.course.subject, practice: practice) }
             .onAct { act in
                 if running, engine.verdict.isOpen {
                     engine.verdict.act(act)
@@ -194,14 +203,12 @@ struct WorkPage: ViewModifier {
             }
             .onChange(of: [runs, isAway, isEmpty, midi.connected == nil], initial: true) { update() }
             .onChange(of: isOver) { if isOver { isOn = false } }
+            // While a page stands above, the settings may still be changing, and back again.
             .onChange(of: settings) {
                 tell()
-                // Also behind the page of the settings: what stood open was asked with the old ones.
-                engine.verdict.drop()
-                // It tells whether that can be asked with the new ones, too.
-                if practice == nil { engine.course.adopt(settings) }
-                if running { start(false) }
+                if !isAbove { adopt() }
             }
+            .onChange(of: isAbove) { if !isAbove { adopt() } }
             // The time of the exercise ends where the player's verdict begins.
             .onChange(of: engine.verdict.isOpen) {
                 if engine.verdict.isOpen {
@@ -219,8 +226,15 @@ struct WorkPage: ViewModifier {
     }
 
     private func toggle() {
-        guard canStart, !isCovered, !isGuided else { return }
+        guard canStart, !isAbove else { return }
         isOn.toggle()
+    }
+
+    /// The player's verdict stays open as long as its question does; where another one comes in a pause, that waits.
+    private func adopt() {
+        let wasOpen = engine.verdict.isOpen
+        engine.adopt(settings)
+        if wasOpen, !engine.verdict.isOpen, !running { engine.hold() }
     }
 
     private func update() {
@@ -237,6 +251,7 @@ struct WorkPage: ViewModifier {
         }
         if running || !isReady && !isAway && !isEmpty {
             (isReady, began) = (true, began || running)
+            engine.adopt(settings)
             start(!running)
             // There is nothing to play.
             if engine.isAtEnd { practice?.finish(share: nil, isEmpty: true) }
@@ -319,27 +334,31 @@ struct PedalSign: View {
 }
 
 /// The settings of the pedal; they hold for every training.
-struct PedalRows: View {
-    @Environment(Midi.self) private var midi
+struct PedalRows: Rowed {
     @Binding var settings: Settings
-    /// Takes the next pedal or key that is pressed on the piano.
-    @State private var learning: Act?
 
-    var body: some View {
+    var rows: some Part {
         Section {
             Toggle("Wait for the pedal to start", "Nothing begins before you press the pedal. Off: the music begins by itself.", isOn: $settings.waitForPedal)
-            row("Starts, pauses and confirms", "One press starts, the next one pauses. It also takes a message away and goes on after a question. The right pedal only starts in trainings where it belongs to the music.", .confirm)
-            row("Left button", "Where two buttons stand on the page, as for your own verdict, it presses the left one.", .left)
-            row("Right button", "It presses the right one. While you play, the right pedal stays a pedal.", .right)
+            ActRow("Starts, pauses and confirms", "One press starts, the next one pauses. It also takes a message away and goes on after a question. The right pedal only starts in trainings where it belongs to the music.", .confirm, $settings)
+            ActRow("Left button", "Where two buttons stand on the page, as for your own verdict, it presses the left one.", .left, $settings)
+            ActRow("Right button", "It presses the right one. While you play, the right pedal stays a pedal.", .right, $settings)
         } header: { Text("Pedals") } footer: { Text("The same in every training and in Automatic practice. Each can have more than one pedal, and any keys of the piano. A key that starts and pauses is no note any more; one for a button is no note only while the buttons stand there. If you choose the only one of another line, the two change places.") }
-        .onChange(of: settings.acts) { midi.acts = settings.acts }
-        .onDisappear { listen(nil) }
     }
+}
 
-    private func row(_ name: String, _ about: String, _ act: Act) -> some View {
+/// The pedals and keys of one act.
+private struct ActRow: Row {
+    @Environment(Midi.self) private var midi
+    let words: Words, act: Act
+    @Binding var settings: Settings
+
+    init(_ name: String, _ about: String, _ act: Act, _ settings: Binding<Settings>) { (words, self.act, _settings) = (Words(name, about), act, settings) }
+
+    var body: some View {
         let own = settings[act: act]
-        return Labeled(name, about) {
-            if learning == act { Button("Press it on the piano now") { listen(nil) } } else {
+        Labeled(words) {
+            if midi.learning == act { Button("Press it on the piano now") { listen(nil) } } else {
                 Menu(Act.title(own)) {
                     ForEach(Act.pedals + own.filter { !Act.pedals.contains($0) }, id: \.self) { number in
                         Toggle(Act.title([number]), nil, isOn: Binding { own.contains(number) } set: { _ in settings.turn(number, for: act) }).disabled(own == [number])
@@ -351,13 +370,14 @@ struct PedalRows: View {
             }
         }
         .padding(.vertical, 6)
+        .onDisappear { if midi.learning == act { listen(nil) } }
     }
 
     private func listen(_ act: Act?) {
-        learning = act
+        midi.learning = act
         midi.learn = act.map { act in { number in
             if !settings[act: act].contains(number) { settings.turn(number, for: act) }
-            learning = nil
+            midi.learning = nil
         } }
     }
 }

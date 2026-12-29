@@ -41,12 +41,15 @@ extension UITests {
         step("add A")
         see("Connected")
         home {
-            let first = app.switches["Notes and chords by ear"]
-            for _ in 0..<8 where !first.isHittable { app.swipeUp() }
-            XCTAssertEqual(first.value as? String, "0", "off at first")
-            shot("messages and verdict, home settings")
-            app.buttons["All"].tap()
-            XCTAssertEqual(first.value as? String, "1")
+            page("Your own verdict first") {
+                let first = app.switches["Notes and chords by ear"]
+                for _ in 0..<8 where !first.isHittable { app.swipeUp() }
+                XCTAssertEqual(first.value as? String, "0", "off at first")
+                shot("verdict, home settings")
+                app.buttons["All"].tap()
+                XCTAssertEqual(first.value as? String, "1")
+            }
+            page("Breaks and messages") { shot("messages, home settings") }
         }
         training.tap()
         app.buttons["Settings"].tap()
@@ -56,14 +59,15 @@ extension UITests {
         shot("verdict behind the gear")
         own.switches.firstMatch.tap()
         XCTAssertEqual(own.value as? String, "0")
-        for _ in 0..<6 where !app.buttons["Default values"].isHittable { app.swipeUp() }
-        shot("pedals")
+        page("Pedals") { shot("pedals") }
         app.buttons["Done"].tap()
         app.navigationBars.buttons.firstMatch.tap()
         home {
-            for _ in 0..<8 where !app.switches["Notes and chords by ear"].isHittable { app.swipeUp() }
-            XCTAssertEqual(app.switches["Notes and chords by ear"].value as? String, "0", "off in this one alone")
-            XCTAssertEqual(app.switches["Playing by ear"].value as? String, "1")
+            page("Your own verdict first") {
+                for _ in 0..<8 where !app.switches["Notes and chords by ear"].isHittable { app.swipeUp() }
+                XCTAssertEqual(app.switches["Notes and chords by ear"].value as? String, "0", "off in this one alone")
+                XCTAssertEqual(app.switches["Playing by ear"].value as? String, "1")
+            }
         }
     }
 
@@ -361,7 +365,8 @@ extension UITests {
         fresh(#"{"options":{}}"#, "Notes and chords by ear", ["silent"])
         app.buttons["Settings"].tap()
         func row(_ text: String) -> XCUIElement { app.buttons.matching(NSPredicate(format: "label CONTAINS %@", text)).firstMatch }
-        for _ in 0..<15 where !(row("Middle pedal").exists && row("Middle pedal").isHittable) { app.swipeUp() }
+        lead(to: "Pedals")
+        XCTAssertTrue(row("Middle pedal").waitForExistence(timeout: 5))
         row("Middle pedal").tap()
         XCTAssertTrue(app.buttons["A key of the piano…"].waitForExistence(timeout: 5))
         shot("pedals and keys to choose")

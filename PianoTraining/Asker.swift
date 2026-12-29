@@ -234,6 +234,8 @@ final class Asker {
     /// When the answer has sounded.
     @ObservationIgnored private var heard = 0.0
     private var misses = 0
+    /// What to say of a question that stood open and went, as the settings no longer ask for it; until the next key.
+    private(set) var gone: String?
     /// The question that stood open when it was stopped: it comes once more, and what was counted of it stays.
     @ObservationIgnored private var kept: (question: Question, isNew: Bool, helps: Bool, misses: Int, isCounted: Bool)?
     /// When the keyboard's turn began; nothing once the first answer was given. And when a key came down last.
@@ -269,14 +271,34 @@ final class Asker {
         course.begin(SkillMap.shared.gaps(course.subject))
     }
 
-    func start(_ settings: Settings) {
-        settle()
+    /// The settings were changed: the open question stays with its misses, unless they no longer ask for it. It comes once more where the player's own verdict was switched on or off.
+    func adopt(_ settings: Settings) {
+        guard settings != self.settings else { return }
+        course.adopt(settings)
+        let runs = phase != .stopped, stays = question.map { stays($0, settings) && settings.asksVerdict(course.subject) == self.settings.asksVerdict(course.subject) } ?? true
+        if runs, !stays { stop() }
+        take(settings)
+        if runs, !stays { start(settings) }
+    }
+
+    private func take(_ settings: Settings) {
         let before = own.list, tempo = own.tempo
-        kept = (kept ?? open).flatMap { stays($0.question, settings) ? $0 : nil }
+        if let old = kept, !stays(old.question, settings) {
+            log.notice("the open question \(old.question.item, privacy: .public) goes: \(settings.changes(since: self.settings), privacy: .public)")
+            // Without new settings it is the keyboard that is missing.
+            if settings != self.settings { gone = "“\(course.name(old.question.item))” is gone: the new settings ask for something else." }
+            (kept, question) = (nil, nil)
+        }
         self.settings = settings
         kept?.question.slow(by: Double(tempo) / Double(own.tempo))
-        log.notice("\(self.course.subject.rawValue) starts")
         if own.list != before { deck = [] }
+    }
+
+    func start(_ settings: Settings) {
+        settle()
+        kept = kept ?? open
+        take(settings)
+        log.notice("\(self.course.subject.rawValue) starts")
         (phase, incorrect, isTurned, isNew, helps, question, attempt, done) = (.playing, false, false, false, false, kept?.question, nil, 0)
         (taken, given) = (nil, nil)
         // The settings may still be changing.
@@ -326,7 +348,7 @@ final class Asker {
     private func stays(_ question: Question, _ settings: Settings) -> Bool {
         let old = own, new = settings[quiz: course.subject], automatic = settings[autoQuiz: course.subject]
         return automatic == isAutomatic && (new.given, new.bassLevel, new.chordLevel) == (old.given, old.bassLevel, old.chordLevel) && (!isTapped || !question.choices.isEmpty)
-            && (automatic ? course.path : new.list).contains(question.item) && new.keys(for: question.item, all: automatic && !new.limited).contains(question.key)
+            && (automatic ? course.asks(question.item) : new.list.contains(question.item)) && new.keys(for: question.item, all: automatic && !new.limited).contains(question.key)
     }
 
     /// Not in a check-up, which asks all kinds.
@@ -364,6 +386,7 @@ final class Asker {
         // A key goes up: the chord was meant as it stood.
         if !down, let pending, pending.verdict == .complete, !pending.rest, attempt?.isNew(note) != false { goOn() }
         guard phase == .answering, attempt != nil else { return }
+        if down, gone != nil { gone = nil }
         if down, attempt!.played.isEmpty {
             // An answer need not wait for the end of what was heard before.
             if !searches { task?.cancel() }

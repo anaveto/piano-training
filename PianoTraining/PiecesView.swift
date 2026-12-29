@@ -9,7 +9,7 @@ struct PiecesView: View {
     let player: Player
     let statistics: Statistics
     let course: Course
-    @State private var settings = Settings.load()
+    @Stored var settings
     @State private var pieces = Pieces.shared
     /// How often a new exercise was begun at once.
     @State private var calls = 0
@@ -77,7 +77,7 @@ struct PiecesView: View {
             }
             if !pieces.listed.isEmpty {
                 Section {
-                    NavigationLink("Options while playing") { OptionsPage(settings: $settings) }.padding(.vertical, 6)
+                    NavigationLink("Options while playing") { OptionsPage() }.padding(.vertical, 6)
                 } footer: { Text("Bars that disappear, the other hand by the app, another key, dynamics, melody and pedal.") }
             }
         }
@@ -110,7 +110,7 @@ struct PiecesView: View {
             take(file)
         }
         .onAppear {
-            course.adopt(.load())
+            course.adopt(settings)
             course.focus(on: nil)
             if draft == nil, page == nil, let left = Draft.kept, left.work.isExercise != true { draft = left }
             Inbox.shared.isOpen = true
@@ -296,7 +296,7 @@ struct PieceView: View {
     let course: Course
     let id: String
     @State private var pieces = Pieces.shared
-    @State private var settings = Settings.load()
+    @Stored var settings
     @State private var plate: Plate?
     @State private var problem: String?
     @State private var marked: Range<Int>?
@@ -308,6 +308,7 @@ struct PieceView: View {
     @State private var draft: Draft?
     @State private var listening: (start: Double, bars: Range<Int>, clock: Sheet.Clock)?
     @State private var message: String?
+    @State private var showsSettings = false
     @State private var showsOptions = false
     @State private var prints = false
     @State private var showsPages = false
@@ -382,11 +383,13 @@ struct PieceView: View {
                 }
             } else { Button("Print", systemImage: "printer") { prints = true } }
             Button("Scores", systemImage: "books.vertical") { showsScores = true }
+            SettingsButton(shows: $showsSettings)
             Button("Options") { showsOptions = true }
             Button("Change notes") { if let piece { draft = Draft(piece, picture: UIImage(contentsOfFile: pieces.picture(id).path), bars: chosen, isNew: false) } }
         }
+        .sheet(isPresented: $showsSettings) { SettingsMenu(subject: .passages) }
         .sheet(isPresented: $showsOptions) {
-            NavigationStack { OptionsPage(settings: $settings).toolbar { Button("Done") { showsOptions = false } } }
+            NavigationStack { OptionsPage().toolbar { Button("Done") { showsOptions = false } } }
         }
         .sheet(isPresented: $prints) { if let piece { PrintSheet(piece) } }
         .sheet(isPresented: $showsPages) { if let original { NavigationStack { ScorePages(taken: original, player: player, close: { showsPages = false }) { show($0) } }.presentationSizing(.page) } }
@@ -396,10 +399,9 @@ struct PieceView: View {
         .modifier(ReturnCount(work: id, isPlayed: part != nil))
         .fullScreenCover(item: $draft, onDismiss: { course.adopt(settings) }) { SheetEditor(player: player, draft: $0) }
         .task(id: piece?.sheet) { await engrave() }
-        .onChange(of: settings) { settings.save() }
-        .onPedal { if draft == nil, !showsOptions, !prints, !showsPages, !showsScores, piece != nil { play() } }
+
+        .onPedal { if draft == nil, !showsOptions, !showsSettings, !prints, !showsPages, !showsScores, piece != nil { play() } }
         .onAppear {
-            settings = .load()
             pieces.complete(id)
         }
         .onDisappear { hush() }
