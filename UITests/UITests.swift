@@ -3756,13 +3756,15 @@ final class UITests: XCTestCase {
         let photos = XCUIApplication(bundleIdentifier: "com.apple.mobileslideshow")
         photos.launch()
         let system = XCUIApplication(bundleIdentifier: "com.apple.springboard")
-        for (place, name) in [(photos, "Continue"), (system, "Don’t Allow"), (photos, "Not Now")] where place.buttons[name].waitForExistence(timeout: 3) { place.buttons[name].tap() }
-        sleep(2)
+        for (place, name) in [(photos, "Continue"), (photos, "Not Now")] where place.buttons[name].waitForExistence(timeout: 3) { place.buttons[name].tap() }
+        let all = photos.images.matching(NSPredicate(format: "label BEGINSWITH 'Photo, '"))
+        XCTAssertTrue(all.firstMatch.waitForExistence(timeout: 20))
         shot("photos")
-        // The newest one is the last of the grid, which has nine in a row and no elements of its own.
-        let count = photos.staticTexts.matching(NSPredicate(format: "label ENDSWITH ' Photos'")).firstMatch.label.filter(\.isNumber)
-        print("PHOTOS \(count)")
-        photos.coordinate(withNormalizedOffset: CGVector(dx: (Double((Int(count)! - 1) % 9) + 0.5) / 9, dy: 0.555)).tap()
+        // The newest one is the last. The question about notifications comes at any moment of the first start, over the pictures.
+        for _ in 0..<5 where !photos.buttons["Share"].firstMatch.waitForExistence(timeout: 3) {
+            if system.buttons["Don’t Allow"].exists { system.buttons["Don’t Allow"].tap() }
+            all.element(boundBy: all.count - 1).tap()
+        }
         sleep(2)
         shot("photo")
         print("PHOTO \(photos.buttons.allElementsBoundByIndex.map(\.label))")
