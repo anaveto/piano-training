@@ -65,7 +65,10 @@ let log = Logger(OSLog.disabled)
                     // Not where one of its keys is due itself.
                     guard let own = note.ornament, note.end > note.start, isFree(own.above.union(own.below).union([note.key]), note, keys) else { continue }
                     let up = own.above.min(), down = own.below.max(), m = note.key
+                    // Where the small notes that close a trill are printed, they are played once.
+                    let isClosed = own.order == .ending && piece.notes.contains { $0.touch == .grace && $0.start == note.end && own.below.contains($0.key) }
                     let mine = switch own.order {
+                    case .ending where isClosed: [m, up!, m, up!, m]
                     case .ending: [m, up!, m, up!, m, down!, m]
                     case .above: [up!, m, down!, m]
                     case .below: [down!, m, up!, m]

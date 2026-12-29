@@ -68,20 +68,32 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
         var settings = Settings(); own.set(&settings); settings.options.dynamics = .no; settings[practice: own.subject] = .off
         let (reader, _, _, hand) = session(own.subject, settings)
         reader.start(settings, waiting: false)
-        // The first two lines in a row that have a tempo: some trainings begin with rounds in free tempo.
+        // The first line that has a tempo, and the one after it: after a mistake most trainings go on in free tempo.
         var begin = -1, stray: Int?
+        func low(_ number: Int) -> Int { reader.passages[number].piece.notes.filter { $0.key > 0 }.map(\.key).min()! - 3 + reader.passages[number].shift }
         hand.change = { number, tick, key, hit in
             let notes = reader.passages[number].piece.notes.filter { $0.key > 0 && $0.touch != .grace && $0.end > $0.start }, last = notes.map(\.start).max()!
             guard stray == nil else { return [hit] }
-            if begin < 0 || number > begin + 1 { begin = number; return [] }
+            if begin < 0 { begin = number; return [] }
             guard number == begin + 1, tick == last else { return [hit] }
-            stray = notes.map(\.key).min()! - 3 + reader.passages[number].shift
+            stray = low(number)
             return [hit, Hit(key: stray!, on: hit.on + 0.35 * (hit.off - hit.on), off: hit.on + 0.45 * (hit.off - hit.on))]
         }
-        hand.go(Clock.now + 900) { stray != nil && Clock.now > reader.passages[begin + 1].end + 1 }
-        let found = stray == nil ? [] : reader.passages[begin...begin + 1].map { $0.extras.map(\.key) }
+        hand.go(Clock.now + 300) {
+            guard begin >= 0, reader.playing > begin else { return false }
+            let own = reader.passages[begin + 1]
+            guard own.isFree else { return stray != nil && Clock.now > own.end + 1 }
+            if stray == nil, reader.playing == begin + 1, own.waiting == own.piece.notes.filter({ $0.key > 0 && $0.touch != .grace && $0.end > $0.start }).map(\.start).max() {
+                stray = low(begin + 1)
+                reader.key(stray!, true, Clock.now)
+            }
+            return stray != nil
+        }
+        let found = stray == nil ? [] : reader.passages[begin...begin + 1].map { $0.extras.map(\.key) }, isFree = begin >= 0 && reader.passages[begin + 1].isFree
+        // Where the music waits, any key is the right one in Rhythm.
+        let wrong = isFree && reader.passages[begin + 1].tapping?.split != nil ? 0 : 1
         reader.stop()
-        expect("\(own.name): a wrong key after the last note, the line before with a note left out: \(found)", found.count == 2 && found[0].isEmpty && found[1].count == 1)
+        expect("\(own.name): a wrong key at the last note\(isFree ? " in free tempo" : ""), the line before with a note left out: \(found)", found.count == 2 && found[0].isEmpty && found[1].count == wrong)
     }
 }
 
