@@ -1,8 +1,11 @@
 #!/bin/zsh
 # Runs the app in the iPad simulator from a fresh install, with tools/fakepiano.swift as the keyboard: the tests run
-# at the same time, two unless SIMS names more simulators, each in its own. The simulator starts without its call and system sound
-# services: their sound stream made the Mac's speakers crackle (2026-12-25; none in the runs since). The app plays
-# nothing in the simulator.
+# at the same time, the longest first, each in a simulator of its own: "Test iPad 1", "Test iPad 2" and on, which all runs on this Mac share,
+# as many as the number in ~/Library/Caches/piano-training-tests/size says, read anew before each test;
+# or those of SIMS (names with commas between them). Of two runs the one with fewer tests has the next free one, so that a small
+# change does not wait for a full set. A simulator starts without the services in quiet-simulator.txt: with them it takes 6 GB of memory in
+# place of 2.5 and twice the processor (2026-12-28), and the sound stream of two of them made the Mac's speakers crackle (2026-12-25). The app
+# plays nothing in the simulator.
 #   test.sh OUTPUT_DIR TEST...     TEST: testDefaults, testSettings, testChords, testChordAnswers, testSound, testEager,
 #                                        testReading, testReadingKeys, testStrictness,
 #                                        testFrequency, testStatistics,
@@ -12,7 +15,8 @@
 #                                        testMyScores, testBarNumbers, testPicture, testScanEditor, testCorrectPage, testCorrectPageAcross, testCorrectWhole, testCorrectWholeAcross, testEditorRows, testBarChoice, testConfirm, testReadPicture, testReadPDF, testManyPages, testReadWrong, testFailedPhoto, testPhotoLog, testShare, testRhythm, testSkills, testHarmony, testLeads,
 #                                        testReadingOptions, testTechniqueForms, testPlayingByEar, testAutomaticPlayingByEar,
 #                                        testTheory, testTheoryPassages, testTheoryNewChord, testAutomaticTheory, testFourParts, testByHeart, testImprovisation, testAutomaticImprovisation, testEvenness, testShading,
-#                                        testTurns, testSmallerPart, testFreeReading, testMakeExercise, testTriads, testLeaps, testWall, testEndsAsked, testEndsPlayed, testFirstSteps, testCountOffSign, testPianoSounds, testMetronome, testDontKnowQuestions, testDontKnowReading, testDontKnowHarmony, testHarmonyMinor, testStaves, testDontKnow, testOwnChords, testStudies, testEmptyChoice, testBooks, testBooksRenewed, testBarsGone, testSigns, testEveryBlock, testFewBars, testFewBarsPieces, testFailedPhotoTechnique, testPeriod, testFromBook, testScores, testScoresAcross, testScoreFromWeb, testPageAtIMSLP, testDelete, testRefuse
+#                                        testTurns, testSmallerPart, testFreeReading, testMakeExercise, testTriads, testLeaps, testWall, testEndsAsked, testEndsPlayed, testFirstSteps, testCountOffSign, testPianoSounds, testMetronome, testDontKnowQuestions, testDontKnowReading, testDontKnowHarmony, testHarmonyMinor, testStaves, testDontKnow, testOwnChords, testStudies, testEmptyChoice, testBooks, testBooksRenewed, testBarsGone, testSigns, testEveryBlock, testFewBars, testFewBarsPieces, testFailedPhotoTechnique, testPeriod, testFromBook, testScores, testScoresAcross, testScoreFromWeb, testPageAtIMSLP, testDelete, testRefuse,
+#                                        test and Home, SightReading, LeadSheets, NotesByEar, PlayingByEar, ChordNotation, Progressions, Keys, Scales, Rhythm, Improvisation, LearnAPiece, Repertoire and Upright or Across: every page behind that button
 #                                  writes TEST.log, TEST.piano.log and TEST.xcresult there
 set -u
 here="${0:A:h}"; out="$1"; mkdir -p "$out"
@@ -23,23 +27,37 @@ xcrun -sdk iphonesimulator swiftc -target arm64-apple-ios18.0-simulator -I "$her
   -o "$out/fakepiano" "$out/main.swift" "$here/no-passages.swift" "$here/../PianoTraining/"{Music,Scale,Swing,Evenness,Push,Kept,Day,Shade,Expression,Bank,ChordTypes,ChordOrder,Technique,Leaps,TechniqueForms,Rhythm,RhythmWriter,Harmony,OwnChords,Accompaniment,Voicing,Quiz,Theory,TheoryOrder,KeyOrder,Harmonising,Solo,Lead,Sheet,SheetSigns,SheetNotation,SheetEdit,Signs,TechniqueNotation,Engraver}.swift \
   -Xlinker -sectcreate -Xlinker __TEXT -Xlinker __info_plist -Xlinker "$here/fakepiano.plist" || exit 1
 common=(-project "$here/../PianoTraining.xcodeproj" -scheme PianoTraining -derivedDataPath "$out/dd")
+[[ -z "${COVERAGE:-}" ]] || common+=(-enableCodeCoverage YES)   # what each test ran in the app, in its TEST.xcresult
 xcodebuild $common -destination "generic/platform=iOS Simulator" build-for-testing > "$out/build.log" 2>&1 ||
   { grep "error:" "$out/build.log"; exit 1; }
 
+# The simulator's launchd reads this file when it starts; on iOS 27.2 `simctl boot --disabledJob` does nothing.
+quiet() {
+  python3 -I - "$1" "$here/quiet-simulator.txt" <<'PY'
+import os, plistlib, sys
+folder = f"/private/var/tmp/com.apple.CoreSimulator.SimDevice.{sys.argv[1]}"; name = folder + "/disabled.plist"; os.makedirs(folder, mode=0o700, exist_ok=True)
+saved = plistlib.load(open(name, "rb")) if os.path.exists(name) else {}; saved |= {line.strip(): True for line in open(sys.argv[2]) if line.startswith("com.")}
+plistlib.dump(saved, open(name + ".new", "wb")); os.rename(name + ".new", name)
+PY
+}
+
 run() {
-  local test="$1" sim film fifo="$out/$1.fifo"
+  local test="$1" starts= sim film fifo="$out/$1.fifo"
   sim="$(xcrun simctl list devices available | grep -F "    $2 (" | sed -nE '1s/.*\(([0-9A-F-]{36})\).*/\1/p')"
   rm -rf "$out/$test.xcresult" "$fifo" "$out/$test.log" "$out/$test.steps"; mkfifo "$fifo"
   # With KEEP set the simulator of the run before goes on: a start costs the Mac more than the test.
   if [[ -z "${KEEP:-}" ]] || ! xcrun simctl list devices | grep -F "$sim" | grep -F Booted > /dev/null; then
     xcrun simctl shutdown "$sim" 2>/dev/null   # a run that was broken off leaves its keyboard there
+    quiet "$sim"
+    # One after the other: a start is the heaviest part.
+    : >> "$shared/start"; zsystem flock -f starts "$shared/start"
     for try in 1 2 3; do
-      xcrun simctl boot "$sim" --disabledJob=com.apple.telephonyutilities.callservicesd \
-        --disabledJob=com.apple.audio.systemsoundserver-simd && break
+      xcrun simctl boot "$sim" && break
       xcrun simctl list devices | grep -F "$sim" | grep -F Booted > /dev/null && break; sleep 10   # a loaded Mac refuses it at times
     done
   fi
   xcrun simctl bootstatus "$sim" >/dev/null
+  [[ -z "${starts:-}" ]] || { zsystem flock -u $starts; starts=; }
   xcrun simctl ui "$sim" appearance dark   # as the user's iPad; the app stays light
   xcrun simctl uninstall "$sim" "$bundle"
   xcrun simctl spawn "$sim" defaults delete "$bundle" 2>/dev/null   # what a test set up from outside stays there
@@ -237,12 +255,59 @@ PY
   done
   print quit >&3; exec 3>&-; kill $stream 2>/dev/null
   grep -E "error:|Test Case.*(passed|failed)" "$out/$test.log"
+  local took="$(sed -nE "s/^Test Case.* $test\]' passed \(([0-9]+).*/\1/p" "$out/$test.log")"
+  [[ -z "$took" ]] || print "$took" > "$shared/$test.seconds"
   [[ -n "${KEEP:-}" ]] || xcrun simctl shutdown "$sim"
 }
-# Two simulators, or those of SIMS (names with commas between them): each takes the next test that none has taken.
-sims=("${(@s:,:)${SIMS:-${SIM1:-iPad (10th generation)},${SIM2:-iPad Air 11-inch (M2)}}}")
+zmodload zsh/system
+shared="$HOME/Library/Caches/piano-training-tests"; mkdir -p "$shared"   # the locks of the simulators, who waits, how long each test took
+tests=(${(f)"$(for test in ${@:2}; do print "$(cat "$shared/$test.seconds" 2>/dev/null || print 9999) $test"; done | sort -rn | sed 's/.* //')"})
 taken="$(mktemp -d)"
-for sim in $sims; do
-  { for test in ${@:2}; do mkdir "$taken/$test" 2>/dev/null && run "$test" "$sim"; done } &
-done
-wait
+size() { cat "$shared/size" 2>/dev/null || print 6 }
+# Whether a process of a mark "NAME.PID" is still there.
+lives() { kill -0 "${1##*.}" 2>/dev/null }
+
+# Waits for a simulator of the pool and holds it: its number in $held, the lock in $lock.
+hold() {
+  local mark="$shared/wait.$#tests.$sysparams[pid]" other smaller n
+  : > "$mark"
+  while true; do
+    smaller=
+    for other in "$shared"/wait.*(N); do
+      lives "$other" || { rm -f "$other"; continue; }
+      (( ${${other#*/wait.}%.*} < $#tests )) && smaller=1
+    done
+    [[ -n "$smaller" ]] || for (( n = 1; n <= $(size); n++ )); do
+      : >> "$shared/$n.lock"
+      zsystem flock -t 0 -f lock "$shared/$n.lock" 2>/dev/null && { held=$n; rm -f "$mark"; return; }
+    done
+    sleep 1
+  done
+}
+
+if [[ -n "${SIMS:-}" ]]; then
+  for sim in "${(@s:,:)SIMS}"; do
+    { for test in $tests; do mkdir "$taken/$test" 2>/dev/null && run "$test" "$sim"; done } &
+  done
+  wait
+else
+  KEEP=1
+  : > "$shared/run.$$"
+  for (( worker = 1; worker <= 14 && worker <= $#tests; worker++ )); do
+    { for test in $tests; do
+        mkdir "$taken/$test" 2>/dev/null || continue
+        hold; sim="Test iPad $held"
+        xcrun simctl list devices available | grep -F "    $sim (" > /dev/null || xcrun simctl create "$sim" "iPad (10th generation)" > /dev/null
+        # A run that was broken off leaves its keyboard there.
+        [[ -e "$shared/$held.busy" ]] && xcrun simctl shutdown "$sim" 2>/dev/null
+        : > "$shared/$held.busy"
+        run "$test" "$sim"
+        rm -f "$shared/$held.busy"; zsystem flock -u $lock
+      done } &
+  done
+  wait
+  rm -f "$shared/run.$$"
+  # The last run ends the simulators.
+  for other in "$shared"/run.*(N); do lives "$other" && exit; rm -f "$other"; done
+  for lock in "$shared"/*.lock(N); do xcrun simctl shutdown "Test iPad ${lock:t:r}" 2>/dev/null; done
+fi

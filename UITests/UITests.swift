@@ -16,10 +16,35 @@ final class UITests: XCTestCase {
 
     /// Every page that opens from the first one, with its settings, upright and on its side: no button covers another one or hangs over the edge. The pictures
     /// show the rest.
-    func testEveryPageUpright() throws { try everyPage(.portrait) }
-    func testEveryPageAcross() throws { try everyPage(.landscapeLeft) }
+    func testHomeUpright() throws { try everyPage(nil, .portrait) }
+    func testHomeAcross() throws { try everyPage(nil, .landscapeLeft) }
+    func testSightReadingUpright() throws { try everyPage("Sight reading", .portrait) }
+    func testSightReadingAcross() throws { try everyPage("Sight reading", .landscapeLeft) }
+    func testLeadSheetsUpright() throws { try everyPage("Lead sheets", .portrait) }
+    func testLeadSheetsAcross() throws { try everyPage("Lead sheets", .landscapeLeft) }
+    func testNotesByEarUpright() throws { try everyPage("Notes and chords by ear", .portrait) }
+    func testNotesByEarAcross() throws { try everyPage("Notes and chords by ear", .landscapeLeft) }
+    func testPlayingByEarUpright() throws { try everyPage("Playing by ear", .portrait) }
+    func testPlayingByEarAcross() throws { try everyPage("Playing by ear", .landscapeLeft) }
+    func testChordNotationUpright() throws { try everyPage("Chord notation", .portrait) }
+    func testChordNotationAcross() throws { try everyPage("Chord notation", .landscapeLeft) }
+    func testProgressionsUpright() throws { try everyPage("Progressions", .portrait) }
+    func testProgressionsAcross() throws { try everyPage("Progressions", .landscapeLeft) }
+    func testKeysUpright() throws { try everyPage("Keys, intervals, analysis", .portrait) }
+    func testKeysAcross() throws { try everyPage("Keys, intervals, analysis", .landscapeLeft) }
+    func testScalesUpright() throws { try everyPage("Scales and exercises", .portrait) }
+    func testScalesAcross() throws { try everyPage("Scales and exercises", .landscapeLeft) }
+    func testRhythmUpright() throws { try everyPage("Rhythm", .portrait) }
+    func testRhythmAcross() throws { try everyPage("Rhythm", .landscapeLeft) }
+    func testImprovisationUpright() throws { try everyPage("Improvisation", .portrait) }
+    func testImprovisationAcross() throws { try everyPage("Improvisation", .landscapeLeft) }
+    func testLearnAPieceUpright() throws { try everyPage("Learn a piece", .portrait) }
+    func testLearnAPieceAcross() throws { try everyPage("Learn a piece", .landscapeLeft) }
+    func testRepertoireUpright() throws { try everyPage("Repertoire", .portrait) }
+    func testRepertoireAcross() throws { try everyPage("Repertoire", .landscapeLeft) }
 
-    private func everyPage(_ way: UIDeviceOrientation) throws {
+    /// The page behind that button of the first page; the first page itself without one.
+    private func everyPage(_ title: String?, _ way: UIDeviceOrientation) throws {
         step("silent")
         step("add A")
         see("Connected")
@@ -68,10 +93,7 @@ final class UITests: XCTestCase {
             app.buttons["Done"].firstMatch.tap()
             sleep(1)
         }
-        try through("home", 2)
-        app.swipeDown(velocity: 2000)
-        try settings("home", 6)
-        for title in ["Sight reading", "Lead sheets", "Notes and chords by ear", "Playing by ear", "Chord notation", "Progressions", "Keys, intervals, analysis", "Scales and exercises", "Rhythm", "Improvisation", "Learn a piece", "Repertoire"] {
+        if let title {
             let button = app.buttons[title].firstMatch
             XCTAssertTrue(button.waitForExistence(timeout: 10), title)
             button.tap()
@@ -82,6 +104,10 @@ final class UITests: XCTestCase {
             try settings(title, 8)
             app.navigationBars.buttons.firstMatch.tap()
             XCTAssertTrue(app.buttons["Automatic practice"].waitForExistence(timeout: 10), "back from \(title)")
+        } else {
+            try through("home", 2)
+            app.swipeDown(velocity: 2000)
+            try settings("home", 6)
         }
         odd.forEach { print("ODD \($0)") }
         print("LOOKED at \(looks) screens")
@@ -93,7 +119,12 @@ final class UITests: XCTestCase {
     /// Which pedal starts and pauses: before the start and in every pause.
     var sign: String { "Press the middle pedal to start. Press it again to pause." }
 
-    func step(_ name: String) { print("STEP \(name)"); fflush(stdout) }
+    func step(_ name: String) {
+        if name == "picture" || name == "no music" { pictured = Date.now }
+        print("STEP \(name)"); fflush(stdout)
+    }
+    /// When this test put its picture into the photo library, where those of the tests before stand, too.
+    var pictured = Date.now
 
     /// A step that writes what the app has saved while it is closed: goes on when tools/test.sh has done it.
     func outside(_ name: String, line: UInt = #line) {
@@ -2972,10 +3003,7 @@ final class UITests: XCTestCase {
         shot("no notes")
         XCTAssertFalse(app.buttons["Work on it"].exists)
         choose.tap()
-        let photo = newest
-        XCTAssertTrue(photo.waitForExistence(timeout: 40))
-        sleep(2)
-        photo.tap()
+        ownPhoto().tap()
         sleep(1)
         app.buttons["Add"].firstMatch.tap()
         XCTAssertTrue(app.buttons["Read the notes"].waitForExistence(timeout: 30))
@@ -3792,18 +3820,27 @@ final class UITests: XCTestCase {
     /// The picture that stands first in the photo library. Its name does not begin with "Photo, " in every version of iPadOS.
     var newest: XCUIElement { app.images.matching(identifier: "PXGGridLayout-Info").firstMatch }
 
+    /// The newest picture once it is that of this test, by its minute: before it has arrived, that of a test before stands first.
+    func ownPhoto(line: UInt = #line) -> XCUIElement {
+        let photo = newest
+        XCTAssertTrue(photo.waitForExistence(timeout: 120), "the photo library", line: line)
+        func isOwn() -> Bool {
+            stride(from: pictured, through: Date.now + 60, by: 60).contains {
+                let at = Calendar.current.dateComponents([.hour, .minute], from: $0), hour = at.hour!, minute = String(format: "%02d", at.minute!)
+                return photo.label.contains("\(hour):\(minute)") || photo.label.contains("\((hour + 11) % 12 + 1):\(minute)")
+            }
+        }
+        for _ in 0..<60 where !isOwn() { sleep(1) }
+        print("PICTURE \(photo.label)")
+        XCTAssertTrue(isOwn(), "\(photo.label) is not the picture of this test", line: line)
+        sleep(2)
+        return photo
+    }
+
     /// The newest picture of the photo library, from the button that stands on the page; so many taps.
     @discardableResult func photo(_ button: String = "Photo or screenshot", line: UInt = #line) -> Int {
         app.buttons[button].tap()
-        let photo = newest
-        XCTAssertTrue(photo.waitForExistence(timeout: 120), "the photo library", line: line)
-        // Just after its start the simulator shows other pictures before the one of today.
-        let today = Date.now.formatted(.dateTime.month(.wide).day())
-        for _ in 0..<60 where !photo.label.contains(today) { sleep(1) }
-        sleep(2)
-        print("PICTURE \(photo.label)")
-        XCTAssertTrue(photo.label.contains(today), "\(photo.label) is not of today, \(today)", line: line)
-        photo.tap()
+        ownPhoto(line: line).tap()
         return 2
     }
 
@@ -4046,13 +4083,7 @@ final class UITests: XCTestCase {
         try XCTSkipUnless(app.buttons["Photo or screenshot"].waitForExistence(timeout: 5), "this copy of the app has no reader")
         app.buttons["Photo or screenshot"].tap()
         XCTAssertTrue(app.buttons["Cancel"].waitForExistence(timeout: 20))
-        // The newest one stands first. That of this test is of this minute.
-        let photo = newest
-        XCTAssertTrue(photo.waitForExistence(timeout: 30))
-        for _ in 0..<60 where !(0...2).contains(where: { photo.label.contains((Date.now - 60 * Double($0)).formatted(date: .omitted, time: .shortened)) }) { sleep(1) }
-        print("PICTURE \(photo.label)")
-        sleep(2)
-        photo.tap()
+        ownPhoto().tap()
         whole()
         XCTAssertTrue(app.buttons["Confirm"].waitForExistence(timeout: 240))
         XCTAssertTrue(line(1).waitForExistence(timeout: 30))
@@ -4618,10 +4649,7 @@ final class UITests: XCTestCase {
         app.buttons["Learn a piece"].tap()
         try XCTSkipUnless(app.buttons["Photo or screenshot"].waitForExistence(timeout: 5), "this copy of the app has no reader")
         app.buttons["Photo or screenshot"].tap()
-        let photo = newest
-        XCTAssertTrue(photo.waitForExistence(timeout: 30))
-        sleep(2)
-        photo.tap()
+        ownPhoto().tap()
         whole()
         graded()
     }
@@ -4635,10 +4663,7 @@ final class UITests: XCTestCase {
         app.buttons["Learn a piece"].tap()
         try XCTSkipUnless(app.buttons["Photo or screenshot"].waitForExistence(timeout: 5), "this copy of the app has no reader")
         app.buttons["Photo or screenshot"].tap()
-        let photo = newest
-        XCTAssertTrue(photo.waitForExistence(timeout: 30))
-        sleep(2)
-        photo.tap()
+        ownPhoto().tap()
         whole()
         let said = app.alerts["The picture was not read"]
         XCTAssertTrue(said.waitForExistence(timeout: 400))
@@ -4695,10 +4720,7 @@ final class UITests: XCTestCase {
         app.buttons["Learn a piece"].tap()
         try XCTSkipUnless(app.buttons["Photo or screenshot"].waitForExistence(timeout: 5), "this copy of the app has no reader")
         app.buttons["Photo or screenshot"].tap()
-        let photo = newest
-        XCTAssertTrue(photo.waitForExistence(timeout: 30))
-        sleep(2)
-        photo.tap()
+        ownPhoto().tap()
         whole()
         let blurred = app.staticTexts["Page 1 is blurred"], read = app.buttons["Confirm"]
         for _ in 0..<200 where !blurred.exists && !read.exists { sleep(2) }
@@ -4825,10 +4847,7 @@ final class UITests: XCTestCase {
         app.buttons["Learn a piece"].tap()
         try XCTSkipUnless(app.buttons["Photo or screenshot"].waitForExistence(timeout: 5), "this copy of the app has no reader")
         app.buttons["Photo or screenshot"].tap()
-        let photo = newest
-        XCTAssertTrue(photo.waitForExistence(timeout: 30))
-        sleep(2)
-        photo.tap()
+        ownPhoto().tap()
         whole()
         XCTAssertTrue(app.buttons["Confirm"].waitForExistence(timeout: 400))
         XCTAssertTrue(line(1).waitForExistence(timeout: 30))
@@ -6273,4 +6292,19 @@ final class Corrections {
         taps = 0
     }
     func on(_ name: String) -> Bool { app.buttons[name].firstMatch.isSelected }
+}
+
+/// In place of XCTest's own, which look for the first time after a second and then write a description of the page before each further look.
+extension XCUIElement {
+    @nonobjc func waitForExistence(timeout: TimeInterval) -> Bool { stands(true, timeout) }
+    @nonobjc func waitForNonExistence(timeout: TimeInterval) -> Bool { stands(false, timeout) }
+
+    private func stands(_ there: Bool, _ timeout: TimeInterval) -> Bool {
+        let end = Date.now + timeout
+        while exists != there {
+            if .now >= end { return false }
+            RunLoop.current.run(until: .now + 0.2)
+        }
+        return true
+    }
 }
