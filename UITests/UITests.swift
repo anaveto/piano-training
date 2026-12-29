@@ -5863,6 +5863,10 @@ final class UITests: XCTestCase {
         app.launch()
         see("Connected")
         XCTAssertEqual(label("7 days Scales and exercises"), "7 days Scales and exercises: 48 min")
+        // The line of each group is as large as the first one.
+        let groups = ["Reading", "Listening", "Theory", "Technique", "Pieces", "Making music"].map { name in app.staticTexts.matching(identifier: name).allElementsBoundByIndex.map(\.frame).max { $0.minY < $1.minY } ?? .zero }
+        print("PRACTICE groups \(groups)")
+        for group in groups { XCTAssertEqual(group.height, groups[0].height, accuracy: 0.6) }
         /// However much stands above them, each training can be tapped.
         func reach(_ way: String) {
             for name in ["Sight reading", "Rhythm", "Notes and chords by ear", "Playing by ear", "Scales and exercises", "Chord notation", "Progressions", "Lead sheets", "Keys, intervals, analysis", "Learn a piece", "Improvisation"] {

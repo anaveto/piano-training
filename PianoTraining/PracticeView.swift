@@ -82,12 +82,13 @@ struct WeekView: View {
         return statistics.target(subject).map { "\(Int(seconds / 60)) of \(Int($0 / 60)) min" } ?? (seconds > 0 ? spoken(seconds) : nil)
     }
 
-    /// The place of the check mark stays, so that the numbers stand under each other.
+    /// The check mark stands before the number, so that all numbers end under each other.
     private func checked(_ text: String, _ isReached: Bool) -> some View {
         HStack(spacing: 4) {
+            if isReached { Image(systemName: "checkmark.circle.fill").foregroundStyle(.good) }
             Text(text)
-            Image(systemName: "checkmark.circle.fill").foregroundStyle(.good).opacity(isReached ? 1 : 0)
         }
+        .fixedSize()
     }
 
     /// How far it is on the way to its target of today.
@@ -107,37 +108,37 @@ struct WeekView: View {
         GridRow {
             HStack(spacing: 8) {
                 Circle().fill(subject.color).frame(width: 12, height: 12)
-                Text(subject.title)
+                Text(subject.title).fixedSize(horizontal: false, vertical: true)
             }
             .frame(maxWidth: .infinity, alignment: .leading).accessibilityHidden(true)
             if let today {
                 checked(today, isReached).accessibilityElement(children: .ignore).accessibilityLabel("Today \(subject.title): \(today)\(isReached ? ", reached" : "")")
-            } else { checked("–", false).accessibilityHidden(true) }
-            Text(sum).accessibilityLabel("7 days \(subject.title): \(sum)")
+            } else { Text("–").accessibilityHidden(true) }
+            Text(sum).fixedSize().accessibilityLabel("7 days \(subject.title): \(sum)")
         }
         .foregroundStyle(.primary)
         bar(subject)
     }
 
-    /// The categories beside each other, each with its times over those of its trainings.
+    /// The categories beside each other, each with its times over those of its trainings. Only a name gives way where it is narrow: the grid would make lines and numbers smaller though there is room.
     private func sums(_ count: Int, _ days: [Date]) -> some View {
         let all = Category.of(subjects)
         func sum(_ own: [Subject], _ days: [Date]) -> String { spoken(own.reduce(0) { all, subject in days.reduce(all) { $0 + statistics.seconds(subject, on: $1) } }) }
-        return HStack(alignment: .top, spacing: 32) {
+        return HStack(alignment: .top, spacing: 24) {
             ForEach(0..<count, id: \.self) { column in
-                Grid(alignment: .trailing, horizontalSpacing: 12, verticalSpacing: 6) {
+                Grid(alignment: .trailing, horizontalSpacing: 8, verticalSpacing: 6) {
                     GridRow {
                         Color.clear.frame(maxWidth: .infinity).frame(height: 1)
-                        checked("Today", false)
-                        Text("7 days")
+                        Text("Today").fixedSize()
+                        Text("7 days").fixedSize()
                     }
                     .foregroundStyle(.secondary).accessibilityHidden(true)
                     ForEach(Array(stride(from: column, to: all.count, by: count)), id: \.self) { index in
                         let own = all[index].among(subjects)
                         GridRow {
-                            Text(all[index].rawValue).frame(maxWidth: .infinity, alignment: .leading).accessibilityAddTraits(.isHeader)
-                            checked(sum(own, [.practice]), false).accessibilityElement(children: .combine)
-                            Text(sum(own, days))
+                            Text(all[index].rawValue).fixedSize(horizontal: false, vertical: true).frame(maxWidth: .infinity, alignment: .leading).accessibilityAddTraits(.isHeader)
+                            Text(sum(own, [.practice])).fixedSize()
+                            Text(sum(own, days)).fixedSize()
                         }
                         .bold().padding(.top, index < count ? 0 : 6)
                         ForEach(own) { row($0, days) }
