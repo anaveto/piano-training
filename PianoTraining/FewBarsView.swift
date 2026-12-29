@@ -252,7 +252,7 @@ private struct PageBars: View {
         stop()
         guard let chosen else { return }
         isFew = true
-        guard (try? await Task.sleep(for: .seconds(0.6))) != nil, reading == nil else { return }
+        guard (try? await Task.sleep(for: .seconds(0.6))) != nil, !Task.isCancelled, reading == nil else { return }
         read(chosen)
     }
 
