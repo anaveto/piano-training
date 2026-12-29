@@ -41,6 +41,12 @@ plistlib.dump(saved, open(name + ".new", "wb")); os.rename(name + ".new", name)
 PY
 }
 
+# Puts a file into Files, "On My iPad".
+in_files() {
+  for group in "$HOME/Library/Developer/CoreSimulator/Devices/$sim/data/Containers/Shared/AppGroup/"*; do
+    grep -q "FileProvider.LocalStorage" "$group/.com.apple.mobile_container_manager.metadata.plist" 2>/dev/null && mkdir -p "$group/File Provider Storage" && cp "$1" "$group/File Provider Storage/"
+  done
+}
 run() {
   local test="$1" starts= sim film fifo="$out/$1.fifo"
   sim="$(xcrun simctl list devices available | grep -F "    $2 (" | sed -nE '1s/.*\(([0-9A-F-]{36})\).*/\1/p')"
@@ -56,14 +62,17 @@ run() {
       xcrun simctl list devices | grep -F "$sim" | grep -F Booted > /dev/null && break; sleep 10   # a loaded Mac refuses it at times
     done
   fi
+  # Behind the user's programs, which have 0, and before the compilers, which have 10 and more: what a simulator starts takes this over from its first process.
+  renice 8 -p $(pgrep -f "launchd_sim .*/$sim/") > /dev/null
   xcrun simctl bootstatus "$sim" >/dev/null
   [[ -z "${starts:-}" ]] || { zsystem flock -u $starts; starts=; }
   xcrun simctl ui "$sim" appearance dark   # as the user's iPad; the app stays light
   xcrun simctl uninstall "$sim" "$bundle"
   xcrun simctl spawn "$sim" defaults delete "$bundle" 2>/dev/null   # what a test set up from outside stays there
-  xcrun simctl spawn "$sim" "$out/fakepiano" < "$fifo" > "$out/$test.piano.log" 2>&1 &
+  # "command": what a function of the shell starts (xcrun in ~/.zshenv) does not get the signal that ends it.
+  command xcrun simctl spawn "$sim" "$out/fakepiano" < "$fifo" > "$out/$test.piano.log" 2>&1 &
   exec 3> "$fifo"
-  xcrun simctl spawn "$sim" log stream --level debug --style compact --predicate 'subsystem == "PianoTraining"' >&3 2>/dev/null &
+  command xcrun simctl spawn "$sim" log stream --level debug --style compact --predicate 'subsystem == "PianoTraining"' >&3 2>/dev/null &
   local stream=$!
   TEST_RUNNER_STEPS="$out/$test.steps" xcodebuild $common -destination "platform=iOS Simulator,id=$sim" -only-testing:"UITests/UITests/$test" \
     -resultBundlePath "$out/$test.xcresult" test-without-building 2>&1 | while IFS= read -r line; do
@@ -92,7 +101,8 @@ run() {
                        [[ -n "$own" ]] && cp "$own" "$out/$test.photo.png" || xcrun simctl io "$sim" screenshot "$out/$test.photo.png" 2>/dev/null
                        xcrun simctl addmedia "$sim" "$out/$test.photo.png";;
       # A page with lines of grey bars and no staff: as the newest photo, and as a file of two pages in Files.
-      "STEP no music"*) python3 -I - "$out/$test.photo.png" "$out/No music.pdf" <<'PY'
+      "STEP no music"*) rm -f "$out/$test.photo.png"  # as above
+                        python3 -I - "$out/$test.photo.png" "$out/No music.pdf" <<'PY'
 import struct, sys, zlib
 w, h = 1500, 2000; rows = [bytes([0]) + bytes(250 if not (150 < y < 1850 and y % 60 < 22) else v for x in range(w) for v in [90 if 150 < x < 1200 + (y // 60 * 37) % 200 and x % 170 > 30 else 250]) for y in range(h)]
 def part(kind, data): return struct.pack(">I", len(data)) + kind + data + struct.pack(">I", zlib.crc32(kind + data))
@@ -103,9 +113,9 @@ for number, own in enumerate(parts, 1): at.append(len(text)); text += f"{number}
 start = len(text); text += f"xref\n0 {len(parts) + 1}\n0000000000 65535 f \n" + "".join(f"{place:010d} 00000 n \n" for place in at) + f"trailer<</Size {len(parts) + 1}/Root 1 0 R>>\nstartxref\n{start}\n%%EOF"; open(sys.argv[2], "w").write(text)
 PY
                         xcrun simctl addmedia "$sim" "$out/$test.photo.png"
-                        for group in "$HOME/Library/Developer/CoreSimulator/Devices/$sim/data/Containers/Shared/AppGroup/"*; do
-                          grep -q "FileProvider.LocalStorage" "$group/.com.apple.mobile_container_manager.metadata.plist" 2>/dev/null && mkdir -p "$group/File Provider Storage" && cp "$out/No music.pdf" "$group/File Provider Storage/"
-                        done;;
+                        in_files "$out/No music.pdf";;
+      # The PDF of the test in the file $PICTURES.
+      "STEP own PDF"*) in_files "$(awk -v t="$test" '$1 == t {sub(/^[^ ]+ /, ""); print; exit}' "${PICTURES:-/dev/null}")";;
       # A PDF of 200 pages in Files, all as heavy to draw as a scan.
       "STEP many pages"*) python3 -I - "$out/Many pages.pdf" <<'PY'
 import sys, zlib
@@ -119,9 +129,7 @@ out = b"%PDF-1.4\n"; at = []
 for number, own in enumerate(parts, 1): at.append(len(out)); out += b"%d 0 obj%sendobj\n" % (number, own)
 start = len(out); out += b"xref\n0 %d\n0000000000 65535 f \n" % (len(parts) + 1) + b"".join(b"%010d 00000 n \n" % place for place in at) + b"trailer<</Size %d/Root 1 0 R>>\nstartxref\n%d\n%%%%EOF" % (len(parts) + 1, start); open(sys.argv[1], "wb").write(out)
 PY
-                        for group in "$HOME/Library/Developer/CoreSimulator/Devices/$sim/data/Containers/Shared/AppGroup/"*; do
-                          grep -q "FileProvider.LocalStorage" "$group/.com.apple.mobile_container_manager.metadata.plist" 2>/dev/null && mkdir -p "$group/File Provider Storage" && cp "$out/Many pages.pdf" "$group/File Provider Storage/"
-                        done;;
+                        in_files "$out/Many pages.pdf";;
       # What iPadOS made of a print, saved from its dialogue in Files: the newest PDF there, as TEST.NAME.pdf.
       "STEP printed"*) made="$(ls -t "$HOME/Library/Developer/CoreSimulator/Devices/$sim/data/Containers/Shared/AppGroup/"*"/File Provider Storage/"*.pdf 2>/dev/null | head -1)"
                        print "PRINTED ${line#STEP printed }: ${made:t}, $(stat -f %z "$made" 2>/dev/null) bytes" >> "$out/$test.log"; [[ -n "$made" ]] && mv "$made" "$out/$test.${line#STEP printed }.pdf";;
@@ -155,7 +163,7 @@ PY
       "STEP silent"*) print "silent" >&3;;
       # It hears nothing more of the app and plays only "keys".
       "STEP still"*) kill $stream 2>/dev/null;;
-      "STEP film"*) xcrun simctl io "$sim" recordVideo --codec h264 --force "$out/$test.mp4" >/dev/null 2>&1 & film=$!;;
+      "STEP film"*) command xcrun simctl io "$sim" recordVideo --codec h264 --force "$out/$test.mp4" >/dev/null 2>&1 & film=$!;;
       "STEP cut"*) kill -INT "${film:-0}" 2>/dev/null; wait "${film:-0}" 2>/dev/null;;
       "STEP loud"*) print "loud" >&3;;
       "STEP turned"*) print "turned" >&3;;
@@ -304,7 +312,9 @@ else
         [[ -e "$shared/$held.busy" ]] && xcrun simctl shutdown "$sim" 2>/dev/null
         : > "$shared/$held.busy"
         run "$test" "$sim"
-        rm -f "$shared/$held.busy"; zsystem flock -u $lock
+        rm -f "$shared/$held.busy"
+        (( held <= $(size) )) || xcrun simctl shutdown "$sim"   # the number was made smaller meanwhile
+        zsystem flock -u $lock
       done } &
   done
   wait
