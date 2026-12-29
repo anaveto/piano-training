@@ -4997,7 +4997,8 @@ final class UITests: XCTestCase {
             app.buttons["Start"].tap()
             see(sign)
             shot("\(training), practice round")
-            see(training == "Progressions" ? "Practice round: not graded" : "Free tempo: ", wait)
+            let said = training == "Progressions" ? "Practice round: not graded" : "Free tempo: "
+            XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", said)).firstMatch.waitForExistence(timeout: wait), "\(training): \(said)")
             shot("\(training), graded")
             XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label MATCHES '(.*: )?100 ?% right.*' OR label CONTAINS 'clean at '")).firstMatch.waitForExistence(timeout: wait), training)
             shot("\(training), after it")
