@@ -1648,7 +1648,9 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
     (reader, player, statistics, hand) = session(.technique, settings)
     let check = lines {
         reader.start(settings, waiting: false)
-        hand.go(2400) { reader.isWaiting && reader.answered == reader.playing && Clock.now > reader.passages[reader.playing].end + 0.01 }
+        // The last one that stands there, as its answer decides on the next.
+        hand.go(5000) { reader.phase == .stopped || reader.isWaiting && reader.answered == reader.playing && Clock.now > reader.passages[reader.playing].end + 0.01 }
+        print("     the check-up at \(Int(Clock.now) - 2000) s: \(reader.phase), \(reader.answered) of \(reader.passages.count) answered, \(reader.course.placement?.questions ?? 0) questions")
         reader.pause()
         reader.resume()
         hand.go(Clock.now + 20)
