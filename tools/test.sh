@@ -276,6 +276,8 @@ shared="$HOME/Library/Caches/piano-training-tests"; mkdir -p "$shared"   # the l
 tests=(${(f)"$(for test in ${@:2}; do print "$(cat "$shared/$test.seconds" 2>/dev/null || print 9999) $test"; done | sort -rn | sed 's/.* //')"})
 taken="$(mktemp -d)"
 size() { cat "$shared/size" 2>/dev/null || print 6 }
+# The exit code of the whole: whether every test passed.
+passed() { local test; for test in $tests; do grep -q "^Test Case.* $test\]' passed" "$out/$test.log" || return 1; done }
 # Whether a process of a mark "NAME.PID" is still there.
 lives() { kill -0 "${1##*.}" 2>/dev/null }
 
@@ -322,6 +324,7 @@ else
   wait
   rm -f "$shared/run.$$"
   # The last run ends the simulators.
-  for other in "$shared"/run.*(N); do lives "$other" && exit; rm -f "$other"; done
+  for other in "$shared"/run.*(N); do lives "$other" && { passed; exit }; rm -f "$other"; done
   for lock in "$shared"/*.lock(N); do xcrun simctl shutdown "Test iPad ${lock:t:r}" 2>/dev/null; done
 fi
+passed
