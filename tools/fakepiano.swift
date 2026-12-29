@@ -13,6 +13,7 @@ var client = MIDIClientRef()
 // The MIDI service of a simulator ends when nobody has used it for a while; who asks in that moment gets an error, and the service starts anew for the next one.
 for _ in 0..<20 where MIDIClientCreateWithBlock("fakepiano" as CFString, &client, nil) != 0 { usleep(250_000) }
 var sources: [(name: String, ref: MIDIEndpointRef)] = []
+var pedalFree = DispatchTime.now()
 var inputs: [String: MIDIEndpointRef] = [:]
 
 /// `time`: when it was meant to be, in seconds of the host clock; the timer comes up to 2 ms later.
@@ -322,8 +323,10 @@ func command(_ line: String) {
         guard let source = sources.first(where: { $0.name == selected })?.ref else { return }
         // By its controller number, the middle one if none is named.
         let pedal = UInt32(words.dropFirst().first ?? "66")! << 8
-        send([0x20B0007F | pedal], source)
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) { send([0x20B00000 | pedal], source) }
+        // Down for 0.2 s and up as long: a press waits for the end of the one before.
+        let at = max(pedalFree, .now()); pedalFree = at + 0.4
+        DispatchQueue.main.asyncAfter(deadline: at) { send([0x20B0007F | pedal], source) }
+        DispatchQueue.main.asyncAfter(deadline: at + 0.2) { send([0x20B00000 | pedal], source) }
     case "add":
         var source = MIDIEndpointRef()
         let status = MIDISourceCreateWithProtocol(client, words[1] as CFString, ._1_0, &source)
