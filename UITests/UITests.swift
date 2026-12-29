@@ -345,7 +345,7 @@ final class UITests: XCTestCase {
         app.buttons["G"].tap()
         plus(2)
         plus(2)
-        see("Play the 3 notes: 0 of 3")
+        see(beginning: "3 notes")
         XCTAssertTrue(sheet.waitForExistence(timeout: 20))
         shot("three notes")
         app.buttons["Notes asked, All"].tap()
@@ -416,7 +416,7 @@ final class UITests: XCTestCase {
         manual(again: training)
         XCTAssertTrue(sheet.waitForExistence(timeout: 10))
         plus(2)
-        see("Play the 2 notes: 0 of 2")
+        see(beginning: "2 notes")
         XCTAssertTrue(sheet.waitForExistence(timeout: 10))
         sleep(4)
     }
@@ -853,10 +853,15 @@ final class UITests: XCTestCase {
         settled(1)
         shot("chord landscape")
         XCUIDevice.shared.orientation = .portrait
+        // The keyboard goes while a chord stands open, not in the moment after a right one.
+        step("silent")
+        sleep(2)
+        see("Play the chord")
         step("remove A")
         see("Keyboard disconnected")
         step("add A")
         see("Play the chord")
+        step("loud")
         step("add B")
         app.navigationBars.buttons.firstMatch.tap()
         sound {
@@ -1067,6 +1072,8 @@ final class UITests: XCTestCase {
         sleep(1)
         shot("met")
         let before = standing("Learning ")
+        // While it sounds, the button does nothing.
+        see("Play")
         step("loud")
         app.buttons["Play again"].tap()
         said("V7 in .* major: .*7")
