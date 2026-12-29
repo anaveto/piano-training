@@ -489,7 +489,7 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
     }
 }
 
-/// Between two exercises four beats in the same key signature, eight in another; without a wait they are one piece on the page, and what has a heading is counted off.
+/// Between two rounds of what is worked four beats in the same key signature, eight in another; without a wait whole bars, as each has a heading.
 @MainActor func waits() {
     let first = Settings()
     expect("the waits at first", first.gap == 8 && first.gapSame == 4)
@@ -499,24 +499,27 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
         for subject in [Subject.rhythm, .harmony] {
             Clock.now = 3000
             var settings = Settings(); (settings.gap, settings.gapSame, settings.autoRhythm, settings.autoHarmony) = (gap, same, false, false)
+            // One round in free tempo and one at the first tempo, then the next exercise.
+            (settings.rhythm.tempo, settings.harmony.tempo) = (settings.push.firstTempo, settings.push.firstTempo)
             settings.harmony.keys = [MusicKey(rawValue: 7), MusicKey(rawValue: 22), MusicKey(rawValue: 4)]
             // One of them in minor, so that C major and A minor follow each other.
             settings.harmony.progressions.insert(Progression.all.first { $0.isMinor && $0.bars == 4 && Voicing.close.suits($0) }!.id)
             let (reader, player, _, hand) = session(subject, settings); reader.start(settings, waiting: false)
-            while reader.passages.count < 9 { hand.go(reader.passages.last!.end + 0.1) }
-            // More exercises may stand ready than were played.
-            hand.go(max(Clock.now, reader.passages[7].start + 0.1))
-            var odd: [String] = [], kinds: Set<Bool> = []
+            hand.go(Clock.now + 900) { reader.phase == .stopped || reader.playing > 7 }
+            var odd: [String] = [], kinds: Set<Bool> = [], late = 0
             for (last, next) in zip(reader.passages, reader.passages.dropFirst()).prefix(7) {
-                let isSame = last.piece.key.sharps == next.piece.key.sharps, beats = waited(last, next), own = isSame ? same : gap
-                let count = player.clicks.filter { $0.at > last.end - 0.01 && $0.at < next.start - 0.001 }.count
-                kinds.insert(isSame)
-                let bar = next.beats.count, isAlike = isSame && (last.piece.beats, last.piece.unit) == (next.piece.beats, next.piece.unit)
+                let isSame = last.piece.key.sharps == next.piece.key.sharps, own = isSame ? same : gap, bar = next.beats.count
                 // What changes is counted off by whole bars where the wait is 0.
-                if beats != (next.goesOn ? 0 : own == 0 ? [bar, 2 * bar, 3 * bar].first { $0 > 2 }! : own) || count != beats || next.goesOn && (own != 0 || !isAlike) { odd.append("\(isSame) \(beats) beats, \(count) heard, goes on \(next.goesOn)") }
+                let set = own == 0 ? [bar, 2 * bar, 3 * bar].first { $0 > 2 }! : own
+                // One in free tempo has no beat of its own.
+                let count = player.clicks.filter { $0.at > last.end - 0.01 && $0.at < (next.isFree ? next.end : next.start) - 0.001 }.count, beats = next.isFree ? nil : waited(last, next)
+                kinds.insert(isSame); late += next.comesLate ? 1 : 0
+                // What hangs on the one before comes after a silent beat, in which that is judged; three are heard in any case, if so many are set.
+                let isRight = next.comesLate ? min(3, set)...set ~= count && beats.map { $0 > count && next.start - last.end > 1.99 } != false : count == set && (beats ?? set) == set
+                if !isRight || next.goesOn { odd.append("\(isSame) \(next.isFree ? "free" : "in tempo")\(next.comesLate ? ", late" : ""): \(beats ?? 0) beats, \(count) heard, goes on \(next.goesOn)") }
             }
-            expect("\(subject.rawValue), \(gap) and \(same) beats between two exercises, signatures \(reader.passages.prefix(8).map(\.piece.key.sharps))\(odd.isEmpty ? "" : ": \(odd)")", odd.isEmpty && (subject == .rhythm || kinds.count == 2))
-            if gap == 0, same == 0, subject == .rhythm { expect("without a wait a rhythm goes on without a heading in the same metre", zip(reader.passages, reader.passages.dropFirst()).prefix(7).allSatisfy { $1.goesOn == ($0.piece.beats == $1.piece.beats && $0.piece.unit == $1.piece.unit) }) }
+            expect("\(subject.rawValue), \(gap) and \(same) beats between two rounds, \(late) of \(min(7, reader.passages.count - 1)) hang on the one before, signatures \(reader.passages.prefix(8).map(\.piece.key.sharps))\(odd.isEmpty ? "" : ": \(odd)")",
+                   reader.playing > 7 && odd.isEmpty && (subject == .rhythm || kinds.count == 2))
             reader.stop()
         }
     }
