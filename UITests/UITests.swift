@@ -429,6 +429,12 @@ final class UITests: XCTestCase {
         while turns < most, goes() { turns += 1; usleep(300_000) }
     }
 
+    /// The texts with this in them, all from one moment: read one after the other, one can go while the next is asked for.
+    func texts(_ part: String) -> [String] {
+        func all(_ element: XCUIElementSnapshot) -> [String] { (element.elementType == .staticText && element.label.contains(part) ? [element.label] : []) + element.children.flatMap(all) }
+        return (try? app.snapshot()).map(all) ?? []
+    }
+
     func accuracy() -> Int {
         let text = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Accuracy '")).firstMatch
         let label = text.waitForExistence(timeout: 5) ? text.label : ""
@@ -453,7 +459,7 @@ final class UITests: XCTestCase {
         app.swipeUp()
         XCTAssertTrue(stepper("60 quarter notes a minute").exists)
         XCTAssertTrue(stepper("2 in a row").exists)
-        scroll(to: app.staticTexts["Wait before another key signature"])
+        scroll(to: app.staticTexts["Wait in the same key signature"])
         XCTAssertTrue(app.staticTexts["Wait in the same key signature"].exists && stepper("4 beats").exists)
         XCTAssertTrue(app.staticTexts["Wait before another key signature"].exists && stepper("8 beats").exists)
         shot("setup below")
@@ -1248,7 +1254,7 @@ final class UITests: XCTestCase {
 
     /// What stands above the extracts: what each is from, and its key.
     func captions() -> [(title: String, key: String)] {
-        let all = app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'quarter notes a minute'")).allElementsBoundByIndex.map(\.label)
+        let all = texts("quarter notes a minute")
         print("CAPTIONS \(all)")
         return all.map { text in
             let lines = text.components(separatedBy: "\n")
@@ -4895,7 +4901,7 @@ final class UITests: XCTestCase {
         // What the exercises on the page say, each once: "C major scale", "2 octaves · 60 quarter notes a minute · new".
         var seen: [String] = []
         for part in 0..<10 {
-            for caption in app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'quarter notes a minute'")).allElementsBoundByIndex.map(\.label) where !seen.contains(caption) { seen.append(caption) }
+            for caption in texts("quarter notes a minute") where !seen.contains(caption) { seen.append(caption) }
             shot("part \(part)")
             sleep(12)
         }
@@ -6101,7 +6107,7 @@ final class UITests: XCTestCase {
         step("pedal")
         XCTAssertTrue(begun)
         func captions() -> [String] {
-            app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'notes a minute'")).allElementsBoundByIndex.map { $0.label.replacingOccurrences(of: "half notes", with: "quarter notes") }
+            texts("notes a minute").map { $0.replacingOccurrences(of: "half notes", with: "quarter notes") }
         }
         // As many as fill the page, one key after the other.
         let first = captions()
