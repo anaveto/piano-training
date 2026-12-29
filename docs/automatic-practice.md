@@ -57,7 +57,7 @@ In all other trainings 80 to 90% are to be right. Tempo and difficulty follow th
 
 ## The home page, Skills and Statistics
 
-- **Home page.** The trainings stand in columns, by what they train. Below them: "Today", the time of today; "Weakest area", the one that is least firm; "Past 7 days", the minutes of each day. A tap opens each: the time of each training against a daily target, the five weakest areas with their reasons, and a chart of the week.
+- **Home page.** The trainings stand in columns, by what they train. Below them: "Weakest area", the one that is least firm; "Past 7 days", the minutes of each day, today at the end. A tap opens each: the five weakest areas with their reasons; the time of each training, today against its daily target and in the seven days, and a chart of the week.
 - **Skills** shows what the notes and answers say about the player: ledger lines, leaps, accidentals, each interval and kind of chord, each hand, each note value and more, with a share of right ones and its margin. At its top stands what needs attention: what is clearly weaker than the rest, what fell in the past week, and what does not move. The automatic modes then ask more of it.
 - **Statistics** show the time and the results of each training over 7 days, 30 days, 12 months or all time, and in Sight reading the level that is read, day by day.
 

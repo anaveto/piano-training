@@ -36,8 +36,9 @@ struct CategoryCards: View {
     @Environment(\.dynamicTypeSize) private var type
 
     var body: some View {
-        let all = Category.allCases.filter { !$0.places(settings).isEmpty }
         let count = type.isAccessibilitySize ? (width < 700 ? 1 : 2) : width < 360 ? 1 : width < 800 ? 2 : 3
+        // Of three columns each is nearly as high as the others when Pieces, the longer card, stands under the shorter one.
+        let all = (count == 3 ? [.reading, .listening, .theory, .technique, .pieces, .music] : Category.allCases).filter { !$0.places(settings).isEmpty }
         HStack(alignment: .top, spacing: 14) {
             ForEach(0..<count, id: \.self) { column in
                 VStack(spacing: 14) { ForEach(Array(stride(from: column, to: all.count, by: count)), id: \.self) { card(all[$0]) } }.frame(maxWidth: .infinity)

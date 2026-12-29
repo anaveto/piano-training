@@ -18,6 +18,8 @@ What iPadOS makes of a print can be saved from its dialogue (share sign, "Save t
 
 `tools/check-*.swift` check the rules on the Mac, without a simulator. The first lines of each file say how to run it.
 
+`tools/check-kept.swift` begins from what each earlier version kept on the iPad (docs/release.md, step 0), as the app does at its first start after an update, and once more from what this version made of it.
+
 `tools/check-figures.swift` checks the figures of Scales and exercises and the octave lines of all music: `leaps` (back and forth, within the reach), `places` (every leap in every key as drawn: at most three ledger lines, each position written in one way, the hand of each note known), `same` (the same number, the same notes), `leads`, `lines` and `exercises` (notes beyond the third ledger line), `ranges` (where each pattern lies) and `draw` (pictures).
 
 ## Logs

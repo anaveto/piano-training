@@ -133,15 +133,15 @@ struct HomeView: View {
 
     /// The numbers take little room until they are opened; what was opened stays so.
     @ViewBuilder private func numbers(isWide: Bool) -> some View {
-        let today = TodayView(subjects: shown, isOpen: opened("today")), weakest = WeakestView(courses: courses, settings: settings, isOpen: opened("weakest"))
+        let weakest = WeakestView(courses: courses, settings: settings, isOpen: opened("weakest"))
         let week = WeekView(wrong: settings.color(.wrong), courses: courses, subjects: shown, isOpen: opened("week"))
         if isWide {
             HStack(alignment: .top, spacing: 16) {
-                VStack(spacing: 14) { today; weakest }
+                weakest
                 week
             }
         } else {
-            VStack(spacing: 14) { today; weakest; week }
+            VStack(spacing: 14) { weakest; week }
         }
     }
 

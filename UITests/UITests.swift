@@ -2529,7 +2529,7 @@ final class UITests: XCTestCase {
         outside("all history")
         app.launch()
         see("Connected")
-        for name in ["Today", "Weakest area", "Past 7 days"] {
+        for name in ["Weakest area", "Past 7 days"] {
             let head = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", name + ": ")).firstMatch
             XCTAssertTrue(head.waitForExistence(timeout: 10), name)
             XCTAssertEqual(head.value as? String, "closed", name)
@@ -2542,7 +2542,7 @@ final class UITests: XCTestCase {
         settled(2)
         shot("closed, on its side")
         columns("on its side")
-        for name in ["Today", "Weakest area", "Past 7 days"] {
+        for name in ["Weakest area", "Past 7 days"] {
             open(name)
             sleep(1)
             shot("\(name) open, on its side")
@@ -2554,10 +2554,12 @@ final class UITests: XCTestCase {
         app.terminate()
         app.launch()
         see("Connected")
-        let today = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Today: '")).firstMatch
-        XCTAssertTrue(today.waitForExistence(timeout: 10))
-        XCTAssertEqual(today.value as? String, "open", "it stays as it was left")
-        today.tap()
+        let week = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Past 7 days: '")).firstMatch
+        XCTAssertTrue(week.waitForExistence(timeout: 10))
+        XCTAssertEqual(week.value as? String, "open", "it stays as it was left")
+        XCTAssertFalse(app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Today: '")).firstMatch.exists, "today stands in the week")
+        for _ in 0..<4 where !week.isHittable { app.swipeUp(velocity: 500) }
+        week.tap()
         XCTAssertTrue(app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH 'Today Scales and exercises'")).firstMatch.waitForNonExistence(timeout: 5))
         // With the largest of the usual sizes of text, and with the first of the very large ones.
         for size in ["XXXL", "AccessibilityL"] {
@@ -4023,7 +4025,7 @@ final class UITests: XCTestCase {
         app.navigationBars.buttons.firstMatch.tap()
         XCTAssertTrue(app.buttons["Learn a piece"].waitForExistence(timeout: 10))
         let today = app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH 'Today Scales and exercises'")).firstMatch
-        if !today.exists { any("Today").tap(); sleep(1) }
+        if !today.exists { open("Past 7 days"); sleep(1) }
         print("TODAY \(app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH 'Today '")).allElementsBoundByIndex.map(\.label))")
         XCTAssertTrue(today.waitForExistence(timeout: 5), "the minutes count for Technique")
         XCTAssertFalse(app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH 'Today Learn a piece'")).firstMatch.exists, "not for Pieces")
@@ -5788,7 +5790,6 @@ final class UITests: XCTestCase {
         }
         step("add A")
         see("Connected")
-        open("Today")
         open("Past 7 days")
         XCTAssertEqual(label("Today Notes and chords by ear"), "Today Notes and chords by ear: 0 of 10 min")
         XCTAssertEqual(label("7 days Chord notation"), "7 days Chord notation: 0 min")
@@ -5811,7 +5812,7 @@ final class UITests: XCTestCase {
             app.navigationBars["Home screen and daily targets"].buttons.firstMatch.tap()
         }
         XCTAssertEqual(label("Today Chord notation"), "Today Chord notation: 0 of 5 min")
-        // Without a target and without any time it has no row.
+        // Without a target and without any time today it has no number of today.
         XCTAssertFalse(app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH 'Today Sight reading'")).firstMatch.exists)
         enter(training)
         see("Automatic")
