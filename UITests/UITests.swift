@@ -4728,9 +4728,10 @@ final class UITests: XCTestCase {
         sleep(5)
     }
 
-    /// The same with a PDF of two pages in Files, called "Two pages".
+    /// The same with a PDF of two pages in Files, called "Two pages" ($PICTURES names it).
     func testReadPDF() throws {
         step("add A")
+        step("own PDF")
         see("Connected")
         step("exact")
         app.buttons["Learn a piece"].tap()
