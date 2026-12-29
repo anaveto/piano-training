@@ -1303,7 +1303,8 @@ final class UITests: XCTestCase {
             XCTAssertTrue(rags.contains { title.hasPrefix($0 + ": ") }, title)
             XCTAssertTrue(["E♭", "F♯m"].contains(key), key)
         }
-        XCTAssertTrue(app.staticTexts["Count 1"].waitForExistence(timeout: 5))
+        // Up to four half notes at 30 a minute.
+        XCTAssertTrue(app.staticTexts["Count 1"].waitForExistence(timeout: 12))
         hold(200) { !line(2).exists || colours(1)[0] < 8 }
         shot("first extract")
         XCTAssertGreaterThan(accuracy(), 70)
