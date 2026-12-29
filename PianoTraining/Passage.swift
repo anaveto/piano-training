@@ -61,6 +61,8 @@ final class Passage {
     private(set) var tapping: Tapping?
     /// Notes that are played from memory: each is hidden until it is played or was due.
     let secret: Set<Int>
+    /// The part of the notes that is hidden to be played by heart.
+    private let heart: Double
     /// Each hidden note comes up when the one before it was struck, or its time is over.
     let isStepwise: Bool
     /// Technique without a pedal of its own: the fingers hold what they can reach, the pedal only the rest.
@@ -105,7 +107,11 @@ final class Passage {
         if share == 0.5 { swung = swung.at(pace) }
         if !own.symbols.isEmpty { tapping?.symbols = own.symbols }
     }
+    /// Those it was made with: it is judged by them to its end.
     let settings: Settings
+    /// When its colours come is only shown: that holds at once.
+    private var scoresBars: Bool
+    func show(_ settings: Settings) { if settings.scoresBars != scoresBars { scoresBars = settings.scoresBars } }
     /// A press counts for a note up to so many seconds before or after its time.
     /// In Rhythm twice as far off as is green, at the most.
     var reach: Double { Double(tapping == nil ? settings.reach : min(settings.reach, 2 * settings.timing)) / 1000 }
@@ -189,11 +195,23 @@ final class Passage {
         return own
     }
 
+    /// The same by other rules, as if nothing of it had been played.
+    func again(_ settings: Settings, _ strict: Strict?, _ tapping: Tapping?) -> Passage {
+        var settings = settings
+        (settings.options.transposes, settings.options.shift) = (shift != 0, shift)
+        let head = caption.map { $0.components(separatedBy: " · ").dropLast(words.count).joined(separator: " · ") }
+        let own = Passage(piece, settings, grade: grade, tempo: tempo, hand: hand, caption: head, item: item, extract: style.map { (id, $0, level ?? 0) }, strict: strict, accent: accent, shade: shade, tapping: tapping,
+                          heart: heart, isStepwise: isStepwise, isByHand: isByHand, swing: tapping?.swing ?? share)
+        (own.told, own.bars, own.source, own.difficulties, own.goesOn) = (told, bars, source, difficulties, goesOn)
+        return own
+    }
+
     init(_ piece: Piece, _ settings: Settings, grade: Int? = nil, tempo: Int? = nil, hand: Int? = nil, caption: String? = nil, item: String? = nil, extract: (id: String, style: String, level: Double)? = nil, strict: Strict? = nil, accent: Int = 0, shade: Shade? = nil, tapping: Tapping? = nil, heart: Double = 0, isStepwise: Bool = false, isByHand: Bool = false, swing: Double = 0.5) {
         (self.piece, beats) = (piece, Beats(piece))
         (self.tapping, self.strict, self.accent, self.shade, self.isStepwise, self.isByHand) = (tapping, strict, accent, shade, isStepwise, isByHand)
+        self.heart = heart
         secret = heart > 0 ? piece.secret(heart, hand, rests: settings.judgeRests) : tapping?.secret ?? []
-        self.settings = settings
+        (self.settings, scoresBars) = (settings, settings.scoresBars)
         self.grade = extract == nil ? grade ?? settings.grade : nil
         let units = tapping == nil || piece.counted.isEmpty ? [(piece.beats, piece.unit)] : piece.counted.map { ($0.metre.beats, $0.metre.unit) }
         let written = Set(units.map { Piece.isCompound($0, $1) ? 5760 / $1 : tapping == nil && extract != nil ? min(Piece.quarter, 1920 / $1) : 1920 / $1 })
@@ -358,7 +376,7 @@ final class Passage {
     private func isAnywhere(_ due: Due) -> Bool { tapping?.isAnywhere == true && (tapping!.secret.isEmpty || due.notes.allSatisfy(tapping!.secret.contains)) }
 
     /// What was played at this tick is shown: with its bar, or at once where that is set and where the music waits for the notes.
-    func isScored(at tick: Double) -> Bool { !settings.scoresBars || !steps.isEmpty || tick < Double(scored) }
+    func isScored(at tick: Double) -> Bool { tick < Double(scored) || !scoresBars || !steps.isEmpty }
     /// The colour of a note, as far as it is shown.
     func shown(_ note: Int) -> Mark? { isPractice ? nil : told(note) }
     private func told(_ note: Int) -> Mark? { isScored(at: Double(piece.notes[note].start)) ? marks[note] : nil }

@@ -19,6 +19,7 @@ struct Guide: Equatable {
     private static let further = " m is also written −, mi or min, maj7 Δ, M7 or ma7, 7 dom7, dim °, ø m7♭5. In m(maj7) the m is for the third, the maj7 for the seventh. 5 or (no3): root and fifth alone. 6: add the sixth. sus4 or sus2: the fourth or the second instead of the third; sus alone is sus4. aug or +: a high fifth. 9, 11 and 13: with the seventh, and with the notes above the octave: 9 is the second, 11 the fourth, 13 the sixth. ♭ or ♯ before a number, or − or +: that note a half step lower or higher. add9, add2 or 2: the ninth without a seventh; add11 or add4: the eleventh. 6/9 or 69: sixth and ninth. alt: fifth and ninth each lowered or raised."
     private static let colours = "Green is right, yellow not quite, red wrong or missing. The sign beside a note says why: early, late, short, long, or the key you played instead. Tap it to read it in words. Notes held by the pedal count for as long as they sound."
     private static let swing = "Of two eighths, or of two sixteenths where it says 16ths, play the first one longer: about 2 : 1 at slow tempos, closer to even at fast ones."
+    private static let doubled = " In a chord a note may be doubled in another octave."
     private static let steady = "The tempo stays as you set it."
     /// Of Technique: how many of the keys come on a day.
     private static func keys(_ settings: Settings) -> String { settings.technique.keysADay < 15 ? " You play an exercise in \(settings.technique.keysADay) keys a day; the other keys have their turn on the next days." : "" }
@@ -70,6 +71,7 @@ struct Guide: Equatable {
         let parts = item.split(separator: ":").map(String.init), pattern = facts.under.map { "left hand as in \($0), on the notes of each chord." }
         let later = settings.scoresBars ? " The right notes of a bar appear when the next one begins." : " Each note appears when its time is over.", loudness = facts.loudness.map { ", " + $0 } ?? ""
         func octave(_ isExact: Bool) -> String { facts.shown == .notes ? ", in the written octave" : isExact ? ", in the right octave" : ", in any octave" }
+        func doubled(_ isExact: Bool) -> String { facts.shown == .notes || isExact ? "" : Self.doubled }
         switch subject {
         case .harmony:
             guard let (progression, voicing) = Harmony.split(item) else { return nil }
@@ -89,7 +91,7 @@ struct Guide: Equatable {
                 "What the app plays": plays ? "The root of each chord, low and at the beginning of the bar, because your hands leave it out or may have another note at the bottom. You do not play it." : facts.waits ? nil : "Only the metronome.",
                 "Chord symbols": symbols,
                 "\(progression.title)": (facts.shown == .numerals ? "The numerals are" : "The small signs under the symbols are") + " the places of the chords in the key: \(progression.isMinor ? "i is the chord on the first note of the key, V the one on the fifth" : "I is the chord on the first note of the key, V the one on the fifth"). Small letters are minor chords, ° and ø diminished ones.\(progression.chords.contains { $0.bass != nil } ? " /3, /5 and /7 name the lowest note of the chord: V/3 is the V chord over its third." : "") You play the same progression in every key.",
-                "What counts": "The right keys\(octave(settings.harmony.exact)), on the beat, and held for their full length. " + colours,
+                "What counts": "The right keys\(octave(settings.harmony.exact)), on the beat, and held for their full length.\(voicing == .root ? "" : doubled(settings.harmony.exact)) " + colours,
                 "From easy to hard": "One chord, two chords, then progressions from songs, blues and jazz. First only the root, then the chord from its root up, the chord closest to the one before, chords without their root, and finally a triad of another root over third and seventh."])
         case .leads:
             guard let way = LeadWay(rawValue: parts[0]) else { return nil }
@@ -103,7 +105,7 @@ struct Guide: Equatable {
                 "What the app plays": tune ? "The tune" + (bass ? ", and the bass note of each chord." : ".") : bass ? "The bass note of each chord." : "Only the metronome.",
                 "Chord symbols": symbols + further + ([.position, .left, .shell].contains(way) ? " Leave that bass note out here: a bass player would play it." : ""),
                 "“Swing” over the music": facts.isSwung ? swing + " To play a tune without it: Tunes, on the page of Lead sheets." : nil,
-                "What counts": "The right keys, those of the chords\(octave(settings.leads.exact).dropFirst()), on the beat, and held until the next chord. " + colours,
+                "What counts": "The right keys, those of the chords\(octave(settings.leads.exact).dropFirst()), on the beat, and held until the next chord.\([.bass, .roots].contains(way) ? "" : doubled(settings.leads.exact)) " + colours,
                 "From easy to hard": "Bass notes under a tune that the app plays; whole chords under it; the tune with bass notes, with chords, with shells; more notes under the tune; chords without their root; finally bass and chord in turn, a walking bass, and fills in the gaps of the tune. The tunes get harder, too."])
         case .rhythm:
             guard let (skill, ratio, way) = Rhythm.split(item) else { return nil }
@@ -157,14 +159,15 @@ struct Guide: Equatable {
                 "From easy to hard": "One note at a time, then more octaves, then two or more notes in a row."])
         case .chords:
             return Guide("Chord notation", "Play the chord that the symbol names, in any octave.", [
-                "What to do": "All notes of the chord, in one hand or both, in any position. Only a letter after a slash, as in C/E, asks for that bass note.",
+                "What to do": "All notes of the chord, in one hand or both, in any position. A note may be doubled in another octave: C E G C is C, as C E G is, and the symbol stays the same. Only a letter after a slash, as in C/E, asks for that bass note.",
                 "Chord symbols": symbols + further,
                 "From easy to hard": "Major and minor chords first, then sevenths, then all others, the most frequent in music first."])
         case .notes, .byEar, .theory:
             guard let kind = Quiz.kind(item) else { return nil }
+            let isExact = (subject == .theory ? settings.theory : subject == .notes ? settings.heard : settings.byEar).exact
             var own = Guide(kind.title, kind.task, [
                 "What to do": kind.help,
-                "What counts": kind == .side ? "Only the direction: any key above or below the first note, or the same key." : "The right notes" + ([.staff, .far, .clef].contains(kind) ? ", in the written octave." : (subject == .theory ? settings.theory : subject == .notes ? settings.heard : settings.byEar).exact ? ", in the right octave." : ", in any octave.") + (subject != .theory ? " The first try counts. The speaker button plays the question again." : "")])
+                "What counts": kind == .side ? "Only the direction: any key above or below the first note, or the same key." : "The right notes" + ([.staff, .far, .clef].contains(kind) ? ", in the written octave." : isExact ? ", in the right octave." : ", in any octave." + (kind.hasChords ? Self.doubled : "")) + (subject != .theory ? " The first try counts. The speaker button plays the question again." : "")])
             // What the very item means, unless that would be the answer.
             if facts.isOpen || !Quiz.isAnswer(item), let text = Quiz.explained(item, besides: facts.isOpen ? nil : facts.asked) { own.rows.insert(Row(head: Quiz.name(item) ?? kind.title, text: text), at: 0) }
             return own
@@ -284,6 +287,9 @@ extension SoloWay {
 }
 
 extension Quiz.Kind {
+    /// Its answers are chords, or some of them.
+    var hasChords: Bool { [.chord, .progression, .numeral, .cadence, .tones, .figures, .tune, .made, .leads].contains(self) }
+
     var task: String {
         switch self {
         case .side: "Two notes: is the second one higher, lower or the same?"

@@ -25,6 +25,8 @@ final class Asker {
     private var attempt: Attempt?
     private var misses = 0
     /// The question that stood open when it was stopped: it comes once more, and what was counted of it stays.
+    /// What to say of a question that stood open and went, as the settings no longer ask for it; until the next key.
+    private(set) var gone: String?
     @ObservationIgnored private var kept: (question: Question, isNew: Bool, helps: Bool, misses: Int, isCounted: Bool)?
     /// When the keyboard's turn began; nothing once the first answer was given. And when a key came down last.
     @ObservationIgnored private var asked: Double?
@@ -57,12 +59,35 @@ final class Asker {
         course.begin(SkillMap.shared.gaps(course.subject))
     }
 
-    func start(_ settings: Settings) {
+    /// The settings were changed: the open question stays with its misses, unless they no longer ask for it.
+    func adopt(_ settings: Settings) {
+        guard settings != self.settings else { return }
+        course.adopt(settings)
+        let runs = phase != .stopped, stays = question.map { fits($0, settings) } ?? true
+        if runs, !stays { stop() }
+        take(settings)
+        if runs, !stays { start(settings) }
+    }
+
+    private func take(_ settings: Settings) {
         let before = own.list
-        if settings != self.settings { kept = nil }
+        if let old = kept, settings != self.settings, !fits(old.question, settings) {
+            log.notice("the open question \(old.question.item, privacy: .public) goes: \(settings.changes(since: self.settings), privacy: .public)")
+            gone = "“\(course.name(old.question.item))” is gone: the new settings ask for something else."
+            (kept, question) = (nil, nil)
+        }
         self.settings = settings
-        log.notice("\(self.course.subject.rawValue) starts")
         if own.list != before { deck = [] }
+    }
+
+    private func fits(_ question: Question, _ new: Settings) -> Bool {
+        let quiz = new[quiz: course.subject], automatic = new[autoQuiz: course.subject]
+        return automatic == isAutomatic && (automatic ? course.asks(question.item) : quiz.list.contains(question.item)) && quiz.keys(for: question.item, all: automatic && !quiz.limited).contains(question.key)
+    }
+
+    func start(_ settings: Settings) {
+        take(settings)
+        log.notice("\(self.course.subject.rawValue) starts")
         (phase, incorrect, isTurned, isNew, helps, question, attempt, done) = (.playing, false, false, false, false, kept?.question, nil, 0)
         // The settings may still be changing.
         run {
@@ -121,6 +146,7 @@ final class Asker {
         // A key goes up: the chord was meant as it stood.
         if !down, let pending, pending.verdict == .complete, !pending.rest, attempt?.isNew(note) != false { goOn() }
         guard phase == .answering, attempt != nil else { return }
+        if down, gone != nil { gone = nil }
         if down, attempt!.played.isEmpty {
             // An answer need not wait for the end of what was heard before.
             if !searches { task?.cancel() }

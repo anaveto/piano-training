@@ -14,6 +14,8 @@ import SwiftUI
     func guide(_ settings: Settings) -> Guide?
     /// A pause: what stands open comes again when it goes on.
     func hold()
+    /// The settings were changed since it began: what stands open goes on, comes again or gives its place to another one.
+    func adopt(_ settings: Settings)
     func stop()
     func key(_ note: Int, _ down: Bool, at time: Double, velocity: Int)
     func sustain(_ down: Bool, _ time: Double)
@@ -31,6 +33,8 @@ extension Engine {
 @MainActor protocol Asking: Engine {
     var score: Score { get }
     var isOver: (() -> Bool)? { get set }
+    /// Said where the page says what to do: of a question that went with a change of the settings.
+    var gone: String? { get }
     func enter()
     /// Begins, or asks again what stood open.
     func start(_ settings: Settings)
@@ -97,6 +101,7 @@ struct WorkPage: ViewModifier {
     /// Switched by the pedal and the button. What stands above the page only holds the work.
     @State private var isOn: Bool
     @State private var isGuided = false
+    @State private var isSet = false
     /// It stands ready, it was played, and it runs now.
     @State private var isReady = false
     @State private var began = false
@@ -110,10 +115,12 @@ struct WorkPage: ViewModifier {
     }
 
     private var isAway: Bool { midi.connected == nil || scenePhase != .active }
-    private var runs: Bool { isOn && !isAway && !isCovered && !isGuided && !isEmpty }
+    private var runs: Bool { isOn && !isAway && !isAbove && !isEmpty }
     private var isOver: Bool { isReady && engine.isAtEnd }
     private var name: String { engine.course.subject.rawValue }
     private var canStart: Bool { !isAway && !isEmpty && (!isOver || repeats) }
+    /// Something stands above the page.
+    private var isAbove: Bool { isCovered || isGuided || isSet }
 
     func body(content: Content) -> some View {
         content
@@ -125,6 +132,7 @@ struct WorkPage: ViewModifier {
             .toolbar {
                 if engine.hasBeat { MetronomeButton() }
                 GuideButton(guide: engine.guide(settings)) { isGuided = $0 }
+                SettingsButton(shows: $isSet)
                 if isOver, repeats {
                     Button("Again", systemImage: "arrow.counterclockwise") { toggle() }.disabled(!canStart)
                 } else {
@@ -132,6 +140,7 @@ struct WorkPage: ViewModifier {
                 }
                 if let practice { Button("End") { practice.end() } }
             }
+            .sheet(isPresented: $isSet) { SettingsMenu(subject: engine.course.subject, practice: practice) }
             .onPedal { if !isOn || settings.pedal != 64 || !engine.usesRightPedal { toggle() } }
             .onAppear {
                 before = before ?? statistics.today(home)
@@ -153,7 +162,9 @@ struct WorkPage: ViewModifier {
             }
             .onChange(of: [runs, isAway, isEmpty], initial: true) { update() }
             .onChange(of: isOver) { if isOver { isOn = false } }
-            .onChange(of: settings) { if running { start(false) } }
+            // While a page stands above, the settings may still be changing, and back again.
+            .onChange(of: settings) { if !isAbove { engine.adopt(settings) } }
+            .onChange(of: isAbove) { if !isAbove { engine.adopt(settings) } }
             .task(id: running) {
                 while running, !Task.isCancelled {
                     if engine.isAttended { practised() }
@@ -163,7 +174,7 @@ struct WorkPage: ViewModifier {
     }
 
     private func toggle() {
-        guard canStart, !isCovered, !isGuided else { return }
+        guard canStart, !isAbove else { return }
         isOn.toggle()
     }
 
@@ -174,6 +185,7 @@ struct WorkPage: ViewModifier {
         running = runs
         if running || !isReady && !isAway && !isEmpty {
             (isReady, began) = (true, began || running)
+            engine.adopt(settings)
             start(!running)
             // There is nothing to play.
             if engine.isAtEnd { practice?.finish(share: nil, isEmpty: true) }
@@ -237,16 +249,14 @@ struct PedalSign: View {
 }
 
 /// The settings of the pedal; they hold for every training.
-struct PedalRows: View {
-    @Environment(Midi.self) private var midi
+struct PedalRows: Rowed {
     @Binding var settings: Settings
 
-    var body: some View {
+    var rows: some Part {
         Section {
             Toggle("Wait for the pedal to start", "Nothing begins before you press the pedal. Off: the music begins by itself.", isOn: $settings.waitForPedal)
             Choice("Pedal that starts and pauses", "One press starts, the next one pauses. The right pedal only starts in trainings where it belongs to the music.", [67, 66, 64], $settings.pedal) { pedalNames[$0]!.capitalized }
         } header: { Text("Pedal") } footer: { Text("The same in every training and in Automatic practice.") }
-        .onChange(of: settings.pedal) { midi.pedal = settings.pedal }
     }
 }
 

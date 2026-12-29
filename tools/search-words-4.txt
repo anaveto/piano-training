@@ -1,0 +1,121 @@
+# Trial 4: 60 other settings drawn with the number 4, words made as those of trial 3. Run once, untouched, its settings unknown to the table: 44 first, 34 second or third, 23 to the tenth, 19 not among ten.
+= The octave has to be right
+wrong octave ok | wrong octve ok
+= Introduce a new note by itself
+new notes on their own first | new notes on thier own first
+= Chosen chords
+choose chords to quiz | choose chrods to quiz
+= Early or late, at most
+rhythm timing tolerance | rhythm timing tolerence
+= Its left hand
+3:2 left hand | 3:2 lefr hand
+= What is on the page
+only chord names no notes | only chord names no ntoes
+= Strictness
+chord marking too strict | chord marking too strcit
+= Check-up: harder from
+placement test faster | placment test faster
+= A new day begins at
+day starts at | day sarts at
+= Pauses count up to
+pause timer when away | pause timer wen away
+= Played on
+tap one key rhythm | tap one kye rhythm
+= A known chords is learned again after
+forgotten things come back | forgoten things come back
+= Bad days before it gets slower
+tempo drop after bad day | tempo drop afer bad day
+= Staff
+bigger staff size | bigger staf size
+= What to play, in a line above the music
+instruction hints | instrction hints
+= Beats after the first of a bar
+accent first beat | accent frist beat
+= Weak areas take turns within
+weak spots how often | weak spots how ofen
+= Bars without the metronome
+metronome drop bars | metronome drop bras
+= New chords
+new chords per session | new chrods per session
+= The last one on another day
+learned next day | learnd next day
+= Bars of an exercise
+longer rhythm exercise | longer rythm exercise
+= How often
+mistake count | mistake cuont
+= Ticks a minute, at most
+metronome too fast | metronme too fast
+= Which piece is it?
+rename scanned piece | rename scaned piece
+= From chords on, not from the beginning
+change all chords from here | change all chords form here
+= chords bookchords
+course book chords only | course book chrods only
+= Errors by passage
+piece weak spots | piece weak spost
+= Bars disappear earlier by
+hide music ahead | hide musci ahead
+= Easier below
+easier when struggling | easier when strugling
+= Mode
+change key major minor | change key majro minor
+= Only chosen kinds and keys
+only selected scales | only selcted scales
+= Practice round
+practice run not graded | practice run not gradde
+= Practised in every key
+12 keys progress | 12 keys progres
+= Improvisation
+improvise with backing track | improvise with backing trakc
+= Key
+mistakes by key | mistakes by kye
+= Show the notes of the chords
+show voicings as notation | show voicings as notaton
+= What is this piece?
+add composer and title | add composr and title
+= Styles
+sight reading style | sight reading stlye
+= What to play
+solo exercise type | solo exercise tyoe
+= Only chosen chords
+only my chords | only my chrods
+= Too short: always under
+early release strictness | early relase strictness
+= Polyrhythms, right against left
+polyrhythm 3 against 2 | polyrhythm 3 agianst 2
+= Exercises in a check-up, at most
+shorter test | shortre test
+= Loudness
+crescendo in scales | cresendo in scales
+= Keep it ready
+review finished pieces | review finished peices
+= Begin with first steps: one hand, five notes
+beginner one hand | begginer one hand
+= In turns with another one
+switch 3:2 4:3 | switch 3:2 4:#
+= Level to read
+reading level too hard | reading levle too hard
+= Options
+change settings while playing | change settings whle playing
+= Errors by way of playing
+left hand vs melody stats | left hand vs melody stast
+= Order
+random order | randmo order
+= From key to key
+circle of fifths | circle of fiths
+= Time
+practice time total | pratice time total
+= Notes follow the key
+key signature moves notes | key signatrue moves notes
+= F♯m♭6
+F#m b6 | F#m n6
+= Wait in the same key signature
+delay between scales | dealy between scales
+= F♯aug
+F# aug | F# agu
+= F♯m9♭5
+F#m9b5 | F#m9n5
+= B11
+B11 chord | B11 chrod
+= E♭m(maj9)
+Ebm maj9 | Ebm mja9

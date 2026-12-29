@@ -1,0 +1,121 @@
+# Trial 3: 60 settings drawn with the number 3 (draw-findables.py); the words by a run that saw one sentence for each, no names and no code. Run once, untouched: 33 first, 21 second or third, 17 to the tenth, 49 not among ten by letters alone; 43, 17, 18, 42 with the first table of meanings.
+= Leeway around the target
+small mistakes dont count | smal mistakes dont count
+= Accent on every
+accent every third note | accent evry third note
+= Skills
+skill overview | skill overveiw
+= Hands
+hands separate or together | hands seperate or togther
+= Loudness of the bass notes
+bass louder | bass loudre
+= Wait for the pedal to start
+how to start with the pedal | how to strat with the pedal
+= Practice round before a new exercise
+sight read without marking | sight read without markign
+= Octaves
+octave doubling exercises | octave doubilng exercises
+= Next time
+tomorrows plan | tomorows plan
+= Pedal that starts and pauses
+which pedal start stop | wich pedal start stop
+= Home screen
+start screen | start scren
+= Exercises ready, chosen keys
+number of pieces ready | numbr of pieces ready
+= App plays the tune
+play melody for comping | play melody for compign
+= Then your own line
+improvise after ear training | improvise after ear trainign
+= Only what is chosen
+only selected items | only selcted items
+= To learn in
+short pieces only | short peices only
+= Signs
+symbol glossary | symbol glossray
+= The line is on a staff
+show notation dictation | show notation dictaton
+= First tempo
+slower starting tempo | slower startign tempo
+= Done passages in another rhythm
+rhythm variations | rythm variations
+= Scores
+browse scores | browse socres
+= Automatic
+auto practice from mistakes | auto practise from mistkaes
+= One note of a chord louder than the others: by
+top note louder | top note loduer
+= Only chosen keys
+only D and G keys | only D adn G keys
+= Areas
+daily practice subjects | daily practice subjetcs
+= Roots
+chord root notes | chord rooot notes
+= Tempo
+piece tempo slower | piece tmepo slower
+= Left hand's touch
+left hand staccato right legato | left hand stacato right legato
+= What comes next is announced for
+next subject preview | next subjcet preview
+= Known chords
+learned chords | learnd chords
+= An area has its turn for at least
+longer on one topic | longer on one topci
+= Scroll to the next line
+page turn scrolling | page trun scrolling
+= Another loudness each time
+random soft and loud | random sotf and loud
+= Bach exercises: fewest notes first
+easy Bach pieces | easy Bahc pieces
+= Too short: enough up to one beat
+short note tolerance | short note tolerence
+= New from Sight reading, a day
+daily sight reading mistakes limit | daily sight reading mistkes limit
+= Hands together
+hands crossing exercises | hands crosing exercises
+= Staccato: always right up to
+staccato marked wrong | staccatto marked wrong
+= Rhythm only: any key counts
+tap rhythm any key | tap rythm any key
+= Kinds and keys
+theory question types | theory qustion types
+= Keys
+key signatures harmony | key signatuers harmony
+= Weak areas of one training at work at a time
+too many new things | to many new things
+= Transpose at sight
+transpose from C | transpsoe from C
+= Errors by key
+weakest reading scales | weakest reading sacles
+= Right hand
+3 against 2 | 3 agianst 2
+= Too long: slow notes
+long note release | long noet release
+= Yellow counts
+almost right score | almsot right score
+= Say why a note is yellow or red
+why note is colored | why note is colred
+= Next level of the book after
+next course stage | next cuorse stage
+= Errors by exercise
+drill mistakes stats | drill mistaeks stats
+= Page
+score size and scrolling | score siez and scrolling
+= Perfect times before it rests
+repetitions until done today | repetitons until done today
+= Notes to a beat
+notes per metronome click | notes per metronme click
+= Timing of fast notes
+fast runs late notes | fast runs late ntoes
+= Emaj7♭5
+Emaj7b5 | Emaj7b
+= Gmaj7sus4
+Gmaj7sus4 | Gmaj7sus
+= 6
+add6 chord | ad6 chord
+= F9♯11
+F7 9 #11 | F7 9 #1
+= Dmaj9♯11
+Dmaj9#11 | Dmja9#11
+= F♯7♭9♯5
+F#7b9#5 | F#7b9#%

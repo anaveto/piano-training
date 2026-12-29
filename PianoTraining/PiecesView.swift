@@ -9,7 +9,7 @@ struct PiecesView: View {
     let player: Player
     let statistics: Statistics
     let course: Course
-    @State private var settings = Settings.load()
+    @Stored var settings
     @State private var pieces = Pieces.shared
     @State private var started = false
     @State private var byPedal = false
@@ -79,7 +79,7 @@ struct PiecesView: View {
                 }
                 if !pieces.listed.isEmpty {
                     Section {
-                        NavigationLink("Options while playing") { OptionsPage(settings: $settings) }.padding(.vertical, 6)
+                        NavigationLink("Options while playing") { OptionsPage() }.padding(.vertical, 6)
                     } footer: { Text("Bars that disappear, the other hand by the app, another key, dynamics, melody and pedal.") }
                 }
                 if !statistics.allTime(.passages).isEmpty {
@@ -94,7 +94,7 @@ struct PiecesView: View {
         .navigationTitle(Subject.passages.title)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar { AboutButton(.passages, settings); SettingsButton(shows: $showsSettings) }
-        .sheet(isPresented: $showsSettings) { SettingsSheet(course: course, settings: $settings) }
+        .sheet(isPresented: $showsSettings) { SettingsMenu(subject: course.subject) }
         .sheet(isPresented: $showsProgress) { ProgressSheet(subject: .passages, color: settings.color(.wrong)) }
         .sheet(item: $shelf) { shelf in ShelfView(shelf: shelf) { open($0, of: shelf) } }
         .fullScreenCover(isPresented: $showsCamera) { Scanner { picture in read(picture) }.ignoresSafeArea() }
@@ -111,7 +111,6 @@ struct PiecesView: View {
         .alert("Not opened", isPresented: Binding { problem != nil } set: { if !$0 { problem = nil } }) {} message: { Text(problem ?? "") }
         .navigationDestination(isPresented: $started) { SightReadingView(player, statistics, course, settings, waiting: settings.waitForPedal && !byPedal) }
         .onChange(of: settings) {
-            settings.save()
             course.adopt(settings)
         }
         .onChange(of: photo) {
@@ -130,7 +129,6 @@ struct PiecesView: View {
             take(file)
         }
         .onAppear {
-            settings = .load()
             course.adopt(settings)
             course.focus(on: nil)
             if draft == nil, page == nil, let left = Draft.kept, left.work.isExercise != true { draft = left }
@@ -319,7 +317,7 @@ struct PieceView: View {
     let course: Course
     let id: String
     @State private var pieces = Pieces.shared
-    @State private var settings = Settings.load()
+    @Stored var settings
     @State private var plate: Plate?
     @State private var problem: String?
     @State private var marked: Range<Int>?
@@ -331,6 +329,7 @@ struct PieceView: View {
     @State private var draft: Draft?
     @State private var listening: (start: Double, bars: Range<Int>, clock: Sheet.Clock)?
     @State private var message: String?
+    @State private var showsSettings = false
     @State private var showsOptions = false
     @State private var prints = false
     @State private var showsPages = false
@@ -405,11 +404,13 @@ struct PieceView: View {
                 }
             } else { Button("Print", systemImage: "printer") { prints = true } }
             Button("Scores", systemImage: "books.vertical") { showsScores = true }
+            SettingsButton(shows: $showsSettings)
             Button("Options") { showsOptions = true }
             Button("Change notes") { if let piece { draft = Draft(piece, picture: UIImage(contentsOfFile: pieces.picture(id).path), bars: chosen, isNew: false) } }
         }
+        .sheet(isPresented: $showsSettings) { SettingsMenu(subject: .passages) }
         .sheet(isPresented: $showsOptions) {
-            NavigationStack { OptionsPage(settings: $settings).toolbar { Button("Done") { showsOptions = false } } }
+            NavigationStack { OptionsPage().toolbar { Button("Done") { showsOptions = false } } }
         }
         .sheet(isPresented: $prints) { if let piece { PrintSheet(piece) } }
         .sheet(isPresented: $showsPages) { if let original { NavigationStack { ScorePages(taken: original, player: player, close: { showsPages = false }) { show($0) } }.presentationSizing(.page) } }
@@ -418,10 +419,9 @@ struct PieceView: View {
         .navigationDestination(item: $part) { SightReadingView(player, statistics, course, settings, waiting: false, part: $0) }
         .fullScreenCover(item: $draft, onDismiss: { course.adopt(settings) }) { SheetEditor(player: player, draft: $0) }
         .task(id: piece?.sheet) { await engrave() }
-        .onChange(of: settings) { settings.save() }
-        .onPedal { if draft == nil, !showsOptions, !prints, !showsPages, !showsScores, piece != nil { play() } }
+
+        .onPedal { if draft == nil, !showsOptions, !showsSettings, !prints, !showsPages, !showsScores, piece != nil { play() } }
         .onAppear {
-            settings = .load()
             pieces.complete(id)
         }
         .onDisappear { hush() }
