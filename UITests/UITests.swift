@@ -3452,7 +3452,8 @@ final class UITests: XCTestCase {
         if here.waitForExistence(timeout: 20) { here.tap() }
         try XCTSkipUnless(file.waitForExistence(timeout: 20), "$PICTURES names no book")
         file.tap()
-        if app.buttons["Open"].waitForExistence(timeout: 3) { app.buttons["Open"].tap() }
+        // A Mac with much to do lets the page of files miss a tap.
+        for _ in 0..<4 where app.buttons["Open"].waitForExistence(timeout: 3) { app.buttons["Open"].tap() }
         XCTAssertTrue(row("21 pieces · 108 pages").waitForExistence(timeout: 60))
         XCTAssertEqual(shelf(), given + 1)
         shot("my books")
@@ -4982,6 +4983,7 @@ final class UITests: XCTestCase {
         use.tap()
         XCTAssertTrue(app.buttons["Confirm"].waitForExistence(timeout: 30))
         XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'not certain' OR label CONTAINS 'too short' OR label CONTAINS 'too long'")).firstMatch.waitForExistence(timeout: 20))
+        XCTAssertTrue(app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH 'Picture'")).firstMatch.exists, "the page beside the notes")
         settled(2)
         shot("compared")
         app.buttons["Confirm"].tap()

@@ -27,6 +27,8 @@ struct EngravedPage {
         var doubts: [(bar: Int, text: String)] = []
         /// It has what is not read here: more than two staves, a clef for another octave, a metre in signs that are not known.
         var isStrange = false
+        /// The page of the file that it stands on, counted from 0.
+        var page = 0
         /// Ties that go on at the end of the line, and those that come from the line before: staff and step.
         var goesOn: [(staff: Int, step: Int)] = [], comes: [(staff: Int, step: Int)] = []
         /// Slurs that do the same.
@@ -53,7 +55,8 @@ struct EngravedPage {
     }
 
     /// Systems as one piece.
-    static func sheet(_ systems: [System]) -> Sheet {
+    /// `keepsPlaces`: each note says where on its page it stands.
+    static func sheet(_ systems: [System], keepsPlaces: Bool = false) -> Sheet {
         var out = Sheet()
         var time: Sheet.Time?, sharps: Int?, clefs = [Sheet.Clef.treble, .bass]
         for (number, system) in systems.enumerated() {
@@ -64,6 +67,7 @@ struct EngravedPage {
             let next = number + 1 < systems.count ? systems[number + 1].slursIn : []
             for isUp in [true, false] { for slur in system.slursOut.filter({ $0.isUp == isUp }).dropFirst(next.count { $0.isUp == isUp }) { names[slur.id] = 0 } }
             for (index, var bar) in system.bars.enumerated() {
+                if !keepsPlaces { for voice in bar.voices.indices { for event in bar.voices[voice].events.indices { bar.voices[voice].events[event].spot = nil } } }
                 for voice in bar.voices.indices {
                     for event in bar.voices[voice].events.indices where bar.voices[voice].events[event].slurs != nil {
                         let own = bar.voices[voice].events[event].slurs!.compactMap { slur in names[slur.id] == 0 ? nil : Sheet.SlurEnd(id: names[slur.id] ?? slur.id + number * 1_000_000, begins: slur.begins) }
@@ -769,6 +773,7 @@ struct EngravedPage {
                         if item.start > now { events.append(gap(item.start - now)); now = item.start }
                         var event = Sheet.Event(pitches: item.heads.sorted { heads[$0].place > heads[$1].place }.map { pitch($0, staff, ties.contains([index, $0])) }, length: Sheet.Length(type: item.type, dots: item.dots, actual: item.actual, normal: item.normal))
                         event.isGrace = item.isGrace
+                        event.spot = item.heads.first.map { heads[$0].glyph.at } ?? item.rest?.at
                         event.marks = item.marks
                         if !item.slurs.isEmpty { event.slurs = item.slurs }
                         events.append(event)
@@ -933,6 +938,8 @@ struct EngravedPiece: Identifiable {
     let sheet: Sheet
     /// The bars that did not come out even, or in which something found no place. They are marked in the sheet.
     var doubts: [Int] = []
+    /// The page of each bar.
+    var pages: [Int] = []
     var id: String { "\(page)/\(line)" }
     /// What tells versions of one piece apart.
     var about: String {
@@ -950,7 +957,8 @@ struct EngravedPiece: Identifiable {
         var seen = -1
         for page in pages {
             guard let own = document.page(at: page + 1) else { continue }
-            for (line, system) in EngravedPage(own).systems.enumerated() {
+            for (line, var system) in EngravedPage(own).systems.enumerated() {
+                system.page = page
                 // A thick line ends a piece, and the next one says its metre, if they have any; so does one that says again the metre that holds already. A page of words parts them, too.
                 let before = found.last?.systems ?? [], metre = before.flatMap { [$0.time] + $0.bars.map(\.time) }.compactMap(\.self).last
                 let begins = before.last.map { $0.isLast && (system.time != nil || metre == nil) || system.time != nil && system.time == metre } ?? true
@@ -964,7 +972,8 @@ struct EngravedPiece: Identifiable {
         // Lines of one staff between those of two are a voice with its piano.
         guard wrong * 10 <= bars, !found.contains(where: { $0.systems.contains(where: \.isStrange) || Set($0.systems.map(\.staves.count)).count > 1 }) else { return [] }
         return zip(found, doubts).map { piece, doubts in
-            var sheet = EngravedPage.sheet(piece.systems)
+            // To be compared with its pages it has to say where on them its notes stand.
+            var sheet = EngravedPage.sheet(piece.systems, keepsPlaces: !doubts.isEmpty)
             for (bar, words) in doubts {
                 (sheet.bars[bar].isRepaired, sheet.bars[bar].repair) = (true, "not certain, \(words)")
                 // Shown as too long or too short.
@@ -972,7 +981,7 @@ struct EngravedPiece: Identifiable {
             }
             // The last note of the bass tells minor from major.
             if let end = sheet.bars.last?.voices.flatMap({ $0.events.last?.pitches ?? [] }).map(\.key).min() { sheet.isMinor = end % 12 == ((7 * sheet.sharps(at: sheet.bars.count - 1) + 9) % 12 + 12) % 12 }
-            return EngravedPiece(page: piece.page, line: piece.line, isAlone: found.count { $0.page == piece.page } == 1, sheet: sheet, doubts: doubts.keys.sorted())
+            return EngravedPiece(page: piece.page, line: piece.line, isAlone: found.count { $0.page == piece.page } == 1, sheet: sheet, doubts: doubts.keys.sorted(), pages: piece.systems.flatMap { system in system.bars.map { _ in system.page } })
         }
     }
 

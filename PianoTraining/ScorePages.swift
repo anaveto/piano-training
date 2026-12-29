@@ -246,7 +246,21 @@ struct ScorePages: OpenPage {
         guard let own = document else { return }
         Task {
             var pictures: [UIImage] = []
-            for number in pages.chosen ?? [] { if let page = own.page(at: number), let picture = await Drawer.shared.picture(page, Self.size(of: page)) { pictures.append(picture) } }
+            var work = work, top = 0.0
+            for number in pages.chosen ?? [] {
+                guard let page = own.page(at: number), let picture = await Drawer.shared.picture(page, Self.size(of: page)) else { continue }
+                // Places on the page become places in the picture.
+                let box = page.bounds(for: .cropBox), scale = picture.size.width / (page.rotation % 180 == 0 ? box.width : box.height)
+                for bar in work.sheet.bars.indices where one.pages[bar] == number {
+                    for voice in work.sheet.bars[bar].voices.indices {
+                        for event in work.sheet.bars[bar].voices[voice].events.indices {
+                            work.sheet.bars[bar].voices[voice].events[event].spot = work.sheet.bars[bar].voices[voice].events[event].spot.map { CGPoint(x: $0.x * scale, y: $0.y * scale + top) }
+                        }
+                    }
+                }
+                top += picture.size.height
+                pictures.append(picture)
+            }
             guard !pictures.isEmpty else { return }
             (read, source) = (work.id, pages)
             draft = Draft(work, picture: PhotoReader.joined(pictures), bars: first..<first + 1, isNew: true)

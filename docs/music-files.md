@@ -63,7 +63,7 @@ Sight reading takes both kinds, each by itself or both together.
 - `tools/engraved.swift` writes MusicXML for the tools above. Its first lines say how it is built and called.
 - Not read: hairpins, dynamics, words, chord symbols, endings, clefs for another octave, and music on more than two staves.
 - A bar that does not come out even is marked, and the page is compared before it becomes a piece. Above one such bar in ten the app reads the pages as a picture instead.
-- Measured on 29 December 2026: two books of BachScholar without an error in length; of 38 scores engraved by MuseScore 19 are taken, 13 of them right in every bar; of 23 pieces of Mutopia (LilyPond) none.
+- Measured on 29 December 2026: two books of BachScholar without an error in length; of 38 scores engraved by MuseScore 19 are taken, 11 of them right in every bar, and in three more each wrong bar is marked; of 23 pieces of Mutopia (LilyPond) none.
 
 ## Files of Repertoire
 

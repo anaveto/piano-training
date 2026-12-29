@@ -23,6 +23,8 @@ struct PiecesView: View {
     @State private var draft: Draft?
     /// Pages from a file, to print or to read.
     @State private var pages: Taken?
+    /// A piece that opens by itself.
+    @State private var opened: String?
     @State private var originals = Originals.shared
     @State private var problem: String?
     @State private var leaving: String?
@@ -101,7 +103,12 @@ struct PiecesView: View {
         .fullScreenCover(item: $draft, onDismiss: { course.adopt(settings) }) { SheetEditor(player: player, draft: $0) }
         .fullScreenCover(item: $page, onDismiss: { course.adopt(settings) }) { source in FewBars(player: player, from: source, hasWhole: true) { keep($0, $1) } }
         .fullScreenCover(isPresented: $showsChords, onDismiss: { course.adopt(settings) }) { ChordsView(player: player) }
-        .sheet(item: $pages, onDismiss: { course.adopt(settings) }) { own in NavigationStack { ScorePages(taken: own, player: player, close: { pages = nil }) { _ in pages = nil } }.presentationSizing(.page) }
+        .sheet(item: $pages, onDismiss: { course.adopt(settings) }) { own in NavigationStack { ScorePages(taken: own, player: player, close: { pages = nil }) { read in
+            pages = nil
+            // Notes that came out of the file are there to be played; the pages above have to be gone first.
+            if read.source == .file { Task { try? await Task.sleep(for: .seconds(0.6)); opened = read.id } }
+        } }.presentationSizing(.page) }
+        .navigationDestination(item: $opened) { Same(PieceView(player: player, statistics: statistics, course: course, id: $0)) }
         .fileImporter(isPresented: $showsFiles, allowedContentTypes: PiecesView.types) { result in
             do { take(try result.get()) } catch {
                 log.error("file not opened: \(error)")
