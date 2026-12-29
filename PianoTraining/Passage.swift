@@ -288,7 +288,7 @@ final class Passage {
                 let after = next < .max ? between(on, next) / 2 : .infinity
                 // Where another voice strikes the key again, the note before ends.
                 let end = group.map { piece.notes[$0].end }.max()!, off = min(end, next)
-                // Voices that end together may be marked differently: as any of them is meant.
+                // Voices that end together may be marked differently: as any of them is meant. An ornament strikes the key again and again, also where a longer note stands on it.
                 let ranges = group.filter { piece.notes[$0].end == end }.map { note in
                     let tied = piece.notes[note].last.flatMap { $0 < off ? off - $0 : nil }, least = least(off - on, among: values)
                     let own = held(between(on, off), least: between(on, on + Int(least.rounded())), tied: tied.map { between(on, off - $0) + Double(settings.nextShare) / 100 * between(off - $0, off) } ?? 0, piece.notes[note].touch, again: off == next, isLast: off >= piece.ticks), more = more(on) + more(off)
@@ -300,7 +300,7 @@ final class Passage {
                 return Due(key: key, notes: group, staff: staff, voices: Set(group.map { piece.notes[$0].voice }),
                            on: time(on), off: time(off), early: min(far(on), before), late: min(far(on), after),
                            exact: exact(on, own: min(before, after) * 2, tapping == nil ? played[staff, default: []].map(\.start) : struck), rolled: group.contains { piece.notes[$0].touch == .rolled } || piece.extras.contains { $0.start < on && on < $0.end && $0.keys.contains(key) },
-                           held: ranges.map(\.lowerBound).min()!...max(under, ranges.map(\.upperBound).max()!), ringsFor: rings(staff, at: off, among: played),
+                           held: (group.contains { piece.notes[$0].touch == .ornament } ? 0 : ranges.map(\.lowerBound).min()!)...max(under, ranges.map(\.upperBound).max()!), ringsFor: rings(staff, at: off, among: played),
                            isLeft: leaves(played[staff] ?? [], from: on, to: off))
             }
         }.sorted { ($0.on, $0.key) < ($1.on, $1.key) }
