@@ -10,13 +10,13 @@ All files go to `PianoTraining/` before the app is built. The first lines of eac
 | `Halves.list` | Sight reading | extracts in 4/4 whose page counts halves tick quarters |
 | `NAME.leads` | Lead sheets | the home page has no Lead sheets; the melodies of Playing by ear are made up instead of cut from the tunes |
 | `NAME.passages` | questions on real pieces in Keys, intervals, analysis | the training has no such questions |
-| `Own.pieces`, `Studies.pieces` | ready scores in Learn a piece | these two shelves are missing |
+| `Own.pieces`, `Studies.pieces`, `Chorales.pieces` | ready scores in Learn a piece | the shelf of the missing file is not there |
 | `Repertoire.list` | the list of Repertoire | the home page has no Repertoire |
 | `Repertoire.pieces` | scores in Repertoire | no piece of the list has a score in the app |
 | `Books.list` | My books | every book is looked up on the internet |
 | `Identify.notes` | "What is this piece?" | the button is not there |
 
-The author's copy of the app holds about 78,000 extracts from 11,000 pieces for Sight reading, 908 tunes for Lead sheets and 942 ready scores. Where they come from stands under [Credits](../README.md#credits-and-licenses).
+The author's copy of the app holds about 78,000 extracts from 11,000 pieces for Sight reading, 908 tunes for Lead sheets and 1,066 ready scores. Where they come from stands under [Credits](../README.md#credits-and-licenses).
 
 ## Extracts for Sight reading: NAME.scores
 
@@ -48,12 +48,20 @@ Sight reading takes both kinds, each by itself or both together.
 - `tools/make-theory.py` makes it from pieces whose harmony experts have written down (the DCML corpora).
 - `tools/count-theory.py` makes the order of all questions, `TheoryOrder.swift`.
 
-## Ready scores for Learn a piece: Own.pieces and Studies.pieces
+## Ready scores for Learn a piece: Own.pieces, Studies.pieces and Chorales.pieces
 
-- Two collections, "My scores" and "Studies" (by composer).
+- Three collections: "My scores", "Studies" (by composer), "Hymns and chorales" (under headings of its own).
 - `tools/make-pieces.py` makes them from MusicXML files:
 
       python3 -I tools/make-pieces.py LIST.json FOLDER PianoTraining/Own.pieces
+
+- A score that is one exercise as a whole ("whole" in the list) is practised in every key as soon as it is opened.
+
+## Notes out of a PDF
+
+- A PDF that a program for notes made holds each note as a sign of its music font, not as a picture. The app and `tools/engraved.swift` read it from there: notes, rests, voices, ties, slurs, fingerings, fermatas. Nothing is guessed from a picture.
+- `tools/engraved.swift` writes MusicXML for the tools above. Its first lines say how it is built and called.
+- Not read: triplets, hairpins, dynamics, words, chord symbols, endings, and music on more than two staves. Where more than one bar in 20 has the wrong length the file counts as not readable, and the app reads the pages as a picture instead.
 
 ## Files of Repertoire
 
@@ -61,4 +69,4 @@ The tools that make these four files are not in this repository. `Repertoire.pie
 
 ## The same music twice
 
-`tools/sight-reading/same.py` takes out of the extracts, the tunes and the pieces what is there twice apart from its key.
+`tools/sight-reading/same.py` takes out of the extracts, the tunes and the pieces what is there twice apart from its key. With `NEW=NAME.scores` only the new files give way, and the others stay as they are.

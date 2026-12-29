@@ -13,7 +13,7 @@
 #                                        testOrder, testPage, testPractice, testChordSymbols, testAutomaticPractice,
 #                                        testExtracts, testAutomaticExtracts, testTechnique, testAutomaticTechnique, testPracticeRound, testPieces,
 #                                        testMyScores, testBarNumbers, testPicture, testScanEditor, testCorrectPage, testCorrectPageAcross, testCorrectWhole, testCorrectWholeAcross, testEditorRows, testBarChoice, testConfirm, testReadPicture, testReadPDF, testManyPages, testReadWrong, testFailedPhoto, testPhotoLog, testShare, testRhythm, testSkills, testHarmony, testLeads,
-#                                        testReadingOptions, testTechniqueForms, testPlayingByEar, testAutomaticPlayingByEar,
+#                                        testReadingOptions, testOwnBook, testTechniqueForms, testPlayingByEar, testAutomaticPlayingByEar,
 #                                        testTheory, testTheoryPassages, testTheoryNewChord, testAutomaticTheory, testFourParts, testByHeart, testImprovisation, testAutomaticImprovisation, testEvenness, testShading,
 #                                        testTurns, testSmallerPart, testFreeReading, testMakeExercise, testTriads, testLeaps, testWall, testEndsAsked, testEndsPlayed, testFirstSteps, testCountOffSign, testPianoSounds, testMetronome, testDontKnowQuestions, testDontKnowReading, testDontKnowHarmony, testHarmonyMinor, testStaves, testDontKnow, testOwnChords, testStudies, testEmptyChoice, testBooks, testBooksRenewed, testBarsGone, testSigns, testEveryBlock, testFewBars, testFewBarsPieces, testFailedPhotoTechnique, testPeriod, testFromBook, testScores, testScoresAcross, testScoreFromWeb, testPageAtIMSLP, testDelete, testRefuse, testSettingsMenu, testSettingsSearch, testSettingsWhileWorking, testSettingsChangeWhileWorking, testSettingsFromElsewhere
 #                                        test and Home, SightReading, LeadSheets, NotesByEar, PlayingByEar, ChordNotation, Progressions, Keys, Scales, Rhythm, Improvisation, LearnAPiece, Repertoire and Upright or Across: every page behind that button
@@ -116,6 +116,8 @@ PY
                         in_files "$out/No music.pdf";;
       # The PDF of the test in the file $PICTURES.
       "STEP own PDF"*) in_files "$(awk -v t="$test" '$1 == t {sub(/^[^ ]+ /, ""); print; exit}' "${PICTURES:-/dev/null}")";;
+      # Its other ones into the app's own folder, as from the Mac.
+      "STEP own folder"*) awk -v t="$test" '$1 == t && ++k > 1 {sub(/^[^ ]+ /, ""); print}' "${PICTURES:-/dev/null}" | while IFS= read -r own; do cp "$own" "$(xcrun simctl get_app_container "$sim" "$bundle" data)/Documents/"; done;;
       # A PDF of 200 pages in Files, all as heavy to draw as a scan.
       "STEP many pages"*) python3 -I - "$out/Many pages.pdf" <<'PY'
 import sys, zlib

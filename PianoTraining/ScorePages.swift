@@ -210,7 +210,7 @@ struct ScorePages: OpenPage {
             } else if !engraved.isEmpty {
                 HStack(spacing: 16) {
                     if engraved.count == 1 { Button("Play and practise", systemImage: "music.note") { use(engraved[0]) }.buttonStyle(.tall) } else {
-                        Menu { ForEach(engraved) { one in Button("\(one.name): \(counted(one.sheet.bars.count, "bar")), \(one.sheet.key(at: 0).name)") { use(one) } } } label: { Label("Play and practise", systemImage: "music.note") }.buttonStyle(.tall)
+                        Menu { ForEach(engraved) { one in Button("\(one.name): \(one.about)") { use(one) } } } label: { Label("Play and practise", systemImage: "music.note") }.menuOrder(.fixed).buttonStyle(.tall)
                     }
                     Text("The notes are in the file: they come as they are printed" + (engraved.count == 1 ? "." : ". These pages hold \(counted(engraved.count, "piece")).")).font(.body).foregroundStyle(.secondary).frame(maxWidth: .infinity, alignment: .leading)
                 }

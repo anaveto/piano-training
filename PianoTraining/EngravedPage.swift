@@ -648,6 +648,16 @@ struct EngravedPage {
                     if !events.isEmpty { out.append(Sheet.Voice(staff: staff, events: events)) }
                 }
             }
+            // A note that two voices share has its finger once.
+            var given: Set<[Int]> = []
+            for voice in out.indices {
+                var now = 0.0
+                for event in out[voice].events.indices {
+                    let own = out[voice].events[event]
+                    for pitch in own.pitches.indices where own.pitches[pitch].finger != nil && !given.insert([out[voice].staff, Int(now), own.pitches[pitch].step]).inserted { out[voice].events[event].pitches[pitch].finger = nil }
+                    now += own.isGrace ? 0 : own.gap.map(Double.init) ?? own.length.ticks
+                }
+            }
             return out
         }
         private func gap(_ ticks: Int) -> Sheet.Event { var out = Sheet.Event(); out.gap = ticks; return out }
@@ -792,6 +802,14 @@ struct EngravedPiece: Identifiable {
     var isAlone = true
     let sheet: Sheet
     var id: String { "\(page)/\(line)" }
+    /// What tells versions of one piece apart.
+    var about: String {
+        let voices = sheet.bars.map { bar in
+            let sounds = bar.voices.flatMap { voice in zip(voice.events, Sheet.starts(voice.events, bar: EngravedPage.ticks(bar))).flatMap { event, start in event.pitches.map { (key: $0.key, from: start, to: start + Int(event.length.ticks)) } } }
+            return sounds.map { one in Set(sounds.filter { $0.from <= one.from && one.from < $0.to }.map(\.key)).count }.max() ?? 0
+        }.sorted()
+        return ["\(counted(sheet.bars.count, "bar"))", sheet.key(at: 0).name, voices.isEmpty ? "" : "\(counted(voices[voices.count / 2], "note")) at once", sheet.bars.contains { $0.voices.contains { $0.events.contains { $0.pitches.contains { $0.finger != nil } } } } ? "with fingers" : ""].filter { !$0.isEmpty }.joined(separator: ", ")
+    }
     var name: String { "Page \(page + 1)" + (isAlone ? "" : ", line \(line + 1)") }
 
     /// None where the pages are pictures, or hold more than is read of such a file: triplets, or more than two staves.

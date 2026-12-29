@@ -177,7 +177,7 @@ switch CommandLine.arguments[1] {
 case "doubts": doubts(args[2].split(separator: "-").map { Int($0)! }, showsAll: args.count > 3)
 case "pieces":
     let range = args[2].split(separator: "-").map { Int($0)! - 1 }, began = Date(), all = EngravedPiece.all(doc, Array(range[0]...range.last!))
-    for one in all { print(one.name, "\(one.sheet.bars.count) bars, \(one.sheet.bars.flatMap(\.voices).flatMap(\.events).reduce(0) { $0 + $1.pitches.count }) notes,", one.sheet.key(at: 0).name) }
+    for one in all { print(one.name, one.about + ", \(one.sheet.bars.flatMap(\.voices).flatMap(\.events).reduce(0) { $0 + $1.pitches.count }) notes") }
     print(all.count, "pieces,", String(format: "%.1f s", Date().timeIntervalSince(began)))
 case "json": json(args[2].split(separator: "-").map { Int($0)! })
 default: write()

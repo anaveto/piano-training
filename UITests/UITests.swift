@@ -3436,6 +3436,88 @@ final class UITests: XCTestCase {
         XCUIDevice.shared.orientation = .portrait
     }
 
+    /// Books of the user's own as PDF files, named in $PICTURES: "21 Christmas Hymns" is chosen in Files, "Sight-Reading & Harmony" is put into the app's folder from the Mac. Their pieces stand there by title; one is
+    /// looked at, its notes are taken as they are printed, and it opens as a piece; then a title of one's own, a piece by hand, and a book that goes with its file.
+    func testOwnBook() throws {
+        try XCTSkipUnless(app.buttons["Repertoire"].waitForExistence(timeout: 5), "this copy of the app has no list of pieces")
+        step("own PDF")
+        sleep(4)
+        app.buttons["Repertoire"].tap()
+        app.buttons["My books"].tap()
+        func row(_ text: String) -> XCUIElement { app.buttons.matching(NSPredicate(format: "label CONTAINS %@", text)).firstMatch }
+        XCTAssertTrue(app.buttons["Add a book as a PDF"].waitForExistence(timeout: 10))
+        let given = shelf()
+        app.buttons["Add a book as a PDF"].tap()
+        let file = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'Hymns' AND label CONTAINS 'pdf'")).firstMatch, here = app.cells["DOC.sidebar.item.On My iPad"]
+        if here.waitForExistence(timeout: 20) { here.tap() }
+        try XCTSkipUnless(file.waitForExistence(timeout: 20), "$PICTURES names no book")
+        file.tap()
+        if app.buttons["Open"].waitForExistence(timeout: 3) { app.buttons["Open"].tap() }
+        XCTAssertTrue(row("21 pieces · 108 pages").waitForExistence(timeout: 60))
+        XCTAssertEqual(shelf(), given + 1)
+        shot("my books")
+        row("21 pieces · 108 pages").tap()
+        XCTAssertTrue(row("1. O Come, O Come, Emmanuel").waitForExistence(timeout: 10))
+        shot("the book")
+        let search = app.searchFields.firstMatch
+        search.tap(); search.typeText("silent")
+        XCTAssertTrue(title("1 piece").waitForExistence(timeout: 5))
+        row("Silent Night").tap()
+        XCTAssertTrue(row("Play and practise").waitForExistence(timeout: 20))
+        settled(3)
+        shot("its pages")
+        row("Play and practise").tap()
+        XCTAssertTrue(row("Page 83:").waitForExistence(timeout: 5))
+        shot("the versions")
+        row("Page 83:").tap()
+        XCTAssertTrue(app.navigationBars.matching(NSPredicate(format: "identifier CONTAINS 'Silent Night'")).firstMatch.waitForExistence(timeout: 20))
+        settled(4)
+        shot("as a piece")
+        app.navigationBars.buttons.firstMatch.tap()
+        // A piece by hand, and another title.
+        XCTAssertTrue(search.waitForExistence(timeout: 10))
+        XCTAssertEqual(search.value as? String, "silent")   // the search stands as it was left
+        search.buttons.firstMatch.tap()
+        XCTAssertTrue(row("Open the book").waitForExistence(timeout: 10))
+        let name = app.textFields["Title"]
+        for _ in 0..<8 where !name.isHittable { app.swipeUp() }
+        name.tap(); name.typeText("Words before the music")
+        app.textFields["Page"].tap(); app.textFields["Page"].typeText("3")
+        app.buttons["Add"].tap()
+        for _ in 0..<8 where !row("Words before the music").isHittable { app.swipeDown() }
+        shot("a piece by hand")
+        XCTAssertTrue(title("22 pieces").exists)
+        app.navigationBars.buttons.firstMatch.tap()
+        // The other book lies in the app's folder when the page is opened again.
+        XCTAssertTrue(app.buttons["Add a book as a PDF"].waitForExistence(timeout: 10))
+        step("own folder")
+        sleep(4)
+        app.navigationBars.buttons.firstMatch.tap()
+        app.buttons["My books"].tap()
+        XCTAssertTrue(row("217 pieces · 234 pages").waitForExistence(timeout: 90))
+        shot("both books")
+        row("217 pieces · 234 pages").tap()
+        search.tap(); search.typeText("151.")
+        row("151. Ach Gott").tap()
+        XCTAssertTrue(app.buttons["Play and practise"].waitForExistence(timeout: 20))
+        settled(3)
+        shot("a chorale")
+        app.buttons["Done"].tap()
+        XCTAssertTrue(row("151. Ach Gott").waitForExistence(timeout: 10))
+        search.buttons.firstMatch.tap()
+        XCTAssertTrue(row("Open the book").waitForExistence(timeout: 10))
+        app.navigationBars.buttons["BackButton"].firstMatch.tap()
+        let last = row("217 pieces · 234 pages")
+        XCTAssertTrue(last.waitForExistence(timeout: 10))
+        last.swipeLeft()
+        app.buttons["Delete"].tap()
+        XCTAssertTrue(app.buttons["Delete"].firstMatch.waitForExistence(timeout: 5))
+        shot("the question")
+        app.buttons.matching(NSPredicate(format: "label == 'Delete'")).allElementsBoundByIndex.last!.tap()
+        XCTAssertTrue(last.waitForNonExistence(timeout: 10))
+        XCTAssertEqual(shelf(), given + 1)
+    }
+
     /// The user's books, without a keyboard: by number and by title, one that nobody knows, pieces by hand, and what follows for the other pages. The camera is not in the simulator.
     /// How many books stand in "My books".
     func shelf() -> Int {
@@ -3691,7 +3773,7 @@ final class UITests: XCTestCase {
         XCUIDevice.shared.orientation = .portrait
     }
 
-    /// Finger exercises of Brahms and Liszt among the studies: found by name, drawn, and played in free tempo.
+    /// Finger exercises of Brahms and Liszt among the studies: found by name, drawn, and played in free tempo. Then a cadence of the third shelf, practised in every key.
     func testStudies() throws {
         step("add A")
         see("Connected")
@@ -3722,6 +3804,23 @@ final class UITests: XCTestCase {
             app.navigationBars.buttons.firstMatch.tap()
             XCTAssertTrue(app.buttons["Studies"].waitForExistence(timeout: 5))
         }
+        // An exercise of the hymns and chorales comes in every key at once, without a choice of bars.
+        guard app.buttons["Hymns and chorales"].exists else { return }
+        app.buttons["Hymns and chorales"].tap()
+        shot("hymns and chorales")
+        app.searchFields.firstMatch.tap()
+        app.searchFields.firstMatch.typeText("cadence 5")
+        let cadence = app.staticTexts["Cadence 5, minor: i6 V V I"].firstMatch
+        XCTAssertTrue(cadence.waitForExistence(timeout: 10))
+        cadence.tap()
+        XCTAssertTrue(app.staticTexts["0 of 15 known · not clean yet"].waitForExistence(timeout: 10))
+        settled(1)
+        shot("cadence in every key")
+        app.buttons["Start"].tap()
+        step("pedal")
+        sleep(45)
+        shot("cadence played")
+        XCTAssertGreaterThan(accuracy(), 80)
     }
 
     /// Whether the words at a place stay there: pictures of the screen one after the other, for what is over before the page is still again.
