@@ -1,7 +1,9 @@
 """make-extracts.py SOURCES.json LEVELS.pkl CHECK DATA OUT.scores [parts]: extracts of real pieces, as one file for the app, which engraves them in any key.
 
 Needs scikit-learn and pandas (pip). SOURCES.json: a list of pieces, {path, id, title, composer, style, collection, kind,
-source, licence}, `most` where harder extracts are not wanted, `least` where easier ones are not, and `sings` for a song: only extracts with singing, whose notes go along. LEVELS.pkl: the model for the level of an extract (levels.py). CHECK: check-extracts.swift, built; DATA: Verovio's
+source, licence}, `most` where harder extracts are not wanted, `least` where easier ones are not, and `sings` for a song: only extracts with singing, whose notes go along. `original`: the MuseScore file
+that `path` was made from, for the clefs that its export leaves out (clefs.py); `keyboard`: true for a collection of keyboard music, whose pieces are never
+for two players. LEVELS.pkl: the model for the level of an extract (levels.py). CHECK: check-extracts.swift, built; DATA: Verovio's
 data. An extract goes in when it can be engraved on one line and read back note by note in all 15 keys; what is too wide in
 one of them gets three or two bars. With `parts` (music for four voices, parts.py) also on three and on four staves.
 
@@ -73,10 +75,15 @@ def difficulties(root, notes):
     return sum(1 << i for i, flag in enumerate(flags) if flag)
 
 
+def about(piece):
+    """Title and composer, by which music for two players is known; nothing for a collection of keyboard music."""
+    return None if piece.get('keyboard') or 'parts' in sys.argv else f"{piece['title']} {piece['composer']}"
+
+
 def one(job):
     """All extracts of one piece."""
     index, piece = job; out, why = [], collections.Counter()
-    try: score = extracts.Score(piece['path'], piece.get('sings', False), 'parts' in sys.argv); windows = score.windows()
+    try: score = extracts.Score(piece['path'], piece.get('sings', False), 'parts' in sys.argv, piece.get('original'), about(piece)); windows = score.windows()
     except extracts.Unfit as e: return index, out, collections.Counter({'piece left out: ' + str(e): 1})
     except Exception as e: return index, out, collections.Counter({f'piece not read: {type(e).__name__} {str(e)[:40]}': 1})
     stack = [(a, b, 4) for a, b in reversed(windows)]
@@ -133,7 +140,7 @@ if __name__ == '__main__':
     names, body, used = [], [], {}; offset = 16 + 28 * len(kept)
     for index in sorted(texts):
         block = lzma.compress('\n'.join(texts[index]).encode(), preset=6); used[index] = len(names)
-        names.append({**{k: v for k, v in pieces[index].items() if k not in ('path', 'most', 'sings')}, 'title': titles.clean(pieces[index]['title'], pieces[index]['composer']), 'offset': offset, 'length': len(block)}); body.append(block); offset += len(block)
+        names.append({**{k: v for k, v in pieces[index].items() if k not in ('path', 'most', 'sings', 'original', 'keyboard')}, 'title': titles.clean(pieces[index]['title'], pieces[index]['composer']), 'offset': offset, 'length': len(block)}); body.append(block); offset += len(block)
     end = lzma.compress(json.dumps(names, ensure_ascii=False).encode(), preset=6)
     with open(target, 'wb') as f:
         f.write(b'SRB3' + struct.pack('<III', len(kept), offset, len(end)))
