@@ -10,8 +10,12 @@ import os
 let log = Logger(OSLog.disabled)
 
 var client = MIDIClientRef()
-// The MIDI service of a simulator ends when nobody has used it for a while; who asks in that moment gets an error, and the service starts anew for the next one.
-for _ in 0..<20 where MIDIClientCreateWithBlock("fakepiano" as CFString, &client, nil) != 0 { usleep(250_000) }
+// The MIDI service of a simulator ends when nobody has used it for a while. A program that asks in that moment gets an error, and the same one each time it asks again: it starts anew.
+if MIDIClientCreateWithBlock("fakepiano" as CFString, &client, nil) != 0 {
+    usleep(250_000)
+    let tries = Int(CommandLine.arguments.dropFirst().first ?? "") ?? 0
+    if tries < 20 { execv(CommandLine.arguments[0], [strdup(CommandLine.arguments[0]), strdup("\(tries + 1)"), nil]) }
+}
 var sources: [(name: String, ref: MIDIEndpointRef)] = []
 var pedalFree = DispatchTime.now()
 var inputs: [String: MIDIEndpointRef] = [:]
