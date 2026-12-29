@@ -5880,7 +5880,7 @@ final class UITests: XCTestCase {
                     part.children.forEach(add)
                 }
                 if let page = try? app.snapshot() { add(page) }
-                return all.filter { !$0.isEmpty && Int($0) == nil && !$0.contains(" left") && !$0.contains(" minute") }
+                return all.filter { !$0.isEmpty && Int($0) == nil && !$0.hasPrefix("Count ") && !$0.contains(" left") && !$0.contains(" minute") }
             }
             let before = words()
             step("pedal")
