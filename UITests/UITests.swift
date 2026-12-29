@@ -1255,7 +1255,8 @@ final class UITests: XCTestCase {
 
     /// What stands above the extracts: what each is from, and its key.
     func captions() -> [(title: String, key: String)] {
-        let all = texts("quarter notes a minute")
+        // Not the line over the page, which says only how fast it goes.
+        let all = texts("quarter notes a minute").filter { $0.contains("\n") }
         print("CAPTIONS \(all)")
         return all.map { text in
             let lines = text.components(separatedBy: "\n")
