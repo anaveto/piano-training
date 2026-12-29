@@ -18,18 +18,21 @@ final class Soloist {
     private(set) var pressed: [Int: Bool] = [:]
     private(set) var sounding: Set<Int> = []
     private(set) var report: String?
+    private(set) var strays = 0
     private(set) var points = 0.0
     private(set) var count = 0
     var accuracy: Double? { count == 0 ? nil : points / Double(count) }
 
     @ObservationIgnored private var item: String?
+    /// What stands open was made of it.
+    @ObservationIgnored private var chosen: (progression: Progression, way: SoloWay, key: MusicKey)?
     @ObservationIgnored private var hits: [SoloExercise.Hit] = []
     @ObservationIgnored private var struck: [(time: Double, key: Int, velocity: Int, lasted: Double)] = []
     @ObservationIgnored private var tallies: [String: Tally] = [:]
     /// When the first bar began, by the host clock.
     @ObservationIgnored private var begin = 0.0
     @ObservationIgnored private var deck: [(progression: Progression, way: SoloWay, key: MusicKey)] = []
-    @ObservationIgnored private var turn = Int.random(in: 0..<1000)
+    @ObservationIgnored private var number = Int.random(in: 0..<1000)
     @ObservationIgnored private var settings = Settings()
     @ObservationIgnored private var task: Task<Void, Never>?
     @ObservationIgnored private let player: Player
@@ -54,6 +57,28 @@ final class Soloist {
         waiting ? phase = .ready : play()
     }
 
+    /// The settings were changed: the key that stands open begins again by them, unless they no longer ask for it.
+    func adopt(_ new: Settings) {
+        guard new != settings else { return }
+        let paths = new.changes(since: settings), act = paths.map { Act.of($0, in: .solo, isAutomatic: new.autoSolo && settings.autoSolo) }.max() ?? .none, wasAutomatic = settings.autoSolo
+        course.adopt(new)
+        settings = new
+        guard act != .none, let chosen, phase != .stopped else { return }
+        let runs = phase == .playing || phase == .said, own = new.solo
+        halt()
+        let stays = new.autoSolo == wasAutomatic && (new.autoSolo ? item.map(course.asks) ?? true : tempo == own.tempo && own.list.contains { $0.progression.id == chosen.progression.id && $0.way == chosen.way && $0.key == chosen.key })
+        if stays {
+            shows = own.shows && !(item.map(course.isFirm) ?? false)
+            make()
+        } else {
+            report = "“\(chosen.progression.name ?? chosen.progression.title) in \(chosen.key.name)” is gone: the new settings ask for another key or another tempo"
+            deck = []
+            choose()
+        }
+        log.notice("settings \(paths, privacy: .public): \(chosen.progression.id, privacy: .public) in \(chosen.key.name, privacy: .public) \(stays ? "begins again" : "is gone", privacy: .public)")
+        runs ? play() : (phase = .ready)
+    }
+
     /// The pedal: begins, and stops; the key then begins anew.
     func toggle() {
         guard phase != .stopped else { return }
@@ -67,6 +92,13 @@ final class Soloist {
 
     /// It is played, not counted off.
     var isAttended: Bool { phase == .playing && beat < 0 }
+
+    /// The app plays something alone that is to be answered.
+    var takesTurns: Bool { exercise.map { $0.lead > 4 || $0.way == .fours } ?? false }
+    var turn: Turn? {
+        guard phase == .playing, takesTurns, let exercise else { return nil }
+        return exercise.left(at: beat).map { .soon($0) } ?? (beat >= 0 && exercise.isUsers(beat) ? .play : .listen)
+    }
 
     func stop() {
         if phase != .stopped { log.notice("improvisation stops") }
@@ -90,6 +122,8 @@ final class Soloist {
         }
         let at = place(time)
         pressed[note] = exercise.isRight(note, at: max(0, at))
+        // Half a beat around the user's part belongs to it.
+        if takesTurns, at < -0.55 || !exercise.isUsers(max(0, at - 0.55)) && !exercise.isUsers(max(0, at + 0.55)) { strays += 1 }
         guard at > -0.55 else { return }
         hits.append(.init(key: note, beat: at))
         struck.append((time, note, velocity, 0))
@@ -105,20 +139,24 @@ final class Soloist {
 
     private func choose() {
         let own = settings.solo
-        turn += 1
-        var chosen: (progression: Progression, way: SoloWay, key: MusicKey)?
+        number += 1
         if settings.autoSolo {
             let next = course.next(not: item)
             chosen = Solo.split(next).flatMap { parts in Harmony.key(next).map { (parts.progression, parts.way, $0) } }
             (item, tempo) = (next, max(20, Int(course.tempo(harmony: Harmony.group(next)).rounded())))
-            // Once it is firm the chord symbols are enough.
-            shows = own.shows && !course.isFirm(next)
+            // Once it is firm the chord symbols are enough. They do not tell the two notes.
+            shows = own.shows && (chosen?.way == .few || !course.isFirm(next))
         } else {
             if deck.isEmpty { deck = own.list.reversed() }
             chosen = deck.popLast()
             (item, tempo, shows) = (nil, own.tempo, own.shows)
         }
-        exercise = chosen.map { SoloExercise($0.progression, $0.way, in: $0.key, bars: own.bars, turn: turn, chords: own.chords, bass: own.bass,
+        make()
+    }
+
+    private func make() {
+        let own = settings.solo
+        exercise = chosen.map { SoloExercise($0.progression, $0.way, in: $0.key, bars: own.bars, turn: number, chords: own.chords, bass: own.bass,
                                                plan: .init(listens: own.listens, matches: own.matches, frees: own.frees, along: own.along, rest: own.rest)) }
     }
 
@@ -128,7 +166,7 @@ final class Soloist {
             return stop()
         }
         halt()
-        (phase, hits, struck) = (.playing, [], [])
+        (phase, hits, struck, beat) = (.playing, [], [], -exercise.lead)
         player.startClicks(weak: Float(settings.weakBeat) / 100, between: Float(settings.betweenBeat) / 100)
         // The app's part may begin long before the first bar.
         let lead = -seconds(-exercise.lead)

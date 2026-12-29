@@ -3,7 +3,7 @@ import Foundation
 // What Rhythm's exercises are made of, and what a session goes through. How they are written: RhythmWriter.swift.
 
 /// The tempo goes from one part of itself to another, evenly in time, as a runner slows down; after it it is the exercise's own again.
-struct Bend: Hashable {
+struct Bend: Codable, Hashable {
     let start: Int, end: Int, from: Double, to: Double
     private var change: Double { (to * to - from * from) / Double(end - start) }
     /// How long the ticks from its start on last, in ticks at the tempo itself, and back.
@@ -175,12 +175,12 @@ struct Skill: Identifiable, Hashable {
     func fits(_ metre: Metre) -> Bool { bars.isEmpty ? figures.contains { figure in metre.plain.parts.contains { $0 <= figure.ticks && (figure.ticks % $0 == 0) && ($0 == 720) == Self.isThree(figure) } } : metres.contains(metre) }
 
     /// How the tempo changes over so many bars of so many ticks, and the words for it; nothing where it stays.
-    func bends(_ bars: Int, of bar: Int) -> (bends: [Bend], words: [(tick: Int, name: String, part: Double?)]) {
+    func bends(_ bars: Int, of bar: Int, by dice: inout Leap.Dice) -> (bends: [Bend], words: [(tick: Int, name: String, part: Double?)]) {
         guard group == .tempo else { return ([], []) }
-        let kind = id == "alone" ? ["slower", "faster", "atempo", "waves"].randomElement()! : id, half = bars / 2
+        let kind = id == "alone" ? ["slower", "faster", "atempo", "waves"].randomElement(using: &dice)! : id, half = bars / 2
         // Shorter than four beats, or a small change within a bar or two, is not heard.
-        let short = max(1, half / 2), long = kind == "waves" || short * bar < 1920 ? half : kind == "atempo" ? short : [half, short].randomElement()!, isLong = long * bar >= 3840
-        let slow = (isLong ? [0.5, 0.6, 0.7, 0.8] : [0.5, 0.6, 0.7]).randomElement()!, fast = (isLong ? [1.25, 1.4, 1.6, 1.8] : [1.4, 1.6, 1.8]).randomElement()!
+        let short = max(1, half / 2), long = kind == "waves" || short * bar < 1920 ? half : kind == "atempo" ? short : [half, short].randomElement(using: &dice)!, isLong = long * bar >= 3840
+        let slow = (isLong ? [0.5, 0.6, 0.7, 0.8] : [0.5, 0.6, 0.7]).randomElement(using: &dice)!, fast = (isLong ? [1.25, 1.4, 1.6, 1.8] : [1.4, 1.6, 1.8]).randomElement(using: &dice)!
         switch kind {
         case "slower", "faster":
             let first = bar * (bars - long), to = kind == "slower" ? slow : fast
@@ -192,6 +192,23 @@ struct Skill: Identifiable, Hashable {
             let turn = bar * half
             return ([.init(start: 0, end: turn, from: 1, to: fast), .init(start: turn, end: bars * bar, from: fast, to: 1)], [(0, "accel.", fast), (turn, "rit.", 1)])
         }
+    }
+
+    /// What is played, in plain words.
+    var about: String {
+        ["quarters": "notes of one beat and of two", "eighths": "two notes to a beat", "rests": "silences of a whole beat", "sixteenths": "four notes to a beat", "mixed": "one longer and two short notes in a beat", "thirtyseconds": "up to eight notes to a beat",
+         "dotted": "a note of a beat and a half, then a short one", "offbeats": "a rest on the beat, or a note on it and a rest after it", "ties": "a note held into the next beat, which is not struck again", "syncopes": "longer notes that begin between the beats",
+         "swing": "long and short in turn instead of two equal notes, as in jazz", "swingoff": "long and short in turn, with notes that begin between the beats", "dotted8": "a long and a very short note in one beat, or the other way round",
+         "syncopes16": "longer notes that begin a quarter of a beat after the beat", "rests16": "silences of a quarter of a beat",
+         "compound": "as in 6/8: beats of three eighths", "compoundrests": "as in 6/8, with silences in the beat", "siciliano": "as in 6/8: long, short, middle, the rhythm of a siciliano", "compound16": "as in 6/8, with up to six notes to a beat",
+         "duplets": "as in 6/8, with two or four equal notes in the time of three", "triplets": "three equal notes to a beat", "tripletmixed": "a beat in three parts, with a note of two parts or a silence", "bigtriplets": "three equal notes over two beats",
+         "sixes": "sextuplets: six equal notes in one beat", "fives": "quintuplets: five equal notes in one beat", "sevens": "septuplets: seven equal notes in one beat",
+         "five4": "bars of five beats: three and two, or two and three", "uneven": "as in 5/8 or 7/8: short and long beats in one bar", "changing": "each bar can have another metre",
+         "slower": "the beat gets slower towards the end", "faster": "the beat gets faster towards the end", "atempo": "the beat gets slower, then goes on as at the beginning", "waves": "the beat gets faster, then slower again",
+         "alone": "while the tempo changes, the metronome ticks only on the first beat of each bar",
+         "tresillo": "long, long, short: three notes over four beats", "charleston": "a note on the first beat, and one half a beat before the third", "habanera": "long, short and two equal notes: the bass of a tango", "cinquillo": "long, short, long, short, long, in two beats",
+         "hemiola": "two bars of three beats played as three times two", "hemiola8": "six eighths, first as two times three, then as three times two",
+         "son32": "a rhythm of Cuban music over two bars: three notes, then two", "son23": "a rhythm of Cuban music over two bars: two notes, then three", "rumba32": "as the son clave 3-2, with the third note half a beat later", "bossa": "as the son clave 3-2, with the last note half a beat later"][id]!
     }
 
     /// The second eighth of each beat comes late.
@@ -206,6 +223,7 @@ struct Ratio: Codable, Hashable {
     var right = 3, left = 2, beats = 1
 
     var name: String { "\(right) against \(left)" + (beats == 1 ? "" : " over \(beats) beats") }
+    var about: String { "\(right) equal notes of the right hand in the time of \(left) of the left" }
     var common: Int { right * left / Self.divisor(right, left) }
     /// How many different moments there are to strike.
     var moments: Int { right + left - Self.divisor(right, left) }
@@ -279,13 +297,26 @@ struct Rhythm: Codable, Equatable {
     /// or with another ratio.
     var chosen = false
     var against: Set<String> = []
-    var practice = PracticeRound.beat
+    var practice = PracticeRound.free
     var most = 120
     var step = 6
     var varied = 50
 
     /// The hands of the kind that is chosen.
     var chosenHands: Hands { kind == .against ? pair : hands }
+
+    /// One of those that are chosen by hand, in the record of the speeds by all that its bars depend on.
+    struct Work {
+        let id: String, skill: Skill?, keys: [Int]
+        /// Where it stands on the way to the tempo that is set; nothing when it is put away.
+        @MainActor func climb(_ tempo: Int, _ push: Push) -> Climb? { Speeds.shared.climb(id, keys, start: min(push.firstTempo, tempo), upTo: tempo, push) }
+    }
+    var works: [Work] {
+        let own = keys.map(\.rawValue).sorted(), way = "\(on)/\(bars)\(accompanied ? "/with" : "")" + (on == .tap ? "" : "/" + own.map(String.init).joined(separator: "."))
+        guard kind != .against else { return [Work(id: "set/\(ratio.id)/\(switches ? other.id : "")/\(pair)/\(way)", skill: nil, keys: on == .tap ? [7] : own)] }
+        let metres = metres.map(\.name).sorted().joined(separator: ".")
+        return Skill.all.filter { skills.contains($0.id) }.map { Work(id: "set/\($0.id)/\(hands)/\(metres)/\(way)", skill: $0, keys: [0]) }
+    }
 
     /// "eighths:1": 1 one hand, 2 with the beat in the other one, 3 both hands; "3v2:0". The easy ones first.
     var items: [String] {

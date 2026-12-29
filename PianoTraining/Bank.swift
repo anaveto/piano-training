@@ -359,6 +359,18 @@ extension Piece {
         return !own.isEmpty && own.allSatisfy { secret.contains($0.note) } ? own.min { abs(Double($0.x) + 180 - low) < abs(Double($1.x) + 180 - low) }?.note : nil
     }
 
+    /// Of each note the staff on which it stands and its ledger lines there, below the staff less than 0: as drawn, under the clef and the octave line that hold.
+    var drawn: [(staff: Int, ledgers: Int)?] {
+        var out = [(staff: Int, ledgers: Int)?](repeating: nil, count: notes.count)
+        for line in lines {
+            for head in line.glyphs where notes.indices.contains(head.note) && out[head.note] == nil && (0xE0A0...0xE0A4).contains(head.code) {
+                let staff = notes[head.note].place, top = line.staves[staff]
+                out[head.note] = (staff, max(0, top - head.y) / 180 - max(0, head.y - top - 4 * 180) / 180)
+            }
+        }
+        return out
+    }
+
     /// The hidden note that a ledger line is there for, if none that is seen needs it: the line stands between the staff and the note.
     func hidden(under stroke: Stroke, in line: Line, _ heads: [Glyph], _ secret: Set<Int>) -> Int? {
         guard line.isLedger(stroke) else { return nil }

@@ -1,0 +1,111 @@
+# Trial 1, written before the ranking: what ten people type who do not know the app's names, and the same mistyped.
+= Metronome volume
+metronome volume | metrnome volum
+how loud is the metronome | how luod is the metronme
+loudness of the click | loudnes of teh clik
+beep volume | beep volme
+click too quiet | click to quite
+make the metronome louder | make the metrenome loduer
+turn down the ticking | turn down the tickng
+metronome sound level | metronom sound levle
+tick volume | tik volume
+softer metronome | softer metronone
+= m7♭5
+half diminished | half dimished
+m7b5 | m7b5 chrod
+minor 7 flat 5 | minro 7 flat 5
+half-diminished seventh | half-diminshed sevnth
+min7b5 | mni7b5
+ø7 | ø
+-7b5 | -7 b5
+minor seven flat five | minor sevn flat five
+half diminished chord | half diminshed chrod
+m7 flat 5 | m7 falt 5
+= B♭ minor
+b flat minor | b falt minor
+Bb minor | Bb minro
+b-flat minor | b-flat mnior
+key of b flat minor | key of b flat mionr
+bb minor key | bb minor kye
+Bbm | bbm
+minor b flat | minr b flat
+B flat min | b flat mni
+B♭ minor | B♭ mino
+practice in b flat minor | pratice in b flat minor
+= Loudness of these ticks
+volume of the ticks in between | volume of the tikcs in between
+in-between ticks quieter | in-between ticks quiter
+subdivision volume | subdivsion volume
+extra ticks too loud | extra tikcs too loud
+loudness of ticks | loudnes of ticks
+off beat click volume | off beat clik volume
+softer ticks | sofetr ticks
+eighth note clicks loudness | eigth note clicks loudness
+how loud between beats | how laud between beats
+tick loudness | tick loundess
+= Color of wrong notes
+wrong notes red | wrong nots red
+colour of mistakes | color of mistaks
+red notes | red ntoes
+change the red | chagne the red
+error color | eror color
+wrong note colour | worng note colour
+mistakes in another color | mistkes in another color
+incorrect note color | incorect note color
+color blind red green | colr blind red green
+bad notes color | bad notes colr
+= Pause between questions
+time between questions | time betwen questions
+next question faster | next queston faster
+delay before next question | dealy before next question
+wait between questions | wiat between questions
+gap between questions | gap between qeustions
+question speed | quesiton speed
+longer pause after answer | longer puase after answer
+pause between | pasue between
+too fast to the next question | too fast to the next qusetion
+break between questions | braek between questions
+= Size of the music
+bigger notes | biger notes
+make the notes larger | make the notes lagrer
+music size | musci size
+zoom | zooom
+sheet music too small | sheet music too smal
+font size | fnot size
+enlarge the score | enlage the score
+staff size | saff size
+note size | note sixe
+zoom in on the sheet music | zoom in on the sheet musci
+= Finger numbers
+fingering | fingring
+show fingerings | show figerings
+finger numbers | finger nubmers
+which finger | wich finger
+fingers above the notes | fingres above the notes
+hide fingering | hide fingerign
+fingers | figners
+numbers for fingers | numbers for finegrs
+what finger to use | what fingr to use
+fingering on scales | fingering on scalse
+= Suggests a break after
+break | braek
+take a break | take a beak
+remind me to rest | remind me to rset
+break reminder | brake reminder
+suggest break | sugest break
+when to take a break | when to take a breka
+rest after practicing | rest after practiseing
+break after 30 minutes | break after 30 mintes
+tired | tierd
+take a pause | take a puase
+= Count before the start
+count in | cuont in
+count off | cont off
+countdown | cuontdown
+count-in bars | conut-in bars
+beats before I start | beats befor I start
+how many clicks before start | how many cliks before start
+lead in | leed in
+count before playing | cuont before playing
+pre-roll | preroll
+number of beats before it begins | numbr of beats before it begins

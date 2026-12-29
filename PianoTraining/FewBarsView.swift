@@ -358,8 +358,9 @@ private struct PieceChoice: View {
     }
 }
 
-private struct PieceBars: View {
+private struct PieceBars: OpenPage {
     let piece: Work
+    nonisolated var page: String { piece.id }
     let done: (Work, Bool) -> Void
     @State private var plate: Plate?
     @State private var isBad = false

@@ -95,7 +95,6 @@ enum BarNumbers: String, Codable, CaseIterable { case lines = "Each line", bars 
 struct Playing: Codable, Equatable {
     /// Before a new passage; and the new keys that one goes on to a day.
     var practice = PracticeRound.free
-    var newKeys = 3
     /// Exercises that Sight reading in free tempo makes a day of bars that went wrong twice.
     var made = 1
     /// Per cent of the firm passages that come in another rhythm.
@@ -496,6 +495,11 @@ struct Settings: Codable, Equatable {
             let changed = ["rhythm", "harmony"].compactMap { (old[$0] as? [String: Any])?["first"] as? Int }.first { $0 != first.push.firstTempo }
             // Never above the fastest of either.
             push.firstTempo = min(max(20, changed ?? first.push.firstTempo), rhythm.most, harmony.most)
+        }
+        // Before the rounds in free tempo a new rhythm or progression was read with the metronome, unless the user chose another way.
+        if let old = try JSONSerialization.jsonObject(with: data) as? [String: Any], (old["push"] as? [String: Any])?["freeRounds"] == nil {
+            if rhythm.practice == .beat { rhythm.practice = first.rhythm.practice }
+            if harmony.practice == .beat { harmony.practice = first.harmony.practice }
         }
         if let old = try JSONSerialization.jsonObject(with: data) as? [String: Any], old["heard"] == nil { part(hasQuiz: old["byEar"] != nil) }
         // Who had chosen all kinds of question has those that came since, too; the questions on real pieces came before this was kept.

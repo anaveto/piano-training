@@ -104,7 +104,7 @@ struct SheetEditor: View {
     @State private var fixes = ScanFixes()
     @State private var names: [KnownPiece.Name] = []
     @State private var looked = 0
-    @State private var correctsScans = Settings.load().correctsScans
+    @State private var correctsScans = Store.shared.settings.correctsScans
     /// The picture stands beside the notes, not above them: on its side, and upright.
     @AppStorage("editorBesideAcross") private var besideAcross = true
     @AppStorage("editorBesideUpright") private var besideUpright = false
@@ -510,14 +510,14 @@ struct SheetEditor: View {
             .clipped()
             .onChange(of: [goal ?? -1, page == nil ? 0 : 1]) {
                 guard let bar = goal, let page, let row = page.rows.firstIndex(where: { $0.lines.contains { page.plate.engraving.lines[$0].contains(bar) } }) else { return }
-                withAnimation(Settings.load().moving) { scroll.scrollTo(row, anchor: .center) }
+                withAnimation(Store.shared.settings.moving) { scroll.scrollTo(row, anchor: .center) }
                 goal = nil
             }
             // The line of a chosen note is seen whole, with its picture.
             .onChange(of: pick) { log.detail("editor: chosen \(pick.isEmpty ? "nothing" : "\(state)\(first.flatMap { sheet.event($0)?.name }.map { ", first \($0)" } ?? "")")") }
             .onChange(of: first?.bar) {
                 guard goal == nil, holding == nil, let bar = first?.bar, let page, let row = page.rows.firstIndex(where: { $0.lines.contains { page.plate.engraving.lines[$0].contains(bar) } }) else { return }
-                withAnimation(Settings.load().moving) { scroll.scrollTo(row) }
+                withAnimation(Store.shared.settings.moving) { scroll.scrollTo(row) }
             }
         }
     }
@@ -860,9 +860,7 @@ struct SheetEditor: View {
                     (correctsScans, looked) = (on, 0)
                     fixes.set(on, in: &sheet)
                     change(from: old, by: "The app's own corrections \(on ? "on" : "off")")
-                    var settings = Settings.load()
-                    settings.correctsScans = on
-                    settings.save()
+                    Store.shared.settings.correctsScans = on
                 }).font(.callout).fixedSize(horizontal: width >= 500, vertical: true)
                 AboutSwitch(text: NoteSign.fixing.text)
             }

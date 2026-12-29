@@ -5,10 +5,12 @@ One tap on the home page, and the app leads through all trainings. It finds the 
 ## What comes next
 
 - **Areas.** Each training is made of areas, about 150 in all: a kind of question, a rhythm such as 3 against 2, a way of playing progressions, a group of Scales and exercises, a passage of the player's own.
-- **The weakest first.** The weakest area comes first, for one short turn a day, then the next weakest, until all were trained. When a day is too short for all weak areas, they take turns, so that none is left out for long. Which new one begins first follows from the check-ups.
-- **Without end.** When all areas had their turn, what never runs out goes on: Sight reading, Lead sheets, Improvisation and the melodies of Playing by ear, longer and harder the better they go.
-- **What goes wrong in music**, such as octaves, a rhythm of 3 against 2 or a kind of chord, comes first in the training that helps with it.
-- **Chord symbols.** Progressions, Lead sheets and Improvisation begin when the symbols of major and minor chords can be read.
+- **A bit of everything.** Each training has one turn a day, on the area that needs it most. After it that training does not come again on that day. The weakest areas come most often, firmer ones now and then. Which new one begins first follows from the check-ups.
+- **Bars that the player added.** Exercises from a photo, a piece or written by hand, and passages marked in a piece, come after that: each of them, every day until it is learned.
+- **Without end.** All the time that is left goes to what never runs out: Sight reading, the melodies of Playing by ear, Improvisation and Lead sheets, in turn, longer and harder the better they go.
+- **Short days.** What a day did not reach comes first on the next one.
+- **What goes wrong in music**, such as octaves, a rhythm of 3 against 2 or a kind of chord, comes on the next turn of the training that helps with it.
+- **Chord symbols.** Progressions and Lead sheets begin when the symbols of major and minor chords can be read. Until then Improvisation has only two notes, the same over all chords.
 - The settings show how firm each area is, and each can be left out.
 - The day ends at four in the morning, unless it is set otherwise. Who plays on past midnight is still in the same day.
 
@@ -16,14 +18,14 @@ One tap on the home page, and the app leads through all trainings. It finds the 
 
 - A new rhythm, exercise of Scales and exercises, passage or progression comes as a practice round first. It is only read, and nothing of it is graded.
 - At first the practice round has the metronome in Rhythm and Progressions. In Scales and exercises and Learn a piece it is in free tempo, where the music waits for each note.
-- The graded rounds begin at 60 beats a minute. Only a second one with a mistake makes it slower.
-- The practice round, the first tempo and the number of tries can be changed, and the practice round can be left out.
+- The graded rounds begin at 60 beats a minute. After a mistake come four rounds in free tempo, then 40; after another one four more, then 20. If that fails too, it rests until the next day after four last rounds in free tempo.
+- The first tempo and the number of rounds in free tempo can be changed. The practice round can be with the metronome, or left out.
 
 ## What has to be perfect
 
 An exercise of Scales and exercises, a rhythm and a passage have to be perfect.
 
-- It is worked at one tempo through its keys, faster until the first mistakes. Then only the keys that failed come, from slower up to just before that tempo. Then it rests until the next day.
+- One key is worked at a time, faster until its first mistake. After four rounds in free tempo it comes twice at the tempo that was clean before, and rests until the next day. Then the next key has its turn. After ten minutes no further key begins, and the next mistake is the last.
 - It comes a little every day until it was perfect at its full tempo on three days. Leaps take turns, and wider ones come in before that.
 - If it brings no gain for some days, only the notes or bars where it goes wrong come, until they are faster than the whole was.
 

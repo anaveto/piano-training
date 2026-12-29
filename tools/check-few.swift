@@ -35,6 +35,9 @@ func draw(_ found: PictureBars, on image: CGImage, to path: String) {
     CGImageDestinationFinalize(out)
 }
 
+/// What a round of the ladder comes to: in free tempo it was played to its end.
+func turn(_ climb: Climb, _ isClean: Bool) -> Climb.Turn { if case .free = climb.round { .free } else { isClean ? .clean : .mistake } }
+
 @MainActor func exercises(_ folder: URL) throws {
     UserDefaults.standard.register(defaults: ["checkUp": false])
     var sheet = Sheet()
@@ -102,7 +105,7 @@ func draw(_ found: PictureBars, on image: CGImage, to path: String) {
         for _ in 0..<12 {
             if case .climb(let exercise, var climb)? = course.nextTurn(settings.push) {
                 out.insert(exercise.group)
-                while !climb.isOver { _ = climb.count(.mistake, settings.push) }
+                while !climb.isOver { _ = climb.count(turn(climb, false), settings.push) }
                 _ = Speeds.shared.keep(climb, of: exercise.id, clean: nil)
                 course.climbed(exercise, climb)
             }
@@ -135,7 +138,7 @@ func draw(_ found: PictureBars, on image: CGImage, to path: String) {
     practice.rest()
     check(statistics.today(.technique, now: now) > 50 && statistics.today(.passages, now: now) == 0, "its minutes: Technique \(Int(statistics.today(.technique, now: now))) s, Pieces \(Int(statistics.today(.passages, now: now))) s")
     practice.leaveOut()
-    check(practice.without == [.technique], "not today: \(practice.without.map(\.rawValue))")
+    check(practice.without.isEmpty && course.isTrained(id), "not today: these bars, not all of Technique \(practice.without.map(\.rawValue))")
     practice.end()
     UserDefaults.standard.removeObject(forKey: "notToday")
 

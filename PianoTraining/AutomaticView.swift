@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// Automatic practice. The session is made when the page opens, with the settings of that moment.
-struct AutomaticView: View {
+struct AutomaticView: OpenPage {
     @Environment(Statistics.self) private var statistics
     let player: Player
     let courses: Courses
@@ -16,13 +16,13 @@ struct AutomaticView: View {
             .onAppear {
                 UIApplication.shared.isIdleTimerDisabled = true
                 guard practice == nil else { return }
-                let settings = Settings.load()
+                let settings = Store.shared.settings
                 practice = Practice(courses.all(settings), statistics, settings)
                 practice?.start()
             }
             .onDisappear {
                 UIApplication.shared.isIdleTimerDisabled = false
-                practice?.leave(.load())
+                practice?.leave(Store.shared.settings)
             }
     }
 }
@@ -31,6 +31,7 @@ struct AutomaticView: View {
 private struct SessionView: View {
     @Environment(Statistics.self) private var statistics
     @Environment(\.dismiss) private var dismiss
+    @State private var isSet = false
     let practice: Practice
     let player: Player
     let courses: Courses
@@ -44,9 +45,9 @@ private struct SessionView: View {
                         switch block.subject {
                         case .notes: AskingBlock(trainer: EarTrainer(player, statistics, courses.notes), practice: practice) { HeardView(trainer: $0, settings: practice.settings) }
                         case .chords: AskingBlock(trainer: ChordTrainer(player, statistics, courses.chords), practice: practice) { ChordQuestion(trainer: $0, settings: practice.settings) }
-                        case .byEar, .theory: AskingBlock(trainer: Asker(player, statistics, courses[block.subject]), practice: practice) { AskedView(trainer: $0, settings: practice.settings) }
+                        case .theory: AskingBlock(trainer: Asker(player, statistics, courses[block.subject]), practice: practice) { AskedView(trainer: $0, settings: practice.settings) }
                         case .solo: SoloBlock(practice, player, statistics, courses.solo)
-                        case .harmony, .leads, .keys, .rhythm, .technique, .passages: SightReadingView(player, statistics, courses[block.subject], practice.settings, waiting: practice.waits, practice: practice)
+                        case .byEar, .harmony, .leads, .keys, .rhythm, .technique, .passages: SightReadingView(player, statistics, courses[block.subject], practice.settings, waiting: practice.waits, practice: practice)
                         }
                     }
                 }
@@ -124,6 +125,8 @@ private struct SessionView: View {
             }
         }
         .font(.title3)
+        .toolbar { SettingsButton(shows: $isSet) }
+        .sheet(isPresented: $isSet) { SettingsMenu(page: "Automatic practice", practice: practice) }
         .safeAreaInset(edge: .bottom) {
             Button { dismiss() } label: { Text("Done").font(.title).frame(maxWidth: 400).padding(.vertical, 8) }
                 .buttonStyle(.main).padding(.bottom, 32)
@@ -136,6 +139,7 @@ private struct SessionView: View {
         @Environment(\.scenePhase) private var scenePhase
         let practice: Practice
         let block: Practice.Block
+        @State private var isSet = false
 
         private var waits: Bool { practice.settings.waitForPedal }
 
@@ -154,10 +158,12 @@ private struct SessionView: View {
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .overlay(alignment: .bottom) { if waits, midi.connected != nil { PedalSign(settings: practice.settings).padding(.bottom, 28) } }
-            .onPedal { if midi.connected != nil { practice.begin(started: true) } }
-            .onAppear { if practice.wantsBreak, !waits { midi.onKey = { _, down, _, _ in if down { practice.begin() } } } }
-            .task(id: midi.connected != nil && scenePhase == .active) {
-                guard !practice.wantsBreak, midi.connected != nil, scenePhase == .active, (try? await pause(Double(practice.settings.practiceCard))) != nil else { return }
+            .toolbar { SettingsButton(shows: $isSet) }
+            .sheet(isPresented: $isSet) { SettingsMenu(subject: block.subject, practice: practice) }
+            .onPedal { if midi.connected != nil, !isSet { practice.begin(started: true) } }
+            .onAppear { if practice.wantsBreak, !waits { midi.onKey = { _, down, _, _ in if down, !isSet { practice.begin() } } } }
+            .task(id: midi.connected != nil && scenePhase == .active && !isSet) {
+                guard !isSet, !practice.wantsBreak, midi.connected != nil, scenePhase == .active, (try? await pause(Double(practice.settings.practiceCard))) != nil else { return }
                 practice.begin()
             }
         }

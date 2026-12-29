@@ -17,6 +17,10 @@ extension ShapeStyle where Self == Color {
     static var goodText: Color { Color(hex: 0x38704A) }
     static var fairText: Color { Color(hex: 0x8F5F22) }
     static var badText: Color { Color(hex: 0xA04E45) }
+    /// Whose turn it is: the app's, soon the user's, the user's.
+    static var listen: Color { Color(hex: 0xC9BEE2) }
+    static var soon: Color { Color(hex: 0xF0D29C) }
+    static var play: Color { Color(hex: 0xA8D3AE) }
     static var on: Color { Color(hex: 0x8DBB98) }
     /// Text beside its heading or below it: the system's grey is too light on paper, 3.3 to 1.
     static var reading: Color { Color(hex: 0x605B53) }

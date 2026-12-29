@@ -397,7 +397,8 @@ final class Engraver {
         root.attributes["sung"] = nil
         let swings = Music.swings(root), isEither = Music.isEither(root)
         root.attributes["swing"] = nil
-        let octaves = (root.attributes.removeValue(forKey: "octaves") ?? "").split(separator: " ").map { Int($0)! }
+        let written = (root.attributes.removeValue(forKey: "octaves") ?? "").split(separator: " ").map { Int($0)! }
+        let octaves = written + (try OctaveLines.added(to: root, score, beside: written, sharps: music.sharps))
         let showsTempo = root.attributes.removeValue(forKey: "tempo") != nil
         // The bar goes on from the line before: it may begin with silence that nothing shows.
         let continues = root.attributes.removeValue(forKey: "continues") != nil
@@ -413,6 +414,118 @@ final class Engraver {
         let line = try drawing.read(svg, total: score.total, octaveLines: stride(from: 0, to: octaves.count, by: 4).map { Array(octaves[$0..<$0 + 4]) }, margin: Self.margin, checks: checks, continues: continues)
         return Piece(exercise: exercise, key: key, beats: beats, unit: unit, upbeat: score.bars[0].length == full ? 0 : score.bars[0].length,
                      ticks: score.total, notes: hands.count == 2 ? notes : notes.map { .init(key: $0.key, start: $0.start, end: $0.end, staff: hands[$0.staff], voice: $0.voice, touch: $0.touch, row: $0.staff, last: $0.last) }, lines: [line], signs: score.signs.sorted { $0.start < $1.start }, sung: sung, swings: swings, isEither: isEither, counted: counted)
+    }
+}
+
+/// The one rule for octave lines in music that is engraved: notes beyond the third ledger line stand an octave nearer or two, above a treble clef under a line,
+/// below a bass clef over one. A line goes over whole beats, bars where it can, and over a single note only from the fifth ledger line on.
+private enum OctaveLines {
+    /// The notes of a staff from one beat to the next, or farther where one of them sounds on; `place`: from the lowest line of the staff.
+    private struct Part { let start: Int, end: Int, isBar: Bool, isMiddle: Bool; var notes: [(note: Node, start: Int, end: Int, place: Int)] = [], ways: Set<Int> = [] }
+
+    /// How hard notes are to read at these places, by their ledger lines.
+    private static func weight(_ places: [Int]) -> Double {
+        places.map { place in
+            let lines = Double(max(0, place - 8, -place) / 2)
+            return lines > 3 ? 0.3 + 1.2 * (lines - 3) : 0.04 * lines
+        }.reduce(0, +)
+    }
+
+    /// Writes the notes nearer to the staff, and gives begin, end, staff and octaves up of each new line. `written`: the lines that the music has; those bars stay as they are.
+    static func added(to root: Node, _ score: Timed, beside written: [Int], sharps: Int) throws -> [Int] {
+        guard root.every("staves").first.flatMap({ Int($0.text) }) ?? 2 == 2, let part = root.first("part") else { return [] }
+        // The clefs with their lowest line, and the beats.
+        var clefs: [(tick: Int, staff: Int, low: Int, way: Int)] = [], beats: [(tick: Int, isBar: Bool, isMiddle: Bool)] = [], beat = 480
+        let measures = part.all("measure")
+        for (bar, measure) in zip(score.bars, measures) {
+            var now = bar.start
+            for e in measure.children {
+                switch e.name {
+                case "note": if e.first("chord") == nil { now += e.number("duration") ?? 0 }
+                case "backup": now -= e.number("duration") ?? 0
+                case "forward": now += e.number("duration") ?? 0
+                case "attributes":
+                    if let time = e.first("time"), let count = time.number("beats"), let unit = time.number("beat-type") { beat = (unit > 4 && count > 3 && count % 3 == 0 ? 3 : 1) * 1920 / unit }
+                    for clef in e.all("clef") {
+                        let sign = clef.text("sign") ?? "G", low = (["G": 32, "F": 24, "C": 28][sign] ?? 32) - 2 * ((clef.number("line") ?? 2) - 1) + 7 * (clef.number("clef-octave-change") ?? 0)
+                        clefs.append((now, (clef.attributes["number"] == "2") ? 1 : 0, low, sign == "G" ? 1 : sign == "F" ? -1 : 0))
+                    }
+                default: break
+                }
+            }
+            beats += stride(from: bar.start, to: max(bar.start + 1, bar.start + bar.length), by: max(1, beat)).map { ($0, $0 == bar.start, 2 * ($0 - bar.start) == bar.length) }
+        }
+        var out: [Int] = []
+        for staff in 0...1 {
+            let own = clefs.filter { $0.staff == staff }.sorted { $0.tick < $1.tick }
+            let notes = score.order.filter { $0.note.first("pitch") != nil && ($0.note.number("staff") ?? 1) == staff + 1 }
+            guard !own.isEmpty, !notes.isEmpty else { continue }
+            let open = beats.filter { beat in !notes.contains { $0.start < beat.tick && $0.start + $0.length > beat.tick || $0.start == beat.tick && Timed.tie($0.note, "stop") } }
+            var parts = open.enumerated().map { Part(start: $1.tick, end: $0 + 1 < open.count ? open[$0 + 1].tick : max(score.total, $1.tick) + 1, isBar: $1.isBar, isMiddle: $1.isMiddle) }
+            for (start, length, note) in notes {
+                guard let index = parts.lastIndex(where: { $0.start <= start }), let clef = own.last(where: { $0.tick <= start }) ?? own.first,
+                      let letter = note.text("pitch/step").flatMap({ Music.letters.firstIndex(of: $0) }), let octave = note.number("pitch/octave") else { continue }
+                parts[index].notes.append((note, start, start + length, letter + 7 * octave - clef.low))
+                parts[index].ways.insert(clef.way)
+            }
+            // The easiest way through all parts: the weight of their notes, and that of each begin and end of a line.
+            var best: [Int: (weight: Double, ups: [Int])] = [0: (0, [])]
+            for part in parts {
+                let isWritten = stride(from: 0, to: written.count, by: 4).contains { written[$0 + 2] == staff && written[$0] < part.end && written[$0 + 1] > part.start }
+                let change = part.isBar ? 1 : part.isMiddle ? 1.1 : 1.3, places = part.notes.map(\.place)
+                var next: [Int: (weight: Double, ups: [Int])] = [:]
+                for up in -2...2 {
+                    if up != 0 {
+                        guard !isWritten, part.ways.isSubset(of: [up.signum()]) else { continue }
+                        // The others stay on the staff or next to it.
+                        if let low = places.min(), let high = places.max(), up > 0 ? low - 7 * up < -3 : high - 7 * up > 11 { continue }
+                    }
+                    let here = weight(places.map { $0 - 7 * up }) + (up == 0 ? 0 : places.isEmpty ? 0.5 : abs(up) == 2 ? 0.6 : 0)
+                    for (last, way) in best {
+                        let all = way.weight + here + (last == up ? 0 : (last == 0 ? 0 : change) + (up == 0 ? 0 : change))
+                        if all < next[up]?.weight ?? .infinity { next[up] = (all, way.ups + [up]) }
+                    }
+                }
+                best = next
+            }
+            guard var ups = best.min(by: { ($0.value.weight + ($0.key == 0 ? 0 : 1), abs($0.key)) < ($1.value.weight + ($1.key == 0 ? 0 : 1), abs($1.key)) })?.value.ups else { continue }
+            // Many notes with few ledger lines are no reason for a line.
+            var last = 0, from = 0
+            while from < ups.count {
+                let to = ups[from...].firstIndex { $0 != ups[from] } ?? ups.count
+                if ups[from] != 0, !parts[from..<to].contains(where: { $0.notes.contains { $0.place > 15 || $0.place < -7 } }) { for index in from..<to { ups[index] = 0 } }
+                from = to
+            }
+            for (part, up) in zip(parts, ups) {
+                defer { last = up }
+                if up == 0 || part.notes.isEmpty { continue }
+                let begin = part.notes.map(\.start).min()!, end = max(begin + 1, part.notes.map(\.end).max()!)
+                if last == up, out.count >= 4, out[out.count - 2] == staff { out[out.count - 3] = end } else { out += [begin, end, staff, up] }
+                for (note, _, _, _) in part.notes { note.first("pitch")!.children.first { $0.name == "octave" }!.text = "\(note.number("pitch/octave")! - up)" }
+            }
+        }
+        if out.isEmpty { return [] }
+        // One between the staves has its room from a hairpin that is not drawn.
+        for index in stride(from: 0, to: out.count, by: 4) where out[index + 3].signum() == (out[index + 2] == 0 ? -1 : 1) {
+            for (type, tick) in [("crescendo", out[index]), ("stop", out[index + 1])] {
+                guard let bar = score.bars.lastIndex(where: { type == "stop" ? $0.start < tick : $0.start <= tick }) else { continue }
+                var now = 0
+                for e in measures[bar].children { if e.name == "note" ? e.first("chord") == nil : e.name == "forward" { now += e.number("duration") ?? 0 } else if e.name == "backup" { now -= e.number("duration") ?? 0 } }
+                let there = tick - score.bars[bar].start, staff = out[index + 2]
+                func go(_ way: Int) { if way != 0 { measures[bar].children.append(Node(way < 0 ? "backup" : "forward", [:], [Node("duration", text: "\(abs(way))")])) } }
+                go(there - now)
+                measures[bar].children.append(Node("direction", ["placement": staff == 0 ? "below" : "above"], [Node("direction-type", [:], [Node("wedge", ["type": type, "number": "\(12 + staff)", "id": "octave-\((written.count + index) / 4)"])]), Node("staff", text: "\(staff + 1)")]))
+                go(now - there)
+            }
+        }
+        // On other places other signs, and stems that go the other way.
+        for note in root.every("note") {
+            if note.first("accidental")?.attributes["cautionary"] == "yes" { note.attributes["sign"] = "yes" }
+            note.children.removeAll { $0.name == "accidental" }
+        }
+        Music.freeStems(root)
+        try Music.writeSigns(part, sharps)
+        return out
     }
 }
 
