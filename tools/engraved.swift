@@ -4,6 +4,7 @@
 //   engraved doubts PDF FROM-TO [all]      bars that do not fill their metre and signs that found no place; all: every bar
 //   engraved json PDF FROM-TO OUT.json     systems, bars, notes and words
 //   engraved pieces PDF FROM-TO            what the app offers of these pages: each piece with its bars, notes and key
+//   engraved same PDF FILE.musicxml [all]  against the file it was made from: bars and notes that are right; all: every bar that is not
 //   engraved write PDF JOBS.json FOLDER    {"name", "title", "composer", "parts": [[page, system, first bar, last bar]], "minor", "sharps", "tempo", "parted", "joined"}
 //                                          each as MusicXML, read back and compared; parted: two voices on each staff; joined: a bar
 //                                          that the end of a line splits is one bar
@@ -173,7 +174,31 @@ func write() {
     print("\(files) files, \(bars) bars; read back apart: \(apart)")
 }
 
+/// What sounds in each bar: staff, beginning, key, length and tie; grace notes by themselves.
+func sounds(_ sheet: Sheet) -> [Set<String>] {
+    sheet.bars.map { bar in
+        Set(bar.voices.flatMap { voice -> [String] in
+            var tick = 0.0
+            return voice.events.flatMap { event -> [String] in
+                defer { tick += event.isGrace ? 0 : event.gap.map(Double.init) ?? event.length.ticks }
+                return event.pitches.map { "\($0.isAcross ? 1 - voice.staff : voice.staff) \(Int(tick.rounded())) \($0.key) \(event.isGrace ? "grace" : "\(Int(event.length.ticks.rounded()))")\($0.isTied ? "~" : "")" }
+            }
+        })
+    }
+}
+
+/// The whole file against the MusicXML that it was made from: what the app offers, and how much of it is right.
+func same() {
+    let source = sounds(try! Sheet(file: Data(contentsOf: URL(fileURLWithPath: args[2])))), pages = (1...doc.numberOfPages).map { EngravedPage(doc.page(at: $0)!) }
+    let read = sounds(EngravedPage.sheet(pages.flatMap(\.systems))), offered = EngravedPiece.all(doc, Array(0..<doc.numberOfPages))
+    let name = URL(fileURLWithPath: args[1]).lastPathComponent, all = source.map(\.count).reduce(0, +), hits = zip(source, read).map { $0.intersection($1).count }.reduce(0, +)
+    print("\(name)  offered \(offered.count)  bars \(read.count) of \(source.count), right \(zip(source, read).count { $0 == $1 })  notes \(read.map(\.count).reduce(0, +)) of \(all), right \(hits)")
+    guard args.count > 3 else { return }
+    for (number, (a, b)) in zip(source, read).enumerated() where a != b { print("  bar \(number + 1)  only printed: \(a.subtracting(b).sorted())  only read: \(b.subtracting(a).sorted())") }
+}
+
 switch CommandLine.arguments[1] {
+case "same": same()
 case "doubts": doubts(args[2].split(separator: "-").map { Int($0)! }, showsAll: args.count > 3)
 case "pieces":
     let range = args[2].split(separator: "-").map { Int($0)! - 1 }, began = Date(), all = EngravedPiece.all(doc, Array(range[0]...range.last!))

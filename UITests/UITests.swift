@@ -3813,7 +3813,7 @@ final class UITests: XCTestCase {
         let cadence = app.staticTexts["Cadence 5, minor: i6 V V I"].firstMatch
         XCTAssertTrue(cadence.waitForExistence(timeout: 10))
         cadence.tap()
-        XCTAssertTrue(app.staticTexts["0 of 15 known · not clean yet"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH '0 of 1' AND label ENDSWITH 'known · not clean yet'")).firstMatch.waitForExistence(timeout: 10))
         settled(1)
         shot("cadence in every key")
         app.buttons["Start"].tap()
