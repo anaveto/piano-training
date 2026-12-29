@@ -302,7 +302,9 @@ else
         [[ -e "$shared/$held.busy" ]] && xcrun simctl shutdown "$sim" 2>/dev/null
         : > "$shared/$held.busy"
         run "$test" "$sim"
-        rm -f "$shared/$held.busy"; zsystem flock -u $lock
+        rm -f "$shared/$held.busy"
+        (( held <= $(size) )) || xcrun simctl shutdown "$sim"   # the number was made smaller meanwhile
+        zsystem flock -u $lock
       done } &
   done
   wait
