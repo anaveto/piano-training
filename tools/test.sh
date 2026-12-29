@@ -62,6 +62,8 @@ run() {
       xcrun simctl list devices | grep -F "$sim" | grep -F Booted > /dev/null && break; sleep 10   # a loaded Mac refuses it at times
     done
   fi
+  # Behind the user's programs, which have 0, and before the compilers, which have 10 and more: what a simulator starts takes this over from its first process.
+  renice 8 -p $(pgrep -f "launchd_sim .*/$sim/") > /dev/null
   xcrun simctl bootstatus "$sim" >/dev/null
   [[ -z "${starts:-}" ]] || { zsystem flock -u $starts; starts=; }
   xcrun simctl ui "$sim" appearance dark   # as the user's iPad; the app stays light
