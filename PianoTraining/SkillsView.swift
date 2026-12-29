@@ -26,7 +26,7 @@ struct WeakestView: View {
 }
 
 /// The map: each ability with how well it goes, how sure that is, and when it was played last; what changed this week; the check-ups.
-struct SkillsPage: View {
+struct SkillsPage: OpenPage {
     @Environment(Statistics.self) private var statistics
     let courses: Courses
     /// Trainings of which all is shown.

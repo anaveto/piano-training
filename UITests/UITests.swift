@@ -119,7 +119,12 @@ final class UITests: XCTestCase {
     /// Which pedal starts and pauses: before the start and in every pause.
     var sign: String { "Press the middle pedal to start. Press it again to pause." }
 
-    func step(_ name: String) { print("STEP \(name)"); fflush(stdout) }
+    func step(_ name: String) {
+        if name == "picture" || name == "no music" { pictured = Date.now }
+        print("STEP \(name)"); fflush(stdout)
+    }
+    /// When this test put its picture into the photo library, where those of the tests before stand, too.
+    var pictured = Date.now
 
     /// A step that writes what the app has saved while it is closed: goes on when tools/test.sh has done it.
     func outside(_ name: String, line: UInt = #line) {
@@ -3021,10 +3026,7 @@ final class UITests: XCTestCase {
         shot("no notes")
         XCTAssertFalse(app.buttons["Work on it"].exists)
         choose.tap()
-        let photo = newest
-        XCTAssertTrue(photo.waitForExistence(timeout: 40))
-        sleep(2)
-        photo.tap()
+        ownPhoto().tap()
         sleep(1)
         app.buttons["Add"].firstMatch.tap()
         XCTAssertTrue(app.buttons["Read the notes"].waitForExistence(timeout: 30))
@@ -3841,18 +3843,27 @@ final class UITests: XCTestCase {
     /// The picture that stands first in the photo library. Its name does not begin with "Photo, " in every version of iPadOS.
     var newest: XCUIElement { app.images.matching(identifier: "PXGGridLayout-Info").firstMatch }
 
+    /// The newest picture once it is that of this test, by its minute: before it has arrived, that of a test before stands first.
+    func ownPhoto(line: UInt = #line) -> XCUIElement {
+        let photo = newest
+        XCTAssertTrue(photo.waitForExistence(timeout: 120), "the photo library", line: line)
+        func isOwn() -> Bool {
+            stride(from: pictured, through: Date.now + 60, by: 60).contains {
+                let at = Calendar.current.dateComponents([.hour, .minute], from: $0), hour = at.hour!, minute = String(format: "%02d", at.minute!)
+                return photo.label.contains("\(hour):\(minute)") || photo.label.contains("\((hour + 11) % 12 + 1):\(minute)")
+            }
+        }
+        for _ in 0..<60 where !isOwn() { sleep(1) }
+        print("PICTURE \(photo.label)")
+        XCTAssertTrue(isOwn(), "\(photo.label) is not the picture of this test", line: line)
+        sleep(2)
+        return photo
+    }
+
     /// The newest picture of the photo library, from the button that stands on the page; so many taps.
     @discardableResult func photo(_ button: String = "Photo or screenshot", line: UInt = #line) -> Int {
         app.buttons[button].tap()
-        let photo = newest
-        XCTAssertTrue(photo.waitForExistence(timeout: 120), "the photo library", line: line)
-        // Just after its start the simulator shows other pictures before the one of today.
-        let today = Date.now.formatted(.dateTime.month(.wide).day())
-        for _ in 0..<60 where !photo.label.contains(today) { sleep(1) }
-        sleep(2)
-        print("PICTURE \(photo.label)")
-        XCTAssertTrue(photo.label.contains(today), "\(photo.label) is not of today, \(today)", line: line)
-        photo.tap()
+        ownPhoto(line: line).tap()
         return 2
     }
 
@@ -4095,13 +4106,7 @@ final class UITests: XCTestCase {
         try XCTSkipUnless(app.buttons["Photo or screenshot"].waitForExistence(timeout: 5), "this copy of the app has no reader")
         app.buttons["Photo or screenshot"].tap()
         XCTAssertTrue(app.buttons["Cancel"].waitForExistence(timeout: 20))
-        // The newest one stands first. That of this test is of this minute.
-        let photo = newest
-        XCTAssertTrue(photo.waitForExistence(timeout: 30))
-        for _ in 0..<60 where !(0...2).contains(where: { photo.label.contains((Date.now - 60 * Double($0)).formatted(date: .omitted, time: .shortened)) }) { sleep(1) }
-        print("PICTURE \(photo.label)")
-        sleep(2)
-        photo.tap()
+        ownPhoto().tap()
         whole()
         XCTAssertTrue(app.buttons["Confirm"].waitForExistence(timeout: 240))
         XCTAssertTrue(line(1).waitForExistence(timeout: 30))
@@ -4667,10 +4672,7 @@ final class UITests: XCTestCase {
         app.buttons["Learn a piece"].tap()
         try XCTSkipUnless(app.buttons["Photo or screenshot"].waitForExistence(timeout: 5), "this copy of the app has no reader")
         app.buttons["Photo or screenshot"].tap()
-        let photo = newest
-        XCTAssertTrue(photo.waitForExistence(timeout: 30))
-        sleep(2)
-        photo.tap()
+        ownPhoto().tap()
         whole()
         graded()
     }
@@ -4684,10 +4686,7 @@ final class UITests: XCTestCase {
         app.buttons["Learn a piece"].tap()
         try XCTSkipUnless(app.buttons["Photo or screenshot"].waitForExistence(timeout: 5), "this copy of the app has no reader")
         app.buttons["Photo or screenshot"].tap()
-        let photo = newest
-        XCTAssertTrue(photo.waitForExistence(timeout: 30))
-        sleep(2)
-        photo.tap()
+        ownPhoto().tap()
         whole()
         let said = app.alerts["The picture was not read"]
         XCTAssertTrue(said.waitForExistence(timeout: 400))
@@ -4744,10 +4743,7 @@ final class UITests: XCTestCase {
         app.buttons["Learn a piece"].tap()
         try XCTSkipUnless(app.buttons["Photo or screenshot"].waitForExistence(timeout: 5), "this copy of the app has no reader")
         app.buttons["Photo or screenshot"].tap()
-        let photo = newest
-        XCTAssertTrue(photo.waitForExistence(timeout: 30))
-        sleep(2)
-        photo.tap()
+        ownPhoto().tap()
         whole()
         let blurred = app.staticTexts["Page 1 is blurred"], read = app.buttons["Confirm"]
         for _ in 0..<200 where !blurred.exists && !read.exists { sleep(2) }
@@ -4874,10 +4870,7 @@ final class UITests: XCTestCase {
         app.buttons["Learn a piece"].tap()
         try XCTSkipUnless(app.buttons["Photo or screenshot"].waitForExistence(timeout: 5), "this copy of the app has no reader")
         app.buttons["Photo or screenshot"].tap()
-        let photo = newest
-        XCTAssertTrue(photo.waitForExistence(timeout: 30))
-        sleep(2)
-        photo.tap()
+        ownPhoto().tap()
         whole()
         XCTAssertTrue(app.buttons["Confirm"].waitForExistence(timeout: 400))
         XCTAssertTrue(line(1).waitForExistence(timeout: 30))

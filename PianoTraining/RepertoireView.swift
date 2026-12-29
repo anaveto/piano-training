@@ -314,7 +314,7 @@ extension OwnPiece {
 }
 
 /// One piece: its levels, what it trains, how far the user is with it, and its scores.
-struct RepertoirePiece: View {
+struct RepertoirePiece: OpenPage {
     let player: Player
     let statistics: Statistics
     let course: Course
@@ -323,6 +323,7 @@ struct RepertoirePiece: View {
     var isSight = false
     /// Its name, where it is in no list.
     var named: (title: String, composer: String)?
+    nonisolated var page: String { "\(id) \(isSight)" }
     @State private var mine = Repertoire.shared
     @State private var opened: String?
     @State private var desk = ScoreDesk()
