@@ -47,7 +47,7 @@ struct SoloView: View {
 }
 
 /// One key after the other.
-struct SoloPage: View {
+struct SoloPage: OpenPage {
     @State private var trainer: Soloist
     private let settings: Settings
     private let waiting: Bool
@@ -56,6 +56,8 @@ struct SoloPage: View {
         _trainer = State(initialValue: Soloist(player, statistics, course))
         (self.settings, self.waiting) = (settings, waiting)
     }
+
+    nonisolated static func == (one: Self, other: Self) -> Bool { one.waiting == other.waiting && one.settings == other.settings }
 
     var body: some View {
         SoloStage(trainer: trainer, settings: settings)
