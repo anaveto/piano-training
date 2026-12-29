@@ -417,7 +417,7 @@ final class UITests: XCTestCase {
         XCTAssertTrue(sheet.waitForExistence(timeout: 10))
         plus(2)
         see(beginning: "2 notes")
-        XCTAssertTrue(sheet.waitForExistence(timeout: 10))
+        XCTAssertTrue(line(1).waitForExistence(timeout: 10))
         sleep(4)
     }
 
