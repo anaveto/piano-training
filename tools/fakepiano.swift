@@ -10,7 +10,8 @@ import os
 let log = Logger(OSLog.disabled)
 
 var client = MIDIClientRef()
-MIDIClientCreateWithBlock("fakepiano" as CFString, &client, nil)
+// The MIDI service of a simulator ends when nobody has used it for a while; who asks in that moment gets an error, and the service starts anew for the next one.
+for _ in 0..<20 where MIDIClientCreateWithBlock("fakepiano" as CFString, &client, nil) != 0 { usleep(250_000) }
 var sources: [(name: String, ref: MIDIEndpointRef)] = []
 var inputs: [String: MIDIEndpointRef] = [:]
 
