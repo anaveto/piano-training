@@ -380,7 +380,7 @@ func round(of climb: Climb, _ isClean: Bool) -> Climb.Turn { if case .free = cli
     func isOwn(_ block: Practice.Block) -> Bool { Area(subject: block.subject, part: block.part ?? "").isOwn }
     func session(_ settings: Settings = settings) -> Practice { let own = Practice(courses, statistics, settings); own.now = { clock }; own.start(); return own }
     /// So long at the piano; `then` ends it.
-    func work(_ practice: Practice, _ minutes: Double, then: (Practice) -> Void = { $0.finish(share: nil) }) {
+    func work(_ practice: Practice, _ minutes: Double, then: @MainActor (Practice) -> Void = { $0.finish(share: nil) }) {
         practice.begin(started: true); statistics.begin(practice.blocks.last!.subject, now: clock); practice.practise()
         for _ in 0..<Int(minutes * 4) { clock += 15; practice.practise() }
         then(practice)
