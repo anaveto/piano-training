@@ -61,7 +61,9 @@ Sight reading takes both kinds, each by itself or both together.
 
 - A PDF that a program for notes made holds each note as a sign of its music font, not as a picture. The app and `tools/engraved.swift` read it from there: notes, rests, voices, ties, slurs, fingerings, fermatas. Nothing is guessed from a picture.
 - `tools/engraved.swift` writes MusicXML for the tools above. Its first lines say how it is built and called.
-- Not read: triplets, hairpins, dynamics, words, chord symbols, endings, and music on more than two staves. Where more than one bar in 20 has the wrong length the file counts as not readable, and the app reads the pages as a picture instead.
+- Not read: hairpins, dynamics, words, chord symbols, endings, clefs for another octave, and music on more than two staves.
+- A bar that does not come out even is marked, and the page is compared before it becomes a piece. Above one such bar in ten the app reads the pages as a picture instead.
+- Measured on 29 December 2026: two books of BachScholar without an error in length; of 38 scores engraved by MuseScore 19 are taken, 13 of them right in every bar; of 23 pieces of Mutopia (LilyPond) none.
 
 ## Files of Repertoire
 

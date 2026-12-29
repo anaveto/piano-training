@@ -31,6 +31,8 @@ struct ScorePages: OpenPage {
     /// What was read from the pages, beside them, before it is confirmed.
     @State private var draft: Draft?
     @State private var read = ""
+    /// The pages of it, where they are not all.
+    @State private var source: Taken?
 
     private var isWhole: Bool { chosen.count == document?.pageCount }
 
@@ -59,7 +61,7 @@ struct ScorePages: OpenPage {
         .alert("Not done", isPresented: Binding { problem != nil } set: { if !$0 { problem = nil } }) {} message: { Text(problem ?? "") }
         .fullScreenCover(item: $draft, onDismiss: {
             guard let work = Pieces.shared[read] else { return }
-            Originals.shared.read(work, from: taken)
+            Originals.shared.read(work, from: source ?? taken)
             done(work)
         }) { SheetEditor(player: player, draft: $0) }
         .onAppear { open() }
@@ -212,7 +214,7 @@ struct ScorePages: OpenPage {
                     if engraved.count == 1 { Button("Play and practise", systemImage: "music.note") { use(engraved[0]) }.buttonStyle(.tall) } else {
                         Menu { ForEach(engraved) { one in Button("\(one.name): \(one.about)") { use(one) } } } label: { Label("Play and practise", systemImage: "music.note") }.menuOrder(.fixed).buttonStyle(.tall)
                     }
-                    Text("The notes are in the file: they come as they are printed" + (engraved.count == 1 ? "." : ". These pages hold \(counted(engraved.count, "piece")).")).font(.body).foregroundStyle(.secondary).frame(maxWidth: .infinity, alignment: .leading)
+                    Text("The notes are in the file: they come as they are printed" + (engraved.count == 1 ? "." : ". These pages hold \(counted(engraved.count, "piece")).") + (engraved.contains { !$0.doubts.isEmpty } ? " Some bars are not certain: they are compared with the page first." : "")).font(.body).foregroundStyle(.secondary).frame(maxWidth: .infinity, alignment: .leading)
                 }
             } else {
                 HStack(spacing: 16) {
@@ -235,9 +237,26 @@ struct ScorePages: OpenPage {
         var sheet = one.sheet
         (sheet.title, sheet.composer) = (engraved.count == 1 ? taken.title : "\(taken.title), \(one.name.prefix(1).lowercased() + one.name.dropFirst())", taken.composer)
         let work = Work(id: Pieces.newID(), sheet: sheet, source: .file)
-        Pieces.shared.save(work)
-        Originals.shared.read(work, from: pages)
-        done(work)
+        guard let first = one.doubts.first else {
+            Pieces.shared.save(work)
+            Originals.shared.read(work, from: pages)
+            return done(work)
+        }
+        // What is not certain is compared with the page before it is a piece.
+        guard let own = document else { return }
+        Task {
+            var pictures: [UIImage] = []
+            for number in pages.chosen ?? [] { if let page = own.page(at: number), let picture = await Drawer.shared.picture(page, Self.size(of: page)) { pictures.append(picture) } }
+            guard !pictures.isEmpty else { return }
+            (read, source) = (work.id, pages)
+            draft = Draft(work, picture: PhotoReader.joined(pictures), bars: first..<first + 1, isNew: true)
+        }
+    }
+
+    /// As large as a page is read.
+    private static func size(of page: PDFPage) -> CGSize {
+        let box = page.bounds(for: .cropBox), scale = 2600 / max(box.width, box.height)
+        return CGSize(width: box.width * scale, height: box.height * scale)
     }
 
     /// Page after page, each as large as the reader takes it.
@@ -251,8 +270,7 @@ struct ScorePages: OpenPage {
                 return !Task.isCancelled
             } page: { place in
                 guard let page = own.page(at: numbers[place]) else { return nil }
-                let box = page.bounds(for: .cropBox), scale = 2600 / max(box.width, box.height), size = CGSize(width: box.width * scale, height: box.height * scale)
-                return await Drawer.shared.picture(page, size).map { PhotoReader.upright($0, most: 2600) }
+                return await Drawer.shared.picture(page, Self.size(of: page)).map { PhotoReader.upright($0, most: 2600) }
             }
             guard !Task.isCancelled else { return }
             progress = nil
@@ -261,7 +279,7 @@ struct ScorePages: OpenPage {
             // The name of a file counts only where the pages say none.
             if taken.piece != nil || !taken.composer.isEmpty || sheet.title.isEmpty { (sheet.title, sheet.composer) = (taken.title, taken.composer) }
             let work = Work(id: Pieces.newID(), sheet: sheet, source: .picture)
-            read = work.id
+            (read, source) = (work.id, nil)
             // Not over the print dialogue.
             while printer.isOpen { try? await Task.sleep(for: .milliseconds(300)) }
             draft = Draft(work, picture: PhotoReader.joined(found.pages), fixes: found.fixes, names: found.names, photo: found.number, isNew: true)

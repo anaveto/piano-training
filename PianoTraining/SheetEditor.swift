@@ -903,7 +903,7 @@ struct SheetEditor: View {
         guard let first, sheet.bars.indices.contains(first.bar) else { return "Tap a note or a bar." }
         let bar = sheet.bars[first.bar], excess = bar.ticks == nil ? sheet.excess(first.bar) : 0
         let loose = excess == 0 ? [] : sheet.looseTuplets(first.bar).compactMap { sheet.event($0)?.name }
-        let fault = excess == 0 ? (bar.isRepaired ? ": changed until it added up (\(bar.repair ?? "lengths")). Please compare" : "") : !loose.isEmpty ? ": \(loose.joined(separator: ", ")) part of a triplet that lacks a note" : ": \(Self.words(abs(excess))) too \(excess > 0 ? "long" : "short")"
+        let fault = excess == 0 ? (bar.isRepaired ? bar.repair?.hasPrefix("not certain") == true ? ": \(bar.repair!). Please compare" : ": changed until it added up (\(bar.repair ?? "lengths")). Please compare" : "") : !loose.isEmpty ? ": \(loose.joined(separator: ", ")) part of a triplet that lacks a note" : ": \(Self.words(abs(excess))) too \(excess > 0 ? "long" : "short")"
         if keys == .change, let range = sheet.bars(of: pick), pick.bars != nil || pick.notes.count > 1 {
             return pick.bars != nil ? sheet.name(range).capitalizedFirst + (range.count == 1 ? fault : "") : "\(pick.notes.count) notes in \(sheet.name(range))"
         }

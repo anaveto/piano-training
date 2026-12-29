@@ -25,6 +25,8 @@ struct EngravedPage {
         /// What each bar's columns are: where they stand and when they sound.
         var columns: [[(x: Double, tick: Int)]] = []
         var doubts: [(bar: Int, text: String)] = []
+        /// It has what is not read here: more than two staves, a clef for another octave, a metre in signs that are not known.
+        var isStrange = false
         /// Ties that go on at the end of the line, and those that come from the line before: staff and step.
         var goesOn: [(staff: Int, step: Int)] = [], comes: [(staff: Int, step: Int)] = []
         /// Slurs that do the same.
@@ -552,6 +554,15 @@ struct EngravedPage {
             return (keys, times)
         }
 
+        /// Whether a sign that has no meaning here stands on the staff before the first note, where the metre is.
+        private func hasUnknown() -> Bool {
+            guard let first = items.first?.x else { return false }
+            return glyphs.contains { glyph in
+                guard glyph.x < first, glyph.x > staves[0].left, !glyph.text.allSatisfy(\.isWhitespace), staves.contains(where: { (0...8).contains($0.place(glyph.y)) }) else { return false }
+                return glyph.sign == .other || glyph.sign == nil && glyph.size > 2 * gap
+            }
+        }
+
         /// What was not certain, by where it stands; told by bars at the end.
         var said: [(x: Double, text: String)] = []
         private mutating func say(_ x: Double, _ text: String) { said.append((x, text)) }
@@ -569,6 +580,8 @@ struct EngravedPage {
             let signs = signatures(edges)
             out.sharps = signs.keys.first?.sharps ?? 0
             out.time = signs.times.first { time in !(items.contains { $0.x < time.x }) }?.time
+            out.isStrange = staves.count > 2 || glyphs.contains { $0.sign == .octaveClef && isOwn($0.y) } || out.time == nil && before == nil && hasUnknown()
+                || glyphs.contains { glyph in glyph.sign == nil && glyph.text == "8" && clefs.contains { $0.x < glyph.x + gap && $0.x > glyph.x - 2.5 * gap && (9.0...15).contains(staves[$0.clef.staff].place(glyph.y)) } }
             out.isLast = edges.last.map { $0.isThick && !$0.opens && $0.to > staves[0].right - 2 * gap } ?? false
             // A repeat that opens at the beginning of the line stands behind the key.
             var opens = false
@@ -670,6 +683,16 @@ struct EngravedPage {
             }
             for (index, dots) in best?.way ?? [:] { items[index].dots = dots }
             var (columns, ends, _) = laid(notes, time, best?.across ?? 1)
+            // A triplet whose number is left out: one voice begins a note before its last one ends.
+            var last: [Int: Int] = [:]
+            for column in columns {
+                for index in column.items {
+                    guard let isUp = items[index].isUp else { continue }
+                    let voice = 2 * items[index].staff + (isUp ? 0 : 1)
+                    if last[voice] ?? 0 > items[index].start { say(items[index].x, "two notes of one voice at once") }
+                    last[voice] = max(last[voice] ?? 0, items[index].start + items[index].ticks)
+                }
+            }
             let end = ends.max() ?? time.ticks
             if ends.count > 1 { say(columns.last?.x ?? 0, "the voices end at different times: \(ends.sorted().map { Double($0) / 480 })") }
             if !columns.isEmpty { columns[columns.count - 1].end = end } else { columns = [Column(x: 0, tick: 0, end: time.ticks, items: [])] }
@@ -908,6 +931,8 @@ struct EngravedPiece: Identifiable {
     let page: Int, line: Int
     var isAlone = true
     let sheet: Sheet
+    /// The bars that did not come out even, or in which something found no place. They are marked in the sheet.
+    var doubts: [Int] = []
     var id: String { "\(page)/\(line)" }
     /// What tells versions of one piece apart.
     var about: String {
@@ -933,32 +958,47 @@ struct EngravedPiece: Identifiable {
                 seen = page
             }
         }
-        var bars = 0, wrong = 0
-        for piece in found {
-            var time = Sheet.Time(), open = 0
-            let all = piece.systems.flatMap { system in system.bars.enumerated().map { (bar: $0.element, time: $0.offset == 0 ? $0.element.time ?? system.time : $0.element.time) } }
-            // Exercises may have no metre at all: their bars are as long as they are.
-            guard all.contains(where: { $0.time != nil }) else { bars += all.count; continue }
-            for (place, one) in all.enumerated() {
-                time = one.time ?? time
-                let ticks = EngravedPage.ticks(one.bar)
-                bars += 1
-                // An upbeat, the last bar, and a bar in two parts are shorter.
-                let isWhole = ticks == time.ticks, ends = !isWhole && ticks < time.ticks && (place == 0 || place == all.count - 1 || open > 0 && open + ticks == time.ticks)
-                if open > 0, !ends { wrong += 1 }
-                open = 0
-                if !isWhole, !ends { if ticks < time.ticks { open = ticks } else { wrong += 1 } }
-            }
-            wrong += open > 0 ? 1 : 0
-        }
+        let doubts = found.map { doubtful($0.systems) }, bars = found.flatMap(\.systems).map(\.bars.count).reduce(0, +), wrong = doubts.map(\.count).reduce(0, +)
         guard bars > 0 else { return [] }
-        log.notice("notes in the file: pages \(pages.count), pieces \(found.count), bars \(bars), of the wrong length \(wrong)")
-        guard wrong * 20 <= bars else { return [] }
-        return found.map { piece in
+        log.notice("notes in the file: pages \(pages.count), pieces \(found.count), bars \(bars), doubtful \(wrong)\(found.contains { $0.systems.contains(where: \.isStrange) } ? ", with signs that are not read" : "")")
+        // Lines of one staff between those of two are a voice with its piano.
+        guard wrong * 10 <= bars, !found.contains(where: { $0.systems.contains(where: \.isStrange) || Set($0.systems.map(\.staves.count)).count > 1 }) else { return [] }
+        return zip(found, doubts).map { piece, doubts in
             var sheet = EngravedPage.sheet(piece.systems)
+            for (bar, words) in doubts {
+                (sheet.bars[bar].isRepaired, sheet.bars[bar].repair) = (true, "not certain, \(words)")
+                // Shown as too long or too short.
+                if words == wrongLength { sheet.bars[bar].ticks = nil }
+            }
             // The last note of the bass tells minor from major.
             if let end = sheet.bars.last?.voices.flatMap({ $0.events.last?.pitches ?? [] }).map(\.key).min() { sheet.isMinor = end % 12 == ((7 * sheet.sharps(at: sheet.bars.count - 1) + 9) % 12 + 12) % 12 }
-            return EngravedPiece(page: piece.page, line: piece.line, isAlone: found.count { $0.page == piece.page } == 1, sheet: sheet)
+            return EngravedPiece(page: piece.page, line: piece.line, isAlone: found.count { $0.page == piece.page } == 1, sheet: sheet, doubts: doubts.keys.sorted())
         }
     }
+
+    private static let wrongLength = "its notes do not fill the bar"
+    /// Bars with a wrong length, or with something that found no place, and what it is.
+    private static func doubtful(_ systems: [EngravedPage.System]) -> [Int: String] {
+        var out: [Int: String] = [:], time: Sheet.Time?, open: Int?, place = 0
+        let count = systems.map(\.bars.count).reduce(0, +)
+        for system in systems {
+            // A finger or a slur without its note changes no note.
+            for doubt in system.doubts where !["a curve without its notes", "more fingers than notes"].contains(doubt.text) { out[place + doubt.bar] = doubt.text }
+            for (index, bar) in system.bars.enumerated() {
+                time = bar.time ?? (index == 0 ? system.time : nil) ?? time
+                defer { place += 1 }
+                // Exercises may have no metre at all: their bars are as long as they are.
+                guard let whole = time?.ticks else { continue }
+                let ticks = EngravedPage.ticks(bar), begun = open.map { EngravedPage.ticks(bars(systems, $0)) } ?? 0
+                // An upbeat, the last bar, and a bar in two parts are shorter.
+                let ends = ticks < whole && (place == 0 || place == count - 1 || open != nil && begun + ticks == whole)
+                if let open, !(ends && begun + ticks == whole) { out[open] = wrongLength }
+                open = nil
+                if ticks != whole, !ends { if ticks < whole { open = place } else { out[place] = wrongLength } }
+            }
+        }
+        if let open { out[open] = wrongLength }
+        return out
+    }
+    private static func bars(_ systems: [EngravedPage.System], _ place: Int) -> Sheet.Bar { systems.flatMap(\.bars)[place] }
 }

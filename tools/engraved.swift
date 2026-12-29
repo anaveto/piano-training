@@ -18,7 +18,7 @@ let doc = CGPDFDocument(URL(fileURLWithPath: args[1]) as CFURL)!
 func doubts(_ pages: [Int], showsAll: Bool) {
     var time = Sheet.Time()
     var bad = 0, bars = 0, notes = 0
-    for n in pages[0]...pages.last! {
+    for n in pages[0]...min(pages.last!, doc.numberOfPages) {
         let page = EngravedPage(doc.page(at: n)!)
         for (i, system) in page.systems.enumerated() {
             if let own = system.time { time = own }
@@ -192,7 +192,9 @@ func same() {
     let source = sounds(try! Sheet(file: Data(contentsOf: URL(fileURLWithPath: args[2])))), pages = (1...doc.numberOfPages).map { EngravedPage(doc.page(at: $0)!) }
     let read = sounds(EngravedPage.sheet(pages.flatMap(\.systems))), offered = EngravedPiece.all(doc, Array(0..<doc.numberOfPages))
     let name = URL(fileURLWithPath: args[1]).lastPathComponent, all = source.map(\.count).reduce(0, +), hits = zip(source, read).map { $0.intersection($1).count }.reduce(0, +)
-    print("\(name)  offered \(offered.count)  bars \(read.count) of \(source.count), right \(zip(source, read).count { $0 == $1 })  notes \(read.map(\.count).reduce(0, +)) of \(all), right \(hits)")
+    let marked = offered.reduce(into: (first: 0, bars: Set<Int>())) { sum, one in sum.bars.formUnion(one.doubts.map { $0 + sum.first }); sum.first += one.sheet.bars.count }.bars
+    let silent = offered.isEmpty ? 0 : zip(source, read).enumerated().count { $0.element.0 != $0.element.1 && !marked.contains($0.offset) }
+    print("\(name)  offered \(offered.count) marked \(marked.count) wrong unmarked \(silent)  bars \(read.count) of \(source.count), right \(zip(source, read).count { $0 == $1 })  notes \(read.map(\.count).reduce(0, +)) of \(all), right \(hits)")
     guard args.count > 3 else { return }
     for (number, (a, b)) in zip(source, read).enumerated() where a != b { print("  bar \(number + 1)  only printed: \(a.subtracting(b).sorted())  only read: \(b.subtracting(a).sorted())") }
 }

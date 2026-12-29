@@ -4964,6 +4964,31 @@ final class UITests: XCTestCase {
         graded()
     }
 
+    /// A PDF that holds its notes, with a bar that does not come out even ($PICTURES names it): compared with the page first, that bar marked and chosen, then a piece.
+    func testPDFWithDoubts() throws {
+        step("own PDF")
+        app.buttons["Learn a piece"].tap()
+        try XCTSkipUnless(app.buttons["From Files"].waitForExistence(timeout: 5), "this copy of the app has no reader")
+        app.buttons["From Files"].tap()
+        let file = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS ', pdf'")).firstMatch, here = app.cells["DOC.sidebar.item.On My iPad"]
+        if here.waitForExistence(timeout: 20) { here.tap() }
+        try XCTSkipUnless(file.waitForExistence(timeout: 20), "$PICTURES names no file")
+        file.tap()
+        let use = app.buttons["Play and practise"]
+        XCTAssertTrue(use.waitForExistence(timeout: 30))
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'compared with the page first'")).firstMatch.exists)
+        settled(2)
+        shot("pages with notes")
+        use.tap()
+        XCTAssertTrue(app.buttons["Confirm"].waitForExistence(timeout: 30))
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'not certain' OR label CONTAINS 'too short' OR label CONTAINS 'too long'")).firstMatch.waitForExistence(timeout: 20))
+        settled(2)
+        shot("compared")
+        app.buttons["Confirm"].tap()
+        XCTAssertTrue(app.buttons["Practise in every key"].waitForExistence(timeout: 30))
+        shot("a piece")
+    }
+
     /// A volume of 200 heavy pages: the app goes on while their small pictures are drawn, and also when the page closes meanwhile. The log says how long it stood still. A piece at its end is chosen by its numbers and printed by itself.
     func testManyPages() throws {
         step("add A")
