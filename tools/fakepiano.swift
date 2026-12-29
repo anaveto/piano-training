@@ -254,7 +254,8 @@ func handleLine(_ line: String) {
     if text.hasPrefix("notes start=") { if !silent { read(text) }; return }
     // A piece in free tempo: one moment after the other, a third of a second apart, with a pause in the middle, where two are left out; "perfect" leaves out none. Then the pedal
     // says that it is done.
-    if text.hasPrefix("free ") {
+    // What the app says of a key in it, "free 55: not what comes", is no music.
+    if text.hasPrefix("free "), !text.contains(":") {
         if silent { return }
         if moments.isEmpty {
             leave()
