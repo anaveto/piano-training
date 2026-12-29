@@ -737,6 +737,7 @@ final class UITests: XCTestCase {
         settled(2)
         app.buttons["Progress"].tap()
         XCTAssertTrue(app.buttons["Done"].waitForExistence(timeout: 5))
+        sleep(1)   // the page is over the other one
         let still = wrong()
         sleep(4)
         XCTAssertEqual(wrong(), still)
@@ -757,6 +758,7 @@ final class UITests: XCTestCase {
         // The session is new: one chord at most.
         XCTAssertLessThan(wrong().count, 2)
         app.buttons["All time"].tap()
+        for _ in 0..<10 where wrong().count <= 2 { usleep(500_000) }
         XCTAssertGreaterThan(wrong().count, 2)
         app.navigationBars.buttons.firstMatch.tap()
         enter(app.buttons["Notes and chords by ear"])
@@ -1288,7 +1290,8 @@ final class UITests: XCTestCase {
 
     /// What stands above the extracts: what each is from, and its key.
     func captions() -> [(title: String, key: String)] {
-        let all = texts("quarter notes a minute")
+        // Not the line over the page, which says only how fast it goes.
+        let all = texts("quarter notes a minute").filter { $0.contains("\n") }
         print("CAPTIONS \(all)")
         return all.map { text in
             let lines = text.components(separatedBy: "\n")
@@ -3788,13 +3791,15 @@ final class UITests: XCTestCase {
         let photos = XCUIApplication(bundleIdentifier: "com.apple.mobileslideshow")
         photos.launch()
         let system = XCUIApplication(bundleIdentifier: "com.apple.springboard")
-        for (place, name) in [(photos, "Continue"), (system, "Don’t Allow"), (photos, "Not Now")] where place.buttons[name].waitForExistence(timeout: 3) { place.buttons[name].tap() }
-        sleep(2)
+        for (place, name) in [(photos, "Continue"), (photos, "Not Now")] where place.buttons[name].waitForExistence(timeout: 3) { place.buttons[name].tap() }
+        let all = photos.images.matching(NSPredicate(format: "label BEGINSWITH 'Photo, '"))
+        XCTAssertTrue(all.firstMatch.waitForExistence(timeout: 20))
         shot("photos")
-        // The newest one is the last of the grid, which has nine in a row and no elements of its own.
-        let count = photos.staticTexts.matching(NSPredicate(format: "label ENDSWITH ' Photos'")).firstMatch.label.filter(\.isNumber)
-        print("PHOTOS \(count)")
-        photos.coordinate(withNormalizedOffset: CGVector(dx: (Double((Int(count)! - 1) % 9) + 0.5) / 9, dy: 0.555)).tap()
+        // The newest one is the last. The question about notifications comes at any moment of the first start, over the pictures.
+        for _ in 0..<5 where !photos.buttons["Share"].firstMatch.waitForExistence(timeout: 3) {
+            if system.buttons["Don’t Allow"].exists { system.buttons["Don’t Allow"].tap() }
+            all.element(boundBy: all.count - 1).tap()
+        }
         settled(2)
         shot("photo")
         print("PHOTO \(photos.buttons.allElementsBoundByIndex.map(\.label))")
@@ -4705,6 +4710,8 @@ final class UITests: XCTestCase {
         if here.waitForExistence(timeout: 20) { here.tap() }
         XCTAssertTrue(file.waitForExistence(timeout: 20), "the file in Files")
         file.tap()
+        XCTAssertTrue(app.buttons["Read the notes"].waitForExistence(timeout: 30))
+        app.buttons["Read the notes"].tap()
         XCTAssertTrue(app.staticTexts["No notes were found on these pages."].waitForExistence(timeout: 400))
         shot("file not read")
         step("kept file")
@@ -5493,7 +5500,9 @@ final class UITests: XCTestCase {
         shot("beside")
         print("PICKER still there: \(grid.exists)")
         func right() -> String { well.value as? String ?? "" }
-        XCTAssertTrue(right().contains("blue"), right())
+        // iPadOS 27 calls it azure.
+        func isBlue() -> Bool { right().contains("blue") || right().contains("azure") }
+        XCTAssertTrue(isBlue(), right())
         app.buttons["Done"].tap()
         settled(1)
         shot("after Done")
@@ -5508,7 +5517,7 @@ final class UITests: XCTestCase {
         XCTAssertTrue(app.buttons["Settings"].waitForExistence(timeout: 5))
         app.buttons["Settings"].tap()
         lead(to: "Sheet music and colors")
-        XCTAssertTrue(right().contains("blue"), right())
+        XCTAssertTrue(isBlue(), right())
         app.navigationBars.buttons.firstMatch.tap()
         // Up to the top page, where the first values of what all trainings share are.
         sleep(1)
@@ -6109,7 +6118,7 @@ final class UITests: XCTestCase {
             sleep(3)
             step("pedal")
             see(sign, 5)
-            XCTAssertTrue(app.buttons["Continue"].exists, title)
+            XCTAssertTrue(app.buttons["Continue"].waitForExistence(timeout: 5), title)
             shot("\(title) paused")
             step("pedal")
             XCTAssertTrue(app.buttons["Pause"].waitForExistence(timeout: 5), "\(title) does not go on")

@@ -62,6 +62,8 @@ run() {
       xcrun simctl list devices | grep -F "$sim" | grep -F Booted > /dev/null && break; sleep 10   # a loaded Mac refuses it at times
     done
   fi
+  # Behind the user's programs, which have 0, and before the compilers, which have 10 and more: what a simulator starts takes this over from its first process.
+  renice 8 -p $(pgrep -f "launchd_sim .*/$sim/") > /dev/null
   xcrun simctl bootstatus "$sim" >/dev/null
   [[ -z "${starts:-}" ]] || { zsystem flock -u $starts; starts=; }
   xcrun simctl ui "$sim" appearance dark   # as the user's iPad; the app stays light
@@ -99,7 +101,8 @@ run() {
                        [[ -n "$own" ]] && cp "$own" "$out/$test.photo.png" || xcrun simctl io "$sim" screenshot "$out/$test.photo.png" 2>/dev/null
                        xcrun simctl addmedia "$sim" "$out/$test.photo.png";;
       # A page with lines of grey bars and no staff: as the newest photo, and as a file of two pages in Files.
-      "STEP no music"*) python3 -I - "$out/$test.photo.png" "$out/No music.pdf" <<'PY'
+      "STEP no music"*) rm -f "$out/$test.photo.png"  # as above
+                        python3 -I - "$out/$test.photo.png" "$out/No music.pdf" <<'PY'
 import struct, sys, zlib
 w, h = 1500, 2000; rows = [bytes([0]) + bytes(250 if not (150 < y < 1850 and y % 60 < 22) else v for x in range(w) for v in [90 if 150 < x < 1200 + (y // 60 * 37) % 200 and x % 170 > 30 else 250]) for y in range(h)]
 def part(kind, data): return struct.pack(">I", len(data)) + kind + data + struct.pack(">I", zlib.crc32(kind + data))
