@@ -167,6 +167,17 @@ final class Trainer {
         }
     }
 
+    /// The question is left, and the next one comes. Nothing of it counts.
+    func skip() {
+        if isCheckUp { return pass() }
+        guard phase != .stopped, !question.isEmpty else { return }
+        log.notice("notes \(self.question, privacy: .public) skipped")
+        player.stop()
+        (asked, played, incorrect, isShifted, phase) = (nil, [], false, false, .playing)
+        run { try await self.ask() }
+    }
+    var isCheckUp: Bool { settings.autoNotes && course.isPlacing }
+
     /// "I don't know", in a check-up: the answer stands there and sounds, and the next question comes.
     func pass() {
         guard phase == .answering, course.isPlacing else { return }
@@ -376,6 +387,19 @@ final class ChordTrainer {
             goOn(playing: true)
         }
     }
+
+    /// The chord is left, and the next one comes. Nothing of it counts.
+    func skip() {
+        if isCheckUp { return pass() }
+        guard isOn, let chord else { return }
+        log.notice("chord \(chord.id, privacy: .public) skipped")
+        task?.cancel()
+        drop()
+        player.stop()
+        (asked, correct, isTurned, answer) = (nil, nil, false, [])
+        ask()
+    }
+    var isCheckUp: Bool { settings.autoChords && course.isPlacing }
 
     /// "I don't know", in a check-up: the notes stand there and sound, and the next chord comes.
     func pass() {

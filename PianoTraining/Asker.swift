@@ -203,6 +203,18 @@ final class Asker {
         }
     }
 
+    /// The question is left, and the next one comes. Nothing of it counts.
+    func skip() {
+        if isCheckUp { return pass() }
+        guard phase != .stopped, let question else { return }
+        log.notice("quiz \(question.item, privacy: .public) skipped")
+        drop()
+        player.stop()
+        (asked, attempt, done, incorrect, isTurned, phase) = (nil, nil, 0, false, false, .playing)
+        run { try await self.ask() }
+    }
+    var isCheckUp: Bool { isAutomatic && course.isPlacing }
+
     /// "I don't know", in a check-up: the answer stands there and sounds, and the next question comes.
     func pass() {
         guard phase == .answering, course.isPlacing, let question else { return }

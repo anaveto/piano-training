@@ -130,12 +130,15 @@ struct Climb: Codable, Equatable {
         return "not clean at \(say(now)): \(frees) in free tempo, then " + (ends ? "it rests until tomorrow" : "\(say(next))")
     }
 
+    /// The player left it: it rests, and nothing of it counts. Tomorrow it begins as it would have today.
+    mutating func skip() { isOver = true }
+
     /// What the next day begins from. A slip ends the climb of the day, but the limit stays, and what was clean before.
     var kept: Speeds.Last? {
         let limit = missed ?? old
         guard let before else {
             if let last = clean.last { return .init(tempo: last, day: day, isOver: isOver, limit: limit) }
-            return tried.map { .init(tempo: 0, day: day, isOver: isOver, tried: $0) }
+            return tried != nil || isOver ? .init(tempo: 0, day: day, isOver: isOver, tried: tried) : nil
         }
         if slips.count >= slipsMost { return .init(tempo: clean.last ?? (isOver ? Self.slowest : before), day: day, isOver: isOver, limit: limit, slips: []) }
         return .init(tempo: max(before, clean.last ?? 0), day: day, isOver: isOver, limit: missed.flatMap { $0 > before ? $0 : nil } ?? old, slips: slips)

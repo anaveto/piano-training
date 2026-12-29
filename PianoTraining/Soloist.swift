@@ -171,15 +171,18 @@ final class Soloist {
         play()
     }
 
-    /// "I can't play this", in a check-up: the next one comes.
-    func pass() {
-        guard phase != .stopped, course.isPlacing, let item else { return }
+    /// The exercise is left, and nothing of it counts: the next one comes. In a check-up it is "I can't play this".
+    func skip() {
+        guard phase != .stopped else { return }
+        let waits = phase == .ready
+        log.notice("improvisation \(self.exercise?.progression.id ?? "", privacy: .public) skipped")
         halt()
-        course.pass(item)
+        if isCheckUp, let item { course.pass(item) }
         if isOver?() == true { return stop() }
         choose()
-        play()
+        if !waits { play() }
     }
+    var isCheckUp: Bool { settings.autoSolo && course.isPlacing }
 
     private func finish(_ exercise: SoloExercise) {
         guard exercise.isPlayed(hits) else { return report = "Nothing was played" }

@@ -17,10 +17,10 @@ extension Sheet {
 }
 
 extension Passage {
-    /// The bars that were not read: a tenth and more went wrong, as in Pieces, or the music stood still in them.
+    /// The bars that were not read: a tenth and more went wrong, as in Pieces; in free tempo a tenth was never struck.
     func failed(in sheet: Sheet) -> [Int] {
-        let shares = shares(sheet.begins), slow = hesitations(sheet.begins)
-        return shares.indices.filter { shares[$0].map { $0 < 0.9 } ?? false || slow[$0] }
+        let shares = shares(sheet.begins)
+        return shares.indices.filter { shares[$0].map { $0 < 0.9 } ?? false }
     }
 
     /// The run of them with the worst one, four at most.
@@ -31,14 +31,6 @@ extension Passage {
         while out.count < 4, failed.contains(out.upperBound) { out = out.lowerBound..<out.upperBound + 1 }
         while out.count < 4, failed.contains(out.lowerBound - 1) { out = out.lowerBound - 1..<out.upperBound }
         return out
-    }
-
-    /// In free tempo: how much was right, where what is in a bar in which the music stood still counts half.
-    var fluency: Double? {
-        guard let music else { return nil }
-        let all = zip(tallies(music.sheet.begins), hesitations(music.sheet.begins)).compactMap { tally, isSlow in tally.map { (points: $0.points * (isSlow ? 0.5 : 1), count: $0.count) } }
-        let count = all.reduce(0) { $0 + $1.count }
-        return count == 0 ? nil : all.reduce(0) { $0 + $1.points } / Double(count)
     }
 
     /// How each figure in it went, for the record: the share that was right of the bars with it, and how many notes were due in them.

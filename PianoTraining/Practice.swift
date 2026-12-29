@@ -150,7 +150,8 @@ final class Practice {
     private func comes(_ area: Area) -> Bool { Self.comes(area, without) }
 
     /// Reading takes always other music, a lead sheet another tune, a melody by ear another phrase, and what is made up is never the same.
-    private static let endless: [(subject: Subject, part: String?)] = [(.keys, nil), (.keys, Area.free), (.leads, nil), (.byEar, Quiz.Kind.melody.rawValue), (.solo, nil)]
+    /// In this order: between the two ways of reading stands another training.
+    private static let endless: [(subject: Subject, part: String?)] = [(.keys, nil), (.byEar, Quiz.Kind.melody.rawValue), (.keys, Area.free), (.leads, nil), (.solo, nil)]
 
     /// What a session would begin with now.
     var needed: Need? { Self.needed(courses) }
@@ -287,7 +288,8 @@ final class Practice {
             return over(course.turnsDone > turns && block.seconds >= short, "rests until another day")
         }
         if course.isPushing { return false }
-        if [.rhythm, .harmony].contains(block.subject), block.kind == .area, over(course.turnsDone > turns && block.seconds >= short, "rests until another day") { return true }
+        // Of Rhythm an area is one pattern: put away, it does not come again in other bars.
+        if [.rhythm, .harmony].contains(block.subject), block.kind == .area, over(course.turnsDone > turns && (block.subject == .rhythm || block.seconds >= short), "rests until another day") { return true }
         if over(course.isSpent, "nothing is left of it today") { return true }
         let steps = steps(course)
         if steps > gain.steps { gain = (steps, block.seconds) }
