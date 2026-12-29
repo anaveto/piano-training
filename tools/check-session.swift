@@ -678,8 +678,9 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
             if again.passages.count < page.count || !zip(page, again.passages).allSatisfy({ $0 === $1 }) { odd.append("\(number): another one stands there") }
             page = again.passages
         }
-        let second = page.indices.filter { page[$0].caption?.contains("once more") == true }
-        expect("\(subject.rawValue) without a beat, the next ones stand there: \(turns) more, once more at \(second)\(odd)", odd.isEmpty && turns.allSatisfy { $0 >= 2 } && (subject == .technique || !second.isEmpty && second.allSatisfy { $0 > 1 }))
+        // Only bars of an extract do: an exercise from the book has no level.
+        let second = page.indices.filter { page[$0].caption?.contains("once more") == true }, extracts = page.prefix(2).filter { $0.level != nil }.count
+        expect("\(subject.rawValue) without a beat, the next ones stand there: \(turns) more, \(extracts) extracts went wrong, once more at \(second)\(odd)", odd.isEmpty && turns.allSatisfy { $0 >= 2 } && (subject == .technique || second.count == extracts && second.allSatisfy { $0 > 1 }))
         again.stop()
     }
 }
@@ -1621,5 +1622,8 @@ MainActor.assumeIsolated {
                                                   ("library", library), ("pauses", pauses), ("upcoming", upcoming), ("firstTimes", firstTimes), ("ladder", ladder), ("clocks", clocks), ("questions", questions), ("solos", solos), ("turns", turns), ("logged", logged)]
     // One of them alone, and of the pauses one training: "pauses rhythm".
     for own in all where CommandLine.arguments.count < 2 || own.name == CommandLine.arguments[1] { own.run() }
+    // Of all of them: the next row is at the top of the page from the first beat of its count-off on.
+    let turns = Hand.turns.sorted { $0.key < $1.key }
+    expect("\(turns.reduce(0) { $0 + $1.value }) times the next row came to the top, \(Hand.odd.count) not as the one before was over \(Hand.odd.prefix(3)): \(turns.map { "\($0.key) \($0.value)" }.joined(separator: "; "))", Hand.odd.isEmpty)
     print(failed == 0 ? "all checks passed" : "\(failed) checks failed")
 }

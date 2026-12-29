@@ -31,14 +31,10 @@ final class SightReader {
 
     private(set) var phase = Phase.stopped
     private(set) var rows: [Row] = []
-    /// The number of the row that is played now.
+    /// The number of the row that is played now, or that is counted off: the one at the top of the page.
     private(set) var current = 0
-    /// The row at the top of the page: the one before the present one until its last bar is scored, and between two exercises until the last two beats.
-    private(set) var top = 0
-    @ObservationIgnored private var turned = 0.0
     /// When the page began to scroll last.
     @ObservationIgnored private var moved = 0.0
-    private static let look = 1.0
     /// Where the app plays an exercise before the user does.
     private(set) var turn: Turn?
     var takesTurns: Bool { rows.contains { $0.passage.tapping?.isHeard == true } }
@@ -218,7 +214,7 @@ final class SightReader {
         // SwiftUI may hand the reader of the session before to a new one.
         rows = []
         passages = []
-        (playing, from, current, top, isLast) = (0, 0, 0, 0, false)
+        (playing, from, current, isLast) = (0, 0, 0, false)
         settled = (0, 0, 0)
         accuracy = nil
         tallies = [:]
@@ -341,7 +337,7 @@ final class SightReader {
         ask()
         while passages.count < playing + ahead, more() {}
         guard passages.count > number else { return close() }
-        (current, top) = (row(at: from), row(at: from))
+        current = row(at: from)
         sounding = sounding.filter { $0 < number }
         if act == .made { (report, figures) = (title(number) == name ? "“\(name)” comes anew, by the new settings" : "“\(name)” is gone: the new settings ask for another exercise", nil) }
         tellClimb()
@@ -589,7 +585,6 @@ final class SightReader {
         playing = left
         from = max(0, beats[beats.number(at: Double(next))].tick)
         (current, hidden) = (row(at: from), 0)
-        top = current
         passages[..<playing].suffix(2).forEach { $0.open(to: $0.piece.ticks) }
         passages[playing].open(to: next)
         log.notice("paused; next \(self.passages[left].id, privacy: .public) at \(next), from \(self.from)")
@@ -650,7 +645,7 @@ final class SightReader {
         (playing, from) = (next, 0)
         sounding = sounding.filter { $0 < next }
         phase = .ready
-        (current, top) = (row(at: 0), row(at: 0))
+        current = row(at: 0)
         if !waits { run() }
     }
 
@@ -2152,7 +2147,7 @@ final class SightReader {
         click = (playing, number - settings.countdown)
         touched = Self.now
         current = row(at: from)
-        (top, turned, moved, counted) = (current, 0, 0, settings.countdown)
+        (moved, counted) = (0, settings.countdown)
         goOn()
     }
 
@@ -2161,7 +2156,7 @@ final class SightReader {
         let passage = passages[playing]
         opening = (Self.now + settings.countWait + Double(passage.beats.span(settings.countdown)) * passage.pace, -settings.countdown)
         (from, counted, click, current) = (0, settings.countdown, (playing + 1, 0), row(at: 0))
-        (top, turned, moved) = (current, 0, 0)
+        moved = 0
     }
 
     /// A practice round in free tempo begins, or goes on where it stood.
@@ -2176,7 +2171,7 @@ final class SightReader {
         (from, counted, click) = (0, 0, (playing + 1, 0))
         if phase != .playing {
             current = row(at: passage.waiting ?? 0)
-            (top, turned, moved) = (current, 0, 0)
+            moved = 0
         }
     }
 
@@ -2252,9 +2247,7 @@ final class SightReader {
         if beat != count { count = beat }
         let next = whose(time, left: beat)
         if next != turn { turn = next }
-        if row != current { (current, turned, moved) = (row, time, time) }
-        let first = turned > 0 && row > 0 && (left > 2 || time < turned + Self.look) ? row - 1 : row
-        if first != top { (top, moved) = (first, time) }
+        if row != current { (current, moved) = (row, time) }
         if isStill(time) { fill() }
         hide(time)
         reckon()
