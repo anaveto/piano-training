@@ -751,7 +751,7 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
                 if waits != (reader.phase != .playing) { odd.append(waits ? "it begins by itself" : "it waits") }
                 if let id, !own.isCheckUp, reader.turns[reader.playing].map({ "\(reader.runs[$0].id):\(reader.runs[$0].climb.key)" }) == id { odd.append("the same exercise again") }
                 if waits { reader.resume() }
-                hand.again(); hand.go(Clock.now + 900) { reader.phase == .stopped || reader.answered > reader.playing || reader.passages[number + 1...].contains { $0.isDone || $0.isPlayed && Clock.now > $0.end } }
+                hand.again(); hand.go(Clock.now + 900) { reader.phase == .stopped || reader.answered > reader.playing || reader.passages[(number + 1)...].contains { $0.isDone || $0.isPlayed && Clock.now > $0.end } }
                 if reader.phase == .playing, !reader.passages[(number + 1)...].contains(where: \.isPlayed) { odd.append("what comes after it is not played") }
             }
             if !own.isCheckUp {
