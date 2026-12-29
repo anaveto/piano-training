@@ -3731,8 +3731,10 @@ final class UITests: XCTestCase {
         away("Remove", "Op. 36", 2)
         app.buttons["My books"].tap()
         XCTAssertTrue(app.navigationBars["My books"].waitForExistence(timeout: 5))
+        // Books that the table gives are there from the start.
+        let given = shelf()
         for number in ["9790201800325", "9780634060380", "9781554407125"] { type(number + "\n") }
-        XCTAssertTrue(title("3 books").waitForExistence(timeout: 5))
+        XCTAssertTrue(title("\(given + 3) books").waitForExistence(timeout: 5))
         away("Remove", " piece", 2)
     }
 
