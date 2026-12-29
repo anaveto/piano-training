@@ -4991,7 +4991,7 @@ final class UITests: XCTestCase {
         app.terminate()
         app.launchArguments = ["-checkUp", "NO", "-settings", "<" + Data(#"{"waitForPedal":false}"#.utf8).map { String(format: "%02x", $0) }.joined() + ">"]
         app.launch()
-        step("silent")
+        for name in ["silent", "add A"] { step(name) }
         see("Connected")
         app.buttons["Scales and exercises"].tap()
         XCTAssertTrue(app.buttons["Start"].waitForExistence(timeout: 5))
