@@ -1,12 +1,10 @@
 // Checks Technique: the fingers against the usual tables, then exercises of every kind, each in one key after another:
 // engraved with the keys that belong there, and played exactly, right all over.
-//   swiftc -O -swift-version 5 -I ../Verovio/include -L ../Verovio/macosx -o check-technique check-technique.swift(as main.swift) player.swift
-//   no-passages.swift ../PianoTraining/{Technique,Leaps,TechniqueForms,TechniqueNotation,SheetNotation,SheetEdit,SheetRepair,Engraver,Passage,Swing,Expression,Bank,Music,Evenness,Push,Kept,Day,Shade,ChordTypes,ChordOrder,Rhythm,Metre,Accompaniment,Harmony,Voicing,Quiz,Theory,TheoryOrder,KeyOrder,Harmonising,Solo,Sheet,SheetSigns,Signs,SheetPlayed,Lead,Finds}.swift; check-technique PART PARTS
+//   tools/session/build.sh OUT tools/check-technique.swift -O     with the keys of tools/player.swift
+//   check-technique PART PARTS
 // beside a folder `data`, see Engraver.swift.
 import Foundation
-import os
 
-let log = Logger(OSLog.disabled)
 
 @MainActor func fingers() {
     func scales(_ text: String) -> [String] { text.split(separator: " ").map(String.init) }
@@ -180,11 +178,11 @@ let log = Logger(OSLog.disabled)
         guard shade.fits(piece.ticks, notesPerBeat: Double(figure), hands: 2, chords: piece.hasChords) else { continue }
         count += 1
         if ![.right, .left].contains(shade.shape) {
-            let read = Expression.stretches(piece.signs, piece.ticks), meant = shade.stretches(piece.ticks, last: last, bar: piece.bar)
+            let read = AppPart.Expression.stretches(piece.signs, piece.ticks), meant = shade.stretches(piece.ticks, last: last, bar: piece.bar)
             if read != meant { bad.append("\(drill.name) \(shade.name): read as \(read.map { "\($0.start)-\($0.end) \($0.from)>\($0.to)" }), meant \(meant.map { "\($0.start)-\($0.end) \($0.from)>\($0.to)" })") }
         }
-        let asked = Expression.asked(piece.signs, ticks: piece.ticks)
-        func play(_ part: Double) -> (Passage, Expression.Result) {
+        let asked = AppPart.Expression.asked(piece.signs, ticks: piece.ticks)
+        func play(_ part: Double) -> (Passage, AppPart.Expression.Result) {
             let passage = Passage(piece, counted, tempo: 100, extract: ("", "", 1), strict: Strict(), shade: shade)
             passage.schedule(start: 1000, tick: passage.pace)
             let levels = piece.notes.filter { $0.key > 0 }.compactMap { asked($0.staff, $0.start) }, middle = (levels.min()! + levels.max()!) / 2

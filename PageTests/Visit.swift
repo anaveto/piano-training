@@ -7,29 +7,52 @@ import Testing
 /// than the app does. The iPad is held upright: on a page turned across no touch arrives, `PagesTests` looks at those. The touches are those of https://github.com/lyft/Hammer.
 @MainActor final class Visit {
     let drawn: Drawn, hand: EventGenerator
+    /// The page of a case that failed before its end would go on hearing the keys.
+    private static var last: Drawn?
 
-    /// `settings`: those that differ from the first ones. `kept`: everything is as the visit before left it.
-    init(_ settings: String = "{}", kept: Bool = false) async throws {
+    /// `settings`: those that differ from the first ones. `kept`: everything is as the visit before left it. `size`: of a window beside another app; one across can be read, not touched. `type`: how large the text is.
+    init(_ settings: String = "{}", _ size: CGSize = Drawn.upright, kept: Bool = false, type: DynamicTypeSize = .large, statistics: Statistics? = nil) async throws {
         UserDefaults.standard.register(defaults: ["checkUp": false])
         if !kept { Store.shared.settings = try Settings(saved: Data(settings.utf8)) }
-        drawn = Drawn(HomeView(courses: .shared), Drawn.upright)
+        Self.last?.close()
+        drawn = Drawn(HomeView(courses: .shared).environment(statistics ?? Drawn.statistics).environment(\.scenePhase, .active), size)
+        // Of the window, so that the sheets have it, too.
+        drawn.window.traitOverrides.preferredContentSizeCategory = UIContentSizeCategory(type)
+        // As iPadOS does with a window beside another app.
+        if size.width < 600 { drawn.window.traitOverrides.horizontalSizeClass = .compact }
+        Self.last = drawn
         drawn.window.makeKey()
         hand = try await EventGenerator(window: drawn.window)
         try await see("Automatic practice")
         try await wait(10, "no keyboard is connected") { Drawn.midi.connected != nil }
+        try await drawn.settle()
     }
 
     func close() async throws {
         try await hand.finish()
         drawn.close()
+        // A page gives the keys back when it is gone. The next one has to take them after that, or it hears nothing.
+        for _ in 0..<100 { if Drawn.midi.onKey == nil { break }; try await Task.sleep(for: .milliseconds(20)) }
+    }
+
+    /// A page alone, with its data given. Across it hears a keyboard, but feels no touch.
+    init(on page: some View, _ size: CGSize = Drawn.upright) async throws {
+        Store.shared.settings = Settings()
+        drawn = Drawn(page, size)
+        drawn.window.makeKey()
+        hand = try await EventGenerator(window: drawn.window)
+        try await drawn.settle()
     }
 
     // MARK: What is there
 
     /// What the page tells, but for what is hidden.
-    var all: [ElementSnapshot] {
+    var all: [ElementSnapshot] { everything.filter(\.isVisible) }
+
+    /// Also what stands above and below the screen.
+    var everything: [ElementSnapshot] {
         func flat(_ one: ElementSnapshot) -> [ElementSnapshot] { [one] + one.children.flatMap(flat) }
-        return flat(hand.elementSnapshot()).filter { $0.isVisible && $0.label?.isEmpty == false }
+        return flat(hand.elementSnapshot()).filter { $0.label?.isEmpty == false }
     }
 
     /// The first with this name, or whose name begins so.
@@ -38,12 +61,15 @@ import Testing
         return all.first(where: \.isHittable) ?? all.first
     }
 
+    /// Whether a finger reaches the middle of it: of a row that is cut off, only what is on the page counts as hittable.
+    func isReached(_ it: ElementSnapshot?, edge: CGFloat = 4) -> Bool { it.map { $0.isHittable && drawn.window.bounds.insetBy(dx: 0, dy: edge).contains(CGPoint(x: $0.frame.midX, y: $0.frame.midY)) } == true }
+
     /// Waits until it is so: at most as long as nobody would wait for the app.
     @discardableResult func wait(_ seconds: Double = 5, _ what: String, _ place: SourceLocation = #_sourceLocation, until isSo: () -> Bool) async throws -> Bool {
         let end = Date.now + seconds
         while !isSo() {
             guard Date.now < end else {
-                Issue.record("not within \(seconds) s: \(what); there: \(all.compactMap(\.label).prefix(40))", sourceLocation: place)
+                Issue.record("not within \(seconds) s: \(what); there: \(all.filter(\.isHittable).compactMap(\.label).prefix(60))", sourceLocation: place)
                 return false
             }
             try await Task.sleep(for: .milliseconds(20))
@@ -52,25 +78,33 @@ import Testing
     }
 
     func see(_ name: String, begins: Bool = false, within seconds: Double = 5, _ place: SourceLocation = #_sourceLocation) async throws { try await wait(seconds, name, place) { one(name, begins: begins) != nil } }
+    /// Whether something on the page has these words in it.
+    func says(_ words: String) -> Bool { all.contains { $0.label!.contains(words) } }
     func gone(_ name: String, _ place: SourceLocation = #_sourceLocation) async throws { try await wait(5, "\(name) is still there", place) { one(name) == nil } }
 
     // MARK: What the finger does
 
     /// `at`: where on it, from 0 to 1 across; the switch of a row and the plus of a stepper stand at its right end.
     func tap(_ name: String, _ traits: UIAccessibilityTraits = .button, at share: Double = 0.5, begins: Bool = false, _ place: SourceLocation = #_sourceLocation) async throws {
-        guard try await wait(5, "\(name) cannot be tapped", place, until: { one(name, traits, begins: begins)?.isHittable == true }), let it = one(name, traits, begins: begins) else { return }
+        guard try await wait(5, "\(name) cannot be tapped", place, until: { isReached(one(name, traits, begins: begins)) }), let it = one(name, traits, begins: begins) else { return }
         try await hand.fingerTap(at: CGPoint(x: it.frame.minX + share * it.frame.width, y: it.frame.midY))
         try await drawn.settle()
     }
 
-    /// Draws the page up until it is there and nothing lies on it.
+    /// Draws the page up until it is there and nothing lies on it; what is not below is looked for from the top on.
     func scroll(to name: String, _ traits: UIAccessibilityTraits = [], begins: Bool = false, _ place: SourceLocation = #_sourceLocation) async throws {
-        for _ in 0..<40 {
-            if one(name, traits, begins: begins)?.isHittable == true { return }
-            guard drawn.goOn() else { break }
+        for _ in 0..<2 {
+            for _ in 0..<40 {
+                // At the very edge the next change of the page would take it away.
+                if isReached(one(name, traits, begins: begins), edge: 40) { return }
+                guard drawn.goOn() else { break }
+                try await drawn.settle()
+            }
+            if isReached(one(name, traits, begins: begins)) { return }
+            for list in drawn.views(UIScrollView.self) where list.isScrollEnabled { list.setContentOffset(CGPoint(x: list.contentOffset.x, y: -list.adjustedContentInset.top), animated: false) }
             try await drawn.settle()
         }
-        try #require(one(name, traits, begins: begins)?.isHittable == true, "\(name) is not reached; there: \(all.compactMap(\.label).suffix(30))", sourceLocation: place)
+        try #require(isReached(one(name, traits, begins: begins)), "\(name) is not reached; there: \(all.compactMap(\.label).suffix(30))", sourceLocation: place)
     }
 
     /// What the bar of the page on top says.
@@ -97,9 +131,29 @@ import Testing
     func turn(_ name: String, _ place: SourceLocation = #_sourceLocation) async throws {
         try await scroll(to: name, [], begins: false, place)
         guard let it = one(name) else { return }
-        let own = drawn.views(UISwitch.self).map { $0.convert($0.bounds, to: drawn.window) }.first { $0.midY > it.frame.minY && $0.midY < it.frame.maxY }
+        // Where two rows stand side by side, the one that follows the name.
+        let own = drawn.views(UISwitch.self).map { $0.convert($0.bounds, to: drawn.window) }.filter { $0.midY > it.frame.minY && $0.midY < it.frame.maxY && $0.minX > it.frame.midX }.min { $0.minX < $1.minX }
         guard let own else { return _ = Issue.record("\(name) has no switch", sourceLocation: place) }
         try await hand.fingerTap(at: CGPoint(x: own.midX, y: own.midY))
+        try await drawn.settle()
+    }
+
+    /// Takes something out of the menu of a row; its button is only a part of the row.
+    func choose(_ name: String, from row: String, _ place: SourceLocation = #_sourceLocation) async throws {
+        try await scroll(to: row, .button, begins: true, place)
+        guard let it = one(row, .button, begins: true) else { return }
+        let own = drawn.views(UIButton.self).map { $0.convert($0.bounds, to: drawn.window) }.first { it.frame.contains(CGPoint(x: $0.midX, y: $0.midY)) }
+        guard let own else { return _ = Issue.record("\(row) has no menu; \(it.frame)", sourceLocation: place) }
+        try await hand.fingerTap(at: CGPoint(x: own.midX, y: own.midY))
+        try await tap(name, [], place)
+    }
+
+    /// Draws the finger from one point of the page to another in so many seconds; before that it rests, as on a handle.
+    func drag(_ from: CGPoint, _ to: CGPoint, _ seconds: Double, after rest: Double = 0) async throws {
+        try await hand.fingerDown(at: from)
+        if rest > 0 { try await Task.sleep(for: .seconds(rest)) }
+        try await hand.fingerMove(to: to, duration: seconds)
+        try await hand.fingerUp()
         try await drawn.settle()
     }
 
@@ -112,7 +166,24 @@ import Testing
         try await hand.fingerTap(at: CGPoint(x: frame.midX, y: frame.midY))
         try await wait(5, "the field of the search does not listen", place) { field.isFirstResponder }
         field.selectAll(nil)
-        try await type(text)
+        // The keyboard has no key for a flat sign: it comes as from the clipboard.
+        if text.allSatisfy(\.isASCII) { try await type(text) } else { field.insertText(text) }
         try await drawn.settle()
+    }
+    /// From one place to another. `rests`: the finger stays before it moves, as it does to choose; else it moves at once.
+    func draw(_ from: CGPoint, _ to: CGPoint, rests: Bool = false) async throws {
+        try await hand.fingerDown(at: from)
+        if rests { try await hand.wait(0.45) }
+        try await hand.fingerMove(to: to, duration: 0.25)
+        try await hand.fingerUp()
+        try await drawn.settle()
+    }
+
+    // MARK: What the piano gets
+
+    /// The clicks that the test piano got until now: the drum and how hard. Its log lies beside the steps (tools/test.sh).
+    static var clicks: [(drum: Int, force: Int)] {
+        let log = ProcessInfo.processInfo.environment["STEPS"].flatMap { try? String(contentsOfFile: $0.replacing(".steps", with: ".piano.log"), encoding: .utf8) } ?? ""
+        return log.matches(of: #/"99([0-9A-F]{2})([0-9A-F]{2})"/#).map { (Int($0.1, radix: 16)!, Int($0.2, radix: 16)!) }
     }
 }

@@ -1363,14 +1363,14 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
                 }
                 if reader.playing != last {
                     turns.append(now.count - 1 - reader.playing)
-                    // Only what stands on the page tells whether the check-up goes on.
-                    if isCheckUp, !reader.course.asksMore { open.insert(turns.count - 1) }
+                    // Only what stands on the page tells whether the check-up goes on, and whether its block has time for more: a round in free tempo takes less than was reckoned.
+                    if isCheckUp, !reader.course.asksMore || isBlock && practice.isOver(after: reader.open) { open.insert(turns.count - 1) }
                     // Of one that is worked the last round that stands there tells what comes after it.
                     let isWorked = reader.turns[now.count - 1].map { !reader.runs[$0].climb.isOver } ?? false
                     if turns.last! < 2, !reader.isWaiting, !isWorked, !reader.isLast, !open.contains(turns.count - 1) { odd.append("only \(turns.last!) more at \(reader.playing)") }
                 }
                 (page, before, last) = (now, now.count, reader.playing)
-                return isCheckUp ? !reader.course.isPlacing : isBlock ? reader.phase == .stopped : reader.playing == 16
+                return isCheckUp ? !reader.course.isPlacing || reader.phase == .stopped : isBlock ? reader.phase == .stopped : reader.playing == 16
             }
             for number in page.indices.dropFirst() where number <= reader.playing && page[number].start > 0 && page[number].start < Clock.now {
                 let (own, next) = (page[number - 1], page[number]), beats = waited(own, next)

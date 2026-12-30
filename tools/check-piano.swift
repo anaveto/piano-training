@@ -1,5 +1,6 @@
 // Checks of Piano.sf2 on the Mac, computed without any sound output: load time, pitch, loudness by velocity,
 // release, pedal, and a chord's peak.
+//   tools/session/build.sh OUT tools/check-piano.swift
 //   check-piano PIANO_SF2
 import AVFoundation
 

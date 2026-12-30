@@ -1,0 +1,257 @@
+import Foundation
+import Testing
+
+/// What the buttons of the note editor do to a page that was read with faults: from the choice of the notes to what stands there, and away again.
+struct CorrectTests {
+    typealias Spot = Engraving.Spot
+    /// Bar 5 is too short: its eighths were read as a part of a triplet. Bars 1 and 9 have small notes without a stroke.
+    private var page = sheet([(0, "E5:4 D5:8g C5:4 G4:2 | E5:4 C5:4 D5:4 D5:4 | F5:8 E5:8 D5:4 C5:2 | A4:8 B4:8 C5:8 D5:8 B4:2 | G5:2 C5:8t D5:8t E5:8 F5:8 | C5:2 D5:4 E5:4 | D5:4 E5:4 F5:4 E5:4 | C5:2. G4:4 | E5:4 F5:8g E5:4 D5:4 C5:4 | C5:1"),
+                              (1, "C3:2 E3:2 | G3:1 | C3:1 | G2:1 | C3:1 | A2:1 | G2:1 | C3:1 | C3+G3+E4:1 | C3+E3+G3:1")])
+
+    /// The note with this number in its bar, as the page names it.
+    private func at(_ bar: Int, _ number: Int, left: Bool = false) -> Pick { Pick([Spot(bar: bar - 1, voice: left ? 1 : 0, event: number - 1, pitch: 0)]) }
+    /// From one note to another, as a finger draws or as two taps say it.
+    private func from(_ bar: Int, _ number: Int, to last: Int, _ end: Int, left: Bool = false) -> Pick { page.choice(from: at(bar, number, left: left).notes.first!, to: at(last, end, left: left).notes.first!) }
+    private func bars(_ first: Int, _ last: Int? = nil, hand: Int = 2) -> Pick { Pick(bars: first - 1..<(last ?? first), hand: hand) }
+    /// What stands there, by the names on the page.
+    private func here(_ choice: Pick) -> [String] { page.standing(choice).map(\.name) }
+    private mutating func take(_ name: String, of choice: Pick) throws { page.take(away: try #require(page.standing(choice).first { $0.name == name }), of: choice) }
+    /// The one line of the log names what came, and by the way back what went.
+    private func told(from old: Sheet, _ words: String...) {
+        let there = page.told(from: old), back = old.told(from: page)
+        for text in words { #expect(there.contains(text), "\(there)") }
+        #expect([there, back].allSatisfy { line in ["→", "+ ", "- "].contains { line.contains($0) } }, "\(there) | \(back)")
+    }
+
+    // MARK: Slurs
+
+    /// Two short ones that were read in place of it go with it.
+    @Test mutating func aSlurFromBarToBarTakesThePlaceOfItsParts() throws {
+        for part in [from(1, 1, to: 1, 2, left: true), from(1, 2, to: 2, 1, left: true)] { _ = try page.put("slur", on: part) }
+        #expect(here(bars(1, 2, hand: 1)) == ["Slur C–E, bar 1", "Slur E–G, bars 1 to 2"])
+        let old = page, whole = from(1, 1, to: 2, 1, left: true)
+        _ = try page.put("slur", on: whole)
+        #expect(here(whole) == ["Slur C–G, bars 1 to 2"] && page.has("slur", whole))
+        told(from: old, "+ slur", "- slur")
+    }
+
+    /// Two that meet at one note have a name each, and each goes alone.
+    @Test mutating func slursThatMeetGoOneByOne() throws {
+        _ = try page.put("slur", on: from(5, 1, to: 6, 1))
+        #expect(here(at(6, 1)) == ["Slur G–C, bars 5 to 6"])
+        _ = try page.put("slur", on: from(6, 1, to: 8, 2))
+        #expect(here(at(6, 1)) == ["Slur G–C, bars 5 to 6", "Slur C–G, bars 6 to 8"])
+        #expect(here(at(7, 2)) == ["Slur C–G, bars 6 to 8"], "over a note between its ends")
+        let old = page
+        try take("Slur G–C, bars 5 to 6", of: at(6, 1))
+        #expect(here(at(6, 1)) == ["Slur C–G, bars 6 to 8"])
+        told(from: old, "- slur")
+        try take("Slur C–G, bars 6 to 8", of: at(7, 2))
+        #expect(here(bars(1, 10)).isEmpty)
+    }
+
+    /// Of one inside another the outer one goes alone.
+    @Test mutating func theOuterSlurGoesAndTheInnerOneStays() throws {
+        _ = try page.put("slur", on: from(6, 1, to: 8, 2))
+        _ = try page.put("slur", on: from(7, 1, to: 7, 4))
+        #expect(here(at(7, 2)) == ["Slur C–G, bars 6 to 8", "Slur D–E"])
+        try take("Slur C–G, bars 6 to 8", of: at(7, 2))
+        #expect(here(at(7, 2)) == ["Slur D–E"])
+    }
+
+    // MARK: Notes
+
+    @Test mutating func aTieNeedsTheSameNoteAfterIt() throws {
+        let old = page
+        _ = try page.put("tie", on: at(2, 3))
+        #expect(page.has("tie", at(2, 3)) && here(at(2, 3)) == ["Tie"])
+        told(from: old, "D5~:4")
+        _ = try page.put("tie", on: at(2, 3))
+        #expect(page == old)
+        #expect(throws: Pick.Refusal.self) { try page.put("tie", on: at(8, 1)) }
+        #expect(page == old)
+    }
+
+    /// Triplets that lack their third note become plain eighths, which then stand in two pairs or under one beam.
+    @Test mutating func aBarThatIsTooShortIsMadeToFit() throws {
+        let old = page
+        #expect(page.bars.indices.filter { page.excess($0) != 0 } == [4] && page.looseTuplets(4).count == 2)
+        #expect(page.fit(4) != nil)
+        #expect(page.excess(4) == 0 && page.bars[4].voices[0].events == events("G5:2 C5:8 D5:8 E5:8 F5:8"))
+        told(from: old, "bar 5 right", "C5:8 D5:8")
+        #expect(page.fit(4) == nil, "a bar that adds up stays as it is")
+        let pair = from(5, 2, to: 5, 3), all = from(5, 2, to: 5, 5)
+        _ = try page.put("separate", on: pair)
+        #expect(page.has("separate", pair) && !page.has("join", all) && page.event(at(5, 4).notes.first!)?.beam == false, "the next two begin a beam of their own")
+        _ = try page.put("join", on: all)
+        #expect(page.has("join", all))
+    }
+
+    @Test mutating func smallNotesGetTheirStroke() throws {
+        let old = page
+        _ = try page.put("grace-short", on: at(1, 2))
+        #expect(page.has("grace-short", at(1, 2)) && !page.hasStrokes, "the one in bar 9 has none yet")
+        told(from: old, "small D5:8 slash")
+        page.stroke(true)
+        #expect(page.hasStrokes && page.has("grace-short", at(9, 2)))
+        page.stroke(false)
+        #expect(!page.has("grace-short", at(1, 2)) && page.event(at(1, 2).notes.first!)?.isGrace == true)
+    }
+
+    /// Two notes that were read in full size: the bar still adds up without them.
+    @Test mutating func twoNotesBecomeSmall() throws {
+        let two = from(3, 1, to: 3, 2)
+        _ = try page.put("grace-short", on: two)
+        #expect(page.has("grace-short", two) && page.excess(2) == 0)
+        #expect(page.bars[2].voices[0].events.map(\.length) == events("F5:16 E5:16 D5:2 C5:2").map(\.length))
+    }
+
+    /// Lit where the sign can be seen, also one that only reminds; the second tap takes it away.
+    @Test(arguments: ["natural", "sharp", "flat"]) mutating func signsBeforeANote(_ id: String) throws {
+        let old = page
+        #expect(!page.has(id, at(3, 3)))
+        _ = try page.put(id, on: at(3, 3))
+        #expect(page.has(id, at(3, 3)) && page.shownSigns(2)[at(3, 3).notes.first!]?.isShown == true)
+        told(from: old, "bar 3 right")
+        _ = try page.put(id, on: at(3, 3))
+        #expect(!page.has(id, at(3, 3)) && page.shownSigns(2)[at(3, 3).notes.first!]?.isShown == false)
+        #expect(page.event(at(3, 3).notes.first!)?.pitches.map(\.key) == [pitch("D5").key])
+    }
+
+    /// The natural sign that a page needs after a sharp is lit as well, and can go.
+    @Test mutating func aNaturalSignThatWasReadIsLit() throws {
+        page.bars[5].voices[0].events = events("C#5:2 C5:4 E5:4")
+        #expect(page.has("natural", at(6, 2)) && !page.has("natural", at(6, 3)))
+        _ = try page.put("natural", on: at(6, 2))
+        #expect(!page.has("natural", at(6, 2)))
+    }
+
+    /// A note goes up by steps; what stands at it stays.
+    @Test mutating func aNoteMovesWithItsSlur() throws {
+        _ = try page.put("slur", on: from(3, 1, to: 3, 3))
+        let old = page
+        try page.move(at(3, 1), steps: 3)
+        #expect(page.event(at(3, 1).notes.first!)?.pitches.map(\.step) == [pitch("B5").step] && here(at(3, 1)) == ["Slur B–D"])
+        told(from: old, "F5:8", "B5:8")
+    }
+
+    /// The bars of one hand alone: the other one keeps its notes.
+    @Test(arguments: [(0, 1), (1, -1), (1, 7)]) mutating func oneHandMoves(_ hand: Int, _ steps: Int) throws {
+        let old = page
+        try page.move(bars(1, 10, hand: hand), steps: steps)
+        for bar in page.bars.indices {
+            #expect(page.bars[bar].voices[1 - hand] == old.bars[bar].voices[1 - hand])
+            #expect(page.bars[bar].voices[hand].events.map { $0.pitches.map(\.step) } == old.bars[bar].voices[hand].events.map { $0.pitches.map { $0.step + steps } })
+        }
+    }
+
+    // MARK: Signs at notes
+
+    /// Each stands there with its name, goes by its button, and by its name.
+    @Test(arguments: [("mf", "mf"), ("accent", "Accent"), ("finger-4", "Finger 4"), ("trill-mark", "Trill"), ("tenuto", "Tenuto"), ("cue", "Small notes beside the piece")]) mutating func aSignAtANote(_ id: String, _ name: String) throws {
+        let old = page, note = at(4, 2)
+        for isByName in [false, true] {
+            _ = try page.put(id, on: note)
+            #expect(page.has(id, note) && here(note) == [name])
+            told(from: old, "bar 4")
+            if isByName { try take(name, of: note) } else { _ = try page.put(id, on: note) }
+            #expect(!page.has(id, note) && here(note).isEmpty)
+            #expect(page.bars[3].voices == old.bars[3].voices)
+        }
+    }
+
+    /// Louder and softer go from the first note to the last.
+    @Test(arguments: [("crescendo", "Louder"), ("diminuendo", "Softer")]) mutating func louderAndSofter(_ id: String, _ name: String) throws {
+        let row = from(2, 1, to: 2, 4), old = page
+        _ = try page.put(id, on: row)
+        #expect(page.has(id, row) && here(at(2, 2)).isEmpty && here(at(2, 1)) == [name])
+        told(from: old, "bar 2")
+        try take(name, of: row)
+        #expect(page == old)
+    }
+
+    /// The left hand's chord of bar 9 is rolled: lit, away and back.
+    @Test mutating func aRolledChord() throws {
+        let chord = at(9, 1, left: true)
+        for isOn in [true, false, true] {
+            _ = try page.put("arpeggiate", on: chord)
+            #expect(page.has("arpeggiate", chord) == isOn && here(chord) == (isOn ? ["Rolled chord"] : []))
+        }
+    }
+
+    /// Of bars and one hand: an octave line over its staff alone.
+    @Test mutating func anOctaveLineOverOneHand() throws {
+        let right = bars(1, 3, hand: 0), old = page
+        _ = try page.put("8va", on: right)
+        #expect(page.has("8va", right) && !page.has("8va", bars(1, 3, hand: 1)))
+        #expect((0..<4).map { page.up($0, 0, 0) } == [1, 1, 1, 0] && (0..<4).allSatisfy { page.up($0, 1, 0) == 0 })
+        #expect(page.bars[2].voices[1] == old.bars[2].voices[1] && page.bars[2].voices[0].events[0].pitches[0].key == old.bars[2].voices[0].events[0].pitches[0].key + 12)
+        _ = try page.put("8va", on: right)
+        #expect(page == old)
+    }
+
+    // MARK: Words
+
+    /// Words stand there as they were typed; by what they say they are a tempo or an ending. An empty text takes them away.
+    @Test(arguments: [("words", "dolce", "“dolce”"), ("words", "poco cresc.", "“poco cresc.”"), ("tempo", "Moderato", "“Moderato”"), ("movement", "Romanze", "“Romanze”"), ("loudness", "mfp", "mfp"), ("ending", "1.-3.", "Ending 1.-3.")])
+    mutating func wordsAreWritten(_ id: String, _ text: String, _ name: String) throws {
+        let old = page, choice = id == "loudness" || id == "words" ? at(7, 1) : bars(7)
+        try page.write(id, text, on: choice)
+        #expect(here(choice) == [name])
+        told(from: old, text)
+        try page.write(id, "", on: choice)
+        #expect(here(choice).isEmpty)
+    }
+
+    @Test(arguments: [("loudness", "loud"), ("ending", "last")]) mutating func wordsThatSayNothingAreRefused(_ id: String, _ text: String) {
+        let old = page
+        #expect(throws: Pick.Refusal.self) { try page.write(id, text, on: bars(7)) }
+        #expect(page == old)
+    }
+
+    // MARK: Bars
+
+    @Test mutating func aBlockIsRepeatedWithOneTap() throws {
+        let old = page
+        _ = try page.put("repeat", on: bars(6, 8))
+        #expect(page.has("repeat", bars(6, 8)) && page.has("repeat-begin", bars(6)) && page.has("repeat-end", bars(8)))
+        #expect(!page.has("repeat-end", bars(6)) && !page.has("repeat-begin", bars(8)))
+        #expect(here(bars(6, 8)) == ["Repeat begins, bar 6", "Repeat ends, bar 8"])
+        told(from: old, "bar 6: + repeat begins", "bar 8: + repeat ends")
+        _ = try page.put("repeat", on: bars(6, 8))
+        #expect(page == old)
+    }
+
+    @Test(arguments: [("repeat-begin", "Repeat begins"), ("repeat-end", "Repeat ends"), ("light-light", "Double bar line"), ("light-heavy", "Final bar line")]) mutating func linesOfABar(_ id: String, _ name: String) throws {
+        let old = page
+        _ = try page.put(id, on: bars(7))
+        #expect(page.has(id, bars(7)) && here(bars(7)) == [name])
+        told(from: old, "bar 7: + ")
+        _ = try page.put(id, on: bars(7))
+        #expect(page == old)
+    }
+
+    /// A second movement that begins after a short bar: the bars beside the line are as long as both hands are, none is said to be too short.
+    @Test mutating func aSecondMovementWithItsOwnRepeats() throws {
+        for (bar, right, left) in [(6, "C5:2.", "A2:2."), (7, "D5:4", "G2:4")] { page.bars[bar - 1].voices = [Sheet.Voice(staff: 0, events: events(right)), Sheet.Voice(staff: 1, events: events(left))] }
+        #expect(page.excess(5) != 0 && page.excess(6) != 0)
+        _ = try page.put("light-heavy", on: bars(6))
+        try page.write("movement", "Romanze", on: bars(7))
+        #expect(page.excess(5) == 0 && page.excess(6) == 0 && here(bars(7)) == ["“Romanze”"])
+        _ = try page.put("repeat-end", on: bars(8))
+        _ = try page.put("repeat-begin", on: bars(9))
+        #expect(page.has("repeat", bars(7, 8)), "from the beginning of the movement")
+        #expect(page.has("repeat-begin", bars(9)) && page.excess(7) == 0 && page.excess(8) == 0)
+    }
+
+    // MARK: Pages put together
+
+    /// The second page of a file comes after the bars of the first one, with its slurs.
+    @Test mutating func theNextPageGoesOn() throws {
+        _ = try page.put("slur", on: from(1, 1, to: 2, 1, left: true))
+        let one = page
+        page.append(one)
+        #expect(page.bars.count == 20 && Array(page.bars[..<10]) == one.bars)
+        #expect(here(bars(1, 2, hand: 1)) == ["Slur C–G, bars 1 to 2"] && here(bars(11, 12, hand: 1)) == ["Slur C–G, bars 11 to 12"])
+    }
+}

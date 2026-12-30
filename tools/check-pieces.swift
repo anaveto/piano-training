@@ -1,9 +1,8 @@
 // Checks changes to a sheet, writing by hand and in time, playing in free tempo, the store of pieces and the course of passages.
+//   tools/session/build.sh OUT tools/check-pieces.swift -O
 //   check-pieces FOLDER [FILE...]     FOLDER: empty; FILE: MusicXML, of which "read-" ones came from pictures. Needs Verovio's data beside it.
 import Foundation
-import os
 
-let log = Logger(subsystem: "check", category: "check")
 // Without check-ups (tools/check-skills.swift has them).
 UserDefaults.standard.register(defaults: ["checkUp": false])
 var failed = 0

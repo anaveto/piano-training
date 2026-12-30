@@ -1,12 +1,10 @@
 // Lead sheets: every tune with every way of playing in every key has chords of its symbols, under the tune and in reach of the hand; engraved,
 // and played exactly, each one is right.
-//   swiftc -O -swift-version 5 -I ../Verovio/include -L ../Verovio/macosx -o check-leads check-leads.swift(as main.swift) player.swift
-//   ../PianoTraining/FirstSteps.swift and those of check-course.swift; check-leads FILE.leads PART PARTS
+//   tools/session/build.sh OUT tools/check-leads.swift -O     with the keys of tools/player.swift
+//   check-leads FILE.leads PART PARTS
 // beside a folder `data`, see Engraver.swift.
 import Foundation
-import os
 
-let log = Logger(subsystem: "check", category: "leads")
 setvbuf(stdout, nil, _IOLBF, 0)
 var bad: [String: Int] = [:]
 func fail(_ kind: String, _ text: String) { bad[kind, default: 0] += 1; if bad[kind]! < 6 { print("BAD ", kind, text) } }

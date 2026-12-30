@@ -715,8 +715,8 @@ struct TrainingView<Question: View, Controls: View>: View {
     private var subject: Subject { course.subject }
     private var rows: Int { subject == .notes ? settings.noteErrors : subject == .byEar ? settings.byEarErrors : subject == .theory ? settings.theoryErrors : settings.chordErrors }
 
-    /// In a small window the question comes before the rows of errors: so many leave it what it needs, a passage more than a few notes.
-    private func fitting(_ height: Double) -> Int { max(1, Int(((1 - share) * height - 96 - 68 - (subject == .theory ? 420 : 230)) / 28)) }
+    /// In a small window the question comes before the rows of errors: so many leave it what it needs, a passage or a staff more than a few words.
+    private func fitting(_ height: Double) -> Int { max(1, Int(((1 - share) * height - 96 - 68 - ([.theory, .notes].contains(subject) ? 420 : 230)) / 28)) }
 
     var body: some View {
         GeometryReader { area in

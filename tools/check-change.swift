@@ -1,5 +1,6 @@
 // Changes the settings while an exercise is open, in each training with a beat and in the questions: which exercise stands there after it, from where,
-// what is counted. Built and run as check-session.swift; a word as the argument runs only the parts whose name has it.
+// what is counted. Run as check-session.swift; a word as the argument runs only the parts whose name has it.
+//   tools/session/build.sh OUT tools/check-change.swift
 import Foundation
 
 setvbuf(stdout, nil, _IOLBF, 0)
@@ -141,7 +142,7 @@ part("twice") {
 part("rest") {
     var (s, settings) = open(cases[1]); let r = s.r, old = r.passages.map(\.id), items = r.passages.map(\.item)
     s.hand.go(Clock.now + 9); r.pause(); settings.strict.share = 5; r.adopt(settings)
-    expect("those after it are the same keys, by the new rules", r.passages.map(\.id) == old && r.passages.map(\.item) == items && r.passages.allSatisfy { $0.strict?.share == 5 })
+    expect("those after it are the same keys, by the new rules", r.passages.map(\.id) == old && r.passages.map(\.item) == items && items.count > 1 && r.passages.allSatisfy { $0.isPractice || $0.strict?.share == 5 } && !r.passages.allSatisfy(\.isPractice))
 }
 part("free tempo") {
     var (s, settings) = open(cases[1]) { $0.technique.isFree = true }; let r = s.r

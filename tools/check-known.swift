@@ -1,11 +1,10 @@
 // Checks what is known of a piece against pages that were read from pictures: the name, and the notes that it decides.
+//   tools/session/build.sh OUT tools/check-known.swift
 //   check-known LIST FOLDER [Identify.notes Repertoire.list]     LIST: lines of NAME, picture, what the reader wrote and the typed score, with tabs between;
 //   FOLDER/NAME.json: the notes before and after, and the changes. WORDS=FILE: the lines of text of each page (work: scripts/identify/ocr.swift). (Bravura.otf stands beside the program)
 import Foundation
 import ImageIO
-import os
 
-let log = Logger(subsystem: "check", category: "check")
 var failed = 0
 setvbuf(stdout, nil, _IOLBF, 0)
 func check(_ right: Bool, _ what: String) {

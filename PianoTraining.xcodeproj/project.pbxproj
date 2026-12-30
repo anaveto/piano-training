@@ -27,7 +27,6 @@
 			LearningView.swift,
 			Log.swift,
 			Midi.swift,
-			Notation.swift,
 			OptionsView.swift,
 			Originals.swift,
 			Palette.swift,
