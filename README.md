@@ -19,7 +19,7 @@ This page describes version 35.11 (December 2026). The practice times and result
 
 **Reading**
 
-- **Sight reading** (needs music files). Short extracts of real pieces and songs that you have not seen before, in every key, with the metronome or at your own pace. What is not easy yet comes again until it is perfect once. For beginners it starts with one hand and three notes.
+- **Sight reading** (needs music files). Short extracts of real pieces and songs that you have not seen before, in every key, with the metronome or at your own pace. What is not easy yet comes again until it is perfect once, for four tries at most. For beginners it starts with one hand and three notes.
 - **Lead sheets** (needs music files). You play a tune with chord symbols and add an accompaniment of your own, from single bass notes to walking bass.
 
 **Listening**
@@ -87,7 +87,7 @@ The Repertoire page needs files that are not in this repository and cannot be ma
 
 - Green is right, yellow is not quite right, red is wrong or missing.
 - A small sign beside a yellow or red note says why: early, late, too short, too long, missed, or which key was played instead. A tap shows by how much.
-- What counts is the key, the moment and the length of the note, in Scales and exercises also evenness and loudness.
+- What counts is the key, the moment and the length of the note, in Scales and exercises also evenness. The loudness that the signs ask for counts only if you want it to.
 - You can set how strict the app is.
 
 [All signs and limits](docs/how-it-judges.md)

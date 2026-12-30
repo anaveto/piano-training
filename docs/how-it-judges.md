@@ -5,10 +5,12 @@ The app compares each key that is pressed with the written note: which key, when
 ## Colors
 
 - **Green:** right.
-- **Yellow:** the right key, but not quite: a little early or late, too short, too long, or uneven.
+- **Yellow:** the right key, but not quite: a little early or late, too short, too long, or uneven. Where loudness, melody or pedal count, also the note at which they did not come.
 - **Red:** wrong or missing. A note is wrong also when the right key follows, late, after a wrong one.
 
 The colors come for a whole bar at a time, once the next bar begins. A note is green up to 100 ms before or after its beat. A key belongs to a note up to 300 ms before or after it.
+
+An exercise that is green all over is perfect, in every training. One that was not perfect says at once why: "not clean at 60: bar 2 of 4: late by 130 ms".
 
 ## Signs
 
@@ -28,7 +30,7 @@ Beside each yellow or red note stands a small sign that says why. A tap near it 
 | + | a key too many |
 | ✕ | a wrong key that belongs to no single note |
 | two note heads apart | the notes of a chord, or the hands, not together |
-| *f* or *p* on a colored ground | louder or softer than its neighbors |
+| *f* or *p* on a colored ground | louder or softer than its neighbors, or than the signs ask for |
 | pedal line with an arrow | the pedal came down too late, or up too early or too late |
 
 Signs and colors can be switched off.
@@ -41,6 +43,12 @@ Signs and colors can be switched off.
 - **Staccato** is green up to three quarters of the length.
 - This holds from 10 to 300 beats a minute.
 - **The pedal** can hold a note as well as the hand. What counts is the sound. In Scales and exercises the fingers have to hold it.
+
+## Loudness
+
+- Louder or softer than the signs ask for is told after the exercise and is no mistake.
+- "Dynamics: Counts" in the options makes it one, in Sight reading, Learn a piece, and Scales and exercises. The melody above the rest and the pedal have the same choice in Sight reading and Learn a piece.
+- In Learn a piece a single note that is louder or softer than its neighbors counts only with "Dynamics: Counts", or in a passage whose speed is pushed by hand.
 
 ## Ornaments
 

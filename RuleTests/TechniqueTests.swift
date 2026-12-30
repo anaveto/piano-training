@@ -13,8 +13,8 @@ import Testing
         own.hand.change = { number, tick, _, hit in number == 1 && tick == 960 ? [Hit(key: hit.key + 1, on: hit.on, off: hit.off)] : [hit] }
         #expect(own.names == ["E♭ major scale"])
         let report = try own.report("% right")
-        #expect(report.hasPrefix("E♭ major scale: "))
-        #expect(!report.contains(": 100% right"))
+        #expect(report.contains("% right · not clean at 60: bar 1 of 2: ") && report.contains(" played instead of "), "\(report)")
+        #expect(!report.contains("100% right"))
         #expect(own.names == ["E♭ major scale"])
         // Its figures stand there for when the music rests.
         let figures = try #require(own.reader.figures)
@@ -185,7 +185,7 @@ import Testing
         let own = try Sitting(.technique, push: "{}", keys: "7", tempo: 140)
         own.isUneven = true
         let first = try own.report("% right")
-        #expect(first.contains("not clean at 140: 4 in free tempo, then 93"))
+        #expect(first.contains("not clean at 140: bar 1 of ") && first.hasSuffix(" · 4 in free tempo, then 93"), "\(first)")
         #expect(first.contains("2nd of 4 late") && first.contains("3rd of 4 early"))
         // The third of each four and the second of them are marked, the others not.
         let graded = own.reader.passages[1], marks = Dictionary(grouping: graded.piece.notes.indices.filter { graded.piece.notes[$0].key > 0 && graded.piece.notes[$0].start < 3840 }) { graded.piece.notes[$0].start / 120 % 4 }
@@ -266,7 +266,7 @@ import Testing
 
     /// Music without a sign for loud and soft gets some from the app, and they count.
     @Test func signsWhereTheMusicHasNone() throws {
-        let own = try Sitting(.keys, shaded: #""autoKeys":false,"options":{"dynamics":"Counts","shaded":100}"#)
+        let own = try Sitting(.keys, shaded: #""autoKeys":false,"technique":{"dynamics":"Shown"},"options":{"dynamics":"Counts","shaded":100}"#)
         own.shades()
         #expect(own.reader.passages.allSatisfy { !$0.piece.signs.isEmpty })
         let report = try own.report("dynamics ")

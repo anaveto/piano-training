@@ -222,6 +222,7 @@ struct TrainingRows: Rowed {
             Section { Page("Notes and ways of playing", "What is played while “Automatic” is off, or with “Only what is chosen”: scales, chords, finger patterns, leaps, keys.", entries: { TechniqueMaterial.nodes(settings.technique) }) { PaperForm { TechniqueMaterial() } } }
             TechniqueWays()
             Section("Tempo") { TechniqueTempo() }
+            TechniqueDynamics()
             TechniqueSheet()
             technique
             FirstTime(settings: $settings, subject: subject)
@@ -833,7 +834,7 @@ struct OnceEach: Rowed {
     @Binding var settings: Settings
 
     var rows: some Part {
-        Toggle("Each passage only once", "On: the next one follows however it went. Off: one that was not over \(AtSight.easy)% right the first time stays, in free tempo and in time in turn, until it is perfect once in time. The Skip button leaves it.", isOn: $settings.once).padding(.vertical, 6)
+        Toggle("Each passage only once", "On: the next one follows however it went. Off: one that was not over \(AtSight.easy)% right the first time stays, in free tempo and in time in turn, until it is perfect once in time, or came \(AtSight.most) times in time. The Skip button leaves it.", isOn: $settings.once).padding(.vertical, 6)
     }
 }
 

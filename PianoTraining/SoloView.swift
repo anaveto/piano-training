@@ -118,7 +118,7 @@ struct SoloStage: View {
                     .frame(maxWidth: .infinity).overlay { sign?.fixedSize(horizontal: false, vertical: true) }.padding(.top, 8)
                 Spacer(minLength: 0)
                 KeysPicture(strong: shows ? exercise.way == .guide ? own.guide : own.tones : [], light: shows ? exercise.way == .tones ? [] : exercise.way == .guide ? own.scale : own.scale.subtracting(own.tones) : [],
-                            pressed: trainer.pressed.mapValues { settings.color($0 ? .right : .wrong) }, sounding: isHidden ? [] : trainer.sounding)
+                            pressed: trainer.pressed.mapValues { settings.color($0) }, sounding: isHidden ? [] : trainer.sounding)
                     .frame(maxHeight: 220)
                 if trainer.phase != .stopped {
                     HStack(spacing: 20) {
@@ -188,7 +188,7 @@ struct SoloStage: View {
 /// Four octaves of a keyboard from C3 on.
 struct KeysPicture: View {
     let strong: Set<Int>, light: Set<Int>
-    /// The keys that are down, in the colour of right or wrong.
+    /// The keys that are down, in the colour of what they count for.
     let pressed: [Int: Color]
     let sounding: Set<Int>
     private static let whites = (48...96).filter { [0, 2, 4, 5, 7, 9, 11].contains($0 % 12) }

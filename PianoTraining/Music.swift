@@ -141,8 +141,8 @@ struct Options: Codable, Equatable {
     var shift = 0
 
     enum Judged: String, Codable, CaseIterable { case no = "Off", shown = "Shown", counted = "Counts" }
-    /// The loudness that the signs ask for, the melody louder than the rest, and the right pedal.
-    var dynamics = Judged.counted, melody = Judged.no, pedal = Judged.no
+    /// The loudness that the signs ask for, the melody louder than the rest, and the right pedal. A loudness that did not come is told, and no mistake unless the user wants it so.
+    var dynamics = Judged.shown, melody = Judged.no, pedal = Judged.no
     /// Per cent of the exercises without signs for the loudness that get some: those that went worst.
     var shaded = 50
     /// Steps of loudness (of 127) that the melody is louder at least.
@@ -485,8 +485,10 @@ struct Settings: Codable, Equatable {
         // Sixteenths at 180 were wanted before; beyond 120 speed gains little.
         if let old = try JSONSerialization.jsonObject(with: data) as? [String: Any], old["practiceBlock"] == nil, technique.most == 720 { technique.most = Technique().most }
         if let old = try JSONSerialization.jsonObject(with: data) as? [String: Any], (old["push"] as? [String: Any])?["begins"] == nil, stuckDays == 7 { stuckDays = 1 }
-        // Before version 18 the loudness was not judged unless the user chose it.
-        if let old = try JSONSerialization.jsonObject(with: data) as? [String: Any], old["levels"] == nil { (self.options.dynamics, playing.options.dynamics) = (.counted, .counted) }
+        // Before version 18 the loudness was not judged, and from then on until 35.11 it counted: neither was chosen by the user.
+        if let old = try JSONSerialization.jsonObject(with: data) as? [String: Any], (old["technique"] as? [String: Any])?["dynamics"] == nil {
+            for path in [\Settings.options.dynamics, \.playing.options.dynamics] where old["levels"] == nil || self[keyPath: path] == .counted { self[keyPath: path] = .shown }
+        }
         // Before version 22 the length was not judged in these unless the user chose it, and new questions of Theory came with their answer.
         if let old = try JSONSerialization.jsonObject(with: data) as? [String: Any], old["cursor"] == nil { (harmony.judgeLength, leads.judgeLength, rhythm.judgeLength, theory.showNew) = (true, true, true, false) }
         // Before version 23 a rhythm was known at the tempo of its start, and could go on up to 160.

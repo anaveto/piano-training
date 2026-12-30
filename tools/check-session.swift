@@ -1205,10 +1205,13 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
         return shares.map { own.count($0); return own.isOver ? "next" : "stays" }.joined(separator: " ")
     }
     expect("90 of 100 stays, 91 is easy: \(way(0.9)), \(way(0.904)), \(way(0.91))", way(0.9) == "stays" && way(0.904) == "stays" && way(0.91) == "next")
-    expect("then only a perfect one ends it: \(way(0.5, 0.95, 0.999, 1))", way(0.5, 0.95, 0.999, 1) == "stays stays stays next")
+    expect("then a perfect one ends it, at the second, third and fourth try: \(way(0.5, 1)), \(way(0.5, 0.95, 1)), \(way(0.5, 0.95, 0.999, 1))", way(0.5, 1) == "stays next" && way(0.5, 0.95, 1) == "stays stays next" && way(0.5, 0.95, 0.999, 1) == "stays stays stays next")
+    expect("after four tries the next one comes: \(way(0.5, 0.95, 0.999, 0.8))", way(0.5, 0.95, 0.999, 0.8) == "stays stays stays next")
     var broken = AtSight(); broken.breakOff(); broken.count(0.95)
     let isStaying = !broken.isOver; broken.count(1)
     expect("broken off, then 95 of 100 stays and a perfect one ends it", isStaying && broken.isOver)
+    var left = AtSight(); let stay = (0..<4).map { _ in left.breakOff(); return !left.isOver }
+    expect("broken off four times, then the next one: \(stay), \(left.words ?? "")", stay == [true, true, true, false] && left.words == "4 tries, on to the next one")
 
     let all: [(name: String, subject: Subject, set: (inout Settings) -> Void)] = [
         ("Sight reading, automatic", .keys, { $0.autoKeys = true }), ("Sight reading, chosen", .keys, { $0.autoKeys = false }),
@@ -1256,6 +1259,8 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
         }
         tell("all right", play(0, rounds: 3), ["new beat", "new beat", "new beat"])
         tell("wrong twice", play(2, rounds: 6), ["new beat", "free", "beat", "free", "beat", "new beat", "free", "beat", "free", "beat"])
+        // The fourth one is wrong as the three before: the next passage, and in its own first try it is new.
+        tell("never right", play(4, rounds: 5), ["new beat", "free", "beat", "free", "beat", "free", "beat", "new beat"])
         tell("wrong, and only once each", play(9, rounds: 3, once: true), ["new beat", "new beat", "new beat"])
         // Over the time that was set it goes on until it is perfect, and then the session ends.
         let late = play(2, rounds: 6, isLate: true)
