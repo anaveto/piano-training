@@ -13,8 +13,8 @@ import Testing
         own.hand.change = { number, tick, _, hit in number == 1 && tick == 960 ? [Hit(key: hit.key + 1, on: hit.on, off: hit.off)] : [hit] }
         #expect(own.names == ["E♭ major scale"])
         let report = try own.report("% right")
-        #expect(report.hasPrefix("E♭ major scale: "))
-        #expect(!report.contains(": 100% right"))
+        #expect(report.contains("% right · not clean at 60: bar 1 of 2: ") && report.contains(" played instead of "), "\(report)")
+        #expect(!report.contains("100% right"))
         #expect(own.names == ["E♭ major scale"])
         // Its figures stand there for when the music rests.
         let figures = try #require(own.reader.figures)

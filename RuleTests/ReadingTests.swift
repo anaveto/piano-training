@@ -406,7 +406,7 @@ import Testing
         reader.start(settings, waiting: false)
         #expect(reader.passages.allSatisfy { $0.hand == 0 && $0.plays == "The app plays the left hand" }, "\(reader.passages.map { $0.plays ?? "-" })")
         hand.go(Clock.now + 200) { reader.playing == 2 }
-        #expect(try #require(reader.accuracy) == 1)
+        #expect(try #require(reader.accuracy) == 1, "\(reader.passages.prefix(2).map { "\($0.id): \($0.account)" })")
         let own = reader.passages[0], left = own.piece.notes.filter { $0.staff == 1 && $0.key > 0 && $0.end > $0.start }
         #expect(player.performed.first?.notes.isEmpty == left.isEmpty)
         reader.stop()

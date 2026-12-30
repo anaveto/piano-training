@@ -821,7 +821,8 @@ final class Passage {
             guard !isPerfect, own.mark == .off, let note = own.note else { return true }
             return signed[note] != nil || isOff(note) && (isYellow || evenly?.isClean == false) || faults[note] != nil && evenly?.isClean == false
         }.sorted { ($0.mark == .wrong ? 0 : 1, $0.tick) < ($1.mark == .wrong ? 0 : 1, $1.tick) }
-        let told = all.map { own in [bar(own.tick), own.info.first?.components(separatedBy: ", ").prefix(2).joined(separator: ", ")].compactMap { $0 }.joined(separator: ": ") }
+        // The same in both hands is said once.
+        let told = all.map { own in [bar(own.tick), own.info.first?.components(separatedBy: ", ").prefix(2).joined(separator: ", ")].compactMap { $0 }.joined(separator: ": ") }.reduce(into: [String]()) { if !$0.contains($1) { $0.append($1) } }
         return told + (next == nil ? [] : ["not played to its end"]) + (told.isEmpty ? evenly?.problems ?? [] : [])
     }
     /// The same as the page has room for: the first two, or where many were uneven the first one and what they have in common.
