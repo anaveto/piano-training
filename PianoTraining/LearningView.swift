@@ -92,7 +92,7 @@ struct LearningView: OpenPage {
         }
         running = (stage, piece.plays)
         // A section begins well below the piece's tempo.
-        let tempo = max(10, piece.sheet.tempo * (pushes ? 60 : 100) / 100)
+        let tempo = max(10, Int(piece.sheet.speed(at: bars.lowerBound)) * (pushes ? 60 : 100) / 100)
         log.notice("step by step \(id, privacy: .public): \(String(describing: stage), privacy: .public), tempo \(tempo) of \(piece.sheet.tempo)")
         part = SightReader.Part(id: id, bars: bars, tempo: tempo, isFree: isFree, repeats: false, pushes: pushes, asPrinted: stage == .whole || stage == .free)
     }

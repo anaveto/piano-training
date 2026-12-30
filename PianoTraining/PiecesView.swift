@@ -367,7 +367,8 @@ struct PieceView: OpenPage {
         nonmutating set { marked = newValue }
     }
     private var bars: Range<Int> { chosen ?? 0..<(piece?.sheet.bars.count ?? 0) }
-    private var tempo: Int { max(10, (piece?.sheet.tempo ?? 60) * settings.playing.tempo / 100) }
+    /// Of the first bar that is played.
+    private var tempo: Int { max(10, Int((piece.map { $0.sheet.speed(at: bars.isEmpty ? 0 : bars.lowerBound) } ?? 60) * Double(settings.playing.tempo) / 100)) }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -494,8 +495,7 @@ struct PieceView: OpenPage {
             Picker("How often", nil, selection: times) { ForEach(Times.allCases, id: \.self) { Text($0.rawValue) } }
         } label: { Label(times.wrappedValue.rawValue, systemImage: "repeat").frame(minWidth: 244, alignment: .leading) }
             .fixedSize()
-        // Only the whole piece has them.
-        if chosen == nil, piece.sheet.hasRepeats { Toggle("Repeats as printed", nil, isOn: $settings.playing.asPrinted).fixedSize() }
+        if piece.sheet.hasRepeats(bars) { Toggle("Repeats as printed", nil, isOn: $settings.playing.asPrinted).fixedSize() }
     }
 
     private enum Times: String, CaseIterable { case once = "Once", again = "Again and again", faster = "Get faster when perfect" }
@@ -513,8 +513,17 @@ struct PieceView: OpenPage {
         SightReader.Part(id: id, bars: bars, tempo: tempo, sharps: sharps, hand: hand == 2 ? nil : hand, isFree: settings.playing.isFree, repeats: settings.playing.repeats, pushes: settings.playing.pushes, asPrinted: settings.playing.asPrinted)
     }
 
-    /// It was pushed to its limit today.
-    private var rests: Bool { settings.playing.pushes && !settings.playing.isFree && Speeds.shared.rests(part(at: tempo).speed, 0) }
+    /// It was pushed to its limit today, each of its movements.
+    private var rests: Bool { settings.playing.pushes && !settings.playing.isFree && (piece.map { part(at: tempo).movements(of: $0.sheet) } ?? []).allSatisfy { Speeds.shared.rests($0.speed, 0) } }
+    private func fastest(_ piece: Work) -> String? {
+        let all = part(at: tempo).movements(of: piece.sheet), best = all.compactMap { own in
+            Speeds.shared.best[own.speed + ":0"].map { best in
+                let name = all.count > 1 ? piece.sheet.movements.first { $0.contains(own.bars.lowerBound) }.flatMap(piece.sheet.name(ofMovement:)).map { "\($0) " } ?? "" : ""
+                return "\(name)\(piece.sheet.metres[own.bars.lowerBound].tempo(best.tempo)), \(best.at.formatted(date: .abbreviated, time: .omitted))"
+            }
+        }
+        return best.isEmpty ? nil : "Fastest clean: " + best.joined(separator: " · ")
+    }
 
     private func actions(_ piece: Work) -> some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -546,7 +555,7 @@ struct PieceView: OpenPage {
                 Button("Use the left hand under other chords", systemImage: "pianokeys") { use(own) }.buttonStyle(.tall)
             }
             if let message { Text(message).foregroundStyle(.secondary) }
-            if let best = Speeds.shared.best[part(at: tempo).speed + ":0"] { Text("Fastest clean: \(shown(best.tempo)), \(best.at.formatted(date: .abbreviated, time: .omitted))").foregroundStyle(.secondary) }
+            if let best = fastest(piece) { Text(best).foregroundStyle(.secondary) }
             HStack(spacing: 16) {
                 Button { listening == nil ? listen(piece) : hush() } label: { Label(listening == nil ? "Listen" : "Stop", systemImage: listening == nil ? "speaker.wave.2.fill" : "stop.fill").frame(maxWidth: .infinity, maxHeight: .infinity).padding(.vertical, 6) }.buttonStyle(.bordered)
                 Button { play() } label: { Label(rests ? "Rests until tomorrow" : midi.connected == nil ? "Keyboard disconnected" : "Play", systemImage: "play.fill").frame(maxWidth: .infinity, maxHeight: .infinity).padding(.vertical, 6) }.buttonStyle(.main).disabled(rests)
@@ -607,9 +616,11 @@ struct PieceView: OpenPage {
 
     private func listen(_ piece: Work) {
         do {
+            let order = piece.sheet.order(bars).map { $0 - bars.lowerBound }
             var sheet = piece.sheet.fitted.excerpt(bars)
+            sheet.tempo = Int(piece.sheet.speed(at: bars.lowerBound).rounded())
             if let sharps { sheet = try sheet.transposed(to: sharps) }
-            let start = try player.perform(sheet.sounding(tempo: tempo, staff: hand == 2 ? nil : hand)), own = bars, clock = sheet.clock(tempo: tempo)
+            let start = try player.perform(sheet.sounding(tempo: tempo, staff: hand == 2 ? nil : hand, order: order)), own = bars, clock = sheet.clock(tempo: tempo, order: order)
             listening = (start, own, clock)
             Task {
                 try? await Task.sleep(for: .seconds(start - SightReader.now + clock.end))

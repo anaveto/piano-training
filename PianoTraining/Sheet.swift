@@ -107,6 +107,8 @@ struct Sheet: Codable, Equatable {
         var isBare: Bool { voices.allSatisfy { $0.events.allSatisfy(\.pitches.isEmpty) } && [signs?.isEmpty, octaves?.isEmpty].allSatisfy { $0 != false } && opens != true && closes == nil && ending == nil && edge == nil }
         /// The page asks for swing from here on: 8 for eighths, 16 for sixteenths, 0 for straight ones.
         var swing: Int?
+        /// The bars are numbered anew from here on: another movement begins, also where no name stands.
+        var isFirst: Bool?
     }
 
     var title = "", composer = ""
@@ -379,7 +381,12 @@ extension Sheet {
             var turn = 0, sounds = 0, shifts: [(staff: Int, bar: Int, tick: Int, up: Int)] = []
             // One staff alone is the hand that its clef belongs to.
             let alone = all.count == 1 && piano == nil && part.every("clef").first?.text("sign") == "F" ? 1 : 0
+            var count = 0
             for (index, measure) in part.all("measure").enumerated() {
+                // After a final bar line or a repeat the numbers begin anew where another movement does.
+                let own = Int(measure.attributes["number"] ?? "")
+                if number == 0, index > 0, let own, own < 2, count > 1, isOwn || bars[index - 1].edge == "light-heavy" || bars[index - 1].closes != nil { bars[index].isFirst = true }
+                count = own ?? 0
                 var now = 0.0, last = 0.0, longest = 0.0, voices: [String: Lane] = [:], order: [String] = [], lane = "", place = 0, isUnder = false
                 // The times of the file, and those that the lengths of the notes add up to.
                 var times: [Int: Int] = [:]

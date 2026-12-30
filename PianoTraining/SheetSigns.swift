@@ -54,7 +54,76 @@ extension Sheet {
     }
 }
 
+extension Sheet {
+    /// The movements of the work. Each begins where the page names a part of it, or where the bars are numbered anew. The trio of a dance, a variation or a coda belongs to what stands
+    /// before it, and so does everything from which the page leads back over a heading.
+    var movements: [Range<Int>] {
+        guard !bars.isEmpty else { return [] }
+        var starts = [0] + bars.indices.dropFirst().filter(beginsPart)
+        if starts.count > 1 {
+            for bar in bars.indices { for sign in bars[bar].signs ?? [] where sign.name == "jump" {
+                let own = starts.lastIndex { $0 <= bar }!
+                if own > 0, let goal = goal(of: sign.text ?? "", in: starts[own]..<(own + 1 < starts.count ? starts[own + 1] : bars.count), starts[...own]) { starts.removeAll { goal < $0 && $0 <= bar } }
+            } }
+        }
+        return zip(starts, starts.dropFirst() + [bars.count]).map { $0..<$1 }
+    }
+
+    private func beginsPart(_ bar: Int) -> Bool {
+        // Each variation may be numbered by itself.
+        if bars[bar].isFirst == true, !Sign.words(title).contains(where: Sign.isVariation) { return true }
+        let words = (bars[bar].signs ?? []).filter { $0.tick == 0 && ["movement", "words", "tempo"].contains($0.name) }
+        return words.contains { $0.name == "movement" && !Sign.isSection($0.text ?? "") } || (bars[bar - 1].edge == "light-heavy" || bars[bar - 1].closes != nil) && words.contains { Sign.isNumbered($0.text ?? "") }
+    }
+
+    /// The beginning of an earlier part to which a jump in this one leads; nothing where it stays in its own.
+    private func goal(of jump: String, in own: Range<Int>, _ starts: ArraySlice<Int>) -> Int? {
+        let text = jump.lowercased().replacingOccurrences(of: " ", with: ""), before = zip(starts, starts.dropFirst()).map { $0..<$1 }
+        func has(_ range: Range<Int>, _ test: (Sign) -> Bool) -> Bool { bars[range].contains { $0.signs?.contains(where: test) == true } }
+        if text.contains("d.s") || text.contains("dalsegno") { return has(own) { $0.name == "segno" } ? nil : before.last { has($0) { $0.name == "segno" } }?.lowerBound }
+        guard text.contains("d.c") || text.contains("dacapo") else { return nil }
+        let name = Sign.named(in: jump)
+        if !name.isEmpty { return names(name, in: own, besides: jump) ? nil : before.last { names(name, in: $0, besides: jump) }?.lowerBound }
+        func ends(_ range: Range<Int>) -> Bool { has(range) { $0.name == "jump" && Sign.isFine($0.text ?? "") } }
+        return !text.contains("fin") || ends(own) ? nil : before.last(where: ends)?.lowerBound
+    }
+
+    /// Whether these words are the name of something in these bars. "Menuett" names a "Menuetto", but "Menuet I" no "Menuet II".
+    func names(_ name: [String], in range: Range<Int>, besides jump: String) -> Bool {
+        func isSame(_ a: String, _ b: String) -> Bool { a == b || a.count > 4 && b.count > 4 && a.prefix(5) == b.prefix(5) }
+        return ((range.lowerBound == 0 ? [title] : []) + bars[range].flatMap { ($0.signs ?? []).compactMap(\.text).filter { $0 != jump } }).contains { text in
+            let all = Sign.words(text)
+            return all.count >= name.count && (0...all.count - name.count).contains { from in zip(all[from...], name).allSatisfy(isSame) }
+        }
+    }
+
+    /// The name of a movement: as the page has it, else its tempo, else its number. Nothing where the work has only one.
+    func name(ofMovement movement: Range<Int>) -> String? {
+        let all = movements
+        guard all.count > 1, let number = all.firstIndex(of: movement) else { return nil }
+        let signs = (bars[movement.lowerBound].signs ?? []).filter { $0.tick == 0 }
+        let text = (signs.first { $0.name == "movement" } ?? signs.first { Sign.isNumbered($0.text ?? "") } ?? signs.first { $0.name == "tempo" })?.text?.trimmingCharacters(in: CharacterSet(charactersIn: " .,:;")) ?? ""
+        return text.isEmpty ? "movement \(number + 1)" : text == text.uppercased() ? text.capitalized : text
+    }
+}
+
 extension Sheet.Sign {
+    static func words(_ text: String) -> [String] { text.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: nil).lowercased().split { !$0.isLetter && !$0.isNumber }.map(String.init) }
+    /// What stands before the "D.C." or "D.S." of a jump: "Menuetto D.C." names the piece to which it leads.
+    static func named(in jump: String) -> [String] {
+        jump.range(of: #"(?i)\bd\. ?[cs]\b|\bd\.[cs]\.|\bda ?capo|\bdal ?segno"#, options: .regularExpression).map { words(String(jump[..<$0.lowerBound])) } ?? []
+    }
+    /// A heading within a movement: the trio of a dance, a variation, the coda, the minor part.
+    static func isSection(_ text: String) -> Bool {
+        let own = words(text)
+        return own.isEmpty || isTrio(text) || own.contains { word in ["tema", "thema", "theme", "coda", "minore", "maggiore", "minor", "major", "alternativo", "fine", "refrain", "ritornello", "couplet", "episode"].contains(word) || isVariation(word) }
+    }
+    static func isVariation(_ word: String) -> Bool { word == "var" || word.hasPrefix("variat") || word.hasPrefix("variaz") }
+    /// "2. Romanze", "III. Rondo", "No. 4 Gavotte": the number and name of a part; not "1. Tempo", which goes back to the first one.
+    static func isNumbered(_ text: String) -> Bool {
+        text.range(of: #"^ *((?i:no|nr)\.? *)?([0-9]{1,2}|[IVX]{1,5})[.):] *\p{Lu}\p{L}{2}"#, options: .regularExpression) != nil && !isSection(text) && words(text).dropFirst() != ["tempo"]
+    }
+
     /// Dynamics that strike one note or chord harder, in the order of their frequency.
     static let accents = ["sf", "sfz", "fz", "rfz", "rf", "sfp", "sffz", "sfpp", "pf", "sfzp"]
     /// The ones that MusicXML has a name for; any others are letters.

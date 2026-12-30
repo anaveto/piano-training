@@ -63,9 +63,9 @@ do {
     }
     check(["Fine", "Fine.", "FINE.", "Fin.", "Fine o | da Capo"].allSatisfy(Sheet.Sign.isFine) && !["al Fine", "D.C. al Fine", "rit. al fine", "morendo jusqu'à la fin", "Final", "Finale"].contains(where: Sheet.Sign.isFine), "Fine in every spelling, and what is none")
 }
-var repeated = 0, bent = 0, longest = (0.0, "")
+var several: [String] = [], repeated = 0, bent = 0, longest = (0.0, "")
 for (name, sheet) in all {
-    let (written, order) = sheet.writtenOut, bends = sheet.bends(order)
+    let (written, order, ways) = sheet.writtenOut, bends = sheet.bends(order), parts = sheet.movements
     repeated += sheet.hasRepeats ? 1 : 0
     bent += bends.isEmpty ? 0 : 1
     let share = Double(order.count) / Double(sheet.bars.count)
@@ -73,10 +73,65 @@ for (name, sheet) in all {
     check(written.bars.count == order.count && zip(written.bars, order).allSatisfy { new, bar in new.voices.map { $0.events.map { $0.pitches.map(\.key) } } == sheet.bars[bar].voices.map { $0.events.map { $0.pitches.map(\.key) } } }, "· \(name): written out, the notes of each bar stay")
     check(order.indices.allSatisfy { written.ticks(of: $0) == sheet.ticks(of: order[$0]) && written.sharps(at: $0) == sheet.sharps(at: order[$0]) && written.time(at: $0).beats == sheet.time(at: order[$0]).beats && written.time(at: $0).unit == sheet.time(at: order[$0]).unit }, "· \(name): written out, each bar keeps its length, key and metre")
     check(order.first == 0 && order.last! == sheet.bars.count - 1 || sheet.bars.contains { $0.signs?.contains { $0.name == "jump" } == true } || sheet.bars.contains { $0.ending != nil }, "· \(name): begins and ends where the page does")
-    check(!written.hasRepeats, "· \(name): nothing is repeated any more")
+    check(parts.allSatisfy { part in let own = part == parts[0] && parts.count == 1 ? (sheet: written, bars: order, ways: ways) : sheet.writtenOut(part); return own.ways.map(\.at) == own.bars.indices.dropFirst().filter { own.bars[$0] != own.bars[$0 - 1] + 1 } }, "· \(name): each place where the next bar is not the next one on the page is marked, and no other")
+    check(parts.first?.lowerBound == 0 && parts.last?.upperBound == sheet.bars.count && zip(parts, parts.dropFirst()).allSatisfy { $0.upperBound == $1.lowerBound } && parts.flatMap { sheet.order($0) } == order, "· \(name): its movements follow each other, each in its own order")
+    if parts.count > 1 { several.append("\(name): " + parts.map { "\($0.lowerBound + 1)–\($0.upperBound) \(sheet.name(ofMovement: $0) ?? "")" }.joined(separator: ", ")) }
     check(zip(bends, bends.dropFirst()).allSatisfy { $0.end <= $1.start } && bends.allSatisfy { $0.start < $0.end }, "· \(name): places in another tempo follow each other")
 }
 print("\(repeated) of \(all.count) with repeats or jumps, \(bent) with changes of tempo; written out the longest is \(longest.0) times its page: \(longest.1)")
+print("\(several.count) with several movements:", several.joined(separator: "\n     "))
+
+// The movements of a work, the order inside each one, and what is said where the music goes back.
+do {
+    /// "movement:Romanze", "jump:D.C.", "words:2. Rondo"; "|:" and ":|", "1." and "2." for the endings, "||" for a final bar line, "1" where the numbers begin anew.
+    func made(_ bars: [String], _ title: String = "Sonatina") -> Sheet {
+        var sheet = Sheet()
+        (sheet.title, sheet.bars) = (title, bars.map { text in
+            var own = Sheet.Bar()
+            own.voices[0].events = [Sheet.Event(pitches: [Sheet.Pitch(step: 35, alter: 0)], length: .init(type: 1))]
+            for word in text.components(separatedBy: "; ") where !word.isEmpty {
+                switch word {
+                case "|:": own.opens = true
+                case ":|": own.closes = 2
+                case "||": own.edge = "light-heavy"
+                case "1.", "2.": own.ending = String(word.prefix(1))
+                case "1": own.isFirst = true
+                case "segno", "coda": own.signs = (own.signs ?? []) + [Sheet.Sign(name: word, staff: 0, tick: 0)]
+                default: let parts = word.components(separatedBy: ":"); own.signs = (own.signs ?? []) + [Sheet.Sign(name: parts[0], staff: 0, tick: 0, text: parts[1])]
+                }
+            }
+            return own
+        })
+        sheet.bars[0].time = Sheet.Time(); sheet.bars[0].sharps = 0
+        return sheet
+    }
+    for (what, bars, title, count, second) in [
+        ("a name", ["", "||", "movement:ROMANZE.", ""], "Sonatina", 2, "Romanze"), ("a number and a name after a repeat", ["|:", ":|", "words:2. Rondo", ""], "Sonatina", 2, "2. Rondo"),
+        ("a number and a name in the middle", ["", "", "words:2. Rondo", ""], "Sonatina", 1, nil), ("numbers that begin anew", ["", "||", "1; tempo:Allegro", ""], "Sonatina", 2, "Allegro"), ("a final bar line alone", ["", "||", "", ""], "Sonatina", 1, nil),
+        ("a trio", ["", "||", "movement:Trio", "jump:D.C."], "Minuet", 1, nil), ("a second minuet, and back", ["movement:Menuetto I", "||", "movement:Menuetto II", "jump:Menuetto I da capo"], "Suite", 1, nil),
+        ("a variation", ["", "||", "movement:VAR. II", ""], "Theme", 1, nil), ("back to a Fine before the heading", ["jump:Fine", "||", "movement:Musette", "jump:D.C. al Fine"], "Gavotte", 1, nil),
+        ("a D.C. of its own", ["", "||", "movement:Menuetto", "jump:Fine", "jump:D.C. al Fine"], "Sonata", 2, "Menuetto"), ("1. Tempo", ["", "||", "words:I. Tempo", ""], "Waltz", 1, nil),
+        ("variations without names", ["", "||", "1", "||", "1", ""], "6 Variations in G", 1, nil)] as [(String, [String], String, Int, String?)] {
+        let sheet = made(bars, title), parts = sheet.movements
+        check(parts.count == count && (count == 1 || sheet.name(ofMovement: parts[1]) == second), "\(what): \(parts.count) movement\(parts.count == 1 ? "" : "s")\(count == 1 ? "" : ", the second is \(sheet.name(ofMovement: parts[1]) ?? "without a name")")")
+        check((try? Sheet(file: sheet.file()))?.movements == parts, "\(what): the same after it was kept as a file")
+    }
+    // The second movement's first section has no sign at its beginning; the first one's stands in the middle.
+    let two = made(["", "|:", ":|", "||", "movement:Romanze", ":|", "|:", "1.; :|", "2.", ""])
+    for (chosen, order, names) in [(0..<10, [0, 1, 2, 1, 2, 3, 4, 5, 4, 5, 6, 7, 6, 8, 9], ["Repeat from bar 2", "Repeat from bar 5", "Repeat from bar 7", "Ending 2: bar 9"]), (4..<10, [4, 5, 4, 5, 6, 7, 6, 8, 9], ["Repeat from bar 5", "Repeat from bar 7", "Ending 2: bar 9"]),
+                                   (1..<3, [1, 2, 1, 2], ["Repeat from bar 2"]), (0..<3, [0, 1, 2, 1, 2], ["Repeat from bar 2"]), (2..<4, [2, 3], []), (1..<2, [1], []), (5..<8, [5, 6, 7, 6], ["Repeat from bar 7"]), (7..<10, [7, 8, 9], []), (3..<6, [3, 4, 5, 4, 5], ["Repeat from bar 5"])] {
+        let own = two.writtenOut(chosen)
+        check(own.bars == order && own.ways.map(\.name) == names && two.hasRepeats(chosen) == !names.isEmpty, "\(two.name(chosen)): \(own.bars.map { $0 + 1 }), \(own.ways.map(\.name))")
+    }
+    let out = two.writtenOut.sheet
+    check(out.movements.count == 2 && out.bars.map { $0.closes != nil } == [2, 7, 11].reduce(into: Array(repeating: false, count: 15)) { $0[$1] = true } && out.bars.map { $0.opens == true } == [1, 10].reduce(into: Array(repeating: false, count: 15)) { $0[$1] = true }, "the repeat signs stand only where the music goes back, and a movement's name once")
+    for (what, bars, order, names) in [("da capo al Fine", ["", "jump:Fine", "", "jump:D.C. al Fine"], [0, 1, 2, 3, 0, 1], ["Da capo: back to bar 1"]), ("dal segno al Fine", ["", "segno", "jump:Fine", "jump:D.S. al Fine"], [0, 1, 2, 3, 1, 2], ["Dal segno: back to bar 2"]),
+                                       ("da capo al Coda", ["", "jump:To Coda", "jump:D.C. al Coda", "coda"], [0, 1, 2, 0, 1, 3], ["Da capo: back to bar 1", "Coda: bar 4"]), ("one bar", ["", "|:; :|", ""], [0, 1, 1, 2], ["Repeat from bar 2"]),
+                                       ("da capo in a second movement", ["", "||", "movement:Menuetto", "jump:Fine", "jump:D.C. al Fine"], [0, 1, 2, 3, 4, 2, 3], ["Da capo: back to bar 3"]), ("the whole of it", ["", "", ":|"], [0, 1, 2, 0, 1, 2], ["Repeat from bar 1"])] as [(String, [String], [Int], [String])] {
+        let own = made(bars).writtenOut
+        check(own.bars == order && own.ways.map(\.name) == names, "\(what): \(own.bars.map { $0 + 1 }), \(own.ways.map(\.name))")
+    }
+}
 
 // A piece of twelve bars, learned over three days.
 var piece = Work(id: "y", sheet: all.first { $0.1.bars.count == 12 }?.1 ?? all[0].1, source: .own)
