@@ -109,6 +109,8 @@ final class Passage {
     @ObservationIgnored private var over: Double?
     /// It was not there yet when the one before was over: that one is judged in the first beats of the wait.
     var comesLate = false
+    /// The first beat before it sounded as the one before was over, when it was not known yet what comes.
+    var isRung = false
     /// When it was put where the user looks, because nothing stood ready below the one before: then it comes in from below like a page that scrolls.
     @ObservationIgnored var cameIn: Double?
     /// The page shows it for the first time.
@@ -501,6 +503,9 @@ final class Passage {
         case .rolled: max(0, least - reach)...most
         }
     }
+
+    /// Something of it can still change: a note that was not struck may come late, one that is held or rings may be too long.
+    var isUnsettled: Bool { dues.contains { $0.state == .waiting || $0.state == .held && $0.held.upperBound < .infinity || $0.isRinging && $0.ringsFor != nil } }
 
     /// Where the next note not played begins, in ticks.
     var next: Int? { dues.first { $0.state == .waiting }.map(begin) }
