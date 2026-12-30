@@ -1452,7 +1452,8 @@ final class UITests: XCTestCase {
             let settings = "{\"autoKeys\":false,\"levelHigh\":100,\"gap\":1,\"gapSame\":1,\"sightKeys\":[4,18],\"reading\":{\"marks\":[\"\(mark)\"]}}"
             app.launchArguments = ["-checkUp", "NO", "-settings", "<" + Data(settings.utf8).map { String(format: "%02x", $0) }.joined() + ">"]
             app.launch()
-            for name in ["add A", "exact"] { step(name) }
+            // The keyboard does not go on with the passage before.
+            for name in ["leave", "add A", "exact"] { step(name) }
             see("Connected")
             app.buttons["Sight reading"].tap()
             step("pedal")
@@ -1645,7 +1646,7 @@ final class UITests: XCTestCase {
     /// The bars disappear, five seconds to look at each exercise first.
     func testAutomaticExtracts() {
         app.terminate()
-        let settings = #"{"hidesPlayed":true,"look":5,"gap":0,"gapSame":0,"silentBars":1,"clickBars":1}"#
+        let settings = #"{"hidesPlayed":true,"look":5,"gap":0,"gapSame":0,"silentBars":1,"clickBars":1,"once":true}"#
         app.launchArguments = ["-checkUp", "NO", "-settings", "<" + Data(settings.utf8).map { String(format: "%02x", $0) }.joined() + ">"]
         app.launch()
         step("add A")
