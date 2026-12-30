@@ -125,6 +125,56 @@ import Testing
         #expect(next.practice.without.contains(last) && next.practice.block?.home != last)
     }
 
+    /// An exercise has one key a day in Automatic practice, whatever was reached in it: first those that were never played, then the one that waited longest. Elsewhere the next one follows.
+    @Test(arguments: [(1, [[7], [8], [6], [7], [8]]), (0, [[7, 8, 6], [7, 8, 6]])]) func theNextKeyComesOnTheNextDay(_ most: Int, _ wanted: [[Int]]) {
+        let speeds = Speeds(isKept: false); var push = Push(), today = 0
+        (push.keys, speeds.today) = (most, { today })
+        for keys in wanted {
+            today += 1
+            var order: [Int] = [], rounds = 0
+            while var climb = speeds.climb("x", [7, 8, 6], start: 60, most: 100, push), rounds < 200 {
+                let tempo = climb.tempo; var turn = Climb.Turn.free
+                // The second key never gets to the first tempo.
+                if case .graded = climb.round { turn = climb.key == 8 && most > 0 || tempo > 80 ? .mistake : .clean }
+                if order.last != climb.key { order.append(climb.key) }
+                rounds += 1; climb.seconds += 5
+                _ = climb.count(turn, push)
+                _ = speeds.keep(climb, of: "x", clean: turn == .clean ? tempo : nil)
+            }
+            #expect(order == keys, "day \(today)")
+        }
+    }
+
+    /// Scales are worked in one key, then another training comes. While it goes on the page says how long it takes about, and after that with what it ends.
+    @Test func aScaleIsNotPlayedInKeyAfterKey() async throws {
+        let day = Rounds([.technique, .theory]), practice = day.practice
+        practice.start()
+        if practice.block?.subject != .technique { day.begin(); day.engine.stop(); practice.finish(share: 1) }
+        try #require(practice.block?.subject == .technique)
+        day.begin()
+        let number = practice.blocks.count
+        #expect(practice.time(0)?.words.contains("about 5 min left") == true)
+        await day.play(3000) { practice.blocks.count > number || practice.stage == .done }
+        let played = Speeds.shared.climbs.filter { $0.value.isOver }.keys.map { $0.split(separator: ":").dropLast().joined(separator: ":") }
+        #expect(!played.isEmpty && Set(played).count == played.count, "\(played)")
+        let block = practice.blocks[number - 1]
+        #expect(block.seconds >= 180 && block.seconds < 600, "\(block.seconds) s")
+    }
+
+    /// What never runs out has the time of any other area.
+    @Test func whatNeverRunsOutTakesNoLonger() async throws {
+        var settings = Settings(); (settings.practiceShort, settings.practiceBlock) = (3, 3)
+        let day = Rounds([.byEar], settings), practice = day.practice
+        practice.start()
+        for _ in 0..<20 where practice.block?.kind != .free { day.begin(); day.engine.stop(); practice.finish(share: 1) }
+        try #require(practice.block?.kind == .free)
+        day.begin()
+        let number = practice.blocks.count
+        await day.play(1200) { practice.blocks.count > number || practice.stage == .done }
+        let block = practice.blocks[number - 1]
+        #expect(block.seconds >= 180 && block.seconds < 300, "\(block.seconds) s")
+    }
+
     /// Nothing was played: nothing to tell. All is right in a check-up of the ear: it ends by itself, and much is known at once. Asked for again, it comes first in Automatic practice.
     @Test func aCheckUpFillsTheSkillsAndCanBeAskedForAgain() async throws {
         UserDefaults.standard.register(defaults: ["checkUp": true])
