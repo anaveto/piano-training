@@ -61,7 +61,11 @@ struct SightSetupView: View {
                     }
                     Toggle(.metronome, isOn: $settings.metronome).padding(.vertical, 6)
                     MetronomeVolume().padding(.vertical, 6)
-                    MetronomeSoundRow().padding(.vertical, 6)
+                    KeyboardBeatSoundRow().padding(.vertical, 6)
+                    KeyboardSubdivisionSoundRow().padding(.vertical, 6)
+                    IPadBeatSoundRow().padding(.vertical, 6)
+                    IPadSubdivisionSoundRow().padding(.vertical, 6)
+                    MetronomeListenRow().padding(.vertical, 6)
                     ReadingTurns()
                     Waits(settings: $settings)
                 }
