@@ -22,8 +22,8 @@ sight-reading|testReadingOptions|said
 question|testPlayingByEar|progression right
 technique|testWall|wall
 statistics|testPractice|statistics, 7 days
-repertoire|testRepertoire|learning
-print|testRepertoire|print
+repertoire|PageTests.RepertoirePageTests|learning
+print|PageTests.RepertoirePageTests|print
 END
 
 python3 -I - <<'PY'

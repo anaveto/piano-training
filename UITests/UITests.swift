@@ -706,135 +706,6 @@ final class UITests: XCTestCase {
         XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH[c] 'Likely' OR label ==[c] 'By the heading'")).firstMatch.exists)
     }
 
-    /// The menu "Period" of the repertoire: two of them chosen.
-    func testPeriod() throws {
-        try XCTSkipUnless(app.buttons["Repertoire"].waitForExistence(timeout: 5), "this copy of the app has no list of pieces")
-        app.buttons["Repertoire"].tap()
-        XCTAssertTrue(title("Next pieces").waitForExistence(timeout: 20))
-        try period()
-    }
-
-    func period() throws {
-        let menu = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Period' OR label == 'All'")).firstMatch
-        scroll(to: menu)
-        menu.tap()
-        XCTAssertTrue(app.buttons["Baroque"].waitForExistence(timeout: 5))
-        shot("periods")
-        for name in ["Baroque", "Romantic"] { XCTAssertTrue(app.buttons[name].firstMatch.isEnabled, "\(name) can be chosen"); app.buttons[name].firstMatch.tap() }
-        app.coordinate(withNormalizedOffset: CGVector(dx: 0.05, dy: 0.14)).tap()
-        XCTAssertTrue(any("Baroque, Romantic").waitForExistence(timeout: 5))
-        shot("two periods")
-    }
-
-    /// The page of the repertoire, without a keyboard: search with slips, the own list, next pieces, a piece, its files.
-    func testRepertoire() throws {
-        try XCTSkipUnless(app.buttons["Repertoire"].waitForExistence(timeout: 5), "this copy of the app has no list of pieces")
-        shot("home")
-        app.buttons["Repertoire"].tap()
-        XCTAssertTrue(title("Next pieces").waitForExistence(timeout: 10))
-        sleep(1)
-        shot("empty")
-        let search = app.searchFields.firstMatch
-        search.tap()
-        search.typeText("moonlihgt")
-        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'Beethoven'")).firstMatch.waitForExistence(timeout: 5))
-        shot("search")
-        app.buttons["Add"].firstMatch.tap()
-        XCTAssertTrue(title("Want to play").waitForExistence(timeout: 5))
-        endSearch()
-        XCTAssertTrue(title("Next pieces").waitForExistence(timeout: 5))
-        scroll(to: title("Want to play"))
-        shot("list")
-        backUp()
-        scroll(to: app.steppers.firstMatch)
-        app.steppers.firstMatch.buttons.element(boundBy: 1).tap()
-        XCTAssertTrue(stepper("1 step harder").waitForExistence(timeout: 5))
-        sleep(1)
-        backUp()
-        shot("harder")
-        app.buttons.matching(NSPredicate(format: "label CONTAINS 'hardly practised yet'")).firstMatch.tap()
-        XCTAssertTrue(any("Level to play").waitForExistence(timeout: 15))
-        shot("piece")
-        app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Status'")).firstMatch.tap()
-        app.buttons["Can play"].tap()
-        XCTAssertTrue(app.switches["Keep it ready"].waitForExistence(timeout: 5))
-        app.switches["Keep it ready"].switches.firstMatch.tap()
-        app.buttons["Played today"].tap()
-        XCTAssertTrue(any("Comes back").waitForExistence(timeout: 5))
-        shot("can play")
-        app.swipeUp()
-        shot("like it")
-        app.navigationBars.buttons.firstMatch.tap()
-        scroll(to: title("Can play"))
-        XCUIDevice.shared.orientation = .landscapeLeft
-        settled(2)
-        backUp()
-        scroll(to: title("Can play"))
-        shot("landscape")
-        XCUIDevice.shared.orientation = .portrait
-        // It is there after a new start.
-        app.terminate()
-        app.launch()
-        app.buttons["Repertoire"].tap()
-        XCTAssertTrue(title("Next pieces").waitForExistence(timeout: 10))
-        scroll(to: title("Can play"))
-        shot("after a new start")
-        // A score that the app has opens in Pieces.
-        write("chopin op 28 no 4")
-        let prelude = app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'Prelude in E minor'")).firstMatch
-        XCTAssertTrue(prelude.waitForExistence(timeout: 10))
-        prelude.tap()
-        XCTAssertTrue(any("Level to play").waitForExistence(timeout: 10))
-        XCTAssertTrue(any("first edition").exists)
-        app.buttons["Print the app's version"].tap()
-        XCTAssertTrue(app.descendants(matching: .any)["Page 1"].firstMatch.waitForExistence(timeout: 60))
-        sleep(2)
-        shot("print")
-        app.navigationBars.buttons["Done"].firstMatch.tap()
-        XCTAssertTrue(app.buttons["Work on it"].waitForExistence(timeout: 10))
-        app.buttons["Work on it"].tap()
-        XCTAssertTrue(line(1).waitForExistence(timeout: 30))
-        sleep(1)
-        shot("score")
-        app.buttons["Step by step"].tap()
-        XCTAssertTrue(any("First reading").waitForExistence(timeout: 10))
-        XCTAssertTrue(any("Bars 1 to").exists)
-        shot("step by step")
-        app.navigationBars.buttons.firstMatch.tap()
-        XCTAssertTrue(app.buttons["Step by step"].waitForExistence(timeout: 10))
-        app.navigationBars.buttons.firstMatch.tap()
-        XCTAssertTrue(any("Its page there").waitForExistence(timeout: 5))
-        shot("learning")
-        // One that only scans hold: the page says so and offers what there is.
-        app.navigationBars.buttons.firstMatch.tap()
-        searchAnew("rachmaninoff op 3 no 2")
-        let bare = app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'in C-sharp minor' AND label CONTAINS 'Moscow'")).firstMatch
-        XCTAssertTrue(bare.waitForExistence(timeout: 10))
-        bare.tap()
-        XCTAssertTrue(any("The app's pick is IMSLP").waitForExistence(timeout: 10))
-        XCTAssertFalse(app.buttons["Work on it"].exists)
-        shot("only a scan")
-        // A sonata leads to its movements.
-        app.navigationBars.buttons.firstMatch.tap()
-        searchAnew("beethoven op 53")
-        let sonata = app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'Waldstein'")).firstMatch
-        XCTAssertTrue(sonata.waitForExistence(timeout: 10))
-        sonata.tap()
-        XCTAssertTrue(any("Allegro con brio").waitForExistence(timeout: 10))
-        scroll(to: any("the scores that are with its parts above"))
-        shot("parts")
-        // One of the user's own scores stands for its piece: it opens without a download.
-        app.navigationBars.buttons.firstMatch.tap()
-        searchAnew("tiersen comptine")
-        let known = app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'Comptine'")).firstMatch
-        XCTAssertTrue(known.waitForExistence(timeout: 10))
-        known.tap()
-        XCTAssertTrue(any("of your own scores").waitForExistence(timeout: 10))
-        app.buttons["Work on it"].tap()
-        XCTAssertTrue(line(1).waitForExistence(timeout: 30))
-        shot("own score")
-    }
-
     /// A piece that the app has no notes of gets them from a picture of the user's book, and keeps its name.
     func testFromBook() throws {
         step("picture")
@@ -867,32 +738,6 @@ final class UITests: XCTestCase {
         app.navigationBars.buttons.firstMatch.tap()
         XCTAssertTrue(app.buttons["Work on it"].waitForExistence(timeout: 10))
         shot("tied to it")
-    }
-
-    /// Pieces that the list knows by their titles alone have their page at IMSLP: found by search, put on the list, and there after a new start.
-    func testPageAtIMSLP() throws {
-        try XCTSkipUnless(app.buttons["Repertoire"].waitForExistence(timeout: 5), "this copy of the app has no list of pieces")
-        app.buttons["Repertoire"].tap()
-        XCTAssertTrue(app.searchFields.firstMatch.waitForExistence(timeout: 10))
-        write("hahn reverie pour piano")
-        let piece = app.staticTexts.matching(NSPredicate(format: "label CONTAINS[cd] 'reverie pour piano'")).firstMatch
-        XCTAssertTrue(piece.waitForExistence(timeout: 10))
-        shot("search")
-        app.buttons["Add"].firstMatch.tap()
-        settled(1)
-        app.terminate()
-        app.launch()
-        app.buttons["Repertoire"].tap()
-        scroll(to: piece)
-        shot("on the list")
-        piece.tap()
-        let page = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'IMSLP' AND label CONTAINS 'Its page there'")).firstMatch
-        scroll(to: page)
-        shot("the piece")
-        page.tap()
-        XCTAssertTrue(app.webViews.staticTexts.matching(NSPredicate(format: "label CONTAINS[cd] 'reverie'")).firstMatch.waitForExistence(timeout: 60))
-        sleep(3)
-        shot("its page")
     }
 
     /// What opens over the page of a piece fills its sheet, held across, too: after a search with the keyboard of the screen, from the list, with the keyboard in the sheet itself, and for a score of the user. So does the page to practise a piece.
@@ -978,44 +823,6 @@ final class UITests: XCTestCase {
         }
         XCUIDevice.shared.orientation = .portrait
         XCTAssertEqual(ends.filter { $0.value < 0.8 }.keys.sorted(), [], "\(ends)")
-    }
-
-    /// A piece that no list knows, added by hand: the app says so and leads to it, and it has every way to a score.
-    func testPieceByHand() throws {
-        try XCTSkipUnless(app.buttons["Repertoire"].waitForExistence(timeout: 5), "this copy of the app has no list of pieces")
-        app.buttons["Repertoire"].tap()
-        XCTAssertTrue(app.searchFields.firstMatch.waitForExistence(timeout: 10))
-        write("Zwiefacher vom Quittenhof")
-        let add = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Add “' AND label ENDSWITH 'by hand'")).firstMatch
-        XCTAssertTrue(add.waitForExistence(timeout: 10))
-        shot("search")
-        add.tap()
-        // It is said what the tap did, with the way to the piece.
-        XCTAssertTrue(any("is in your repertoire: Want to play").waitForExistence(timeout: 10))
-        shot("added")
-        app.buttons["Open"].firstMatch.tap()
-        XCTAssertTrue(app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Status'")).firstMatch.waitForExistence(timeout: 10))
-        func way(_ name: String) -> XCUIElement { app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", name)).firstMatch }
-        scroll(to: way("Choose pictures of the pages"))
-        for name in ["IMSLP", "MuseScore", "Internet Archive", "Other places", "Open a file"] { XCTAssertTrue(way(name).exists, name) }
-        shot("the piece")
-        way("Internet Archive").tap()
-        sleep(20)
-        shot("Internet Archive")
-        app.buttons["Done"].firstMatch.tap()
-        // A field low on the page stands above the keyboard while one is there.
-        XCUIDevice.shared.orientation = .landscapeLeft
-        settled(2)
-        let remarks = app.descendants(matching: .any).matching(NSPredicate(format: "placeholderValue == 'Remarks'")).firstMatch
-        for _ in 0..<8 where !(remarks.exists && remarks.isHittable) { pullDown() }
-        remarks.tap()
-        remarks.typeText("slow")
-        sleep(1)
-        shot("remarks")
-        XCTAssertTrue(app.keyboards.firstMatch.exists)
-        let written = app.descendants(matching: .any).matching(NSPredicate(format: "value == 'slow'")).firstMatch
-        XCTAssertLessThanOrEqual(written.frame.maxY, app.keyboards.firstMatch.frame.minY)
-        XCUIDevice.shared.orientation = .portrait
     }
 
     /// A file that a page of the web holds: tapped there, and by its address, with notes and with pages.
@@ -1632,15 +1439,6 @@ final class UITests: XCTestCase {
 
     /// The search is left: "Cancel" beside the field, or, from iPadOS 27 on, the sign in it that also clears it.
     func endSearch() { let cancel = app.buttons["Cancel"].firstMatch; (cancel.exists ? cancel : app.buttons["Clear text"].firstMatch).tap() }
-
-    /// Another search in place of the one that stands there. Where the sign in the field also leaves the search, the field is tapped again.
-    func searchAnew(_ text: String) {
-        let field = app.searchFields.firstMatch
-        field.tap()
-        if app.buttons["Clear text"].waitForExistence(timeout: 2) { app.buttons["Clear text"].tap() }
-        if !app.keyboards.firstMatch.waitForExistence(timeout: 2) { field.tap() }
-        field.typeText(text)
-    }
 
     /// The picture that stands first in the photo library. Its name does not begin with "Photo, " in every version of iPadOS.
     var newest: XCUIElement { app.images.matching(identifier: "PXGGridLayout-Info").firstMatch }
