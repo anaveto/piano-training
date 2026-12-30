@@ -49,6 +49,8 @@ import Testing
         try await app.tap("Für Elise", [], at: 0.92, begins: true)
         try await app.tap("Open")
         try await app.see("Level to play", begins: true)
+        // While the page still slides in, a tap on its way back is lost.
+        try await app.drawn.settle()
         try await app.back()
         try await app.see("Record more")
         #expect(app.one("Für Elise", begins: true) != nil)
@@ -61,7 +63,7 @@ import Testing
         try await play(keys.prefix(9).joined(separator: " "), "Record", in: app)
         #expect(app.one("Likely", begins: true) == nil)
         try await play(keys.dropFirst(9).joined(separator: " "), "Record more", in: app)
-        #expect(told.lines.contains { $0.contains("what is this piece: \(keys.count) notes played") }, "the second part alone was looked for")
+        #expect(told.lines.contains { $0.contains("what is this piece: \(keys.flatMap { $0.split(separator: "+") }.count) notes played") }, "the second part alone was looked for")
         #expect(app.one("Likely", begins: true) != nil && app.one("Für Elise", begins: true) != nil)
         try await app.close()
     }
