@@ -157,13 +157,14 @@ import WebKit
         try await finder(app, "The web")
         try await address(app, try await served.address("/rondo.musicxml").absoluteString)
         try await app.see("Line 1, ", begins: true, within: 20)
-        #expect(Pieces.shared.all.first?.sheet.bars.count == 3 && Pieces.shared.all.first?.sheet.title == "Rondo in C major")
+        #expect(Pieces.shared.all.first?.sheet.bars.count == 3 && Pieces.shared.all.first?.sheet.title == "Rondo in C major, Op. 51 No. 1")
         try await app.wait(5, "the finder closes") { app.drawn.window.rootViewController?.presentedViewController == nil }
         try await app.back()
         top(app)
         try await app.scroll(to: "Work on it")
         try await finder(app, "The web")
-        try await address(app, "http://localhost:1/score.pdf")
+        // A server that is gone: a port below 1024 the browser refuses by itself.
+        try await address(app, try await Served([:]).address("/score.pdf").absoluteString)
         try await app.see("Not taken", within: 10)
         try await app.close()
     }

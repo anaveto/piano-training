@@ -45,37 +45,6 @@ import Testing
         try await app.close()
     }
 
-    private func draft(_ title: String) { Draft.keep(Work(id: Pieces.newID(), sheet: Made.sheet(2, title: title, hasLeft: false), source: .picture, isExercise: true), isNew: true) }
-
-    /// What was read is kept with "Done" and begins with "Practise": it stands in Technique, its minutes count there, and Pieces has no new piece.
-    @Test func keptOrBegun() async throws {
-        Made.begin()
-        Drawn.step("exact")
-        draft("First bars")
-        let app = try await Visit()
-        try await app.tap("Scales and exercises")
-        try await app.see("Practise")
-        try await app.tap("Done")
-        try await app.see("Make an exercise from your music")
-        try await app.wait(5, "it is kept and can start") { app.one("Start First bars", .button)?.traits.contains(.notEnabled) == false }
-        try await app.back()
-        draft("Other bars")
-        let before = (Drawn.statistics.today(.technique), Drawn.statistics.today(.passages))
-        try await app.tap("Scales and exercises")
-        try await app.tap("Practise")
-        try await app.see("Begin", within: 10)
-        try await app.tap("Begin")
-        try await app.wait(30, "it is played") { Drawn.statistics.today(.technique) > before.0 + 5 }
-        #expect(Drawn.statistics.today(.passages) == before.1, "not for Pieces")
-        try await app.back()
-        try await app.back()
-        try await app.tap("Learn a piece")
-        try await app.see("Write by hand")
-        #expect(!app.all.contains { $0.label!.contains("First bars") || $0.label!.contains("Other bars") || $0.label!.hasSuffix(" bars") })
-        #expect(Pieces.shared.exercises.count == 2 && Pieces.shared.listed.isEmpty)
-        try await app.close()
-    }
-
     /// Bars of a piece that is there; an exercise is opened to change its notes and left, and one is deleted once the question is answered.
     @Test func ofAPieceThatIsThere() async throws {
         Made.begin()
@@ -104,6 +73,38 @@ import Testing
         try await app.tap("Delete")
         try await app.gone("Start " + new)
         #expect(app.one("Start " + old) != nil && Pieces.shared.exercises.map(\.title) == [old] && Pieces.shared[piece.id] == piece)
+        try await app.close()
+    }
+
+    private func draft(_ title: String) { Draft.keep(Work(id: Pieces.newID(), sheet: Made.sheet(2, title: title, hasLeft: false), source: .picture, isExercise: true), isNew: true) }
+
+    // The last one: the test piano ends a round in free tempo with its pedal some seconds later, which would start the work of a case behind it.
+    /// What was read is kept with "Done" and begins with "Practise": it stands in Technique, its minutes count there, and Pieces has no new piece.
+    @Test func keptOrBegun() async throws {
+        Made.begin()
+        Drawn.step("exact")
+        draft("First bars")
+        let app = try await Visit()
+        try await app.tap("Scales and exercises")
+        try await app.see("Practise")
+        try await app.tap("Done")
+        try await app.see("Make an exercise from your music")
+        try await app.wait(5, "it is kept and can start") { app.one("Start First bars", .button)?.traits.contains(.notEnabled) == false }
+        try await app.back()
+        draft("Other bars")
+        let before = (Drawn.statistics.today(.technique), Drawn.statistics.today(.passages))
+        try await app.tap("Scales and exercises")
+        try await app.tap("Practise")
+        try await app.see("Begin", within: 10)
+        try await app.tap("Begin")
+        try await app.wait(30, "it is played") { Drawn.statistics.today(.technique) > before.0 + 5 }
+        #expect(Drawn.statistics.today(.passages) == before.1, "not for Pieces")
+        try await app.back()
+        try await app.back()
+        try await app.tap("Learn a piece")
+        try await app.see("Write by hand")
+        #expect(!app.all.contains { $0.label!.contains("First bars") || $0.label!.contains("Other bars") || $0.label!.hasSuffix(" bars") })
+        #expect(Pieces.shared.exercises.count == 2 && Pieces.shared.listed.isEmpty)
         try await app.close()
     }
 }
