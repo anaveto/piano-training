@@ -88,8 +88,9 @@ import Testing
         UserDefaults.standard.register(defaults: ["checkUp": isCheckUp])
         let own = sitting("I*2-V*2", .left, 7), reader = own.reader, free = reader.passages[0], page = chords(free, [1]).map(\.keys), near = page.first { $0 != page[0] }!, away = root(near, near[0] < 55 ? 55 : 43)
         #expect(free.isFree && reader.isCheckUp == isCheckUp && moved(page[0], away) > moved(page[0], near))
-        own.hand.go(Clock.now + 30) { reader.asksDone }
+        // The keys come from here, not from the hand.
         own.hand.due = .infinity
+        own.hand.go(Clock.now + 30) { reader.asksDone }
         for keys in page.map({ $0 == near ? away : $0 }) {
             for key in keys { reader.key(key, true, Clock.now) }
             own.hand.go(Clock.now + 0.4)
