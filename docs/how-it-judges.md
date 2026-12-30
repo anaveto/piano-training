@@ -10,7 +10,7 @@ The app compares each key that is pressed with the written note: which key, when
 
 The colors come for a whole bar at a time, once the next bar begins. A note is green up to 100 ms before or after its beat. A key belongs to a note up to 300 ms before or after it.
 
-An exercise that is green all over is perfect, in every training. One that was not perfect says at once why: "not clean at 60: bar 2 of 4: late by 130 ms".
+An exercise that is green all over is perfect, in every training. One that was not perfect says at once why: "not clean at 60: bar 2 of 4: late by 130 ms". By ear the struck keys on the staff say it by their color, and in words stands only how many notes were missed.
 
 ## Signs
 

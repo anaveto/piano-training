@@ -116,6 +116,38 @@ import Testing
         #expect(told == [says], "\(told): \(own.account)")
     }
 
+    /// By ear the page tells of a round how many notes were missed, as the struck keys cannot show those, and nothing else: no name, no place, no length, no rest.
+    @Test(arguments: [("missed", ["1 note missed"]), ("wrong", []), ("more", []), ("late", []), ("early", []), ("short", []), ("long", []), ("into the rest", [])])
+    func byEar(_ fault: String, _ says: [String]) throws {
+        let line = sheet([(0, "C4:4 D4:4 E4:4 F4:4 | G4:4 r:4 A4:2")])
+        let piece = try line.engraved(theEngraver, tolerant: true).piece
+        func round(_ isByEar: Bool) -> Passage {
+            let tapping = Passage.Tapping(share: 100, isByEar: isByEar, isCopied: isByEar, secret: isByEar ? Set(piece.notes.indices) : [])
+            let own = Passage(piece, Settings(), tempo: 60, extract: ("x", "", 1), tapping: tapping)
+            own.bars = line.begins; own.schedule(start: 100, tick: own.pace)
+            play(own, exact(own).flatMap { hit -> [Hit] in
+                switch (fault, hit.key) {
+                case ("missed", 64): []
+                case ("wrong", 64): [Hit(key: 66, on: hit.on, off: hit.off)]
+                case ("more", 64): [hit, Hit(key: 70, on: hit.on + 0.5, off: hit.on + 0.7)]
+                case ("late", 64): [Hit(key: 64, on: hit.on + 0.17, off: hit.off)]
+                case ("early", 64): [Hit(key: 64, on: hit.on - 0.17, off: hit.off)]
+                case ("short", 64): [Hit(key: 64, on: hit.on, off: hit.on + 0.08)]
+                case ("long", 64): [Hit(key: 64, on: hit.on, off: hit.on + 1.6)]
+                case ("into the rest", 67): [Hit(key: 67, on: hit.on, off: hit.on + 1.6)]
+                default: [hit]
+                }
+            })
+            return own
+        }
+        let own = round(true), read = round(false)
+        #expect(own.flaws(isPerfect: true) { own.bar(at: $0) } == says && own.loss == nil)
+        // Something was not right, and a page to read from says more of it.
+        #expect(own.score.points < Double(own.score.count) || !own.presses.allSatisfy { own.mark($0) == .right }, "\(own.score)")
+        let named = read.flaws(isPerfect: true) { read.bar(at: $0) }
+        #expect(fault == "short" || !named.isEmpty && named != says, "\(named)")
+    }
+
     /// The same in Improvisation: keys that were all green copied the line perfectly, and where one is yellow, red or missing the page names it.
     @Test(arguments: ["tones", "scale", "guide", "motif"], [0.0, 0.3, 0.5, -0.5, 0.9])
     func copiedLine(_ way: String, _ late: Double) throws {
@@ -130,6 +162,8 @@ import Testing
                 let result = own.judged(hits), isPerfect = result.line == 1, isNamed = result.text.contains(" · bar ")
                 #expect(isPerfect == (!isMissing && marks.allSatisfy { $0 == .right }), "\(chosen) \(marks) \(result.text)")
                 #expect(isNamed != isPerfect, "\(result.text)")
+                // By ear its place is not told.
+                #expect(!own.judged(hits, isWritten: false).text.contains("bar "))
             }
         }
     }

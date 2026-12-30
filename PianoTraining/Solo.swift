@@ -402,7 +402,8 @@ struct SoloExercise {
     }
 
     /// What is said at the end. `beat` of a hit without swing.
-    func judged(_ hits: [Hit]) -> Result {
+    /// `isWritten`: the line stands on the staff. By ear the keys were red or yellow as they went down, and nothing tells where in the line it was.
+    func judged(_ hits: [Hit], isWritten: Bool = true) -> Result {
         guard round > 0 else { return judged(own: hits, from: 0) }
         let hits = hits.filter { $0.beat > -0.55 && $0.beat < beats }, own = hits.filter { $0.beat >= border }, (fits, met, asked, flaws) = copy(hits.filter { $0.beat < border })
         var parts: [Double] = [], words: [String] = []
@@ -410,7 +411,7 @@ struct SoloExercise {
             parts.append(met / Double(max(1, asked + fits.filter { $0 == 0 }.count)))
             words.append("the line: \(Int(met.rounded(.down))) of \(asked) notes")
             // What kept it from being perfect, one by name.
-            if let first = flaws.first { words.append(first + (flaws.count > 1 ? "; \(flaws.count - 1) more" : "")) }
+            if isWritten, let first = flaws.first { words.append(first + (flaws.count > 1 ? "; \(flaws.count - 1) more" : "")) }
         }
         var result = Result(fits: fits, line: parts.first)
         if beats > copied {

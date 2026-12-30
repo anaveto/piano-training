@@ -848,11 +848,12 @@ final class Passage {
             return signed[note] != nil || isOff(note) && (isYellow || evenly?.isClean == false) || faults[note] != nil && evenly?.isClean == false
         }.sorted { ($0.mark == .wrong ? 0 : 1, $0.tick) < ($1.mark == .wrong ? 0 : 1, $1.tick) }
         // The same in both hands is said once.
-        // By ear what was not found stays to be found: its place is told, and not its name.
-        func said(_ own: Reason) -> String? {
-            guard tapping?.isByEar == true, own.mark == .wrong, own.slips != [.rest] else { return own.info.first?.components(separatedBy: ", ").prefix(2).joined(separator: ", ") }
-            return own.note == nil ? "a key too many" : own.slips.contains(.missed) ? "a note missed" : "a wrong key"
+        // By ear the keys on the page say what was right and wrong. Only what was not struck is not seen there: its number is told, neither its name nor its place.
+        if tapping?.isByEar == true {
+            let missed = all.filter { $0.note != nil && $0.slips.contains(.missed) }.count
+            return missed == 0 ? [] : ["\(missed) note\(missed == 1 ? "" : "s") missed"]
         }
+        func said(_ own: Reason) -> String? { own.info.first?.components(separatedBy: ", ").prefix(2).joined(separator: ", ") }
         let told = all.map { own in [bar(own.tick), said(own)].compactMap { $0 }.joined(separator: ": ") }.reduce(into: [String]()) { if !$0.contains($1) { $0.append($1) } }
         return told + (next == nil ? [] : ["not played to its end"]) + (told.isEmpty ? evenly?.problems ?? [] : [])
     }
@@ -1020,6 +1021,7 @@ final class Passage {
 
     /// What cost most of the points, in words; nil where all was right.
     var loss: String? {
+        if tapping?.isByEar == true { return nil }
         let part = 1 - Double(settings.yellow) / 100
         var cost: [String: (points: Double, count: Int)] = [:]
         for reason in reasons {
