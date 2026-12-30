@@ -281,9 +281,11 @@ struct SettingsPages: Rowed {
                     (settings.hidden, settings.homeOpen, settings.motion) = ([], [], first.motion)
                     UserDefaults.standard.removeObject(forKey: "dayBegins")
                     (statistics.targets, statistics.idle) = ([:], 30)
-                    (player.output, player.velocity, player.fading, player.clicksOnKeyboard, player.clickLevel) = (.separate, 49, 20, true, 100)
+                    (player.output, player.velocity, player.fading, player.clicksOnKeyboard, player.beatLevel, player.subdivisionLevel) = (.separate, 49, 20, true, 100, 100)
                     (player.keyboardBeatSound, player.keyboardSubdivisionSound, player.ipadBeatSound, player.ipadSubdivisionSound) = (PianoDrumSound.defaultBeat, PianoDrumSound.defaultSubdivision, .default, .default)
+                    (player.listenTempo, player.listenMetre) = (MetronomeAudition.first.tempo, MetronomeAudition.first.metre)
                     UserDefaults.standard.removeObject(forKey: MetronomeSound.defaultsKey)
+                    UserDefaults.standard.removeObject(forKey: MetronomeLevels.legacyKey)
                 }
             } footer: { Text("The keyboard stays as chosen.") }
         }
@@ -302,11 +304,14 @@ struct SoundRows: Rowed {
                 Aside { Explanation(about: words.about) }
                 Setting(words, also: Output.allCases.map(\.rawValue)) { Picker(words, selection: $player.output) { ForEach(Output.allCases, id: \.self) { Text($0.rawValue) } }.pickerStyle(.inline).labelsHidden() }
                 Number("Loudness of the app", "How loud all notes are that the app plays: questions, the other hand, bass and tunes. The keys of the piano stay as they are.", usual: 49, $player.velocity, 4...124, step: 5) { "\(loudness($0)) (\($0) of 127)" }
-                Aside { MetronomeVolume() }
+                Aside { MetronomeBeatVolume() }
+                Aside { MetronomeSubdivisionVolume() }
                 Aside { KeyboardBeatSoundRow() }
                 Aside { KeyboardSubdivisionSoundRow() }
                 Aside { IPadBeatSoundRow() }
                 Aside { IPadSubdivisionSoundRow() }
+                Aside { MetronomeListenTempoRow() }
+                Aside { MetronomeListenTimeSignatureRow() }
                 Aside { MetronomeListenRow() }
                 When(player.output == .keyboard, "Sound", "from the keyboard") { Toggle(.pianoClicks, isOn: $player.clicksOnKeyboard) }
                 // The recordings play only then; the keyboard and the sampler end a note by themselves.

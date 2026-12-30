@@ -88,11 +88,14 @@ struct ByEarBeat: Rowed {
         Section("Beat") {
             Number(.tempo, usual: nil, $settings.byEar.tempo, 30...240, step: 5) { "\($0) quarter notes a minute" }.padding(.vertical, 6)
             OnStart { Toggle(.metronome, isOn: $settings.metronome).padding(.vertical, 6) }
-            OnStart { MetronomeVolume().padding(.vertical, 6) }
+            OnStart { MetronomeBeatVolume().padding(.vertical, 6) }
+            OnStart { MetronomeSubdivisionVolume().padding(.vertical, 6) }
             OnStart { KeyboardBeatSoundRow().padding(.vertical, 6) }
             OnStart { KeyboardSubdivisionSoundRow().padding(.vertical, 6) }
             OnStart { IPadBeatSoundRow().padding(.vertical, 6) }
             OnStart { IPadSubdivisionSoundRow().padding(.vertical, 6) }
+            OnStart { MetronomeListenTempoRow().padding(.vertical, 6) }
+            OnStart { MetronomeListenTimeSignatureRow().padding(.vertical, 6) }
             OnStart { MetronomeListenRow().padding(.vertical, 6) }
             OnStart { Waits(settings: $settings) }
         }

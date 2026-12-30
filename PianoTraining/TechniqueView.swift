@@ -50,11 +50,14 @@ struct TechniqueView: View {
                         if !fastest.isEmpty { LabeledContent("Fastest clean", value: fastest).padding(.vertical, 6) }
                     }
                     Toggle(.metronome, isOn: $settings.metronome).padding(.vertical, 6)
-                    MetronomeVolume().padding(.vertical, 6)
+                    MetronomeBeatVolume().padding(.vertical, 6)
+                    MetronomeSubdivisionVolume().padding(.vertical, 6)
                     KeyboardBeatSoundRow().padding(.vertical, 6)
                     KeyboardSubdivisionSoundRow().padding(.vertical, 6)
                     IPadBeatSoundRow().padding(.vertical, 6)
                     IPadSubdivisionSoundRow().padding(.vertical, 6)
+                    MetronomeListenTempoRow().padding(.vertical, 6)
+                    MetronomeListenTimeSignatureRow().padding(.vertical, 6)
                     MetronomeListenRow().padding(.vertical, 6)
                     Waits(settings: $settings)
                 } header: { Text("Beat") } footer: { if !settings.autoTechnique, !own.isFree { Text(Pushing.about) } }

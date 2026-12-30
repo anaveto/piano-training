@@ -257,11 +257,14 @@ struct SoloWays: Rowed {
                     Toggle("App plays the bass", "A bass line sounds under the chords.", isOn: $settings.solo.bass).padding(.vertical, 6)
                     Swing(swing: $settings.solo.swing)
                     OnStart { Toggle(.metronome, isOn: $settings.metronome).padding(.vertical, 6) }
-                    OnStart { MetronomeVolume().padding(.vertical, 6) }
+                    OnStart { MetronomeBeatVolume().padding(.vertical, 6) }
+                    OnStart { MetronomeSubdivisionVolume().padding(.vertical, 6) }
                     OnStart { KeyboardBeatSoundRow().padding(.vertical, 6) }
                     OnStart { KeyboardSubdivisionSoundRow().padding(.vertical, 6) }
                     OnStart { IPadBeatSoundRow().padding(.vertical, 6) }
                     OnStart { IPadSubdivisionSoundRow().padding(.vertical, 6) }
+                    OnStart { MetronomeListenTempoRow().padding(.vertical, 6) }
+                    OnStart { MetronomeListenTimeSignatureRow().padding(.vertical, 6) }
                     OnStart { MetronomeListenRow().padding(.vertical, 6) }
                     OnStart { Waits(settings: $settings) }
                 } header: { Text("How") } footer: { Text("Swing is for jazz and blues; there the metronome ticks on two and four, and on every beat when they are so slow that it ticks in between.") }
