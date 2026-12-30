@@ -171,17 +171,6 @@ PY
       "STEP cut"*) kill -INT "${film:-0}" 2>/dev/null; wait "${film:-0}" 2>/dev/null;;
       "STEP loud"*) print "loud" >&3;;
       "STEP turned"*) print "turned" >&3;;
-      # Practice on days before, two years back at most, and 6 minutes more today.
-      "STEP history"*) python3 -I - "$(xcrun simctl get_app_container "$sim" "$bundle" data)" <<'PY' >> "$out/$test.log" 2>&1
-import datetime, json, sys
-name = sys.argv[1] + "/Library/Application Support/times.json"; saved = json.load(open(name)); today = (datetime.datetime.now() - datetime.timedelta(hours=4)).date()
-print("times before:", saved)
-for back, notes, chords, keys in [(0, 400, 370, 0), (1, 620, 0, 900), (2, 130, 420, 2400), (4, 700, 310, 0), (5, 20, 0, 1500), (9, 600, 600, 600), (20, 1200, 0, 300), (75, 900, 900, 5400), (200, 0, 600, 0)]:
-    day = saved.setdefault(str(today - datetime.timedelta(back)), {})
-    for subject, seconds in [("notes", notes), ("chords", chords), ("keys", keys)]: day[subject] = day.get(subject, 0) + seconds
-json.dump(saved, open(name, "w"))
-PY
-      ;;
       # Practice in nearly every training on the days before, as automatic practice leads through them.
       "STEP all history"*) python3 -I - "$(xcrun simctl get_app_container "$sim" "$bundle" data)" <<'PY' >> "$out/$test.log" 2>&1
 import datetime, json, os, sys

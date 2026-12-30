@@ -31,7 +31,7 @@ Go through the list of what the version changes. For each point:
 
 ## 3. The pictures
 
-    tools/test.sh OUTPUT_DIR testHomePage testReadingOptions testPlayingByEar testWall testPractice testRepertoire
+    tools/test.sh OUTPUT_DIR PageTests.NumbersTests testReadingOptions testPlayingByEar testWall testRepertoire
     tools/release-page.sh OUTPUT_DIR
 
 The second command makes the pictures from the tests, counts the words, and names links that lead nowhere and pictures over 300 kB. Without a folder it only checks. It is enough to run the tests of the pages that changed.
@@ -43,10 +43,10 @@ Then look at each picture. The repository is public:
 
 | Picture | Test, and its name there | Music in it | Why it is free |
 | --- | --- | --- | --- |
-| `home.png` | testHomePage, "closed, on its side" | none | |
+| `home.png` | PageTests.NumbersTests, "home" | none | |
 | `sight-reading.png` | testReadingOptions, "said" | songs by Chiquinha Gonzaga (died 1935), Elisabetta de Gambarini (1765), George Butterworth (1916) and Gustav Mahler (1911) | composers dead for more than 70 years; files of the OpenScore Lieder Corpus, CC0 |
 | `technique.png` | testWall, "wall" | scales in G and D major | made by the app |
 | `question.png` | testPlayingByEar, "progression right" | the chords I V vi IV in G flat | made by the app |
-| `statistics.png` | testPractice, "statistics, 7 days" | none | |
+| `statistics.png` | PageTests.NumbersTests, "statistics" | none | |
 | `repertoire.png` | testRepertoire, "learning" | titles only, by Chopin, Bach, Grieg and Schumann | |
 | `print.png` | testRepertoire, "print" | Prelude in E minor, Op. 28 No. 4, by Frédéric Chopin (1849) | composer dead for more than 70 years; first edition (Paris, Catelin), file of the Chopin Institute, CC BY 4.0 |
