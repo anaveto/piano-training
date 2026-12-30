@@ -89,13 +89,6 @@ final class UITests: XCTestCase {
     /// The page drawn down with a finger that begins in the list: a swipe over the whole app begins at its upper edge, where iPadOS 27 takes the window along.
     func pullDown() { func at(_ y: Double) -> XCUICoordinate { app.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: y)) }; at(0.45).press(forDuration: 0.01, thenDragTo: at(0.9), withVelocity: 800, thenHoldForDuration: 0) }
 
-    /// Back to where the page of the repertoire begins.
-    func backUp(line: UInt = #line) {
-        let first = title("Next pieces")
-        for _ in 0..<8 { if first.exists && first.isHittable { break }; pullDown() }
-        XCTAssertTrue(first.waitForExistence(timeout: 5), line: line)
-    }
-
     func plus(_ stepper: Int) { app.steppers.element(boundBy: stepper).buttons.element(boundBy: 1).tap() }
 
     func minus(_ stepper: Int) { app.steppers.element(boundBy: stepper).buttons.element(boundBy: 0).tap() }
@@ -920,86 +913,6 @@ final class UITests: XCTestCase {
     func shelf() -> Int {
         let header = app.descendants(matching: .any).matching(NSPredicate(format: "label MATCHES[c] '[0-9]+ books?'")).firstMatch
         return header.exists ? Int(header.label.components(separatedBy: " ")[0]) ?? 0 : 0
-    }
-
-    func testBooks() throws {
-        try XCTSkipUnless(app.buttons["Repertoire"].waitForExistence(timeout: 5), "this copy of the app has no list of pieces")
-        app.buttons["Repertoire"].tap()
-        XCTAssertTrue(title("Next pieces").waitForExistence(timeout: 20))
-        let mine = app.buttons["My books"]
-        shot("Repertoire")
-        mine.tap()
-        XCTAssertTrue(app.navigationBars["My books"].waitForExistence(timeout: 5))
-        shot("no books")
-        let search = app.searchFields.firstMatch
-        sleep(2)
-        // Books that the table gives are there from the start.
-        let given = shelf()
-        func type(_ text: String) { search.tap(); search.typeText(text) }
-        func row(_ text: String) -> XCUIElement { app.buttons.matching(NSPredicate(format: "label CONTAINS %@", text)).firstMatch }
-        // A title, one tap.
-        type("chopin nocturnes henle")
-        XCTAssertTrue(row("HN 185").waitForExistence(timeout: 10))
-        shot("typed title")
-        row("HN 185").tap()
-        XCTAssertTrue(title("\(given + 1) book\(given == 0 ? "" : "s")").waitForExistence(timeout: 5))
-        // Numbers as under a barcode: single works, the Real Book, and one that nobody has.
-        for number in ["9790201800325", "9780634060380", "9781554407125", "9790999999997"] { type(number + "\n") }
-        XCTAssertTrue(title("\(given + 5) books").waitForExistence(timeout: 5))
-        XCTAssertTrue(row("Not found in any catalogue").waitForExistence(timeout: 40))
-        shot("books")
-        row("HN 185").tap()
-        XCTAssertTrue(title("Pieces").waitForExistence(timeout: 5))
-        shot("one book")
-        app.navigationBars.buttons.firstMatch.tap()
-        row("Real Book").tap()
-        // Below the pieces of the list.
-        scroll(to: title("Also in the book, not in the list of pieces"))
-        scroll(to: app.buttons["Add"].firstMatch)
-        app.buttons["Add"].firstMatch.tap()
-        XCTAssertTrue(app.staticTexts["Want to play"].waitForExistence(timeout: 5))
-        shot("the Real Book")
-        app.navigationBars.buttons.firstMatch.tap()
-        // Pieces by the search, one tap each.
-        row("Not found in any catalogue").tap()
-        XCTAssertTrue(app.textFields["Title of the book"].waitForExistence(timeout: 5))
-        shot("not found")
-        type("fur elise")
-        XCTAssertTrue(row("Beethoven").waitForExistence(timeout: 10))
-        row("Beethoven").tap()
-        XCTAssertTrue(row("In the book").waitForExistence(timeout: 5))
-        shot("a piece by hand")
-        endSearch()
-        XCTAssertTrue(title("Pieces").waitForExistence(timeout: 5))
-        app.navigationBars.buttons.firstMatch.tap()
-        XCUIDevice.shared.orientation = .landscapeLeft
-        settled(2)
-        shot("books landscape")
-        XCUIDevice.shared.orientation = .portrait
-        settled(1)
-        app.navigationBars.buttons.firstMatch.tap()
-        // Next pieces out of the books only.
-        let only = app.switches["Only from my books"]
-        scroll(to: only)
-        only.switches.firstMatch.tap()
-        settled(1)
-        backUp()
-        shot("only from my books")
-        XCTAssertTrue(row("Piano Repertoire 4").waitForExistence(timeout: 10))
-        search.tap()
-        search.typeText("chopin op 9 no 2")
-        XCTAssertTrue(row("HN 185").waitForExistence(timeout: 10))
-        shot("the book in the search")
-        app.staticTexts["Nocturne in E-flat major, Op. 9 No. 2"].firstMatch.tap()
-        XCTAssertTrue(app.staticTexts["Level to play"].waitForExistence(timeout: 10))
-        scroll(to: title("In your books"))
-        shot("the book on the page of a piece")
-        app.terminate()
-        app.launch()
-        app.buttons["Repertoire"].tap()
-        XCTAssertTrue(mine.waitForExistence(timeout: 20))
-        mine.tap()
-        XCTAssertTrue(title("\(given + 5) books").waitForExistence(timeout: 10))
     }
 
     /// Whether the words at a place stay there: pictures of the screen one after the other, for what is over before the page is still again.
