@@ -39,7 +39,7 @@ import Testing
         try await app.tap("Moonlight Sonata, Op. 27 No. 2", [], begins: true)
         try await app.see("Level to play", begins: true)
         #expect(has(app, "Adagio sostenuto") && has(app, "score in the app"), "its movements")
-        try await app.tap("Status", begins: true)
+        try await app.tap("Status", at: 0.93, begins: true)
         try await app.tap("Can play")
         try await app.wait(5, "it can be played") { Repertoire.shared["sonata"]?.state == .can }
         try await app.turn("Keep it ready")
@@ -66,7 +66,8 @@ import Testing
         try await app.wait(5, "1 step harder") { has(app, "1 step harder") }
         try await app.wait(5, "harder pieces") { picks() != usual }
         try await app.scroll(to: "Period", begins: true)
-        try await app.tap("Period", begins: true)
+        // What is chosen is the button of the menu.
+        try await app.tap("All")
         try await app.tap("Baroque")
         try await app.tap("Romantic")
         try await leaveMenu(app)
@@ -143,13 +144,16 @@ import Testing
     /// The next ones move up, and each stands drawn where the list has it. The movement is the subject: here it is not left out.
     private func away(_ app: Visit, _ button: String, _ rows: () -> [ElementSnapshot], _ times: Int, _ place: SourceLocation = #_sourceLocation) async throws {
         UIView.setAnimationsEnabled(true); defer { UIView.setAnimationsEnabled(false) }
+        func seen() -> [ElementSnapshot] { rows().filter { $0.frame.minY > 130 && $0.frame.maxY < 1140 }.sorted { $0.frame.minY < $1.frame.minY } }
+        app.drawn.views(UIScrollView.self).first?.setContentOffset(.zero, animated: false)
+        for _ in 0..<20 { if seen().count > 1 { break }; guard app.drawn.goOn() else { break }; try await app.drawn.settle() }
         for _ in 0..<times {
-            let row = try #require(rows().filter { $0.frame.minY > 130 && $0.frame.maxY < 1140 }.min { $0.frame.minY < $1.frame.minY }, sourceLocation: place), name = row.label
+            let row = try #require(seen().first, "\(rows().map(\.frame))", sourceLocation: place), name = row.label
             try await app.draw([CGPoint(x: 640, y: row.frame.midY), CGPoint(x: 460, y: row.frame.midY)])
             try await app.tap(button, .button, place)
             try await app.wait(5, "\(name!) goes", place) { !rows().contains { $0.label == name } }
             try await app.drawn.settle()
-            let picture = app.drawn.picture, now = rows().filter { $0.frame.maxY < 1140 }
+            let picture = app.drawn.picture, now = seen()
             let bare = now.filter { ink(picture, $0.frame) < 40 }.compactMap { $0.label }
             #expect(!now.isEmpty && bare.isEmpty, "a hole in the list: \(bare)", sourceLocation: place)
         }
@@ -172,10 +176,8 @@ import Testing
         let app = try await Visit()
         try await app.tap("Repertoire")
         try await app.wait(10, "what comes next") { has(app, "hardly practised yet") }
-        try await app.scroll(to: "Piece ", begins: true)
         try await away(app, "Not this one", { app.all.filter { $0.label!.hasPrefix("Piece ") && $0.label!.contains("hardly practised yet") } }, 3)
         #expect(Repertoire.shared.unwanted.count == 3)
-        try await app.scroll(to: "Want to play")
         try await away(app, "Remove", { app.all.filter { $0.label!.hasPrefix("Piece 1 of ") && !$0.label!.contains("practised") } }, 2)
         #expect(Repertoire.shared.all.count == 2)
         try await app.tap("My books")
