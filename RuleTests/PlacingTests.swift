@@ -143,9 +143,4 @@ import Testing
         #expect(asked == ["close", "left"])
         #expect(firm(course) == ["root", "position", "close", "left", "open"])
     }
-
-    /// The time that a check-up takes at most: where nobody chose it, that of now.
-    @Test(arguments: [(#"{"placeMinutes":15,"placeQuestions":90,"placeExercises":14}"#, 5), (#"{"placeMinutes":20,"placeQuestions":90}"#, 20), (#"{"placeMinutes":15}"#, 15)]) func theTimeAtMost(_ saved: String, _ minutes: Int) throws {
-        #expect(try Settings(saved: Data(saved.utf8)).placeMinutes == minutes)
-    }
 }

@@ -16,7 +16,7 @@ enum Act: Int, Comparable {
         (.made, "options.hands options.transposes options.shift"),
         (.next, "once gap gapSame push clean tries goalDays stuckTurns partTurns stuckDays options.shaded"),
         (.none, "options.hidesPlayed options.hideBeats countWait ahead autoAhead weakBeat betweenBeat showsBar cursor scroll showsTask scoresBars saysWhy rightColor offColor wrongColor noteColors lineSize staffSize waitForPedal pedal firstWait motion hidden homeOpen correctsScans"),
-        (.none, "practiceLow practiceHigh practiceShort practiceBlock practiceLength practiceWithout practiceWithoutAreas leavesAreas practiceNew practiceOpen practiceGap practiceBreak practiceCard practiceStall placeMinutes placeShare"),
+        (.none, "practiceLow practiceHigh practiceShort practiceBlock practiceLength practiceWithout practiceWithoutAreas leavesAreas practiceNew practiceOpen practiceGap practiceBreak practiceCard practiceStall placeShare"),
         (.none, "keyErrors techniqueErrors harmonyErrors soloErrors leadsErrors rhythmErrors passageErrors noteErrors byEarErrors theoryErrors chordErrors readings"),
         // What notes, chords and theory ask without a beat: they look at the question itself.
         (.none, "autoNotes autoByEar autoTheory autoChords duration spacing low high keys count repeatCorrect showAnswer roots chords chordSpacing chordRepeat chordShowAnswer byFrequency frequentCount noteRule chordRule byEarRule heardRule theoryRule autoLow autoHigh autoCount showNew askMistaken mistakenWithin noteOrder byEarOrder theoryOrder chordOrder asksNotes autoFrequent autoChosen chordSource inversions otherBass otherWritings omissions rootless rootLowest chordHelp chordHelpAfter chordDuration"),

@@ -320,7 +320,7 @@ final class Practice {
         if over(course.isSpent, "nothing is left of it today") { return true }
         let steps = steps(course)
         if steps > gain.steps { gain = (steps, block.seconds) }
-        if over(block.seconds + after >= long, "its time is over") { return true }
+        if over(isLate(block, after), "its time is over") { return true }
         guard block.kind == .area else { return false }
         if !aims.isEmpty, block.seconds >= short, aims.allSatisfy({ course.isFirm($0) && !course.due.contains($0) }) { return over(true, "all of it is learned") }
         return over(block.seconds >= short && block.seconds - gain.at >= Double(60 * settings.practiceStall), "nothing gained for \(counted(settings.practiceStall, "minute"))")
@@ -342,7 +342,7 @@ final class Practice {
     func time(_ today: Double) -> WorkTime? {
         guard stage == .training, let block, let course = courses[block.subject] else { return nil }
         let seconds = block.seconds + statistics.waited(block.home, now: now()), limit = longest(block)
-        if block.kind == .checkUp { return .block(seconds, limit: Double(settings.placeMinutes) * 60, word: "at most ", share: course.placingLeft?.share, today: today) }
+        if block.kind == .checkUp { return .block(seconds, limit: limit, word: "at most ", share: course.placingLeft?.share, today: today) }
         // What gets faster goes on until it is put away, a rhythm that is begun as well.
         let isWorked = course.climbs && block.part != Area.dynamics || course.isPushing
         if isWorked, seconds >= limit { return WorkTime(spent: seconds, today: today, isEndless: true) }
@@ -390,7 +390,7 @@ final class Practice {
         write("not today")
     }
 
-    private func isLate(_ block: Block, _ after: Double = 0) -> Bool { block.seconds + after >= Double(60 * settings.placeMinutes) }
+    private func isLate(_ block: Block, _ after: Double = 0) -> Bool { block.seconds + after >= longest(block) }
 
     private func putOff(_ subject: Subject) {
         without.insert(subject)
