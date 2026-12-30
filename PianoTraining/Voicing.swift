@@ -169,6 +169,32 @@ enum Voicing: String, Codable, CaseIterable {
         return out
     }
 
+    /// Its chords come close to one another: of the hands that move so, by staff. A bass note goes where it has to, and a chord on its root has one position.
+    var near: Set<Int> { switch self { case .root, .position: []; case .close, .guide: [0]; case .left, .shell, .rootless, .fourths: [1]; case .open, .spread, .drop2, .upper: [0, 1] } }
+
+    /// The positions in which these hands can have the same notes, each as its keys in one octave. Only the hands that move close.
+    func positions(_ hands: [[Sheet.Pitch]], _ chord: Numeral, in key: MusicKey, mixed: Bool = false) -> [[Int]] {
+        func names(_ keys: [Int]) -> [Int] { keys.map { ($0 % 12 + 12) % 12 }.sorted() }
+        /// From the bottom, beginning in this octave.
+        func keys(_ hand: String, _ octave: Int) -> [Int] {
+            tones(hand, chord, key).reduce(into: []) { out, tone in
+                var next = tone.key % 12 + 12 * octave
+                while next <= out.last ?? -1 { next += 12 }
+                out.append(next)
+            }
+        }
+        var out: [[Int]] = []
+        for form in forms(chord.type, mixed: mixed) {
+            let parts = form.split(separator: "|").map(String.init), low = keys(parts[0], 4)
+            guard near != [1] else { if names(low) == names(hands[1].map(\.key)) { out.append(low) }; continue }
+            guard names(keys(parts[1], 4)) == names(hands[0].map(\.key)) else { continue }
+            guard near != [0] else { out.append(keys(parts[1], 4)); continue }
+            guard names(low) == names(hands[1].map(\.key)) else { continue }
+            out += (3...7).map { keys(parts[1], $0) }.filter { low.last! < $0[0] && isTogether(low, $0) }.map { low + $0 }
+        }
+        return out
+    }
+
     /// Which of its forms was taken, where another one has other notes: "1–7" or "1–3" of a shell, of an upper structure the triad, "A♭ over 3–7".
     func shown(_ hands: [[Sheet.Pitch]], _ chord: Numeral, in key: MusicKey) -> String {
         guard [.shell, .fourths, .upper].contains(self) else { return "" }
@@ -208,18 +234,16 @@ enum Voicing: String, Codable, CaseIterable {
     }
 
     /// The hands belong to one chord: no wider gap than an octave between them, and in Drop 2 the low note is the one that was taken out.
-    private func isTogether(_ low: [Sheet.Pitch], _ high: [Sheet.Pitch]) -> Bool {
+    private func isTogether(_ low: [Sheet.Pitch], _ high: [Sheet.Pitch]) -> Bool { isTogether(low.map(\.key), high.map(\.key)) }
+    private func isTogether(_ low: [Int], _ high: [Int]) -> Bool {
         switch self {
-        case .drop2: low[0].key + 12 > high[1].key && low[0].key + 12 < high[2].key
-        case .spread: high[0].key - low.last!.key <= 12
-        case .open, .upper: high[0].key - low.last!.key <= 14
+        case .drop2: low[0] + 12 > high[1] && low[0] + 12 < high[2]
+        case .spread: high[0] - low.last! <= 12
+        case .open, .upper: high[0] - low.last! <= 14
         default: true
         }
     }
 
     /// Semitones that the fingers move in all.
-    static func movement(_ a: [Sheet.Pitch], _ b: [Sheet.Pitch]) -> Int {
-        if a.count == b.count { return zip(a, b).map { abs($0.key - $1.key) }.reduce(0, +) }
-        return b.map { new in a.map { abs($0.key - new.key) }.min()! }.reduce(0, +)
-    }
+    static func movement(_ a: [Sheet.Pitch], _ b: [Sheet.Pitch]) -> Int { Passage.movement(a.map(\.key), b.map(\.key)) }
 }

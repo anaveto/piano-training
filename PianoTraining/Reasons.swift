@@ -98,6 +98,8 @@ extension Passage.Slip {
             let path = glyph(sign.rawValue, isSign ? 0.82 : 0.64, isSign ? 0.5 : 0.95)
             return [path, path.strokedPath(.init(lineWidth: 0.05))]
         case .missed: return [Path(ellipseIn: CGRect(x: 0.23, y: 0.23, width: 0.54, height: 0.54)).strokedPath(.init(lineWidth: 0.12)), turned(bar(0.45, 0.08, 0.1, 0.84), .pi / 4)]
+        // Up and down: the same notes, elsewhere.
+        case .far: return [turned(arrow(0.5, 1.02, 0.5), .pi / 2), turned(arrow(0.5, -0.02, 0.5), .pi / 2)]
         case .rest: return [glyph(0xE4E5, 0.78, 0.5), turned(bar(0.45, 0.06, 0.1, 0.88), .pi / 3)]
         case .apart: return [Path(ellipseIn: CGRect(x: 0.14, y: 0.54, width: 0.38, height: 0.3)), Path(ellipseIn: CGRect(x: 0.48, y: 0.16, width: 0.38, height: 0.3))]
         case .loud: return [glyph(0xE522, 0.8, 0.5)]
