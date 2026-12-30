@@ -2263,7 +2263,7 @@ final class UITests: XCTestCase {
                 XCTAssertFalse(app.buttons["Right, beat in the left"].exists, "the beat is no hand of a real piece")
                 app.buttons[hands].firstMatch.tap()
             }
-            stands("How hard")
+            scroll(to: stepper("How hard"))
             shot("\(name) chosen")
             step("pedal")
             sleep(6)

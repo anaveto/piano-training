@@ -119,8 +119,9 @@ run() {
                        own="$(awk -v t="$test" -v n="${TURN:-1}" '$1 == t && ++k == n {sub(/^[^ ]+ /, ""); print}' "${PICTURES:-/dev/null}")"; own="${own:-${PICTURE:-}}"
                        [[ -n "$own" ]] && cp "$own" "$out/$test.photo.png" || xcrun simctl io "$sim" screenshot "$out/$test.photo.png" 2>/dev/null
                        xcrun simctl addmedia "$sim" "$out/$test.photo.png";;
-      # The progress of one training, by its name inside the app.
-      "STEP forget "*) rm -f "$(xcrun simctl get_app_container "$sim" "$bundle" data)/Library/Application Support/course/${line#STEP forget }.json";;
+      # The progress of one training, by its name inside the app, and what was worked faster: an exercise that is begun would come first.
+      "STEP forget "*) rm -f "$(xcrun simctl get_app_container "$sim" "$bundle" data)/Library/Application Support/course/${line#STEP forget }.json"
+                       for key in climbs speeds lastSpeeds records bars hands; do xcrun simctl spawn "$sim" defaults delete "$bundle" $key 2>/dev/null; done;;
       # A page with lines of grey bars and no staff: as the newest photo, and as a file of two pages in Files.
       "STEP no music"*) rm -f "$out/$test.photo.png"  # as above
                         python3 -I - "$out/$test.photo.png" "$out/No music.pdf" <<'PY'
