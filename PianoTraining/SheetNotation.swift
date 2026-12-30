@@ -707,7 +707,7 @@ extension Sheet {
         // A tremolo has its own beams.
         let pairs = Self.pairs(events), events = events.enumerated().map { index, event in var own = event; if pairs[index] != nil { own.length.type = min(4, own.length.type) }; return own }
         var out = [[String]](repeating: [], count: events.count), group: [Int] = []
-        let time = time(at: bar), isCompound = time.unit >= 8 && time.beats % 3 == 0, beat = isCompound ? 3 * 1920 / time.unit : 480
+        let time = time(at: bar), isCompound = Piece.isCompound(time.beats, time.unit), beat = isCompound ? 3 * 1920 / time.unit : 480
         // An upbeat ends with the bar.
         let late = max(0, time.ticks - ticks(of: bar)), shift = late % beat
         // The groups of an uneven metre, as the page says or as its notes show.
