@@ -190,7 +190,7 @@ extension UITests {
             if all.count > 0 { all.element(boundBy: all.count - 1).coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.2)).tap() }
         }
         let own = photos.cells.matching(NSPredicate(format: "label CONTAINS 'Piano Training'")).firstMatch
-        // A simulator that has just started takes the first way into the app and never answers, the longer the more the Mac has to do: then it is shared once more.
+        // For half a minute after the app was installed, on a busy Mac longer, the simulator takes this way into it and nothing comes: then it is shared once more.
         for turn in 1...4 {
             if !own.exists { photos.buttons["Share"].firstMatch.tap() }
             XCTAssertTrue(own.waitForExistence(timeout: 10))
