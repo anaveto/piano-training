@@ -452,7 +452,12 @@ final class Passage {
         return !secret.contains(note) || isStepwise && piece.notes[note].start <= shownTo || piece.notes[note].start < max(keepsSecret ? 0 : scored, tapping.map { $0.shownHand ?? piece.notes[note].staff == piece.notes[note].staff ? $0.shown : 0 } ?? 0) || !keepsSecret && told(note) != nil
     }
     /// How right a key was that was struck, as far as it is shown.
-    func mark(_ press: Press) -> Mark? { isPractice && !isOpenEnded ? nil : press.note.map { told($0) } ?? (isScored(at: press.tick) ? press.mark : nil) }
+    func mark(_ press: Press) -> Mark? {
+        if isPractice, !isOpenEnded { return nil }
+        guard let note = press.note else { return isScored(at: press.tick) ? press.mark : nil }
+        // The rest that it was held into is not seen there: the key tells it.
+        return told(note) == .right && dues.contains { $0.isResting && $0.notes[0] == note } ? .off : told(note)
+    }
 
     /// The chord symbols, as far as they may be seen.
     var symbols: [(tick: Int, name: String, more: String)] { tapping.map { own in own.symbols.map { !own.hidesSymbols || $0.tick < scored && (!own.isByEar || isFound) ? $0 : ($0.tick, " ", "") } } ?? [] }

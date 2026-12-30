@@ -170,7 +170,7 @@ import Testing
                     default: [hit]
                     }
                 })
-                let isGreen = own.presses.allSatisfy { own.mark($0) == .right } && own.flaws(isPerfect: true) { own.bar(at: $0) }.isEmpty, isWhole = own.score.points == Double(own.score.count)
+                let isGreen = !own.presses.isEmpty && own.presses.allSatisfy { own.mark($0) == .right } && own.flaws(isPerfect: true) { own.bar(at: $0) }.isEmpty, isWhole = own.score.points == Double(own.score.count)
                 if isGreen { green += 1 }; if !isWhole { failed += 1 }
                 if isGreen != isWhole { wrong.append("line \(number), round \(round), kind \(round / 4 % 6): \(isGreen ? "green, and not all points" : "all points, and not green"): \(own.score) \(own.account)") }
             }
