@@ -14,11 +14,13 @@ One tap on the home page, and the app leads through all trainings. It finds the 
 - The settings show how firm each area is, and each can be left out.
 - The day ends at four in the morning, unless it is set otherwise. Who plays on past midnight is still in the same day.
 
-## The first time: a practice round
+## Each exercise starts with a practice round
 
-- A new rhythm, exercise of Scales and exercises, passage or progression comes as a practice round first. It is only read, and nothing of it is graded.
+- Whenever a rhythm, an exercise of Scales and exercises, a passage or a progression begins, a practice round comes first, and then the graded ones. That holds on every day, in each further key, after a break that ended the exercise, and also for what is chosen by hand. Nothing of the practice round is graded.
+- In a check-up each exercise has one practice round in a session.
+- Sight reading, Playing by ear, Improvisation and Lead sheets begin in time, as they are about what is met for the first time.
 - At first the practice round is in free tempo. A round in free tempo ends when the player presses Done or the pedal, whatever was played in it.
-- The graded rounds begin at 60 beats a minute. After a mistake come four rounds in free tempo, then 40; after another one four more, then 20. If that fails too, it rests until the next day after four last rounds in free tempo.
+- The graded rounds of a new exercise begin at 60 beats a minute. After a mistake come four rounds in free tempo, then 40; after another one four more, then 20. If that fails too, it rests until the next day after four last rounds in free tempo.
 - The first tempo and the number of rounds in free tempo can be changed. The practice round can be with the metronome, or left out.
 
 ## What has to be perfect

@@ -129,6 +129,8 @@ extension SightReader.Row {
 
     /// What is wrong in this line as far as it is shown, from left to right.
     @MainActor func reasons(_ scale: Double) -> [Entry] {
+        // By ear they would tell the answer.
+        if passage.tapping?.isByEar == true { return [] }
         let notes = passage.piece.notes, head = 0.6 * Drawing.space
         let own = passage.reasons.filter { reason in
             reason.tick >= Double(line.start) && reason.tick < Double(line.end) && (reason.note.map { passage.shown($0) != nil } ?? passage.isScored(at: reason.tick))

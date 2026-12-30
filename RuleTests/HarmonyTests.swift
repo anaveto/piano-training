@@ -27,6 +27,8 @@ import Testing
         // The first chord shows where to begin.
         #expect(first.piece.notes.indices.filter { first.piece.notes[$0].key > 0 }.allSatisfy { first.isSeen($0) == (first.piece.notes[$0].start == 0) })
         #expect(try own.report("% right").hasPrefix("ii7 V7 Imaj7 in C: 100% right"))
+        // Those of the last bar when the last key is up.
+        own.hand.go(Clock.now + 1)
         #expect(first.piece.notes.indices.allSatisfy(first.isSeen))
         try own.until { $0.reader.passages.last?.piece.key.name == "F" }
         #expect(Array(symbols(own, own.reader.passages.count - 1).prefix(3)) == ["Gm7", "C7", "Fmaj7"])

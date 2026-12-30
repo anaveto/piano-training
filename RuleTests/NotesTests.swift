@@ -109,7 +109,7 @@ import Testing
         trainer.stop()
     }
 
-    /// A new note is heard without its name; the first answer brings the name, and none of it counts.
+    /// A new note is heard without its name; only when it was found the name comes, and none of it counts.
     @Test func aNewNoteIsHeardBeforeItIsNamed() async throws {
         let settings = try Settings(saved: Data(#"{"heard":{"limited":true,"kinds":[]}}"#.utf8)), course = Course(.notes, settings, folder), trainer = EarTrainer(player, statistics, course)
         trainer.enter(); trainer.start(settings)
@@ -120,10 +120,10 @@ import Testing
         #expect(trainer.part == .notes && [60, 64, 67].contains(note))
         #expect(own.isNew && !own.isNamed)
         trainer.key(61, true); trainer.key(61, false)
-        #expect(own.incorrect && own.isNamed && own.question == [note])
+        #expect(own.incorrect && !own.isNamed && own.question == [note])
         await go(2)
         trainer.key(note, true); trainer.key(note, false)
-        #expect(own.phase == .shown)
+        #expect(own.phase == .shown && own.isNamed)
         #expect(trainer.score.answers == 0 && course["\(note)"].steps == 0)
         await go(5) { trainer.isOpen }
         #expect(own.question != [note])

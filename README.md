@@ -6,7 +6,7 @@ Its eleven trainings go from the names of the keys to difficult bars of your own
 
 ![The home page: a large button "Automatic practice", below it the eleven trainings and Repertoire on six cards, Reading, Listening, Theory, Technique, Making music and Pieces, and at the bottom the weakest area and the practice time of each of the past seven days](docs/pictures/home.png)
 
-This page describes version 35.11 (December 2026). The practice times and results in the pictures are made up.
+This page describes version 35.12 (December 2026). The practice times and results in the pictures are made up.
 
 ## What you need
 
@@ -19,7 +19,7 @@ This page describes version 35.11 (December 2026). The practice times and result
 
 **Reading**
 
-- **Sight reading** (needs music files). Short extracts of real pieces and songs that you have not seen before, in every key, with the metronome or at your own pace. What is not easy yet comes again until it is perfect once. For beginners it starts with one hand and three notes.
+- **Sight reading** (needs music files). Short extracts of real pieces and songs that you have not seen before, in every key, with the metronome or at your own pace. What is not easy yet comes again until it is perfect once, for four tries at most. For beginners it starts with one hand and three notes.
 - **Lead sheets** (needs music files). You play a tune with chord symbols and add an accompaniment of your own, from single bass notes to walking bass.
 
 **Listening**
@@ -58,13 +58,13 @@ One tap on the home page, and the app leads you through the trainings.
 
 - The first time, a training begins with a short check-up of what you know already.
 - Each training has a few minutes a day, on your weakest area in it. Then come the bars that you added yourself, and after them sight reading, playing by ear and improvisation for as long as you like.
-- A new exercise begins with an ungraded practice round.
+- Each exercise begins with an ungraded practice round.
 - Scales and exercises, rhythms and your pieces have to be perfect before they get faster. Elsewhere the difficulty changes so that you get 80 to 90% right.
 - A pedal or a button on the screen starts and pauses.
 
 | ![Notes and chords by ear: four chords on a staff, named I, V, vi, IV, and below them the word Correct](docs/pictures/question.png) | ![Statistics: a bar chart of the practice time of seven days in the colors of the trainings, and below it the total time, the days with practice and the days in a row](docs/pictures/statistics.png) |
 | --- | --- |
-| **Notes and chords by ear.** The app played four chords; each appeared when played correctly. | **Statistics.** The practice time by day and training. |
+| **Notes and chords by ear.** The app played four chords; the staff shows what was played. | **Statistics.** The practice time by day and training. |
 
 [Automatic practice, check-ups and statistics in detail](docs/automatic-practice.md)
 
@@ -87,7 +87,7 @@ The Repertoire page needs files that are not in this repository and cannot be ma
 
 - Green is right, yellow is not quite right, red is wrong or missing.
 - A small sign beside a yellow or red note says why: early, late, too short, too long, missed, or which key was played instead. A tap shows by how much.
-- What counts is the key, the moment and the length of the note, in Scales and exercises also evenness and loudness.
+- What counts is the key, the moment and the length of the note, in Scales and exercises also evenness. The loudness that the signs ask for counts only if you want it to.
 - You can set how strict the app is.
 
 [All signs and limits](docs/how-it-judges.md)

@@ -85,7 +85,7 @@ struct Reading: Codable, Equatable {
     var hasBook: Bool { takes(Self.book) && kinds.isEmpty && metres.isEmpty && marks.isEmpty }
 }
 
-/// The first time with an exercise it is only read: with the metronome, or in free tempo. That round is not graded.
+/// Whenever an exercise begins it is only read at first: with the metronome, or in free tempo. That round is not graded.
 enum PracticeRound: String, Codable, CaseIterable { case off = "Off", beat = "With the metronome", free = "In free tempo" }
 
 /// Which bars have their number above them, on the page of a piece and in print: as usual in print the first one of each line.
@@ -141,8 +141,8 @@ struct Options: Codable, Equatable {
     var shift = 0
 
     enum Judged: String, Codable, CaseIterable { case no = "Off", shown = "Shown", counted = "Counts" }
-    /// The loudness that the signs ask for, the melody louder than the rest, and the right pedal.
-    var dynamics = Judged.counted, melody = Judged.no, pedal = Judged.no
+    /// The loudness that the signs ask for, the melody louder than the rest, and the right pedal. A loudness that did not come is told, and no mistake unless the user wants it so.
+    var dynamics = Judged.shown, melody = Judged.no, pedal = Judged.no
     /// Per cent of the exercises without signs for the loudness that get some: those that went worst.
     var shaded = 50
     /// Steps of loudness (of 127) that the melody is louder at least.
@@ -207,6 +207,10 @@ struct Settings: Codable, Equatable {
     /// Beats a minute; in the automatic mode the most.
     var tempo = 60
     var metronome = true
+    /// The same in all that is played by ear: off, the count-off gives the tempo, and the rhythm is found by ear.
+    var earMetronome = false
+    /// Rhythms are heard, and then played.
+    var echoes: Bool { !autoRhythm && rhythm.kind == .echo }
     /// Exercises in one key before the key changes.
     var perKey = 2
     /// Beats between two exercises: where the key signature changes, and where it stays.
@@ -479,8 +483,10 @@ struct Settings: Codable, Equatable {
         // Sixteenths at 180 were wanted before; beyond 120 speed gains little.
         if let old = try JSONSerialization.jsonObject(with: data) as? [String: Any], old["practiceBlock"] == nil, technique.most == 720 { technique.most = Technique().most }
         if let old = try JSONSerialization.jsonObject(with: data) as? [String: Any], (old["push"] as? [String: Any])?["begins"] == nil, stuckDays == 7 { stuckDays = 1 }
-        // Before version 18 the loudness was not judged unless the user chose it.
-        if let old = try JSONSerialization.jsonObject(with: data) as? [String: Any], old["levels"] == nil { (self.options.dynamics, playing.options.dynamics) = (.counted, .counted) }
+        // Before version 18 the loudness was not judged, and from then on until 35.11 it counted: neither was chosen by the user.
+        if let old = try JSONSerialization.jsonObject(with: data) as? [String: Any], (old["technique"] as? [String: Any])?["dynamics"] == nil {
+            for path in [\Settings.options.dynamics, \.playing.options.dynamics] where old["levels"] == nil || self[keyPath: path] == .counted { self[keyPath: path] = .shown }
+        }
         // Before version 22 the length was not judged in these unless the user chose it, and new questions of Theory came with their answer.
         if let old = try JSONSerialization.jsonObject(with: data) as? [String: Any], old["cursor"] == nil { (harmony.judgeLength, leads.judgeLength, rhythm.judgeLength, theory.showNew) = (true, true, true, false) }
         // Before version 23 a rhythm was known at the tempo of its start, and could go on up to 160.
@@ -506,6 +512,13 @@ struct Settings: Codable, Equatable {
             if harmony.practice == .beat { harmony.practice = first.harmony.practice }
         }
         if let old = try JSONSerialization.jsonObject(with: data) as? [String: Any], old["heard"] == nil { part(hasQuiz: old["byEar"] != nil) }
+        // Before version 35.12 the first note stood there each time, or never, and the line to copy was on the staff.
+        if let old = try JSONSerialization.jsonObject(with: data) as? [String: Any], old["earMetronome"] == nil {
+            func isOff(_ name: String) -> Bool { (old[name] as? [String: Any])?["given"] as? Bool == false }
+            if isOff("byEar") { byEar.first = .never }
+            if isOff(old["heard"] == nil ? "byEar" : "heard") { heard.first = .never }
+            solo.writes = false
+        }
         // Who had chosen all kinds of question has those that came since, too; the questions on real pieces came before this was kept.
         if let old = try JSONSerialization.jsonObject(with: data) as? [String: Any] {
             for (name, quiz) in [("heard", \.heard), ("byEar", \.byEar), ("theory", \.theory)] as [(String, WritableKeyPath<Settings, Quiz>)] {
