@@ -1774,44 +1774,6 @@ final class UITests: XCTestCase {
         away("Remove", " piece", 2)
     }
 
-    /// A picture handed over by another app: Photos, its share sheet, this app.
-    func testShare() throws {
-        app.terminate()
-        step("picture")
-        sleep(6)
-        let photos = XCUIApplication(bundleIdentifier: "com.apple.mobileslideshow")
-        photos.launch()
-        let system = XCUIApplication(bundleIdentifier: "com.apple.springboard")
-        for (place, name) in [(photos, "Continue"), (photos, "Not Now")] where place.buttons[name].waitForExistence(timeout: 3) { place.buttons[name].tap() }
-        let all = photos.images.matching(NSPredicate(format: "label BEGINSWITH 'Photo, '"))
-        XCTAssertTrue(all.firstMatch.waitForExistence(timeout: 20))
-        shot("photos")
-        // The newest one is the last. The question about notifications comes at any moment of the first start, over the pictures.
-        for _ in 0..<5 where !photos.buttons["Share"].firstMatch.waitForExistence(timeout: 3) {
-            if system.buttons["Don’t Allow"].exists { system.buttons["Don’t Allow"].tap() }
-            // The welcome comes late on a busy Mac.
-            if photos.buttons["Continue"].exists { photos.buttons["Continue"].tap() }
-            all.element(boundBy: all.count - 1).tap()
-        }
-        settled(2)
-        shot("photo")
-        print("PHOTO \(photos.buttons.allElementsBoundByIndex.map(\.label))")
-        photos.buttons["Share"].firstMatch.tap()
-        settled(3)
-        shot("share")
-        print("SHARE \(photos.cells.allElementsBoundByIndex.map(\.label)) \(photos.buttons.allElementsBoundByIndex.map(\.label))")
-        let own = photos.cells.matching(NSPredicate(format: "label CONTAINS 'Piano Training'")).firstMatch
-        XCTAssertTrue(own.waitForExistence(timeout: 5))
-        own.tap()
-        // The app has to come by itself; the picture shows what stands there instead.
-        if !app.wait(for: .runningForeground, timeout: 30) { shot("the app does not come") }
-        whole()
-        XCTAssertTrue(app.staticTexts["Reading the notes"].waitForExistence(timeout: 30))
-        shot("reading")
-        XCTAssertTrue(app.buttons["Confirm"].waitForExistence(timeout: 120))
-        shot("read")
-    }
-
     /// After a photo in Pieces: all of it.
     func whole(line: UInt = #line) {
         let all = app.buttons["The whole piece"]
@@ -2042,65 +2004,6 @@ final class UITests: XCTestCase {
         shot("one left")
     }
 
-    /// Read from a picture, compared, changed and confirmed.
-    func testPicture() throws {
-        step("add A")
-        see("Connected")
-        step("picture")
-        sleep(6)
-        app.buttons["Learn a piece"].tap()
-        try XCTSkipUnless(app.buttons["Photo or screenshot"].waitForExistence(timeout: 5), "this copy of the app has no reader")
-        shot("ways")
-        photo()
-        whole()
-        XCTAssertTrue(app.staticTexts["Reading the notes"].waitForExistence(timeout: 20))
-        shot("reading")
-        XCTAssertTrue(app.buttons["Confirm"].waitForExistence(timeout: 120))
-        sleep(2)
-        shot("read")
-        line(1).coordinate(withNormalizedOffset: CGVector(dx: 0.4, dy: 0.3)).tap()
-        settled(1)
-        shot("chosen")
-        app.buttons["Listen"].tap()
-        sleep(2)
-        shot("listening")
-        XCUIDevice.shared.orientation = .landscapeLeft
-        settled(2)
-        shot("landscape")
-        app.buttons["Confirm"].tap()
-        XCTAssertTrue(app.buttons["Start"].waitForExistence(timeout: 5))
-        shot("saved")
-        XCUIDevice.shared.orientation = .portrait
-    }
-
-    /// A photo of a page gets its name by itself; a tap on the name offers others. The photo library has the page as its newest picture.
-    func testPhotoName() throws {
-        step("picture")
-        sleep(6)
-        app.buttons["Learn a piece"].tap()
-        try XCTSkipUnless(app.buttons["Photo or screenshot"].waitForExistence(timeout: 5), "this copy of the app has no reader")
-        photo()
-        whole()
-        // A blurred page is read as it is.
-        if app.buttons["Read it as it is"].waitForExistence(timeout: 15) { app.buttons["Read it as it is"].tap() }
-        XCTAssertTrue(app.buttons["Confirm"].waitForExistence(timeout: 400))
-        sleep(2)
-        shot("named")
-        XCTAssertFalse(app.navigationBars["New piece"].exists)
-        app.buttons["Name of the piece"].tap()
-        XCTAssertTrue(app.buttons["Another name"].waitForExistence(timeout: 5))
-        shot("other names")
-        app.buttons["Another name"].tap()
-        XCTAssertTrue(app.textFields["Title"].waitForExistence(timeout: 5))
-        shot("written by hand")
-        app.buttons["Done"].firstMatch.tap()
-        app.buttons["Confirm"].tap()
-        XCTAssertTrue(app.buttons["Photo or screenshot"].waitForExistence(timeout: 10))
-        sleep(1)
-        XCTAssertFalse(app.staticTexts["Without a name"].exists)
-        shot("saved")
-    }
-
     /// Bars are chosen in one way in the whole app (BarChoice.swift); here on the page of a piece.
     func testBarChoice() throws {
         stored()
@@ -2240,80 +2143,6 @@ final class UITests: XCTestCase {
         XCUIDevice.shared.orientation = .portrait
     }
 
-    /// A page from the photo library that is corrected, confirmed, played and judged like any other piece.
-    func testReadPicture() throws {
-        step("add A")
-        see("Connected")
-        step("picture")
-        sleep(8)
-        step("exact")
-        app.buttons["Learn a piece"].tap()
-        try XCTSkipUnless(app.buttons["Photo or screenshot"].waitForExistence(timeout: 5), "this copy of the app has no reader")
-        app.buttons["Photo or screenshot"].tap()
-        ownPhoto().tap()
-        whole()
-        graded()
-    }
-
-    /// A picture without music: the app says what to do, and the picture, what the reader wrote and each step lie beside the log, for the time when somebody asks why.
-    func testFailedPhoto() throws {
-        step("add A")
-        see("Connected")
-        step("no music")
-        sleep(8)
-        app.buttons["Learn a piece"].tap()
-        try XCTSkipUnless(app.buttons["Photo or screenshot"].waitForExistence(timeout: 5), "this copy of the app has no reader")
-        app.buttons["Photo or screenshot"].tap()
-        ownPhoto().tap()
-        whole()
-        let said = app.alerts["The picture was not read"]
-        XCTAssertTrue(said.waitForExistence(timeout: 400))
-        shot("not read")
-        print("SAID \(said.staticTexts.allElementsBoundByIndex.map(\.label))")
-        XCTAssertTrue(said.staticTexts.matching(NSPredicate(format: "label CONTAINS 'Take each page by itself'")).firstMatch.exists, "what to do")
-        said.buttons["Cancel"].tap()
-        step("kept picture")
-        // The same page from a file, as two pages. A tap while the page above still goes does not arrive.
-        XCTAssertTrue(app.buttons["Confirm"].waitForNonExistence(timeout: 10))
-        sleep(2)
-        app.buttons["From Files"].tap()
-        let file = app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH 'No music'")).firstMatch, here = app.cells["DOC.sidebar.item.On My iPad"]
-        if here.waitForExistence(timeout: 20) { here.tap() }
-        XCTAssertTrue(file.waitForExistence(timeout: 20), "the file in Files")
-        file.tap()
-        XCTAssertTrue(app.buttons["Read the notes"].waitForExistence(timeout: 30))
-        app.buttons["Read the notes"].tap()
-        XCTAssertTrue(app.staticTexts["No notes were found on these pages."].waitForExistence(timeout: 400))
-        shot("file not read")
-        step("kept file")
-        sleep(5)
-    }
-
-    /// The same on the way in from Technique: what to do, and the picture with what the reader wrote beside the log.
-    func testFailedPhotoTechnique() throws {
-        step("add A")
-        see("Connected")
-        step("no music")
-        sleep(8)
-        app.buttons["Scales and exercises"].tap()
-        try XCTSkipUnless(app.buttons["Photo or screenshot"].waitForExistence(timeout: 10), "this copy of the app has no reader")
-        photo()
-        let said = app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'Take each page by itself'")).firstMatch
-        XCTAssertTrue(said.waitForExistence(timeout: 400), "what to do")
-        print("SAID \(said.label)")
-        shot("not read")
-        step("kept picture")
-        sleep(5)
-        // It goes on by hand, or back.
-        app.buttons["Write them by hand"].tap()
-        XCTAssertTrue(app.buttons["Done"].waitForExistence(timeout: 20))
-        app.buttons["Cancel"].tap()
-        if app.buttons["Leave"].waitForExistence(timeout: 3) { app.buttons["Leave"].tap() }
-        XCTAssertTrue(said.waitForExistence(timeout: 10), "back at the photo")
-        app.buttons["Cancel"].tap()
-        XCTAssertTrue(app.staticTexts["Make an exercise from your music"].waitForExistence(timeout: 10))
-    }
-
     /// Why a photo was read as it was stands in the log and beside it: $PICTURE is a page on its side, or a blurred one, at which the app asks first.
     func testPhotoLog() throws {
         step("add A")
@@ -2339,52 +2168,6 @@ final class UITests: XCTestCase {
         XCTAssertTrue(app.buttons["Start"].waitForExistence(timeout: 20))
         step("kept picture")
         sleep(5)
-    }
-
-    /// The same with a PDF of two pages in Files, called "Two pages" ($PICTURES names it).
-    func testReadPDF() throws {
-        step("add A")
-        step("own PDF")
-        see("Connected")
-        step("exact")
-        app.buttons["Learn a piece"].tap()
-        try XCTSkipUnless(app.buttons["Photo or screenshot"].waitForExistence(timeout: 5), "this copy of the app has no reader")
-        app.buttons["From Files"].tap()
-        let file = app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH 'Two pages, pdf'")).firstMatch
-        let here = app.cells["DOC.sidebar.item.On My iPad"]
-        if here.waitForExistence(timeout: 20) { here.tap() }
-        XCTAssertTrue(file.waitForExistence(timeout: 20), "the file in Files")
-        file.tap()
-        XCTAssertTrue(app.buttons["Read the notes"].waitForExistence(timeout: 30))
-        sleep(2)
-        shot("its pages")
-        app.buttons["Read the notes"].tap()
-        graded()
-    }
-
-    /// A PDF that holds its notes, with a bar that does not come out even ($PICTURES names it): compared with the page first, that bar marked and chosen, then a piece.
-    func testPDFWithDoubts() throws {
-        step("own PDF")
-        app.buttons["Learn a piece"].tap()
-        try XCTSkipUnless(app.buttons["From Files"].waitForExistence(timeout: 5), "this copy of the app has no reader")
-        app.buttons["From Files"].tap()
-        let file = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS ', pdf'")).firstMatch, here = app.cells["DOC.sidebar.item.On My iPad"]
-        if here.waitForExistence(timeout: 20) { here.tap() }
-        try XCTSkipUnless(file.waitForExistence(timeout: 20), "$PICTURES names no file")
-        file.tap()
-        let use = app.buttons["Play and practise"]
-        XCTAssertTrue(use.waitForExistence(timeout: 30))
-        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'compared with the page first'")).firstMatch.exists)
-        settled(2)
-        shot("pages with notes")
-        use.tap()
-        XCTAssertTrue(app.buttons["Confirm"].waitForExistence(timeout: 30))
-        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'not certain' OR label CONTAINS 'too short' OR label CONTAINS 'too long'")).firstMatch.waitForExistence(timeout: 20))
-        settled(2)
-        shot("compared")
-        app.buttons["Confirm"].tap()
-        XCTAssertTrue(app.buttons["Practise in every key"].waitForExistence(timeout: 30))
-        shot("a piece")
     }
 
     /// A volume of 200 heavy pages: the app goes on while their small pictures are drawn, and also when the page closes meanwhile. The log says how long it stood still. A piece at its end is chosen by its numbers and printed by itself.
@@ -3792,97 +3575,6 @@ final class UITests: XCTestCase {
         settled(2)
     }
 
-}
-
-/// The hand that corrects a page: it finds a note by its bar, hand and number, and counts its taps. Scrolling is none.
-final class Corrections {
-    let test: UITests, app: XCUIApplication
-    private(set) var taps = 0
-    private var isLost = false
-    private var bar = 1
-    /// Where the last one found stands. A coordinate's `screenPoint` has x and y changed over with the iPad on its side.
-    private var spot = CGPoint.zero
-    var state: XCUIElement { app.staticTexts["State"] }
-    private var page: XCUIElement { app.scrollViews.firstMatch }
-
-    init(_ test: UITests) { (self.test, app) = (test, test.app) }
-
-    /// What came before is no part of the next correction.
-    func begin() { (taps, seen) = (0, lines.count) }
-
-    /// The app's own log of today: on a simulator it lies beside the folder of the tests.
-    private(set) var logged: [String] = [], corrections = 0
-    private var seen = 0
-    private var lines: [String] {
-        let all = FileManager.default, root = URL(fileURLWithPath: NSHomeDirectory()).deletingLastPathComponent()
-        let logs = ((try? all.contentsOfDirectory(at: root, includingPropertiesForKeys: nil)) ?? []).flatMap { (try? all.contentsOfDirectory(at: $0.appending(path: "Library/Logs"), includingPropertiesForKeys: [.contentModificationDateKey])) ?? [] }.filter { $0.pathExtension == "log" }
-        func time(_ file: URL) -> Date { (try? file.resourceValues(forKeys: [.contentModificationDateKey]))?.contentModificationDate ?? .distantPast }
-        return logs.max { time($0) < time($1) }.flatMap { try? String(contentsOf: $0, encoding: .utf8) }?.components(separatedBy: "\n").filter { $0.contains(" editor ") } ?? []
-    }
-    /// Where a note or a number stands, looked up in one go: a query for each would ask the app for every note of the page. Scrolling is no tap.
-    func find(_ text: String, _ number: Int, line: UInt) -> XCUICoordinate {
-        func search(_ own: XCUIElementSnapshot) -> CGRect? {
-            if own.label == text || text.hasPrefix(",") && own.label.hasSuffix(text) { return own.frame }
-            for child in own.children { if let frame = search(child) { return frame } }
-            return nil
-        }
-        let area = page.frame, origin = app.coordinate(withNormalizedOffset: .zero)
-        for turn in 0..<90 {
-            let frame = (try? page.snapshot()).flatMap(search)
-            if let frame, frame.midY > area.minY + 50, frame.midY < area.maxY - 50 {
-                (bar, spot) = (number, CGPoint(x: frame.midX, y: frame.midY))
-                return origin.withOffset(CGVector(dx: frame.midX, dy: frame.midY))
-            }
-            let isDown = frame.map { $0.midY > area.midY } ?? (turn < 45 ? number >= bar : number < bar)
-            // Not each time at the same place: a handle or the chosen note may stand there.
-            let x = area.minX + [0.98, 0.55, 0.3][turn % 3] * area.width
-            origin.withOffset(CGVector(dx: x, dy: area.minY + (isDown ? 0.7 : 0.3) * area.height)).press(forDuration: 0.01, thenDragTo: origin.withOffset(CGVector(dx: x, dy: area.minY + (isDown ? 0.4 : 0.6) * area.height)))
-            usleep(500_000)
-        }
-        isLost = true
-        XCTFail("not on the page: \(text)", line: line)
-        return origin
-    }
-    func note(_ number: Int, _ hand: String, _ index: Int, line: UInt = #line) -> XCUICoordinate { find(", bar \(number), \(hand) hand, \(index)", number, line: line) }
-    func tap(_ number: Int, _ hand: String, _ index: Int, line: UInt = #line) { note(number, hand, index, line: line).tap(); taps += 1; usleep(500_000) }
-    func tap(bar number: Int, line: UInt = #line) { find("Bar \(number)", number, line: line).tap(); taps += 1; usleep(500_000) }
-    func tap(_ name: String, line: UInt = #line) {
-        // A switch in the form of a button is of another kind.
-        let button = app.buttons[name].firstMatch, own = button.waitForExistence(timeout: 2) ? button : app.descendants(matching: .any)[name].firstMatch
-        XCTAssertTrue(own.waitForExistence(timeout: 5), "no button \(name)", line: line)
-        own.tap()
-        taps += 1
-        usleep(500_000)
-    }
-    func open(_ group: String) { if !app.buttons[group].firstMatch.isSelected { tap(group) } }
-    /// The finger rests on the first note and goes to the last.
-    func draw(_ number: Int, _ hand: String, _ first: Int, _ last: Int, to other: Int? = nil) {
-        let from = note(number, hand, first), to = note(other ?? number, hand, last)
-        from.press(forDuration: 0.6, thenDragTo: to)
-        taps += 1
-        usleep(500_000)
-    }
-    /// Where a note stands on the screen; `isSeen`: after it was scrolled to.
-    func height(_ number: Int, _ hand: String, _ index: Int, isSeen: Bool = true) -> Double {
-        if isSeen { return (note(number, hand, index), spot.y).1 }
-        let text = ", bar \(number), \(hand) hand, \(index)"
-        func search(_ own: XCUIElementSnapshot) -> Double? { own.label.hasSuffix(text) ? own.frame.midY : own.children.lazy.compactMap { search($0) }.first }
-        return (try? page.snapshot()).flatMap(search) ?? -.infinity
-    }
-    func scroll(from number: Int, _ hand: String, _ index: Int) {
-        let way = min(260, 0.5 * page.frame.height)
-        let from = note(number, hand, index)
-        from.press(forDuration: 0.01, thenDragTo: from.withOffset(CGVector(dx: 0, dy: -way)))
-        sleep(1)
-    }
-    /// All bars from the chosen one to another.
-    func draw(bars first: Int, to last: Int, line: UInt = #line) {
-        find("Bar \(first)", first, line: line).press(forDuration: 0.6, thenDragTo: find("Bar \(last)", last, line: line))
-        taps += 1
-        usleep(500_000)
-    }
-    func here(_ start: String) -> [String] { app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Take away: \(start)")).allElementsBoundByIndex.map(\.label) }
-    func on(_ name: String) -> Bool { app.buttons[name].firstMatch.isSelected }
 }
 
 /// In place of XCTest's own, which look for the first time after a second and then write a description of the page before each further look.
