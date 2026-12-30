@@ -1,4 +1,3 @@
-import PDFKit
 import SwiftUI
 import Testing
 @testable import PianoTraining
@@ -22,8 +21,8 @@ import Testing
         return app
     }
 
-    /// A book by its title with one tap, another one by its number, and one that no catalogue has; what a book has goes on the list, a piece goes into it, and what comes next is only from the books.
-    @Test func printedBooks() async throws {
+    /// A book by its title with one tap, another one by its number, and one that no catalogue has.
+    @Test func byTitleAndByNumber() async throws {
         Made.begin(list, table([nocturnes, ["n": ["9780739036877"], "p": 1, "c": "Beethoven", "t": "Little pieces", "l": ["Something else"]]]))
         let app = try await open()
         try await app.search("chopin nocturnes")
@@ -34,27 +33,38 @@ import Testing
         try await app.search("9790999999997\n")
         try await app.see("3 books")
         try await app.wait(10, "nobody has it") { has(app, "Not known: type its title") || has(app, "Not found in any catalogue") }
+        try await app.close()
+    }
+
+    /// What the list does not have of a book goes on the user's own, and another piece goes into the book.
+    @Test func insideABook() async throws {
+        Made.begin(list, table([nocturnes]))
+        Books.shared.add(number: "9790201801858")
+        let app = try await open()
         try await app.tap("Nocturnes", begins: true)
         try await app.see("Also in the book, not in the list of pieces")
         #expect(has(app, "Nocturne in B-flat minor") && has(app, "Nocturne in E-flat major") && has(app, "A tune that no list has"))
         try await app.tap("Add")
-        try await app.see("Want to play")
+        try await app.wait(5, "it is on the list") { has(app, "Want to play") }
         #expect(Repertoire.shared.all.map(\.title) == ["A tune that no list has"] && Repertoire.shared.all.first?.book == "Nocturnes")
         try await app.search("elise")
         try await app.tap("Für Elise", begins: true)
         try await app.wait(5, "in the book") { has(app, "In the book") }
         #expect(Books.shared["9790201801858"]?.byHand == ["beethoven-woo59"])
         try await app.close()
+    }
 
-        let again = try await Visit()
-        try await again.tap("Repertoire")
-        try await again.see("Next pieces", within: 10)
-        try await again.wait(5, "what comes next") { has(again, "Bagatelle in E-flat major") }
-        try await again.turn("Only from my books")
-        again.drawn.views(UIScrollView.self).first?.setContentOffset(.zero, animated: false)
-        try await again.wait(5, "only from the books") { !has(again, "Bagatelle in E-flat major") && has(again, "Für Elise") }
-        #expect(again.all.contains { $0.label!.contains("Für Elise") && $0.label!.contains("Nocturnes") }, "the name of the book")
-        try await again.close()
+    /// What comes next, only from the books: each with the name of its book.
+    @Test func onlyFromTheBooks() async throws {
+        Made.begin(list, table([nocturnes]))
+        Books.shared.change(try #require(Books.shared.add(number: "9790201801858")).id, try #require(list["beethoven-woo59"]))
+        let app = try await Visit()
+        try await app.tap("Repertoire")
+        try await app.wait(10, "what comes next") { has(app, "Bagatelle in E-flat major") }
+        try await app.turn("Only from my books")
+        app.drawn.views(UIScrollView.self).first?.setContentOffset(.zero, animated: false)
+        try await app.wait(5, "only from the books") { !has(app, "Bagatelle in E-flat major") && app.all.contains { $0.label!.contains("Für Elise") && $0.label!.contains("Nocturnes") } }
+        try await app.close()
     }
 
     /// Two books that are not certain: another one takes the place of the first, the second is the book. One that is taken away is there again by its number.
@@ -85,14 +95,8 @@ import Testing
     /// A PDF in the app's folder becomes a book with the pieces that it names; they are searched, opened, added to, and all of it goes after a question.
     @Test func aBookThatIsAFile() async throws {
         Made.begin(list, table([nocturnes]))
-        let document = try #require(PDFDocument(data: ScoresTests.pages(9))), root = PDFOutline(), file = URL.documentsDirectory.appending(path: "Songs for the evening.pdf")
-        for (number, name) in ["Evening song", "Silent river", "The long road"].enumerated() {
-            let one = PDFOutline()
-            (one.label, one.destination) = (name, PDFDestination(page: try #require(document.page(at: 3 * number)), at: CGPoint(x: 0, y: 842)))
-            root.insertChild(one, at: number)
-        }
-        document.outlineRoot = root
-        #expect(document.write(to: file))
+        let file = URL.documentsDirectory.appending(path: "Songs for the evening.pdf")
+        try ScoresTests.pages(9, marks: [("Evening song", 1), ("Silent river", 4), ("The long road", 7)]).write(to: file)
         let app = try await open()
         try await app.wait(20, "its pieces and pages") { has(app, "3 pieces · 9 pages") }
         #expect(!FileManager.default.fileExists(atPath: file.path), "the app has moved it")
@@ -108,12 +112,8 @@ import Testing
         try await app.see("1 piece")
         try await app.tap("Clear text")
         try await app.see("Open the book, 9 pages")
-        for (field, text) in [("Title", "Words before the music"), ("Page", "3")] {
-            try await app.scroll(to: "Remove this book")
-            let own = try #require(app.drawn.views(UITextField.self).first { $0.placeholder == field }), frame = own.convert(own.bounds, to: app.drawn.window)
-            try await app.touch(CGPoint(x: frame.midX, y: frame.midY))
-            try await app.type(text)
-        }
+        try await app.write("Words before the music", in: "Title")
+        try await app.write("3", in: "Page")
         try await app.tap("Add")
         #expect(Books.shared.all.first?.parts?.contains { $0.title == "Words before the music" && $0.page == 2 } == true)
         app.drawn.views(UIScrollView.self).first?.setContentOffset(.zero, animated: false)
