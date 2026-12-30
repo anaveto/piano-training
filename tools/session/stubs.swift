@@ -1,5 +1,4 @@
 import SwiftUI
-enum Clock { nonisolated(unsafe) static var now = 1000.0 }
 struct Log: Sendable {
     struct Line: ExpressibleByStringInterpolation {
         enum Privacy { case `public` }

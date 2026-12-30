@@ -1,0 +1,35 @@
+{
+  "configurations" : [
+    {
+      "id" : "9B1D0000-0000-4000-8000-000000000034",
+      "name" : "Test",
+      "options" : {}
+    }
+  ],
+  "defaultOptions" : {
+    "targetForVariableExpansion" : {
+      "containerPath" : "container:PianoTraining.xcodeproj",
+      "identifier" : "B1000000000000000000000B",
+      "name" : "PianoTraining"
+    }
+  },
+  "testTargets" : [
+    {
+      "parallelizable" : false,
+      "target" : {
+        "containerPath" : "container:PianoTraining.xcodeproj",
+        "identifier" : "B10000000000000000000034",
+        "name" : "PageTests"
+      }
+    },
+    {
+      "parallelizable" : false,
+      "target" : {
+        "containerPath" : "container:PianoTraining.xcodeproj",
+        "identifier" : "B1000000000000000000000C",
+        "name" : "UITests"
+      }
+    }
+  ],
+  "version" : 1
+}

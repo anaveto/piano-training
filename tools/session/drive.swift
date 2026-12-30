@@ -81,7 +81,8 @@ import Foundation
 }
 /// `folder`: that of a session before, which it goes on from.
 @MainActor func session(_ subject: Subject, _ settings: Settings, in folder: URL? = nil) -> (r: SightReader, player: Player, st: Statistics, hand: Hand) {
-    let tmp = folder ?? URL(fileURLWithPath: ProcessInfo.processInfo.environment["HOMEDIR"]!).appending(path: UUID().uuidString)
+    Clock.now = Clock.now   // it stands still from here on
+    let tmp = folder ?? scratch.appending(path: UUID().uuidString)
     let st = Statistics(tmp.appending(path: "statistics")), player = Player(), course = Course(subject, settings, tmp.appending(path: "course"))
     let r = SightReader(player, st, course)
     return (r, player, st, Hand(r, st))

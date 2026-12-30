@@ -6,7 +6,7 @@
 # change does not wait for a full set. A simulator starts without the services in quiet-simulator.txt: with them it takes 6 GB of memory in
 # place of 2.5 and twice the processor (2026-12-28), and the sound stream of two of them made the Mac's speakers crackle (2026-12-25). The app
 # plays nothing in the simulator.
-#   test.sh OUTPUT_DIR TEST...     TEST: testDefaults, testSettings, testChords, testChordAnswers, testSound, testEager,
+#   test.sh OUTPUT_DIR TEST...     TEST: PageTests: all pages drawn in the app, or one group of them, PageTests.NAME; or a way through the app, by taps: testDefaults, testSettings, testChords, testChordAnswers, testSound, testEager,
 #                                        testReading, testReadingKeys, testStrictness,
 #                                        testFrequency, testStatistics,
 #                                        testAutomaticEar, testAutomaticChords, testAutomaticReading, testOptions, testColor,
@@ -21,14 +21,19 @@
 set -u
 here="${0:A:h}"; out="$1"; mkdir -p "$out"
 export DEVELOPER_DIR=/Applications/Xcode-27.2.0.app/Contents/Developer
-bundle="$(sed -nE 's/.*PRODUCT_BUNDLE_IDENTIFIER = ([^;]*); INFO.*/\1/p' "$here/../PianoTraining.xcodeproj/project.pbxproj")"
+bundle="$(sed -nE 's/.*PRODUCT_BUNDLE_IDENTIFIER = ([^;]*); INFO.*/\1/p' "$here/../PianoTraining.xcodeproj/project.pbxproj" | head -1)"
 cp "$here/fakepiano.swift" "$out/main.swift"
 xcrun -sdk iphonesimulator swiftc -target arm64-apple-ios18.0-simulator -I "$here/../Verovio/include" -L "$here/../Verovio/iphonesimulator" \
   -o "$out/fakepiano" "$out/main.swift" "$here/no-passages.swift" "$here/../PianoTraining/"{Music,Scale,Swing,Evenness,Push,Kept,Day,Shade,Expression,Bank,ChordTypes,ChordOrder,Technique,Leaps,TechniqueForms,Rhythm,RhythmWriter,Harmony,OwnChords,Accompaniment,Voicing,Quiz,Theory,TheoryOrder,KeyOrder,Harmonising,Solo,Lead,Sheet,SheetSigns,SheetNotation,SheetEdit,Signs,TechniqueNotation,Engraver}.swift \
   -Xlinker -sectcreate -Xlinker __TEXT -Xlinker __info_plist -Xlinker "$here/fakepiano.plist" || exit 1
 common=(-project "$here/../PianoTraining.xcodeproj" -scheme PianoTraining -derivedDataPath "$out/dd")
 [[ -z "${COVERAGE:-}" ]] || common+=(-enableCodeCoverage YES)   # what each test ran in the app, in its TEST.xcresult
-xcodebuild $common -destination "generic/platform=iOS Simulator" build-for-testing > "$out/build.log" 2>&1 ||
+# The ways through the app run on the version that goes to the iPad; the drawn pages look into the app, which only the Debug version allows.
+all=("${@:2}"); drawn=(${(M)all:#PageTests*}); ways=(${all:#PageTests*})
+: > "$out/build.log"
+(( ! $#ways )) || xcodebuild $common -configuration Release -destination "generic/platform=iOS Simulator" -only-testing:UITests build-for-testing >> "$out/build.log" 2>&1 ||
+  { grep "error:" "$out/build.log"; exit 1; }
+(( ! $#drawn )) || xcodebuild $common -configuration Debug -destination "generic/platform=iOS Simulator" -only-testing:PageTests build-for-testing >> "$out/build.log" 2>&1 ||
   { grep "error:" "$out/build.log"; exit 1; }
 
 # The simulator's launchd reads this file when it starts; on iOS 27.2 `simctl boot --disabledJob` does nothing.
@@ -48,7 +53,8 @@ in_files() {
   done
 }
 run() {
-  local test="$1" starts= sim film fifo="$out/$1.fifo"
+  local test="$1" starts= sim film fifo="$out/$1.fifo" version=Release own="UITests/UITests/$1"
+  [[ "$test" != PageTests* ]] || { version=Debug; own="${test/.//}"; }
   sim="$(xcrun simctl list devices available | grep -F "    $2 (" | sed -nE '1s/.*\(([0-9A-F-]{36})\).*/\1/p')"
   rm -rf "$out/$test.xcresult" "$fifo" "$out/$test.log" "$out/$test.steps"; mkfifo "$fifo"
   # With KEEP set the simulator of the run before goes on: a start costs the Mac more than the test.
@@ -74,7 +80,7 @@ run() {
   exec 3> "$fifo"
   command xcrun simctl spawn "$sim" log stream --level debug --style compact --predicate 'subsystem == "PianoTraining"' >&3 2>/dev/null &
   local stream=$!
-  TEST_RUNNER_STEPS="$out/$test.steps" xcodebuild $common -destination "platform=iOS Simulator,id=$sim" -only-testing:"UITests/UITests/$test" \
+  TEST_RUNNER_STEPS="$out/$test.steps" xcodebuild $common -configuration $version -destination "platform=iOS Simulator,id=$sim" -only-testing:"$own" \
     -resultBundlePath "$out/$test.xcresult" test-without-building 2>&1 | while IFS= read -r line; do
     print -r -- "$line" >> "$out/$test.log"
     case "$line" in
