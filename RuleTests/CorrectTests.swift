@@ -243,4 +243,15 @@ struct CorrectTests {
         #expect(page.has("repeat", bars(7, 8)), "from the beginning of the movement")
         #expect(page.has("repeat-begin", bars(9)) && page.excess(7) == 0 && page.excess(8) == 0)
     }
+
+    // MARK: Pages put together
+
+    /// The second page of a file comes after the bars of the first one, with its slurs.
+    @Test mutating func theNextPageGoesOn() throws {
+        _ = try page.put("slur", on: from(1, 1, to: 2, 1, left: true))
+        let one = page
+        page.append(one)
+        #expect(page.bars.count == 20 && Array(page.bars[..<10]) == one.bars)
+        #expect(here(bars(1, 2, hand: 1)) == ["Slur C–G, bars 1 to 2"] && here(bars(11, 12, hand: 1)) == ["Slur C–G, bars 11 to 12"])
+    }
 }
