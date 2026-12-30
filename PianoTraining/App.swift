@@ -726,6 +726,9 @@ struct TrainingView<Question: View, Controls: View>: View {
     private var course: Course { trainer.course }
     private var subject: Subject { course.subject }
 
+    /// In a small window the question comes before the rows of errors: so many leave it what it needs, a passage more than a few notes.
+    private func fitting(_ height: Double) -> Int { max(1, Int(((1 - share) * height - 96 - 68 - (subject == .theory ? 420 : 230)) / 28)) }
+
     var body: some View {
         GeometryReader { area in
             let wide = area.size.width > area.size.height
@@ -734,7 +737,7 @@ struct TrainingView<Question: View, Controls: View>: View {
                 layout {
                     question.frame(maxWidth: .infinity, maxHeight: .infinity).environment(\.isAcross, wide)
                         .work(trainer, settings, waiting: settings.waitForPedal, isCovered: isCovered || showsProgress, isEmpty: isEmpty, isTitled: true) { if !$0 { trainer.start(settings) } }
-                    ErrorsView(subject: subject, rows: settings.errors, color: settings.color(.wrong), showsProgress: $showsProgress)
+                    ErrorsView(subject: subject, rows: wide ? settings.errors : min(settings.errors, fitting(area.size.height)), color: settings.color(.wrong), showsProgress: $showsProgress)
                         .padding(16)
                         .background(Color.card, in: .rect(cornerRadius: 16))
                         .frame(width: wide ? 400 : nil)

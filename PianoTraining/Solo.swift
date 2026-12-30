@@ -239,6 +239,11 @@ struct SoloExercise {
         phrases = (plan.listens ? moved(line, -lead) : []) + (plan.along ? (0..<plan.matches).flatMap { moved(line, round * Double($0)) } : [])
     }
 
+    /// The app plays, and the player answers: by the line that is to be copied, or by four bars after its own.
+    var isAnswered: Bool { copied > 0 || way == .fours }
+    /// In free tempo the app plays up to this beat, and then the player has all the time.
+    var opens: Double { way == .fours ? stride(from: 0, to: beats, by: 4).first(where: isUsers) ?? 0 : 0 }
+
     /// What is asked at a beat.
     enum Stage { case count, listen, copy, own, app }
     func stage(at beat: Double) -> Stage {
@@ -348,6 +353,8 @@ struct SoloExercise {
     /// it, and `half`: of what still counts a half.
     struct Result {
         var fits: [Double], right = 0.0, count = 0, text = "", wrong: [Double] = [], half: [Double] = []
+        /// Of the line that was to be copied, alone.
+        var line: Double?
         var share: Double { count == 0 ? 1 : right / Double(count) }
     }
 
@@ -390,7 +397,7 @@ struct SoloExercise {
             words.append("the line: \(Int(met.rounded(.down))) of \(asked) notes")
             wrong += zip(copy, fits).filter { $1 == 0 }.map { max(0, $0.0.beat) }
         }
-        var result = Result(fits: fits, wrong: wrong, half: half)
+        var result = Result(fits: fits, wrong: wrong, half: half, line: parts.first)
         if beats > copied {
             let gaps = gaps(own, from: copied), rest = judged(own: own, from: copied)
             parts.append(1 - gaps.beats / (beats - copied))

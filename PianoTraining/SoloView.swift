@@ -60,7 +60,10 @@ struct SoloStage: View {
 
     @ViewBuilder private var exercise: some View {
         if let exercise = trainer.exercise {
-            let place = place(exercise), own = exercise.moments[exercise.moment(at: place)], isOn = trainer.phase == .playing, asks = settings.asksVerdict(.solo), panel = trainer.verdict.isOpen && sign?.verdict != nil, text = line(exercise)
+            // Over which chord the player is in fours without a beat is not known.
+            let place = place(exercise), own = exercise.moments[exercise.moment(at: place)], isKnown = !trainer.asksDone || exercise.way != .fours, isOn = trainer.phase == .playing && isKnown, shows = trainer.shows && isKnown
+            // In free tempo nobody is asked.
+            let asks = settings.asksVerdict(.solo) && !trainer.isFree, panel = trainer.verdict.isOpen && sign?.verdict != nil, text = line(exercise)
             VStack(spacing: 18) {
                 VStack(spacing: 4) {
                     Text("\(exercise.way.name) in \(exercise.key.full)").font(.title.bold())
@@ -85,11 +88,16 @@ struct SoloStage: View {
                 // Between the chords, which are tapped, and the keyboard, which gives it its height.
                 if panel, let sign { sign.clipShape(.rect(cornerRadius: 16)) }
                 Spacer(minLength: 0)
-                KeysPicture(strong: trainer.shows ? exercise.way == .guide ? own.guide : own.tones : [], light: trainer.shows ? exercise.way == .tones ? [] : exercise.way == .guide ? own.scale : own.scale.subtracting(own.tones) : [],
+                KeysPicture(strong: shows ? exercise.way == .guide ? own.guide : own.tones : [], light: shows ? exercise.way == .tones ? [] : exercise.way == .guide ? own.scale : own.scale.subtracting(own.tones) : [],
                             // Whether a key fits is not said before the player's own verdict.
                             pressed: trainer.pressed.mapValues { asks ? Self.held : settings.color($0 ? .right : .wrong) }, sounding: trainer.sounding)
                     .frame(maxHeight: 220)
-                if trainer.phase != .stopped, !trainer.verdict.isOpen { SkipButton(course: trainer.course, isCheckUp: trainer.isCheckUp, action: trainer.skip) }
+                if trainer.phase != .stopped, !trainer.verdict.isOpen {
+                    HStack(spacing: 20) {
+                        SkipButton(course: trainer.course, isCheckUp: trainer.isCheckUp, action: trainer.skip)
+                        if trainer.asksDone { DoneButton(keys: settings[act: .confirm], action: trainer.done) }
+                    }
+                }
             }
             .font(.title3)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -120,6 +128,7 @@ struct SoloStage: View {
         // What it says of the exercise before is not meant for this one.
         case .said: return trainer.verdict.isAsking ? " " : trainer.report ?? " "
         case .playing:
+            if trainer.asksDone { return exercise.way == .fours ? "You play, as slowly as you like" : "Copy the line, as slowly as you like" }
             // What the sign of the turn says does not stand here again.
             switch exercise.stage(at: beat) {
             case .count, .listen, .app: return " "
@@ -243,6 +252,7 @@ struct SoloWays: Rowed {
                     OnStart { MetronomeListenTempoRow().padding(.vertical, 6) }
                     OnStart { MetronomeListenTimeSignatureRow().padding(.vertical, 6) }
                     OnStart { MetronomeListenRow().padding(.vertical, 6) }
+                    OnStart { OnceEach(settings: $settings) }
                     OnStart { Waits(settings: $settings) }
                 } header: { Text("How") } footer: { Text("Swing is for jazz and blues; there the metronome ticks on two and four, and on every beat when they are so slow that it ticks in between.") }
     }

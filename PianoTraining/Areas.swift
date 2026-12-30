@@ -102,7 +102,7 @@ extension Course {
     /// How firm a part is, 0 to 1: this is by what the areas are compared. What was not trained for long fades by two per cent a day.
     func strength(_ part: String) -> Double {
         if subject == .keys, part == Area.free { return (freeLevel - 1) / 9 * pow(0.98, Double(max(0, today() - (trained[part] ?? today()) - 1))) }
-        if subject == .keys { return levels.isEmpty ? Self.weighed(path.map(share)) : max(0, levels.values.reduce(0, +) / Double(levels.count) - 1) / 9 }
+        if subject == .keys { return reader.map { max(0, $0 - 1) / 9 } ?? Self.weighed(path.map(share)) }
         if subject == .technique, part == Area.dynamics { return Self.weighed(Shades.all.map { min(1, Double(Shades.shared.marks[$0.id]?.streak ?? 0) / 3) }) }
         let ways = climbs ? exercises(in: part).filter { !$0.isOnce } : []
         let share = climbs ? Self.weighed(ways.map(strength), often: ways.compactMap(often)) : Self.weighed((members[part] ?? []).map(share))

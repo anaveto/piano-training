@@ -106,6 +106,8 @@ final class Passage {
     @ObservationIgnored private(set) var isFree = false
     /// The player left it: nothing of it counts.
     @ObservationIgnored var isSkipped = false
+    /// The same music once more: what it was at sight counted the first time.
+    @ObservationIgnored var isAgain = false
     /// When that one is over: the player says so.
     @ObservationIgnored private var over: Double?
     /// It was not there yet when the one before was over: that one is judged in the first beats of the wait.
@@ -202,8 +204,11 @@ final class Passage {
     /// Its time stands.
     var isScheduled: Bool { tick > 0 }
 
-    /// The same music to be read before it counts: with the metronome, or in free tempo; then the app plays nothing with it.
-    func practice(isFree: Bool, keepsSecret: Bool, round: String? = nil, without words: String? = nil) -> Passage {
+    /// The caption without the words that a passage adds to it by itself.
+    private var bare: String? { caption.map { $0.components(separatedBy: " · ").dropLast(words.count).joined(separator: " · ") }.flatMap { $0.isEmpty ? nil : $0 } }
+
+    /// The same music to be read before it counts: with the metronome, or in free tempo; then the app plays nothing with it. `isOpen`: what is looked for stands there from the beginning.
+    func practice(isFree: Bool, keepsSecret: Bool, isOpen: Bool = false, round: String? = nil, without words: String? = nil) -> Passage {
         var settings = settings, plays = tapping
         (settings.options.transposes, settings.options.shift) = (shift != 0, shift)
         if isFree {
@@ -213,11 +218,14 @@ final class Passage {
             plays?.isAccompanied = false
             plays?.bends = []
         }
-        // Without the words that it gets anew.
-        let head = caption.map { $0.components(separatedBy: " · ").dropLast(self.words.count).joined(separator: " · ") }
-        var lines = (head ?? "").components(separatedBy: "\n")
+        if isOpen {
+            plays?.secret = []
+            plays?.hidesSymbols = false
+        }
+        var lines = (bare ?? "").components(separatedBy: "\n")
         lines[lines.count - 1] = lines.last!.components(separatedBy: " · ").filter { $0 != words }.map { isFree && $0.contains(" a minute") ? round ?? "in free tempo" : $0 }.joined(separator: " · ")
-        let own = Passage(piece, settings, grade: grade, tempo: tempo, hand: hand, caption: lines.joined(separator: "\n"), item: item, extract: (id, style ?? "", level ?? 0), accent: accent, tapping: plays, heart: isStepwise ? 1 : 0, isStepwise: isStepwise, isByHand: isByHand, swing: share)
+        let head = lines.joined(separator: "\n")
+        let own = Passage(piece, settings, grade: grade, tempo: tempo, hand: hand, caption: head.isEmpty ? nil : head, item: item, extract: grade == nil ? (id, style ?? "", level ?? 0) : nil, accent: accent, tapping: plays, heart: isStepwise ? 1 : 0, isStepwise: isStepwise, isByHand: isByHand, swing: share)
         (own.isPractice, own.isFree, own.keepsSecret, own.bars, own.source, own.bends, own.ways) = (true, isFree, keepsSecret, bars, source, bends, ways)
         return own
     }
@@ -231,13 +239,13 @@ final class Passage {
         return plays
     }
 
-    /// The same once more, below the first time.
-    func again() -> Passage {
+    /// The same music as it was, not played yet. `isRepeated`: once more, below the first time, as the player asked for it.
+    func again(isRepeated: Bool = false) -> Passage {
         var settings = settings
         (settings.options.transposes, settings.options.shift) = (shift != 0, shift)
-        let own = Passage(piece, settings, grade: grade, tempo: tempo, hand: hand, caption: caption.map { $0.components(separatedBy: " · ").dropLast(words.count).joined(separator: " · ") }.flatMap { $0.isEmpty ? nil : $0 }, item: item,
+        let own = Passage(piece, settings, grade: grade, tempo: tempo, hand: hand, caption: bare, item: item,
                           extract: grade == nil ? (id, style ?? "", level ?? 0) : nil, strict: strict, accent: accent, shade: shade, tapping: plain, heart: heart, isStepwise: isStepwise, isByHand: isByHand, swing: share)
-        (own.isRepeated, own.isPractice, own.isFree, own.keepsSecret, own.isPushed, own.bars, own.source, own.difficulties, own.bends, own.ways) = (true, isPractice, isFree, keepsSecret, isPushed, bars, source, difficulties, bends, ways)
+        (own.isRepeated, own.isPractice, own.isFree, own.keepsSecret, own.isPushed, own.bars, own.source, own.difficulties, own.bends, own.ways) = (isRepeated, isPractice, isFree, keepsSecret, isPushed, bars, source, difficulties, bends, ways)
         return own
     }
 
@@ -248,7 +256,7 @@ final class Passage {
         let head = caption.map { $0.components(separatedBy: " · ").dropLast(words.count).joined(separator: " · ") }
         let own = Passage(piece, settings, grade: grade, tempo: tempo, hand: hand, caption: head, item: item, extract: style.map { (id, $0, level ?? 0) }, strict: strict, accent: accent, shade: shade, tapping: tapping,
                           heart: heart, isStepwise: isStepwise, isByHand: isByHand, swing: tapping?.swing ?? share)
-        (own.isRepeated, own.keepsSecret, own.isPushed, own.bars, own.source, own.difficulties, own.bends, own.ways, own.goesOn) = (isRepeated, keepsSecret, isPushed, bars, source, difficulties, bends, ways, goesOn)
+        (own.isRepeated, own.isAgain, own.keepsSecret, own.isPushed, own.bars, own.source, own.difficulties, own.bends, own.ways, own.goesOn) = (isRepeated, isAgain, keepsSecret, isPushed, bars, source, difficulties, bends, ways, goesOn)
         return own
     }
 

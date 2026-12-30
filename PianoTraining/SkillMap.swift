@@ -222,7 +222,7 @@ final class SkillMap {
 
     private struct Kind: Decodable { let kind: String }
     private struct Answer: Decodable { let notes: [Int]?, chord: String?, symbol: String?, played: [Int], right: Bool }
-    private struct Exercise: Decodable { let exercise: String, key: Int, hand: Int?, notes: [[Int]]; let share: Double?, shade: String?, shaded: Double?, even: Double?, figures: [String: [Double]]? }
+    private struct Exercise: Decodable { let exercise: String, key: Int, hand: Int?, notes: [[Int]]; let share: Double?, shade: String?, shaded: Double?, even: Double?, figures: [String: [Double]]?, again: Bool? }
 
     /// Counts a line of the record.
     nonisolated static func count(_ line: Data, in rows: inout Rows) {
@@ -246,6 +246,8 @@ final class SkillMap {
             if let symbol = answer.symbol, symbol != chord.symbol { ids.append("c.written") }
             add(ids, answer.right ? 1 : 0)
         } else if let exercise = try? decoder.decode(Exercise.self, from: line) {
+            // What was at sight counted the first time.
+            if exercise.again == true { return }
             let notes = exercise.notes.filter { $0.count > 3 && $0[3] >= 0 }
             guard !notes.isEmpty else { return }
             let parts = exercise.exercise.split(separator: ":").map(String.init)
