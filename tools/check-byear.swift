@@ -313,22 +313,26 @@ struct Run { let r: SightReader, st: Statistics, hand: Hand, course: Course }
         hand.go(Clock.now + 200) { r.answered >= 6 }
         expect("a new one stays too, and nothing is counted: \(way(r))", r.score.answers == 0 && st.session(.notes).isEmpty && way(r) == "heard, beat, heard, free, heard, beat")
     }
-    do {
+    // A check-up asks what lies around a player's limit: one whose limit is near the rows is asked for one.
+    for limit in 0..<40 {
         let (r, _, st, hand) = session(.notes, Settings())
         r.course.begin()
+        guard let plan = r.course.placement?.plan, limit < plan.count else { return expect("the check-up asks for a row", false) }
         var ended = 0
         r.onEnd = { ended += 1 }
         var own = r.course.next()
-        for _ in 0..<200 where Quiz.kind(own)?.hasBeat != true {
-            if let note = Int(own) { r.course.answer([note], [note], seconds: 1) } else if own.hasPrefix("x") { r.course.answer([60, 62], [60, 62], seconds: 1) } else { r.course.answer(heard: own, right: true, seconds: 1) }
+        for _ in 0..<60 where r.course.isPlacing && Quiz.kind(own)?.hasBeat != true {
+            let isRight = plan.firstIndex(of: r.course.kind(of: own))! <= limit
+            if let note = Int(own) { r.course.answer([note], [isRight ? note : note + 1], seconds: 1) } else if own.hasPrefix("x") { r.course.answer([60, 62], [60, isRight ? 62 : 64], seconds: 1) } else { r.course.answer(heard: own, right: isRight, seconds: 1) }
             own = r.course.next()
         }
-        guard Quiz.kind(own)?.hasBeat == true else { return expect("the check-up asks for a row", false, own) }
+        guard r.course.isPlacing, Quiz.kind(own)?.hasBeat == true else { continue }
         r.ask(item(own), Settings(), isNew: false)
         hand.go(Clock.now + 30) { Clock.now > r.passages[0].start + 0.5 }
         let placing = r.course.isPlacing
         r.pass()
         expect("the check-up: I don't know, and it is handed back", placing && ended == 1 && r.phase == .stopped && r.score.answers == 1 && r.score.right == 0, "\(own) placing \(placing), ended \(ended), \(st.session(.notes).values.reduce(Tally(), +))")
+        return
     }
 }
 MainActor.assumeIsolated { go() }
