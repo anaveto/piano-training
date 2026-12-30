@@ -248,7 +248,7 @@ final class Soloist {
         phase = .said
         (pressed, sounding) = ([:], [])
         let last = exercise.key.sharps
-        if !stays { choose() } else if reading!.runs > 0 {
+        if !stays { choose() } else if !reading!.isNew {
             isFree.toggle()
             make()
         }
@@ -270,10 +270,14 @@ final class Soloist {
     var isCheckUp: Bool { settings.autoSolo && course.isPlacing }
 
     private func finish(_ exercise: SoloExercise) {
-        guard exercise.isPlayed(hits) else { return report = "Nothing was played" }
+        guard exercise.isPlayed(hits) else {
+            guard reading != nil, hits.contains(where: { $0.beat > -0.55 && exercise.isUsers(max(0, $0.beat)) }) else { return report = "Nothing was played" }
+            reading!.breakOff()
+            return report = "Broken off: " + reading!.words!
+        }
         // A key that is still down sounds to the end.
         let hits = zip(hits, struck).map { SoloExercise.Hit(key: $0.key, beat: $0.beat, end: $1.lasted > 0 ? place($1.time + $1.lasted) : exercise.beats) }
-        let result = exercise.judged(hits), share = result.share, group = "\(exercise.progression.id):\(exercise.way.rawValue)", isFirst = (reading?.runs ?? 0) == 0
+        let result = exercise.judged(hits), share = result.share, group = "\(exercise.progression.id):\(exercise.way.rawValue)", isFirst = reading?.isNew ?? true
         reading?.count(result.line ?? share)
         // What it was the first time counts.
         if isFirst {

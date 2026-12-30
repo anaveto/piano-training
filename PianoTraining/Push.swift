@@ -172,23 +172,28 @@ struct AtSight: Equatable {
     static let easy = 90
     /// How often it was played with the beat, and the last result.
     private(set) var runs = 0, last = 0
+    /// Broken off with too little played for a result: it was seen, so the next round is not the first time any more.
+    private(set) var isBrokenOff = false
+    var isNew: Bool { runs == 0 && !isBrokenOff }
     /// The next one comes.
     private(set) var isOver = false
 
     /// As the page says it: 100 is said of nothing that is not perfect.
     static func percent(_ share: Double) -> Int { share >= 1 ? 100 : min(99, Int((100 * share).rounded())) }
 
+    mutating func breakOff() { isBrokenOff = true }
     /// Counts a round with the beat.
     mutating func count(_ share: Double) {
-        (runs, last) = (runs + 1, Self.percent(share))
-        isOver = last == 100 || runs == 1 && last > Self.easy
+        last = Self.percent(share)
+        isOver = last == 100 || isNew && last > Self.easy
+        runs += 1
     }
     mutating func skip() { isOver = true }
 
     /// What the player looks for is not told in the first round in free tempo, and from the second one on it is.
     var tells: Bool { runs > 1 }
     /// For the page, after a round with the beat.
-    var words: String? { isOver ? runs > 1 ? "perfect, on to the next one" : nil : "in free tempo, then once more with the metronome" }
+    var words: String? { isOver ? runs > 1 || isBrokenOff ? "perfect, on to the next one" : nil : "in free tempo, then once more with the metronome" }
 }
 
 /// How fast each exercise and each passage was clean, in quarter notes a minute, and which are put away today.

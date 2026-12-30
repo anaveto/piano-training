@@ -975,6 +975,9 @@ final class Passage {
     /// Someone played, right or wrong: as many keys, at least, as the share that is set.
     var isPlayed: Bool { 100 * (dues.filter { marks[$0.notes[0]] == .right || marks[$0.notes[0]] == .off }.count + extras.count) >= settings.leastPlayed * dues.count }
 
+    /// At least one key was struck, right or wrong.
+    var isBegun: Bool { !extras.isEmpty || dues.contains { marks[$0.notes[0]] == .right || marks[$0.notes[0]] == .off } }
+
     /// How each key was played, for the record (NoteLog.swift).
     var played: [[Int]] {
         // The staff and the ledger lines as drawn stand at the end.
