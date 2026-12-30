@@ -332,10 +332,15 @@ extension Course {
 
     /// A key of it was put away for today, and with it the progression where no other key has its turn.
     func climbed(harmony group: String, _ climb: Climb) {
+        if Speeds.shared.nextKey(Self.id(harmony: group), openKeys(harmony: group), most: goal(harmony: group), settings.push) == nil { putAway(harmony: group, on: today()) }
+    }
+
+    /// It had its turn on this day, all its keys or some of them.
+    func putAway(harmony group: String, on day: Int) {
         let rule = rule, speeds = Speeds.shared, id = Self.id(harmony: group), keys = keys(harmony: group), goal = goal(harmony: group)
-        guard speeds.nextKey(id, openKeys(harmony: group), most: goal, settings.push) == nil else { return }
-        let worked = max(1, speeds.climbs(today: id).count), begun = keys.filter { speeds.last["\(id):\($0)"] != nil }.count
-        speeds.settle(id, keys, goal: Int((0.99 * Double(goal)).rounded(.down)), days: settings.goalDays, gaps: (rule.days, rule.gap), stuck: (settings.stuckTurns, settings.stuckDays), rounds: max(1, (begun + worked - 1) / worked))
+        guard !keys.isEmpty else { return }
+        let worked = max(1, keys.filter { speeds.last["\(id):\($0)"]?.day == day }.count), begun = keys.filter { speeds.last["\(id):\($0)"] != nil }.count
+        speeds.settle(id, keys, on: day, goal: Int((0.99 * Double(goal)).rounded(.down)), days: settings.goalDays, gaps: (rule.days, rule.gap), stuck: (settings.stuckTurns, settings.stuckDays), rounds: max(1, (begun + worked - 1) / worked))
         let record = speeds.records[id]!, tempos = keys.compactMap { key in speeds.last["\(id):\(key)"].map { (key, max(Climb.slowest, $0.tempo)) } }
         let (plain, form) = Self.split(form: group)
         if form != nil { for key in keys { rest("\(plain):\(key)", until: record.due) } } else if let least = tempos.map(\.1).min() { reach(group, Double(least)) }

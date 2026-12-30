@@ -57,7 +57,6 @@ func expect(_ name: String, _ ok: Bool) { print(ok ? "ok  " : "BAD ", name); if 
             for item in harmony.path where harmony[item].stage != .waiting && !harmony.isNew(item) && begunItems.insert(item).inserted {
                 let (own, _) = Harmony.split(item)!, key = Harmony.key(item)!
                 order.append((Harmony.name(item)!, Together.share(own, in: key, source), number))
-                if !reads(own, key) { unread.append(Harmony.name(item)!) }
             }
         }
         func reads(_ own: Progression, _ key: MusicKey) -> Bool {
@@ -85,6 +84,9 @@ func expect(_ name: String, _ ok: Bool) { print(ok ? "ok  " : "BAD ", name); if 
                     // As in the app: one key at a time up its ladder, 19 of 20 rounds clean at any tempo.
                     let group = course.begun ?? Harmony.group(course.next()), id = Course.id(harmony: group)
                     guard var climb = course.climb(harmony: group) else { rounds = 3000; continue }
+                    // What the player knows when the key opens: it counts as begun once it is put away.
+                    let item = "\(group):\(climb.key)"
+                    if Speeds.shared.last["\(id):\(climb.key)"] == nil, let own = Harmony.split(item)?.progression, !reads(own, MusicKey(rawValue: climb.key)) { unread.append(Harmony.name(item) ?? item) }
                     while !climb.isOver {
                         let tempo = climb.tempo, turn: Climb.Turn = if case .free = climb.round { .free } else { Double.random(in: 0..<1) > 0.05 ? .clean : .mistake }
                         let seconds = 32 * 60 / Double(tempo); clock += seconds; climb.seconds += seconds

@@ -383,6 +383,7 @@ final class Practice {
             if !isOwn(block) { without.insert(block.home) }
         }
         rest()
+        if ending != nil { course.putAway(before: course.today() + 1) }
         blocks[blocks.count - 1].share = share
         // Skipped or late: what was passed until then counts, and the training begins without the rest of it.
         if block.kind == .checkUp { if !course.awaitsPlacement { course.finishPlacing() } else if !without.contains(block.home) { course.leaveCheckUp() } }

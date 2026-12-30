@@ -483,6 +483,7 @@ final class Course {
     /// A new session.
     func begin(_ gaps: [Ability] = []) {
         (back, loudness, self.gaps) = ([:], nil, gaps)
+        putAway(before: today())
         // Left before it counted, a new one comes again at once.
         if [.rhythm, .harmony].contains(subject), let own = last, isUnplayed(unit(own)) { last = nil }
         if focus == nil, isUntouched || isOutdated || lacksSpeeds || lacksLeaps, awaitsPlacement, placement == nil {
@@ -1122,6 +1123,15 @@ extension Course {
         if subject == .harmony, !isPlacing, isUnplayed(group) { return Double(min(own.first, own.most)) }
         let tempo = saved.levels?[group] ?? own.pace(group) * (others.isEmpty ? Double(own.first) : 0.9 * others[others.count / 2])
         return min(Double(max(own.first, own.most)), max(20, tempo))
+    }
+
+    /// The block is over, or another day began, before all keys had their turn: what was played is put away with those that had it, and the others come on another day.
+    func putAway(before day: Int) {
+        guard subject == .harmony else { return }
+        let left = Speeds.shared.left(Self.id(harmony: "")).filter { $0.day < day }
+        guard !left.isEmpty else { return }
+        left.forEach { putAway(harmony: String($0.id.dropFirst(Self.id(harmony: "").count)), on: $0.day) }
+        save()
     }
 
     /// Counts a progression, whose tempo changes as the speed in Technique does. The last steps to being known need the tempo of the very start.
