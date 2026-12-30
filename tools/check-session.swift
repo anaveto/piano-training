@@ -675,7 +675,7 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
         }
     }
     expect("Ticks.parts(_:of:_:) and the shared rule agree on given part lists\(listDiverged.isEmpty ? "" : ", but \(listDiverged)")", listDiverged.isEmpty)
-    expect("compound beats use the one metre rule", [120, 240, 480, 720, 960, 1440, 2880, 3840].allSatisfy { length in Beat(tick: 0, length: length, isStrong: false, part: nil).isCompound == MetronomeMetre.isCompound(length) })
+    expect("compound beats use the one metre rule", [120, 240, 480, 720, 960, 1440, 2880, 3840].allSatisfy { length in Beats.Beat(tick: 0, length: length, isStrong: false, part: nil).isCompound == MetronomeMetre.isCompound(length) })
     tap("five against four", 30, 4) { ($0.kind, $0.ratio) = (.against, Ratio(right: 5, left: 4)) }
 
     let old = try! Settings(saved: Data(#"{"weakBeat":50}"#.utf8))
