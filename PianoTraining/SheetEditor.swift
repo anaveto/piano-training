@@ -155,6 +155,7 @@ struct SheetEditor: View {
             }
             .onPaper()
             .background { typed }
+            .background { arrows }
             .navigationTitle(!sheet.title.isEmpty ? sheet.title : !draft.isNew ? draft.work.title : draft.work.isExercise == true ? "New exercise" : "New piece")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -450,18 +451,25 @@ struct SheetEditor: View {
         } else { edit { try $0.write(entry.id, text, on: target) } }
     }
 
-    /// Fingers, arrows and the delete key of a keyboard with letters: buttons that nobody sees.
+    /// Fingers and the delete key of a keyboard with letters: buttons that nobody sees.
     private var typed: some View {
         Group {
             ForEach(0...5, id: \.self) { finger in Button("") { Touched.name = "Typed \(finger)"; put(finger: finger) }.keyboardShortcut(KeyEquivalent(Character("\(finger)")), modifiers: []) }
             Button("") { Touched.name = "Typed -"; join() }.keyboardShortcut("-", modifiers: [])
-            Button("") { Touched.name = "Arrow up"; move(1) }.keyboardShortcut(.upArrow, modifiers: [])
-            Button("") { Touched.name = "Arrow down"; move(-1) }.keyboardShortcut(.downArrow, modifiers: [])
-            Button("") { go(1) }.keyboardShortcut(.rightArrow, modifiers: [])
-            Button("") { go(-1) }.keyboardShortcut(.leftArrow, modifiers: [])
             Button("") { Touched.name = "Delete key"; delete() }.keyboardShortcut(.delete, modifiers: [])
         }
         .opacity(0).allowsHitTesting(false).accessibilityHidden(true).disabled(progress != nil || recorder != nil)
+    }
+
+    private var arrows: some View {
+        ArrowKeys(isOn: progress == nil && recorder == nil && entry == nil && !showsFacts && !showsSigns) { key in
+            switch key {
+            case UIKeyCommand.inputRightArrow: go(1)
+            case UIKeyCommand.inputLeftArrow: go(-1)
+            case UIKeyCommand.inputUpArrow: Touched.name = "Arrow up"; move(1)
+            default: Touched.name = "Arrow down"; move(-1)
+            }
+        }
     }
 
     /// To the note after or before the chosen one in its voice.
@@ -1107,5 +1115,32 @@ private struct Facts: View {
             }
         }
         .presentationSizing(.page)
+    }
+}
+
+/// The arrows of a keyboard with letters. iPadOS keeps them for itself where a key command does not ask to come first, and `keyboardShortcut` never asks. It listens while no field is open: a field moves its cursor with them.
+private struct ArrowKeys: UIViewRepresentable {
+    let isOn: Bool, press: (String) -> Void
+
+    func makeUIView(context: Context) -> Ear { Ear() }
+    func updateUIView(_ ear: Ear, context: Context) {
+        (ear.isOn, ear.press) = (isOn, press)
+        // After the update: what listened until now may answer with one of its own.
+        DispatchQueue.main.async { ear.listen() }
+    }
+
+    final class Ear: UIView {
+        var isOn = false, press: (String) -> Void = { _ in }
+        override var canBecomeFirstResponder: Bool { isOn }
+        override var keyCommands: [UIKeyCommand]? {
+            [UIKeyCommand.inputRightArrow, UIKeyCommand.inputLeftArrow, UIKeyCommand.inputUpArrow, UIKeyCommand.inputDownArrow].map { input in
+                let own = UIKeyCommand(input: input, modifierFlags: [], action: #selector(pressed))
+                own.wantsPriorityOverSystemBehavior = true
+                return own
+            }
+        }
+        override func didMoveToWindow() { listen() }
+        func listen() { if isOn, window != nil, !isFirstResponder { becomeFirstResponder() } }
+        @objc private func pressed(_ own: UIKeyCommand) { if isOn, let input = own.input { press(input) } }
     }
 }
