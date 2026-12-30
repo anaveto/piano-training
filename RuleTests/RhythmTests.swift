@@ -30,8 +30,8 @@ import Testing
         #expect(second.secret == Set(second.piece.notes.indices))
         own.hand.go(Clock.now + 60) { own.reader.turn == .listen }
         #expect(own.reader.turn == .listen)
-        #expect(own.player.performed.count == 1)
         own.hand.go(Clock.now + 60) { own.reader.turn == .play }
+        #expect(own.player.performed.count == 1)
         #expect(own.reader.turn == .play && own.reader.playing == 1)
         #expect(try own.report("% right").contains(": 100% right"))
         #expect(own.reader.accuracy == 1)

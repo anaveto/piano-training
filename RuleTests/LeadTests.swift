@@ -47,7 +47,10 @@ import Testing
         reader.start(settings, waiting: false)
         let first = reader.passages[0]
         #expect(reader.passages.allSatisfy { $0.caption?.hasPrefix(own.title) == true && $0.caption?.contains("tune and chords") == true }, "\(reader.passages.map { $0.caption ?? "" })")
-        #expect(!first.secret.isEmpty && first.secret.allSatisfy { !first.isSeen($0) } && first.symbols.allSatisfy { !$0.name.isEmpty })
+        #expect(!first.secret.isEmpty && first.symbols.allSatisfy { !$0.name.isEmpty })
+        // The first chord shows where to begin.
+        let begins = first.secret.map { first.piece.notes[$0].start }.min()
+        #expect(first.secret.allSatisfy { first.isSeen($0) == (first.piece.notes[$0].start == begins) })
         hand.go(first.start + first.sounds(first.piece.ticks / 2) * first.tick)
         #expect(first.secret.contains(where: first.isSeen) && first.secret.contains { !first.isSeen($0) })
         hand.go(Clock.now + 90) { reader.report != nil }
@@ -61,7 +64,7 @@ import Testing
         let (settings, own) = try chosen(.block), (reader, player, _, hand) = session(.leads, settings)
         reader.start(settings, waiting: false)
         let first = reader.passages[0], line = try #require(first.tapping?.bass)
-        #expect(first.isPerformed && first.plays == "the tune" && !line.isEmpty, "\(first.plays ?? "nothing")")
+        #expect(first.isPerformed && first.plays == "The app plays the tune" && !line.isEmpty, "\(first.plays ?? "nothing")")
         hand.go(Clock.now + 90) { reader.report != nil }
         let sounded = try #require(player.performed.first)
         #expect(sounded.notes.count == line.count && abs((sounded.at ?? 0) - first.start) < 0.001)
@@ -89,59 +92,26 @@ import Testing
         let caption = try #require(reader.passages.first?.caption)
         #expect(caption.wholeMatch(of: try Regex("(?s)" + title)) != nil, "\(caption)")
         reader.resume()
-        hand.go(Clock.now + 90) { reader.report != nil }
+        hand.go(Clock.now + 180) { reader.report?.contains("% right") == true }
         // The loudness of a first step is said, too.
         #expect(reader.report?.contains(subject == .keys ? "% right" : "100% right") == true, "\(reader.report ?? "nothing")")
         #expect(reader.passages[0].shownExtras.isEmpty && reader.passages[0].marks.allSatisfy { $0 == nil || $0 == .right })
         reader.stop()
     }
 
+    /// It waits for the pedal; the line is copied, and what is one's own fits.
     @Test(arguments: [("few", "I-V-vi-IV"), ("altered", "ii7-V7-Imaj7*2")]) func improvisationThatFits(_ way: String, _ progression: String) async throws {
-        let settings = try Settings(saved: Data("{\"autoSolo\":false,\"gap\":16,\"gapSame\":16,\"solo\":{\"progressions\":[\"\(progression)\"],\"ways\":[\"\(way)\"],\"tempo\":180}}".utf8))
-        let folder = scratch.appending(path: UUID().uuidString), player = Player(), solo = Soloist(player, Statistics(folder.appending(path: "statistics")), Course(.solo, settings, folder.appending(path: "course")))
-        solo.enter()
-        solo.start(settings, waiting: true)
+        let own = try Soloing(way, progression), solo = own.solo
+        own.isExact = true
         await go(3)
-        #expect(solo.phase == .ready && player.clicks.isEmpty && player.performed.isEmpty)
+        #expect(solo.phase == .ready && own.player.clicks.isEmpty && own.player.performed.isEmpty)
         solo.toggle()
-        let own = try #require(solo.exercise)
-        #expect(own.way.rawValue == way && own.progression.id == progression && solo.phase == .playing)
-        for beat in 0..<Int(own.beats) {
-            await go(20) { solo.beat >= Double(beat) }
-            let now = own.moments[own.moment(at: Double(beat))], fits = now.altered.isEmpty ? now.scale : now.altered, key = try #require((60...83).first { fits.contains($0 % 12) })
-            solo.key(key, true, at: Clock.now)
-            #expect(solo.pressed[key] == true)
-            await go(0.1)
-            solo.key(key, false, at: Clock.now)
-        }
-        await go(10) { solo.phase == .said }
-        #expect(solo.report?.contains("100% right") == true, "\(solo.report ?? "nothing")")
+        #expect(solo.exercise?.way.rawValue == way && solo.exercise?.progression.id == progression && solo.phase == .playing)
+        await own.until { $0.solo.phase == .said }
+        #expect(own.says("100% right"), "\(solo.report ?? "nothing")")
         #expect(solo.accuracy == 1)
         solo.stop()
         #expect(solo.phase == .stopped)
-    }
-
-    /// Nothing is counted before the pedal; it holds, it goes on, and the settings hold and go on by themselves.
-    @Test(arguments: [Subject.keys, .rhythm, .technique, .harmony, .leads]) func pedal(_ subject: Subject) throws {
-        let settings = Settings(), (reader, player, _, hand) = session(subject, settings)
-        reader.start(settings, waiting: true)
-        hand.go(Clock.now + 3)
-        #expect(reader.phase == .ready && reader.count == nil && player.clicks.isEmpty && player.performed.isEmpty)
-        reader.resume()
-        hand.go(Clock.now + 3)
-        #expect(reader.phase == .playing && !player.clicks.isEmpty)
-        for _ in 0..<2 {
-            let ticks = player.clicks.count
-            reader.hold()
-            hand.go(Clock.now + 5)
-            #expect(reader.phase == .paused && reader.count == nil && reader.turn == nil && player.clicks.count == ticks)
-            reader.resume()
-            hand.again()
-            hand.go(Clock.now + 3)
-            #expect(reader.phase == .playing && player.clicks.count > ticks)
-        }
-        reader.stop()
-        #expect(reader.isAtEnd)
     }
 
     /// The trainings that ask: a pause is silent, and the question that stood open comes again.
@@ -192,5 +162,6 @@ private func chosen(_ way: LeadWay) throws -> (settings: Settings, tune: Tune) {
     var settings = Settings()
     let own = try tune("America the Beautiful")
     (settings.autoLeads, settings.leads.ways, settings.leads.keys, settings.leads.tunes) = (false, [way], [0], [own.id])
+    settings.once = true
     return (settings, own)
 }

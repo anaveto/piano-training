@@ -11,7 +11,7 @@ import Testing
     /// From the easiest on: one chord, of it the lowest note alone.
     @Test func oneChordFirst() throws {
         let own = try Sitting(.harmony, "{}")
-        #expect(own.names == ["One chord"])
+        #expect(own.names == ["One chord: I"])
         #expect(own.reader.guide?.task.hasPrefix("Left hand: only the note that the symbol names, D for Dm7.") == true)
         #expect(Set(symbols(own)) == ["C"])
         #expect(Set(own.reader.passages[0].piece.notes.filter { $0.key > 0 }.map { $0.key % 12 }) == [0])
@@ -45,7 +45,8 @@ import Testing
         let own = try Sitting(.harmony, #"{"autoHarmony":false,"harmony":{"progressions":["iiø7-V7♭9-i7*2"]}}"#)
         #expect(own.names == ["iiø7 V7♭9 i7"])
         #expect(Array(symbols(own).prefix(3)) == ["Dm7♭5", "G7♭9", "Cm7"])
-        #expect(try own.report("% right").hasPrefix("iiø7 V7♭9 i7 in C minor: 100% right"))
+        let report = try own.report("% right")
+        #expect(report.hasPrefix("iiø7 V7♭9 i7 in Cm: 100% right"))
     }
 
     // MARK: One's own

@@ -121,11 +121,12 @@ import Testing
 
     /// Only what is chosen is asked; where nothing is chosen, nothing is, until something is chosen again.
     @Test func onlyWhatIsChosen() async throws {
-        var settings = try byHand(#"{"roots":[0],"chords":["m9"]}"#)
+        var settings = try byHand(#"{"byFrequency":false,"inversions":false,"otherBass":false,"roots":[0],"chords":["m9"]}"#)
         let (own, statistics) = trainer(settings)
         own.enter(); own.start(settings)
         for _ in 0..<5 {
-            #expect(try await next(own) == "0:m9")
+            let id = try await next(own)
+            #expect(id == "0:m9")
             await own.answer(statistics)
         }
         #expect((own.score.right, own.score.answers) == (5, 5))
@@ -134,7 +135,7 @@ import Testing
         own.adopt(settings)
         #expect(own.chord == nil && own.gone != nil)
         settings.chords = [try #require(ChordType(rawValue: ""))]
-        own.adopt(settings)
+        own.stop(); own.adopt(settings); own.start(settings)
         #expect(try await next(own) == "0:")
         own.stop(); own.enter()
         #expect(own.score.answers == 0)
@@ -168,7 +169,7 @@ import Testing
                 seen.insert(own.symbol)
                 // The same keys, the lowest one an octave higher.
                 let keys = chord.notes.map(\.key).sorted(), low = keys[0] % 12, turned = keys.dropFirst().filter { $0 % 12 != low } + [keys.last! + (low - keys.last! % 12 + 12) % 12]
-                #expect(low == bass)
+                #expect(low == (chord.root + bass) % 12)
                 turned.forEach { own.key($0, true) }
                 await go(0.4)
                 #expect(own.isTurned && own.correct == false && own.chord?.id == id, "\(own.symbol)")

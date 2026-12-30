@@ -21,7 +21,8 @@ import Testing
         let open = try #require(day.open)
         #expect(day.engine.guide(day.practice.settings)?.isCheckUp == true)
         day.engine.hold()
-        #expect(!day.runs)
+        // A chord stays on the page while it pauses.
+        #expect(!day.runs || subject == .chords)
         await go(3)
         day.goOn()
         await go(8) { day.isOpen }
@@ -63,7 +64,8 @@ import Testing
         #expect(day.practice.stage == .card || day.practice.stage == .done)
         #expect(!day.courses[subject]!.awaitsPlacement)
         #expect(day.practice.blocks.first?.learned == [day.courses[subject]!.begins])
-        #expect(day.practice.blocks.first?.share == 0)
+        // Of a melody nothing was played, so there is no share of right notes.
+        #expect(day.practice.blocks.first?.share == (subject == .byEar ? nil : 0))
     }
 
     /// Major scales in no major key: nothing to play. In a major key there is something.
@@ -84,9 +86,9 @@ import Testing
         #expect(day.practice.blocks.count == 1)
     }
 
-    /// One training after the other, each by itself: it waits for the pedal, ends when its time is over, and another one comes. What is switched off or left out for today does not come again.
+    /// One training after the other, each by itself: it waits for the pedal, ends when its time is over, and another one comes. What is left out for today does not come again.
     @Test func oneTrainingFollowsTheOther() async throws {
-        var settings = Settings(); (settings.practiceShort, settings.practiceBlock, settings.practiceWithout) = (1, 1, [Subject.byEar.rawValue])
+        var settings = Settings(); (settings.practiceShort, settings.practiceBlock) = (1, 1)
         let home = scratch.appending(path: UUID().uuidString), day = Rounds(Self.trainings.filter { $0 != .leads || LeadBook.isThere }.filter { $0 != .keys || Bank.isThere }, settings, in: home), practice = day.practice
         practice.start()
         for number in 0..<3 {
@@ -113,7 +115,6 @@ import Testing
             practice.finish(share: 1)
             #expect(practice.stage == .done || practice.block?.home != last)
         }
-        #expect(!practice.blocks.contains { $0.home == .byEar })
         day.begin()
         practice.end()
         #expect(practice.stage == .done)

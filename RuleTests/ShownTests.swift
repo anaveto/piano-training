@@ -22,7 +22,8 @@ import Testing
     @Test(arguments: signs.indices) func signOf(_ number: Int) throws {
         let own = Self.signs[number], settings = try Settings(saved: Data("{\(own.json)}".utf8)), (reader, _, _, _) = session(own.subject, settings)
         reader.start(settings, waiting: false)
-        let first = try #require(reader.passages.first, "\(own.name): nothing to play")
+        // The round before it has no beat, so nothing in it that bends the beat.
+        let first = try #require(reader.passages.first { !$0.isPractice }, "\(own.name): nothing to play")
         #expect(own.isThere(first), "\(own.name): \(first.caption ?? "") \(first.symbols.map(\.name)) \(first.piece.signs) \(first.piece.lines.flatMap(\.words).map { "\($0)" })")
         reader.stop()
     }

@@ -74,7 +74,7 @@ import Testing
         own.solo.stop()
     }
 
-    /// By itself the easiest comes first, with nothing learned of it; what was right counts as the first of the times that are needed.
+    /// By itself the easiest comes first, with nothing learned of it; what was right without a mistake counts as the first two of the times that are needed.
     @Test func easiestFirst() async throws {
         let own = try Soloing(saved: "{}"), course = own.solo.course, first = try #require(course.learning.first)
         #expect(course.name(first).hasPrefix("One chord in C"))
@@ -84,7 +84,7 @@ import Testing
         own.solo.toggle()
         await own.until { $0.solo.phase == .said }
         #expect(own.says("^C: 100% right"), "\(own.solo.report ?? "nothing")")
-        #expect(course[first].steps == 1)
+        #expect(course[first].steps == own.settings.easySteps)
         own.solo.stop()
     }
 

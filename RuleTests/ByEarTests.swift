@@ -72,7 +72,7 @@ import Testing
         let caption = try #require(reader.passages.first?.caption)
         #expect(caption.hasPrefix("Melody in "), "\(caption)")
         let turns = played(reader) { reader.report != nil }
-        #expect(turns.first == .listen && turns.contains(.play))
+        #expect(turns.compactMap(\.self).first == .listen && turns.contains(.play), "\(turns)")
         #expect(turns.contains { if case .soon(1...9) = $0 { true } else { false } })
         #expect(reader.report?.contains("100% right") == true, "\(reader.report ?? "")")
         #expect((reader.score.right, reader.score.answers) == (1, 1))

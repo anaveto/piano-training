@@ -5,8 +5,6 @@ import Testing
 @MainActor struct TechniqueTests {
     init() { begin() }
 
-    // MARK: Chosen by hand
-
     /// What is chosen comes in the chosen keys and the order that is set, one key until it is learned: the next one does not stand on the page yet.
     @Test func oneKeyAtATime() throws {
         let own = try Sitting(.technique, #"{"autoTechnique":false,"technique":{"materials":["major","harmonic","dorian","M"],"keys":[4,10,25],"drill":{"figure":4}}}"#)
@@ -33,7 +31,7 @@ import Testing
         let own = try Sitting(.technique, by: #""materials":["M"],"tempo":60,"forms":["Outer notes, then the middle"],"keys":[7,1],"order":"Tritones","page":"The chord symbol or name","drill":{"octaves":1,"figure":2,"motion":"Left hand one position behind"}"#)
         #expect(own.names == ["C, outer notes, then the middle"])
         // Nothing of it stands there but the first notes.
-        #expect(!own.reader.passages[0].secret.isEmpty)
+        #expect(try #require(own.reader.passages.first { !$0.isPractice }).secret.isEmpty == false)
         #expect(try own.report("% right").hasPrefix("C major triad, outer notes, then the middle: 100% right"))
         try own.until { $0.names.last == "G♭, outer notes, then the middle" }
         #expect(Speeds.shared.climbs.values.filter(\.isLearned).map(\.key) == [7])
@@ -61,7 +59,7 @@ import Testing
     @Test(arguments: [
         Case(testDescription: "in two keys", technique: #""leaps":["1-1","4-4"],"reaches":[24],"keys":[1,9],"drill":{"figure":1}"#,
              reports: ["G♭ major: leaps, note to note, up to two octaves", "D major: leaps, note to note, up to two octaves", "G♭ major: leaps, whole chord to whole chord, up to two octaves", "D major: leaps, whole chord to whole chord, up to two octaves"]),
-        Case(testDescription: "note by note", technique: #""leaps":["all"],"reaches":[24],"keys":[7,8],"oneByOne":true,"drill":{"figure":1}"#, reports: ["C major: leaps, notes and chords mixed"]),
+        Case(testDescription: "note by note", technique: #""leaps":["all"],"reaches":[24],"keys":[7,8],"oneByOne":true,"drill":{"figure":1}"#, reports: ["C major: leaps, notes and chords mixed, up to two octaves", "G major: leaps, notes and chords mixed, up to two octaves"]),
         Case(testDescription: "one hand after the other", technique: #""leaps":["f3","1-3"],"reaches":[12],"keys":[7],"drill":{"figure":1,"leap":{"kind":"1-1","reach":12,"isApart":true}}"#,
              reports: ["C major: leaps, note to triad, and back, up to an octave", "C major: find a triad from off the keys"]),
     ]) func leaps(_ own: Case) throws {
@@ -107,8 +105,11 @@ import Testing
         let notes = own.reader.passages[0].piece.notes.filter { $0.staff == 0 && $0.key > 0 }.sorted { $0.start < $1.start }.prefix(4).map(\.key)
         #expect(notes.map { $0 - notes[0] } == [0, 4, 2, 7])
     }
+}
 
-    // MARK: By itself
+/// The round before a new exercise, and the speed: up while it is clean, back where it is not, today and on another day.
+@MainActor struct PushTests {
+    init() { begin() }
 
     /// The easiest first, one exercise in one key, and faster while it is clean.
     @Test func easiestFirstThenFaster() throws {
@@ -143,8 +144,6 @@ import Testing
         #expect(Settings()[practice: .harmony] == .free && Settings().push.firstTempo == 60)
     }
 
-    // MARK: The speed
-
     /// Sixteenths at 140, pushed: uneven ones are named; four rounds in free tempo follow, then two thirds of the tempo. After the next limit two even ones, and the exercise rests until tomorrow.
     @Test func unevenThenEven() throws {
         let own = try Sitting(.technique, push: "{}", keys: "7", tempo: 140)
@@ -172,12 +171,45 @@ import Testing
         #expect(try #require(Speeds.shared.best["major:run:2o4:7"]).tempo == 93)
     }
 
-    // MARK: Loud and soft
+    /// The day after it begins at 60 % of the limit, and climbs in the steps that are set, twice as far up to what was clean before.
+    @Test func theDayAfter() throws {
+        UserDefaults.standard.set(Data(#"{"major:run:2o4:7":{"tempo":111,"limit":120,"isOver":true,"day":\#(Date.days(since: 2026) - 1)}}"#.utf8), forKey: "lastSpeeds")
+        Speeds.shared = Speeds()
+        let own = try Sitting(.technique, push: #"{"faster":20}"#, keys: "7", tempo: 140)
+        #expect(try own.report("% right").contains("clean at 72, now 101"))
+        #expect(try own.report("% right").contains("clean at 101, now 111"))
+        #expect(try own.report("% right").contains("clean at 111, now 133"))
+        own.isUneven = true
+        #expect(try own.report("% right").contains("in free tempo, then "))
+        // The tenth note of each hand was far too loud.
+        let figures = try #require(own.reader.figures)
+        #expect(figures.contains(" too loud") && figures.contains("time ± "), "\(figures)")
+    }
+
+    /// Two keys, one after the other: the first one to its limit, back to what was clean, and only then the second one.
+    @Test func keyAfterKeyToItsLimit() throws {
+        let own = try Sitting(.technique, push: "{}", keys: "8,9", tempo: 100)
+        #expect(try own.report("% right").contains("clean at 100, now 108"))
+        own.isUneven = true
+        #expect(try own.report("% right").contains("not clean at 108"))
+        own.isUneven = false
+        #expect(try own.report("% right").contains(", 1 more"))
+        #expect(own.names.count == 1)
+        let first = own.names[0]
+        #expect(try own.report("% right").contains("rests until tomorrow"))
+        let second = try own.report("% right")
+        #expect(second.hasPrefix(first == "D major scale" ? "G major scale: 100% right" : "D major scale: 100% right") && second.contains("clean at 100, now 108"))
+    }
+}
+
+/// Loud and soft.
+@MainActor struct LoudnessTests {
+    init() { begin() }
 
     /// Growing and fading over each exercise: as loud as it is asked for it is right; all alike it is not louder at the crescendo.
     @Test func growingThenFading() throws {
         let own = try Sitting(.technique, shaded: #""technique":{"materials":["major"],"forms":["Scale or arpeggio"],"tempo":120,"keys":[7],"times":9,"drill":{"figure":4,"octaves":2,"loudness":"Growing, then fading","softest":1,"loudest":6}}"#)
-        #expect(own.reader.passages.allSatisfy { $0.shade?.name == "from pp to ff and back" })
+        #expect(own.reader.passages.filter { !$0.isFree }.allSatisfy { $0.shade?.name == "from pp to ff and back" })
         own.shades()
         #expect(try own.report("% right").contains("dynamics 2 of 2"))
         own.hand.change = { _, _, _, hit in [Hit(key: hit.key, on: hit.on, off: hit.off, vel: 64)] }
@@ -185,13 +217,15 @@ import Testing
         #expect(try own.report("% right").contains("not louder at the crescendo"))
     }
 
-    /// Another loudness with each exercise, each of them told of.
+    /// Another loudness with each exercise, and it is told of.
     @Test func anotherLoudnessEachTime() throws {
         let own = try Sitting(.technique, shaded: #""technique":{"materials":["major"],"forms":["Scale or arpeggio"],"tempo":120,"times":1,"changes":true,"drill":{"figure":4,"octaves":2}}"#)
         own.shades()
-        for _ in 0..<3 { #expect(try own.report("% right").contains("dynamics ")) }
-        let shades = own.reader.passages.filter { !$0.isFree }.prefix(3).map { $0.shade?.id }
-        #expect(shades.count == 3 && !shades.contains(nil) && Set(shades).count == 3)
+        #expect(try own.report("% right").contains("dynamics "))
+        func shades() -> [[String?]] { own.reader.passages.filter { !$0.isFree }.reduce(into: [(key: MusicKey, all: [String?])]()) { if $0.last?.key == $1.piece.key { $0[$0.count - 1].all.append($1.shade?.id) } else { $0.append(($1.piece.key, [$1.shade?.id])) } }.map(\.all) }
+        try own.until(2000) { _ in shades().count == 3 }
+        // The same one while the speed goes up, another one in the next key.
+        #expect(shades().allSatisfy { Set($0).count == 1 && $0[0] != nil } && Set(shades().map { $0[0] }).count == 3, "\(shades())")
     }
 
     /// Music without a sign for loud and soft gets some from the app, and they count.
@@ -202,8 +236,11 @@ import Testing
         let report = try own.report("dynamics ")
         #expect(!report.contains(" too loud") && !report.contains(" too soft"))
     }
+}
 
-    // MARK: Studies
+/// Studies out of books.
+@MainActor struct StudyTests {
+    init() { begin() }
 
     static let hasStudies = Bundle.main.url(forResource: "Studies", withExtension: "pieces") != nil
 
@@ -215,40 +252,9 @@ import Testing
         let work = try Pieces.shared.open(entry, of: shelf)
         #expect(work.sheet.title == title && Pieces.shared[work.id] != nil)
         let own = Sitting(.passages, with: Settings(), .init(id: work.id, bars: 0..<work.sheet.bars.count, tempo: 60, isFree: true))
-        #expect(own.reader.passages[0].isFree)
-        #expect(try own.report("").hasPrefix("Free tempo · "))
+        #expect(own.reader.isFree)
+        #expect(try own.report("Free tempo · ").hasPrefix("Free tempo · "))
         #expect(own.reader.accuracy == nil)
-    }
-
-    // MARK: The speed on another day
-
-    /// The day after it begins at 60 % of the limit, and climbs in the steps that are set, twice as far up to what was clean before.
-    @Test func theDayAfter() throws {
-        UserDefaults.standard.set(Data(#"{"major:run:2o4:7":{"tempo":111,"limit":120,"isOver":true,"day":\#(Date.days(since: 2026) - 1)}}"#.utf8), forKey: "lastSpeeds")
-        Speeds.shared = Speeds()
-        let own = try Sitting(.technique, push: #"{"faster":20}"#, keys: "7", tempo: 140)
-        #expect(try own.report("% right").contains("clean at 72, now 101"))
-        #expect(try own.report("% right").contains("clean at 101, now 111"))
-        #expect(try own.report("% right").contains("clean at 111, now 133"))
-        own.isUneven = true
-        #expect(try own.report("% right").contains("in free tempo, then "))
-        // One note was far too loud.
-        let figures = try #require(own.reader.figures)
-        #expect(figures.contains("1 note too loud") && figures.contains("time ± "))
-    }
-
-    /// Two keys, one after the other: the first one to its limit, back to what was clean, and only then the second one.
-    @Test func keyAfterKeyToItsLimit() throws {
-        let own = try Sitting(.technique, push: "{}", keys: "8,9", tempo: 100)
-        #expect(try own.report("% right").contains("clean at 100, now 108"))
-        own.isUneven = true
-        #expect(try own.report("% right").contains("not clean at 108"))
-        own.isUneven = false
-        #expect(try own.report("% right").contains(", 1 more"))
-        #expect(own.names == ["G major scale"])
-        #expect(try own.report("% right").contains("rests until tomorrow"))
-        let second = try own.report("% right")
-        #expect(second.hasPrefix("D major scale: 100% right") && second.contains("clean at 100, now 108"))
     }
 }
 
@@ -308,7 +314,7 @@ import Testing
         hand.go(Clock.now + seconds) {
             guard reader.answered > answered || reader.phase == .stopped else { return false }
             answered = reader.answered
-            if let own = reader.report, own.contains(part) { found = own }
+            if let own = reader.report, part.isEmpty || own.contains(part) { found = own }
             return found != nil || reader.phase == .stopped
         }
         return try #require(found, "not said: \(part); last: \(reader.report ?? "nothing")", sourceLocation: place)

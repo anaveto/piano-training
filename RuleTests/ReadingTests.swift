@@ -380,7 +380,7 @@ import Testing
     @Test func rightHandWithTheAppAtTheLeft() throws {
         let settings = try own(#"{"levels":[22,32,44,56,68,82,96,110],"options":{"hands":0,"accompanied":true,"dynamics":"Off"}}"#), (reader, player, _, hand) = session(.keys, settings)
         reader.start(settings, waiting: false)
-        #expect(reader.passages.allSatisfy { $0.hand == 0 && $0.plays == "the left hand" }, "\(reader.passages.map { $0.plays ?? "-" })")
+        #expect(reader.passages.allSatisfy { $0.hand == 0 && $0.plays == "The app plays the left hand" }, "\(reader.passages.map { $0.plays ?? "-" })")
         hand.go(Clock.now + 200) { reader.playing == 2 }
         #expect(try #require(reader.accuracy) == 1)
         let own = reader.passages[0], left = own.piece.notes.filter { $0.staff == 1 && $0.key > 0 && $0.end > $0.start }
