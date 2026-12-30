@@ -176,12 +176,14 @@ import WebKit
         _ = try Originals.shared.take(pictures: [PhotoReader.upright(page.thumbnail(of: CGSize(width: 1800, height: 2600), for: .cropBox), most: 2600)], from: "Photos", for: piece)
         let app = try await open()
         try await app.scroll(to: "Original pages", begins: true)
+        #expect(app.one("Work on it") == nil, "no notes yet")
         try await app.tap("Original pages", begins: true)
         try await app.tap("Read the notes")
         try await app.see("Confirm", within: 60)
         try await app.tap("Confirm")
         try await app.wait(20, "a piece with the name") { Pieces.shared.all.first?.sheet.title == "Rondo in C major" }
         #expect(Pieces.shared.all.first?.sheet.bars.count == 4)
+        try await app.see("Line 1, ", begins: true, within: 20)
         try await app.close()
     }
 }
