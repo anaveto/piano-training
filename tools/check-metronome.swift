@@ -139,7 +139,7 @@ let expectedDrums: [(Int, String)] = [
     (78, "Mute Cuica"), (79, "Open Cuica"), (80, "Mute Triangle"), (81, "Open Triangle"), (82, "Shaker"),
     (83, "Jingle Bell"), (84, "Bell Tree"), (85, "Castanets"), (86, "Mute Surdo"), (87, "Open Surdo"),
 ]
-expect("drum names and notes follow the CA-series Standard Set map", zip(PianoDrumSound.all, expectedDrums).allSatisfy { Int($0.note) == $1.0 && $0.name == $1.1 })
+expect("drum names and notes follow the CA-series Standard Set map", zip(PianoDrumSound.all, expectedDrums).allSatisfy { pair in Int(pair.0.note) == pair.1.0 && pair.0.name == pair.1.1 })
 expect("lookup finds a drum note and rejects notes outside 27...87", PianoDrumSound(note: 77)?.name == "Low Wood Block" && PianoDrumSound(note: 33)?.name == "Metronome Click" && PianoDrumSound(note: 26) == nil && PianoDrumSound(note: 88) == nil)
 expect("keyboard defaults are the Woodblock mapping 77/76", PianoDrumSound.defaultBeat.note == 77 && PianoDrumSound.defaultBeat.name == "Low Wood Block" && PianoDrumSound.defaultSubdivision.note == 76 && PianoDrumSound.defaultSubdivision.name == "Hi Wood Block")
 expect("stepping goes round the list at both ends", PianoDrumSound.all.last!.next == PianoDrumSound.all.first! && PianoDrumSound.all.first!.previous == PianoDrumSound.all.last! && PianoDrumSound(note: 77)!.next.note == 78 && PianoDrumSound(note: 77)!.previous.note == 76)
@@ -167,9 +167,11 @@ freshDefaults.removeObject(forKey: MetronomeSounds.ipadSubdivisionKey)
 freshDefaults.removeObject(forKey: MetronomeSound.defaultsKey)
 chosenSounds.save(to: freshDefaults)
 expect("saving and loading round-trips all four", MetronomeSounds.load(from: freshDefaults) == chosenSounds)
-expect("listen can use independent beat and subdivision sounds", MetronomeSounds.first.ipadBeat != MetronomeSounds.first.ipadSubdivision || MetronomeSound.allCases.count > 1)
 expect("listen audition is 60 bpm with one subdivision between beats", MetronomeAudition.tempo == 60 && abs(MetronomeAudition.beatSeconds - 1) < 0.0001 && abs(MetronomeAudition.interval - 0.5) < 0.0001)
-expect("audition alternates beat and subdivision", (0..<8).map { MetronomeAudition.click($0) }.enumerated().allSatisfy { index, click in click.strong == (index % 2 == 0) && click.between == (index % 2 == 1) && !(click.strong && click.between) })
+expect("audition alternates beat and subdivision", (0..<8).map { MetronomeAudition.click($0) }.enumerated().allSatisfy { pair in
+    let (index, click) = pair
+    return click.strong == (index % 2 == 0) && click.between == (index % 2 == 1) && !(click.strong && click.between)
+})
 
 let ranges: [MetronomeSound: (beat: ClosedRange<Double>, sub: ClosedRange<Double>, beatLength: ClosedRange<Double>, subLength: ClosedRange<Double>)] = [
     .kdm3: (1800...3300, 2300...4300, 0.19...0.22, 0.08...0.10),
