@@ -1055,7 +1055,8 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
         for (player, share) in [("all right", 0.0), ("one in four wrong", 0.25), ("nothing right", 1)] { for isBlock in [false, true] where !isBlock || !isPart && !name.hasSuffix("each time") {
             UserDefaults.standard.register(defaults: ["checkUp": isCheckUp]); UserDefaults.standard.removeObject(forKey: "openBlock")
             Clock.now = 2000; Speeds.shared = Speeds(isKept: false)
-            var settings = Settings(); set(&settings); settings.options.dynamics = .no
+            // What comes next where new music stays is in perfect().
+            var settings = Settings(); set(&settings); (settings.options.dynamics, settings.once) = (.no, true)
             // Of a block all of it, in fewer steps.
             if isBlock { settings.push.faster = 25 }
             let (reader, sound, statistics, hand) = session(subject, settings), practice = Practice([subject: reader.course], statistics, settings)
