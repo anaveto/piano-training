@@ -104,6 +104,17 @@ import Testing
         #expect(met.keys.contains { $0.hasPrefix("played ") } && met.keys.contains { $0.hasPrefix("pedal") }, "\(met)")
     }
 
+    /// What the page says of a note that was held too long names what would be right.
+    @Test(arguments: [(false, "C long, held 1.6 instead of 1 s"), (true, "C long for staccato, held 1 s where up to 0.75 s is green")])
+    func heldTooLong(_ isStaccato: Bool, _ says: String) throws {
+        var line = sheet([(0, "C4:4 D4:4 E4:4 F4:4")])
+        if isStaccato { line.bars[0].voices[0].events[0].marks = ["staccato"] }
+        let own = Passage(try line.engraved(theEngraver, tolerant: true).piece, Settings(), tempo: 60, extract: ("x", "", 1))
+        own.bars = line.begins; own.schedule(start: 100, tick: own.pace)
+        play(own, exact(own).map { $0.key == 60 && !isStaccato ? Hit(key: 60, on: $0.on, off: $0.on + 1.6) : $0 })
+        #expect(own.flaws(isPerfect: true) { own.bar(at: $0) } == [says])
+    }
+
     /// The same in Improvisation: keys that were all green copied the line perfectly, and where one is yellow, red or missing the page names it.
     @Test(arguments: ["tones", "scale", "guide", "motif"], [0.0, 0.3, 0.5, -0.5, 0.9])
     func copiedLine(_ way: String, _ late: Double) throws {

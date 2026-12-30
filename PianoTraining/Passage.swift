@@ -936,7 +936,8 @@ final class Passage {
                 if due.isLong {
                     if due.pedal == .upLate { say(.upLate, "long: the pedal holds it on past its end") } else {
                         let most = time(due.held.upperBound)
-                        say(.long, "long, " + (due.lasted.map { "held \(time(Double($0) / 1000, false)) instead of \(time(whole)), green up to \(most)" } ?? "still held after \(most) instead of \(time(whole))"))
+                        // The whole length is too long for a staccato.
+                        if due.held.upperBound < whole { say(.long, "long for staccato, " + (due.lasted.map { "held \(time(Double($0) / 1000, false))" } ?? "still held") + " where up to \(most) is green") } else { say(.long, "long, " + (due.lasted.map { "held \(time(Double($0) / 1000, false)) instead of \(time(whole)), green up to \(most)" } ?? "still held after \(most) instead of \(time(whole))")) }
                     }
                 }
                 // What came early or late is apart from the others for that reason.

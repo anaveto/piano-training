@@ -405,6 +405,8 @@ import Testing
         let settings = try own(#"{"levels":[22,32,44,56,68,82,96,110],"options":{"hands":0,"accompanied":true,"dynamics":"Off"}}"#), (reader, player, _, hand) = session(.keys, settings)
         reader.start(settings, waiting: false)
         #expect(reader.passages.allSatisfy { $0.hand == 0 && $0.plays == "The app plays the left hand" }, "\(reader.passages.map { $0.plays ?? "-" })")
+        // A staccato note is left early.
+        hand.change = { number, tick, _, hit in isShort(reader.passages[number], hit.key, tick) ? [Hit(key: hit.key, on: hit.on, off: (hit.on + hit.off) / 2)] : [hit] }
         hand.go(Clock.now + 200) { reader.playing == 2 }
         #expect(try #require(reader.accuracy) == 1, "\(reader.passages.prefix(2).map { "\($0.id): \($0.account)" })")
         let own = reader.passages[0], left = own.piece.notes.filter { $0.staff == 1 && $0.key > 0 && $0.end > $0.start }
