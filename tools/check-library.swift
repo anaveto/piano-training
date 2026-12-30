@@ -1,10 +1,9 @@
 // Loads every extract, each in one key after another, and plays it to the judge: played exactly, it has to be right all over.
+//   tools/session/build.sh OUT tools/check-library.swift -O     with the keys of tools/player.swift
 //   check-library FILE.scores... PART PARTS; beside it a folder `data`, see Engraver.swift.
 // All files at once: the app reads them together, and a rule for one can catch pieces of another. Part 0 of 60 takes 15 seconds.
 import Foundation
-import os
 
-let log = Logger(OSLog.disabled)
 
 @MainActor func check(_ files: [URL], _ part: Int, _ parts: Int) {
     let library = Library(files), keys = (0..<30).map { MusicKey(rawValue: $0) }

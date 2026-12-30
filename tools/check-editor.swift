@@ -1,27 +1,9 @@
 // Checks the note editor: each button on one note, a chord, both hands, a bar, all bars, the first and the last one; drawn, written to a file, read again, taken away again.
+//   tools/session/build.sh OUT tools/check-editor.swift -O
 //   check-editor FONTS FILE...     FONTS: Verovio/data; FILE: MusicXML, among them pages that were read from scans. "-files" before them: only read, written and read again.
 import Foundation
 import ImageIO
 
-/// In place of the app's log (Log.swift): what it is told is not shown.
-struct Log: Sendable {
-    struct Line: ExpressibleByStringInterpolation {
-        enum Privacy { case `public` }
-        struct StringInterpolation: StringInterpolationProtocol {
-            init(literalCapacity: Int, interpolationCount: Int) {}
-            mutating func appendLiteral(_ literal: String) {}
-            mutating func appendInterpolation(_ value: some Any, privacy: Privacy = .public) {}
-        }
-        init(stringLiteral value: String) {}
-        init(stringInterpolation: StringInterpolation) {}
-    }
-    func notice(_ line: Line) {}
-    func debug(_ line: Line) {}
-    func error(_ line: Line) {}
-    func detail(_ line: Line) {}
-    func keep(_ data: Data, _ name: String) -> String { name }
-}
-let log = Log()
 var failed = 0, done = 0
 setvbuf(stdout, nil, _IOLBF, 0)
 func check(_ right: Bool, _ what: @autoclosure () -> String) {

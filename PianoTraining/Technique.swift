@@ -848,6 +848,8 @@ struct Technique: Codable, Equatable {
     var isFree = false
     /// Another loudness each time: those that went worst.
     var changes = false
+    /// Whether another loudness than the signs ask for is a mistake, or only told.
+    var dynamics = Options.Judged.shown
     var fingers = Fingers.turns
     /// The automatic mode: only the chosen materials, forms and keys; before a new one; notes a minute at the start of the check-up and at the most; per cent by
     /// which that changes, and of the exercises that come with something else about them once they are firm.
@@ -912,8 +914,8 @@ struct Technique: Codable, Equatable {
         }
         func name(_ key: Int) -> String { String(drill.title(in: MusicKey(rawValue: key)).prefix { $0 != " " }) }
         /// Where it stands: from the tempo that is set up to the first mistake, or up to that tempo. Nothing when it is put away.
-        @MainActor func climb(_ own: Technique, _ push: Push) -> Climb? {
-            Speeds.shared.climb(id, keys.map(\.rawValue), start: own.pushes ? own.tempo : min(push.firstTempo, own.tempo), upTo: own.pushes ? 400 : own.tempo, push)
+        @MainActor func climb(_ own: Technique, reads: Bool = true, _ push: Push) -> Climb? {
+            Speeds.shared.climb(id, keys.map(\.rawValue), start: own.pushes ? own.tempo : min(push.firstTempo, own.tempo), upTo: own.pushes ? 400 : own.tempo, reads: reads, push)
         }
     }
 

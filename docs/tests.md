@@ -43,13 +43,18 @@ Tests use [Swift Testing](https://developer.apple.com/documentation/testing): on
 
 ## Page tests by taps
 
-`tools/test.sh OUTPUT_DIR TEST...` runs them in the iPad simulator, with `tools/fakepiano.swift` as the keyboard. TEST is a test of `UITests/*.swift`. The tests of Sight reading and Lead sheets need the [music files](music-files.md).
+`tools/test.sh OUTPUT_DIR TEST...` runs them in the iPad simulator, with `tools/fakepiano.swift` as the keyboard. `tools/piano.sh OUTPUT_DIR` builds that keyboard alone, in a minute, and in two seconds while no file of the app has changed. TEST is a test of `UITests/*.swift`. The tests of Sight reading and Lead sheets need the [music files](music-files.md).
 
 What iPadOS makes of a print can be saved from its dialogue (share sign, "Save to Files"); the step `printed NAME` takes the file out of the simulator, and `tools/compare-print.swift` compares it page by page with the original. A test never taps "Print" in that dialogue: the simulator reaches the printers of the network.
 
 ## Check programs
 
 `tools/check-*.swift` go through all the music, all keys and long times, or measure. They run on the Mac, without a simulator; the first lines of each file say how. What a single case shows goes into `RuleTests/`.
+
+    tools/session/build.sh check-harmony tools/check-harmony.swift -O
+    tools/session/build.sh types
+
+The first line builds one of them. It finds the app's files by itself, so no program keeps a list of them, and the app's part is compiled once: with `PART=FOLDER` it stays there for the next program. `types` looks in a little over a minute whether all of them can still be built.
 
 `tools/check-kept.swift` begins from what each earlier version kept on the iPad (docs/release.md, step 0), as the app does at its first start after an update, and once more from what this version made of it.
 

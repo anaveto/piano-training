@@ -1,8 +1,6 @@
 // The page while it is played: where the cursor stands, how wide a line of few bars is, when a bar is scored, and how long a note has to be held.
-//   chk.sh cursor …: the same sources as check-harmony, in a folder that holds Verovio's data
+//   tools/session/build.sh OUT tools/check-cursor.swift
 import Foundation
-import os
-let log = Logger(OSLog.disabled)
 var isRight = true
 func say(_ ok: Bool, _ what: String) {
     print(ok ? "ok " : "BAD", what)

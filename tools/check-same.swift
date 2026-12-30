@@ -1,11 +1,10 @@
 // Looks for exercises that the app makes itself and that are the same apart from the key: Technique, Progressions, Improvisation, Rhythm and the
 // questions of Ear and Theory, each in one key, moved to the same lowest note; and the book's exercises, which come once. For the files of extracts,
 // tunes and pieces see sight-reading/same.py.
+//   tools/session/build.sh OUT tools/check-same.swift -O
 //   check-same; beside it a folder `data`, see Engraver.swift.
 import Foundation
-import os
 
-let log = Logger(OSLog.disabled)
 var failed = 0
 let engraver = Engraver(fonts: URL(fileURLWithPath: "data"))!
 

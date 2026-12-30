@@ -6,12 +6,12 @@ Its eleven trainings go from the names of the keys to difficult bars of your own
 
 ![The home page: a large button "Automatic practice", below it the eleven trainings and Repertoire on six cards, Reading, Listening, Theory, Technique, Making music and Pieces, and at the bottom the weakest area and the practice time of each of the past seven days](docs/pictures/home.png)
 
-This page describes version 35.11 (December 2026). The results in the pictures are made up.
+This page describes version 35.12 (December 2026). The results in the pictures are made up.
 
 ## What you need
 
 - An iPad with iPadOS 18 or later.
-- A digital piano or keyboard with MIDI, connected by Bluetooth or by cable. The exercises are made for 88 keys. The app does not use the microphone, so an acoustic piano alone does not work.
+- A digital piano or keyboard with MIDI, connected by Bluetooth or by cable. The exercises are made for 88 keys. An acoustic piano alone does not work.
 - A Mac with Xcode 27. The app is not in the App Store: you [build it](#build) yourself. With a free Apple account you have to repeat this every 7 days; your progress stays.
 - For Sight reading, Lead sheets and Repertoire, files that are not here, because part of the music is under copyright. You can [make those for the first two](docs/music-files.md) yourself.
 
@@ -19,7 +19,7 @@ This page describes version 35.11 (December 2026). The results in the pictures a
 
 **Reading**
 
-- **Sight reading** (needs music files). Short extracts of real pieces and songs that you have not seen before, in every key, with the metronome or at your own pace. What is not easy yet comes again until it is perfect once. For beginners it starts with one hand and three notes.
+- **Sight reading** (needs music files). Short extracts of real pieces and songs that you have not seen before, in every key, with the metronome or at your own pace. What is not easy yet comes again until it is perfect once, for four tries at most. For beginners it starts with one hand and three notes.
 - **Lead sheets** (needs music files). You play a tune with chord symbols and add an accompaniment of your own, from single bass notes to walking bass.
 
 **Listening**
@@ -46,9 +46,9 @@ This page describes version 35.11 (December 2026). The results in the pictures a
 
 - **Learn a piece.** Your own music, from a MusicXML file, a photo ([one more step](#build)) or notes that you enter. You learn it step by step, and the bars that go wrong become exercises.
 
-| ![Sight reading: a line of music with green and yellow notes and small signs beside the yellow ones, the next lines below, and at the bottom the result, 93% right](docs/pictures/sight-reading.png) | ![Scales and exercises: a scale in G major with green and yellow notes and small arrows, the next scales below, and at the bottom the result, 77% right, with what was uneven](docs/pictures/technique.png) |
+| ![Sight reading: a line of music with green and yellow notes and small signs beside the yellow ones, the next lines below, and at the bottom the result, 93% right](docs/pictures/sight-reading.png) | ![Scales and exercises: a scale in D major with green and yellow notes and small arrows, the next scales below, and at the bottom the result, 82% right, with what was uneven](docs/pictures/technique.png) |
 | --- | --- |
-| **Sight reading.** The piano part of a song; the app plays the singer's melody. Green notes were right, yellow ones held too long by the pedal. | **Scales and exercises.** An arrow to the left means early, to the right late, *f* too loud. "The limit" is the first tempo with mistakes. |
+| **Sight reading.** The piano part of a song; the app plays the singer's melody. Green notes were right, yellow ones held too long by the pedal. | **Scales and exercises.** An arrow to the left means early, to the right late, *f* too loud. |
 
 [All trainings in detail](docs/trainings.md)
 
@@ -56,19 +56,20 @@ This page describes version 35.11 (December 2026). The results in the pictures a
 
 One tap on the home page, and the app leads you through the trainings.
 
-- The first time, a training begins with a short check-up of what you know already.
+- The first time, a training begins with a check-up of what you know.
 - Each training has a few minutes a day, on your weakest area in it. Then come the bars that you added, and sight reading, playing by ear and improvisation for as long as you like.
+- Each exercise begins with an ungraded practice round.
 - Scales and exercises, rhythms and your pieces have to be perfect before they get faster. Elsewhere the difficulty changes so that you get 80 to 90% right.
 
 | ![Notes and chords by ear: four chords on a staff, named I, V, vi, IV, and below them the word Correct](docs/pictures/question.png) | ![Statistics: a bar chart of the practice time of seven days in the colors of the trainings, and below it the total time, the days with practice and the days in a row](docs/pictures/statistics.png) |
 | --- | --- |
-| **Notes and chords by ear.** Each of the four chords appeared when played correctly. | **Statistics.** The practice time by day and training. |
+| **Notes and chords by ear.** The app played four chords; the staff shows what was played. | **Statistics.** The practice time by day and training. |
 
 [Automatic practice, check-ups and statistics in detail](docs/automatic-practice.md)
 
 ## Repertoire
 
-This page needs files that are not here and cannot be made with this repository. Without them you can still learn and print your own pieces.
+This page needs files that are not here and cannot be made here. Without them you can still learn and print your own pieces.
 
 - **Find.** 31,000 piano pieces with their level. The app suggests short ones for your weakest areas.
 - **Learn and print.** 1,600 of them have a score in the app.
@@ -77,7 +78,7 @@ This page needs files that are not here and cannot be made with this repository.
 
 | ![The page of a piece, Chopin's Prelude in E minor: its level to play and to read, what it trains, its status "Learning", buttons to work on it and to print it, and easier pieces of the same kind](docs/pictures/repertoire.png) | ![The print page: buttons for paper and size, a switch for fingerings, and the first page of the prelude as it will be printed](docs/pictures/print.png) |
 | --- | --- |
-| **A piece.** Level 5 is about grade 5 of the ABRSM exams. | **Print.** The same prelude by Chopin, on A4. |
+| **A piece.** Level 5 is about grade 5 of the ABRSM exams. | **Print.** The same prelude, on A4. |
 
 [Repertoire, levels and printing in detail](docs/repertoire.md)
 
@@ -85,7 +86,7 @@ This page needs files that are not here and cannot be made with this repository.
 
 - Green is right, yellow is not quite right, red is wrong or missing.
 - A small sign beside a yellow or red note says why: early, late, too short, too long, missed, or which key was played instead. A tap shows by how much.
-- What counts is the key, the moment and the length of the note, in Scales and exercises also evenness and loudness.
+- What counts is the key, the moment and the length of the note, in Scales and exercises also evenness. Loudness counts only if you want it to.
 - You can set how strict the app is.
 
 [All signs and limits](docs/how-it-judges.md)

@@ -1,12 +1,11 @@
 // Runs the automatic mode (Course.swift) with made-up answers and checks its rules; no app needed.
-//   swiftc -swift-version 5 -o check-course check-course.swift(as main.swift) ../PianoTraining/{Changes,Accompaniment,Areas,Bank,Books,ChordOrder,ChordTypes,Climbing,Course,Day,Engraver,Evenness,Examples,Expression,Finds,FirstSteps,Fit,Harmonising,Harmony,Kept,KeyOrder,Lead,Leaps,Learning,Library,Metre,Metronome,Music,NoteLog,OwnChords,Passage,Pieces,Placement,Practice,Push,Quiz,Repertoire,Rhythm,RhythmWriter,Scale,Shade,Sheet,SheetEdit,SheetNotation,SheetPlayed,SheetRepair,SheetSigns,Signs,SkillMap,Solo,Statistics,Stumbles,Swing,Technique,TechniqueForms,TechniqueNotation,Theory,TheoryOrder,Ticks,Voicing,WorkTime}.swift; check-course EMPTY_FOLDER
+//   tools/session/build.sh OUT tools/check-course.swift -O
+//   check-course EMPTY_FOLDER
 import Foundation
-import os
 
 /// What a round of the ladder comes to: in free tempo it was played to its end.
 func turn(_ climb: Climb, _ isClean: Bool) -> Climb.Turn { if case .free = climb.round { .free } else { isClean ? .clean : .mistake } }
 
-let log = Logger(OSLog.disabled)
 // Without check-ups (tools/check-skills.swift has them).
 UserDefaults.standard.register(defaults: ["checkUp": false])
 var bad = 0

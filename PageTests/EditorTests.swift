@@ -242,6 +242,31 @@ import Testing
         try await app.close()
     }
 
+    /// The arrows go from note to note, over the line of a bar too, and move the chosen one by a step. In a field they move its cursor; right after it they lead on.
+    @Test func theArrowsGoFromNoteToNote() async throws {
+        let app = try await open()
+        func names(_ bar: Int) -> [String] { (1...4).compactMap { number in app.all.compactMap(\.label).first { $0.hasSuffix(", bar \(bar), right hand, \(number)") }.map { String($0.prefix(1)) } } }
+        func press(_ keys: KeyboardKey...) async throws { for key in keys { try await app.hand.keyPress(key); try await app.drawn.settle() } }
+        #expect(names(7) == ["D", "E", "F", "E"])
+        try await app.tap(note: 7, 2)
+        try await press(.arrowRight, .arrowUp)
+        #expect(names(7) == ["D", "E", "G", "E"])
+        try await press(.arrowLeft, .arrowDown, .arrowLeft, .arrowDown)
+        #expect(names(7) == ["C", "D", "G", "E"])
+        try await press(.arrowLeft)
+        #expect(app.state == "Bar 6")
+        try await press(.arrowRight)
+        try await app.tap("Words of your own")
+        try await app.type("ab")
+        try await app.hand.keyPress(.arrowLeft)
+        try await app.type("c")
+        try await app.tap("Write")
+        try await app.wait(5, "the words") { app.here == ["“acb”"] }
+        try await press(.arrowRight, .arrowUp)
+        #expect(names(7) == ["C", "E", "G", "E"] && app.here.isEmpty)
+        try await app.close()
+    }
+
     // MARK: The keys of the piano
 
     /// A page that is written with the keys: what they press is one chord within 0.15 s, and the empty bar at the end goes when it is confirmed, though the next note was to stand there.

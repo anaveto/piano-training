@@ -65,6 +65,7 @@ struct TechniqueView: View {
                 } header: { Text("Beat") } footer: { if !settings.autoTechnique, !own.isFree { Text(Pushing.about) } }
                 Strictness(settings: $settings)
                 Evenly(strict: $settings.strict)
+                TechniqueDynamics()
                 TechniqueSheet()
             }
             .font(.title3)
@@ -141,6 +142,15 @@ struct TechniqueTempo: Rowed {
                         Toggle(.free, isOn: $settings.technique.isFree).padding(.vertical, 6)
                         Toggle(.pushes, isOn: $settings.technique.pushes).disabled(own.isFree)
         }
+    }
+}
+
+/// Whether the loudness counts.
+struct TechniqueDynamics: Rowed {
+    @Stored var settings
+
+    var rows: some Part {
+        Section { Choice("Dynamics", "What happens when you play louder or softer than the signs ask for.", [Options.Judged.shown, .counted], $settings.technique.dynamics, \.rawValue) } header: { Text("Expression") } footer: { Text(OptionsSection.about) }
     }
 }
 

@@ -1,7 +1,7 @@
 #!/bin/zsh
 # rules.sh OUT [SUITE[/TEST]...]: builds the rule tests (RuleTests/, docs/tests.md) and runs them on the Mac, all of them without names. The suites run in AT_ONCE (4) groups
 # beside each other, each with kept settings of its own. OUT/GROUP.log; it ends with each failure once and with how many passed.
-set -u
+set -u; unsetopt bgnice
 here="${0:A:h}"; mkdir -p "$1"; out="${1:A}"; shift; began=$(date +%s)
 export DEVELOPER_DIR=/Applications/Xcode-27.2.0.app/Contents/Developer
 common=(-project "$here/../PianoTraining.xcodeproj" -scheme Rules -destination platform=macOS -derivedDataPath "${DD:-$here/../build/dd-rules}")
@@ -23,5 +23,5 @@ cat $logs | sed -nE 's/.*[✔✘] Suite ([A-Za-z]+) .*after ([0-9.]+) seconds.*/
 { grep -vwFf <(awk '{print $1}' "$times.new") "$times"; cat "$times.new"; } > "$times.all"; mv "$times.all" "$times"
 grep -hE "✘ Test .*recorded an issue|Fatal error|error:" $logs | sed -E 's/^[^✘]*✘/✘/' | cut -c1-300 | awk '!was[$0]++' | head -60
 bad=0; for l in $logs; do grep -q "TEST EXECUTE SUCCEEDED" "$l" || bad=1; done
-print "$(cat $logs | grep -cE '✔ Test [^r]') passed, $(cat $logs | grep -E '✘ Test [^r].* failed after' | sort -u | wc -l | tr -d ' ') failed; built in $(( built - began )) s, run in $(( $(date +%s) - built )) s"
+print "$(cat $logs | grep '✔ Test ' | grep -vc '✔ Test run with') passed, $(cat $logs | grep -E '✘ Test .* failed after' | grep -v '✘ Test run with' | sort -u | wc -l | tr -d ' ') failed; built in $(( built - began )) s, run in $(( $(date +%s) - built )) s"
 exit $bad

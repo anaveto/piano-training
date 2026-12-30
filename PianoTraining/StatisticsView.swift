@@ -4,6 +4,7 @@ import SwiftUI
 /// The notes, chords or keys with the most errors, in the session or since the first day.
 struct ErrorsView: View {
     @Environment(Statistics.self) private var statistics
+    @Environment(\.told) private var told
     let subject: Subject
     let rows: Int
     /// Of the bars: the one that is set for wrong notes.
@@ -14,7 +15,7 @@ struct ErrorsView: View {
     @State private var all = false
 
     var body: some View {
-        let ranked = subject.ranked(all ? statistics.allTime(subject) : statistics.session(subject)).filter { $0.tally.errors > 0 }.prefix(rows)
+        let ranked = subject.ranked(all ? told?.all ?? statistics.allTime(subject) : told?.session ?? statistics.session(subject)).filter { $0.tally.errors > 0 }.prefix(rows)
         VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 16) {
                 Text("Most errors").font(.headline)
@@ -31,7 +32,7 @@ struct ErrorsView: View {
                 .buttonStyle(.borderless).padding(.vertical, -6)
                 .accessibilityLabel("Progress")
             }
-            if ranked.isEmpty { Text("No errors yet").font(.subheadline).foregroundStyle(.secondary) }
+            if ranked.isEmpty { Text(told != nil && told?.session != statistics.session(subject) ? "Shown in a pause: here they would tell the answer" : "No errors yet").font(.subheadline).foregroundStyle(.secondary) }
             ForEach(ranked, id: \.name) { TallyRow(name: $0.name, tally: $0.tally, color: color, hasLongNames: subject.hasLongNames(ranked.map(\.name)), most: ranked.map(\.tally.count).max()!) }
         }
         .frame(height: 36 + 28 * Double(rows), alignment: .top)
