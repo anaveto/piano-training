@@ -833,8 +833,7 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
         trainer.enter(); trainer.start(settings, waiting: false)
         return (name: "\(id) at \(tempo)", tempo, parts, player, trainer, swing: Double(settings.solo.swing) / 100)
     }
-    let end = Date.now + 13
-    while Date.now < end { RunLoop.main.run(mode: .default, before: min(end, .now + 0.005)) }
+    wait(13)
     for (name, tempo, parts, player, trainer, swing) in solos {
         let all = (player.clicks.map(\.at) + player.between).sorted(), beat = 60 / Double(tempo), isSwung = trainer.exercise!.isSwung
         // Each click as a part of its beat.
@@ -1179,7 +1178,7 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
         ("Rhythm, echoes", .rhythm, { ($0.autoRhythm, $0.rhythm.kind) = (false, .echo) }),
         ("Playing by ear, heard first", .byEar, { ($0.autoByEar, $0.byEar.chosen) = (false, ["melody:3"]) })]
     for own in all where CommandLine.arguments.count < 3 || own.name.hasPrefix(CommandLine.arguments[2]) {
-        /// `fails`: in so many rounds with the beat of each passage every fourth note is wrong. `stop`: after so many rounds with the beat.
+        /// `fails`: in so many rounds with the beat of each passage every third note is wrong. `stop`: after so many rounds with the beat.
         func play(_ fails: Int, rounds stop: Int, once: Bool = false, isLate: Bool = false, leaves: Bool = false, breaks: Bool = false) -> (way: [String], odd: [String], reader: SightReader) {
             fresh(false)
             var settings = Settings(); own.set(&settings); (settings.options.dynamics, settings.once) = (.no, once)
@@ -1193,8 +1192,8 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
                 sum += 1
                 if leaves || breaks && sum > 1, reader.passages[..<number].allSatisfy(\.isBefore) { return [] }
                 let hit = isShort(reader.passages[number], key, tick) ? Hit(key: hit.key, on: hit.on, off: (hit.on + hit.off) / 2) : hit
-                // Any key is right where a rhythm is tapped: there every fourth stroke is left out.
-                return (once ? fails > 0 : run(number) < fails) && sum % 4 == 0 ? own.subject == .rhythm ? [] : [Hit(key: hit.key + 1, on: hit.on, off: hit.off)] : [hit]
+                // Any key is right where a rhythm is tapped: there every third stroke is left out. A melody has three notes: one of them is wrong in each round.
+                return (once ? fails > 0 : run(number) < fails) && sum % 3 == 0 ? own.subject == .rhythm ? [] : [Hit(key: hit.key + 1, on: hit.on, off: hit.off)] : [hit]
             }
             if isLate { reader.isOver = { _ in true } }
             reader.start(settings, waiting: false)
@@ -1573,101 +1572,6 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
     }
 }
 
-/// A perfect run counts as perfect: one as it was played, every key right and in time, softer than the p that is printed (30 December 2026; another tune, with its times and strengths).
-/// It gets faster, and the page tells the loudness; where the dynamics count it fails, and the page shows where and says why.
-@MainActor func perfectRun() {
-    let played: [(late: Double, held: Double, strength: Int)] = [(-10, 592, 34), (4, 498, 36), (25, 518, 38), (37, 581, 40), (75, 427, 36), (31, 481, 25), (-9, 557, 41), (62, 533, 24), (58, 476, 20), (85, 684, 19), (39, 496, 38), (34, 597, 31)]
-    for (name, saved, isStrict) in [("as the app came until 35.11", #"{"levels":[22,32,44,56,68,82,96,110],"options":{"dynamics":"Counts"},"playing":{"options":{"dynamics":"Counts"}}}"#, false), ("dynamics that count", #"{"levels":[22,32,44,56,68,82,96,110],"technique":{"dynamics":"Shown"},"playing":{"options":{"dynamics":"Counts"}}}"#, true)] {
-        fresh(false); Pieces.shared = Pieces(home())
-        var music = sheet([(0, "C4:8 E4:8 r:8 A4:8 G4:8 E4:8 | D4:8 F4:8 r:8 B4:8 A4:8 D4:8 | F4:8 E4:8 r:2")], time: (3, 4)); music.tempo = 80
-        music.bars[0].signs = [Sheet.Sign(name: "p", staff: 0, tick: 0)]
-        var work = piece(music); work.excerpts = [Excerpt(id: work.id + "/1", bars: 0..<3)]; Pieces.shared.save(work)
-        let settings = try! Settings(saved: Data(saved.utf8)), (reader, _, _, hand) = session(.passages, settings, in: home())
-        reader.touch = 0.94
-        reader.start(settings, waiting: false)
-        hand.change = { number, tick, _, hit in
-            let notes = reader.passages[number].piece.notes.filter { $0.key > 0 }.map(\.start).sorted(), own = played[notes.firstIndex(of: tick)!]
-            return [Hit(key: hit.key, on: hit.on + own.late / 1000, off: hit.on + (own.late + own.held) / 1000, vel: own.strength)]
-        }
-        hand.go(Clock.now + 200) { reader.answered >= 2 }
-        let run = reader.passages[1], said = reader.report ?? "", tempo = reader.runs[0].climb.tempo, colours = run.piece.notes.indices.filter { run.piece.notes[$0].key > 0 }.map { run.shown($0) }
-        if isStrict {
-            expect("a run softer than p, \(name): \(said)", tempo == 40 && said.contains("not clean at 60: bar 1: p too soft") && colours.first == .off)
-        } else {
-            expect("a run softer than p, \(name): \(said)", tempo == 65 && said.contains("clean at 60, now 65") && !said.contains("not clean") && said.contains("p too soft"))
-            hand.go(Clock.now + 60) { reader.answered >= 3 }
-            expect("after it no round in free tempo: \(reader.passages.prefix(3).map { $0.isFree ? "f" : "\(beats($0))" })", !reader.passages[2].isFree && beats(reader.passages[2]) == 65)
-        }
-        reader.stop()
-    }
-}
-
-/// Colour and verdict are one: what fails a run is seen on the page, and one that is green all over is clean, whole and perfect. Each reason by itself, and players by chance.
-@MainActor func colours() {
-    func signs(_ sheet: Sheet, _ all: [(bar: Int, name: String, tick: Int)]) -> Sheet { var own = sheet; for one in all { own.bars[one.bar].signs = (own.bars[one.bar].signs ?? []) + [Sheet.Sign(name: one.name, staff: 0, tick: one.tick)] }; return own }
-    let line = sheet([(0, "C4:4 D4:4 E4:4 F4:4 | G4:4 F4:4 E4:4 D4:4 | C4:4 E4:4 G4:4 r:4")]), runs = sheet([(0, Array(repeating: "C4:16 D4:16 E4:16 F4:16 G4:16 F4:16 E4:16 D4:16 C4:16 D4:16 E4:16 F4:16 G4:16 F4:16 E4:16 D4:16", count: 2).joined(separator: " | "))])
-    let chords = sheet([(0, "C4+E4+G4:4 C4+F4+A4:4 B3+F4+G4:4 C4+E4+G4:4 | C4+E4+G4:4 C4+F4+A4:4 B3+F4+G4:4 C4+E4+G4:4"), (1, "C3:4 F3:4 G3:4 C3:4 | C3:4 F3:4 G3:4 C3:4")])
-    let music: [(name: String, sheet: Sheet)] = [("a line", signs(line, [(0, "p", 0), (1, "f", 0)])), ("a crescendo", signs(line, [(0, "p", 0), (0, "crescendo", 480), (1, "stop", 1440), (2, "f", 0)])), ("runs", runs), ("chords", signs(chords, [(0, "mf", 0)]))]
-    var counted = Settings(), told = Settings(), wrong: [String] = [], met: [String: Int] = [:], runsPlayed = 0, green = 0
-    (counted.options.dynamics, counted.options.melody, counted.options.pedal) = (.counted, .counted, .counted)
-    (told.options.dynamics, told.options.melody, told.options.pedal) = (.shown, .shown, .shown)
-    var dice = Dice()
-    func random(_ most: Double) -> Double { Double.random(in: -most...most, using: &dice) }
-    /// One run, and whether the page and the count say the same of it.
-    func judge(_ name: String, _ own: Passage) {
-        _ = own.express(touch: 0)
-        runsPlayed += 1
-        let shown = own.piece.notes.indices.compactMap(own.shown), isGreen = !shown.contains { $0 != .right } && own.shownExtras.isEmpty, score = own.score, isWhole = own.next == nil, why = own.flaws { own.bar(at: $0) }
-        if isGreen { green += 1 }
-        if isGreen, isWhole, !own.isClean || AtSight.percent(score.points / Double(max(1, score.count))) < 100 { wrong.append("\(name): green all over, and failed: \(own.account)") }
-        if !own.isClean, isWhole, why.isEmpty { wrong.append("\(name): failed without a reason: \(own.account)") }
-        if own.isClean != why.isEmpty { wrong.append("\(name): \(own.isClean ? "clean" : "failed"), and the page says \(why)") }
-        if !own.isClean { for one in own.reasons.flatMap(\.words) { met[one, default: 0] += 1 } }
-    }
-    func passage(_ sheet: Sheet, _ settings: Settings, isStrict: Bool, tempo: Int = 60) -> Passage {
-        let own = Passage(try! sheet.engraved(theEngraver, tolerant: true).piece, settings, tempo: tempo, extract: ("x", "", 1), strict: isStrict ? settings.strict : nil)
-        own.bars = sheet.begins; own.schedule(start: 100, tick: own.pace)
-        return own
-    }
-    for (name, sheet) in music { for (rule, settings) in [("counted", counted), ("told", told)] { for isStrict in [true, false] {
-        for round in 0..<60 {
-            let own = passage(sheet, settings, isStrict: isStrict, tempo: [40, 60, 90, 120][round % 4]), fault = round % 15, chosen = Int.random(in: 0..<8, using: &dice), spread = round < 30 ? 0.004 : 0.03, level = [30, 60, 90][round % 3]
-            var hits: [Hit] = []
-            for (index, hit) in exact(own).enumerated() {
-                var hit = hit
-                let late = random(spread), isChosen = index == chosen
-                (hit.on, hit.off, hit.vel) = (hit.on + late, hit.off + late, max(10, min(120, level + Int(random(4)))))
-                switch fault {
-                case 1 where isChosen: continue
-                case 2 where isChosen: hit.key += 1
-                case 3 where isChosen: hit.on += 0.15
-                case 4 where isChosen: hit.on -= 0.12
-                case 5 where isChosen: hit.off = hit.on + 0.1 * (hit.off - hit.on)
-                case 6 where isChosen: hit.off += 1.2
-                case 7 where isChosen: hit.vel = min(127, hit.vel + 45)
-                case 8 where isChosen: hit.vel = max(5, hit.vel - 45)
-                case 9 where isChosen: hits.append(Hit(key: hit.key + 1, on: hit.on + 0.2, off: hit.on + 0.3))
-                case 10: hit.on += index % 4 == 1 ? 0.04 : 0
-                case 11: hit.on += hit.key < 60 ? 0.05 : 0
-                case 12: hit.off += index == exact(own).count - 1 ? 1.5 : 0
-                default: break
-                }
-                hits.append(hit)
-            }
-            // The pedal: with each beat, never lifted, or not at all.
-            let beat = 480 * own.tick
-            var pedal: [(at: Double, down: Bool)] = fault == 13 ? [(at: 100.1, down: true)] : []
-            if fault == 14 { for count in 0..<8 { let at = 100 + Double(count) * beat; pedal += [(at: at + 0.02, down: false), (at: at + 0.15, down: true)] } }
-            play(own, hits, pedal: pedal)
-            judge("\(name), \(rule)\(isStrict ? ", strict" : ""), round \(round)", own)
-        }
-    } } }
-    wrong.prefix(8).forEach { print("     ", $0.prefix(700)) }
-    expect("\(runsPlayed) runs, \(green) green all over: in \(wrong.count) the page and the count differ", wrong.isEmpty && green > 100)
-    let asked = ["missed", "late", "early", "short", "long", "extra", "loud", "soft", "held into rest"]
-    expect("each reason failed one: \(met.sorted { $0.key < $1.key }.map { "\($0.key) \($0.value)" }.joined(separator: ", "))", asked.allSatisfy { met[$0] ?? 0 > 0 } && met.keys.contains { $0.hasPrefix("played ") } && met.keys.contains { $0.hasPrefix("pedal") })
-}
-
 /// The time of a block, as that of the day: with the count-offs, without the pauses from their first second on, and not with nobody at the piano.
 @MainActor func clocks() {
     for (name, subject, isCheckUp, tempo) in [("rhythm, check-up", Subject.rhythm, true, 60), ("harmony", .harmony, false, 60), ("reading", .keys, false, 60), ("reading, the slowest", .keys, false, 10), ("reading, the fastest", .keys, false, 300)] {
@@ -1765,8 +1669,9 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
 }
 
 @MainActor func wait(_ seconds: Double, until isDone: () -> Bool = { false }) {
-    let end = Date.now + seconds
-    while Date.now < end, !isDone() { RunLoop.main.run(mode: .default, before: min(end, .now + 0.005)) }
+    let end = Date.now + seconds, ahead = Clock.now - ProcessInfo.processInfo.systemUptime
+    // The time stands still but for what a check moves it: here it goes on by itself.
+    while Date.now < end, !isDone() { RunLoop.main.run(mode: .default, before: min(end, .now + 0.001)); Clock.now = ProcessInfo.processInfo.systemUptime + ahead }
 }
 
 /// Playing by ear, Theory, Ear and Chord notation after a wrong answer: the right one counts as it is played, at once, with keys still down and while the question sounds again; and a pause keeps the question.
@@ -2384,7 +2289,7 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
 MainActor.assumeIsolated {
     settle()
     let all: [(name: String, run: () -> Void)] = [("slips", slips), ("told", told), ("strays", strays), ("struckAgain", struckAgain), ("ornaments", ornaments), ("elsewhere", elsewhere), ("pedalled", pedalled), ("cursors", cursors), ("saved", saved), ("thirds", thirds), ("pickups", pickups), ("lastNote", lastNote), ("movements", movements), ("borders", borders), ("swings", swings), ("countOffs", countOffs), ("waits", waits), ("compound", compound), ("ticksBetween", ticksBetween), ("metronomeRule", metronomeRule), ("legato", legato), ("evenness", evenness),
-                                                  ("library", library), ("pauses", pauses), ("upcoming", upcoming), ("firstTimes", firstTimes), ("ladder", ladder), ("perfectRun", perfectRun), ("colours", colours), ("whatever", whatever), ("perfect", perfect), ("skips", skips), ("clocks", clocks), ("questions", questions), ("solos", solos), ("turns", turns), ("logged", logged)]
+                                                  ("library", library), ("pauses", pauses), ("upcoming", upcoming), ("firstTimes", firstTimes), ("ladder", ladder), ("whatever", whatever), ("perfect", perfect), ("skips", skips), ("clocks", clocks), ("questions", questions), ("solos", solos), ("turns", turns), ("logged", logged)]
     // One of them alone, and of the pauses one training: "pauses rhythm".
     for own in all where CommandLine.arguments.count < 2 || own.name == CommandLine.arguments[1] { own.run() }
     // Of all of them: the next row is at the top of the page from the first beat of its count-off on.

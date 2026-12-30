@@ -824,10 +824,11 @@ final class Passage {
         let told = all.map { own in [bar(own.tick), own.info.first?.components(separatedBy: ", ").prefix(2).joined(separator: ", ")].compactMap { $0 }.joined(separator: ": ") }
         return told + (next == nil ? [] : ["not played to its end"]) + (told.isEmpty ? evenly?.problems ?? [] : [])
     }
-    /// The same as the page has room for.
+    /// The same as the page has room for: the first two, or where many were uneven the first one and what they have in common.
     func flaw(isPerfect: Bool = false, _ bar: (Double) -> String?) -> String? {
-        let all = flaws(isPerfect: isPerfect, bar)
-        return all.isEmpty ? nil : all.prefix(2).joined(separator: "; ") + (all.count > 2 ? "; \(all.count - 2) more" : "")
+        let all = flaws(isPerfect: isPerfect, bar), whole = evenly?.problems ?? []
+        guard all.count > 2 else { return all.isEmpty ? nil : all.joined(separator: "; ") }
+        return whole.isEmpty ? "\(all[0]); \(all[1]); \(all.count - 2) more" : "\(all[0]); in all \(whole.prefix(2).joined(separator: ", "))"
     }
     /// "bar 2 of 4": the page of an exercise has no numbers.
     func bar(at tick: Double) -> String? {

@@ -1,0 +1,108 @@
+import Foundation
+import Testing
+
+/// Progressions: which chords stand above the music and in which form, in which keys they come, and what is said of them. Chords that were played once, and a left hand taken from a piece.
+@MainActor struct HarmonyTests {
+    init() { begin() }
+
+    /// What stands above the staves of an exercise.
+    private func symbols(_ own: Sitting, _ number: Int = 0) -> [String] { own.reader.passages[number].tapping?.symbols.map(\.name) ?? [] }
+
+    /// From the easiest on: one chord, of it the lowest note alone.
+    @Test func oneChordFirst() throws {
+        let own = try Sitting(.harmony, "{}")
+        #expect(own.names == ["One chord: I"])
+        #expect(own.reader.guide?.task.hasPrefix("Left hand: only the note that the symbol names, D for Dm7.") == true)
+        #expect(Set(symbols(own)) == ["C"])
+        #expect(Set(own.reader.passages[0].piece.notes.filter { $0.key > 0 }.map { $0.key % 12 }) == [0])
+        #expect(try own.report("% right").hasPrefix("One chord in C: 100% right"))
+    }
+
+    /// By chord symbols, whose notes come up afterwards.
+    @Test func chordSymbols() throws {
+        let own = try Sitting(.harmony, #"{"autoHarmony":false,"harmony":{"progressions":["ii7-V7-Imaj7*2"],"voicings":["rootless"]}}"#), first = own.reader.passages[1]
+        #expect(own.names == ["ii7 V7 Imaj7"])
+        #expect(Array(symbols(own).prefix(3)) == ["Dm7", "G7", "Cmaj7"])
+        #expect(first.secret == Set(first.piece.notes.indices))
+        // The first chord shows where to begin.
+        #expect(first.piece.notes.indices.filter { first.piece.notes[$0].key > 0 }.allSatisfy { first.isSeen($0) == (first.piece.notes[$0].start == 0) })
+        #expect(try own.report("% right").hasPrefix("ii7 V7 Imaj7 in C: 100% right"))
+        #expect(first.piece.notes.indices.allSatisfy(first.isSeen))
+        try own.until { $0.reader.passages.last?.piece.key.name == "F" }
+        #expect(Array(symbols(own, own.reader.passages.count - 1).prefix(3)) == ["Gm7", "C7", "Fmaj7"])
+    }
+
+    /// By numerals, in a pattern: each chord on the first beat, and half a beat before the third.
+    @Test func numeralsInAPattern() throws {
+        let own = try Sitting(.harmony, #"{"autoHarmony":false,"harmony":{"progressions":["ii7-V7-Imaj7*2"],"voicings":["rootless"],"shown":"Numerals","pattern":"Charleston"}}"#)
+        #expect(Array(symbols(own).prefix(3)) == ["ii7", "V7", "Imaj7"])
+        #expect(Set(own.reader.passages[0].piece.notes.filter { $0.key > 0 && $0.start < 1920 }.map(\.start)) == [0, 720])
+        #expect(try own.report("% right").hasPrefix("ii7 V7 Imaj7 in C: 100% right"))
+    }
+
+    /// A progression in minor comes in the minor keys.
+    @Test func minor() throws {
+        let own = try Sitting(.harmony, #"{"autoHarmony":false,"harmony":{"progressions":["iiø7-V7♭9-i7*2"]}}"#)
+        #expect(own.names == ["iiø7 V7♭9 i7"])
+        #expect(Array(symbols(own).prefix(3)) == ["Dm7♭5", "G7♭9", "Cm7"])
+        let report = try own.report("% right")
+        #expect(report.hasPrefix("iiø7 V7♭9 i7 in Cm: 100% right"))
+    }
+
+    // MARK: One's own
+
+    /// Chords that were played: each has its name, the last ones are taken back and played again, and then they come in one key after the other.
+    @Test func ownChordsInEveryKey() throws {
+        var own = OwnChords()
+        func play(_ chords: [[Int]]) {
+            for keys in chords {
+                for key in keys { own.key(key, true, Clock.now) }
+                for key in keys { own.key(key, false, Clock.now + 0.2) }
+                Clock.now += 0.7
+            }
+        }
+        #expect(own.chords.count < 2)
+        play([[48, 64, 67, 70], [41, 63, 69, 72], [46, 62, 65, 69]])
+        #expect(own.names == ["C7", "F7", "B♭maj7"])
+        own.removeLast(); own.removeLast()
+        #expect(own.names == ["C7"])
+        play([[41, 63, 69, 72], [46, 62, 65, 69]])
+        #expect(own.names == ["C7", "F7", "B♭maj7"])
+        let work = own.work(every: true)
+        Pieces.shared.save(work)
+        #expect(work.excerpts.map(\.name) == ["as played", "1st position on", "2nd position on"])
+        #expect(Pieces.shared.items.count >= 3 * 15)
+        let session = try Sitting(.passages, "{}")
+        #expect(session.names.first?.contains("C7 F7 B♭maj7") == true, "\(session.names)")
+        #expect(try session.report("% right").contains("100% right"))
+        try session.until { Set($0.reader.passages.map(\.piece.key)).count > 1 }
+        #expect(session.reader.accuracy == 1)
+    }
+
+    /// The left hand of a bar that was written goes under the chords of a progression.
+    @Test func leftHandOfABar() throws {
+        let bar = sheet([(1, "C3:8 G3:8 E3:8 G3:8 C3:8 G3:8 E3:8 G3:8")], title: "Mine")
+        let own = try #require(Accompaniment(bar, bar: 0, id: "mine/0"))
+        var settings = try Settings(saved: Data(#"{"autoHarmony":false,"harmony":{"progressions":["I-V-vi-IV"],"voicings":["close"]}}"#.utf8))
+        settings.harmony.own.append(own)
+        settings.harmony.chosenOwn = own.id
+        let session = Sitting(.harmony, with: settings), first = session.reader.passages[0]
+        #expect(first.caption?.contains("left hand as in Mine, bar 1") == true, "\(first.caption ?? "")")
+        // The root, the fifth, the third, the fifth under the first chord.
+        let left = first.piece.notes.filter { $0.staff == 1 && $0.key > 0 && $0.start < 1920 }.sorted { $0.start < $1.start }
+        #expect(left.map { $0.key - left[0].key } == [0, 7, 4, 7, 0, 7, 4, 7] && left[0].key % 12 == 0)
+        #expect(try session.report("% right").contains("100% right"))
+    }
+
+    /// "I can't play this" to everything ends the check-up, in progressions and in lead sheets.
+    @Test(arguments: [Subject.harmony, .leads]) func checkUpWithoutAnAnswer(_ subject: Subject) throws {
+        guard Subject.there.contains(subject) else { return }
+        UserDefaults.standard.register(defaults: ["checkUp": true])
+        let own = try Sitting(subject, #"{"heard":{}}"#)
+        #expect(own.reader.isCheckUp)
+        var taps = 0
+        while own.reader.isCheckUp, own.reader.phase != .stopped, taps < 25 { own.reader.pass(); taps += 1; own.hand.go(Clock.now + 1) }
+        #expect((1..<25).contains(taps))
+        #expect(!own.reader.isCheckUp)
+    }
+}

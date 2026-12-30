@@ -43,12 +43,12 @@ final class SightReader {
     private(set) var strays = 0
     /// The beats left of the countdown, and from how many it counts.
     private(set) var count: Int?
-    @ObservationIgnored private var counted = 0
+    @ObservationIgnored private(set) var counted = 0
     /// The share of what was judged since the start that was right: green 1, yellow a half, red 0.
     private(set) var accuracy: Double?
     @ObservationIgnored private(set) var width = 1.0
-    @ObservationIgnored private var passages: [Passage] = []
-    @ObservationIgnored private var playing = 0
+    @ObservationIgnored private(set) var passages: [Passage] = []
+    @ObservationIgnored private(set) var playing = 0
     /// What each key that is down is held for; nothing for a wrong key.
     @ObservationIgnored private var held: [Int: (passage: Passage, due: Int?)] = [:]
     @ObservationIgnored private var banks: [Int: Bank] = [:]
@@ -100,7 +100,7 @@ final class SightReader {
     @ObservationIgnored private var through: Set<Int> = []
     @ObservationIgnored private var freed: [Int: Double?] = [:]
     /// No beat, and each passage goes on until the player is done with it. In Sight reading the bars that went wrong come once more, and what goes wrong again becomes an exercise.
-    @ObservationIgnored private var isFree = false
+    @ObservationIgnored private(set) var isFree = false
     /// These come after what stands on the page already; `seconds`: the exercises that they became.
     @ObservationIgnored private var again: [(passage: Passage, bars: Range<Int>)] = []
     @ObservationIgnored private var seconds: Set<ObjectIdentifier> = []
@@ -152,7 +152,7 @@ final class SightReader {
     @ObservationIgnored private var wanted: Common?
     private struct Common { let metre: String, pace: Double, isBook: Bool, swing: Int }
     /// How many passages the course has got its answer of, and the exercises that this session has shown.
-    @ObservationIgnored private var answered = 0
+    @ObservationIgnored private(set) var answered = 0
     @ObservationIgnored private var shown: Set<String> = []
     /// After the end of an exercise its last notes may still be held or late.
     private static let settling = 1.0
@@ -179,7 +179,7 @@ final class SightReader {
     @ObservationIgnored private var before: [Int: Decks] = [:]
     @ObservationIgnored private var task: Task<Void, Never>?
     /// Where the music began or goes on in the passage `playing`, in ticks; the countdown comes before it.
-    @ObservationIgnored private var from = 0
+    @ObservationIgnored private(set) var from = 0
     /// The right pedal is down. What the app plays again of an exercise that is over, and in which way.
     @ObservationIgnored private var isPedalDown = false
     private(set) var hearing: (passage: Passage, asWritten: Bool)?
@@ -222,7 +222,7 @@ final class SightReader {
         (self.player, self.statistics, self.course) = (player, statistics, course)
     }
 
-    static var now: Double { AVAudioTime.seconds(forHostTime: mach_absolute_time()) }
+    static var now: Double { Clock.now }
 
     /// Begins a session with the first exercises ahead.
     func start(_ settings: Settings, waiting: Bool, part: Part? = nil) {
@@ -2448,7 +2448,7 @@ final class SightReader {
         }
     }
 
-    private func advance(to time: Double) {
+    func advance(to time: Double) {
         if isFree {
             guard passages[playing].isDone else {
                 let row = self.row(at: passages[playing].place)

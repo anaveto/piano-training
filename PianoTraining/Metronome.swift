@@ -51,7 +51,7 @@ enum MetronomeSound: String, CaseIterable, Sendable {
     }
 
     /// The files this sound plays in a bundle: the private pair where a copy has both of them (README.md, "Credits and licenses").
-    func files(in bundle: Bundle = .main) -> (beat: String, subdivision: String) {
+    func files(in bundle: Foundation.Bundle = Bundle.main) -> (beat: String, subdivision: String) {
         files(privateClicks: [Self.privateClicks.beat, Self.privateClicks.subdivision].allSatisfy { bundle.url(forResource: $0, withExtension: "wav") != nil })
     }
 
