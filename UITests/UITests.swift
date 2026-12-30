@@ -6323,31 +6323,69 @@ final class UITests: XCTestCase {
             stands(at: text, line: line)
             print("VOLUME \(text)")
         }
-        let soundRow = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Metronome sound'")).firstMatch
-        func chooseSound(_ name: String, line: UInt = #line) {
-            scroll(to: soundRow)
-            soundRow.tap()
+        func menuButton(_ name: String) -> XCUIElement { app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", name)).firstMatch }
+        func seek(_ element: XCUIElement, line: UInt = #line) {
+            for _ in 0..<10 where !(element.exists && element.isHittable) { app.swipeUp(velocity: 500) }
+            for _ in 0..<10 where !(element.exists && element.isHittable) { app.swipeDown(velocity: 500) }
+            XCTAssertTrue(element.exists, "not reached: \(element)", line: line)
+        }
+        func choose(_ row: String, _ name: String, line: UInt = #line) {
+            let button = menuButton(row)
+            seek(button, line: line)
+            button.tap()
             let choice = app.buttons[name].firstMatch
-            XCTAssertTrue(choice.waitForExistence(timeout: 5), "\(name) is not in the sound menu", line: line)
+            XCTAssertTrue(choice.waitForExistence(timeout: 5), "\(name) is not in the \(row) menu", line: line)
             choice.tap()
-            XCTAssertTrue(any(name).waitForExistence(timeout: 5), "\(name) is not shown after choosing it", line: line)
+            XCTAssertTrue(any(name).waitForExistence(timeout: 5), "\(name) is not shown after choosing it in \(row)", line: line)
         }
         sound {
             scroll(to: volume)
             volume.buttons.element(boundBy: 1).tap()
             stands(at: "100%")
-            XCTAssertTrue(any("Korg KDM-3").waitForExistence(timeout: 5))
+            XCTAssertTrue(any("Low Wood Block").waitForExistence(timeout: 5), "the default keyboard beat is the Woodblock mapping")
+            XCTAssertTrue(any("Hi Wood Block").waitForExistence(timeout: 5), "the default keyboard subdivision is the Woodblock mapping")
+            XCTAssertTrue(any("Korg KDM-3").waitForExistence(timeout: 5), "the default iPad sound is Korg KDM-3")
             change(8, 0, to: "60%")
-            chooseSound("Piano Marvel")
+            choose("iPad beat sound", "Piano Marvel")
+            choose("iPad subdivision sound", "Beep")
             let source = app.switches["Metronome from the piano"].firstMatch
-            scroll(to: source)
+            seek(source)
             XCTAssertEqual(source.value as? String, "1", "a chosen sound plays through the piano while its clicks are on")
             shot("home page")
+        }
+        // The listen button plays the beat and subdivision sounds at 60 beats a minute; next/previous move through the list while it plays.
+        sound {
+            let listen = app.buttons["Listen to the metronome"].firstMatch
+            seek(listen)
+            listen.tap()
+            XCTAssertTrue(app.buttons["Stop listening"].waitForExistence(timeout: 5), "the listen button starts the metronome")
+            sleep(3)
+            let nextBeat = app.buttons["Next keyboard beat sound"].firstMatch
+            seek(nextBeat)
+            nextBeat.tap()
+            XCTAssertTrue(any("Mute Cuica").waitForExistence(timeout: 5), "the next keyboard beat sound is shown")
+            sleep(3)
+            let nextSubdivision = app.buttons["Next keyboard subdivision sound"].firstMatch
+            seek(nextSubdivision)
+            nextSubdivision.tap()
+            XCTAssertTrue(any("Low Wood Block").waitForExistence(timeout: 3), "the next keyboard subdivision sound is shown")
+            sleep(3)
+            let previousBeat = app.buttons["Previous keyboard beat sound"].firstMatch
+            seek(previousBeat)
+            previousBeat.tap()
+            XCTAssertTrue(any("Low Wood Block").waitForExistence(timeout: 3), "the previous keyboard beat sound is shown")
+            let stop = app.buttons["Stop listening"].firstMatch
+            seek(stop)
+            XCTAssertTrue(stop.exists, "stepping keeps the listen metronome playing")
+            stop.tap()
+            XCTAssertTrue(app.buttons["Listen to the metronome"].waitForExistence(timeout: 5), "a second tap stops the listen metronome")
+            shot("metronome sounds")
         }
         app.buttons["Rhythm"].tap()
         scroll(to: volume)
         stands(at: "60%")
         XCTAssertTrue(any("Piano Marvel").waitForExistence(timeout: 5))
+        XCTAssertTrue(any("Beep").waitForExistence(timeout: 5))
         change(1, 1, to: "65%")
         shot("training")
         step("pedal")
@@ -6359,12 +6397,16 @@ final class UITests: XCTestCase {
         change(12, 0, to: "5%")
         volume.buttons.element(boundBy: 0).tap()
         stands(at: "5%")
-        chooseSound("Woodblock")
+        // While it ticks the next beat uses the sound chosen by the arrows.
+        let popoverNext = app.buttons["Next keyboard beat sound"].firstMatch
+        seek(popoverNext)
+        popoverNext.tap()
+        XCTAssertTrue(any("Mute Cuica").waitForExistence(timeout: 3), "the next keyboard beat sound in the popover")
         sleep(6)
         change(11, 1, to: "60%")
         sleep(6)
         let source = app.switches["Metronome from the piano"].firstMatch
-        XCTAssertTrue(source.waitForExistence(timeout: 5))
+        seek(source)
         XCTAssertEqual(source.value as? String, "1", "a chosen sound keeps the piano's clicks on")
         source.switches.firstMatch.tap()
         print("SOURCE the iPad")
@@ -6383,7 +6425,10 @@ final class UITests: XCTestCase {
         sound {
             scroll(to: volume)
             stands(at: "60%")
-            XCTAssertTrue(any("Woodblock").waitForExistence(timeout: 5))
+            XCTAssertTrue(any("Piano Marvel").waitForExistence(timeout: 5))
+            XCTAssertTrue(any("Beep").waitForExistence(timeout: 5))
+            XCTAssertTrue(any("Mute Cuica").waitForExistence(timeout: 5), "the keyboard beat chosen while ticking stays")
+            XCTAssertTrue(any("Low Wood Block").waitForExistence(timeout: 5), "the keyboard subdivision chosen earlier stays")
             let saved = app.switches["Metronome from the piano"].firstMatch
             scroll(to: saved)
             XCTAssertEqual(saved.value as? String, "1", "the piano's clicks stay on after relaunch")
