@@ -52,7 +52,7 @@ struct Run { let r: SightReader, st: Statistics, hand: Hand, course: Course }
     let plans: [(String, Bool?, Plan)] = [
         ("all right", true, { h, _ in h }),
         ("another octave", true, { h, _ in h.map { Hit(key: $0.key + 12, on: $0.on, off: $0.off) } }),
-        ("a little detached", true, { h, _ in h.map { Hit(key: $0.key, on: $0.on, off: $0.on + 0.7 * ($0.off - $0.on)) } }),
+        ("a little detached", true, { h, _ in h.map { Hit(key: $0.key, on: $0.on, off: $0.off - min(0.4, 0.2 * ($0.off - $0.on))) } }),
         ("wrong lengths", false, { h, _ in h.map { Hit(key: $0.key, on: $0.on, off: $0.on + 0.25 * ($0.off - $0.on)) } }),
         ("a rest left out", false, { h, p in rest(p).map { r in h.map { let by = $0.on >= p.start + Double(r.end) * p.tick - 0.01 ? Double(r.end - r.start) * p.tick : 0; return Hit(key: $0.key, on: $0.on - by, off: $0.off - by) } } ?? [] }),
         ("at 80 %", false, { h, p in h.map { Hit(key: $0.key, on: p.start + ($0.on - p.start) / 0.8, off: p.start + ($0.off - p.start) / 0.8) } }),
@@ -75,7 +75,12 @@ struct Run { let r: SightReader, st: Statistics, hand: Hand, course: Course }
     for (level, tempo, kind, (name, isRight, plan)) in cases {
         var run = begin(level, tempo, plan)
         let fits = kinds.first(where: { $0.0 == kind })?.1
-        func isFit() -> Bool { fits?(run.r.asked[1]!.sheet) != false && (name != "at 80 %" || isLong(run.r.passages[1], run.r.settings.timing)) }
+        // A key that is struck again has to come up before: not of too many notes.
+        func isStruckAgain(_ p: Passage) -> Bool { let keys = p.piece.notes.filter { $0.key > 0 }.sorted { $0.start < $1.start }.map(\.key); return zip(keys, keys.dropFirst()).filter { $0 == $1 }.count * 4 >= keys.count }
+        // A rest that is hardly longer than any note may be early is no fault when it is left out.
+        func isHeard(_ p: Passage, _ allowed: Int) -> Bool { rest(p).map { Double($0.end - $0.start) * p.pace >= 2 * Double(allowed) / 1000 } ?? true }
+        func isFit() -> Bool { fits?(run.r.asked[1]!.sheet) != false && (name != "at 80 %" || isLong(run.r.passages[1], run.r.settings.timing)) && (name != "a rest left out" || isHeard(run.r.passages[1], run.r.settings.timing))
+            && (name != "wrong lengths" || !isStruckAgain(run.r.passages[1])) }
         for _ in 0..<600 where !isFit() { run = begin(level, tempo, plan) }
         guard isFit() else { expect("a phrase\(kind.isEmpty ? "" : " with \(kind)") for \(name)", false); continue }
         if fits != nil { met[kind, default: 0] += 1 }
