@@ -16,6 +16,9 @@ final class UITests: XCTestCase {
         XCTAssertTrue(training.waitForExistence(timeout: 20))
     }
 
+    /// The next test finds the iPad upright, also after one that failed while it was turned: page cases do not turn it.
+    override func tearDown() { XCUIDevice.shared.orientation = .portrait }
+
     /// It has begun. The count itself is over while a search through a full page still runs, and that search holds up the app.
     var begun: Bool { app.buttons["Pause"].waitForExistence(timeout: 60) }
     /// Which pedal starts and pauses: before the start and in every pause.
