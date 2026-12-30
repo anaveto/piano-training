@@ -74,7 +74,7 @@ final class EarTrainer: Asking {
         self.settings = settings
         halt()
         if part == .rows {
-            if isSame, rows.phase == .paused { return rows.resume() }
+            if isSame, [.ready, .paused].contains(rows.phase) { return rows.resume() }
             // With other settings another question comes.
             part = drew
             rows.stop()

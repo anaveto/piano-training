@@ -149,7 +149,8 @@ MainActor.assumeIsolated {
     // A piece scrolls more slowly here, as a setting that was changed.
     let seconds = kind == "piece" ? 0.4 : 0.2, isSlow = kind == "slow", subject = Subject(rawValue: kind) ?? .keys, isPiece = kind == "piece" || kind == "free"
     var own = try! JSONSerialization.jsonObject(with: JSONEncoder().encode(Settings())) as! [String: Any]
-    own.merge(["waitForPedal": false, "autoKeys": false, "tempo": isSlow ? 60 : 300, "gap": kind == "joined" ? 0 : 8, "gapSame": kind == "joined" ? 0 : 4, "scroll": seconds]) { $1 }
+    // Each passage once: one that stays until it is perfect turns only when the round before it was judged, and nobody plays here.
+    own.merge(["waitForPedal": false, "autoKeys": false, "once": true, "tempo": isSlow ? 60 : 300, "gap": kind == "joined" ? 0 : 8, "gapSame": kind == "joined" ? 0 : 4, "scroll": seconds]) { $1 }
     let settings = try! JSONDecoder().decode(Settings.self, from: JSONSerialization.data(withJSONObject: own))
     var part: SightReader.Part?
     if isPiece {
