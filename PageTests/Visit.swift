@@ -128,7 +128,7 @@ import Testing
         let own = drawn.views(UIButton.self).map { $0.convert($0.bounds, to: drawn.window) }.first { it.frame.contains(CGPoint(x: $0.midX, y: $0.midY)) }
         guard let own else { return _ = Issue.record("\(row) has no menu; \(it.frame)", sourceLocation: place) }
         try await hand.fingerTap(at: CGPoint(x: own.midX, y: own.midY))
-        try await tap(name, .button, place)
+        try await tap(name, [], place)
     }
 
     /// Draws the finger from one point of the page to another in so many seconds; before that it rests, as on a handle.

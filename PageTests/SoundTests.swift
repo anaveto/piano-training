@@ -51,7 +51,7 @@ import Testing
     @Test func chosenFromTheMenus() async throws {
         let app = try await page()
         #expect((player.keyboardBeatSound.name, player.keyboardSubdivisionSound.name, player.ipadBeatSound.name, player.ipadSubdivisionSound.name) == ("Low Wood Block", "Hi Wood Block", "Korg KDM-3", "Korg KDM-3"))
-        for (row, first, name) in [("Keyboard beat sound", "Low Wood Block", "Slap"), ("Keyboard subdivision sound", "Hi Wood Block", "Sticks"), ("iPad beat sound", "Korg KDM-3", "Piano Marvel"), ("iPad subdivision sound", "Korg KDM-3", "Beep"),
+        for (row, first, name) in [("Keyboard beat sound", "Low Wood Block", "Claves"), ("Keyboard subdivision sound", "Hi Wood Block", "Maracas"), ("iPad beat sound", "Korg KDM-3", "Piano Marvel"), ("iPad subdivision sound", "Korg KDM-3", "Beep"),
                                    ("Listen time signature", "4/4", "3/4")] {
             func shown() -> String { app.all.filter { $0.label!.hasPrefix(row) }.map { "\($0.label!) \($0.value ?? "")" }.joined(separator: " ") }
             try await app.scroll(to: row, .button, begins: true)
@@ -59,7 +59,7 @@ import Testing
             try await app.choose(name, from: row)
             try await app.wait(5, "\(name) is not shown") { shown().contains(name) }
         }
-        #expect((player.keyboardBeatSound.name, player.keyboardSubdivisionSound.name, player.ipadBeatSound.name, player.ipadSubdivisionSound.name, player.listenMetre.name) == ("Slap", "Sticks", "Piano Marvel", "Beep", "3/4"))
+        #expect((player.keyboardBeatSound.name, player.keyboardSubdivisionSound.name, player.ipadBeatSound.name, player.ipadSubdivisionSound.name, player.listenMetre.name) == ("Claves", "Maracas", "Piano Marvel", "Beep", "3/4"))
         isKept()
         try await app.close()
     }
