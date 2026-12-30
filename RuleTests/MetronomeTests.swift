@@ -11,7 +11,7 @@ import Testing
         for (metre, line, time) in [("4/4", "C4:4 D4:4 E4:4 F4:4 | C4:4 D4:4 E4:4 F4:4", (4, 4)), ("6/8", "C4:4. D4:4. | C4:4. D4:4.", (6, 8))] {
             let work = Work(id: Pieces.newID(), sheet: sheet([(0, line)], time: time), source: .hand)
             Pieces.shared.save(work)
-            let own = Playing(.passages, with: settings, .init(id: work.id, bars: 0..<2, tempo: tempo)), first = own.reader.passages[0]
+            let own = Sitting(.passages, with: settings, .init(id: work.id, bars: 0..<2, tempo: tempo)), first = own.reader.passages[0]
             own.hand.go(first.end - 0.01)
             let bar = Double(first.piece.bar) * first.tick, start = first.start + bar
             func within(_ all: [Double]) -> [Double] { all.map { $0 - start }.filter { $0 > -0.001 && $0 < bar - 0.001 } }
@@ -27,14 +27,14 @@ import Testing
 
     /// Songs for voice and piano: the singer comes with the player, each note at its place in the bar.
     @Test func theSingerComesToo() throws {
-        let own = try Playing(.keys, #"{"tempo":100,"ahead":2,"reading":{"kinds":["Accompaniment"]},"options":{"sings":true}}"#), first = own.reader.passages[0]
+        let own = try Sitting(.keys, #"{"tempo":100,"ahead":2,"reading":{"kinds":["Accompaniment"]},"options":{"sings":true}}"#), first = own.reader.passages[0]
         try #require(!first.sung.isEmpty)
         own.hand.go(first.end)
         let heard = own.player.performed.flatMap { part in part.notes.filter(\.isSung).map { (key: $0.key, at: (part.at ?? 0) + $0.on) } }.prefix(first.sung.count)
         #expect(heard.map(\.key) == first.sung.map(\.key))
         #expect(zip(heard, first.sung).allSatisfy { abs($0.at - (first.start + first.sounds($1.start) * first.tick)) < 0.002 })
         // Without the switch nobody sings.
-        let alone = try Playing(.keys, #"{"tempo":100,"ahead":2,"reading":{"kinds":["Accompaniment"]}}"#)
+        let alone = try Sitting(.keys, #"{"tempo":100,"ahead":2,"reading":{"kinds":["Accompaniment"]}}"#)
         alone.hand.go(Clock.now + 30)
         #expect(alone.player.performed.isEmpty)
     }

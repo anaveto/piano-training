@@ -35,7 +35,7 @@ import Testing
         await go(1) { own.phase == .shown }
         #expect(own.phase == .shown && (own.score.right, own.score.answers) == (1, 1))
         #expect(try fits(own.question?.says, says), "\(own.question?.says ?? "nothing")")
-        #expect(Quiz.kind(item)?.part == (item.hasPrefix("tune") ? "Lead it on" : "Play what is named"))
+        #expect(Quiz.kind(item)?.part == (item.hasPrefix("tune") ? .lead : .play))
         own.stop()
     }
 
@@ -86,7 +86,7 @@ import Testing
         await go(1) { own.phase == .shown }
         #expect(own.phase == .shown && (own.score.right, own.score.answers) == (1, 1))
         #expect(try fits(own.question?.says, says), "\(own.question?.says ?? "nothing")")
-        #expect(Quiz.kind(item)?.part == "Find it in real pieces")
+        #expect(Quiz.kind(item)?.part == .find)
         own.stop()
     }
 

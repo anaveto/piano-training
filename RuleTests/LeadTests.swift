@@ -148,7 +148,11 @@ import Testing
         var settings = Settings()
         settings.waitForPedal = true
         let folder = scratch.appending(path: UUID().uuidString), player = Player(), statistics = Statistics(folder.appending(path: "statistics")), course = Course(subject, settings, folder.appending(path: "course"))
-        let engine: any Asking = subject == .chords ? ChordTrainer(player, statistics, course) : subject == .theory ? Asker(player, statistics, course) : EarTrainer(player, statistics, course)
+        let engine: any Asking = switch subject {
+        case .chords: ChordTrainer(player, statistics, course)
+        case .theory: Asker(player, statistics, course)
+        default: EarTrainer(player, statistics, course)
+        }
         func open() -> String? {
             if let own = engine as? ChordTrainer { return own.chord.map { "\($0.id)" } }
             if let own = engine as? Asker { return own.phase == .answering ? own.question.map { "\($0.item) \($0.notes)" } : nil }

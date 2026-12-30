@@ -54,7 +54,7 @@ import Testing
         #expect(try #require(reader.accuracy) > share)
 
         reader.stop()
-        let errors = statistics.ranked(statistics.session(.keys))
+        let errors = Subject.keys.ranked(statistics.session(.keys))
         #expect(errors.first?.name == keys[0].name && (errors.first?.tally.errors ?? 0) > 10, "\(errors)")
         reader.start(settings, waiting: false)
         #expect(reader.phase == .playing && reader.accuracy == nil)

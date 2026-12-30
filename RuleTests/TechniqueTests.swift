@@ -9,7 +9,7 @@ import Testing
 
     /// What is chosen comes in the chosen keys and the order that is set, one key until it is learned: the next one does not stand on the page yet.
     @Test func oneKeyAtATime() throws {
-        let own = try Playing(.technique, #"{"autoTechnique":false,"technique":{"materials":["major","harmonic","dorian","M"],"keys":[4,10,25],"drill":{"figure":4}}}"#)
+        let own = try Sitting(.technique, #"{"autoTechnique":false,"technique":{"materials":["major","harmonic","dorian","M"],"keys":[4,10,25],"drill":{"figure":4}}}"#)
         #expect(own.settings.technique.exercises.map(\.drill.group) == ["major:run", "harmonic:run", "dorian:run", "M:run"])
         // A wrong key in the first one that is graded.
         own.hand.change = { number, tick, _, hit in number == 1 && tick == 960 ? [Hit(key: hit.key + 1, on: hit.on, off: hit.off)] : [hit] }
@@ -30,7 +30,7 @@ import Testing
 
     /// Triads from the symbol alone, in two parts, the left hand a position behind, by tritones: C until it is learned, then G flat.
     @Test func triadsByTritones() throws {
-        let own = try Playing(.technique, by: #""materials":["M"],"tempo":60,"forms":["Outer notes, then the middle"],"keys":[7,1],"order":"Tritones","page":"The chord symbol or name","drill":{"octaves":1,"figure":2,"motion":"Left hand one position behind"}"#)
+        let own = try Sitting(.technique, by: #""materials":["M"],"tempo":60,"forms":["Outer notes, then the middle"],"keys":[7,1],"order":"Tritones","page":"The chord symbol or name","drill":{"octaves":1,"figure":2,"motion":"Left hand one position behind"}"#)
         #expect(own.names == ["C, outer notes, then the middle"])
         // Nothing of it stands there but the first notes.
         #expect(!own.reader.passages[0].secret.isEmpty)
@@ -41,7 +41,7 @@ import Testing
 
     /// One form after the other, each until it is learned.
     @Test func formsOneAfterTheOther() throws {
-        let own = try Playing(.technique, by: #""materials":["M"],"tempo":60,"forms":["Broken against the direction","Without the middle note"],"keys":[8],"drill":{"octaves":1,"figure":2,"lengths":"Two short, one long"}"#)
+        let own = try Sitting(.technique, by: #""materials":["M"],"tempo":60,"forms":["Broken against the direction","Without the middle note"],"keys":[8],"drill":{"octaves":1,"figure":2,"lengths":"Two short, one long"}"#)
         #expect(own.names == ["G major triad, without the middle note"])
         #expect(try own.report("% right").hasPrefix("G major triad, without the middle note: 100% right"))
         #expect(try own.report("against the direction").hasPrefix("G major triad, broken against the direction: 100% right"))
@@ -49,7 +49,7 @@ import Testing
     }
 
     @Test func blockChordsKeyAfterKey() throws {
-        let own = try Playing(.technique, by: #""materials":["M"],"tempo":60,"forms":["Block chords"],"keys":[7,8],"drill":{"octaves":1,"figure":1}"#)
+        let own = try Sitting(.technique, by: #""materials":["M"],"tempo":60,"forms":["Block chords"],"keys":[7,8],"drill":{"octaves":1,"figure":1}"#)
         #expect(try own.report("% right").hasPrefix("C major triad, block chords: 100% right"))
         try own.until { $0.names.last == "G major triad, block chords" }
         #expect(own.names == ["C major triad, block chords", "G major triad, block chords"])
@@ -65,19 +65,19 @@ import Testing
         Case(testDescription: "one hand after the other", technique: #""leaps":["f3","1-3"],"reaches":[12],"keys":[7],"drill":{"figure":1,"leap":{"kind":"1-1","reach":12,"isApart":true}}"#,
              reports: ["C major: leaps, note to triad, and back, up to an octave", "C major: find a triad from off the keys"]),
     ]) func leaps(_ own: Case) throws {
-        let session = try Playing(.technique, by: #""materials":["major"],"forms":["Leaps, without a look at the keys"],"tempo":60,"# + own.technique)
+        let session = try Sitting(.technique, by: #""materials":["major"],"forms":["Leaps, without a look at the keys"],"tempo":60,"# + own.technique)
         for name in own.reports { #expect(try session.report("\(name)").hasPrefix("\(name): 100% right")) }
         #expect(session.names == own.reports)
     }
 
     /// The next note of a leap shows when the one before it was struck.
     @Test func leapsNoteByNote() throws {
-        let own = try Playing(.technique, by: #""materials":["major"],"forms":["Leaps, without a look at the keys"],"tempo":60,"leaps":["1-1"],"reaches":[12],"keys":[7],"oneByOne":true,"drill":{"figure":1}"#)
-        #expect(own.reader.passages.allSatisfy(\.isStepwise))
+        let own = try Sitting(.technique, by: #""materials":["major"],"forms":["Leaps, without a look at the keys"],"tempo":60,"leaps":["1-1"],"reaches":[12],"keys":[7],"oneByOne":true,"drill":{"figure":1}"#)
+        #expect(own.reader.passages.allSatisfy { $0.isStepwise })
     }
 
     @Test func leapsByThemselves() throws {
-        let own = try Playing(.technique, #"{"autoTechnique":true,"technique":{"chosen":true,"materials":["major"],"forms":["Leaps, without a look at the keys"],"leaps":["1-1"],"reaches":[4],"keys":[7,8,9]}}"#)
+        let own = try Sitting(.technique, #"{"autoTechnique":true,"technique":{"chosen":true,"materials":["major"],"forms":["Leaps, without a look at the keys"],"leaps":["1-1"],"reaches":[4],"keys":[7,8,9]}}"#)
         #expect(try own.report("% right").hasPrefix("C major: leaps, note to note, up to a third: 100% right"))
     }
 
@@ -91,7 +91,7 @@ import Testing
         ("blues", "Walking bass", #""figure":2"#, "C major: 12-bar blues, walking bass"),
         ("sixthDiminished", "Locked hands", #""figure":1"#, "C major sixth-diminished, locked hands")
     ]) func forms(_ material: String, _ form: String, _ drill: String, _ title: String) throws {
-        let own = try Playing(.technique, #"{"autoTechnique":false,"push":{"firstTempo":120},"gap":2,"gapSame":2,"technique":{"materials":["\#(material)"],"forms":["\#(form)"],"tempo":120,"drill":{\#(drill),"octaves":1}}}"#)
+        let own = try Sitting(.technique, #"{"autoTechnique":false,"push":{"firstTempo":120},"gap":2,"gapSame":2,"technique":{"materials":["\#(material)"],"forms":["\#(form)"],"tempo":120,"drill":{\#(drill),"octaves":1}}}"#)
         own.sings()
         #expect(own.names == [title])
         #expect(try own.report("% right").hasPrefix("\(title): 100% right"))
@@ -101,7 +101,7 @@ import Testing
     @Test func ownPattern() throws {
         #expect(Pattern.named("p1325")?.name == "1 3 2 5")
         #expect(Pattern.named("p1") == nil && Pattern.named("p10") == nil)
-        let own = try Playing(.technique, #"{"autoTechnique":false,"push":{"firstTempo":120},"gap":2,"gapSame":2,"technique":{"materials":["major"],"forms":["Finger patterns"],"patterns":["p1325"],"tempo":90}}"#)
+        let own = try Sitting(.technique, #"{"autoTechnique":false,"push":{"firstTempo":120},"gap":2,"gapSame":2,"technique":{"materials":["major"],"forms":["Finger patterns"],"patterns":["p1325"],"tempo":90}}"#)
         #expect(own.names == ["C major, 1 3 2 5"])
         #expect(try own.report("% right").hasPrefix("C major, 1 3 2 5: 100% right"))
         let notes = own.reader.passages[0].piece.notes.filter { $0.staff == 0 && $0.key > 0 }.sorted { $0.start < $1.start }.prefix(4).map(\.key)
@@ -112,7 +112,7 @@ import Testing
 
     /// The easiest first, one exercise in one key, and faster while it is clean.
     @Test func easiestFirstThenFaster() throws {
-        let own = try Playing(.technique, "{}")
+        let own = try Sitting(.technique, "{}")
         #expect(own.names == ["C major, five fingers in one place"])
         own.hand.go(Clock.now + 120)
         #expect(own.names == ["C major, five fingers in one place"])
@@ -124,7 +124,7 @@ import Testing
 
     /// A new exercise: a round in free tempo that is not graded, then the first tempo.
     @Test(arguments: [Subject.technique, .rhythm, .harmony]) func practiceRoundFirst(_ subject: Subject) throws {
-        let own = try Playing(subject, #"{"waitForPedal":false}"#), first = own.reader.passages[0], next = own.reader.passages[1]
+        let own = try Sitting(subject, #"{"waitForPedal":false}"#), first = own.reader.passages[0], next = own.reader.passages[1]
         #expect(first.isPractice && first.isFree)
         #expect(!next.isPractice && next.tempo == 60 && next.piece.notes.map(\.key) == first.piece.notes.map(\.key))
         #expect(try own.report("").hasPrefix("Free tempo: "))
@@ -137,17 +137,17 @@ import Testing
     /// The round before a new exercise is set for each training by itself; the first tempo is that of all.
     @Test func practiceRoundOfEachTraining() throws {
         let saved = #"{"waitForPedal":false,"harmony":{"practice":"Off"},"push":{"firstTempo":65}}"#
-        let harmony = try Playing(.harmony, saved), technique = try Playing(.technique, saved)
+        let harmony = try Sitting(.harmony, saved), technique = try Sitting(.technique, saved)
         #expect(harmony.reader.passages.allSatisfy { !$0.isPractice } && harmony.reader.passages[0].tempo == 65)
         #expect(technique.reader.passages[0].isPractice && technique.reader.passages[1].tempo == 65)
-        #expect(Settings.first[practice: .harmony] == .free && Settings.first.push.firstTempo == 60)
+        #expect(Settings()[practice: .harmony] == .free && Settings().push.firstTempo == 60)
     }
 
     // MARK: The speed
 
     /// Sixteenths at 140, pushed: uneven ones are named; four rounds in free tempo follow, then two thirds of the tempo. After the next limit two even ones, and the exercise rests until tomorrow.
     @Test func unevenThenEven() throws {
-        let own = try Playing(.technique, push: "{}", keys: "7", tempo: 140)
+        let own = try Sitting(.technique, push: "{}", keys: "7", tempo: 140)
         own.isUneven = true
         let first = try own.report("% right")
         #expect(first.contains("not clean at 140: 4 in free tempo, then 93"))
@@ -176,7 +176,7 @@ import Testing
 
     /// Growing and fading over each exercise: as loud as it is asked for it is right; all alike it is not louder at the crescendo.
     @Test func growingThenFading() throws {
-        let own = try Playing(.technique, shaded: #""technique":{"materials":["major"],"forms":["Scale or arpeggio"],"tempo":120,"keys":[7],"times":9,"drill":{"figure":4,"octaves":2,"loudness":"Growing, then fading","softest":1,"loudest":6}}"#)
+        let own = try Sitting(.technique, shaded: #""technique":{"materials":["major"],"forms":["Scale or arpeggio"],"tempo":120,"keys":[7],"times":9,"drill":{"figure":4,"octaves":2,"loudness":"Growing, then fading","softest":1,"loudest":6}}"#)
         #expect(own.reader.passages.allSatisfy { $0.shade?.name == "from pp to ff and back" })
         own.shades()
         #expect(try own.report("% right").contains("dynamics 2 of 2"))
@@ -187,7 +187,7 @@ import Testing
 
     /// Another loudness with each exercise, each of them told of.
     @Test func anotherLoudnessEachTime() throws {
-        let own = try Playing(.technique, shaded: #""technique":{"materials":["major"],"forms":["Scale or arpeggio"],"tempo":120,"times":1,"changes":true,"drill":{"figure":4,"octaves":2}}"#)
+        let own = try Sitting(.technique, shaded: #""technique":{"materials":["major"],"forms":["Scale or arpeggio"],"tempo":120,"times":1,"changes":true,"drill":{"figure":4,"octaves":2}}"#)
         own.shades()
         for _ in 0..<3 { #expect(try own.report("% right").contains("dynamics ")) }
         let shades = own.reader.passages.filter { !$0.isFree }.prefix(3).map { $0.shade?.id }
@@ -196,7 +196,7 @@ import Testing
 
     /// Music without a sign for loud and soft gets some from the app, and they count.
     @Test func signsWhereTheMusicHasNone() throws {
-        let own = try Playing(.keys, shaded: #""autoKeys":false,"options":{"dynamics":"Counts","shaded":100}"#)
+        let own = try Sitting(.keys, shaded: #""autoKeys":false,"options":{"dynamics":"Counts","shaded":100}"#)
         own.shades()
         #expect(own.reader.passages.allSatisfy { !$0.piece.signs.isEmpty })
         let report = try own.report("dynamics ")
@@ -214,7 +214,7 @@ import Testing
         #expect(shelf.headings.contains("Hermann Berens"))
         let work = try Pieces.shared.open(entry, of: shelf)
         #expect(work.sheet.title == title && Pieces.shared[work.id] != nil)
-        let own = Playing(.passages, with: Settings(), .init(id: work.id, bars: 0..<work.sheet.bars.count, tempo: 60, isFree: true))
+        let own = Sitting(.passages, with: Settings(), .init(id: work.id, bars: 0..<work.sheet.bars.count, tempo: 60, isFree: true))
         #expect(own.reader.passages[0].isFree)
         #expect(try own.report("").hasPrefix("Free tempo · "))
         #expect(own.reader.accuracy == nil)
@@ -226,7 +226,7 @@ import Testing
     @Test func theDayAfter() throws {
         UserDefaults.standard.set(Data(#"{"major:run:2o4:7":{"tempo":111,"limit":120,"isOver":true,"day":\#(Date.days(since: 2026) - 1)}}"#.utf8), forKey: "lastSpeeds")
         Speeds.shared = Speeds()
-        let own = try Playing(.technique, push: #"{"faster":20}"#, keys: "7", tempo: 140)
+        let own = try Sitting(.technique, push: #"{"faster":20}"#, keys: "7", tempo: 140)
         #expect(try own.report("% right").contains("clean at 72, now 101"))
         #expect(try own.report("% right").contains("clean at 101, now 111"))
         #expect(try own.report("% right").contains("clean at 111, now 133"))
@@ -239,7 +239,7 @@ import Testing
 
     /// Two keys, one after the other: the first one to its limit, back to what was clean, and only then the second one.
     @Test func keyAfterKeyToItsLimit() throws {
-        let own = try Playing(.technique, push: "{}", keys: "8,9", tempo: 100)
+        let own = try Sitting(.technique, push: "{}", keys: "8,9", tempo: 100)
         #expect(try own.report("% right").contains("clean at 100, now 108"))
         own.isUneven = true
         #expect(try own.report("% right").contains("not clean at 108"))
@@ -253,7 +253,7 @@ import Testing
 }
 
 /// A session with the settings as the app keeps them, a hand that plays what is written, and what was said.
-@MainActor final class Playing {
+@MainActor final class Sitting {
     let settings: Settings, reader: SightReader, player: Player, hand: Hand
     /// Of four notes the second one late and the third one early, and the tenth note far too loud.
     var isUneven = false
@@ -314,7 +314,7 @@ import Testing
         return try #require(found, "not said: \(part); last: \(reader.report ?? "nothing")", sourceLocation: place)
     }
 
-    func until(_ seconds: Double = 600, _ place: SourceLocation = #_sourceLocation, _ isSo: (Playing) -> Bool) throws {
+    func until(_ seconds: Double = 600, _ place: SourceLocation = #_sourceLocation, _ isSo: (Sitting) -> Bool) throws {
         hand.go(Clock.now + seconds) { isSo(self) }
         try #require(isSo(self), sourceLocation: place)
     }

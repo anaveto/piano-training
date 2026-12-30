@@ -54,7 +54,7 @@ import Testing
         asker.start(settings)
         await go(20) { asker.phase == .answering }
         let own = try #require(asker.question), text = try #require(own.asks)
-        #expect(own.item == item && text.wholeMatch(of: try Regex(asks)) != nil, "\(text)")
+        #expect(try own.item == item && text.wholeMatch(of: try Regex(asks)) != nil, "\(text)")
         #expect(text.firstMatch(of: /[0-9]/) == nil)
         for moment in own.answer {
             for note in moment { asker.key(note.key, true) }

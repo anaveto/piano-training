@@ -6,11 +6,11 @@ import Testing
     init() { begin() }
 
     /// What stands above the staves of an exercise.
-    private func symbols(_ own: Playing, _ number: Int = 0) -> [String] { own.reader.passages[number].tapping?.symbols.map(\.name) ?? [] }
+    private func symbols(_ own: Sitting, _ number: Int = 0) -> [String] { own.reader.passages[number].tapping?.symbols.map(\.name) ?? [] }
 
     /// From the easiest on: one chord, of it the lowest note alone.
     @Test func oneChordFirst() throws {
-        let own = try Playing(.harmony, "{}")
+        let own = try Sitting(.harmony, "{}")
         #expect(own.names == ["One chord"])
         #expect(own.reader.guide?.task.hasPrefix("Left hand: only the note that the symbol names, D for Dm7.") == true)
         #expect(Set(symbols(own)) == ["C"])
@@ -20,7 +20,7 @@ import Testing
 
     /// By chord symbols, whose notes come up afterwards.
     @Test func chordSymbols() throws {
-        let own = try Playing(.harmony, #"{"autoHarmony":false,"harmony":{"progressions":["ii7-V7-Imaj7*2"],"voicings":["rootless"]}}"#), first = own.reader.passages[1]
+        let own = try Sitting(.harmony, #"{"autoHarmony":false,"harmony":{"progressions":["ii7-V7-Imaj7*2"],"voicings":["rootless"]}}"#), first = own.reader.passages[1]
         #expect(own.names == ["ii7 V7 Imaj7"])
         #expect(Array(symbols(own).prefix(3)) == ["Dm7", "G7", "Cmaj7"])
         #expect(first.secret == Set(first.piece.notes.indices))
@@ -34,7 +34,7 @@ import Testing
 
     /// By numerals, in a pattern: each chord on the first beat, and half a beat before the third.
     @Test func numeralsInAPattern() throws {
-        let own = try Playing(.harmony, #"{"autoHarmony":false,"harmony":{"progressions":["ii7-V7-Imaj7*2"],"voicings":["rootless"],"shown":"Numerals","pattern":"Charleston"}}"#)
+        let own = try Sitting(.harmony, #"{"autoHarmony":false,"harmony":{"progressions":["ii7-V7-Imaj7*2"],"voicings":["rootless"],"shown":"Numerals","pattern":"Charleston"}}"#)
         #expect(Array(symbols(own).prefix(3)) == ["ii7", "V7", "Imaj7"])
         #expect(Set(own.reader.passages[0].piece.notes.filter { $0.key > 0 && $0.start < 1920 }.map(\.start)) == [0, 720])
         #expect(try own.report("% right").hasPrefix("ii7 V7 Imaj7 in C: 100% right"))
@@ -42,7 +42,7 @@ import Testing
 
     /// A progression in minor comes in the minor keys.
     @Test func minor() throws {
-        let own = try Playing(.harmony, #"{"autoHarmony":false,"harmony":{"progressions":["iiø7-V7♭9-i7*2"]}}"#)
+        let own = try Sitting(.harmony, #"{"autoHarmony":false,"harmony":{"progressions":["iiø7-V7♭9-i7*2"]}}"#)
         #expect(own.names == ["iiø7 V7♭9 i7"])
         #expect(Array(symbols(own).prefix(3)) == ["Dm7♭5", "G7♭9", "Cm7"])
         #expect(try own.report("% right").hasPrefix("iiø7 V7♭9 i7 in C minor: 100% right"))
@@ -71,7 +71,7 @@ import Testing
         Pieces.shared.save(work)
         #expect(work.excerpts.map(\.name) == ["as played", "1st position on", "2nd position on"])
         #expect(Pieces.shared.items.count >= 3 * 15)
-        let session = try Playing(.passages, "{}")
+        let session = try Sitting(.passages, "{}")
         #expect(session.names.first?.contains("C7 F7 B♭maj7") == true, "\(session.names)")
         #expect(try session.report("% right").contains("100% right"))
         try session.until { Set($0.reader.passages.map(\.piece.key)).count > 1 }
@@ -85,7 +85,7 @@ import Testing
         var settings = try Settings(saved: Data(#"{"autoHarmony":false,"harmony":{"progressions":["I-V-vi-IV"],"voicings":["close"]}}"#.utf8))
         settings.harmony.own.append(own)
         settings.harmony.chosenOwn = own.id
-        let session = Playing(.harmony, with: settings), first = session.reader.passages[0]
+        let session = Sitting(.harmony, with: settings), first = session.reader.passages[0]
         #expect(first.caption?.contains("left hand as in Mine, bar 1") == true, "\(first.caption ?? "")")
         // The root, the fifth, the third, the fifth under the first chord.
         let left = first.piece.notes.filter { $0.staff == 1 && $0.key > 0 && $0.start < 1920 }.sorted { $0.start < $1.start }
@@ -97,7 +97,7 @@ import Testing
     @Test(arguments: [Subject.harmony, .leads]) func checkUpWithoutAnAnswer(_ subject: Subject) throws {
         guard Subject.there.contains(subject) else { return }
         UserDefaults.standard.register(defaults: ["checkUp": true])
-        let own = try Playing(subject, #"{"heard":{}}"#)
+        let own = try Sitting(subject, #"{"heard":{}}"#)
         #expect(own.reader.isCheckUp)
         var taps = 0
         while own.reader.isCheckUp, own.reader.phase != .stopped, taps < 25 { own.reader.pass(); taps += 1; own.hand.go(Clock.now + 1) }
