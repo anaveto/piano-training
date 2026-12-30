@@ -50,7 +50,7 @@ private struct Wheel: UIViewRepresentable {
     @Binding var value: Int
     let range: ClosedRange<Int>, name: String, text: (Int) -> String
     /// From one number to the next, and how high the line is.
-    @ScaledMetric(relativeTo: .title3) private var spacing: CGFloat = 58
+    @ScaledMetric(relativeTo: .title3) private var spacing: CGFloat = 46
     @ScaledMetric(relativeTo: .title3) private var height: CGFloat = 40
 
     func makeCoordinator() -> Keeper { Keeper(self) }

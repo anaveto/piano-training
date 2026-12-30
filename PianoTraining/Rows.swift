@@ -194,6 +194,8 @@ struct SoundPicker<Sound: ListedSound>: View {
                 } else { names(hidden.shown) }
             } label: { Named(words) }
                 .pickerStyle(.menu)
+                // The arrows stand at the same place for every sound and in every row.
+                .frame(maxWidth: .infinity, alignment: .leading)
             arrow(1, "chevron.right", "Next \(spoken)")
             Button { hide(sound, !isHidden) } label: { symbol(isHidden ? "eye.slash" : "eye") }
                 .buttonStyle(.borderless).disabled(!isHidden && !hidden.canHide(sound))

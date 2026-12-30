@@ -6570,16 +6570,20 @@ final class UITests: XCTestCase {
             let wheel = app.pickerWheels.firstMatch
             print("WHEEL \(wheel.debugDescription)")
             func at(_ x: CGFloat) -> XCUICoordinate { wheel.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).withOffset(CGVector(dx: x, dy: 0)) }
-            at(58).tap()
+            at(46).tap()
             tempo(121)
-            at(100).press(forDuration: 0.05, thenDragTo: at(-74), withVelocity: 120, thenHoldForDuration: 0.3)
+            at(100).press(forDuration: 0.05, thenDragTo: at(-38), withVelocity: 120, thenHoldForDuration: 0.3)
             tempo(124)
             shot("wheel")
-            at(-150).press(forDuration: 0.02, thenDragTo: at(150), withVelocity: 2500, thenHoldForDuration: 0)
-            sleep(3)
-            let far = app.staticTexts.matching(NSPredicate(format: "label ENDSWITH ' quarter notes a minute'")).firstMatch.label
-            print("WHEEL after a fast turn: \(far)")
-            XCTAssertLessThan(Int(far.prefix { $0 != " " }) ?? 500, 118, "a fast turn runs on")
+            func now() -> Int { Int(app.staticTexts.matching(NSPredicate(format: "label ENDSWITH ' quarter notes a minute'")).firstMatch.label.prefix { $0 != " " }) ?? 0 }
+            for speed: Double in [1500, 4000, 8000] {
+                let before = now()
+                at(150).press(forDuration: 0.02, thenDragTo: at(-150), withVelocity: XCUIGestureVelocity(speed), thenHoldForDuration: 0)
+                sleep(4)
+                print("WHEEL at \(speed) points a second: \(before) to \(now())")
+                // 300 points are six or seven numbers: the rest it runs by itself.
+                XCTAssertGreaterThan(now(), before + 10, "a fast turn runs on")
+            }
         }
         app.terminate()
         app.launch()
