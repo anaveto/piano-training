@@ -138,7 +138,7 @@ In this repository or in the app that it builds:
   - [Chordonomicon](https://huggingface.co/datasets/Musictheory94/Chordonomicon) (arXiv 2410.22046), CC BY-NC 4.0
   - the Real Book statistics of [ChoCo](https://github.com/smashub/choco)
   - the [iRealPro Corpus of Jazz Standards](https://zenodo.org/records/3546040) by Daniel Shanahan and Yuri Broze, CC BY 4.0
-- Pictures on this page: made in the simulator, with made-up practice. The songs in the picture of Sight reading are by Chiquinha Gonzaga, Elisabetta de Gambarini, George Butterworth and Gustav Mahler, from the OpenScore Lieder Corpus, CC0. Chopin's prelude is from the [first editions of the Chopin Institute](https://github.com/pl-wnifc/humdrum-chopin-first-editions), CC BY 4.0.
+- Pictures on this page: made in the simulator, with made-up practice. The songs in the picture of Sight reading are by Franz Schubert, Robert Schumann and Clara Schumann, from the OpenScore Lieder Corpus, CC0. Chopin's prelude is from the [first editions of the Chopin Institute](https://github.com/pl-wnifc/humdrum-chopin-first-editions), CC BY 4.0.
 
 In the author's own copy of the app only; the files are not in this repository:
 
