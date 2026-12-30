@@ -239,19 +239,19 @@ import Testing
         try await app.close()
     }
 
-    /// The staff of a question at half its size, and ten rows of errors in place of five: as many come as leave the staff its room.
+    /// The staff of a question at half its size, and ten rows of errors in place of five: as many come as leave the staff its room, across all of them.
     @Test func staffAndRowsOfErrors() async throws {
         let folder = URL.temporaryDirectory.appending(path: UUID().uuidString)
         try FileManager.default.createDirectory(at: folder.appending(path: "statistics"), withIntermediateDirectories: true)
         try JSONEncoder().encode(Dictionary(uniqueKeysWithValues: (60..<72).map { ("notes \($0)", Tally(points: 0, count: $0)) })).write(to: folder.appending(path: "statistics/\(Statistics.name(.practice)).json"))
-        let app = try await Visit(statistics: Statistics(folder.appending(path: "statistics")))
+        let statistics = Statistics(folder.appending(path: "statistics")), app = try await Visit(statistics: statistics)
         try await app.tap("Notes and chords by ear")
         func staff() throws -> CGRect {
             let area = try #require(app.one("Empty staff")).frame
             try #require(app.drawn.window.bounds.contains(area) && !area.isEmpty, "\(area)")
             return try #require(app.drawn.picture.ink(in: area))
         }
-        func rows() -> Int { app.all.filter { $0.label!.hasSuffix(" wrong") }.count }
+        func rows(_ app: Visit) -> Int { app.all.filter { $0.label!.hasSuffix(" wrong") }.count }
         let whole = try staff()
         try await shared(app, "Questions") {
             try await app.step("100%, Size of the staff", up: false, 5)
@@ -260,14 +260,22 @@ import Testing
         let half = try staff()
         #expect(abs(half.height / whole.height - 0.5) < 0.05, "\(whole), \(half)")
         try await app.tap("All time")
-        #expect(rows() == 5, "\(app.all.compactMap(\.label))")
+        #expect(rows(app) == 5, "\(app.all.compactMap(\.label))")
         try await app.tap("Settings")
         try await app.step("5, Rows under “Most errors”", up: true, 5)
         try await app.tap("Done")
-        try await app.wait(5, "no more rows") { rows() > 5 }
         let left = try #require(app.one("Empty staff")).frame
-        #expect(left.height > 80 && app.drawn.window.bounds.contains(left), "\(left), \(rows()) rows")
+        #expect(rows(app) >= 5 && left.height > 80 && app.drawn.window.bounds.contains(left), "\(left), \(rows(app)) rows")
         try await app.close()
+        // Held across they stand beside the staff, and all ten have room.
+        let across = try await Visit("", Drawn.across, kept: true, statistics: statistics)
+        try across.activate("Notes and chords by ear")
+        try await across.wait(5, "All time") { across.one("All time") != nil }
+        let spans = try #require(across.drawn.views(UISegmentedControl.self).first { $0.titleForSegment(at: 1) == "All time" })
+        spans.selectedSegmentIndex = 1
+        spans.sendActions(for: .valueChanged)
+        try await across.wait(5, "ten rows") { rows(across) == 10 }
+        try await across.close()
     }
 
     /// Another colour for the right notes, as iPadOS's colour well hands it over: the music shows it, the next start has it, and the first one comes back once that is confirmed.
