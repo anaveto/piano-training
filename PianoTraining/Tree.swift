@@ -47,9 +47,14 @@ struct Leaf: Identifiable {
     var nodes: [Leaf] { get }
     /// Whether anything of it is on the page by now: a section without rows has no title either.
     func isSeen(atStart: Bool) -> Bool
+    /// The page at a place, without building the rows of the pages beside it.
+    func page(at route: [String], under prefix: [String]) -> (@MainActor ([String]) -> AnyView)?
 }
 
-@MainActor extension Part { func isSeen(atStart: Bool) -> Bool { true } }
+@MainActor extension Part {
+    func isSeen(atStart: Bool) -> Bool { true }
+    func page(at route: [String], under prefix: [String]) -> (@MainActor ([String]) -> AnyView)? { nil }
+}
 
 /// One row with its name and its explanation. `said`: the values to choose from, by their names.
 @MainActor protocol Row: Part {
@@ -79,6 +84,7 @@ struct Leaf: Identifiable {
     var body: Rows { rows }
     var nodes: [Leaf] { rows.nodes }
     func isSeen(atStart: Bool) -> Bool { rows.isSeen(atStart: atStart) }
+    func page(at route: [String], under prefix: [String]) -> (@MainActor ([String]) -> AnyView)? { rows.page(at: route, under: prefix) }
 }
 
 /// Only what a search finds compiles here. There is no plain `if`: the rows behind it would be lost to the search. `When` keeps them, `Only` is for what a training does not have at all.
@@ -107,6 +113,10 @@ struct Parts<each P: Part>: Part {
         for part in repeat each parts { if part.isSeen(atStart: atStart) { return true } }
         return false
     }
+    func page(at route: [String], under prefix: [String]) -> (@MainActor ([String]) -> AnyView)? {
+        for part in repeat each parts { if let page = part.page(at: route, under: prefix) { return page } }
+        return nil
+    }
 }
 
 enum Either<A: Part, B: Part>: Part {
@@ -115,6 +125,9 @@ enum Either<A: Part, B: Part>: Part {
     var body: some View { switch self { case .first(let part): part; case .second(let part): part } }
     var nodes: [Leaf] { switch self { case .first(let part): part.nodes; case .second(let part): part.nodes } }
     func isSeen(atStart: Bool) -> Bool { switch self { case .first(let part): part.isSeen(atStart: atStart); case .second(let part): part.isSeen(atStart: atStart) } }
+    func page(at route: [String], under prefix: [String]) -> (@MainActor ([String]) -> AnyView)? {
+        switch self { case .first(let part): part.page(at: route, under: prefix); case .second(let part): part.page(at: route, under: prefix) }
+    }
 }
 
 /// A row that a search can lead to and light up.
@@ -153,6 +166,7 @@ struct Titled<Content: Part>: Part {
         }
     }
     func isSeen(atStart: Bool) -> Bool { content.isSeen(atStart: atStart) }
+    func page(at route: [String], under prefix: [String]) -> (@MainActor ([String]) -> AnyView)? { content.page(at: route, under: prefix) }
 }
 
 /// The section of a page of settings; there it is called `Section`.
@@ -171,6 +185,7 @@ struct Block<Header: View, Content: Part, Footer: View>: Part {
     var body: some View { if isSeen(atStart: place.isEmpty) { SwiftUI.Section { content } header: { header } footer: { footer } } }
     var nodes: [Leaf] { content.nodes }
     func isSeen(atStart: Bool) -> Bool { content.isSeen(atStart: atStart) }
+    func page(at route: [String], under prefix: [String]) -> (@MainActor ([String]) -> AnyView)? { content.page(at: route, under: prefix) }
 }
 
 /// Rows that are shown only while a switch is on. A search finds them all the same and leads to the switch, which stands on the same page.
@@ -184,6 +199,7 @@ struct When<Content: Part>: Part {
         isOn ? content.nodes : content.nodes.map { $0.needing(name, how) }
     }
     func isSeen(atStart: Bool) -> Bool { isOn && content.isSeen(atStart: atStart) }
+    func page(at route: [String], under prefix: [String]) -> (@MainActor ([String]) -> AnyView)? { isOn ? content.page(at: route, under: prefix) : nil }
 }
 
 /// Rows that a training has or has not.
@@ -195,6 +211,7 @@ struct Only<Content: Part>: Part {
     var body: some View { if isThere { content() } }
     var nodes: [Leaf] { isThere ? content().nodes : [] }
     func isSeen(atStart: Bool) -> Bool { isThere && content().isSeen(atStart: atStart) }
+    func page(at route: [String], under prefix: [String]) -> (@MainActor ([String]) -> AnyView)? { isThere ? content().page(at: route, under: prefix) : nil }
 }
 
 struct Each<Value, ID: Hashable, Content: Part>: Part {
@@ -206,6 +223,10 @@ struct Each<Value, ID: Hashable, Content: Part>: Part {
     var body: some View { ForEach(values, id: id) { content($0) } }
     var nodes: [Leaf] { values.flatMap { content($0).nodes } }
     func isSeen(atStart: Bool) -> Bool { values.contains { content($0).isSeen(atStart: atStart) } }
+    func page(at route: [String], under prefix: [String]) -> (@MainActor ([String]) -> AnyView)? {
+        for value in values { if let page = content(value).page(at: route, under: prefix) { return page } }
+        return nil
+    }
 }
 
 /// A row of its own making; it shows its words itself.
@@ -241,12 +262,14 @@ struct Page<Content: Part>: Part {
     @Environment(Desk.self) private var desk: Desk?
     let words: Words, detail: String?
     private let open: @MainActor ([String]) -> AnyView, alone: @MainActor () -> AnyView, inside: @MainActor () -> [Leaf]
+    private let innerPage: @MainActor ([String], [String]) -> (@MainActor ([String]) -> AnyView)?
 
     init(_ name: String, _ about: String?, detail: String? = nil, @Tree _ content: @escaping () -> Content) {
         (words, self.detail) = (Words(name, about), detail)
         open = { place in AnyView(PageView(place: place) { PaperForm { content() } }) }
         alone = { AnyView(PaperForm { content() }) }
         inside = { content().nodes }
+        innerPage = { route, prefix in content().page(at: route, under: prefix) }
     }
     init(_ words: Words, @Tree _ content: @escaping () -> Content) { self.init(words.name, words.about, content) }
     /// `entries` are lit where they have their `spot`. `searches`: the list has a field of its own.
@@ -256,6 +279,7 @@ struct Page<Content: Part>: Part {
         alone = { AnyView(list()) }
         // Tens of thousands stand in the orders: only a search needs them, no page that opens.
         inside = { Desk.isListing ? entries() : [] }
+        innerPage = { _, _ in nil }
     }
 
     var body: some View {
@@ -265,6 +289,12 @@ struct Page<Content: Part>: Part {
         .accessibilityLabel(words.name).accessibilityValue(detail ?? "")
     }
     var nodes: [Leaf] { [Leaf(words, open: open)] + inside().map { $0.under(words.name) } }
+    func page(at route: [String], under prefix: [String]) -> (@MainActor ([String]) -> AnyView)? {
+        let own = prefix + [words.name]
+        if own == route { return open }
+        guard route.starts(with: own) else { return nil }
+        return innerPage(route, own)
+    }
 }
 
 /// Leads to a page that stands elsewhere, where a search finds it once.
@@ -342,7 +372,7 @@ extension View {
     private(set) var finder: Finder?
     @ObservationIgnored private var made: [String] = []
 
-    /// The names as they are by now, the entries of all lists with them: the menu opens, or a search begins.
+    /// The names as they are by now, the entries of all lists with them: a search begins.
     func renew() async {
         nodes = top.all
         let all = nodes.map(\.findable), names = all.map(\.id)
@@ -358,7 +388,8 @@ extension View {
 
     func view(_ place: [String]) -> AnyView {
         // As the settings are now, so that what stands behind a choice of just before is there too.
-        top.nodes.first { $0.open != nil && $0.route == place }?.open?(place) ?? AnyView(EmptyView())
+        if let open = top.rows.page(at: place, under: []) { return open(place) }
+        return AnyView(EmptyView())
     }
 
     /// To the row itself, to the switch that it needs, or to the page.
@@ -402,7 +433,6 @@ struct SettingsMenu: View {
                 if !Task.isCancelled { adopt() }
             }
             .onDisappear { adopt() }
-            .task { await desk.renew() }
         }
 
         private func adopt() { if let practice { practice.adopt(Store.shared.settings) } else { Courses.shared.adopt(Store.shared.settings) } }

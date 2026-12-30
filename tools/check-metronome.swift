@@ -104,6 +104,10 @@ expect("nothing saved yet gives the default", MetronomeSound.load(from: defaults
 for sound in MetronomeSound.allCases { sound.save(to: defaults); expect("saved \(sound.rawValue)", MetronomeSound.load(from: defaults) == sound) }
 defaults.set("nonsense", forKey: MetronomeSound.defaultsKey)
 expect("bad saved value gives the default", MetronomeSound.load(from: defaults) == .kdm3)
+expect("piano clicks are the default when neither switch nor sound was saved", MetronomeSound.pianoClicks(stored: nil, sound: nil))
+expect("a saved sound turns the piano's own clicks off unless the switch says otherwise", !MetronomeSound.pianoClicks(stored: nil, sound: "Beep") && !MetronomeSound.pianoClicks(stored: nil, sound: "Korg KDM-3"))
+expect("a saved switch wins over the sound", MetronomeSound.pianoClicks(stored: true, sound: "Beep") && !MetronomeSound.pianoClicks(stored: false, sound: nil))
+expect("an unknown saved sound leaves the default piano clicks", MetronomeSound.pianoClicks(stored: nil, sound: "Triangle"))
 expect("mechanical uses the mechanical pair", MetronomeSound.mechanical.files(privateClicks: false).beat == "Tick" && MetronomeSound.mechanical.files(privateClicks: false).subdivision == "Between")
 expect("mechanical uses private clicks only where present", MetronomeSound.mechanical.files(privateClicks: true).beat == "ClickOnBeat" && MetronomeSound.mechanical.files(privateClicks: true).subdivision == "ClickBetween")
 expect("other sounds ignore private clicks", MetronomeSound.kdm3.files(privateClicks: true).beat == "KDM3Beat" && MetronomeSound.beep.files(privateClicks: true).subdivision == "BeepSub")

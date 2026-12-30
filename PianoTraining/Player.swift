@@ -51,7 +51,8 @@ final class Player {
 
     private var onKeyboard: Bool { output == .keyboard && midi.receives }
     /// When everything sounds from the keyboard, the metronome too: a Kawai piano has one that it plays on being told, also in its headphones.
-    var clicksOnKeyboard = UserDefaults.standard.object(forKey: "clicksOnKeyboard") as? Bool ?? true {
+    /// A sound chosen before there was anything else to play it is the app's, so the piano does not hide it.
+    var clicksOnKeyboard = MetronomeSound.pianoClicks(stored: UserDefaults.standard.object(forKey: "clicksOnKeyboard") as? Bool, sound: UserDefaults.standard.string(forKey: MetronomeSound.defaultsKey)) {
         didSet {
             UserDefaults.standard.set(clicksOnKeyboard, forKey: "clicksOnKeyboard")
             askPiano()
@@ -67,7 +68,7 @@ final class Player {
         }
     }
     static let clickLevels = MetronomeGain.levels
-    /// Which sound the metronome plays from the iPad. The piano's own clicks, where it plays them, keep their sound.
+    /// Which sound the metronome plays from the iPad. Choosing one turns the piano's own clicks off.
     var clickSound = MetronomeSound.load() {
         didSet {
             clickSound.save()
@@ -284,7 +285,10 @@ final class Player {
         }
     }
 
-    private func askPiano() { if clicks, onKeyboard, clicksOnKeyboard || clicksSing { midi.kawai.begin(voice: clicksSing) } }
+    private func askPiano() {
+        if clicks, onKeyboard, clicksOnKeyboard || clicksSing { midi.kawai.begin(voice: clicksSing) }
+        else if clicks, onKeyboard { midi.kawai.end() }
+    }
 
     /// The same square curve and ceiling for the iPad's clicks and for the piano's own metronome.
     private func setLevel() { clicker.volume = MetronomeGain.playerVolume(clickLevel) }

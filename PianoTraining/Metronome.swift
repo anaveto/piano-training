@@ -21,6 +21,11 @@ enum MetronomeSound: String, CaseIterable, Sendable {
         stored(defaults.string(forKey: defaultsKey))
     }
 
+    /// Whether the piano plays its own clicks when that switch was never saved: until a sound is chosen, which the app then plays itself.
+    static func pianoClicks(stored: Bool?, sound: String?) -> Bool {
+        stored ?? (sound.flatMap(MetronomeSound.init(rawValue:)) == nil)
+    }
+
     func save(to defaults: UserDefaults = .standard) {
         defaults.set(rawValue, forKey: Self.defaultsKey)
     }

@@ -163,14 +163,17 @@ struct MetronomeVolume: Row {
     }
 }
 
-/// Which sound the metronome plays from the iPad: Korg KDM-3 by default, Piano Marvel, Mechanical, Woodblock or Beep.
+/// Which sound the metronome plays: Korg KDM-3 by default, Piano Marvel, Mechanical, Woodblock or Beep.
 struct MetronomeSoundRow: Row {
     @Environment(Player.self) private var player
-    let words = Words("Metronome sound", "Which tone it uses when the iPad plays it. From the piano, the piano's own sound.")
+    let words = Words("Metronome sound", "Which tone it uses when the iPad plays it. Choosing one plays it from the iPad; “Metronome from the piano” goes back to the piano's own clicks.")
 
     var body: some View {
-        @Bindable var player = player
-        SwiftUI.Picker(selection: $player.clickSound) { ForEach(MetronomeSound.allCases, id: \.self) { Text($0.rawValue).tag($0) } } label: { Named(words) }
+        SwiftUI.Picker(selection: Binding<MetronomeSound>(get: { player.clickSound }, set: { sound in
+                player.clickSound = sound
+                // The piano has only its own drum clicks: the chosen sound is the app's to play.
+                player.clicksOnKeyboard = false
+            })) { ForEach(MetronomeSound.allCases, id: \.self) { Text($0.rawValue).tag($0) } } label: { Named(words) }
             .pickerStyle(.menu)
     }
 }
