@@ -389,6 +389,13 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
     steps("6/8", "C5:4. G5:8 E5:8 C5:8 | C5:2.", (6, 8), [0, 720, 960, 1200])
 }
 
+/// The first round with the beat: what is worked begins with one in free tempo, which has no end by the clock, and is played first. `since`: when that was over.
+@MainActor func graded(_ reader: SightReader, _ hand: Hand) -> (own: Passage, number: Int, since: Double) {
+    hand.go(Clock.now + 900) { reader.passages.indices.contains(reader.playing) && !reader.passages[reader.playing].isPractice && reader.passages[reader.playing].isScheduled }
+    let number = reader.playing
+    return (reader.passages[number], number, number == 0 ? 0 : reader.passages[number - 1].end)
+}
+
 /// Thirds in Technique: together they are clean, one after the other not, and the tempo does not rise.
 @MainActor func thirds() {
     for ms in [0, 60] {
@@ -397,7 +404,7 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
         (settings.technique.pushes, settings.technique.tempo, settings.technique.keys, settings.technique.materials, settings.technique.forms) = (true, 80, [MusicKey(rawValue: 7)], ["major"], [.thirds])
         settings.technique.drill.hands = 0
         let (reader, _, _, hand) = session(.technique, settings); reader.start(settings, waiting: false)
-        let own = reader.passages[0]
+        let own = graded(reader, hand).own
         hand.change = { _, tick, key, hit in
             let isLow = own.piece.notes.filter { $0.start == tick && $0.key > 0 && $0.end > $0.start }.map(\.key).min() == key
             return [Hit(key: hit.key, on: hit.on + (isLow ? 0 : Double(ms) / 1000), off: hit.off)]
@@ -682,9 +689,9 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
     func check(_ name: String, _ subject: Subject, _ settings: Settings, _ part: SightReader.Part?, _ parts: Int, pauses: Bool) {
         Clock.now = 1000; Speeds.shared = Speeds(isKept: false)
         let (reader, player, _, hand) = session(subject, settings); reader.start(settings, waiting: false, part: part)
-        var own = reader.passages[0], odd: [String] = []
+        var (own, number, since) = graded(reader, hand), odd: [String] = []
         func look(_ clicks: [(at: Double, strong: Bool)], _ between: [Double], _ start: Double) {
-            let clicks = clicks.map(\.at).filter { $0 < own.end - 0.001 }, between = between.filter { $0 < own.end - 0.001 }
+            let clicks = clicks.map(\.at).filter { $0 > since - 0.01 && $0 < own.end - 0.001 }, between = between.filter { $0 > since - 0.01 && $0 < own.end - 0.001 }
             if !clicks.contains(where: { $0 < start - 0.001 }) { odd.append("no count") }
             var count = 0
             for at in clicks {
@@ -702,7 +709,7 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
         if pauses {
             hand.go(own.start + 2.2 * Double(own.beat) * own.tick); reader.pause()
             let (clicks, between) = (player.clicks.count, player.between.count)
-            hand.go(Clock.now + 3); reader.resume(); own = reader.passages[0]; hand.again(); hand.go(own.end - 0.1)
+            hand.go(Clock.now + 3); reader.resume(); own = reader.passages[number]; hand.again(); hand.go(own.end - 0.1)
             look(Array(player.clicks[clicks...]), Array(player.between[between...]), own.start + own.sounds(reader.from) * own.tick)
         } else {
             hand.go(own.end - 0.1)
@@ -776,7 +783,7 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
         Clock.now = 1000
         var settings = Settings(); settings.autoRhythm = false; (settings.rhythm.tempo, settings.rhythm.skills) = (45, [skill])
         let (reader, player, _, hand) = session(.rhythm, settings); reader.start(settings, waiting: false)
-        let own = reader.passages[0], tapping = own.tapping!; hand.go(own.end - 0.1)
+        let own = graded(reader, hand).own, tapping = own.tapping!; hand.go(own.end - 0.1)
         let lone = player.between.filter { at in tapping.isSparse && tapping.bends.contains { at > own.start + own.sounds($0.start) * own.tick + 0.001 && at < own.start + own.sounds($0.end) * own.tick - 0.001 } }
         expect("Rhythm, \(skill) at 45: \(player.between.count) ticks between, \(lone.count) of them where the beat is left out", lone.isEmpty && !player.between.isEmpty)
         reader.stop()
@@ -864,9 +871,9 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
         func played(_ swing: Double, _ width: Double) -> Int {
             var sum = 0.0
             for _ in 0..<12 {
-                Clock.now = 1000; var settings = Settings(); settings.autoRhythm = false; (settings.rhythm.skills, settings.rhythm.tempo) = ([skill], tempo)
+                Clock.now = 1000; Speeds.shared = Speeds(isKept: false); var settings = Settings(); settings.autoRhythm = false; (settings.rhythm.skills, settings.rhythm.tempo) = ([skill], tempo)
                 let (reader, _, _, hand) = session(.rhythm, settings); reader.start(settings, waiting: false)
-                let own = reader.passages[0]
+                let own = graded(reader, hand).own
                 hand.change = { _, tick, _, hit in let off = (tick / 120 % 2 == 1 ? swing : 0) + bell(width); return [Hit(key: hit.key, on: hit.on + off, off: hit.off + off)] }
                 hand.go(own.end + 1.3); sum += own.score.points / Double(own.score.count) / 12; reader.stop()
             }
@@ -1130,7 +1137,9 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
                 if isBlock, Clock.now >= sign + 1 { sign = Clock.now; practice.practise() }
                 guard reader.phase == .stopped || reader.passages.count != before || reader.playing != last || reader.passages.indices.contains(where: { tempos[$0] == nil }) else { return false }
                 let now = reader.passages
-                if now.count < page.count || !zip(page, now).allSatisfy({ $0 === $1 }) { odd.append("another one stands at \(zip(page, now).prefix { $0 === $1 }.count)") }
+                // What is put away for today in the last round in free tempo has no round after it.
+                let isPutAway = now.count < page.count && now.last?.isFree == true && now.last?.isPractice == true
+                if now.count < page.count && !isPutAway || !zip(page, now).allSatisfy({ $0 === $1 }) { odd.append("another one stands at \(zip(page, now).prefix { $0 === $1 }.count)") }
                 late += now.dropFirst(page.count).filter(\.comesLate).count
                 for number in now.indices {
                     if let tempo = tempos[number], tempo != now[number].tempo { odd.append("tempo of \(number) \(tempo), then \(now[number].tempo)") }
