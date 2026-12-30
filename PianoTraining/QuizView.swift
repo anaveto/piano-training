@@ -122,10 +122,11 @@ struct QuizChoice: View {
 struct AskedView: View {
     let trainer: Asker
     let settings: Settings
+    @Environment(\.horizontalSizeClass) private var size
 
     var body: some View {
         VStack(spacing: 14) {
-            Text(title).font(.title.bold()).lineLimit(1).minimumScaleFactor(0.6)
+            Text(title).font(.title.bold()).multilineTextAlignment(.center).lineLimit(size == .compact ? 2 : 1).minimumScaleFactor(0.6)
             if let explained { Text(explained).font(.title3).foregroundStyle(.secondary).multilineTextAlignment(.center).lineLimit(4).minimumScaleFactor(0.7).frame(maxWidth: 820).padding(.horizontal, 20) }
             if let question = trainer.question, let example = question.example {
                 PassageLayout {
@@ -272,22 +273,25 @@ struct ChoicesView: View {
     /// The key of the right one, once it may be seen.
     let right: Int?
     let choose: (Int) -> Void
+    @Environment(\.horizontalSizeClass) private var size
 
     var body: some View {
-        HStack(spacing: 10) {
+        // In a small window five answers beside each other need all of its width.
+        let isNarrow = size == .compact
+        HStack(spacing: isNarrow ? 4 : 10) {
             ForEach(choices.indices, id: \.self) { number in
                 Button { choose(number) } label: {
                     VStack(spacing: 4) {
                         Text(choices[number]).font(.title3.weight(.medium)).multilineTextAlignment(.center).lineLimit(4).minimumScaleFactor(0.7)
                         Text(["C", "D", "E", "F", "G"][number]).font(.headline).foregroundStyle(.secondary)
                     }
-                    .frame(maxWidth: .infinity, minHeight: 72).padding(.horizontal, 6)
+                    .frame(maxWidth: .infinity, minHeight: 72).padding(.horizontal, isNarrow ? 2 : 6)
                     .background(right == Question.keys[number] ? Color.accentColor.opacity(0.25) : Color.secondary.opacity(0.12), in: .rect(cornerRadius: 12)).contentShape(.rect)
                 }
                 .buttonStyle(.plain)
             }
         }
-        .padding(.horizontal, 20)
+        .padding(.horizontal, isNarrow ? 4 : 20)
     }
 }
 
