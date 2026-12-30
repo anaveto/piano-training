@@ -200,6 +200,17 @@ final class UITests: XCTestCase {
 
     /// The automatic mode is on from the first start; these tests are about the settings that it takes over. A training is
     /// entered `again` after that: the keyboard may have answered before.
+    /// New music comes once each, whatever was right: the switch on the page of a training.
+    func onlyOnce(line: UInt = #line) {
+        let toggle = app.switches["Each passage only once"]
+        scroll(to: toggle, line: line)
+        XCTAssertEqual(toggle.value as? String, "0", line: line)
+        let inner = toggle.switches.firstMatch
+        (inner.exists ? inner : toggle).tap()
+        settled(1)
+        XCTAssertEqual(toggle.value as? String, "1", line: line)
+    }
+
     func manual(again: XCUIElement? = nil, line: UInt = #line) {
         let toggle = app.switches["Automatic"]
         XCTAssertTrue(toggle.waitForExistence(timeout: 5), line: line)
@@ -504,6 +515,7 @@ final class UITests: XCTestCase {
         XCTAssertTrue(stepper("60 quarter notes a minute").exists)
         scroll(to: stepper("2 in a row"))
         XCTAssertTrue(stepper("2 in a row").exists)
+        onlyOnce()
         scroll(to: app.staticTexts["Wait in the same key signature"])
         XCTAssertTrue(app.staticTexts["Wait in the same key signature"].exists && stepper("4 beats").exists)
         XCTAssertTrue(app.staticTexts["Wait before another key signature"].exists && stepper("8 beats").exists)
@@ -597,6 +609,7 @@ final class UITests: XCTestCase {
         manual()
         XCTAssertTrue(app.buttons["Start"].waitForExistence(timeout: 5))
         shot("setup")
+        onlyOnce()
         scroll("Wrong keys")
         shot("strictness")
         stands("100 ms early or late")
@@ -5222,6 +5235,36 @@ final class UITests: XCTestCase {
         XCTAssertGreaterThan(accuracy(), 97)
     }
 
+    /// A passage to read that was not over 90% right stays: in free tempo until Done is tapped, then with the metronome. Perfect once, the next one comes.
+    func testUntilPerfect() {
+        app.terminate()
+        app.launchArguments = ["-checkUp", "NO", "-settings", "<" + Data(#"{"waitForPedal":false}"#.utf8).map { String(format: "%02x", $0) }.joined() + ">"]
+        app.launch()
+        for name in ["silent", "add A", "perfect", "exact"] { step(name) }
+        see("Connected")
+        app.buttons["Sight reading"].tap()
+        XCTAssertTrue(app.buttons["Start"].waitForExistence(timeout: 5))
+        app.buttons["Start"].tap()
+        XCTAssertTrue(begun)
+        func said(_ text: String, line: UInt = #line) {
+            XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", text)).firstMatch.waitForExistence(timeout: 90), text, line: line)
+        }
+        let done = app.buttons["Done"]
+        said("in free tempo, then once more with the metronome")
+        shot("not right")
+        XCTAssertTrue(done.waitForExistence(timeout: 20))
+        shot("in free tempo")
+        done.tap()
+        step("loud")
+        see(beginning: "Free tempo: now with the metronome", 5)
+        said("perfect, on to the next one")
+        shot("perfect")
+        XCTAssertFalse(done.exists)
+        // The first time, free tempo, the metronome again, and the next one.
+        XCTAssertTrue(line(4).waitForExistence(timeout: 10))
+        shot("the next one")
+    }
+
     /// A round in free tempo stays until Done is tapped, whatever is played or not; Skip leaves the exercise, and another one comes.
     func testDoneAndSkip() {
         app.terminate()
@@ -6885,6 +6928,7 @@ final class UITests: XCTestCase {
         scroll(to: stepper("2 in a row"))
         stepper("2 in a row").buttons.element(boundBy: 0).tap()
         XCTAssertTrue(stepper("1 in a row").waitForExistence(timeout: 3))
+        onlyOnce()
         step("pedal")
         XCTAssertTrue(begun)
         func captions() -> [String] {
