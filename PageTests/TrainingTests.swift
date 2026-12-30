@@ -19,7 +19,11 @@ import Testing
 
     /// Goes to a page of the menu that lies open at a training, does something there, and closes the menu.
     private func shared(_ app: Visit, _ name: String, _ change: () async throws -> Void) async throws {
+        // A first question that comes just now moves the page.
+        try await app.drawn.settle()
         try await app.tap("Settings")
+        try await app.wait(5, "the menu does not open") { app.drawn.window.rootViewController?.presentedViewController != nil }
+        try await app.drawn.settle()
         try await app.scroll(to: name, .button)
         try await app.tap(name)
         try await change()
@@ -76,7 +80,7 @@ import Testing
     /// The left pedal in place of the middle one, chosen in the menu; and without the wait it begins by itself.
     @Test func anotherPedal() async throws {
         let app = try await open(.notes, #"{"waitForPedal":false}"#)
-        try await app.wait(10, "it does not begin by itself") { app.one("Pause") != nil && app.one("Play again") != nil }
+        try await app.wait(10, "it does not begin by itself") { app.one("Pause") != nil && app.one("Skip") != nil }
         try await shared(app, "Pedal") { try await app.tap("Left") }
         #expect(Store.shared.settings.pedal == 67)
         // What the app does itself, over its first page (App.swift).
@@ -264,7 +268,7 @@ import Testing
         try await app.close()
     }
 
-    /// Another colour for the right notes, from iPadOS's own picker: the music shows it, the next start has it, and the first one comes back once that is confirmed.
+    /// Another colour for the right notes, as iPadOS's colour well hands it over: the music shows it, the next start has it, and the first one comes back once that is confirmed.
     @Test func colourOfRightNotes() async throws {
         for step in ["loud", "leave", "perfect", "exact"] { Drawn.step(step) }
         let app = try await open(.technique, #"{"autoTechnique":false,"waitForPedal":false,"scoresBars":false,"technique":{"materials":["major"],"forms":["Scale or arpeggio"],"tempo":120,"practice":"Off"}}"#)
@@ -278,8 +282,10 @@ import Testing
             #expect(Settings.load().rightColor == Store.shared.settings.rightColor)
         }
         func points(_ colour: [Double]) -> Int { app.drawn.picture.count(in: app.drawn.window.bounds) { r, g, b in zip([r, g, b], colour).allSatisfy { abs(Double($0) - 255 * $1) < 12 } } }
-        try await app.wait(20, "no right note") { app.everything.contains { $0.label!.hasPrefix("Line ") && $0.value?.hasPrefix("green 0") == false && $0.value?.hasPrefix("green ") == true } }
-        #expect(points(blue) > 20 && points(green()) == 0, "\(points(blue)), \(points(green()))")
+        // A round in free tempo comes first, and a count-off.
+        try await app.wait(45, "no right note") { app.everything.contains { $0.label!.hasPrefix("Line ") && $0.value?.hasPrefix("green 0") == false && $0.value?.hasPrefix("green ") == true } }
+        try await app.wait(5, "the right notes have not this colour") { points(blue) > 20 }
+        #expect(points(green()) == 0)
         try await app.tap("Settings")
         try await app.back()
         let shared = "Default values of what all trainings share"
