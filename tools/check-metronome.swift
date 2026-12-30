@@ -120,8 +120,12 @@ expect("all sounds have two different piano notes", MetronomeSound.allCases.allS
 expect("mechanical uses the mechanical pair", MetronomeSound.mechanical.files(privateClicks: false).beat == "Tick" && MetronomeSound.mechanical.files(privateClicks: false).subdivision == "Between")
 expect("mechanical uses private clicks only where present", MetronomeSound.mechanical.files(privateClicks: true).beat == "ClickOnBeat" && MetronomeSound.mechanical.files(privateClicks: true).subdivision == "ClickBetween")
 expect("other sounds ignore private clicks", MetronomeSound.kdm3.files(privateClicks: true).beat == "KDM3Beat" && MetronomeSound.beep.files(privateClicks: true).subdivision == "BeepSub")
-expect("no private clicks in this test bundle: every sound maps to its own files", MetronomeSound.allCases.allSatisfy { sound in
-    let bundled = sound.files(in: .main), plain = sound.files(privateClicks: false)
+// A folder of its own: beside this program the private clicks may lie.
+let bareFolder = FileManager.default.temporaryDirectory.appendingPathComponent("check-metronome-\(UUID().uuidString)")
+try! FileManager.default.createDirectory(at: bareFolder, withIntermediateDirectories: true)
+let bareBundle = Bundle(url: bareFolder)!
+expect("no private clicks in a bundle: every sound maps to its own files", MetronomeSound.allCases.allSatisfy { sound in
+    let bundled = sound.files(in: bareBundle), plain = sound.files(privateClicks: false)
     return bundled.beat == plain.beat && bundled.subdivision == plain.subdivision
 })
 
@@ -285,16 +289,17 @@ let sevenEight = MetronomeAudition(tempo: 60, metre: sevenEightMetre), clicks7 =
 expect("7/8 (2+2+3) at 60 plays three beats at 0, 1 and 2 s, the first two in two and the dotted one in three", sameTimes(times(clicks7.filter { !$0.between }), [0, 1, 2]) && sameTimes(times(clicks7.filter { $0.between }), [0.5, 1.5, 2.5, 3]) && abs(sevenEight.barSeconds - 3.5) < 0.0001)
 let sevenEightSlow = MetronomeAudition(tempo: 40, metre: sevenEightMetre), clicks7slow = sevenEightSlow.clicks()
 expect("7/8 (2+2+3) at 40 subdivides each 2-group beat in two and its dotted beat in three", sameTimes(times(clicks7slow.filter { !$0.between }), [0, 1.5, 3]) && sameTimes(times(clicks7slow.filter { $0.between }), [0.75, 2.25, 3.75, 4.5]) && abs(sevenEightSlow.barSeconds - 5.25) < 0.0001)
-// Every metre and tempo with the default rule and two other settings sets: the preview's beats and between clicks follow the shared rule exactly.
+// Every metre and tempo with the default rule and two other settings sets: the preview's beats and between clicks follow the shared rule, for beats of every tempo up to 600 clicks a minute.
 let rules = [MetronomeSubdivision.first, MetronomeSubdivision(divides: true, below: 120, least: 100, most: 300), MetronomeSubdivision(divides: false, below: 60, least: 80, most: 300)]
 var diverged: [String] = []
 for metre in MetronomeMetre.all {
-    for tempo in [10, 20, 30, 45, 59, 60, 61, 87, 90, 119, 120, 200, 399, 400] {
+    for tempo in [1, 10, 20, 30, 45, 59, 60, 61, 87, 90, 119, 120, 200, 399, 400, 499, 500] {
         for (index, rule) in rules.enumerated() {
+            let everywhere = MetronomeSubdivision(divides: rule.divides, below: .max, least: rule.least, most: 600)
             let audition = MetronomeAudition(tempo: tempo, metre: metre), clicks = audition.clicks(rule)
             var start = 0.0
             for length in metre.lengths {
-                let seconds = Double(length) / 480 * 60 / Double(tempo), parts = rule.parts(seconds, hands: [], isCompound: MetronomeMetre.isCompound(length))
+                let seconds = Double(length) / 480 * 60 / Double(tempo), divided = everywhere.parts(seconds, hands: [], isCompound: MetronomeMetre.isCompound(length)), parts = Double(divided) * 60 / seconds > 600.01 ? 1 : divided
                 let own = clicks.filter { $0.at >= start - 0.00001 && $0.at < start + seconds - 0.00001 }
                 let beats = own.filter { !$0.between }, between = own.filter { $0.between }
                 if beats.count != 1 || abs(beats[0].at - start) > 0.0001 || between.count != parts - 1 { diverged.append("\(metre.name) at \(tempo), rule \(index): \(between.count) between, not \(parts - 1)") }
