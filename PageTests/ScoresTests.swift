@@ -9,8 +9,8 @@ import WebKit
     private let piece = ScorePiece(id: "scan", title: "Rondo in C major", composer: "Beethoven, Ludwig van")
     private let list = PieceList(Made.packed(["composers": [["name": "Beethoven", "given": "Ludwig van"]], "works": [["id": "scan", "c": 0, "t": "Rondo in C major", "n": "Op. 51 No. 1", "play": 6]], "titles": []]))
 
-    /// Pages with lines and a number on each; `old`: yellow paper and a dark edge; `marks`: what the file says is in it.
-    static func pages(_ count: Int, old: Bool = false, marks: [(name: String, page: Int)] = []) -> Data {
+    /// Pages with lines and a number on each; `old`: yellow paper and a dark edge.
+    static func pages(_ count: Int, old: Bool = false) -> Data {
         let page = CGRect(x: 0, y: 0, width: 595, height: 842)
         return UIGraphicsPDFRenderer(bounds: page).pdfData { context in
             for number in 1...count {
@@ -21,8 +21,6 @@ import WebKit
                 for system in 0..<8 { for line in 0..<5 { context.fill(CGRect(x: 70, y: 110 + 80 * system + 6 * line, width: 455, height: 1)) } }
                 "\(number)".draw(at: CGPoint(x: 290, y: 60), withAttributes: [.font: UIFont.systemFont(ofSize: 20)])
             }
-            // An outline that PDFKit sets is not written.
-            if !marks.isEmpty { CGPDFContextSetOutline(context.cgContext, [kCGPDFOutlineChildren as String: marks.map { [kCGPDFOutlineTitle as String: $0.name, kCGPDFOutlineDestination as String: $0.page] as [String: Any] }] as CFDictionary) }
         }
     }
     static let notes = Data("""
@@ -115,26 +113,26 @@ import WebKit
         try await app.close()
     }
 
-    /// A file behind a link on a page of the web, notes from an address, and an address that nobody answers, which is told.
-    @Test func fromTheWeb() async throws {
+    /// The page of a place on the web, or of an address that is written.
+    private func finder(_ app: Visit, _ place: String) async throws {
+        top(app)
+        try await app.scroll(to: "Other places", begins: true)
+        try await app.tap("Other places", begins: true)
+        try await app.tap(place)
+        try await app.wait(10, "the finder") { app.drawn.views(UITextField.self).contains { $0.placeholder == "Words" } }
+    }
+    private func address(_ app: Visit, _ url: String) async throws {
+        if app.one("Empty the field") != nil { try await app.tap("Empty the field") }
+        try await app.write(url + "\n", in: "Words")
+    }
+
+    /// A file behind a link on a page of the web.
+    @Test func behindALink() async throws {
         Made.begin(list)
-        let served = try Served(["/": ("text/html", Data(#"<html><head><meta name="viewport" content="width=device-width"></head><body><a href="/rondo.pdf" style="position:fixed;inset:0;background:#fff">A4 .pdf</a></body></html>"#.utf8)),
-                                 "/rondo.pdf": ("application/pdf", Self.pages(3)), "/rondo.musicxml": ("application/vnd.recordare.musicxml+xml", Self.notes)])
+        let served = try Served(["/": ("text/html", Data(#"<html><head><meta name="viewport" content="width=device-width"></head><body><a href="/rondo.pdf" style="position:fixed;inset:0;background:#fff">A4 .pdf</a></body></html>"#.utf8)), "/rondo.pdf": ("application/pdf", Self.pages(3))])
         Web.page = try await served.address("/")
         let app = try await open()
-        func finder(_ place: String) async throws {
-            try await app.scroll(to: "Other places", begins: true)
-            try await app.tap("Other places", begins: true)
-            try await app.tap(place)
-            try await app.wait(10, "the finder") { app.drawn.views(UITextField.self).contains { $0.placeholder == "Words" } }
-        }
-        func address(_ url: String) async throws {
-            let field = try #require(app.drawn.views(UITextField.self).first { $0.placeholder == "Words" }), frame = field.convert(field.bounds, to: app.drawn.window)
-            try await app.touch(CGPoint(x: frame.minX + 40, y: frame.midY))
-            if app.one("Empty the field") != nil { try await app.tap("Empty the field") }
-            try await app.type(url + "\n")
-        }
-        try await finder("Mutopia")
+        try await finder(app, "Mutopia")
         try await app.wait(10, "the page of the web") { app.drawn.views(WKWebView.self).first.map { $0.estimatedProgress == 1 && !$0.isLoading && $0.url == Web.page } ?? false }
         #expect(Web.asked.first?.host()?.contains("mutopia") == true)
         let page = try #require(app.drawn.views(WKWebView.self).first), frame = page.convert(page.bounds, to: app.drawn.window)
@@ -149,15 +147,23 @@ import WebKit
         #expect(Originals.shared.all.first?.kind == .pages && Originals.shared.all.first?.count == 3)
         top(app)
         try await app.scroll(to: "Print the original pages")
-        try await finder("The web")
-        try await address(try await served.address("/rondo.musicxml").absoluteString)
+        try await app.close()
+    }
+
+    /// Notes from an address open as the piece; an address that nobody answers is told.
+    @Test func fromAnAddress() async throws {
+        Made.begin(list)
+        let served = try Served(["/rondo.musicxml": ("application/vnd.recordare.musicxml+xml", Self.notes)]), app = try await open()
+        try await finder(app, "The web")
+        try await address(app, try await served.address("/rondo.musicxml").absoluteString)
         try await app.see("Line 1, ", begins: true, within: 20)
-        #expect(Pieces.shared.all.first?.sheet.bars.count == 3)
+        #expect(Pieces.shared.all.first?.sheet.bars.count == 3 && Pieces.shared.all.first?.sheet.title == "Rondo in C major")
+        try await app.wait(5, "the finder closes") { app.drawn.window.rootViewController?.presentedViewController == nil }
         try await app.back()
         top(app)
         try await app.scroll(to: "Work on it")
-        try await finder("The web")
-        try await address("http://localhost:1/score.pdf")
+        try await finder(app, "The web")
+        try await address(app, "http://localhost:1/score.pdf")
         try await app.see("Not taken", within: 10)
         try await app.close()
     }
@@ -180,11 +186,11 @@ import WebKit
     }
 }
 
-@MainActor @Observable private final class Shows { var scores = false }
+@MainActor @Observable private final class Shows { var scores = false; var practises = false }
 
 /// What lies over the page of a piece is as high as the page, held across too: also where a field of it was written in before.
 @MainActor @Suite(.serialized) struct SheetsTests {
-    enum Kind: CaseIterable { case web, pages, print, scores }
+    enum Kind: CaseIterable { case web, pages, print, scores, practise }
 
     @Test(arguments: Kind.allCases, [false, true]) func high(_ kind: Kind, _ wasTyping: Bool) async throws {
         Made.begin()
@@ -195,7 +201,7 @@ import WebKit
             @Bindable var shows: Shows
             let desk: ScoreDesk, piece: ScorePiece, own: Work
             var body: some View {
-                NavigationStack { List { Text("Under it") }.searchable(text: $text).opensScores(desk, of: piece, player: Drawn.player) { _ in }.sheet(isPresented: $shows.scores) { ScoresSheet(piece: own, player: Drawn.player) { _ in } } }
+                NavigationStack { List { Text("Under it") }.navigationDestination(isPresented: $shows.practises) { PieceView(player: Drawn.player, statistics: Drawn.statistics, course: Courses.shared.passages, id: own.id) }.searchable(text: $text).opensScores(desk, of: piece, player: Drawn.player) { _ in }.sheet(isPresented: $shows.scores) { ScoresSheet(piece: own, player: Drawn.player) { _ in } } }
             }
         }
         let shows = Shows(), drawn = Drawn(Under(shows: shows, desk: desk, piece: piece, own: own), Drawn.across); defer { drawn.close() }
@@ -207,11 +213,15 @@ import WebKit
         case .pages: desk.pages = pages
         case .print: desk.printed = PrintSheet(own)
         case .scores: shows.scores = true
+        case .practise: shows.practises = true
         }
         func ends() -> CGFloat? {
+            // Its buttons stand at the lower end.
+            if kind == .practise { return drawn.controls.first { $0.name == "Listen" }.map { $0.frame.maxY / drawn.size.height } }
             let view: UIView? = switch kind {
             case .web: drawn.views(WKWebView.self).first
             case .pages: drawn.views(PDFView.self).first
+            case .practise: nil
             case .print, .scores: drawn.window.rootViewController?.presentedViewController == nil ? nil : drawn.views(UIScrollView.self).max { $0.bounds.height < $1.bounds.height }
             }
             return view.map { $0.convert($0.bounds, to: drawn.window).maxY / drawn.size.height }
