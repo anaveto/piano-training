@@ -94,8 +94,27 @@ import Testing
         reader.resume()
         hand.go(Clock.now + 180) { reader.report?.contains("% right") == true }
         // The loudness of a first step is said, too.
-        #expect(reader.report?.contains(subject == .keys ? "% right" : "100% right") == true, "\(reader.report ?? "nothing")")
+        #expect(reader.report?.contains(subject == .keys ? "% right" : "100% right") == true, "\(reader.report ?? "nothing"); \(reader.passages[0].account)")
         #expect(reader.passages[0].shownExtras.isEmpty && reader.passages[0].marks.allSatisfy { $0 == nil || $0 == .right })
+        reader.stop()
+    }
+
+    /// Up to one beat three fifths of a note are enough, also of each one of three in a swung beat.
+    @Test(arguments: ["Gee Baby, Ain't I Good To You", "Boplicity"]) func threeInASwungBeat(_ title: String) throws {
+        var settings = try Settings(saved: Data("{\(Self.common),\(Self.ends[4].1)}".utf8))
+        settings.leads.tunes = [try tune(title).id]
+        let (reader, _, _, hand) = session(.leads, settings)
+        reader.start(settings, waiting: false)
+        let first = reader.passages[0], beat = Double(Piece.quarter) * first.tick
+        // The one in the middle ends where the off-beat of the other hand is late.
+        #expect(first.piece.notes.contains { $0.end - $0.start == Piece.quarter / 3 && $0.start % Piece.quarter == Piece.quarter / 3 && first.sounds($0.start + Piece.quarter / 5) - first.sounds($0.start) > Double(Piece.quarter) * 0.3 })
+        hand.change = { _, _, _, hit in
+            var own = hit
+            if own.off - own.on < beat * 1.01 { own.off = own.on + (own.off - own.on) * 0.65 }
+            return [own]
+        }
+        hand.go(Clock.now + 180) { reader.report?.contains("% right") == true }
+        #expect(reader.report?.contains("100% right") == true, "\(reader.report ?? "nothing"); \(first.reasons.map(\.info))")
         reader.stop()
     }
 
