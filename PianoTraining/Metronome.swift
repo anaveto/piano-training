@@ -21,9 +21,9 @@ enum MetronomeSound: String, CaseIterable, Sendable {
         stored(defaults.string(forKey: defaultsKey))
     }
 
-    /// Whether the piano plays its own clicks when that switch was never saved: until a sound is chosen, which the app then plays itself.
-    static func pianoClicks(stored: Bool?, sound: String?) -> Bool {
-        stored ?? (sound.flatMap(MetronomeSound.init(rawValue:)) == nil)
+    /// Whether the piano plays the clicks when that switch was never saved: yes. The chosen sound plays there too, as its drum voice.
+    static func pianoClicks(stored: Bool?) -> Bool {
+        stored ?? true
     }
 
     func save(to defaults: UserDefaults = .standard) {
@@ -47,6 +47,19 @@ enum MetronomeSound: String, CaseIterable, Sendable {
     /// The files this sound plays. A copy with the private pair uses them for the mechanical sound alone.
     func files(privateClicks there: Bool) -> (beat: String, subdivision: String) {
         return self == .mechanical && there ? Self.privateClicks : resourceNames
+    }
+
+    /// The two GM2 percussion notes of the piano's Standard Drum Set on MIDI channel 10 for this sound: the beat click and the higher, shorter
+    /// subdivision click. Note numbers follow the drum map: the low wood block is 77 and the high 76, the low agogo 68 and the high 67. The device
+    /// log shows 31, 33, 34, 37 and 42 sent to the CA701; the other notes follow the CA-series Standard Set map (CN43/CA97 manual).
+    var pianoNotes: (beat: UInt8, subdivision: UInt8) {
+        switch self {
+        case .kdm3: return (33, 32)
+        case .pianoMarvel: return (54, 42)
+        case .mechanical: return (37, 31)
+        case .woodblock: return (77, 76)
+        case .beep: return (68, 67)
+        }
     }
 }
 
@@ -75,7 +88,7 @@ enum MetronomeClick: Int, CaseIterable, Sendable {
 }
 
 /// The loudness of the metronome, from 5 to 100 %. A square law keeps quiet settings quiet, and the ceiling leaves headroom so that the loudest
-/// click cannot reach full scale. The same curve drives the clicks of the iPad and the velocity of the piano's own metronome.
+/// click cannot reach full scale. The same curve drives the clicks of the iPad and the velocity of the piano's drum clicks.
 enum MetronomeGain {
     static let levels = 5...100
     /// Peak amplitude of the loudest click (a file is normalised to 0.9) at 100 %, leaving 10 dB of headroom under full scale.
