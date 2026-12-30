@@ -5235,12 +5235,12 @@ final class UITests: XCTestCase {
         XCTAssertGreaterThan(accuracy(), 97)
     }
 
-    /// A passage to read that was not over 90% right stays: in free tempo until Done is tapped, then with the metronome. Perfect once, the next one comes.
+    /// A passage to read that was not over 90% right stays: in free tempo until the pedal says that it is done, then with the metronome. Perfect once, the next one comes.
     func testUntilPerfect() {
         app.terminate()
         app.launchArguments = ["-checkUp", "NO", "-settings", "<" + Data(#"{"waitForPedal":false}"#.utf8).map { String(format: "%02x", $0) }.joined() + ">"]
         app.launch()
-        for name in ["silent", "add A", "perfect", "exact"] { step(name) }
+        for name in ["add A", "perfect", "exact"] { step(name) }
         see("Connected")
         app.buttons["Sight reading"].tap()
         XCTAssertTrue(app.buttons["Start"].waitForExistence(timeout: 5))
@@ -5250,13 +5250,16 @@ final class UITests: XCTestCase {
             XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", text)).firstMatch.waitForExistence(timeout: 90), text, line: line)
         }
         let done = app.buttons["Done"]
+        // The keyboard stops on the way.
+        see("Count 1", 20)
+        sleep(5)
+        step("leave")
         said("in free tempo, then once more with the metronome")
         shot("not right")
         XCTAssertTrue(done.waitForExistence(timeout: 20))
         shot("in free tempo")
-        done.tap()
-        step("loud")
-        see(beginning: "Free tempo: now with the metronome", 5)
+        // It plays all of it, and then presses the pedal.
+        see(beginning: "Free tempo: now with the metronome", 60)
         said("perfect, on to the next one")
         shot("perfect")
         XCTAssertFalse(done.exists)

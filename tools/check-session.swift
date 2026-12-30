@@ -659,7 +659,7 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
     func mark(_ note: String, _ speed: String = "<per-minute>80</per-minute>") -> String { "<direction><direction-type><metronome><beat-unit>\(note)</beat-unit>\(speed)</metronome></direction-type></direction>" }
     let said = [read(time("3+2+2", 8)), read(time("4", 4, " symbol='cut'")), read(time("4", 4, " symbol='common'")), read(time("4", 4), mark("half")), read(time("4", 4), mark("half", "<beat-unit>quarter</beat-unit>")), read(time("2", 2), mark("quarter")), read(time("6", 8), mark("eighth")), read(time("6", 8), mark("quarter"))]
     expect("what the page says: \(said)", said == ["3+2+2/8 120 eighth notes a minute", "2+2/4 30 half notes a minute", "4/4 60 quarter notes a minute", "2+2/4 30 half notes a minute", "4/4 60 quarter notes a minute", "2/2 30 half notes a minute", "6/8 120 eighth notes a minute", "3+3/8 40 dotted quarter notes a minute"])
-    var settings = Settings(); (settings.autoKeys, settings.waitForPedal, settings.reading.metres) = (false, false, ["3/8", "6/8", "9/8", "12/8"])
+    var settings = Settings(); (settings.autoKeys, settings.waitForPedal, settings.once, settings.reading.metres) = (false, false, true, ["3/8", "6/8", "9/8", "12/8"])
     var seen: [String: Int] = [:], odd: [String] = [], others: [String] = []
     for round in 0..<4 {
         Clock.now = 3000 + 2000 * Double(round)
@@ -2007,7 +2007,7 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
     let jazz = Set(Library.shared.works.filter { $0.style == "Jazz and blues" }.map(\.place))
     guard !jazz.isEmpty else { return print("    no jazz to read") }
     for (name, places, high, most) in [("everything", Optional<Set<String>>.none, 20, 0.02), ("jazz to level 2", jazz, 20, 0.2), ("jazz to level 5", jazz, 50, 0.05)] {
-        var settings = Settings(); (settings.autoKeys, settings.perKey, settings.gap, settings.gapSame, settings.options.dynamics) = (false, 4, 0, 0, .no)
+        var settings = Settings(); (settings.autoKeys, settings.perKey, settings.gap, settings.gapSame, settings.options.dynamics, settings.once) = (false, 4, 0, 0, .no, true)
         (settings.reading.chosen, settings.levelHigh) = (places, high)
         var rows = 0, metres = 0, swung = 0, straight = 0, joined = 0, mixed: [String] = [], wrong: [String] = []
         for round in 0..<16 {

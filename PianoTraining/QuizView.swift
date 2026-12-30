@@ -233,8 +233,8 @@ struct AskedView: View {
 
 /// A passage and what is below it: in a small window the passage keeps the height in which it can be read, and what is below gives way as far as it can.
 private struct PassageLayout: Layout {
-    /// As wide as this the notes are large enough.
-    static let least = 500.0, space = 14.0
+    /// As wide as this the notes are large enough, where the window has the room.
+    static let least = 640.0, space = 14.0
 
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize { proposal.replacingUnspecifiedDimensions(by: CGSize(width: Self.least, height: 300)) }
 
