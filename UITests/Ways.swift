@@ -180,10 +180,10 @@ extension UITests {
         let photos = XCUIApplication(bundleIdentifier: "com.apple.mobileslideshow"), system = XCUIApplication(bundleIdentifier: "com.apple.springboard")
         photos.launch()
         let all = photos.images.matching(NSPredicate(format: "label BEGINSWITH 'Photo, '"))
-        // The questions of the first start come at any moment, over the pictures.
+        // The questions of the first start come at any moment, over the pictures. Of the last picture only the upper part is free of the bar at the bottom.
         for _ in 0..<12 where !photos.buttons["Share"].firstMatch.waitForExistence(timeout: 2) {
             for button in [system.buttons["Don’t Allow"], photos.buttons["Continue"], photos.buttons["Not Now"]] where button.exists { button.tap() }
-            if all.count > 0 { all.element(boundBy: all.count - 1).tap() }
+            if all.count > 0 { all.element(boundBy: all.count - 1).coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.2)).tap() }
         }
         photos.buttons["Share"].firstMatch.tap()
         let own = photos.cells.matching(NSPredicate(format: "label CONTAINS 'Piano Training'")).firstMatch

@@ -32,6 +32,11 @@ import SwiftUI
         var client = MIDIClientRef(), piano = MIDIEndpointRef()
         MIDIClientCreateWithBlock("Page tests" as CFString, &client, nil)
         MIDISourceCreateWithProtocol(client, "Piano-A" as CFString, ._1_0, &piano)
+        // It is the chosen one, whatever other tests let play on this Mac.
+        var number: Int32 = 0
+        MIDIObjectGetIntegerProperty(piano, kMIDIPropertyUniqueID, &number)
+        let defaults = UserDefaults.standard, given = defaults.volatileDomain(forName: UserDefaults.argumentDomain)
+        defaults.setVolatileDomain(given.merging(["keyboardID": "midi:\(number)", "keyboardName": "Piano-A"]) { $1 }, forName: UserDefaults.argumentDomain)
         return Midi()
     }()
     static let player = Player(midi), statistics = Statistics()
