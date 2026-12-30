@@ -444,6 +444,8 @@ import Testing
         hand.go(Clock.now + 90) { reader.playing > 0 || reader.phase != .playing }
         #expect(own.secret.allSatisfy(own.isSeen) && graded.secret.allSatisfy { !graded.isSeen($0) })
         hand.go(Clock.now + 90) { reader.accuracy != nil }
+        // The last bar is shown when the last key is up.
+        hand.go(Clock.now + 1)
         #expect(graded.secret.allSatisfy(graded.isSeen))
         #expect(try #require(reader.accuracy) > 0.9)
         reader.stop()

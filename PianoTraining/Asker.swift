@@ -27,7 +27,7 @@ final class Asker {
     /// What is new stands there with its name: by ear once it was found, in Theory at once.
     var isNamed: Bool { isNew && (isFound || !isByEar) }
     /// The answer stands there.
-    var isOpen: Bool { isByEar ? isFound : phase == .shown || helps || isNamed }
+    var isAnswerShown: Bool { isByEar ? isFound : phase == .shown || helps || isNamed }
     private(set) var score = Score()
     private var attempt: Attempt?
     private var misses = 0
@@ -153,7 +153,7 @@ final class Asker {
 
     /// What is asked for in the question at hand.
     func guide(_ settings: Settings) -> Guide? {
-        question.flatMap { Guide.of(course.subject, $0.item, settings, .init(isCheckUp: settings[autoQuiz: course.subject] && course.isPlacing, isOpen: isOpen, asked: $0.key)) }
+        question.flatMap { Guide.of(course.subject, $0.item, settings, .init(isCheckUp: settings[autoQuiz: course.subject] && course.isPlacing, isOpen: isAnswerShown, asked: $0.key)) }
     }
 
     func stop() {
@@ -404,7 +404,7 @@ final class Asker {
     private func put(_ question: Question, isCounted: Bool) async throws {
         log.notice("quiz \(question.item, privacy: .public) asked in \(question.key.name, privacy: .public)\(self.isNew ? " new" : "", privacy: .public)")
         let given = question.given.map { $0.map(\.key) }, answer = question.answer.map { $0.map(\.key) }
-        log.notice("on the page: \(question.asks ?? "no words", privacy: .public), \(question.signature) signs, notes \(isOpen ? answer : given, privacy: .public)\(isOpen ? ", the answer, as \(self.isNew ? "it is new" : "help")" : "", privacy: .public); the answer is \(answer, privacy: .public)\(isCounted ? ", counted already" : "", privacy: .public)")
+        log.notice("on the page: \(question.asks ?? "no words", privacy: .public), \(question.signature) signs, notes \(isAnswerShown ? answer : given, privacy: .public)\(isAnswerShown ? ", the answer, as \(self.isNew ? "it is new" : "help")" : "", privacy: .public); the answer is \(answer, privacy: .public)\(isCounted ? ", counted already" : "", privacy: .public)")
         begin()
         // A passage with something new is heard before it is answered; the other questions of Theory are read.
         let item = course[question.item], isFirst = question.example != nil && settings[autoQuiz: .theory] && !course.isPlacing && item.stage == .learning && item.steps == 0

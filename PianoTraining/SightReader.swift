@@ -492,14 +492,14 @@ final class SightReader {
         read[number] != nil || turns[number].map { runs[$0].climb.begins != true || settings[practice: course.subject] != .beat } ?? (settings[practice: course.subject] == .free)
     }
 
-    /// What was clean once begins as it is graded, its notes hidden. After a mistake they stand there.
-    private func isByHeart(_ climb: Climb) -> Bool { climb.begins == true && !climb.isNew }
+    /// What was clean once, and a passage by heart, begins as it is graded, its notes hidden. After a mistake they stand there.
+    private func isByHeart(_ run: Run) -> Bool { run.climb.begins == true && (!run.climb.isNew || run.climbing?.variation == "heart") }
 
     /// A round before the one that is graded, by the settings as they are now; after the last failure of the day there is none. `after`: so many rounds after the one at hand.
     private func renew(round number: Int, after: Int, _ end: Int) {
-        let graded = passages[end - 1].isPractice ? renewed(passages[number], number) : passages[end - 1], climb = turns[number].map { runs[$0].climb }
+        let graded = passages[end - 1].isPractice ? renewed(passages[number], number) : passages[end - 1], run = turns[number].map { runs[$0] }, climb = run?.climb
         if let own = read[number] { return replace(number, with: free(graded, own)) }
-        replace(number, with: graded.practice(isFree: waits(number), keepsSecret: climb == nil && course.isPlacing, isByHeart: climb.map(isByHeart) ?? false, round: climb.map { "Free tempo, round \($0.played + 1 + after) of \($0.frees)" }, without: climb?.words))
+        replace(number, with: graded.practice(isFree: waits(number), keepsSecret: climb == nil && course.isPlacing, isByHeart: run.map(isByHeart) ?? false, round: climb.map { "Free tempo, round \($0.played + 1 + after) of \($0.frees)" }, without: climb?.words))
     }
 
     /// The round in free tempo of new music.
@@ -1098,7 +1098,7 @@ final class SightReader {
             let climb = runs.last!.climb, begins = climb.begins == true
             for number in climb.played..<max(climb.played, climb.frees) {
                 turns[passages.count] = runs.count - 1
-                before(passage.practice(isFree: !begins || settings[practice: course.subject] != .beat, keepsSecret: false, isByHeart: isByHeart(climb), round: "Free tempo, round \(number + 1) of \(climb.frees)", without: climb.words))
+                before(passage.practice(isFree: !begins || settings[practice: course.subject] != .beat, keepsSecret: false, isByHeart: isByHeart(runs.last!), round: "Free tempo, round \(number + 1) of \(climb.frees)", without: climb.words))
             }
             // After the last failure of the day nothing is graded any more.
             if climb.ends { isLeft = false } else { turns[passages.count] = runs.count - 1 }

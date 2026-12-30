@@ -165,7 +165,7 @@ struct AskedView: View {
         .accessibilityLabel("Play again")
     }
 
-    private var isOpen: Bool { trainer.isOpen }
+    private var isOpen: Bool { trainer.isAnswerShown }
     private var isByEar: Bool { trainer.course.subject != .theory }
 
     /// What the words and signs of the question mean: with what is new, and with the answer after a wrong one. In a check-up they are what is asked.

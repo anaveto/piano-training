@@ -2282,7 +2282,7 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
         hand.go(Clock.now + 20)
         reader.stop()
     }
-    says("a pause in a check-up", check, "check-up asks ", "check-up major:", "paused; next", "notes a minute, ")
+    says("a pause in a check-up", check, "check-up asks ", "check-up major:", "paused in ", "notes a minute, ")
 
     // A tone of the chord once more is no mistake, and the log says that it was one.
     Clock.now = 2000; settings = Settings(); settings.autoHarmony = false

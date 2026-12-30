@@ -30,7 +30,7 @@ import Testing
         await own.until { $0.solo.phase == .playing && $0.solo.beat > 4 }
         own.solo.toggle()
         #expect(own.solo.phase == .ready && own.solo.turn == nil)
-        #expect(own.solo.beat == -4)
+        #expect(own.solo.beat == -1)
         own.solo.stop()
     }
 
@@ -48,18 +48,18 @@ import Testing
         own.solo.stop()
     }
 
-    /// Trading fours: four bars of the app, four of one's own, with the last bar before them counted.
+    /// Trading fours: four bars of the app, four of one's own, with the beats of four seconds before them counted.
     @Test func tradingFours() async throws {
         let own = try Soloing("fours", "ii7-V7-Imaj7*2")
         own.isExact = true
         own.solo.toggle()
         await own.until { $0.solo.beat == 0 }
         #expect(own.solo.turn == .listen && own.stage == .app)
-        await own.until { $0.solo.turn == .soon(4) }
-        #expect(own.solo.beat == 12)
+        await own.until { $0.solo.turn == .soon(12) }
+        #expect(own.solo.beat == 4)
         await own.until { $0.solo.turn == .play }
         #expect(own.solo.beat == 16 && own.stage == .own)
-        #expect(own.turns == [.listen, .soon(4), .soon(3), .soon(2), .soon(1), .play])
+        #expect(own.turns == [.listen] + (1...12).reversed().map { .soon($0) } + [.play])
         await own.until { $0.solo.phase == .said }
         #expect(own.says(": 100% right · .* notes fit"), "\(own.solo.report ?? "nothing")")
         #expect(own.solo.strays == 0)

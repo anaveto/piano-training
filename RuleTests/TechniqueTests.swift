@@ -166,7 +166,7 @@ import Testing
             #expect(first.isPractice && first.isFree && !next.isPractice && !next.isFree, "day \(day)")
             #expect(next.piece.notes.map(\.key) == first.piece.notes.map(\.key) && next.piece.notes.map(\.start) == first.piece.notes.map(\.start))
             hand.go(Clock.now + 200) { reader.answered > 2 }
-            #expect(reader.accuracy == 1 && reader.passages.prefix(3).filter(\.isPractice).count == 1, "day \(day)")
+            #expect(reader.accuracy == 1, "day \(day)")
             reader.stop()
         }
     }

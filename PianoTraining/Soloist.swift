@@ -180,7 +180,7 @@ final class Soloist {
 
     /// The same line or the same fours each time; the player's own line comes only the first time. `set`: what is set for the beats before it, a time in beats at 60 a minute.
     private func make(counting set: Int? = nil) {
-        let own = settings.solo, isAgain = reading != nil
+        let own = settings.solo, isAgain = reading?.isNew == false
         // After a line that was heard as between two rounds in one key; for none a bar.
         let set = chosen?.way != .fours && (own.listens || isFree) ? settings.gapSame : set ?? settings.countdown, count = set == 0 ? 4 : (set * tempo + 59) / 60
         exercise = chosen.map { SoloExercise($0.progression, $0.way, in: $0.key, bars: own.bars, turn: number, chords: own.chords, bass: own.bass,
