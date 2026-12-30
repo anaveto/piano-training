@@ -1,10 +1,8 @@
 // Measures what single slips do to the tempo of an exercise over eight weeks (Push.swift): a turn a day, in one key, two and fifteen, with a slip in 0 to 10 % of
 // the rounds, for a player who gets better, who stays, whose start was too fast, and who can do less after four weeks.
-//   swiftc -O -swift-version 5 -o check-slips check-slips.swift(as main.swift) ../PianoTraining/{Push,Kept,Day}.swift; ./check-slips
+//   tools/session/build.sh OUT tools/check-slips.swift; OUT
 import Foundation
 import os
-
-let log = Logger(OSLog.disabled)
 
 var bad = 0
 func say(_ ok: Bool, _ text: String) { if !ok { bad += 1 }; print(ok ? "ok " : "BAD", text) }

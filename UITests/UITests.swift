@@ -8,6 +8,8 @@ final class UITests: XCTestCase {
     override func setUp() {
         XCUIDevice.shared.orientation = .portrait
         continueAfterFailure = false
+        // The common ways begin with settings of their own (Ways.swift).
+        if name.contains("testWay") { return }
         // Every training would begin with one (testSkills).
         if !name.contains("testSkills") { app.launchArguments = ["-checkUp", "NO"] }
         app.launch()
@@ -200,6 +202,17 @@ final class UITests: XCTestCase {
 
     /// The automatic mode is on from the first start; these tests are about the settings that it takes over. A training is
     /// entered `again` after that: the keyboard may have answered before.
+    /// New music comes once each, whatever was right: the switch on the page of a training.
+    func onlyOnce(line: UInt = #line) {
+        let toggle = app.switches["Each passage only once"]
+        scroll(to: toggle, line: line)
+        XCTAssertEqual(toggle.value as? String, "0", line: line)
+        let inner = toggle.switches.firstMatch
+        (inner.exists ? inner : toggle).tap()
+        settled(1)
+        XCTAssertEqual(toggle.value as? String, "1", line: line)
+    }
+
     func manual(again: XCUIElement? = nil, line: UInt = #line) {
         let toggle = app.switches["Automatic"]
         XCTAssertTrue(toggle.waitForExistence(timeout: 5), line: line)
@@ -501,8 +514,10 @@ final class UITests: XCTestCase {
         XCTAssertTrue(app.buttons["Start"].waitForExistence(timeout: 5))
         shot("setup")
         app.swipeUp()
-        XCTAssertTrue(stepper("60 quarter notes a minute").exists)
+        XCTAssertTrue(app.staticTexts["60 quarter notes a minute"].exists)
+        scroll(to: stepper("2 in a row"))
         XCTAssertTrue(stepper("2 in a row").exists)
+        onlyOnce()
         scroll(to: app.staticTexts["Wait in the same key signature"])
         XCTAssertTrue(app.staticTexts["Wait in the same key signature"].exists && stepper("4 beats").exists)
         XCTAssertTrue(app.staticTexts["Wait before another key signature"].exists && stepper("8 beats").exists)
@@ -569,7 +584,7 @@ final class UITests: XCTestCase {
         settled(1)
         XCTAssertTrue(app.buttons["Start"].exists)
         // The keys of this session: the second line was not played. They stand below the choice of keys.
-        app.swipeDown()
+        for _ in 0..<12 where !app.staticTexts["Most errors"].exists { app.swipeDown() }
         for _ in 0..<6 where !app.staticTexts["Most errors"].exists { app.swipeUp(velocity: 400) }
         XCTAssertTrue(app.staticTexts["Most errors"].waitForExistence(timeout: 3))
         XCTAssertGreaterThan(wrong().count, 0)
@@ -596,6 +611,7 @@ final class UITests: XCTestCase {
         manual()
         XCTAssertTrue(app.buttons["Start"].waitForExistence(timeout: 5))
         shot("setup")
+        onlyOnce()
         scroll("Wrong keys")
         shot("strictness")
         stands("100 ms early or late")
@@ -865,6 +881,7 @@ final class UITests: XCTestCase {
         step("add B")
         app.navigationBars.buttons.firstMatch.tap()
         sound {
+            scroll(to: app.staticTexts["Piano-B"])
             app.staticTexts["Piano-B"].tap()
             shot("two keyboards")
         }
@@ -1016,6 +1033,28 @@ final class UITests: XCTestCase {
         XCUIDevice.shared.orientation = .portrait
     }
 
+    /// A window as narrow as the system makes it: the passage that a question is about can be read.
+    func testTheoryInSmallWindow() throws {
+        for (kind, item, title) in [("home", "home:minor", "Which key is this in\\? Play its tonic"), ("foreign", "foreign:suspension", "The coloured note is not in its chord. What does it do\\?")] {
+            app.terminate()
+            let settings = "{\"autoTheory\":false,\"theory\":{\"isTheory\":true,\"kinds\":[\"\(kind)\"],\"chosen\":[\"\(item)\"],\"spacing\":4}}"
+            app.launchArguments = ["-checkUp", "NO", "-settings", "<" + Data(settings.utf8).map { String(format: "%02x", $0) }.joined() + ">"]
+            app.launch()
+            for name in ["leave", "add A", "perfect", "silent"] { step(name) }
+            see("Connected")
+            enter(app.buttons["Keys, intervals, analysis"])
+            XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label MATCHES %@", title)).firstMatch.waitForExistence(timeout: 40), title)
+            // By the corner at its lower right.
+            let corner = app.coordinate(withNormalizedOffset: CGVector(dx: 0.995, dy: 0.995))
+            if app.frame.width > 600 { corner.press(forDuration: 0.3, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.95))) }
+            settled(2)
+            shot("\(kind) in a small window")
+            try XCTSkipUnless(app.frame.width < 600, "the window keeps its size, \(app.frame.width)")
+            let line = app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH 'Line 1, bars 1 to'")).firstMatch
+            XCTAssertGreaterThan(line.frame.width, 0.75 * app.frame.width, "\(kind): \(line.frame) in \(app.frame)")
+        }
+    }
+
     /// Theory on passages of real pieces: the coloured chord, what comes after it, the key, the ending, a note outside the chord, and a change of key.
     func testTheoryPassages() {
         for (kind, item, title, answer) in [
@@ -1114,20 +1153,24 @@ final class UITests: XCTestCase {
         begin("tones", "I-V-vi-IV", [])
         shot("ready")
         step("pedal")
-        sleep(9)
-        shot("tones")
         // First the app plays alone, then the line is copied, then comes one's own.
-        see("Your turn in 4", 30)
-        see("Copy the line, the app plays along", 15)
+        see("Copy the line, the app plays along", 30)
         sleep(1)
-        shot("copy")
-        see("Your own line now: keep going", 15)
+        shot("tones")
+        see("Your own line now: keep going", 30)
         sleep(1)
         shot("own")
-        said(".*: [0-9]+ ?% right · the line: [0-9]+ of [0-9]+ notes · .*notes fit")
+        said(".*: [0-9]+ ?% right · the line: [0-9]+ of [0-9]+ notes · .*notes fit · in free tempo, then once more with the metronome")
         shot("tones said")
+        // Each fourth note was wrong: the same line comes again, first in free tempo until the user is done, then with the metronome.
+        see("Copy the line, as slowly as you like", 30)
+        shot("in free tempo")
+        app.buttons["Done"].tap()
+        see("Now with the metronome", 5)
+        see("Copy the line, the app plays along", 30)
+        sleep(1)
+        shot("copy")
         // The pedal stops it, and begins again.
-        sleep(8)
         step("pedal")
         see(sign)
 
@@ -1235,6 +1278,8 @@ final class UITests: XCTestCase {
         sleep(5)
         shot("goes on landscape")
         XCUIDevice.shared.orientation = .portrait
+        // A tap while the page still turns lands where the button was, on "Back".
+        settled(2)
         app.buttons["Settings"].tap()
         XCTAssertTrue(app.switches["Show the first note"].waitForExistence(timeout: 5) || app.staticTexts["Known"].exists)
         for _ in 0..<16 where !app.switches["Show the first note"].isHittable { app.swipeUp(velocity: 500) }
@@ -1291,7 +1336,8 @@ final class UITests: XCTestCase {
         see("Connected")
         enter(training)
         // Not even a hundred right answers make a note known on the first day; one more on the next day does.
-        sleep(45)
+        // Rows that come early take the time of 25 answers, so there is time for more than a hundred.
+        sleep(80)
         XCTAssertEqual(known(), "0")
         shot("first day")
         app.terminate()
@@ -1408,7 +1454,8 @@ final class UITests: XCTestCase {
             let settings = "{\"autoKeys\":false,\"levelHigh\":100,\"gap\":1,\"gapSame\":1,\"sightKeys\":[4,18],\"reading\":{\"marks\":[\"\(mark)\"]}}"
             app.launchArguments = ["-checkUp", "NO", "-settings", "<" + Data(settings.utf8).map { String(format: "%02x", $0) }.joined() + ">"]
             app.launch()
-            for name in ["add A", "exact"] { step(name) }
+            // The keyboard does not go on with the passage before.
+            for name in ["leave", "add A", "exact"] { step(name) }
             see("Connected")
             app.buttons["Sight reading"].tap()
             step("pedal")
@@ -1601,7 +1648,7 @@ final class UITests: XCTestCase {
     /// The bars disappear, five seconds to look at each exercise first.
     func testAutomaticExtracts() {
         app.terminate()
-        let settings = #"{"hidesPlayed":true,"look":5,"gap":0,"gapSame":0,"silentBars":1,"clickBars":1}"#
+        let settings = #"{"hidesPlayed":true,"look":5,"gap":0,"gapSame":0,"silentBars":1,"clickBars":1,"once":true}"#
         app.launchArguments = ["-checkUp", "NO", "-settings", "<" + Data(settings.utf8).map { String(format: "%02x", $0) }.joined() + ">"]
         app.launch()
         step("add A")
@@ -2391,7 +2438,7 @@ final class UITests: XCTestCase {
     }
 
     /// Opens a card of the home screen; one that was opened stays so.
-    private func open(_ card: String) {
+    func open(_ card: String) {
         let head = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", card + ": ")).firstMatch
         XCTAssertTrue(head.waitForExistence(timeout: 10), card)
         if head.value as? String == "open" { return }
@@ -5193,6 +5240,39 @@ final class UITests: XCTestCase {
         XCTAssertGreaterThan(accuracy(), 97)
     }
 
+    /// A passage to read that was not over 90% right stays: in free tempo until the pedal says that it is done, then with the metronome. Perfect once, the next one comes.
+    func testUntilPerfect() {
+        app.terminate()
+        app.launchArguments = ["-checkUp", "NO", "-settings", "<" + Data(#"{"waitForPedal":false}"#.utf8).map { String(format: "%02x", $0) }.joined() + ">"]
+        app.launch()
+        for name in ["add A", "perfect", "exact"] { step(name) }
+        see("Connected")
+        app.buttons["Sight reading"].tap()
+        XCTAssertTrue(app.buttons["Start"].waitForExistence(timeout: 5))
+        app.buttons["Start"].tap()
+        XCTAssertTrue(begun)
+        func said(_ text: String, line: UInt = #line) {
+            XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", text)).firstMatch.waitForExistence(timeout: 90), text, line: line)
+        }
+        let done = app.buttons["Done"]
+        // The keyboard stops on the way.
+        see("Count 1", 20)
+        sleep(5)
+        step("leave")
+        said("in free tempo, then once more with the metronome")
+        shot("not right")
+        XCTAssertTrue(done.waitForExistence(timeout: 20))
+        shot("in free tempo")
+        // It plays all of it, and then presses the pedal.
+        see(beginning: "Free tempo: now with the metronome", 60)
+        said("perfect, on to the next one")
+        shot("perfect")
+        XCTAssertFalse(done.exists)
+        // The first time, free tempo, the metronome again, and the next one.
+        XCTAssertTrue(line(4).waitForExistence(timeout: 10))
+        shot("the next one")
+    }
+
     /// A round in free tempo stays until Done is tapped, whatever is played or not; Skip leaves the exercise, and another one comes.
     func testDoneAndSkip() {
         app.terminate()
@@ -5257,7 +5337,7 @@ final class UITests: XCTestCase {
         lead(to: "Tempo and practice round")
         for name in ["First tempo", "Rounds in free tempo after a mistake"] { XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", name)).firstMatch.waitForExistence(timeout: 5), name) }
         shot("settings")
-        stepper("60 quarter notes a minute").buttons.element(boundBy: 1).tap()
+        app.buttons["90, First tempo"].tap()
         app.buttons["Done"].tap()
         app.navigationBars.buttons.firstMatch.tap()
         // The first tempo is that of Technique, too; the practice round is not.
@@ -5266,7 +5346,7 @@ final class UITests: XCTestCase {
         find(app.buttons["In free tempo"])
         XCTAssertTrue(app.buttons["In free tempo"].isSelected)
         lead(to: "Tempo and practice round")
-        XCTAssertTrue(stepper("65 quarter notes a minute").exists)
+        XCTAssertTrue(app.staticTexts["90 quarter notes a minute"].exists)
         shot("settings of Technique")
         app.buttons["Done"].tap()
     }
@@ -5899,7 +5979,10 @@ final class UITests: XCTestCase {
         }
         step("add A")
         see("Connected")
-        sound { XCTAssertTrue(stepper("20 ms").exists) }
+        sound {
+            for _ in 0..<8 where !stepper("20 ms").exists { app.swipeUp(velocity: 400) }
+            XCTAssertTrue(stepper("20 ms").exists)
+        }
         enter(training)
         XCTAssertTrue(app.buttons["Settings"].waitForExistence(timeout: 5))
         sleep(2)
@@ -6262,14 +6345,14 @@ final class UITests: XCTestCase {
             step("pedal")
         }
         func sign(_ text: String) -> XCUIElement { app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", text)).firstMatch }
-        begin("{\"tempo\":120,\"autoKeys\":false,\"ahead\":2}")
+        begin("{\"tempo\":120,\"autoKeys\":false,\"ahead\":2,\"once\":true}")
         XCTAssertTrue(sign("Count-off, 4 beats").waitForExistence(timeout: 30))
         sleep(1)
         shot("count-off to come")
         for number in 1...6 { usleep(1_500_000); shot("count-off \(number)") }
         XCTAssertTrue(sign("Count-off, 8 beats").waitForExistence(timeout: 60))
         shot("another key")
-        begin("{\"tempo\":120,\"autoKeys\":false,\"ahead\":2,\"gap\":0,\"gapSame\":0}")
+        begin("{\"tempo\":120,\"autoKeys\":false,\"ahead\":2,\"once\":true,\"gap\":0,\"gapSame\":0}")
         XCTAssertTrue(sign("Goes on").waitForExistence(timeout: 30))
         for number in 1...4 { usleep(2_500_000); shot("goes on \(number)") }
         // Another key is counted off all the same, by a whole bar.
@@ -6364,10 +6447,10 @@ final class UITests: XCTestCase {
             XCTAssertTrue(any("Korg KDM-3").waitForExistence(timeout: 5), "the default iPad sound is Korg KDM-3")
             choose("iPad beat sound", "Piano Marvel")
             choose("iPad subdivision sound", "Beep")
-            let listenTempo = app.steppers.matching(NSPredicate(format: "label ENDSWITH %@", ", Listen tempo")).firstMatch
+            let listenTempo = app.buttons["90, Listen tempo"].firstMatch
             seek(listenTempo)
-            for _ in 0..<10 { listenTempo.buttons.element(boundBy: 1).tap() }
-            XCTAssertTrue(app.steppers["70 quarter notes a minute, Listen tempo"].waitForExistence(timeout: 3), "the listen tempo changes")
+            listenTempo.tap()
+            XCTAssertTrue(app.staticTexts["90 quarter notes a minute"].waitForExistence(timeout: 3), "the listen tempo changes")
             choose("Listen time signature", "3/4")
             let source = app.switches["Metronome from the piano"].firstMatch
             seek(source)
@@ -6456,23 +6539,24 @@ final class UITests: XCTestCase {
             scroll(to: beatVolume)
             stands(at: "60%", beatVolume, "Beat volume")
             stands(at: "80%", subVolume, "Subdivision volume")
-            let savedTempo = app.steppers.matching(NSPredicate(format: "label ENDSWITH %@", ", Listen tempo")).firstMatch
-            seek(savedTempo)
-            XCTAssertTrue(app.steppers["70 quarter notes a minute, Listen tempo"].waitForExistence(timeout: 3), "the listen tempo stays")
-            XCTAssertTrue(any("3/4").waitForExistence(timeout: 3), "the listen time signature stays")
-            seek(menuButton("iPad beat sound"))
-            XCTAssertTrue(any("Piano Marvel").waitForExistence(timeout: 5))
-            seek(menuButton("iPad subdivision sound"))
-            XCTAssertTrue(any("Beep").waitForExistence(timeout: 5))
+            // From the top of the page to its end: held across, a swipe down moves the sheet of the settings, not its page.
             seek(menuButton("Keyboard beat sound"))
             XCTAssertTrue(any("Open Cuica").waitForExistence(timeout: 5), "the keyboard beat chosen while ticking stays")
             seek(menuButton("Keyboard subdivision sound"))
             XCTAssertTrue(any("Low Wood Block").waitForExistence(timeout: 5), "the keyboard subdivision chosen earlier stays")
+            seek(menuButton("iPad beat sound"))
+            XCTAssertTrue(any("Piano Marvel").waitForExistence(timeout: 5))
+            seek(menuButton("iPad subdivision sound"))
+            XCTAssertTrue(any("Beep").waitForExistence(timeout: 5))
+            seek(app.buttons["90, Listen tempo"].firstMatch)
+            XCTAssertTrue(app.staticTexts["90 quarter notes a minute"].waitForExistence(timeout: 3), "the listen tempo stays")
+            seek(menuButton("Listen time signature"))
+            XCTAssertTrue(any("3/4").waitForExistence(timeout: 3), "the listen time signature stays")
             let saved = app.switches["Metronome from the piano"].firstMatch
             seek(saved)
             XCTAssertEqual(saved.value as? String, "1", "the piano's clicks stay on after relaunch")
         }
-        // The listen preview subdivides as the practice metronome does: 4/4 at 120 beats only, 6/8 in threes, 4/4 below 60 in two.
+        // The listen preview subdivides at every tempo up to 600 clicks a minute: 4/4 in two, 6/8 in threes.
         func quickListen(_ tempo: Int, _ metre: String, for seconds: UInt32) {
             app.terminate()
             let settings = "<" + Data(#"{"tempo":50,"autoKeys":false,"ahead":2}"#.utf8).map { String(format: "%02x", $0) }.joined() + ">"
@@ -6495,6 +6579,118 @@ final class UITests: XCTestCase {
         quickListen(120, "4/4", for: 3)
         quickListen(60, "6/8", for: 4)
         quickListen(59, "4/4", for: 5)
+    }
+
+    /// Going through the sounds of the metronome: one for both, at 120, each at its own volume; one is hidden, heard among the hidden ones and brought back. The tempo by each way.
+    func testMetronomeSounds() {
+        app.terminate()
+        app.launchArguments = ["-checkUp", "NO", "-output", "Everything on the keyboard"]
+        app.launch()
+        for name in ["leave", "add A"] { step(name) }
+        see("Connected")
+        func seek(_ element: XCUIElement, line: UInt = #line) {
+            func isThere() -> Bool { element.exists && element.isHittable && element.frame.midY < app.frame.height * 0.9 }
+            for turn in 0..<24 {
+                if isThere() { return }
+                turn < 12 ? app.swipeUp(velocity: 400) : app.swipeDown(velocity: 400)
+            }
+            XCTFail("not reached: \(element)", line: line)
+        }
+        func press(_ name: String, _ times: Int = 1, line: UInt = #line) {
+            let button = app.buttons[name].firstMatch
+            seek(button, line: line)
+            for _ in 0..<times { button.tap() }
+        }
+        func shows(_ sound: String, line: UInt = #line) { XCTAssertTrue(any(sound).waitForExistence(timeout: 3), "not shown: \(sound)", line: line) }
+        func tempo(_ value: Int, line: UInt = #line) { XCTAssertTrue(app.staticTexts["\(value) quarter notes a minute"].waitForExistence(timeout: 5), "not at \(value)", line: line) }
+        let toggle = app.switches["Same sound for beat and subdivision"].firstMatch
+        sound {
+            seek(stepper("100%, Beat volume"))
+            for _ in 0..<10 { app.steppers.matching(NSPredicate(format: "label ENDSWITH 'Beat volume'")).firstMatch.buttons.element(boundBy: 0).tap() }
+            for _ in 0..<16 { app.steppers.matching(NSPredicate(format: "label ENDSWITH 'Subdivision volume'")).firstMatch.buttons.element(boundBy: 0).tap() }
+            XCTAssertTrue(stepper("50%, Beat volume").exists && stepper("20%, Subdivision volume").exists)
+            shot("two sounds")
+            seek(toggle)
+            toggle.switches.firstMatch.tap()
+            press("120, Listen tempo")
+            tempo(120)
+            press("Listen to the metronome")
+            for name in ["Mute Cuica", "Open Cuica", "Mute Triangle"] {
+                press("Next keyboard beat sound")
+                shows(name)
+                print("SOUND \(name)")
+                sleep(2)
+            }
+            shot("one sound for both")
+            press("Hide Mute Triangle, keyboard beat sound")
+            shows("Open Triangle")
+            press("Previous keyboard beat sound")
+            shows("Open Cuica")
+            press("Show 1 hidden sounds")
+            press("Next keyboard beat sound")
+            shows("Mute Triangle")
+            print("SOUND hidden Mute Triangle")
+            sleep(2)
+            shot("among the hidden")
+            press("Bring back Mute Triangle, keyboard beat sound")
+            press("Done with hidden sounds")
+            shows("Mute Triangle")
+            press("Hide Mute Triangle, keyboard beat sound")
+            press("Hide Korg KDM-3, iPad beat sound")
+            shows("Piano Marvel")
+            press("Stop listening")
+            seek(toggle)
+            toggle.switches.firstMatch.tap()
+            shows("Low Wood Block")
+            shows("Hi Wood Block")
+            // The wheel: a tap beside its middle, a slow turn, a fast one, and each of the usual tempos.
+            seek(app.buttons["30, Listen tempo"].firstMatch)
+            for value in [30, 60, 90, 160, 200, 120] { press("\(value), Listen tempo"); tempo(value) }
+            let wheel = app.pickerWheels.firstMatch
+            print("WHEEL \(wheel.debugDescription)")
+            func at(_ x: CGFloat) -> XCUICoordinate { wheel.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).withOffset(CGVector(dx: x, dy: 0)) }
+            at(46).tap()
+            tempo(121)
+            at(100).press(forDuration: 0.05, thenDragTo: at(-38), withVelocity: 120, thenHoldForDuration: 0.3)
+            tempo(124)
+            shot("wheel")
+            func now() -> Int { Int(app.staticTexts.matching(NSPredicate(format: "label ENDSWITH ' quarter notes a minute'")).firstMatch.label.prefix { $0 != " " }) ?? 0 }
+            for speed: Double in [1500, 4000, 8000] {
+                let before = now()
+                at(150).press(forDuration: 0.02, thenDragTo: at(-150), withVelocity: XCUIGestureVelocity(speed), thenHoldForDuration: 0)
+                sleep(4)
+                print("WHEEL at \(speed) points a second: \(before) to \(now())")
+                // 300 points are six or seven numbers: the rest it runs by itself.
+                XCTAssertGreaterThan(now(), before + 10, "a fast turn runs on")
+            }
+        }
+        app.terminate()
+        app.launch()
+        see("Connected")
+        sound {
+            press("Show 2 hidden sounds")
+            press("Next keyboard beat sound")
+            shows("Mute Triangle")
+            press("Done with hidden sounds")
+            shows("Low Wood Block")
+            XCUIDevice.shared.orientation = .landscapeLeft
+            settled(2)
+            seek(app.buttons["30, Listen tempo"].firstMatch)
+            shot("across")
+        }
+        // With large text the usual tempos stand in two lines.
+        XCUIDevice.shared.orientation = .portrait
+        app.terminate()
+        app.launchArguments += ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityL"]
+        app.launch()
+        see("Connected")
+        sound {
+            press("Next keyboard beat sound")
+            shot("large text")
+            press("200, Listen tempo")
+            tempo(200)
+            shot("large text, tempo")
+        }
     }
 
     /// In the check-up of each training there is a way out of guessing: the next question comes, and soon the check-up is over.
@@ -6828,7 +7024,7 @@ final class UITests: XCTestCase {
     }
 
     /// iPadOS's print dialogue opens, and a tap beside it closes it. "Print" in it is never tapped: the simulator reaches the printers of the house.
-    private func dialogue(_ button: XCUIElement) {
+    func dialogue(_ button: XCUIElement) {
         button.tap()
         let isOpen = app.staticTexts["Copies"].firstMatch.waitForExistence(timeout: 30)
         sleep(4)
@@ -6850,8 +7046,10 @@ final class UITests: XCTestCase {
         XCTAssertEqual(standing("Learning "), ["C", "Am"].map { "Learning \($0), level 1.0 to read (the book's grade 2): 0 of 4" })
         XCTAssertEqual(standing("Known: "), ["Known: 0 of 150"])
         shot("setup")
+        scroll(to: stepper("2 in a row"))
         stepper("2 in a row").buttons.element(boundBy: 0).tap()
         XCTAssertTrue(stepper("1 in a row").waitForExistence(timeout: 3))
+        onlyOnce()
         step("pedal")
         XCTAssertTrue(begun)
         func captions() -> [String] {

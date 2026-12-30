@@ -126,20 +126,23 @@ struct RhythmBeat: Rowed {
 
     var rows: some Part {
                 Section("Beat") {
-                    When(!settings.autoRhythm, "Automatic", "off") { Number(Words.tempo.name, "In 6/8, 9/8 and 12/8: dotted quarter notes.", usual: nil, $settings.rhythm.tempo, 20...300, step: 2) { "\($0) quarter notes a minute" }.padding(.vertical, 6) }
+                    When(!settings.autoRhythm, "Automatic", "off") { Tempo(Words.tempo.name, "In 6/8, 9/8 and 12/8: dotted quarter notes.", usual: nil, $settings.rhythm.tempo, 20...300) { "\($0) quarter notes a minute" }.padding(.vertical, 6) }
                     OnStart { Toggle(.metronome, isOn: $settings.metronome).padding(.vertical, 6) }
                     OnStart { MetronomeBeatVolume().padding(.vertical, 6) }
                     OnStart { MetronomeSubdivisionVolume().padding(.vertical, 6) }
+                    OnStart { SameSoundRow().padding(.vertical, 6) }
                     OnStart { KeyboardBeatSoundRow().padding(.vertical, 6) }
                     OnStart { KeyboardSubdivisionSoundRow().padding(.vertical, 6) }
                     OnStart { IPadBeatSoundRow().padding(.vertical, 6) }
                     OnStart { IPadSubdivisionSoundRow().padding(.vertical, 6) }
+                    OnStart { HiddenSoundsRow().padding(.vertical, 6) }
                     OnStart { MetronomeListenTempoRow().padding(.vertical, 6) }
                     OnStart { MetronomeListenTimeSignatureRow().padding(.vertical, 6) }
                     OnStart { MetronomeListenRow().padding(.vertical, 6) }
                     Number(.swing, usual: nil, $settings.rhythm.swing, 52...75) { "\($0) : \(100 - $0)" + ($0 == 67 ? ", as in triplets" : "") }.padding(.vertical, 6)
                     Number("Bars of an exercise", "How long one exercise is.", usual: nil, $settings.rhythm.bars, 1...16) { "\($0)" }.padding(.vertical, 6)
                     When(settings.autoRhythm || own.kind != .echo, "Exercise", "other than Echo") { Toggle(.listen, isOn: $settings.rhythm.listens).padding(.vertical, 6) }
+                    OnStart { When(!settings.autoRhythm && own.kind == .echo, "Exercise", "Echo") { OnceEach(settings: $settings) } }
                     OnStart { Waits(settings: $settings) }
                 }
                 Section("Strictness") {

@@ -6,7 +6,7 @@ Its eleven trainings go from the names of the keys to difficult bars of your own
 
 ![The home page: a large button "Automatic practice", below it the eleven trainings and Repertoire on six cards, Reading, Listening, Theory, Technique, Making music and Pieces, and at the bottom the weakest area and the practice time of each of the past seven days](docs/pictures/home.png)
 
-This page describes version 35.8 (December 2026). The practice times and results in the pictures are made up.
+This page describes version 35.11 (December 2026). The practice times and results in the pictures are made up.
 
 ## What you need
 
@@ -19,7 +19,7 @@ This page describes version 35.8 (December 2026). The practice times and results
 
 **Reading**
 
-- **Sight reading** (needs music files). Short extracts of real pieces and songs that you have not seen before, in every key, with the metronome or at your own pace. For beginners it starts with one hand and three notes.
+- **Sight reading** (needs music files). Short extracts of real pieces and songs that you have not seen before, in every key, with the metronome or at your own pace. What is not easy yet comes again until it is perfect once. For beginners it starts with one hand and three notes.
 - **Lead sheets** (needs music files). You play a tune with chord symbols and add an accompaniment of your own, from single bass notes to walking bass.
 
 **Listening**
@@ -44,7 +44,7 @@ This page describes version 35.8 (December 2026). The practice times and results
 
 **Pieces**
 
-- **Learn a piece.** Your own music, from a MusicXML file, a photo ([one more step](#build)) or notes that you enter. You learn a piece step by step, and the bars that go wrong become exercises.
+- **Learn a piece.** Your own music, from a MusicXML file, a photo ([one more step](#build)) or notes that you enter. You learn a piece step by step, with its repeats as printed and a pause between movements, and the bars that go wrong become exercises.
 
 | ![Sight reading: a line of music with green and yellow notes and small signs beside the yellow ones, the next lines below, and at the bottom the result, 93% right](docs/pictures/sight-reading.png) | ![Scales and exercises: a scale in G major with green and yellow notes and small arrows, the next scales below, and at the bottom the result, 77% right, with what was uneven](docs/pictures/technique.png) |
 | --- | --- |

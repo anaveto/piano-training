@@ -1,5 +1,5 @@
 // Check-ups with simulated players whose level is given, and a record of notes with gaps put into it, which must be found again.
-//   swiftc -swift-version 5 -o check-skills check-skills.swift(as main.swift) no-passages.swift ../PianoTraining/{SkillMap,Placement,Course,Statistics,NoteLog,Rhythm,RhythmWriter,Technique,Leaps,FirstSteps,TechniqueForms,Harmony,OwnChords,Accompaniment,Voicing,Quiz,Theory,TheoryOrder,KeyOrder,Harmonising,Solo,Lead,Sheet,Engraver…}.swift; check-skills EMPTY_FOLDER
+//   swiftc -swift-version 5 -o check-skills check-skills.swift(as main.swift) no-passages.swift ../PianoTraining/{SkillMap,Placement,Course,Statistics,NoteLog,Metre,Rhythm,RhythmWriter,Technique,Leaps,FirstSteps,TechniqueForms,Harmony,OwnChords,Accompaniment,Voicing,Quiz,Theory,TheoryOrder,KeyOrder,Harmonising,Solo,Lead,Sheet,Engraver…}.swift; check-skills EMPTY_FOLDER
 import Foundation
 import os
 
@@ -109,7 +109,7 @@ let root = URL(fileURLWithPath: CommandLine.arguments[1])
         known.append(firm.filter { course[$0].stage == .known }.count)
     }
     expect("one right answer is not enough, on the second day they are known: \(known) after 200 questions each, \(back) of them such", known[0] == 0 && known[1] >= 15)
-    // Sight reading by level: ten per cent less right for each level above one's own.
+    // Sight reading by level: twenty per cent less right for each level above one's own.
     for own in [1.5, 3, 5, 8] {
         var found: [Double] = [], count: [Int] = [], begun: Set<Int> = [], jumps = 0, rose = 0
         for turn in 0..<40 {
@@ -122,7 +122,7 @@ let root = URL(fileURLWithPath: CommandLine.arguments[1])
                 if played == 1 { begun.insert(signs) }
                 if signs > 2 * well.count { jumps += 1 }
                 most = max(most, signs)
-                let first = course.firstLevel, level = first ?? min(10, max(1, course.level("Classical") + .random(in: -0.5...0.5))), share = min(1, max(0.1, 0.85 - 0.1 * (level - own) + .random(in: -0.06...0.06)))
+                let first = course.firstStep(), level = first ?? min(10, max(1, course.level("Classical") + .random(in: -0.5...0.5))), share = min(1, max(0.1, 0.85 - 0.2 * (level - own) + .random(in: -0.06...0.06)))
                 if first != nil { course.played(first: level, item, share: share) } else { course.played(extract: "\(played)", style: "Classical", level: level, item, share: share, staves: [share, share], alone: false) }
                 if share >= 0.8 { well.insert(item) }
             }

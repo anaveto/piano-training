@@ -43,7 +43,8 @@ struct BookFilePage: View {
                 Section {
                     HStack(spacing: 12) {
                         TextField("Title", text: $new)
-                        TextField("Page", text: $page).keyboardType(.numberPad).frame(width: 80)
+                        // With the number pad the first tap on a button only closes the keyboard.
+                        TextField("Page", text: $page).keyboardType(.numbersAndPunctuation).frame(width: 80)
                         Button("Add", action: add).disabled(new.isEmpty || number == nil)
                     }
                 } header: { Text("Another piece") } footer: { Text(about) }

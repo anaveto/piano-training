@@ -1037,7 +1037,9 @@ final class Recorder {
 
     func key(_ key: Int, _ down: Bool, _ time: Double) {
         let at = (time - start) / tick
-        if down { open[key] = at } else if let on = open.removeValue(forKey: key), on > -120 { played.append(Sheet.Played(key: key, on: max(0, on), off: at)) }
+        // Struck again, it ends what it still held.
+        if let on = open.removeValue(forKey: key), on > -120 { played.append(Sheet.Played(key: key, on: max(0, on), off: at)) }
+        if down { open[key] = at }
     }
 
     func stop() {
@@ -1066,7 +1068,7 @@ private struct Facts: View {
                 Section {
                     TextField("Title", text: $sheet.title)
                     TextField("Composer", text: $sheet.composer)
-                    Number("Tempo", nil, usual: nil, $sheet.tempo, 20...300, step: 2) { sheet.metres[0].tempo($0) }
+                    Tempo("Tempo", nil, usual: nil, $sheet.tempo, 20...300) { sheet.metres[0].tempo($0) }
                 }
                 Section {
                     if bar > 0 { Toggle("From \(sheet.name(bar..<bar + 1)) on, not from the beginning", nil, isOn: $isHere) }

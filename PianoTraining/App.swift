@@ -269,7 +269,7 @@ struct SettingsPages: Rowed {
         Aside {
             SwiftUI.Section {
                 ResetButton(title: "Default values of what all trainings share", loss: "Strictness, count-off, ticks, tempo, loudness signs, the look of the sheet music and the wait before questions go back to their first values. The settings of each training, answers and progress stay.") { settings.share(.first) }
-                ResetButton(title: "Default values of home screen, automatic practice and sound", loss: "The trainings on the home screen, the daily targets, the pause, automatic practice, the sound and its loudness go back to their first values. The settings of each training and what all trainings share stay, and so do answers and progress.") {
+                ResetButton(title: "Default values of home screen, automatic practice and sound", loss: "The trainings on the home screen, the daily targets, the pause, automatic practice, the sound and its loudness go back to their first values, and hidden sounds of the metronome are in their lists again. The settings of each training and what all trainings share stay, and so do answers and progress.") {
                     let first = Settings()
                     (settings.practiceLow, settings.practiceHigh, settings.practiceShort) = (first.practiceLow, first.practiceHigh, first.practiceShort)
                     (settings.practiceBlock, settings.practiceLength, settings.practiceWithout) = (first.practiceBlock, first.practiceLength, first.practiceWithout)
@@ -282,7 +282,7 @@ struct SettingsPages: Rowed {
                     UserDefaults.standard.removeObject(forKey: "dayBegins")
                     (statistics.targets, statistics.idle) = ([:], 30)
                     (player.output, player.velocity, player.fading, player.clicksOnKeyboard, player.beatLevel, player.subdivisionLevel) = (.separate, 49, 20, true, 100, 100)
-                    (player.keyboardBeatSound, player.keyboardSubdivisionSound, player.ipadBeatSound, player.ipadSubdivisionSound) = (PianoDrumSound.defaultBeat, PianoDrumSound.defaultSubdivision, .default, .default)
+                    player.resetSounds()
                     (player.listenTempo, player.listenMetre) = (MetronomeAudition.first.tempo, MetronomeAudition.first.metre)
                     UserDefaults.standard.removeObject(forKey: MetronomeSound.defaultsKey)
                     UserDefaults.standard.removeObject(forKey: MetronomeLevels.legacyKey)
@@ -306,10 +306,12 @@ struct SoundRows: Rowed {
                 Number("Loudness of the app", "How loud all notes are that the app plays: questions, the other hand, bass and tunes. The keys of the piano stay as they are.", usual: 49, $player.velocity, 4...124, step: 5) { "\(loudness($0)) (\($0) of 127)" }
                 Aside { MetronomeBeatVolume() }
                 Aside { MetronomeSubdivisionVolume() }
+                Aside { SameSoundRow() }
                 Aside { KeyboardBeatSoundRow() }
                 Aside { KeyboardSubdivisionSoundRow() }
                 Aside { IPadBeatSoundRow() }
                 Aside { IPadSubdivisionSoundRow() }
+                Aside { HiddenSoundsRow() }
                 Aside { MetronomeListenTempoRow() }
                 Aside { MetronomeListenTimeSignatureRow() }
                 Aside { MetronomeListenRow() }
@@ -705,6 +707,10 @@ struct TrainingView<Question: View, Controls: View>: View {
 
     private var course: Course { trainer.course }
     private var subject: Subject { course.subject }
+    private var rows: Int { subject == .notes ? settings.noteErrors : subject == .byEar ? settings.byEarErrors : subject == .theory ? settings.theoryErrors : settings.chordErrors }
+
+    /// In a small window the question comes before the rows of errors: so many leave it what it needs, a passage more than a few notes.
+    private func fitting(_ height: Double) -> Int { max(1, Int(((1 - share) * height - 96 - 68 - (subject == .theory ? 420 : 230)) / 28)) }
 
     var body: some View {
         GeometryReader { area in
@@ -714,7 +720,7 @@ struct TrainingView<Question: View, Controls: View>: View {
                 layout {
                     question.frame(maxWidth: .infinity, maxHeight: .infinity).environment(\.isAcross, wide)
                         .work(trainer, settings, waiting: settings.waitForPedal, isCovered: isCovered || showsProgress, isEmpty: isEmpty, isTitled: true) { if !$0 { trainer.start(settings) } }
-                    ErrorsView(subject: subject, rows: subject == .notes ? settings.noteErrors : subject == .byEar ? settings.byEarErrors : subject == .theory ? settings.theoryErrors : settings.chordErrors, color: settings.color(.wrong), showsProgress: $showsProgress)
+                    ErrorsView(subject: subject, rows: wide ? rows : min(rows, fitting(area.size.height)), color: settings.color(.wrong), showsProgress: $showsProgress)
                         .padding(16)
                         .background(Color.card, in: .rect(cornerRadius: 16))
                         .frame(width: wide ? 400 : nil)

@@ -1,5 +1,5 @@
 // Begins from a state that the app saved, and checks that nothing of the speeds is lost and where the first exercise of each training begins.
-//   swiftc -swift-version 5 -o check-saved check-saved.swift(as main.swift) ../PianoTraining/{Practice,Climbing,Rhythm,RhythmWriter,Course,Pieces,Push,Kept,Technique}.swift
+//   swiftc -swift-version 5 -o check-saved check-saved.swift(as main.swift) ../PianoTraining/{Practice,Climbing,Metre,Rhythm,RhythmWriter,Course,Pieces,Push,Kept,Technique}.swift
 //   check-saved FOLDER     FOLDER: a copy, with settings.plist and Application Support; the course writes into it
 import Foundation
 import os

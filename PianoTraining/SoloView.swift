@@ -92,7 +92,8 @@ struct SoloStage: View {
 
     var body: some View {
         if let exercise = trainer.exercise {
-            let now = exercise.moment(at: place(exercise)), own = exercise.moments[now], isOn = trainer.phase == .playing
+            // Over which chord the player is in fours without a beat is not known.
+            let now = exercise.moment(at: place(exercise)), own = exercise.moments[now], isKnown = !trainer.asksDone || exercise.way != .fours, isOn = trainer.phase == .playing && isKnown, shows = trainer.shows && isKnown
             VStack(spacing: 18) {
                 VStack(spacing: 4) {
                     Text("\(exercise.way.name) in \(exercise.key.full)").font(.title.bold())
@@ -115,10 +116,15 @@ struct SoloStage: View {
                     // It says nothing while the work waits. At the lower end the sign would take its height from the keys.
                     .frame(maxWidth: .infinity).overlay { sign?.fixedSize(horizontal: false, vertical: true) }.padding(.top, 8)
                 Spacer(minLength: 0)
-                KeysPicture(strong: trainer.shows ? exercise.way == .guide ? own.guide : own.tones : [], light: trainer.shows ? exercise.way == .tones ? [] : exercise.way == .guide ? own.scale : own.scale.subtracting(own.tones) : [],
+                KeysPicture(strong: shows ? exercise.way == .guide ? own.guide : own.tones : [], light: shows ? exercise.way == .tones ? [] : exercise.way == .guide ? own.scale : own.scale.subtracting(own.tones) : [],
                             pressed: trainer.pressed.mapValues { settings.color($0 ? .right : .wrong) }, sounding: trainer.sounding)
                     .frame(maxHeight: 220)
-                if trainer.phase != .stopped { SkipButton(course: trainer.course, isCheckUp: trainer.isCheckUp, action: trainer.skip) }
+                if trainer.phase != .stopped {
+                    HStack(spacing: 20) {
+                        SkipButton(course: trainer.course, isCheckUp: trainer.isCheckUp, action: trainer.skip)
+                        if trainer.asksDone { DoneButton(pedal: settings.pedal, action: trainer.done) }
+                    }
+                }
             }
             .font(.title3)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -144,6 +150,7 @@ struct SoloStage: View {
         case .stopped, .ready: return " "
         case .said: return trainer.report ?? " "
         case .playing:
+            if trainer.asksDone { return exercise.way == .fours ? "You play, as slowly as you like" : "Copy the line, as slowly as you like" }
             // What the sign of the turn says does not stand here again.
             switch exercise.stage(at: trainer.beat) {
             case .count: return trainer.takesTurns ? " " : "\(Int((-trainer.beat).rounded(.up)))"
@@ -243,7 +250,7 @@ struct SoloWays: Rowed {
                 Section {
                     When(!settings.autoSolo, "Automatic", "off") {
                         Menued(.order, Technique.Order.allCases, $settings.solo.order, \.rawValue)
-                        Number(.tempo, usual: nil, $settings.solo.tempo, 20...300, step: 2) { "\($0) quarter notes a minute" }.padding(.vertical, 6)
+                        Tempo(.tempo, usual: nil, $settings.solo.tempo, 20...300) { "\($0) quarter notes a minute" }.padding(.vertical, 6)
                     }
                     Toggle(.listen, isOn: $settings.solo.listens).padding(.vertical, 6)
                     Number("Copy the line", "How often you play the line after the app, before a line of your own comes.", usual: Settings.first.solo.matches, $settings.solo.matches, 0...4) { $0 == 0 ? "not" : $0 == 1 ? "once" : "\($0) times" }.padding(.vertical, 6)
@@ -259,13 +266,16 @@ struct SoloWays: Rowed {
                     OnStart { Toggle(.metronome, isOn: $settings.metronome).padding(.vertical, 6) }
                     OnStart { MetronomeBeatVolume().padding(.vertical, 6) }
                     OnStart { MetronomeSubdivisionVolume().padding(.vertical, 6) }
+                    OnStart { SameSoundRow().padding(.vertical, 6) }
                     OnStart { KeyboardBeatSoundRow().padding(.vertical, 6) }
                     OnStart { KeyboardSubdivisionSoundRow().padding(.vertical, 6) }
                     OnStart { IPadBeatSoundRow().padding(.vertical, 6) }
                     OnStart { IPadSubdivisionSoundRow().padding(.vertical, 6) }
+                    OnStart { HiddenSoundsRow().padding(.vertical, 6) }
                     OnStart { MetronomeListenTempoRow().padding(.vertical, 6) }
                     OnStart { MetronomeListenTimeSignatureRow().padding(.vertical, 6) }
                     OnStart { MetronomeListenRow().padding(.vertical, 6) }
+                    OnStart { OnceEach(settings: $settings) }
                     OnStart { Waits(settings: $settings) }
                 } header: { Text("How") } footer: { Text("Swing is for jazz and blues; there the metronome ticks on two and four, and on every beat when they are so slow that it ticks in between.") }
     }

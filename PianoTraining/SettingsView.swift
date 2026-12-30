@@ -444,7 +444,7 @@ struct TrainingRows: Rowed {
         Section {
             aim($settings.target, $settings.margin, (first.target, first.margin))
             Number("Bach exercises: tempo change", "Only the Bach exercises get slower when too little is right, and faster again. The other music gets easier or harder.", usual: first.tempoStep, $settings.tempoStep, 1...50) { "\($0) beats a minute" }
-            Number("Bach exercises: slowest tempo", "The Bach exercises get no slower than this.", usual: first.slowest, $settings.slowest, 10...240) { "\($0) beats a minute" }
+            Tempo("Bach exercises: slowest tempo", "The Bach exercises get no slower than this.", usual: first.slowest, $settings.slowest, 10...240) { "\($0) beats a minute" }
             Toggle("Weaker hand alone", "When one hand is below the target and the other one is not, the weaker one gets an exercise alone.", isOn: $settings.weakHand)
             Toggle("Levels follow your own results", "What goes worse than its level says, such as leaps, counts as harder from then on and comes later.", isOn: $settings.fitsLevels)
             Toggle("Begin with first steps: one hand, five notes", "The very first exercises are for one hand that stays in its place. Off: it begins with the easiest pieces.", isOn: $settings.firstSteps)
@@ -491,8 +491,8 @@ struct TrainingRows: Rowed {
         Section {
             aim($settings.soloTarget, $settings.soloMargin, (first.soloTarget, first.soloMargin))
             Choice(.source, ChordSource.allCases, $settings.solo.source, \.title)
-            Number(.firstTempo, usual: first.solo.first, $settings.solo.first, 20...own.most, step: 5) { "\($0) quarter notes a minute" }
-            Number(.fastest, usual: first.solo.most, $settings.solo.most, own.first...300, step: 5) { "\($0) quarter notes a minute" }
+            Tempo(.firstTempo, usual: first.solo.first, $settings.solo.first, 20...own.most) { "\($0) quarter notes a minute" }
+            Tempo(.fastest, usual: first.solo.most, $settings.solo.most, own.first...300) { "\($0) quarter notes a minute" }
             Number(.change, usual: first.solo.step, $settings.solo.step, 1...20) { "\($0)%" }
         } header: { Text("Automatic mode") } footer: { Text("The keyboard on the page shows what fits until a progression goes well. Then only its chord symbols are there.") }
         Section("Page") {
@@ -505,7 +505,7 @@ struct TrainingRows: Rowed {
         Section {
             aim($settings.harmonyTarget, $settings.harmonyMargin, (first.harmonyTarget, first.harmonyMargin))
             Choice(.source, ChordSource.allCases, $settings.harmony.source, \.title)
-            Number(.fastest, usual: first.harmony.most, $settings.harmony.most, settings.push.firstTempo...300, step: 5) { "\($0) quarter notes a minute" }
+            Tempo(.fastest, usual: first.harmony.most, $settings.harmony.most, settings.push.firstTempo...300) { "\($0) quarter notes a minute" }
             Number(.change, usual: first.harmony.step, $settings.harmony.step, 1...20) { "\($0)%" }
             Toggle(.showsNew, isOn: $settings.harmony.showsNew)
             Number("Harder forms of what goes well", "How often a progression that goes well comes with numerals alone or in another rhythm; in Lead sheets with another left hand.", usual: first.harmony.varied, $settings.harmony.varied, 0...100, step: 5) { "\($0)%" }
@@ -527,8 +527,8 @@ struct TrainingRows: Rowed {
         let own = settings.leads
         Section {
             aim($settings.leadsTarget, $settings.leadsMargin, (first.leadsTarget, first.leadsMargin))
-            Number(.firstTempo, usual: first.leads.first, $settings.leads.first, 20...own.most, step: 5) { "\($0) quarter notes a minute" }
-            Number(.fastest, usual: first.leads.most, $settings.leads.most, own.first...300, step: 5) { "\($0) quarter notes a minute" }
+            Tempo(.firstTempo, usual: first.leads.first, $settings.leads.first, 20...own.most) { "\($0) quarter notes a minute" }
+            Tempo(.fastest, usual: first.leads.most, $settings.leads.most, own.first...300) { "\($0) quarter notes a minute" }
             Number(.change, usual: first.leads.step, $settings.leads.step, 1...20) { "\($0)%" }
             Toggle(.showsNew, isOn: $settings.leads.showsNew)
         } header: {
@@ -547,7 +547,7 @@ struct TrainingRows: Rowed {
 
     @Tree private var rhythm: some Part {
         Section {
-            Number(.goalRhythms, usual: first.rhythm.most, $settings.rhythm.most, settings.push.firstTempo...300, step: 5) { "\($0) quarter notes a minute" }
+            Tempo(.goalRhythms, usual: first.rhythm.most, $settings.rhythm.most, settings.push.firstTempo...300) { "\($0) quarter notes a minute" }
             Number("Tempo change in the check-up", "How much faster or slower the next exercise of the check-up is, after too many or too few right notes. The harder forms follow it, too.", usual: first.rhythm.step, $settings.rhythm.step, 1...20) { "\($0)%" }
             Number("Harder forms of what goes well", "How often a rhythm that goes well comes with written notes instead of any key, or as two polyrhythms in turn.", usual: first.rhythm.varied, $settings.rhythm.varied, 0...100, step: 5) { "\($0)%" }
         } header: {
@@ -655,17 +655,19 @@ struct BeatRows: Rowed {
             Seconds("Wait before the count", "The silence between the start and the first of these beats.", usual: first.countWait, $settings.countWait, least: 0)
             MetronomeBeatVolume()
             MetronomeSubdivisionVolume()
+            SameSoundRow()
             KeyboardBeatSoundRow()
             KeyboardSubdivisionSoundRow()
             IPadBeatSoundRow()
             IPadSubdivisionSoundRow()
+            HiddenSoundsRow()
             MetronomeListenTempoRow()
             MetronomeListenTimeSignatureRow()
             MetronomeListenRow()
             Number("Beats after the first of a bar", "Lower lets the first beat of each bar stand out more.", usual: first.weakBeat, $settings.weakBeat, 0...100, step: 5) { "\($0)% as loud" }
             Toggle("Ticks between slow beats", "At slow tempos softer ticks sound between the beats, so that the beat is easier to keep.", isOn: $settings.divides)
             When(settings.divides, "Ticks between slow beats") {
-                Number("Ticks between beats below", "Below this tempo the ticks between the beats come in.", usual: first.divideBelow, $settings.divideBelow, 20...200, step: 5) { "\($0) beats a minute" }
+                Tempo("Ticks between beats below", "Below this tempo the ticks between the beats come in.", usual: first.divideBelow, $settings.divideBelow, 20...200) { "\($0) beats a minute" }
                 Number("Ticks a minute, at least", "Slow beats are divided until at least this many ticks a minute sound. Higher: more ticks between two beats.",
                        usual: first.divideLeast, $settings.divideLeast, 40...200, step: 5) { "\($0) a minute" }
                 Number("Ticks a minute, at most", "A beat is divided into faster ticks than this only where it would have none, as with seven notes to a beat.", usual: first.divideMost, $settings.divideMost, 100...300, step: 10) { "\($0) a minute" }
@@ -674,7 +676,10 @@ struct BeatRows: Rowed {
         } header: { Text("Beat") } footer: {
             Text("Ticks between beats sound a little higher and shorter than a beat. They follow the music: two or four to a beat, three or six where it goes in threes, and none where the hands divide a beat too differently.")
         }
-        Section("Between exercises") { Waits(settings: $settings) }
+        Section("Between exercises") {
+            OnceEach(settings: $settings)
+            Waits(settings: $settings)
+        }
     }
 }
 
@@ -708,8 +713,8 @@ struct TempoRows: Rowed {
 
     var rows: some Part {
         Section("A new exercise") {
-            Number("First tempo", "The tempo of the first graded round. Slow pieces begin at their own tempo. Used in “Progressions”, “Scales and exercises”, “Rhythm” and “Learn a piece”. In 6/8, 9/8 and 12/8: dotted quarter notes.",
-                   usual: Settings.first.push.firstTempo, $settings.push.firstTempo, 20...min(settings.rhythm.most, settings.harmony.most), step: 5) { "\($0) quarter notes a minute" }
+            Tempo("First tempo", "The tempo of the first graded round. Slow pieces begin at their own tempo. Used in “Progressions”, “Scales and exercises”, “Rhythm” and “Learn a piece”. In 6/8, 9/8 and 12/8: dotted quarter notes.",
+                   usual: Settings.first.push.firstTempo, $settings.push.firstTempo, 20...min(settings.rhythm.most, settings.harmony.most)) { "\($0) quarter notes a minute" }
         }
         Section { Pushing(push: $settings.push) } header: { Text(Words.pushes.name) } footer: { Text(Pushing.about) }
     }
@@ -822,6 +827,15 @@ struct NotePicker: View {
     }
 }
 
+/// How new music goes on.
+struct OnceEach: Rowed {
+    @Binding var settings: Settings
+
+    var rows: some Part {
+        Toggle("Each passage only once", "On: the next one follows however it went. Off: one that was not over \(AtSight.easy)% right the first time stays, in free tempo and with the metronome in turn, until it is perfect once with the metronome. The Skip button leaves it.", isOn: $settings.once).padding(.vertical, 6)
+    }
+}
+
 /// The beats counted off between two exercises.
 struct Waits: Rowed {
     @Binding var settings: Settings
@@ -841,5 +855,25 @@ struct SkipButton: View {
 
     var body: some View {
         Button(!isCheckUp ? "Skip" : course.subject.isPlayed ? "I can’t play this" : "I don’t know", action: action).buttonStyle(.tall).font(.title3).fixedSize()
+    }
+}
+
+/// Ends a round in free tempo, as the pedal does, if one is free for it.
+struct DoneButton: View {
+    let title: String
+    let pedal: Int?
+    let action: () -> Void
+
+    init(_ title: String = "Done", pedal: Int?, action: @escaping () -> Void) { (self.title, self.pedal, self.action) = (title, pedal, action) }
+
+    var body: some View {
+        Button(action: action) {
+            VStack(spacing: 0) {
+                Text(title).font(.title3.bold())
+                if let pedal { Text("or the \(pedalNames[pedal] ?? "middle") pedal").font(.footnote) }
+            }
+            .fixedSize().frame(minWidth: 130, minHeight: 44)
+        }
+        .buttonStyle(.main).accessibilityLabel(title)
     }
 }

@@ -1,5 +1,5 @@
 // Runs automatic practice (Practice.swift) with made-up players over half a year and checks what it gives them.
-//   swiftc -swift-version 5 -o check-practice check-practice.swift(as main.swift) ../PianoTraining/{Practice,Changes,Areas,Climbing,Rhythm,RhythmWriter,Course,SkillMap,Placement,Pieces,Repertoire,Books,SheetEdit,SheetRepair,Sheet,SheetSigns,Signs,SheetPlayed,SheetNotation,TechniqueNotation,Engraver,Passage,Swing,Expression,Library,Fit,Statistics,NoteLog,Music,Evenness,Push,Kept,Day,Shade,Bank,ChordTypes,ChordOrder,Technique,Leaps,FirstSteps,Metronome,TechniqueForms,Harmony,OwnChords,Accompaniment,Voicing,Quiz,Theory,TheoryOrder,KeyOrder,Examples,Harmonising,Solo,Lead,Finds,Learning,RepertoireNext,Scale,Stumbles,Ticks,WorkTime}.swift; check-practice
+//   swiftc -swift-version 5 -o check-practice check-practice.swift(as main.swift) ../PianoTraining/{Practice,Changes,Areas,Climbing,Rhythm,RhythmWriter,Course,SkillMap,Placement,Pieces,Repertoire,Books,SheetEdit,SheetRepair,Sheet,SheetSigns,Signs,SheetPlayed,SheetNotation,TechniqueNotation,Engraver,Passage,Swing,Expression,Library,Fit,Statistics,NoteLog,Music,Evenness,Push,Kept,Day,Shade,Bank,ChordTypes,ChordOrder,Technique,Leaps,FirstSteps,Metre,Metronome,TechniqueForms,Harmony,OwnChords,Accompaniment,Voicing,Quiz,Theory,TheoryOrder,KeyOrder,Examples,Harmonising,Solo,Lead,Finds,Learning,RepertoireNext,Scale,Stumbles,Ticks,WorkTime}.swift; check-practice
 // Each player runs in a process of their own, all at the same time. The app keeps the open session in one place, which they share: it is not read here. Nothing is saved: a file for each answer would take minutes.
 import Foundation
 import os
@@ -220,12 +220,12 @@ func round(of climb: Climb, _ isClean: Bool) -> Climb.Turn { if case .free = cli
                     case .keys:
                         // As SightReader chooses: each style in turn, the book among them where it is about as hard.
                         let item = course.next(), tempo = course.tempo(60), (grade, key) = Course.key(item)!; clock += 20
-                        if let first = course.firstLevel { result = min(1, max(0.1, 1 - 0.1 * max(0, first - ability))); course.played(first: first, item, share: result); break }
+                        if let first = course.firstStep() { result = min(1, max(0.1, 1 - 0.2 * max(0, first - ability))); course.played(first: first, item, share: result); break }
                         ability = min(10, ability + player.rises)
-                        func share(_ level: Double) -> Double { min(1, max(0.1, 1 - 0.1 * max(0, level - ability + .random(in: -0.7...0.7)))) }
+                        func share(_ level: Double) -> Double { min(1, max(0.1, 1 - 0.2 * max(0, level - ability + .random(in: -0.7...0.7)))) }
                         let style = styles[turn % 8]; turn += 1
                         if style != "book" || !course.isNear(grade: grade) {
-                            let own = style == "book" ? styles[turn % 8] : style, level = min(10, max(1, course.level(own) + .random(in: -0.5...0.5)))
+                            let own = style == "book" ? styles[turn % 8] : style, level = min(10, max(1, .random(in: course.range(own))))
                             result = share(level)
                             course.played(extract: "\(turn)", style: own, level: level, item, share: result, staves: [result, result], alone: false)
                             break

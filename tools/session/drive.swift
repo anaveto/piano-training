@@ -12,6 +12,8 @@ import Foundation
     /// In free tempo: seconds from one moment to the next, and when the next one is due; how far it is in which round. It plays each one through once, and says that it is done
     /// if it `ends`.
     var ease = 0.3, due = 0.0, free = (number: -1, next: 0), ends = true
+    /// A key that is struck again has not been told as up before, as some pianos do: it comes up twice, with the second stroke.
+    var holds = false
     /// What is written, found once for each start.
     private var written: [Int: (start: Double, hits: [Hit])] = [:]
     /// How often the next row came to the top of the page in all sessions, by what followed, and where it did not as the one before was over.
@@ -22,17 +24,22 @@ import Foundation
     private func look() {
         defer { shown = r.current }
         guard r.rows.indices.contains(r.current) else { return }
-        func over(_ row: SightReader.Row) -> Double { row.passage.isScheduled && !row.passage.isFree ? row.passage.start + row.passage.sounds(Int(row.line.end)) * row.passage.tick : .infinity }
+        func over(_ row: SightReader.Row) -> Double { row.passage.isScheduled && !row.passage.isFree && !r.isFree ? row.passage.start + row.passage.sounds(Int(row.line.end)) * row.passage.tick : .infinity }
         let row = r.rows[r.current], subject = r.course.subject.rawValue
         // One that an answer decided comes to the page after the end of the one before, and to the top with the next look at the clock.
         let wasOverdue = isOverdue; isOverdue = r.current + 1 < r.rows.count && Clock.now > over(row) + step
         if wasOverdue, isOverdue, r.current == shown { Self.odd.append("\(subject): row \(row.id) of \(row.passage.id) stays \(Int((Clock.now - over(row)) * 1000)) ms") }
         guard r.current == shown + 1 else { return }
-        let last = r.rows[shown], isFree = last.passage.isFree
+        let last = r.rows[shown], isFree = r.isFree || last.passage.isFree
         if !isFree, Clock.now < over(last) - 0.001 { Self.odd.append("\(subject): row \(last.id) of \(last.passage.id) leaves \(Int((over(last) - Clock.now) * 1000)) ms before its end") }
         Self.turns["\(subject), " + (isFree ? "free tempo" : last.passage === row.passage ? "next row" : row.passage.isFree ? "a round in free tempo" : "\(r.counted) beats"), default: 0] += 1
     }
-    func strike(_ h: Hit, at t: Double) { st.notes.strike(h.key, h.vel); r.key(h.key, true, t); offs.append((h.off, h.key)) }
+    /// One was skipped: the next row comes to the top at once.
+    func skipped() { (shown, isOverdue) = (r.current, false) }
+    func strike(_ h: Hit, at t: Double) {
+        for own in offs.indices where holds && offs[own].k == h.key { offs[own].t = h.off }
+        st.notes.strike(h.key, h.vel); r.key(h.key, true, t); offs.append((h.off, h.key))
+    }
     /// Runs until the time or until `stop` holds.
     func go(_ until: Double, stop: () -> Bool = { false }) {
         while Clock.now < until, !stop() {
@@ -41,7 +48,8 @@ import Foundation
             r.advance(to: Clock.now)
             guard r.phase == .playing else { continue }
             look()
-            if r.asksDone, Clock.now >= due {
+            // At the end of a movement with a beat it is left to the check who begins the next one.
+            if r.asksDone, !r.asksNext || r.isFree, Clock.now >= due {
                 let p = r.passages[r.playing], ticks = Set(p.piece.notes.indices.filter { p.isPlayed($0) && p.piece.notes[$0].key > 0 && p.piece.notes[$0].end > p.piece.notes[$0].start }.map { p.piece.notes[$0].start }).sorted()
                 if free.number != r.playing { free = (r.playing, 0) }
                 due = Clock.now + ease
@@ -67,8 +75,8 @@ import Foundation
                 }
             }
             for h in queue.sorted(by: { $0.on < $1.on }) where h.on <= Clock.now {
-                for o in offs.sorted(by: { $0.t < $1.t }) where o.t <= h.on || o.k == h.key { r.key(o.k, false, min(o.t, h.on - 0.005)) }
-                offs.removeAll { $0.t <= h.on || $0.k == h.key }
+                for o in offs.sorted(by: { $0.t < $1.t }) where o.t <= h.on || !holds && o.k == h.key { r.key(o.k, false, min(o.t, h.on - 0.005)) }
+                offs.removeAll { $0.t <= h.on || !holds && $0.k == h.key }
                 strike(h, at: h.on)
             }
             queue.removeAll { $0.on <= Clock.now }
@@ -76,8 +84,8 @@ import Foundation
             offs.removeAll { $0.t <= Clock.now }
         }
     }
-    /// After a break: what is due again from the beat on.
-    func again() { queue = []; done = done.filter { let w = $0.split(separator: " "); return Int(w[0])! < r.playing || Int(w[0])! == r.playing && Int(w[1])! < r.from } }
+    /// After a break, or when the exercise was left: what is due again from the beat on. The row at the top may be another one.
+    func again() { queue = []; (shown, isOverdue) = (r.current, false); done = done.filter { let w = $0.split(separator: " "); return Int(w[0])! < r.playing || Int(w[0])! == r.playing && Int(w[1])! < r.from } }
 }
 /// `folder`: that of a session before, which it goes on from.
 @MainActor func session(_ subject: Subject, _ settings: Settings, in folder: URL? = nil) -> (r: SightReader, player: Player, st: Statistics, hand: Hand) {

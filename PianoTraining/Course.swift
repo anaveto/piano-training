@@ -94,7 +94,7 @@ final class Course {
 
     /// What was played today: how often each part and each exercise, and the exercises that are put away until tomorrow.
     struct Day: Codable { var day: Int, parts: [String: Int] = [:], tries: [String: Int] = [:], done: Set<String> = [] }
-    struct Reached: Codable { var day: Int, levels: [String: Double] }
+    struct Reached: Codable { var day: Int, levels: [String: Double], reader: Double? = nil }
 
     let subject: Subject
     /// All items in the order in which they come in.
@@ -523,7 +523,8 @@ final class Course {
 
     /// Extracts of every style come at this level.
     func reach(level: Double) {
-        saved.levels = (saved.levels ?? [:]).merging(Library.shared.styles.keys.map { ($0, level) }) { $1 }
+        saved.levels = (saved.levels ?? [:]).filter { !$0.key.hasPrefix("~by:") }.merging(Library.shared.styles.keys.map { ($0, level) } + [("~reader", level)]) { $1 }
+        saved.read = saved.read?.filter { !$0.key.hasPrefix("~by:") }
     }
 
     /// What stands on the page and was not played yet: it does not come a second time before that.
@@ -910,38 +911,58 @@ extension Course {
         save()
     }
 
-    /// The level that extracts of a style come at, 1 to 10: at first that of the styles read before, or of the book's grade that
-    /// is being learned.
+    /// The level at which the reader reads: one for all styles, since the same eyes and hands read them. Each first round with the beat moves it. Before there was one, each style had
+    /// its own: the mean of these by how often they were read.
+    var reader: Double? {
+        if let own = saved.levels?["~reader"] { return own }
+        let styles = (saved.levels ?? [:]).filter { !$0.key.hasPrefix("~") }, counts = styles.keys.map { Double(saved.read?[$0] ?? 0) + 1 }
+        return styles.isEmpty ? nil : zip(styles.values, counts).reduce(0) { $0 + $1.0 * $1.1 } / counts.reduce(0, +)
+    }
+    /// The level that extracts of a style come at: the reader's, and what the style is easier or harder than others for this reader. Without any, that of the book's grade that is being learned.
     func level(_ style: String) -> Double {
         if let placedLevel { return placedLevel }
-        if let level = levels[style] { return level }
-        if !levels.isEmpty { return max(lowest, levels.values.reduce(0, +) / Double(levels.count) - 0.5) }
+        if let reader { return min(10, max(lowest, reader + (saved.levels?["~by:\(style)"] ?? 0))) }
         let grades = path.filter { self[$0].stage == .known || self[$0].steps > 0 }.compactMap { Self.key($0)?.grade }
         return Self.bookLevels[grades.max() ?? 2] ?? 1.7
     }
+    /// Around the level of a style; where that begins below the extracts, the easiest of them.
+    func range(_ style: String) -> ClosedRange<Double> { let own = level(style); return own - 0.5...max(isPlacing ? 1.5 : 1.25, own + 0.5) }
     /// Where the levels begin: with the first steps, which are easier than all extracts.
     var lowest: Double { settings.firstSteps ? 0 : 1 }
-    /// The level of the first steps, while the reader is there.
-    var firstLevel: Double? {
-        guard settings.firstSteps, let level = placedLevel ?? (levels.isEmpty ? nil : levels.values.reduce(0, +) / Double(levels.count)), level < FirstSteps.end else { return nil }
-        return level
+    /// The level of a first step that comes next, or nothing where an extract does: of the range around the reader's level the share that lies below the extracts.
+    func firstStep() -> Double? {
+        guard settings.firstSteps, let own = placedLevel ?? reader.map({ .random(in: $0 - 0.5...$0 + 0.5) }), own < FirstSteps.end else { return nil }
+        return max(0, own)
     }
-    /// Counts one of them: it moves the levels of all styles, since none has begun yet.
+    /// What is right on the average: the middle of the band.
+    private var middle: Double { band.map { ($0.lowerBound + $0.upperBound) / 2 } ?? Double(settings.target) / 100 }
+    /// By how many levels something would have to be harder to be right in the middle of the band: 20 points of the share are a level (83 readings, December 2026).
+    private func room(_ share: Double) -> Double { max(-2, min(2, (share - middle) / 0.2)) }
+
+    /// Counts one of the first steps. They are so easy that a good round only says "at least so high": it lifts nothing that stands above them.
     func played(first level: Double, _ item: String, share: Double) {
         if isPlacing { return placed(item, share, level: level) }
-        let aim = band.map { ($0.lowerBound + $0.upperBound) / 2 } ?? Double(settings.target) / 100, old = firstLevel ?? level, seems = level + max(-1, min(1, (share - aim) / 0.1)), change = 0.3 * (seems - old)
+        let old = reader ?? level, seems = level + room(share)
         note(share >= hard)
-        saved.levels = (saved.levels ?? [:]).merging(levels.mapValues { min(10, max(lowest, $0 + change)) }) { $1 }
-        saved.curve = (saved.curve ?? []).filter { $0.day != today() } + [Reached(day: today(), levels: levels)]
-        log.notice("level of the first steps \(old) to \(old + change): \(share) at \(level)")
+        if seems < old || level >= old { move(to: max(lowest, old + 0.3 * (seems - old))) }
+        log.notice("level of the first steps \(old) to \(self.reader ?? old): \(share) at \(level)")
         count(of: item)
         save()
     }
-    var levels: [String: Double] { (saved.levels ?? [:]).filter { !$0.key.hasPrefix("~") } }
+    /// The reader's level, with that of each style beside it and in the curve.
+    private func move(to reader: Double) {
+        saved.levels = (saved.levels ?? [:]).merging(["~reader": min(10, max(lowest, reader))]) { $1 }
+        saved.curve = (saved.curve ?? []).filter { $0.day != today() } + [Reached(day: today(), levels: levels, reader: self.reader)]
+    }
+    var levels: [String: Double] {
+        let own = (saved.levels ?? [:]).filter { !$0.key.hasPrefix("~") }
+        guard subject == .keys, let reader = saved.levels?["~reader"] else { return own }
+        return Dictionary(uniqueKeysWithValues: own.keys.map { ($0, min(10, max(lowest, reader + (saved.levels?["~by:\($0)"] ?? 0)))) })
+    }
     /// The level of extracts that are played in another key than written: a skill of its own, which begins at the easiest ones.
     var shiftedLevel: Double { min(saved.levels?["~shifted"] ?? 1, levels.values.max() ?? 10) }
     /// The level of extracts that are read in free tempo, a skill of its own: it begins one above what is read in time.
-    var freeLevel: Double { min(10, saved.levels?["~free"] ?? 1 + (levels.isEmpty ? 1.7 : levels.values.reduce(0, +) / Double(levels.count))) }
+    var freeLevel: Double { min(10, max(1, saved.levels?["~free"] ?? 1 + (reader ?? 1.7))) }
     /// Exercises that Sight reading made today of what went wrong twice.
     var madeToday: Int { day.tries["~made"] ?? 0 }
     func countMade() {
@@ -955,7 +976,7 @@ extension Course {
     func played(free id: String, level given: Double, marks: Int, sharps: Int, share: Double) {
         saved.seen.insert(id)
         let level = min(10, max(1, given + (fit?.off(marks, sharps: sharps, id: id) ?? 0))), old = freeLevel, count = saved.read?["~free"] ?? 0
-        let aim = band.map { ($0.lowerBound + $0.upperBound) / 2 } ?? Double(settings.target) / 100, seems = level + max(-3, min(3, (share - aim) / 0.1))
+        let seems = level + room(share)
         saved.levels = (saved.levels ?? [:]).merging(["~free": min(10, max(1, old + (seems - old) * (count < 10 ? 0.3 : 0.15)))]) { $1 }
         saved.read = (saved.read ?? [:]).merging(["~free": count + 1]) { $1 }
         log.notice("level in free tempo \(old) to \(self.freeLevel): \(share) at \(level)")
@@ -964,7 +985,7 @@ extension Course {
 
     /// The book's exercises of this grade are about as hard as the extracts that are read now.
     func isNear(grade: Int) -> Bool {
-        levels.isEmpty || abs(Self.bookLevels[grade]! - levels.values.reduce(0, +) / Double(levels.count)) <= 1
+        reader.map { abs(Self.bookLevels[grade]! - $0) <= 1 } ?? true
     }
 
     /// What the reader's own results say against the levels of the extracts.
@@ -977,7 +998,7 @@ extension Course {
     var curve: [Reached] { saved.curve ?? [] }
     var extractsRead: Int { saved.results?.count ?? 0 }
 
-    /// Counts an extract. How much of it was right tells the reader's level, in tenths: ten per cent less is about one level
+    /// Counts an extract. How much of it was right tells the reader's level: 20 points less are about one level
     /// more. It is also a step for its key, if it was no easier than the key's grade, or a miss, if it was no harder.
     /// `level`: that of the library; `marks`: its difficulties.
     func played(extract id: String, style: String, level given: Double, marks: Int = 0, _ item: String, share: Double, staves: [Double], alone: Bool, shifted: Bool = false) {
@@ -992,17 +1013,16 @@ extension Course {
         }
         if isPlacing { return placed(item, share, level: level) }
         saved.items[item, default: Item()].hand = weakHand(staves)
-        let old = self.level(style), count = saved.read?[style] ?? 0
-        // Automatic practice keeps to the middle of its band.
-        let aim = band.map { ($0.lowerBound + $0.upperBound) / 2 } ?? Double(settings.target) / 100
-        let more = max(-3, min(3, (share - aim) / 0.1)), seems = level + more
+        let old = self.level(style), more = room(share), seems = level + more
         saved.results = ((saved.results ?? []) + [Fit.Result(id: id, marks: marks, sharps: sharps, off: old - given - more)]).suffix(Fit.kept)
         fitted = nil
         note(share >= hard)
-        let change = (seems - old) * (count < 10 ? 0.3 : 0.15)
-        saved.levels = (saved.levels ?? [:]).merging([style: min(10, max(lowest, old + change))]) { $1 }
-        saved.read = (saved.read ?? [:]).merging([style: count + 1]) { $1 }
-        saved.curve = (saved.curve ?? []).filter { $0.day != today() } + [Reached(day: today(), levels: levels)]
+        // The first ones move the reader's level faster. The more of a style were read, the more what is its own counts: half after four.
+        let counts = saved.read ?? [:], by = "~by:\(style)", own = saved.levels?[by] ?? 0, base = (reader ?? old) + (seems - old) * (counts["~reader"] ?? 0 < 10 ? 0.3 : 0.15)
+        saved.levels = (saved.levels ?? [:]).merging([by: own + (seems - base - own) / Double((counts[by] ?? 0) + 5), "~reader": base]) { $1 }
+        saved.levels![style] = self.level(style)
+        saved.read = counts.merging([style: (counts[style] ?? 0) + 1, by: (counts[by] ?? 0) + 1, "~reader": (counts["~reader"] ?? 0) + 1]) { $1 }
+        move(to: base)
         log.notice("level \(style, privacy: .public) \(old) to \(self.level(style)): \(share) at \(level)")
         let grade = Self.key(item).flatMap { Self.bookLevels[$0.grade] } ?? 1.7
         self.count(of: item)
