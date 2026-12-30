@@ -32,6 +32,8 @@ import Foundation
         if !isFree, Clock.now < over(last) - 0.001 { Self.odd.append("\(subject): row \(last.id) of \(last.passage.id) leaves \(Int((over(last) - Clock.now) * 1000)) ms before its end") }
         Self.turns["\(subject), " + (isFree ? "free tempo" : last.passage === row.passage ? "next row" : row.passage.isFree ? "a round in free tempo" : "\(r.counted) beats"), default: 0] += 1
     }
+    /// One was skipped: the next row comes to the top at once.
+    func skipped() { (shown, isOverdue) = (r.current, false) }
     func strike(_ h: Hit, at t: Double) { st.notes.strike(h.key, h.vel); r.key(h.key, true, t); offs.append((h.off, h.key)) }
     /// Runs until the time or until `stop` holds.
     func go(_ until: Double, stop: () -> Bool = { false }) {

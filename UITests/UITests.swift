@@ -12,6 +12,23 @@ final class UITests: XCTestCase {
         if !name.contains("testSkills") { app.launchArguments = ["-checkUp", "NO"] }
         app.launch()
         XCTAssertTrue(training.waitForExistence(timeout: 20))
+        if app.frame.width < 800 { makeWhole() }
+    }
+
+    /// The window over the whole screen, both ways the iPad is held: the system keeps its size even for a new installation, and a run that was broken off (testSplitScreen) leaves a small one,
+    /// in which taps meet other places.
+    func makeWhole() {
+        let board = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        let controls = board.descendants(matching: .any).matching(NSPredicate(format: "identifier BEGINSWITH 'window-controls:' AND label CONTAINS 'Piano Training'")).firstMatch
+        for way in [UIDeviceOrientation.landscapeLeft, .portrait] {
+            XCUIDevice.shared.orientation = way
+            sleep(2)
+            guard app.frame.width < (way == .portrait ? 800 : 1100), controls.exists else { continue }
+            controls.tap()
+            board.buttons["Zoom-button"].tap()
+            sleep(2)
+            print("WHOLE \(way == .portrait ? "upright" : "on its side"): \(app.frame)")
+        }
     }
 
     /// Every page that opens from the first one, with its settings, upright and on its side: no button covers another one or hangs over the edge. The pictures
@@ -502,6 +519,7 @@ final class UITests: XCTestCase {
         shot("setup")
         app.swipeUp()
         XCTAssertTrue(stepper("60 quarter notes a minute").exists)
+        scroll(to: stepper("2 in a row"))
         XCTAssertTrue(stepper("2 in a row").exists)
         scroll(to: app.staticTexts["Wait in the same key signature"])
         XCTAssertTrue(app.staticTexts["Wait in the same key signature"].exists && stepper("4 beats").exists)
@@ -865,6 +883,7 @@ final class UITests: XCTestCase {
         step("add B")
         app.navigationBars.buttons.firstMatch.tap()
         sound {
+            scroll(to: app.staticTexts["Piano-B"])
             app.staticTexts["Piano-B"].tap()
             shot("two keyboards")
         }
@@ -5899,7 +5918,10 @@ final class UITests: XCTestCase {
         }
         step("add A")
         see("Connected")
-        sound { XCTAssertTrue(stepper("20 ms").exists) }
+        sound {
+            for _ in 0..<8 where !stepper("20 ms").exists { app.swipeUp(velocity: 400) }
+            XCTAssertTrue(stepper("20 ms").exists)
+        }
         enter(training)
         XCTAssertTrue(app.buttons["Settings"].waitForExistence(timeout: 5))
         sleep(2)
@@ -6850,6 +6872,7 @@ final class UITests: XCTestCase {
         XCTAssertEqual(standing("Learning "), ["C", "Am"].map { "Learning \($0), level 1.0 to read (the book's grade 2): 0 of 4" })
         XCTAssertEqual(standing("Known: "), ["Known: 0 of 150"])
         shot("setup")
+        scroll(to: stepper("2 in a row"))
         stepper("2 in a row").buttons.element(boundBy: 0).tap()
         XCTAssertTrue(stepper("1 in a row").waitForExistence(timeout: 3))
         step("pedal")
