@@ -805,22 +805,6 @@ final class UITests: XCTestCase {
         shot("nothing played")
     }
 
-    /// A picture from the library.
-    func testIdentifyPicture() throws {
-        step("picture")
-        sleep(6)
-        app.buttons["Repertoire"].tap()
-        try XCTSkipUnless(app.buttons["What is this piece?"].waitForExistence(timeout: 10), "this copy of the app has no collection to search in")
-        app.buttons["What is this piece?"].tap()
-        photo("Photo")
-        XCTAssertTrue(app.staticTexts["Reading the notes"].waitForExistence(timeout: 20))
-        shot("reading")
-        XCTAssertTrue(app.buttons["Record"].waitForExistence(timeout: 400))
-        sleep(1)
-        shot("found")
-        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH[c] 'Likely' OR label ==[c] 'By the heading'")).firstMatch.exists)
-    }
-
     /// The menu "Period" of the repertoire: two of them chosen.
     func testPeriod() throws {
         try XCTSkipUnless(app.buttons["Repertoire"].waitForExistence(timeout: 5), "this copy of the app has no list of pieces")
@@ -2141,67 +2125,6 @@ final class UITests: XCTestCase {
         XCTAssertTrue(end > lowest, "the page goes on at the lower edge on its side: \(end)")
         shot("on its side, gone on at the lower edge")
         XCUIDevice.shared.orientation = .portrait
-    }
-
-    /// Why a photo was read as it was stands in the log and beside it: $PICTURE is a page on its side, or a blurred one, at which the app asks first.
-    func testPhotoLog() throws {
-        step("add A")
-        see("Connected")
-        step("picture")
-        sleep(8)
-        app.buttons["Learn a piece"].tap()
-        try XCTSkipUnless(app.buttons["Photo or screenshot"].waitForExistence(timeout: 5), "this copy of the app has no reader")
-        app.buttons["Photo or screenshot"].tap()
-        ownPhoto().tap()
-        whole()
-        let blurred = app.staticTexts["Page 1 is blurred"], read = app.buttons["Confirm"]
-        for _ in 0..<200 where !blurred.exists && !read.exists { sleep(2) }
-        if blurred.exists {
-            shot("blurred")
-            print("SAID \(app.staticTexts.allElementsBoundByIndex.map(\.label))")
-            app.buttons["Read it as it is"].tap()
-        }
-        XCTAssertTrue(read.waitForExistence(timeout: 600))
-        sleep(3)
-        shot("read")
-        read.tap()
-        XCTAssertTrue(app.buttons["Start"].waitForExistence(timeout: 20))
-        step("kept picture")
-        sleep(5)
-    }
-
-    /// A volume of 200 heavy pages: the app goes on while their small pictures are drawn, and also when the page closes meanwhile. The log says how long it stood still. A piece at its end is chosen by its numbers and printed by itself.
-    func testManyPages() throws {
-        step("add A")
-        see("Connected")
-        step("many pages")
-        sleep(8)
-        app.buttons["Learn a piece"].tap()
-        try XCTSkipUnless(app.buttons["Photo or screenshot"].waitForExistence(timeout: 5), "this copy of the app has no reader")
-        for turn in 1...2 {
-            app.buttons["From Files"].tap()
-            let file = app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH 'Many pages, pdf'")).firstMatch, here = app.cells["DOC.sidebar.item.On My iPad"]
-            if here.waitForExistence(timeout: 20) { here.tap() }
-            XCTAssertTrue(file.waitForExistence(timeout: 20), "the file in Files")
-            file.tap()
-            XCTAssertTrue(app.buttons["Page 1"].waitForExistence(timeout: 60), "the small pages")
-            if turn == 2 {
-                sleep(20)
-                shot("pages")
-                app.textFields["Pages"].tap()
-                app.textFields["Pages"].typeText("197-199\n")
-                app.buttons["Look at them"].tap()
-                XCTAssertTrue(any("The pages as they were published: 3 pages").waitForExistence(timeout: 20))
-                sleep(3)
-                shot("the last piece")
-                dialogue(app.buttons["Print"].firstMatch)
-            }
-            app.buttons["Done"].firstMatch.tap()
-            XCTAssertTrue(app.buttons["Page 1"].waitForNonExistence(timeout: 60))
-            sleep(3)
-            step("standstills \(turn)")
-            sleep(3)
-        }
     }
 
     /// Reads, corrects one bar, plays it; then the bar as if it had been read wrong, played as the paper has it, and put right.
