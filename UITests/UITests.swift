@@ -6301,7 +6301,12 @@ final class UITests: XCTestCase {
         begin("add A")
         // From the music over the page before it to the first page.
         for _ in 0..<2 { app.navigationBars.buttons.firstMatch.tap(); sleep(1) }
-        sound { shot("the switch"); XCTAssertTrue(app.switches["Metronome from the piano"].exists || app.switches.matching(NSPredicate(format: "label BEGINSWITH 'Metronome from the piano'")).firstMatch.exists) }
+        sound {
+            let pianoSwitch = app.switches.matching(NSPredicate(format: "label BEGINSWITH 'Metronome from the piano'")).firstMatch
+            scroll(to: pianoSwitch)
+            shot("the switch")
+            XCTAssertTrue(pianoSwitch.exists)
+        }
         begin("add A", ["-clicksOnKeyboard", "NO"])
         begin("add B", chooses: "Piano-B")
     }
