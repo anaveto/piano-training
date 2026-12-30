@@ -1,3 +1,4 @@
+import CoreText
 import SwiftUI
 import Testing
 @testable import PianoTraining
@@ -41,6 +42,47 @@ import Testing
         let own = Work(id: Pieces.newID(), sheet: sheet(bars, title: title, hasLeft: hasLeft), source: .hand)
         Pieces.shared.save(own)
         return own
+    }
+
+    /// A PDF as a program for notes makes it, its notes signs of a font: on each page a piece of its own, two bars for both hands. `pieces`: four places on the staff of the
+    /// right hand, 0 for its top line to 8. `marks`: what the file says is in it, by the number of the page.
+    static func engraved(_ pieces: [[Int]], marks: [(name: String, page: Int)] = []) throws -> Data {
+        let file = try #require(Bundle.main.url(forResource: "data/fonts/Leipzig", withExtension: "woff2")), own = try #require(CTFontManagerCreateFontDescriptorFromData(try Data(contentsOf: file) as CFData))
+        let gap = 6.0, face = CTFontCreateWithFontDescriptor(own, 4 * gap, nil), data = NSMutableData()
+        var page = CGRect(x: 0, y: 0, width: 595, height: 842)
+        let consumer = try #require(CGDataConsumer(data: data)), context = try #require(CGContext(consumer: consumer, mediaBox: &page, nil)), left = 70.0, right = page.width - 70, tops = [200.0, 260.0], bottom = tops[1] + 4 * gap, middle = (left + right) / 2 + 20
+        func line(_ x: Double, _ y: Double, _ toX: Double, _ toY: Double, _ width: Double = 0.8) {
+            context.setLineWidth(width)
+            context.strokeLineSegments(between: [CGPoint(x: x, y: page.height - y), CGPoint(x: toX, y: page.height - toY)])
+        }
+        func sign(_ code: UInt16, _ x: Double, _ y: Double) {
+            var code = code, glyph = CGGlyph(), place = CGPoint(x: x, y: page.height - y)
+            CTFontGetGlyphsForCharacters(face, &code, &glyph, 1)
+            CTFontDrawGlyphs(face, &glyph, &place, 1, context)
+        }
+        for places in pieces {
+            context.beginPDFPage(nil)
+            line(left, tops[0], left, bottom)
+            for (hand, top) in tops.enumerated() {
+                for step in 0..<5 { line(left, top + Double(step) * gap, right, top + Double(step) * gap, 0.7) }
+                // The clef, 4/4, a bar line and the thick one at the end.
+                sign(hand == 0 ? 0xE050 : 0xE062, left + 6, top + (hand == 0 ? 3 : 1) * gap)
+                for step in [1.0, 3] { sign(0xE084, left + 30, top + step * gap) }
+                for (x, width) in [(middle, 0.8), (right - 5, 0.8), (right - 1.5, 3)] { line(x, top, x, top + 4 * gap, width) }
+                for from in [left + 55, middle + 15] {
+                    for (beat, place) in places.enumerated() {
+                        let x = from + 42 * Double(beat), y = top + Double(place + hand) * gap / 2
+                        sign(0xE0A4, x, y)
+                        line(x + 1.18 * gap, y - 1, x + 1.18 * gap, y - 3.5 * gap, 0.7)
+                    }
+                }
+            }
+            context.endPDFPage()
+        }
+        // An outline that PDFKit sets is not written.
+        if !marks.isEmpty { CGPDFContextSetOutline(context, [kCGPDFOutlineChildren as String: marks.map { [kCGPDFOutlineTitle as String: $0.name, kCGPDFOutlineDestination as String: $0.page] as [String: Any] }] as CFDictionary) }
+        context.closePDF()
+        return data as Data
     }
 
     /// Packed as the app's own lists.

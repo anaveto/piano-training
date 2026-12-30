@@ -96,9 +96,9 @@ import Testing
     @Test func aBookThatIsAFile() async throws {
         Made.begin(list, table([nocturnes]))
         let file = URL.documentsDirectory.appending(path: "Songs for the evening.pdf")
-        try ScoresTests.pages(9, marks: [("Evening song", 1), ("Silent river", 4), ("The long road", 7)]).write(to: file)
+        try Made.engraved([[7, 5, 3, 1], [1, 3, 5, 7], [2, 4, 3, 5], [6, 4, 5, 3], [0, 1, 2, 3], [3, 2, 1, 0]], marks: [("Evening song", 1), ("Silent river", 3), ("The long road", 5)]).write(to: file)
         let app = try await open()
-        try await app.wait(20, "its pieces and pages") { has(app, "3 pieces · 9 pages") }
+        try await app.wait(20, "its pieces and pages") { has(app, "3 pieces · 6 pages") }
         #expect(!FileManager.default.fileExists(atPath: file.path), "the app has moved it")
         let pages = try #require(Books.shared.all.first.flatMap(Books.shared.pages)), kept = try #require(Originals.shared.url(of: pages))
         try await app.tap("Songs for the evening", begins: true)
@@ -107,11 +107,19 @@ import Testing
         try await app.see("1 piece")
         try await app.tap("Silent river", begins: true)
         try await app.see("Print", within: 10)
-        #expect(app.drawn.views(UITextField.self).contains { $0.text == "4-6" }, "the pages of the piece")
-        try await app.tap("Done")
+        #expect(app.drawn.views(UITextField.self).contains { $0.text == "3-4" }, "the pages of the piece")
+        // Each of its two pages holds one with its notes: the second one becomes a piece.
+        try await app.wait(10, "the notes in the file") { app.one("Play and practise") != nil }
+        try await app.tap("Play and practise")
+        #expect(app.one("Page 3: ", begins: true) != nil)
+        try await app.tap("Page 4: ", begins: true)
+        try await app.see("Line 1, ", begins: true, within: 20)
+        let read = try #require(Pieces.shared.all.first)
+        #expect(read.title == "Silent river, page 4" && read.sheet.bars.map { $0.voices.map { $0.events.flatMap(\.pitches).map(\.key) } } == Array(repeating: [[67, 71, 69, 72], [45, 48, 47, 50]], count: 2), "\(read.sheet.bars.map { $0.voices.map { $0.events.flatMap(\.pitches).map(\.key) } })")
+        try await app.back()
         try await app.see("1 piece")
         try await app.tap("Clear text")
-        try await app.see("Open the book, 9 pages")
+        try await app.see("Open the book, 6 pages")
         try await app.write("Words before the music", in: "Title")
         try await app.write("3", in: "Page")
         try await app.tap("Add")
