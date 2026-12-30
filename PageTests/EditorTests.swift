@@ -17,7 +17,7 @@ import Testing
     private func open(_ sheet: Sheet = page, picture: UIImage? = nil, bars: Range<Int>? = nil, isNew: Bool = false, _ size: CGSize = Drawn.upright) async throws -> Visit {
         let end = end, work = Work(id: "page", sheet: sheet, source: picture == nil ? .file : .picture)
         let app = try await Visit(on: SheetEditor(player: Drawn.player, draft: Draft(work, picture: picture, bars: bars, isNew: isNew)) { work, _ in (end.isLeft, end.work) = (true, work) }, size)
-        try await app.wait(5, "the notes") { app.has((bars?.lowerBound ?? 0) + 1, 1) }
+        try await app.wait(5, "the notes") { ["right", "left"].contains { app.has((bars?.lowerBound ?? 0) + 1, 1, $0) } }
         return app
     }
 
@@ -242,6 +242,17 @@ import Testing
         try await app.close()
     }
 
+    /// The arrows of the keyboard lead to the notes beside the chosen one.
+    @Test func theArrowsLeadToTheNextNote() async throws {
+        let app = try await open()
+        try await app.tap(note: 6, 3)
+        for (key, state) in [(KeyboardKey.arrowRight, "Bar 7"), (.arrowLeft, "Bar 6")] {
+            try await app.hand.keyPress(key)
+            try await app.wait(3, "the note beside it") { app.state == state }
+        }
+        try await app.close()
+    }
+
     // MARK: The keys of the piano
 
     /// A page that is written with the keys: what they press is one chord within 0.15 s, and the empty bar at the end goes when it is confirmed, though the next note was to stand there.
@@ -359,23 +370,28 @@ import Testing
 
     // MARK: Room
 
-    /// No button lies on another one or hangs over the edge, whatever is chosen and whatever stands there.
-    @Test(arguments: [Drawn.upright, Drawn.across]) func everyRowHasRoom(_ size: CGSize) async throws {
+    /// No button lies on another one or hangs over the edge, whatever is chosen and whatever stands there. Bar 5 is too short, bar 6 begins with a note that has five signs, bar 9 with a small one.
+    @Test(arguments: [5, 6, 9], [Drawn.upright, Drawn.across]) func everyRowHasRoom(_ bar: Int, _ size: CGSize) async throws {
         var sheet = Self.page
-        let first = Pick([Spot(bar: 5, voice: 0, event: 0, pitch: 0)])
-        for id in ["slur", "mf", "accent", "finger-1"] { _ = try sheet.put(id, on: id == "slur" ? sheet.choice(from: first.notes.first!, to: Spot(bar: 7, voice: 0, event: 1, pitch: 0)) : first) }
-        _ = try sheet.put("slur", on: sheet.choice(from: first.notes.first!, to: Spot(bar: 5, voice: 0, event: 2, pitch: 0)))
-        // Across no touch arrives: the arrows of a keyboard go from note to note, and the buttons are pressed as VoiceOver does it.
-        let app = try await open(sheet, bars: 5..<6, size)
+        let first = Spot(bar: 5, voice: 0, event: 0, pitch: 0)
+        for last in [Spot(bar: 7, voice: 0, event: 1, pitch: 0), Spot(bar: 5, voice: 0, event: 2, pitch: 0)] { _ = try sheet.put("slur", on: sheet.choice(from: first, to: last)) }
+        for id in ["mf", "accent", "finger-1"] { _ = try sheet.put(id, on: Pick([first])) }
+        sheet.bars[8].voices[0].events.insert(sheet.bars[0].voices[0].events[1], at: 0)
+        let app = try await open(sheet, bars: bar - 1..<bar, size)
         func look(_ what: String, _ place: SourceLocation = #_sourceLocation) { #expect(app.drawn.faults.isEmpty && app.drawn.controls.count > 20, "\(what)", sourceLocation: place) }
-        func go(_ key: KeyboardKey, _ times: Int = 1) async throws { for _ in 0..<times { try await app.hand.keyPress(key) }; try await app.drawn.settle() }
+        func press(_ name: String) async throws { try app.activate(name); try await app.drawn.settle() }
         look("a bar")
-        try await go(.arrowRight); look("a note under two slurs"); #expect(app.here.count == 2, "\(app.state ?? "nothing")")
-        try await go(.arrowLeft); look("a note with five signs"); #expect(app.here.count == 5)
-        try await go(.arrowLeft); look("a note in a bar that does not add up"); #expect(app.state?.hasPrefix("Bar 5: ") == true, "\(app.state ?? "nothing")")
-        try await go(.arrowLeft, 30); try await go(.arrowRight); look("a small note"); #expect(app.one("Stroke at all small notes") != nil, "\(app.state ?? "nothing")")
-        try app.activate("Bar 5"); try await app.drawn.settle(); look("a bar that does not add up"); #expect(app.one("Make it fit") != nil)
-        for group in NoteSign.Group.allCases.map(\.rawValue) where !app.isOn(group) { try app.activate(group); try await app.drawn.settle(); look(group); #expect(app.isOn(group)) }
+        // Across no touch arrives. The buttons are pressed as VoiceOver does it, and the switch for the piano's keys leads from the bar to its first note.
+        try await press("Keyboard"); look("the keys")
+        for way in [1, 0] {
+            let keys = try #require(app.drawn.views(UISegmentedControl.self).first { $0.titleForSegment(at: 1) == "Keys write on" })
+            keys.selectedSegmentIndex = way
+            keys.sendActions(for: .valueChanged)
+            try await app.drawn.settle()
+            look("the keys")
+        }
+        #expect([5: app.one("Make it fit") != nil, 6: app.here.count == 5, 9: app.one("Stroke at all small notes") != nil][bar] == true, "\(app.state ?? "nothing")")
+        for group in NoteSign.Group.allCases.map(\.rawValue) where group != "Keyboard" { try await press(group); #expect(app.isOn(group)); look(group) }
         try await app.close()
     }
 

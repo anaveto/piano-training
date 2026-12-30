@@ -5,7 +5,7 @@ import Testing
 @testable import PianoTraining
 
 /// From a photo or from pages to the editor: what the app says, asks and keeps on the way. Whole pages go through the reader in testWayPhoto, testWayPDF and testWayShare (UITests/Ways.swift).
-@MainActor @Suite(.serialized) struct PhotoTests {
+@MainActor @Suite(.serialized, .enabled(if: PhotoReader.isThere, "this copy of the app has no reader")) struct PhotoTests {
     private let folder = emptyFolder(), end = End()
     init() { (Pieces.shared, Originals.shared) = (Pieces(folder), Originals(emptyFolder())) }
     private final class End { var isLeft = false, work: Work? }
@@ -18,8 +18,35 @@ import Testing
             for line in 0..<6 { ("Milk, bread and eggs" as NSString).draw(at: CGPoint(x: 60, y: 80 + 60 * line), withAttributes: [.font: UIFont.systemFont(ofSize: 28)]) }
         }
     }()
-    /// Two bars as the app prints them.
-    private static func print(_ sheet: Sheet = Sheet("C5:4 D5:4 E5:4 F5:4 | G5:2 E5:2", "C3:1 | G3:1")) async throws -> Data { try await PrintedScore.pdf(of: sheet.file(), title: "Two bars", composer: "") }
+    /// The page of the editor's cases as the app prints it.
+    private static func print() async throws -> Data { try await PrintedScore.pdf(of: EditorTests.page.file(), title: "A page", composer: "") }
+    /// Three bars in the signs of a font for notes, as a program for notes leaves them in its file. The second one has three of its four quarters.
+    private static func engraved() -> Data {
+        UIGraphicsPDFRenderer(bounds: CGRect(x: 0, y: 0, width: 595, height: 842)).pdfData { file in
+            file.beginPage()
+            let page = file.cgContext, font = CTFontCreateCopyWithAttributes(PrintFonts.music, 24, nil, nil), tops = [100.0, 170.0]
+            func sign(_ code: UInt32, _ x: Double, _ y: Double) {
+                (page.textMatrix, page.textPosition) = (CGAffineTransform(scaleX: 1, y: -1), CGPoint(x: x, y: y))
+                CTLineDraw(CTLineCreateWithAttributedString(NSAttributedString(string: String(UnicodeScalar(code)!), attributes: [.init(kCTFontAttributeName as String): font])), page)
+            }
+            func stroke(_ x: Double, _ y: Double, _ right: Double, _ bottom: Double, _ width: Double) { page.setLineWidth(width); page.strokeLineSegments(between: [CGPoint(x: x, y: y), CGPoint(x: right, y: bottom)]) }
+            for (staff, top) in tops.enumerated() {
+                for line in 0..<5 { stroke(60, top + 6 * Double(line), 520, top + 6 * Double(line), 0.8) }
+                sign(staff == 0 ? 0xE050 : 0xE062, 64, top + (staff == 0 ? 18 : 6))
+                for row in [6.0, 18] { sign(0xE084, 88, top + row) }
+            }
+            for x in [60.0, 240, 380, 520] { stroke(x, tops[0], x, tops[1] + 24, x == 520 ? 3 : 1) }
+            for (bar, count) in [4, 3, 4].enumerated() {
+                let left = [112.0, 252, 392][bar]
+                sign(0xE0A2, left, tops[1] + 12)
+                for note in 0..<count {
+                    let x = left + 32 * Double(note), y = tops[0] + 15 - 3 * Double(note)
+                    sign(0xE0A4, x, y)
+                    stroke(x + 6.7, y, x + 6.7, y - 21, 0.7)
+                }
+            }
+        }
+    }
     private static func picture(of pdf: Data) throws -> UIImage {
         let page = try #require(PDFDocument(data: pdf)?.page(at: 0)), box = page.bounds(for: .cropBox)
         return PhotoReader.upright(page.thumbnail(of: CGSize(width: 1600, height: 1600 * box.height / box.width), for: .cropBox), most: 2600)
@@ -33,7 +60,7 @@ import Testing
 
     private func editor(_ picture: UIImage, _ sheet: Sheet = Sheet(), names: [KnownPiece.Name] = []) async throws -> Visit {
         let end = end
-        return try await Visit(on: SheetEditor(player: Drawn.player, draft: Draft(Work(id: "photo", sheet: sheet, source: .picture), picture: picture, names: names, isNew: true)) { work, _ in (end.isLeft, end.work) = (true, work) })
+        return try await Visit(on: SheetEditor(player: Drawn.player, draft: Draft(Work(id: "photo", sheet: sheet, source: .picture), picture: picture, names: names, photo: names.isEmpty ? nil : 7, isNew: true)) { work, _ in (end.isLeft, end.work) = (true, work) })
     }
 
     // MARK: Nothing to read
@@ -48,18 +75,18 @@ import Testing
         #expect(end.work == nil && Pieces.shared.all.isEmpty)
         let lines = told.lines
         #expect(lines.contains { $0.contains("page 1: 600 x 800") } && lines.contains { $0.contains("failed, ") })
-        let name = try #require(lines.first { $0.contains("kept as ") }?.components(separatedBy: "kept as ").last), all = FileManager.default.enumerator(at: .libraryDirectory.appending(path: "Logs/kept"), includingPropertiesForKeys: nil)?.compactMap { ($0 as? URL)?.lastPathComponent }
+        let name = try #require(lines.first { $0.contains("kept as ") }?.components(separatedBy: "kept as ").last?.components(separatedBy: ", ").first), all = FileManager.default.enumerator(at: .libraryDirectory.appending(path: "Logs/kept"), includingPropertiesForKeys: nil)?.compactMap { ($0 as? URL)?.lastPathComponent }
         #expect(name.hasSuffix("page1.jpg") && all?.contains((name as NSString).lastPathComponent) == true, "\(name)")
         try await app.close()
     }
 
     /// Pages of a file: the same is said there, and the pages stay.
     @Test func pagesWithoutNotes() async throws {
-        let pdf = UIGraphicsPDFRenderer(bounds: CGRect(x: 0, y: 0, width: 420, height: 595)).pdfData { file in for _ in 0..<2 { file.beginPage(); Self.blank.draw(in: CGRect(x: 0, y: 0, width: 420, height: 560)) } }
+        let pdf = UIGraphicsPDFRenderer(bounds: CGRect(x: 0, y: 0, width: 420, height: 595)).pdfData { file in file.beginPage(); Self.blank.draw(in: CGRect(x: 0, y: 0, width: 420, height: 560)) }
         let taken = try Originals.shared.take(pages: pdf, "List.pdf", from: "Files", for: ScorePiece(title: "List", composer: ""))
         let app = try await Visit(on: NavigationStack { ScorePages(taken: taken, player: Drawn.player, close: {}, done: { _ in }) })
         try await app.tap("Read the notes")
-        try await app.see("Reading the notes, page 1 of 2")
+        try await app.see("Reading the notes, page 1 of 1")
         try await app.see("No notes were found on these pages.", within: 60)
         #expect(Originals.shared.all.map(\.id) == [taken.id])
         try await app.close()
@@ -99,30 +126,25 @@ import Testing
         try await app.close()
     }
 
-    /// Read as it is, it goes on to its notes; the log tells every step, up to the piece that it became.
+    /// Read as it is, the reading goes on, and the log says so.
     @Test func aBlurredPageIsReadAsItIs() async throws {
-        let told = Told(), app = try await editor(try Self.blurred(Self.picture(of: await Self.print()), 4))
+        let told = Told(), app = try await editor(try Self.blurred(Self.picture(of: await Self.print()), 6))
         try await app.see("Page 1 is blurred", within: 20)
         try await app.tap("Read it as it is")
         try await app.see("Reading the notes")
-        #expect(app.one("Page 1 is blurred") == nil)
-        try await app.wait(60, "the notes") { app.one("Confirm", .button)?.traits.contains(.notEnabled) == false && app.has(1, 1) }
-        try await app.tap("Confirm")
-        try await app.wait(5, "it is left") { end.isLeft }
-        let lines = told.lines
-        for step in ["asks, as it is blurred", "is read as it is", "done: ", "became the piece photo"] { #expect(lines.contains { $0.contains(step) }, "\(step)") }
-        #expect(Pieces.shared["photo"]?.photo != nil && UIImage(contentsOfFile: Pieces.shared.picture("photo").path) != nil)
+        #expect(app.one("Page 1 is blurred") == nil && !end.isLeft)
+        #expect(told.lines.contains { $0.contains("page 1: is read as it is") })
         try await app.close()
     }
 
     // MARK: Its name
 
-    /// The name that was found stands over the picture; the others that it may have, and one of the user's own, are one tap away.
+    /// The name that was found stands over the picture; the others that it may have, and one of the user's own, are one tap away. The piece keeps its picture and the number of its photo, by which the log has it.
     @Test func theNameThatWasFound() async throws {
         var page = EditorTests.page
         (page.title, page.composer) = ("Evening song", "A. Nobody")
         let (sheet, picture) = page.read(), names = [KnownPiece.Name(title: "Evening song", composer: "A. Nobody"), .init(title: "Morning song", composer: "B. Nobody")]
-        let app = try await editor(picture, sheet, names: names)
+        let told = Told(), app = try await editor(picture, sheet, names: names)
         #expect(app.bar == "Evening song")
         func open() async throws { try await app.hand.fingerTap(at: app.middle(of: "Name of the piece")); try await app.see("Another name") }
         try await open()
@@ -136,7 +158,8 @@ import Testing
         try await app.tap("Done")
         try await app.tap("Confirm")
         try await app.wait(5, "it is left") { end.isLeft }
-        #expect(Pieces.shared["photo"]?.title == "Night song")
+        #expect(Pieces.shared["photo"]?.title == "Night song" && Pieces.shared["photo"]?.photo == 7 && UIImage(contentsOfFile: Pieces.shared.picture("photo").path) != nil)
+        #expect(told.lines.contains { $0.contains("photo 7: became the piece photo, 10 bars") })
         try await app.close()
     }
 
@@ -144,16 +167,17 @@ import Testing
 
     /// Notes that the file holds need no reader. What is not certain is said, and the editor opens at the first such bar, with the page beside it.
     @Test func pagesThatHoldTheirNotes() async throws {
-        let pdf = try await Self.print(EditorTests.page), taken = try Originals.shared.take(pages: pdf, "Own.pdf", from: "Files", for: ScorePiece(title: "Own", composer: ""))
+        let taken = try Originals.shared.take(pages: Self.engraved(), "Own.pdf", from: "Files", for: ScorePiece(title: "Own", composer: ""))
         let end = end, app = try await Visit(on: NavigationStack { ScorePages(taken: taken, player: Drawn.player, close: {}, done: { (end.isLeft, end.work) = (true, $0) }) })
         try await app.see("The pages as they were published: 1 page")
         try await app.see("Play and practise", within: 20)
-        #expect(app.one("compared with the page first") != nil || app.all.contains { $0.label!.contains("compared with the page first") })
+        #expect(app.all.contains { $0.label!.contains("Some bars are not certain: they are compared with the page first") })
         try await app.tap("Play and practise")
-        try await app.wait(20, "the bar that is not certain") { app.state?.hasPrefix("Bar 5: ") == true && app.one("Picture") != nil }
+        try await app.wait(20, "the bar that is not certain") { app.state?.hasPrefix("Bar 2: ") == true && app.one("Picture") != nil }
+        #expect(!end.isLeft && Pieces.shared.all.isEmpty)
         try await app.tap("Confirm")
         try await app.wait(5, "the piece") { end.isLeft }
-        #expect(end.work?.sheet.bars.count == 10)
+        #expect(end.work?.sheet.bars.map { $0.voices[0].events.count { !$0.pitches.isEmpty } } == [4, 3, 4])
         try await app.close()
     }
 

@@ -3,7 +3,7 @@ import Testing
 @testable import PianoTraining
 
 /// "What is this piece?" with keys that are given at their times: what the page says of what was found. That the right piece is found is in tools/check-identify.swift.
-@MainActor @Suite(.serialized) struct IdentifyTests {
+@MainActor @Suite(.serialized, .enabled(if: PieceSearch.isThere, "this copy of the app has no collection to search in")) struct IdentifyTests {
     /// Für Elise from its beginning, one step after the other.
     static let elise = "76 75 76 75 76 71 74 72 69+45 52 57 60 64 69 71+40 52 56 64 68 71 72+45 52 57 64 76 75 76 75 76 71 74 72 69+45 52 57 60 64 69 71+40 52 56 64 72 71 69+45 52 57"
     /// Keys that no piece has in this order.
@@ -24,6 +24,12 @@ import Testing
         try await app.drawn.settle()
     }
 
+    /// The row of a piece is one element: what its two buttons do stands in its actions. They are tapped where they lie, at its two ends.
+    private func actions(_ app: Visit) -> [String] {
+        func find(_ one: NSObject) -> NSObject? { one.accessibilityLabel?.hasPrefix("Für Elise") == true ? one : Drawn.children(one).lazy.compactMap(find).first }
+        return find(app.drawn.window)?.accessibilityCustomActions?.map(\.name) ?? []
+    }
+
     /// Found: it is heard, comes on the user's list and off it again, and the results stay while its page is looked at. More of it is added.
     @Test func aPieceThatIsFound() async throws {
         let app = try await open()
@@ -31,14 +37,16 @@ import Testing
         try await play(Self.elise, "Record", in: app)
         try await app.see("Likely", begins: true)
         #expect(app.one("Für Elise", begins: true) != nil && app.one("Not certain, the best first") == nil)
-        try await app.tap("Play")
-        try await app.see("Stop")
-        try await app.tap("Stop")
-        try await app.tap("Add")
+        #expect(actions(app) == ["Play", "Add"])
+        for isOn in [true, false] {
+            try await app.tap("Für Elise", [], at: 0.04, begins: true)
+            #expect(actions(app).first == (isOn ? "Stop" : "Play"))
+        }
+        try await app.tap("Für Elise", [], at: 0.92, begins: true)
         try await app.wait(5, "it is on the list") { app.all.contains { $0.label!.contains("is in your repertoire: Want to play") } && Repertoire.shared.all.count == 1 }
         try await app.tap("Undo")
         try await app.wait(5, "it is off the list") { Repertoire.shared.all.isEmpty && !app.all.contains { $0.label!.contains("is in your repertoire") } }
-        try await app.tap("Add")
+        try await app.tap("Für Elise", [], at: 0.92, begins: true)
         try await app.tap("Open")
         try await app.see("Level to play", begins: true)
         try await app.back()
@@ -49,18 +57,24 @@ import Testing
         try await app.close()
     }
 
-    /// Not found: it says so, gets a name, and the next search knows it.
+    /// Not found: it says so, and what the user calls it is kept for the next search.
     @Test func aPieceThatGetsAName() async throws {
         let app = try await open()
         try await play(Self.nothing, "Record", in: app)
         #expect(app.one("Not certain, the best first") != nil && app.one("Likely", begins: true) == nil)
         try await app.tap("It is another piece")
         _ = try await app.field("Title")
-        try await app.type("My own tune")
-        try await app.tap("Add “My own tune” as it is written")
-        try await app.see("My own tune", within: 30)
-        try await play(Self.nothing, "Start over", in: app)
-        #expect(app.one("Likely") != nil && app.one("My own tune") != nil)
+        try await app.type("Mine")
+        try await app.tap("Add “Mine” as it is written")
+        try await app.wait(5, "its name is kept") { Known.read().map(\.title) == ["Mine"] && Repertoire.shared.all.map(\.title) == ["Mine"] }
+        try await app.close()
+    }
+
+    @Test func aPieceThatHasANameAlready() async throws {
+        try Known.write([Known(id: "own/mine", title: "Mine", composer: "", Self.nothing.split(separator: " ").enumerated().map { .init(time: 0.4 * Double($0.offset), key: Int($0.element)!, length: 0.15) })])
+        let app = try await open()
+        try await play(Self.nothing, "Record", in: app)
+        #expect(app.one("Likely") != nil && app.one("Mine", begins: true) != nil)
         try await app.close()
     }
 
@@ -76,13 +90,13 @@ import Testing
         let format = UIGraphicsImageRendererFormat(); format.scale = 1
         let picture = UIGraphicsImageRenderer(size: CGSize(width: 1000, height: 1400), format: format).image { page in
             UIColor.white.setFill(); page.fill(CGRect(x: 0, y: 0, width: 1000, height: 1400))
-            for (text, place, size) in [("Für Elise", CGPoint(x: 360, y: 80), 60.0), ("L. van Beethoven", CGPoint(x: 640, y: 190), 34)] { (text as NSString).draw(at: place, withAttributes: [.font: UIFont(name: "TimesNewRomanPSMT", size: size)!]) }
+            for (text, place, size) in [("Sonate", CGPoint(x: 400, y: 60), 60.0), ("Opus 27 Nr. 2", CGPoint(x: 400, y: 150), 34), ("L. van Beethoven", CGPoint(x: 640, y: 210), 34)] { (text as NSString).draw(at: place, withAttributes: [.font: UIFont(name: "TimesNewRomanPSMT", size: size)!]) }
         }
         let search = PieceSearch()
         search.look(at: picture)
         #expect(search.phase == .reading(0))
         for _ in 0..<600 { if search.phase == .done { break }; try await Task.sleep(for: .milliseconds(100)) }
-        #expect(search.named?.work.title.hasPrefix("Für Elise") == true && search.named?.fits == false && search.matches.isEmpty)
+        #expect(search.named?.work.id == "beethoven-op27-2" && search.named?.fits == false && search.matches.isEmpty)
         #expect(search.problem == "No music was found in the picture.")
         search.leave()
     }
