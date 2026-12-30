@@ -18,6 +18,9 @@ print(next((a["exportedFileName"] for t in json.load(open(sys.argv[1])) for a in
   magick "$new/$test/$file" $turn -resize 1200x -colors 128 -strip "PNG8:docs/pictures/$picture.png" && print "$picture.png from $result"
 done <<'END'
 home|PageTests.NumbersTests|home
+sight-reading|PageTests.PicturesTests|sight-reading
+question|PageTests.PicturesTests|question
+technique|PageTests.PicturesTests|technique
 statistics|PageTests.NumbersTests|statistics
 repertoire|testRepertoire|learning
 print|testRepertoire|print
