@@ -12,8 +12,9 @@ import Testing
         var music = sheet([(0, "C4:8 E4:8 r:8 A4:8 G4:8 E4:8 | D4:8 F4:8 r:8 B4:8 A4:8 D4:8 | F4:8 E4:8 r:2")], time: (3, 4)); music.tempo = 80
         music.bars[0].signs = [Sheet.Sign(name: "p", staff: 0, tick: 0)]
         var work = Work(id: Pieces.newID(), sheet: music, source: .hand); work.excerpts = [Excerpt(id: work.id + "/1", bars: 0..<3)]; Pieces.shared.save(work)
+        // How the user strikes this keyboard on the whole, as the app keeps it.
+        UserDefaults.standard.set(1.0, forKey: "touch")
         let settings = try Settings(saved: Data(saved.utf8)), (reader, _, _, hand) = session(.passages, settings)
-        reader.touch = 1
         reader.start(settings, waiting: false)
         hand.change = { number, tick, _, hit in
             // Up to 80 ms late, held as long as the music asks, one key of two softer than the other.
