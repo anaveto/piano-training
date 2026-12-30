@@ -75,6 +75,8 @@ struct Guide: Equatable {
         let parts = item.split(separator: ":").map(String.init), pattern = facts.under.map { "left hand as in \($0), on the notes of each chord." }
         let later = settings.scoresBars ? " The right notes of a bar appear when the next one begins." : " Each note appears when its time is over.", loudness = facts.loudness.map { ", " + $0 } ?? ""
         func octave(_ isExact: Bool) -> String { facts.shown == .notes ? ", in the written octave" : isExact ? ", in the right octave" : ", in any octave" }
+        /// Of chords that come close to one another the octave is told by the one before.
+        func place(_ isExact: Bool, _ isNear: Bool) -> String { isNear && !isExact && facts.shown != .notes && facts.under == nil ? ", each chord in the position nearest to the one before, the first one in any octave" : octave(isExact) }
         func doubled(_ isExact: Bool) -> String { facts.shown == .notes || isExact ? "" : Self.doubled }
         switch subject {
         case .harmony:
@@ -95,7 +97,7 @@ struct Guide: Equatable {
                 "What the app plays": plays ? "The root of each chord, low and at the beginning of the bar, because your hands leave it out or may have another note at the bottom. You do not play it." : facts.waits ? nil : "Only the metronome.",
                 "Chord symbols": symbols,
                 "\(progression.title)": (facts.shown == .numerals ? "The numerals are" : "The small signs under the symbols are") + " the places of the chords in the key: \(progression.isMinor ? "i is the chord on the first note of the key, V the one on the fifth" : "I is the chord on the first note of the key, V the one on the fifth"). Small letters are minor chords, ° and ø diminished ones.\(progression.chords.contains { $0.bass != nil } ? " /3, /5 and /7 name the lowest note of the chord: V/3 is the V chord over its third." : "") You play the same progression in every key.",
-                "What counts": "The right keys\(octave(settings.harmony.exact)), on the beat, and held for their full length.\(voicing == .root ? "" : doubled(settings.harmony.exact)) " + colours,
+                "What counts": "The right keys\(place(settings.harmony.exact, !voicing.near.isEmpty)), on the beat, and held for their full length.\(voicing == .root ? "" : doubled(settings.harmony.exact)) " + colours,
                 "From easy to hard": "One chord, two chords, then progressions from songs, blues and jazz. First only the root, then the chord from its root up, the chord closest to the one before, chords without their root, and finally a triad of another root over third and seventh."])
         case .leads:
             guard let way = LeadWay(rawValue: parts[0]) else { return nil }
@@ -109,7 +111,7 @@ struct Guide: Equatable {
                 "What the app plays": tune ? "The tune" + (bass ? ", and the bass note of each chord." : ".") : bass ? "The bass note of each chord." : "Only the metronome.",
                 "Chord symbols": symbols + further + ([.position, .left, .shell].contains(way) ? " Leave that bass note out here: a bass player would play it." : ""),
                 "“Swing” over the music": facts.isSwung ? swing + " To play a tune without it: Tunes, on the page of Lead sheets." : nil,
-                "What counts": "The right keys, those of the chords\(octave(settings.leads.exact).dropFirst()), on the beat, and held until the next chord.\([.bass, .roots].contains(way) ? "" : doubled(settings.leads.exact)) " + colours,
+                "What counts": "The right keys, those of the chords\(place(settings.leads.exact, way == .fills || voicing?.near.isEmpty == false).dropFirst()), on the beat, and held until the next chord.\([.bass, .roots].contains(way) ? "" : doubled(settings.leads.exact)) " + colours,
                 "How it goes on": stays(settings),
                 "From easy to hard": "Bass notes under a tune that the app plays; whole chords under it; the tune with bass notes, with chords, with shells; more notes under the tune; chords without their root; finally bass and chord in turn, a walking bass, and fills in the gaps of the tune. The tunes get harder, too."])
         case .rhythm:
@@ -251,14 +253,14 @@ extension Voicing {
         case .position: "Left hand: the whole chord from its root up, D F A C for Dm7."
         case .close: "Left hand the root, right hand the whole chord, close to the one before. A 9, 11 or 13 in the symbol belongs to it."
         case .left: "Left hand: the whole chord, close to the one before."
-        case .open: "Left hand root and fifth, right hand third and root."
-        case .shell: "Left hand: root and seventh, or root and third. The small line under the symbol says which."
-        case .guide: "Left hand the root, right hand third and seventh."
-        case .rootless: "Left hand: third, fifth, seventh and ninth, F A C E for Dm7."
-        case .fourths: "Left hand: three notes about a fourth apart. The small line under the symbol says which."
-        case .spread: "Left hand third and seventh, right hand ninth and fifth or thirteenth."
-        case .upper: "Left hand third and seventh, right hand a triad of another root, as D over C7. The small line under the symbol names it."
-        case .drop2: "The chord in both hands, its second note from the top an octave lower."
+        case .open: "Left hand root and fifth, right hand third and root, close to the chord before."
+        case .shell: "Left hand: root and seventh, or root and third, close to the chord before. The small line under the symbol says which."
+        case .guide: "Left hand the root, right hand third and seventh, close to the ones before."
+        case .rootless: "Left hand: third, fifth, seventh and ninth, F A C E for Dm7, close to the chord before."
+        case .fourths: "Left hand: three notes about a fourth apart, close to the chord before. The small line under the symbol says which."
+        case .spread: "Left hand third and seventh, right hand ninth and fifth or thirteenth, close to the chord before."
+        case .upper: "Left hand third and seventh, right hand a triad of another root, as D over C7, close to the chord before. The small line under the symbol names it."
+        case .drop2: "The chord in both hands, its second note from the top an octave lower, close to the chord before."
         }
     }
 }
@@ -270,15 +272,15 @@ extension LeadWay {
         case .position: "Left hand: each chord from its root up."
         case .roots: "Right hand the tune, left hand only the note that each symbol names."
         case .left: "Right hand the tune, left hand each chord, close to the one before."
-        case .shell: "Right hand the tune, left hand root and seventh, or root and third, as the small line under the symbol says."
-        case .rootless: "Right hand the tune, left hand each chord without its root."
+        case .shell: "Right hand the tune, left hand root and seventh, or root and third, as the small line under the symbol says, close to the chord before."
+        case .rootless: "Right hand the tune, left hand each chord without its root, close to the one before."
         case .under: "Right hand the tune with two notes of the chord under it, left hand the bass note."
-        case .block: "Left hand the root, right hand the chord."
-        case .guide: "Left hand the root, right hand third and seventh."
-        case .spread: "Left hand third and seventh, right hand ninth and fifth."
+        case .block: "Left hand the root, right hand the chord, close to the one before."
+        case .guide: "Left hand the root, right hand third and seventh, close to the ones before."
+        case .spread: "Left hand third and seventh, right hand ninth and fifth, close to the chord before."
         case .stride: "Right hand the tune, left hand the bass note on the strong beats and the chord on the others."
         case .walking: "Right hand the tune, left hand the written bass line, in even steps."
-        case .fills: "Where the tune pauses, the right hand fills in with the written notes of the chord. Left hand each chord."
+        case .fills: "Where the tune pauses, the right hand fills in with the written notes of the chord. Left hand each chord, close to the one before."
         }
     }
 }

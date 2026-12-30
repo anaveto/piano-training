@@ -60,7 +60,11 @@ final class Soloist {
     func start(_ settings: Settings, waiting: Bool) {
         self.settings = settings
         log.notice("improvisation starts\(waiting ? ", waits for the pedal" : "")")
-        if exercise == nil { choose() }
+        if exercise == nil {
+            // The first one is already the check-up's.
+            course.begin(SkillMap.shared.gaps(.solo))
+            choose()
+        }
         waiting ? phase = .ready : play()
     }
 

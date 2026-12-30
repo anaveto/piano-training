@@ -206,7 +206,7 @@ struct HarmonyMaterial: View {
             ForEach(Voicing.allCases, id: \.self) { voicing in
                 Toggle(voicing.name, voicing.details, isOn: Binding { own.voicings.contains(voicing) } set: { _ in settings.harmony.voicings.formSymmetricDifference([voicing]) }).spot(voicing.name).padding(.vertical, 4)
             }
-        } header: { Text("Voicings") } footer: { Text("Shell, rootless, fourths and Drop 2 are for chords with a seventh, the open chord for triads. Each chord comes in the position closest to the one before.") }
+        } header: { Text("Voicings") } footer: { Text("Shell, rootless, fourths and Drop 2 are for chords with a seventh, the open chord for triads. Each chord comes in the position closest to the one before, and only that one is right.") }
         Section("Keys") { SightKeyPicker(keys: $settings.harmony.keys) }
     
     }

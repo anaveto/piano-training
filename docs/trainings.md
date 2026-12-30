@@ -87,7 +87,7 @@ Chords one after the other, in every key and in time.
 - One chord, then two chords, then the 54 most frequent progressions of songs, blues and jazz.
 - Thirteen with a moving bass, such as V over its third, and nine that lead into another key and end there.
 - Twelve voicings: the root alone, the chord on its root, close, open, shell, guide tones, rootless, fourths, drop 2, upper structures and others. A 9, 11 or 13 that a symbol names is in the hand above the root.
-- They are read from notes, from chord symbols or from numerals. Without notes, each chord appears on the staff after its beat, and any octave is right.
+- They are read from notes, from chord symbols or from numerals. Without notes, each chord appears on the staff after its beat. The first chord may lie in any octave; from then on only the position nearest to the chord before is right, as that was played. The bass note may lie in any octave.
 - The app can play the bass, and it can play each progression first.
 
 ### Keys, intervals, analysis

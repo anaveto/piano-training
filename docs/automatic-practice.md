@@ -38,8 +38,12 @@ In all other trainings 80 to 90% are to be right. Tempo and difficulty follow th
 
 ## Check-ups
 
-- A check-up at the very start of a training finds in a few minutes what someone knows, kind by kind.
-- It begins with the easiest. Two harder questions then tell of a whole kind of chord or question. After a few unknown ones in a row it ends. So one kind that is missing is found among all that are known.
+- A check-up at the very start of a training finds in 1 to 5 minutes where practice begins.
+- It begins with the easiest and goes on in growing steps while that is right, then between the last one that was right and the first one that was not.
+- One exercise tells of a way of playing. A question can be guessed: where it ends, two have to be right, and two wrong.
+- What was not asked is taken as what stands beside it is, and comes first on the next day. So one kind that is missing among those that are known is found then.
+- Each exercise is read in free tempo first, then graded. Sight reading and Lead sheets begin with the beat.
+- The per cent say how much of it is done, by what is most likely asked still.
 - It can be done again at any time.
 
 ## Starting and pausing

@@ -275,7 +275,7 @@ struct SettingsPages: Rowed {
                     (settings.practiceBlock, settings.practiceLength, settings.practiceWithout) = (first.practiceBlock, first.practiceLength, first.practiceWithout)
                     (settings.practiceWithoutAreas, settings.practiceNew, settings.practiceOpen, settings.practiceGap, settings.practiceBreak) = (first.practiceWithoutAreas, first.practiceNew, first.practiceOpen, first.practiceGap, first.practiceBreak)
                     (settings.practiceCard, settings.practiceStall, settings.placeMinutes) = (first.practiceCard, first.practiceStall, first.placeMinutes)
-                    (settings.placeQuestions, settings.placeExercises, settings.placeShare) = (first.placeQuestions, first.placeExercises, first.placeShare)
+                    settings.placeShare = first.placeShare
                     (settings.clean, settings.tries, settings.goalDays, settings.partTurns, settings.stuckTurns, settings.stuckDays) = (first.clean, first.tries, first.goalDays, first.partTurns, first.stuckTurns, first.stuckDays)
                     UserDefaults.standard.removeObject(forKey: "checkUp")
                     (settings.hidden, settings.homeOpen, settings.motion) = ([], [], first.motion)
@@ -510,9 +510,7 @@ struct PracticeRows: Rowed {
             }
             Section {
                 CheckUpRow()
-                Number("A check-up takes at most", "The longest a check-up takes. Then the training begins with what was found until then.", usual: first.placeMinutes, $settings.placeMinutes, 3...60) { "\($0) min" }
-                Number("Questions in a check-up, at most", "The most questions in a check-up of “Notes and chords by ear”, “Playing by ear”, “Chord notation” or “Keys, intervals, analysis”. Most end before.", usual: first.placeQuestions, $settings.placeQuestions, 10...300, step: 10) { "\($0)" }
-                Number("Exercises in a check-up, at most", "The most exercises in a check-up of Rhythm, Progressions, Lead sheets or Improvisation. Sight reading ends after 10 at the latest.", usual: first.placeExercises, $settings.placeExercises, 4...60) { "\($0)" }
+                Number("A check-up takes at most", "The longest a check-up takes; most end before. Then the training begins with what was found until then.", usual: first.placeMinutes, $settings.placeMinutes, 3...60) { "\($0) min" }
                 Number("Check-up: harder from", "In a check-up, an exercise with this much right counts as known, and a harder one follows.", usual: first.placeShare, $settings.placeShare, 50...100, step: 5) { "\($0)% right" }
                 Number("Check-up of “Scales and exercises”: faster from", "In the check-up, an exercise with this much right comes again, faster. With less, the training begins at the last tempo that went well. Leaps have a limit of their own, 85%.", usual: first.clean, $settings.clean, 80...100) { "\($0)% right" }
             } footer: {

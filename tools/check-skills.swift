@@ -76,7 +76,7 @@ let root = URL(fileURLWithPath: CommandLine.arguments[1])
             let questions = all.map(\.questions).sorted(), firm = all.map(\.firm).sorted()
             print("    \(subject) knows \(Int(100 * skill)) %: \(questions[20]) questions (\(questions[0]) to \(questions[39])), found \(firm.map { Int(100 * $0) }[20]) % (\(Int(100 * firm[4])) to \(Int(100 * firm[35])))")
             let mean = firm.reduce(0, +) / 40
-            expect("\(subject) \(skill): found, in few questions", mean <= skill + 0.18 && mean >= skill * 0.65 - 0.05 && questions[39] <= (subject.isPlayed ? 14 : 90))
+            expect("\(subject) \(skill): found, in few questions", mean <= skill + 0.18 && mean >= skill * 0.65 - 0.05 && questions[39] <= (subject.isPlayed ? 8 : 24))
             if skill == 0 { expect("\(subject): who begins is not asked much that is too hard", questions[35] <= (subject == .notes ? 28 : subject == .byEar ? 10 : 6)) }
         }
     }
@@ -91,7 +91,7 @@ let root = URL(fileURLWithPath: CommandLine.arguments[1])
             course.placed(drill: group, course.placingSpeed(group) <= able * Course.ease(group) * .random(in: 0.95...1.05) ? 0.98 : 0.8)
         }
         let found = course.speed("major:run")
-        expect("a player of \(Int(able)) notes a minute: \(Int(found)) found in \(plays) exercises", found >= 0.68 * able && found <= 1.06 * able && plays <= 30 && !course.awaitsPlacement)
+        expect("a player of \(Int(able)) notes a minute: \(Int(found)) found in \(plays) exercises", found >= 0.49 * able && found <= 1.06 * able && plays <= 12 && !course.awaitsPlacement)
     }
     // What was passed comes back on other days, a few at a time, and is known only when it was right on two of them.
     let course = run(.chords, 0.4, "after").course, firm = course.path.filter(course.isFirm)
@@ -131,7 +131,7 @@ let root = URL(fileURLWithPath: CommandLine.arguments[1])
         found.sort(); count.sort()
         print("    reads level \(own): \(count[20]) exercises (\(count[0]) to \(count[39])), found \(found[4]) to \(found[35])")
         expect("begins without signs, two more after each that went well; \(Double(rose) / 40) signs at the most", begun == [0] && jumps == 0)
-        expect("level \(own)", abs(found[20] - own) <= 0.5 && count[39] <= 10)
+        expect("level \(own)", abs(found[20] - own) <= 0.7 && count[39] <= 5)
     }
 }
 

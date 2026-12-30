@@ -287,7 +287,7 @@ final class Passage {
         scored = 0
         octave = nil
         (heard, pedals, expressed, faults, evenly, straight) = ([], [], Expression.Result(), [:], nil, [])
-        (chords, astray, doubled) = ([], [:], [:])
+        (chords, astray, doubled, looked) = ([], [:], [:], -1)
         func time(_ ticks: Int) -> Double { start + sounds(ticks) * tick }
         /// Seconds between two moments.
         func between(_ a: Int, _ b: Int) -> Double { (sounds(b) - sounds(a)) * tick }
@@ -542,6 +542,7 @@ final class Passage {
                 dues[index].state = dues[index].off > start + sounds(from) * tick ? .again : .done
             }
         }
+        looked = -1
         doubled = doubled.filter { begin(dues[chords[$0.key].dues[0]]) < next }
         graces = graces.map { ($0.key, $0.on + shift) }
         for index in ornaments.indices where dues[ornaments[index].due].state == .waiting {
@@ -621,6 +622,8 @@ final class Passage {
     /// Notes of chords that lie elsewhere: how far the hand moved, in half steps of all fingers, and the nearest position.
     struct Far: Equatable { let near: [Int], least: Int, keys: [Int], moved: Int, isFirst: Bool; let was: Mark? }
     private(set) var astray: [Int: Far] = [:]
+    /// So many notes had come, or were missed, when that was found.
+    @ObservationIgnored private var looked = -1
 
     /// Half steps that the fingers move in all.
     nonisolated static func movement(_ a: [Int], _ b: [Int]) -> Int {
@@ -671,17 +674,16 @@ final class Passage {
                 let whole = asked.count == place.forms[0].count ? asked : place.forms.lazy.flatMap { form in (-5...5).map { octave in form.map { $0 + 12 * octave } } }.first { Set($0).isSuperset(of: asked) } ?? asked
                 if !isRight {
                     // The same chord again is no new way.
-                    if index > 0, own[chords[index - 1].positions].forms == place.forms { right = open }
-                    right += (-5...5).map { octave in whole.map { $0 + 12 * octave } }
+                    if index > 0, own[chords[index - 1].positions].forms == place.forms { right = open } else { right += (-5...5).map { octave in whole.map { $0 + 12 * octave } } }
                 } else if page.count == hands!.count, let by = zip(hands!, page).map({ $0 - $1 }).first, by % 12 == 0, zip(hands!, page).allSatisfy({ $0 - $1 == by }) { right.append(whole.map { $0 + by }) }
                 page = whole
             } else { page = asked }
             let lies = right.filter(fits).min { moved($0) < moved($1) }
-            if lies == nil, let near = right.min(by: { moved($0) < moved($1) }) {
+            if lies == nil, let before = hands, let near = right.min(by: { moved($0) < moved($1) }) {
                 let sorted = keys.sorted(), isMore = sorted.count > near.count
-                for (number, due) in struck.enumerated() { out[due] = Far(near: near, least: moved(near), keys: sorted, moved: Self.movement(hands!, isMore ? Array(sorted.prefix(near.count)) : sorted), isFirst: number == 0, was: astray[due]?.was ?? marks[dues[due].notes[0]]) }
+                for (number, due) in struck.enumerated() { out[due] = Far(near: near, least: moved(near), keys: sorted, moved: Self.movement(before, isMore ? Array(sorted.prefix(near.count)) : sorted), isFirst: number == 0, was: astray[due]?.was ?? marks[dues[due].notes[0]]) }
             }
-            (hands, isRight, open) = (lies ?? keys.sorted(), lies != nil, right)
+            (hands, isRight, open) = (lies ?? keys.sorted(), lies != nil || hands == nil, right)
         }
         return out
     }
@@ -689,8 +691,9 @@ final class Passage {
     /// Marks the chords that lie elsewhere; one that was taken for such, before all its keys had come, has its colour again.
     private func lookAtChords() {
         guard !chords.isEmpty, !isOpenEnded else { return }
-        let old = astray
-        astray = far()
+        let old = astray, met = dues.reduce(0) { $0 + ($1.state == .waiting ? 0 : 1) } + doubled.values.reduce(0) { $0 + $1.count }
+        // It is asked with every look at the clock.
+        if met != looked { (astray, looked) = (far(), met) }
         for (due, own) in old where astray[due] == nil { set(due, own.was == .right && (dues[due].isShort || dues[due].isLong) ? .off : own.was ?? .right) }
         for due in astray.keys.sorted() where marks[dues[due].notes[0]] != .wrong || old[due] == nil {
             set(due, .wrong)
@@ -960,7 +963,9 @@ final class Passage {
             if let far = astray[index] {
                 slips = [.far]
                 // Of the whole chord once.
-                if far.isFirst { info = ["The right notes, but not the position nearest to the chord before: \(far.near.map { name($0) }.joined(separator: " ")) is \(Self.steps(far.least)) away, \(far.keys.map { name($0) }.joined(separator: " ")) \(far.moved)"] }
+                func names(_ keys: [Int]) -> String { keys.map { name($0) }.joined(separator: " ") }
+                let own = names(far.keys), by = far.near.count == far.keys.count ? far.keys[0] - far.near[0] : 0, isShifted = by != 0 && zip(far.keys, far.near).allSatisfy { $0 - $1 == by }
+                if far.isFirst { info = ["The right notes, but not the position nearest to the chord before: \(names(far.near)) is \(Self.steps(far.least)) away, \(isShifted ? "\(counted(abs(by) / 12, "octave")) \(by > 0 ? "higher" : "lower") it is" : own) \(far.moved)"] }
             } else if mark == .wrong, extra?.ornament != nil {
                 let own = extras.filter { $0.ornament == note }, sign = ornaments.first { dues[$0.due].notes[0] == note }!.sign
                 told.formUnion(own.map(\.after))

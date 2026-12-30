@@ -1,9 +1,9 @@
 import Foundation
 
-/// A check-up: it finds in a few minutes what someone knows, kind by kind: kinds of chords, of questions, of rhythms, ways of playing. It
-/// begins with the easiest. While that is right, one harder question tells of a whole kind; after a wrong one comes an easier one of the
-/// same kind. So one kind that is missing is found among all that are known, and after a few unknown ones in a row it ends. What was
-/// passed comes back on two other days, a few items a day, first of the kinds that were not asked, and is known when it is right on both.
+/// A check-up: it finds in a few minutes where practice begins, among the kinds of chords, of questions, of rhythms, the ways of playing. It
+/// begins with the easiest and goes on in growing steps while that is right, then between the last one that was right and the first one that was not.
+/// What was not asked is taken as those beside it are. What was passed comes back on two other days, a few items a day, first of the kinds that
+/// were not asked, and is known when it is right on both: one that is missing among those that are known is found then.
 struct Placement: Codable, Equatable {
     /// What was asked of a kind: easy and harder questions, and those that were right. `verdict`: 0 unknown, 1 its beginning, 2 all of it.
     struct Kind: Codable, Equatable { var easy = 0, easyRight = 0, hard = 0, hardRight = 0, verdict: Int? }
@@ -31,10 +31,16 @@ struct Placement: Codable, Equatable {
     var levels: [Double] = []
     /// The last one was so easy that it only tells of a level at least.
     var isLeast: Bool?
+    /// So many in a row were tried, and hardly anything of them was played.
+    var tries: Int?
     /// The items in the path when it began.
     let size: Int
+    /// The share of it that the page told as done: that does not go back.
+    var told: Double?
+    /// By which rules it asks; nothing in one that a version before 35.13 began.
+    var rules: Int?
 
-    init(rungs: Int, size: Int) { (high, self.size) = (rungs, size) }
+    init(rungs: Int, size: Int) { (high, self.size, rules) = (rungs, size, 2) }
 }
 
 extension Course {
@@ -78,58 +84,52 @@ extension Course {
         }
     }
 
-    private var most: Int { subject.isPlayed ? settings.placeExercises : settings.placeQuestions }
-    /// So many harder questions have to be right before a whole kind is taken as learned: one alone may be luck, or the one that is known.
-    /// An exercise is no luck, and notes are counted together.
-    private func sure(_ item: String) -> Int { subject.isPlayed || isNote(item) ? 1 : 2 }
-    /// A single note, or some in a row.
-    private func isNote(_ item: String) -> Bool { subject == .notes && Quiz.kind(item) == nil }
-
     /// The items of a kind that count as easy; the rest are the harder ones.
     private static func easy(_ items: [String]) -> Int { items.count < 4 ? 1 : max(3, items.count / 4) }
 
-    /// Technique: how fast each of these goes, a scale, an arpeggio, chords, octaves; all else begins from there.
+    /// Technique: how fast each of these goes, a scale, an arpeggio, chords, octaves; all else begins from there. The easiest first.
     var probes: [String] {
-        // The easiest first.
         let some = ["major:five", "major:run", "M:run", "M:solid", "major:octaves"].filter { keysOf[$0] != nil }
         return some.isEmpty ? Array(parts.compactMap { patterns[$0]?.first }.prefix(4)) : some
     }
 
     /// The leaps, the easy ones first.
     var leaps: [String] { patterns[Drill.Family.leaps.rawValue] ?? [] }
-    /// Which of them is asked next, in growing steps while they go well, then between the last two; nothing when it is found, within `slack` of them.
-    private func rung(_ own: Placement, slack: Int = 2) -> Int? {
-        let passed = own.passed ?? -1
-        guard let failed = own.failed else { return passed + 1 < leaps.count ? min(leaps.count - 1, 2 * passed + 2) : nil }
-        return failed - passed > slack ? (failed + passed) / 2 : nil
+    /// Which of them is asked next. There are over a hundred: the steps grow faster, and it is found within half of what went well, as practice goes on from there one by one. Whoever
+    /// plays the scale fast does not begin with the very first.
+    private func rung(_ passed: Int, _ failed: Int?, _ own: Placement) -> Int? {
+        let last = leaps.count - 1
+        guard (failed ?? last + 1) - passed > max(2, passed / 2) else { return nil }
+        guard let failed else { return min(last, passed >= 0 ? 4 * passed + 4 : fingers(runs(own)) >= 240 ? 4 : 0) }
+        return passed < 4 ? (passed + failed) / 2 : Int(Double((passed + 1) * (failed + 1)).squareRoot()) - 1
     }
-    /// How fast an exercise of the check-up comes: faster until it is not clean any more, then in between; leaps as fast as it takes for the next ones to come in.
+    /// How fast an exercise of the check-up comes; leaps as fast as it takes for the next ones to come in.
     func placingSpeed(_ group: String) -> Double {
-        expected.map { placingSpeed(group, $0) } ?? speed(group)
-    }
-    private func placingSpeed(_ group: String, _ own: Placement) -> Double {
+        guard let own = placement else { return speed(group) }
         if Drill(group)?.form == .reach { return Double(goal(group) * settings.technique.opens) / 100 }
-        let isFirst = probes.dropFirst(own.low).first == group
-        // The others begin where the first one was clean, not below it.
-        guard let run = runs(own)[group] else { return isFirst ? speed(group) : min(Double(goal(group)), speed(group) / 0.9) }
-        guard let clean = run.clean else { return max(20, 0.7 * run.failed!) }
-        // The first group from far below, the others from where it was clean.
-        return run.failed.map { ($0 * clean).squareRoot() } ?? min(Double(goal(group)), (isFirst ? 2 : 1.5) * clean)
+        let runs = runs(own), most = Double(goal(group))
+        guard let run = runs[group] else {
+            // The first one as the training begins, the second twice as fast; the others as fast as these went.
+            return runs.isEmpty ? speed(group) : min(most, runs.count == 1 ? 2 * Self.ease(group) * fingers(runs) : speed(group) / 0.9)
+        }
+        return run.clean.map { min(most, 2 * $0) } ?? max(20, 0.7 * run.failed!)
     }
+    /// How fast the fingers went in what was clean, a scale's notes a minute.
+    private func fingers(_ runs: [String: Placement.Run]) -> Double { runs.compactMap { group, run in run.clean.map { $0 / Self.ease(group) } }.max() ?? Double(settings.technique.first) }
 
     /// One that version 32 began has what was clean last of the group that was asked.
     private func runs(_ own: Placement) -> [String: Placement.Run] {
         own.runs ?? (own.low < probes.count ? own.levels.last.map { [probes[own.low]: .init(clean: $0)] } : nil) ?? [:]
     }
-    /// The groups and the leap that still have something to ask; `isFine`: to be found more exactly than it takes.
-    private func open(_ own: Placement, isFine: Bool = false) -> [String] {
-        let runs = runs(own)
-        return probes.dropFirst(own.low).filter { group in
+    /// The groups and the leap that still have something to ask. A speed is known but for a doubling: the exercises themselves find it. One group tells whether anything goes
+    /// at all, the next one how fast; the others only whether they go as fast.
+    private func open(_ own: Placement) -> [String] {
+        let runs = runs(own), all = probes
+        if own.low == 0, let first = all.first, runs[first]?.clean == nil, let failed = runs[first]?.failed, failed < 0.99 * Double(settings.technique.first) * Self.ease(first) { return [] }
+        return all.dropFirst(own.low).filter { group in
             guard let run = runs[group] else { return true }
-            // Not even slowly: that is all.
-            guard let clean = run.clean else { return run.failed! >= 45 }
-            return clean < 0.99 * Double(goal(group)) && run.failed ?? .infinity > (isFine ? 1.15 : 1.5) * clean
-        } + (rung(own, slack: isFine ? 1 : 2).map { [leaps[$0]] } ?? [])
+            return group == all[0] ? run.clean == nil : group == all.dropFirst().first && run.failed == nil && run.clean! < 0.99 * Double(goal(group))
+        } + (rung(own.passed ?? -1, own.failed, own).map { [leaps[$0]] } ?? [])
     }
 
     /// Counts an exercise of the check-up of Technique. What was clean last is its speed.
@@ -137,13 +137,16 @@ extension Course {
         guard var own = placement else { return log.notice("not counted: \(group, privacy: .public), the check-up is over") }
         count(.init(item: group, speed: answers?.speed ?? placingSpeed(group)), share, in: &own)
         placement = own
-        if let run = own.runs?[group] { reach(group, run.clean ?? max(20, 0.7 * run.failed!)) }
+        if let run = own.runs?[group] { reach(group, run.clean ?? max(20, min(0.7 * run.failed!, group == probes.dropFirst().first ? Self.ease(group) * fingers(own.runs!) : .infinity))) }
         log.notice("check-up \(group, privacy: .public) \(share): leaps up to \(own.passed.map(String.init) ?? "none yet", privacy: .public), not \(own.failed.map(String.init) ?? "known", privacy: .public); at \(self.answers?.speed ?? self.placingSpeed(group)) notes a minute, \(self.settings.placeShare) % asked, clean \(own.runs?[group]?.clean ?? 0), failed \(own.runs?[group]?.failed ?? 0)")
         closeCheckUp()
     }
 
     /// Ends it when nothing is left to ask. What stands on the page is still played.
-    func closeCheckUp() { if waiting.isEmpty, let placement, isDecided(placement) { finishPlacing() } }
+    func closeCheckUp() {
+        placement?.told = placingLeft?.share
+        if waiting.isEmpty, let placement, isDecided(placement) { finishPlacing() }
+    }
     /// Nothing more is asked, whatever stands on the page.
     var isDecided: Bool { placement.map(isDecided) ?? true }
 
@@ -156,7 +159,7 @@ extension Course {
     }
 
     private func count(_ question: Placement.Question, _ share: Double, isUnknown: Bool = false, in own: inout Placement) {
-        own.questions += 1
+        (own.questions, own.tries) = (own.questions + 1, nil)
         guard subject == .technique else { return count(kind: question, share, isUnknown, in: &own) }
         let group = Drill.split(question.item)?.group ?? question.item
         if !probes.contains(group), let rung = leaps.firstIndex(of: group) {
@@ -176,75 +179,15 @@ extension Course {
     /// Nothing is left to ask.
     private func isDecided(_ own: Placement) -> Bool {
         if subject == .technique { return open(own).isEmpty }
-        if readsLevels { return own.levels.count >= 10 || own.levels.count >= 4 && own.isLeast != true && abs(own.levels.suffix(2).first! - own.levels.last!) <= 1 }
-        return own.isOver || own.questions >= most
+        // Two in a row that tell the same.
+        if readsLevels { return own.levels.count >= 5 || own.levels.count >= 2 && own.isLeast != true && abs(own.levels.suffix(2).first! - own.levels.last!) <= 1 }
+        return own.target(isPlayed: subject.isPlayed, looks: gapQuestions) == nil
     }
+    /// So many questions are asked at least, where they take 7 to 14 seconds each: the rest look for what is missing among that which is known.
+    private var gapQuestions: Int { [.notes, .chords, .byEar].contains(subject) ? 12 : 0 }
 
-    /// As it will stand when all that is on the page went well: what comes next is asked of that. In reading each is taken to show the level that was found, or
-    /// a higher one while all was easy.
-    private var expected: Placement? {
-        guard var own = placement else { return nil }
-        let rises = own.levels.isEmpty ? 1 : own.isLeast == true ? 1.5 : 0
-        for question in waiting {
-            guard readsLevels, let level = question.level else { count(question, 1, in: &own); continue }
-            own.questions += 1
-            own.good = (own.good ?? []).union([question.item])
-            own.levels.append(min(10, level + rises))
-        }
-        return own
-    }
-
-    /// Technique: a group, with the leaps as one; which of them comes, or how fast, hangs on the one before it.
-    private func way(_ group: String) -> Int { probes.firstIndex(of: group) ?? probes.count }
-
-    /// How likely it goes well: hardly beyond what did not, as likely as not between the two; at first more likely, but for a group that began near its limit.
-    private func chance(_ question: Placement.Question, _ own: Placement) -> Double {
-        let group = Drill.split(question.item)!.group
-        guard let index = probes.firstIndex(of: group) else { return own.failed.map { leaps.firstIndex(of: group) ?? 0 > $0 ? 0.05 : 0.5 } ?? 0.7 }
-        let run = runs(own)[group]
-        if let failed = run?.failed { return question.speed >= failed ? 0.05 : 0.5 }
-        return index == own.low ? 0.7 : run?.clean == nil ? 0.6 : 0.3
-    }
-
-    /// The first group is not found yet: the others begin at its speed.
-    private func isFirst(_ own: Placement) -> Bool { own.low < probes.count && open(own).contains(probes[own.low]) }
-
-    /// Technique: what is asked next, that which will most likely be needed, whatever the answers to what stands there: one group to its end before the
-    /// next one, the leaps at last. When hardly any will be, one that makes the result finer.
-    private func probed() -> (group: String, speed: Double)? {
-        guard let own = placement, let all = expected else { return nil }
-        let ways = probes.count + 1, isFirst = isFirst(own)
-        var best: (group: String, speed: Double)?, most = (0.0, 0)
-        for way in 0..<ways where best == nil {
-            let standing = waiting.filter { self.way(Drill.split($0.item)!.group) == way }
-            // All that may come of them.
-            var outcomes = [(own: own, share: 1.0)], needed: [String: (group: String, speed: Double, share: Double)] = [:]
-            for question in standing.prefix(6) {
-                outcomes = outcomes.flatMap { outcome in
-                    let right = chance(question, outcome.own)
-                    return [(1.0, right), (0, 1 - right)].map { score, share in var own = outcome.own; count(question, score, in: &own); return (own, outcome.share * share) }
-                }
-            }
-            for outcome in outcomes {
-                guard let group = open(outcome.own).first(where: { self.way($0) == way }) else { continue }
-                let speed = placingSpeed(group, outcome.own), name = "\(group) \(Int(speed))"
-                needed[name] = (group, speed, outcome.share * (isFirst && way < probes.count && way != own.low ? 0.1 : 1) + (needed[name]?.share ?? 0))
-            }
-            if let next = needed.values.max(by: { ($0.share, $0.speed) < ($1.share, $1.speed) }), (next.share, -standing.count) > most { (best, most) = ((next.group, next.speed), (next.share, -standing.count)) }
-        }
-        if best != nil, isFirst || most.0 >= 0.25 { return best }
-        return open(all, isFine: true).first.map { ($0, placingSpeed($0, all)) } ?? best
-    }
-
-    /// There is another question. Until the answers tell that it is over two more stand there. What may be too hard stands there in small numbers, the one that is
-    /// played and the one just over among them: four while nothing was right yet, or the first group of Technique not found; five in reading.
-    var asksMore: Bool {
-        guard let own = placement, !isDecided(own), let next = expected else { return false }
-        if subject == .technique { return waiting.count < (isFirst(own) ? 4 : max(4, open(own).count + 1)) && probed() != nil }
-        if readsLevels { return waiting.count < (isDecided(next) ? 4 : 5) }
-        guard next.questions < most, next.plan?.contains(where: { next.kinds?[$0]?.verdict == nil }) == true else { return false }
-        return waiting.count < 4 || own.good?.isEmpty == false && !isDecided(next)
-    }
+    /// There is another question. Which one, only the answer to the one that stands there tells.
+    var asksMore: Bool { placement.map { waiting.isEmpty && !isDecided($0) } ?? false }
 
     func startCheckUp() {
         guard subject != .passages, !path.isEmpty else { return }
@@ -255,20 +198,51 @@ extension Course {
         log.notice("check-up of \(self.subject.rawValue, privacy: .public) begins, kinds \((self.placement?.plan ?? []).joined(separator: " "), privacy: .public)")
     }
 
+    /// One that a version before 35.13 began goes on by the rules of now. Its answers stay, but for these: chords that lay in any octave were taken as close to one another,
+    /// which is asked again; and Lead sheets asked in keys of up to seven signs from the third exercise on, where a mistake says nothing of the way to play.
+    func renewCheckUp() {
+        guard var own = placement, own.rules == nil else { return }
+        own.rules = 2
+        for (name, state) in hasKinds ? own.kinds ?? [:] : [:] {
+            var state = state
+            let good = (own.good ?? []).filter { kind(of: $0) == name && isClose($0) }
+            if !good.isEmpty, state.easyRight + state.hardRight > 0 {
+                own.good!.subtract(good)
+                own.asked = own.asked.filter { kind(of: $0) != name }
+                log.notice("check-up of \(self.subject.rawValue, privacy: .public): \(name, privacy: .public) is asked again")
+                state = .init()
+            } else {
+                if subject == .leads { state.hard = state.hardRight }
+                state.verdict = state.easy + state.hard == 0 ? nil : verdict(state, of: name)
+            }
+            own.kinds![name] = state.easy + state.hard == 0 && good.isEmpty ? nil : state
+        }
+        placement = own
+    }
+    /// The chords of it come in the position nearest to the one before.
+    private func isClose(_ item: String) -> Bool {
+        switch subject {
+        case .harmony: Harmony.split(item).map { !$0.voicing.near.isEmpty && Set($0.progression.chords.map { "\($0.semitones) \($0.type.rawValue)" }).count > 1 } ?? false
+        case .leads: Leads.split(item).map { $0.way == .fills || $0.way.voicing?.near.isEmpty == false } ?? false
+        default: false
+        }
+    }
+
     /// The next question of the check-up. `Course.next` asks for it.
     func nextPlaced(_ last: String?) -> String? {
         guard isPlacing else { return nil }
+        renewCheckUp()
         closeCheckUp()
-        guard let own = expected else { return nil }
+        guard let own = placement else { return nil }
         guard own.size == path.count, !hasKinds || own.plan != nil else {
             log.notice("check-up of \(self.subject.rawValue, privacy: .public) from the start: it was made for \(own.size) items, now there are \(self.path.count)")
             startCheckUp()
             return nextPlaced(last)
         }
         if subject == .technique {
-            guard let (group, speed) = probed() else { return nil }
+            guard let group = open(own).first else { return nil }
             // All in one key.
-            let all = keysOf[group] ?? [], item = "\(group):\(all.contains(7) ? 7 : all[0])"
+            let all = keysOf[group] ?? [], item = "\(group):\(all.contains(7) ? 7 : all[0])", speed = placingSpeed(group)
             asks = .init(item: item, speed: speed)
             log.notice("check-up asks \(item, privacy: .public) at \(speed) notes a minute")
             return item
@@ -276,17 +250,16 @@ extension Course {
         var isHarder = false
         var part: [String]
         if readsLevels { part = easiest(own) } else {
-            let (name, isHard) = own.target(isWhole: subject.isPlayed)
-            guard let items = kinds.first(where: { $0.name == name })?.items else { return nil }
-            let easy = Self.easy(items)
+            guard let (name, isHard) = own.target(isPlayed: subject.isPlayed, looks: gapQuestions), var items = kinds.first(where: { $0.name == name })?.items else { return nil }
+            // All in one key.
+            if subject == .harmony, let home = path.first.flatMap(Harmony.key) {
+                let same = items.filter { Harmony.key($0) == home }
+                if !same.isEmpty { items = same }
+            }
             isHarder = isHard
-            // The first question of a kind is its easiest one, as the training would begin.
-            part = isHard && easy < items.count ? Array(items[max(easy, items.count / 2)...]) : own.kinds?[name]?.easy ?? 0 == 0 ? [items[0]] : Array(items[..<easy])
-        }
-        // All in one key.
-        if subject == .harmony, let home = path.first.flatMap(Harmony.key) {
-            let same = part.filter { Harmony.key($0) == home }
-            if !same.isEmpty { part = same }
+            // The first question of a kind is its easiest one, as the training would begin; a harder one from further on with each that went well, up to its middle.
+            let easy = Self.easy(items), from = min(items.count - 1, Int(Double(items.count) * min(0.5, 0.15 * Double(own.good?.count ?? 0))))
+            part = isHard ? Array(items[from..<min(items.count, from + max(2, items.count / 6))]) : own.kinds?[name]?.easy ?? 0 == 0 ? [items[0]] : Array(items[..<easy])
         }
         let item = part.filter { !own.asked.contains($0) && $0 != last }.randomElement() ?? part.filter { $0 != last }.randomElement() ?? part.randomElement()!
         (placement!.isHard, asks) = (isHarder, .init(item: item, isHard: isHarder, level: placedLevel))
@@ -306,16 +279,24 @@ extension Course {
 
     /// The level at which extracts come in the check-up, an easy one first.
     var placedLevel: Double? {
-        guard let own = expected, readsLevels else { return nil }
-        let last = own.levels.suffix(2)
+        guard let own = placement, readsLevels else { return nil }
+        // While all is easy the next one is as hard as the last one showed.
+        let last = own.levels.suffix(own.isLeast == true ? 1 : 2)
         return last.isEmpty ? lowest : last.reduce(0, +) / Double(last.count)
     }
 
-    /// "I don't know": that is no slip, and nothing is guessed. The kind is not known, or only its beginning; of a harder question an easy one tells.
+    /// "I don't know": that is no slip, and nothing is guessed. The kind is not known, or only its beginning.
     func pass(_ item: String, level: Double? = nil) {
         guard isPlacing else { return }
         log.notice("not known: \(item, privacy: .public)")
         if subject == .technique { placed(drill: Drill.split(item)?.group ?? item, 0) } else { placed(item, 0, level: level, isUnknown: true) }
+    }
+
+    /// An exercise of which too little was played to count. Whether it was the second one in a row: that one is not known, or the same would come again without end.
+    func tried() -> Bool {
+        guard isPlacing else { return false }
+        placement!.tries = (placement!.tries ?? 0) + 1
+        return placement!.tries! > 1
     }
 
     /// Counts an answer of the check-up: right or not, or the share of an exercise. `level`: of an extract.
@@ -339,18 +320,21 @@ extension Course {
             own.isLeast = share >= 0.97 && level < 7.5
             return
         }
-        let name = kind(of: item), isOnly = !path.contains { $0 != item && kind(of: $0) == name }
+        let name = kind(of: item)
         var state = own.kinds?[name] ?? Placement.Kind()
         let isRight = share >= (subject.isPlayed ? Double(settings.placeShare) / 100 : 1)
         if isHard { (state.hard, state.hardRight) = (state.hard + 1, state.hardRight + (isRight ? 1 : 0)) } else { (state.easy, state.easyRight) = (state.easy + 1, state.easyRight + (isRight ? 1 : 0)) }
-        // A note can be found by chance: there it takes two. An exercise takes long: two of a kind are enough.
-        let right = state.easyRight + state.hardRight
-        // Where two harder ones have to be right, two have to be wrong as well: one may be a slip.
-        let sure = sure(item), isTooHard = sure > 1 ? state.hard - state.hardRight > 1 : state.hard > (subject.isPlayed && state.easy > 0 ? 0 : 1)
-        state.verdict = right > (isNote(item) ? 1 : 0) && (state.hardRight >= sure || isOnly) ? 2 : isTooHard ? state.easyRight > 0 ? 1 : 0
-            : state.easy > state.easyRight && (state.easy + state.hard - right > 1 || subject.isPlayed && share < 0.65 && !isHard) ? 0 : nil
-        if isUnknown { state.verdict = state.easyRight > 0 ? 1 : isHard && state.easy == 0 ? nil : 0 }
+        state.verdict = verdict(state, of: name, isUnknown: isUnknown, isNear: isHard && share >= 0.65)
         own.kinds?[name] = state
+    }
+
+    /// What the answers say of a kind; nothing while it takes another one. An exercise is no luck, and one tells; the easiest one only that the kind was begun. A question can be
+    /// guessed, or be a slip: two have to be right, and two wrong. `isNear`: an exercise of the harder ones that was nearly right.
+    private func verdict(_ own: Placement.Kind, of name: String, isUnknown: Bool = false, isNear: Bool = false) -> Int? {
+        let right = own.easyRight + own.hardRight, wrong = own.easy + own.hard - right, isOnly = path.lazy.filter { self.kind(of: $0) == name }.prefix(2).count < 2
+        if subject.isPlayed { return wrong > 0 ? own.easyRight > 0 || isNear ? 1 : 0 : own.hardRight > 0 || isOnly ? 2 : nil }
+        if right > wrong, right > 1 || isOnly && subject != .notes { return 2 }
+        return isUnknown || wrong > 1 ? own.easyRight > 0 ? 1 : 0 : nil
     }
 
     /// The check-up is over, or was broken off: then what was passed counts.
@@ -376,21 +360,23 @@ extension Course {
             log.notice("check-up of \(self.subject.rawValue, privacy: .public) over after \(own.questions): \(passed) of \(self.path.count)")
             return
         }
-        let all = kinds, isWhole = own.plan?.allSatisfy { own.kinds?[$0]?.verdict != nil } == true, verdicts = all.map { own.kinds?[$0.name].flatMap { $0.verdict ?? ($0.easyRight > 0 ? 1 : $0.hard > $0.hardRight ? 0 : nil) } }
-        // The time was over while all was still right: so may be what comes after it.
-        let isLate = own.questions >= most && verdicts.compactMap { $0 }.suffix(2).allSatisfy { $0 == 2 }
+        let all = kinds, isWhole = isDecided(own), last = own.border.passed
+        // Of one that was only begun, its beginning; all of it when a later one went well.
+        let verdicts = all.map { kind in own.kinds?[kind.name].flatMap { $0.verdict ?? ($0.easy + $0.hard == 0 ? nil : own.isRight(kind.name) && last > own.plan?.firstIndex(of: kind.name) ?? .max ? 2 : min(1, $0.easyRight + $0.hardRight)) } }
+        // The hardest one that is asked went well: so may what comes after it.
+        let isAll = own.plan?.last.map(own.isRight) == true
         var passed: Set<String> = own.good ?? [], unasked: [String] = []
         for (index, kind) in all.enumerated() {
             if let verdict = verdicts[index] { passed.formUnion(verdict == 2 ? kind.items[...] : verdict == 1 ? kind.items[..<Self.easy(kind.items)] : []) } else {
                 // One that was not asked is taken as most of the two before it and the two after it are, and asked first of all on the next day.
-                let after = Array(verdicts[index...].compactMap { $0 }.prefix(2)), near = (verdicts[..<index].compactMap { $0 }.suffix(2) + after + Array(repeating: isLate ? 2 : 0, count: isWhole ? 0 : 2 - after.count)).sorted()
+                let after = Array(verdicts[index...].compactMap { $0 }.prefix(2)), near = (verdicts[..<index].compactMap { $0 }.suffix(2) + after + Array(repeating: isAll ? 2 : 0, count: 2 - after.count)).sorted()
                 guard !near.isEmpty, near[(near.count - 1) / 2] > 0 else { continue }
                 passed.formUnion(near[(near.count - 1) / 2] == 2 ? kind.items[...] : kind.items[..<Self.easy(kind.items)])
                 unasked.append(kind.items[Self.easy(kind.items) - 1])
             }
         }
         passed.subtract(own.missed)
-        settled(path.filter(passed.contains), first: unasked, isWhole: isWhole || own.isOver || own.questions >= most)
+        settled(path.filter(passed.contains), first: unasked, isWhole: isWhole)
         log.notice("check-up of \(self.subject.rawValue, privacy: .public) over after \(own.questions): \(passed.count) of \(self.path.count), not known \(own.unknown.joined(separator: " "), privacy: .public)")
     }
 
@@ -404,12 +390,19 @@ extension Course {
         return "\(firm) of \(path.count) taken as learned, each comes back on two days" + (upcoming.map { "; next: \(name($0))" } ?? "")
     }
 
-    /// How far it is: the steps of the path that are settled, passed or not; of reading how many levels are found.
+    /// How far it is: what was asked, against that and what will most likely be asked still.
+    private func share(_ own: Placement, _ rest: Double) -> Double { max(own.told ?? 0, Double(own.questions) / (Double(own.questions) + max(1, rest))) }
     var placingLeft: Practice.Left? {
         guard let own = placement else { return nil }
-        if readsLevels { return .init(share: Double(own.levels.count) / 10, text: "exercise \(own.questions + 1) of 4 to 10") }
-        let all = own.plan?.count ?? probes.count + min(1, leaps.count), open = own.plan.map { $0.filter { own.kinds?[$0]?.verdict == nil }.count } ?? open(own).count
-        return .init(share: 1 - Double(open) / Double(max(1, all)), text: own.plan == nil ? "\(open) of \(all) steps left" : "at most \(open) of \(all) kinds left")
+        let rest: Double
+        if readsLevels { rest = own.levels.isEmpty ? 2.5 : 1.5 } else if subject == .technique {
+            let all = probes.dropFirst(own.low), runs = runs(own), open = open(own)
+            // Of the second one so many doublings as are left, each as likely as not.
+            let doublings = all.count > 1 && open.contains(probes[1]) ? max(0, log2(Double(goal(probes[1])) / (Self.ease(probes[1]) * fingers(runs)))).rounded(.up) : 0
+            rest = Double(open.filter { probes.contains($0) && $0 != probes[1] }.count) + 2 * (1 - pow(0.5, doublings)) + (open.isEmpty ? 0 : Placement.rest(own.passed ?? -1, own.failed) { self.rung($0, $1, own) })
+        } else { rest = own.rest(isPlayed: subject.isPlayed, looks: gapQuestions) }
+        let left = isDecided(own) ? 0 : max(1, Int(rest.rounded()))
+        return .init(share: left == 0 ? 1 : share(own, rest), text: "about \(counted(left, subject.isPlayed ? "exercise" : "question")) left")
     }
 
     var placingText: String {
@@ -421,23 +414,55 @@ extension Course {
 extension Placement {
     private func verdict(_ kind: String) -> Int? { kinds?[kind]?.verdict }
 
-    /// The kind that is asked next, and whether with a harder question.
-    fileprivate func target(isWhole: Bool) -> (kind: String, isHard: Bool) {
-        let plan = plan ?? []
-        // After a wrong answer another one of the same kind: an easy one, and once that was right a harder one again.
-        if let own = plan.first(where: { verdict($0) == nil && kinds?[$0].map { $0.easy + $0.hard > $0.easyRight + $0.hardRight } == true }) { return (own, kinds![own]!.easyRight > 0) }
-        // Of what is played one kind goes to its end before the next one.
-        if isWhole, let own = plan.first(where: { verdict($0) == nil && kinds?[$0] != nil }) { return (own, true) }
-        // Easy ones until two were right, and again after two kinds that are not known.
-        let told = plan.compactMap(verdict), right = kinds?.values.map { $0.easyRight + $0.hardRight }.reduce(0, +) ?? 0
-        if right < 2 || told.count > 1 && told.suffix(2).allSatisfy({ $0 == 0 }), let next = plan.first(where: { kinds?[$0] == nil }) { return (next, false) }
-        return (plan.first { verdict($0) == nil } ?? plan.last ?? "", true)
+    fileprivate func isRight(_ kind: String) -> Bool { verdict(kind).map { $0 == 2 } ?? kinds?[kind].map { 2 * ($0.easyRight + $0.hardRight) > $0.easy + $0.hard } ?? false }
+
+    /// The last kind of all that went well, and the first one after it that did not.
+    fileprivate var border: (passed: Int, failed: Int?) {
+        let plan = plan ?? [], passed = plan.lastIndex(where: isRight) ?? -1
+        return (passed, plan.indices.dropFirst(passed + 1).first { verdict(plan[$0]) != nil })
     }
 
-    /// Every kind is told, or so many in a row are not known that the harder ones are not either.
-    fileprivate var isOver: Bool {
-        let told = (plan ?? []).compactMap(verdict), unknown = told.reversed().prefix { $0 == 0 }.count
-        return told.count == plan?.count || unknown >= (told.contains { $0 > 0 } ? 3 : 2)
+    /// Of those after it no other one went wrong.
+    private var isAlone: Bool { (plan ?? []).dropFirst(border.passed + 1).filter { verdict($0) != nil }.count < 2 }
+
+    /// Of some in their order the one that is asked next: in growing steps while they go well, then between the last two; nothing when it is found, within two of them.
+    static func rung(_ passed: Int, _ failed: Int?, of count: Int) -> Int? {
+        guard let failed else { return passed + 1 < count ? min(count - 1, 2 * passed + 2) : nil }
+        return failed - passed > 2 ? (failed + passed) / 2 : nil
+    }
+    /// So many are asked from there on, each as likely right as not. `again`: what a wrong one takes besides.
+    static func rest(_ passed: Int, _ failed: Int?, again: Double = 0, _ rung: (Int, Int?) -> Int?) -> Double {
+        rung(passed, failed).map { 1 + (rest($0, failed, again: again, rung) + again + rest(passed, $0, again: again, rung)) / 2 } ?? 0
+    }
+
+    /// The kind that is asked next, and whether with a harder question; nothing when it is found where practice begins. `looks`: so many questions are asked at least.
+    fileprivate func target(isPlayed: Bool, looks: Int) -> (kind: String, isHard: Bool)? {
+        let plan = plan ?? [], (passed, failed) = border
+        // After a wrong answer another one of the same kind: an easy one, and once that was right a harder one again.
+        if let own = plan.prefix(failed ?? plan.count).first(where: { verdict($0) == nil && kinds?[$0] != nil && !isRight($0) }) { return (own, kinds![own]!.easy + kinds![own]!.hard == 0 || kinds![own]!.easyRight > 0) }
+        if let next = Self.rung(passed, failed, of: plan.count) { return (plan[next], next > 0) }
+        // One alone that did not go well may be a slip, or the only one that is missing: the one after it tells.
+        if let failed, isAlone, failed + 1 < plan.count { return (plan[failed + 1], passed >= 0) }
+        guard !isPlayed, passed >= 0 else { return nil }
+        // Where it ends it is asked once more: the one right answer may have been a guess.
+        if verdict(plan[passed]) == nil { return (plan[passed], true) }
+        // Then in the middle of the widest stretch of kinds that were not asked.
+        guard questions < looks else { return nil }
+        var widest = 0..<0, from = 0
+        for index in 0...passed where index == passed || kinds?[plan[index]] != nil {
+            if index - from > widest.count { widest = from..<index }
+            from = index + 1
+        }
+        return widest.isEmpty ? nil : (plan[(widest.lowerBound + widest.upperBound) / 2], true)
+    }
+
+    fileprivate func rest(isPlayed: Bool, looks: Int) -> Double {
+        let (passed, failed) = border, count = plan?.count ?? 0
+        if passed < 0, failed == 0 { return 1 }
+        let next = failed != nil && isAlone ? isPlayed ? 1.0 : 1.5 : 0
+        // The last one of a question's kinds is asked twice.
+        let isSure = isPlayed || Self.rung(passed, failed, of: count) == nil && passed >= 0 && verdict(plan![passed]) == 2
+        return max(Self.rest(passed, failed, again: isPlayed ? 0 : 1) { Self.rung($0, $1, of: count) } + next + (isSure ? 0 : 1), Double(looks - questions) * (passed < 0 ? 0.5 : 1))
     }
 
     /// The kinds that are not known, or only their beginning.

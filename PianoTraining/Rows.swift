@@ -637,7 +637,7 @@ extension Words {
 
     static let timing = Words("Timing", "A note this much too early or too late is still green, beyond it yellow. Higher is easier. 100 ms is a tenth of a second.")
     static let noteLength = Words("Note length", "A note that you let go too early or hold too long turns yellow.")
-    static let octave = Words("The octave has to be right", "An answer or a chord counts only in the right octave. Off: any octave is right, unless the notes are on the page.")
+    static let octave = Words("The octave has to be right", "An answer or a chord counts only in the right octave. Off: any octave is right, unless the notes are on the page; of chords that follow one another the nearest one is.")
     static let evenness = Words("Evenness", "Each note is compared with the ones around it, and uneven ones turn yellow.")
 
     static let order = Words("From key to key", "Which key comes next. Fourths: C, F, B♭. Fifths: C, G, D. Half steps: C, D♭, D. Random: any.")

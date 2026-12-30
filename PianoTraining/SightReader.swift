@@ -573,7 +573,7 @@ final class SightReader {
     /// What the app plays with a progression, and whether its chords may lie in any octave.
     private func accompanied(_ tapping: Passage.Tapping, _ exercise: HarmonyExercise, _ isHidden: Bool) -> Passage.Tapping {
         var tapping = tapping
-        tapping.isAnywhere = isHidden && !settings.harmony.exact
+        (tapping.isAnywhere, tapping.positions) = (isHidden && !settings.harmony.exact, exercise.positions)
         (tapping.bass, tapping.plays) = settings.harmony.bass && exercise.voicing.needsBass ? (exercise.bass, "the root") : ([], nil)
         return tapping
     }
@@ -582,7 +582,7 @@ final class SightReader {
     private func accompanied(_ tapping: Passage.Tapping, _ exercise: LeadExercise, _ isHidden: Bool) -> Passage.Tapping {
         var tapping = tapping
         let line = settings.leads.tune ? exercise.line : [], bass = settings.leads.bass ? exercise.bass : []
-        (tapping.isAnywhere, tapping.bass) = (isHidden && !settings.leads.exact, line + bass)
+        (tapping.isAnywhere, tapping.bass, tapping.positions) = (isHidden && !settings.leads.exact, line + bass, exercise.positions)
         tapping.plays = line.isEmpty ? bass.isEmpty ? nil : "the bass" : bass.isEmpty ? "the tune" : "the tune and the bass"
         return tapping
     }
@@ -864,7 +864,7 @@ final class SightReader {
             // A last note of the exercise before may still come late.
             if let before, let late = before.match(before.own(key, at: time), at: time) {
                 release(key, time)
-                before.press(late.due, late: late.late, velocity: statistics.notes.velocities([key])[0])
+                before.press(late.due, late: late.late, velocity: statistics.notes.velocities([key])[0], struck: key)
                 held[key] = (before, late.due)
             } else if let opening {
                 strays += 1
@@ -888,7 +888,7 @@ final class SightReader {
         if let best = matches.min(by: { abs($0.late) < abs($1.late) }) {
             // Struck again before it was told as up, it held the note before until now.
             release(key, time)
-            best.passage.press(best.due, late: best.late, velocity: statistics.notes.velocities([key])[0])
+            best.passage.press(best.due, late: best.late, velocity: statistics.notes.velocities([key])[0], struck: key)
             held[key] = (best.passage, best.due)
         } else if time > begin - passages[playing].reach {
             // For the exercise whose open note is the nearest: a first note may come before the last bar is over.
@@ -1344,7 +1344,7 @@ final class SightReader {
             }
             do {
                 guard let engraver = Library.shared.engraver else { throw Music.Unfit("no engraver") }
-                guard let exercise = HarmonyExercise(progression, voicing, in: key, tempo: tempo, rounds: own.rounds, pattern: pattern, own: under, start: pace.map { Speeds.shared.number($0.id, key.rawValue) % 4 } ?? Int.random(in: 0..<4)) else { throw Music.Unfit("no voicing in \(key.name)") }
+                guard let exercise = HarmonyExercise(progression, voicing, in: key, tempo: tempo, rounds: settings.autoHarmony && course.isPlacing ? 1 : own.rounds, pattern: pattern, own: under, start: pace.map { Speeds.shared.number($0.id, key.rawValue) % 4 } ?? Int.random(in: 0..<4)) else { throw Music.Unfit("no voicing in \(key.name)") }
                 let piece = try exercise.sheet.engraved(engraver, flows: true).piece, first = exercise.symbols.dropFirst().first?.tick ?? 0
                 var tapping = Passage.Tapping(share: 100)
                 (tapping.secret, tapping.shown) = (shown == .notes ? [] : Set(piece.notes.indices), first)
@@ -1571,7 +1571,9 @@ final class SightReader {
             heard = nil
             return next
         }
-        let own = settings.leads, book = LeadBook.shared, all = book.takes(own)
+        let own = settings.leads, book = LeadBook.shared, every = book.takes(own)
+        // Four bars tell a check-up enough.
+        let few = settings.autoLeads && course.isPlacing ? every.filter { book.bars($0) <= 4 } : [], all = few.isEmpty ? every : few
         guard !all.isEmpty else { return nil }
         for _ in 0..<8 {
             let way: LeadWay, sharps: Int, item: String, tempo: Int, index: Int, listens: Bool, showsNotes: Bool
@@ -2127,6 +2129,10 @@ final class SightReader {
         }
         guard passage.isPlayed || part != nil && part!.item == nil && score.points > 0 else {
             if let own = read[number], !settings.once { report = resume(number, own, passage) ?? report }
+            if isCheckUp, !passage.heard.isEmpty, let own = item(of: number), course.tried() {
+                course.pass(own, level: passage.level ?? Course.key(own).flatMap { Course.bookLevels[$0.grade] })
+                report = "Hardly anything of it was played twice: counted as not known"
+            }
             return
         }
         func share(_ score: (points: Double, count: Int)) -> Double { score.count == 0 ? 1 : score.points / Double(score.count) }

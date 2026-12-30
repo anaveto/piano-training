@@ -380,10 +380,8 @@ struct Settings: Codable, Equatable {
     /// Seconds that what comes next is announced; minutes without a gain after which a turn ends.
     var practiceCard = 4
     var practiceStall = 2
-    /// The check-up: minutes, questions and exercises at most, and per cent right that pass an exercise.
-    var placeMinutes = 15
-    var placeQuestions = 90
-    var placeExercises = 14
+    /// The check-up: minutes at most, and per cent right that pass an exercise.
+    var placeMinutes = 5
     var placeShare = 80
     /// Per cent right from which on an exercise is clean, and how often one is tried on a day until it is.
     var clean = 95
@@ -500,6 +498,8 @@ struct Settings: Codable, Equatable {
             // Never above the fastest of either.
             push.firstTempo = min(max(20, changed ?? first.push.firstTempo), rhythm.most, harmony.most)
         }
+        // Before version 35.13 a check-up asked each kind of a training, and could take 15 minutes.
+        if let old = try JSONSerialization.jsonObject(with: data) as? [String: Any], old["placeQuestions"] != nil, placeMinutes == 15 { placeMinutes = first.placeMinutes }
         // Before the rounds in free tempo a new rhythm or progression was read with the metronome, unless the user chose another way.
         if let old = try JSONSerialization.jsonObject(with: data) as? [String: Any], (old["push"] as? [String: Any])?["freeRounds"] == nil {
             if rhythm.practice == .beat { rhythm.practice = first.rhythm.practice }
