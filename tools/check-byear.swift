@@ -323,7 +323,7 @@ struct Run { let r: SightReader, st: Statistics, hand: Hand, course: Course }
         var own = r.course.next()
         for _ in 0..<60 where r.course.isPlacing && Quiz.kind(own)?.hasBeat != true {
             let isRight = plan.firstIndex(of: r.course.kind(of: own))! <= limit
-            if let note = Int(own) { r.course.answer([note], [isRight ? note : note + 1], seconds: 1) } else if own.hasPrefix("x") { r.course.answer([60, 62], [60, isRight ? 62 : 64], seconds: 1) } else { r.course.answer(heard: own, right: isRight, seconds: 1) }
+            if let note = Int(own) { r.course.answer([note], [isRight ? note : note + 1], seconds: 1) } else if let count = Int(own.dropFirst()), own.hasPrefix("x") { let row = (0..<count).map { 60 + $0 % 2 }; r.course.answer(row, isRight ? row : row.dropLast() + [64], seconds: 1) } else { r.course.answer(heard: own, right: isRight, seconds: 1) }
             own = r.course.next()
         }
         guard r.course.isPlacing, Quiz.kind(own)?.hasBeat == true else { continue }

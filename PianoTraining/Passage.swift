@@ -1043,7 +1043,7 @@ final class Passage {
                 // Of the whole chord once.
                 func names(_ keys: [Int]) -> String { keys.map { name($0) }.joined(separator: " ") }
                 let own = names(far.keys), by = far.near.count == far.keys.count ? far.keys[0] - far.near[0] : 0, isShifted = by != 0 && zip(far.keys, far.near).allSatisfy { $0 - $1 == by }
-                if far.isFirst { info = ["The right notes, but not the position nearest to the chord before: \(names(far.near)) is \(Self.steps(far.least)) away, \(isShifted ? "\(counted(abs(by) / 12, "octave")) \(by > 0 ? "higher" : "lower") it is" : own) \(far.moved)"] }
+                if far.isFirst { info = ["The right notes, but not the position nearest to the chord before: \(names(far.near)) is \(Self.steps(far.least)) away, \(isShifted ? "\(Self.steps(abs(by) / 12, "octave")) \(by > 0 ? "higher" : "lower") it is" : own) \(far.moved)"] }
             } else if mark == .wrong, extra?.ornament != nil {
                 let own = extras.filter { $0.ornament == note }, sign = ornaments.first { dues[$0.due].notes[0] == note }!.sign
                 told.formUnion(own.map(\.after))
@@ -1128,7 +1128,7 @@ final class Passage {
     }
 
     private static let letters = "CDEFGAB".map(String.init)
-    private static func steps(_ count: Int) -> String { "\(count) half step\(count == 1 ? "" : "s")" }
+    private static func steps(_ count: Int, _ step: String = "half step") -> String { "\(count) \(step)\(count == 1 ? "" : "s")" }
     private static func seconds(_ seconds: Double) -> String { seconds.formatted(.number.precision(.fractionLength(0...2)).locale(Locale(identifier: "en"))) }
     /// The next shorter value that stands in the exercise, and how many seconds it lasts here.
     private func shorter(than due: Due) -> (name: String, lasts: Double)? {
