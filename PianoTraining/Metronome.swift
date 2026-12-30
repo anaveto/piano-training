@@ -118,6 +118,76 @@ struct PianoDrumSound: Hashable, Identifiable, Sendable {
     var previous: PianoDrumSound { shifted(by: -1) }
 }
 
+/// A list that a sound of the metronome is chosen from: the piano's drum sounds, or those of the iPad.
+protocol ListedSound: Hashable, Sendable {
+    static var list: [Self] { get }
+    static var hiddenKey: String { get }
+    var name: String { get }
+    /// As it is saved among the hidden ones.
+    var code: String { get }
+}
+
+extension PianoDrumSound: ListedSound {
+    static var list: [PianoDrumSound] { all }
+    static let hiddenKey = "hiddenKeyboardSounds"
+    var code: String { String(note) }
+}
+
+extension MetronomeSound: ListedSound {
+    static var list: [MetronomeSound] { allCases }
+    static let hiddenKey = "hiddenIPadSounds"
+    var name: String { rawValue }
+    var code: String { rawValue }
+}
+
+/// The sounds of a list that are hidden from it, for the beat and the subdivision alike. One always stays.
+struct HiddenSounds<Sound: ListedSound>: Equatable, Sendable {
+    private(set) var hidden: Set<Sound> = []
+
+    var shown: [Sound] { Sound.list.filter { !hidden.contains($0) } }
+    /// In the order of the list.
+    var away: [Sound] { Sound.list.filter(hidden.contains) }
+
+    func canHide(_ sound: Sound) -> Bool { !hidden.contains(sound) && shown.count > 1 }
+
+    mutating func hide(_ sound: Sound) { if canHide(sound) { hidden.insert(sound) } }
+    mutating func show(_ sound: Sound) { hidden.remove(sound) }
+
+    /// The next shown sound in a direction, or the next hidden one; the list goes round. Without another one it stays.
+    func next(after sound: Sound, by delta: Int = 1, among isHidden: Bool = false) -> Sound {
+        let list = Sound.list, count = list.count
+        guard let index = list.firstIndex(of: sound) else { return shown[0] }
+        return (1..<count).lazy.map { list[((index + delta.signum() * $0) % count + count) % count] }.first { hidden.contains($0) == isHidden } ?? sound
+    }
+
+    static func load(from defaults: UserDefaults = .standard) -> HiddenSounds {
+        let codes = Set(defaults.stringArray(forKey: Sound.hiddenKey) ?? []), hidden = Set(Sound.list.filter { codes.contains($0.code) })
+        return hidden.count < Sound.list.count ? HiddenSounds(hidden: hidden) : HiddenSounds()
+    }
+
+    func save(to defaults: UserDefaults = .standard) { defaults.set(away.map(\.code), forKey: Sound.hiddenKey) }
+}
+
+/// One sound for the beat and the subdivision, each at its own volume. The choice stands beside the pair, which is there again without it.
+struct SameSound: Equatable, Sendable {
+    var isOn: Bool, keyboard: PianoDrumSound, ipad: MetronomeSound
+
+    static let key = "sameMetronomeSound", keyboardKey = "sameKeyboardSound", ipadKey = "sameIPadSound"
+
+    /// Before the first time: the sounds of the beat.
+    static func load(from defaults: UserDefaults = .standard) -> SameSound {
+        let pair = MetronomeSounds.load(from: defaults)
+        return SameSound(isOn: defaults.bool(forKey: key), keyboard: (defaults.object(forKey: keyboardKey) as? Int).flatMap { PianoDrumSound(note: $0) } ?? pair.keyboardBeat,
+                         ipad: defaults.string(forKey: ipadKey).flatMap(MetronomeSound.init(rawValue:)) ?? pair.ipadBeat)
+    }
+
+    func save(to defaults: UserDefaults = .standard) {
+        defaults.set(isOn, forKey: Self.key)
+        defaults.set(Int(keyboard.note), forKey: Self.keyboardKey)
+        defaults.set(ipad.rawValue, forKey: Self.ipadKey)
+    }
+}
+
 /// The four metronome sound choices: beat and subdivision on the piano (channel-10 drum notes) and on the iPad (the app's WAV pairs).
 struct MetronomeSounds: Equatable, Sendable {
     var keyboardBeat: PianoDrumSound
@@ -261,14 +331,16 @@ struct MetronomeSubdivision: Equatable, Sendable {
     }
 }
 
-/// The listen button: any tempo from 10 to 400 quarter notes a minute and any time signature in `MetronomeMetre.all`.
-/// A bar repeats at `barSeconds` with a beat click on each beat and, only where the beat is slow enough, subdivision clicks between them as `Ticks` decides for the practice metronome.
+/// The listen button: any tempo from 1 to 500 quarter notes a minute and any time signature in `MetronomeMetre.all`.
+/// A bar repeats at `barSeconds` with a beat click on each beat and subdivision clicks between them, so that both sounds are heard. In the trainings `Ticks` divides slow beats only.
 struct MetronomeAudition: Equatable, Sendable {
     struct Click: Equatable, Sendable {
         let at: Double, strong: Bool, between: Bool
     }
 
-    static let tempoRange = 10...400
+    static let tempoRange = 1...500
+    /// Up to so many clicks a minute it subdivides: they are 100 ms apart, as long as the longest click sounds (BeepBeat.wav; the others 6 to 45 ms).
+    static let mostClicks = 600
     static let tempoKey = "listenTempo", metreKey = "listenMetre"
     static let first = MetronomeAudition(tempo: 60, metre: .fourFour)
 
@@ -297,14 +369,16 @@ struct MetronomeAudition: Equatable, Sendable {
     /// Seconds of one bar: ticks are 1/480 of a quarter note, and `tempo` counts quarter notes a minute.
     var barSeconds: Double { Double(metre.ticks) / 480 * 60 / Double(tempo) }
 
-    /// The clicks of one bar: each beat, then the subdivisions that the practice metronome's rule gives it: none unless the beat is slow enough
-    /// (under `subdivision.below` a minute, 60 by default), then in the metre's own parts or more the slower it is.
+    /// The clicks of one bar: each beat, then the subdivisions: in the metre's own parts, or more the slower it is, as in the trainings, but at every tempo
+    /// up to `mostClicks`. None where the ticks between beats are off.
     func clicks(_ subdivision: MetronomeSubdivision = .first) -> [Click] {
         let lengths = metre.lengths, strong = metre.strong
-        var out: [Click] = [], tick = 0
+        var out: [Click] = [], tick = 0, rule = subdivision
+        (rule.below, rule.most) = (.max, max(rule.most, Self.mostClicks))
         for length in lengths {
             let start = Double(tick) / 480 * 60 / Double(tempo), seconds = Double(length) / 480 * 60 / Double(tempo)
-            let parts = subdivision.parts(seconds, hands: [], isCompound: MetronomeMetre.isCompound(length))
+            let divided = rule.parts(seconds, hands: [], isCompound: MetronomeMetre.isCompound(length))
+            let parts = Double(divided) * 60 / seconds < Double(Self.mostClicks) + 0.01 ? divided : 1
             out.append(Click(at: start, strong: strong.contains(tick), between: false))
             for part in 1..<parts {
                 out.append(Click(at: start + seconds * Double(part) / Double(parts), strong: false, between: true))

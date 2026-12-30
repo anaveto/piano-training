@@ -62,10 +62,12 @@ struct SightSetupView: View {
                     Toggle(.metronome, isOn: $settings.metronome).padding(.vertical, 6)
                     MetronomeBeatVolume().padding(.vertical, 6)
                     MetronomeSubdivisionVolume().padding(.vertical, 6)
+                    SameSoundRow().padding(.vertical, 6)
                     KeyboardBeatSoundRow().padding(.vertical, 6)
                     KeyboardSubdivisionSoundRow().padding(.vertical, 6)
                     IPadBeatSoundRow().padding(.vertical, 6)
                     IPadSubdivisionSoundRow().padding(.vertical, 6)
+                    HiddenSoundsRow().padding(.vertical, 6)
                     MetronomeListenTempoRow().padding(.vertical, 6)
                     MetronomeListenTimeSignatureRow().padding(.vertical, 6)
                     MetronomeListenRow().padding(.vertical, 6)
@@ -853,7 +855,7 @@ struct ReadingTempo: Rowed {
     @Stored var settings
 
     var rows: some Part {
-                    Number(.tempo, usual: nil, $settings.tempo, 20...240, step: 2) { "\($0) quarter notes a minute" }.padding(.vertical, 6)
+                    Tempo(.tempo, usual: nil, $settings.tempo, 20...240) { "\($0) quarter notes a minute" }.padding(.vertical, 6)
     }
 }
 

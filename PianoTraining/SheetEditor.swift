@@ -1066,7 +1066,7 @@ private struct Facts: View {
                 Section {
                     TextField("Title", text: $sheet.title)
                     TextField("Composer", text: $sheet.composer)
-                    Number("Tempo", nil, usual: nil, $sheet.tempo, 20...300, step: 2) { sheet.metres[0].tempo($0) }
+                    Tempo("Tempo", nil, usual: nil, $sheet.tempo, 20...300) { sheet.metres[0].tempo($0) }
                 }
                 Section {
                     if bar > 0 { Toggle("From \(sheet.name(bar..<bar + 1)) on, not from the beginning", nil, isOn: $isHere) }

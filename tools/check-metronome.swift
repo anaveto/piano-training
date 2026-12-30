@@ -194,7 +194,7 @@ audition.save(to: freshDefaults)
 expect("listen tempo and time signature save and round-trip", MetronomeAudition.load(from: freshDefaults) == audition)
 freshDefaults.set("9/99", forKey: MetronomeAudition.metreKey)
 freshDefaults.set(9999, forKey: MetronomeAudition.tempoKey)
-expect("bad listen values clamp and fall back", MetronomeAudition.load(from: freshDefaults) == MetronomeAudition(tempo: 400, metre: .fourFour))
+expect("bad listen values clamp and fall back", MetronomeAudition.load(from: freshDefaults) == MetronomeAudition(tempo: 500, metre: .fourFour))
 freshDefaults.set("120", forKey: MetronomeAudition.tempoKey)
 freshDefaults.set("6/8", forKey: MetronomeAudition.metreKey)
 expect("a launch argument's string tempo and time signature load", MetronomeAudition.load(from: freshDefaults) == MetronomeAudition(tempo: 120, metre: sixEightMetre))
@@ -202,15 +202,59 @@ freshDefaults.set("nonsense", forKey: MetronomeAudition.tempoKey)
 expect("a bad tempo string falls back to 60", MetronomeAudition.load(from: freshDefaults) == MetronomeAudition(tempo: 60, metre: sixEightMetre))
 freshDefaults.removeObject(forKey: MetronomeAudition.tempoKey)
 freshDefaults.removeObject(forKey: MetronomeAudition.metreKey)
-expect("tempo range is 10...400 and clamps", MetronomeAudition.tempoRange == 10...400 && MetronomeAudition.clamp(-5) == 10 && MetronomeAudition.clamp(1000) == 400)
+expect("tempo range is 1...500 and clamps", MetronomeAudition.tempoRange == 1...500 && MetronomeAudition.clamp(-5) == 1 && MetronomeAudition.clamp(0) == 1 && MetronomeAudition.clamp(1000) == 500)
+// Every metre at the ends of the range and around the presets: beats and what is between them rise, stay in the bar and are 100 ms apart or more where it subdivides.
+for tempo in [1, 9, 30, 59, 60, 90, 120, 160, 200, 300, 301, 499, 500] {
+    expect("every metre at \(tempo)", MetronomeMetre.all.allSatisfy { metre in
+        let own = MetronomeAudition(tempo: tempo, metre: metre), clicks = own.clicks(), at = clicks.map(\.at) + [own.barSeconds]
+        let gaps = zip(at.dropFirst(), at).map { $0 - $1 }
+        // A click between beats has its gap before and after it.
+        return own.tempo == tempo && at[0] == 0 && gaps.allSatisfy { $0 > 0 } && clicks.indices.allSatisfy { !clicks[$0].between || gaps[$0] > 0.0999 && gaps[$0 - 1] > 0.0999 }
+    })
+}
+expect("every metre has its subdivision at 120 where its beat is a quarter note or longer", MetronomeMetre.all.filter { $0.lengths.allSatisfy { $0 >= 480 } }.allSatisfy { betweens(120, $0) > 0 })
+
+// Hidden sounds: none, one, all but one, for both lists.
+let hideName = "check-metronome-hide-\(UUID().uuidString)", hideDefaults = UserDefaults(suiteName: hideName)!
+func hiding<Sound: ListedSound>(_ type: Sound.Type) {
+    let list = Sound.list, count = list.count
+    var none = HiddenSounds<Sound>()
+    expect("\(count) sounds, none hidden: the arrows go through all and round, both ways", list.indices.allSatisfy { none.next(after: list[$0], by: 1) == list[($0 + 1) % count] && none.next(after: list[$0], by: -1) == list[($0 + count - 1) % count] })
+    expect("\(count) sounds, none hidden: nothing to go through among the hidden", none.next(after: list[0], by: 1, among: true) == list[0] && none.away.isEmpty && none.shown == list)
+    none.show(list[0]); expect("to bring back what is not hidden changes nothing", none == HiddenSounds())
+    var one = HiddenSounds<Sound>(); one.hide(list[1])
+    expect("\(count) sounds, one hidden: the arrows step over it, both ways", one.next(after: list[0], by: 1) == list[2] && one.next(after: list[2], by: -1) == list[0] && one.shown.count == count - 1)
+    expect("\(count) sounds, one hidden: from it on to the next one, and from everywhere to it among the hidden", one.next(after: list[1]) == list[2] && list.allSatisfy { one.next(after: $0, by: 1, among: true) == list[1] })
+    one.save(to: hideDefaults); expect("\(count) sounds, one hidden: kept", HiddenSounds<Sound>.load(from: hideDefaults) == one)
+    var last = HiddenSounds<Sound>(); list.forEach { last.hide($0) }
+    expect("\(count) sounds, all hidden one by one: the last one stays", last.shown == [list[count - 1]] && !last.canHide(list[count - 1]) && last.away.count == count - 1)
+    expect("\(count) sounds, all but one hidden: every arrow leads to it", list.allSatisfy { last.next(after: $0, by: 1) == list[count - 1] && last.next(after: $0, by: -1) == list[count - 1] })
+    var walk: [Sound] = [], at = list[0]; for _ in 0..<count - 1 { walk.append(at); at = last.next(after: at, by: 1, among: true) }
+    expect("\(count) sounds: the arrows go through all hidden ones, each once", walk == last.away && at == list[0])
+    last.show(list[0]); expect("a sound that is brought back is in its old place, and the arrow still goes on among the hidden", last.shown == [list[0], list[count - 1]] && last.next(after: list[0], by: 1, among: true) == list[1])
+    hideDefaults.set(list.map(\.code) + ["no sound"], forKey: Sound.hiddenKey)
+    expect("a saved list that hides everything hides nothing", HiddenSounds<Sound>.load(from: hideDefaults) == HiddenSounds())
+}
+hiding(PianoDrumSound.self)
+hiding(MetronomeSound.self)
+// One sound for both stands beside the pair.
+hideDefaults.set(68, forKey: MetronomeSounds.keyboardBeatKey); hideDefaults.set("Beep", forKey: MetronomeSounds.ipadBeatKey)
+var same = SameSound.load(from: hideDefaults)
+expect("same sound: off at first, and begins with the sounds of the beat", same == SameSound(isOn: false, keyboard: PianoDrumSound(note: 68)!, ipad: .beep))
+let pairBefore = MetronomeSounds.load(from: hideDefaults)
+(same.isOn, same.keyboard, same.ipad) = (true, PianoDrumSound(note: 75)!, .woodblock); same.save(to: hideDefaults)
+expect("same sound: kept, and the pair stays as it was", SameSound.load(from: hideDefaults) == same && MetronomeSounds.load(from: hideDefaults) == pairBefore)
+hideDefaults.removePersistentDomain(forName: hideName)
+
 func times(_ clicks: [MetronomeAudition.Click]) -> [Double] { clicks.map(\.at) }
 func sameTimes(_ got: [Double], _ want: [Double]) -> Bool { got.count == want.count && zip(got, want).allSatisfy { abs($0 - $1) < 0.0001 } }
-// The preview subdivides only as the practice metronome's ticks do: slow beats (under 60 a minute, about one click a second), in the metre's parts.
+// The preview subdivides at every tempo where the clicks are 100 ms apart or more, so that both sounds are heard; the trainings (Ticks.parts) only slow beats.
+func betweens(_ tempo: Int, _ metre: MetronomeMetre = .fourFour) -> Int { MetronomeAudition(tempo: tempo, metre: metre).clicks().filter(\.between).count }
 expect("subdivision rule defaults match the metronome settings", MetronomeSubdivision.first == MetronomeSubdivision(divides: true, below: 60, least: 80, most: 300))
 let fourFour120 = MetronomeAudition(tempo: 120, metre: MetronomeMetre.fourFour), clicks120 = fourFour120.clicks()
-expect("4/4 at 120 plays four beats a bar with no subdivisions", sameTimes(times(clicks120), [0, 0.5, 1, 1.5]) && clicks120.allSatisfy { !$0.between } && clicks120.map(\.strong) == [true, false, false, false] && abs(fourFour120.barSeconds - 2) < 0.0001)
+expect("4/4 at 120 plays four beats a bar, each in two", sameTimes(times(clicks120), [0, 0.25, 0.5, 0.75, 1, 1.25, 1.5, 1.75]) && clicks120.map(\.between) == [false, true, false, true, false, true, false, true] && clicks120.map(\.strong) == [true] + [Bool](repeating: false, count: 7) && abs(fourFour120.barSeconds - 2) < 0.0001)
 let fourFour60 = MetronomeAudition(tempo: 60, metre: MetronomeMetre.fourFour), clicks60 = fourFour60.clicks()
-expect("4/4 at 60, one click a second, plays beats only", sameTimes(times(clicks60), [0, 1, 2, 3]) && clicks60.allSatisfy { !$0.between } && clicks60.map(\.strong) == [true, false, false, false] && abs(fourFour60.barSeconds - 4) < 0.0001)
+expect("4/4 at 60 plays each beat in two", sameTimes(times(clicks60.filter { !$0.between }), [0, 1, 2, 3]) && sameTimes(times(clicks60.filter(\.between)), [0.5, 1.5, 2.5, 3.5]) && abs(fourFour60.barSeconds - 4) < 0.0001)
 let fourFourBelow = MetronomeAudition(tempo: 59, metre: MetronomeMetre.fourFour), clicks59 = fourFourBelow.clicks()
 expect("4/4 at 59 subdivides each beat in two", sameTimes(times(clicks59.filter { !$0.between }), [0, 60.0 / 59, 120.0 / 59, 180.0 / 59]) && sameTimes(times(clicks59.filter { $0.between }), [30.0 / 59, 90.0 / 59, 150.0 / 59, 210.0 / 59]) && clicks59.filter { !$0.between }.map(\.strong) == [true, false, false, false] && abs(fourFourBelow.barSeconds - 240.0 / 59) < 0.0001)
 let fourFour45 = MetronomeAudition(tempo: 45, metre: MetronomeMetre.fourFour)
@@ -220,15 +264,16 @@ expect("4/4 at 30 subdivides each beat in four, as the practice metronome does",
 var offRule = MetronomeSubdivision.first; offRule.divides = false
 expect("with ticks between slow beats off, 4/4 at 30 plays beats only", fourFour30.clicks(offRule).count == 4 && fourFour30.clicks(offRule).allSatisfy { !$0.between })
 let highRule = MetronomeSubdivision(divides: true, below: 120, least: 80, most: 300)
-expect("below 120, 4/4 at 119 subdivides and at 120 does not", MetronomeAudition(tempo: 119, metre: .fourFour).clicks(highRule).contains { $0.between } && !MetronomeAudition(tempo: 120, metre: .fourFour).clicks(highRule).contains { $0.between })
+expect("where the trainings begin to divide does not change the preview", MetronomeAudition(tempo: 120, metre: .fourFour).clicks(highRule) == clicks120)
+expect("up to 300 in 4/4 it subdivides, from 301 on it plays beats only", betweens(300) == 4 && betweens(301) == 0 && betweens(500) == 0)
 let threeFour = MetronomeAudition(tempo: 120, metre: MetronomeMetre.named("3/4")!), clicks3 = threeFour.clicks()
-expect("3/4 at 120 plays three beats a bar with no subdivisions", sameTimes(times(clicks3), [0, 0.5, 1]) && clicks3.allSatisfy { !$0.between } && abs(threeFour.barSeconds - 1.5) < 0.0001)
+expect("3/4 at 120 plays three beats a bar, each in two", sameTimes(times(clicks3), [0, 0.25, 0.5, 0.75, 1, 1.25]) && abs(threeFour.barSeconds - 1.5) < 0.0001)
 let sixEight = MetronomeAudition(tempo: 60, metre: sixEightMetre), clicks6 = sixEight.clicks()
 expect("6/8 at 60 subdivides its two dotted-quarter beats in three: six clicks a bar at 0.5 s", clicks6.count == 6 && sameTimes(times(clicks6), [0, 0.5, 1, 1.5, 2, 2.5]) && sameTimes(times(clicks6.filter { !$0.between }), [0, 1.5]) && clicks6.filter { $0.between }.count == 4 && clicks6.map(\.strong) == [true, false, false, false, false, false] && abs(sixEight.barSeconds - 3) < 0.0001)
 let sixEightFast = MetronomeAudition(tempo: 120, metre: sixEightMetre), clicks6fast = sixEightFast.clicks()
-expect("6/8 at 120 has 80 dotted-quarter beats a minute and no subdivisions", sameTimes(times(clicks6fast), [0, 0.75]) && clicks6fast.allSatisfy { !$0.between } && abs(sixEightFast.barSeconds - 1.5) < 0.0001)
+expect("6/8 at 120 has 80 dotted-quarter beats a minute, each in three", sameTimes(times(clicks6fast), [0, 0.25, 0.5, 0.75, 1, 1.25]) && clicks6fast.filter(\.between).count == 4 && abs(sixEightFast.barSeconds - 1.5) < 0.0001)
 let sevenEight = MetronomeAudition(tempo: 60, metre: sevenEightMetre), clicks7 = sevenEight.clicks()
-expect("7/8 (2+2+3) at 60 plays three beats at 0, 1 and 2 s and subdivides only its 1.5 s dotted beat in three at 2.5 and 3 s", sameTimes(times(clicks7.filter { !$0.between }), [0, 1, 2]) && sameTimes(times(clicks7.filter { $0.between }), [2.5, 3]) && abs(sevenEight.barSeconds - 3.5) < 0.0001)
+expect("7/8 (2+2+3) at 60 plays three beats at 0, 1 and 2 s, the first two in two and the dotted one in three", sameTimes(times(clicks7.filter { !$0.between }), [0, 1, 2]) && sameTimes(times(clicks7.filter { $0.between }), [0.5, 1.5, 2.5, 3]) && abs(sevenEight.barSeconds - 3.5) < 0.0001)
 let sevenEightSlow = MetronomeAudition(tempo: 40, metre: sevenEightMetre), clicks7slow = sevenEightSlow.clicks()
 expect("7/8 (2+2+3) at 40 subdivides each 2-group beat in two and its dotted beat in three", sameTimes(times(clicks7slow.filter { !$0.between }), [0, 1.5, 3]) && sameTimes(times(clicks7slow.filter { $0.between }), [0.75, 2.25, 3.75, 4.5]) && abs(sevenEightSlow.barSeconds - 5.25) < 0.0001)
 

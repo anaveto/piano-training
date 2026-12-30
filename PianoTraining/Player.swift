@@ -102,6 +102,32 @@ final class Player {
     var keyboardSubdivisionSound = MetronomeSounds.load().keyboardSubdivision {
         didSet { saveSounds() }
     }
+    /// One sound for both, in place of the two pairs while it is on.
+    var sameSound = SameSound.load() {
+        didSet {
+            sameSound.save()
+            if clicks || isListening { loadTicks() }
+        }
+    }
+    private(set) var hiddenKeyboard = HiddenSounds<PianoDrumSound>.load() {
+        didSet { hiddenKeyboard.save() }
+    }
+    private(set) var hiddenIPad = HiddenSounds<MetronomeSound>.load() {
+        didSet { hiddenIPad.save() }
+    }
+    /// The arrows go through the hidden sounds, to hear them and bring them back. Afterwards a choice that is still hidden is again what it was before.
+    var showsHidden = false {
+        didSet {
+            guard showsHidden != oldValue else { return }
+            if showsHidden { beforeHidden = (Self.keyboardChoices.map { self[keyPath: $0] }, Self.ipadChoices.map { self[keyPath: $0] }) } else {
+                settle(Self.keyboardChoices, beforeHidden.keyboard, hiddenKeyboard)
+                settle(Self.ipadChoices, beforeHidden.ipad, hiddenIPad)
+            }
+        }
+    }
+    @ObservationIgnored private var beforeHidden: (keyboard: [PianoDrumSound], ipad: [MetronomeSound]) = ([], [])
+    private static let keyboardChoices: [ReferenceWritableKeyPath<Player, PianoDrumSound>] = [\.keyboardBeatSound, \.keyboardSubdivisionSound, \.sameSound.keyboard]
+    private static let ipadChoices: [ReferenceWritableKeyPath<Player, MetronomeSound>] = [\.ipadBeatSound, \.ipadSubdivisionSound, \.sameSound.ipad]
     /// The iPad's WAV sound for a beat and for a subdivision; they may differ. The next click uses it.
     var ipadBeatSound = MetronomeSounds.load().ipadBeat {
         didSet {
@@ -118,7 +144,7 @@ final class Player {
     /// Whether the listen button is playing the beat and subdivision sounds at the chosen tempo and time signature.
     var isListening = false
     @ObservationIgnored private var listenTask: Task<Void, Never>?
-    /// The rule that decides the listen preview's subdivisions: the settings' ticks between slow beats, taken when Listen is tapped.
+    /// The rule that decides the listen preview's subdivisions: the settings' ticks between slow beats, taken when Listen is tapped, and used at every tempo.
     @ObservationIgnored private var listenSubdivision = MetronomeSubdivision.first
 
     private func saveSounds() {
@@ -134,9 +160,30 @@ final class Player {
         MetronomeAudition(tempo: listenTempo, metre: listenMetre).save()
     }
 
-    /// The previous and next sound of the keyboard list, going round at both ends.
-    func stepKeyboardBeat(_ delta: Int) { keyboardBeatSound = keyboardBeatSound.shifted(by: delta) }
-    func stepKeyboardSubdivision(_ delta: Int) { keyboardSubdivisionSound = keyboardSubdivisionSound.shifted(by: delta) }
+    /// A choice that is hidden becomes what it was before, or the next shown sound.
+    private func settle<Sound: ListedSound>(_ choices: [ReferenceWritableKeyPath<Player, Sound>], _ before: [Sound], _ hidden: HiddenSounds<Sound>) {
+        for (place, choice) in choices.enumerated() where hidden.hidden.contains(self[keyPath: choice]) {
+            let earlier = place < before.count ? before[place] : self[keyPath: choice]
+            self[keyPath: choice] = hidden.hidden.contains(earlier) ? hidden.next(after: earlier) : earlier
+        }
+    }
+
+    /// Hides a sound, or brings it back. What played it goes on to the next one; among the hidden ones it stays to be heard.
+    func hide(_ sound: PianoDrumSound, _ isHidden: Bool) {
+        if isHidden { hiddenKeyboard.hide(sound) } else { hiddenKeyboard.show(sound) }
+        if !showsHidden { settle(Self.keyboardChoices, [], hiddenKeyboard) }
+    }
+    func hide(_ sound: MetronomeSound, _ isHidden: Bool) {
+        if isHidden { hiddenIPad.hide(sound) } else { hiddenIPad.show(sound) }
+        if !showsHidden { settle(Self.ipadChoices, [], hiddenIPad) }
+    }
+
+    /// Every sound is in the lists again, and the beat and the subdivision have their own.
+    func resetSounds() {
+        (hiddenKeyboard, hiddenIPad, showsHidden) = (.init(), .init(), false)
+        (keyboardBeatSound, keyboardSubdivisionSound, ipadBeatSound, ipadSubdivisionSound) = (.defaultBeat, .defaultSubdivision, .default, .default)
+        sameSound = SameSound(isOn: false, keyboard: .defaultBeat, ipad: .default)
+    }
 
     /// The listen button: starts the beat and subdivision sounds at the chosen tempo and time signature, a second tap stops them.
     func toggleListening(weak: Float = 0.6, between: Float = 0.6, subdivision: MetronomeSubdivision = .first) {
@@ -205,6 +252,9 @@ final class Player {
     init(_ midi: Midi) {
         self.midi = midi
         connect()
+        // The app ended while the hidden ones were looked at.
+        settle(Self.keyboardChoices, [], hiddenKeyboard)
+        settle(Self.ipadChoices, [], hiddenIPad)
         // What sounds, and where, from the pedal on that pauses or goes on.
         midi.onMoved = { [weak self] in
             self?.tell("at the pedal")
@@ -442,7 +492,7 @@ final class Player {
             guard let self else { return }
             guard byPiano else { return self.tick(at: time, kind.rawValue) }
             // The chosen GM2 drum note on channel 10: the keyboard beat sound, or the subdivision sound between beats.
-            let key: UInt8 = between ? self.keyboardSubdivisionSound.note : self.keyboardBeatSound.note
+            let key: UInt8 = self.sameSound.isOn ? self.sameSound.keyboard.note : between ? self.keyboardSubdivisionSound.note : self.keyboardBeatSound.note
             let late = max(0, time - AVAudioTime.seconds(forHostTime: mach_absolute_time()))
             self.midi.send([0x90, key, self.force(kind)], after: late, channel: 9)
             self.midi.send([0x80, key, 0], after: late + 0.04, channel: 9)
@@ -492,19 +542,17 @@ final class Player {
     /// slightly higher and shorter (tools/make-metronomes.py); the mechanical pair comes from tools/make-ticks.py, or from `ClickOnBeat`/`ClickBetween`
     /// where a copy has them (README.md).
     @ObservationIgnored private var ticks: [AVAudioPCMBuffer] = []
-    @ObservationIgnored private var loadedBeatSound: MetronomeSound?
-    @ObservationIgnored private var loadedSubdivisionSound: MetronomeSound?
+    @ObservationIgnored private var loadedFiles: [String] = []
     @ObservationIgnored private var loadedShares: [Float] = []
 
     private func loadTicks() {
-        guard loadedBeatSound != ipadBeatSound || loadedSubdivisionSound != ipadSubdivisionSound || loadedShares != shares else { return }
-        loadedBeatSound = ipadBeatSound
-        loadedSubdivisionSound = ipadSubdivisionSound
-        loadedShares = shares
         let privateClicks = [MetronomeSound.privateClicks.beat, MetronomeSound.privateClicks.subdivision]
             .allSatisfy { Bundle.main.url(forResource: $0, withExtension: "wav") != nil }
-        let beat = ipadBeatSound.files(privateClicks: privateClicks).beat
-        let subdivision = ipadSubdivisionSound.files(privateClicks: privateClicks).subdivision
+        // The same sound is the same file.
+        let beat = (sameSound.isOn ? sameSound.ipad : ipadBeatSound).files(privateClicks: privateClicks).beat
+        let subdivision = sameSound.isOn ? beat : ipadSubdivisionSound.files(privateClicks: privateClicks).subdivision
+        guard loadedFiles != [beat, subdivision] || loadedShares != shares else { return }
+        (loadedFiles, loadedShares) = ([beat, subdivision], shares)
         let urls = [beat, beat, subdivision].map { Bundle.main.url(forResource: $0, withExtension: "wav")! }
         ticks = zip(urls, shares).map { url, share in
             let file = try! AVAudioFile(forReading: url)

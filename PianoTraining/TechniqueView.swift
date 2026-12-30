@@ -52,10 +52,12 @@ struct TechniqueView: View {
                     Toggle(.metronome, isOn: $settings.metronome).padding(.vertical, 6)
                     MetronomeBeatVolume().padding(.vertical, 6)
                     MetronomeSubdivisionVolume().padding(.vertical, 6)
+                    SameSoundRow().padding(.vertical, 6)
                     KeyboardBeatSoundRow().padding(.vertical, 6)
                     KeyboardSubdivisionSoundRow().padding(.vertical, 6)
                     IPadBeatSoundRow().padding(.vertical, 6)
                     IPadSubdivisionSoundRow().padding(.vertical, 6)
+                    HiddenSoundsRow().padding(.vertical, 6)
                     MetronomeListenTempoRow().padding(.vertical, 6)
                     MetronomeListenTimeSignatureRow().padding(.vertical, 6)
                     MetronomeListenRow().padding(.vertical, 6)
@@ -135,7 +137,7 @@ struct TechniqueTempo: Rowed {
 
     var rows: some Part {
         When(!settings.autoTechnique, "Automatic", "off") {
-                        Number(.tempo, usual: nil, $settings.technique.tempo, 20...300, step: 2) { "\($0) quarter notes a minute" }.padding(.vertical, 6)
+                        Tempo(.tempo, usual: nil, $settings.technique.tempo, 20...300) { "\($0) quarter notes a minute" }.padding(.vertical, 6)
                         Toggle(.free, isOn: $settings.technique.isFree).padding(.vertical, 6)
                         Toggle(.pushes, isOn: $settings.technique.pushes).disabled(own.isFree)
         }

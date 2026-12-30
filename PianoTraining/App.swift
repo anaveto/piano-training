@@ -269,7 +269,7 @@ struct SettingsPages: Rowed {
         Aside {
             SwiftUI.Section {
                 ResetButton(title: "Default values of what all trainings share", loss: "Strictness, count-off, ticks, tempo, loudness signs, the look of the sheet music and the wait before questions go back to their first values. The settings of each training, answers and progress stay.") { settings.share(.first) }
-                ResetButton(title: "Default values of home screen, automatic practice and sound", loss: "The trainings on the home screen, the daily targets, the pause, automatic practice, the sound and its loudness go back to their first values. The settings of each training and what all trainings share stay, and so do answers and progress.") {
+                ResetButton(title: "Default values of home screen, automatic practice and sound", loss: "The trainings on the home screen, the daily targets, the pause, automatic practice, the sound and its loudness go back to their first values, and hidden sounds of the metronome are in their lists again. The settings of each training and what all trainings share stay, and so do answers and progress.") {
                     let first = Settings()
                     (settings.practiceLow, settings.practiceHigh, settings.practiceShort) = (first.practiceLow, first.practiceHigh, first.practiceShort)
                     (settings.practiceBlock, settings.practiceLength, settings.practiceWithout) = (first.practiceBlock, first.practiceLength, first.practiceWithout)
@@ -282,7 +282,7 @@ struct SettingsPages: Rowed {
                     UserDefaults.standard.removeObject(forKey: "dayBegins")
                     (statistics.targets, statistics.idle) = ([:], 30)
                     (player.output, player.velocity, player.fading, player.clicksOnKeyboard, player.beatLevel, player.subdivisionLevel) = (.separate, 49, 20, true, 100, 100)
-                    (player.keyboardBeatSound, player.keyboardSubdivisionSound, player.ipadBeatSound, player.ipadSubdivisionSound) = (PianoDrumSound.defaultBeat, PianoDrumSound.defaultSubdivision, .default, .default)
+                    player.resetSounds()
                     (player.listenTempo, player.listenMetre) = (MetronomeAudition.first.tempo, MetronomeAudition.first.metre)
                     UserDefaults.standard.removeObject(forKey: MetronomeSound.defaultsKey)
                     UserDefaults.standard.removeObject(forKey: MetronomeLevels.legacyKey)
@@ -306,10 +306,12 @@ struct SoundRows: Rowed {
                 Number("Loudness of the app", "How loud all notes are that the app plays: questions, the other hand, bass and tunes. The keys of the piano stay as they are.", usual: 49, $player.velocity, 4...124, step: 5) { "\(loudness($0)) (\($0) of 127)" }
                 Aside { MetronomeBeatVolume() }
                 Aside { MetronomeSubdivisionVolume() }
+                Aside { SameSoundRow() }
                 Aside { KeyboardBeatSoundRow() }
                 Aside { KeyboardSubdivisionSoundRow() }
                 Aside { IPadBeatSoundRow() }
                 Aside { IPadSubdivisionSoundRow() }
+                Aside { HiddenSoundsRow() }
                 Aside { MetronomeListenTempoRow() }
                 Aside { MetronomeListenTimeSignatureRow() }
                 Aside { MetronomeListenRow() }

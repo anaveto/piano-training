@@ -174,7 +174,55 @@ struct MetronomeSubdivisionVolume: Row {
     }
 }
 
-/// The piano's beat sound: every channel-10 percussion sound of the Standard Set, with previous/next buttons that keep it playing.
+/// The sounds of the metronome, one after another: the arrows and the menu, and the eye that hides the one that is chosen, or brings it back.
+struct SoundPicker<Sound: ListedSound>: View {
+    @Environment(Player.self) private var player
+    let words: Words, spoken: String
+    @Binding var sound: Sound
+    let hidden: HiddenSounds<Sound>
+    let hide: (Sound, Bool) -> Void
+
+    private var isHidden: Bool { hidden.hidden.contains(sound) }
+
+    var body: some View {
+        HStack(spacing: 8) {
+            arrow(-1, "chevron.left", "Previous \(spoken)")
+            SwiftUI.Picker(selection: $sound) {
+                if player.showsHidden {
+                    SwiftUI.Section("Hidden") { names(hidden.away) }
+                    SwiftUI.Section("In the list") { names(hidden.shown) }
+                } else { names(hidden.shown) }
+            } label: { Named(words) }
+                .pickerStyle(.menu)
+            arrow(1, "chevron.right", "Next \(spoken)")
+            Button { hide(sound, !isHidden) } label: { symbol(isHidden ? "eye.slash" : "eye") }
+                .buttonStyle(.borderless).disabled(!isHidden && !hidden.canHide(sound))
+                .accessibilityLabel(isHidden ? "Bring back \(sound.name), \(spoken)" : "Hide \(sound.name), \(spoken)")
+        }
+    }
+
+    private func names(_ sounds: [Sound]) -> some View { ForEach(sounds, id: \.self) { Text($0.name).tag($0) } }
+
+    private func symbol(_ name: String) -> some View { Image(systemName: name).frame(minWidth: 36, minHeight: 36).contentShape(.rect) }
+
+    private func arrow(_ delta: Int, _ name: String, _ label: String) -> some View {
+        let next = hidden.next(after: sound, by: delta, among: player.showsHidden)
+        return Button { sound = next } label: { symbol(name) }.buttonStyle(.borderless).disabled(next == sound).accessibilityLabel(label)
+    }
+}
+
+/// One sound for the beat and the subdivision: one press of an arrow changes both.
+struct SameSoundRow: Row {
+    @Environment(Player.self) private var player
+    let words = Words("Same sound for beat and subdivision", "One choice for both, each at its own volume. Off: each has its own sound again.")
+
+    var body: some View {
+        @Bindable var player = player
+        Toggle(words, isOn: $player.sameSound.isOn)
+    }
+}
+
+/// The piano's beat sound: every channel-10 percussion sound of the Standard Set that is not hidden.
 struct KeyboardBeatSoundRow: Row {
     @Environment(Player.self) private var player
     let words = Words("Keyboard beat sound", "Which drum sound of the piano plays each beat. Usual: Low Wood Block (77).")
@@ -182,18 +230,12 @@ struct KeyboardBeatSoundRow: Row {
 
     var body: some View {
         @Bindable var player = player
-        HStack(spacing: 8) {
-            Button { player.stepKeyboardBeat(-1) } label: { Image(systemName: "chevron.left") }
-                .buttonStyle(.borderless).accessibilityLabel("Previous keyboard beat sound")
-            SwiftUI.Picker(selection: $player.keyboardBeatSound) { ForEach(PianoDrumSound.all) { Text($0.name).tag($0) } } label: { Named(words) }
-                .pickerStyle(.menu)
-            Button { player.stepKeyboardBeat(1) } label: { Image(systemName: "chevron.right") }
-                .buttonStyle(.borderless).accessibilityLabel("Next keyboard beat sound")
-        }
+        SoundPicker(words: player.sameSound.isOn ? Words("Keyboard sound", "Which drum sound of the piano plays the beats and what is between them.") : words, spoken: "keyboard beat sound",
+                    sound: player.sameSound.isOn ? $player.sameSound.keyboard : $player.keyboardBeatSound, hidden: player.hiddenKeyboard, hide: player.hide)
     }
 }
 
-/// The piano's subdivision sound, from the same list, with its own previous/next buttons.
+/// The piano's subdivision sound, from the same list.
 struct KeyboardSubdivisionSoundRow: Row {
     @Environment(Player.self) private var player
     let words = Words("Keyboard subdivision sound", "Which drum sound of the piano plays between beats. Usual: Hi Wood Block (76).")
@@ -201,13 +243,8 @@ struct KeyboardSubdivisionSoundRow: Row {
 
     var body: some View {
         @Bindable var player = player
-        HStack(spacing: 8) {
-            Button { player.stepKeyboardSubdivision(-1) } label: { Image(systemName: "chevron.left") }
-                .buttonStyle(.borderless).accessibilityLabel("Previous keyboard subdivision sound")
-            SwiftUI.Picker(selection: $player.keyboardSubdivisionSound) { ForEach(PianoDrumSound.all) { Text($0.name).tag($0) } } label: { Named(words) }
-                .pickerStyle(.menu)
-            Button { player.stepKeyboardSubdivision(1) } label: { Image(systemName: "chevron.right") }
-                .buttonStyle(.borderless).accessibilityLabel("Next keyboard subdivision sound")
+        if player.sameSound.isOn { AsTheBeat(words: words) } else {
+            SoundPicker(words: words, spoken: "keyboard subdivision sound", sound: $player.keyboardSubdivisionSound, hidden: player.hiddenKeyboard, hide: player.hide)
         }
     }
 }
@@ -220,8 +257,8 @@ struct IPadBeatSoundRow: Row {
 
     var body: some View {
         @Bindable var player = player
-        SwiftUI.Picker(selection: $player.ipadBeatSound) { ForEach(MetronomeSound.allCases, id: \.self) { Text($0.rawValue).tag($0) } } label: { Named(words) }
-            .pickerStyle(.menu)
+        SoundPicker(words: player.sameSound.isOn ? Words("iPad sound", "Which sound of the app plays the beats and what is between them when the iPad plays the metronome.") : words, spoken: "iPad beat sound",
+                    sound: player.sameSound.isOn ? $player.sameSound.ipad : $player.ipadBeatSound, hidden: player.hiddenIPad, hide: player.hide)
     }
 }
 
@@ -233,26 +270,49 @@ struct IPadSubdivisionSoundRow: Row {
 
     var body: some View {
         @Bindable var player = player
-        SwiftUI.Picker(selection: $player.ipadSubdivisionSound) { ForEach(MetronomeSound.allCases, id: \.self) { Text($0.rawValue).tag($0) } } label: { Named(words) }
-            .pickerStyle(.menu)
+        if player.sameSound.isOn { AsTheBeat(words: words) } else {
+            SoundPicker(words: words, spoken: "iPad subdivision sound", sound: $player.ipadSubdivisionSound, hidden: player.hiddenIPad, hide: player.hide)
+        }
     }
 }
 
-/// The tempo of the listen button, from 10 to 400 quarter notes a minute.
+/// In place of the subdivision's own choice while one sound plays both. Its volume holds as before.
+private struct AsTheBeat: View {
+    let words: Words
+
+    var body: some View { LabeledContent(words.name) { Text("as the beat") }.foregroundStyle(.secondary) }
+}
+
+/// The way to what is hidden: while it is on, the arrows go through the hidden sounds, and the eye brings them back.
+struct HiddenSoundsRow: Row {
+    @Environment(Player.self) private var player
+    let words = Words("Hidden metronome sounds", "The eye beside a sound hides it from the lists. “Show” lets the arrows go through the hidden ones, to hear them; the eye then brings them back.")
+
+    var body: some View {
+        let count = player.hiddenKeyboard.away.count + player.hiddenIPad.away.count
+        Labeled(words) {
+            Button(player.showsHidden ? "Done" : count == 0 ? "None" : "Show \(count)") { player.showsHidden.toggle() }
+                .buttonStyle(.bordered).disabled(!player.showsHidden && count == 0)
+                .accessibilityLabel(player.showsHidden ? "Done with hidden sounds" : count == 0 ? "No hidden sounds" : "Show \(count) hidden sounds")
+        }
+    }
+}
+
+/// The tempo of the listen button, from 1 to 500 quarter notes a minute.
 struct MetronomeListenTempoRow: Row {
     @Environment(Player.self) private var player
     let words = Words("Listen tempo", "How fast the listen metronome goes. In 6/8, 9/8 and 12/8 the beats are dotted notes.")
 
     var body: some View {
         @Bindable var player = player
-        Number(words, usual: 60, $player.listenTempo, MetronomeAudition.tempoRange, step: 1) { "\($0) quarter notes a minute" }
+        Tempo(words, usual: 60, $player.listenTempo, MetronomeAudition.tempoRange) { "\($0) quarter notes a minute" }
     }
 }
 
 /// The time signature of the listen button.
 struct MetronomeListenTimeSignatureRow: Row {
     @Environment(Player.self) private var player
-    let words = Words("Listen time signature", "How many beats a bar the listen metronome has. In 6/8, 9/8 and 12/8 a beat is a dotted note. Below 60 beats a minute the beats subdivide in two, or in three for dotted beats.")
+    let words = Words("Listen time signature", "How many beats a bar the listen metronome has. In 6/8, 9/8 and 12/8 a beat is a dotted note. The beats subdivide in two, or in three for dotted beats, up to 600 clicks a minute; in the trainings only slow beats do.")
     var said: [String] { MetronomeMetre.all.map(\.name) }
 
     var body: some View {
@@ -294,18 +354,21 @@ struct MetronomeButton: View {
                         Text(Words.metronomeSound.name).font(.headline)
                         MetronomeBeatVolume()
                         MetronomeSubdivisionVolume()
+                        MetronomeListenTempoRow()
+                        MetronomeListenRow()
+                        SameSoundRow()
                         KeyboardBeatSoundRow()
                         KeyboardSubdivisionSoundRow()
                         IPadBeatSoundRow()
                         IPadSubdivisionSoundRow()
-                        MetronomeListenTempoRow()
+                        HiddenSoundsRow()
                         MetronomeListenTimeSignatureRow()
-                        MetronomeListenRow()
                         if player.output == .keyboard { Toggle(.pianoClicks, isOn: $player.clicksOnKeyboard) }
                     }
                     .font(.title3).padding(20).frame(width: 460).fixedSize(horizontal: false, vertical: true)
                 }
                 .frame(width: 460).presentationBackground(Color.paper)
+                .onDisappear { player.showsHidden = false }
             }
     }
 }
