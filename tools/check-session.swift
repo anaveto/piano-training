@@ -1953,9 +1953,52 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
     ["check", "settings"].forEach { UserDefaults.standard.removeObject(forKey: $0) }
 }
 
+/// One rule for practice and the settings' listen preview: Ticks delegates to MetronomeSubdivision, the preview's clicks follow it for every
+/// listen metre, tempo and settings set, and a beat is compound by the one metre rule.
+@MainActor func metronomeRule() {
+    let rules = [Settings(), { var s = Settings(); s.divideBelow = 120; s.divideLeast = 100; return s }(), { var s = Settings(); s.divides = false; return s }()]
+    var diverged: [String] = []
+    for settings in rules {
+        for metre in MetronomeMetre.all {
+            for tempo in [10, 30, 45, 59, 60, 61, 87, 90, 119, 120, 200, 399, 400] {
+                let audition = MetronomeAudition(tempo: tempo, metre: metre), clicks = audition.clicks(settings.subdivision)
+                var start = 0.0
+                for length in metre.lengths {
+                    let seconds = Double(length) / 480 * 60 / Double(tempo), parts = Ticks.parts(seconds, [], isCompound: MetronomeMetre.isCompound(length), settings)
+                    if parts != settings.subdivision.parts(seconds, hands: [], isCompound: MetronomeMetre.isCompound(length)) { diverged.append("\(metre.name) at \(tempo): Ticks \(parts) differs from the rule") }
+                    let own = clicks.filter { $0.at >= start - 0.00001 && $0.at < start + seconds - 0.00001 }
+                    let beats = own.filter { !$0.between }, between = own.filter { $0.between }
+                    if beats.count != 1 || abs(beats[0].at - start) > 0.0001 || between.count != parts - 1 { diverged.append("\(metre.name) at \(tempo): preview \(between.count) between, not \(parts - 1)") }
+                    else if zip(between, 1..<parts).contains(where: { abs($0.at - (start + seconds * Double($1) / Double(parts))) > 0.0001 }) { diverged.append("\(metre.name) at \(tempo): preview between off the beat's parts") }
+                    start += seconds
+                }
+                if abs(audition.barSeconds - start) > 0.0001 { diverged.append("\(metre.name) at \(tempo): bar \(audition.barSeconds) s, not \(start)") }
+            }
+        }
+    }
+    expect("practice Ticks.parts and the settings preview follow one subdivision rule" + (diverged.isEmpty ? String() : ", but \(diverged.count) differ: \(diverged.prefix(3))"), diverged.isEmpty)
+    var listDiverged: [String] = []
+    for settings in rules {
+        for tempo in [30, 45, 60, 120] {
+            let seconds = 60 / Double(tempo)
+            for all in [[2], [2, 4], [3, 5, 7], [1, 2, 3, 4, 8], [8, 4]] {
+                if Ticks.parts(seconds, of: all, settings) != settings.subdivision.parts(seconds, of: all) { listDiverged.append("\(all) at \(tempo): \(Ticks.parts(seconds, of: all, settings)) vs \(settings.subdivision.parts(seconds, of: all))") }
+            }
+        }
+    }
+    expect("Ticks.parts(_:of:_:) and the shared rule agree on given part lists" + (listDiverged.isEmpty ? String() : ", but \(listDiverged)"), listDiverged.isEmpty)
+    var metreDiverged = 0
+    for metre in MetronomeMetre.all {
+        let shorthand = Metre(metre.groups, metre.unit)
+        if metre.lengths != shorthand.lengths || metre.strong != shorthand.strong || metre.name != shorthand.name || metre.beats != shorthand.beats || metre.ticks != shorthand.ticks { metreDiverged += 1 }
+        if !metre.lengths.allSatisfy({ length in Beats.Beat(tick: 0, length: length, isStrong: false, part: nil).isCompound == MetronomeMetre.isCompound(length) }) { metreDiverged += 1 }
+    }
+    expect("beat lengths, strong beats and compound flags agree between the listen metres and the shared Metre" + (metreDiverged == 0 ? String() : ", but \(metreDiverged) differ"), metreDiverged == 0)
+}
+
 MainActor.assumeIsolated {
     settle()
-    let all: [(name: String, run: () -> Void)] = [("slips", slips), ("told", told), ("strays", strays), ("ornaments", ornaments), ("elsewhere", elsewhere), ("pedalled", pedalled), ("cursors", cursors), ("saved", saved), ("thirds", thirds), ("pickups", pickups), ("lastNote", lastNote), ("borders", borders), ("swings", swings), ("countOffs", countOffs), ("waits", waits), ("compound", compound), ("ticksBetween", ticksBetween), ("legato", legato), ("evenness", evenness),
+    let all: [(name: String, run: () -> Void)] = [("slips", slips), ("told", told), ("strays", strays), ("ornaments", ornaments), ("elsewhere", elsewhere), ("pedalled", pedalled), ("cursors", cursors), ("saved", saved), ("thirds", thirds), ("pickups", pickups), ("lastNote", lastNote), ("borders", borders), ("swings", swings), ("countOffs", countOffs), ("waits", waits), ("compound", compound), ("ticksBetween", ticksBetween), ("metronomeRule", metronomeRule), ("legato", legato), ("evenness", evenness),
                                                   ("library", library), ("pauses", pauses), ("upcoming", upcoming), ("firstTimes", firstTimes), ("ladder", ladder), ("whatever", whatever), ("skips", skips), ("clocks", clocks), ("questions", questions), ("solos", solos), ("turns", turns), ("logged", logged)]
     // One of them alone, and of the pauses one training: "pauses rhythm".
     for own in all where CommandLine.arguments.count < 2 || own.name == CommandLine.arguments[1] { own.run() }
