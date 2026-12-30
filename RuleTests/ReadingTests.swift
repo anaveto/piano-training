@@ -92,7 +92,7 @@ import Testing
         #expect(try Settings(saved: JSONEncoder().encode(settings)) == settings)
     }
 
-    /// A passage that was not over 90% right stays: in free tempo until it is said to be done, then with the metronome. Perfect once, the next one comes.
+    /// A passage that was not over 90% right stays: in free tempo until it is said to be done, then in time. Perfect once, the next one comes.
     @Test func staysUntilItIsPerfect() throws {
         var settings = book()
         settings.once = false
@@ -104,11 +104,11 @@ import Testing
         let first = reader.passages[0], half = first.piece.ticks / 2
         hand.change = { number, tick, _, hit in number == 0 && tick > half ? [] : [hit] }
         hand.go(Clock.now + 200) { reader.answered > 0 }
-        #expect(reader.report?.contains("in free tempo, then once more with the metronome") == true, "\(reader.report ?? "nothing")")
+        #expect(reader.report?.contains("in free tempo, then once more in time") == true, "\(reader.report ?? "nothing")")
         hand.go(Clock.now + 60) { reader.asksDone }
         #expect(reader.asksDone && reader.passages[reader.playing].isFree)
         hand.go(Clock.now + 200) { !reader.asksDone }
-        #expect(reader.report?.hasPrefix("Free tempo: now with the metronome") == true, "\(reader.report ?? "nothing")")
+        #expect(reader.report?.hasPrefix("Free tempo: now in time") == true, "\(reader.report ?? "nothing")")
         hand.go(Clock.now + 200) { reader.answered > 2 }
         #expect(reader.report?.contains("perfect, on to the next one") == true && !reader.asksDone, "\(reader.report ?? "nothing")")
         let keys = reader.passages.prefix(4).map { $0.piece.notes.map(\.key) }
@@ -165,6 +165,8 @@ import Testing
         #expect(settings.reading.name(settings.readings) == "Rags")
         (settings.levelHigh, settings.sightKeys) = (80, (MusicKey.major.union(MusicKey.minor)).filter { keys.contains($0.name) })
         let (reader, _, _, hand) = session(.keys, settings)
+        // Staccato as it is written.
+        hand.change = { number, tick, _, hit in isShort(reader.passages[number], hit.key, tick) ? [Hit(key: hit.key, on: hit.on, off: (hit.on + hit.off) / 2)] : [hit] }
         reader.start(settings, waiting: false)
         hand.go(Clock.now + 200) { reader.playing == 2 }
         #expect(reader.playing == 2)
@@ -175,7 +177,7 @@ import Testing
         }
         let names = reader.passages.map(\.piece.key.name)
         #expect(names[0] == names[1] && names[1] != names[2] && names[2] == names[3])
-        #expect(try #require(reader.accuracy) > 0.7)
+        #expect(try #require(reader.accuracy) > 0.7, "\(reader.report ?? "")")
         reader.stop()
         #expect(try Settings(saved: JSONEncoder().encode(settings)).reading.name(settings.readings) == "Rags")
     }
@@ -273,23 +275,25 @@ import Testing
 
     /// The page says it before the end of an exercise.
     @Test func countOffOrGoesOn() throws {
-        func endings(_ settings: Settings) -> (all: [(SightReader.Ending?, isSame: Bool)], reader: SightReader) {
+        func endings(_ settings: Settings) -> (all: [(SightReader.Ending?, isSame: Bool, beat: Double)], reader: SightReader) {
             let (reader, _, _, hand) = session(.keys, settings)
             reader.start(settings, waiting: false)
-            var all: [(SightReader.Ending?, isSame: Bool)] = []
-            hand.go(Clock.now + 200) {
+            var all: [(SightReader.Ending?, isSame: Bool, beat: Double)] = []
+            // The music is drawn by chance: until one in the same key was among them, and without a wait one in the same metre, too.
+            hand.go(Clock.now + 900) {
                 let own = reader.passages[reader.playing]
                 if all.count == reader.playing, own.isScheduled, Clock.now > own.end - 2 {
                     let next = reader.passages[reader.playing + 1]
-                    all.append((reader.rows.last { $0.passage === own }.flatMap(reader.ending), next.piece.key.sharps == own.piece.key.sharps))
+                    all.append((reader.rows.last { $0.passage === own }.flatMap(reader.ending), next.piece.key.sharps == own.piece.key.sharps, next.pace * Double(next.beat)))
                 }
-                return all.count == 4
+                return all.count >= 4 && all.contains { settings.gapSame > 0 ? $0.isSame : $0.0 == .goesOn } || all.count == 30
             }
             reader.stop()
             return (all, reader)
         }
         let first = try endings(own(#"{"tempo":120,"autoKeys":false,"ahead":2}"#)).all
-        #expect(first.count == 4 && first.allSatisfy { $0.0 == .counted($0.isSame ? 4 : 8) }, "\(first)")
+        // Four beats at 60 in the same key, eight before another one, as a time: at 120 so many quarters are 8 and 16, dotted quarters fewer.
+        #expect(first.count >= 4 && first.allSatisfy { $0.0 == .counted(Int((($0.isSame ? 4 : 8) / $0.beat - 0.001).rounded(.up))) }, "\(first)")
         #expect(first.contains { $0.isSame })
         // Without a wait it goes on as one piece where the metre stays, and another key is counted off by a whole bar.
         let settings = try own(#"{"tempo":120,"autoKeys":false,"ahead":2,"gap":0,"gapSame":0}"#), (all, reader) = endings(settings)
@@ -405,8 +409,10 @@ import Testing
         let settings = try own(#"{"levels":[22,32,44,56,68,82,96,110],"options":{"hands":0,"accompanied":true,"dynamics":"Off"}}"#), (reader, player, _, hand) = session(.keys, settings)
         reader.start(settings, waiting: false)
         #expect(reader.passages.allSatisfy { $0.hand == 0 && $0.plays == "The app plays the left hand" }, "\(reader.passages.map { $0.plays ?? "-" })")
+        // A staccato note is left early.
+        hand.change = { number, tick, _, hit in isShort(reader.passages[number], hit.key, tick) ? [Hit(key: hit.key, on: hit.on, off: (hit.on + hit.off) / 2)] : [hit] }
         hand.go(Clock.now + 200) { reader.playing == 2 }
-        #expect(try #require(reader.accuracy) == 1)
+        #expect(try #require(reader.accuracy) == 1, "\(reader.passages.prefix(2).map { "\($0.id): \($0.account)" })")
         let own = reader.passages[0], left = own.piece.notes.filter { $0.staff == 1 && $0.key > 0 && $0.end > $0.start }
         #expect(player.performed.first?.notes.isEmpty == left.isEmpty)
         reader.stop()
@@ -438,8 +444,15 @@ import Testing
         let notes = own.piece.notes.indices.filter { own.piece.notes[$0].key > 0 && own.piece.notes[$0].end > own.piece.notes[$0].start }
         #expect(abs(own.secret.count - notes.count / 2) <= 1 && own.secret.allSatisfy { !own.isSeen($0) }, "\(own.secret.count) of \(notes.count)")
         #expect(notes.filter { !own.secret.contains($0) }.allSatisfy(own.isSeen))
+        // The practice round hides the same notes as the graded one after it.
+        let graded = reader.passages[1]
+        #expect(own.isPractice && !graded.isPractice && graded.secret == own.secret)
         hand.go(Clock.now + 90) { reader.playing > 0 || reader.phase != .playing }
-        #expect(own.secret.allSatisfy(own.isSeen))
+        #expect(own.secret.allSatisfy(own.isSeen) && graded.secret.allSatisfy { !graded.isSeen($0) })
+        hand.go(Clock.now + 90) { reader.answered > 1 }
+        // The last bar is shown when the last key is up.
+        hand.go(Clock.now + 1)
+        #expect(graded.secret.allSatisfy(graded.isSeen), "scored \(graded.scored) of \(graded.piece.ticks)")
         #expect(try #require(reader.accuracy) > 0.9)
         reader.stop()
     }
@@ -454,7 +467,7 @@ import Testing
         let own = try #require(reader.passages.first)
         #expect(own.caption?.contains("only bars 2 to 3, where it goes wrong") == true, "\(own.caption ?? "")")
         #expect(own.piece.notes.filter { $0.key > 0 && $0.end > $0.start }.count == 16)
-        hand.go(Clock.now + 12)
+        hand.go(Clock.now + 60) { reader.answered > 1 }
         #expect(try #require(reader.accuracy) > 0.9)
         reader.stop()
     }
@@ -471,7 +484,7 @@ import Testing
         reader.start(settings, waiting: false)
         let own = try #require(reader.passages.first)
         #expect(own.caption?.contains("only the notes where it goes wrong") == true, "\(own.caption ?? "")")
-        hand.go(Clock.now + 14)
+        hand.go(Clock.now + 60) { reader.answered > 1 }
         #expect(try #require(reader.accuracy) > 0.9)
         reader.stop()
     }

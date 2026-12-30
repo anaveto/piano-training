@@ -74,9 +74,9 @@ struct ByEarStart: Rowed {
             When(!settings.autoByEar, "Automatic", "off") {
                 OnStart { LabeledContent("Levels and keys") { Button("Choose") { chooses?.wrappedValue = true }.buttonStyle(.borderless) }.padding(.vertical, 6) }
             }
-            Toggle("Show the first note", "The first note stands there from the beginning. Off: only your ear helps.", isOn: $settings.byEar.given).padding(.vertical, 6)
+            Choice("Show the first note", "When the first note stands there before you play. At the very beginning: until your first phrase was right. After that only your ear helps.", Quiz.First.allCases, $settings.byEar.first, \.rawValue).padding(.vertical, 6)
             Toggle(Words.octave.name, "Only the octave that you heard is right. Off: any octave, as long as you stay in it.", isOn: $settings.byEar.exact).padding(.vertical, 6)
-        } footer: { Text("Listen, then play the same in the same beat. The notes appear as you play.") }
+        } footer: { Text("Listen, then play the same in the same time. The page shows only what you played, and whether it was right.") }
     }
 }
 
@@ -87,7 +87,7 @@ struct ByEarBeat: Rowed {
     var rows: some Part {
         Section("Beat") {
             Tempo(.tempo, usual: nil, $settings.byEar.tempo, 30...240) { "\($0) quarter notes a minute" }.padding(.vertical, 6)
-            OnStart { Toggle(.metronome, isOn: $settings.metronome).padding(.vertical, 6) }
+            OnStart { Toggle(.earMetronome, isOn: $settings.earMetronome).padding(.vertical, 6) }
             OnStart { MetronomeBeatVolume().padding(.vertical, 6) }
             OnStart { MetronomeSubdivisionVolume().padding(.vertical, 6) }
             OnStart { SameSoundRow().padding(.vertical, 6) }
@@ -145,7 +145,7 @@ struct AskedView: View {
             } else if let tune = trainer.question?.tune {
                 TuneView(tune: tune, found: trainer.found, now: trainer.phase == .shown ? nil : trainer.done).frame(maxHeight: .infinity)
             } else {
-                NotationView(moments: shown, room: room, signature: trainer.question?.signature ?? 0, clef: trainer.question?.clef, size: Double(settings.staffSize) / 100).frame(maxHeight: .infinity)
+                NotationView(moments: shown, room: room, signature: trainer.question?.signature ?? 0, clef: trainer.question?.clef, size: Double(settings.staffSize) / 100, colors: colors).frame(maxHeight: .infinity)
             }
             if let figures = trainer.question?.figures { Text(figures).font(.system(size: 44, weight: .medium, design: .serif)) }
             // The chords by their places in the key, as far as they are found.
@@ -165,12 +165,13 @@ struct AskedView: View {
         .accessibilityLabel("Play again")
     }
 
-    private var isOpen: Bool { trainer.phase == .shown || trainer.helps || trainer.isNamed }
+    private var isOpen: Bool { trainer.isAnswerShown }
+    private var isByEar: Bool { trainer.course.subject != .theory }
 
     /// What the words and signs of the question mean: with what is new, and with the answer after a wrong one. In a check-up they are what is asked.
     private var explained: String? {
         let course = trainer.course
-        guard let question = trainer.question, trainer.isNamed || trainer.helps || trainer.incorrect && trainer.phase == .shown, !(settings[autoQuiz: course.subject] && course.isPlacing) else { return nil }
+        guard let question = trainer.question, trainer.isNamed || trainer.helps || !isByEar && trainer.incorrect && trainer.phase == .shown, !(settings[autoQuiz: course.subject] && course.isPlacing) else { return nil }
         return Quiz.explained(question.item)
     }
 
@@ -190,15 +191,19 @@ struct AskedView: View {
 
     private var shown: [[Written]] {
         guard let question = trainer.question else { return [] }
+        // After what is given all that was played.
+        if isByEar { return question.given + trainer.tried.map { $0.map { question.key.written($0.key).note } } }
         if question.side != nil { return question.given + (isOpen ? question.answer : []) }
         return isOpen ? question.answer : trainer.done >= question.given.count ? Array(question.answer.prefix(trainer.done)) : question.given
     }
+
+    private var colors: [[Color]] { !isByEar ? [] : (trainer.question?.given ?? []).map { $0.map { _ in .primary } } + trainer.tried.map { $0.map { settings.color($0.isRight ? .right : .wrong) } } }
 
     /// The staves for the whole answer, so that they stay while it grows.
     private var room: StaffLayout.Room {
         // On one staff the room is that of the staff and of the ledger lines next to it.
         if let clef = trainer.question?.clef, let step = trainer.question?.answer[0][0].step { return .init(steps: min(clef.bottom - 4, step)...max(clef.bottom + 12, step), count: 1) }
-        let steps = trainer.question?.answer.joined().map(\.step) ?? [], count = trainer.question.map { max($0.hidesCount ? 9 : 1, $0.answer.count + ($0.side == nil ? 0 : 1)) } ?? 1
+        let steps = (trainer.question?.answer.joined().map(\.step) ?? []) + (isByEar ? shown.joined().map(\.step) : []), count = trainer.question.map { max($0.hidesCount ? 9 : 1, $0.answer.count + (isByEar ? $0.given.count : $0.side == nil ? 0 : 1)) } ?? 1
         return .init(steps: min(28, steps.min() ?? 28)...max(38, steps.max() ?? 38), count: count, chords: trainer.question?.answer.contains { $0.count > 1 } == true)
     }
 
@@ -219,7 +224,7 @@ struct AskedView: View {
         switch trainer.phase {
         // The tune's own chords stand above, unless the user found others.
         case .shown where question.tune != nil && (trainer.found.count != question.answer.count || trainer.found.map(\.name) == question.names): return question.tune!.title
-        case .shown: return question.says.isEmpty || question.names == [question.says] ? " " : question.says
+        case .shown: return isByEar && !isOpen || question.says.isEmpty || question.names == [question.says] ? " " : question.says
         case .answering where question.tune != nil: return check + "Play any chord that fits: \(trainer.done) of \(question.answer.count)"
         case .answering:
             let count = question.answer.count
@@ -371,6 +376,7 @@ struct QuizAsks: Rowed {
     var rows: some Part {
             Tempo(.tempo, usual: nil, own.tempo, 30...240) { "\($0)" }
             Seconds(.pause, usual: Settings.first[quiz: subject].spacing, own.spacing, least: 0)
+            Only(subject == .notes) { Toggle(.earMetronome, isOn: $settings.earMetronome) }
         
     }
 }
@@ -383,7 +389,7 @@ struct QuizAnswers: Rowed {
 
     var rows: some Part {
             Toggle(.playAnswer, isOn: own.repeats)
-            Toggle(.showAnswer, isOn: own.shows)
+            Toggle(subject == .theory ? .showAnswer : .tellAnswer, isOn: own.shows)
         
     }
 }

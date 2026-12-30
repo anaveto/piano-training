@@ -92,6 +92,11 @@ struct Beats {
     /// How long so many beats are that come before another one, in ticks.
     func span(_ count: Int, before number: Int = 0) -> Int { self[number].tick - self[number - count].tick }
 
+    /// What is set are beats at 60 a minute, so a time. As many beats are counted as fill it at this pace, in seconds a tick: no shorter time, and no beat more than that needs.
+    func counted(_ set: Int, at pace: Double, before number: Int = 0) -> Int {
+        set <= 0 ? 0 : (1...).first { Double(span($0, before: number)) * pace > Double(set) - 0.001 }!
+    }
+
     /// The beat that has begun at a tick.
     func number(at tick: Double) -> Int {
         guard let first = all.first, tick >= Double(first.tick) else { return (1...).lazy.map { -$0 }.first { Double(self[$0].tick) <= tick }! }

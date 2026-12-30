@@ -1,7 +1,7 @@
 // Checks Technique: the fingers against the usual tables, then exercises of every kind, each in one key after another:
 // engraved with the keys that belong there, and played exactly, right all over.
 //   swiftc -O -swift-version 5 -I ../Verovio/include -L ../Verovio/macosx -o check-technique check-technique.swift(as main.swift) player.swift
-//   no-passages.swift ../PianoTraining/{Technique,Leaps,TechniqueForms,TechniqueNotation,SheetNotation,SheetEdit,SheetRepair,Engraver,Passage,Swing,Expression,Bank,Music,Evenness,Push,Kept,Day,Shade,ChordTypes,ChordOrder,Rhythm,Metre,Harmony,Voicing,Quiz,Theory,TheoryOrder,KeyOrder,Harmonising,Solo,Sheet,SheetSigns,Signs,SheetPlayed,Lead,Finds}.swift; check-technique PART PARTS
+//   no-passages.swift ../PianoTraining/{Technique,Leaps,TechniqueForms,TechniqueNotation,SheetNotation,SheetEdit,SheetRepair,Engraver,Passage,Swing,Expression,Bank,Music,Evenness,Push,Kept,Day,Shade,ChordTypes,ChordOrder,Rhythm,Metre,Accompaniment,Harmony,Voicing,Quiz,Theory,TheoryOrder,KeyOrder,Harmonising,Solo,Sheet,SheetSigns,Signs,SheetPlayed,Lead,Finds}.swift; check-technique PART PARTS
 // beside a folder `data`, see Engraver.swift.
 import Foundation
 import os
@@ -185,7 +185,7 @@ let log = Logger(OSLog.disabled)
         }
         let asked = Expression.asked(piece.signs, ticks: piece.ticks)
         func play(_ part: Double) -> (Passage, Expression.Result) {
-            let passage = Passage(piece, Settings(), tempo: 100, extract: ("", "", 1), strict: Strict(), shade: shade)
+            let passage = Passage(piece, counted, tempo: 100, extract: ("", "", 1), strict: Strict(), shade: shade)
             passage.schedule(start: 1000, tick: passage.pace)
             let levels = piece.notes.filter { $0.key > 0 }.compactMap { asked($0.staff, $0.start) }, middle = (levels.min()! + levels.max()!) / 2
             for press in score(passage) {
@@ -284,6 +284,9 @@ let log = Logger(OSLog.disabled)
     say(bad.isEmpty, "the pedal over chord changes, \(count) exercises in all keys, right only when it changes with the chord: \(bad.count) wrong")
 }
 
+/// With a loudness that counts, as it can be chosen.
+@MainActor private var counted: Settings { var settings = Settings(); settings.options.dynamics = .counted; return settings }
+
 /// The piece exactly in time, the pedal by its signs so many seconds after each; `first`: it is down from the first chord on.
 @MainActor private func played(_ piece: Piece, first: Bool, _ lag: (Int) -> Double?) -> Passage {
     var settings = Settings()
@@ -321,7 +324,7 @@ let log = Logger(OSLog.disabled)
         count += 1
         func play(_ more: (_ isTop: Bool, _ isBottom: Bool) -> Int) -> Passage {
             var strict = Strict(); strict.hands = Strict.lead
-            let passage = Passage(piece, Settings(), tempo: 60, extract: ("", "", 1), strict: strict, shade: shade)
+            let passage = Passage(piece, counted, tempo: 60, extract: ("", "", 1), strict: strict, shade: shade)
             passage.schedule(start: 1000, tick: passage.pace)
             let all = Dictionary(grouping: piece.notes.filter { $0.key > 0 }, by: { "\($0.staff) \($0.start)" }).mapValues { $0.map(\.key) }
             for press in score(passage) {
