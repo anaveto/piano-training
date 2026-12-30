@@ -6370,10 +6370,16 @@ final class UITests: XCTestCase {
             nextSubdivision.tap()
             XCTAssertTrue(any("Low Wood Block").waitForExistence(timeout: 3), "the next keyboard subdivision sound is shown")
             sleep(3)
+            let nextBeatAgain = app.buttons["Next keyboard beat sound"].firstMatch
+            seek(nextBeatAgain)
+            nextBeatAgain.tap()
+            XCTAssertTrue(any("Open Cuica").waitForExistence(timeout: 3), "the next keyboard beat sound is shown")
+            sleep(3)
             let previousBeat = app.buttons["Previous keyboard beat sound"].firstMatch
             seek(previousBeat)
             previousBeat.tap()
-            XCTAssertTrue(any("Low Wood Block").waitForExistence(timeout: 3), "the previous keyboard beat sound is shown")
+            XCTAssertTrue(any("Mute Cuica").waitForExistence(timeout: 3), "the previous keyboard beat sound is shown")
+            sleep(3)
             let stop = app.buttons["Stop listening"].firstMatch
             seek(stop)
             XCTAssertTrue(stop.exists, "stepping keeps the listen metronome playing")
@@ -6401,7 +6407,7 @@ final class UITests: XCTestCase {
         let popoverNext = app.buttons["Next keyboard beat sound"].firstMatch
         seek(popoverNext)
         popoverNext.tap()
-        XCTAssertTrue(any("Mute Cuica").waitForExistence(timeout: 3), "the next keyboard beat sound in the popover")
+        XCTAssertTrue(any("Open Cuica").waitForExistence(timeout: 3), "the next keyboard beat sound in the popover")
         sleep(6)
         change(11, 1, to: "60%")
         sleep(6)
@@ -6427,7 +6433,7 @@ final class UITests: XCTestCase {
             stands(at: "60%")
             XCTAssertTrue(any("Piano Marvel").waitForExistence(timeout: 5))
             XCTAssertTrue(any("Beep").waitForExistence(timeout: 5))
-            XCTAssertTrue(any("Mute Cuica").waitForExistence(timeout: 5), "the keyboard beat chosen while ticking stays")
+            XCTAssertTrue(any("Open Cuica").waitForExistence(timeout: 5), "the keyboard beat chosen while ticking stays")
             XCTAssertTrue(any("Low Wood Block").waitForExistence(timeout: 5), "the keyboard subdivision chosen earlier stays")
             let saved = app.switches["Metronome from the piano"].firstMatch
             scroll(to: saved)
