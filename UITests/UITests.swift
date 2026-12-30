@@ -12,23 +12,6 @@ final class UITests: XCTestCase {
         if !name.contains("testSkills") { app.launchArguments = ["-checkUp", "NO"] }
         app.launch()
         XCTAssertTrue(training.waitForExistence(timeout: 20))
-        if app.frame.width < 800 { makeWhole() }
-    }
-
-    /// The window over the whole screen, both ways the iPad is held: the system keeps its size even for a new installation, and a run that was broken off (testSplitScreen) leaves a small one,
-    /// in which taps meet other places.
-    func makeWhole() {
-        let board = XCUIApplication(bundleIdentifier: "com.apple.springboard")
-        let controls = board.descendants(matching: .any).matching(NSPredicate(format: "identifier BEGINSWITH 'window-controls:' AND label CONTAINS 'Piano Training'")).firstMatch
-        for way in [UIDeviceOrientation.landscapeLeft, .portrait] {
-            XCUIDevice.shared.orientation = way
-            sleep(2)
-            guard app.frame.width < (way == .portrait ? 800 : 1100), controls.exists else { continue }
-            controls.tap()
-            board.buttons["Zoom-button"].tap()
-            sleep(2)
-            print("WHOLE \(way == .portrait ? "upright" : "on its side"): \(app.frame)")
-        }
     }
 
     /// Every page that opens from the first one, with its settings, upright and on its side: no button covers another one or hangs over the edge. The pictures
@@ -1037,7 +1020,6 @@ final class UITests: XCTestCase {
 
     /// A window as narrow as the system makes it: the passage that a question is about can be read.
     func testTheoryInSmallWindow() throws {
-        defer { makeWhole() }
         for (kind, item, title) in [("home", "home:minor", "Which key is this in\\? Play its tonic"), ("foreign", "foreign:suspension", "The coloured note is not in its chord. What does it do\\?")] {
             app.terminate()
             let settings = "{\"autoTheory\":false,\"theory\":{\"isTheory\":true,\"kinds\":[\"\(kind)\"],\"chosen\":[\"\(item)\"],\"spacing\":4}}"
@@ -1163,7 +1145,7 @@ final class UITests: XCTestCase {
         see("Your own line now: keep going", 30)
         sleep(1)
         shot("own")
-        said(".*: [0-9]+ ?% right · the line: [0-9]+ of [0-9]+ notes · .*notes fit")
+        said(".*: [0-9]+ ?% right · the line: [0-9]+ of [0-9]+ notes · .*notes fit · in free tempo, then once more with the metronome")
         shot("tones said")
         // Each fourth note was wrong: the same line comes again, first in free tempo until the user is done, then with the metronome.
         see("Copy the line, as slowly as you like", 30)

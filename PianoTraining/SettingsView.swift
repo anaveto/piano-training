@@ -858,17 +858,20 @@ struct SkipButton: View {
 
 /// Ends a round in free tempo, as the pedal does, if one is free for it.
 struct DoneButton: View {
+    let title: String
     let pedal: Int?
     let action: () -> Void
+
+    init(_ title: String = "Done", pedal: Int?, action: @escaping () -> Void) { (self.title, self.pedal, self.action) = (title, pedal, action) }
 
     var body: some View {
         Button(action: action) {
             VStack(spacing: 0) {
-                Text("Done").font(.title3.bold())
+                Text(title).font(.title3.bold())
                 if let pedal { Text("or the \(pedalNames[pedal] ?? "middle") pedal").font(.footnote) }
             }
             .fixedSize().frame(minWidth: 130, minHeight: 44)
         }
-        .buttonStyle(.main).accessibilityLabel("Done")
+        .buttonStyle(.main).accessibilityLabel(title)
     }
 }

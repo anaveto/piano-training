@@ -438,6 +438,118 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
     reader.stop()
 }
 
+/// A piece as it is printed: a repeated section comes twice, marked where it goes back; a movement is counted off only when the player begins it; the lines are filled.
+@MainActor func movements() {
+    let quarters = "C4:4 D4:4 E4:4 F4:4", eighths = "C4:8 D4:8 E4:8 F4:8 E4:8 D4:8"
+    func made(_ isTwo: Bool, second: Int? = nil) -> Work {
+        var own = sheet([(0, Array(repeating: quarters, count: 4).joined(separator: " | "))])
+        (own.bars[1].opens, own.bars[2].closes, own.bars[3].edge) = (true, 2, "light-heavy")
+        if isTwo {
+            var next = sheet([(0, Array(repeating: eighths, count: 6).joined(separator: " | "))], time: (6, 8)).bars
+            next[0].signs = [Sheet.Sign(name: "movement", staff: 0, tick: 0, text: "ROMANZE.")] + (second.map { [Sheet.Sign(name: "metronome", number: $0, staff: 0, tick: 0, text: "quarter")] } ?? [])
+            next[1].closes = 2
+            own.bars += next
+        }
+        return piece(own)
+    }
+    func begin(_ work: Work, _ settings: Settings = Settings(), bars: Range<Int>? = nil, isFree: Bool = false, repeats: Bool = false, pushes: Bool = false, asPrinted: Bool = true) -> (reader: SightReader, player: Player, hand: Hand) {
+        Clock.now = 2000; Speeds.shared = Speeds(isKept: false)
+        let (reader, player, _, hand) = session(.passages, settings)
+        reader.start(settings, waiting: false, part: .init(id: work.id, bars: bars ?? 0..<work.sheet.bars.count, tempo: 60, isFree: isFree, repeats: repeats, pushes: pushes, asPrinted: asPrinted))
+        return (reader, player, hand)
+    }
+    func ends(_ own: (reader: SightReader, player: Player, hand: Hand)) { own.hand.go(Clock.now + 200) { own.reader.phase != .playing } }
+    var settings = Settings(); settings.options.dynamics = .no
+
+    var own = begin(made(false), settings), first = own.reader.passages[0]
+    ends(own)
+    expect("a repeated section comes twice, right each time: \(first.piece.ticks / 1920) bars, \(percent(first)) %, \(first.ways.map { "\($0.name) at \($0.start / 1920), marked to \($0.end / 1920)" })", first.piece.ticks == 6 * 1920 && percent(first) == 100 && first.ways == [.init(start: 3 * 1920, end: 5 * 1920, name: "Repeat from bar 2", isBack: true)] && own.reader.phase == .stopped && own.reader.passages.count == 1)
+    own = begin(made(false), settings, asPrinted: false)
+    expect("without the repeats: \(own.reader.passages[0].piece.ticks / 1920) bars, no mark", own.reader.passages[0].piece.ticks == 4 * 1920 && own.reader.passages[0].ways.isEmpty)
+    own.reader.stop()
+
+    // Two movements, the second one at another tempo.
+    let work = made(true, second: 40)
+    own = begin(work, settings); first = own.reader.passages[0]
+    expect("only the first movement stands there: \(own.reader.passages.count), \(first.caption ?? "")", own.reader.passages.count == 1 && first.piece.ticks == 6 * 1920 && first.caption?.hasPrefix("t") == true)
+    ends(own)
+    let over = Clock.now, heard = own.player.clicks.count, next = own.reader.passages.last!
+    expect("it is over and the next one waits: \(own.reader.phase), \(String(format: "%.1f", over - first.end)) s after its end, \(next.caption ?? "")", own.reader.phase == .ready && own.reader.isBetween && own.reader.passages.count == 2 && own.reader.playing == 1 && next.caption?.contains("Romanze") == true && own.reader.rows[own.reader.current].passage === next && own.reader.ending(of: own.reader.rows.last { $0.passage === first }!) == nil)
+    own.hand.go(Clock.now + 30)
+    expect("half a minute later nothing has begun", own.reader.phase == .ready && !next.isScheduled && own.player.clicks.count == heard)
+    own.reader.resume()
+    let from = Clock.now
+    own.hand.go(Clock.now + 60) { next.isScheduled && Clock.now > next.start + 0.01 }
+    let counted = own.player.clicks.filter { $0.at > from && $0.at < next.start - 0.001 }.count
+    expect("the pedal: \(counted) beats counted off, \(settings.countdown) are set, at \(next.tempo), as 60 is to 80 so to its own 40", counted == settings.countdown && !own.reader.isBetween && next.tempo == 30 && next.bends.isEmpty)
+    own.hand.go(next.start + 3); own.reader.pause(); own.reader.resume(); own.hand.again(); ends(own)
+    expect("the second movement with its repeat, after a pause within it: \(percent(next)) %, \(next.ways.map(\.name)), then it is over: \(own.reader.phase)", percent(next) > 95 && next.ways.map(\.name) == ["Repeat from bar 5"] && own.reader.phase == .stopped && !own.reader.isBetween)
+    expect("the bars of both are kept with the piece: \(Pieces.shared[work.id]!.plays.keys.sorted().map { $0 + 1 })", Pieces.shared[work.id]!.plays.count == 10)
+
+    // The pedal while the last note still sounds, and before it was struck.
+    own = begin(work, settings); first = own.reader.passages[0]
+    own.hand.go(first.end - 1.5); let early = own.reader.asksDone
+    own.hand.go(first.end - 0.4)
+    expect("with the last note down the pedal means the next movement, before it a pause", !early && own.reader.asksDone && own.reader.asksNext)
+    own.reader.done()
+    expect("it is counted off at once: \(own.reader.phase), \(percent(first)) % of the first", own.reader.phase == .playing && own.reader.playing == 1 && !own.reader.isBetween && percent(first) > 95)
+    own.reader.stop()
+    own = begin(work, settings); first = own.reader.passages[0]
+    own.hand.go(first.end + 0.3); own.reader.pause()
+    expect("paused right after its end: the next one waits", own.reader.phase == .ready && own.reader.playing == 1 && own.reader.isBetween)
+    own.reader.stop()
+
+    // One left, one chosen, some bars of both.
+    own = begin(work, settings); own.hand.go(own.reader.passages[0].start + 3); own.reader.skip()
+    expect("left in the middle: the next one waits", own.reader.phase == .ready && own.reader.isBetween && own.reader.passages.last!.caption?.contains("Romanze") == true)
+    own.reader.resume(); ends(own)
+    expect("and is played: \(percent(own.reader.passages.last!)) %", percent(own.reader.passages.last!) == 100 && own.reader.phase == .stopped)
+    own = begin(work, settings, bars: 4..<10); ends(own)
+    expect("the second one alone: one passage of \(own.reader.passages[0].piece.ticks / 1440) bars", own.reader.passages.count == 1 && own.reader.passages[0].piece.ticks == 8 * 1440 && own.reader.phase == .stopped)
+    own = begin(work, settings, bars: 2..<6); ends(own)
+    expect("bars 3 to 6: two bars, a wait, then two bars twice", own.reader.phase == .ready && own.reader.passages.map(\.piece.ticks) == [2 * 1920, 4 * 1440])
+    own.reader.stop()
+
+    // Free tempo: the word that it is over begins the next one, without a count-off.
+    own = begin(work, settings, isFree: true)
+    own.hand.go(Clock.now + 100) { own.reader.playing == 1 }
+    expect("in free tempo the next one begins when the player is done with the first", own.reader.phase == .playing && !own.reader.isBetween && own.reader.count == nil)
+    ends(own)
+    let freely = Pieces.shared.freely
+    expect("and the tempo of the bars of both is kept: \(freely?.tempos.count ?? 0) bars", own.reader.phase == .stopped && own.reader.passages.count == 2 && freely?.first == 0 && freely?.tempos.count == 10 && freely?.tempos[7] != nil)
+
+    // Again and again, and faster each time.
+    own = begin(work, settings, repeats: true); ends(own); own.reader.resume(); ends(own)
+    expect("again and again: after the last movement the first one waits", own.reader.phase == .ready && own.reader.passages.count == 3 && own.reader.passages[2].piece.ticks == 6 * 1920)
+    own.reader.stop()
+    own = begin(work, settings, pushes: true)
+    own.hand.go(Clock.now + 4000) { own.reader.isBetween || own.reader.phase == .stopped }
+    let rounds = own.reader.passages.count - 1
+    expect("faster when it is perfect: \(rounds) rounds of the first movement, then the second one waits at \(own.reader.passages.last!.tempo)", own.reader.isBetween && rounds > 2 && own.reader.passages.dropLast().allSatisfy { $0.piece.ticks == 6 * 1920 } && own.reader.passages.last!.piece.ticks == 8 * 1440 && own.reader.passages.last!.tempo == 30)
+    own.reader.stop()
+
+    // Other settings in the second movement: it comes again, not the first one.
+    own = begin(work, settings); ends(own); own.reader.resume(); own.hand.go(Clock.now + 9)
+    var other = settings; other.strict.share += 5; other.timing += 25; other.options.dynamics = settings.options.dynamics
+    own.reader.adopt(other)
+    expect("other settings in the second movement: it stays \(own.reader.passages[own.reader.playing].caption ?? "")", own.reader.passages[own.reader.playing].caption?.contains("Romanze") == true && own.reader.passages[own.reader.playing].ways.count == 1)
+    own.reader.stop()
+
+    // The width: only the last line of a movement may stay short, whatever its metre.
+    func shares(_ sheet: Sheet) -> [Int] { try! sheet.engraved(theEngraver, tolerant: true, flows: true).piece.lines.map { Int((100 * ($0.edges.last ?? 0) / Double(Engraver.width * Engraver.space)).rounded()) } }
+    var long = sheet([(0, Array(repeating: quarters, count: 10).joined(separator: " | "))]), then = sheet([(0, Array(repeating: eighths, count: 11).joined(separator: " | "))], time: (6, 8)).bars
+    then[0].signs = [Sheet.Sign(name: "movement", staff: 0, tick: 0, text: "Romanze")]; long.bars += then
+    expect("ten bars of 4/4 and eleven of 6/8: \(shares(long)) % of the width", shares(long).count == 6 && [0, 1, 3, 4].allSatisfy { shares(long)[$0] > 97 } && (45...80).contains(shares(long)[2]) && (60...90).contains(shares(long)[5]))
+    var half = long; for bar in [3, 4, 13] { half.bars[bar].voices[0].events.removeLast(bar < 10 ? 2 : 3); half.bars[bar].voices[1].events = [Sheet.Event(length: bar < 10 ? .init(type: 2) : .init(type: 4, dots: 1))]; half.bars[bar].ticks = bar < 10 ? 960 : 720 }
+    expect("the same with half bars before the repeats: \(shares(half)) %", [0, 1, 3, 4].allSatisfy { shares(half)[$0] > 97 })
+    var keys = sheet([(0, Array(repeating: quarters, count: 9).joined(separator: " | "))]); keys.bars[5].sharps = 2
+    let lines = try! keys.engraved(theEngraver, tolerant: true, flows: true).lines
+    expect("five bars before a new key as three and two, both filled: \(lines) \(shares(keys)) %", lines == [0..<3, 3..<5, 5..<9] && shares(keys).allSatisfy { $0 > 97 })
+    var metres = sheet([(0, Array(repeating: quarters, count: 8).joined(separator: " | "))]); metres.bars[2].time = Sheet.Time(beats: 2, unit: 2)
+    expect("a change of metre in the middle: \(shares(metres)) %", shares(metres) == shares(metres).map { max($0, 98) })
+    expect("a movement of one line, of one bar: \(shares(long.excerpt(0..<3))) and \(shares(long.excerpt(0..<1))) %", shares(long.excerpt(0..<3))[0] > 97 && shares(long.excerpt(0..<1))[0] < 97)
+}
+
 /// Without a gap a wrong first note counts once, however early it comes.
 @MainActor func borders() {
     for early in [0, 0.04, 0.15] {
@@ -1990,7 +2102,7 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
 
 MainActor.assumeIsolated {
     settle()
-    let all: [(name: String, run: () -> Void)] = [("slips", slips), ("told", told), ("strays", strays), ("ornaments", ornaments), ("elsewhere", elsewhere), ("pedalled", pedalled), ("cursors", cursors), ("saved", saved), ("thirds", thirds), ("pickups", pickups), ("lastNote", lastNote), ("borders", borders), ("swings", swings), ("countOffs", countOffs), ("waits", waits), ("compound", compound), ("ticksBetween", ticksBetween), ("legato", legato), ("evenness", evenness),
+    let all: [(name: String, run: () -> Void)] = [("slips", slips), ("told", told), ("strays", strays), ("ornaments", ornaments), ("elsewhere", elsewhere), ("pedalled", pedalled), ("cursors", cursors), ("saved", saved), ("thirds", thirds), ("pickups", pickups), ("lastNote", lastNote), ("movements", movements), ("borders", borders), ("swings", swings), ("countOffs", countOffs), ("waits", waits), ("compound", compound), ("ticksBetween", ticksBetween), ("legato", legato), ("evenness", evenness),
                                                   ("library", library), ("pauses", pauses), ("upcoming", upcoming), ("firstTimes", firstTimes), ("ladder", ladder), ("whatever", whatever), ("perfect", perfect), ("skips", skips), ("clocks", clocks), ("questions", questions), ("solos", solos), ("turns", turns), ("logged", logged)]
     // One of them alone, and of the pauses one training: "pauses rhythm".
     for own in all where CommandLine.arguments.count < 2 || own.name == CommandLine.arguments[1] { own.run() }

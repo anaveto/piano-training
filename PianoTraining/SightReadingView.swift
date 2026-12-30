@@ -309,6 +309,7 @@ struct MusicPage: View {
             counting(countOff(over: row, in: rows))
             if row.line.start == 0, !row.passage.goesOn || reader.phase != .playing { heading(row.passage) }
             SwingMarks(row.passage.piece, row.line, width: reader.width)
+            WayMarks(row, width: reader.width)
             if case let own = row.passage.symbols, !own.isEmpty { SymbolsView(row: row, symbols: own, width: reader.width) }
             let ending = reader.ending(of: row)
             LineView(row: row, reader: reader, settings: settings, isEnd: ending != .goesOn)
@@ -338,7 +339,7 @@ struct MusicPage: View {
     private func high(_ row: SightReader.Row, _ width: Double) -> Double {
         let words = row.line.start > 0 || row.passage.goesOn ? 0 : (row.passage.caption == nil ? 0 : 56) + (row.passage.target == nil ? 0 : 32) + (row.passage.isPractice ? 32 : 0), symbols = row.passage.tapping?.symbols ?? []
         return Double(row.line.height) * width / (Drawing.margin + reader.width) + Double(20 + words + (symbols.isEmpty ? 0 : symbols.contains { !$0.more.isEmpty } ? 66 : 46))
-            + (SwingMarks(row.passage.piece, row.line, width: reader.width) == nil ? 0 : SwingMarks.height + 4)
+            + (SwingMarks(row.passage.piece, row.line, width: reader.width) == nil ? 0 : SwingMarks.height + 4) + (WayMarks(row, width: reader.width) == nil ? 0 : WayMarks.height + 4)
             + Double([countOff(over: row, in: reader.rows), countOff(under: row)].count { $0 != nil }) * (CountOff.height + 4)
     }
 
@@ -457,7 +458,7 @@ private struct Foot: View {
             .monospacedDigit().frame(maxWidth: .infinity, alignment: .leading)
             if reader.phase != .stopped { SkipButton(course: reader.course, isCheckUp: reader.isCheckUp, action: reader.skip) }
             // The right pedal belongs to the music here.
-            if reader.asksDone { DoneButton(pedal: settings.pedal == 64 ? nil : settings.pedal, action: reader.done) }
+            if reader.asksDone { DoneButton(reader.asksNext ? "Next movement" : "Done", pedal: settings.pedal == 64 ? nil : settings.pedal, action: reader.done) }
         }
         .padding(.horizontal, 20).frame(height: 72)
     }
@@ -651,6 +652,7 @@ struct LineView: View {
             let scale = size.width / (Drawing.margin + reader.width)
             context.scaleBy(x: scale, y: scale)
             context.translateBy(x: Drawing.margin, y: 0)
+            WayMarks.grounds(row).forEach { context.fill(Path(roundedRect: $0, cornerRadius: Drawing.space / 2), with: .color(.way.opacity(0.6))) }
             row.drawing.ground.forEach { context.fill($0, with: .foreground) }
             if isEnd { row.closing.forEach { context.fill($0, with: .foreground) } }
             for (note, paths) in row.drawing.around where passage.isSeen(note) { paths.forEach { context.fill($0, with: .foreground) } }
