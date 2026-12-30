@@ -155,7 +155,8 @@ import Testing
         try await hand.fingerDown(at: points[0])
         try await hand.wait(rests)
         for point in points.dropFirst() { try await hand.fingerMove(to: point, duration: 0.4) }
-        try await hand.wait(stays)
+        // Here the app goes on by itself, which the wait of the hand does not let it.
+        if stays > 0 { try await Task.sleep(for: .seconds(stays)) }
         try await hand.fingerUp()
         try await drawn.settle()
     }

@@ -39,8 +39,9 @@ import Testing
         try await app.tap("Moonlight Sonata, Op. 27 No. 2", [], begins: true)
         try await app.see("Level to play", begins: true)
         #expect(has(app, "Adagio sostenuto") && has(app, "score in the app"), "its movements")
-        // What is chosen is the button of the menu.
-        try await app.tap("Want to play", [])
+        // What is chosen opens the menu.
+        let status = try #require(app.one("Want to play")?.frame)
+        try await app.touch(CGPoint(x: status.midX, y: status.midY))
         try await app.tap("Can play")
         try await app.wait(5, "it can be played") { Repertoire.shared["sonata"]?.state == .can }
         try await app.turn("Keep it ready")
