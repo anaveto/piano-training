@@ -274,8 +274,8 @@ final class UITests: XCTestCase {
 
     /// green, yellow, red, wrong keys
     func colours(_ number: Int) -> [Int] {
-        let value = line(number).value as? String ?? ""
-        print("COLOURS \(number) \(line(number).label): \(value)")
+        let line = line(number), value = line.exists ? line.value as? String ?? "" : ""
+        print("COLOURS \(number): \(value)")
         // What the signs say has numbers of its own.
         return Array(value.components(separatedBy: CharacterSet.decimalDigits.inverted).compactMap(Int.init).prefix(4))
     }

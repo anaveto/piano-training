@@ -97,18 +97,30 @@ import SwiftUI
         try await settle()
         for screen in 1...40 {
             try look(screen)
-            guard let list, list.contentOffset.y < Self.end(list) - 1 else { return }
-            list.setContentOffset(CGPoint(x: list.contentOffset.x, y: min(Self.end(list), list.contentOffset.y + 0.8 * list.bounds.inset(by: list.adjustedContentInset).height)), animated: false)
+            guard goOn() else { return }
             try await settle()
         }
     }
 
+    /// The next screen of it; false at its end.
+    func goOn() -> Bool {
+        guard let list, list.contentOffset.y < Self.end(list) - 1 else { return false }
+        list.setContentOffset(CGPoint(x: list.contentOffset.x, y: min(Self.end(list), list.contentOffset.y + 0.8 * list.bounds.inset(by: list.adjustedContentInset).height)), animated: false)
+        return true
+    }
+
     private static func end(_ list: UIScrollView) -> CGFloat { list.contentSize.height + list.adjustedContentInset.bottom - list.bounds.height }
+
+    /// All views of a kind on the page on top.
+    func views<Kind: UIView>(_: Kind.Type) -> [Kind] {
+        func all(_ view: UIView) -> [Kind] { view.isHidden ? [] : ((view as? Kind).map { [$0] } ?? []) + view.subviews.flatMap(all) }
+        return all(top)
+    }
+    var bar: UINavigationBar? { views(UINavigationBar.self).last }
 
     /// The largest one that has more than it shows.
     private var list: UIScrollView? {
-        func all(_ view: UIView) -> [UIScrollView] { view.isHidden ? [] : ((view as? UIScrollView).map { [$0] } ?? []) + view.subviews.flatMap(all) }
-        return all(top).filter { Self.end($0) > 1 - $0.adjustedContentInset.top }.max { $0.bounds.width * $0.bounds.height < $1.bounds.width * $1.bounds.height }
+        views(UIScrollView.self).filter { Self.end($0) > 1 - $0.adjustedContentInset.top }.max { $0.bounds.width * $0.bounds.height < $1.bounds.width * $1.bounds.height }
     }
 
     /// Which of them hang over the edge or cover another one. What scrolls under a bar is no fault.

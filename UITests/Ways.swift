@@ -30,7 +30,7 @@ extension UITests {
 
     /// The pedal starts, a line is played with one wrong key and judged, the pedal pauses, and after it the same line goes on.
     func testWaySightReading() {
-        start(#"{"autoKeys":false,"tempo":120,"reading":{"chosen":["Exercises/BachScholar/Sight-Reading & Harmony"]}}"#, [])
+        start(#"{"autoKeys":false,"once":true,"tempo":120,"reading":{"chosen":["Exercises/BachScholar/Sight-Reading & Harmony"]}}"#, [])
         app.buttons["Sight reading"].tap()
         XCTAssertTrue(app.buttons["Start"].waitForExistence(timeout: 10))
         step("pedal")
@@ -188,8 +188,9 @@ extension UITests {
         photos.buttons["Share"].firstMatch.tap()
         let own = photos.cells.matching(NSPredicate(format: "label CONTAINS 'Piano Training'")).firstMatch
         XCTAssertTrue(own.waitForExistence(timeout: 10))
-        own.tap()
-        XCTAssertTrue(app.wait(for: .runningForeground, timeout: 20), "the app comes by itself")
+        // A tap while the sheet is still coming is lost.
+        for _ in 0..<4 where app.state != .runningForeground { if own.exists { own.tap() }; _ = app.wait(for: .runningForeground, timeout: 5) }
+        XCTAssertEqual(app.state, .runningForeground, "the app comes by itself")
         XCTAssertTrue(app.buttons["The whole piece"].waitForExistence(timeout: 20))
         shot("the picture came")
     }
@@ -251,6 +252,7 @@ extension UITests {
         start()
         app.terminate()
         outside("all history")
+        app.launchArguments += ["-targets", "<dict><key>technique</key><integer>10</integer></dict>"]
         app.launch()
         see("Connected")
         open("Past 7 days")
