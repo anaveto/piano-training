@@ -177,7 +177,6 @@ extension UITests {
 
     /// A picture that the photo app shares opens this one with the choice of what to read.
     func testWayShare() {
-        let began = Date.now
         app.launch()
         app.terminate()
         step("picture")
@@ -190,16 +189,19 @@ extension UITests {
             for button in [system.buttons["Don’t Allow"], photos.buttons["Continue"], photos.buttons["Not Now"]] where button.exists { button.tap() }
             if all.count > 0 { all.element(boundBy: all.count - 1).coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.2)).tap() }
         }
-        photos.buttons["Share"].firstMatch.tap()
         let own = photos.cells.matching(NSPredicate(format: "label CONTAINS 'Piano Training'")).firstMatch
-        XCTAssertTrue(own.waitForExistence(timeout: 10))
-        // A tap while the sheet is still coming is lost, and the app needs seconds to come: a second tap would begin anew.
-        var place = CGRect.null
-        for _ in 0..<20 { if own.frame == place { break }; place = own.frame; usleep(500_000) }
-        // A simulator that has just started takes the way into the app and never answers: lost at 19, 21 and 27 s, there in seven of seven from 34 s on.
-        Thread.sleep(until: began + 40)
-        own.tap()
-        XCTAssertTrue(app.wait(for: .runningForeground, timeout: 30), "the app comes by itself")
+        // A simulator that has just started takes the first way into the app and never answers, the longer the more the Mac has to do: then it is shared once more.
+        for turn in 1...4 {
+            if !own.exists { photos.buttons["Share"].firstMatch.tap() }
+            XCTAssertTrue(own.waitForExistence(timeout: 10))
+            // A tap while the sheet is still coming is lost.
+            var place = CGRect.null
+            for _ in 0..<20 { if own.frame == place { break }; place = own.frame; usleep(500_000) }
+            own.tap()
+            print("SHARED \(turn)")
+            if app.wait(for: .runningForeground, timeout: 15) { break }
+        }
+        XCTAssertEqual(app.state, .runningForeground, "the app comes by itself")
         XCTAssertTrue(app.buttons["The whole piece"].waitForExistence(timeout: 20))
         shot("the picture came")
     }
