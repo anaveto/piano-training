@@ -14,6 +14,8 @@ import Testing
         Speeds.shared = Speeds(isKept: false)
         Wishes.shared.wish = .init()
         Draft.forget()
+        for key in ["printPaper", "printSize", "printCleans"] { UserDefaults.standard.removeObject(forKey: key) }
+        Web.begin()
     }
     static var folder: URL { URL.temporaryDirectory.appending(path: UUID().uuidString) }
 

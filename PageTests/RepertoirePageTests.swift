@@ -1,0 +1,187 @@
+import Hammer
+import SwiftUI
+import Testing
+@testable import PianoTraining
+
+/// The page of the repertoire and the page of a piece of it, with a small list made here; its levels are made up.
+@MainActor @Suite(.serialized, .enabled(if: PieceList.isThere)) struct RepertoirePageTests {
+    /// Five composers with pieces for each area, a sonata with its movements, one that only scans hold, and a title without a level.
+    private func list(typed: String? = nil) -> PieceList {
+        let many = (0..<5).flatMap { c in (1...4).map { level in
+            ["id": "\(c)-\(level)", "c": c, "t": "Piece \(level) of \(c)", "era": c, "play": Double(level), "read": Double(level), "bars": 24, "trains": [["dynamics", "leaps", "runs", "chords", "octaves"][(c + level) % 5]: 90]] as [String: Any]
+        } }
+        var works = many + [["id": "sonata", "c": 5, "t": "Moonlight Sonata", "n": "Op. 27 No. 2", "era": 1, "play": 8, "read": 7], ["id": "sonata-m1", "c": 5, "t": "Adagio sostenuto", "of": "Moonlight Sonata", "play": 5, "scores": [["typed", "x"]]],
+                            ["id": "scan", "c": 5, "t": "Rondo in C major", "n": "Op. 51 No. 1", "era": 1, "play": 6, "scores": [["imslp", "Rondo in C major, Op.51 No.1 (Beethoven, Ludwig van)"]]]]
+        if let typed { works.append(["id": typed, "c": 5, "t": "Bagatelle", "play": 4, "read": 4, "scores": [["typed", typed], ["imslp", "Bagatelle (Beethoven, Ludwig van)"]]]) }
+        return PieceList(Made.packed(["composers": (0..<5).map { ["name": "Composer \($0)"] } + [["name": "Beethoven", "given": "Ludwig van"], ["name": "Hahn", "given": "Reynaldo", "m": "Hahn, Reynaldo"]], "works": works, "titles": [[6, "Rêverie pour piano", 4, true]]]))
+    }
+    private func open(_ list: PieceList, _ place: SourceLocation = #_sourceLocation) async throws -> Visit {
+        Made.begin(list)
+        let app = try await Visit()
+        try await app.tap("Repertoire", .button, place)
+        try await app.see("Next pieces", within: 10, place)
+        return app
+    }
+    private func has(_ app: Visit, _ part: String) -> Bool { app.all.contains { $0.label!.contains(part) } }
+    /// Out of a menu that stays open.
+    private func leaveMenu(_ app: Visit) async throws { try await app.touch(CGPoint(x: 20, y: 1150)) }
+
+    /// Found with slips, added with one tap, followed on its page: can play, kept ready, played today; the list has it after a new start.
+    @Test func addedAndKeptReady() async throws {
+        let app = try await open(list())
+        try await app.search("moonlihgt")
+        try await app.see("Moonlight Sonata, Op. 27 No. 2")
+        try await app.tap("Add")
+        try await app.see("Want to play")
+        try await app.tap("Moonlight Sonata, Op. 27 No. 2", [])
+        try await app.see("Level to play", begins: true)
+        #expect(has(app, "Adagio sostenuto") && has(app, "score in the app"), "its movements")
+        try await app.tap("Status", begins: true)
+        try await app.tap("Can play")
+        try await app.wait(5, "it can be played") { Repertoire.shared["sonata"]?.state == .can }
+        try await app.turn("Keep it ready")
+        try await app.scroll(to: "Played today")
+        try await app.tap("Played today")
+        try await app.see("Comes back", begins: true)
+        #expect(Repertoire.shared["sonata"]?.pause == 7 && Repertoire.shared["sonata"]?.played.count == 1)
+        try await app.close()
+        let again = try await Visit()
+        try await again.tap("Repertoire")
+        try await again.see("Next pieces", within: 10)
+        try await again.scroll(to: "Moonlight Sonata, Op. 27 No. 2")
+        #expect(again.one("Can play") != nil)
+        try await again.close()
+    }
+
+    /// One step harder, and two periods in one menu: other pieces come.
+    @Test func harderAndOfTwoPeriods() async throws {
+        let app = try await open(list())
+        func picks() -> [String] { app.all.compactMap { one in one.label!.firstMatch(of: #/Piece \d of \d/#).map { String($0.output) } } }
+        try await app.wait(5, "what comes next") { has(app, "hardly practised yet") }
+        let usual = picks()
+        try await app.step("Easier or harder", up: true)
+        try await app.wait(5, "1 step harder") { has(app, "1 step harder") }
+        try await app.wait(5, "harder pieces") { picks() != usual }
+        try await app.scroll(to: "Period", begins: true)
+        try await app.tap("Period", begins: true)
+        try await app.tap("Baroque")
+        try await app.tap("Romantic")
+        try await leaveMenu(app)
+        try await app.wait(5, "both are chosen") { has(app, "Baroque, Romantic") }
+        #expect(Wishes.shared.wish.eras == [0, 2])
+        app.drawn.views(UIScrollView.self).first?.setContentOffset(.zero, animated: false)
+        try await app.wait(5, "only of these two") { let now = picks(); return !now.isEmpty && now.allSatisfy { ["0", "2"].contains($0.suffix(1)) } }
+        try await app.close()
+    }
+
+    /// A piece that no list knows is added by hand; the page says so and leads to it, with every way to a score; a remark stands above the keyboard while it is written.
+    @Test func byHand() async throws {
+        let app = try await open(list())
+        try await app.search("Zwiefacher vom Quittenhof")
+        try await app.tap("Add “Zwiefacher vom Quittenhof” by hand")
+        try await app.wait(5, "what the tap did") { has(app, "is in your repertoire: Want to play") }
+        try await app.tap("Open")
+        try await app.see("Status", begins: true)
+        try await app.scroll(to: "Remarks", begins: true)
+        let field = try #require(app.one("Remarks")?.frame)
+        var keyboard = CGRect.null
+        let watch = NotificationCenter.default.addObserver(forName: UIResponder.keyboardWillShowNotification, object: nil, queue: .main) { keyboard = $0.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? CGRect ?? .null }
+        defer { NotificationCenter.default.removeObserver(watch) }
+        try await app.touch(CGPoint(x: field.midX, y: field.midY))
+        try await app.type("slow")
+        try await app.wait(5, "it is kept") { Repertoire.shared.all.first?.note == "slow" }
+        if !keyboard.isNull { #expect(try #require(app.all.first { $0.value == "slow" }).frame.maxY <= keyboard.minY, "\(keyboard)") }
+        for name in ["IMSLP", "MuseScore", "Internet Archive", "Other places", "Open a file", "Choose pictures of the pages"] { try await app.scroll(to: name, begins: true) }
+        try await app.close()
+    }
+
+    /// Only scans hold it: nothing to work on, and its page at IMSLP is the app's pick. A title without a level has its page as well, from the user's own list.
+    @Test func itsPageAtIMSLP() async throws {
+        let app = try await open(list())
+        try await app.search("beethoven op 51")
+        try await app.tap("Rondo in C major, Op. 51 No. 1", [])
+        try await app.wait(5, "the app's pick") { has(app, "The app's pick is IMSLP") || app.drawn.goOn() && has(app, "The app's pick is IMSLP") }
+        #expect(app.one("Work on it") == nil)
+        try await app.back()
+        try await app.search("hahn reverie pour piano")
+        try await app.tap("Add")
+        try await app.close()
+        let again = try await Visit()
+        try await again.tap("Repertoire")
+        try await again.scroll(to: "Rêverie pour piano")
+        try await again.tap("Rêverie pour piano", [])
+        try await again.scroll(to: "IMSLP", begins: true)
+        #expect(has(again, "Its page there"))
+        try await again.tap("IMSLP", begins: true)
+        try await again.wait(5, "its page is loaded") { !Web.asked.isEmpty }
+        #expect(Web.asked.first == ScoreFinder.address("Rêverie pour piano (Hahn, Reynaldo)"))
+        try await again.close()
+    }
+
+    /// A score that the app has: it is printed, worked on and learned step by step.
+    @Test(.enabled(if: Bundle.main.url(forResource: "Studies", withExtension: "pieces") != nil)) func aScoreInTheApp() async throws {
+        let entry = try #require(Pieces.shared.scores?.entries.first)
+        let app = try await open(list(typed: entry.id))
+        try await app.search("beethoven bagatelle")
+        try await app.tap("Bagatelle", [])
+        try await app.scroll(to: "Work on it")
+        #expect(has(app, entry.source ?? "a free file"), "where it is from")
+        try await app.tap("Print the app's version")
+        try await app.see("Page 1", within: 30)
+        try await app.tap("Done")
+        try await app.tap("Work on it")
+        try await app.see("Line 1, ", begins: true, within: 20)
+        #expect(Repertoire.shared[entry.id]?.state == .learning)
+        try await app.tap("Step by step")
+        try await app.see("First reading", begins: true)
+        #expect(has(app, "Bars 1 to"))
+        try await app.close()
+    }
+
+    // MARK: Rows that are swiped away
+
+    /// The next ones move up, and each stands drawn where the list has it. The movement is the subject: here it is not left out.
+    private func away(_ app: Visit, _ button: String, _ rows: () -> [ElementSnapshot], _ times: Int, _ place: SourceLocation = #_sourceLocation) async throws {
+        UIView.setAnimationsEnabled(true); defer { UIView.setAnimationsEnabled(false) }
+        for _ in 0..<times {
+            let row = try #require(rows().first, sourceLocation: place), name = row.label
+            try await app.draw([CGPoint(x: 640, y: row.frame.midY), CGPoint(x: 460, y: row.frame.midY)])
+            try await app.tap(button, .button, place)
+            try await app.wait(5, "\(name!) goes", place) { !rows().contains { $0.label == name } }
+            try await app.drawn.settle()
+            let picture = app.drawn.picture, now = rows().filter { $0.frame.maxY < 1140 }
+            let bare = now.filter { ink(picture, $0.frame) < 40 }.compactMap { $0.label }
+            #expect(!now.isEmpty && bare.isEmpty, "a hole in the list: \(bare)", sourceLocation: place)
+        }
+    }
+    /// So many dark points are there.
+    private func ink(_ picture: UIImage, _ frame: CGRect) -> Int {
+        let scale = picture.scale, area = CGRect(x: frame.minX * scale, y: frame.minY * scale, width: frame.width * scale, height: frame.height * scale)
+        guard let part = picture.cgImage?.cropping(to: area) else { return 0 }
+        var points = [UInt8](repeating: 255, count: part.width * part.height)
+        CGContext(data: &points, width: part.width, height: part.height, bitsPerComponent: 8, bytesPerRow: part.width, space: CGColorSpaceCreateDeviceGray(), bitmapInfo: CGImageAlphaInfo.none.rawValue)?.draw(part, in: CGRect(x: 0, y: 0, width: part.width, height: part.height))
+        return points.count { $0 < 110 }
+    }
+
+    /// Suggestions, the user's own pieces and books.
+    @Test func swipedAway() async throws {
+        let list = list()
+        Made.begin(list)
+        for id in ["0-1", "1-1", "2-1", "3-1"] { Repertoire.shared.add(list[id]!) }
+        for title in ["First book", "Second book", "Third book", "Fourth book"] { Books.shared.put(Book(id: "own-" + title, title: title, lines: ["A tune"])) }
+        let app = try await Visit()
+        try await app.tap("Repertoire")
+        try await app.wait(10, "what comes next") { has(app, "hardly practised yet") }
+        try await away(app, "Not this one", { app.all.filter { $0.label!.hasPrefix("Piece ") && $0.label!.contains("hardly practised yet") } }, 3)
+        #expect(Repertoire.shared.unwanted.count == 3)
+        try await app.scroll(to: "Want to play")
+        try await away(app, "Remove", { app.all.filter { $0.label!.hasPrefix("Piece 1 of ") && !$0.label!.contains("practised") } }, 2)
+        #expect(Repertoire.shared.all.count == 2)
+        try await app.tap("My books")
+        try await app.see("4 books")
+        try await away(app, "Remove", { app.all.filter { $0.label!.contains(" book") && $0.label!.contains("1 piece") } }, 2)
+        #expect(Books.shared.all.count == 2)
+        try await app.see("2 books")
+        try await app.close()
+    }
+}
