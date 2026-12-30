@@ -6,29 +6,24 @@
 # change does not wait for a full set. A simulator starts without the services in quiet-simulator.txt: with them it takes 6 GB of memory in
 # place of 2.5 and twice the processor (2026-12-28), and the sound stream of two of them made the Mac's speakers crackle (2026-12-25). The app
 # plays nothing in the simulator.
-#   test.sh OUTPUT_DIR TEST...     TEST: testDefaults, testSettings, testChords, testChordAnswers, testSound, testEager,
-#                                        testReading, testReadingKeys, testStrictness,
-#                                        testFrequency, testStatistics,
-#                                        testAutomaticEar, testAutomaticChords, testAutomaticReading, testOptions, testColor,
-#                                        testOrder, testPage, testPractice, testChordSymbols, testAutomaticPractice,
-#                                        testExtracts, testHymns, testAutomaticExtracts, testTechnique, testAutomaticTechnique, testPracticeRound, testPieces,
-#                                        testMyScores, testBarNumbers, testPicture, testScanEditor, testCorrectPage, testCorrectPageAcross, testCorrectWhole, testCorrectWholeAcross, testEditorRows, testBarChoice, testConfirm, testReadPicture, testPDFWithDoubts, testReadPDF, testManyPages, testReadWrong, testFailedPhoto, testPhotoLog, testShare, testRhythm, testSkills, testHarmony, testLeads,
-#                                        testReadingOptions, testOwnBook, testTechniqueForms, testPlayingByEar, testAutomaticPlayingByEar,
-#                                        testTheory, testTheoryPassages, testTheoryNewChord, testAutomaticTheory, testFourParts, testByHeart, testImprovisation, testAutomaticImprovisation, testEvenness, testShading,
-#                                        testTurns, testSmallerPart, testFreeReading, testMakeExercise, testTriads, testLeaps, testWall, testEndsAsked, testEndsPlayed, testFirstSteps, testCountOffSign, testPianoSounds, testMetronome, testMetronomeSounds, testDontKnowQuestions, testDontKnowReading, testDontKnowHarmony, testHarmonyMinor, testStaves, testDontKnow, testOwnChords, testStudies, testEmptyChoice, testBooks, testBooksRenewed, testBarsGone, testSigns, testEveryBlock, testFewBars, testFewBarsPieces, testFailedPhotoTechnique, testPeriod, testFromBook, testScores, testScoresAcross, testScoreFromWeb, testPageAtIMSLP, testDelete, testRefuse, testSettingsMenu, testSettingsSearch, testSettingsWhileWorking, testSettingsChangeWhileWorking, testSettingsFromElsewhere
-#                                        test and Home, SightReading, LeadSheets, NotesByEar, PlayingByEar, ChordNotation, Progressions, Keys, Scales, Rhythm, Improvisation, LearnAPiece, Repertoire and Upright or Across: every page behind that button
+#   test.sh OUTPUT_DIR TEST...     TEST: PageTests: all pages drawn in the app, or one group of them, PageTests.NAME; or a way through the app, by taps: a test of UITests/*.swift
 #                                  writes TEST.log, TEST.piano.log and TEST.xcresult there
 set -u
 here="${0:A:h}"; out="$1"; mkdir -p "$out"
 export DEVELOPER_DIR=/Applications/Xcode-27.2.0.app/Contents/Developer
-bundle="$(sed -nE 's/.*PRODUCT_BUNDLE_IDENTIFIER = ([^;]*); INFO.*/\1/p' "$here/../PianoTraining.xcodeproj/project.pbxproj")"
+bundle="$(sed -nE 's/.*PRODUCT_BUNDLE_IDENTIFIER = ([^;]*); INFO.*/\1/p' "$here/../PianoTraining.xcodeproj/project.pbxproj" | head -1)"
 cp "$here/fakepiano.swift" "$out/main.swift"
 xcrun -sdk iphonesimulator swiftc -target arm64-apple-ios18.0-simulator -I "$here/../Verovio/include" -L "$here/../Verovio/iphonesimulator" \
   -o "$out/fakepiano" "$out/main.swift" "$here/no-passages.swift" "$here/../PianoTraining/"{Music,Scale,Swing,Evenness,Push,Kept,Day,Shade,Expression,Bank,ChordTypes,ChordOrder,Technique,Leaps,TechniqueForms,Rhythm,Metre,RhythmWriter,Harmony,OwnChords,Accompaniment,Voicing,Quiz,Theory,TheoryOrder,KeyOrder,Harmonising,Solo,Lead,Sheet,SheetSigns,SheetNotation,SheetEdit,Signs,TechniqueNotation,Engraver}.swift \
   -Xlinker -sectcreate -Xlinker __TEXT -Xlinker __info_plist -Xlinker "$here/fakepiano.plist" || exit 1
-common=(-project "$here/../PianoTraining.xcodeproj" -scheme PianoTraining -derivedDataPath "$out/dd")
+common=(-project "$here/../PianoTraining.xcodeproj" -derivedDataPath "$out/dd")
 [[ -z "${COVERAGE:-}" ]] || common+=(-enableCodeCoverage YES)   # what each test ran in the app, in its TEST.xcresult
-xcodebuild $common -destination "generic/platform=iOS Simulator" build-for-testing > "$out/build.log" 2>&1 ||
+# The ways through the app run on the version that goes to the iPad; the drawn pages look into the app, which only the Debug version allows.
+all=("${@:2}"); drawn=(${(M)all:#PageTests*}); ways=(${all:#PageTests*})
+: > "$out/build.log"
+(( ! $#ways )) || xcodebuild $common -scheme PianoTraining -configuration Release -destination "generic/platform=iOS Simulator" build-for-testing >> "$out/build.log" 2>&1 ||
+  { grep "error:" "$out/build.log"; exit 1; }
+(( ! $#drawn )) || xcodebuild $common -scheme Pages -destination "generic/platform=iOS Simulator" build-for-testing >> "$out/build.log" 2>&1 ||
   { grep "error:" "$out/build.log"; exit 1; }
 
 # The simulator's launchd reads this file when it starts; on iOS 27.2 `simctl boot --disabledJob` does nothing.
@@ -47,6 +42,20 @@ if os.path.exists(state):
 PY
 }
 
+# Whether the app's last window there was smaller than the screen: as long as the simulator runs, the next one would be so, too.
+small() {
+  python3 -I - "$1" "$bundle" <<'PY'
+import os, plistlib, sqlite3, sys
+state = os.path.expanduser(f"~/Library/Developer/CoreSimulator/Devices/{sys.argv[1]}/data/Library/FrontBoard/applicationState.db")
+if not os.path.exists(state): sys.exit(1)
+kept = sqlite3.connect(f"file:{state}?mode=ro", uri=True, timeout=20).execute("""SELECT value FROM kvs WHERE
+  application_identifier IN (SELECT id FROM application_identifier_tab WHERE application_identifier = ?)
+  AND key IN (SELECT id FROM key_tab WHERE key = 'SBApplicationLastWindowSizePerDisplayOrdinalKey')""", (sys.argv[2],)).fetchall()
+windows = [window for (value,) in kept for window in plistlib.loads(value).values()]
+sys.exit(not any(window["size"][side] < window["referenceBounds"][side] for window in windows for side in ("Width", "Height")))
+PY
+}
+
 # Puts a file into Files, "On My iPad".
 in_files() {
   for group in "$HOME/Library/Developer/CoreSimulator/Devices/$sim/data/Containers/Shared/AppGroup/"*; do
@@ -54,11 +63,12 @@ in_files() {
   done
 }
 run() {
-  local test="$1" starts= sim film fifo="$out/$1.fifo"
+  local test="$1" starts= sim film fifo="$out/$1.fifo" own="UITests/UITests/$1"; local -a version=(-scheme PianoTraining -configuration Release)
+  [[ "$test" != PageTests* ]] || { version=(-scheme Pages); own="${test/.//}"; }
   sim="$(xcrun simctl list devices available | grep -F "    $2 (" | sed -nE '1s/.*\(([0-9A-F-]{36})\).*/\1/p')"
   rm -rf "$out/$test.xcresult" "$fifo" "$out/$test.log" "$out/$test.steps"; mkfifo "$fifo"
   # With KEEP set the simulator of the run before goes on: a start costs the Mac more than the test.
-  if [[ -z "${KEEP:-}" ]] || ! xcrun simctl list devices | grep -F "$sim" | grep -F Booted > /dev/null; then
+  if [[ -z "${KEEP:-}" ]] || ! xcrun simctl list devices | grep -F "$sim" | grep -F Booted > /dev/null || small "$sim"; then
     xcrun simctl shutdown "$sim" 2>/dev/null   # a run that was broken off leaves its keyboard there
     quiet "$sim"
     # One after the other: a start is the heaviest part.
@@ -80,7 +90,7 @@ run() {
   exec 3> "$fifo"
   command xcrun simctl spawn "$sim" log stream --level debug --style compact --predicate 'subsystem == "PianoTraining"' >&3 2>/dev/null &
   local stream=$!
-  TEST_RUNNER_STEPS="$out/$test.steps" xcodebuild $common -destination "platform=iOS Simulator,id=$sim" -only-testing:"UITests/UITests/$test" \
+  TEST_RUNNER_STEPS="$out/$test.steps" xcodebuild $common $version -destination "platform=iOS Simulator,id=$sim" -only-testing:"$own" \
     -resultBundlePath "$out/$test.xcresult" test-without-building 2>&1 | while IFS= read -r line; do
     print -r -- "$line" >> "$out/$test.log"
     case "$line" in
@@ -272,7 +282,9 @@ PY
     [[ "$line" == "STEP "* ]] && print -r -- "$line" >> "$out/$test.steps"
   done
   print quit >&3; exec 3>&-; kill $stream 2>/dev/null
-  grep -E "error:|Test Case.*(passed|failed)" "$out/$test.log"
+  # Drawn pages are told in other words: all of them as one test.
+  [[ "$test" != PageTests* ]] || print -r -- "$(sed -nE "s/^.*Test run with [1-9][0-9]* tests?.* (passed|failed) after ([0-9.]+) seconds.*/Test Case '-[$test $test]' \1 (\2 seconds)./p" "$out/$test.log")" >> "$out/$test.log"
+  grep -E "error:|✘|Test Case.*(passed|failed)" "$out/$test.log"
   local took="$(sed -nE "s/^Test Case.* $test\]' passed \(([0-9]+).*/\1/p" "$out/$test.log")"
   [[ -z "$took" ]] || print "$took" > "$shared/$test.seconds"
   [[ -n "${KEEP:-}" ]] || xcrun simctl shutdown "$sim"

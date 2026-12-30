@@ -97,6 +97,7 @@ extension SightReader: Engine {
     func sustain(_ down: Bool, _ time: Double) { pedal(down, time) }
 }
 
+#if !RULES
 extension EnvironmentValues {
     /// While the work waits for the pedal: the sign for it. Each page has a place at its lower end where nothing else stands then.
     @Entry var sign: PedalSign?
@@ -318,3 +319,4 @@ struct StartButton: View {
         .onPedal { if !isDisabled, !isCovered { start(true) } }
     }
 }
+#endif

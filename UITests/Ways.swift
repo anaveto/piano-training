@@ -1,0 +1,278 @@
+import XCTest
+
+/// The common ways through the app, by taps and at the piano's pace, each once and in at most 45 seconds. What a rule does in every case and how each page
+/// lies is shown without them (docs/tests.md).
+extension UITests {
+    /// The first start with these settings: nothing is tapped to set them.
+    private func start(_ settings: String = "{}", _ steps: [String] = ["exact"]) {
+        app.launchArguments = ["-checkUp", "NO", "-settings", "<" + Data(settings.utf8).map { String(format: "%02x", $0) }.joined() + ">"]
+        app.launch()
+        for name in ["add A"] + steps { step(name) }
+        see("Connected")
+    }
+
+    /// Without a keyboard no training that needs one opens; with it all do. A card opens and closes.
+    func testWayFirstStart() {
+        app.launchArguments = ["-checkUp", "NO"]
+        app.launch()
+        XCTAssertTrue(training.waitForExistence(timeout: 20))
+        XCTAssertFalse(training.isEnabled)
+        step("add A")
+        see("Connected")
+        XCTAssertTrue(training.isEnabled)
+        open("Past 7 days")
+        let row = app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH '7 days Chord notation'")).firstMatch
+        XCTAssertTrue(row.waitForExistence(timeout: 5))
+        shot("the card is open")
+        app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Past 7 days: '")).firstMatch.tap()
+        XCTAssertTrue(row.waitForNonExistence(timeout: 5))
+    }
+
+    /// The pedal starts, a line is played with one wrong key and judged, the pedal pauses, and after it the same line goes on.
+    func testWaySightReading() {
+        start(#"{"autoKeys":false,"once":true,"tempo":120,"reading":{"chosen":["Exercises/BachScholar/Sight-Reading & Harmony"]}}"#, [])
+        app.buttons["Sight reading"].tap()
+        XCTAssertTrue(app.buttons["Start"].waitForExistence(timeout: 10))
+        step("pedal")
+        XCTAssertTrue(begun)
+        hold(60) { colours(1).first ?? 0 < 10 }
+        // The second line, of which the keyboard plays nothing, has begun.
+        hold(40) { colours(2).dropFirst(2).first ?? 0 == 0 }
+        step("pedal")
+        XCTAssertTrue(app.buttons["Continue"].waitForExistence(timeout: 3))
+        let first = colours(1), second = colours(2), share = accuracy()
+        XCTAssertEqual(Array(first[1...]), [0, 0, 1])
+        XCTAssertGreaterThan(second[2], 0)
+        shot("paused")
+        sleep(1)
+        XCTAssertEqual(colours(2), second)
+        step("pedal")
+        XCTAssertTrue(begun)
+        // The piano plays the rest of the line late or not at all, as the pause fell: the coloured notes become more either way.
+        func judged(_ colours: [Int]) -> Int { colours.prefix(3).reduce(0, +) }
+        hold(40) { judged(colours(2)) <= judged(second) }
+        XCTAssertGreaterThan(judged(colours(2)), judged(second))
+        hold(40) { accuracy() >= share }
+        XCTAssertLessThan(accuracy(), share)
+    }
+
+    /// A question sounds, a wrong key is told, the right one after it shows the note, and the next question follows.
+    func testWayNotesByEar() {
+        start(#"{"autoNotes":false}"#, [])
+        enter(training)
+        see("Play the note")
+        XCTAssertTrue(empty.exists)
+        see("Incorrect")
+        XCTAssertTrue(sheet.waitForExistence(timeout: 10))
+        shot("the note")
+        XCTAssertTrue(empty.waitForExistence(timeout: 10))
+        XCTAssertEqual(score().first, 0)
+        XCTAssertGreaterThan(score()[1], 0)
+    }
+
+    /// Three trainings follow each other, each begun by the pedal; then its end says what was done.
+    func testWayAutomaticPractice() {
+        start("{}", ["perfect", "exact"])
+        app.buttons["Automatic practice"].tap()
+        for number in 1...3 {
+            XCTAssertTrue(app.buttons["Next training"].waitForExistence(timeout: 20), "training \(number)")
+            see(sign, 5)
+            step("pedal")
+            XCTAssertTrue(app.buttons["Pause"].waitForExistence(timeout: 5), "training \(number) begins")
+            sleep(3)
+            shot("training \(number)")
+            if number < 3 { app.buttons["Next training"].tap(); see("Next", 5) }
+        }
+        app.buttons["End"].tap()
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH[c] 'This session'")).firstMatch.waitForExistence(timeout: 5))
+        shot("the end")
+        app.buttons["Done"].tap()
+        XCTAssertTrue(app.buttons["Automatic practice"].waitForExistence(timeout: 5))
+    }
+
+    /// What was chosen behind the gear holds after a new start.
+    func testWaySettingKept() {
+        app.launchArguments = ["-checkUp", "NO"]
+        app.launch()
+        step("add A")
+        see("Connected")
+        let own = app.buttons["Everything on the iPad"]
+        sound { XCTAssertFalse(own.isSelected); own.tap() }
+        app.terminate()
+        app.launch()
+        see("Connected")
+        sound { XCTAssertTrue(own.isSelected); shot("kept") }
+    }
+
+    /// A piece is found, added, opened, and two of its bars are played.
+    func testWayRepertoire() throws {
+        start()
+        try XCTSkipUnless(app.buttons["Repertoire"].waitForExistence(timeout: 5), "this copy of the app has no list of pieces")
+        app.buttons["Repertoire"].tap()
+        XCTAssertTrue(title("Next pieces").waitForExistence(timeout: 20))
+        write("chopin op 28 no 4")
+        let piece = app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'Prelude in E minor'")).firstMatch
+        XCTAssertTrue(piece.waitForExistence(timeout: 10))
+        app.buttons["Add"].firstMatch.tap()
+        XCTAssertTrue(title("Want to play").waitForExistence(timeout: 5))
+        piece.tap()
+        XCTAssertTrue(app.buttons["Work on it"].waitForExistence(timeout: 10))
+        app.buttons["Work on it"].tap()
+        XCTAssertTrue(line(1).waitForExistence(timeout: 30))
+        played(1, 2)
+    }
+
+    /// Two bars of the piece that stands there, in free tempo, to the report.
+    private func played(_ first: Int, _ last: Int, line: UInt = #line) {
+        choose(first, to: last)
+        app.buttons["Free tempo"].tap()
+        app.buttons["Play"].tap()
+        let report = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Free tempo · '")).firstMatch
+        XCTAssertTrue(report.waitForExistence(timeout: 30), "the report", line: line)
+        print("REPORT \(report.label)")
+        shot("played")
+    }
+
+    /// A photo of a page is read, one bar corrected, the piece confirmed and played.
+    func testWayPhoto() throws {
+        start()
+        step("picture")
+        app.buttons["Learn a piece"].tap()
+        try XCTSkipUnless(app.buttons["Photo or screenshot"].waitForExistence(timeout: 5), "this copy of the app has no reader")
+        photo()
+        whole()
+        XCTAssertTrue(app.buttons["Confirm"].waitForExistence(timeout: 120))
+        choose(1)
+        app.buttons["Touch"].firstMatch.tap()
+        app.buttons["Tenuto"].firstMatch.tap()
+        XCTAssertTrue(app.buttons["Undo"].isEnabled)
+        shot("corrected")
+        app.buttons["Confirm"].tap()
+        let piece = app.staticTexts.matching(NSPredicate(format: "label ENDSWITH ' bars'")).firstMatch
+        XCTAssertTrue(app.buttons["Start"].waitForExistence(timeout: 10))
+        scroll(to: piece)
+        piece.tap()
+        XCTAssertTrue(app.buttons["Change notes"].waitForExistence(timeout: 10))
+        played(1, 2)
+    }
+
+    /// A PDF out of Files that holds its notes becomes a piece.
+    func testWayPDF() throws {
+        start()
+        step("own PDF")
+        app.buttons["Learn a piece"].tap()
+        XCTAssertTrue(app.buttons["From Files"].waitForExistence(timeout: 10))
+        app.buttons["From Files"].tap()
+        let file = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS ', pdf'")).firstMatch, here = app.cells["DOC.sidebar.item.On My iPad"]
+        if here.waitForExistence(timeout: 20) { here.tap() }
+        XCTAssertTrue(file.waitForExistence(timeout: 20), "the file in Files")
+        file.tap()
+        XCTAssertTrue(app.buttons["Play and practise"].waitForExistence(timeout: 30))
+        app.buttons["Play and practise"].tap()
+        XCTAssertTrue(app.buttons["Confirm"].waitForExistence(timeout: 30))
+        app.buttons["Confirm"].tap()
+        XCTAssertTrue(app.buttons["Practise in every key"].waitForExistence(timeout: 30))
+        shot("a piece")
+    }
+
+    /// A picture that the photo app shares opens this one with the choice of what to read.
+    func testWayShare() {
+        app.launch()
+        app.terminate()
+        step("picture")
+        let photos = XCUIApplication(bundleIdentifier: "com.apple.mobileslideshow"), system = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        photos.launch()
+        let all = photos.images.matching(NSPredicate(format: "label BEGINSWITH 'Photo, '"))
+        // The questions of the first start come at any moment, over the pictures. Of the last picture only the upper part is free of the bar at the bottom.
+        for _ in 0..<12 {
+            if photos.buttons["Share"].firstMatch.waitForExistence(timeout: 2) { break }
+            for button in [system.buttons["Don’t Allow"], photos.buttons["Continue"], photos.buttons["Not Now"]] where button.exists { button.tap() }
+            if all.count > 0 { all.element(boundBy: all.count - 1).coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.2)).tap() }
+        }
+        let own = photos.cells.matching(NSPredicate(format: "label CONTAINS 'Piano Training'")).firstMatch
+        // For half a minute after the app was installed, on a busy Mac longer, the simulator takes this way into it and nothing comes: then it is shared once more.
+        for turn in 1...4 {
+            if !own.exists { photos.buttons["Share"].firstMatch.tap() }
+            XCTAssertTrue(own.waitForExistence(timeout: 10))
+            // A tap while the sheet is still coming is lost.
+            var place = CGRect.null
+            for _ in 0..<20 { if own.frame == place { break }; place = own.frame; usleep(500_000) }
+            own.tap()
+            print("SHARED \(turn)")
+            if app.wait(for: .runningForeground, timeout: 15) { break }
+        }
+        XCTAssertEqual(app.state, .runningForeground, "the app comes by itself")
+        XCTAssertTrue(app.buttons["The whole piece"].waitForExistence(timeout: 20))
+        shot("the picture came")
+    }
+
+    /// Two bars of a photo become an exercise of Scales and exercises, and it begins.
+    func testWayFewBars() throws {
+        start()
+        step("picture")
+        app.buttons["Scales and exercises"].tap()
+        try XCTSkipUnless(app.buttons["Photo or screenshot"].waitForExistence(timeout: 10), "this copy of the app has no reader")
+        photo()
+        bars(1, 2, "two bars")
+        app.buttons["Practise"].tap()
+        XCTAssertTrue(app.buttons["Begin"].waitForExistence(timeout: 20))
+        app.buttons["Begin"].tap()
+        XCTAssertTrue(begun)
+        shot("the exercise")
+    }
+
+    /// The number under a barcode brings the book, which opens with its pieces.
+    func testWayMyBooks() throws {
+        app.launchArguments = ["-checkUp", "NO"]
+        app.launch()
+        try XCTSkipUnless(app.buttons["Repertoire"].waitForExistence(timeout: 20), "this copy of the app has no list of pieces")
+        app.buttons["Repertoire"].tap()
+        XCTAssertTrue(app.buttons["My books"].waitForExistence(timeout: 20))
+        app.buttons["My books"].tap()
+        XCTAssertTrue(app.navigationBars["My books"].waitForExistence(timeout: 5))
+        write("9790201801858\n")
+        let book = app.buttons.matching(NSPredicate(format: "label CONTAINS 'HN 185'")).firstMatch
+        XCTAssertTrue(book.waitForExistence(timeout: 10))
+        book.tap()
+        XCTAssertTrue(title("Pieces").waitForExistence(timeout: 10))
+        XCTAssertTrue(any("Nocturne").exists)
+        shot("the book")
+    }
+
+    /// A score as the app prints it, up to the dialogue of iPadOS.
+    func testWayPrint() throws {
+        app.launchArguments = ["-checkUp", "NO"]
+        app.launch()
+        XCTAssertTrue(training.waitForExistence(timeout: 20))
+        app.buttons["Learn a piece"].tap()
+        try XCTSkipUnless(app.buttons["My scores"].waitForExistence(timeout: 5), "this copy of the app has none")
+        app.buttons["My scores"].tap()
+        let name = app.staticTexts["Clair de Lune – Debussy"].firstMatch
+        write("Clair de")
+        XCTAssertTrue(name.waitForExistence(timeout: 5))
+        name.tap()
+        for _ in 0..<3 { if app.navigationBars.buttons["Print"].waitForExistence(timeout: 5) { break }; name.tap() }
+        app.navigationBars.buttons["Print"].tap()
+        XCTAssertTrue(app.descendants(matching: .any)["Page 1"].firstMatch.waitForExistence(timeout: 60))
+        shot("the pages")
+        dialogue(app.navigationBars["Print"].buttons["Print"].firstMatch)
+    }
+
+    /// The minutes of the last days stand on the first page and in the statistics; a day has its target.
+    func testWayStatistics() {
+        start()
+        app.terminate()
+        outside("all history")
+        app.launchArguments += ["-targets", "<dict><key>technique</key><integer>10</integer></dict>"]
+        app.launch()
+        see("Connected")
+        open("Past 7 days")
+        XCTAssertTrue(app.descendants(matching: .any).matching(NSPredicate(format: "label == '7 days Scales and exercises: 48 min'")).firstMatch.waitForExistence(timeout: 5))
+        XCTAssertTrue(app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH 'Today Scales and exercises: ' AND label CONTAINS ' of 10 min'")).firstMatch.exists)
+        app.buttons["Statistics"].tap()
+        XCTAssertTrue(app.buttons["30 days"].waitForExistence(timeout: 5))
+        app.buttons["30 days"].tap()
+        XCTAssertTrue(app.buttons["30 days"].isSelected)
+        shot("30 days")
+    }
+}

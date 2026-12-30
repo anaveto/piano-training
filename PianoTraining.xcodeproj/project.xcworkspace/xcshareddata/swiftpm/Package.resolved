@@ -1,0 +1,15 @@
+{
+  "originHash" : "4e9804ca6f80ed52f76874be832269bd1a78a914ba6d99237837920aabd28c1b",
+  "pins" : [
+    {
+      "identity" : "hammer",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/lyft/Hammer.git",
+      "state" : {
+        "revision" : "b67f4a2a5a13a5fd876ccab06c222e5ebafac342",
+        "version" : "2.3.8"
+      }
+    }
+  ],
+  "version" : 3
+}

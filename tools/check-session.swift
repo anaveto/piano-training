@@ -874,8 +874,7 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
         trainer.enter(); trainer.start(settings, waiting: false)
         return (name: "\(id) at \(tempo)", tempo, parts, player, trainer, swing: Double(settings.solo.swing) / 100)
     }
-    let end = Date.now + 13
-    while Date.now < end { RunLoop.main.run(mode: .default, before: min(end, .now + 0.005)) }
+    wait(13)
     for (name, tempo, parts, player, trainer, swing) in solos {
         let all = (player.clicks.map(\.at) + player.between).sorted(), beat = 60 / Double(tempo), isSwung = trainer.exercise!.isSwung
         // Each click as a part of its beat.
@@ -1217,7 +1216,7 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
         ("Rhythm, echoes", .rhythm, { ($0.autoRhythm, $0.rhythm.kind) = (false, .echo) }),
         ("Playing by ear, heard first", .byEar, { ($0.autoByEar, $0.byEar.chosen) = (false, ["melody:3"]) })]
     for own in all where CommandLine.arguments.count < 3 || own.name.hasPrefix(CommandLine.arguments[2]) {
-        /// `fails`: in so many rounds with the beat of each passage every fourth note is wrong. `stop`: after so many rounds with the beat.
+        /// `fails`: in so many rounds with the beat of each passage every third note is wrong. `stop`: after so many rounds with the beat.
         func play(_ fails: Int, rounds stop: Int, once: Bool = false, isLate: Bool = false, leaves: Bool = false, breaks: Bool = false) -> (way: [String], odd: [String], reader: SightReader) {
             fresh(false)
             var settings = Settings(); own.set(&settings); (settings.options.dynamics, settings.once) = (.no, once)
@@ -1231,8 +1230,8 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
                 sum += 1
                 if leaves || breaks && sum > 1, reader.passages[..<number].allSatisfy(\.isBefore) { return [] }
                 let hit = isShort(reader.passages[number], key, tick) ? Hit(key: hit.key, on: hit.on, off: (hit.on + hit.off) / 2) : hit
-                // Any key is right where a rhythm is tapped: there every fourth stroke is left out.
-                return (once ? fails > 0 : run(number) < fails) && sum % 4 == 0 ? own.subject == .rhythm ? [] : [Hit(key: hit.key + 1, on: hit.on, off: hit.off)] : [hit]
+                // Any key is right where a rhythm is tapped: there every third stroke is left out. A melody has three notes: one of them is wrong in each round.
+                return (once ? fails > 0 : run(number) < fails) && sum % 3 == 0 ? own.subject == .rhythm ? [] : [Hit(key: hit.key + 1, on: hit.on, off: hit.off)] : [hit]
             }
             if isLate { reader.isOver = { _ in true } }
             reader.start(settings, waiting: false)
@@ -1764,8 +1763,9 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
 }
 
 @MainActor func wait(_ seconds: Double, until isDone: () -> Bool = { false }) {
-    let end = Date.now + seconds
-    while Date.now < end, !isDone() { RunLoop.main.run(mode: .default, before: min(end, .now + 0.005)) }
+    let end = Date.now + seconds, ahead = Clock.now - ProcessInfo.processInfo.systemUptime
+    // The time stands still but for what a check moves it: here it goes on by itself.
+    while Date.now < end, !isDone() { RunLoop.main.run(mode: .default, before: min(end, .now + 0.001)); Clock.now = ProcessInfo.processInfo.systemUptime + ahead }
 }
 
 /// Playing by ear, Theory, Ear and Chord notation after a wrong answer: the right one counts as it is played, at once, with keys still down and while the question sounds again; and a pause keeps the question.

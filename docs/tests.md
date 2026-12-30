@@ -4,21 +4,52 @@ What runs before a branch goes into `main`, and what before a version goes on th
 
 ## Where a test belongs
 
-- **A rule** is checked without a page, on a clock that the check moves: what is judged right, what comes next, when it counts off, what is saved, how a list or a correction behaves. It goes into the `tools/check-*.swift` of its subject; `tools/check-session.swift` plays whole sessions.
-- **The layout of a page**, its buttons and their places, is shown by the page once, upright and across (`everyPage` in `UITests/UITests.swift`).
-- **A way through the app** that is used often gets a page test: page, sound, keyboard and files together. It shows the way once, with one case of each rule on it, in at most 45 seconds.
+| What it shows | Where | How it runs |
+| --- | --- | --- |
+| **A rule:** what is judged right, what comes next, when it counts off, what is saved, how a list or a correction behaves | `RuleTests/`, on the Mac, without a page, on a clock that the test moves | the scheme `Rules`: `tools/rules.sh OUTPUT_DIR` |
+| **A page:** nothing covered, nothing over the edge, what it says in which state, what a touch on it does; upright and across | `PageTests/`, drawn in the app in the simulator with its data given, and touched in the app's own process | the scheme `Pages`: `tools/test.sh OUTPUT_DIR PageTests` |
+| **A way through the app** that is used often: page, sound, keyboard and files together | `UITests/`, by taps, at the piano's pace, at most 45 seconds, one case of each rule on it | the scheme `PianoTraining`: `tools/test.sh OUTPUT_DIR TEST...` |
 
-A new rule brings no new page test. A page test starts with its settings given (`-settings`) instead of tapping to them, and waits for what it needs (`waitForExistence`, `settled`), not for a number of seconds.
+A new rule gets a rule test, a new page a drawing. A page test by taps comes only with a new way through the app. A test that goes names the one that now shows the same, and that one was seen to fail once with the fault put in.
 
-## Page tests
+A test sets up what it needs: settings, saved pieces, the state of a page. It waits for what has to be there (`waitForExistence`, `settled`), not for a number of seconds.
 
-`tools/test.sh OUTPUT_DIR TEST...` runs the interface tests in the iPad simulator, with `tools/fakepiano.swift` as the keyboard. The names of the tests stand in the first lines of the script. The tests of Sight reading and Lead sheets need the [music files](music-files.md).
+## Rule tests
+
+    tools/rules.sh OUTPUT_DIR
+    tools/rules.sh OUTPUT_DIR SessionTests HarmonyTests/minor
+
+It builds the scheme `Rules` and runs the suites in four groups beside each other, each with kept settings of its own; the last line says how many passed.
+
+The target `RuleTests` compiles the app's own files for the Mac, with the engraving library and the music that lies in `PianoTraining/`. A new file of rules needs nothing. A new file with a page in it, or with something that only an iPad has, is named in the list "not in RuleTests" of the project file. Player, log and drawing are replaced by `tools/session/stubs.swift`, which the check programs use, too.
+
+- `begin()` in the `init` of a suite starts it like the first start of the app: nothing is kept, and nothing of the Mac's user is touched.
+- `Clock.now` is the time by which the app plays and judges. A test sets it and moves it: two minutes of music take a moment.
+- `sheet([(0, "C4:4 D4:4 | E4:2")])` writes music, `play(passage, exact(passage))` plays it (`tools/session/sim.swift`).
+- `await go(10) { trainer.phase == .answering }` lets time go by for a training that asks questions, until that is so: whoever waits goes on at its moment (`RuleTests/Apart.swift`).
+- `session(.rhythm, settings)` gives a whole session with a keyboard; `hand.change` changes what is played, `hand.go(Clock.now + 60)` lets time go by (`tools/session/drive.swift`).
+
+Tests use [Swift Testing](https://developer.apple.com/documentation/testing): one `@Test` with `arguments` in place of a loop, so that a failure names its case.
+
+## Drawn pages
+
+`Drawn(page, Drawn.upright)` puts a page into a window of the app, as large as an iPad held that way, and gives back its picture, the places of its buttons and which of them cover each other (`PageTests/Drawing.swift`). `through` goes from its top to its end, a screen at a time. `tools/test.sh OUTPUT_DIR PageTests.PagesTests` runs one group.
+
+`Visit(settings)` begins with the first page and goes on with a finger: `tap`, `back`, `step` (the plus and minus of a number), `scroll(to:)`, `see` (`PageTests/Visit.swift`). Each touch goes through the system to what lies there, as one on the screen does ([Hammer](https://github.com/lyft/Hammer), only in these tests), so that a covered button fails. Nothing waits by the clock: each step goes on as soon as the page stands still. What another app or the system itself has to do (Photos, Files, the print dialogue) needs a test by taps.
+
+## Versions
+
+`Debug` is for these tests: it builds only what has changed, and the tests can look into the app. `Release` goes to the iPad, and the page tests by taps run on it. An install names it: `-configuration Release`. The version number and the app's settings stand in both; a change goes into both.
+
+## Page tests by taps
+
+`tools/test.sh OUTPUT_DIR TEST...` runs them in the iPad simulator, with `tools/fakepiano.swift` as the keyboard. TEST is a test of `UITests/*.swift`. The tests of Sight reading and Lead sheets need the [music files](music-files.md).
 
 What iPadOS makes of a print can be saved from its dialogue (share sign, "Save to Files"); the step `printed NAME` takes the file out of the simulator, and `tools/compare-print.swift` compares it page by page with the original. A test never taps "Print" in that dialogue: the simulator reaches the printers of the network.
 
-## Checks of the rules
+## Check programs
 
-`tools/check-*.swift` check the rules on the Mac, without a simulator. The first lines of each file say how to run it.
+`tools/check-*.swift` go through all the music, all keys and long times, or measure. They run on the Mac, without a simulator; the first lines of each file say how. What a single case shows goes into `RuleTests/`.
 
 `tools/check-kept.swift` begins from what each earlier version kept on the iPad (docs/release.md, step 0), as the app does at its first start after an update, and once more from what this version made of it.
 

@@ -1,0 +1,166 @@
+import Foundation
+import Testing
+
+/// Single notes and rows of them by ear: what is asked, what stands there after an answer, and how new notes come in.
+@MainActor struct NotesTests {
+    let statistics = Statistics(scratch.appending(path: UUID().uuidString)), folder = scratch.appending(path: UUID().uuidString), player = Player()
+    init() { begin() }
+
+    private func byHand(_ change: (inout Settings) -> Void = { _ in }) -> (trainer: Trainer, settings: Settings) {
+        var settings = Settings(); settings.autoNotes = false
+        change(&settings)
+        return (Trainer(player, statistics, Course(.notes, settings, folder)), settings)
+    }
+
+    /// By hand it is one note from C4 to B4 as long as nothing else is chosen, and never the same twice in a row.
+    @Test func oneNoteOfTheFirstOctave() async {
+        let (trainer, settings) = byHand()
+        #expect(settings.notes == Array(60...71) && settings.count == 1)
+        trainer.enter(); trainer.start(settings)
+        var asked: [Int] = []
+        for _ in 0..<40 {
+            await go(10) { trainer.isOpen }
+            #expect(trainer.question.count == 1)
+            asked += trainer.question
+            await trainer.answer(statistics)
+        }
+        #expect(Set(asked).isSubset(of: settings.notes) && Set(asked).count > 6)
+        #expect(!zip(asked, asked.dropFirst()).contains { $0 == $1 })
+        #expect((trainer.score.right, trainer.score.answers) == (40, 40))
+        trainer.stop()
+    }
+
+    /// The right answer stands there and sounds once more; then the page is empty again for the next question.
+    @Test func theAnswerStandsThereUntilTheNextQuestion() async throws {
+        let (trainer, settings) = byHand()
+        trainer.enter(); trainer.start(settings)
+        await trainer.answer(statistics, right: false)
+        #expect(trainer.incorrect && trainer.phase == .answering)
+        let question = trainer.question, sounds = Sounds()
+        trainer.key(question[0], true); trainer.key(question[0], false)
+        #expect(trainer.phase == .shown && trainer.question == question && !trainer.incorrect)
+        await go(settings.spacing + settings.duration)
+        #expect(trainer.phase == .shown && sounds.all == [question])
+        await go(5) { trainer.isOpen }
+        #expect(trainer.question != question && !trainer.incorrect && trainer.played.isEmpty)
+        #expect(sounds.all == [question, trainer.question])
+        trainer.stop()
+    }
+
+    /// Heard again it is the same question, and that is no answer.
+    @Test func playAgainIsNoAnswer() async {
+        let (trainer, settings) = byHand()
+        trainer.enter(); trainer.start(settings)
+        await go(5) { trainer.isOpen }
+        let question = trainer.question, sounds = Sounds()
+        trainer.replay()
+        #expect(sounds.all == [question] && trainer.question == question && trainer.isOpen)
+        #expect(trainer.score.answers == 0)
+        await trainer.answer(statistics)
+        #expect((trainer.score.right, trainer.score.answers) == (1, 1))
+        trainer.stop()
+    }
+
+    /// Another range keeps the count; entered again the training counts anew.
+    @Test func theCountStaysUntilTheTrainingIsLeft() async {
+        var (trainer, settings) = byHand()
+        trainer.enter(); trainer.start(settings)
+        await trainer.answer(statistics, right: false)
+        settings.high = 72
+        trainer.adopt(settings)
+        #expect((trainer.score.right, trainer.score.answers) == (0, 1))
+        #expect(statistics.session(.notes).values.map(\.count) == [1])
+        trainer.stop(); trainer.enter(); trainer.start(settings)
+        #expect(trainer.score.answers == 0 && statistics.session(.notes).isEmpty)
+        #expect(statistics.allTime(.notes).values.map(\.errors) == [1])
+        trainer.stop()
+    }
+
+    /// "Show answer when incorrect": the answer stands there and sounds, and another question comes without the right key.
+    @Test func aWrongAnswerCanShowTheRightOne() async {
+        let (trainer, settings) = byHand { $0.showAnswer = true }
+        trainer.enter(); trainer.start(settings)
+        await go(5) { trainer.isOpen }
+        let question = trainer.question, sounds = Sounds()
+        trainer.key(question[0] + 1, true); trainer.key(question[0] + 1, false)
+        #expect(trainer.phase == .shown && trainer.incorrect && trainer.question == question)
+        await go(5) { trainer.isOpen }
+        #expect(sounds.all == [question, trainer.question])
+        #expect(trainer.question != question && !trainer.incorrect)
+        #expect((trainer.score.right, trainer.score.answers) == (0, 1))
+        trainer.stop()
+    }
+
+    /// Two notes in place of one while a question stands open: the next one is a row of two, played back in time.
+    @Test func twoNotesInPlaceOfOne() async throws {
+        var settings = Settings(); settings.autoNotes = false
+        let trainer = EarTrainer(player, statistics, Course(.notes, settings, folder))
+        trainer.enter(); trainer.start(settings)
+        await trainer.answer(statistics)
+        #expect(trainer.part == .notes && trainer.score.right == 1)
+        await go(5) { trainer.isOpen }
+        settings.count = 2
+        trainer.adopt(settings)
+        await go(5) { trainer.isOpen }
+        #expect(trainer.part == .rows)
+        #expect(try #require(trainer.rows.passages.first).piece.notes.filter { $0.key > 0 }.count == 2)
+        await trainer.answer(statistics)
+        #expect((trainer.score.right, trainer.score.answers) == (2, 2))
+        trainer.stop()
+    }
+
+    /// A new note is heard without its name; the first answer brings the name, and none of it counts.
+    @Test func aNewNoteIsHeardBeforeItIsNamed() async throws {
+        let settings = try Settings(saved: Data(#"{"heard":{"limited":true,"kinds":[]}}"#.utf8)), course = Course(.notes, settings, folder), trainer = EarTrainer(player, statistics, course)
+        trainer.enter(); trainer.start(settings)
+        #expect(course.learning.map(course.name).sorted() == ["C4", "E4", "G4"])
+        #expect(course.standing == "0 of 12 notes")
+        await go(5) { trainer.isOpen }
+        let note = try #require(trainer.notes.question.first), own = trainer.notes
+        #expect(trainer.part == .notes && [60, 64, 67].contains(note))
+        #expect(own.isNew && !own.isNamed)
+        trainer.key(61, true); trainer.key(61, false)
+        #expect(own.incorrect && own.isNamed && own.question == [note])
+        await go(2)
+        trainer.key(note, true); trainer.key(note, false)
+        #expect(own.phase == .shown)
+        #expect(trainer.score.answers == 0 && course["\(note)"].steps == 0)
+        await go(5) { trainer.isOpen }
+        #expect(own.question != [note])
+        trainer.stop()
+    }
+
+    /// However many answers are right, no note is known on the first day; new ones come in all the time. On the next day one more right answer is enough.
+    @Test func knownOnlyOnAnotherDay() async throws {
+        let settings = try Settings(saved: Data(#"{"heard":{"limited":true,"kinds":[]}}"#.utf8)), course = Course(.notes, settings, folder), trainer = EarTrainer(player, statistics, course)
+        trainer.enter(); trainer.start(settings)
+        let first = course.learning
+        for _ in 0..<150 { await trainer.answer(statistics) }
+        #expect(trainer.score.answers > 100 && trainer.score.right == trainer.score.answers)
+        #expect(course.items(.known).isEmpty)
+        #expect(course.learning != first && !course.items(.waiting).isEmpty)
+        trainer.stop(); course.flush()
+        // The app is opened again, on the same day and on the next one.
+        for (day, isKnown) in [(0, false), (1, true)] {
+            let course = Course(.notes, settings, folder), today = course.today()
+            course.today = { today + day }
+            let trainer = EarTrainer(player, statistics, course)
+            trainer.enter(); trainer.start(settings)
+            for _ in 0..<40 { await trainer.answer(statistics) }
+            #expect(course.items(.known).isEmpty != isKnown, "\(day) days later: \(course.standing)")
+            trainer.stop(); course.flush()
+        }
+    }
+}
+
+/// The notes that Notes and Chord notation let sound from now on.
+@MainActor final class Sounds {
+    init() { Log.on = true; Log.lines = [] }
+    deinit { Log.on = false }
+    var all: [[Int]] {
+        Log.lines.compactMap { line in
+            guard let from = line.range(of: "sound ["), let to = line.range(of: "]", range: from.upperBound..<line.endIndex) else { return nil }
+            return line[from.upperBound..<to.lowerBound].split(separator: ",").compactMap { Int($0.trimmingCharacters(in: .whitespaces)) }
+        }
+    }
+}
