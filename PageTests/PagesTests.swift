@@ -2,15 +2,30 @@ import SwiftUI
 import Testing
 @testable import PianoTraining
 
-@MainActor struct PagesTests {
+/// Every page that opens from the first one, with its settings, upright and across, from its top to its end: nothing that can be tapped covers another or hangs over the edge.
+@MainActor @Suite(.serialized) struct PagesTests {
+    static let places = Category.allCases.flatMap(\.places)
+
     @Test(arguments: [Drawn.upright, Drawn.across]) func home(_ size: CGSize) async throws {
-        let midi = Midi(), player = Player(midi)
-        let page = Drawn(HomeView(courses: .shared).environment(midi).environment(player).environment(Statistics()), size)
-        try await Task.sleep(for: .milliseconds(300))
-        var names: [String] = []
-        page.walk { one, name, frame, path in names.append("\(name.prefix(40)) \(one.accessibilityTraits.rawValue) \(frame.integral) \(path.count)") }
-        print("ELEMENTS \(names.count)"); names.prefix(60).forEach { print("  ", $0) }
-        try page.picture.pngData()?.write(to: URL(filePath: "/tmp/claude-501/home-\(Int(size.width)).png"))
-        #expect(names.contains { $0.hasPrefix("Automatic practice") })
+        try await look(HomeView(courses: .shared), size, "Automatic practice")
+    }
+
+    @Test(arguments: places, [Drawn.upright, Drawn.across]) func page(_ place: Place, _ size: CGSize) async throws {
+        let places = try #require(Category.allCases.first { $0.places.contains(place) }).places
+        // Behind the first page, so that its bar has the way back.
+        try await look(NavigationStack(path: .constant([place])) { Color.paper.navigationDestination(for: Place.self) { CategoryPage(places: places, courses: .shared, place: $0) } }, size, "Settings")
+    }
+
+    @Test(arguments: [nil] + places, [Drawn.upright, Drawn.across]) func settings(_ place: Place?, _ size: CGSize) async throws {
+        try await look(Color.paper.sheet(isPresented: .constant(true)) { SettingsMenu(subject: place?.subject, page: place == .repertoire ? "Repertoire" : nil) }, size, "Done")
+    }
+
+    /// `known`: a button that shows that it is the page.
+    private func look(_ page: some View, _ size: CGSize, _ known: String) async throws {
+        let drawn = Drawn(page, size); defer { drawn.close() }
+        try await drawn.through { screen in
+            if screen == 1 { #expect(drawn.controls.contains { $0.name == known }) }
+            #expect(drawn.faults.isEmpty, "screen \(screen)")
+        }
     }
 }

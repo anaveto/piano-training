@@ -7,8 +7,8 @@ What runs before a branch goes into `main`, and what before a version goes on th
 | What it shows | Where | How it runs |
 | --- | --- | --- |
 | **A rule:** what is judged right, what comes next, when it counts off, what is saved, how a list or a correction behaves | `RuleTests/`, on the Mac, without a page, on a clock that the test moves | the scheme `Rules` |
-| **A page:** nothing covered, nothing over the edge, what it says in which state; upright and across | `PageTests/`, drawn in the app in the simulator with its data given, not reached by taps | `tools/test.sh OUTPUT_DIR PageTests` |
-| **A way through the app** that is used often: page, sound, keyboard and files together | `UITests/`, by taps, at the piano's pace, at most 45 seconds, one case of each rule on it | `tools/test.sh OUTPUT_DIR TEST...` |
+| **A page:** nothing covered, nothing over the edge, what it says in which state; upright and across | `PageTests/`, drawn in the app in the simulator with its data given, not reached by taps | the scheme `Pages`: `tools/test.sh OUTPUT_DIR PageTests` |
+| **A way through the app** that is used often: page, sound, keyboard and files together | `UITests/`, by taps, at the piano's pace, at most 45 seconds, one case of each rule on it | the scheme `PianoTraining`: `tools/test.sh OUTPUT_DIR TEST...` |
 
 A new rule gets a rule test, a new page a drawing. A page test by taps comes only with a new way through the app. A test that goes names the one that now shows the same, and that one was seen to fail once with the fault put in.
 
@@ -24,13 +24,14 @@ The target `RuleTests` compiles the app's own files for the Mac, with the engrav
 - `begin()` in the `init` of a suite starts it like the first start of the app: nothing is kept, and nothing of the Mac's user is touched.
 - `Clock.now` is the time by which the app plays and judges. A test sets it and moves it: two minutes of music take a moment.
 - `sheet([(0, "C4:4 D4:4 | E4:2")])` writes music, `play(passage, exact(passage))` plays it (`tools/session/sim.swift`).
+- `await go(10) { trainer.phase == .answering }` lets time go by for a training that asks questions, until that is so: whoever waits goes on at its moment (`RuleTests/Apart.swift`).
 - `session(.rhythm, settings)` gives a whole session with a keyboard; `hand.change` changes what is played, `hand.go(Clock.now + 60)` lets time go by (`tools/session/drive.swift`).
 
 Tests use [Swift Testing](https://developer.apple.com/documentation/testing): one `@Test` with `arguments` in place of a loop, so that a failure names its case.
 
 ## Drawn pages
 
-`Drawn(page, Drawn.upright)` puts a page into a window of the app as large as an iPad and gives back its picture and the places of its buttons (`PageTests/Drawing.swift`).
+`Drawn(page, Drawn.upright)` puts a page into a window of the app as large as an iPad and gives back its picture, the places of its buttons and which of them cover each other (`PageTests/Drawing.swift`). `through` goes from its top to its end, a screen at a time. `tools/test.sh OUTPUT_DIR PageTests.PagesTests` runs one group.
 
 ## Versions
 
