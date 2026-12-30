@@ -296,6 +296,11 @@ final class Speeds {
 
     /// Those of an exercise that were worked today, in each of its keys.
     func climbs(today id: String) -> [Climb] { climbs.filter { $0.value.day == today() && Self.name($0.key) == id }.map(\.value) }
+    /// Those in which a key had its turn, up to this day, since they were put away the last time; none in which a key is in the middle of its own.
+    func left(_ kind: String, until day: Int) -> [String] {
+        let worked = Dictionary(last.filter { $0.key.hasPrefix(kind) && $0.value.day <= day }.map { (Self.name($0.key), $0.value) }) { $0.day > $1.day ? $0 : $1 }
+        return worked.filter { id, own in own.day > records[id].map { $0.due - max(1, $0.gap) } ?? -1 && climbs(today: id).allSatisfy(\.isOver) }.keys.sorted()
+    }
     /// It cannot be drawn in this key. Until the app starts again it is left out, so that another one has its turn.
     func leaveOut(_ id: String, _ key: Int) {
         unfit.insert("\(id):\(key)")
