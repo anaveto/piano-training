@@ -231,6 +231,8 @@ struct MetronomeSubdivision: Equatable, Sendable {
         divides && seconds > 0 && 60 / seconds < Double(below) - 0.01
     }
 
+    static func common(_ a: Int, _ b: Int) -> Int { b == 0 ? a : common(b, a % b) }
+
     private func speed(_ parts: Int, _ seconds: Double) -> Double { Double(parts) * 60 / seconds }
 
     /// Those parts that are not too fast, in their given order.
@@ -246,7 +248,7 @@ struct MetronomeSubdivision: Equatable, Sendable {
     /// In how many parts a beat of so many seconds ticks. `hands`: in how many parts each hand divides it.
     func parts(_ seconds: Double, hands: [Int], isCompound: Bool = false) -> Int {
         guard opens(seconds) else { return 1 }
-        func common(_ a: Int, _ b: Int) -> Int { b == 0 ? a : common(b, a % b) }
+        func common(_ a: Int, _ b: Int) -> Int { Self.common(a, b) }
         func isOther(_ parts: Int) -> Bool { parts % (isCompound ? 3 : 2) != 0 }
         func best(_ hands: [Int]) -> Int? {
             let both = hands.reduce(0, common), all = hands.reduce(1) { $0 * $1 / common($0, $1) }

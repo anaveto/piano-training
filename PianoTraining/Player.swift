@@ -503,7 +503,7 @@ final class Player {
         loadedShares = shares
         let beat = ipadBeatSound.files().beat
         let subdivision = ipadSubdivisionSound.files().subdivision
-        let urls = [beat, beat, subdivision].map { Bundle.main.url(forResource: $0, withExtension: "wav")! }
+        let urls = MetronomeClick.allCases.map { $0 == .subdivision ? subdivision : beat }.map { Bundle.main.url(forResource: $0, withExtension: "wav")! }
         ticks = zip(urls, shares).map { url, share in
             let file = try! AVAudioFile(forReading: url)
             let buffer = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: AVAudioFrameCount(file.length))!

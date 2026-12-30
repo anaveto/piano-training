@@ -41,7 +41,7 @@ enum Ticks {
         return places(parts(seconds, hands ?? [beat.isCompound ? 3 : 2], isCompound: beat.isCompound, settings))
     }
 
-    static func common(_ a: Int, _ b: Int) -> Int { b == 0 ? a : common(b, a % b) }
+    static func common(_ a: Int, _ b: Int) -> Int { MetronomeSubdivision.common(a, b) }
 }
 
 /// Where the metronome beats in a piece, bar by bar as each is counted. The beats below 0 are those before the music: as if its first bar went on backwards.
