@@ -318,10 +318,10 @@ final class Speeds {
     /// An exercise of the automatic mode was put away: is it done, stuck, or on its way? `gaps`: the days until it comes back once it is done, at first, and after so many
     /// days and so many more that it was late. `stuck`: after so many turns that brought nothing it rests for so many days; `rounds`: it takes so many until each key had one. `isEnough`: it
     /// makes room for others already, with which it takes turns. `days`: on so many days each key has to be clean at its tempo; none: it is not done yet, however fast.
-    func settle(_ id: String, _ keys: [Int], goal: Int, days: Int?, isEnough: Bool = false, gaps: (first: Int, next: (_ days: Int, _ late: Int) -> Int), stuck: (turns: Int, days: Int), rounds: Int = 1) {
+    func settle(_ id: String, _ keys: [Int], on day: Int? = nil, goal: Int, days: Int?, isEnough: Bool = false, gaps: (first: Int, next: (_ days: Int, _ late: Int) -> Int), stuck: (turns: Int, days: Int), rounds: Int = 1) {
         var record = records[id] ?? Record()
-        let before = record.count ?? record.turns.count
-        let longer = record.gap > 0 ? gaps.next(record.gap, today() - record.due) : gaps.first
+        let day = day ?? today(), before = record.count ?? record.turns.count
+        let longer = record.gap > 0 ? gaps.next(record.gap, day - record.due) : gaps.first
         let isFast = keys.allSatisfy { tempo(id, $0) ?? 0 >= goal }, isThere = isFast && (record.isDone || days.map { days in keys.allSatisfy { last["\(id):\($0)"]?.goals ?? 0 >= days } } ?? false)
         if isFast { record.atGoal = (record.atGoal ?? 0) + 1 }
         if isThere {
@@ -335,11 +335,20 @@ final class Speeds {
             record.turns = (record.turns + [keys.reduce(0) { $0 + (last["\(id):\($1)"]?.tempo ?? 0) } / max(1, keys.count)]).suffix(stuck.turns * rounds + 1)
             if isStuck(record, stuck.turns, rounds) { (record.turns, record.gap) = ([record.turns.last!], stuck.days) }
         }
-        if record.opened == nil, isEnough { record.opened = today() }
+        if record.opened == nil, isEnough { record.opened = day }
         record.count = before + 1
-        record.due = today() + max(1, record.gap)
+        record.due = day + max(1, record.gap)
         records[id] = record
         keepRecords()
+    }
+
+    /// The last day on which it was played in any key; 0 for none.
+    func day(of id: String) -> Int { last.filter { Self.name($0.key) == id }.map(\.value.day).max() ?? 0 }
+
+    /// The exercises whose names begin so, that were played and not put away since, with the last day; without those with a key that is still worked today.
+    func left(_ start: String) -> [(id: String, day: Int)] {
+        let days = Dictionary(last.filter { $0.key.hasPrefix(start) && $0.value.day > 0 }.map { (Self.name($0.key), $0.value.day) }, uniquingKeysWith: max)
+        return days.filter { id, day in records[id]?.due ?? 0 <= day && !climbs(today: id).contains { !$0.isOver } }.sorted { $0.key < $1.key }.map { ($0.key, $0.value) }
     }
 
     // MARK: The same notes

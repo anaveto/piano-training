@@ -411,9 +411,11 @@ final class Course {
         return self[Pieces.shared.items(of: excerpt, piece)[0]].stage == .known
     }
 
-    /// A further key of a progression, of an improvisation or of a way of playing lead sheets waits until one of its keys went clean at the first tempo.
+    /// A further key of an improvisation or of a way of playing lead sheets waits until one of its keys went clean at the first tempo; those of a progression that was begun come by its
+    /// ladder (Climbing.swift).
     func hasKey(_ item: String) -> Bool {
         guard [.harmony, .solo, .leads].contains(subject), !isPlacing, let all = inKeys[group(item)], item != all.first(where: { !later.contains($0) }) else { return true }
+        if subject == .harmony { return false }
         let own = beat, group = group(item)
         return all.contains { self[$0].stage == .known || self[$0].steps > 0 } && tempo(harmony: group) >= 0.95 * Double(min(own.first, own.most)) * own.pace(group)
     }
@@ -481,6 +483,7 @@ final class Course {
     /// A new session.
     func begin(_ gaps: [Ability] = []) {
         (back, loudness, self.gaps) = ([:], nil, gaps)
+        putAway(before: today())
         // Left before it counted, a new one comes again at once.
         if [.rhythm, .harmony].contains(subject), let own = last, isUnplayed(unit(own)) { last = nil }
         if focus == nil, isUntouched || isOutdated || lacksSpeeds || lacksLeaps, awaitsPlacement, placement == nil {
@@ -603,13 +606,19 @@ final class Course {
         let taken = free(inPath(back.filter { $0.value <= saved.asked && self[$0.key].stage != .waiting }.keys))
         let weak = gaps.isEmpty || Bool.random() ? [] : (known + old).filter { item in gaps.contains { $0.trains(item) } }
         let mixed = Int.random(in: 0..<100) < rule.fresh ? overdue ?? (pace == .harder ? nil : weak.randomElement() ?? (comesBack || !subject.isPlayed ? known.filter { comesBack || !isBack($0) }.randomElement() : nil) ?? (subject.isPlayed && learning.contains(where: isNew) ? nil : old.randomElement())) : nil
-        let item = taken.first ?? mixed ?? (pace == .harder ? learning.first(where: isNew) : nil) ?? longest(ready) ?? learning.first(where: isNew) ?? due.randomElement() ?? known.randomElement()
+        let item = taken.first ?? mixed ?? (pace == .harder ? learning.first(where: isNew) : nil) ?? inTurn(learning) ?? longest(ready) ?? learning.first(where: isNew) ?? due.randomElement() ?? known.randomElement()
             ?? longest(old) ?? self.any
         let why = item == taken.first ? "it comes back" : item == mixed ? "one that is known, between the others" : ready.contains(item) ? "its turn" : learning.contains { $0 == item && isNew($0) } ? "new" : due.contains(item) ? "due" : known.contains(item) ? "known, as nothing waits" : old.contains(item) ? "before its turn, as nothing waits" : "nothing else is left"
         log.notice("next \(self.name(item), privacy: .public): \(why, privacy: .public); \(ready.count) of \(learning.count) being learned have their turn, \(due.count) due, \(known.count) known, \(self.pending.count) on the page, pace \("\(self.pace)", privacy: .public), the last was \(self.last ?? "none", privacy: .public)")
         back[item] = nil
         last = item
         return item
+    }
+
+    /// Progressions at work take turns from day to day, as each is worked to its end for the day: a new one goes first, then the one whose last day is longest ago.
+    private func inTurn(_ items: [String]) -> String? {
+        guard subject == .harmony, !isPlacing else { return nil }
+        return items.map { (item: $0, day: Speeds.shared.day(of: Self.id(harmony: unit($0)))) }.min { $0.day < $1.day }?.item
     }
 
     /// The next one of a part of them: the others wait, and new ones of these come in.
@@ -752,7 +761,8 @@ final class Course {
         if climbs { return }
         arrange?()
         // What is put away until tomorrow is still being learned; when nothing else is left, a new one comes all the same.
-        func open() -> Int { items(.learning).filter { isDrilled($0) && (focus == nil || part(of: $0) == focus) && !later.contains($0) }.count }
+        // A progression is one, in however many keys it is at work.
+        func open() -> Int { Set(items(.learning).filter { isDrilled($0) && (focus == nil || part(of: $0) == focus) && !later.contains($0) }.map(unit)).count }
         while open() < rule.few || isDaily && learning.isEmpty && due.isEmpty || path.count - items(.waiting).count < rule.start, let item = upcoming { bring(item) }
     }
 
@@ -1119,6 +1129,15 @@ extension Course {
         if subject == .harmony, !isPlacing, isUnplayed(group) { return Double(min(own.first, own.most)) }
         let tempo = saved.levels?[group] ?? own.pace(group) * (others.isEmpty ? Double(own.first) : 0.9 * others[others.count / 2])
         return min(Double(max(own.first, own.most)), max(20, tempo))
+    }
+
+    /// The block is over, or another day began, before all keys had their turn: what was played is put away with those that had it, and the others come on another day.
+    func putAway(before day: Int) {
+        guard subject == .harmony else { return }
+        let left = Speeds.shared.left(Self.id(harmony: "")).filter { $0.day < day }
+        guard !left.isEmpty else { return }
+        left.forEach { putAway(harmony: String($0.id.dropFirst(Self.id(harmony: "").count)), on: $0.day) }
+        save()
     }
 
     /// Counts a progression, whose tempo changes as the speed in Technique does. The last steps to being known need the tempo of the very start.

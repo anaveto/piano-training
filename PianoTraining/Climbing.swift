@@ -310,6 +310,11 @@ extension Course {
         let group = Self.split(form: name).item
         return path.filter { Harmony.group($0) == group }.compactMap { Harmony.key($0)?.rawValue }
     }
+    /// Those in which its chords are known; all of them where nothing waits for a chord.
+    private func openKeys(harmony name: String) -> [Int] {
+        let group = Self.split(form: name).item, open = path.filter { Harmony.group($0) == group && !later.contains($0) }.compactMap { Harmony.key($0)?.rawValue }
+        return open.isEmpty ? keys(harmony: name) : open
+    }
     /// With the numerals alone, in another rhythm, or with the left hand of a piece.
     func drawn(harmony item: String) -> String {
         let group = Harmony.group(item), own = settings.harmony
@@ -320,17 +325,22 @@ extension Course {
     /// A progression comes in one key, with the same notes each time, until it is put away for the day; then in the next key, while it has time.
     func climb(harmony group: String) -> Climb? {
         let form = Self.split(form: group).form, isNew = form == nil ? isUnplayed(group) : !Speeds.shared.knows(Self.id(harmony: group))
-        let climb = Speeds.shared.climb(Self.id(harmony: group), keys(harmony: group), start: form == nil ? Int(tempo(harmony: group).rounded()) : settings.push.firstTempo, most: goal(harmony: group), reads: isNew && settings.harmony.practice != .off, settings.push)
+        let climb = Speeds.shared.climb(Self.id(harmony: group), openKeys(harmony: group), start: form == nil ? Int(tempo(harmony: group).rounded()) : settings.push.firstTempo, most: goal(harmony: group), reads: isNew && settings.harmony.practice != .off, settings.push)
         log.notice("climb \(group, privacy: .public) \(climb?.account ?? "had its turn today", privacy: .public)")
         return climb
     }
 
     /// A key of it was put away for today, and with it the progression where no other key has its turn.
     func climbed(harmony group: String, _ climb: Climb) {
+        if Speeds.shared.nextKey(Self.id(harmony: group), openKeys(harmony: group), most: goal(harmony: group), settings.push) == nil { putAway(harmony: group, on: today()) }
+    }
+
+    /// It had its turn on this day, all its keys or some of them.
+    func putAway(harmony group: String, on day: Int) {
         let rule = rule, speeds = Speeds.shared, id = Self.id(harmony: group), keys = keys(harmony: group), goal = goal(harmony: group)
-        guard speeds.nextKey(id, keys, most: goal, settings.push) == nil else { return }
-        let worked = max(1, speeds.climbs(today: id).count), begun = keys.filter { speeds.last["\(id):\($0)"] != nil }.count
-        speeds.settle(id, keys, goal: Int((0.99 * Double(goal)).rounded(.down)), days: settings.goalDays, gaps: (rule.days, rule.gap), stuck: (settings.stuckTurns, settings.stuckDays), rounds: max(1, (begun + worked - 1) / worked))
+        guard !keys.isEmpty else { return }
+        let worked = max(1, keys.filter { speeds.last["\(id):\($0)"]?.day == day }.count), begun = keys.filter { speeds.last["\(id):\($0)"] != nil }.count
+        speeds.settle(id, keys, on: day, goal: Int((0.99 * Double(goal)).rounded(.down)), days: settings.goalDays, gaps: (rule.days, rule.gap), stuck: (settings.stuckTurns, settings.stuckDays), rounds: max(1, (begun + worked - 1) / worked))
         let record = speeds.records[id]!, tempos = keys.compactMap { key in speeds.last["\(id):\(key)"].map { (key, max(Climb.slowest, $0.tempo)) } }
         let (plain, form) = Self.split(form: group)
         if form != nil { for key in keys { rest("\(plain):\(key)", until: record.due) } } else if let least = tempos.map(\.1).min() { reach(group, Double(least)) }

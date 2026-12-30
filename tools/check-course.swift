@@ -583,7 +583,31 @@ func expect(_ name: String, _ ok: Bool) { print(ok ? "ok  " : "BAD ", name); if 
         slow.played(harmony: first, share: 1)
         expect("clean at \(Int(slow.tempo(harmony: name))) only: none yet", !rest.contains(where: slow.hasKey))
     }
-    keyed(.harmony, Harmony.group); keyed(.solo, Harmony.group); keyed(.leads, Leads.group)
+    keyed(.solo, Harmony.group); keyed(.leads, Leads.group)
+
+    // Of a progression the course names one key, the others come by its ladder; in however many it is at work, it is one of the few that are drilled.
+    do {
+        Speeds.shared = Speeds(isKept: false); Speeds.shared.today = { day }
+        let own = course(.harmony), group = Harmony.group(own.learning[0]), id = Course.id(harmony: group)
+        func begun() -> Set<String> { Set(own.path.filter { own[$0].stage != .waiting }.map(Harmony.group)) }
+        let few = begun().count
+        expect("Progressions: one key of each at the start: \(own.learning)", own.learning.count == few && few == own.settings.harmonyRule.few)
+        for _ in 0..<3 {
+            while var climb = own.climb(harmony: group) {
+                while !climb.isOver {
+                    // Clean up to 70: past the first tempo, short of firm.
+                    let turn: Climb.Turn = if case .free = climb.round { .free } else { climb.tempo <= 70 ? .clean : .mistake }
+                    climb.seconds += 32 * 60 / Double(climb.tempo)
+                    _ = climb.count(turn, own.settings.push, isLate: Speeds.shared.climbs(today: id).filter { $0.key != climb.key }.reduce(climb.seconds) { $0 + $1.seconds } >= 600)
+                    _ = Speeds.shared.keep(climb, of: id, clean: turn == .clean ? climb.tempo : nil)
+                    own.played(harmony: "\(group):\(climb.key)", share: 1, climb: climb)
+                }
+            }
+            day += 1
+        }
+        let keys = own.path.filter { Harmony.group($0) == group && own[$0].stage != .waiting }
+        expect("three days on one: \(keys.count) keys, and still \(begun().count) progressions", keys.count > 1 && begun().count == few)
+    }
 
     // What was learned and comes back: at most 15 of 100 of a day, the first one at once.
     do {
