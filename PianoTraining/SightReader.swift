@@ -74,7 +74,8 @@ final class SightReader {
     @ObservationIgnored private var led: [Int: (exercise: LeadExercise, item: String)] = [:]
     @ObservationIgnored private var recent: [Int] = []
     /// What is heard and played by ear: what each exercise is and the how manieth time it comes, what comes once more, the chosen ones still to come, the keys in turns, and what was asked.
-    private struct Asked { let question: Question, sheet: Sheet, tempo: Int; var time = 1, isNew = false }
+    /// `stays`: it has a beat, and is new music, each phrase until it is perfect once.
+    private struct Asked { let question: Question, sheet: Sheet, tempo: Int; var time = 1, isNew = false, stays = false }
     @ObservationIgnored private var asked: [Int: Asked] = [:]
     @ObservationIgnored private var repeated: Asked?
     /// A row that EarTrainer hands over: the only question of this session. The first answers since `enter`.
@@ -497,7 +498,7 @@ final class SightReader {
     }
 
     /// The round in free tempo of new music.
-    private func free(_ passage: Passage, _ own: Int) -> Passage { passage.practice(isFree: true, keepsSecret: !readings[own].tells, round: "Free tempo") }
+    private func free(_ passage: Passage, _ own: Int) -> Passage { passage.practice(isFree: true, keepsSecret: !readings[own].tells, isOpen: readings[own].tells, round: "Free tempo") }
 
     /// The rounds of new music that are to come, by the settings as they are now; none where each passage comes once.
     private func renewRounds() {
@@ -1023,13 +1024,15 @@ final class SightReader {
             rounds.removeFirst()
             (passage, isNew) = (next.passage, true)
             func same<Value>(_ all: inout [Int: Value]) { all[passages.count] = all[next.of] }
-            same(&beaten); same(&led); same(&facts)
+            same(&beaten); same(&led); same(&facts); same(&asked)
+            // Only the first answer counts, whatever is changed in between.
+            if readings.last!.runs > 0 { asked[passages.count]?.time = 2 }
         } else if course.subject == .rhythm {
             guard let next = rhythm() else { return false }
             (passage, isNew) = (next, !settings.autoRhythm && settings.rhythm.kind == .echo)
         } else if asksByEar {
             guard let next = phrase() else { return false }
-            passage = next
+            (passage, isNew) = (next, asked[passages.count]?.stays == true)
         } else if course.subject == .harmony {
             guard let next = progression() else { return false }
             passage = next
@@ -1421,12 +1424,14 @@ final class SightReader {
             return next
         }
         for _ in 0..<5 {
-            guard let own = repeated ?? question() else { return nil }
+            guard var own = repeated ?? question() else { return nil }
             repeated = nil
-            let quiz = settings[quiz: course.subject], question = own.question, item = question.item, isOpen = own.time > (own.isNew ? 1 : 2)
+            let quiz = settings[quiz: course.subject], question = own.question, item = question.item, isAlone = !isCheckUp && course.countsNotesAlone(item)
+            own.stays = !question.isRow && !isAlone
+            let isOpen = !own.stays && own.time > (own.isNew ? 1 : 2)
             do {
                 guard let engraver = Library.shared.engraver else { throw Music.Unfit("no engraver") }
-                let piece = try own.sheet.engraved(engraver, flows: true).piece, first = piece.notes.filter { $0.key > 0 }.map(\.start).min() ?? 0, isAlone = !(isAutomatic && course.isPlacing) && course.countsNotesAlone(item)
+                let piece = try own.sheet.engraved(engraver, flows: true).piece, first = piece.notes.filter { $0.key > 0 }.map(\.start).min() ?? 0
                 var tapping = Passage.Tapping(share: 100, isCopied: true)
                 (tapping.secret, tapping.shown, tapping.shownHand) = (isOpen ? [] : Set(piece.notes.indices), quiz.given && !question.isRow ? first + 1 : 0, question.hand)
                 if !quiz.exact, !question.isRow { (tapping.isMovable, tapping.isAnywhere) = ([.melody, .mode, .voices].contains(question.kind), [.bass, .progression].contains(question.kind)) }
@@ -1487,14 +1492,14 @@ final class SightReader {
     }
 
     /// Right with as many points as Sight reading asks for, and no key wrong. Only the first answer counts.
-    private func answer(_ own: Asked, _ passage: Passage, _ question: Placement.Question?) {
+    private func answer(_ own: Asked, _ number: Int, _ question: Placement.Question?) {
         course.answers = question
         ask()
-        let score = passage.score, share = score.count == 0 ? 0 : score.points / Double(score.count), item = own.question.item, isPlacing = isAutomatic && course.isPlacing
+        let passage = passages[number], score = passage.score, share = score.count == 0 ? 0 : score.points / Double(score.count), item = own.question.item, isPlacing = isAutomatic && course.isPlacing
         // Whoever strikes a key has answered, however far off the beat.
         guard !passage.heard.isEmpty else {
             log.notice("not judged \(item, privacy: .public): left alone")
-            if !isPlacing { repeated = own }
+            if read[number] != nil { repeats(number, isFree: false) } else if !isPlacing { repeated = own }
             return report = "Not played: not counted"
         }
         let isRight = passage.next == nil && !passage.reasons.contains { $0.mark == .wrong && $0.slips != [.rest] } && (passage.isFree || share >= course.hard)
@@ -1505,12 +1510,25 @@ final class SightReader {
             let seconds = passage.recording.map(\.off).max() ?? 0
             if own.question.isRow { course.answer(own.question.notes, keys(passage, of: own.question), seconds: seconds, right: isRight) } else { course.answer(heard: item, right: isRight, seconds: seconds) }
         }
-        if isRight { if own.question.phrase != nil { course.phraseWasRight() } } else if !isPlacing, own.time < 3 {
+        if isRight, own.question.phrase != nil { course.phraseWasRight() }
+        var next: String?
+        if let at = read[number] {
+            next = count(share, of: at, passage)
+            if !readings[at].isOver { repeats(number) }
+        } else if !isRight, !isPlacing, !own.stays, own.time < 3 {
             repeated = own
             repeated!.time += 1
+            next = "once more"
         }
-        report = [own.question.says, "\(share.formatted(.percent.precision(.fractionLength(0)))) right", passage.loss, repeated == nil ? nil : "once more"].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · ")
+        report = [own.question.says, "\(share.formatted(.percent.precision(.fractionLength(0)))) right", passage.loss, next].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · ")
         log.notice("report \(self.report!, privacy: .public)")
+    }
+
+    /// Counts a round of new music with the beat; what the page says of how it goes on.
+    private func count(_ share: Double, of own: Int, _ passage: Passage) -> String? {
+        readings[own].count(share)
+        log.notice("new music \(passage.id, privacy: .public), round \(self.readings[own].runs) with the beat: \(self.readings[own].last) of 100; \(self.readings[own].isOver ? "the next one comes" : "it stays", privacy: .public)")
+        return readings[own].words
     }
 
     /// The key that was struck for each note of a row; 0 for none.
@@ -2079,7 +2097,7 @@ final class SightReader {
         let passage = passages[answered], expression = passages[answered].express(touch: touch), score = passage.score, own = played[answered], part = parts[answered], beat = beaten[answered], chords = voiced[answered], sheet = led[answered]
         answered += 1
         if passage.tapping?.isHeard == true { return }
-        if let own = asked[number] { return answer(own, passage, questions[number]) }
+        if let own = asked[number] { return answer(own, number, questions[number]) }
         if passage.isPlayed { log.notice("judged \(passage.id, privacy: .public): \(passage.account, privacy: .public)") } else {
             let struck = passage.played.filter { $0[3] > 0 }.count
             log.notice("not judged \(passage.id, privacy: .public): left alone, \(struck) of \(passage.played.count) notes and \(passage.extras.count) other keys, \(self.settings.leastPlayed) % asked")
@@ -2110,9 +2128,7 @@ final class SightReader {
         var isFirst = true
         if let own = read[number] {
             isFirst = readings[own].runs == 0
-            readings[own].count(share(score))
-            climbed = readings[own].words
-            log.notice("new music \(passage.id, privacy: .public), round \(self.readings[own].runs) with the beat: \(self.readings[own].last) of 100; \(self.readings[own].isOver ? "the next one comes" : "it stays", privacy: .public)")
+            climbed = count(share(score), of: own, passage)
             if !readings[own].isOver, !settings.once { repeats(number) }
         }
         let stood = turns[number]

@@ -66,7 +66,10 @@ Single notes and the other questions take turns. With "Automatic" off, one of th
 
 ### Playing by ear
 
-The app plays a phrase of a tune with the beat; after a count-off the player plays it back in the same beat, in every key, in 12 levels. A phrase that was not right comes again, the third time with its notes.
+The app plays a phrase of a tune with the beat; after a count-off the player plays it back in the same beat, in every key, in 12 levels.
+
+- A phrase stays until it is perfect once, as in Sight reading. It is heard before each round, and from the second round in free tempo on its notes stand there.
+- Bass lines, progressions, scales and two voices from Notes and chords by ear do the same.
 
 ## Theory
 

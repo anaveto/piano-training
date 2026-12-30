@@ -22,9 +22,9 @@ struct Guide: Equatable {
     private static let swing = "Of two eighths, or of two sixteenths where it says 16ths, play the first one longer: about 2 : 1 at slow tempos, closer to even at fast ones."
     private static let doubled = " In a chord a note may be doubled in another octave."
     private static let steady = "The tempo stays as you set it."
-    /// Of new music.
-    private static func stays(_ settings: Settings) -> String {
-        settings.once ? "Each passage comes once, and then the next one, however it went." : "Over \(AtSight.easy)% right the first time, the next one comes. Otherwise it stays: in free tempo, then with the metronome, and so on, until it is perfect once with the metronome. Only the first time counts for your level. Skip leaves it."
+    /// Of new music. `isHeard`: it is found by ear.
+    private static func stays(_ settings: Settings, isHeard: Bool = false) -> String {
+        settings.once ? "Each passage comes once, and then the next one, however it went." : "Over \(AtSight.easy)% right the first time, the next one comes. Otherwise it stays: in free tempo, then with the metronome, and so on, until it is perfect once with the metronome. Only the first time counts for your level." + (isHeard ? " It sounds before each round. From the second round in free tempo on its notes stand there." : "") + " Skip leaves it."
     }
     /// Of Technique: how many of the keys come on a day.
     private static let climb = "You work on it until it is done for the day. Perfect, it gets a little faster. After a mistake you play it without a beat some times, so that your hands learn it right, and then slower. When it was perfect again a couple of times, or had its time, it rests until tomorrow. A little every day: over days and weeks the tempo grows by itself."
@@ -123,7 +123,7 @@ struct Guide: Equatable {
                     + (skill!.id == "alone" ? "While it changes, the metronome ticks only on the first beat of each bar: you keep the rest." : "The metronome follows."),
                 "The metronome": settings.divides && !facts.waits ? "Below \(settings.divideBelow) beats a minute it also ticks between the beats, lighter and higher, dividing them as the rhythm does." : nil,
                 "What counts": "When you press each key, against the beat, and how long you hold it. " + (settings.rhythm.judgesEvenness ? "Each note is also compared with those around it. " : "") + colours,
-                "How it goes on": facts.pushes ? climb : !settings.autoRhythm && settings.rhythm.kind == .echo ? stays(settings) : steady,
+                "How it goes on": facts.pushes ? climb : !settings.autoRhythm && settings.rhythm.kind == .echo ? stays(settings, isHeard: true) : steady,
                 "From easy to hard": "Quarters and halves; eighths; dotted notes and notes off the beat; three to a beat; sixteenths; fives and sevens; other metres; slower and faster; two rhythms against each other."])
         case .technique:
             guard let drill = Drill.split(item).flatMap({ Drill($0.group) }) else { return nil }
@@ -176,7 +176,8 @@ struct Guide: Equatable {
                 "What counts": kind.hasBeat && subject != .byEar ? "Notes, lengths, tempo and rests, as strictly as in Sight reading, \(isExact ? "in the right octave" : [.bass, .progression].contains(kind) ? "each in any octave" : "in any octave that you stay in")." + (kind == .progression && !isExact ? Self.doubled : "") + " The first try counts."
                     : kind == .melody ? "Notes, lengths, tempo and rests, as strictly as in Sight reading, \(isExact ? "in the right octave" : "in any octave that you stay in"). Of the easiest phrases only the notes count, until one was right. The first try counts."
                     : kind == .side ? "Only the direction: any key above or below the first note, or the same key."
-                    : "The right notes" + ([.staff, .far, .clef].contains(kind) ? ", in the written octave." : isExact ? ", in the right octave." : ", in any octave." + (kind.hasChords ? Self.doubled : "")) + (subject != .theory ? " The first try counts. The speaker button plays the question again." : "")])
+                    : "The right notes" + ([.staff, .far, .clef].contains(kind) ? ", in the written octave." : isExact ? ", in the right octave." : ", in any octave." + (kind.hasChords ? Self.doubled : "")) + (subject != .theory ? " The first try counts. The speaker button plays the question again." : ""),
+                "How it goes on": kind.hasBeat ? stays(settings, isHeard: true) : nil])
             // What the very item means, unless that would be the answer.
             if facts.isOpen || !Quiz.isAnswer(item), let text = Quiz.explained(item, besides: facts.isOpen ? nil : facts.asked) { own.rows.insert(Row(head: Quiz.name(item) ?? kind.title, text: text), at: 0) }
             return own

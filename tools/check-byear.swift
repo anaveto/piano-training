@@ -21,6 +21,10 @@ struct Run { let r: SightReader, st: Statistics, hand: Hand, course: Course }
 /// The phrase before the exercise of this number comes again.
 @MainActor func again(_ r: SightReader, _ number: Int = 2) -> Bool { r.repeated != nil || r.asked[number].map { $0.time > 1 || $0.question.notes == r.asked[number - 1]?.question.notes && $0.question.key == r.asked[number - 1]?.question.key } ?? false }
 @MainActor func finish(_ run: Run, _ answered: Int) { run.hand.go(Clock.now + 240) { run.r.answered >= answered || run.r.phase == .stopped } }
+/// What came: heard, in free tempo with its notes hidden or there, with the beat.
+@MainActor func way(_ r: SightReader) -> String {
+    r.passages[..<r.answered].map { $0.tapping?.isHeard == true ? "heard" : $0.isPractice ? $0.secret.isEmpty ? "free, with notes" : "free" : "beat" + ($0.secret.isEmpty ? " with notes" : "") }.joined(separator: ", ")
+}
 @MainActor func rest(_ p: Passage) -> Piece.Note? { let first = p.piece.notes.filter { $0.key > 0 }.map(\.start).min()!, last = p.piece.notes.filter { $0.key > 0 }.map(\.start).max()!; return p.piece.notes.first { $0.key == 0 && $0.staff == 0 && $0.start > first && $0.start < last && $0.end > $0.start } }
 
 @MainActor func go() {
@@ -69,7 +73,7 @@ struct Run { let r: SightReader, st: Statistics, hand: Hand, course: Course }
     let plans: [(String, Bool?, Plan)] = [
         ("all right", true, { h, _ in h }),
         ("another octave", true, { h, _ in h.map { Hit(key: $0.key + 12, on: $0.on, off: $0.off) } }),
-        ("a little detached", true, { h, _ in h.map { Hit(key: $0.key, on: $0.on, off: $0.on + 0.7 * ($0.off - $0.on)) } }),
+        ("a little detached", true, { h, _ in h.map { Hit(key: $0.key, on: $0.on, off: $0.off - min(0.4, 0.2 * ($0.off - $0.on))) } }),
         ("wrong lengths", false, { h, _ in h.map { Hit(key: $0.key, on: $0.on, off: $0.on + 0.25 * ($0.off - $0.on)) } }),
         ("a rest left out", false, { h, p in rest(p).map { r in h.map { let by = $0.on >= p.start + Double(r.end) * p.tick - 0.01 ? Double(r.end - r.start) * p.tick : 0; return Hit(key: $0.key, on: $0.on - by, off: $0.off - by) } } ?? [] }),
         ("at 80 %", false, { h, p in h.map { Hit(key: $0.key, on: p.start + ($0.on - p.start) / 0.8, off: p.start + ($0.off - p.start) / 0.8) } }),
@@ -92,17 +96,23 @@ struct Run { let r: SightReader, st: Statistics, hand: Hand, course: Course }
     for (level, tempo, kind, (name, isRight, plan)) in cases {
         var run = begin(level, tempo, plan)
         let fits = kinds.first(where: { $0.0 == kind })?.1
-        func isFit() -> Bool { fits?(run.r.asked[1]!.sheet) != false && (name != "at 80 %" || isLong(run.r.passages[1], run.r.settings.timing)) }
+        // A key that is struck again has to come up before: not of too many notes.
+        func isStruckAgain(_ p: Passage) -> Bool { let keys = p.piece.notes.filter { $0.key > 0 }.sorted { $0.start < $1.start }.map(\.key); return zip(keys, keys.dropFirst()).filter { $0 == $1 }.count * 4 >= keys.count }
+        // A rest that is hardly longer than any note may be early is no fault when it is left out.
+        func isHeard(_ p: Passage, _ allowed: Int) -> Bool { rest(p).map { Double($0.end - $0.start) * p.pace >= 2 * Double(allowed) / 1000 } ?? true }
+        func isFit() -> Bool { fits?(run.r.asked[1]!.sheet) != false && (name != "at 80 %" || isLong(run.r.passages[1], run.r.settings.timing)) && (name != "a rest left out" || isHeard(run.r.passages[1], run.r.settings.timing))
+            && (name != "wrong lengths" || !isStruckAgain(run.r.passages[1])) }
         for _ in 0..<600 where !isFit() { run = begin(level, tempo, plan) }
         guard isFit() else { expect("a phrase\(kind.isEmpty ? "" : " with \(kind)") for \(name)", false); continue }
         if fits != nil { met[kind, default: 0] += 1 }
         finish(run, 2)
         let p = run.r.passages[1], asked = run.st.session(.byEar).values.reduce(Tally(), +), time = run.r.asked[1]!.sheet.bars[0].time!
         if name == "a rest left out", rest(p) == nil { print("--   level \(level) at \(tempo) \(name): the phrase has none"); continue }
-        let got = !again(run.r), share = p.score.count == 0 ? 0 : p.score.points / Double(p.score.count)
+        // Over 90 of 100 the next one comes, also where a note is missing and it does not count as right.
+        let stays = again(run.r), share = p.score.count == 0 ? 0 : p.score.points / Double(p.score.count), got = asked.points == 1
         let want = isRight == true
         if got, isRight == false { passed.append("level \(level) at \(tempo) \(name) \(Int(100 * share)) %") }
-        let isIt: Bool = isRight == nil ? asked.count == 0 && !got : got == want && asked.count == 1 && asked.points == (want ? 1 : 0)
+        let isIt: Bool = isRight == nil ? asked.count == 0 && stays : got == want && asked.count == 1 && stays == (AtSight.percent(share) <= AtSight.easy)
         expect("level \(level) at \(tempo) \(time.beats)/\(time.unit)\(p.piece.upbeat > 0 ? " upbeat" : "") \(name)", isIt, "\(summary(p)); course \(asked.points)/\(asked.count); \(row(p))")
     }
     print("forced: \(met)")
@@ -112,16 +122,17 @@ struct Run { let r: SightReader, st: Statistics, hand: Hand, course: Course }
         finish(run, 2)
         expect("another octave where the right one is asked for", again(run.r), summary(run.r.passages[1]))
     }
-    // MARK: Three times
+    // MARK: Until it is perfect once
     do {
-        let run = begin(3, 90, plan("a wrong note"))
-        finish(run, 2)
-        let id = run.r.asked[1]?.question.notes
-        finish(run, 4); finish(run, 6)
-        let r = run.r, hidden = [1, 3, 5].map { !r.passages[$0].secret.isEmpty }, tally = run.st.session(.byEar).values.reduce(Tally(), +)
-        run.hand.go(Clock.now + 6) { r.passages.count > 7 }
-        expect("three times, the last with its notes, then another one", hidden == [true, true, false] && r.asked[5]?.question.notes == id && r.asked[7]?.time == 1 && r.asked[7]?.question.notes != id, "hidden \(hidden)")
+        let run = begin(3, 90, plan("a wrong note")), r = run.r
+        finish(run, 10)
+        let same = r.asked.filter { $0.key < 10 }.allSatisfy { $0.value.question.notes == r.asked[1]!.question.notes }, tally = run.st.session(.byEar).values.reduce(Tally(), +)
+        expect("a wrong one stays: \(way(r))", way(r) == "heard, beat, heard, free, heard, beat, heard, free, with notes, heard, beat" && same)
         expect("only the first answer counts", tally.count == 1, "\(tally.count)")
+        run.hand.change = { _, _, _, hit in [hit] }
+        finish(run, 14)
+        run.hand.go(Clock.now + 6) { r.passages.count > 15 }
+        expect("perfect once, another one comes", r.asked[13]?.question.notes == r.asked[1]!.question.notes && r.asked[15]?.time == 1 && r.asked[15]?.question.notes != r.asked[1]!.question.notes)
     }
     // MARK: Notes alone
     do {
@@ -198,7 +209,7 @@ struct Run { let r: SightReader, st: Statistics, hand: Hand, course: Course }
             let (r, st, hand, _) = ask(question, plan)
             hand.go(Clock.now + 240) { r.answered >= 2 || r.phase == .stopped }
             let p = r.passages[1], share = p.score.points / Double(max(1, p.score.count))
-            expect("\(name) \(what)", !again(r) == isRight && r.score.answers == 1 && r.score.right == (isRight ? 1 : 0), "\(Int(100 * share)) %; \(summary(p)); answers \(st.session(.notes).values.reduce(Tally(), +)); \(row(p))")
+            expect("\(name) \(what)", again(r) == (question.isRow ? !isRight : AtSight.percent(share) <= AtSight.easy) && r.score.answers == 1 && r.score.right == (isRight ? 1 : 0), "\(Int(100 * share)) %; \(summary(p)); answers \(st.session(.notes).values.reduce(Tally(), +)); \(row(p))")
         }
         let (r, _, hand, player) = ask(question, wrong)
         var ended = 0
@@ -206,6 +217,13 @@ struct Run { let r: SightReader, st: Statistics, hand: Hand, course: Course }
         let isHidden = r.passages[0].symbols.allSatisfy { $0.name == " " }
         hand.go(Clock.now + 400) { r.phase == .stopped }
         let last = r.passages.last!
+        guard question.isRow else {
+            expect("\(name): it stays until it is perfect once", ended == 0 && r.score.answers == 1 && isHidden && way(r).hasPrefix("heard, beat, heard, free, heard, beat, heard, free, with notes, heard, beat"), way(r))
+            hand.change = { _, _, _, hit in [hit] }
+            hand.go(Clock.now + 200) { r.phase == .stopped }
+            expect("\(name): perfect once, it is handed back", ended == 1 && r.score.answers == 1, "ended \(ended); \(summary(r.passages.last!))")
+            continue
+        }
         expect("\(name): three times, then handed back", ended == 1 && r.passages.count == 6 && last.secret.isEmpty && !r.passages[3].secret.isEmpty && r.score.answers == 1 && isHidden && !last.symbols.contains { $0.name == " " }, "\(r.passages.count) exercises, ended \(ended)")
         expect("\(name): the app plays all of it, three times", player.performed.count == 3 && player.performed.allSatisfy { $0.notes.count == question.sounds.count || question.isRow && $0.notes.count == question.notes.count }, "\(player.performed.map { $0.notes.count }) of \(question.sounds.count), as loud as \(Set(player.performed[0].notes.map { $0.velocity ?? 0 }).sorted())")
         let (same, _, again2, _) = ask(question, nil)
@@ -216,8 +234,8 @@ struct Run { let r: SightReader, st: Statistics, hand: Hand, course: Course }
     }
     do {
         let (r, st, hand, _) = ask(item("progression:I-V-vi-IV"), isNew: true, wrong)
-        hand.go(Clock.now + 200) { r.answered >= 4 }
-        expect("a new one: its notes from the second time on, nothing is counted", r.score.answers == 0 && st.session(.notes).isEmpty && r.passages[2].secret.isEmpty && !r.passages[0].secret.isEmpty)
+        hand.go(Clock.now + 200) { r.answered >= 6 }
+        expect("a new one stays too, and nothing is counted: \(way(r))", r.score.answers == 0 && st.session(.notes).isEmpty && way(r) == "heard, beat, heard, free, heard, beat")
     }
     do {
         let (r, _, st, hand) = session(.notes, Settings())
