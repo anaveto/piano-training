@@ -101,6 +101,7 @@ import Testing
         try await app.turn(row)
         try await app.wait(5, "it is switched off") { Pieces.shared.all[0].excerpts.map(\.isOn) == [false, true] }
         try await app.tap("Start")
+        try await app.tap("Begin")
         try await app.see(both, begins: true, within: 15)
         #expect(app.one(plain + " ·", begins: true) == nil)
         try await app.close()

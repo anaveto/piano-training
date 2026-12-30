@@ -22,9 +22,8 @@ import Testing
     /// All of a photo or some of its bars; these are chosen by taps, and by the knobs at both ends.
     @Test(.enabled(if: PhotoReader.isThere)) func barsInAPicture() async throws {
         Made.begin()
-        Inbox.shared.file = try picture()
         let app = try await Visit()
-        try await app.tap("Learn a piece")
+        Inbox.shared.file = try picture()
         try await app.see("Only some bars", within: 20)
         #expect(app.one("The whole piece") != nil)
         try await app.tap("Only some bars")
