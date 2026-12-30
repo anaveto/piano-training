@@ -53,6 +53,43 @@ import Testing
         try await closed.close()
     }
 
+    /// Minutes that come in while another page stands before the first one are in its bars on the way back: it looks as if it were opened afterwards.
+    @Test(arguments: [[Subject.keys: 420.0, .notes: 300, .chords: 100], [.keys: 420, .notes: 300, .chords: 300, .theory: 340, .rhythm: 500, .technique: 620, .leads: 200, .harmony: 280]])
+    func barsBehindAnotherPage(_ today: [Subject: Double]) async throws {
+        let statistics = try practised([1: today.mapValues { $0 * 1.2 }, 2: [.keys: 733, .notes: 545, .chords: 585]]), open = #"{"homeOpen":["week"]}"#
+        func add(_ subject: Subject, _ seconds: Double) {
+            let now = Date.now
+            for back in stride(from: seconds, through: 0, by: -20) { statistics.practise(subject, now: now - back) }
+            statistics.rest(now: now)
+        }
+        /// Points that differ, of a hundred thousand.
+        func off(_ one: UIImage, _ other: UIImage) -> Int {
+            let all = [one, other].map { picture in
+                let image = picture.cgImage!, (wide, high) = (image.width, image.height)
+                var points = [UInt8](repeating: 0, count: wide * high)
+                points.withUnsafeMutableBytes { CGContext(data: $0.baseAddress, width: wide, height: high, bitsPerComponent: 8, bytesPerRow: wide, space: CGColorSpaceCreateDeviceGray(), bitmapInfo: 0)!.draw(image, in: CGRect(x: 0, y: 0, width: wide, height: high)) }
+                return points
+            }
+            return zip(all[0], all[1]).count { abs(Int($0) - Int($1)) > 12 } * 100_000 / all[0].count
+        }
+        let app = try await Visit(open, statistics: statistics), before = app.drawn.picture, first = try #require(today.keys.first)
+        // A minute first, then the rest, each time with the other page in front.
+        for own in [[first: 60], today.merging([first: today[first]! - 60]) { $1 }] {
+            try await app.tap("Sight reading")
+            try await app.gone("Automatic practice")
+            for (subject, seconds) in own { add(subject, seconds) }
+            try await app.back()
+            try await app.see("Automatic practice")
+        }
+        try await app.drawn.settle()
+        let after = app.drawn.picture
+        try await app.close()
+        let fresh = try await Visit(open, statistics: statistics), right = fresh.drawn.picture
+        #expect(off(after, right) < 5 && off(before, right) > 50, "\(off(after, right)) of 100000 points differ from the page opened afterwards, \(off(before, right)) from the page before")
+        for (name, picture) in [("before", before), ("after", after), ("right", right)] { Attachment.record([UInt8](picture.pngData()!), named: "\(today.count) \(name).png") }
+        try await fresh.close()
+    }
+
     /// All statistics: the sum of a week, a month, a year and of all time; a training leads to its answers, the most errors first.
     @Test func statistics() async throws {
         var days: [Int: [Subject: Double]] = [10: [.keys: 1200], 100: [.technique: 2400], 500: [.notes: 4800]]

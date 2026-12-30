@@ -1,10 +1,9 @@
 // Checks the search for a piece by its notes against the program that it was measured with, and its limits.
+//   tools/session/build.sh OUT tools/check-identify.swift -O
 //   check-identify IDENTIFY.notes [QUERIES UNITS.json OUT.csv]     QUERIES: excerpts and that program's answers (work: scripts/identify/queries.py)
 //   check-identify IDENTIFY.notes pages PAGES.json LIST FOLDER     PAGES: what that program found on pages; LIST: Repertoire.list; FOLDER: what the photo reader read of them, as MusicXML, and words.jsonl
 import Foundation
-import os
 
-let log = Logger(subsystem: "check", category: "check")
 var failed = 0
 func check(_ right: Bool, _ what: String) {
     if !right { failed += 1 }

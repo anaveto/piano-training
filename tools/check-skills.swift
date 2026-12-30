@@ -1,9 +1,8 @@
 // Check-ups with simulated players whose level is given, and a record of notes with gaps put into it, which must be found again.
-//   swiftc -swift-version 5 -o check-skills check-skills.swift(as main.swift) no-passages.swift ../PianoTraining/{SkillMap,Placement,Course,Statistics,NoteLog,Metre,Rhythm,RhythmWriter,Technique,Leaps,FirstSteps,TechniqueForms,Harmony,OwnChords,Accompaniment,Voicing,Quiz,Theory,TheoryOrder,KeyOrder,Harmonising,Solo,Lead,Sheet,Engraver…}.swift; check-skills EMPTY_FOLDER
+//   tools/session/build.sh OUT tools/check-skills.swift -O
+//   check-skills EMPTY_FOLDER
 import Foundation
-import os
 
-let log = Logger(OSLog.disabled)
 var bad = 0
 func expect(_ name: String, _ ok: Bool) { print(ok ? "ok  " : "BAD ", name); if !ok { bad += 1 } }
 let root = URL(fileURLWithPath: CommandLine.arguments[1])

@@ -1,10 +1,8 @@
 // Begins from a state that the app saved, and checks that nothing of the speeds is lost and where the first exercise of each training begins.
-//   swiftc -swift-version 5 -o check-saved check-saved.swift(as main.swift) ../PianoTraining/{Practice,Climbing,Metre,Rhythm,RhythmWriter,Course,Pieces,Push,Kept,Technique}.swift
+//   tools/session/build.sh OUT tools/check-saved.swift
 //   check-saved FOLDER     FOLDER: a copy, with settings.plist and Application Support; the course writes into it
 import Foundation
-import os
 
-let log = Logger(OSLog.disabled)
 var bad = 0
 func expect(_ name: String, _ ok: Bool) { print(ok ? "ok  " : "BAD ", name); if !ok { bad += 1 } }
 @MainActor func go() throws {

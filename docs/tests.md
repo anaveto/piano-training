@@ -51,6 +51,11 @@ What iPadOS makes of a print can be saved from its dialogue (share sign, "Save t
 
 `tools/check-*.swift` go through all the music, all keys and long times, or measure. They run on the Mac, without a simulator; the first lines of each file say how. What a single case shows goes into `RuleTests/`.
 
+    tools/session/build.sh check-harmony tools/check-harmony.swift -O
+    tools/session/build.sh types
+
+The first line builds one of them. It finds the app's files by itself, so no program keeps a list of them, and the app's part is compiled once: with `PART=FOLDER` it stays there for the next program. `types` looks in a little over a minute whether all of them can still be built.
+
 `tools/check-kept.swift` begins from what each earlier version kept on the iPad (docs/release.md, step 0), as the app does at its first start after an update, and once more from what this version made of it.
 
 `tools/check-figures.swift` checks the figures of Scales and exercises and the octave lines of all music: `leaps` (back and forth, within the reach), `places` (every leap in every key as drawn: at most three ledger lines, each position written in one way, the hand of each note known), `same` (the same number, the same notes), `leads`, `lines` and `exercises` (notes beyond the third ledger line), `ranges` (where each pattern lies) and `draw` (pictures).

@@ -1,5 +1,6 @@
 // Changes the settings while an exercise is open, in each training with a beat and in the questions: which exercise stands there after it, from where,
-// what is counted. Built and run as check-session.swift; a word as the argument runs only the parts whose name has it.
+// what is counted. Run as check-session.swift; a word as the argument runs only the parts whose name has it.
+//   tools/session/build.sh OUT tools/check-change.swift
 import Foundation
 
 setvbuf(stdout, nil, _IOLBF, 0)

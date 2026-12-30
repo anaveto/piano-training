@@ -1,11 +1,9 @@
+//   tools/session/build.sh OUT tools/check-scale.swift
 import Foundation
-import os
 import SwiftUI
 
 // The one scale: every curve rises, goes there and back, and covers all that the app takes; a limit in halves stays where it is set.
 /// In the app from Palette.swift.
-extension Color { static let paper = Color.white }
-let log = Logger(OSLog.disabled)
 var failures = 0
 func expect(_ name: String, _ isRight: Bool) { print(isRight ? "ok   \(name)" : "BAD  \(name)"); if !isRight { failures += 1 } }
 let ends: [(String, Scale, ClosedRange<Double>)] = [("extracts", .reading, 0...10), ("lead sheets", .lead, 1...10), ("melodies", .melody, 1...Double(Phrase.levels)), ("two voices", .voices, 1...Double(Duet.levels)), ("tunes", .tune, 1...Double(Harmonising.levels))]

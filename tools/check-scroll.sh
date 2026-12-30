@@ -1,6 +1,6 @@
 #!/bin/zsh
 # check-scroll.sh: builds the page of sight reading for this Mac and films it with tools/check-scroll.swift, as a small and a large iPad,
-# upright and across. It needs the exercise files. With arguments only these films: check-scroll.sh "820 1180 slow".
+# upright and across. It needs the exercise files. With arguments only these films: check-scroll.sh "820 1180 slow"; `build` only builds it.
 set -e
 # The command line tools alone cannot build pages: they lack SwiftUI's macros.
 export DEVELOPER_DIR=/Applications/Xcode-27.2.0.app/Contents/Developer
@@ -22,5 +22,6 @@ ln -s $app/*.(bank|scores|leads|pieces|otf) $root/Verovio/data $build
 # Three at a time.
 for size in "744 1133" "1133 744" "1032 1376" "1376 1032"; do for kind in counted joined piece; do print $size $kind; done; done > $build/films
 for size in "820 1180" "1180 820"; do for kind in slow free rhythm technique leads harmony; do print $size $kind; done; done >> $build/films
+[[ ${1:-} == build ]] && exit
 [ $# -gt 0 ] && print -l "$@" > $build/films
 < $build/films xargs -L 1 -P 3 $build/check-scroll

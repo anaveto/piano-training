@@ -1,10 +1,8 @@
 // What the app finds in a book that came as a PDF (BookFile.swift): its title and its pieces with their pages.
-//   swiftc -O -swift-version 5 -o check-bookfile check-bookfile.swift(as main.swift) ../PianoTraining/BookFile.swift part.swift; check-bookfile FILE.pdf [all]...
-//   part.swift: struct Book { struct Part { var title: String, page: Int, count: Int } }
-import os
+//   tools/session/build.sh OUT tools/check-bookfile.swift
+//   check-bookfile FILE.pdf [all]...
 import PDFKit
 
-let log = Logger(OSLog.disabled)
 let isWhole = CommandLine.arguments.contains("all")
 for path in CommandLine.arguments.dropFirst() where path != "all" {
     guard let document = PDFDocument(url: URL(fileURLWithPath: path)) else { print("not opened:", path); continue }

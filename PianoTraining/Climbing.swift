@@ -300,7 +300,7 @@ extension Course {
 
     /// A progression comes in one key, with the same notes each time, until it is put away for the day; then in the next key, while it has time.
     func climb(harmony group: String) -> Climb? {
-        let form = Self.split(form: group).form, isNew = form == nil ? isUnplayed(group) : !Speeds.shared.knows(Self.id(harmony: group))
+        let form = Self.split(form: group).form
         let climb = Speeds.shared.climb(Self.id(harmony: group), keys(harmony: group), start: form == nil ? Int(tempo(harmony: group).rounded()) : settings.push.firstTempo, most: goal(harmony: group), reads: settings.harmony.practice != .off, settings.push)
         log.notice("climb \(group, privacy: .public) \(climb?.account ?? "had its turn today", privacy: .public)")
         return climb

@@ -1,11 +1,10 @@
 // Checks the printed pages: every file whole, the words, the pages and their turns, the booklet, the file kept with a piece.
+//   tools/session/build.sh OUT tools/check-print.swift
 //   check-print RESOURCES FOLDER [FILE...]     RESOURCES: the app's fonts and data/; FOLDER: empty.
 // Without files the checks of the program; with files a line for each, with what is not on its pages, then the sums.
 import CoreGraphics
 import Foundation
-import os
 
-let log = Logger(subsystem: "check", category: "check")
 var failed = 0
 setvbuf(stdout, nil, _IOLBF, 0)
 func check(_ right: Bool, _ what: String) {

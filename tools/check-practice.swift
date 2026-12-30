@@ -1,10 +1,9 @@
 // Runs automatic practice (Practice.swift) with made-up players over half a year and checks what it gives them.
-//   swiftc -swift-version 5 -o check-practice check-practice.swift(as main.swift) ../PianoTraining/{Practice,Changes,Areas,Climbing,Rhythm,RhythmWriter,Course,SkillMap,Placement,Pieces,Repertoire,Books,SheetEdit,SheetRepair,Sheet,SheetSigns,Signs,SheetPlayed,SheetNotation,TechniqueNotation,Engraver,Passage,Swing,Expression,Library,Fit,Statistics,NoteLog,Music,Evenness,Push,Kept,Day,Shade,Bank,ChordTypes,ChordOrder,Technique,Leaps,FirstSteps,Metre,Metronome,TechniqueForms,Harmony,OwnChords,Accompaniment,Voicing,Quiz,Theory,TheoryOrder,KeyOrder,Examples,Harmonising,Solo,Lead,Finds,Learning,RepertoireNext,Scale,Stumbles,Ticks,WorkTime}.swift; check-practice
+//   tools/session/build.sh OUT tools/check-practice.swift -O
+//   check-practice
 // Each player runs in a process of their own, all at the same time. The app keeps the open session in one place, which they share: it is not read here. Nothing is saved: a file for each answer would take minutes.
 import Foundation
-import os
 
-let log = Logger(OSLog.disabled)
 // Without check-ups (tools/check-skills.swift has them), unless one is asked for: `CHECKUPS=1`, and `FROM=folder` begins with the progress saved there (Application Support/course).
 // `check-practice 4 56` runs one player for so many days; `MINUTES=60 SPEED=80` give the player so much time on every day and such fingers, `ENDS=hand` ends each day in the middle of what comes; `SHARES=1` prints each area's minutes, longest wait and strength; `KEYS=15 GAP=30` set "Keys a day" of Technique and the days within which weak areas take turns.
 let environment = ProcessInfo.processInfo.environment
@@ -15,7 +14,7 @@ func expect(_ name: String, _ ok: Bool) { print(ok ? "ok  " : "BAD ", name); if 
 
 /// Learns an item with every time it is asked, and forgets a part of it from day to day, less of it with each day on which it was asked:
 /// what is met again at growing distances stays (the spacing effect, on which the app's own distances rest).
-struct Player {
+struct Learner {
     let name: String
     /// Right answers to something new, how fast that rises, and how much a day takes away.
     let first: [Subject: Double], gain: [Subject: Double], loss: Double
@@ -72,7 +71,7 @@ func date(_ day: Int) -> Date { Calendar.current.date(byAdding: .day, value: day
 /// What a round of the ladder comes to: in free tempo it was played to its end.
 func round(of climb: Climb, _ isClean: Bool) -> Climb.Turn { if case .free = climb.round { .free } else { isClean ? .clean : .mistake } }
 
-@MainActor func run(_ player: Player, _ days: Int) -> Report {
+@MainActor func run(_ player: Learner, _ days: Int) -> Report {
     var report = Report()
     var root = URL(fileURLWithPath: "/dev/null/none")
     if let from = environment["FROM"] {
@@ -484,19 +483,19 @@ func round(of climb: Climb, _ isClean: Bool) -> Climb.Turn { if case .free = cli
     if CommandLine.arguments.count < 2 || CommandLine.arguments[1] == "turns" { turns(); if CommandLine.arguments.count > 1 { return print(bad == 0 ? "all checks passed" : "\(bad) BAD") } }
     let ear: [Subject: Double] = [.notes: 0.5, .chords: 0.45], slow: [Subject: Double] = [.notes: 0.18, .chords: 0.18]
     let players = [
-        Player(name: "even, 30 minutes a day", first: ear, gain: slow, loss: 0.04, reads: 2, rises: 0.002, speed: 200, minutes: { _ in 30 }),
-        Player(name: "even, 60 minutes a day", first: ear, gain: slow, loss: 0.04, reads: 2, rises: 0.002, speed: 200, minutes: { _ in 60 }),
-        Player(name: "even, 120 minutes a day", first: ear, gain: slow, loss: 0.04, reads: 2, rises: 0.002, speed: 200, minutes: { _ in 120 }),
-        Player(name: "weak ear, 30 minutes a day", first: [.notes: 0.25, .chords: 0.7], gain: [.notes: 0.06, .chords: 0.35], loss: 0.05, reads: 3.5, rises: 0.002, speed: 320, minutes: { _ in 30 }),
-        Player(name: "strong in all, 45 minutes a day", first: [.notes: 0.93, .chords: 0.9], gain: [.notes: 0.5, .chords: 0.5], loss: 0.02, reads: 7, rises: 0.001, speed: 400, minutes: { _ in 45 }),
-        Player(name: "weak ear, theory and chords, plays well, 30 minutes", first: [.notes: 0.3, .chords: 0.35], gain: [.notes: 0.12, .chords: 0.15], loss: 0.04, reads: 5, rises: 0.001, speed: 450, minutes: { _ in 30 }),
-        Player(name: "the same, 120 minutes", first: [.notes: 0.3, .chords: 0.35], gain: [.notes: 0.12, .chords: 0.15], loss: 0.04, reads: 5, rises: 0.001, speed: 450, minutes: { _ in 120 }),
+        Learner(name: "even, 30 minutes a day", first: ear, gain: slow, loss: 0.04, reads: 2, rises: 0.002, speed: 200, minutes: { _ in 30 }),
+        Learner(name: "even, 60 minutes a day", first: ear, gain: slow, loss: 0.04, reads: 2, rises: 0.002, speed: 200, minutes: { _ in 60 }),
+        Learner(name: "even, 120 minutes a day", first: ear, gain: slow, loss: 0.04, reads: 2, rises: 0.002, speed: 200, minutes: { _ in 120 }),
+        Learner(name: "weak ear, 30 minutes a day", first: [.notes: 0.25, .chords: 0.7], gain: [.notes: 0.06, .chords: 0.35], loss: 0.05, reads: 3.5, rises: 0.002, speed: 320, minutes: { _ in 30 }),
+        Learner(name: "strong in all, 45 minutes a day", first: [.notes: 0.93, .chords: 0.9], gain: [.notes: 0.5, .chords: 0.5], loss: 0.02, reads: 7, rises: 0.001, speed: 400, minutes: { _ in 45 }),
+        Learner(name: "weak ear, theory and chords, plays well, 30 minutes", first: [.notes: 0.3, .chords: 0.35], gain: [.notes: 0.12, .chords: 0.15], loss: 0.04, reads: 5, rises: 0.001, speed: 450, minutes: { _ in 30 }),
+        Learner(name: "the same, 120 minutes", first: [.notes: 0.3, .chords: 0.35], gain: [.notes: 0.12, .chords: 0.15], loss: 0.04, reads: 5, rises: 0.001, speed: 450, minutes: { _ in 120 }),
         // As the user's first two days: thirds and fifths by ear 45 % right, theory 60 %, chord symbols of three notes 85 %, progressions by symbols 5 to 20 %, 2 against 3 59 %.
         user(30), user(60), user(120),
-        Player(name: "every third day, 40 minutes", first: [.notes: 0.5, .chords: 0.4], gain: [.notes: 0.15, .chords: 0.15], loss: 0.08, reads: 1.5, rises: 0.002, speed: 90, minutes: { $0 % 3 == 0 ? 40 : 0 }),
+        Learner(name: "every third day, 40 minutes", first: [.notes: 0.5, .chords: 0.4], gain: [.notes: 0.15, .chords: 0.15], loss: 0.08, reads: 1.5, rises: 0.002, speed: 90, minutes: { $0 % 3 == 0 ? 40 : 0 }),
     ]
-    func user(_ minutes: Int) -> Player {
-        Player(name: "as the user's first days, \(minutes) minutes", first: [.notes: 0.55, .chords: 0.7, .byEar: 0.45, .theory: 0.6], gain: [.notes: 0.15, .chords: 0.2], loss: 0.04, reads: 4, rises: 0.001, speed: 450, minutes: { _ in minutes },
+    func user(_ minutes: Int) -> Learner {
+        Learner(name: "as the user's first days, \(minutes) minutes", first: [.notes: 0.55, .chords: 0.7, .byEar: 0.45, .theory: 0.6], gain: [.notes: 0.15, .chords: 0.2], loss: 0.04, reads: 4, rises: 0.001, speed: 450, minutes: { _ in minutes },
                worse: ["harmony": 0.3, "rhythm.2v3": 0.4, "rhythm.3v2": 0.4, "rhythm.3v4": 0.3, "rhythm.4v3": 0.3], leaps: environment["LEAPS"].flatMap(Int.init) ?? 1000)
     }
     func per(_ value: Double) -> String { "\(Int((100 * value).rounded())) %" }
