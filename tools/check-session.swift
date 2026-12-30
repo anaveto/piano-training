@@ -2055,8 +2055,9 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
         trainer.key(60, true, at: part - 0.08); trainer.key(60, false, at: part - 0.02)
         wait(20) { sign.look(); return trainer.beat >= (way == .fours ? 49 : 2) }
         print("    \(name): \(sign.told())")
-        let once = "listen 4 3 2 1 play"
-        same(name, "\(first) / \(sign.take()) \(trainer.strays)", !listens ? "- / - 0" : way == .fours ? "listen - / listen 4 3 2 1 play \(once) 1" : "listen - / \(once) 1")
+        // Four beats at 60 are sixteen at 240, as many as the app's four bars have.
+        let once = (1...16).reversed().map(String.init).joined(separator: " ") + " play"
+        same(name, "\(first) / \(sign.take()) \(trainer.strays)", !listens ? "- / - 0" : way == .fours ? "listen - / listen \(once) \(once) 1" : "listen - / listen \(once) 1")
         trainer.stop()
     }
 }
@@ -2213,6 +2214,8 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
     (reader, player, statistics, hand) = session(.technique, settings)
     let check = lines {
         reader.start(settings, waiting: false)
+        // Without its last note a round is judged a moment after its end.
+        hand.change = { number, tick, _, hit in tick == reader.passages[number].piece.notes.filter { $0.key > 0 }.map(\.start).max() ? [] : [hit] }
         // The last one that stands there, as its answer decides on the next.
         hand.go(5000) { reader.phase == .stopped || reader.isWaiting && reader.answered == reader.playing && Clock.now > reader.passages[reader.playing].end + 0.01 }
         print("     the check-up at \(Int(Clock.now) - 2000) s: \(reader.phase), \(reader.answered) of \(reader.passages.count) answered, \(reader.course.placement?.questions ?? 0) questions")

@@ -211,14 +211,35 @@ struct Run { let r: SightReader, st: Statistics, hand: Hand, course: Course }
         let spans = r.passages[..<r.answered].filter { !$0.isFree }.map { ($0.start + 0.05, $0.start + $0.sounds($0.piece.ticks) * $0.pace - 0.05) }, inside = player.clicks.filter { own in spans.contains { own.at > $0.0 && own.at < $0.1 } }.count, before = player.clicks.count - inside
         expect("\(name): \(inside) ticks while it is heard and played, \(before) at the count-offs, the place marked \(blind) times where it should not be", (ticks ? inside > 0 : inside == 0) && before > 0 && blind == 0)
     } }
-    // The first note, at the very beginning alone.
+    // In free tempo each key has its color, also where it was certain only later: a search for the first key, a wrong one in the middle, and all of it once more.
+    var bare = 0, unlike: [String] = [], all = 0
+    for level in 1...Phrase.levels { for index in 0..<8 {
+        guard let piece = try? Question("melody:\(level)", in: keys, tempo: 90, given: true, phrase: index)?.sheet(tempo: 90)?.engraved(theEngraver, flows: true).piece else { continue }
+        var tapping = Passage.Tapping(share: 100, isByEar: true, isCopied: true); (tapping.secret, tapping.isMovable) = (Set(piece.notes.indices), true)
+        let p = Passage(piece, Settings(), tempo: 90, hand: nil, caption: "", item: "melody:\(level)", extract: ("", "", 0), tapping: tapping).practice(isFree: true, keepsSecret: true, round: "")
+        p.free()
+        let own = piece.notes.filter { $0.key > 0 && $0.end > $0.start }.sorted { $0.start < $1.start }.map(\.key), wrong = (own[0] - 6 ..< own[0]).filter { !own.contains($0) }.prefix(2), half = own.count / 2, off = own[half] + 1
+        let struck = wrong.map { ($0, false) } + own[..<half].map { ($0, true) } + (own.contains(off) ? [] : [(off, false)]) + own[half...].map { ($0, true) } + own.map { ($0, true) }
+        for (number, one) in struck.enumerated() { let time = 0.5 * Double(number + 1); p.add(press: one.0, at: time, as: p.follow(p.own(one.0, at: time), at: time, velocity: 60)) }
+        all += struck.count; bare += p.presses.filter { p.mark($0) == nil }.count
+        for (press, one) in zip(p.presses, struck) where p.mark(press) != nil && (p.mark(press) == .right) != one.1 { unlike.append("level \(level), \(index): \(one.0) \(p.mark(press)!)") }
+    } }
+    expect("free tempo: of \(all) keys \(bare) have no color, \(unlike.count) have another than they are meant", bare == 0 && 100 * unlike.count <= 2 * all, "\(unlike.prefix(6))")
+    // What the version before kept: the click of reading stays, by ear it is off; the beats that were set stay; who had turned the first note off never has it.
+    for (given, first) in [(true, Quiz.First.start), (false, .never)] {
+        let old = try! Settings(saved: Data("{\"cursor\":\"Beat by beat\",\"metronome\":true,\"gapSame\":4,\"gap\":8,\"countdown\":4,\"solo\":{\"writes\":true},\"heard\":{\"given\":\(given)},\"byEar\":{\"given\":\(given)}}".utf8))
+        expect("settings of the version before, the first note \(given ? "on" : "off"): \(old.byEar.first.rawValue)", old.metronome && !old.earMetronome && (old.gapSame, old.gap, old.countdown) == (4, 8, 4) && !old.solo.writes && old.byEar.first == first && old.heard.first == first)
+        let kept = try! Settings(saved: JSONEncoder().encode({ var own = old; (own.earMetronome, own.solo.writes, own.byEar.first) = (true, true, .always); return own }()))
+        expect("what is chosen from then on stays", kept.earMetronome && kept.solo.writes && kept.byEar.first == .always)
+    }
+    // The first note, at the very beginning alone; tied, it has two heads.
     for (first, want) in [(Quiz.First.start, [1, 0]), (.always, [1, 1]), (.never, [0, 0])] {
         var settings = Settings()
         (settings.autoByEar, settings.byEar.chosen, settings.byEar.first) = (false, ["melody:1"], first)
         let (r, _, _, hand) = session(.byEar, settings)
         r.start(settings, waiting: false)
         hand.go(Clock.now + 400) { r.passages.count > 3 }
-        let own = [1, 3].map { number in r.passages[number].piece.notes.indices.filter { r.passages[number].isSeen($0) }.count }
+        let own = [1, 3].map { number in let p = r.passages[number]; return p.piece.notes.indices.filter { p.isSeen($0) && p.piece.notes[$0].end > p.piece.notes[$0].start }.count }
         expect("the first note \(first.rawValue): \(own) stand there in the first phrase and in the one after it", own == want)
     }
 }

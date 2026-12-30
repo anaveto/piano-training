@@ -189,7 +189,7 @@ struct Guide: Equatable {
                 "1. Listen": fours || !own.listens ? nil : "The app plays a short line over the chords, once round. Then it counts you in: “Your turn in 4, 3, 2, 1” at the top of the page.",
                 "2. Copy": fours || own.matches == 0 ? nil : "Play the same line" + (own.along ? " together with the app" : "") + (own.writes ? ". It is on the staff, and its keys light up on the keyboard as they sound." : ". You find it by ear.") + " Any octave will do.",
                 "3. Your own": fours || own.frees == 0 ? nil : "The chords go on, and the line is yours. Keep going: a simple line without a gap is better than a clever one with holes. Repeat a bit of the line you copied, change its rhythm, turn it round.",
-                "Trading fours": fours ? "The app plays four bars, and the sign at the top counts down over the last of them. Then you answer with four, and so on." : nil,
+                "Trading fours": fours ? "The app plays four bars, and the sign at the top counts you in. Then you answer with four, and so on." : nil,
                 "How it goes on": settings.once || !fours && own.matches == 0 ? nil : "If \(fours ? "it" : "the line you copied") was over \(AtSight.easy)% right the first time, the next one comes. Otherwise the same stays, in free tempo and in time in turn, until it is perfect once in time. Skip leaves it.",
                 "Chord symbols": symbols + further,
                 "Which notes": way.details.prefix(1).uppercased() + way.details.dropFirst() + "." + (facts.shown == .notes ? " They are marked in blue on the keyboard on the page; the dark ones belong to the current chord." : "") + " Orange is what the app plays, green a key you play that fits, red one that does not.",

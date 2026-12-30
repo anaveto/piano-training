@@ -36,6 +36,8 @@ final class Trainer {
     var gone: String?
     /// The question that stood open when it was stopped: it comes once more, and what was counted of it stays.
     @ObservationIgnored private var kept: (question: [Int], isNew: Bool, isCounted: Bool)?
+    /// A question waits that had a wrong answer.
+    var isMissed: Bool { kept?.isCounted == true }
     /// When the keyboard's turn began; nothing once the first answer to the question was given.
     @ObservationIgnored private var asked: Double?
     /// The last keys, as many as were asked.

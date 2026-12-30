@@ -790,7 +790,8 @@ final class UITests: XCTestCase {
         enter(app.buttons["Notes and chords by ear"])
         manual(again: app.buttons["Notes and chords by ear"])
         see("Incorrect")
-        XCTAssertEqual(wrong().count, 1)
+        // While the question is open the list does not name what was missed.
+        XCTAssertEqual(wrong().count, 0)
         shot("note errors")
         XCUIDevice.shared.orientation = .landscapeLeft
         settled(1)
@@ -1331,6 +1332,11 @@ final class UITests: XCTestCase {
         sleep(20)
         shot("goes on landscape")
         XCUIDevice.shared.orientation = .portrait
+        // In a pause the list goes on: before it would tell the answer.
+        XCTAssertEqual(standing("Learning "), learning)
+        settled(1)
+        app.buttons["Pause"].tap()
+        for _ in 0..<10 where standing("Learning ") == learning { usleep(500_000) }
         XCTAssertNotEqual(standing("Learning "), learning)
         app.terminate()
         app.launch()
@@ -6347,11 +6353,12 @@ final class UITests: XCTestCase {
         }
         func sign(_ text: String) -> XCUIElement { app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", text)).firstMatch }
         begin("{\"tempo\":120,\"autoKeys\":false,\"ahead\":2,\"once\":true}")
-        XCTAssertTrue(sign("Count-off, 4 beats").waitForExistence(timeout: 30))
+        // Four beats at 60 are eight at 120.
+        XCTAssertTrue(sign("Count-off, 8 beats").waitForExistence(timeout: 30))
         sleep(1)
         shot("count-off to come")
         for number in 1...6 { usleep(1_500_000); shot("count-off \(number)") }
-        XCTAssertTrue(sign("Count-off, 8 beats").waitForExistence(timeout: 60))
+        XCTAssertTrue(sign("Count-off, 16 beats").waitForExistence(timeout: 60))
         shot("another key")
         begin("{\"tempo\":120,\"autoKeys\":false,\"ahead\":2,\"once\":true,\"gap\":0,\"gapSame\":0}")
         XCTAssertTrue(sign("Goes on").waitForExistence(timeout: 30))

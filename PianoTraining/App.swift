@@ -644,6 +644,12 @@ struct ChordTrainingView: View {
 extension EnvironmentValues {
     /// Whether the page lies across, where the settings under a question change its height.
     @Entry var isAcross: Bool?
+    /// What the lists beside a question by ear say while it is open: what they said before.
+    @Entry var told: ListsBefore?
+}
+
+struct ListsBefore: Equatable {
+    let session: [String: Tally], all: [String: Tally], learning: [String], steps: [String: Int]
 }
 
 struct ChordQuestion: View {
@@ -704,7 +710,9 @@ struct TrainingView<Question: View, Controls: View>: View {
     var share = 0.38
     @ViewBuilder let question: Question
     @ViewBuilder let controls: Controls
+    @Environment(Statistics.self) private var statistics
     @State private var showsProgress = false
+    @State private var told: ListsBefore?
 
     private var course: Course { trainer.course }
     private var subject: Subject { course.subject }
@@ -738,6 +746,8 @@ struct TrainingView<Question: View, Controls: View>: View {
             }
             .padding(24)
         }
+        .environment(\.told, told)
+        .onChange(of: trainer.isTold, initial: true) { told = trainer.isTold ? nil : told ?? ListsBefore(session: statistics.session(subject), all: statistics.allTime(subject), learning: course.learning, steps: Dictionary(course.learning.map { ($0, course[$0].steps) }) { $1 }) }
         .onPaper()
         .sheet(isPresented: $showsProgress) { ProgressSheet(subject: subject, color: settings.color(.wrong)) }
         .toolbar { ToolbarItem(placement: .topBarLeading) { ScoreText(score: trainer.score) } }
@@ -802,10 +812,12 @@ struct Verdict: View {
 
 /// What the automatic mode is at, in place of the settings that it takes over.
 struct CourseView: View {
+    @Environment(\.told) private var told
     let course: Course
+    private var now: [String] { told?.learning ?? course.learning }
 
     var body: some View {
-        let most = min(course.learning.count, max(2, min(3, course.drilled.count)))
+        let most = min(now.count, max(2, min(3, course.drilled.count)))
         if course.awaitsPlacement { checkUp } else {
         VStack(alignment: .leading, spacing: 14) {
             // As many as have room with their names.
@@ -818,7 +830,7 @@ struct CourseView: View {
                 }
             }
             // What comes next goes below where there is no room for it; the name of a piece needs the whole line.
-            let next = course.climbs ? course.newest : course.upcoming.map(course.name)
+            let next = told != nil ? nil : course.climbs ? course.newest : course.upcoming.map(course.name)
             ViewThatFits(in: .horizontal) {
                 if !course.climbs { HStack(spacing: 28) { known; if let next { fact("Next", next) } }.fixedSize() }
                 VStack(alignment: .leading, spacing: 14) { HStack(spacing: 28) { known }; if let next { fact("Next", next) } }
@@ -854,11 +866,11 @@ struct CourseView: View {
     }
 
     private func learning(_ count: Int) -> some View {
-        let learning = course.learning
+        let learning = now
         return HStack(spacing: 28) {
             Text("Learning")
             ForEach(learning.prefix(count), id: \.self) { item in
-                let right = course[item].steps
+                let right = told?.steps[item] ?? course[item].steps
                 HStack(spacing: 10) {
                     Text(course.short(item)).bold()
                     if course.needed(item) > 8 {

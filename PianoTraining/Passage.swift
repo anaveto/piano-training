@@ -131,7 +131,7 @@ final class Passage {
     private(set) var extras: [Extra] = []
     /// Of what is asked by ear, a key as it was struck: `key` as it stands on the page, `tick` when it came up. `note`: what it was right for, which says how right. Of the others `mark`,
     /// nothing where a key is neither right nor wrong.
-    struct Press { let pressed: Int, key: Int, staff: Int, tick: Double; var end: Double?; let note: Int?, mark: Mark? }
+    struct Press { let pressed: Int, key: Int, staff: Int, tick: Double, time: Double; var end: Double?; let note: Int?; var mark: Mark? }
     private(set) var presses: [Press] = []
     /// Up to this tick the bars are scored: they are over, and nothing in them waits any more.
     private(set) var scored = 0
@@ -641,7 +641,7 @@ final class Passage {
         // Any key stands where the rhythm stands.
         let key = tapping.split == nil ? pressed : own(pressed, at: time), staves = hand.map { [$0] } ?? Set(piece.notes.filter { $0.key > 0 }.map(\.staff))
         let staff = staves.count == 1 ? staves.first! : tapping.isAnywhere ? key >= 60 ? 0 : 1 : due.map { dues[$0].staff } ?? (Double(key) >= border ? 0 : 1)
-        presses.append(Press(pressed: pressed, key: key, staff: staff, tick: max(0, written((time - start) / tick)), end: nil, note: due.map { dues[$0].notes[0] }, mark: mark))
+        presses.append(Press(pressed: pressed, key: key, staff: staff, tick: max(0, written((time - start) / tick)), time: time, end: nil, note: due.map { dues[$0].notes[0] }, mark: mark))
     }
     /// The keys that are down sound no longer.
     func letGo(at time: Double) { for index in presses.indices where presses[index].end == nil { presses[index].end = max(presses[index].tick, written((time - start) / tick)) }; for index in heard.indices where heard[index].off == nil { heard[index].off = max(heard[index].on, (time - start) / tick) } }
@@ -1121,6 +1121,11 @@ final class Passage {
         hands.hear(names, at: time, velocity: velocity)
         self.hands = hands
         guard hands.isSure else { log.notice("free \(key): no place in the music is certain"); return nil }
+        // Now it is known what the keys were that were struck while no place was certain.
+        if !isBlind, let first = presses.firstIndex(where: { $0.mark == nil }) {
+            let times = hands.fitting
+            for index in first..<presses.count where presses[index].mark == nil { presses[index].mark = times.contains(presses[index].time) ? .right : .wrong }
+        }
         guard hands.fits else {
             extras.append(Extra(key: key, staff: Double(key) >= border ? 0 : 1, tick: now, after: now, rest: nil))
             log.notice("free \(key): not what comes at \(Int(now))")
@@ -1484,6 +1489,13 @@ struct Follower {
         var at = open[now]!.last
         while let hit = at, !hits[hit].leaps { at = hits[hit].before }
         if at != leap { (leap, begun) = (at, at.map { hits[$0].step }) }
+    }
+
+    /// When each key was struck that fitted where the hands were.
+    var fitting: Set<Double> {
+        var out: Set<Double> = [], at = open[now]?.last
+        while let hit = at { (out, at) = (out.union([hits[hit].time]), hits[hit].before) }
+        return out
     }
 
     /// What shows of all that was played, by the note: of what was begun again only the last time. `run`: the same for all that was played in one go.

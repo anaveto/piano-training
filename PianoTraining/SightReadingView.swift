@@ -830,7 +830,7 @@ struct Drawing {
     }
 
     /// A key by ear, as it was struck: in its octave, or the nearest that the line has room for; and a thin line for as long as it was down, where there is a beat.
-    func paths(of press: Passage.Press, at x: Double, in row: SightReader.Row) -> [Path] {
+    @MainActor func paths(of press: Passage.Press, at x: Double, in row: SightReader.Row) -> [Path] {
         var key = press.key
         while height(of: key, press.staff, in: row) < 0.5 * Self.space { key -= 12 }
         while height(of: key, press.staff, in: row) > Double(row.line.height) - 0.5 * Self.space { key += 12 }

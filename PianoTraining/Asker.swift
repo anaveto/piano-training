@@ -35,6 +35,8 @@ final class Asker {
     var gone: String?
     /// The question that stood open when it was stopped: it comes once more, and what was counted of it stays.
     @ObservationIgnored private var kept: (question: Question, isNew: Bool, helps: Bool, misses: Int, isCounted: Bool)?
+    /// A question waits that had a wrong answer.
+    var isMissed: Bool { kept.map { $0.isCounted || $0.misses > 0 } == true }
     /// The question sounds, for the first time or again, or the answer; and it has sounded.
     private var isSounding = false
     private var wasHeard = false

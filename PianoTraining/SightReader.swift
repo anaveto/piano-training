@@ -1150,6 +1150,8 @@ final class SightReader {
     private var worksTechnique: Bool { course.subject == .technique && !settings.autoTechnique && !settings.technique.isFree }
 
     var isCheckUp: Bool { isAutomatic && course.isPlacing }
+    /// What is asked by ear was not right yet, and comes again.
+    var isMissed: Bool { passages.indices.contains { $0 >= playing && (passages[$0].isAgain || asked[$0].map { $0.time > 1 } == true) } }
     /// Whether what is played decides what comes.
     private var isAutomatic: Bool { asksByEar ? settings[autoQuiz: course.subject] : course.subject == .rhythm ? settings.autoRhythm : course.subject == .harmony ? settings.autoHarmony : course.subject == .leads ? settings.autoLeads : course.subject == .technique ? settings.autoTechnique : course.subject == .passages ? part == nil : settings.autoKeys }
 
