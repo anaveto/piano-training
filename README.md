@@ -64,7 +64,7 @@ One tap on the home page, and the app leads you through the trainings.
 
 | ![Notes and chords by ear: four chords on a staff, named I, V, vi, IV, and below them the word Correct](docs/pictures/question.png) | ![Statistics: a bar chart of the practice time of seven days in the colors of the trainings, and below it the total time, the days with practice and the days in a row](docs/pictures/statistics.png) |
 | --- | --- |
-| **Notes and chords by ear.** The app played four chords; each appeared when played correctly. | **Statistics.** The practice time by day and training. |
+| **Notes and chords by ear.** The app played four chords; the staff shows what was played. | **Statistics.** The practice time by day and training. |
 
 [Automatic practice, check-ups and statistics in detail](docs/automatic-practice.md)
 

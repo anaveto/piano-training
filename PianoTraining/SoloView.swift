@@ -92,8 +92,9 @@ struct SoloStage: View {
 
     var body: some View {
         if let exercise = trainer.exercise {
-            // Over which chord the player is in fours without a beat is not known.
-            let now = exercise.moment(at: place(exercise)), own = exercise.moments[now], isKnown = !trainer.asksDone || exercise.way != .fours, isOn = trainer.phase == .playing && isKnown, shows = trainer.shows && isKnown
+            // Without a beat nothing marks a place. A line to copy is found by ear: neither the staff nor the keys tell it.
+            let now = exercise.moment(at: place(exercise)), own = exercise.moments[now], isHidden = !exercise.line.isEmpty && !settings.solo.writes && exercise.stage(at: trainer.beat) != .own
+            let isOn = trainer.phase == .playing && !trainer.asksDone, shows = trainer.shows && !trainer.asksDone && !isHidden
             VStack(spacing: 18) {
                 VStack(spacing: 4) {
                     Text("\(exercise.way.name) in \(exercise.key.full)").font(.title.bold())
@@ -101,7 +102,7 @@ struct SoloStage: View {
                     if settings.showsTask { Text(exercise.way.task).foregroundStyle(.secondary) }
                 }
                 .lineLimit(1).minimumScaleFactor(0.77)
-                if let plate, exercise.motif != nil || !exercise.line.isEmpty && settings.solo.writes {
+                if let plate, exercise.line.isEmpty || settings.solo.writes {
                     // Four bars or so at a time; pale while the user plays a line of their own.
                     let bar = exercise.round > 0 ? Int(place(exercise) / 4) : 0, number = plate.engraving.lines.firstIndex { $0.contains(bar) } ?? 0
                     // Each as high as the highest, so that one stands there alone.
@@ -117,7 +118,7 @@ struct SoloStage: View {
                     .frame(maxWidth: .infinity).overlay { sign?.fixedSize(horizontal: false, vertical: true) }.padding(.top, 8)
                 Spacer(minLength: 0)
                 KeysPicture(strong: shows ? exercise.way == .guide ? own.guide : own.tones : [], light: shows ? exercise.way == .tones ? [] : exercise.way == .guide ? own.scale : own.scale.subtracting(own.tones) : [],
-                            pressed: trainer.pressed.mapValues { settings.color($0 ? .right : .wrong) }, sounding: trainer.sounding)
+                            pressed: trainer.pressed.mapValues { settings.color($0 ? .right : .wrong) }, sounding: isHidden ? [] : trainer.sounding)
                     .frame(maxHeight: 220)
                 if trainer.phase != .stopped {
                     HStack(spacing: 20) {
@@ -255,7 +256,7 @@ struct SoloWays: Rowed {
                     Toggle(.listen, isOn: $settings.solo.listens).padding(.vertical, 6)
                     Number("Copy the line", "How often you play the line after the app, before a line of your own comes.", usual: Settings.first.solo.matches, $settings.solo.matches, 0...4) { $0 == 0 ? "not" : $0 == 1 ? "once" : "\($0) times" }.padding(.vertical, 6)
                     Toggle("App plays the line along", "The line sounds while you copy it. Off: only the chords and the bass sound.", isOn: $settings.solo.along).disabled(own.matches == 0)
-                    Toggle("The line is on a staff", "You see the line to copy in notes. Off: you only hear it, and its keys light up on the keyboard.", isOn: $settings.solo.writes).padding(.vertical, 6)
+                    Toggle("The line is on a staff", "You see the line to copy in notes, and its keys light up on the keyboard. Off: you only hear it.", isOn: $settings.solo.writes).padding(.vertical, 6)
                     Number("Then your own line", "How often the chords go round for a line that you make up. The app counts how many of its notes fit.", usual: Settings.first.solo.frees, $settings.solo.frees, own.matches == 0 ? 1...8 : 0...8) { $0 == 0 ? "not" : $0 == 1 ? "once round" : "\($0) times round" }.padding(.vertical, 6)
                     Number("A silence is a gap from", "A silence this long in your own line is called a gap afterwards. Higher is easier.", usual: Settings.first.solo.rest, $settings.solo.rest, 1...16) { "\($0) beats on" }.padding(.vertical, 6)
                     When(own.ways.contains(.fours) || settings.autoSolo, "Automatic") { Number("Trading fours in each key", "The app plays four bars, then you play four, in turns. After this many bars the next key comes.", usual: Settings.first.solo.bars, $settings.solo.bars, 8...64, step: 8) { "at least \($0) bars" }.padding(.vertical, 6) }
@@ -263,7 +264,7 @@ struct SoloWays: Rowed {
                     Toggle("App plays the chords", "The chords sound under your line. Off: you keep them in mind.", isOn: $settings.solo.chords).padding(.vertical, 6)
                     Toggle("App plays the bass", "A bass line sounds under the chords.", isOn: $settings.solo.bass).padding(.vertical, 6)
                     Swing(swing: $settings.solo.swing)
-                    OnStart { Toggle(.metronome, isOn: $settings.metronome).padding(.vertical, 6) }
+                    OnStart { Toggle(.earMetronome, isOn: $settings.earMetronome).padding(.vertical, 6) }
                     OnStart { MetronomeBeatVolume().padding(.vertical, 6) }
                     OnStart { MetronomeSubdivisionVolume().padding(.vertical, 6) }
                     OnStart { SameSoundRow().padding(.vertical, 6) }

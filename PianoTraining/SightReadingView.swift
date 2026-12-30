@@ -666,6 +666,9 @@ struct LineView: View {
             for extra in colored ? passage.shownExtras : [] where extra.tick >= Double(row.line.start) && extra.tick < Double(row.line.end) && passage.isScored(at: extra.tick) {
                 row.drawing.paths(of: extra, in: row).forEach { context.fill($0, with: .color(settings.color(.wrong))) }
             }
+            for (press, x) in row.presses {
+                row.drawing.paths(of: press, at: x, in: row).forEach { context.fill($0, with: colored ? passage.mark(press).map { .color(settings.color($0)) } ?? .foreground : .foreground) }
+            }
             // The bars that have disappeared: the empty staves stay, with clef and key.
             if row.id == reader.current, reader.hidden > row.line.start {
                 let left = Double(row.line.columns[0].x) - 1.2 * Drawing.space, right = row.line.x(Double(reader.hidden)) - (reader.hidden < row.line.end ? 0.4 * Drawing.space : 0)
@@ -698,10 +701,34 @@ struct LineView: View {
         .accessibilityValue("green \(count(.right)), yellow \(count(.off)), red \(count(.wrong)), wrong keys \(row.passage.shownExtras.count)" + (colored && settings.saysWhy ? row.reasons(1).flatMap(\.info).map { ", \($0)" }.joined() : ""))
     }
 
-    private func count(_ mark: Mark) -> Int { row.drawing.notes.filter { row.passage.shown($0.note) == mark }.count }
+    private func count(_ mark: Mark) -> Int { row.drawing.notes.filter { row.passage.shown($0.note) == mark }.count + row.presses.filter { row.passage.mark($0.press) == mark }.count }
 }
 
 extension SightReader.Row {
+    /// What was struck of an exercise by ear, as far as it is shown, with its place in this line. Without a beat one after the other, the last ones that there is room for: they tell no lengths.
+    @MainActor var presses: [(press: Passage.Press, x: Double)] {
+        guard !passage.presses.isEmpty else { return [] }
+        guard passage.isOpenEnded else {
+            return passage.presses.compactMap { own in
+                let tick = min(own.tick, Double(passage.piece.ticks) - 1)
+                // The note that is given stands there itself.
+                guard tick >= Double(line.start), tick < Double(line.end), own.note.map(passage.isSeen) != true else { return nil }
+                return (own, line.x(tick))
+            }
+        }
+        // After the one that is given; keys that are struck together stand together.
+        let step = 3 * Drawing.space, lines = passage.piece.lines, first = passage.piece.notes.indices.contains(where: passage.isSeen) ? 1 : 0
+        let rooms = lines.map { max(1, Int(($0.x(Double($0.end) - 1) - $0.x(Double($0.start))) / step)) }, before = lines.indices.filter { lines[$0].start < line.start }.reduce(0) { $0 + rooms[$1] }
+        let room = lines.firstIndex { $0.start == line.start }.map { rooms[$0] } ?? 0
+        var places: [Int] = []
+        for (index, own) in passage.presses.enumerated() { places.append(index == 0 ? first : places.last! + ((own.tick - passage.presses[index - 1].tick) * passage.pace < 0.06 ? 0 : 1)) }
+        let over = max(0, places.last! + 1 - rooms.reduce(0, +))
+        return zip(passage.presses, places).compactMap { own, place in
+            let place = place - over - before
+            return place >= 0 && place < room && (over == 0 || place + before >= first) ? (own, line.x(Double(line.start)) + Double(place) * step) : nil
+        }
+    }
+
     /// The double bar line at the end of a piece: a thin and a thick one.
     var closing: [Path] {
         guard let edge = edges.last, let top = line.staves.first, let bottom = line.staves.last else { return [] }
@@ -802,12 +829,28 @@ struct Drawing {
         return Array(places.values)
     }
 
-    /// A wrong key: its note head where it was pressed, with sign and ledger lines.
-    func paths(of extra: Passage.Extra, in row: SightReader.Row) -> [Path] {
-        let (note, sign) = row.passage.piece.key.written(extra.key)
-        let topStep = extra.staff == 0 ? 38 : 26, top = Double(extra.staff == 0 ? row.line.staves[0] : row.line.staves.last!)
+    /// A key by ear, as it was struck: in its octave, or the nearest that the line has room for; and a thin line for as long as it was down, where there is a beat.
+    func paths(of press: Passage.Press, at x: Double, in row: SightReader.Row) -> [Path] {
+        var key = press.key
+        while height(of: key, press.staff, in: row) < 0.5 * Self.space { key -= 12 }
+        while height(of: key, press.staff, in: row) > Double(row.line.height) - 0.5 * Self.space { key += 12 }
+        guard let end = press.end, !row.passage.isOpenEnded else { return head(key, press.staff, at: x, in: row) }
+        let from = x + 1.18 * Self.space, to = end >= Double(row.line.end) ? row.line.x(Double(row.line.end) - 1) : row.line.x(end)
+        return head(key, press.staff, at: x, in: row) + (to > from ? [Path(CGRect(x: from, y: height(of: key, press.staff, in: row) - 0.12 * Self.space, width: to - from, height: 0.24 * Self.space))] : [])
+    }
+
+    private func height(of key: Int, _ staff: Int, in row: SightReader.Row) -> Double {
+        Double(staff == 0 ? row.line.staves[0] : row.line.staves.last!) + Double((staff == 0 ? 38 : 26) - row.passage.piece.key.written(key).0.step) * Self.space / 2
+    }
+
+    /// A wrong key: its note head where it was pressed.
+    func paths(of extra: Passage.Extra, in row: SightReader.Row) -> [Path] { head(extra.key, extra.staff, at: row.line.x(extra.tick), in: row) }
+
+    /// The head of a note, with sign and ledger lines.
+    private func head(_ key: Int, _ staff: Int, at x: Double, in row: SightReader.Row) -> [Path] {
+        let (note, sign) = row.passage.piece.key.written(key)
+        let topStep = staff == 0 ? 38 : 26, top = Double(staff == 0 ? row.line.staves[0] : row.line.staves.last!)
         func y(_ step: Int) -> Double { top + Double(topStep - step) * Self.space / 2 }
-        let x = row.line.x(extra.tick)
         var path = Self.sign(0xE0A4, x: x, y: y(note.step)), lines = Path()
         if sign {
             let glyph = Glyph.accidental(note.alter)

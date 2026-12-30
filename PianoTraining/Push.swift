@@ -191,7 +191,7 @@ struct AtSight: Equatable {
     mutating func skip() { isOver = true }
 
     /// For the page, after a round with the beat.
-    var words: String? { isOver ? runs > 1 || isBrokenOff ? "perfect, on to the next one" : nil : "in free tempo, then once more with the metronome" }
+    var words: String? { isOver ? runs > 1 || isBrokenOff ? "perfect, on to the next one" : nil : "in free tempo, then once more in time" }
 }
 
 /// How fast each exercise and each passage was clean, in quarter notes a minute, and which are put away today.

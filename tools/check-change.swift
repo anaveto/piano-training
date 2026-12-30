@@ -180,7 +180,7 @@ part("questions") {
     var settings = Settings(); settings.autoNotes = false; settings.autoChords = false
     let folder = URL(fileURLWithPath: ProcessInfo.processInfo.environment["HOMEDIR"]!).appending(path: UUID().uuidString), st = Statistics(folder.appending(path: "s"))
     let notes = Trainer(Player(), st, Course(.notes, settings, folder.appending(path: "n"))), chords = ChordTrainer(Player(), st, Course(.chords, settings, folder.appending(path: "c")))
-    (notes.kept, notes.settings) = (([64], false, false, true), settings); settings.theoryErrors = 7; notes.adopt(settings)
+    (notes.kept, notes.settings) = (([64], false, true), settings); settings.theoryErrors = 7; notes.adopt(settings)
     expect("notes: the open question stays with its misses", notes.kept?.question == [64] && notes.kept?.isCounted == true)
     settings.keys = [0]; notes.adopt(settings); expect("notes: E goes where only C is chosen: \(notes.gone ?? "nothing said")", notes.kept == nil && notes.gone != nil)
     settings.autoNotes = false

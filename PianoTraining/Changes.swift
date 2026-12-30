@@ -11,7 +11,7 @@ enum Act: Int, Comparable {
     private static func words(_ all: [(Act, String)]) -> [String: Act] { Dictionary(uniqueKeysWithValues: all.flatMap { act, text in text.split(separator: " ").map { (String($0), act) } }) }
     /// Of every training with a beat, as far as nothing else is said below. A new setting has its place here or below: tools/check-change.swift fails without.
     private static let all = words([
-        (.rules, "metronome countdown divides divideBelow divideLeast divideMost judgeTiming timing judgeLength length judgeRests judgeWrongKeys levels leastPlayed reach shortest longest legato staccatoMost staccatoLeast nextShare leastShare aloneShare mostEarly repeatLift longShare yellow mistakeBeats strict"),
+        (.rules, "metronome earMetronome countdown divides divideBelow divideLeast divideMost judgeTiming timing judgeLength length judgeRests judgeWrongKeys levels leastPlayed reach shortest longest legato staccatoMost staccatoLeast nextShare leastShare aloneShare mostEarly repeatLift longShare yellow mistakeBeats strict"),
         (.rules, "options.look options.clickBars options.silentBars options.accompanied options.sings options.rhythmOnly options.dynamics options.melody options.pedal options.melodyLeast"),
         (.made, "options.hands options.transposes options.shift"),
         (.next, "once gap gapSame push clean tries goalDays stuckTurns partTurns stuckDays options.shaded"),
@@ -20,11 +20,11 @@ enum Act: Int, Comparable {
         (.none, "keyErrors techniqueErrors harmonyErrors soloErrors leadsErrors rhythmErrors passageErrors noteErrors byEarErrors theoryErrors chordErrors readings"),
         // What notes, chords and theory ask without a beat: they look at the question itself.
         (.none, "autoNotes autoByEar autoTheory autoChords duration spacing low high keys count repeatCorrect showAnswer roots chords chordSpacing chordRepeat chordShowAnswer byFrequency frequentCount noteRule chordRule byEarRule heardRule theoryRule autoLow autoHigh autoCount showNew askMistaken mistakenWithin noteOrder byEarOrder theoryOrder chordOrder asksNotes autoFrequent autoChosen chordSource inversions otherBass otherWritings omissions rootless rootLowest chordHelp chordHelpAfter chordDuration"),
-        (.none, "theory.place theory.kinds theory.met theory.chosen theory.keys theory.given theory.exact theory.bassLevel theory.chordLevel theory.tempo theory.spacing theory.repeats theory.shows theory.help theory.showNew theory.limited"),
+        (.none, "theory.place theory.kinds theory.met theory.chosen theory.keys theory.first theory.exact theory.bassLevel theory.chordLevel theory.tempo theory.spacing theory.repeats theory.shows theory.help theory.showNew theory.limited"),
     ])
     /// By ear what has a beat is heard once more by the new settings.
     private static func byEar(_ name: String) -> [(Act, String)] {
-        [(.rules, "given exact bassLevel chordLevel tempo"), (.choice, "kinds chosen keys limited"), (.none, "place met spacing repeats shows help showNew")]
+        [(.rules, "first exact bassLevel chordLevel tempo"), (.choice, "kinds chosen keys limited"), (.none, "place met spacing repeats shows help showNew")]
             .map { act, names in (act, names.split(separator: " ").map { "\(name).\($0)" }.joined(separator: " ")) }
     }
     private static let own: [Subject: [String: Act]] = [

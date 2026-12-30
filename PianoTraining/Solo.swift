@@ -32,11 +32,11 @@ struct Solo: Codable, Equatable {
     /// The notes that fit stand on the keyboard on the page.
     var shows = true
     /// Before the user's own line there is one to copy: the app plays it alone, then along with the user, so many times; then comes the
-    /// user's own, so many times round. It stands on the staff. A silence longer than so many beats is a gap.
+    /// user's own, so many times round. `writes`: it stands on the staff, and its keys light up. A silence longer than so many beats is a gap.
     var listens = true
     var matches = 1
     var frees = 1
-    var writes = true
+    var writes = false
     var along = true
     var rest = 3
     /// Quarter notes a minute; at least so many bars in each key where fours are traded; what the app plays.

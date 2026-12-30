@@ -687,6 +687,11 @@ final class Course {
 
     /// Of the easiest phrases only the notes count, until one of any level was right.
     func countsNotesAlone(_ item: String) -> Bool { item == "melody:1" && saved.phrased != true }
+    /// Nothing of its kind was right yet; of phrases the easiest ones alone.
+    func isBeginning(_ item: String) -> Bool {
+        let kind = Quiz.kind(item)
+        return kind == .melody ? countsNotesAlone(item) : !saved.items.contains { Quiz.kind($0.key) == kind && ($0.value.steps > 0 || $0.value.stage == .known) }
+    }
     func phraseWasRight() {
         guard saved.phrased != true else { return }
         saved.phrased = true
@@ -1209,4 +1214,9 @@ extension Course {
         count(of: item)
         answer(item, right: share >= hard, quick: tempo >= goal, steps: steps(share))
     }
+}
+
+extension Quiz {
+    /// The first note is shown. At the very beginning: until the first answer of this kind was right, since the note after it is then found by the same ear; in a check-up never.
+    @MainActor func gives(_ item: String, _ course: Course, isCheckUp: Bool) -> Bool { first == .always || first == .start && !isCheckUp && course.isBeginning(item) }
 }

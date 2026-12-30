@@ -207,6 +207,10 @@ struct Settings: Codable, Equatable {
     /// Beats a minute; in the automatic mode the most.
     var tempo = 60
     var metronome = true
+    /// The same in all that is played by ear: off, the count-off gives the tempo, and the rhythm is found by ear.
+    var earMetronome = false
+    /// Rhythms are heard, and then played.
+    var echoes: Bool { !autoRhythm && rhythm.kind == .echo }
     /// Exercises in one key before the key changes.
     var perKey = 2
     /// Beats between two exercises: where the key signature changes, and where it stays.
@@ -506,6 +510,13 @@ struct Settings: Codable, Equatable {
             if harmony.practice == .beat { harmony.practice = first.harmony.practice }
         }
         if let old = try JSONSerialization.jsonObject(with: data) as? [String: Any], old["heard"] == nil { part(hasQuiz: old["byEar"] != nil) }
+        // Before version 35.12 the first note stood there each time, or never, and the line to copy was on the staff.
+        if let old = try JSONSerialization.jsonObject(with: data) as? [String: Any], old["earMetronome"] == nil {
+            func isOff(_ name: String) -> Bool { (old[name] as? [String: Any])?["given"] as? Bool == false }
+            if isOff("byEar") { byEar.first = .never }
+            if isOff(old["heard"] == nil ? "byEar" : "heard") { heard.first = .never }
+            solo.writes = false
+        }
         // Who had chosen all kinds of question has those that came since, too; the questions on real pieces came before this was kept.
         if let old = try JSONSerialization.jsonObject(with: data) as? [String: Any] {
             for (name, quiz) in [("heard", \.heard), ("byEar", \.byEar), ("theory", \.theory)] as [(String, WritableKeyPath<Settings, Quiz>)] {

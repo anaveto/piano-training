@@ -28,12 +28,14 @@ final class Trainer {
     private(set) var score = Score()
     /// The question is a note that the automatic mode brings in: playing it is no answer yet.
     private(set) var isNew = false
-    /// The new note was tried by ear: from then on it stands on the staff with its name.
+    /// The new note was found: its name is told.
     private(set) var isNamed = false
+    /// What was played last, until the next try, and whether it was right: all that the page shows.
+    private(set) var tried: [(key: Int, isRight: Bool)] = []
     /// What to say of a question that stood open and went, as the settings no longer ask for it; until the next key.
     var gone: String?
     /// The question that stood open when it was stopped: it comes once more, and what was counted of it stays.
-    @ObservationIgnored private var kept: (question: [Int], isNew: Bool, isNamed: Bool, isCounted: Bool)?
+    @ObservationIgnored private var kept: (question: [Int], isNew: Bool, isCounted: Bool)?
     /// When the keyboard's turn began; nothing once the first answer to the question was given.
     @ObservationIgnored private var asked: Double?
     /// The last keys, as many as were asked.
@@ -112,7 +114,7 @@ final class Trainer {
             log.notice("no question: no note is chosen")
             return stop()
         }
-        (isNew, isNamed) = (false, false)
+        (isNew, isNamed, tried) = (false, false, [])
         phase = .playing
         incorrect = false
         played = []
@@ -139,7 +141,7 @@ final class Trainer {
         if phase != .stopped { log.notice("notes stops") }
         task?.cancel()
         hush()
-        if phase == .playing && isAsked || phase == .answering { kept = (question, isNew, isNamed, phase == .answering && asked == nil) }
+        if phase == .playing && isAsked || phase == .answering { kept = (question, isNew, phase == .answering && asked == nil) }
         (phase, incorrect, isNew, isNamed, isAsked) = (.stopped, false, false, false, false)
     }
 
@@ -170,19 +172,19 @@ final class Trainer {
             // An answer need not wait for the end of what is heard.
             task?.cancel()
             if isSounding { hush() }
-            (incorrect, isShifted) = (false, false)
+            (incorrect, isShifted, tried) = (false, false, [])
         }
         played.append(note)
+        tried.append((note, note == question[played.count - 1]))
         tail = Array((tail + [note]).suffix(question.count))
         // After a wrong answer the right one counts wherever it begins.
-        if asked == nil, tail == question { played = tail }
+        if asked == nil, tail == question { (played, tried) = (tail, tail.map { ($0, true) }) }
         guard played.count == question.count else { return }
         let right = played == question
         log.notice("played \(self.played, privacy: .public) correct=\(right)")
         (incorrect, isShifted) = (!right, !right && played.map { $0 % 12 } == question.map { $0 % 12 })
         if isNew {
-            let byEar = right && !isNamed
-            isNamed = true
+            isNamed = right
             if right {
                 course.shown("\(question[0])")
                 phase = .shown
@@ -191,10 +193,11 @@ final class Trainer {
             }
             return run {
                 try await pause(self.settings.spacing)
-                if !right || byEar { self.sound() }
+                self.sound()
+                guard right else { return }
                 // Found by ear: it sounds once more with its name.
-                if byEar { try await pause(self.times.end + self.settings.spacing) }
-                if right { try await self.ask() }
+                try await pause(self.times.end + self.settings.spacing)
+                try await self.ask()
             }
         }
         // Only the first answer counts, and tells what is known: the next ones come after the question was heard again.
@@ -229,12 +232,12 @@ final class Trainer {
         guard phase != .stopped, !question.isEmpty else { return }
         log.notice("notes \(self.question, privacy: .public) skipped")
         player.stop()
-        (asked, played, incorrect, isShifted, phase) = (nil, [], false, false, .playing)
+        (asked, played, tried, incorrect, isShifted, phase) = (nil, [], [], false, false, .playing)
         run { try await self.ask() }
     }
     var isCheckUp: Bool { settings.autoNotes && course.isPlacing }
 
-    /// "I don't know", in a check-up: the answer stands there and sounds, and the next question comes.
+    /// "I don't know", in a check-up: the answer sounds, and the next question comes.
     func pass() {
         guard phase == .answering, course.isPlacing else { return }
         if asked != nil {
@@ -243,7 +246,7 @@ final class Trainer {
             statistics.add(.notes, question.map { ("\($0)", false) })
             statistics.notes.add(NoteLog.Answer(kind: "ear", notes: question, played: [], velocities: [], right: false, seconds: nil, automatic: settings.autoNotes))
         }
-        (asked, played, phase, incorrect, isShifted) = (nil, [], .shown, false, false)
+        (asked, played, tried, phase, incorrect, isShifted) = (nil, [], [], .shown, false, false)
         run {
             self.sound()
             try await pause(self.times.end + self.settings.spacing)
@@ -251,7 +254,7 @@ final class Trainer {
         }
     }
 
-    private func ask(_ again: (question: [Int], isNew: Bool, isNamed: Bool, isCounted: Bool)? = nil, item: String? = nil) async throws {
+    private func ask(_ again: (question: [Int], isNew: Bool, isCounted: Bool)? = nil, item: String? = nil) async throws {
         if again == nil, item == nil, isOver?() == true { return stop() }
         let item = item ?? (again == nil && settings.autoNotes ? course.next(not: question.last.map { "\($0)" }) : nil)
         if let item, isOther?(item) == true { return stop() }
@@ -263,8 +266,7 @@ final class Trainer {
         kept = nil
         phase = .playing
         played = []
-        incorrect = false
-        isNamed = again?.isNamed ?? false
+        (incorrect, isNamed, tried) = (false, false, [])
         (question, isNew) = next
         tail = []
         log.notice("question \(self.question, privacy: .public)\(self.isNew ? " new" : "", privacy: .public)")

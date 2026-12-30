@@ -579,7 +579,8 @@ struct EarQuestion: View {
 
     var body: some View {
         VStack(spacing: 16) {
-            NotationView(moments: trainer.phase == .shown || trainer.isNamed ? trainer.question.map { [Written(key: $0)] } : [], room: room, size: Double(settings.staffSize) / 100)
+            // Only what was played, and how it was.
+            NotationView(moments: trainer.tried.map { [Written(key: $0.key)] }, room: room, size: Double(settings.staffSize) / 100, colors: trainer.tried.map { [settings.color($0.isRight ? .right : .wrong)] })
                 .frame(maxHeight: .infinity)
             Button(action: trainer.replay) {
                 Image(systemName: "speaker.wave.2.fill").font(.system(size: 30))
@@ -594,7 +595,7 @@ struct EarQuestion: View {
 
     /// The staves for every question that these settings allow, as long as this one.
     private var room: StaffLayout.Room {
-        let steps = (settings.autoNotes ? trainer.course.room : settings.notes).map { Written(key: $0).step }
+        let steps = ((settings.autoNotes ? trainer.course.room : settings.notes) + trainer.tried.map(\.key)).map { Written(key: $0).step }
         return .init(steps: (steps.min() ?? 28)...(steps.max() ?? 34), count: trainer.question.isEmpty ? settings.autoNotes ? 1 : settings.count : trainer.question.count)
     }
 
@@ -985,7 +986,7 @@ struct NoteAnswers: Rowed {
 
     var rows: some Part {
             Toggle(.playAnswer, isOn: $settings.repeatCorrect)
-            Toggle(.showAnswer, isOn: $settings.showAnswer)
+            Toggle(.tellAnswer, isOn: $settings.showAnswer)
         
     }
 }

@@ -869,7 +869,7 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
 
     // Improvisation goes by the real clock: its count of four beats and two more, all at once.
     let solos = [("I-V-vi-IV", 30, 4), ("I-V-vi-IV", 45, 2), ("I-V-vi-IV", 60, 1), ("ii7-V7-Imaj7*2", 45, 2)].map { id, tempo, parts in
-        var settings = Settings(); settings.autoSolo = false; (settings.solo.progressions, settings.solo.ways, settings.solo.tempo, settings.solo.listens) = ([id], [.tones], tempo, false)
+        var settings = Settings(); (settings.autoSolo, settings.earMetronome) = (false, true); (settings.solo.progressions, settings.solo.ways, settings.solo.tempo, settings.solo.listens) = ([id], [.tones], tempo, false)
         let (reader, player, statistics, _) = session(.solo, settings), trainer = Soloist(player, statistics, reader.course)
         trainer.enter(); trainer.start(settings, waiting: false)
         return (name: "\(id) at \(tempo)", tempo, parts, player, trainer, swing: Double(settings.solo.swing) / 100)
@@ -2095,7 +2095,7 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
         trainer.stop()
         return own
     }
-    expect("improvisation, one key and none: \(goesOn)", goesOn == ["Broken off: in free tempo, then once more with the metronome; then free, the same", "Nothing was played; then beat, the same"])
+    expect("improvisation, one key and none: \(goesOn)", goesOn == ["Broken off: in free tempo, then once more in time; then free, the same", "Nothing was played; then beat, the same"])
 }
 
 /// Music that says that it is swung: the exercises in a row in one key are all swung alike or all straight, and only those are played through; the ticks

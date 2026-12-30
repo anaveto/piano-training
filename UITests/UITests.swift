@@ -393,7 +393,7 @@ final class UITests: XCTestCase {
         enter(training)
         manual(again: training)
         see("Play the note")
-        app.switches["Show answer when incorrect"].switches.firstMatch.tap()
+        app.switches["Play the answer when incorrect"].switches.firstMatch.tap()
         see("Incorrect")
         XCTAssertTrue(sheet.exists)
         shot("answer shown")
@@ -1158,13 +1158,13 @@ final class UITests: XCTestCase {
         see("Your own line now: keep going", 30)
         sleep(1)
         shot("own")
-        said(".*: [0-9]+ ?% right · the line: [0-9]+ of [0-9]+ notes · .*notes fit · in free tempo, then once more with the metronome")
+        said(".*: [0-9]+ ?% right · the line: [0-9]+ of [0-9]+ notes · .*notes fit · in free tempo, then once more in time")
         shot("tones said")
-        // Each fourth note was wrong: the same line comes again, first in free tempo until the user is done, then with the metronome.
+        // Each fourth note was wrong: the same line comes again, first in free tempo until the user is done, then in time.
         see("Copy the line, as slowly as you like", 30)
         shot("in free tempo")
         app.buttons["Done"].tap()
-        see("Now with the metronome", 5)
+        see("Now in time", 5)
         see("Copy the line, the app plays along", 30)
         sleep(1)
         shot("copy")
@@ -1279,8 +1279,8 @@ final class UITests: XCTestCase {
         // A tap while the page still turns lands where the button was, on "Back".
         settled(2)
         app.buttons["Settings"].tap()
-        XCTAssertTrue(app.switches["Show the first note"].waitForExistence(timeout: 5) || app.staticTexts["Known"].exists)
-        for _ in 0..<16 where !app.switches["Show the first note"].isHittable { app.swipeUp(velocity: 500) }
+        XCTAssertTrue(app.staticTexts["Show the first note"].waitForExistence(timeout: 5) || app.staticTexts["Known"].exists)
+        for _ in 0..<16 where !app.staticTexts["Show the first note"].isHittable { app.swipeUp(velocity: 500) }
         shot("settings")
         app.buttons["Done"].tap()
     }
@@ -1297,7 +1297,7 @@ final class UITests: XCTestCase {
         step("silent")
         enter(training)
         let new = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'New note: '")).firstMatch
-        // It is heard first; its name comes with the first answer.
+        // It is heard first; its name comes once it was found.
         see("A new note: play what you hear")
         XCTAssertFalse(new.exists)
         shot("new note")
@@ -1307,16 +1307,19 @@ final class UITests: XCTestCase {
         XCTAssertEqual(standing("Known: "), ["Known: 0 of 12 notes"])
         step("keys 61")
         see("Incorrect")
-        XCTAssertTrue(new.waitForExistence(timeout: 5))
-        let named = ["C4": 60, "E4": 64, "G4": 67][String(new.label.suffix(2))]
-        XCTAssertNotNil(named, new.label)
-        XCTAssertTrue(sheet.exists)
+        XCTAssertTrue(sheet.waitForExistence(timeout: 2))
+        XCTAssertFalse(new.exists)
+        shot("wrong")
+        for key in [60, 64, 67] where !new.exists {
+            step("keys \(key)")
+            _ = new.waitForExistence(timeout: 2)
+        }
+        XCTAssertTrue(new.exists)
         shot("named")
         // Playing a new note is no answer.
         XCTAssertEqual(score(), [])
         step("perfect")
         step("loud")
-        step("keys \(named ?? 60)")
         sleep(25)
         shot("goes on")
         let learning = standing("Learning ")
@@ -5238,7 +5241,7 @@ final class UITests: XCTestCase {
         XCTAssertGreaterThan(accuracy(), 97)
     }
 
-    /// A passage to read that was not over 90% right stays: in free tempo until the pedal says that it is done, then with the metronome. Perfect once, the next one comes.
+    /// A passage to read that was not over 90% right stays: in free tempo until the pedal says that it is done, then in time. Perfect once, the next one comes.
     func testUntilPerfect() {
         app.terminate()
         app.launchArguments = ["-checkUp", "NO", "-settings", "<" + Data(#"{"waitForPedal":false}"#.utf8).map { String(format: "%02x", $0) }.joined() + ">"]
@@ -5257,12 +5260,12 @@ final class UITests: XCTestCase {
         see("Count 1", 20)
         sleep(5)
         step("leave")
-        said("in free tempo, then once more with the metronome")
+        said("in free tempo, then once more in time")
         shot("not right")
         XCTAssertTrue(done.waitForExistence(timeout: 20))
         shot("in free tempo")
         // It plays all of it, and then presses the pedal.
-        see(beginning: "Free tempo: now with the metronome", 60)
+        see(beginning: "Free tempo: now in time", 60)
         said("perfect, on to the next one")
         shot("perfect")
         XCTAssertFalse(done.exists)
