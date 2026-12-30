@@ -3,17 +3,32 @@ import Testing
 
 /// The one menu of the settings: how each page leads to it, and what it does with what is changed there.
 @MainActor @Suite(.serialized) struct SettingsTests {
-    /// From each training it opens at the page of that training, and leads up to the whole menu.
-    @Test(arguments: Subject.there.filter { $0 != .passages }) func opensAtItsTraining(_ subject: Subject) async throws {
+    /// From each training, the pieces and the repertoire it opens at the page of that one, and leads up to the whole menu.
+    @Test(arguments: Category.allCases.flatMap(\.places)) func opensAtItsTraining(_ place: Place) async throws {
         let app = try await Visit()
-        try await app.tap(subject.title)
+        try await app.tap(place.title)
         try await app.tap("Settings")
-        #expect(app.bar == subject.title)
+        #expect(app.bar == place.title)
         try await app.back()
         #expect(app.bar == "Settings")
         try await app.tap("Done")
         try await app.back()
         try await app.see("Automatic practice")
+        try await app.close()
+    }
+
+    /// Without a keyboard, too: scales and exercises can be looked at, and a training that needs one does not open.
+    @Test func withoutAKeyboard() async throws {
+        let app = try await Visit()
+        Drawn.step("remove A")
+        try await app.wait(10, "the keyboard is still there") { Drawn.midi.connected == nil }
+        #expect(app.one("Rhythm", .button)?.traits.contains(.notEnabled) == true)
+        try await app.tap("Scales and exercises")
+        try await app.tap("Settings")
+        #expect(app.bar == "Scales and exercises")
+        try await app.tap("Done")
+        Drawn.step("add A")
+        try await app.wait(10, "the keyboard does not come back") { Drawn.midi.connected != nil }
         try await app.close()
     }
 
@@ -46,7 +61,8 @@ import Testing
     // MARK: The search
 
     /// A name, a part of one, another word and a mistyped one are found.
-    @Test(arguments: [("Beat volume", "Beat volume"), ("staccato", "Staccato: held for at most"), ("beep", "iPad beat sound"), ("time signature", "Listen time signature"), ("metronme", "Metronome")])
+    @Test(arguments: [("Beat volume", "Beat volume"), ("staccato", "Staccato: held for at most"), ("beep", "iPad beat sound"), ("time signature", "Listen time signature"), ("metronme", "Metronome"),
+                      ("Show them after", "Show them after"), ("Cm7♭5", "Cm7♭5")])
     func isFound(_ text: String, _ name: String) async throws {
         let app = try await Visit()
         try await app.tap("Settings")
@@ -65,19 +81,21 @@ import Testing
 
     /// What is found leads to its place, and is changed there alone.
     @Test func leadsToItsPlace() async throws {
-        Drawn.player.beatLevel = 100
+        (Drawn.player.beatLevel, Drawn.player.subdivisionLevel) = (100, 100)
         let app = try await Visit(), before = Store.shared.settings
         try await app.tap("Settings")
         try await app.search("Beat volume")
         try await app.tap("Beat volume", begins: true)
+        #expect(["Count-off and metronome", "Sound and keyboard"].contains(app.bar))
+        try await app.wait(5, "the page does not go to it") { app.one("100%, Beat volume")?.isHittable == true }
         try await app.step("100%, Beat volume", up: false)
         try await app.see("95%, Beat volume")
-        #expect(Drawn.player.beatLevel == 95 && Store.shared.settings.changes(since: before).isEmpty)
+        #expect(Drawn.player.beatLevel == 95 && Drawn.player.subdivisionLevel == 100 && Store.shared.settings.changes(since: before).isEmpty)
         // From a page below, over all settings.
         try await app.search("staccato")
         try await app.tap("Staccato: held for at most", begins: true)
         #expect(app.bar == "Strictness")
-        try await app.see("Staccato: held for at most", begins: true)
+        try await app.wait(5, "the page does not go to it") { app.all.contains { $0.isHittable && $0.label!.contains("Staccato: held for at most") } }
         try await app.close()
     }
 
@@ -87,6 +105,7 @@ import Testing
         try await app.tap("Settings")
         try await app.search("Ticks between beats below")
         try await app.tap("Ticks between beats below", begins: true)
+        try await app.wait(5, "the page does not go to the switch") { app.one("Ticks between slow beats")?.isHittable == true }
         #expect(app.one("Ticks between beats below", begins: true) == nil)
         try await app.turn("Ticks between slow beats")
         try await app.see("Ticks between beats below", begins: true)

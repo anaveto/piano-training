@@ -8,15 +8,18 @@ import Testing
 @MainActor final class Visit {
     let drawn: Drawn, hand: EventGenerator
 
-    /// `settings`: those that differ from the first ones. `kept`: everything is as the visit before left it.
-    init(_ settings: String = "{}", kept: Bool = false) async throws {
+    /// `settings`: those that differ from the first ones. `kept`: everything is as the visit before left it. `size`: of a window beside another app; one across can be read, not touched. `type`: how large the text is.
+    init(_ settings: String = "{}", _ size: CGSize = Drawn.upright, kept: Bool = false, type: DynamicTypeSize = .large, statistics: Statistics? = nil) async throws {
         UserDefaults.standard.register(defaults: ["checkUp": false])
         if !kept { Store.shared.settings = try Settings(saved: Data(settings.utf8)) }
-        drawn = Drawn(HomeView(courses: .shared), Drawn.upright)
+        drawn = Drawn(HomeView(courses: .shared).environment(statistics ?? Drawn.statistics).dynamicTypeSize(type).environment(\.scenePhase, .active), size)
+        // As iPadOS does with a window beside another app.
+        if size.width < 600 { drawn.window.traitOverrides.horizontalSizeClass = .compact }
         drawn.window.makeKey()
         hand = try await EventGenerator(window: drawn.window)
         try await see("Automatic practice")
         try await wait(10, "no keyboard is connected") { Drawn.midi.connected != nil }
+        try await drawn.settle()
     }
 
     func close() async throws {
@@ -27,9 +30,12 @@ import Testing
     // MARK: What is there
 
     /// What the page tells, but for what is hidden.
-    var all: [ElementSnapshot] {
+    var all: [ElementSnapshot] { everything.filter(\.isVisible) }
+
+    /// Also what stands above and below the screen.
+    var everything: [ElementSnapshot] {
         func flat(_ one: ElementSnapshot) -> [ElementSnapshot] { [one] + one.children.flatMap(flat) }
-        return flat(hand.elementSnapshot()).filter { $0.isVisible && $0.label?.isEmpty == false }
+        return flat(hand.elementSnapshot()).filter { $0.label?.isEmpty == false }
     }
 
     /// The first with this name, or whose name begins so.
@@ -52,6 +58,8 @@ import Testing
     }
 
     func see(_ name: String, begins: Bool = false, within seconds: Double = 5, _ place: SourceLocation = #_sourceLocation) async throws { try await wait(seconds, name, place) { one(name, begins: begins) != nil } }
+    /// Whether something on the page has these words in it.
+    func says(_ words: String) -> Bool { all.contains { $0.label!.contains(words) } }
     func gone(_ name: String, _ place: SourceLocation = #_sourceLocation) async throws { try await wait(5, "\(name) is still there", place) { one(name) == nil } }
 
     // MARK: What the finger does
@@ -103,6 +111,15 @@ import Testing
         try await drawn.settle()
     }
 
+    /// Draws the finger from one point of the page to another in so many seconds; before that it rests, as on a handle.
+    func drag(_ from: CGPoint, _ to: CGPoint, _ seconds: Double, after rest: Double = 0) async throws {
+        try await hand.fingerDown(at: from)
+        if rest > 0 { try await Task.sleep(for: .seconds(rest)) }
+        try await hand.fingerMove(to: to, duration: seconds)
+        try await hand.fingerUp()
+        try await drawn.settle()
+    }
+
     func type(_ text: String) async throws { try await hand.keyType(text) }
 
     /// Writes this into the field of the search, in place of what stood there.
@@ -114,5 +131,13 @@ import Testing
         field.selectAll(nil)
         try await type(text)
         try await drawn.settle()
+    }
+
+    // MARK: What the piano gets
+
+    /// The clicks that the test piano got until now: the drum and how hard. Its log lies beside the steps (tools/test.sh).
+    static var clicks: [(drum: Int, force: Int)] {
+        let log = ProcessInfo.processInfo.environment["STEPS"].flatMap { try? String(contentsOfFile: $0.replacing(".steps", with: ".piano.log"), encoding: .utf8) } ?? ""
+        return log.matches(of: #/"99([0-9A-F]{2})([0-9A-F]{2})"/#).map { (Int($0.1, radix: 16)!, Int($0.2, radix: 16)!) }
     }
 }
