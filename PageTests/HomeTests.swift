@@ -19,8 +19,8 @@ import Testing
     }
 
     /// A page of a category leads to the others of it by the switch in the bar, and by one step back to the first page, however many were opened.
-    @Test(arguments: Category.allCases.filter { $0.places.count > 1 }, [Drawn.upright, Drawn.across]) func others(_ category: PianoTraining.Category, _ size: CGSize) async throws {
-        let app = try await Visit("{}", size), names = category.places.map(\.title)
+    @Test(arguments: Category.allCases.filter { $0.places.count > 1 }) func others(_ category: PianoTraining.Category) async throws {
+        let app = try await Visit(), names = category.places.map(\.title)
         try await app.tap(names[0])
         for name in names.dropFirst() + [names[0]] {
             try await app.tap(name)

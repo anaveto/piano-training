@@ -19,8 +19,10 @@ import SwiftUI
         // The iPad cannot be turned from here: the window lies on its side on it. What is not on the screen would tell nothing.
         let screen = window.windowScene!.coordinateSpace.bounds
         window.bounds = CGRect(origin: .zero, size: size)
-        window.center = CGPoint(x: screen.midX, y: screen.midY)
-        if (size.width > size.height) != (screen.width > screen.height) { window.transform = CGAffineTransform(rotationAngle: .pi / 2) }
+        // Upright it lies in the corner: a touch goes to the same place of the screen as of the window.
+        let isTurned = (size.width > size.height) != (screen.width > screen.height)
+        window.center = isTurned ? CGPoint(x: screen.midX, y: screen.midY) : CGPoint(x: size.width / 2, y: size.height / 2)
+        if isTurned { window.transform = CGAffineTransform(rotationAngle: .pi / 2) }
         window.rootViewController = UIHostingController(rootView: page.environment(Self.midi).environment(Self.player).environment(Self.statistics).toggleStyle(SwitchToggleStyle(tint: .on)))
         window.isHidden = false
         window.layoutIfNeeded()
