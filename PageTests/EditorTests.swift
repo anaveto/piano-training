@@ -242,20 +242,6 @@ import Testing
         try await app.close()
     }
 
-    /// PROBE, not to stay.
-    @Test func probeOfTheKeys() async throws {
-        let app = try await open()
-        for key in [KeyboardKey.arrowRight, .arrowLeft, .arrowUp, .arrowDown, .deleteOrBackspace, .number4] {
-            try await app.tap(note: 7, 2)
-            let old = app.all.compactMap(\.label).first { $0.hasSuffix(", bar 7, right hand, 2") }
-            try await app.hand.keyPress(key)
-            try await app.drawn.settle()
-            print("PROBE \(key): \(old ?? "-") to \(app.all.compactMap(\.label).first { $0.hasSuffix(", bar 7, right hand, 2") } ?? "-"), \(app.state ?? "-"), selected all like this \(app.one("All like this") != nil), said \(app.said ?? "-"), undo \(app.one("Undo", .button)?.traits.contains(.notEnabled) == false)")
-            if app.one("Undo", .button)?.traits.contains(.notEnabled) == false { try await app.tap("Undo") }
-        }
-        try await app.close()
-    }
-
     // MARK: The keys of the piano
 
     /// A page that is written with the keys: what they press is one chord within 0.15 s, and the empty bar at the end goes when it is confirmed, though the next note was to stand there.
