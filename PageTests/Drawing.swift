@@ -1,4 +1,3 @@
-import CoreMIDI
 import SwiftUI
 @testable import PianoTraining
 
@@ -27,18 +26,13 @@ import SwiftUI
         window.layoutIfNeeded()
     }
 
-    /// One keyboard is there and connected.
+    /// The test piano is connected (tools/fakepiano.swift): iPadOS lets no app without music in the background be a keyboard itself.
     static let midi: Midi = {
-        var client = MIDIClientRef(), piano = MIDIEndpointRef()
-        MIDIClientCreateWithBlock("Page tests" as CFString, &client, nil)
-        MIDISourceCreateWithProtocol(client, "Piano-A" as CFString, ._1_0, &piano)
-        // It is the chosen one, whatever other tests let play on this Mac.
-        var number: Int32 = 0
-        MIDIObjectGetIntegerProperty(piano, kMIDIPropertyUniqueID, &number)
-        let defaults = UserDefaults.standard, given = defaults.volatileDomain(forName: UserDefaults.argumentDomain)
-        defaults.setVolatileDomain(given.merging(["keyboardID": "midi:\(number)", "keyboardName": "Piano-A"]) { $1 }, forName: UserDefaults.argumentDomain)
+        step("add A")
         return Midi()
     }()
+    /// A step that tools/test.sh does when it reads it.
+    static func step(_ name: String) { print("STEP \(name)"); fflush(stdout) }
     static let player = Player(midi), statistics = Statistics()
 
     var picture: UIImage { UIGraphicsImageRenderer(size: size).image { _ in window.drawHierarchy(in: window.bounds, afterScreenUpdates: true) } }
@@ -87,6 +81,7 @@ import SwiftUI
 
     /// Until nothing moves any more and nothing more comes.
     func settle() async throws {
+        for _ in 0..<200 where Self.midi.connected == nil { try await Task.sleep(for: .milliseconds(50)) }
         var last: [String] = [], same = 0
         for _ in 0..<100 {
             try await Task.sleep(for: .milliseconds(50))

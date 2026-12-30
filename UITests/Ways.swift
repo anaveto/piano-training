@@ -188,9 +188,11 @@ extension UITests {
         photos.buttons["Share"].firstMatch.tap()
         let own = photos.cells.matching(NSPredicate(format: "label CONTAINS 'Piano Training'")).firstMatch
         XCTAssertTrue(own.waitForExistence(timeout: 10))
-        // A tap while the sheet is still coming is lost.
-        for _ in 0..<4 where app.state != .runningForeground { if own.exists { own.tap() }; _ = app.wait(for: .runningForeground, timeout: 5) }
-        XCTAssertEqual(app.state, .runningForeground, "the app comes by itself")
+        // A tap while the sheet is still coming is lost, and the app needs seconds to come: a second tap would begin anew.
+        var place = CGRect.null
+        for _ in 0..<20 where own.frame != place { place = own.frame; usleep(500_000) }
+        own.tap()
+        XCTAssertTrue(app.wait(for: .runningForeground, timeout: 30), "the app comes by itself")
         XCTAssertTrue(app.buttons["The whole piece"].waitForExistence(timeout: 20))
         shot("the picture came")
     }
