@@ -89,7 +89,7 @@ struct SoloStage: View {
                             // Whether a key fits is not said before the player's own verdict.
                             pressed: trainer.pressed.mapValues { asks ? Self.held : settings.color($0 ? .right : .wrong) }, sounding: trainer.sounding)
                     .frame(maxHeight: 220)
-                if trainer.phase != .stopped { SkipButton(course: trainer.course, isCheckUp: trainer.isCheckUp, action: trainer.skip) }
+                if trainer.phase != .stopped, !trainer.verdict.isOpen { SkipButton(course: trainer.course, isCheckUp: trainer.isCheckUp, action: trainer.skip) }
             }
             .font(.title3)
             .frame(maxWidth: .infinity, maxHeight: .infinity)

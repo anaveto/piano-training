@@ -288,7 +288,7 @@ final class Soloist {
 
     /// The exercise is left, and nothing of it counts: the next one comes. In a check-up it is "I can't play this".
     func skip() {
-        guard phase != .stopped, !isCheckUp || !verdict.isOpen else { return }
+        guard phase != .stopped, !verdict.isOpen else { return }
         let waits = phase == .ready
         log.notice("improvisation \(self.exercise?.progression.id ?? "", privacy: .public) skipped")
         verdict.drop()
