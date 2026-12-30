@@ -280,11 +280,12 @@ func round(of climb: Climb, _ isClean: Bool) -> Climb.Turn { if case .free = cli
                             waits += 60 * 4 * beat / tempo + 1
                             let off = tempo / (able(key) * .random(in: 0.98...1.02)), at = clock
                             // Its own length, or four bars, and the time to the next one: four beats and a moment.
-                            clock += (block.subject == .passages ? 1200 : 60 * length(exercise.group, key)) / tempo + 1
+                            let lasts = (block.subject == .passages ? 1200 : 60 * length(exercise.group, key)) / tempo
+                            clock += lasts + 1
                             practice.practise(); keys.insert(key); count += 1
                             let turn = round(of: climb, off <= 1 ? .random(in: 0..<1) >= 0.03 : off < 1.03 && Bool.random())
                             if turn != .free { plays.append((key, Int(tempo), clock.timeIntervalSince(at), turn == .clean)) }
-                            climb.seconds += 60 * length(exercise.group, key) / tempo
+                            climb.seconds += lasts
                             _ = climb.count(turn, settings.push, isLate: Speeds.shared.climbs(today: exercise.id).filter { $0.key != key }.reduce(climb.seconds) { $0 + $1.seconds } >= 600)
                             _ = Speeds.shared.keep(climb, of: exercise.id, clean: turn == .clean ? Int(tempo) : nil)
                         }

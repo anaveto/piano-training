@@ -319,18 +319,20 @@ func expect(_ name: String, _ ok: Bool) { print(ok ? "ok  " : "BAD ", name); if 
         if own.map({ Speeds.shared.records[$0.id]?.isDone == true }) != false { break }
     }
     marks = true
-    var turns: [String] = [], reached: [Int] = [], slip: Course.Exercise?
+    var turns: [String] = [], reached: [Int] = [], slip: Course.Exercise?, round = 0
     for _ in 0..<150 where slip == nil || Speeds.shared.records[slip!.id]?.isDone != true {
         let own = climb { own, _ in
             if slip == nil, own.variation == nil, Drill(own.group)!.canBeCut { slip = own }
             return own.group != slip?.group || turns.contains("part") || own.variation == "part" ? own.goal + 9 : 100
         }
+        // So many turns until each key had one.
+        if let own, own.id == slip?.id, round == 0, own.keys.allSatisfy({ Speeds.shared.last["\(own.id):\($0)"] != nil }) { round = turns.count + 1 }
         if let own, own.group == slip?.group { turns.append(own.variation ?? "whole"); reached.append(own.keys.compactMap { Speeds.shared.last["\(own.id):\($0)"]?.tempo }.min() ?? 0) }
         day += 1
     }
     expect("the place where it goes wrong by itself after \(turns.firstIndex(of: "part") ?? -1) days, then the whole again: \(zip(turns, reached).map { "\($0) \($1)" })",
            // Later than after so many turns, as not each key has one on a day.
-           (settings.partTurns...3 * settings.partTurns + 2).contains(turns.firstIndex(of: "part") ?? -1) && turns.drop { $0 == "whole" }.drop { $0 == "part" }.first == "whole" && !Speeds.shared.records.keys.contains { $0.hasSuffix("~part") } && Speeds.shared.records[slip!.id]!.isDone)
+           (settings.partTurns...(settings.partTurns + 1) * max(1, round)).contains(turns.firstIndex(of: "part") ?? -1) && turns.drop { $0 == "whole" }.drop { $0 == "part" }.first == "whole" && !Speeds.shared.records.keys.contains { $0.hasSuffix("~part") } && Speeds.shared.records[slip!.id]!.isDone)
     day = start
     // Rhythm: clean once, or tried three times, and it rests until the next day. One area at a time.
     let beats = course(.rhythm)

@@ -130,7 +130,7 @@ struct VerdictPanel: View {
 struct VerdictRows: Rowed {
     @Stored var settings
     var subject: Subject?
-    static let about = "After each exercise or answer you say first whether it was right, and if not, where it went wrong. Then the app shows its own verdict beside yours. Only the app's counts for levels, tempo and Automatic practice."
+    static let about = "After each exercise or answer you say first whether it was right, and if not, where it went wrong. Then the app shows its own verdict beside yours. In free tempo nothing is judged, so you are not asked. Only the app's counts for levels, tempo and Automatic practice."
 
     var rows: some Part {
         if let subject {
