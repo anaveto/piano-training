@@ -57,7 +57,7 @@ struct OptionsRows: Rowed {
 }
 
 /// The same on the page of a piece, with what it shares with the other trainings.
-struct OptionsPage: View {
+struct OptionsPage: OpenPage {
     @Stored var settings
 
     var body: some View {

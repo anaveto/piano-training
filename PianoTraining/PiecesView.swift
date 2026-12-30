@@ -79,7 +79,7 @@ struct PiecesView: View {
             }
             if !pieces.listed.isEmpty {
                 Section {
-                    NavigationLink("Options while playing") { OptionsPage() }.padding(.vertical, 6)
+                    NavigationLink("Options while playing") { Same(OptionsPage()) }.padding(.vertical, 6)
                 } footer: { Text("Bars that disappear, the other hand by the app, another key, dynamics, melody and pedal.") }
             }
         }
