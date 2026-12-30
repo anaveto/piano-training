@@ -12,6 +12,8 @@ import Foundation
     /// In free tempo: seconds from one moment to the next, and when the next one is due; how far it is in which round. It plays each one through once, and says that it is done
     /// if it `ends`.
     var ease = 0.3, due = 0.0, free = (number: -1, next: 0), ends = true
+    /// A key that is struck again has not been told as up before, as some pianos do: it comes up twice, with the second stroke.
+    var holds = false
     /// What is written, found once for each start.
     private var written: [Int: (start: Double, hits: [Hit])] = [:]
     /// How often the next row came to the top of the page in all sessions, by what followed, and where it did not as the one before was over.
@@ -34,7 +36,10 @@ import Foundation
     }
     /// One was skipped: the next row comes to the top at once.
     func skipped() { (shown, isOverdue) = (r.current, false) }
-    func strike(_ h: Hit, at t: Double) { st.notes.strike(h.key, h.vel); r.key(h.key, true, t); offs.append((h.off, h.key)) }
+    func strike(_ h: Hit, at t: Double) {
+        for own in offs.indices where holds && offs[own].k == h.key { offs[own].t = h.off }
+        st.notes.strike(h.key, h.vel); r.key(h.key, true, t); offs.append((h.off, h.key))
+    }
     /// Runs until the time or until `stop` holds.
     func go(_ until: Double, stop: () -> Bool = { false }) {
         while Clock.now < until, !stop() {
@@ -70,8 +75,8 @@ import Foundation
                 }
             }
             for h in queue.sorted(by: { $0.on < $1.on }) where h.on <= Clock.now {
-                for o in offs.sorted(by: { $0.t < $1.t }) where o.t <= h.on || o.k == h.key { r.key(o.k, false, min(o.t, h.on - 0.005)) }
-                offs.removeAll { $0.t <= h.on || $0.k == h.key }
+                for o in offs.sorted(by: { $0.t < $1.t }) where o.t <= h.on || !holds && o.k == h.key { r.key(o.k, false, min(o.t, h.on - 0.005)) }
+                offs.removeAll { $0.t <= h.on || !holds && $0.k == h.key }
                 strike(h, at: h.on)
             }
             queue.removeAll { $0.on <= Clock.now }

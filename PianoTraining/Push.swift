@@ -165,6 +165,32 @@ struct Climb: Codable, Equatable {
     }
 }
 
+/// New music, which is read or heard for the first time. It comes once with the beat. Where that was not easy the same passage stays, in free tempo and with the beat in turn,
+/// until it is perfect once with the beat, by the same measure.
+struct AtSight: Equatable {
+    /// The first time was easy with more right than this, of a hundred.
+    static let easy = 90
+    /// How often it was played with the beat, and the last result.
+    private(set) var runs = 0, last = 0
+    /// The next one comes.
+    private(set) var isOver = false
+
+    /// As the page says it: 100 is said of nothing that is not perfect.
+    static func percent(_ share: Double) -> Int { share >= 1 ? 100 : min(99, Int((100 * share).rounded())) }
+
+    /// Counts a round with the beat.
+    mutating func count(_ share: Double) {
+        (runs, last) = (runs + 1, Self.percent(share))
+        isOver = last == 100 || runs == 1 && last > Self.easy
+    }
+    mutating func skip() { isOver = true }
+
+    /// What the player looks for is not told in the first round in free tempo, and from the second one on it is.
+    var tells: Bool { runs > 1 }
+    /// For the page, after a round with the beat.
+    var words: String? { isOver ? runs > 1 ? "perfect, on to the next one" : nil : "in free tempo, then once more with the metronome" }
+}
+
 /// How fast each exercise and each passage was clean, in quarter notes a minute, and which are put away today.
 @MainActor @Observable
 final class Speeds {

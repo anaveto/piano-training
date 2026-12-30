@@ -1037,7 +1037,9 @@ final class Recorder {
 
     func key(_ key: Int, _ down: Bool, _ time: Double) {
         let at = (time - start) / tick
-        if down { open[key] = at } else if let on = open.removeValue(forKey: key), on > -120 { played.append(Sheet.Played(key: key, on: max(0, on), off: at)) }
+        // Struck again, it ends what it still held.
+        if let on = open.removeValue(forKey: key), on > -120 { played.append(Sheet.Played(key: key, on: max(0, on), off: at)) }
+        if down { open[key] = at }
     }
 
     func stop() {

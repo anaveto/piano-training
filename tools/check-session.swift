@@ -573,12 +573,12 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
 
 /// The wait before each exercise that gets faster: one or two silent beats to judge the last exercise and three or four that are heard, two seconds at least; after the first round, in free tempo, the four that are set.
 @MainActor func countOffs() {
-    for tempo in [60, 80, 100, 120, 160] {
+    for tempo in [40, 60, 80, 100, 120, 160, 208] {
         Clock.now = 2000; Speeds.shared = Speeds(isKept: false)
         var settings = Settings(); settings.autoTechnique = false; (settings.gap, settings.gapSame) = (4, 4)
         (settings.technique.pushes, settings.technique.tempo, settings.technique.keys, settings.technique.materials, settings.technique.forms) = (true, tempo, [MusicKey(rawValue: 7)], ["major"], [.run])
         let (reader, player, _, hand) = session(.technique, settings); reader.start(settings, waiting: false)
-        hand.go(Clock.now + 300) { reader.passages.count > 2 && reader.passages[2].isScheduled && Clock.now >= reader.passages[2].start - 0.005 }
+        hand.go(Clock.now + 400) { reader.passages.count > 2 && reader.passages[2].isScheduled && Clock.now >= reader.passages[2].start - 0.005 }
         guard reader.passages.count > 2, reader.passages[2].isScheduled else { expect("three rounds at \(tempo)", false); continue }
         func before(_ number: Int) -> (beats: Int, heard: Int) {
             let last = reader.passages[number - 1], next = reader.passages[number]
@@ -586,7 +586,7 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
         }
         let first = before(1), next = before(2), tempos = reader.passages[1...2].map(\.tempo)
         expect("\(first.beats) beats after the round in free tempo, \(first.heard) of them heard; \(next.beats) between two exercises at \(tempos[0]) and \(tempos[1]), \(next.heard) of them heard",
-               reader.passages[0].isFree && first == (4, 4) && 3...4 ~= next.heard && 1...2 ~= next.beats - next.heard && 1.99...4.01 ~= Double(next.beats * 60) / Double(tempos[1]) && tempos[0] == tempo && tempos[1] > tempo)
+               reader.passages[0].isFree && first == (4, 4) && next == (4, 4) && tempos[0] == tempo && tempos[1] > tempo)
         reader.stop()
     }
 }
@@ -659,7 +659,7 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
     func mark(_ note: String, _ speed: String = "<per-minute>80</per-minute>") -> String { "<direction><direction-type><metronome><beat-unit>\(note)</beat-unit>\(speed)</metronome></direction-type></direction>" }
     let said = [read(time("3+2+2", 8)), read(time("4", 4, " symbol='cut'")), read(time("4", 4, " symbol='common'")), read(time("4", 4), mark("half")), read(time("4", 4), mark("half", "<beat-unit>quarter</beat-unit>")), read(time("2", 2), mark("quarter")), read(time("6", 8), mark("eighth")), read(time("6", 8), mark("quarter"))]
     expect("what the page says: \(said)", said == ["3+2+2/8 120 eighth notes a minute", "2+2/4 30 half notes a minute", "4/4 60 quarter notes a minute", "2+2/4 30 half notes a minute", "4/4 60 quarter notes a minute", "2/2 30 half notes a minute", "6/8 120 eighth notes a minute", "3+3/8 40 dotted quarter notes a minute"])
-    var settings = Settings(); (settings.autoKeys, settings.waitForPedal, settings.reading.metres) = (false, false, ["3/8", "6/8", "9/8", "12/8"])
+    var settings = Settings(); (settings.autoKeys, settings.waitForPedal, settings.once, settings.reading.metres) = (false, false, true, ["3/8", "6/8", "9/8", "12/8"])
     var seen: [String: Int] = [:], odd: [String] = [], others: [String] = []
     for round in 0..<4 {
         Clock.now = 3000 + 2000 * Double(round)
@@ -871,8 +871,8 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
                 // One in free tempo has no beat of its own.
                 let count = player.clicks.filter { $0.at > last.end - 0.01 && $0.at < (next.isFree ? next.end : next.start) - 0.001 }.count, beats = next.isFree ? nil : waited(last, next)
                 kinds.insert(isSame); late += next.comesLate ? 1 : 0
-                // What hangs on the one before comes after a silent beat, in which that is judged; three are heard in any case, if so many are set.
-                let isRight = next.comesLate ? min(3, set)...set ~= count && beats.map { $0 > count && next.start - last.end > 1.99 } != false : count == set && (beats ?? set) == set
+                // Before other notes, where they hang on the ones before, a beat may be silent, in which that is judged: three are heard in any case, if so many are set, and it takes two seconds.
+                let isRight = next.comesLate && !reader.isRound(next, last) ? count >= min(3, set) && beats.map { max(count, set) <= $0 && next.start - last.end > 1.99 } != false : count == set && (beats ?? set) == set
                 if !isRight || next.goesOn { odd.append("\(isSame) \(next.isFree ? "free" : "in tempo")\(next.comesLate ? ", late" : ""): \(beats ?? 0) beats, \(count) heard, goes on \(next.goesOn)") }
             }
             expect("\(subject.rawValue), \(gap) and \(same) beats between two rounds, \(late) of \(min(7, reader.passages.count - 1)) hang on the one before, signatures \(reader.passages.prefix(8).map { "\($0.piece.key.sharps)\($0.isFree ? " free" : "")" })\(reader.playing > 7 ? "" : ", \(reader.phase) at \(reader.playing) after \(Int(Clock.now - 3000)) s")\(odd.isEmpty ? "" : ": \(odd)")",
@@ -948,6 +948,71 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
     all += [("a piece", .passages, false, true, { _ in }), ("passages, automatic", .passages, false, false, { _ in })]
     return all
 }()
+
+/// A key that is struck again before it was told as up: both releases come with the second one. The first stroke lasts until the second at the longest, and
+/// no rest after them finds the key down, in a piece and in every training with rests; what is heard again and what an improvisation keeps of it has its end too.
+@MainActor func struckAgain() {
+    func down(_ lines: [String]) -> [String] { lines.filter { $0.contains("still down") || $0.contains("held too long") || $0.contains("too short") } }
+    let line = sheet([(0, "D4:4 D4:4 r:2 | E4:4 r:4 G4:4 r:4 | A4:2 r:2")])
+    for (name, isTwice) in [("a note written twice", false), ("a note struck twice", true)] {
+        Clock.now = 2000; Speeds.shared = Speeds(isKept: false)
+        var settings = Settings(); settings.options.dynamics = .no
+        let work = piece(line), (reader, _, _, hand) = session(.passages, settings)
+        (Log.on, Log.lines) = (true, []); defer { Log.on = false }
+        reader.start(settings, waiting: false, part: .init(id: work.id, bars: 0..<3, tempo: 60))
+        let own = reader.passages[0]
+        hand.holds = true
+        hand.change = { _, tick, _, hit in
+            // The first of the two is not up as the second comes.
+            if tick == 0 { return [Hit(key: hit.key, on: hit.on, off: hit.off + 0.2)] }
+            guard isTwice, tick == 1920 else { return [hit] }
+            return [Hit(key: hit.key, on: hit.on, off: hit.off + 0.2), Hit(key: hit.key, on: hit.on + 0.3, off: hit.off - 0.05)]
+        }
+        hand.go(own.end + 1.5)
+        let odd = down(Log.lines), rests = own.piece.notes.indices.filter { own.piece.notes[$0].key == 0 && own.piece.notes[$0].staff == 0 }.map { own.marks[$0] }, twice = own.heard.filter { [62, 64].contains($0.key) }
+        expect("\(name): \(rests.filter { $0 == .right }.count) of \(rests.count) rests kept, \(own.extras.count) wrong keys, \(odd)", odd.isEmpty && rests.count == 4 && rests.allSatisfy { $0 == .right } && own.extras.count == (isTwice ? 1 : 0))
+        let over = zip(twice, twice.dropFirst()).filter { $0.key == $1.key && $0.off ?? .infinity > $1.on + 1 }.count
+        expect("\(name): \(twice.count) strokes kept to hear them again, \(over) of them sound on into the next", over == 0 && twice.count == (isTwice ? 4 : 3))
+        reader.stop()
+    }
+    for own in trainings where !own.isCheckUp && own.subject != .passages && !own.name.hasPrefix("heard first") {
+        Clock.now = 2000; Speeds.shared = Speeds(isKept: false)
+        var settings = Settings(); own.set(&settings); settings.options.dynamics = .no; settings[practice: own.subject] = .off
+        let (reader, _, _, hand) = session(own.subject, settings)
+        var twice = 0
+        (Log.on, Log.lines) = (true, []); defer { Log.on = false }
+        reader.start(settings, waiting: false)
+        hand.holds = true
+        hand.change = { _, _, _, hit in
+            twice += 1
+            return [hit, Hit(key: hit.key, on: hit.on + 0.5 * (hit.off - hit.on), off: hit.off - 0.01)]
+        }
+        hand.go(Clock.now + 150)
+        let rests = reader.passages.reduce(0) { $0 + $1.piece.notes.filter { $0.key == 0 }.count }, odd = Log.lines.filter { $0.contains("still down") }
+        expect("\(own.name): \(twice) keys struck twice, \(rests) rests, \(odd.count) with a key still down \(odd.prefix(2))", odd.isEmpty && twice > 0)
+        reader.stop()
+    }
+    var settings = Settings(); (settings.autoSolo, settings.solo.bars, settings.solo.tempo) = (false, 4, 120)
+    let (reader, player, statistics, _) = session(.solo, settings), trainer = Soloist(player, statistics, reader.course)
+    trainer.enter(); trainer.start(settings, waiting: false)
+    /// Twice, 300 ms from the first to the second stroke and 200 ms more until it comes up.
+    func twice(_ at: Double, _ key: (Bool, Double) -> Void) { key(true, at); key(true, at + 0.3); key(false, at + 0.5); key(false, at + 0.501) }
+    wait(10) { trainer.phase == .playing }
+    // After the count-off, as in the two after it.
+    twice(now + 0.4 + (trainer.exercise!.lead + 2) * 60 / Double(trainer.tempo)) { trainer.key(60, $0, at: $1, velocity: 60) }
+    let lasted = trainer.struck.map { ($0.lasted * 1000).rounded() }
+    expect("improvisation: strokes of \(lasted) ms", lasted == [300, 200])
+    trainer.stop()
+    let recorder = Recorder(player, bar: 0, tempo: 60, metre: Metre(4, 4))
+    twice(Clock.now + 6) { recorder.key(60, $0, $1) }
+    recorder.stop()
+    let written = recorder.played.map { (($0.off - $0.on) * 1000 / 480).rounded() }
+    expect("music that is written by playing it: strokes of \(written) ms", written == [300, 200])
+    var heard = Heard()
+    twice(0) { heard.key(60, $0, $1) }
+    let found = heard.notes.map { ($0.length * 1000).rounded() }
+    expect("music that is looked for by playing it: strokes of \(found) ms", found == [300, 200])
+}
 
 /// A pause skips nothing: whenever it comes, what stands on the page then is played after it, also when the exercise before it was the last one of a check-up or a block.
 @MainActor func pauses() {
@@ -1090,6 +1155,68 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
     }
 }
 
+/// New music: once with the beat, and the next one where that was easy; else the same in free tempo and with the beat in turn until it is perfect once.
+@MainActor func perfect() {
+    func way(_ shares: Double...) -> String {
+        var own = AtSight()
+        return shares.map { own.count($0); return own.isOver ? "next" : "stays" }.joined(separator: " ")
+    }
+    expect("90 of 100 stays, 91 is easy: \(way(0.9)), \(way(0.904)), \(way(0.91))", way(0.9) == "stays" && way(0.904) == "stays" && way(0.91) == "next")
+    expect("then only a perfect one ends it: \(way(0.5, 0.95, 0.999, 1))", way(0.5, 0.95, 0.999, 1) == "stays stays stays next")
+
+    let all: [(name: String, subject: Subject, set: (inout Settings) -> Void)] = [
+        ("Sight reading, automatic", .keys, { $0.autoKeys = true }), ("Sight reading, chosen", .keys, { $0.autoKeys = false }),
+        ("Lead sheets, heard first", .leads, { ($0.autoLeads, $0.leads.listens) = (true, true) }), ("Lead sheets, chosen", .leads, { $0.autoLeads = false }),
+        ("Rhythm, echoes", .rhythm, { ($0.autoRhythm, $0.rhythm.kind) = (false, .echo) }),
+        ("Playing by ear, heard first", .byEar, { ($0.autoByEar, $0.byEar.chosen) = (false, ["melody:3"]) })]
+    for own in all where CommandLine.arguments.count < 3 || own.name.hasPrefix(CommandLine.arguments[2]) {
+        /// `fails`: in so many rounds with the beat of each passage every fourth note is wrong. `stop`: after so many rounds with the beat.
+        func play(_ fails: Int, rounds stop: Int, once: Bool = false, isLate: Bool = false, leaves: Bool = false) -> (way: [String], odd: [String], reader: SightReader) {
+            fresh(false)
+            var settings = Settings(); own.set(&settings); (settings.options.dynamics, settings.once) = (.no, once)
+            let (reader, _, _, hand) = session(own.subject, settings)
+            var odd: [String] = [], sum = 0
+            // Where each comes once there is no other round of it.
+            func run(_ number: Int) -> Int { reader.read[number] == nil ? 0 : reader.passages[..<number].enumerated().filter { !$0.element.isBefore && reader.read[$0.offset] == reader.read[number] }.count }
+            hand.change = { number, tick, key, hit in
+                sum += 1
+                if leaves, reader.passages[..<number].allSatisfy(\.isBefore) { return [] }
+                let hit = isShort(reader.passages[number], key, tick) ? Hit(key: hit.key, on: hit.on, off: (hit.on + hit.off) / 2) : hit
+                // Any key is right where a rhythm is tapped: there every fourth stroke is left out.
+                return (once ? fails > 0 : run(number) < fails) && sum % 4 == 0 ? own.subject == .rhythm ? [] : [Hit(key: hit.key + 1, on: hit.on, off: hit.off)] : [hit]
+            }
+            if isLate { reader.isOver = { _ in true } }
+            reader.start(settings, waiting: false)
+            hand.go(Clock.now + 6000) { reader.phase == .stopped || reader.passages[..<reader.answered].filter { !$0.isBefore }.count >= stop }
+            let shown = Array(reader.passages[..<reader.answered])
+            var way: [String] = [], last: Passage?
+            for (number, passage) in shown.enumerated() where passage.tapping?.isHeard != true {
+                let isSame = last.map { $0.id == passage.id && $0.piece.notes.elementsEqual(passage.piece.notes) { ($0.key, $0.start, $0.end) == ($1.key, $1.start, $1.end) } } ?? false
+                way.append((isSame ? "" : "new ") + (passage.isFree ? "free" : "beat"))
+                if isSame, reader.read[number] != reader.read[number - 1] { odd.append("\(number) counts as another one") }
+                if passage.isAgain != (run(number) > 0 && !passage.isBefore && !leaves) { odd.append("\(number) \(passage.isAgain ? "does not count" : "counts again")") }
+                if !passage.isBefore, !once, !leaves, run(number) >= fails, passage.score.points < Double(passage.score.count) { odd.append("\(number) \(passage.id) is played as written and not perfect: \(passage.account)") }
+                // Heard before each round, where it is heard at all; and counted off.
+                if number > 0, own.name.contains("heard") || own.name.contains("echo"), shown[number - 1].tapping?.isHeard != true { odd.append("\(number) is not heard first") }
+                last = passage
+            }
+            return (way, odd, reader)
+        }
+        func tell(_ name: String, _ found: (way: [String], odd: [String], reader: SightReader), _ wanted: [String]) {
+            expect("\(own.name), \(name): \(found.way.joined(separator: ", "))\(found.odd.isEmpty ? "" : "; \(found.odd)")", found.way == wanted && found.odd.isEmpty)
+            found.reader.stop()
+        }
+        tell("all right", play(0, rounds: 3), ["new beat", "new beat", "new beat"])
+        tell("wrong twice", play(2, rounds: 6), ["new beat", "free", "beat", "free", "beat", "new beat", "free", "beat", "free", "beat"])
+        tell("wrong, and only once each", play(9, rounds: 3, once: true), ["new beat", "new beat", "new beat"])
+        // Over the time that was set it goes on until it is perfect, and then the session ends.
+        let late = play(2, rounds: 6, isLate: true)
+        expect("\(own.name), the time is over: it ends once it is perfect", late.reader.phase == .stopped)
+        tell("the time is over", late, ["new beat", "free", "beat", "free", "beat"])
+        tell("left alone the first time", play(0, rounds: 2, leaves: true), ["new beat", "beat"])
+    }
+}
+
 /// One passage is left, in every training: the session goes on with another one, and nothing of it counts.
 @MainActor func skips() {
     for own in trainings where CommandLine.arguments.count < 3 || own.name.hasPrefix(CommandLine.arguments[2]) {
@@ -1147,7 +1274,8 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
         for (player, share) in [("all right", 0.0), ("one in four wrong", 0.25), ("nothing right", 1)] { for isBlock in [false, true] where !isBlock || !isPart && !name.hasSuffix("each time") {
             UserDefaults.standard.register(defaults: ["checkUp": isCheckUp]); UserDefaults.standard.removeObject(forKey: "openBlock")
             Clock.now = 2000; Speeds.shared = Speeds(isKept: false)
-            var settings = Settings(); set(&settings); settings.options.dynamics = .no
+            // What comes next where new music stays is in perfect().
+            var settings = Settings(); set(&settings); (settings.options.dynamics, settings.once) = (.no, true)
             // Of a block all of it, in fewer steps.
             if isBlock { settings.push.faster = 25 }
             let (reader, sound, statistics, hand) = session(subject, settings), practice = Practice([subject: reader.course], statistics, settings)
@@ -1437,7 +1565,7 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
         UserDefaults.standard.register(defaults: ["checkUp": isCheckUp]); UserDefaults.standard.removeObject(forKey: "openBlock")
         Clock.now = 3000; Speeds.shared = Speeds(isKept: false)
         // With a beat from the first round on: one in free tempo has no end that could be waited for (below).
-        var settings = Settings(); (settings.tempo, settings.gap, settings.gapSame, settings.rhythm.practice, settings.harmony.practice) = (tempo, 8, 4, .beat, .beat)
+        var settings = Settings(); (settings.tempo, settings.gap, settings.gapSame, settings.rhythm.practice, settings.harmony.practice, settings.once) = (tempo, 8, 4, .beat, .beat, true)
         let (reader, _, statistics, hand) = session(subject, settings), practice = Practice([subject: reader.course], statistics, settings)
         practice.now = { Date(timeIntervalSince1970: Clock.now) }
         practice.start(); practice.begin()
@@ -1913,7 +2041,7 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
     let jazz = Set(Library.shared.works.filter { $0.style == "Jazz and blues" }.map(\.place))
     guard !jazz.isEmpty else { return print("    no jazz to read") }
     for (name, places, high, most) in [("everything", Optional<Set<String>>.none, 20, 0.02), ("jazz to level 2", jazz, 20, 0.2), ("jazz to level 5", jazz, 50, 0.05)] {
-        var settings = Settings(); (settings.autoKeys, settings.perKey, settings.gap, settings.gapSame, settings.options.dynamics) = (false, 4, 0, 0, .no)
+        var settings = Settings(); (settings.autoKeys, settings.perKey, settings.gap, settings.gapSame, settings.options.dynamics, settings.once) = (false, 4, 0, 0, .no, true)
         (settings.reading.chosen, settings.levelHigh) = (places, high)
         var rows = 0, metres = 0, swung = 0, straight = 0, joined = 0, mixed: [String] = [], wrong: [String] = []
         for round in 0..<16 {
@@ -2126,8 +2254,8 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
 
 MainActor.assumeIsolated {
     settle()
-    let all: [(name: String, run: () -> Void)] = [("slips", slips), ("told", told), ("strays", strays), ("ornaments", ornaments), ("elsewhere", elsewhere), ("pedalled", pedalled), ("cursors", cursors), ("saved", saved), ("thirds", thirds), ("pickups", pickups), ("lastNote", lastNote), ("movements", movements), ("borders", borders), ("swings", swings), ("countOffs", countOffs), ("waits", waits), ("compound", compound), ("ticksBetween", ticksBetween), ("metronomeRule", metronomeRule), ("legato", legato), ("evenness", evenness),
-                                                  ("library", library), ("pauses", pauses), ("upcoming", upcoming), ("firstTimes", firstTimes), ("ladder", ladder), ("whatever", whatever), ("skips", skips), ("clocks", clocks), ("questions", questions), ("solos", solos), ("turns", turns), ("logged", logged)]
+    let all: [(name: String, run: () -> Void)] = [("slips", slips), ("told", told), ("strays", strays), ("struckAgain", struckAgain), ("ornaments", ornaments), ("elsewhere", elsewhere), ("pedalled", pedalled), ("cursors", cursors), ("saved", saved), ("thirds", thirds), ("pickups", pickups), ("lastNote", lastNote), ("movements", movements), ("borders", borders), ("swings", swings), ("countOffs", countOffs), ("waits", waits), ("compound", compound), ("ticksBetween", ticksBetween), ("metronomeRule", metronomeRule), ("legato", legato), ("evenness", evenness),
+                                                  ("library", library), ("pauses", pauses), ("upcoming", upcoming), ("firstTimes", firstTimes), ("ladder", ladder), ("whatever", whatever), ("perfect", perfect), ("skips", skips), ("clocks", clocks), ("questions", questions), ("solos", solos), ("turns", turns), ("logged", logged)]
     // One of them alone, and of the pauses one training: "pauses rhythm".
     for own in all where CommandLine.arguments.count < 2 || own.name == CommandLine.arguments[1] { own.run() }
     // Of all of them: the next row is at the top of the page from the first beat of its count-off on.

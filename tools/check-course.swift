@@ -171,22 +171,61 @@ func expect(_ name: String, _ ok: Bool) { print(ok ? "ok  " : "BAD ", name); if 
     expect("97 % keeps it, 100 % is over it", kept == 45 && aim.tempo(60) == 55)
     exercise(1, 60)
     expect("one over the target is enough", aim["2:7"].stage == .known)
-    // Extracts: the level of each style goes to where the target is met, wherever it begins, and stays there.
+    // Extracts: the reader's level goes to where the target is met, wherever it begins, and stays there. A level more is twenty per cent less; the reader's own is where 80 % is right.
     for (reader, target, band) in [(1.5, 80, nil), (6, 80, nil), (9, 70, nil), (4, 80, 0.8...0.9)] as [(Double, Int, ClosedRange<Double>?)] {
-        let it = course(.keys, set { $0.target = target }); it.steer(band)
+        let it = course(.keys, set { $0.target = target; $0.firstSteps = false }); it.steer(band)
         var shares: [Double] = [], needed = 0
         for number in 0..<120 {
             let item = it.next(), style = ["Baroque", "Folk"][number % 2], level = min(10, max(1, it.level(style) + .random(in: -0.5...0.5)))
-            // A level more is ten per cent less; the reader's own is where 80 % is right.
-            let share = min(1, max(0, 0.8 - 0.1 * (level - reader) + .random(in: -0.08...0.08)))
+            let share = min(1, max(0, 0.8 - 0.2 * (level - reader) + .random(in: -0.08...0.08)))
             it.played(extract: "\(number)", style: style, level: level, item, share: share, staves: [share, share], alone: false)
             shares.append(share)
             let wanted = band.map { 50 * ($0.lowerBound + $0.upperBound) } ?? Double(target)
-            if needed == 0, abs(it.level(style) - reader - (80 - wanted) / 10) < 0.7 { needed = number + 1 }
+            if needed == 0, abs(it.level(style) - reader - (80 - wanted) / 20) < 0.7 { needed = number + 1 }
         }
         let mean = shares.suffix(80).reduce(0, +) / 80
         expect("reader at level \(reader), \(band == nil ? "\(target) %" : "80 to 90 %") of the notes wanted: there after \(needed) extracts, then \(Int(100 * mean)) % right",
                needed > 0 && needed <= 30 && (band?.contains(mean) ?? (abs(mean - Double(target) / 100) < 0.03)))
+    }
+    /// The file of a version that kept only a level for each style.
+    func older(_ levels: [String: Double]) -> Course {
+        let first = course(.keys), folder = root.appending(path: "\(number)")
+        first.see("x"); first.flush()
+        let file = try! FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil).first { $0.lastPathComponent == "keys.json" }!
+        var kept = try! JSONSerialization.jsonObject(with: Data(contentsOf: file)) as! [String: Any]
+        kept["levels"] = levels
+        try! JSONSerialization.data(withJSONObject: kept).write(to: file)
+        let out = Course(.keys, Settings(), folder)
+        out.today = { day }
+        return out
+    }
+    // One reader, twenty styles that come in turn, some of them harder for this reader than others. `even`: the level at which 85 % is right. Of the readings of 27 and 28 December 2026 that was 0.3, below
+    // all extracts, and those above them were 56 % right; there first steps come in between, of which nine tenths are right near their end.
+    for even in [0.3, 1.2, 2.5, 5, 8] {
+        var means: [Double] = [], early: [Double] = [], firsts = 0, count = 0
+        for _ in 0..<20 {
+            let styles = (0..<20).map { "Style \($0)" }, harder = styles.map { _ in Double.random(in: -0.4...0.4) }
+            // As an older version left it: each style has a level of its own, all of them too high.
+            let old = older(Dictionary(uniqueKeysWithValues: styles.enumerated().map { ($1, max(1, even) + 0.05 * Double($0)) }))
+            old.steer(0.8...0.9)
+            var shares: [Double] = []
+            for turn in 0..<100 {
+                let item = old.next(), wide = Double.random(in: -0.15...0.15)
+                if let level = old.firstStep() {
+                    let share = min(1, max(0, 0.85 + 0.2 * (even + 0.9 - level) + wide))
+                    old.played(first: level, item, share: share); shares.append(share); firsts += 1
+                } else {
+                    let own = turn % 20, range = old.range(styles[own]), level = Double.random(in: max(1, range.lowerBound)...min(10, max(1, range.upperBound)))
+                    let share = min(1, max(0, 0.85 - 0.2 * (level + harder[own] - even) + wide))
+                    old.played(extract: "\(turn)", style: styles[own], level: level, item, share: share, staves: [share, share], alone: false); shares.append(share)
+                }
+                count += 1
+            }
+            early.append(shares.prefix(20).reduce(0, +) / 20); means.append(shares.dropFirst(20).reduce(0, +) / 80)
+        }
+        let mean = means.reduce(0, +) / 20
+        expect("twenty styles, 85 % right at level \(even): the first 20 passages \(Int(100 * early.reduce(0, +) / 20)) %, then \(Int(100 * mean)) % right, \(Int(100 * means.min()!)) to \(Int(100 * means.max()!)) in 20 runs; \(100 * firsts / count) of 100 are first steps",
+               (0.8...0.9).contains(mean) && means.filter { (0.8...0.9).contains($0) }.count >= 18 && (even < 1.5 || firsts * 20 < count))
     }
     // Someone to whom leaps are harder than their level says, and ledger lines easier: learned from the results.
     var spreads: [Double] = []
@@ -198,7 +237,7 @@ func expect(_ name: String, _ ok: Bool) { print(ok ? "ok  " : "BAD ", name); if 
             let item = it.next(), sharps = Course.key(item)!.key.sharps, wanted = it.level("Folk")
             var level = 0.0, marks = 0
             repeat { (level, marks) = (.random(in: 1...10), .random(in: 0..<1 << Library.difficulties.count)) } while abs(level + (it.fit?.off(marks, sharps: sharps) ?? 0) - wanted) > 0.5
-            let own = level + (marks & leaps != 0 ? 1.4 : 0) - (marks & ledger != 0 ? 0.8 : 0), share = min(1, max(0, 0.85 - 0.1 * (own - 5) + .random(in: -0.08...0.08)))
+            let own = level + (marks & leaps != 0 ? 1.4 : 0) - (marks & ledger != 0 ? 0.8 : 0), share = min(1, max(0, 0.85 - 0.2 * (own - 5) + .random(in: -0.08...0.08)))
             it.played(extract: "\(number)", style: "Folk", level: level, marks: marks, item, share: share, staves: [share, share], alone: false)
             if number >= 100 { off.append(own) }
         }

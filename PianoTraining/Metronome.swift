@@ -338,7 +338,8 @@ struct MetronomeSubdivision: Equatable, Sendable {
 }
 
 /// The listen button: any tempo from 1 to 500 quarter notes a minute and any time signature in `MetronomeMetre.all`.
-/// A bar repeats at `barSeconds` with a beat click on each beat and subdivision clicks between them, so that both sounds are heard. In the trainings `Ticks` divides slow beats only.
+/// A bar repeats at `barSeconds` with a beat click on each beat and subdivision clicks between them, so that both sounds and
+/// their two volumes are heard while one goes through the sounds, at 120 as at 40. In the trainings `Ticks` divides slow beats only.
 struct MetronomeAudition: Equatable, Sendable {
     struct Click: Equatable, Sendable {
         let at: Double, strong: Bool, between: Bool
