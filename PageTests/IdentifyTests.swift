@@ -30,7 +30,7 @@ import Testing
         return find(app.drawn.window)?.accessibilityCustomActions?.map(\.name) ?? []
     }
 
-    /// Found: it is heard, comes on the user's list and off it again, and the results stay while its page is looked at. More of it is added.
+    /// Found: it is heard, comes on the user's list and off it again, and the results stay while its page is looked at.
     @Test func aPieceThatIsFound() async throws {
         let app = try await open()
         #expect(app.one("Record more") == nil)
@@ -52,8 +52,16 @@ import Testing
         try await app.back()
         try await app.see("Record more")
         #expect(app.one("Für Elise", begins: true) != nil)
-        try await play(Self.elise, "Record more", in: app)
-        #expect(app.one("Für Elise", begins: true) != nil && app.one("Likely", begins: true) != nil)
+        try await app.close()
+    }
+
+    /// Nine keys are too few; with more of it, recorded after them, it is found.
+    @Test func moreOfItIsAdded() async throws {
+        let app = try await open(), keys = Self.elise.split(separator: " ")
+        try await play(keys.prefix(9).joined(separator: " "), "Record", in: app)
+        #expect(app.one("Likely", begins: true) == nil)
+        try await play(keys.dropFirst(9).joined(separator: " "), "Record more", in: app)
+        #expect(app.one("Likely", begins: true) != nil && app.one("Für Elise", begins: true) != nil)
         try await app.close()
     }
 

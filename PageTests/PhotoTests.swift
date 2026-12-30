@@ -18,8 +18,8 @@ import Testing
             for line in 0..<6 { ("Milk, bread and eggs" as NSString).draw(at: CGPoint(x: 60, y: 80 + 60 * line), withAttributes: [.font: UIFont.systemFont(ofSize: 28)]) }
         }
     }()
-    /// The page of the editor's cases as the app prints it.
-    private static func print() async throws -> Data { try await PrintedScore.pdf(of: EditorTests.page.file(), title: "A page", composer: "") }
+    /// The page of the editor's cases as the app prints it, as large as it can.
+    private static func print() async throws -> Data { try await PrintedScore.pdf(of: EditorTests.page.file(), title: "A page", composer: "", size: PrintedScore.sizes.upperBound) }
     /// Three bars in the signs of a font for notes, as a program for notes leaves them in its file. The second one has three of its four quarters.
     private static func engraved() -> Data {
         UIGraphicsPDFRenderer(bounds: CGRect(x: 0, y: 0, width: 595, height: 842)).pdfData { file in
@@ -115,7 +115,7 @@ import Testing
 
     /// It is asked about before the reading: taken again, nothing is kept.
     @Test func aBlurredPageIsTakenAgain() async throws {
-        let sharp = try Self.picture(of: await Self.print()), soft = try Self.blurred(sharp, 6)
+        let sharp = try Self.picture(of: await Self.print()), soft = try Self.blurred(sharp, 5)
         #expect(!ScanTurn.needed(sharp.cgImage!).look.isBlurred)
         let told = Told(), app = try await editor(soft)
         try await app.see("Page 1 is blurred", within: 20)
@@ -128,7 +128,7 @@ import Testing
 
     /// Read as it is, the reading goes on, and the log says so.
     @Test func aBlurredPageIsReadAsItIs() async throws {
-        let told = Told(), app = try await editor(try Self.blurred(Self.picture(of: await Self.print()), 6))
+        let told = Told(), app = try await editor(try Self.blurred(Self.picture(of: await Self.print()), 5))
         try await app.see("Page 1 is blurred", within: 20)
         try await app.tap("Read it as it is")
         try await app.see("Reading the notes")
