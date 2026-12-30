@@ -255,6 +255,9 @@ extension Course {
             if subject == .harmony, let home = path.first.flatMap(Harmony.key) {
                 let same = items.filter { Harmony.key($0) == home }
                 if !same.isEmpty { items = same }
+                // One of four bars tells as much as a blues of twelve, in a third of the time.
+                let short = items.filter { Harmony.split($0).map { $0.progression.bars <= 4 } ?? true }
+                if !short.isEmpty { items = short }
             }
             isHarder = isHard
             // The first question of a kind is its easiest one, as the training would begin; a harder one from further on with each that went well, up to its middle.

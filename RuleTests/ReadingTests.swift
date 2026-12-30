@@ -253,7 +253,9 @@ import Testing
         hand.change = { number, _, key, hit in upper(reader.passages[number], key) ? [hit] : [] }
         reader.start(settings, waiting: false)
         hand.go(Clock.now + 20) { reader.count != nil }
-        #expect(reader.count == 4 && Clock.now - began > 5 && Clock.now - began < 6, "\(Clock.now - began) s")
+        // As many beats as the metre of the first one has in that time.
+        let first = reader.passages[0]
+        #expect(reader.count == first.beats.counted(settings.countdown, at: first.pace) && Clock.now - began > 5 && Clock.now - began < 6, "\(reader.count ?? 0) after \(Clock.now - began) s")
         var odd: [String] = []
         hand.go(Clock.now + 90) {
             let own = reader.passages[reader.playing], piece = own.piece, tick = (Clock.now - own.start) / own.tick
