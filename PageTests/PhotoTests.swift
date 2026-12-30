@@ -209,8 +209,8 @@ import Testing
         // The next rows of small pages come, and nothing else is done meanwhile.
         #expect(app.drawn.goOn())
         let drawing = await Self.standstill(3)
-        print("STANDSTILL \(drawing) s, file of \(pdf.count) bytes")
-        #expect(drawing < 1, "the page stood still for \(drawing) s while its small pages were drawn")
+        // 0.02 s, and 0.64 s where the main thread draws them.
+        #expect(drawing < 0.3, "the page stood still for \(drawing) s while its small pages were drawn")
         let field = try await app.field("Pages")
         field.selectAll(nil)
         try await app.type("197-199\n")
@@ -218,7 +218,7 @@ import Testing
         try await app.see("The pages as they were published: 3 pages")
         try await app.close()
         let closed = await Self.standstill(1.5)
-        #expect(closed < 1, "the app stood still for \(closed) s after the page was closed")
+        #expect(closed < 0.3, "the app stood still for \(closed) s after the page was closed")
     }
 
     /// How long the main thread did not answer at the most, within so many seconds.
