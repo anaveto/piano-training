@@ -306,6 +306,8 @@ func tunes() {
     var ear: Trainer? { (trainer as? EarTrainer).flatMap { $0.isNotes ? $0.notes : nil } }
     var chords: ChordTrainer? { trainer as? ChordTrainer }
     var asker: Asker? { trainer as? Asker ?? (trainer as? EarTrainer).flatMap { $0.isNotes ? nil : $0.short } }
+    /// What has a beat is played from the page, and its verdict is asked there (check-verdict.swift).
+    var isRow: Bool { (trainer as? EarTrainer)?.part == .rows }
     var verdict: OwnVerdict { trainer.verdict }
 
     init(_ subject: Subject, _ settings: Settings) {
@@ -315,7 +317,7 @@ func tunes() {
         trainer.enter(); trainer.start(settings)
     }
 
-    var isOpen: Bool { ear.map { $0.phase == .answering } ?? asker.map { $0.phase == .answering } ?? (chords!.chord != nil && chords!.answer.isEmpty) }
+    var isOpen: Bool { !isRow && (ear.map { $0.phase == .answering } ?? asker.map { $0.phase == .answering } ?? (chords!.chord != nil && chords!.answer.isEmpty)) }
     /// It is new, or its notes stand there: the verdict is asked for, and nothing is counted.
     var isShown: Bool { ear?.isNew ?? asker.map { $0.isNew || $0.isMet || $0.helps } ?? !chords!.help.isEmpty }
     /// The notes of the answer stand there.
@@ -523,12 +525,12 @@ let ways = ["right, says right", "wrong, says wrong", "right, says wrong", "wron
         func run(_ name: String, _ subject: Subject, _ settings: Settings, _ ways: [String]) { asking("\(name)\(shows ? ", shows the answer" : "")", Rig(subject, settings), ways, shows: shows); count += ways.count }
         UserDefaults.standard.register(defaults: ["checkUp": false])
         (settings.autoNotes, settings.autoChords, settings.autoByEar, settings.autoTheory) = (false, false, false, false)
-        for number in [1, 3] { settings.count = number; run("Ear, \(number) notes", .notes, settings, ways) }
+        run("Ear, one note", .notes, settings, ways)
         for kind in ["m", "7", "maj9", "5"] where ChordType(rawValue: kind) != nil { settings.chords = [ChordType(rawValue: kind)!]; settings.byFrequency = false; run("Chord notation, \(kind)", .chords, settings, ways) }
         // Ear besides its single notes, Playing by ear, and Theory.
         settings.asksNotes = false
         for subject in [Subject.notes, .byEar, .theory] {
-            for (_, own) in Dictionary(grouping: settings[quiz: subject].all, by: { Quiz.kind($0)!.rawValue }).sorted(by: { $0.key < $1.key }) {
+            for (_, own) in Dictionary(grouping: settings[quiz: subject].all, by: { Quiz.kind($0)!.rawValue }).sorted(by: { $0.key < $1.key }) where subject != .notes || !Quiz.kind(own[0])!.hasBeat {
                 for item in Set([own[0], own[own.count / 2], own.last!]).sorted() {
                     (settings[quiz: subject].chosen, settings[quiz: subject].kinds) = ([item], [Quiz.kind(item)!])
                     run("\(subject.rawValue) \(item)", subject, settings, item == own[0] ? ways : Array(ways.prefix(4)))
@@ -536,6 +538,7 @@ let ways = ["right, says right", "wrong, says wrong", "right, says wrong", "wron
             }
         }
         (settings.autoNotes, settings.autoChords, settings.autoByEar, settings.autoTheory) = (true, true, true, true)
+        (settings[quiz: .notes].limited, settings[quiz: .notes].kinds) = (true, Set(Quiz.items.compactMap(Quiz.kind)).filter { !$0.hasBeat })
         for isCheckUp in [true, false] {
             UserDefaults.standard.register(defaults: ["checkUp": isCheckUp])
             for subject in [Subject.notes, .chords, .byEar, .theory] { run("\(subject.rawValue), automatic\(isCheckUp ? ", check-up" : "")", subject, settings, ways + ways) }

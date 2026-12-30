@@ -33,6 +33,11 @@ func expect(_ name: String, _ ok: Bool) { if !ok { failed += 1 }; print(ok ? "ok
     var looked = 0.0
     r.start(settings, waiting: false, part: part)
     guard r.phase == .playing else { return expect("\(name): nothing to play", false) }
+    if isFree {
+        hand.go(Clock.now + 400) { own.isOpen || r.phase == .stopped || r.answered > 3 }
+        expect("\(name): nothing is asked, \(r.answered) played", !own.isOpen && r.answered > 3 && !r.passages.prefix(r.answered).contains(where: \.isWithheld))
+        return r.stop()
+    }
     for turn in 0..<8 {
         let way = ["exact", "wrong", "late", "alone"][turn % 4]
         wrong = nil
@@ -44,15 +49,13 @@ func expect(_ name: String, _ ok: Bool) { if !ok { failed += 1 }; print(ok ? "ok
                 wrong = (number, tick, key)
                 // Where any key counts, only one that is left out is a mistake.
                 if r.passages[number].tapping?.split != nil { return [] }
-                // In free tempo the music waits for the right key, so it follows the wrong one, as a player would do it.
-                return isFree && only != "free-left" ? [Hit(key: hit.key + 1, on: hit.on - 0.02, off: hit.on - 0.01), hit] : [Hit(key: hit.key + 1, on: hit.on, off: hit.off)]
+                return [Hit(key: hit.key + 1, on: hit.on, off: hit.off)]
             case "late": return [Hit(key: hit.key, on: hit.on + 0.13, off: hit.off + 0.13)]
             case "alone": return []
             // A note with a dot is let go early.
             default: return [Hit(key: hit.key, on: hit.on, off: isShort(r.passages[number], key, tick) ? (hit.on + hit.off) / 2 : hit.off)]
             }
         }
-        if isFree, way == "alone" { continue }
         let before = r.playing, begun = Clock.now
         hand.go(Clock.now + 400) {
             for number in r.answered..<r.passages.count where Clock.now > looked + 0.1 && !r.passages[number].isPractice && r.passages[number].tapping?.isHeard != true { odd += leaks(r.passages[number]).map { "\($0) shows in exercise \(number)" } }
@@ -186,22 +189,11 @@ func expect(_ name: String, _ ok: Bool) { if !ok { failed += 1 }; print(ok ? "ok
     settings.readsFree = true
     do {
         let (r, _, _, hand) = session(.keys, settings)
-        var isEnded = false, count = 0
+        var isEnded = false
         (r.isOver, r.onEnd) = ({ _ in true }, { isEnded = true })
         r.start(settings, waiting: false)
-        // Before all others: without a beat the hand plays all that is written at once.
-        hand.strike(Hit(key: 22, on: Clock.now, off: Clock.now + 0.1), at: Clock.now)
-        while !isEnded, count < 12 {
-            hand.go(Clock.now + 400) { r.verdict.isOpen || r.phase == .stopped }
-            guard r.verdict.isOpen else { break }
-            count += 1
-            if count == 1 {
-                r.verdict.act(.left); r.verdict.key(22); r.verdict.act(.confirm)
-                expect("free tempo: a key that is written nowhere is found: \(r.verdict.said ?? "")", r.verdict.said?.hasSuffix("Found 1 of 1.") == true)
-            } else { r.verdict.act(.right) }
-            r.verdict.act(.confirm); hand.again()
-        }
-        expect("free tempo: the time is over, and it ends after \(count)", isEnded && r.phase == .stopped && count < 12)
+        hand.go(Clock.now + 400) { r.verdict.isOpen || r.phase == .stopped }
+        expect("free tempo: the time is over, and it ends without a verdict", isEnded && r.phase == .stopped && !r.verdict.isOpen)
     }
     settings.verdictEverywhere = false
     let (r, _, _, hand) = session(.keys, settings), notices = Notices.shared

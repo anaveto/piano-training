@@ -1979,7 +1979,8 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
                 middle(reader.passages[reader.playing]); reader.pause()
             }
             // The one before can still wait for its verdict: that counts then.
-            let hands = reader.playing, atHand = reader.passages[hands], count = reader.passages.count, answered = reader.answered
+            // One that is just over may be judged by the break: then the next one is at hand.
+            let answered = reader.answered, hands = way == "just over" && answered < reader.passages.count ? max(reader.playing, answered) : reader.playing, atHand = reader.passages[hands], count = reader.passages.count
             // A break before the first note is one just after the exercise before.
             let isBegun = reader.from > 0 || !atHand.heard.isEmpty
             let number = way == "just over" ? over : way == "the one at hand" ? isBegun ? hands : reader.passages.prefix(hands).lastIndex { !$0.isBefore } ?? -1 : reader.passages.prefix(answered).indices.filter { !reader.passages[$0].isBefore }.suffix(after == 2 ? 2 : 1).first ?? -1
