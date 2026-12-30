@@ -170,7 +170,7 @@ func round(of climb: Climb, _ isClean: Bool) -> Climb.Turn { if case .free = cli
                 }
                 before = block.subject
                 clock += 4; practice.begin(); statistics.begin(block.subject, now: clock); practice.practise(); course.begin()
-                var previous: [Int] = [], rounds = 0
+                var previous: [Int] = [], rounds = 0, goesOn: String?
                 func note(_ seconds: Double) {
                     report.time[block.subject, default: 0] += seconds
                     if block.kind == .area { report.seconds[Area(subject: block.subject, part: block.part ?? "").id, default: Array(repeating: 0, count: days)][number] += seconds }
@@ -341,7 +341,9 @@ func round(of climb: Climb, _ isClean: Bool) -> Climb.Turn { if case .free = cli
                         plays[item] = 1.03 * able; new = true
                     case .harmony:
                         // Each progression gets easier with every time and in every key, up to twice the tempo that it begins at; a key not met yet takes a tenth.
-                        let item = course.begun ?? course.next(), group = Harmony.group(item)
+                        // The next key of the same one, as long as it has its turn (SightReader.chooseProgression).
+                        let item = course.begun ?? (course.isPlacing ? nil : goesOn.flatMap { course.climb(harmony: $0) == nil ? nil : $0 }) ?? course.next(), group = Harmony.group(item)
+                        goesOn = group
                         let skill = min(2, (plays[group] ?? player.speed / 250 * worse("\(block.subject.rawValue).\(course.part(of: item))")) * 1.02); plays[group] = skill
                         if course.isPlacing {
                             clock += 40; result = attempt(course.tempo(harmony: group), 54 * Harmony.pace(group) * skill)

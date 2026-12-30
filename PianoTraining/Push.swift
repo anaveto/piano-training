@@ -342,6 +342,9 @@ final class Speeds {
         keepRecords()
     }
 
+    /// The last day on which it was played in any key; 0 for none.
+    func day(of id: String) -> Int { last.filter { Self.name($0.key) == id }.map(\.value.day).max() ?? 0 }
+
     /// The exercises whose names begin so, that were played and not put away since, with the last day; without those with a key that is still worked today.
     func left(_ start: String) -> [(id: String, day: Int)] {
         let days = Dictionary(last.filter { $0.key.hasPrefix(start) && $0.value.day > 0 }.map { (Self.name($0.key), $0.value.day) }, uniquingKeysWith: max)

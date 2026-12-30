@@ -71,7 +71,7 @@ func expect(_ name: String, _ ok: Bool) { print(ok ? "ok  " : "BAD ", name); if 
             practice.now = { clock }; practice.start()
             while practice.stage != .done, clock.timeIntervalSince(begin) < 7200, let block = practice.block, let course = courses[block.subject] {
                 clock += 4; practice.begin(); practice.practise(); course.begin()
-                var rounds = 0
+                var rounds = 0, goesOn: String?
                 while practice.stage == .training {
                     rounds += 1
                     if practice.isOver() || rounds > 3000 { practice.finish(share: nil); break }
@@ -82,7 +82,8 @@ func expect(_ name: String, _ ok: Bool) { print(ok ? "ok  " : "BAD ", name); if 
                         continue
                     }
                     // As in the app: one key at a time up its ladder, 19 of 20 rounds clean at any tempo.
-                    let group = course.begun ?? Harmony.group(course.next()), id = Course.id(harmony: group)
+                    let group = course.begun ?? goesOn.flatMap { course.climb(harmony: $0) == nil ? nil : $0 } ?? Harmony.group(course.next()), id = Course.id(harmony: group)
+                    goesOn = group
                     guard var climb = course.climb(harmony: group) else { rounds = 3000; continue }
                     // What the player knows when the key opens: it counts as begun once it is put away.
                     let item = "\(group):\(climb.key)"
