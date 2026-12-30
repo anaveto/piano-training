@@ -57,10 +57,11 @@ import Testing
 
     /// Nine keys are too few; with more of it, recorded after them, it is found.
     @Test func moreOfItIsAdded() async throws {
-        let app = try await open(), keys = Self.elise.split(separator: " ")
+        let told = Told(), app = try await open(), keys = Self.elise.split(separator: " ")
         try await play(keys.prefix(9).joined(separator: " "), "Record", in: app)
         #expect(app.one("Likely", begins: true) == nil)
         try await play(keys.dropFirst(9).joined(separator: " "), "Record more", in: app)
+        #expect(told.lines.contains { $0.contains("what is this piece: \(keys.count) notes played") }, "the second part alone was looked for")
         #expect(app.one("Likely", begins: true) != nil && app.one("Für Elise", begins: true) != nil)
         try await app.close()
     }
