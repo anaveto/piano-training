@@ -118,6 +118,8 @@ final class Player {
     /// Whether the listen button is playing the beat and subdivision sounds at the chosen tempo and time signature.
     var isListening = false
     @ObservationIgnored private var listenTask: Task<Void, Never>?
+    /// The rule that decides the listen preview's subdivisions: the settings' ticks between slow beats, taken when Listen is tapped.
+    @ObservationIgnored private var listenSubdivision = MetronomeSubdivision.first
 
     private func saveSounds() {
         MetronomeSounds(keyboardBeat: keyboardBeatSound, keyboardSubdivision: keyboardSubdivisionSound,
@@ -137,11 +139,14 @@ final class Player {
     func stepKeyboardSubdivision(_ delta: Int) { keyboardSubdivisionSound = keyboardSubdivisionSound.shifted(by: delta) }
 
     /// The listen button: starts the beat and subdivision sounds at the chosen tempo and time signature, a second tap stops them.
-    func toggleListening(weak: Float = 0.6, between: Float = 0.6) { isListening ? stopListening() : startListening(weak: weak, between: between) }
+    func toggleListening(weak: Float = 0.6, between: Float = 0.6, subdivision: MetronomeSubdivision = .first) {
+        isListening ? stopListening() : startListening(weak: weak, between: between, subdivision: subdivision)
+    }
 
-    func startListening(weak: Float = 0.6, between: Float = 0.6) {
+    func startListening(weak: Float = 0.6, between: Float = 0.6, subdivision: MetronomeSubdivision = .first) {
         guard !isListening else { return }
         isListening = true
+        listenSubdivision = subdivision
         shares = [1, weak, weak * between]
         loadTicks()
         setLevel()
@@ -162,7 +167,7 @@ final class Player {
     private func beginListenSchedule() {
         listenTask?.cancel()
         let audition = MetronomeAudition(tempo: listenTempo, metre: listenMetre)
-        let clicks = audition.clicks(), barSeconds = audition.barSeconds
+        let clicks = audition.clicks(listenSubdivision), barSeconds = audition.barSeconds
         let start = AVAudioTime.seconds(forHostTime: mach_absolute_time()) + 0.25
         listenTask = Task { @MainActor [weak self] in
             var bar = 0

@@ -216,8 +216,11 @@ struct MetronomeMetre: Hashable, Identifiable, Sendable {
     /// The first beat of a bar, and in grouped simple metres the first of each group.
     var strong: Set<Int> { unit < 8 && !isEven ? Set(groups.indices.map { groups[..<$0].reduce(0, +) * 1920 / unit }) : [0] }
 
+    /// Whether a beat of so many ticks is dotted (6/8, 6/4), in three parts, not two.
+    static func isCompound(_ length: Int) -> Bool { [720, 1440, 2880].contains(length) }
+
     /// Three parts to a dotted beat (6/8, 6/4), two to every other beat.
-    static func subdivisions(of length: Int) -> Int { [720, 1440, 2880].contains(length) ? 3 : 2 }
+    static func subdivisions(of length: Int) -> Int { isCompound(length) ? 3 : 2 }
 
     static let fourFour = MetronomeMetre([4], 4)
     static let all: [MetronomeMetre] = [
@@ -233,8 +236,33 @@ struct MetronomeMetre: Hashable, Identifiable, Sendable {
     static func named(_ name: String) -> MetronomeMetre? { all.first { $0.name == name } }
 }
 
+/// When and how far a beat subdivides: the same rule as the practice metronome's ticks between slow beats (`Ticks.parts` in Ticks.swift), for beats
+/// without written hands. `below` beats a minute (default 60, about one click a second) is where subdivision begins; `least` and `most` are the ticks a
+/// minute that the chosen number of parts keeps between, and a dotted beat is divided in threes rather than twos.
+struct MetronomeSubdivision: Equatable, Sendable {
+    var divides = true, below = 60, least = 80, most = 300
+    static let first = MetronomeSubdivision()
+
+    /// In how many parts a beat of so many seconds ticks. `hands`: in how many parts each hand divides it.
+    func parts(_ seconds: Double, hands: [Int], isCompound: Bool = false) -> Int {
+        guard divides, seconds > 0, 60 / seconds < Double(below) - 0.01 else { return 1 }
+        func common(_ a: Int, _ b: Int) -> Int { b == 0 ? a : common(b, a % b) }
+        func speed(_ parts: Int) -> Double { Double(parts) * 60 / seconds }
+        func isOther(_ parts: Int) -> Bool { parts % (isCompound ? 3 : 2) != 0 }
+        func best(_ hands: [Int]) -> Int? {
+            let both = hands.reduce(0, common), all = hands.reduce(1) { $0 * $1 / common($0, $1) }
+            let own = (1...both).filter { both % $0 == 0 }.sorted { (isCompound && isOther($0) ? 1 : 0, $0) < (isCompound && isOther($1) ? 1 : 0, $1) }
+            let fitting = (own + [1, 2, 4, 8, 16].map { all * $0 }).filter { $0 > 1 && speed($0) < Double(most) + 0.01 }
+            return fitting.first { speed($0) > Double(least) - 0.01 } ?? fitting.max()
+        }
+        let played = hands.filter { $0 > 1 }, hands = played.isEmpty ? [isCompound ? 3 : 2] : played
+        return best(hands) ?? hands.sorted { (isOther($0) ? 1 : 0, $0) < (isOther($1) ? 1 : 0, $1) }.lazy.compactMap { best([$0]) }.first
+            ?? hands.map { hand in (2...hand).first { hand % $0 == 0 }! }.min()!
+    }
+}
+
 /// The listen button: any tempo from 10 to 400 quarter notes a minute and any time signature in `MetronomeMetre.all`.
-/// A bar has a beat click on each beat and subdivision clicks evenly between them, repeated at `barSeconds`.
+/// A bar repeats at `barSeconds` with a beat click on each beat and, only where the beat is slow enough, subdivision clicks between them as `Ticks` decides for the practice metronome.
 struct MetronomeAudition: Equatable, Sendable {
     struct Click: Equatable, Sendable {
         let at: Double, strong: Bool, between: Bool
@@ -254,7 +282,9 @@ struct MetronomeAudition: Equatable, Sendable {
     static func clamp(_ tempo: Int) -> Int { min(tempoRange.upperBound, max(tempoRange.lowerBound, tempo)) }
 
     static func load(from defaults: UserDefaults = .standard) -> MetronomeAudition {
-        let savedTempo = defaults.object(forKey: tempoKey) as? Int ?? first.tempo
+        // A launch argument comes as a string: `-listenTempo 120`.
+        let value = defaults.object(forKey: tempoKey)
+        let savedTempo = (value as? Int) ?? (value as? String).flatMap(Int.init) ?? first.tempo
         let savedMetre = defaults.string(forKey: metreKey).flatMap(MetronomeMetre.named) ?? first.metre
         return MetronomeAudition(tempo: savedTempo, metre: savedMetre)
     }
@@ -267,13 +297,14 @@ struct MetronomeAudition: Equatable, Sendable {
     /// Seconds of one bar: ticks are 1/480 of a quarter note, and `tempo` counts quarter notes a minute.
     var barSeconds: Double { Double(metre.ticks) / 480 * 60 / Double(tempo) }
 
-    /// The clicks of one bar: each beat, then its subdivisions at equal parts of the beat.
-    func clicks() -> [Click] {
+    /// The clicks of one bar: each beat, then the subdivisions that the practice metronome's rule gives it: none unless the beat is slow enough
+    /// (under `subdivision.below` a minute, 60 by default), then in the metre's own parts or more the slower it is.
+    func clicks(_ subdivision: MetronomeSubdivision = .first) -> [Click] {
         let lengths = metre.lengths, strong = metre.strong
         var out: [Click] = [], tick = 0
         for length in lengths {
             let start = Double(tick) / 480 * 60 / Double(tempo), seconds = Double(length) / 480 * 60 / Double(tempo)
-            let parts = MetronomeMetre.subdivisions(of: length)
+            let parts = subdivision.parts(seconds, hands: [], isCompound: MetronomeMetre.isCompound(length))
             out.append(Click(at: start, strong: strong.contains(tick), between: false))
             for part in 1..<parts {
                 out.append(Click(at: start + seconds * Double(part) / Double(parts), strong: false, between: true))

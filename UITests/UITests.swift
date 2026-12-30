@@ -6472,6 +6472,29 @@ final class UITests: XCTestCase {
             seek(saved)
             XCTAssertEqual(saved.value as? String, "1", "the piano's clicks stay on after relaunch")
         }
+        // The listen preview subdivides as the practice metronome does: 4/4 at 120 beats only, 6/8 in threes, 4/4 below 60 in two.
+        func quickListen(_ tempo: Int, _ metre: String, for seconds: UInt32) {
+            app.terminate()
+            let settings = "<" + Data(#"{"tempo":50,"autoKeys":false,"ahead":2}"#.utf8).map { String(format: "%02x", $0) }.joined() + ">"
+            app.launchArguments = ["-checkUp", "NO", "-output", "Everything on the keyboard", "-settings", settings, "-listenTempo", "\(tempo)", "-listenMetre", metre]
+            app.launch()
+            see("Connected")
+            sound {
+                let start = app.buttons["Listen to the metronome"].firstMatch
+                seek(start)
+                start.tap()
+                XCTAssertTrue(app.buttons["Stop listening"].waitForExistence(timeout: 5), "the listen metronome starts in \(metre) at \(tempo)")
+                print("LISTEN \(metre) \(tempo)")
+                sleep(seconds)
+                let stop = app.buttons["Stop listening"].firstMatch
+                seek(stop)
+                stop.tap()
+                XCTAssertTrue(app.buttons["Listen to the metronome"].waitForExistence(timeout: 5), "the listen metronome stops")
+            }
+        }
+        quickListen(120, "4/4", for: 3)
+        quickListen(60, "6/8", for: 4)
+        quickListen(59, "4/4", for: 5)
     }
 
     /// In the check-up of each training there is a way out of guessing: the next question comes, and soon the check-up is over.

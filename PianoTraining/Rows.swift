@@ -252,7 +252,7 @@ struct MetronomeListenTempoRow: Row {
 /// The time signature of the listen button.
 struct MetronomeListenTimeSignatureRow: Row {
     @Environment(Player.self) private var player
-    let words = Words("Listen time signature", "How many beats a bar the listen metronome has, and where the subdivisions fall. In 6/8, 9/8 and 12/8 the beat is a dotted note divided in three.")
+    let words = Words("Listen time signature", "How many beats a bar the listen metronome has. In 6/8, 9/8 and 12/8 a beat is a dotted note. Below 60 beats a minute the beats subdivide in two, or in three for dotted beats.")
     var said: [String] { MetronomeMetre.all.map(\.name) }
 
     var body: some View {
@@ -271,7 +271,8 @@ struct MetronomeListenRow: Row {
     var body: some View {
         Labeled(words) {
             Button(player.isListening ? "Stop" : "Listen", systemImage: player.isListening ? "stop.fill" : "play.fill") {
-                player.toggleListening(weak: Float(settings.weakBeat) / 100, between: Float(settings.betweenBeat) / 100)
+                player.toggleListening(weak: Float(settings.weakBeat) / 100, between: Float(settings.betweenBeat) / 100,
+                                       subdivision: MetronomeSubdivision(divides: settings.divides, below: settings.divideBelow, least: settings.divideLeast, most: settings.divideMost))
             }
             .buttonStyle(.bordered)
             .accessibilityLabel(player.isListening ? "Stop listening" : "Listen to the metronome")
