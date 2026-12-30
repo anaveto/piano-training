@@ -124,8 +124,8 @@ import Testing
 
     // MARK: Print
 
-    private func printed(_ paper: PrintedScore.Paper = .a4, _ size: Double = PrintedScore.size, fingers: [String: String] = [:], numbers: BarNumbers = .lines) throws -> PrintedScore {
-        let right = Array(repeating: twoBars, count: 48).joined(separator: " | "), left = Array(repeating: "C3:2 G3:2 | E3:2 C3:2", count: 48).joined(separator: " | ")
+    private func printed(_ paper: PrintedScore.Paper = .a4, _ size: Double = PrintedScore.size, fingers: [String: String] = [:], numbers: BarNumbers = .lines, times: Int = 48) throws -> PrintedScore {
+        let right = Array(repeating: twoBars, count: times).joined(separator: " | "), left = Array(repeating: "C3:2 G3:2 | E3:2 C3:2", count: times).joined(separator: " | ")
         return try PrintedScore(sheet([(0, right), (1, left)], title: "Little tune").written(over: nil), title: "Little tune", composer: "", paper: paper, size: size, fingers: fingers, numbers: numbers)
     }
 
@@ -138,13 +138,17 @@ import Testing
             #expect(try own.pdf().prefix(5) == Data("%PDF-".utf8))
         }
         func staves(_ size: Double) throws -> Set<Double> { Set(try printed(.a4, size).lines.flatMap { line in line.rows.map { (Double(($0.upperBound - $0.lowerBound) * line.scale) * 10).rounded() / 10 } }) }
-        #expect(try printed(.a4, 5).pages.count < printed(.a4, 9.5).pages.count)
-        for size in [5, 6.5, 9.5] { #expect(try staves(size) == [size]) }
-        // The largest one that can be chosen comes as high as the one that was printed before it.
-        for before in [5, 9.5] {
-            _ = try staves(before)
-            let own = try staves(PrintedScore.sizes.upperBound)
-            withKnownIssue("a staff of 10 mm is \(own) mm high after one of \(before) mm") { #expect(own == [10]) }
+        #expect(try printed(.a4, 5).pages.count < printed(.a4, 10).pages.count)
+    }
+
+    /// Each size that can be chosen is printed as high as it says, whatever was printed before it, and no line is wider than the page.
+    @Test func everyStaffSize() throws {
+        let sizes = Array(stride(from: PrintedScore.sizes.lowerBound, through: PrintedScore.sizes.upperBound, by: 0.5)), width = PrintedScore.Paper.a4.page.width - 2 * PrintedScore.side
+        #expect(sizes.count == 11)
+        for size in sizes + sizes.reversed() {
+            let own = try printed(.a4, size, times: 12), staves = Set(own.lines.flatMap { line in line.rows.map { (Double(($0.upperBound - $0.lowerBound) * line.scale) * 10).rounded() / 10 } })
+            #expect(staves == [size] && own.missing.isEmpty)
+            #expect(own.lines.allSatisfy { $0.staves[1] > $0.staves[0] && $0.bars.last!.upperBound * $0.scale < 1.01 * width && $0.bars.last!.upperBound * $0.scale > 0.95 * width }, "\(size) mm: \(own.lines.map { $0.bars.last!.upperBound * $0.scale }) of \(width)")
         }
     }
 
