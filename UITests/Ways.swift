@@ -104,9 +104,11 @@ extension UITests {
         sound { XCTAssertTrue(own.isSelected); shot("kept") }
     }
 
-    /// A piece is found, added, opened, and two of its bars are played.
+    /// A piece is found, added, opened, and two of its bars are played; the iPad lies on its side.
     func testWayRepertoire() throws {
         start()
+        XCUIDevice.shared.orientation = .landscapeLeft
+        settled(2)
         try XCTSkipUnless(app.buttons["Repertoire"].waitForExistence(timeout: 5), "this copy of the app has no list of pieces")
         app.buttons["Repertoire"].tap()
         XCTAssertTrue(title("Next pieces").waitForExistence(timeout: 20))
@@ -119,7 +121,10 @@ extension UITests {
         XCTAssertTrue(app.buttons["Work on it"].waitForExistence(timeout: 10))
         app.buttons["Work on it"].tap()
         XCTAssertTrue(line(1).waitForExistence(timeout: 30))
+        // Held across, iPadOS goes on leaving room for the keyboard of the search.
+        XCTAssertGreaterThan(app.buttons["Listen"].frame.maxY, 0.8 * app.frame.height, "the page ends above its lower edge")
         played(1, 2)
+        XCUIDevice.shared.orientation = .portrait
     }
 
     /// Two bars of the piece that stands there, in free tempo, to the report.
