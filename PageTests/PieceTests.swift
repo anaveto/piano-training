@@ -9,7 +9,7 @@ import Testing
 
     private func open(_ app: Visit, _ bars: Int) async throws {
         try await app.tap("Learn a piece")
-        let row = "C · \(bars) bar\(bars == 1 ? "" : "s")"
+        let row = "Little tune, C · \(bars) bar\(bars == 1 ? "" : "s")"
         try await app.scroll(to: row)
         try await app.tap(row, [])
         try await app.wait(15, "its notes") { app.one("Line 1, ", begins: true) != nil && app.one("Bar 1") != nil }
@@ -43,12 +43,11 @@ import Testing
         try await app.touch(CGPoint(x: line.minX + 0.52 * line.width, y: line.minY + 0.25 * line.height))
         try await app.tap("Higher")
         try await app.tap("Title, key, metre")
-        try await app.tap("Title", [])
-        try await app.type("Little tune")
+        try await app.write("Little tune", in: "Title")
         try await app.tap("Done")
         try await app.tap("Confirm")
-        try await app.see("Little tune")
-        try await app.see("0 of 16 known · not clean yet")
+        try await app.see("Little tune", begins: true)
+        try await app.see("Little tune, 0 of 16 known · not clean yet")
         let own = try #require(Pieces.shared.all.first), keys = own.sheet.bars.map { $0.voices.flatMap { $0.events.flatMap { $0.pitches.map(\.key) } } }, written = [[60, 62, 64, 65, 69], [67, 65, 64, 62, 60, 62, 64, 65]]
         #expect(own.title == "Little tune" && keys.map(\.count) == [5, 8], "the empty bar at the end is not kept: \(keys)")
         #expect(zip(keys.joined(), written.joined()).filter { $0 != $1 }.map { $0 - $1 }.allSatisfy { (1...2).contains($0) } && keys != written, "\(keys)")
@@ -96,9 +95,10 @@ import Testing
         try await app.wait(5, "what comes of it") { app.all.contains { $0.label!.contains("its theme in both hands") } }
         try await app.back()
         let plain = "Little tune, bars 2 to 5", both = plain + ", both hands one octave apart"
-        try await app.see(plain)
-        #expect(app.one("0 of 17 known · not clean yet") != nil && app.one(both) != nil)
-        try await app.turn(plain)
+        let row = plain + ", 0 of 17 known · not clean yet"
+        try await app.scroll(to: row)
+        #expect(app.one(both, begins: true) != nil)
+        try await app.turn(row)
         try await app.wait(5, "it is switched off") { Pieces.shared.all[0].excerpts.map(\.isOn) == [false, true] }
         try await app.tap("Start")
         try await app.see(both, begins: true, within: 15)
@@ -164,25 +164,25 @@ import Testing
         Made.piece(2, title: "The one that goes")
         let app = try await Visit()
         try await app.tap("Learn a piece")
-        try await app.see("The one that goes")
-        let question = "Delete “The one that goes”?"
+        let question = "Delete “The one that goes”?", goes = "The one that goes, C · 2 bars", stays = "The one that stays, C · 3 bars"
+        try await app.see(goes)
         for isMeant in [false, true] {
-            let row = try #require(app.one("The one that goes")?.frame), below = try #require(app.one("The one that stays")?.frame)
+            let row = try #require(app.one(goes)?.frame), below = try #require(app.one(stays)?.frame)
             try await app.draw([CGPoint(x: 600, y: row.midY), CGPoint(x: 420, y: row.midY)])
             try await app.tap("Delete")
             var moved = 0
             try await app.wait(5, "the question") {
-                if app.one("The one that stays")?.frame != below { moved += 1 }
+                if app.one(stays)?.frame != below { moved += 1 }
                 return app.one(question) != nil
             }
-            #expect(moved == 0 && app.one("The one that goes") != nil, "nothing moves before the answer")
+            #expect(moved == 0 && app.one(goes) != nil, "nothing moves before the answer")
             let asked = try #require(app.one(question)?.frame)
             #expect(abs(asked.midY - row.midY) < 160, "\(asked) beside \(row)")
             if isMeant { try await app.tap("Delete") } else { try await app.touch(CGPoint(x: 410, y: 1140)) }
             try await app.gone(question)
             // Long enough for it to come again.
             try await Task.sleep(for: .seconds(1))
-            #expect(app.one(question) == nil && (app.one("The one that goes") == nil) == isMeant && app.one("The one that stays") != nil)
+            #expect(app.one(question) == nil && (app.one(goes) == nil) == isMeant && app.one(stays) != nil)
         }
         #expect(Pieces.shared.all.map(\.title) == ["The one that stays"])
         try await app.close()
@@ -194,7 +194,7 @@ import Testing
         let app = try await Visit()
         try await app.tap("Learn a piece")
         try await app.tap("Studies")
-        let entry = try #require(Pieces.shared.shelves.first { $0.id == "Studies" }?.entries.last)
+        let entry = try #require(Pieces.shared.shelves.first { $0.id == "Studies" }?.entries.last { $0.title.allSatisfy(\.isASCII) })
         try await app.search(entry.title)
         try await app.tap(entry.title)
         try await app.gone("Title or composer")

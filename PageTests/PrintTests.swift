@@ -17,9 +17,9 @@ import Testing
         try await app.tap("A3 booklet"); try await app.wait(10, "a booklet") { note("of A3") }
         try await app.tap("Henle's size"); try await app.wait(10, "the size of Henle") { note("235 × 310 mm") }
         try await app.tap("A4"); try await app.wait(10, "A4") { !note("235 × 310 mm") && !note("of A3") }
-        try await app.step("Staff 6.5 mm", up: false, 5); try await app.see("Staff 5.0 mm")
-        try await app.step("Staff 5.0 mm", up: true, 12); try await app.see("Staff 10.0 mm")
-        try await app.step("Staff 10.0 mm", up: false, 7); try await app.see("Staff 6.5 mm")
+        try await app.step("Staff", up: false, 5); try await app.see("Staff 5.0 mm", begins: true)
+        try await app.step("Staff", up: true, 12); try await app.see("Staff 10.0 mm", begins: true)
+        try await app.step("Staff", up: false, 7); try await app.see("Staff 6.5 mm", begins: true)
         try await app.wait(10, "it is made") { app.one("Print", .button)?.traits.contains(.notEnabled) == false }
         try await app.drawn.settle()
 
