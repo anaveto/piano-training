@@ -31,6 +31,8 @@ import Testing
     func close() async throws {
         try await hand.finish()
         drawn.close()
+        // A page gives the keys back when it is gone. The next one has to take them after that, or it hears nothing.
+        for _ in 0..<100 { if Drawn.midi.onKey == nil { break }; try await Task.sleep(for: .milliseconds(20)) }
     }
 
     /// A page alone, with its data given. Across it hears a keyboard, but feels no touch.
