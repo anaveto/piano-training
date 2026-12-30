@@ -92,7 +92,7 @@ import Testing
         #expect(try Settings(saved: JSONEncoder().encode(settings)) == settings)
     }
 
-    /// A passage that was not over 90% right stays: in free tempo until it is said to be done, then with the metronome. Perfect once, the next one comes.
+    /// A passage that was not over 90% right stays: in free tempo until it is said to be done, then in time. Perfect once, the next one comes.
     @Test func staysUntilItIsPerfect() throws {
         var settings = book()
         settings.once = false
@@ -104,11 +104,11 @@ import Testing
         let first = reader.passages[0], half = first.piece.ticks / 2
         hand.change = { number, tick, _, hit in number == 0 && tick > half ? [] : [hit] }
         hand.go(Clock.now + 200) { reader.answered > 0 }
-        #expect(reader.report?.contains("in free tempo, then once more with the metronome") == true, "\(reader.report ?? "nothing")")
+        #expect(reader.report?.contains("in free tempo, then once more in time") == true, "\(reader.report ?? "nothing")")
         hand.go(Clock.now + 60) { reader.asksDone }
         #expect(reader.asksDone && reader.passages[reader.playing].isFree)
         hand.go(Clock.now + 200) { !reader.asksDone }
-        #expect(reader.report?.hasPrefix("Free tempo: now with the metronome") == true, "\(reader.report ?? "nothing")")
+        #expect(reader.report?.hasPrefix("Free tempo: now in time") == true, "\(reader.report ?? "nothing")")
         hand.go(Clock.now + 200) { reader.answered > 2 }
         #expect(reader.report?.contains("perfect, on to the next one") == true && !reader.asksDone, "\(reader.report ?? "nothing")")
         let keys = reader.passages.prefix(4).map { $0.piece.notes.map(\.key) }
@@ -289,7 +289,7 @@ import Testing
             return (all, reader)
         }
         let first = try endings(own(#"{"tempo":120,"autoKeys":false,"ahead":2}"#)).all
-        #expect(first.count == 4 && first.allSatisfy { $0.0 == .counted($0.isSame ? 4 : 8) }, "\(first)")
+        #expect(first.count == 4 && first.allSatisfy { $0.0 == .counted($0.isSame ? 8 : 16) }, "\(first)")
         #expect(first.contains { $0.isSame })
         // Without a wait it goes on as one piece where the metre stays, and another key is counted off by a whole bar.
         let settings = try own(#"{"tempo":120,"autoKeys":false,"ahead":2,"gap":0,"gapSame":0}"#), (all, reader) = endings(settings)
@@ -438,8 +438,13 @@ import Testing
         let notes = own.piece.notes.indices.filter { own.piece.notes[$0].key > 0 && own.piece.notes[$0].end > own.piece.notes[$0].start }
         #expect(abs(own.secret.count - notes.count / 2) <= 1 && own.secret.allSatisfy { !own.isSeen($0) }, "\(own.secret.count) of \(notes.count)")
         #expect(notes.filter { !own.secret.contains($0) }.allSatisfy(own.isSeen))
+        // The practice round hides the same notes as the graded one after it.
+        let graded = reader.passages[1]
+        #expect(own.isPractice && !graded.isPractice && graded.secret == own.secret)
         hand.go(Clock.now + 90) { reader.playing > 0 || reader.phase != .playing }
-        #expect(own.secret.allSatisfy(own.isSeen))
+        #expect(own.secret.allSatisfy(own.isSeen) && graded.secret.allSatisfy { !graded.isSeen($0) })
+        hand.go(Clock.now + 90) { reader.accuracy != nil }
+        #expect(graded.secret.allSatisfy(graded.isSeen))
         #expect(try #require(reader.accuracy) > 0.9)
         reader.stop()
     }
@@ -454,7 +459,7 @@ import Testing
         let own = try #require(reader.passages.first)
         #expect(own.caption?.contains("only bars 2 to 3, where it goes wrong") == true, "\(own.caption ?? "")")
         #expect(own.piece.notes.filter { $0.key > 0 && $0.end > $0.start }.count == 16)
-        hand.go(Clock.now + 12)
+        hand.go(Clock.now + 60) { reader.accuracy != nil }
         #expect(try #require(reader.accuracy) > 0.9)
         reader.stop()
     }
@@ -471,7 +476,7 @@ import Testing
         reader.start(settings, waiting: false)
         let own = try #require(reader.passages.first)
         #expect(own.caption?.contains("only the notes where it goes wrong") == true, "\(own.caption ?? "")")
-        hand.go(Clock.now + 14)
+        hand.go(Clock.now + 60) { reader.accuracy != nil }
         #expect(try #require(reader.accuracy) > 0.9)
         reader.stop()
     }

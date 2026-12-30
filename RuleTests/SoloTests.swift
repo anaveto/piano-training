@@ -12,10 +12,10 @@ import Testing
         own.solo.toggle()
         #expect(own.solo.phase == .playing)
         #expect(own.solo.takesTurns)
-        // A bar is counted before the user's part; then the line goes along with the user, then there is none.
-        await own.until { $0.solo.turn == .soon(4) }
-        #expect(own.solo.beat == -4)
-        #expect(own.turns == [.listen, .soon(4)])
+        // Four beats at 60 are twelve at 180 before the user's part; then the line goes along with the user, then there is none.
+        await own.until { $0.solo.turn == .soon(12) }
+        #expect(own.solo.beat == -12)
+        #expect(own.turns == [.listen, .soon(12)])
         await own.until { $0.stage == .copy }
         #expect(own.solo.beat == 0 && own.solo.turn == .play)
         #expect(own.settings.solo.along)
@@ -119,7 +119,7 @@ import Testing
     }
 
     convenience init(_ way: String, _ progression: String, _ more: String = "") throws {
-        try self.init(saved: #"{"autoSolo":false,"gap":16,"gapSame":16,"solo":{"progressions":["\#(progression)"],"ways":["\#(way)"],"tempo":180\#(more)}}"#)
+        try self.init(saved: #"{"autoSolo":false,"gap":4,"gapSame":4,"solo":{"progressions":["\#(progression)"],"ways":["\#(way)"],"tempo":180\#(more)}}"#)
     }
 
     var stage: SoloExercise.Stage? { solo.phase == .playing ? solo.exercise?.stage(at: solo.beat) : nil }

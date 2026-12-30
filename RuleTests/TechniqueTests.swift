@@ -107,7 +107,7 @@ import Testing
     }
 }
 
-/// The round before a new exercise, and the speed: up while it is clean, back where it is not, today and on another day.
+/// The round before each exercise, and the speed: up while it is clean, back where it is not, today and on another day.
 @MainActor struct PushTests {
     init() { begin() }
 
@@ -154,7 +154,24 @@ import Testing
         #expect(own.reader.accuracy == 1)
     }
 
-    /// The round before a new exercise is set for each training by itself; the first tempo is that of all.
+    /// Whenever an exercise begins: taken up again on the same day, on the next one and a week later, by itself and by hand. Then the same notes are graded.
+    @Test(arguments: [(Subject.technique, "{}"), (.rhythm, "{}"), (.harmony, "{}"), (.technique, #"{"autoTechnique":false}"#), (.rhythm, #"{"autoRhythm":false}"#), (.harmony, #"{"autoHarmony":false}"#)])
+    func practiceRoundOnEachDay(_ subject: Subject, _ saved: String) throws {
+        let settings = try Settings(saved: Data(saved.utf8)), folder = scratch.appending(path: UUID().uuidString)
+        for day in [1, 1, 2, 9] {
+            let (reader, _, _, hand) = session(subject, settings, in: folder)
+            Speeds.shared.today = { day }; reader.course.today = { day }
+            reader.start(settings, waiting: false)
+            let first = try #require(reader.passages.first), next = reader.passages[1]
+            #expect(first.isPractice && first.isFree && !next.isPractice && !next.isFree, "day \(day)")
+            #expect(next.piece.notes.map(\.key) == first.piece.notes.map(\.key) && next.piece.notes.map(\.start) == first.piece.notes.map(\.start))
+            hand.go(Clock.now + 200) { reader.answered > 2 }
+            #expect(reader.accuracy == 1 && reader.passages.prefix(3).filter(\.isPractice).count == 1, "day \(day)")
+            reader.stop()
+        }
+    }
+
+    /// The round before each exercise is set for each training by itself; the first tempo is that of all.
     @Test func practiceRoundOfEachTraining() throws {
         let saved = #"{"waitForPedal":false,"harmony":{"practice":"Off"},"push":{"firstTempo":65}}"#
         let harmony = try Sitting(.harmony, saved), technique = try Sitting(.technique, saved)
