@@ -12,7 +12,7 @@ import Testing
     init(_ settings: String = "{}", kept: Bool = false, isLow: Bool = false) async throws {
         UserDefaults.standard.register(defaults: ["checkUp": false])
         if !kept { Store.shared.settings = try Settings(saved: Data(settings.utf8)) }
-        drawn = Drawn(HomeView(courses: .shared), isLow ? CGSize(width: 800, height: 820) : Drawn.upright)
+        drawn = Drawn(HomeView(courses: .shared).environment(\.scenePhase, .active), isLow ? CGSize(width: 800, height: 820) : Drawn.upright)
         drawn.window.makeKey()
         hand = try await EventGenerator(window: drawn.window)
         try await see("Automatic practice")
@@ -124,11 +124,11 @@ import Testing
             (drawn.views(UITextField.self) as [UIView] + drawn.views(UITextView.self) as [UIView]).first { ($0 as? UITextField)?.placeholder == name || $0.accessibilityLabel == name || $0.accessibilityIdentifier == name }
         }
         func isInSight(_ view: UIView) -> Bool { let frame = view.convert(view.bounds, to: drawn.window); return frame.minY > 130 && frame.maxY < drawn.size.height - 60 }
-        for _ in 0..<40 { if field().map(isInSight) == true { break }; guard drawn.goOn() else { break }; try await drawn.settle() }
-        guard let own = field() else { return _ = Issue.record("no field \(name); there: \(drawn.views(UITextField.self).map { $0.placeholder ?? $0.accessibilityLabel ?? "" })", sourceLocation: place) }
-        let frame = own.convert(own.bounds, to: drawn.window)
+        for _ in 0..<40 { if field().map(isInSight) ?? (one(name).map { $0.frame.maxY < drawn.size.height - 60 } ?? false) { break }; guard drawn.goOn() else { break }; try await drawn.settle() }
+        // One of several lines tells its name only to the page.
+        guard let frame = field().map({ $0.convert($0.bounds, to: drawn.window) }) ?? one(name)?.frame else { return _ = Issue.record("no field \(name)", sourceLocation: place) }
         try await hand.fingerTap(at: CGPoint(x: frame.midX, y: frame.midY))
-        guard try await wait(5, "the field \(name) does not listen", place, until: { own.isFirstResponder }) else { return }
+        guard try await wait(5, "the field \(name) does not listen", place, until: { field()?.isFirstResponder ?? drawn.views(UITextView.self).contains(where: \.isFirstResponder) }) else { return }
         try await type(text)
         try await drawn.settle()
     }
