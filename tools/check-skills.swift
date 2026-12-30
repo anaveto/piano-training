@@ -76,7 +76,7 @@ let root = URL(fileURLWithPath: CommandLine.arguments[1])
             let questions = all.map(\.questions).sorted(), firm = all.map(\.firm).sorted()
             print("    \(subject) knows \(Int(100 * skill)) %: \(questions[20]) questions (\(questions[0]) to \(questions[39])), found \(firm.map { Int(100 * $0) }[20]) % (\(Int(100 * firm[4])) to \(Int(100 * firm[35])))")
             let mean = firm.reduce(0, +) / 40
-            expect("\(subject) \(skill): found, in few questions", mean <= skill + 0.18 && mean >= skill * 0.65 - 0.05 && questions[39] <= (subject.isPlayed ? 8 : 24))
+            expect("\(subject) \(skill): found, in few questions", mean <= skill + 0.18 && mean >= skill * 0.65 - 0.05 && questions[39] <= (subject.isPlayed ? 8 : subject == .notes ? 28 : 24))
             if skill == 0 { expect("\(subject): who begins is not asked much that is too hard", questions[35] <= (subject == .notes ? 28 : subject == .byEar ? 10 : 6)) }
         }
     }
@@ -157,7 +157,8 @@ let root = URL(fileURLWithPath: CommandLine.arguments[1])
                 var day = 100, questions = 0, previous: [Int] = [], asked = 0, found = 0.0
                 course.today = { day }
                 course.begin()
-                let own = course.path.filter { kind(course, $0) == gap }
+                // Of the black keys those of the middle octave: the others are asked on the days after it.
+                let own = course.path.filter { kind(course, $0) == gap && (gap != "black keys" || (60..<72).contains(Int($0)!)) }
                 func isFound() -> Bool { Double(own.filter(course.isFirm).count) <= 0.1 * Double(own.count) }
                 // The check-up, then so much of the training on each day until the gap is found.
                 while course.isPlacing || !isFound() && day < 110 {

@@ -338,8 +338,8 @@ import Testing
         reader.start(settings, waiting: false)
         #expect(reader.isCheckUp)
         #expect(reader.passages[0].caption?.wholeMatch(of: /(?s)First steps: one hand, three notes.*check-up/) != nil, "\(reader.passages[0].caption ?? "")")
-        hand.go(Clock.now + 60) { reader.passages.contains { $0.caption?.contains(/level [23]/) == true } }
-        #expect(reader.passages.contains { $0.caption?.contains(/level [23]/) == true }, "\(reader.passages.compactMap(\.caption))")
+        hand.go(Clock.now + 60) { reader.passages.contains { $0.caption?.contains(/level [2-9]/) == true } }
+        #expect(reader.passages.contains { $0.caption?.contains(/level [2-9]/) == true }, "\(reader.passages.compactMap(\.caption))")
         reader.stop()
     }
 

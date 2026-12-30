@@ -44,7 +44,7 @@ import Testing
                     if let left = course.placingLeft?.share { shares.append(left) }
                 }
                 #expect(asked[0] == course.path.first { course.kind(of: $0) == plan[0] })
-                #expect(asked.count <= (subject.isPlayed ? 8 : 18), "\(asked.count) with \(knows) of \(count) known")
+                #expect(asked.count <= (subject.isPlayed ? 8 : subject == .notes ? 24 : 18), "\(asked.count) with \(knows) of \(count) known")
                 #expect(!zip(shares, shares.dropFirst()).contains { $1 < $0 } && shares.last! <= 0.95, "\(shares)")
                 let firm = firm(course)
                 #expect(firm.allSatisfy { kind in plan.firstIndex(of: kind).map { $0 < knows } ?? true } && plan.prefix(max(0, knows - 2)).allSatisfy(firm.contains), "\(knows) known, found \(firm.sorted())")

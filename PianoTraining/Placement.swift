@@ -203,7 +203,7 @@ extension Course {
         return path.indices.filter { $0 > from && $0 < to && !own.asked.contains(path[$0]) && good.contains(kind(of: path[$0])) }.min { abs($0 - middle) < abs($1 - middle) }.map { path[$0] }
     }
     /// So many questions are asked at least, where they take 7 to 14 seconds each: the rest look for what is missing among that which is known.
-    private var gapQuestions: Int { [.notes, .chords, .byEar].contains(subject) ? 12 : 0 }
+    private var gapQuestions: Int { subject == .notes ? 16 : [.chords, .byEar].contains(subject) ? 12 : 0 }
 
     /// There is another question. Which one, only the answer to the one that stands there tells.
     var asksMore: Bool { placement.map { waiting.isEmpty && !isDecided($0) } ?? false }
