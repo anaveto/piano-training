@@ -64,19 +64,19 @@ enum Together {
     }
 
     /// What Automatic practice leaves for later in each of the two: a progression waits for its chords, and a chord for the progressions that more songs
-    /// have, as soon as all chords of theirs are firm.
+    /// have, as soon as all chords of theirs are firm in one key. One that was begun in any key holds up nothing: its other keys come as it gets faster.
     @MainActor static func later(_ chords: Course, _ harmony: Course) -> (chords: Set<String>, harmony: Set<String>) {
         let path = Set(chords.path), source = chords.settings.chordSource
-        var begun: Set<Int> = [], ready: [Int: Double] = [:], waiting: [(item: String, number: Int)] = [], known: [Int: Bool] = [:]
+        var begun: Set<String> = [], ready: [String: Double] = [:], waiting: [(item: String, number: Int)] = [], known: [Int: Bool] = [:]
         for item in harmony.path {
             guard let own = place(item) else { continue }
             // What came in before it was played has not begun.
-            if harmony[item].stage != .waiting && !harmony.isNew(item) { begun.insert(own.number); continue }
+            if harmony[item].stage != .waiting && !harmony.isNew(item) { begun.insert(own.progression.id); continue }
             waiting.append((item, own.number))
             guard known[own.number] == nil else { continue }
             let isKnown = own.chords.allSatisfy { !path.contains($0) || chords.isFirm($0) }
             known[own.number] = isKnown
-            if isKnown { ready[own.number] = share(own.progression, in: own.key, source) }
+            if isKnown { ready[own.progression.id] = max(ready[own.progression.id] ?? 0, share(own.progression, in: own.key, source)) }
         }
         let next = ready.filter { !begun.contains($0.key) }.values.max() ?? 0
         // A kind that goes wrong in lead sheets is not held up.
