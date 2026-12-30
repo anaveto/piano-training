@@ -120,6 +120,8 @@ final class SightReader {
     @ObservationIgnored private var practices: [Int: String] = [:]
     /// The count-off before a round in free tempo: when that begins, and the beat to sound next, negative before it. By the number on the page: how long such a round was played.
     @ObservationIgnored private var opening: (at: Double, beat: Int)?
+    /// The beat that sounded at the end of a round, as the first one before the next, which has this number.
+    @ObservationIgnored private var ended: Int?
     @ObservationIgnored private var free: [Int: (since: Double?, spent: Double)] = [:]
     /// The rhythm in which a passage comes that is done.
     @ObservationIgnored private var altered: Sheet.Rhythm?
@@ -238,7 +240,7 @@ final class SightReader {
         (drills, played, parts, report, figures) = ([], [:], [:], given == nil ? nil : report, nil)
         (runs, turns, questions, isWaiting) = ([], [:], [:], false)
         (readings, read, rounds) = ([], [:], [])
-        (practices, opening, free) = ([:], nil, [:])
+        (practices, opening, ended, free) = ([:], nil, nil, [:])
         if let part, part.pushes, !part.isFree {
             guard let climb = Speeds.shared.climb(part.speed, [0], start: part.tempo, settings.push) else { return log.notice("\(part.speed, privacy: .public) does not begin: it had its turn today") }
             runs = [Run(climb: climb, id: part.speed)]
@@ -588,7 +590,7 @@ final class SightReader {
         }
         record()
         guard phase == .playing else { return }
-        (phase, opening) = (.paused, nil)
+        (phase, opening, ended) = (.paused, nil, nil)
         tellDone()
         end()
         near.forEach { $0.letGo(at: Self.now) }
@@ -2186,8 +2188,11 @@ final class SightReader {
     }
 
     /// The same notes in the same time.
-    private func isSame(_ one: Passage, _ other: Passage) -> Bool {
-        one.id == other.id && one.piece.key == other.piece.key && one.pace == other.pace && one.beat == other.beat && one.piece.notes.elementsEqual(other.piece.notes) { ($0.key, $0.start, $0.end) == ($1.key, $1.start, $1.end) }
+    private func isSame(_ one: Passage, _ other: Passage) -> Bool { one.pace == other.pace && one.beat == other.beat && isRound(one, other) }
+
+    /// The same notes, at any tempo.
+    private func isRound(_ one: Passage, _ other: Passage) -> Bool {
+        one.id == other.id && one.piece.key == other.piece.key && one.piece.notes.elementsEqual(other.piece.notes) { ($0.key, $0.start, $0.end) == ($1.key, $1.start, $1.end) }
     }
 
     private func tellGap() {
@@ -2220,6 +2225,8 @@ final class SightReader {
     /// Both together are as many as are set. For one that was not there yet three are counted in any case, if so many are set, and it takes two seconds at least.
     private func wait(before passage: Passage, after last: Passage) -> (silent: Int, counted: Int) {
         let own = beats(before: passage, after: last), second = 1 / passage.pace / Double(passage.beat)
+        // Of the same music there is nothing to look at: as many as are set. The first one sounded when the last bar was over (sound).
+        if isRound(passage, last) { return (0, own) }
         let judged = Int(Self.judging * second + 0.1) + 1
         let all = max(judged + max(own - judged, min(3, own)), Int((Self.breath * second).rounded(.up))), counted = min(own, all - judged)
         return (all - counted, counted)
@@ -2365,7 +2372,7 @@ final class SightReader {
             passage.score(at: time)
         }
         while answered < playing, time > passages[answered].end + Self.settling { answer() }
-        if isWaiting, playing == passages.count - 1, answered == playing, time > passages[playing].end + Self.judging {
+        if isWaiting, playing == passages.count - 1, answered == playing, time > passages[playing].end + min(Self.judging, Self.judging * passages[playing].pace * Double(passages[playing].beat)) {
             answer()
             guard more() else { return finish() }
             if passages[playing].isFree { click = (playing + 1, -gap(before: passages[playing + 1], after: passages[playing])) }
@@ -2407,7 +2414,8 @@ final class SightReader {
         guard var own = opening else { return }
         let passage = passages[playing], second = passage.pace * Double(passage.beat)
         while own.beat < 0, own.at + Double(own.beat) * second < time + 0.5 {
-            player.click(at: own.at + Double(own.beat) * second, strong: -own.beat % max(1, passage.beats.count) == 0)
+            // The first one may have sounded before it was known what comes.
+            if playing != ended || own.beat > -counted || silence(before: passage, after: passages[playing - 1]) > 0 { player.click(at: own.at + Double(own.beat) * second, strong: -own.beat % max(1, passage.beats.count) == 0) }
             own.beat += 1
         }
         opening = own
@@ -2463,6 +2471,9 @@ final class SightReader {
         statistics.set(home, all)
     }
 
+    /// It is worked: another round of it may follow.
+    private func stays(_ number: Int) -> Bool { turns[number].map { !runs[$0].climb.isOver } ?? read[number].map { !readings[$0].isOver } ?? false }
+
     /// Hands the beats up to a time to the player. Those before an exercise always sound.
     private func sound(until time: Double) {
         while click.passage < passages.count {
@@ -2470,7 +2481,14 @@ final class SightReader {
             guard passages[click.passage].isScheduled, !passages[click.passage].isFree else { return }
             let passage = passages[click.passage], piece = passage.piece, beat = passage.beats[click.beat], tick = beat.tick
             guard tick < piece.ticks else {
-                guard click.passage + 1 < passages.count else { return }
+                guard click.passage + 1 < passages.count else {
+                    // What was played decides on the next round. Its first beat begins with the end of this one, before that is judged.
+                    if isWaiting, ended != click.passage + 1, passage.end < time, stays(click.passage) {
+                        player.click(at: passage.end, strong: true)
+                        ended = click.passage + 1
+                    }
+                    return
+                }
                 click = (click.passage + 1, -gap(before: passages[click.passage + 1], after: passage))
                 continue
             }

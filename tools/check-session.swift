@@ -454,12 +454,12 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
 
 /// The wait before each exercise that gets faster: one or two silent beats to judge the last exercise and three or four that are heard, two seconds at least; after the first round, in free tempo, the four that are set.
 @MainActor func countOffs() {
-    for tempo in [60, 80, 100, 120, 160] {
+    for tempo in [40, 60, 80, 100, 120, 160, 208] {
         Clock.now = 2000; Speeds.shared = Speeds(isKept: false)
         var settings = Settings(); settings.autoTechnique = false; (settings.gap, settings.gapSame) = (4, 4)
         (settings.technique.pushes, settings.technique.tempo, settings.technique.keys, settings.technique.materials, settings.technique.forms) = (true, tempo, [MusicKey(rawValue: 7)], ["major"], [.run])
         let (reader, player, _, hand) = session(.technique, settings); reader.start(settings, waiting: false)
-        hand.go(Clock.now + 300) { reader.passages.count > 2 && reader.passages[2].isScheduled && Clock.now >= reader.passages[2].start - 0.005 }
+        hand.go(Clock.now + 400) { reader.passages.count > 2 && reader.passages[2].isScheduled && Clock.now >= reader.passages[2].start - 0.005 }
         guard reader.passages.count > 2, reader.passages[2].isScheduled else { expect("three rounds at \(tempo)", false); continue }
         func before(_ number: Int) -> (beats: Int, heard: Int) {
             let last = reader.passages[number - 1], next = reader.passages[number]
@@ -467,7 +467,7 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
         }
         let first = before(1), next = before(2), tempos = reader.passages[1...2].map(\.tempo)
         expect("\(first.beats) beats after the round in free tempo, \(first.heard) of them heard; \(next.beats) between two exercises at \(tempos[0]) and \(tempos[1]), \(next.heard) of them heard",
-               reader.passages[0].isFree && first == (4, 4) && 3...4 ~= next.heard && 1...2 ~= next.beats - next.heard && 1.99...4.01 ~= Double(next.beats * 60) / Double(tempos[1]) && tempos[0] == tempo && tempos[1] > tempo)
+               reader.passages[0].isFree && first == (4, 4) && next == (4, 4) && tempos[0] == tempo && tempos[1] > tempo)
         reader.stop()
     }
 }
@@ -718,8 +718,8 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
                 // One in free tempo has no beat of its own.
                 let count = player.clicks.filter { $0.at > last.end - 0.01 && $0.at < (next.isFree ? next.end : next.start) - 0.001 }.count, beats = next.isFree ? nil : waited(last, next)
                 kinds.insert(isSame); late += next.comesLate ? 1 : 0
-                // What hangs on the one before comes after a silent beat, in which that is judged; three are heard in any case, if so many are set.
-                let isRight = next.comesLate ? min(3, set)...set ~= count && beats.map { $0 > count && next.start - last.end > 1.99 } != false : count == set && (beats ?? set) == set
+                // Before other notes, where they hang on the ones before, a beat may be silent, in which that is judged: three are heard in any case, if so many are set, and it takes two seconds.
+                let isRight = next.comesLate && !reader.isRound(next, last) ? count >= min(3, set) && beats.map { max(count, set) <= $0 && next.start - last.end > 1.99 } != false : count == set && (beats ?? set) == set
                 if !isRight || next.goesOn { odd.append("\(isSame) \(next.isFree ? "free" : "in tempo")\(next.comesLate ? ", late" : ""): \(beats ?? 0) beats, \(count) heard, goes on \(next.goesOn)") }
             }
             expect("\(subject.rawValue), \(gap) and \(same) beats between two rounds, \(late) of \(min(7, reader.passages.count - 1)) hang on the one before, signatures \(reader.passages.prefix(8).map { "\($0.piece.key.sharps)\($0.isFree ? " free" : "")" })\(reader.playing > 7 ? "" : ", \(reader.phase) at \(reader.playing) after \(Int(Clock.now - 3000)) s")\(odd.isEmpty ? "" : ": \(odd)")",
