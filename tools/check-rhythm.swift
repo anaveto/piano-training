@@ -1,9 +1,12 @@
 // Rhythm's exercises: every bar is full, all can be engraved, and played exactly each one is right.
+<<<<<<< HEAD
 //   swiftc -swift-version 5 -o check-rhythm check-rhythm.swift(as main.swift) ../PianoTraining/{Rhythm,RhythmWriter,Course,SkillMap,Placement,Pieces,Repertoire,Books,SheetEdit,SheetRepair,Sheet,SheetSigns,Signs,SheetPlayed,SheetNotation,TechniqueNotation,Engraver,Passage,Swing,Expression,Library,Fit,Statistics,NoteLog,Metre,Music,Evenness,Push,Kept,Day,Shade,Bank,ChordTypes,ChordOrder,Technique,Leaps,FirstSteps,TechniqueForms,Harmony,OwnChords,Accompaniment,Voicing,Quiz,Theory,TheoryOrder,KeyOrder,Examples,Harmonising,Solo,Lead}.swift; beside it a folder `data`, see Engraver.swift.
+=======
+//   tools/session/build.sh OUT tools/check-rhythm.swift; beside it a folder `data`, see Engraver.swift.
+>>>>>>> origin/main
 import Foundation
 import os
 
-let log = Logger(OSLog.disabled)
 var bad = 0
 func expect(_ name: String, _ ok: Bool) { print(ok ? "ok  " : "BAD ", name); if !ok { bad += 1 } }
 

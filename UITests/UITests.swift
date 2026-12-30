@@ -502,6 +502,7 @@ final class UITests: XCTestCase {
         shot("setup")
         app.swipeUp()
         XCTAssertTrue(stepper("60 quarter notes a minute").exists)
+        scroll(to: stepper("2 in a row"))
         XCTAssertTrue(stepper("2 in a row").exists)
         scroll(to: app.staticTexts["Wait in the same key signature"])
         XCTAssertTrue(app.staticTexts["Wait in the same key signature"].exists && stepper("4 beats").exists)
@@ -569,7 +570,7 @@ final class UITests: XCTestCase {
         settled(1)
         XCTAssertTrue(app.buttons["Start"].exists)
         // The keys of this session: the second line was not played. They stand below the choice of keys.
-        app.swipeDown()
+        for _ in 0..<12 where !app.staticTexts["Most errors"].exists { app.swipeDown() }
         for _ in 0..<6 where !app.staticTexts["Most errors"].exists { app.swipeUp(velocity: 400) }
         XCTAssertTrue(app.staticTexts["Most errors"].waitForExistence(timeout: 3))
         XCTAssertGreaterThan(wrong().count, 0)
@@ -865,6 +866,7 @@ final class UITests: XCTestCase {
         step("add B")
         app.navigationBars.buttons.firstMatch.tap()
         sound {
+            scroll(to: app.staticTexts["Piano-B"])
             app.staticTexts["Piano-B"].tap()
             shot("two keyboards")
         }
@@ -1291,7 +1293,8 @@ final class UITests: XCTestCase {
         see("Connected")
         enter(training)
         // Not even a hundred right answers make a note known on the first day; one more on the next day does.
-        sleep(45)
+        // Rows that come early take the time of 25 answers, so there is time for more than a hundred.
+        sleep(80)
         XCTAssertEqual(known(), "0")
         shot("first day")
         app.terminate()
@@ -5899,7 +5902,10 @@ final class UITests: XCTestCase {
         }
         step("add A")
         see("Connected")
-        sound { XCTAssertTrue(stepper("20 ms").exists) }
+        sound {
+            for _ in 0..<8 where !stepper("20 ms").exists { app.swipeUp(velocity: 400) }
+            XCTAssertTrue(stepper("20 ms").exists)
+        }
         enter(training)
         XCTAssertTrue(app.buttons["Settings"].waitForExistence(timeout: 5))
         sleep(2)
@@ -6850,6 +6856,7 @@ final class UITests: XCTestCase {
         XCTAssertEqual(standing("Learning "), ["C", "Am"].map { "Learning \($0), level 1.0 to read (the book's grade 2): 0 of 4" })
         XCTAssertEqual(standing("Known: "), ["Known: 0 of 150"])
         shot("setup")
+        scroll(to: stepper("2 in a row"))
         stepper("2 in a row").buttons.element(boundBy: 0).tap()
         XCTAssertTrue(stepper("1 in a row").waitForExistence(timeout: 3))
         step("pedal")

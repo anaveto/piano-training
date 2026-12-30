@@ -119,9 +119,14 @@ func read(_ line: String) {
         at(time) { strikes[place[0], default: 0] += 1; strike = strikes[place[0]]!; send([0x20900000 | force | key], source, at: time) }
         at(start + shift + Double(end) * tick - 0.05, up: true) { if strike == strikes[place[0]] { send([0x20900000 | key], source) } }
     }
-    if sings, isNew, let end = notes.map({ $0[2] }).max() {
-        at(start + 0.1) { send([0x20B0407F], source) }
-        at(start + Double(end) * tick - 0.1, up: true) { send([0x20B04000], source) }
+    // The pedal goes down with each moment and up before the next one, or before a note ends: held on, it fills rests, and the judge says so.
+    if sings {
+        for (place, moment) in moments.enumerated() {
+            let ends = notes.filter { $0[1] <= moment && $0[2] > moment }.map { $0[2] } + moments.dropFirst(place + 1).prefix(1)
+            guard let end = ends.min(), Double(end - moment) * tick > 0.3 else { continue }
+            at(start + Double(moment) * tick + 0.1) { send([0x20B0407F], source) }
+            at(start + Double(end) * tick - 0.1, up: true) { send([0x20B04000], source) }
+        }
     }
     if part == 0, isNew, slips, let first = notes.first {
         let used = Set(notes.map { $0[0] }), key = UInt32((first[0]...).first { !used.contains($0) }!) << 8
@@ -216,7 +221,7 @@ var exact = false
 var uneven = false
 /// All as loud as each other, whatever the signs ask for.
 var flat = false
-/// Sight reading: the right hand louder than the left, and the right pedal down for each exercise.
+/// Sight reading: the right hand louder than the left, and the right pedal changed with each moment.
 var sings = false
 /// Plays nothing by itself.
 var silent = false
