@@ -234,7 +234,8 @@ import Testing
         practice.start()
         day.begin()
         let reader = try #require(day.engine as? SightReader)
-        if !isRight { day.hand?.change = { _, _, _, hit in [Hit(key: hit.key + 1, on: hit.on, off: hit.off)] } }
+        // Right: a staccato note is left early.
+        day.hand?.change = { number, tick, _, hit in isRight ? isShort(reader.passages[number], hit.key, tick) ? [Hit(key: hit.key, on: hit.on, off: (hit.on + hit.off) / 2)] : [hit] : [Hit(key: hit.key + 1, on: hit.on, off: hit.off)] }
         await day.play(1200) { practice.blocks.count > 1 || practice.stage == .done }
         let seconds = practice.blocks[0].seconds
         #expect(reader.readings.allSatisfy(\.isOver) && !reader.readings.isEmpty)
