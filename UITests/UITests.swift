@@ -1017,6 +1017,29 @@ final class UITests: XCTestCase {
         XCUIDevice.shared.orientation = .portrait
     }
 
+    /// A window as narrow as the system makes it: the passage that a question is about can be read.
+    func testTheoryInSmallWindow() throws {
+        defer { makeWhole() }
+        for (kind, item, title) in [("home", "home:minor", "Which key is this in\\? Play its tonic"), ("foreign", "foreign:suspension", "The coloured note is not in its chord. What does it do\\?")] {
+            app.terminate()
+            let settings = "{\"autoTheory\":false,\"theory\":{\"isTheory\":true,\"kinds\":[\"\(kind)\"],\"chosen\":[\"\(item)\"],\"spacing\":4}}"
+            app.launchArguments = ["-checkUp", "NO", "-settings", "<" + Data(settings.utf8).map { String(format: "%02x", $0) }.joined() + ">"]
+            app.launch()
+            for name in ["leave", "add A", "perfect", "silent"] { step(name) }
+            see("Connected")
+            enter(app.buttons["Keys, intervals, analysis"])
+            XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label MATCHES %@", title)).firstMatch.waitForExistence(timeout: 40), title)
+            // By the corner at its lower right.
+            let corner = app.coordinate(withNormalizedOffset: CGVector(dx: 0.995, dy: 0.995))
+            if app.frame.width > 600 { corner.press(forDuration: 0.3, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.95))) }
+            settled(2)
+            shot("\(kind) in a small window")
+            try XCTSkipUnless(app.frame.width < 600, "the window keeps its size, \(app.frame.width)")
+            let line = app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH 'Line 1, bars 1 to'")).firstMatch
+            XCTAssertGreaterThan(line.frame.width, 0.75 * app.frame.width, "\(kind): \(line.frame) in \(app.frame)")
+        }
+    }
+
     /// Theory on passages of real pieces: the coloured chord, what comes after it, the key, the ending, a note outside the chord, and a change of key.
     func testTheoryPassages() {
         for (kind, item, title, answer) in [
@@ -1115,20 +1138,24 @@ final class UITests: XCTestCase {
         begin("tones", "I-V-vi-IV", [])
         shot("ready")
         step("pedal")
-        sleep(9)
-        shot("tones")
         // First the app plays alone, then the line is copied, then comes one's own.
-        see("Your turn in 4", 30)
-        see("Copy the line, the app plays along", 15)
+        see("Copy the line, the app plays along", 30)
         sleep(1)
-        shot("copy")
-        see("Your own line now: keep going", 15)
+        shot("tones")
+        see("Your own line now: keep going", 30)
         sleep(1)
         shot("own")
         said(".*: [0-9]+ ?% right · the line: [0-9]+ of [0-9]+ notes · .*notes fit")
         shot("tones said")
+        // Each fourth note was wrong: the same line comes again, first in free tempo until the user is done, then with the metronome.
+        see("Copy the line, as slowly as you like", 30)
+        shot("in free tempo")
+        app.buttons["Done"].tap()
+        see("Now with the metronome", 5)
+        see("Copy the line, the app plays along", 30)
+        sleep(1)
+        shot("copy")
         // The pedal stops it, and begins again.
-        sleep(8)
         step("pedal")
         see(sign)
 
