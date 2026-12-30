@@ -154,6 +154,16 @@ import Testing
         day.begin()
         let number = practice.blocks.count
         #expect(practice.time(0)?.words.contains("about 5 min left") == true)
+        // It begins with its round in free tempo, which counts as time; after a pause the same key goes on, with such a round before it.
+        func begun() -> [String] { Speeds.shared.climbs.filter { !$0.value.isOver }.keys.sorted() }
+        await day.play(90) { false }
+        let open = begun()
+        #expect(open.count == 1 && practice.blocks[number - 1].seconds > 60)
+        day.engine.hold()
+        await go(30)
+        day.goOn()
+        await day.play(20) { false }
+        #expect(begun() == open && practice.blocks.count == number)
         await day.play(3000) { practice.blocks.count > number || practice.stage == .done }
         let played = Speeds.shared.climbs.filter { $0.value.isOver }.keys.map { $0.split(separator: ":").dropLast().joined(separator: ":") }
         #expect(!played.isEmpty && Set(played).count == played.count, "\(played)")
