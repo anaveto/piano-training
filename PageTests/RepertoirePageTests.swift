@@ -6,13 +6,12 @@ import Testing
 /// The page of the repertoire and the page of a piece of it, with a small list made here; its levels are made up.
 @MainActor @Suite(.serialized, .enabled(if: PieceList.isThere)) struct RepertoirePageTests {
     /// Five composers with pieces for each area, a sonata with its movements, one that only scans hold, and a title without a level.
-    private func list(typed: String? = nil) -> PieceList {
+    private func list() -> PieceList {
         let many = (0..<5).flatMap { c in (1...4).map { level in
             ["id": "\(c)-\(level)", "c": c, "t": "Piece \(level) of \(c)", "era": c, "play": Double(level), "read": Double(level), "bars": 24, "trains": [["dynamics", "leaps", "runs", "chords", "octaves"][(c + level) % 5]: 90]] as [String: Any]
         } }
-        var works = many + [["id": "sonata", "c": 5, "t": "Moonlight Sonata", "n": "Op. 27 No. 2", "era": 1, "play": 8, "read": 7], ["id": "sonata-m1", "c": 5, "t": "Adagio sostenuto", "of": "Moonlight Sonata", "play": 5, "scores": [["typed", "x"]]],
+        let works = many + [["id": "sonata", "c": 5, "t": "Moonlight Sonata", "n": "Op. 27 No. 2", "era": 1, "play": 8, "read": 7], ["id": "sonata-m1", "c": 5, "t": "Adagio sostenuto", "of": "Moonlight Sonata", "play": 5, "scores": [["typed", "x"]]],
                             ["id": "scan", "c": 5, "t": "Rondo in C major", "n": "Op. 51 No. 1", "era": 1, "play": 6, "scores": [["imslp", "Rondo in C major, Op.51 No.1 (Beethoven, Ludwig van)"]]]]
-        if let typed { works.append(["id": typed, "c": 5, "t": "Bagatelle", "play": 4, "read": 4, "scores": [["typed", typed], ["imslp", "Bagatelle (Beethoven, Ludwig van)"]]]) }
         return PieceList(Made.packed(["composers": (0..<5).map { ["name": "Composer \($0)"] } + [["name": "Beethoven", "given": "Ludwig van"], ["name": "Hahn", "given": "Reynaldo", "m": "Hahn, Reynaldo"]], "works": works, "titles": [[6, "Rêverie pour piano", 4, true]]]))
     }
     private func open(_ list: PieceList, _ place: SourceLocation = #_sourceLocation) async throws -> Visit {
@@ -121,23 +120,32 @@ import Testing
         try await again.close()
     }
 
-    /// A score that the app has: it is printed, worked on and learned step by step.
+    /// A score that the app has, found in the app's own list: it is printed, worked on and learned step by step. The two pictures are those of the release page (tools/release-page.sh).
     @Test(.enabled(if: Bundle.main.url(forResource: "Studies", withExtension: "pieces") != nil)) func aScoreInTheApp() async throws {
-        let entry = try #require(Pieces.shared.scores?.entries.first)
-        let app = try await open(list(typed: entry.id))
-        try await app.search("beethoven bagatelle")
-        try await app.tap("Bagatelle", [], begins: true)
+        func keep(_ app: Visit, _ name: String) { Attachment.record([UInt8](app.drawn.picture.pngData()!), named: name + ".png") }
+        let app = try await open(.shared)
+        try await app.search("chopin op 28 no 4")
+        try await app.tap("Prelude in E minor", [], begins: true)
+        try await app.see("Level to play", begins: true)
         try await app.scroll(to: "Work on it")
-        #expect(has(app, entry.source ?? "a free file"), "where it is from")
+        #expect(has(app, "first edition"), "where it is from")
         try await app.tap("Print the app's version")
         try await app.see("Page 1", within: 30)
+        try await app.drawn.settle()
+        keep(app, "print")
         try await app.tap("Done")
         try await app.tap("Work on it")
         try await app.see("Line 1, ", begins: true, within: 20)
-        #expect(Repertoire.shared[entry.id]?.state == .learning)
+        #expect(Repertoire.shared.all.map(\.state) == [.learning])
         try await app.tap("Step by step")
         try await app.see("First reading", begins: true)
         #expect(has(app, "Bars 1 to"))
+        try await app.back()
+        try await app.see("Step by step")
+        try await app.back()
+        app.drawn.views(UIScrollView.self).first?.setContentOffset(.zero, animated: false)
+        try await app.see("Level to play", begins: true)
+        keep(app, "learning")
         try await app.close()
     }
 
