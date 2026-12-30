@@ -63,7 +63,7 @@ in_files() {
   done
 }
 run() {
-  local test="$1" starts= sim film fifo="$out/$1.fifo" own="UITests/UITests/$1"; local -a version=(-scheme PianoTraining -configuration Release)
+  local test="$1" starts= sim fifo="$out/$1.fifo" own="UITests/UITests/$1"; local -a version=(-scheme PianoTraining -configuration Release)
   [[ "$test" != PageTests* ]] || { version=(-scheme Pages); own="${test/.//}"; }
   sim="$(xcrun simctl list devices available | grep -F "    $2 (" | sed -nE '1s/.*\(([0-9A-F-]{36})\).*/\1/p')"
   rm -rf "$out/$test.xcresult" "$fifo" "$out/$test.log" "$out/$test.steps"; mkfifo "$fifo"
