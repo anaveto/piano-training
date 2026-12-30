@@ -6335,7 +6335,8 @@ final class UITests: XCTestCase {
         }
         func menuButton(_ name: String) -> XCUIElement { app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", name)).firstMatch }
         func seek(_ element: XCUIElement, line: UInt = #line) {
-            for _ in 0..<10 where !(element.exists && element.isHittable) { app.swipeUp(velocity: 500) }
+            func low(_ own: XCUIElement) -> Bool { own.exists && own.isHittable && own.frame.midY > 1000 }
+            for _ in 0..<10 where !(element.exists && element.isHittable) || low(element) { app.swipeUp(velocity: 500) }
             for _ in 0..<10 where !(element.exists && element.isHittable) { app.swipeDown(velocity: 500) }
             XCTAssertTrue(element.exists, "not reached: \(element)", line: line)
         }
