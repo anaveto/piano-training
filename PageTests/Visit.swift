@@ -84,7 +84,7 @@ import Testing
 
     /// One step of a number, with the plus or the minus of its row.
     func step(_ name: String, up: Bool, _ times: Int = 1, _ place: SourceLocation = #_sourceLocation) async throws {
-        try await scroll(to: name, place)
+        try await scroll(to: name, [], begins: false, place)
         guard let it = one(name) else { return }
         let steppers = drawn.views(UIStepper.self).map { $0.convert($0.bounds, to: drawn.window) }
         guard let own = steppers.first(where: { $0.midY > it.frame.minY && $0.midY < it.frame.maxY }) else { return _ = Issue.record("\(name) has no plus and minus; \(it.frame), \(steppers)", sourceLocation: place) }

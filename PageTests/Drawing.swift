@@ -7,7 +7,7 @@ import SwiftUI
     /// Something that can be tapped, as far as its list shows it, by its place in the tree of what the page tells.
     struct Control { let name: String, frame: CGRect, path: [Int], isInBar: Bool }
 
-    static let upright = CGSize(width: 820, height: 1180), across = CGSize(width: 1180, height: 820)
+    nonisolated static let upright = CGSize(width: 820, height: 1180), across = CGSize(width: 1180, height: 820)
     let window: UIWindow, size: CGSize
 
     init(_ page: some View, _ size: CGSize) {

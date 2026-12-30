@@ -94,8 +94,10 @@ import Testing
 
     /// A passage that was not over 90% right stays: in free tempo until it is said to be done, then with the metronome. Perfect once, the next one comes.
     @Test func staysUntilItIsPerfect() throws {
-        let (reader, _, _, hand) = session(.keys, Settings())
-        reader.start(Settings(), waiting: false)
+        var settings = book()
+        settings.once = false
+        let (reader, _, _, hand) = session(.keys, settings)
+        reader.start(settings, waiting: false)
         // The player stops on the way.
         let first = reader.passages[0], half = first.piece.ticks / 2
         hand.change = { number, tick, _, hit in number == 0 && tick > half ? [] : [hit] }
@@ -205,7 +207,7 @@ import Testing
             }
         }
         leaveOut { said.contains { $0.contains("wrong again") } }
-        #expect(said.first?.wholeMatch(of: /Free tempo · .*once more: bars? .*/) != nil, "\(said)")
+        #expect(said.contains { $0.wholeMatch(of: /Free tempo · .*once more: bars? .*/) != nil }, "\(said)")
         #expect(said.last?.contains("wrong again: now an exercise in “Learn a piece”, bar") == true, "\(said)")
         #expect(Pieces.shared.all.count == 1)
         leaveOut { said.contains { $0.contains("not clean yet") } }

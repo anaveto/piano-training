@@ -4,7 +4,7 @@ import Testing
 
 /// Every page that opens from the first one, with its settings, upright and across, from its top to its end: nothing that can be tapped covers another or hangs over the edge.
 @MainActor @Suite(.serialized) struct PagesTests {
-    static let places = Category.allCases.flatMap(\.places)
+    nonisolated static let places = Category.allCases.flatMap(\.places)
 
     @Test(arguments: [Drawn.upright, Drawn.across]) func home(_ size: CGSize) async throws {
         try await look(HomeView(courses: .shared), size, "Automatic practice")
