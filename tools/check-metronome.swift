@@ -239,6 +239,27 @@ let sevenEight = MetronomeAudition(tempo: 60, metre: sevenEightMetre), clicks7 =
 expect("7/8 (2+2+3) at 60 plays three beats at 0, 1 and 2 s and subdivides only its 1.5 s dotted beat in three at 2.5 and 3 s", sameTimes(times(clicks7.filter { !$0.between }), [0, 1, 2]) && sameTimes(times(clicks7.filter { $0.between }), [2.5, 3]) && abs(sevenEight.barSeconds - 3.5) < 0.0001)
 let sevenEightSlow = MetronomeAudition(tempo: 40, metre: sevenEightMetre), clicks7slow = sevenEightSlow.clicks()
 expect("7/8 (2+2+3) at 40 subdivides each 2-group beat in two and its dotted beat in three", sameTimes(times(clicks7slow.filter { !$0.between }), [0, 1.5, 3]) && sameTimes(times(clicks7slow.filter { $0.between }), [0.75, 2.25, 3.75, 4.5]) && abs(sevenEightSlow.barSeconds - 5.25) < 0.0001)
+// Every metre and tempo with the default rule and two other settings sets: the preview's beats and between clicks follow the shared rule exactly.
+let rules = [MetronomeSubdivision.first, MetronomeSubdivision(divides: true, below: 120, least: 100, most: 300), MetronomeSubdivision(divides: false, below: 60, least: 80, most: 300)]
+var diverged: [String] = []
+for metre in MetronomeMetre.all {
+    for tempo in [10, 20, 30, 45, 59, 60, 61, 87, 90, 119, 120, 200, 399, 400] {
+        for (index, rule) in rules.enumerated() {
+            let audition = MetronomeAudition(tempo: tempo, metre: metre), clicks = audition.clicks(rule)
+            var start = 0.0
+            for length in metre.lengths {
+                let seconds = Double(length) / 480 * 60 / Double(tempo), parts = rule.parts(seconds, hands: [], isCompound: MetronomeMetre.isCompound(length))
+                let own = clicks.filter { $0.at >= start - 0.00001 && $0.at < start + seconds - 0.00001 }
+                let beats = own.filter { !$0.between }, between = own.filter { $0.between }
+                if beats.count != 1 || abs(beats[0].at - start) > 0.0001 || between.count != parts - 1 { diverged.append("\(metre.name) at \(tempo), rule \(index): \(between.count) between, not \(parts - 1)") }
+                else if zip(between, 1..<parts).contains(where: { abs($0.at - (start + seconds * Double($1) / Double(parts))) > 0.0001 }) { diverged.append("\(metre.name) at \(tempo), rule \(index): between not at the beat's parts") }
+                start += seconds
+            }
+            if abs(audition.barSeconds - start) > 0.0001 { diverged.append("\(metre.name) at \(tempo): bar \(audition.barSeconds) s, not \(start)") }
+        }
+    }
+}
+expect("every metre and tempo: preview follows the shared subdivision rule\(diverged.isEmpty ? "" : ", but \(diverged.count) differ: \(diverged.prefix(2))")", diverged.isEmpty)
 
 let ranges: [MetronomeSound: (beat: ClosedRange<Double>, sub: ClosedRange<Double>, beatLength: ClosedRange<Double>, subLength: ClosedRange<Double>)] = [
     .kdm3: (1800...3300, 2300...4300, 0.19...0.22, 0.08...0.10),
