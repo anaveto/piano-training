@@ -6390,8 +6390,11 @@ final class UITests: XCTestCase {
         app.buttons["Rhythm"].tap()
         scroll(to: volume)
         stands(at: "60%")
+        seek(menuButton("iPad beat sound"))
         XCTAssertTrue(any("Piano Marvel").waitForExistence(timeout: 5))
+        seek(menuButton("iPad subdivision sound"))
         XCTAssertTrue(any("Beep").waitForExistence(timeout: 5))
+        scroll(to: volume)
         change(1, 1, to: "65%")
         shot("training")
         step("pedal")
@@ -6431,12 +6434,16 @@ final class UITests: XCTestCase {
         sound {
             scroll(to: volume)
             stands(at: "60%")
+            seek(menuButton("iPad beat sound"))
             XCTAssertTrue(any("Piano Marvel").waitForExistence(timeout: 5))
+            seek(menuButton("iPad subdivision sound"))
             XCTAssertTrue(any("Beep").waitForExistence(timeout: 5))
+            seek(menuButton("Keyboard beat sound"))
             XCTAssertTrue(any("Open Cuica").waitForExistence(timeout: 5), "the keyboard beat chosen while ticking stays")
+            seek(menuButton("Keyboard subdivision sound"))
             XCTAssertTrue(any("Low Wood Block").waitForExistence(timeout: 5), "the keyboard subdivision chosen earlier stays")
             let saved = app.switches["Metronome from the piano"].firstMatch
-            scroll(to: saved)
+            seek(saved)
             XCTAssertEqual(saved.value as? String, "1", "the piano's clicks stay on after relaunch")
         }
     }
