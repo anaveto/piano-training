@@ -8,7 +8,7 @@ One tap on the home page, and the app leads through all trainings. It finds the 
 - **A bit of everything.** Each training has one turn a day, on the area that needs it most. After it that training does not come again on that day. The weakest areas come most often, firmer ones now and then. Which new one begins first follows from the check-ups.
 - **Bars that the player added.** Exercises from a photo, a piece or written by hand, and passages marked in a piece, come after that: each of them, every day until it is learned.
 - **Without end.** All the time that is left goes to what never runs out: Sight reading, the melodies of Playing by ear, Improvisation and Lead sheets, in turn, longer and harder the better they go.
-- **About five minutes.** Then another training comes. An exercise that is begun is finished; after a short one another of the same area follows. Both times can be set.
+- **About five minutes.** Then another training comes. What is begun is finished with all its tries, also after five minutes. After it something new of the same area begins only if that brings the end nearer to five minutes, by how long such a thing takes the player: an exercise, a melody, a piece of music at sight or a question. As soon as nothing new follows, the page says "ends with this exercise". The time can be set.
 - **Short days.** What a day did not reach comes first on the next one.
 - **What goes wrong in music**, such as octaves, a rhythm of 3 against 2 or a kind of chord, comes on the next turn of the training that helps with it.
 - **Chord symbols.** Progressions and Lead sheets begin when the symbols of major and minor chords can be read. Until then Improvisation has only two notes, the same over all chords.

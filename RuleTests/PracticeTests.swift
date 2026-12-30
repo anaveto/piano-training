@@ -96,7 +96,7 @@ import Testing
         day.begin()
         await day.play(900) { practice.blocks[0].share != nil }
         let block = practice.blocks[0], course = try #require(day.courses[.rhythm])
-        #expect(most == 1 ? block.seconds >= 60 && block.seconds < 150 : block.seconds > 90 && block.seconds < 300, "\(block.seconds) s")
+        #expect(most == 1 ? block.seconds >= 40 && block.seconds < 150 : block.seconds > 90 && block.seconds < 300, "\(block.seconds) s")
         #expect(!course.awaitsPlacement && course.path.contains(where: course.isFirm))
     }
 
@@ -115,7 +115,7 @@ import Testing
             #expect(day.runs)
             await day.play(600) { practice.blocks.count > number + 1 }
             let block = practice.blocks[number]
-            #expect(block.seconds >= 60 && block.seconds < 180, "\(block.title): \(block.seconds) s")
+            #expect(block.seconds >= 40 && block.seconds < 180, "\(block.title): \(block.seconds) s")
             #expect(try #require(block.share) > 0.9, "\(block.title)")
         }
         let seen = practice.blocks.prefix(3).map(\.home)
@@ -132,7 +132,7 @@ import Testing
         day.begin()
         practice.end()
         #expect(practice.stage == .done)
-        #expect(practice.total == practice.blocks.reduce(0) { $0 + $1.seconds } && practice.total >= 180)
+        #expect(practice.total == practice.blocks.reduce(0) { $0 + $1.seconds } && practice.total >= 120)
         day.courses.flush()
         let next = Rounds(Self.trainings, settings, in: home)
         next.practice.start()
@@ -196,7 +196,51 @@ import Testing
         let number = practice.blocks.count
         await day.play(1200) { practice.blocks.count > number || practice.stage == .done }
         let block = practice.blocks[number - 1]
-        #expect(block.seconds >= 180 && block.seconds < 300, "\(block.seconds) s")
+        #expect(block.seconds >= 120 && block.seconds < 270, "\(block.seconds) s")
+    }
+
+    /// Something new begins only if the area then ends nearer to its five minutes, whatever it is and however long it takes; what is begun is finished. The page says so
+    /// from the moment on at which nothing new follows. `usual`: how long it took before; the first time that is not known.
+    @Test(arguments: [Subject.notes, .byEar, .keys, .solo, .leads, .technique, .theory], [5.0, 20, 57, 110, 147, 180, 240, 330, 600]) func nothingNewBeginsNearTheEnd(_ subject: Subject, _ length: Double) throws {
+        for usual in [length, nil] {
+            let day = Rounds([subject], { var own = Settings(); own.practiceStall = 30; return own }()), practice = day.practice
+            if let usual { UserDefaults.standard.set([subject.rawValue: usual, "\(subject.rawValue) free": usual, "\(subject.rawValue) Dynamics": usual], forKey: "usualLengths") }
+            practice.start()
+            practice.begin()
+            practice.practise()
+            let first = try #require(practice.block).seconds
+            var things = 0, isLast = false
+            repeat {
+                #expect(!isLast, "one more after the last one, at \(practice.block!.seconds) s")
+                things += 1
+                for _ in 0..<Int(length) {
+                    Clock.now += 1
+                    practice.practise()
+                    if practice.time(0)!.isEndless { isLast = true } else { #expect(!isLast) }
+                }
+            } while !practice.isOver() && things < 100
+            let end = practice.block!.seconds - first
+            #expect(isLast && end == Double(things) * length)
+            #expect(things == 1 || abs(end - 300) < abs(end - length - 300), "\(things) of \(length) s")
+            #expect(abs(end - 300) <= abs(end + length - 300), "\(things) of \(length) s")
+            practice.finish(share: 1)
+        }
+    }
+
+    /// Music at sight that goes wrong has all its tries, also when the time of the area is over long before; then the area ends. What goes well is followed by the next one until then.
+    @Test(arguments: [false, true]) func whatIsBegunHasAllItsTries(_ isRight: Bool) async throws {
+        var settings = Settings(); (settings.practiceShort, settings.practiceBlock) = (1, 1)
+        let day = Rounds([.keys], settings), practice = day.practice
+        practice.start()
+        day.begin()
+        let reader = try #require(day.engine as? SightReader)
+        if !isRight { day.hand?.change = { _, _, _, hit in [Hit(key: hit.key + 1, on: hit.on, off: hit.off)] } }
+        await day.play(1200) { practice.blocks.count > 1 || practice.stage == .done }
+        let seconds = practice.blocks[0].seconds
+        #expect(reader.readings.allSatisfy(\.isOver) && !reader.readings.isEmpty)
+        if isRight { #expect(reader.readings.allSatisfy { $0.tries == 1 } && seconds < 120, "\(reader.readings.count) in \(seconds) s") } else {
+            #expect(reader.readings.map(\.tries) == [AtSight.most] && seconds > 60, "\(reader.readings.map(\.tries)) in \(seconds) s")
+        }
     }
 
     /// Nothing was played: nothing to tell. All is right in a check-up of the ear: it ends by itself, and much is known at once. Asked for again, it comes first in Automatic practice.
@@ -228,7 +272,7 @@ extension [Subject: Course] { @MainActor func flush() { values.forEach { $0.flus
 @MainActor final class Rounds {
     let practice: Practice, statistics: Statistics, courses: [Subject: Course], player = Player()
     private(set) var engine: any Engine
-    private var hand: Hand?
+    private(set) var hand: Hand?
 
     init(_ subjects: [Subject], _ settings: Settings = Settings(), in home: URL = scratch.appending(path: UUID().uuidString)) {
         statistics = Statistics(home.appending(path: "statistics"))
@@ -236,6 +280,7 @@ extension [Subject: Course] { @MainActor func flush() { values.forEach { $0.flus
         practice = Practice(courses, statistics, settings)
         engine = Trainer(player, statistics, courses[subjects[0]]!)
         practice.now = { Date(timeIntervalSince1970: Clock.now) }
+        UserDefaults.standard.removeObject(forKey: "usualLengths")
     }
 
     /// The card is over, and the page of the training stands there: it begins at once, or waits for the pedal.
