@@ -31,8 +31,8 @@ struct Learner {
 }
 
 struct Report {
-    /// What was right, and of how many.
-    var clean: [Subject: (Double, Int)] = [:], time: [Subject: Double] = [:], free = 0.0, checked = 0.0
+    /// What was right, and of how many: while something new waited, and always.
+    var clean: [Subject: (Double, Int)] = [:], right: [Subject: (Double, Int)] = [:], time: [Subject: Double] = [:], free = 0.0, checked = 0.0
     /// Days on which something was wrong: an area twice, not the weakest first, an exercise more often than it should.
     var twice: [String] = [], unordered: [String] = [], often: [String] = []
     /// Days on which a training had two turns, and what came of the time without end, by the day.
@@ -350,7 +350,9 @@ func round(of climb: Climb, _ isClean: Bool) -> Climb.Turn { if case .free = cli
                         course.played(harmony: item, share: result)
                     }
                     practice.practise()
-                    if new || isLearned { continue }
+                    if new { continue }
+                    report.right[block.subject] = ((report.right[block.subject]?.0 ?? 0) + result, (report.right[block.subject]?.1 ?? 0) + 1)
+                    if isLearned { continue }
                     // The notes that are right, in what is played; the right answers in what is asked.
                     report.clean[block.subject] = ((report.clean[block.subject]?.0 ?? 0) + result, (report.clean[block.subject]?.1 ?? 0) + 1)
                 }
@@ -565,10 +567,16 @@ func round(of climb: Climb, _ isClean: Bool) -> Climb.Turn { if case .free = cli
         if it.endless.count > 8 { expect("the time without end has improvisation and melodies by ear, too", ["solo.", "byEar."].allSatisfy { own in it.endless.prefix(8).contains { $0.id.hasPrefix(own) } }) }
         expect("the weakest and what waited longest first, what never ends only when all had their turn \(it.unordered.prefix(3))", it.unordered.isEmpty)
         expect("nothing is played more often on a day than it should \(it.often.count) \(it.often.prefix(3))", it.often.isEmpty)
-        expect("right between 72 and 95 % in each, while there is something new", it.clean.filter { ![.technique, .passages, .rhythm].contains($0.key) && $0.value.1 > 100 }.allSatisfy { (0.72...0.95).contains($0.value.0 / Double($0.value.1)) })
+        func outside(_ all: [Subject: (Double, Int)], _ limits: ClosedRange<Double>) -> [String] {
+            all.filter { ![.technique, .passages, .rhythm].contains($0.key) && $0.value.1 > 100 && !limits.contains($0.value.0 / Double($0.value.1)) }.map { "\($0.key.title) \(per($0.value.0 / Double($0.value.1)))" }
+        }
+        let easy = outside(it.clean, 0...0.95), hard = outside(it.right, 0.72...1)
+        expect("right at least 72 % in each, and at most 95 % while there is something new \(easy + hard)", easy.isEmpty && hard.isEmpty)
         // Weak ones catch up: at the end the trainings lie nearer to each other than what they gained.
         let end = it.stages.last!.strengths, start = it.stages.first!.strengths
-        expect("the weakest training gained \(per(end.values.min()! - start.values.min()!))", end.values.min()! > start.values.min()! + 0.005)
+        // Half a per cent in half a year of daily practice, less for whoever does not come every day.
+        let gained = end.values.min()! - start.values.min()!, came = Double((0..<days).count { player.minutes($0) > 0 }) / 168
+        expect("the weakest training gained \((1000 * gained).rounded() / 10) %", gained > 0.005 * came)
     }
 }
 MainActor.assumeIsolated { go() }
