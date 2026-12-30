@@ -498,7 +498,7 @@ final class SightReader {
     }
 
     /// The round in free tempo of new music.
-    private func free(_ passage: Passage, _ own: Int) -> Passage { passage.practice(isFree: true, keepsSecret: !readings[own].tells, isOpen: readings[own].tells, round: "Free tempo") }
+    private func free(_ passage: Passage, _ own: Int) -> Passage { passage.practice(isFree: true, keepsSecret: true, round: "Free tempo") }
 
     /// The rounds of new music that are to come, by the settings as they are now; none where each passage comes once.
     private func renewRounds() {
@@ -923,13 +923,10 @@ final class SightReader {
         for number in passages.indices.dropFirst(playing + 1) { schedule(passages[number], at: beginning(of: passages[number], after: passages[number - 1])) }
     }
 
-    /// Where the beat stands now in a row, from its left end; in the countdown and in a break, where the music goes on.
+    /// Where the beat stands now in a row, from its left end; in the countdown and in a break, where the music goes on. In free tempo there is no beat, and nothing marks a place.
     func position(in row: Row) -> Double? {
         guard phase != .stopped else { return nil }
-        if isFree || row.passage.isFree {
-            guard row.passage === passages[playing], let tick = row.passage.waiting, tick >= row.line.start, tick < row.line.end else { return nil }
-            return row.line.cursor(Double(tick), .notes, beat: tick, bars: [], edges: row.edges)
-        }
+        if isFree || row.passage.isFree { return nil }
         // What comes after one in free tempo has no time yet.
         guard phase != .playing || row.passage.isScheduled else { return nil }
         let first = row.passage === passages[playing] ? Double(from) : 0

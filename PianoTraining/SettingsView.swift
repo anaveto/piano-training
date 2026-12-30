@@ -694,7 +694,7 @@ struct LookRows: Rowed {
             Tint("Color of right notes", "The right key at the right time.", $settings.rightColor)
             Tint("Color of notes off the beat or the length", "The right key, but too early, too late, too short or too long.", $settings.offColor)
             Tint("Color of wrong notes", "A wrong key, or a note that was left out.", $settings.wrongColor)
-            Toggle("Cursor that moves with the music", "An upright bar shows where the music is.", isOn: $settings.showsBar)
+            Toggle("Cursor that moves with the music", "An upright bar shows where the music is. In free tempo there is none.", isOn: $settings.showsBar)
             When(settings.showsBar, "Cursor that moves with the music") { Choice("Cursor moves", "It jumps to each note, each beat or each bar, or it glides along without a stop.", Cursor.allCases, $settings.cursor, \.rawValue) }
             Seconds(.scroll, usual: first.scroll, $settings.scroll, least: 0, most: 1)
             Toggle("Colors for a whole bar, when the next one begins", "This way they do not distract you while you play a bar. Off: each note is colored at once.", isOn: $settings.scoresBars)

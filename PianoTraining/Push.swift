@@ -190,8 +190,6 @@ struct AtSight: Equatable {
     }
     mutating func skip() { isOver = true }
 
-    /// What the player looks for is not told in the first round in free tempo, and from the second one on it is.
-    var tells: Bool { runs > 1 }
     /// For the page, after a round with the beat.
     var words: String? { isOver ? runs > 1 || isBrokenOff ? "perfect, on to the next one" : nil : "in free tempo, then once more with the metronome" }
 }
