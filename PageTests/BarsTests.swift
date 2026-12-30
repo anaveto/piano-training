@@ -10,9 +10,11 @@ import Testing
         /// What scrolls, in the window.
         var frame: CGRect { list.convert(list.bounds, to: app.drawn.window) }
         var list: UIScrollView { app.drawn.views(UIScrollView.self).filter { $0.contentSize.height > $0.bounds.height + 1 }.max { $0.bounds.height < $1.bounds.height }! }
-        var bars: [(number: Int, frame: CGRect)] { app.all.compactMap { one in one.label!.hasPrefix("Bar ") ? Int(one.label!.dropFirst(4)).map { ($0, one.frame) } : nil }.sorted { $0.number < $1.number } }
-        var chosen: [Int] { app.all.filter { $0.label!.hasPrefix("Bar ") && $0.traits.contains(.selected) }.compactMap { Int($0.label!.dropFirst(4)) }.sorted() }
-        func bar(_ number: Int) throws -> CGRect { try #require(app.one("Bar \(number)")?.frame, "bar \(number)") }
+        /// Below them a line says which are chosen, and is no button.
+        private var all: [(number: Int, frame: CGRect, isChosen: Bool)] { app.all.compactMap { one in one.label!.hasPrefix("Bar ") && one.traits.contains(.button) ? Int(one.label!.dropFirst(4)).map { ($0, one.frame, one.traits.contains(.selected)) } : nil }.sorted { $0.0 < $1.0 } }
+        var bars: [(number: Int, frame: CGRect)] { all.map { ($0.number, $0.frame) } }
+        var chosen: [Int] { all.filter(\.isChosen).map(\.number) }
+        func bar(_ number: Int) throws -> CGRect { try #require(all.first { $0.number == number }?.frame, "bar \(number)") }
         func middle(_ number: Int) throws -> CGPoint { let own = try bar(number); return CGPoint(x: own.midX, y: own.midY) }
         func expect(_ what: Comment, _ range: ClosedRange<Int>?, _ place: SourceLocation = #_sourceLocation) { #expect(chosen == range.map(Array.init) ?? [], what, sourceLocation: place) }
         /// The bars of the line that lies nearest to this height.

@@ -15,7 +15,7 @@ import Testing
         try await app.wait(15, "its notes") { app.one("Line 1, ", begins: true) != nil && app.one("Bar 1") != nil }
         try await app.drawn.settle()
     }
-    private func bar(_ app: Visit, _ number: Int) throws -> CGPoint { let own = try #require(app.one("Bar \(number)")?.frame, "bar \(number)"); return CGPoint(x: own.midX, y: own.midY) }
+    private func bar(_ app: Visit, _ number: Int) throws -> CGPoint { let own = try #require(app.one("Bar \(number)", .button)?.frame, "bar \(number)"); return CGPoint(x: own.midX, y: own.midY) }
 
     /// Written with the keys, a step back and on again, one note changed, with a title: then it is practised, and the pedal starts it.
     @Test func writtenByHand() async throws {
@@ -120,12 +120,12 @@ import Testing
         try await app.tap("Bars")
         for number in [3, 2] {
             try await app.touch(bar(app, number))
-            if app.one("Bar \(number)")?.traits.contains(.selected) != true { try await app.touch(bar(app, number)) }
+            if app.one("Bar \(number)", .button)?.traits.contains(.selected) != true { try await app.touch(bar(app, number)) }
             try await app.tap("Delete the bar")
         }
         try await app.tap("Confirm")
         try await app.see("Play")
-        try await app.wait(10, "one bar is left") { app.one("Bar 1") != nil && app.one("Bar 2") == nil }
+        try await app.wait(10, "one bar is left") { app.one("Bar 1", .button) != nil && app.one("Bar 2", .button) == nil }
         #expect(Pieces.shared.all[0].sheet.bars.count == 1)
         try await app.tap("Free tempo")
         try await app.tap("Play")

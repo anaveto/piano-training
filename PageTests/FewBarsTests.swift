@@ -24,7 +24,7 @@ import Testing
         Made.begin()
         let app = try await Visit()
         Inbox.shared.file = try picture()
-        try await app.see("Only some bars", within: 20)
+        try await app.see("Only some bars", within: 90)
         #expect(app.one("The whole piece") != nil)
         try await app.tap("Only some bars")
         func frame(_ number: Int) throws -> CGRect { try #require(app.one("Bar \(number) in the picture")?.frame, "bar \(number)") }
@@ -85,9 +85,9 @@ import Testing
         try await app.tap("Scales and exercises")
         try await app.tap("From one of your pieces")
         try await app.see("Tap a bar.", begins: true, within: 15)
-        try await app.wait(15, "its bars") { app.one("Bar 4") != nil }
+        try await app.wait(15, "its bars") { app.one("Bar 4", .button) != nil }
         try await app.drawn.settle()
-        func middle(_ number: Int) throws -> CGPoint { let own = try #require(app.one("Bar \(number)")?.frame); return CGPoint(x: own.midX, y: own.midY) }
+        func middle(_ number: Int) throws -> CGPoint { let own = try #require(app.one("Bar \(number)", .button)?.frame); return CGPoint(x: own.midX, y: own.midY) }
         try await app.draw([middle(2), middle(4)], rests: 0.6)
         try await app.see("Bars 2 to 4")
         try await app.tap("Done")

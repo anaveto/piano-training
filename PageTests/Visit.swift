@@ -17,6 +17,7 @@ import Testing
         hand = try await EventGenerator(window: drawn.window)
         try await see("Automatic practice")
         try await wait(10, "no keyboard is connected") { Drawn.midi.connected != nil }
+        try await drawn.settle()
     }
 
     func close() async throws {
