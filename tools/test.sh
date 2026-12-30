@@ -34,14 +34,25 @@ folder = f"/private/var/tmp/com.apple.CoreSimulator.SimDevice.{sys.argv[1]}"; na
 saved = plistlib.load(open(name, "rb")) if os.path.exists(name) else {}; saved |= {line.strip(): True for line in open(sys.argv[2]) if line.startswith("com.")}
 plistlib.dump(saved, open(name + ".new", "wb")); os.rename(name + ".new", name)
 # The size of the app's window, one for each way the iPad is held, stays through a new installation: after a test in a small window the next one would begin in it.
-# It stands in two places, the state of each app and the list of the last ones used.
-library = os.path.expanduser(f"~/Library/Developer/CoreSimulator/Devices/{sys.argv[1]}/data/Library")
-recent, state = library + "/SpringBoard/RecentAppLayouts.pb.lzfse", library + "/FrontBoard/applicationState.db"
-if os.path.exists(recent): os.remove(recent)
+state = os.path.expanduser(f"~/Library/Developer/CoreSimulator/Devices/{sys.argv[1]}/data/Library/FrontBoard/applicationState.db")
 if os.path.exists(state):
     with sqlite3.connect(state, timeout=20) as db:
         db.execute("""DELETE FROM kvs WHERE application_identifier IN (SELECT id FROM application_identifier_tab WHERE application_identifier = ?)
                       AND key IN (SELECT id FROM key_tab WHERE key = 'SBApplicationLastWindowSizePerDisplayOrdinalKey')""", (sys.argv[3],))
+PY
+}
+
+# Whether the app's last window there was smaller than the screen: as long as the simulator runs, the next one would be so, too.
+small() {
+  python3 -I - "$1" "$bundle" <<'PY'
+import os, plistlib, sqlite3, sys
+state = os.path.expanduser(f"~/Library/Developer/CoreSimulator/Devices/{sys.argv[1]}/data/Library/FrontBoard/applicationState.db")
+if not os.path.exists(state): sys.exit(1)
+kept = sqlite3.connect(f"file:{state}?mode=ro", uri=True, timeout=20).execute("""SELECT value FROM kvs WHERE
+  application_identifier IN (SELECT id FROM application_identifier_tab WHERE application_identifier = ?)
+  AND key IN (SELECT id FROM key_tab WHERE key = 'SBApplicationLastWindowSizePerDisplayOrdinalKey')""", (sys.argv[2],)).fetchall()
+windows = [window for (value,) in kept for window in plistlib.loads(value).values()]
+sys.exit(not any(window["size"][side] < window["referenceBounds"][side] for window in windows for side in ("Width", "Height")))
 PY
 }
 
@@ -57,7 +68,7 @@ run() {
   sim="$(xcrun simctl list devices available | grep -F "    $2 (" | sed -nE '1s/.*\(([0-9A-F-]{36})\).*/\1/p')"
   rm -rf "$out/$test.xcresult" "$fifo" "$out/$test.log" "$out/$test.steps"; mkfifo "$fifo"
   # With KEEP set the simulator of the run before goes on: a start costs the Mac more than the test.
-  if [[ -z "${KEEP:-}" ]] || ! xcrun simctl list devices | grep -F "$sim" | grep -F Booted > /dev/null; then
+  if [[ -z "${KEEP:-}" ]] || ! xcrun simctl list devices | grep -F "$sim" | grep -F Booted > /dev/null || small "$sim"; then
     xcrun simctl shutdown "$sim" 2>/dev/null   # a run that was broken off leaves its keyboard there
     quiet "$sim"
     # One after the other: a start is the heaviest part.
