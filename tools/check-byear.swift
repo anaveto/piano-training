@@ -45,6 +45,23 @@ struct Run { let r: SightReader, st: Statistics, hand: Hand, course: Course }
             if line.count != asked.count || !zip(line, asked).allSatisfy({ $0.0 == $1.0 && abs($0.1 - $1.1) < 2 && abs($0.2 - $1.2) < 2 }) || piece.upbeat != one.upbeat { unwritten += 1; if unwritten < 4 { print("    not as asked:", line, asked, piece.upbeat, one.upbeat) } }
         }
     }
+    // The first note stands there, and no beam, slur or tie tells what follows; with all of them seen each stands there.
+    var beams = 0, telling = 0
+    for level in 3...Phrase.levels { for index in 0..<6 {
+        guard let piece = try? Question("melody:\(level)", in: MusicKey(rawValue: 7), tempo: 90, given: true, phrase: index)?.sheet(tempo: 90)?.engraved(theEngraver, flows: true).piece else { continue }
+        let own = piece.notes.indices.filter { piece.notes[$0].key > 0 }, first = own.map { piece.notes[$0].start }.min()!, secret = Set(own.filter { piece.notes[$0].start > first })
+        for line in piece.lines {
+            // The brace stands before the staves.
+            for shape in line.shapes where shape.note == -1 && shape.points.map({ Int($0.x) }).max()! > line.heads.map(\.x).min() ?? .max {
+                beams += 1
+                let low = shape.points.map(\.x).min()!, high = shape.points.map(\.x).max()!
+                // A tie of the first note itself tells nothing else.
+                let isOver = line.heads.contains { secret.contains($0.note) && Double($0.x) + 420 >= low && Double($0.x) <= high }
+                if (piece.hidden(at: shape, in: line, line.heads, secret) != nil) != isOver || piece.hidden(at: shape, in: line, line.heads, []) != nil { telling += 1 }
+            }
+        }
+    } }
+    expect("no beam over hidden notes: \(beams) beams and curves", beams > 20 && telling == 0, "\(telling) stand there")
     expect("written as they sound: \(all) phrases", unwritten == 0, "\(unwritten) are not; metres \(metres)")
 
     // MARK: Judged
