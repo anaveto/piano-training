@@ -288,7 +288,7 @@ final class Passage {
         scored = 0
         octave = nil
         (heard, pedals, expressed, faults, evenly, straight, signed) = ([], [], Expression.Result(), [:], nil, [], [:])
-        (chords, astray, doubled, looked) = ([], [:], [:], -1)
+        (chords, astray, doubled, looked, crossed) = ([], [:], [:], -1, [:])
         func time(_ ticks: Int) -> Double { start + sounds(ticks) * tick }
         /// Seconds between two moments.
         func between(_ a: Int, _ b: Int) -> Double { (sounds(b) - sounds(a)) * tick }
@@ -638,6 +638,8 @@ final class Passage {
     @ObservationIgnored private var chords: [Chord] = []
     /// Keys that were struck beside those of a chord, in another octave.
     @ObservationIgnored private var doubled: [Int: Set<Int>] = [:]
+    /// Notes of one tone in both hands whose keys were each taken for the other's.
+    @ObservationIgnored private var crossed: [Int: Int] = [:]
     /// Notes of chords that lie elsewhere: how far the hand moved, in half steps of all fingers, and the nearest position.
     struct Far: Equatable { let near: [Int], least: Int, keys: [Int], moved: Int, isFirst: Bool; let was: Mark? }
     private(set) var astray: [Int: Far] = [:]
@@ -1420,6 +1422,7 @@ final class Passage {
         dues[due].velocity = velocity
         dues[due].state = .held
         dues[due].pressed = dues[due].on + late
+        if tapping?.isAnywhere == true { uncross(due) }
         // An ornament begins with the note or with the key beside it.
         let own = ornaments.firstIndex { $0.due == due }, late = [late, own.flatMap { ornaments[$0].began }.map { $0 - dues[due].on } ?? late].min { abs($0) < abs($1) }!
         if let own { strike(own, dues[due].key, at: dues[due].pressed) }
@@ -1438,6 +1441,17 @@ final class Passage {
         log.notice("hit \(self.dues[due].key) \(Int(late * 1000)) ms \(self.place(due), privacy: .public), \(mark == .right ? "green" : "yellow", privacy: .public), \(!self.settings.judgeTiming || self.dues[due].rolled ? "any time" : "\(Int(self.dues[due].exact * 1000)) ms", privacy: .public) allowed")
         lookAtChords()
         compare(due)
+    }
+
+    /// Of two keys for a tone that both hands have, the lower one is the lower hand's, whichever came first: each is held as long as its own note.
+    private func uncross(_ due: Int) {
+        if let other = crossed.removeValue(forKey: due) { crossed[other] = nil }
+        guard let key = dues[due].struck, let other = dues.indices.first(where: { other in
+            let own = dues[other]
+            return own.state == .held && own.on == dues[due].on && crossed[other] == nil && (own.key - dues[due].key) % 12 == 0 && own.struck.map { ($0 - key) * (own.key - dues[due].key) < 0 } == true
+        }) else { return }
+        (dues[due].struck, dues[other].struck) = (dues[other].struck, key)
+        (crossed[due], crossed[other]) = (other, due)
     }
 
     /// A press that no waiting note is for. The right key far too late is no further mistake: its note is red already.
@@ -1491,6 +1505,7 @@ final class Passage {
 
     /// `pedal`: it is down; without that as it moved last.
     func release(_ due: Int, at time: Double, pedal: Bool? = nil) {
+        let due = crossed[due] ?? due
         guard dues[due].state == .held else { return }
         dues[due].state = .done
         let held = time - dues[due].pressed

@@ -26,7 +26,8 @@ struct Placement: Codable, Equatable {
     /// What went well; nothing in a check-up of an older version.
     var good: Set<String>?
     /// One question as it stands on the page. Its answer counts for what it asked, whatever was asked after it. `level`: of reading, that it was looked for at.
-    struct Question: Equatable { let item: String; var isHard = false, speed = 0.0, level: Double? }
+    /// `isDeep`: it asks only how far into the path what goes well reaches.
+    struct Question: Equatable { let item: String; var isHard = false, speed = 0.0, level: Double?, isDeep = false }
     /// Sight reading of extracts: the level that each exercise showed.
     var levels: [Double] = []
     /// The last one was so easy that it only tells of a level at least.
@@ -181,7 +182,25 @@ extension Course {
         if subject == .technique { return open(own).isEmpty }
         // Two in a row that tell the same.
         if readsLevels { return own.levels.count >= 5 || own.levels.count >= 2 && own.isLeast != true && abs(own.levels.suffix(2).first! - own.levels.last!) <= 1 }
-        return own.target(isPlayed: subject.isPlayed, looks: gapQuestions) == nil
+        return own.target(isPlayed: subject.isPlayed, looks: gapQuestions) == nil && deeper(own) == nil
+    }
+
+    /// In the path, as in the kinds that are in it from its beginning to its end, what goes well ends somewhere: there the fewest were wrong before it, and right after it.
+    /// `to`: the first one after it that was wrong. All of it where nothing was.
+    private func reach(_ own: Placement) -> (from: Int, to: Int)? {
+        guard hasDepth, let good = own.good, !good.isEmpty else { return nil }
+        var right: [Int] = [], wrong: [Int] = []
+        for (index, item) in path.enumerated() { if good.contains(item) { right.append(index) }; if own.missed.contains(item) { wrong.append(index) } }
+        func odd(_ last: Int) -> Int { wrong.filter { $0 < last }.count + right.filter { $0 > last }.count }
+        guard let last = right.reversed().min(by: { odd($0) < odd($1) }) else { return nil }
+        return (last, wrong.first { $0 > last } ?? path.count)
+    }
+    private var hasDepth: Bool { [.notes, .chords, .theory, .rhythm].contains(subject) }
+    /// Once the kinds are found: one of those that go well, from the middle between what goes well and what does not, until that is found to an eighth of the path.
+    private func deeper(_ own: Placement) -> String? {
+        guard !subject.isPlayed, own.target(isPlayed: false, looks: 0) == nil, let (from, to) = reach(own), to - from > max(8, path.count / 8) else { return nil }
+        let good = Set((own.plan ?? []).filter(own.isRight)), middle = (from + to) / 2
+        return path.indices.filter { $0 > from && $0 < to && !own.asked.contains(path[$0]) && good.contains(kind(of: path[$0])) }.min { abs($0 - middle) < abs($1 - middle) }.map { path[$0] }
     }
     /// So many questions are asked at least, where they take 7 to 14 seconds each: the rest look for what is missing among that which is known.
     private var gapQuestions: Int { [.notes, .chords, .byEar].contains(subject) ? 12 : 0 }
@@ -247,6 +266,12 @@ extension Course {
             log.notice("check-up asks \(item, privacy: .public) at \(speed) notes a minute")
             return item
         }
+        if hasDepth, let item = deeper(own) {
+            (placement!.isHard, asks) = (true, .init(item: item, isHard: true, isDeep: true))
+            placement!.asked.insert(item)
+            log.notice("check-up asks \(self.name(item), privacy: .public), \(100 * self.path.firstIndex(of: item)! / self.path.count) % into the path; \(own.questions) answered")
+            return item
+        }
         var isHarder = false
         var part: [String]
         if readsLevels { part = easiest(own) } else {
@@ -258,6 +283,10 @@ extension Course {
                 // One of four bars tells as much as a blues of twelve, in a third of the time.
                 let short = items.filter { Harmony.split($0).map { $0.progression.bars <= 4 } ?? true }
                 if !short.isEmpty { items = short }
+            }
+            // One kind of rhythm goes on through all of the path: what is asked of it comes in with the kinds beside it; of the last kind it is the hardest one, which tells of all.
+            if subject == .rhythm, let first = path.firstIndex(of: items[0]) {
+                items = name == own.plan?.last ? [items.last!] : items.filter(Set(path[first...min(path.count - 1, first + path.count / 6)]).contains)
             }
             isHarder = isHard
             // The first question of a kind is its easiest one, as the training would begin; a harder one from further on with each that went well, up to its middle.
@@ -306,7 +335,7 @@ extension Course {
     func placed(_ item: String, _ share: Double, level: Double? = nil, isUnknown: Bool = false) {
         guard var own = placement, path.contains(item) else { return log.notice("not counted: \(item, privacy: .public), \(self.placement == nil ? "the check-up is over" : "it is not in the path", privacy: .public)") }
         let isHard = answers?.isHard ?? own.isHard ?? false, name = kind(of: item)
-        count(.init(item: item, isHard: isHard, level: level), share, isUnknown: isUnknown, in: &own)
+        count(.init(item: item, isHard: isHard, level: level, isDeep: (answers ?? asks)?.isDeep == true), share, isUnknown: isUnknown, in: &own)
         placement = own
         if !readsLevels { log.notice("check-up \(self.name(item), privacy: .public) \(share): \(name, privacy: .public) \(isHard ? "harder" : "easy", privacy: .public), verdict \(own.kinds?[name]?.verdict.map(String.init) ?? "open", privacy: .public)") } else {
             log.notice("check-up \(self.name(item), privacy: .public) \(share) at level \(level ?? 0): levels \(own.levels, privacy: .public), \(self.settings.placeShare) % asked")
@@ -323,6 +352,7 @@ extension Course {
             own.isLeast = share >= 0.97 && level < 7.5
             return
         }
+        if question.isDeep { return }
         let name = kind(of: item)
         var state = own.kinds?[name] ?? Placement.Kind()
         let isRight = share >= (subject.isPlayed ? Double(settings.placeShare) / 100 : 1)
@@ -378,6 +408,8 @@ extension Course {
                 unasked.append(kind.items[Self.easy(kind.items) - 1])
             }
         }
+        if let end = reach(own)?.to { passed.formIntersection(path[..<end]) }
+        passed.formUnion(own.good ?? [])
         passed.subtract(own.missed)
         settled(path.filter(passed.contains), first: unasked, isWhole: isWhole)
         log.notice("check-up of \(self.subject.rawValue, privacy: .public) over after \(own.questions): \(passed.count) of \(self.path.count), not known \(own.unknown.joined(separator: " "), privacy: .public)")
@@ -403,7 +435,11 @@ extension Course {
             // Of the second one so many doublings as are left, each as likely as not.
             let doublings = all.count > 1 && open.contains(probes[1]) ? max(0, log2(Double(goal(probes[1])) / (Self.ease(probes[1]) * fingers(runs)))).rounded(.up) : 0
             rest = Double(open.filter { probes.contains($0) && $0 != probes[1] }.count) + 2 * (1 - pow(0.5, doublings)) + (open.isEmpty ? 0 : Placement.rest(own.passed ?? -1, own.failed) { self.rung($0, $1, own) })
-        } else { rest = own.rest(isPlayed: subject.isPlayed, looks: gapQuestions) }
+        } else {
+            // Once the kinds are found, so many halvings are left of what lies between what goes well and what does not.
+            let halves = deeper(own) == nil ? 0 : reach(own).map { log2(8 * Double($0.to - $0.from) / Double(path.count)).rounded(.up) } ?? 0
+            rest = max(halves, own.rest(isPlayed: subject.isPlayed, looks: gapQuestions))
+        }
         let left = isDecided(own) ? 0 : max(1, Int(rest.rounded()))
         return .init(share: left == 0 ? 1 : share(own, rest), text: "about \(counted(left, subject.isPlayed ? "exercise" : "question")) left")
     }
