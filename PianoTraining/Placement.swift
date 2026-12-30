@@ -95,11 +95,11 @@ extension Course {
 
     /// The leaps, the easy ones first.
     var leaps: [String] { patterns[Drill.Family.leaps.rawValue] ?? [] }
-    /// Which of them is asked next. There are over a hundred: the steps grow faster, and it is found within half of what went well, as practice goes on from there one by one. Whoever
+    /// Which of them is asked next. There are over a hundred: the steps grow faster, and it is found to the half, as practice goes on from there one by one. Whoever
     /// plays the scale fast does not begin with the very first.
     private func rung(_ passed: Int, _ failed: Int?, _ own: Placement) -> Int? {
         let last = leaps.count - 1
-        guard (failed ?? last + 1) - passed > max(2, passed / 2) else { return nil }
+        guard (failed ?? last + 1) - passed > passed + 2 else { return nil }
         guard let failed else { return min(last, passed >= 0 ? 4 * passed + 4 : fingers(runs(own)) >= 240 ? 4 : 0) }
         return passed < 4 ? (passed + failed) / 2 : Int(Double((passed + 1) * (failed + 1)).squareRoot()) - 1
     }

@@ -719,7 +719,7 @@ final class Passage {
         for (due, own) in old where astray[due] == nil { set(due, own.was == .right && (dues[due].isShort || dues[due].isLong) ? .off : own.was ?? .right) }
         for due in astray.keys.sorted() where marks[dues[due].notes[0]] != .wrong || old[due] == nil {
             set(due, .wrong)
-            if astray[due]!.isFirst { log.notice("not the nearest position \(self.place(due), privacy: .public): \(astray[due]!.keys, privacy: .public), \(astray[due]!.moved) half steps; \(astray[due]!.near, privacy: .public) is \(astray[due]!.least)") }
+            if let own = astray[due], own.isFirst { log.notice("not the nearest position \(self.place(due), privacy: .public): \(own.keys, privacy: .public), \(own.moved) half steps; \(own.near, privacy: .public) is \(own.least)") }
         }
     }
 
