@@ -1,9 +1,6 @@
 import Foundation
 import Observation
 
-/// How a note or a rest was played: green, yellow, red.
-enum Mark { case right, off, wrong }
-
 /// An exercise in the course of a session: when it sounds, and what the keyboard did with it. Times are seconds of the
 /// Mac or iPad's own clock, as Core MIDI gives them to each key.
 @MainActor @Observable
@@ -291,7 +288,7 @@ final class Passage {
         scored = 0
         octave = nil
         (heard, pedals, expressed, faults, evenly, straight, signed) = ([], [], Expression.Result(), [:], nil, [], [:])
-        (chords, astray, doubled, looked) = ([], [:], [:], -1)
+        (chords, astray, doubled, looked, crossed) = ([], [:], [:], -1, [:])
         func time(_ ticks: Int) -> Double { start + sounds(ticks) * tick }
         /// Seconds between two moments.
         func between(_ a: Int, _ b: Int) -> Double { (sounds(b) - sounds(a)) * tick }
@@ -322,7 +319,9 @@ final class Passage {
                 // Voices that end together may be marked differently: as any of them is meant. An ornament strikes the key again and again, also where a longer note stands on it.
                 let ranges = group.filter { piece.notes[$0].end == end }.map { note in
                     let tied = piece.notes[note].last.flatMap { $0 < off ? off - $0 : nil }, least = least(off - on, among: values)
-                    let own = held(between(on, off), least: between(on, on + Int(least.rounded())), tied: tied.map { between(on, off - $0) + Double(settings.nextShare) / 100 * between(off - $0, off) } ?? 0, piece.notes[note].touch, again: off == next, isLast: off >= piece.ticks), more = more(on) + more(off)
+                    // Where it is swung the ticks of a note do not last alike: what is enough up to one beat is a part of its time.
+                    let enough = off - on > counted ? .infinity : Double(settings.leastShare) / 100 * between(on, off)
+                    let own = held(between(on, off), least: min(between(on, on + Int(least.rounded())), enough), tied: tied.map { between(on, off - $0) + Double(settings.nextShare) / 100 * between(off - $0, off) } ?? 0, piece.notes[note].touch, again: off == next, isLast: off >= piece.ticks), more = more(on) + more(off)
                     return max(0, own.lowerBound - more)...own.upperBound + more
                 }
                 // A longer note of another voice on the same key goes on under it.
@@ -504,10 +503,13 @@ final class Passage {
     /// Seconds in which a finger comes up to strike the same key again: 9 of 10 lifts of pianists who do so every 100 to 150 ms.
     private static let lift = 0.1
 
+    /// The beat that one counts in: of a compound metre the dotted one.
+    private var counted: Int { piece.isCompound ? 3 * piece.beat : Piece.quarter }
+
     /// How long a note has to sound, in ticks, so that it is not heard as a shorter one: longer than the next shorter length that stands in the exercise,
     /// and into the last one of its beats.
     private func least(_ length: Int, among values: [Int]) -> Double {
-        let whole = Double(length), beat = Double(piece.isCompound ? 3 * piece.beat : Piece.quarter)
+        let whole = Double(length), beat = Double(counted)
         func past(_ shorter: Double) -> Double { shorter + Double(settings.nextShare) / 100 * (whole - shorter) }
         let least = values.last { $0 < length }.map { min(past(Double($0)), Double(settings.leastShare) / 100 * whole) } ?? 0
         return whole > beat ? max(least, min(past(whole - beat), 0.75 * whole)) : least
@@ -641,6 +643,8 @@ final class Passage {
     @ObservationIgnored private var chords: [Chord] = []
     /// Keys that were struck beside those of a chord, in another octave.
     @ObservationIgnored private var doubled: [Int: Set<Int>] = [:]
+    /// Notes of one tone in both hands whose keys were each taken for the other's.
+    @ObservationIgnored private var crossed: [Int: Int] = [:]
     /// Notes of chords that lie elsewhere: how far the hand moved, in half steps of all fingers, and the nearest position.
     struct Far: Equatable { let near: [Int], least: Int, keys: [Int], moved: Int, isFirst: Bool; let was: Mark? }
     private(set) var astray: [Int: Far] = [:]
@@ -839,7 +843,7 @@ final class Passage {
     @ObservationIgnored private(set) var evenly: Evenness?
 
     private var strokes: [Evenness.Stroke] {
-        let beat = piece.isCompound ? 3 * piece.beat : Piece.quarter
+        let beat = counted
         let asked = settings.options.dynamics == .no || piece.signs.isEmpty ? nil : Expression.asked(piece.signs, ticks: piece.ticks)
         let every = accent == 0 ? [:] : Dictionary(uniqueKeysWithValues: Set(dues.map(begin)).sorted().enumerated().map { ($1, $0) })
         let struck = dues.indices.filter { dues[$0].after != nil && !dues[$0].rolled && marks[dues[$0].notes[0]] != .wrong && piece.notes[dues[$0].notes[0]].touch != .ornament }
@@ -1039,7 +1043,7 @@ final class Passage {
                 // Of the whole chord once.
                 func names(_ keys: [Int]) -> String { keys.map { name($0) }.joined(separator: " ") }
                 let own = names(far.keys), by = far.near.count == far.keys.count ? far.keys[0] - far.near[0] : 0, isShifted = by != 0 && zip(far.keys, far.near).allSatisfy { $0 - $1 == by }
-                if far.isFirst { info = ["The right notes, but not the position nearest to the chord before: \(names(far.near)) is \(Self.steps(far.least)) away, \(isShifted ? "\(counted(abs(by) / 12, "octave")) \(by > 0 ? "higher" : "lower") it is" : own) \(far.moved)"] }
+                if far.isFirst { info = ["The right notes, but not the position nearest to the chord before: \(names(far.near)) is \(Self.steps(far.least)) away, \(isShifted ? "\(Self.steps(abs(by) / 12, "octave")) \(by > 0 ? "higher" : "lower") it is" : own) \(far.moved)"] }
             } else if mark == .wrong, extra?.ornament != nil {
                 let own = extras.filter { $0.ornament == note }, sign = ornaments.first { dues[$0.due].notes[0] == note }!.sign
                 told.formUnion(own.map(\.after))
@@ -1124,7 +1128,7 @@ final class Passage {
     }
 
     private static let letters = "CDEFGAB".map(String.init)
-    private static func steps(_ count: Int) -> String { "\(count) half step\(count == 1 ? "" : "s")" }
+    private static func steps(_ count: Int, _ step: String = "half step") -> String { "\(count) \(step)\(count == 1 ? "" : "s")" }
     private static func seconds(_ seconds: Double) -> String { seconds.formatted(.number.precision(.fractionLength(0...2)).locale(Locale(identifier: "en"))) }
     /// The next shorter value that stands in the exercise, and how many seconds it lasts here.
     private func shorter(than due: Due) -> (name: String, lasts: Double)? {
@@ -1423,6 +1427,7 @@ final class Passage {
         dues[due].velocity = velocity
         dues[due].state = .held
         dues[due].pressed = dues[due].on + late
+        if tapping?.isAnywhere == true { uncross(due) }
         // An ornament begins with the note or with the key beside it.
         let own = ornaments.firstIndex { $0.due == due }, late = [late, own.flatMap { ornaments[$0].began }.map { $0 - dues[due].on } ?? late].min { abs($0) < abs($1) }!
         if let own { strike(own, dues[due].key, at: dues[due].pressed) }
@@ -1441,6 +1446,17 @@ final class Passage {
         log.notice("hit \(self.dues[due].key) \(Int(late * 1000)) ms \(self.place(due), privacy: .public), \(mark == .right ? "green" : "yellow", privacy: .public), \(!self.settings.judgeTiming || self.dues[due].rolled ? "any time" : "\(Int(self.dues[due].exact * 1000)) ms", privacy: .public) allowed")
         lookAtChords()
         compare(due)
+    }
+
+    /// Of two keys for a tone that both hands have, the lower one is the lower hand's, whichever came first: each is held as long as its own note.
+    private func uncross(_ due: Int) {
+        if let other = crossed.removeValue(forKey: due) { crossed[other] = nil }
+        guard let key = dues[due].struck, let other = dues.indices.first(where: { other in
+            let own = dues[other]
+            return own.state == .held && own.on == dues[due].on && crossed[other] == nil && (own.key - dues[due].key) % 12 == 0 && own.struck.map { ($0 - key) * (own.key - dues[due].key) < 0 } == true
+        }) else { return }
+        (dues[due].struck, dues[other].struck) = (dues[other].struck, key)
+        (crossed[due], crossed[other]) = (other, due)
     }
 
     /// A press that no waiting note is for. The right key far too late is no further mistake: its note is red already.
@@ -1494,6 +1510,7 @@ final class Passage {
 
     /// `pedal`: it is down; without that as it moved last.
     func release(_ due: Int, at time: Double, pedal: Bool? = nil) {
+        let due = crossed[due] ?? due
         guard dues[due].state == .held else { return }
         dues[due].state = .done
         let held = time - dues[due].pressed

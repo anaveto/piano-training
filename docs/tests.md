@@ -43,7 +43,7 @@ Tests use [Swift Testing](https://developer.apple.com/documentation/testing): on
 
 ## Page tests by taps
 
-`tools/test.sh OUTPUT_DIR TEST...` runs them in the iPad simulator, with `tools/fakepiano.swift` as the keyboard. TEST is a test of `UITests/*.swift`. The tests of Sight reading and Lead sheets need the [music files](music-files.md).
+`tools/test.sh OUTPUT_DIR TEST...` runs them in the iPad simulator, with `tools/fakepiano.swift` as the keyboard. `tools/piano.sh OUTPUT_DIR` builds that keyboard alone, in half a minute: it takes only some files of the app, and one that is missing there stops every page test. TEST is a test of `UITests/*.swift`. The tests of Sight reading and Lead sheets need the [music files](music-files.md).
 
 What iPadOS makes of a print can be saved from its dialogue (share sign, "Save to Files"); the step `printed NAME` takes the file out of the simulator, and `tools/compare-print.swift` compares it page by page with the original. A test never taps "Print" in that dialogue: the simulator reaches the printers of the network.
 

@@ -107,7 +107,7 @@ let part = CommandLine.arguments.dropFirst().first ?? ""
 /// Every progression in every such way: as it stands, in another octave, and one chord an octave away.
 @MainActor func every() {
     let bench = Bench()
-    var count = 0, odd: [String] = [], far = 0, accepted: [String] = []
+    var count = 0, odd: [String] = [], less: [String] = [], far = 0, accepted: [String] = []
     for (number, progression) in Progression.all.enumerated() { for (voicing, hands) in near where voicing.suits(progression) {
         do {
             let key = progression.keys[(5 * number + voicing.rawValue.count) % progression.keys.count]
@@ -121,6 +121,7 @@ let part = CommandLine.arguments.dropFirst().first ?? ""
             if written.flatMap(\.keys).max()! <= 90, hands.count == 2 || voicing != .guide && voicing != .close {
                 _ = play(up, hands, instead: [:], up: 12)
                 if up.reasons.flatMap(\.info).contains(where: { $0.contains("position nearest") }) { odd.append("\(name): far, an octave higher, \(up.reasons.flatMap(\.info).prefix(2))") }
+                if percent(up) < 100 { less.append("\(name): \(percent(up)) %, \(up.reasons.flatMap(\.words).prefix(3))") }
             }
             // The second chord an octave away from its place.
             guard let place = written.indices.dropFirst().first(where: { written[$0].keys != written[$0 - 1].keys }), written[place].keys.max()! < 96 else { continue }
@@ -129,6 +130,7 @@ let part = CommandLine.arguments.dropFirst().first ?? ""
         }
     } }
     expect("\(count) passages as they stand, and an octave higher\(odd.isEmpty ? "" : ": \(odd.count) \(odd.prefix(5))")", odd.isEmpty)
+    expect("an octave higher each key counts for its own hand\(less.isEmpty ? "" : ": \(less.count) below 100 %, \(less.prefix(5))")", less.isEmpty)
     expect("\(far) with one chord an octave away: wrong\(accepted.isEmpty ? "" : ", but \(accepted.count) were taken, as \(accepted.prefix(3))")", accepted.isEmpty)
 }
 

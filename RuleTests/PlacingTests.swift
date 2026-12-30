@@ -53,6 +53,22 @@ import Testing
         }
     }
 
+    /// Whoever knows the path up to somewhere is taken to know about as much: the beginning of a kind that goes on through all of it says nothing of its end.
+    @Test(arguments: [Subject.notes, .chords, .theory, .rhythm], [0.1, 0.4, 0.8]) func asMuchIsTakenAsKnownAsIs(_ subject: Subject, _ knows: Double) {
+        for _ in 0..<10 {
+            let course = course(subject), known = Set(course.path.prefix(Int(knows * Double(course.path.count))))
+            course.begin()
+            var asked = 0, last: String?
+            while course.isPlacing, asked < 100 {
+                let item = course.next(not: last)
+                answer(course, item, known.contains(item))
+                (asked, last) = (asked + 1, item)
+            }
+            let share = Double(course.path.filter(course.isFirm).count) / Double(course.path.count)
+            #expect(share <= knows + 0.2 && share >= 0.5 * knows && asked <= (subject.isPlayed ? 8 : 24), "\(share) in \(asked)")
+        }
+    }
+
     /// One slip of somebody who knows all, and one lucky guess of somebody who knows nothing.
     @Test(arguments: [Subject.notes, .chords, .byEar, .theory]) func oneSlipDoesNotDecide(_ subject: Subject) {
         for number in 0..<8 { for knows in [true, false] {

@@ -12,10 +12,7 @@ set -u
 here="${0:A:h}"; out="$1"; mkdir -p "$out"
 export DEVELOPER_DIR=/Applications/Xcode-27.2.0.app/Contents/Developer
 bundle="$(sed -nE 's/.*PRODUCT_BUNDLE_IDENTIFIER = ([^;]*); INFO.*/\1/p' "$here/../PianoTraining.xcodeproj/project.pbxproj" | head -1)"
-cp "$here/fakepiano.swift" "$out/main.swift"
-xcrun -sdk iphonesimulator swiftc -target arm64-apple-ios18.0-simulator -I "$here/../Verovio/include" -L "$here/../Verovio/iphonesimulator" \
-  -o "$out/fakepiano" "$out/main.swift" "$here/no-passages.swift" "$here/../PianoTraining/"{Music,Scale,Swing,Evenness,Push,Kept,Day,Shade,Expression,Bank,ChordTypes,ChordOrder,Technique,Leaps,TechniqueForms,Rhythm,Metre,RhythmWriter,Harmony,OwnChords,Accompaniment,Voicing,Quiz,Theory,TheoryOrder,KeyOrder,Harmonising,Solo,Lead,Sheet,SheetSigns,SheetNotation,SheetEdit,Signs,TechniqueNotation,Engraver}.swift \
-  -Xlinker -sectcreate -Xlinker __TEXT -Xlinker __info_plist -Xlinker "$here/fakepiano.plist" || exit 1
+"$here/piano.sh" "$out" || exit 1
 common=(-project "$here/../PianoTraining.xcodeproj" -derivedDataPath "$out/dd")
 [[ -z "${COVERAGE:-}" ]] || common+=(-enableCodeCoverage YES)   # what each test ran in the app, in its TEST.xcresult
 # The ways through the app run on the version that goes to the iPad; the drawn pages look into the app, which only the Debug version allows.
@@ -341,8 +338,12 @@ else
   done
   wait
   rm -f "$shared/run.$$"
-  # The last run ends the simulators.
+  # The last run ends the simulators, but none that a run which begins meanwhile holds.
   for other in "$shared"/run.*(N); do lives "$other" && { passed; exit }; rm -f "$other"; done
-  for lock in "$shared"/*.lock(N); do xcrun simctl shutdown "Test iPad ${lock:t:r}" 2>/dev/null; done
+  for number in "$shared"/*.lock(N); do
+    zsystem flock -t 0 -f lock "$number" 2>/dev/null || continue
+    xcrun simctl shutdown "Test iPad ${number:t:r}" 2>/dev/null
+    zsystem flock -u $lock
+  done
 fi
 passed

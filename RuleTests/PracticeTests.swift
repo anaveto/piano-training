@@ -244,6 +244,20 @@ import Testing
         }
     }
 
+    /// The block's time is over between two keys of a progression: it is put away with those that had their turn, so that what was learned counts and another one can come.
+    @Test func aProgressionIsPutAwayWithItsBlock() async throws {
+        var settings = Settings(); (settings.practiceShort, settings.practiceBlock) = (1, 1)
+        let day = Rounds([.harmony], settings), course = day.courses[.harmony]!, practice = day.practice
+        practice.start(); day.begin()
+        let part = try #require(practice.block?.part)
+        #expect(course.strength(part) == 0)
+        await day.play(1200) { practice.blocks.first?.share != nil }
+        let group = Harmony.group(try #require(course.path.first { !Speeds.shared.climbs(today: Course.id(harmony: Harmony.group($0))).isEmpty })), record = try #require(Speeds.shared.records[Course.id(harmony: group)])
+        #expect(Speeds.shared.climbs(today: Course.id(harmony: group)).count < course.path.count { Harmony.group($0) == group })
+        #expect(record.count == 1 && record.due > course.today())
+        #expect(course.strength(part) > 0)
+    }
+
     /// Nothing was played: nothing to tell. All is right in a check-up of the ear: it ends by itself, and much is known at once. Asked for again, it comes first in Automatic practice.
     @Test func aCheckUpFillsTheSkillsAndCanBeAskedForAgain() async throws {
         UserDefaults.standard.register(defaults: ["checkUp": true])

@@ -308,10 +308,12 @@ let root = URL(fileURLWithPath: CommandLine.arguments[1])
         let course = Course(.technique, Settings(), folder.appending(path: name))
         _ = play(course, leaps: leaps, chords: chords)
         let all = course.parts.filter { $0 != Area.dynamics }.map { "\($0) \(Int((100 * course.strength($0)).rounded())) %" }
-        expect("\(name): \(first) first (\(all.joined(separator: ", ")))", new(course) == [Area.dynamics] || new(course) == [first])
+        // Leaps stand at a quarter at the most: how fast they go was not asked. Chords that went less than half as fast as all else come next to them.
+        let near = first == "Chords" ? [first, "Leaps"] : [first], isNext = new(course) == [Area.dynamics] || new(course).allSatisfy(near.contains)
+        expect("\(name): \(first) first (\(all.joined(separator: ", ")))", isNext && (first == "Leaps" || course.parts.filter { $0 != Area.dynamics && $0 != "Leaps" }.min { course.strength($0) < course.strength($1) } == first))
         // The loudness is an area of its own, of which nothing is known.
         course.adopt({ var own = Settings(); own.practiceWithoutAreas = ["technique." + Area.dynamics]; return own }())
-        expect("\(name), without the loudness: \(new(course))", new(course) == [first])
+        expect("\(name), without the loudness: \(new(course))", new(course).count == 1 && near.contains(new(course)[0]))
     }
     // Saved by older versions: what they asked, and what comes now.
     for (name, levels, ladder, speeds, leaps) in [("version 19", ["major:p1353": 111.0, "fifties:walking": 44], nil as Int?, true, true), ("version 25", ["major:run": 200, "M:run": 180, "M:solid": 60, "major:octaves": 90], nil, false, true),
