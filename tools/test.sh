@@ -132,8 +132,6 @@ PY
                         in_files "$out/No music.pdf";;
       # The PDF of the test in the file $PICTURES.
       "STEP own PDF"*) in_files "$(awk -v t="$test" '$1 == t {sub(/^[^ ]+ /, ""); print; exit}' "${PICTURES:-/dev/null}")";;
-      # Its other ones into the app's own folder, as from the Mac.
-      "STEP own folder"*) awk -v t="$test" '$1 == t && ++k > 1 {sub(/^[^ ]+ /, ""); print}' "${PICTURES:-/dev/null}" | while IFS= read -r own; do cp "$own" "$(xcrun simctl get_app_container "$sim" "$bundle" data)/Documents/"; done;;
       # A PDF of 200 pages in Files, all as heavy to draw as a scan.
       "STEP many pages"*) python3 -I - "$out/Many pages.pdf" <<'PY'
 import sys, zlib
@@ -176,8 +174,6 @@ PY
       "STEP own data"*) own="$(xcrun simctl get_app_container "$sim" "$bundle" data)/Library/Application Support"; [[ -d "${DATA:-}" ]] && mkdir -p "$own" && cp -R "$DATA/." "$own/";;
       # The settings that lie beside that folder; the keyboard chosen there is none of the simulator's.
       "STEP own settings"*) set="${DATA:h}/settings.plist"; if [[ -f "$set" ]]; then xcrun simctl spawn "$sim" defaults import "$bundle" "$set"; for key in keyboardID keyboardName; do xcrun simctl spawn "$sim" defaults delete "$bundle" $key; done; fi;;
-      # The books of an older version, from the file $BOOKS.
-      "STEP own books"*) own="$(xcrun simctl get_app_container "$sim" "$bundle" data)/Library/Application Support"; [[ -f "${BOOKS:-}" ]] && mkdir -p "$own" && cp "$BOOKS" "$own/books.json";;
       "STEP silent"*) print "silent" >&3;;
       # It hears nothing more of the app and plays only "keys".
       "STEP still"*) kill $stream 2>/dev/null;;
