@@ -203,7 +203,7 @@ typealias MetronomeMetre = Metre
 
 extension MetronomeMetre {
     /// Whether a beat of so many ticks is dotted (6/8, 6/4), in three parts, not two.
-    static func isCompound(_ length: Int) -> Bool { [720, 1440, 2880].contains(length) }
+    static func isCompound(_ length: Int) -> Bool { length > 0 && 2880 % length == 0 && 1920 % length != 0 }
 
     static let fourFour = MetronomeMetre([4], 4)
     static let all: [MetronomeMetre] = [

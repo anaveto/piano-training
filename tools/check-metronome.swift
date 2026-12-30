@@ -190,6 +190,7 @@ freshDefaults.removeObject(forKey: MetronomeLevels.subdivisionKey)
 expect("time signature names are unique and include 4/4, 3/4, 6/8, 5/4 and 7/8", Set(MetronomeMetre.all.map(\.name)).count == MetronomeMetre.all.count && MetronomeMetre.all.first == MetronomeMetre.fourFour && ["4/4", "3/4", "6/8", "5/4 (3+2)", "7/8 (2+2+3)"].allSatisfy { MetronomeMetre.named($0) != nil })
 let fourFourMetre = MetronomeMetre.fourFour, sixEightMetre = MetronomeMetre.named("6/8")!, sevenEightMetre = MetronomeMetre.named("7/8 (2+2+3)")!
 expect("4/4 beats are four quarters with the first strong", fourFourMetre.lengths == [480, 480, 480, 480] && fourFourMetre.strong == [0])
+expect("dotted beats are those in three parts, not two", [180, 360, 720, 1440, 2880].allSatisfy { MetronomeMetre.isCompound($0) } && ![0, 120, 240, 480, 600, 960, 1920, 3840].contains { MetronomeMetre.isCompound($0) })
 expect("6/8 beats are two dotted quarters and 7/8 (2+2+3) beats are 2+2+3 eighths", sixEightMetre.lengths == [720, 720] && sevenEightMetre.lengths == [480, 480, 720])
 expect("5/4 (3+2) has strong beats at 0 and 1440, 5/8 (3+2) beats are dotted quarter plus quarter", MetronomeMetre.named("5/4 (3+2)")!.strong == [0, 1440] && MetronomeMetre.named("5/8 (3+2)")!.lengths == [720, 480])
 expect("audition defaults to 60 quarter notes a minute in 4/4", MetronomeAudition.first == MetronomeAudition(tempo: 60, metre: MetronomeMetre.fourFour) && MetronomeAudition.load(from: freshDefaults) == MetronomeAudition.first)
