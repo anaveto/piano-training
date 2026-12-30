@@ -570,7 +570,7 @@ final class UITests: XCTestCase {
         settled(1)
         XCTAssertTrue(app.buttons["Start"].exists)
         // The keys of this session: the second line was not played. They stand below the choice of keys.
-        app.swipeDown()
+        for _ in 0..<12 where !app.staticTexts["Most errors"].exists { app.swipeDown() }
         for _ in 0..<6 where !app.staticTexts["Most errors"].exists { app.swipeUp(velocity: 400) }
         XCTAssertTrue(app.staticTexts["Most errors"].waitForExistence(timeout: 3))
         XCTAssertGreaterThan(wrong().count, 0)
