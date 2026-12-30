@@ -170,7 +170,7 @@ func round(of climb: Climb, _ isClean: Bool) -> Climb.Turn { if case .free = cli
                 }
                 before = block.subject
                 clock += 4; practice.begin(); statistics.begin(block.subject, now: clock); practice.practise(); course.begin()
-                var previous: [Int] = [], rounds = 0
+                var previous: [Int] = [], rounds = 0, goesOn: String?
                 func note(_ seconds: Double) {
                     report.time[block.subject, default: 0] += seconds
                     if block.kind == .area { report.seconds[Area(subject: block.subject, part: block.part ?? "").id, default: Array(repeating: 0, count: days)][number] += seconds }
@@ -280,11 +280,12 @@ func round(of climb: Climb, _ isClean: Bool) -> Climb.Turn { if case .free = cli
                             waits += 60 * 4 * beat / tempo + 1
                             let off = tempo / (able(key) * .random(in: 0.98...1.02)), at = clock
                             // Its own length, or four bars, and the time to the next one: four beats and a moment.
-                            clock += (block.subject == .passages ? 1200 : 60 * length(exercise.group, key)) / tempo + 1
+                            let lasts = (block.subject == .passages ? 1200 : 60 * length(exercise.group, key)) / tempo
+                            clock += lasts + 1
                             practice.practise(); keys.insert(key); count += 1
                             let turn = round(of: climb, off <= 1 ? .random(in: 0..<1) >= 0.03 : off < 1.03 && Bool.random())
                             if turn != .free { plays.append((key, Int(tempo), clock.timeIntervalSince(at), turn == .clean)) }
-                            climb.seconds += 60 * length(exercise.group, key) / tempo
+                            climb.seconds += lasts
                             _ = climb.count(turn, settings.push, isLate: Speeds.shared.climbs(today: exercise.id).filter { $0.key != key }.reduce(climb.seconds) { $0 + $1.seconds } >= 600)
                             _ = Speeds.shared.keep(climb, of: exercise.id, clean: turn == .clean ? Int(tempo) : nil)
                         }
@@ -341,7 +342,9 @@ func round(of climb: Climb, _ isClean: Bool) -> Climb.Turn { if case .free = cli
                         plays[item] = 1.03 * able; new = true
                     case .harmony:
                         // Each progression gets easier with every time and in every key, up to twice the tempo that it begins at; a key not met yet takes a tenth.
-                        let item = course.begun ?? course.next(), group = Harmony.group(item)
+                        // The next key of the same one, as long as it has its turn (SightReader.chooseProgression).
+                        let item = course.begun ?? (course.isPlacing ? nil : goesOn.flatMap { course.climb(harmony: $0) == nil ? nil : $0 }) ?? course.next(), group = Harmony.group(item)
+                        goesOn = group
                         let skill = min(2, (plays[group] ?? player.speed / 250 * worse("\(block.subject.rawValue).\(course.part(of: item))")) * 1.02); plays[group] = skill
                         if course.isPlacing {
                             clock += 40; result = attempt(course.tempo(harmony: group), 54 * Harmony.pace(group) * skill)

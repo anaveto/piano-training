@@ -57,7 +57,6 @@ func expect(_ name: String, _ ok: Bool) { print(ok ? "ok  " : "BAD ", name); if 
             for item in harmony.path where harmony[item].stage != .waiting && !harmony.isNew(item) && begunItems.insert(item).inserted {
                 let (own, _) = Harmony.split(item)!, key = Harmony.key(item)!
                 order.append((Harmony.name(item)!, Together.share(own, in: key, source), number))
-                if !reads(own, key) { unread.append(Harmony.name(item)!) }
             }
         }
         func reads(_ own: Progression, _ key: MusicKey) -> Bool {
@@ -65,21 +64,38 @@ func expect(_ name: String, _ ok: Bool) { print(ok ? "ok  " : "BAD ", name); if 
         }
         func missed(_ item: String, _ share: Double) -> Bool {
             guard harmony[item].stage == .waiting, let (own, _) = Harmony.split(item), let key = Harmony.key(item), Together.share(own, in: key, source) > share, reads(own, key) else { return false }
-            return !harmony.path.contains { harmony[$0].stage != .waiting && !harmony.isNew($0) && Harmony.split($0)!.progression.id == own.id && Together.tonic(Harmony.key($0)!) == Together.tonic(key) }
+            return !harmony.path.contains { harmony[$0].stage != .waiting && !harmony.isNew($0) && Harmony.split($0)!.progression.id == own.id }
         }
         for number in 0..<days {
             let begin = clock, practice = Practice(courses, statistics, settings)
             practice.now = { clock }; practice.start()
             while practice.stage != .done, clock.timeIntervalSince(begin) < 7200, let block = practice.block, let course = courses[block.subject] {
                 clock += 4; practice.begin(); practice.practise(); course.begin()
-                var rounds = 0
+                var rounds = 0, goesOn: String?
                 while practice.stage == .training {
                     rounds += 1
                     if practice.isOver() || rounds > 3000 { practice.finish(share: nil); break }
-                    let item = course.next(), right = Double.random(in: 0..<1) > 0.05
-                    clock += block.subject == .chords ? 4 : 28
-                    if block.subject == .chords { course.answer(chord: item, right: right, seconds: 1.5) } else { course.played(harmony: item, share: right ? 1 : 0.8) }
-                    practice.practise(); look(number + 1)
+                    if block.subject == .chords {
+                        let item = course.next(), right = Double.random(in: 0..<1) > 0.05
+                        clock += 4; course.answer(chord: item, right: right, seconds: 1.5)
+                        practice.practise(); look(number + 1)
+                        continue
+                    }
+                    // As in the app: one key at a time up its ladder, 19 of 20 rounds clean at any tempo.
+                    let group = course.begun ?? goesOn.flatMap { course.climb(harmony: $0) == nil ? nil : $0 } ?? Harmony.group(course.next()), id = Course.id(harmony: group)
+                    goesOn = group
+                    guard var climb = course.climb(harmony: group) else { rounds = 3000; continue }
+                    // What the player knows when the key opens: it counts as begun once it is put away.
+                    let item = "\(group):\(climb.key)"
+                    if Speeds.shared.last["\(id):\(climb.key)"] == nil, let own = Harmony.split(item)?.progression, !reads(own, MusicKey(rawValue: climb.key)) { unread.append(Harmony.name(item) ?? item) }
+                    while !climb.isOver {
+                        let tempo = climb.tempo, turn: Climb.Turn = if case .free = climb.round { .free } else { Double.random(in: 0..<1) > 0.05 ? .clean : .mistake }
+                        let seconds = 32 * 60 / Double(tempo); clock += seconds; climb.seconds += seconds
+                        _ = climb.count(turn, settings.push, isLate: Speeds.shared.climbs(today: id).filter { $0.key != climb.key }.reduce(climb.seconds) { $0 + $1.seconds } >= 600)
+                        _ = Speeds.shared.keep(climb, of: id, clean: turn == .clean ? tempo : nil)
+                        course.played(harmony: "\(group):\(climb.key)", share: 1, climb: climb)
+                        practice.practise(); look(number + 1)
+                    }
                 }
             }
             day += 1
