@@ -103,6 +103,24 @@ import Testing
         #expect(met.keys.contains { $0.hasPrefix("played ") } && met.keys.contains { $0.hasPrefix("pedal") }, "\(met)")
     }
 
+    /// The same in Improvisation: keys that were all green copied the line perfectly, and where one is yellow, red or missing the page names it.
+    @Test(arguments: ["tones", "scale", "guide", "motif"], [0.0, 0.3, 0.5, -0.5, 0.9])
+    func copiedLine(_ way: String, _ late: Double) throws {
+        let own = SoloExercise(try #require(Progression.named["ii7-V7-Imaj7*2"]), try #require(SoloWay(rawValue: way)), in: MusicKey(rawValue: 7), plan: .init())
+        for chosen in own.line.indices {
+            for isMissing in [false, true] {
+                var hits: [SoloExercise.Hit] = [], marks: [Mark] = []
+                for (index, note) in own.line.enumerated() where !(isMissing && index == chosen) {
+                    let beat = note.on + (index == chosen ? late : 0)
+                    marks.append(own.mark(note.key, at: beat, after: hits)); hits.append(.init(key: note.key, beat: beat))
+                }
+                let result = own.judged(hits), isPerfect = result.line == 1, isNamed = result.text.contains(" · bar ")
+                #expect(isPerfect == (!isMissing && marks.allSatisfy { $0 == .right }), "\(chosen) \(marks) \(result.text)")
+                #expect(isNamed != isPerfect, "\(result.text)")
+            }
+        }
+    }
+
     /// New music comes four times with the beat at most: perfect at any of them, or after the fourth, the next one follows. One that is broken off counts, too.
     @Test(arguments: [([0.91], 1), ([0.5, 1], 2), ([0.5, 0.95, 1], 3), ([0.5, 0.95, 0.999, 1], 4), ([0.5, 0.95, 0.999, 0.8], 4), ([-1, -1, -1, -1], 4), ([-1, 0.95, 1], 3)])
     func fourTries(_ shares: [Double], _ last: Int) {

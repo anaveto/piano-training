@@ -1531,8 +1531,14 @@ final class SightReader {
             repeated!.time += 1
             next = "once more"
         }
-        report = [own.question.says, "\(share.formatted(.percent.precision(.fractionLength(0)))) right", passage.loss, next].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · ")
+        report = [own.question.says, "\(AtSight.percent(share))% right", flawed(passage, parts[number]), next].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · ")
         log.notice("report \(self.report!, privacy: .public)")
+    }
+
+    /// What was not right, for the page: one or two are named, more are summed up.
+    private func flawed(_ passage: Passage, _ part: (item: String?, excerpt: String, name: String, piece: String, first: Int, bars: [Int], isOwn: Bool, pages: [Int])?) -> String? {
+        let flaws = passage.flaws(isPerfect: true) { self.bar(at: $0, of: passage, part) }
+        return 1...2 ~= flaws.count ? flaws.joined(separator: "; ") : passage.loss
     }
 
     /// Counts a round of new music with the beat; what the page says of how it goes on.
@@ -2181,6 +2187,8 @@ final class SightReader {
         statistics.notes.add(NoteLog.Exercise(kind: beat != nil ? "rhythm" : chords != nil ? "progression" : sheet != nil ? "lead" : own != nil ? "technique" : part == nil ? isFree ? "free" : "reading" : part!.item == nil ? "piece" : "passage", exercise: passage.id, key: passage.piece.key.rawValue, tempo: passage.tempo,
                                               beat: Int((1 / passage.pace * 60 / Double(passage.tempo)).rounded()), hand: passage.hand, share: share(score), notes: passage.played,
                                               wrong: passage.extras.map { [Int($0.tick), $0.key, $0.staff] }, uneven: passage.evenly?.problems, even: passage.evenShare, figures: passage.figures(), shade: passage.shade?.id ?? (loud == nil ? nil : "signs"), shaded: loud, automatic: isAutomatic, again: isFirst ? nil : true))
+        // Of an exercise that is worked it stands in what is said of the tempo.
+        let why = stood != nil ? "" : flawed(passage, part).map { " · \($0)" } ?? ""
         if let part {
             let shares = passage.shares(part.bars)
             // In its own key each bar's result is kept with the piece; bars that were not reached say nothing.
@@ -2210,19 +2218,19 @@ final class SightReader {
             return
         }
         if let beat {
-            report = reported(passage, beat.exercise.title, share(score)) + (climbed.map { " · \($0)" } ?? "")
+            report = reported(passage, beat.exercise.title, share(score)) + (climbed.map { " · \($0)" } ?? "") + why
             log.notice("report \(self.report!, privacy: .public)")
             if settings.autoRhythm, stood == nil || !passage.isBrokenOff { course.played(rhythm: beat.exercise.item, beat.variation, share: share(score), staves: staves, alone: passage.hand != nil, climb: stood.map { runs[$0].climb }) }
             return
         }
         if let chords {
-            report = reported(passage, "\(chords.exercise.progression.name ?? chords.exercise.progression.title) in \(chords.exercise.key.name)", share(score)) + (climbed.map { " · \($0)" } ?? "")
+            report = reported(passage, "\(chords.exercise.progression.name ?? chords.exercise.progression.title) in \(chords.exercise.key.name)", share(score)) + (climbed.map { " · \($0)" } ?? "") + why
             log.notice("report \(self.report!, privacy: .public)")
             if settings.autoHarmony, stood == nil || !passage.isBrokenOff { course.played(harmony: chords.item, chords.variation, share: share(score), climb: stood.map { runs[$0].climb }) }
             return
         }
         if let sheet {
-            report = reported(passage, "\(sheet.exercise.tune.title) in \(sheet.exercise.key.name)", share(score)) + (climbed.map { [$0, passage.loss].compactMap { $0 }.map { " · \($0)" }.joined() } ?? "")
+            report = reported(passage, "\(sheet.exercise.tune.title) in \(sheet.exercise.key.name)", share(score)) + (climbed.map { " · \($0)" } ?? "") + why
             log.notice("report \(self.report!, privacy: .public)")
             if settings.autoLeads, isFirst { course.played(harmony: sheet.item, share: share(score)) }
             return
@@ -2234,9 +2242,7 @@ final class SightReader {
             return
         }
         if isFree { return read(freely: passage, share(score)) }
-        // One or two are named, more are summed up.
-        let flaws = passage.flaws(isPerfect: true) { self.bar(at: $0, of: passage, part) }
-        report = ["\(AtSight.percent(share(score)))% right", climbed, 1...2 ~= flaws.count ? flaws.joined(separator: "; ") : passage.loss, expression.text].compactMap { $0 }.joined(separator: " · ")
+        report = ["\(AtSight.percent(share(score)))% right", climbed, flawed(passage, part), expression.text].compactMap { $0 }.joined(separator: " · ")
         log.notice("report \(self.report!, privacy: .public)")
         // What it was at sight counted the first time.
         guard isFirst else { return }

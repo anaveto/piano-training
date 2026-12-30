@@ -148,6 +148,7 @@ The app plays bass and chords.
 
 - First it plays a line over them. Then it counts one bar, without chords, and the player copies that line. Then the player makes up a line over the same chords. How often each of these comes can be set.
 - A line to copy, and the four bars that answer the app's, stay until they are perfect once, for four tries at most, as in Sight reading. In free tempo the app plays its part first, and then the player has all the time.
+- While a line is copied each key has the color of what it counts for: green within a third of a beat, yellow up to two thirds, red for a key that is not in the line. After it the app names the first note that was not right.
 - Ways to play: with two notes only and a rhythm of one's own; with the notes of each chord; with its scale; from third or seventh to third or seventh; in turn with the app every four bars, where the last bar of the app's four counts down to the player's; with a short motif that is carried through; or with altered scales over the chords that lead home.
 - From one chord up to all 81 progressions, in every key.
 - Playing on without a gap counts first. A keyboard on the page shows the notes that fit. The app says how many of the played ones did, and gives no marks for taste.

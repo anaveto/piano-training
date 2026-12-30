@@ -15,7 +15,7 @@ final class Soloist {
     /// The last half beat that began; before 0 it is counted off.
     private(set) var beat = -4.0
     /// The keys that are down, with whether they fit; and those that the app plays.
-    private(set) var pressed: [Int: Bool] = [:]
+    private(set) var pressed: [Int: Mark] = [:]
     private(set) var sounding: Set<Int> = []
     private(set) var report: String?
     private(set) var strays = 0
@@ -128,7 +128,7 @@ final class Soloist {
         guard down else { return pressed[note] = nil }
         if asksDone { return follow(note, at: time, velocity, exercise) }
         let at = place(time)
-        pressed[note] = exercise.isRight(note, at: max(0, at))
+        pressed[note] = exercise.mark(note, at: at, after: hits)
         // Half a beat around the user's part belongs to it.
         if takesTurns, at < -0.55 || !exercise.isUsers(max(0, at - 0.55)) && !exercise.isUsers(max(0, at + 0.55)) { strays += 1 }
         guard at > -0.55 else { return }
@@ -141,12 +141,12 @@ final class Soloist {
         struck.append((time, note, velocity, 0))
         guard follower != nil else {
             let own = exercise.moments.filter { $0.from >= exercise.opens && exercise.isUsers($0.from) }
-            if own.contains(where: { $0.scale.contains(note % 12) }) { pressed[note] = true }
+            if own.contains(where: { $0.scale.contains(note % 12) }) { pressed[note] = .right }
             return
         }
         follower!.hear([note % 12], at: time, velocity: velocity)
         guard follower!.isSure else { return }
-        if follower!.fits { pressed[note] = true }
+        if follower!.fits { pressed[note] = .right }
         beat = exercise.line[min(follower!.next, exercise.line.count - 1)].on
     }
 
