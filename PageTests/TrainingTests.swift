@@ -129,12 +129,12 @@ import Testing
         try await app.tap("E")
         try await app.tap("G")
         #expect(Store.shared.settings.keys == [0, 4, 7])
+        try await app.turn("Play the answer")
         try await app.step("1, Notes in a row", up: true, 2)
         try await app.wait(20, "no row of three") { app.one("Line 1, ", begins: true) != nil && app.says("3 notes") }
-        try await app.turn("Play the answer")
         let kept = Settings.load()
         #expect(kept.changes(since: Store.shared.settings).isEmpty)
-        #expect(!kept.repeatCorrect && kept.count == 3 && !kept.autoNotes, "\(kept.repeatCorrect) \(kept.count) \(kept.autoNotes)")
+        #expect(!kept.repeatCorrect && kept.count == 3 && !kept.autoNotes, "\(kept.changes(since: Settings()))")
         try await app.close()
     }
 

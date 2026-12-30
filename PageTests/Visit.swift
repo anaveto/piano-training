@@ -121,6 +121,16 @@ import Testing
         try await drawn.settle()
     }
 
+    /// Takes something out of the menu of a row; its button is only a part of the row.
+    func choose(_ name: String, from row: String, _ place: SourceLocation = #_sourceLocation) async throws {
+        try await scroll(to: row, .button, begins: true, place)
+        guard let it = one(row, .button, begins: true) else { return }
+        let own = drawn.views(UIButton.self).map { $0.convert($0.bounds, to: drawn.window) }.first { it.frame.contains(CGPoint(x: $0.midX, y: $0.midY)) }
+        guard let own else { return _ = Issue.record("\(row) has no menu; \(it.frame)", sourceLocation: place) }
+        try await hand.fingerTap(at: CGPoint(x: own.midX, y: own.midY))
+        try await tap(name, .button, place)
+    }
+
     /// Draws the finger from one point of the page to another in so many seconds; before that it rests, as on a handle.
     func drag(_ from: CGPoint, _ to: CGPoint, _ seconds: Double, after rest: Double = 0) async throws {
         try await hand.fingerDown(at: from)

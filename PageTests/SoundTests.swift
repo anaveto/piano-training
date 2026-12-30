@@ -16,6 +16,7 @@ import Testing
     private func page(type: DynamicTypeSize = .large) async throws -> Visit {
         let app = try await Visit(type: type)
         try await app.tap("Settings")
+        try await app.scroll(to: "Sound and keyboard", .button)
         try await app.tap("Sound and keyboard")
         return app
     }
@@ -55,8 +56,7 @@ import Testing
             func shown() -> String { app.all.filter { $0.label!.hasPrefix(row) }.map { "\($0.label!) \($0.value ?? "")" }.joined(separator: " ") }
             try await app.scroll(to: row, .button, begins: true)
             #expect(shown().contains(first), "\(shown())")
-            try await app.tap(row, begins: true)
-            try await app.tap(name)
+            try await app.choose(name, from: row)
             try await app.wait(5, "\(name) is not shown") { shown().contains(name) }
         }
         #expect((player.keyboardBeatSound.name, player.keyboardSubdivisionSound.name, player.ipadBeatSound.name, player.ipadSubdivisionSound.name, player.listenMetre.name) == ("Slap", "Sticks", "Piano Marvel", "Beep", "3/4"))
@@ -74,6 +74,7 @@ import Testing
         try await app.wait(5, "the piano gets no click") { Visit.clicks.contains { $0.drum == 77 } && Visit.clicks.contains { $0.drum == 76 } }
         #expect(try #require(Visit.clicks.last { $0.drum == 76 }).force < #require(Visit.clicks.last { $0.drum == 77 }).force)
         for (arrow, name, drum) in [("Next keyboard beat sound", "Mute Cuica", 78), ("Next keyboard beat sound", "Open Cuica", 79), ("Previous keyboard beat sound", "Mute Cuica", 78), ("Next keyboard subdivision sound", "Low Wood Block", 77)] {
+            try await app.scroll(to: arrow)
             let before = Visit.clicks.count
             try await app.tap(arrow)
             #expect((arrow.contains("subdivision") ? player.keyboardSubdivisionSound : player.keyboardBeatSound).name == name && player.isListening)
