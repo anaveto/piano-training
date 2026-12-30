@@ -32,6 +32,12 @@ import Testing
         return flat(hand.elementSnapshot()).filter { $0.isVisible && $0.label?.isEmpty == false }
     }
 
+    /// Those with this identifier, whether they tell a name or not.
+    func all(identifier: String) -> [ElementSnapshot] {
+        func flat(_ one: ElementSnapshot) -> [ElementSnapshot] { [one] + one.children.flatMap(flat) }
+        return flat(hand.elementSnapshot()).filter { $0.isVisible && $0.identifier == identifier }
+    }
+
     /// The first with this name, or whose name begins so.
     func one(_ name: String, _ traits: UIAccessibilityTraits = [], begins: Bool = false) -> ElementSnapshot? {
         let all = all.filter { (begins ? $0.label!.hasPrefix(name) : $0.label == name) && $0.traits.contains(traits) }
