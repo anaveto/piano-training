@@ -64,6 +64,11 @@ struct Report {
     var found: [String: (strength: Double, isAtWork: Bool)] = [:]
 }
 
+/// 32 bars with a C in each: without a note there is nothing to train.
+let notes = { var own = Sheet(), bar = Sheet.Bar(); bar.voices[0].events[0].pitches = [Sheet.Pitch(step: 35, alter: 0)]; own.bars = Array(repeating: bar, count: 32); return own }()
+/// The date of a made-up day: what is added on it waits from then on.
+func date(_ day: Int) -> Date { Calendar.current.date(byAdding: .day, value: day, to: Calendar.current.date(from: DateComponents(year: 2026, month: 1, day: 1, hour: 12))!)! }
+
 /// What a round of the ladder comes to: in free tempo it was played to its end.
 func round(of climb: Climb, _ isClean: Bool) -> Climb.Turn { if case .free = climb.round { .free } else { isClean ? .clean : .mistake } }
 
@@ -84,11 +89,10 @@ func round(of climb: Climb, _ isClean: Bool) -> Climb.Turn { if case .free = cli
     (Speeds.shared, Shades.shared) = (Speeds(isKept: false), Shades(isKept: false))
     Speeds.shared.today = { day }; Shades.shared.today = { day }
     // Two passages of four bars in the middle of a piece.
-    var piece = Work(id: "piece", sheet: Sheet(), source: .hand)
-    piece.sheet.bars = (0..<32).map { _ in Sheet.Bar() }
+    var piece = Work(id: "piece", sheet: notes, source: .hand, added: date(day))
     piece.excerpts = (0..<2).map { Excerpt(id: "piece/\($0 + 1)", bars: 8 * $0..<8 * $0 + 4) }
     // And one that the app made of bars that went wrong.
-    let made = Work(id: "0a1b2c3d", sheet: piece.sheet, source: .own, excerpts: [Excerpt(id: "0a1b2c3d/1", bars: 20..<22)])
+    let made = Work(id: "0a1b2c3d", sheet: notes, source: .own, added: date(day), excerpts: [Excerpt(id: "0a1b2c3d/1", bars: 20..<22)])
     Pieces.shared = Pieces(root.appending(path: "pieces")); if environment["FROM"] == nil { Pieces.shared.save(piece); Pieces.shared.save(made) }
     var plays: [String: Double] = [:], courses: [Subject: Course] = [:]
     for subject in Subject.allCases { courses[subject] = Course(subject, settings, root.appending(path: "course")); courses[subject]!.today = { day } }
@@ -158,6 +162,8 @@ func round(of climb: Climb, _ isClean: Bool) -> Climb.Turn { if case .free = cli
                 }
                 before = block.subject
                 clock += 4; practice.begin(); statistics.begin(block.subject, now: clock); practice.practise(); course.begin()
+                // Where next to nothing is left to learn, nearly all is right.
+                let isLearned = course.strength > 0.9
                 var previous: [Int] = [], rounds = 0
                 func note(_ seconds: Double) {
                     report.time[block.subject, default: 0] += seconds
@@ -310,9 +316,10 @@ func round(of climb: Climb, _ isClean: Bool) -> Climb.Turn { if case .free = cli
                         }
                         plays[item] = 1.03 * able; new = true
                     case .harmony:
-                        // Each progression gets easier with every time and in every key, up to twice the tempo that it begins at; a key not met yet takes a tenth.
+                        // Each progression gets easier with every time and in every key, up to somewhat more than what is wanted.
                         let item = course.begun ?? course.next(), group = Harmony.group(item)
-                        let skill = min(2, (plays[group] ?? player.speed / 250 * worse("\(block.subject.rawValue).\(course.part(of: item))")) * 1.02); plays[group] = skill
+                        let most = 1.3 * Double(course.goal(harmony: group)) / 60 / Harmony.pace(group)
+                        let skill = min(most, (plays[group] ?? player.speed / 250 * worse("\(block.subject.rawValue).\(course.part(of: item))")) * 1.02); plays[group] = skill
                         if course.isPlacing {
                             clock += 40; result = attempt(course.tempo(harmony: group), 54 * Harmony.pace(group) * skill)
                             course.played(harmony: item, share: result)
@@ -343,7 +350,7 @@ func round(of climb: Climb, _ isClean: Bool) -> Climb.Turn { if case .free = cli
                         course.played(harmony: item, share: result)
                     }
                     practice.practise()
-                    if new { continue }
+                    if new || isLearned { continue }
                     // The notes that are right, in what is played; the right answers in what is asked.
                     report.clean[block.subject] = ((report.clean[block.subject]?.0 ?? 0) + result, (report.clean[block.subject]?.1 ?? 0) + 1)
                 }
@@ -366,16 +373,14 @@ func round(of climb: Climb, _ isClean: Bool) -> Climb.Turn { if case .free = cli
     let settings = Settings(), root = URL(fileURLWithPath: "/dev/null/none"), statistics = Statistics(root)
     statistics.idle = 300
     var day = 200, clock = Calendar.current.date(from: DateComponents(year: 2027, month: 1, day: 4, hour: 18))!, courses: [Subject: Course] = [:]
-    // A C in each bar: without a note there is nothing to train.
-    let sheet = { var own = Sheet(), bar = Sheet.Bar(); bar.voices[0].events[0].pitches = [Sheet.Pitch(step: 35, alter: 0)]; own.bars = Array(repeating: bar, count: 32); return own }()
     func begin(own count: Int = 3) {
         (Speeds.shared, Shades.shared) = (Speeds(isKept: false), Shades(isKept: false))
         Speeds.shared.today = { day }; Shades.shared.today = { day }
         Pieces.shared = Pieces(root.appending(path: "pieces"))
         // One by hand, one of a photo, and a passage that was marked in a piece of the app's shelves; then one that the app made.
-        let all = [Work(id: "11111111", sheet: sheet, source: .hand, excerpts: [Excerpt(id: "11111111/1", bars: 0..<4)], isExercise: true), Work(id: "22222222", sheet: sheet, source: .picture, excerpts: [Excerpt(id: "22222222/1", bars: 4..<8)], isExercise: true),
-                   Work(id: "studies-x", sheet: sheet, source: .own, excerpts: [Excerpt(id: "studies-x/1", bars: 8..<12)])]
-        for own in all.prefix(count) + [Work(id: "0a1b2c3d", sheet: sheet, source: .own, excerpts: [Excerpt(id: "0a1b2c3d/1", bars: 20..<22)])] { Pieces.shared.save(own) }
+        let all = [Work(id: "11111111", sheet: notes, source: .hand, added: date(day), excerpts: [Excerpt(id: "11111111/1", bars: 0..<4)], isExercise: true), Work(id: "22222222", sheet: notes, source: .picture, added: date(day), excerpts: [Excerpt(id: "22222222/1", bars: 4..<8)], isExercise: true),
+                   Work(id: "studies-x", sheet: notes, source: .own, added: date(day), excerpts: [Excerpt(id: "studies-x/1", bars: 8..<12)])]
+        for own in all.prefix(count) + [Work(id: "0a1b2c3d", sheet: notes, source: .own, added: date(day), excerpts: [Excerpt(id: "0a1b2c3d/1", bars: 20..<22)])] { Pieces.shared.save(own) }
         for subject in Subject.allCases { courses[subject] = Course(subject, settings, root); courses[subject]!.today = { day } }
     }
     func isOwn(_ block: Practice.Block) -> Bool { Area(subject: block.subject, part: block.part ?? "").isOwn }
@@ -560,7 +565,7 @@ func round(of climb: Climb, _ isClean: Bool) -> Climb.Turn { if case .free = cli
         if it.endless.count > 8 { expect("the time without end has improvisation and melodies by ear, too", ["solo.", "byEar."].allSatisfy { own in it.endless.prefix(8).contains { $0.id.hasPrefix(own) } }) }
         expect("the weakest and what waited longest first, what never ends only when all had their turn \(it.unordered.prefix(3))", it.unordered.isEmpty)
         expect("nothing is played more often on a day than it should \(it.often.count) \(it.often.prefix(3))", it.often.isEmpty)
-        expect("right between 72 and 95 % in each", it.clean.filter { ![.technique, .passages, .rhythm].contains($0.key) && $0.value.1 > 100 }.allSatisfy { (0.72...0.95).contains($0.value.0 / Double($0.value.1)) })
+        expect("right between 72 and 95 % in each, while there is something to learn", it.clean.filter { ![.technique, .passages, .rhythm].contains($0.key) && $0.value.1 > 100 }.allSatisfy { (0.72...0.95).contains($0.value.0 / Double($0.value.1)) })
         // Weak ones catch up: at the end the trainings lie nearer to each other than what they gained.
         let end = it.stages.last!.strengths, start = it.stages.first!.strengths
         expect("the weakest training gained \(per(end.values.min()! - start.values.min()!))", end.values.min()! > start.values.min()! + 0.01)
