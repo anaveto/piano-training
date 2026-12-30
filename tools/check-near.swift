@@ -11,6 +11,8 @@ func expect(_ name: String, _ ok: Bool) { if !ok { failed += 1 }; print(ok ? "ok
 /// The hands in which a way of playing moves as little as it can.
 let near: [Voicing: Set<Int>] = [.close: [0], .guide: [0], .left: [1], .shell: [1], .rootless: [1], .fourths: [1], .open: [0, 1], .spread: [0, 1], .drop2: [0, 1], .upper: [0, 1]]
 func moved(_ a: [Int], _ b: [Int]) -> Int { zip(a, b).map { abs($0 - $1) }.reduce(0, +) }
+/// The same where one chord has more notes than the other.
+func way(_ a: [Int], _ b: [Int]) -> Int { a.count == b.count ? moved(a, b) : Passage.movement(a, b) }
 /// A close chord from each of its notes up, in every octave.
 func turned(_ keys: [Int]) -> [[Int]] {
     var out: [[Int]] = [], own = keys.map { $0 - 36 }
@@ -92,9 +94,9 @@ let part = CommandLine.arguments.dropFirst().first ?? ""
             return []
         } }.sorted() }
         for index in page.indices.dropFirst() where own.positions[index].forms != own.positions[index - 1].forms && !page[index].isEmpty && !page[index - 1].isEmpty {
-            let least = own.positions[index].forms.flatMap { form in (-5...5).map { octave in form.map { $0 + 12 * octave } } }.map { moved(page[index - 1], $0) }.min()!, isFar = moved(page[index - 1], page[index]) > least
+            let least = own.positions[index].forms.flatMap { form in (-5...5).map { octave in form.map { $0 + 12 * octave } } }.filter { $0[0] >= 21 }.map { way(page[index - 1], $0) }.min()!, isFar = way(page[index - 1], page[index]) > least
             all[voicing, default: (0, 0)].count += 1; all[voicing]!.far += isFar ? 1 : 0
-            if isFar { some[voicing] = "\(progression.id) in \(key.name), chord \(index + 1): \(names(page[index - 1])), then \(names(page[index])), \(moved(page[index - 1], page[index])) half steps, \(least) is the least" }
+            if isFar { some[voicing] = "\(progression.id) in \(key.name), chord \(index + 1): \(names(page[index - 1])), then \(names(page[index])), \(way(page[index - 1], page[index])) half steps, \(least) is the least" }
         }
     } } }
     for (voicing, own) in all.sorted(by: { $0.key.rawValue < $1.key.rawValue }) {
