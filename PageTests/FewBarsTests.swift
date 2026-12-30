@@ -42,6 +42,13 @@ import Testing
         try await app.draw([CGPoint(x: first.minX, y: first.minY - 7), middle(1)])
         try await app.see("Read 4 bars")
         #expect(chosen() == [1, 2, 3, 4])
+        // One bar alone is read and kept: an exercise, and no piece.
+        try await app.touch(middle(6))
+        try await app.tap("Read 1 bar")
+        try await app.see("Done", within: 90)
+        try await app.tap("Done")
+        try await app.wait(10, "where it is") { app.all.contains { $0.label!.contains("is kept in Scales and exercises") } }
+        #expect(Pieces.shared.exercises.map(\.sheet.bars.count) == [1] && Pieces.shared.listed.isEmpty)
         try await app.close()
     }
 
