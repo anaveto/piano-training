@@ -239,7 +239,7 @@ import Testing
         try await app.close()
     }
 
-    /// The staff of a question at half its size, and ten rows of errors in place of five.
+    /// The staff of a question at half its size, and ten rows of errors in place of five: as many come as leave the staff its room.
     @Test func staffAndRowsOfErrors() async throws {
         let folder = URL.temporaryDirectory.appending(path: UUID().uuidString)
         try FileManager.default.createDirectory(at: folder.appending(path: "statistics"), withIntermediateDirectories: true)
@@ -264,7 +264,9 @@ import Testing
         try await app.tap("Settings")
         try await app.step("5, Rows under “Most errors”", up: true, 5)
         try await app.tap("Done")
-        try await app.wait(5, "not ten rows") { rows() == 10 }
+        try await app.wait(5, "no more rows") { rows() > 5 }
+        let left = try #require(app.one("Empty staff")).frame
+        #expect(left.height > 80 && app.drawn.window.bounds.contains(left), "\(left), \(rows()) rows")
         try await app.close()
     }
 

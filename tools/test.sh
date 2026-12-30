@@ -90,7 +90,7 @@ run() {
   exec 3> "$fifo"
   command xcrun simctl spawn "$sim" log stream --level debug --style compact --predicate 'subsystem == "PianoTraining"' >&3 2>/dev/null &
   local stream=$!
-  TEST_RUNNER_STEPS="$out/$test.steps" xcodebuild $common $version -destination "platform=iOS Simulator,id=$sim" -only-testing:"$own" \
+  TEST_RUNNER_STEPS="$out/$test.steps" xcodebuild $common $version -collect-test-diagnostics never -destination "platform=iOS Simulator,id=$sim" -only-testing:"$own" \
     -resultBundlePath "$out/$test.xcresult" test-without-building 2>&1 | while IFS= read -r line; do
     print -r -- "$line" >> "$out/$test.log"
     case "$line" in
