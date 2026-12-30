@@ -132,7 +132,7 @@ import Testing
 
     @Test func extractsOfOneStyleInTwoKeys() throws {
         var settings = Settings()
-        settings.autoKeys = false
+        (settings.autoKeys, settings.once) = (false, true)
         let works = Library.shared.works.filter { $0.style == "Ragtime" }, keys: Set = ["E♭", "F♯m"]
         try #require(!works.isEmpty)
         settings.reading.chosen = Set(works.map(\.place))
@@ -466,12 +466,16 @@ import Testing
 // MARK: What the tests share
 
 /// As the page tests give them to the app.
-private func own(_ json: String) throws -> Settings { try Settings(saved: Data(json.utf8)) }
+/// Each passage comes once: new music else stays until it is perfect once.
+private func own(_ json: String) throws -> Settings {
+    var settings = try Settings(saved: Data(json.utf8)); settings.once = true
+    return settings
+}
 
 /// Only the exercises of the book, in chosen keys.
 @MainActor private func book() -> Settings {
     var settings = Settings()
-    (settings.autoKeys, settings.reading.chosen) = (false, [Reading.book])
+    (settings.autoKeys, settings.reading.chosen, settings.once) = (false, [Reading.book], true)
     return settings
 }
 

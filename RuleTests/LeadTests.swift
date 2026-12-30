@@ -8,7 +8,8 @@ import Testing
     /// The next line comes to the top of the page as the one before is over, nearly two minutes long.
     @Test func eachLineGoesAsItIsOver() throws {
         (Hand.turns, Hand.odd) = ([:], [])
-        let settings = Settings(), (reader, _, _, hand) = session(.leads, settings)
+        var settings = Settings(); settings.once = true
+        let (reader, _, _, hand) = session(.leads, settings)
         reader.start(settings, waiting: false)
         #expect(reader.passages.count > 1 && reader.passages[0].symbols.contains { !$0.name.isEmpty })
         hand.go(Clock.now + 110)
@@ -70,7 +71,7 @@ import Testing
 
     // MARK: The same of other trainings
 
-    private static let common = #""push":{"firstTempo":140},"gap":2,"gapSame":2,"waitForPedal":true"#
+    private static let common = #""once":true,"push":{"firstTempo":140},"gap":2,"gapSame":2,"waitForPedal":true"#
     private static let ends: [(Subject, String, String)] = [
         (.keys, #""autoKeys":false,"levelLow":0,"levelHigh":5,"tempo":90,"sightKeys":[7]"#, "First steps: .*"),
         (.technique, #""autoTechnique":false,"technique":{"materials":["major"],"forms":["Five fingers in one place"],"tempo":100,"drill":{"figure":2}}"#, "C major.*five fingers in one place.*"),
