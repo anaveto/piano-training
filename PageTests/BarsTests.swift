@@ -70,8 +70,10 @@ import Testing
     /// At the lower edge the page goes on under the finger, and the choice with it.
     @Test func overTheEdge() async throws {
         let page = try await open(), app = page.app, seen = try #require(page.bars.last?.number)
+        // The page is longer with several bars chosen than with one: its edge is taken before.
+        let edge = CGPoint(x: page.frame.midX, y: page.frame.maxY - 25)
         try await app.touch(page.middle(5))
-        try await app.draw([page.middle(5), CGPoint(x: page.frame.midX, y: page.frame.maxY - 25)], rests: 0.6, stays: 3)
+        try await app.draw([page.middle(5), edge], rests: 0.6, stays: 3)
         let state = try #require(app.one("Bars 5 to ", begins: true)?.label, "from bar 5"), last = Int(state.split(separator: " ").last!)!
         #expect(last > seen + 4, "\(state), \(seen) bars were seen before")
         try await app.close()
@@ -84,6 +86,8 @@ import Testing
         try await app.draw([page.middle(first.number), page.middle(last.number)], rests: 0.6); page.expect("along a line", first.number...last.number)
         let end = try page.bar(last.number)
         try await app.draw([CGPoint(x: end.maxX, y: end.maxY + 7), page.middle(last.number - 1)]); page.expect("the handle back", first.number...last.number - 1)
+        // As long as with several bars chosen.
+        let edge = CGPoint(x: page.frame.midX, y: page.frame.maxY - 20)
         // The line stands with its middle within the upper edge.
         page.list.contentOffset.y += first.frame.midY - page.frame.minY - page.list.adjustedContentInset.top - 40
         try await app.drawn.settle()
@@ -93,7 +97,7 @@ import Testing
         #expect(page.list.contentOffset.y == before, "nothing scrolls")
         let lower = try #require(page.bars.last { $0.frame.maxY < page.frame.maxY - 90 }), seen = try #require(page.bars.last?.number)
         try await app.touch(CGPoint(x: lower.frame.midX, y: lower.frame.maxY - 6)); page.expect("the left hand of a line", lower.number...lower.number)
-        try await app.draw([page.middle(lower.number), CGPoint(x: page.frame.midX, y: page.frame.maxY - 20)], rests: 0.6, stays: 3)
+        try await app.draw([page.middle(lower.number), edge], rests: 0.6, stays: 3)
         #expect(page.list.contentOffset.y > before + 60 && page.chosen.first == lower.number && page.bars.contains { $0.number > seen }, "the lower edge")
         try await app.close()
     }

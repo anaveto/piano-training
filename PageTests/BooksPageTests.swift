@@ -4,9 +4,9 @@ import Testing
 
 /// The page of the user's books, and the page of a book: printed ones from a table made here, and one that is a file.
 @MainActor @Suite(.serialized, .enabled(if: PieceList.isThere)) struct BooksPageTests {
-    private let list = PieceList(Made.packed(["composers": [["name": "Chopin", "given": "Frédéric"], ["name": "Beethoven", "given": "Ludwig van"]], "works": [
+    private let list = PieceList(Made.packed(["composers": [["name": "Chopin", "given": "Frédéric"], ["name": "Beethoven", "given": "Ludwig van"], ["name": "Field", "given": "John"]], "works": [
         ["id": "chopin-op9-1", "c": 0, "t": "Nocturne in B-flat minor", "n": "Op. 9 No. 1", "of": "Nocturnes", "play": 4, "read": 4, "era": 2, "bars": 24, "trains": ["dynamics": 90, "chords": 80]], ["id": "chopin-op9-2", "c": 0, "t": "Nocturne in E-flat major", "n": "Op. 9 No. 2", "of": "Nocturnes", "play": 4, "read": 4, "era": 2, "bars": 24, "trains": ["dynamics": 90, "chords": 80]],
-        ["id": "beethoven-woo59", "c": 1, "t": "Für Elise", "n": "WoO 59", "play": 4, "read": 4, "era": 1, "bars": 24, "trains": ["leaps": 90, "octaves": 80]], ["id": "beethoven-op33-1", "c": 1, "t": "Bagatelle in E-flat major", "n": "Op. 33 No. 1", "play": 4, "read": 4, "era": 1, "bars": 24, "trains": ["runs": 90]]
+        ["id": "beethoven-woo59", "c": 1, "t": "Für Elise", "n": "WoO 59", "play": 4, "read": 4, "era": 1, "bars": 24, "trains": ["leaps": 90, "octaves": 80]], ["id": "field-h24", "c": 2, "t": "Rondo in E-flat major", "n": "H 24", "play": 4, "read": 4, "era": 1, "bars": 24, "trains": ["runs": 90]]
     ], "titles": []]))
     private func table(_ books: [[String: Any]], given: [String] = []) -> BookTable { BookTable(Made.packed(["publishers": ["Henle", "Kawai"], "books": books, "given": given])) }
     private let nocturnes: [String: Any] = ["n": ["9790201801858"], "p": 0, "e": "HN 185", "c": "Frédéric Chopin", "t": "Nocturnes", "l": ["Nocturne op. 9 no. 1", "Nocturne op. 9 no. 2", "A tune that no list has"]]
@@ -60,10 +60,10 @@ import Testing
         Books.shared.change(try #require(Books.shared.add(number: "9790201801858")).id, try #require(list["beethoven-woo59"]))
         let app = try await Visit()
         try await app.tap("Repertoire")
-        try await app.wait(10, "what comes next") { has(app, "Bagatelle in E-flat major") }
+        try await app.wait(10, "what comes next") { has(app, "Rondo in E-flat major") }
         try await app.turn("Only from my books")
         app.drawn.views(UIScrollView.self).first?.setContentOffset(.zero, animated: false)
-        try await app.wait(5, "only from the books") { !has(app, "Bagatelle in E-flat major") && app.all.contains { $0.label!.contains("Für Elise") && $0.label!.contains("Nocturnes") } }
+        try await app.wait(5, "only from the books") { !has(app, "Rondo in E-flat major") && app.all.contains { $0.label!.contains("Für Elise") && $0.label!.contains("Nocturnes") } }
         try await app.close()
     }
 
