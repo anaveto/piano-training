@@ -9,8 +9,8 @@ import WebKit
     private let piece = ScorePiece(id: "scan", title: "Rondo in C major", composer: "Beethoven, Ludwig van")
     private let list = PieceList(Made.packed(["composers": [["name": "Beethoven", "given": "Ludwig van"]], "works": [["id": "scan", "c": 0, "t": "Rondo in C major", "n": "Op. 51 No. 1", "play": 6]], "titles": []]))
 
-    /// Pages with lines and a number on each; `old`: yellow paper and a dark edge.
-    static func pages(_ count: Int, old: Bool = false) -> Data {
+    /// Pages with lines and a number on each; `old`: yellow paper and a dark edge; `marks`: what the file says is in it.
+    static func pages(_ count: Int, old: Bool = false, marks: [(name: String, page: Int)] = []) -> Data {
         let page = CGRect(x: 0, y: 0, width: 595, height: 842)
         return UIGraphicsPDFRenderer(bounds: page).pdfData { context in
             for number in 1...count {
@@ -21,6 +21,8 @@ import WebKit
                 for system in 0..<8 { for line in 0..<5 { context.fill(CGRect(x: 70, y: 110 + 80 * system + 6 * line, width: 455, height: 1)) } }
                 "\(number)".draw(at: CGPoint(x: 290, y: 60), withAttributes: [.font: UIFont.systemFont(ofSize: 20)])
             }
+            // An outline that PDFKit sets is not written.
+            if !marks.isEmpty { CGPDFContextSetOutline(context.cgContext, [kCGPDFOutlineChildren as String: marks.map { [kCGPDFOutlineTitle as String: $0.name, kCGPDFOutlineDestination as String: $0.page] as [String: Any] }] as CFDictionary) }
         }
     }
     static let notes = Data("""
@@ -33,7 +35,7 @@ import WebKit
         let app = try await Visit()
         try await app.tap("Repertoire", .button, place)
         try await app.search("rondo in c", place)
-        try await app.tap("Rondo in C major, Op. 51 No. 1", [], place)
+        try await app.tap("Rondo in C major, Op. 51 No. 1", [], begins: true, place)
         try await app.see("Not on your list", place)
         return app
     }
@@ -56,8 +58,8 @@ import WebKit
         Repertoire.shared.add(work)
         let app = try await Visit()
         try await app.tap("Repertoire")
-        try await app.scroll(to: "Rondo in C major, Op. 51 No. 1")
-        try await app.tap("Rondo in C major, Op. 51 No. 1", [])
+        try await app.scroll(to: "Rondo in C major, Op. 51 No. 1", begins: true)
+        try await app.tap("Rondo in C major, Op. 51 No. 1", [], begins: true)
         try await app.scroll(to: "Work on it")
         #expect(Repertoire.shared["scan"]?.work == notes.id)
         for name in ["Print the app's version", "Print the original pages"] { #expect(app.one(name) != nil, "\(name)") }

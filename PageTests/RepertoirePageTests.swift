@@ -23,6 +23,11 @@ import Testing
         return app
     }
     private func has(_ app: Visit, _ part: String) -> Bool { app.all.contains { $0.label!.contains(part) } }
+    /// The plus at the end of a row that is found.
+    private func add(_ app: Visit, _ title: String, _ place: SourceLocation = #_sourceLocation) async throws {
+        try await app.tap(title, [], at: 0.96, begins: true, place)
+        try await app.wait(5, "\(title) is on the list", place) { app.all.contains { $0.label!.hasPrefix(title) && $0.label!.contains("Want to play") } }
+    }
     /// Out of a menu that stays open.
     private func leaveMenu(_ app: Visit) async throws { try await app.touch(CGPoint(x: 20, y: 1150)) }
 
@@ -30,10 +35,8 @@ import Testing
     @Test func addedAndKeptReady() async throws {
         let app = try await open(list())
         try await app.search("moonlihgt")
-        try await app.see("Moonlight Sonata, Op. 27 No. 2")
-        try await app.tap("Add")
-        try await app.see("Want to play")
-        try await app.tap("Moonlight Sonata, Op. 27 No. 2", [])
+        try await add(app, "Moonlight Sonata, Op. 27 No. 2")
+        try await app.tap("Moonlight Sonata, Op. 27 No. 2", [], begins: true)
         try await app.see("Level to play", begins: true)
         #expect(has(app, "Adagio sostenuto") && has(app, "score in the app"), "its movements")
         try await app.tap("Status", begins: true)
@@ -48,8 +51,8 @@ import Testing
         let again = try await Visit()
         try await again.tap("Repertoire")
         try await again.see("Next pieces", within: 10)
-        try await again.scroll(to: "Moonlight Sonata, Op. 27 No. 2")
-        #expect(again.one("Can play") != nil)
+        try await again.scroll(to: "Moonlight Sonata, Op. 27 No. 2", begins: true)
+        #expect(has(again, "Can play") && has(again, "played "))
         try await again.close()
     }
 
@@ -82,13 +85,10 @@ import Testing
         try await app.wait(5, "what the tap did") { has(app, "is in your repertoire: Want to play") }
         try await app.tap("Open")
         try await app.see("Status", begins: true)
-        try await app.scroll(to: "Remarks", begins: true)
-        let field = try #require(app.one("Remarks")?.frame)
         var keyboard = CGRect.null
         let watch = NotificationCenter.default.addObserver(forName: UIResponder.keyboardWillShowNotification, object: nil, queue: .main) { keyboard = $0.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? CGRect ?? .null }
         defer { NotificationCenter.default.removeObserver(watch) }
-        try await app.touch(CGPoint(x: field.midX, y: field.midY))
-        try await app.type("slow")
+        try await app.write("slow", in: "Remarks")
         try await app.wait(5, "it is kept") { Repertoire.shared.all.first?.note == "slow" }
         if !keyboard.isNull { #expect(try #require(app.all.first { $0.value == "slow" }).frame.maxY <= keyboard.minY, "\(keyboard)") }
         for name in ["IMSLP", "MuseScore", "Internet Archive", "Other places", "Open a file", "Choose pictures of the pages"] { try await app.scroll(to: name, begins: true) }
@@ -99,17 +99,17 @@ import Testing
     @Test func itsPageAtIMSLP() async throws {
         let app = try await open(list())
         try await app.search("beethoven op 51")
-        try await app.tap("Rondo in C major, Op. 51 No. 1", [])
+        try await app.tap("Rondo in C major, Op. 51 No. 1", [], begins: true)
         try await app.wait(5, "the app's pick") { has(app, "The app's pick is IMSLP") || app.drawn.goOn() && has(app, "The app's pick is IMSLP") }
         #expect(app.one("Work on it") == nil)
         try await app.back()
         try await app.search("hahn reverie pour piano")
-        try await app.tap("Add")
+        try await add(app, "Rêverie pour piano")
         try await app.close()
         let again = try await Visit()
         try await again.tap("Repertoire")
-        try await again.scroll(to: "Rêverie pour piano")
-        try await again.tap("Rêverie pour piano", [])
+        try await again.scroll(to: "Rêverie pour piano", begins: true)
+        try await again.tap("Rêverie pour piano", [], begins: true)
         try await again.scroll(to: "IMSLP", begins: true)
         #expect(has(again, "Its page there"))
         try await again.tap("IMSLP", begins: true)
@@ -123,7 +123,7 @@ import Testing
         let entry = try #require(Pieces.shared.scores?.entries.first)
         let app = try await open(list(typed: entry.id))
         try await app.search("beethoven bagatelle")
-        try await app.tap("Bagatelle", [])
+        try await app.tap("Bagatelle", [], begins: true)
         try await app.scroll(to: "Work on it")
         #expect(has(app, entry.source ?? "a free file"), "where it is from")
         try await app.tap("Print the app's version")
@@ -144,7 +144,7 @@ import Testing
     private func away(_ app: Visit, _ button: String, _ rows: () -> [ElementSnapshot], _ times: Int, _ place: SourceLocation = #_sourceLocation) async throws {
         UIView.setAnimationsEnabled(true); defer { UIView.setAnimationsEnabled(false) }
         for _ in 0..<times {
-            let row = try #require(rows().first, sourceLocation: place), name = row.label
+            let row = try #require(rows().filter { $0.frame.minY > 130 && $0.frame.maxY < 1140 }.min { $0.frame.minY < $1.frame.minY }, sourceLocation: place), name = row.label
             try await app.draw([CGPoint(x: 640, y: row.frame.midY), CGPoint(x: 460, y: row.frame.midY)])
             try await app.tap(button, .button, place)
             try await app.wait(5, "\(name!) goes", place) { !rows().contains { $0.label == name } }
@@ -172,6 +172,7 @@ import Testing
         let app = try await Visit()
         try await app.tap("Repertoire")
         try await app.wait(10, "what comes next") { has(app, "hardly practised yet") }
+        try await app.scroll(to: "Piece ", begins: true)
         try await away(app, "Not this one", { app.all.filter { $0.label!.hasPrefix("Piece ") && $0.label!.contains("hardly practised yet") } }, 3)
         #expect(Repertoire.shared.unwanted.count == 3)
         try await app.scroll(to: "Want to play")
