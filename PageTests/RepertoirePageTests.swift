@@ -143,8 +143,9 @@ import Testing
         try await app.back()
         try await app.see("Step by step")
         try await app.back()
-        app.drawn.views(UIScrollView.self).first?.setContentOffset(.zero, animated: false)
+        if let list = app.drawn.views(UIScrollView.self).first { list.setContentOffset(CGPoint(x: 0, y: -list.adjustedContentInset.top), animated: false) }
         try await app.see("Level to play", begins: true)
+        try await app.drawn.settle()
         keep(app, "learning")
         try await app.close()
     }
