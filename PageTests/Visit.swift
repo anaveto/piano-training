@@ -12,7 +12,9 @@ import Testing
     init(_ settings: String = "{}", _ size: CGSize = Drawn.upright, kept: Bool = false, type: DynamicTypeSize = .large, statistics: Statistics? = nil) async throws {
         UserDefaults.standard.register(defaults: ["checkUp": false])
         if !kept { Store.shared.settings = try Settings(saved: Data(settings.utf8)) }
-        drawn = Drawn(HomeView(courses: .shared).environment(statistics ?? Drawn.statistics).dynamicTypeSize(type).environment(\.scenePhase, .active), size)
+        drawn = Drawn(HomeView(courses: .shared).environment(statistics ?? Drawn.statistics).environment(\.scenePhase, .active), size)
+        // Of the window, so that the sheets have it, too.
+        drawn.window.traitOverrides.preferredContentSizeCategory = UIContentSizeCategory(type)
         // As iPadOS does with a window beside another app.
         if size.width < 600 { drawn.window.traitOverrides.horizontalSizeClass = .compact }
         drawn.window.makeKey()
@@ -74,11 +76,15 @@ import Testing
         try await drawn.settle()
     }
 
-    /// Draws the page up until it is there and nothing lies on it.
+    /// Draws the page up until it is there and nothing lies on it; what is not below is looked for from the top on.
     func scroll(to name: String, _ traits: UIAccessibilityTraits = [], begins: Bool = false, _ place: SourceLocation = #_sourceLocation) async throws {
-        for _ in 0..<40 {
-            if isReached(one(name, traits, begins: begins)) { return }
-            guard drawn.goOn() else { break }
+        for _ in 0..<2 {
+            for _ in 0..<40 {
+                if isReached(one(name, traits, begins: begins)) { return }
+                guard drawn.goOn() else { break }
+                try await drawn.settle()
+            }
+            for list in drawn.views(UIScrollView.self) where list.isScrollEnabled { list.setContentOffset(CGPoint(x: list.contentOffset.x, y: -list.adjustedContentInset.top), animated: false) }
             try await drawn.settle()
         }
         try #require(isReached(one(name, traits, begins: begins)), "\(name) is not reached; there: \(all.compactMap(\.label).suffix(30))", sourceLocation: place)
@@ -108,7 +114,8 @@ import Testing
     func turn(_ name: String, _ place: SourceLocation = #_sourceLocation) async throws {
         try await scroll(to: name, [], begins: false, place)
         guard let it = one(name) else { return }
-        let own = drawn.views(UISwitch.self).map { $0.convert($0.bounds, to: drawn.window) }.first { $0.midY > it.frame.minY && $0.midY < it.frame.maxY }
+        // Where two rows stand side by side, the one that follows the name.
+        let own = drawn.views(UISwitch.self).map { $0.convert($0.bounds, to: drawn.window) }.filter { $0.midY > it.frame.minY && $0.midY < it.frame.maxY && $0.minX > it.frame.midX }.min { $0.minX < $1.minX }
         guard let own else { return _ = Issue.record("\(name) has no switch", sourceLocation: place) }
         try await hand.fingerTap(at: CGPoint(x: own.midX, y: own.midY))
         try await drawn.settle()

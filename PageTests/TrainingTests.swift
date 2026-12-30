@@ -134,7 +134,7 @@ import Testing
         try await app.turn("Play the answer")
         let kept = Settings.load()
         #expect(kept.changes(since: Store.shared.settings).isEmpty)
-        #expect(!kept.repeatCorrect && kept.count == 3 && !kept.autoNotes)
+        #expect(!kept.repeatCorrect && kept.count == 3 && !kept.autoNotes, "\(kept.repeatCorrect) \(kept.count) \(kept.autoNotes)")
         try await app.close()
     }
 
@@ -213,8 +213,10 @@ import Testing
         let app = try await open(.keys, #"{"waitForPedal":false}"#)
         try await app.see("Pause", within: 10)
         func line() throws -> CGRect { try #require(app.one("Line 1, ", begins: true)).frame }
+        // The paper and the red of missed notes have more red than blue in them.
+        func isBar(_ red: Int, _ green: Int, _ blue: Int) -> Bool { blue > red + 2 }
         let wide = try line()
-        try await app.wait(20, "no bar moves with the music") { app.drawn.picture.count(in: wide) { $2 > $0 + 20 && $2 > $1 + 5 } > 100 }
+        try await app.wait(20, "no bar moves with the music") { app.drawn.picture.count(in: wide, isBar) > 100 }
         try await shared(app, "Sheet music and colors") {
             try await app.turn("Cursor that moves with the music")
             try await app.step("100% of the width, Size of the music", up: false, 6)
@@ -226,7 +228,7 @@ import Testing
         let narrow = try line()
         #expect(abs(narrow.width / wide.width - 0.7) < 0.01, "\(wide), \(narrow)")
         for _ in 0..<5 {
-            #expect(app.drawn.picture.count(in: narrow) { $2 > $0 + 20 && $2 > $1 + 5 } == 0)
+            #expect(app.drawn.picture.count(in: narrow, isBar) == 0)
             try await Task.sleep(for: .milliseconds(200))
         }
         #expect(app.one("Pause") != nil)
@@ -249,7 +251,7 @@ import Testing
         try await app.tap("All time")
         #expect(rows() == 5, "\(app.all.compactMap(\.label))")
         try await app.tap("Settings")
-        try await app.step("5, Rows", up: true, 5)
+        try await app.step("5, Rows under “Most errors”", up: true, 5)
         try await app.scroll(to: "Questions", .button)
         try await app.tap("Questions")
         try await app.step("100%, Size of the staff", up: false, 5)
@@ -264,7 +266,7 @@ import Testing
 
     /// Another colour for the right notes, from iPadOS's own picker: the music shows it, the next start has it, and the first one comes back once that is confirmed.
     @Test func colourOfRightNotes() async throws {
-        for step in ["leave", "perfect", "exact"] { Drawn.step(step) }
+        for step in ["loud", "leave", "perfect", "exact"] { Drawn.step(step) }
         let app = try await open(.technique, #"{"autoTechnique":false,"waitForPedal":false,"scoresBars":false,"technique":{"materials":["major"],"forms":["Scale or arpeggio"],"tempo":120,"practice":"Off"}}"#)
         func green() -> [Double] { Settings().rightColor }
         let blue = [0.1, 0.3, 0.9]
