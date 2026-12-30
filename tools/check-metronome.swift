@@ -120,9 +120,11 @@ expect("all sounds have two different piano notes", MetronomeSound.allCases.allS
 expect("mechanical uses the mechanical pair", MetronomeSound.mechanical.files(privateClicks: false).beat == "Tick" && MetronomeSound.mechanical.files(privateClicks: false).subdivision == "Between")
 expect("mechanical uses private clicks only where present", MetronomeSound.mechanical.files(privateClicks: true).beat == "ClickOnBeat" && MetronomeSound.mechanical.files(privateClicks: true).subdivision == "ClickBetween")
 expect("other sounds ignore private clicks", MetronomeSound.kdm3.files(privateClicks: true).beat == "KDM3Beat" && MetronomeSound.beep.files(privateClicks: true).subdivision == "BeepSub")
-expect("no private clicks in this test bundle: every sound maps to its own files", MetronomeSound.allCases.allSatisfy { sound in
-    let bundled = sound.files(in: .main), plain = sound.files(privateClicks: false)
-    return bundled.beat == plain.beat && bundled.subdivision == plain.subdivision
+// The sounds may lie beside this program or not.
+let hasPrivate = ["ClickOnBeat", "ClickBetween"].allSatisfy { Bundle.main.url(forResource: $0, withExtension: "wav") != nil }
+expect("private clicks \(hasPrivate ? "beside" : "not beside") this program: every sound maps to its files", MetronomeSound.allCases.allSatisfy { sound in
+    let bundled = sound.files(in: .main), own = sound.files(privateClicks: hasPrivate)
+    return bundled.beat == own.beat && bundled.subdivision == own.subdivision
 })
 
 // MARK: The piano's Standard Set (channel 10) and the four choices
