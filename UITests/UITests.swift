@@ -6510,9 +6510,12 @@ final class UITests: XCTestCase {
         for name in ["leave", "add A"] { step(name) }
         see("Connected")
         func seek(_ element: XCUIElement, line: UInt = #line) {
-            for _ in 0..<12 where !(element.exists && element.isHittable && element.frame.midY < app.frame.height * 0.9) { app.swipeUp(velocity: 400) }
-            for _ in 0..<12 where !(element.exists && element.isHittable) { app.swipeDown(velocity: 400) }
-            XCTAssertTrue(element.isHittable, "not reached: \(element)", line: line)
+            func isThere() -> Bool { element.exists && element.isHittable && element.frame.midY < app.frame.height * 0.9 }
+            for turn in 0..<24 {
+                if isThere() { return }
+                turn < 12 ? app.swipeUp(velocity: 400) : app.swipeDown(velocity: 400)
+            }
+            XCTFail("not reached: \(element)", line: line)
         }
         func press(_ name: String, _ times: Int = 1, line: UInt = #line) {
             let button = app.buttons[name].firstMatch
