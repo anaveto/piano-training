@@ -1105,8 +1105,8 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
             if again.passages.count < page.count || !zip(page, again.passages).allSatisfy({ $0 === $1 }) { odd.append("\(number): another one stands there") }
             page = again.passages
         }
-        // Only bars of an extract do: an exercise from the book has no level.
-        let second = page.indices.filter { page[$0].caption?.contains("once more") == true }, extracts = page.prefix(2).filter { $0.level != nil }.count
+        // Only bars of an extract do: an exercise from the book has no level. Two moments left out are less than a tenth of a full bar, and at the end of a short extract nothing says that they were left out.
+        let second = page.indices.filter { page[$0].caption?.contains("once more") == true }, extracts = page.prefix(2).filter { own in own.level != nil && own.music.map { !own.failed(in: $0.sheet).isEmpty } == true }.count
         expect("\(subject.rawValue) without a beat, the next ones stand there: \(turns) more, \(extracts) extracts went wrong, once more at \(second)\(odd)", odd.isEmpty && turns.allSatisfy { $0 >= 2 } && (subject == .technique || second.count == extracts && second.allSatisfy { $0 > 1 }))
         again.stop()
     }
@@ -1163,6 +1163,9 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
     }
     expect("90 of 100 stays, 91 is easy: \(way(0.9)), \(way(0.904)), \(way(0.91))", way(0.9) == "stays" && way(0.904) == "stays" && way(0.91) == "next")
     expect("then only a perfect one ends it: \(way(0.5, 0.95, 0.999, 1))", way(0.5, 0.95, 0.999, 1) == "stays stays stays next")
+    var broken = AtSight(); broken.breakOff(); broken.count(0.95)
+    let isStaying = !broken.isOver; broken.count(1)
+    expect("broken off, then 95 of 100 stays and a perfect one ends it", isStaying && broken.isOver)
 
     let all: [(name: String, subject: Subject, set: (inout Settings) -> Void)] = [
         ("Sight reading, automatic", .keys, { $0.autoKeys = true }), ("Sight reading, chosen", .keys, { $0.autoKeys = false }),
@@ -1171,16 +1174,18 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
         ("Playing by ear, heard first", .byEar, { ($0.autoByEar, $0.byEar.chosen) = (false, ["melody:3"]) })]
     for own in all where CommandLine.arguments.count < 3 || own.name.hasPrefix(CommandLine.arguments[2]) {
         /// `fails`: in so many rounds with the beat of each passage every fourth note is wrong. `stop`: after so many rounds with the beat.
-        func play(_ fails: Int, rounds stop: Int, once: Bool = false, isLate: Bool = false, leaves: Bool = false) -> (way: [String], odd: [String], reader: SightReader) {
+        func play(_ fails: Int, rounds stop: Int, once: Bool = false, isLate: Bool = false, leaves: Bool = false, breaks: Bool = false) -> (way: [String], odd: [String], reader: SightReader) {
             fresh(false)
             var settings = Settings(); own.set(&settings); (settings.options.dynamics, settings.once) = (.no, once)
+            // So the first key alone is too little, however short the passage is.
+            if breaks { settings.leastPlayed = 100 }
             let (reader, _, _, hand) = session(own.subject, settings)
             var odd: [String] = [], sum = 0
             // Where each comes once there is no other round of it.
             func run(_ number: Int) -> Int { reader.read[number] == nil ? 0 : reader.passages[..<number].enumerated().filter { !$0.element.isBefore && reader.read[$0.offset] == reader.read[number] }.count }
             hand.change = { number, tick, key, hit in
                 sum += 1
-                if leaves, reader.passages[..<number].allSatisfy(\.isBefore) { return [] }
+                if leaves || breaks && sum > 1, reader.passages[..<number].allSatisfy(\.isBefore) { return [] }
                 let hit = isShort(reader.passages[number], key, tick) ? Hit(key: hit.key, on: hit.on, off: (hit.on + hit.off) / 2) : hit
                 // Any key is right where a rhythm is tapped: there every fourth stroke is left out.
                 return (once ? fails > 0 : run(number) < fails) && sum % 4 == 0 ? own.subject == .rhythm ? [] : [Hit(key: hit.key + 1, on: hit.on, off: hit.off)] : [hit]
@@ -1195,7 +1200,7 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
                 way.append((isSame ? "" : "new ") + (passage.isFree ? "free" : "beat"))
                 if isSame, reader.read[number] != reader.read[number - 1] { odd.append("\(number) counts as another one") }
                 if passage.isAgain != (run(number) > 0 && !passage.isBefore && !leaves) { odd.append("\(number) \(passage.isAgain ? "does not count" : "counts again")") }
-                if !passage.isBefore, !once, !leaves, run(number) >= fails, passage.score.points < Double(passage.score.count) { odd.append("\(number) \(passage.id) is played as written and not perfect: \(passage.account)") }
+                if !passage.isBefore, !once, !leaves, !(breaks && run(number) == 0), run(number) >= fails, passage.score.points < Double(passage.score.count) { odd.append("\(number) \(passage.id) is played as written and not perfect: \(passage.account)") }
                 // Heard before each round, where it is heard at all; and counted off.
                 if number > 0, own.name.contains("heard") || own.name.contains("echo"), shown[number - 1].tapping?.isHeard != true { odd.append("\(number) is not heard first") }
                 last = passage
@@ -1214,6 +1219,7 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
         expect("\(own.name), the time is over: it ends once it is perfect", late.reader.phase == .stopped)
         tell("the time is over", late, ["new beat", "free", "beat", "free", "beat"])
         tell("left alone the first time", play(0, rounds: 2, leaves: true), ["new beat", "beat"])
+        tell("broken off the first time", play(0, rounds: 2, breaks: true), ["new beat", "free", "beat"])
     }
 }
 
@@ -2031,6 +2037,21 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
         expect("improvisation\(isCheckUp ? ", check-up" : ""): the same after a pause\(odd.isEmpty ? "" : ": \(odd)")", odd.isEmpty && said == 1 && trainer.course.isPlacing == isCheckUp)
     }
     UserDefaults.standard.register(defaults: ["checkUp": false])
+    // A line to copy, of which one key is too little for a result: with it the line comes again in free tempo, without it as before.
+    let goesOn = [true, false].map { strikes in
+        var settings = Settings(); (settings.autoSolo, settings.solo.bars, settings.solo.tempo, settings.solo.matches, settings.gap, settings.gapSame) = (false, 8, 200, 1, 2, 2)
+        let (reader, player, statistics, _) = session(.solo, settings), trainer = Soloist(player, statistics, reader.course)
+        trainer.enter(); trainer.start(settings, waiting: false)
+        wait(60) { trainer.phase == .playing && trainer.beat >= 0 && trainer.exercise!.isUsers(Double(trainer.beat) + 0.1) }
+        if strikes { trainer.key(60, true, at: now, velocity: 60); wait(0.1); trainer.key(60, false, at: now) }
+        wait(120) { trainer.phase == .said }
+        let report = trainer.report ?? "", item = trainer.exercise?.line
+        wait(60) { trainer.phase == .playing }
+        let own = "\(report); then \(trainer.isFree ? "free" : "beat"), \(trainer.exercise?.line == item ? "the same" : "another line")"
+        trainer.stop()
+        return own
+    }
+    expect("improvisation, one key and none: \(goesOn)", goesOn == ["Broken off: in free tempo, then once more with the metronome; then free, the same", "Nothing was played; then beat, the same"])
 }
 
 /// Music that says that it is swung: the exercises in a row in one key are all swung alike or all straight, and only those are played through; the ticks

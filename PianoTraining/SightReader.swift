@@ -1111,7 +1111,7 @@ final class SightReader {
     /// The same passage comes again: in free tempo and then with the beat, or with the beat alone. What was to be heard before it is heard before each.
     private func repeats(_ number: Int, isFree: Bool = true) {
         let own = passages[number], next = own.again(), listens = number > 0 && passages[number - 1].tapping?.isHeard == true && read[number - 1] == read[number]
-        next.isAgain = readings[read[number]!].runs > 0
+        next.isAgain = !readings[read[number]!].isNew
         for round in (isFree ? [free(own, read[number]!)] : []) + [next] {
             if listens { rounds.append((passages[number - 1].again(), number)) }
             rounds.append((round, number))
@@ -1535,6 +1535,13 @@ final class SightReader {
         return readings[own].words
     }
 
+    /// New music with too little played for a result comes again: where some of it was played, in free tempo first; where nobody played, it is as new as before.
+    private func resume(_ number: Int, _ own: Int, _ passage: Passage) -> String? {
+        if passage.isBegun { readings[own].breakOff() }
+        repeats(number, isFree: passage.isBegun)
+        return passage.isBegun ? "Broken off: " + readings[own].words! : nil
+    }
+
     /// The key that was struck for each note of a row; 0 for none.
     private func keys(_ passage: Passage, of question: Question) -> [Int] {
         let keys = passage.heard.map(\.key), played = passage.played
@@ -1836,7 +1843,7 @@ final class SightReader {
     private func tellClimb() {
         guard passages.indices.contains(playing) else { return }
         if let own = read[playing].map({ readings[$0] }) {
-            onClimb?(.init(text: passages[playing].isPractice ? "free tempo, then with the metronome" : own.runs == 0 ? "at sight" : "until it is perfect once"))
+            onClimb?(.init(text: passages[playing].isPractice ? "free tempo, then with the metronome" : own.isNew ? "at sight" : "until it is perfect once"))
         } else if passages[playing].isPractice { onClimb?(.init(text: "practice round")) }
         guard let climb = turns[playing].map({ runs[$0].climb }), !climb.isOver else { return }
         let name = climbing == nil && course.subject != .harmony ? "" : MusicKey(rawValue: climb.key).name + ": "
@@ -2119,8 +2126,7 @@ final class SightReader {
             log.notice("report \(text, privacy: .public)")
         }
         guard passage.isPlayed || part != nil && part!.item == nil && score.points > 0 else {
-            // Nobody played: it is as new as before.
-            if read[number] != nil, !settings.once { repeats(number, isFree: false) }
+            if let own = read[number], !settings.once { report = resume(number, own, passage) ?? report }
             return
         }
         func share(_ score: (points: Double, count: Int)) -> Double { score.count == 0 ? 1 : score.points / Double(score.count) }
@@ -2131,7 +2137,7 @@ final class SightReader {
         climbed = nil
         var isFirst = true
         if let own = read[number] {
-            isFirst = readings[own].runs == 0
+            isFirst = readings[own].isNew
             climbed = count(share(score), of: own, passage)
             if !readings[own].isOver, !settings.once { repeats(number) }
         }
