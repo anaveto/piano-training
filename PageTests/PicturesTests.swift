@@ -43,7 +43,7 @@ import Testing
         try await app.wait(60, "the report") { app.says(" louder · ") }
         #expect(app.says(", a whole step up") && app.says("The app plays the singer’s line"))
         // The page has turned to the next one: in the middle of it stands what is right so far, and below it how the one before went.
-        try await app.wait(40, "judged notes") { app.everything.contains { line in line.label!.hasPrefix("Line ") && line.value?.firstMatch(of: /green (\d+)/).map { Int($0.1)! >= 6 } == true } }
+        try await app.wait(40, "judged notes") { app.everything.contains { line in line.label!.hasPrefix("Line ") && line.value?.firstMatch(of: #/green (\d+)/#).map { Int($0.1)! >= 6 } == true } }
         keep(app, "sight-reading")
         try await app.close()
     }

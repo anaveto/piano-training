@@ -33,6 +33,15 @@ import Testing
         drawn.close()
     }
 
+    /// A page alone, with its data given. Across it hears a keyboard, but feels no touch.
+    init(on page: some View, _ size: CGSize = Drawn.upright) async throws {
+        Store.shared.settings = Settings()
+        drawn = Drawn(page, size)
+        drawn.window.makeKey()
+        hand = try await EventGenerator(window: drawn.window)
+        try await drawn.settle()
+    }
+
     // MARK: What is there
 
     /// What the page tells, but for what is hidden.
@@ -157,6 +166,14 @@ import Testing
         field.selectAll(nil)
         // The keyboard has no key for a flat sign: it comes as from the clipboard.
         if text.allSatisfy(\.isASCII) { try await type(text) } else { field.insertText(text) }
+        try await drawn.settle()
+    }
+    /// From one place to another. `rests`: the finger stays before it moves, as it does to choose; else it moves at once.
+    func draw(_ from: CGPoint, _ to: CGPoint, rests: Bool = false) async throws {
+        try await hand.fingerDown(at: from)
+        if rests { try await hand.wait(0.45) }
+        try await hand.fingerMove(to: to, duration: 0.25)
+        try await hand.fingerUp()
         try await drawn.settle()
     }
 
