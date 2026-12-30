@@ -44,12 +44,15 @@ import Testing
         return all.first(where: \.isHittable) ?? all.first
     }
 
+    /// Whether a finger reaches the middle of it: of a row that is cut off, only what is on the page counts as hittable.
+    func isReached(_ it: ElementSnapshot?) -> Bool { it.map { $0.isHittable && drawn.window.bounds.insetBy(dx: 0, dy: 4).contains(CGPoint(x: $0.frame.midX, y: $0.frame.midY)) } == true }
+
     /// Waits until it is so: at most as long as nobody would wait for the app.
     @discardableResult func wait(_ seconds: Double = 5, _ what: String, _ place: SourceLocation = #_sourceLocation, until isSo: () -> Bool) async throws -> Bool {
         let end = Date.now + seconds
         while !isSo() {
             guard Date.now < end else {
-                Issue.record("not within \(seconds) s: \(what); there: \(all.compactMap(\.label).prefix(40))", sourceLocation: place)
+                Issue.record("not within \(seconds) s: \(what); there: \(all.filter(\.isHittable).compactMap(\.label).prefix(60))", sourceLocation: place)
                 return false
             }
             try await Task.sleep(for: .milliseconds(20))
@@ -66,7 +69,7 @@ import Testing
 
     /// `at`: where on it, from 0 to 1 across; the switch of a row and the plus of a stepper stand at its right end.
     func tap(_ name: String, _ traits: UIAccessibilityTraits = .button, at share: Double = 0.5, begins: Bool = false, _ place: SourceLocation = #_sourceLocation) async throws {
-        guard try await wait(5, "\(name) cannot be tapped", place, until: { one(name, traits, begins: begins)?.isHittable == true }), let it = one(name, traits, begins: begins) else { return }
+        guard try await wait(5, "\(name) cannot be tapped", place, until: { isReached(one(name, traits, begins: begins)) }), let it = one(name, traits, begins: begins) else { return }
         try await hand.fingerTap(at: CGPoint(x: it.frame.minX + share * it.frame.width, y: it.frame.midY))
         try await drawn.settle()
     }
@@ -74,11 +77,11 @@ import Testing
     /// Draws the page up until it is there and nothing lies on it.
     func scroll(to name: String, _ traits: UIAccessibilityTraits = [], begins: Bool = false, _ place: SourceLocation = #_sourceLocation) async throws {
         for _ in 0..<40 {
-            if one(name, traits, begins: begins)?.isHittable == true { return }
+            if isReached(one(name, traits, begins: begins)) { return }
             guard drawn.goOn() else { break }
             try await drawn.settle()
         }
-        try #require(one(name, traits, begins: begins)?.isHittable == true, "\(name) is not reached; there: \(all.compactMap(\.label).suffix(30))", sourceLocation: place)
+        try #require(isReached(one(name, traits, begins: begins)), "\(name) is not reached; there: \(all.compactMap(\.label).suffix(30))", sourceLocation: place)
     }
 
     /// What the bar of the page on top says.
@@ -129,7 +132,8 @@ import Testing
         try await hand.fingerTap(at: CGPoint(x: frame.midX, y: frame.midY))
         try await wait(5, "the field of the search does not listen", place) { field.isFirstResponder }
         field.selectAll(nil)
-        try await type(text)
+        // The keyboard has no key for a flat sign: it comes as from the clipboard.
+        if text.allSatisfy(\.isASCII) { try await type(text) } else { field.insertText(text) }
         try await drawn.settle()
     }
 

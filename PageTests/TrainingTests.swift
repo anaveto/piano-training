@@ -76,16 +76,18 @@ import Testing
     /// The left pedal in place of the middle one, chosen in the menu; and without the wait it begins by itself.
     @Test func anotherPedal() async throws {
         let app = try await open(.notes, #"{"waitForPedal":false}"#)
-        try await app.wait(10, "it does not begin by itself") { app.one("Pause") != nil && (app.says("Play the note") || app.says("ew note")) }
+        try await app.wait(10, "it does not begin by itself") { app.one("Pause") != nil && app.one("Play again") != nil }
         try await shared(app, "Pedal") { try await app.tap("Left") }
         #expect(Store.shared.settings.pedal == 67)
+        // What the app does itself, over its first page (App.swift).
+        Drawn.midi.pedal = 67; defer { Drawn.midi.pedal = 66 }
         try await app.see("Pause")
         Drawn.step("pedal")
         try await Task.sleep(for: .seconds(1))
         #expect(app.one("Pause") != nil)
         Drawn.step("pedal left")
-        try await app.see("Continue")
         try await app.see(left)
+        try await app.see("Continue")
         Drawn.step("pedal left")
         try await app.see("Pause")
         try await app.close()
@@ -109,6 +111,8 @@ import Testing
         try await app.drag(CGPoint(x: 25, y: 1140), CGPoint(x: 25, y: 1140), 0)
         try await app.wait(5, "the explanation stays") { !explains() && app.one("Pause")?.isHittable == true }
         try await app.close()
+        // Else the next case of this training finds it going on.
+        Courses.shared[subject].leaveCheckUp()
     }
 
     // MARK: What is chosen
@@ -128,7 +132,9 @@ import Testing
         try await app.step("1, Notes in a row", up: true, 2)
         try await app.wait(20, "no row of three") { app.one("Line 1, ", begins: true) != nil && app.says("3 notes") }
         try await app.turn("Play the answer")
-        #expect(Settings.load() == Store.shared.settings && !Settings.load().repeatCorrect && Settings.load().count == 3 && !Settings.load().autoNotes)
+        let kept = Settings.load()
+        #expect(kept.changes(since: Store.shared.settings).isEmpty)
+        #expect(!kept.repeatCorrect && kept.count == 3 && !kept.autoNotes)
         try await app.close()
     }
 
@@ -136,7 +142,7 @@ import Testing
     @Test func whenItIsKnown() async throws {
         let app = try await open(.chords)
         func needed() -> Set<String> { Set(app.everything.compactMap(\.label).filter { $0.hasPrefix("Learning ") }.map { $0.components(separatedBy: " of ").last! }) }
-        #expect(needed() == ["7"])
+        #expect(needed() == ["7"], "\(app.everything.compactMap(\.label))")
         try await app.tap("Settings")
         try await app.scroll(to: "At least 2, 4, 8, 16, 32 other questions between. The last one on another day.")
         try await app.close()
@@ -204,19 +210,26 @@ import Testing
 
     /// Lines of music at 70% of the width are so much shorter; without the bar that moves with the music nothing of its colour lies on them.
     @Test func sizeAndCursor() async throws {
-        let app = try await open(.rhythm)
+        let app = try await open(.keys, #"{"waitForPedal":false}"#)
+        try await app.see("Pause", within: 10)
         func line() throws -> CGRect { try #require(app.one("Line 1, ", begins: true)).frame }
         let wide = try line()
-        let blue = app.drawn.picture.count(in: wide) { $2 > $0 + 20 && $2 > $1 + 5 }
-        #expect(blue > 100)
+        try await app.wait(20, "no bar moves with the music") { app.drawn.picture.count(in: wide) { $2 > $0 + 20 && $2 > $1 + 5 } > 100 }
         try await shared(app, "Sheet music and colors") {
             try await app.turn("Cursor that moves with the music")
             try await app.step("100% of the width, Size of the music", up: false, 6)
             try await app.see("70% of the width, Size of the music")
         }
+        // It counts, and then the music goes on.
+        try await app.see("Count ", begins: true, within: 10)
+        try await app.wait(15, "it still counts") { app.one("Count ", begins: true) == nil }
         let narrow = try line()
         #expect(abs(narrow.width / wide.width - 0.7) < 0.01, "\(wide), \(narrow)")
-        #expect(app.drawn.picture.count(in: narrow) { $2 > $0 + 20 && $2 > $1 + 5 } == 0)
+        for _ in 0..<5 {
+            #expect(app.drawn.picture.count(in: narrow) { $2 > $0 + 20 && $2 > $1 + 5 } == 0)
+            try await Task.sleep(for: .milliseconds(200))
+        }
+        #expect(app.one("Pause") != nil)
         try await app.close()
     }
 

@@ -40,7 +40,7 @@ import Testing
         let all = Dictionary(uniqueKeysWithValues: Subject.there.map { ($0, 480.0) })
         let app = try await Visit(#"{"homeOpen":["week"]}"#, size, statistics: practised([0: [.notes: 430, .chords: 370, .technique: 480], 1: all, 6: [.technique: 1920], 7: [.technique: 6000]]))
         for label in ["Today Notes and chords by ear: 7 of 10 min", "Today Chord notation: 6 of 5 min, reached", "Today Scales and exercises: 8 min", "7 days Scales and exercises: 48 min", "7 days Notes and chords by ear: 15 min"] { #expect(has(app, label), "\(label)") }
-        let names = Category.of(Subject.there).map(\.rawValue), lines = names.map { name in app.everything.filter { $0.label == name && !$0.traits.contains(.header) }.map(\.frame.height).max() ?? 0 }
+        let names = Category.of(Subject.there).map(\.rawValue), lines = names.map { name in app.everything.filter { $0.label == name }.map(\.frame).max { $0.minY < $1.minY }?.height ?? 0 }
         #expect(lines.allSatisfy { $0 > 10 && abs($0 - lines[0]) < 0.6 }, "\(lines)")
         try await app.close()
     }
@@ -53,7 +53,10 @@ import Testing
         for (span, sum) in [("7 days", "10 min"), ("30 days", "30 min"), ("12 months", "1 h 10 min"), ("All time", "2 h 30 min")] {
             try await app.tap(span)
             #expect(app.one(span, [.button, .selected]) != nil)
-            func inAll() -> String { app.all.filter { $0.label!.hasPrefix("In all") }.map { "\($0.label!) \($0.value ?? "")" }.joined() }
+            func inAll() -> String {
+                guard let own = app.one("In all", begins: true)?.frame else { return "" }
+                return app.all.filter { $0.frame.midY > own.minY && $0.frame.midY < own.maxY && $0.frame.height < 100 }.map { "\($0.label!) \($0.value ?? "")" }.joined(separator: " | ")
+            }
             #expect(inAll().contains(sum), "\(span): \(inAll())")
         }
         try await app.scroll(to: "Notes and chords by ear: ", .button, begins: true)

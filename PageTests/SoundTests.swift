@@ -50,7 +50,7 @@ import Testing
     @Test func chosenFromTheMenus() async throws {
         let app = try await page()
         #expect((player.keyboardBeatSound.name, player.keyboardSubdivisionSound.name, player.ipadBeatSound.name, player.ipadSubdivisionSound.name) == ("Low Wood Block", "Hi Wood Block", "Korg KDM-3", "Korg KDM-3"))
-        for (row, first, name) in [("Keyboard beat sound", "Low Wood Block", "Claves"), ("Keyboard subdivision sound", "Hi Wood Block", "Maracas"), ("iPad beat sound", "Korg KDM-3", "Piano Marvel"), ("iPad subdivision sound", "Korg KDM-3", "Beep"),
+        for (row, first, name) in [("Keyboard beat sound", "Low Wood Block", "Slap"), ("Keyboard subdivision sound", "Hi Wood Block", "Sticks"), ("iPad beat sound", "Korg KDM-3", "Piano Marvel"), ("iPad subdivision sound", "Korg KDM-3", "Beep"),
                                    ("Listen time signature", "4/4", "3/4")] {
             func shown() -> String { app.all.filter { $0.label!.hasPrefix(row) }.map { "\($0.label!) \($0.value ?? "")" }.joined(separator: " ") }
             try await app.scroll(to: row, .button, begins: true)
@@ -59,7 +59,7 @@ import Testing
             try await app.tap(name)
             try await app.wait(5, "\(name) is not shown") { shown().contains(name) }
         }
-        #expect((player.keyboardBeatSound.name, player.keyboardSubdivisionSound.name, player.ipadBeatSound.name, player.ipadSubdivisionSound.name, player.listenMetre.name) == ("Claves", "Maracas", "Piano Marvel", "Beep", "3/4"))
+        #expect((player.keyboardBeatSound.name, player.keyboardSubdivisionSound.name, player.ipadBeatSound.name, player.ipadSubdivisionSound.name, player.listenMetre.name) == ("Slap", "Sticks", "Piano Marvel", "Beep", "3/4"))
         isKept()
         try await app.close()
     }
@@ -198,10 +198,11 @@ import Testing
             try await app.tap("\(value), Listen tempo")
             #expect(player.listenTempo == value && app.says("\(value) quarter notes a minute"))
         }
+        try await app.scroll(to: "Listen to the metronome")
         let wheel = try #require(app.drawn.views(UIPickerView.self).first), frame = wheel.convert(wheel.bounds, to: app.drawn.window)
         func at(_ x: CGFloat) -> CGPoint { CGPoint(x: frame.midX + x, y: frame.midY) }
-        try await app.drag(at(46), at(46), 0)
-        try await app.wait(5, "not one more") { player.listenTempo == 121 }
+        try await app.hand.fingerTap(at: at(46))
+        try await app.wait(5, "not one more, \(frame)") { player.listenTempo == 121 }
         try await app.drag(at(100), at(-38), 1.2)
         try await app.wait(5, "a slow turn, \(player.listenTempo)") { (123...125).contains(player.listenTempo) }
         let before = player.listenTempo
@@ -212,12 +213,12 @@ import Testing
         try await app.close()
     }
 
-    /// With large text the usual tempos stand in two lines, and each can be tapped.
+    /// With the largest text the usual tempos stand in two lines, and each can be tapped.
     @Test func tempoWithLargeText() async throws {
-        let app = try await page(type: .accessibility2)
+        let app = try await page(type: .accessibility5)
         try await app.scroll(to: "200, Listen tempo")
         let first = try #require(app.one("30, Listen tempo")), last = try #require(app.one("200, Listen tempo"))
-        #expect(last.frame.minY >= first.frame.maxY && last.frame.maxX <= Drawn.upright.width)
+        #expect(last.frame.minY >= first.frame.maxY && last.frame.maxX <= Drawn.upright.width, "\(first.frame), \(last.frame)")
         try await app.tap("200, Listen tempo")
         #expect(player.listenTempo == 200)
         try await app.close()
