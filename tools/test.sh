@@ -17,7 +17,8 @@
 #                                        testVerdictSettings, testVerdictReading, testVerdictDrills, testVerdictAnswers, testVerdictPages, testVerdictPieces, testVerdictPractice, testVerdictPracticeReading, testVerdictPracticeDrills, testVerdictAround, testMessages,
 #                                        testPopUp, testMessageBetweenAreas, testKeysAsPedals, testKeysLearnt, testMenuBar, testOneKeyFirst, testPieceByHand, testRhythmPiecesByHand, testSheetsAcross, testVerdictTune,
 #                                        testEveryPageUpright, testEveryPageAcross, testCategories, testSplitScreen, testHomePage, testIdentify, testIdentifyPicture, testLearning, testReturn, testLookUp, testRepertoire, testTaste, testBookPages, testBooks, testBooksRenewed, testPhotoName, testPedal, testPrint, testDelete, testRefuse,
-#                                        testNoKeyboard, testNoKeyboardTheory, testSkipQuestion, testOnceMoreAndNext, testPlayAnyway, testSkipInPractice, testTypedNumber, testScores, testScoresAcross, testScoreFromWeb, testPageAtIMSLP
+#                                        testNoKeyboard, testNoKeyboardTheory, testSkipQuestion, testOnceMoreAndNext, testPlayAnyway, testSkipInPractice, testTypedNumber, testScores, testScoresAcross, testScoreFromWeb, testPageAtIMSLP,
+#                                        testSettingsMenu, testSettingsSearch, testSettingsWhileWorking, testSettingsChangeWhileWorking, testSettingsFromElsewhere
 #                                  writes TEST.log, TEST.piano.log and TEST.xcresult there
 set -u
 here="${0:A:h}"; out="$1"; mkdir -p "$out"
@@ -144,6 +145,8 @@ PY
       ;;
       # All that an app has kept, from the folder $DATA: its own "Application Support". The app is closed meanwhile.
       "STEP own data"*) own="$(xcrun simctl get_app_container "$sim" "$bundle" data)/Library/Application Support"; [[ -d "${DATA:-}" ]] && mkdir -p "$own" && cp -R "$DATA/." "$own/";;
+      # The settings that lie beside that folder; the keyboard chosen there is none of the simulator's.
+      "STEP own settings"*) set="${DATA:h}/settings.plist"; if [[ -f "$set" ]]; then xcrun simctl spawn "$sim" defaults import "$bundle" "$set"; for key in keyboardID keyboardName; do xcrun simctl spawn "$sim" defaults delete "$bundle" $key; done; fi;;
       # The books of an older version, from the file $BOOKS.
       "STEP own books"*) own="$(xcrun simctl get_app_container "$sim" "$bundle" data)/Library/Application Support"; [[ -f "${BOOKS:-}" ]] && mkdir -p "$own" && cp "$BOOKS" "$own/books.json";;
       "STEP silent"*) print "silent" >&3;;

@@ -36,7 +36,7 @@ struct SkillsPage: OpenPage {
     private let subjects = Subject.there.filter { $0 != .passages }
 
     var body: some View {
-        let report = SkillMap.shared.report, notices = SkillMap.shared.notices(statistics, Set(courses.all(Settings.load()).keys))
+        let report = SkillMap.shared.report, notices = SkillMap.shared.notices(statistics, Set(courses.all(Store.shared.settings).keys))
         PaperList {
             if !notices.isEmpty {
                 Section("Needs attention") {

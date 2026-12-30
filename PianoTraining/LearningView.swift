@@ -10,7 +10,7 @@ struct LearningView: OpenPage {
     let id: String
     nonisolated var page: String { id }
     @State private var pieces = Pieces.shared
-    @State private var settings = Settings.load()
+    @Stored var settings
     @State private var part: SightReader.Part?
     /// What is played now, and each bar's results before it.
     @State private var running: (stage: Work.Stage, before: [Int: [Work.Play]])?
@@ -63,7 +63,6 @@ struct LearningView: OpenPage {
         .modifier(ReturnCount(work: id, isPlayed: part != nil))
         .sheet(isPresented: $changes) { SectionsView(id: id) }
         .onAppear {
-            settings = .load()
             finish()
         }
     }

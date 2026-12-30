@@ -3,7 +3,7 @@ import SwiftUI
 /// Playing by ear and Theory: the question, and what is asked. Notes and chords by ear has the same questions on its page.
 struct QuizView: View {
     @State private var trainer: Asker
-    @State private var settings = Settings.load()
+    @Stored var settings
     @State private var chooses = false
 
     init(_ player: Player, _ statistics: Statistics, _ course: Course) {
@@ -344,25 +344,44 @@ struct QuizRows: View {
     /// Where it stands is shown here.
     var course: Course?
     @Binding var chooses: Bool
-    private var own: Binding<Quiz> { $settings[dynamicMember: \.[quiz: subject]] }
     private var kinds: [Quiz.Kind] { Quiz.Kind.all(in: settings[quiz: subject].place) }
 
     var body: some View {
-        Pair {
-            Number(.tempo, usual: nil, own.tempo, 30...240, step: 5) { "\($0)" }
-            Seconds(.pause, usual: Settings.first[quiz: subject].spacing, own.spacing, least: 0)
-        }
+        Pair { QuizAsks(subject: subject) }
         if settings[autoQuiz: subject] { if let course { CourseView(course: course) } } else {
             HStack {
-                Text(kinds.filter(own.wrappedValue.kinds.contains).map(\.title).joined(separator: ", ")).lineLimit(1).minimumScaleFactor(0.6)
+                Text(kinds.filter(settings[quiz: subject].kinds.contains).map(\.title).joined(separator: ", ")).lineLimit(1).minimumScaleFactor(0.6)
                 Spacer()
                 Button("Choose") { chooses = true }
             }
         }
-        Pair {
+        Pair { QuizAnswers(subject: subject) }
+    }
+}
+
+/// The time of these questions.
+struct QuizAsks: Rowed {
+    @Stored var settings
+    let subject: Subject
+    private var own: Binding<Quiz> { $settings[dynamicMember: \.[quiz: subject]] }
+
+    var rows: some Part {
+            Number(.tempo, usual: nil, own.tempo, 30...240, step: 5) { "\($0)" }
+            Seconds(.pause, usual: Settings.first[quiz: subject].spacing, own.spacing, least: 0)
+        
+    }
+}
+
+/// What follows an answer.
+struct QuizAnswers: Rowed {
+    @Stored var settings
+    let subject: Subject
+    private var own: Binding<Quiz> { $settings[dynamicMember: \.[quiz: subject]] }
+
+    var rows: some Part {
             Toggle(.playAnswer, isOn: own.repeats)
             Toggle(.showAnswer, isOn: own.shows)
-        }
+        
     }
 }
 
@@ -372,11 +391,17 @@ struct QuizPicker: View {
     var limits = false
     private var kinds: [Quiz.Kind] { Quiz.Kind.all(in: own.place) }
 
+    /// What a search finds here: the kinds, the keys, and the single items of the chosen kinds.
+    static func nodes(_ own: Quiz, limits: Bool = true) -> [Leaf] {
+        Quiz.Kind.all(in: own.place).map { Leaf(Words($0.title, $0.details)) } + SightKeyPicker(keys: .constant([])).nodes
+            + (limits ? [] : own.all.filter { Quiz.kind($0).map(own.kinds.contains) == true }.map { Leaf(Quiz.name($0) ?? $0) })
+    }
+
     var body: some View {
         PaperForm {
             Section {
                 ForEach(kinds) { kind in
-                    Toggle(kind.title, kind.details, isOn: Binding { own.kinds.contains(kind) } set: { _ in own.kinds.formSymmetricDifference([kind]) })
+                    Toggle(kind.title, kind.details, isOn: Binding { own.kinds.contains(kind) } set: { _ in own.kinds.formSymmetricDifference([kind]) }).spot(kind.title)
                 }
             } header: { Text("Kinds") } footer: { if !limits { Text("Everything of each kind is asked, or only what you choose below.") } }
             Section("Keys") { SightKeyPicker(keys: $own.keys) }
@@ -392,7 +417,7 @@ struct QuizPicker: View {
         return Section {
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 6), count: columns), spacing: 6) {
                 ForEach(all, id: \.self) { item in
-                    Chip(title: title(item, kind), on: own.chosen.contains(item)) { own.chosen.formSymmetricDifference([item]) }
+                    Chip(title: title(item, kind), on: own.chosen.contains(item)) { own.chosen.formSymmetricDifference([item]) }.spot(Quiz.name(item) ?? item)
                 }
             }
             .padding(.vertical, 4)

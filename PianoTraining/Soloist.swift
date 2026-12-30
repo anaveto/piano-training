@@ -73,6 +73,31 @@ final class Soloist {
         waiting ? phase = .ready : play()
     }
 
+    /// The settings were changed: the key that stands open begins again by them, unless they no longer ask for it. One that is over is judged as it was played.
+    func adopt(_ new: Settings) {
+        guard new != settings else { return }
+        let paths = new.changes(since: settings), act = paths.map { Effect.of($0, in: .solo, isAutomatic: new.autoSolo && settings.autoSolo) }.max() ?? .none, wasAutomatic = settings.autoSolo
+        course.adopt(new)
+        settings = new
+        guard act != .none, phase != .stopped else { return }
+        let list = new.solo.list
+        func place(_ own: SoloExercise) -> Int? { list.firstIndex { $0.progression.id == own.progression.id && $0.way == own.way && $0.key == own.key } }
+        func stays(_ own: Own) -> Bool { new.autoSolo == wasAutomatic && (new.autoSolo ? own.item.map(course.asks) ?? true : own.tempo == new.solo.tempo && place(own.exercise) != nil) }
+        func again(_ own: Own) -> Own { (made(own.exercise.progression, own.exercise.way, own.exercise.key), own.item, own.tempo, new.solo.shows && !(own.item.map(course.isFirm) ?? false)) }
+        waiting = waiting.flatMap { stays($0) ? again($0) : nil }
+        if act >= .choice { deck = exercise.flatMap(place).map { list[($0 + 1)...].reversed() } ?? [] }
+        guard let own, !isPast else { return }
+        let runs = phase == .playing || phase == .said, name = "\(own.exercise.progression.name ?? own.exercise.progression.title) in \(own.exercise.key.name)"
+        halt()
+        if stays(own) { take(again(own)) } else {
+            report = "“\(name)” is gone: the new settings ask for another key or another tempo"
+            choose()
+        }
+        anew()
+        log.notice("settings \(paths, privacy: .public): \(name, privacy: .public) \(stays(own) ? "begins again" : "is gone", privacy: .public)")
+        runs ? play() : (phase = .ready)
+    }
+
     /// The pedal: begins, and stops; it goes on with the bar in which it was stopped.
     func toggle() {
         guard phase != .stopped else { return }
@@ -188,9 +213,14 @@ final class Soloist {
             chosen = deck.popLast()
             (item, tempo, shows) = (nil, own.tempo, own.shows)
         }
-        exercise = chosen.map { SoloExercise($0.progression, $0.way, in: $0.key, bars: own.bars, turn: turn, chords: own.chords, bass: own.bass,
-                                               plan: .init(listens: own.listens, matches: own.matches, frees: own.frees, along: own.along, rest: own.rest)) }
+        exercise = chosen.map { made($0.progression, $0.way, $0.key) }
         from = exercise?.first ?? 0
+    }
+
+    private func made(_ progression: Progression, _ way: SoloWay, _ key: MusicKey) -> SoloExercise {
+        let own = settings.solo
+        return SoloExercise(progression, way, in: key, bars: own.bars, turn: turn, chords: own.chords, bass: own.bass,
+                            plan: .init(listens: own.listens, matches: own.matches, frees: own.frees, along: own.along, rest: own.rest))
     }
 
     /// Counts off, as sheet music does, and goes. `beats`: those between two exercises. What the app plays alone at the very start needs no count.

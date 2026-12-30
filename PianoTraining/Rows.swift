@@ -36,7 +36,7 @@ struct Explanation: View {
 }
 
 /// The switch of the app. It has the name of SwiftUI's own one, as `Picker` has: a row without a word about its explanation is not compiled.
-struct Toggle<Name: View>: View {
+struct Toggle<Name: View>: Row {
     @Binding var isOn: Bool
     let words: Words
     let name: Name
@@ -52,7 +52,7 @@ struct Toggle<Name: View>: View {
     }
 }
 
-struct Picker<Value: Hashable, Rows: View>: View {
+struct Picker<Value: Hashable, Rows: View>: Row {
     let words: Words
     @Binding var selection: Value
     let rows: Rows
@@ -64,10 +64,12 @@ struct Picker<Value: Hashable, Rows: View>: View {
 }
 
 /// One of several, in a menu, where they are too long for a row.
-struct Menued<Value: Hashable>: View {
+struct Menued<Value: Hashable>: Row {
     let words: Words, values: [Value]
     @Binding var chosen: Value
     let name: (Value) -> String
+
+    var said: [String] { values.map(name) }
 
     init(_ words: Words, _ values: [Value], _ chosen: Binding<Value>, _ name: @escaping (Value) -> String) { (self.words, self.values, _chosen, self.name) = (words, values, chosen, name) }
     init(_ title: String, _ about: String?, _ values: [Value], _ chosen: Binding<Value>, _ name: @escaping (Value) -> String) { self.init(Words(title, about), values, chosen, name) }
@@ -78,10 +80,12 @@ struct Menued<Value: Hashable>: View {
 }
 
 /// One of a few values side by side: beside the name, or under it where the explanation would have too little room.
-struct Choice<Value: Hashable>: View {
+struct Choice<Value: Hashable>: Row {
     let words: Words, values: [Value]
     @Binding var chosen: Value
     let name: (Value) -> String
+
+    var said: [String] { values.map(name) }
 
     init(_ words: Words, _ values: [Value], _ chosen: Binding<Value>, _ name: @escaping (Value) -> String) { (self.words, self.values, _chosen, self.name) = (words, values, chosen, name) }
     init(_ title: String, _ about: String?, _ values: [Value], _ chosen: Binding<Value>, _ name: @escaping (Value) -> String) { self.init(Words(title, about), values, chosen, name) }
@@ -117,7 +121,7 @@ struct Choice<Value: Hashable>: View {
 }
 
 /// A row with something else beside its name.
-struct Labeled<Content: View>: View {
+struct Labeled<Content: View>: Row {
     let words: Words
     let content: Content
 
@@ -180,7 +184,7 @@ struct TypedNumber: View {
 }
 
 /// A whole number with its words. `usual`: the value that it begins with, where the explanation is to name it.
-struct Number: View {
+struct Number: Row {
     let words: Words
     @Binding var value: Int
     let range: ClosedRange<Int>
@@ -201,12 +205,13 @@ struct Number: View {
 }
 
 /// How loud the metronome is: one number for every training, wherever it is changed.
-struct MetronomeVolume: View {
+struct MetronomeVolume: Row {
     @Environment(Player.self) private var player
+    let words = Words("Metronome volume", "How loud it ticks, in every training, from the iPad and from the piano. It changes at once, also while you play.")
 
     var body: some View {
         @Bindable var player = player
-        Number("Metronome volume", "How loud it ticks, in every training, from the iPad and from the piano. It changes at once, also while you play.", usual: 100, $player.clickLevel, Player.clickLevels, step: 5) { "\($0)%" }
+        Number(words, usual: 100, $player.clickLevel, Player.clickLevels, step: 5) { "\($0)%" }
     }
 }
 
@@ -229,7 +234,7 @@ struct MetronomeButton: View {
 }
 
 /// The same in a bar where there is no room for its name.
-struct BareNumber<Value: Strideable>: View {
+struct BareNumber<Value: Strideable>: Row {
     let words: Words
     @Binding var value: Value
     let range: ClosedRange<Value>
@@ -247,7 +252,7 @@ struct BareNumber<Value: Strideable>: View {
 }
 
 /// From one level to another, on the app's scale in steps of a half; kept in tenths of the own measure.
-struct Levels: View {
+struct Levels: Row {
     let words: Words
     let scale: Scale
     @Binding var low: Int
@@ -281,7 +286,7 @@ struct Levels: View {
 }
 
 /// One level on the app's scale, or none.
-struct OwnLevel: View {
+struct OwnLevel: Row {
     let words: Words
     @Binding var level: Double?
 
@@ -297,7 +302,7 @@ struct OwnLevel: View {
 }
 
 /// A number in steps of a half.
-struct Factor: View {
+struct Factor: Row {
     let words: Words
     @Binding var value: Double
     let range: ClosedRange<Double>
@@ -314,7 +319,7 @@ struct Factor: View {
     }
 }
 
-struct Seconds: View {
+struct Seconds: Row {
     let words: Words
     @Binding var value: Double
     let least: Double, most: Double
@@ -333,7 +338,7 @@ struct Seconds: View {
 }
 
 /// Something that is judged or not, and how far off is still green.
-struct Limit: View {
+struct Limit: Row {
     let words: Words
     @Binding var on: Bool
     @Binding var value: Int
@@ -373,7 +378,7 @@ struct Limit: View {
 }
 
 /// How many of the most frequent chords, and how much of all written chords they are. The steps grow with the number.
-struct ChordCount: View {
+struct ChordCount: Row {
     let words: Words
     let settings: Settings
     @Binding var count: Int
@@ -401,7 +406,7 @@ struct ChordCount: View {
 }
 
 /// A color, by its red, green and blue from 0 to 1.
-struct Tint: View {
+struct Tint: Row {
     let words: Words
     @Binding var parts: [Double]
 
@@ -421,7 +426,7 @@ struct Tint: View {
 }
 
 /// Something to type, with its name in the empty field.
-struct Typed: View {
+struct Typed: Row {
     let words: Words
     @Binding var text: String
 
@@ -440,6 +445,19 @@ extension Settings {
     static let first = Settings()
 }
 
+/// The pages that several trainings lead to.
+extension Words {
+    static let strictness = Words("Strictness", "What is right, early, late, too short or too long, and how even it has to be.")
+    static let beat = Words("Count-off and metronome", "The count before the start, the ticks while you play, how loud they are, and more of them where the beats are slow.")
+    static let gettingFaster = Words("Tempo and practice round", "How fast a new exercise begins, how often it is tried there, and by which steps it gets faster.")
+    static let signs = Words("Loudness signs", "How hard a key is struck for each sign, from ppp to fff.")
+    static let look = Words("Sheet music and colors", "The colors of right and wrong notes, the size of the music, the cursor, and when the page moves on.")
+    static let notices = Words("Breaks and messages", "When the app suggests a break, and how long a message stands on the page or whether practice waits for you.")
+    static let verdict = Words("Your own verdict first", "In which trainings you say first whether it was right, before the app shows its own verdict.")
+    static let questions = Words("Questions", "The wait before the first one, and the size of the staff.")
+    static let pedals = Words("Pedals", "Which pedals or keys of the piano start, pause and press the buttons on the page, and whether an exercise waits for them.")
+}
+
 /// Settings that stand on more than one page: the same words everywhere.
 extension Words {
     static let automatic = Words("Automatic", "The app chooses what comes next, by what went right and wrong before. Off: only what is chosen on this page.")
@@ -452,7 +470,7 @@ extension Words {
     static let goalScales = Words("Goal tempo for scales", "A scale gets faster up to here and is done when it is perfect at this tempo. Chords, octaves and leaps are done at less.")
     static let goalRhythms = Words("Goal tempo for rhythms", "A rhythm gets faster up to here and is done when it is perfect at this tempo. Fast figures are done at less. In 6/8, 9/8 and 12/8: dotted quarter notes.")
 
-    static let tempo = Words("Tempo", nil)
+    static let tempo = Words("Tempo", "How fast it goes, in beats a minute.")
     static let metronome = Words("Metronome", "Ticks while you play, on the beats of the metre: quarters in 4/4, halves in 2/2, dotted quarters in 6/8. Off: only the count before the start ticks.")
     static let pianoClicks = Words("Metronome from the piano", "The piano ticks with two clicks of its own, also in its headphones. Off, or where the piano does not answer: the iPad ticks with its two.")
     static let listen = Words("Listen first", "The app plays the exercise, or the line to copy, once before you play it.")
