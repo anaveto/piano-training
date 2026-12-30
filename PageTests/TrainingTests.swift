@@ -20,6 +20,8 @@ import Testing
     /// Goes to a page of the menu that lies open at a training, does something there, and closes the menu.
     private func shared(_ app: Visit, _ name: String, _ change: () async throws -> Void) async throws {
         try await app.tap("Settings")
+        try await app.wait(5, "the menu does not open") { app.drawn.window.rootViewController?.presentedViewController != nil }
+        try await app.drawn.settle()
         try await app.scroll(to: name, .button)
         try await app.tap(name)
         try await change()
@@ -278,7 +280,8 @@ import Testing
             #expect(Settings.load().rightColor == Store.shared.settings.rightColor)
         }
         func points(_ colour: [Double]) -> Int { app.drawn.picture.count(in: app.drawn.window.bounds) { r, g, b in zip([r, g, b], colour).allSatisfy { abs(Double($0) - 255 * $1) < 12 } } }
-        try await app.wait(20, "no right note") { app.everything.contains { $0.label!.hasPrefix("Line ") && $0.value?.hasPrefix("green 0") == false && $0.value?.hasPrefix("green ") == true } }
+        // A round in free tempo comes first, and a count-off.
+        try await app.wait(45, "no right note") { app.everything.contains { $0.label!.hasPrefix("Line ") && $0.value?.hasPrefix("green 0") == false && $0.value?.hasPrefix("green ") == true } }
         #expect(points(blue) > 20 && points(green()) == 0, "\(points(blue)), \(points(green()))")
         try await app.tap("Settings")
         try await app.back()
