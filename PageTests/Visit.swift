@@ -47,7 +47,7 @@ import Testing
     }
 
     /// Whether a finger reaches the middle of it: of a row that is cut off, only what is on the page counts as hittable.
-    func isReached(_ it: ElementSnapshot?) -> Bool { it.map { $0.isHittable && drawn.window.bounds.insetBy(dx: 0, dy: 4).contains(CGPoint(x: $0.frame.midX, y: $0.frame.midY)) } == true }
+    func isReached(_ it: ElementSnapshot?, edge: CGFloat = 4) -> Bool { it.map { $0.isHittable && drawn.window.bounds.insetBy(dx: 0, dy: edge).contains(CGPoint(x: $0.frame.midX, y: $0.frame.midY)) } == true }
 
     /// Waits until it is so: at most as long as nobody would wait for the app.
     @discardableResult func wait(_ seconds: Double = 5, _ what: String, _ place: SourceLocation = #_sourceLocation, until isSo: () -> Bool) async throws -> Bool {
@@ -80,10 +80,12 @@ import Testing
     func scroll(to name: String, _ traits: UIAccessibilityTraits = [], begins: Bool = false, _ place: SourceLocation = #_sourceLocation) async throws {
         for _ in 0..<2 {
             for _ in 0..<40 {
-                if isReached(one(name, traits, begins: begins)) { return }
+                // At the very edge the next change of the page would take it away.
+                if isReached(one(name, traits, begins: begins), edge: 40) { return }
                 guard drawn.goOn() else { break }
                 try await drawn.settle()
             }
+            if isReached(one(name, traits, begins: begins)) { return }
             for list in drawn.views(UIScrollView.self) where list.isScrollEnabled { list.setContentOffset(CGPoint(x: list.contentOffset.x, y: -list.adjustedContentInset.top), animated: false) }
             try await drawn.settle()
         }
