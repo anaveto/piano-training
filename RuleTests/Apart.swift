@@ -5,14 +5,20 @@ private final class Here {}
 /// The app's files lie in the bundle of the tests, not in that of the program that runs them.
 enum Bundle { static let main = Foundation.Bundle(for: Here.self) }
 
+/// What the app keeps lies apart from the Mac's user, and from the tests that run beside these (tools/rules.sh).
+final class UserDefaults: Foundation.UserDefaults, @unchecked Sendable {
+    static let name = "org.example.pianotraining.rules" + (ProcessInfo.processInfo.environment["PART"].map { "." + $0 } ?? "")
+    private static let own = UserDefaults(suiteName: name)!
+    override class var standard: UserDefaults { own }
+}
+
 /// Nothing of the Mac's user is read or written.
 extension URL { static var applicationSupportDirectory: URL { scratch.appending(path: "Application Support") } }
 
 /// As at the first start of the app: nothing is kept, and no check-up comes first.
 @MainActor func begin() {
-    let own = UserDefaults.standard
-    own.dictionaryRepresentation().keys.filter { own.persistentDomain(forName: Foundation.Bundle.main.bundleIdentifier ?? "xctest")?[$0] != nil }.forEach(own.removeObject)
-    own.register(defaults: ["checkUp": false])
+    UserDefaults.standard.removePersistentDomain(forName: UserDefaults.name)
+    UserDefaults.standard.register(defaults: ["checkUp": false])
     settle()
     Waits.shared.end()
     Clock.now = 1000

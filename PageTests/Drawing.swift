@@ -1,5 +1,6 @@
 import CoreMIDI
 import SwiftUI
+import Testing
 @testable import PianoTraining
 
 /// A page in a window of the app, as large as an iPad, set up with its data and drawn: nothing is tapped to reach it.
@@ -10,8 +11,18 @@ import SwiftUI
     static let upright = CGSize(width: 820, height: 1180), across = CGSize(width: 1180, height: 820)
     let window: UIWindow, size: CGSize
 
-    init(_ page: some View, _ size: CGSize) {
+    /// Turns the iPad until the app is as large as this.
+    static func turn(to size: CGSize) async throws {
+        let scene = try #require(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
+        guard scene.coordinateSpace.bounds.size != size else { return }
+        scene.requestGeometryUpdate(.iOS(interfaceOrientations: size.width > size.height ? .landscapeRight : .portrait))
+        for _ in 0..<100 where scene.coordinateSpace.bounds.size != size { try await Task.sleep(for: .milliseconds(50)) }
+        try #require(scene.coordinateSpace.bounds.size == size)
+    }
+
+    init(_ page: some View, _ size: CGSize) async throws {
         self.size = size
+        try await Self.turn(to: size)
         // Else SwiftUI tells nothing of what is on the page. The same way as https://github.com/cashapp/AccessibilitySnapshot (ASAccessibilityEnabler.m).
         let library = (ProcessInfo.processInfo.environment["IPHONE_SIMULATOR_ROOT"] ?? "") + "/usr/lib/libAccessibility.dylib"
         if let enable = dlsym(dlopen(library, RTLD_LOCAL | RTLD_NOW), "_AXSSetAutomationEnabled") { unsafeBitCast(enable, to: (@convention(c) (Int32) -> Void).self)(1) }
