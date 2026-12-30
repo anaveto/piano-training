@@ -148,6 +148,37 @@ import Testing
         #expect(fault == "short" || !named.isEmpty && named != says, "\(named)")
     }
 
+    /// By ear, too, colour and verdict are one: where every struck key is green and no note is told as missed, all points are there.
+    @Test func greenByEarIsPerfect() throws {
+        let music = [sheet([(0, "C4:4 D4:4 E4:4 F4:4 | G4:4 r:4 A4:2")]), sheet([(0, "C4:8 r:8 E4:8 F4:8 r:4 G4:4 | A4:8 G4:8 r:4 C4:2")]), sheet([(0, "C4+E4+G4:2 r:4 C4+F4+A4:4 | B3+F4+G4:4 r:4 C4+E4+G4:2")])]
+        var dice = Dice(), wrong: [String] = [], green = 0, failed = 0
+        for (number, line) in music.enumerated() {
+            let piece = try line.engraved(theEngraver, tolerant: true).piece
+            for round in 0..<240 {
+                let tapping = Passage.Tapping(share: 100, isByEar: true, isCopied: true, secret: Set(piece.notes.indices))
+                let own = Passage(piece, Settings(), tempo: [40, 60, 90, 120][round % 4], extract: ("x", "", 1), tapping: tapping)
+                own.bars = line.begins; own.schedule(start: 100, tick: own.pace)
+                let all = exact(own), chosen = Int.random(in: all.indices, using: &dice), much = Double.random(in: 0...1, using: &dice)
+                play(own, all.enumerated().flatMap { index, hit -> [Hit] in
+                    guard index == chosen else { return [hit] }
+                    return switch round / 4 % 6 {
+                    case 1: [Hit(key: hit.key, on: hit.on + 0.3 * much, off: hit.off + 0.3 * much)]
+                    case 2: [Hit(key: hit.key, on: hit.on - 0.3 * much, off: hit.off)]
+                    case 3: [Hit(key: hit.key, on: hit.on, off: hit.on + much * (hit.off - hit.on))]
+                    case 4: [Hit(key: hit.key, on: hit.on, off: hit.off + 1.5 * much)]
+                    case 5: much < 0.5 ? [] : [Hit(key: hit.key + 1, on: hit.on, off: hit.off)]
+                    default: [hit]
+                    }
+                })
+                let isGreen = own.presses.allSatisfy { own.mark($0) == .right } && own.flaws(isPerfect: true) { own.bar(at: $0) }.isEmpty, isWhole = own.score.points == Double(own.score.count)
+                if isGreen { green += 1 }; if !isWhole { failed += 1 }
+                if isGreen != isWhole { wrong.append("line \(number), round \(round), kind \(round / 4 % 6): \(isGreen ? "green, and not all points" : "all points, and not green"): \(own.score) \(own.account)") }
+            }
+        }
+        #expect(wrong.isEmpty, "\(wrong.count) of 720: \(wrong.prefix(5).joined(separator: "\n"))")
+        #expect(green > 100 && failed > 100, "\(green) green, \(failed) failed")
+    }
+
     /// The same in Improvisation: keys that were all green copied the line perfectly, and where one is yellow, red or missing the page names it.
     @Test(arguments: ["tones", "scale", "guide", "motif"], [0.0, 0.3, 0.5, -0.5, 0.9])
     func copiedLine(_ way: String, _ late: Double) throws {
