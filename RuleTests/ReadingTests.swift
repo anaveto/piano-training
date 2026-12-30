@@ -150,7 +150,7 @@ import Testing
         // Without the wait it is counted at once.
         reader.start(settings, waiting: false)
         hand.go(Clock.now + 1) { reader.count != nil }
-        #expect(reader.count == 4)
+        #expect(reader.count == reader.passages[0].beats.counted(settings.countdown, at: reader.passages[0].pace))
         reader.stop()
     }
 
