@@ -368,9 +368,20 @@ func tunes() {
         return leak
     }
 
+    /// A check-up asks rows, too: they are left here, as they are played from their page.
+    func leaveRows(_ seconds: Double = 30) {
+        while isRow, let own = trainer as? EarTrainer {
+            own.rows.skip()
+            wait(seconds) { !isRow }
+            guard !isRow else { return }
+            wait(seconds) { isOpen && given == nil || Notices.shared.holds || isRow }
+        }
+    }
+
     /// Waits for a question. A message that holds the work is taken away: the page stops the training for it, and starts it again.
     func next(_ seconds: Double = 30) {
-        wait(seconds) { isOpen && given == nil || Notices.shared.holds }
+        wait(seconds) { isOpen && given == nil || Notices.shared.holds || isRow }
+        leaveRows()
         guard Notices.shared.holds else { return }
         trainer.stop(); Notices.shared.dismiss(); trainer.start(settings)
         wait(seconds) { isOpen }
@@ -482,7 +493,8 @@ func tunes() {
             if Notices.shared.holds != isOver || Notices.shared.holds && rig.isOpen && rig.chords == nil { wrong("the message: \(Notices.shared.holds), a question \(rig.isOpen)") }
             if isOver {
                 rig.trainer.stop(); Notices.shared.dismiss(); rig.trainer.start(rig.settings)
-                wait(30) { rig.isOpen }
+                wait(30) { rig.isOpen || rig.isRow }
+                rig.leaveRows()
                 if !rig.isOpen || Notices.shared.holds { wrong("no question after the message") }
             }
             counted("after the message")

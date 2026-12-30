@@ -1992,6 +1992,8 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
             if reader.rows.map(\.id) != Array(reader.rows.indices) || reader.rows[reader.current].passage !== again { odd.append("\(way): the rows are out of order") }
             let before = known(number)
             (hand.done, hand.queue) = ([], [])
+            // The break may have gone on to the next one, where all notes were played, and the row at the top is another one.
+            hand.skipped()
             reader.resume()
             hand.go(Clock.now + 900) { reader.phase == .stopped || reader.answered > place }
             if reader.answered != place + 1 || percent(again) < 90 { odd.append("\(way): judged \(reader.answered) of \(place + 1), \(percent(again)) %") }
