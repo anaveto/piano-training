@@ -1,7 +1,8 @@
 import Foundation
 
-/// The sound of the metronome. The mechanical click is the one that the app had; the others are made by tools/make-metronomes.py, after the
-/// two metronomes of metronomes.wav. Each has a beat click and a subdivision click of the same voice, slightly higher and shorter.
+/// A metronome sound on the iPad, one of the WAV pairs the app plays. The mechanical click is the one that the app had; the others are made by
+/// tools/make-metronomes.py, after the two metronomes of metronomes.wav. Each has a beat click and a subdivision click of the same voice, slightly
+/// higher and shorter. The saved `clickSound` of older versions still names one of these.
 enum MetronomeSound: String, CaseIterable, Sendable {
     case kdm3 = "Korg KDM-3"
     case pianoMarvel = "Piano Marvel"
@@ -49,9 +50,10 @@ enum MetronomeSound: String, CaseIterable, Sendable {
         return self == .mechanical && there ? Self.privateClicks : resourceNames
     }
 
-    /// The two GM2 percussion notes of the piano's Standard Drum Set on MIDI channel 10 for this sound: the beat click and the higher, shorter
-    /// subdivision click. Note numbers follow the drum map: the low wood block is 77 and the high 76, the low agogo 68 and the high 67. The device
-    /// log shows 31, 33, 34, 37 and 42 sent to the CA701; the other notes follow the CA-series Standard Set map (CN43/CA97 manual).
+    /// The two GM2 percussion notes on MIDI channel 10 that this sound meant when the piano played a chosen sound: the beat click and the higher,
+    /// shorter subdivision click. Older saved choices still migrate with this pair (MetronomeSounds.legacy). Note numbers follow the drum map: the low
+    /// wood block is 77 and the high 76, the low agogo 68 and the high 67. The device log shows 31, 33, 34, 37 and 42 sent to the CA701; the other
+    /// notes follow the CA-series Standard Set map (CN43/CA97 manual).
     var pianoNotes: (beat: UInt8, subdivision: UInt8) {
         switch self {
         case .kdm3: return (33, 32)
@@ -60,6 +62,121 @@ enum MetronomeSound: String, CaseIterable, Sendable {
         case .woodblock: return (77, 76)
         case .beep: return (68, 67)
         }
+    }
+}
+
+/// One percussion sound of the piano's Standard Drum Set on MIDI channel 10, the GM2 drum map from High Q 27 to Open Surdo 87. These are the
+/// piano's sounds that can be used for the metronome without its melodic key sounds. Names and notes follow Kawai's CA-series DRUM SOUND MAPPING
+/// (Standard Set, CN43/CA97 manual) and the GM2 map; the CA701's MIDI manual lists the drum sets on channel 10 at bank 120/0 (Pop Set program 1).
+struct PianoDrumSound: Hashable, Identifiable, Sendable {
+    let note: UInt8
+    let name: String
+
+    var id: UInt8 { note }
+
+    init(note: UInt8, name: String) { (self.note, self.name) = (note, name) }
+
+    /// All sounds of the Standard Set, in note order.
+    static let all: [PianoDrumSound] = [
+        .init(note: 27, name: "High Q"), .init(note: 28, name: "Slap"), .init(note: 29, name: "Scratch Push"), .init(note: 30, name: "Scratch Pull"),
+        .init(note: 31, name: "Sticks"), .init(note: 32, name: "Square Click"), .init(note: 33, name: "Metronome Click"), .init(note: 34, name: "Metronome Bell"),
+        .init(note: 35, name: "Acoustic Bass Drum"), .init(note: 36, name: "Bass Drum 1"), .init(note: 37, name: "Side Stick"), .init(note: 38, name: "Acoustic Snare"),
+        .init(note: 39, name: "Hand Clap"), .init(note: 40, name: "Electric Snare"), .init(note: 41, name: "Low Floor Tom"), .init(note: 42, name: "Closed Hi-hat"),
+        .init(note: 43, name: "High Floor Tom"), .init(note: 44, name: "Pedal Hi-hat"), .init(note: 45, name: "Low Tom"), .init(note: 46, name: "Open Hi-hat"),
+        .init(note: 47, name: "Low-Mid Tom"), .init(note: 48, name: "High-Mid Tom"), .init(note: 49, name: "Crash Cymbal 1"), .init(note: 50, name: "Hi Tom"),
+        .init(note: 51, name: "Ride Cymbal 1"), .init(note: 52, name: "Chinese Cymbal"), .init(note: 53, name: "Ride Bell"), .init(note: 54, name: "Tambourine"),
+        .init(note: 55, name: "Splash Cymbal"), .init(note: 56, name: "Cowbell"), .init(note: 57, name: "Crash Cymbal 2"), .init(note: 58, name: "Vibra-slap"),
+        .init(note: 59, name: "Ride Cymbal 2"), .init(note: 60, name: "High Bongo"), .init(note: 61, name: "Low Bongo"), .init(note: 62, name: "Mute Hi Conga"),
+        .init(note: 63, name: "Open Hi Conga"), .init(note: 64, name: "Low Conga"), .init(note: 65, name: "High Timbale"), .init(note: 66, name: "Low Timbale"),
+        .init(note: 67, name: "High Agogo"), .init(note: 68, name: "Low Agogo"), .init(note: 69, name: "Cabasa"), .init(note: 70, name: "Maracas"),
+        .init(note: 71, name: "Short Whistle"), .init(note: 72, name: "Long Whistle"), .init(note: 73, name: "Short Guiro"), .init(note: 74, name: "Long Guiro"),
+        .init(note: 75, name: "Claves"), .init(note: 76, name: "Hi Wood Block"), .init(note: 77, name: "Low Wood Block"), .init(note: 78, name: "Mute Cuica"),
+        .init(note: 79, name: "Open Cuica"), .init(note: 80, name: "Mute Triangle"), .init(note: 81, name: "Open Triangle"), .init(note: 82, name: "Shaker"),
+        .init(note: 83, name: "Jingle Bell"), .init(note: 84, name: "Bell Tree"), .init(note: 85, name: "Castanets"), .init(note: 86, name: "Mute Surdo"),
+        .init(note: 87, name: "Open Surdo"),
+    ]
+
+    /// The note as one of the sounds of the Standard Set; nil outside 27...87.
+    init?(note: Int) {
+        guard let own = Self.all.first(where: { Int($0.note) == note }) else { return nil }
+        self = own
+    }
+
+    static let lowWoodBlock = PianoDrumSound(note: 77)!
+    static let hiWoodBlock = PianoDrumSound(note: 76)!
+    /// What a new choice begins with: the pair the Woodblock option used, 77 for a beat and 76 for a subdivision.
+    static let defaultBeat = lowWoodBlock, defaultSubdivision = hiWoodBlock
+
+    /// The list goes round: after the last sound comes the first, before the first the last.
+    func shifted(by delta: Int) -> PianoDrumSound {
+        guard let index = Self.all.firstIndex(of: self) else { return self }
+        let count = Self.all.count
+        return Self.all[((index + delta) % count + count) % count]
+    }
+
+    var next: PianoDrumSound { shifted(by: 1) }
+    var previous: PianoDrumSound { shifted(by: -1) }
+}
+
+/// The four metronome sound choices: beat and subdivision on the piano (channel-10 drum notes) and on the iPad (the app's WAV pairs).
+struct MetronomeSounds: Equatable, Sendable {
+    var keyboardBeat: PianoDrumSound
+    var keyboardSubdivision: PianoDrumSound
+    var ipadBeat: MetronomeSound
+    var ipadSubdivision: MetronomeSound
+
+    static let keyboardBeatKey = "keyboardBeatSound"
+    static let keyboardSubdivisionKey = "keyboardSubdivisionSound"
+    static let ipadBeatKey = "ipadBeatSound"
+    static let ipadSubdivisionKey = "ipadSubdivisionSound"
+
+    /// Where nothing is saved: the Woodblock pair on the piano (77/76) and the Korg KDM-3 pair on the iPad.
+    static let first = MetronomeSounds(keyboardBeat: .defaultBeat, keyboardSubdivision: .defaultSubdivision,
+                                       ipadBeat: MetronomeSound.default, ipadSubdivision: MetronomeSound.default)
+
+    /// The four choices that an older version's single chosen sound meant: its piano pair and its iPad pair.
+    static func legacy(_ sound: MetronomeSound) -> MetronomeSounds {
+        let notes = sound.pianoNotes
+        return MetronomeSounds(keyboardBeat: PianoDrumSound(note: Int(notes.beat)) ?? .defaultBeat,
+                               keyboardSubdivision: PianoDrumSound(note: Int(notes.subdivision)) ?? .defaultSubdivision,
+                               ipadBeat: sound, ipadSubdivision: sound)
+    }
+
+    /// The saved choices. A missing or unknown new key takes what the old single sound gave; without that, the first values.
+    static func load(from defaults: UserDefaults = .standard) -> MetronomeSounds {
+        let old = defaults.string(forKey: MetronomeSound.defaultsKey).flatMap(MetronomeSound.init(rawValue:))
+        let base = old.map(legacy) ?? .first
+        func note(_ key: String, _ fallback: PianoDrumSound) -> PianoDrumSound {
+            guard let saved = defaults.object(forKey: key) as? Int else { return fallback }
+            return PianoDrumSound(note: saved) ?? fallback
+        }
+        func sound(_ key: String, _ fallback: MetronomeSound) -> MetronomeSound {
+            guard let saved = defaults.string(forKey: key) else { return fallback }
+            return MetronomeSound(rawValue: saved) ?? fallback
+        }
+        return MetronomeSounds(keyboardBeat: note(keyboardBeatKey, base.keyboardBeat),
+                               keyboardSubdivision: note(keyboardSubdivisionKey, base.keyboardSubdivision),
+                               ipadBeat: sound(ipadBeatKey, base.ipadBeat),
+                               ipadSubdivision: sound(ipadSubdivisionKey, base.ipadSubdivision))
+    }
+
+    func save(to defaults: UserDefaults = .standard) {
+        defaults.set(Int(keyboardBeat.note), forKey: Self.keyboardBeatKey)
+        defaults.set(Int(keyboardSubdivision.note), forKey: Self.keyboardSubdivisionKey)
+        defaults.set(ipadBeat.rawValue, forKey: Self.ipadBeatKey)
+        defaults.set(ipadSubdivision.rawValue, forKey: Self.ipadSubdivisionKey)
+    }
+}
+
+/// The listen button: 60 beats a minute, with one subdivision between each pair of beats, so that both chosen sounds are heard.
+enum MetronomeAudition {
+    static let tempo = 60
+    static let beatSeconds = 60.0 / Double(tempo)
+    static let interval = beatSeconds / 2
+
+    /// The click at `index` of the audition: every other one is a beat, the ones between are subdivisions.
+    static func click(_ index: Int) -> (strong: Bool, between: Bool) {
+        (strong: index % 2 == 0, between: index % 2 != 0)
     }
 }
 
