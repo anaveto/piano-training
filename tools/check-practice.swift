@@ -162,8 +162,8 @@ func round(of climb: Climb, _ isClean: Bool) -> Climb.Turn { if case .free = cli
                 }
                 before = block.subject
                 clock += 4; practice.begin(); statistics.begin(block.subject, now: clock); practice.practise(); course.begin()
-                // Where next to nothing is left to learn, nearly all is right.
-                let isLearned = course.strength > 0.9
+                // Where nothing new is left, nearly all is right.
+                let isLearned = course.items(.waiting).isEmpty
                 var previous: [Int] = [], rounds = 0
                 func note(_ seconds: Double) {
                     report.time[block.subject, default: 0] += seconds
@@ -269,10 +269,11 @@ func round(of climb: Climb, _ isClean: Bool) -> Climb.Turn { if case .free = cli
                             waits += 60 * 4 * beat / tempo + 1
                             let off = tempo / (able(key) * .random(in: 0.98...1.02))
                             // Its own length, or four bars, and the time to the next one: four beats and a moment.
-                            clock += (block.subject == .passages ? 1200 : 60 * length(exercise.group, key)) / tempo + 1
+                            let beats = block.subject == .passages ? 20 : length(exercise.group, key)
+                            clock += 60 * beats / tempo + 1
                             practice.practise(); keys.insert(key); count += 1
                             let turn = round(of: climb, off <= 1 ? .random(in: 0..<1) >= 0.03 : off < 1.03 && Bool.random())
-                            climb.seconds += 60 * length(exercise.group, key) / tempo
+                            climb.seconds += 60 * beats / tempo
                             _ = climb.count(turn, settings.push, isLate: Speeds.shared.climbs(today: exercise.id).filter { $0.key != key }.reduce(climb.seconds) { $0 + $1.seconds } >= 600)
                             _ = Speeds.shared.keep(climb, of: exercise.id, clean: turn == .clean ? Int(tempo) : nil)
                         }
@@ -565,7 +566,7 @@ func round(of climb: Climb, _ isClean: Bool) -> Climb.Turn { if case .free = cli
         if it.endless.count > 8 { expect("the time without end has improvisation and melodies by ear, too", ["solo.", "byEar."].allSatisfy { own in it.endless.prefix(8).contains { $0.id.hasPrefix(own) } }) }
         expect("the weakest and what waited longest first, what never ends only when all had their turn \(it.unordered.prefix(3))", it.unordered.isEmpty)
         expect("nothing is played more often on a day than it should \(it.often.count) \(it.often.prefix(3))", it.often.isEmpty)
-        expect("right between 72 and 95 % in each, while there is something to learn", it.clean.filter { ![.technique, .passages, .rhythm].contains($0.key) && $0.value.1 > 100 }.allSatisfy { (0.72...0.95).contains($0.value.0 / Double($0.value.1)) })
+        expect("right between 72 and 95 % in each, while there is something new", it.clean.filter { ![.technique, .passages, .rhythm].contains($0.key) && $0.value.1 > 100 }.allSatisfy { (0.72...0.95).contains($0.value.0 / Double($0.value.1)) })
         // Weak ones catch up: at the end the trainings lie nearer to each other than what they gained.
         let end = it.stages.last!.strengths, start = it.stages.first!.strengths
         expect("the weakest training gained \(per(end.values.min()! - start.values.min()!))", end.values.min()! > start.values.min()! + 0.01)
