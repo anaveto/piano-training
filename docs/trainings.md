@@ -131,6 +131,7 @@ Rhythms to read, or to echo by ear, with one hand or two, on any key or on notes
 - Any 1 to 24 notes of one hand against 1 to 24 of the other.
 - The metronome ticks the beat of the metre, here and in every other training: halves in 2/2, dotted quarters in 6/8, dotted halves in 6/4, groups of two and three eighths in 5/8 and 7/8.
 - The metronome can tick on some beats only. Below 60 beats a minute smaller, higher ticks stand between the beats, here and in every other training with a beat.
+- Its sound can be chosen, one for the beats and one for the ticks between them, from the drum sounds of the piano and from five sounds of the iPad, each with a volume of its own. "Listen to the metronome" plays them at any tempo and time signature.
 - A new rhythm comes as a practice round first, which is not graded. Then it begins at 60 beats a minute and gets faster while it is perfect. The bars stay the same until they are learned. After a mistake come four rounds in free tempo, then a slower one. The aim is 120 beats a minute.
 
 ## Making music
