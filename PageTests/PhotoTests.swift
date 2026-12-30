@@ -18,8 +18,18 @@ import Testing
             for line in 0..<6 { ("Milk, bread and eggs" as NSString).draw(at: CGPoint(x: 60, y: 80 + 60 * line), withAttributes: [.font: UIFont.systemFont(ofSize: 28)]) }
         }
     }()
-    /// The page of the editor's cases as the app prints it, as large as it can.
-    private static func print() async throws -> Data { try await PrintedScore.pdf(of: EditorTests.page.file(), title: "A page", composer: "", size: PrintedScore.sizes.upperBound) }
+    /// Staves with heads, their lines 24 points apart: as large that they are seen on a page that is not sharp, too.
+    private static let staves: UIImage = {
+        let format = UIGraphicsImageRendererFormat(); format.scale = 1
+        return UIGraphicsImageRenderer(size: CGSize(width: 1600, height: 2000), format: format).image { page in
+            UIColor.white.setFill(); page.fill(CGRect(x: 0, y: 0, width: 1600, height: 2000)); UIColor.black.setFill()
+            for staff in 0..<8 {
+                let top = 140 + 225 * Double(staff)
+                for line in 0..<5 { page.fill(CGRect(x: 100, y: top + 24 * Double(line), width: 1400, height: 3)) }
+                for note in 0..<16 { page.cgContext.fillEllipse(in: CGRect(x: 250 + 78 * Double(note), y: top + 12 * Double(note % 7), width: 30, height: 24)) }
+            }
+        }
+    }()
     /// Twelve bars in the signs of a font for notes, four to a line, as a program for notes leaves them in its file. The sixth has three of its four quarters.
     private static func engraved() -> Data {
         UIGraphicsPDFRenderer(bounds: CGRect(x: 0, y: 0, width: 595, height: 842)).pdfData { file in
@@ -50,10 +60,6 @@ import Testing
                 }
             }
         }
-    }
-    private static func picture(of pdf: Data) throws -> UIImage {
-        let page = try #require(PDFDocument(data: pdf)?.page(at: 0)), box = page.bounds(for: .cropBox)
-        return PhotoReader.upright(page.thumbnail(of: CGSize(width: 1600, height: 1600 * box.height / box.width), for: .cropBox), most: 2600)
     }
     private static func blurred(_ picture: UIImage, _ radius: Float) throws -> UIImage {
         let image = CIImage(cgImage: try #require(picture.cgImage)), filter = CIFilter.gaussianBlur()
@@ -119,8 +125,8 @@ import Testing
 
     /// It is asked about before the reading: taken again, nothing is kept.
     @Test func aBlurredPageIsTakenAgain() async throws {
-        let sharp = try Self.picture(of: await Self.print()), soft = try Self.blurred(sharp, 5)
-        #expect(!ScanTurn.needed(sharp.cgImage!).look.isBlurred)
+        let soft = try Self.blurred(Self.staves, 5), looks = [Self.staves, soft].map { ScanTurn.needed($0.cgImage!).look }
+        #expect(!looks[0].isBlurred && looks[1].isBlurred, "\(looks)")
         let told = Told(), app = try await editor(soft)
         try await app.see("Page 1 is blurred", within: 20)
         #expect(app.drawn.faults.isEmpty)
@@ -132,7 +138,7 @@ import Testing
 
     /// Read as it is, the reading goes on, and the log says so.
     @Test func aBlurredPageIsReadAsItIs() async throws {
-        let told = Told(), app = try await editor(try Self.blurred(Self.picture(of: await Self.print()), 5))
+        let told = Told(), app = try await editor(try Self.blurred(Self.staves, 5))
         try await app.see("Page 1 is blurred", within: 20)
         try await app.tap("Read it as it is")
         try await app.see("Reading the notes")
