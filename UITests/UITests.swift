@@ -6539,6 +6539,7 @@ final class UITests: XCTestCase {
             stands(at: "80%", subVolume, "Subdivision volume")
             seek(app.buttons["90, Listen tempo"].firstMatch)
             XCTAssertTrue(app.staticTexts["90 quarter notes a minute"].waitForExistence(timeout: 3), "the listen tempo stays")
+            seek(menuButton("Listen time signature"))
             XCTAssertTrue(any("3/4").waitForExistence(timeout: 3), "the listen time signature stays")
             seek(menuButton("iPad beat sound"))
             XCTAssertTrue(any("Piano Marvel").waitForExistence(timeout: 5))

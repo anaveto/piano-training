@@ -174,9 +174,15 @@ struct MetronomeSubdivisionVolume: Row {
     }
 }
 
+extension EnvironmentValues {
+    /// Outside a list, as at the metronome's button: iOS leaves out the name of a menu there, and there is little room for explanations.
+    @Entry var isBrief = false
+}
+
 /// The sounds of the metronome, one after another: the arrows and the menu, and the eye that hides the one that is chosen, or brings it back.
 struct SoundPicker<Sound: ListedSound>: View {
     @Environment(Player.self) private var player
+    @Environment(\.isBrief) private var isBrief
     let words: Words, spoken: String
     @Binding var sound: Sound
     let hidden: HiddenSounds<Sound>
@@ -187,20 +193,28 @@ struct SoundPicker<Sound: ListedSound>: View {
     var body: some View {
         HStack(spacing: 8) {
             arrow(-1, "chevron.left", "Previous \(spoken)")
-            SwiftUI.Picker(selection: $sound) {
-                if player.showsHidden {
-                    SwiftUI.Section("Hidden") { names(hidden.away) }
-                    SwiftUI.Section("In the list") { names(hidden.shown) }
-                } else { names(hidden.shown) }
-            } label: { Named(words) }
-                .pickerStyle(.menu)
-                // The arrows stand at the same place for every sound and in every row.
-                .frame(maxWidth: .infinity, alignment: .leading)
+            VStack(alignment: .leading, spacing: 0) {
+                // The menu says it, too.
+                if isBrief { Text(words.name).accessibilityHidden(true) }
+                menu
+            }
+            // The arrows stand at the same place for every sound and in every row.
+            .frame(maxWidth: .infinity, alignment: .leading)
             arrow(1, "chevron.right", "Next \(spoken)")
             Button { hide(sound, !isHidden) } label: { symbol(isHidden ? "eye.slash" : "eye") }
                 .buttonStyle(.borderless).disabled(!isHidden && !hidden.canHide(sound))
                 .accessibilityLabel(isHidden ? "Bring back \(sound.name), \(spoken)" : "Hide \(sound.name), \(spoken)")
         }
+    }
+
+    private var menu: some View {
+        SwiftUI.Picker(selection: $sound) {
+            if player.showsHidden {
+                SwiftUI.Section("Hidden") { names(hidden.away) }
+                SwiftUI.Section("In the list") { names(hidden.shown) }
+            } else { names(hidden.shown) }
+        } label: { Named(words) }
+            .pickerStyle(.menu)
     }
 
     private func names(_ sounds: [Sound]) -> some View { ForEach(sounds, id: \.self) { Text($0.name).tag($0) } }
@@ -363,11 +377,16 @@ struct MetronomeButton: View {
                         IPadBeatSoundRow()
                         IPadSubdivisionSoundRow()
                         HiddenSoundsRow()
-                        MetronomeListenTimeSignatureRow()
+                        HStack {
+                            Text("Listen time signature").accessibilityHidden(true)
+                            Spacer()
+                            MetronomeListenTimeSignatureRow()
+                        }
                         if player.output == .keyboard { Toggle(.pianoClicks, isOn: $player.clicksOnKeyboard) }
                     }
                     .font(.title3).padding(20).frame(width: 460).fixedSize(horizontal: false, vertical: true)
                 }
+                .environment(\.isBrief, true)
                 .frame(width: 460).presentationBackground(Color.paper)
                 .onDisappear { player.showsHidden = false }
             }
