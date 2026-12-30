@@ -7,4 +7,6 @@ enum Clock {
         get { held ?? AVAudioTime.seconds(forHostTime: mach_absolute_time()) }
         set { held = newValue }
     }
+    /// How to let so many seconds go by; a test that holds the time puts its own way here.
+    nonisolated(unsafe) static var wait: @MainActor (Double) async throws -> Void = { try await Task.sleep(for: .seconds($0), tolerance: .zero) }
 }

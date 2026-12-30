@@ -272,7 +272,9 @@ PY
     [[ "$line" == "STEP "* ]] && print -r -- "$line" >> "$out/$test.steps"
   done
   print quit >&3; exec 3>&-; kill $stream 2>/dev/null
-  grep -E "error:|Test Case.*(passed|failed)" "$out/$test.log"
+  # Drawn pages are told in other words: all of them as one test.
+  [[ "$test" != PageTests* ]] || print -r -- "$(sed -nE "s/^.*Test run with [1-9][0-9]* tests?.* (passed|failed) after ([0-9.]+) seconds.*/Test Case '-[$test $test]' \1 (\2 seconds)./p" "$out/$test.log")" >> "$out/$test.log"
+  grep -E "error:|✘|Test Case.*(passed|failed)" "$out/$test.log"
   local took="$(sed -nE "s/^Test Case.* $test\]' passed \(([0-9]+).*/\1/p" "$out/$test.log")"
   [[ -z "$took" ]] || print "$took" > "$shared/$test.seconds"
   [[ -n "${KEEP:-}" ]] || xcrun simctl shutdown "$sim"

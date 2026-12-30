@@ -12,10 +12,9 @@ import Testing
 
     init(_ page: some View, _ size: CGSize) {
         self.size = size
-        // Else SwiftUI tells nothing of what is on the page: https://github.com/cashapp/AccessibilitySnapshot does the same.
-        if let library = dlopen("/usr/lib/libAccessibility.dylib", RTLD_NOW), let enable = dlsym(library, "_AXSApplicationAccessibilitySetEnabled") {
-            unsafeBitCast(enable, to: (@convention(c) (Bool) -> Void).self)(true)
-        }
+        // Else SwiftUI tells nothing of what is on the page. The same way as https://github.com/cashapp/AccessibilitySnapshot (ASAccessibilityEnabler.m).
+        let library = (ProcessInfo.processInfo.environment["IPHONE_SIMULATOR_ROOT"] ?? "") + "/usr/lib/libAccessibility.dylib"
+        if let enable = dlsym(dlopen(library, RTLD_LOCAL | RTLD_NOW), "_AXSSetAutomationEnabled") { unsafeBitCast(enable, to: (@convention(c) (Int32) -> Void).self)(1) }
         window = UIWindow(windowScene: UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first!)
         window.frame = CGRect(origin: .zero, size: size)
         window.rootViewController = UIHostingController(rootView: page)
