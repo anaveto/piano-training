@@ -172,15 +172,12 @@ import Testing
         for isMeant in [false, true] {
             let row = try #require(app.one(goes)?.frame), below = try #require(app.one(stays)?.frame)
             try await app.draw([CGPoint(x: 600, y: row.midY), CGPoint(x: 420, y: row.midY)])
-            try await app.tap("Delete")
-            var moved = 0, looks = 0
-            let end = Date.now + 1.5
-            while Date.now < end || app.one(question) == nil && Date.now < end + 5 {
-                looks += 1
-                if app.one(goes) == nil || app.one(stays)?.frame != below { moved += 1 }
-                try await Task.sleep(for: .milliseconds(20))
+            let high = try #require(app.drawn.views(UICollectionView.self).first).contentSize.height
+            let least = try await app.lowest {
+                try await app.tap("Delete")
+                try await app.see(question)
             }
-            #expect(moved == 0 && looks > 5, "nothing moves before the answer: \(moved) of \(looks) looks")
+            #expect(least == high && app.one(goes) != nil && app.one(stays)?.frame == below, "nothing moves before the answer: the list was \(high) high, and \(least)")
             let asked = try #require(app.one(question)?.frame)
             #expect(abs(asked.midY - row.midY) < 160, "\(asked) beside \(row)")
             if isMeant { try await app.tap("Delete") } else { try await app.touch(CGPoint(x: 410, y: 1140)) }

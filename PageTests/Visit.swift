@@ -150,6 +150,16 @@ import Testing
         try await drawn.settle()
     }
 
+    /// How low the list became while something was done: a row that it takes away by itself and brings back makes it lower for a moment.
+    func lowest(_ work: () async throws -> Void) async throws -> CGFloat {
+        let list = try #require(drawn.views(UICollectionView.self).first), least = Least(list.contentSize.height)
+        let watch = list.observe(\.contentSize) { list, _ in MainActor.assumeIsolated { least.height = min(least.height, list.contentSize.height) } }
+        defer { watch.invalidate() }
+        try await work()
+        return least.height
+    }
+    private final class Least { var height: CGFloat; init(_ height: CGFloat) { self.height = height } }
+
     /// A finger that comes down, rests so many seconds, is drawn from point to point and stays so long at the last one.
     func draw(_ points: [CGPoint], rests: Double = 0, stays: Double = 0) async throws {
         try await hand.fingerDown(at: points[0])
