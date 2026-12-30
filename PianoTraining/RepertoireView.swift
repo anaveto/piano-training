@@ -125,7 +125,7 @@ struct RepertoireView: View {
     /// `moves`: seen, as a row goes and the next one comes.
     private func choose(moves: Bool = false) {
         guard PieceList.isThere else { return }
-        let keys = courses.keys.levels.values, reads = keys.isEmpty ? nil : Scale.reading.level(keys.reduce(0, +) / Double(keys.count))
+        let reads = courses.keys.reader.map { Scale.reading.level($0) }
         let next = NextPieces(list: list, own: mine.all, unwanted: mine.unwanted, seen: mine.seen, weak: NextPieces.weak(SkillMap.shared.report.lines), reads: reads, day: Date.days(since: 2001), within: wish.fromBooks ?? false && !Books.shared.all.isEmpty ? Books.shared.pieces : nil), wish = wish
         choosing?.cancel()
         choosing = Task {

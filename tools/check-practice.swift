@@ -220,12 +220,12 @@ func round(of climb: Climb, _ isClean: Bool) -> Climb.Turn { if case .free = cli
                     case .keys:
                         // As SightReader chooses: each style in turn, the book among them where it is about as hard.
                         let item = course.next(), tempo = course.tempo(60), (grade, key) = Course.key(item)!; clock += 20
-                        if let first = course.firstLevel { result = min(1, max(0.1, 1 - 0.1 * max(0, first - ability))); course.played(first: first, item, share: result); break }
+                        if let first = course.firstStep() { result = min(1, max(0.1, 1 - 0.2 * max(0, first - ability))); course.played(first: first, item, share: result); break }
                         ability = min(10, ability + player.rises)
-                        func share(_ level: Double) -> Double { min(1, max(0.1, 1 - 0.1 * max(0, level - ability + .random(in: -0.7...0.7)))) }
+                        func share(_ level: Double) -> Double { min(1, max(0.1, 1 - 0.2 * max(0, level - ability + .random(in: -0.7...0.7)))) }
                         let style = styles[turn % 8]; turn += 1
                         if style != "book" || !course.isNear(grade: grade) {
-                            let own = style == "book" ? styles[turn % 8] : style, level = min(10, max(1, course.level(own) + .random(in: -0.5...0.5)))
+                            let own = style == "book" ? styles[turn % 8] : style, level = min(10, max(1, .random(in: course.range(own))))
                             result = share(level)
                             course.played(extract: "\(turn)", style: own, level: level, item, share: result, staves: [result, result], alone: false)
                             break

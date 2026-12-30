@@ -334,8 +334,8 @@ extension Course {
         let item = question.item, isHard = question.isHard
         if 100 * share < Double(settings.placeShare) { own.missed.insert(item) } else { own.good = (own.good ?? []).union([item]) }
         if let level = question.level, readsLevels {
-            // Ten per cent less are about one level more.
-            own.levels.append(min(10, max(lowest, level + (share >= 0.97 ? 2.5 : max(-3, min(1.5, (share - 0.85) / 0.1))))))
+            // Twenty per cent less are about one level more.
+            own.levels.append(min(10, max(lowest, level + (share >= 0.97 ? 2.5 : max(-3, min(1.5, (share - 0.85) / 0.2))))))
             own.isLeast = share >= 0.97 && level < 7.5
             return
         }
