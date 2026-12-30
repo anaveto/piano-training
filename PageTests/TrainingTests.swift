@@ -249,20 +249,18 @@ import Testing
         }
         func rows() -> Int { app.all.filter { $0.label!.hasSuffix(" wrong") }.count }
         let whole = try staff()
+        try await shared(app, "Questions") {
+            try await app.step("100%, Size of the staff", up: false, 5)
+            try await app.see("50%, Size of the staff")
+        }
+        let half = try staff()
+        #expect(abs(half.height / whole.height - 0.5) < 0.05, "\(whole), \(half)")
         try await app.tap("All time")
         #expect(rows() == 5, "\(app.all.compactMap(\.label))")
         try await app.tap("Settings")
         try await app.step("5, Rows under “Most errors”", up: true, 5)
-        try await app.scroll(to: "Questions", .button)
-        try await app.tap("Questions")
-        try await app.step("100%, Size of the staff", up: false, 5)
-        try await app.see("50%, Size of the staff")
         try await app.tap("Done")
-        try await app.drawn.settle()
-        #expect(rows() == 10)
-        try await app.scroll(to: "Empty staff")
-        let half = try staff()
-        #expect(abs(half.height / whole.height - 0.5) < 0.05, "\(whole), \(half)")
+        try await app.wait(5, "not ten rows") { rows() == 10 }
         try await app.close()
     }
 
