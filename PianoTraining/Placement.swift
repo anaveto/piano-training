@@ -369,7 +369,7 @@ extension Course {
         }
         if readsLevels {
             guard !own.levels.isEmpty else { return settled([]) }
-            let last = own.levels.suffix(3), level = last.reduce(0, +) / Double(last.count)
+            let last = own.levels.suffix(2), level = last.reduce(0, +) / Double(last.count)
             reach(level: level)
             let passed = path.firstIndex { Self.key($0).map { Self.bookLevels[$0.grade]! > level - 0.5 } ?? true } ?? path.count
             settled(path[..<passed].filter { !own.missed.contains($0) })
