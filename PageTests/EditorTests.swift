@@ -17,7 +17,7 @@ import Testing
     private func open(_ sheet: Sheet = page, picture: UIImage? = nil, bars: Range<Int>? = nil, isNew: Bool = false, _ size: CGSize = Drawn.upright) async throws -> Visit {
         let end = end, work = Work(id: "page", sheet: sheet, source: picture == nil ? .file : .picture)
         let app = try await Visit(on: SheetEditor(player: Drawn.player, draft: Draft(work, picture: picture, bars: bars, isNew: isNew)) { work, _ in (end.isLeft, end.work) = (true, work) }, size)
-        try await app.wait(5, "the notes") { app.has(1, 1) }
+        try await app.wait(5, "the notes") { app.has((bars?.lowerBound ?? 0) + 1, 1) }
         return app
     }
 
@@ -246,8 +246,7 @@ import Testing
 
     /// A page that is written with the keys: what they press is one chord within 0.15 s, and the empty bar at the end goes when it is confirmed, though the next note was to stand there.
     @Test(arguments: [false, true]) func theKeysWriteOn(_ choosesTheEmptyBar: Bool) async throws {
-        let app = try await open(Sheet("C5:1 | r:1", "C3:1 | r:1"))
-        try await app.tap(note: 2, 1)
+        let app = try await open(Sheet("C5:1 | r:1", "C3:1 | C3:1"), bars: 1..<2)
         try await app.tap("Keyboard")
         try await app.tap("Keys write on", [])
         #expect(app.state == "Bar 2, press the next notes")
@@ -270,16 +269,15 @@ import Testing
         for _ in 0..<2 { try await app.tap("Sharp") }
         try await app.tap("Tie")
         try await app.tap("Undo")
-        try await app.tap("Sharp")
         #expect(Pieces.shared["page"] == nil)
         try await app.tap("Confirm")
         try await app.wait(5, "it is left") { end.isLeft }
         #expect(Pieces(folder)["page"]?.sheet.bars[2].voices[0].events[2].pitches.map(\.alter) == [1])
         let lines = log.lines.filter { $0.contains(" editor page: ") }.map { String($0.split(separator: " editor page: ", maxSplits: 1).last!) }
-        for (line, words) in zip(lines, [["Sharp: bar 3 right", "D5:4", "→", "D#5:4"], ["Sharp: bar 3 right", "D#5:4", "→", "D5:4"], ["Tie did nothing", "A tie needs"], ["Undo: bar 3 right", "→"], ["Sharp: bar 3 right"], ["Confirm, 10 bars"]]) {
+        for (line, words) in zip(lines, [["Sharp: bar 3 right", "D5:4", "→", "D#5:4"], ["Sharp: bar 3 right", "D#5:4", "→", "D5:4"], ["Tie did nothing", "A tie needs"], ["Undo: bar 3 right", "→", "D#5:4"], ["Confirm, 10 bars, 1 steps"]]) {
             for text in words { #expect(line.contains(text), "\(line)") }
         }
-        #expect(lines.count == 6, "\(lines)")
+        #expect(lines.count == 5, "\(lines)")
         try await app.close()
     }
 
@@ -323,7 +321,6 @@ import Testing
     @Test func aClefSaysWhatBecameOfTheNotes() async throws {
         let page = Self.page.read(), app = try await open(page.sheet, picture: page.picture, bars: 0..<2, isNew: true)
         try await app.tap("Left", [])
-        try await app.tap("Notes")
         try await app.tap("Treble clef")
         try await app.wait(5, "what became of the notes") { app.said?.contains("The notes keep their") == true }
         try await app.close()
@@ -342,10 +339,10 @@ import Testing
         func look(_ what: String, _ place: SourceLocation = #_sourceLocation) { #expect(app.drawn.faults.isEmpty && app.drawn.controls.count > 20, "\(what)", sourceLocation: place) }
         func go(_ key: KeyboardKey, _ times: Int = 1) async throws { for _ in 0..<times { try await app.hand.keyPress(key) }; try await app.drawn.settle() }
         look("a bar")
-        try await go(.arrowRight); look("a note under two slurs"); #expect(app.here.count == 2)
+        try await go(.arrowRight); look("a note under two slurs"); #expect(app.here.count == 2, "\(app.state ?? "nothing")")
         try await go(.arrowLeft); look("a note with five signs"); #expect(app.here.count == 5)
-        try await go(.arrowLeft); look("a note in a bar that does not add up"); #expect(app.state?.hasPrefix("Bar 5: ") == true)
-        try await go(.arrowLeft, 30); try await go(.arrowRight); look("a small note"); #expect(app.one("Stroke at all small notes") != nil)
+        try await go(.arrowLeft); look("a note in a bar that does not add up"); #expect(app.state?.hasPrefix("Bar 5: ") == true, "\(app.state ?? "nothing")")
+        try await go(.arrowLeft, 30); try await go(.arrowRight); look("a small note"); #expect(app.one("Stroke at all small notes") != nil, "\(app.state ?? "nothing")")
         try app.activate("Bar 5"); try await app.drawn.settle(); look("a bar that does not add up"); #expect(app.one("Make it fit") != nil)
         for group in NoteSign.Group.allCases.map(\.rawValue) where !app.isOn(group) { try app.activate(group); try await app.drawn.settle(); look(group); #expect(app.isOn(group)) }
         try await app.close()
