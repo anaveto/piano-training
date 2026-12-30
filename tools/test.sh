@@ -327,8 +327,12 @@ else
   done
   wait
   rm -f "$shared/run.$$"
-  # The last run ends the simulators.
+  # The last run ends the simulators, but none that a run which begins meanwhile holds.
   for other in "$shared"/run.*(N); do lives "$other" && { passed; exit }; rm -f "$other"; done
-  for lock in "$shared"/*.lock(N); do xcrun simctl shutdown "Test iPad ${lock:t:r}" 2>/dev/null; done
+  for number in "$shared"/*.lock(N); do
+    zsystem flock -t 0 -f lock "$number" 2>/dev/null || continue
+    xcrun simctl shutdown "Test iPad ${number:t:r}" 2>/dev/null
+    zsystem flock -u $lock
+  done
 fi
 passed
