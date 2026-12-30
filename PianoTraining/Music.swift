@@ -6,6 +6,9 @@ func counted(_ number: Int, _ word: String) -> String { "\(number) \(word)\(numb
 let keyNames = ["C", "C♯", "D", "D♯", "E", "F", "F♯", "G", "G♯", "A", "A♯", "B"]
 let blackKeys: Set = [1, 3, 6, 8, 10]
 
+/// How a note or a rest was played: green, yellow, red.
+enum Mark { case right, off, wrong }
+
 /// A note as written: `step` counts staff positions (C4 is 28, D4 is 29), `alter` is -1 for a flat, 1 for a sharp.
 struct Written: Hashable {
     var step: Int

@@ -1,9 +1,6 @@
 import Foundation
 import Observation
 
-/// How a note or a rest was played: green, yellow, red.
-enum Mark { case right, off, wrong }
-
 /// An exercise in the course of a session: when it sounds, and what the keyboard did with it. Times are seconds of the
 /// Mac or iPad's own clock, as Core MIDI gives them to each key.
 @MainActor @Observable
