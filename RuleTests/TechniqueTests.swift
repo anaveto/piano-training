@@ -123,6 +123,25 @@ import Testing
         #expect(zip(tempos, tempos.dropFirst()).allSatisfy { $0 < $1 })
     }
 
+    /// A round in free tempo stays until it is said to be done, whatever is played or not; an exercise that is skipped gives its place to another one.
+    @Test func doneAndSkip() throws {
+        let own = try Sitting(.technique, #"{"waitForPedal":false}"#), reader = own.reader
+        func name() -> String { reader.passages[reader.playing].caption?.components(separatedBy: "\n")[0] ?? "" }
+        own.hand.change = { _, _, _, _ in [] }
+        own.hand.ends = false
+        own.hand.go(Clock.now + 60)
+        #expect(reader.playing == 0 && reader.asksDone)
+        reader.done()
+        own.hand.go(Clock.now + 2)
+        #expect(reader.report?.hasPrefix("Free tempo: ") == true && !reader.asksDone, "\(reader.report ?? "nothing")")
+        let first = name()
+        reader.skip()
+        own.hand.skipped()
+        own.hand.go(Clock.now + 20) { reader.asksDone }
+        #expect(reader.asksDone && name() != first && !name().isEmpty, "\(first), then \(name())")
+        reader.stop()
+    }
+
     /// A new exercise: a round in free tempo that is not graded, then the first tempo.
     @Test(arguments: [Subject.technique, .rhythm, .harmony]) func practiceRoundFirst(_ subject: Subject) throws {
         let own = try Sitting(subject, #"{"waitForPedal":false}"#), first = own.reader.passages[0], next = own.reader.passages[1]

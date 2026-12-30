@@ -92,6 +92,26 @@ import Testing
         #expect(try Settings(saved: JSONEncoder().encode(settings)) == settings)
     }
 
+    /// A passage that was not over 90% right stays: in free tempo until it is said to be done, then with the metronome. Perfect once, the next one comes.
+    @Test func staysUntilItIsPerfect() throws {
+        let (reader, _, _, hand) = session(.keys, Settings())
+        reader.start(Settings(), waiting: false)
+        // The player stops on the way.
+        let first = reader.passages[0], half = first.piece.ticks / 2
+        hand.change = { number, tick, _, hit in number == 0 && tick > half ? [] : [hit] }
+        hand.go(Clock.now + 200) { reader.answered > 0 }
+        #expect(reader.report?.contains("in free tempo, then once more with the metronome") == true, "\(reader.report ?? "nothing")")
+        hand.go(Clock.now + 60) { reader.asksDone }
+        #expect(reader.asksDone && reader.passages[reader.playing].isFree)
+        hand.go(Clock.now + 200) { !reader.asksDone }
+        #expect(reader.report?.hasPrefix("Free tempo: now with the metronome") == true, "\(reader.report ?? "nothing")")
+        hand.go(Clock.now + 200) { reader.answered > 2 }
+        #expect(reader.report?.contains("perfect, on to the next one") == true && !reader.asksDone, "\(reader.report ?? "nothing")")
+        let keys = reader.passages.prefix(4).map { $0.piece.notes.map(\.key) }
+        #expect(keys.count == 4 && keys[1] == keys[0] && keys[2] == keys[0] && keys[3] != keys[0])
+        reader.stop()
+    }
+
     /// Without colours it counts all the same.
     @Test func withoutColours() throws {
         var settings = book()
