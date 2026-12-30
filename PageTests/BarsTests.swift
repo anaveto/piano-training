@@ -88,8 +88,8 @@ import Testing
         try await app.draw([CGPoint(x: end.maxX, y: end.maxY + 7), page.middle(last.number - 1)]); page.expect("the handle back", first.number...last.number - 1)
         // As long as with several bars chosen.
         let edge = CGPoint(x: page.frame.midX, y: page.frame.maxY - 20)
-        // The line stands with its middle within the upper edge.
-        page.list.contentOffset.y += first.frame.midY - page.frame.minY - page.list.adjustedContentInset.top - 40
+        // The line stands with its middle within the upper edge, a tenth of the page.
+        page.list.contentOffset.y += first.frame.midY - page.frame.minY - page.list.adjustedContentInset.top - 0.05 * page.frame.height
         try await app.drawn.settle()
         let before = page.list.contentOffset.y
         try await app.draw([page.middle(last.number), page.middle(first.number)], rests: 0.6, stays: 1)
@@ -98,7 +98,8 @@ import Testing
         let lower = try #require(page.bars.last { $0.frame.maxY < page.frame.maxY - 90 }), seen = try #require(page.bars.last?.number)
         try await app.touch(CGPoint(x: lower.frame.midX, y: lower.frame.maxY - 6)); page.expect("the left hand of a line", lower.number...lower.number)
         try await app.draw([page.middle(lower.number), edge], rests: 0.6, stays: 3)
-        #expect(page.list.contentOffset.y > before + 60 && page.chosen.first == lower.number && page.bars.contains { $0.number > seen }, "the lower edge")
+        let state = app.one("Bars \(lower.number) to ", begins: true)?.label ?? "none are chosen"
+        #expect(page.list.contentOffset.y > before + 60 && Int(state.split(separator: " ").last!) ?? 0 > seen, "the lower edge: \(state), \(seen) was seen before")
         try await app.close()
     }
 }
