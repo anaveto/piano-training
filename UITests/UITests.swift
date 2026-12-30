@@ -3106,8 +3106,8 @@ final class UITests: XCTestCase {
         settled(1)
         pages("reading", 4)
         lead(to: "Count-off and metronome")
-        set("4 beats, Count before the start", 0, 2)
-        XCTAssertTrue(stepper("2 beats, Count before the start").waitForExistence(timeout: 3))
+        set("4 beats at 60, Count before the start", 0, 2)
+        XCTAssertTrue(stepper("2 beats at 60, Count before the start").waitForExistence(timeout: 3))
         app.buttons["Done"].tap()
         XCUIDevice.shared.orientation = .landscapeLeft
         settled(2)
@@ -3504,7 +3504,10 @@ final class UITests: XCTestCase {
         app.navigationBars.buttons.firstMatch.tap()
         enter(training)
         XCTAssertTrue(app.buttons["Settings"].waitForExistence(timeout: 5))
+        // While a question is open the page does not tell what comes next.
+        app.buttons["Pause"].tap()
         let note = standing("Next: ")
+        XCTAssertEqual(note.count, 1)
         order()
         // The sixth row above the fourth, by the handles at the right edge.
         let handles = app.images.matching(NSPredicate(format: "label BEGINSWITH 'Reorder'"))
