@@ -1,5 +1,5 @@
 // Chords that come close to one another, in Progressions and Lead sheets: only the position with the least way from the chord before is right, as that was played. The user,
-// 30 December 2026: "close chord left hand accepted G3B3D4 instead of B2D3G3".
+// 30 December 2026: "close chord left hand accepted G3B3D4 instead of B2D3G3". All progressions and many tunes; the single cases are in RuleTests/NearTests.swift.
 //   tools/session/build.sh OUT tools/check-near.swift; HOMEDIR=(an empty folder) OUT, beside it the .scores, .leads and a folder `data`, see Engraver.swift
 import Foundation
 
@@ -81,20 +81,24 @@ func names(_ keys: [Int]) -> String { keys.map { "\(["C", "D♭", "D", "E♭", "
 
 let part = CommandLine.arguments.dropFirst().first ?? ""
 
-/// What the user played, and the same for the right hand, for both and in another key.
-@MainActor func reported() {
-    let bench = Bench()
-    // The place of the chord in the passage, and the keys pressed for it.
-    let all: [(name: String, id: String, voicing: Voicing, key: Int, place: Int, keys: [Int])] = [
-        ("left hand", "I*2-V*2", .left, 7, 2, [55, 59, 62]), ("left hand, in E♭", "I*2-V*2", .left, 4, 2, [58, 62, 65]), ("right hand", "I-IV-V7/7-I/3", .close, 7, 1, [72, 77, 81]), ("both hands", "I-V-ii-IV", .open, 7, 1, [43, 50, 59, 67]),
-    ]
-    for (name, id, voicing, key, place, keys) in all {
-        guard let own = bench.progression(id, voicing, key) else { expect("\(name): \(id) is there", false); continue }
-        let written = chords(own, near[voicing]!), place = min(place, written.count - 1), last = place == 2 && written[1].keys != written[0].keys ? 1 : place
-        let right = play(own, near[voicing]!, instead: [last: keys]), said = own.reasons.flatMap(\.info).filter { $0.contains("position nearest") }
-        expect("\(name): \(names(written[last - 1].keys)), then \(names(keys)) for \(names(written[last].keys)) is wrong: \(right), \(percent(own)) %, \(said)", !right[last] && right[0] && said.count == 1 && percent(own) < 100)
-        let exactly = bench.progression(id, voicing, key)!
-        expect("\(name): as it is nearest it is right", play(exactly, near[voicing]!, instead: [:]).allSatisfy { $0 } && percent(exactly) == 100)
+/// The page itself goes the shortest way, in every key. Three ways of playing have so few forms that the hand would leave the keyboard's middle: they turn back now and then.
+@MainActor func page() {
+    var all: [Voicing: (count: Int, far: Int)] = [:], some: [Voicing: String] = [:]
+    for progression in Progression.all { for voicing in near.keys where voicing.suits(progression) { for key in progression.keys {
+        guard let own = HarmonyExercise(progression, voicing, in: key, tempo: 60, rounds: 1, pattern: .held, own: nil, start: 0) else { continue }
+        let page = own.positions.map { place in place.staves.sorted(by: >).flatMap { staff in own.sheet.bars[place.tick / 1920].voices.filter { $0.staff == staff }.flatMap { voice -> [Int] in
+            var at = place.tick / 1920 * 1920
+            for event in voice.events { if at == place.tick { return event.pitches.map(\.key) }; at += Int(event.length.ticks) }
+            return []
+        } }.sorted() }
+        for index in page.indices.dropFirst() where own.positions[index].forms != own.positions[index - 1].forms && !page[index].isEmpty && !page[index - 1].isEmpty {
+            let least = own.positions[index].forms.flatMap { form in (-5...5).map { octave in form.map { $0 + 12 * octave } } }.map { moved(page[index - 1], $0) }.min()!, isFar = moved(page[index - 1], page[index]) > least
+            all[voicing, default: (0, 0)].count += 1; all[voicing]!.far += isFar ? 1 : 0
+            if isFar { some[voicing] = "\(progression.id) in \(key.name), chord \(index + 1): \(names(page[index - 1])), then \(names(page[index])), \(moved(page[index - 1], page[index])) half steps, \(least) is the least" }
+        }
+    } } }
+    for (voicing, own) in all.sorted(by: { $0.key.rawValue < $1.key.rawValue }) {
+        expect("\(voicing.rawValue): \(own.far) of \(own.count) chords on the page are not the nearest\(some[voicing].map { ", \($0)" } ?? "")", 100 * own.far <= ([.fourths, .rootless, .spread].contains(voicing) ? 3 : 0) * own.count)
     }
 }
 
@@ -114,7 +118,7 @@ let part = CommandLine.arguments.dropFirst().first ?? ""
             let written = chords(up, hands)
             if written.flatMap(\.keys).max()! <= 90, hands.count == 2 || voicing != .guide && voicing != .close {
                 _ = play(up, hands, instead: [:], up: 12)
-                if percent(up) < 100 { odd.append("\(name): \(percent(up)) % an octave higher, \(up.reasons.flatMap(\.info).prefix(2))") }
+                if up.reasons.flatMap(\.info).contains(where: { $0.contains("position nearest") }) { odd.append("\(name): far, an octave higher, \(up.reasons.flatMap(\.info).prefix(2))") }
             }
             // The second chord an octave away from its place.
             guard let place = written.indices.dropFirst().first(where: { written[$0].keys != written[$0 - 1].keys }), written[place].keys.max()! < 96 else { continue }
@@ -144,64 +148,6 @@ let part = CommandLine.arguments.dropFirst().first ?? ""
     expect("\(count) positions\(odd.isEmpty ? "" : ": \(odd.count) \(odd.prefix(4))")", odd.isEmpty && count > 50)
 }
 
-/// After a chord that was wrong, one that comes again, a note more and a note less.
-@MainActor func after() {
-    let bench = Bench()
-    func run(_ name: String, _ instead: [Int: [Int]], _ wanted: [Bool]) {
-        let own = bench.progression("I-V-vi-IV", .left, 7)!, right = play(own, [1], instead: instead)
-        expect("\(name): \(chords(own, [1]).enumerated().map { names(instead[$0.offset] ?? $0.element.keys) }.joined(separator: ", ")) \(right)", right == wanted)
-    }
-    let page = chords(bench.progression("I-V-vi-IV", .left, 7)!, [1]).map(\.keys)
-    func root(_ keys: [Int], _ low: Int) -> [Int] { turned(keys).first { $0[0] % 12 == low % 12 && $0[0] >= low }! }
-    // C; G far away, from its root; then A minor near to that, and F near to it.
-    let g = root(page[1], 55), a = turned(page[2]).min { moved(g, $0) < moved(g, $1) }!, f = turned(page[3]).min { moved(a, $0) < moved(a, $1) }!
-    let c = turned(page[0]).min { moved(f, $0) < moved(f, $1) }!
-    run("one is far, the next ones near to it", [1: g, 2: a, 3: f, 4: c], [true, false, true, true, true])
-    run("the hands went on elsewhere: there what the page writes is far", [1: g, 2: a, 3: f], [true, false, true, true, false])
-    run("one is far, the next one as on the page", [1: g], [true, false, true, true, true])
-    run("each from its root, up and up", [0: root(page[0], 48), 1: root(page[1], 55), 2: root(page[2], 57), 3: root(page[3], 65)], [true, false, moved(g, root(page[2], 57)) == moved(g, a), false, true])
-    // Wrong tones are wrong as before, and say nothing of the position.
-    let wrong = bench.progression("I-V-vi-IV", .left, 7)!; _ = play(wrong, [1], instead: [1: page[1].map { $0 + 1 }])
-    expect("wrong tones are told as such: \(wrong.reasons.flatMap(\.info).prefix(3))", !wrong.reasons.flatMap(\.info).contains { $0.contains("position nearest") } && percent(wrong) < 100)
-    let scattered = bench.progression("I-V-vi-IV", .left, 7)!, all = play(scattered, [1], instead: [0: [36, 52, 67]])
-    expect("a first chord that lies in no one position begins as before: \(all)", all[0])
-    let more = bench.progression("I-V-vi-IV", .left, 7)!
-    _ = play(more, [1], instead: [1: page[1] + [page[1][0] + 12]])
-    expect("a note doubled in the octave stays right: \(percent(more)) %", percent(more) == 100)
-    let less = bench.progression("I-V-vi-IV", .left, 7)!, right = play(less, [1], instead: [1: Array(page[1].dropLast())])
-    expect("a note left out is that one alone: \(right), \(less.reasons.flatMap(\.info))", less.reasons.count == 1 && right[2] && right[3] && !less.reasons.flatMap(\.info).contains { $0.contains("position nearest") })
-}
-
-/// Through the page's own way: Automatic practice with one progression, in free tempo and with the beat, in a check-up and not.
-@MainActor func onThePage() {
-    for isCheckUp in [false, true] {
-        UserDefaults.standard.register(defaults: ["checkUp": isCheckUp]); defer { UserDefaults.standard.register(defaults: ["checkUp": false]) }
-        Clock.now = 2000; settle()
-        var settings = Settings(); settings.options.dynamics = .no
-        (settings.harmony.chosen, settings.harmony.progressions, settings.harmony.voicings, settings.harmony.keys) = (true, ["I*2-V*2"], [.left], [MusicKey(rawValue: 7)])
-        let (reader, _, _, hand) = session(.harmony, settings)
-        reader.start(settings, waiting: false)
-        let free = reader.passages[0], page = chords(free, [1]).map(\.keys), near = page.first { $0 != page[0] }!
-        // The position of the second chord that is farthest away, but no more than an octave.
-        let away = turned(near).filter { abs($0[0] - near[0]) <= 12 }.max { moved(page[0], $0) < moved(page[0], $1) }!
-        let far = Set(chords(free, [1]).filter { $0.keys == near }.map(\.tick))
-        hand.change = { _, tick, key, hit in [Hit(key: far.contains(tick) ? away[near.firstIndex(of: key)!] : key, on: hit.on, off: hit.off)] }
-        expect("\(isCheckUp ? "check-up" : "practice"): \(names(page[0])), then \(names(away)) for \(names(near)), in free tempo first", free.isFree && away != near)
-        // The first chord comes twice where it is held over two bars and struck again.
-        hand.go(Clock.now + 30) { reader.asksDone }
-        func strike(_ keys: [Int]) { for key in keys { reader.key(key, true, Clock.now) }; hand.go(Clock.now + 0.4); for key in keys { reader.key(key, false, Clock.now) }; hand.go(Clock.now + 0.1) }
-        hand.due = .infinity
-        for keys in page { strike(keys == near ? away : keys) }
-        let notes = free.piece.notes.indices.filter { far.contains(free.piece.notes[$0].start) && near.contains(free.piece.notes[$0].key) }
-        expect("  in free tempo the far position has no colour\(isCheckUp ? "" : ", and its place is shown")", !notes.isEmpty && notes.allSatisfy { free.shown($0) == nil && free.isSeen($0) != isCheckUp })
-        hand.due = 0; reader.done()
-        hand.go(Clock.now + 60) { reader.answered > 1 }
-        let graded = reader.passages[1]
-        expect("  with the beat: \(percent(graded)) %, \(graded.reasons.flatMap(\.info).first ?? "nothing said")", percent(graded) < 80 && graded.reasons.flatMap(\.info).first?.contains("position nearest") == true)
-        reader.stop()
-    }
-}
-
 /// Tunes with chord symbols, each such way as it stands and in another octave.
 @MainActor func tunes() {
     let bench = Bench { $0.autoLeads = true }, book = LeadBook.shared
@@ -226,7 +172,7 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
 
 MainActor.assumeIsolated {
     settle()
-    for (name, run) in [("reported", reported), ("every", every), ("positions", positions), ("after", after), ("page", onThePage), ("tunes", tunes)] as [(String, @MainActor () -> Void)] where part.isEmpty || part == name { print(name); run() }
+    for (name, run) in [("page", page), ("every", every), ("positions", positions), ("tunes", tunes)] as [(String, @MainActor () -> Void)] where part.isEmpty || part == name { print(name); run() }
 }
 print(failed == 0 ? "all right" : "\(failed) BAD")
 exit(failed == 0 ? 0 : 1)

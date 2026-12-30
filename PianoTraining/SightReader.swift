@@ -120,7 +120,7 @@ final class SightReader {
     @ObservationIgnored private(set) var read: [Int: Int] = [:]
     @ObservationIgnored private var rounds: [(passage: Passage, of: Int)] = []
     /// Of a check-up: what each exercise asks.
-    @ObservationIgnored private var questions: [Int: Placement.Question] = [:]
+    @ObservationIgnored private(set) var questions: [Int: Placement.Question] = [:]
     /// Whether another one comes, or which, only the answers tell that are still to come.
     private var isWaiting = false
     /// The rhythm or progression that is pushed, with the form in which it comes: "eighths:1~one".

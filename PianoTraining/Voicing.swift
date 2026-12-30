@@ -119,9 +119,11 @@ enum Voicing: String, Codable, CaseIterable {
     }
 
     /// The keys of one hand on each octave that it may have, from the bottom, with their letters.
-    private func places(_ hand: String, _ chord: Numeral, _ key: MusicKey, staff: Int, under: Int? = nil) -> [[Sheet.Pitch]] {
+    /// `follows`: another one went before, and where that was near the edge, the nearest position lies beyond it.
+    private func places(_ hand: String, _ chord: Numeral, _ key: MusicKey, staff: Int, under: Int? = nil, follows: Bool) -> [[Sheet.Pitch]] {
         let tones = tones(hand, chord, key)
         var range = ranges[staff]
+        if follows, near.contains(staff) { (range.low, range.high) = (range.low - 7, range.high + 7) }
         // Under a low tune the hand goes down.
         if let under { (range.low, range.high) = (min(range.low, 38), min(range.high, under - 1)) }
         return (0...8).compactMap { octave in
@@ -146,7 +148,7 @@ enum Voicing: String, Codable, CaseIterable {
             guard !forms.isEmpty else { return nil }
             var best: (cost: Double, hands: [[Sheet.Pitch]])?
             for (index, form) in forms.enumerated() where !out.isEmpty || under != nil || index == start % forms.count {
-                let parts = form.split(separator: "|").map(String.init), left = places(parts[0], chord, key, staff: 1, under: under?[number]), right = parts.count > 1 ? places(parts[1], chord, key, staff: 0) : [[]]
+                let parts = form.split(separator: "|").map(String.init), left = places(parts[0], chord, key, staff: 1, under: under?[number], follows: !out.isEmpty), right = parts.count > 1 ? places(parts[1], chord, key, staff: 0, follows: !out.isEmpty) : [[]]
                 for low in left {
                     for high in right where high.isEmpty || low.last!.key < high[0].key && isTogether(low, high) {
                         let hands = [high, low]
@@ -157,7 +159,7 @@ enum Voicing: String, Codable, CaseIterable {
                             guard let before = out.last?[staff], !before.isEmpty else { return sum + off }
                             // The bass goes where it has to.
                             let isBass = staff == 1 && own.count == 1 && self != .drop2
-                            return sum + Double(Self.movement(before, own)) * (isBass ? 0.2 : 1) + 0.25 * max(0, off - 3)
+                            return sum + Double(Self.movement(before, own)) * (isBass ? 0.2 : 1) + (near.contains(staff) ? 0.02 * off : 0.25 * max(0, off - 3))
                         }
                         if best == nil || cost < best!.cost { best = (cost, hands) }
                     }
