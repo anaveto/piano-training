@@ -567,8 +567,9 @@ func round(of climb: Climb, _ isClean: Bool) -> Climb.Turn { if case .free = cli
         if it.endless.count > 8 { expect("the time without end has improvisation and melodies by ear, too", ["solo.", "byEar."].allSatisfy { own in it.endless.prefix(8).contains { $0.id.hasPrefix(own) } }) }
         expect("the weakest and what waited longest first, what never ends only when all had their turn \(it.unordered.prefix(3))", it.unordered.isEmpty)
         expect("nothing is played more often on a day than it should \(it.often.count) \(it.often.prefix(3))", it.often.isEmpty)
+        // Of a hundred answers four in a hundred are chance.
         func outside(_ all: [Subject: (Double, Int)], _ limits: ClosedRange<Double>) -> [String] {
-            all.filter { ![.technique, .passages, .rhythm].contains($0.key) && $0.value.1 > 100 && !limits.contains($0.value.0 / Double($0.value.1)) }.map { "\($0.key.title) \(per($0.value.0 / Double($0.value.1)))" }
+            all.filter { ![.technique, .passages, .rhythm].contains($0.key) && $0.value.1 > 100 && abs($0.value.0 / Double($0.value.1) - limits.lowerBound / 2 - limits.upperBound / 2) > (limits.upperBound - limits.lowerBound) / 2 + 0.4 / Double($0.value.1).squareRoot() }.map { "\($0.key.title) \(per($0.value.0 / Double($0.value.1)))" }
         }
         let easy = outside(it.clean, 0...0.95), hard = outside(it.right, 0.72...1)
         expect("right at least 72 % in each, and at most 95 % while there is something new \(easy + hard)", easy.isEmpty && hard.isEmpty)
