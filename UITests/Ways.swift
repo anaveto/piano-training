@@ -123,6 +123,11 @@ extension UITests {
         XCTAssertTrue(line(1).waitForExistence(timeout: 30))
         // Held across, iPadOS goes on leaving room for the keyboard of the search.
         XCTAssertGreaterThan(app.buttons["Listen"].frame.maxY, 0.8 * app.frame.height, "the page ends above its lower edge")
+        // Along a line to its end, where the finger is further across than the page is high: the page stays.
+        let height = bar(1).frame.midY, last = (2...12).last { bar($0).exists && abs(bar($0).frame.midY - height) < 3 } ?? 2, middle = CGVector(dx: 0.5, dy: 0.5)
+        bar(1).coordinate(withNormalizedOffset: middle).press(forDuration: 0.6, thenDragTo: bar(last).coordinate(withNormalizedOffset: middle), withVelocity: .default, thenHoldForDuration: 1)
+        see(beginning: "Bars 1 to \(last)")
+        XCTAssertFalse(bar(last + 1).isSelected, "the page went on under the finger")
         played(1, 2)
         XCUIDevice.shared.orientation = .portrait
     }
