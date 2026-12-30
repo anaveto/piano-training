@@ -6599,6 +6599,19 @@ final class UITests: XCTestCase {
             seek(app.buttons["30, Listen tempo"].firstMatch)
             shot("across")
         }
+        // With large text the usual tempos stand in two lines.
+        XCUIDevice.shared.orientation = .portrait
+        app.terminate()
+        app.launchArguments += ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityL"]
+        app.launch()
+        see("Connected")
+        sound {
+            press("Next keyboard beat sound")
+            shot("large text")
+            press("200, Listen tempo")
+            tempo(200)
+            shot("large text, tempo")
+        }
     }
 
     /// In the check-up of each training there is a way out of guessing: the next question comes, and soon the check-up is over.
