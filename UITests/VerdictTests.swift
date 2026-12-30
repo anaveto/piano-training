@@ -285,7 +285,7 @@ extension UITests {
         fresh(#"{"verdictEverywhere":true,"waitForPedal":false,"practiceWithout":["keys","rhythm","technique","harmony","leads","transposing","passages","solo","byEar","chords","theory","shift","spare","mistakes","others","fingers"],"options":{}}"#, nil, ["loud", "perfect"])
         app.buttons["Automatic practice"].tap()
         XCTAssertTrue(question.waitForExistence(timeout: 180), "not asked")
-        app.buttons["Skip"].tap()
+        app.buttons["Next training"].tap()
         if app.buttons["End"].waitForExistence(timeout: 5) { app.buttons["End"].tap() }
         XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS '% right'")).firstMatch.waitForExistence(timeout: 5), "the answer is missing at the end")
         shot("skipped with the verdict open")

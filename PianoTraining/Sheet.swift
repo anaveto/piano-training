@@ -73,6 +73,8 @@ struct Sheet: Codable, Equatable {
         /// How it is counted, where the page says so or the whole piece shows it.
         var counted: Metre?
         var ticks: Int { beats * 1920 / unit }
+        /// What rests and triplets are counted by: a quarter, in 6/8 three eighths.
+        var beat: Int { unit < 8 ? 480 : (beats % 3 == 0 ? 3 : 1) * 1920 / unit }
         /// 4/4 that is counted in halves shows it.
         var sign: [String: String] { counted.map { $0 == Metre(beats, unit).halved && $0 != Metre(beats, unit) } == true ? ["symbol": "cut"] : [:] }
     }

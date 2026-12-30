@@ -20,15 +20,24 @@ enum Effect: Int, Comparable {
         (.none, "practiceBack errors readings leftButton rightButton alsoPedal alsoLeft alsoRight verdictNear otherBreak breakLength noticeSeconds noticeHolds"),
         // Without a part where nothing is played by chord symbols or heard first; the trainings that have it name it below.
         (.none, "exact playsBass listens showsNew"),
-        // Notes, chords, playing by ear and theory have no beat: they look at the question itself.
-        (.none, "autoNotes autoByEar autoTheory autoChords duration spacing low high keys count repeatCorrect showAnswer roots chords chordSpacing chordRepeat chordShowAnswer byFrequency frequentCount noteRule chordRule byEarRule heardRule theoryRule autoLow autoHigh autoCount showNew askMistaken mistakenWithin noteOrder byEarOrder theoryOrder chordOrder byEar heard asksNotes theory autoFrequent autoChosen chordSource inversions otherBass otherWritings omissions rootless rootLowest chordHelp chordHelpAfter chordDuration"),
+        // What notes, chords and theory ask without a beat: they look at the question itself.
+        (.none, "autoNotes autoByEar autoTheory autoChords duration spacing low high keys count repeatCorrect showAnswer roots chords chordSpacing chordRepeat chordShowAnswer byFrequency frequentCount noteRule chordRule byEarRule heardRule theoryRule autoLow autoHigh autoCount showNew askMistaken mistakenWithin noteOrder byEarOrder theoryOrder chordOrder asksNotes autoFrequent autoChosen chordSource inversions otherBass otherWritings omissions rootless rootLowest chordHelp chordHelpAfter chordDuration"),
+        (.none, "theory.place theory.kinds theory.met theory.chosen theory.keys theory.given theory.exact theory.bassLevel theory.chordLevel theory.tempo theory.spacing theory.repeats theory.shows theory.help theory.showNew theory.limited"),
     ])
+    /// By ear what has a beat is heard once more by the new settings.
+    private static func byEar(_ name: String) -> [(Effect, String)] {
+        [(.rules, "given exact bassLevel chordLevel tempo"), (.choice, "kinds chosen keys limited"), (.none, "place met spacing repeats shows help showNew")]
+            .map { act, names in (act, names.split(separator: " ").map { "\(name).\($0)" }.joined(separator: " ")) }
+    }
     private static let own: [Subject: [String: Effect]] = [
+        // Whether a row is still asked for has been seen to (EarTrainer.swift).
+        .notes: words(byEar("heard") + [(.rules, "duration spacing")]),
+        .byEar: words(byEar("byEar") + [(.made, "autoByEar"), (.next, "byEarOrder byEarRule")]),
         .keys: words([(.made, "autoKeys readsFree tempo"), (.choice, "grade sightKeys levelLow levelHigh autoGrades autoKeysChosen firstSteps reading.chosen reading.kinds reading.metres reading.marks"),
                       (.next, "perKey easyFirst fitsLevels weakHand gradeSigns keyOrder keyRule tempoStep slowest easySteps reading.byAmount"), (.none, "strict")]),
         .technique: words([(.made, "autoTechnique technique.isFree technique.pushes technique.changes technique.page technique.oneByOne technique.tempo technique.drill"),
                            (.choice, "technique.materials technique.forms technique.patterns technique.leaps technique.reaches technique.keys technique.chosen"),
-                           (.next, "technique.order technique.times technique.fingers technique.practice technique.first technique.most technique.varied technique.opens technique.keysADay techniqueOrder techniqueRule")]),
+                           (.next, "technique.order technique.times technique.fingers technique.practice technique.first technique.most technique.varied technique.opens techniqueOrder techniqueRule")]),
         .rhythm: words([(.made, "autoRhythm rhythm.bars rhythm.kind rhythm.on rhythm.hands rhythm.pair rhythm.ratio rhythm.switches rhythm.other rhythm.accompanied rhythm.tempo"),
                         (.choice, "rhythm.skills rhythm.metres rhythm.own rhythm.keys rhythm.chosen rhythm.against"), (.rules, "rhythm.share rhythm.split rhythm.judgesEvenness rhythm.swing"),
                         (.next, "listens rhythm.level rhythm.practice rhythm.most rhythm.step rhythm.varied rhythmOrder rhythmRule"), (.none, "rhythm.timing fermatas")]),
@@ -41,7 +50,7 @@ enum Effect: Int, Comparable {
         .transposing: words([(.made, "autoTransposing transposing.hands transposing.tempo"), (.choice, "transposing.music transposing.far transposing.way transposing.signs transposing.chosen"), (.rules, "playsBass exact"),
                              (.next, "transposing.perKey transposing.chords transposing.first transposing.most transposing.step transposingOrder transposingRule"), (.none, "strict")]),
         // The options of Pieces come as those of the exercise; tempo, hands and the way of a piece by itself are chosen where it is opened.
-        .passages: words([(.made, "playing.shade"), (.choice, "playing.newKeys playing.apart playing.within playing.heart"), (.rules, "playing.isStrict"), (.next, "playing.practice playing.made playing.varied passageOrder passageRule"),
+        .passages: words([(.made, "playing.shade"), (.choice, "playing.apart playing.within playing.heart"), (.rules, "playing.isStrict"), (.next, "playing.practice playing.made playing.varied passageOrder passageRule"),
                           (.none, "playing.options playing.tempo playing.isFree playing.repeats playing.asPrinted playing.pushes playing.numbers")]),
         // Improvisation makes the key that stands open again by the new settings (Soloist.swift).
         .solo: words([(.made, "autoSolo solo.tempo"), (.choice, "solo.progressions solo.ways solo.keys chordSource solo.chosen"),
@@ -60,7 +69,7 @@ extension Settings {
     var values: [(path: String, value: any Equatable)] {
         Mirror(reflecting: self).children.flatMap { child -> [(String, any Equatable)] in
             let name = child.label!
-            guard ["options", "reading", "technique", "rhythm", "harmony", "leads", "transposing", "playing", "solo"].contains(name) else { return [(name, child.value as! any Equatable)] }
+            guard ["options", "reading", "technique", "rhythm", "harmony", "leads", "transposing", "playing", "solo", "heard", "byEar", "theory"].contains(name) else { return [(name, child.value as! any Equatable)] }
             return Mirror(reflecting: child.value).children.map { ("\(name).\($0.label!)", $0.value as! any Equatable) }
         }
     }

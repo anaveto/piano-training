@@ -204,14 +204,131 @@ struct Number: Row {
     }
 }
 
-/// How loud the metronome is: one number for every training, wherever it is changed.
-struct MetronomeVolume: Row {
+/// How loud the beat clicks of the metronome are: one number for every training and the listen button.
+struct MetronomeBeatVolume: Row {
     @Environment(Player.self) private var player
-    let words = Words("Metronome volume", "How loud it ticks, in every training, from the iPad and from the piano. It changes at once, also while you play.")
+    let words = Words("Beat volume", "How loud the metronome's beat clicks are, in every training and in Listen, from the iPad and from the piano. It changes at once, also while you play.")
 
     var body: some View {
         @Bindable var player = player
-        Number(words, usual: 100, $player.clickLevel, Player.clickLevels, step: 5) { "\($0)%" }
+        Number(words, usual: 100, $player.beatLevel, Player.clickLevels, step: 5) { "\($0)%" }
+    }
+}
+
+/// How loud the subdivision clicks of the metronome are, separately from the beats.
+struct MetronomeSubdivisionVolume: Row {
+    @Environment(Player.self) private var player
+    let words = Words("Subdivision volume", "How loud the metronome's subdivision clicks between beats are, in every training and in Listen, from the iPad and from the piano. It changes at once, also while you play.")
+
+    var body: some View {
+        @Bindable var player = player
+        Number(words, usual: 100, $player.subdivisionLevel, Player.clickLevels, step: 5) { "\($0)%" }
+    }
+}
+
+/// The piano's beat sound: every channel-10 percussion sound of the Standard Set, with previous/next buttons that keep it playing.
+struct KeyboardBeatSoundRow: Row {
+    @Environment(Player.self) private var player
+    let words = Words("Keyboard beat sound", "Which drum sound of the piano plays each beat. Usual: Low Wood Block (77).")
+    var said: [String] { PianoDrumSound.all.map(\.name) }
+
+    var body: some View {
+        @Bindable var player = player
+        HStack(spacing: 8) {
+            Button { player.stepKeyboardBeat(-1) } label: { Image(systemName: "chevron.left") }
+                .buttonStyle(.borderless).accessibilityLabel("Previous keyboard beat sound")
+            SwiftUI.Picker(selection: $player.keyboardBeatSound) { ForEach(PianoDrumSound.all) { Text($0.name).tag($0) } } label: { Named(words) }
+                .pickerStyle(.menu)
+            Button { player.stepKeyboardBeat(1) } label: { Image(systemName: "chevron.right") }
+                .buttonStyle(.borderless).accessibilityLabel("Next keyboard beat sound")
+        }
+    }
+}
+
+/// The piano's subdivision sound, from the same list, with its own previous/next buttons.
+struct KeyboardSubdivisionSoundRow: Row {
+    @Environment(Player.self) private var player
+    let words = Words("Keyboard subdivision sound", "Which drum sound of the piano plays between beats. Usual: Hi Wood Block (76).")
+    var said: [String] { PianoDrumSound.all.map(\.name) }
+
+    var body: some View {
+        @Bindable var player = player
+        HStack(spacing: 8) {
+            Button { player.stepKeyboardSubdivision(-1) } label: { Image(systemName: "chevron.left") }
+                .buttonStyle(.borderless).accessibilityLabel("Previous keyboard subdivision sound")
+            SwiftUI.Picker(selection: $player.keyboardSubdivisionSound) { ForEach(PianoDrumSound.all) { Text($0.name).tag($0) } } label: { Named(words) }
+                .pickerStyle(.menu)
+            Button { player.stepKeyboardSubdivision(1) } label: { Image(systemName: "chevron.right") }
+                .buttonStyle(.borderless).accessibilityLabel("Next keyboard subdivision sound")
+        }
+    }
+}
+
+/// The iPad's beat sound: Korg KDM-3 by default, Piano Marvel, Mechanical, Woodblock or Beep.
+struct IPadBeatSoundRow: Row {
+    @Environment(Player.self) private var player
+    let words = Words("iPad beat sound", "Which sound of the app plays each beat when the iPad plays the metronome. Usual: Korg KDM-3.")
+    var said: [String] { MetronomeSound.allCases.map(\.rawValue) }
+
+    var body: some View {
+        @Bindable var player = player
+        SwiftUI.Picker(selection: $player.ipadBeatSound) { ForEach(MetronomeSound.allCases, id: \.self) { Text($0.rawValue).tag($0) } } label: { Named(words) }
+            .pickerStyle(.menu)
+    }
+}
+
+/// The iPad's subdivision sound, from the same five WAV pairs.
+struct IPadSubdivisionSoundRow: Row {
+    @Environment(Player.self) private var player
+    let words = Words("iPad subdivision sound", "Which sound of the app plays between beats when the iPad plays the metronome. Usual: Korg KDM-3.")
+    var said: [String] { MetronomeSound.allCases.map(\.rawValue) }
+
+    var body: some View {
+        @Bindable var player = player
+        SwiftUI.Picker(selection: $player.ipadSubdivisionSound) { ForEach(MetronomeSound.allCases, id: \.self) { Text($0.rawValue).tag($0) } } label: { Named(words) }
+            .pickerStyle(.menu)
+    }
+}
+
+/// The tempo of the listen button, from 10 to 400 quarter notes a minute.
+struct MetronomeListenTempoRow: Row {
+    @Environment(Player.self) private var player
+    let words = Words("Listen tempo", "How fast the listen metronome goes. In 6/8, 9/8 and 12/8 the beats are dotted notes.")
+
+    var body: some View {
+        @Bindable var player = player
+        Number(words, usual: 60, $player.listenTempo, MetronomeAudition.tempoRange, step: 1) { "\($0) quarter notes a minute" }
+    }
+}
+
+/// The time signature of the listen button.
+struct MetronomeListenTimeSignatureRow: Row {
+    @Environment(Player.self) private var player
+    let words = Words("Listen time signature", "How many beats a bar the listen metronome has. In 6/8, 9/8 and 12/8 a beat is a dotted note. Below 60 beats a minute the beats subdivide in two, or in three for dotted beats.")
+    var said: [String] { MetronomeMetre.all.map(\.name) }
+
+    var body: some View {
+        @Bindable var player = player
+        SwiftUI.Picker(selection: $player.listenMetre) { ForEach(MetronomeMetre.all) { Text($0.name).tag($0) } } label: { Named(words) }
+            .pickerStyle(.menu)
+    }
+}
+
+/// Starts and stops the beat and subdivision sounds at the chosen tempo and time signature.
+struct MetronomeListenRow: Row {
+    @Environment(Player.self) private var player
+    @Stored var settings
+    let words = Words("Listen to the metronome", "Plays the beat and subdivision sounds at the chosen tempo and time signature, from the piano when it plays the metronome, else from the iPad. Tap again to stop.")
+
+    var body: some View {
+        Labeled(words) {
+            Button(player.isListening ? "Stop" : "Listen", systemImage: player.isListening ? "stop.fill" : "play.fill") {
+                player.toggleListening(weak: Float(settings.weakBeat) / 100, between: Float(settings.betweenBeat) / 100,
+                                       subdivision: MetronomeSubdivision(divides: settings.divides, below: settings.divideBelow, least: settings.divideLeast, most: settings.divideMost))
+            }
+            .buttonStyle(.bordered)
+            .accessibilityLabel(player.isListening ? "Stop listening" : "Listen to the metronome")
+        }
     }
 }
 
@@ -222,13 +339,25 @@ struct MetronomeButton: View {
 
     var body: some View {
         @Bindable var player = player
-        Button("Metronome volume", systemImage: "metronome") { isShown = true }
+        Button("Metronome sound", systemImage: "metronome") { isShown = true }
             .popover(isPresented: $isShown) {
-                VStack(alignment: .leading, spacing: 20) {
-                    MetronomeVolume()
-                    if player.output == .keyboard { Toggle(.pianoClicks, isOn: $player.clicksOnKeyboard) }
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 16) {
+                        Text(Words.metronomeSound.name).font(.headline)
+                        MetronomeBeatVolume()
+                        MetronomeSubdivisionVolume()
+                        KeyboardBeatSoundRow()
+                        KeyboardSubdivisionSoundRow()
+                        IPadBeatSoundRow()
+                        IPadSubdivisionSoundRow()
+                        MetronomeListenTempoRow()
+                        MetronomeListenTimeSignatureRow()
+                        MetronomeListenRow()
+                        if player.output == .keyboard { Toggle(.pianoClicks, isOn: $player.clicksOnKeyboard) }
+                    }
+                    .font(.title3).padding(20).frame(width: 460).fixedSize(horizontal: false, vertical: true)
                 }
-                .font(.title3).padding(20).frame(width: 460).fixedSize(horizontal: false, vertical: true).presentationBackground(Color.paper)
+                .frame(width: 460).presentationBackground(Color.paper)
             }
     }
 }
@@ -449,7 +578,7 @@ extension Settings {
 extension Words {
     static let strictness = Words("Strictness", "What is right, early, late, too short or too long, and how even it has to be.")
     static let beat = Words("Count-off and metronome", "The count before the start, the ticks while you play, how loud they are, and more of them where the beats are slow.")
-    static let gettingFaster = Words("Tempo and practice round", "How fast a new exercise begins, how often it is tried there, and by which steps it gets faster.")
+    static let gettingFaster = Words("Tempo and practice round", "How fast a new exercise begins, and by which steps it gets faster.")
     static let signs = Words("Loudness signs", "How hard a key is struck for each sign, from ppp to fff.")
     static let look = Words("Sheet music and colors", "The colors of right and wrong notes, the size of the music, the cursor, and when the page moves on.")
     static let notices = Words("Breaks and messages", "When the app suggests a break, and how long a message stands on the page or whether practice waits for you.")
@@ -472,13 +601,14 @@ extension Words {
 
     static let tempo = Words("Tempo", "How fast it goes, in beats a minute.")
     static let metronome = Words("Metronome", "Ticks while you play, on the beats of the metre: quarters in 4/4, halves in 2/2, dotted quarters in 6/8. Off: only the count before the start ticks.")
-    static let pianoClicks = Words("Metronome from the piano", "The piano ticks with two clicks of its own, also in its headphones. Off, or where the piano does not answer: the iPad ticks with its two.")
-    static let listen = Words("Listen first", "The app plays the exercise, or the line to copy, once before you play it.")
+    static let pianoClicks = Words("Metronome from the piano", "The piano plays the chosen keyboard beat and subdivision sounds as its own drum clicks, also in its headphones. Off, or where the piano does not answer: the iPad plays the chosen iPad sounds.")
+    static let metronomeSound = Words("Metronome sound", "What it sounds like: the piano's keyboard beat and subdivision sounds, the iPad beat and subdivision sounds, separate beat and subdivision volumes, and a listen button at any tempo and time signature.")
+    static let listen = Words("Listen first", "The app plays the exercise, or the line to copy, once before you play it. The sign at the top says when to listen and when to play.")
     static let tune = Words("App plays the tune", "Where you only accompany, the app plays the tune. Off: you play the chords with the metronome alone.")
     static let bass = Words("App plays the bass", "Where the hands leave out the lowest note of a chord, the app plays it. You do not play that note.")
     static let otherHand = Words("App plays the other hand", "If you play with one hand, the app plays the part of the other one.")
-    static let free = Words("Free tempo", "The music waits until each note is right. Otherwise it goes on in time, whatever you play.")
-    static let pushes = Words("Get faster when perfect", "After each perfect time it gets faster, until the first mistake. Then it goes back to just below that tempo.")
+    static let free = Words("Free tempo", "No beat: you play each exercise as you like, as often as you like, and say when you are done. Otherwise it goes on in time, whatever you play.")
+    static let pushes = Words("Get faster when perfect", "After each perfect time it gets faster, beyond the tempo that you set, until the first mistake. Off: an exercise is done when it is perfect at the tempo that you set.")
     static let swung = Words("Swing", "On where the score says so. Tap it to have the piece played and graded the other way.")
     static let swing = Words("Swing", "The first of two eighths gets this share of the beat, the second the rest. 67 : 33 is triplet swing; fast swing is nearer to 50 : 50.")
     static let scroll = Words("Scroll to the next line", "How long the page takes to move up by a line. 0: at once.")

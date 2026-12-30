@@ -45,9 +45,9 @@ private struct SessionView: View {
                         switch block.subject {
                         case .notes: AskingBlock(trainer: EarTrainer(player, statistics, courses.notes), practice: practice) { HeardView(trainer: $0, settings: practice.settings) }
                         case .chords: AskingBlock(trainer: ChordTrainer(player, statistics, courses.chords), practice: practice) { ChordQuestion(trainer: $0, settings: practice.settings) }
-                        case .byEar, .theory: AskingBlock(trainer: Asker(player, statistics, courses[block.subject]), practice: practice) { AskedView(trainer: $0, settings: practice.settings) }
+                        case .theory: AskingBlock(trainer: Asker(player, statistics, courses[block.subject]), practice: practice) { AskedView(trainer: $0, settings: practice.settings) }
                         case .solo: SoloBlock(practice, player, statistics, courses.solo)
-                        case .harmony, .leads, .keys, .transposing, .rhythm, .technique, .passages: SightReadingView(player, statistics, courses[block.subject], practice.settings, waiting: practice.waits, practice: practice)
+                        case .byEar, .harmony, .leads, .keys, .transposing, .rhythm, .technique, .passages: SightReadingView(player, statistics, courses[block.subject], practice.settings, waiting: practice.waits, practice: practice)
                         }
                     }
                 }
@@ -81,7 +81,7 @@ private struct SessionView: View {
             Spacer(minLength: 0)
             if let left = practice.left, !left.text.isEmpty { Text(left.text).monospacedDigit().lineLimit(1).fixedSize() }
             Group {
-                Button(block.kind == .checkUp ? "Skip the check-up" : "Skip") { skip() }
+                Button(block.kind == .checkUp ? "Skip the check-up" : "Next training") { skip() }
                 Button(practice.more == 0 ? "More of this" : "+ \(Int(practice.more / 60)) min") { practice.addMore() }
                 Button("Not today") {
                     practice.leaveOut()

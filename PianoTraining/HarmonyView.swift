@@ -12,10 +12,13 @@ struct HarmonyView: View {
     }
 
     private var own: Harmony { settings.harmony }
-    private var hasExercises: Bool { settings.autoHarmony || !own.list.isEmpty }
+    private var hasExercises: Bool { settings.autoHarmony || own.works.contains { $0.climb(own.tempo, settings.push) != nil } }
+    /// How many of what is chosen are put away until tomorrow.
+    private var resting: Int { settings.autoHarmony ? 0 : own.works.filter { $0.climb(own.tempo, settings.push) == nil }.count }
 
     var body: some View {
-        SetUpPage(player, statistics, course, $settings, errorsBy: "progression", isEmpty: !hasExercises) {
+        SetUpPage(player, statistics, course, $settings, errorsBy: "progression", isEmpty: !hasExercises,
+                  note: resting == 0 ? nil : hasExercises ? "\(resting) rest\(resting == 1 ? "s" : "") until tomorrow" : "Everything rests until tomorrow.") {
             HarmonyStart(course: course)
             if !settings.autoHarmony || own.chosen { HarmonyMaterial() }
             HarmonyWays()
@@ -131,7 +134,15 @@ struct HarmonyBeat: Rowed {
                 Section {
                     When(!settings.autoHarmony, "Automatic", "off") { Number(.tempo, usual: nil, $settings.harmony.tempo, 20...300, step: 2) { "\($0) quarter notes a minute" }.padding(.vertical, 6) }
                     OnStart { Toggle(.metronome, isOn: $settings.metronome).padding(.vertical, 6) }
-                    OnStart { MetronomeVolume().padding(.vertical, 6) }
+                    OnStart { MetronomeBeatVolume().padding(.vertical, 6) }
+                    OnStart { MetronomeSubdivisionVolume().padding(.vertical, 6) }
+                    OnStart { KeyboardBeatSoundRow().padding(.vertical, 6) }
+                    OnStart { KeyboardSubdivisionSoundRow().padding(.vertical, 6) }
+                    OnStart { IPadBeatSoundRow().padding(.vertical, 6) }
+                    OnStart { IPadSubdivisionSoundRow().padding(.vertical, 6) }
+                    OnStart { MetronomeListenTempoRow().padding(.vertical, 6) }
+                    OnStart { MetronomeListenTimeSignatureRow().padding(.vertical, 6) }
+                    OnStart { MetronomeListenRow().padding(.vertical, 6) }
                     Toggle(.bass, isOn: $settings.playsBass).padding(.vertical, 6)
                     Number("Rounds of a short progression", "How often you play a progression of up to four bars in a row.", usual: Settings.first.harmony.rounds, $settings.harmony.rounds, 1...8) { "\($0)" }.padding(.vertical, 6)
                     Toggle(.listen, isOn: $settings.listens).padding(.vertical, 6)

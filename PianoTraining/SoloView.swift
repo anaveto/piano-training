@@ -21,7 +21,7 @@ struct SoloView: View {
 }
 
 /// One key after the other.
-struct SoloPage: View {
+struct SoloPage: OpenPage {
     @State private var trainer: Soloist
     private let settings: Settings
     private let waiting: Bool
@@ -30,6 +30,8 @@ struct SoloPage: View {
         _trainer = State(initialValue: Soloist(player, statistics, course))
         (self.settings, self.waiting) = (settings, waiting)
     }
+
+    nonisolated static func == (one: Self, other: Self) -> Bool { one.waiting == other.waiting && one.settings == other.settings }
 
     var body: some View {
         SoloStage(trainer: trainer, settings: settings)
@@ -78,13 +80,8 @@ struct SoloStage: View {
                 chart(exercise, isOn || trainer.phase == .ready && trainer.from > exercise.first ? place : nil)
                 Text(text).font(.title2.bold()).foregroundStyle(isOn && beat >= 0 && !exercise.isUsers(beat) ? Color.reading : .primary).multilineTextAlignment(.center).lineLimit(text.contains("\n") ? 2 : 1).minimumScaleFactor(0.5)
                     // It says nothing while the work waits. At the lower end the sign would take its height from the keys.
-                    .frame(maxWidth: .infinity).overlay { if !panel { sign?.fixedSize(horizontal: false, vertical: true) } }.overlay(alignment: .leading) { CountBadge(left: trainer.left) }.padding(.top, 8)
-                if trainer.phase == .ready {
-                    HStack(spacing: 24) {
-                        if let own = trainer.repeated { Button("Once more in \(own.key.name)", systemImage: "arrow.counterclockwise") { trainer.onceMore(); goOn() } }
-                        if trainer.canSkip { Button("Next", systemImage: "forward.end") { trainer.skip(); goOn() } }
-                    }
-                }
+                    .frame(maxWidth: .infinity).overlay { if !panel { sign?.fixedSize(horizontal: false, vertical: true) } }.overlay(alignment: .leading) { CountBadge(left: isCounted ? nil : trainer.left) }.padding(.top, 8)
+                if let own = trainer.repeated { Button("Once more in \(own.key.name)", systemImage: "arrow.counterclockwise") { trainer.onceMore(); goOn() } }
                 // Between the chords, which are tapped, and the keyboard, which gives it its height.
                 if panel, let sign { sign.clipShape(.rect(cornerRadius: 16)) }
                 Spacer(minLength: 0)
@@ -92,7 +89,7 @@ struct SoloStage: View {
                             // Whether a key fits is not said before the player's own verdict.
                             pressed: trainer.pressed.mapValues { asks ? Self.held : settings.color($0 ? .right : .wrong) }, sounding: trainer.sounding)
                     .frame(maxHeight: 220)
-                if trainer.phase != .stopped { PassButton(course: trainer.course, action: trainer.pass).opacity(sign == nil ? 1 : 0) }
+                if trainer.phase != .stopped { SkipButton(course: trainer.course, isCheckUp: trainer.isCheckUp, action: trainer.skip) }
             }
             .font(.title3)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -108,11 +105,14 @@ struct SoloStage: View {
         }
     }
 
+    /// The sign of the turn counts.
+    private var isCounted: Bool { if case .soon = trainer.turn { true } else { false } }
+
     /// While it is counted off, where it goes on.
     private var beat: Double { max(trainer.beat, trainer.from) }
 
     /// The beat of the progression, also while the app plays it before the first bar.
-    private func place(_ exercise: SoloExercise) -> Double { beat >= 0 ? beat : max(0, beat + exercise.lead) }
+    private func place(_ exercise: SoloExercise) -> Double { beat >= 0 ? beat : exercise.stage(at: beat) == .listen ? max(0, beat + exercise.lead) : 0 }
 
     private func line(_ exercise: SoloExercise) -> String {
         switch trainer.phase {
@@ -120,13 +120,12 @@ struct SoloStage: View {
         // What it says of the exercise before is not meant for this one.
         case .said: return trainer.verdict.isAsking ? " " : trainer.report ?? " "
         case .playing:
+            // What the sign of the turn says does not stand here again.
             switch exercise.stage(at: beat) {
-            case .count: return " "
-            case .listen: return "Listen"
+            case .count, .listen, .app: return " "
             case .copy: return "Copy the line" + (settings.solo.along ? ", the app plays along" : "")
             case .own where exercise.round > 0: return "Your own line now: keep going"
-            case .own: return exercise.way == .fours ? "You play" : settings.asksVerdict(.solo) ? " " : trainer.report ?? " "
-            case .app: return "The app plays"
+            case .own: return exercise.way == .fours || settings.asksVerdict(.solo) ? " " : trainer.report ?? " "
             }
         }
     }
@@ -235,7 +234,15 @@ struct SoloWays: Rowed {
                     Toggle("App plays the bass", "A bass line sounds under the chords.", isOn: $settings.solo.bass).padding(.vertical, 6)
                     Swing(swing: $settings.solo.swing)
                     OnStart { Toggle(.metronome, isOn: $settings.metronome).padding(.vertical, 6) }
-                    OnStart { MetronomeVolume().padding(.vertical, 6) }
+                    OnStart { MetronomeBeatVolume().padding(.vertical, 6) }
+                    OnStart { MetronomeSubdivisionVolume().padding(.vertical, 6) }
+                    OnStart { KeyboardBeatSoundRow().padding(.vertical, 6) }
+                    OnStart { KeyboardSubdivisionSoundRow().padding(.vertical, 6) }
+                    OnStart { IPadBeatSoundRow().padding(.vertical, 6) }
+                    OnStart { IPadSubdivisionSoundRow().padding(.vertical, 6) }
+                    OnStart { MetronomeListenTempoRow().padding(.vertical, 6) }
+                    OnStart { MetronomeListenTimeSignatureRow().padding(.vertical, 6) }
+                    OnStart { MetronomeListenRow().padding(.vertical, 6) }
                     OnStart { Waits(settings: $settings) }
                 } header: { Text("How") } footer: { Text("Swing is for jazz and blues; there the metronome ticks on two and four, and on every beat when they are so slow that it ticks in between.") }
     }

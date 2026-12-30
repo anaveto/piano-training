@@ -41,11 +41,12 @@ extension Course {
     /// One at the very start of each training.
     static var checksUp: Bool { UserDefaults.standard.object(forKey: "checkUp") == nil || UserDefaults.standard.bool(forKey: "checkUp") }
 
-    var isPlacing: Bool { placement != nil }
+    /// One runs. It asks for all of the training: while one part is worked by itself it waits.
+    var isPlacing: Bool { placement != nil && focus == nil }
     /// What the line above an exercise says of it.
     func remark(_ item: String) -> String? { isPlacing ? "check-up" : isNew(item) ? "new" : nil }
     /// One comes the next time that the training begins.
-    var awaitsPlacement: Bool { isPlacing || (isUntouched || isOutdated || lacksSpeeds || lacksLeaps) && Self.checksUp && subject != .passages }
+    var awaitsPlacement: Bool { placement != nil || (isUntouched || isOutdated || lacksSpeeds || lacksLeaps) && Self.checksUp && subject != .passages }
     private var readsLevels: Bool { subject == .keys && !settings.reading.isBookAlone }
     /// The check-up goes by kinds; Technique by speeds, and extracts by levels.
     var hasKinds: Bool { !climbs && !readsLevels }
@@ -203,14 +204,14 @@ extension Course {
     /// The first group is not found yet: the others begin at its speed.
     private func isFirst(_ own: Placement) -> Bool { own.low < probes.count && open(own).contains(probes[own.low]) }
 
-    /// Technique: what is asked next, that which will most likely be needed, whatever the answers to what stands there: at first the first group and the leaps in
-    /// turns, then the other groups, too. When hardly any will be, one that makes the result finer.
-    private func probed(after last: Int) -> (group: String, speed: Double)? {
+    /// Technique: what is asked next, that which will most likely be needed, whatever the answers to what stands there: one group to its end before the
+    /// next one, the leaps at last. When hardly any will be, one that makes the result finer.
+    private func probed() -> (group: String, speed: Double)? {
         guard let own = placement, let all = expected else { return nil }
         let ways = probes.count + 1, isFirst = isFirst(own)
         var best: (group: String, speed: Double)?, most = (0.0, 0)
-        for number in 1...ways {
-            let way = (last + number) % ways, standing = waiting.filter { self.way(Drill.split($0.item)!.group) == way }
+        for way in 0..<ways where best == nil {
+            let standing = waiting.filter { self.way(Drill.split($0.item)!.group) == way }
             // All that may come of them.
             var outcomes = [(own: own, share: 1.0)], needed: [String: (group: String, speed: Double, share: Double)] = [:]
             for question in standing.prefix(6) {
@@ -234,7 +235,7 @@ extension Course {
     /// played and the one just over among them: four while nothing was right yet, or the first group of Technique not found; five in reading.
     var asksMore: Bool {
         guard let own = placement, !isDecided(own), let next = expected else { return false }
-        if subject == .technique { return waiting.count < (isFirst(own) ? 4 : max(4, open(own).count + 1)) && probed(after: 0) != nil }
+        if subject == .technique { return waiting.count < (isFirst(own) ? 4 : max(4, open(own).count + 1)) && probed() != nil }
         if readsLevels { return waiting.count < (isDecided(next) ? 4 : 5) }
         guard next.questions < most, next.plan?.contains(where: { next.kinds?[$0]?.verdict == nil }) == true else { return false }
         return waiting.count < 4 || own.good?.isEmpty == false && !isDecided(next)
@@ -251,6 +252,7 @@ extension Course {
 
     /// The next question of the check-up. `Course.next` asks for it.
     func nextPlaced(_ last: String?) -> String? {
+        guard isPlacing else { return nil }
         closeCheckUp()
         guard let own = expected else { return nil }
         guard own.size == path.count, !hasKinds || own.plan != nil else {
@@ -259,22 +261,27 @@ extension Course {
             return nextPlaced(last)
         }
         if subject == .technique {
-            guard let (group, speed) = probed(after: (waiting.last?.item ?? last).flatMap(Drill.split).map { way($0.group) } ?? probes.count) else { return nil }
-            // In the keys with few signs, one after the other.
-            let all = keysOf[group] ?? [], item = "\(group):\(all[own.questions % min(5, all.count)])"
+            guard let (group, speed) = probed() else { return nil }
+            // All in one key.
+            let all = keysOf[group] ?? [], item = "\(group):\(all.contains(7) ? 7 : all[0])"
             asks = .init(item: item, speed: speed)
             log.notice("check-up asks \(item, privacy: .public) at \(speed) notes a minute")
             return item
         }
         var isHarder = false
-        let part: [String]
+        var part: [String]
         if readsLevels { part = easiest(own) } else {
-            let (name, isHard) = own.target
+            let (name, isHard) = own.target(isWhole: subject.isPlayed)
             guard let items = kinds.first(where: { $0.name == name })?.items else { return nil }
             let easy = Self.easy(items)
             isHarder = isHard
             // The first question of a kind is its easiest one, as the training would begin.
             part = isHard && easy < items.count ? Array(items[max(easy, items.count / 2)...]) : own.kinds?[name]?.easy ?? 0 == 0 ? [items[0]] : Array(items[..<easy])
+        }
+        // All in one key.
+        if subject == .harmony, let home = path.first.flatMap(Harmony.key) {
+            let same = part.filter { Harmony.key($0) == home }
+            if !same.isEmpty { part = same }
         }
         let item = part.filter { !own.asked.contains($0) && $0 != last }.randomElement() ?? part.filter { $0 != last }.randomElement() ?? part.randomElement()!
         (placement!.isHard, asks) = (isHarder, .init(item: item, isHard: isHarder, level: placedLevel))
@@ -382,12 +389,12 @@ extension Course {
         log.notice("check-up of \(self.subject.rawValue, privacy: .public) over after \(own.questions): \(passed.count) of \(self.path.count), not known \(own.unknown.joined(separator: " "), privacy: .public)")
     }
 
-    func leaveCheckUp() { if isPlacing { finishPlacing() } else { settled([]) } }
+    func leaveCheckUp() { if placement != nil { finishPlacing() } else { settled([]) } }
 
     /// Where the training begins after a check-up.
     var begins: String {
         if readsLevels, let level = levels.values.max() { return "sight reading begins at \(Scale.reading.words(level))" }
-        if subject == .technique { return "scales go at \(Int(speed("major:run"))) notes a minute; what is new begins at \(settings.push.firstTempo) beats a minute, or at \(settings.push.begins)% of your tempo where that is faster" }
+        if subject == .technique { return "scales go at \(Int(speed("major:run"))) notes a minute; what is new begins at \(settings.push.firstTempo) beats a minute" }
         let firm = path.filter(isFirm).count
         return "\(firm) of \(path.count) taken as learned, each comes back on two days" + (upcoming.map { "; next: \(name($0))" } ?? "")
     }
@@ -410,10 +417,12 @@ extension Placement {
     private func verdict(_ kind: String) -> Int? { kinds?[kind]?.verdict }
 
     /// The kind that is asked next, and whether with a harder question.
-    fileprivate var target: (kind: String, isHard: Bool) {
+    fileprivate func target(isWhole: Bool) -> (kind: String, isHard: Bool) {
         let plan = plan ?? []
         // After a wrong answer another one of the same kind: an easy one, and once that was right a harder one again.
         if let own = plan.first(where: { verdict($0) == nil && kinds?[$0].map { $0.easy + $0.hard > $0.easyRight + $0.hardRight } == true }) { return (own, kinds![own]!.easyRight > 0) }
+        // Of what is played one kind goes to its end before the next one.
+        if isWhole, let own = plan.first(where: { verdict($0) == nil && kinds?[$0] != nil }) { return (own, true) }
         // Easy ones until two were right, and again after two kinds that are not known.
         let told = plan.compactMap(verdict), right = kinds?.values.map { $0.easyRight + $0.hardRight }.reduce(0, +) ?? 0
         if right < 2 || told.count > 1 && told.suffix(2).allSatisfy({ $0 == 0 }), let next = plan.first(where: { kinds?[$0] == nil }) { return (next, false) }

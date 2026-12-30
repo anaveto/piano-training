@@ -85,9 +85,10 @@ struct ProgressSheet: View {
 }
 
 /// The share of right answers on each day, of all or of one note, chord or key, and all of them with their errors.
-struct ProgressPage: View {
+struct ProgressPage: OpenPage {
     @Environment(Statistics.self) private var statistics
     let subject: Subject
+    nonisolated var page: String { subject.rawValue }
     let color: Color
     /// Of Sight reading and Chord notation, for the levels.
     var course: Course?

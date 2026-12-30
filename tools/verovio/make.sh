@@ -9,7 +9,8 @@ work="${VEROVIO_SOURCE:-$(mktemp -d)/verovio}"
 cd "$work"
 # Changes of clef in 6.5.0: each belongs to the voice of the note after it, which was set for the first ones of the piece in place of the last ones; it stands
 # before the grace notes at its time, not after them; a note that crosses to the other staff stands there under the clef of its time; silence in a voice is timed from the beginning
-# of the bar; and a tremolo has no time of its own beside that of its notes.
+# of the bar; a tremolo has no time of its own beside that of its notes; a voice that ends before a clef is silent up to it; and clefs go in by time, whichever voice
+# they were written with.
 git apply --reverse --check "$here/clefs.patch" 2>/dev/null || git apply "$here/clefs.patch"
 # The star of a pedal stands before the next "Ped." of its staff and after its own, and signs that follow each other closely push the notes apart; 6.5.0 sets each
 # below its note, one on top of the other.

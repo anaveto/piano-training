@@ -12,10 +12,15 @@ struct RhythmView: View {
     }
 
     private var own: Rhythm { settings.rhythm }
-    private var hasExercises: Bool { settings.autoRhythm || (own.kind == .against || !own.skills.isEmpty) && (own.on == .tap || !own.keys.isEmpty) && (own.on != .pieces || !own.inPieces.there.isEmpty) }
+    private var hasExercises: Bool {
+        settings.autoRhythm || (own.kind == .against || !own.skills.isEmpty) && (own.on == .tap || !own.keys.isEmpty) && (own.on == .pieces ? !own.inPieces.there.isEmpty : own.kind == .echo || resting < own.works.count)
+    }
+    /// How many of what is chosen are put away until tomorrow.
+    private var resting: Int { settings.autoRhythm || own.kind == .echo ? 0 : own.works.filter { $0.climb(own.tempo, settings.push) == nil }.count }
 
     var body: some View {
-        SetUpPage(player, statistics, course, $settings, errorsBy: "rhythm", isEmpty: !hasExercises) {
+        SetUpPage(player, statistics, course, $settings, errorsBy: "rhythm", isEmpty: !hasExercises,
+                  note: resting == 0 ? nil : hasExercises ? "\(resting) rest\(resting == 1 ? "s" : "") until tomorrow" : "Everything rests until tomorrow.") {
             RhythmStart(course: course)
             RhythmMaterial()
             RhythmWays(level: course.pieceLevel)
@@ -110,7 +115,15 @@ struct RhythmBeat: Rowed {
                 Section("Beat") {
                     When(!settings.autoRhythm, "Automatic", "off") { Number(Words.tempo.name, "In 6/8, 9/8 and 12/8: dotted quarter notes.", usual: nil, $settings.rhythm.tempo, 20...300, step: 2) { "\($0) quarter notes a minute" }.padding(.vertical, 6) }
                     OnStart { Toggle(.metronome, isOn: $settings.metronome).padding(.vertical, 6) }
-                    OnStart { MetronomeVolume().padding(.vertical, 6) }
+                    OnStart { MetronomeBeatVolume().padding(.vertical, 6) }
+                    OnStart { MetronomeSubdivisionVolume().padding(.vertical, 6) }
+                    OnStart { KeyboardBeatSoundRow().padding(.vertical, 6) }
+                    OnStart { KeyboardSubdivisionSoundRow().padding(.vertical, 6) }
+                    OnStart { IPadBeatSoundRow().padding(.vertical, 6) }
+                    OnStart { IPadSubdivisionSoundRow().padding(.vertical, 6) }
+                    OnStart { MetronomeListenTempoRow().padding(.vertical, 6) }
+                    OnStart { MetronomeListenTimeSignatureRow().padding(.vertical, 6) }
+                    OnStart { MetronomeListenRow().padding(.vertical, 6) }
                     Number(.swing, usual: nil, $settings.rhythm.swing, 52...75) { "\($0) : \(100 - $0)" + ($0 == 67 ? ", as in triplets" : "") }.padding(.vertical, 6)
                     Number("Bars of an exercise", "How long one exercise is.", usual: nil, $settings.rhythm.bars, 1...16) { "\($0)" }.padding(.vertical, 6)
                     When(settings.autoRhythm || own.kind != .echo, "Exercise", "other than Echo") { Toggle(.listen, isOn: $settings.listens).padding(.vertical, 6) }
@@ -136,7 +149,7 @@ struct RhythmMaterial: View {
     private var own: Rhythm { settings.rhythm }
 
     static func nodes(_ own: Rhythm) -> [Leaf] {
-        Skill.all.map { Leaf($0.name, also: [$0.group.rawValue]) } + Ratio.ready.map { Leaf($0.name, also: ["Polyrhythm"]) } + (Metre.common + own.own).map { Leaf($0.name, also: ["Metre"]) }
+        Skill.all.map { Leaf(Words($0.name, $0.about), also: [$0.group.rawValue]) } + Ratio.ready.map { Leaf(Words($0.name, $0.about), also: ["Polyrhythm"]) } + (Metre.common + own.own).map { Leaf($0.name, also: ["Metre"]) }
     }
 
     var body: some View {
@@ -146,26 +159,26 @@ struct RhythmMaterial: View {
     }
 
     @ViewBuilder private var skills: some View {
-        Section("Rhythms") {
+        Section {
             HStack(spacing: 24) {
                 Button("All") { settings.rhythm.skills = Set(Skill.all.map(\.id)) }
                 Button("None") { settings.rhythm.skills = [] }
             }
             .buttonStyle(.borderless).padding(.vertical, 6)
-            ForEach(Skill.Group.allCases, id: \.self) { group in
-                VStack(alignment: .leading, spacing: 8) {
-                    Text(group.rawValue).foregroundStyle(.secondary)
-                    chips(Skill.all.filter { $0.group == group }, width: 220, \.name, on: { own.skills.contains($0.id) }) { settings.rhythm.skills.formSymmetricDifference([$0.id]) }
+        } header: { Text("Rhythms") }
+        ForEach(Skill.Group.allCases, id: \.self) { group in
+            Section(group.rawValue) {
+                ForEach(Skill.all.filter { $0.group == group }) { skill in
+                    Toggle(skill.name, skill.about, isOn: Binding { own.skills.contains(skill.id) } set: { _ in settings.rhythm.skills.formSymmetricDifference([skill.id]) }).spot(skill.name)
                 }
-                .padding(.vertical, 6)
             }
         }
     }
 
     @ViewBuilder private var ratios: some View {
-        Section("Polyrhythms, right against left") {
+        Section {
             chips(Ratio.ready, width: 130, \.name, on: { own.against.contains($0.id) }) { settings.rhythm.against.formSymmetricDifference([$0.id]) }.padding(.vertical, 6)
-        }
+        } header: { Text("Polyrhythms, right against left") } footer: { Text("3 against 2: \(Ratio().about).") }
     }
 
     @ViewBuilder private var metres: some View {

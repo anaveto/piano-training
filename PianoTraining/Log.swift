@@ -229,7 +229,7 @@ final class Watch: NSObject, MXMetricManagerSubscriber {
             }
         }
         // The speeds of the exercises are no settings, grow for months, and are in the log by themselves.
-        let grown: Set = ["speeds", "lastSpeeds", "climbs", "walls", "records", "spots", "shades"]
+        let grown: Set = ["speeds", "lastSpeeds", "climbs", "numbers", "bars", "hands", "records", "spots", "shades"]
         for (key, value) in UserDefaults.standard.persistentDomain(forName: Bundle.main.bundleIdentifier ?? "") ?? [:] where !grown.contains(key) { add(key, value) }
         return all
     }

@@ -9,7 +9,7 @@ struct MostListedView: OpenPage {
     let centre: Double?
     nonisolated var page: String { "\(centre ?? 0)" }
     @State private var mine = Repertoire.shared
-    @State private var filter = Kept.defaults(PieceList.Most.self, "mostListed") ?? PieceList.Most()
+    @State private var filter = Kept.defaults(PieceList.Most.self, "mostListed", "what you chose for the most listed pieces") ?? PieceList.Most()
 
     var body: some View {
         let list = mine.list, found = list.most(filter, centre: centre, without: filter.hidesOwn ? Set(mine.all.map(\.id)) : [])
@@ -22,7 +22,7 @@ struct MostListedView: OpenPage {
             }
             Section {
                 ForEach(found) { work in
-                    NavigationLink { RepertoirePiece(player: player, statistics: statistics, course: courses.passages, id: work.id, isSight: false) } label: {
+                    NavigationLink { Same(RepertoirePiece(player: player, statistics: statistics, course: courses.passages, id: work.id, isSight: false)) } label: {
                         HStack {
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(work.title)
@@ -43,6 +43,6 @@ struct MostListedView: OpenPage {
         .navigationTitle("Most listed pieces")
         .navigationBarTitleDisplayMode(.inline)
         .onAppear { log.notice("most listed: level \(filter.level), \(found.count) pieces, first \(found.prefix(3).map(\.id).joined(separator: ", "), privacy: .public)") }
-        .onChange(of: filter) { UserDefaults.standard.set(try? JSONEncoder().encode(filter), forKey: "mostListed") }
+        .onChange(of: filter) { Kept.set(filter, "mostListed") }
     }
 }

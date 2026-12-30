@@ -6,7 +6,7 @@ The app compares each key that is pressed with the written note: which key, when
 
 - **Green:** right.
 - **Yellow:** the right key, but not quite: a little early or late, too short, too long, or uneven.
-- **Red:** wrong or missing.
+- **Red:** wrong or missing. A note is wrong also when the right key follows, late, after a wrong one.
 
 The colors come for a whole bar at a time, once the next bar begins. A note is green up to 100 ms before or after its beat. A key belongs to a note up to 300 ms before or after it.
 
@@ -49,6 +49,26 @@ Signs and colors can be switched off.
 
 How much louder the notes with an accent were than those beside them is told after the exercise, and changes no color: pianists play one accent in four no louder.
 
+## Ornaments
+
+- An ornament is green when it begins in time and has only its own keys. How many strokes, how fast, and whether it begins with the note or the key beside it, is free. Left out, the note stays green.
+- One other key makes the note red, also when the right ones follow: one wrong note, and the page shows the key.
+
+| Ornament | Its keys beside the note |
+| --- | --- |
+| trill, short trill (inverted mordent) | the one above; the one below only at the end, as the trill closes |
+| mordent | the one below |
+| turn | the one above, then the one below |
+| inverted turn | the one below, then the one above |
+| tremolo on one note, between two notes | none; those of both |
+
+- The key above and the one below are the next notes of the scale, with the sharps and flats of the bar or the one at the ornament. Below, a half step is right as well.
+- A grace note may be left out. Another key in its place is a wrong key. The notes of a rolled chord may come one after the other, in any order.
+- An ornament that is written out in notes is judged note by note.
+- In free tempo no key is wrong, and none in an ornament.
+
+The keys follow the tables of C. P. E. Bach (*Versuch*, chapter 2) and of J. S. Bach (the little book for Wilhelm Friedemann).
+
 ## Swing
 
 Music that is marked "swing" is judged as swung, in Sight reading, Learn a piece and Lead sheets. Many lead sheets of jazz standards have no mark. There the style of the tune decides: swing, up-tempo and jazz waltz are swung; bossa nova, Latin, funk and tunes in even eighths are not. Ballads and some other tunes are played both ways: there even and swung eighths are both green. A mark in the score comes first, and "Swing" beside each tune, and at each piece in Pieces, turns it on or off.
@@ -71,10 +91,12 @@ Each stroke is judged by its exact moment and against those around it. The app s
 
 "Get faster when perfect" finds the fastest tempo at which an exercise is clean, and moves it.
 
-1. It begins slowly and takes the exercise through all chosen keys at one tempo, faster each time all of them are clean, until the first mistakes. That is the limit of the day.
-2. Only the keys that had a mistake are then played alone, from slower back up to the tempo before the limit. Then the exercise is put away until the next day.
-3. On the next days it is only these keys, until each is clean at the limit. Then all keys come back, to find the next one.
-4. Each day begins at 60% of the limit of the day before. If the first tempo is too fast already, it falls step by step until it is perfect, and stays there for four more.
+1. One exercise in one key is worked until it is done for the day, always with the same notes. A new one is read once in free tempo and then comes at 60 beats a minute. Clean, it gets faster, by 8% and at least 5 beats.
+2. After a mistake come four rounds in free tempo. Then a new exercise comes at 40, and after another mistake at 20. One that was clean before goes back to the tempo before the mistake; clean there twice, it rests until the next day.
+3. After three failed rounds in a row, or the first one after ten minutes, come four last rounds in free tempo. Then it rests until the next day.
+
+What is chosen by hand with a set tempo goes the same way, up to that tempo: clean there it is learned, and the next exercise or the next bars follow. The first tempo is 60, or the set one where that is slower. A rhythm on notes, or a progression with numerals alone or in another pattern, is an exercise of its own with its own notes.
+4. Each further day begins at 60% of the last limit. The next key has its turn when the one before rests, the slowest ones first.
 
 A mistake at a tempo that was clean on the day before ends the climb of the day, but it counts as a slip: the next day begins as if it had not happened. Six slips in a row in one key count as too fast.
 
@@ -82,7 +104,9 @@ The app keeps the fastest clean tempo.
 
 ## Questions
 
-In Notes and chords by ear, Playing by ear, Chord notation and Keys, intervals, analysis an answer is right or not. A single note by ear has to be found in its own octave. In the other questions by ear and in Keys, intervals, analysis any octave is right, unless the setting asks for the right one; a note that is read from the staff has to be played where it is written. In Chord notation a chord can be played with one hand or with both, in any position, unless the symbol names the lowest note. The app shows which kinds go wrong most often.
+In Notes and chords by ear, Chord notation and Keys, intervals, analysis an answer is right or not. A single note by ear has to be found in its own octave. In the other questions by ear and in Keys, intervals, analysis any octave is right, unless the setting asks for the right one; a note that is read from the staff has to be played where it is written. In Chord notation a chord can be played with one hand or with both, in any position, unless the symbol names the lowest note. The app shows which kinds go wrong most often.
+
+Playing by ear, and the rows of notes, scales, bass lines, two voices and progressions of Notes and chords by ear, are judged by the rules and settings of Sight reading. A phrase is right with as many points as Sight reading asks for and no key wrong or missed. Of the easiest phrases only the notes count, until one phrase was right.
 
 ## Your own verdict first
 

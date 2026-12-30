@@ -22,6 +22,7 @@ final class Soloist {
     private(set) var pressed: [Int: Bool] = [:]
     private(set) var sounding: Set<Int> = []
     private(set) var report: String?
+    private(set) var strays = 0
     private(set) var points = 0.0
     private(set) var count = 0
     /// Once the app has said its verdict beside the player's: the chords of the progression over which something was wrong, or only half right.
@@ -47,7 +48,7 @@ final class Soloist {
     /// When the first bar began, by the host clock.
     @ObservationIgnored private var begin = 0.0
     @ObservationIgnored private var deck: [(progression: Progression, way: SoloWay, key: MusicKey)] = []
-    @ObservationIgnored private var turn = Int.random(in: 0..<1000)
+    @ObservationIgnored private var number = Int.random(in: 0..<1000)
     @ObservationIgnored private var settings = Settings()
     @ObservationIgnored private var task: Task<Void, Never>?
     @ObservationIgnored private let player: Player
@@ -102,7 +103,8 @@ final class Soloist {
     func toggle() {
         guard phase != .stopped else { return }
         if phase == .ready { return play() }
-        if phase == .playing, beat >= from { (from, isBegun) = (4 * (beat / 4).rounded(.down), true) }
+        // The bar before the user's part is counted anew.
+        if phase == .playing, beat >= from { (from, isBegun) = (beat >= -4 && beat < 0 ? 0 : 4 * (beat / 4).rounded(.down), true) }
         struck.indices.filter { struck[$0].end == nil }.forEach { release($0, at: now) }
         log.notice("improvisation stopped by the pedal, goes on at beat \(self.from)")
         halt()
@@ -125,18 +127,6 @@ final class Soloist {
         log.notice("improvisation once more: \(self.exercise?.progression.id ?? "", privacy: .public) in \(self.exercise?.key.name ?? "", privacy: .public)")
     }
 
-    /// In a check-up "I can't play this" stands for it.
-    var canSkip: Bool { phase == .ready && !(settings.autoSolo && course.isPlacing) }
-
-    /// "Next": what is at hand is left, and counts for nothing.
-    func skip() {
-        guard canSkip else { return }
-        log.notice("improvisation: left for the next one")
-        if isOver?() == true { return stop() }
-        choose()
-        anew()
-    }
-
     private func take(_ own: Own) { (exercise, item, tempo, shows) = (own.exercise, own.item, own.tempo, own.shows) }
 
     private func anew() {
@@ -149,6 +139,15 @@ final class Soloist {
 
     /// It is played, not counted off.
     var isAttended: Bool { [.playing, .said].contains(phase) && beat < max(0, from) }
+
+    /// The app plays something alone that is to be answered.
+    var takesTurns: Bool { exercise.map { $0.lead > 4 || $0.way == .fours } ?? false }
+    var turn: Turn? {
+        guard phase == .playing, takesTurns, let exercise else { return nil }
+        // Counted off where it goes on.
+        if beat < from, let left { return from >= 0 && exercise.isUsers(from) ? .soon(left) : .listen }
+        return exercise.left(at: beat).map { .soon($0) } ?? (beat >= 0 && exercise.isUsers(beat) ? .play : .listen)
+    }
 
     func stop() {
         if phase != .stopped { log.notice("improvisation stops") }
@@ -174,6 +173,8 @@ final class Soloist {
         }
         let at = place(time)
         pressed[note] = exercise.isRight(note, at: max(0, from, at))
+        // Half a beat around the user's part belongs to it.
+        if takesTurns, at < earliest || !exercise.isUsers(max(0, at - 0.55)) && !exercise.isUsers(max(0, at + 0.55)) { strays += 1 }
         guard at > earliest else { return }
         hits.append(.init(key: note, beat: at))
         struck.append((time, note, velocity, 0, nil))
@@ -194,7 +195,7 @@ final class Soloist {
 
     private func choose() {
         let own = settings.solo
-        turn += 1
+        number += 1
         (faults, isPast, isBegun) = ([:], false, false)
         if let own = waiting {
             waiting = nil
@@ -206,8 +207,8 @@ final class Soloist {
             let next = course.next(not: item)
             chosen = Solo.split(next).flatMap { parts in Harmony.key(next).map { (parts.progression, parts.way, $0) } }
             (item, tempo) = (next, max(20, Int(course.tempo(harmony: Harmony.group(next)).rounded())))
-            // Once it is firm the chord symbols are enough.
-            shows = own.shows && !course.isFirm(next)
+            // Once it is firm the chord symbols are enough. They do not tell the two notes.
+            shows = own.shows && (chosen?.way == .few || !course.isFirm(next))
         } else {
             if deck.isEmpty { deck = own.list.reversed() }
             chosen = deck.popLast()
@@ -219,7 +220,7 @@ final class Soloist {
 
     private func made(_ progression: Progression, _ way: SoloWay, _ key: MusicKey) -> SoloExercise {
         let own = settings.solo
-        return SoloExercise(progression, way, in: key, bars: own.bars, turn: turn, chords: own.chords, bass: own.bass,
+        return SoloExercise(progression, way, in: key, bars: own.bars, turn: number, chords: own.chords, bass: own.bass,
                             plan: .init(listens: own.listens, matches: own.matches, frees: own.frees, along: own.along, rest: own.rest))
     }
 
@@ -285,16 +286,22 @@ final class Soloist {
         play(after: settings.beats(isSame: self.exercise?.key.sharps == exercise.key.sharps, bar: 4))
     }
 
-    /// "I can't play this", in a check-up: the next one comes.
-    func pass() {
-        guard phase != .stopped, !verdict.isOpen, course.isPlacing else { return }
+    /// The exercise is left, and nothing of it counts: the next one comes. In a check-up it is "I can't play this".
+    func skip() {
+        guard phase != .stopped, !isCheckUp || !verdict.isOpen else { return }
+        let waits = phase == .ready
+        log.notice("improvisation \(self.exercise?.progression.id ?? "", privacy: .public) skipped")
+        verdict.drop()
+        open = nil
         halt()
         // One that is played once more was answered already.
-        if let item { course.pass(item) }
+        if isCheckUp, let item { course.pass(item) }
         if isOver?() == true { return stop() }
         choose()
-        play()
+        anew()
+        if !waits { play() }
     }
+    var isCheckUp: Bool { settings.autoSolo && course.isPlacing }
 
     /// The player says first how it went. A mark is on a chord of the progression, in whichever round something was wrong over it, as the page shows
     /// one round.

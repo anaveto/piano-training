@@ -1,5 +1,8 @@
 import SwiftUI
 
+/// Whose turn it is where the app plays what is to be answered: it plays, or counts itself in; so many beats are left before the user's part; the user plays.
+enum Turn: Equatable { case listen, soon(Int), play }
+
 /// What does the work of a training: it asks or lays out, hears and judges. The page around it, `WorkPage`, is the same for all.
 @MainActor protocol Engine: AnyObject {
     var course: Course { get }
@@ -17,7 +20,16 @@ import SwiftUI
     var isTapped: Bool { get set }
     /// The metronome ticks there.
     var hasBeat: Bool { get }
+    /// Nothing in a pause, and where the app plays nothing to be answered.
+    var turn: Turn? { get }
+    /// The sign for it has its place on the page.
+    var takesTurns: Bool { get }
+    /// The keys that came down before the user's turn and had no effect.
+    var strays: Int { get }
     func guide(_ settings: Settings) -> Guide?
+    /// What is played now ends only when the player says so.
+    var asksDone: Bool { get }
+    func done()
     /// A pause: what stands open comes again when it goes on.
     func hold()
     /// The settings were changed since it began: what stands open goes on, comes again or gives its place to another one.
@@ -33,6 +45,11 @@ extension Engine {
     func hasTapped(_ settings: Settings) -> Bool { false }
     var isTapped: Bool { get { false } set {} }
     var hasBeat: Bool { true }
+    var asksDone: Bool { false }
+    func done() {}
+    var turn: Turn? { nil }
+    var takesTurns: Bool { turn != nil }
+    var strays: Int { 0 }
     func hold() { stop() }
     func sustain(_ down: Bool, _ time: Double) {}
 }
@@ -55,6 +72,7 @@ extension Asking {
 }
 
 extension Trainer: Asking {
+    var takesTurns: Bool { true }
     func guide(_ settings: Settings) -> Guide? { .of(.notes, "", settings, .init(isCheckUp: settings.autoNotes && course.isPlacing)) }
 }
 
@@ -62,7 +80,9 @@ extension ChordTrainer: Asking {
     func guide(_ settings: Settings) -> Guide? { .of(.chords, "", settings, .init(isCheckUp: settings.autoChords && course.isPlacing)) }
 }
 
-extension Asker: Asking {}
+extension Asker: Asking {
+    var takesTurns: Bool { course.subject != .theory || turn != nil }
+}
 
 extension Soloist: Engine {
     var usesRightPedal: Bool { true }
@@ -117,6 +137,8 @@ struct WorkPage: ViewModifier {
     @State private var isReady = false
     @State private var began = false
     @State private var running = false
+    /// The sign of the turn came up: from then on it keeps its place.
+    @State private var hasTurns = false
     /// Seconds of this training today, before the page opened.
     @State private var before: Double?
 
@@ -146,6 +168,8 @@ struct WorkPage: ViewModifier {
                 // Its place stays at the end, when there is nothing to do any more: the music does not move. A question says by itself what to do.
                 if settings.showsTask, !repeats, !(engine is any Asking) { ZStack { TaskLine(guide: engine.guide(settings)) }.padding(.horizontal, 20).frame(maxWidth: .infinity, minHeight: 40, maxHeight: 40).background(Color.paper) }
             }
+            .safeAreaInset(edge: .top, spacing: 0) { if hasTurns || engine.takesTurns { TurnPlace(engine: engine) } }
+            .onChange(of: engine.takesTurns, initial: true) { if engine.takesTurns { hasTurns = true } }
             .environment(\.sign, sign)
             .environment(\.goOn) { if running { start(false) } else if !isOn, !settings.waitForPedal { toggle() } }
             .overlay {
@@ -170,7 +194,8 @@ struct WorkPage: ViewModifier {
                     return true
                 }
                 guard act == .confirm else { return false }
-                if !isOn || midi.pressed != 64 || !engine.usesRightPedal { toggle() }
+                // In free tempo it says that the round is over: a pause is the button's there.
+                if !isOn || midi.pressed != 64 || !engine.usesRightPedal { if running, engine.asksDone { engine.done() } else { toggle() } }
                 return true
             }
             .onAppear {
@@ -277,6 +302,13 @@ struct WorkPage: ViewModifier {
     private func rest() { if let practice { practice.rest() } else { statistics.rest() } }
 }
 
+/// Apart from the page, which need not be made anew with each beat.
+private struct TurnPlace: View {
+    let engine: any Engine
+
+    var body: some View { TurnSign(turn: engine.turn, strays: engine.strays).background(Color.paper) }
+}
+
 extension View {
     func work(_ engine: any Engine, _ settings: Settings, home: Subject? = nil, waiting: Bool, practice: Practice? = nil, isCovered: Bool = false, isEmpty: Bool = false, repeats: Bool = false, isTitled: Bool = false,
               start: @escaping (Bool) -> Void) -> some View {
@@ -340,7 +372,7 @@ struct PedalRows: Rowed {
     var rows: some Part {
         Section {
             Toggle("Wait for the pedal to start", "Nothing begins before you press the pedal. Off: the music begins by itself.", isOn: $settings.waitForPedal)
-            ActRow("Starts, pauses and confirms", "One press starts, the next one pauses. It also takes a message away and goes on after a question. The right pedal only starts in trainings where it belongs to the music.", .confirm, $settings)
+            ActRow("Starts, pauses and confirms", "One press starts, the next one pauses. In free tempo it says that you are done with the round. It also takes a message away and goes on after a question. The right pedal only starts in trainings where it belongs to the music.", .confirm, $settings)
             ActRow("Left button", "Where two buttons stand on the page, as for your own verdict, it presses the left one.", .left, $settings)
             ActRow("Right button", "It presses the right one. While you play, the right pedal stays a pedal.", .right, $settings)
         } header: { Text("Pedals") } footer: { Text("The same in every training and in Automatic practice. Each can have more than one pedal, and any keys of the piano. A key that starts and pauses is no note any more; one for a button is no note only while the buttons stand there. If you choose the only one of another line, the two change places.") }

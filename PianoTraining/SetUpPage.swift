@@ -61,7 +61,7 @@ struct SetUpPage<Rows: View, More: View>: View {
         .sheet(isPresented: $showsProgress) { ProgressSheet(subject: subject, color: settings.color(.wrong), course: subject == .keys ? course : nil) }
         .navigationDestination(isPresented: $started) {
             let waiting = settings.waitForPedal && !byPedal
-            if subject == .solo { SoloPage(player, statistics, course, settings, waiting: waiting) } else { SightReadingView(player, statistics, course, settings, waiting: waiting, anyway: anyway) }
+            if subject == .solo { Same(SoloPage(player, statistics, course, settings, waiting: waiting)) } else { Same(SightReadingView(player, statistics, course, settings, waiting: waiting, anyway: anyway)) }
         }
         .onChange(of: settings) { course.adopt(settings) }
         .onChange(of: calls) { (byPedal, anyway, started) = (false, false, true) }

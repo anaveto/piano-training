@@ -53,7 +53,7 @@ struct ScoreFinder: View {
                 }
             }
             .alert("Not taken", isPresented: Binding { problem != nil } set: { if !$0 { problem = nil } }) {} message: { Text(problem ?? "") }
-            .navigationDestination(item: $pages) { ScorePages(taken: $0, player: player, close: { dismiss() }) { finish($0) } }
+            .navigationDestination(item: $pages) { Same(ScorePages(taken: $0, player: player, close: { dismiss() }) { finish($0) }) }
         }
         .onAppear { if text.isEmpty { text = words.ways.first ?? ""; begin() } }
         .onChange(of: place) { begin() }

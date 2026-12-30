@@ -21,6 +21,8 @@ struct PiecesView: View {
     @State private var draft: Draft?
     /// Pages from a file, to print or to read.
     @State private var pages: Taken?
+    /// A piece that opens by itself.
+    @State private var opened: String?
     @State private var originals = Originals.shared
     @State private var problem: String?
     @State private var leaving: String?
@@ -48,7 +50,7 @@ struct PiecesView: View {
             if !pieces.listed.isEmpty {
                 Section("Pieces") {
                     ForEach(pieces.listed) { piece in
-                        NavigationLink { PieceView(player: player, statistics: statistics, course: course, id: piece.id) } label: {
+                        NavigationLink { Same(PieceView(player: player, statistics: statistics, course: course, id: piece.id)) } label: {
                             HStack {
                                 VStack(alignment: .leading, spacing: 2) {
                                     Text(piece.title)
@@ -86,7 +88,12 @@ struct PiecesView: View {
         .fullScreenCover(item: $draft, onDismiss: { course.adopt(settings) }) { SheetEditor(player: player, draft: $0) }
         .fullScreenCover(item: $page, onDismiss: { course.adopt(settings) }) { source in FewBars(player: player, from: source, hasWhole: true) { keep($0, $1) } }
         .fullScreenCover(isPresented: $showsChords, onDismiss: { course.adopt(settings) }) { ChordsView(player: player) }
-        .sheet(item: $pages, onDismiss: { course.adopt(settings) }) { own in NavigationStack { ScorePages(taken: own, player: player, close: { pages = nil }) { _ in pages = nil } }.presentationSizing(.page) }
+        .sheet(item: $pages, onDismiss: { course.adopt(settings) }) { own in NavigationStack { ScorePages(taken: own, player: player, close: { pages = nil }) { read in
+            pages = nil
+            // Notes that came out of the file are there to be played; the pages above have to be gone first.
+            if read.source == .file { Task { try? await Task.sleep(for: .seconds(0.6)); opened = read.id } }
+        } }.presentationSizing(.page) }
+        .navigationDestination(item: $opened) { Same(PieceView(player: player, statistics: statistics, course: course, id: $0)) }
         .fileImporter(isPresented: $showsFiles, allowedContentTypes: PiecesView.types) { result in
             do { take(try result.get()) } catch {
                 log.error("file not opened: \(error)")
@@ -178,6 +185,8 @@ struct PiecesView: View {
             log.error("\(entry.title, privacy: .public): \(error, privacy: .public)")
             problem = "“\(entry.title)” cannot be shown."
         }
+        // An exercise that is practised in every key at once is there to be started.
+        if entry.whole == true { course.adopt(settings) }
     }
 
     /// A file from Files or from another app: a score or a picture.
@@ -254,12 +263,12 @@ private struct ShelfView: View {
     @State private var search = ""
 
     var body: some View {
-        let found = search.isEmpty ? shelf.entries : shelf.entries.filter { ($0.title + " " + $0.composer).localizedStandardContains(search) }
+        let found = search.isEmpty ? shelf.entries : shelf.entries.filter { ($0.title + " " + $0.composer + " " + $0.heading).localizedStandardContains(search) }
         NavigationStack {
             PaperList {
                 if shelf.id == "Own" { ForEach(found) { row($0, $0.composer) } } else {
-                    ForEach(shelf.composers.filter { name in found.contains { $0.composer == name } }, id: \.self) { name in
-                        Section(name) { ForEach(found.filter { $0.composer == name }) { row($0, "") } }
+                    ForEach(shelf.headings.filter { name in found.contains { $0.heading == name } }, id: \.self) { name in
+                        Section(name) { ForEach(found.filter { $0.heading == name }) { row($0, $0.group == nil ? "" : $0.composer) } }
                     }
                 }
             }
@@ -376,7 +385,7 @@ struct PieceView: OpenPage {
         .navigationTitle(piece?.title ?? "")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
-            NavigationLink("Step by step") { LearningView(player: player, statistics: statistics, course: course, id: id) }
+            NavigationLink("Step by step") { Same(LearningView(player: player, statistics: statistics, course: course, id: id)) }
             if original != nil {
                 Menu("Print", systemImage: "printer") {
                     Button("The app's version", systemImage: "music.note") { prints = true }
@@ -395,8 +404,8 @@ struct PieceView: OpenPage {
         .sheet(isPresented: $prints) { if let piece { PrintSheet(piece) } }
         .sheet(isPresented: $showsPages) { if let original { NavigationStack { ScorePages(taken: original, player: player, close: { showsPages = false }) { show($0) } }.presentationSizing(.page) } }
         .sheet(isPresented: $showsScores) { if let piece { ScoresSheet(piece: piece, player: player) { show($0) } } }
-        .navigationDestination(item: $other) { PieceView(player: player, statistics: statistics, course: course, id: $0) }
-        .navigationDestination(item: $part) { SightReadingView(player, statistics, course, settings, waiting: false, part: $0) }
+        .navigationDestination(item: $other) { Same(PieceView(player: player, statistics: statistics, course: course, id: $0)) }
+        .navigationDestination(item: $part) { Same(SightReadingView(player, statistics, course, settings, waiting: false, part: $0)) }
         .modifier(ReturnCount(work: id, isPlayed: part != nil))
         .fullScreenCover(item: $draft, onDismiss: { course.adopt(settings) }) { SheetEditor(player: player, draft: $0) }
         .task(id: piece?.sheet) { await engrave() }
@@ -552,7 +561,7 @@ struct PieceView: OpenPage {
         }
         .font(.title3)
         .padding(.horizontal, 20).padding(.vertical, 14)
-        .navigationDestination(item: $drill) { SightReadingView(player, statistics, Course(.technique, $0.settings), $0.settings, waiting: false) }
+        .navigationDestination(item: $drill) { Same(SightReadingView(player, statistics, Course(.technique, $0.settings), $0.settings, waiting: false)) }
     }
 
     /// Chosen bars, else how the last plays of a bar went.

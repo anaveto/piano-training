@@ -33,7 +33,7 @@ struct LearningView: OpenPage {
                     } header: { Text("It comes back today") } footer: { Text("The bars that were the hardest come first, then the whole piece.") }
                 }
                 Section {
-                    row("First reading", way.readings.first.map(words) ?? "Your own tempo: the music waits for you", next == .firstReading, hold: way.readings.isEmpty ? nil : .done) { go(.firstReading) }
+                    row("First reading", way.readings.first.map(words) ?? "Your own tempo, as you like: you say when you are done", next == .firstReading, hold: way.readings.isEmpty ? nil : .done) { go(.firstReading) }
                     row("Second reading", way.readings.count > 1 ? compared(way.readings) : "Once more, to compare with the first", next == .secondReading, hold: way.readings.count > 1 ? .done : nil) { go(.secondReading) }
                 } header: { Text("Read it") }
                 Section {
@@ -59,7 +59,7 @@ struct LearningView: OpenPage {
         .onPaper()
         .navigationTitle("Learn it step by step")
         .navigationBarTitleDisplayMode(.inline)
-        .navigationDestination(item: $part) { SightReadingView(player, statistics, course, settings, waiting: false, part: $0) }
+        .navigationDestination(item: $part) { Same(SightReadingView(player, statistics, course, settings, waiting: false, part: $0)) }
         .modifier(ReturnCount(work: id, isPlayed: part != nil))
         .sheet(isPresented: $changes) { SectionsView(id: id) }
         .onAppear {

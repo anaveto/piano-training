@@ -2,6 +2,12 @@
 
 The page on GitHub says what the version on GitHub does. These steps go into the same push as the version.
 
+## 0. What earlier versions kept
+
+    tools/session/build.sh OUT tools/check-kept.swift; OUT tools/kept [COPY...]
+
+Every version reads what each one before it kept on the iPad: `tools/kept` has made-up data of each form, by the version that wrote it; a COPY is a folder of a real iPad, with `settings.plist` and `Application Support`. A new property of what is kept is optional or takes its first value in `init(from:)`, and a new form reads the old one. With a version that keeps something new, its own form goes into the folder: `OUT make tools/kept/VERSION.json`.
+
 ## 1. The text
 
 Go through the list of what the version changes. For each point:

@@ -90,13 +90,30 @@ for item in Solo().items() where Solo.split(item) == nil || Harmony.key(item) ==
 
 // A line to copy, then one's own: written, within reach, of notes that fit; exact all is right, and each part counts by itself.
 var lines = 0
+/// The bar that is counted before the user's part, and nothing of the app in it.
+func turns(_ own: SoloExercise, _ name: String) {
+    for beat in stride(from: -own.lead, to: own.beats, by: 0.5) {
+        let bar = Int((beat / 4).rounded(.down)), left = 4 - Int((beat - Double(4 * bar)).rounded(.down)), isCounted = own.way == .fours ? bar >= 0 && bar % 8 == 3 && bar + 1 < own.bars : bar == -1
+        if own.left(at: beat) != (isCounted ? left : nil) { fail("\(name): \(own.left(at: beat) ?? 0) beats left at \(beat)") }
+        if own.way != .fours, own.stage(at: beat) != (beat < -4 ? .listen : beat < 0 ? .count : beat < own.copied ? .copy : .own) { fail("\(name): \(own.stage(at: beat)) at \(beat)") }
+    }
+    if own.way != .fours, let note = (own.backing + own.phrases).first(where: { $0.off > -4 && $0.on < 0 }) { fail("\(name): \(note) in the bar that is counted") }
+}
+var counted: Set<Int> = [], traded: Set<Int> = []
+for progression in Progression.all {
+    guard let key = progression.keys.first else { continue }
+    for rounds in 1...3 { turns(SoloExercise(progression, .tones, in: key, plan: .init(matches: rounds, frees: rounds)), "\(progression.title), \(rounds) rounds") }
+    counted.insert(progression.bars)
+    if SoloWay.fours.suits(progression) { for bars in [4, 16, 24] { let own = SoloExercise(progression, .fours, in: key, bars: bars); traded.insert(own.bars); turns(own, "\(progression.title), fours over \(own.bars) bars") } }
+}
+print("a bar counted before the user's part: progressions of \(counted.sorted()) bars with 1 to 3 rounds, fours over \(traded.sorted()) bars")
 for (progression, _) in Progression.ladder(.both) {
     for way in SoloWay.allCases where way != .fours && way.suits(progression) {
         for key in progression.keys where abs(key.sharps) < 5 {
             for turn in 0..<(way == .motif ? SoloExercise.motifs.count : 4) {
                 let own = SoloExercise(progression, way, in: key, turn: turn, plan: .init()), name = "line \(progression.title) \(way) \(key.name) \(turn)"
                 lines += 1
-                if own.round < 16 || own.beats != 2 * own.round || own.copied != own.round || own.lead != own.round || own.moments.last!.to != own.beats { fail("\(name): \(own.round) \(own.copied) \(own.beats)") }
+                if own.round < 16 || own.beats != 2 * own.round || own.copied != own.round || own.lead != own.round + 4 || own.moments.last!.to != own.beats { fail("\(name): \(own.round) \(own.copied) \(own.beats)") }
                 if own.line.isEmpty || own.line.contains(where: { !(55...88).contains($0.key) || $0.off <= $0.on || $0.off > own.round }) { fail("\(name): \(own.line)") }
                 for note in own.line where !own.fits(note.key, at: note.on) { fail("\(name): \(note.key) at \(note.on) does not fit") }
                 if way == .motif, own.judged(own.line.map { Hit(key: $0.key, beat: $0.on + own.copied) } + own.line.map { Hit(key: $0.key, beat: $0.on) }).right < 0 { fail(name) }

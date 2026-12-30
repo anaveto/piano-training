@@ -73,7 +73,7 @@ extension Rhythm {
         var sheet = Sheet()
         sheet.tempo = max(10, Int((share * tempo).rounded()))
         var next = RhythmExercise(item: item, title: name(item)!, details: [library.title(row.extract)], sheet: sheet, hand: hand, isAccompanied: hand != nil, on: .pieces, level: row.level, metre: Metre(metre[0], metre[1]), share: share)
-        next.piece = (row.extract, row.id, row.key)
+        next.piece = .init(extract: row.extract, id: row.id, key: row.key)
         next.single = [1: 0, 2: 1][row.hands]
         (next.bends, next.words) = bends(row.changes)
         return next
@@ -87,12 +87,12 @@ extension Rhythm {
     }
 
     /// How the tempo changes at such words: evenly up to the next one or the end, over two bars and more a little further. After an accelerando a ritardando leads back.
-    static func bends(_ changes: [(tick: Int, name: String)]) -> (bends: [Bend], words: [(tick: Int, name: String, part: Double?)]) {
-        var bends: [Bend] = [], words: [(tick: Int, name: String, part: Double?)] = [], now = 1.0
+    static func bends(_ changes: [(tick: Int, name: String)]) -> (bends: [Bend], words: [RhythmExercise.Word]) {
+        var bends: [Bend] = [], words: [RhythmExercise.Word] = [], now = 1.0
         for (own, next) in zip(changes, changes.dropFirst()) {
             let isLong = next.tick - own.tick >= 3840, to = own.name == "a tempo" ? 1 : own.name == "accel." ? (isLong ? 1.6 : 1.4) : now > 1 ? 1 : isLong ? 0.6 : 0.7
             if own.name != "a tempo" { bends.append(Bend(start: own.tick, end: next.tick, from: now, to: to)) }
-            words.append((own.tick, own.name, own.name == "a tempo" ? nil : to))
+            words.append(.init(tick: own.tick, name: own.name, part: own.name == "a tempo" ? nil : to))
             now = to
         }
         return (bends, words)

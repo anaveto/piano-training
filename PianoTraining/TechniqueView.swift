@@ -20,20 +20,12 @@ struct TechniqueView: View {
         let best = own.exercises.flatMap { own in own.keys.compactMap { key in Speeds.shared.best["\(own.id):\(key.rawValue)"].map { (name: own.drill.title(in: key), tempo: $0.tempo) } } }.sorted { $0.tempo > $1.tempo }
         return best.prefix(3).map { "\($0.name) \($0.tempo)" }.joined(separator: " · ") + (best.count > 3 ? " · and \(best.count - 3) more" : "")
     }
-    private var pushed: [Technique.Exercise] { settings.autoTechnique || !own.pushes ? [] : own.exercises }
-    private var hasExercises: Bool { settings.autoTechnique || (own.pushes ? pushed.contains { $0.climb(own.tempo, settings.push) != nil } : !own.list.isEmpty) }
+    private var pushed: [Technique.Exercise] { settings.autoTechnique || own.isFree ? [] : own.exercises }
+    private var hasExercises: Bool { settings.autoTechnique || (own.isFree ? !own.list.isEmpty : pushed.contains { $0.climb(own, settings.push) != nil }) }
     /// By itself, too: of a few that are chosen each may have had its turn.
     private var isResting: Bool { settings.autoTechnique ? !course.awaitsPlacement && course.isResting : resting > 0 && !hasExercises }
     /// How many of what is chosen are put away until tomorrow.
-    private var resting: Int { pushed.filter { $0.climb(own.tempo, settings.push) == nil }.count }
-    /// The keys that are still at their wall.
-    private var walls: [(name: String, keys: String)] {
-        pushed.compactMap { own in
-            guard let walls = Speeds.shared.walls[own.id] else { return nil }
-            let keys = own.keys.compactMap { key in walls[key.rawValue].map { "\(own.name(key.rawValue)) \($0)" } }
-            return keys.isEmpty ? nil : (own.drill.name, keys.joined(separator: " · "))
-        }
-    }
+    private var resting: Int { pushed.filter { $0.climb(own, settings.push) == nil }.count }
 
     var body: some View {
         SetUpPage(player, statistics, course, $settings, errorsBy: "exercise", isEmpty: !hasExercises || isResting, isCovered: made.isCovered,
@@ -46,11 +38,18 @@ struct TechniqueView: View {
             Section("Beat") {
                 TechniqueTempo()
                 if !settings.autoTechnique {
-                    ForEach(walls, id: \.name) { wall in LabeledContent("\(wall.name): only these keys until past this tempo", value: wall.keys).padding(.vertical, 6) }
                     if !fastest.isEmpty { LabeledContent("Fastest clean", value: fastest).padding(.vertical, 6) }
                 }
                 Toggle(.metronome, isOn: $settings.metronome).padding(.vertical, 6)
-                MetronomeVolume().padding(.vertical, 6)
+                MetronomeBeatVolume().padding(.vertical, 6)
+                MetronomeSubdivisionVolume().padding(.vertical, 6)
+                KeyboardBeatSoundRow().padding(.vertical, 6)
+                KeyboardSubdivisionSoundRow().padding(.vertical, 6)
+                IPadBeatSoundRow().padding(.vertical, 6)
+                IPadSubdivisionSoundRow().padding(.vertical, 6)
+                MetronomeListenTempoRow().padding(.vertical, 6)
+                MetronomeListenTimeSignatureRow().padding(.vertical, 6)
+                MetronomeListenRow().padding(.vertical, 6)
                 Waits(settings: $settings)
             }
             Strictness(settings: $settings, subject: .technique)
@@ -131,12 +130,12 @@ struct TechniqueMaterial: View {
     @Stored var settings
     /// A finger pattern of one's own, as it is typed.
     @State private var typed = ""
-    private static let apart = Words("One hand after the other", "The hands leap in turns. Off: both at the same time, which is harder.")
+    private static let apart = Words("One hand after the other", "The hands leap in turns, two bars each. Off: both at the same time, which is harder; the widest leaps come in turns in any case, the keyboard has no room for them.")
     private var own: Technique { settings.technique }
 
     static func nodes(_ own: Technique) -> [Leaf] {
         func needs(_ form: Drill.Form, _ leaves: [Leaf]) -> [Leaf] { own.forms.contains(form) ? leaves : leaves.map { $0.needing(form.rawValue, "chosen") } }
-        return Material.all.map { Leaf($0.name, also: [$0.group.rawValue]) } + Drill.Form.allCases.map { Leaf($0.rawValue, also: [$0.group.rawValue]) }
+        return Material.all.map { Leaf($0.name, also: [$0.group.rawValue]) } + Drill.Form.allCases.map { Leaf(Words($0.rawValue, $0.about), also: [$0.group.rawValue]) }
             + needs(.pattern, patterns(own).map { Leaf($0.name, also: ["Finger patterns"]) })
             + needs(.reach, Leap.Kind.allCases.map { Leaf(big($0.name), also: ["Leaps"]) } + Leap.reaches.map { Leaf(big(Leap.name($0)), also: ["Leaps"]) } + [Leaf(apart)]) + SightKeyPicker(keys: .constant([])).nodes
     }
@@ -167,16 +166,11 @@ struct TechniqueMaterial: View {
         }
         Section {
             ForEach(Drill.Form.Group.allCases, id: \.self) { group in
-                VStack(alignment: .leading, spacing: 8) {
-                    Text(group.rawValue).foregroundStyle(.secondary)
-                    LazyVGrid(columns: [GridItem(.adaptive(minimum: 170), spacing: 8)], spacing: 8) {
-                        ForEach(Drill.Form.allCases.filter { $0.group == group }, id: \.self) { form in
-                            Chip(title: form.rawValue, on: own.forms.contains(form)) { settings.technique.forms.formSymmetricDifference([form]) }.spot(form.rawValue)
-                                .opacity(possible.contains(form) ? 1 : 0.35)
-                        }
-                    }
+                Text(group.rawValue).foregroundStyle(.secondary)
+                ForEach(Drill.Form.allCases.filter { $0.group == group }, id: \.self) { form in
+                    Toggle(form.rawValue, form.about, isOn: Binding { own.forms.contains(form) } set: { _ in settings.technique.forms.formSymmetricDifference([form]) }).spot(form.rawValue)
+                        .opacity(possible.contains(form) ? 1 : 0.35)
                 }
-                .padding(.vertical, 6)
             }
         } header: {
             Text("Played as")
@@ -231,7 +225,7 @@ struct TechniqueMaterial: View {
         } header: {
             Text("Leaps")
         } footer: {
-            Text("New leaps each time, up and down, from every note of the key. With both hands, each has its own leaps.")
+            Text("From one position to another and back, the same two for four bars. Both hands go outwards and back in mirror image.")
         }
     }
 
@@ -275,7 +269,7 @@ struct TechniqueWays: Rowed {
         Section {
             Menued(.order, Technique.Order.allCases, $settings.technique.order, \.rawValue)
             Menued(.page, Technique.Page.allCases, $settings.technique.page, \.rawValue)
-            Number("Times in each key", "How often an exercise comes in one key before the next key.", usual: nil, $settings.technique.times, 1...20) { "\($0)" }.padding(.vertical, 6)
+            When(own.isFree, "Free tempo") { Number("Times in each key", "How often an exercise comes in one key before the next key.", usual: nil, $settings.technique.times, 1...20) { "\($0)" }.padding(.vertical, 6) }
         }
         Section("How") {
             Choice("Hands", "Which hand plays the exercise.", [2, 0, 1], $settings.technique.drill.hands) { ["Right", "Left", "Both"][$0] }

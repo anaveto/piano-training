@@ -5,20 +5,10 @@ import Foundation
 /// would come too fast, the ticks go along with the hand that divides the beat as the metre does. A slow beat never stays empty: where every division is too
 /// fast, as seven to a beat, the slowest of them ticks.
 enum Ticks {
-    /// In how many parts a beat of so many seconds ticks. `hands`: in how many parts each hand divides it.
+    /// In how many parts a beat of so many seconds ticks. `hands`: in how many parts each hand divides it. The rule is `MetronomeSubdivision.parts`
+    /// (Metronome.swift), shared with the listen preview in the settings.
     static func parts(_ seconds: Double, _ hands: [Int], isCompound: Bool = false, _ settings: Settings) -> Int {
-        guard settings.divides, seconds > 0, 60 / seconds < Double(settings.divideBelow) - 0.01 else { return 1 }
-        func speed(_ parts: Int) -> Double { Double(parts) * 60 / seconds }
-        func isOther(_ parts: Int) -> Bool { parts % (isCompound ? 3 : 2) != 0 }
-        func best(_ hands: [Int]) -> Int? {
-            let both = hands.reduce(0, common), all = hands.reduce(1) { $0 * $1 / common($0, $1) }
-            let own = (1...both).filter { both % $0 == 0 }.sorted { (isCompound && isOther($0) ? 1 : 0, $0) < (isCompound && isOther($1) ? 1 : 0, $1) }
-            let fitting = (own + [1, 2, 4, 8, 16].map { all * $0 }).filter { $0 > 1 && speed($0) < Double(settings.divideMost) + 0.01 }
-            return fitting.first { speed($0) > Double(settings.divideLeast) - 0.01 } ?? fitting.max()
-        }
-        let played = hands.filter { $0 > 1 }, hands = played.isEmpty ? [isCompound ? 3 : 2] : played
-        return best(hands) ?? hands.sorted { (isOther($0) ? 1 : 0, $0) < (isOther($1) ? 1 : 0, $1) }.lazy.compactMap { best([$0]) }.first
-            ?? hands.map { hand in (2...hand).first { hand % $0 == 0 }! }.min()!
+        MetronomeSubdivision(divides: settings.divides, below: settings.divideBelow, least: settings.divideLeast, most: settings.divideMost).parts(seconds, hands: hands, isCompound: isCompound)
     }
 
     /// The first of these numbers of parts that is not too slow.

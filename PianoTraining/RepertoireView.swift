@@ -25,6 +25,7 @@ struct RepertoireView: View {
     let player: Player
     let statistics: Statistics
     let courses: Courses
+    @Environment(\.horizontalSizeClass) private var size
     @State private var mine = Repertoire.shared
     private var wish: NextPieces.Wish { Wishes.shared.wish }
     @State private var showsSettings = false
@@ -54,10 +55,10 @@ struct RepertoireView: View {
     var body: some View {
         PaperList {
             if !text.isEmpty { results } else {
-                if PieceSearch.isThere { NavigationLink("What is this piece?") { IdentifyView(player: player, statistics: statistics, courses: courses) } }
+                if PieceSearch.isThere { NavigationLink("What is this piece?") { Same(IdentifyView(player: player, statistics: statistics, courses: courses)) } }
                 if PieceList.isThere {
                     next
-                    NavigationLink { MostListedView(player: player, statistics: statistics, courses: courses, centre: centre) } label: { Named(Words("Most listed pieces", "What exam boards and teachers name most often, level by level.")) }
+                    NavigationLink { Same(MostListedView(player: player, statistics: statistics, courses: courses, centre: centre)) } label: { Named(Words("Most listed pieces", "What exam boards and teachers name most often, level by level.")) }
                 }
                 if !mine.due.isEmpty {
                     // One at a time, and only while the day has room for what comes back.
@@ -85,7 +86,10 @@ struct RepertoireView: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             SettingsButton(shows: $showsSettings)
-            if PieceList.isThere { NavigationLink { BooksView(player: player, statistics: statistics, course: courses.passages) } label: { Text("My books") } }
+            if PieceList.isThere { NavigationLink { Same(BooksView(player: player, statistics: statistics, course: courses.passages)) } label: {
+                // In a narrow window the words would push the name of the page out of the bar, and with it the way to the other pages.
+                if size == .compact { Label("My books", systemImage: "books.vertical").labelStyle(.iconOnly) } else { Text("My books") }
+            } }
             Menu("More", systemImage: "ellipsis.circle") {
                 Button("Import a file", systemImage: "square.and.arrow.down") { takes = true }
                 Button("Save everything", systemImage: "doc") { give(whole: true) }
@@ -217,7 +221,7 @@ struct RepertoireView: View {
             Section {
                 ForEach(found.bare) { one in
                     let composer = list.name(one.c), id = OwnPiece.id(one.title, composer)
-                    NavigationLink { RepertoirePiece(player: player, statistics: statistics, course: courses.passages, id: id, named: (one.title, composer)) } label: {
+                    NavigationLink { Same(RepertoirePiece(player: player, statistics: statistics, course: courses.passages, id: id, named: (one.title, composer))) } label: {
                         HStack {
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(one.title)
@@ -267,7 +271,7 @@ struct RepertoireView: View {
         (online, isAsking) = (answer, false)
     }
 
-    private func page(_ id: String, isSight: Bool = false) -> some View { RepertoirePiece(player: player, statistics: statistics, course: courses.passages, id: id, isSight: isSight) }
+    private func page(_ id: String, isSight: Bool = false) -> some View { Same(RepertoirePiece(player: player, statistics: statistics, course: courses.passages, id: id, isSight: isSight)) }
 
     private func hand(_ title: String, _ composer: String, _ level: Double? = nil) {
         let own = OwnPiece(id: OwnPiece.id(title, composer), title: title, composer: composer, level: level, isGuessed: level == nil ? nil : true)
@@ -527,7 +531,7 @@ struct RepertoirePiece: OpenPage {
             if let work { RatingSection(work: work) }
             if !parts.isEmpty {
                 Section("Its parts") { ForEach(parts) { part in
-                    NavigationLink { RepertoirePiece(player: player, statistics: statistics, course: course, id: part.id) } label: {
+                    NavigationLink { Same(RepertoirePiece(player: player, statistics: statistics, course: course, id: part.id)) } label: {
                         VStack(alignment: .leading, spacing: 2) {
                             Text(part.title)
                             Text(part.levels + (part.isTyped ? " · score in the app" : "")).font(.body).foregroundStyle(.secondary)
@@ -537,11 +541,11 @@ struct RepertoirePiece: OpenPage {
             }
             PieceScores(desk: desk, piece: piece, listed: work, hasParts: parts.contains(where: \.isTyped), own: own?.work, open: { open($0, works: $1) }) { work in change { $0.work = work } }
             let books = Books.shared.books(with: id)
-            if !books.isEmpty { Section("In your books") { ForEach(books) { book in NavigationLink { BookPage(player: player, statistics: statistics, course: course, id: book.id) } label: { Text([book.name, book.detail].filter { !$0.isEmpty }.joined(separator: " · ")) } } } }
+            if !books.isEmpty { Section("In your books") { ForEach(books) { book in NavigationLink { Same(BookPage(player: player, statistics: statistics, course: course, id: book.id)) } label: { Text([book.name, book.detail].filter { !$0.isEmpty }.joined(separator: " · ")) } } } }
             if work != nil {
                 ForEach([(-1, "Easier, of the same kind"), (0, "More like this"), (1, "Harder, of the same kind")], id: \.0) { way, name in
                     if let all = like[way], !all.isEmpty { Section(name) { ForEach(all) { other in
-                        NavigationLink { RepertoirePiece(player: player, statistics: statistics, course: course, id: other.id) } label: {
+                        NavigationLink { Same(RepertoirePiece(player: player, statistics: statistics, course: course, id: other.id)) } label: {
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(other.title)
                                 Text("\(mine.list.composer(other)) · \(other.levels)").font(.body).foregroundStyle(.secondary)
@@ -562,7 +566,7 @@ struct RepertoirePiece: OpenPage {
             like = await Task.detached { Dictionary(uniqueKeysWithValues: [-1, 0, 1].map { ($0, list.like(work, $0)) }) }.value
         }
         .opensScores(desk, of: piece, player: player) { tie($0) }
-        .navigationDestination(item: $opened) { PieceView(player: player, statistics: statistics, course: course, id: $0) }
+        .navigationDestination(item: $opened) { Same(PieceView(player: player, statistics: statistics, course: course, id: $0)) }
         .onChange(of: own?.state, initial: true) { known() }
     }
 
@@ -622,7 +626,7 @@ struct RepertoirePiece: OpenPage {
 /// What the next pieces are to be like, kept by itself.
 @MainActor @Observable final class Wishes {
     static let shared = Wishes()
-    var wish = Kept.defaults(NextPieces.Wish.self, "nextPieces") ?? NextPieces.Wish() { didSet { if wish != oldValue { Kept.set(wish, "nextPieces") } } }
+    var wish = Kept.defaults(NextPieces.Wish.self, "nextPieces", "what you chose for new pieces") ?? NextPieces.Wish() { didSet { if wish != oldValue { Kept.set(wish, "nextPieces") } } }
 }
 
 /// The same as rows, on the page of Repertoire and in the menu.

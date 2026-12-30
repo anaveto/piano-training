@@ -10,8 +10,14 @@ import os
 let log = Logger(OSLog.disabled)
 
 var client = MIDIClientRef()
-MIDIClientCreateWithBlock("fakepiano" as CFString, &client, nil)
+// The MIDI service of a simulator ends when nobody has used it for a while. A program that asks in that moment gets an error, and the same one each time it asks again: it starts anew.
+if MIDIClientCreateWithBlock("fakepiano" as CFString, &client, nil) != 0 {
+    usleep(250_000)
+    let tries = Int(CommandLine.arguments.dropFirst().first ?? "") ?? 0
+    if tries < 20 { execv(CommandLine.arguments[0], [strdup(CommandLine.arguments[0]), strdup("\(tries + 1)"), nil]) }
+}
 var sources: [(name: String, ref: MIDIEndpointRef)] = []
+var pedalFree = DispatchTime.now()
 var inputs: [String: MIDIEndpointRef] = [:]
 
 /// `time`: when it was meant to be, in seconds of the host clock; the timer comes up to 2 ms later.
@@ -250,11 +256,20 @@ func handleLine(_ line: String) {
     let text = String(line[range.upperBound...])
     say(String(format: "%6.2f  ", Date().timeIntervalSince(start)) + text)
     if text.hasPrefix("notes start=") { if !silent { read(text) }; return }
-    // A piece in free tempo: one moment after the other, a third of a second apart, with a pause in the middle.
-    if text.hasPrefix("free ") {
+    // A piece in free tempo: one moment after the other, a third of a second apart, with a pause in the middle, where two are left out; "perfect" leaves out none. Then the pedal
+    // says that it is done.
+    // What the app says of a key in it, "free 55: not what comes", is no music.
+    if text.hasPrefix("free "), !text.contains(":") {
+        if silent { return }
         if moments.isEmpty {
             leave()
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) { strike(moments, every: 0.33, pause: 2); moments = [] }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) {
+                let middle = moments.count / 2
+                DispatchQueue.main.asyncAfter(deadline: .now() + 3.5 + Double(moments.count) * 0.33) { command("pedal") }
+                if !perfect, moments.count > 7 { moments.replaceSubrange(middle..<middle + 2, with: ["", ""]) }
+                strike(moments, every: 0.33, pause: 2)
+                moments = []
+            }
         }
         moments += text.split(separator: " ").dropFirst().map(String.init)
         return
@@ -328,8 +343,10 @@ func command(_ line: String) {
         guard let source = sources.first(where: { $0.name == selected })?.ref else { return }
         // By its controller number, the middle one if none is named.
         let pedal = UInt32(words.dropFirst().first ?? "66")! << 8
-        send([0x20B0007F | pedal], source)
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) { send([0x20B00000 | pedal], source) }
+        // Down for 0.2 s and up as long: a press waits for the end of the one before.
+        let at = max(pedalFree, .now()); pedalFree = at + 0.4
+        DispatchQueue.main.asyncAfter(deadline: at) { send([0x20B0007F | pedal], source) }
+        DispatchQueue.main.asyncAfter(deadline: at + 0.2) { send([0x20B00000 | pedal], source) }
     case "add":
         var source = MIDIEndpointRef()
         let status = MIDISourceCreateWithProtocol(client, words[1] as CFString, ._1_0, &source)

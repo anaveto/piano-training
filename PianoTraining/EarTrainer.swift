@@ -1,13 +1,19 @@
 import Foundation
 import Observation
 
-/// Notes and chords by ear: single notes and rows of them, which `Trainer` asks, and intervals, chords, scales and so on, which `Asker` does. The course
-/// says which question comes, and the trainer that it belongs to asks it.
+/// Notes and chords by ear: single notes, which `Trainer` asks, intervals, chords and so on, which `Asker` does, and what has a beat, rows of notes, scales, bass
+/// lines, two voices and progressions, which `SightReader` plays and judges. The course says which question comes, and the trainer that it belongs to asks it.
 @MainActor @Observable
 final class EarTrainer: Asking {
-    let notes: Trainer, short: Asker
-    /// The question at hand is one of single notes.
-    private(set) var isNotes = true
+    enum Part { case notes, short, rows }
+    let notes: Trainer, short: Asker, rows: SightReader
+    /// Whose question is at hand, and who drew the row.
+    private(set) var part = Part.notes
+    @ObservationIgnored private var drew = Part.notes
+    @ObservationIgnored private var row: Question?
+    /// A row was played: what it brought stands there until the next question.
+    @ObservationIgnored private var next: Task<Void, Never>?
+    var isNotes: Bool { part == .notes }
     /// Asked before each question: automatic practice goes on to another training.
     @ObservationIgnored var isOver: (() -> Bool)? {
         didSet { (notes.isOver, short.isOver) = (isOver, isOver) }
@@ -15,56 +21,112 @@ final class EarTrainer: Asking {
     @ObservationIgnored private var settings = Settings()
 
     init(_ player: Player, _ statistics: Statistics, _ course: Course) {
-        (notes, short) = (Trainer(player, statistics, course), Asker(player, statistics, course))
-        short.verdict = notes.verdict
+        (notes, short, rows) = (Trainer(player, statistics, course), Asker(player, statistics, course), SightReader(player, statistics, course))
+        (short.verdict, rows.verdict) = (notes.verdict, notes.verdict)
         notes.isOther = { [unowned self] in
             guard Quiz.kind($0) != nil else { return false }
-            isNotes = false
+            part = .short
             short.ask($0, settings)
             return true
         }
         short.isOther = { [unowned self] in
             guard Quiz.kind($0) == nil else { return false }
-            isNotes = true
+            part = .notes
             notes.ask($0, settings)
             return true
         }
+        (notes.onRow, short.onRow) = ({ [unowned self] in take($0, $1) }, { [unowned self] in take($0, $1) })
+        rows.onEnd = { [unowned self] in
+            guard part == .rows else { return }
+            next?.cancel()
+            next = Task { [weak self] in
+                guard let self else { return }
+                if !self.rows.isLeft { try? await pause(self.settings.heard.spacing) }
+                guard !Task.isCancelled else { return }
+                self.next = nil
+                self.part = self.drew
+                self.drew == .notes ? self.notes.goOn(self.settings) : self.short.goOn(self.settings)
+            }
+        }
     }
 
-    private var current: any Asking { isNotes ? notes : short }
+    private func take(_ row: Question, _ isNew: Bool) -> Bool {
+        (drew, part, self.row) = (part, .rows, row)
+        rows.ask(row, settings, isNew: isNew)
+        return true
+    }
+
     var course: Course { notes.course }
-    var score: Score { notes.score + short.score }
-    /// One for both: it stays the same whichever asks.
+    var score: Score { notes.score + short.score + rows.score }
+    /// One for all: it stays the same whichever asks.
     var verdict: OwnVerdict { notes.verdict }
-    var isAttended: Bool { current.isAttended }
+    var isAttended: Bool { switch part { case .notes: notes.isAttended; case .short: short.isAttended; case .rows: rows.isAttended } }
+    var hasBeat: Bool { part == .rows }
+    var turn: Turn? { switch part { case .notes: notes.turn; case .short: short.turn; case .rows: rows.turn } }
+    var takesTurns: Bool { true }
+    var strays: Int { notes.strays + short.strays + rows.strays }
 
     func enter() {
         notes.enter()
         short.enter()
+        rows.enter()
     }
 
     func start(_ settings: Settings) {
+        let isSame = settings == self.settings
         self.settings = settings
+        halt()
+        if part == .rows {
+            if isSame, rows.phase == .paused { return rows.resume() }
+            // With other settings another question comes.
+            part = drew
+            rows.stop()
+        }
         // By hand it is one of the two.
         if !settings.autoNotes, isNotes != settings.asksNotes {
-            current.stop()
-            isNotes = settings.asksNotes
+            stop()
+            part = settings.asksNotes ? .notes : .short
         }
-        current.start(settings)
+        isNotes ? notes.start(settings) : short.start(settings)
     }
 
-    func adopt(_ settings: Settings) {
-        guard settings != self.settings else { return }
-        self.settings = settings
-        guard !settings.autoNotes, isNotes != settings.asksNotes else { return current.adopt(settings) }
-        let runs = notes.phase != .stopped || short.phase != .stopped
-        course.adopt(settings)
-        current.stop()
-        if runs { start(settings) }
+    /// The settings were changed: the open question stays, unless they no longer ask for it. One with a beat comes again whole where it is heard or judged by other rules.
+    func adopt(_ new: Settings) {
+        guard new != settings else { return }
+        settings = new
+        let side = part == .rows ? drew : part, runs = part == .rows ? rows.phase == .playing || next != nil : (isNotes ? notes.phase != .stopped : short.phase != .stopped)
+        if !new.autoNotes, (side == .notes) != new.asksNotes { course.adopt(new) } else {
+            switch part {
+            case .notes: return notes.adopt(new)
+            case .short: return short.adopt(new)
+            case .rows: if let row, side == .notes ? notes.keeps(row, new) : short.keeps(row, new) { return rows.adopt(new) }
+            }
+        }
+        stop()
+        part = side
+        rows.stop()
+        if runs { start(new) }
     }
 
-    var gone: String? { current.gone }
-    func stop() { current.stop() }
-    func key(_ note: Int, _ down: Bool) { current.key(note, down) }
-    func guide(_ settings: Settings) -> Guide? { current.guide(settings) }
+    var gone: String? { notes.gone ?? short.gone }
+    func stop() {
+        halt()
+        switch part { case .notes: notes.stop(); case .short: short.stop(); case .rows: rows.pause() }
+    }
+    private func halt() {
+        next?.cancel()
+        next = nil
+    }
+    func key(_ note: Int, _ down: Bool) {
+        if down, gone != nil, turn != .listen { (notes.gone, short.gone) = (nil, nil) }
+        // A key may go up when another one asks already.
+        if !down, part != .short { short.key(note, false) }
+        switch part { case .notes: notes.key(note, down); case .short: short.key(note, down); case .rows: break }
+    }
+    func key(_ note: Int, _ down: Bool, at time: Double, velocity: Int) {
+        key(note, down)
+        if part == .rows { rows.key(note, down, time) }
+    }
+    func sustain(_ down: Bool, _ time: Double) { if part == .rows { rows.pedal(down, time) } }
+    func guide(_ settings: Settings) -> Guide? { switch part { case .notes: notes.guide(settings); case .short: short.guide(settings); case .rows: rows.guide } }
 }

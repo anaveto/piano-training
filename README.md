@@ -4,7 +4,7 @@ Piano Training is an iPad app for people who learn or play the piano. The app sh
 
 Its twelve trainings go from the names of the keys to difficult bars of your own pieces. The Repertoire page helps you find, learn and print pieces.
 
-![The home page: a large button "Automatic practice", below it the twelve trainings and Repertoire on six cards, Reading, Listening, Theory, Technique, Making music and Pieces, and at the bottom the practice time of today and of the past seven days](docs/pictures/home.png)
+![The home page: a large button "Automatic practice", below it the twelve trainings and Repertoire on six cards, Reading, Listening, Theory, Technique, Making music and Pieces, and at the bottom the weakest area and the practice time of each of the past seven days](docs/pictures/home.png)
 
 This page describes version 36 (December 2026). Practice times and results in the pictures are made up.
 
@@ -25,8 +25,8 @@ This page describes version 36 (December 2026). Practice times and results in th
 
 **Listening**
 
-- **Notes and chords by ear.** The app plays a note, an interval, a chord, a scale, a bass line or a progression, and you find it.
-- **Playing by ear.** The app plays a phrase of a tune, and you play it back, in every key.
+- **Notes and chords by ear.** The app plays a note, a few in a row, an interval, a chord, a scale, a bass line or a progression, and you find it. A sign at the top of the page says when to listen and when to play, here and wherever the app plays first.
+- **Playing by ear.** The app plays a phrase of a tune, and after a count-off you play it back in the same beat, in every key. Notes, lengths, tempo and rests count.
 
 **Theory**
 
@@ -58,7 +58,7 @@ This page describes version 36 (December 2026). Practice times and results in th
 One tap on the home page, and the app leads you through the trainings.
 
 - The first time, a training begins with a short check-up.
-- Your weakest area comes first, for a few minutes, then the next.
+- Each training has a few minutes a day, on your weakest area in it. Then come the bars that you added yourself, and after them sight reading, playing by ear and improvisation for as long as you like.
 - A new exercise begins with an ungraded practice round.
 - Scales and exercises, rhythms and your pieces have to be perfect before they get faster. Elsewhere the difficulty changes so that you get 80 to 90% right.
 - A pedal or a button on the screen starts and pauses.
@@ -128,7 +128,8 @@ In this repository or in the app that it builds:
 
 - Voice (the singer of a song): [VocalSet](https://zenodo.org/records/1442513) by Julia Wilkins, Prem Seetharaman, Alison Wahl and Bryan Pardo, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); changed: three long tones of one singer moved to a note every three half steps, and looped (`tools/make-voice.py`).
 - Piano: [Salamander Grand Piano V3](https://archive.org/details/SalamanderGrandPianoV3) by Alexander Holm, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/); one velocity layer, cut and levelled.
-- Metronome (`Tick.wav`, `Between.wav`; `ClickOnBeat.wav` and `ClickBetween.wav`, which are not free and not here, take their place where they are): cut from [Sound Classic Metronome 96](https://commons.wikimedia.org/wiki/File:Sound_Classic_Metronome_96.ogg) by Olga Ernst, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/); the two files are under the same license.
+- Metronome (`Tick.wav`, `Between.wav`; `ClickOnBeat.wav` and `ClickBetween.wav`, which are not free and not here, take the place of this mechanical pair where they are): cut from [Sound Classic Metronome 96](https://commons.wikimedia.org/wiki/File:Sound_Classic_Metronome_96.ogg) by Olga Ernst, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/); the two files are under the same license.
+- Metronome sounds `KDM3Beat.wav`, `KDM3Sub.wav`, `MarvelBeat.wav`, `MarvelSub.wav`, `WoodBeat.wav`, `WoodSub.wav`, `BeepBeat.wav`, `BeepSub.wav`: synthesised by `tools/make-metronomes.py` from measured resonances of the two metronomes in `metronomes.wav` (Korg KDM-3 and Piano Marvel); they contain no recording and are own work in the public domain ([Unlicense](LICENSE)).
 - Sheet music: [Verovio](https://github.com/rism-digital/verovio) by RISM Digital Center, LGPL-3.0. The app links it as a static library; with this repository and `tools/verovio/make.sh` you can build the app with another version of it.
 - Photo reader: uses homr (https://github.com/liebharc/homr), licensed under AGPL-3.0, through its Rust port [homr-rs](https://github.com/pzfreo/homr-rs), AGPL-3.0; its models are under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). `tools/photo-reader` is under AGPL-3.0 too.
 - Search of the settings (`Meaning.vectors`): made with `tools/make-meaning.py` from [potion-base-8M](https://huggingface.co/minishlab/potion-base-8M) of [Model2Vec](https://github.com/MinishLab/model2vec) by MinishLab, MIT License, itself made from [bge-base-en-v1.5](https://huggingface.co/BAAI/bge-base-en-v1.5) by BAAI, MIT License.
