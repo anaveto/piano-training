@@ -56,10 +56,13 @@ import Testing
 
     // MARK: What the finger does
 
+    /// On the screen: a page held across lies turned on it.
+    private func press(_ point: CGPoint) async throws { try await hand.fingerTap(at: drawn.window.convert(point, to: drawn.window.screen.coordinateSpace)) }
+
     /// `at`: where on it, from 0 to 1 across; the switch of a row and the plus of a stepper stand at its right end.
     func tap(_ name: String, _ traits: UIAccessibilityTraits = .button, at share: Double = 0.5, begins: Bool = false, _ place: SourceLocation = #_sourceLocation) async throws {
         guard try await wait(5, "\(name) cannot be tapped", place, until: { one(name, traits, begins: begins)?.isHittable == true }), let it = one(name, traits, begins: begins) else { return }
-        try await hand.fingerTap(at: CGPoint(x: it.frame.minX + share * it.frame.width, y: it.frame.midY))
+        try await press(CGPoint(x: it.frame.minX + share * it.frame.width, y: it.frame.midY))
         try await drawn.settle()
     }
 
@@ -79,7 +82,7 @@ import Testing
     func back(_ place: SourceLocation = #_sourceLocation) async throws {
         let button = drawn.bar.flatMap { bar in all.filter { $0.traits.contains(.button) && $0.isHittable && bar.convert(bar.bounds, to: drawn.window).contains($0.frame) }.min { $0.frame.minX < $1.frame.minX } }
         guard let button else { return _ = Issue.record("no way back", sourceLocation: place) }
-        try await hand.fingerTap(at: CGPoint(x: button.frame.midX, y: button.frame.midY))
+        try await press(CGPoint(x: button.frame.midX, y: button.frame.midY))
         try await drawn.settle()
     }
 
@@ -89,7 +92,7 @@ import Testing
         guard let it = one(name) else { return }
         let steppers = drawn.views(UIStepper.self).map { $0.convert($0.bounds, to: drawn.window) }
         guard let own = steppers.first(where: { $0.midY > it.frame.minY && $0.midY < it.frame.maxY }) else { return _ = Issue.record("\(name) has no plus and minus; \(it.frame), \(steppers)", sourceLocation: place) }
-        for _ in 0..<times { try await hand.fingerTap(at: CGPoint(x: own.minX + (up ? 0.75 : 0.25) * own.width, y: own.midY)) }
+        for _ in 0..<times { try await press(CGPoint(x: own.minX + (up ? 0.75 : 0.25) * own.width, y: own.midY)) }
         try await drawn.settle()
     }
 
@@ -99,7 +102,7 @@ import Testing
         guard let it = one(name) else { return }
         let own = drawn.views(UISwitch.self).map { $0.convert($0.bounds, to: drawn.window) }.first { $0.midY > it.frame.minY && $0.midY < it.frame.maxY }
         guard let own else { return _ = Issue.record("\(name) has no switch", sourceLocation: place) }
-        try await hand.fingerTap(at: CGPoint(x: own.midX, y: own.midY))
+        try await press(CGPoint(x: own.midX, y: own.midY))
         try await drawn.settle()
     }
 
@@ -109,7 +112,7 @@ import Testing
     func search(_ text: String, _ place: SourceLocation = #_sourceLocation) async throws {
         guard try await wait(5, "the field of the search", place, until: { drawn.views(UISearchTextField.self).last != nil }), let field = drawn.views(UISearchTextField.self).last else { return }
         let frame = field.convert(field.bounds, to: drawn.window)
-        try await hand.fingerTap(at: CGPoint(x: frame.midX, y: frame.midY))
+        try await press(CGPoint(x: frame.midX, y: frame.midY))
         try await wait(5, "the field of the search does not listen", place) { field.isFirstResponder }
         field.selectAll(nil)
         try await type(text)

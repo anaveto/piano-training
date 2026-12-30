@@ -65,13 +65,14 @@ import Testing
 
     /// What is found leads to its place, and is changed there alone.
     @Test func leadsToItsPlace() async throws {
+        Drawn.player.beatLevel = 100
         let app = try await Visit(), before = Store.shared.settings
         try await app.tap("Settings")
         try await app.search("Beat volume")
         try await app.tap("Beat volume", begins: true)
         try await app.step("100%, Beat volume", up: false)
         try await app.see("95%, Beat volume")
-        #expect(Store.shared.settings.changes(since: before).count == 1)
+        #expect(Drawn.player.beatLevel == 95 && Store.shared.settings.changes(since: before).isEmpty)
         // From a page below, over all settings.
         try await app.search("staccato")
         try await app.tap("Staccato: held for at most", begins: true)
