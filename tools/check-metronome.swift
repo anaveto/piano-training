@@ -216,7 +216,7 @@ expect("4/4 at 59 subdivides each beat in two", sameTimes(times(clicks59.filter 
 let fourFour45 = MetronomeAudition(tempo: 45, metre: MetronomeMetre.fourFour)
 expect("4/4 at 45 subdivides in two, and in four when at least 100 ticks a minute are asked", fourFour45.clicks().filter { $0.between }.count == 4 && fourFour45.clicks(MetronomeSubdivision(divides: true, below: 60, least: 100, most: 300)).filter { $0.between }.count == 12)
 let fourFour30 = MetronomeAudition(tempo: 30, metre: MetronomeMetre.fourFour), clicks30 = fourFour30.clicks()
-expect("4/4 at 30 subdivides each beat in four, as the practice metronome does", sameTimes(times(clicks30.filter { !$0.between }), [0, 2, 4, 6]) && clicks30.filter { $0.between }.count == 12 && sameTimes(times(clicks30.prefix(4)), [0, 0.5, 1, 1.5]) && abs(fourFour30.barSeconds - 8) < 0.0001)
+expect("4/4 at 30 subdivides each beat in four, as the practice metronome does", sameTimes(times(clicks30.filter { !$0.between }), [0, 2, 4, 6]) && clicks30.filter { $0.between }.count == 12 && sameTimes(times(Array(clicks30.prefix(4))), [0, 0.5, 1, 1.5]) && abs(fourFour30.barSeconds - 8) < 0.0001)
 var offRule = MetronomeSubdivision.first; offRule.divides = false
 expect("with ticks between slow beats off, 4/4 at 30 plays beats only", fourFour30.clicks(offRule).count == 4 && fourFour30.clicks(offRule).allSatisfy { !$0.between })
 let highRule = MetronomeSubdivision(divides: true, below: 120, least: 80, most: 300)
