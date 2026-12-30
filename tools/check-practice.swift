@@ -239,7 +239,7 @@ func round(of climb: Climb, _ isClean: Bool) -> Climb.Turn { if case .free = cli
                             course.placed(drill: group, isClean ? 0.98 : 0.8); result = isClean ? 1 : 0.8
                             break
                         }
-                        guard let next = course.nextTurn(settings.push) else { report.often.append("day \(number) nothing in \(own), work \(course.hasWork(block.part ?? "")), \(Int(practice.block!.seconds)) s"); rounds = 3000; continue }
+                        guard let next = course.nextTurn(course.settings.push) else { report.often.append("day \(number) nothing in \(own), work \(course.hasWork(block.part ?? "")), \(Int(practice.block!.seconds)) s"); rounds = 3000; continue }
                         guard case .climb(let exercise, var climb) = next else {
                             // For the loudness: a chance that rises with each time.
                             let (group, key) = course.simple(), shade = Shades.shared.next { _ in true }!, right = Double.random(in: 0..<1) < 0.4 + 0.6 * meet("l" + shade.id, .notes)

@@ -111,6 +111,7 @@ final class Practice {
         var settings = settings
         (settings.autoSolo, settings.autoTheory, settings.autoNotes, settings.autoByEar, settings.autoChords, settings.autoKeys, settings.autoTechnique, settings.autoRhythm, settings.autoHarmony, settings.autoLeads) = (true, true, true, true, true, true, true, true, true, true)
         (settings.readsFree, settings.leavesAreas) = (false, true)
+        settings.push.keys = 1
         (settings.target, settings.margin) = ((settings.practiceLow + settings.practiceHigh) / 2, max(1, (settings.practiceHigh - settings.practiceLow) / 2))
         (settings.rhythmTarget, settings.rhythmMargin) = (settings.target, settings.margin)
         (settings.harmonyTarget, settings.harmonyMargin) = (settings.target, settings.margin)
@@ -325,7 +326,7 @@ final class Practice {
         return over(block.seconds >= short && block.seconds - gain.at >= Double(60 * settings.practiceStall), "nothing gained for \(counted(settings.practiceStall, "minute"))")
     }
 
-    private func longest(_ block: Block) -> Double { Double(settings.practiceBlock * (block.kind == .free ? 2 : 1)) * 60 + more }
+    private func longest(_ block: Block) -> Double { Double(settings.practiceBlock) * 60 + more }
 
     /// How much of the block is left.
     var left: Left? {
@@ -343,8 +344,9 @@ final class Practice {
         let seconds = block.seconds + statistics.waited(block.home, now: now()), limit = longest(block)
         if block.kind == .checkUp { return .block(seconds, limit: Double(settings.placeMinutes) * 60, word: "at most ", share: course.placingLeft?.share, today: today) }
         // What gets faster goes on until it is put away, a rhythm that is begun as well.
-        if course.climbs && block.part != Area.dynamics || course.isPushing && seconds >= limit { return WorkTime(spent: seconds, today: today, isEndless: true) }
-        return .block(seconds, limit: limit, word: course.isPushing ? "about " : block.kind == .free ? "" : "at most ", today: today)
+        let isWorked = course.climbs && block.part != Area.dynamics || course.isPushing
+        if isWorked, seconds >= limit { return WorkTime(spent: seconds, today: today, isEndless: true) }
+        return .block(seconds, limit: limit, word: isWorked ? "about " : block.kind == .free ? "" : "at most ", today: today)
     }
 
     /// Why the block ends by itself.

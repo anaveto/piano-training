@@ -11,6 +11,8 @@ struct Push: Codable, Equatable {
     var freeRounds = 4
     /// So long is one exercise worked on a day, in minutes; 0: as long as it takes.
     var minutes = 10
+    /// So many keys of an exercise have their turn on a day; 0: as many as there is time for.
+    var keys = 0
     /// Clean ones at the tempo before the limit.
     var again = 2
     /// Where the next day begins: per cent of the limit of the day before.
@@ -312,6 +314,8 @@ final class Speeds {
         let keys = keys.filter { !unfit.contains("\(id):\($0)") }, open = keys.filter { !rests(id, $0) }, all = climbs(today: id)
         if let own = all.first(where: { !$0.isOver && open.contains($0.key) }) { return own.key }
         guard !isLate(id, push) else { return nil }
+        // The next one has its turn on the next day, whatever this one reached: first those that were never played, then the one that waited longest.
+        if push.keys > 0 { return all.filter(\.isOver).count < push.keys ? open.min { last["\(id):\($0)"]?.day ?? -1 < last["\(id):\($1)"]?.day ?? -1 } : nil }
         let begun = keys.filter { last["\(id):\($0)"] != nil || tempo(id, $0) != nil }, fastest = begun.compactMap { tempo(id, $0) }.max() ?? 0
         guard fastest >= min(most, Int(Double(push.firstTempo) * per)) else { return begun.isEmpty ? open.first : open.first(where: begun.contains) }
         let slow = open.filter { begun.contains($0) && 10 * (tempo(id, $0) ?? 0) < 9 * fastest }.min { tempo(id, $0) ?? 0 < tempo(id, $1) ?? 0 }
