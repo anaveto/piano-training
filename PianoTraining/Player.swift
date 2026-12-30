@@ -13,7 +13,10 @@ enum Output: String, CaseIterable {
 @MainActor @Observable
 final class Player {
     var output = Output(rawValue: UserDefaults.standard.string(forKey: "output") ?? "") ?? .separate {
-        didSet { UserDefaults.standard.set(output.rawValue, forKey: "output") }
+        didSet {
+            UserDefaults.standard.set(output.rawValue, forKey: "output")
+            askPiano()
+        }
     }
 
     @ObservationIgnored private let midi: Midi
@@ -68,12 +71,87 @@ final class Player {
         }
     }
     static let clickLevels = MetronomeGain.levels
-    /// Which sound the metronome plays: on the piano as its drum voice, or on the iPad. The next click uses it.
-    var clickSound = MetronomeSound.load() {
+    /// The piano's drum note for a beat and for a subdivision on channel 10: any of the Standard Set's 61 percussion sounds. The next click uses it.
+    var keyboardBeatSound = MetronomeSounds.load().keyboardBeat {
+        didSet { saveSounds() }
+    }
+    var keyboardSubdivisionSound = MetronomeSounds.load().keyboardSubdivision {
+        didSet { saveSounds() }
+    }
+    /// The iPad's WAV sound for a beat and for a subdivision; they may differ. The next click uses it.
+    var ipadBeatSound = MetronomeSounds.load().ipadBeat {
         didSet {
-            clickSound.save()
-            if clicks { loadTicks() }
+            saveSounds()
+            if clicks || isListening { loadTicks() }
         }
+    }
+    var ipadSubdivisionSound = MetronomeSounds.load().ipadSubdivision {
+        didSet {
+            saveSounds()
+            if clicks || isListening { loadTicks() }
+        }
+    }
+    /// Whether the listen button is playing the beat and subdivision sounds at 60 beats a minute.
+    var isListening = false
+    @ObservationIgnored private var listenTask: Task<Void, Never>?
+
+    private func saveSounds() {
+        MetronomeSounds(keyboardBeat: keyboardBeatSound, keyboardSubdivision: keyboardSubdivisionSound,
+                        ipadBeat: ipadBeatSound, ipadSubdivision: ipadSubdivisionSound).save()
+    }
+
+    /// The previous and next sound of the keyboard list, going round at both ends.
+    func stepKeyboardBeat(_ delta: Int) { keyboardBeatSound = keyboardBeatSound.shifted(by: delta) }
+    func stepKeyboardSubdivision(_ delta: Int) { keyboardSubdivisionSound = keyboardSubdivisionSound.shifted(by: delta) }
+
+    /// The listen button: starts the beat and subdivision sounds at 60 beats a minute, a second tap stops them.
+    func toggleListening() { isListening ? stopListening() : startListening() }
+
+    func startListening() {
+        guard !isListening else { return }
+        isListening = true
+        loadTicks()
+        setLevel()
+        askPiano()
+        do {
+            try startEngine()
+            if !clicks { playClicker() }
+        } catch {
+            log.error("sound failed: \(error, privacy: .public)")
+            endListening()
+            if !clicks { midi.kawai.end() }
+            return
+        }
+        let start = AVAudioTime.seconds(forHostTime: mach_absolute_time()) + 0.25
+        listenTask = Task { @MainActor [weak self] in
+            var index = 0
+            while !Task.isCancelled {
+                guard let self else { return }
+                let at = start + Double(index) * MetronomeAudition.interval
+                let wait = at - 0.08 - AVAudioTime.seconds(forHostTime: mach_absolute_time())
+                if wait > 0 { try? await Task.sleep(for: .seconds(wait)) }
+                guard !Task.isCancelled, self.isListening else { return }
+                let click = MetronomeAudition.click(index)
+                self.click(at: at, strong: click.strong, between: click.between)
+                index += 1
+            }
+        }
+    }
+
+    func stopListening() {
+        guard isListening else { return }
+        endListening()
+        if !clicks {
+            midi.kawai.end()
+            clicker.stop()
+            if !playsKeys { engine.stop() }
+        }
+    }
+
+    private func endListening() {
+        isListening = false
+        listenTask?.cancel()
+        listenTask = nil
     }
 
     init(_ midi: Midi) {
@@ -273,6 +351,7 @@ final class Player {
 
     /// `weak`: the beats after the first of a bar, as a part of that; `between`: the ticks between beats, as a part of those. `sings`: a singer comes too.
     func startClicks(weak: Float, between: Float, sings: Bool = false) {
+        endListening()
         (clicks, clicksSing, shares) = (true, sings, [1, weak, weak * between])
         loadTicks()
         setLevel()
@@ -286,8 +365,9 @@ final class Player {
     }
 
     private func askPiano() {
-        if clicks, onKeyboard, clicksOnKeyboard || clicksSing { midi.kawai.begin(voice: clicksSing) }
-        else if clicks, onKeyboard { midi.kawai.end() }
+        let wanted = (clicks || isListening) && onKeyboard
+        if wanted, clicksOnKeyboard || clicksSing { midi.kawai.begin(voice: clicksSing) }
+        else if wanted || midi.kawai.state != .out { midi.kawai.end() }
     }
 
     /// The same square curve and ceiling for the iPad's clicks and for the piano's drum clicks.
@@ -300,13 +380,14 @@ final class Player {
     /// sounds there and it has answered, else from the iPad.
     func click(at time: Double, strong: Bool, between: Bool = false) {
         log.debug("click at \(time) \(between ? "between" : "strong=\(strong)", privacy: .public)")
-        let kind = MetronomeClick(strong: strong, between: between), notes = clickSound.pianoNotes
+        let kind = MetronomeClick(strong: strong, between: between)
         guard onKeyboard, clicksOnKeyboard else { return tick(at: time, kind.rawValue) }
         midi.kawai.whenKnown { [weak self] byPiano in
             guard let self else { return }
             guard byPiano else { return self.tick(at: time, kind.rawValue) }
-            // The chosen sound's pair of GM2 drum notes on channel 10: the beat note, and the higher, shorter subdivision note.
-            let key: UInt8 = between ? notes.subdivision : notes.beat, late = max(0, time - AVAudioTime.seconds(forHostTime: mach_absolute_time()))
+            // The chosen GM2 drum note on channel 10: the keyboard beat sound, or the subdivision sound between beats.
+            let key: UInt8 = between ? self.keyboardSubdivisionSound.note : self.keyboardBeatSound.note
+            let late = max(0, time - AVAudioTime.seconds(forHostTime: mach_absolute_time()))
             self.midi.send([0x90, key, self.force(self.shares[kind.rawValue])], after: late, channel: 9)
             self.midi.send([0x80, key, 0], after: late + 0.04, channel: 9)
         }
@@ -322,6 +403,7 @@ final class Player {
     }
 
     func stopClicks() {
+        endListening()
         clicks = false
         clicker.stop()
         if midi.kawai.state == .signedIn {
@@ -352,17 +434,20 @@ final class Player {
     /// slightly higher and shorter (tools/make-metronomes.py); the mechanical pair comes from tools/make-ticks.py, or from `ClickOnBeat`/`ClickBetween`
     /// where a copy has them (README.md).
     @ObservationIgnored private var ticks: [AVAudioPCMBuffer] = []
-    @ObservationIgnored private var loadedSound: MetronomeSound?
+    @ObservationIgnored private var loadedBeatSound: MetronomeSound?
+    @ObservationIgnored private var loadedSubdivisionSound: MetronomeSound?
     @ObservationIgnored private var loadedShares: [Float] = []
 
     private func loadTicks() {
-        guard loadedSound != clickSound || loadedShares != shares else { return }
-        loadedSound = clickSound
+        guard loadedBeatSound != ipadBeatSound || loadedSubdivisionSound != ipadSubdivisionSound || loadedShares != shares else { return }
+        loadedBeatSound = ipadBeatSound
+        loadedSubdivisionSound = ipadSubdivisionSound
         loadedShares = shares
         let privateClicks = [MetronomeSound.privateClicks.beat, MetronomeSound.privateClicks.subdivision]
             .allSatisfy { Bundle.main.url(forResource: $0, withExtension: "wav") != nil }
-        let files = clickSound.files(privateClicks: privateClicks)
-        let urls = [files.beat, files.beat, files.subdivision].map { Bundle.main.url(forResource: $0, withExtension: "wav")! }
+        let beat = ipadBeatSound.files(privateClicks: privateClicks).beat
+        let subdivision = ipadSubdivisionSound.files(privateClicks: privateClicks).subdivision
+        let urls = [beat, beat, subdivision].map { Bundle.main.url(forResource: $0, withExtension: "wav")! }
         ticks = zip(urls, shares).map { url, share in
             let file = try! AVAudioFile(forReading: url)
             let buffer = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: AVAudioFrameCount(file.length))!
