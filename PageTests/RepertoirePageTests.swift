@@ -39,7 +39,8 @@ import Testing
         try await app.tap("Moonlight Sonata, Op. 27 No. 2", [], begins: true)
         try await app.see("Level to play", begins: true)
         #expect(has(app, "Adagio sostenuto") && has(app, "score in the app"), "its movements")
-        try await app.tap("Status", at: 0.93, begins: true)
+        // What is chosen is the button of the menu.
+        try await app.tap("Want to play", [])
         try await app.tap("Can play")
         try await app.wait(5, "it can be played") { Repertoire.shared["sonata"]?.state == .can }
         try await app.turn("Keep it ready")
@@ -89,9 +90,9 @@ import Testing
         var keyboard = CGRect.null
         let watch = NotificationCenter.default.addObserver(forName: UIResponder.keyboardWillShowNotification, object: nil, queue: .main) { keyboard = $0.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? CGRect ?? .null }
         defer { NotificationCenter.default.removeObserver(watch) }
-        try await app.write("slow", in: "Remarks")
-        try await app.wait(5, "it is kept") { Repertoire.shared.all.first?.note == "slow" }
-        if !keyboard.isNull { #expect(try #require(app.all.first { $0.value == "slow" }).frame.maxY <= keyboard.minY, "\(keyboard)") }
+        try await app.write("Slow", in: "Remarks")
+        try await app.wait(5, "it is kept") { Repertoire.shared.all.first?.note == "Slow" }
+        if !keyboard.isNull { #expect(try #require(app.all.first { $0.value == "Slow" }).frame.maxY <= keyboard.minY, "\(keyboard)") }
         for name in ["IMSLP", "MuseScore", "Internet Archive", "Other places", "Open a file", "Choose pictures of the pages"] { try await app.scroll(to: name, begins: true) }
         try await app.close()
     }
