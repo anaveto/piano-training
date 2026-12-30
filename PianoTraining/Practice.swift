@@ -391,6 +391,7 @@ final class Practice {
         }
         rest()
         if ending != nil, !isLeft { learn(block, until: blocks[blocks.count - 1].seconds) }
+        if block.kind == .area { course.putAwayLeft(in: block.part, until: course.today()) }
         blocks[blocks.count - 1].share = share
         // Skipped: it goes on another day. After its time what was passed until then counts.
         if block.kind == .checkUp, course.awaitsPlacement, ending != Self.late, !isLate(block, block.seconds) { if !isEmpty { putOff(block.subject) } } else if block.kind == .checkUp { course.finishPlacing() }
@@ -435,7 +436,10 @@ final class Practice {
             if block.kind == .free, isLong { tookFree(block) }
             // That was its turn, unless an exercise is not worked to its end: it goes on today, and tomorrow it does not go before what had none.
             if block.kind == .area, let course = courses[block.subject] {
-                if course.turnsDone > turns || isLong && !course.isMidway(part) { course.train(part) } else if isLong { course.breakOff(part) }
+                if course.turnsDone > turns || isLong && !course.isMidway(part) {
+                    course.putAwayLeft(in: part, until: course.today())
+                    course.train(part)
+                } else if isLong { course.breakOff(part) }
             }
             write("end", reason: "the session was ended", seconds: block.seconds)
         }
