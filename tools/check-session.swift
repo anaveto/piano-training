@@ -915,6 +915,71 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
     return all
 }()
 
+/// A key that is struck again before it was told as up: both releases come with the second one. The first stroke lasts until the second at the longest, and
+/// no rest after them finds the key down, in a piece and in every training with rests; what is heard again and what an improvisation keeps of it has its end too.
+@MainActor func struckAgain() {
+    func down(_ lines: [String]) -> [String] { lines.filter { $0.contains("still down") || $0.contains("held too long") || $0.contains("too short") } }
+    let line = sheet([(0, "D4:4 D4:4 r:2 | E4:4 r:4 G4:4 r:4 | A4:2 r:2")])
+    for (name, isTwice) in [("a note written twice", false), ("a note struck twice", true)] {
+        Clock.now = 2000; Speeds.shared = Speeds(isKept: false)
+        var settings = Settings(); settings.options.dynamics = .no
+        let work = piece(line), (reader, _, _, hand) = session(.passages, settings)
+        (Log.on, Log.lines) = (true, []); defer { Log.on = false }
+        reader.start(settings, waiting: false, part: .init(id: work.id, bars: 0..<3, tempo: 60))
+        let own = reader.passages[0]
+        hand.holds = true
+        hand.change = { _, tick, _, hit in
+            // The first of the two is not up as the second comes.
+            if tick == 0 { return [Hit(key: hit.key, on: hit.on, off: hit.off + 0.2)] }
+            guard isTwice, tick == 1920 else { return [hit] }
+            return [Hit(key: hit.key, on: hit.on, off: hit.off + 0.2), Hit(key: hit.key, on: hit.on + 0.3, off: hit.off - 0.05)]
+        }
+        hand.go(own.end + 1.5)
+        let odd = down(Log.lines), rests = own.piece.notes.indices.filter { own.piece.notes[$0].key == 0 && own.piece.notes[$0].staff == 0 }.map { own.marks[$0] }, twice = own.heard.filter { [62, 64].contains($0.key) }
+        expect("\(name): \(rests.filter { $0 == .right }.count) of \(rests.count) rests kept, \(own.extras.count) wrong keys, \(odd)", odd.isEmpty && rests.count == 4 && rests.allSatisfy { $0 == .right } && own.extras.count == (isTwice ? 1 : 0))
+        let over = zip(twice, twice.dropFirst()).filter { $0.key == $1.key && $0.off ?? .infinity > $1.on + 1 }.count
+        expect("\(name): \(twice.count) strokes kept to hear them again, \(over) of them sound on into the next", over == 0 && twice.count == (isTwice ? 4 : 3))
+        reader.stop()
+    }
+    for own in trainings where !own.isCheckUp && own.subject != .passages && !own.name.hasPrefix("heard first") {
+        Clock.now = 2000; Speeds.shared = Speeds(isKept: false)
+        var settings = Settings(); own.set(&settings); settings.options.dynamics = .no; settings[practice: own.subject] = .off
+        let (reader, _, _, hand) = session(own.subject, settings)
+        var twice = 0
+        (Log.on, Log.lines) = (true, []); defer { Log.on = false }
+        reader.start(settings, waiting: false)
+        hand.holds = true
+        hand.change = { _, _, _, hit in
+            twice += 1
+            return [hit, Hit(key: hit.key, on: hit.on + 0.5 * (hit.off - hit.on), off: hit.off - 0.01)]
+        }
+        hand.go(Clock.now + 150)
+        let rests = reader.passages.reduce(0) { $0 + $1.piece.notes.filter { $0.key == 0 }.count }, odd = Log.lines.filter { $0.contains("still down") }
+        expect("\(own.name): \(twice) keys struck twice, \(rests) rests, \(odd.count) with a key still down \(odd.prefix(2))", odd.isEmpty && twice > 0)
+        reader.stop()
+    }
+    var settings = Settings(); (settings.autoSolo, settings.solo.bars, settings.solo.tempo) = (false, 4, 120)
+    let (reader, player, statistics, _) = session(.solo, settings), trainer = Soloist(player, statistics, reader.course)
+    trainer.enter(); trainer.start(settings, waiting: false)
+    /// Twice, 300 ms from the first to the second stroke and 200 ms more until it comes up.
+    func twice(_ at: Double, _ key: (Bool, Double) -> Void) { key(true, at); key(true, at + 0.3); key(false, at + 0.5); key(false, at + 0.501) }
+    wait(10) { trainer.phase == .playing }
+    // After the count-off, as in the two after it.
+    twice(now + 0.4 + (trainer.exercise!.lead + 2) * 60 / Double(trainer.tempo)) { trainer.key(60, $0, at: $1, velocity: 60) }
+    let lasted = trainer.struck.map { ($0.lasted * 1000).rounded() }
+    expect("improvisation: strokes of \(lasted) ms", lasted == [300, 200])
+    trainer.stop()
+    let recorder = Recorder(player, bar: 0, tempo: 60, metre: Metre(4, 4))
+    twice(Clock.now + 6) { recorder.key(60, $0, $1) }
+    recorder.stop()
+    let written = recorder.played.map { (($0.off - $0.on) * 1000 / 480).rounded() }
+    expect("music that is written by playing it: strokes of \(written) ms", written == [300, 200])
+    var heard = Heard()
+    twice(0) { heard.key(60, $0, $1) }
+    let found = heard.notes.map { ($0.length * 1000).rounded() }
+    expect("music that is looked for by playing it: strokes of \(found) ms", found == [300, 200])
+}
+
 /// A pause skips nothing: whenever it comes, what stands on the page then is played after it, also when the exercise before it was the last one of a check-up or a block.
 @MainActor func pauses() {
     let moments: [(name: String, at: (Passage) -> Double)] = [
@@ -2112,7 +2177,7 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
 
 MainActor.assumeIsolated {
     settle()
-    let all: [(name: String, run: () -> Void)] = [("slips", slips), ("told", told), ("strays", strays), ("ornaments", ornaments), ("elsewhere", elsewhere), ("pedalled", pedalled), ("cursors", cursors), ("saved", saved), ("thirds", thirds), ("pickups", pickups), ("lastNote", lastNote), ("movements", movements), ("borders", borders), ("swings", swings), ("countOffs", countOffs), ("waits", waits), ("compound", compound), ("ticksBetween", ticksBetween), ("legato", legato), ("evenness", evenness),
+    let all: [(name: String, run: () -> Void)] = [("slips", slips), ("told", told), ("strays", strays), ("struckAgain", struckAgain), ("ornaments", ornaments), ("elsewhere", elsewhere), ("pedalled", pedalled), ("cursors", cursors), ("saved", saved), ("thirds", thirds), ("pickups", pickups), ("lastNote", lastNote), ("movements", movements), ("borders", borders), ("swings", swings), ("countOffs", countOffs), ("waits", waits), ("compound", compound), ("ticksBetween", ticksBetween), ("legato", legato), ("evenness", evenness),
                                                   ("library", library), ("pauses", pauses), ("upcoming", upcoming), ("firstTimes", firstTimes), ("ladder", ladder), ("whatever", whatever), ("perfect", perfect), ("skips", skips), ("clocks", clocks), ("questions", questions), ("solos", solos), ("turns", turns), ("logged", logged)]
     // One of them alone, and of the pauses one training: "pauses rhythm".
     for own in all where CommandLine.arguments.count < 2 || own.name == CommandLine.arguments[1] { own.run() }

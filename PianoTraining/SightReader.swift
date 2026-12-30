@@ -863,6 +863,7 @@ final class SightReader {
             if let opening, time > opening.at - 0.25 { wait() }
             // A last note of the exercise before may still come late.
             if let before, let late = before.match(before.own(key, at: time), at: time) {
+                release(key, time)
                 before.press(late.due, late: late.late, velocity: statistics.notes.velocities([key])[0])
                 held[key] = (before, late.due)
             } else if let opening {
@@ -885,6 +886,8 @@ final class SightReader {
         let matches = near.compactMap { passage in passage.match(passage.own(key, at: time), at: time).map { (passage: passage, due: $0.due, late: $0.late) } }
             .filter { turning == nil || $0.passage === turning || abs($0.late) <= Double(settings.timing) / 1000 }
         if let best = matches.min(by: { abs($0.late) < abs($1.late) }) {
+            // Struck again before it was told as up, it held the note before until now.
+            release(key, time)
             best.passage.press(best.due, late: best.late, velocity: statistics.notes.velocities([key])[0])
             held[key] = (best.passage, best.due)
         } else if time > begin - passages[playing].reach {
@@ -892,7 +895,8 @@ final class SightReader {
             // One that is over has to do with it only where a note of its end is still open.
             let own = turning ?? near.filter { $0 === passages[playing] || $0.isScheduled && !$0.isFree && time > $0.start - $0.reach && (time < $0.end || $0.distance(at: time) < $0.reach) }.min { $0.distance(at: time) < $1.distance(at: time) } ?? passages[playing]
             own.pressWrong(own.own(key, at: time), at: time)
-            held[key] = (own, nil)
+            // Struck again before it was told as up, it goes on for the note it was struck for.
+            if held[key] == nil { held[key] = (own, nil) }
             if own.tapping?.isHeard == true { strays += 1 }
         } else {
             strays += 1

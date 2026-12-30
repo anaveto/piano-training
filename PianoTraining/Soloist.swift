@@ -34,7 +34,7 @@ final class Soloist {
     @ObservationIgnored private var item: String?
     /// What stands open was made of it.
     @ObservationIgnored private var hits: [SoloExercise.Hit] = []
-    @ObservationIgnored private var struck: [(time: Double, key: Int, velocity: Int, lasted: Double)] = []
+    @ObservationIgnored private(set) var struck: [(time: Double, key: Int, velocity: Int, lasted: Double)] = []
     @ObservationIgnored private var tallies: [String: Tally] = [:]
     /// When the first bar began, by the host clock.
     @ObservationIgnored private var begin = 0.0
@@ -123,11 +123,9 @@ final class Soloist {
 
     func key(_ note: Int, _ down: Bool, at time: Double, velocity: Int = 0) {
         guard phase == .playing, let exercise else { return pressed[note] = nil }
-        guard down else {
-            pressed[note] = nil
-            if let index = struck.lastIndex(where: { $0.key == note }) { struck[index].lasted = time - struck[index].time }
-            return
-        }
+        // Struck again, it ends what it still held.
+        if let index = struck.lastIndex(where: { $0.key == note && $0.lasted == 0 }) { struck[index].lasted = time - struck[index].time }
+        guard down else { return pressed[note] = nil }
         if asksDone { return follow(note, at: time, velocity, exercise) }
         let at = place(time)
         pressed[note] = exercise.isRight(note, at: max(0, at))

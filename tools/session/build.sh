@@ -12,8 +12,10 @@ cp $2 $build/main.swift
 { print 'import Foundation'; sed -n '/^struct WorkTime/,/^}/p' $root/PianoTraining/WorkTime.swift } > $build/WorkTime.swift
 # What is kept of the scores that came in, without their pages.
 { print 'import Foundation'; sed -n '/^struct Taken/,/^}/p' $root/PianoTraining/Originals.swift } > $build/Taken.swift
+# What notes the keys as music is written by playing it, without the page.
+{ print 'import Foundation\n@MainActor'; sed -n '/^final class Recorder/,/^}/p' $root/PianoTraining/SheetEditor.swift } > $build/Recorder.swift
 # What a trainer has to offer, without the page around it.
 sed '/^extension EnvironmentValues/,$d' $root/PianoTraining/Work.swift > $build/Engines.swift
 # Everything without a page of its own and without what only an iPad has.
 app=(${(f)"$(grep -LE '@main|Settings\.load\(\)|: (View|OpenPage) \{|: View, |^import (CoreMIDI|CoreBluetooth|UIKit|VisionKit|Vision|PhotosUI)|class (Player|SightReader|Trainer|Asker|EarTrainer)\b' $root/PianoTraining/*.swift)"} $root/PianoTraining/Guide.swift)
-xcrun swiftc -j 4 ${3:--Onone} -swift-version 5 -target arm64-apple-macos15.0 -I $root/Verovio/include -L $root/Verovio/macosx -o $1 $build/main.swift $root/tools/session/*.swift $build/{SightReader,Trainer,Asker,EarTrainer,WorkTime,Taken,Engines}.swift $app
+xcrun swiftc -j 4 ${3:--Onone} -swift-version 5 -target arm64-apple-macos15.0 -I $root/Verovio/include -L $root/Verovio/macosx -o $1 $build/main.swift $root/tools/session/*.swift $build/{SightReader,Trainer,Asker,EarTrainer,WorkTime,Taken,Recorder,Engines}.swift $app
