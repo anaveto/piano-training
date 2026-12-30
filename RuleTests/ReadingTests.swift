@@ -96,6 +96,8 @@ import Testing
     @Test func staysUntilItIsPerfect() throws {
         var settings = book()
         settings.once = false
+        // The hand here strikes every key alike.
+        settings.options.dynamics = .no
         let (reader, _, _, hand) = session(.keys, settings)
         reader.start(settings, waiting: false)
         // The player stops on the way.
