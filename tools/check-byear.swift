@@ -218,10 +218,15 @@ struct Run { let r: SightReader, st: Statistics, hand: Hand, course: Course }
         hand.go(Clock.now + 400) { r.phase == .stopped }
         let last = r.passages.last!
         guard question.isRow else {
-            expect("\(name): it stays until it is perfect once", ended == 0 && r.score.answers == 1 && isHidden && way(r).hasPrefix("heard, beat, heard, free, heard, beat, heard, free, with notes, heard, beat"), way(r))
-            hand.change = { _, _, _, hit in [hit] }
-            hand.go(Clock.now + 200) { r.phase == .stopped }
-            expect("\(name): perfect once, it is handed back", ended == 1 && r.score.answers == 1, "ended \(ended); \(summary(r.passages.last!))")
+            // Never right: four tries with the beat, and it is handed back.
+            expect("\(name): it stays for four tries", ended == 1 && r.score.answers == 1 && isHidden && way(r) == "heard, beat, heard, free, heard, beat, heard, free, with notes, heard, beat, heard, free, with notes, heard, beat", "ended \(ended); \(way(r))")
+            let (other, _, player, _) = ask(question, wrong)
+            var isBack = 0
+            other.onEnd = { isBack += 1 }
+            player.go(Clock.now + 300) { other.readings.first?.runs == 2 }
+            player.change = { _, _, _, hit in [hit] }
+            player.go(Clock.now + 200) { other.phase == .stopped }
+            expect("\(name): perfect at the third try, it is handed back", isBack == 1 && other.score.answers == 1 && other.readings.first?.runs == 3, "ended \(isBack); \(way(other)); \(summary(other.passages.last!))")
             continue
         }
         expect("\(name): three times, then handed back", ended == 1 && r.passages.count == 6 && last.secret.isEmpty && !r.passages[3].secret.isEmpty && r.score.answers == 1 && isHidden && !last.symbols.contains { $0.name == " " }, "\(r.passages.count) exercises, ended \(ended)")
