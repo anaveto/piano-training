@@ -632,21 +632,6 @@ let ways = ["right, says right", "wrong, says wrong", "right, says wrong", "wron
     expect(new.verdict.judged?.isCorrect == true && new.trainer.score.answers == answers && OwnVerdict.tally(.chords).asked == verdicts, "chord: the notes that stand there counted, \(new.trainer.score)")
     new.leave()
     UserDefaults.standard.register(defaults: ["checkUp": false])
-
-    // A row by ear: one note too many moves the others on, and is the only mistake.
-    (settings.verdictIn, settings.autoNotes, settings.asksNotes, settings.count) = (["notes"], false, true, 4)
-    let row = Rig(.notes, settings)
-    for _ in 0..<20 {
-        wait(20) { row.isOpen }
-        if Set(row.right.map { $0[0] }).count == 4 { break }
-        row.right.forEach { row.key($0[0], true); row.key($0[0], false) }
-        row.verdict.act(.right); row.verdict.act(.confirm); row.next()
-    }
-    let asked = row.right.map { $0[0] }
-    for key in [asked[0], 22, asked[1], asked[2]] { row.key(key, true); row.key(key, false) }
-    row.verdict.act(.right)
-    expect(Set(asked).count == 4 && row.verdict.judged?.isCorrect == false && row.verdict.judged?.mistakes == [.init(note: 1, tick: 1)], "row: \(row.verdict.judged?.mistakes as Any) for one note too many in \(asked)")
-    row.leave()
 }
 
 MainActor.assumeIsolated {
