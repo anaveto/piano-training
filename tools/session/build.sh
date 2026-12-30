@@ -1,5 +1,5 @@
 #!/bin/zsh
-# build.sh OUT MAIN.swift: a program that drives SightReader with a clock and a keyboard of its own, without the app's pages.
+# build.sh OUT MAIN.swift [-O]: a program that drives SightReader with a clock and a keyboard of its own, without the app's pages.
 # The reader's own state is opened and its clock replaced in a copy; that of the trainings that ask questions is opened as well.
 set -e
 # The command line tools alone cannot build pages: they lack SwiftUI's macros.
@@ -16,4 +16,4 @@ cp $2 $build/main.swift
 sed '/^extension EnvironmentValues/,$d' $root/PianoTraining/Work.swift > $build/Engines.swift
 # Everything without a page of its own and without what only an iPad has.
 app=(${(f)"$(grep -LE '@main|Settings\.load\(\)|: (View|OpenPage) \{|: View, |^import (CoreMIDI|CoreBluetooth|UIKit|VisionKit|Vision|PhotosUI)|class (Player|SightReader|Trainer|Asker|EarTrainer)\b' $root/PianoTraining/*.swift)"} $root/PianoTraining/Guide.swift)
-xcrun swiftc -j 4 -Onone -swift-version 5 -target arm64-apple-macos15.0 -I $root/Verovio/include -L $root/Verovio/macosx -o $1 $build/main.swift $root/tools/session/*.swift $build/{SightReader,Trainer,Asker,EarTrainer,WorkTime,Taken,Engines}.swift $app
+xcrun swiftc -j 4 ${3:--Onone} -swift-version 5 -target arm64-apple-macos15.0 -I $root/Verovio/include -L $root/Verovio/macosx -o $1 $build/main.swift $root/tools/session/*.swift $build/{SightReader,Trainer,Asker,EarTrainer,WorkTime,Taken,Engines}.swift $app

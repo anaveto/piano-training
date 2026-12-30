@@ -5899,7 +5899,10 @@ final class UITests: XCTestCase {
         }
         step("add A")
         see("Connected")
-        sound { XCTAssertTrue(stepper("20 ms").exists) }
+        sound {
+            for _ in 0..<8 where !stepper("20 ms").exists { app.swipeUp(velocity: 400) }
+            XCTAssertTrue(stepper("20 ms").exists)
+        }
         enter(training)
         XCTAssertTrue(app.buttons["Settings"].waitForExistence(timeout: 5))
         sleep(2)

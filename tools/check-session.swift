@@ -70,12 +70,16 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
         reader.start(settings, waiting: false)
         // The first line that has a tempo, and the one after it: after a mistake most trainings go on in free tempo.
         var begin = -1, stray: Int?
-        func low(_ number: Int) -> Int { reader.passages[number].piece.notes.filter { $0.key > 0 }.map(\.key).min()! - 3 + reader.passages[number].shift }
+        /// Below all of them, and in no octave one of them.
+        func low(_ number: Int) -> Int {
+            let keys = reader.passages[number].piece.notes.map(\.key).filter { $0 > 0 }, classes = Set(keys.map { $0 % 12 }), least = keys.min()!
+            return least - ((3...14).first { !classes.contains((least - $0) % 12) } ?? 3) + reader.passages[number].shift
+        }
         hand.change = { number, tick, key, hit in
             let own = reader.passages[number], last = own.piece.notes.indices.filter { own.isPlayed($0) && own.piece.notes[$0].key > 0 && own.piece.notes[$0].touch != .grace && own.piece.notes[$0].end > own.piece.notes[$0].start }.map { own.piece.notes[$0].start }.max() ?? 0
             guard stray == nil else { return [hit] }
             if begin < 0 { begin = number; return [] }
-            guard number == begin + 1, tick == last else { return [hit] }
+            guard number == begin + 1, abs(Double(tick) - own.sounds(last)) < 2 else { return [hit] }
             stray = low(number)
             return [hit, Hit(key: stray!, on: hit.on + 0.35 * (hit.off - hit.on), off: hit.on + 0.45 * (hit.off - hit.on))]
         }
@@ -953,6 +957,7 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
             let number = reader.playing, left = reader.passages[number], waits = reader.phase != .playing, id = reader.turns[number].map { "\(reader.runs[$0].id):\(reader.runs[$0].climb.key)" }, before = id.flatMap { Speeds.shared.last[$0] }
             let course = reader.course, steps = course.path.reduce(0) { $0 + course[$1].steps }
             reader.skip()
+            hand.skipped()
             if reader.phase == .stopped { if ended != 1 { odd.append("stopped without an end") } } else {
                 let now = reader.passages[reader.playing]
                 if now === left || reader.playing <= number { odd.append("it stays") }
@@ -1023,7 +1028,9 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
                     turns.append(now.count - 1 - reader.playing)
                     // Only what stands on the page tells whether the check-up goes on.
                     if isCheckUp, !reader.course.asksMore { open.insert(turns.count - 1) }
-                    if turns.last! < 2, !reader.isWaiting, !reader.isLast, !open.contains(turns.count - 1) { odd.append("only \(turns.last!) more at \(reader.playing)") }
+                    // Of one that is worked the last round that stands there tells what comes after it.
+                    let isWorked = reader.turns[now.count - 1].map { !reader.runs[$0].climb.isOver } ?? false
+                    if turns.last! < 2, !reader.isWaiting, !isWorked, !reader.isLast, !open.contains(turns.count - 1) { odd.append("only \(turns.last!) more at \(reader.playing)") }
                 }
                 (page, before, last) = (now, now.count, reader.playing)
                 return isCheckUp ? !reader.course.isPlacing : isBlock ? reader.phase == .stopped : reader.playing == 16
