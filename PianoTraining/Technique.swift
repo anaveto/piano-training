@@ -848,6 +848,8 @@ struct Technique: Codable, Equatable {
     var isFree = false
     /// Another loudness each time: those that went worst.
     var changes = false
+    /// Whether another loudness than the signs ask for is a mistake, or only told.
+    var dynamics = Options.Judged.shown
     var fingers = Fingers.turns
     /// The automatic mode: only the chosen materials, forms and keys; before a new one; notes a minute at the start of the check-up and at the most; per cent by
     /// which that changes, and of the exercises that come with something else about them once they are firm.

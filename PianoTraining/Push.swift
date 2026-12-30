@@ -166,12 +166,16 @@ struct Climb: Codable, Equatable {
 }
 
 /// New music, which is read or heard for the first time. It comes once with the beat. Where that was not easy the same passage stays, in free tempo and with the beat in turn,
-/// until it is perfect once with the beat, by the same measure.
+/// until it is perfect once with the beat, by the same measure, or had its tries: then the next one comes, and nothing more is made of it.
 struct AtSight: Equatable {
     /// The first time was easy with more right than this, of a hundred.
     static let easy = 90
+    /// How often it is tried with the beat, the first time among them.
+    static let most = 4
     /// How often it was played with the beat, and the last result.
     private(set) var runs = 0, last = 0
+    /// Those and the ones that were broken off.
+    private(set) var tries = 0
     /// Broken off with too little played for a result: it was seen, so the next round is not the first time any more.
     private(set) var isBrokenOff = false
     var isNew: Bool { runs == 0 && !isBrokenOff }
@@ -181,19 +185,24 @@ struct AtSight: Equatable {
     /// As the page says it: 100 is said of nothing that is not perfect.
     static func percent(_ share: Double) -> Int { share >= 1 ? 100 : min(99, Int((100 * share).rounded())) }
 
-    mutating func breakOff() { isBrokenOff = true }
+    mutating func breakOff() { (isBrokenOff, tries) = (true, tries + 1); isOver = tries >= Self.most }
     /// Counts a round with the beat.
     mutating func count(_ share: Double) {
         last = Self.percent(share)
-        isOver = last == 100 || isNew && last > Self.easy
-        runs += 1
+        isOver = last == 100 || isNew && last > Self.easy || tries + 1 >= Self.most
+        (runs, tries) = (runs + 1, tries + 1)
     }
     mutating func skip() { isOver = true }
 
     /// What the player looks for is not told in the first round in free tempo, and from the second one on it is.
     var tells: Bool { runs > 1 }
     /// For the page, after a round with the beat.
-    var words: String? { isOver ? runs > 1 || isBrokenOff ? "perfect, on to the next one" : nil : "in free tempo, then once more with the metronome" }
+    var words: String? {
+        guard isOver else { return "in free tempo, then once more with the metronome" }
+        return tries < 2 ? nil : last == 100 ? "perfect, on to the next one" : "\(tries) tries, on to the next one"
+    }
+    /// The same while it is played.
+    var now: String { isNew ? "at sight" : "try \(tries + 1) of \(Self.most), until it is perfect once" }
 }
 
 /// How fast each exercise and each passage was clean, in quarter notes a minute, and which are put away today.

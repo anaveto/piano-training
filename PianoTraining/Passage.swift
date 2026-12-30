@@ -280,7 +280,7 @@ final class Passage {
         extras = []
         scored = 0
         octave = nil
-        (heard, pedals, expressed, faults, evenly, straight) = ([], [], Expression.Result(), [:], nil, [])
+        (heard, pedals, expressed, faults, evenly, straight, signed) = ([], [], Expression.Result(), [:], nil, [], [:])
         func time(_ ticks: Int) -> Double { start + sounds(ticks) * tick }
         /// Seconds between two moments.
         func between(_ a: Int, _ b: Int) -> Double { (sounds(b) - sounds(a)) * tick }
@@ -567,7 +567,7 @@ final class Passage {
         if isPractice || isSkipped { return (0, 0) }
         func counts(_ other: Int) -> Bool { staff == nil || other == staff }
         let (additional, excused, spoiled) = mistakes
-        let judged = dues.filter { counts($0.staff) && (!shown || isScored(at: Double(begin($0)))) }.compactMap { spoiled[$0.notes[0]] != nil ? .wrong : marks[$0.notes[0]] }
+        let judged = dues.filter { counts($0.staff) && (!shown || isScored(at: Double(begin($0)))) }.compactMap { spoiled[$0.notes[0]] != nil ? .wrong : signed[$0.notes[0]]?.isAlone == true ? .right : marks[$0.notes[0]] }
             // To play nothing is no right answer: only a rest with a key in it counts.
             + rests.filter { counts($0.staff) && !excused.contains($0.note) && (!shown || isScored(at: Double(piece.notes[$0.note].start))) }.compactMap { marks[$0.note] }.filter { $0 != .right }
         let more = staff == nil ? expressed : Expression.Result()
@@ -609,6 +609,8 @@ final class Passage {
     @ObservationIgnored private(set) var pedals: [(tick: Double, down: Bool)] = []
     /// What counts of the loudness and the pedal.
     @ObservationIgnored private(set) var expressed = Expression.Result()
+    /// By note, what of it did not come there. `isAlone`: apart from that the note was right; it is yellow, and costs no more than what is counted above.
+    @ObservationIgnored private var signed: [Int: (misses: [Expression.Miss], isAlone: Bool)] = [:]
 
     /// Keeps a key or the pedal as it was moved.
     func keep(_ key: Int, _ down: Bool, _ velocity: Int, at time: Double) {
@@ -658,7 +660,10 @@ final class Passage {
             guard judged != .no else { return }
             let result = result()
             words.append(result.text)
-            if judged == .counted { (expressed.right, expressed.count) = (expressed.right + result.right, expressed.count + result.count) }
+            if judged == .counted {
+                (expressed.right, expressed.count) = (expressed.right + result.right, expressed.count + result.count)
+                result.missed.forEach(show)
+            }
         }
         // Where the piece says nothing of it, nothing is said here.
         if let shade, shade.shape.isVoice {
@@ -674,6 +679,14 @@ final class Passage {
             say(options.pedal, Expression.joins(piece.signs, pedals, struck: Dictionary(uniqueKeysWithValues: struck.map { ($0, Double($0) + $1 / tick) }), second: 1 / tick))
         } else { say(options.pedal, Expression.pedal(piece.signs, pedals, notes: piece.notes, second: 1 / tick)) }
         return (words.isEmpty ? nil : words.joined(separator: " · "), options.dynamics == .no ? nil : Expression.touch(piece.signs, strokes, ticks: piece.ticks))
+    }
+
+    /// What fails a run is seen on the page: at the first note from there on, or else the last one before.
+    private func show(_ miss: Expression.Miss) {
+        let own = dues.filter { due in miss.staff.map { $0 == due.staff } ?? true }
+        guard let due = own.filter({ begin($0) >= miss.tick }).min(by: { begin($0) < begin($1) }) ?? own.max(by: { begin($0) < begin($1) }), case let note = due.notes[0] else { return }
+        signed[note] = ((signed[note]?.misses ?? []) + [miss], signed[note]?.isAlone ?? (marks[note] == .right))
+        if marks[note] == .right { due.notes.forEach { marks[$0] = .off } }
     }
 
     // MARK: Evenness
@@ -722,7 +735,7 @@ final class Passage {
         let own = strokes.filter { $0.staff == dues[due].staff }, moments = Set(own.map(\.at)).sorted().suffix(2 * Evenness.around + 1)
         guard moments.count > Evenness.around else { return }
         let recent = own.filter { $0.at >= moments.first! }
-        blame(Evenness(recent, strict, timing: Double(settings.timing) / 1000, isOver: false), at: moments[moments.endIndex - 1 - Evenness.around], recent)
+        blame(Evenness(recent, strict, timing: Double(settings.timing) / 1000, isOver: false, asksLoudness: settings.options.dynamics == .counted), at: moments[moments.endIndex - 1 - Evenness.around], recent)
     }
 
     /// The part of its pair that a note on the off-beat had before it.
@@ -779,7 +792,7 @@ final class Passage {
         findStraight()
         excuseLengths()
         guard let strict else { return }
-        let own = strokes, even = Evenness(own, strict, timing: Double(settings.timing) / 1000)
+        let own = strokes, even = Evenness(own, strict, timing: Double(settings.timing) / 1000, asksLoudness: settings.options.dynamics == .counted)
         blame(even, own)
         evenly = even
     }
@@ -794,10 +807,32 @@ final class Passage {
     /// Nothing wrong, nothing uneven, and the loudness as it is asked for.
     var isClean: Bool { hasAll && evenly?.isClean != false }
 
-    private var hasAll: Bool {
-        // A melody stands out of what the same hand plays below it: how loud each note may be is judged there.
-        let offs = dues.filter { due in marks[due.notes[0]] == .off && faults[due.notes[0]].map { !Set($0).isSubset(of: [.loud, .soft]) } ?? true }.count
-        return next == nil && !dues.isEmpty && wrong == 0 && 100 * offs <= settings.strict.offs * dues.count && expressed.right == expressed.count
+    private var hasAll: Bool { next == nil && !dues.isEmpty && wrong == 0 && !isYellow && expressed.right == expressed.count }
+
+    /// Yellow for its time or its length. A melody stands out of what the same hand plays below it: how loud each note may be is judged there.
+    private func isOff(_ note: Int) -> Bool { marks[note] == .off && signed[note]?.isAlone != true && faults[note].map { !Set($0).isSubset(of: [.loud, .soft]) } ?? true }
+    /// More of them than may be.
+    private var isYellow: Bool { 100 * dues.filter { isOff($0.notes[0]) }.count > settings.strict.offs * dues.count }
+
+    /// What kept it from being clean, in words for the page and the log, wrong notes first; nothing if it was clean. `isPerfect`: all that is not green counts. `bar`: how the bar at a tick is called.
+    func flaws(isPerfect: Bool = false, _ bar: (Double) -> String?) -> [String] {
+        guard isPerfect || !isClean else { return [] }
+        let all = reasons.filter { own in
+            guard !isPerfect, own.mark == .off, let note = own.note else { return true }
+            return signed[note] != nil || isOff(note) && (isYellow || evenly?.isClean == false) || faults[note] != nil && evenly?.isClean == false
+        }.sorted { ($0.mark == .wrong ? 0 : 1, $0.tick) < ($1.mark == .wrong ? 0 : 1, $1.tick) }
+        let told = all.map { own in [bar(own.tick), own.info.first?.components(separatedBy: ", ").prefix(2).joined(separator: ", ")].compactMap { $0 }.joined(separator: ": ") }
+        return told + (next == nil ? [] : ["not played to its end"]) + (told.isEmpty ? evenly?.problems ?? [] : [])
+    }
+    /// The same as the page has room for.
+    func flaw(isPerfect: Bool = false, _ bar: (Double) -> String?) -> String? {
+        let all = flaws(isPerfect: isPerfect, bar)
+        return all.isEmpty ? nil : all.prefix(2).joined(separator: "; ") + (all.count > 2 ? "; \(all.count - 2) more" : "")
+    }
+    /// "bar 2 of 4": the page of an exercise has no numbers.
+    func bar(at tick: Double) -> String? {
+        let count = bars.count - 1
+        return count < 2 ? nil : "bar \(min(count, max(1, bars.lastIndex { Double($0) <= tick }.map { $0 + 1 } ?? 1))) of \(count)"
     }
 
     /// Notes missed or played wrong, and other keys pressed.
@@ -906,6 +941,12 @@ final class Passage {
                 if own.contains(.apart), slips.isEmpty { say(.apart, "not together with its chord, \(amounts[.apart] ?? "")") }
                 if own.contains(.loud) { say(.loud, "loud, \(amounts[.loud] ?? "")") }
                 if own.contains(.soft) { say(.soft, "soft, \(amounts[.soft] ?? "")") }
+                for miss in signed[note]?.misses ?? [] {
+                    // What the signs ask for is said of the place, not of the note.
+                    let slip: Slip = switch miss.kind { case .loud: .loud; case .soft: .soft; case .early: .upEarly; case .late: .upLate; case .missing: .downLate }
+                    if !slips.contains(slip) { slips.append(slip) }
+                    info.append(miss.text)
+                }
             }
             all.append(Reason(note: note, staff: due.staff, tick: Double(begin(due)), mark: mark, slips: slips, info: info))
         }
@@ -928,7 +969,7 @@ final class Passage {
         func count(_ mark: Mark) -> Int { colors.filter { $0 == mark }.count }
         let rules = [!steps.isEmpty ? "no beat" : settings.judgeTiming ? "timing within \(settings.timing) ms" + (tapping.map { ", \($0.share) % of the way to the next note" } ?? "") : "timing not judged", settings.judgeLength ? nil : "length not judged",
                      settings.judgeWrongKeys ? nil : "other keys not counted", options.rhythmOnly ? "any key" : nil, options.transposes ? "\(shift) half steps from the page" : nil].compactMap { $0 }
-        let faults = isClean ? ["clean"] : [next == nil ? nil : "not to its end", wrong == 0 ? nil : "\(wrong) wrong", count(.off) == 0 ? nil : "\(count(.off)) of \(dues.count) yellow, \(settings.strict.offs) % allowed",
+        let faults = isClean ? ["clean"] : [next == nil ? nil : "not to its end", wrong == 0 ? nil : "\(wrong) wrong", !isYellow ? nil : "\(dues.filter { isOff($0.notes[0]) }.count) of \(dues.count) yellow for time or length, \(settings.strict.offs) % allowed",
                                             expressed.right == expressed.count ? nil : "loudness and pedal \(expressed.right) of \(expressed.count)", evenly?.isClean == false ? "uneven: " + evenly!.problems.joined(separator: ", ") : nil].compactMap { $0 }
         return "\(count(.right)) green, \(count(.off)) yellow, \(count(.wrong)) red of \(dues.count), \(extras.count) other keys; \(rules.joined(separator: ", ")); \(faults.joined(separator: ", "))"
             + all.map { "; \($0.mark == .off ? "yellow" : "red") at \(Int($0.tick)) staff \($0.staff): \($0.info.joined(separator: ", "))" }.joined()

@@ -185,7 +185,7 @@ let log = Logger(OSLog.disabled)
         }
         let asked = Expression.asked(piece.signs, ticks: piece.ticks)
         func play(_ part: Double) -> (Passage, Expression.Result) {
-            let passage = Passage(piece, Settings(), tempo: 100, extract: ("", "", 1), strict: Strict(), shade: shade)
+            let passage = Passage(piece, counted, tempo: 100, extract: ("", "", 1), strict: Strict(), shade: shade)
             passage.schedule(start: 1000, tick: passage.pace)
             let levels = piece.notes.filter { $0.key > 0 }.compactMap { asked($0.staff, $0.start) }, middle = (levels.min()! + levels.max()!) / 2
             for press in score(passage) {
@@ -284,6 +284,9 @@ let log = Logger(OSLog.disabled)
     say(bad.isEmpty, "the pedal over chord changes, \(count) exercises in all keys, right only when it changes with the chord: \(bad.count) wrong")
 }
 
+/// With a loudness that counts, as it can be chosen.
+@MainActor private var counted: Settings { var settings = Settings(); settings.options.dynamics = .counted; return settings }
+
 /// The piece exactly in time, the pedal by its signs so many seconds after each; `first`: it is down from the first chord on.
 @MainActor private func played(_ piece: Piece, first: Bool, _ lag: (Int) -> Double?) -> Passage {
     var settings = Settings()
@@ -321,7 +324,7 @@ let log = Logger(OSLog.disabled)
         count += 1
         func play(_ more: (_ isTop: Bool, _ isBottom: Bool) -> Int) -> Passage {
             var strict = Strict(); strict.hands = Strict.lead
-            let passage = Passage(piece, Settings(), tempo: 60, extract: ("", "", 1), strict: strict, shade: shade)
+            let passage = Passage(piece, counted, tempo: 60, extract: ("", "", 1), strict: strict, shade: shade)
             passage.schedule(start: 1000, tick: passage.pace)
             let all = Dictionary(grouping: piece.notes.filter { $0.key > 0 }, by: { "\($0.staff) \($0.start)" }).mapValues { $0.map(\.key) }
             for press in score(passage) {

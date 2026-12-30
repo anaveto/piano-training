@@ -35,7 +35,7 @@ enum Act: Int, Comparable {
                       (.next, "perKey easyFirst fitsLevels weakHand gradeSigns keyOrder keyRule target margin tempoStep slowest easySteps reading.byAmount"), (.none, "strict")]),
         .technique: words([(.made, "autoTechnique technique.isFree technique.pushes technique.changes technique.page technique.oneByOne technique.tempo technique.drill"),
                            (.choice, "technique.materials technique.forms technique.patterns technique.leaps technique.reaches technique.keys technique.chosen"),
-                           (.next, "technique.order technique.times technique.fingers technique.practice technique.first technique.most technique.varied technique.opens techniqueOrder techniqueRule")]),
+                           (.next, "technique.order technique.times technique.fingers technique.practice technique.first technique.most technique.varied technique.opens techniqueOrder techniqueRule"), (.rules, "technique.dynamics")]),
         .rhythm: words([(.made, "autoRhythm rhythm.bars rhythm.kind rhythm.on rhythm.hands rhythm.pair rhythm.ratio rhythm.switches rhythm.other rhythm.accompanied rhythm.tempo"),
                         (.choice, "rhythm.skills rhythm.metres rhythm.own rhythm.keys rhythm.chosen rhythm.against"), (.rules, "rhythm.share rhythm.split rhythm.judgesEvenness rhythm.swing"),
                         (.next, "rhythm.listens rhythm.practice rhythm.most rhythm.step rhythm.varied rhythmOrder rhythmRule rhythmTarget rhythmMargin"), (.none, "rhythm.timing rhythm.judgeLength")]),

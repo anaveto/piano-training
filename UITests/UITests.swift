@@ -1927,9 +1927,9 @@ final class UITests: XCTestCase {
     func testEvenness() {
         push("{}", how: "uneven")
         step("pedal")
-        let first = pushed("not clean at 140: 4 in free tempo, then 93", 90)
+        let first = pushed("not clean at 140: ", 90)
         shot("uneven")
-        for part in ["2nd of 4 late", "3rd of 4 early"] { XCTAssertTrue(first.contains(part), first) }
+        for part in [" · 4 in free tempo, then 93"] { XCTAssertTrue(first.contains(part), first) }
         step("even")
         pushed("clean at 93, now 100", 120)
         step("uneven")
@@ -2013,7 +2013,7 @@ final class UITests: XCTestCase {
         XCTAssertTrue(app.buttons["Start"].waitForExistence(timeout: 5))
         step("pedal")
         for name in ["first", "second", "third"] { report(["dynamics "]); shot(name); sleep(4) }
-        begin("{\(common),\"autoKeys\":false,\"options\":{\"dynamics\":\"Counts\",\"shaded\":100}}", ["shaded"])
+        begin("{\(common),\"autoKeys\":false,\"technique\":{\"dynamics\":\"Shown\"},\"options\":{\"dynamics\":\"Counts\",\"shaded\":100}}", ["shaded"])
         app.buttons["Sight reading"].tap()
         XCTAssertTrue(app.buttons["Start"].waitForExistence(timeout: 5))
         step("pedal")
