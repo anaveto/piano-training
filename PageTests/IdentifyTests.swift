@@ -70,4 +70,20 @@ import Testing
         #expect(app.one("Too few notes to search with.") != nil && app.one("It is another piece") == nil)
         try await app.close()
     }
+
+    /// A picture whose heading can be read and whose music cannot: the words say which piece it is, and that the music did not.
+    @Test func aHeadingInAPicture() async throws {
+        let format = UIGraphicsImageRendererFormat(); format.scale = 1
+        let picture = UIGraphicsImageRenderer(size: CGSize(width: 1000, height: 1400), format: format).image { page in
+            UIColor.white.setFill(); page.fill(CGRect(x: 0, y: 0, width: 1000, height: 1400))
+            for (text, place, size) in [("Für Elise", CGPoint(x: 360, y: 80), 60.0), ("L. van Beethoven", CGPoint(x: 640, y: 190), 34)] { (text as NSString).draw(at: place, withAttributes: [.font: UIFont(name: "TimesNewRomanPSMT", size: size)!]) }
+        }
+        let search = PieceSearch()
+        search.look(at: picture)
+        #expect(search.phase == .reading(0))
+        for _ in 0..<600 { if search.phase == .done { break }; try await Task.sleep(for: .milliseconds(100)) }
+        #expect(search.named?.work.title.hasPrefix("Für Elise") == true && search.named?.fits == false && search.matches.isEmpty)
+        #expect(search.problem == "No music was found in the picture.")
+        search.leave()
+    }
 }

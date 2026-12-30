@@ -326,6 +326,37 @@ import Testing
         try await app.close()
     }
 
+    /// From the page of a piece: bars that are chosen there are chosen in the editor, with their picture. What is put right there is right when the piece comes back.
+    @Test func barsOfThePieceStayChosen() async throws {
+        let page = Self.page.read()
+        Pieces.shared.save(Work(id: "page", sheet: page.sheet, source: .picture))
+        Pieces.shared.save(picture: try #require(page.picture.jpegData(compressionQuality: 0.8)), of: "page")
+        let app = try await Visit(on: NavigationStack { PieceView(player: Drawn.player, statistics: Drawn.statistics, course: Courses.shared.passages, id: "page") })
+        try await app.see("Bar 6")
+        #expect(app.one("Compare with the page") == nil)
+        try await app.draw(app.middle("Bar 6"), app.middle("Bar 8"), rests: true)
+        for name in ["Compare with the page", "Change notes"] {
+            try await app.tap(name)
+            try await app.wait(5, "the bars in the editor") { app.state == "Bars 6 to 8" && app.one("Picture") != nil && app.has(6, 1) }
+            if name == "Change notes" { break }
+            try await app.tap("Left", [])
+            try await app.tap("Lower")
+            try await app.tap("Confirm")
+            try await app.wait(5, "the piece") { app.state == nil && app.one("Play", .button)?.isHittable == true }
+        }
+        let new = try #require(Pieces.shared["page"]).sheet.bars
+        for bar in new.indices { for hand in 0...1 { #expect(new[bar].voices[hand].events.map { $0.pitches.map(\.step) } == Self.page.bars[bar].voices[hand].events.map { $0.pitches.map { $0.step - (hand == 1 && (5..<8).contains(bar) ? 1 : 0) } }) } }
+        try await app.close()
+    }
+
+    @Test func aPageIsHeard() async throws {
+        let app = try await open()
+        try await app.tap("Listen")
+        try await app.tap("Stop")
+        try await app.see("Listen")
+        try await app.close()
+    }
+
     // MARK: Room
 
     /// No button lies on another one or hangs over the edge, whatever is chosen and whatever stands there.
