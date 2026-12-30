@@ -50,9 +50,9 @@ final class Player {
     private var softer: Float { pow(Float(strength) / 80, 2) }
 
     private var onKeyboard: Bool { output == .keyboard && midi.receives }
-    /// When everything sounds from the keyboard, the metronome too: a Kawai piano has one that it plays on being told, also in its headphones.
-    /// A sound chosen before there was anything else to play it is the app's, so the piano does not hide it.
-    var clicksOnKeyboard = MetronomeSound.pianoClicks(stored: UserDefaults.standard.object(forKey: "clicksOnKeyboard") as? Bool, sound: UserDefaults.standard.string(forKey: MetronomeSound.defaultsKey)) {
+    /// When everything sounds from the keyboard, the metronome too: a Kawai plays the chosen sound as its GM2 drum voice on channel 10,
+    /// also in its headphones. Off, or where the piano does not answer: the iPad plays the chosen sound.
+    var clicksOnKeyboard = MetronomeSound.pianoClicks(stored: UserDefaults.standard.object(forKey: "clicksOnKeyboard") as? Bool) {
         didSet {
             UserDefaults.standard.set(clicksOnKeyboard, forKey: "clicksOnKeyboard")
             askPiano()
@@ -68,7 +68,7 @@ final class Player {
         }
     }
     static let clickLevels = MetronomeGain.levels
-    /// Which sound the metronome plays from the iPad. Choosing one turns the piano's own clicks off.
+    /// Which sound the metronome plays: on the piano as its drum voice, or on the iPad. The next click uses it.
     var clickSound = MetronomeSound.load() {
         didSet {
             clickSound.save()
@@ -290,23 +290,23 @@ final class Player {
         else if clicks, onKeyboard { midi.kawai.end() }
     }
 
-    /// The same square curve and ceiling for the iPad's clicks and for the piano's own metronome.
+    /// The same square curve and ceiling for the iPad's clicks and for the piano's drum clicks.
     private func setLevel() { clicker.volume = MetronomeGain.playerVolume(clickLevel) }
 
     /// How hard the piano strikes a click: its loudness goes by the square of that.
     private func force(_ share: Float) -> UInt8 { MetronomeGain.keyboardForce(share: share, level: clickLevel) }
 
-    /// Sounds one beat at a time of the host clock, or what is `between` two beats, by a click of its own: from the piano when everything sounds there and
-    /// it has answered, else from the iPad.
+    /// Sounds one beat at a time of the host clock, or what is `between` two beats, by the chosen sound: from the piano's drum voice when everything
+    /// sounds there and it has answered, else from the iPad.
     func click(at time: Double, strong: Bool, between: Bool = false) {
         log.debug("click at \(time) \(between ? "between" : "strong=\(strong)", privacy: .public)")
-        let kind = MetronomeClick(strong: strong, between: between)
+        let kind = MetronomeClick(strong: strong, between: between), notes = clickSound.pianoNotes
         guard onKeyboard, clicksOnKeyboard else { return tick(at: time, kind.rawValue) }
         midi.kawai.whenKnown { [weak self] byPiano in
             guard let self else { return }
             guard byPiano else { return self.tick(at: time, kind.rawValue) }
-            // Of its drum sounds the stick on the rim, and two sticks struck together for what is between: dry clicks, the second one higher.
-            let key: UInt8 = between ? 31 : 37, late = max(0, time - AVAudioTime.seconds(forHostTime: mach_absolute_time()))
+            // The chosen sound's pair of GM2 drum notes on channel 10: the beat note, and the higher, shorter subdivision note.
+            let key: UInt8 = between ? notes.subdivision : notes.beat, late = max(0, time - AVAudioTime.seconds(forHostTime: mach_absolute_time()))
             self.midi.send([0x90, key, self.force(self.shares[kind.rawValue])], after: late, channel: 9)
             self.midi.send([0x80, key, 0], after: late + 0.04, channel: 9)
         }

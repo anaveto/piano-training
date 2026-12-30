@@ -104,10 +104,19 @@ expect("nothing saved yet gives the default", MetronomeSound.load(from: defaults
 for sound in MetronomeSound.allCases { sound.save(to: defaults); expect("saved \(sound.rawValue)", MetronomeSound.load(from: defaults) == sound) }
 defaults.set("nonsense", forKey: MetronomeSound.defaultsKey)
 expect("bad saved value gives the default", MetronomeSound.load(from: defaults) == .kdm3)
-expect("piano clicks are the default when neither switch nor sound was saved", MetronomeSound.pianoClicks(stored: nil, sound: nil))
-expect("a saved sound turns the piano's own clicks off unless the switch says otherwise", !MetronomeSound.pianoClicks(stored: nil, sound: "Beep") && !MetronomeSound.pianoClicks(stored: nil, sound: "Korg KDM-3"))
-expect("a saved switch wins over the sound", MetronomeSound.pianoClicks(stored: true, sound: "Beep") && !MetronomeSound.pianoClicks(stored: false, sound: nil))
-expect("an unknown saved sound leaves the default piano clicks", MetronomeSound.pianoClicks(stored: nil, sound: "Triangle"))
+expect("piano clicks are the default when no switch was saved", MetronomeSound.pianoClicks(stored: nil))
+expect("a saved switch wins over the default", MetronomeSound.pianoClicks(stored: true) && !MetronomeSound.pianoClicks(stored: false))
+let pianoNotes: [MetronomeSound: (beat: UInt8, subdivision: UInt8)] = [
+    .kdm3: (33, 32), .pianoMarvel: (54, 42), .mechanical: (37, 31), .woodblock: (77, 76), .beep: (68, 67),
+]
+for sound in MetronomeSound.allCases {
+    let notes = sound.pianoNotes, expected = pianoNotes[sound]!
+    expect("\(sound.rawValue): piano drum notes \(notes.beat)/\(notes.subdivision)", notes.beat == expected.beat && notes.subdivision == expected.subdivision)
+}
+let allPianoNotes = MetronomeSound.allCases.flatMap { [$0.pianoNotes.beat, $0.pianoNotes.subdivision] }
+expect("ten distinct GM2 percussion notes in 27...87", Set(allPianoNotes).count == 10 && allPianoNotes.allSatisfy { (27...87).contains($0) })
+expect("mechanical keeps the piano's original side stick and sticks", MetronomeSound.mechanical.pianoNotes.beat == 37 && MetronomeSound.mechanical.pianoNotes.subdivision == 31)
+expect("all sounds have two different piano notes", MetronomeSound.allCases.allSatisfy { $0.pianoNotes.beat != $0.pianoNotes.subdivision })
 expect("mechanical uses the mechanical pair", MetronomeSound.mechanical.files(privateClicks: false).beat == "Tick" && MetronomeSound.mechanical.files(privateClicks: false).subdivision == "Between")
 expect("mechanical uses private clicks only where present", MetronomeSound.mechanical.files(privateClicks: true).beat == "ClickOnBeat" && MetronomeSound.mechanical.files(privateClicks: true).subdivision == "ClickBetween")
 expect("other sounds ignore private clicks", MetronomeSound.kdm3.files(privateClicks: true).beat == "KDM3Beat" && MetronomeSound.beep.files(privateClicks: true).subdivision == "BeepSub")

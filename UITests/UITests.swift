@@ -6307,8 +6307,8 @@ final class UITests: XCTestCase {
     }
 
     /// The two clicks of the metronome, on the beat and between slow beats, their volume and sound: on the home page, on the page of a training, and while it is
-    /// played, from the next click on. A chosen sound plays from the iPad and switches the piano's own clicks off; the switch puts them back. What the piano gets
-    /// stands in the log of the test's keyboard.
+    /// played, from the next click on. A chosen sound plays from the piano as its own drum pair while the piano's clicks are on; off, the iPad plays it. What the
+    /// piano gets stands in the log of the test's keyboard.
     func testMetronome() {
         app.terminate()
         app.launchArguments = ["-checkUp", "NO", "-output", "Everything on the keyboard", "-settings", "<" + Data(#"{"tempo":50,"autoKeys":false,"ahead":2}"#.utf8).map { String(format: "%02x", $0) }.joined() + ">"]
@@ -6341,7 +6341,7 @@ final class UITests: XCTestCase {
             chooseSound("Piano Marvel")
             let source = app.switches["Metronome from the piano"].firstMatch
             scroll(to: source)
-            XCTAssertEqual(source.value as? String, "0", "a chosen sound turns the piano's own clicks off")
+            XCTAssertEqual(source.value as? String, "1", "a chosen sound plays through the piano while its clicks are on")
             shot("home page")
         }
         app.buttons["Rhythm"].tap()
@@ -6365,14 +6365,14 @@ final class UITests: XCTestCase {
         sleep(6)
         let source = app.switches["Metronome from the piano"].firstMatch
         XCTAssertTrue(source.waitForExistence(timeout: 5))
-        XCTAssertEqual(source.value as? String, "0", "the chosen sound stands in for the piano's clicks")
-        source.switches.firstMatch.tap()
-        print("SOURCE the piano")
-        XCTAssertEqual(source.value as? String, "1")
-        sleep(6)
+        XCTAssertEqual(source.value as? String, "1", "a chosen sound keeps the piano's clicks on")
         source.switches.firstMatch.tap()
         print("SOURCE the iPad")
         XCTAssertEqual(source.value as? String, "0")
+        sleep(6)
+        source.switches.firstMatch.tap()
+        print("SOURCE the piano")
+        XCTAssertEqual(source.value as? String, "1")
         sleep(6)
         XCUIDevice.shared.orientation = .landscapeLeft
         settled(3)
@@ -6384,6 +6384,9 @@ final class UITests: XCTestCase {
             scroll(to: volume)
             stands(at: "60%")
             XCTAssertTrue(any("Woodblock").waitForExistence(timeout: 5))
+            let saved = app.switches["Metronome from the piano"].firstMatch
+            scroll(to: saved)
+            XCTAssertEqual(saved.value as? String, "1", "the piano's clicks stay on after relaunch")
         }
     }
 

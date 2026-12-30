@@ -166,14 +166,11 @@ struct MetronomeVolume: Row {
 /// Which sound the metronome plays: Korg KDM-3 by default, Piano Marvel, Mechanical, Woodblock or Beep.
 struct MetronomeSoundRow: Row {
     @Environment(Player.self) private var player
-    let words = Words("Metronome sound", "Which tone it uses when the iPad plays it. Choosing one plays it from the iPad; “Metronome from the piano” goes back to the piano's own clicks.")
+    let words = Words("Metronome sound", "Which tone it uses, as a drum sound of the piano when the keyboard plays the metronome, or from the iPad.")
 
     var body: some View {
-        SwiftUI.Picker(selection: Binding<MetronomeSound>(get: { player.clickSound }, set: { sound in
-                player.clickSound = sound
-                // The piano has only its own drum clicks: the chosen sound is the app's to play.
-                player.clicksOnKeyboard = false
-            })) { ForEach(MetronomeSound.allCases, id: \.self) { Text($0.rawValue).tag($0) } } label: { Named(words) }
+        @Bindable var player = player
+        SwiftUI.Picker(selection: $player.clickSound) { ForEach(MetronomeSound.allCases, id: \.self) { Text($0.rawValue).tag($0) } } label: { Named(words) }
             .pickerStyle(.menu)
     }
 }
@@ -428,7 +425,7 @@ extension Words {
 
     static let tempo = Words("Tempo", "How fast it goes, in beats a minute.")
     static let metronome = Words("Metronome", "Ticks while you play, on the beats of the metre: quarters in 4/4, halves in 2/2, dotted quarters in 6/8. Off: only the count before the start ticks.")
-    static let pianoClicks = Words("Metronome from the piano", "The piano ticks with two clicks of its own, also in its headphones. Off, or where the piano does not answer: the iPad ticks with its two.")
+    static let pianoClicks = Words("Metronome from the piano", "The piano plays the chosen metronome sound as its own drum clicks, also in its headphones. Off, or where the piano does not answer: the iPad plays the chosen sound.")
     static let listen = Words("Listen first", "The app plays the exercise, or the line to copy, once before you play it. The sign at the top says when to listen and when to play.")
     static let tune = Words("App plays the tune", "Where you only accompany, the app plays the tune. Off: you play the chords with the metronome alone.")
     static let bass = Words("App plays the bass", "Where the hands leave out the lowest note of a chord, the app plays it. You do not play that note.")
