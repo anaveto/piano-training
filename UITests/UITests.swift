@@ -6343,14 +6343,14 @@ final class UITests: XCTestCase {
             step("pedal")
         }
         func sign(_ text: String) -> XCUIElement { app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", text)).firstMatch }
-        begin("{\"tempo\":120,\"autoKeys\":false,\"ahead\":2}")
+        begin("{\"tempo\":120,\"autoKeys\":false,\"ahead\":2,\"once\":true}")
         XCTAssertTrue(sign("Count-off, 4 beats").waitForExistence(timeout: 30))
         sleep(1)
         shot("count-off to come")
         for number in 1...6 { usleep(1_500_000); shot("count-off \(number)") }
         XCTAssertTrue(sign("Count-off, 8 beats").waitForExistence(timeout: 60))
         shot("another key")
-        begin("{\"tempo\":120,\"autoKeys\":false,\"ahead\":2,\"gap\":0,\"gapSame\":0}")
+        begin("{\"tempo\":120,\"autoKeys\":false,\"ahead\":2,\"once\":true,\"gap\":0,\"gapSame\":0}")
         XCTAssertTrue(sign("Goes on").waitForExistence(timeout: 30))
         for number in 1...4 { usleep(2_500_000); shot("goes on \(number)") }
         // Another key is counted off all the same, by a whole bar.

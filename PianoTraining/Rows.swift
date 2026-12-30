@@ -271,8 +271,7 @@ struct MetronomeListenRow: Row {
     var body: some View {
         Labeled(words) {
             Button(player.isListening ? "Stop" : "Listen", systemImage: player.isListening ? "stop.fill" : "play.fill") {
-                player.toggleListening(weak: Float(settings.weakBeat) / 100, between: Float(settings.betweenBeat) / 100,
-                                       subdivision: MetronomeSubdivision(divides: settings.divides, below: settings.divideBelow, least: settings.divideLeast, most: settings.divideMost))
+                player.toggleListening(weak: Float(settings.weakBeat) / 100, between: Float(settings.betweenBeat) / 100, subdivision: settings.subdivision)
             }
             .buttonStyle(.bordered)
             .accessibilityLabel(player.isListening ? "Stop listening" : "Listen to the metronome")

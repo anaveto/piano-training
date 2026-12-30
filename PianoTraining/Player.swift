@@ -32,7 +32,7 @@ final class Player {
     @ObservationIgnored private var pianoLoaded = false
     @ObservationIgnored private var singerLoaded = false
     /// How loud the clicks are beside each other: the first of a bar, the others, those between; and a singer comes with them.
-    @ObservationIgnored private var shares: [Float] = [1, 0.6, 0.36]
+    @ObservationIgnored private var shares: [Float] = MetronomeClick.allCases.map { $0.share(weak: 0.6, between: 0.6) }
     @ObservationIgnored private var clicksSing = false
     @ObservationIgnored private var playsKeys = false
     /// The last question on the sampler.
@@ -147,7 +147,7 @@ final class Player {
         guard !isListening else { return }
         isListening = true
         listenSubdivision = subdivision
-        shares = [1, weak, weak * between]
+        shares = MetronomeClick.allCases.map { $0.share(weak: weak, between: between) }
         loadTicks()
         setLevel()
         askPiano()
@@ -402,7 +402,7 @@ final class Player {
     /// `weak`: the beats after the first of a bar, as a part of that; `between`: the ticks between beats, as a part of those. `sings`: a singer comes too.
     func startClicks(weak: Float, between: Float, sings: Bool = false) {
         endListening()
-        (clicks, clicksSing, shares) = (true, sings, [1, weak, weak * between])
+        (clicks, clicksSing, shares) = (true, sings, MetronomeClick.allCases.map { $0.share(weak: weak, between: between) })
         loadTicks()
         setLevel()
         askPiano()
@@ -501,11 +501,9 @@ final class Player {
         loadedBeatSound = ipadBeatSound
         loadedSubdivisionSound = ipadSubdivisionSound
         loadedShares = shares
-        let privateClicks = [MetronomeSound.privateClicks.beat, MetronomeSound.privateClicks.subdivision]
-            .allSatisfy { Bundle.main.url(forResource: $0, withExtension: "wav") != nil }
-        let beat = ipadBeatSound.files(privateClicks: privateClicks).beat
-        let subdivision = ipadSubdivisionSound.files(privateClicks: privateClicks).subdivision
-        let urls = [beat, beat, subdivision].map { Bundle.main.url(forResource: $0, withExtension: "wav")! }
+        let beat = ipadBeatSound.files().beat
+        let subdivision = ipadSubdivisionSound.files().subdivision
+        let urls = MetronomeClick.allCases.map { $0 == .subdivision ? subdivision : beat }.map { Bundle.main.url(forResource: $0, withExtension: "wav")! }
         ticks = zip(urls, shares).map { url, share in
             let file = try! AVAudioFile(forReading: url)
             let buffer = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: AVAudioFrameCount(file.length))!
