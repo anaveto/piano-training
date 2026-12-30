@@ -188,35 +188,33 @@ import Testing
         let data = try #require(heavy.jpegData(compressionQuality: 0.9)), picture = try #require(UIImage(data: data))
         let pdf = UIGraphicsPDFRenderer(bounds: CGRect(x: 0, y: 0, width: 595, height: 842)).pdfData { file in for _ in 0..<200 { file.beginPage(); picture.draw(in: file.pdfContextBounds) } }
         let taken = try Originals.shared.take(pages: pdf, "Volume.pdf", from: "Files", for: ScorePiece(title: "Volume", composer: ""))
-        let beat = Beat(), app = try await Visit(on: NavigationStack { ScorePages(taken: taken, player: Drawn.player, close: {}, done: { _ in }) })
+        let app = try await Visit(on: NavigationStack { ScorePages(taken: taken, player: Drawn.player, close: {}, done: { _ in }) })
         try await app.see("Page 1")
+        // The next rows of small pages come, and nothing else is done meanwhile.
+        #expect(app.drawn.goOn())
+        let drawing = await Self.standstill(3)
+        #expect(drawing < 1, "the page stood still for \(drawing) s while its small pages were drawn")
         let field = try await app.field("Pages")
         field.selectAll(nil)
         try await app.type("197-199\n")
         try await app.tap("Look at them")
         try await app.see("The pages as they were published: 3 pages")
         try await app.close()
-        try await Task.sleep(for: .seconds(1))
-        #expect(beat.longest < 1, "the page stood still for \(beat.longest) s")
+        let closed = await Self.standstill(1.5)
+        #expect(closed < 1, "the app stood still for \(closed) s after the page was closed")
     }
-}
 
-/// How long the main thread did not answer at the most.
-@MainActor private final class Beat {
-    private(set) var longest = 0.0
-    private var task: Task<Void, Never>?
-    init() {
-        task = Task { [weak self] in
-            var last = ProcessInfo.processInfo.systemUptime
-            while !Task.isCancelled, self != nil {
-                try? await Task.sleep(for: .milliseconds(20))
-                let now = ProcessInfo.processInfo.systemUptime
-                self?.longest = max(self?.longest ?? 0, now - last)
-                last = now
-            }
+    /// How long the main thread did not answer at the most, within so many seconds.
+    private static func standstill(_ seconds: Double) async -> Double {
+        let start = ProcessInfo.processInfo.systemUptime
+        var last = start, longest = 0.0
+        while last < start + seconds {
+            try? await Task.sleep(for: .milliseconds(20))
+            let now = ProcessInfo.processInfo.systemUptime
+            (longest, last) = (max(longest, now - last), now)
         }
+        return longest
     }
-    deinit { task?.cancel() }
 }
 
 extension Visit {
