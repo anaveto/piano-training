@@ -112,7 +112,8 @@ import Testing
         let own = Passage(try line.engraved(theEngraver, tolerant: true).piece, Settings(), tempo: 60, extract: ("x", "", 1))
         own.bars = line.begins; own.schedule(start: 100, tick: own.pace)
         play(own, exact(own).map { $0.key == 60 && !isStaccato ? Hit(key: 60, on: $0.on, off: $0.on + 1.6) : $0 })
-        #expect(own.flaws(isPerfect: true) { own.bar(at: $0) } == [says])
+        let told = own.flaws(isPerfect: true) { own.bar(at: $0) }
+        #expect(told == [says], "\(told): \(own.account)")
     }
 
     /// The same in Improvisation: keys that were all green copied the line perfectly, and where one is yellow, red or missing the page names it.

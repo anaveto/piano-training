@@ -448,7 +448,7 @@ import Testing
         hand.go(Clock.now + 90) { reader.accuracy != nil }
         // The last bar is shown when the last key is up.
         hand.go(Clock.now + 1)
-        #expect(graded.secret.allSatisfy(graded.isSeen))
+        #expect(graded.secret.allSatisfy(graded.isSeen), "\(graded.secret.filter { !graded.isSeen($0) }.map { graded.piece.notes[$0].start }) of \(graded.piece.ticks): \(graded.account)")
         #expect(try #require(reader.accuracy) > 0.9)
         reader.stop()
     }
