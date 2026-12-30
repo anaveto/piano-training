@@ -31,7 +31,7 @@ Go through the list of what the version changes. For each point:
 
 ## 3. The pictures
 
-    tools/test.sh OUTPUT_DIR PageTests.NumbersTests PageTests.PicturesTests testRepertoire
+    tools/test.sh OUTPUT_DIR PageTests.NumbersTests PageTests.PicturesTests PageTests.RepertoirePageTests
     tools/release-page.sh OUTPUT_DIR
 
 The second command makes the pictures from the tests, counts the words, and names links that lead nowhere and pictures over 300 kB. Without a folder it only checks. It is enough to run the tests of the pages that changed.
@@ -48,5 +48,5 @@ Then look at each picture. The repository is public:
 | `technique.png` | PageTests.PicturesTests, "technique" | the scale of D major | made by the app |
 | `question.png` | PageTests.PicturesTests, "question" | the chords I V vi IV | made by the app |
 | `statistics.png` | PageTests.NumbersTests, "statistics" | none | |
-| `repertoire.png` | testRepertoire, "learning" | titles only, by Chopin, Bach, Grieg and Schumann | |
-| `print.png` | testRepertoire, "print" | Prelude in E minor, Op. 28 No. 4, by Frédéric Chopin (1849) | composer dead for more than 70 years; first edition (Paris, Catelin), file of the Chopin Institute, CC BY 4.0 |
+| `repertoire.png` | PageTests.RepertoirePageTests, "learning" | titles only, by Chopin, Bach, Grieg and Schumann | |
+| `print.png` | PageTests.RepertoirePageTests, "print" | Prelude in E minor, Op. 28 No. 4, by Frédéric Chopin (1849) | composer dead for more than 70 years; first edition (Paris, Catelin), file of the Chopin Institute, CC BY 4.0 |

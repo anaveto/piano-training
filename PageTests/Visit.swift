@@ -10,7 +10,7 @@ import Testing
     /// The page of a case that failed before its end would go on hearing the keys.
     private static var last: Drawn?
 
-    /// `settings`: those that differ from the first ones. `kept`: everything is as the visit before left it. `size`: of a window beside another app; one across can be read, not touched. `type`: how large the text is.
+    /// `settings`: those that differ from the first ones. `kept`: everything is as the visit before left it. `size`: of a window beside another app; one across can be read, not touched, an upright one may be low. `type`: how large the text is.
     init(_ settings: String = "{}", _ size: CGSize = Drawn.upright, kept: Bool = false, type: DynamicTypeSize = .large, statistics: Statistics? = nil) async throws {
         UserDefaults.standard.register(defaults: ["checkUp": false])
         if !kept { Store.shared.settings = try Settings(saved: Data(settings.utf8)) }
@@ -53,6 +53,12 @@ import Testing
     var everything: [ElementSnapshot] {
         func flat(_ one: ElementSnapshot) -> [ElementSnapshot] { [one] + one.children.flatMap(flat) }
         return flat(hand.elementSnapshot()).filter { $0.label?.isEmpty == false }
+    }
+
+    /// Those with this identifier, whether they tell a name or not.
+    func all(identifier: String) -> [ElementSnapshot] {
+        func flat(_ one: ElementSnapshot) -> [ElementSnapshot] { [one] + one.children.flatMap(flat) }
+        return flat(hand.elementSnapshot()).filter { $0.isVisible && $0.identifier == identifier }
     }
 
     /// The first with this name, or whose name begins so.
@@ -119,6 +125,13 @@ import Testing
 
     /// One step of a number, with the plus or the minus of its row.
     func step(_ name: String, up: Bool, _ times: Int = 1, _ place: SourceLocation = #_sourceLocation) async throws {
+        // A number in a row of its own tells its plus and minus itself.
+        func own() -> CGRect? { all.first { $0.label!.hasSuffix(", \(name), \(up ? "Increment" : "Decrement")") }?.frame }
+        for _ in 0..<40 { if own() != nil || one(name)?.isHittable == true { break }; guard drawn.goOn() else { break }; try await drawn.settle() }
+        if own() != nil {
+            for _ in 0..<times { if let there = own() { try await hand.fingerTap(at: CGPoint(x: there.midX, y: there.midY)) } }
+            return try await drawn.settle()
+        }
         try await scroll(to: name, [], begins: false, place)
         guard let it = one(name) else { return }
         let steppers = drawn.views(UIStepper.self).map { $0.convert($0.bounds, to: drawn.window) }
@@ -159,6 +172,21 @@ import Testing
 
     func type(_ text: String) async throws { try await hand.keyType(text) }
 
+    /// Writes this into the field with this name, behind what stands there.
+    func write(_ text: String, in name: String, _ place: SourceLocation = #_sourceLocation) async throws {
+        func field() -> UIView? {
+            (drawn.views(UITextField.self) as [UIView] + drawn.views(UITextView.self) as [UIView]).first { ($0 as? UITextField)?.placeholder == name || $0.accessibilityLabel == name || $0.accessibilityIdentifier == name }
+        }
+        func isInSight(_ view: UIView) -> Bool { let frame = view.convert(view.bounds, to: drawn.window); return frame.minY > 130 && frame.maxY < drawn.size.height - 60 }
+        for _ in 0..<40 { if field().map(isInSight) ?? (one(name).map { $0.frame.maxY < drawn.size.height - 60 } ?? false) { break }; guard drawn.goOn() else { break }; try await drawn.settle() }
+        // One of several lines tells its name only to the page.
+        guard let frame = field().map({ $0.convert($0.bounds, to: drawn.window) }) ?? one(name)?.frame else { return _ = Issue.record("no field \(name)", sourceLocation: place) }
+        try await hand.fingerTap(at: CGPoint(x: frame.midX, y: frame.midY))
+        guard try await wait(5, "the field \(name) does not listen", place, until: { field()?.isFirstResponder ?? drawn.views(UITextView.self).contains(where: \.isFirstResponder) }) else { return }
+        try await type(text)
+        try await drawn.settle()
+    }
+
     /// Writes this into the field of the search, in place of what stood there.
     func search(_ text: String, _ place: SourceLocation = #_sourceLocation) async throws {
         guard try await wait(5, "the field of the search", place, until: { drawn.views(UISearchTextField.self).last != nil }), let field = drawn.views(UISearchTextField.self).last else { return }
@@ -170,6 +198,33 @@ import Testing
         if text.allSatisfy(\.isASCII) { try await type(text) } else { field.insertText(text) }
         try await drawn.settle()
     }
+    /// A tap at a point, on what tells nothing of itself.
+    func touch(_ point: CGPoint) async throws {
+        try await hand.fingerTap(at: point)
+        try await drawn.settle()
+    }
+
+    /// How low the list became while something was done: a row that it takes away by itself and brings back makes it lower for a moment.
+    func lowest(_ work: () async throws -> Void) async throws -> CGFloat {
+        let list = try #require(drawn.views(UICollectionView.self).first), least = Least(list.contentSize.height)
+        let watch = list.observe(\.contentSize) { list, _ in MainActor.assumeIsolated { least.height = min(least.height, list.contentSize.height) } }
+        defer { watch.invalidate() }
+        try await work()
+        return least.height
+    }
+    private final class Least { var height: CGFloat; init(_ height: CGFloat) { self.height = height } }
+
+    /// A finger that comes down, rests so many seconds, is drawn from point to point and stays so long at the last one.
+    func draw(_ points: [CGPoint], rests: Double = 0, stays: Double = 0) async throws {
+        try await hand.fingerDown(at: points[0])
+        try await hand.wait(rests)
+        for point in points.dropFirst() { try await hand.fingerMove(to: point, duration: 0.4) }
+        // Here the app goes on by itself, which the wait of the hand does not let it.
+        if stays > 0 { try await Task.sleep(for: .seconds(stays)) }
+        try await hand.fingerUp()
+        try await drawn.settle()
+    }
+
     /// From one place to another. `rests`: the finger stays before it moves, as it does to choose; else it moves at once.
     func draw(_ from: CGPoint, _ to: CGPoint, rests: Bool = false) async throws {
         try await hand.fingerDown(at: from)

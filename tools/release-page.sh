@@ -22,8 +22,8 @@ sight-reading|PageTests.PicturesTests|sight-reading
 question|PageTests.PicturesTests|question
 technique|PageTests.PicturesTests|technique
 statistics|PageTests.NumbersTests|statistics
-repertoire|testRepertoire|learning
-print|testRepertoire|print
+repertoire|PageTests.RepertoirePageTests|learning
+print|PageTests.RepertoirePageTests|print
 END
 
 python3 -I - <<'PY'
