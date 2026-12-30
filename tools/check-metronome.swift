@@ -228,7 +228,7 @@ expect("6/8 at 60 subdivides its two dotted-quarter beats in three: six clicks a
 let sixEightFast = MetronomeAudition(tempo: 120, metre: sixEightMetre), clicks6fast = sixEightFast.clicks()
 expect("6/8 at 120 has 80 dotted-quarter beats a minute and no subdivisions", sameTimes(times(clicks6fast), [0, 0.75]) && clicks6fast.allSatisfy { !$0.between } && abs(sixEightFast.barSeconds - 1.5) < 0.0001)
 let sevenEight = MetronomeAudition(tempo: 60, metre: sevenEightMetre), clicks7 = sevenEight.clicks()
-expect("7/8 (2+2+3) at 60 plays its three beats at 0, 0.5 and 1 s with no subdivisions in a 1.75 s bar", sameTimes(times(clicks7), [0, 0.5, 1]) && clicks7.allSatisfy { !$0.between } && abs(sevenEight.barSeconds - 1.75) < 0.0001)
+expect("7/8 (2+2+3) at 60 plays its three beats at 0, 1 and 2 s with no subdivisions in a 3.5 s bar", sameTimes(times(clicks7), [0, 1, 2]) && clicks7.allSatisfy { !$0.between } && abs(sevenEight.barSeconds - 3.5) < 0.0001)
 let sevenEightSlow = MetronomeAudition(tempo: 40, metre: sevenEightMetre), clicks7slow = sevenEightSlow.clicks()
 expect("7/8 (2+2+3) at 40 subdivides each 2-group beat in two and its dotted beat in three", sameTimes(times(clicks7slow.filter { !$0.between }), [0, 1.5, 3]) && sameTimes(times(clicks7slow.filter { $0.between }), [0.75, 2.25, 3.75, 4.5]) && abs(sevenEightSlow.barSeconds - 5.25) < 0.0001)
 
