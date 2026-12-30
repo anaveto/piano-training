@@ -5618,17 +5618,19 @@ final class UITests: XCTestCase {
         }
         app.buttons["Settings"].tap()
         XCTAssertTrue(app.buttons["Done"].waitForExistence(timeout: 5))
-        find("Metronome volume", "Metronome volume")
+        find("Beat volume", "Beat volume")
         XCTAssertTrue(app.navigationBars["Count-off and metronome"].exists || app.navigationBars["Sound and keyboard"].exists)
-        XCTAssertTrue(stepper("100%, Metronome volume").isHittable)
-        stepper("100%, Metronome volume").buttons.element(boundBy: 0).tap()
-        XCTAssertTrue(stepper("95%, Metronome volume").waitForExistence(timeout: 3))
+        XCTAssertTrue(stepper("100%, Beat volume").isHittable)
+        stepper("100%, Beat volume").buttons.element(boundBy: 0).tap()
+        XCTAssertTrue(stepper("95%, Beat volume").waitForExistence(timeout: 3))
+        XCTAssertTrue(stepper("100%, Subdivision volume").exists, "the subdivision volume is separate from the beat volume")
         // From a page below, over all settings.
         find("staccato", "Staccato: held for at most")
         XCTAssertTrue(app.navigationBars["Strictness"].exists)
         XCTAssertTrue(app.staticTexts["Staccato: held for at most"].firstMatch.isHittable)
         shot("led to staccato")
-        find("beep", "Metronome volume", tap: false)
+        find("beep", "iPad beat sound", tap: false)
+        find("time signature", "Listen time signature", tap: false)
         find("metronme", "Metronome", tap: false)
         let field = app.searchFields.firstMatch
         field.tap()
@@ -5733,8 +5735,8 @@ final class UITests: XCTestCase {
             menuBar.buttons.firstMatch.tap()
             sleep(1)
             lead(to: "Count-off and metronome")
-            scroll(to: stepper("100%, Metronome volume"))
-            stepper("100%, Metronome volume").buttons.element(boundBy: 0).tap()
+            scroll(to: stepper("100%, Beat volume"))
+            stepper("100%, Beat volume").buttons.element(boundBy: 0).tap()
         }
         plays()
         XCTAssertFalse(gone.exists, "the volume took the exercise away")
@@ -6320,13 +6322,16 @@ final class UITests: XCTestCase {
         app.launch()
         for name in ["leave", "add A", "exact"] { step(name) }
         see("Connected")
-        // Its value stands before its name: "100%, Metronome volume".
-        let volume = app.steppers.matching(NSPredicate(format: "label ENDSWITH %@", "Metronome volume")).firstMatch
-        func stands(at text: String, line: UInt = #line) { XCTAssertTrue(app.steppers["\(text), Metronome volume"].firstMatch.waitForExistence(timeout: 3), "\(text): \(volume.label)", line: line) }
-        func change(_ count: Int, _ button: Int, to text: String, line: UInt = #line) {
+        // Its value stands before its name: "100%, Beat volume".
+        let beatVolume = app.steppers.matching(NSPredicate(format: "label ENDSWITH %@", "Beat volume")).firstMatch
+        let subVolume = app.steppers.matching(NSPredicate(format: "label ENDSWITH %@", "Subdivision volume")).firstMatch
+        func stands(at text: String, _ volume: XCUIElement, _ name: String, line: UInt = #line) {
+            XCTAssertTrue(app.steppers["\(text), \(name)"].firstMatch.waitForExistence(timeout: 3), "\(name) \(text): \(volume.label)", line: line)
+        }
+        func change(_ volume: XCUIElement, _ name: String, _ count: Int, _ button: Int, to text: String, line: UInt = #line) {
             for _ in 0..<count { volume.buttons.element(boundBy: button).tap() }
-            stands(at: text, line: line)
-            print("VOLUME \(text)")
+            stands(at: text, volume, name, line: line)
+            print("VOLUME \(name) \(text)")
         }
         func menuButton(_ name: String) -> XCUIElement { app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", name)).firstMatch }
         func seek(_ element: XCUIElement, line: UInt = #line) {
@@ -6344,21 +6349,31 @@ final class UITests: XCTestCase {
             XCTAssertTrue(any(name).waitForExistence(timeout: 5), "\(name) is not shown after choosing it in \(row)", line: line)
         }
         sound {
-            scroll(to: volume)
-            volume.buttons.element(boundBy: 1).tap()
-            stands(at: "100%")
+            seek(beatVolume)
+            change(beatVolume, "Beat volume", 8, 0, to: "60%")
+            seek(subVolume)
+            stands(at: "100%", subVolume, "Subdivision volume")
+            change(subVolume, "Subdivision volume", 4, 0, to: "80%")
+            stands(at: "60%", beatVolume, "Beat volume")
+            seek(menuButton("Keyboard beat sound"))
             XCTAssertTrue(any("Low Wood Block").waitForExistence(timeout: 5), "the default keyboard beat is the Woodblock mapping")
+            seek(menuButton("Keyboard subdivision sound"))
             XCTAssertTrue(any("Hi Wood Block").waitForExistence(timeout: 5), "the default keyboard subdivision is the Woodblock mapping")
+            seek(menuButton("iPad beat sound"))
             XCTAssertTrue(any("Korg KDM-3").waitForExistence(timeout: 5), "the default iPad sound is Korg KDM-3")
-            change(8, 0, to: "60%")
             choose("iPad beat sound", "Piano Marvel")
             choose("iPad subdivision sound", "Beep")
+            let listenTempo = app.steppers.matching(NSPredicate(format: "label ENDSWITH %@", ", Listen tempo")).firstMatch
+            seek(listenTempo)
+            for _ in 0..<10 { listenTempo.buttons.element(boundBy: 1).tap() }
+            XCTAssertTrue(app.steppers["70 quarter notes a minute, Listen tempo"].waitForExistence(timeout: 3), "the listen tempo changes")
+            choose("Listen time signature", "3/4")
             let source = app.switches["Metronome from the piano"].firstMatch
             seek(source)
             XCTAssertEqual(source.value as? String, "1", "a chosen sound plays through the piano while its clicks are on")
             shot("home page")
         }
-        // The listen button plays the beat and subdivision sounds at 60 beats a minute; next/previous move through the list while it plays.
+        // The listen button plays the beat and subdivision sounds at the chosen tempo and time signature; next/previous move through the list while it plays.
         sound {
             let listen = app.buttons["Listen to the metronome"].firstMatch
             seek(listen)
@@ -6393,9 +6408,9 @@ final class UITests: XCTestCase {
             shot("metronome sounds")
         }
         app.buttons["Rhythm"].tap()
-        scroll(to: volume)
-        stands(at: "60%")
-        change(1, 1, to: "65%")
+        scroll(to: beatVolume)
+        stands(at: "60%", beatVolume, "Beat volume")
+        stands(at: "80%", subVolume, "Subdivision volume")
         seek(menuButton("iPad beat sound"))
         XCTAssertTrue(any("Piano Marvel").waitForExistence(timeout: 5))
         seek(menuButton("iPad subdivision sound"))
@@ -6404,19 +6419,20 @@ final class UITests: XCTestCase {
         step("pedal")
         XCTAssertTrue(begun)
         sleep(12)
-        app.buttons["Metronome volume"].tap()
-        XCTAssertTrue(volume.waitForExistence(timeout: 5))
+        app.buttons["Metronome sound"].tap()
+        XCTAssertTrue(beatVolume.waitForExistence(timeout: 5))
         shot("while it ticks")
-        change(12, 0, to: "5%")
-        volume.buttons.element(boundBy: 0).tap()
-        stands(at: "5%")
+        change(beatVolume, "Beat volume", 11, 0, to: "5%")
+        stands(at: "80%", subVolume, "Subdivision volume")
+        beatVolume.buttons.element(boundBy: 0).tap()
+        stands(at: "5%", beatVolume, "Beat volume")
         // While it ticks the next beat uses the sound chosen by the arrows.
         let popoverNext = app.buttons["Next keyboard beat sound"].firstMatch
         seek(popoverNext)
         popoverNext.tap()
         XCTAssertTrue(any("Open Cuica").waitForExistence(timeout: 3), "the next keyboard beat sound in the popover")
         sleep(6)
-        change(11, 1, to: "60%")
+        change(beatVolume, "Beat volume", 11, 1, to: "60%")
         sleep(6)
         let source = app.switches["Metronome from the piano"].firstMatch
         seek(source)
@@ -6436,8 +6452,13 @@ final class UITests: XCTestCase {
         app.launch()
         see("Connected")
         sound {
-            scroll(to: volume)
-            stands(at: "60%")
+            scroll(to: beatVolume)
+            stands(at: "60%", beatVolume, "Beat volume")
+            stands(at: "80%", subVolume, "Subdivision volume")
+            let savedTempo = app.steppers.matching(NSPredicate(format: "label ENDSWITH %@", ", Listen tempo")).firstMatch
+            seek(savedTempo)
+            XCTAssertTrue(app.steppers["70 quarter notes a minute, Listen tempo"].waitForExistence(timeout: 3), "the listen tempo stays")
+            XCTAssertTrue(any("3/4").waitForExistence(timeout: 3), "the listen time signature stays")
             seek(menuButton("iPad beat sound"))
             XCTAssertTrue(any("Piano Marvel").waitForExistence(timeout: 5))
             seek(menuButton("iPad subdivision sound"))
