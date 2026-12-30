@@ -90,8 +90,8 @@ import Testing
         #expect(reader.course.isPlacing && own == reader.course.path.first && reader.course.placement?.asked == [own])
     }
 
-    /// By the clock, with the count-offs and the rounds in free tempo: a beginner, one in the middle, one who knows all.
-    @Test(arguments: [Subject.rhythm, .technique, .harmony, .leads, .keys], [0, 0.5, 1]) func itIsOverInFiveMinutes(_ subject: Subject, _ knows: Double) {
+    /// By the clock, with the count-offs and the rounds in free tempo: from a beginner to one who knows all.
+    @Test(arguments: [Subject.rhythm, .technique, .harmony, .leads, .keys], [0, 0.25, 0.5, 0.75, 1]) func itIsOverInFiveMinutes(_ subject: Subject, _ knows: Double) {
         guard Subject.there.contains(subject) else { return }
         Clock.now = 2000
         var settings = Settings(), known: [Int: Bool] = [:], wrongs = 0

@@ -86,7 +86,7 @@ import Testing
     /// In free tempo a chord that is far has no colour; its place is shown, but not in a check-up.
     @Test(arguments: [false, true]) func inFreeTempo(_ isCheckUp: Bool) throws {
         UserDefaults.standard.register(defaults: ["checkUp": isCheckUp])
-        let own = sitting("I*2-V*2", .left, 7), reader = own.reader, free = reader.passages[0], page = chords(free, [1]).map(\.keys), near = page.first { $0 != page[0] }!, away = root(near, near[0] < 55 ? 55 : 43)
+        let own = sitting("I*2-V*2", .left, 7), reader = own.reader, free = reader.passages[0], all = chords(free, [1]), page = all.map(\.keys), near = page.first { $0 != page[0] }!, away = root(near, near[0] < 55 ? 55 : 43)
         #expect(free.isFree && reader.isCheckUp == isCheckUp && moved(page[0], away) > moved(page[0], near))
         // The keys come from here, not from the hand.
         own.hand.due = .infinity
@@ -97,7 +97,7 @@ import Testing
             for key in keys { reader.key(key, false, Clock.now) }
             own.hand.go(Clock.now + 0.1)
         }
-        let notes = free.piece.notes.indices.filter { free.piece.notes[$0].staff == 1 && near.contains(free.piece.notes[$0].key) && free.piece.notes[$0].start >= 1920 }
+        let ticks = all.filter { $0.keys == near }.map(\.tick), notes = free.piece.notes.indices.filter { free.piece.notes[$0].staff == 1 && free.piece.notes[$0].key > 0 && ticks.contains(free.piece.notes[$0].start) }
         #expect(!notes.isEmpty && notes.allSatisfy { free.shown($0) == nil && free.isSeen($0) != isCheckUp })
     }
 }
