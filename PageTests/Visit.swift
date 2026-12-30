@@ -8,11 +8,11 @@ import Testing
 @MainActor final class Visit {
     let drawn: Drawn, hand: EventGenerator
 
-    /// `settings`: those that differ from the first ones. `kept`: everything is as the visit before left it.
-    init(_ settings: String = "{}", kept: Bool = false) async throws {
+    /// `settings`: those that differ from the first ones. `kept`: everything is as the visit before left it. `isLow`: the page is as low as on an iPad held across.
+    init(_ settings: String = "{}", kept: Bool = false, isLow: Bool = false) async throws {
         UserDefaults.standard.register(defaults: ["checkUp": false])
         if !kept { Store.shared.settings = try Settings(saved: Data(settings.utf8)) }
-        drawn = Drawn(HomeView(courses: .shared), Drawn.upright)
+        drawn = Drawn(HomeView(courses: .shared), isLow ? CGSize(width: 800, height: 820) : Drawn.upright)
         drawn.window.makeKey()
         hand = try await EventGenerator(window: drawn.window)
         try await see("Automatic practice")
@@ -91,6 +91,13 @@ import Testing
 
     /// One step of a number, with the plus or the minus of its row.
     func step(_ name: String, up: Bool, _ times: Int = 1, _ place: SourceLocation = #_sourceLocation) async throws {
+        // A number in a row of its own tells its plus and minus itself.
+        func own() -> CGRect? { all.first { $0.label!.hasSuffix(", \(name), \(up ? "Increment" : "Decrement")") }?.frame }
+        for _ in 0..<40 { if own() != nil || one(name)?.isHittable == true { break }; guard drawn.goOn() else { break }; try await drawn.settle() }
+        if own() != nil {
+            for _ in 0..<times { if let there = own() { try await hand.fingerTap(at: CGPoint(x: there.midX, y: there.midY)) } }
+            return try await drawn.settle()
+        }
         try await scroll(to: name, [], begins: false, place)
         guard let it = one(name) else { return }
         let steppers = drawn.views(UIStepper.self).map { $0.convert($0.bounds, to: drawn.window) }
@@ -110,6 +117,21 @@ import Testing
     }
 
     func type(_ text: String) async throws { try await hand.keyType(text) }
+
+    /// Writes this into the field with this name, behind what stands there.
+    func write(_ text: String, in name: String, _ place: SourceLocation = #_sourceLocation) async throws {
+        func field() -> UIView? {
+            (drawn.views(UITextField.self) as [UIView] + drawn.views(UITextView.self) as [UIView]).first { ($0 as? UITextField)?.placeholder == name || $0.accessibilityLabel == name || $0.accessibilityIdentifier == name }
+        }
+        func isInSight(_ view: UIView) -> Bool { let frame = view.convert(view.bounds, to: drawn.window); return frame.minY > 130 && frame.maxY < drawn.size.height - 60 }
+        for _ in 0..<40 { if field().map(isInSight) == true { break }; guard drawn.goOn() else { break }; try await drawn.settle() }
+        guard let own = field() else { return _ = Issue.record("no field \(name); there: \(drawn.views(UITextField.self).map { $0.placeholder ?? $0.accessibilityLabel ?? "" })", sourceLocation: place) }
+        let frame = own.convert(own.bounds, to: drawn.window)
+        try await hand.fingerTap(at: CGPoint(x: frame.midX, y: frame.midY))
+        guard try await wait(5, "the field \(name) does not listen", place, until: { own.isFirstResponder }) else { return }
+        try await type(text)
+        try await drawn.settle()
+    }
 
     /// Writes this into the field of the search, in place of what stood there.
     func search(_ text: String, _ place: SourceLocation = #_sourceLocation) async throws {
