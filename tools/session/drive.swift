@@ -77,8 +77,8 @@ import Foundation
             offs.removeAll { $0.t <= Clock.now }
         }
     }
-    /// After a break: what is due again from the beat on.
-    func again() { queue = []; done = done.filter { let w = $0.split(separator: " "); return Int(w[0])! < r.playing || Int(w[0])! == r.playing && Int(w[1])! < r.from } }
+    /// After a break, or when the exercise was left: what is due again from the beat on. The row at the top may be another one.
+    func again() { queue = []; (shown, isOverdue) = (r.current, false); done = done.filter { let w = $0.split(separator: " "); return Int(w[0])! < r.playing || Int(w[0])! == r.playing && Int(w[1])! < r.from } }
 }
 /// `folder`: that of a session before, which it goes on from.
 @MainActor func session(_ subject: Subject, _ settings: Settings, in folder: URL? = nil) -> (r: SightReader, player: Player, st: Statistics, hand: Hand) {

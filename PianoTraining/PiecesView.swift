@@ -452,10 +452,15 @@ struct PieceView: OpenPage {
     private func controls(_ piece: Work) -> some View {
         VStack(spacing: 10) {
             ViewThatFits(in: .horizontal) {
-                HStack(spacing: 28) { how; what(piece) }
+                HStack(spacing: 28) { how; what(piece); often(piece) }
+                VStack(spacing: 10) {
+                    HStack(spacing: 28) { how }
+                    HStack(spacing: 28) { what(piece); often(piece) }
+                }
                 VStack(spacing: 10) {
                     HStack(spacing: 28) { how }
                     HStack(spacing: 28) { what(piece) }
+                    HStack(spacing: 28) { often(piece) }
                 }
             }
             VStack(alignment: .leading, spacing: 4) {
@@ -491,6 +496,9 @@ struct PieceView: OpenPage {
             }
         }
         .fixedSize()
+    }
+
+    @ViewBuilder private func often(_ piece: Work) -> some View {
         Menu {
             Picker("How often", nil, selection: times) { ForEach(Times.allCases, id: \.self) { Text($0.rawValue) } }
         } label: { Label(times.wrappedValue.rawValue, systemImage: "repeat").frame(minWidth: 244, alignment: .leading) }
