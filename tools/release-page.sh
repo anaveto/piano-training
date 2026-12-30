@@ -17,8 +17,8 @@ print(next((a["exportedFileName"] for t in json.load(open(sys.argv[1])) for a in
   if [[ "$name" == *"on its side" ]]; then turn=(-rotate "-90<"); else turn=(); fi
   magick "$new/$test/$file" $turn -resize 1200x -colors 128 -strip "PNG8:docs/pictures/$picture.png" && print "$picture.png from $result"
 done <<'END'
-home|testHomePage|closed, on its side
-statistics|testPractice|statistics, 7 days
+home|PageTests.NumbersTests|home
+statistics|PageTests.NumbersTests|statistics
 repertoire|testRepertoire|learning
 print|testRepertoire|print
 END

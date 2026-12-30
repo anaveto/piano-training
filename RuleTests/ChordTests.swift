@@ -250,4 +250,14 @@ import Testing
         #expect(course.learning.map(course.name) != ["G", "C"] && course.path.filter { course[$0].stage != .waiting }.count > 2)
         own.stop()
     }
+
+    /// By a rule of one's own, two right in a row and none of them on another day, chords are known on the first day.
+    @Test func knownOnTheFirstDay() async throws {
+        var settings = Settings(); (settings.chordRule.known, settings.chordRule.nextDay) = (2, false)
+        let (own, statistics) = trainer(settings), course = own.course
+        own.enter(); own.start(settings)
+        for _ in 0..<60 { await own.answer(statistics) }
+        #expect(course.path.filter { course[$0].stage == .known }.count > 1 && course.learning.allSatisfy { course.needed($0) == 2 })
+        own.stop()
+    }
 }
