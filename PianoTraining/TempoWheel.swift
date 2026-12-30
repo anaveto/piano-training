@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 /// A tempo: a few usual ones to tap, and under them iOS's own picker wheel, laid on its side so that it takes one line.
 struct Tempo: Row {
