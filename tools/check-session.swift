@@ -771,23 +771,26 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
     var diverged: [String] = []
     for settings in rules {
         for metre in MetronomeMetre.all {
-            for tempo in [10, 30, 45, 59, 60, 61, 87, 90, 119, 120, 200, 399, 400] {
+            for tempo in [1, 10, 30, 45, 59, 60, 61, 87, 90, 119, 120, 200, 300, 301, 400, 500] {
                 let audition = MetronomeAudition(tempo: tempo, metre: metre), clicks = audition.clicks(settings.subdivision)
                 var start = 0.0
                 for length in metre.lengths {
                     let seconds = Double(length) / 480 * 60 / Double(tempo), parts = Ticks.parts(seconds, [], isCompound: MetronomeMetre.isCompound(length), settings)
                     if parts != settings.subdivision.parts(seconds, hands: [], isCompound: MetronomeMetre.isCompound(length)) { diverged.append("\(metre.name) at \(tempo): Ticks \(parts), rule \(settings.subdivision.parts(seconds, hands: [], isCompound: MetronomeMetre.isCompound(length)))") }
+                    // The preview divides beats of every tempo, as long as its clicks are 100 ms apart or more: both sounds are heard, at 120 as at 40.
+                    let everywhere = MetronomeSubdivision(divides: settings.divides, below: .max, least: settings.divideLeast, most: 600).parts(seconds, hands: [], isCompound: MetronomeMetre.isCompound(length))
+                    let heard = Double(everywhere) * 60 / seconds > 600.01 ? 1 : everywhere
                     let own = clicks.filter { $0.at >= start - 0.00001 && $0.at < start + seconds - 0.00001 }
                     let beats = own.filter { !$0.between }, between = own.filter { $0.between }
-                    if beats.count != 1 || abs(beats[0].at - start) > 0.0001 || between.count != parts - 1 { diverged.append("\(metre.name) at \(tempo): preview \(between.count) between, not \(parts - 1)") }
-                    else if zip(between, 1..<parts).contains(where: { abs($0.at - (start + seconds * Double($1) / Double(parts))) > 0.0001 }) { diverged.append("\(metre.name) at \(tempo): preview between off the beat's parts") }
+                    if beats.count != 1 || abs(beats[0].at - start) > 0.0001 || between.count != heard - 1 { diverged.append("\(metre.name) at \(tempo): preview \(between.count) between, not \(heard - 1)") }
+                    else if zip(between, 1..<heard).contains(where: { abs($0.at - (start + seconds * Double($1) / Double(heard))) > 0.0001 }) { diverged.append("\(metre.name) at \(tempo): preview between off the beat's parts") }
                     start += seconds
                 }
                 if abs(audition.barSeconds - start) > 0.0001 { diverged.append("\(metre.name) at \(tempo): bar \(audition.barSeconds) s, not \(start)") }
             }
         }
     }
-    expect("practice Ticks.parts and the settings preview follow one subdivision rule\(diverged.isEmpty ? "" : ", but \(diverged.count) differ: \(diverged.prefix(3))")", diverged.isEmpty)
+    expect("practice Ticks.parts follows the subdivision rule at slow beats, the settings preview at every tempo up to 600 clicks a minute\(diverged.isEmpty ? "" : ", but \(diverged.count) differ: \(diverged.prefix(3))")", diverged.isEmpty)
     var listDiverged: [String] = []
     for settings in rules {
         for tempo in [30, 45, 60, 120] {
@@ -2230,30 +2233,35 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
     ["check", "settings"].forEach { UserDefaults.standard.removeObject(forKey: $0) }
 }
 
-/// One rule for practice and the settings' listen preview: Ticks delegates to MetronomeSubdivision, the preview's clicks follow it for every
-/// listen metre, tempo and settings set, and a beat is compound by the one metre rule.
+/// One rule for practice and the settings' listen preview: Ticks delegates to MetronomeSubdivision, the preview's clicks follow it for beats of every
+/// tempo up to 600 clicks a minute, for every listen metre and settings set, and a beat is compound by the one metre rule.
 @MainActor func metronomeRule() {
     let rules = [Settings(), { var s = Settings(); s.divideBelow = 120; s.divideLeast = 100; return s }(), { var s = Settings(); s.divides = false; return s }()]
     var diverged: [String] = []
     for settings in rules {
         for metre in MetronomeMetre.all {
-            for tempo in [10, 30, 45, 59, 60, 61, 87, 90, 119, 120, 200, 399, 400] {
+            for tempo in [1, 10, 30, 45, 59, 60, 61, 87, 90, 119, 120, 200, 300, 301, 400, 500] {
                 let audition = MetronomeAudition(tempo: tempo, metre: metre), clicks = audition.clicks(settings.subdivision)
                 var start = 0.0
                 for length in metre.lengths {
                     let seconds = Double(length) / 480 * 60 / Double(tempo), parts = Ticks.parts(seconds, [], isCompound: MetronomeMetre.isCompound(length), settings)
                     if parts != settings.subdivision.parts(seconds, hands: [], isCompound: MetronomeMetre.isCompound(length)) { diverged.append("\(metre.name) at \(tempo): Ticks \(parts) differs from the rule") }
+                    // The preview divides beats of every tempo, as long as its clicks are 100 ms apart or more: both sounds are heard, at 120 as at 40.
+                    let everywhere = MetronomeSubdivision(divides: settings.divides, below: .max, least: settings.divideLeast, most: 600).parts(seconds, hands: [], isCompound: MetronomeMetre.isCompound(length))
+                    let heard = Double(everywhere) * 60 / seconds > 600.01 ? 1 : everywhere
                     let own = clicks.filter { $0.at >= start - 0.00001 && $0.at < start + seconds - 0.00001 }
                     let beats = own.filter { !$0.between }, between = own.filter { $0.between }
-                    if beats.count != 1 || abs(beats[0].at - start) > 0.0001 || between.count != parts - 1 { diverged.append("\(metre.name) at \(tempo): preview \(between.count) between, not \(parts - 1)") }
-                    else if zip(between, 1..<parts).contains(where: { abs($0.at - (start + seconds * Double($1) / Double(parts))) > 0.0001 }) { diverged.append("\(metre.name) at \(tempo): preview between off the beat's parts") }
+                    if beats.count != 1 || abs(beats[0].at - start) > 0.0001 || between.count != heard - 1 { diverged.append("\(metre.name) at \(tempo): preview \(between.count) between, not \(heard - 1)") }
+                    else if zip(between, 1..<heard).contains(where: { abs($0.at - (start + seconds * Double($1) / Double(heard))) > 0.0001 }) { diverged.append("\(metre.name) at \(tempo): preview between off the beat's parts") }
                     start += seconds
                 }
                 if abs(audition.barSeconds - start) > 0.0001 { diverged.append("\(metre.name) at \(tempo): bar \(audition.barSeconds) s, not \(start)") }
             }
         }
     }
-    expect("practice Ticks.parts and the settings preview follow one subdivision rule" + (diverged.isEmpty ? String() : ", but \(diverged.count) differ: \(diverged.prefix(3))"), diverged.isEmpty)
+    expect("practice Ticks.parts follows the subdivision rule at slow beats, the settings preview at every tempo up to 600 clicks a minute" + (diverged.isEmpty ? String() : ", but \(diverged.count) differ: \(diverged.prefix(3))"), diverged.isEmpty)
+    let heard120 = MetronomeAudition(tempo: 120, metre: .fourFour).clicks(Settings().subdivision).filter(\.between).count
+    expect("4/4 at 120: the preview has a subdivision after each beat (\(heard120)), a training has none", heard120 == 4 && Ticks.parts(0.5, [], isCompound: false, Settings()) == 1)
     var listDiverged: [String] = []
     for settings in rules {
         for tempo in [30, 45, 60, 120] {
