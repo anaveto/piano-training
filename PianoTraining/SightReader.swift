@@ -152,7 +152,7 @@ final class SightReader {
     @ObservationIgnored private var wanted: Common?
     private struct Common { let metre: String, pace: Double, isBook: Bool, swing: Int }
     /// How many passages the course has got its answer of, and the exercises that this session has shown.
-    @ObservationIgnored private var answered = 0
+    @ObservationIgnored private(set) var answered = 0
     @ObservationIgnored private var shown: Set<String> = []
     /// After the end of an exercise its last notes may still be held or late.
     private static let settling = 1.0
