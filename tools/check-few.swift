@@ -131,7 +131,7 @@ func turn(_ climb: Climb, _ isClean: Bool) -> Climb.Turn { if case .free = climb
     let practice = Practice([.passages: course], statistics, settings)
     practice.now = { now }
     practice.start()
-    check(practice.block?.part == id && practice.block?.title == "Technique: Bars 6 to 8 of Sonatina", "its card: \(practice.block?.title ?? "none")")
+    check(practice.block?.part == id && practice.block?.title == "\(Subject.technique.title): Bars 6 to 8 of Sonatina", "its card: \(practice.block?.title ?? "none")")
     practice.begin(started: true)
     for _ in 0..<30 { practice.practise(); now += 2 }
     practice.rest()
