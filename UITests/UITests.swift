@@ -1276,6 +1276,8 @@ final class UITests: XCTestCase {
         sleep(5)
         shot("goes on landscape")
         XCUIDevice.shared.orientation = .portrait
+        // A tap while the page still turns lands where the button was, on "Back".
+        settled(2)
         app.buttons["Settings"].tap()
         XCTAssertTrue(app.switches["Show the first note"].waitForExistence(timeout: 5) || app.staticTexts["Known"].exists)
         for _ in 0..<16 where !app.switches["Show the first note"].isHittable { app.swipeUp(velocity: 500) }
