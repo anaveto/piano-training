@@ -197,6 +197,8 @@ struct MetronomeLevels: Equatable, Sendable {
 struct MetronomeMetre: Hashable, Identifiable, Sendable {
     let groups: [Int], unit: Int
 
+    init(_ groups: [Int], _ unit: Int) { (self.groups, self.unit) = (groups, unit) }
+
     var beats: Int { groups.reduce(0, +) }
     var ticks: Int { beats * 1920 / unit }
     private var isEven: Bool { Set(groups).count == 1 }

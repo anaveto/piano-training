@@ -183,9 +183,12 @@ expect("saved levels clamp into 5...100", MetronomeLevels.load(from: freshDefaul
 freshDefaults.removeObject(forKey: MetronomeLevels.legacyKey)
 freshDefaults.removeObject(forKey: MetronomeLevels.beatKey)
 freshDefaults.removeObject(forKey: MetronomeLevels.subdivisionKey)
-expect("time signature names are unique and include 4/4, 3/4, 6/8, 5/4 and 7/8", Set(MetronomeMetre.all.map(\.name)).count == MetronomeMetre.all.count && MetronomeMetre.all.first == .fourFour && ["4/4", "3/4", "6/8", "5/4 (3+2)", "7/8 (2+2+3)"].allSatisfy { MetronomeMetre.named($0) != nil })
-expect("metre beats match the rhythm metres: 4/4 four quarters, 6/8 two dotted quarters, 7/8 2+2+3 eighths, 5/4 strong groups", MetronomeMetre.fourFour.lengths == [480, 480, 480, 480] && MetronomeMetre.fourFour.strong == [0] && MetronomeMetre.named("6/8")!.lengths == [720, 720] && MetronomeMetre.named("7/8 (2+2+3)")!.lengths == [480, 480, 720] && MetronomeMetre.named("5/4 (3+2)")!.strong == [0, 1440] && MetronomeMetre.named("5/8 (3+2)")!.lengths == [720, 480])
-expect("audition defaults to 60 quarter notes a minute in 4/4", MetronomeAudition.first == MetronomeAudition(tempo: 60, metre: .fourFour) && MetronomeAudition.load(from: freshDefaults) == .first)
+expect("time signature names are unique and include 4/4, 3/4, 6/8, 5/4 and 7/8", Set(MetronomeMetre.all.map(\.name)).count == MetronomeMetre.all.count && MetronomeMetre.all.first == MetronomeMetre.fourFour && ["4/4", "3/4", "6/8", "5/4 (3+2)", "7/8 (2+2+3)"].allSatisfy { MetronomeMetre.named($0) != nil })
+let fourFourMetre = MetronomeMetre.fourFour, sixEightMetre = MetronomeMetre.named("6/8")!, sevenEightMetre = MetronomeMetre.named("7/8 (2+2+3)")!
+expect("4/4 beats are four quarters with the first strong", fourFourMetre.lengths == [480, 480, 480, 480] && fourFourMetre.strong == [0])
+expect("6/8 beats are two dotted quarters and 7/8 (2+2+3) beats are 2+2+3 eighths", sixEightMetre.lengths == [720, 720] && sevenEightMetre.lengths == [480, 480, 720])
+expect("5/4 (3+2) has strong beats at 0 and 1440, 5/8 (3+2) beats are dotted quarter plus quarter", MetronomeMetre.named("5/4 (3+2)")!.strong == [0, 1440] && MetronomeMetre.named("5/8 (3+2)")!.lengths == [720, 480])
+expect("audition defaults to 60 quarter notes a minute in 4/4", MetronomeAudition.first == MetronomeAudition(tempo: 60, metre: MetronomeMetre.fourFour) && MetronomeAudition.load(from: freshDefaults) == MetronomeAudition.first)
 let audition = MetronomeAudition(tempo: 120, metre: MetronomeMetre.named("3/4")!)
 audition.save(to: freshDefaults)
 expect("listen tempo and time signature save and round-trip", MetronomeAudition.load(from: freshDefaults) == audition)
@@ -195,14 +198,17 @@ expect("bad listen values clamp and fall back", MetronomeAudition.load(from: fre
 freshDefaults.removeObject(forKey: MetronomeAudition.tempoKey)
 freshDefaults.removeObject(forKey: MetronomeAudition.metreKey)
 expect("tempo range is 10...400 and clamps", MetronomeAudition.tempoRange == 10...400 && MetronomeAudition.clamp(-5) == 10 && MetronomeAudition.clamp(1000) == 400)
-let fourFour = MetronomeAudition(tempo: 60, metre: .fourFour), clicks4 = fourFour.clicks()
-expect("4/4 at 60 has eight clicks a bar: beats every 1 s and subdivisions at 0.5 s", clicks4.count == 8 && zip(clicks4.map(\.at), [0, 0.5, 1, 1.5, 2, 2.5, 3, 3.5]).allSatisfy { abs($0 - $1) < 0.0001 } && clicks4.enumerated().allSatisfy { $0.element.between == ($0.offset % 2 == 1) && $0.element.strong == ($0.offset == 0) } && abs(fourFour.barSeconds - 4) < 0.0001)
+func times(_ clicks: [MetronomeAudition.Click]) -> [Double] { clicks.map(\.at) }
+func sameTimes(_ got: [Double], _ want: [Double]) -> Bool { got.count == want.count && zip(got, want).allSatisfy { abs($0 - $1) < 0.0001 } }
+let fourFour = MetronomeAudition(tempo: 60, metre: MetronomeMetre.fourFour), clicks4 = fourFour.clicks()
+expect("4/4 at 60 has eight clicks a bar, beats at 1 s and subdivisions at 0.5 s", clicks4.count == 8 && sameTimes(times(clicks4), [0, 0.5, 1, 1.5, 2, 2.5, 3, 3.5]))
+expect("4/4 at 60 marks only the first beat strong and every second click a subdivision", clicks4.enumerated().allSatisfy { $0.element.between == ($0.offset % 2 == 1) && $0.element.strong == ($0.offset == 0) } && abs(fourFour.barSeconds - 4) < 0.0001)
 let threeFour = MetronomeAudition(tempo: 120, metre: MetronomeMetre.named("3/4")!), clicks3 = threeFour.clicks()
-expect("3/4 at 120 has six clicks a bar with 0.5 s beats and 0.25 s subdivisions", clicks3.count == 6 && zip(clicks3.map(\.at), [0, 0.25, 0.5, 0.75, 1, 1.25]).allSatisfy { abs($0 - $1) < 0.0001 } && abs(threeFour.barSeconds - 1.5) < 0.0001)
-let sixEight = MetronomeAudition(tempo: 60, metre: MetronomeMetre.named("6/8")!), clicks6 = sixEight.clicks()
-expect("6/8 at 60 has two dotted-quarter beats with two subdivisions each in a 3 s bar", clicks6.count == 6 && zip(clicks6.map(\.at), [0, 0.5, 1, 1.5, 2, 2.5]).allSatisfy { abs($0 - $1) < 0.0001 } && clicks6.filter { !$0.between }.count == 2 && clicks6.filter { $0.between }.count == 4 && abs(sixEight.barSeconds - 3) < 0.0001)
-let sevenEight = MetronomeAudition(tempo: 60, metre: MetronomeMetre.named("7/8 (2+2+3)")!), clicks7 = sevenEight.clicks()
-expect("7/8 at 60 has three beats at 0, 1 and 2 s and four subdivisions in a 3.5 s bar", zip(clicks7.filter { !$0.between }.map(\.at), [0, 1, 2]).allSatisfy { abs($0 - $1) < 0.0001 } && zip(clicks7.filter { $0.between }.map(\.at), [0.5, 1.5, 2.5, 3]).allSatisfy { abs($0 - $1) < 0.0001 } && abs(sevenEight.barSeconds - 3.5) < 0.0001)
+expect("3/4 at 120 has six clicks a bar with 0.5 s beats and 0.25 s subdivisions", clicks3.count == 6 && sameTimes(times(clicks3), [0, 0.25, 0.5, 0.75, 1, 1.25]) && abs(threeFour.barSeconds - 1.5) < 0.0001)
+let sixEight = MetronomeAudition(tempo: 60, metre: sixEightMetre), clicks6 = sixEight.clicks()
+expect("6/8 at 60 has two dotted-quarter beats with two subdivisions each in a 3 s bar", clicks6.count == 6 && sameTimes(times(clicks6), [0, 0.5, 1, 1.5, 2, 2.5]) && clicks6.filter { !$0.between }.count == 2 && clicks6.filter { $0.between }.count == 4 && abs(sixEight.barSeconds - 3) < 0.0001)
+let sevenEight = MetronomeAudition(tempo: 60, metre: sevenEightMetre), clicks7 = sevenEight.clicks()
+expect("7/8 at 60 has beats at 0, 1 and 2 s and subdivisions at 0.5, 1.5, 2.5 and 3 s in a 3.5 s bar", sameTimes(times(clicks7.filter { !$0.between }), [0, 1, 2]) && sameTimes(times(clicks7.filter { $0.between }), [0.5, 1.5, 2.5, 3]) && abs(sevenEight.barSeconds - 3.5) < 0.0001)
 
 let ranges: [MetronomeSound: (beat: ClosedRange<Double>, sub: ClosedRange<Double>, beatLength: ClosedRange<Double>, subLength: ClosedRange<Double>)] = [
     .kdm3: (1800...3300, 2300...4300, 0.19...0.22, 0.08...0.10),
