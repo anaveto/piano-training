@@ -32,6 +32,29 @@ import Testing
         try await app.close()
     }
 
+    /// The page of one piece leads to the settings of the pieces, and the piece still stands there after them.
+    @Test func ofOnePiece() async throws {
+        let note = Sheet.Event(pitches: [Sheet.Pitch(step: 28, alter: 0)], length: Sheet.Length(type: 1))
+        var work = Work(id: Pieces.newID(), sheet: Sheet(), source: .hand)
+        work.sheet.title = "Little tune"
+        work.sheet.bars = [Sheet.Bar(voices: [Sheet.Voice(staff: 0, events: [note])], clefs: [.treble, .bass], time: Sheet.Time(), sharps: 0)]
+        Pieces.shared.save(work)
+        defer { Pieces.shared.delete(work.id) }
+        let app = try await Visit()
+        try await app.tap("Learn a piece")
+        try await app.scroll(to: "Little tune", begins: true)
+        try await app.tap("Little tune", begins: true)
+        try await app.see("Line 1, ", begins: true)
+        try await app.tap("Settings")
+        #expect(app.bar == "Learn a piece")
+        try await app.back()
+        #expect(app.bar == "Settings")
+        try await app.tap("Done")
+        try await app.see("Line 1, ", begins: true)
+        #expect(app.bar == "Little tune")
+        try await app.close()
+    }
+
     /// The first page opens it at its top, with the pages that belong to no training.
     @Test func opensAtItsTop() async throws {
         let app = try await Visit()
