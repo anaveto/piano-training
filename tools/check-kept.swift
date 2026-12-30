@@ -177,7 +177,7 @@ func turns(_ climb: [String: Any]) -> [(key: String, clean: Int?, failed: Int?)]
     let skill = Skill.all[8], bars = "rhythm/\(skill.id):1"
     speeds.today = { 300 }; play("major:run", [7, 8, 6], "fcccmffffcc" + "ccm"); play(bars, [0], "fccmffffcc")
     speeds.today = { 301 }; play("major:run", [7, 8, 6], "ccm"); play("major:leaps", [7, 8, 6], "fmfmfmff"); play(bars, [0], "cm"); play("passage:a", [0], "fcccm")
-    speeds.settle("major:run", [7, 8, 6], goal: 144, days: 3, gaps: (3, 2, 60), stuck: (4, 7))
+    speeds.settle("major:run", [7, 8, 6], goal: 144, days: 3, gaps: (3, { days, _ in 2 * days }), stuck: (4, 7))
     speeds.note([(3, 0), (4, 1)], of: "major:run", 8)
     speeds.turnPage("major:run", [7])
     speeds.keep(Rhythm.exercise(skill, with: [], in: skill.metres, bars: 2, .right, on: .scale, key: MusicKey(rawValue: 7), tempo: 60, seed: 1), of: "\(skill.id):1")
