@@ -242,7 +242,7 @@ func files(_ folder: URL) -> [String] { ((try? FileManager.default.contentsOfDir
                     await page.go { page.trainer.phase != .playing }
                     print("\(name): \(page.trainer.exercise.map { "\($0.progression.id) \($0.way) \($0.key.name)" } ?? "none") at \(page.trainer.tempo), \(page.trainer.points) of \(page.trainer.count), \(page.trainer.report ?? "")")
                 }
-                if isCheckUp { page.trainer.pass(); await page.go(3) }
+                if isCheckUp { page.trainer.skip(); await page.go(3) }
                 page.leave()
                 print(Log.lines.map { "\(name) | \($0)" }.joined(separator: "\n"))
                 print("\(name) | \(page.player.performed.count) performed, \(page.player.clicks.count) clicks, \(page.player.stops) stops")
@@ -294,7 +294,7 @@ func files(_ folder: URL) -> [String] { ((try? FileManager.default.contentsOfDir
         await page.go(60)
         if own.stage != .asked || page.begun != begun || trainer.phase != .said { odd.append("goes on without a verdict") }
         same("while it asks")
-        trainer.pass()
+        trainer.skip()
         if own.stage != .asked || page.begun != begun { odd.append("passed while it asks") }
         // Right and wrong verdicts in turns; the keys that did not fit are marked by the piano or by a tap, all but one of them.
         let result = exercise.judged(page.last.hits), saysCorrect = page.last.wrong.isEmpty || turn == 4
@@ -447,7 +447,7 @@ func files(_ folder: URL) -> [String] { ((try? FileManager.default.contentsOfDir
     page.start()
     await page.go(3)
     let first = trainer.exercise.map { "\($0.progression.id) \($0.way) \($0.key)" }, begun = page.begun
-    trainer.pass()
+    trainer.skip()
     await page.go(0)
     expect("check-up, passed: at once the next one, without a verdict", page.goes && page.begun == begun + 1 && trainer.exercise.map { "\($0.progression.id) \($0.way) \($0.key)" } != first && trainer.count == 0)
     page.leave()

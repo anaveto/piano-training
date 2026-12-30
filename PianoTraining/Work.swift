@@ -30,6 +30,8 @@ enum Turn: Equatable { case listen, soon(Int), play }
     /// What is played now ends only when the player says so.
     var asksDone: Bool { get }
     func done()
+    /// A part of it is over, and it waits until it is told to go on, as before the beginning.
+    var isBetween: Bool { get }
     /// A pause: what stands open comes again when it goes on.
     func hold()
     /// The settings were changed since it began: what stands open goes on, comes again or gives its place to another one.
@@ -47,6 +49,7 @@ extension Engine {
     var hasBeat: Bool { true }
     var asksDone: Bool { false }
     func done() {}
+    var isBetween: Bool { false }
     var turn: Turn? { nil }
     var takesTurns: Bool { turn != nil }
     var strays: Int { 0 }
@@ -228,6 +231,7 @@ struct WorkPage: ViewModifier {
             }
             .onChange(of: [runs, isAway, isEmpty, midi.connected == nil], initial: true) { update() }
             .onChange(of: isOver) { if isOver { isOn = false } }
+            .onChange(of: engine.isBetween) { if engine.isBetween { isOn = false } }
             // While a page stands above, the settings may still be changing, and back again.
             .onChange(of: settings) {
                 tell()

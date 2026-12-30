@@ -1,14 +1,9 @@
 // Playing by ear and Theory: every item in every key can be asked, what sounds is what is asked, and the answers are judged as a player means them.
-//   swiftc -swift-version 5 -o check-quiz check-quiz.swift(as main.swift) ../PianoTraining/{Quiz,Theory,TheoryOrder,KeyOrder,Examples,Harmonising,Solo,Rhythm,RhythmWriter,Course,SkillMap,Placement,Pieces,Repertoire,Books,ContentsPage,Taste,LevelGuess,OwnLevels,PieceLookup,SheetEdit,SheetRepair,Sheet,SheetSigns,Signs,SheetPlayed,SheetNotation,TechniqueForms,TechniqueNotation,Engraver,Passage,Swing,Expression,Library,Fit,Statistics,Notices,NoteLog,OwnVerdict,Music,Evenness,Push,Kept,Day,Shade,Bank,ChordTypes,ChordOrder,Technique,Harmony,OwnChords,Accompaniment,Voicing,Lead,Transposing,Leaps,FirstSteps,Explained,Guide,RhythmPieces,RhythmOrder,Areas,Practice,Changes,Ticks,Scale,Together,WorkTime,Returning}.swift; check-quiz FOLDER_FOR_FILES [LIST: print the explanations]
+//   tools/session/build.sh OUT tools/check-quiz.swift; OUT FOLDER_FOR_FILES [LIST: print the explanations]
 import Foundation
 import os
 import SwiftUI
 
-/// In the app from Palette.swift.
-extension Color { static let paper = Color.white }
-extension ShapeStyle where Self == Color { static var reading: Color { .gray } }
-
-let log = Logger(OSLog.disabled)
 var bad = 0
 func expect(_ name: String, _ ok: Bool, _ more: @autoclosure () -> String = "") { print(ok ? "ok  " : "BAD ", name, ok ? "" : more()); if !ok { bad += 1 } }
 

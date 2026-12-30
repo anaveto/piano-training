@@ -165,8 +165,13 @@ extension Sheet {
 
     private func engrave(_ engraver: Engraver, _ most: Int, _ exercise: Int, _ tolerant: Bool, _ flows: Bool, _ empty: Bool, _ stops: Set<Int>) throws -> Engraving {
         var pieces: [Piece] = [], spots: [Engraving.Spot] = [], lines: [Range<Int>] = [], broken: [(line: Int, spot: Engraving.Spot, next: Engraving.Spot)] = []
-        var first = 0, full = 0, rows: [Engraving.Spot: Int] = [:], split: Set<Int> = [], unread: [Int: String] = [:]
+        var first = 0, full = 0.0, rows: [Engraving.Spot: Int] = [:], split: Set<Int> = [], unread: [Int: String] = [:]
         let held = self.ties(), slurs = self.slurs, places = bars.indices.map { moments($0).reduce(0) { $0 + $1.places } }, crowds = places.map { max(1, ($0 + Self.room - 1) / Self.room) }, stops = stops.union(bars.indices.filter { crowds[$0] > 1 }.flatMap { [$0, $0 + 1] })
+
+        // Movements stand by themselves: only the last line of each may be shorter than the page is wide.
+        let heads = Set(movements.map(\.lowerBound) + [bars.count])
+        /// The part of a full bar: half a bar before a repeat sign asks for half of the room, in every metre.
+        func width(_ bar: Int) -> Double { Double(ticks(of: bar)) / Double(max(1, self.time(at: bar).ticks)) }
 
         /// A bar over so many lines.
         func parts(_ bar: Int, _ count: Int, checks: Bool) throws -> [(Piece, [Engraving.Spot])] {
@@ -195,20 +200,24 @@ extension Sheet {
                 lines.append(bar..<bar + 1)
             }
             if own.count > 1 { split.insert(bar) }
-            full = max(full, ticks(of: bar))
+            full = max(full, width(bar))
             first = bar + 1
         }
         while first < bars.count {
             if crowds[first] > 1 { try alone(first, nil); continue }
             // The one beat after a passage stands on its last line.
             let most = first + most + 1 == bars.count && ticks(of: bars.count - 1) < time(at: bars.count - 1).ticks ? most + 1 : most
-            let end = (first + 1..<min(bars.count, first + most) + 1).first { $0 == bars.count || stops.contains($0) || bars[$0].sharps.map { $0 != sharps(at: first) } ?? false || !flows && bars[$0].time.map { $0 != time(at: first) } ?? false || bars[$0].signs?.contains { $0.name == "movement" && $0.tick == 0 } == true } ?? min(bars.count, first + most)
+            let last = (first + 1..<bars.count).first { heads.contains($0) || stops.contains($0) || bars[$0].sharps.map { $0 != sharps(at: first) } ?? false || !flows && bars[$0].time.map { $0 != time(at: first) } ?? false || bars[$0].signs?.contains { $0.name == "movement" && $0.tick == 0 } == true } ?? bars.count
+            if heads.contains(first) { full = 0 }
+            // Before a new key within a movement the last two lines share their bars, so that none stands alone over the whole width.
+            let end = last - first <= most ? last : first + (heads.contains(last) || last - first >= 2 * most ? most : (last - first + 1) / 2)
             var number = end - first
             while true {
                 do {
                     let (music, own) = try music(first..<first + number, ties: held, slurs: slurs, empty: empty)
-                    // Fewer bars than on the lines before are as wide as those, and the rest of the line stays empty; so does half of it beside a single bar.
-                    let here = (first..<first + number).reduce(0) { $0 + ticks(of: $1) }, share = full > 0 ? Double(here) / Double(full) : bars.count == 1 ? 0.5 : 1
+                    // Fewer bars at the end of a movement are as wide as those on the lines before, and the rest of the line stays empty; so does half of it beside a single bar.
+                    let here = (first..<first + number).reduce(0) { $0 + width($1) }, isAlone = number == 1 && (most > 1 || bars.count == 1)
+                    let share = !isAlone && !heads.contains(end) ? 1 : full > 0 ? here / full : isAlone ? 0.5 : 1
                     var piece: Piece?
                     for wide in number < end - first ? [] : number > 1 ? [1, 1.35] : [1, 1.35, 1.8, 2.5] where piece == nil && wide * share < 0.8 && (number > 1 || Double(places[first]) <= wide * share * Double(Self.room)) {
                         do {
@@ -334,7 +343,7 @@ extension Sheet {
         for own in drawn { octaves += [own.begin, own.end, own.staff, own.up] }
         let stops = Set(ties.filter { range.contains($0.key.bar) && range.contains($0.value.bar) }.map(\.value)), sharps = sharps(at: range.lowerBound)
         for number in range {
-            let bar = bars[number], whole = ticks(of: number), measure = Node("measure", ["number": "\(number + 1)"])
+            let bar = bars[number], whole = ticks(of: number), measure = Node("measure", ["number": "\(number + 1 - (isFile ? bars[...number].lastIndex { $0.isFirst == true } ?? 0 : 0))"])
             var now = 0
             func text(_ clef: Clef) -> Node {
                 Node("clef", ["number": "\(clef.staff + 1)"], [Node("sign", text: clef.sign), Node("line", text: "\(clef.line)")])

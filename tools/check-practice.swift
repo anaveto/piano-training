@@ -91,12 +91,12 @@ func round(of climb: Climb, _ isClean: Bool) -> Climb.Turn { if case .free = cli
     var settings = Settings()
     if let own = environment["GAP"].flatMap(Int.init) { settings.practiceGap = own }
     if let own = environment["BACK"].flatMap(Int.init) { settings.practiceBack = own }
-    var day = environment["FROM"] == nil ? 200 : 360, clock = Calendar.current.date(from: DateComponents(year: 2027, month: 1, day: 4, hour: 18))!
+    var day = environment["FROM"] == nil ? Date.days(since: 2026) : 360, clock = Calendar.current.date(from: DateComponents(year: 2027, month: 1, day: 4, hour: 18))!
     (Speeds.shared, Shades.shared, Returning.shared) = (Speeds(isKept: false), Shades(isKept: false), Returning(isKept: false))
     Speeds.shared.today = { day }; Shades.shared.today = { day }
     // Two passages of four bars in the middle of a piece.
     var piece = Work(id: "piece", sheet: Sheet(), source: .hand)
-    piece.sheet.bars = (0..<32).map { _ in Sheet.Bar() }
+    piece.sheet.bars = (0..<32).map { _ in var bar = Sheet.Bar(); bar.voices[0].events[0].pitches = [Sheet.Pitch(step: 35, alter: 0)]; return bar }
     piece.excerpts = (0..<2).map { Excerpt(id: "piece/\($0 + 1)", bars: 8 * $0..<8 * $0 + 4) }
     // And one that the app made of bars that went wrong.
     let made = Work(id: "0a1b2c3d", sheet: piece.sheet, source: .own, excerpts: [Excerpt(id: "0a1b2c3d/1", bars: 20..<22)])
@@ -404,7 +404,8 @@ func round(of climb: Climb, _ isClean: Bool) -> Climb.Turn { if case .free = cli
 @MainActor func turns() {
     let settings = Settings(), root = URL(fileURLWithPath: "/dev/null/none"), statistics = Statistics(root)
     statistics.idle = 300
-    var day = 200, clock = Calendar.current.date(from: DateComponents(year: 2027, month: 1, day: 4, hour: 18))!, courses: [Subject: Course] = [:]
+    // From today on: bars wait from the day on which they were added.
+    var day = Date.days(since: 2026), clock = Calendar.current.date(from: DateComponents(year: 2027, month: 1, day: 4, hour: 18))!, courses: [Subject: Course] = [:]
     // A C in each bar: without a note there is nothing to train.
     let sheet = { var own = Sheet(), bar = Sheet.Bar(); bar.voices[0].events[0].pitches = [Sheet.Pitch(step: 35, alter: 0)]; own.bars = Array(repeating: bar, count: 32); return own }()
     func begin(own count: Int = 3) {
@@ -439,10 +440,10 @@ func round(of climb: Climb, _ isClean: Bool) -> Climb.Turn { if case .free = cli
     begin()
     let long = spend(240), had = long.filter { $0.kind == .area && !isOwn($0) }, own = long.filter(isOwn), free = long.filter { $0.kind == .free }
     print("-- four hours: \(long.map(name).joined(separator: ", "))")
-    let open: Set<Subject> = [.notes, .chords, .theory, .rhythm, .byEar, .keys, .technique, .passages]
+    let open: Set<Subject> = [.notes, .chords, .theory, .rhythm, .byEar, .keys, .technique, .transposing, .passages]
     expect("each training has one turn, \(had.count)", had.count == open.count && Set(had.map(\.subject)) == open)
     expect("then come all bars that were added, each once", own.count == 3 && Set(own.compactMap(\.part)).count == 3 && long.prefix(had.count + 3).allSatisfy { $0.kind == .area })
-    expect("then what never runs out, in turn: \(Set(free.map(name)).sorted())", free.count == long.count - had.count - 3 && zip(free, free.dropFirst()).allSatisfy { $0.subject != $1.subject } && Set(free.map(\.subject)) == [.keys, .byEar, .solo])
+    expect("then what never runs out, in turn: \(Set(free.map(name)).sorted())", free.count == long.count - had.count - 3 && zip(free, free.dropFirst()).allSatisfy { $0.subject != $1.subject } && Set(free.map(\.subject)) == [.keys, .byEar, .transposing, .solo])
     expect("without chord symbols Improvisation has two notes", free.filter { $0.subject == .solo }.allSatisfy { $0.part == SoloWay.few.rawValue })
     let next = spend(240)
     expect("the next day all of them again, the bars that were added, too", Set(next.filter { $0.kind == .area && !isOwn($0) }.map(\.subject)) == open && next.filter(isOwn).count == 3)
@@ -456,7 +457,7 @@ func round(of climb: Climb, _ isClean: Bool) -> Climb.Turn { if case .free = cli
         let days = short.indices.filter { short[$0].contains { isOwn($0) ? $0.part == id : $0.subject.rawValue == id } }
         return (id, zip([-1] + days, days + [short.count]).map { $1 - $0 }.max()!)
     }
-    // Eleven turns, three a day.
+    // Twelve turns, three a day.
     expect("on short days everything comes, the longest wait \(gaps.max { $0.gap < $1.gap }!)", gaps.allSatisfy { $0.gap <= 7 })
     expect("nothing without end before that, no training twice on a day", short.joined().allSatisfy { $0.kind == .area } && short.allSatisfy { day in Set(day.filter { !isOwn($0) }.map(\.subject)).count == day.filter { !isOwn($0) }.count })
 

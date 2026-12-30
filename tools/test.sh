@@ -44,11 +44,17 @@ xcodebuild $common -destination "generic/platform=iOS Simulator" build-for-testi
 
 # The simulator's launchd reads this file when it starts; on iOS 27.2 `simctl boot --disabledJob` does nothing.
 quiet() {
-  python3 -I - "$1" "$here/quiet-simulator.txt" <<'PY'
-import os, plistlib, sys
+  python3 -I - "$1" "$here/quiet-simulator.txt" "$bundle" <<'PY'
+import os, plistlib, sqlite3, sys
 folder = f"/private/var/tmp/com.apple.CoreSimulator.SimDevice.{sys.argv[1]}"; name = folder + "/disabled.plist"; os.makedirs(folder, mode=0o700, exist_ok=True)
 saved = plistlib.load(open(name, "rb")) if os.path.exists(name) else {}; saved |= {line.strip(): True for line in open(sys.argv[2]) if line.startswith("com.")}
 plistlib.dump(saved, open(name + ".new", "wb")); os.rename(name + ".new", name)
+# The size of the app's window, one for each way the iPad is held, stays through a new installation: after a test in a small window the next one would begin in it.
+state = os.path.expanduser(f"~/Library/Developer/CoreSimulator/Devices/{sys.argv[1]}/data/Library/FrontBoard/applicationState.db")
+if os.path.exists(state):
+    with sqlite3.connect(state, timeout=20) as db:
+        db.execute("""DELETE FROM kvs WHERE application_identifier IN (SELECT id FROM application_identifier_tab WHERE application_identifier = ?)
+                      AND key IN (SELECT id FROM key_tab WHERE key = 'SBApplicationLastWindowSizePerDisplayOrdinalKey')""", (sys.argv[3],))
 PY
 }
 

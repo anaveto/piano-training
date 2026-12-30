@@ -67,7 +67,7 @@ func expect(_ name: String, _ ok: Bool) { if !ok { failed += 1 }; print(ok ? "ok
             r.resume(); hand.again()
             continue
         }
-        guard own.stage == .asked, let asked = r.asked, r.phase == .paused else { odd.append("\(way): not asked after \(Int(Clock.now - begun)) s: \(r.phase), exercise \(r.playing), free \(r.passages[r.playing].isFree), waits at \(r.passages[r.playing].waiting ?? -1), wrong key \(wrong.map { "\($0.key) at \($0.tick)" } ?? "none")"); break }
+        guard own.stage == .asked, let asked = r.atVerdict, r.phase == .paused else { odd.append("\(way): not asked after \(Int(Clock.now - begun)) s: \(r.phase), exercise \(r.playing), free \(r.passages[r.playing].isFree), waits at \(r.passages[r.playing].waiting ?? -1), wrong key \(wrong.map { "\($0.key) at \($0.tick)" } ?? "none")"); break }
         let report = r.report, accuracy = r.accuracy, answered = r.answered, playing = r.playing
         hand.go(Clock.now + 30)
         if own.stage != .asked || r.answered != answered || r.playing != playing { odd.append("goes on without a verdict") }
@@ -112,7 +112,7 @@ func expect(_ name: String, _ ok: Bool) { if !ok { failed += 1 }; print(ok ? "ok
     r.start(settings, waiting: false)
     hand.go(r.passages[0].end + 0.3)
     r.pause()
-    expect("a pause just after the last note asks for the verdict", r.verdict.stage == .asked && r.asked === r.passages[0] && r.passages[0].isWithheld)
+    expect("a pause just after the last note asks for the verdict", r.verdict.stage == .asked && r.atVerdict === r.passages[0] && r.passages[0].isWithheld)
     r.verdict.act(.right); r.verdict.act(.confirm); hand.again()
     let half = r.passages[1].start + (r.passages[1].end - r.passages[1].start) / 2
     hand.go(half); r.pause()
@@ -147,7 +147,7 @@ func expect(_ name: String, _ ok: Bool) { if !ok { failed += 1 }; print(ok ? "ok
         hand.go(Clock.now + 30) { r.verdict.isOpen }
         r.verdict.act(.right)
         expect("a key after the last bar is no mistake: \(r.verdict.said ?? "not asked")", r.verdict.judged?.isCorrect == true)
-        guard let asked = r.asked else { return }
+        guard let asked = r.atVerdict else { return }
         r.hear(asked, asWritten: true)
         let isHeard = r.hearing != nil, stops = player.stops
         r.verdict.act(.confirm); hand.again()
@@ -179,7 +179,7 @@ func expect(_ name: String, _ ok: Bool) { if !ok { failed += 1 }; print(ok ? "ok
         let next = r.passages[r.playing]
         expect("I can't play this, just after one that was \(isAlone ? "left alone" : "played"): it is passed once", !r.verdict.isOpen && r.phase == .playing && next !== own && r.answered == r.playing)
         hand.go(Clock.now + 300) { r.verdict.isOpen }
-        expect("the next one is asked about as always", r.asked != nil && r.asked?.isPlayed == true && r.asked === r.passages[r.playing])
+        expect("the next one is asked about as always", r.atVerdict != nil && r.atVerdict?.isPlayed == true && r.atVerdict === r.passages[r.playing])
         r.stop()
     }
     UserDefaults.standard.register(defaults: ["checkUp": false])

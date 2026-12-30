@@ -269,6 +269,7 @@ struct MusicPage: View {
             counting(countOff(over: row, in: rows))
             if row.line.start == 0, !row.passage.goesOn || reader.phase != .playing { heading(row.passage) }
             SwingMarks(row.passage.piece, row.line, width: reader.width)
+            WayMarks(row, width: reader.width)
             if case let own = row.passage.symbols, !own.isEmpty { SymbolsView(row: row, symbols: own, width: reader.width) }
             let ending = reader.ending(of: row)
             LineView(row: row, reader: reader, settings: settings, isEnd: ending != .goesOn)
@@ -308,7 +309,7 @@ struct MusicPage: View {
     private func high(_ row: SightReader.Row, _ width: Double) -> Double {
         let words = row.line.start > 0 || row.passage.goesOn ? 0 : (row.passage.caption == nil ? 0 : 56) + (row.passage.target == nil ? 0 : 32) + (row.passage.isPractice ? 32 : 0), symbols = row.passage.tapping?.symbols ?? []
         return Double(row.line.height) * width / (Drawing.margin + reader.width) + Double(20 + words + (symbols.isEmpty ? 0 : symbols.contains { !$0.more.isEmpty } ? 66 : 46))
-            + (SwingMarks(row.passage.piece, row.line, width: reader.width) == nil ? 0 : SwingMarks.height + 4)
+            + (SwingMarks(row.passage.piece, row.line, width: reader.width) == nil ? 0 : SwingMarks.height + 4) + (WayMarks(row, width: reader.width) == nil ? 0 : WayMarks.height + 4)
             + Double([countOff(over: row, in: reader.rows), countOff(under: row)].count { $0 != nil }) * (CountOff.height + 4)
     }
 
@@ -454,13 +455,13 @@ private struct Foot: View {
             if reader.asksDone {
                 Button { reader.done() } label: {
                     VStack(spacing: 0) {
-                        Text("Done").font(.title3.bold())
+                        Text(reader.asksNext ? "Next movement" : "Done").font(.title3.bold())
                         // The right pedal belongs to the music here.
                         if case let own = settings[act: .confirm].filter({ $0 != 64 }), !own.isEmpty { Text("or \(Act.names(own))").font(.footnote) }
                     }
                     .fixedSize().frame(minWidth: 130, minHeight: 44)
                 }
-                .buttonStyle(.main).accessibilityLabel("Done")
+                .buttonStyle(.main).accessibilityLabel(reader.asksNext ? "Next movement" : "Done")
             }
         }
         .padding(.horizontal, 20).frame(height: 72)
@@ -667,6 +668,7 @@ struct LineView: View {
             let scale = size.width / (Drawing.margin + reader.width)
             context.scaleBy(x: scale, y: scale)
             context.translateBy(x: Drawing.margin, y: 0)
+            WayMarks.grounds(row).forEach { context.fill(Path(roundedRect: $0, cornerRadius: Drawing.space / 2), with: .color(.way.opacity(0.6))) }
             row.drawing.draw(in: context, with: (isEnd ? row.closing : []) + row.drawing.around.filter { passage.isSeen($0.note) }.flatMap(\.paths)) { note in
                 guard passage.isSeen(note) else { return nil }
                 if colored, let mark = passage.shown(note) { return .color(settings.color(mark)) }

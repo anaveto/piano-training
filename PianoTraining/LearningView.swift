@@ -98,8 +98,8 @@ struct LearningView: OpenPage {
         guard let piece else { return }
         let own = switch stage {
         case .section(let bars), .join(let bars): SightReader.Part.steady(section(bars, piece))
-        case .spot(let bars): SightReader.Part(id: id, bars: bars, tempo: max(10, piece.sheet.tempo))
-        case .firstReading, .secondReading, .free, .whole: SightReader.Part(id: id, bars: 0..<piece.sheet.bars.count, tempo: max(10, piece.sheet.tempo), isFree: stage != .whole, asPrinted: stage == .whole || stage == .free)
+        case .spot(let bars): SightReader.Part(id: id, bars: bars, tempo: max(10, Int(piece.sheet.speed(at: bars.lowerBound))))
+        case .firstReading, .secondReading, .free, .whole: SightReader.Part(id: id, bars: 0..<piece.sheet.bars.count, tempo: max(10, Int(piece.sheet.speed(at: 0))), isFree: stage != .whole, asPrinted: stage == .whole || stage == .free)
         }
         running = (stage, piece.plays)
         log.notice("step by step \(id, privacy: .public): \(String(describing: stage), privacy: .public), tempo \(own.tempo) of \(piece.sheet.tempo)\(own.pushes || own.isFree ? "" : ", steady", privacy: .public)")
@@ -107,7 +107,7 @@ struct LearningView: OpenPage {
     }
 
     /// A section begins well below the piece's tempo.
-    private func section(_ bars: Range<Int>, _ piece: Work) -> SightReader.Part { SightReader.Part(id: id, bars: bars, tempo: max(10, piece.sheet.tempo * 60 / 100), pushes: true) }
+    private func section(_ bars: Range<Int>, _ piece: Work) -> SightReader.Part { SightReader.Part(id: id, bars: bars, tempo: max(10, Int(piece.sheet.speed(at: bars.lowerBound)) * 60 / 100), pushes: true) }
 
     /// What the last step brought, once its page is closed.
     private func finish() {
