@@ -2037,6 +2037,21 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
         expect("improvisation\(isCheckUp ? ", check-up" : ""): the same after a pause\(odd.isEmpty ? "" : ": \(odd)")", odd.isEmpty && said == 1 && trainer.course.isPlacing == isCheckUp)
     }
     UserDefaults.standard.register(defaults: ["checkUp": false])
+    // A line to copy, of which one key is too little for a result: with it the line comes again in free tempo, without it as before.
+    let goesOn = [true, false].map { strikes in
+        var settings = Settings(); (settings.autoSolo, settings.solo.bars, settings.solo.tempo, settings.solo.matches, settings.gap, settings.gapSame) = (false, 8, 200, 1, 2, 2)
+        let (reader, player, statistics, _) = session(.solo, settings), trainer = Soloist(player, statistics, reader.course)
+        trainer.enter(); trainer.start(settings, waiting: false)
+        wait(60) { trainer.phase == .playing && trainer.beat >= 0 && trainer.exercise!.isUsers(Double(trainer.beat) + 0.1) }
+        if strikes { trainer.key(60, true, at: now, velocity: 60); wait(0.1); trainer.key(60, false, at: now) }
+        wait(120) { trainer.phase == .said }
+        let report = trainer.report ?? "", item = trainer.exercise?.line
+        wait(60) { trainer.phase == .playing }
+        let own = "\(report); then \(trainer.isFree ? "free" : "beat"), \(trainer.exercise?.line == item ? "the same" : "another line")"
+        trainer.stop()
+        return own
+    }
+    expect("improvisation, one key and none: \(goesOn)", goesOn == ["Broken off: in free tempo, then once more with the metronome; then free, the same", "Nothing was played; then beat, the same"])
 }
 
 /// Music that says that it is swung: the exercises in a row in one key are all swung alike or all straight, and only those are played through; the ticks
