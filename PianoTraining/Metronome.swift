@@ -168,15 +168,117 @@ struct MetronomeSounds: Equatable, Sendable {
     }
 }
 
-/// The listen button: 60 beats a minute, with one subdivision between each pair of beats, so that both chosen sounds are heard.
-enum MetronomeAudition {
-    static let tempo = 60
-    static let beatSeconds = 60.0 / Double(tempo)
-    static let interval = beatSeconds / 2
+/// The beat and subdivision levels of the metronome, each 5...100 % of its own level, saved per output kind. An older single level seeds both.
+struct MetronomeLevels: Equatable, Sendable {
+    var beat: Int, subdivision: Int
 
-    /// The click at `index` of the audition: every other one is a beat, the ones between are subdivisions.
-    static func click(_ index: Int) -> (strong: Bool, between: Bool) {
-        (strong: index % 2 == 0, between: index % 2 != 0)
+    static let first = MetronomeLevels(beat: 100, subdivision: 100)
+    static let beatKey = "clickBeatLevel", subdivisionKey = "clickSubdivisionLevel", legacyKey = "clickLevel"
+
+    init(beat: Int, subdivision: Int) {
+        self.beat = MetronomeGain.clamp(beat)
+        self.subdivision = MetronomeGain.clamp(subdivision)
+    }
+
+    static func load(from defaults: UserDefaults = .standard) -> MetronomeLevels {
+        let old = defaults.object(forKey: legacyKey) as? Int
+        return MetronomeLevels(beat: (defaults.object(forKey: beatKey) as? Int) ?? old ?? first.beat,
+                               subdivision: (defaults.object(forKey: subdivisionKey) as? Int) ?? old ?? first.subdivision)
+    }
+
+    func save(to defaults: UserDefaults = .standard) {
+        defaults.set(beat, forKey: Self.beatKey)
+        defaults.set(subdivision, forKey: Self.subdivisionKey)
+    }
+}
+
+/// A time signature for the listen metronome: groups of the denominator's notes (4/4 as four groups of one, 6/8 as two of three, 7/8 as 2+2+3),
+/// with the same beat lengths and strong beats as the rhythm metres (`Metre` in `Rhythm.swift`).
+struct MetronomeMetre: Hashable, Identifiable, Sendable {
+    let groups: [Int], unit: Int
+
+    var beats: Int { groups.reduce(0, +) }
+    var ticks: Int { beats * 1920 / unit }
+    private var isEven: Bool { Set(groups).count == 1 }
+    var id: String { name }
+    var name: String { "\(beats)/\(unit)" + (isEven ? "" : " (\(groups.map(String.init).joined(separator: "+")))") }
+
+    /// The beats of a bar, by their length in ticks.
+    var lengths: [Int] {
+        let one = 1920 / unit, groups = groups.count > 1 && unit == 8 ? groups.flatMap { $0 == 4 ? [2, 2] : [$0] } : groups
+        guard Set(groups).count == 1 else { return unit < 8 ? Array(repeating: one, count: beats) : groups.map { $0 * one } }
+        let own = groups[0] * one, isBeat = groups[0] == 3 ? groups.count > 1 || unit > 4 : groups.count > 1 && own <= (groups[0] == 4 ? 480 : 960)
+        return isBeat ? groups.map { _ in own } : Array(repeating: one, count: beats)
+    }
+
+    /// The first beat of a bar, and in grouped simple metres the first of each group.
+    var strong: Set<Int> { unit < 8 && !isEven ? Set(groups.indices.map { groups[..<$0].reduce(0, +) * 1920 / unit }) : [0] }
+
+    /// Three parts to a dotted beat (6/8, 6/4), two to every other beat.
+    static func subdivisions(of length: Int) -> Int { [720, 1440, 2880].contains(length) ? 3 : 2 }
+
+    static let fourFour = MetronomeMetre([4], 4)
+    static let all: [MetronomeMetre] = [
+        .fourFour, MetronomeMetre([3], 4), MetronomeMetre([2], 4), MetronomeMetre([2], 2), MetronomeMetre([3], 2), MetronomeMetre([4], 2),
+        MetronomeMetre([3, 2], 4), MetronomeMetre([2, 3], 4), MetronomeMetre([3, 3], 4), MetronomeMetre([7], 4), MetronomeMetre([3, 3, 3], 4),
+        MetronomeMetre([3, 3, 3, 3], 4), MetronomeMetre([3], 8), MetronomeMetre([3, 3], 8), MetronomeMetre([3, 3, 3], 8),
+        MetronomeMetre([3, 3, 3, 3], 8), MetronomeMetre([3, 2], 8), MetronomeMetre([2, 3], 8), MetronomeMetre([2, 2, 3], 8),
+        MetronomeMetre([2, 3, 2], 8), MetronomeMetre([3, 2, 2], 8), MetronomeMetre([3, 3, 2], 8), MetronomeMetre([2, 2, 2, 2], 8),
+        MetronomeMetre([3, 3, 2, 2], 8), MetronomeMetre([3, 3, 3, 2], 8), MetronomeMetre([2, 2, 2, 3], 8), MetronomeMetre([3, 3, 2, 2, 2], 8),
+        MetronomeMetre([5], 16), MetronomeMetre([7], 16),
+    ]
+
+    static func named(_ name: String) -> MetronomeMetre? { all.first { $0.name == name } }
+}
+
+/// The listen button: any tempo from 10 to 400 quarter notes a minute and any time signature in `MetronomeMetre.all`.
+/// A bar has a beat click on each beat and subdivision clicks evenly between them, repeated at `barSeconds`.
+struct MetronomeAudition: Equatable, Sendable {
+    struct Click: Equatable, Sendable {
+        let at: Double, strong: Bool, between: Bool
+    }
+
+    static let tempoRange = 10...400
+    static let tempoKey = "listenTempo", metreKey = "listenMetre"
+    static let first = MetronomeAudition(tempo: 60, metre: .fourFour)
+
+    let tempo: Int, metre: MetronomeMetre
+
+    init(tempo: Int, metre: MetronomeMetre) {
+        self.tempo = Self.clamp(tempo)
+        self.metre = metre
+    }
+
+    static func clamp(_ tempo: Int) -> Int { min(tempoRange.upperBound, max(tempoRange.lowerBound, tempo)) }
+
+    static func load(from defaults: UserDefaults = .standard) -> MetronomeAudition {
+        let savedTempo = defaults.object(forKey: tempoKey) as? Int ?? first.tempo
+        let savedMetre = defaults.string(forKey: metreKey).flatMap(MetronomeMetre.named) ?? first.metre
+        return MetronomeAudition(tempo: savedTempo, metre: savedMetre)
+    }
+
+    func save(to defaults: UserDefaults = .standard) {
+        defaults.set(tempo, forKey: Self.tempoKey)
+        defaults.set(metre.name, forKey: Self.metreKey)
+    }
+
+    /// Seconds of one bar: ticks are 1/480 of a quarter note, and `tempo` counts quarter notes a minute.
+    var barSeconds: Double { Double(metre.ticks) / 480 * 60 / Double(tempo) }
+
+    /// The clicks of one bar: each beat, then its subdivisions at equal parts of the beat.
+    func clicks() -> [Click] {
+        let lengths = metre.lengths, strong = metre.strong
+        var out: [Click] = [], tick = 0
+        for length in lengths {
+            let start = Double(tick) / 480 * 60 / Double(tempo), seconds = Double(length) / 480 * 60 / Double(tempo)
+            let parts = MetronomeMetre.subdivisions(of: length)
+            out.append(Click(at: start, strong: strong.contains(tick), between: false))
+            for part in 1..<parts {
+                out.append(Click(at: start + seconds * Double(part) / Double(parts), strong: false, between: true))
+            }
+            tick += length
+        }
+        return out
     }
 }
 
