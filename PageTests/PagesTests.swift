@@ -22,7 +22,7 @@ import Testing
 
     /// `known`: a button that shows that it is the page.
     private func look(_ page: some View, _ size: CGSize, _ known: String) async throws {
-        let drawn = try await Drawn(page, size); defer { drawn.close() }
+        let drawn = Drawn(page, size); defer { drawn.close() }
         try await drawn.through { screen in
             if screen == 1 { #expect(drawn.controls.contains { $0.name == known }) }
             #expect(drawn.faults.isEmpty, "screen \(screen)")

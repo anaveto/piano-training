@@ -31,7 +31,7 @@ Tests use [Swift Testing](https://developer.apple.com/documentation/testing): on
 
 ## Drawn pages
 
-`Drawn(page, Drawn.upright)` turns the iPad, puts a page into a window of the app and gives back its picture, the places of its buttons and which of them cover each other (`PageTests/Drawing.swift`). `through` goes from its top to its end, a screen at a time. `tools/test.sh OUTPUT_DIR PageTests.PagesTests` runs one group.
+`Drawn(page, Drawn.upright)` puts a page into a window of the app, as large as an iPad held that way, and gives back its picture, the places of its buttons and which of them cover each other (`PageTests/Drawing.swift`). `through` goes from its top to its end, a screen at a time. `tools/test.sh OUTPUT_DIR PageTests.PagesTests` runs one group.
 
 ## Versions
 
