@@ -830,8 +830,7 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
         trainer.enter(); trainer.start(settings, waiting: false)
         return (name: "\(id) at \(tempo)", tempo, parts, player, trainer, swing: Double(settings.solo.swing) / 100)
     }
-    let end = Date.now + 13
-    while Date.now < end { RunLoop.main.run(mode: .default, before: min(end, .now + 0.005)) }
+    wait(13)
     for (name, tempo, parts, player, trainer, swing) in solos {
         let all = (player.clicks.map(\.at) + player.between).sorted(), beat = 60 / Double(tempo), isSwung = trainer.exercise!.isSwung
         // Each click as a part of its beat.
@@ -1662,8 +1661,9 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
 }
 
 @MainActor func wait(_ seconds: Double, until isDone: () -> Bool = { false }) {
-    let end = Date.now + seconds
-    while Date.now < end, !isDone() { RunLoop.main.run(mode: .default, before: min(end, .now + 0.005)) }
+    let end = Date.now + seconds, ahead = Clock.now - ProcessInfo.processInfo.systemUptime
+    // The time stands still but for what a check moves it: here it goes on by itself.
+    while Date.now < end, !isDone() { RunLoop.main.run(mode: .default, before: min(end, .now + 0.001)); Clock.now = ProcessInfo.processInfo.systemUptime + ahead }
 }
 
 /// Playing by ear, Theory, Ear and Chord notation after a wrong answer: the right one counts as it is played, at once, with keys still down and while the question sounds again; and a pause keeps the question.
