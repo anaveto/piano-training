@@ -13,7 +13,7 @@ final class Soloist {
     /// The notes that fit stand on the keyboard on the page.
     private(set) var shows = true
     /// The last half beat that began; before 0 it is counted off.
-    private(set) var beat = -4.0
+    private(set) var beat = -1.0
     /// The keys that are down, with whether they fit; and those that the app plays.
     private(set) var pressed: [Int: Bool] = [:]
     private(set) var sounding: Set<Int> = []
@@ -101,7 +101,7 @@ final class Soloist {
     var isAttended: Bool { phase == .playing && beat < 0 }
 
     /// The app plays something alone that is to be answered.
-    var takesTurns: Bool { exercise.map { $0.lead > 4 || $0.way == .fours } ?? false }
+    var takesTurns: Bool { exercise.map { $0.isHeard || $0.way == .fours } ?? false }
     var turn: Turn? {
         guard phase == .playing, takesTurns, let exercise else { return nil }
         if asksDone { return .play }
@@ -118,7 +118,7 @@ final class Soloist {
         task?.cancel()
         player.stop()
         player.stopClicks()
-        (beat, sounding, pressed, asksDone) = (-4, [], [:], false)
+        (beat, sounding, pressed, asksDone) = (-1, [], [:], false)
     }
 
     func key(_ note: Int, _ down: Bool, at time: Double, velocity: Int = 0) {
@@ -178,14 +178,17 @@ final class Soloist {
         if exercise?.isAnswered == true, !settings.once, !isCheckUp { reading = AtSight() }
     }
 
-    /// The same line or the same fours each time; the player's own line comes only the first time.
-    private func make() {
+    /// The same line or the same fours each time; the player's own line comes only the first time. `set`: what is set for the beats before it, a time in beats at 60 a minute.
+    private func make(counting set: Int? = nil) {
         let own = settings.solo, isAgain = reading != nil
+        // After a line that was heard as between two rounds in one key; for none a bar.
+        let set = chosen?.way != .fours && (own.listens || isFree) ? settings.gapSame : set ?? settings.countdown, count = set == 0 ? 4 : (set * tempo + 59) / 60
         exercise = chosen.map { SoloExercise($0.progression, $0.way, in: $0.key, bars: own.bars, turn: number, chords: own.chords, bass: own.bass,
-                                               plan: .init(listens: own.listens || isFree, matches: own.matches, frees: isAgain ? 0 : own.frees, along: own.along, rest: own.rest)) }
+                                               plan: .init(listens: own.listens || isFree, matches: own.matches, frees: isAgain ? 0 : own.frees, along: own.along, rest: own.rest), count: count) }
     }
 
-    private func play() {
+    private func play(counting set: Int? = nil) {
+        make(counting: set)
         guard let exercise else {
             log.error("no exercise for improvisation: \(self.item ?? "\(self.settings.solo.list.count) chosen", privacy: .public)")
             return stop()
@@ -252,8 +255,10 @@ final class Soloist {
             isFree.toggle()
             make()
         }
-        try await pause(seconds(Double(max(2, self.exercise?.key.sharps == last ? settings.gapSame : settings.gap))))
-        play()
+        let set = self.exercise?.key.sharps == last ? settings.gapSame : settings.gap
+        // What is not counted off, as it is heard first, waits as long.
+        try await pause(Double(self.exercise?.isHeard == true ? max(2, set) : 2))
+        play(counting: set)
     }
 
     /// The exercise is left, and nothing of it counts: the next one comes. In a check-up it is "I can't play this".

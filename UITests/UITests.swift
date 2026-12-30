@@ -1131,7 +1131,7 @@ final class UITests: XCTestCase {
     func testImprovisation() {
         func begin(_ way: String, _ progression: String, _ steps: [String], _ more: String = "") {
             app.terminate()
-            let settings = "{\"autoSolo\":false,\"gap\":16,\"gapSame\":16,\"solo\":{\"progressions\":[\"\(progression)\"],\"ways\":[\"\(way)\"],\"tempo\":180\(more)}}"
+            let settings = "{\"autoSolo\":false,\"gap\":5,\"gapSame\":5,\"solo\":{\"progressions\":[\"\(progression)\"],\"ways\":[\"\(way)\"],\"tempo\":180\(more)}}"
             app.launchArguments = ["-checkUp", "NO", "-settings", "<" + Data(settings.utf8).map { String(format: "%02x", $0) }.joined() + ">"]
             app.launch()
             for name in ["leave", "add A"] + steps { step(name) }
@@ -2309,7 +2309,7 @@ final class UITests: XCTestCase {
             if name != "first" { said("(?s).*100 ?% right.*", 90) }
         }
         for (way, progression) in [("few", "I-V-vi-IV"), ("altered", "ii7-V7-Imaj7*2")] {
-            begin("{\"autoSolo\":false,\"gap\":16,\"gapSame\":16,\"solo\":{\"progressions\":[\"\(progression)\"],\"ways\":[\"\(way)\"],\"tempo\":180}}", "Improvisation")
+            begin("{\"autoSolo\":false,\"gap\":5,\"gapSame\":5,\"solo\":{\"progressions\":[\"\(progression)\"],\"ways\":[\"\(way)\"],\"tempo\":180}}", "Improvisation")
             XCTAssertTrue(app.buttons["Start"].waitForExistence(timeout: 5))
             shot("\(way) chosen")
             step("pedal")

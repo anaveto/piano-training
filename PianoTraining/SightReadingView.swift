@@ -553,10 +553,11 @@ struct CountOff: View {
         HStack(spacing: 12) {
             Text(beats.map { "Count-off: \($0) beat\($0 == 1 ? "" : "s")" } ?? "Count-off").font(.headline)
             TimelineView(.animation(minimumInterval: 0.05, paused: reader.phase != .playing)) { _ in
-                let done = reader.counted(after: row)
-                HStack(spacing: 8) {
+                // A long one gets smaller dots.
+                let done = reader.counted(after: row), size = 14 * min(1, 24 / Double(max(1, beats ?? 0)))
+                HStack(spacing: size * 4 / 7) {
                     ForEach(0..<(beats ?? 0), id: \.self) { beat in
-                        Circle().fill(beat < done ? Color.accentColor : .clear).overlay { Circle().strokeBorder(Color.accentColor, lineWidth: 2) }.frame(width: 14, height: 14)
+                        Circle().fill(beat < done ? Color.accentColor : .clear).overlay { Circle().strokeBorder(Color.accentColor, lineWidth: size / 7) }.frame(width: size, height: size)
                     }
                 }
             }

@@ -1731,7 +1731,7 @@ final class SightReader {
 
     /// The wait after the last exercise, in which the notes that were hidden can be looked at.
     private func stay(_ passage: Passage) -> Double {
-        passage.secret.isEmpty || passage.isStepwise || passage.tapping?.isHeard == true ? 0 : Double(passage.beats.span(max(0, settings.gap - 1))) * passage.tick
+        passage.secret.isEmpty || passage.isStepwise || passage.tapping?.isHeard == true ? 0 : Double(max(0, settings.gap - 1))
     }
 
     /// The next passage of a piece: the course names it and its key. One that cannot be engraved is left out.
@@ -2286,7 +2286,7 @@ final class SightReader {
     private func tellGap() {
         let passage = passages[playing], last = passages[playing - 1], isSame = passage.piece.key.sharps == last.piece.key.sharps && passage.shift == last.shift
         let why = passage.comesLate ? "it came late" : isOnePiece(passage, after: last) ? "it goes on as one piece" : "as set"
-        log.notice("\(self.counted) beats counted before \(passage.id, privacy: .public), \(self.silence(before: passage, after: last)) silent, \(self.looks(passage)) to look: \(why, privacy: .public); set are \(isSame ? self.settings.gapSame : self.settings.gap) for \(isSame ? "the same key" : "another key", privacy: .public)")
+        log.notice("\(self.counted) beats counted before \(passage.id, privacy: .public), \(self.silence(before: passage, after: last)) silent, \(self.looks(passage)) to look: \(why, privacy: .public); set are \(isSame ? self.settings.gapSame : self.settings.gap) at 60 for \(isSame ? "the same key" : "another key", privacy: .public)")
     }
 
     /// The beats that are set, by the key signatures. For none a bar or more, where the music does not go on: what changes is heard before it is played.
@@ -2294,8 +2294,7 @@ final class SightReader {
         let own = passage.piece.key.sharps == last.piece.key.sharps && passage.shift == last.shift ? settings.gapSame : settings.gap
         // Whole bars, three beats at least.
         let bar = passage.beats.count
-        if asksByEar { return max(bar, own) }
-        return own == 0 ? (3 + bar - 1) / bar * bar : own
+        return own == 0 ? (3 + bar - 1) / bar * bar : passage.beats.counted(own, at: passage.pace)
     }
 
     /// Without a wait the music goes on as if it were one piece, and nothing on the page parts it: no heading. What has another key, metre or
@@ -2311,11 +2310,12 @@ final class SightReader {
     private func silence(before passage: Passage, after last: Passage) -> Int { !passage.comesLate ? 0 : wait(before: passage, after: last).silent }
 
     /// For one that was not there yet. As many are counted as are set, in any case. The first one may have sounded when the last bar was over (sound); else those in which the last one is
-    /// judged stand before them, and with another exercise it takes two seconds at least.
+    /// judged stand before them. With another exercise it takes two seconds at least.
     private func wait(before passage: Passage, after last: Passage) -> (silent: Int, counted: Int) {
         let own = beats(before: passage, after: last), second = 1 / passage.pace / Double(passage.beat)
-        if passage.isRung || isRound(passage, last) { return (0, own) }
-        return (max(Int(Self.judging * second + 0.1) + 1, Int((Self.breath * second).rounded(.up)) - own), own)
+        if isRound(passage, last) { return (0, own) }
+        let least = Int((Self.breath * second).rounded(.up))
+        return passage.isRung ? (0, max(own, least)) : (max(Int(Self.judging * second + 0.1) + 1, least - own), own)
     }
 
     /// The silent beats before those, to look at the exercise.
@@ -2364,8 +2364,8 @@ final class SightReader {
             if passages[playing].isScheduled { wait() } else { countIn() }
             return goOn()
         }
-        let first = passages[playing], piece = first.piece, tick = first.pace, number = max(0, first.beats.number(at: Double(from)))
-        let start = Self.now + settings.countWait + (phase == .paused ? 0 : Double(settings.options.look)) - first.sounds(from - first.beats.span(settings.countdown, before: number)) * tick
+        let first = passages[playing], piece = first.piece, tick = first.pace, number = max(0, first.beats.number(at: Double(from))), count = first.beats.counted(settings.countdown, at: tick, before: number)
+        let start = Self.now + settings.countWait + (phase == .paused ? 0 : Double(settings.options.look)) - first.sounds(from - first.beats.span(count, before: number)) * tick
         if phase == .paused {
             let next = first.next ?? piece.ticks
             first.resume(at: next, from: from, start: start)
@@ -2374,18 +2374,18 @@ final class SightReader {
             schedule(first, at: start)
         }
         for index in passages.indices.dropFirst(playing + 1) { schedule(passages[index], at: beginning(of: passages[index], after: passages[index - 1])) }
-        click = (playing, number - settings.countdown)
+        click = (playing, number - count)
         touched = Self.now
         current = row(at: from)
-        (moved, counted) = (0, settings.countdown)
+        (moved, counted) = (0, count)
         goOn()
     }
 
     /// A round in free tempo that was not begun is counted off as any other, at the start and after a pause.
     private func countIn() {
-        let passage = passages[playing]
-        opening = (Self.now + settings.countWait + Double(passage.beats.span(settings.countdown)) * passage.pace, -settings.countdown)
-        (from, counted, click, current) = (0, settings.countdown, (playing + 1, 0), row(at: 0))
+        let passage = passages[playing], count = passage.beats.counted(settings.countdown, at: passage.pace)
+        opening = (Self.now + settings.countWait + Double(passage.beats.span(count)) * passage.pace, -count)
+        (from, counted, click, current) = (0, count, (playing + 1, 0), row(at: 0))
         moved = 0
     }
 

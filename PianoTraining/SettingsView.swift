@@ -651,7 +651,7 @@ struct BeatRows: Rowed {
     var rows: some Part {
         Section {
             Toggle(.metronome, isOn: $settings.metronome)
-            Number("Count before the start", "How many beats tick before the music begins, and before it goes on after a pause.", usual: first.countdown, $settings.countdown, 1...16) { counted($0, "beat") }
+            Number("Count before the start", "How many beats tick before the music begins, and before it goes on after a pause. \(Waits.about)", usual: first.countdown, $settings.countdown, 1...16, Waits.name)
             Seconds("Wait before the count", "The silence between the start and the first of these beats.", usual: first.countWait, $settings.countWait, least: 0)
             MetronomeBeatVolume()
             MetronomeSubdivisionVolume()
@@ -839,12 +839,14 @@ struct OnceEach: Rowed {
 /// The beats counted off between two exercises.
 struct Waits: Rowed {
     @Binding var settings: Settings
+    static let about = "It is a time, in beats at 60 a minute: at 120 twice as many beats are counted, at 30 half as many."
+    static func name(_ beats: Int) -> String { counted(beats, "beat") + (beats == 0 ? "" : " at 60") }
 
     var rows: some Part {
-        Number("Wait before another key signature", "Beats between two exercises when the key signature changes, to look ahead. At 0 a short count-off of whole bars stays.",
-               usual: Settings.first.gap, $settings.gap, 0...64) { counted($0, "beat") }.padding(.vertical, 6)
-        Number("Wait in the same key signature", "Beats between two exercises in the same key. At 0 they follow each other as one piece where metre and tempo stay the same.",
-               usual: Settings.first.gapSame, $settings.gapSame, 0...64) { counted($0, "beat") }.padding(.vertical, 6)
+        Number("Wait before another key signature", "The count-off between two exercises when the key signature changes, to look ahead. \(Self.about) At 0 a short one of whole bars stays.",
+               usual: Settings.first.gap, $settings.gap, 0...64, Self.name).padding(.vertical, 6)
+        Number("Wait in the same key signature", "The count-off between two exercises in the same key. \(Self.about) At 0 they follow each other as one piece where metre and tempo stay the same.",
+               usual: Settings.first.gapSame, $settings.gapSame, 0...64, Self.name).padding(.vertical, 6)
     }
 }
 

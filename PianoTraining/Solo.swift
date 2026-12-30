@@ -118,6 +118,8 @@ struct SoloExercise {
     /// The line to copy, once round, its beats from 0 on; how many beats that is, how long it is copied, and how long the app plays or counts before the first bar.
     private(set) var line: [Note] = []
     private(set) var round = 0.0, copied = 0.0, lead = 4.0
+    /// The beats that are counted before the first bar.
+    let count: Int
     /// In beats: a longer silence is a gap.
     private var rest = 3.0
 
@@ -160,11 +162,11 @@ struct SoloExercise {
     struct Plan { var listens = true, matches = 1, frees = 1, along = true, rest = 3 }
 
     /// `turn`: which motif, or how the app's phrases go.
-    init(_ progression: Progression, _ way: SoloWay, in key: MusicKey, bars least: Int = 16, turn: Int = 0, chords plays: Bool = true, bass low: Bool = true, plan: Plan? = nil) {
+    init(_ progression: Progression, _ way: SoloWay, in key: MusicKey, bars least: Int = 16, turn: Int = 0, chords plays: Bool = true, bass low: Bool = true, plan: Plan? = nil, count: Int = 4) {
         let once = max(1, Int((4 / Double(progression.bars)).rounded(.up))), plan = way == .fours ? nil : plan
         let rounds = plan.map { max(1, $0.matches + $0.frees) * once } ?? max(1, Int((Double(way == .fours ? max(16, least) : least) / Double(progression.bars)).rounded(.up)))
         let all = Array(repeating: progression.chords, count: rounds).flatMap { $0 }
-        (self.progression, self.way, self.key) = (progression, way, key)
+        (self.progression, self.way, self.key, self.count, lead) = (progression, way, key, count, Double(count))
         // Eight bars, or two turns of the fours, at least.
         bars = progression.bars * rounds
         var moments: [Moment] = [], at = 0.0
@@ -231,13 +233,15 @@ struct SoloExercise {
         }
         let round = Double(4 * once * progression.bars), line = Self.line(moments.filter { $0.from < round }, once * progression.bars, way, motif, turn)
         (self.round, self.line, rest) = (round, line, Double(plan.rest))
-        (copied, lead) = (round * Double(plan.matches), plan.listens ? round + 4 : 4)
+        (copied, lead) = (round * Double(plan.matches), (plan.listens ? round : 0) + Double(count))
         func moved(_ notes: [Note], _ beats: Double) -> [Note] { notes.map { Note(key: $0.key, on: $0.on + beats, off: $0.off + beats, force: $0.force) } }
-        // Before the first bar it sounds as it will; then a bar is counted without it.
+        // Before the first bar it sounds as it will; then the beats are counted without it.
         self.backing = (plan.listens ? moved(backing.filter { $0.on < round }, -lead) : []) + backing
         phrases = (plan.listens ? moved(line, -lead) : []) + (plan.along ? (0..<plan.matches).flatMap { moved(line, round * Double($0)) } : [])
     }
 
+    /// The app plays the line before the beats are counted.
+    var isHeard: Bool { lead > Double(count) }
     /// The app plays, and the player answers: by the line that is to be copied, or by four bars after its own.
     var isAnswered: Bool { copied > 0 || way == .fours }
     /// In free tempo the app plays up to this beat, and then the player has all the time.
@@ -246,14 +250,14 @@ struct SoloExercise {
     /// What is asked at a beat.
     enum Stage { case count, listen, copy, own, app }
     func stage(at beat: Double) -> Stage {
-        if beat < 0 { return beat < -4 ? .listen : .count }
+        if beat < 0 { return beat < -Double(count) ? .listen : .count }
         return way == .fours ? isUsers(beat) ? .own : .app : beat < copied ? .copy : .own
     }
 
-    /// The beats left in the bar before the user's part: the one that is counted, or the last one of the app's four.
+    /// The beats left before the user's part: those that are counted, or as many at the end of the app's four bars.
     func left(at beat: Double) -> Int? {
         guard beat < 0 || !isUsers(beat) else { return nil }
-        return (1...4).first { let next = beat.rounded(.down) + Double($0); return next >= 0 && next < beats && isUsers(next) }
+        return (1...(way == .fours ? min(16, count) : count)).first { let next = beat.rounded(.down) + Double($0); return next >= 0 && next < beats && isUsers(next) }
     }
 
     /// A line to copy, of the notes that this way of playing asks for: few notes, the same rhythm in each bar, and small steps from one to the next.
