@@ -48,8 +48,11 @@ extension UITests {
         XCTAssertEqual(colours(2), second)
         step("pedal")
         XCTAssertTrue(begun)
-        hold(40) { colours(2)[2] <= second[2] }
-        XCTAssertGreaterThan(colours(2)[2], second[2])
+        // The piano plays the rest of the line late or not at all, as the pause fell: the coloured notes become more either way.
+        func judged(_ colours: [Int]) -> Int { colours.prefix(3).reduce(0, +) }
+        hold(40) { judged(colours(2)) <= judged(second) }
+        XCTAssertGreaterThan(judged(colours(2)), judged(second))
+        hold(40) { accuracy() >= share }
         XCTAssertLessThan(accuracy(), share)
     }
 
@@ -174,6 +177,7 @@ extension UITests {
 
     /// A picture that the photo app shares opens this one with the choice of what to read.
     func testWayShare() {
+        let began = Date.now
         app.launch()
         app.terminate()
         step("picture")
@@ -181,7 +185,8 @@ extension UITests {
         photos.launch()
         let all = photos.images.matching(NSPredicate(format: "label BEGINSWITH 'Photo, '"))
         // The questions of the first start come at any moment, over the pictures. Of the last picture only the upper part is free of the bar at the bottom.
-        for _ in 0..<12 where !photos.buttons["Share"].firstMatch.waitForExistence(timeout: 2) {
+        for _ in 0..<12 {
+            if photos.buttons["Share"].firstMatch.waitForExistence(timeout: 2) { break }
             for button in [system.buttons["Don’t Allow"], photos.buttons["Continue"], photos.buttons["Not Now"]] where button.exists { button.tap() }
             if all.count > 0 { all.element(boundBy: all.count - 1).coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.2)).tap() }
         }
@@ -190,7 +195,9 @@ extension UITests {
         XCTAssertTrue(own.waitForExistence(timeout: 10))
         // A tap while the sheet is still coming is lost, and the app needs seconds to come: a second tap would begin anew.
         var place = CGRect.null
-        for _ in 0..<20 where own.frame != place { place = own.frame; usleep(500_000) }
+        for _ in 0..<20 { if own.frame == place { break }; place = own.frame; usleep(500_000) }
+        // A simulator that has just started takes the way into the app and never answers: lost at 19, 21 and 27 s, there in seven of seven from 34 s on.
+        Thread.sleep(until: began + 40)
         own.tap()
         XCTAssertTrue(app.wait(for: .runningForeground, timeout: 30), "the app comes by itself")
         XCTAssertTrue(app.buttons["The whole piece"].waitForExistence(timeout: 20))
@@ -242,7 +249,7 @@ extension UITests {
         write("Clair de")
         XCTAssertTrue(name.waitForExistence(timeout: 5))
         name.tap()
-        for _ in 0..<3 where !app.navigationBars.buttons["Print"].waitForExistence(timeout: 5) { name.tap() }
+        for _ in 0..<3 { if app.navigationBars.buttons["Print"].waitForExistence(timeout: 5) { break }; name.tap() }
         app.navigationBars.buttons["Print"].tap()
         XCTAssertTrue(app.descendants(matching: .any)["Page 1"].firstMatch.waitForExistence(timeout: 60))
         shot("the pages")

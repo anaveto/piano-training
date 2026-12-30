@@ -82,7 +82,7 @@ final class UITests: XCTestCase {
 
     /// Scrolls to what stands further down: a list draws only what is near the page.
     func scroll(to element: XCUIElement, line: UInt = #line) {
-        for _ in 0..<8 where !(element.waitForExistence(timeout: 1) && element.isHittable) { app.swipeUp(velocity: 500) }
+        for _ in 0..<8 { if element.waitForExistence(timeout: 1) && element.isHittable { break }; app.swipeUp(velocity: 500) }
         XCTAssertTrue(element.exists, "not reached: \(element)", line: line)
     }
 
@@ -92,7 +92,7 @@ final class UITests: XCTestCase {
     /// Back to where the page of the repertoire begins.
     func backUp(line: UInt = #line) {
         let first = title("Next pieces")
-        for _ in 0..<8 where !(first.exists && first.isHittable) { pullDown() }
+        for _ in 0..<8 { if first.exists && first.isHittable { break }; pullDown() }
         XCTAssertTrue(first.waitForExistence(timeout: 5), line: line)
     }
 
@@ -170,7 +170,7 @@ final class UITests: XCTestCase {
     /// To a page of the menu; the links to the shared ones stand at the end of the page of a training.
     func lead(to name: String, line: UInt = #line) {
         let row = app.buttons[name].firstMatch
-        for _ in 0..<40 where !(row.exists && row.isHittable) { app.swipeUp(velocity: 600) }
+        for _ in 0..<40 { if row.exists && row.isHittable { break }; app.swipeUp(velocity: 600) }
         row.tap()
         XCTAssertTrue(app.navigationBars[name].waitForExistence(timeout: 5), name, line: line)
         // A tap while the page is still coming is lost.
@@ -237,7 +237,7 @@ final class UITests: XCTestCase {
     /// Writes into the search field, once it has the keyboard: on iPadOS 27 the first tap may only open it.
     func write(_ text: String) {
         let field = app.searchFields.firstMatch
-        for _ in 0..<4 where field.value(forKey: "hasKeyboardFocus") as? Bool != true { field.tap(); sleep(1) }
+        for _ in 0..<4 { if field.value(forKey: "hasKeyboardFocus") as? Bool == true { break }; field.tap(); sleep(1) }
         field.typeText(text)
     }
 
@@ -373,7 +373,7 @@ final class UITests: XCTestCase {
     private func scroll(row part: String, line: UInt = #line) {
         let row = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", part)).firstMatch
         func isSeen() -> Bool { row.exists && row.frame.maxY < app.buttons["Start"].frame.minY }
-        for _ in 0..<26 where !isSeen() { app.swipeUp(velocity: 400) }
+        for _ in 0..<26 { if isSeen() { break }; app.swipeUp(velocity: 400) }
         XCTAssertTrue(isSeen(), part, line: line)
     }
 
@@ -397,7 +397,7 @@ final class UITests: XCTestCase {
         let head = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", card + ": ")).firstMatch
         XCTAssertTrue(head.waitForExistence(timeout: 10), card)
         if head.value as? String == "open" { return }
-        for _ in 0..<4 where !head.isHittable { app.swipeUp(velocity: 500) }
+        for _ in 0..<4 { if head.isHittable { break }; app.swipeUp(velocity: 500) }
         head.tap()
         XCTAssertTrue(app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@ AND value == 'open'", card + ": ")).firstMatch.waitForExistence(timeout: 5), "\(card) does not open")
     }
@@ -1271,7 +1271,7 @@ final class UITests: XCTestCase {
         settled(2)
         app.navigationBars.buttons.firstMatch.tap()
         XCTAssertTrue(original.waitForExistence(timeout: 10) || way("IMSLP").exists)
-        for _ in 0..<6 where !(way("Work on it").exists && way("Work on it").isHittable) { pullDown() }
+        for _ in 0..<6 { if way("Work on it").exists && way("Work on it").isHittable { break }; pullDown() }
         XCTAssertTrue(way("Work on it").waitForExistence(timeout: 10))
         XCTAssertTrue(original.exists)
         XCTAssertTrue(way("Print the app's version").exists)
@@ -1287,7 +1287,7 @@ final class UITests: XCTestCase {
         // Put on the list, taken off and put on again: the scores are still there.
         for state in ["Want to play", "Not on your list", "Want to play"] {
             let status = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Status'")).firstMatch
-            for _ in 0..<8 where !(status.exists && status.isHittable) { pullDown() }
+            for _ in 0..<8 { if status.exists && status.isHittable { break }; pullDown() }
             status.tap()
             app.buttons[state].firstMatch.tap()
             settled(1)
@@ -1819,7 +1819,7 @@ final class UITests: XCTestCase {
         settled(2)
         shot("all or some")
         // A tap while the page is still coming is lost.
-        for _ in 0..<3 where all.exists { all.tap(); _ = all.waitForNonExistence(timeout: 3) }
+        for _ in 0..<3 { guard all.exists else { break }; all.tap(); _ = all.waitForNonExistence(timeout: 3) }
     }
 
     /// With the pieces of the folder $PIECES, as if the app had them already.
@@ -1855,7 +1855,7 @@ final class UITests: XCTestCase {
                 return photo.label.contains("\(hour):\(minute)") || photo.label.contains("\((hour + 11) % 12 + 1):\(minute)")
             }
         }
-        for _ in 0..<60 where !isOwn() { sleep(1) }
+        for _ in 0..<60 { if isOwn() { break }; sleep(1) }
         print("PICTURE \(photo.label)")
         XCTAssertTrue(isOwn(), "\(photo.label) is not the picture of this test", line: line)
         sleep(2)
@@ -1875,7 +1875,7 @@ final class UITests: XCTestCase {
         XCTAssertTrue(bar(1).waitForExistence(timeout: 60), "the bars of the picture", line: line)
         sleep(1)
         shot("\(name), the picture")
-        for _ in 0..<12 where !app.windows.firstMatch.frame.insetBy(dx: 0, dy: 130).contains(CGPoint(x: bar(last).frame.midX, y: bar(last).frame.midY)) { app.swipeUp(velocity: 300) }
+        for _ in 0..<12 { if app.windows.firstMatch.frame.insetBy(dx: 0, dy: 130).contains(CGPoint(x: bar(last).frame.midX, y: bar(last).frame.midY)) { break }; app.swipeUp(velocity: 300) }
         let from = bar(first).coordinate(withNormalizedOffset: place)
         if first == last { from.tap() } else { from.press(forDuration: 0.7, thenDragTo: bar(last).coordinate(withNormalizedOffset: place)) }
         let count = last - first + 1, read = app.buttons["Read \(count) bar\(count == 1 ? "" : "s")"]
@@ -2275,7 +2275,7 @@ final class UITests: XCTestCase {
         app.buttons["Learn a piece"].tap()
         let piece = app.staticTexts.matching(NSPredicate(format: "label ENDSWITH '28 bars'")).firstMatch
         try XCTSkipUnless(app.buttons["Start"].waitForExistence(timeout: 10) && piece.waitForExistence(timeout: 5), "the two pieces are not there")
-        for _ in 0..<6 where !piece.isHittable { app.swipeUp(velocity: 400) }
+        for _ in 0..<6 { if piece.isHittable { break }; app.swipeUp(velocity: 400) }
         piece.tap()
         XCTAssertTrue(app.buttons["Change notes"].waitForExistence(timeout: 10))
         sleep(2)
@@ -2454,7 +2454,7 @@ final class UITests: XCTestCase {
         app.buttons["Learn a piece"].tap()
         let piece = app.staticTexts.matching(NSPredicate(format: "label ENDSWITH '77 bars'")).firstMatch
         try XCTSkipUnless(app.buttons["Start"].waitForExistence(timeout: 10) && piece.waitForExistence(timeout: 5), "the two pieces are not there")
-        for _ in 0..<6 where !piece.isHittable { app.swipeUp(velocity: 400) }
+        for _ in 0..<6 { if piece.isHittable { break }; app.swipeUp(velocity: 400) }
         piece.tap()
         XCTAssertTrue(app.buttons["Change notes"].waitForExistence(timeout: 10))
         sleep(3)
@@ -2869,7 +2869,7 @@ final class UITests: XCTestCase {
         app.buttons["Confirm"].tap()
         let piece = app.staticTexts.matching(NSPredicate(format: "label ENDSWITH ' bars'")).firstMatch
         XCTAssertTrue(app.buttons["Start"].waitForExistence(timeout: 10))
-        for _ in 0..<6 where !piece.isHittable { app.swipeUp(velocity: 400) }
+        for _ in 0..<6 { if piece.isHittable { break }; app.swipeUp(velocity: 400) }
         piece.tap()
         XCTAssertTrue(app.buttons["Change notes"].waitForExistence(timeout: 10))
         XCTAssertTrue(line(1).waitForExistence(timeout: 20))
