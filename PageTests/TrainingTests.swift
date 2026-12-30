@@ -244,6 +244,7 @@ import Testing
         try await app.tap("Notes and chords by ear")
         func staff() throws -> CGRect {
             let area = try #require(app.one("Empty staff")).frame
+            try #require(app.drawn.window.bounds.contains(area) && !area.isEmpty, "\(area)")
             return try #require(app.drawn.picture.ink(in: area))
         }
         func rows() -> Int { app.all.filter { $0.label!.hasSuffix(" wrong") }.count }
@@ -259,6 +260,7 @@ import Testing
         try await app.tap("Done")
         try await app.drawn.settle()
         #expect(rows() == 10)
+        try await app.scroll(to: "Empty staff")
         let half = try staff()
         #expect(abs(half.height / whole.height - 0.5) < 0.05, "\(whole), \(half)")
         try await app.close()
