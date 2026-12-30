@@ -1,0 +1,77 @@
+import SwiftUI
+import Testing
+@testable import PianoTraining
+
+/// Bars of a piece are chosen by a finger (BarChoice.swift): the same way in the whole app, here on the page of a piece.
+@MainActor @Suite(.serialized) struct BarsTests {
+    /// The page of a piece of 60 bars, open.
+    @MainActor private struct Page {
+        let app: Visit
+        /// What scrolls, in the window.
+        var frame: CGRect { list.convert(list.bounds, to: app.drawn.window) }
+        var list: UIScrollView { app.drawn.views(UIScrollView.self).filter { $0.contentSize.height > $0.bounds.height + 1 }.max { $0.bounds.height < $1.bounds.height }! }
+        var bars: [(number: Int, frame: CGRect)] { app.all.compactMap { one in one.label!.hasPrefix("Bar ") ? Int(one.label!.dropFirst(4)).map { ($0, one.frame) } : nil }.sorted { $0.number < $1.number } }
+        var chosen: [Int] { app.all.filter { $0.label!.hasPrefix("Bar ") && $0.traits.contains(.selected) }.compactMap { Int($0.label!.dropFirst(4)) }.sorted() }
+        func bar(_ number: Int) throws -> CGRect { try #require(app.one("Bar \(number)")?.frame, "bar \(number)") }
+        func middle(_ number: Int) throws -> CGPoint { let own = try bar(number); return CGPoint(x: own.midX, y: own.midY) }
+        func expect(_ what: Comment, _ range: ClosedRange<Int>?, _ place: SourceLocation = #_sourceLocation) { #expect(chosen == range.map(Array.init) ?? [], what, sourceLocation: place) }
+        /// The bars of the line that lies nearest to this height.
+        func line(near height: Double) throws -> [(number: Int, frame: CGRect)] {
+            let own = try #require(bars.min { abs($0.frame.midY - height) < abs($1.frame.midY - height) })
+            return bars.filter { abs($0.frame.midY - own.frame.midY) < 3 }
+        }
+    }
+
+    private func open() async throws -> Page {
+        Made.begin()
+        Made.piece(60)
+        let app = try await Visit()
+        try await app.tap("Learn a piece")
+        try await app.scroll(to: "C · 60 bars")
+        try await app.tap("C · 60 bars", [])
+        try await app.wait(15, "the notes") { app.one("Bar 1") != nil }
+        try await app.drawn.settle()
+        return Page(app: app)
+    }
+
+    /// A tap chooses a bar, on another one that one instead, on the only one none; also where a note is.
+    @Test func byATap() async throws {
+        let page = try await open(), app = page.app
+        try await app.touch(page.middle(5)); page.expect("a tap", 5...5)
+        try await app.touch(page.middle(7)); page.expect("another bar: that one instead", 7...7)
+        try await app.touch(page.middle(7)); page.expect("the chosen one: none", nil)
+        let own = try page.bar(6)
+        try await app.touch(CGPoint(x: own.minX + 0.12 * own.width, y: own.minY + 0.2 * own.height)); page.expect("at a note", 6...6)
+        try await app.close()
+    }
+
+    /// A finger that rests and is drawn chooses all from the first bar to the last one, over the lines and backwards; the handles change the ends; a finger that moves at once scrolls.
+    @Test func byADrag() async throws {
+        let page = try await open(), app = page.app
+        try await app.draw([page.middle(6), page.middle(11)], rests: 0.6); page.expect("from bar 6 to 11", 6...11)
+        #expect(app.one("Bars 6 to 11") != nil)
+        try await app.touch(page.middle(3))
+        try await app.draw([page.middle(3), page.middle(2)], rests: 0.6); page.expect("backwards", 2...3)
+        let last = try page.bar(3), first = try page.bar(2)
+        try await app.draw([CGPoint(x: last.maxX, y: last.maxY + 7), page.middle(8)]); page.expect("the handle at the end, to bar 8", 2...8)
+        try await app.draw([CGPoint(x: first.minX, y: first.minY - 7), page.middle(1)]); page.expect("the handle at the beginning, to bar 1", 1...8)
+        let before = page.list.contentOffset.y
+        try await app.draw([page.middle(6), page.middle(1)])
+        #expect(page.list.contentOffset.y > before + 60, "a plain drag scrolls")
+        page.list.setContentOffset(CGPoint(x: 0, y: before), animated: false)
+        try await app.drawn.settle()
+        page.expect("and chooses nothing", 1...8)
+        try await app.tap("All bars"); page.expect("all bars", nil)
+        try await app.close()
+    }
+
+    /// At the lower edge the page goes on under the finger, and the choice with it.
+    @Test func overTheEdge() async throws {
+        let page = try await open(), app = page.app, seen = try #require(page.bars.last?.number)
+        try await app.touch(page.middle(5))
+        try await app.draw([page.middle(5), CGPoint(x: page.frame.midX, y: page.frame.maxY - 25)], rests: 0.6, stays: 3)
+        let state = try #require(app.one("Bars 5 to ", begins: true)?.label, "from bar 5"), last = Int(state.split(separator: " ").last!)!
+        #expect(last > seen + 4, "\(state), \(seen) bars were seen before")
+        try await app.close()
+    }
+}

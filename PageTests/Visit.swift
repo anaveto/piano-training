@@ -115,4 +115,19 @@ import Testing
         try await type(text)
         try await drawn.settle()
     }
+    /// A tap at a point, on what tells nothing of itself.
+    func touch(_ point: CGPoint) async throws {
+        try await hand.fingerTap(at: point)
+        try await drawn.settle()
+    }
+
+    /// A finger that comes down, rests so many seconds, is drawn from point to point and stays so long at the last one.
+    func draw(_ points: [CGPoint], rests: Double = 0, stays: Double = 0) async throws {
+        try await hand.fingerDown(at: points[0])
+        try await hand.wait(rests)
+        for point in points.dropFirst() { try await hand.fingerMove(to: point, duration: 0.4) }
+        try await hand.wait(stays)
+        try await hand.fingerUp()
+        try await drawn.settle()
+    }
 }
