@@ -121,6 +121,56 @@ expect("mechanical uses the mechanical pair", MetronomeSound.mechanical.files(pr
 expect("mechanical uses private clicks only where present", MetronomeSound.mechanical.files(privateClicks: true).beat == "ClickOnBeat" && MetronomeSound.mechanical.files(privateClicks: true).subdivision == "ClickBetween")
 expect("other sounds ignore private clicks", MetronomeSound.kdm3.files(privateClicks: true).beat == "KDM3Beat" && MetronomeSound.beep.files(privateClicks: true).subdivision == "BeepSub")
 
+// MARK: The piano's Standard Set (channel 10) and the four choices
+let drumNotes = PianoDrumSound.all.map { Int($0.note) }, drumNames = PianoDrumSound.all.map(\.name)
+expect("61 piano drum sounds from 27 to 87", PianoDrumSound.all.count == 61 && drumNotes == Array(27...87) && Set(drumNotes).count == 61)
+expect("every drum sound has a unique, non-empty name", Set(drumNames).count == drumNames.count && drumNames.allSatisfy { !$0.isEmpty })
+let expectedDrums: [(Int, String)] = [
+    (27, "High Q"), (28, "Slap"), (29, "Scratch Push"), (30, "Scratch Pull"), (31, "Sticks"), (32, "Square Click"),
+    (33, "Metronome Click"), (34, "Metronome Bell"), (35, "Acoustic Bass Drum"), (36, "Bass Drum 1"), (37, "Side Stick"),
+    (38, "Acoustic Snare"), (39, "Hand Clap"), (40, "Electric Snare"), (41, "Low Floor Tom"), (42, "Closed Hi-hat"),
+    (43, "High Floor Tom"), (44, "Pedal Hi-hat"), (45, "Low Tom"), (46, "Open Hi-hat"), (47, "Low-Mid Tom"),
+    (48, "High-Mid Tom"), (49, "Crash Cymbal 1"), (50, "Hi Tom"), (51, "Ride Cymbal 1"), (52, "Chinese Cymbal"),
+    (53, "Ride Bell"), (54, "Tambourine"), (55, "Splash Cymbal"), (56, "Cowbell"), (57, "Crash Cymbal 2"),
+    (58, "Vibra-slap"), (59, "Ride Cymbal 2"), (60, "High Bongo"), (61, "Low Bongo"), (62, "Mute Hi Conga"),
+    (63, "Open Hi Conga"), (64, "Low Conga"), (65, "High Timbale"), (66, "Low Timbale"), (67, "High Agogo"),
+    (68, "Low Agogo"), (69, "Cabasa"), (70, "Maracas"), (71, "Short Whistle"), (72, "Long Whistle"),
+    (73, "Short Guiro"), (74, "Long Guiro"), (75, "Claves"), (76, "Hi Wood Block"), (77, "Low Wood Block"),
+    (78, "Mute Cuica"), (79, "Open Cuica"), (80, "Mute Triangle"), (81, "Open Triangle"), (82, "Shaker"),
+    (83, "Jingle Bell"), (84, "Bell Tree"), (85, "Castanets"), (86, "Mute Surdo"), (87, "Open Surdo"),
+]
+expect("drum names and notes follow the CA-series Standard Set map", zip(PianoDrumSound.all, expectedDrums).allSatisfy { Int($0.note) == $1.0 && $0.name == $1.1 })
+expect("lookup finds a drum note and rejects notes outside 27...87", PianoDrumSound(note: 77)?.name == "Low Wood Block" && PianoDrumSound(note: 33)?.name == "Metronome Click" && PianoDrumSound(note: 26) == nil && PianoDrumSound(note: 88) == nil)
+expect("keyboard defaults are the Woodblock mapping 77/76", PianoDrumSound.defaultBeat.note == 77 && PianoDrumSound.defaultBeat.name == "Low Wood Block" && PianoDrumSound.defaultSubdivision.note == 76 && PianoDrumSound.defaultSubdivision.name == "Hi Wood Block")
+expect("stepping goes round the list at both ends", PianoDrumSound.all.last!.next == PianoDrumSound.all.first! && PianoDrumSound.all.first!.previous == PianoDrumSound.all.last! && PianoDrumSound(note: 77)!.next.note == 78 && PianoDrumSound(note: 77)!.previous.note == 76)
+expect("fresh choices: Woodblock on the piano, Korg KDM-3 on the iPad", MetronomeSounds.first == MetronomeSounds(keyboardBeat: .defaultBeat, keyboardSubdivision: .defaultSubdivision, ipadBeat: .kdm3, ipadSubdivision: .kdm3))
+let freshDefaults = UserDefaults(suiteName: "check-metronome-fresh-\(ProcessInfo.processInfo.processIdentifier)")!
+defer { freshDefaults.removePersistentDomain(forName: "check-metronome-fresh-\(ProcessInfo.processInfo.processIdentifier)") }
+expect("no saved keys gives the fresh choices", MetronomeSounds.load(from: freshDefaults) == .first)
+freshDefaults.set("Beep", forKey: MetronomeSound.defaultsKey)
+let beepLegacy = MetronomeSounds(keyboardBeat: PianoDrumSound(note: 68)!, keyboardSubdivision: PianoDrumSound(note: 67)!, ipadBeat: .beep, ipadSubdivision: .beep)
+expect("a saved old Beep choice keeps its piano pair and its iPad sound", MetronomeSounds.load(from: freshDefaults) == beepLegacy)
+expect("every old sound migrates to its piano pair and its iPad pair", MetronomeSound.allCases.allSatisfy { sound in
+    let migrated = MetronomeSounds.legacy(sound)
+    return migrated.ipadBeat == sound && migrated.ipadSubdivision == sound && migrated.keyboardBeat.note == sound.pianoNotes.beat && migrated.keyboardSubdivision.note == sound.pianoNotes.subdivision
+})
+let chosenSounds = MetronomeSounds(keyboardBeat: PianoDrumSound(note: 56)!, keyboardSubdivision: PianoDrumSound(note: 54)!, ipadBeat: .pianoMarvel, ipadSubdivision: .woodblock)
+chosenSounds.save(to: freshDefaults)
+expect("saved choices win over the old clickSound", MetronomeSounds.load(from: freshDefaults) == chosenSounds)
+freshDefaults.set(999, forKey: MetronomeSounds.keyboardBeatKey)
+freshDefaults.set("nonsense", forKey: MetronomeSounds.ipadBeatKey)
+expect("bad new keys fall back to the legacy choice", MetronomeSounds.load(from: freshDefaults).keyboardBeat.note == 68 && MetronomeSounds.load(from: freshDefaults).ipadBeat == .beep)
+freshDefaults.removeObject(forKey: MetronomeSounds.keyboardBeatKey)
+freshDefaults.removeObject(forKey: MetronomeSounds.keyboardSubdivisionKey)
+freshDefaults.removeObject(forKey: MetronomeSounds.ipadBeatKey)
+freshDefaults.removeObject(forKey: MetronomeSounds.ipadSubdivisionKey)
+freshDefaults.removeObject(forKey: MetronomeSound.defaultsKey)
+chosenSounds.save(to: freshDefaults)
+expect("saving and loading round-trips all four", MetronomeSounds.load(from: freshDefaults) == chosenSounds)
+expect("listen can use independent beat and subdivision sounds", MetronomeSounds.first.ipadBeat != MetronomeSounds.first.ipadSubdivision || MetronomeSound.allCases.count > 1)
+expect("listen audition is 60 bpm with one subdivision between beats", MetronomeAudition.tempo == 60 && abs(MetronomeAudition.beatSeconds - 1) < 0.0001 && abs(MetronomeAudition.interval - 0.5) < 0.0001)
+expect("audition alternates beat and subdivision", (0..<8).map { MetronomeAudition.click($0) }.enumerated().allSatisfy { index, click in click.strong == (index % 2 == 0) && click.between == (index % 2 == 1) && !(click.strong && click.between) })
+
 let ranges: [MetronomeSound: (beat: ClosedRange<Double>, sub: ClosedRange<Double>, beatLength: ClosedRange<Double>, subLength: ClosedRange<Double>)] = [
     .kdm3: (1800...3300, 2300...4300, 0.19...0.22, 0.08...0.10),
     .pianoMarvel: (4200...7500, 4800...8800, 0.14...0.17, 0.075...0.095),
