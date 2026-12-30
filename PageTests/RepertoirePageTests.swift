@@ -177,18 +177,18 @@ import Testing
         return points.count { $0 < 110 }
     }
 
-    /// Suggestions, the user's own pieces and books.
+    /// Suggestions, the user's own pieces and books. In the app's own list the next suggestion takes its time, and comes while the row before it still goes.
     @Test func swipedAway() async throws {
-        let list = list()
-        Made.begin(list)
-        for id in ["0-1", "1-1", "2-1", "3-1"] { Repertoire.shared.add(list[id]!) }
+        let own = PieceList.shared.works.filter { $0.play != nil && $0.of == nil }.prefix(4)
+        Made.begin(.shared)
+        for work in own { Repertoire.shared.add(work) }
         for title in ["First book", "Second book", "Third book", "Fourth book"] { Books.shared.put(Book(id: "own-" + title, title: title, lines: ["A tune"])) }
         let app = try await Visit()
         try await app.tap("Repertoire")
         try await app.wait(10, "what comes next") { has(app, "hardly practised yet") }
-        try await away(app, "Not this one", { app.all.filter { $0.label!.hasPrefix("Piece ") && $0.label!.contains("hardly practised yet") } }, 3)
+        try await away(app, "Not this one", { app.all.filter { $0.label!.contains("hardly practised yet") } }, 3)
         #expect(Repertoire.shared.unwanted.count == 3)
-        try await away(app, "Remove", { app.all.filter { $0.label!.hasPrefix("Piece 1 of ") && !$0.label!.contains("practised") } }, 2)
+        try await away(app, "Remove", { app.all.filter { one in one.label!.contains(" · to play ") && !one.label!.contains("practised") && own.contains { one.label!.hasPrefix($0.title) } } }, 2)
         #expect(Repertoire.shared.all.count == 2)
         try await app.tap("My books")
         try await app.see("4 books")

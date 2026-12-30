@@ -160,6 +160,8 @@ import Testing
 
     /// A row that is swiped away stays, and the one below it where it is, until the question beside it is answered; the question comes once.
     @Test func deletedOnceItIsAnswered() async throws {
+        // A row that leaves and comes back does so in a movement.
+        UIView.setAnimationsEnabled(true); defer { UIView.setAnimationsEnabled(false) }
         Made.begin()
         Made.piece(3, title: "The one that stays")
         Made.piece(2, title: "The one that goes")
@@ -171,12 +173,14 @@ import Testing
             let row = try #require(app.one(goes)?.frame), below = try #require(app.one(stays)?.frame)
             try await app.draw([CGPoint(x: 600, y: row.midY), CGPoint(x: 420, y: row.midY)])
             try await app.tap("Delete")
-            var moved = 0
-            try await app.wait(5, "the question") {
-                if app.one(stays)?.frame != below { moved += 1 }
-                return app.one(question) != nil
+            var moved = 0, looks = 0
+            let end = Date.now + 1.5
+            while Date.now < end || app.one(question) == nil && Date.now < end + 5 {
+                looks += 1
+                if app.one(goes) == nil || app.one(stays)?.frame != below { moved += 1 }
+                try await Task.sleep(for: .milliseconds(20))
             }
-            #expect(moved == 0 && app.one(goes) != nil, "nothing moves before the answer")
+            #expect(moved == 0 && looks > 5, "nothing moves before the answer: \(moved) of \(looks) looks")
             let asked = try #require(app.one(question)?.frame)
             #expect(abs(asked.midY - row.midY) < 160, "\(asked) beside \(row)")
             if isMeant { try await app.tap("Delete") } else { try await app.touch(CGPoint(x: 410, y: 1140)) }
