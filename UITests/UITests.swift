@@ -5336,7 +5336,7 @@ final class UITests: XCTestCase {
         settled(1)
         app.buttons["Settings"].tap()
         func find(_ element: XCUIElement) { for _ in 0..<16 where !element.isHittable { app.swipeUp(velocity: 500) } }
-        let round = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Practice round before a new exercise'")).firstMatch
+        let round = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Practice round before each exercise'")).firstMatch
         find(round)
         XCTAssertTrue(round.exists)
         XCTAssertTrue(app.buttons["In free tempo"].isSelected)

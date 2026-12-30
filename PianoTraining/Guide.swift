@@ -29,10 +29,10 @@ struct Guide: Equatable {
     /// Of Technique: how many of the keys come on a day.
     private static let climb = "You work on it until it is done for the day. Perfect, it gets a little faster. After a mistake you play it without a beat some times, so that your hands learn it right, and then slower. When it was perfect again a couple of times, or had its time, it rests until tomorrow. A little every day: over days and weeks the tempo grows by itself."
 
-    /// How an exercise begins that was never played.
-    private static func new(_ subject: Subject, _ settings: Settings) -> String {
+    /// How an exercise begins.
+    private static func start(_ subject: Subject, _ settings: Settings) -> String {
         let practice = settings[practice: subject]
-        return (practice == .off ? "It" : "It starts with a practice round, \(practice == .free ? "in free tempo" : "with the metronome"), which is not graded. Then it") + " begins at \(settings.push.firstTempo) beats a minute"
+        return (practice == .off ? "" : "Each exercise starts with a practice round, \(practice == .free ? "in free tempo" : "with the metronome"), which is not graded. Then it comes in time. ") + "A new one begins at \(settings.push.firstTempo) beats a minute"
             + ". The gear on this page changes that."
     }
 
@@ -391,7 +391,7 @@ extension Guide {
                 "What it is good for": "Keeping the beat, dividing it evenly, and playing two rhythms at once.",
                 "How hard": share(settings.rhythmTarget) + " You work on a weak rhythm until it is perfect.",
                 "From easy to hard": "Quarters and halves; eighths; dotted notes and notes off the beat; three to a beat; sixteenths; fives and sevens; other metres; slower and faster; two rhythms against each other.",
-                "The first time": new(.rhythm, settings),
+                "How it starts": start(.rhythm, settings),
                 "By hand": own])
         case .technique:
             return Guide(Subject.technique.title, "Exercises for the hands, through all keys, perfect before they get faster.", [
@@ -399,14 +399,14 @@ extension Guide {
                 "From your music": "A few bars of a page in a photo, of a piece, or written by hand become an exercise of their own: first each hand, then both, then every key. No piece is added.",
                 "How it goes": climb + " One key is worked at a time, then the next one.",
                 "How fast": "The goal is even sixteenth notes at \(settings.technique.most / 4) beats a minute; slower for chords, octaves and leaps.",
-                "The first time": new(.technique, settings),
+                "How it starts": start(.technique, settings),
                 "By hand": own])
         case .harmony:
             return Guide("Progressions", "Chords one after the other, from symbols, in every key.", [
                 "What it is good for": "Knowing the progressions of songs, blues and jazz, and finding the shortest way from one chord to the next.",
                 "How hard": share(settings.harmonyTarget),
                 "From easy to hard": "One chord, two chords, then whole progressions. First only the root, then the chord from its root up, then chords near each other, and chords without their root.",
-                "The first time": new(.harmony, settings),
+                "How it starts": start(.harmony, settings),
                 "By hand": own])
         case .leads:
             return Guide("Lead sheets", "Just a tune with chord symbols: you make up the rest.", [
@@ -425,7 +425,7 @@ extension Guide {
                 "What it is good for": "Turning a hard spot in a piece into an exercise: each hand, both, in every key, by heart.",
                 "Where pieces come from": "A photo or a scan of the page, a file, notes that you write or play, chords that you play, and the app's own scores. You can correct everything before you save it.",
                 "How it goes": climb,
-                "The first time": new(.passages, settings),
+                "How it starts": start(.passages, settings),
                 "From sight reading": "A bar in which you left out notes twice in free tempo comes here by itself."])
         case .notes, .chords, .byEar, .theory:
             return Guide(subject!.title, "", [:])

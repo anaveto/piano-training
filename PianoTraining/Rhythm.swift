@@ -237,7 +237,7 @@ struct Rhythm: Codable, Equatable {
     struct Work {
         let id: String, skill: Skill?, keys: [Int]
         /// Where it stands on the way to the tempo that is set; nothing when it is put away.
-        @MainActor func climb(_ tempo: Int, _ push: Push) -> Climb? { Speeds.shared.climb(id, keys, start: min(push.firstTempo, tempo), upTo: tempo, push) }
+        @MainActor func climb(_ tempo: Int, reads: Bool = true, _ push: Push) -> Climb? { Speeds.shared.climb(id, keys, start: min(push.firstTempo, tempo), upTo: tempo, reads: reads, push) }
     }
     var works: [Work] {
         let own = keys.map(\.rawValue).sorted(), way = "\(on)/\(bars)\(accompanied ? "/with" : "")" + (on == .tap ? "" : "/" + own.map(String.init).joined(separator: "."))

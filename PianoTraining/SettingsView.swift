@@ -721,14 +721,14 @@ struct TempoRows: Rowed {
     }
 }
 
-/// How an exercise begins that was never played. The round before it is chosen for each training; the first tempo is the same in all four.
+/// How an exercise begins. The round before it is chosen for each training; the first tempo is the same in all four.
 struct FirstTime: Rowed {
     @Binding var settings: Settings
     let subject: Subject
 
     var rows: some Part {
         Section("Practice round") {
-            let words = Words("Practice round before a new exercise", "The first time through a new exercise is not graded. In free tempo you play it as you like and say when you are done.")
+            let words = Words("Practice round before each exercise", "Each time an exercise begins, its first round is not graded. In free tempo you play it as you like and say when you are done.")
             Setting(words, also: PracticeRound.allCases.map(\.rawValue)) { VStack(alignment: .leading, spacing: 6) {
                 Text(words.name)
                 Explanation(about: words.about)

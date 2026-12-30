@@ -200,7 +200,7 @@ extension Course {
                 return .loudness
             }
             guard let own = next(in: part) else { continue }
-            if let climb = Speeds.shared.climb(own.id, own.keys, start: Int(start(own).rounded()), most: own.goal, per: per(own), reads: isNew(own) && settings[practice: subject] != .off, push) {
+            if let climb = Speeds.shared.climb(own.id, own.keys, start: Int(start(own).rounded()), most: own.goal, per: per(own), reads: settings[practice: subject] != .off, push) {
                 log.notice("turn of \(part, privacy: .public)\(self.focus == nil ? ", the weakest with \((1000 * self.strength(part)).rounded() / 1000)" : "", privacy: .public): climb \(own.id, privacy: .public) \(climb.account, privacy: .public)")
                 return .climb(own, climb)
             }
@@ -246,7 +246,7 @@ extension Course {
     /// A rhythm comes, the same bars each time, until it is put away for the day. Nothing if it was today.
     func climb(rhythm item: String) -> Climb? {
         let form = Self.split(form: item).form, isNew = form == nil ? isUnplayed(item) : !Speeds.shared.knows(Self.id(rhythm: item))
-        let climb = Speeds.shared.climb(Self.id(rhythm: item), [0], start: isNew || form != nil ? settings.push.firstTempo : Int(tempo(rhythm: item).rounded()), most: goal(rhythm: item), reads: isNew && settings.rhythm.practice != .off, settings.push)
+        let climb = Speeds.shared.climb(Self.id(rhythm: item), [0], start: isNew || form != nil ? settings.push.firstTempo : Int(tempo(rhythm: item).rounded()), most: goal(rhythm: item), reads: settings.rhythm.practice != .off, settings.push)
         log.notice("climb \(item, privacy: .public) \(climb?.account ?? "had its turn today", privacy: .public)")
         return climb
     }
@@ -301,7 +301,7 @@ extension Course {
     /// A progression comes in one key, with the same notes each time, until it is put away for the day; then in the next key, while it has time.
     func climb(harmony group: String) -> Climb? {
         let form = Self.split(form: group).form, isNew = form == nil ? isUnplayed(group) : !Speeds.shared.knows(Self.id(harmony: group))
-        let climb = Speeds.shared.climb(Self.id(harmony: group), keys(harmony: group), start: form == nil ? Int(tempo(harmony: group).rounded()) : settings.push.firstTempo, most: goal(harmony: group), reads: isNew && settings.harmony.practice != .off, settings.push)
+        let climb = Speeds.shared.climb(Self.id(harmony: group), keys(harmony: group), start: form == nil ? Int(tempo(harmony: group).rounded()) : settings.push.firstTempo, most: goal(harmony: group), reads: settings.harmony.practice != .off, settings.push)
         log.notice("climb \(group, privacy: .public) \(climb?.account ?? "had its turn today", privacy: .public)")
         return climb
     }

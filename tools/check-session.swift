@@ -1522,6 +1522,64 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
     UserDefaults.standard.register(defaults: ["checkUp": false])
 }
 
+/// Whenever an exercise begins, its first round is in free tempo and not graded, and then the same notes come graded: on the first, the second and a later day, taken up again on the
+/// same day, in each further key, chosen by the app or by hand. What is read or found by ear for the first time comes with the beat.
+@MainActor func startsRead() {
+    var all = trainings.map { ($0.name, $0.subject, $0.isCheckUp, $0.part, false, $0.set) }
+    all += [("technique, loudness", .technique, false, false, true, { _ in }), ("rhythm, an echo", .rhythm, false, false, false, { ($0.autoRhythm, $0.rhythm.kind) = (false, .echo) })]
+    for (name, subject, isCheckUp, isPart, isLoudness, set) in all where CommandLine.arguments.count < 3 || name.hasPrefix(CommandLine.arguments[2]) {
+        let isRead = [.keys, .leads].contains(subject) || name.hasSuffix("echo")
+        if isRead, isCheckUp { continue }
+        for way in isRead ? [PracticeRound.free] : [.free, .beat, .off] {
+            fresh(isCheckUp); Pieces.shared = Pieces(home())
+            var work = piece(sheet([(0, "C4:4 D4:4 E4:4 F4:4 | G4:4 A4:4 B4:4 G4:4 | C5:1 | C4:4 E4:4 G4:4 E4:4 | D4:1")]))
+            work.excerpts = [Excerpt(id: work.id + "/1", bars: 0..<3), Excerpt(id: work.id + "/2", bars: 3..<5)]; Pieces.shared.save(work)
+            var settings = Settings(); settings.options.dynamics = .no; set(&settings); (settings[practice: subject], settings.push.minutes) = (way, 3)
+            let place = home()
+            var odd: [String] = [], said: [String] = []
+            for (day, isAgain) in way == .free ? [(1, false), (1, true), (2, false), (9, false), (9, true)] : [(1, false), (2, false)] {
+                let (reader, _, _, hand) = session(subject, settings, in: place)
+                Speeds.shared.today = { day }; reader.course.today = { day }
+                if isLoudness { reader.course.focus(on: Area.dynamics) }
+                // Clean up to a tempo that is a little higher each day, so that one after the other has its turn; in a check-up everything is right.
+                (hand.step, hand.ease) = (0.04, 0.15)
+                hand.change = { number, tick, _, hit in
+                    let own = reader.passages[number]
+                    return !isCheckUp && !isLoudness && beats(own) > 66 + 4 * day && tick > 0 ? [] : [isShort(own, hit.key, tick) ? Hit(key: hit.key, on: hit.on, off: (hit.on + hit.off) / 2) : hit]
+                }
+                reader.start(settings, waiting: false, part: isPart ? .init(id: work.id, bars: 0..<3, tempo: 60, pushes: true) : nil)
+                // The session of before ends in the middle of an exercise.
+                let most = isAgain ? 14 : 8
+                hand.go(Clock.now + 2400) { reader.phase == .stopped || reader.answered >= most }
+                func unit(_ number: Int) -> String {
+                    reader.turns[number].map { "\(reader.runs[$0].id):\(reader.runs[$0].climb.key)" } ?? reader.practices[number] ?? reader.voiced[number].map { Harmony.group($0.item) } ?? reader.beaten[number].map(\.exercise.item)
+                        ?? reader.played[number].map { reader.questions[number] != nil ? Drill.split($0.item)!.group : "\($0.item) \($0.drill.id)" } ?? reader.passages[number].id
+                }
+                var seen: Set<String> = [], count = 0
+                let page = reader.passages.indices.filter { $0 < max(reader.answered, reader.playing) && reader.passages[$0].tapping?.isHeard != true }
+                for (index, number) in page.enumerated() {
+                    let own = reader.passages[number], name = unit(number), what = "day \(day)\(isAgain ? " again" : ""), \(number) \(name)"
+                    if isRead {
+                        if number == page[0], own.isPractice || own.isFree { odd.append("\(what): not in time") }
+                        continue
+                    }
+                    guard seen.insert(name).inserted else { continue }
+                    count += 1
+                    guard way != .off else { if own.isPractice { odd.append("\(what): a round to read, which is off") }; continue }
+                    guard own.isPractice, own.isFree == (way == .free) else { odd.append("\(what): \(own.isPractice ? "read \(own.isFree ? "in free tempo" : "with the beat")" : "graded at \(beats(own))") first"); continue }
+                    guard index + 1 < page.count else { continue }
+                    let next = reader.passages[page[index + 1]], isSame = own.piece.notes.elementsEqual(next.piece.notes) { ($0.key, $0.start, $0.end, $0.staff) == ($1.key, $1.start, $1.end, $1.staff) }
+                    if !isSame || next.isPractice || next.isFree { odd.append("\(what): then \(isSame ? "" : "other notes")\(next.isPractice ? " not graded" : "")") }
+                }
+                said.append(isRead ? "\(page.count)" : "\(count) of \(page.count)")
+                reader.stop()
+            }
+            expect("\(name), \(isRead ? "first in time" : "the round to read \(way.rawValue.lowercased())"): begun in rounds \(said.joined(separator: ", "))\(odd.isEmpty ? "" : "; \(odd.count) \(odd.prefix(4))")", odd.isEmpty)
+        }
+    }
+    UserDefaults.standard.register(defaults: ["checkUp": false])
+}
+
 /// The ladder of an exercise on the page: every round of one passage, with the same notes, until it is away; nothing else between them.
 @MainActor func ladder() {
     let part = CommandLine.arguments.count > 2 ? CommandLine.arguments[2] : ""
@@ -2214,17 +2272,17 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
     (reader, player, statistics, hand) = session(.technique, settings)
     let check = lines {
         reader.start(settings, waiting: false)
-        // Without its last note a round is judged a moment after its end.
-        hand.change = { number, tick, _, hit in tick == reader.passages[number].piece.notes.filter { $0.key > 0 }.map(\.start).max() ? [] : [hit] }
-        // The last one that stands there, as its answer decides on the next.
-        hand.go(5000) { reader.phase == .stopped || reader.isWaiting && reader.answered == reader.playing && Clock.now > reader.passages[reader.playing].end + 0.01 }
-        print("     the check-up at \(Int(Clock.now) - 2000) s: \(reader.phase), \(reader.answered) of \(reader.passages.count) answered, \(reader.course.placement?.questions ?? 0) questions")
+        // The last one that stands there, as its answer decides on the next: the pause comes in the moment after its end.
+        hand.go(5000) { reader.phase == .stopped || reader.course.placement?.questions ?? 0 > 2 && reader.isWaiting && reader.answered == reader.playing && Clock.now > reader.passages[reader.playing].end - hand.step }
+        let number = reader.playing
+        Clock.now = reader.passages[number].end + 0.001
         reader.pause()
+        expect("a pause just after exercise \(number) of a check-up: \(reader.answered) judged, \(reader.passages[reader.playing].id) stands there", number > 0 && reader.answered == number + 1 && reader.playing == number + 1 && reader.phase == .paused)
         reader.resume()
         hand.go(Clock.now + 20)
         reader.stop()
     }
-    says("a pause in a check-up", check, "check-up asks ", "judged now, as it was over before the pause", "paused; next", "notes a minute, ")
+    says("a pause in a check-up", check, "check-up asks ", "check-up major:", "paused; next", "notes a minute, ")
 
     // A tone of the chord once more is no mistake, and the log says that it was one.
     Clock.now = 2000; settings = Settings(); settings.autoHarmony = false
@@ -2328,7 +2386,7 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
 MainActor.assumeIsolated {
     settle()
     let all: [(name: String, run: () -> Void)] = [("slips", slips), ("told", told), ("strays", strays), ("struckAgain", struckAgain), ("ornaments", ornaments), ("elsewhere", elsewhere), ("pedalled", pedalled), ("cursors", cursors), ("saved", saved), ("thirds", thirds), ("pickups", pickups), ("lastNote", lastNote), ("movements", movements), ("borders", borders), ("swings", swings), ("countOffs", countOffs), ("countOffsByEar", countOffsByEar), ("waits", waits), ("compound", compound), ("ticksBetween", ticksBetween), ("metronomeRule", metronomeRule), ("legato", legato), ("evenness", evenness),
-                                                  ("library", library), ("pauses", pauses), ("upcoming", upcoming), ("firstTimes", firstTimes), ("ladder", ladder), ("whatever", whatever), ("perfect", perfect), ("skips", skips), ("clocks", clocks), ("questions", questions), ("solos", solos), ("turns", turns), ("logged", logged)]
+                                                  ("library", library), ("pauses", pauses), ("upcoming", upcoming), ("firstTimes", firstTimes), ("startsRead", startsRead), ("ladder", ladder), ("whatever", whatever), ("perfect", perfect), ("skips", skips), ("clocks", clocks), ("questions", questions), ("solos", solos), ("turns", turns), ("logged", logged)]
     // One of them alone, and of the pauses one training: "pauses rhythm".
     for own in all where CommandLine.arguments.count < 2 || own.name == CommandLine.arguments[1] { own.run() }
     // Of all of them: the next row is at the top of the page from the first beat of its count-off on.

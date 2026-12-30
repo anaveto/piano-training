@@ -58,7 +58,7 @@ One tap on the home page, and the app leads you through the trainings.
 
 - The first time, a training begins with a short check-up of what you know already.
 - Each training has a few minutes a day, on your weakest area in it. Then come the bars that you added yourself, and after them sight reading, playing by ear and improvisation for as long as you like.
-- A new exercise begins with an ungraded practice round.
+- Each exercise begins with an ungraded practice round.
 - Scales and exercises, rhythms and your pieces have to be perfect before they get faster. Elsewhere the difficulty changes so that you get 80 to 90% right.
 - A pedal or a button on the screen starts and pauses.
 

@@ -86,8 +86,6 @@ final class Course {
         var lead: String?, wentAhead: Bool?
         /// Kinds that the check-up took as learned and that went wrong since: how often.
         var doubts: [String: Int]?
-        /// What had its practice round; and of Progressions the first tries that were not good enough and changed nothing.
-        var practised: Set<String>?
         /// Playing by ear: a phrase was right, or the check-up was passed. Since then the rhythm counts everywhere.
         var phrased: Bool?
     }
@@ -1071,15 +1069,6 @@ extension Course {
         return !Speeds.shared.knows(subject == .rhythm ? Self.id(rhythm: id) : subject == .harmony ? Self.id(harmony: id) : id) && !saved.items.contains { $0.value.shown && $0.value.isTaken != true && unit($0.key) == whole }
     }
 
-    /// It was not even seen: a round to read it comes first, which is not graded.
-    func wantsPractice(_ id: String) -> Bool {
-        settings[practice: subject] != .off && isUnplayed(id) && saved.levels?[id] == nil && saved.practised?.contains(id) != true
-    }
-    func practised(_ id: String) {
-        saved.practised = (saved.practised ?? []).union([id])
-        save()
-    }
-
     /// Where an item stands whose speed is pushed.
     func keep(_ item: String, isKnown: Bool, steps: Int, due: Int) {
         guard place[item] != nil else { return }
@@ -1181,7 +1170,6 @@ extension Course {
         // The tempo and the times played are kept by the passage, without a key.
         saved.levels = saved.levels?.filter { stays($0.key + ":") }
         saved.read = saved.read?.filter { stays($0.key + ":") }
-        saved.practised = saved.practised?.filter { stays($0.prefix { $0 != "~" } + ":") }
         for part in Set((saved.trained ?? [:]).keys).union((saved.began ?? [:]).keys).union((saved.broken ?? [:]).keys) where !stays(part + ":") {
             saved.trained?[part] = nil
             saved.broken?[part] = nil

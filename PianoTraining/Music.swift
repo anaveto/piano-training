@@ -85,7 +85,7 @@ struct Reading: Codable, Equatable {
     var hasBook: Bool { takes(Self.book) && kinds.isEmpty && metres.isEmpty && marks.isEmpty }
 }
 
-/// The first time with an exercise it is only read: with the metronome, or in free tempo. That round is not graded.
+/// Whenever an exercise begins it is only read at first: with the metronome, or in free tempo. That round is not graded.
 enum PracticeRound: String, Codable, CaseIterable { case off = "Off", beat = "With the metronome", free = "In free tempo" }
 
 /// Which bars have their number above them, on the page of a piece and in print: as usual in print the first one of each line.
