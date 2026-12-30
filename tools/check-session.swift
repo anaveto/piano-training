@@ -1363,8 +1363,9 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
                 }
                 if reader.playing != last {
                     turns.append(now.count - 1 - reader.playing)
-                    // Only what stands on the page tells whether the check-up goes on.
-                    if isCheckUp, !reader.course.asksMore { open.insert(turns.count - 1) }
+                    // Only what stands on the page tells whether the check-up goes on, and near the end of its minutes how long that takes.
+                    let isLate = isBlock && (practice.block?.seconds ?? 0) + reader.open >= Double(60 * settings.practiceBlock) - 30
+                    if isCheckUp, !reader.course.asksMore || isLate { open.insert(turns.count - 1) }
                     // Of one that is worked the last round that stands there tells what comes after it.
                     let isWorked = reader.turns[now.count - 1].map { !reader.runs[$0].climb.isOver } ?? false
                     if turns.last! < 2, !reader.isWaiting, !isWorked, !reader.isLast, !open.contains(turns.count - 1) { odd.append("only \(turns.last!) more at \(reader.playing)") }
