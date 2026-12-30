@@ -20,29 +20,33 @@ import Testing
     }()
     /// The page of the editor's cases as the app prints it, as large as it can.
     private static func print() async throws -> Data { try await PrintedScore.pdf(of: EditorTests.page.file(), title: "A page", composer: "", size: PrintedScore.sizes.upperBound) }
-    /// Three bars in the signs of a font for notes, as a program for notes leaves them in its file. The second one has three of its four quarters.
+    /// Twelve bars in the signs of a font for notes, four to a line, as a program for notes leaves them in its file. The sixth has three of its four quarters.
     private static func engraved() -> Data {
         UIGraphicsPDFRenderer(bounds: CGRect(x: 0, y: 0, width: 595, height: 842)).pdfData { file in
             file.beginPage()
-            let page = file.cgContext, font = CTFontCreateCopyWithAttributes(PrintFonts.music, 24, nil, nil), tops = [100.0, 170.0]
+            let page = file.cgContext, font = CTFontCreateCopyWithAttributes(PrintFonts.music, 24, nil, nil)
             func sign(_ code: UInt32, _ x: Double, _ y: Double) {
                 (page.textMatrix, page.textPosition) = (CGAffineTransform(scaleX: 1, y: -1), CGPoint(x: x, y: y))
                 CTLineDraw(CTLineCreateWithAttributedString(NSAttributedString(string: String(UnicodeScalar(code)!), attributes: [.init(kCTFontAttributeName as String): font])), page)
             }
             func stroke(_ x: Double, _ y: Double, _ right: Double, _ bottom: Double, _ width: Double) { page.setLineWidth(width); page.strokeLineSegments(between: [CGPoint(x: x, y: y), CGPoint(x: right, y: bottom)]) }
-            for (staff, top) in tops.enumerated() {
-                for line in 0..<5 { stroke(60, top + 6 * Double(line), 520, top + 6 * Double(line), 0.8) }
-                sign(staff == 0 ? 0xE050 : 0xE062, 64, top + (staff == 0 ? 18 : 6))
-                for row in [6.0, 18] { sign(0xE084, 88, top + row) }
-            }
-            for x in [60.0, 240, 380, 520] { stroke(x, tops[0], x, tops[1] + 24, x == 520 ? 3 : 1) }
-            for (bar, count) in [4, 3, 4].enumerated() {
-                let left = [112.0, 252, 392][bar]
-                sign(0xE0A2, left, tops[1] + 12)
-                for note in 0..<count {
-                    let x = left + 32 * Double(note), y = tops[0] + 15 - 3 * Double(note)
-                    sign(0xE0A4, x, y)
-                    stroke(x + 6.7, y, x + 6.7, y - 21, 0.7)
+            for system in 0..<3 {
+                let tops = [100.0 + 200 * Double(system), 170 + 200 * Double(system)]
+                for (staff, top) in tops.enumerated() {
+                    for line in 0..<5 { stroke(40, top + 6 * Double(line), 555, top + 6 * Double(line), 0.8) }
+                    sign(staff == 0 ? 0xE050 : 0xE062, 44, top + (staff == 0 ? 18 : 6))
+                    if system == 0 { for row in [6.0, 18] { sign(0xE084, 68, top + row) } }
+                }
+                for bar in 0..<4 {
+                    let left = 91 + 116 * Double(bar), isEnd = system == 2 && bar == 3
+                    if bar == 0 { stroke(40, tops[0], 40, tops[1] + 24, 1) }
+                    stroke(left + 116, tops[0], left + 116, tops[1] + 24, isEnd ? 3 : 1)
+                    sign(0xE0A2, left + 10, tops[1] + 12)
+                    for note in 0..<(system == 1 && bar == 1 ? 3 : 4) {
+                        let x = left + 10 + 26 * Double(note), y = tops[0] + 15 - 3 * Double(note)
+                        sign(0xE0A4, x, y)
+                        stroke(x + 6.7, y, x + 6.7, y - 21, 0.7)
+                    }
                 }
             }
         }
@@ -165,7 +169,7 @@ import Testing
 
     // MARK: Pages of a file
 
-    /// Notes that the file holds need no reader. What is not certain is said, and the editor opens at the first such bar, with the page beside it.
+    /// Notes that the file holds need no reader, where at most one bar of ten is not certain. Such a bar is said, and the editor opens at the first such bar, with the page beside it.
     @Test func pagesThatHoldTheirNotes() async throws {
         let taken = try Originals.shared.take(pages: Self.engraved(), "Own.pdf", from: "Files", for: ScorePiece(title: "Own", composer: ""))
         let end = end, app = try await Visit(on: NavigationStack { ScorePages(taken: taken, player: Drawn.player, close: {}, done: { (end.isLeft, end.work) = (true, $0) }) })
@@ -173,11 +177,11 @@ import Testing
         try await app.see("Play and practise", within: 20)
         #expect(app.all.contains { $0.label!.contains("Some bars are not certain: they are compared with the page first") })
         try await app.tap("Play and practise")
-        try await app.wait(20, "the bar that is not certain") { app.state?.hasPrefix("Bar 2: ") == true && app.one("Picture") != nil }
+        try await app.wait(20, "the bar that is not certain") { app.state?.hasPrefix("Bar 6: ") == true && app.one("Picture") != nil }
         #expect(!end.isLeft && Pieces.shared.all.isEmpty)
         try await app.tap("Confirm")
         try await app.wait(5, "the piece") { end.isLeft }
-        #expect(end.work?.sheet.bars.map { $0.voices[0].events.count { !$0.pitches.isEmpty } } == [4, 3, 4])
+        #expect(end.work?.sheet.bars.map { $0.voices[0].events.count { !$0.pitches.isEmpty } } == [4, 4, 4, 4, 4, 3, 4, 4, 4, 4, 4, 4])
         try await app.close()
     }
 
