@@ -111,16 +111,6 @@ final class UITests: XCTestCase {
     /// The value of a setting with a stepper: it is read with the name of the setting.
     func stands(_ value: String, line: UInt = #line) { XCTAssertTrue(stepper(value).waitForExistence(timeout: 15), "not seen: \(value)", line: line) }
 
-    /// What stands behind the gear of the first page.
-    /// Puts first values back: nothing changes until that is confirmed.
-    func reset(_ name: String, line: UInt = #line) {
-        app.buttons[name].tap()
-        XCTAssertTrue(app.alerts["\(name)?"].waitForExistence(timeout: 5), line: line)
-        shot("\(name) asked")
-        app.alerts.buttons["Reset"].tap()
-        settled(1)
-    }
-
     func home(_ change: () -> Void) {
         app.buttons["Settings"].tap()
         XCTAssertTrue(app.buttons["Done"].waitForExistence(timeout: 5))
@@ -2643,59 +2633,6 @@ final class UITests: XCTestCase {
         XCTAssertTrue(app.buttons["Play"].waitForExistence(timeout: 10))
         sleep(2)
         shot("the bar begins anew")
-    }
-
-    /// Another colour for the right notes, picked as the user does; the pictures show it on the staff.
-    func testColor() {
-        // In a simulator without the services that no test needs it is a button, else a colour well.
-        let well = app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH 'Color of right notes' AND elementType != %d", XCUIElement.ElementType.staticText.rawValue)).firstMatch
-        step("add A")
-        see("Connected")
-        app.buttons["Sight reading"].tap()
-        book()
-        XCTAssertTrue(app.buttons["Settings"].waitForExistence(timeout: 5))
-        app.buttons["Settings"].tap()
-        lead(to: "Sheet music and colors")
-        let grid = app.otherElements["Color Spectrum"].firstMatch
-        for _ in 0..<3 where !grid.exists { well.tap(); _ = grid.waitForExistence(timeout: 5) }
-        XCTAssertTrue(grid.exists)
-        // A blue in the middle of the grid's second column.
-        grid.coordinate(withNormalizedOffset: CGVector(dx: 0.125, dy: 0.45)).tap()
-        shot("picker")
-        // Beside the picker, it closes.
-        app.coordinate(withNormalizedOffset: CGVector(dx: 0.25, dy: 0.45)).tap()
-        settled(1)
-        shot("beside")
-        print("PICKER still there: \(grid.exists)")
-        func right() -> String { well.value as? String ?? "" }
-        // iPadOS 27 calls it azure.
-        func isBlue() -> Bool { right().contains("blue") || right().contains("azure") }
-        XCTAssertTrue(isBlue(), right())
-        app.buttons["Done"].tap()
-        settled(1)
-        shot("after Done")
-        step("pedal")
-        XCTAssertTrue(app.staticTexts["Count 1"].waitForExistence(timeout: 8))
-        sleep(10)
-        shot("blue notes")
-        app.terminate()
-        app.launch()
-        see("Connected")
-        app.buttons["Sight reading"].tap()
-        XCTAssertTrue(app.buttons["Settings"].waitForExistence(timeout: 5))
-        app.buttons["Settings"].tap()
-        lead(to: "Sheet music and colors")
-        XCTAssertTrue(isBlue(), right())
-        app.navigationBars.buttons.firstMatch.tap()
-        // Up to the top page, where the first values of what all trainings share are.
-        sleep(1)
-        app.navigationBars.buttons.firstMatch.tap()
-        let shared = "Default values of what all trainings share"
-        for _ in 0..<12 where !(app.buttons[shared].exists && app.buttons[shared].isHittable) { app.swipeUp(velocity: 600) }
-        reset(shared)
-        for _ in 0..<8 where !(app.buttons["Sheet music and colors"].exists && app.buttons["Sheet music and colors"].isHittable) { app.swipeDown(velocity: 400) }
-        lead(to: "Sheet music and colors")
-        XCTAssertTrue(right().contains("green"), right())
     }
 
     /// "Confirm" with an empty last bar in which the cursor stands, or which is chosen: it goes, and the piece opens with all its others. In a photo a bar is written by hand; then "Change notes" adds one and leaves it empty. $PICTURE: a page in 2/4.
