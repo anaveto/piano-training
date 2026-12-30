@@ -6,7 +6,7 @@ Its eleven trainings go from the names of the keys to difficult bars of your own
 
 ![The home page: a large button "Automatic practice", below it the eleven trainings and Repertoire on six cards, Reading, Listening, Theory, Technique, Making music and Pieces, and at the bottom the weakest area and the practice time of each of the past seven days](docs/pictures/home.png)
 
-This page describes version 35.7 (December 2026). The practice times and results in the pictures are made up.
+This page describes version 35.8 (December 2026). The practice times and results in the pictures are made up.
 
 ## What you need
 
@@ -74,6 +74,7 @@ The Repertoire page needs files that are not in this repository and cannot be ma
 
 - **Find.** 31,000 piano pieces with their level. The app suggests short ones for your weakest areas, or only from your own books.
 - **Learn and print.** 1,600 of them have a score in the app, to practice or print.
+- **My books.** A book that you have as a PDF opens by the titles of its pieces, to read, print and play.
 - **What is this piece?** Play some of it or photograph a page, and the app looks for it.
 
 | ![The page of a piece, Chopin's Prelude in E minor: its level to play and to read, what it trains, its status "Learning", buttons to work on it and to print it, and easier pieces of the same kind](docs/pictures/repertoire.png) | ![The print page: buttons for paper and size, a switch for fingerings, and the first page of the prelude as it will be printed](docs/pictures/print.png) |
