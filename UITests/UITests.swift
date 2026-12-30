@@ -502,6 +502,7 @@ final class UITests: XCTestCase {
         shot("setup")
         app.swipeUp()
         XCTAssertTrue(stepper("60 quarter notes a minute").exists)
+        scroll(to: stepper("2 in a row"))
         XCTAssertTrue(stepper("2 in a row").exists)
         scroll(to: app.staticTexts["Wait in the same key signature"])
         XCTAssertTrue(app.staticTexts["Wait in the same key signature"].exists && stepper("4 beats").exists)
@@ -5899,7 +5900,10 @@ final class UITests: XCTestCase {
         }
         step("add A")
         see("Connected")
-        sound { XCTAssertTrue(stepper("20 ms").exists) }
+        sound {
+            for _ in 0..<8 where !stepper("20 ms").exists { app.swipeUp(velocity: 400) }
+            XCTAssertTrue(stepper("20 ms").exists)
+        }
         enter(training)
         XCTAssertTrue(app.buttons["Settings"].waitForExistence(timeout: 5))
         sleep(2)
@@ -6850,6 +6854,7 @@ final class UITests: XCTestCase {
         XCTAssertEqual(standing("Learning "), ["C", "Am"].map { "Learning \($0), level 1.0 to read (the book's grade 2): 0 of 4" })
         XCTAssertEqual(standing("Known: "), ["Known: 0 of 150"])
         shot("setup")
+        scroll(to: stepper("2 in a row"))
         stepper("2 in a row").buttons.element(boundBy: 0).tap()
         XCTAssertTrue(stepper("1 in a row").waitForExistence(timeout: 3))
         step("pedal")

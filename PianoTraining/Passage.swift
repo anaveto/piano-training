@@ -1124,6 +1124,8 @@ final class Passage {
 
     /// The due note that a press at this time is for, and how far off it is.
     func match(_ key: Int, at time: Double) -> (due: Int, late: Double)? {
+        // Before it is known when it begins no key belongs to it.
+        guard isScheduled else { return nil }
         // The keys of an ornament and the grace notes belong there, unless one comes in time for a later note.
         let now = written((time - start) / tick)
         let ornament = turning(key, at: time).map { dues[ornaments[$0].due].on } ?? piece.extras.last { $0.keys.contains(key) && now > Double($0.start) && now < Double($0.end) }.map { start + sounds($0.start) * tick }
