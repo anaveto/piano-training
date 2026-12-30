@@ -6,16 +6,7 @@
 # change does not wait for a full set. A simulator starts without the services in quiet-simulator.txt: with them it takes 6 GB of memory in
 # place of 2.5 and twice the processor (2026-12-28), and the sound stream of two of them made the Mac's speakers crackle (2026-12-25). The app
 # plays nothing in the simulator.
-#   test.sh OUTPUT_DIR TEST...     TEST: PageTests: all pages drawn in the app, or one group of them, PageTests.NAME; or a way through the app, by taps: testDefaults, testSettings, testChords, testChordAnswers, testSound, testEager,
-#                                        testReading, testReadingKeys, testStrictness,
-#                                        testFrequency, testStatistics,
-#                                        testAutomaticEar, testAutomaticChords, testAutomaticReading, testOptions, testColor,
-#                                        testOrder, testPage, testPractice, testChordSymbols, testAutomaticPractice,
-#                                        testExtracts, testHymns, testAutomaticExtracts, testTechnique, testAutomaticTechnique, testPracticeRound, testPieces,
-#                                        testMyScores, testBarNumbers, testPicture, testScanEditor, testCorrectPage, testCorrectPageAcross, testCorrectWhole, testCorrectWholeAcross, testEditorRows, testBarChoice, testConfirm, testReadPicture, testPDFWithDoubts, testReadPDF, testManyPages, testReadWrong, testFailedPhoto, testPhotoLog, testShare, testRhythm, testSkills, testHarmony, testLeads,
-#                                        testReadingOptions, testOwnBook, testTechniqueForms, testPlayingByEar, testAutomaticPlayingByEar,
-#                                        testTheory, testTheoryPassages, testTheoryNewChord, testAutomaticTheory, testFourParts, testByHeart, testImprovisation, testAutomaticImprovisation, testEvenness, testShading,
-#                                        testTurns, testSmallerPart, testFreeReading, testMakeExercise, testTriads, testLeaps, testWall, testEndsAsked, testEndsPlayed, testFirstSteps, testCountOffSign, testPianoSounds, testMetronome, testMetronomeSounds, testDontKnowQuestions, testDontKnowReading, testDontKnowHarmony, testHarmonyMinor, testStaves, testDontKnow, testOwnChords, testStudies, testEmptyChoice, testBooks, testBooksRenewed, testBarsGone, testSigns, testEveryBlock, testFewBars, testFewBarsPieces, testFailedPhotoTechnique, testPeriod, testFromBook, testScores, testScoresAcross, testScoreFromWeb, testPageAtIMSLP, testDelete, testRefuse, testSettingsMenu, testSettingsSearch, testSettingsWhileWorking, testSettingsChangeWhileWorking, testSettingsFromElsewhere
+#   test.sh OUTPUT_DIR TEST...     TEST: PageTests: all pages drawn in the app, or one group of them, PageTests.NAME; or a way through the app, by taps: a test of UITests/*.swift
 #                                  writes TEST.log, TEST.piano.log and TEST.xcresult there
 set -u
 here="${0:A:h}"; out="$1"; mkdir -p "$out"
