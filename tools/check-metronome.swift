@@ -140,6 +140,7 @@ let expectedDrums: [(Int, String)] = [
     (83, "Jingle Bell"), (84, "Bell Tree"), (85, "Castanets"), (86, "Mute Surdo"), (87, "Open Surdo"),
 ]
 expect("drum names and notes follow the CA-series Standard Set map", zip(PianoDrumSound.all, expectedDrums).allSatisfy { pair in Int(pair.0.note) == pair.1.0 && pair.0.name == pair.1.1 })
+expect("no piano key sound is in the drum list", !PianoDrumSound.all.contains { $0.name.localizedCaseInsensitiveContains("piano") })
 expect("lookup finds a drum note and rejects notes outside 27...87", PianoDrumSound(note: 77)?.name == "Low Wood Block" && PianoDrumSound(note: 33)?.name == "Metronome Click" && PianoDrumSound(note: 26) == nil && PianoDrumSound(note: 88) == nil)
 expect("keyboard defaults are the Woodblock mapping 77/76", PianoDrumSound.defaultBeat.note == 77 && PianoDrumSound.defaultBeat.name == "Low Wood Block" && PianoDrumSound.defaultSubdivision.note == 76 && PianoDrumSound.defaultSubdivision.name == "Hi Wood Block")
 expect("stepping goes round the list at both ends", PianoDrumSound.all.last!.next == PianoDrumSound.all.first! && PianoDrumSound.all.first!.previous == PianoDrumSound.all.last! && PianoDrumSound(note: 77)!.next.note == 78 && PianoDrumSound(note: 77)!.previous.note == 76)
@@ -147,6 +148,8 @@ expect("fresh choices: Woodblock on the piano, Korg KDM-3 on the iPad", Metronom
 let freshDefaults = UserDefaults(suiteName: "check-metronome-fresh-\(ProcessInfo.processInfo.processIdentifier)")!
 defer { freshDefaults.removePersistentDomain(forName: "check-metronome-fresh-\(ProcessInfo.processInfo.processIdentifier)") }
 expect("no saved keys gives the fresh choices", MetronomeSounds.load(from: freshDefaults) == .first)
+freshDefaults.set("nonsense", forKey: MetronomeSound.defaultsKey)
+expect("an unknown old clickSound gives the fresh choices", MetronomeSounds.load(from: freshDefaults) == .first)
 freshDefaults.set("Beep", forKey: MetronomeSound.defaultsKey)
 let beepLegacy = MetronomeSounds(keyboardBeat: PianoDrumSound(note: 68)!, keyboardSubdivision: PianoDrumSound(note: 67)!, ipadBeat: .beep, ipadSubdivision: .beep)
 expect("a saved old Beep choice keeps its piano pair and its iPad sound", MetronomeSounds.load(from: freshDefaults) == beepLegacy)
