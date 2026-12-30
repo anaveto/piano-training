@@ -18,15 +18,15 @@ import Testing
             for line in 0..<6 { ("Milk, bread and eggs" as NSString).draw(at: CGPoint(x: 60, y: 80 + 60 * line), withAttributes: [.font: UIFont.systemFont(ofSize: 28)]) }
         }
     }()
-    /// Staves with heads, their lines 40 points apart and thick: they are seen on a page that is not sharp, too.
+    /// Four staves with heads, 14 points from line to line: they are still seen where the page is not sharp.
     private static let staves: UIImage = {
         let format = UIGraphicsImageRendererFormat(); format.scale = 1
-        return UIGraphicsImageRenderer(size: CGSize(width: 1600, height: 2000), format: format).image { page in
-            UIColor.white.setFill(); page.fill(CGRect(x: 0, y: 0, width: 1600, height: 2000)); UIColor.black.setFill()
+        return UIGraphicsImageRenderer(size: CGSize(width: 600, height: 800), format: format).image { page in
+            UIColor.white.setFill(); page.fill(CGRect(x: 0, y: 0, width: 600, height: 800)); UIColor.black.setFill()
             for staff in 0..<4 {
-                let top = 200 + 420 * Double(staff)
-                for line in 0..<5 { page.fill(CGRect(x: 100, y: top + 40 * Double(line), width: 1400, height: 8)) }
-                for note in 0..<16 { page.cgContext.fillEllipse(in: CGRect(x: 250 + 78 * Double(note), y: top + 20 * Double(note % 7), width: 50, height: 40)) }
+                let top = 80 + 150 * Double(staff)
+                for line in 0..<5 { page.fill(CGRect(x: 60, y: top + 14 * Double(line), width: 480, height: 3)) }
+                for note in 0..<9 { page.cgContext.fillEllipse(in: CGRect(x: 130 + 42 * Double(note), y: top + 7 * Double(note % 7), width: 17.5, height: 14)) }
             }
         }
     }()
@@ -123,11 +123,15 @@ import Testing
 
     // MARK: A page that is not sharp
 
+    /// What the app says of a page before it is read. A page of words has no staves that could be blurred.
+    @Test func whichPageIsBlurred() throws {
+        let looks = try [Self.staves, Self.blurred(Self.staves, 3), Self.blurred(Self.blank, 3)].map { ScanTurn.needed($0.cgImage!).look }
+        #expect(looks.map(\.staves) == [4, 4, 0] && looks.map(\.isBlurred) == [false, true, false], "\(looks)")
+    }
+
     /// It is asked about before the reading: taken again, nothing is kept.
     @Test func aBlurredPageIsTakenAgain() async throws {
-        let soft = try Self.blurred(Self.staves, 3), looks = [Self.staves, soft].map { ScanTurn.needed($0.cgImage!).look }
-        #expect(!looks[0].isBlurred && looks[1].isBlurred, "\(looks)")
-        let told = Told(), app = try await editor(soft)
+        let told = Told(), app = try await editor(try Self.blurred(Self.staves, 3))
         try await app.see("Page 1 is blurred", within: 20)
         #expect(app.drawn.faults.isEmpty)
         try await app.tap("Take it again")
@@ -193,16 +197,19 @@ import Testing
 
     /// A volume of 200 heavy pages: the page answers while they are drawn and after it is closed, and the pages of a piece are chosen by their numbers.
     @Test func aVolumeOfManyPages() async throws {
-        let format = UIGraphicsImageRendererFormat(); format.scale = 1
-        let heavy = UIGraphicsImageRenderer(size: CGSize(width: 2480, height: 3508), format: format).image { page in for row in 0..<175 { for column in 0..<124 { UIColor(white: Double((row * 37 + column * 91) % 100) / 100, alpha: 1).setFill(); page.fill(CGRect(x: 20 * column, y: 20 * row, width: 20, height: 20)) } } }
-        let data = try #require(heavy.jpegData(compressionQuality: 0.9)), picture = try #require(UIImage(data: data))
-        let pdf = UIGraphicsPDFRenderer(bounds: CGRect(x: 0, y: 0, width: 595, height: 842)).pdfData { file in for _ in 0..<200 { file.beginPage(); picture.draw(in: file.pdfContextBounds) } }
+        // Each page is a scan of 8000 x 11,200 points, as in thick volumes.
+        let (paper, line) = (Data(repeating: 250, count: 8000), Data((0..<8000).map { $0 % 170 > 30 ? 60 : 250 }))
+        var points = Data(capacity: 8000 * 11_200)
+        for row in 0..<11_200 { points.append(row % 200 < 70 ? line : paper) }
+        let scan = try #require(CGImage(width: 8000, height: 11_200, bitsPerComponent: 8, bitsPerPixel: 8, bytesPerRow: 8000, space: CGColorSpaceCreateDeviceGray(), bitmapInfo: [], provider: CGDataProvider(data: points as CFData)!, decode: nil, shouldInterpolate: false, intent: .defaultIntent))
+        let pdf = UIGraphicsPDFRenderer(bounds: CGRect(x: 0, y: 0, width: 595, height: 842)).pdfData { file in for _ in 0..<200 { file.beginPage(); file.cgContext.draw(scan, in: file.pdfContextBounds) } }
         let taken = try Originals.shared.take(pages: pdf, "Volume.pdf", from: "Files", for: ScorePiece(title: "Volume", composer: ""))
         let app = try await Visit(on: NavigationStack { ScorePages(taken: taken, player: Drawn.player, close: {}, done: { _ in }) })
         try await app.see("Page 1")
         // The next rows of small pages come, and nothing else is done meanwhile.
         #expect(app.drawn.goOn())
         let drawing = await Self.standstill(3)
+        print("STANDSTILL \(drawing) s, file of \(pdf.count) bytes")
         #expect(drawing < 1, "the page stood still for \(drawing) s while its small pages were drawn")
         let field = try await app.field("Pages")
         field.selectAll(nil)
