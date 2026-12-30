@@ -27,8 +27,8 @@ import Testing
         Made.piece(60)
         let app = try await Visit()
         try await app.tap("Learn a piece")
-        try await app.scroll(to: "C · 60 bars")
-        try await app.tap("C · 60 bars", [])
+        try await app.scroll(to: "Little tune", begins: true)
+        try await app.tap("Little tune", [], begins: true)
         try await app.wait(15, "the notes") { app.one("Bar 1") != nil }
         try await app.drawn.settle()
         return Page(app: app)
