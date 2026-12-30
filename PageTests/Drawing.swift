@@ -1,6 +1,5 @@
 import CoreMIDI
 import SwiftUI
-import Testing
 @testable import PianoTraining
 
 /// A page in a window of the app, as large as an iPad, set up with its data and drawn: nothing is tapped to reach it.
@@ -11,24 +10,18 @@ import Testing
     static let upright = CGSize(width: 820, height: 1180), across = CGSize(width: 1180, height: 820)
     let window: UIWindow, size: CGSize
 
-    /// Turns the iPad until the app is as large as this.
-    static func turn(to size: CGSize) async throws {
-        let scene = try #require(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
-        guard scene.coordinateSpace.bounds.size != size else { return }
-        scene.requestGeometryUpdate(.iOS(interfaceOrientations: size.width > size.height ? .landscapeRight : .portrait))
-        for _ in 0..<100 where scene.coordinateSpace.bounds.size != size { try await Task.sleep(for: .milliseconds(50)) }
-        try #require(scene.coordinateSpace.bounds.size == size)
-    }
-
-    init(_ page: some View, _ size: CGSize) async throws {
+    init(_ page: some View, _ size: CGSize) {
         self.size = size
-        try await Self.turn(to: size)
         // Else SwiftUI tells nothing of what is on the page. The same way as https://github.com/cashapp/AccessibilitySnapshot (ASAccessibilityEnabler.m).
         let library = (ProcessInfo.processInfo.environment["IPHONE_SIMULATOR_ROOT"] ?? "") + "/usr/lib/libAccessibility.dylib"
         if let enable = dlsym(dlopen(library, RTLD_LOCAL | RTLD_NOW), "_AXSSetAutomationEnabled") { unsafeBitCast(enable, to: (@convention(c) (Int32) -> Void).self)(1) }
         UIView.setAnimationsEnabled(false)
         window = UIWindow(windowScene: UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first!)
-        window.frame = CGRect(origin: .zero, size: size)
+        // The iPad cannot be turned from here: the window lies on its side on it. What is not on the screen would tell nothing.
+        let screen = window.windowScene!.coordinateSpace.bounds
+        window.bounds = CGRect(origin: .zero, size: size)
+        window.center = CGPoint(x: screen.midX, y: screen.midY)
+        if (size.width > size.height) != (screen.width > screen.height) { window.transform = CGAffineTransform(rotationAngle: .pi / 2) }
         window.rootViewController = UIHostingController(rootView: page.environment(Self.midi).environment(Self.player).environment(Self.statistics).toggleStyle(SwitchToggleStyle(tint: .on)))
         window.isHidden = false
         window.layoutIfNeeded()
