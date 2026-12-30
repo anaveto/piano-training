@@ -8,6 +8,8 @@ final class UITests: XCTestCase {
     override func setUp() {
         XCUIDevice.shared.orientation = .portrait
         continueAfterFailure = false
+        // The common ways begin with settings of their own (Ways.swift).
+        if name.contains("testWay") { return }
         // Every training would begin with one (testSkills).
         if !name.contains("testSkills") { app.launchArguments = ["-checkUp", "NO"] }
         app.launch()
@@ -2391,7 +2393,7 @@ final class UITests: XCTestCase {
     }
 
     /// Opens a card of the home screen; one that was opened stays so.
-    private func open(_ card: String) {
+    func open(_ card: String) {
         let head = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", card + ": ")).firstMatch
         XCTAssertTrue(head.waitForExistence(timeout: 10), card)
         if head.value as? String == "open" { return }
@@ -6828,7 +6830,7 @@ final class UITests: XCTestCase {
     }
 
     /// iPadOS's print dialogue opens, and a tap beside it closes it. "Print" in it is never tapped: the simulator reaches the printers of the house.
-    private func dialogue(_ button: XCUIElement) {
+    func dialogue(_ button: XCUIElement) {
         button.tap()
         let isOpen = app.staticTexts["Copies"].firstMatch.waitForExistence(timeout: 30)
         sleep(4)
