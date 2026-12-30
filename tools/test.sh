@@ -34,7 +34,10 @@ folder = f"/private/var/tmp/com.apple.CoreSimulator.SimDevice.{sys.argv[1]}"; na
 saved = plistlib.load(open(name, "rb")) if os.path.exists(name) else {}; saved |= {line.strip(): True for line in open(sys.argv[2]) if line.startswith("com.")}
 plistlib.dump(saved, open(name + ".new", "wb")); os.rename(name + ".new", name)
 # The size of the app's window, one for each way the iPad is held, stays through a new installation: after a test in a small window the next one would begin in it.
-state = os.path.expanduser(f"~/Library/Developer/CoreSimulator/Devices/{sys.argv[1]}/data/Library/FrontBoard/applicationState.db")
+# It stands in two places, the state of each app and the list of the last ones used.
+library = os.path.expanduser(f"~/Library/Developer/CoreSimulator/Devices/{sys.argv[1]}/data/Library")
+recent, state = library + "/SpringBoard/RecentAppLayouts.pb.lzfse", library + "/FrontBoard/applicationState.db"
+if os.path.exists(recent): os.remove(recent)
 if os.path.exists(state):
     with sqlite3.connect(state, timeout=20) as db:
         db.execute("""DELETE FROM kvs WHERE application_identifier IN (SELECT id FROM application_identifier_tab WHERE application_identifier = ?)
