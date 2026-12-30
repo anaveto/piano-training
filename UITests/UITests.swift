@@ -1319,7 +1319,8 @@ final class UITests: XCTestCase {
         see("Connected")
         enter(training)
         // Not even a hundred right answers make a note known on the first day; one more on the next day does.
-        sleep(45)
+        // Rows that come early take the time of 25 answers, so there is time for more than a hundred.
+        sleep(80)
         XCTAssertEqual(known(), "0")
         shot("first day")
         app.terminate()
