@@ -51,7 +51,7 @@ import Testing
         return true
     }
 
-    func see(_ name: String, begins: Bool = false, _ place: SourceLocation = #_sourceLocation) async throws { try await wait(5, name, place) { one(name, begins: begins) != nil } }
+    func see(_ name: String, begins: Bool = false, within seconds: Double = 5, _ place: SourceLocation = #_sourceLocation) async throws { try await wait(seconds, name, place) { one(name, begins: begins) != nil } }
     func gone(_ name: String, _ place: SourceLocation = #_sourceLocation) async throws { try await wait(5, "\(name) is still there", place) { one(name) == nil } }
 
     // MARK: What the finger does

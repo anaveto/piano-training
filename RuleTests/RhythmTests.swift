@@ -47,4 +47,30 @@ import Testing
         let report = try own.report("% right")
         #expect(report.hasPrefix("Eighths in twos and threes, both hands: 100% right"))
     }
+
+    /// A change in the middle of an exercise: one of the colours leaves it, another count-off lets it begin again whole, and by hand in place of the automatic mode another one comes, which is said.
+    @Test func changedInTheMiddle() throws {
+        let own = try Sitting(.rhythm, "{}"), reader = own.reader
+        var settings = own.settings
+        // The first round is one in free tempo; the one after it has the beat.
+        try own.until { !$0.reader.passages[$0.reader.playing].isFree && $0.reader.count == nil }
+        own.hand.go(Clock.now + 1)
+        let number = reader.playing, exercise = reader.passages[number].piece.notes
+        func plays() -> Bool { reader.phase == .playing && reader.playing == number && reader.passages[number].piece.notes.map(\.start) == exercise.map(\.start) }
+        #expect(plays() && reader.report?.contains("the new settings") != true)
+        settings.noteColors.toggle()
+        reader.adopt(settings)
+        #expect(plays() && reader.count == nil)
+        // Six beats before it, and from its beginning.
+        settings.countdown = 6
+        reader.adopt(settings); own.hand.again()
+        own.hand.go(Clock.now + 20) { reader.count == 1 }
+        #expect(plays() && reader.count == 1 && reader.counted == 6 && reader.from == 0)
+        #expect(reader.report?.contains("the new settings") != true)
+        settings.autoRhythm = false
+        reader.adopt(settings); own.hand.again()
+        #expect(try #require(reader.report).contains("the new settings"))
+        #expect(reader.passages[reader.playing].caption?.contains("Free tempo, round 1") == true)
+        reader.stop()
+    }
 }
