@@ -12,23 +12,6 @@ final class UITests: XCTestCase {
         if !name.contains("testSkills") { app.launchArguments = ["-checkUp", "NO"] }
         app.launch()
         XCTAssertTrue(training.waitForExistence(timeout: 20))
-        if app.frame.width < 800 { makeWhole() }
-    }
-
-    /// The window over the whole screen, both ways the iPad is held: the system keeps its size even for a new installation, and a run that was broken off (testSplitScreen) leaves a small one,
-    /// in which taps meet other places.
-    func makeWhole() {
-        let board = XCUIApplication(bundleIdentifier: "com.apple.springboard")
-        let controls = board.descendants(matching: .any).matching(NSPredicate(format: "identifier BEGINSWITH 'window-controls:' AND label CONTAINS 'Piano Training'")).firstMatch
-        for way in [UIDeviceOrientation.landscapeLeft, .portrait] {
-            XCUIDevice.shared.orientation = way
-            sleep(2)
-            guard app.frame.width < (way == .portrait ? 800 : 1100), controls.exists else { continue }
-            controls.tap()
-            board.buttons["Zoom-button"].tap()
-            sleep(2)
-            print("WHOLE \(way == .portrait ? "upright" : "on its side"): \(app.frame)")
-        }
     }
 
     /// Every page that opens from the first one, with its settings, upright and on its side: no button covers another one or hangs over the edge. The pictures
