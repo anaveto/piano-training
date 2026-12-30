@@ -6,10 +6,11 @@
 # change does not wait for a full set. A simulator starts without the services in quiet-simulator.txt: with them it takes 6 GB of memory in
 # place of 2.5 and twice the processor (2026-12-28), and the sound stream of two of them made the Mac's speakers crackle (2026-12-25). The app
 # plays nothing in the simulator.
-#   test.sh OUTPUT_DIR TEST...     TEST: PageTests: all pages drawn in the app, or one group of them, PageTests.NAME; or a way through the app, by taps: a test of UITests/*.swift
+#   test.sh OUTPUT_DIR TEST...     TEST: PageTests: all pages drawn in the app, each group from a fresh install, or one group of them, PageTests.NAME; or a way through the app, by taps: a test of UITests/*.swift
 #                                  writes TEST.log, TEST.piano.log and TEST.xcresult there
 set -u
 here="${0:A:h}"; out="$1"; mkdir -p "$out"
+(( ! ${@[(Ie)PageTests]} )) || set -- "$out" ${(f)"$(grep -ohE "struct [A-Za-z]+Tests\b" "$here"/../PageTests/*.swift | sed "s/struct /PageTests./")"} ${${@:2}:#PageTests}
 export DEVELOPER_DIR=/Applications/Xcode-27.2.0.app/Contents/Developer
 bundle="$(sed -nE 's/.*PRODUCT_BUNDLE_IDENTIFIER = ([^;]*); INFO.*/\1/p' "$here/../PianoTraining.xcodeproj/project.pbxproj" | head -1)"
 "$here/piano.sh" "$out" || exit 1
