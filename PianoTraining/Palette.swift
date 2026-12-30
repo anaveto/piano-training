@@ -22,6 +22,8 @@ extension ShapeStyle where Self == Color {
     static var soon: Color { Color(hex: 0xF0D29C) }
     static var play: Color { Color(hex: 0xA8D3AE) }
     static var on: Color { Color(hex: 0x8DBB98) }
+    /// The bars to which the music goes back or over: neither the bar that moves with the beat nor a colour of the notes.
+    static var way: Color { Color(hex: 0xF3DDB3) }
     /// Text beside its heading or below it: the system's grey is too light on paper, 3.3 to 1.
     static var reading: Color { Color(hex: 0x605B53) }
 }

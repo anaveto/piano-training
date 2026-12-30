@@ -14,6 +14,7 @@ Sheet music with a metronome, in every key: extracts of at most four bars from r
 
 - **From the start.** Whoever begins to read starts with one hand that stays in its place, with a finger for each of three and then five notes.
 - **What to read.** Styles, composers, collections and difficulties can be chosen, or everything comes.
+- **Until it is perfect once.** Each passage is read once with the metronome. Over 90% right, the next one comes. Otherwise the same passage stays: in free tempo, then with the metronome, and so on, until one time with the metronome is perfect. Only the first time counts for the level. **Skip** leaves the passage. A setting brings each passage only once.
 - **The cursor** steps from note to note, by beats or by bars, or moves evenly.
 - **Options**, each a switch:
     - bars that disappear before they are played;
@@ -38,6 +39,7 @@ Eight bars of a tune with chord symbols, in every key and in time. The tunes are
 - Where a symbol names another bass note, the left hand has it at the bottom.
 - It begins with bass notes alone under a tune. Each step adds something, up to stride, a walking bass that is written out, and notes that fill the gaps of the tune.
 - The notes of the chords appear when they are played.
+- A tune stays until it is perfect once, as in Sight reading.
 - Jazz standards that are known as swing are counted and judged as swing, also where their score does not say so. In the list of tunes "Swing" can be turned on or off for each.
 - Tempo and difficulty follow what is right.
 
@@ -64,7 +66,10 @@ Single notes and the other questions take turns. With "Automatic" off, one of th
 
 ### Playing by ear
 
-The app plays a phrase of a tune with the beat; after a count-off the player plays it back in the same beat, in every key, in 12 levels. A phrase that was not right comes again, the third time with its notes.
+The app plays a phrase of a tune with the beat; after a count-off the player plays it back in the same beat, in every key, in 12 levels.
+
+- A phrase stays until it is perfect once, as in Sight reading. It is heard before each round, and from the second round in free tempo on its notes stand there.
+- Bass lines, progressions, scales and two voices from Notes and chords by ear do the same.
 
 ## Theory
 
@@ -131,7 +136,8 @@ Rhythms to read, or to echo by ear, with one hand or two, on any key or on notes
 - Any 1 to 24 notes of one hand against 1 to 24 of the other.
 - The metronome ticks the beat of the metre, here and in every other training: halves in 2/2, dotted quarters in 6/8, dotted halves in 6/4, groups of two and three eighths in 5/8 and 7/8.
 - The metronome can tick on some beats only. Below 60 beats a minute smaller, higher ticks stand between the beats, here and in every other training with a beat.
-- Its sound can be chosen, one for the beats and one for the ticks between them, from the drum sounds of the piano and from five sounds of the iPad, each with a volume of its own. "Listen to the metronome" plays them at any tempo and time signature.
+- Its sound can be chosen, one for the beats and one for the ticks between them, from the drum sounds of the piano and from five sounds of the iPad, each with a volume of its own. "Listen to the metronome" plays them at any tempo from 1 to 500 and any time signature, with ticks between the beats up to 600 clicks a minute. One sound can be used for both. A sound that is not wanted is hidden from the list with the eye beside it; "Hidden metronome sounds" goes through the hidden ones, to hear them and bring them back.
+- A rhythm to echo stays until it is perfect once, as in Sight reading. It is heard before each time.
 - A new rhythm comes as a practice round first, which is not graded. Then it begins at 60 beats a minute and gets faster while it is perfect. The bars stay the same until they are learned. After a mistake come four rounds in free tempo, then a slower one. The aim is 120 beats a minute.
 
 ## Making music
@@ -141,6 +147,7 @@ Rhythms to read, or to echo by ear, with one hand or two, on any key or on notes
 The app plays bass and chords.
 
 - First it plays a line over them. Then it counts one bar, without chords, and the player copies that line. Then the player makes up a line over the same chords. How often each of these comes can be set.
+- A line to copy, and the four bars that answer the app's, stay until they are perfect once, as in Sight reading. In free tempo the app plays its part first, and then the player has all the time.
 - Ways to play: with two notes only and a rhythm of one's own; with the notes of each chord; with its scale; from third or seventh to third or seventh; in turn with the app every four bars, where the last bar of the app's four counts down to the player's; with a short motif that is carried through; or with altered scales over the chords that lead home.
 - From one chord up to all 81 progressions, in every key.
 - Playing on without a gap counts first. A keyboard on the page shows the notes that fit. The app says how many of the played ones did, and gives no marks for taste.
@@ -153,6 +160,8 @@ The player's own music.
 
 - **Where it comes from:** a photo, a screenshot, a MusicXML file, or notes written by hand with the keys. The app reads a picture by itself, on the iPad. It shows each line of the picture above its reading, or beside it. A tap chooses a note or a bar; a finger that rests and is then drawn chooses more. One more tap puts in a sign or takes it away: slurs, ornaments, fingerings, repeats, words and others. An info button explains every button. (Photos need the photo reader; see [Build](../README.md#build).)
 - **Playing:** with the metronome, as strictly judged as Scales and exercises and with its "Get faster when perfect", or in free tempo, until the player presses Done. The app can play the piece, too. The options of Sight reading are here as well.
+- **Repeats:** a repeated section is played twice, with its first and second endings, D.C., D.S., Fine and coda. While its end is played, the bars to which the music goes back stand right after it, on a sand-coloured ground and with their number above them ("Repeat from bar 9"). The second time the bars that follow on the page stand there. "Repeats as printed" switches this off.
+- **Several movements:** at the end of a movement the app waits. The pedal or the button starts the next one, with a count-off and at its own tempo.
 - **What goes wrong:** the app shows the bars that go wrong again and again, and names what makes chosen bars hard, such as thirds or broken octaves. It opens the exercise of Scales and exercises for it.
 - **Step by step:** the app leads through learning a piece, from the first reading to playing the whole freely; see [Repertoire](repertoire.md#step-by-step). Every piece can be [printed](repertoire.md#printing).
 - **Bars as an exercise:** chosen bars become an exercise in all 15 keys, slow at first and faster with each good round. Once they are known in their own key, they also come by heart: more of the notes are hidden each time, until all are.

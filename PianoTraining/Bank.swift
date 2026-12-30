@@ -350,13 +350,14 @@ extension Piece {
         return Set(moments.prefix(Int((share * Double(moments.count)).rounded())).flatMap(\.value))
     }
 
-    /// The first of the notes that a beam or slur is over, if all of them are hidden: it comes up with that one.
+    /// The first hidden one of the notes that a beam, slur or tie is over, unless it joins others that are seen: it comes up with that one. It would tell of notes that are only heard.
     func hidden(at shape: Shape, in line: Line, _ heads: [Glyph], _ secret: Set<Int>) -> Int? {
         let xs = shape.points.map(\.x), y = shape.points.map(\.y).reduce(0, +) / Double(max(1, shape.points.count))
         guard let low = xs.min(), let high = xs.max(), high - low < 0.9 * Double(line.columns.last!.x), let staff = line.staves.indices.min(by: { abs(Double(line.staves[$0]) + 360 - y) < abs(Double(line.staves[$1]) + 360 - y) }) else { return nil }
         // The curve begins behind the head, and that of a whole note is wide.
         let own = heads.filter { notes[$0.note].place == staff && Double($0.x) + 420 >= low && Double($0.x) <= high }
-        return !own.isEmpty && own.allSatisfy { secret.contains($0.note) } ? own.min { abs(Double($0.x) + 180 - low) < abs(Double($1.x) + 180 - low) }?.note : nil
+        let hidden = own.filter { secret.contains($0.note) }
+        return Set(own.filter { !secret.contains($0.note) }.map { notes[$0.note].start }).count < 2 ? hidden.min { abs(Double($0.x) + 180 - low) < abs(Double($1.x) + 180 - low) }?.note : nil
     }
 
     /// Of each note the staff on which it stands and its ledger lines there, below the staff less than 0: as drawn, under the clef and the octave line that hold.

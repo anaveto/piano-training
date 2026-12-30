@@ -1,6 +1,6 @@
 // Reads whole pieces from MusicXML and shows every bar: with all its notes, in its own key and another one; played exactly, all right.
 //   swiftc -O -swift-version 5 -I ../Verovio/include -L ../Verovio/macosx -o check-sheet check-sheet.swift(as main.swift) player.swift
-//   no-passages.swift ../PianoTraining/{Sheet,SheetSigns,Signs,SheetEdit,SheetNotation,TechniqueNotation,Engraver,Passage,Swing,Expression,Bank,Music,Evenness,Push,Kept,Day,Shade,ChordTypes,ChordOrder,Technique,Leaps,TechniqueForms,Rhythm,Harmony,Voicing,Quiz,Theory,TheoryOrder,KeyOrder,Harmonising,Solo,Lead}.swift; check-sheet PART PARTS FILE.musicxml...
+//   no-passages.swift ../PianoTraining/{Sheet,SheetSigns,Signs,SheetEdit,SheetNotation,TechniqueNotation,Engraver,Passage,Swing,Expression,Bank,Music,Evenness,Push,Kept,Day,Shade,ChordTypes,ChordOrder,Technique,Leaps,TechniqueForms,Rhythm,Metre,Harmony,Voicing,Quiz,Theory,TheoryOrder,KeyOrder,Harmonising,Solo,Lead}.swift; check-sheet PART PARTS FILE.musicxml...
 // beside a folder `data`, see Engraver.swift.
 import Foundation
 import os

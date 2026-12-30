@@ -23,11 +23,18 @@ final class Soloist {
     private(set) var count = 0
     var accuracy: Double? { count == 0 ? nil : points / Double(count) }
 
+    /// A round in free tempo: the app plays what it has to play, and then the player has all the time.
+    private(set) var isFree = false
+    private(set) var asksDone = false
+    @ObservationIgnored private var reading: AtSight?
+    /// What is played now, and the line that is looked for in free tempo.
+    @ObservationIgnored private var chosen: (progression: Progression, way: SoloWay, key: MusicKey)?
+    @ObservationIgnored private var follower: Follower?
+
     @ObservationIgnored private var item: String?
     /// What stands open was made of it.
-    @ObservationIgnored private var chosen: (progression: Progression, way: SoloWay, key: MusicKey)?
     @ObservationIgnored private var hits: [SoloExercise.Hit] = []
-    @ObservationIgnored private var struck: [(time: Double, key: Int, velocity: Int, lasted: Double)] = []
+    @ObservationIgnored private(set) var struck: [(time: Double, key: Int, velocity: Int, lasted: Double)] = []
     @ObservationIgnored private var tallies: [String: Tally] = [:]
     /// When the first bar began, by the host clock.
     @ObservationIgnored private var begin = 0.0
@@ -97,6 +104,7 @@ final class Soloist {
     var takesTurns: Bool { exercise.map { $0.lead > 4 || $0.way == .fours } ?? false }
     var turn: Turn? {
         guard phase == .playing, takesTurns, let exercise else { return nil }
+        if asksDone { return .play }
         return exercise.left(at: beat).map { .soon($0) } ?? (beat >= 0 && exercise.isUsers(beat) ? .play : .listen)
     }
 
@@ -110,16 +118,15 @@ final class Soloist {
         task?.cancel()
         player.stop()
         player.stopClicks()
-        (beat, sounding, pressed) = (-4, [], [:])
+        (beat, sounding, pressed, asksDone) = (-4, [], [:], false)
     }
 
     func key(_ note: Int, _ down: Bool, at time: Double, velocity: Int = 0) {
         guard phase == .playing, let exercise else { return pressed[note] = nil }
-        guard down else {
-            pressed[note] = nil
-            if let index = struck.lastIndex(where: { $0.key == note }) { struck[index].lasted = time - struck[index].time }
-            return
-        }
+        // Struck again, it ends what it still held.
+        if let index = struck.lastIndex(where: { $0.key == note && $0.lasted == 0 }) { struck[index].lasted = time - struck[index].time }
+        guard down else { return pressed[note] = nil }
+        if asksDone { return follow(note, at: time, velocity, exercise) }
         let at = place(time)
         pressed[note] = exercise.isRight(note, at: max(0, at))
         // Half a beat around the user's part belongs to it.
@@ -127,6 +134,20 @@ final class Soloist {
         guard at > -0.55 else { return }
         hits.append(.init(key: note, beat: at))
         struck.append((time, note, velocity, 0))
+    }
+
+    /// In free tempo only what fits has a colour: the line where the hands are in it, in any octave, or what goes with a chord of the player's bars.
+    private func follow(_ note: Int, at time: Double, _ velocity: Int, _ exercise: SoloExercise) {
+        struck.append((time, note, velocity, 0))
+        guard follower != nil else {
+            let own = exercise.moments.filter { $0.from >= exercise.opens && exercise.isUsers($0.from) }
+            if own.contains(where: { $0.scale.contains(note % 12) }) { pressed[note] = true }
+            return
+        }
+        follower!.hear([note % 12], at: time, velocity: velocity)
+        guard follower!.isSure else { return }
+        if follower!.fits { pressed[note] = true }
+        beat = exercise.line[min(follower!.next, exercise.line.count - 1)].on
     }
 
     /// The beat at a time, without the swing.
@@ -151,13 +172,17 @@ final class Soloist {
             chosen = deck.popLast()
             (item, tempo, shows) = (nil, own.tempo, own.shows)
         }
+        (reading, isFree) = (nil, false)
         make()
+        // What is to be copied or answered stays until it is right once.
+        if exercise?.isAnswered == true, !settings.once, !isCheckUp { reading = AtSight() }
     }
 
+    /// The same line or the same fours each time; the player's own line comes only the first time.
     private func make() {
-        let own = settings.solo
+        let own = settings.solo, isAgain = reading != nil
         exercise = chosen.map { SoloExercise($0.progression, $0.way, in: $0.key, bars: own.bars, turn: number, chords: own.chords, bass: own.bass,
-                                               plan: .init(listens: own.listens, matches: own.matches, frees: own.frees, along: own.along, rest: own.rest)) }
+                                               plan: .init(listens: own.listens || isFree, matches: own.matches, frees: isAgain ? 0 : own.frees, along: own.along, rest: own.rest)) }
     }
 
     private func play() {
@@ -166,15 +191,15 @@ final class Soloist {
             return stop()
         }
         halt()
-        (phase, hits, struck, beat) = (.playing, [], [], -exercise.lead)
+        (phase, hits, struck, beat, follower) = (.playing, [], [], -exercise.lead, nil)
         player.startClicks(weak: Float(settings.weakBeat) / 100, between: Float(settings.betweenBeat) / 100)
         // The app's part may begin long before the first bar.
         let lead = -seconds(-exercise.lead)
-        let sounds = (exercise.backing + exercise.phrases).map { note in
+        let sounds = (exercise.backing + exercise.phrases).filter { !isFree || $0.on < exercise.opens }.map { note in
             Sheet.Sounding(key: note.key, on: lead + seconds(note.on), off: lead + seconds(note.off), velocity: Int(Double(player.velocity) * note.force))
         }
         begin = now + 0.4 + lead
-        log.notice("solo \(exercise.progression.id, privacy: .public):\(exercise.way.rawValue, privacy: .public) in \(exercise.key.name, privacy: .public) bars=\(exercise.bars) tempo=\(self.tempo) swing=\(exercise.isSwung ? self.settings.solo.swing : 50)")
+        log.notice("solo\(self.isFree ? " in free tempo" : "", privacy: .public) \(exercise.progression.id, privacy: .public):\(exercise.way.rawValue, privacy: .public) in \(exercise.key.name, privacy: .public) bars=\(exercise.bars) tempo=\(self.tempo) swing=\(exercise.isSwung ? self.settings.solo.swing : 50)")
         func list(_ notes: Set<Int>) -> String { notes.sorted().map { "\($0)" }.joined(separator: ",") }
         for own in exercise.moments { log.debug("over \(own.symbol, privacy: .public) from=\(own.from) to=\(own.to) tones=\(list(own.tones), privacy: .public) scale=\(list(own.scale), privacy: .public) guide=\(list(own.guide), privacy: .public)") }
         do { if !sounds.isEmpty { begin = try player.perform(sounds, at: begin - lead) + lead } } catch { log.error("sound failed: \(error, privacy: .public)") }
@@ -184,7 +209,7 @@ final class Soloist {
     }
 
     private func run(_ exercise: SoloExercise) async throws {
-        for half in -Int(2 * exercise.lead)..<Int(2 * exercise.beats) {
+        for half in -Int(2 * exercise.lead)..<Int(2 * (isFree ? exercise.opens : exercise.beats)) {
             let own = Double(half) / 2, at = begin + seconds(own)
             if half % 2 == 0 {
                 try await pause(at - 0.1 - now)
@@ -197,14 +222,36 @@ final class Soloist {
             try await pause(at - now)
             (beat, sounding) = (own, Set(exercise.phrases.filter { $0.on < own + 0.5 && $0.off > own }.map(\.key)))
         }
-        try await pause(begin + seconds(exercise.beats) - now)
+        try await pause(begin + seconds(isFree ? exercise.opens : exercise.beats) - now)
+        if isFree {
+            (beat, sounding, asksDone) = (exercise.opens, [], true)
+            if !exercise.line.isEmpty { follower = Follower(exercise.line.indices.map { [$0] }, names: exercise.line.map { $0.key % 12 }, sides: exercise.line.map { _ in 0 }, starts: Set(exercise.line.indices.filter { $0 == 0 || Int(exercise.line[$0].on / 4) > Int(exercise.line[$0 - 1].on / 4) })) }
+            return
+        }
         finish(exercise)
-        if isOver?() == true { return stop() }
+        try await goOn(after: exercise)
+    }
+
+    /// The player is done with the round in free tempo: the same comes with the beat.
+    func done() {
+        guard asksDone, let exercise else { return }
+        log.notice("done with it in free tempo, \(self.struck.count) notes")
+        statistics.notes.add(NoteLog.Exercise(kind: "practice round", exercise: "\(exercise.progression.id):\(exercise.way.rawValue):\(shows ? "notes" : "symbols")", key: exercise.key.rawValue, tempo: tempo, beat: 480, hand: nil, share: nil, notes: struck.map { [0, $0.key, 0, -1, 0, 0, $0.velocity] }, wrong: [], automatic: settings.autoSolo))
+        (asksDone, follower, report) = (false, nil, "Now with the metronome")
+        task = Task { try? await goOn(after: exercise) }
+    }
+
+    private func goOn(after exercise: SoloExercise) async throws {
+        let stays = reading?.isOver == false
+        if !stays, isOver?() == true { return stop() }
         // Time to read what was said, and to look at the next key.
         phase = .said
         (pressed, sounding) = ([:], [])
         let last = exercise.key.sharps
-        choose()
+        if !stays { choose() } else if !reading!.isNew {
+            isFree.toggle()
+            make()
+        }
         try await pause(seconds(Double(max(2, self.exercise?.key.sharps == last ? settings.gapSame : settings.gap))))
         play()
     }
@@ -223,18 +270,26 @@ final class Soloist {
     var isCheckUp: Bool { settings.autoSolo && course.isPlacing }
 
     private func finish(_ exercise: SoloExercise) {
-        guard exercise.isPlayed(hits) else { return report = "Nothing was played" }
+        guard exercise.isPlayed(hits) else {
+            guard reading != nil, hits.contains(where: { $0.beat > -0.55 && exercise.isUsers(max(0, $0.beat)) }) else { return report = "Nothing was played" }
+            reading!.breakOff()
+            return report = "Broken off: " + reading!.words!
+        }
         // A key that is still down sounds to the end.
         let hits = zip(hits, struck).map { SoloExercise.Hit(key: $0.key, beat: $0.beat, end: $1.lasted > 0 ? place($1.time + $1.lasted) : exercise.beats) }
-        let result = exercise.judged(hits), share = result.count == 0 ? 1 : result.right / Double(result.count), group = "\(exercise.progression.id):\(exercise.way.rawValue)"
-        (points, count) = (points + result.right, count + result.count)
-        tallies[group] = tallies[group, default: Tally()] + Tally(points: result.right, count: result.count)
-        statistics.set(.solo, tallies)
-        report = "\(exercise.key.name): \(share.formatted(.percent.precision(.fractionLength(0)))) right · \(result.text)"
+        let result = exercise.judged(hits), share = result.share, group = "\(exercise.progression.id):\(exercise.way.rawValue)", isFirst = reading?.isNew ?? true
+        reading?.count(result.line ?? share)
+        // What it was the first time counts.
+        if isFirst {
+            (points, count) = (points + result.right, count + result.count)
+            tallies[group] = tallies[group, default: Tally()] + Tally(points: result.right, count: result.count)
+            statistics.set(.solo, tallies)
+        }
+        report = ["\(exercise.key.name): \(AtSight.percent(share))% right", result.text, reading?.words].compactMap { $0 }.joined(separator: " · ")
         log.notice("report \(self.report!, privacy: .public)")
         let own = hits.enumerated().filter { $0.element.beat < exercise.beats && exercise.isUsers(max(0, $0.element.beat)) }
         let notes = zip(own, result.fits).map { hit, fit in [Int(hit.element.beat * 480), hit.element.key, 0, Int(2 * fit), 0, Int(struck[hit.offset].lasted * Double(tempo) * 8), struck[hit.offset].velocity] }
-        statistics.notes.add(NoteLog.Exercise(kind: "solo", exercise: "\(group):\(shows ? "notes" : "symbols")", key: exercise.key.rawValue, tempo: tempo, beat: 480, hand: nil, share: share, notes: notes, wrong: [], automatic: settings.autoSolo))
-        if let item { course.played(harmony: item, share: share) }
+        statistics.notes.add(NoteLog.Exercise(kind: "solo", exercise: "\(group):\(shows ? "notes" : "symbols")", key: exercise.key.rawValue, tempo: tempo, beat: 480, hand: nil, share: share, notes: notes, wrong: [], automatic: settings.autoSolo, again: isFirst ? nil : true))
+        if let item, isFirst { course.played(harmony: item, share: share) }
     }
 }

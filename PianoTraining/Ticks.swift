@@ -1,5 +1,12 @@
 import Foundation
 
+extension Settings {
+    /// The metronome's ticks-between-slow-beats rule as set in the settings, the one rule for practice and the listen preview.
+    var subdivision: MetronomeSubdivision {
+        MetronomeSubdivision(divides: divides, below: divideBelow, least: divideLeast, most: divideMost)
+    }
+}
+
 /// The ticks between slow beats. They go along with what is written: each of them lies where a hand's own division of the beat has a note, or all notes of
 /// the hand lie on ticks. Where the hands divide a beat differently only the parts of both together are such ticks, six for three against two; where these
 /// would come too fast, the ticks go along with the hand that divides the beat as the metre does. A slow beat never stays empty: where every division is too
@@ -8,14 +15,12 @@ enum Ticks {
     /// In how many parts a beat of so many seconds ticks. `hands`: in how many parts each hand divides it. The rule is `MetronomeSubdivision.parts`
     /// (Metronome.swift), shared with the listen preview in the settings.
     static func parts(_ seconds: Double, _ hands: [Int], isCompound: Bool = false, _ settings: Settings) -> Int {
-        MetronomeSubdivision(divides: settings.divides, below: settings.divideBelow, least: settings.divideLeast, most: settings.divideMost).parts(seconds, hands: hands, isCompound: isCompound)
+        settings.subdivision.parts(seconds, hands: hands, isCompound: isCompound)
     }
 
-    /// The first of these numbers of parts that is not too slow.
+    /// The first of these numbers of parts that is not too slow. The rule is `MetronomeSubdivision.parts(_:of:)` (Metronome.swift).
     static func parts(_ seconds: Double, of all: [Int], _ settings: Settings) -> Int {
-        guard settings.divides, seconds > 0, 60 / seconds < Double(settings.divideBelow) - 0.01 else { return 1 }
-        let fitting = all.filter { Double($0) * 60 / seconds < Double(settings.divideMost) + 0.01 }
-        return fitting.first { Double($0) * 60 / seconds > Double(settings.divideLeast) - 0.01 } ?? fitting.max() ?? all.filter { $0 > 1 }.min() ?? 1
+        settings.subdivision.parts(seconds, of: all)
     }
 
     /// In how many parts a hand divides a beat whose notes and rests begin at these ticks after it. The times of seven or nine to a beat are rounded.
@@ -36,7 +41,7 @@ enum Ticks {
         return places(parts(seconds, hands ?? [beat.isCompound ? 3 : 2], isCompound: beat.isCompound, settings))
     }
 
-    static func common(_ a: Int, _ b: Int) -> Int { b == 0 ? a : common(b, a % b) }
+    static func common(_ a: Int, _ b: Int) -> Int { MetronomeSubdivision.common(a, b) }
 }
 
 /// Where the metronome beats in a piece, bar by bar as each is counted. The beats below 0 are those before the music: as if its first bar went on backwards.
@@ -44,7 +49,7 @@ struct Beats {
     /// `part`: what the beats of its bar and of the bars beside it have in common, where they are not all as long.
     struct Beat {
         let tick: Int, length: Int, isStrong: Bool, part: Int?
-        var isCompound: Bool { 2880 % length == 0 && 1920 % length != 0 }
+        var isCompound: Bool { MetronomeMetre.isCompound(length) }
     }
     private var all: [Beat] = []
     private let metre: Metre, zero: Int, end: Int
@@ -105,7 +110,7 @@ extension Passage {
         let beat = own.length, seconds = (sounds(at + beat) - sounds(at)) * tick
         guard Ticks.parts(seconds, [], isCompound: own.isCompound, settings) > 1 else { return Ticks.places(own, seconds, nil, settings).filter { $0 < piece.ticks } }
         // Swung: the second note of the pair, or even thirds, in which it lies.
-        if tapping?.bends.isEmpty != false, let all = swung.parts(from: at, to: at + beat) {
+        if turns.isEmpty, let all = swung.parts(from: at, to: at + beat) {
             let count = Ticks.parts(seconds, of: all, settings), begin = sounds(at)
             return (count == 2 ? [at + beat / 2] : (1..<count).map { Int(swung.written(begin + Double($0 * beat) / Double(count)).rounded()) }).filter { $0 < piece.ticks }
         }

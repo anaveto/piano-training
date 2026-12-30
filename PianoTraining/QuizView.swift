@@ -86,17 +86,20 @@ struct ByEarBeat: Rowed {
 
     var rows: some Part {
         Section("Beat") {
-            Number(.tempo, usual: nil, $settings.byEar.tempo, 30...240, step: 5) { "\($0) quarter notes a minute" }.padding(.vertical, 6)
+            Tempo(.tempo, usual: nil, $settings.byEar.tempo, 30...240) { "\($0) quarter notes a minute" }.padding(.vertical, 6)
             OnStart { Toggle(.metronome, isOn: $settings.metronome).padding(.vertical, 6) }
             OnStart { MetronomeBeatVolume().padding(.vertical, 6) }
             OnStart { MetronomeSubdivisionVolume().padding(.vertical, 6) }
+            OnStart { SameSoundRow().padding(.vertical, 6) }
             OnStart { KeyboardBeatSoundRow().padding(.vertical, 6) }
             OnStart { KeyboardSubdivisionSoundRow().padding(.vertical, 6) }
             OnStart { IPadBeatSoundRow().padding(.vertical, 6) }
             OnStart { IPadSubdivisionSoundRow().padding(.vertical, 6) }
+            OnStart { HiddenSoundsRow().padding(.vertical, 6) }
             OnStart { MetronomeListenTempoRow().padding(.vertical, 6) }
             OnStart { MetronomeListenTimeSignatureRow().padding(.vertical, 6) }
             OnStart { MetronomeListenRow().padding(.vertical, 6) }
+            OnStart { OnceEach(settings: $settings) }
             OnStart { Waits(settings: $settings) }
         }
         OnStart { Strictness(settings: $settings) }
@@ -121,21 +124,24 @@ struct QuizChoice: View {
 struct AskedView: View {
     let trainer: Asker
     let settings: Settings
+    @Environment(\.horizontalSizeClass) private var size
 
     var body: some View {
         VStack(spacing: 14) {
-            Text(title).font(.title.bold()).lineLimit(1).minimumScaleFactor(0.6)
+            Text(title).font(.title.bold()).multilineTextAlignment(.center).lineLimit(size == .compact ? 2 : 1).minimumScaleFactor(0.6)
             if let explained { Text(explained).font(.title3).foregroundStyle(.secondary).multilineTextAlignment(.center).lineLimit(4).minimumScaleFactor(0.7).frame(maxWidth: 820).padding(.horizontal, 20) }
             if let question = trainer.question, let example = question.example {
-                ExampleView(example: example, isOpen: isOpen).frame(maxHeight: .infinity)
-                if question.choices.isEmpty {
-                    // Beside each other, so that the passage has the height that it needs for the width of the page.
-                    HStack {
-                        again
-                        NotationView(moments: shown, room: room, signature: 0, clef: nil, size: 0.6 * Double(settings.staffSize) / 100).frame(height: 120)
-                        again.hidden()
-                    }
-                } else { ChoicesView(choices: question.choices, right: isOpen ? question.answer[0][0].key : nil, choose: trainer.choose) }
+                PassageLayout {
+                    ExampleView(example: example, isOpen: isOpen)
+                    if question.choices.isEmpty {
+                        // Beside each other, so that the passage has the height that it needs for the width of the page.
+                        HStack {
+                            again
+                            NotationView(moments: shown, room: room, signature: 0, clef: nil, size: 0.6 * Double(settings.staffSize) / 100).frame(minHeight: 44, idealHeight: 120, maxHeight: 120)
+                            again.hidden()
+                        }
+                    } else { ChoicesView(choices: question.choices, right: isOpen ? question.answer[0][0].key : nil, choose: trainer.choose) }
+                }
             } else if let tune = trainer.question?.tune {
                 TuneView(tune: tune, found: trainer.found, now: trainer.phase == .shown ? nil : trainer.done).frame(maxHeight: .infinity)
             } else {
@@ -228,6 +234,22 @@ struct AskedView: View {
     }
 }
 
+/// A passage and what is below it: in a small window the passage keeps the height in which it can be read, and what is below gives way as far as it can.
+private struct PassageLayout: Layout {
+    /// As wide as this the notes are large enough, where the window has the room.
+    static let least = 640.0, space = 14.0
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize { proposal.replacingUnspecifiedDimensions(by: CGSize(width: Self.least, height: 300)) }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        func height(_ index: Int, _ width: Double, _ height: CGFloat?) -> Double { subviews[index].sizeThatFits(ProposedViewSize(width: width, height: height)).height }
+        let passage = height(0, min(bounds.width, Self.least), nil), usual = height(1, bounds.width, nil), least = height(1, bounds.width, 0)
+        let below = max(least, min(usual, bounds.height - Self.space - passage)), above = max(0, bounds.height - Self.space - below)
+        subviews[0].place(at: bounds.origin, proposal: ProposedViewSize(width: bounds.width, height: above))
+        subviews[1].place(at: CGPoint(x: bounds.minX, y: bounds.minY + above + Self.space), proposal: ProposedViewSize(width: bounds.width, height: below))
+    }
+}
+
 /// A passage of a real piece, with the notes that are asked for in colour. What it is from stands there with the answer.
 struct ExampleView: View {
     let example: Example
@@ -253,22 +275,25 @@ struct ChoicesView: View {
     /// The key of the right one, once it may be seen.
     let right: Int?
     let choose: (Int) -> Void
+    @Environment(\.horizontalSizeClass) private var size
 
     var body: some View {
-        HStack(spacing: 10) {
+        // In a small window five answers beside each other need all of its width.
+        let isNarrow = size == .compact
+        HStack(spacing: isNarrow ? 4 : 10) {
             ForEach(choices.indices, id: \.self) { number in
                 Button { choose(number) } label: {
                     VStack(spacing: 4) {
-                        Text(choices[number]).font(.title3.weight(.medium)).multilineTextAlignment(.center).lineLimit(2).minimumScaleFactor(0.7)
+                        Text(choices[number]).font(.title3.weight(.medium)).multilineTextAlignment(.center).lineLimit(4).minimumScaleFactor(0.7)
                         Text(["C", "D", "E", "F", "G"][number]).font(.headline).foregroundStyle(.secondary)
                     }
-                    .frame(maxWidth: .infinity, minHeight: 72).padding(.horizontal, 6)
+                    .frame(maxWidth: .infinity, minHeight: 72).padding(.horizontal, isNarrow ? 2 : 6)
                     .background(right == Question.keys[number] ? Color.accentColor.opacity(0.25) : Color.secondary.opacity(0.12), in: .rect(cornerRadius: 12)).contentShape(.rect)
                 }
                 .buttonStyle(.plain)
             }
         }
-        .padding(.horizontal, 20)
+        .padding(.horizontal, isNarrow ? 4 : 20)
     }
 }
 
@@ -344,7 +369,7 @@ struct QuizAsks: Rowed {
     private var own: Binding<Quiz> { $settings[dynamicMember: \.[quiz: subject]] }
 
     var rows: some Part {
-            Number(.tempo, usual: nil, own.tempo, 30...240, step: 5) { "\($0)" }
+            Tempo(.tempo, usual: nil, own.tempo, 30...240) { "\($0)" }
             Seconds(.pause, usual: Settings.first[quiz: subject].spacing, own.spacing, least: 0)
         
     }

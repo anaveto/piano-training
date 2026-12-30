@@ -108,6 +108,8 @@ struct Playing: Codable, Equatable {
     var tempo = 100
     var isFree = false
     var repeats = false
+    /// The whole piece with the repeats, endings and jumps that the page prints; otherwise each bar once.
+    var asPrinted = true
     /// It comes again and again, faster when it is clean; and with a beat each note is judged against its neighbours.
     var pushes = false
     var isStrict = true
@@ -210,6 +212,8 @@ struct Settings: Codable, Equatable {
     /// Beats between two exercises: where the key signature changes, and where it stays.
     var gap = 8
     var gapSame = 4
+    /// New music comes once each and goes on; else a passage stays until it is perfect once.
+    var once = false
     /// Sight reading without a beat.
     var readsFree = false
     /// The countdown begins at the pedal, not when the sheet music opens.
