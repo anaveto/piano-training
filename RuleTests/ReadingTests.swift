@@ -275,16 +275,16 @@ import Testing
 
     /// The page says it before the end of an exercise.
     @Test func countOffOrGoesOn() throws {
-        func endings(_ settings: Settings) -> (all: [(SightReader.Ending?, isSame: Bool)], reader: SightReader) {
+        func endings(_ settings: Settings) -> (all: [(SightReader.Ending?, isSame: Bool, beat: Double)], reader: SightReader) {
             let (reader, _, _, hand) = session(.keys, settings)
             reader.start(settings, waiting: false)
-            var all: [(SightReader.Ending?, isSame: Bool)] = []
+            var all: [(SightReader.Ending?, isSame: Bool, beat: Double)] = []
             // The music is drawn by chance: until one in the same key was among them, and without a wait one in the same metre, too.
             hand.go(Clock.now + 900) {
                 let own = reader.passages[reader.playing]
                 if all.count == reader.playing, own.isScheduled, Clock.now > own.end - 2 {
                     let next = reader.passages[reader.playing + 1]
-                    all.append((reader.rows.last { $0.passage === own }.flatMap(reader.ending), next.piece.key.sharps == own.piece.key.sharps))
+                    all.append((reader.rows.last { $0.passage === own }.flatMap(reader.ending), next.piece.key.sharps == own.piece.key.sharps, next.pace * Double(next.beat)))
                 }
                 return all.count >= 4 && all.contains { settings.gapSame > 0 ? $0.isSame : $0.0 == .goesOn } || all.count == 30
             }
@@ -292,7 +292,8 @@ import Testing
             return (all, reader)
         }
         let first = try endings(own(#"{"tempo":120,"autoKeys":false,"ahead":2}"#)).all
-        #expect(first.count >= 4 && first.allSatisfy { $0.0 == .counted($0.isSame ? 8 : 16) }, "\(first)")
+        // Four beats at 60 in the same key, eight before another one, as a time: at 120 so many quarters are 8 and 16, dotted quarters fewer.
+        #expect(first.count >= 4 && first.allSatisfy { $0.0 == .counted(Int((($0.isSame ? 4 : 8) / $0.beat - 0.001).rounded(.up))) }, "\(first)")
         #expect(first.contains { $0.isSame })
         // Without a wait it goes on as one piece where the metre stays, and another key is counted off by a whole bar.
         let settings = try own(#"{"tempo":120,"autoKeys":false,"ahead":2,"gap":0,"gapSame":0}"#), (all, reader) = endings(settings)
