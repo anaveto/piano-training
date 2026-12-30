@@ -97,6 +97,7 @@ struct ByEarBeat: Rowed {
             OnStart { MetronomeListenTempoRow().padding(.vertical, 6) }
             OnStart { MetronomeListenTimeSignatureRow().padding(.vertical, 6) }
             OnStart { MetronomeListenRow().padding(.vertical, 6) }
+            OnStart { OnceEach(settings: $settings) }
             OnStart { Waits(settings: $settings) }
         }
         OnStart { Strictness(settings: $settings) }

@@ -456,17 +456,8 @@ private struct Foot: View {
             }
             .monospacedDigit().frame(maxWidth: .infinity, alignment: .leading)
             if reader.phase != .stopped { SkipButton(course: reader.course, isCheckUp: reader.isCheckUp, action: reader.skip) }
-            if reader.asksDone {
-                Button { reader.done() } label: {
-                    VStack(spacing: 0) {
-                        Text("Done").font(.title3.bold())
-                        // The right pedal belongs to the music here.
-                        if settings.pedal != 64 { Text("or the \(pedalNames[settings.pedal] ?? "middle") pedal").font(.footnote) }
-                    }
-                    .fixedSize().frame(minWidth: 130, minHeight: 44)
-                }
-                .buttonStyle(.main).accessibilityLabel("Done")
-            }
+            // The right pedal belongs to the music here.
+            if reader.asksDone { DoneButton(pedal: settings.pedal == 64 ? nil : settings.pedal, action: reader.done) }
         }
         .padding(.horizontal, 20).frame(height: 72)
     }
@@ -861,5 +852,6 @@ struct ReadingTurns: Rowed {
 
     var rows: some Part {
                     Number("Exercises per key", "How many exercises follow each other in one key before the next key comes.", usual: Settings.first.perKey, $settings.perKey, 1...50) { "\($0) in a row" }.padding(.vertical, 6)
+                    OnceEach(settings: $settings)
     }
 }

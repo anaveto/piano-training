@@ -140,6 +140,7 @@ struct RhythmBeat: Rowed {
                     Number(.swing, usual: nil, $settings.rhythm.swing, 52...75) { "\($0) : \(100 - $0)" + ($0 == 67 ? ", as in triplets" : "") }.padding(.vertical, 6)
                     Number("Bars of an exercise", "How long one exercise is.", usual: nil, $settings.rhythm.bars, 1...16) { "\($0)" }.padding(.vertical, 6)
                     When(settings.autoRhythm || own.kind != .echo, "Exercise", "other than Echo") { Toggle(.listen, isOn: $settings.rhythm.listens).padding(.vertical, 6) }
+                    OnStart { When(!settings.autoRhythm && own.kind == .echo, "Exercise", "Echo") { OnceEach(settings: $settings) } }
                     OnStart { Waits(settings: $settings) }
                 }
                 Section("Strictness") {

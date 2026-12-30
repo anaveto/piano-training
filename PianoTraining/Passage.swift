@@ -98,6 +98,8 @@ final class Passage {
     @ObservationIgnored private(set) var isFree = false
     /// The player left it: nothing of it counts.
     @ObservationIgnored var isSkipped = false
+    /// The same music once more: what it was at sight counted the first time.
+    @ObservationIgnored var isAgain = false
     /// When that one is over: the player says so.
     @ObservationIgnored private var over: Double?
     /// It was not there yet when the one before was over: that one is judged in the first beats of the wait.
@@ -188,6 +190,16 @@ final class Passage {
     /// Its time stands.
     var isScheduled: Bool { tick > 0 }
 
+    /// The same music as it was, not played yet.
+    func again() -> Passage {
+        let own = Passage(piece, settings, grade: grade, tempo: tempo, hand: hand, caption: bare, item: item, extract: grade == nil ? (id, style ?? "", level ?? 0) : nil, strict: strict, accent: accent, shade: shade, tapping: tapping, heart: isStepwise ? 1 : 0, isStepwise: isStepwise, isByHand: isByHand, swing: share)
+        (own.bars, own.source, own.difficulties) = (bars, source, difficulties)
+        return own
+    }
+
+    /// The caption without the words that a passage adds to it by itself.
+    private var bare: String? { caption.map { $0.components(separatedBy: " · ").dropLast(words.count).joined(separator: " · ") }.flatMap { $0.isEmpty ? nil : $0 } }
+
     /// The same music to be read before it counts: with the metronome, or in free tempo; then the app plays nothing with it.
     func practice(isFree: Bool, keepsSecret: Bool, round: String? = nil, without words: String? = nil) -> Passage {
         var settings = settings, plays = tapping
@@ -199,11 +211,10 @@ final class Passage {
             plays?.isAccompanied = false
             plays?.bends = []
         }
-        // Without the words that it gets anew.
-        let head = caption.map { $0.components(separatedBy: " · ").dropLast(self.words.count).joined(separator: " · ") }
-        var lines = (head ?? "").components(separatedBy: "\n")
+        var lines = (bare ?? "").components(separatedBy: "\n")
         lines[lines.count - 1] = lines.last!.components(separatedBy: " · ").filter { $0 != words }.map { isFree && $0.contains(" a minute") ? round ?? "in free tempo" : $0 }.joined(separator: " · ")
-        let own = Passage(piece, settings, grade: grade, tempo: tempo, hand: hand, caption: lines.joined(separator: "\n"), item: item, extract: (id, style ?? "", level ?? 0), accent: accent, tapping: plays, heart: isStepwise ? 1 : 0, isStepwise: isStepwise, isByHand: isByHand, swing: share)
+        let head = lines.joined(separator: "\n")
+        let own = Passage(piece, settings, grade: grade, tempo: tempo, hand: hand, caption: head.isEmpty ? nil : head, item: item, extract: grade == nil ? (id, style ?? "", level ?? 0) : nil, accent: accent, tapping: plays, heart: isStepwise ? 1 : 0, isStepwise: isStepwise, isByHand: isByHand, swing: share)
         (own.isPractice, own.isFree, own.keepsSecret, own.bars, own.source) = (true, isFree, keepsSecret, bars, source)
         return own
     }
@@ -215,7 +226,7 @@ final class Passage {
         let head = caption.map { $0.components(separatedBy: " · ").dropLast(words.count).joined(separator: " · ") }
         let own = Passage(piece, settings, grade: grade, tempo: tempo, hand: hand, caption: head, item: item, extract: style.map { (id, $0, level ?? 0) }, strict: strict, accent: accent, shade: shade, tapping: tapping,
                           heart: heart, isStepwise: isStepwise, isByHand: isByHand, swing: tapping?.swing ?? share)
-        (own.isPushed, own.bars, own.source, own.difficulties, own.goesOn) = (isPushed, bars, source, difficulties, goesOn)
+        (own.isPushed, own.isAgain, own.bars, own.source, own.difficulties, own.goesOn) = (isPushed, isAgain, bars, source, difficulties, goesOn)
         return own
     }
 

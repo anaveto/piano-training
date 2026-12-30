@@ -674,7 +674,10 @@ struct BeatRows: Rowed {
         } header: { Text("Beat") } footer: {
             Text("Ticks between beats sound a little higher and shorter than a beat. They follow the music: two or four to a beat, three or six where it goes in threes, and none where the hands divide a beat too differently.")
         }
-        Section("Between exercises") { Waits(settings: $settings) }
+        Section("Between exercises") {
+            OnceEach(settings: $settings)
+            Waits(settings: $settings)
+        }
     }
 }
 
@@ -822,6 +825,15 @@ struct NotePicker: View {
     }
 }
 
+/// How new music goes on.
+struct OnceEach: Rowed {
+    @Binding var settings: Settings
+
+    var rows: some Part {
+        Toggle("Each passage only once", "On: the next one follows however it went. Off: one that was not over \(AtSight.easy)% right the first time stays, in free tempo and with the metronome in turn, until it is perfect once with the metronome. The Skip button leaves it.", isOn: $settings.once).padding(.vertical, 6)
+    }
+}
+
 /// The beats counted off between two exercises.
 struct Waits: Rowed {
     @Binding var settings: Settings
@@ -841,5 +853,22 @@ struct SkipButton: View {
 
     var body: some View {
         Button(!isCheckUp ? "Skip" : course.subject.isPlayed ? "I can’t play this" : "I don’t know", action: action).buttonStyle(.tall).font(.title3).fixedSize()
+    }
+}
+
+/// Ends a round in free tempo, as the pedal does, if one is free for it.
+struct DoneButton: View {
+    let pedal: Int?
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            VStack(spacing: 0) {
+                Text("Done").font(.title3.bold())
+                if let pedal { Text("or the \(pedalNames[pedal] ?? "middle") pedal").font(.footnote) }
+            }
+            .fixedSize().frame(minWidth: 130, minHeight: 44)
+        }
+        .buttonStyle(.main).accessibilityLabel("Done")
     }
 }
