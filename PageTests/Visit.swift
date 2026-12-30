@@ -8,10 +8,10 @@ import Testing
 @MainActor final class Visit {
     let drawn: Drawn, hand: EventGenerator
 
-    /// `settings`: those that differ from the first ones.
-    init(_ settings: String = "{}", _ size: CGSize = Drawn.upright) async throws {
+    /// `settings`: those that differ from the first ones. `kept`: everything is as the visit before left it.
+    init(_ settings: String = "{}", _ size: CGSize = Drawn.upright, kept: Bool = false) async throws {
         UserDefaults.standard.register(defaults: ["checkUp": false])
-        Store.shared.settings = try Settings(saved: Data(settings.utf8))
+        if !kept { Store.shared.settings = try Settings(saved: Data(settings.utf8)) }
         drawn = Drawn(HomeView(courses: .shared), size)
         drawn.window.makeKey()
         hand = try await EventGenerator(window: drawn.window)
@@ -92,5 +92,26 @@ import Testing
         try await drawn.settle()
     }
 
+    /// Turns the switch of a row on or off.
+    func turn(_ name: String, _ place: SourceLocation = #_sourceLocation) async throws {
+        try await scroll(to: name, [], begins: false, place)
+        guard let it = one(name) else { return }
+        let own = drawn.views(UISwitch.self).map { $0.convert($0.bounds, to: drawn.window) }.first { $0.midY > it.frame.minY && $0.midY < it.frame.maxY }
+        guard let own else { return _ = Issue.record("\(name) has no switch", sourceLocation: place) }
+        try await hand.fingerTap(at: CGPoint(x: own.midX, y: own.midY))
+        try await drawn.settle()
+    }
+
     func type(_ text: String) async throws { try await hand.keyType(text) }
+
+    /// Writes this into the field of the search, in place of what stood there.
+    func search(_ text: String, _ place: SourceLocation = #_sourceLocation) async throws {
+        guard try await wait(5, "the field of the search", place, until: { drawn.views(UISearchTextField.self).last != nil }), let field = drawn.views(UISearchTextField.self).last else { return }
+        let frame = field.convert(field.bounds, to: drawn.window)
+        try await hand.fingerTap(at: CGPoint(x: frame.midX, y: frame.midY))
+        try await wait(5, "the field of the search does not listen", place) { field.isFirstResponder }
+        field.selectAll(nil)
+        try await type(text)
+        try await drawn.settle()
+    }
 }

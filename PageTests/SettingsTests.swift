@@ -42,4 +42,53 @@ import Testing
         try await app.scroll(to: "81% right, Target")
         try await app.close()
     }
+
+    // MARK: The search
+
+    /// A name, a part of one, another word and a mistyped one are found.
+    @Test(arguments: [("Beat volume", "Beat volume"), ("staccato", "Staccato: held for at most"), ("beep", "iPad beat sound"), ("time signature", "Listen time signature"), ("metronme", "Metronome")])
+    func isFound(_ text: String, _ name: String) async throws {
+        let app = try await Visit()
+        try await app.tap("Settings")
+        try await app.search(text)
+        try await app.see(name, begins: true)
+        try await app.close()
+    }
+
+    @Test func nothingIsFound() async throws {
+        let app = try await Visit()
+        try await app.tap("Settings")
+        try await app.search("xylophone")
+        try await app.see("Nothing found for “xylophone”.")
+        try await app.close()
+    }
+
+    /// What is found leads to its place, and is changed there alone.
+    @Test func leadsToItsPlace() async throws {
+        let app = try await Visit(), before = Store.shared.settings
+        try await app.tap("Settings")
+        try await app.search("Beat volume")
+        try await app.tap("Beat volume", begins: true)
+        try await app.step("100%, Beat volume", up: false)
+        try await app.see("95%, Beat volume")
+        #expect(Store.shared.settings.changes(since: before).count == 1)
+        // From a page below, over all settings.
+        try await app.search("staccato")
+        try await app.tap("Staccato: held for at most", begins: true)
+        #expect(app.bar == "Strictness")
+        try await app.see("Staccato: held for at most", begins: true)
+        try await app.close()
+    }
+
+    /// Behind a switch that is off it leads to the switch, and stands there once that is on.
+    @Test func behindASwitch() async throws {
+        let app = try await Visit(#"{"divides":false}"#)
+        try await app.tap("Settings")
+        try await app.search("Ticks between beats below")
+        try await app.tap("Ticks between beats below", begins: true)
+        #expect(app.one("Ticks between beats below", begins: true) == nil)
+        try await app.turn("Ticks between slow beats")
+        try await app.see("Ticks between beats below", begins: true)
+        try await app.close()
+    }
 }
