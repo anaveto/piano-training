@@ -1,5 +1,5 @@
 // The metronome's sounds, its gain curve and the saved choice, on the Mac without audio hardware.
-//   swiftc -O -swift-version 5 -o check-metronome check-metronome.swift(as main.swift) ../PianoTraining/Metronome.swift; check-metronome ../PianoTraining
+//   swiftc -O -swift-version 5 -o check-metronome check-metronome.swift(as main.swift) ../PianoTraining/Metronome.swift ../PianoTraining/Metre.swift; check-metronome ../PianoTraining
 import Foundation
 
 var failed = 0
@@ -120,6 +120,10 @@ expect("all sounds have two different piano notes", MetronomeSound.allCases.allS
 expect("mechanical uses the mechanical pair", MetronomeSound.mechanical.files(privateClicks: false).beat == "Tick" && MetronomeSound.mechanical.files(privateClicks: false).subdivision == "Between")
 expect("mechanical uses private clicks only where present", MetronomeSound.mechanical.files(privateClicks: true).beat == "ClickOnBeat" && MetronomeSound.mechanical.files(privateClicks: true).subdivision == "ClickBetween")
 expect("other sounds ignore private clicks", MetronomeSound.kdm3.files(privateClicks: true).beat == "KDM3Beat" && MetronomeSound.beep.files(privateClicks: true).subdivision == "BeepSub")
+expect("no private clicks in this test bundle: every sound maps to its own files", MetronomeSound.allCases.allSatisfy { sound in
+    let bundled = sound.files(in: .main), plain = sound.files(privateClicks: false)
+    return bundled.beat == plain.beat && bundled.subdivision == plain.subdivision
+})
 
 // MARK: The piano's Standard Set (channel 10) and the four choices
 let drumNotes = PianoDrumSound.all.map { Int($0.note) }, drumNames = PianoDrumSound.all.map(\.name)
@@ -207,6 +211,10 @@ func times(_ clicks: [MetronomeAudition.Click]) -> [Double] { clicks.map(\.at) }
 func sameTimes(_ got: [Double], _ want: [Double]) -> Bool { got.count == want.count && zip(got, want).allSatisfy { abs($0 - $1) < 0.0001 } }
 // The preview subdivides only as the practice metronome's ticks do: slow beats (under 60 a minute, about one click a second), in the metre's parts.
 expect("subdivision rule defaults match the metronome settings", MetronomeSubdivision.first == MetronomeSubdivision(divides: true, below: 60, least: 80, most: 300))
+let fixedRule = MetronomeSubdivision.first
+var offFixed = fixedRule; offFixed.divides = false
+let tightFixed = MetronomeSubdivision(divides: true, below: 60, least: 100, most: 150)
+expect("given parts use the same slow-beat below/least/most rule", fixedRule.parts(2, of: [2, 4, 8]) == 4 && fixedRule.parts(2, of: [8, 4]) == 8 && fixedRule.parts(2, of: [2]) == 2 && fixedRule.parts(1, of: [2, 4]) == 1 && fixedRule.parts(2, of: [1, 2]) == 2 && offFixed.parts(2, of: [2, 4, 8]) == 1 && tightFixed.parts(2, of: [2, 4, 8]) == 4 && tightFixed.parts(2, of: [8]) == 8 && tightFixed.parts(2, of: [10]) == 10)
 let fourFour120 = MetronomeAudition(tempo: 120, metre: MetronomeMetre.fourFour), clicks120 = fourFour120.clicks()
 expect("4/4 at 120 plays four beats a bar with no subdivisions", sameTimes(times(clicks120), [0, 0.5, 1, 1.5]) && clicks120.allSatisfy { !$0.between } && clicks120.map(\.strong) == [true, false, false, false] && abs(fourFour120.barSeconds - 2) < 0.0001)
 let fourFour60 = MetronomeAudition(tempo: 60, metre: MetronomeMetre.fourFour), clicks60 = fourFour60.clicks()
@@ -271,7 +279,7 @@ expect("keyboard force never exceeds 75 or drops under 1", MetronomeGain.levels.
 expect("keyboard force rises with level and share", MetronomeGain.keyboardForce(share: 1, level: 50) > MetronomeGain.keyboardForce(share: 1, level: 5) && MetronomeGain.keyboardForce(share: 1, level: 100) > MetronomeGain.keyboardForce(share: 0.6, level: 100) && MetronomeGain.keyboardForce(share: 0.6, level: 100) > MetronomeGain.keyboardForce(share: 0.36, level: 100))
 
 // MARK: Click kinds and shares
-expect("click kinds: accent 0, beat 1, subdivision 2", MetronomeClick.accent.rawValue == 0 && MetronomeClick.beat.rawValue == 1 && MetronomeClick.subdivision.rawValue == 2)
+expect("click kinds: accent 0, beat 1, subdivision 2", MetronomeClick.accent.rawValue == 0 && MetronomeClick.beat.rawValue == 1 && MetronomeClick.subdivision.rawValue == 2 && MetronomeClick.allCases.map(\.rawValue) == [0, 1, 2])
 expect("strong beat is accent, weak beat is beat, between is subdivision", MetronomeClick(strong: true, between: false) == .accent && MetronomeClick(strong: false, between: false) == .beat && MetronomeClick(strong: false, between: true) == .subdivision && MetronomeClick(strong: true, between: true) == .subdivision)
 expect("shares: accent 1, beat weak, subdivision weak * between", MetronomeClick.accent.share(weak: 0.6, between: 0.4) == 1 && abs(MetronomeClick.beat.share(weak: 0.6, between: 0.4) - 0.6) < 0.0001 && abs(MetronomeClick.subdivision.share(weak: 0.6, between: 0.4) - 0.24) < 0.0001)
 

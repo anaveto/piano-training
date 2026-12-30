@@ -642,6 +642,40 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
     for (tempo, parts) in [(20, 6), (30, 3), (45, 3), (60, 1)] { tap("three to a beat", tempo, parts, pauses: tempo == 30) { ($0.skills, $0.metres) = (["compound"], [Metre([3, 3], 8)]) } }
     for (tempo, parts) in [(45, 2), (60, 1)] { tap("swing", tempo, parts) { $0.skills = ["swing"] } }
     for (tempo, parts) in [(45, 6), (60, 1)] { tap("three against two", tempo, parts) { ($0.kind, $0.ratio) = (.against, Ratio()) } }
+    // One rule for practice and the settings' listen preview: Ticks delegates to MetronomeSubdivision, and the preview's clicks follow it
+    // for every listen metre, tempo and settings set.
+    let rules = [Settings(), { var s = Settings(); s.divideBelow = 120; s.divideLeast = 100; return s }(), { var s = Settings(); s.divides = false; return s }()]
+    var diverged: [String] = []
+    for settings in rules {
+        for metre in MetronomeMetre.all {
+            for tempo in [10, 30, 45, 59, 60, 61, 87, 90, 119, 120, 200, 399, 400] {
+                let audition = MetronomeAudition(tempo: tempo, metre: metre), clicks = audition.clicks(settings.subdivision)
+                var start = 0.0
+                for length in metre.lengths {
+                    let seconds = Double(length) / 480 * 60 / Double(tempo), parts = Ticks.parts(seconds, [], isCompound: MetronomeMetre.isCompound(length), settings)
+                    if parts != settings.subdivision.parts(seconds, hands: [], isCompound: MetronomeMetre.isCompound(length)) { diverged.append("\(metre.name) at \(tempo): Ticks \(parts), rule \(settings.subdivision.parts(seconds, hands: [], isCompound: MetronomeMetre.isCompound(length)))") }
+                    let own = clicks.filter { $0.at >= start - 0.00001 && $0.at < start + seconds - 0.00001 }
+                    let beats = own.filter { !$0.between }, between = own.filter { $0.between }
+                    if beats.count != 1 || abs(beats[0].at - start) > 0.0001 || between.count != parts - 1 { diverged.append("\(metre.name) at \(tempo): preview \(between.count) between, not \(parts - 1)") }
+                    else if zip(between, 1..<parts).contains(where: { abs($0.at - (start + seconds * Double($1) / Double(parts))) > 0.0001 }) { diverged.append("\(metre.name) at \(tempo): preview between off the beat's parts") }
+                    start += seconds
+                }
+                if abs(audition.barSeconds - start) > 0.0001 { diverged.append("\(metre.name) at \(tempo): bar \(audition.barSeconds) s, not \(start)") }
+            }
+        }
+    }
+    expect("practice Ticks.parts and the settings preview follow one subdivision rule\(diverged.isEmpty ? "" : ", but \(diverged.count) differ: \(diverged.prefix(3))")", diverged.isEmpty)
+    var listDiverged: [String] = []
+    for settings in rules {
+        for tempo in [30, 45, 60, 120] {
+            let seconds = 60 / Double(tempo)
+            for all in [[2], [2, 4], [3, 5, 7], [1, 2, 3, 4, 8], [8, 4]] {
+                if Ticks.parts(seconds, of: all, settings) != settings.subdivision.parts(seconds, of: all) { listDiverged.append("\(all) at \(tempo): \(Ticks.parts(seconds, of: all, settings)) vs \(settings.subdivision.parts(seconds, of: all))") }
+            }
+        }
+    }
+    expect("Ticks.parts(_:of:_:) and the shared rule agree on given part lists\(listDiverged.isEmpty ? "" : ", but \(listDiverged)")", listDiverged.isEmpty)
+    expect("compound beats use the one metre rule", [120, 240, 480, 720, 960, 1440, 2880, 3840].allSatisfy { length in Beat(tick: 0, length: length, isStrong: false, part: nil).isCompound == MetronomeMetre.isCompound(length) })
     tap("five against four", 30, 4) { ($0.kind, $0.ratio) = (.against, Ratio(right: 5, left: 4)) }
 
     let old = try! Settings(saved: Data(#"{"weakBeat":50}"#.utf8))
