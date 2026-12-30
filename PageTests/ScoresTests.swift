@@ -54,12 +54,12 @@ import WebKit
         Repertoire.shared.put(own)
         Repertoire.shared.remove("scan")
         Repertoire.shared.add(work)
-        #expect(Repertoire.shared["scan"]?.work == notes.id)
         let app = try await Visit()
         try await app.tap("Repertoire")
         try await app.scroll(to: "Rondo in C major, Op. 51 No. 1")
         try await app.tap("Rondo in C major, Op. 51 No. 1", [])
         try await app.scroll(to: "Work on it")
+        #expect(Repertoire.shared["scan"]?.work == notes.id)
         for name in ["Print the app's version", "Print the original pages"] { #expect(app.one(name) != nil, "\(name)") }
         try await app.scroll(to: "Notes from a file", begins: true)
         try await app.scroll(to: "Original pages", begins: true)
