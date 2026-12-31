@@ -22,7 +22,7 @@ import Testing
         }
     }
 
-    private struct One { var id: String, piece = "7", player: String, video: String?, style: String?, ground: String?, strokes: [Stroke] }
+    private struct One { var id: String, piece = "7", player: String, video: String? = nil, style: String? = nil, ground: String? = nil, strokes: [Stroke] }
     /// A file as tools/performances makes it, its notes in a second one.
     private func store(_ all: [One], tunes: [String: [String]] = [:]) throws -> Performances {
         try FileManager.default.createDirectory(at: scratch, withIntermediateDirectories: true)
