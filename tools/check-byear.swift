@@ -315,14 +315,14 @@ struct Run { let r: SightReader, st: Statistics, hand: Hand, course: Course }
         expect("\(name): a pause while playing", same.score.right == 1 && same.passages.count == 2, summary(same.passages[1]))
     }
     // Playing by ear with whole tunes: after a melody the next one is drawn by the one who asked it, or a tune drawn here would be lost.
-    for automatic in [false, true] {
+    for (automatic, isFree) in [(false, true), (true, true), (false, false), (true, false)] {
         var settings = Settings(), ended = 0
-        (settings.autoByEar, settings.byEar.chosen, settings.duration, settings.spacing) = (automatic, ["melody:1", "melody:2"], 0.5, 0.25)
+        (settings.autoByEar, settings.byEar.isFree, settings.byEar.chosen, settings.duration, settings.spacing) = (automatic, isFree, ["melody:1", "melody:2"], 0.5, 0.25)
         let (r, _, _, hand) = session(.byEar, settings)
         r.onEnd = { ended += 1 }
         r.ask(item("melody:1"), settings, isNew: false)
         hand.go(Clock.now + 200) { r.phase == .stopped || r.passages.count > 2 }
-        expect("a melody that EarTrainer asks\(automatic ? ", automatic" : ""): handed back after it", ended == 1 && r.passages.count == 2 && r.score.right == 1, "ended \(ended), \(r.passages.count) exercises; \(summary(r.passages.last!))")
+        expect("a melody that EarTrainer asks\(automatic ? ", automatic" : "")\(isFree ? "" : ", in time"): handed back after it", ended == 1 && r.passages.count == 2 && r.score.right == 1, "ended \(ended), \(r.passages.count) exercises; \(summary(r.passages.last!))")
     }
     do {
         let (r, st, hand, _) = ask(item("progression:I-V-vi-IV"), isNew: true, stays: true, wrong)
