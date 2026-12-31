@@ -60,6 +60,7 @@ import Testing
     /// Chosen by hand: one line, each time a whole step down.
     @Test func alwaysAWholeStepDown() throws {
         let own = try Sitting(.transposing, #"{"autoTransposing":false,"transposing":{"music":["line"],"far":[2],"way":"Down"}}"#), reader = own.reader
+        own.letsGo()
         for _ in 0..<2 { #expect(try own.report("% right · in ").hasPrefix("100% right · in ")) }
         #expect(reader.passages.count > 2)
         for passage in reader.passages {
