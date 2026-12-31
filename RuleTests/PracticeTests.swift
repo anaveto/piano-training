@@ -458,11 +458,15 @@ extension [Subject: Course] { @MainActor func flush() { values.forEach { $0.flus
         }
     }
 
-    /// The block is worked to its end with nobody at the piano, each thing of it in so many seconds.
+    /// The block is worked to its end with nobody at the piano, each thing of it in so many seconds. There is a sign every 20 seconds, for a longer gap than `idle` counts as a pause.
     func work(_ seconds: Double) {
         practice.begin()
         var count = 0
-        while !practice.isOver(), count < 1000 { count += 1; Clock.now += seconds; practice.practise() }
+        while !practice.isOver(), count < 1000 {
+            count += 1
+            let end = Clock.now + seconds
+            while Clock.now < end { Clock.now = min(end, Clock.now + 20); practice.practise() }
+        }
         #expect(count < 1000, "\(practice.block?.title ?? "-") does not end, \(practice.block?.seconds ?? 0) s")
         practice.finish(share: 1)
     }
