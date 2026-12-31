@@ -633,7 +633,7 @@ struct StrictRows: Rowed {
                    usual: first.aloneShare, $settings.aloneShare, 0...100, step: 5) { "\($0)% of the note" }
             Number("Too short: always when let go earlier than", "The most that a note may end before its time, however long it is. Lower is stricter.",
                    usual: first.mostEarly, $settings.mostEarly, 300...5000, step: 100) { "\($0) ms before the end" }
-            Number("Too short: before the same key again", "When the same key comes again, the finger has to lift first. The note may end this much earlier and stays green.",
+            Number("Too short: before the same key again", "When the same key comes again as a note ends, the finger has to lift first. The note may end this much earlier and stays green. If the key is struck before the note's end, by either hand, any length is right.",
                    usual: first.repeatLift, $settings.repeatLift, 0...2000, step: 50) { "\($0) ms" }
             Number("Too long: fast notes", "A note shorter than this may be held too long by as much as a note of this length, but by no more than the share below. Higher is easier.",
                    usual: first.shortest, $settings.shortest, 0...3000, step: 50) { "\($0) ms" }

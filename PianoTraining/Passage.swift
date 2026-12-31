@@ -354,6 +354,13 @@ final class Passage {
         let played = Dictionary(grouping: piece.notes.indices.filter { piece.notes[$0].key > 0 && piece.notes[$0].touch != .grace && piece.notes[$0].end > piece.notes[$0].start && isPlayed($0) }.map { piece.notes[$0] }, by: \.staff)
         let keys = Dictionary(grouping: piece.notes.indices.filter { piece.notes[$0].key > 0 && piece.notes[$0].touch != .grace && isPlayed($0) }) { piece.notes[$0].key }
         graces = piece.notes.indices.filter { piece.notes[$0].touch == .grace && isPlayed($0) }.map { (piece.notes[$0].key, time(piece.notes[$0].start)) }
+        // When each key is struck on the page, by either hand, also where one plays alone: a small note right before its own, the keys beside the note of an ornament and those of a tremolo all the time.
+        var needs: [Int: [(from: Int, to: Int)]] = [:]
+        for note in piece.notes where note.key > 0 && (note.touch != .grace || note.end == note.start) {
+            needs[note.key, default: []].append((note.touch == .grace ? note.start - 1 : note.start, note.start))
+            for key in note.touch == .ornament ? note.ornament.map({ $0.above.union($0.below) }) ?? [] : [] { needs[key, default: []].append((note.start, note.end)) }
+        }
+        for sign in piece.extras { for key in sign.keys { needs[key, default: []].append((sign.start, sign.end)) } }
         // The lengths that stand in the exercise, in ticks.
         let values = Set(piece.notes.filter { $0.key > 0 && $0.end > $0.start && $0.touch != .grace && $0.touch != .ornament }.flatMap { note in let length = note.end - note.start; return tapping?.isCopied == true ? [length / 2, length] : [length] }).sorted()
         // Where fermatas end, and the next key after each: for that the beat waits.
@@ -371,6 +378,8 @@ final class Passage {
                 let after = next < .max ? between(on, next) / 2 : .infinity
                 // Where another voice strikes the key again, the note before ends.
                 let end = group.map { piece.notes[$0].end }.max()!, off = min(end, next)
+                // Whichever hand or voice strikes the key before its end, it has to be free in time, and only a short note leaves the time: none is too short there.
+                let isNeeded = needs[key]?.contains { $0.from < end && on < $0.to } == true
                 // Voices that end together may be marked differently: as any of them is meant. An ornament strikes the key again and again, also where a longer note stands on it.
                 let ranges = (other == nil ? [between] : [between, swungBetween]).flatMap { between in group.filter { piece.notes[$0].end == end }.map { note in
                     let tied = piece.notes[note].last.flatMap { $0 < off ? off - $0 : nil }, touch = piece.notes[note].touch
@@ -389,7 +398,7 @@ final class Passage {
                 return Due(key: key, notes: group, staff: staff, voices: Set(group.map { piece.notes[$0].voice }),
                            on: time(on), off: time(off), early: min(far(on), before), late: min(far(on) + lag, after),
                            exact: exact, lag: lag, last: lag > 0 ? lag + min(exact, max(0.02, room)) : exact, rolled: group.contains { piece.notes[$0].touch == .rolled } || piece.extras.contains { $0.start < on && on < $0.end && $0.keys.contains(key) },
-                           held: (group.contains { piece.notes[$0].touch == .ornament } ? 0 : ranges.map(\.lowerBound).min()!)...max(under, ranges.map(\.upperBound).max()!), ringsFor: ends.contains(off) ? nil : rings(staff, at: off, among: played),
+                           held: (isNeeded || group.contains { piece.notes[$0].touch == .ornament } ? 0 : ranges.map(\.lowerBound).min()!)...max(under, ranges.map(\.upperBound).max()!), ringsFor: ends.contains(off) ? nil : rings(staff, at: off, among: played),
                            isLeft: leaves(played[staff] ?? [], from: on, to: off), isUnder: played[staff]?.contains { $0.start > on && $0.start < off } == true)
             }
         }.sorted { ($0.on, $0.key) < ($1.on, $1.key) }

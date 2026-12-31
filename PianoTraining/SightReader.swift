@@ -144,7 +144,7 @@ final class SightReader {
     /// Whether another one comes, or which, only the answers tell that are still to come.
     private var isWaiting = false
     /// The round that decides has a mistake: free tempo follows, and nothing is counted off.
-    private var isMissed = false
+    private var comesFree = false
     /// The rhythm or progression that is pushed, with the form in which it comes: "eighths:1~one".
     @ObservationIgnored private var beating = ""
     @ObservationIgnored private var pushed: Technique.Exercise?
@@ -1137,7 +1137,7 @@ final class SightReader {
     func ending(of row: Row) -> Ending? {
         if Int(row.line.end) < row.passage.piece.ticks { return .goesOn }
         guard !isFree, let number = passages.firstIndex(where: { $0 === row.passage }) else { return nil }
-        guard number + 1 < passages.count else { return isWaiting && !isMissed && !asksByEar && !listens(number) ? .counted(nil) : nil }
+        guard number + 1 < passages.count else { return isWaiting && !comesFree && !asksByEar && !listens(number) ? .counted(nil) : nil }
         if number + 1 == begun || beginsAtOnce(passages[number + 1]) { return nil }
         return passages[number + 1].goesOn ? .goesOn : .counted(gap(before: passages[number + 1], after: row.passage))
     }
@@ -3017,8 +3017,8 @@ final class SightReader {
         if passages[playing].isFree, passages[playing].isDone, answered <= playing { close(passages[playing]) }
         countOff(time)
         tellDone()
-        let own = passages[playing], isMissed = isWaiting && !settings.countsFree && turns[playing] != nil && !own.isPractice && !own.isWithheld && own.wrong > 0
-        if isMissed != self.isMissed { self.isMissed = isMissed }
+        let own = passages[playing], comesFree = isWaiting && !settings.countsFree && turns[playing] != nil && !own.isPractice && !own.isWithheld && own.wrong > 0
+        if comesFree != self.comesFree { self.comesFree = comesFree }
         let tick = own.isFree ? Double(own.place) : own.written((time - own.start) / own.tick), row = self.row(at: max(from, Int(tick)))
         // The beats are those of the bars, not of the first note.
         let left = max(0, own.beats.number(at: Double(from))) - own.beats.number(at: tick)
