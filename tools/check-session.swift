@@ -70,9 +70,9 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
         reader.start(settings, waiting: false)
         // The first line that has a tempo, and the one after it: after a mistake most trainings go on in free tempo.
         var begin = -1, stray: Int?
-        /// Below all of them, and in no octave one of them, nor a tone that may be added to a chord.
+        /// Below all of them, and in no octave one of them, nor a tone that may be added to the last chord.
         func low(_ number: Int) -> Int {
-            let keys = reader.passages[number].piece.notes.map(\.key).filter { $0 > 0 }, classes = Set((keys + (reader.passages[number].tapping?.tensions.flatMap(\.keys) ?? [])).map { $0 % 12 }), least = keys.min()!
+            let keys = reader.passages[number].piece.notes.map(\.key).filter { $0 > 0 }, classes = Set((keys + (reader.passages[number].tapping?.tensions.last?.keys ?? [])).map { $0 % 12 }), least = keys.min()!
             return least - ((3...14).first { !classes.contains((least - $0) % 12) } ?? 3) + reader.passages[number].shift
         }
         hand.change = { number, tick, key, hit in
