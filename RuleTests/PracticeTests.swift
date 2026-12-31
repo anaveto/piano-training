@@ -86,17 +86,17 @@ import Testing
         #expect(day.practice.blocks.count == 1)
     }
 
-    /// A check-up has the time of any other area: with a short one it ends there, and what was found until then counts; otherwise it is over before.
-    @Test(arguments: [1, 5]) func aCheckUpHasTheTimeOfAnArea(_ most: Int) async throws {
+    /// A check-up has a time of its own, whatever that of an area is: with a short one it ends there, and what was found until then counts; otherwise it is over before.
+    @Test(arguments: [1, 5]) func aCheckUpHasItsOwnTime(_ most: Int) async throws {
         UserDefaults.standard.register(defaults: ["checkUp": true])
-        var settings = Settings(); (settings.practiceShort, settings.practiceBlock) = (1, most)
+        var settings = Settings(); (settings.practiceShort, settings.practiceBlock, settings.practiceCheckUp) = (1, 6 - most, most)
         let day = Rounds([.rhythm], settings), practice = day.practice
         practice.start()
         try #require(practice.block?.kind == .checkUp)
         day.begin()
         await day.play(900) { practice.blocks[0].share != nil }
         let block = practice.blocks[0], course = try #require(day.courses[.rhythm])
-        #expect(most == 1 ? block.seconds >= 40 && block.seconds < 150 : block.seconds > 90 && block.seconds < 300, "\(block.seconds) s")
+        #expect(most == 1 ? block.seconds >= 20 && block.seconds <= 60 : block.seconds > 90 && block.seconds < 300, "\(block.seconds) s")
         #expect(!course.awaitsPlacement && course.path.contains(where: course.isFirm))
     }
 
@@ -240,7 +240,7 @@ import Testing
         let seconds = practice.blocks[0].seconds
         #expect(reader.readings.allSatisfy(\.isOver) && !reader.readings.isEmpty)
         if isRight { #expect(reader.readings.allSatisfy { $0.tries == 1 } && seconds < 120, "\(reader.readings.count) in \(seconds) s") } else {
-            #expect(reader.readings.map(\.tries) == [AtSight.most] && seconds > 60, "\(reader.readings.map(\.tries)) in \(seconds) s")
+            #expect(reader.readings.map(\.tries) == [settings.replayMost] && seconds > 60, "\(reader.readings.map(\.tries)) in \(seconds) s")
         }
     }
 
@@ -450,7 +450,7 @@ extension Asking {
         }
     }
 
-    /// Waits until something is asked, and answers it: right, or wrong with the last key of the first moment one too high. What has a beat is played in time.
+    /// Waits until something is asked, and answers it: right, or wrong with the last key of the first moment one too high. What has a beat is played in time, or looked for.
     func answer(_ statistics: Statistics, right: Bool = true) async {
         await go(60) { isOpen }
         guard isOpen else { return }
@@ -472,7 +472,7 @@ extension Asking {
             case .short: if let question = own.short.question { await press(question.moments, side: question.side) }
             case .rows:
                 let hand = Hand(own.rows, statistics)
-                if !right { hand.change = { _, _, _, hit in [Hit(key: hit.key + 1, on: hit.on, off: hit.off)] } }
+                if !right { hand.change = { _, _, _, hit in [Hit(key: hit.key + 1, on: hit.on, off: hit.off)] }; hand.tries = { [unowned hand] number, _ in [hand.stranger(number)] } }
                 hand.go(Clock.now + 400) { own.part != .rows || own.rows.phase == .stopped }
                 await go(0)
             }

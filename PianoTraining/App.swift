@@ -269,11 +269,12 @@ struct SettingsPages: Rowed {
         }
         Aside {
             SwiftUI.Section {
-                ResetButton(title: "Default values of what all trainings share", loss: "Strictness, count-off, ticks, tempo, loudness signs, the look of the sheet music and the wait before questions go back to their first values. The settings of each training, answers and progress stay.") { settings.share(.first) }
+                ResetButton(title: "Default values of what all trainings share", loss: "Strictness, count-off, how new music goes on, ticks, tempo, loudness signs, the look of the sheet music and the wait before questions go back to their first values. The settings of each training, answers and progress stay.") { settings.share(.first) }
                 ResetButton(title: "Default values of home screen, automatic practice and sound", loss: "The trainings on the home screen, the daily targets, the pause, automatic practice, the sound and its loudness go back to their first values, and hidden sounds of the metronome are in their lists again. The settings of each training and what all trainings share stay, and so do answers and progress.") {
                     let first = Settings()
                     (settings.practiceLow, settings.practiceHigh, settings.practiceShort) = (first.practiceLow, first.practiceHigh, first.practiceShort)
                     (settings.practiceBlock, settings.practiceLength, settings.practiceWithout) = (first.practiceBlock, first.practiceLength, first.practiceWithout)
+                    settings.practiceCheckUp = first.practiceCheckUp
                     (settings.practiceWithoutAreas, settings.practiceNew, settings.practiceOpen, settings.practiceGap, settings.practiceBreak) = (first.practiceWithoutAreas, first.practiceNew, first.practiceOpen, first.practiceGap, first.practiceBreak)
                     (settings.practiceCard, settings.practiceStall) = (first.practiceCard, first.practiceStall)
                     settings.placeShare = first.placeShare
@@ -475,7 +476,7 @@ struct PracticeRows: Rowed {
                      + (off.contains(Subject.chords.rawValue) && played.contains { !off.contains($0.rawValue) } ? " Progressions, Lead sheets and Improvisation are played from chord symbols: with Chord notation off, the app assumes that you can read them." : ""))
             }
             Section {
-                Number("Easier below", "With fewer right notes or answers than this, the app gives you easier questions, easier music or a slower tempo.", usual: first.practiceLow, $settings.practiceLow, 50...settings.practiceHigh - 2) { "\($0)%" }
+                Number("Easier below", "With fewer right notes or answers than this, the app gives you easier questions, easier music or a slower tempo, and new music comes again. From here on it is enough the first time.", usual: first.practiceLow, $settings.practiceLow, 50...settings.practiceHigh - 2) { "\($0)%" }
                 Number("Harder above", "With more right notes or answers than this, the app gives you harder questions, harder music or a faster tempo.", usual: first.practiceHigh, $settings.practiceHigh, settings.practiceLow + 2...100) { "\($0)%" }
                 Number("Progressions and Improvisation: one exercise on a day, at most", "An exercise rests until tomorrow once it went well, or after it came this many times.", usual: first.tries, $settings.tries, 1...20) { counted($0, "time") }
             } header: {
@@ -495,7 +496,7 @@ struct PracticeRows: Rowed {
             }
             Section {
                 Number("An area has its turn for at least", "Before this time an area does not end because all of it is learned or nothing gets better. A rhythm has its turn until it rests.", usual: first.practiceShort, $settings.practiceShort, 1...settings.practiceBlock) { "\($0) min" }
-                Number("An area has its turn for at most", "What is begun is finished with all its tries, also after this time. Something new begins only if the area then ends nearer to it, by how long such a thing takes you. A check-up has the same time; then the training begins with what was found until then.", usual: first.practiceBlock, $settings.practiceBlock, settings.practiceShort...60) { "\($0) min" }
+                Number("An area has its turn for at most", "What is begun is finished with all its tries, also after this time. Something new begins only if the area then ends nearer to it, by how long such a thing takes you.", usual: first.practiceBlock, $settings.practiceBlock, settings.practiceShort...60) { "\($0) min" }
                 Number("New areas a day in each training", "Each training has one turn a day. 1: it may begin a new skill on it. 0: nothing new.", usual: first.practiceNew, $settings.practiceNew, 0...1) { "\($0)" }
                 Number("Weak areas of one training at work at a time", "No new skill is begun while this many of a training are still weak, under 25% learned. The groups of Scales and exercises take months and are begun all the same.", usual: first.practiceOpen, $settings.practiceOpen, 1...20) { "\($0)" }
                 Number("Weak areas take turns within", "Which area a training works on in its turn of the day: one of which nothing is learned comes every day, one 25% learned after this long, the firmer the later. “1 day”: what waited longest comes first, however weak it is.", usual: first.practiceGap, $settings.practiceGap, 1...30) { counted($0, "day") }
@@ -511,10 +512,11 @@ struct PracticeRows: Rowed {
             }
             Section {
                 CheckUpRow()
+                Number("A check-up takes at most", "No exercise begins that would take longer. Then the training begins with what was found until then. Pauses do not count.", usual: first.practiceCheckUp, $settings.practiceCheckUp, 1...30) { "\($0) min" }
                 Number("Check-up: harder from", "In a check-up, an exercise with this much right counts as known, and a harder one follows.", usual: first.placeShare, $settings.placeShare, 50...100, step: 5) { "\($0)% right" }
                 Number("Check-up of “Scales and exercises”: faster from", "In the check-up, an exercise with this much right comes again, faster. With less, the training begins at the last tempo that went well. Leaps have a limit of their own, 85%.", usual: first.clean, $settings.clean, 80...100) { "\($0)% right" }
             } footer: {
-                Text("It takes 1 to 5 minutes. What it passes counts as known once it was right on two later days.")
+                Text("It ends as soon as it has found where to begin. What it passes counts as known once it was right on two later days.")
             }
         Section("The same in all trainings") { Elsewhere(.pedals) }
     }

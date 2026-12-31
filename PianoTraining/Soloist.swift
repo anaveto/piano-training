@@ -101,8 +101,8 @@ final class Soloist {
 
     var guide: Guide? { exercise.flatMap { Guide.of(.solo, "\($0.progression.id):\($0.way.rawValue)", settings, .init(shown: shows ? .notes : .symbols, isCheckUp: settings.autoSolo && course.isPlacing)) } }
 
-    /// It is played, not counted off.
-    var isAttended: Bool { phase == .playing && beat < 0 }
+    /// The app counts off or plays alone, and no key is waited for.
+    var isAttended: Bool { phase == .playing && beat < (exercise?.opens ?? 0) }
 
     /// The app plays something alone that is to be answered.
     var takesTurns: Bool { exercise.map { $0.isHeard || $0.way == .fours } ?? false }
@@ -179,7 +179,7 @@ final class Soloist {
         (reading, isFree) = (nil, false)
         make()
         // What is to be copied or answered stays until it is right once.
-        if exercise?.isAnswered == true, !settings.once, !isCheckUp { reading = AtSight() }
+        if exercise?.isAnswered == true, !settings.once, !isCheckUp { reading = AtSight(bars: settings.bars(.solo)) }
     }
 
     /// The same line or the same fours each time; the player's own line comes only the first time. `set`: what is set for the beats before it, a time in beats at 60 a minute.
@@ -221,8 +221,10 @@ final class Soloist {
             if half % 2 == 0 {
                 try await pause(at - 0.1 - now)
                 let number = (half / 2 % 4 + 4) % 4
-                // Counted off on every beat; then as a drummer does in jazz, on two and four, but on each where slow beats have ticks between: a beat sounds as a beat.
-                let isHeard = own < 0 || settings.earMetronome && (!exercise.isSwung || number % 2 == 1), parts = own < 0 || settings.earMetronome ? Ticks.parts(60 / Double(tempo), [2], settings) : 1
+                // Counted off on every beat before the player's part, not before or under a line that the app plays; then as a drummer does in jazz, on two and four, but on each where slow beats have ticks
+                // between: a beat sounds as a beat.
+                let isCounted = exercise.stage(at: own) == .count
+                let isHeard = isCounted || settings.earMetronome && (own < 0 || !exercise.isSwung || number % 2 == 1), parts = isCounted || settings.earMetronome ? Ticks.parts(60 / Double(tempo), [2], settings) : 1
                 if isHeard || parts > 1 { player.click(at: at, strong: number == 0) }
                 for part in 1..<parts { player.click(at: begin + seconds(own + Double(part) / Double(parts)), strong: false, between: true) }
             }
@@ -260,8 +262,7 @@ final class Soloist {
             make()
         }
         let set = self.exercise?.key.sharps == last ? settings.gapSame : settings.gap
-        // What is not counted off, as it is heard first, waits as long.
-        try await pause(Double(self.exercise?.isHeard == true ? max(2, set) : 2))
+        try await pause(2)
         play(counting: set)
     }
 
@@ -281,12 +282,14 @@ final class Soloist {
     private func finish(_ exercise: SoloExercise) {
         guard exercise.isPlayed(hits) else {
             guard reading != nil, hits.contains(where: { $0.beat > -0.55 && exercise.isUsers(max(0, $0.beat)) }) else { return report = "Nothing was played" }
+            reading!.bars = settings.bars(.solo)
             reading!.breakOff()
-            return report = "Broken off: " + reading!.words!
+            return report = ["Broken off", reading!.words].compactMap { $0 }.joined(separator: ": ")
         }
         // A key that is still down sounds to the end.
         let hits = zip(hits, struck).map { SoloExercise.Hit(key: $0.key, beat: $0.beat, end: $1.lasted > 0 ? place($1.time + $1.lasted) : exercise.beats) }
         let result = exercise.judged(hits, isWritten: settings.solo.writes), share = result.share, group = "\(exercise.progression.id):\(exercise.way.rawValue)", isFirst = reading?.isNew ?? true
+        reading?.bars = settings.bars(.solo)
         reading?.count(result.line ?? share)
         // What it was the first time counts.
         if isFirst {
