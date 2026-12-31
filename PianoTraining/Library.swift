@@ -263,16 +263,22 @@ final class Library {
 
     /// How many were looked through so far: each time a whole work is unpacked, and the page stands still.
     private(set) var looked = 0
+    /// What they were found to be: one that is none is met again in each round of a search.
+    private var lines: [[Int]: Bool] = [:]
     /// Each of these hands has one note at a time; `inPlace`: all of them within a fifth, so that the fingers stay where they are. The marks name only what is hard:
     /// two notes together now and then are not among them.
     func isLine(_ index: Int, _ hands: [Int], inPlace: Bool) -> Bool {
+        let name = [index, inPlace ? 1 : 0] + hands
+        if let own = lines[name] { return own }
         looked += 1
         guard let notes = (try? music(index))?.root.every("note").filter({ $0.first("pitch") != nil }) else { return false }
-        return hands.allSatisfy { hand in
+        let isLine = hands.allSatisfy { hand in
             let own = notes.filter { ($0.number("staff") ?? 1) - 1 == hand }, keys = own.compactMap { $0.attributes["key"].flatMap(Int.init) }
             guard keys.count >= 5, Set(own.map { $0.text("voice") ?? "1" }).count == 1, own.allSatisfy({ $0.first("chord") == nil }) else { return false }
             return !inPlace || keys.max()! - keys.min()! <= 7 && Set(keys).count >= 3 && own.allSatisfy { $0.first("grace") == nil }
         }
+        lines[name] = isLine
+        return isLine
     }
 }
 
