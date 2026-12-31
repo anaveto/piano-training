@@ -31,5 +31,7 @@ extension Date {
             return days
         }
     }
+    /// The day of practice of this moment, counted in the same way.
+    func day(since year: Int) -> Int { Calendar.current.dateComponents([.day], from: DateComponents(calendar: .current, year: year, month: 1, day: 1).date!, to: ofPractice).day! }
     private static let counted = OSAllocatedUnfairLock<(time: Int, days: [Int: Int])>(initialState: (0, [:]))
 }

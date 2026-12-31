@@ -150,8 +150,8 @@ struct Stack {
 struct Piece {
     static let quarter = 480
 
-    /// Legato: under a slur, with a note of the slur after it. A grace note is shown and not judged; of an ornament and of a
-    /// rolled chord only the beginning is.
+    /// Legato: under a slur, with a note of the slur after it. A grace note is shown and not judged; of an ornament the beginning
+    /// and the keys are, of a rolled chord only the beginning.
     enum Touch: Int { case plain, legato, staccato, grace, ornament, rolled }
     /// `key` is 0 for a rest. A note tied to the one before has no length of its own.
     /// `staff`: 0 for the right hand, 1 for the left one. `row`: the staff on which it stands, where there are more than two.
@@ -160,7 +160,17 @@ struct Piece {
         var row: Int?
         /// Where the last of the notes begins that are tied to it.
         var last: Int?
+        var ornament: Ornament?
         var place: Int { row ?? staff }
+    }
+    /// The keys above and below its note that an ornament goes to. How many strokes, how fast, and whether it begins with the note or the key beside it, is free
+    /// (C. P. E. Bach, "Versuch", chapter 2; J. S. Bach's table for Wilhelm Friedemann).
+    struct Ornament: Equatable {
+        /// Which of the two comes first; `ending`: the key below only at the end, after the one above, as a trill closes.
+        enum Order { case free, above, below, ending }
+        var above: Set<Int> = [], below: Set<Int> = [], order = Order.free
+        /// Of a sign that the app does not know.
+        static func any(_ key: Int) -> Ornament { Ornament(above: [key + 1, key + 2], below: [key - 1, key - 2]) }
     }
     struct Column { let tick: Int, x: Int }
     /// `upright`: added to the code of a sign that is turned to stand on its left end, as the wave of a rolled chord.
@@ -258,6 +268,8 @@ struct Piece {
     var sung: [(key: Int, start: Int, end: Int)] = []
     /// Where the page asks for swing, in the order of time.
     var swings: [Swing] = []
+    /// The page is even, and swung eighths are as right: a ballad is played both ways.
+    var isEither = false
     /// Keys that a sign asks for besides the notes, from tick to tick (Signs.swift).
     struct Extra: Equatable { let keys: Set<Int>, start: Int, end: Int }
     var extras: [Extra] = []
@@ -338,13 +350,26 @@ extension Piece {
         return Set(moments.prefix(Int((share * Double(moments.count)).rounded())).flatMap(\.value))
     }
 
-    /// The first of the notes that a beam or slur is over, if all of them are hidden: it comes up with that one.
+    /// The first hidden one of the notes that a beam, slur or tie is over, unless it joins others that are seen: it comes up with that one. It would tell of notes that are only heard.
     func hidden(at shape: Shape, in line: Line, _ heads: [Glyph], _ secret: Set<Int>) -> Int? {
         let xs = shape.points.map(\.x), y = shape.points.map(\.y).reduce(0, +) / Double(max(1, shape.points.count))
         guard let low = xs.min(), let high = xs.max(), high - low < 0.9 * Double(line.columns.last!.x), let staff = line.staves.indices.min(by: { abs(Double(line.staves[$0]) + 360 - y) < abs(Double(line.staves[$1]) + 360 - y) }) else { return nil }
         // The curve begins behind the head, and that of a whole note is wide.
         let own = heads.filter { notes[$0.note].place == staff && Double($0.x) + 420 >= low && Double($0.x) <= high }
-        return !own.isEmpty && own.allSatisfy { secret.contains($0.note) } ? own.min { abs(Double($0.x) + 180 - low) < abs(Double($1.x) + 180 - low) }?.note : nil
+        let hidden = own.filter { secret.contains($0.note) }
+        return Set(own.filter { !secret.contains($0.note) }.map { notes[$0.note].start }).count < 2 ? hidden.min { abs(Double($0.x) + 180 - low) < abs(Double($1.x) + 180 - low) }?.note : nil
+    }
+
+    /// Of each note the staff on which it stands and its ledger lines there, below the staff less than 0: as drawn, under the clef and the octave line that hold.
+    var drawn: [(staff: Int, ledgers: Int)?] {
+        var out = [(staff: Int, ledgers: Int)?](repeating: nil, count: notes.count)
+        for line in lines {
+            for head in line.glyphs where notes.indices.contains(head.note) && out[head.note] == nil && (0xE0A0...0xE0A4).contains(head.code) {
+                let staff = notes[head.note].place, top = line.staves[staff]
+                out[head.note] = (staff, max(0, top - head.y) / 180 - max(0, head.y - top - 4 * 180) / 180)
+            }
+        }
+        return out
     }
 
     /// The hidden note that a ledger line is there for, if none that is seen needs it: the line stands between the staff and the note.

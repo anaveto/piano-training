@@ -1,9 +1,8 @@
 // Rhythm's exercises: every bar is full, all can be engraved, and played exactly each one is right.
-//   swiftc -swift-version 5 -o check-rhythm check-rhythm.swift(as main.swift) ../PianoTraining/{Rhythm,RhythmWriter,Course,SkillMap,Placement,Pieces,Repertoire,Books,SheetEdit,SheetRepair,Sheet,SheetSigns,Signs,SheetPlayed,SheetNotation,TechniqueNotation,Engraver,Passage,Swing,Expression,Library,Fit,Statistics,NoteLog,Music,Evenness,Push,Kept,Day,Shade,Bank,ChordTypes,ChordOrder,Technique,Leaps,FirstSteps,TechniqueForms,Harmony,OwnChords,Accompaniment,Voicing,Quiz,Theory,TheoryOrder,KeyOrder,Examples,Harmonising,Solo,Lead}.swift; beside it a folder `data`, see Engraver.swift.
+//   tools/session/build.sh OUT tools/check-rhythm.swift; beside it a folder `data`, see Engraver.swift.
 import Foundation
 import os
 
-let log = Logger(OSLog.disabled)
 var bad = 0
 func expect(_ name: String, _ ok: Bool) { print(ok ? "ok  " : "BAD ", name); if !ok { bad += 1 } }
 
@@ -64,7 +63,7 @@ func expect(_ name: String, _ ok: Bool) { print(ok ? "ok  " : "BAD ", name); if 
         for hands in Rhythm.Hands.allCases {
             for round in 0..<6 {
                 let others = round % 2 == 0 ? [] : Skill.all.filter { $0.level <= skill.level }, on = Rhythm.On.allCases[round % 4]
-                let exercise = Rhythm.exercise(skill, with: others, in: skill.metres, bars: round == 5 ? 7 : 4, hands, on: on, key: keys.randomElement()!, tempo: 60)
+                let exercise = Rhythm.exercise(skill, with: others, in: skill.metres, bars: round == 5 ? 7 : 4, hands, on: on, key: keys.randomElement()!, tempo: 60, seed: round)
                 check(exercise, skill.id, play: true)
                 let own = Set(skill.figures.flatMap(\.signs).map(\.length)), has = exercise.sheet.bars.contains { $0.voices.contains { $0.events.contains { own.contains($0.length) } } }
                 if skill.bars.isEmpty, !has { notMain += 1 }
@@ -77,7 +76,7 @@ func expect(_ name: String, _ ok: Bool) { print(ok ? "ok  " : "BAD ", name); if 
     for skill in Skill.all where skill.group == .tempo {
         var wrong: [String] = [], shapes: Set<String> = []
         for _ in 0..<60 {
-            let bars = [4, 5, 8].randomElement()!, own = Rhythm.exercise(skill, with: [], in: skill.metres, bars: bars, .right, on: .tap, key: keys[7], tempo: 80), piece = try! own.sheet.engraved(engraver, flows: true).piece
+            let bars = [4, 5, 8].randomElement()!, own = Rhythm.exercise(skill, with: [], in: skill.metres, bars: bars, .right, on: .tap, key: keys[7], tempo: 80, seed: bars), piece = try! own.sheet.engraved(engraver, flows: true).piece
             var tapping = Passage.Tapping(split: 60, share: 35)
             tapping.bends = own.bends
             let passage = Passage(piece, settings, tempo: own.sheet.tempo, hand: 0, extract: ("x", "Rhythm", 1), tapping: tapping)
@@ -119,7 +118,7 @@ func expect(_ name: String, _ ok: Bool) { print(ok ? "ok  " : "BAD ", name); if 
     (failed, made) = ([:], 0)
     // Every metre with everything that is chosen.
     for metre in Metre.common + [Metre([2, 3, 3], 16), Metre([4, 3], 8), Metre([3, 3, 3], 16)] {
-        for _ in 0..<12 { check(Rhythm.exercise(Skill.all.filter { $0.bars.isEmpty }.randomElement()!, with: Skill.all, in: [metre], bars: 4, .both, on: .tap, key: keys[7], tempo: 60), metre.name, play: true) }
+        for seed in 0..<12 { check(Rhythm.exercise(Skill.all.filter { $0.bars.isEmpty }.randomElement()!, with: Skill.all, in: [metre], bars: 4, .both, on: .tap, key: keys[7], tempo: 60, seed: seed), metre.name, play: true) }
     }
     expect("in \(Metre.common.count + 3) metres: \(made) made, \(failed)", failed.isEmpty)
     (failed, made) = ([:], 0)

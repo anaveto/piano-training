@@ -1,9 +1,10 @@
 import AVFoundation
+import UniformTypeIdentifiers
 import SwiftUI
 import Vision
 
 /// The user's printed books: a barcode or a typed title gives the book and the pieces in it.
-struct BooksView: View {
+struct BooksView: OpenPage {
     let player: Player
     let statistics: Statistics
     let course: Course
@@ -15,19 +16,25 @@ struct BooksView: View {
     /// The catalogues were asked for other editions too.
     @State private var hasAll = false
     @State private var scans = false
+    @State private var showsFiles = false
+    @State private var isTaking = false
+    @State private var problem: String?
+    @State private var leaving: String?
 
     var body: some View {
         PaperList {
             if !text.isEmpty { results } else {
                 Section {
                     if BarcodeCamera.isThere { Button("Scan a barcode", systemImage: "barcode.viewfinder") { scans = true } }
+                    Button("Add a book as a PDF", systemImage: "doc.badge.plus") { showsFiles = true }.disabled(isTaking)
+                    if isTaking { HStack { Text("Taking the file in, and looking for its pieces…"); Spacer(); ProgressView() }.foregroundStyle(.secondary) }
                     if books.all.isEmpty { Text(BarcodeCamera.isThere ? "Scan the barcode on the back of a book, one book after the other. Without a barcode, type the title or the number above." : "Type the title of a book above, or the number under its barcode.").foregroundStyle(.secondary) }
                 }
                 if !books.all.isEmpty {
                     Section("\(books.all.count) book\(books.all.count == 1 ? "" : "s")") {
                         ForEach(books.all) { book in
-                            NavigationLink { BookPage(player: player, statistics: statistics, course: course, id: book.id) } label: { BookRow(book: book, state: Self.state(book)) }
-                                .swipeActions { Button("Remove", role: .destructive) { books.remove(book.id) }.tint(.badText) }
+                            NavigationLink { Same(BookPage(player: player, statistics: statistics, course: course, id: book.id)) } label: { BookRow(book: book, state: Self.state(book)) }
+                                .modifier(Leaving(book: book, leaving: $leaving))
                         }
                     }
                 }
@@ -37,10 +44,14 @@ struct BooksView: View {
         .searchable(text: $text, isPresented: $isTyping, placement: .navigationBarDrawer(displayMode: .always), prompt: "Title or number of a book")
         .autocorrectionDisabled()
         .onSubmit(of: .search) { if BookNumber.read(text) != nil { add(text) } else if found.count == 1 { put(found[0]) } }
-        .background(Color.paper)
+        .onPaper()
         .navigationTitle("My books")
         .navigationBarTitleDisplayMode(.inline)
         .sheet(isPresented: $scans) { ScanView() }
+        .fileImporter(isPresented: $showsFiles, allowedContentTypes: [.pdf], allowsMultipleSelection: true) { result in
+            do { take(try result.get()) } catch { problem = "The file was not opened: \(error.localizedDescription)" }
+        }
+        .alert("Not opened", isPresented: Binding { problem != nil } set: { if !$0 { problem = nil } }) {} message: { Text(problem ?? "") }
         .task(id: text) {
             found = text.isEmpty ? [] : books.table.search(text)
             hasAll = false
@@ -55,13 +66,41 @@ struct BooksView: View {
         .task {
             // The table is read before the first letter.
             await Task.detached { _ = BookTable.shared }.value
+            await books.takeIncoming()
             await books.lookUp()
+        }
+    }
+
+    /// One file after the other: a scan may have hundreds of megabytes.
+    private func take(_ files: [URL]) {
+        isTaking = true
+        Task {
+            for url in files {
+                let isSecured = url.startAccessingSecurityScopedResource()
+                defer { if isSecured { url.stopAccessingSecurityScopedResource() } }
+                do { try await books.add(pdf: url) } catch {
+                    log.error("book \(url.lastPathComponent, privacy: .public) not taken in: \(error, privacy: .public)")
+                    problem = "\(url.lastPathComponent): \((error as? Sheet.Unfit)?.description ?? error.localizedDescription)"
+                }
+            }
+            isTaking = false
+        }
+    }
+
+    /// A book goes at once, and one that is a file only after a question.
+    private struct Leaving: ViewModifier {
+        let book: Book
+        @Binding var leaving: String?
+        func body(content: Content) -> some View {
+            if Books.shared.pages(of: book) != nil { content.deletes(book.name, "Its file goes with it. Notes that were read from it stay.", id: book.id, leaving: $leaving) { Books.shared.removeWithFile(book.id) } }
+            else { content.swipeActions { Button("Remove", role: .destructive) { Books.shared.remove(book.id) }.tint(.badText) } }
         }
     }
 
     /// How many pieces are in it, or what was not found.
     static func state(_ book: Book) -> String {
         let books = Books.shared
+        if let pages = books.pages(of: book) { return books.asked.contains(book.id) ? "Looking for its pieces…" : [book.parts?.isEmpty == false ? counted(book.parts!.count, "piece") : "", counted(pages.count ?? 0, "page")].filter { !$0.isEmpty }.joined(separator: " · ") }
         if books.asked.contains(book.id) { return "Looking it up…" }
         if books.isOpen(book), book.byHand.isEmpty { return book.title.isEmpty ? BookNumber.read(book.id) == nil ? "Not known: type its title" : book.asked == nil ? "Not looked up yet: no answer" : "Not found in any catalogue" : "Its pieces were not found" }
         let count = books.pieces(in: book).count
@@ -122,12 +161,13 @@ private struct BookRow: View {
 }
 
 /// One book and the pieces in it; more of them by the search of Repertoire, one tap each.
-struct BookPage: View {
+struct BookPage: OpenPage {
     @Environment(\.dismiss) private var dismiss
     let player: Player
     let statistics: Statistics
     let course: Course
     let id: String
+    nonisolated var page: String { id }
     @State private var books = Books.shared
     @State private var mine = Repertoire.shared
     @State private var text = ""
@@ -137,6 +177,10 @@ struct BookPage: View {
     @State private var others: [Book] = []
 
     var body: some View {
+        if let book = books[id], let pages = books.pages(of: book) { BookFilePage(player: player, statistics: statistics, course: course, book: book, pages: pages) { dismiss(); books.removeWithFile(id) } } else { printed }
+    }
+
+    private var printed: some View {
         PaperList {
             if let book = books[id] {
                 if !text.isEmpty { results(book) } else {
@@ -159,7 +203,7 @@ struct BookPage: View {
                     if !works.isEmpty {
                         Section("Pieces") {
                             ForEach(works) { work in
-                                NavigationLink { RepertoirePiece(player: player, statistics: statistics, course: course, id: work.id) } label: {
+                                NavigationLink { Same(RepertoirePiece(player: player, statistics: statistics, course: course, id: work.id)) } label: {
                                     HStack {
                                         name(work)
                                         Spacer()
@@ -178,7 +222,7 @@ struct BookPage: View {
         .font(.title3)
         .searchable(text: $text, placement: .navigationBarDrawer(displayMode: .always), prompt: "Add a piece: composer, title or number")
         .autocorrectionDisabled()
-        .background(Color.paper)
+        .onPaper()
         .navigationTitle(books[id]?.name ?? "")
         .navigationBarTitleDisplayMode(.inline)
         .task(id: text) {
@@ -257,7 +301,7 @@ private struct ScanView: View {
     /// The last one first.
     @State private var scanned: [String] = []
     /// Not watched: it changes with every picture.
-    private final class Sight { var scan = BookScan { text in MainActor.assumeIsolated { Books.shared.table[text] != nil } } }
+    private final class Sight { var scan = BookScan { text in MainActor.assumeIsolated { Books.shared.table[text]?.id } } }
     @State private var sight = Sight()
     @State private var isReading = false
     @State private var isRefused = false
@@ -400,8 +444,8 @@ private struct BarcodeCamera: UIViewRepresentable {
         }
         func stop() { queue.async { [session] in session.stopRunning() } }
         func turn(_ angle: CGFloat) { reading.async { self.angle = angle } }
-        /// All kinds that carry a number; not the squares, which hold addresses of the web.
-        private static let kinds: Set<AVMetadataObject.ObjectType> = [.ean13, .ean8, .upce, .code39, .code39Mod43, .code93, .code128, .interleaved2of5, .itf14, .codabar, .gs1DataBar, .gs1DataBarExpanded, .gs1DataBarLimited]
+        /// All kinds that carry a number; not the squares, which hold addresses of the web, nor UPC-E, which no book has and which is read out of a barcode that is cut off.
+        private static let kinds: Set<AVMetadataObject.ObjectType> = [.ean13, .ean8, .code39, .code39Mod43, .code93, .code128, .interleaved2of5, .itf14, .codabar, .gs1DataBar, .gs1DataBarExpanded, .gs1DataBarLimited]
 
         func metadataOutput(_ output: AVCaptureMetadataOutput, didOutput objects: [AVMetadataObject], from connection: AVCaptureConnection) {
             let codes = objects.compactMap { ($0 as? AVMetadataMachineReadableCodeObject).flatMap { one in one.stringValue.map { (kind: one.type.rawValue, text: $0) } } }

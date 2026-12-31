@@ -20,13 +20,13 @@ struct WeakestView: View {
                 .multilineTextAlignment(.leading)
                 .accessibilityElement(children: .combine)
             }
-            NavigationLink { SkillsPage(courses: courses) } label: { Label("Skills", systemImage: "list.bullet") }.accessibilityIdentifier("Skills of the weakest")
+            NavigationLink { Same(SkillsPage(courses: courses)) } label: { Label("Skills", systemImage: "list.bullet") }.accessibilityIdentifier("Skills of the weakest")
         }
     }
 }
 
 /// The map: each ability with how well it goes, how sure that is, and when it was played last; what changed this week; the check-ups.
-struct SkillsPage: View {
+struct SkillsPage: OpenPage {
     @Environment(Statistics.self) private var statistics
     let courses: Courses
     /// Trainings of which all is shown.
@@ -36,7 +36,7 @@ struct SkillsPage: View {
     private let subjects = Subject.there.filter { $0 != .passages }
 
     var body: some View {
-        let report = SkillMap.shared.report, notices = SkillMap.shared.notices(statistics, Set(courses.all(Settings.load()).keys))
+        let report = SkillMap.shared.report, notices = SkillMap.shared.notices(statistics, Set(courses.all(Store.shared.settings).keys))
         PaperList {
             if !notices.isEmpty {
                 Section("Needs attention") {
@@ -120,7 +120,7 @@ struct SkillsPage: View {
     /// Finds the level again. It runs when the training begins the next time, and Automatic practice takes it first.
     private func checkUp(_ course: Course) -> some View {
         HStack {
-            Text(course.isPlacing ? "The check-up comes first the next time" : course.awaitsPlacement ? "Begins with a check-up" : "Check-up: finds the level in 3 to 10 minutes").foregroundStyle(.secondary)
+            Text(course.isPlacing ? "The check-up comes first the next time" : course.awaitsPlacement ? "Begins with a check-up" : "Check-up: finds the level in a few minutes").foregroundStyle(.secondary)
             Spacer()
             if course.isPlacing { Button("Leave it out") { course.leaveCheckUp(); placing += 1 } } else if !course.awaitsPlacement { Button("Check up") { course.startCheckUp(); placing += 1 } }
         }

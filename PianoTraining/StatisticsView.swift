@@ -4,6 +4,7 @@ import SwiftUI
 /// The notes, chords or keys with the most errors, in the session or since the first day.
 struct ErrorsView: View {
     @Environment(Statistics.self) private var statistics
+    @Environment(\.told) private var told
     let subject: Subject
     let rows: Int
     /// Of the bars: the one that is set for wrong notes.
@@ -14,7 +15,7 @@ struct ErrorsView: View {
     @State private var all = false
 
     var body: some View {
-        let ranked = subject.ranked(all ? statistics.allTime(subject) : statistics.session(subject)).filter { $0.tally.errors > 0 }.prefix(rows)
+        let ranked = subject.ranked(all ? told?.all ?? statistics.allTime(subject) : told?.session ?? statistics.session(subject)).filter { $0.tally.errors > 0 }.prefix(rows)
         VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 16) {
                 Text("Most errors").font(.headline)
@@ -31,7 +32,7 @@ struct ErrorsView: View {
                 .buttonStyle(.borderless).padding(.vertical, -6)
                 .accessibilityLabel("Progress")
             }
-            if ranked.isEmpty { Text("No errors yet").font(.subheadline).foregroundStyle(.secondary) }
+            if ranked.isEmpty { Text(told != nil && told?.session != statistics.session(subject) ? "Shown in a pause: here they would tell the answer" : "No errors yet").font(.subheadline).foregroundStyle(.secondary) }
             ForEach(ranked, id: \.name) { TallyRow(name: $0.name, tally: $0.tally, color: color, hasLongNames: subject.hasLongNames(ranked.map(\.name)), most: ranked.map(\.tally.count).max()!) }
         }
         .frame(height: 36 + 28 * Double(rows), alignment: .top)
@@ -156,7 +157,7 @@ private struct ReadingLevels: View {
     private var points: [Point] {
         let first = DateComponents(calendar: .current, year: 2026, month: 1, day: 1).date!
         return course.curve.compactMap { own in
-            let level = style.map { own.levels[$0] } ?? (own.levels.isEmpty ? nil : own.levels.values.reduce(0, +) / Double(own.levels.count))
+            let level = style.map { own.levels[$0] } ?? own.reader ?? (own.levels.isEmpty ? nil : own.levels.values.reduce(0, +) / Double(own.levels.count))
             return level.map { Point(id: Calendar.current.date(byAdding: .day, value: own.day, to: first)!, level: Scale.reading.level($0)) }
         }
     }
@@ -195,7 +196,7 @@ private struct ReadingLevels: View {
 
     /// On the scale, from the level that is read now.
     private func steps(_ off: Double) -> Double {
-        let now = course.levels.isEmpty ? 1 : course.levels.values.reduce(0, +) / Double(course.levels.count)
+        let now = course.reader ?? 1
         return Scale.reading.level(now + max(0, off)) - Scale.reading.level(now + min(0, off))
     }
 

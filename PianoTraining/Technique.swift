@@ -129,7 +129,7 @@ struct Drill: Codable, Hashable {
             case .open: "The notes of the chord spread over more than an octave."
             case .leaps: "From the first note to each of the others in turn, a wider leap each time."
             case .held: "The thumb holds its key down while the other fingers play."
-            case .reach: "The hands leap from place to place, new places each time, so that you have to read them."
+            case .reach: "Each hand leaps from one position to another and back, again and again, always the same two. The next passage begins on the next note of the key."
             case .five: "The first five notes of the scale, a finger on each: the hand stays in place, without thumb under."
             case .repeated: "You play each key four times, or three times in triplets, with changing fingers: 4 3 2 1."
             case .joined: "The pedal joins one chord to the next: lift it as you play the new chord, not before, and press it again at once, while your fingers still hold the keys."
@@ -137,6 +137,29 @@ struct Drill: Codable, Hashable {
             case .sunk: "The left hand moves from the bass note up to the chords: the pedal holds the bass and changes with the next one."
             case .orders: "The same four notes in one of their 24 orders; each new key has the next order."
             default: nil
+            }
+        }
+        /// The explanation beside its switch, where every one has its own.
+        var about: String {
+            switch self {
+            case .run: "The notes one after the other, up and down again."
+            case .octaves: "Each note together with the one an octave higher, in one hand."
+            case .brokenOctaves: "Each note and the one an octave higher, one after the other, in one hand."
+            case .tremolo: "The lowest note of the chord and the others in quick turns."
+            case .thirds: "Two notes at once in one hand, a third apart."
+            case .fourths: "Two notes at once in one hand, a fourth apart."
+            case .sixths: "Two notes at once in one hand, a sixth apart."
+            case .doubleTrills: "Two thirds side by side in quick turns, in one hand."
+            case .trills: "Two keys side by side in quick turns."
+            case .turns: "Around each note: the one above it, itself, the one below it, itself."
+            case .pattern: "A short figure for the fingers that begins again on each step of the scale."
+            case .alberti: "The notes of each chord in the order lowest, highest, middle, highest."
+            case .waltz: "The bass note on the first beat, the chord on the two others."
+            case .stride: "A low bass note, then the chord higher up, in turns."
+            case .boogie: "A repeated bass figure of eighths, as in blues."
+            case .walking: "A bass line with a new note on each beat."
+            case .tenths: "The lowest note of the chord, its fifth and, an octave higher, its third, one after the other."
+            default: help!
             }
         }
     }
@@ -178,9 +201,11 @@ struct Drill: Codable, Hashable {
     var pattern = "h1"
     var order = 0
     var four = [1, 2, 3, 5]
-    /// Of `reach`: what lies at both ends, and how far apart; other leaps for each number.
+    /// Of `reach`: what lies at both ends, and how far apart; `seed`: the number of the pair of positions, of `orders` that of the order; any number is taken.
     var leap = Leap()
-    var seed = 0
+    var seed = 0 { didSet { count() } }
+    /// The variation whose notes or touch go on with `seed`: "start", "repeats" or "touches".
+    var counted: String?
     var touch = Touch.plain
     /// The left hand's own.
     var leftTouch: Touch?
@@ -301,7 +326,7 @@ struct Drill: Codable, Hashable {
     }
 
     /// The four notes in the order that is meant.
-    var ordered: [Int] { Pattern.orders[order % 24].map { four[$0 % four.count] } }
+    var ordered: [Int] { Pattern.orders[((order + seed) % 24 + 24) % 24].map { four[$0 % four.count] } }
 
     /// The notes of the material upward from the tonic in this octave, `number` counting through the octaves.
     func tone(_ number: Int, _ sharps: Int, base: Int, down: Bool = false) -> Tone {
@@ -440,7 +465,7 @@ extension Drill {
     func hands(in key: MusicKey) -> [[[Tone]]] {
         if form.isBass { return bass(in: key).enumerated().map { staff, line in hands == 1 - staff ? [] : line.map(\.tones) } }
         // All notes of the key, from below the keyboard up.
-        if form == .reach { return leap.lines((0..<70).map { tone($0, key.sharps, base: 0) }, hands: hands, figure: figure, seed: seed) }
+        if form == .reach { return leap.lines((0..<70).map { tone($0, key.sharps, base: 0) }, hands: hands, figure: figure, number: seed) }
         return placed(in: key).hands
     }
 
@@ -475,35 +500,55 @@ extension Drill {
         }
     }
 
-    /// Whether both hands have a key in common at one moment; a chord of the left one lasts a bar.
-    private func meet(_ hands: [[[Tone]]]) -> Bool {
-        let keys = hands.map { $0.map { Set($0.map(\.key)) } }
-        if motion.isParallel { return zip(keys[0], keys[1]).contains { !$0.isDisjoint(with: $1) } }
-        let starts = Self.starts(timed(keys[0].count))
-        return keys[0].indices.contains { keys[1].indices.contains(starts[$0] / 1920) && !keys[0][$0].isDisjoint(with: keys[1][starts[$0] / 1920]) }
+    /// Whether a hand has to go to a key that the other one holds, strikes as well or has just left.
+    static func meet(_ hands: [[Strike]]) -> Bool {
+        let all = hands.map { line in zip(line, starts(line.map(\.length))).map { (keys: Set($0.tones.map(\.key)), start: $1, end: $1 + Int($0.length.ticks.rounded())) } }
+        var first = 0
+        for own in all[0] {
+            while first < all[1].count, all[1][first].end < own.start - 2 { first += 1 }
+            var next = first
+            while next < all[1].count, all[1][next].start <= own.end + 2 {
+                if !own.keys.isDisjoint(with: all[1][next].keys) { return true }
+                next += 1
+            }
+        }
+        return false
     }
 
     /// `base`, `low`: the octaves in which the right and the left hand begin, where they are an octave apart.
     private func placed(in key: MusicKey) -> (hands: [[[Tone]]], base: Int, low: Int) {
         // A hand that spans an octave is two octaves from the other one: the thumbs would share a key.
         let letter = Self.tonic(key.sharps, source).letter, apart = [.octaves, .brokenOctaves, .full].contains(form) ? 2 : 1
-        // The right hand goes an octave higher where it would meet the left one on a key.
+        // The right hand goes higher, or the left one where they are crossed, until no hand has to go to a key that the other one holds or has just left.
         var lift = 0, base = range > 2 || hands == 2 && motion == .crossed ? 3 : letter > 3 ? 3 : 4
         func both(_ base: Int) -> [[[Tone]]] {
-            let right = line(key.sharps, base: base + lift, upward: true, shift: motion == .third && hands == 2 ? third : 0)
-            let left = motion == .contrary && hands == 2 ? line(key.sharps, base: base - (form == .run ? 0 : apart), upward: false, left: true)
+            let right = line(key.sharps, base: base + (motion == .crossed ? 0 : lift), upward: true, shift: motion == .third && hands == 2 ? third : 0)
+            let left = motion == .contrary && hands == 2 ? line(key.sharps, base: base - apart, upward: false, left: true)
                 : hands == 2 && !motion.isParallel ? held(in: key, base: base - 1, bars: bars(of: right.count))
-                : line(key.sharps, base: hands < 2 ? base - 1 : motion == .crossed ? base + apart : base - apart, upward: true, shift: hands < 2 ? 0 : motion == .sixth ? third : motion == .behind ? -1 : 0, left: true)
+                : line(key.sharps, base: hands < 2 ? base - 1 : motion == .crossed ? base + apart + lift : base - apart, upward: true, shift: hands < 2 ? 0 : motion == .sixth ? third : motion == .behind ? -1 : 0, left: true)
             return [hands == 1 ? [] : right.flatMap { Array(repeating: $0, count: struck) }, hands == 0 ? [] : motion.isParallel || hands == 1 ? left.flatMap { Array(repeating: $0, count: struck) } : left]
         }
+        /// The lowest and the highest key where both hands play, an octave or two apart; one alone lies where it lies then.
+        func ends(_ base: Int) -> (low: Int, high: Int) {
+            let keys = both(base).joined().joined().map(\.key), low = keys.min() ?? 60, high = keys.max() ?? 60
+            return (hands == 0 ? low - 12 * apart : low, hands == 1 ? high + 12 * apart : high)
+        }
         func fit() {
+            // An octave lower where the whole then lies nearer to the middle of the keyboard, between E4 and F4.
+            while ends(base).low + ends(base).high > 141 { base -= 1 }
             while both(base).joined().joined().contains(where: { $0.key > 108 }) { base -= 1 }
             while both(base).joined().joined().contains(where: { $0.key < 21 }) { base += 1 }
         }
         fit()
-        // Crossed hands may, and a scale in contrary motion begins with both thumbs on one key.
-        if hands == 2, motion != .crossed, !(motion == .contrary && form == .run), form == .held && !motion.isParallel || meet(both(base)) { lift = 1; fit() }
-        return (both(base), base + lift, motion == .crossed ? base + 1 : base - 1)
+        func meets() -> Bool {
+            let own = both(base), lengths = timed(own[0].count)
+            return Self.meet([zip(own[0], lengths).map { ($0, $1) }, own[1].enumerated().map { ($1, motion.isParallel ? lengths[$0] : Sheet.Length(type: 1)) }])
+        }
+        if hands == 2 {
+            if form == .held, !motion.isParallel { lift = 1; fit() }
+            while lift < 3, meets() { lift += 1; fit() }
+        }
+        return motion == .crossed ? (both(base), base, base + 1 + lift) : (both(base), base + lift, base - 1)
     }
 }
 
@@ -799,10 +844,12 @@ struct Technique: Codable, Equatable {
     /// What stands on the page; what is hidden comes up bar by bar, once it was played.
     enum Page: String, Codable, CaseIterable { case notes = "The notes", symbol = "The chord symbol or name", nothing = "Only what comes next" }
     var page = Page.notes
-    /// Without a beat: the music waits until each note is right.
+    /// Without a beat: the player says when it is over.
     var isFree = false
     /// Another loudness each time: those that went worst.
     var changes = false
+    /// Whether another loudness than the signs ask for is a mistake, or only told.
+    var dynamics = Options.Judged.shown
     var fingers = Fingers.turns
     /// The automatic mode: only the chosen materials, forms and keys; before a new one; notes a minute at the start of the check-up and at the most; per cent by
     /// which that changes, and of the exercises that come with something else about them once they are firm.
@@ -813,8 +860,6 @@ struct Technique: Codable, Equatable {
     var varied = 50
     /// Per cent of its last tempo at which leaps have to be clean in every key before wider ones, or those of more notes, come in.
     var opens = 60
-    /// In so many of its keys an exercise of the automatic mode comes on one day, all as a rule; the others have their turn on the next days.
-    var keysADay = 15
 
     /// The hands one after the other or together is chosen with the hands.
     private var chosenLeaps: [Leap] {
@@ -849,7 +894,7 @@ struct Technique: Codable, Equatable {
                     // Every key has the next order of the four notes.
                     if own.form == .orders { (own.order, orders) = (orders % 24, orders + 1) }
                     if own.form == .locked || own.form == .reach { own.motion = .octave }
-                    if own.form == .reach { (own.octaves, own.start, own.seed) = (1, 0, Int.random(in: 0..<1_000_000)) }
+                    if own.form == .reach { (own.octaves, own.start, own.seed) = (1, 0, 0) }
                     if own.form == .reach, own.leap.kind.isFind { (own.figure, own.lengths) = (1, .even) }
                     return (own, key)
                 }
@@ -868,7 +913,10 @@ struct Technique: Codable, Equatable {
             return own.id
         }
         func name(_ key: Int) -> String { String(drill.title(in: MusicKey(rawValue: key)).prefix { $0 != " " }) }
-        @MainActor func climb(_ start: Int, _ push: Push) -> Climb? { Speeds.shared.climb(id, keys.map(\.rawValue), start: start, push) }
+        /// Where it stands: from the tempo that is set up to the first mistake, or up to that tempo. Nothing when it is put away.
+        @MainActor func climb(_ own: Technique, reads: Bool = true, _ push: Push) -> Climb? {
+            Speeds.shared.climb(id, keys.map(\.rawValue), start: own.pushes ? own.tempo : min(push.firstTempo, own.tempo), upTo: own.pushes ? 400 : own.tempo, reads: reads, push)
+        }
     }
 
     var exercises: [Exercise] {
@@ -951,7 +999,21 @@ extension Drill {
 
 extension Drill {
     /// The groups that take turns from day to day.
-    enum Family: String, CaseIterable { case scales = "Scales", arpeggios = "Arpeggios", chords = "Chords", octaves = "Octaves", double = "Double notes", fingers = "Fingers", leaps = "Leaps", left = "Left hand", pedal = "Pedal" }
+    enum Family: String, CaseIterable { case scales = "Scales", arpeggios = "Arpeggios", chords = "Chords", octaves = "Octaves", double = "Double notes", fingers = "Fingers", leaps = "Leaps", left = "Left hand", pedal = "Pedal"
+        var about: String {
+            switch self {
+            case .scales: "the notes of a key up and down, and five fingers in one place"
+            case .arpeggios: "the notes of a chord one after the other"
+            case .chords: "chords struck together, or split between the fingers"
+            case .octaves: "octaves in one hand, together or broken, and growing leaps"
+            case .double: "thirds, fourths and sixths in one hand"
+            case .fingers: "trills, turns, patterns, and one key with changing fingers"
+            case .leaps: "far keys, without a look at the hands"
+            case .left: "Alberti bass, waltz, stride, boogie, walking bass and broken tenths"
+            case .pedal: "chords and bass notes joined or held by the right pedal"
+            }
+        }
+    }
     var family: Family {
         switch form {
         case .run: source.isChord ? .arpeggios : .scales
@@ -1010,10 +1072,7 @@ extension Drill {
         // Quarter notes: the hand travels, the fingers do not run. Of what is to be found each second beat is a rest.
         if form == .reach { figure = 1 }
         if form.isBass { figure = [.alberti: speed < 200 ? 2 : 4, .boogie: 2, .tenths: 2, .spread: 2][form] ?? 1 }
-        if form == .orders {
-            order = Int.random(in: 0..<24)
-            if !source.isChord { four = Bool.random() ? [1, 2, 3, 4] : [1, 2, 3, 5] } else { four = [1, 2, 3, 4] }
-        }
+        if form == .orders { four = source.isChord ? [1, 2, 3, 4] : [1, 2, 3, 5] }
         octaves = switch form {
         case .full, .open, .thirds, .fourths, .sixths, .leaps, .reach, .pattern, .orders, .tremolo, .trills, .doubleTrills, .turns, .held, .five, .repeated, .alberti, .waltz, .stride, .boogie, .walking, .tenths, .joined, .spread, .sunk: 1
         case .run: speed < 90 ? 1 : speed < 320 ? 2 : 4
@@ -1026,7 +1085,6 @@ extension Drill {
         case "staccato": touch = .staccato
         case "legato": touch = .legato
         case "pairs": touch = .pairs
-        case "start": start = Int.random(in: 1..<source.steps.count)
         case "accents": accent = figure > 1 ? 3 : 2
         case "triplets": figure = speed < 400 ? 3 : 6
         case "contrary": motion = .contrary
@@ -1044,13 +1102,25 @@ extension Drill {
         case "dotted": (figure, lengths) = (figure == 4 ? 4 : 2, .dotted)
         case "snap": (figure, lengths) = (figure == 4 ? 4 : 2, .snap)
         case "swing": (figure, swing) = (form.isBass ? figure : 2, 67)
-        case "repeats": repeats = 2 + Int.random(in: 0...2)
         case "rolled": touch = .rolled
-        case "touches": (touch, leftTouch) = Bool.random() ? (.legato, .staccato) : (.staccato, .legato)
+        case "start", "repeats", "touches":
+            counted = variation
+            count()
         case "arch": loudness = .arch
         case "bowl": loudness = .bowl
         case "right": loudness = .right
         case "left": loudness = .left
+        default: break
+        }
+    }
+
+    /// One after the other: the notes to begin on, two to four times, and which hand is legato.
+    private mutating func count() {
+        func place(of count: Int) -> Int { (seed % count + count) % count }
+        switch counted {
+        case "start": start = 1 + place(of: source.steps.count - 1)
+        case "repeats": repeats = 2 + place(of: 3)
+        case "touches": (touch, leftTouch) = place(of: 2) == 0 ? (.legato, .staccato) : (.staccato, .legato)
         default: break
         }
     }
@@ -1066,7 +1136,7 @@ extension Drill {
     /// What is asked for beside its name.
     var details: [String] {
         var out = [hands == 0 ? "right hand" : hands == 1 ? "left hand" : motion == .octave || form.isBass ? "" : motion == .contrary ? "contrary motion" : motion.rawValue.prefix(1).lowercased() + motion.rawValue.dropFirst()]
-        if form == .reach, hands == 2 { out = [leap.isApart ? "one hand after the other" : "both hands, each with its own"] }
+        if form == .reach, hands == 2 { out = [leap.isApart || !leap.fitsBoth ? "one hand after the other" : "both hands, in mirror image"] }
         out += [form.isBass || form == .reach || form == .five ? "" : range == 1 ? "1 octave" : "\(range) octaves", start > 0 ? "from note \(start + 1)" : ""]
         out.append(leftTouch.map { "right \(touch.rawValue.lowercased()), left \($0.rawValue.lowercased())" } ?? (touch == .plain ? "" : touch.rawValue.lowercased()))
         out += [accent > 0 ? "accent on every \(accent == 2 ? "2nd" : accent == 3 ? "3rd" : "\(accent)th") note" : "", lengths == .even ? "" : lengths.rawValue.lowercased(), swing == 50 ? "" : "swing \(swing) : \(100 - swing)"]

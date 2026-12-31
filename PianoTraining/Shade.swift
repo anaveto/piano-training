@@ -144,7 +144,7 @@ final class Shades {
 
     init(isKept: Bool = true) {
         self.isKept = isKept
-        marks = isKept ? Kept.defaults([String: Mark].self, "shades") ?? [:] : [:]
+        marks = isKept ? Kept.list("shades", "kinds of loudness") : [:]
     }
 
     /// The next one that goes with the exercise, or nothing where none does.

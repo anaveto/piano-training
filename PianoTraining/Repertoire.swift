@@ -90,18 +90,27 @@ struct ListedPiece: Decodable, Identifiable, Hashable {
 
 /// The list of piano pieces, and the search in it.
 final class PieceList: Sendable {
-    struct Composer: Decodable { let name: String, given: String?, born: Int?, died: Int?, also: [String]? }
-    /// A title that nobody has graded, known by name only.
-    struct Bare: Identifiable, Hashable { let c: Int, title: String; var id: String { "\(c) \(title)" } }
+    struct Composer: Decodable {
+        let name: String, given: String?, born: Int?, died: Int?, also: [String]?
+        /// As IMSLP writes the name: "Hahn, Reynaldo".
+        let m: String?
+    }
+    /// A title that nobody has graded, known by name only; and its page at IMSLP.
+    struct Bare: Identifiable, Hashable { let c: Int, title: String, page: String?; var id: String { "\(c) \(title)" } }
     private struct File: Decodable {
         let composers: [Composer], works: [ListedPiece], titles: [Title]?
         /// Entries that went into another one: an id that was kept somewhere still finds its piece.
         let joined: [String: String]?
         struct Title: Decodable {
             let c: Int, t: String
+            /// `isNamed`: the page is called by the title and the composer's name; `page`: it is called otherwise.
+            var isNamed = false, page: String?
             init(from decoder: Decoder) throws {
                 var parts = try decoder.unkeyedContainer()
                 (c, t) = (try parts.decode(Int.self), try parts.decode(String.self))
+                // Its level, for later versions.
+                if !parts.isAtEnd { _ = try parts.decode(Double.self) }
+                if !parts.isAtEnd { if let own = try? parts.decode(Bool.self) { isNamed = own } else { page = try parts.decode(String.self) } }
             }
         }
     }
@@ -125,7 +134,7 @@ final class PieceList: Sendable {
         if let file {
             do { own = try JSONDecoder().decode(File.self, from: (Data(contentsOf: file) as NSData).decompressed(using: .lzma) as Data) } catch { log.error("the list of pieces: \(error, privacy: .public)") }
         }
-        (composers, works, bare) = (own.composers, own.works, (own.titles ?? []).map { Bare(c: $0.c, title: $0.t) })
+        (composers, works, bare) = (own.composers, own.works, (own.titles ?? []).map { one in Bare(c: one.c, title: one.t, page: one.page ?? (one.isNamed ? own.composers[one.c].m.map { "\(one.t) (\($0))" } : nil)) })
         var places = Dictionary(works.enumerated().map { ($0.element.id, $0.offset) }) { first, _ in first }
         for (old, new) in own.joined ?? [:] where places[old] == nil { places[old] = places[new] }
         self.places = places
@@ -143,6 +152,33 @@ final class PieceList: Sendable {
     subscript(_ id: String) -> ListedPiece? { places[id].map { works[$0] } }
     func composer(_ work: ListedPiece) -> String { name(work.c) }
     func name(_ place: Int) -> String { [composers[place].given, composers[place].name].compactMap { $0 }.joined(separator: " ") }
+
+    /// The page at IMSLP of a piece that is known by its name alone, as one on the user's list or out of "What is this piece?". Nothing where several pages have that name, or without a composer.
+    func page(title: String, composer: String) -> String? {
+        let asked = Self.split(title), names = Self.split(composer), by = Set(names.flatMap { [$0, Self.sound($0)] })
+        // Every word has to stand there; the places of a word are in order.
+        let there = asked.map { words[$0] ?? [] }.sorted { $0.count < $1.count }
+        guard let least = there.first, !names.isEmpty else { return nil }
+        /// "Au matin, Op. 83" without its number.
+        func bare(_ words: [String]) -> [String] { Array(words.prefix { !$0.first!.isNumber }) }
+        var exact: Set<String> = [], near: Set<String> = []
+        for place in least where there.dropFirst().allSatisfy({ let at = $0.partitioningIndex { $0 >= place }; return at < $0.count && $0[at] == place }) {
+            let work = place < works.count ? works[Int(place)] : nil, one = work == nil ? self.bare[Int(place) - works.count] : nil
+            guard let page = work?.page ?? one?.page, let c = work?.c ?? one?.c else { continue }
+            let own = composers[c], surnames = [own.name] + (own.also ?? []), given = Self.split(own.given ?? "")
+            guard let surname = surnames.map(Self.split).first(where: { !$0.isEmpty && $0.allSatisfy { by.contains($0) || by.contains(Self.sound($0)) } }) else { continue }
+            // Charlotte Blake is not Eubie Blake; "E. Blake" may be.
+            let first = names.filter { word in !surname.contains { $0 == word || Self.sound($0) == Self.sound(word) } }
+            guard first.isEmpty || given.isEmpty || first.contains(where: { word in given.contains { $0 == word || Self.sound($0) == Self.sound(word) || min($0.count, word.count) == 1 && $0.first == word.first } }) else { continue }
+            // "Etude No. 22" of a set says nothing of the set.
+            if work?.of != nil, asked.count < 3, asked.last!.first!.isNumber { continue }
+            for name in work.map({ [$0.t, "\($0.t) \($0.n ?? "")"] + ($0.also ?? []) }) ?? [one!.title] {
+                let words = Self.split(name)
+                if words == asked { exact.insert(page) } else if bare(words) == asked { near.insert(page) }
+            }
+        }
+        return exact.count == 1 ? exact.first : exact.isEmpty && near.count == 1 ? near.first : nil
+    }
 
     // MARK: Search
 
@@ -319,7 +355,7 @@ final class Repertoire {
     init(_ root: URL = .applicationSupportDirectory, _ list: PieceList = .shared) {
         file = root.appending(path: "repertoire.json")
         self.list = list
-        guard let saved = Kept.read(Saved.self, file, "Your repertoire") else { return }
+        guard let saved = Kept.read(Saved.self, file, "your repertoire") else { return }
         all = saved.pieces
         unwanted = saved.unwanted
         seen = saved.seen ?? []

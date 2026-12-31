@@ -45,14 +45,14 @@ enum PhotoReader {
     /// Each page is read by itself, as large as the reader takes it, repaired, and put below the ones before. `page` is asked for each when its turn comes.
     /// `source`: where the pictures come from, for the log. `knows`: which piece it is, is looked for. `keepsEmpty`: a page without notes stays in the picture. `blurred`: a page is not sharp; false ends the reading.
     @MainActor static func read(_ count: Int, from source: String, keepsEmpty: Bool = false, knows: Bool = true, blurred: ((Int) async -> Bool)? = nil, progress: @escaping @Sendable (Int, Double) -> Bool,
-                                page: (Int) -> UIImage?) async throws -> Reading {
+                                page: (Int) async -> UIImage?) async throws -> Reading {
         let note = PhotoNote("\(source), \(count) page\(count == 1 ? "" : "s")")
         var out = Reading(), top: CGFloat = 0, failure: Error?
         out.number = note.number
         do {
             for number in 0..<count {
                 guard progress(number, 0) else { throw CancellationError() }
-                guard let own = page(number) else { note.say("page \(number + 1): no picture"); continue }
+                guard let own = await page(number) else { note.say("page \(number + 1): no picture"); continue }
                 let (picture, isBlurred) = await prepared(own, number + 1, note)
                 if isBlurred, let blurred {
                     note.say("page \(number + 1): asks, as it is blurred")
@@ -238,8 +238,10 @@ private enum SystemClock { static func now() -> Double { Double(DispatchTime.now
 struct Scanner: UIViewControllerRepresentable {
     @Environment(\.dismiss) private var dismiss
     let take: (UIImage) -> Void
+    /// Each page by itself, where they are no music.
+    var takeEach: (([UIImage]) -> Void)?
 
-    static var isThere: Bool { VNDocumentCameraViewController.isSupported }
+    static let isThere = VNDocumentCameraViewController.isSupported
 
     func makeUIViewController(context: Context) -> VNDocumentCameraViewController {
         let camera = VNDocumentCameraViewController()
@@ -259,7 +261,9 @@ struct Scanner: UIViewControllerRepresentable {
         func documentCameraViewController(_ controller: VNDocumentCameraViewController, didFinishWith scan: VNDocumentCameraScan) {
             let pages = (0..<scan.pageCount).map { scan.imageOfPage(at: $0) }
             owner.dismiss()
-            if !pages.isEmpty { owner.take(PhotoReader.joined(pages.map { PhotoReader.upright($0, most: PhotoReader.height(of: pages.count)) })) }
+            if pages.isEmpty { return }
+            if let each = owner.takeEach { return each(pages) }
+            owner.take(PhotoReader.joined(pages.map { PhotoReader.upright($0, most: PhotoReader.height(of: pages.count)) }))
         }
 
         func documentCameraViewControllerDidCancel(_ controller: VNDocumentCameraViewController) { owner.dismiss() }

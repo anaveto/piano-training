@@ -7,6 +7,16 @@ here="${0:A:h}"; out="${1:-$here/../../Verovio}"; mkdir -p "$out"; out="${out:A}
 work="${VEROVIO_SOURCE:-$(mktemp -d)/verovio}"
 [[ -d "$work" ]] || git -c advice.detachedHead=false clone -q --depth 1 --branch "version-$version" https://github.com/rism-digital/verovio.git "$work"
 cd "$work"
+# Changes of clef in 6.5.0: each belongs to the voice of the note after it, which was set for the first ones of the piece in place of the last ones; it stands
+# before the grace notes at its time, not after them; a note that crosses to the other staff stands there under the clef of its time; silence in a voice is timed from the beginning
+# of the bar; a tremolo has no time of its own beside that of its notes; a voice that ends before a clef is silent up to it; and clefs go in by time, whichever voice
+# they were written with. It goes into a voice in which something begins or ends at its time: a longer note, a whole-bar rest or a voice that crosses over from the other
+# staff would push it to another place, or lose it. A clef that begins a bar stands at the end of the bar before, however long that is, and silence before a clef is exact.
+# The times of a bar are counted in the units (<divisions>) of that bar, not in those of the last one: a file may change them. A clef for a staff that is not there ended the program; it is passed over.
+git apply --reverse --check "$here/clefs.patch" 2>/dev/null || git apply "$here/clefs.patch"
+# The star of a pedal stands before the next "Ped." of its staff and after its own, and signs that follow each other closely push the notes apart; 6.5.0 sets each
+# below its note, one on top of the other.
+git apply --reverse --check "$here/pedals.patch" 2>/dev/null || git apply "$here/pedals.patch"
 common=(-O2 -w -fvisibility=hidden -DBROTLI_STATIC -DHB_LEAN -DHB_MINI -DHB_OPTIMIZE_SIZE_MORE '-DHB_CONFIG_OVERRIDE_H="verovio-hb-config.h"'
   -DNO_HUMDRUM_SUPPORT -DNO_ABC_SUPPORT -DNO_PAE_SUPPORT -DNO_GABC_SUPPORT -DNO_DARMS_SUPPORT -DNO_MXL_SUPPORT -DNO_EDIT_SUPPORT -DNO_RUNTIME)
 for folder in include include/{hum,utf8,vrv} libmei/{dist,addons} external/{crc,json,midifile/include,miniz-cpp,pugixml/src,tuning-library/include,harfbuzz/src,woff2/include,woff2/src,brotli/c/include}; do common+=(-I "$PWD/$folder"); done

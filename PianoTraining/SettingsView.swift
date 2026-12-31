@@ -18,14 +18,15 @@ extension Settings {
 
     private mutating func resetQuiz(_ subject: Subject) {
         let first = Settings()[quiz: subject]
-        (self[quiz: subject].given, self[quiz: subject].exact, self[quiz: subject].help) = (first.given, first.exact, first.help)
-        (self[quiz: subject].showNew, self[quiz: subject].limited) = (first.showNew, first.limited)
+        (self[quiz: subject].first, self[quiz: subject].exact, self[quiz: subject].help) = (first.first, first.exact, first.help)
+        (self[quiz: subject].isFree, self[quiz: subject].showNew, self[quiz: subject].limited) = (first.isFree, first.showNew, first.limited)
         (self[quiz: subject].bassLevel, self[quiz: subject].chordLevel) = (first.bassLevel, first.chordLevel)
     }
 
-    /// The first values again for all that stands behind the gear of one training.
+    /// The first values again for the settings of one training. What it shares with others stays.
     mutating func reset(_ subject: Subject) {
-        let first = Settings()
+        let (first, old) = (Settings(), self)
+        defer { share(old) }
         switch subject {
         case .notes:
             (noteRule, autoLow, autoHigh, autoCount) = (first.noteRule, first.autoLow, first.autoHigh, first.autoCount)
@@ -46,17 +47,15 @@ extension Settings {
             resetQuiz(subject)
         case .technique:
             (techniqueRule, techniqueOrder) = (first.techniqueRule, first.techniqueOrder)
-            (technique.first, technique.most, technique.varied, technique.opens, technique.keysADay, technique.practice, push) = (first.technique.first, first.technique.most, first.technique.varied, first.technique.opens, first.technique.keysADay, first.technique.practice, first.push)
+            (technique.first, technique.most, technique.varied, technique.opens, technique.practice, push) = (first.technique.first, first.technique.most, first.technique.varied, first.technique.opens, first.technique.practice, first.push)
             (techniqueErrors, easySteps, leastPlayed) = (first.techniqueErrors, first.easySteps, first.leastPlayed)
-            resetJudging()
         case .harmony:
             (harmonyRule, harmonyTarget, harmonyMargin, harmonyOrder) = (first.harmonyRule, first.harmonyTarget, first.harmonyMargin, first.harmonyOrder)
             (harmony.practice, harmony.most, harmony.step, harmony.varied, harmony.source) = (first.harmony.practice, first.harmony.most, first.harmony.step, first.harmony.varied, first.harmony.source)
-            (push.firstTempo, push.tries) = (first.push.firstTempo, first.push.tries)
+            push.firstTempo = first.push.firstTempo
             (harmony.timing, harmony.judgeLength, harmony.exact) = (first.harmony.timing, first.harmony.judgeLength, first.harmony.exact)
             (harmony.showsNew, harmony.listens) = (first.harmony.showsNew, first.harmony.listens)
             (harmonyErrors, easySteps, leastPlayed) = (first.harmonyErrors, first.easySteps, first.leastPlayed)
-            resetJudging()
         case .solo:
             (soloRule, soloTarget, soloMargin, soloOrder) = (first.soloRule, first.soloTarget, first.soloMargin, first.soloOrder)
             (solo.first, solo.most, solo.step, solo.source) = (first.solo.first, first.solo.most, first.solo.step, first.solo.source)
@@ -67,42 +66,40 @@ extension Settings {
             (leads.timing, leads.judgeLength, leads.exact) = (first.leads.timing, first.leads.judgeLength, first.leads.exact)
             (leads.showsNew, leads.listens) = (first.leads.showsNew, first.leads.listens)
             (leadsErrors, easySteps, leastPlayed) = (first.leadsErrors, first.easySteps, first.leastPlayed)
-            resetJudging()
         case .rhythm:
             (rhythmRule, rhythmTarget, rhythmMargin, rhythmOrder) = (first.rhythmRule, first.rhythmTarget, first.rhythmMargin, first.rhythmOrder)
             (rhythm.practice, rhythm.most, rhythm.step, rhythm.varied) = (first.rhythm.practice, first.rhythm.most, first.rhythm.step, first.rhythm.varied)
-            (push.firstTempo, push.tries) = (first.push.firstTempo, first.push.tries)
+            push.firstTempo = first.push.firstTempo
             (rhythm.timing, rhythm.share, rhythm.split) = (first.rhythm.timing, first.rhythm.share, first.rhythm.split)
             (rhythm.judgesEvenness, rhythm.listens) = (first.rhythm.judgesEvenness, first.rhythm.listens)
             (rhythmErrors, weakHand, easySteps, leastPlayed) = (first.rhythmErrors, first.weakHand, first.easySteps, first.leastPlayed)
-            resetJudging()
         case .passages:
             (passageRule, passageOrder, push) = (first.passageRule, first.passageOrder, first.push)
-            (playing.practice, playing.newKeys, playing.made, playing.varied, playing.apart, playing.within, playing.heart) = (first.playing.practice, first.playing.newKeys, first.playing.made, first.playing.varied, first.playing.apart, first.playing.within, first.playing.heart)
+            (playing.practice, playing.made, playing.varied, playing.apart, playing.within, playing.heart) = (first.playing.practice, first.playing.made, first.playing.varied, first.playing.apart, first.playing.within, first.playing.heart)
             (passageErrors, easySteps, leastPlayed) = (first.passageErrors, first.easySteps, first.leastPlayed)
             (metronome, noteColors) = (first.metronome, first.noteColors)
-            resetJudging()
         case .keys:
             (keyRule, target, margin, tempoStep, slowest) = (first.keyRule, first.target, first.margin, first.tempoStep, first.slowest)
             (easySteps, weakHand, leastPlayed, easyFirst) = (first.easySteps, first.weakHand, first.leastPlayed, first.easyFirst)
             (autoGrades, gradeSigns, autoKeysChosen) = (first.autoGrades, first.gradeSigns, first.autoKeysChosen)
             (keyOrder, keyErrors, fitsLevels, firstSteps) = (first.keyOrder, first.keyErrors, first.fitsLevels, first.firstSteps)
-            resetJudging()
         }
     }
 
-    /// What sight reading, Technique and passages share.
-    private mutating func resetJudging() {
-        let first = Settings()
+    /// What several trainings share, as it is in `first`.
+    mutating func share(_ first: Settings) {
+        (push, easySteps, leastPlayed, firstWait, staffSize) = (first.push, first.easySteps, first.leastPlayed, first.firstWait, first.staffSize)
+        (metronome, earMetronome, noteColors) = (first.metronome, first.earMetronome, first.noteColors)
         (lineSize, showsBar, showsTask) = (first.lineSize, first.showsBar, first.showsTask)
         (cursor, scroll, scoresBars, longest) = (first.cursor, first.scroll, first.scoresBars, first.longest)
         (countWait, autoAhead, weakBeat) = (first.countWait, first.autoAhead, first.weakBeat)
         (divides, divideBelow, divideLeast, divideMost, betweenBeat) = (first.divides, first.divideBelow, first.divideLeast, first.divideMost, first.betweenBeat)
-        (countdown, ahead, clickLevel, reach, shortest) = (first.countdown, first.ahead, first.clickLevel, first.reach, first.shortest)
+        (countdown, ahead, reach, shortest) = (first.countdown, first.ahead, first.reach, first.shortest)
         (legato, staccatoMost, staccatoLeast, longShare) = (first.legato, first.staccatoMost, first.staccatoLeast, first.longShare)
         (nextShare, leastShare, aloneShare, repeatLift, saysWhy) = (first.nextShare, first.leastShare, first.aloneShare, first.repeatLift, first.saysWhy)
         mostEarly = first.mostEarly
         (yellow, mistakeBeats) = (first.yellow, first.mistakeBeats)
+        (once, replayDone, replayMost) = (first.once, first.replayDone, first.replayMost)
         (rightColor, offColor, wrongColor, levels) = (first.rightColor, first.offColor, first.wrongColor, first.levels)
     }
 
@@ -112,7 +109,7 @@ extension Settings {
     }
 }
 
-/// The button that opens the settings of a training which do not stand on its own page.
+/// The gear: it opens the one menu.
 struct SettingsButton: View {
     @Binding var shows: Bool
 
@@ -121,104 +118,166 @@ struct SettingsButton: View {
     }
 }
 
-struct SettingsSheet: View {
-    @Environment(\.dismiss) private var dismiss
+/// The settings of one training that do not stand on its start page.
+struct TrainingRows: Rowed {
     let course: Course
-    @Binding var settings: Settings
+    @Stored var settings
 
     private var subject: Subject { course.subject }
 
-    var body: some View {
-        NavigationStack {
-            PaperForm {
-                switch subject {
-                case .notes:
-                    rule($settings.noteRule, Settings.first.noteRule, of: "notes")
-                    notes
-                    Section {
-                        NavigationLink {
-                            PaperForm {
-                                rule($settings.heardRule, Settings.first.heardRule, of: "questions", isTimed: false)
-                                quiz
-                            }
-                            .font(.title3).navigationTitle("Intervals, chords and more")
-                        } label: {
-                            Text("Intervals, chords and more")
-                            Explanation(about: "The same settings for all that is asked besides single notes.")
-                        }
-                        .accessibilityLabel("Intervals, chords and more")
-                    }
-                case .chords:
-                    rule($settings.chordRule, Settings.first.chordRule, of: "chords")
-                    chords
-                case .byEar:
-                    rule($settings.byEarRule, Settings.first.byEarRule, of: "items")
-                    quiz
-                case .theory:
-                    rule($settings.theoryRule, Settings.first.theoryRule, of: "questions")
-                    quiz
-                case .keys:
-                    reading
-                    rule($settings.keyRule, Settings.first.keyRule, of: "keys")
-                    judging
-                    look
-                case .passages:
-                    passages
-                    FirstTime(settings: $settings, subject: subject)
-                    rule($settings.passageRule, Settings.first.passageRule, of: "passages")
-                    judging
-                    look
-                case .harmony:
-                    harmony
-                    FirstTime(settings: $settings, subject: subject)
-                    rule($settings.harmonyRule, Settings.first.harmonyRule, of: "progressions")
-                    judging
-                    look
-                case .solo:
-                    solo
-                    rule($settings.soloRule, Settings.first.soloRule, of: "improvisations")
-                case .leads:
-                    leads
-                    rule($settings.leadsRule, Settings.first.leadsRule, of: "lead sheet exercises")
-                    judging
-                    look
-                case .rhythm:
-                    rhythm
-                    FirstTime(settings: $settings, subject: subject)
-                    rule($settings.rhythmRule, Settings.first.rhythmRule, of: "rhythms")
-                    judging
-                    look
-                case .technique:
-                    technique
-                    FirstTime(settings: $settings, subject: subject)
-                    rule($settings.techniqueRule, Settings.first.techniqueRule, of: "exercises")
-                    judging
-                    look
-                }
-                PedalRows(settings: $settings)
-                Section {
-                    ResetButton(title: "Default values", loss: "Every setting on this page goes back to its first value, your own order too. The other trainings, the settings of the home screen, answers and progress stay.") {
-                        settings.reset(subject)
-                    }
+    var rows: some Part {
+        switch subject {
+        case .notes:
+            Section {
+                Toggle(.automatic, isOn: $settings.autoNotes)
+                When(!settings.autoNotes, "Automatic", "off") { Choice("What is asked", "One note at a time, or intervals, chords, scales and more.", [true, false], $settings.asksNotes) { $0 ? "Single notes" : "Intervals, chords and more" } }
+                NoteAsks()
+                NoteAnswers()
+                Page("Without “Automatic”", "Which notes come while the app does not choose.", entries: { NoteMaterial().nodes + [Leaf(SoundSettings.asked)] }) {
+                    PaperForm { NoteMaterial(); VStack(spacing: 16) { KeyPicker(SoundSettings.asked.name, SoundSettings.asked.about, keys: $settings.keys) }.spot(SoundSettings.asked.name) }
                 }
             }
-            .font(.title3)
-            .navigationTitle("Settings")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar { Button("Done") { dismiss() } }
+            rule($settings.noteRule, Settings.first.noteRule, of: "notes")
+            notes
+            Section {
+                Page("Intervals, chords and more", "The same settings for all that is asked besides single notes.") {
+                    Section {
+                        QuizAsks(subject: subject)
+                        QuizAnswers(subject: subject)
+                        whatIsAsked
+                    }
+                    rule($settings.heardRule, Settings.first.heardRule, of: "questions", isTimed: false)
+                    quiz
+                }
+            }
+        case .chords:
+            Section {
+                ChordAsks()
+                ChordAnswers()
+                When(!settings.autoChords, "Automatic", "off") { Titled("Without “Automatic”") { ChordFrom() } }
+            }
+            rule($settings.chordRule, Settings.first.chordRule, of: "chords")
+            chords
+        case .byEar:
+            ByEarStart(course: course)
+            Section { whatIsAsked }
+            ByEarBeat()
+            rule($settings.byEarRule, Settings.first.byEarRule, of: "items")
+            quiz
+        case .theory:
+            asked
+            rule($settings.theoryRule, Settings.first.theoryRule, of: "questions")
+            quiz
+        case .keys:
+            Section {
+                Toggle(.automatic, isOn: $settings.autoKeys)
+                When(!settings.autoKeys, "Automatic", "off") {
+                    ReadingRange()
+                    Page("Keys", "The keys in which the music is written.", entries: { SightKeyPicker(keys: .constant([])).nodes }) { PaperForm { SightKeyPicker(keys: $settings.sightKeys) } }
+                }
+                Page("What to read", "The books, pieces and kinds of music that come.", entries: { ReadingView.nodes }) { ReadingView(settings: $settings, course: course) }
+                Choice(.free, [false, true], $settings.readsFree) { $0 ? "Free tempo" : "In time" }
+                ReadingTempo()
+                ReadingTurns()
+            }
+            OptionsSection(options: $settings.options, metronome: settings.metronome)
+            reading
+            rule($settings.keyRule, Settings.first.keyRule, of: "keys")
+        case .passages:
+            passages
+            OptionsRows()
+            FirstTime(settings: $settings, subject: subject)
+            rule($settings.passageRule, Settings.first.passageRule, of: "passages")
+        case .harmony:
+            HarmonyStart(course: course)
+            Section { Page("Progressions, voicings, keys", "What is played while “Automatic” is off, or with “Only what is chosen”.", entries: { HarmonyMaterial.nodes(settings.harmony) }) { PaperForm { HarmonyMaterial() } } }
+            HarmonyWays()
+            HarmonyBeat()
+            harmony
+            FirstTime(settings: $settings, subject: subject)
+            rule($settings.harmonyRule, Settings.first.harmonyRule, of: "progressions")
+        case .solo:
+            SoloStart(course: course)
+            Section { Page("Ways, progressions, keys", "What is played while “Automatic” is off, or with “Only what is chosen”.", entries: { SoloMaterial.nodes(settings.solo) }) { PaperForm { SoloMaterial() } } }
+            SoloWays()
+            solo
+            rule($settings.soloRule, Settings.first.soloRule, of: "improvisations")
+        case .leads:
+            LeadStart(course: course)
+            LeadTunes()
+            Section { Page("Ways and keys", "What is played while “Automatic” is off, or with “Only what is chosen”.", entries: { LeadMaterial.nodes }) { PaperForm { LeadMaterial() } } }
+            LeadWays()
+            LeadBeat()
+            leads
+            rule($settings.leadsRule, Settings.first.leadsRule, of: "lead sheet exercises")
+        case .rhythm:
+            RhythmStart(course: course)
+            Section { Page("Rhythms, polyrhythms, metres", "What is played while “Automatic” is off, or with “Only what is chosen”.", entries: { RhythmMaterial.nodes(settings.rhythm) }) { PaperForm { RhythmMaterial(isAll: true) } } }
+            RhythmWays()
+            RhythmBeat()
+            rhythm
+            FirstTime(settings: $settings, subject: subject)
+            rule($settings.rhythmRule, Settings.first.rhythmRule, of: "rhythms")
+        case .technique:
+            TechniqueStart(course: course)
+            Section { Page("Notes and ways of playing", "What is played while “Automatic” is off, or with “Only what is chosen”: scales, chords, finger patterns, leaps, keys.", entries: { TechniqueMaterial.nodes(settings.technique) }) { PaperForm { TechniqueMaterial() } } }
+            TechniqueWays()
+            Section("Tempo") { TechniqueTempo() }
+            TechniqueDynamics()
+            TechniqueSheet()
+            technique
+            FirstTime(settings: $settings, subject: subject)
+            rule($settings.techniqueRule, Settings.first.techniqueRule, of: "exercises")
         }
-        .presentationSizing(.page)
+        Only(![.notes, .chords, .byEar, .theory, .solo].contains(subject)) {
+            Section("Page") { Number(.errors, usual: Settings.first[keyPath: errors], $settings[dynamicMember: errors], 1...10) { "\($0)" } }
+        }
+        Section("The same in all trainings") {
+            // By ear, too, what has a beat is judged and shown as it is in Sight reading.
+            Only(subject.isPlayed || [.notes, .byEar].contains(subject)) {
+                Elsewhere(.strictness)
+                Elsewhere(.beat)
+            }
+            Only(subject.isPlayed) {
+                Elsewhere(.gettingFaster)
+                Elsewhere(.signs)
+            }
+            Only(subject.isPlayed || [.notes, .byEar].contains(subject)) { Elsewhere(.look) }
+            Only(!subject.isPlayed && subject != .byEar) { Elsewhere(.questions) }
+            Elsewhere(.pedals)
+        }
+        Aside {
+            SwiftUI.Section {
+                ResetButton(title: "Default values", loss: "The settings of “\(subject.title)” behind the gear go back to their first values, your own order too. The other trainings, what all trainings share, answers and progress stay.") {
+                    settings.reset(subject)
+                }
+            }
+        }
+    }
+
+    @Tree private var asked: some Part {
+        Section {
+            Toggle(.automatic, isOn: $settings[dynamicMember: \.[autoQuiz: subject]])
+            QuizAsks(subject: subject)
+            QuizAnswers(subject: subject)
+            whatIsAsked
+        }
+    }
+
+    private var whatIsAsked: some Part {
+        let own = $settings[dynamicMember: \.[quiz: subject]]
+        return Page(subject == .theory ? "What to ask" : "What to play back", "The kinds, keys and single questions that come while “Automatic” is off.", entries: { QuizPicker.nodes(own.wrappedValue, limits: false) }) { QuizPicker(own: own) }
     }
 
     // MARK: The automatic mode
 
-    @ViewBuilder private func rule(_ rule: Binding<Rule>, _ first: Rule, of items: String, isTimed: Bool? = nil) -> some View {
+    @Tree private func rule(_ rule: Binding<Rule>, _ first: Rule, of items: String, isTimed: Bool? = nil) -> some Part {
         let isKeys = subject.isPlayed, value = rule.wrappedValue, isTimed = isTimed ?? self.isTimed
         // There the exercises are chosen in Climbing.swift, and only what stands here has a say.
         if course.climbs {
             Section("New \(items)") { orderLink }
             Section("Known \(items)") {
-                if subject == .passages {
+                Only(subject == .passages) {
                     Number("By heart: all notes hidden on", "By heart, more of the notes are hidden each day. On this day all of them are.", usual: first.known, rule.known, 1...20) { "day \($0)" }
                 }
                 comesBack(rule, first)
@@ -227,9 +286,6 @@ struct SettingsSheet: View {
             Section {
                 Number("Known after", isKeys ? "How many exercises have to reach the target until something is known. What is known comes less often." : "How many right answers in a row make something known. What is known is asked less often.",
                        usual: first.known, rule.known, 1...20) { isKeys ? "\($0) on target" : "\($0) right in a row" }
-                if isKeys {
-                    Number("An exercise above the target counts as", "An exercise that went better than the target counts more than once. What is easy is known sooner.", usual: Settings.first.easySteps, $settings.easySteps, 1...20) { "\($0)" }
-                }
                 Toggle("The last one on another day", "The last of them has to be right on a later day. What you remember only for the moment does not count as known.", isOn: rule.nextDay)
                 Number(isKeys ? "Other exercises between the first two" : "Other questions between the first two",
                        "How many others come after the first right one before the same one comes again. Higher is harder." + ([.harmony, .solo, .rhythm].contains(subject) ? " With nothing else left it comes sooner." : ""),
@@ -239,9 +295,9 @@ struct SettingsSheet: View {
                 Number(isKeys ? "An exercise under the target takes back" : "A miss takes back", "How many of the right ones so far you lose. “All of them”: the count begins again.", usual: nil, rule.loss, 0...20) { $0 == 0 ? "all of them" : "\($0) of them" }
                 Number("A known \(items.dropLast()) is learned again after", "How many mistakes in a row it takes until something known comes often again.", usual: first.slips, rule.slips, 1...10) { $0 == 1 ? "1 miss" : "\($0) misses in a row" }
                 // The times of answers are kept for these two alone.
-                if isTimed {
+                Only(isTimed) {
                     Toggle("Slow answers do not count", "A right answer that took long is no mistake, but it does not bring you nearer to knowing the note or the chord.", isOn: rule.judgeSlow)
-                    if value.judgeSlow {
+                    When(value.judgeSlow, "Slow answers do not count") {
                         Factor("Slow: longer than", "An answer is slow when it takes this many times as long as usual. What is usual is measured from your answers.", usual: first.slow, rule.slow, 1...10) { "\($0) times your usual time" }
                         Seconds("Never slow up to", "An answer within this time is never slow, even if you are usually faster.", usual: first.quick, rule.quick, least: 0)
                         Number("Your usual time: from the last", "How many of your last right answers show what is usual. Fewer: it changes sooner with a good or a bad day.", usual: first.times, rule.times, 5...500, step: 5) { "\($0) right answers" }
@@ -266,7 +322,7 @@ struct SettingsSheet: View {
                 Number("How often known ones come", "How many of the \(isKeys ? "exercises" : "questions") go to what is known, so that you do not forget it. The rest go to what is new.", usual: first.fresh, rule.fresh, 0...100, step: 1) { "\($0)%" }
                 comesBack(rule, first)
                 // Without a word on slow answers a miss that makes it one to be learned again leaves nothing for this.
-                if isKeys || value.slips > 1 || isTimed && value.judgeSlow {
+                When(isKeys || value.slips > 1 || isTimed && value.judgeSlow, "A known \(items.dropLast()) is learned again after", "at 2 or more") {
                     Number(isKeys || value.slips > 1 ? "Back after a mistake" : "Back after a slow answer",
                            isKeys ? "How soon something known comes again after an exercise under the target." : value.slips == 1 ? "How soon something known is asked again after a slow answer. After a mistake it is asked often anyway."
                                : isTimed && value.judgeSlow ? "How soon something known is asked again after a wrong or a slow answer." : "How soon something known is asked again after a wrong answer.",
@@ -279,16 +335,12 @@ struct SettingsSheet: View {
     /// The times of answers are kept.
     private var isTimed: Bool { [.notes, .chords].contains(subject) }
 
-    private var orderLink: some View {
-        NavigationLink { OrderView(course: course, order: order) } label: {
-            Text("Order")
-            Explanation(about: "The order in which new ones come in. You can drag each to another place or put it next.")
-        }
-        .accessibilityLabel("Order")
+    private var orderLink: some Part {
+        Page("Order", "The order in which new ones come in. You can drag each to another place or put it next.", searches: true, entries: { course.path.map { Leaf(course.name($0)) }.once }) { OrderView(course: course, order: order) }
     }
 
     /// The days until something known comes once more.
-    @ViewBuilder private func comesBack(_ rule: Binding<Rule>, _ first: Rule) -> some View {
+    @Tree private func comesBack(_ rule: Binding<Rule>, _ first: Rule) -> some Part {
         Number("Back after", "The time until something that you have just come to know comes again.", usual: first.days, rule.days, 1...365) { counted($0, "day") }
         Factor("Longer each time", "How the days in between grow each time it is right. With 2: after 2 days, then 4, then 8.", usual: first.dayGrowth, rule.dayGrowth, 1...5) { "\($0) times as long" }
         Number("At the longest", "The longest time until something known comes again, however often it was right.", usual: first.mostDays, rule.mostDays, 1...365) { counted($0, "day") }
@@ -306,7 +358,7 @@ struct SettingsSheet: View {
         return parts.joined(separator: " ")
     }
 
-    @ViewBuilder private var notes: some View {
+    @Tree private var notes: some Part {
         Section("Single notes") {
             Labeled(.range) {
                 HStack(spacing: 6) {
@@ -317,31 +369,28 @@ struct SettingsSheet: View {
                 .fixedSize()
             }
             Number("Notes in a row, at most", "The most notes in one question. It begins with one note and gets longer when all goes well.", usual: first.autoCount, $settings.autoCount, 1...20) { "\($0)" }
-            Toggle("Introduce a new note by itself", "A new note comes alone the first time and does not count. You hear it and try to find it, then it is shown with its name. Off: it is asked like any other.", isOn: $settings.showNew)
+            Toggle("Introduce a new note by itself", "A new note comes alone the first time and does not count. You hear it and try to find it; once you found it, the app tells its name. Off: it is asked like any other.", isOn: $settings.showNew)
             Toggle("After a miss, also ask the note that was played", "The note that you played by mistake is asked soon, too, so that you learn to tell the two apart.", isOn: $settings.askMistaken)
-            if settings.askMistaken { Number("Asked after", "How soon that note is asked. A higher number: later.", usual: first.mistakenWithin, $settings.mistakenWithin, 1...20) { $0 == 1 ? "1 other question" : "1 to \($0) other questions" } }
+            When(settings.askMistaken, "After a miss, also ask the note that was played") { Number("Asked after", "How soon that note is asked. A higher number: later.", usual: first.mistakenWithin, $settings.mistakenWithin, 1...20) { $0 == 1 ? "1 other question" : "1 to \($0) other questions" } }
         }
         Section("Page") {
-            Seconds(.firstWait, usual: first.firstWait, $settings.firstWait, least: 0)
-            staffSize
             Number(.errors, usual: first.noteErrors, $settings.noteErrors, 1...10) { "\($0)" }
         }
     }
 
     private var first: Settings { .first }
-    private var staffSize: some View { Number(.staffSize, usual: first.staffSize, $settings.staffSize, 40...200, step: 10) { "\($0)%" } }
 
-    @ViewBuilder private var chords: some View {
+    @Tree private var chords: some Part {
         Section {
             Choice(.source, ChordSource.allCases, $settings.chordSource, \.title)
             ChordCount(.frequent, settings: settings, count: $settings.autoFrequent)
             Toggle("Inversions, as C/E", "Also asks for chords with another of their notes at the bottom, such as C with E.", isOn: $settings.inversions)
             Toggle("Other bass notes, as C/D", "Also asks for chords over a note that is not their own, such as C over D.", isOn: $settings.otherBass)
             Toggle("Only chosen chords", "The app asks only for the chords that are ticked under “Chosen chords”. Off: for all, the most frequent first.", isOn: $settings.autoChosen)
-            if settings.autoChosen { NavigationLink("Chosen chords") { ChordPicker(settings: $settings).navigationTitle("Chosen chords") } }
+            When(settings.autoChosen || !settings.autoChords && !settings.byFrequency, "Only chosen chords") { Page("Chosen chords", "Which kinds of chord come, and on which notes.", entries: { ChordPicker.nodes(settings) }) { ChordPicker(settings: $settings) } }
             Number("Other ways of writing, as CΔ for Cmaj7", "How often a chord comes with another symbol for it. 0: always the same symbol.", usual: first.otherWritings, $settings.otherWritings, 0...100, step: 1) { "\($0)%" }
             Toggle("Show the notes of a new chord", "The notes of a new chord are shown after a wrong answer, or when you do not answer.", isOn: $settings.chordHelp)
-            if settings.chordHelp { Seconds("Show them after", "How long the app waits for an answer before it shows the notes.", usual: first.chordHelpAfter, $settings.chordHelpAfter, least: 0, most: 60) }
+            When(settings.chordHelp, "Show the notes of a new chord") { Seconds("Show them after", "How long the app waits for an answer before it shows the notes.", usual: first.chordHelpAfter, $settings.chordHelpAfter, least: 0, most: 60) }
             Seconds("Length of the chord sound", "How long a chord sounds when the app plays it.", usual: first.chordDuration, $settings.chordDuration, least: 0.1)
         } header: {
             Text("Chord notation")
@@ -356,54 +405,54 @@ struct SettingsSheet: View {
             Text("Where the symbol changes the fifth, it is needed. In thirteenths the ninth may be missing, too. With a bass note in the symbol, that one is always the lowest.")
         }
         Section("Page") {
-            staffSize
             Number(.errors, usual: first.chordErrors, $settings.chordErrors, 1...10) { "\($0)" }
         }
     }
 
     /// Playing by ear, and Theory.
-    @ViewBuilder private var quiz: some View {
+    @Tree private var quiz: some Part {
         let own = $settings[dynamicMember: \.[quiz: subject]], first = first[quiz: subject]
         Section {
-            if subject == .notes { Toggle("Show the first note", "The first note is shown; of a chord the lowest one, of a progression the first chord. Off: only your ear helps.", isOn: own.given) }
-            Toggle("Introduce something new", subject == .theory ? "A question of a new kind comes with its answer the first time." : "The first question of a new kind does not count. You hear it and try it, then it is shown with its name.", isOn: own.showNew)
-            Number("Show the notes after", "How many wrong answers it takes until the right notes are shown.", usual: first.help, own.help, 1...20) { $0 == 1 ? "1 miss" : "\($0) misses" }
-            Toggle(.octave, isOn: own.exact)
+            Only(subject == .notes) { Choice("Show the first note", "The first note is shown; of a chord the lowest one, of a progression the first chord. At the very beginning: until your first answer of a kind was right. After that only your ear helps.", Quiz.First.allCases, own.first, \.rawValue) }
+            Only(subject != .byEar) {
+                Toggle("Introduce something new", subject == .theory ? "A question of a new kind comes with its answer the first time." : "The first question of a new kind does not count. You hear it and try it; once you found it, the app tells its name.", isOn: own.showNew)
+                Toggle(.octave, isOn: own.exact)
+            }
+            Only(subject == .theory) { Number("Show the notes after", "How many wrong answers it takes until the right notes are shown.", usual: first.help, own.help, 1...20) { $0 == 1 ? "1 miss" : "\($0) misses" } }
             Toggle("Only chosen kinds and keys", "The app keeps to the kinds and keys ticked below. Off: it goes through all, from easy to hard.", isOn: own.limited)
-            if own.limited.wrappedValue { NavigationLink("Kinds and keys") { QuizPicker(own: own, limits: true).navigationTitle("Kinds and keys") } }
-        } header: { Text(subject == .notes ? "Questions" : subject.title) } footer: {
-            if subject == .byEar { Text("Without the right octave a melody may be played in any one, as long as it stays in it.") }
-        }
-        if subject == .notes {
-            Section("Bass lines") {
-                Number("Loudness of the bass notes", "The louder the bass is beside the chords, the easier it is to follow.", usual: first.bassLevel, own.bassLevel, 1...127) { "\($0) of 127" }
-                Number("Loudness of the chords above", nil, usual: first.chordLevel, own.chordLevel, 1...127) { "\($0) of 127" }
+            When(own.limited.wrappedValue, "Only chosen kinds and keys") { Page("Kinds and keys", "What is asked, and in which keys.", entries: { QuizPicker.nodes(own.wrappedValue) }) { QuizPicker(own: own, limits: true) } }
+        } header: { Text(subject == .notes ? "Questions" : subject.title) }
+        Only(subject == .byEar) {
+            Section { aim($settings.target, $settings.margin, (Settings.first.target, Settings.first.margin)) } header: { Text("Melodies and lines") } footer: {
+                Text((settings.byEar.isFree ? "A melody counts as known when you found \(settings.bars(.byEar).first)% of its notes with the first key." : "From \(settings.bars(.byEar).first)% right the first time, the next one comes.") + " It is the target of Sight reading, too.")
             }
         }
-        if subject != .notes {
+        Only(subject == .notes) {
+            Section("Bass lines") {
+                Number("Loudness of the bass notes", "The louder the bass is beside the chords, the easier it is to follow.", usual: first.bassLevel, own.bassLevel, 1...127) { "\($0) of 127" }
+                Number("Loudness of the chords above", "How loud the chords sound over the bass line. Lower lets the bass stand out.", usual: first.chordLevel, own.chordLevel, 1...127) { "\($0) of 127" }
+            }
+        }
+        Only(subject != .notes) {
             Section("Page") {
-                Seconds(.firstWait, usual: Settings.first.firstWait, $settings.firstWait, least: 0)
-                staffSize
                 Number(.errors, usual: subject == .theory ? Settings.first.theoryErrors : Settings.first.byEarErrors, subject == .theory ? $settings.theoryErrors : $settings.byEarErrors, 1...10) { "\($0)" }
             }
         }
     }
 
     /// How near to the target the results are to stay.
-    @ViewBuilder private func aim(_ target: Binding<Int>, _ margin: Binding<Int>, _ usual: (target: Int, margin: Int)) -> some View {
+    @Tree private func aim(_ target: Binding<Int>, _ margin: Binding<Int>, _ usual: (target: Int, margin: Int)) -> some Part {
         Number(.target, usual: usual.target, target, 10...100, step: 1) { "\($0)% right" }
         Number(.leeway, usual: usual.margin, margin, 0...50) { "\($0)% more or less" }
     }
 
-    private var leastPlayed: some View { Number(.counts, usual: first.leastPlayed, $settings.leastPlayed, 0...100, step: 5) { "\($0)% of its notes" } }
 
-    @ViewBuilder private var reading: some View {
+    @Tree private var reading: some Part {
         Section {
             aim($settings.target, $settings.margin, (first.target, first.margin))
             Number("Bach exercises: tempo change", "Only the Bach exercises get slower when too little is right, and faster again. The other music gets easier or harder.", usual: first.tempoStep, $settings.tempoStep, 1...50) { "\($0) beats a minute" }
-            Number("Bach exercises: slowest tempo", "The Bach exercises get no slower than this.", usual: first.slowest, $settings.slowest, 10...240) { "\($0) beats a minute" }
+            Tempo("Bach exercises: slowest tempo", "The Bach exercises get no slower than this.", usual: first.slowest, $settings.slowest, 10...240) { "\($0) beats a minute" }
             Toggle("Weaker hand alone", "When one hand is below the target and the other one is not, the weaker one gets an exercise alone.", isOn: $settings.weakHand)
-            leastPlayed
             Toggle("Levels follow your own results", "What goes worse than its level says, such as leaps, counts as harder from then on and comes later.", isOn: $settings.fitsLevels)
             Toggle("Begin with first steps: one hand, five notes", "The very first exercises are for one hand that stays in its place. Off: it begins with the easiest pieces.", isOn: $settings.firstSteps)
         } header: {
@@ -412,7 +461,7 @@ struct SettingsSheet: View {
             Text("The tempo stays from \(max(0, settings.target - settings.margin)) to \(min(100, settings.target + settings.margin))%.")
         }
         Section("Exercises") {
-            VStack(alignment: .leading, spacing: 8) {
+            Setting(Words("Levels of the Bach exercises", "\(Words.book.about!) Only the ticked ones come."), also: Course.grades.map(Course.title)) { VStack(alignment: .leading, spacing: 8) {
                 Text("Levels of the Bach exercises")
                 Explanation(about: "\(Words.book.about!) Only the ticked ones come.")
                 HStack(spacing: 6) {
@@ -420,61 +469,53 @@ struct SettingsSheet: View {
                         Chip(title: Course.title(grade), on: settings.autoGrades.contains(grade)) { settings.autoGrades.formSymmetricDifference([grade]) }
                     }
                 }
-            }
+            } }
             // The user's own order names every key and grade.
-            if settings.keyOrder.isEmpty {
+            When(settings.keyOrder.isEmpty, "Order", "at its default") {
                 Number("Next level of the book after", "With 7 keys, the next level begins when the present one has come to its seven most frequent keys, in major and in minor. 0 keys: all levels side by side.", usual: first.gradeSigns, $settings.gradeSigns, 0...7) { "\($0 == 0 ? 0 : 2 * $0 + 1) keys" }
             }
             Toggle("Bach exercises: fewest notes first", "Exercises with few notes come before fuller ones. Off: in any order.", isOn: $settings.easyFirst)
             Toggle("Only chosen keys", "The app keeps to these keys. Off: all keys, the most frequent ones first.", isOn: $settings.autoKeysChosen)
-            if settings.autoKeysChosen { SightKeyPicker(keys: $settings.sightKeys) }
+            When(settings.autoKeysChosen, "Only chosen keys") { SightKeyPicker(keys: $settings.sightKeys) }
         }
     }
 
-    @ViewBuilder private var passages: some View {
+    @Tree private var passages: some Part {
         Section {
             Toggle(NoteSign.fixing.name, NoteSign.fixing.text, isOn: $settings.correctsScans)
         } header: { Text("Pieces from a scan or a photo") }
         Section {
             Toggle("Hands apart at first", "A new passage is played by each hand alone on the first day, before both play it.", isOn: $settings.playing.apart)
-            Number("New keys a day", "How many keys a passage goes on to each day, until it has been in all of them.", usual: first.playing.newKeys, $settings.playing.newKeys, 1...15) { "\($0)" }
-            Number("New from Sight reading, a day", "Bars that go wrong twice in Sight reading, in free tempo, become exercises here. This many a day; 0: none.", usual: first.playing.made, $settings.playing.made, 0...10) { "\($0)" }
-            Pushing(push: $settings.push)
+            Number("New from Sight reading, a day", "Bars in which you leave out notes twice in Sight reading, in free tempo, become exercises here. This many a day; 0: none.", usual: first.playing.made, $settings.playing.made, 0...10) { "\($0)" }
             Number("Done passages in another rhythm", "How often a passage that is done comes back in long and short notes, or in staccato.", usual: first.playing.varied, $settings.playing.varied, 0...100, step: 5) { "\($0)%" }
             Toggle("By heart", "When a passage is done in all keys, its notes are hidden, more of them each day, until none is left.", isOn: $settings.playing.heart)
             Toggle("At the end within the piece", "When a passage is done, it is played together with the bars around it.", isOn: $settings.playing.within)
-            leastPlayed
-            Toggle(.metronome, isOn: $settings.metronome)
-            NoteColors(settings: $settings)
         } header: { Text("Passages") } footer: { Text(Pushing.about) }
     }
 
-    @ViewBuilder private var solo: some View {
+    @Tree private var solo: some Part {
         let own = settings.solo
         Section {
             aim($settings.soloTarget, $settings.soloMargin, (first.soloTarget, first.soloMargin))
             Choice(.source, ChordSource.allCases, $settings.solo.source, \.title)
-            Number(.firstTempo, usual: first.solo.first, $settings.solo.first, 20...own.most, step: 5) { "\($0) quarter notes a minute" }
-            Number(.fastest, usual: first.solo.most, $settings.solo.most, own.first...300, step: 5) { "\($0) quarter notes a minute" }
+            Tempo(.firstTempo, usual: first.solo.first, $settings.solo.first, 20...own.most) { "\($0) quarter notes a minute" }
+            Tempo(.fastest, usual: first.solo.most, $settings.solo.most, own.first...300) { "\($0) quarter notes a minute" }
             Number(.change, usual: first.solo.step, $settings.solo.step, 1...20) { "\($0)%" }
         } header: { Text("Automatic mode") } footer: { Text("The keyboard on the page shows what fits until a progression goes well. Then only its chord symbols are there.") }
         Section("Page") {
-            scroll
             Number(.errors, usual: first.soloErrors, $settings.soloErrors, 1...10) { "\($0)" }
         }
     }
 
-    private var scroll: some View { Seconds(.scroll, usual: first.scroll, $settings.scroll, least: 0, most: 1) }
 
-    @ViewBuilder private var harmony: some View {
+    @Tree private var harmony: some Part {
         Section {
             aim($settings.harmonyTarget, $settings.harmonyMargin, (first.harmonyTarget, first.harmonyMargin))
             Choice(.source, ChordSource.allCases, $settings.harmony.source, \.title)
-            Number(.fastest, usual: first.harmony.most, $settings.harmony.most, settings.push.firstTempo...300, step: 5) { "\($0) quarter notes a minute" }
+            Tempo(.fastest, usual: first.harmony.most, $settings.harmony.most, settings.push.firstTempo...300) { "\($0) quarter notes a minute" }
             Number(.change, usual: first.harmony.step, $settings.harmony.step, 1...20) { "\($0)%" }
             Toggle(.showsNew, isOn: $settings.harmony.showsNew)
             Number("Harder forms of what goes well", "How often a progression that goes well comes with numerals alone or in another rhythm; in Lead sheets with another left hand.", usual: first.harmony.varied, $settings.harmony.varied, 0...100, step: 5) { "\($0)%" }
-            leastPlayed
         } header: {
             Text("Automatic mode")
         } footer: {
@@ -489,15 +530,14 @@ struct SettingsSheet: View {
         }
     }
 
-    @ViewBuilder private var leads: some View {
+    @Tree private var leads: some Part {
         let own = settings.leads
         Section {
             aim($settings.leadsTarget, $settings.leadsMargin, (first.leadsTarget, first.leadsMargin))
-            Number(.firstTempo, usual: first.leads.first, $settings.leads.first, 20...own.most, step: 5) { "\($0) quarter notes a minute" }
-            Number(.fastest, usual: first.leads.most, $settings.leads.most, own.first...300, step: 5) { "\($0) quarter notes a minute" }
+            Tempo(.firstTempo, usual: first.leads.first, $settings.leads.first, 20...own.most) { "\($0) quarter notes a minute" }
+            Tempo(.fastest, usual: first.leads.most, $settings.leads.most, own.first...300) { "\($0) quarter notes a minute" }
             Number(.change, usual: first.leads.step, $settings.leads.step, 1...20) { "\($0)%" }
             Toggle(.showsNew, isOn: $settings.leads.showsNew)
-            leastPlayed
         } header: {
             Text("Automatic mode")
         } footer: {
@@ -512,16 +552,15 @@ struct SettingsSheet: View {
         }
     }
 
-    @ViewBuilder private var rhythm: some View {
+    @Tree private var rhythm: some Part {
         Section {
-            Number(.goalRhythms, usual: first.rhythm.most, $settings.rhythm.most, settings.push.firstTempo...300, step: 5) { "\($0) quarter notes a minute" }
+            Tempo(.goalRhythms, usual: first.rhythm.most, $settings.rhythm.most, settings.push.firstTempo...300) { "\($0) quarter notes a minute" }
             Number("Tempo change in the check-up", "How much faster or slower the next exercise of the check-up is, after too many or too few right notes. The harder forms follow it, too.", usual: first.rhythm.step, $settings.rhythm.step, 1...20) { "\($0)%" }
             Number("Harder forms of what goes well", "How often a rhythm that goes well comes with written notes instead of any key, or as two polyrhythms in turn.", usual: first.rhythm.varied, $settings.rhythm.varied, 0...100, step: 5) { "\($0)%" }
-            leastPlayed
         } header: {
             Text("Automatic mode")
         } footer: {
-            Text("A rhythm gets faster while it is perfect, in other bars each time, until the first mistake. Then it goes back to just below that tempo and rests until the next day. It is known when it was perfect at its goal tempo on \(counted(settings.goalDays, "day")). How large the steps are stands in the settings of “Scales and exercises”.")
+            Text("A rhythm gets faster while it is perfect, in the same bars each time, until the first mistake. Then you play it some times in free tempo, and it comes back at the tempo that was perfect. Perfect there again, it rests until the next day. It is known when it was perfect at its goal tempo on \(counted(settings.goalDays, "day")). How large the steps are stands in the settings of “Scales and exercises”.")
         }
         Section {
             Number(.timing, usual: first.rhythm.timing, $settings.rhythm.timing, 10...200, step: 5) { "\($0) ms early or late" }
@@ -533,18 +572,18 @@ struct SettingsSheet: View {
         } footer: {
             Text("Beside a note of the other hand it is always nearer to its own time than to that one.")
         }
+        Section { aim($settings.rhythmTarget, $settings.rhythmMargin, (first.rhythmTarget, first.rhythmMargin)) } header: { Text("Echo") } footer: {
+            Text("A rhythm that you hear and play back is done from \(settings.bars(.rhythm).first)% right the first time.")
+        }
     }
 
-    @ViewBuilder private var technique: some View {
+    @Tree private var technique: some Part {
         let own = settings.technique
         Section {
             Number("The check-up begins at", "The check-up begins at this tempo and gets faster while it goes well.", usual: first.technique.first, $settings.technique.first, 20...own.most, step: 10) { "\($0) notes a minute" }
             Number(.goalScales, usual: first.technique.most, $settings.technique.most, own.first...1200, step: 20) { "\($0) notes a minute, sixteenths at \($0 / 4)" }
-            Pushing(push: $settings.push)
-            Number("Keys a day", "In how many of its 15 keys an exercise comes on one day, each up to the limit and back. Fewer: its turn is shorter and more areas fit into a day, but each key comes on fewer days.", usual: first.technique.keysADay, $settings.technique.keysADay, 2...15) { $0 == 15 ? "all" : "\($0)" }
             Number("Wider leaps come when these are clean at", "When the present leaps are perfect at this share of their goal tempo, wider ones come in. Lower: sooner.", usual: first.technique.opens, $settings.technique.opens, 20...100, step: 5) { "\($0)% of the goal tempo" }
             Number("Done ones that come back in another way", "How often an exercise that is done comes back with another touch, with accents, in triplets or in contrary motion.", usual: first.technique.varied, $settings.technique.varied, 0...100, step: 5) { "\($0)%" }
-            leastPlayed
         } header: {
             Text("Automatic mode")
         } footer: {
@@ -552,10 +591,19 @@ struct SettingsSheet: View {
         }
     }
 
-    // MARK: Sight reading and Technique, with and without the automatic mode
+    private var errors: WritableKeyPath<Settings, Int> {
+        switch subject { case .technique: \.techniqueErrors; case .rhythm: \.rhythmErrors; case .harmony: \.harmonyErrors; case .leads: \.leadsErrors; case .passages: \.passageErrors; default: \.keyErrors }
+    }
+}
 
-    @ViewBuilder private var judging: some View {
-        Section("Strictness") {
+/// What is right, in every training that is played.
+struct StrictRows: Rowed {
+    @Stored var settings
+    private var first: Settings { .first }
+
+    var rows: some Part {
+        Strictness(settings: $settings)
+        Section("Leeway") {
             Number("Early or late, at most", "A key this near to its note counts as early or late. Farther off it is a wrong key, and the note is missed.", usual: first.reach, $settings.reach, 50...1000, step: 50) { "\($0) ms before or after" }
             Number("Yellow counts", "How much a yellow note adds to the percentage. 100: as much as a green one. 0: nothing.", usual: first.yellow, $settings.yellow, 0...100, step: 5) { "\($0)%" }
             Factor("One mistake, not two, within", "A wrong key within this time after a missed note is counted together with it, as one mistake.", usual: first.mistakeBeats, $settings.mistakeBeats, 0...8) { $0 == "1" ? "1 beat" : "\($0) beats" }
@@ -582,71 +630,121 @@ struct SettingsSheet: View {
             Number("Staccato: always right up to", "A staccato note this short is right in any case, however fast the music is.",
                    usual: first.staccatoLeast, $settings.staccatoLeast, 0...1000, step: 10) { "\($0) ms" }
         }
+        Evenly(strict: $settings.strict)
+        Section("Results") {
+            Number(.counts, usual: first.leastPlayed, $settings.leastPlayed, 0...100, step: 5) { "\($0)% of its notes" }
+            Number("An exercise above the target counts as", "An exercise that went better than the target counts more than once. What is easy is known sooner.", usual: first.easySteps, $settings.easySteps, 1...20) { "\($0)" }
+        }
+    }
+}
+
+/// How hard a key is struck for each sign.
+struct LoudnessRows: Rowed {
+    @Stored var settings
+    private var first: Settings { .first }
+
+    var rows: some Part {
         Section {
-            ForEach(settings.levels.indices, id: \.self) { level in
+            Each(Array(settings.levels.indices), id: \.self) { level in
                 Number(["ppp", "pp", "p", "mp", "mf", "f", "ff", "fff"][level], nil, usual: nil, $settings.levels[level],
                        (level == 0 ? 1 : settings.levels[level - 1] + 1)...(level == settings.levels.count - 1 ? 127 : settings.levels[level + 1] - 1)) { "\($0)" }
             }
         } header: { Text("Loudness") } footer: { Text("How hard a key is struck for each sign, from 1 to 127, as the keyboard sends it. Higher: the sign asks for a firmer touch.") }
+    }
+}
+
+/// The count-off, the ticks and the waits.
+struct BeatRows: Rowed {
+    @Stored var settings
+    private var first: Settings { .first }
+
+    var rows: some Part {
         Section {
-            Number("Count before the start", "How many beats tick before the music begins, and before it goes on after a pause.", usual: first.countdown, $settings.countdown, 1...16) { counted($0, "beat") }
+            Toggle(.metronome, isOn: $settings.metronome)
+            Toggle(.earMetronome, isOn: $settings.earMetronome)
+            Number("Count before the start", "How many beats tick before the music begins, and before it goes on after a pause. \(Waits.about)", usual: first.countdown, $settings.countdown, 1...16, text: Waits.name)
             Seconds("Wait before the count", "The silence between the start and the first of these beats.", usual: first.countWait, $settings.countWait, least: 0)
-            Number("Metronome volume", nil, usual: nil, $settings.clickLevel, 5...100, step: 5) { "\($0)%" }
+            MetronomeBeatVolume()
+            MetronomeSubdivisionVolume()
+            SameSoundRow()
+            KeyboardBeatSoundRow()
+            KeyboardSubdivisionSoundRow()
+            IPadBeatSoundRow()
+            IPadSubdivisionSoundRow()
+            HiddenSoundsRow()
+            MetronomeListenTempoRow()
+            MetronomeListenTimeSignatureRow()
+            MetronomeListenRow()
             Number("Beats after the first of a bar", "Lower lets the first beat of each bar stand out more.", usual: first.weakBeat, $settings.weakBeat, 0...100, step: 5) { "\($0)% as loud" }
             Toggle("Ticks between slow beats", "At slow tempos softer ticks sound between the beats, so that the beat is easier to keep.", isOn: $settings.divides)
-            if settings.divides {
-                Number("Ticks between beats below", "Below this tempo the ticks between the beats come in.", usual: first.divideBelow, $settings.divideBelow, 20...200, step: 5) { "\($0) beats a minute" }
+            When(settings.divides, "Ticks between slow beats") {
+                Tempo("Ticks between beats below", "Below this tempo the ticks between the beats come in.", usual: first.divideBelow, $settings.divideBelow, 20...200) { "\($0) beats a minute" }
                 Number("Ticks a minute, at least", "Slow beats are divided until at least this many ticks a minute sound. Higher: more ticks between two beats.",
                        usual: first.divideLeast, $settings.divideLeast, 40...200, step: 5) { "\($0) a minute" }
                 Number("Ticks a minute, at most", "A beat is divided into faster ticks than this only where it would have none, as with seven notes to a beat.", usual: first.divideMost, $settings.divideMost, 100...300, step: 10) { "\($0) a minute" }
                 Number("Loudness of these ticks", "How loud they are beside the beats after the first of a bar. Lower is softer.", usual: first.betweenBeat, $settings.betweenBeat, 5...100, step: 5) { "\($0)% as loud as those" }
             }
         } header: { Text("Beat") } footer: {
-            Text("Ticks between beats sound light and high, a beat full and low. They follow the music: two or four to a beat, three or six where it goes in threes, and none where the hands divide a beat too differently.")
+            Text("Ticks between beats sound a little higher and shorter than a beat. They follow the music: two or four to a beat, three or six where it goes in threes, and none where the hands divide a beat too differently.")
+        }
+        Section("Between exercises") {
+            OnceEach(settings: $settings)
+            Waits(settings: $settings)
         }
     }
+}
 
-    @ViewBuilder private var look: some View {
+/// How sheet music looks.
+struct LookRows: Rowed {
+    @Stored var settings
+    private var first: Settings { .first }
+
+    var rows: some Part {
+        Section("Note colors") { NoteColors(settings: $settings) }
         Section("Sheet music") {
-            Tint("Color of right notes", nil, $settings.rightColor)
-            Tint("Color of notes off the beat or the length", nil, $settings.offColor)
-            Tint("Color of wrong notes", nil, $settings.wrongColor)
-            Toggle("Cursor that moves with the music", "An upright bar shows where the music is.", isOn: $settings.showsBar)
-            if settings.showsBar { Choice("Cursor moves", "It jumps to each note, each beat or each bar, or it glides along without a stop.", Cursor.allCases, $settings.cursor, \.rawValue) }
-            scroll
+            Tint("Color of right notes", "The right key at the right time.", $settings.rightColor)
+            Tint("Color of notes off the beat or the length", "The right key, but too early, too late, too short or too long.", $settings.offColor)
+            Tint("Color of wrong notes", "A wrong key, or a note that was left out.", $settings.wrongColor)
+            Toggle("Cursor that moves with the music", "An upright bar shows where the music is. In free tempo there is none, and by ear only with the metronome.", isOn: $settings.showsBar)
+            When(settings.showsBar, "Cursor that moves with the music") { Choice("Cursor moves", "It jumps to each note, each beat or each bar, or it glides along without a stop.", Cursor.allCases, $settings.cursor, \.rawValue) }
+            Seconds(.scroll, usual: first.scroll, $settings.scroll, least: 0, most: 1)
             Toggle("Colors for a whole bar, when the next one begins", "This way they do not distract you while you play a bar. Off: each note is colored at once.", isOn: $settings.scoresBars)
-            Toggle("What to play, in a line above the music", nil, isOn: $settings.showsTask)
+            Toggle("What to play, in a line above the music", "One sentence that says what the exercise asks of you.", isOn: $settings.showsTask)
             // The lines are engraved for the whole width: larger ones would not fit on the page.
             Number("Size of the music", "How wide a line of music is on the page. Smaller leaves room for more lines.", usual: first.lineSize, $settings.lineSize, 40...100, step: 5) { "\($0)% of the width" }
             Number("Exercises ready, automatic mode", "How many exercises are on the page in advance, more where there is room. With fewer, a result changes sooner what comes next.", usual: first.autoAhead, $settings.autoAhead, 2...12) { "\($0)" }
             Number("Exercises ready, chosen keys", "The same when the app does not choose what comes.", usual: first.ahead, $settings.ahead, 2...12) { "\($0)" }
-            Number(.errors, usual: Settings.first[keyPath: errors], $settings[dynamicMember: errors], 1...10) { "\($0)" }
         }
-    }
-
-    private var errors: WritableKeyPath<Settings, Int> {
-        switch subject { case .technique: \.techniqueErrors; case .rhythm: \.rhythmErrors; case .harmony: \.harmonyErrors; case .leads: \.leadsErrors; case .passages: \.passageErrors; default: \.keyErrors }
     }
 }
 
-/// How an exercise begins that was never played. The round before it is chosen for each training; the first tempo and the tries there are the same in all four.
-struct FirstTime: View {
+/// The first tempo and the steps by which it grows: the same in all trainings that get faster.
+struct TempoRows: Rowed {
+    @Stored var settings
+
+    var rows: some Part {
+        Section("A new exercise") {
+            Tempo("First tempo", "The tempo of the first graded round. Slow pieces begin at their own tempo. Used in “Progressions”, “Scales and exercises”, “Rhythm” and “Learn a piece”. In 6/8, 9/8 and 12/8: dotted quarter notes.",
+                   usual: Settings.first.push.firstTempo, $settings.push.firstTempo, 20...min(settings.rhythm.most, settings.harmony.most)) { "\($0) quarter notes a minute" }
+        }
+        Section { Pushing(push: $settings.push) } header: { Text(Words.pushes.name) } footer: { Text(Pushing.about) }
+    }
+}
+
+/// How an exercise begins. The round before it is chosen for each training; the first tempo is the same in all four.
+struct FirstTime: Rowed {
     @Binding var settings: Settings
     let subject: Subject
 
-    var body: some View {
+    var rows: some Part {
         Section("Practice round") {
-            VStack(alignment: .leading, spacing: 6) {
-                let words = Words("Practice round before a new exercise", "The first time through a new exercise is not graded. In free tempo the music waits for each note.")
+            let words = Words("Practice round before each exercise", "Each time an exercise begins, its first round is not graded. In free tempo you play it as you like and say when you are done.")
+            Setting(words, also: PracticeRound.allCases.map(\.rawValue)) { VStack(alignment: .leading, spacing: 6) {
                 Text(words.name)
                 Explanation(about: words.about)
                 Picker(words, selection: $settings[practice: subject]) { ForEach(PracticeRound.allCases, id: \.self) { Text($0.rawValue) } }.pickerStyle(.segmented).labelsHidden()
-            }
+            } }
             .padding(.vertical, 4)
-            Number("First tempo", "The tempo of the first graded round. Slow pieces begin at their own tempo. Used in “Progressions”, “Scales and exercises”, “Rhythm” and “Learn a piece”. In 6/8, 9/8 and 12/8: dotted quarter notes.",
-                   usual: Settings.first.push.firstTempo, $settings.push.firstTempo, 20...min(settings.rhythm.most, settings.harmony.most), step: 5) { "\($0) quarter notes a minute" }
-            Number("Tries at the first tempo", "A new exercise gets slower only if the last try has a mistake. Each key has its own tries, but after three failed keys all get slower. Used in “Progressions”, “Scales and exercises”, “Rhythm” and “Learn a piece”.",
-                   usual: Settings.first.push.tries, $settings.push.tries, 1...5) { "\($0)" }
         }
     }
 }
@@ -671,6 +769,7 @@ struct OrderView: View {
                             Button("Next") { put(item) }.buttonStyle(.borderless).accessibilityLabel("\(course.name(item)) next")
                         }
                     }
+                    .spot(course.name(item))
                     // Among found ones a place says nothing.
                     .moveDisabled(!search.isEmpty)
                 }
@@ -739,24 +838,59 @@ struct NotePicker: View {
     }
 }
 
-/// The beats counted off between two exercises.
-struct Waits: View {
+/// How new music goes on.
+struct OnceEach: Rowed {
     @Binding var settings: Settings
 
-    var body: some View {
-        Number("Wait before another key signature", "Beats between two exercises when the key signature changes, to look ahead. At 0 a short count-off of whole bars stays.",
-               usual: Settings.first.gap, $settings.gap, 0...64) { counted($0, "beat") }.padding(.vertical, 6)
-        Number("Wait in the same key signature", "Beats between two exercises in the same key. At 0 they follow each other as one piece where metre and tempo stay the same.",
-               usual: Settings.first.gapSame, $settings.gapSame, 0...64) { counted($0, "beat") }.padding(.vertical, 6)
+    var rows: some Part {
+        Toggle("Each passage only once", "On: the next one follows however it went. Off: one that was below the target the first time stays, in free tempo and in time in turn. The Skip button leaves it. The target less its leeway is enough; in Automatic practice it is “Easier below”.", isOn: $settings.once).padding(.vertical, 6)
+        When(!settings.once, "Each passage only once", "off") {
+            Number("A passage that comes again is done from", "Once this much of it was right in time, the next one comes. 100%: once it was perfect.", usual: Settings.first.replayDone, $settings.replayDone, 50...100) { "\($0)% right" }.padding(.vertical, 6)
+            Number("Tries in time, at most", "After this many the next one comes, however it went. The first time is one of them.", usual: Settings.first.replayMost, $settings.replayMost, 1...10) { $0 == 1 ? "1 try" : "\($0) tries" }.padding(.vertical, 6)
+        }
     }
 }
 
-/// In a check-up nobody has to guess.
-struct PassButton: View {
-    let course: Course
+/// The beats counted off between two exercises.
+struct Waits: Rowed {
+    @Binding var settings: Settings
+    static let about = "It is a time, in beats at 60 a minute: at 120 twice as many beats are counted, at 30 half as many."
+    static func name(_ beats: Int) -> String { counted(beats, "beat") + (beats == 0 ? "" : " at 60") }
+
+    var rows: some Part {
+        Number("Wait before another key signature", "The count-off between two exercises when the key signature changes, to look ahead. \(Self.about) At 0 a short one of whole bars stays.",
+               usual: Settings.first.gap, $settings.gap, 0...64, text: Self.name).padding(.vertical, 6)
+        Number("Wait in the same key signature", "The count-off between two exercises in the same key. \(Self.about) At 0 they follow each other as one piece where metre and tempo stay the same.",
+               usual: Settings.first.gapSame, $settings.gapSame, 0...64, text: Self.name).padding(.vertical, 6)
+    }
+}
+
+/// Leaves what is worked at the moment, in every training; the session goes on with the next. In a check-up nobody has to guess: there it is an answer.
+struct SkipButton: View {
+    let course: Course, isCheckUp: Bool
     let action: () -> Void
 
     var body: some View {
-        if course.isPlacing { Button(course.subject.isPlayed ? "I can’t play this" : "I don’t know", action: action).buttonStyle(.tall).font(.title3) }
+        Button(!isCheckUp ? "Skip" : course.subject.isPlayed ? "I can’t play this" : "I don’t know", action: action).buttonStyle(.tall).font(.title3).fixedSize()
+    }
+}
+
+/// Ends a round in free tempo, as the pedal does, if one is free for it.
+struct DoneButton: View {
+    let title: String
+    let pedal: Int?
+    let action: () -> Void
+
+    init(_ title: String = "Done", pedal: Int?, action: @escaping () -> Void) { (self.title, self.pedal, self.action) = (title, pedal, action) }
+
+    var body: some View {
+        Button(action: action) {
+            VStack(spacing: 0) {
+                Text(title).font(.title3.bold())
+                if let pedal { Text("or the \(pedalNames[pedal] ?? "middle") pedal").font(.footnote) }
+            }
+            .fixedSize().frame(minWidth: 130, minHeight: 44)
+        }
+        .buttonStyle(.main).accessibilityLabel(title)
     }
 }

@@ -1,13 +1,12 @@
 // Checks the exercises that are made from a few bars: what is taken of a piece or a reading, where they stand and come, whose minutes they count for;
 // and the bars that are found in the picture of a page.
+//   tools/session/build.sh OUT tools/check-few.swift
 //   check-few FOLDER [LIST [PICTURES]]     FOLDER: empty; LIST: lines of NAME, picture and what the reader wrote of it, with tabs between; PICTURES/NAME.png shows the
 //   bars found.     (Bravura.otf stands beside the program)
 import Foundation
 import ImageIO
-import os
 import UniformTypeIdentifiers
 
-let log = Logger(subsystem: "check", category: "check")
 var failed = 0
 setvbuf(stdout, nil, _IOLBF, 0)
 func check(_ right: Bool, _ what: String) {
@@ -34,6 +33,9 @@ func draw(_ found: PictureBars, on image: CGImage, to path: String) {
     CGImageDestinationAddImage(out, scaled(context.makeImage()!, min(1, 1400 / Double(image.width))), nil)
     CGImageDestinationFinalize(out)
 }
+
+/// What a round of the ladder comes to: in free tempo it was played to its end.
+func turn(_ climb: Climb, _ isClean: Bool) -> Climb.Turn { if case .free = climb.round { .free } else { isClean ? .clean : .mistake } }
 
 @MainActor func exercises(_ folder: URL) throws {
     UserDefaults.standard.register(defaults: ["checkUp": false])
@@ -102,7 +104,7 @@ func draw(_ found: PictureBars, on image: CGImage, to path: String) {
         for _ in 0..<12 {
             if case .climb(let exercise, var climb)? = course.nextTurn(settings.push) {
                 out.insert(exercise.group)
-                while !climb.isOver { _ = climb.count(.mistake, settings.push) }
+                while !climb.isOver { _ = climb.count(turn(climb, false), settings.push) }
                 _ = Speeds.shared.keep(climb, of: exercise.id, clean: nil)
                 course.climbed(exercise, climb)
             }
@@ -129,13 +131,13 @@ func draw(_ found: PictureBars, on image: CGImage, to path: String) {
     let practice = Practice([.passages: course], statistics, settings)
     practice.now = { now }
     practice.start()
-    check(practice.block?.part == id && practice.block?.title == "Technique: Bars 6 to 8 of Sonatina", "its card: \(practice.block?.title ?? "none")")
+    check(practice.block?.part == id && practice.block?.title == "\(Subject.technique.title): Bars 6 to 8 of Sonatina", "its card: \(practice.block?.title ?? "none")")
     practice.begin(started: true)
     for _ in 0..<30 { practice.practise(); now += 2 }
     practice.rest()
     check(statistics.today(.technique, now: now) > 50 && statistics.today(.passages, now: now) == 0, "its minutes: Technique \(Int(statistics.today(.technique, now: now))) s, Pieces \(Int(statistics.today(.passages, now: now))) s")
     practice.leaveOut()
-    check(practice.without == [.technique], "not today: \(practice.without.map(\.rawValue))")
+    check(practice.without.isEmpty && course.isTrained(id), "not today: these bars, not all of Technique \(practice.without.map(\.rawValue))")
     practice.end()
     UserDefaults.standard.removeObject(forKey: "notToday")
 
@@ -157,15 +159,15 @@ var (pages, bars, alone, times) = (0, 0, 0, [Double]())
 for line in lines {
     guard let image = picture(line[1]) else { check(false, "no picture \(line[0])"); continue }
     let scale = min(1, wide / Double(image.width)), start = clock(), heights = (ProcessInfo.processInfo.environment["PAGES"] ?? "").split(separator: " ").compactMap { Double($0) }
-    let pages = heights.indices.map { CGRect(x: 0, y: heights[..<$0].reduce(0, +), width: Double(image.width), height: heights[$0]) }
-    let found = PictureBars(scale < 1 ? scaled(image, scale) : image, pages: pages.map { $0.applying(CGAffineTransform(scaleX: scale, y: scale)) }).scaled(by: 1 / scale)
+    let sheets = heights.indices.map { CGRect(x: 0, y: heights[..<$0].reduce(0, +), width: Double(image.width), height: heights[$0]) }
+    let found = PictureBars(scale < 1 ? scaled(image, scale) : image, pages: sheets.map { $0.applying(CGAffineTransform(scaleX: scale, y: scale)) }).scaled(by: 1 / scale)
     times.append(Double(clock() - start) / Double(CLOCKS_PER_SEC))
     if ProcessInfo.processInfo.environment["LINES"] != nil, let ink = ScanInk(scale < 1 ? scaled(image, scale) : image) { print("       space \(ink.space), staves \(ink.staves.map { "\(Int($0.left)) to \(Int($0.right)) at \(Int($0.middle))" })") }
     if CommandLine.arguments.count > 3 { draw(found, on: image, to: CommandLine.arguments[3] + "/" + line[0] + ".png") }
     // A page that lies as it should is not turned, nor is one line of it that goes to the reader.
     if let folder = ProcessInfo.processInfo.environment["CUTS"] { for own in [image, picture("\(folder)/\(line[0]).png")].compactMap({ $0 }) where ScanTurn.needed(own).turns != 0 { check(false, "\(line[0]): \(own.width) x \(own.height) would be turned") } }
     // Several pages in one go: PAGES gives how high each is; those without music are named.
-    if !pages.isEmpty { print("       pages without bars: \(found.empty(of: pages))") }
+    if !sheets.isEmpty { print("       pages without bars: \(found.empty(of: sheets))") }
     // Any place in a bar is that bar, and each bar lies on the picture.
     let page = CGRect(x: 0, y: 0, width: image.width, height: image.height)
     for bar in 0..<found.count {

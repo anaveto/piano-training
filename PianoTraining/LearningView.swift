@@ -2,14 +2,15 @@ import Charts
 import SwiftUI
 
 /// The way in which a piece is learned, step by step, with what each step brought. Every step can be taken at any time.
-struct LearningView: View {
+struct LearningView: OpenPage {
     @Environment(Midi.self) private var midi
     let player: Player
     let statistics: Statistics
     let course: Course
     let id: String
+    nonisolated var page: String { id }
     @State private var pieces = Pieces.shared
-    @State private var settings = Settings.load()
+    @Stored var settings
     @State private var part: SightReader.Part?
     /// What is played now, and each bar's results before it.
     @State private var running: (stage: Work.Stage, before: [Int: [Work.Play]])?
@@ -23,7 +24,7 @@ struct LearningView: View {
                 let next = piece.next, way = piece.way ?? Way()
                 if midi.connected == nil { Text("Connect the keyboard to begin.").foregroundStyle(.secondary) }
                 Section {
-                    row("First reading", way.readings.first.map(words) ?? "Your own tempo: the music waits for you", next == .firstReading, hold: way.readings.isEmpty ? nil : .done) { go(.firstReading) }
+                    row("First reading", way.readings.first.map(words) ?? "Your own tempo, as you like: you say when you are done", next == .firstReading, hold: way.readings.isEmpty ? nil : .done) { go(.firstReading) }
                     row("Second reading", way.readings.count > 1 ? compared(way.readings) : "Once more, to compare with the first", next == .secondReading, hold: way.readings.count > 1 ? .done : nil) { go(.secondReading) }
                 } header: { Text("Read it") }
                 Section {
@@ -46,13 +47,12 @@ struct LearningView: View {
             }
         }
         .font(.title3)
-        .background(Color.paper)
+        .onPaper()
         .navigationTitle("Learn it step by step")
         .navigationBarTitleDisplayMode(.inline)
-        .navigationDestination(item: $part) { SightReadingView(player, statistics, course, settings, waiting: false, part: $0) }
+        .navigationDestination(item: $part) { Same(SightReadingView(player, statistics, course, settings, waiting: false, part: $0)) }
         .sheet(isPresented: $changes) { SectionsView(id: id) }
         .onAppear {
-            settings = .load()
             finish()
         }
     }
@@ -92,9 +92,9 @@ struct LearningView: View {
         }
         running = (stage, piece.plays)
         // A section begins well below the piece's tempo.
-        let tempo = max(10, piece.sheet.tempo * (pushes ? 60 : 100) / 100)
+        let tempo = max(10, Int(piece.sheet.speed(at: bars.lowerBound)) * (pushes ? 60 : 100) / 100)
         log.notice("step by step \(id, privacy: .public): \(String(describing: stage), privacy: .public), tempo \(tempo) of \(piece.sheet.tempo)")
-        part = SightReader.Part(id: id, bars: bars, tempo: tempo, isFree: isFree, repeats: false, pushes: pushes)
+        part = SightReader.Part(id: id, bars: bars, tempo: tempo, isFree: isFree, repeats: false, pushes: pushes, asPrinted: stage == .whole || stage == .free)
     }
 
     /// What the last step brought, once its page is closed.
@@ -187,7 +187,7 @@ private struct SectionsView: View {
                 }
             }
             .font(.title3)
-            .background(Color.paper)
+            .onPaper()
             .navigationTitle("Sections begin at the blue bars")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

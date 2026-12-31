@@ -30,7 +30,7 @@ extension Sheet {
                 for event in out.bars[bar].voices[voice].events.indices {
                     let own = out.bars[bar].voices[voice].events[event]
                     out.bars[bar].voices[voice].events[event].marks = own.marks.filter { ["staccato", "staccatissimo", "accent", "strong-accent", "tenuto", "trill-mark", "mordent", "inverted-mordent", "turn", "inverted-turn", "arpeggiate", "fermata"].contains($0) || $0.contains(" ") }
-                    for pitch in own.pitches.indices { out.bars[bar].voices[voice].events[event].pitches[pitch].finger = nil }
+                    for pitch in own.pitches.indices { out.bars[bar].voices[voice].events[event].pitches[pitch].finger = nil; out.bars[bar].voices[voice].events[event].pitches[pitch].isFingerBelow = nil }
                 }
             }
         }
@@ -54,7 +54,76 @@ extension Sheet {
     }
 }
 
+extension Sheet {
+    /// The movements of the work. Each begins where the page names a part of it, or where the bars are numbered anew. The trio of a dance, a variation or a coda belongs to what stands
+    /// before it, and so does everything from which the page leads back over a heading.
+    var movements: [Range<Int>] {
+        guard !bars.isEmpty else { return [] }
+        var starts = [0] + bars.indices.dropFirst().filter(beginsPart)
+        if starts.count > 1 {
+            for bar in bars.indices { for sign in bars[bar].signs ?? [] where sign.name == "jump" {
+                let own = starts.lastIndex { $0 <= bar }!
+                if own > 0, let goal = goal(of: sign.text ?? "", in: starts[own]..<(own + 1 < starts.count ? starts[own + 1] : bars.count), starts[...own]) { starts.removeAll { goal < $0 && $0 <= bar } }
+            } }
+        }
+        return zip(starts, starts.dropFirst() + [bars.count]).map { $0..<$1 }
+    }
+
+    private func beginsPart(_ bar: Int) -> Bool {
+        // Each variation may be numbered by itself.
+        if bars[bar].isFirst == true, !Sign.words(title).contains(where: Sign.isVariation) { return true }
+        let words = (bars[bar].signs ?? []).filter { $0.tick == 0 && ["movement", "words", "tempo"].contains($0.name) }
+        return words.contains { $0.name == "movement" && !Sign.isSection($0.text ?? "") } || (bars[bar - 1].edge == "light-heavy" || bars[bar - 1].closes != nil) && words.contains { Sign.isNumbered($0.text ?? "") }
+    }
+
+    /// The beginning of an earlier part to which a jump in this one leads; nothing where it stays in its own.
+    private func goal(of jump: String, in own: Range<Int>, _ starts: ArraySlice<Int>) -> Int? {
+        let text = jump.lowercased().replacingOccurrences(of: " ", with: ""), before = zip(starts, starts.dropFirst()).map { $0..<$1 }
+        func has(_ range: Range<Int>, _ test: (Sign) -> Bool) -> Bool { bars[range].contains { $0.signs?.contains(where: test) == true } }
+        if text.contains("d.s") || text.contains("dalsegno") { return has(own) { $0.name == "segno" } ? nil : before.last { has($0) { $0.name == "segno" } }?.lowerBound }
+        guard text.contains("d.c") || text.contains("dacapo") else { return nil }
+        let name = Sign.named(in: jump)
+        if !name.isEmpty { return names(name, in: own, besides: jump) ? nil : before.last { names(name, in: $0, besides: jump) }?.lowerBound }
+        func ends(_ range: Range<Int>) -> Bool { has(range) { $0.name == "jump" && Sign.isFine($0.text ?? "") } }
+        return !text.contains("fin") || ends(own) ? nil : before.last(where: ends)?.lowerBound
+    }
+
+    /// Whether these words are the name of something in these bars. "Menuett" names a "Menuetto", but "Menuet I" no "Menuet II".
+    func names(_ name: [String], in range: Range<Int>, besides jump: String) -> Bool {
+        func isSame(_ a: String, _ b: String) -> Bool { a == b || a.count > 4 && b.count > 4 && a.prefix(5) == b.prefix(5) }
+        return ((range.lowerBound == 0 ? [title] : []) + bars[range].flatMap { ($0.signs ?? []).compactMap(\.text).filter { $0 != jump } }).contains { text in
+            let all = Sign.words(text)
+            return all.count >= name.count && (0...all.count - name.count).contains { from in zip(all[from...], name).allSatisfy(isSame) }
+        }
+    }
+
+    /// The name of a movement: as the page has it, else its tempo, else its number. Nothing where the work has only one.
+    func name(ofMovement movement: Range<Int>) -> String? {
+        let all = movements
+        guard all.count > 1, let number = all.firstIndex(of: movement) else { return nil }
+        let signs = (bars[movement.lowerBound].signs ?? []).filter { $0.tick == 0 }
+        let text = (signs.first { $0.name == "movement" } ?? signs.first { Sign.isNumbered($0.text ?? "") } ?? signs.first { $0.name == "tempo" })?.text?.trimmingCharacters(in: CharacterSet(charactersIn: " .,:;")) ?? ""
+        return text.isEmpty ? "movement \(number + 1)" : text == text.uppercased() ? text.capitalized : text
+    }
+}
+
 extension Sheet.Sign {
+    static func words(_ text: String) -> [String] { text.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: nil).lowercased().split { !$0.isLetter && !$0.isNumber }.map(String.init) }
+    /// What stands before the "D.C." or "D.S." of a jump: "Menuetto D.C." names the piece to which it leads.
+    static func named(in jump: String) -> [String] {
+        jump.range(of: #"(?i)\bd\. ?[cs]\b|\bd\.[cs]\.|\bda ?capo|\bdal ?segno"#, options: .regularExpression).map { words(String(jump[..<$0.lowerBound])) } ?? []
+    }
+    /// A heading within a movement: the trio of a dance, a variation, the coda, the minor part.
+    static func isSection(_ text: String) -> Bool {
+        let own = words(text)
+        return own.isEmpty || isTrio(text) || own.contains { word in ["tema", "thema", "theme", "coda", "minore", "maggiore", "minor", "major", "alternativo", "fine", "refrain", "ritornello", "couplet", "episode"].contains(word) || isVariation(word) }
+    }
+    static func isVariation(_ word: String) -> Bool { word == "var" || word.hasPrefix("variat") || word.hasPrefix("variaz") }
+    /// "2. Romanze", "III. Rondo", "No. 4 Gavotte": the number and name of a part; not "1. Tempo", which goes back to the first one.
+    static func isNumbered(_ text: String) -> Bool {
+        text.range(of: #"^ *((?i:no|nr)\.? *)?([0-9]{1,2}|[IVX]{1,5})[.):] *\p{Lu}\p{L}{2}"#, options: .regularExpression) != nil && !isSection(text) && words(text).dropFirst() != ["tempo"]
+    }
+
     /// Dynamics that strike one note or chord harder, in the order of their frequency.
     static let accents = ["sf", "sfz", "fz", "rfz", "rf", "sfp", "sffz", "sfpp", "pf", "sfzp"]
     /// The ones that MusicXML has a name for; any others are letters.
@@ -70,6 +139,11 @@ extension Sheet.Sign {
 
     /// "Fine", as pages print it: "Fine.", "FINE", "Fin", "Fine o da capo"; not "al Fine", which goes there.
     static func isFine(_ text: String) -> Bool { ["fine", "fin"].contains(text.lowercased().split { !$0.isLetter }.first.map(String.init) ?? "") }
+    /// The heading of the middle part of a menuet or a scherzo: "Trio", "Menuetto II".
+    static func isTrio(_ text: String) -> Bool {
+        let own = text.lowercased().split { !$0.isLetter && !$0.isNumber }.map(String.init)
+        return own.first == "trio" && own.count < 4 || own.count == 2 && ["ii", "2", "secondo"].contains(own[1])
+    }
     /// "D.C. al Fine", "To Coda", "Fine": words that say where to go on.
     static func isJump(_ text: String) -> Bool {
         let own = text.lowercased().replacingOccurrences(of: " ", with: "")
@@ -122,6 +196,14 @@ extension Sheet.Sign {
             if speed == nil, !isTempo(words), isBold, size >= 14, e.attributes["placement"] != "below" { add("movement", 1, words) } else if speed != nil && isAlone || isTempo(words) || isBold && e.attributes["placement"] == "above" { add("tempo", isAlone ? speed ?? 1 : 1, words) } else { add("words", 1, words) }
         }
         return out
+    }
+
+    /// Where a line begins: what stands at the end of the line before, and what in this one.
+    var parted: (before: Sheet.Sign?, after: Sheet.Sign?) {
+        guard tick == 0, ["pedal stop", "pedal change"].contains(name) else { return (nil, self) }
+        var star = self, own = self
+        (star.name, own.name) = ("pedal stop", "pedal start")
+        return (star, name == "pedal change" ? own : nil)
     }
 
     /// Quarter notes a minute from here on, where the sign says so.
@@ -186,10 +268,24 @@ extension Sheet {
         return out
     }
 
+    /// With each finger at its usual place.
+    var usuallyFingered: Sheet {
+        var out = self
+        for bar in out.bars.indices { for voice in out.bars[bar].voices.indices { for event in out.bars[bar].voices[voice].events.indices {
+            for pitch in out.bars[bar].voices[voice].events[event].pitches.indices { out.bars[bar].voices[voice].events[event].pitches[pitch].isFingerBelow = nil }
+        } } }
+        return out
+    }
+
     /// Several numbers at one note are one finger after the other.
     static func finger(_ e: Node) -> String? {
         let own = e.all("notations/technical/fingering").map { $0.text.trimmingCharacters(in: .whitespacesAndNewlines) }.filter { !$0.isEmpty }
         return own.isEmpty ? nil : own.joined(separator: "-")
+    }
+
+    /// Two neighbours that are played in turn, as one tremolo: the first one has the mark.
+    static func areTurned(_ a: Event, _ b: Event) -> Bool {
+        a.marks.contains { $0.hasPrefix("tremolo-to-") } && [a, b].allSatisfy { !$0.isGrace && !$0.pitches.isEmpty && $0.length.type > 1 } && a.length.actual == b.length.actual && a.length.normal == b.length.normal
     }
 
     /// Its marks as MusicXML has them. `strokes`: of a tremolo between it and the next note ("start"), or the one before ("stop"). `glides`: whether the next note is there.
@@ -262,6 +358,29 @@ extension Sheet {
     /// One that lost an end, as where a reader saw only a part of it, is none.
     mutating func dropLooseSlurs() { if bars.contains(where: \.hasSlurs) { set(slurs: slurs) } }
 
+    /// The slurs of a file that have both their ends, each at a note, as Verovio has none at rests: one that begins at a rest or in silence begins at the
+    /// next note of its voice, one that ends there ends at the note before.
+    mutating func slursToNotes() {
+        guard bars.contains(where: \.hasSlurs) else { return }
+        set(slurs: slurs.compactMap { own in
+            func event(_ place: Place) -> Event { bars[place.bar].voices[place.voice].events[place.event] }
+            func start(_ place: Place) -> Int { Self.starts(bars[place.bar].voices[place.voice].events, bar: ticks(of: place.bar))[place.event] }
+            func note(from place: Place, by step: Int) -> Place? {
+                let own = lane(place.bar, place.voice)
+                for bar in stride(from: place.bar, through: step > 0 ? bars.count - 1 : 0, by: step) {
+                    guard let voice = bars[bar].voices.indices.first(where: { lane(bar, $0) == own }) else { continue }
+                    let events = bars[bar].voices[voice].events, first = bar == place.bar ? place.event : step > 0 ? 0 : events.count - 1
+                    if let found = stride(from: first, to: step > 0 ? events.count : -1, by: step).first(where: { !events[$0].pitches.isEmpty }) { return Place(bar: bar, voice: voice, event: found) }
+                }
+                return nil
+            }
+            guard event(own.from).pitches.isEmpty || event(own.to).pitches.isEmpty else { return own }
+            guard let from = note(from: own.from, by: 1), let to = note(from: own.to, by: -1), from != to, from.bar <= to.bar else { return nil }
+            if from.bar == to.bar, start(from) > start(to) || start(from) == start(to) && !event(from).isGrace { return nil }
+            return Slur(from: from, to: to)
+        })
+    }
+
     /// The parts of the slurs that lie in these bars: one that comes over the edge begins or ends there with the first or last note of its voice.
     func slurs(in range: Range<Int>, of all: [Slur]? = nil) -> [Slur] {
         (all ?? slurs).compactMap { own in
@@ -295,7 +414,7 @@ extension Sheet.Bar {
 
 /// Finds the two ends of each slur in a file by their numbers. The same number may be open in both hands, and an end may stand before its beginning.
 struct SlurReader {
-    private var open: [(number: String, voice: String, staff: Int, id: Int)] = [], early: [(number: String, id: Int, time: Double)] = [], count = 0
+    private var open: [(number: String, voice: String, staff: Int, id: Int)] = [], early: [(number: String, voice: String, id: Int, time: Double)] = [], count = 0
 
     mutating func read(_ e: Node, voice: String, staff: Int, at time: Double, into event: inout Sheet.Event) {
         for slur in e.all("notations/slur").sorted(by: { ($0.attributes["type"] == "stop" ? 0 : 1) < ($1.attributes["type"] == "stop" ? 0 : 1) }) {
@@ -303,7 +422,7 @@ struct SlurReader {
             func add(_ id: Int, _ begins: Bool) { event.slurs = (event.slurs ?? []) + [Sheet.SlurEnd(id: id, begins: begins)] }
             switch slur.attributes["type"] {
             case "start":
-                if let index = early.lastIndex(where: { $0.number == number && $0.time > time }) { add(early.remove(at: index).id, true); continue }
+                if let index = early.lastIndex(where: { $0.number == number && ($0.time > time || $0.time == time && $0.voice != voice) }) { add(early.remove(at: index).id, true); continue }
                 // The one before it with this number never ended.
                 open.removeAll { $0.number == number && $0.voice == voice }
                 count += 1
@@ -313,7 +432,7 @@ struct SlurReader {
                 let mine = open.indices.filter { open[$0].number == number }
                 if let index = mine.last(where: { open[$0].voice == voice }) ?? mine.last(where: { open[$0].staff == staff }) ?? mine.last { add(open.remove(at: index).id, false) } else {
                     count += 1
-                    early.append((number, count, time))
+                    early.append((number, voice, count, time))
                     add(count, false)
                 }
             default: break
