@@ -146,18 +146,20 @@ final class Midi {
             return (arrivals.time(sent, now: now), arrivals.clockStands && !stood)   // no fault: the second one is for the log
         }
         if isFound { log.notice("the keyboard's clock stands: its keys count when they come") }   // no fault: for the log
-        for message in messages where message[0] & 0xF0 == 0xB0 && (64...67).contains(message[1]) {
-            DispatchQueue.main.async { self.movePedal(Int(message[1]), message[2] >= 64, time) }
-        }
         // A note-on with velocity 0 is a release.
-        let keys = messages.filter { $0[0] < 0xA0 }.map { (note: Int($0[1]), down: $0[0] >= 0x90 && $0[2] > 0, velocity: $0[2]) }
-        guard !keys.isEmpty else { return }
-        let late = max(0, now - (sent ?? now)) * 1000
-        log.notice("keys \(keys.map { $0.down ? "+\($0.note) at \($0.velocity)" : "-\($0.note)" }.joined(separator: " "), privacy: .public) after \(late) ms")
-        let channel = messages.last { $0[0] < 0xA0 }![0] & 0x0F
+        func isDown(_ key: [UInt8]) -> Bool { key[0] >= 0x90 && key[2] > 0 }
+        let keys = messages.filter { $0[0] < 0xA0 }
+        if !keys.isEmpty {
+            let late = max(0, now - (sent ?? now)) * 1000
+            log.notice("keys \(keys.map { isDown($0) ? "+\($0[1]) at \($0[2])" : "-\($0[1])" }.joined(separator: " "), privacy: .public) after \(late) ms")
+        }
+        // In the order in which they came: by Bluetooth one packet brings a key and a pedal, and a pedal under a held key is another thing.
         DispatchQueue.main.async {
-            self.channel = channel
-            keys.forEach { self.moveKey($0.note, $0.down, time, Int($0.velocity)) }
+            if let last = keys.last { self.channel = last[0] & 0x0F }
+            for message in messages {
+                if message[0] < 0xA0 { self.moveKey(Int(message[1]), isDown(message), time, Int(message[2])) }
+                else if message[0] & 0xF0 == 0xB0, (64...67).contains(message[1]) { self.movePedal(Int(message[1]), message[2] >= 64, time) }
+            }
         }
     }
 
