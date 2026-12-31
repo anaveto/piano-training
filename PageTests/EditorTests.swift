@@ -56,6 +56,7 @@ import Testing
         try await app.tap(bar: 6)
         try await app.tap("Pedal line, new in each bar")
         #expect(app.here == ["Pedal line"])
+        Attachment.record([UInt8](app.drawn.picture.pngData()!), named: "pedal-line-\(Int(size.width)).png")
         try await app.close()
     }
 
