@@ -295,11 +295,14 @@ func playChord(_ id: String) {
 let start = Date()
 /// A long piece in free tempo comes in several lines.
 var moments: [String] = []
+/// How many exercises were left so far: the pedal that ends a round in free tempo belongs to that round, and in the next work it would begin or pause something.
+var left = 0
 func handleLine(_ line: String) throws {
     guard let range = line.range(of: "[PianoTraining:app] ") else { return }
     let text = String(line[range.upperBound...])
     say(String(format: "%6.2f  ", Date().timeIntervalSince(start)) + text)
     if text.hasPrefix("notes start=") { if !silent { try read(text) }; return }
+    if text.contains(" stops after ") { left += 1 }
     // A piece in free tempo: one moment after the other, a third of a second apart, with a pause in the middle, where two are left out; "perfect" leaves out none. Then the pedal
     // says that it is done.
     // What the app says of a key in it, "free 55: not what comes", is no music.
@@ -308,8 +311,8 @@ func handleLine(_ line: String) throws {
         if moments.isEmpty {
             leave()
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) {
-                let middle = moments.count / 2
-                DispatchQueue.main.asyncAfter(deadline: .now() + 3.5 + Double(moments.count) * 0.33) { command("pedal") }
+                let middle = moments.count / 2, own = left
+                DispatchQueue.main.asyncAfter(deadline: .now() + 3.5 + Double(moments.count) * 0.33) { if own == left { command("pedal") } }
                 if !perfect, moments.count > 7 { moments.replaceSubrange(middle..<middle + 2, with: ["", ""]) }
                 strike(moments, every: 0.33, pause: 2)
                 moments = []
