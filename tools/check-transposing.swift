@@ -134,7 +134,7 @@ func forget() { UserDefaults.standard.removeObject(forKey: "harmonised") }
 
 @MainActor func exercises() {
     harmonise(150)
-    for (number, step) in Transposing.steps.enumerated() where CommandLine.arguments.count < 3 || Int(CommandLine.arguments[2])! == number % 3 {
+    for (number, step) in Transposing.steps.enumerated() where CommandLine.arguments.count < 3 || CommandLine.number(2) == number % 3 {
         let item = "\(step.kind.rawValue):\(number + 1)", count = 60, start = ProcessInfo.processInfo.systemUptime
         var settings = Settings(); settings.autoTransposing = true
         let made = made(step.isKnown ? 2 * count : count, settings, item), all = made.filter { $0.passage.shift != 0 }, time = Int(1000 * (ProcessInfo.processInfo.systemUptime - start)) / count
@@ -332,7 +332,7 @@ func forget() { UserDefaults.standard.removeObject(forKey: "harmonised") }
                         ("up to hymns", before(.songs)), ("everything", places.count)] {
         var counts: [Int] = [], passed = 0, odd: Set<String> = [], asked: [String] = [], left: Set<Int> = []
         for _ in 0..<12 {
-            let folder = URL(fileURLWithPath: ProcessInfo.processInfo.environment["HOMEDIR"]!).appending(path: UUID().uuidString)
+            let folder = ownFolder()
             UserDefaults.standard.register(defaults: ["checkUp": true])
             let course = Course(.transposing, Settings(), folder)
             course.begin()

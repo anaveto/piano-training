@@ -79,7 +79,7 @@ struct Life { var found: Int?, turn: Int?, wall: Wall?, isRight = false, plays =
 
 @MainActor func go() async {
     Later.begin()
-    let root = URL(fileURLWithPath: CommandLine.arguments[1]), players = CommandLine.arguments.count > 2 ? Int(CommandLine.arguments[2])! : 500
+    let root = CommandLine.folder(1), players = CommandLine.arguments.count > 2 ? CommandLine.count(2) : 500
     let settings = Settings(), rule = settings.wall, push = settings.push, group = "major:run"
     var day = 0, number = 0
     Settings().save()
@@ -515,7 +515,7 @@ struct Life { var found: Int?, turn: Int?, wall: Wall?, isRight = false, plays =
 
     // MARK: The days before
     if CommandLine.arguments.count > 3 {
-        let turns = Wall.turns(URL(fileURLWithPath: CommandLine.arguments[3]), today: Date.days(since: 2026)), all = turns.values.joined()
+        let turns = Wall.turns(CommandLine.file(3), today: Date.days(since: 2026)), all = turns.values.joined()
         expect("the turns of an older version are read from its log: \(turns.count) exercises, \(all.reduce(0) { $0 + $1.clean.count }) times clean, \(all.reduce(0) { $0 + $1.missed.count }) not", !turns.isEmpty && turns.keys.allSatisfy { Drill.split($0) != nil || $0.contains("/") })
     }
 

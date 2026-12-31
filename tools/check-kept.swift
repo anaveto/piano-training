@@ -309,8 +309,9 @@ func state(copy folder: URL, at root: URL) -> State {
 MainActor.assumeIsolated {
     let arguments = Array(CommandLine.arguments.dropFirst())
     defer { empty() }
-    if arguments.first == "make" { return make(URL(fileURLWithPath: arguments[1])) }
-    let made = try! FileManager.default.contentsOfDirectory(at: URL(fileURLWithPath: arguments[0]), includingPropertiesForKeys: nil).filter { $0.pathExtension == "json" }.sorted { $0.lastPathComponent.compare($1.lastPathComponent, options: .numeric) == .orderedAscending }
+    if arguments.first == "make" { return make(URL(fileURLWithPath: CommandLine.arguments[2])) }
+    let made = reading(CommandLine.arguments[1]) { try FileManager.default.contentsOfDirectory(at: CommandLine.file(1), includingPropertiesForKeys: nil) }.filter { $0.pathExtension == "json" }.sorted { $0.lastPathComponent.compare($1.lastPathComponent, options: .numeric) == .orderedAscending }
+    if made.isEmpty { stop("no version is kept in \(arguments[0]): it is tools/kept") }
     expect("there are versions to begin from", made.count > 5, "\(made.count)")
     for file in made { let name = "version " + file.deletingPathExtension().lastPathComponent, all = state(made: file); begin(name, all); begin(name + ", at midday", midday(all)) }
     for path in arguments.dropFirst() { let folder = URL(fileURLWithPath: path), name = "copy " + folder.lastPathComponent, all = state(copy: folder); begin(name, all); begin(name + ", at midday", midday(all)) }

@@ -6,7 +6,7 @@
 import Foundation
 
 var failed = 0
-let engraver = Engraver(fonts: URL(fileURLWithPath: "data"))!
+let engraver = Engraver.own
 
 /// Names by what is played; every name with another one is a fault.
 func same(_ area: String, _ all: [(name: String, notes: String)]) {

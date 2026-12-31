@@ -5,9 +5,9 @@
 import Foundation
 
 @MainActor func go() throws {
-    let arguments = CommandLine.arguments, every = Int(arguments[2])!, part = Int(arguments[3])!, parts = Int(arguments[4])!, library = Library.shared
-    let printed = try JSONSerialization.jsonObject(with: Data(contentsOf: URL(filePath: arguments[1]))) as! [String: [[Int]]], fingering = Fingering()
-    guard let model = Fingers.Model(try Data(contentsOf: URL(filePath: arguments[6]))) else { fatalError("no network") }
+    let every = CommandLine.count(2), (part, parts) = CommandLine.part(3), library = Library.shared
+    let printed = try JSONSerialization.jsonObject(with: Data(contentsOf: CommandLine.file(1))) as! [String: [[Int]]], fingering = Fingering()
+    guard let model = Fingers.Model(try Data(contentsOf: CommandLine.file(6))) else { fatalError("no network") }
     var rows: [[Any]] = [], wrong = 0, read = 0, times: [Double] = []
     for index in library.extracts.indices where library.extracts[index].layout == .two && library.extracts[index].work % parts == part {
         let work = library.work(index), style = String(work.place.prefix { $0 != "/" }), id = library.id(index)
@@ -56,7 +56,7 @@ import Foundation
             if level >= 6, whole.count > 11, whole.count <= 90, sheet.bars.count < 3 || count > 2 { add(.page, whole.hands, needs[0].union(needs[1])) }
         }
     }
-    try JSONSerialization.data(withJSONObject: rows).write(to: URL(filePath: arguments[5]))
+    try JSONSerialization.data(withJSONObject: rows).write(to: URL(filePath: CommandLine.arguments[5]))
     times.sort()
     print("part \(part) of \(parts): \(read) extracts, \(wrong) not read, \(rows.count) passages, \(rows.filter { !($0[11] as! String).isEmpty }.count) with printed fingers; both hands of two bars solved in \(times[times.count / 2] * 1000) ms, the slowest in \(times.last! * 1000) ms")
 }

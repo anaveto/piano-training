@@ -1,4 +1,4 @@
-"""Tests of tools/test.sh: the whole script runs, with a made-up xcodebuild, simulator and test piano in place of the real ones.
+"""Tests of tools/test.sh and of the start of tools/rules.sh: the whole script runs, with a made-up xcodebuild, simulator and test piano in place of the real ones.
    python3 -I tools/test_test.py     (seconds, without Xcode)"""
 import os, pathlib, shutil, signal, stat, subprocess, tempfile, time, unittest
 
@@ -161,6 +161,26 @@ class BuildFolder(unittest.TestCase):
         open(os.path.join(self.top, "broken"), "w").close()
         code, text = self.run_one("one")
         self.assertEqual((code, "error: broken" in text), (1, True))
+
+
+class Rules(unittest.TestCase):
+    """tools/rules.sh with a made-up tree: before anything is built it looks for suites that go on with what the one before left."""
+    def run_with(self, suite):
+        with tempfile.TemporaryDirectory() as top:
+            for name, text in (("RuleTests/OtherTests.swift", "struct OtherTests {\n    init() { begin() }\n}\n"), ("RuleTests/NewTests.swift", suite), ("bin/xcodebuild", "#!/bin/zsh\nprint 'error: built'; exit 1\n")):
+                path = os.path.join(top, name); os.makedirs(os.path.dirname(path), exist_ok=True)
+                with open(path, "w") as f:
+                    f.write(text)
+                os.chmod(path, 0o755)
+            os.makedirs(os.path.join(top, "tools")); shutil.copy(os.path.join(os.path.dirname(os.path.abspath(__file__)), "rules.sh"), os.path.join(top, "tools"))
+            run = subprocess.run(["/bin/zsh", os.path.join(top, "tools/rules.sh"), os.path.join(top, "out")], env={"PATH": os.path.join(top, "bin") + ":/usr/bin:/bin", "HOME": top}, capture_output=True, text=True, timeout=60)
+            return run.returncode, run.stdout.splitlines()
+
+    def test_a_suite_that_does_not_begin_anew_is_named_and_nothing_is_built(self):
+        self.assertEqual(self.run_with("struct NewTests {\n}\n"), (1, ["WITHOUT begin() IN init(): NewTests.swift"]))
+
+    def test_suites_that_all_begin_anew_are_built(self):
+        self.assertEqual(self.run_with("struct NewTests {\n    init() { begin(); Room.moved = 0 }\n}\n"), (1, ["error: built", "NOT BUILT"]))
 
 
 if __name__ == "__main__":

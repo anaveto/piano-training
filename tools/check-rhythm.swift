@@ -7,7 +7,7 @@ var bad = 0
 func expect(_ name: String, _ ok: Bool) { print(ok ? "ok  " : "BAD ", name); if !ok { bad += 1 } }
 
 @MainActor func go() {
-    let engraver = Engraver(fonts: URL(fileURLWithPath: CommandLine.arguments[0]).deletingLastPathComponent().appending(path: "data"))!
+    let engraver = Engraver.own
     let keys = (0..<30).map(MusicKey.init)
     var settings = Settings()
     (settings.timing, settings.judgeLength, settings.judgeRests) = (settings.rhythm.timing, false, false)

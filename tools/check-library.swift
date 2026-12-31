@@ -166,5 +166,5 @@ import Foundation
 }
 
 let words = CommandLine.arguments.dropFirst()
-MainActor.assumeIsolated { check(words.dropLast(2).map { URL(fileURLWithPath: $0) }, Int(words[words.endIndex - 2])!, Int(words.last!)!)
+MainActor.assumeIsolated { check(words.dropLast(2).map { URL(fileURLWithPath: $0) }, CommandLine.part(-2).0, CommandLine.part(-2).1)
     if words[words.endIndex - 2] == "0" { halves(words.dropLast(2).map { URL(fileURLWithPath: $0) }); tuplets(words.dropLast(2).map { URL(fileURLWithPath: $0) }); metres(words.dropLast(2).map { URL(fileURLWithPath: $0) }) } }

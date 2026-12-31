@@ -5,7 +5,7 @@
 import Foundation
 
 @MainActor func go() throws {
-    let arguments = CommandLine.arguments, part = Int(arguments[2])!, parts = Int(arguments[3])!, library = Library.shared
+    let (part, parts) = CommandLine.part(2), library = Library.shared
     var rows: [[Any]] = [], wrong = 0
     for index in library.extracts.indices where library.extracts[index].layout == .two && library.extracts[index].work % parts == part {
         let work = library.work(index), style = String(work.place.prefix { $0 != "/" })
@@ -17,7 +17,7 @@ import Foundation
         let sharps = sheet.sharps(at: 0)
         rows.append([library.id(index), work.id, style, library.level(index, sharps: sharps), sharps, sheet.density, hands])
     }
-    try JSONSerialization.data(withJSONObject: rows).write(to: URL(filePath: arguments[4]))
+    try JSONSerialization.data(withJSONObject: rows).write(to: URL(filePath: CommandLine.arguments[4]))
     print("part \(part) of \(parts): \(rows.count) extracts, \(wrong) not read, \(rows.filter { !($0[6] as! [String: Int]).isEmpty }.count) with a pattern")
 }
 try MainActor.assumeIsolated { try go() }

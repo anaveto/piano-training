@@ -235,7 +235,7 @@ func found(_ own: Slipped) -> String {
 
 setvbuf(stdout, nil, _IOLBF, 0)
 MainActor.assumeIsolated {
-    let root = URL(fileURLWithPath: CommandLine.arguments[1]).appending(path: "find"), record = CommandLine.arguments.count > 2 ? URL(fileURLWithPath: CommandLine.arguments[2]) : nil
+    let root = CommandLine.folder(1).appending(path: "find"), record = CommandLine.arguments.count > 2 ? CommandLine.file(2) : nil
     try? FileManager.default.removeItem(at: root); try! FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
     settings(record); course(root); own(root, record); questions()
 }

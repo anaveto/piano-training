@@ -483,8 +483,9 @@ if let engraver = Engraver(fonts: URL(fileURLWithPath: "data")) {
         } catch { fail("a bar with 96 notes in \(what): \(error)") }
     }
 }
-if let place = CommandLine.arguments.dropFirst().first {
-    try? JSONSerialization.data(withJSONObject: ["bad": bad]).write(to: URL(fileURLWithPath: place + "/others.json"))
+if CommandLine.arguments.count > 1 {
+    let place = CommandLine.folder(1)
+    reading("others.json") { try JSONSerialization.data(withJSONObject: ["bad": bad]).write(to: place.appending(path: "others.json")) }
 }
 print(bad == 0 ? "check-others: all right" : "check-others: \(bad) BAD")
 exit(bad == 0 ? 0 : 1)

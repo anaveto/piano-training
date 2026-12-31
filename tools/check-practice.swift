@@ -610,7 +610,7 @@ func round(of climb: Climb, _ isClean: Bool) -> Climb.Turn { if case .free = cli
         var player = own
         if let minutes = environment["MINUTES"].flatMap(Int.init) { player.minutes = { _ in minutes } }
         if let speed = environment["SPEED"].flatMap(Double.init) { player.speed = speed }
-        let days = CommandLine.arguments.count > 2 ? Int(CommandLine.arguments[2])! : 168, it = run(player, days), sum = it.time.values.reduce(0, +), last = it.days.suffix(28)
+        let days = CommandLine.arguments.count > 2 ? CommandLine.count(2) : 168, it = run(player, days), sum = it.time.values.reduce(0, +), last = it.days.suffix(28)
         func mean(_ values: some Collection<Double>) -> Double { values.reduce(0, +) / Double(max(1, values.count)) }
         print("--", player.name)
         for subject in Subject.allCases {

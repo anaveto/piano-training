@@ -10,7 +10,7 @@ setvbuf(stdout, nil, _IOLBF, 0)
 var bad = 0
 func expect(_ name: String, _ isRight: Bool, _ more: String = "") { print(isRight ? "ok  " : "BAD ", name, more); if !isRight { bad += 1 } }
 @MainActor func go() {
-    let root = URL(fileURLWithPath: CommandLine.arguments[1]), library = Library.shared
+    let root = CommandLine.folder(1), library = Library.shared
     var day = 100, number = 0
     func course(_ settings: Settings = Settings(), at place: Int? = nil) -> Course {
         if place == nil { number += 1 }

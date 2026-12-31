@@ -1,6 +1,6 @@
 // Improvisation by imitation: each idea of the tunes over each progression and in each way of playing, in every key: it fits, lies where the hand is, stands on the
 // staff, and does not sound while it counts. Then the steps: copied, changed, one like it; what is right, a plain copy, something else, and notes at random.
-//   tools/session/build.sh OUT tools/check-ideas.swift -O; beside the check Tunes.ideas
+//   tools/session/build.sh OUT tools/check-ideas.swift -O
 // check-ideas [record]: with a folder that holds a copy of the user's course and settings, what is there is the same after it was opened and saved
 import Foundation
 import os
@@ -48,7 +48,7 @@ func share(_ own: SoloExercise, _ hits: [Hit]) -> Double { let result = own.judg
 /// A course that finds everything by itself.
 @MainActor func course() {
     UserDefaults.standard.register(defaults: ["checkUp": false])
-    let folder = FileManager.default.temporaryDirectory.appending(path: "check-ideas-\(ProcessInfo.processInfo.processIdentifier)")
+    let folder = ownFolder()
     (Repertoire.shared, Pieces.shared) = (Repertoire(folder.appending(path: "none")), Pieces(folder.appending(path: "none")))
     var day = 100
     let own = Course(.solo, Settings(), folder); own.today = { day }
@@ -110,14 +110,14 @@ func share(_ own: SoloExercise, _ hits: [Hit]) -> Double { let result = own.judg
 }
 
 /// A copy of a record: nothing of it is lost.
-@MainActor func record(_ path: String) throws {
+@MainActor func record(_ from: URL) throws {
     struct Item: Decodable, Equatable { var stage = "", steps = 0, due = 0, gap = 0, misses = 0, shown = false }
     struct Record: Decodable { let items: [String: Item], levels: [String: Double]?, isPlaced: Bool?, asked: Int, ladder: Int? }
-    let old = URL(fileURLWithPath: path).appending(path: "solo.json"), folder = FileManager.default.temporaryDirectory.appending(path: "check-ideas-record-\(ProcessInfo.processInfo.processIdentifier)")
+    let old = from.appending(path: "solo.json"), folder = ownFolder()
     try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-    try FileManager.default.copyItem(at: old, to: folder.appending(path: "solo.json"))
+    reading(old.path) { try FileManager.default.copyItem(at: old, to: folder.appending(path: "solo.json")) }
     UserDefaults.standard.register(defaults: ["checkUp": true])
-    let before = try JSONDecoder().decode(Record.self, from: Data(contentsOf: old)), own = Course(.solo, Settings(), folder)
+    let before = reading(old.path) { try JSONDecoder().decode(Record.self, from: Data(contentsOf: old)) }, own = Course(.solo, Settings(), folder)
     print("the record: \(before.items.count) items, steps \(Dictionary(grouping: before.items.values, by: \.steps).mapValues(\.count).sorted { $0.key < $1.key }.map { "\($0.key): \($0.value)" }.joined(separator: ", ")), ways \(Set(before.items.keys.compactMap(Solo.way)).map(\.rawValue).sorted().joined(separator: " "))")
     // One from before the easier beginnings (no `ladder`) has been due once more since version 23; nothing else asks for one.
     let isOld = (before.ladder ?? 0) < 3
@@ -153,7 +153,7 @@ func share(_ own: SoloExercise, _ hits: [Hit]) -> Double { let result = own.judg
 }
 try MainActor.assumeIsolated {
     course()
-    if CommandLine.arguments.count > 1 { try record(CommandLine.arguments[1]) }
+    if CommandLine.arguments.count > 1 { try record(CommandLine.file(1)) }
 }
 
 struct Rate { var met = 0, all = 0; mutating func add(_ ok: Bool) { all += 1; if ok { met += 1 } }; var text: String { "\(met) of \(all)" }; var share: Double { Double(met) / Double(max(1, all)) } }

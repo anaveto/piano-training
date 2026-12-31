@@ -82,7 +82,7 @@ func compare(_ music: Music, _ name: String) {
     }
 }
 
-let words = Array(CommandLine.arguments.dropFirst()), part = Int(words[words.count - 2])!, parts = Int(words.last!)!
+let words = Array(CommandLine.arguments.dropFirst()), (part, parts) = CommandLine.part(-2)
 let library = Library(words.dropLast(2).map { URL(fileURLWithPath: $0) })
 for index in library.extracts.indices where index % parts == part {
     if let music = try? library.music(index) { compare(music, "extract \(index)"); count["extracts", default: 0] += 1 } else { fault("not read", "\(index)") }

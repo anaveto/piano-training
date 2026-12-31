@@ -13,7 +13,7 @@ func table(_ heads: [String], _ rows: [(String, [String])]) {
     for (name, own) in rows { print("  " + name.padding(toLength: 10, withPad: " ", startingAt: 0) + own.map { String(repeating: " ", count: max(1, 9 - $0.count)) + $0 }.joined()) }
 }
 
-let book = LeadBook(CommandLine.arguments.dropFirst().map { URL(fileURLWithPath: $0) }), titles = Set(book.tunes.map(\.title))
+let book = LeadBook(CommandLine.arguments.indices.dropFirst().map(CommandLine.file)), titles = Set(book.tunes.map(\.title))
 let home = MusicKey(rawValue: 7), minor = MusicKey(rawValue: 22)
 
 // MARK: The table

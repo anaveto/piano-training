@@ -29,7 +29,7 @@ func full(_ line: Fingering.Line, _ own: Fingering.Numbers) -> Fingering.Numbers
 }
 
 @MainActor func go() async {
-    let root = URL(fileURLWithPath: CommandLine.arguments[1]), isLook = CommandLine.arguments.count > 2
+    let root = CommandLine.folder(1), isLook = CommandLine.arguments.count > 2
     Later.begin()
     Settings().save()
     let own = Fingering()
