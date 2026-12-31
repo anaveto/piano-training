@@ -166,7 +166,8 @@ struct SoloExercise {
         let once = max(1, Int((4 / Double(progression.bars)).rounded(.up))), plan = way == .fours ? nil : plan
         let rounds = plan.map { max(1, $0.matches + $0.frees) * once } ?? max(1, Int((Double(way == .fours ? max(16, least) : least) / Double(progression.bars)).rounded(.up)))
         let all = Array(repeating: progression.chords, count: rounds).flatMap { $0 }
-        (self.progression, self.way, self.key, self.count, lead) = (progression, way, key, count, Double(count))
+        // Where the app plays first nothing is counted off: the player comes in after its four bars.
+        (self.progression, self.way, self.key, self.count, lead) = (progression, way, key, count, way == .fours ? 0 : Double(count))
         // Eight bars, or two turns of the fours, at least.
         bars = progression.bars * rounds
         var moments: [Moment] = [], at = 0.0

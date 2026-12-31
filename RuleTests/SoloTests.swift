@@ -16,6 +16,8 @@ import Testing
         await own.until { $0.solo.turn == .soon(12) }
         #expect(own.solo.beat == -12)
         #expect(own.turns == [.listen, .soon(12)])
+        // Nothing was counted before the app's line.
+        #expect(own.player.clicks.count <= 1, "\(own.player.clicks)")
         await own.until { $0.stage == .copy }
         #expect(own.solo.beat == 0 && own.solo.turn == .play)
         #expect(own.settings.solo.along)
@@ -48,13 +50,15 @@ import Testing
         own.solo.stop()
     }
 
-    /// Trading fours: four bars of the app, four of one's own, with the beats of four seconds before them counted.
+    /// Trading fours: four bars of the app, at once and without a count, and four of one's own, with the beats of four seconds before them on the sign.
     @Test func tradingFours() async throws {
         let own = try Soloing("fours", "ii7-V7-Imaj7*2")
         own.isExact = true
+        let begun = Clock.now
         own.solo.toggle()
         await own.until { $0.solo.beat == 0 }
         #expect(own.solo.turn == .listen && own.stage == .app)
+        #expect(Clock.now - begun < 1 && own.player.clicks.isEmpty, "\(Clock.now - begun) s, \(own.player.clicks.count) ticks")
         await own.until { $0.solo.turn == .soon(12) }
         #expect(own.solo.beat == 4)
         await own.until { $0.solo.turn == .play }
