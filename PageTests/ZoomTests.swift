@@ -174,11 +174,11 @@ private extension CGPoint { var box: CGRect { CGRect(origin: self, size: .zero).
 
     // MARK: One finger does what it did
 
-    /// Larger, one finger still scrolls, chooses, and moves a note, each by what is under it.
-    @Test func oneFingerAtALargerSize() async throws {
+    /// Larger, and at the largest size, one finger still scrolls, chooses, and moves a note, each by what is under it.
+    @Test(arguments: [false, true]) func oneFingerAtALargerSize(_ isLargest: Bool) async throws {
         let page = try await Page(EditorTests.page), app = page.app, own = Spot(bar: 5, voice: 0, event: 1, pitch: 0)
-        try await page.pinch(page.head(own), 60, 160)
-        #expect(try page.space() > 12)
+        if isLargest { try await page.larger(page.head(own)) } else { try await page.pinch(page.head(own), 60, 160) }
+        #expect(try page.space() > (isLargest ? 43 : 12))
         // It scrolls, also aside.
         let start = page.scroll.contentOffset, from = try page.head(own)
         try await app.draw(CGPoint(x: from.x, y: from.y + 60), CGPoint(x: from.x - 120, y: from.y - 60))
@@ -188,6 +188,10 @@ private extension CGPoint { var box: CGRect { CGRect(origin: self, size: .zero).
         let last = Spot(bar: 5, voice: 0, event: 2, pitch: 0)
         try await app.draw(page.head(own), page.head(last), rests: true)
         #expect(app.state == "2 notes, bar 6, right hand")
+        // Drawn sideways from the chosen note, without a rest.
+        try await app.touch(page.head(own))
+        try await app.draw(page.head(own), page.head(last))
+        #expect(app.state == "2 notes, bar 6, right hand" && page.isUntouched)
         // Up by three steps, as many as the note has gone.
         try await app.touch(page.head(own))
         let at = try page.head(own), space = try page.space()
