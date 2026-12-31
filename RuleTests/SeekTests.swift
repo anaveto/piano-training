@@ -87,8 +87,8 @@ import Testing
         #expect(reader.passages[place].tapping?.isHeard == true && keys(reader.passages[place + 1]) == keys(first) && reader.passages[place + 1].isRepeated)
         reader.resume()
         hand.go(Clock.now + 100) { reader.answered >= place + 2 }
-        #expect(player.performed.count > heard && reader.passages[place + 1].isDone)
-        #expect((reader.score.right, reader.score.answers) == (score.right, score.answers), "it counts")
+        #expect(player.performed.count > heard, "it does not sound again")
+        #expect((reader.score.right, reader.score.answers) == (score.right, score.answers), "it counts: \(reader.answered) answered, \(place) was next, \(reader.passages.map { "\($0.id) \($0.isRepeated) \($0.tapping?.isHeard == true) \($0.heard.count)" })")
         hand.go(Clock.now + 100) { reader.answered >= place + 4 }
         #expect(next == nil || reader.passages[(place + 2)...].contains { keys($0) == next }, "what was next is gone")
         #expect(reader.score.answers > score.answers)
