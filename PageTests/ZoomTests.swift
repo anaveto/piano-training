@@ -54,8 +54,8 @@ private extension CGPoint { var box: CGRect { CGRect(origin: self, size: .zero).
         }
         var heads: [Spot] { plate.engraving.piece.lines.flatMap { $0.heads.map { plate.engraving.spots[$0.note] } } }
         var scroll: UIScrollView { app.drawn.views(UIScrollView.self).filter { $0.contentSize.height > 0 && $0.bounds.width > 200 }.max { $0.bounds.height < $1.bounds.height }! }
-        /// The part of the screen on which notes are.
-        var room: CGRect { scroll.convert(scroll.bounds, to: app.drawn.window) }
+        /// The part of the screen on which notes are, below the buttons at the top.
+        var room: CGRect { scroll.convert(scroll.bounds.inset(by: scroll.adjustedContentInset), to: app.drawn.window) }
 
         /// Two fingers around a point, from one distance to the other.
         func pinch(_ point: CGPoint, _ from: Double, _ to: Double, upright: Bool = true) async throws {
@@ -64,19 +64,24 @@ private extension CGPoint { var box: CGRect { CGRect(origin: self, size: .zero).
         }
         /// As large as it gets, each time around the note.
         func larger(_ spot: Spot) async throws {
-            for _ in 0..<3 {
-                let point = try head(spot)
-                try await pinch(point, 40, wide(point))
-                print("DIAG larger at \(point) by \(wide(point)): \(line(spot.bar)?.width ?? -1), \(try head(spot)), room \(room)")
+            for _ in 0..<12 {
+                guard try space(spot.bar) < Zoom.head - 0.1 else { return }
+                let point = try head(spot), (wide, isUpright) = wide(point)
+                try await pinch(point, 40, wide, upright: isUpright)
             }
         }
+        /// As wide as the screen again.
         func smaller(_ point: CGPoint) async throws {
-            for _ in 0..<4 {
-                try await pinch(point, wide(point), 40)
-                print("DIAG smaller at \(point) from \(wide(point)): \(line(0)?.width ?? -1), size \(scroll.contentSize), offset \(scroll.contentOffset)")
+            for _ in 0..<12 where scroll.contentSize.width > scroll.bounds.width + 0.1 {
+                let (wide, isUpright) = wide(point)
+                try await pinch(point, wide, 40, upright: isUpright)
             }
         }
-        private func wide(_ point: CGPoint) -> Double { min(320, 2 * min(point.y - room.minY, room.maxY - point.y) - 10) }
+        /// How far from each other two fingers around a point can be with both on the notes, and whether one above the other.
+        private func wide(_ point: CGPoint) -> (Double, Bool) {
+            let high = 2 * min(point.y - room.minY, room.maxY - point.y) - 10, across = 2 * min(point.x - room.minX, room.maxX - point.x) - 10
+            return (min(320, max(high, across)), high >= across)
+        }
         func keep(_ name: String) { Attachment.record([UInt8](app.drawn.picture.pngData()!), named: name + ".png") }
         var isUntouched: Bool { app.one("Undo", .button)?.traits.contains(.notEnabled) == true }
     }
@@ -159,14 +164,27 @@ private extension CGPoint { var box: CGRect { CGRect(origin: self, size: .zero).
         let spot = Spot(bar: isScan ? 5 : 60, voice: 0, event: 1, pitch: 0)
         /// How far from the middle, in heads.
         func aside() throws -> CGPoint {
-            let room = page.scroll.convert(page.scroll.bounds.inset(by: page.scroll.adjustedContentInset), to: app.drawn.window), at = try page.head(spot), space = try page.space(spot.bar)
+            let room = page.room, at = try page.head(spot), space = try page.space(spot.bar)
             return CGPoint(x: (at.x - room.midX) / space, y: (at.y - room.midY) / space)
         }
         try await page.pinch(page.head(spot), 60, 200)
-        let start = try aside(), old = try page.space(spot.bar)
+        // Beside the picture the notes stand elsewhere than below it: the note itself is brought to the middle.
+        let old = try page.space(spot.bar), way = try aside()
+        page.scroll.contentOffset.x = max(0, page.scroll.contentOffset.x + way.x * old)
+        page.scroll.contentOffset.y += way.y * old
+        try await app.drawn.settle()
+        let start = try aside()
+        #expect(hypot(start.x, start.y) * old < 60, "\(start)")
         for size in [size, Drawn.upright] {
             app.drawn.turn(to: size)
+            var last = ""
+            for step in 0..<60 {
+                let now = "\(page.scroll.bounds) of \(page.scroll.contentSize), inset \(page.scroll.adjustedContentInset.top), \(page.line(spot.bar).map { "\($0)" } ?? "no line")"
+                if now != last { print("DIAG turn \(size) \(step): \(now)"); last = now }
+                try await Task.sleep(for: .milliseconds(16))
+            }
             try await app.drawn.settle()
+            page.keep("turn-\(isScan)-\(Int(size.width))")
             let now = try aside(), space = try page.space(spot.bar)
             #expect(far(start, now) * space < 12, "\(size): \(now) heads from the middle, not \(start)")
             #expect(space <= Zoom.head + 0.5)
@@ -298,8 +316,6 @@ private extension CGPoint { var box: CGRect { CGRect(origin: self, size: .zero).
         }
         // Far away, in a line that has not been made yet: the page goes there, too.
         for bar in [15, 25, 35] {
-            print("DIAG next: \(app.everything.filter { ["Next bar to look at", "Undo", "From here to…", "All like this"].contains($0.label) || $0.identifier == "State" }.map { "\($0.label!) \($0.frame) \($0.isHittable) \($0.isVisible)" })")
-            page.keep("next-\(bar)")
             try await app.tap("Next bar to look at")
             #expect(app.state?.hasPrefix("Bar \(bar): ") == true, "\(app.state ?? "nothing")")
             #expect(page.room.intersects(try page.head(Spot(bar: bar - 1, voice: 0, event: 0, pitch: 0)).box))
