@@ -44,10 +44,11 @@ import Testing
         #expect(parts.first { $0.page == 5 }?.title == "Day Train")
     }
 
-    /// Titles as the list of the app has them where it knows the book, also with a wrong letter; those of another book change nothing.
+    /// Titles as the list of the app has them where it knows the book by most of them, also with a wrong letter; those of another book change nothing, nor do those of one that has only two of five.
     @Test func namesOfAKnownBook() {
         let read = ["GLANT WAVES", "DITHA", "WATER SONG", "BLUE LAMP", "NOT IN THE LIST"], book = ["Ann Example: Giant waves", "Ben Example: Litha", "Water song (Cancao)", "Blue lamp", "Something else"]
-        #expect(BookFile.named(read, [["One", "Two", "Three", "Four", "Five"], book]) == ["Giant waves", "Litha", "Water song (Cancao)", "Blue lamp", "Not In The List"])
+        #expect(BookFile.named(read + ["DAY TRAIN", "COLD TEA"], [["One", "Two", "Three", "Four", "Five"], book + ["Day train", "Cold tea"]]) == ["Giant waves", "Litha", "Water song (Cancao)", "Blue lamp", "Not In The List", "Day train", "Cold tea"])
+        #expect(BookFile.named(read, [book]) == ["Glant Waves", "Ditha", "Water Song", "Blue Lamp", "Not In The List"])
         #expect(BookFile.named(read, []) == ["Glant Waves", "Ditha", "Water Song", "Blue Lamp", "Not In The List"])
         #expect(BookFile.named(["Sonata in C", "Rondo"], []) == ["Sonata in C", "Rondo"])
     }
