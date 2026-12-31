@@ -344,7 +344,7 @@ import Testing
     }
 
     /// "I can't play this" at each: the check-up is soon over.
-    @Test(arguments: [Subject.keys, .rhythm, .technique]) func checkUpThatIsAllTooHard(_ subject: Subject) throws {
+    @Test(arguments: [Subject.keys, .rhythm, .technique, .transposing]) func checkUpThatIsAllTooHard(_ subject: Subject) throws {
         UserDefaults.standard.register(defaults: ["checkUp": true])
         let settings = Settings(), (reader, _, _, hand) = session(subject, settings)
         hand.change = { _, _, _, _ in [] }
