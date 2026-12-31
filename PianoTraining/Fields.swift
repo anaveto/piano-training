@@ -156,7 +156,7 @@ struct Rota {
         if let call = course.call(own.area.part) { return "Goes wrong in music: \(call.ability.name.replacingOccurrences(of: "In music: ", with: "")), \(SkillReport.percent(call.share)) right" }
         guard !own.isNew, let last = course.last(own.area.part) else { return "New: " + learned }
         let days = today - last
-        return "\(learned.capitalizedFirst), last worked on \(days <= 1 ? "yesterday" : "\(days) days ago")"
+        return "\(learned.prefix(1).uppercased() + learned.dropFirst()), last worked on \(days <= 1 ? "yesterday" : "\(days) days ago")"
     }
 
     /// The two ways of reading take turns as two trainings do, and exercises that the user made with those of the app.
