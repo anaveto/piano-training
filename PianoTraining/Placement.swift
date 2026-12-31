@@ -60,26 +60,25 @@ extension Course {
     /// The check-up goes by kinds; Technique by speeds, and extracts by levels.
     var hasKinds: Bool { !climbs && !readsLevels }
 
-    /// The kinds of the path in the order in which they come in, with their items, the easy ones first. The rhythms against each other are one kind from early on to the very
-    /// end, and stand where the path has their last one.
+    /// The kinds of the path in the order in which they come in, with their items, the easy ones first.
     private var kinds: [(name: String, items: [String])] {
         var order: [String] = [], all: [String: [String]] = [:]
         for item in path {
             let own = kind(of: item)
-            if subject == .rhythm { order.removeAll { $0 == own } }
-            if all[own] == nil || subject == .rhythm { order.append(own) }
+            if all[own] == nil { order.append(own) }
             all[own, default: []].append(item)
         }
         return order.map { ($0, all[$0]!) }
     }
 
-    /// So many kinds are asked: the first ones all, and of the others one in each stretch, that with the most in it.
+    /// So many kinds are asked: the first ones all, and of the others one in each stretch, that with the most in it. The last rhythm of the path tells of all.
     private var plan: [String] {
         let all = kinds, most = subject.isPlayed ? 12 : 30, first = most / 2
         guard all.count > most else { return all.map(\.name) }
         let size = Double(all.count - first) / Double(most - first)
         return all[..<first].map(\.name) + (0..<most - first).map { number in
             let part = all[first + Int(Double(number) * size)..<first + Int(Double(number + 1) * size)]
+            if subject == .rhythm, number == most - first - 1 { return part.last!.name }
             return part.first { $0.items.count == part.map(\.items.count).max() }!.name
         }
     }
