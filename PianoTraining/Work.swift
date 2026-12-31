@@ -26,7 +26,7 @@ enum Turn: Equatable { case listen, soon(Int), play }
     func done()
     /// What was heard is looked for: when the player says so, it is heard once more.
     var asksAgain: Bool { get }
-    func again()
+    func replay()
     /// A part of it is over, and it waits until it is told to go on, as before the beginning.
     var isBetween: Bool { get }
     /// A pause: what stands open comes again when it goes on.
@@ -45,7 +45,7 @@ extension Engine {
     var asksDone: Bool { false }
     func done() {}
     var asksAgain: Bool { false }
-    func again() {}
+    func replay() {}
     var isBetween: Bool { false }
     var turn: Turn? { nil }
     var takesTurns: Bool { turn != nil }
@@ -178,7 +178,7 @@ struct WorkPage: ViewModifier {
             }
             .sheet(isPresented: $isSet) { SettingsMenu(subject: engine.course.subject, practice: practice) }
             // In free tempo it says that the round is over, or that what is looked for is to be heard once more: a pause is the button's there.
-            .onPedal { if !isOn || settings.pedal != 64 || !engine.usesRightPedal { if running, engine.asksDone { engine.done() } else if running, engine.asksAgain { engine.again() } else { toggle() } } }
+            .onPedal { if !isOn || settings.pedal != 64 || !engine.usesRightPedal { if running, engine.asksDone { engine.done() } else if running, engine.asksAgain { engine.replay() } else { toggle() } } }
             .onAppear {
                 before = before ?? statistics.today(home)
                 midi.onKey = { note, down, time, velocity in

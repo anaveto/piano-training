@@ -114,7 +114,7 @@ import Testing
         hand.go(Clock.now + 60) { reader.passages[1].seeking?.next == 2 }
         for count in 2...4 {
             #expect(reader.asksAgain && !reader.asksDone)
-            reader.again()
+            reader.replay()
             #expect(player.performed.count == count && player.performed[count - 1].notes.map(\.key) == player.performed[0].notes.map(\.key))
             #expect(reader.passages[1].seeking?.next == 2 && reader.playing == 1)
             hand.go(Clock.now + 0.5)
@@ -124,7 +124,7 @@ import Testing
         #expect(reader.passages[1].score.points == Double(reader.passages[1].score.count))
         #expect(player.performed.count == 4)
         while !reader.asksAgain { hand.go(Clock.now + 0.05) }
-        reader.again()
+        reader.replay()
         #expect(reader.phase == .playing)
         hand.go(Clock.now + 100) { reader.answered >= 4 }
         #expect((reader.score.right, reader.score.answers) == (2, 2))
@@ -212,7 +212,7 @@ import Testing
         #expect(own.asksAgain && !own.asksDone)
         let hand = Hand(own.rows, statistics)
         hand.go(Clock.now + 60) { own.rows.turn == .play }
-        own.again()
+        own.replay()
         #expect(player.performed.count == 2)
         hand.go(Clock.now + 60) { own.part != .rows || own.rows.phase == .stopped }
         #expect((own.score.right, own.score.answers) == (1, 1))

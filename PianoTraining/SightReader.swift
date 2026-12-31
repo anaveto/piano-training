@@ -207,7 +207,7 @@ final class SightReader {
     let course: Course
     /// A round in free tempo runs: it has no end but the player's word, `done()`.
     private(set) var asksDone = false
-    /// What was heard is looked for, or sounds before that: at the player's word it is heard once more, `again()`. Nobody has to say that it is found.
+    /// What was heard is looked for, or sounds before that: at the player's word it is heard once more, `replay()`. Nobody has to say that it is found.
     private(set) var asksAgain = false
     /// Under which training its errors are counted.
     @ObservationIgnored private var home = Subject.keys
@@ -827,7 +827,7 @@ final class SightReader {
     }
 
     /// Plays what is looked for once more, from its beginning. What was found of it stays found.
-    func again() {
+    func replay() {
         guard phase == .playing, asksAgain else { return }
         let number = passages[playing].tapping?.isHeard == true ? playing : playing - 1
         guard passages.indices.contains(number), passages[number].tapping?.isHeard == true else { return }
@@ -1540,9 +1540,9 @@ final class SightReader {
                 tapping.isHeard = true
                 if question.kind == .bass { tapping.levels = [quiz.chordLevel, quiz.bassLevel] }
                 log.notice("quiz \(item, privacy: .public) asked in \(own.question.key.name, privacy: .public), time \(own.time)\(isAlone ? ", notes alone" : "", privacy: .public)")
-                let first = passage(tapping)
-                if isAlone { first.closeWithSound() }
-                return first
+                let example = passage(tapping)
+                if isAlone { example.closeWithSound() }
+                return example
             } catch {
                 log.error("by ear \(item, privacy: .public): \(error, privacy: .public)")
             }
@@ -2511,7 +2511,7 @@ final class SightReader {
             if isOpen || beginsAtOnce(passages[playing]) { wait() } else { countIn() }
             goOn()
             tellDone()
-            if isOpen { again() }
+            if isOpen { replay() }
             return
         }
         let first = passages[playing], piece = first.piece, tick = first.pace, number = max(0, first.beats.number(at: Double(from))), count = beginsAtOnce(first) ? 0 : first.beats.counted(settings.countdown, at: tick, before: number)
@@ -2614,7 +2614,7 @@ final class SightReader {
             return finish()
         }
         // It was played on to its last note, but one before it was wrong: whoever thinks that it is over hears it once more.
-        if passages[playing].isPlayedThrough, time > touched + Self.breath { again() }
+        if passages[playing].isPlayedThrough, time > touched + Self.breath { replay() }
         // Where there is nothing to play it is over at once.
         if passages[playing].isFree, passages[playing].isDone, answered <= playing { close(passages[playing]) }
         countOff(time)
