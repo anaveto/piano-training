@@ -12,6 +12,7 @@ cd "$work"
 # of the bar; a tremolo has no time of its own beside that of its notes; a voice that ends before a clef is silent up to it; and clefs go in by time, whichever voice
 # they were written with. It goes into a voice in which something begins or ends at its time: a longer note, a whole-bar rest or a voice that crosses over from the other
 # staff would push it to another place, or lose it. A clef that begins a bar stands at the end of the bar before, however long that is, and silence before a clef is exact.
+# The times of a bar are counted in the units (<divisions>) of that bar, not in those of the last one: a file may change them. A clef for a staff that is not there ended the program; it is passed over.
 git apply --reverse --check "$here/clefs.patch" 2>/dev/null || git apply "$here/clefs.patch"
 # The star of a pedal stands before the next "Ped." of its staff and after its own, and signs that follow each other closely push the notes apart; 6.5.0 sets each
 # below its note, one on top of the other.
