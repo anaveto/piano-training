@@ -39,7 +39,7 @@ let cases = [
     (settings.reading, settings.waitForPedal) = (Reading(), false)
     own.begin(&settings); more(&settings)
     // What had its turn today in the session before is there again.
-    (Speeds.shared, Shades.shared) = (Speeds(isKept: false), Shades(isKept: false))
+    anew()
     let s = session(own.subject, settings)
     s.r.start(settings, waiting: false)
     return (s, settings)

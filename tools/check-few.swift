@@ -96,7 +96,7 @@ func turn(_ climb: Climb, _ isClean: Bool) -> Climb.Turn { if case .free = climb
     var settings = Settings(), day = 100
     let course = Course(.passages, settings, folder.appending(path: "course")), statistics = Statistics(folder.appending(path: "statistics"))
     course.today = { day }
-    Speeds.shared = Speeds(isKept: false); Speeds.shared.today = { day }
+    anew(); Speeds.shared.today = { day }
     course.steer(0.8...0.9)
     func turns(_ focus: String?) -> Set<String> {
         course.focus(on: focus)

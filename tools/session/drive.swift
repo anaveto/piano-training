@@ -107,6 +107,10 @@ import Foundation
     /// After a break, or when the exercise was left: what is due again from the beat on. The row at the top may be another one.
     func again() { queue = []; (shown, isOverdue) = (r.current, false); done = done.filter { let w = $0.split(separator: " "); return Int(w[0])! < r.playing || Int(w[0])! == r.playing && Int(w[1])! < r.from } }
 }
+/// What the app keeps beside the folder of a session, as on the first day. What one part of a check leaves there would choose the exercises of the next one: after questions on loudness
+/// Technique asked one more, an exercise without a ladder, and check-session broke off (31 December 2026).
+@MainActor func anew() { (Speeds.shared, Shades.shared, Returning.shared) = (Speeds(isKept: false), Shades(isKept: false), Returning(isKept: false)) }
+
 /// `folder`: that of a session before, which it goes on from.
 @MainActor func session(_ subject: Subject, _ settings: Settings, in folder: URL? = nil) -> (r: SightReader, player: Player, st: Statistics, hand: Hand) {
     Clock.now = Clock.now   // it stands still from here on

@@ -306,7 +306,7 @@ let root = URL(fileURLWithPath: CommandLine.arguments[1])
     }
     func new(_ course: Course) -> [String] { course.areas(new: 1, most: 2).filter(\.isNew).map(\.area.part) }
     for (name, leaps, chords, first) in [("no leap", 0, 1, "Leaps"), ("the first six leaps", 6, 1, "Leaps"), ("all leaps, slow chords", 1000, 0.4, "Chords"), ("no leap, slow chords", 0, 0.4, "Leaps")] {
-        Speeds.shared = Speeds(isKept: false)
+        anew()
         let course = Course(.technique, Settings(), folder.appending(path: name))
         _ = play(course, leaps: leaps, chords: chords)
         let all = course.parts.filter { $0 != Area.dynamics }.map { "\($0) \(Int((100 * course.strength($0)).rounded())) %" }
@@ -320,7 +320,7 @@ let root = URL(fileURLWithPath: CommandLine.arguments[1])
     // Saved by older versions: what they asked, and what comes now.
     for (name, levels, ladder, speeds, leaps) in [("version 19", ["major:p1353": 111.0, "fifties:walking": 44], nil as Int?, true, true), ("version 25", ["major:run": 200, "M:run": 180, "M:solid": 60, "major:octaves": 90], nil, false, true),
                                                   ("version 19, then the leaps in 26", ["major:p1353": 111], 4, true, false), ("version 26", ["major:run": 200, "M:run": 180, "M:solid": 60, "major:octaves": 90], 4, false, false)] {
-        Speeds.shared = Speeds(isKept: false)
+        anew()
         let own = folder.appending(path: name)
         try FileManager.default.createDirectory(at: own, withIntermediateDirectories: true)
         var saved: [String: Any] = ["items": [String: Any](), "asked": 1, "isPlaced": true, "version": 2, "times": [Double](), "seen": [String](), "levels": levels]
