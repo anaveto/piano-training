@@ -13,7 +13,6 @@
 			Assets.xcassets,
 			AutomaticView.swift,
 			BarChoice.swift,
-			BookFile.swift,
 			BookFileView.swift,
 			BooksView.swift,
 			Categories.swift,
