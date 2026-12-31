@@ -32,6 +32,7 @@ final class Soloist {
     /// A round in free tempo: the app plays what it has to play, and then the player has all the time.
     private(set) var isFree = false
     private(set) var asksDone = false
+    private(set) var awaitsKey = false
     /// What is to be copied or answered stays until it is right once.
     @ObservationIgnored private var reading: AtSight?
     /// The line that is looked for in free tempo.
@@ -180,7 +181,7 @@ final class Soloist {
         task?.cancel()
         player.stop()
         player.stopClicks()
-        (beat, left, sounding, pressed, asksDone) = (from - 1, nil, [], [:], false)
+        (beat, left, sounding, pressed, asksDone, awaitsKey) = (from - 1, nil, [], [:], false, false)
     }
 
     func key(_ note: Int, _ down: Bool, at time: Double, velocity: Int = 0) {
@@ -190,6 +191,7 @@ final class Soloist {
         guard down else { return pressed[note] = nil }
         if asksDone {
             struck.append((time, note, velocity, 0, nil))
+            awaitsKey = false
             return follow(note, at: time, velocity, exercise)
         }
         let at = place(time)
@@ -335,7 +337,7 @@ final class Soloist {
         }
         try await pause(begin + seconds(end) - now)
         if isFree {
-            (phase, beat, left, sounding, asksDone) = (.playing, end, nil, [], true)
+            (phase, beat, left, sounding, asksDone, awaitsKey) = (.playing, end, nil, [], true, struck.isEmpty)
             let line = exercise.line
             if !line.isEmpty { follower = Follower(line.indices.map { [$0] }, names: line.map { $0.key % 12 }, sides: line.map { _ in 0 }, starts: Set(line.indices.filter { $0 == 0 || Int(line[$0].on / 4) > Int(line[$0 - 1].on / 4) })) }
             // Whoever began a little before the app was done is in it already.

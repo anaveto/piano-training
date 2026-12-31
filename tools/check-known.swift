@@ -24,7 +24,7 @@ func shown(_ sheet: Sheet) -> [[String: Any]] {
     }
 }
 
-let files = CommandLine.arguments, folder = URL(fileURLWithPath: files[2]), identifier = files.count > 4 ? Identifier(URL(fileURLWithPath: files[3])) : nil, list = PieceList(files.count > 4 ? URL(fileURLWithPath: files[4]) : nil)
+let files = CommandLine.arguments, folder = URL(fileURLWithPath: files[2]), identifier = files.count > 4 ? Identifier(URL(fileURLWithPath: files[3])) : nil, list = files.count > 4 ? CommandLine.pieces(4) : PieceList(nil)
 var words: [String: [KnownPiece.Line]] = [:]
 if let file = ProcessInfo.processInfo.environment["WORDS"] {
     for line in try String(contentsOfFile: file, encoding: .utf8).split(separator: "\n") {
@@ -33,7 +33,7 @@ if let file = ProcessInfo.processInfo.environment["WORDS"] {
     }
 }
 var pages = 0, changed = 0
-for line in try String(contentsOfFile: files[1], encoding: .utf8).split(separator: "\n").map({ $0.components(separatedBy: "\t") }) {
+for line in CommandLine.rows(1, 3) {
     guard let image = picture(line[1]), let file = FileManager.default.contents(atPath: line[2]), var sheet = try? Sheet(file: file) else { check(false, "\(line[0]) is not there"); continue }
     sheet.repairRhythm()
     let own = ScanRepair.plain(sheet, file: file, picture: image)

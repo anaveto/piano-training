@@ -11,7 +11,7 @@ func check(_ right: Bool, _ what: String) {
 }
 
 @MainActor func go() throws {
-    let list = PieceList(URL(fileURLWithPath: CommandLine.arguments[1])), folder = URL(fileURLWithPath: CommandLine.arguments[2])
+    let list = CommandLine.pieces(1), folder = CommandLine.folder(2)
     print(list.works.count, "works,", list.bare.count, "titles,", list.composers.count, "composers")
     check(PieceList.split("Chopin, Op.9/2 – Nocturne; K331; Dvořák ♭") == ["chopin", "9", "2", "nocturne", "k", "331", "dvorak", "flat"], "split")
     check(PieceList.slips(Array("moonlihgt".utf8), Array("moonlight".utf8), most: 2) == 1, "two letters in the wrong order are one slip")
