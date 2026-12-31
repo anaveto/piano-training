@@ -170,7 +170,8 @@ private struct Acts: ViewModifier {
         try await scroll(to: row, begins: true, place)
         guard let it = one(row, .button, begins: true) ?? one(row, begins: true) else { return }
         let own = it.traits.contains(.button) ? drawn.views(UIButton.self).map { $0.convert($0.bounds, to: drawn.window) }.first { it.frame.contains(CGPoint(x: $0.midX, y: $0.midY)) }
-            : all.filter { $0.traits.contains(.button) && $0.frame.midX > it.frame.midX && $0.frame.midY > it.frame.minY }.map(\.frame).min { $0.minY < $1.minY }
+            // At the end of the row, or under a long explanation.
+            : all.filter { $0.traits.contains(.button) && $0.frame.midY > it.frame.minY }.map(\.frame).min { $0.minY < $1.minY }
         guard let own else { return _ = Issue.record("\(row) has no menu; \(it.frame)", sourceLocation: place) }
         // The same name may stand in other rows, too: the one in a view that came with the menu, once it has come to rest.
         let behind = Set(drawn.views(UIView.self, in: drawn.window).map(ObjectIdentifier.init))

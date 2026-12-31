@@ -273,6 +273,11 @@ final class BookReader {
         return (works, others, count)
     }
 
+    /// What goes out of these lines with a piece: what gave way to it there, too, its arrangements and the set that it is a number of, or that would come in its place.
+    static func gone(with work: ListedPiece, _ lines: [Line]) -> [String] {
+        Set(lines.filter { $0.works.contains { $0.id == work.id } }.flatMap(\.works).filter { $0.id == work.id || units([work, $0]).count == 1 }.map(\.id)).sorted()
+    }
+
     /// What of these is one piece in print: a sonata with its movements, a number with its arrangements and under each of its names; a set gives way to its numbers.
     private static func units(_ works: [ListedPiece]) -> [(key: String, work: ListedPiece)] {
         let numbers = Dictionary(uniqueKeysWithValues: once(works).map { ($0.id, number($0)) })
@@ -1198,7 +1203,10 @@ final class Books {
     /// Takes a piece out, whoever put it in.
     func takeOut(_ id: String, _ work: ListedPiece) {
         guard var book = self[id] else { return }
-        if book.byHand.contains(work.id) { book.byHand.removeAll { $0 == work.id } } else { book.without = (book.without ?? []) + [work.id] }
+        // What was put in by hand is the last line.
+        let all = BookReader.gone(with: work, Array(contents(book).dropLast(book.byHand.isEmpty ? 0 : 1)))
+        if book.byHand.contains(work.id) { book.byHand.removeAll { $0 == work.id } } else if all.isEmpty { book.without = (book.without ?? []) + [work.id] }
+        if !all.isEmpty { book.without = (book.without ?? []) + all }
         put(book)
     }
     /// Takes out a line that names no piece of the list.
