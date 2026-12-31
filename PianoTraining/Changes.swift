@@ -20,11 +20,11 @@ enum Act: Int, Comparable {
         (.none, "keyErrors techniqueErrors harmonyErrors soloErrors leadsErrors rhythmErrors passageErrors noteErrors byEarErrors theoryErrors chordErrors readings"),
         // What notes, chords and theory ask without a beat: they look at the question itself.
         (.none, "autoNotes autoByEar autoTheory autoChords duration spacing low high keys count repeatCorrect showAnswer roots chords chordSpacing chordRepeat chordShowAnswer byFrequency frequentCount noteRule chordRule byEarRule heardRule theoryRule autoLow autoHigh autoCount showNew askMistaken mistakenWithin noteOrder byEarOrder theoryOrder chordOrder asksNotes autoFrequent autoChosen chordSource inversions otherBass otherWritings omissions rootless rootLowest chordHelp chordHelpAfter chordDuration"),
-        (.none, "theory.place theory.kinds theory.met theory.chosen theory.keys theory.first theory.exact theory.bassLevel theory.chordLevel theory.tempo theory.spacing theory.repeats theory.shows theory.help theory.showNew theory.limited"),
+        (.none, "theory.place theory.kinds theory.met theory.chosen theory.keys theory.first theory.isFree theory.exact theory.bassLevel theory.chordLevel theory.tempo theory.spacing theory.repeats theory.shows theory.help theory.showNew theory.limited"),
     ])
     /// By ear what has a beat is heard once more by the new settings.
     private static func byEar(_ name: String) -> [(Act, String)] {
-        [(.rules, "first exact bassLevel chordLevel tempo"), (.choice, "kinds chosen keys limited"), (.none, "place met spacing repeats shows help showNew")]
+        [(.rules, "first isFree exact bassLevel chordLevel tempo"), (.choice, "kinds chosen keys limited"), (.none, "place met spacing repeats shows help showNew")]
             .map { act, names in (act, names.split(separator: " ").map { "\(name).\($0)" }.joined(separator: " ")) }
     }
     private static let own: [Subject: [String: Act]] = [
