@@ -69,7 +69,8 @@ import Testing
         try await app.see("Pause")
         Drawn.step("remove A")
         try await app.see("Keyboard disconnected", within: 10)
-        #expect(app.one(sign) == nil && app.one("Continue")?.traits.contains(.notEnabled) == true)
+        // The buttons at the top are drawn after the page.
+        try await app.wait(5, "it can still go on") { app.one(sign) == nil && app.one("Continue")?.traits.contains(.notEnabled) == true }
         Drawn.step("add A")
         try await app.see(sign, within: 10)
         Drawn.step("pedal")

@@ -88,7 +88,7 @@ import WebKit
         #expect(app.all.contains { $0.value == "2-3" } || app.drawn.views(UITextField.self).contains { $0.text == "2-3" })
         try await app.tap("Look at them")
         try await app.wait(5, "the two pages") { app.drawn.views(PDFView.self).first?.document?.pageCount == 2 }
-        #expect(app.one("Print", .button)?.traits.contains(.notEnabled) == false)
+        try await app.wait(5, "it can be printed") { app.one("Print", .button)?.traits.contains(.notEnabled) == false }
         try await app.tap("Done")
         try await app.see("Print the original pages")
         try await app.close()
