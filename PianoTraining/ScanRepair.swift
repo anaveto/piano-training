@@ -7,7 +7,7 @@ import Foundation
 /// stands alone and can be taken back alone.
 enum ScanRepair {
     struct Change: Identifiable, Equatable {
-        enum Kind: String, CaseIterable { case octaveLine, clef, doubleSign, sign, turn, bar, known }
+        enum Kind: String, CaseIterable { case octaveLine, clef, doubleSign, sign, turn, bar, known, later }
         /// One note: its chord by bar, voice and place in the picture, which one of the chord from below, and what changes in it.
         struct Note: Equatable { let bar: Int, voice: Int, spot: CGPoint, rank: Int, steps: Int, was: Int, now: Int }
         let id: Int, kind: Kind, bars: ClosedRange<Int>, staff: Int
@@ -22,8 +22,11 @@ enum ScanRepair {
         var clef: Sheet.Clef?
         /// An ornament's name in MusicXML that its first note had, and the one that it gets.
         var mark: (was: String?, now: String?) = (nil, nil)
-        /// Its bar before and after, where the known piece decided (KnownPiece.swift).
-        struct Swap: Equatable { let was: Sheet.Bar, now: Sheet.Bar }
+        /// Its bar before and after, where the known piece decided (KnownPiece.swift); with its slurs all that stands in it, where a later version read it otherwise (ScanKept.swift).
+        struct Swap: Codable, Equatable {
+            struct Arcs: Codable, Equatable { var was: [Arc], now: [Arc] }
+            var was: [Sheet.Bar], now: [Sheet.Bar], arcs: Arcs? = nil
+        }
         var swap: Swap?
 
         static func == (a: Change, b: Change) -> Bool { a.id == b.id && a.kind == b.kind && a.bars == b.bars && a.staff == b.staff && a.text == b.text && a.notes == b.notes && a.clef == b.clef && a.mark == b.mark && a.swap == b.swap }
@@ -39,7 +42,7 @@ enum ScanRepair {
         private func moved(_ sheet: Sheet, _ way: Int) -> Sheet {
             var out = sheet
             // What stands beside the notes stays: signs may have come since.
-            if let swap, out.bars.indices.contains(bars.lowerBound) { let own = way > 0 ? swap.now : swap.was; (out.bars[bars.lowerBound].voices, out.bars[bars.lowerBound].time, out.bars[bars.lowerBound].ticks, out.bars[bars.lowerBound].isRepaired) = (own.voices, own.time, own.ticks, own.isRepaired) }
+            if let swap, swap.arcs != nil { out = out.with(swap, at: bars.lowerBound, back: way < 0) } else if let swap, out.bars.indices.contains(bars.lowerBound) { let own = way > 0 ? swap.now[0] : swap.was[0]; (out.bars[bars.lowerBound].voices, out.bars[bars.lowerBound].time, out.bars[bars.lowerBound].ticks, out.bars[bars.lowerBound].isRepaired) = (own.voices, own.time, own.ticks, own.isRepaired) }
             for note in notes where out.bars.indices.contains(note.bar) && out.bars[note.bar].voices.indices.contains(note.voice) {
                 guard let event = out.bars[note.bar].voices[note.voice].events.firstIndex(where: { $0.spot == note.spot && $0.pitches.indices.contains(note.rank) }) else { continue }
                 var pitch = out.bars[note.bar].voices[note.voice].events[event].pitches[note.rank]

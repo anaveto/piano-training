@@ -260,6 +260,44 @@ index 0000000..1c602e3
 +}
 +
 +} // namespace vrv
+diff --git a/src/iomusxmlinput.cpp b/src/iomusxmlinput.cpp
+index 11f6148..397f543 100644
+--- a/src/iomusxmlinput.cpp
++++ b/src/iomusxmlinput.cpp
+@@ -2798,7 +2798,9 @@ void MusicXmlInput::ReadMusicXmlDirection(
+     if (xmlPedal) {
+         std::string pedalType = xmlPedal.attribute("type").as_string();
+         bool pedalLine = xmlPedal.attribute("line").as_bool();
+-        const pedalLog_DIR pedalDir = ((pedalType != "continue") && (pedalType != "discontinue"))
++        // A line that resumes or is discontinued has no hook there
++        const bool isOpen = ((pedalType == "resume") || (pedalType == "discontinue"));
++        const pedalLog_DIR pedalDir = ((pedalType != "continue") && (pedalLine || !isOpen))
+             ? ConvertPedalTypeToDir(pedalType)
+             : pedalLog_DIR_NONE;
+         if (pedalDir != pedalLog_DIR_NONE) {
+@@ -2807,7 +2809,11 @@ void MusicXmlInput::ReadMusicXmlDirection(
+             // pedal->SetN(xmlPedal.attribute("number").as_string());
+             pedal->SetPlace(place(xmlPedal));
+             pedal->SetDir(pedalDir);
+-            if (pedalLine) pedal->SetForm(PEDALSTYLE_line);
++            if (pedalLine) {
++                pedal->SetForm(xmlPedal.attribute("sign").as_bool() ? PEDALSTYLE_pedline : PEDALSTYLE_line);
++            }
++            if (pedalType == "resume") pedal->SetLstartsym(LINESTARTENDSYMBOL_none);
++            if (pedalType == "discontinue") pedal->SetLendsym(LINESTARTENDSYMBOL_none);
+             if (xmlPedal.attribute("abbreviated")) {
+                 pedal->SetGlyphAuth("smufl");
+                 AttModule::SetExternalsymbols(pedal, "glyph.num", "U+E651");
+@@ -5128,7 +5134,9 @@ pedalLog_DIR MusicXmlInput::ConvertPedalTypeToDir(const std::string &value)
+ {
+     static const std::map<std::string, pedalLog_DIR> PedalType2Dir{
+         { "start", pedalLog_DIR_down }, //
++        { "resume", pedalLog_DIR_down }, //
+         { "stop", pedalLog_DIR_up }, //
++        { "discontinue", pedalLog_DIR_up }, //
+         { "sostenuto", pedalLog_DIR_down }, //
+         { "change", pedalLog_DIR_bounce } //
+     };
 diff --git a/src/page.cpp b/src/page.cpp
 index da7c0dd..b2a26de 100644
 --- a/src/page.cpp
@@ -284,10 +322,10 @@ index da7c0dd..b2a26de 100644
      AdjustTupletsXFunctor adjustTupletsX(doc);
      this->Process(adjustTupletsX);
 diff --git a/src/pedal.cpp b/src/pedal.cpp
-index c73349f..5489d2f 100644
+index c73349f..09b3e02 100644
 --- a/src/pedal.cpp
 +++ b/src/pedal.cpp
-@@ -76,6 +76,56 @@ void Pedal::Reset()
+@@ -76,6 +76,60 @@ void Pedal::Reset()
      m_endJoint = PedalLineJoint::None;
      m_startJoint = PedalLineJoint::None;
      m_drawingPedalStyle = PEDALSTYLE_NONE;
@@ -329,6 +367,10 @@ index c73349f..5489d2f 100644
 +    const int gap = Pedal::GetSpaceBetween(doc, staffSize);
 +    if (isStar) {
 +        const Object *system = this->GetFirstAncestor(SYSTEM);
++        // At the end of the system it stays within it
++        if (system && (system->GetLast(MEASURE) == measure)) {
++            left = std::min(left, measure->GetDrawingX() + measure->GetRightBarLineXRel() - width);
++        }
 +        if (m_nextPedal && (m_nextPedal->GetFirstAncestor(SYSTEM) == system)) {
 +            const Measure *next = vrv_cast<const Measure *>(m_nextPedal->GetFirstAncestor(MEASURE));
 +            left = std::min(left, m_nextPedal->GetSymbolExtent(doc, next, staffSize).first - gap - width);
@@ -344,6 +386,28 @@ index c73349f..5489d2f 100644
  }
  
  char32_t Pedal::GetPedalGlyph() const
+diff --git a/src/preparedatafunctor.cpp b/src/preparedatafunctor.cpp
+index d041781..3740e39 100644
+--- a/src/preparedatafunctor.cpp
++++ b/src/preparedatafunctor.cpp
+@@ -1037,6 +1037,7 @@ FunctorCode PreparePedalsFunctor::VisitPedal(Pedal *pedal)
+                 active.grpId = ++m_nextGrpId;
+             }
+             if (!pedal->HasVgrp()) pedal->SetDrawingGrpId(active.grpId);
++            if (pedal->GetLstartsym() == LINESTARTENDSYMBOL_none) pedal->SetStartJoint(PedalLineJoint::Connected);
+             active.pedal = pedal;
+             break;
+         case pedalLog_DIR_half:
+@@ -1075,6 +1076,9 @@ FunctorCode PreparePedalsFunctor::VisitPedal(Pedal *pedal)
+             if (active.pedal) {
+                 if (active.pedal->GetStart() != pedal->GetStart()) {
+                     active.pedal->SetEnd(pedal->GetStart());
++                    if (pedal->GetLendsym() == LINESTARTENDSYMBOL_none) {
++                        active.pedal->SetEndJoint(PedalLineJoint::Connected);
++                    }
+                 }
+                 if (!pedal->HasVgrp()) pedal->SetDrawingGrpId(active.grpId);
+                 active.pedal = NULL;
 diff --git a/src/resetfunctor.cpp b/src/resetfunctor.cpp
 index 14e778d..593c0e1 100644
 --- a/src/resetfunctor.cpp

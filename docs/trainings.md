@@ -121,7 +121,7 @@ Exercises for the hands, in every key. [How it judges](how-it-judges.md#scales-a
 - **Voices and pedal:** the highest or the lowest note of each chord louder than the rest; the right pedal over chord changes, judged by when it comes up.
 - **Left hand:** patterns over chord changes, from Alberti bass to stride and walking bass.
 - **Leaps** from one position of the hand to another and back, the same two for four bars, in major and minor, from a third to four octaves, from single notes to whole chords. The next passage begins on the next note of the key. Both hands go in mirror image, or one after the other. There are also places to find with the hands off the keys.
-- **Hands:** alone, together, contrary or crossed, with the left hand one position behind, or with chords in the left hand.
+- **Hands:** alone, together, contrary or crossed, with the left hand one position behind, or with chords in the left hand. Crossed hands come only where they are chosen, never by themselves.
 - **What stands on the page:** the notes with fingerings, the chord symbol alone, or only the next key to think of.
 - **Beat:** with the metronome, or in free tempo, until the player presses Done. 1 to 9 notes to a beat, dotted, swung or repeated.
 - **Touch:** each hand with a touch and a loudness of its own.
@@ -162,6 +162,7 @@ The app plays bass and chords.
 The player's own music.
 
 - **Where it comes from:** a photo, a screenshot, a MusicXML file, or notes written by hand with the keys. The app reads a picture by itself, on the iPad. It shows each line of the picture above its reading, or beside it. A tap chooses a note or a bar; a finger that rests and is then drawn chooses more. Two fingers make the page larger, until the head of a note is as large as a button. One more tap puts in a sign or takes it away: slurs, ornaments, fingerings, repeats, words and others. An info button explains every button. (Photos need the photo reader; see [Build](../README.md#build).)
+- **A photo is read better later:** the app keeps what it read of a photo. When a later version corrects such readings better, it corrects the piece again, once. Bars that you changed stay as you made them, and what the app reads otherwise there is only offered. The page of the piece says which bars it corrected; you look at them beside the picture and take back what you like. Of a photo from before the app kept its reading, you can let it read the photo again, and you choose bar by bar.
 - **Playing:** with the metronome, as strictly judged as Scales and exercises and with its "Get faster when perfect", or in free tempo, until the player presses Done. The app can play the piece, too. The options of Sight reading are here as well.
 - **Repeats:** a repeated section is played twice, with its first and second endings, D.C., D.S., Fine and coda. While its end is played, the bars to which the music goes back stand right after it, on a sand-coloured ground and with their number above them ("Repeat from bar 9"). The second time the bars that follow on the page stand there. "Repeats as printed" switches this off.
 - **Several movements:** at the end of a movement the app waits. The pedal or the button starts the next one, with a count-off and at its own tempo.

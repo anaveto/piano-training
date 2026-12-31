@@ -549,9 +549,9 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
     expect("ten bars of 4/4 and eleven of 6/8: \(shares(long)) % of the width", shares(long).count == 6 && [0, 1, 3, 4].allSatisfy { shares(long)[$0] > 97 } && (45...80).contains(shares(long)[2]) && (60...90).contains(shares(long)[5]))
     var half = long; for bar in [3, 4, 13] { half.bars[bar].voices[0].events.removeLast(bar < 10 ? 2 : 3); half.bars[bar].voices[1].events = [Sheet.Event(length: bar < 10 ? .init(type: 2) : .init(type: 4, dots: 1))]; half.bars[bar].ticks = bar < 10 ? 960 : 720 }
     expect("the same with half bars before the repeats: \(shares(half)) %", [0, 1, 3, 4].allSatisfy { shares(half)[$0] > 97 })
-    var keys = sheet([(0, Array(repeating: quarters, count: 9).joined(separator: " | "))]); keys.bars[5].sharps = 2
+    var keys = sheet([(0, Array(repeating: quarters, count: 8).joined(separator: " | "))]); keys.bars[5].sharps = 2
     let lines = try! keys.engraved(theEngraver, tolerant: true, flows: true).lines
-    expect("five bars before a new key as three and two, both filled: \(lines) \(shares(keys)) %", lines == [0..<3, 3..<5, 5..<9] && shares(keys).allSatisfy { $0 > 97 })
+    expect("a new key within a line, all filled: \(lines) \(shares(keys)) %", lines == [0..<4, 4..<8] && shares(keys).allSatisfy { $0 > 97 })
     var metres = sheet([(0, Array(repeating: quarters, count: 8).joined(separator: " | "))]); metres.bars[2].time = Sheet.Time(beats: 2, unit: 2)
     expect("a change of metre in the middle: \(shares(metres)) %", shares(metres) == shares(metres).map { max($0, 98) })
     expect("a movement of one line, of one bar: \(shares(long.excerpt(0..<3))) and \(shares(long.excerpt(0..<1))) %", shares(long.excerpt(0..<3))[0] > 97 && shares(long.excerpt(0..<1))[0] < 97)

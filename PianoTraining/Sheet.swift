@@ -98,12 +98,18 @@ struct Sheet: Codable, Equatable {
         /// 4/4 that is counted in halves shows it.
         var sign: [String: String] { counted.map { $0 == Metre(beats, unit).halved && $0 != Metre(beats, unit) } == true ? ["symbol": "cut"] : [:] }
     }
-    /// Dynamics by their name, a hairpin ("crescendo", "diminuendo", "stop" with its number) or the pedal ("pedal start", "pedal stop", "pedal change"); with a text
+    /// Dynamics by their name, a hairpin ("crescendo", "diminuendo", "stop" with its number) or the pedal ("pedal start", "pedal stop", "pedal change"; a line without a hook at
+    /// its beginning or its end "pedal resume" and "pedal discontinue"); with a text
     /// "words", "tempo", "metronome", "rehearsal", "harmony", "jump" and "movement", the name of a part of the work; "segno" and "coda" (SheetSigns.swift).
     struct Sign: Codable, Equatable {
+        /// A pedal that is drawn as a line: all of it, or after the "Ped." with which it begins.
+        enum Line: String, Codable { case whole = "line", signed = "line after Ped." }
         var name: String, number = 1, staff: Int, tick: Int
-        var text: String?, isAbove: Bool?
+        var text: String?, isAbove: Bool?, line: Line?
         var isHairpin: Bool { ["crescendo", "diminuendo", "stop"].contains(name) }
+        var isPedal: Bool { name.hasPrefix("pedal ") }
+        /// Whether the pedal is up after it.
+        var lifts: Bool { ["pedal stop", "pedal discontinue"].contains(name) }
     }
     /// An octave line within a bar: its notes sound so many octaves higher than they stand. `to`: nothing where it goes on to the end of the bar.
     struct Octaves: Codable, Equatable { var staff: Int, from = 0, to: Int?, up: Int }
@@ -301,6 +307,9 @@ struct Sheet: Codable, Equatable {
         // A slur over the edge begins or ends with the passage.
         let slurs = slurs(in: range)
         if !slurs.isEmpty || out.bars.contains(where: \.hasSlurs) { out.set(slurs: slurs.map { own in Slur(from: own.from.moved(-range.lowerBound), to: own.to.moved(-range.lowerBound)) }) }
+        // A pedal line over its beginning is open there.
+        if let own = pedalLine(at: range.lowerBound), out.bars[0].signs?.contains(where: { $0.isPedal && $0.tick == 0 }) != true { out.bars[0].signs = [own] + (out.bars[0].signs ?? []) }
+        out.dropLooseLines()
         guard after, range.upperBound < bars.count, sharps(at: range.upperBound) == sharps(at: range.upperBound - 1), time(at: range.upperBound) == time(at: range.upperBound - 1) else { return out }
         // What sounds on the first beat after it, as one chord for each hand that has a note there, in a bar of one beat.
         let metre = time(at: range.upperBound), beat = metre.unit >= 8 && metre.beats > 3 && metre.beats % 3 == 0 ? 3 * 1920 / metre.unit : 1920 / metre.unit

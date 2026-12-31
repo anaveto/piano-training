@@ -452,7 +452,7 @@ enum KnownPiece {
             if open.contains(where: { !$0.isEmpty }) {
                 let all = open.flatMap(\.self), said = all.count > 3 ? "\(all.count) notes otherwise" : all.map(Self.words).joined(separator: ", ")
                 var mark = ScanRepair.Change(id: id + read.bars.count + bar, kind: .known, bars: bar...bar, staff: open[0].isEmpty ? 1 : 0, text: "The score of the piece has \(said) in bar \(bar + 1).", notes: [])
-                mark.swap = .init(was: new, now: otherwise)
+                mark.swap = .init(was: [new], now: [otherwise])
                 doubts.append(mark)
                 log.notice("known piece: bar \(bar + 1) stays as printed, with a mark; bar \(other + 1) of the score has \(all.map(Self.reason).joined(separator: "; "), privacy: .public)")
             }
@@ -460,7 +460,7 @@ enum KnownPiece {
             log.notice("known piece: bar \(bar + 1) as bar \(other + 1) of the score, \(isWhole ? "with its lengths, it did not add up" : isOdd ? "it did not add up" : "it adds up", privacy: .public); \(sides.flatMap(\.taken).map(Self.reason).joined(separator: "; "), privacy: .public); was \(Self.line(read.bars[bar]), privacy: .public); is \(Self.line(new), privacy: .public)")
             let text = words.isEmpty ? "The lengths" : words.count > 3 ? "\(words.count) notes" : words.joined(separator: ", ")
             var change = ScanRepair.Change(id: id + out.count, kind: .known, bars: bar...bar, staff: hands.count == 1 ? hands.first! : 0, text: "\(text.prefix(1).uppercased() + text.dropFirst()) in bar \(bar + 1), as the piece is known.", notes: [])
-            change.swap = .init(was: read.bars[bar], now: new)
+            change.swap = .init(was: [read.bars[bar]], now: [new])
             out.append(change)
         }
         return (out, doubts)

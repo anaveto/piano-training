@@ -58,7 +58,7 @@ enum EditorWays {
             Way("Row with ↑ and ↓", "The same hand in the row above or below."),
         ]),
         ("In every group", [
-            Way("A sign", "The first tap puts it at what is chosen, the next one takes it away. It is blue where it stands already. A slur, louder, softer and the pedal ask for the note where they end."),
+            Way("A sign", "The first tap puts it at what is chosen, the next one takes it away. It is blue where it stands already. A slur, louder, softer, the pedal and its line ask for the note where they end."),
             Way("Delete", "Takes the chosen notes out; the bar gets shorter by them. For a rest in their place there is “Rest”. Chosen bars of both hands are taken out. What stands there now is chosen."),
             Way("Repeat these bars", "Repeat signs before the first and after the last chosen bar, or both away. At the beginning of a movement the first one is left out, as in print."),
         ]),

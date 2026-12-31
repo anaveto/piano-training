@@ -15,7 +15,8 @@ cd "$work"
 # The times of a bar are counted in the units (<divisions>) of that bar, not in those of the last one: a file may change them. A clef for a staff that is not there ended the program; it is passed over.
 git apply --reverse --check "$here/clefs.patch" 2>/dev/null || git apply "$here/clefs.patch"
 # The star of a pedal stands before the next "Ped." of its staff and after its own, and signs that follow each other closely push the notes apart; 6.5.0 sets each
-# below its note, one on top of the other.
+# below its note, one on top of the other, and the last star of a line beyond its end. A pedal line of MusicXML begins with "Ped." where the file says so, and has no hook
+# where it "resumes" or is "discontinued".
 git apply --reverse --check "$here/pedals.patch" 2>/dev/null || git apply "$here/pedals.patch"
 # A group inside another, as Verovio has it since 6.5.0 (its change 4692): the time of both, a number and a bracket for each.
 git apply --reverse --check "$here/nested.patch" 2>/dev/null || git apply "$here/nested.patch"

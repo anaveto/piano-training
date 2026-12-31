@@ -150,8 +150,8 @@ final class PieceSearch {
 }
 
 extension KnownPiece {
-    /// With what the app holds: its collection, its list and its scores. `pages`: one below the other, as the notes have their places.
-    @MainActor static func look(_ sheet: Sheet, _ fixes: ScanFixes, _ unclear: [Sheet.Place], _ pages: [UIImage]) async -> Found {
+    /// With what the app holds: its collection, its list and its scores. `pages`: one below the other, as the notes have their places. `isQuiet`: nobody waits for it.
+    @MainActor static func look(_ sheet: Sheet, _ fixes: ScanFixes, _ unclear: [Sheet.Place], _ pages: [UIImage], isQuiet: Bool = false) async -> Found {
         let shelf = Pieces.shared.scores
         var words: [Line] = []
         if let first = pages.first { words = await PieceSearch.words(first) }
@@ -161,8 +161,8 @@ extension KnownPiece {
             top += page.size.height
         }
         let began = Date()
-        let found = await Task.detached(priority: .userInitiated) { [words, pictures] in
-            look(sheet, fixes, unclear, words: words, pictures: pictures, identifier: Identifier(PieceSearch.file), list: .shared) { id in
+        let found = await Task.detached(priority: isQuiet ? .utility : .userInitiated) { [words, pictures] in
+            look(sheet, fixes, unclear, words: words, pictures: pictures, identifier: Identifier(PieceSearch.file), list: .shared, cores: isQuiet ? 1 : 4) { id in
                 shelf.flatMap { shelf in shelf.entries.first { $0.id == id }.flatMap { try? Sheet(file: shelf.text($0)) } }
             }
         }.value

@@ -14,9 +14,18 @@ extension Sheet.Event {
 }
 
 extension Sheet.Bar {
+    var unslurred: Sheet.Bar {
+        var own = self
+        for voice in own.voices.indices { for event in own.voices[voice].events.indices {
+            own.voices[voice].events[event].slurs = nil
+            (own.voices[voice].events[event].slurBegins, own.voices[voice].events[event].slurEnds) = (0, 0)
+        } }
+        return own
+    }
+
     /// What stands in it besides the notes, each thing in short.
     fileprivate var things: [String] {
-        var out = (signs ?? []).map { "\($0.name)\($0.text.map { " “\($0)”" } ?? "") at \($0.tick)" }
+        var out = (signs ?? []).map { "\($0.name)\($0.line.map { " as a \($0.rawValue)" } ?? "")\($0.text.map { " “\($0)”" } ?? "") at \($0.tick)" }
         out += (octaves ?? []).map { "\($0.up > 0 ? "8va" : "8vb") x\(abs($0.up)) \($0.staff == 0 ? "right" : "left") \($0.from) to \($0.to.map(String.init) ?? "the end")" }
         out += clefs.map { "clef \($0.sign)\($0.line) \($0.staff == 0 ? "right" : "left") at \($0.tick)" }
         if let time { out.append("metre \(time.beats)/\(time.unit)") }
@@ -69,16 +78,7 @@ extension Sheet {
         return out.isEmpty ? "nothing that can be named" : out.joined(separator: "; ")
     }
 
-    private var unslurred: [Bar] {
-        bars.map { bar in
-            var own = bar
-            for voice in own.voices.indices { for event in own.voices[voice].events.indices {
-                own.voices[voice].events[event].slurs = nil
-                (own.voices[voice].events[event].slurBegins, own.voices[voice].events[event].slurEnds) = (0, 0)
-            } }
-            return own
-        }
-    }
+    var unslurred: [Bar] { bars.map(\.unslurred) }
 
     /// The part of a row that differs, with one before and one after it.
     private static func changes(_ old: [String], _ new: [String]) -> String {
