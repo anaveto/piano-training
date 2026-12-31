@@ -619,7 +619,8 @@ final class Course {
     /// Progressions at work take turns from day to day, as each is worked to its end for the day: a new one goes first, then the one whose last day is longest ago.
     private func inTurn(_ items: [String]) -> String? {
         guard subject == .harmony, !isPlacing else { return nil }
-        return items.map { (item: $0, day: Speeds.shared.day(of: Self.id(harmony: unit($0)))) }.min { $0.day < $1.day }?.item
+        let days = Speeds.shared.days
+        return items.map { (item: $0, day: days[Self.id(harmony: unit($0))] ?? 0) }.min { $0.day < $1.day }?.item
     }
 
     /// The next one of a part of them: the others wait, and new ones of these come in.

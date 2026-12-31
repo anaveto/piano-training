@@ -2671,7 +2671,7 @@ final class SightReader {
     private func gap(before passage: Passage, after last: Passage) -> Int {
         if beginsAtOnce(passage) { return 0 }
         // Counted off anew after the verdicts.
-        if stops(last) { return settings.countdown }
+        if stops(last) { return passage.beats.counted(settings.countdown, at: passage.pace) }
         // Between two rounds in free tempo of the same passage nothing changes.
         if passage.isFree, last.isFree, isSame(passage, last) { return 0 }
         return passage.comesLate ? wait(before: passage, after: last).counted : isOnePiece(passage, after: last) ? 0 : beats(before: passage, after: last)

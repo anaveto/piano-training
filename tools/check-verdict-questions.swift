@@ -470,7 +470,8 @@ func tunes() {
         guard rig.verdict.stage == .told, let judged = rig.verdict.judged else { wrong("not told"); break }
         counted("told")
         if OwnVerdict.tally(rig.subject).asked != tally + (isOpenBook ? 0 : 1) { wrong("\(OwnVerdict.tally(rig.subject)) verdicts after \(tally)\(isOpenBook ? ", though the notes stood there" : "")") }
-        let isTold = rig.tune == nil && rig.ear.map { $0.phase == .shown || $0.isNamed } ?? rig.asker.map { $0.phase == .shown || $0.helps || $0.isNamed } ?? !(rig.chords!.answer.isEmpty && rig.chords!.help.isEmpty)
+        // By ear the page never shows what was asked beside a wrong answer.
+        let isTold = rig.tune == nil && rig.ear == nil && rig.asker.map(\.isAnswerShown) ?? !(rig.chords!.answer.isEmpty && rig.chords!.help.isEmpty)
         let own = rig.given!, behind = own.moments.joined().contains { $0.place == nil }
         if judged.isCorrect != isRight || isRight != judged.mistakes.isEmpty { wrong("judged \(judged.isCorrect), \(judged.mistakes)") }
         if let tune = rig.tune {

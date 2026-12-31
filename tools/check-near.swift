@@ -165,7 +165,9 @@ let part = CommandLine.arguments.dropFirst().first ?? ""
         if percent(own) < 100 { odd.append("\(name): \(percent(own)) %, \(own.reasons.flatMap(\.info).prefix(2))") }
         guard way != .spread, way != .fills, let one = bench.lead(tune, book.all[index].extract, way, sharps) else { continue }
         let written = chords(one, hands), low = way == .block || way == .guide ? 12 : -12
-        guard let place = written.indices.dropFirst().first(where: { written[$0].keys.map { $0 % 12 } != written[$0 - 1].keys.map { $0 % 12 } && written[$0].keys.count > 1 }), 24...100 ~= written[place].keys[0] + low else { continue }
+        guard let place = written.indices.dropFirst().first(where: { written[$0].keys.map { $0 % 12 } != written[$0 - 1].keys.map { $0 % 12 } && written[$0].keys.count > 1 }), 24...100 ~= written[place].keys[0] + low,
+              // For its range the page may have turned back: where the other octave is nearer, that is right.
+              case let before = written[place - 1].keys, way(before, written[place].keys.map { $0 + low }) > way(before, written[place].keys) else { continue }
         far += 1
         if play(one, hands, instead: [place: written[place].keys.map { $0 + low }])[place] { accepted.append("\(name): \(names(written[place - 1].keys)), then \(names(written[place].keys.map { $0 + low }))") }
     } }

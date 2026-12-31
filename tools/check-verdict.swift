@@ -98,8 +98,9 @@ func expect(_ name: String, _ ok: Bool) { if !ok { failed += 1 }; print(ok ? "ok
         guard r.phase == .playing, r.playing == playing + 1 else { odd.append("does not go on: \(r.phase), \(r.playing) after \(playing)"); break }
         let next = r.passages[r.playing]
         if !isFree, !next.isFree, next.tapping?.isHeard != true {
-            let beats = (next.start + next.sounds(0) * next.tick - now) / (next.tick * Double(next.beat))
-            if beats < Double(settings.countdown) - 0.01 { odd.append("counted off for \(beats) beats") }
+            // What is set is a time, in beats at 60 a minute.
+            let seconds = next.start + next.sounds(0) * next.tick - now, least = Double(next.beats.span(next.beats.counted(settings.countdown, at: next.pace))) * next.pace
+            if seconds < least - 0.01 { odd.append("counted off for \(seconds) s, not \(least)") }
         }
         hand.again()
     }
@@ -167,9 +168,9 @@ func expect(_ name: String, _ ok: Bool) { if !ok { failed += 1 }; print(ok ? "ok
         let (r, player, _, hand) = session(.keys, own)
         r.start(own, waiting: false)
         hand.go(Clock.now + 200) { r.verdict.isOpen }
-        let before = player.performed.count, isNext = r.passages.count > 1 && r.passages[0].isPerformed && r.passages[1].isPerformed
+        let before = player.performed.count
         r.verdict.act(.right); r.verdict.act(.confirm); hand.again(); hand.go(r.passages[1].start + 1)
-        expect("the app's part of the next one sounds after the verdict, not before: \(before), then \(player.performed.count)", isNext && before == 1 && player.performed.count == 2)
+        expect("the app's part of the next one sounds after the verdict, not before: \(before), then \(player.performed.count)", r.passages[0].isPerformed && r.passages[1].isPerformed && before == 1 && player.performed.count == 2)
         r.stop()
     }
     UserDefaults.standard.register(defaults: ["checkUp": true])

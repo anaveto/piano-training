@@ -2238,10 +2238,11 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
             func judged() -> Int { reader.passages.prefix(reader.answered).filter { !$0.isBefore }.count }
             /// Over: it is judged in a moment.
             func isUp(_ own: Passage) -> Bool { !own.isBefore && own.isScheduled && Clock.now > own.end + 0.01 }
+            func firstUp() -> Int? { reader.passages.firstIndex { !$0.isBefore }.flatMap { isUp(reader.passages[$0]) ? $0 : nil } }
             if way == "just over" {
-                hand.go(Clock.now + 3000) { reader.phase == .stopped || reader.answered < reader.passages.count && isUp(reader.passages[reader.answered]) }
+                hand.go(Clock.now + 3000) { reader.phase == .stopped || firstUp() != nil }
                 if reader.phase == .stopped { odd.append("\(way): it stopped"); continue }
-                over = reader.answered; reader.pause()
+                over = firstUp()!; reader.pause()
             } else if way == "the last one" {
                 isOver = true
                 hand.go(Clock.now + 9000) { reader.phase == .stopped }
