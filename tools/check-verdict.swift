@@ -298,7 +298,8 @@ func expect(_ name: String, _ ok: Bool) { if !ok { failed += 1 }; print(ok ? "ok
             // Where the hands begin with rests, it goes on with the beat of their first note.
             expect("the music waits for it", r.phase == .paused && r.playing == 1 && r.from <= first && own.next == first)
             _ = notices.act(.confirm); r.resume(); hand.again()
-            expect("then it is counted off anew", r.phase == .playing && r.passages[1].start + r.passages[1].sounds(r.from) * r.passages[1].tick - Clock.now >= Double(settings.countdown) * r.passages[1].tick * Double(r.passages[1].beat) - 0.01 && notices.open == nil)
+            let number = max(0, own.beats.number(at: Double(r.from))), before = own.beats.span(own.beats.counted(settings.countdown, at: own.pace, before: number), before: number)
+            expect("then it is counted off anew", r.phase == .playing && own.start + own.sounds(r.from - before) * own.pace >= Clock.now - 0.01 && before > 0 && notices.open == nil)
         } else {
             let start = next.start
             hand.go(start - 0.05)

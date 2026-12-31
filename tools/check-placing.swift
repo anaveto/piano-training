@@ -37,13 +37,14 @@ let took: [Subject: Double] = [.notes: 10.4, .chords: 7, .theory: 24, .byEar: 14
             let course = Course(subject, Settings(), home())
             course.begin()
             guard let plan = course.placement?.plan else { odd.append("no plan"); continue }
+            let ends = knows < plan.count ? course.path.firstIndex { course.kind(of: $0) == plan[knows] }! : course.path.count
             begins.insert(course.path.first { course.kind(of: $0) == plan[0] }!)
             var asked: [String] = [], shares = [0.0], last: String?
             while course.isPlacing, asked.count < 100 {
                 let item = course.next(not: last)
                 if item == last, course.path.filter({ course.kind(of: $0) == course.kind(of: item) }).count > 1 { twice.insert(item) }
                 (last, asked) = (item, asked + [item])
-                answer(course, item, plan.firstIndex(of: course.kind(of: item))! < knows, passes: passes)
+                answer(course, item, plan.firstIndex(of: course.kind(of: item)).map { $0 < knows } ?? (course.path.firstIndex(of: item)! < ends), passes: passes)
                 if let left = course.placingLeft?.share { shares.append(left) }
             }
             first.insert(asked[0]); most = max(most, asked.count)

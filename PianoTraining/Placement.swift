@@ -208,10 +208,11 @@ extension Course {
     }
     private var hasDepth: Bool { [.notes, .chords, .theory, .rhythm].contains(subject) }
     /// Once the kinds are found: one of those that go well, from the middle between what goes well and what does not, until that is found to an eighth of the path.
+    /// Of the rhythms most are not among the kinds that are asked, and any of them tells.
     private func deeper(_ own: Placement) -> String? {
-        guard !subject.isPlayed, own.target(isPlayed: false, looks: 0) == nil, let (from, to) = reach(own), to - from > max(8, path.count / 8) else { return nil }
+        guard !subject.isPlayed || subject == .rhythm, own.target(isPlayed: subject.isPlayed, looks: 0) == nil, let (from, to) = reach(own), to - from > max(8, path.count / 8) else { return nil }
         let good = Set((own.plan ?? []).filter(own.isRight)), middle = (from + to) / 2
-        return path.indices.filter { $0 > from && $0 < to && !own.asked.contains(path[$0]) && good.contains(kind(of: path[$0])) }.min { abs($0 - middle) < abs($1 - middle) }.map { path[$0] }
+        return path.indices.filter { $0 > from && $0 < to && !own.asked.contains(path[$0]) && (subject == .rhythm || good.contains(kind(of: path[$0]))) }.min { abs($0 - middle) < abs($1 - middle) }.map { path[$0] }
     }
     /// So many questions are asked at least, where they take 7 to 14 seconds each: the rest look for what is missing among that which is known.
     private var gapQuestions: Int { subject == .notes ? 16 : [.chords, .byEar].contains(subject) ? 12 : 0 }
@@ -410,8 +411,15 @@ extension Course {
         // The hardest one that is asked went well: so may what comes after it.
         let isAll = own.plan?.last.map(own.isRight) == true
         var passed: Set<String> = own.good ?? [], unasked: [String] = []
+        // The rhythms before the last one that went well.
+        let before = subject == .rhythm ? reach(own).map { Set(path[...$0.from]) } ?? [] : []
         for (index, kind) in all.enumerated() {
             if let verdict = verdicts[index] { passed.formUnion(verdict == 2 ? kind.items[...] : verdict == 1 ? kind.items[..<Self.easy(kind.items)] : []) } else {
+                if before.contains(kind.items.last!) {
+                    passed.formUnion(kind.items)
+                    unasked.append(kind.items[Self.easy(kind.items) - 1])
+                    continue
+                }
                 // One that was not asked is taken as most of the two before it and the two after it are, and asked first of all on the next day.
                 let after = Array(verdicts[index...].compactMap { $0 }.prefix(2)), near = (verdicts[..<index].compactMap { $0 }.suffix(2) + after + Array(repeating: isAll ? 2 : 0, count: 2 - after.count)).sorted()
                 guard !near.isEmpty, near[(near.count - 1) / 2] > 0 else { continue }

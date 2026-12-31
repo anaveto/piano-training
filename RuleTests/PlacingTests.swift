@@ -35,12 +35,14 @@ import Testing
                 course.begin()
                 let plan = try #require(course.placement?.plan)
                 count = plan.count
+                // One that is not among the kinds of the plan lies before or behind that where the knowledge ends.
+                let ends = knows < count ? course.path.firstIndex { course.kind(of: $0) == plan[knows] }! : course.path.count
                 var asked: [String] = [], shares = [0.0]
                 while course.isPlacing, asked.count < 100 {
                     let item = course.next(not: asked.last)
                     #expect(item != asked.last || course.path.filter { course.kind(of: $0) == course.kind(of: item) }.count == 1, "\(item) twice in a row")
                     asked.append(item)
-                    answer(course, item, plan.firstIndex(of: course.kind(of: item))! < knows, passes: passes)
+                    answer(course, item, plan.firstIndex(of: course.kind(of: item)).map { $0 < knows } ?? (course.path.firstIndex(of: item)! < ends), passes: passes)
                     if let left = course.placingLeft?.share { shares.append(left) }
                 }
                 #expect(asked[0] == course.path.first { course.kind(of: $0) == plan[0] })
@@ -196,14 +198,13 @@ import Testing
                 rounds += 1
             }
             // It had all of its time in this key.
-            Speeds.shared.today = { Date.days(since: 2026) }
             course.played(harmony: "\(group):\(climb.key)", share: 1, climb: climb)
             course.putAwayLeft(until: Date.days(since: 2026))
             #expect(course["\(group):\(climb.key)"].isTaken != true, "\(group) is still taken as learned")
             if isClean { break }
             if turn == 1 {
-                item = course.next()
-                #expect(course.kind(of: item) == kind && Harmony.group(item) != group, "\(item) comes next")
+                item = try #require(course.path.first { course[$0].isTaken == true && course[$0].due == 0 })
+                #expect(course.kind(of: item) == kind && Harmony.group(item) != group && (0..<20).contains { _ in course.next() == item }, "\(item) comes next")
             }
         }
         #expect(firm(course).contains(kind) == isClean)

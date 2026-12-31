@@ -625,8 +625,8 @@ let ways = ["right, says right", "wrong, says wrong", "right, says wrong", "wron
     let other = judged()
     expect(other?.isCorrect == false && other?.mistakes == [.init(note: 0)] , "chord: the lowest note is the mistake, \(other as Any)")
     own = next()
-    // Whatever the lowest note is: over C♭ the seventh of D♭7 comes first.
-    let root = own.first { root in Set(own.map { ($0 - root + 120) % 12 }) == [0, 4, 7, 10] }!, three = own.filter { ($0 - root + 120) % 12 != 10 }
+    // Whatever the lowest note is: over C♭ the seventh of D♭7 comes first, and it may be one that is not in the chord.
+    let root = own.first { root in Set(own.map { ($0 - root + 120) % 12 }).isSuperset(of: [0, 4, 7, 10]) }!, three = own.filter { ($0 - root + 120) % 12 != 10 }
     three.forEach { chord.key($0, true) }; three.forEach { chord.key($0, false) }
     chord.verdict.act(.right)
     expect(chord.verdict.judged?.isCorrect == false && chord.verdict.judged?.mistakes == [] && chord.given?.isIncomplete == true, "chord: without its seventh, \(own) for \(chord.chords?.symbol ?? ""): \(chord.verdict.judged as Any), \(chord.given as Any)")

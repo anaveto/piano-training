@@ -692,7 +692,7 @@ final class SightReader {
             return finish()
         }
         // One that is over is judged at once: during the pause the next one stands there, and its tempo.
-        if judging, phase == .playing, !isFree, passages[answered].next == nil, Self.now > passages[answered].end, isWaiting {
+        if judging, phase == .playing, !isFree, answered < passages.count, passages[answered].next == nil, Self.now > passages[answered].end, isWaiting {
             log.notice("judged now, as it was over before the pause: \(self.passages[self.answered].id, privacy: .public)")
             passages[answered].leave()
             answer()
