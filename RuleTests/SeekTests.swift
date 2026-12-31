@@ -155,6 +155,13 @@ import Testing
         #expect(!stopped.isThrough && !stopped.isFound, "\(stopped)")
     }
 
+    /// A chord with the root in both hands, by its symbol: it is there with its last key, in whichever order they come and however long the other hand takes. By ear one of the two is enough.
+    @Test(arguments: [[48, 60, 64, 67], [67, 64, 60, 48], [60, 64, 67, 36]]) func theRootInBothHands(_ keys: [Int]) {
+        func after(_ count: Int, _ octaves: Seeking.Octaves) -> Seeking { keys.prefix(count).enumerated().reduce(into: Seeking([[48, 60, 64, 67], [50]], octaves: octaves)) { $0.hear($1.element, at: Double($1.offset)) } }
+        #expect(after(3, .each).next == 0 && after(4, .each).next == 1 && after(4, .each).sorts == [.right, .right, .right, .right])
+        #expect(after(4, .any).next == 1)
+    }
+
     /// Played on to the end with a wrong key on the way: after two seconds of silence it is heard once more by itself, and then found.
     @Test func playedOnToTheEnd() throws {
         let (reader, hand) = try reader(3)

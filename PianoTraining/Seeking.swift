@@ -5,12 +5,13 @@ import Foundation
 struct Seeking {
     /// What a key was. `open`: it may begin the music again, or be a wrong one; the next key tells.
     enum Sort { case right, wrong, open }
-    /// How the keys stand for the notes: as they sounded; all of them in one octave, whichever it is; each in any octave.
-    enum Octaves { case same, one, any }
+    /// How the keys stand for the notes: as they sounded; all of them in one octave, whichever it is; each in any octave, one key for all notes of its tone; the same, and each note
+    /// needs a key of its own: a chord with the root in both hands is there with both of them.
+    enum Octaves { case same, one, any, each }
     /// The hands from some step on: what of the step at hand is still to be struck, the octave, and the keys that led there.
     private struct Run { var step: Int, left: Set<Int>, shift: Int?, keys: [Int] = [] }
     /// Keys struck so soon after the last one of a chord belong to it.
-    private static let together = 0.15
+    static let together = 0.15
 
     /// What is struck together, one after the other; and the tones, 0 to 11, that are neither asked for nor wrong with each.
     private let steps: [Set<Int>], free: [Set<Int>], octaves: Octaves
@@ -50,7 +51,7 @@ struct Seeking {
         func near(_ notes: [Int]) -> Int? { notes.filter { ($0 - key) % 12 == 0 }.min { abs($0 - key) < abs($1 - key) } }
         switch octaves {
         case .same: return notes.contains(key) ? (key, 0) : nil
-        case .any: return near(Array(notes)).map { ($0, nil) }
+        case .any, .each: return near(Array(notes)).map { ($0, nil) }
         case .one:
             if let shift { return notes.contains(key - shift) ? (key - shift, shift) : nil }
             return near(Array(notes)).map { ($0, key - $0) }

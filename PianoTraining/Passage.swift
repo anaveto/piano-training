@@ -1496,7 +1496,7 @@ final class Passage {
         steps = Dictionary(grouping: dues.indices) { begin(dues[$0]) }.sorted { $0.key < $1.key }.map(\.value)
         if isSought {
             seeking = Seeking(steps.map { Set($0.map { dues[$0].key }) }, free: steps.map { step in tapping?.tensions.last { $0.tick <= begin(dues[step[0]]) }?.keys ?? [] },
-                              octaves: tapping?.isAnywhere == true ? .any : tapping?.isMovable == true || isAfloat ? .one : .same)
+                              octaves: tapping?.isAnywhere == true ? tapping!.isByEar ? .any : .each : tapping?.isMovable == true || isAfloat ? .one : .same)
             (everStruck, sought, over) = ([], [], steps.isEmpty ? 0 : nil)
             return
         }
@@ -1615,8 +1615,18 @@ final class Passage {
         }
         everStruck.formUnion(steps[before..<step].joined())
         log.notice("sought \(key): \(sort == .right ? "right" : sort == .wrong ? "wrong" : "not known yet", privacy: .public), \(self.step) of \(self.steps.count) found")
-        if seeking!.isFound { over = time }
+        if seeking!.isFound {
+            over = time
+            // What by ear stays hidden is seen here to the last chord.
+            if tapping?.isByEar != true { open(to: piece.ticks) }
+        }
         return mark(sort)
+    }
+
+    /// The search is over, and this key came with its last chord: one of its tones once more, in another octave, too.
+    func isWithLast(_ key: Int, at time: Double) -> Bool {
+        guard isSought, let over, time - over < Seeking.together, let last = steps.last, last.count > 1 else { return false }
+        return last.contains { (dues[$0].key - key) % 12 == 0 }
     }
 
     /// It was played on to the last note, but one before it was wrong.
