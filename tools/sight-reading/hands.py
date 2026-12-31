@@ -141,12 +141,20 @@ def misplaced(root):
     if outer >= OUTER * max(20, both): return 'one hand has the lowest and the highest voice'
 
 
+def clef(root):
+    """Whether a clef is none for the piano, hidden, one of two at one time, or holds already."""
+    if all(len(p.findall('.//clef')) == max([int(e.text) for e in p.iter('staves')] or [1]) for p in root.findall('part')) and not any(clefs.read(c) not in (clefs.TREBLE, clefs.BASS) for c in root.iter('clef')): return None
+    return 'a clef too many, hidden or not for the piano' if any(clefs.tidy(p, staff + 1) for p in root.findall('part') for staff in range(max([int(e.text) for e in p.iter('staves')] or [1]))) else None
+
+
 def pieces(path):
     """The same for whole pieces: Repertoire, Studies, Chorales. The user's own scores stay as they are."""
     import json, lzma, struct
     data = open(path, 'rb').read(); works = json.loads(data[8:8 + struct.unpack('<I', data[4:8])[0]]); bad = []
     for x in works:
-        why = misplaced(ET.fromstring(lzma.decompress(data[x['offset']:x['offset'] + x['length']])))
+        root = ET.fromstring(lzma.decompress(data[x['offset']:x['offset'] + x['length']])); why = misplaced(root) or clef(root)
+        # Verovio counts time in 32 bits: beyond them signs stand anywhere, and the dashes of a "cresc." never end.
+        if not why and max(int(d.text) for d in root.iter('divisions')) >= 2 ** 27: why = 'a time unit too small to count in'
         if why: bad.append((x['id'], 1, 'end', why))
     return path, len(works), bad
 
@@ -161,7 +169,8 @@ def look(path):
     for work, own in rows.items():
         x = works[work]; lines = lzma.decompress(data[x['offset']:x['offset'] + x['length']]).decode().split('\n')
         for bar, bars, line in own:
-            why = apart(ET.fromstring(lines[line]), x['written'], x['source']) if 'written' in x else 'nobody has said what it was written for (`written`)'
+            root = ET.fromstring(lines[line]); why = apart(root, x['written'], x['source']) if 'written' in x else 'nobody has said what it was written for (`written`)'
+            why = why or (None if path.endswith('Own.scores') else clef(root))
             if why: bad.append((x['id'], bar, bars, why))
     return path, count, bad
 
