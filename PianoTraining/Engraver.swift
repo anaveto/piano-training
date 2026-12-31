@@ -841,7 +841,8 @@ private struct Reader {
 
     private func readBack(_ tops: [Int]) throws {
         struct Place: Hashable { let staff: Int, step: Int, bar: Int }
-        let space = Self.space, middle = (tops[0] + 4 * space + tops[1]) / 2
+        // Under a single staff there is no other one that an octave line could belong to.
+        let space = Self.space, middle = tops.count > 1 ? (tops[0] + 4 * space + tops[1]) / 2 : .max
         let table = Dictionary(grouping: clefs) { clef in tops.indices.min { abs(clef.y - tops[$0] - 2 * space) < abs(clef.y - tops[$1] - 2 * space) }! }.mapValues { $0.sorted { $0.x < $1.x } }
         struct Moment: Hashable { let staff: Int, step: Int, start: Int, key: Int }
         // The sign of one of two equal notes that stand side by side holds for both.
