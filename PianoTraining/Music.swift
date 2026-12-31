@@ -3,6 +3,38 @@ import Foundation
 /// "1 beat", "2 beats".
 func counted(_ number: Int, _ word: String) -> String { "\(number) \(word)\(number == 1 ? "" : "s")" }
 
+/// A number that is typed for a setting. It means what the page shows: "1 day" may be kept as 2, "held up to 110%" as 10.
+struct Typing {
+    let range: ClosedRange<Int>, text: (Int) -> String
+
+    static func numbers(_ text: String) -> [Double] { text.matches(of: #/\d+(?:[.,]\d+)?/#).compactMap { Double($0.output.replacing(",", with: ".")) } }
+
+    /// The number that stands there for a value; where words do, the one before the next.
+    func shown(_ value: Int) -> Double {
+        func own(_ value: Int) -> Double? {
+            let all = Self.numbers(text(value))
+            return all.contains(Double(value)) ? Double(value) : all.first
+        }
+        // A sign stands there in words, as "easier".
+        return range.lowerBound < 0 ? Double(value) : own(value) ?? (value < range.upperBound ? own(value + 1).map { $0 - 1 } : nil) ?? Double(value)
+    }
+
+    /// Names of notes have a number that is not theirs alone.
+    var isThere: Bool { range.count > 1 && shown(range.lowerBound) != shown(range.lowerBound + 1) }
+    var ends: ClosedRange<Double> {
+        // None may be told by the number of something else.
+        let ends = [shown(range.lowerBound), shown(range.upperBound), range.contains(0) && !Self.numbers(text(0)).isEmpty ? 0 : shown(range.lowerBound)]
+        return ends.min()!...ends.max()!
+    }
+
+    /// Nothing for what lies outside.
+    func value(_ typed: Double) -> Int? {
+        guard ends.contains(typed) else { return nil }
+        if let own = Int(exactly: typed), range.contains(own), own == 0 || shown(own) == typed { return own }
+        return range.min { abs(shown($0) - typed) < abs(shown($1) - typed) }
+    }
+}
+
 let keyNames = ["C", "C♯", "D", "D♯", "E", "F", "F♯", "G", "G♯", "A", "A♯", "B"]
 let blackKeys: Set = [1, 3, 6, 8, 10]
 
@@ -93,22 +125,16 @@ struct Reading: Codable, Equatable {
     var hasBook: Bool { takes(Self.book) && kinds.isEmpty && metres.isEmpty && marks.isEmpty }
 }
 
-/// In how many of its keys an exercise, or a passage, comes on one day.
-enum KeysADay {
-    /// One at first, and the next one as soon as it goes there at the first tempo; all of them once each does.
-    static let asItGoes = 0
-    static let all = 15
-    static func name(_ count: Int) -> String { count == asItGoes ? "as it goes" : count == all ? "all" : "\(count)" }
-}
-
-/// The first time with an exercise it is only read: with the metronome, or the music waits for the notes. That round is not graded.
+/// The first time with an exercise it is only read: with the metronome, or in free tempo. That round is not graded.
 enum PracticeRound: String, Codable, CaseIterable { case off = "Off", beat = "With the metronome", free = "In free tempo" }
+
+/// Which bars have their number above them, on the page of a piece and in print: as usual in print the first one of each line.
+enum BarNumbers: String, Codable, CaseIterable { case lines = "Each line", bars = "Every bar", none = "None" }
 
 /// How passages of the user's pieces are practised, and how a piece is played by itself.
 struct Playing: Codable, Equatable {
-    /// Before a new passage; and the new keys that one goes on to a day.
+    /// Before a new passage.
     var practice = PracticeRound.free
-    var newKeys = KeysADay.asItGoes
     /// Exercises that Sight reading in free tempo makes a day of bars that went wrong twice.
     var made = 1
     /// Per cent of the firm passages that come in another rhythm.
@@ -118,7 +144,7 @@ struct Playing: Codable, Equatable {
     var within = true
     var heart = true
     func takes(_ item: String) -> Bool { (within || !item.hasSuffix(":in")) && (heart || !item.hasSuffix(":heart")) }
-    /// A piece by itself: per cent of its tempo; no beat, the music waits for the notes; again and again.
+    /// A piece by itself: per cent of its tempo; no beat; again and again.
     var tempo = 100
     var isFree = false
     var repeats = false
@@ -129,6 +155,7 @@ struct Playing: Codable, Equatable {
     var isStrict = true
     /// A loudness that is asked for in a passage that is played by itself.
     var shade: Shade?
+    var numbers = BarNumbers.lines
     var options = Options()
 }
 
@@ -260,7 +287,9 @@ struct Settings: Codable, Equatable {
     /// Beats between two exercises: where the key signature changes, and where it stays.
     var gap = 8
     var gapSame = 4
-    /// Sight reading without a beat: the music waits for the notes.
+    /// New music comes once each and goes on; else a passage stays until it is perfect once.
+    var once = false
+    /// Sight reading without a beat.
     var readsFree = false
     /// The countdown begins at the pedal, not when the sheet music opens.
     var waitForPedal = true
@@ -448,11 +477,10 @@ struct Settings: Codable, Equatable {
     var homeOpen: Set<String> = []
     var motion = 0.2
 
-    /// Beats counted down, exercises ready ahead, and how loud the metronome is, per cent.
+    /// Beats counted down, and exercises ready ahead.
     var countdown = 4
     var ahead = 4
     var autoAhead = 4
-    var clickLevel = 100
     /// How loud the other beats of a bar are, per cent of the first.
     var weakBeat = 60
     /// Below so many beats a minute the metronome also ticks between them: so many times a minute at least and at most, and as loud as so many per cent of
@@ -556,9 +584,6 @@ struct Settings: Codable, Equatable {
         if let old = try JSONSerialization.jsonObject(with: data) as? [String: Any], old["leftButton"] == nil {
             if pedal == leftButton { leftButton = 66 }
             if pedal == rightButton { rightButton = 66 }
-            // All keys, and three new ones, were what the app came with before they came as it goes.
-            if technique.keysADay == KeysADay.all { technique.keysADay = KeysADay.asItGoes }
-            if playing.newKeys == 3 { playing.newKeys = KeysADay.asItGoes }
         }
         let first = Settings()
         // Until version 35 several trainings had these each for itself: what was set in one of them is now that of all.
@@ -581,6 +606,11 @@ struct Settings: Codable, Equatable {
             let changed = ["rhythm", "harmony"].compactMap { (old[$0] as? [String: Any])?["first"] as? Int }.first { $0 != first.push.firstTempo }
             // Never above the fastest of either.
             push.firstTempo = min(max(20, changed ?? first.push.firstTempo), rhythm.most, harmony.most)
+        }
+        // Before the rounds in free tempo a new rhythm or progression was read with the metronome, unless the user chose another way.
+        if let old = try JSONSerialization.jsonObject(with: data) as? [String: Any], (old["push"] as? [String: Any])?["freeRounds"] == nil {
+            if rhythm.practice == .beat { rhythm.practice = first.rhythm.practice }
+            if harmony.practice == .beat { harmony.practice = first.harmony.practice }
         }
         if let old = try JSONSerialization.jsonObject(with: data) as? [String: Any], old["heard"] == nil { part(hasQuiz: old["byEar"] != nil) }
         // Who had chosen all kinds of question has those that came since, too; the questions on real pieces came before this was kept.

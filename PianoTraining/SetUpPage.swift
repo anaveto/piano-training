@@ -2,6 +2,7 @@ import SwiftUI
 
 /// The page before the work of a training: its own rows, where the most errors are, and the button that begins, by the pedal too.
 struct SetUpPage<Rows: View, More: View>: View {
+    @Environment(Midi.self) private var midi
     let player: Player
     let statistics: Statistics
     let course: Course
@@ -12,7 +13,7 @@ struct SetUpPage<Rows: View, More: View>: View {
     let isEmpty: Bool
     /// Another page of its own stands above this one.
     let isCovered: Bool
-    /// What is said above the button.
+    /// What had its turn today, said above the button; it can be played all the same.
     let note: String?
     /// One more: it begins without the button.
     let calls: Int
@@ -21,7 +22,7 @@ struct SetUpPage<Rows: View, More: View>: View {
     @State private var showsSettings = false
     @State private var started = false
     @State private var byPedal = false
-
+    @State private var anyway = false
     /// `rows` stand above the errors, `more` below them.
     init(_ player: Player, _ statistics: Statistics, _ course: Course, _ settings: Binding<Settings>, errorsBy kind: String, isEmpty: Bool, isCovered: Bool = false, note: String? = nil, calls: Int = 0,
          @ViewBuilder rows: () -> Rows, @ViewBuilder more: () -> More = { EmptyView() }) {
@@ -43,33 +44,36 @@ struct SetUpPage<Rows: View, More: View>: View {
                 more
             }
             .font(.title3)
-            if let note { Text(note).font(.title3).foregroundStyle(.secondary) }
-            StartButton(settings: settings, isDisabled: isEmpty, isCovered: isCovered || showsProgress || showsSettings) { (byPedal, started) = ($0, true) }
+            if let note {
+                HStack(spacing: 16) {
+                    Text(note).foregroundStyle(.secondary)
+                    Button("Play it anyway") { (byPedal, anyway, started) = (false, true, true) }.buttonStyle(.tall).disabled(midi.connected == nil)
+                }
+                .font(.title3)
+            }
+            StartButton(settings: settings, isDisabled: isEmpty, isCovered: isCovered || showsProgress || showsSettings) { (byPedal, anyway, started) = ($0, false, true) }
         }
-        .background(Color.paper)
+        .onPaper()
         .navigationTitle(subject.title)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar { SettingsButton(shows: $showsSettings); AboutButton(subject, settings) }
-        .sheet(isPresented: $showsSettings) { SettingsSheet(course: course, settings: $settings) }
+        .sheet(isPresented: $showsSettings) { SettingsMenu(subject: subject) }
         .sheet(isPresented: $showsProgress) { ProgressSheet(subject: subject, color: settings.color(.wrong), course: subject == .keys ? course : nil) }
         .navigationDestination(isPresented: $started) {
             let waiting = settings.waitForPedal && !byPedal
-            if subject == .solo { SoloPage(player, statistics, course, settings, waiting: waiting) } else { SightReadingView(player, statistics, course, settings, waiting: waiting) }
+            if subject == .solo { Same(SoloPage(player, statistics, course, settings, waiting: waiting)) } else { Same(SightReadingView(player, statistics, course, settings, waiting: waiting, anyway: anyway)) }
         }
-        .onChange(of: settings) {
-            settings.save()
-            course.adopt(settings)
-        }
-        .onChange(of: calls) { (byPedal, started) = (false, true) }
+        .onChange(of: settings) { course.adopt(settings) }
+        .onChange(of: calls) { (byPedal, anyway, started) = (false, false, true) }
         .onAppear {
             // Another training may have changed them since this page was made.
-            settings = .load()
+            course.adopt(settings)
         }
     }
 }
 
 /// Whether the app chooses what comes, and where it is then.
-struct AutomaticRows<Facts: View>: View {
+struct AutomaticRows<Facts: View>: Rowed {
     let course: Course
     @Binding var isOn: Bool
     @Binding var isChosen: Bool
@@ -77,11 +81,13 @@ struct AutomaticRows<Facts: View>: View {
 
     init(_ course: Course, isOn: Binding<Bool>, chosen: Binding<Bool>, @ViewBuilder facts: () -> Facts = { EmptyView() }) { (self.course, _isOn, _isChosen, self.facts) = (course, isOn, chosen, facts()) }
 
-    var body: some View {
+    var rows: some Part {
         Toggle(.automatic, isOn: $isOn).padding(.vertical, 6)
-        if isOn {
-            CourseView(course: course).padding(.vertical, 6)
-            facts
+        When(isOn, "Automatic") {
+            OnStart {
+                CourseView(course: course).padding(.vertical, 6)
+                facts
+            }
             Toggle(.chosen, isOn: $isChosen).padding(.vertical, 6)
         }
     }

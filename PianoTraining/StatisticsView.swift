@@ -85,9 +85,10 @@ struct ProgressSheet: View {
 }
 
 /// The share of right answers on each day, of all or of one note, chord or key, and all of them with their errors.
-struct ProgressPage: View {
+struct ProgressPage: OpenPage {
     @Environment(Statistics.self) private var statistics
     let subject: Subject
+    nonisolated var page: String { subject.rawValue }
     let color: Color
     /// Of Sight reading, Chord notation and Notes and chords by ear, for what is known.
     var course: Course?
@@ -173,7 +174,7 @@ private struct ReadingLevels: View {
     private var points: [(day: Date, value: Double)] {
         let first = DateComponents(calendar: .current, year: 2026, month: 1, day: 1).date!
         return course.curve.compactMap { own in
-            let level = style.map { own.levels[$0] } ?? (own.levels.isEmpty ? nil : own.levels.values.reduce(0, +) / Double(own.levels.count))
+            let level = style.map { own.levels[$0] } ?? own.reader ?? (own.levels.isEmpty ? nil : own.levels.values.reduce(0, +) / Double(own.levels.count))
             return level.map { (Calendar.current.date(byAdding: .day, value: own.day, to: first)!, Scale.reading.level($0)) }
         }
     }
@@ -203,7 +204,7 @@ private struct ReadingLevels: View {
 
     /// On the scale, from the level that is read now.
     private func steps(_ off: Double) -> Double {
-        let now = course.levels.isEmpty ? 1 : course.levels.values.reduce(0, +) / Double(course.levels.count)
+        let now = course.reader ?? 1
         return Scale.reading.level(now + max(0, off)) - Scale.reading.level(now + min(0, off))
     }
 

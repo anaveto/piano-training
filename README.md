@@ -1,33 +1,33 @@
 # Piano Training
 
-Piano Training is an iPad app for people who learn or play the piano. The iPad is connected to a digital piano. The app shows or plays something, you play it, and the app shows which notes were right and what was wrong with the others.
+Piano Training is an iPad app for people who learn or play the piano. The app shows or plays something, you play it on a digital piano connected to the iPad, and the app shows which notes were right and what was wrong with the others.
 
 Its fourteen trainings go from the names of the keys to difficult bars of your own pieces. The Repertoire page helps you find, learn and print pieces.
 
-![The home page: a large button "Automatic practice", below it the fourteen trainings and Repertoire on six cards, Reading, Listening, Theory, Technique, Making music and Pieces, and at the bottom the practice time of today and of the past seven days](docs/pictures/home.png)
+![The home page: a large button "Automatic practice", below it the fourteen trainings and Repertoire on six cards, Reading, Listening, Theory, Technique, Making music and Pieces, and at the bottom the weakest area and the practice time of each of the past seven days](docs/pictures/home.png)
 
-This page describes version 35.3 (December 2026). The practice times and results in the pictures are made up.
+This page describes version 36 (December 2026). The results in the pictures are made up.
 
 ## What you need
 
 - An iPad with iPadOS 18 or later.
-- A digital piano or keyboard with MIDI, connected by Bluetooth or by cable, best with 88 keys. The app does not use the microphone, so an acoustic piano does not work.
-- A Mac with Xcode 27. The app is not in the App Store: you [build it](#build) yourself. With a free Apple account repeat this every 7 days; progress stays.
+- A digital piano or keyboard with MIDI, connected by Bluetooth or by cable. The exercises are made for 88 keys. An acoustic piano alone does not work. Without a keyboard you can open every page, and practise the questions that are answered by tapping.
+- A Mac with Xcode 27. The app is not in the App Store: you [build it](#build) yourself. With a free Apple account you have to repeat this every 7 days; your progress stays.
 - For Sight reading, Leaving notes out, Lead sheets and Repertoire, files that are not in this repository, because part of the music is under copyright. You can [make them](docs/music-files.md) yourself, except those of Repertoire. Everything else works without them.
 
 ## The trainings
 
 **Reading**
 
-- **Sight reading.** Extracts of real pieces and songs that are new to you, in every key. For beginners it starts with one hand and three notes.
-- **Leaving notes out.** Music that is too hard at sight, kept in time: bass, tune and one note of each chord stay.
-- **Lead sheets.** You add an accompaniment of your own to a tune with chord symbols, at last to whole songs from memory.
+- **Sight reading** (needs music files). Short extracts of real pieces and songs that you have not seen before, in every key, with the metronome or at your own pace. What is not easy yet comes again until it is perfect once, for four tries at most. For beginners it starts with one hand and three notes.
+- **Leaving notes out** (needs music files). Music that is too hard at sight, kept in time: bass, tune and one note of each chord stay.
+- **Lead sheets** (needs music files). You play a tune with chord symbols and add an accompaniment of your own, from single bass notes to walking bass, at last to whole songs from memory.
 - **Transposing at sight.** You read in one key and play in another, from tunes for five fingers to songs and hymns.
 
 **Listening**
 
-- **Notes and chords by ear.** The app plays a note, an interval, a chord, a scale, a progression or a few bars of a real piece, and you find it.
-- **Playing by ear.** The app plays a tune, first one phrase, later all of it, and you play it back, in every key.
+- **Notes and chords by ear.** The app plays a note, a few in a row, an interval, a chord, a scale, a bass line, a progression or a few bars of a real piece, and you find it.
+- **Playing by ear.** The app plays a phrase of a tune, and after a count-off you play it back in the same beat, in every key. Notes, lengths, tempo and rests count. Later you play whole tunes from memory, with bass and chords of your own.
 - **Transposing by ear.** You hear something in one key and play it in another.
 
 **Theory**
@@ -47,11 +47,11 @@ This page describes version 35.3 (December 2026). The practice times and results
 
 **Pieces**
 
-- **Learn a piece.** Your own music, from a MusicXML file, a photo ([one more step](#build)) or notes that you enter. You learn it step by step, and bars that go wrong become exercises.
+- **Learn a piece.** Your own music, from a MusicXML file, a photo ([one more step](#build)) or notes that you enter. You learn it step by step, with its repeats as printed and a pause between movements, and the bars that go wrong become exercises.
 
-| ![Sight reading: a line of music with green and yellow notes and small signs beside the yellow ones, the next lines below, and at the bottom the result, 93% right](docs/pictures/sight-reading.png) | ![Scales and exercises: a scale in G major with green and yellow notes and small arrows, the next scales below, and at the bottom the result, 77% right, with what was uneven](docs/pictures/technique.png) |
+| ![Sight reading: the piano part of a song, green up to where it is played, the next songs below, and at the bottom the result of the one before, 100% right](docs/pictures/sight-reading.png) | ![Scales and exercises: a scale in D major with green and yellow notes and small arrows, the next scales below, and at the bottom the result, 82% right, with what was uneven](docs/pictures/technique.png) |
 | --- | --- |
-| **Sight reading.** The piano part of a song; the app plays the singer's melody. Green notes were right, yellow ones held too long by the pedal. Here it is to be played a whole step higher. | **Scales and exercises.** An arrow to the left means early, to the right late, *f* too loud. "The limit" is the first tempo with mistakes. |
+| **Sight reading.** The piano part of a song; the app plays the singer's melody. Green notes were right, yellow ones held too long by the pedal. | **Scales and exercises.** An arrow to the left means early, to the right late, *f* too loud. |
 
 [All trainings in detail](docs/trainings.md)
 
@@ -59,30 +59,30 @@ This page describes version 35.3 (December 2026). The practice times and results
 
 After one tap the app leads you through the trainings.
 
-- The first time, a training begins with a short check-up.
-- Your weakest area comes first, for a few minutes, then the next.
-- A new exercise begins with an ungraded practice round.
+- The first time, a training begins with a check-up of what you know.
+- Each training has a few minutes a day, on your weakest area in it. Then come the bars that you added, and sight reading, playing by ear and improvisation for as long as you like.
+- Each exercise begins with an ungraded practice round.
 - Scales and exercises, rhythms and your pieces have to be perfect before they get faster. Elsewhere the difficulty changes so that you get 80 to 90% right.
-- A pedal or a button on the screen starts and pauses.
 
 | ![Notes and chords by ear: four chords on a staff, named I, V, vi, IV, and below them the word Correct](docs/pictures/question.png) | ![Statistics: a bar chart of the practice time of seven days in the colors of the trainings, and below it the total time, the days with practice and the days in a row](docs/pictures/statistics.png) |
 | --- | --- |
-| **Notes and chords by ear.** The app played four chords; each appeared when played correctly. | **Statistics.** The practice time by day and training. |
+| **Notes and chords by ear.** The app played four chords; the staff shows what was played. | **Statistics.** The practice time by day and training. |
 
 [Automatic practice, check-ups and statistics in detail](docs/automatic-practice.md)
 
 ## Repertoire
 
-Repertoire needs files that cannot be made with this repository. Without them you can still learn and print your own pieces.
+This page needs files that are not here and cannot be made here. Without them you can still learn and print your own pieces.
 
-- **Find.** 31,000 piano pieces with their level. The app suggests short ones for your weakest areas, or only from your own books.
-- **Learn and print.** 1,600 of them have a score in the app, to practice or print.
-- **What is this piece?** The app finds it from a few bars or a photo.
+- **Find.** 31,000 piano pieces with their level. The app suggests short ones for your weakest areas.
+- **Learn and print.** 1,600 of them have a score in the app.
+- **My books.** A book that you have as a PDF opens by the titles of its pieces, to read, print and play.
+- **What is this piece?** Play some of it or photograph a page, and the app looks for it.
 - **Great performances.** Pianists play a piece in videos, you play after them and see where you differ.
 
 | ![The page of a piece, Chopin's Prelude in E minor: its level to play and to read, what it trains, its status "Learning", buttons to work on it and to print it, and easier pieces of the same kind](docs/pictures/repertoire.png) | ![The print page: buttons for paper and size, a switch for fingerings, and the first page of the prelude as it will be printed](docs/pictures/print.png) |
 | --- | --- |
-| **A piece.** Level 5 is about grade 5 of the ABRSM exams. | **Print.** The same prelude by Chopin, on A4. |
+| **A piece.** Level 5 is about grade 5 of the ABRSM exams. | **Print.** The same prelude, on A4. |
 
 [Repertoire, levels and printing in detail](docs/repertoire.md)
 
@@ -90,11 +90,12 @@ Repertoire needs files that cannot be made with this repository. Without them yo
 
 - Green is right, yellow is not quite right, red is wrong or missing.
 - A small sign beside a yellow or red note says why: early, late, too short, too long, missed, or which key was played instead. A tap shows by how much.
-- What counts is the key, the moment and the length of the note, in Scales and exercises also evenness and loudness.
+- What counts is the key, the moment and the length of the note, in Scales and exercises also evenness. Loudness counts only if you want it to.
+- You can set how strict the app is.
 
 [All signs and limits](docs/how-it-judges.md)
 
-What you play stays on the iPad. The app goes online only for books, unknown pieces and scores at IMSLP and MuseScore.
+What you play stays on the iPad. The app goes online only to look up books and to find and open pieces and scores.
 
 ## For builders
 
@@ -130,9 +131,11 @@ In this repository or in the app that it builds:
 
 - Voice (the singer of a song): [VocalSet](https://zenodo.org/records/1442513) by Julia Wilkins, Prem Seetharaman, Alison Wahl and Bryan Pardo, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); changed: three long tones of one singer moved to a note every three half steps, and looped (`tools/make-voice.py`).
 - Piano: [Salamander Grand Piano V3](https://archive.org/details/SalamanderGrandPianoV3) by Alexander Holm, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/); one velocity layer, cut and levelled.
-- Metronome (`Tick.wav`, `Tock.wav`, `Between.wav`): cut from [Sound Classic Metronome 96](https://commons.wikimedia.org/wiki/File:Sound_Classic_Metronome_96.ogg) by Olga Ernst, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/); the three files are under the same license.
+- Metronome (`Tick.wav`, `Between.wav`; `ClickOnBeat.wav` and `ClickBetween.wav`, which are not free and not here, take the place of this mechanical pair where they are): cut from [Sound Classic Metronome 96](https://commons.wikimedia.org/wiki/File:Sound_Classic_Metronome_96.ogg) by Olga Ernst, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/); the two files are under the same license.
+- Metronome sounds `KDM3Beat.wav`, `KDM3Sub.wav`, `MarvelBeat.wav`, `MarvelSub.wav`, `WoodBeat.wav`, `WoodSub.wav`, `BeepBeat.wav`, `BeepSub.wav`: synthesised by `tools/make-metronomes.py` from measured resonances of the two metronomes in `metronomes.wav` (Korg KDM-3 and Piano Marvel); they contain no recording and are own work in the public domain ([Unlicense](LICENSE)).
 - Sheet music: [Verovio](https://github.com/rism-digital/verovio) by RISM Digital Center, LGPL-3.0. The app links it as a static library; with this repository and `tools/verovio/make.sh` you can build the app with another version of it.
 - Photo reader: uses homr (https://github.com/liebharc/homr), licensed under AGPL-3.0, through its Rust port [homr-rs](https://github.com/pzfreo/homr-rs), AGPL-3.0; its models are under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). `tools/photo-reader` is under AGPL-3.0 too.
+- Search of the settings (`Meaning.vectors`): made with `tools/make-meaning.py` from [potion-base-8M](https://huggingface.co/minishlab/potion-base-8M) of [Model2Vec](https://github.com/MinishLab/model2vec) by MinishLab, MIT License, itself made from [bge-base-en-v1.5](https://huggingface.co/BAAI/bge-base-en-v1.5) by BAAI, MIT License.
 - Music font: Bravura by Steinberg, SIL Open Font License (`PianoTraining/Bravura-OFL.txt`).
 - Type on printed pages: Libre Bodoni, SIL Open Font License (`PianoTraining/LibreBodoni-OFL.txt`).
 - Voicings (`PianoTraining/Voicing.swift`): after the voicing dictionary of [tonal](https://github.com/tonaljs/tonal) by Felix Roos, MIT (`PianoTraining/Voicing-MIT.txt`).
@@ -140,7 +143,7 @@ In this repository or in the app that it builds:
   - [Chordonomicon](https://huggingface.co/datasets/Musictheory94/Chordonomicon) (arXiv 2410.22046), CC BY-NC 4.0
   - the Real Book statistics of [ChoCo](https://github.com/smashub/choco)
   - the [iRealPro Corpus of Jazz Standards](https://zenodo.org/records/3546040) by Daniel Shanahan and Yuri Broze, CC BY 4.0
-- Pictures on this page: made in the simulator, with made-up practice. The songs in the picture of Sight reading are by Chiquinha Gonzaga, Elisabetta de Gambarini, George Butterworth and Gustav Mahler, from the OpenScore Lieder Corpus, CC0. Chopin's prelude is from the [first editions of the Chopin Institute](https://github.com/pl-wnifc/humdrum-chopin-first-editions), CC BY 4.0.
+- Pictures on this page: made in the simulator, with made-up practice. The songs in the picture of Sight reading are by Franz Schubert, Robert Schumann and Clara Schumann, from the OpenScore Lieder Corpus, CC0. Chopin's prelude is from the [first editions of the Chopin Institute](https://github.com/pl-wnifc/humdrum-chopin-first-editions), CC BY 4.0.
 
 In the author's own copy of the app only; the files are not in this repository:
 

@@ -42,6 +42,8 @@ final class NoteLog {
         var shade: String?
         var shaded: Double?
         let automatic: Bool
+        /// The same music once more, no longer at sight.
+        var again: Bool?
     }
 
     /// A step of automatic practice. `needs`: at a choice all that waited, by the training or its area, with the number it was chosen by.
@@ -57,7 +59,7 @@ final class NoteLog {
         var seconds: Double?
         var share: Double?
         var learned: [String]?
-        /// What the choice goes by: "need" up to version 19, "weakest" up to 34, "waited" after it: weak ones take turns.
+        /// What the choice goes by: "need" up to version 19, "weakest" up to 34, "waited" up to 35: weak ones take turns, "turns" after it: one a day for each training.
         var rule: String?
         var needs: [String: Double]?
         /// How firm each area at work is, at the beginning and at the end of a session.

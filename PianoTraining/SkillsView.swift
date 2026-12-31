@@ -20,13 +20,13 @@ struct WeakestView: View {
                 .multilineTextAlignment(.leading)
                 .accessibilityElement(children: .combine)
             }
-            NavigationLink { SkillsPage(courses: courses) } label: { Label("Skills", systemImage: "list.bullet") }.accessibilityIdentifier("Skills of the weakest")
+            NavigationLink { Same(SkillsPage(courses: courses)) } label: { Label("Skills", systemImage: "list.bullet") }.accessibilityIdentifier("Skills of the weakest")
         }
     }
 }
 
 /// The map: each ability with how well it goes, how sure that is, and when it was played last; what changed this week; the check-ups.
-struct SkillsPage: View {
+struct SkillsPage: OpenPage {
     @Environment(Statistics.self) private var statistics
     let courses: Courses
     /// Trainings of which all is shown.
@@ -36,7 +36,7 @@ struct SkillsPage: View {
     private let subjects = Subject.there.filter { $0 != .passages }
 
     var body: some View {
-        let report = SkillMap.shared.report, notices = SkillMap.shared.notices(statistics, Set(courses.all(Settings.load()).keys))
+        let report = SkillMap.shared.report, notices = SkillMap.shared.notices(statistics, Set(courses.all(Store.shared.settings).keys))
         PaperList {
             if !notices.isEmpty {
                 Section("Needs attention") {

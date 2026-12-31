@@ -150,6 +150,8 @@ extension Drill {
         right.append((close([home, Self.above(home, 2, end), Self.above(home, 4, 0)], 60, last), form.isPedalled ? half : whole))
         // The hands and the pedal come up together.
         if form.isPedalled { left.append(([], half)); right.append(([], half)) }
+        // The right hand is an octave higher where the left one comes up to its keys.
+        if hands == 2, Self.meet([right, left]) { right = right.map { ($0.tones.map { Tone(step: $0.step + 7, alter: $0.alter) }, $0.length) } }
         return [right, left]
     }
 

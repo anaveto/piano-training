@@ -104,7 +104,7 @@ struct SheetEditor: View {
     @State private var fixes = ScanFixes()
     @State private var names: [KnownPiece.Name] = []
     @State private var looked = 0
-    @State private var correctsScans = Settings.load().correctsScans
+    @State private var correctsScans = Store.shared.settings.correctsScans
     /// The picture stands beside the notes, not above them: on its side, and upright.
     @AppStorage("editorBesideAcross") private var besideAcross = true
     @AppStorage("editorBesideUpright") private var besideUpright = false
@@ -153,7 +153,7 @@ struct SheetEditor: View {
                 }
                 .onChange(of: area.size, initial: true) { (isAcross, width) = (area.size.width > area.size.height, area.size.width) }
             }
-            .background(Color.paper)
+            .onPaper()
             .background { typed }
             .navigationTitle(!sheet.title.isEmpty ? sheet.title : !draft.isNew ? draft.work.title : draft.work.isExercise == true ? "New exercise" : "New piece")
             .navigationBarTitleDisplayMode(.inline)
@@ -173,7 +173,7 @@ struct SheetEditor: View {
                         // An exercise has two buttons for its end, and needs their room.
                         if draft.work.isExercise == true { Button("Title, key, metre", systemImage: "character.cursor.ibeam") { showsFacts = true } } else { Button("Title, key, metre") { showsFacts = true } }
                         Button(listening == nil && recorder == nil ? "Listen" : "Stop", systemImage: listening == nil && recorder == nil ? "speaker.wave.2.fill" : "stop.fill") { recorder != nil ? stopRecording() : listening == nil ? listen() : hush() }
-                        if draft.work.isExercise == true, draft.isNew, leave != nil { KeepButtons(isReady: hasNotes && recorder == nil) { confirm(starts: $0) } } else { Button("Done") { confirm() }.buttonStyle(.main).disabled(!hasNotes || recorder != nil) }
+                        if draft.work.isExercise == true, draft.isNew, leave != nil { KeepButtons(isReady: hasNotes && recorder == nil) { confirm(starts: $0) } } else { Button("Done") { confirm() }.buttonStyle(.main).fixedSize().disabled(!hasNotes || recorder != nil) }
                     }
                 }
             }
@@ -507,16 +507,17 @@ struct SheetEditor: View {
                 .padding(12)
                 .choosesBars(Binding { keys == .change ? pick.bars : nil } set: { choose($0) }, places, name: { sheet.name($0..<$0 + 1).capitalizedFirst }, other: hold)
             }
+            .clipped()
             .onChange(of: [goal ?? -1, page == nil ? 0 : 1]) {
                 guard let bar = goal, let page, let row = page.rows.firstIndex(where: { $0.lines.contains { page.plate.engraving.lines[$0].contains(bar) } }) else { return }
-                withAnimation(Settings.load().moving) { scroll.scrollTo(row, anchor: .center) }
+                withAnimation(Store.shared.settings.moving) { scroll.scrollTo(row, anchor: .center) }
                 goal = nil
             }
             // The line of a chosen note is seen whole, with its picture.
             .onChange(of: pick) { log.detail("editor: chosen \(pick.isEmpty ? "nothing" : "\(state)\(first.flatMap { sheet.event($0)?.name }.map { ", first \($0)" } ?? "")")") }
             .onChange(of: first?.bar) {
                 guard goal == nil, holding == nil, let bar = first?.bar, let page, let row = page.rows.firstIndex(where: { $0.lines.contains { page.plate.engraving.lines[$0].contains(bar) } }) else { return }
-                withAnimation(Settings.load().moving) { scroll.scrollTo(row) }
+                withAnimation(Store.shared.settings.moving) { scroll.scrollTo(row) }
             }
         }
     }
@@ -859,9 +860,7 @@ struct SheetEditor: View {
                     (correctsScans, looked) = (on, 0)
                     fixes.set(on, in: &sheet)
                     change(from: old, by: "The app's own corrections \(on ? "on" : "off")")
-                    var settings = Settings.load()
-                    settings.correctsScans = on
-                    settings.save()
+                    Store.shared.settings.correctsScans = on
                 }).font(.callout).fixedSize(horizontal: width >= 500, vertical: true)
                 AboutSwitch(text: NoteSign.fixing.text)
             }
@@ -904,7 +903,7 @@ struct SheetEditor: View {
         guard let first, sheet.bars.indices.contains(first.bar) else { return "Tap a note or a bar." }
         let bar = sheet.bars[first.bar], excess = bar.ticks == nil ? sheet.excess(first.bar) : 0
         let loose = excess == 0 ? [] : sheet.looseTuplets(first.bar).compactMap { sheet.event($0)?.name }
-        let fault = excess == 0 ? (bar.isRepaired ? ": changed until it added up (\(bar.repair ?? "lengths")). Please compare" : "") : !loose.isEmpty ? ": \(loose.joined(separator: ", ")) part of a triplet that lacks a note" : ": \(Self.words(abs(excess))) too \(excess > 0 ? "long" : "short")"
+        let fault = excess == 0 ? (bar.isRepaired ? bar.repair?.hasPrefix("not certain") == true ? ": \(bar.repair!). Please compare" : ": changed until it added up (\(bar.repair ?? "lengths")). Please compare" : "") : !loose.isEmpty ? ": \(loose.joined(separator: ", ")) part of a triplet that lacks a note" : ": \(Self.words(abs(excess))) too \(excess > 0 ? "long" : "short")"
         if keys == .change, let range = sheet.bars(of: pick), pick.bars != nil || pick.notes.count > 1 {
             return pick.bars != nil ? sheet.name(range).capitalizedFirst + (range.count == 1 ? fault : "") : "\(pick.notes.count) notes in \(sheet.name(range))"
         }
@@ -1017,7 +1016,7 @@ final class Recorder {
 
     init(_ player: Player, bar: Int, tempo: Int, metre: Metre) {
         (self.player, self.bar, tick) = (player, bar, 1 / (8 * Double(tempo)))
-        let settings = Settings.load(), beats = Beats(metre), whole = metre.ticks, tick = tick, start = SightReader.now + 0.5 + Double(whole) * tick
+        let settings = Store.shared.settings, beats = Beats(metre), whole = metre.ticks, tick = tick, start = SightReader.now + 0.5 + Double(whole) * tick
         self.start = start
         player.startClicks(settings)
         task = Task {

@@ -75,6 +75,8 @@ struct Solo: Codable, Equatable {
     var step = 5
 
     /// An idea sounds before it is copied, always where it is neither written nor played along: else nobody knows what to copy.
+    /// 0 for all of them.
+    var asked: Int { notes > 2 ? 0 : notes }
     func hears(_ step: SoloStep) -> Bool { listens || isUnseen(step) }
     func isUnseen(_ step: SoloStep) -> Bool { !writes && !along && (step != .own || matches > 0) }
 
@@ -186,7 +188,7 @@ struct SoloExercise {
     var step = SoloStep.own, change = SoloChange.rhythm, source: String?
     /// Of each chord at most so many different notes; 0 for all of them.
     var notes = 0
-    /// Of the beats before the first bar those that the app plays; the others are counted. Over a song `modelled` more come after them, in which its first bars
+    /// Of the beats before the first bar those that the app plays; then a bar is counted. Over a song `modelled` more come after that, in which its first bars
     /// are played back.
     var listened = 0.0, modelled = 0.0
     /// Of a tune: where its second half begins; and how it is written.
@@ -196,7 +198,8 @@ struct SoloExercise {
 
     var beats: Double { bar * Double(bars) }
     /// Where something sounds first, or is played back: before the first bar what the app plays alone, and the bars that are copied from it.
-    var first: Double { -modelled - listened }
+    var first: Double { listened > 0 ? -lead : -modelled }
+    var counted: Double { lead - listened - modelled }
     func isUsers(_ beat: Double) -> Bool { way != .fours || step != .own || Int(beat / 16) % 2 == 1 }
     func moment(at beat: Double) -> Int { moments.lastIndex { $0.from <= beat } ?? 0 }
 
@@ -283,11 +286,11 @@ struct SoloExercise {
             if change == .place { line = line.filter { $0.on < 4 }.map { Note(key: $0.key, on: $0.on, off: min($0.off, 4), force: $0.force) } }
         }
         (self.round, self.line, rest) = (round, line, Double(plan.rest))
-        (copied, lead, listened) = (round * Double(plan.matches), plan.listens ? round : 4, plan.listens ? round : 0)
+        (copied, lead, listened) = (round * Double(plan.matches), plan.listens ? round + 4 : 4, plan.listens ? round : 0)
         func moved(_ notes: [Note], _ beats: Double) -> [Note] { notes.map { Note(key: $0.key, on: $0.on + beats, off: $0.off + beats, force: $0.force) } }
-        // Before the first bar it sounds as it will.
-        self.backing = (plan.listens ? moved(backing.filter { $0.on < round }, -round) : []) + backing
-        phrases = (plan.listens ? moved(line, -round) : []) + (plan.along ? (0..<plan.matches).flatMap { moved(line, round * Double($0)) } : [])
+        // Before the first bar it sounds as it will; then a bar is counted without it.
+        self.backing = (plan.listens ? moved(backing.filter { $0.on < round }, -lead) : []) + backing
+        phrases = (plan.listens ? moved(line, -lead) : []) + (plan.along ? (0..<plan.matches).flatMap { moved(line, round * Double($0)) } : [])
     }
 
     /// What fits over a chord. `few`: only these, where they do; `isBlues`, `isAltered`: as the player hears it.
@@ -352,11 +355,23 @@ struct SoloExercise {
         return out
     }
 
+    /// The app plays, and the player answers: by the line that is to be copied, or by four bars after its own.
+    var isAnswered: Bool { copied > 0 || way == .fours }
+    /// In free tempo the app plays up to this beat, and then the player has all the time.
+    var opens: Double { way == .fours ? stride(from: 0, to: beats, by: 4).first(where: isUsers) ?? 0 : 0 }
+
     /// What is asked at a beat.
     enum Stage { case count, listen, copy, own, app }
     func stage(at beat: Double) -> Stage {
-        if beat < 0 { return beat >= -modelled ? .copy : beat >= -modelled - listened ? .listen : .count }
+        if beat < 0 { return beat >= -modelled ? .copy : listened == 0 || beat >= listened - lead ? .count : .listen }
         return way == .fours && step == .own ? isUsers(beat) ? .own : .app : beat < copied || step == .copy ? .copy : .own
+    }
+
+    /// The beats left in the bar before the user's part: the one that is counted, or the last one of the app's four.
+    func left(at beat: Double) -> Int? {
+        let isBefore = beat < -modelled, next = isBefore ? -modelled : 16 * ((beat / 16).rounded(.down) + 1), left = Int(((next - beat) / pulse).rounded(.up))
+        guard isBefore || beat >= 0 && !isUsers(beat), next < beats, isUsers(next), left <= (isBefore ? Int(counted / pulse) : 4) else { return nil }
+        return left
     }
 
     /// A line to copy, of the notes that this way of playing asks for: few notes, the same rhythm in each bar, and small steps from one to the next.
@@ -459,6 +474,8 @@ struct SoloExercise {
     /// it, and `half`: of what still counts a half.
     struct Result {
         var fits: [Double], right = 0.0, count = 0, text = "", wrong: [Double] = [], half: [Double] = []
+        /// Of the line that was to be copied, alone.
+        var line: Double?
         var share: Double { count == 0 ? 1 : right / Double(count) }
     }
 
@@ -494,7 +511,7 @@ struct SoloExercise {
             words.append("the line: \(Int(met.rounded(.down))) of \(asked) notes")
             wrong += zip(copy, fits).filter { $1 == 0 }.map { max(0, $0.0.beat) }
         }
-        var result = Result(fits: fits, wrong: wrong, half: half)
+        var result = Result(fits: fits, wrong: wrong, half: half, line: parts.first)
         if beats > copied {
             let gaps = gaps(own, from: copied), rest = judged(own: own, from: copied)
             parts.append(1 - gaps.beats / (beats - copied))

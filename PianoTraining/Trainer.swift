@@ -43,12 +43,18 @@ final class Trainer {
     @ObservationIgnored private var judging: (() -> OwnVerdict.Judged)?
     /// When the answer has sounded.
     @ObservationIgnored private var heard = 0.0
+    /// What to say of a question that stood open and went, as the settings no longer ask for it; until the next key.
+    var gone: String?
     /// The question that stood open when it was stopped: it comes once more, and what was counted of it stays.
     @ObservationIgnored private var kept: (row: EarRow, isNamed: Bool, isCounted: Bool)?
     /// When the keyboard's turn began; nothing once the first answer to the question was given.
     @ObservationIgnored private var asked: Double?
     /// All keys since the question came.
     @ObservationIgnored private var all: [EarRow.Stroke] = []
+    /// The question sounds, for the first time or again, or the answer. The keys may answer already; the first one ends it.
+    private var isSounding = false
+    private(set) var strays = 0
+    @ObservationIgnored private var sounds: Task<Void, Never>?
     /// A question has sounded since it was started.
     private var isAsked = false
     @ObservationIgnored private var settings = Settings()
@@ -61,6 +67,8 @@ final class Trainer {
     @ObservationIgnored var isOver: (() -> Bool)?
     /// Told what comes next; true when it is a question that another trainer asks (EarTrainer.swift).
     @ObservationIgnored var isOther: ((String) -> Bool)?
+    /// Told of a row; true when it is played in time, by another trainer.
+    @ObservationIgnored var onRow: ((Question, _ isNew: Bool) -> Bool)?
 
     init(_ player: Player, _ statistics: Statistics, _ course: Course) {
         (self.player, self.statistics, self.course) = (player, statistics, course)
@@ -74,17 +82,48 @@ final class Trainer {
         EarMusic.shared.prepare(pieces: false)
     }
 
-    /// Starts with a new question.
+    /// The settings were changed: the open question stays, unless they no longer ask for it. It comes once more where the player's own verdict was switched on or off.
+    func adopt(_ settings: Settings) {
+        guard settings != self.settings else { return }
+        course.adopt(settings)
+        let runs = phase != .stopped, stays = question.isEmpty || stays(row, settings) && settings.asksVerdict(course.subject) == self.settings.asksVerdict(course.subject)
+        if runs, !stays { stop() }
+        take(settings)
+        if runs, !stays { start(settings) }
+    }
+
+    private func take(_ settings: Settings) {
+        if let own = kept, !stays(own.row, settings) {
+            say(own.row.notes, settings)
+            kept = nil
+        }
+        self.settings = settings
+    }
+
+    private func say(_ question: [Int], _ settings: Settings) {
+        log.notice("the open question \(question, privacy: .public) goes: \(settings.changes(since: self.settings), privacy: .public)")
+        gone = "“\(question.map { course.name("\($0)") }.joined(separator: " "))” is gone: the new settings ask for something else."
+    }
+
+    /// The settings were changed while another trainer plays a row of this one: whether they still ask for it.
+    func keeps(_ row: Question, _ settings: Settings) -> Bool {
+        course.adopt(settings)
+        let stays = stays(EarRow(row.notes), settings)
+        if !stays { say(row.notes, settings) }
+        self.settings = settings
+        return stays
+    }
+    /// Starts with a new question, or with the one that stood open.
     func start(_ settings: Settings) {
         settle()
-        if settings != self.settings { kept = nil }
-        self.settings = settings
+        kept = kept ?? open
+        take(settings)
         log.notice("notes starts")
         guard settings.autoNotes || !settings.notes.isEmpty else {
             log.notice("no question: no note is chosen")
             return stop()
         }
-        (row.isNew, isNamed) = (false, false)
+        (row.isNew, isNamed, isAsked) = (false, false, false)
         phase = .playing
         incorrect = false
         (strokes, given) = ([], nil)
@@ -101,12 +140,18 @@ final class Trainer {
         run { try await self.ask(item: item) }
     }
 
+    /// The other trainer is done with its question: the next one.
+    func goOn(_ settings: Settings) {
+        self.settings = settings
+        run { try await self.ask() }
+    }
+
     func stop() {
         if phase != .stopped { log.notice("notes stops") }
         settle()
         task?.cancel()
-        player.stop()
-        if phase == .playing && isAsked || phase == .answering { kept = (row, isNamed, phase == .answering && asked == nil) }
+        hush()
+        kept = open ?? kept
         (phase, incorrect, row.isNew, isNamed, row.isGiven, isAsked, given) = (.stopped, false, false, false, false, false, nil)
     }
 
@@ -117,8 +162,20 @@ final class Trainer {
         judging?().count(nil)
     }
 
+    /// What stands open.
+    private var open: (row: EarRow, isNamed: Bool, isCounted: Bool)? { phase == .playing && isAsked || phase == .answering ? (row, isNamed, asked == nil) : nil }
+
+    /// It could be asked with these settings, too.
+    private func stays(_ row: EarRow, _ settings: Settings) -> Bool {
+        let question = row.notes
+        if EarRow.isTogether(row.item) { return settings.autoNotes && course.asks(row.item) }
+        return settings.autoNotes == self.settings.autoNotes && (settings.autoNotes ? question.allSatisfy { course.asks("\($0)") } && (question.count == 1 || course.asks("x\(question.count)")) : question.count == settings.count && question.allSatisfy(settings.notes.contains))
+    }
+
     /// A question is open: it sounds or waits for its answer.
     var isAttended: Bool { phase == .playing }
+
+    var turn: Turn? { phase == .stopped || verdict.isOpen ? nil : phase == .playing || isSounding ? .listen : phase == .answering ? .play : nil }
 
     /// Plays the question again; a sequence is then answered from its first note.
     func replay() {
@@ -131,7 +188,10 @@ final class Trainer {
 
     func key(_ note: Int, _ down: Bool) {
         guard phase == .answering, !verdict.isOpen else {
-            if down { log.notice("no effect \(note): notes is \("\(self.phase)", privacy: .public)") }
+            if down {
+                log.notice("no effect \(note): notes is \("\(self.phase)", privacy: .public)")
+                if turn == .listen { strays += 1 }
+            }
             return
         }
         if !down {
@@ -141,9 +201,11 @@ final class Trainer {
             if asks, row.isPiece, !strokes.isEmpty, strokes.allSatisfy({ $0.up != nil }) { run { try await pause(2); self.askVerdict() } }
             return
         }
+        if gone != nil { gone = nil }
         if strokes.isEmpty {
-            // An answer need not wait for the replay of a question that was heard before.
+            // An answer need not wait for the end of what is heard.
             task?.cancel()
+            if isSounding { hush() }
             (incorrect, isShifted, isApart) = (false, false, false)
         }
         // The verdict had been asked for, and the answer goes on.
@@ -281,16 +343,35 @@ final class Trainer {
         }))
     }
 
-    /// "I don't know", in a check-up: the answer stands there and sounds, and the next question comes.
+    /// The question is left, and the next one comes. Nothing of it counts.
+    func skip() {
+        if isCheckUp { return pass() }
+        guard phase != .stopped, !question.isEmpty else { return }
+        log.notice("notes \(self.question, privacy: .public) skipped")
+        verdict.drop()
+        hush()
+        (asked, isAsked, judging, strokes, incorrect, isShifted, isApart, phase) = (nil, false, nil, [], false, false, false, .playing)
+        run { try await self.ask() }
+    }
+    var isCheckUp: Bool { settings.autoNotes && course.isPlacing }
+
+    /// It sounds or waits for its answer, which can be shown.
+    var isOpen: Bool { (phase == .answering || phase == .playing && isAsked) && !verdict.isOpen }
+
+    /// "I don't know": the answer stands there and sounds, and the next question comes. It counts as a miss.
     func pass() {
-        guard phase == .answering, course.isPlacing, !verdict.isOpen else { return }
-        if asked != nil {
-            course.pass(row.item)
+        guard isOpen else { return }
+        if isNew {
+            course.shown("\(question[0])")
+            name(true)
+        } else if asked != nil {
+            if course.isPlacing { course.pass(row.item) } else { course.answer(row, question.map { _ in -1 }, isRight: false, seconds: 0) }
             score.add(false)
             statistics.add(.notes, question.map { ("\($0)", false) })
             statistics.notes.add(NoteLog.Answer(kind: "ear", notes: question, chord: EarRow.isTogether(row.item) ? row.item : nil, played: [], velocities: [], right: false, seconds: nil, automatic: settings.autoNotes))
         }
         (asked, strokes, phase, incorrect, isShifted, isApart) = (nil, [], .shown, false, false, false)
+        hush()
         run {
             self.sound()
             try await pause(self.times.end + self.settings.spacing)
@@ -307,19 +388,26 @@ final class Trainer {
         let item = item ?? (again == nil && settings.autoNotes ? course.next(not: question.last.map { "\($0)" }) : nil)
         if let item, isOther?(item) == true { return stop() }
         if again == nil, settings.autoNotes { try await course.readAhead() }
+        let next = again?.row ?? (settings.autoNotes ? course.question(item, after: question) : EarRow(nextQuestion(from: settings.notes, count: settings.count, after: question)))
+        // What is heard at once, in both hands or out of a piece has no beat of the page.
+        if next.isLine, next.notes.count > 1, !EarRow.isTogether(next.item), onRow?(Question(row: next.notes), false) == true {
+            (phase, row) = (.stopped, next)
+            return stop()
+        }
         kept = nil
         phase = .playing
         (strokes, given) = ([], nil)
         (incorrect, isShifted, isApart) = (false, false, false)
         isNamed = again?.isNamed ?? false
-        row = again?.row ?? (settings.autoNotes ? course.question(item, after: question) : EarRow(nextQuestion(from: settings.notes, count: settings.count, after: question)))
+        row = next
         all = []
         log.notice("question \(self.question, privacy: .public)\(self.isNew ? " new" : "", privacy: .public) \(self.row.item, privacy: .public)")
         isAsked = true
+        asked = again?.isCounted == true ? nil : now
         sound()
         if settings.autoNotes, course.wantsPieces { EarMusic.shared.prepare(pieces: true); course.lookAhead() }
         try await pause(times.lastStart)
-        asked = again?.isCounted == true ? nil : now
+        if asked != nil { asked = now }
         phase = .answering
         guard row.isTwice else { return }
         // Once more for whoever has not begun; the time counts from there.
@@ -358,6 +446,15 @@ final class Trainer {
                 try player.perform(row.sounds.map { .init(key: $0.key, on: $0.on * pace, off: $0.off * pace) })
             }
         } catch { log.error("sound failed: \(error, privacy: .public)") }
+        sounds?.cancel()
+        isSounding = true
+        sounds = Task { if (try? await pause(times.end)) != nil { isSounding = false } }
+    }
+
+    private func hush() {
+        sounds?.cancel()
+        isSounding = false
+        player.stop()
     }
 
     private func run(_ work: @escaping () async throws -> Void) {
@@ -397,6 +494,8 @@ final class ChordTrainer {
     @ObservationIgnored private var asked: Double?
     /// The wrong answer is counted: once, until all keys are up.
     @ObservationIgnored private var counted = false
+    /// What to say of a question that stood open and went, as the settings no longer ask for it; until the next key.
+    private(set) var gone: String?
     /// It runs. Stopped with a chord that stands open, this one comes once more, and what was counted of it stays.
     private var isOn = false
     @ObservationIgnored private var kept: (chord: Chord, symbol: String, isNew: Bool, newWriting: String?, help: [Written], isCounted: Bool)?
@@ -429,9 +528,24 @@ final class ChordTrainer {
         course.begin(SkillMap.shared.gaps(course.subject))
     }
 
+    /// The settings were changed: the open chord stays, unless they no longer ask for it, or comes once more as in `Trainer`.
+    func adopt(_ settings: Settings) {
+        guard settings != self.settings else { return }
+        course.adopt(settings)
+        let runs = isOn && chord.map { stays($0, symbol, settings) && settings.asksVerdict(course.subject) == self.settings.asksVerdict(course.subject) } == false
+        if runs { stop() }
+        if let own = kept, !stays(own.chord, own.symbol, settings) {
+            log.notice("the open chord \(own.symbol, privacy: .public) goes: \(settings.changes(since: self.settings), privacy: .public)")
+            gone = "“\(own.symbol)” is gone: the new settings ask for something else."
+            (kept, chord, help) = (nil, nil, [])
+        }
+        self.settings = settings
+        if runs { start(settings) }
+    }
+
     func start(_ settings: Settings) {
         settle()
-        let again = settings == self.settings ? kept : nil
+        let again = (kept ?? open).flatMap { stays($0.chord, $0.symbol, settings) ? $0 : nil }
         (self.settings, kept, isOn) = (settings, nil, true)
         log.notice("chords starts")
         task?.cancel()
@@ -446,13 +560,22 @@ final class ChordTrainer {
         task?.cancel()
         drop()
         player.stop()
-        if isOn, answer.isEmpty, let chord { kept = (chord, symbol, isNew, newWriting, help, asked == nil) } else { (chord, help) = (nil, []) }
+        if let open { kept = open } else { (chord, help) = (nil, []) }
         (isOn, correct, answer, given) = (false, nil, [], nil)
     }
 
     private func settle() {
         verdict.drop()
         judging?().count(nil)
+    }
+
+    private var open: (chord: Chord, symbol: String, isNew: Bool, newWriting: String?, help: [Written], isCounted: Bool)? { isOn && answer.isEmpty ? chord.map { ($0, symbol, isNew, newWriting, help, asked == nil) } : nil }
+
+    /// It could be asked with these settings, too, and written like this.
+    private func stays(_ chord: Chord, _ symbol: String, _ settings: Settings) -> Bool {
+        guard settings.autoChords == self.settings.autoChords, settings.otherWritings > 0 || symbol == Chord(root: chord.root, type: chord.type, bass: chord.bass).symbol else { return false }
+        if settings.autoChords { return course.asks(chord.id) }
+        return settings.byFrequency ? settings.frequent.prefix(settings.frequentCount).contains { $0.id == chord.id } : settings.roots.contains(chord.root) && settings.chords.contains(chord.type)
     }
 
     /// A chord is open.
@@ -463,6 +586,7 @@ final class ChordTrainer {
         // A key goes up: the chord was meant as it stood.
         if !down, let pending, pending.judgement == .right, !pending.rest { right() }
         if down {
+            if gone != nil { gone = nil }
             if held.isEmpty, correct == false, answer.isEmpty { (correct, isTurned) = (nil, false) }
             held.insert(note)
             pressed = true
@@ -599,12 +723,30 @@ final class ChordTrainer {
         if isNew || newWriting != nil, settings.chordHelp { help = chord.notes } else if settings.chordShowAnswer { answer = chord.notes }
     }
 
-    /// "I don't know", in a check-up: the notes stand there and sound, and the next chord comes.
+    /// The chord is left, and the next one comes. Nothing of it counts.
+    func skip() {
+        if isCheckUp { return pass() }
+        guard isOn, let chord else { return }
+        log.notice("chord \(chord.id, privacy: .public) skipped")
+        verdict.drop()
+        task?.cancel()
+        drop()
+        player.stop()
+        // Where a message holds the next one, this one does not come again.
+        (asked, judging, correct, isTurned, answer) = (nil, nil, nil, false, chord.notes)
+        ask()
+    }
+    var isCheckUp: Bool { settings.autoChords && course.isPlacing }
+
+    /// A chord waits for its answer, which can be shown.
+    var isOpen: Bool { isOn && chord != nil && answer.isEmpty && !verdict.isOpen }
+
+    /// "I don't know": the notes stand there and sound, and the next chord comes. It counts as a miss.
     func pass() {
-        guard isOn, course.isPlacing, answer.isEmpty, !verdict.isOpen, let chord, let item else { return }
+        guard isOpen, let chord, let item else { return }
         drop()
         if asked != nil {
-            course.pass(item)
+            if course.isPlacing { course.pass(item) } else { course.answer(chord: item, right: false, seconds: nil) }
             score.add(false)
             statistics.add(.chords, [(item, false)])
             statistics.notes.add(NoteLog.Answer(kind: "chord", chord: item, symbol: symbol, played: [], velocities: [], right: false, seconds: nil, automatic: settings.autoChords))

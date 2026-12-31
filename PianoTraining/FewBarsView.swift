@@ -56,7 +56,7 @@ struct FewBars: View {
                     case .draft: Color.clear
                     }
                 }
-                .background(Color.paper)
+                .onPaper()
                 .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } } }
             }
             .interactiveDismissDisabled()
@@ -117,6 +117,7 @@ private struct PageBars: View {
             ScrollView {
                 if let page { Image(uiImage: page).resizable().aspectRatio(contentMode: .fit).accessibilityLabel("Picture").overlay { marks(page.size) } }
             }
+            .clipped()
             Divider()
             if !seen.empty.isEmpty { Text("No notes were found on page \(seen.empty.map(String.init).joined(separator: ", ")).").font(.title3).frame(maxWidth: .infinity).padding(.horizontal, 20).padding(.top, 12).background(Color.card) }
             state.font(.title3).frame(maxWidth: .infinity, minHeight: 56).padding(.horizontal, 20).padding(.vertical, 12).background(Color.card)
@@ -251,7 +252,7 @@ private struct PageBars: View {
         stop()
         guard let chosen else { return }
         isFew = true
-        guard (try? await Task.sleep(for: .seconds(0.6))) != nil, reading == nil else { return }
+        guard (try? await Task.sleep(for: .seconds(0.6))) != nil, !Task.isCancelled, reading == nil else { return }
         read(chosen)
     }
 
@@ -341,7 +342,7 @@ private struct PieceChoice: View {
         if all.count == 1 { PieceBars(piece: all[0], done: done) } else {
             PaperList {
                 ForEach(search.isEmpty ? all : all.filter { ($0.title + " " + $0.sheet.composer).localizedStandardContains(search) }) { piece in
-                    NavigationLink { PieceBars(piece: piece, done: done) } label: {
+                    NavigationLink { Same(PieceBars(piece: piece, done: done)) } label: {
                         VStack(alignment: .leading, spacing: 2) {
                             Text(piece.title)
                             Text([piece.sheet.composer, counted(piece.sheet.bars.count, "bar")].filter { !$0.isEmpty }.joined(separator: " · ")).font(.body).foregroundStyle(.secondary)
@@ -357,8 +358,9 @@ private struct PieceChoice: View {
     }
 }
 
-private struct PieceBars: View {
+private struct PieceBars: OpenPage {
     let piece: Work
+    nonisolated var page: String { piece.id }
     let done: (Work, Bool) -> Void
     @State private var plate: Plate?
     @State private var isBad = false
@@ -378,6 +380,7 @@ private struct PieceBars: View {
                     .padding(20)
                 } else if isBad { Text("This score cannot be shown.").padding(60) } else { ProgressView().padding(60) }
             }
+            .clipped()
             Divider()
             HStack(spacing: 16) {
                 Text(chosen.map { piece.sheet.name($0).capitalizedFirst } ?? "Tap a bar. For several, rest your finger on the first one and draw to the last one.").frame(maxWidth: .infinity, alignment: chosen == nil ? .center : .leading)
@@ -385,7 +388,7 @@ private struct PieceBars: View {
             }
             .font(.title3).frame(minHeight: 56).padding(.horizontal, 20).padding(.vertical, 12).background(Color.card)
         }
-        .background(Color.paper)
+        .onPaper()
         .navigationTitle(piece.title)
         .navigationBarTitleDisplayMode(.inline)
         .task {
@@ -404,9 +407,9 @@ struct KeepButtons: View {
 
     var body: some View {
         // Without a keyboard it can only be kept.
-        if midi.connected == nil { Button("Done") { keep(false) }.buttonStyle(.main).disabled(!isReady) } else {
+        if midi.connected == nil { Button("Done") { keep(false) }.buttonStyle(.main).fixedSize().disabled(!isReady) } else {
             Button("Done") { keep(false) }.disabled(!isReady)
-            Button("Practise") { keep(true) }.buttonStyle(.main).disabled(!isReady)
+            Button("Practise") { keep(true) }.buttonStyle(.main).fixedSize().disabled(!isReady)
         }
     }
 }
@@ -423,6 +426,8 @@ final class OwnExercises {
     var leaving: String?
     var opened: String?
     var plays = false
+    /// It had its turn today.
+    var anyway = false
     var problem: String?
     var isCovered: Bool { source != nil || showsCamera || changed != nil || plays || opened != nil }
 }
@@ -495,7 +500,7 @@ struct OwnExercisesRows: View {
                 Button("Delete", systemImage: "trash", role: .destructive) { own.leaving = excerpt.id }
             } label: { Image(systemName: "ellipsis.circle").font(.title2).frame(width: 44, height: 44) }
                 .accessibilityLabel("More for \(work.name(excerpt))")
-            Button("Start") { begin(excerpt.id) }.buttonStyle(.main).disabled(midi.connected == nil || !isOpen).accessibilityLabel("Start \(work.name(excerpt))")
+            Button(isOpen ? "Start" : "Play it anyway") { begin(excerpt.id, anyway: !isOpen) }.buttonStyle(.main).disabled(midi.connected == nil).accessibilityLabel(isOpen ? "Start \(work.name(excerpt))" : "Play \(work.name(excerpt)) anyway")
         }
         .padding(.vertical, 4)
         .deletes(work.title, "Its progress goes with it.", id: excerpt.id, leaving: $own.leaving) {
@@ -505,9 +510,9 @@ struct OwnExercisesRows: View {
         }
     }
 
-    private func begin(_ excerpt: String) {
+    private func begin(_ excerpt: String, anyway: Bool) {
         course.focus(on: excerpt)
-        own.plays = true
+        (own.anyway, own.plays) = (anyway, true)
     }
 }
 
@@ -524,8 +529,8 @@ struct OwnExercisesPages: ViewModifier {
             .fullScreenCover(isPresented: $own.showsCamera) { Scanner { (own.showsCamera, own.source) = (false, .picture($0)) }.ignoresSafeArea() }
             .fullScreenCover(item: $own.source) { source in FewBars(player: player, from: source) { keep($0, $1) } }
             .fullScreenCover(item: $own.changed, onDismiss: { course.adopt(settings) }) { SheetEditor(player: player, draft: $0) }
-            .navigationDestination(isPresented: $own.plays) { SightReadingView(player, statistics, course, settings, waiting: settings.waitForPedal) }
-            .navigationDestination(item: $own.opened) { PieceView(player: player, statistics: statistics, course: course, id: $0) }
+            .navigationDestination(isPresented: $own.plays) { Same(SightReadingView(player, statistics, course, settings, waiting: settings.waitForPedal, anyway: own.anyway)) }
+            .navigationDestination(item: $own.opened) { Same(PieceView(player: player, statistics: statistics, course: course, id: $0)) }
             .alert("Not opened", isPresented: Binding { own.problem != nil } set: { if !$0 { own.problem = nil } }) {} message: { Text(own.problem ?? "") }
             .onAppear {
                 course.adopt(settings)
@@ -540,7 +545,7 @@ struct OwnExercisesPages: ViewModifier {
         // The page above has to be gone first.
         Task {
             try? await Task.sleep(for: .seconds(0.6))
-            own.plays = true
+            (own.anyway, own.plays) = (false, true)
         }
     }
 }

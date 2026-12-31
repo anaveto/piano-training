@@ -54,7 +54,10 @@ struct Tune: Decodable {
 /// All tunes in the app: every file NAME.leads.
 final class LeadBook {
     /// Some bars of a tune, or all of it as it is played.
-    struct Place: Hashable { let tune: Int, extract: Int? }
+    struct Place: Hashable {
+        let tune: Int, extract: Int?
+        var isWhole: Bool { extract == nil }
+    }
     /// A chord symbol by its place in the key: semitones above the tonic, and its bass note above the root.
     struct Mark: Hashable {
         let semitones: Int, type: ChordType, bass: Int?
@@ -107,6 +110,8 @@ final class LeadBook {
         return "\(tune.id)/" + (place.extract.map { "\(tune.extracts[$0].number ?? $0 + 1)" } ?? "song")
     }
     func level(_ place: Place) -> Double { place.extract.map { tunes[place.tune].extracts[$0].level } ?? tunes[place.tune].level }
+    /// How many bars it has.
+    func bars(_ place: Place) -> Int { place.extract.map { tunes[place.tune].extracts[$0].bars.count } ?? tunes[place.tune].song!.count }
     /// Its bars.
     func music(_ place: Place) -> Tune.Extract {
         let tune = tunes[place.tune]

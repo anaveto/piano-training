@@ -43,6 +43,11 @@ func expect(_ name: String, _ ok: Bool) { if !ok { failed += 1 }; print(ok ? "ok
     var looked = 0.0
     r.start(settings, waiting: false, part: part)
     guard r.phase == .playing else { return expect("\(name): nothing to play", false) }
+    if isFree {
+        hand.go(Clock.now + 400) { own.isOpen || r.phase == .stopped || r.answered > 3 }
+        expect("\(name): nothing is asked, \(r.answered) played", !own.isOpen && r.answered > 3 && !r.passages.prefix(r.answered).contains(where: \.isWithheld))
+        return r.stop()
+    }
     for turn in 0..<8 {
         let way = ["exact", "wrong", "late", "alone"][turn % 4], isMine = turn > 3
         wrong = nil
@@ -54,15 +59,13 @@ func expect(_ name: String, _ ok: Bool) { if !ok { failed += 1 }; print(ok ? "ok
                 wrong = (number, tick, key)
                 // Where any key counts, only one that is left out is a mistake.
                 if r.passages[number].tapping?.split != nil { return [] }
-                // In free tempo the music waits for the right key, so it follows the wrong one, as a player would do it.
-                return isFree && only != "free-left" ? [Hit(key: hit.key + 1, on: hit.on - 0.02, off: hit.on - 0.01), hit] : [Hit(key: hit.key + 1, on: hit.on, off: hit.off)]
+                return [Hit(key: hit.key + 1, on: hit.on, off: hit.off)]
             case "late": return [Hit(key: hit.key, on: hit.on + 0.13, off: hit.off + 0.13)]
             case "alone": return []
             // A note with a dot is let go early.
             default: return [Hit(key: hit.key, on: hit.on, off: isShort(r.passages[number], key, tick) ? (hit.on + hit.off) / 2 : hit.off)]
             }
         }
-        if isFree, way == "alone" { continue }
         let before = r.playing, begun = Clock.now
         hand.go(Clock.now + 400) {
             for number in r.answered..<r.passages.count where Clock.now > looked + 0.1 && !r.passages[number].isPractice && r.passages[number].tapping?.isHeard != true { odd += leaks(r.passages[number]).map { "\($0) shows in exercise \(number)" } }
@@ -77,7 +80,7 @@ func expect(_ name: String, _ ok: Bool) { if !ok { failed += 1 }; print(ok ? "ok
             r.resume(); hand.again()
             continue
         }
-        guard own.stage == .asked, let asked = r.asked, r.phase == .paused else { odd.append("\(way): not asked after \(Int(Clock.now - begun)) s: \(r.phase), exercise \(r.playing), free \(r.passages[r.playing].isFree), waits at \(r.passages[r.playing].waiting ?? -1), wrong key \(wrong.map { "\($0.key) at \($0.tick)" } ?? "none")"); break }
+        guard own.stage == .asked, let asked = r.atVerdict, r.phase == .paused else { odd.append("\(way): not asked after \(Int(Clock.now - begun)) s: \(r.phase), exercise \(r.playing), free \(r.passages[r.playing].isFree), waits at \(r.passages[r.playing].waiting ?? -1), wrong key \(wrong.map { "\($0.key) at \($0.tick)" } ?? "none")"); break }
         let report = r.report, accuracy = r.accuracy, answered = r.answered, playing = r.playing
         hand.go(Clock.now + 30)
         if own.stage != .asked || r.answered != answered || r.playing != playing { odd.append("goes on without a verdict") }
@@ -141,7 +144,7 @@ func expect(_ name: String, _ ok: Bool) { if !ok { failed += 1 }; print(ok ? "ok
     r.start(settings, waiting: false)
     hand.go(r.passages[0].end + 0.3)
     r.pause()
-    expect("a pause just after the last note asks for the verdict", r.verdict.stage == .asked && r.asked === r.passages[0] && r.passages[0].isWithheld)
+    expect("a pause just after the last note asks for the verdict", r.verdict.stage == .asked && r.atVerdict === r.passages[0] && r.passages[0].isWithheld)
     r.verdict.act(.right); r.verdict.act(.confirm); hand.again()
     let half = r.passages[1].start + (r.passages[1].end - r.passages[1].start) / 2
     hand.go(half); r.pause()
@@ -175,20 +178,25 @@ func expect(_ name: String, _ ok: Bool) { if !ok { failed += 1 }; print(ok ? "ok
     UserDefaults.standard.register(defaults: ["checkUp": false])
     var settings = Settings(); (settings.verdictEverywhere, settings.options.dynamics) = (true, .no)
     typealias Change = (Int, Int, Int, Hit) -> [Hit]
-    let exactly: Change = { [$3] }, nothing: Change = { _, _, _, _ in [] }
+    let nothing: Change = { _, _, _, _ in [] }
+    var exactly: Change = { [$3] }
     do {
         let (r, player, _, hand) = session(.keys, settings)
+        // Staccato notes are played short.
+        exactly = { number, tick, key, hit in [isShort(r.passages[number], key, tick) ? Hit(key: key, on: hit.on, off: (hit.on + hit.off) / 2) : hit] }
         func strange(at time: Double) { hand.strike(Hit(key: 22, on: time, off: time + 0.1), at: time) }
         hand.change = nothing
         r.start(settings, waiting: false)
         hand.go(r.passages[0].end + 0.3); r.pause(); hand.go(Clock.now + 30)
-        expect("a pause just after one that was left alone holds: \(r.phase), exercise \(r.playing)", !r.verdict.isOpen && r.phase == .ready && r.playing == 1)
+        expect("a pause just after one that was left alone holds: \(r.phase), exercise \(r.playing)", !r.verdict.isOpen && (r.phase == .ready && r.playing == 1 || r.phase == .paused))
+        // Sometimes the last beat of the one that was left alone comes again.
+        if r.phase == .paused, r.playing == 0 { r.resume(); hand.again(); hand.go(Clock.now + 60) { r.phase == .ready } }
         hand.change = exactly; r.resume(); hand.again()
         hand.go(r.passages[1].end + 0.3); strange(at: Clock.now)
         hand.go(Clock.now + 30) { r.verdict.isOpen }
         r.verdict.act(.right)
         expect("a key after the last bar is no mistake: \(r.verdict.said ?? "not asked")", r.verdict.judged?.isCorrect == true)
-        guard let asked = r.asked else { return }
+        guard let asked = r.atVerdict else { return }
         r.hear(asked, asWritten: true)
         let isHeard = r.hearing != nil, stops = player.stops
         r.verdict.act(.confirm); hand.again()
@@ -220,29 +228,18 @@ func expect(_ name: String, _ ok: Bool) { if !ok { failed += 1 }; print(ok ? "ok
         let next = r.passages[r.playing]
         expect("I can't play this, just after one that was \(isAlone ? "left alone" : "played"): it is passed once", !r.verdict.isOpen && r.phase == .playing && next !== own && r.answered == r.playing)
         hand.go(Clock.now + 300) { r.verdict.isOpen }
-        expect("the next one is asked about as always", r.asked != nil && r.asked?.isPlayed == true && r.asked === r.passages[r.playing])
+        expect("the next one is asked about as always", r.atVerdict != nil && r.atVerdict?.isPlayed == true && r.atVerdict === r.passages[r.playing])
         r.stop()
     }
     UserDefaults.standard.register(defaults: ["checkUp": false])
     settings.readsFree = true
     do {
         let (r, _, _, hand) = session(.keys, settings)
-        var isEnded = false, count = 0
+        var isEnded = false
         (r.isOver, r.onEnd) = ({ _ in true }, { isEnded = true })
         r.start(settings, waiting: false)
-        // Before all others: without a beat the hand plays all that is written at once.
-        hand.strike(Hit(key: 22, on: Clock.now, off: Clock.now + 0.1), at: Clock.now)
-        while !isEnded, count < 12 {
-            hand.go(Clock.now + 400) { r.verdict.isOpen || r.phase == .stopped }
-            guard r.verdict.isOpen else { break }
-            count += 1
-            if count == 1 {
-                r.verdict.act(.left); r.verdict.key(22); r.verdict.act(.confirm)
-                expect("free tempo: a key that is written nowhere is found: \(r.verdict.said ?? "")", r.verdict.said?.hasSuffix("Found 1 of 1.") == true)
-            } else { r.verdict.act(.right) }
-            r.verdict.act(.confirm); hand.again()
-        }
-        expect("free tempo: the time is over, and it ends after \(count)", isEnded && r.phase == .stopped && count < 12)
+        hand.go(Clock.now + 400) { r.verdict.isOpen || r.phase == .stopped }
+        expect("free tempo: the time is over, and it ends without a verdict", isEnded && r.phase == .stopped && !r.verdict.isOpen)
     }
     settings.verdictEverywhere = false
     let (r, _, _, hand) = session(.keys, settings), notices = Notices.shared
@@ -342,9 +339,11 @@ func expect(_ name: String, _ ok: Bool) { if !ok { failed += 1 }; print(ok ? "ok
         expect("\(holds ? "a pop-up" : "a notice") comes \(Int(into * 1000)) ms after the last bar, \(Int((next.start - Clock.now) * 1000)) ms before the next exercise, and not during one", !early && into >= 0 && into < 1.1 && Clock.now < next.start)
         if holds {
             r.pause(); hand.go(Clock.now + 60)
-            expect("the music waits for it", r.phase == .paused && r.playing == 1 && r.from == 0)
+            let own = r.passages[1], first = own.piece.notes.indices.filter { own.isPlayed($0) && own.piece.notes[$0].key > 0 && own.piece.notes[$0].end > own.piece.notes[$0].start }.map { own.piece.notes[$0].start }.min() ?? 0
+            // Where the hands begin with rests, it goes on with the beat of their first note.
+            expect("the music waits for it", r.phase == .paused && r.playing == 1 && r.from <= first && own.next == first)
             _ = notices.act(.confirm); r.resume(); hand.again()
-            expect("then it is counted off anew", r.phase == .playing && r.passages[1].start - Clock.now >= Double(settings.countdown) * r.passages[1].tick * Double(r.passages[1].beat) - 0.01 && notices.open == nil)
+            expect("then it is counted off anew", r.phase == .playing && r.passages[1].start + r.passages[1].sounds(r.from) * r.passages[1].tick - Clock.now >= Double(settings.countdown) * r.passages[1].tick * Double(r.passages[1].beat) - 0.01 && notices.open == nil)
         } else {
             let start = next.start
             hand.go(start - 0.05)

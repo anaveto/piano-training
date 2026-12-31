@@ -1,36 +1,36 @@
 #!/bin/zsh
 # Runs the app in the iPad simulator from a fresh install, with tools/fakepiano.swift as the keyboard: the tests run
-# at the same time, two unless SIMS names more simulators, each in its own. The simulator starts without its call and system sound
-# services: their sound stream made the Mac's speakers crackle (2026-12-25; none in the runs since). The app plays
-# nothing in the simulator.
+# at the same time, the longest first, each in a simulator of its own: "Test iPad 1", "Test iPad 2" and on, which all runs on this Mac share,
+# as many as the number in ~/Library/Caches/piano-training-tests/size says, read anew before each test;
+# or those of SIMS (names with commas between them). Of two runs the one with fewer tests has the next free one, so that a small
+# change does not wait for a full set. A simulator starts without the services in quiet-simulator.txt: with them it takes 6 GB of memory in
+# place of 2.5 and twice the processor (2026-12-28), and the sound stream of two of them made the Mac's speakers crackle (2026-12-25). The app
+# plays nothing in the simulator.
 #   test.sh OUTPUT_DIR TEST...     TEST: testDefaults, testSettings, testChords, testChordAnswers, testSound, testEager,
 #                                        testReading, testReadingKeys, testStrictness,
 #                                        testFrequency, testStatistics,
 #                                        testAutomaticEar, testAutomaticChords, testAutomaticReading, testOptions, testColor,
 #                                        testOrder, testPage, testPractice, testChordSymbols, testAutomaticPractice,
-#                                        testExtracts, testAutomaticExtracts, testTechnique, testAutomaticTechnique, testPracticeRound, testPieces,
-#                                        testMyScores, testPicture, testScanEditor, testCorrectPage, testCorrectPageAcross, testCorrectWhole, testCorrectWholeAcross,
-#                                        testEditorRows, testBarChoice, testConfirm, testReadPicture, testReadPDF, testReadWrong, testFailedPhoto, testPhotoLog, testShare,
-#                                        testRhythm, testRhythmPieces, testRhythmPiecesByHand, testRitardando, testSkills, testHarmony, testLeads, testTransposition,
-#                                        testLeadsYours, testReadingOptions, testTechniqueForms, testPlayingByEar, testAutomaticPlayingByEar, testTransposingByEar,
-#                                        testTheory, testTheoryPassages, testTheoryNewChord, testAutomaticTheory, testFourParts, testReadingChangingMetre, testByHeart,
-#                                        testImprovisation, testImitation, testImprovisationSongs, testAutomaticImprovisation, testEvenness, testShading, testTurns,
-#                                        testEarTogether, testSmallerPart, testFreeReading, testMakeExercise, testSideBySide, testSideBySideJazz, testTriads, testLeaps,
-#                                        testWall, testEndsAsked, testEndsPlayed, testFirstSteps, testCountOffSign, testPianoSounds, testDontKnowQuestions,
-#                                        testDontKnowReading, testDontKnowHarmony, testHarmonyMinor, testLeavingOut, testStaves, testDontKnow, testOwnChords, testStudies,
-#                                        testEmptyChoice, testBarsGone, testSigns, testEveryBlock, testFewBars, testFewBarsPieces, testFailedPhotoTechnique, testPeriod,
-#                                        testVerdictSettings, testVerdictReading, testVerdictDrills, testVerdictAnswers, testVerdictPages, testVerdictPieces,
-#                                        testVerdictPractice, testVerdictPracticeReading, testVerdictPracticeDrills, testVerdictAround, testMessages, testPopUp,
-#                                        testMessageBetweenAreas, testKeysAsPedals, testKeysLearnt, testDelete, testRefuse, testFromBook, testEveryPageUpright,
-#                                        testEveryPageAcross, testCategories, testSplitScreen, testHomePage, testIdentify, testIdentifyPicture, testLearning, testReturn,
-#                                        testLookUp, testRepertoire, testTaste, testBookPages, testBooks, testBooksRenewed, testPhotoName, testPedal, testPrint,
-#                                        testManyPages
+#                                        testExtracts, testHymns, testAutomaticExtracts, testTechnique, testAutomaticTechnique, testPracticeRound, testPieces,
+#                                        testRitardando, testLeadsYours, testTransposingByEar, testReadingChangingMetre, testImitation,
+#                                        testImprovisationSongs, testEarTogether, testSideBySide, testSideBySideJazz, testLeavingOut, testDontKnow,
+#                                        testMyScores, testPicture, testScanEditor, testCorrectPage, testCorrectPageAcross, testCorrectWhole, testCorrectWholeAcross, testEditorRows, testBarChoice, testConfirm, testReadPicture, testPDFWithDoubts, testReadPDF, testManyPages, testReadWrong, testFailedPhoto, testPhotoLog, testShare, testRhythm, testRhythmPieces, testSkills, testHarmony, testLeads, testTransposition, testBarNumbers,
+#                                        testReadingOptions, testOwnBook, testTechniqueForms, testPlayingByEar, testAutomaticPlayingByEar,
+#                                        testTheory, testTheoryPassages, testTheoryNewChord, testAutomaticTheory, testFourParts, testByHeart, testImprovisation, testAutomaticImprovisation, testEvenness, testShading,
+#                                        testTurns, testSmallerPart, testFreeReading, testMakeExercise, testTriads, testLeaps, testWall, testEndsAsked, testEndsPlayed, testFirstSteps, testCountOffSign, testPianoSounds, testMetronome, testDontKnowQuestions, testDontKnowReading,
+#                                        testDontKnowHarmony, testHarmonyMinor, testStaves, testOwnChords, testStudies, testEmptyChoice, testBarsGone, testSigns, testEveryBlock, testFewBars, testFewBarsPieces, testFailedPhotoTechnique, testPeriod, testFromBook,
+#                                        testVerdictSettings, testVerdictReading, testVerdictDrills, testVerdictAnswers, testVerdictPages, testVerdictPieces, testVerdictPractice, testVerdictPracticeReading, testVerdictPracticeDrills, testVerdictAround, testMessages,
+#                                        testPopUp, testMessageBetweenAreas, testKeysAsPedals, testKeysLearnt, testMenuBar, testDoneAndSkip, testPieceByHand, testRhythmPiecesByHand, testSheetsAcross, testVerdictTune,
+#                                        testEveryPageUpright, testEveryPageAcross, testCategories, testSplitScreen, testHomePage, testIdentify, testIdentifyPicture, testLearning, testReturn, testLookUp, testRepertoire, testTaste, testBookPages, testBooks, testBooksRenewed, testPhotoName, testPedal, testPrint, testDelete, testRefuse,
+#                                        testNoKeyboard, testNoKeyboardTheory, testSkipQuestion, testOnceMoreAndNext, testPlayAnyway, testSkipInPractice, testTypedNumber, testScores, testScoresAcross, testScoreFromWeb, testPageAtIMSLP,
+#                                        testSettingsMenu, testSettingsSearch, testSettingsWhileWorking, testSettingsChangeWhileWorking, testSettingsFromElsewhere
+#                                        test and Home, SightReading, LeadSheets, NotesByEar, PlayingByEar, ChordNotation, Progressions, Keys, Scales, Rhythm, Improvisation, LearnAPiece, Repertoire and Upright or Across: every page behind that button
 #                                  writes TEST.log, TEST.piano.log and TEST.xcresult there
 set -u
 here="${0:A:h}"; out="$1"; mkdir -p "$out"
 export DEVELOPER_DIR=/Applications/Xcode-27.2.0.app/Contents/Developer
 bundle="$(sed -nE 's/.*PRODUCT_BUNDLE_IDENTIFIER = ([^;]*); INFO.*/\1/p' "$here/../PianoTraining.xcodeproj/project.pbxproj")"
-parts=("$here/no-passages.swift" "$here/no-tunes.swift" "$here/../PianoTraining/"{Music,Scale,Swing,Evenness,Push,Kept,Day,Shade,Expression,Bank,ChordTypes,ChordOrder,Technique,Leaps,TechniqueForms,Rhythm,Harmony,OwnChords,Accompaniment,Voicing,Quiz,Theory,TheoryOrder,KeyOrder,Harmonising,Solo,SoloSong,Ideas,SameTune,Song,Lead,Transposing,SongOrder,Sheet,SheetSigns,SheetNotation,SheetEdit,Signs,TechniqueNotation,Engraver,Sparing}.swift)
+parts=("$here/no-passages.swift" "$here/no-tunes.swift" "$here/../PianoTraining/"{Music,Scale,Swing,Evenness,Push,Kept,Day,Shade,Expression,Bank,ChordTypes,ChordOrder,Technique,Leaps,TechniqueForms,Rhythm,RhythmWriter,Harmony,OwnChords,Accompaniment,Voicing,Quiz,Theory,TheoryOrder,KeyOrder,Harmonising,Solo,SoloSong,Ideas,SameTune,Song,Lead,Transposing,SongOrder,Sheet,SheetSigns,SheetNotation,SheetEdit,Signs,TechniqueNotation,Engraver,Sparing}.swift)
 # The keyboard is built again only when something in it is newer.
 if [[ ! -x "$out/fakepiano" || -n "$(find "$here/fakepiano.swift" "$here/fakepiano.plist" $parts -newer "$out/fakepiano")" ]]; then
   cp "$here/fakepiano.swift" "$out/main.swift"
@@ -40,29 +40,58 @@ if [[ ! -x "$out/fakepiano" || -n "$(find "$here/fakepiano.swift" "$here/fakepia
     -Xlinker -sectcreate -Xlinker __TEXT -Xlinker __info_plist -Xlinker "$here/fakepiano.plist" && mv "$out/fakepiano.new" "$out/fakepiano" || exit 1
 fi
 common=(-project "$here/../PianoTraining.xcodeproj" -scheme PianoTraining -derivedDataPath "$out/dd")
+[[ -z "${COVERAGE:-}" ]] || common+=(-enableCodeCoverage YES)   # what each test ran in the app, in its TEST.xcresult
 xcodebuild $common -destination "generic/platform=iOS Simulator" build-for-testing > "$out/build.log" 2>&1 ||
   { grep "error:" "$out/build.log"; exit 1; }
 
+# The simulator's launchd reads this file when it starts; on iOS 27.2 `simctl boot --disabledJob` does nothing.
+quiet() {
+  python3 -I - "$1" "$here/quiet-simulator.txt" "$bundle" <<'PY'
+import os, plistlib, sqlite3, sys
+folder = f"/private/var/tmp/com.apple.CoreSimulator.SimDevice.{sys.argv[1]}"; name = folder + "/disabled.plist"; os.makedirs(folder, mode=0o700, exist_ok=True)
+saved = plistlib.load(open(name, "rb")) if os.path.exists(name) else {}; saved |= {line.strip(): True for line in open(sys.argv[2]) if line.startswith("com.")}
+plistlib.dump(saved, open(name + ".new", "wb")); os.rename(name + ".new", name)
+# The size of the app's window, one for each way the iPad is held, stays through a new installation: after a test in a small window the next one would begin in it.
+state = os.path.expanduser(f"~/Library/Developer/CoreSimulator/Devices/{sys.argv[1]}/data/Library/FrontBoard/applicationState.db")
+if os.path.exists(state):
+    with sqlite3.connect(state, timeout=20) as db:
+        db.execute("""DELETE FROM kvs WHERE application_identifier IN (SELECT id FROM application_identifier_tab WHERE application_identifier = ?)
+                      AND key IN (SELECT id FROM key_tab WHERE key = 'SBApplicationLastWindowSizePerDisplayOrdinalKey')""", (sys.argv[3],))
+PY
+}
+
+# Puts a file into Files, "On My iPad".
+in_files() {
+  for group in "$HOME/Library/Developer/CoreSimulator/Devices/$sim/data/Containers/Shared/AppGroup/"*; do
+    [[ "$(/usr/libexec/PlistBuddy -c "Print MCMMetadataIdentifier" "$group/.com.apple.mobile_container_manager.metadata.plist" 2>/dev/null)" == group.com.apple.FileProvider.LocalStorage ]] && mkdir -p "$group/File Provider Storage" && cp "$1" "$group/File Provider Storage/"
+  done
+}
 run() {
-  local test="$1" sim film fifo="$out/$1.fifo"
+  local test="$1" starts= sim film fifo="$out/$1.fifo"
   sim="$(xcrun simctl list devices available | grep -F "    $2 (" | sed -nE '1s/.*\(([0-9A-F-]{36})\).*/\1/p')"
   rm -rf "$out/$test.xcresult" "$fifo" "$out/$test.log" "$out/$test.steps"; mkfifo "$fifo"
   # With KEEP set the simulator of the run before goes on: a start costs the Mac more than the test.
   if [[ -z "${KEEP:-}" ]] || ! xcrun simctl list devices | grep -F "$sim" | grep -F Booted > /dev/null; then
     xcrun simctl shutdown "$sim" 2>/dev/null   # a run that was broken off leaves its keyboard there
+    quiet "$sim"
+    # One after the other: a start is the heaviest part.
+    : >> "$shared/start"; zsystem flock -f starts "$shared/start"
     for try in 1 2 3; do
-      xcrun simctl boot "$sim" --disabledJob=com.apple.telephonyutilities.callservicesd \
-        --disabledJob=com.apple.audio.systemsoundserver-simd && break
+      xcrun simctl boot "$sim" && break
       xcrun simctl list devices | grep -F "$sim" | grep -F Booted > /dev/null && break; sleep 10   # a loaded Mac refuses it at times
     done
   fi
+  # Behind the user's programs, which have 0, and before the compilers, which have 10 and more: what a simulator starts takes this over from its first process.
+  renice 8 -p $(pgrep -f "launchd_sim .*/$sim/") > /dev/null
   xcrun simctl bootstatus "$sim" >/dev/null
+  [[ -z "${starts:-}" ]] || { zsystem flock -u $starts; starts=; }
   xcrun simctl ui "$sim" appearance dark   # as the user's iPad; the app stays light
   xcrun simctl uninstall "$sim" "$bundle"
   xcrun simctl spawn "$sim" defaults delete "$bundle" 2>/dev/null   # what a test set up from outside stays there
-  xcrun simctl spawn "$sim" "$out/fakepiano" < "$fifo" > "$out/$test.piano.log" 2>&1 &
+  # "command": what a function of the shell starts (xcrun in ~/.zshenv) does not get the signal that ends it.
+  command xcrun simctl spawn "$sim" "$out/fakepiano" < "$fifo" > "$out/$test.piano.log" 2>&1 &
   exec 3> "$fifo"
-  xcrun simctl spawn "$sim" log stream --level debug --style compact --predicate 'subsystem == "PianoTraining"' >&3 2>/dev/null &
+  command xcrun simctl spawn "$sim" log stream --level debug --style compact --predicate 'subsystem == "PianoTraining"' >&3 2>/dev/null &
   local stream=$!
   TEST_RUNNER_STEPS="$out/$test.steps" xcodebuild $common -destination "platform=iOS Simulator,id=$sim" -only-testing:"UITests/UITests/$test" \
     -resultBundlePath "$out/$test.xcresult" test-without-building 2>&1 | while IFS= read -r line; do
@@ -89,13 +118,16 @@ run() {
       "STEP shaded"*) print "shaded" >&3;;
       "STEP keys"*) print -r -- "${line#STEP }" >&3;;
       # A picture for the photo library: that of the test in the file $PICTURES (lines "TEST PATH"; of several the one numbered $TURN), else $PICTURE, or what is on the screen now.
-      "STEP picture"*) own="$(awk -v t="$test" -v n="${TURN:-1}" '$1 == t && ++k == n {sub(/^[^ ]+ /, ""); print}' "${PICTURES:-/dev/null}")"; own="${own:-${PICTURE:-}}"
+      "STEP picture"*) rm -f "$out/$test.photo.png"  # A file written over keeps the date of its first making, and the library sorts by it.
+                       own="$(awk -v t="$test" -v n="${TURN:-1}" '$1 == t && ++k == n {sub(/^[^ ]+ /, ""); print}' "${PICTURES:-/dev/null}")"; own="${own:-${PICTURE:-}}"
                        [[ -n "$own" ]] && cp "$own" "$out/$test.photo.png" || xcrun simctl io "$sim" screenshot "$out/$test.photo.png" 2>/dev/null
                        xcrun simctl addmedia "$sim" "$out/$test.photo.png";;
-      # The progress of one training, by its name inside the app.
-      "STEP forget "*) rm -f "$(xcrun simctl get_app_container "$sim" "$bundle" data)/Library/Application Support/course/${line#STEP forget }.json";;
+      # The progress of one training, by its name inside the app, and what was worked faster: an exercise that is begun would come first.
+      "STEP forget "*) rm -f "$(xcrun simctl get_app_container "$sim" "$bundle" data)/Library/Application Support/course/${line#STEP forget }.json"
+                       for key in climbs speeds lastSpeeds records bars hands; do xcrun simctl spawn "$sim" defaults delete "$bundle" $key 2>/dev/null; done;;
       # A page with lines of grey bars and no staff: as the newest photo, and as a file of two pages in Files.
-      "STEP no music"*) python3 -I - "$out/$test.photo.png" "$out/No music.pdf" <<'PY'
+      "STEP no music"*) rm -f "$out/$test.photo.png"  # as above
+                        python3 -I - "$out/$test.photo.png" "$out/No music.pdf" <<'PY'
 import struct, sys, zlib
 w, h = 1500, 2000; rows = [bytes([0]) + bytes(250 if not (150 < y < 1850 and y % 60 < 22) else v for x in range(w) for v in [90 if 150 < x < 1200 + (y // 60 * 37) % 200 and x % 170 > 30 else 250]) for y in range(h)]
 def part(kind, data): return struct.pack(">I", len(data)) + kind + data + struct.pack(">I", zlib.crc32(kind + data))
@@ -106,13 +138,15 @@ for number, own in enumerate(parts, 1): at.append(len(text)); text += f"{number}
 start = len(text); text += f"xref\n0 {len(parts) + 1}\n0000000000 65535 f \n" + "".join(f"{place:010d} 00000 n \n" for place in at) + f"trailer<</Size {len(parts) + 1}/Root 1 0 R>>\nstartxref\n{start}\n%%EOF"; open(sys.argv[2], "w").write(text)
 PY
                         xcrun simctl addmedia "$sim" "$out/$test.photo.png"
-                        for group in "$HOME/Library/Developer/CoreSimulator/Devices/$sim/data/Containers/Shared/AppGroup/"*; do
-                          [[ "$(/usr/libexec/PlistBuddy -c "Print MCMMetadataIdentifier" "$group/.com.apple.mobile_container_manager.metadata.plist" 2>/dev/null)" == group.com.apple.FileProvider.LocalStorage ]] && mkdir -p "$group/File Provider Storage" && cp "$out/No music.pdf" "$group/File Provider Storage/"
-                        done;;
-      # A file of 24 pages in Files, each as heavy to draw as a scan.
+                        in_files "$out/No music.pdf";;
+      # The PDF of the test in the file $PICTURES.
+      "STEP own PDF"*) in_files "$(awk -v t="$test" '$1 == t {sub(/^[^ ]+ /, ""); print; exit}' "${PICTURES:-/dev/null}")";;
+      # Its other ones into the app's own folder, as from the Mac.
+      "STEP own folder"*) awk -v t="$test" '$1 == t && ++k > 1 {sub(/^[^ ]+ /, ""); print}' "${PICTURES:-/dev/null}" | while IFS= read -r own; do cp "$own" "$(xcrun simctl get_app_container "$sim" "$bundle" data)/Documents/"; done;;
+      # A PDF of 200 pages in Files, all as heavy to draw as a scan.
       "STEP many pages"*) python3 -I - "$out/Many pages.pdf" <<'PY'
 import sys, zlib
-w, h, count = 8000, 11200, 24; rows = [bytes([250]) * w, bytes(60 if x % 170 > 30 else 250 for x in range(w))]
+w, h, count = 8000, 11200, 200; rows = [bytes([250]) * w, bytes(60 if x % 170 > 30 else 250 for x in range(w))]
 picture = zlib.compress(b"".join(rows[y % 200 < 70] for y in range(h))); marks = b"q 595 0 0 842 0 0 cm /I Do Q"
 parts = [b"<</Type/Catalog/Pages 2 0 R>>", b"<</Type/Pages/Kids[%s]/Count %d>>" % (b" ".join(b"%d 0 R" % (3 + 3 * n) for n in range(count)), count)]
 for n in range(count):
@@ -122,9 +156,10 @@ out = b"%PDF-1.4\n"; at = []
 for number, own in enumerate(parts, 1): at.append(len(out)); out += b"%d 0 obj%sendobj\n" % (number, own)
 start = len(out); out += b"xref\n0 %d\n0000000000 65535 f \n" % (len(parts) + 1) + b"".join(b"%010d 00000 n \n" % place for place in at) + b"trailer<</Size %d/Root 1 0 R>>\nstartxref\n%d\n%%%%EOF" % (len(parts) + 1, start); open(sys.argv[1], "wb").write(out)
 PY
-                        for group in "$HOME/Library/Developer/CoreSimulator/Devices/$sim/data/Containers/Shared/AppGroup/"*; do
-                          [[ "$(/usr/libexec/PlistBuddy -c "Print MCMMetadataIdentifier" "$group/.com.apple.mobile_container_manager.metadata.plist" 2>/dev/null)" == group.com.apple.FileProvider.LocalStorage ]] && mkdir -p "$group/File Provider Storage" && cp "$out/Many pages.pdf" "$group/File Provider Storage/"
-                        done;;
+                        in_files "$out/Many pages.pdf";;
+      # What iPadOS made of a print, saved from its dialogue in Files: the newest PDF there, as TEST.NAME.pdf.
+      "STEP printed"*) made="$(ls -t "$HOME/Library/Developer/CoreSimulator/Devices/$sim/data/Containers/Shared/AppGroup/"*"/File Provider Storage/"*.pdf 2>/dev/null | head -1)"
+                       print "PRINTED ${line#STEP printed }: ${made:t}, $(stat -f %z "$made" 2>/dev/null) bytes" >> "$out/$test.log"; [[ -n "$made" ]] && mv "$made" "$out/$test.${line#STEP printed }.pdf";;
       # How long the app stood still since the last file was taken in, by its own log.
       "STEP standstills"*) awk '/file taken in/ { all = ""; most = 0 } /stood still for/ { all = all " " $(NF - 1); if ($(NF - 1) > most) most = $(NF - 1) } END { print "STILL", (most < 1000 ? "ok" : "BAD"), "ms:" all }' "$(xcrun simctl get_app_container "$sim" "$bundle" data)/Library/Logs/"2*.log >> "$out/$test.log" 2>&1;;
       # Pieces that the app has already, each as it keeps them: NUMBER.json and its picture NUMBER.jpg in the folder of the test in $PICTURES, else in $PIECES. The app is closed meanwhile.
@@ -146,12 +181,16 @@ print("KEPT", files); print("\n".join(steps)); whole = pages > 0 and all(any(nam
 print("KEPT", "ok" if whole and ended(steps) else "BAD", "reading", number, "with", pages, "pages")
 PY
       ;;
+      # All that an app has kept, from the folder $DATA: its own "Application Support". The app is closed meanwhile.
+      "STEP own data"*) own="$(xcrun simctl get_app_container "$sim" "$bundle" data)/Library/Application Support"; [[ -d "${DATA:-}" ]] && mkdir -p "$own" && cp -R "$DATA/." "$own/";;
+      # The settings that lie beside that folder; the keyboard chosen there is none of the simulator's.
+      "STEP own settings"*) set="${DATA:h}/settings.plist"; if [[ -f "$set" ]]; then xcrun simctl spawn "$sim" defaults import "$bundle" "$set"; for key in keyboardID keyboardName; do xcrun simctl spawn "$sim" defaults delete "$bundle" $key; done; fi;;
       # The books of an older version, from the file $BOOKS.
       "STEP own books"*) own="$(xcrun simctl get_app_container "$sim" "$bundle" data)/Library/Application Support"; [[ -f "${BOOKS:-}" ]] && mkdir -p "$own" && cp "$BOOKS" "$own/books.json";;
       "STEP silent"*) print "silent" >&3;;
       # It hears nothing more of the app and plays only "keys".
       "STEP still"*) kill $stream 2>/dev/null;;
-      "STEP film"*) xcrun simctl io "$sim" recordVideo --codec h264 --force "$out/$test.mp4" >/dev/null 2>&1 & film=$!;;
+      "STEP film"*) command xcrun simctl io "$sim" recordVideo --codec h264 --force "$out/$test.mp4" >/dev/null 2>&1 & film=$!;;
       "STEP cut"*) kill -INT "${film:-0}" 2>/dev/null; wait "${film:-0}" 2>/dev/null;;
       "STEP loud"*) print "loud" >&3;;
       "STEP turned"*) print "turned" >&3;;
@@ -301,12 +340,64 @@ PY
   done
   print quit >&3; exec 3>&-; kill $stream 2>/dev/null
   grep -E "error:|Test Case.*(passed|failed)" "$out/$test.log"
+  local took="$(sed -nE "s/^Test Case.* $test\]' passed \(([0-9]+).*/\1/p" "$out/$test.log")"
+  [[ -z "$took" ]] || print "$took" > "$shared/$test.seconds"
   [[ -n "${KEEP:-}" ]] || xcrun simctl shutdown "$sim"
 }
-# Two simulators, or those of SIMS (names with commas between them): each takes the next test that none has taken.
-sims=("${(@s:,:)${SIMS:-${SIM1:-iPad (10th generation)},${SIM2:-iPad Air 11-inch (M2)}}}")
+zmodload zsh/system
+shared="$HOME/Library/Caches/piano-training-tests"; mkdir -p "$shared"   # the locks of the simulators, who waits, how long each test took
+tests=(${(f)"$(for test in ${@:2}; do print "$(cat "$shared/$test.seconds" 2>/dev/null || print 9999) $test"; done | sort -rn | sed 's/.* //')"})
 taken="$(mktemp -d)"
-for sim in $sims; do
-  { for test in ${@:2}; do mkdir "$taken/$test" 2>/dev/null && run "$test" "$sim"; done } &
-done
-wait
+size() { cat "$shared/size" 2>/dev/null || print 6 }
+# The exit code of the whole: whether every test passed.
+passed() { local test; for test in $tests; do grep -q "^Test Case.* $test\]' passed" "$out/$test.log" || return 1; done }
+# Whether a process of a mark "NAME.PID" is still there.
+lives() { kill -0 "${1##*.}" 2>/dev/null }
+
+# Waits for a simulator of the pool and holds it: its number in $held, the lock in $lock.
+hold() {
+  local mark="$shared/wait.$#tests.$sysparams[pid]" other smaller n
+  : > "$mark"
+  while true; do
+    smaller=
+    for other in "$shared"/wait.*(N); do
+      lives "$other" || { rm -f "$other"; continue; }
+      (( ${${other#*/wait.}%.*} < $#tests )) && smaller=1
+    done
+    [[ -n "$smaller" ]] || for (( n = 1; n <= $(size); n++ )); do
+      : >> "$shared/$n.lock"
+      zsystem flock -t 0 -f lock "$shared/$n.lock" 2>/dev/null && { held=$n; rm -f "$mark"; return; }
+    done
+    sleep 1
+  done
+}
+
+if [[ -n "${SIMS:-}" ]]; then
+  for sim in "${(@s:,:)SIMS}"; do
+    { for test in $tests; do mkdir "$taken/$test" 2>/dev/null && run "$test" "$sim"; done } &
+  done
+  wait
+else
+  KEEP=1
+  : > "$shared/run.$$"
+  for (( worker = 1; worker <= 14 && worker <= $#tests; worker++ )); do
+    { for test in $tests; do
+        mkdir "$taken/$test" 2>/dev/null || continue
+        hold; sim="Test iPad $held"
+        xcrun simctl list devices available | grep -F "    $sim (" > /dev/null || xcrun simctl create "$sim" "iPad (10th generation)" > /dev/null
+        # A run that was broken off leaves its keyboard there.
+        [[ -e "$shared/$held.busy" ]] && xcrun simctl shutdown "$sim" 2>/dev/null
+        : > "$shared/$held.busy"
+        run "$test" "$sim"
+        rm -f "$shared/$held.busy"
+        (( held <= $(size) )) || xcrun simctl shutdown "$sim"   # the number was made smaller meanwhile
+        zsystem flock -u $lock
+      done } &
+  done
+  wait
+  rm -f "$shared/run.$$"
+  # The last run ends the simulators.
+  for other in "$shared"/run.*(N); do lives "$other" && { passed; exit }; rm -f "$other"; done
+  for lock in "$shared"/*.lock(N); do xcrun simctl shutdown "Test iPad ${lock:t:r}" 2>/dev/null; done
+fi
+passed

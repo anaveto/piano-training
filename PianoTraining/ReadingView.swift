@@ -1,7 +1,19 @@
 import SwiftUI
 
 /// "What to read": styles, composers and collections, each on, partly on or off, and filters across all of them. Leaving notes out has a choice of its own.
-struct ReadingView: View {
+struct ReadingView: OpenPage {
+    /// The styles with their composers and collections, the kinds, the metres and what is hard.
+    static var nodes: [Leaf] {
+        let works = Library.shared.works, styles = Set(works.map(\.style))
+        return ([everything, evenly].map { Leaf($0) } + styles.sorted().map { Leaf($0, also: ["Styles"]) } + Set(works.flatMap { [$0.composer, $0.collection] }).subtracting(styles).sorted().map { Leaf($0) }
+            + (Set(works.map(\.kind)).sorted() + metres + Library.difficulties).map { Leaf($0) } + [Leaf(reach, also: reaches.sorted { $0.key < $1.key }.map(\.value))]).once
+    }
+    private static let everything = Words("Everything", "All styles, also those of later versions. The pieces of composers whom no list knows, “Other pieces”, have a tick of their own. Off: only the styles ticked below."), evenly = Words("Each style as often as the others", "Off: a style with more music comes more often.")
+    private static let reach = Words("Reach of one hand", "The widest chord that you have to strike with one hand. Music with a wider one does not come, unless it is rolled. The same in every training with real music.")
+    private static let reaches = [12: "Octave", 14: "Ninth", 16: "Tenth", 17: "Eleventh", 19: "Twelfth"]
+    private static let metres = ["2/4", "3/4", "4/4", "2/2", "3/8", "6/8", "9/8", "12/8", Reading.changing]
+
+    @Environment(\.sought) private var sought
     @Binding var settings: Settings
     let course: Course
     @State private var open: Set<String> = []
@@ -26,23 +38,21 @@ struct ReadingView: View {
     var body: some View {
         PaperList {
             Section {
-                Toggle("Everything", "All styles, also those of later versions. The pieces of composers whom no list knows, “Other pieces”, have a tick of their own. Off: only the styles ticked below.", isOn: Binding { reading.chosen == nil } set: { own.wrappedValue.chosen = $0 ? nil : [] })
-                Toggle("Each style as often as the others", "Off: a style with more music comes more often.", isOn: Binding { !reading.byAmount } set: { own.wrappedValue.byAmount = !$0 })
+                Toggle(Self.everything, isOn: Binding { reading.chosen == nil } set: { own.wrappedValue.chosen = $0 ? nil : [] }).spot(Self.everything.name)
+                Toggle(Self.evenly, isOn: Binding { !reading.byAmount } set: { own.wrappedValue.byAmount = !$0 }).spot(Self.evenly.name)
             } footer: {
                 Text("Every exercise comes in all keys. The numbers are the extracts that you have not read yet, and how many of them are near your level.")
             }
             Section("Styles") {
                 ForEach(rows.filter { row in row.depth == 0 || open.contains(row.id.split(separator: "/").dropLast().joined(separator: "/")) && (row.depth == 1 || open.contains(String(row.id.split(separator: "/")[0]))) }) { row in
-                    line(row)
+                    line(row).spot(row.title)
                 }
             }
             chips("Kinds", nil, Set(library.works.map(\.kind)).sorted(), own.kinds)
-            chips("Metres", nil, ["2/4", "3/4", "4/4", "2/2", "3/8", "6/8", "9/8", "12/8"] + (isSpare ? [] : [Reading.changing]), own.metres)
+            chips("Metres", nil, Self.metres.filter { !isSpare || $0 != Reading.changing }, own.metres)
             chips("Only music with", "Only music that has at least one of the ticked things comes, such as leaps.", Library.difficulties, own.marks)
             Section {
-                Choice("Reach of one hand", "The widest chord that you have to strike with one hand. Music with a wider one does not come, unless it is rolled. The same in every training with real music.", [12, 14, 16, 17, 19, 127], $settings.handReach) {
-                    [12: "Octave", 14: "Ninth", 16: "Tenth", 17: "Eleventh", 19: "Twelfth"][$0] ?? "Any"
-                }
+                Choice(Self.reach, Self.reaches.keys.sorted() + [127], $settings.handReach) { Self.reaches[$0] ?? "Any" }.spot(Self.reach.name)
             }
             Section("Saved selections") {
                 ForEach(settings.readings.keys.sorted(), id: \.self) { name in
@@ -61,7 +71,11 @@ struct ReadingView: View {
         .font(.title3)
         .navigationTitle("What to read")
         .navigationBarTitleDisplayMode(.inline)
-        .onAppear(perform: count)
+        .onAppear {
+            count()
+            // What a search leads to is not folded away.
+            for row in rows where row.title == sought { for depth in 0..<row.depth { open.insert(row.id.split(separator: "/").prefix(depth + 1).joined(separator: "/")) } }
+        }
         .onChange(of: reading) { count() }
         .onChange(of: settings.handReach) { count() }
         .alert("Name of the selection", isPresented: $asksName) {
@@ -87,7 +101,7 @@ struct ReadingView: View {
             .accessibilityLabel(row.title)
             .accessibilityValue(on == 0 ? "off" : on < row.places.count ? "partly on" : "on")
             Button {
-                if row.opens { withAnimation(Settings.load().moving) { open.formSymmetricDifference([row.id]) } } else { toggle(row, on: on < row.places.count) }
+                if row.opens { withAnimation(Store.shared.settings.moving) { open.formSymmetricDifference([row.id]) } } else { toggle(row, on: on < row.places.count) }
             } label: {
                 HStack {
                     Text(row.title)
@@ -121,7 +135,7 @@ struct ReadingView: View {
         Section {
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 150))], spacing: 8) {
                 ForEach(all, id: \.self) { name in
-                    Chip(title: name, on: chosen.wrappedValue.contains(name)) { chosen.wrappedValue.formSymmetricDifference([name]) }
+                    Chip(title: name, on: chosen.wrappedValue.contains(name)) { chosen.wrappedValue.formSymmetricDifference([name]) }.spot(name)
                 }
             }
             .padding(.vertical, 6)
@@ -131,7 +145,8 @@ struct ReadingView: View {
     /// The levels that are read now.
     private func near(_ style: String) -> ClosedRange<Double> {
         if isSpare ? settings.autoSpare : settings.autoKeys {
-            let level = isSpare ? course.pageLevel(SpareStep.allCases.first { !course.isFirm($0.rawValue) } ?? .stage) : max(1, course.level(style))
+            guard isSpare else { return course.range(style) }
+            let level = course.pageLevel(SpareStep.allCases.first { !course.isFirm($0.rawValue) } ?? .stage)
             return level - 0.5...level + 0.5
         }
         let (low, high) = isSpare ? (settings.spare.levelLow, settings.spare.levelHigh) : (settings.levelLow, settings.levelHigh)

@@ -15,7 +15,7 @@ import Foundation
 
     init(isKept: Bool = true) {
         self.isKept = isKept
-        saved = isKept ? UserDefaults.standard.data(forKey: "returning").flatMap { try? JSONDecoder().decode(Saved.self, from: $0) } ?? Saved() : Saved()
+        saved = isKept ? Kept.defaults(Saved.self, "returning", "how much came back today") ?? Saved() : Saved()
     }
 
     /// Seconds that are left for it now; below 0: so many were taken ahead.

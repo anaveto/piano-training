@@ -95,8 +95,7 @@ struct TasteView: View {
         let known = Set(learned.filter { abs($0.value) >= Taste.clear }.keys).union(mine.taste.choices.keys.compactMap(PieceTag.init(id:)))
         PaperList {
             Section {
-                Toggle("Follow your ratings", "Among the pieces that train what needs work, those come first that are like the ones you rated well. Off: your ratings are kept and change nothing.", isOn: $mine.taste.isOn)
-                Picker("How much they count", "A little: your ratings decide between pieces that train nearly the same. Much: a piece that you would like can come before one that trains somewhat more.", selection: $mine.taste.weight) { ForEach(Taste.Weight.allCases, id: \.self) { Text($0.rawValue) } }.pickerStyle(.menu).disabled(!mine.taste.isOn)
+                TasteRows()
             } footer: { Text("Next pieces stays with what needs work. What you rate badly still comes when it is needed, with its reason in red.") }
             Section {
                 ForEach(known.sorted { ($0.group.rawValue, $0.name) < ($1.group.rawValue, $1.name) }) { tag in row(tag) }
@@ -113,7 +112,7 @@ struct TasteView: View {
             }
         }
         .font(.title3)
-        .background(Color.paper)
+        .onPaper()
         .navigationTitle("Your taste")
         .navigationBarTitleDisplayMode(.inline)
         .onAppear { learn() }
@@ -127,6 +126,14 @@ struct TasteView: View {
             let choice = mine.taste.choices[tag.id], likes: Bool? = choice == .like ? true : choice == .dislike ? false : choice?.hides ?? false ? nil : learned[tag].flatMap { abs($0) >= Taste.clear ? $0 > 0 : nil }
             TagMark(name: tag.name, likes: likes)
         }
+    }
+}
+
+struct TasteRows: Rowed {
+    var rows: some Part {
+        @Bindable var mine = Repertoire.shared
+        Toggle("Follow your ratings", "Among the pieces that train what needs work, those come first that are like the ones you rated well. Off: your ratings are kept and change nothing.", isOn: $mine.taste.isOn)
+        Menued("How much they count", "A little: your ratings decide between pieces that train nearly the same. Much: a piece that you would like can come before one that trains somewhat more.", Taste.Weight.allCases, $mine.taste.weight, \.rawValue).disabled(!mine.taste.isOn)
     }
 }
 
@@ -165,7 +172,7 @@ private struct AllTags: View {
                 }
             }
             .font(.title3)
-            .background(Color.paper)
+            .onPaper()
             .navigationTitle("Words")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }

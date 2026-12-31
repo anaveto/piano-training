@@ -48,7 +48,8 @@ struct PrintSheet: View, Identifiable {
                 if writes { Divider(); hand }
             }
             .frame(maxWidth: .infinity)
-            .background(Color.paper)
+            .background(alignment: .topTrailing) { Printer.Place(printer: printer).frame(width: 90, height: 1) }
+            .onPaper()
             .navigationTitle("Print")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -56,10 +57,10 @@ struct PrintSheet: View, Identifiable {
                 ToolbarItemGroup(placement: .primaryAction) {
                     if let score { ShareLink("Save as a PDF", item: Sheets(score: score), preview: SharePreview(score.title)).labelStyle(.iconOnly) }
                     Button("Print", systemImage: "printer") { if let score, let wrong = printer.print(score) { problem = wrong } }
-                        .labelStyle(.titleAndIcon).buttonStyle(.main).disabled(score == nil || isMaking)
-                        .background(Printer.Place(printer: printer))
+                        .labelStyle(.titleAndIcon).buttonStyle(.main).fixedSize().disabled(score == nil || isMaking)
                 }
             }
+            .alert("Not done", isPresented: Binding { problem != nil && score != nil } set: { if !$0 { problem = nil } }) {} message: { Text(problem ?? "") }
         }
         .presentationSizing(.page)
         .task(id: Wish(paper: paper, size: size, fingers: fingers)) { await make() }
@@ -72,8 +73,8 @@ struct PrintSheet: View, Identifiable {
         if score != nil { try? await Task.sleep(for: .milliseconds(250)) }
         guard !Task.isCancelled else { return }
         isMaking = true
-        let (file, title, composer, paper, size, fingers) = (file, title, composer, paper, size, fingers)
-        let made = await Task.detached(priority: .userInitiated) { Result { try PrintedScore(file(), title: title, composer: composer, paper: paper, size: size, fingers: fingers) } }.value
+        let (file, title, composer, paper, size, fingers, numbers) = (file, title, composer, paper, size, fingers, Store.shared.settings.playing.numbers)
+        let made = await Task.detached(priority: .userInitiated) { Result { try PrintedScore(file(), title: title, composer: composer, paper: paper, size: size, fingers: fingers, numbers: numbers) } }.value
         guard !Task.isCancelled else { return }
         isMaking = false
         switch made {
@@ -130,6 +131,7 @@ struct PrintSheet: View, Identifiable {
             VStack(alignment: .leading, spacing: 4) { ForEach([staff, fingerings], id: \.name) { Explanation(about: "\($0.name): \($0.about!)") } }.padding([.horizontal, .top], 20)
             LazyVStack(spacing: 20) { ForEach(score.pages.indices, id: \.self) { PageView(score: score, page: $0, chosen: chosen, tap: writes ? { chosen = $0 } : nil) } }.padding(20)
         }
+        .clipped()
     }
 
     private struct PageView: View {
@@ -191,25 +193,37 @@ private struct Sheets: Transferable {
 }
 
 /// The system's print dialogue, on the paper that was chosen.
-private final class Printer: NSObject, UIPrintInteractionControllerDelegate {
+final class Printer: NSObject, UIPrintInteractionControllerDelegate {
     weak var place: UIView?
     private var paper = CGSize.zero
+    /// The dialogue is there.
+    private(set) var isOpen = false
 
     /// Nil, or what went wrong.
     func print(_ score: PrintedScore) -> String? {
-        let made = Result { try score.pdf() }
-        guard let place, let data = try? made.get(), UIPrintInteractionController.canPrint(data) else {
-            log.error("no print dialogue for \(score.title): \(made.map { "\($0.count) bytes of PDF" })")
+        do { return print(try score.pdf(), score.title, score.paper, sides: score.sides.count, in: .grayscale) } catch {
+            log.error("no PDF of \(score.title): \(error)")
             return "This score cannot be printed."
         }
-        let info = UIPrintInfo(dictionary: nil), controller = UIPrintInteractionController.shared
-        info.jobName = score.title
-        info.outputType = .grayscale
-        info.orientation = score.paper == .booklet ? .landscape : .portrait
-        info.duplex = score.sides.count == 1 ? .none : score.paper == .booklet ? .shortEdge : .longEdge
-        paper = CGSize(width: score.paper.sheet.width * PrintedScore.point, height: score.paper.sheet.height * PrintedScore.point)
+    }
+
+    func print(_ data: Data, _ title: String, _ own: PrintedScore.Paper, sides: Int, in colour: UIPrintInfo.OutputType) -> String? {
+        guard let place, UIPrintInteractionController.canPrint(data) else {
+            log.error("no print dialogue for \(title): \(data.count) bytes of PDF, \(self.place == nil ? "no place" : "not printable")")
+            return "This score cannot be printed."
+        }
+        // 5: the best quality. iPadOS starts at normal without it and does not keep what was chosen (measured 28 December 2026; Apple does not document the key).
+        let info = UIPrintInfo(dictionary: ["UIPrintInfoQualityKey": 5]), controller = UIPrintInteractionController.shared
+        info.jobName = title
+        info.outputType = colour
+        info.orientation = own == .booklet ? .landscape : .portrait
+        info.duplex = sides == 1 ? .none : own == .booklet ? .shortEdge : .longEdge
+        paper = CGSize(width: own.sheet.width * PrintedScore.point, height: own.sheet.height * PrintedScore.point)
         (controller.printInfo, controller.printingItem, controller.delegate) = (info, data, self)
-        controller.present(from: place.bounds, in: place, animated: true) { _, _, error in if let error { log.error("not printed: \(error, privacy: .public)") } }
+        isOpen = controller.present(from: place.bounds, in: place, animated: true) { [weak self] _, isPrinted, error in
+            self?.isOpen = false
+            if let error { log.error("not printed: \(error, privacy: .public)") } else { log.notice("print of \(title), \(sides) sides on \(own.rawValue): \(isPrinted ? "sent" : "left")") }
+        }
         return nil
     }
 
@@ -217,7 +231,7 @@ private final class Printer: NSObject, UIPrintInteractionControllerDelegate {
         .bestPaper(forPageSize: CGSize(width: min(paper.width, paper.height), height: max(paper.width, paper.height)), withPapersFrom: papers)
     }
 
-    /// Where the dialogue points to.
+    /// Where the dialogue points to. It stands on the page, below the button: a bar of iPadOS 27 makes what is in it anew, and the place is gone.
     struct Place: UIViewRepresentable {
         let printer: Printer
         func makeUIView(context: Context) -> UIView {
@@ -228,4 +242,27 @@ private final class Printer: NSObject, UIPrintInteractionControllerDelegate {
         }
         func updateUIView(_ view: UIView, context: Context) { printer.place = view }
     }
+}
+
+/// The paper and the size of the staff, as the page of printing keeps them.
+struct PrintRows: Rowed {
+    var rows: some Part {
+        PaperRow()
+        StaffRow()
+    }
+}
+
+private struct PaperRow: Row {
+    @AppStorage("printPaper") private var paper = PrintedScore.Paper.a4
+    let words = Words("Paper", "What a piece is printed on.")
+    var said: [String] { PrintedScore.Paper.allCases.map(\.rawValue) }
+
+    var body: some View { Choice(words, PrintedScore.Paper.allCases, $paper, \.rawValue) }
+}
+
+private struct StaffRow: Row {
+    @AppStorage("printSize") private var size = PrintedScore.size
+    let words = Words("Size of the printed staff", "The height of a staff on paper. Smaller: more music on a page.")
+
+    var body: some View { Labeled(words) { BareNumber(words.name, nil, $size, PrintedScore.sizes, step: 0.5) { "\($0.formatted(.number.precision(.fractionLength(1)))) mm" } } }
 }

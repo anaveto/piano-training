@@ -7,8 +7,6 @@ enum Place: Hashable, Identifiable {
     var id: String { subject?.rawValue ?? (self == .repertoire ? "repertoire" : "performances") }
     var title: String { subject?.title ?? (self == .repertoire ? "Repertoire" : "Great performances") }
     var subject: Subject? { if case .training(let subject) = self { subject } else { nil } }
-    /// Music can be photographed, changed and listened to without one.
-    var needsKeyboard: Bool { subject != nil && subject != .passages && subject != .technique }
 }
 
 extension Category {
@@ -32,12 +30,12 @@ extension Category {
 /// A card for each category, a list of its trainings; as high as it needs to be, in as many columns as the width has room for.
 struct CategoryCards: View {
     let courses: Courses, settings: Settings, width: CGFloat
-    @Environment(Midi.self) private var midi
     @Environment(\.dynamicTypeSize) private var type
 
     var body: some View {
-        let all = Category.allCases.filter { !$0.places(settings).isEmpty }
         let count = type.isAccessibilitySize ? (width < 700 ? 1 : 2) : width < 360 ? 1 : width < 800 ? 2 : 3
+        // Of three columns each is nearly as high as the others when Pieces, the longer card, stands under the shorter one.
+        let all = (count == 3 ? [.reading, .listening, .theory, .technique, .pieces, .music] : Category.allCases).filter { !$0.places(settings).isEmpty }
         HStack(alignment: .top, spacing: 14) {
             ForEach(0..<count, id: \.self) { column in
                 VStack(spacing: 14) { ForEach(Array(stride(from: column, to: all.count, by: count)), id: \.self) { card(all[$0]) } }.frame(maxWidth: .infinity)
@@ -51,7 +49,7 @@ struct CategoryCards: View {
             Label(category.rawValue, systemImage: category.icon).font(.title3.bold()).padding(.horizontal, 16).padding(.vertical, 8).frame(minHeight: 40).accessibilityAddTraits(.isHeader)
             ForEach(places) { place in
                 Divider().padding(.leading, 16)
-                NavigationLink { CategoryPage(places: places, courses: courses, place: place) } label: {
+                NavigationLink { Same(CategoryPage(places: places, courses: courses, place: place)) } label: {
                     HStack {
                         Text(place.title).font(.title3).multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
                         Spacer(minLength: 0)
@@ -61,7 +59,6 @@ struct CategoryCards: View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(place.title)
-                .disabled(midi.connected == nil && place.needsKeyboard)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -71,15 +68,59 @@ struct CategoryCards: View {
     }
 }
 
+/// A page that opens from another one. iPadOS hands every open page over again when one of them changes what it offers: its next page, its title, its buttons. Drawn anew for that, the page
+/// would offer its own anew too: a circle, in which the app stood still for minutes. So a page that is handed over as the same one stays as it is; what changes on it draws it anew as before.
+protocol OpenPage: View, Equatable {
+    /// What makes it another page than the one before.
+    nonisolated var page: String { get }
+}
+
+extension OpenPage {
+    nonisolated var page: String { "" }
+    nonisolated static func == (one: Self, other: Self) -> Bool { one.page == other.page }
+}
+
+/// A page as another one offers it: one reference, the same one as long as the page is the same. How two pages are compared is worked out by iPadOS in the background, when a processor is free;
+/// until then it compares their bytes, and a page has other bytes each time it is made. In the circle of that the background got no turn.
+struct Same<Page: OpenPage>: View {
+    private let given: Given<Page>
+    init(_ make: @autoclosure @escaping () -> Page) { given = .one(make) }
+    var body: some View { given.make() }
+}
+
+@MainActor private final class Given<Page: OpenPage> {
+    private let page: Page
+    /// Opened again, the page begins anew.
+    let make: () -> Page
+    private init(_ page: Page, _ make: @escaping () -> Page) { (self.page, self.make) = (page, make) }
+
+    static func one(_ make: @escaping () -> Page) -> Given {
+        let page = make(), type = ObjectIdentifier(Page.self), there = Offered.all[type, default: []].filter { $0.one != nil }
+        if let same = there.lazy.compactMap({ $0.one as? Given }).first(where: { $0.page == page }) { return same }
+        let new = Given(page, make)
+        Offered.all[type] = there + [Offered.Weak(one: new)]
+        return new
+    }
+}
+
+/// The pages that are open, or could be opened from one that is; no other page is kept.
+@MainActor private enum Offered {
+    struct Weak { weak var one: AnyObject? }
+    static var all: [ObjectIdentifier: [Weak]] = [:]
+}
+
 /// The page of a training, and at its top the others of its category to move to.
-struct CategoryPage: View {
+struct CategoryPage: OpenPage {
     @Environment(Player.self) private var player
     @Environment(Statistics.self) private var statistics
     @Environment(\.horizontalSizeClass) private var size
     /// Those of the category.
     let places: [Place]
     let courses: Courses
-    @State var place: Place
+    @State private var place: Place
+    /// The one it opens with.
+    private let first: Place
+    nonisolated var page: String { "\(places) \(first)" }
     /// The one whose page stands there. None on the way from one to another: the work of the one that is left has stopped before the next one begins.
     @State private var open: Place?
     /// Seconds of the training today, before its page opened.
@@ -90,6 +131,12 @@ struct CategoryPage: View {
 
     /// Where the switch stands: in the bar between its buttons, in a row of its own below it, or folded into a menu. One training alone has none.
     private enum Kind { case none, bar, row, menu }
+
+    init(places: [Place], courses: Courses, place: Place) {
+        (self.places, self.courses, first) = (places, courses, place)
+        _place = State(initialValue: place)
+    }
+
     private var kind: Kind {
         places.count < 2 ? .none : size == .compact || wanted > width - 32 ? .menu : wanted > width - 420 ? .row : .bar
     }
@@ -118,7 +165,7 @@ struct CategoryPage: View {
         }
         .background(alignment: .top) { choice.hidden().onGeometryChange(for: Double.self) { $0.size.width } action: { wanted = $0 } }
         .onGeometryChange(for: Double.self) { $0.size.width } action: { width = $0 }
-        .background(Color.paper)
+        .onPaper()
         .onChange(of: place) { open = nil }
         .toolbar {
             ToolbarItem(placement: .principal) {
@@ -150,7 +197,7 @@ struct CategoryPage: View {
     @ViewBuilder private func page(_ place: Place) -> some View {
         switch place {
         case .training(.notes): EarTrainingView(player, statistics, courses.notes)
-        case .training(.byEar): QuizView(player, statistics, courses.byEar)
+        case .training(.byEar): ByEarView(player, statistics, courses.byEar)
         case .training(.shift): QuizView(player, statistics, courses.shift)
         case .training(.theory): QuizView(player, statistics, courses.theory)
         case .training(.chords): ChordTrainingView(player, statistics, courses.chords)

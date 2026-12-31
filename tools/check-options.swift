@@ -1,7 +1,7 @@
 // Plays extracts to the judge with each of the reading options: swing, another key than written, the other hand by the app; and what is said
 // of the dynamics, the melody and the pedal, of music that is played as it is written and of music that is not.
 //   swiftc -O -swift-version 5 -I ../Verovio/include -L ../Verovio/macosx -o check-options check-options.swift(as main.swift) player.swift
-//     ../PianoTraining/{Bank,Library,Fit,Music,Evenness,Push,Kept,Day,Shade,ChordTypes,ChordOrder,Technique,Leaps,FirstSteps,TechniqueForms,TechniqueNotation,Rhythm,Harmony,Voicing,Quiz,Theory,TheoryOrder,KeyOrder,Examples,Harmonising,Solo,Sheet,SheetSigns,Signs,SheetPlayed,SheetNotation,SheetEdit,SheetRepair,Engraver,Lead,Transposing,Passage,Swing,Expression,RhythmWriter,Course,Placement,SkillMap,Statistics,Notices,NoteLog,OwnVerdict,Pieces,Repertoire,Books,ContentsPage,Taste,LevelGuess,OwnLevels,PieceLookup,RhythmPieces,RhythmOrder,Scale,Accompaniment,Together,Ticks,Areas,Practice,OwnChords,WorkTime,Returning,EarRows,SongExamples,SignExamples,SoloSong,Ideas,SameTune,Song,Learning,SongOrder,Sparing,Recall,Shift}.swift; check-options FILE.scores... PART PARTS; beside it a folder `data`, see Engraver.swift
+//     ../PianoTraining/{Bank,Library,Fit,Music,Evenness,Push,Kept,Day,Shade,ChordTypes,ChordOrder,Technique,Leaps,FirstSteps,TechniqueForms,TechniqueNotation,Rhythm,Harmony,Voicing,Quiz,Theory,TheoryOrder,KeyOrder,Examples,Harmonising,Solo,Sheet,SheetSigns,Signs,SheetPlayed,SheetNotation,SheetEdit,SheetRepair,Engraver,Lead,Transposing,Passage,Swing,Expression,RhythmWriter,Course,Placement,SkillMap,Statistics,Notices,NoteLog,OwnVerdict,Pieces,Repertoire,Books,ContentsPage,Taste,LevelGuess,OwnLevels,PieceLookup,RhythmPieces,RhythmOrder,Scale,Accompaniment,Together,Ticks,Areas,Practice,Changes,OwnChords,WorkTime,Returning,EarRows,SongExamples,SignExamples,SoloSong,Ideas,SameTune,Song,Learning,SongOrder,Sparing,Recall,Shift}.swift; check-options FILE.scores... PART PARTS; beside it a folder `data`, see Engraver.swift
 import Foundation
 import os
 
@@ -87,14 +87,13 @@ let log = Logger(OSLog.disabled)
                 "swung \(row.kind)\(touch == .legato ? ", legato," : "") at \(row.tempo), \(row.bars) bars: the second note at \((10 * at).rounded() / 10) ms, green from \(green.first ?? 0) to \(green.last ?? 0) in 1000\(green.count == ((green.last ?? 0) - (green.first ?? 0)) / 10 + 1 ? "" : ", but not all between"), even: \(reasons.isEmpty ? "green" : reasons)\(others == 0 ? "" : ", and \(others) notes on the beat")")
         }
     }
-    // Another tempo that is told later has its own share; a practice round has that of its exercise, and says so once.
-    for (first, tempo, ms) in [(10, 300, 104.0), (300, 10, 4000), (100, 180, 203.3)] {
-        let own = Passage(piece("eighths", bars: 2, .plain), Settings(), tempo: first, extract: ("", "", 1))
-        own.told = { tempo, _, _ in (tempo, "", []) }
-        own.tell(tempo, nil, true); own.schedule(start: 0, tick: own.pace)
+    // A practice round has the share of its exercise.
+    for (tempo, ms) in [(300, 104.0), (10, 4000), (180, 203.3)] {
+        let own = Passage(piece("eighths", bars: 2, .plain), Settings(), tempo: tempo, extract: ("", "", 1))
+        own.schedule(start: 0, tick: own.pace)
         let round = own.practice(isFree: false, keepsSecret: false); round.schedule(start: 0, tick: round.pace)
         let at = [own, round].map { ($0.sounds(240) * $0.tick * 10000).rounded() / 10 }
-        say(at.allSatisfy { abs($0 - ms) < 0.1 }, "swung eighths at \(first), then told \(tempo): the second note at \(at[0]) ms, in the practice round at \(at[1]) ms")
+        say(at.allSatisfy { abs($0 - ms) < 0.1 }, "swung eighths at \(tempo): the second note at \(at[0]) ms, in the practice round at \(at[1]) ms")
     }
     for isAsked in [true, false] {
         let even = with(piece("eighths", bars: 2, .plain)) { $0.swings = [] }

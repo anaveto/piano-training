@@ -55,7 +55,8 @@ func count(_ root: Node) -> Counted {
     for note in root.every("note") where note.attributes["print-object"] != "no" {
         if note.first("pitch") != nil || note.first("unpitched") != nil { out.notes += 1 }
         for notations in note.all("notations") where notations.attributes["print-object"] != "no" {
-            out.fingers += notations.all("technical/fingering").filter { !$0.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }.count
+            // Several at one note are one finger after the other.
+            out.fingers += notations.all("technical/fingering").contains { !$0.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty } ? 1 : 0
             out.slurs += notations.all("slur").filter { $0.attributes["type"] == "start" }.count
             out.trills += notations.all("ornaments").flatMap(\.children).filter { ["trill-mark", "mordent", "inverted-mordent", "turn", "inverted-turn"].contains($0.name) }.count
             out.fermatas += notations.all("fermata").count

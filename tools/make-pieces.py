@@ -2,7 +2,7 @@
 """Your own scores as one file for the app's page "My scores".   make-pieces.py LIST.json FOLDER OUT.pieces
 
 LIST.json: the MuseScore files in the order of FOLDER/0000.musicxml, 0001.musicxml ..., or {"id", "title", "composer"} of each, which then
-stand by composer and number.
+stand by composer and number; with "group" beside them they stay in their order, under these headings, and "whole" says that all of it is one exercise.
 OUT.pieces: "PCS1", the length of the list, the list as JSON (id, title, composer, offset, length), then each score as MusicXML
 without line breaks, packed with LZMA (xz) for iOS's own unpacker."""
 import json, lzma, pathlib, re, struct, sys
@@ -26,7 +26,7 @@ for i, name in enumerate(names):
             parent.text = None
         parent.tail = None
     if isinstance(name, dict):
-        found.append((name["id"], name["title"], name["composer"], lzma.compress(ET.tostring(root, encoding="utf-8"), format=lzma.FORMAT_XZ, preset=6)))
+        found.append((name["id"], name["title"], name["composer"], lzma.compress(ET.tostring(root, encoding="utf-8"), format=lzma.FORMAT_XZ, preset=6), {k: name[k] for k in ("group", "whole") if k in name}))
         continue
     path = pathlib.Path(name)
     title = re.sub(r"\s+", " ", path.stem.replace("_", " ")).strip()
@@ -39,14 +39,16 @@ for i, name in enumerate(names):
     seen[ident] = seen.get(ident, 0) + 1
     if seen[ident] > 1:
         ident += f"-{seen[ident]}"
-    found.append((ident, title, composer, data))
-if names and isinstance(names[0], dict):
+    found.append((ident, title, composer, data, {}))
+if names and isinstance(names[0], dict) and "group" in names[0]:
+    pass
+elif names and isinstance(names[0], dict):
     found.sort(key=lambda f: (f[2].split()[-1], [int(n) for n in re.findall(r"(?:Op\. |No\. )(\d+)", f[1])], f[1].casefold()))
 else:
     found.sort(key=lambda f: f[1].casefold())
 offset, entries = 0, []
-for ident, title, composer, data in found:
-    entries.append({"id": ident, "title": title, "composer": composer, "offset": offset, "length": len(data)})
+for ident, title, composer, data, more in found:
+    entries.append({"id": ident, "title": title, "composer": composer, "offset": offset, "length": len(data), **more})
     offset += len(data)
 for _ in range(3):      # the offsets count from the beginning of the file
     head = json.dumps(entries, ensure_ascii=False, separators=(",", ":")).encode()
@@ -56,6 +58,6 @@ for _ in range(3):      # the offsets count from the beginning of the file
 head = json.dumps(entries, ensure_ascii=False, separators=(",", ":")).encode()
 assert 8 + len(head) == entries[0]["offset"], (len(head) + 8, entries[0]["offset"])
 with open(out, "wb") as f:
-    f.write(b"PCS1" + struct.pack("<I", len(head)) + head + b"".join(d for *_, d in found))
+    f.write(b"PCS1" + struct.pack("<I", len(head)) + head + b"".join(f[3] for f in found))
 print(len(entries), "scores,", pathlib.Path(out).stat().st_size, "bytes; without composer:", sum(not e["composer"] for e in entries))
 print([(e["title"], e["composer"]) for e in entries[::60]])

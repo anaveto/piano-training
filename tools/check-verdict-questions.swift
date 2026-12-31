@@ -174,8 +174,8 @@ func taking() {
             guard let question = question(item, key) else { continue }
             let right = question.answer.map { $0.map(\.key) }, isSingle = right.allSatisfy { $0.count == 1 }
             kinds.insert(Quiz.kind(item)!.rawValue); tried += 1
-            func take(_ moments: [[Int]], _ way: String) -> (taken: Taken, whole: Int?, events: Int) {
-                var taken = Taken(question, exact: false), whole: Int?
+            func take(_ moments: [[Int]], _ way: String) -> (taken: TakenAnswer, whole: Int?, events: Int) {
+                var taken = TakenAnswer(question, exact: false), whole: Int?
                 let events = played(moments, way)
                 for (index, event) in events.enumerated() {
                     taken.key(event.note, event.isDown, event.time)
@@ -183,7 +183,7 @@ func taking() {
                 }
                 return (taken, whole, events.count)
             }
-            func judged(_ taken: Taken) -> PlayedAnswer {
+            func judged(_ taken: TakenAnswer) -> PlayedAnswer {
                 var own = PlayedAnswer(taken.moments.map { $0.keys.sorted().map { Written(key: $0) } })
                 if question.hidesCount || taken.moments.count == right.count { own.judge(taken.pairs, question.answer, tells: true) }
                 return own
@@ -242,8 +242,8 @@ func tunes() {
     for level in 1...Harmonising.levels { for key in [MusicKey](Quiz().keys(for: "tune:\(level)", all: true).sorted { $0.rawValue < $1.rawValue }.enumerated().filter { $0.offset % 5 == 0 }.map(\.element)) {
         guard let question = question("tune:\(level)", key), let tune = question.tune else { continue }
         tried += 1
-        func take(_ moments: [[Int]], _ way: String) -> (taken: Taken, whole: Int?, events: Int) {
-            var taken = Taken(question, exact: false), whole: Int?
+        func take(_ moments: [[Int]], _ way: String) -> (taken: TakenAnswer, whole: Int?, events: Int) {
+            var taken = TakenAnswer(question, exact: false), whole: Int?
             let events = played(moments, way)
             for (index, event) in events.enumerated() {
                 taken.key(event.note, event.isDown, event.time)
@@ -306,6 +306,8 @@ func tunes() {
     var ear: Trainer? { (trainer as? EarTrainer).flatMap { $0.isNotes ? $0.notes : nil } }
     var chords: ChordTrainer? { trainer as? ChordTrainer }
     var asker: Asker? { trainer as? Asker ?? (trainer as? EarTrainer).flatMap { $0.isNotes ? nil : $0.short } }
+    /// What has a beat is played from the page, and its verdict is asked there (check-verdict.swift).
+    var isRow: Bool { (trainer as? EarTrainer)?.part == .rows }
     var verdict: OwnVerdict { trainer.verdict }
 
     init(_ subject: Subject, _ settings: Settings) {
@@ -315,7 +317,7 @@ func tunes() {
         trainer.enter(); trainer.start(settings)
     }
 
-    var isOpen: Bool { ear.map { $0.phase == .answering } ?? asker.map { $0.phase == .answering } ?? (chords!.chord != nil && chords!.answer.isEmpty) }
+    var isOpen: Bool { !isRow && (ear.map { $0.phase == .answering } ?? asker.map { $0.phase == .answering } ?? (chords!.chord != nil && chords!.answer.isEmpty)) }
     /// It is new, or its notes stand there: the verdict is asked for, and nothing is counted.
     var isShown: Bool { ear?.isNew ?? asker.map { $0.isNew || $0.isMet || $0.helps } ?? !chords!.help.isEmpty }
     /// The notes of the answer stand there.
@@ -366,9 +368,20 @@ func tunes() {
         return leak
     }
 
+    /// A check-up asks rows, too: they are left here, as they are played from their page.
+    func leaveRows(_ seconds: Double = 30) {
+        while isRow, let own = trainer as? EarTrainer {
+            own.rows.skip()
+            wait(seconds) { !isRow }
+            guard !isRow else { return }
+            wait(seconds) { isOpen && given == nil || Notices.shared.holds || isRow }
+        }
+    }
+
     /// Waits for a question. A message that holds the work is taken away: the page stops the training for it, and starts it again.
     func next(_ seconds: Double = 30) {
-        wait(seconds) { isOpen && given == nil || Notices.shared.holds }
+        wait(seconds) { isOpen && given == nil || Notices.shared.holds || isRow }
+        leaveRows()
         guard Notices.shared.holds else { return }
         trainer.stop(); Notices.shared.dismiss(); trainer.start(settings)
         wait(seconds) { isOpen }
@@ -417,8 +430,8 @@ func tunes() {
             if rig.verdict.isOpen || rig.given != nil { wrong("the verdict stays") }
             wait(30) { rig.isOpen }
             counted("after it")
-            // A wrong one whose answer was not told comes once more, and is counted already.
-            if !isRight, !shows || isNew, way.contains("left") {
+            // A wrong one whose answer was not told comes once more, after a changed setting too, and is counted already.
+            if !isRight, !shows || isNew {
                 if rig.id != id { wrong("another question before it was right") }
                 if let leak = rig.play(rig.right) { wrong("once more: \(leak)") }
                 rig.verdict.act(.right)
@@ -483,7 +496,8 @@ func tunes() {
             if Notices.shared.holds != isOver || Notices.shared.holds && rig.isOpen && rig.chords == nil { wrong("the message: \(Notices.shared.holds), a question \(rig.isOpen)") }
             if isOver {
                 rig.trainer.stop(); Notices.shared.dismiss(); rig.trainer.start(rig.settings)
-                wait(30) { rig.isOpen }
+                wait(30) { rig.isOpen || rig.isRow }
+                rig.leaveRows()
                 if !rig.isOpen || Notices.shared.holds { wrong("no question after the message") }
             }
             counted("after the message")
@@ -539,12 +553,12 @@ let ways = ["right, says right", "wrong, says wrong", "right, says wrong", "wron
         func run(_ name: String, _ subject: Subject, _ settings: Settings, _ ways: [String]) { asking("\(name)\(shows ? ", shows the answer" : "")", Rig(subject, settings), ways, shows: shows); count += ways.count }
         UserDefaults.standard.register(defaults: ["checkUp": false])
         (settings.autoNotes, settings.autoChords, settings.autoByEar, settings.autoTheory) = (false, false, false, false)
-        for number in [1, 3] { settings.count = number; run("Ear, \(number) notes", .notes, settings, ways) }
+        run("Ear, one note", .notes, settings, ways)
         for kind in ["m", "7", "maj9", "5"] where ChordType(rawValue: kind) != nil { settings.chords = [ChordType(rawValue: kind)!]; settings.byFrequency = false; run("Chord notation, \(kind)", .chords, settings, ways) }
         // Ear besides its single notes, Playing by ear, and Theory.
         settings.asksNotes = false
         for subject in [Subject.notes, .byEar, .theory] {
-            for (_, own) in Dictionary(grouping: settings[quiz: subject].all, by: { Quiz.kind($0)!.rawValue }).sorted(by: { $0.key < $1.key }) {
+            for (_, own) in Dictionary(grouping: settings[quiz: subject].all, by: { Quiz.kind($0)!.rawValue }).sorted(by: { $0.key < $1.key }) where subject != .notes || !Quiz.kind(own[0])!.hasBeat {
                 for item in Set([own[0], own[own.count / 2], own.last!]).sorted() {
                     (settings[quiz: subject].chosen, settings[quiz: subject].kinds) = ([item], [Quiz.kind(item)!])
                     run("\(subject.rawValue) \(item)", subject, settings, item == own[0] ? ways : Array(ways.prefix(4)))
@@ -552,6 +566,7 @@ let ways = ["right, says right", "wrong, says wrong", "right, says wrong", "wron
             }
         }
         (settings.autoNotes, settings.autoChords, settings.autoByEar, settings.autoTheory) = (true, true, true, true)
+        (settings[quiz: .notes].limited, settings[quiz: .notes].kinds) = (true, Set(Quiz.items.compactMap(Quiz.kind)).filter { !$0.hasBeat })
         for isCheckUp in [true, false] {
             UserDefaults.standard.register(defaults: ["checkUp": isCheckUp])
             for subject in [Subject.notes, .chords, .byEar, .theory] { run("\(subject.rawValue), automatic\(isCheckUp ? ", check-up" : "")", subject, settings, ways + ways) }
@@ -647,21 +662,6 @@ let ways = ["right, says right", "wrong, says wrong", "right, says wrong", "wron
     expect(new.verdict.judged?.isCorrect == true && new.trainer.score.answers == answers && OwnVerdict.tally(.chords).asked == verdicts, "chord: the notes that stand there counted, \(new.trainer.score)")
     new.leave()
     UserDefaults.standard.register(defaults: ["checkUp": false])
-
-    // A row by ear: one note too many moves the others on, and is the only mistake.
-    (settings.verdictIn, settings.autoNotes, settings.asksNotes, settings.count) = (["notes"], false, true, 4)
-    let row = Rig(.notes, settings)
-    for _ in 0..<20 {
-        wait(20) { row.isOpen }
-        if Set(row.right.map { $0[0] }).count == 4 { break }
-        row.right.forEach { row.key($0[0], true); row.key($0[0], false) }
-        row.verdict.act(.right); row.verdict.act(.confirm); row.next()
-    }
-    let asked = row.right.map { $0[0] }
-    for key in [asked[0], 22, asked[1], asked[2]] { row.key(key, true); row.key(key, false) }
-    row.verdict.act(.right)
-    expect(Set(asked).count == 4 && row.verdict.judged?.isCorrect == false && row.verdict.judged?.mistakes == [.init(note: 1, tick: 1)], "row: \(row.verdict.judged?.mistakes as Any) for one note too many in \(asked)")
-    row.leave()
 }
 
 MainActor.assumeIsolated {
