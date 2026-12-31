@@ -62,7 +62,14 @@ import Testing
 
     /// Goes on after the app's verdict: by itself where both say correct and nothing is to be read, else by the middle pedal.
     private func goOn(_ app: Visit, _ subject: Subject) async throws {
-        if told(app)?.hasPrefix("You: correct. The app: correct.") != true { Drawn.step("pedal") }
+        var goes = told(app)?.hasPrefix("You: correct. The app: correct.") == true
+        // An improvisation that is right may have a note off the chord all the same: that is read first.
+        if goes, subject == .solo {
+            let end = Date.now + OwnVerdict.glance + 2
+            while !isGone(app), Date.now < end { try await Task.sleep(for: .milliseconds(20)) }
+            goes = isGone(app)
+        }
+        if !goes { Drawn.step("pedal") }
         try await app.wait(8, "the app's verdict stays") { isGone(app) }
         // The same chord stands there until it is right.
         if subject == .chords { Drawn.step("again") }
@@ -74,7 +81,8 @@ import Testing
     @Test(arguments: music) func sheetMusic(_ subject: Subject) async throws {
         let app = try await open(subject)
         try await waitForQuestion(app)
-        #expect(!lines(app).isEmpty && app.one("Count ", begins: true) == nil)
+        try await app.wait(5, "the music is not there") { !lines(app).isEmpty }
+        #expect(app.one("Count ", begins: true) == nil)
         Drawn.step("pedal left")
         try await app.see(place)
         let line = try #require(lines(app).first { $0.value == "not judged yet" }?.frame)

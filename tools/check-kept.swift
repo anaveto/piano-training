@@ -1,5 +1,6 @@
 // Begins from what each version kept, and checks that this one reads all of it: tempos, the exercises of today, slips, levels, pieces, times, settings. What cannot be read is told and put aside, and takes nothing with it.
 //   tools/session/build.sh OUT tools/check-kept.swift; OUT tools/kept [COPY...]     COPY: a folder with settings.plist and `Application Support` as they are on an iPad; it stays as it is
+//   tools/kept/settings: what each version before 35.6 kept as its settings at first, each file what is other than in the one before it. Every value is changed once, as somebody could have chosen it, and must be read.
 //   OUT make FILE     what this version keeps, made up: with every version that goes to the iPad one more file for tools/kept, by its number
 import Foundation
 
@@ -161,6 +162,80 @@ func turns(_ climb: [String: Any]) -> [(key: String, clean: Int?, failed: Int?)]
     expect("joined with what was played since", joined["major:leaps:7"]?.tempo == 48 && joined["major:leaps:8"]?.tried == 60 && joined["major:leaps:6"]?.tempo == 60 && joined.count == 3, "\(joined)")
 }
 
+// MARK: Settings that were chosen
+
+/// Every value of the settings by its place: "options.pedal". A list is one value.
+func leaves(_ value: Any, _ place: String = "") -> [String: Any] {
+    guard let all = value as? [String: Any], !all.isEmpty else { return [place: value] }
+    return all.reduce(into: [:]) { $0.merge(leaves($1.value, place.isEmpty ? $1.key : place + "." + $1.key)) { $1 } }
+}
+func setting(_ value: Any, _ place: ArraySlice<String>, in all: Any) -> Any {
+    guard let name = place.first else { return value }
+    var own = all as? [String: Any] ?? [:]
+    own[name] = setting(value, place.dropFirst(), in: own[name] ?? [String: Any]())
+    return own
+}
+/// The words that can be chosen in each place.
+func words(_ value: Any, _ place: String = "") -> [String: [String]] {
+    func all<Own: CaseIterable & RawRepresentable<String>>(_: Own) -> [String] { Own.allCases.map(\.rawValue) }
+    if let own = value as? any CaseIterable & RawRepresentable<String> { return [place: all(own)] }
+    let mirror = Mirror(reflecting: value)
+    guard mirror.displayStyle == .struct else { return [:] }
+    return mirror.children.reduce(into: [:]) { all, child in child.label.map { all.merge(words(child.value, place.isEmpty ? $0 : place + "." + $0)) { $1 } } }
+}
+/// What somebody could have chosen in place of it.
+func others(_ value: Any, _ words: [String]?) -> [Any] {
+    if let number = value as? NSNumber { return CFGetTypeID(number) == CFBooleanGetTypeID() ? [!number.boolValue] : [number.doubleValue + 1, number.doubleValue - 1] }
+    if let word = value as? String { return (words ?? []).filter { $0 != word } }
+    return (value as? [Any]).map { $0.count > 1 ? [Array($0.dropLast())] : [] } ?? []
+}
+func same(_ one: Any?, _ other: Any?) -> Bool {
+    if let one = one as? [Any], let other = other as? [Any] { return Set(one.map { "\($0)" }) == Set(other.map { "\($0)" }) }
+    return one as? NSObject == other as? NSObject
+}
+/// A later form over an earlier one (RFC 7396): null takes a value away.
+func patched(_ all: [String: Any], _ patch: [String: Any]) -> [String: Any] {
+    patch.reduce(into: all) { all, own in all[own.key] = own.value is NSNull ? nil : (own.value as? [String: Any]).map { patched(all[own.key] as? [String: Any] ?? [:], $0) } ?? own.value }
+}
+
+/// Settings of earlier versions that nothing of this one answers to, and why. All others are kept where they stood or move on.
+let left: [(places: String, why: String)] = [
+    ("mostDays", "what is known has no longest time"),
+    ("target margin rhythmTarget rhythmMargin harmonyTarget harmonyMargin leadsTarget leadsMargin soloTarget soloMargin techniqueTarget techniqueMargin passageTarget passageMargin", "one range of right notes for all trainings"),
+    ("rhythm.judgeLength harmony.judgeLength leads.judgeLength", "one switch for the length of notes; until version 19 it was off here unasked"),
+    ("placeMinutes placeQuestions placeExercises", "a check-up has the time of any other area"),
+    ("clickLevel", "the metronome has a volume for the beat and one for what is between"),
+    ("gapInKey", "the wait in the same key signature has a length of its own"),
+    ("options.swing options.swingsAll playing.options.swing playing.options.swingsAll leads.swing", "music that says so is swung"),
+    ("staccato repeatShare", "the length of a note is judged by the value that it was read as"),
+    ("practiceLong technique.groupsADay technique.keysADay technique.step playing.step playing.first playing.newKeys push.first push.confirms push.clean push.failed push.step push.alone push.fallen push.tries", "one exercise in one key at a time, up its ladder"),
+    ("isTheory place met", "says what a training is, nobody chooses it"),
+    ("theory.given", "Theory gives no first note"),
+]
+
+/// Each value of an earlier version is another one than at first: it is read, and stands where it did or moves on.
+func chosen(_ name: String, _ all: [String: Any], _ known: [String: [String]]) {
+    func read(_ all: Any) -> [String: Any]? { (try? Settings(saved: json(all))).map { leaves(object(try! JSONEncoder().encode($0))!) } }
+    guard let base = read(all) else { return expect("\(name): the settings are read", false) }
+    let gone = Set(left.flatMap { $0.places.split(separator: " ").map(String.init) }), own = leaves(all).sorted { $0.key < $1.key }
+    nonisolated(unsafe) var faults: [String] = []
+    let lock = NSLock()
+    DispatchQueue.concurrentPerform(iterations: own.count) { number in
+        let (place, value) = own[number], name = place.split(separator: ".").last.map(String.init)!
+        if gone.contains(place) || gone.contains(name) && base[place] == nil || ["isTheory", "place", "met"].contains(name) { return }
+        // Of the kinds of question nothing counts before one says that only some of them come.
+        let all = name == "kinds" ? setting(true, (place.split(separator: ".").dropLast().map(String.init) + ["limited"])[...], in: all) : all, base = name == "kinds" ? read(all)! : base
+        var fault: String?
+        for other in others(value, known[place] ?? (name == "source" ? known["chordSource"] : nil)) {
+            guard let now = read(setting(other, place.split(separator: ".").map(String.init)[...], in: all)) else { fault = "\(place) = \(other) is refused"; break }
+            fault = same(now[place], other) || Set(now.keys).union(base.keys).contains { !same(now[$0], base[$0]) } ? nil : "\(place) = \(other) is lost"
+            if fault == nil { break }
+        }
+        if let fault { lock.withLock { faults.append(fault) } }
+    }
+    expect("\(name): each of \(own.count) settings that somebody chose is kept", faults.isEmpty, "\(faults.sorted())")
+}
+
 // MARK: What this version keeps
 
 @MainActor func make(_ file: URL) {
@@ -235,5 +310,12 @@ MainActor.assumeIsolated {
     for file in made { let name = "version " + file.deletingPathExtension().lastPathComponent, all = state(made: file); begin(name, all); begin(name + ", at midday", midday(all)) }
     for path in arguments.dropFirst() { let folder = URL(fileURLWithPath: path), name = "copy " + folder.lastPathComponent, all = state(copy: folder); begin(name, all); begin(name + ", at midday", midday(all)) }
     cases()
+    let known = words(Settings()), folder = URL(fileURLWithPath: arguments[0]).appending(path: "settings")
+    var all: [String: Any] = [:]
+    for file in try! FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil).sorted(by: { $0.lastPathComponent.compare($1.lastPathComponent, options: .numeric) == .orderedAscending }) {
+        all = patched(all, object(try! Data(contentsOf: file)) as! [String: Any])
+        chosen("version " + file.deletingPathExtension().lastPathComponent, all, known)
+    }
+    for file in made { if let own = object(state(made: file).settings["settings"] as? Data) as? [String: Any] { chosen("version " + file.deletingPathExtension().lastPathComponent, own, known) } }
 }
 print(bad == 0 ? "all right" : "\(bad) bad"); exit(bad == 0 ? 0 : 1)
