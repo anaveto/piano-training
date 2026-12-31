@@ -37,9 +37,11 @@ struct Seeking {
     /// Played on to the last note, which was right, but not all before it.
     var isThrough: Bool { !isFound && on.map { $0.step >= steps.count && $0.fits } == true }
     /// The share of the notes that the first key found. A long search for one of them counts once.
-    var share: Double { steps.isEmpty ? 0 : 1 - Double(missed.count) / Double(steps.count) }
+    var share: Double { steps.isEmpty ? 0 : 1 - Double((isThrough ? missed.union(on!.wrong) : missed).count) / Double(steps.count) }
     /// It is heard once more: what was played on is over.
-    mutating func rest() { on = nil }
+    mutating func rest() { settle(); on = nil }
+    /// What was wrong while it was played on counts once it came to its end. Where the search goes on at the note that it stood at, nobody played on: a line that has the same notes twice only looked like it.
+    private mutating func settle() { if isThrough { missed.formUnion(on!.wrong) } }
 
     /// The note among these that a key stands for, and the octave that all would have.
     private func match(_ key: Int, _ notes: Set<Int>, _ shift: Int?) -> (note: Int, shift: Int?)? {
@@ -95,7 +97,10 @@ struct Seeking {
         if isNext || main.step > step {
             sorts[number] = .right
             // The search went on where it stood. Where a note comes twice, the same key may be the next one of what is played on.
-            if main.step > step, !follows(key) { on = nil }
+            if main.step > step, !follows(key) {
+                if !isNext { settle() }
+                on = nil
+            }
         } else {
             goOn(key, number, step, from: ended.filter { $0.keys.count > 1 }.map(\.step).max())
         }
@@ -109,7 +114,6 @@ struct Seeking {
     private mutating func follows(_ key: Int) -> Bool {
         guard let own = on, own.step < steps.count, match(key, steps[own.step], main.shift) != nil else { return false }
         on = (own.step + 1, true, own.wrong)
-        if own.step + 1 == steps.count { missed.formUnion(own.wrong) }
         return true
     }
 
@@ -120,6 +124,7 @@ struct Seeking {
         if follows(key) { sorts[number] = .right; return }
         if others.contains(where: { $0.keys.contains(number) }) { return }
         sorts[number] = .wrong
+        settle()
         missed.insert(step)
         guard isLine else { return }
         if let broken { on = (broken + 1, false, [broken]) } else if let own = on, own.step < steps.count { on = (own.step + 1, false, own.wrong.union([own.step])) } else { on = (step + 1, false, []) }

@@ -155,6 +155,20 @@ import Testing
         #expect(!stopped.isThrough && !stopped.isFound, "\(stopped)")
     }
 
+    /// Four wrong keys for the second note and then all of it right, in a line whose second and third notes come again at its end: one note was not found at once, not four.
+    @Test func aLineWithTheSameNotesTwice() {
+        let steps: [Set<Int>] = [[60], [62], [64], [65], [67], [62], [64]]
+        func after(_ keys: [Int]) -> Seeking { keys.enumerated().reduce(into: Seeking(steps, octaves: .one)) { $0.hear($1.element, at: Double($1.offset)) } }
+        let found = after([60, 61, 73, 61, 73, 62, 64, 65, 67, 62, 64])
+        #expect(found.isFound && found.sorts.filter { $0 == .wrong }.count == 4 && abs(found.share - 6 / 7.0) < 0.001, "\(found.share) \(found)")
+        // Played on to the end past two wrong keys, both count, also once it was heard again and found.
+        var on = after([60, 61, 64, 66, 67, 62, 64])
+        #expect(on.isThrough && abs(on.share - 5 / 7.0) < 0.001, "\(on.share) \(on)")
+        on.rest()
+        for (index, key) in [60, 62, 64, 65, 67, 62, 64].enumerated() { on.hear(key, at: 20 + Double(index)) }
+        #expect(on.isFound && abs(on.share - 5 / 7.0) < 0.001, "\(on.share) \(on)")
+    }
+
     /// Played on to the end with a wrong key on the way: after two seconds of silence it is heard once more by itself, and then found.
     @Test func playedOnToTheEnd() throws {
         let (reader, hand) = try reader(3)
