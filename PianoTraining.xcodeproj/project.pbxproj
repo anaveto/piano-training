@@ -32,7 +32,6 @@
 			PracticeView.swift,
 			Reasons.swift,
 			RepertoireScore.swift,
-			ScanSigns.swift,
 			ScorePages.swift,
 			segnet.onnx,
 			SheetEditor.swift,
