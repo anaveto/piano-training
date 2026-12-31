@@ -198,7 +198,7 @@ Dynamics belong to Scales and exercises, Learn a piece and Sight reading.
 
 ## Keyboards
 
-- A keyboard that is on for the first time is offered on the home page, with the number of keys that its name tells; the number can be changed before "Pair" is tapped, and later under Settings, Sound and keyboard. The cross at its side: it is not offered again.
+- A keyboard that is on for the first time is offered on the home page, with the number of keys that its name tells; the number can be changed before "Pair" is tapped, and later under Settings, Sound and keyboard. The cross at its side: it is not offered again, stands beside the paired ones as "Not paired", and a tap pairs it.
 - A keyboard with several ports is one keyboard. A paired one that comes another way, on its cable instead of by Bluetooth, is the same one where both names tell the same model. Two of one model on two cables are two.
 - All paired keyboards stand on the home page. A tap on one of them takes it. While none is connected, a paired one that comes on is connected by itself, on every page; the one that was used last goes first where it comes within 3 seconds. One that is connected is never left. One that was tapped while it was off is waited for until another one comes on or the app is left.
 - Each keyboard has its own sound setting, its own trainings in Automatic practice and its own number of keys. They come with it.

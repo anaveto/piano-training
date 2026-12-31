@@ -75,7 +75,7 @@ import Testing
         try await end(app)
     }
 
-    /// Its number of keys can be changed before it is paired; what is not wanted is not offered again.
+    /// Its number of keys can be changed before it is paired; what is not wanted is not offered again, and still stands on the page.
     @Test func theNumberIsChosenFirst() async throws {
         let app = try await bare()
         Drawn.step("add B")
@@ -90,6 +90,12 @@ import Testing
         try await app.tap("Do not offer SMK25Mini")
         try await app.gone("New keyboard: SMK25Mini")
         #expect(Drawn.midi.connected?.name == "Piano-B")
+        // It stays on the page, and a tap pairs it.
+        try await app.see("SMK25Mini, Not paired")
+        picture(app, "one that is not offered")
+        try await app.tap("SMK25Mini, Not paired")
+        try await app.see("SMK25Mini, Connected", within: 10)
+        #expect(Store.shared.settings.keyCount == 25)
         try await end(app)
     }
 
