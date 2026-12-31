@@ -79,40 +79,46 @@ import Testing
         try await app.close()
     }
 
-    /// "Pause" keeps the music where it stands: from the first picture of the screen on no other line is at the top, whether it was at the first line, in the middle or near the end.
-    @Test(arguments: [(1, 40), (4, 40), (3, 12)]) func aBreakKeepsThePlace(_ line: Int, _ bars: Int) async throws {
+    /// "Pause" keeps the music where it stands, at the first line, in the middle, past the first page and at the last line: from the first picture of the screen on, with lines of one height and of several.
+    @Test(arguments: [(1, 40, false), (4, 40, true), (3, 12, false), (10, 80, false), (10, 40, true)]) func aBreakKeepsThePlace(_ line: Int, _ bars: Int, _ isHigh: Bool) async throws {
         Made.begin()
-        Made.piece(bars)
+        var sheet = Made.sheet(bars)
+        // Every third line has its notes far above the staff.
+        if isHigh { for bar in sheet.bars.indices where bar / 4 % 3 == 1 { for event in 0..<4 { sheet.bars[bar].voices[0].events[event].pitches[0].step += 12 } } }
+        Pieces.shared.save(Work(id: Pieces.newID(), sheet: sheet, source: .hand))
         Drawn.step("silent"); defer { Drawn.step("loud") }
         let part = SightReader.Part(id: Pieces.shared.all[0].id, bars: 0..<bars, tempo: 300)
         let app = try await Visit(on: NavigationStack { SightReadingView(Drawn.player, Drawn.statistics, Courses.shared[.passages], Settings(), waiting: false, part: part) })
-        /// The line at the top of the page.
-        func top() -> Int { app.all.filter { $0.label!.hasPrefix("Line ") && $0.frame.maxY > 120 }.min { $0.frame.minY < $1.frame.minY }.flatMap { Int($0.label!.dropFirst(5).prefix { $0.isNumber }) } ?? 0 }
-        try await app.wait(60, "line \(line) at the top") { app.one("Pause") != nil && top() >= line }
-        /// In each picture of the screen, once the lines can be scrolled: where they stand, how long they are and what is drawn.
-        final class Watch: NSObject {
-            let look: () -> (CGFloat, CGFloat)?, draw: () -> UIImage
-            var seen: [(place: CGFloat, length: CGFloat)] = [], drawn: [UIImage] = []
-            init(_ look: @escaping () -> (CGFloat, CGFloat)?, _ draw: @escaping () -> UIImage) { (self.look, self.draw) = (look, draw) }
-            @objc func tick() { if let own = look() { seen.append(own); if drawn.count < 6 { drawn.append(draw()) } } }
+        let window = app.drawn.window, page = CGRect(x: 0, y: 80, width: window.bounds.width, height: 600)
+        /// The line at the top of the page, and where it begins.
+        func top() -> (line: Int, at: CGFloat) {
+            app.all.filter { $0.label!.hasPrefix("Line ") && $0.frame.minY > page.minY }.min { $0.frame.minY < $1.frame.minY }.map { (Int($0.label!.dropFirst(5).prefix { $0.isNumber }) ?? 0, $0.frame.minY) } ?? (0, 0)
         }
-        let window = app.drawn.window
-        let watch = Watch { app.drawn.views(UIScrollView.self).max { $0.bounds.height < $1.bounds.height }.map { ($0.contentOffset.y + $0.adjustedContentInset.top, $0.contentSize.height) } }
-            _: { UIGraphicsImageRenderer(size: window.bounds.size).image { _ in window.drawHierarchy(in: window.bounds, afterScreenUpdates: false) } }
+        try await app.wait(60, "line \(line) at the top") { app.one("Pause") != nil && top().line >= line && top().at < 150 }
+        // It has come to rest there.
+        var played = top(), since = Date.now
+        try await app.wait(3, "the lines rest") { let now = top(); if now != played { (played, since) = (now, .now) }; return since.timeIntervalSinceNow < -0.4 }
+        /// Each picture of the screen, once the lines can be scrolled.
+        final class Watch: NSObject {
+            let draw: () -> UIImage?
+            var drawn: [UIImage] = []
+            init(_ draw: @escaping () -> UIImage?) { self.draw = draw }
+            @objc func tick() { if drawn.count < 12, let own = draw() { drawn.append(own) } }
+        }
+        let watch = Watch { app.drawn.views(UIScrollView.self).isEmpty ? nil : UIGraphicsImageRenderer(size: window.bounds.size).image { _ in window.drawHierarchy(in: window.bounds, afterScreenUpdates: false) } }
         let ticks = CADisplayLink(target: watch, selector: #selector(Watch.tick))
         ticks.add(to: .main, forMode: .common)
         try await app.tap("Pause")
-        try await app.wait(5, "no break") { watch.seen.count > 30 }
+        try await app.wait(5, "no break") { watch.drawn.count == 12 }
         ticks.invalidate()
-        let end = try #require(watch.seen.last).place, now = top()
-        for (number, picture) in watch.drawn.enumerated() { Attachment.record([UInt8](picture.pngData()!), named: "break \(line) of \(bars) \(number).png") }
-        print("BREAK line \(line), \(bars) bars: at last line \(now) at \(end); \(watch.seen.prefix(10).map { "\(Int($0.place))/\(Int($0.length))" })")
-        #expect(now == line || now == line + 1, "line \(line) was at the top, now \(now)")
-        let away = watch.seen.count { abs($0.place - end) > 1 }
-        #expect(away == 0, "\(away) of \(watch.seen.count) pictures show another place: \(watch.seen.prefix(12)), at last \(end)")
-        // What is drawn of the music, from the first picture on: the dark points of the upper half.
-        let area = CGRect(x: 0, y: 120, width: window.bounds.width, height: 400), dark = watch.drawn.map { $0.count(in: area) { $0 + $1 + $2 < 300 } }, last = app.drawn.picture.count(in: area) { $0 + $1 + $2 < 300 }
-        #expect(dark.allSatisfy { abs($0 - last) * 10 < last }, "other music is drawn at first: \(dark), at last \(last)")
+        let now = top()
+        for (number, picture) in watch.drawn.prefix(4).enumerated() { Attachment.record([UInt8](picture.pngData()!), named: "break \(line) of \(bars) \(number).png") }
+        #expect(now.line == played.line && abs(now.at - played.at) < 1, "line \(played.line) stood at \(played.at), in the break line \(now.line) at \(now.at)")
+        // What is drawn: the dark points of each strip of the page.
+        func strips(_ picture: UIImage) -> [Int] { stride(from: page.minY, to: page.maxY, by: 50).map { picture.count(in: CGRect(x: 0, y: $0, width: page.width, height: 50)) { $0 + $1 + $2 < 300 } } }
+        let last = strips(app.drawn.picture), all = watch.drawn.map(strips)
+        print("BREAK line \(line) of \(bars): line \(played.line) at \(played.at), then line \(now.line) at \(now.at); \(all.map { zip($0, last).map { abs($0 - $1) }.max()! }) of \(last.max()!)")
+        #expect(all.allSatisfy { zip($0, last).allSatisfy { abs($0 - $1) * 20 <= last.max()! } }, "other music is drawn at first: \(all.prefix(4)), at last \(last)")
         try await app.close()
     }
 
