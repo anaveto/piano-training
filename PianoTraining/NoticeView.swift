@@ -28,7 +28,7 @@ struct NoticeView: View {
             Button { notices.dismiss() } label: {
                 HStack(spacing: 14) {
                     Image(systemName: notice.icon).foregroundStyle(.secondary)
-                    Text(notice.text).lineLimit(1).minimumScaleFactor(0.7)
+                    Text(notice.text).lineLimit(2).minimumScaleFactor(0.7)
                     if notice.button == nil { Image(systemName: "xmark").font(.callout).foregroundStyle(.secondary) }
                 }
                 .frame(minHeight: 44).contentShape(.rect)

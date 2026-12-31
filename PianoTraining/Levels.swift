@@ -59,7 +59,9 @@ extension Course {
             return all.compactMap { other in Self.key(other).map { (other, $0) } }.filter { $0.1.key == key && (level == .easy ? $0.1.grade > grade : $0.1.grade < grade) }.map(\.0)
         }
         let area = part(of: item), near = all.filter { part(of: things[$0]![0]) == area }
-        return near + all.filter { part(of: things[$0]![0]) != area && !isElsewhere(part(of: things[$0]![0])) }
+        // So many notes in a row stand between the single notes of other octaves.
+        func isLike(_ other: String) -> Bool { subject != .notes || other.hasPrefix("x") == item.hasPrefix("x") }
+        return near.filter(isLike) + near.filter { !isLike($0) } + all.filter { part(of: things[$0]![0]) != area && !isElsewhere(part(of: things[$0]![0])) }
     }
 
     /// The next step from an item: one that was not begun or is not known yet, or the one before, whatever is known of it.
@@ -153,7 +155,8 @@ extension Course {
     /// In the record of the speeds, where one is worked up to its tempo.
     private func pushed(_ item: String) -> (id: String, keys: [Int], goal: Int)? {
         switch subject {
-        case .harmony: (Self.id(harmony: group(item)), keys(harmony: group(item)), goal(harmony: group(item)))
+        // In free tempo no tempo is known, nor too fast.
+        case .harmony where !settings.harmony.isFree: (Self.id(harmony: group(item)), keys(harmony: group(item)), goal(harmony: group(item)))
         case .rhythm where Rhythm.split(item)?.way != Rhythm.piece: (Self.id(rhythm: item), [0], goal(rhythm: item))
         default: nil
         }

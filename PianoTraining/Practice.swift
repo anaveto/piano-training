@@ -514,7 +514,7 @@ final class Practice {
             $0.steer(nil)
             $0.focus(on: nil)
         }
-        courses.values.forEach { ($0.arrange, $0.later, $0.reads) = (nil, [], nil) }
+        courses.values.forEach { ($0.arrange, $0.later, $0.reads, $0.turnTo) = (nil, [], nil, nil) }
         if stage != .done { write("over", seconds: total, strengths: strengths) }
         stage = .done
         keep()

@@ -459,25 +459,41 @@ private struct StoppedLines<Line: View, Open: View>: View {
     }
 }
 
-/// Below the music: the count and what was said last, and under them the sign of the pedal, alone where nothing was said yet.
+/// Below the music: the count and what was said last, and under them the sign of the pedal, alone where nothing was said yet. Where the page is narrow "Too hard", "Skip" and "Too easy" have a row of their own.
 private struct Foot: View {
     @Environment(\.sign) private var sign
     @Environment(\.goOn) private var goOn
+    @Environment(\.dynamicTypeSize) private var type
     let reader: SightReader
     let settings: Settings
 
     var body: some View {
+        // By the width alone, so that it is as high from the first exercise to the last.
+        ViewThatFits(in: .horizontal) {
+            foot(isWide: true).frame(idealWidth: type.isAccessibilitySize ? 1300 : 1000, maxWidth: .infinity)
+            foot(isWide: false)
+        }
+    }
+
+    private func foot(isWide: Bool) -> some View {
         VStack(spacing: 0) {
-            if reader.verdict.isAsking {} else if sign == nil || reader.report != nil || reader.phase != .stopped { said }
+            if reader.verdict.isAsking {} else if sign == nil || reader.report != nil || reader.phase != .stopped {
+                said(isWide: isWide)
+                if !isWide { leave.padding(.horizontal, 12).frame(maxWidth: .infinity).frame(height: 52, alignment: .top) }
+            }
             // As high as its words are: what stands above it moves up, nothing goes over the edge.
             if let sign { sign.padding(.vertical, reader.verdict.isOpen ? 0 : 6).frame(minHeight: 72).fixedSize(horizontal: false, vertical: true) }
         }
         .frame(maxWidth: .infinity).background(Color.card)
         // The music has always as much room, so that it does not move: with the sign less of it is seen.
-        .frame(height: 72, alignment: .bottom)
+        .frame(height: isWide ? 72 : 124, alignment: .bottom)
     }
 
-    private var said: some View {
+    @ViewBuilder private var leave: some View {
+        if reader.phase != .stopped, !reader.verdict.isOpen { LeaveButtons(course: reader.course, isCheckUp: reader.isCheckUp) { reader.skip($0); if reader.phase == .ready { goOn() } } }
+    }
+
+    private func said(isWide: Bool) -> some View {
         HStack(spacing: 20) {
             ZStack { CountBadge(left: reader.count) }.frame(width: 64)
             // To be read from the piano: the figures come only with the pause.
@@ -487,7 +503,7 @@ private struct Foot: View {
                 if reader.phase != .playing, let figures = reader.figures { Text(figures).font(.callout).foregroundStyle(.secondary).lineLimit(1).minimumScaleFactor(0.82) }
             }
             .monospacedDigit().frame(maxWidth: .infinity, alignment: .leading)
-            if reader.phase != .stopped, !reader.verdict.isOpen { SkipButton(course: reader.course, isCheckUp: reader.isCheckUp) { reader.skip(); if reader.phase == .ready { goOn() } } }
+            if isWide { leave.fixedSize() }
             // The right pedal belongs to the music here.
             if reader.asksAgain { DoneButton("Hear it again", keys: settings[act: .confirm].filter { $0 != 64 || reader.course.subject == .notes }, action: reader.replay) }
             if reader.asksDone { DoneButton(reader.asksNext ? "Next movement" : "Done", keys: settings[act: .confirm].filter { $0 != 64 }, isPedal: !reader.awaitsKey, action: reader.done) }
