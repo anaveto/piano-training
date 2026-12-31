@@ -299,6 +299,8 @@ final class Soloist {
         plan.change = SoloChange.allCases[recipe.number % SoloChange.allCases.count]
         // Only an idea of one bar can be taken to the other chords.
         if step == .change, plan.change == .place, recipe.idea?.isBar == false { plan.change = .rhythm }
+        // A motif is its rhythm: that stays, and it goes through the chords.
+        if way == .motif { plan.change = .place }
         return SoloExercise(progression, way, in: key, bars: own.bars, turn: recipe.number, chords: own.chords, bass: own.bass, plan: plan, idea: recipe.idea,
                             // After a line that was heard as between two rounds in one key.
                             count: counted((way != .fours || step != .own) && plan.listens ? settings.gapSame : settings.countdown, tempo))
@@ -444,7 +446,7 @@ final class Soloist {
             tell(exercise, result)
             faults = Dictionary((wrong.map { ($0.note!, Mark.wrong) }) + half.map { ($0.note!, .off) }) { first, _ in first }
             // What still counts a half is a mistake only where nothing else is wrong.
-            return .init(isCorrect: result.share >= limit, mistakes: Array(wrong.isEmpty ? half : wrong), hasMore: !wrong.isEmpty || !half.isEmpty, part: { ($0 / 480, $0 / 1920) }, count: { [weak self] in self?.close($0) })
+            return .init(isCorrect: result.share >= limit, mistakes: Array(wrong.isEmpty ? half : wrong), hasMore: !wrong.isEmpty || !half.isEmpty, part: { (Int(Double($0) / (480 * exercise.pulse)), Int(Double($0) / (480 * exercise.bar))) }, count: { [weak self] in self?.close($0) })
         } goOn: { [weak self] in
             guard let self else { return }
             report = [verdict.said, report].compactMap { $0 }.joined(separator: "\n")
