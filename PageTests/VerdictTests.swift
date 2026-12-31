@@ -16,7 +16,7 @@ import Testing
     init() { for step in ["leave", "loud"] { Drawn.step(step) } }
 
     /// From the first page into a training that asks for the verdict.
-    private func open(_ subject: Subject, _ size: CGSize = Drawn.upright, _ more: String? = nil) async throws -> Visit {
+    private func open(_ subject: Subject, _ size: CGSize = Drawn.upright, _ more: String? = nil, waits: Bool = false) async throws -> Visit {
         if subject == .passages {
             Made.begin()
             var own = Made.piece(2, hasLeft: false)
@@ -24,7 +24,7 @@ import Testing
             Pieces.shared.save(own)
         }
         let name = subject == .passages ? "Learn a piece" : subject.title
-        let app = try await Visit("{" + [#""verdictEverywhere":true,"waitForPedal":false,"countdown":2"#, more ?? Self.own[subject] ?? ""].filter { !$0.isEmpty }.joined(separator: ",") + "}", size)
+        let app = try await Visit("{" + [#""verdictEverywhere":true,"waitForPedal":\#(waits),"countdown":2"#, more ?? Self.own[subject] ?? ""].filter { !$0.isEmpty }.joined(separator: ",") + "}", size)
         if size == Drawn.upright { try await app.scroll(to: name, .button) }
         // On a page that lies across no finger arrives.
         try app.activate(name)
@@ -218,7 +218,7 @@ import Testing
 
     /// Keys in place of the pedals: they start, press the buttons, go on, and the pedal does nothing.
     @Test func keysInPlaceOfPedals() async throws {
-        let app = try await open(.keys, Drawn.upright, #""waitForPedal":true,"pedal":1021,"leftButton":1022,"rightButton":1108"#), sign = "Press the key A0 to start. Press it again to pause."
+        let app = try await open(.keys, Drawn.upright, #""pedal":1021,"leftButton":1022,"rightButton":1108"#, waits: true), sign = "Press the key A0 to start. Press it again to pause."
         try await app.see(sign)
         Drawn.step("pedal")
         try await Task.sleep(for: .seconds(1))
