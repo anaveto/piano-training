@@ -199,6 +199,7 @@ import Testing
         // Of the open chords only the easy ones went well: what comes after them is neither asked nor taken as known.
         let before = plan.prefix { $0 != "open" }
         #expect(asked == before.filter(["close", "left"].contains), "\(plan)")
-        #expect(firm(course) == Set(asked + ["root", "position", "open"]), "\(plan)")
+        // A style between them, which version 35.11 did not ask, goes with those beside it.
+        #expect(firm(course).filter { !$0.hasPrefix("style-") } == Set(asked + ["root", "position", "open"]), "\(plan)")
     }
 }
