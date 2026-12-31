@@ -14,6 +14,7 @@ import Testing
         Case(testDescription: "32 chords of four notes with sharps", right: run(32, "32", ["C#5+E#5+G#5+A#5", "D#5+F#5+A#5+B5"]), left: "C3:4 D3:4 E3:4 F3:4"),
         Case(testDescription: "60 small notes before one", right: run(60, "16g") + " C5:1", left: "C3:1"),
         Case(testDescription: "40 small notes after the last one", right: "C5:2 G5:2 " + run(40, "16g"), left: "C3:2 E3:2"),
+        Case(testDescription: "small notes in a bar over several lines", right: run(32, "64") + " " + run(16, "32g") + " " + run(32, "64"), left: run(64, "64", ["C3", "E3", "G3"])),
         Case(testDescription: "small notes in both hands", right: "E5:4 " + run(24, "32g") + " D5:4 C5:2", left: run(24, "32g", ["C3", "E3"]) + " C3:2 G3:2"),
     ]
     /// The keys as they are written, bar by bar, and as they stand on the page: the heads of the notes on its lines.
