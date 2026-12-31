@@ -382,8 +382,8 @@ func round(of climb: Climb, _ isClean: Bool) -> Climb.Turn { if case .free = cli
     report.stages.append((days, strengths()))
     report.firm = [(begins, firm())]
     let watch = ContinuousClock().measure { for _ in 0..<10 { _ = Practice.needs(courses) } }
-    let turn = ContinuousClock().measure { for _ in 0..<10 { _ = Practice.needed(courses) } }
-    print("   to find what is weakest: \((watch / 10).formatted(.units(allowed: [.milliseconds], fractionalPart: .show(length: 1)))), what comes next: \((turn / 10).formatted(.units(allowed: [.milliseconds], fractionalPart: .show(length: 1))))")
+    let whole = ContinuousClock().measure { for _ in 0..<10 { _ = Practice.needed(courses) } }
+    print("   to find what is weakest: \((watch / 10).formatted(.units(allowed: [.milliseconds], fractionalPart: .show(length: 1)))), what comes next: \((whole / 10).formatted(.units(allowed: [.milliseconds], fractionalPart: .show(length: 1))))")
     return report
 }
 
