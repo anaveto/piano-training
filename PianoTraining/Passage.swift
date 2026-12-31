@@ -219,6 +219,8 @@ final class Passage {
     var isBefore: Bool { isPractice || tapping?.isHeard == true }
     /// Its time stands.
     var isScheduled: Bool { tick > 0 }
+    /// It is not known any more when it begins.
+    func loseTime() { tick = 0 }
 
     /// The caption without the words that a passage adds to it by itself.
     private var bare: String? { caption.map { $0.components(separatedBy: " · ").dropLast(words.count).joined(separator: " · ") }.flatMap { $0.isEmpty ? nil : $0 } }

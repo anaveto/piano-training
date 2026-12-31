@@ -331,6 +331,8 @@ final class Course {
         // A progression rests in all keys once it had its time; what is stuck rests for some days.
         if subject == .harmony, !settings.harmony.isFree, let due = Speeds.shared.records[Self.id(harmony: Harmony.group(item))]?.due, due > today() { return true }
         if subject == .rhythm, let due = Speeds.shared.records[Self.id(rhythm: item)]?.due, due > today() { return true }
+        // In free tempo it rests by its own days once it is known, in this key: between new ones it would be as easy as before.
+        if subject == .harmony, settings.harmony.isFree, case let own = self[item], own.stage == .known, own.due > today() { return true }
         return day.done.contains(item) || day.tries[item] ?? 0 >= settings.tries
     }
 

@@ -155,6 +155,20 @@ import Testing
         #expect(!stopped.isThrough && !stopped.isFound, "\(stopped)")
     }
 
+    /// "Once more" just before the next melody: that one sounds after the repeat, however long the search took, and is not looked for unheard.
+    @Test func whatWasAboutToSoundIsHeardAfterwards() throws {
+        let (reader, hand) = try reader(3)
+        hand.go(Clock.now + 100) { reader.playing == 2 && reader.passages[2].isScheduled }
+        #expect(Clock.now < reader.passages[2].start)
+        reader.pause()
+        let answer = reader.passages[3]
+        reader.onceMore(reader.passages[1])
+        hand.ease = 3
+        reader.resume()
+        #expect(turns(reader, hand) { answer.isDone } == [.listen, .play, .listen, .play])
+        reader.stop()
+    }
+
     /// A chord with the root in both hands, by its symbol: it is there with its last key, in whichever order they come and however long the other hand takes. By ear one of the two is enough.
     @Test(arguments: [[48, 60, 64, 67], [67, 64, 60, 48], [60, 64, 67, 36]]) func theRootInBothHands(_ keys: [Int]) {
         func after(_ count: Int, _ octaves: Seeking.Octaves) -> Seeking { keys.prefix(count).enumerated().reduce(into: Seeking([[48, 60, 64, 67], [50]], octaves: octaves)) { $0.hear($1.element, at: Double($1.offset)) } }

@@ -68,7 +68,7 @@ import Testing
         own.hand.go(Clock.now + 1)
         func strike(_ key: Int) { reader.key(key, true, Clock.now); reader.key(key, false, Clock.now + 0.03); Clock.now += 0.04; reader.advance(to: Clock.now) }
         for (number, moment) in all.enumerated() {
-            let sorted = passage.piece.notes.filter { $0.key > 0 && $0.start == moment }.map(\.key).sorted(), keys = isFromTheTop ? sorted.reversed() : sorted
+            let sorted = Set(passage.piece.notes.filter { $0.key > 0 && $0.start == moment }.map(\.key)).sorted(), keys = isFromTheTop ? sorted.reversed() : sorted
             keys.dropLast().forEach(strike)
             #expect(passage.seeking?.next == number && !passage.isDone, "\(keys) in chord \(number + 1)")
             strike(keys.last!)
@@ -139,7 +139,7 @@ import Testing
         own.reader.skip()
         own.hand.skipped()
         try own.until { $0.reader.answered >= 8 }
-        #expect(!own.reader.passages.dropFirst().contains { Harmony.group($0.item!) == group })
+        #expect(!own.reader.passages.dropFirst().contains { Harmony.group($0.item!) == group }, "\(item), then \(own.reader.passages.dropFirst().map(\.item!))")
         own.reader.stop()
     }
 
@@ -236,7 +236,8 @@ import Testing
     @Test func heardFirst() throws {
         let own = try Sitting(.harmony, #"{"listens":true}"#), reader = own.reader
         try own.until { $0.reader.answered >= 4 }
-        #expect(own.player.performed.count >= 2 && own.player.clicks.isEmpty && reader.passages[0].tapping?.isHeard == true && reader.passages[1].isSought)
+        #expect(own.player.performed.count >= 2 && own.player.clicks.isEmpty, "\(own.player.performed.count) played by the app, \(own.player.clicks.count) ticks")
+        #expect(reader.passages.prefix(4).map { $0.tapping?.isHeard == true } == [true, false, true, false] && reader.passages[1].isSought && reader.passages[3].isSought)
         #expect(reader.passages[2].item != reader.passages[1].item)
         reader.stop()
     }
