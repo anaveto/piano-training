@@ -167,7 +167,7 @@ func round(of climb: Climb, _ isClean: Bool) -> Climb.Turn { if case .free = cli
                 // Where nothing new is left, nearly all is right.
                 let isLearned = course.items(.waiting).isEmpty
                 var previous: [Int] = [], rounds = 0
-                let round = [.notes, .chords, .theory].contains(block.subject) ? settings.plan.round : 1, before = sessions[sessions.count - 1].seconds
+                let inRow = [.notes, .chords, .theory].contains(block.subject) ? settings.plan.round : 1, before = sessions[sessions.count - 1].seconds
                 func note(_ seconds: Double) {
                     sessions[sessions.count - 1].seconds += seconds
                     report.time[block.subject, default: 0] += seconds
@@ -189,7 +189,7 @@ func round(of climb: Climb, _ isClean: Bool) -> Climb.Turn { if case .free = cli
                         report.blocks += 1
                         practice.finish(share: nil); break
                     }
-                    if block.kind != .checkUp, (rounds - 1) % round == 0, rounds > 1 || block.goesOn, before + practice.block!.seconds >= Double(settings.practiceBlock) * 60 { report.late.append("day \(number) \(own) after \(Int(before + practice.block!.seconds)) s") }
+                    if block.kind != .checkUp, (rounds - 1) % inRow == 0, rounds > 1 || block.goesOn, before + practice.block!.seconds >= Double(settings.practiceBlock) * 60 { report.late.append("day \(number) \(own) after \(Int(before + practice.block!.seconds)) s") }
                     /// The share of right answers to an item now, and it is learned a bit further.
                     func meet(_ item: String, _ subject: Subject, ease: Double = 1) -> Double {
                         let old = skill[item] ?? (0, day, 1), kept = old.level * pow(1 - player.loss, Double(day - old.day) / old.hold)
