@@ -9,7 +9,8 @@ common=(-project "$here/../PianoTraining.xcodeproj" -scheme Rules -destination p
 [[ -z "${DRAW:-}" ]] || export TEST_RUNNER_DRAW=$DRAW
 # A suite without it goes on with the draws and the clock that the one before left, and which one that was differs from run to run.
 free=($(grep -LE "\bbegin\(\)" "$here"/../RuleTests/*Tests.swift)); (( ! $#free )) || { print "WITHOUT begin() IN init(): ${free:t}"; exit 1 }
-[[ -n "${BUILT:-}" ]] || xcodebuild build-for-testing $common > "$out/build.log" 2>&1 || { grep -E "error:" "$out/build.log" | sort -u; print "NOT BUILT"; exit 1; }
+# Optimised, as the app on the iPad is, file by file: without it tests that count or draw much ran for minutes, and out of their time beside the page tests.
+[[ -n "${BUILT:-}" ]] || xcodebuild build-for-testing $common SWIFT_OPTIMIZATION_LEVEL=-O SWIFT_COMPILATION_MODE=singlefile ENABLE_TESTABILITY=YES > "$out/build.log" 2>&1 || { grep -E "error:" "$out/build.log" | sort -u; print "NOT BUILT"; exit 1; }
 built=$(date +%s); wanted=("$@"); typeset -A of
 # A case is named with its brackets, or nothing would run: SeekTests/theOwnVerdict stands for SeekTests/theOwnVerdict(_:).
 for (( n = 1; n <= $#wanted; n++ )); do
