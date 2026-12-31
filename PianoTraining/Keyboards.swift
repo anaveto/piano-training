@@ -142,11 +142,15 @@ struct KeyboardBook: Codable, Equatable {
 
     /// The keyboards that these sources are. All ports of one device are one keyboard. A paired one that comes another way, by Bluetooth before and on a cable now, is that one and not a new one; it may be there both ways.
     func there(_ sources: [MIDISource]) -> [(id: String, name: String, ports: [UInt32])] {
-        var all: [(id: String, name: String, ports: [UInt32])] = [], devices: Set<UInt32> = []
+        var all: [(id: String, name: String, ports: [UInt32])] = [], devices: Set<UInt32> = [], air: [String: Int] = [:]
         let wired = Set(sources.map { "midi:\($0.number)" })
         for source in sources {
             if let uuid = source.uuid ?? source.host.map({ "net:\($0)" }) {
-                if let index = all.firstIndex(where: { $0.id == uuid }) { all[index].ports.append(source.ref) } else { all.append((uuid, source.host ?? source.deviceName ?? source.name, [source.ref])) }
+                // On its cable it is another way to the same keyboard, whichever is listed first.
+                if let index = air[uuid] { all[index].ports.append(source.ref) } else {
+                    air[uuid] = all.count
+                    all.append((uuid, source.host ?? source.deviceName ?? source.name, [source.ref]))
+                }
                 continue
             }
             guard source.device == 0 || devices.insert(source.device).inserted else { continue }
