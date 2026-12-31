@@ -99,9 +99,11 @@ extension ScanKept {
                     }
                 }
             }
-            if now == was, Set(there) == Set(old) { continue }
-            // One that does not add up as it is read now is looked at first, and so are several bars that come or go.
-            found.append(Change(bar: first, swap: .init(was: was, now: now, arcs: .init(was: old, now: there)), isMade: false, isOffer: isUsers || !corrects || abs(more) > 1 || news.contains { read.excess($0) != 0 }))
+            let slurs = Set(there).symmetricDifference(old)
+            // A slur alone is told where it begins.
+            if now == was, slurs.allSatisfy({ !isUsers && !here.contains($0.from.bar) }) { continue }
+            // Several bars that come or go are looked at first.
+            found.append(Change(bar: first, swap: .init(was: was, now: now, arcs: .init(was: old, now: there)), isMade: false, isOffer: isUsers || !corrects || abs(more) > 1))
         }
         found.sort { $0.bar < $1.bar }
         // What an earlier correction left open and this one does not touch stays open.
@@ -110,8 +112,8 @@ extension ScanKept {
             let own = found[index], more = own.swap.now.count - own.swap.was.count, made = out.with(own.swap, at: own.bar)
             if own.isOffer { continue }
             func place(_ bar: Int) -> Int { bar > own.bar ? bar + more : bar }
-            // A metre that is read otherwise makes no bar of the user too short or too long.
-            if kept.contains(where: { made.ticks(of: place($0)) != out.ticks(of: $0) }) { found[index].isOffer = true; continue }
+            // A bar that does not add up here as it is read now is looked at first. A metre that is read otherwise makes no bar of the user too short or too long.
+            if (own.bar..<own.bar + own.swap.now.count).contains(where: { made.excess($0) != 0 }) || kept.contains(where: { made.ticks(of: place($0)) != out.ticks(of: $0) }) { found[index].isOffer = true; continue }
             if let old = changes?.first(where: { $0.bar == own.bar && $0.isMade && $0.swap.now.count == own.swap.was.count }) {
                 found[index].swap.was = old.swap.was
                 found[index].swap.arcs?.was = old.swap.arcs?.was ?? []

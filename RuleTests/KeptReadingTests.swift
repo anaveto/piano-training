@@ -14,7 +14,7 @@ import Testing
         let bars = (0..<count).map { bar in changes[bar] ?? ((0..<4).map { "\(name(28 + (bar / 7 + $0 * (bar % 7)) % 12)):4" }.joined(separator: " "), "\(name(18 + bar % 5)):2 \(name(16 + bar % 3)):2") }
         var out = sheet([(0, bars.map(\.0).joined(separator: " | ")), (1, bars.map(\.1).joined(separator: " | "))], title: "Read from a photo")
         for bar in out.bars.indices { for voice in out.bars[bar].voices.indices { for event in out.bars[bar].voices[voice].events.indices {
-            out.bars[bar].voices[voice].events[event].spot = CGPoint(x: 100 + 400 * (bar % 4) + 80 * event, y: 100 + 300 * (bar / 4) + 100 * out.bars[bar].voices[voice].staff)
+            out.bars[bar].voices[voice].events[event].spot = CGPoint(x: 100 + 400 * (bar % 4) + 80 * event, y: 100 + 300 * (bar / 4) + 100 * out.bars[bar].voices[voice].staff + 5 * ((3 * bar + event * event) % 7))
         } } }
         return out
     }
@@ -127,7 +127,7 @@ import Testing
         slur(&newer, 3, 4); slur(&newer, 6, 7); change(&newer, 10, to: "D8")
         let own = mine, out = kept.take(newer, into: mine)
         #expect(Set(out.arcs) == Set(own.arcs + newer.arcs.filter { $0.from.bar == 3 }), "\(out.arcs)")
-        #expect(offered(kept) == [7], "\(kept.changes ?? [])")
+        #expect(made(kept) == [3, 10] && offered(kept) == [7], "\(kept.changes ?? [])")
         #expect(Set(turned(out, kept.changes ?? []) { _ in true }.arcs) == Set(own.arcs + newer.arcs))
         let back = turned(out, kept.changes ?? []) { _ in false }
         #expect(back.arcs == own.arcs && back.unslurred == own.unslurred)
@@ -139,8 +139,11 @@ import Testing
         let first = page(6)
         var mine = first, newer = first, metre = kept(first)
         change(&mine, 4, to: "C8")
+        for bar in 0..<6 { newer.bars[bar].voices[0].events.removeLast(); newer.bars[bar].voices[1].events[1].length = .init(type: 4) }
         newer.bars[0].time = Sheet.Time(beats: 3, unit: 4)
-        #expect(metre.take(newer, into: mine) == mine && offered(metre).contains(0) && made(metre).isEmpty)
+        #expect(metre.take(newer, into: mine) == mine && offered(metre) == Array(0..<6) && made(metre).isEmpty)
+        metre = kept(first)
+        #expect(metre.take(newer, into: first).bars == newer.bars && made(metre) == Array(0..<6))
 
         (newer, metre) = (first, kept(first))
         newer.bars[2].voices[0].events.removeLast()
@@ -272,7 +275,7 @@ import Testing
         let texts = [text(0..<4, up: 0), text(4..<8, up: 320)], found = try #require(ScanKept(texts: texts, of: mine, height: 1000))
         #expect(found.pages.map(\.height) == [320, 680] && found.pages.map(\.text) == texts && found.bars == nil)
         // Another photo with the same number has its notes elsewhere.
-        #expect(ScanKept(texts: [text(0..<4, up: 0), text(4..<8, up: 320).replacingOccurrences(of: "imgpos: (1", with: "imgpos: (7")], of: page(4), height: 1000) == nil)
+        #expect(ScanKept(texts: [text(0..<4, up: 0), text(4..<8, up: 320).replacingOccurrences(of: "imgpos: (", with: "imgpos: (7")], of: page(4), height: 1000) == nil)
 
         await Pieces.shared.correctAgain(corrects: true, found: { _ in found }) { _, _ in first }
         var kept = try #require(await Pieces.shared.reading(own.id))
