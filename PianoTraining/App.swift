@@ -44,45 +44,7 @@ struct PianoTrainingApp: App {
     }
 }
 
-/// The trainings' automatic modes.
-@MainActor
-struct Courses {
-    static let shared = Courses()
-    let notes = Course(.notes, .load()), chords = Course(.chords, .load()), keys = Course(.keys, .load()), technique = Course(.technique, .load())
-    let harmony = Course(.harmony, .load())
-    let byEar = Course(.byEar, .load())
-    let theory = Course(.theory, .load())
-    let leads = Course(.leads, .load())
-    let transposing = Course(.transposing, .load())
-    let solo = Course(.solo, .load())
-    let rhythm = Course(.rhythm, .load())
-    let passages = Course(.passages, .load())
-
-    subscript(_ subject: Subject) -> Course { switch subject { case .notes: notes; case .byEar: byEar; case .chords: chords; case .harmony: harmony; case .leads: leads; case .transposing: transposing; case .theory: theory; case .keys: keys; case .rhythm: rhythm; case .technique: technique; case .passages: passages; case .solo: solo } }
-
-    /// Every training goes on by these settings.
-    func adopt(_ settings: Settings) { for subject in Subject.allCases { self[subject].adopt(settings) } }
-
-    /// Those whose selection holds nothing that could be played: they would show an empty page.
-    func empty(_ settings: Settings) -> [Subject] {
-        Subject.there.filter { subject in
-            guard subject != .passages, !settings.practiceWithout.contains(subject.rawValue) else { return false }
-            return subject == .keys && settings.reading.isEmpty || self[subject].isEmpty
-        }
-    }
-
-    /// Those that automatic practice leads through. Sight reading needs its exercises, and Pieces a passage.
-    func all(_ settings: Settings) -> [Subject: Course] {
-        var all: [Subject: Course] = [.notes: notes, .byEar: byEar, .chords: chords, .harmony: harmony, .theory: theory, .rhythm: rhythm, .technique: technique, .solo: solo, .transposing: transposing]
-        if LeadBook.isThere { all[.leads] = leads }
-        if Bank.isThere || !Library.shared.extracts.isEmpty { all[.keys] = keys }
-        let empty = empty(settings)
-        all = all.filter { !settings.practiceWithout.contains($0.key.rawValue) && !empty.contains($0.key) }
-        // Passages of pieces, and the exercises that were made in Technique.
-        if passages.parts.contains(where: { !Area(subject: .passages, part: $0).isOff(settings) }) { all[.passages] = passages }
-        return all
-    }
-}
+extension Courses { static let shared = Courses(.load()) }
 
 struct HomeView: View {
     let courses: Courses
@@ -136,7 +98,7 @@ struct HomeView: View {
     /// The numbers take little room until they are opened; what was opened stays so.
     @ViewBuilder private func numbers(isWide: Bool) -> some View {
         let weakest = WeakestView(courses: courses, settings: settings, isOpen: opened("weakest"))
-        let week = WeekView(wrong: settings.color(.wrong), courses: courses, subjects: shown, isOpen: opened("week"))
+        let week = WeekView(wrong: settings.color(.wrong), courses: courses, subjects: settings.shown, isOpen: opened("week"))
         if isWide {
             HStack(alignment: .top, spacing: 16) {
                 weakest
@@ -151,39 +113,34 @@ struct HomeView: View {
         Binding { settings.homeOpen.contains(card) } set: { isOpen in
             // Another page may have changed the settings since.
             var now = Store.shared.settings
-            if isOpen { now.homeOpen.insert(card) } else { now.homeOpen.remove(card) }
-
+            now.open(card, isOpen)
             withAnimation(now.moving) { settings = now }
         }
     }
 
     /// One tap, and the app leads through everything; below it what it begins with, and why.
     private var practice: some View {
-        let chosen = courses.all(settings), first = Practice.needed(chosen)
+        let offer = courses.offer(settings)
         return NavigationLink { Same(AutomaticView(player: player, courses: courses)) } label: {
             VStack(spacing: 4) {
                 Text("Automatic practice").font(.title.bold())
-                if let first { Text("\(first.title). \(first.reason)").font(.title3).lineLimit(type.isAccessibilitySize ? nil : 2).minimumScaleFactor(0.7) }
+                if let words = offer.words { Text(words).font(.title3).lineLimit(type.isAccessibilitySize ? nil : 2).minimumScaleFactor(0.7) }
             }
             .multilineTextAlignment(.center)
             .frame(maxWidth: .infinity).padding(.vertical, 8)
         }
         .buttonStyle(.main)
-        .disabled(chosen.isEmpty)
+        .disabled(!offer.isOpen)
         .accessibilityLabel("Automatic practice")
     }
 
-    /// What would otherwise go wrong without a word.
-    @ViewBuilder private var notices: some View {
-        let none = courses.empty(settings), waiting = none.filter { courses[$0].lacksKeys }, empty = none.filter { !waiting.contains($0) }
-        ForEach(Kept.lost + (empty.isEmpty ? [] : ["Left out of Automatic practice, because nothing goes with what is chosen there: " + empty.map(\.title).joined(separator: " · ")])
-                + (waiting.isEmpty ? [] : ["Left out of Automatic practice until a keyboard with more keys is connected: " + waiting.map(\.title).joined(separator: " · ")]), id: \.self) {
+    private var notices: some View {
+        ForEach(courses.notices(settings), id: \.self) {
             Text($0).font(.title3).frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.horizontal, 20).padding(.vertical, 12).background(Color.card, in: .rect(cornerRadius: 16))
         }
     }
 
-    private var shown: [Subject] { Subject.there.filter { !settings.hidden.contains($0.rawValue) } }
 }
 
 struct KeyboardRow: View {
