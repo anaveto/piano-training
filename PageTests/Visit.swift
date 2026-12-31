@@ -20,7 +20,11 @@ private struct Acts: ViewModifier {
     /// `settings`: those that differ from the first ones. `kept`: everything is as the visit before left it. `size`: of a window beside another app; one across can be read, not touched, an upright one may be low. `type`: how large the text is.
     init(_ settings: String = "{}", _ size: CGSize = Drawn.upright, kept: Bool = false, type: DynamicTypeSize = .large, statistics: Statistics? = nil) async throws {
         UserDefaults.standard.register(defaults: ["checkUp": false])
-        if !kept { Store.shared.settings = try Settings(saved: Data(settings.utf8)) }
+        if !kept {
+            Store.shared.settings = try Settings(saved: Data(settings.utf8))
+            // As a start of the app or the rows of the settings do; else a training goes by what the page of the case before told it last.
+            Courses.shared.adopt(Store.shared.settings)
+        }
         Self.last?.close()
         Notices.shared.dismiss()
         // The messages over every page and what the pedals do, as in App.swift.
