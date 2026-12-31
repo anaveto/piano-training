@@ -23,9 +23,19 @@ struct HomeCard<Short: View, Content: View>: View {
         VStack(alignment: .leading, spacing: 12) {
             Button { isOpen.toggle() } label: {
                 HStack(alignment: .firstTextBaseline, spacing: 12) {
-                    Text(title).bold()
-                    Spacer(minLength: 0)
-                    Text(value).monospacedDigit().multilineTextAlignment(.trailing)
+                    // One under the other where they have no room beside each other: in a small window with large text their words broke.
+                    ViewThatFits(in: .horizontal) {
+                        HStack(alignment: .firstTextBaseline, spacing: 12) {
+                            Text(title).bold()
+                            Spacer(minLength: 0)
+                            Text(value).monospacedDigit().multilineTextAlignment(.trailing)
+                        }
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text(title).bold()
+                            Text(value).monospacedDigit()
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    }
                     UnfoldSign(isOpen: isOpen)
                 }
                 .contentShape(.rect)
@@ -65,8 +75,10 @@ struct WeekView: View {
     let courses: Courses
     let subjects: [Subject]
     @Binding var isOpen: Bool
-    /// Of the names of a category with their times.
+    /// Of the names of a category with their times, where two of them stand beside each other.
     @ScaledMetric(relativeTo: .subheadline) private var wide = 345.0
+    /// The least that a day needs in the row of seven.
+    @ScaledMetric(relativeTo: .body) private var narrow = 37.0
 
     private func name(_ day: Date, _ days: [Date]) -> String { day == days.last ? "Today" : day.formatted(.dateTime.weekday(.abbreviated)) }
 
@@ -83,12 +95,12 @@ struct WeekView: View {
     }
 
     /// The check mark stands before the number, so that all numbers end under each other.
-    private func checked(_ text: String, _ isReached: Bool) -> some View {
+    private func checked(_ text: String, _ isReached: Bool, wraps: Bool = false) -> some View {
         HStack(spacing: 4) {
             if isReached { Image(systemName: "checkmark.circle.fill").foregroundStyle(.good) }
             Text(text)
         }
-        .fixedSize()
+        .fixedSize(horizontal: !wraps, vertical: true)
     }
 
     /// How far it is on the way to its target of today.
@@ -103,27 +115,70 @@ struct WeekView: View {
         }
     }
 
+    private func title(_ subject: Subject) -> some View {
+        HStack(spacing: 8) {
+            Circle().fill(subject.color).frame(width: 12, height: 12)
+            Text(subject.title).fixedSize(horizontal: false, vertical: true)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading).accessibilityHidden(true)
+    }
+
+    @ViewBuilder private func todays(_ subject: Subject, wraps: Bool = false) -> some View {
+        let isReached = statistics.isReached(subject, on: .practice)
+        if let today = today(subject) {
+            checked(today, isReached, wraps: wraps).accessibilityElement(children: .ignore).accessibilityLabel("Today \(subject.title): \(today)\(isReached ? ", reached" : "")")
+        } else { Text("–").accessibilityHidden(true) }
+    }
+
+    private func sum(_ own: [Subject], _ days: [Date]) -> String { spoken(own.reduce(0) { all, subject in days.reduce(all) { $0 + statistics.seconds(subject, on: $1) } }) }
+
+    private func week(_ subject: Subject, _ days: [Date], wraps: Bool = false) -> some View {
+        let sum = sum([subject], days)
+        return Text(sum).fixedSize(horizontal: !wraps, vertical: true).accessibilityLabel("7 days \(subject.title): \(sum)")
+    }
+
     @ViewBuilder private func row(_ subject: Subject, _ days: [Date]) -> some View {
-        let sum = spoken(days.reduce(0) { $0 + statistics.seconds(subject, on: $1) }), today = today(subject), isReached = statistics.isReached(subject, on: .practice)
         GridRow {
-            HStack(spacing: 8) {
-                Circle().fill(subject.color).frame(width: 12, height: 12)
-                Text(subject.title).fixedSize(horizontal: false, vertical: true)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading).accessibilityHidden(true)
-            if let today {
-                checked(today, isReached).accessibilityElement(children: .ignore).accessibilityLabel("Today \(subject.title): \(today)\(isReached ? ", reached" : "")")
-            } else { Text("–").accessibilityHidden(true) }
-            Text(sum).fixedSize().accessibilityLabel("7 days \(subject.title): \(sum)")
+            title(subject)
+            todays(subject)
+            week(subject, days)
         }
         .foregroundStyle(.primary)
         bar(subject)
     }
 
+    /// Where a name has no room beside its times: over them, whole, in as many lines as it needs. `isBeside`: today and the week in one line, else each in its own.
+    private func stacked(isBeside: Bool, _ days: [Date]) -> some View {
+        func times(_ today: some View, _ week: some View) -> some View {
+            let way = isBeside ? AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 16)) : AnyLayout(VStackLayout(alignment: .leading, spacing: 2))
+            return way {
+                HStack(alignment: .firstTextBaseline, spacing: 8) { Text("Today").foregroundStyle(.secondary).accessibilityHidden(true); today }.frame(maxWidth: .infinity, alignment: .leading)
+                HStack(alignment: .firstTextBaseline, spacing: 8) { Text("7 days").foregroundStyle(.secondary).accessibilityHidden(true); week }
+            }
+        }
+        return VStack(alignment: .leading, spacing: 10) {
+            ForEach(Category.of(subjects)) { category in
+                let own = category.among(subjects)
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(category.rawValue).frame(minWidth: 0, idealWidth: 0, maxWidth: .infinity, alignment: .leading).fixedSize(horizontal: false, vertical: true).accessibilityAddTraits(.isHeader)
+                    times(Text(sum(own, [.practice])), Text(sum(own, days)))
+                }
+                .bold()
+                ForEach(own) { subject in
+                    VStack(alignment: .leading, spacing: 4) {
+                        title(subject).frame(minWidth: 0, idealWidth: 0, maxWidth: .infinity)
+                        times(todays(subject, wraps: !isBeside), week(subject, days, wraps: !isBeside)).padding(.leading, 20)
+                        bar(subject)
+                    }
+                }
+            }
+        }
+        .monospacedDigit().lineLimit(nil).minimumScaleFactor(1)
+    }
+
     /// The categories beside each other, each with its times over those of its trainings. Only a name gives way where it is narrow: the grid would make lines and numbers smaller though there is room.
     private func sums(_ count: Int, _ days: [Date]) -> some View {
         let all = Category.of(subjects)
-        func sum(_ own: [Subject], _ days: [Date]) -> String { spoken(own.reduce(0) { all, subject in days.reduce(all) { $0 + statistics.seconds(subject, on: $1) } }) }
         return HStack(alignment: .top, spacing: 24) {
             ForEach(0..<count, id: \.self) { column in
                 Grid(alignment: .trailing, horizontalSpacing: 8, verticalSpacing: 6) {
@@ -144,9 +199,14 @@ struct WeekView: View {
                         ForEach(own) { row($0, days) }
                     }
                 }
-                .monospacedDigit().frame(minWidth: 0, idealWidth: wide, maxWidth: .infinity)
+                // One alone needs what its names and times need.
+                .monospacedDigit().frame(minWidth: 0, idealWidth: count > 1 ? wide : nil, maxWidth: .infinity)
             }
         }
+    }
+
+    private func one(_ day: Date, _ days: [Date], @ViewBuilder _ content: () -> some View) -> some View {
+        content().accessibilityElement(children: .ignore).accessibilityLabel("\(name(day, days)): \(total(day))")
     }
 
     var body: some View {
@@ -160,21 +220,38 @@ struct WeekView: View {
             }
         }
         HomeCard(title: "Past 7 days", value: spoken(days.reduce(0) { all, day in subjects.reduce(all) { $0 + statistics.seconds($1, on: day) } }), isOpen: $isOpen) {
-            HStack(spacing: 4) {
-                ForEach(days, id: \.self) { day in
-                    VStack(spacing: 2) {
-                        Text(name(day, days)).font(.subheadline).foregroundStyle(.secondary)
-                        Text(total(day)).font(.body).monospacedDigit()
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 4) {
+                    ForEach(days, id: \.self) { day in
+                        one(day, days) {
+                            VStack(spacing: 2) {
+                                Text(name(day, days)).font(.subheadline).foregroundStyle(.secondary)
+                                Text(total(day)).font(.body).monospacedDigit()
+                            }
+                            .lineLimit(1).minimumScaleFactor(0.5).frame(minWidth: 0, idealWidth: narrow, maxWidth: .infinity)
+                        }
                     }
-                    .lineLimit(1).minimumScaleFactor(0.6).frame(maxWidth: .infinity)
-                    .accessibilityElement(children: .ignore)
-                    .accessibilityLabel("\(name(day, days)): \(total(day))")
+                }
+                // Large text in a small window: under each other.
+                VStack(spacing: 4) {
+                    ForEach(days, id: \.self) { day in
+                        one(day, days) {
+                            HStack(alignment: .firstTextBaseline) {
+                                Text(name(day, days)).foregroundStyle(.secondary)
+                                Spacer(minLength: 8)
+                                Text(total(day)).monospacedDigit()
+                            }
+                            .font(.body)
+                        }
+                    }
                 }
             }
         } content: {
             ViewThatFits(in: .horizontal) {
                 sums(2, days)
                 sums(1, days)
+                stacked(isBeside: true, days)
+                stacked(isBeside: false, days)
             }
             .font(.subheadline).lineLimit(1).minimumScaleFactor(0.6)
             Chart(parts) { part in
@@ -269,7 +346,7 @@ struct StatisticsPage: OpenPage {
                     ForEach(Subject.there) { subject in
                         HStack(spacing: 8) {
                             Circle().fill(subject.color).frame(width: 10, height: 10)
-                            Text(subject.title).font(.callout).lineLimit(1)
+                            Text(subject.title).font(.callout).fixedSize(horizontal: false, vertical: true)
                         }
                     }
                 }

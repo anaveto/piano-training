@@ -8,6 +8,7 @@
 # plays nothing in the simulator.
 #   test.sh OUTPUT_DIR TEST...     TEST: PageTests: all pages drawn in the app, each group from a fresh install, or one group of them, PageTests.NAME; or a way through the app, by taps: a test of UITests/*.swift
 #                                  writes TEST.log, TEST.piano.log and TEST.xcresult there
+# CASES=FILE, with lines "PageTests.NAME CASE(_:)": of a group that it names, only these cases run.
 set -u
 here="${0:A:h}"; out="$1"; mkdir -p "$out"
 (( ! ${@[(Ie)PageTests]} )) || set -- "$out" ${(f)"$(grep -ohE "struct [A-Za-z]+Tests\b" "$here"/../PageTests/*.swift | sed "s/struct /PageTests./")"} ${${@:2}:#PageTests}
@@ -63,6 +64,8 @@ in_files() {
 run() {
   local test="$1" starts= sim fifo="$out/$1.fifo" own="UITests/UITests/$1"; local -a version=(-scheme PianoTraining -configuration Release)
   [[ "$test" != PageTests* ]] || { version=(-scheme Pages); own="${test/.//}"; }
+  local -a cases=(${(f)"$(awk -v t="$test" '$1 == t {print $2}' "${CASES:-/dev/null}")"}) only=(-only-testing:"$own")
+  (( ! $#cases )) || only=("${(@)cases/#/-only-testing:$own/}")
   sim="$(xcrun simctl list devices available | grep -F "    $2 (" | sed -nE '1s/.*\(([0-9A-F-]{36})\).*/\1/p')"
   rm -rf "$out/$test.xcresult" "$fifo" "$out/$test.log" "$out/$test.steps"; mkfifo "$fifo"
   # With KEEP set the simulator of the run before goes on: a start costs the Mac more than the test.
@@ -88,7 +91,7 @@ run() {
   exec 3> "$fifo"
   command xcrun simctl spawn "$sim" log stream --level debug --style compact --predicate 'subsystem == "PianoTraining"' >&3 2>/dev/null &
   local stream=$!
-  TEST_RUNNER_STEPS="$out/$test.steps" xcodebuild $common $version -collect-test-diagnostics never -destination "platform=iOS Simulator,id=$sim" -only-testing:"$own" \
+  TEST_RUNNER_STEPS="$out/$test.steps" xcodebuild $common $version -collect-test-diagnostics never -destination "platform=iOS Simulator,id=$sim" $only \
     -resultBundlePath "$out/$test.xcresult" test-without-building 2>&1 | while IFS= read -r line; do
     print -r -- "$line" >> "$out/$test.log"
     case "$line" in
@@ -145,7 +148,7 @@ PY
   [[ "$test" != PageTests* ]] || print -r -- "$(sed -nE "s/^.*Test run with [1-9][0-9]* tests?.* (passed|failed) after ([0-9.]+) seconds.*/Test Case '-[$test $test]' \1 (\2 seconds)./p" "$out/$test.log" | sed "$ended")" >> "$out/$test.log"
   grep -E "error:|✘|Test Case.*(passed|failed)" "$out/$test.log"
   local took="$(sed -nE "s/^Test Case.* $test\]' passed \(([0-9]+).*/\1/p" "$out/$test.log")"
-  [[ -z "$took" ]] || print "$took" > "$shared/$test.seconds"
+  [[ -z "$took" ]] || (( $#cases )) || print "$took" > "$shared/$test.seconds"
   [[ -n "${KEEP:-}" ]] || xcrun simctl shutdown "$sim"
 }
 zmodload zsh/system

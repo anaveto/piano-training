@@ -1,5 +1,6 @@
 import SwiftUI
 import Testing
+import Vision
 @testable import PianoTraining
 
 /// The pages of the trainings: the pedal that starts and pauses them, what is chosen on them, and how they look.
@@ -52,8 +53,10 @@ import Testing
         try await app.gone(sign)
         if subject == .byEar {
             try await app.see("Hear it again", within: 10)
+            let before = Visit.told("to hear once more")
             Drawn.step("pedal")
-            try await Task.sleep(for: .seconds(1))
+            // Not by the clock: on a busy Mac the pedal came 1.2 s after its step, when "Pause" was touched already.
+            try await app.wait(5, "the pedal does not play it again") { Visit.told("to hear once more") > before }
             #expect(app.one("Continue") == nil)
             try await app.tap("Pause")
         } else { Drawn.step("pedal") }
@@ -195,6 +198,7 @@ import Testing
         try await app.scroll(to: "Notes asked, None")
         try await app.tap("Notes asked, None")
         try await app.see("No chosen note in this range")
+        try await app.scroll(to: "G")
         try await app.tap("C")
         try await app.see("Play the note", within: 10)
         try await app.tap("E")
@@ -410,6 +414,14 @@ extension UIImage {
     }
 
     func count(in area: CGRect, _ isSo: (Int, Int, Int) -> Bool) -> Int { points(area).all.filter(isSo).count }
+
+    /// The print on it in small letters, line after line without a space; a word that is cut off ends with "…".
+    func words() throws -> String {
+        let request = VNRecognizeTextRequest()
+        (request.recognitionLevel, request.usesLanguageCorrection) = (.accurate, false)
+        try VNImageRequestHandler(cgImage: cgImage!).perform([request])
+        return (request.results ?? []).compactMap { $0.topCandidates(1).first?.string }.joined().lowercased().replacingOccurrences(of: " ", with: "").replacingOccurrences(of: "...", with: "…")
+    }
 
     /// The box around all that is dark there, in points of the screen.
     func ink(in area: CGRect) -> CGRect? {
