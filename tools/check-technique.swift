@@ -131,7 +131,8 @@ let log = Logger(OSLog.disabled)
             if form != .boogie, !own.allSatisfy({ tones.contains($0 % 12) }) { bad.append("\(drill.title(in: key)) bar \(index + 1): \(left)") }
             if !right.allSatisfy({ tones.contains($0 % 12) }) || !right.contains(where: { $0 % 12 == (root + 24) % 12 }) { bad.append("\(drill.title(in: key)) chord \(index + 1): \(right)") }
             if form != .alberti, left[0] % 12 != (root + 24) % 12, !(form == .waltz && index % 2 == 1) { bad.append("\(drill.title(in: key)) bar \(index + 1) begins on \(left[0])") }
-            if left.min()! < 28 || left.max()! > 67 || right.min()! < 57 || right.max()! > 84 { bad.append("\(drill.title(in: key)) bar \(index + 1) lies at \(left.min()!) to \(left.max()!), \(right)") }
+            // Up to E6: the right hand lies an octave higher where the left one comes up to it.
+            if left.min()! < 28 || left.max()! > 67 || right.min()! < 57 || right.max()! > 88 { bad.append("\(drill.title(in: key)) bar \(index + 1) lies at \(left.min()!) to \(left.max()!), \(right)") }
             if form == .walking {
                 let next = index + 1 < changes.chords.count ? both[1][(index + 1) * size].tones[0].key : both[1].last!.tones[0].key
                 if (next - left[3] + 24) % 12 != 1 { bad.append("\(drill.title(in: key)) bar \(index + 1): \(left), then \(next)") }
