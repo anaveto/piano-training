@@ -177,20 +177,20 @@ func songs() {
     say("\(all.count) songs in the list, each once, all of the tunes that have one", Set(all.map(\.id)) == Set(book.map(\.id)) && all.count == book.count)
 
     /// A line of one's own over the chords, a note on each beat, as far from the tune as it comes.
-    func own(_ exercise: SoloExercise, _ part: Range<Double>) -> [Hit] {
-        stride(from: part.lowerBound, to: part.upperBound, by: 1).enumerated().map { index, beat in Hit(key: near(exercise.moments[exercise.moment(at: beat)].scale, 70 + 2 * (index % 4)), beat: beat, end: min(beat + 1, part.upperBound)) }
+    func own(_ exercise: SoloExercise, _ part: Range<Double>) -> [Struck] {
+        stride(from: part.lowerBound, to: part.upperBound, by: 1).enumerated().map { index, beat in Struck(key: near(exercise.moments[exercise.moment(at: beat)].scale, 70 + 2 * (index % 4)), beat: beat, end: min(beat + 1, part.upperBound)) }
     }
-    func tune(_ exercise: SoloExercise, _ part: Range<Double>) -> [Hit] { exercise.line.filter { part.contains($0.on) }.map { Hit(key: $0.key, beat: $0.on, end: $0.off) } }
+    func tune(_ exercise: SoloExercise, _ part: Range<Double>) -> [Struck] { exercise.line.filter { part.contains($0.on) }.map { Struck(key: $0.key, beat: $0.on, end: $0.off) } }
     /// Of ten notes so many wrong: moved up to three half steps, half a beat early or late, or left out (own-music, align.py).
-    func slips(_ hits: [Hit], _ wrong: Int) -> [Hit] {
+    func slips(_ hits: [Struck], _ wrong: Int) -> [Struck] {
         hits.compactMap { hit in
             guard chance(20) >= wrong else { return nil }
-            return Hit(key: hit.key + (chance(10) < wrong ? [-3, -2, -1, 1, 2, 3][chance(6)] : 0), beat: max(0, hit.beat + (chance(10) < wrong ? [-0.5, 0.5][chance(2)] : 0) + Double(chance(11) - 5) / 100), end: hit.end)
+            return Struck(key: hit.key + (chance(10) < wrong ? [-3, -2, -1, 1, 2, 3][chance(6)] : 0), beat: max(0, hit.beat + (chance(10) < wrong ? [-0.5, 0.5][chance(2)] : 0) + Double(chance(11) - 5) / 100), end: hit.end)
         }.sorted { $0.beat < $1.beat }
     }
     /// Its first bars, or the tune, as they are played back before.
-    func model(_ exercise: SoloExercise) -> [Hit] { tune(exercise, 0..<max(0.01, exercise.modelled)).filter { _ in exercise.modelled > 0 }.map { Hit(key: $0.key, beat: $0.beat - exercise.modelled, end: $0.end! - exercise.modelled) } }
-    func share(_ exercise: SoloExercise, _ hits: [Hit], after: Bool = true) -> Double { let result = exercise.judged((after ? model(exercise) : []) + hits); return result.right / Double(result.count) }
+    func model(_ exercise: SoloExercise) -> [Struck] { tune(exercise, 0..<max(0.01, exercise.modelled)).filter { _ in exercise.modelled > 0 }.map { Struck(key: $0.key, beat: $0.beat - exercise.modelled, end: $0.end! - exercise.modelled) } }
+    func share(_ exercise: SoloExercise, _ hits: [Struck], after: Bool = true) -> Double { let result = exercise.judged((after ? model(exercise) : []) + hits); return result.right / Double(result.count) }
     var lines = 0, sizes: [Int: Int] = [:], fits = (0, 0), known: [Int: (Int, Int)] = [:], strange = (0, 0), changed: [Int: (Int, Int)] = [:], random: [Double] = [], models: [Int: Int] = [:], swung = 0, times: [String: Int] = [:]
     for tuneOf in book {
         guard let entry = Songs.named[tuneOf.id], let song = tuneOf.song else { continue }
@@ -221,7 +221,7 @@ func songs() {
                     let four = exercise.half / exercise.bar
                     if way == .half, four < 4 || four.truncatingRemainder(dividingBy: 4) != 0 || exercise.half > exercise.beats / 2 { fail("\(name): its second half begins with bar \(four + 1)") }
                 }
-                let end = exercise.beats, half = exercise.half, right: [Hit]
+                let end = exercise.beats, half = exercise.half, right: [Struck]
                 switch way {
                 case .half:
                     right = tune(exercise, 0..<half) + own(exercise, half..<end)
@@ -237,7 +237,7 @@ func songs() {
                     } }
                     if length == 8 { for wrong in 0...4 {
                         var hits = tune(exercise, 0..<end)
-                        for index in hits.indices where hits[index].beat >= exercise.half - 0.01 && chance(10) < wrong { hits[index] = Hit(key: hits[index].key + [-4, -3, 3, 4][chance(4)], beat: hits[index].beat, end: hits[index].end) }
+                        for index in hits.indices where hits[index].beat >= exercise.half - 0.01 && chance(10) < wrong { hits[index] = Struck(key: hits[index].key + [-4, -3, 3, 4][chance(4)], beat: hits[index].beat, end: hits[index].end) }
                         changed[wrong, default: (0, 0)].0 += exercise.judged(hits).text.contains("the second is changed") ? 1 : 0; changed[wrong]!.1 += 1
                     } }
                 case .varied:
@@ -249,7 +249,7 @@ func songs() {
                     right = own(exercise, 0..<end)
                     let part = share(exercise, own(exercise, 0..<end / 2))
                     if part > 0.76 { fail("\(name): half of the song is \(part)") }
-                    random.append(share(exercise, stride(from: 0.0, to: end, by: 1).map { Hit(key: 60 + chance(24), beat: $0, end: $0 + 1) }))
+                    random.append(share(exercise, stride(from: 0.0, to: end, by: 1).map { Struck(key: 60 + chance(24), beat: $0, end: $0 + 1) }))
                     // How well the scales suit real tunes.
                     for note in exercise.line { fits.1 += 1; if exercise.moments[exercise.moment(at: note.on)].scale.contains(note.key % 12) { fits.0 += 1 } }
                 }

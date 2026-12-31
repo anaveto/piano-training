@@ -332,7 +332,7 @@ func expect(_ name: String, _ ok: Bool) { if !ok { failed += 1 }; print(ok ? "ok
         r.verdict.act(isMine ? .left : .confirm)
         if r.verdict.isOpen || !counted(isFirst, counts) { wrong("\(trainer.score) after \(before)") }
         // A row comes again until it is right, three times at the most; all else until as much of it is right as Sight reading asks for.
-        let score = asked.score, isAgain = kind == nil ? !counts && own.time < 3 : AtSight.percent(score.points / Double(max(1, score.count))) <= AtSight.easy
+        let score = asked.score, isAgain = kind == nil ? !counts && own.time < 3 : AtSight.percent(score.points / Double(max(1, score.count))) < (isFirst ? r.settings.bars.first : r.settings.bars.done)
         wait(20) { r.phase == .playing }
         if (r.asked[r.playing].map { $0.time > 1 } == true) != isAgain { wrong("\(score): \(isAgain ? "it does not come again" : "it comes again")") }
     }
@@ -513,7 +513,7 @@ MainActor.assumeIsolated {
         for free in [false, true] { music(.passages, isAutomatic: true, isCheckUp: false, tempo: 60, part: .init(id: work.id, bars: 0..<3, tempo: 60, isFree: free, repeats: true)) }
     }
     for subject in [Subject.keys, .rhythm, .technique, .harmony, .leads, .transposing] {
-        func isAt(_ name: String) -> Bool { runs(part == subject.rawValue && (only.isEmpty || only == name)) }
+        @MainActor func isAt(_ name: String) -> Bool { runs(part == subject.rawValue && (only.isEmpty || only == name)) }
         for tempo in subject == .keys ? [20, 60, 200] : [60] where isAt("\(tempo)") { music(subject, isAutomatic: true, isCheckUp: false, tempo: tempo) }
         if isAt("check-up") { music(subject, isAutomatic: true, isCheckUp: true, tempo: 60) }
         if isAt("chosen") { music(subject, isAutomatic: false, isCheckUp: false, tempo: 60) }
