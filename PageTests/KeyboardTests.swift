@@ -145,6 +145,35 @@ import Testing
         try await end(app)
     }
 
+    /// While the card of Automatic practice stands there another keyboard comes into use, and its settings leave that training out: the card names the one that begins.
+    @Test func theCardNamesWhatBegins() async throws {
+        let app = try await bare()
+        Store.shared.settings.practiceCard = 120
+        for (step, name) in [("add A", "Piano-A"), ("add S", "SMK25Mini")] {
+            Drawn.step(step)
+            try await app.see("New keyboard: \(name)", within: 10)
+            try await app.tap("Pair")
+            try await app.see("\(name), Connected", within: 10)
+        }
+        Store.shared.settings.practiceWithout = [Subject.notes.rawValue]
+        try await app.tap("Piano-A, On")
+        try await app.see("Piano-A, Connected", within: 10)
+        try #require(Store.shared.settings.practiceWithout == [])
+        try await app.tap("Automatic practice")
+        try await app.see("Begin now")
+        try await app.see("First")
+        let named = Practice.needed(Courses.shared.all(Store.shared.settings))
+        try #require(named?.subject == .notes)
+        Drawn.step("remove A")
+        try await app.wait(15, "the small one does not come") { Store.shared.settings.practiceWithout == [Subject.notes.rawValue] }
+        let next = try #require(Practice.needed(Courses.shared.all(Store.shared.settings)))
+        #expect(next.subject != .notes)
+        try await app.see(next.title, within: 5)
+        #expect(app.one(named!.title) == nil)
+        picture(app, "another card")
+        try await end(app)
+    }
+
     /// Another keyboard is chosen in the settings while the one before is off: the first page shows both.
     @Test func chosenInTheSettings() async throws {
         let app = try await bare()
