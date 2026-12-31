@@ -301,16 +301,17 @@ final class Pieces {
     /// Ready scores that this version of the app has right: what was opened of them before takes the mended notes, where the user changed nothing in it and its bars are the same ones. `text`: the checks give files of their own.
     func renew(_ text: ((String) -> Data?)? = nil) {
         for var piece in all where piece.source == .own {
-            guard let old = kept(piece.id, "musicxml"), let own = (text ?? self.text)(piece.id), own != old, var was = try? Sheet(file: old).bars, var new = try? Sheet(file: own) else { continue }
-            for bar in was.indices where bar < piece.sheet.bars.count { was[bar].swing = piece.sheet.bars[bar].swing }
-            guard was == piece.sheet.bars, new.bars.count == was.count else {
-                log.notice("ready score \(piece.id, privacy: .public) stays as it was opened: \(was == piece.sheet.bars ? "its bars are other ones" : "changed by the user")")
+            guard let old = kept(piece.id, "musicxml"), let own = (text ?? self.text)(piece.id), own != old, var was = try? Sheet(file: old), var new = try? Sheet(file: own) else { continue }
+            for bar in was.bars.indices where bar < piece.sheet.bars.count { was.bars[bar].swing = piece.sheet.bars[bar].swing }
+            let isSame = was.cleared.bars == piece.sheet.cleared.bars
+            guard isSame, new.bars.count == was.bars.count else {
+                log.notice("ready score \(piece.id, privacy: .public) stays as it was opened: \(isSame ? "its bars are other ones" : "changed since")")
                 continue
             }
             // Swing that the user turned stays turned.
             if piece.scoreSwing != nil {
                 piece.scoreSwing = Dictionary(uniqueKeysWithValues: new.bars.indices.compactMap { bar in new.bars[bar].swing.map { (bar, $0) } })
-                for bar in was.indices { new.bars[bar].swing = was[bar].swing }
+                for bar in was.bars.indices { new.bars[bar].swing = was.bars[bar].swing }
             }
             (new.title, new.composer) = (piece.sheet.title, piece.sheet.composer)
             piece.sheet = new
