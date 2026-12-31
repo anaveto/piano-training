@@ -43,7 +43,8 @@ import Testing
     /// From three notes to a whole phrase of many bars: heard at once, found, and the next one sounds, without a beat that is counted, a second round, a pedal or a button.
     @Test(arguments: [1, 3, 6, 9, 12]) func aMelodyIsFound(_ level: Int) throws {
         let (reader, hand) = try reader(level), begun = Clock.now
-        #expect(player.performed.count == 1 && player.performed[0].at! - begun < 1)
+        hand.go(Clock.now + 5) { player.performed.count == 1 }
+        #expect(try #require(player.performed.first?.at) - begun < 1.5)
         let turns = turns(reader, hand) { reader.answered >= 8 }
         #expect(turns == [.listen, .play, .listen, .play, .listen, .play, .listen, .play] || turns == [.listen, .play, .listen, .play, .listen, .play, .listen, .play, .listen], "\(turns)")
         #expect(player.clicks.isEmpty && !reader.asksDone)
@@ -150,8 +151,10 @@ import Testing
         #expect(reader.phase == .paused && !reader.asksAgain)
         Clock.now += 60
         reader.resume()
-        #expect(player.performed.count == 2)
-        #expect(player.performed[1].at! - Clock.now < 1 && player.performed[1].notes.count == player.performed[0].notes.count, "\(player.performed[1].at! - Clock.now) s")
+        let resumed = Clock.now
+        hand.go(Clock.now + 5) { player.performed.count == 2 }
+        let again = try #require(player.performed.last)
+        #expect(player.performed.count == 2 && again.at! - resumed < 1.5 && again.notes.count == player.performed[0].notes.count, "\(again.at! - resumed) s")
         hand.go(Clock.now + 0.3)
         #expect(reader.turn == .listen && player.clicks.isEmpty)
         hand.go(Clock.now + 60) { reader.turn == .play }

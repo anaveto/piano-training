@@ -576,7 +576,7 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
 @MainActor func countOffsByEar() { countedOff(byEar: true) }
 @MainActor func countedOff(byEar: Bool) {
     var counts: [Int: [Int: Int]] = [:]
-    /// Before each round as many beats sound and stand on the page as last what is set, one after the other up to its first one, and each number for the length of its beat.
+    /// Before each round of the player as many beats sound and stand on the page as last what is set, one after the other up to its first one, and each number for the length of its beat.
     func look(_ name: String, _ reader: SightReader, _ player: Player, _ hand: Hand, _ rounds: Int, set: Int) {
         var seen: [(at: Double, count: Int?)] = [], odd: [String] = [], many = 0
         hand.go(Clock.now + 900) {
@@ -584,6 +584,12 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
             return reader.passages.count > rounds && reader.playing >= rounds && (reader.passages[rounds].isFree || reader.passages[rounds].isScheduled && Clock.now >= reader.passages[rounds].start - 0.005)
         }
         for number in reader.passages.indices.dropFirst() where number <= reader.playing && !reader.passages[number].isFree && reader.passages[number].isScheduled && !reader.passages[number].goesOn {
+            // What the app plays begins at once: nothing sounds and no number stands there before it.
+            if reader.passages[number].tapping?.isHeard == true {
+                let from = reader.passages[number - 1].end, to = reader.passages[number].start, ticks = player.clicks.filter { $0.at > from + 0.01 && $0.at < to - 0.001 }.count, numbers = seen.filter { $0.at > from + 0.05 && $0.at < to && $0.count != nil }.count
+                if to - from > 1 || ticks + numbers > 0 { odd.append("round \(number) is heard \(to - from) s after the one before, with \(ticks) ticks and \(numbers) times a number") }
+                continue
+            }
             let last = reader.passages[number - 1], next = reader.passages[number], beat = next.tick * Double(next.beat), own = due(set, next), begin = next.start - Double(own) * beat
             many += 1; counts[Int((60 / beat).rounded()), default: [:]][set] = own
             let heard = player.clicks.filter { $0.at > last.end + 0.001 - beat * 0.01 && $0.at < next.start - 0.001 }.map { Int((($0.at - begin) / beat).rounded()) }
