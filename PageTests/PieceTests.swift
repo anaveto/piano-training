@@ -100,7 +100,13 @@ import Testing
         try await app.wait(60, "line \(line) at the top") { app.one("Pause") != nil && top().line >= line && top().at < 150 }
         // It has come to rest there.
         var played = top(), since = Date.now
-        try await app.wait(3, "the lines rest") { let now = top(); if now != played { (played, since) = (now, .now) }; return since.timeIntervalSinceNow < -0.4 }
+        try await app.wait(3, "the lines rest") {
+            let now = top(); if now != played { (played, since) = (now, .now) }
+            guard since.timeIntervalSinceNow < -0.4 else { return false }
+            // The music waits until the button is pressed: on a full Mac that took longer than a line.
+            Clock.now = Clock.now
+            return true
+        }
         /// Each picture of the screen, once the lines can be scrolled.
         final class Watch: NSObject {
             let draw: () -> UIImage?
