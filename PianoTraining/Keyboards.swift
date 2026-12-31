@@ -47,6 +47,57 @@ struct Paired: Codable, Equatable, Identifiable {
         if let own = name.matches(of: #/\d+/#).compactMap({ Int($0.output) }).last(where: sizes.contains) { return own }
         return name.localizedCaseInsensitiveContains("mini") ? 25 : 88
     }
+
+    /// Names of the same model, as "SMK25Mini" by Bluetooth and "SINCO SMK25Mini-Master" on the cable: all words of one are in the other, and they tell the model, with letters and a number.
+    static func isSame(_ one: String, _ other: String) -> Bool {
+        func words(_ name: String) -> Set<Substring> { Set(name.lowercased().split { !$0.isLetter && !$0.isNumber }).subtracting(["midi", "bluetooth", "ble", "usb"]) }
+        let own = words(one), others = words(other), both = own.intersection(others), all = both.joined()
+        return (both == own || both == others) && all.contains(where: \.isLetter) && all.contains(where: \.isNumber)
+    }
+}
+
+/// A source that Core MIDI lists: a keyboard, or one of several ports of it.
+struct MIDISource {
+    let ref: UInt32, number: Int32, name: String
+    /// What it belongs to. A virtual one has none.
+    var device: UInt32 = 0, deviceName: String?
+    /// Its Bluetooth device, or the computer at the other end of the network.
+    var uuid: String?, host: String?
+}
+
+/// What comes from the keyboard in use: each key once, at the time when it moved.
+struct Arrivals {
+    private struct Key: Hashable { let port: UInt, note: UInt8 }
+    /// Through which port each key went down, and what came through another one while it was down.
+    private var down: [UInt8: UInt] = [:], again: Set<Key> = []
+    /// The stamp of the last keys, and when the first ones with it came, in seconds.
+    private var stamp = 0.0, first = 0.0
+    private(set) var clockStands = false
+
+    /// `false`: the same key came through another port of the keyboard.
+    mutating func takes(_ message: [UInt8], from port: UInt) -> Bool {
+        guard message[0] < 0xA0 else { return true }
+        let note = message[1]
+        if message[0] >= 0x90, message[2] > 0 {
+            if let own = down[note], own != port {
+                again.insert(Key(port: port, note: note))
+                return false
+            }
+            down[note] = port
+            return true
+        }
+        if again.remove(Key(port: port, note: note)) != nil { return false }
+        down[note] = nil
+        return true
+    }
+
+    /// When keys moved that came `now`: by the stamp of the keyboard's own clock, `nil` without one. The clock of some stands: the SMK25Mini sent one stamp for up to 47 seconds by Bluetooth (31 December 2026).
+    /// Then the moment counts in which they come. The CA701 never sent one stamp for more than 23 ms, and nothing later than 72 ms, in 43,002 messages.
+    mutating func time(_ sent: Double?, now: Double) -> Double {
+        guard let sent, sent <= now else { return now }
+        if abs(sent - stamp) >= 0.001 { (stamp, first) = (sent, now) } else if now - first > 0.05 { clockStands = true }
+        return clockStands || now - sent > 0.25 ? now : sent
+    }
 }
 
 /// All paired keyboards, and the one in use: what the first page shows, and whose settings hold.
@@ -88,6 +139,25 @@ struct KeyboardBook: Codable, Equatable {
     }
 
     mutating func refuse(_ id: String) { refused.insert(id) }
+
+    /// The keyboards that these sources are. All ports of one device are one keyboard. A paired one that comes another way, by Bluetooth before and on a cable now, is that one and not a new one; it may be there both ways.
+    func there(_ sources: [MIDISource]) -> [(id: String, name: String, ports: [UInt32])] {
+        var all: [(id: String, name: String, ports: [UInt32])] = [], devices: Set<UInt32> = []
+        let wired = Set(sources.map { "midi:\($0.number)" })
+        for source in sources {
+            if let uuid = source.uuid ?? source.host.map({ "net:\($0)" }) {
+                if let index = all.firstIndex(where: { $0.id == uuid }) { all[index].ports.append(source.ref) } else { all.append((uuid, source.host ?? source.deviceName ?? source.name, [source.ref])) }
+                continue
+            }
+            guard source.device == 0 || devices.insert(source.device).inserted else { continue }
+            let ports = source.device == 0 ? [source] : sources.filter { $0.device == source.device }, ids = ports.map(\.number).sorted().map { "midi:\($0)" }
+            let id = ids.first { self[$0] != nil } ?? ids[0], name = ports.count > 1 ? source.deviceName ?? source.name : source.name
+            // One that is there on its own cable is another one of that model.
+            let same = self[id] == nil ? self.all.first { !wired.contains($0.id) && Paired.isSame($0.name, name) } : nil
+            all.append((same?.id ?? id, same?.name ?? name, ports.map(\.ref)))
+        }
+        return all
+    }
 
     /// The one that takes over: another paired one that is there while the one in use is not. That one goes first, as long as `waits`.
     func next(there: [String], waits: Bool) -> String? {
@@ -133,10 +203,12 @@ struct KeyboardBook: Codable, Equatable {
         set { if book.current == nil { plain = newValue } else { book.change { $0.output = newValue } } }
     }
 
-    /// Its trainings are at first those of the one that is nearest to it in size. The first one of all takes over what was set before.
+    /// All is set at first as for one of the same model, else its trainings as for the one that is nearest to it in size. The first one of all takes over what was set before.
     func pair(_ id: String, _ name: String, keys: Int? = nil) {
         var new = Paired(id: id, name: name, keys: keys)
-        if let near = book.all.min(by: { abs($0.keys - new.keys) < abs($1.keys - new.keys) }) { (new.without, new.withoutAreas) = (near.without, near.withoutAreas) } else {
+        if let same = book.all.first(where: { Paired.isSame($0.name, name) }) {
+            (new.keys, new.output, new.without, new.withoutAreas) = (keys ?? same.keys, same.output, same.without, same.withoutAreas)
+        } else if let near = book.all.min(by: { abs($0.keys - new.keys) < abs($1.keys - new.keys) }) { (new.without, new.withoutAreas) = (near.without, near.withoutAreas) } else {
             (new.without, new.withoutAreas) = left
             if let plain { new.output = plain }
         }

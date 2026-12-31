@@ -240,6 +240,46 @@ import Testing
         try await end(app)
     }
 
+    /// The small one sends one time stamp with all its keys, as the real one does by Bluetooth: played in time, it is in time.
+    @Test func itsClockStands() async throws {
+        defer { Drawn.step("goes") }
+        let app = try await bare()
+        Drawn.step("add S")
+        try await app.see("New keyboard: SMK25Mini", within: 10)
+        try await app.tap("Pair")
+        try await app.see("SMK25Mini, Connected", within: 10)
+        for step in ["stands", "loud", "perfect", "exact"] { Drawn.step(step) }
+        try await app.scroll(to: Subject.technique.title, .button)
+        try await app.tap(Subject.technique.title)
+        try await app.see("Begin", within: 10)
+        Drawn.step("pedal")
+        try await app.see("Pause", within: 10)
+        func score() -> String? { app.all.compactMap(\.label).first { $0.contains(#/Score \d+ of|\d+% right|Accuracy \d+/#) && !$0.contains(#/Score 0 of|\b0% right/#) } }
+        try await app.wait(40, "nothing was played") { score() != nil }
+        #expect(score()!.contains(#/Score [1-9]\d* of|(9\d|100)% right|Accuracy (9\d|100)/#), "\(score()!)")
+        picture(app, "its clock stands")
+        Drawn.step("silent")
+        try await end(app)
+    }
+
+    /// Paired by Bluetooth and then on its cable, where it has another name, it is the same keyboard and is not offered as a new one.
+    @Test func onItsCable() async throws {
+        defer { Drawn.step("remove C") }
+        let app = try await bare()
+        Drawn.step("add S")
+        try await app.see("New keyboard: SMK25Mini", within: 10)
+        try await app.tap("Pair")
+        try await app.see("SMK25Mini, Connected", within: 10)
+        Drawn.step("remove S")
+        try await app.see("SMK25Mini, Disconnected", within: 10)
+        Drawn.step("add C")
+        try await app.see("SMK25Mini, Connected", within: 10)
+        #expect(app.all.contains { $0.label!.contains("New keyboard") } == false && Drawn.midi.new.isEmpty)
+        #expect(Keyboards.shared.book.all.map(\.name) == ["SMK25Mini"] && Store.shared.settings.keyCount == 25)
+        picture(app, "on its cable")
+        try await end(app)
+    }
+
     /// What does not fit says so before it begins: a piece over five octaves.
     @Test func aPieceNeedsMore() async throws {
         let app = try await bare()

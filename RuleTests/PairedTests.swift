@@ -83,6 +83,72 @@ import Testing
         #expect(book.used == "C" && book.all.count == 2)
     }
 
+    /// On a cable the SMK25Mini shows two ports beside its Bluetooth (31 December 2026, 11:57): all three are the one that is paired, and nothing is new.
+    @Test func onItsCableItIsNoNewOne() {
+        var book = KeyboardBook()
+        book.pair(Paired(id: "P", name: "CA701 MIDI"))
+        book.pair(Paired(id: "S", name: "SMK25Mini"))
+        let ports = [("Privat", 12), ("Master", 11)].map { MIDISource(ref: UInt32($0.1), number: Int32($0.1), name: "SINCO SMK25Mini-\($0.0)", device: 5, deviceName: "SINCO SMK25Mini") }
+        let bluetooth = MIDISource(ref: 3, number: 3, name: "SMK25Mini", device: 4, deviceName: "SMK25Mini", uuid: "S")
+        #expect(book.there([bluetooth] + ports).map(\.id) == ["S", "S"] && book.there([bluetooth] + ports).map(\.name) == ["SMK25Mini", "SMK25Mini"])
+        // With Bluetooth off it is played through the cable, whichever port sends its keys.
+        #expect(book.there(ports).map(\.id) == ["S"] && book.there(ports)[0].ports == [12, 11])
+        // Never paired, it is offered once, with the number of keys that its name tells.
+        book.forget("S")
+        #expect(book.there(ports).map(\.name) == ["SINCO SMK25Mini"] && Paired(id: "", name: "SINCO SMK25Mini").keys == 25)
+        // Paired so, it is known again, in whatever order the ports come.
+        book.pair(Paired(id: book.there(ports)[0].id, name: "SINCO SMK25Mini"))
+        #expect(Set([ports, ports.reversed()].flatMap { book.there($0).map(\.id) }) == ["midi:11"])
+    }
+
+    /// Two of one model, each on its own cable, are two keyboards.
+    @Test func twoOfAModelAreTwo() {
+        var book = KeyboardBook()
+        book.pair(Paired(id: "midi:1", name: "Keystation 49"))
+        #expect(book.there([MIDISource(ref: 1, number: 1, name: "Keystation 49", device: 1), MIDISource(ref: 2, number: 2, name: "Keystation 49", device: 2)]).map(\.id) == ["midi:1", "midi:2"])
+        // The one that is paired, in another socket.
+        #expect(book.there([MIDISource(ref: 2, number: 2, name: "Keystation 49", device: 2)]).map(\.id) == ["midi:1"])
+    }
+
+    @Test(arguments: [("SMK25Mini", "SINCO SMK25Mini", true), ("CA701 MIDI", "CA701", true), ("Keystation 49", "Keystation 49 MK3", true), ("Keystation 49", "Keystation 61", false), ("CA701 MIDI", "SMK25Mini", false),
+                      ("USB MIDI 2", "CA701 MIDI 2", false), ("Bluetooth MIDI", "USB MIDI", false), ("Keyboard", "USB Keyboard", false)])
+    func theSameModel(_ one: String, _ other: String, _ isSame: Bool) { #expect(Paired.isSame(one, other) == isSame && Paired.isSame(other, one) == isSame) }
+
+    /// Paired once more another way, a keyboard keeps what was set for it.
+    @Test func anotherWayKeepsItsSettings() {
+        let all = book()
+        all.pair("P", "CA701 MIDI")
+        all.pair("midi:11", "SINCO SMK25Mini", keys: 37)
+        all.output = .separate
+        all.pair("S", "SMK25Mini")
+        #expect(all.book.current?.keys == 37 && all.output == .separate)
+    }
+
+    /// A key that comes through two ports is struck once and let go once; one that is struck again through the same port is struck again.
+    @Test func aKeyThroughTwoPortsIsOne() {
+        var arrivals = Arrivals()
+        let sent: [(UInt8, UInt8, UInt)] = [(60, 80, 1), (60, 80, 2), (64, 70, 2), (60, 0, 1), (60, 0, 2), (64, 70, 1), (64, 0, 2), (64, 0, 1), (60, 50, 2), (60, 0, 2)]
+        let heard = sent.filter { arrivals.takes([0x90, $0.0, $0.1], from: $0.2) }.map { [$0.0, $0.1] }
+        #expect(heard == [[60, 80], [64, 70], [60, 0], [64, 0], [60, 50], [60, 0]])
+        #expect([[0x90, 60, 80], [0x90, 60, 80], [0x80, 60, 0], [0xB0, 64, 127]].filter { arrivals.takes($0, from: 1) }.count == 4)
+    }
+
+    /// The first keys of the SMK25Mini by Bluetooth on 31 December 2026, 11:56:24: when each came, in seconds, all with the stamp of the first. They count when they are played.
+    @Test func aClockThatStands() {
+        var arrivals = Arrivals()
+        for came in [24.839, 25.132, 25.176, 25.478, 25.530, 25.929, 26.282, 28.082, 35.032, 41.200] { #expect(abs(arrivals.time(24.825, now: came) - came) < 0.05) }
+        // Sixteen seconds on it stands at another moment.
+        for came in [49.434, 51.032, 61.606] { #expect(arrivals.time(41.208, now: came) == came) }
+    }
+
+    /// The CA701's stamps tell when a key moved, also where it comes late: up to 72 ms, and up to 23 ms after another one with the same stamp.
+    @Test func aClockThatGoes() {
+        var arrivals = Arrivals()
+        for (stamp, came) in [(10.0, 10.006), (10.0, 10.023), (10.5, 10.572), (10.6, 10.604), (12.0, 12.0)] { #expect(arrivals.time(stamp, now: came) == stamp) }
+        // Without a stamp, or with one that is still to come, it is now.
+        #expect(arrivals.time(nil, now: 13) == 13 && arrivals.time(15, now: 14) == 14)
+    }
+
     /// The sign before the start and in a pause, in the user's words; where the pedal does something else at the second press, or none is there, it says so.
     @Test(arguments: [
         ([66], nil, true, false, false, "Press the play button in the top right (or the middle pedal) to start. Press it again to pause."),
