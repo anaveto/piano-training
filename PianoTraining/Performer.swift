@@ -326,16 +326,16 @@ extension NoteLog {
 
 extension Takes {
     /// What a step is played with now: `own`, the piece that was chosen by hand, else the one that suits it. `level`: that of the music that is read; `days`: on so many the step went well.
-    /// Nothing where the chosen one does not lie on the keys: the page says so before.
+    /// Nothing where the chosen one has no notes, or does not lie on the keys: the page says so before.
     func music(_ step: Performing.Step?, _ limits: Performing, own: String? = nil, level: Double, days: Int) -> [Performer.Music] {
         let own = own.flatMap { Pieces.shared[$0] }
-        if let own, lacks(own) != nil { return [] }
+        if let own, !lies(own) { return [] }
         func one(_ work: Work?) -> [Performer.Music] { work.map { [Performer.Music($0, isHeart: step == .heart || isHeart($0.id))] } ?? [] }
         switch step {
         case .take:
             let shorts = Shorts.shared
             if own == nil, let short = shorts.next(level: level - limits.below, bars: limits.lengths, not: self.shorts, on: Self.room()), let sheet = shorts.sheet(short) { return [.init(short: shorts.id(short), shorts.title(short), sheet)] }
-            return one(own ?? Pieces.shared.listed.filter { lacks($0) == nil }.min { $0.sheet.bars.count < $1.sheet.bars.count })
+            return one(own ?? Pieces.shared.listed.filter(lies).min { $0.sheet.bars.count < $1.sheet.bars.count })
         case .cold, nil: return one(own ?? piece(limits))
         // A safe one: what can be played already comes before what is learned.
         case .on: return one(own ?? ready.max { (last($0) ?? -1) < (last($1) ?? -1) } ?? inWork(limits).first { bars($0).count > limits.bars })
