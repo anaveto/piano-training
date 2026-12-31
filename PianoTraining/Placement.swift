@@ -191,7 +191,7 @@ extension Course {
 
     /// So much of its exercises was played, with what was heard and read before each.
     func spend(_ seconds: Double) { if isPlacing { placement!.seconds = (placement!.seconds ?? 0) + seconds } }
-    /// It has the time of an area, at most. What was found until then counts.
+    /// It has the minutes that are set, at most. What was found until then counts.
     private func isLate(_ own: Placement) -> Bool { own.questions > 0 && own.seconds ?? 0 >= Double(60 * settings.practiceCheckUp) }
     /// Whether there is time for one more that takes so long as it is written, with what is heard and read before it: as the player took those before it.
     func hasTime(_ seconds: Double) -> Bool {

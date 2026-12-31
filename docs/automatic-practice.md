@@ -41,7 +41,7 @@ In all other trainings 80 to 90% are to be right. Tempo and difficulty follow th
 
 ## Check-ups
 
-- A check-up at the very start of a training finds in 1 to 5 minutes where practice begins.
+- A check-up at the very start of a training finds in a few minutes where practice begins.
 - It begins with the easiest and goes on in growing steps while that is right, then between the last one that was right and the first one that was not.
 - One exercise tells of a way of playing. A question can be guessed: where it ends, two have to be right, and two wrong.
 - Notes, chords, theory and rhythm: many kinds go on through all of the path. So the questions also find how far into the path the right answers reach, to an eighth of it. Nothing beyond that counts as known.

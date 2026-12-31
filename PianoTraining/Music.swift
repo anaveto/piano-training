@@ -391,7 +391,7 @@ struct Settings: Codable, Equatable {
     /// Seconds that what comes next is announced; minutes without a gain after which a turn ends.
     var practiceCard = 4
     var practiceStall = 2
-    /// The check-up: per cent right that pass an exercise. Its time in Automatic practice is that of an area.
+    /// The check-up: per cent right that pass an exercise.
     var placeShare = 80
     /// Per cent right from which on an exercise is clean, and how often one is tried on a day until it is.
     var clean = 95
