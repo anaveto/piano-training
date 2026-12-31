@@ -219,14 +219,23 @@ struct Names: UIViewRepresentable {
     let names: [String]
     @Binding var chosen: Int
 
+    /// The view is made once; what a tap changes may be another value by then.
+    final class Keeper { var take: (Int) -> Void = { _ in } }
+    func makeCoordinator() -> Keeper { Keeper() }
+
     func makeUIView(context: Context) -> UISegmentedControl {
         let view = UISegmentedControl(items: names)
         view.apportionsSegmentWidthsByContent = true
-        view.addAction(UIAction { [weak view] _ in if let view { chosen = view.selectedSegmentIndex } }, for: .valueChanged)
+        view.addAction(UIAction { [weak view, keeper = context.coordinator] _ in if let view { keeper.take(view.selectedSegmentIndex) } }, for: .valueChanged)
         return view
     }
 
     func updateUIView(_ view: UISegmentedControl, context: Context) {
+        context.coordinator.take = { chosen = $0 }
+        if view.numberOfSegments != names.count {
+            view.removeAllSegments()
+            for (index, name) in names.enumerated() { view.insertSegment(withTitle: name, at: index, animated: false) }
+        }
         for (index, name) in names.enumerated() where index < view.numberOfSegments && view.titleForSegment(at: index) != name { view.setTitle(name, forSegmentAt: index) }
         view.selectedSegmentIndex = chosen
     }

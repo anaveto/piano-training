@@ -432,6 +432,7 @@ private struct TypedMetre: View {
     let name: String
     @Binding var metre: MetronomeMetre
     @Binding var isOpen: Bool
+    @Environment(\.dynamicTypeSize) private var type
     @State private var typed = ""
     @FocusState private var isTyping: Bool
 
@@ -441,10 +442,11 @@ private struct TypedMetre: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             Text(name).font(.headline)
-            HStack(spacing: 12) {
+            // Large text: the button below the field, whole.
+            (type.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 10)) : AnyLayout(HStackLayout(spacing: 12))) {
                 TextField(metre.written, text: $typed).keyboardType(.numbersAndPunctuation).autocorrectionDisabled().textFieldStyle(.roundedBorder).focused($isTyping).frame(width: 200)
                     .accessibilityLabel(name).onSubmit { if !isOut { isOpen = false } }
-                Button("Done") { isOpen = false }.disabled(isOut)
+                Button("Done") { isOpen = false }.disabled(isOut).fixedSize()
             }
             Text(own?.written ?? "As 15/16, or with its groups as 2+2+3/8: 1 to 99 beats of whole notes (1) to 128ths").font(.callout).foregroundStyle(isOut ? Color.badText : .secondary)
                 .fixedSize(horizontal: false, vertical: true)

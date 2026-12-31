@@ -258,7 +258,7 @@ struct MusicPage: View {
             }
         }
         .modifier(TellsWhy(reader: reader, settings: settings))
-        .background { GeometryReader { page in Color.clear.onChange(of: [page.size.width, page.size.height, Double(reader.rows.count)], initial: true) { reader.page = page.size; provide() } } }
+        .background { GeometryReader { page in Color.clear.onChange(of: [page.size.width, page.size.height, Double(reader.rows.count), Double(DynamicTypeSize.allCases.firstIndex(of: type) ?? 0)], initial: true) { reader.page = page.size; provide() } } }
     }
 
     private func line(_ row: SightReader.Row, in rows: [SightReader.Row], _ width: Double) -> some View {

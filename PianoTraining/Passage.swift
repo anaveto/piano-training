@@ -429,7 +429,7 @@ final class Passage {
     private func asked() -> [Ask] {
         guard tapping == nil, !settings.options.rhythmOnly else { return [] }
         func open(_ keys: Set<Int>, _ due: Due, until end: Double) -> Set<Int> { keys.filter { key in !dues.contains { $0.key == key && $0.on < end && $0.off > due.on + 0.001 && $0.on != due.on || $0.key == key && $0.on == due.on } } }
-        let signs = ornaments.compactMap { own -> Ask? in
+        let signs = ornaments.filter(\.sign.isKnown).compactMap { own -> Ask? in
             let due = dues[own.due], at = begin(due)
             let turned = piece.extras.filter { $0.keys.contains(due.key) && $0.start <= at && at < $0.end }.reduce(into: Set<Int>()) { $0.formUnion($1.keys) }.subtracting([due.key])
             let all = own.sign.above.union(own.sign.below).union(turned)
@@ -876,10 +876,12 @@ final class Passage {
         for extra in extras { if let note = extra.ornament, spoiled[note] == nil { spoiled[note] = extra } }
         let far = Set(astray.keys.map { dues[$0].notes[0] })
         var missed = dues.filter { spoiled[$0.notes[0]] == nil && !far.contains($0.notes[0]) && (marks[$0.notes[0]] == .wrong || marks[$0.notes[0]] == .off && ($0.came < -$0.exact || $0.came > $0.last)) }
+        /// How long after it a key still stands for a note. One that was struck, and lacks only its grace note, was missed by none but a key at the place of that; one without its ornament by none.
+        func most(_ due: Due) -> Double { alone[due.notes[0]].map { $0.isGrace ? reach : -.infinity } ?? settings.mistakeBeats * Double(lapse) * tick }
         for extra in extras where extra.ornament == nil {
             let time = start + extra.after * tick
             let near = missed.indices.map { (index: $0, late: time - missed[$0].on, staff: missed[$0].staff == extra.staff ? 0 : 1) }
-                .filter { $0.late >= -reach && $0.late < settings.mistakeBeats * Double(lapse) * tick }.min { (abs($0.late), $0.staff) < (abs($1.late), $1.staff) }
+                .filter { $0.late >= -reach && $0.late < most(missed[$0.index]) }.min { (abs($0.late), $0.staff) < (abs($1.late), $1.staff) }
             if let near {
                 spoiled[missed[near.index].notes[0]] = extra
                 missed.remove(at: near.index)

@@ -375,13 +375,13 @@ extension View {
     var sought: Sought?
     @ObservationIgnored private let top: SettingsPages
     @ObservationIgnored private(set) var nodes: [Leaf] = []
-    @ObservationIgnored private(set) var byID: [String: Leaf] = [:]
+    private(set) var byID: [String: Leaf] = [:]
 
     init(_ top: SettingsPages, at page: String?) { (self.top, path) = (top, page.map { [[$0]] } ?? []) }
 
     /// What a search asks; it is made beside the page.
     private(set) var finder: Finder?
-    @ObservationIgnored private var made: [String] = []
+    @ObservationIgnored private var made: [Findable] = []
 
     /// The names as they are by now, the entries of all lists with them: a search begins.
     func renew() async {
@@ -398,13 +398,12 @@ extension View {
             guard !Task.isCancelled else { return }
         }
         (self.nodes, self.byID) = (nodes, byID)
-        let names = all.map(\.id)
-        guard names != made else { return }
-        made = names
+        guard all != made else { return }
+        made = all
         // Most of them are places in an order, and take the longest: what is searched for more comes first.
         for some in [all.filter { $0.place.last != "Order" }, all] {
             let finder = await Task.detached(priority: .userInitiated) { Finder(some) }.value
-            guard names == made else { return }
+            guard all == made else { return }
             self.finder = finder
         }
     }

@@ -23,4 +23,28 @@ import Testing
         #expect(without < 100)
         #expect((without..<100).contains(corrected))
     }
+
+    /// What the app plays from the page is right when it is played so: every ornament that a score can name, and a sign above that names none.
+    @Test(arguments: Sheet.ornaments + ["wavy-line", "wavy-line-end", "tremolo-1", "tremolo-2", "tremolo-3", "above sharp"]) func playedAsTheAppPlaysIt(_ sign: String) throws {
+        var line = sheet([(0, "C5:2 D5:2 | E5:1")]); line.bars[0].voices[0].events[1].marks.insert(sign)
+        let own = Passage(try line.engraved(theEngraver, tolerant: true).piece, Settings(), tempo: 60, extract: ("x", "", 1))
+        own.bars = line.begins; own.schedule(start: 100, tick: own.pace)
+        play(own, line.sounding(tempo: 60).map { Hit(key: $0.key, on: own.start + $0.on, off: own.start + $0.off - 0.01) })
+        let note = try #require(own.piece.notes.indices.first { own.piece.notes[$0].key == 74 && own.piece.notes[$0].end > own.piece.notes[$0].start })
+        #expect(own.marks[note] == .right && own.extras.isEmpty, "\(sign): \(own.marks[note].map { "\($0)" } ?? "none"), wrong keys \(own.extras.map(\.key))")
+    }
+
+    /// An ornament that is left out and a wrong key after it are two mistakes; a wrong key in place of a grace note is one.
+    @Test(arguments: [("trill-mark", 0.4, 2), ("mordent", 0.7, 2), ("grace", 0.4, 2), ("grace", -0.06, 1)]) func leftOutAndAWrongKey(_ sign: String, _ after: Double, _ mistakes: Int) throws {
+        var line = sheet([(0, sign == "grace" ? "C5:4 E5:8g D5:4 E5:4 F5:4 | G5:1" : "C5:4 D5:4 E5:4 F5:4 | G5:1")])
+        if sign != "grace" { line.bars[0].voices[0].events[1].marks.insert(sign) }
+        func share(_ wrong: [Hit]) throws -> Double {
+            let own = Passage(try line.engraved(theEngraver, tolerant: true).piece, Settings(), tempo: 60, extract: ("x", "", 1))
+            own.bars = line.begins; own.schedule(start: 100, tick: own.pace)
+            play(own, (exact(own, adorns: false) + wrong).sorted { $0.on < $1.on })
+            return own.score.points / Double(own.score.count)
+        }
+        let one = try share([]), both = try share([Hit(key: 90, on: 101 + after, off: 101 + after + 0.05)])
+        #expect(one < 1 && (mistakes == 1 ? abs(both - one) < 0.0001 : both < one - 0.0001), "\(one), \(both)")
+    }
 }

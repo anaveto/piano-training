@@ -65,8 +65,8 @@ import Testing
     }
 
     /// A time signature that is not in the list is written into the field behind "Other…", and stands in the row; what cannot be read cannot be left with "Done".
-    @Test func anotherTimeSignature() async throws {
-        let app = try await page(), row = "Listen time signature"
+    @Test(arguments: [DynamicTypeSize.large, .accessibility5]) func anotherTimeSignature(_ type: DynamicTypeSize) async throws {
+        let app = try await page(type: type), row = "Listen time signature"
         func shown() -> String { app.all.filter { $0.label!.hasPrefix(row) }.map { "\($0.label!) \($0.value ?? "")" }.joined(separator: " ") }
         try await app.scroll(to: row, .button, begins: true)
         try await app.choose("Other…", from: row)
