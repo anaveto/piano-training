@@ -1,4 +1,5 @@
 // Checks the look-up of pieces that the list does not hold: which searches go out and with what, what a library's answer says, and silence.
+//   tools/session/build.sh OUT tools/check-lookup.swift
 //   check-lookup LIST [FILE]     LIST: Repertoire.list, with Levels.list beside the program; FILE: a line for each piece, "surname title": asks the real libraries, and prints what they know.
 import Foundation
 import os
@@ -28,7 +29,7 @@ actor Asked { var all: [URL] = []; func add(_ url: URL) { all.append(url) } }
 func go() async throws {
     var start = Date()
     func passed() -> Int { defer { start = Date() }; return Int(Date().timeIntervalSince(start) * 1000) }
-    let arguments = CommandLine.arguments, list = PieceList(URL(fileURLWithPath: arguments[1]))
+    let arguments = CommandLine.arguments, list = CommandLine.pieces(1)
     print("\(list.works.count) pieces and \(list.bare.count) titles read in \(passed()) ms")
     for text in ["bartok", "chopin nocturne op 9 no 2", "sonatina", "moonlihgt sonata", "mier ladybug boogie"] { let found = list.search(text); print("“\(text)”: \(found.works.count) and \(found.bare.count) in \(passed()) ms") }
     for (text, count) in [("", 0), ("bartok", 0), ("op 3", 0), ("a b", 0), ("12 34", 0), ("mier ladybug boogie", 3), ("The small sad sparrow", 3), ("Yuyama お菓子", 2), ("fine 7", 2)] { check(PieceLookup.words(text).count == count, "“\(text)”: \(PieceLookup.words(text)) goes out") }
@@ -72,7 +73,7 @@ func go() async throws {
     check(list.guess("The small sad sparrow", by: "Vivian Fine") != nil, "a level for it: \(list.guess("The small sad sparrow", by: "Vivian Fine")?.text ?? "none")")
 
     guard arguments.count > 2 else { return }
-    let lines = try String(contentsOfFile: arguments[2], encoding: .utf8).split(separator: "\n").map(String.init)
+    let lines = CommandLine.text(2).split(separator: "\n").map(String.init)
     var count = 0, times: [Double] = [], by: [String: Int] = [:], silent: [String: Int] = [:]
     for line in lines {
         let began = Date(), answer = await PieceLookup.shared.pieces(line)

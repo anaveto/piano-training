@@ -12,16 +12,20 @@ func check(_ right: Bool, _ what: String) {
 
 struct Entry: Decodable { let id: String, title: String, composer: String, offset: Int, length: Int }
 func scores(_ file: String) throws -> [(String, Sheet)] {
-    let data = try Data(contentsOf: URL(fileURLWithPath: file), options: .mappedIfSafe), length = Int(UInt32(littleEndian: data.withUnsafeBytes { $0.loadUnaligned(fromByteOffset: 4, as: UInt32.self) }))
+    let data = try Data(contentsOf: URL(fileURLWithPath: file), options: .mappedIfSafe)
+    guard data.count > 8 else { throw CocoaError(.fileReadCorruptFile) }
+    let length = Int(UInt32(littleEndian: data.withUnsafeBytes { $0.loadUnaligned(fromByteOffset: 4, as: UInt32.self) }))
+    guard length <= data.count - 8 else { throw CocoaError(.fileReadCorruptFile) }
     var bad: [String] = []
     let out = try JSONDecoder().decode([Entry].self, from: data[8..<8 + length]).compactMap { entry -> (String, Sheet)? in
+        guard entry.offset >= 0, entry.length >= 0, entry.offset + entry.length <= data.count else { bad.append("\(entry.id) is cut off"); return nil }
         do { return ("\(entry.composer): \(entry.title)", try Sheet(file: (Data(data[entry.offset..<entry.offset + entry.length]) as NSData).decompressed(using: .lzma) as Data)) } catch { bad.append("\(entry.id): \(error)"); return nil }
     }
     check(bad.isEmpty, "\(out.count) scores open, \(bad.count) do not: \(bad.prefix(8))")
     return out
 }
 
-let all = try scores(CommandLine.arguments[1])
+let all = reading(CommandLine.arguments[1]) { try scores(CommandLine.arguments[1]) }
 // Each score that is long enough gets a level from its notes, by the numbers that the app brings.
 if let file = Bundle.main.url(forResource: "Levels", withExtension: "list"), let notes = try JSONDecoder().decode(LevelGuess.self, from: (Data(contentsOf: file) as NSData).decompressed(using: .lzma) as Data).notes {
     let none = all.filter { LevelNotes.counts($0.1) != nil && notes.level($0.1) == nil }, short = all.count { LevelNotes.counts($0.1) == nil }

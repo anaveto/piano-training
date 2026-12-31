@@ -1,8 +1,10 @@
 import CoreImage
 import Testing
 
-/// What is said of a photo before it is read. The pictures are small: these tests are built without optimising, and a page of 1400 x 1800 points takes 43 s there.
-struct ScanLookTests {
+/// What is said of a photo before it is read. The pictures are small: there is nothing more to see in large ones.
+@MainActor struct ScanLookTests {
+    init() { begin() }
+
     /// Lines like the veins of a leaf: they fan out, at uneven distances. Soft, as before a background that is not sharp.
     private func leaf(_ radius: Double) -> CGImage {
         let c = CGContext(data: nil, width: 700, height: 900, bitsPerComponent: 8, bytesPerRow: 0, space: CGColorSpace(name: CGColorSpace.sRGB)!, bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue)!

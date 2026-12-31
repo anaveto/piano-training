@@ -36,8 +36,7 @@ import Testing
         Web.answers = [("slsp", answer(sheet)), ("obvsg", answer("")), ("harvard", Data("<results><items></items></results>".utf8))]
         try await app.search("prelude in a major")
         try await app.see("Prelude in A major, Op. 3 No. 7", begins: true)
-        // As long as it takes to ask.
-        try await Task.sleep(for: .seconds(1))
+        try await Task.sleep(for: .seconds(1))   // fixed wait: as long as it takes to ask, and nobody may be asked
         #expect(app.one("Found online") == nil && app.one("Looking online …") == nil)
         try await app.search("lantern pond")
         try await app.see("Found online", within: 10)
