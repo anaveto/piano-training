@@ -27,8 +27,8 @@ final class ScanInk {
         let xs: [Double], ys: [Double]
         /// From one of its lines to the next: in a photo not the same all over the page.
         var gap: Double
-        /// How much more ink its lines have than the paper between them, 0 to 1: in 156 pictures without music at most 0.43, in 170 pages of music, blurred ones too,
-        /// the strongest staff has 0.73 or more.
+        /// How much more ink its lines have than the paper between them, 0 to 1: in 156 pictures without music at most 0.43, in 190 pages of music, blurred ones too,
+        /// the strongest staff has 0.72 or more.
         var strength = 1.0
         /// `hints` are less clear.
         var clefs: [Clef] = [], hints: [Clef] = []
