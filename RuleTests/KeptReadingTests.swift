@@ -110,6 +110,32 @@ import Testing
         }
     }
 
+    /// The same note, or a hand in which the user has other notes by now: the reading is offered in place of the user's, and what else the user changed in the bar stays with it.
+    @Test(arguments: [false, true]) func theSameNotes(_ hasMore: Bool) throws {
+        let first = page(6)
+        var mine = first, newer = first, kept = kept(first)
+        change(&mine, 3, note: 2, to: "C8"); change(&mine, 3, to: "C2", staff: 1); change(&newer, 3, note: 2, to: "D8")
+        if hasMore { mine.bars[3].voices[0].events.replaceSubrange(3...3, with: events("C5:8 D5:8")) }
+        let own = mine, out = kept.take(newer, into: mine)
+        #expect(out == own && made(kept).isEmpty && offered(kept) == [3])
+        #expect(turned(out, kept.changes ?? []) { _ in true }.bars[3].voices == [newer.bars[3].voices[0], own.bars[3].voices[1]])
+        // Another note of the user in the same hand is no news.
+        var same = self.kept(first), both = newer
+        change(&both, 3, to: "E8")
+        #expect(same.take(newer, into: both) == both && same.changes == nil)
+    }
+
+    /// Taken back, a bar has its signs in the order in which they stood.
+    @Test func signsStayInTheirOrder() throws {
+        var first = page(6), newer = first
+        first.bars[2].signs = [Sheet.Sign(name: "f", staff: 0, tick: 1440), Sheet.Sign(name: "words", staff: 0, tick: 0, text: "cresc.")]
+        newer.bars[2].signs = first.bars[2].signs
+        change(&newer, 2, to: "D8")
+        var kept = kept(first)
+        let out = kept.take(newer, into: first)
+        #expect(made(kept) == [2] && turned(out, kept.changes ?? []) { _ in false } == first)
+    }
+
     /// What the user has corrected already just as the app does now is no news.
     @Test func correctedByBoth() throws {
         let first = page(6)
@@ -261,7 +287,7 @@ import Testing
         #expect(hand.corrected == nil && hand.sheet == first)
     }
 
-    /// Of a piece from before its reading was kept, the log may still have it: then the same corrections tell what was read first, and nothing is offered. By a later version it is as any other.
+    /// Of a piece from before its reading was kept, the log may still have it. What the app made of it then is not known: a difference is offered, once. By a later version the piece is as any other.
     @Test func fromTheLog() async throws {
         let first = page(8)
         var mine = first, newer = first
@@ -279,8 +305,8 @@ import Testing
 
         await Pieces.shared.correctAgain(corrects: true, found: { _ in found }) { _, _ in first }
         var kept = try #require(await Pieces.shared.reading(own.id))
-        #expect(Pieces.shared[own.id]?.sheet == mine && kept.bars == first.alike && kept.changes == nil)
-        #expect(kept.take(newer, into: mine).bars[5] == newer.bars[5] && made(kept) == [5] && offered(kept).isEmpty)
+        #expect(Pieces.shared[own.id]?.sheet == mine && kept.bars == first.alike && offered(kept) == [4] && made(kept).isEmpty)
+        #expect(kept.take(newer, into: mine).bars[5] == newer.bars[5] && made(kept) == [5] && offered(kept) == [4])
     }
 
     /// A small sign that is seen in the picture otherwise since it was packed is no correction.

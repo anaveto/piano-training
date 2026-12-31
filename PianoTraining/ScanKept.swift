@@ -3,7 +3,7 @@ import Foundation
 /// What was read of the pages of a piece, kept beside it: what the reader wrote, and what the app made of that before the user changed anything. A later version of the app corrects
 /// the same reading again and knows by it which bars are the user's, as a merge of three files does by the last state that two of them had in common.
 struct ScanKept: Codable {
-    /// The number of the app's corrections, of what ScanRepair.corrected and KnownPiece.look make of a page: one more whenever they make something else of the same page.
+    /// The number of the app's corrections, of what Sheet(file:), ScanRepair.corrected and KnownPiece.look make of a page: one more whenever they make something else of the same page.
     static let now = 1
     /// A page of the picture. `text`: what the reader wrote; nothing where it found no notes. `number`: which of the pages of its file, where it is from one.
     struct Page: Codable, Equatable { var text: String?; var height: Double; var number: Int? = nil }
@@ -38,8 +38,8 @@ struct ScanKept: Codable {
         }
         guard !tops.isEmpty else { return nil }
         pages = zip(texts, zip(tops, tops.dropFirst() + [height])).map { Page(text: $0, height: $1.1 - $1.0) }
-        // The log has them since version 35, and so long the first corrections made the pieces.
-        number = 1
+        // Versions before this one read some bars of the same text otherwise: what the user saw first is not known.
+        number = 0
     }
 
     init?(packed: Data) {
@@ -88,7 +88,10 @@ extension ScanKept {
             if isUsers, Array(own[first..<first + here.count]) == Array(fresh[news]) { continue }
             var now = Array(plain.new[news]), isAsRead = true
             if isUsers, before != nil, here.count == 1, news.count == 1 {
-                now = [.merged(base[olds.lowerBound].unslurred, was[0], now[0])]
+                let (old, new) = (base[olds.lowerBound].unslurred, now[0])
+                now = [.merged(old, was[0], new)]
+                // Where both changed the same notes and nothing else is new, the reading takes their place if the user wants it.
+                if now == was { now = [.merged(old, new, was[0])] }
                 isAsRead = own[first].ends == base[olds.lowerBound].ends
             }
             // A slur that begins or ends in another bar of the user stays as it is.
@@ -339,10 +342,11 @@ extension Pieces {
             kept.few = own.min().map { $0..<own.max()! + 1 }
         }
         if let few = kept.few, few.upperBound <= whole.bars.count { new = whole.few(few, ScanFixes()).sheet }
+        if kept.bars == nil { kept.isPlain = corrects ? nil : true }
         if kept.number == ScanKept.now, kept.again == nil {
             // By the same corrections: what they make of the picture as it is kept.
             kept.again = new.confirmed.alike
-            if kept.bars == nil { (kept.bars, kept.isPlain) = (kept.again, corrects ? nil : true) }
+            kept.bars = kept.bars ?? kept.again
             log.notice("\(id, privacy: .public): its reading is kept, \(new.bars.count) bars")
         } else {
             let old = piece.sheet, sheet = kept.take(new, into: old, corrects: corrects), made = (kept.changes ?? []).filter(\.isMade)

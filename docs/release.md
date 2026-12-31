@@ -8,7 +8,7 @@ The page on GitHub says what the version on GitHub does. These steps go into the
 
 Every version reads what each one before it kept on the iPad: `tools/kept` has made-up data of each form, by the version that wrote it; a COPY is a folder of a real iPad, with `settings.plist` and `Application Support`. A new property of what is kept is optional or takes its first value in `init(from:)`, and a new form reads the old one. With a version that keeps something new, its own form goes into the folder: `OUT make tools/kept/VERSION.json`.
 
-    git diff --stat $(git log -1 --format=%h -G"static let now = " -- PianoTraining/ScanKept.swift) -- PianoTraining/{ScanInk,ScanRepair,ScanSigns,SheetRepair,KnownPiece}.swift
+    git diff --stat $(git log -1 --format=%h -G"static let now = " -- PianoTraining/ScanKept.swift) -- PianoTraining/{Sheet,SheetNotation,SheetRepair,ScanInk,ScanRepair,ScanSigns,KnownPiece}.swift
 
 What this prints has changed since pieces from photos were last corrected again. If anything else comes out of a photo by it, `ScanKept.now` goes up by one: only then does the app correct the pieces that are there again, once.
 

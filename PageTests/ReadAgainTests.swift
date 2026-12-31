@@ -86,8 +86,8 @@ import Testing
         try await app.close()
     }
 
-    /// Two pieces from before their reading was kept, from the same printed page, with bar 3 changed by the user. Of one the log still has the reading: at the start the app finds out by itself which bar is
-    /// the user's, and offers nothing. The other one is read again: bar 3 is offered, and nothing is changed.
+    /// Two pieces from before their reading was kept, from the same printed page, with bar 3 changed by the user. Of one the log still has the reading: the app offers bar 3 by itself after the
+    /// start. The other one is read again when the user wants it: bar 3 is offered as well, and nothing is changed in either.
     @Test(.enabled(if: PhotoReader.isThere, "this copy of the app has no reader")) func piecesFromBefore() async throws {
         let print = try PrintedScore(Made.sheet(8).written(over: nil), title: "Little tune", composer: "", paper: .a4, size: PrintedScore.size, fingers: [:], numbers: .lines)
         let page = try #require(PDFDocument(data: print.pdf())?.page(at: 0)), picture = try #require(await ScorePages.picture(of: page))
@@ -104,8 +104,8 @@ import Testing
         }
         await PhotoReader.correctAgain()
         let kept = try #require(await Pieces.shared.reading("logged"))
-        #expect(kept.changes == nil && kept.bars?.count == 8 && Pieces.shared["logged"]?.sheet == mine && Pieces.shared["logged"]?.corrected == ScanKept.now)
-        #expect(kept.bars.map { all in all.indices.filter { all[$0] != mine.alike[$0] } } == [2], "by the page as it is kept, the user changed other bars")
+        #expect(kept.bars?.count == 8 && Pieces.shared["logged"]?.sheet == mine && Pieces.shared["logged"]?.corrected == ScanKept.now)
+        #expect(kept.changes?.contains { $0.bar == 2 } == true && kept.changes?.allSatisfy { !$0.isMade && $0.isOffer } == true, "\(kept.changes?.map(\.bar) ?? [])")
         #expect(await Pieces.shared.reading("page") == nil)
 
         let app = try await open()
