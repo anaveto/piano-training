@@ -166,7 +166,7 @@ Rhythms to read, or to echo by ear, with one hand or two, on any key or on notes
 The app plays bass and chords.
 
 - First it plays a line over them. Then it counts one bar, without chords, and the player copies that line. Then the player makes up a line over the same chords. How often each of these comes can be set.
-- A line to copy, and the four bars that answer the app's, stay until they go well, for four tries at most, as in Sight reading. In free tempo the app plays its part first, and then the player has all the time. The line to copy is only heard; a setting puts it on the staff.
+- A line to copy, and the four bars that answer the app's, stay until they go well, for four tries at most, as in Sight reading. In free tempo the app plays its part first, and then, without a count-off, the player has all the time. The line to copy is only heard; a setting puts it on the staff.
 - While a line is copied each key has the color of what it counts for: green within a third of a beat, yellow up to two thirds, red for a key that is not in the line. After it the app says how many of its notes were right, and where the line stands on the staff also which was the first that was not.
 - Ways to play: with two notes only and a rhythm of one's own; with the notes of each chord; with its scale; from third or seventh to third or seventh; in turn with the app every four bars, where the last bar of the app's four counts down to the player's; with a short motif that is carried through; or with altered scales over the chords that lead home.
 - From one chord up to all 81 progressions, in every key.
