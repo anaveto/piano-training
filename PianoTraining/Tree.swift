@@ -431,9 +431,11 @@ extension View {
 
     /// To the row itself, to the switch that it needs, or to the page.
     func go(to node: Leaf) {
-        let place = node.needs?.place ?? (node.open == nil ? node.place : node.route)
+        // The metronome has its switch on a page of its own.
+        let needed = node.needs.map { needs in nodes.filter { $0.words.name == needs.name } } ?? [], turn = needed.first { $0.place == node.needs?.place } ?? needed.first
+        let place = turn?.place ?? node.needs?.place ?? (node.open == nil ? node.place : node.route)
         path = place.indices.map { Array(place[...$0]) }
-        sought = node.needs.map { needs in Sought(place: place, name: nodes.first { $0.place == place && $0.words.name == needs.name }?.key ?? needs.name) } ?? (node.open == nil ? Sought(place: place, name: node.key) : nil)
+        sought = node.needs.map { Sought(place: place, name: turn?.key ?? $0.name) } ?? (node.open == nil ? Sought(place: place, name: node.key) : nil)
     }
 }
 
