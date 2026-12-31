@@ -203,7 +203,8 @@ import Testing
         #expect(player.clicks.isEmpty && player.performed.count == 1)
         #expect((own.score.right, own.score.answers) == (stumbles ? 0 : 1, 1))
         let report = try #require(own.rows.report)
-        #expect(what.2.isEmpty || report.wholeMatch(of: try Regex(what.2 + (stumbles ? " · 0% found with the first key.*" : " · 100% right.*"))) != nil, "\(report)")
+        let says = try Regex((what.2.isEmpty ? ".*" : what.2) + (stumbles ? " · 0% found with the first key.*" : " · 100% right.*"))
+        #expect(report.wholeMatch(of: says) != nil, "\(report)")
         own.stop()
     }
 
