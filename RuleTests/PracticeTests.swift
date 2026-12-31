@@ -242,7 +242,8 @@ import Testing
         while sessions.count < 6, practice.stage == .card, let block = practice.block {
             if block.goesOn { sessions[sessions.count - 1].append(block) } else { sessions.append([block]) }
             practice.begin()
-            while !practice.isOver() { Clock.now += 5; practice.practise() }
+            // A passage at sight takes a minute, a question five seconds.
+            while !practice.isOver() { for _ in 0..<(block.subject == .keys ? 12 : 1) { Clock.now += 5; practice.practise() } }
             practice.finish(share: 1)
         }
         let whole = sessions.dropLast()
