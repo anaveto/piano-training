@@ -880,11 +880,11 @@ struct SheetEditor: View {
     @ViewBuilder private func status(_ isWhole: Bool) -> some View {
         let words = Text(state).accessibilityIdentifier("State"), buttons = HStack(spacing: 8) { asWhole }
         if isWhole {
-            HStack(spacing: 8) { words.lineLimit(1); things; Spacer(minLength: 0); buttons }
+            HStack(spacing: 8) { words.lineLimit(1); things; Spacer(minLength: 0); buttons; toLook }
         } else {
             ViewThatFits(in: .horizontal) {
-                HStack(spacing: 8) { words.lineLimit(2).frame(minWidth: 150, idealWidth: 150, maxWidth: .infinity, alignment: .leading); buttons }
-                VStack(alignment: .leading, spacing: 8) { words.lineLimit(2); ScrollView(.horizontal, showsIndicators: false) { buttons } }
+                HStack(spacing: 8) { words.lineLimit(2).frame(minWidth: 150, idealWidth: 150, maxWidth: .infinity, alignment: .leading); buttons; toLook }
+                VStack(alignment: .leading, spacing: 8) { words.lineLimit(2); HStack(spacing: 8) { ScrollView(.horizontal, showsIndicators: false) { buttons }; toLook } }
             }
         }
     }
@@ -912,6 +912,10 @@ struct SheetEditor: View {
         if keys == .change, pick.bars == nil, let first, sheet.event(first)?.isGrace == true {
             Toggle("Stroke at all small notes", nil, isOn: Binding { sheet.hasStrokes } set: { on in Touched.name = "Stroke at all small notes"; edit { $0.stroke(on) } }).toggleStyle(.button).buttonStyle(.bordered).fixedSize()
         }
+    }
+
+    /// At the end of the row, whatever stands before it: from one bar to the next it stays under the finger.
+    @ViewBuilder private var toLook: some View {
         if !odd.isEmpty { Button { goToOdd() } label: { Label("\(odd.count) to look at", systemImage: "arrow.right").lineLimit(1) }.buttonStyle(.tall).fixedSize().accessibilityLabel("Next bar to look at") }
     }
 

@@ -279,6 +279,21 @@ import Testing
         try await app.close()
     }
 
+    /// From one bar that does not add up to the next, tap after tap at the same place, whatever each of them brings into the row.
+    @Test func fromOneShortBarToTheNext() async throws {
+        var sheet = Self.page
+        for bar in [6, 8] { sheet.bars[bar].voices[0].events.removeLast() }
+        let app = try await open(sheet), place = try app.middle("Next bar to look at")
+        for bar in [5, 7, 9, 5] {
+            try await app.hand.fingerTap(at: place)
+            try await app.drawn.settle()
+            #expect(app.state?.hasPrefix("Bar \(bar): ") == true, "\(app.state ?? "")")
+            #expect(app.one("Make it fit") != nil && app.one("Next bar to look at")?.frame.contains(place) == true && app.drawn.faults.isEmpty)
+        }
+        Attachment.record([UInt8](app.drawn.picture.pngData()!), named: "short-bars.png")
+        try await app.close()
+    }
+
     /// The switch for all small notes is there at a small note, though another one was chosen before it.
     @Test func allSmallNotesGetAStroke() async throws {
         let app = try await open()
