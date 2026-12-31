@@ -5,8 +5,8 @@ import Foundation
 var bad = 0
 func expect(_ name: String, _ ok: Bool, _ more: String = "") { if !ok { bad += 1 }; print(ok ? "ok  " : "BAD ", name, more) }
 typealias Plan = ([Hit], Passage) -> [Hit]
-/// What is checked here goes in time: free tempo, as it is at first, is off. That one has RuleTests/SeekTests.swift and check-seeking.swift.
-@MainActor func inTime() -> Settings { var own = Settings(); (own.byEar.isFree, own.heard.isFree) = (false, false); return own }
+/// What is checked here goes in time: free tempo, as it is at first, is off. That one has RuleTests/SeekTests.swift and check-seeking.swift. Playing by ear asks for melodies alone: whole tunes are asked by EarTrainer, not by the reader.
+@MainActor func inTime() -> Settings { var own = Settings(); (own.byEar.isFree, own.heard.isFree, own.byEar.kinds, own.byEar.limited) = (false, false, [.melody], true); return own }
 struct Run { let r: SightReader, st: Statistics, hand: Hand, course: Course }
 
 @MainActor func begin(_ level: Int, _ tempo: Int = 90, exact: Bool = false, alone: Bool = false, automatic: Bool = false, stays: Bool = false, _ plan: Plan? = nil) -> Run {

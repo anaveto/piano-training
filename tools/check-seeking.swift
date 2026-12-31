@@ -8,7 +8,8 @@ func expect(_ name: String, _ ok: Bool, _ more: String = "") { if !ok { bad += 1
 /// A player of the automatic mode. `first`: the share of notes that the first key finds, by the level of the melody and the number of melodies played.
 @MainActor func play(_ melodies: Int, seed: Int, _ first: @escaping (Int, Int) -> Double) -> (levels: [Int], right: [Bool], seconds: Double, course: Course) {
     var settings = Settings()
-    settings.autoByEar = true
+    // Whole tunes are asked by EarTrainer, not by the reader.
+    (settings.autoByEar, settings.byEar.kinds, settings.byEar.limited) = (true, [.melody], true)
     let (r, _, _, hand) = session(.byEar, settings)
     srand48(seed)
     hand.ease = 0.5; hand.step = 0.02
