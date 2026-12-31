@@ -969,11 +969,9 @@ struct SheetEditor: View {
             ForEach(1...5, id: \.self) { finger in SignButton(NoteSign.named["finger-\(finger)"]!, isOn: !target.isEmpty && sheet.has("finger-\(finger)", target)) { put(finger: "\(finger)") } }
             SignButton("No finger", text: "none") { put(finger: nil) }
             SignButton("Other fingers", text: "Other") { entry = Entry(id: "fingers", text: finger(fingers.now) ?? "") }
-            // A change on the key in one tap, as it stands in print.
-            let own = finger(fingers.now)
-            ForEach(1...5, id: \.self) { from in
-                ForEach((1...5).filter { $0 != from }, id: \.self) { to in SignButton("Finger \(from), then \(to)", text: "\(from)–\(to)", isOn: own == "\(from)-\(to)") { put(finger: "\(from)-\(to)") } }
-            }
+            // A change on the key in one tap, as it stands in print. In one grid no two keys may have the same id, or one of them is not drawn.
+            let own = finger(fingers.now), changes = (1...5).flatMap { from in (1...5).filter { $0 != from }.map { "\(from)-\($0)" } }
+            ForEach(changes, id: \.self) { both in SignButton("Finger " + both.replacing("-", with: ", then "), text: both.replacing("-", with: "–"), isOn: own == both) { put(finger: both) } }
         case .words:
             signs(rest)
             ForEach(Self.frequent, id: \.self) { word in SignButton(word, text: word) { let on = target; edit { try $0.write("words", word, on: on) } }.disabled(first == nil) }
@@ -994,12 +992,12 @@ struct SheetEditor: View {
     @ViewBuilder private var lengths: some View {
         let on = target, events = sheet.chosen(on, rests: true).compactMap { sheet.event($0.spot) }
         let all: ((Sheet.Event) -> Bool) -> Bool = { test in !events.isEmpty && events.allSatisfy(test) }
-        ForEach(Array(zip([1, 2, 4, 8, 16, 32, 64, 128], ["Whole", "Half", "Quarter", "Eighth", "Sixteenth", "Thirty-second", "Sixty-fourth", "128th"])), id: \.0) { type, name in
+        ForEach(Array(zip([1, 2, 4, 8, 16, 32, 64, 128], ["Whole", "Half", "Quarter", "Eighth", "Sixteenth", "Thirty-second", "Sixty-fourth", "128th"])), id: \.1) { type, name in
             SignButton(name, glyphs: [[1: 0xECA2, 2: 0xECA3, 4: 0xECA5, 8: 0xECA7, 16: 0xECA9, 32: 0xECAB, 64: 0xECAD, 128: 0xECAF][type]!], isOn: keys == .write ? length.type == type : all { $0.length.type == type }) { setLength { if $0.type == 0 { $0.dots = 0 }; $0.type = type } }
         }
-        ForEach([1, 2], id: \.self) { dots in
+        ForEach(Array(zip([1, 2], ["Dot", "Two dots"])), id: \.1) { dots, name in
             let isOn = keys == .write ? length.dots == dots : all { $0.length.dots == dots }
-            SignButton(dots == 1 ? "Dot" : "Two dots", glyphs: Array(repeating: 0xECB7, count: dots), isOn: isOn) { setLength { $0.dots = isOn ? 0 : dots } }
+            SignButton(name, glyphs: Array(repeating: 0xECB7, count: dots), isOn: isOn) { setLength { $0.dots = isOn ? 0 : dots } }
         }
         SignButton("Rest", glyphs: [0xE4E5], isOn: keys == .change && all { $0.pitches.isEmpty }) { rest() }
         SignButton("Higher", image: "arrow.up") { move(1) }

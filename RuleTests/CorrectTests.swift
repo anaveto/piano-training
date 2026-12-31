@@ -256,6 +256,8 @@ struct CorrectTests {
         #expect((0...1).map(page.excess) == [0, 0] && (0...1).allSatisfy { page.looseTuplets($0).isEmpty })
         for one in [choice, at(1, 3), at(2, 1)] { #expect(page.group(of: one) == Sheet.Group(actual: 3, normal: 2, unit: 4) && page.hasBracket(one) == true) }
         #expect(page.group(of: at(2, 3)) == nil)
+        let row = try page.engraved(theEngraver).piece.lines[0]
+        #expect(row.glyphs.filter { $0.code == 0xE883 }.map { $0.y < row.staves[0] } == [true], "one 3, above like its bracket")
         let file = try page.file(), text = String(decoding: file, as: UTF8.self)
         #expect(text.components(separatedBy: "<tuplet ").count == 3, "one beginning and one end")
         #expect(try Sheet(file: file).bars.map { $0.voices.map { $0.events.map(\.length) } } == page.bars.map { $0.voices.map { $0.events.map(\.length) } })
@@ -298,6 +300,14 @@ struct CorrectTests {
         // A bar that goes leaves a part, which says so.
         page.bars.removeLast()
         #expect(page.looseTuplets(0).map(\.event) == [1, 2, 3])
+    }
+
+    /// A number that the notes do not make: the group lacks one, or a note is left over; no note becomes a group by itself.
+    @Test mutating func aNumberThatDoesNotFit() throws {
+        let old = page
+        #expect(try page.group(4, inTimeOf: 3, on: from(4, 1, to: 4, 3)) == "The group of 4 has 3 of its 4 eighths so far.")
+        page = old
+        #expect(try page.group(2, on: from(4, 1, to: 4, 3)).hasSuffix(" The last note is in no group.") && page.group(of: at(4, 1))?.unit == 8 && page.group(of: at(4, 3)) == nil)
     }
 
     /// 2, 4, 8 and 16 fit as they stand: they get their number, and another time where the user wants it.

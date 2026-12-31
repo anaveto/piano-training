@@ -772,7 +772,8 @@ extension Sheet {
                         if place < last { add(stop, to: part.last) }
                         start.attributes["over"] = "\((place < last ? 1 : 0) + (place > 0 ? 2 : 0))"
                         (start.attributes["bracket"], stop.attributes["bracket"]) = ("no", "no")
-                        if place != longest { start.attributes["show-number"] = "none" }
+                        // The number stands on the side of the bracket, which is always above.
+                        if place != longest { start.attributes["show-number"] = "none" } else if mark.attributes["open"] == "yes" { start.attributes["placement"] = "above" }
                     }
                     if mark.attributes["open"] == "yes" {
                         bracket("start", own.parts[0].first, own.parts[0].bar, 0)

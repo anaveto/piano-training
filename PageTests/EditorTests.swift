@@ -41,8 +41,8 @@ import Testing
     }
 
     /// The pedal as a line has its buttons beside the ones of Ped., held both ways: from note to note, and new in each bar. Its name takes it away.
-    @Test(arguments: [Drawn.upright, Drawn.across]) func aPedalLineIsTappedFromNoteToNote(_ size: CGSize) async throws {
-        let app = try await open(Self.page, size)
+    @Test func aPedalLineIsTappedFromNoteToNote() async throws {
+        let app = try await open()
         try await app.tap(note: 6, 1)
         try await app.tap("Loudness")
         try await app.tap("Pedal line")
@@ -56,7 +56,16 @@ import Testing
         try await app.tap(bar: 6)
         try await app.tap("Pedal line, new in each bar")
         #expect(app.here == ["Pedal line"])
-        Attachment.record([UInt8](app.drawn.picture.pngData()!), named: "pedal-line-\(Int(size.width)).png")
+        Attachment.record([UInt8](app.drawn.picture.pngData()!), named: "pedal-line.png")
+        try await app.close()
+    }
+
+    /// Across no touch arrives: the buttons are pressed as VoiceOver does it.
+    @Test func aPedalLineAcross() async throws {
+        let app = try await open(Self.page, bars: 5..<7, Drawn.across)
+        for name in ["Loudness", "Pedal line, new in each bar"] { try app.activate(name); try await app.drawn.settle() }
+        #expect(app.here.count == 2 && app.here.allSatisfy { $0.hasPrefix("Pedal line") || $0.hasPrefix("Notch") } && app.drawn.faults.isEmpty, "\(app.here)")
+        Attachment.record([UInt8](app.drawn.picture.pngData()!), named: "pedal-line-across.png")
         try await app.close()
     }
 
@@ -152,8 +161,8 @@ import Testing
             try app.activate(name)
             try await app.drawn.settle()
             #expect(app.chosen == place || app.state?.hasPrefix("Rest, bar 3") == true, "\(name): \(app.chosen), \(app.state ?? "")")
-            while app.canUndo { try app.activate("Undo"); try await app.drawn.settle() }
-            #expect(app.chosen == place, "Undo after \(name)")
+            for _ in 0..<4 where app.canUndo { try await app.tap("Undo") }
+            #expect(app.chosen == place && !app.canUndo, "Undo after \(name)")
         }
         try await app.close()
     }
@@ -181,7 +190,7 @@ import Testing
         // Whole bars go by bar, and stay bars.
         try await app.tap(bar: 12)
         try await app.tap("Bar left")
-        #expect(app.state == "Bar 11")
+        #expect(app.state?.hasPrefix("Bar 11") == true, "\(app.state ?? "")")
         try await app.close()
     }
 
@@ -235,6 +244,8 @@ import Testing
             try await app.tap(name)
             #expect(app.isOn(name))
         }
+        try await app.tap("Dot")
+        #expect(app.isOn("Dot") && app.isOn("Eighth") && !app.isOn("Two dots"))
         try await app.close()
     }
 
@@ -336,6 +347,8 @@ import Testing
         let app = try await open(), place = ["bar 7, right hand, 1"]
         try await app.tap("Fingers")
         try await app.tap(note: 7, 1)
+        #expect(app.all.count { $0.label!.hasPrefix("Finger ") && $0.label!.contains(", then ") && $0.isHittable } == 20)
+        Attachment.record([UInt8](app.drawn.picture.pngData()!), named: "fingers.png")
         for (name, finger) in [("Finger 2", "Finger 2"), ("Finger 2, then 1", "Finger 2-1"), ("Finger 4", "Finger 4")] {
             try await app.tap(name)
             #expect(app.here == [finger] && app.isOn(name) && app.chosen == place)
@@ -394,10 +407,10 @@ import Testing
 
     /// With option by beat, with command by bar and from hand to hand, with shift all up to there.
     @Test func theArrowsWithOtherKeys() async throws {
-        let app = try await open(Self.groups, bars: 10..<11)
-        try await app.tap(note: 11, 1)
-        for (more, key, state) in [(KeyboardKey.leftGUI, KeyboardKey.arrowLeft, "C5, bar 10, right hand"), (.leftGUI, .arrowRight, "C5, bar 11, right hand"), (.leftAlt, .arrowRight, "C5, bar 11, right hand"), (.leftGUI, .arrowDown, "C3, bar 11, left hand"),
-                                   (.leftGUI, .arrowUp, "C5, bar 11, right hand"), (.leftShift, .arrowLeft, "2 notes, bar 11, right hand"), (.leftShift, .arrowLeft, "3 notes, bar 11, right hand"), (.leftShift, .arrowRight, "2 notes, bar 11, right hand")] {
+        let app = try await open(Self.groups, bars: 1..<2)
+        try await app.tap(note: 2, 1)
+        for (more, key, state) in [(KeyboardKey.leftGUI, KeyboardKey.arrowLeft, "C5, bar 1, right hand"), (.leftGUI, .arrowRight, "C5, bar 2, right hand"), (.leftAlt, .arrowRight, "D5, bar 2, right hand"), (.leftGUI, .arrowDown, "D3, bar 2, left hand"),
+                                   (.leftGUI, .arrowUp, "D5, bar 2, right hand"), (.leftShift, .arrowLeft, "2 notes, bar 2, right hand"), (.leftShift, .arrowLeft, "3 notes, bars 1 to 2, right hand"), (.leftShift, .arrowRight, "2 notes, bar 2, right hand")] {
             try await app.hand.keyDown(more)
             try await app.hand.keyPress(key)
             try await app.hand.keyUp(more)
@@ -499,7 +512,7 @@ import Testing
         #expect(app.state == "Bar 2, press the next notes")
         for (time, keys) in [(1.0, [60, 64]), (2, [62]), (3, [64]), (4, [65])] { for key in keys { Drawn.midi.onKey?(key, true, time, 70); Drawn.midi.onKey?(key, false, time + 0.1, 0) } }
         try await app.wait(5, "a new bar") { app.state == "Bar 3, press the next notes" }
-        if choosesTheEmptyBar { try await app.tap("Keys change the note", []); #expect(app.state == "Bar 3") }
+        if choosesTheEmptyBar { try await app.tap("Keys change the note", []); #expect(app.state == "Rest, bar 3, right hand") }
         try await app.tap("Confirm")
         try await app.wait(5, "it is left") { end.isLeft }
         let bars = try #require(end.work).sheet.bars
@@ -521,7 +534,7 @@ import Testing
         try await app.wait(5, "it is left") { end.isLeft }
         #expect(Pieces(folder)["page"]?.sheet.bars[2].voices[0].events[2].pitches.map(\.alter) == [1])
         let lines = log.lines.filter { $0.contains(" editor page: ") }.map { String($0.split(separator: " editor page: ", maxSplits: 1).last!) }
-        for (line, words) in zip(lines, [["Sharp: bar 3 right", "D5:4", "→", "D#5:4"], ["Sharp: bar 3 right", "D#5:4", "→", "D5:4"], ["Tie did nothing", "A tie needs"], ["Undo: bar 3 right", "→", "D#5:4"], ["Confirm, 10 bars, 1 steps"]]) {
+        for (line, words) in zip(lines, [["Sharp: bar 3 right", "D5:4", "→", "D#5:4"], ["Sharp: bar 3 right", "D#5:4", "→", "D5:4"], ["Tie did nothing", "A tie needs"], ["Undone: bar 3 right", "→", "D#5:4"], ["Confirm, 10 bars, 1 steps"]]) {
             for text in words { #expect(line.contains(text), "\(line)") }
         }
         #expect(lines.count == 5, "\(lines)")

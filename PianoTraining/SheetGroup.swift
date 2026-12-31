@@ -277,7 +277,9 @@ extension Sheet {
         let readings = within.isEmpty ? [false] : inside.map { [$0] } ?? (isMixed ? [true, false] : [false, true])
         var found: Plan?
         func whole(_ actual: Int, _ unit: Int, _ keeps: Bool, _ places: [Int]) -> Plan? {
-            pieces(places, keeps, Double(actual) * 1920 / Double(unit)).map { Plan(group: Group(actual: actual, normal: 0, unit: unit), pieces: $0, keeps: keeps) }
+            // Several groups of a single note each are none.
+            guard let pieces = pieces(places, keeps, Double(actual) * 1920 / Double(unit)), pieces.count == 1 || pieces.contains(where: { timed($0).count > 1 }) else { return nil }
+            return Plan(group: Group(actual: actual, normal: 0, unit: unit), pieces: pieces, keeps: keeps)
         }
         if let actual {
             // One group before several; from a single note on shorter ones than it has count last.
