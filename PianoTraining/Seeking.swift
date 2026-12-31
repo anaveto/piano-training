@@ -94,8 +94,8 @@ struct Seeking {
         if !isNext, let ahead = others.filter({ $0.step > main.step }).max(by: { $0.step < $1.step }) { main = Run(step: ahead.step, left: ahead.left, shift: ahead.shift) }
         if isNext || main.step > step {
             sorts[number] = .right
-            // The search went on where it stood.
-            if main.step > step { on = nil }
+            // The search went on where it stood. Where a note comes twice, the same key may be the next one of what is played on.
+            if main.step > step, !follows(key) { on = nil }
         } else {
             goOn(key, number, step, from: ended.filter { $0.keys.count > 1 }.map(\.step).max())
         }
@@ -105,16 +105,19 @@ struct Seeking {
         return sorts[number]
     }
 
+    /// The key is the next one of what is played on.
+    private mutating func follows(_ key: Int) -> Bool {
+        guard let own = on, own.step < steps.count, match(key, steps[own.step], main.shift) != nil else { return false }
+        on = (own.step + 1, true, own.wrong)
+        if own.step + 1 == steps.count { missed.formUnion(own.wrong) }
+        return true
+    }
+
     /// A key that was not looked for: right where the music is played on, else wrong, unless it begins again there. `from`: how far it had come when it was begun again.
     private mutating func goOn(_ key: Int, _ number: Int, _ step: Int, from broken: Int?) {
         // Of chords nobody can say for which note a wrong key stood.
         let isLine = steps.allSatisfy { $0.count == 1 }
-        if isLine, let own = on, own.step < steps.count, match(key, steps[own.step], main.shift) != nil {
-            on = (own.step + 1, true, own.wrong)
-            sorts[number] = .right
-            if own.step + 1 == steps.count { missed.formUnion(own.wrong) }
-            return
-        }
+        if follows(key) { sorts[number] = .right; return }
         if others.contains(where: { $0.keys.contains(number) }) { return }
         sorts[number] = .wrong
         missed.insert(step)

@@ -101,10 +101,18 @@ import Testing
         #expect(own.isDone && own.score.points == Double(keys.count), "\(own.account)")
         while player.performed.count < 2 || !reader.passages.indices.contains(3) { Clock.now += 0.02; reader.advance(to: Clock.now) }
         let next = reader.passages[3], others = self.keys(next)
-        try #require(others.count > 4)
         while Clock.now < reader.passages[2].lastSound + 0.05 { Clock.now += 0.02; reader.advance(to: Clock.now) }
-        play(others.prefix(3).map { $0 + off } + [others[3]])
-        #expect(next.presses.map { next.mark($0) == .right } == [true, true, true, false] && !next.isDone, "\(next.account)")
+        play(others.dropLast().map { $0 + off } + [others.last!])
+        #expect(next.presses.map { next.mark($0) == .right } == others.indices.map { $0 < others.count - 1 } && !next.isDone, "\(next.account)")
+    }
+
+    /// A note that comes twice: after a wrong key before it the next one may mend it, or be the second one. Both are followed.
+    @Test func aNoteTwice() {
+        func after(_ keys: [Int]) -> Seeking { keys.enumerated().reduce(into: Seeking([[60], [62], [62], [64]], octaves: .one)) { $0.hear($1.element, at: Double($1.offset)) } }
+        let on = after([60, 66, 62, 64]), mended = after([60, 66, 62, 62, 64]), stopped = after([60, 66, 62])
+        #expect(on.isThrough && on.sorts == [.right, .wrong, .right, .right] && on.share == 0.75, "\(on)")
+        #expect(mended.isFound && mended.sorts == [.right, .wrong, .right, .right, .right] && mended.share == 0.75, "\(mended)")
+        #expect(!stopped.isThrough && !stopped.isFound, "\(stopped)")
     }
 
     /// Played on to the end with a wrong key on the way: after two seconds of silence it is heard once more by itself, and then found.
@@ -124,7 +132,7 @@ import Testing
         play([keys[1]])
         #expect(reader.strays == strays + 1 && !own.isDone)
         while reader.turn == .listen { Clock.now += 0.05; reader.advance(to: Clock.now) }
-        play(Array(keys.dropFirst()))
+        play(Array(keys.dropFirst(try #require(own.seeking).next)))
         #expect(own.isDone && own.score.points == Double(own.score.count - 1), "\(own.score)")
     }
 
