@@ -154,6 +154,10 @@ import Testing
         try await app.turn("Free tempo")
         try await app.gone("Metronome by ear")
         #expect(Store.shared.settings.byEar.isFree)
+        // The first values of the training bring it back.
+        var own = Settings(); (own.byEar.isFree, own.heard.isFree) = (false, false)
+        own.reset(.byEar)
+        #expect(own.byEar.isFree && !own.heard.isFree)
         try await app.close()
     }
 

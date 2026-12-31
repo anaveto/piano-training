@@ -13,6 +13,11 @@ import Testing
         return (reader, Hand(reader, statistics))
     }
 
+    /// The keys of a line, in their order.
+    private func keys(_ passage: Passage) -> [Int] { passage.piece.notes.filter { $0.key > 0 && $0.end > $0.start }.sorted { $0.start < $1.start }.map(\.key) }
+    /// It is asked for the first time.
+    private func isFirst(_ passage: Passage) -> Bool { passage.caption?.contains("once more") != true }
+
     /// Goes on until something is so, and tells whose turn it was.
     private func turns(_ reader: SightReader, _ hand: Hand, _ seconds: Double = 200, until isDone: () -> Bool) -> [Turn] {
         var turns: [Turn] = []
@@ -24,7 +29,7 @@ import Testing
         return turns
     }
 
-    /// Nobody set it: it is on at first, for who had the version before, and where the settings go back to their first values.
+    /// Nobody set it: it is on at first, and for who had the version before. Switched off it stays off.
     @Test func itIsOnAtFirst() throws {
         #expect(Settings().byEar.isFree && Settings().heard.isFree)
         let old = try Settings(saved: Data(#"{"autoByEar":true,"earMetronome":false,"byEar":{"tempo":70,"first":"Never"},"heard":{"exact":true}}"#.utf8))
@@ -33,8 +38,6 @@ import Testing
         (own.byEar.isFree, own.heard.isFree) = (false, false)
         let kept = try Settings(saved: JSONEncoder().encode(own))
         #expect(!kept.byEar.isFree && !kept.heard.isFree)
-        own.reset(.byEar)
-        #expect(own.byEar.isFree && !own.heard.isFree)
     }
 
     /// From three notes to a whole phrase of many bars: heard at once, found, and the next one sounds, without a beat that is counted, a second round, a pedal or a button.
@@ -46,8 +49,8 @@ import Testing
         #expect(player.clicks.isEmpty && !reader.asksDone)
         #expect((reader.score.right, reader.score.answers) == (4, 4))
         #expect(reader.report?.contains("100% right") == true, "\(reader.report ?? "nothing")")
-        let asked = [1, 3, 5, 7].compactMap { reader.asked[$0]?.question.notes }
-        #expect(asked.count == 4 && (level < 3 || Set(asked).count > 1), "\(asked)")
+        let asked = [1, 3, 5, 7].map { keys(reader.passages[$0]) }
+        #expect(level < 3 || Set(asked).count > 1, "\(asked)")
     }
 
     /// The time between the last key of one and the first of the next one is what the example lasts, and a second.
@@ -72,7 +75,7 @@ import Testing
         #expect(own.presses.filter { own.mark($0) == .wrong }.count == 4 && own.presses.filter { own.mark($0) == .right }.count == count, "\(own.account)")
         #expect(own.score.points == Double(count - 1))
         hand.go(Clock.now + 100) { reader.answered >= 4 }
-        #expect(reader.asked[3]?.time == 1 && reader.asked[1]?.time == 1 && player.performed.count >= 2)
+        #expect(isFirst(reader.passages[3]) && keys(reader.passages[3]) != keys(own) && player.performed.count >= 2)
         #expect(reader.score.answers == 2)
     }
 
@@ -82,7 +85,7 @@ import Testing
         hand.tries = { number, moment in moment < wrong ? [hand.stranger(number)] : [] }
         hand.go(Clock.now + 200) { reader.answered >= 2 }
         let own = reader.passages[1], share = own.score.points / Double(own.score.count)
-        #expect(share >= reader.course.hard == isRight, "\(own.score)")
+        #expect((share >= reader.course.hard) == isRight, "\(own.score)")
         #expect((reader.score.right, reader.score.answers) == (isRight ? 1 : 0, 1))
         #expect(reader.report?.contains("% found with the first key") == true, "\(reader.report ?? "nothing")")
     }
@@ -91,7 +94,7 @@ import Testing
     @Test func playedOnToTheEnd() throws {
         let (reader, hand) = try reader(3)
         hand.go(Clock.now + 60) { reader.turn == .play }
-        let own = reader.passages[1], keys = try #require(reader.asked[1]).question.notes
+        let own = reader.passages[1], keys = keys(reader.passages[1])
         func play(_ keys: [Int]) { for key in keys { reader.key(key, true, Clock.now); reader.key(key, false, Clock.now + 0.1); Clock.now += 0.4; reader.advance(to: Clock.now) } }
         play([keys[0], hand.stranger(1)] + keys.dropFirst(2))
         #expect(!own.isDone && own.isPlayedThrough && player.performed.count == 1)
@@ -133,7 +136,7 @@ import Testing
     /// Who knows it begins with its last note, or right after it.
     @Test func begunWithTheLastNote() throws {
         let (reader, _) = try reader(1)
-        let first = reader.passages[0], keys = try #require(reader.asked[0]).question.notes
+        let first = reader.passages[0], keys = keys(reader.passages[0])
         while Clock.now < first.lastSound + 0.05 { Clock.now += 0.02; reader.advance(to: Clock.now) }
         for key in keys { reader.key(key, true, Clock.now); reader.key(key, false, Clock.now + 0.1); Clock.now += 0.25; reader.advance(to: Clock.now) }
         #expect(reader.passages[1].isDone && reader.passages[1].score.points == Double(keys.count), "\(reader.passages[1].account)")
@@ -178,11 +181,11 @@ import Testing
         let hand = Hand(reader, statistics)
         try #require(course.isPlacing)
         // Up to some level all is right, beyond it nearly nothing.
-        hand.tries = { number, _ in (reader.asked[number]?.question.item).flatMap { Int($0.dropFirst(7)) } ?? 1 > 4 ? [hand.stranger(number)] : [] }
+        hand.tries = { number, _ in (reader.passages[number].item.flatMap { Int($0.dropFirst(7)) } ?? 1) > 4 ? [hand.stranger(number)] : [] }
         let turns = turns(reader, hand, 900) { !course.isPlacing || reader.phase == .stopped }
         #expect(!turns.contains { if case .soon = $0 { true } else { false } } && player.clicks.isEmpty)
         #expect(!course.awaitsPlacement)
-        #expect(reader.asked.values.allSatisfy { $0.time == 1 })
+        #expect(reader.passages.allSatisfy(isFirst))
     }
 
     /// Rows, scales, bass lines, two voices and progressions: each is heard, found, and what it was is said.
