@@ -257,7 +257,11 @@ struct CorrectTests {
         for one in [choice, at(1, 3), at(2, 1)] { #expect(page.group(of: one) == Sheet.Group(actual: 3, normal: 2, unit: 4) && page.hasBracket(one) == true) }
         #expect(page.group(of: at(2, 3)) == nil)
         let row = try page.engraved(theEngraver).piece.lines[0]
-        #expect(row.glyphs.filter { $0.code == 0xE883 }.map { $0.y < row.staves[0] } == [true], "one 3, above like its bracket")
+        let threes = row.glyphs.filter { $0.code == 0xE883 }, lines = row.strokes.filter { $0.y1 == $0.y2 && $0.y1 < row.staves[0] && $0.x2 - $0.x1 > 400 }.sorted { $0.x1 < $1.x1 }
+        #expect(threes.count == 1 && lines.count == 2 && lines[0].y1 == lines[1].y1, "one 3, and a bracket in two parts: \(threes), \(lines)")
+        if let three = threes.first, lines.count == 2 {
+            #expect(lines[0].x2 < three.x && three.x < lines[1].x1 && abs((lines[0].x2 - lines[0].x1) - (lines[1].x2 - lines[1].x1)) < 40 && abs(three.y - lines[0].y1) < 200, "the 3 in the middle of it")
+        }
         let file = try page.file(), text = String(decoding: file, as: UTF8.self)
         #expect(text.components(separatedBy: "<tuplet ").count == 3, "one beginning and one end")
         #expect(try Sheet(file: file).bars.map { $0.voices.map { $0.events.map(\.length) } } == page.bars.map { $0.voices.map { $0.events.map(\.length) } })

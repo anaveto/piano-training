@@ -1,10 +1,52 @@
 --- a/src/iomusxmlinput.cpp
 +++ b/src/iomusxmlinput.cpp
-@@ -2431,6 +2431,7 @@
+@@ -2479,6 +2479,9 @@
              bracketSpan->SetLform(
                  bracketSpan->AttLineRendBase::StrToLineform(bracket.attribute("line-type").as_string()));
              // bracketSpan->SetPlace(bracketSpan->AttPlacementRelStaff::StrToStaffrel(placeStr.c_str()));
 +            bracketSpan->SetStaff(bracketSpan->AttStaffIdent::StrToXsdPositiveIntegerList(std::to_string(staffN)));
++            // The number of a group that goes over a bar line
++            if (bracket.attribute("label")) bracketSpan->SetLabel(bracket.attribute("label").as_string());
              bracketSpan->SetFunc(bracketSpanLog_FUNC_uspecified);
              bracketSpan->SetLstartsym(ConvertLineEndSymbol(bracket.attribute("line-end").as_string()));
              bracketSpan->SetTstamp(timeStamp);
+--- a/src/view_control.cpp
++++ b/src/view_control.cpp
+@@ -630,8 +630,35 @@
+             x1 += diff / 2;
+         }
+         dc->SetPen(lineWidth, penStyle, 0, 0, lineCapStyle);
+-        dc->DrawLine(this->ToDeviceContextX(x1), this->ToDeviceContextY(y), this->ToDeviceContextX(x2),
+-            this->ToDeviceContextY(y));
++        // A number stands in the middle of the line, in a gap; where the line goes on in another system, in its first part
++        std::u32string figures;
++        if ((spanningType == SPANNING_START_END) || (spanningType == SPANNING_START)) {
++            for (const char c : bracketSpan->GetLabel()) {
++                if ((c >= '0') && (c <= '9')) figures.push_back(SMUFL_E880_tuplet0 + (c - '0'));
++                if (c == ':') figures.push_back(SMUFL_E88A_tupletColon);
++            }
++        }
++        if (figures.empty()) {
++            dc->DrawLine(this->ToDeviceContextX(x1), this->ToDeviceContextY(y), this->ToDeviceContextX(x2),
++                this->ToDeviceContextY(y));
++        }
++        else {
++            const int glyphSize = staff->GetDrawingStaffNotationSize();
++            TextExtend extend;
++            dc->SetFont(m_doc->GetDrawingSmuflFont(glyphSize, false));
++            dc->GetSmuflTextExtent(figures, &extend);
++            const int left = (x1 + x2 - extend.m_width) / 2;
++            const int right = left + extend.m_width;
++            if (left - unit / 2 > x1) {
++                dc->DrawLine(this->ToDeviceContextX(x1), this->ToDeviceContextY(y),
++                    this->ToDeviceContextX(left - unit / 2), this->ToDeviceContextY(y));
++                dc->DrawLine(this->ToDeviceContextX(right + unit / 2), this->ToDeviceContextY(y),
++                    this->ToDeviceContextX(x2), this->ToDeviceContextY(y));
++            }
++            const int yNum = y - m_doc->GetGlyphHeight(figures.back(), glyphSize, false) / 2;
++            this->DrawSmuflString(dc, left, yNum, figures, HORIZONTALALIGNMENT_left, glyphSize, false);
++            dc->ResetFont();
++        }
+         dc->ResetPen();
+     }
+ 

@@ -234,6 +234,7 @@ struct Music {
 
 extension Music {
     /// A page leaves out the numbers of tuplets that go on, and a passage out of it can lack the bar that has them: the first group of each kind, so many notes in so long a time, gets its number.
+    /// The parts of one that goes over a bar line have theirs at the bracket (`partGroups`).
     static func numberTuplets(_ root: Node) {
         struct Kind: Hashable { let notes: Int, length: Int }
         struct Group { let mark: Node, notes: Int, start: Int, staff: String; var isBeamed = true }
@@ -253,7 +254,7 @@ extension Music {
                     let voice = (e.text("voice") ?? "1") + ":", marks = e.all("notations/tuplet")
                     if isMain { (last, now) = (now, now + length) }
                     if let notes = e.number("time-modification/actual-notes") {
-                        for mark in marks where mark.attributes["type"] == "start" { open[voice + (mark.attributes["number"] ?? "1")] = Group(mark: mark, notes: notes, start: begin + last, staff: e.text("staff") ?? "1") }
+                        for mark in marks where mark.attributes["type"] == "start" && mark.attributes["over"] == nil { open[voice + (mark.attributes["number"] ?? "1")] = Group(mark: mark, notes: notes, start: begin + last, staff: e.text("staff") ?? "1") }
                     }
                     if isMain, e.first("beam") == nil { for name in open.keys where name.hasPrefix(voice) { open[name]!.isBeamed = false } }
                     for mark in marks where mark.attributes["type"] == "stop" {

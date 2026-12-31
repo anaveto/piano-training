@@ -758,14 +758,15 @@ extension Sheet {
     }
 
     /// A group that goes over a bar line begins in one bar of a file and ends in a later one. Verovio knows only groups within a bar: here each bar gets its part, which says in `over`
-    /// how it goes on, the longest one has the number, and one bracket goes from the first note to the last.
+    /// how it goes on, and one bracket goes from the first note to the last, with the number in its middle; without a bracket the longest part has the number.
     static func partGroups(_ part: Node) {
         struct Open { let mark: Node, voice: String; var parts: [(bar: Node, first: Node, last: Node, length: Int)] = [] }
         var open: [Open] = []
         func number(_ mark: Node) -> String { mark.attributes["number"] ?? "1" }
         func add(_ mark: Node, to note: Node) { if let own = note.first("notations") { own.children.append(mark) } else { note.children.append(Node("notations", [:], [mark])) } }
-        func bracket(_ type: String, _ note: Node, _ bar: Node, _ offset: Int) {
-            let own = Node("direction", ["placement": "above"], [Node("direction-type", [:], [Node("bracket", ["type": type, "number": "1", "line-end": "down", "line-type": "solid"])])])
+        /// `label`: Verovio draws it with tools/verovio/brackets.patch.
+        func bracket(_ type: String, _ note: Node, _ bar: Node, _ offset: Int, _ label: String? = nil) {
+            let own = Node("direction", ["placement": "above"], [Node("direction-type", [:], [Node("bracket", ["type": type, "number": "1", "line-end": "down", "line-type": "solid"].merging(label.map { ["label": $0] } ?? [:]) { $1 })])])
             if offset > 0 { own.children.append(Node("offset", text: "\(offset)")) }
             if let staff = note.text("staff") { own.children.append(Node("staff", text: staff)) }
             bar.children.insert(own, at: bar.children.firstIndex { $0 === note }!)
@@ -787,17 +788,18 @@ extension Sheet {
                     if last == 0 { continue }
                     let longest = own.parts.indices.max { own.parts[$0].length < own.parts[$1].length }
                     mark.attributes["open"] = mark.attributes["bracket"] ?? "yes"
+                    let isOpen = mark.attributes["open"] == "yes", shows = mark.attributes["show-number"] ?? "actual"
+                    let actual = mark.text("tuplet-actual/tuplet-number") ?? own.parts[0].first.text("time-modification/actual-notes"), normal = mark.text("tuplet-normal/tuplet-number") ?? own.parts[0].first.text("time-modification/normal-notes")
                     for (place, part) in own.parts.enumerated().reversed() {
                         let start = place > 0 ? mark.copy() : mark, stop = place < last ? end.copy() : end
                         if place > 0 { add(start, to: part.first) }
                         if place < last { add(stop, to: part.last) }
                         start.attributes["over"] = "\((place < last ? 1 : 0) + (place > 0 ? 2 : 0))"
                         (start.attributes["bracket"], stop.attributes["bracket"]) = ("no", "no")
-                        // The number stands on the side of the bracket, which is always above.
-                        if place != longest { start.attributes["show-number"] = "none" } else if mark.attributes["open"] == "yes" { start.attributes["placement"] = "above" }
+                        if isOpen || place != longest { start.attributes["show-number"] = "none" }
                     }
-                    if mark.attributes["open"] == "yes" {
-                        bracket("start", own.parts[0].first, own.parts[0].bar, 0)
+                    if isOpen {
+                        bracket("start", own.parts[0].first, own.parts[0].bar, 0, shows == "none" ? nil : [actual, shows == "both" ? normal : nil].compactMap { $0 }.joined(separator: ":"))
                         // As far as the head of the last note goes.
                         bracket("stop", note, bar, length / 3)
                     }
