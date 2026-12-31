@@ -1,5 +1,18 @@
 import Foundation
 
+/// Of chords that come close to one another: from this tick on the positions that one can have, each as its keys in one octave, in the hands of these staves,
+/// and the key that they stay under.
+struct Positions {
+    let tick: Int, staves: Set<Int>, forms: [[Int]]
+    var under: Int?
+
+    /// Half steps that the fingers move in all.
+    nonisolated static func movement(_ a: [Int], _ b: [Int]) -> Int {
+        if a.count == b.count { return zip(a, b).map { abs($0 - $1) }.reduce(0, +) }
+        return b.map { new in a.map { abs($0 - new) }.min() ?? 0 }.reduce(0, +)
+    }
+}
+
 /// How the notes of a chord are laid out. The forms follow the catalogue of tonal (github.com/tonaljs/tonal, MIT), which takes them
 /// from books on jazz piano: degrees of the chord from the bottom, a stroke between the hands. A plain number is the chord's own degree,
 /// the 7 of a sixth chord its sixth.
@@ -247,5 +260,5 @@ enum Voicing: String, Codable, CaseIterable {
     }
 
     /// Semitones that the fingers move in all.
-    static func movement(_ a: [Sheet.Pitch], _ b: [Sheet.Pitch]) -> Int { Passage.movement(a.map(\.key), b.map(\.key)) }
+    static func movement(_ a: [Sheet.Pitch], _ b: [Sheet.Pitch]) -> Int { Positions.movement(a.map(\.key), b.map(\.key)) }
 }

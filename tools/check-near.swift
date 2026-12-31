@@ -12,7 +12,7 @@ func expect(_ name: String, _ ok: Bool) { if !ok { failed += 1 }; print(ok ? "ok
 let near: [Voicing: Set<Int>] = [.close: [0], .guide: [0], .left: [1], .shell: [1], .rootless: [1], .fourths: [1], .open: [0, 1], .spread: [0, 1], .drop2: [0, 1], .upper: [0, 1]]
 func moved(_ a: [Int], _ b: [Int]) -> Int { zip(a, b).map { abs($0 - $1) }.reduce(0, +) }
 /// The same where one chord has more notes than the other.
-func way(_ a: [Int], _ b: [Int]) -> Int { a.count == b.count ? moved(a, b) : Passage.movement(a, b) }
+func way(_ a: [Int], _ b: [Int]) -> Int { a.count == b.count ? moved(a, b) : Positions.movement(a, b) }
 /// A close chord from each of its notes up, in every octave.
 func turned(_ keys: [Int]) -> [[Int]] {
     var out: [[Int]] = [], own = keys.map { $0 - 36 }

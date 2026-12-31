@@ -174,7 +174,7 @@ struct LeadExercise {
     /// What the app plays: the tune where the user accompanies it, and the bass where the voicing has none.
     let line: [(key: Int, start: Int, end: Int)], bass: [(key: Int, start: Int, end: Int)]
     /// In which positions each chord can lie, where they come close to one another. Over a bass note that the symbol names there is one.
-    let positions: [Passage.Tapping.Positions]
+    let positions: [Positions]
     /// The chord notes, which nobody has to read: by staff, beginning and key.
     private let chords: Set<[Int]>
 
@@ -329,7 +329,7 @@ struct LeadExercise {
         }
         // The lowest note of the tune over each chord: the left hand stays under it.
         let lowest = changes.map { change in line.filter { $0.start < change.to && $0.end > change.from }.map(\.key).min() ?? 72 }
-        var chords: Set<[Int]> = [], positions: [Passage.Tapping.Positions] = []
+        var chords: Set<[Int]> = [], positions: [Positions] = []
         func place(_ hands: [[[Sheet.Pitch]]], _ voicing: Voicing) {
             guard !voicing.near.isEmpty else { return }
             positions = changes.indices.map { index in

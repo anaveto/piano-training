@@ -60,9 +60,7 @@ final class Passage {
         var secret: Set<Int> = []
         /// From each tick on the tones, 0 to 11, that are neither asked for nor wrong: those of the symbol that the form leaves out.
         var tensions: [(tick: Int, keys: Set<Int>)] = []
-        /// Of chords that come close to one another: from this tick on the positions that one can have, each as its keys in one octave, in the hands of these staves,
-        /// and the key that they stay under. Where any octave is right, the one with the least way from the chord before is.
-        struct Positions { let tick: Int, staves: Set<Int>, forms: [[Int]]; var under: Int? }
+        /// Where any octave is right, the one with the least way from the chord before is.
         var positions: [Positions] = []
         /// The part of a beat that the first of two eighths has.
         var swing = 0.5
@@ -651,12 +649,6 @@ final class Passage {
     /// So many notes had come, or were missed, when that was found.
     @ObservationIgnored private var looked = -1
 
-    /// Half steps that the fingers move in all.
-    nonisolated static func movement(_ a: [Int], _ b: [Int]) -> Int {
-        if a.count == b.count { return zip(a, b).map { abs($0 - $1) }.reduce(0, +) }
-        return b.map { new in a.map { abs($0 - new) }.min() ?? 0 }.reduce(0, +)
-    }
-
     private func grouped() -> [Chord] {
         guard let tapping, tapping.isAnywhere, !tapping.positions.isEmpty else { return [] }
         let own = tapping.positions
@@ -690,7 +682,7 @@ final class Passage {
             guard !struck.isEmpty else { isRight = false; continue }
             let keys = Set(struck.compactMap { dues[$0].struck }).union(doubled[index] ?? []), left = place.forms[0].count - Set(struck.map { dues[$0].key }).count
             func fits(_ form: [Int]) -> Bool { form.filter { !keys.contains($0) }.count <= left }
-            func moved(_ form: [Int]) -> Int { hands.map { Self.movement($0, form) } ?? 0 }
+            func moved(_ form: [Int]) -> Int { hands.map { Positions.movement($0, form) } ?? 0 }
             var all = place.forms.flatMap { form in (-5...5).map { octave in form.map { $0 + 12 * octave } } }.filter { $0[0] >= 21 && $0.last! <= 108 }
             if let under = place.under, all.contains(where: { $0.last! < under }) { all.removeAll { $0.last! >= under } }
             var right = all
@@ -707,7 +699,7 @@ final class Passage {
             let lies = right.filter(fits).min { moved($0) < moved($1) }
             if lies == nil, let before = hands, let near = right.min(by: { moved($0) < moved($1) }) {
                 let sorted = keys.sorted(), isMore = sorted.count > near.count
-                for (number, due) in struck.enumerated() { out[due] = Far(near: near, least: moved(near), keys: sorted, moved: Self.movement(before, isMore ? Array(sorted.prefix(near.count)) : sorted), isFirst: number == 0, was: astray[due]?.was ?? marks[dues[due].notes[0]]) }
+                for (number, due) in struck.enumerated() { out[due] = Far(near: near, least: moved(near), keys: sorted, moved: Positions.movement(before, isMore ? Array(sorted.prefix(near.count)) : sorted), isFirst: number == 0, was: astray[due]?.was ?? marks[dues[due].notes[0]]) }
             }
             (hands, isRight, open) = (lies ?? keys.sorted(), lies != nil || hands == nil, right)
         }
