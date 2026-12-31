@@ -13,6 +13,15 @@ import Foundation
 let args = [""] + CommandLine.arguments.dropFirst(2)
 guard CommandLine.arguments.count > 1 else { stop("see the head of tools/engraved.swift") }
 func stop(_ why: String) -> Never { FileHandle.standardError.write(Data("engraved: \(why)\n".utf8)); exit(2) }
+func given(_ path: String) -> Data { do { return try Data(contentsOf: URL(fileURLWithPath: path)) } catch { stop("\(path) cannot be read: \(error.localizedDescription)") } }
+/// The folder is made, too.
+func keep(_ data: Data, _ path: String) {
+    let place = URL(fileURLWithPath: path)
+    do {
+        try FileManager.default.createDirectory(at: place.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try data.write(to: place)
+    } catch { stop("\(path) cannot be written: \(error.localizedDescription)") }
+}
 guard args.count > (["json", "write"].contains(CommandLine.arguments[1]) ? 3 : 2) else { stop("a command, a PDF and what goes with them; see the head of tools/engraved.swift") }
 guard let doc = CGPDFDocument(URL(fileURLWithPath: args[1]) as CFURL) else { stop("no PDF: \(args[1])") }
 /// FROM-TO, as far as the file goes.
@@ -72,7 +81,7 @@ func json(_ pages: [Int]) {
         }
         out.append(["page": n, "systems": systems, "lines": page.lines.map { [$0.text, $0.font, $0.size, $0.left, $0.right, $0.y] as [Any] }])
     }
-    try! JSONSerialization.data(withJSONObject: out).write(to: URL(fileURLWithPath: args[3]))
+    keep(try! JSONSerialization.data(withJSONObject: out), args[3])
 }
 
 /// All that the reader found, bar by bar, for the comparison with what the app reads from the file.
@@ -157,11 +166,16 @@ func parted(_ sheet: Sheet) -> Sheet {
 func write() {
     var (files, bars, apart) = (0, 0, 0)
     var pages: [Int: EngravedPage] = [:]
-    for job in try! JSONSerialization.jsonObject(with: Data(contentsOf: URL(fileURLWithPath: args[2]))) as! [[String: Any]] {
+    guard let jobs = try? JSONSerialization.jsonObject(with: given(args[2])) as? [[String: Any]] else { stop("\(args[2]) is no list of pieces") }
+    for job in jobs {
+        guard let name = job["name"] as? String, let parts = job["parts"] as? [[Int]], !parts.isEmpty else { stop("a piece without its name or its parts: \(job)") }
         var systems: [EngravedPage.System] = []
-        for part in job["parts"] as! [[Int]] {
+        for part in parts {
+            guard part.count == 4, (1...doc.numberOfPages).contains(part[0]) else { stop("\(name): \(part) is no page, line, first and last bar of \(doc.numberOfPages) pages") }
             if pages[part[0]] == nil { pages[part[0]] = EngravedPage(doc.page(at: part[0])!, metre: systems.last?.metre) }
-            var system = pages[part[0]]!.systems[part[1]]
+            let own = pages[part[0]]!.systems
+            guard own.indices.contains(part[1]), own[part[1]].bars.indices.contains(part[2]), part[3] >= part[2] else { stop("\(name): page \(part[0]) has no bars \(part[2]) to \(part[3]) on a line \(part[1]); it has the lines \(own.map(\.bars.count))") }
+            var system = own[part[1]]
             let range = part[2]...min(part[3], system.bars.count - 1)
             // A piece that begins within a line takes the key and metre that hold there.
             if part[2] > 0 { system.time = system.bars[..<part[2]].last { $0.time != nil }?.time ?? system.time; system.slursIn = []; system.comes = [] }
@@ -169,14 +183,14 @@ func write() {
             systems.append(system)
         }
         var sheet = EngravedPage.sheet(systems)
-        (sheet.title, sheet.composer) = (job["title"] as! String, job["composer"] as? String ?? "")
+        (sheet.title, sheet.composer) = (job["title"] as? String ?? name, job["composer"] as? String ?? "")
         sheet.isMinor = job["minor"] as? Bool ?? false
         if let sharps = job["sharps"] as? Int { sheet.bars[0].sharps = sharps }
         if let tempo = job["tempo"] as? Int { sheet.tempo = tempo }
         if job["joined"] as? Bool == true { sheet = joined(sheet) }
         if job["parted"] as? Bool == true { sheet = parted(sheet) }
         let data = try! sheet.file()
-        try! data.write(to: URL(fileURLWithPath: args[3] + "/" + (job["name"] as! String) + ".musicxml"))
+        keep(data, args[3] + "/" + name + ".musicxml")
         let (own, back) = (told(sheet), try! told(Sheet(file: data)))
         files += 1; bars += own.count
         if own.count != back.count { print(job["name"]!, "bars", own.count, back.count) }
@@ -200,7 +214,8 @@ func sounds(_ sheet: Sheet) -> [Set<String>] {
 
 /// The whole file against the MusicXML that it was made from: what the app offers, and how much of it is right.
 func same() {
-    let source = sounds(try! Sheet(file: Data(contentsOf: URL(fileURLWithPath: args[2])))), pages = read(Array(1...doc.numberOfPages))
+    guard let file = try? Sheet(file: given(args[2])) else { stop("\(args[2]) is no score") }
+    let source = sounds(file), pages = read(Array(1...doc.numberOfPages))
     let read = sounds(EngravedPage.sheet(pages.flatMap(\.systems))), offered = EngravedPiece.all(doc, Array(0..<doc.numberOfPages))
     let name = URL(fileURLWithPath: args[1]).lastPathComponent, all = source.map(\.count).reduce(0, +), hits = zip(source, read).map { $0.intersection($1).count }.reduce(0, +)
     let marked = offered.reduce(into: (first: 0, bars: Set<Int>())) { sum, one in sum.bars.formUnion(one.doubts.map { $0 + sum.first }); sum.first += one.sheet.bars.count }.bars
