@@ -23,22 +23,35 @@ struct PerformancesView: View {
     @State private var style: String?
     @State private var piece: String?
     @State private var solo: Performance?
+    @State private var adds = false
+    @State private var recordings = Recordings.shared
+    @State private var leaving: String?
     private let store = Performances.shared
 
     var body: some View {
         PaperList {
-            SwiftUI.Picker("", selection: $style) {
+            Picker("Kind of music", nil, selection: $style) {
                 Text("With a score").tag(String?.none)
                 ForEach(store.tunes.keys.sorted(), id: \.self) { Text($0.capitalizedFirst).tag(Optional($0)) }
+                if NoteWriter.isThere { Text("My recordings").tag(Optional(Recordings.style)) }
             }
-            .pickerStyle(.segmented)
-            if let style { Text("\(style == "classical" ? "The app has no score of these pieces. A" : "The") recording takes the place of the score: learn a passage from it note for note and play it.").foregroundStyle(Color.reading) }
+            .pickerStyle(.segmented).labelsHidden()
+            if let style, style != Recordings.style { Text("\(style == "classical" ? "The app has no score of these pieces. A" : "The") recording takes the place of the score: learn a passage from it note for note and play it.").foregroundStyle(Color.reading) }
+            if style == Recordings.style {
+                Section {
+                    ForEach(recordings.all.reversed()) { one in
+                        row(one.title, one.player) { open(one) }.deletes(one.title, "The app keeps no other copy of its notes.", id: one.id, leaving: $leaving) { recordings.delete(one.id) }
+                    }
+                    Button("Add a recording", systemImage: "plus") { adds = true }
+                }
+            }
             ForEach(levels, id: \.0) { level, own in
                 Section("Level \(level)") { ForEach(own) { one in row(one.title, one.more) { open(one.id) } } }
             }
         }
         .font(.title3)
         .searchable(text: $search, placement: .navigationBarDrawer(displayMode: .always), prompt: "Title, composer or pianist")
+        .sheet(isPresented: $adds) { RecordingView(piece: nil, title: "", ground: nil, player: player) { solo = $0.performance } }
         .navigationTitle("Great performances")
         .navigationBarTitleDisplayMode(.inline)
         .navigationDestination(item: $piece) { id in if let piece = Pieces.shared[id] { SideBySideView(piece, player: player) } }
@@ -68,11 +81,28 @@ struct PerformancesView: View {
     }
 
     private func row(_ title: String, _ more: String, _ action: @escaping () -> Void) -> some View {
-        Button(action: action) { HStack { Text(title).foregroundStyle(.primary); Spacer(); Text(more).foregroundStyle(.secondary).lineLimit(1) }.contentShape(.rect) }.buttonStyle(.plain)
+        Button(action: action) {
+            HStack {
+                Text(title).foregroundStyle(.primary)
+                Spacer()
+                Text(more).foregroundStyle(.secondary).lineLimit(1)
+                Image(systemName: "chevron.right").font(.footnote.bold()).foregroundStyle(.tertiary)
+            }
+            .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
     }
 
     private func open(_ name: String) {
-        if style != nil { return solo = store.solos[name]?.first }
+        if style != nil { solo = store.solos[name]?.first } else { openPiece(name) }
+    }
+
+    private func open(_ own: Recordings.Own) {
+        guard let name = own.piece else { return solo = own.performance }
+        if Pieces.shared[name] != nil { piece = name } else { openPiece(name) }
+    }
+
+    private func openPiece(_ name: String) {
         guard let (entry, shelf) = Performances.score(name) else { return }
         do { piece = try Pieces.shared.open(entry, of: shelf).id } catch { log.error("piece not opened: \(error, privacy: .public)") }
     }

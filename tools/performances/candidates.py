@@ -53,14 +53,15 @@ def main():
     video = {}
     for r in csv.DictReader(open(atepp)):
         if r["youtube_links"]: video[r["midi_path"].split("/")[-1].rsplit(".", 1)[0]] = (r["artist"], r["youtube_links"].split("watch?v=")[-1][:11], r["album_date"][:4])
-    out, without = [], {}
+    out, without, keys = [], {}, {}
     for r in csv.DictReader(open(meta)):
         if r["performance_dataset"] not in ("ATEPP", "PERiScoPe", "GiantMIDI-Piano", "Aria-MIDI"): continue
         key = (r["composer"], r["composition"], r["movement"]); own = by_notes.get(key) or find(*key); part = len(own) > 1
+        keys[name_of(*key)] = key
         if not own: own = [name_of(*key)]; without[own[0]] = key
         for i in own:
             name = r["performance_id"].split("_", 1)[1]; known = video.get(name) if r["performance_dataset"] == "ATEPP" else None
-            out.append(dict(piece=i, id=r["performance_id"], player=known[0] if known else r["performer"], video=known[1] if known else name if r["performance_dataset"] == "GiantMIDI-Piano" else None, year=known[2] if known else None, seconds=float(r["performance_duration"]), path=r["performance_midi_path"], double=r["lead_performance"] if r["is_duplicate"] == "True" else None, quality=r["quality_label"], refined=r["tier_a"] == "True" or i in without and r["quality_label"] == "high quality", part=part, exact=round(float(r["raw_recall"]) + float(r["raw_precision"]), 3) if r["raw_recall"] and r["raw_precision"] else None))
+            out.append(dict(piece=i, alone=name_of(*key), id=r["performance_id"], player=known[0] if known else r["performer"], video=known[1] if known else name if r["performance_dataset"] == "GiantMIDI-Piano" else None, year=known[2] if known else None, seconds=float(r["performance_duration"]), path=r["performance_midi_path"], double=r["lead_performance"] if r["is_duplicate"] == "True" else None, quality=r["quality_label"], refined=r["tier_a"] == "True" or i in without and r["quality_label"] == "high quality", good=r["quality_label"] == "high quality", part=part, exact=round(float(r["raw_recall"]) + float(r["raw_precision"]), 3) if r["raw_recall"] and r["raw_precision"] else None))
     for r in csv.DictReader(open(majeppa)):
         if r["expertise_level"] not in ("piano_teacher", "virtuoso", "child_professional") or r["recording_type"] not in ("performance", "concert_performance", "demo_class"): continue
         t = r["piece_title"]; roman = re.search(r"- ?(\d)\.|\b(I|II|III|IV)\.", t); move = f"{roman[1] or ['I','II','III','IV'].index(roman[2]) + 1}. " if roman else ""
@@ -74,9 +75,9 @@ def main():
         if w.get("play") is None: continue
         play[w["id"]] = w["play"]; add(w["id"]); named[(re.sub(r"[^a-z]", "", (plain(names[w["c"]]).split() or [""])[-1]), heading(w["t"]))].append(w["id"])
     number_of.clear(); number_of.update({i: (cat, number) for (_, cat, number), all_ in ids.items() for _, _, i in all_})
-    known = {name: [play[i] for i in find(*key)] for name, key in without.items()}
+    known = {name: [play[i] for i in find(*key)] for name, key in keys.items()}
     json.dump({name: sorted(own)[len(own) // 2] for name, own in known.items() if own and max(own) - min(own) <= 1}, open(levels, "w"), ensure_ascii=False)
-    print(len(without), "pieces without a score,", sum(bool(v) for v in known.values()), "of them in the list", file=sys.stderr)
+    print(len(without), "pieces without a score,", sum(bool(known[name]) for name in without), "of them in the list", file=sys.stderr)
     per = collections.defaultdict(list)
     for c in out: per[c["piece"]].append(c)
     print(len(shelf), "scores,", len(per), "with performances,", sum(len({c["player"] for c in v if c["player"]}) >= 2 for v in per.values()), "with 2 named players or more,", sum(sum(bool(c["video"]) for c in v) >= 2 for v in per.values()), "with 2 videos or more; candidates", len(out), file=sys.stderr)

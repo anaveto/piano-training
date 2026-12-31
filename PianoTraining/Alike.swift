@@ -3,6 +3,14 @@ import Foundation
 /// A key as it was struck, in seconds from the beginning.
 struct Stroke: Equatable { var key: Int, on: Double, off: Double, velocity: Int }
 
+extension [Stroke] {
+    /// What lies between two rests of three seconds in which no key is struck, half a minute at least.
+    var pieces: [Range<Int>] {
+        let cuts = [0] + indices.dropFirst().filter { self[$0].on - self[$0 - 1].on >= 3 } + [count]
+        return zip(cuts, cuts.dropFirst()).filter { $0 < $1 && self[$1 - 1].on - self[$0].on > 30 }.map { $0..<$1 }
+    }
+}
+
 /// A free playing laid on the notes of a sheet, whatever its speed, with wrong notes, stops and repeated passages; it finds by itself which bars were played.
 struct Laid {
     /// The notes of the sheet and the strokes that belong together.
@@ -25,8 +33,10 @@ struct Laid {
 
     private init?(_ strokes: [Stroke], on notes: [Sheet.Sounding], rolled: Double) {
         let a = Self.chords(notes.map { ($0.on, $0.key) }, within: 0.01), b = Self.chords(strokes.map { ($0.on, $0.key) }, within: 0.045, rolled: rolled)
-        guard !a.isEmpty, !b.isEmpty, a.count * b.count < 200_000_000 else { return nil }
-        let found = Self.lay(a, b)
+        guard !a.isEmpty, !b.isEmpty else { return nil }
+        // A long concert is searched in stretches that overlap by half: 200 MB at a time.
+        let room = max(2 * a.count, 200_000_000 / a.count)
+        let found = stride(from: 0, to: max(1, b.count - room / 2), by: room / 2).map { from in Self.lay(a, Array(b[from..<min(b.count, from + room)])).map { ($0.0, $0.1 + from) } }.max { $0.count < $1.count }!
         guard found.count > 3 else { return nil }
         var pairs: [(note: Int, stroke: Int)] = [], used = Set<Int>(), done = Set<Int>()
         for (i, j) in found {
@@ -49,6 +59,15 @@ struct Laid {
         self.pairs = pairs.sorted { $0.note < $1.note }
         self.places = Self.places(pairs, notes, strokes)
         share = Double(done.count) / Double(max(1, notes.count { $0.on >= first && $0.on <= last }))
+    }
+
+    /// The piece out of a longer recording: the strokes that were found, and those on both sides until nobody strikes a key for three seconds.
+    func cut(_ strokes: [Stroke]) -> [Stroke] {
+        let own = pairs.map(\.stroke)
+        var (from, to) = (own.min()!, own.max()!)
+        while from > 0, strokes[from].on - strokes[from - 1].on < 3 { from -= 1 }
+        while to < strokes.count - 1, strokes[to + 1].on - strokes[to].on < 3 { to += 1 }
+        return Array(strokes[from...to])
     }
 
     var range: ClosedRange<Double> { places.first!.at...places.last!.at }

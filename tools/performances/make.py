@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Packs performances for the app: Performances.data, read by Performances.swift.
    make.py all FOLDER       every candidate that may be taken, for lay-performances
+   make.py all FOLDER alone  the pieces that the score they were given to does not hold, each under its own name (`alone`), for lay-performances once more
    make.py chosen FOLDER    of those that fit their score, all whose player is known, the most heard first, a second one by the same player behind the others
    The second also takes jazz and pop, without a score. Classical pieces that the app has no score of stand on the best known recording that most others agree with ("classical/...").
    A file over 95 MB goes on in Performances-2.data and so on: GitHub takes none over 100 MB.
@@ -118,6 +119,18 @@ def pop(folder, lost=collections.Counter()):
             if named and re.search(r"[\u2e80-\uffef]", named[0]): lost["song without a name in Latin letters"] += 1; named = None
         yield "jazz" if re.search(r"jazz|ragtime|swing|bossa|stride|blues", tag) and not re.search(r"\bpop\b|k-pop|anime|soundtrack", tag) else "pop", named and named[:2], named[2] if named else 0, re.sub(r" - Topic$|VEVO$", "", own[1]).strip(), video, a, "PIAST_" + video
 
+def alone(candidates, shares):
+    """Recordings of a piece that the score of this name or number does not hold: it has only a part, as the aria of the Goldberg Variations, or another version. Fewer than half of those that were laid on it fit.
+    They stand under the collection's own name, on one of them, like the pieces without a score. One that does not fit where the others do was written down badly and stays out."""
+    fit = {i for (piece, i), own in shares.items() if not piece.startswith("classical/") and own[0] >= 0.85 and own[1] >= 0.6}; laid = collections.defaultdict(set)
+    for c in candidates:
+        if c.get("alone") and c["alone"] != c["piece"] and (c["piece"], c["id"]) in shares: laid[c["alone"]].add(c["id"])
+    out = {}
+    for c in candidates:
+        own = laid.get(c.get("alone"))
+        if own and len(own & fit) < len(own) / 2 and c["id"] not in fit: out.setdefault((c["alone"], c["id"]), dict(c, piece=c["alone"], refined=c.get("refined") or c.get("good"), part=False))
+    return list(out.values())
+
 def main():
     what, folder = sys.argv[1], sys.argv[2] + "/"; only = part = sys.argv[3] if len(sys.argv) > 3 else ""   # the beginning of the pieces' names, or of the recordings' as id:...
     candidates = json.load(open(folder + "candidates.json")); heard = {}
@@ -144,14 +157,16 @@ def main():
     levels = json.load(open(folder + "levels.json")); fans = json.load(open(folder + "fans.json")) if os.path.exists(folder + "fans.json") else {}
     plain = lambda text: re.sub(r"[^a-z]", "", unicodedata.normalize("NFKD", text).encode("ascii", "ignore").decode().lower()); composers = {plain(c) for c in COMPOSERS}
     shares = {}
-    if what == "chosen":
+    if what == "chosen" or only == "alone":
         for line in open(folder + "shares.tsv"):
             f = line.rstrip("\n").split("\t")
             if len(f) == 9: shares[(f[0], f[1])] = (float(f[2]), float(f[3]), float(f[4]), float(f[7]), float(f[8]))   # the last two: from which second to which the piece sounds
+    others = alone(candidates, shares); print("not in the score of their name:", len(others), "recordings of", len({c["piece"] for c in others}), "pieces")
+    candidates = others if only == "alone" else candidates + others; only = "" if only == "alone" else only
     # What fits another number of its set better belongs there.
     named_ = collections.defaultdict(list); given = {(c["piece"], c["id"]) for c in candidates}
     for c in candidates: named_[c["id"]].append(c)
-    moved = [dict(named_[i][0], piece=p) for p, i in shares if (p, i) not in given and i in named_]; candidates += moved
+    moved = [dict(named_[i][0], piece=p) for p, i in shares if (p, i) not in given and i in named_] if what == "chosen" else []; candidates += moved
     if moved: print("moved to another number of the set:", len(moved), "recordings of", len({c["piece"] for c in moved}), "pieces")
     half = lambda piece: re.search(r"-(prelude|fugue)$", piece)
     raw = zipfile.ZipFile(folder + "raw.zip"); inside = {n.removeprefix("PianoCoRe/raw/"): n for n in raw.namelist() if n.endswith(".mid")} if os.path.exists(folder + "raw.zip") else {}

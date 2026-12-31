@@ -14,14 +14,19 @@ struct SideBySideView: View {
     @State private var playing: Playing?
     @State private var web: Web?
     @State private var next: String?
+    @State private var adds = false
     /// All places are on the list, not only the largest.
     @State private var isWhole = false
     @State private var isChoosing = false
     @State private var search = ""
     @State private var isNaming = false
     @State private var name = ""
+    @State private var leaving: String?
+    /// In per cent of the tempo in which it was played.
+    @State private var tempo = 100
 
-    private struct Playing: Equatable { let who: SideBySide.Who, start: Double, from: Double, until: Double, bars: Range<Int> }
+    /// `pace`: 1 as it was played, 0.5 at half its tempo.
+    private struct Playing: Equatable { let who: SideBySide.Who, start: Double, from: Double, until: Double, bars: Range<Int>, pace: Double }
     private struct Web: Identifiable { let url: URL; var id: URL { url } }
 
     static let firstColor = Color(hex: 0x4F8FB8), secondColor = Color(hex: 0xD08A45)
@@ -40,6 +45,7 @@ struct SideBySideView: View {
             VStack(alignment: .leading, spacing: 20) {
                 pianists
                 watching
+                Number("Tempo", "Of all that sounds on this page, the video too, as a part of its own tempo.", usual: 100, $tempo, 25...100, step: 5) { "\($0)%" }.font(.title3)
                 Text(advice).font(.title3).fixedSize(horizontal: false, vertical: true)
                 if page.first != nil, page.takes[page.first!] != nil { comparison }
                 forward
@@ -49,6 +55,7 @@ struct SideBySideView: View {
         .background(Color.paper)
         .navigationTitle(title)
         .navigationBarTitleDisplayMode(.inline)
+        .sheet(isPresented: $adds) { RecordingView(piece: SideBySide.name(page.id), title: page.title, ground: page.ground, player: player) { page.add($0) } }
         .toolbar { if page.sheet == nil { ToolbarItem { Button("Rename", systemImage: "pencil") { (name, isNaming) = (title, true) } } } }
         .alert("Name of this tune", isPresented: $isNaming) {
             TextField("Name", text: $name)
@@ -65,16 +72,17 @@ struct SideBySideView: View {
                 try? await Task.sleep(for: .milliseconds(200))
                 let now = SightReader.now
                 if let playing, now > playing.until { self.playing = nil }
-                if playing == nil, !video.isPlaying { page.look(at: now) }
+                if playing == nil, !video.isPlaying, !adds { page.look(at: now) }
             }
         }
         .onAppear {
             show()
-            midi.onKey = { key, down, time, velocity in if playing == nil, !video.isPlaying { page.key(key, down, time, velocity) } }
+            midi.onKey = { key, down, time, velocity in if playing == nil, !video.isPlaying, !adds { page.key(key, down, time, velocity) } }
             midi.onSustain = { down, time in page.sustain(down, time) }
         }
         .onDisappear { hush(); midi.onKey = nil; midi.onSustain = nil }
         .onChange(of: page.second) { show() }
+        .onChange(of: tempo) { hush(); video.pace(Double(tempo) / 100) }
         .onChange(of: video.isPlaying) { if video.isPlaying { page.began(page.second); page.drop() } }
         .onChange(of: page.first) { if case .own = page.first { chosen = page.differences.first; passage = chosen?.bars } }
     }
@@ -88,25 +96,30 @@ struct SideBySideView: View {
     /// What stays open of a long list, about as much as the page shows at once; the rest comes on a tap.
     private static let open = 8
 
-    /// The first of them, and the one that is chosen further down.
-    private var near: [Performance] { all.prefix(Self.open) + all.dropFirst(Self.open).filter { page.second == .pianist($0.id) } }
+    /// The first of them, the user's own additions, and the one that is chosen further down.
+    private var near: [Performance] { all.prefix(Self.open) + all.dropFirst(Self.open).filter { $0.isAdded || page.second == .pianist($0.id) } }
 
     private var pianists: some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 10) {
-                ForEach(near) { one in
-                    let isOn = page.second == .pianist(one.id)
-                    Button { choose(one) } label: {
-                        VStack(alignment: .leading, spacing: 2) { Text(one.player).bold(); Text(about(one)).font(.subheadline).foregroundStyle(Color.reading) }
-                            .padding(.horizontal, 14).padding(.vertical, 8)
-                            .background(isOn ? Color.button : Color.card, in: .rect(cornerRadius: 10))
+        HStack(spacing: 10) {
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 10) {
+                    ForEach(near) { one in
+                        let isOn = page.second == .pianist(one.id)
+                        Button { choose(one) } label: {
+                            VStack(alignment: .leading, spacing: 2) { Text(one.player).bold(); Text(about(one)).font(.subheadline).foregroundStyle(Color.reading) }
+                                .padding(.horizontal, 14).padding(.vertical, 8)
+                                .background(isOn ? Color.button : Color.card, in: .rect(cornerRadius: 10))
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityIdentifier("pianist \(one.player)")
+                        .accessibilityAddTraits(isOn ? .isSelected : [])
+                        .contextMenu { if one.isAdded, page.sheet != nil { Button("Delete", systemImage: "trash", role: .destructive) { leaving = one.id } } }
+                        .confirmationDialog("Delete “\(one.player)”?", isPresented: Binding { leaving == one.id } set: { if !$0 { leaving = nil } }, titleVisibility: .visible) { Button("Delete", role: .destructive) { hush(); page.remove(one.id) } } message: { Text("The app keeps no other copy of its notes.") }
                     }
-                    .buttonStyle(.plain)
-                    .accessibilityIdentifier("pianist \(one.player)")
-                    .accessibilityAddTraits(isOn ? .isSelected : [])
+                    if all.count > near.count { Button("All \(all.count) recordings", systemImage: "list.bullet") { isChoosing = true }.buttonStyle(.bordered) }
                 }
-                if all.count > Self.open { Button("All \(all.count) recordings", systemImage: "list.bullet") { isChoosing = true }.buttonStyle(.bordered) }
             }
+            if NoteWriter.isThere, page.sheet != nil { Button("Add a recording", systemImage: "plus") { hush(); page.drop(); adds = true }.buttonStyle(.bordered) }
         }
     }
 
@@ -159,7 +172,12 @@ struct SideBySideView: View {
 
     /// How far the places can be trusted where one of the two is a recording; the user's own playings are exact.
     /// Beside another playing, 93 of 100 places are right by the exact keys: measured on 54 recordings that were written down by the collection's program.
-    private var exactness: String? { [page.first, page.second].contains { page.performance($0) != nil } ? "A program wrote down the notes of the recording: about 1 place in 14 is its mistake. Your ears decide." : nil }
+    /// The app's own writing down errs less, in 1 place of 100 on 15 clean recordings; how much in a room with noise is not measured.
+    private var exactness: String? {
+        let recordings = [page.first, page.second].compactMap { page.performance($0) }
+        if recordings.isEmpty { return nil }
+        return recordings.allSatisfy(\.isAdded) ? "The app wrote down the notes of the recording: a few places can be its mistake. Your ears decide." : "A program wrote down the notes of the recording: about 1 place in 14 is its mistake. Your ears decide."
+    }
 
     /// Its video can be watched here.
     private func isSeen(_ one: Performance?) -> Bool { one?.video != nil && video.problem == nil }
@@ -291,11 +309,12 @@ struct SideBySideView: View {
         Task {
             for who in all {
                 guard let take = page.takes[who] else { continue }
-                let own = take.passage(bars, page.ground)
+                let own = take.passage(bars, page.ground), pace = Double(tempo) / 100
                 do {
-                    let start = try player.perform(own.strokes), until = start + own.to - own.from + 0.6
+                    let strokes = own.strokes.map { Sheet.Sounding(key: $0.key, on: $0.on / pace, off: $0.off / pace, velocity: $0.velocity) }
+                    let start = try player.perform(strokes), until = start + (own.to - own.from) / pace + 0.6
                     page.began(who)
-                    playing = Playing(who: who, start: start + 0.08, from: own.from, until: until, bars: bars)
+                    playing = Playing(who: who, start: start + 0.08 / pace, from: own.from, until: until, bars: bars, pace: pace)
                     let mine = playing
                     try? await Task.sleep(for: .seconds(until - SightReader.now))
                     guard playing == mine || playing == nil else { return }
@@ -312,7 +331,7 @@ struct SideBySideView: View {
     /// Where in the score the one that sounds is.
     private func position(_ date: Date, _ plate: Plate) -> Double? {
         guard let playing, let take = page.takes[playing.who] else { return nil }
-        let place = take.laid.place(at: playing.from + SightReader.now - playing.start) * 480
+        let place = take.laid.place(at: playing.from + (SightReader.now - playing.start) * playing.pace) * 480
         return place >= 0 && place < Double(plate.begins.last!) ? place : nil
     }
 }
@@ -374,7 +393,7 @@ private struct Strips: View {
     }
 }
 
-private struct Safari: UIViewControllerRepresentable {
+struct Safari: UIViewControllerRepresentable {
     let url: URL
     func makeUIViewController(context: Context) -> SFSafariViewController { SFSafariViewController(url: url) }
     func updateUIViewController(_ controller: SFSafariViewController, context: Context) {}

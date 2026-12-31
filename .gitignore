@@ -18,5 +18,7 @@ target/
 *.notes
 # Two clicks for the metronome that are not free (README.md).
 /PianoTraining/Click*.wav
+# Made by tools/note-writer/make.sh.
+*.mlpackage
 # Notes of pianists, for private use only (tools/performances).
 *.data
