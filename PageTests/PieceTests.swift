@@ -79,32 +79,40 @@ import Testing
         try await app.close()
     }
 
-    /// A break takes the music where it stands: in no picture of the screen do other lines show, whether it was at the first line, in the middle or at the end.
-    @Test(arguments: [(0, 40), (3, 40), (2, 12)]) func aBreakKeepsThePlace(_ line: Int, _ bars: Int) async throws {
+    /// "Pause" keeps the music where it stands: from the first picture of the screen on no other line is at the top, whether it was at the first line, in the middle or near the end.
+    @Test(arguments: [(1, 40), (4, 40), (3, 12)]) func aBreakKeepsThePlace(_ line: Int, _ bars: Int) async throws {
         Made.begin()
         Made.piece(bars)
         Drawn.step("silent")
-        let settings = Settings(), reader = SightReader(Drawn.player, Drawn.statistics, Courses.shared[.passages])
-        let app = try await Visit(on: MusicPage(reader: reader, settings: settings))
-        reader.start(settings, waiting: false, part: .init(id: Pieces.shared.all[0].id, bars: 0..<bars, tempo: 300))
-        try await app.wait(60, "line \(line + 1), at \(reader.current)") { reader.current >= line && reader.phase == .playing && reader.rows.count > line }
-        /// Where the line at hand stands in each picture of the screen, once the lines are there to scroll.
+        let part = SightReader.Part(id: Pieces.shared.all[0].id, bars: 0..<bars, tempo: 300)
+        let app = try await Visit(on: NavigationStack { SightReadingView(Drawn.player, Drawn.statistics, Courses.shared[.passages], Settings(), waiting: false, part: part) })
+        /// The line at the top of the page.
+        func top() -> Int { app.all.filter { $0.label!.hasPrefix("Line ") && $0.frame.maxY > 120 }.min { $0.frame.minY < $1.frame.minY }.flatMap { Int($0.label!.dropFirst(5).prefix { $0.isNumber }) } ?? 0 }
+        try await app.wait(60, "line \(line) at the top") { app.one("Pause") != nil && top() >= line }
+        /// In each picture of the screen, once the lines can be scrolled: where they stand, how long they are and what is drawn.
         final class Watch: NSObject {
-            let look: () -> CGFloat?
-            var seen: [CGFloat] = []
-            init(_ look: @escaping () -> CGFloat?) { self.look = look }
-            @objc func tick() { if let own = look() { seen.append(own) } }
+            let look: () -> (CGFloat, CGFloat)?, draw: () -> UIImage
+            var seen: [(place: CGFloat, length: CGFloat)] = [], drawn: [UIImage] = []
+            init(_ look: @escaping () -> (CGFloat, CGFloat)?, _ draw: @escaping () -> UIImage) { (self.look, self.draw) = (look, draw) }
+            @objc func tick() { if let own = look() { seen.append(own); if drawn.count < 6 { drawn.append(draw()) } } }
         }
-        let watch = Watch { app.drawn.views(UIScrollView.self).first { $0.contentSize.height > $0.bounds.height }.map { $0.contentOffset.y + $0.adjustedContentInset.top } }
+        let window = app.drawn.window
+        let watch = Watch { app.drawn.views(UIScrollView.self).max { $0.bounds.height < $1.bounds.height }.map { ($0.contentOffset.y + $0.adjustedContentInset.top, $0.contentSize.height) } }
+            _: { UIGraphicsImageRenderer(size: window.bounds.size).image { _ in window.drawHierarchy(in: window.bounds, afterScreenUpdates: false) } }
         let ticks = CADisplayLink(target: watch, selector: #selector(Watch.tick))
         ticks.add(to: .main, forMode: .common)
-        reader.pause()
+        try await app.tap("Pause")
         try await app.wait(5, "no break") { watch.seen.count > 30 }
         ticks.invalidate()
-        let end = try #require(watch.seen.last), away = watch.seen.count { abs($0 - end) > 1 }
+        let end = try #require(watch.seen.last).place, now = top()
+        for (number, picture) in watch.drawn.enumerated() { Attachment.record([UInt8](picture.pngData()!), named: "break \(line) of \(bars) \(number).png") }
+        print("BREAK line \(line), \(bars) bars: at last line \(now) at \(end); \(watch.seen.prefix(10).map { "\(Int($0.place))/\(Int($0.length))" })")
+        #expect(now == line || now == line + 1, "line \(line) was at the top, now \(now)")
+        let away = watch.seen.count { abs($0.place - end) > 1 }
         #expect(away == 0, "\(away) of \(watch.seen.count) pictures show another place: \(watch.seen.prefix(12)), at last \(end)")
-        #expect(reader.current == 0 ? end < 1 : end > 100 * CGFloat(reader.current), "line \(reader.current + 1) stands at \(end)")
-        reader.stop()
+        // What is drawn of the music, from the first picture on: the dark points of the upper half.
+        let area = CGRect(x: 0, y: 120, width: window.bounds.width, height: 400), dark = watch.drawn.map { $0.count(in: area) { $0 + $1 + $2 < 300 } }, last = app.drawn.picture.count(in: area) { $0 + $1 + $2 < 300 }
+        #expect(dark.allSatisfy { abs($0 - last) * 10 < last }, "other music is drawn at first: \(dark), at last \(last)")
         try await app.close()
     }
 
