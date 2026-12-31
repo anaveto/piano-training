@@ -96,9 +96,10 @@ import Testing
     @Test(arguments: [true, false]) func whatIsAnnounced(_ isClean: Bool) throws {
         let own = isClean ? try Sitting(.technique, "{}") : try failing(.technique), reader = own.reader
         own.hand.go(Clock.now + 100) { reader.playing == 1 && reader.passages[1].isScheduled && Clock.now > reader.passages[1].start - 0.1 }
-        #expect(reader.passages.count == 2 && reader.ending(of: try #require(reader.rows.last)) == .counted(nil))
+        let last = try #require(reader.rows.last)
+        #expect(reader.passages.count == 2 && reader.ending(of: last) == .counted(nil))
         own.hand.go((reader.passages[1].start + reader.passages[1].end) / 2)
-        #expect(reader.passages.count == 2 && reader.ending(of: try #require(reader.rows.last)) == (isClean ? .counted(nil) : nil))
+        #expect(reader.passages.count == 2 && reader.ending(of: last) == (isClean ? .counted(nil) : nil))
         reader.stop()
     }
 
