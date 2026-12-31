@@ -2182,7 +2182,7 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
                 let trainer = isNotes ? notes as any Asking : subject == .chords ? chords as any Asking : others
                 func question() -> String { isNotes ? "\(notes.question)" : subject == .chords ? chords.chord?.id ?? "-" : others.question.map { "\($0.item) \($0.key) \($0.notes)" } ?? "-" }
                 func item() -> String { isNotes ? "\(notes.question[0])" : subject == .chords ? chords.chord!.id : others.question!.item }
-                func isAsked() -> Bool { isNotes ? notes.phase == .answering : subject == .chords ? chords.isOpen : others.phase == .answering }
+                func isAsked() -> Bool { isNotes ? notes.phase == .answering : subject == .chords ? chords.canPass : others.phase == .answering }
                 func isShown() -> Bool { isNotes ? notes.phase == .shown && notes.played.isEmpty && !notes.incorrect : subject == .chords ? !chords.answer.isEmpty && chords.correct == nil : others.phase == .shown && others.isPassed && !others.incorrect }
                 func pass() { isNotes ? notes.pass() : subject == .chords ? chords.pass() : others.pass() }
                 func mistake() {
@@ -2191,7 +2191,7 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
                 }
                 trainer.enter(); trainer.start(settings)
                 // Theory is read, and a chord symbol, too: nothing sounds.
-                if way == "while it sounds" { wait(8) { isNotes ? notes.isOpen : subject == .chords ? chords.isOpen : others.isOpen } } else { wait(12) { isAsked() } }
+                if way == "while it sounds" { wait(8) { isNotes ? notes.canPass : subject == .chords ? chords.canPass : others.canPass } } else { wait(12) { isAsked() } }
                 let before = question(), own = item(), steps = course[own].steps
                 if way.contains("mistake") { mistake() }
                 if way.contains("pause") { trainer.stop(); wait(0.05); trainer.start(settings); wait(12) { isAsked() } }
@@ -2251,7 +2251,7 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
                 if subject == .notes, automatic || !isNotes { course.focus(on: isNotes ? "" : "interval") }
                 func question() -> String { isNotes ? "\(notes.question)" : subject == .chords ? chords.chord.map { "\($0.id) \(chords.symbol)" } ?? "-" : others.question.map { "\($0.item) \($0.key) \($0.notes)" } ?? "-" }
                 func item() -> String { isNotes ? "\(notes.question[0])" : subject == .chords ? chords.chord!.id : others.question!.item }
-                func isAsked() -> Bool { isNotes ? notes.phase == .answering : subject == .chords ? chords.isOpen : others.phase == .answering }
+                func isAsked() -> Bool { isNotes ? notes.phase == .answering : subject == .chords ? chords.canPass : others.phase == .answering }
                 trainer.enter(); trainer.start(settings); wait(12) { isAsked() }
                 let before = question(), length = others.question?.end ?? 0
                 own.change(&settings, item())

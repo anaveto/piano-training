@@ -14,6 +14,7 @@ import Testing
     ]) func aRhythmInPieces(_ item: String, _ name: String) throws {
         let own = try Sitting(.rhythm, #"{"gap":4,"gapSame":4,"rhythm":{"practice":"Off"},"rhythmOrder":["\#(item)"]}"#)
         #expect(own.names.first?.hasPrefix(name) == true, "\(own.names)")
+        own.letsGo()
         let report = try own.report("% right")
         #expect(report.hasPrefix(name) && report.contains(": 100% right"), "\(report)")
         own.reader.stop()
@@ -29,7 +30,9 @@ import Testing
         let staves = Set(first.piece.notes.indices.filter { first.isPlayed($0) && first.piece.notes[$0].key > 0 }.map { first.piece.notes[$0].staff })
         #expect(staves == hand.map { [$0] } ?? [0, 1])
         #expect(first.caption?.contains("right hand") == (hand == 0) && first.caption?.contains("left hand") == (hand == 1), "\(first.caption ?? "")")
-        #expect(try own.report("% right").hasPrefix("\(name): 100% right"))
+        own.letsGo()
+        let report = try own.report("% right")
+        #expect(report.hasPrefix("\(name): 100% right"), "\(report)")
         own.reader.stop()
     }
 

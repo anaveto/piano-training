@@ -87,11 +87,11 @@ import Testing
     @Test(arguments: [true, false]) func theNotesThatFit(_ isAsked: Bool) throws {
         let own = try Soloing("scale", "I7*4-IV7*2-I7*2-V7-IV7-I7-V7", isAsked ? "" : #","shows":false"#)
         #expect(own.solo.shows == isAsked)
-        #expect(own.solo.guide?.task == Guide.of(.solo, "I7*4-IV7*2-I7*2-V7-IV7-I7-V7:scale", own.settings, .init(shown: isAsked ? .notes : .symbols, isCheckUp: false))?.task)
+        #expect(own.solo.guide?.task == Guide.of(.solo, "I7*4-IV7*2-I7*2-V7-IV7-I7-V7:scale", own.settings, .init(shown: isAsked ? .notes : .symbols, step: .own, isCheckUp: false))?.task)
         own.solo.stop()
     }
 
-    /// By itself the easiest comes first, with nothing learned of it; what was right without a mistake counts as the first two of the times that are needed.
+    /// By itself the easiest comes first, with nothing learned of it; an idea is copied and then changed before one like it is played, so what was right without a mistake counts once.
     @Test func easiestFirst() async throws {
         let own = try Soloing(saved: "{}"), course = own.solo.course, first = try #require(course.learning.first)
         #expect(course.name(first).hasPrefix("One chord in C"))
@@ -101,7 +101,7 @@ import Testing
         own.solo.toggle()
         await own.until { $0.solo.phase == .said }
         #expect(own.says("^C: 100% right"), "\(own.solo.report ?? "nothing")")
-        #expect(course[first].steps == own.settings.easySteps)
+        #expect(course[first].steps == 1)
         own.solo.stop()
     }
 
@@ -136,7 +136,7 @@ import Testing
     }
 
     convenience init(_ way: String, _ progression: String, _ more: String = "") throws {
-        try self.init(saved: #"{"autoSolo":false,"gap":4,"gapSame":4,"solo":{"progressions":["\#(progression)"],"ways":["\#(way)"],"tempo":180\#(more)}}"#)
+        try self.init(saved: #"{"autoSolo":false,"gap":4,"gapSame":4,"solo":{"progressions":["\#(progression)"],"ways":["\#(way)"],"goal":"own","tempo":180\#(more)}}"#)
     }
 
     var stage: SoloExercise.Stage? { solo.phase == .playing ? solo.exercise?.stage(at: solo.beat) : nil }

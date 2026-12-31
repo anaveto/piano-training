@@ -55,7 +55,7 @@ import Testing
 
         reader.stop()
         let errors = Subject.keys.ranked(statistics.session(.keys))
-        #expect(errors.first?.name == keys[0].name && (errors.first?.tally.errors ?? 0) > 10, "\(errors)")
+        #expect(errors.first?.name == keys[0].name && (errors.first?.tally.errors ?? 0) > 10, "\(errors), lines in \(keys.map(\.name)), \(lines.map(\.id))")
         reader.start(settings, waiting: false)
         #expect(reader.phase == .playing && reader.accuracy == nil)
         #expect(!reader.passages.isEmpty && reader.passages.allSatisfy { colours($0) == Colours() })

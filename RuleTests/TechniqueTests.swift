@@ -340,6 +340,11 @@ import Testing
         }
     }
 
+    /// Repeated and short notes are let go in time, as a hand does it.
+    func letsGo() {
+        hand.change = { [unowned self] number, tick, _, hit in isShort(reader.passages[number], hit.key, tick) ? [Hit(key: hit.key, on: hit.on, off: (hit.on + hit.off) / 2)] : [hit] }
+    }
+
     /// As loud as the signs ask for.
     func shades() {
         hand.change = { [unowned self] number, tick, key, hit in

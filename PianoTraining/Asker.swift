@@ -878,11 +878,11 @@ final class Asker {
     var isCheckUp: Bool { isAutomatic && course.isPlacing }
 
     /// It sounds or waits for its answer.
-    var isOpen: Bool { (phase == .answering || phase == .playing && question != nil && kept == nil) && !verdict.isOpen }
+    var canPass: Bool { (phase == .answering || phase == .playing && question != nil && kept == nil) && !verdict.isOpen }
 
     /// "I don't know": the answer sounds, in Theory it stands there, and the next question comes. It counts as a miss.
     func pass() {
-        guard isOpen, let question else { return }
+        guard canPass, let question else { return }
         drop()
         hush()
         if isNew || isMet { course.shown(question.item) } else if asked != nil {
