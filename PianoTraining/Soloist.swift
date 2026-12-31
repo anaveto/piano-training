@@ -104,7 +104,7 @@ final class Soloist {
         func again(_ own: Own) -> Own? {
             let reading = new.once ? nil : own.reading, isFree = reading != nil && own.isFree
             // Of so many notes another idea.
-            let recipe = new.autoSolo ? own.recipe : chosen(own.recipe.item, number: own.recipe.number, idea: own.recipe.notes == new.solo.few ? own.recipe.idea : nil)
+            let recipe = new.autoSolo ? own.recipe : chosen(own.recipe.item, number: own.recipe.number, idea: own.recipe.notes == new.solo.asked ? own.recipe.idea : nil)
             return made(recipe, tempo: own.tempo, isFree: isFree, isAgain: reading?.isNew == false).map { ($0, recipe, own.item, own.tempo, shows(recipe.item), reading, isFree) }
         }
         waiting = waiting.flatMap { stays($0) ? again($0) : nil }
@@ -265,8 +265,8 @@ final class Soloist {
     /// By what the player chose. `idea`: the one that it had.
     private func chosen(_ item: String, number: Int, idea: Idea? = nil) -> Recipe {
         let own = settings.solo
-        guard let idea else { return recipe(item, own.goal, notes: own.few, bars: own.length, number: number) }
-        return Recipe(item: item, step: own.goal, notes: own.few, bars: own.length, number: number, idea: idea)
+        guard let idea else { return recipe(item, own.goal, notes: own.asked, bars: own.length, number: number) }
+        return Recipe(item: item, step: own.goal, notes: own.asked, bars: own.length, number: number, idea: idea)
     }
 
     private func recipe(_ item: String, _ step: SoloStep, notes: Int, bars: Int, number: Int? = nil) -> Recipe {

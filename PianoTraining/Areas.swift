@@ -37,7 +37,8 @@ struct Area: Hashable, Identifiable {
         case .notes where part.isEmpty: "a note sounds, and you play it"
         case .chords: "a symbol such as Cm7 stands there, and you play the chord"
         case .transposing: "new music at your level, played in another key than it is written"
-        case .notes, .byEar, .theory: Quiz.Kind(rawValue: part)?.details
+        case .notes, .byEar, .shift, .theory: Quiz.Kind(rawValue: part)?.details
+        case .spare: SpareStep(rawValue: part)?.task()
         case .rhythm: Skill.named[part]?.about ?? Ratio(part)?.about
         case .harmony: Voicing(rawValue: part)?.details
         case .solo: SoloWay(rawValue: part)?.details
