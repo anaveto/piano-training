@@ -33,6 +33,7 @@ for (number, item) in items.enumerated() where number % parts == part {
             // Nothing of what comes next stands there, and one of its notes sounds there.
             let next = piece.notes.indices.filter { piece.notes[$0].key > 0 && piece.notes[$0].start == example.stop! }, tones = Set(own.answer[0].map { $0.key % 12 }).union(own.may[0])
             if next.contains(where: { !example.hidden.contains($0) }) || !example.chosen.isDisjoint(with: example.hidden) { odd.append("\(own.says) \(example.id): the answer is seen") }
+            if piece.notes.indices.contains(where: { piece.notes[$0].start >= example.stop! && !example.hidden.contains($0) }) { odd.append("\(own.says) \(example.id): notes or rests after it are seen") }
             if !next.isEmpty, !next.contains(where: { tones.contains(piece.notes[$0].key % 12) }) { odd.append("\(own.says) \(example.id): another chord follows") }
         }
         if own.kind == .made, !isMet, !example.isSecret {

@@ -1,5 +1,5 @@
 // Checks the ladder on which an exercise is worked (Push.swift): one round to read, 60, 40, 20 with rounds in free tempo between them, faster while it is clean,
-// back to what was clean, the time of a day, a pause, the next day, and the order of the keys.
+// back to what was clean, the time of a day, a pause, the next day, the order of the keys, the days until it comes back, and what is played anyway.
 //   tools/session/build.sh check-push tools/check-push.swift; ./check-push
 import Foundation
 
@@ -129,6 +129,46 @@ func day(_ climb: Climb, _ push: Push = Push(), late: Int = .max, _ plays: (_ te
     say(other != nil && other != one, "a key that cannot be drawn makes room for another one: \(one), \(other.map(String.init) ?? "none")")
     for key in [7, 8, 6] { speeds.leaveOut("x", key) }
     say(speeds.nextKey("x", [7, 8, 6], most: 100, push) == nil, "none is left when none can be drawn")
+
+    var gone = next
+    gone.skip()
+    say(gone.isOver && gone.kept?.tempo == 70 && gone.kept?.limit == 76, "skipped: it rests, and the next day begins as this one")
+
+    // What is learned comes back later each time, without a longest.
+    let far = Speeds(isKept: false), rests = (first: 2, next: { (days: Int, late: Int) in 2 * days + late })
+    far.today = { today }
+    func turn(_ all: [Int], _ isClean: (Int) -> Bool = { _ in true }) {
+        while var climb = far.climb("a", all, start: 60, most: 100, push) {
+            let tempo = climb.tempo, isGraded = climb.round == .graded(tempo), isRight = isClean(climb.key)
+            _ = climb.count(!isGraded ? .free : isRight ? .clean : .mistake, push)
+            _ = far.keep(climb, of: "a", clean: isGraded && isRight ? tempo : nil)
+        }
+        far.settle("a", all, goal: 99, days: 3, gaps: rests, stuck: (5, 1))
+    }
+    var gaps: [Int] = []
+    for _ in 0..<9 { turn([7]); gaps.append(far.records["a"]!.due - today); today = far.records["a"]!.due }
+    say(gaps == [1, 1, 2, 4, 8, 16, 32, 64, 128], "three days at its tempo, then it comes after \(gaps) days")
+    today += 10
+    turn([7])
+    say(far.records["a"]!.due - today == 266, "ten days late and still right: after \(far.records["a"]!.due - today) days")
+
+    // "Play it anyway": each key of today once more, and nothing of it is kept.
+    today += 1
+    turn([7, 8, 6]) { $0 != 6 }
+    let kept = far.last
+    func extra() -> [Int] {
+        var had: Set<String> = [], out: [Int] = []
+        while var climb = far.climb(anyway: "a", [7, 8, 6], start: 60, most: 100, had: had, push), out.count < 9 {
+            while !climb.isOver { if climb.round == .graded(climb.tempo) { _ = climb.count(.clean, push) } else { _ = climb.count(.free, push) } }
+            out.append(climb.isExtra == true ? climb.key : -1)
+            had.insert("a:\(climb.key)")
+        }
+        return out
+    }
+    say(far.climb("a", [7, 8, 6], start: 60, most: 100, push) == nil && extra() == [7, 8, 6] && far.last == kept, "all rest: the keys of today come once more, as they are kept: \(extra())")
+    say(far.failed("a", [6]) && !far.failed("a", [7, 8]), "the key that was not clean comes first the next day")
+    today += 1
+    say(extra().count == 1, "not played today: the key that waited longest: \(extra())")
 }
 MainActor.assumeIsolated { run() }
 print(bad == 0 ? "PASS" : "FAIL: \(bad)")

@@ -48,7 +48,12 @@ import SwiftUI
         return Midi()
     }()
     /// A step that tools/test.sh does when it reads it.
-    static func step(_ name: String) { print("STEP \(name)"); fflush(stdout) }
+    static func step(_ name: String) {
+        if name.hasSuffix(" A") { isAway = name == "remove A" }
+        print("STEP \(name)"); fflush(stdout)
+    }
+    /// The test piano was taken away: nothing waits for it.
+    private static var isAway = false
     static let player = Player(midi), statistics = Statistics()
 
     var picture: UIImage { UIGraphicsImageRenderer(size: size).image { _ in window.drawHierarchy(in: window.bounds, afterScreenUpdates: true) } }
@@ -97,7 +102,7 @@ import SwiftUI
 
     /// Until nothing moves any more and nothing more comes.
     func settle() async throws {
-        for _ in 0..<200 where Self.midi.connected == nil { try await Task.sleep(for: .milliseconds(50)) }
+        for _ in 0..<200 where Self.midi.connected == nil && !Self.isAway { try await Task.sleep(for: .milliseconds(50)) }
         var last: [String] = [], same = 0
         for _ in 0..<100 {
             try await Task.sleep(for: .milliseconds(50))
@@ -128,9 +133,9 @@ import SwiftUI
     private static func end(_ list: UIScrollView) -> CGFloat { list.contentSize.height + list.adjustedContentInset.bottom - list.bounds.height }
 
     /// All views of a kind on the page on top.
-    func views<Kind: UIView>(_: Kind.Type) -> [Kind] {
+    func views<Kind: UIView>(_: Kind.Type, in top: UIView? = nil) -> [Kind] {
         func all(_ view: UIView) -> [Kind] { view.isHidden ? [] : ((view as? Kind).map { [$0] } ?? []) + view.subviews.flatMap(all) }
-        return all(top)
+        return all(top ?? self.top)
     }
     var bar: UINavigationBar? { views(UINavigationBar.self).last }
 

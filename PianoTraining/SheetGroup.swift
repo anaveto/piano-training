@@ -118,6 +118,12 @@ extension Sheet {
     /// What the chosen notes would be as a group, of this number or of the one that they are themselves.
     func offer(_ actual: Int? = nil, on choice: Pick, inside: Bool? = nil) -> Group? { planned(choice, actual, nil, inside, isFirst: true).first?.plan.group }
 
+    /// How many the chosen notes would be as one group, where they are not that already. One that stands and lacks a note keeps its own number.
+    func offered(on choice: Pick, inside: Bool) -> Int? {
+        guard let count = offer(on: choice, inside: inside ? true : nil)?.actual, group(of: choice)?.actual != count else { return nil }
+        return !inside && rows(choice).allSatisfy { standing($0)?.count == 1 } ? nil : count
+    }
+
     /// So many in the time of so many others, or of those that fit there: one group, or several one after the other where the notes are a multiple of it. One note
     /// stands for its group, or for as many after it as are needed. `inside`: within the group around them and around those that they have, or in place of both;
     /// nothing where the notes themselves show it. Says what was made.
@@ -204,7 +210,7 @@ extension Sheet {
                 let other = plan(rows[next], actual, normal, inside), before = wide.parts.reduce(0) { $0 + $1.count }
                 wide = Row(parts: wide.parts + rows[next].parts, events: wide.events.lowerBound...before + rows[next].events.upperBound)
                 used.append(next)
-                let notes = count(wide), isAlike = other?.group.actual == alone?.group.actual
+                let notes = count(wide), isAlike = other?.group.actual == alone?.group.actual && other?.group.unit == alone?.group.unit
                 if let own = plan(wide, actual, normal, inside), isWhole(own), !isWhole(alone) || !isWhole(other) || own.pieces.count == 1 && (isTied || notes == own.group.actual && (actual != nil || !isAlike)) { found = (wide, own) }
                 if isWhole(alone), !isTied, actual.map({ notes >= $0 }) ?? isAlike { break }
             }
@@ -277,7 +283,9 @@ extension Sheet {
         let readings = within.isEmpty ? [false] : inside.map { [$0] } ?? (isMixed ? [true, false] : [false, true])
         var found: Plan?
         func whole(_ actual: Int, _ unit: Int, _ keeps: Bool, _ places: [Int]) -> Plan? {
-            pieces(places, keeps, Double(actual) * 1920 / Double(unit)).map { Plan(group: Group(actual: actual, normal: 0, unit: unit), pieces: $0, keeps: keeps) }
+            // Several groups of a single note each are none.
+            guard let pieces = pieces(places, keeps, Double(actual) * 1920 / Double(unit)), pieces.count == 1 || pieces.contains(where: { timed($0).count > 1 }) else { return nil }
+            return Plan(group: Group(actual: actual, normal: 0, unit: unit), pieces: pieces, keeps: keeps)
         }
         if let actual {
             // One group before several; from a single note on shorter ones than it has count last.

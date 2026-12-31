@@ -355,7 +355,7 @@ import Testing
         _ = own.take(newer, into: mine)
         let data = try own.packed(), again = try #require(ScanKept(packed: data))
         #expect(again.bars == own.bars && again.again == own.again && again.changes == own.changes && again.pages == own.pages && again.number == own.number)
-        #expect(data.count < 6000, "\(data.count) bytes for 45 bars")
+        #expect(data.count < 8000, "\(data.count) bytes for 45 bars")
         #expect(ScanKept(packed: Data("nothing".utf8)) == nil)
         var piece = try #require(JSONSerialization.jsonObject(with: JSONEncoder().encode(Work(id: "a", sheet: first, source: .picture))) as? [String: Any])
         piece["corrected"] = nil

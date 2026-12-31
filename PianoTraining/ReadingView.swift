@@ -17,6 +17,7 @@ struct ReadingView: OpenPage {
     @State private var open: Set<String> = []
     @State private var name = ""
     @State private var asksName = false
+    @State private var leaving: String?
 
     private struct Row: Identifiable {
         let id: String, title: String, depth: Int
@@ -55,7 +56,7 @@ struct ReadingView: OpenPage {
                             if settings.readings[name] == reading { Image(systemName: "checkmark") }
                         }
                     }
-                    .swipeActions { Button("Delete", role: .destructive) { settings.readings[name] = nil }.tint(.badText) }
+                    .deletes(name, "What is chosen now stays.", id: name, leaving: $leaving) { settings.readings[name] = nil }
                 }
                 Button("Save this selection") { asksName = true }
             }
@@ -92,11 +93,11 @@ struct ReadingView: OpenPage {
             .accessibilityLabel(row.title)
             .accessibilityValue(on == 0 ? "off" : on < row.places.count ? "partly on" : "on")
             Button {
-                if row.opens { withAnimation(Store.shared.settings.moving) { open.formSymmetricDifference([row.id]) } }
+                if row.opens { withAnimation(Store.shared.settings.moving) { open.formSymmetricDifference([row.id]) } } else { toggle(row, on: on < row.places.count) }
             } label: {
                 HStack {
                     Text(row.title)
-                    if row.opens { Image(systemName: open.contains(row.id) ? "chevron.down" : "chevron.right").font(.footnote).foregroundStyle(.secondary) }
+                    if row.opens { UnfoldSign(isOpen: open.contains(row.id)) }
                     Spacer()
                     if row.all > 0 {
                         Text("\(row.unread) unread, \(row.near) near your level").font(.callout).foregroundStyle(.secondary).monospacedDigit()
@@ -105,7 +106,8 @@ struct ReadingView: OpenPage {
                 .contentShape(.rect)
             }
             .buttonStyle(.plain)
-            .accessibilityLabel(row.opens ? "Open \(row.title)" : row.title)
+            .accessibilityLabel(row.title)
+            .accessibilityValue(row.opens ? open.contains(row.id) ? "expanded" : "collapsed" : "")
             Button("Only this") { settings.reading.chosen = row.places }.buttonStyle(.tall).accessibilityLabel("Only \(row.title)")
         }
         .padding(.leading, CGFloat(row.depth) * 36)

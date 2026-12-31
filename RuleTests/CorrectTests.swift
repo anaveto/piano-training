@@ -247,7 +247,7 @@ struct CorrectTests {
     // MARK: Groups
 
     /// Three quarters whose second one is tied over the bar line: one group from any side of it, also in a file, and plain notes again from one of them.
-    @Test mutating func aGroupGoesOverTheBarLine() throws {
+    @MainActor @Test mutating func aGroupGoesOverTheBarLine() throws {
         page = sheet([(0, "C5:2 C5:4 D5:4 E5:8 | E5:8 F5:4 G5:4 A5:2"), (1, "C3:1 | C3:1")])
         _ = try page.put("tie", on: at(1, 4))
         let old = page, choice = from(1, 3, to: 2, 2)
@@ -256,6 +256,12 @@ struct CorrectTests {
         #expect((0...1).map(page.excess) == [0, 0] && (0...1).allSatisfy { page.looseTuplets($0).isEmpty })
         for one in [choice, at(1, 3), at(2, 1)] { #expect(page.group(of: one) == Sheet.Group(actual: 3, normal: 2, unit: 4) && page.hasBracket(one) == true) }
         #expect(page.group(of: at(2, 3)) == nil)
+        let row = try page.engraved(theEngraver).piece.lines[0]
+        let threes = row.glyphs.filter { $0.code == 0xE883 }, lines = row.strokes.filter { $0.y1 == $0.y2 && $0.y1 < row.staves[0] && $0.x2 - $0.x1 > 400 }.sorted { $0.x1 < $1.x1 }
+        #expect(threes.count == 1 && lines.count == 2 && lines[0].y1 == lines[1].y1, "one 3, and a bracket in two parts: \(threes), \(lines)")
+        if let three = threes.first, lines.count == 2 {
+            #expect(lines[0].x2 < three.x && three.x < lines[1].x1 && abs((lines[0].x2 - lines[0].x1) - (lines[1].x2 - lines[1].x1)) < 40 && abs(three.y - lines[0].y1) < 200, "the 3 in the middle of it")
+        }
         let file = try page.file(), text = String(decoding: file, as: UTF8.self)
         #expect(text.components(separatedBy: "<tuplet ").count == 3, "one beginning and one end")
         #expect(try Sheet(file: file).bars.map { $0.voices.map { $0.events.map(\.length) } } == page.bars.map { $0.voices.map { $0.events.map(\.length) } })
@@ -271,18 +277,44 @@ struct CorrectTests {
         #expect(page.bars.map { $0.voices.map { $0.events.map(\.length) } } == old.bars.map { $0.voices.map { $0.events.map(\.length) } })
     }
 
+    /// Before its notes are a group a bar holds more than fits: its last note is still the one before the next bar, for all that the editor does.
+    @Test mutating func aBarWithTooManyNotes() throws {
+        page = sheet([(0, "C5:2 C5:4 D5:4 E5:8 | E5:8 F5:4 G5:4 A5:4. | C5:1"), (1, "C3:1 | C3:1 | C3:1")])
+        let last = at(1, 4), next = at(2, 1), rows = PageRows(bars: [0..<3]) { Double($1) }
+        #expect(page.begins == [0, 2160, 4080, 6000] && page.begins == page.fitted.begins)
+        #expect(page.chosen(from(1, 4, to: 2, 1)).map { [$0.spot.bar + 1, $0.spot.event + 1] } == [[1, 4], [2, 1]])
+        for (one, isOn, other) in [(last, true, next), (next, false, last)] {
+            #expect(page.stepped(one, Step(size: .note, isUpright: false, isOn: isOn), rows: rows, tick: nil).choice == other)
+        }
+        _ = try page.put("p", on: last)
+        #expect(page.bars[0].signs?.map(\.tick) == [1920] && page.bars[1].signs == nil && here(last) == ["p"] && here(next).isEmpty)
+        _ = try page.put("tie", on: last)
+        #expect(page.event(last.notes.first!)?.pitches[0].isTied == true)
+    }
+
     /// Where the notes of each bar make whole groups by themselves, each bar has its own.
     @Test mutating func groupsStayInTheirBars() throws {
         page = sheet([(0, "C5:2. C5:8 D5:8 E5:8 | E5:8 F5:8 G5:8 A5:2."), (1, "C3:1 | C3:1")])
         let six = from(1, 2, to: 2, 3)
-        // Of two and one over the line three are offered, of three and three again three for each bar.
-        #expect(page.offer(on: from(1, 3, to: 2, 1))?.actual == 3 && page.offer(on: six)?.actual == 3)
+        // Of two and one over the line three are offered, of one and two as well, of three and three again three for each bar.
+        for (choice, count) in [(from(1, 3, to: 2, 1), 3), (from(1, 4, to: 2, 2), 3), (from(1, 3, to: 2, 3), 5), (six, 3)] { #expect(page.offer(on: choice).map { [$0.actual, $0.unit] } == [count, 8]) }
         #expect(try page.group(3, on: six) == "One group: 3 eighths in the time of 2.")
         #expect(page.group(of: at(1, 2))?.actual == 3 && page.bars.allSatisfy { !$0.voices[0].events.contains { $0.length.groups.contains { $0.over != nil } } })
         #expect(try page.group(6, on: six).hasSuffix(", over the bar line.") && page.group(of: at(2, 1))?.actual == 6)
         // A bar that goes leaves a part, which says so.
         page.bars.removeLast()
         #expect(page.looseTuplets(0).map(\.event) == [1, 2, 3])
+    }
+
+    /// A number that the notes do not make: the group lacks one, or a note is left over; no note becomes a group by itself.
+    @Test mutating func aNumberThatDoesNotFit() throws {
+        let old = page
+        #expect(page.offered(on: from(4, 1, to: 4, 3), inside: false) == 3)
+        #expect(try page.group(4, inTimeOf: 3, on: from(4, 1, to: 4, 3)) == "The group of 4 has 3 of its 4 eighths so far.")
+        // It stands with its own numbers.
+        #expect(page.offered(on: from(4, 1, to: 4, 3), inside: false) == nil && page.group(of: from(4, 1, to: 4, 3))?.normal == 3)
+        page = old
+        #expect(try page.group(2, on: from(4, 1, to: 4, 3)).hasSuffix(" The last note is in no group.") && page.group(of: at(4, 1))?.unit == 8 && page.group(of: at(4, 3)) == nil)
     }
 
     /// 2, 4, 8 and 16 fit as they stand: they get their number, and another time where the user wants it.

@@ -6,7 +6,7 @@ import Foundation
 /// The messages: github.com/int11/opengrand, REMOTE_PROTOCOL.md, and github.com/owulveryck/kawai-ca99.
 @MainActor
 final class Kawai {
-    /// `refused`: no answer came on this link.
+    /// `refused`: no answer came, or the piano has taken its sounds back.
     enum State { case out, asked, signedIn, refused }
     private(set) var state = State.out { didSet { if state != oldValue { log.notice("the piano's own metronome and voice: \(String(describing: self.state), privacy: .public)") } } }
     /// The voice stands on its channel, and the player's sound is the same as before.
@@ -18,6 +18,10 @@ final class Kawai {
     /// What waits for the answer; it gets to know whether the piano plays it.
     private var waiting: [(Bool) -> Void] = []
     private var deadline: Task<Void, Never>?
+    /// It has answered on this link, so it is asked again the next time.
+    private var answers = false
+    /// When the app signed out last, until the piano has said something of it.
+    private var left: ContinuousClock.Instant?
     /// The player's sound as the piano gave it before the voice was set.
     private var sound: [UInt8]?
     private var asks = false
@@ -29,18 +33,22 @@ final class Kawai {
 
     func begin(voice: Bool) {
         wanted = (true, voice)
-        if state == .out { ask() } else if state == .signedIn, voice, !sings { compare() }
+        if state == .out || state == .refused && answers { ask() } else if state == .signedIn, voice, !sings { compare() }
     }
 
     func end() {
         wanted = (false, false)
-        if state == .signedIn || state == .asked { tell(0x7E, [0x01, 0x00]) }
+        if state == .signedIn || state == .asked {
+            tell(0x7E, [0x01, 0x00])
+            left = .now
+        }
         leave(to: state == .refused ? .refused : .out)
     }
 
     /// The link to the piano is a new one, or there is none.
     func relink(_ isThere: Bool) {
         leave(to: .out)
+        (answers, left) = (false, nil)
         if isThere, wanted.on { ask() }
     }
 
@@ -53,13 +61,21 @@ final class Kawai {
         guard message.count >= 7, message[0] == 0x40 else { return }
         let what = Array(message[5...].prefix(3)), values = Array(message.dropFirst(8))
         switch message[2] {
-        case 0x7E where what.starts(with: [0x02, 0x00]) && state == .asked:
+        // Also one that comes after the time to wait for it.
+        case 0x7E where what.starts(with: [0x02, 0x00]) && (state == .asked || state == .refused && wanted.on):
             deadline?.cancel()
+            answers = true
             state = .signedIn
             settle()
             if wanted.voice { compare() }
-        // Its own screen or another program has taken over, or it goes off.
-        case 0x7E where what.starts(with: [0x01, 0x00]) || what.starts(with: [0x00, 0x00]): leave(to: .refused)
+        case 0x7E where what.starts(with: [0x01, 0x00]) || what.starts(with: [0x00, 0x00]):
+            guard state != .out else { left = nil; break }
+            // After the app has just signed out and in again this may be the end of the time before: once 80 ms late, after the answer to the new sign-in (30 December 2026).
+            // Whether the piano still knows the app shows when it is asked again.
+            if let own = left, .now - own < Self.late {
+                left = nil
+                ask()
+            } else { leave(to: .refused) }   // Its own screen or another program has taken over, or it goes off.
         case 0x10, 0x03:
             // It repeats each of these until it is told that it came.
             if state == .signedIn { tell(0x07, what) }
@@ -68,8 +84,12 @@ final class Kawai {
         }
     }
 
+    /// So long after a sign-out the piano may still speak of it.
+    private static let late = Duration.seconds(1)
+
     private func ask() {
-        state = .asked
+        deadline?.cancel()
+        (state, sings, sound, asks) = (.asked, false, nil, false)
         tell(0x7E, [0x01, 0x01])
         deadline = Task { [weak self] in
             guard (try? await Task.sleep(for: .milliseconds(300))) != nil, let self, self.state == .asked else { return }

@@ -37,6 +37,19 @@ struct Work: Codable, Equatable, Identifiable {
     var photo: Int?
     /// Where the page asks for swing was read; nothing in pieces from before the app did so.
     var readsSwing: Bool?
+    /// What the score says of swing, by bar, while the user has it the other way.
+    var scoreSwing: [Int: Int]?
+
+    var isSwung: Bool { sheet.bars.contains { $0.swing ?? 0 > 0 } }
+    /// Two eighths are a beat somewhere in it.
+    var canSwing: Bool { sheet.bars.contains { $0.time.map { $0.unit < 8 } ?? false } }
+    /// All of it swung, or all even; the next time as the score has it.
+    mutating func turnSwing() {
+        let old = scoreSwing, isOn = isSwung
+        scoreSwing = old == nil ? Dictionary(uniqueKeysWithValues: sheet.bars.indices.compactMap { bar in sheet.bars[bar].swing.map { (bar, $0) } }) : nil
+        for bar in sheet.bars.indices { sheet.bars[bar].swing = old?[bar] }
+        if old == nil, !isOn { sheet.bars[0].swing = 8 }
+    }
     /// Whether it is as the app reads a file now. Nothing in pieces from before it told silence from rounding, no once they are mended, yes when their file was looked at, too.
     var isMended: Bool? = true
     /// Whether the pedal lines of its file are drawn as lines; nothing in pieces from before the app told them from Ped. and the star.
@@ -75,6 +88,7 @@ struct Work: Codable, Equatable, Identifiable {
             excerpt.bars = isExercise == true && excerpt.bars == 0..<old.count ? 0..<new.bars.count : first..<last + 1
             return excerpt
         }
+        scoreSwing = scoreSwing.map { own in Dictionary(own.compactMap { bar, unit in place.indices.contains(bar) ? place[bar].map { ($0, unit) } : nil }) { first, _ in first } }
         sheet = new
     }
 

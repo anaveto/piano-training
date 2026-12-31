@@ -58,7 +58,7 @@ extension Sheet {
                 guard sign.name != "stop", !sign.lifts || sign.line == nil, isBars || at >= from && at < to || at == from else { continue }
                 add(sign.isHairpin ? .hairpin(bar: bar, place: place) : .sign(bar: bar, place: place), sign.isHairpin || sign.text == nil ? NoteSign.named[sign.name]?.name ?? Self.pedals[sign.name + (sign.line == nil ? "" : " line")] ?? sign.name : sign.name == "metronome" ? "♩ = \(sign.number)" : "“\(sign.text!)”")
             }
-            for (place, line) in (bars[bar].octaves ?? []).enumerated() where hands.contains(line.staff) && begins[bar] + line.from < to && begins[bar] + (line.to ?? ticks(of: bar)) > from {
+            for (place, line) in (bars[bar].octaves ?? []).enumerated() where hands.contains(line.staff) && begins[bar] + line.from < to && begins[bar] + (line.to ?? length(of: bar)) > from {
                 add(.octaves(bar: bar, place: place), (NoteSign.octaves.first { $0.value == line.up }?.key ?? "Octave line") + (range.count > 1 ? ", " + name(bar..<bar + 1) : ""))
             }
             for (place, clef) in bars[bar].clefs.enumerated() where hands.contains(clef.staff) && (bar > 0 || clef.tick > 0) && (isBars || begins[bar] + clef.tick >= from && begins[bar] + clef.tick < to) { add(.clef(bar: bar, place: place), clef.sign == "G" ? "Treble clef" : clef.sign == "F" ? "Bass clef" : "C clef") }
@@ -102,7 +102,7 @@ extension Sheet {
             bars[bar].sortSigns()
         case .octaves(let bar, let place):
             let line = bars[bar].octaves![place], begin = begins[bar]
-            try? put(0, over: Stretch(staff: line.staff, from: begin + line.from, to: begin + (line.to ?? ticks(of: bar)), spots: []))
+            try? put(0, over: Stretch(staff: line.staff, from: begin + line.from, to: begin + (line.to ?? length(of: bar)), spots: []))
         case .clef(let bar, let place): bars[bar].clefs.remove(at: place)
         case .opens(let bar): bars[bar].opens = nil
         case .closes(let bar): bars[bar].closes = nil

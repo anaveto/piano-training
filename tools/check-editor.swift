@@ -645,7 +645,7 @@ func focus() {
     }
 }
 
-/// What is chosen may be gone: the empty last bar that "Confirm" takes out, a bar that was deleted, bars that Undo takes back. Nothing ends the app then, and nothing changes.
+/// What is chosen may be gone: the empty last bar that "Done" takes out, a bar that was deleted, bars that Undo takes back. Nothing ends the app then, and nothing changes.
 func gone() {
     var long = sheet(["C5:4 D5:4 E5:4 F5:4", "G5:4 F5:4 E5:4 D5:4", "C5:1", "D5:1"], ["C3:1", "G3:1", "C3:1", "G3:1"]), empty = long
     empty.insertBar(after: 3)
@@ -675,7 +675,7 @@ func gone() {
         ask(sheet, Pick(bars: count - 1..<count + 3), what + ", bars of which some are gone", isGone: false)
         ask(sheet, Pick(bars: count - 1..<count), what + ", the last bar", isGone: false)
     }
-    // The empty last bar, chosen and then taken out, as by "Confirm".
+    // The empty last bar, chosen and then taken out, as by "Done".
     ask(empty, Pick(bars: 4..<5), "the empty last bar", isGone: false)
     ask(empty, Pick([at(4)]), "a rest in the empty last bar", isGone: false)
     while empty.bars.last!.isBare { empty.bars.removeLast() }

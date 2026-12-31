@@ -6,7 +6,7 @@ import Testing
     init() { begin() }
 
     /// A new setting says in Changes.swift what a change of it does to the exercise that stands open.
-    @Test func eachSettingHasItsPlace() { #expect(Settings().values.map(\.path).filter { !Act.isKnown($0) } == []) }
+    @Test func eachSettingHasItsPlace() { #expect(Settings().values.map(\.path).filter { !Effect.isKnown($0) } == []) }
 
     /// Two minutes of music take a moment: what is played as written is right, and one exercise follows the other.
     @Test(arguments: [Subject.rhythm, .technique, .harmony]) func playedAsWritten(_ subject: Subject) throws {

@@ -55,7 +55,8 @@ import Testing
 
         reader.stop()
         let errors = Subject.keys.ranked(statistics.session(.keys))
-        #expect(errors.first?.name == keys[0].name && (errors.first?.tally.errors ?? 0) > 10, "\(errors)")
+        // The line that was left alone counts nowhere: of its key there is the one wrong key of the line before.
+        #expect(errors.map(\.name) == [keys[2].name, keys[0].name] && errors[0].tally.errors > 10 && errors[1].tally.errors == 1, "\(errors)")
         reader.start(settings, waiting: false)
         #expect(reader.phase == .playing && reader.accuracy == nil)
         #expect(!reader.passages.isEmpty && reader.passages.allSatisfy { colours($0) == Colours() })
@@ -345,7 +346,7 @@ import Testing
     }
 
     /// "I can't play this" at each: the check-up is soon over.
-    @Test(arguments: [Subject.keys, .rhythm, .technique]) func checkUpThatIsAllTooHard(_ subject: Subject) throws {
+    @Test(arguments: [Subject.keys, .rhythm, .technique, .transposing]) func checkUpThatIsAllTooHard(_ subject: Subject) throws {
         UserDefaults.standard.register(defaults: ["checkUp": true])
         let settings = Settings(), (reader, _, _, hand) = session(subject, settings)
         hand.change = { _, _, _, _ in [] }

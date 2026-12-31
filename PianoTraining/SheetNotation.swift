@@ -21,9 +21,21 @@ struct Engraving {
     var unread: [Int: String] = [:]
 }
 
+/// The rule for octave lines in questions; that for engraved music stands in Engraver.swift.
+enum OctaveLine {
+    /// How many octaves nearer to the staff notes that sound together are written: where one lies beyond so many ledger lines above the upper staff or below the lower
+    /// one, and the others stay on the staff or next to it. `steps`: from the lowest line of the staff. Below 0: under a line.
+    static func up(_ steps: [Int], isUpper: Bool, beyond ledgers: Int) -> Int {
+        guard let low = steps.min(), let high = steps.max() else { return 0 }
+        let far = isUpper ? high - 9 - 2 * ledgers : -1 - 2 * ledgers - low
+        let own = (0...max(0, (far + 6) / 7)).last { $0 == 0 || (isUpper ? low - 7 * $0 >= -2 : high + 7 * $0 <= 10) }!
+        return isUpper ? own : -own
+    }
+}
+
 extension Sheet {
     /// The bars of each line are as many as fit, `most` at the most; a new key or metre begins a new line, but for `flows`. A bar with more notes than
-    /// a line has room for goes over several. `tolerant`: so does one that cannot be drawn on one line, in place of an error.
+    /// a line has room for goes over several. `tolerant`: so does one that cannot be drawn on one line for another reason, in place of an error.
     /// `flows`: key and metre may change within a line. `empty`: also the rests of a voice that has nothing else, beside another one. `stops`: bars that begin a line in any case.
     func engraved(_ engraver: Engraver, most: Int = 4, exercise: Int = 0, tolerant: Bool = false, flows: Bool = false, empty: Bool = false, stops: Set<Int> = []) throws -> Engraving {
         var sheet = self, reasons: [Int: String] = [:]
@@ -39,6 +51,15 @@ extension Sheet {
                 guard tolerant, reasons[error.bar] == nil else { throw error.reason }
                 (sheet.bars[error.bar].voices, reasons[error.bar]) = (Bar().voices, "\(error.reason)")
             }
+        }
+    }
+
+    /// An extract on one line, or on two where it is too wide, and more where one of its bars is.
+    static func engraved(_ music: Music, _ layout: Music.Layout = .two, _ engraver: Engraver, exercise: Int = 0, key: MusicKey) throws -> Piece {
+        do { return try engraver.engrave(try music.opened(layout), exercise: exercise, key: key) } catch is Engraver.Wide where layout == .two {
+            var sheet = try Sheet(music.root)
+            sheet.isMinor = key.isMinor
+            return try sheet.engraved(engraver, most: (sheet.bars.count + 1) / 2, exercise: exercise, flows: true).piece
         }
     }
 
@@ -167,7 +188,7 @@ extension Sheet {
         func alone(_ bar: Int, _ reason: Error?) throws {
             var reason = reason, own: [(Piece, [Engraving.Spot])]?
             for checks in tolerant ? [true, false] : [true] {
-                for count in tolerant ? [1, 2, 4].map({ $0 * crowds[bar] }) : [crowds[bar]] where own == nil && (reason == nil || !checks || count > 1) {
+                for count in [1, 2, 4].map({ $0 * crowds[bar] }) where own == nil && (reason == nil || !checks || count > 1) && (tolerant || reason == nil || reason is Engraver.Wide) {
                     do { own = try parts(bar, count, checks: checks) } catch { reason = reason ?? error }
                 }
                 if own != nil, !checks { unread[bar] = reason.map { "\($0)" } }
@@ -229,7 +250,7 @@ extension Sheet {
         // Over the end of a line within its bar a note sounds on, and under a slur a line's last note is no end.
         for index in spots.indices where split.contains(spots[index].bar) && spots[index].pitch != nil && notes[index].touch != .grace {
             let spot = spots[index], own = notes[index], edge = piece.lines[rows[spot]!].end, end = begins[spot.bar] + Self.starts(bars[spot.bar].voices[spot.voice].events, bar: ticks(of: spot.bar))[spot.event + 1]
-            func change(_ index: Int, end: Int? = nil, touch: Piece.Touch? = nil) { let own = notes[index]; notes[index] = Piece.Note(key: own.key, start: own.start, end: end ?? own.end, staff: own.staff, voice: own.voice, touch: touch ?? own.touch, row: own.row, last: own.last, ornament: own.ornament) }
+            func change(_ index: Int, end: Int? = nil, touch: Piece.Touch? = nil) { let own = notes[index]; notes[index] = Piece.Note(key: own.key, start: own.start, end: end ?? own.end, staff: own.staff, voice: own.voice, touch: touch ?? own.touch, row: own.row, last: own.last, marks: own.marks, ornament: own.ornament) }
             // One that is tied to the note before it has no time of its own.
             if end > edge, let long = own.end > own.start ? index : notes.indices.first(where: { notes[$0].key == own.key && notes[$0].start < own.start && notes[$0].end == edge }), notes[long].end == edge { change(long, end: end) }
             if own.touch == .plain, own.end > own.start, slurs.contains(where: { ($0.from.bar, $0.from.event) <= (spot.bar, spot.event) && (spot.bar, spot.event) < ($0.to.bar, $0.to.event) && lane($0.from.bar, $0.from.voice) == lane(spot.bar, spot.voice) }) { change(index, touch: .legato) }
@@ -242,7 +263,7 @@ extension Sheet {
                 let voice = last.voice
                 for index in spots.indices where spots[index].bar == last.bar && spots[index].voice == voice && spots[index].event == last.event && notes[index].touch == .plain && notes[index].end > notes[index].start {
                     let own = notes[index]
-                    notes[index] = Piece.Note(key: own.key, start: own.start, end: own.end, staff: own.staff, voice: own.voice, touch: .legato, last: own.last, ornament: own.ornament)
+                    notes[index] = Piece.Note(key: own.key, start: own.start, end: own.end, staff: own.staff, voice: own.voice, touch: .legato, last: own.last, marks: own.marks, ornament: own.ornament)
                 }
             }
         }
@@ -725,7 +746,7 @@ extension Sheet {
                 own.append((number(e), counts[0].flatMap { actual in counts[1].map { Length.Group(actual: actual, normal: $0, unit: Sheet.types[e.text("tuplet-actual/tuplet-type") ?? ""] ?? 0, bracket: isOwn && e.attributes["line-shape"] != nil ? e.attributes["open"] ?? e.attributes["bracket"] == "yes" : nil, over: over) } }, over))
             }
             // One that does not say its count has what the others leave.
-            if own.count { $0.group == nil } == 1, own.count > 1 || own[0].over != nil {
+            if own.count(where: { $0.group == nil }) == 1, own.count > 1 || own[0].over != nil {
                 let known = own.compactMap(\.group), actual = known.reduce(1) { $0 * $1.actual }, normal = known.reduce(1) { $0 * $1.normal }
                 if actual > 0, normal > 0, length.actual % actual == 0, length.normal % normal == 0 { let place = own.firstIndex { $0.group == nil }!; own[place].group = Length.Group(actual: length.actual / actual, normal: length.normal / normal, over: own[place].over) }
             }
@@ -737,14 +758,15 @@ extension Sheet {
     }
 
     /// A group that goes over a bar line begins in one bar of a file and ends in a later one. Verovio knows only groups within a bar: here each bar gets its part, which says in `over`
-    /// how it goes on, the longest one has the number, and one bracket goes from the first note to the last.
+    /// how it goes on, and one bracket goes from the first note to the last, with the number in its middle; without a bracket the longest part has the number.
     static func partGroups(_ part: Node) {
         struct Open { let mark: Node, voice: String; var parts: [(bar: Node, first: Node, last: Node, length: Int)] = [] }
         var open: [Open] = []
         func number(_ mark: Node) -> String { mark.attributes["number"] ?? "1" }
         func add(_ mark: Node, to note: Node) { if let own = note.first("notations") { own.children.append(mark) } else { note.children.append(Node("notations", [:], [mark])) } }
-        func bracket(_ type: String, _ note: Node, _ bar: Node, _ offset: Int) {
-            let own = Node("direction", ["placement": "above"], [Node("direction-type", [:], [Node("bracket", ["type": type, "number": "1", "line-end": "down", "line-type": "solid"])])])
+        /// `label`: Verovio draws it with tools/verovio/brackets.patch.
+        func bracket(_ type: String, _ note: Node, _ bar: Node, _ offset: Int, _ label: String? = nil) {
+            let own = Node("direction", ["placement": "above"], [Node("direction-type", [:], [Node("bracket", ["type": type, "number": "1", "line-end": "down", "line-type": "solid"].merging(label.map { ["label": $0] } ?? [:]) { $1 })])])
             if offset > 0 { own.children.append(Node("offset", text: "\(offset)")) }
             if let staff = note.text("staff") { own.children.append(Node("staff", text: staff)) }
             bar.children.insert(own, at: bar.children.firstIndex { $0 === note }!)
@@ -766,16 +788,18 @@ extension Sheet {
                     if last == 0 { continue }
                     let longest = own.parts.indices.max { own.parts[$0].length < own.parts[$1].length }
                     mark.attributes["open"] = mark.attributes["bracket"] ?? "yes"
+                    let isOpen = mark.attributes["open"] == "yes", shows = mark.attributes["show-number"] ?? "actual"
+                    let actual = mark.text("tuplet-actual/tuplet-number") ?? own.parts[0].first.text("time-modification/actual-notes"), normal = mark.text("tuplet-normal/tuplet-number") ?? own.parts[0].first.text("time-modification/normal-notes")
                     for (place, part) in own.parts.enumerated().reversed() {
                         let start = place > 0 ? mark.copy() : mark, stop = place < last ? end.copy() : end
                         if place > 0 { add(start, to: part.first) }
                         if place < last { add(stop, to: part.last) }
                         start.attributes["over"] = "\((place < last ? 1 : 0) + (place > 0 ? 2 : 0))"
                         (start.attributes["bracket"], stop.attributes["bracket"]) = ("no", "no")
-                        if place != longest { start.attributes["show-number"] = "none" }
+                        if isOpen || place != longest { start.attributes["show-number"] = "none" }
                     }
-                    if mark.attributes["open"] == "yes" {
-                        bracket("start", own.parts[0].first, own.parts[0].bar, 0)
+                    if isOpen {
+                        bracket("start", own.parts[0].first, own.parts[0].bar, 0, shows == "none" ? nil : [actual, shows == "both" ? normal : nil].compactMap { $0 }.joined(separator: ":"))
                         // As far as the head of the last note goes.
                         bracket("stop", note, bar, length / 3)
                     }
@@ -926,7 +950,7 @@ extension Piece {
             // Two voices may be tied to one note.
             let end = ends[tie.next] ?? b.end, last = b.end > b.start ? b.last ?? b.start : a.last, begin = b.end > b.start || ends[tie.next] == nil ? b.start : a.end
             ends[tie.next] = end
-            notes[struck] = Note(key: a.key, start: a.start, end: max(a.end, end), staff: a.staff, voice: a.voice, touch: a.touch, last: last, ornament: a.ornament)
+            notes[struck] = Note(key: a.key, start: a.start, end: max(a.end, end), staff: a.staff, voice: a.voice, touch: a.touch, last: last, marks: a.marks.union(b.marks.intersection(.fermata)), ornament: a.ornament)
             // With those that the line holds on from there: they have no time of their own.
             for index in notes.indices where index == tie.next || notes[index].key == b.key && notes[index].start == b.start && notes[index].end == b.start && notes[index].touch != .grace {
                 notes[index] = Note(key: b.key, start: a.start, end: a.start, staff: notes[index].staff, voice: notes[index].voice, touch: .plain)

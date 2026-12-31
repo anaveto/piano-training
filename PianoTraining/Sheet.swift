@@ -154,33 +154,44 @@ struct Sheet: Codable, Equatable {
 
     func sharps(at bar: Int) -> Int { bars[...bar].last { $0.sharps != nil }?.sharps ?? 0 }
     func time(at bar: Int) -> Time { bars[...bar].last { $0.time != nil }?.time ?? Time() }
-    /// How each bar is counted: as the page says, else as the notes of all bars in this metre lie.
-    var metres: [Metre] {
+    /// How each bar is counted: as the page says, else as the notes of all bars in this metre lie, and as its own do where uneven groups take turns.
+    var metres: [Metre] { counts.map(\.own) }
+    private var counts: [(all: Metre, own: Metre)] {
         var times: [Time] = [], notes: [[Range<Int>]] = [], own: [Int] = []
         for (number, bar) in bars.enumerated() {
             if let time = bar.time ?? (number == 0 ? Time() : nil), time != own.last.map({ times[$0] }) {
                 if let old = times.firstIndex(of: time) { own.append(old) } else {
                     own.append(times.count)
                     times.append(time)
-                    notes.append([])
                 }
             } else { own.append(own.last!) }
+            notes.append([])
             // An upbeat is the end of a bar; others that are not whole say nothing.
             let whole = times[own[number]].ticks, ticks = ticks(of: number), into = whole - ticks
             guard into == 0 || number == 0 && into > 0 else { continue }
             for voice in bar.voices {
                 let starts = Self.starts(voice.events, bar: ticks)
                 for (index, event) in voice.events.enumerated() where !event.isGrace && starts[index] < starts[index + 1] && (!event.pitches.isEmpty || starts[index + 1] - starts[index] < whole) {
-                    notes[own[number]] += Array(repeating: into + starts[index]..<into + starts[index + 1], count: max(1, event.pitches.count))
+                    notes[number] += Array(repeating: into + starts[index]..<into + starts[index + 1], count: max(1, event.pitches.count))
                 }
             }
         }
-        let all = zip(times, notes).map { time, notes in time.counted ?? time.groups.map { Metre($0, time.unit) } ?? Metre(time.beats, time.unit, notes: notes) }
-        return own.map { all[$0] }
+        var counts: [(all: Metre, own: Metre)] = own.map { _ in (Metre([4], 4), Metre([4], 4)) }
+        for (kind, time) in times.enumerated() {
+            let inside = own.indices.filter { own[$0] == kind }, notes = inside.map { notes[$0] }
+            let all = time.counted ?? time.groups.map { Metre($0, time.unit) } ?? Metre(time.beats, time.unit, notes: notes.flatMap { $0 })
+            for (bar, metre) in zip(inside, time.groups == nil ? all.each(notes) : notes.map { _ in all }) { counts[bar] = (all, metre) }
+        }
+        return counts
     }
     func ticks(of bar: Int) -> Int { bars[bar].ticks ?? time(at: bar).ticks }
+    /// As it is shown and played: a bar with too many notes is as long as they are.
+    func length(of bar: Int) -> Int {
+        let whole = ticks(of: bar)
+        return bars[bar].voices.reduce(whole) { max($0, Self.starts($1.events, bar: whole).last!) }
+    }
     /// The tick at which each bar begins, and the end of the last one.
-    var begins: [Int] { bars.indices.reduce(into: [0]) { $0.append($0.last! + ticks(of: $1)) } }
+    var begins: [Int] { bars.indices.reduce(into: [0]) { $0.append($0.last! + length(of: $1)) } }
     /// At its beginning.
     func clef(_ staff: Int, at bar: Int) -> Clef {
         if let own = bars[bar].clefs.last(where: { $0.staff == staff && $0.tick == 0 }) { return own }
@@ -207,12 +218,12 @@ struct Sheet: Codable, Equatable {
         return ends.contains { $0 > 0 } ? ends.max()! : ends.min() ?? 0
     }
 
-    /// To be shown and played: a bar with too many notes is as long as they are.
+    /// To be shown and played: each bar has the time that its notes take.
     var fitted: Sheet {
         var out = self
         for bar in bars.indices {
-            let whole = ticks(of: bar), end = bars[bar].voices.map { Self.starts($0.events, bar: whole).last! }.max() ?? 0
-            if end > whole { out.bars[bar].ticks = end }
+            let length = length(of: bar)
+            if length > ticks(of: bar) { out.bars[bar].ticks = length }
         }
         return out
     }
@@ -299,7 +310,7 @@ struct Sheet: Codable, Equatable {
         out.bars = Array(bars[range])
         out.bars[0].sharps = sharps(at: range.lowerBound)
         out.bars[0].time = time(at: range.lowerBound)
-        for (bar, metre) in zip(out.bars.indices, metres[range]) {
+        for (bar, metre) in zip(out.bars.indices, counts[range].map(\.all)) {
             if let time = out.bars[bar].time, time.groups == nil, metre != Metre(time.beats, time.unit) { out.bars[bar].time!.counted = metre }
         }
         out.bars[0].swing = swing(at: range.lowerBound)
@@ -327,6 +338,14 @@ struct Sheet: Codable, Equatable {
         if hasNotes { out.bars.append(last) }
         return out
     }
+
+    /// A short bar at the beginning is an upbeat and has no number: as in print, the first full bar is bar 1.
+    var hasUpbeat: Bool { bars.count > 1 && ticks(of: 0) < time(at: 0).ticks }
+    func number(_ bar: Int) -> Int { bar + (hasUpbeat ? 0 : 1) }
+    func name(_ bars: Range<Int>) -> String {
+        let last = number(bars.upperBound - 1), first = min(last, max(1, number(bars.lowerBound)))
+        return last == 0 ? "upbeat" : first == last ? "bar \(first)" : "bars \(first) to \(last)"
+    }
 }
 
 extension Sheet.Pitch {
@@ -351,14 +370,6 @@ extension Sheet.Length {
 // MARK: - From MusicXML
 
 extension Sheet {
-    /// A short bar at the beginning is an upbeat and has no number: as in print, the first full bar is bar 1.
-    var hasUpbeat: Bool { bars.count > 1 && ticks(of: 0) < time(at: 0).ticks }
-    func number(_ bar: Int) -> Int { bar + (hasUpbeat ? 0 : 1) }
-    func name(_ bars: Range<Int>) -> String {
-        let last = number(bars.upperBound - 1), first = min(last, max(1, number(bars.lowerBound)))
-        return last == 0 ? "upbeat" : first == last ? "bar \(first)" : "bars \(first) to \(last)"
-    }
-
     /// A voice of a bar as it is read. `end`: how far it is by the times of the file. `written`: by the lengths of its notes; the file, which rounds them, is
     /// beside it by up to a tick for each note of a group.
     private struct Lane {

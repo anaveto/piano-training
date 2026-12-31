@@ -56,7 +56,7 @@ struct SignPicture: View {
 }
 
 /// All signs with their names and meanings: behind the info button of the editor, and in Theory.
-struct SignsPage: View {
+struct SignsPage: OpenPage {
     /// Also how the editor itself is used.
     var showsWays = false
 

@@ -76,7 +76,7 @@ extension Sheet {
 
     /// The beats that begin in a bar, from its beginning; an upbeat has the last ones.
     private func beats(in bar: Int) -> [Int] {
-        let lengths = metres[bar].lengths, whole = lengths.reduce(0, +), own = ticks(of: bar), late = own < whole ? whole - own : 0
+        let lengths = metres[bar].lengths, whole = lengths.reduce(0, +), own = length(of: bar), late = own < whole ? whole - own : 0
         var out: [Int] = [], now = -late, index = 0
         while now < own { if now >= 0 { out.append(now) }; now += lengths[index % lengths.count]; index += 1 }
         return out.first == 0 ? out : [0] + out
@@ -109,7 +109,7 @@ extension Sheet {
             let starts = Self.starts(own.events, bar: ticks(of: bar)), number = lane(bar, voice).number
             for (index, event) in own.events.enumerated() where event.gap == nil {
                 let from = begins[bar] + starts[index], spot = Spot(bar: bar, voice: voice, event: index, pitch: nil)
-                guard event.isGrace ? small.map { $0.voice == voice && $0.event == index } == true : from <= tick && tick < begins[bar] + starts[index + 1] else { continue }
+                guard event.isGrace ? small.map({ $0.voice == voice && $0.event == index }) == true : from <= tick && tick < begins[bar] + starts[index + 1] else { continue }
                 if event.pitches.isEmpty { out.append((spot, own.staff, number == 0 ? 1000 : -1000)) }
                 for pitch in event.pitches.indices { out.append((Spot(bar: bar, voice: voice, event: index, pitch: pitch), staff(of: spot, pitch), event.pitches[pitch].step)) }
             }

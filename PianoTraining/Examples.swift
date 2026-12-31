@@ -35,7 +35,8 @@ struct Example {
             if !isSecret { (from, to) = (marked.lowerBound, end ?? marked.upperBound) }
         }
         hidden = []
-        if let stop { hidden = Set(all.filter { notes[$0].start >= stop }) }
+        // With the rests: they would stand alone.
+        if let stop { hidden = Set(notes.indices.filter { notes[$0].start >= stop }) }
         self.piece = piece
         let tick = 60 / Double(tempo) / 480
         var sounds: [Sheet.Sounding] = []

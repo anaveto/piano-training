@@ -376,14 +376,14 @@ enum KnownPiece {
         case .sign:
             guard let read = own.read, let known = own.known else { return false }
             // A sign that was read and is not to be seen: a finger number, a stroke. A double flat is no shape of its own here.
-            if own.readNeeds, own.signs[read.alter].map({ $0 >= 0.6 }) ?? true { return false }
+            if own.readNeeds, own.signs[read.alter].map({ $0 >= 0.7 }) ?? true { return false }
             if !own.knownNeeds { return own.readNeeds }
             return isOdd && own.signs.max { $0.value < $1.value }.map { $0.key == known.alter && $0.value >= 0.7 } ?? false
-        case .other: return own.atRead ?? 1 < (isOdd ? 0.6 : 0.45) && own.atKnown ?? 0 >= 0.7 && !extra.contains(own.known!.key)
+        case .other: return own.atRead ?? 1 < (isOdd ? 0.6 : 0.45) && own.atKnown ?? 0 >= 0.65 && !extra.contains(own.known!.key)
         // Where no head is found the place may be wrong: nothing that was read goes out.
         case .extra: return false
         // A rest was read where a head stands; a note that is there already does not come twice.
-        case .missing: return (isOdd || own.isRest) && own.atKnown ?? 0 >= (own.isRest ? 0.7 : 0.85) && !extra.contains(own.known!.key) && !own.isThere
+        case .missing: return (isOdd || own.isRest) && own.atKnown ?? 0 >= (own.isRest ? 0.65 : 0.8) && !extra.contains(own.known!.key) && !own.isThere
         }
     }
 
@@ -490,6 +490,8 @@ enum KnownPiece {
     private static func words(_ own: Difference) -> String {
         func name(_ pitch: Sheet.Pitch) -> String { Music.letters[((pitch.step % 7) + 7) % 7] + ([-2: "𝄫", -1: "♭", 1: "♯", 2: "𝄪"][pitch.alter] ?? "") }
         return switch own.kind {
+        // The same letter in another octave.
+        case .other where name(own.known!) == name(own.read!): "\(name(own.known!)) \(own.known!.step > own.read!.step ? "higher" : "lower")"
         case .sign, .other: "\(name(own.known!)) for \(name(own.read!))"
         case .extra: "no \(name(own.read!))"
         case .missing: "\(name(own.known!)) added"

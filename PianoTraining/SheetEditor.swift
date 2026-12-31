@@ -132,7 +132,8 @@ struct SheetEditor: View {
     private struct Calm { let pick: Pick, keys: Keys, cursor: Spot?, span: (id: String, from: Spot)?, waits: Bool, said: String? }
     @MainActor @Observable fileprivate final class Lines { var frames: [Int: CGRect] = [:] }
     private struct Seen: Equatable { let count: Int, bar: Int }
-    private struct Moment { let name: String, sheet: Sheet, cursor: Spot?, fixes: ScanFixes }
+    /// `left`: what was chosen when the step was done.
+    private struct Moment { let name: String, sheet: Sheet, cursor: Spot?, fixes: ScanFixes, pick: Pick; var left: Pick? }
 
     private var odd: [Int] { sheet.bars.indices.filter { sheet.excess($0) != 0 && !(sheet.bars[$0].ticks != nil) || sheet.bars[$0].isRepaired } }
     private var isScan: Bool { picture != nil }
@@ -179,6 +180,7 @@ struct SheetEditor: View {
             .toolbar {
                 ToolbarItemGroup(placement: .topBarLeading) {
                     Button("Cancel") { if before.isEmpty && !draft.isNew { close() } else { leaves = true } }
+                        .confirmationDialog(draft.isNew ? "Leave without saving?" : "Leave without the changes?", isPresented: $leaves, titleVisibility: .visible) { Button("Leave", role: .destructive) { close() } }
                     Button("Undo", systemImage: "arrow.uturn.backward") { undo() }.disabled(before.isEmpty).keyboardShortcut("z")
                     Button("Redo", systemImage: "arrow.uturn.forward") { redo() }.disabled(after.isEmpty).keyboardShortcut("z", modifiers: [.command, .shift])
                 }
@@ -191,11 +193,10 @@ struct SheetEditor: View {
                         // An exercise has two buttons for its end, and needs their room.
                         if draft.work.isExercise == true { Button("Title, key, metre", systemImage: "character.cursor.ibeam") { showsFacts = true } } else { Button("Title, key, metre") { showsFacts = true } }
                         Button(listening == nil && recorder == nil ? "Listen" : "Stop", systemImage: listening == nil && recorder == nil ? "speaker.wave.2.fill" : "stop.fill") { recorder != nil ? stopRecording() : listening == nil ? listen() : hush() }
-                        if draft.work.isExercise == true, draft.isNew, leave != nil { KeepButtons(isReady: hasNotes && recorder == nil) { confirm(starts: $0) } } else { Button(draft.work.isExercise == true ? "Done" : "Confirm") { confirm() }.buttonStyle(.main).fixedSize().disabled(!hasNotes || recorder != nil) }
+                        if draft.work.isExercise == true, draft.isNew, leave != nil { KeepButtons(isReady: hasNotes && recorder == nil) { confirm(starts: $0) } } else { Button("Done") { confirm() }.buttonStyle(.main).fixedSize().disabled(!hasNotes || recorder != nil) }
                     }
                 }
             }
-            .confirmationDialog(draft.isNew ? "Leave without saving?" : "Leave without the changes?", isPresented: $leaves, titleVisibility: .visible) { Button("Leave", role: .destructive) { close() } }
             .sheet(isPresented: $showsFacts) { Facts(sheet: sheet, bar: first?.bar ?? 0, follows: isScan) { new in Touched.name = "Title, key, metre"; edit { $0 = new } } }
             .sheet(isPresented: $showsSigns) { NavigationStack { SignsPage(showsWays: true).toolbar { Button("Done") { showsSigns = false } } }.presentationSizing(.page) }
             .alert("The picture was not read", isPresented: Binding { problem != nil } set: { if !$0 { problem = nil } }) {
@@ -348,7 +349,10 @@ struct SheetEditor: View {
 
     /// One line for each step: by what, and what stood there and what came. For a piece from a photo with that photo's number.
     private func note(_ text: String) { log.notice("editor \(draft.work.id)\((photo ?? draft.work.photo).map { ", photo \($0)" } ?? ""): \(text)") }
-    private func change(from old: Sheet, by name: String? = nil) { note("\(name ?? Touched.name): \(sheet.told(from: old))") }
+    private func change(from old: Sheet, by name: String? = nil) {
+        if !before.isEmpty { before[before.count - 1].left = pick }
+        note("\(name ?? Touched.name): \(sheet.told(from: old))")
+    }
     /// A button or a gesture that does nothing says why, on the page and in the log.
     private func refuse(_ text: String) {
         said = text
@@ -387,27 +391,29 @@ struct SheetEditor: View {
     }
 
     private func remember() { (before, after) = ((before + [now(Touched.name)]).suffix(200), []) }
-    private func now(_ name: String) -> Moment { Moment(name: name, sheet: sheet, cursor: cursor, fixes: fixes) }
-    /// The choice stays where it is, too: the page says what came back. What is written goes on from where it was.
-    private func restore(_ own: Moment, by name: String) {
-        let old = sheet
+    private func now(_ name: String) -> Moment { Moment(name: name, sheet: sheet, cursor: cursor, fixes: fixes, pick: pick) }
+    /// The choice stays where it is, too: the page says what came back. Where the step itself had to choose another note, as beside a deleted one, the note of before
+    /// is chosen again, unless the user has gone elsewhere since. What is written goes on from where it was. Returns the way back.
+    private func restore(_ own: Moment, by name: String) -> Moment {
+        var back = now(own.name)
         (sheet, fixes) = (own.sheet, own.fixes)
-        follow(from: old)
+        follow(from: back.sheet)
+        if back.pick == own.left { pick = own.pick }
         if keys == .write { cursor = own.cursor }
-        change(from: old, by: name)
+        back.left = pick
+        note("\(name): \(sheet.told(from: back.sheet))")
         said = "\(name): \(own.name)."
+        return back
     }
 
     private func undo() {
         guard let last = before.popLast() else { return }
-        after.append(now(last.name))
-        restore(last, by: "Undone")
+        after.append(restore(last, by: "Undone"))
     }
 
     private func redo() {
         guard let next = after.popLast() else { return }
-        before.append(now(next.name))
-        restore(next, by: "Made again")
+        before.append(restore(next, by: "Made again"))
     }
 
     /// What the tools change: all that is chosen, or while the keys write on the note written last.
@@ -918,11 +924,11 @@ struct SheetEditor: View {
     @ViewBuilder private func status(_ isWhole: Bool) -> some View {
         let words = Text(state).accessibilityIdentifier("State"), buttons = HStack(spacing: 8) { asWhole }
         if isWhole {
-            HStack(spacing: 8) { words.lineLimit(1); things; Spacer(minLength: 0); buttons }
+            HStack(spacing: 8) { words.lineLimit(1); things; Spacer(minLength: 0); buttons; toLook }
         } else {
             ViewThatFits(in: .horizontal) {
-                HStack(spacing: 8) { words.lineLimit(2).frame(minWidth: 150, idealWidth: 150, maxWidth: .infinity, alignment: .leading); buttons }
-                VStack(alignment: .leading, spacing: 8) { words.lineLimit(2); ScrollView(.horizontal, showsIndicators: false) { buttons } }
+                HStack(spacing: 8) { words.lineLimit(2).frame(minWidth: 150, idealWidth: 150, maxWidth: .infinity, alignment: .leading); buttons; toLook }
+                VStack(alignment: .leading, spacing: 8) { words.lineLimit(2); HStack(spacing: 8) { ScrollView(.horizontal, showsIndicators: false) { buttons }; toLook } }
             }
         }
     }
@@ -950,6 +956,10 @@ struct SheetEditor: View {
         if keys == .change, pick.bars == nil, let first, sheet.event(first)?.isGrace == true {
             Toggle("Stroke at all small notes", nil, isOn: Binding { sheet.hasStrokes } set: { on in Touched.name = "Stroke at all small notes"; edit { $0.stroke(on) } }).toggleStyle(.button).buttonStyle(.bordered).fixedSize()
         }
+    }
+
+    /// At the end of the row, whatever stands before it: from one bar to the next it stays under the finger.
+    @ViewBuilder private var toLook: some View {
         if !odd.isEmpty { Button { goToOdd() } label: { Label("\(odd.count) to look at", systemImage: "arrow.right").lineLimit(1) }.buttonStyle(.tall).fixedSize().accessibilityLabel("Next bar to look at") }
     }
 
@@ -1013,11 +1023,9 @@ struct SheetEditor: View {
             ForEach(1...5, id: \.self) { finger in SignButton(NoteSign.named["finger-\(finger)"]!, isOn: !target.isEmpty && sheet.has("finger-\(finger)", target)) { put(finger: "\(finger)") } }
             SignButton("No finger", text: "none") { put(finger: nil) }
             SignButton("Other fingers", text: "Other") { entry = Entry(id: "fingers", text: finger(fingers.now) ?? "") }
-            // A change on the key in one tap, as it stands in print.
-            let own = finger(fingers.now)
-            ForEach(1...5, id: \.self) { from in
-                ForEach((1...5).filter { $0 != from }, id: \.self) { to in SignButton("Finger \(from), then \(to)", text: "\(from)–\(to)", isOn: own == "\(from)-\(to)") { put(finger: "\(from)-\(to)") } }
-            }
+            // A change on the key in one tap, as it stands in print. In one grid no two keys may have the same id, or one of them is not drawn.
+            let own = finger(fingers.now), changes = (1...5).flatMap { from in (1...5).filter { $0 != from }.map { (from, $0, "\(from)-\($0)") } }
+            ForEach(changes, id: \.2) { from, to, both in SignButton("Finger \(from), then \(to)", text: "\(from)–\(to)", isOn: own == both) { put(finger: both) } }
         case .words:
             signs(rest)
             ForEach(Self.frequent, id: \.self) { word in SignButton(word, text: word) { let on = target; edit { try $0.write("words", word, on: on) } }.disabled(first == nil) }
@@ -1038,12 +1046,12 @@ struct SheetEditor: View {
     @ViewBuilder private var lengths: some View {
         let on = target, events = sheet.chosen(on, rests: true).compactMap { sheet.event($0.spot) }
         let all: ((Sheet.Event) -> Bool) -> Bool = { test in !events.isEmpty && events.allSatisfy(test) }
-        ForEach(Array(zip([1, 2, 4, 8, 16, 32, 64, 128], ["Whole", "Half", "Quarter", "Eighth", "Sixteenth", "Thirty-second", "Sixty-fourth", "128th"])), id: \.0) { type, name in
+        ForEach(Array(zip([1, 2, 4, 8, 16, 32, 64, 128], ["Whole", "Half", "Quarter", "Eighth", "Sixteenth", "Thirty-second", "Sixty-fourth", "128th"])), id: \.1) { type, name in
             SignButton(name, glyphs: [[1: 0xECA2, 2: 0xECA3, 4: 0xECA5, 8: 0xECA7, 16: 0xECA9, 32: 0xECAB, 64: 0xECAD, 128: 0xECAF][type]!], isOn: keys == .write ? length.type == type : all { $0.length.type == type }) { setLength { if $0.type == 0 { $0.dots = 0 }; $0.type = type } }
         }
-        ForEach([1, 2], id: \.self) { dots in
+        ForEach(Array(zip([1, 2], ["Dot", "Two dots"])), id: \.1) { dots, name in
             let isOn = keys == .write ? length.dots == dots : all { $0.length.dots == dots }
-            SignButton(dots == 1 ? "Dot" : "Two dots", glyphs: Array(repeating: 0xECB7, count: dots), isOn: isOn) { setLength { $0.dots = isOn ? 0 : dots } }
+            SignButton(name, glyphs: Array(repeating: 0xECB7, count: dots), isOn: isOn) { setLength { $0.dots = isOn ? 0 : dots } }
         }
         SignButton("Rest", glyphs: [0xE4E5], isOn: keys == .change && all { $0.pitches.isEmpty }) { rest() }
         SignButton("Higher", image: "arrow.up") { move(1) }
@@ -1075,10 +1083,7 @@ struct SheetEditor: View {
     }
 
     /// How many notes the chosen ones would be as one group, where they are not that already.
-    private var groupOffered: Int? {
-        guard keys == .change, pick.bars == nil, sheet.chosen(pick, rests: true).count > 1, let count = sheet.offer(on: pick, inside: isInside ? true : nil)?.actual else { return nil }
-        return sheet.group(of: pick)?.actual == count ? nil : count
-    }
+    private var groupOffered: Int? { keys == .change && pick.bars == nil && sheet.chosen(pick, rests: true).count > 1 ? sheet.offered(on: pick, inside: isInside) : nil }
 
     /// Notes as a group of any number: the one that they are themselves first, the usual ones beside it, every other one by steps or typed.
     private var grouping: some View {
@@ -1277,7 +1282,7 @@ struct SheetEditor: View {
     private func record() {
         hush()
         let bar = first?.bar ?? 0
-        recorder = Recorder(player, bar: bar, tempo: sheet.tempo, metre: sheet.metres[bar])
+        recorder = Recorder(player, Store.shared.settings, bar: bar, tempo: sheet.tempo, metre: sheet.metres[bar])
     }
 
     private func stopRecording() {
@@ -1308,17 +1313,17 @@ final class Recorder {
     private(set) var played: [Sheet.Played] = []
     private var task: Task<Void, Never>?
 
-    init(_ player: Player, bar: Int, tempo: Int, metre: Metre) {
+    init(_ player: Player, _ settings: Settings, bar: Int, tempo: Int, metre: Metre) {
         (self.player, self.bar, tick) = (player, bar, 1 / (8 * Double(tempo)))
-        let first = Settings(), beats = Beats(metre), whole = metre.ticks, tick = tick, start = SightReader.now + 0.5 + Double(whole) * tick
+        let beats = Beats(metre), whole = metre.ticks, tick = tick, start = SightReader.now + 0.5 + Double(whole) * tick
         self.start = start
-        player.startClicks(weak: 0.6, between: Float(first.betweenBeat) / 100)
+        player.startClicks(settings)
         task = Task {
             var next = -metre.lengths.count
             while !Task.isCancelled {
                 while case let beat = beats[next], start + Double(beat.tick) * tick < SightReader.now + 0.5 {
                     player.click(at: start + Double(beat.tick) * tick, strong: beat.isStrong)
-                    for part in Ticks.places(beat, Double(beat.length) * tick, [], first) { player.click(at: start + Double(part) * tick, strong: false, between: true) }
+                    for part in Ticks.places(beat, Double(beat.length) * tick, [], settings) { player.click(at: start + Double(part) * tick, strong: false, between: true) }
                     next += 1
                 }
                 try? await Task.sleep(for: .milliseconds(50))
@@ -1353,8 +1358,12 @@ private struct Facts: View {
     @State var follows: Bool
     let done: (Sheet) -> Void
     @State private var isHere = false
+    /// As it was when the page opened.
+    @State private var before: Sheet?
+    @State private var leaves = false
 
     private var from: Int { isHere ? bar : 0 }
+    private var isChanged: Bool { before.map { $0 != sheet } ?? false }
 
     var body: some View {
         NavigationStack {
@@ -1396,12 +1405,20 @@ private struct Facts: View {
             .navigationTitle("Title, key, metre")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                Button("Done") {
-                    done(sheet)
-                    dismiss()
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Cancel") { if isChanged { leaves = true } else { dismiss() } }
+                        .confirmationDialog("Leave without the changes?", isPresented: $leaves, titleVisibility: .visible) { Button("Leave", role: .destructive) { dismiss() } }
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Done") {
+                        done(sheet)
+                        dismiss()
+                    }
                 }
             }
         }
+        .interactiveDismissDisabled(isChanged)
+        .onAppear { if before == nil { before = sheet } }
         .presentationSizing(.page)
     }
 }

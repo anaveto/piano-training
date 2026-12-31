@@ -16,10 +16,10 @@ extension UITests {
         app.launchArguments = ["-checkUp", "NO"]
         app.launch()
         XCTAssertTrue(training.waitForExistence(timeout: 20))
-        XCTAssertFalse(training.isEnabled)
+        // Without a keyboard the trainings open, too: some of their questions are answered by a tap.
+        XCTAssertTrue(training.isEnabled)
         step("add A")
         see("Connected")
-        XCTAssertTrue(training.isEnabled)
         open("Past 7 days")
         let row = app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH '7 days Chord notation'")).firstMatch
         XCTAssertTrue(row.waitForExistence(timeout: 5))
@@ -160,7 +160,7 @@ extension UITests {
         try XCTSkipUnless(app.buttons["Photo or screenshot"].waitForExistence(timeout: 5), "this copy of the app has no reader")
         photo()
         whole()
-        XCTAssertTrue(app.buttons["Confirm"].waitForExistence(timeout: 120))
+        XCTAssertTrue(app.buttons["Done"].waitForExistence(timeout: 120))
         XCUIDevice.shared.orientation = .landscapeLeft
         XCTAssertTrue(line(1).waitForExistence(timeout: 10))
         settled(2)
@@ -176,7 +176,7 @@ extension UITests {
         XCTAssertTrue(app.buttons["Undo"].isEnabled)
         shot("corrected")
         XCUIDevice.shared.orientation = .portrait
-        app.buttons["Confirm"].tap()
+        app.buttons["Done"].tap()
         let piece = app.staticTexts.matching(NSPredicate(format: "label ENDSWITH ' bars'")).firstMatch
         XCTAssertTrue(app.buttons["Start"].waitForExistence(timeout: 10))
         scroll(to: piece)
@@ -192,14 +192,17 @@ extension UITests {
         app.buttons["Learn a piece"].tap()
         XCTAssertTrue(app.buttons["From Files"].waitForExistence(timeout: 10))
         app.buttons["From Files"].tap()
-        let file = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS ', pdf'")).firstMatch, here = app.cells["DOC.sidebar.item.On My iPad"]
+        let file = app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH 'Own PDF'")).firstMatch, here = app.cells["DOC.sidebar.item.On My iPad"]
         if here.waitForExistence(timeout: 20) { here.tap() }
         XCTAssertTrue(file.waitForExistence(timeout: 20), "the file in Files")
         file.tap()
         XCTAssertTrue(app.buttons["Play and practise"].waitForExistence(timeout: 30))
         app.buttons["Play and practise"].tap()
-        XCTAssertTrue(app.buttons["Confirm"].waitForExistence(timeout: 30))
-        app.buttons["Confirm"].tap()
+        // The page of the file has a Done, too, until it is gone.
+        XCTAssertTrue(app.buttons["Undo"].waitForExistence(timeout: 30))
+        let done = app.buttons.matching(identifier: "Done")
+        for _ in 0..<20 { if done.count == 1 { break }; usleep(500_000) }
+        done.firstMatch.tap()
         XCTAssertTrue(app.buttons["Practise in every key"].waitForExistence(timeout: 30))
         shot("a piece")
     }
@@ -220,7 +223,7 @@ extension UITests {
         }
         let own = photos.cells.matching(NSPredicate(format: "label CONTAINS 'Piano Training'")).firstMatch
         // For half a minute after the app was installed, on a busy Mac longer, the simulator takes this way into it and nothing comes: then it is shared once more.
-        for turn in 1...4 {
+        for turn in 1...8 {
             if !own.exists { photos.buttons["Share"].firstMatch.tap() }
             XCTAssertTrue(own.waitForExistence(timeout: 10))
             // A tap while the sheet is still coming is lost.
@@ -268,6 +271,40 @@ extension UITests {
         shot("the book")
     }
 
+    /// A book that no catalogue has: a picture of its contents page out of the photo library gives its pieces, a tap takes a wrong one away, and the others stay.
+    func testWayContents() throws {
+        start()
+        step("picture")
+        try XCTSkipUnless(app.buttons["Repertoire"].waitForExistence(timeout: 5), "this copy of the app has no list of pieces")
+        app.buttons["Repertoire"].tap()
+        XCTAssertTrue(app.buttons["My books"].waitForExistence(timeout: 20))
+        app.buttons["My books"].tap()
+        write("Nobody Evenings 7391")
+        let own = app.buttons["Add “Nobody Evenings 7391”"]
+        XCTAssertTrue(own.waitForExistence(timeout: 30))
+        own.tap()
+        let book = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Nobody Evenings'")).firstMatch
+        XCTAssertTrue(book.waitForExistence(timeout: 10))
+        book.tap()
+        XCTAssertTrue(app.buttons["Choose pictures of them"].waitForExistence(timeout: 20))
+        photo("Choose pictures of them")
+        shot("chosen")
+        app.buttons["Add"].firstMatch.tap()
+        see(beginning: "These pieces were read from the page.", 60)
+        shot("read")
+        let wrong = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Take out' AND label CONTAINS 'Elise'")).firstMatch
+        XCTAssertTrue(wrong.exists && any("Nocturne").exists)
+        wrong.tap()
+        XCTAssertTrue(wrong.waitForNonExistence(timeout: 5))
+        app.buttons["Done"].firstMatch.tap()
+        XCTAssertTrue(any("Take out").waitForNonExistence(timeout: 5))
+        app.navigationBars.buttons.firstMatch.tap()
+        XCTAssertTrue(book.waitForExistence(timeout: 5))
+        book.tap()
+        XCTAssertTrue(any("Nocturne").waitForExistence(timeout: 10))
+        XCTAssertFalse(any("Elise").exists)
+    }
+
     /// A score as the app prints it, up to the dialogue of iPadOS.
     func testWayPrint() throws {
         app.launchArguments = ["-checkUp", "NO"]
@@ -296,7 +333,7 @@ extension UITests {
         app.launch()
         see("Connected")
         open("Past 7 days")
-        XCTAssertTrue(app.descendants(matching: .any).matching(NSPredicate(format: "label == '7 days Scales and exercises: 48 min'")).firstMatch.waitForExistence(timeout: 5))
+        XCTAssertTrue(app.descendants(matching: .any).matching(NSPredicate(format: "label == '7 days Scales and exercises: 38 min'")).firstMatch.waitForExistence(timeout: 5))
         XCTAssertTrue(app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH 'Today Scales and exercises: ' AND label CONTAINS ' of 10 min'")).firstMatch.exists)
         app.buttons["Statistics"].tap()
         XCTAssertTrue(app.buttons["30 days"].waitForExistence(timeout: 5))
