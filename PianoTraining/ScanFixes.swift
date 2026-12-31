@@ -125,7 +125,8 @@ extension Sheet {
                 }
             }
         }
-        for bar in change.bars where out.bars.indices.contains(bar) { out.bars[bar].sortSigns() }
+        // Bars that were taken over whole stand as they were, to the order of their signs.
+        if change.swap?.arcs == nil { for bar in change.bars where out.bars.indices.contains(bar) { out.bars[bar].sortSigns() } }
         self = out
     }
 
