@@ -42,6 +42,8 @@ struct ErrorsView: View {
             ForEach(ranked, id: \.name) { TallyRow(name: $0.name, tally: $0.tally, color: color, hasLongNames: subject.hasLongNames(ranked.map(\.name)), most: ranked.map(\.tally.count).max()!) }
         }
         .frame(minHeight: 36 + Self.row * Double(rows), alignment: .top)
+        // Its line of choices has no room for larger words, and the more height it takes the fewer rows there are.
+        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         .onAppear { if fallsBack { own = statistics.session(subject).isEmpty } }
     }
 }

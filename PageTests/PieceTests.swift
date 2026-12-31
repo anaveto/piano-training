@@ -83,7 +83,7 @@ import Testing
     @Test(arguments: [(1, 40), (4, 40), (3, 12)]) func aBreakKeepsThePlace(_ line: Int, _ bars: Int) async throws {
         Made.begin()
         Made.piece(bars)
-        Drawn.step("silent")
+        Drawn.step("silent"); defer { Drawn.step("loud") }
         let part = SightReader.Part(id: Pieces.shared.all[0].id, bars: 0..<bars, tempo: 300)
         let app = try await Visit(on: NavigationStack { SightReadingView(Drawn.player, Drawn.statistics, Courses.shared[.passages], Settings(), waiting: false, part: part) })
         /// The line at the top of the page.
