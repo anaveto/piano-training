@@ -75,6 +75,26 @@ import Testing
         reader.stop()
     }
 
+    /// "Once more" in a break: the melody sounds again and is looked for again, and counts for nothing; then comes what was next.
+    @Test(arguments: [true, false]) func onceMore(_ isFree: Bool) throws {
+        let (reader, hand) = try reader(3, #","tempo":120,"isFree":\#(isFree)"#)
+        hand.go(Clock.now + 100) { reader.answered >= 2 && reader.playing >= 2 }
+        reader.pause()
+        let first = reader.passages[1], next = reader.passages[2...].last { $0.tapping?.isHeard != true }.map(keys), score = reader.score, heard = player.performed.count
+        #expect(reader.canRepeat(first) && !reader.canRepeat(reader.passages[0]), "\(reader.phase)")
+        reader.onceMore(first)
+        let place = reader.playing
+        #expect(reader.passages[place].tapping?.isHeard == true && keys(reader.passages[place + 1]) == keys(first) && reader.passages[place + 1].isRepeated)
+        reader.resume()
+        hand.go(Clock.now + 100) { reader.answered >= place + 2 }
+        #expect(player.performed.count > heard && reader.passages[place + 1].isDone)
+        #expect((reader.score.right, reader.score.answers) == (score.right, score.answers), "it counts")
+        hand.go(Clock.now + 100) { reader.answered >= place + 4 }
+        #expect(next == nil || reader.passages[(place + 2)...].contains { keys($0) == next }, "what was next is gone")
+        #expect(reader.score.answers > score.answers)
+        reader.stop()
+    }
+
     /// A message comes before a melody is heard, not between it and the player's turn.
     @Test(arguments: [true, false]) func aMessageComesBeforeIt(_ isFree: Bool) throws {
         let (reader, hand) = try reader(1, #","tempo":120,"isFree":\#(isFree)"#), notices = Notices.shared
