@@ -129,18 +129,21 @@ struct PrintSheet: View, Identifiable {
     private func pages(_ score: PrintedScore) -> some View {
         // A staff is four heads of notes high.
         ZoomPage(zoom: zoom, heads: score.paper.page.width / (size / 4)) {
-            LazyVStack(alignment: .leading, spacing: 0) {
+            VStack(alignment: .leading, spacing: 20) {
                 // They go up with the first page: across there is little height for the pages.
-                VStack(alignment: .leading, spacing: 4) { ForEach([staff, fingerings], id: \.name) { Explanation(about: "\($0.name): \($0.about!)") } }.padding(.bottom, 20)
+                VStack(alignment: .leading, spacing: 4) { ForEach([staff, fingerings], id: \.name) { Explanation(about: "\($0.name): \($0.about!)") } }
                 ForEach(score.pages.indices, id: \.self) { page in
-                    ForEach(0..<PageStrip.count, id: \.self) { strip in
-                        PageStrip(score: score, page: page, number: strip, chosen: chosen, tap: writes ? { chosen = $0 } : nil)
-                            .held(by: zoom, [page, strip])
-                            .padding(.bottom, strip == PageStrip.count - 1 ? 20 : 0)
+                    Near(ratio: score.paper.page.width / score.paper.page.height) {
+                        VStack(spacing: 0) {
+                            ForEach(0..<PageStrip.count, id: \.self) { PageStrip(score: score, page: page, number: $0, chosen: chosen, tap: writes ? { chosen = $0 } : nil) }
+                        }
                     }
+                    .accessibilityElement()
+                    .accessibilityLabel("Page \(page + 1)")
+                    .held(by: zoom, page)
                 }
             }
-            .padding([.horizontal, .top], 20)
+            .padding(20)
         }
         .clipped()
     }
@@ -152,7 +155,7 @@ struct PrintSheet: View, Identifiable {
 
         var body: some View {
             let paper = score.paper.page, height = paper.height / Double(Self.count), top = Double(number) * height
-            GeometryReader { area in
+            Near(ratio: paper.width / height) { GeometryReader { area in
                 let scale = area.size.width / paper.width
                 Canvas { context, _ in
                     context.withCGContext { context in
@@ -167,13 +170,9 @@ struct PrintSheet: View, Identifiable {
                 }
                 .contentShape(.rect)
                 .gesture(SpatialTapGesture().onEnded { tap?(score.note(at: CGPoint(x: $0.location.x / scale, y: top + $0.location.y / scale), on: page)?.place) }, isEnabled: tap != nil)
-            }
-            .aspectRatio(paper.width / height, contentMode: .fit)
+            } }
             .background(Color.paper)
             .overlay { Edge(isFirst: number == 0, isLast: number == Self.count - 1).stroke(Color.track).allowsHitTesting(false) }
-            .accessibilityElement()
-            .accessibilityLabel("Page \(page + 1)")
-            .accessibilityHidden(number > 0)
         }
 
         /// The edge of the paper beside this strip.

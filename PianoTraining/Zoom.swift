@@ -117,7 +117,7 @@ import SwiftUI
         scale = new
     }
 
-    /// The lines come only near the place where the page stands: before it grows so many times it goes there at once, and exactly when the line has its new place.
+    /// Only what is near the screen is drawn: before the page grows so many times it goes to its new place at once, and exactly when the line has its own.
     private func reach(_ times: Double) {
         guard let page, let held, let old = frames[held.id] else { return }
         let grown = old.applying(CGAffineTransform(scaleX: times, y: times))
@@ -205,6 +205,25 @@ struct ZoomPage<Content: View>: View {
                 zoom.join(own as? UIScrollView)
             }
         }
+    }
+}
+
+/// A part of a page that is drawn only near the screen. Its room is there from the beginning: so high, or as high as its width says, and each place below it is known at every size.
+/// A `LazyVStack` guesses the heights of all lines above anew at each size, and in a long score what is between the fingers is lost.
+struct Near<Content: View>: View {
+    var height: Double?
+    /// Its width by its height.
+    var ratio = 1.0
+    @ViewBuilder let content: () -> Content
+    @State private var isNear = false
+
+    var body: some View {
+        Group { if let height { Color.clear.frame(height: height) } else { Color.clear.aspectRatio(ratio, contentMode: .fit) } }
+            .overlay(alignment: .top) { if isNear { content() } }
+            .onGeometryChange(for: Bool.self) { area in
+                guard let screen = area.bounds(of: .scrollView) else { return true }
+                return screen.maxY > -0.5 * screen.height && screen.minY < area.size.height + 0.5 * screen.height
+            } action: { isNear = $0 }
     }
 }
 

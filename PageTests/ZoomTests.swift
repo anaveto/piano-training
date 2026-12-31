@@ -16,6 +16,15 @@ private extension CGPoint { var box: CGRect { CGRect(origin: self, size: .zero).
         for _ in 0..<11 { all.append(EditorTests.page) }
         return all
     }()
+    /// The same with lines that are much higher than the others in between, as real scores have them.
+    nonisolated static let uneven: Sheet = {
+        var all = EditorTests.page
+        for number in 1..<12 {
+            if number % 3 != 0 { all.append(Sheet("C7:4 E7:4 G7:4 C8:4 | C8:1 | G7:1 | C7:1", "C2:4 G1:4 E1:4 C1:4 | C1:1 | E1:1 | C2:1")) }
+            all.append(EditorTests.page)
+        }
+        return all
+    }()
     init() {
         Pieces.shared = Pieces(emptyFolder())
         for name in ["editorBesideAcross", "editorBesideUpright"] { UserDefaults.standard.removeObject(forKey: name) }
@@ -90,8 +99,9 @@ private extension CGPoint { var box: CGRect { CGRect(origin: self, size: .zero).
     private func name(_ spot: Spot, in sheet: Sheet) -> String { sheet.said(of: Pick([spot])) }
 
     /// In the middle of a long score, at any speed and while the fingers wander: the bar between them stays there.
-    @Test(arguments: [0.1, 0.3, 1.0]) func thePlaceStays(_ seconds: Double) async throws {
-        let page = try await Page(Self.long, bars: 60..<61), app = page.app, spot = Spot(bar: 60, voice: 0, event: 1, pitch: 0)
+    @Test(arguments: [0.05, 0.1, 0.3, 1.0]) func thePlaceStays(_ seconds: Double) async throws {
+        let bar = try #require(Self.uneven.bars.indices.first { $0 > 90 && Self.uneven.bars[$0].voices[0].events.count > 2 })
+        let page = try await Page(Self.uneven, bars: bar..<bar + 1), app = page.app, spot = Spot(bar: bar, voice: 0, event: 1, pitch: 0)
         let from = try page.head(spot)
         for (a, b, dx, dy) in [(60.0, 180.0, 0.0, 0.0), (60, 180, 40, -30), (180, 90, -40, 30), (60, 240, 0, 0), (240, 40, 0, 0), (240, 40, 0, 0), (240, 40, 0, 0)] {
             let start = try page.head(spot)
@@ -104,7 +114,7 @@ private extension CGPoint { var box: CGRect { CGRect(origin: self, size: .zero).
             #expect(abs(there.y - to.y) < 12 && (!isWide || abs(there.x - to.x) < 12), "\(a) to \(b): \(there), not \(to)")
         }
         #expect(try abs(page.head(spot).x - from.x) < 1 && page.scroll.contentOffset.x == 0)
-        #expect(app.state == "Bar 61" && page.isUntouched)
+        #expect(app.state == "Bar \(bar + 1)" && page.isUntouched)
         try await app.close()
     }
 
@@ -314,7 +324,6 @@ private extension CGPoint { var box: CGRect { CGRect(origin: self, size: .zero).
         for y in stride(from: 20.0, to: page.height / 3, by: 0.4) { for x in stride(from: 15.0, to: page.width - 15, by: 0.8) { if let own = paper.note(at: CGPoint(x: x, y: y), on: 0) { places[own.place] = CGPoint(x: own.box.midX, y: own.box.midY) } } }
         #expect(places.count > 15)
         let scroll = try #require(app.drawn.views(UIScrollView.self).max { $0.bounds.height < $1.bounds.height })
-        /// The first strip stands for the page.
         func there(_ point: CGPoint) throws -> CGPoint { let frame = try #require(app.one("Page 1")).frame, scale = frame.width / page.width; return CGPoint(x: frame.minX + scale * point.x, y: frame.minY + scale * point.y) }
         var wish: [String: String] = [:]
         for (number, own) in places.sorted(by: { $0.key < $1.key }).enumerated().filter({ $0.offset % 5 == 0 }) {

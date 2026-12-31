@@ -613,7 +613,7 @@ struct SheetEditor: View {
     private func notes(isBeside: Bool) -> some View {
         ScrollViewReader { scroll in
             ZoomPage(zoom: zoom, heads: (isBeside ? 2 : 1) * SheetLine.heads) {
-                LazyVStack(spacing: isBeside ? 10 : 18) {
+                VStack(spacing: isBeside ? 10 : 18) {
                     if let page { ForEach(page.rows.indices, id: \.self) { number in row(page, page.rows[number], isBeside).id(number) } }
                 }
                 .padding(12)
@@ -659,12 +659,7 @@ struct SheetEditor: View {
     @ViewBuilder private func row(_ page: Page, _ row: Page.Row, _ isBeside: Bool) -> some View {
         let reading = VStack(spacing: 6) { ForEach(row.lines, id: \.self) { line(page.plate, $0) } }
         if let frame = row.frame, let image = picture?.cgImage {
-            let bars = row.lines.first.flatMap { first in row.lines.last.map { page.plate.engraving.lines[first].lowerBound..<page.plate.engraving.lines[$0].upperBound } } ?? 0..<0
-            let own = (keys == .write ? Pick(Set([cursor].compactMap { $0 })) : pick), spots = sheet.chosen(own, rests: true).filter { bars.contains($0.spot.bar) }.compactMap { sheet.event($0.spot)?.spot }
-            let ground = own.bars == nil || spots.isEmpty ? nil : spots.reduce(CGRect(origin: spots[0], size: .zero)) { $0.union(CGRect(origin: $1, size: .zero)) }.insetBy(dx: -0.012 * frame.width, dy: -0.012 * frame.width).intersection(frame)
-            let scan = ScanLine(picture: image, frame: frame, marks: own.bars == nil ? spots : [], ground: ground) { place in
-                if let spot = sheet.spot(near: place, within: 0.05 * frame.width, in: bars) { tap(spot, spot.bar) }
-            }.held(by: zoom, "picture \(row.lines.first ?? -1)")
+            let scan = Near(ratio: frame.width / frame.height) { self.scan(page, row, image, frame) }.held(by: zoom, "picture \(row.lines.first ?? -1)")
             if isBeside {
                 HStack(spacing: 10) {
                     scan.frame(maxWidth: .infinity)
@@ -674,15 +669,34 @@ struct SheetEditor: View {
         } else { reading }
     }
 
-    private func line(_ plate: Plate, _ number: Int) -> some View {
-        let own = sheetLine(plate, number)
-        return VStack(spacing: 0) {
-            SwingMarks(plate.engraving.piece, plate.engraving.piece.lines[number], width: SheetLine.width - Drawing.margin)
-            SheetLine.Numbers(line: own, chosen: keys == .change ? pick.bars : nil, name: { sheet.number($0) }) { choose(.tapped($0, pick.bars)) }
-            own.stands(in: places).background { ChosenGround(line: plate.engraving.piece.lines[number], spots: plate.engraving.spots, chosen: pick.bars == nil ? own.chosen : [], lane: lane) }.overlay { spoken(plate, number) }.onGeometryChange(for: CGRect.self) { $0.frame(in: .named(BarPlaces.space)) } action: { lines.frames[number] = $0 }
-                // One that is no longer there would answer for its old place when the page has another size.
-                .onDisappear { lines.frames[number] = nil }.held(by: zoom, "line \(number)")
+    /// The line in the picture, with the places of the chosen notes.
+    private func scan(_ page: Page, _ row: Page.Row, _ image: CGImage, _ frame: CGRect) -> some View {
+        let bars = row.lines.first.flatMap { first in row.lines.last.map { page.plate.engraving.lines[first].lowerBound..<page.plate.engraving.lines[$0].upperBound } } ?? 0..<0
+        let own = (keys == .write ? Pick(Set([cursor].compactMap { $0 })) : pick), spots = sheet.chosen(own, rests: true).filter { bars.contains($0.spot.bar) }.compactMap { sheet.event($0.spot)?.spot }
+        let ground = own.bars == nil || spots.isEmpty ? nil : spots.reduce(CGRect(origin: spots[0], size: .zero)) { $0.union(CGRect(origin: $1, size: .zero)) }.insetBy(dx: -0.012 * frame.width, dy: -0.012 * frame.width).intersection(frame)
+        return ScanLine(picture: image, frame: frame, marks: own.bars == nil ? spots : [], ground: ground) { place in
+            if let spot = sheet.spot(near: place, within: 0.05 * frame.width, in: bars) { tap(spot, spot.bar) }
         }
+    }
+
+    private func line(_ plate: Plate, _ number: Int) -> some View {
+        let piece = plate.engraving.piece, line = piece.lines[number], swing = SwingMarks(piece, line, width: SheetLine.width - Drawing.margin)
+        return VStack(spacing: 0) {
+            Near(height: SheetLine.Numbers.height + (swing == nil ? 0 : SwingMarks.height)) {
+                VStack(spacing: 0) {
+                    swing
+                    SheetLine.Numbers(line: sheetLine(plate, number), chosen: keys == .change ? pick.bars : nil, name: { sheet.number($0) }) { choose(.tapped($0, pick.bars)) }
+                }
+            }
+            Near(ratio: SheetLine.width / Double(line.height)) { drawn(plate, number) }.held(by: zoom, "line \(number)")
+        }
+    }
+
+    private func drawn(_ plate: Plate, _ number: Int) -> some View {
+        let own = sheetLine(plate, number)
+        return own.stands(in: places).background { ChosenGround(line: plate.engraving.piece.lines[number], spots: plate.engraving.spots, chosen: pick.bars == nil ? own.chosen : [], lane: lane) }.overlay { spoken(plate, number) }.onGeometryChange(for: CGRect.self) { $0.frame(in: .named(BarPlaces.space)) } action: { lines.frames[number] = $0 }
+            // One that is no longer there would answer for its old place when the page has another size.
+            .onDisappear { lines.frames[number] = nil }
     }
 
     /// The hand and the voice of a note on the page, which may be older than the sheet.
