@@ -99,8 +99,9 @@ import Testing
         func play(_ keys: [Int]) { for key in keys { reader.key(key, true, Clock.now); reader.key(key, false, Clock.now + 0.1); Clock.now += 0.4; reader.advance(to: Clock.now) } }
         play([keys[0] + off] + keys.dropFirst())
         #expect(own.isDone && own.score.points == Double(keys.count), "\(own.account)")
-        while player.performed.count < 2 { Clock.now += 0.02; reader.advance(to: Clock.now) }
+        while player.performed.count < 2 || !reader.passages.indices.contains(3) { Clock.now += 0.02; reader.advance(to: Clock.now) }
         let next = reader.passages[3], others = self.keys(next)
+        try #require(others.count > 4)
         while Clock.now < reader.passages[2].lastSound + 0.05 { Clock.now += 0.02; reader.advance(to: Clock.now) }
         play(others.prefix(3).map { $0 + off } + [others[3]])
         #expect(next.presses.map { next.mark($0) == .right } == [true, true, true, false] && !next.isDone, "\(next.account)")
