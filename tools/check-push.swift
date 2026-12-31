@@ -213,10 +213,10 @@ func day(_ climb: Climb, _ push: Push = Push(), late: Int = .max, _ plays: (_ te
     var changed = Wall(key: 7, tempo: 90, place: 5, hand: 0, day: 0), went: [String] = []
     (changed.table, changed.answer) = ([Wall.Kind.grouped, .fingers].map { .init(kind: $0) }, .all)
     for _ in 0..<2 { changed.compared(isBetter: false, words: "new", 0); went.append(changed.step.rawValue); changed.again(rule, 7, gap: 1); went.append(changed.step.rawValue); changed.again(rule, 28, gap: 1); went.append(changed.step.rawValue) }
-    var here = Wall(key: 7, tempo: 90, place: 5, hand: 0, day: 0), other = here
+    var here = Wall(key: 7, tempo: 90, place: 5, hand: 0, day: 0), there = here
     (here.kept, here.answer) = (0, .place)
-    other = Wall(key: 7, tempo: 92, place: 12, hand: 0, day: 9)
-    say(went == ["whole", "rest", "ways", "whole", "rest", "seldom"] && here.isElsewhere(other, near: 1) && !here.isElsewhere(Wall(key: 7, tempo: 92, place: 6, hand: 0, day: 9), near: 1), "a change in all of it: \(went.joined(separator: ", "))")
+    there = Wall(key: 7, tempo: 92, place: 12, hand: 0, day: 9)
+    say(went == ["whole", "rest", "ways", "whole", "rest", "seldom"] && here.isElsewhere(there, near: 1) && !here.isElsewhere(Wall(key: 7, tempo: 92, place: 6, hand: 0, day: 9), near: 1), "a change in all of it: \(went.joined(separator: ", "))")
     // Four notes in any order: the steps between them, on the way up and turned over on the way down.
     let four = Drill("major:orders")!.with(.init(order: 0, four: [1, 2, 3, 4])).fitted(in: MusicKey(rawValue: 7)), plain: Drill = { var own = four; own.isMixed = false; return own }()
     say(Set(plain.shapes(0, in: MusicKey(rawValue: 7)).compactMap { $0 }) == [12, 23, 34, Drill.seam] && Set(four.shapes(0, in: MusicKey(rawValue: 7)).compactMap { $0 }).count > 5 && plain.marks(in: MusicKey(rawValue: 7)) == [112, 123, 134, 160], "1 2 3 4 has the steps \(plain.marks(in: MusicKey(rawValue: 7))), an order for each group \(four.marks(in: MusicKey(rawValue: 7)))")

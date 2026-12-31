@@ -271,11 +271,11 @@ MainActor.assumeIsolated {
     }
     print("played (left), how near it comes to each style (above), %:")
     table(marked.map(\.rawValue), rows)
-    let turns = marked.map { own($0).count * 20 }.reduce(0, +)
-    print("  of \(turns) times by a person \(lost.count) not heard as what was played; the least likeness \(percent(least)), the narrowest lead \(percent(narrow))")
+    let times = marked.map { own($0).count * 20 }.reduce(0, +)
+    print("  of \(times) times by a person \(lost.count) not heard as what was played; the least likeness \(percent(least)), the narrowest lead \(percent(narrow))")
     print("  not heard: \(Dictionary(grouping: lost) { $0.prefix { $0 != ":" } }.map { "\($0.key) \($0.value.count)" }.sorted())")
     print("  also right for another: \(Dictionary(grouping: mixed) { $0 }.map { "\($0.key) \($0.value.count)" }.sorted())")
-    if Double(lost.count) > 0.03 * Double(turns) { fail("styles that are not heard", "\(lost.count) of \(turns)") }
+    if Double(lost.count) > 0.03 * Double(times) { fail("styles that are not heard", "\(lost.count) of \(times)") }
     // Held chords and chords on every beat are pop, and no other style.
     for (name, right, left) in [("held", "x---------------", "1---------------"), ("on 1 and 3", "x-------x-------", "1-------1-------"), ("on every beat", "x---x---x---x---", "1-------1-------")] {
         let near = hear(strokes(Style.named["beats"]!, right, left, tempo: 100, spread: 0.02, drops: 0, from: 0), 100), best = near.max { $0.value.whole < $1.value.whole }!
@@ -302,7 +302,7 @@ MainActor.assumeIsolated {
             if own.count != count || Set(own.map(\.kind)).count != count || !always.isSubset(of: ids) { fail("which three styles", "ticked \(ticked.sorted()), firm \(firm.sorted()), \(time): \(own.map(\.id))"); break }
         }
     }
-    let many: Set = ["bossa", "funk", "samba", "soul", "country"], twice: Set = ["swing", "walking", "bossa"], drawn = (0..<200).map { _ in Set(Style.three(for: [4, 4], ticked: many, firm: []).map(\.id)) }
+    let many: Set = ["bossa", "funk", "samba", "soul", "country"], twice: Set = ["swing", "walkingChords", "bossa"], drawn = (0..<200).map { _ in Set(Style.three(for: [4, 4], ticked: many, firm: []).map(\.id)) }
     if drawn.contains(where: { !$0.isSubset(of: many) }) || drawn.reduce(Set()) { $0.union($1) } != many { fail("which three styles", "five ticked: \(drawn.reduce(Set()) { $0.union($1) }.sorted())") }
     if (0..<50).contains(where: { _ in Set(Style.three(for: [4, 4], ticked: twice, firm: []).map(\.id)).intersection(twice).count != 2 }) { fail("which three styles", "two of one kind") }
 
@@ -369,7 +369,7 @@ MainActor.assumeIsolated {
                     for bar in 0..<alone.bars.count {
                         let from = begin + bar * whole
                         func due(_ tick: Int) -> Under? { it.unders.last { $0.from <= tick } }
-                        func on(_ tick: Int) -> Double { passage.start + passage.sounds(tick) * passage.tick }
+                        @MainActor func on(_ tick: Int) -> Double { passage.start + passage.sounds(tick) * passage.tick }
                         for own in Style.strokes(rhythm.right, bar: bar) { if let under = due(from + 120 * own.at) { for key in under.others { presses.append(Press(key: 60 + key % 12, on: on(from + 120 * own.at), off: on(from + 120 * (own.at + own.length)) - 0.02)) } } }
                         for own in Style.strokes(rhythm.left, bar: bar) { if let under = due(from + 120 * own.at) { presses.append(Press(key: 36 + under.bass, on: on(from + 120 * own.at), off: on(from + 120 * (own.at + own.length)) - 0.02)) } }
                     }
@@ -406,7 +406,7 @@ MainActor.assumeIsolated {
             for bar in 0..<alone.bars.count {
                 let from = bar * whole, part = edges.lastIndex { $0 <= from }!, rhythm = Style.rhythms(kinds[plays[part]])[0]
                 func due(_ tick: Int) -> Under? { it.unders.last { $0.from <= tick } }
-                func on(_ tick: Int) -> Double { passage.start + passage.sounds(tick) * passage.tick }
+                @MainActor func on(_ tick: Int) -> Double { passage.start + passage.sounds(tick) * passage.tick }
                 for own in Style.strokes(rhythm.right, bar: bar) { if let under = due(from + 120 * own.at) { for key in under.others { presses.append(Press(key: 60 + key % 12, on: on(from + 120 * own.at), off: on(from + 120 * (own.at + own.length)) - 0.02)) } } }
                 for own in Style.strokes(rhythm.left, bar: bar) { if let under = due(from + 120 * own.at) { presses.append(Press(key: 36 + under.bass, on: on(from + 120 * own.at), off: on(from + 120 * (own.at + own.length)) - 0.02)) } }
             }

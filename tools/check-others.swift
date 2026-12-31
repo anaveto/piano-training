@@ -457,7 +457,7 @@ if let engraver = Engraver(fonts: URL(fileURLWithPath: "data")) {
             let isFull = small && bar == 1, length = isFull ? Sheet.Length(type: 64, dots: 0, actual: 3, normal: 2) : Sheet.Length(type: 4, dots: 0, actual: 1, normal: 1)
             out.bars.append(Sheet.Bar(voices: (0..<staves).map { staff in
                 let isMany = isFull && staff == 0, quarter = Sheet.Length(type: 4, dots: 0, actual: 1, normal: 1)
-                return Sheet.Voice(staff: staff, events: (0..<(isMany ? 96 : 4)).map { Sheet.Event(pitches: [Sheet.Pitch(step: (staff == 0 ? step : step - 14) + $0 % 5)], length: isMany ? length : quarter) })
+                return Sheet.Voice(staff: staff, events: (0..<(isMany ? 96 : 4)).map { Sheet.Event(pitches: [Sheet.Pitch(step: (staff == 0 ? step : step - 14) + $0 % 5, alter: 0)], length: isMany ? length : quarter) })
             }, time: bar == 0 ? Sheet.Time() : nil, sharps: bar == 0 ? 0 : nil))
         }
         return out

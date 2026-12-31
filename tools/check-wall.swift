@@ -243,7 +243,7 @@ struct Life { var found: Int?, turn: Int?, wall: Wall?, isRight = false, plays =
                Double(middle[1]) <= 1.15 * Double(middle[0]) + 3)
     }
     dice = Dice(s: 11)
-    var way: [String] = [], rests = 0, seldoms = 0, again = 0, named = 0
+    var walked: [String] = [], rests = 0, seldoms = 0, again = 0, named = 0
     for every in 1...3 {
         let lives = (0..<count / 4).map { _ in live(Learner(.wallOne, steps: steps, goal: Double(goal), keys: [key], form: 0.04), keys: [key], turns: 200, every: every, helps: -1) }, all = lives.compactMap(\.rest)
         let left = all.compactMap { rest in rest.back.map { $0 - rest.day } }.sorted(), gaps = Dictionary(grouping: all, by: \.gap).mapValues(\.count).sorted { $0.key < $1.key }.map { "\($0.value) with \($0.key)" }.joined(separator: ", ")
@@ -258,12 +258,12 @@ struct Life { var found: Int?, turn: Int?, wall: Wall?, isRight = false, plays =
         if let end = steps.firstIndex(of: "seldom") {
             seldoms += 1
             if steps[end...].contains("ways 1") { again += 1 }
-            if way.isEmpty { way = life.seen }
+            if walked.isEmpty { walked = life.seen }
         }
         for step in Set(steps) { left[step, default: 0] += 1 }
         faster += life.faster
     }
-    print("     where nothing helps, \(named) players:", left.sorted { $0.key < $1.key }.map { "\($0.key) \($0.value)" }.joined(separator: ", ")); print("     one of them:", way.joined(separator: ", "))
+    print("     where nothing helps, \(named) players:", left.sorted { $0.key < $1.key }.map { "\($0.key) \($0.value)" }.joined(separator: ", ")); print("     one of them:", walked.joined(separator: ", "))
     expect("where nothing helps: a rest for \(rests) of \(named), each change of the table and then seldom for \(seldoms), a new trial after that for \(again)", 10 * rests >= 7 * named && 10 * seldoms >= 6 * named && again > 0)
     expect("meanwhile the whole of it is never faster than \(rule.cap) % of the limit", faster == 0, "\(faster) times")
 
@@ -585,7 +585,7 @@ struct Life { var found: Int?, turn: Int?, wall: Wall?, isRight = false, plays =
                 hands.see(waller.passage) { slips(waller, $0) }
                 guard waller.phase != phase || now > at + 5 else { return }
                 (phase, at) = (waller.phase, now)
-                func later(_ go: @escaping () -> Void) { Later.at(now + 3, go) }
+                @MainActor func later(_ go: @escaping () -> Void) { Later.at(now + 3, go) }
                 switch waller.phase {
                 case .notice: later { if waller.phase == .notice { waller.test() } }
                 case .answer: asked.append("\(name): \(waller.answer)"); later { if waller.phase == .answer { waller.proceed() } }

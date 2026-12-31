@@ -371,7 +371,7 @@ func round(of climb: Climb, _ isClean: Bool) -> Climb.Turn { if case .free = cli
                             clock += 12 * 60 / tempo + 3; practice.practise()
                             let turn: Climb.Turn = off <= 1 ? .random(in: 0..<1) < 0.03 ? .mistake : .clean : .mistake
                             _ = climb.count(turn, settings.push)
-                            _ = Speeds.shared.keep(climb, of: id, clean: turn == .clean ? (0, Int(tempo)) : nil)
+                            _ = Speeds.shared.keep(climb, of: id, clean: turn == .clean ? Int(tempo) : nil)
                             course.played(fingers: item, climb: climb, goal: goal)
                         }
                         plays[id] = 1.03 * able; new = true
@@ -425,6 +425,12 @@ func round(of climb: Climb, _ isClean: Bool) -> Climb.Turn { if case .free = cli
                         let skill = min(2.5, (plays[item] ?? player.speed / 250 * worse(own) * pow(0.95, Double(place))) * 1.03); plays[item] = skill
                         result = attempt(tempo, 60 * skill * pow(0.9, max(0, course.tuneLevel - 1 - Double(place) / 4)))
                         course.played(harmony: item, share: result)
+                    case .others:
+                        // Each step gets easier with every time and with those before it; music that is harder than one can play is a mistake more often.
+                        let item = course.next(), step = OthersStep.split(item)!.step, place = course.path.firstIndex(of: item) ?? 0, level = course.duetLevel(step); clock += 40
+                        let skill = min(2.5, (plays[item] ?? worse(own) * pow(0.95, Double(place))) * 1.03); plays[item] = skill
+                        result = min(1, max(0.1, 1 - 0.1 * max(0, level - ability - skill + .random(in: -0.7...0.7))))
+                        course.played(others: item, mark: "duet \(turn)", level: level, isGood: result > 0.9, notes: result, together: result); turn += 1
                     case .performing: break
                     }
                     practice.practise()

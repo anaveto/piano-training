@@ -243,10 +243,10 @@ func full(_ line: Fingering.Line, _ own: Fingering.Numbers) -> Fingering.Numbers
             guard trainer.phase != asked || now > at + 5, trainer.phase != .answer || trainer.answer != nil else { return }
             (asked, at) = (trainer.phase, now)
             // Time to think.
-            func later(_ go: @escaping () -> Void) { Later.at(now + 4, go) }
+            @MainActor func later(_ go: @escaping () -> Void) { Later.at(now + 4, go) }
             switch trainer.phase {
             case .find: later { if trainer.phase == .find { trainer.tell() } }
-            case .tell(let hand): later { if trainer.phase == .tell(hand), let line = trainer.line { type(way(line)[hand], hand, into: trainer); trainer.confirm() } }
+            case .tell(let hand): later { if trainer.phase == .tell(hand), let line = trainer.line { strike(way(line)[hand], hand, into: trainer); trainer.confirm() } }
             case .reach(_, let low, let high): later { if case .reach = trainer.phase { trainer.measured(isHeld: Fingering.span([low, high]) <= reach + 0.01) } }
             case .answer: later { if trainer.phase == .answer, trainer.answer != nil { trainer.compare() } }
             case .said: later { if trainer.phase == .said { trainer.next() } }
@@ -254,7 +254,7 @@ func full(_ line: Fingering.Line, _ own: Fingering.Numbers) -> Fingering.Numbers
             }
         }) { trainer.isEmpty || trainer.phase == .stopped || !trainer.isOn }
     }
-    func type(_ fingers: [[Int]], _ hand: Int, into trainer: Fingerer) {
+    func strike(_ fingers: [[Int]], _ hand: Int, into trainer: Fingerer) {
         for own in fingers { for finger in own { let key = 48 + [0, 2, 4, 5, 7][hand == 0 ? finger - 1 : 5 - finger]; trainer.key(key, true, at: now); trainer.key(key, false, at: now) } }
     }
     func anywhere(_ passage: Passage) -> Set<[Int]> { let all = passage.piece.notes.filter { $0.key > 0 && $0.end > $0.start }; return all.randomElement().map { [[$0.staff, $0.start]] } ?? [] }
@@ -341,7 +341,7 @@ func full(_ line: Fingering.Line, _ own: Fingering.Numbers) -> Fingering.Numbers
             (seen, phase) = (line.source, trainer.phase)
             switch trainer.phase {
             case .find: Later.at(now + 4) { if line.stage.place < level { trainer.tell() } else { trainer.pass() } }
-            case .tell(let hand): Later.at(now + 4) { type(Settings().fingering.solve(line)[hand], hand, into: trainer); trainer.confirm() }
+            case .tell(let hand): Later.at(now + 4) { strike(Settings().fingering.solve(line)[hand], hand, into: trainer); trainer.confirm() }
             case .said: Later.at(now + 1) { trainer.next() }
             default: break
             }
@@ -396,7 +396,7 @@ func full(_ line: Fingering.Line, _ own: Fingering.Numbers) -> Fingering.Numbers
                 guard trainer.phase == asked, let line = trainer.line else { return }
                 switch trainer.phase {
                 case .find: trainer.tell()
-                case .tell(let hand): type(Settings().fingering.solve(line)[hand], hand, into: trainer); trainer.confirm()
+                case .tell(let hand): strike(Settings().fingering.solve(line)[hand], hand, into: trainer); trainer.confirm()
                 case .reach: trainer.measured(isHeld: true)
                 case .answer: if goal == "groups" { trainer.inGroups() } else { trainer.compare() }
                 default: break
