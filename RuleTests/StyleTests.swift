@@ -10,7 +10,7 @@ import Testing
     /// The first exercise with its caption, played as it is written, and what is said of it.
     private func play(_ subject: Subject, _ json: String, _ change: ((SightReader, Hit) -> Hit)? = nil) throws -> (caption: String, report: String) {
         let own = try Sitting(subject, "{\(Self.common),\(json)}"), caption = try #require(own.reader.passages.first?.caption)
-        if let change { own.hand.change = { _, _, _, hit in [change(own.reader, hit)] } }
+        if let change { own.hand.change = { _, _, _, hit in [change(own.reader, hit)] } } else { own.letsGo() }
         let report = try own.report("% right")
         own.reader.stop()
         return (caption, report)
