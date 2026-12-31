@@ -681,7 +681,9 @@ struct Settings: Codable, Equatable {
             [0, 4, 7, 2, 9, 5, 11, 6, 10, 3, 8, 1].map { first + $0 }.filter { $0 >= autoLow && $0 <= autoHigh && (room.isWhole || room.range.contains($0)) }
         }.filter { !$0.isEmpty }
         func rows(_ counts: ClosedRange<Int>) -> [String] { counts.filter { $0 <= autoCount }.map { "x\($0)" } }
-        return octaves[0].map(String.init) + rows(2...2) + octaves.dropFirst().joined().map(String.init) + rows(3...99)
+        // Notes that are set higher or lower than the keys there are wait for a keyboard that has them.
+        guard let first = octaves.first else { return [] }
+        return first.map(String.init) + rows(2...2) + octaves.dropFirst().joined().map(String.init) + rows(3...99)
     }
 
     /// One of the one and one of the other in turns, until one of them ends.

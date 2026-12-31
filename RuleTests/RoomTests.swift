@@ -85,6 +85,17 @@ import Testing
         engine.stop()
     }
 
+    /// The range that is set for Notes lies above or below all keys: its notes wait, chords by ear are asked, and nothing ends the app.
+    @Test(arguments: [(84, 108), (21, 40), (84, 84), (72, 108)]) func theRangeLiesElsewhere(_ low: Int, _ high: Int) async throws {
+        let own = settings(25) { ($0.autoLow, $0.autoHigh) = (low, high) }, statistics = Statistics(scratch.appending(path: UUID().uuidString)), course = Course(.notes, own, scratch.appending(path: UUID().uuidString))
+        #expect(own.noteItems.isEmpty == (low != 72) && course.waitsForKeys && !course.path.isEmpty)
+        #expect(!settings(88) { ($0.autoLow, $0.autoHigh) = (low, high) }.noteItems.isEmpty)
+        let engine = EarTrainer(Player(), statistics, course)
+        engine.enter(); engine.start(own)
+        for number in 1...3 { #expect(await engine.answer(statistics, on: own.room), "\(number): \(engine.stands ?? "nothing is asked")") }
+        engine.stop()
+    }
+
     /// Improvisation by its rules: the line to copy lies on the keys, and copied there it is right.
     @Test(arguments: [("scale", "I7*4-IV7*2-I7*2-V7-IV7-I7-V7"), ("guide", "ii7-V7-Imaj7*2"), ("tones", "I-V-vi-IV"), ("motif", "vi-IV-I-V")], sizes)
     func improvisedOnItsKeys(_ piece: (way: String, progression: String), _ keys: Int) async throws {
@@ -119,11 +130,12 @@ import Testing
     }
 
     /// The octave is told by all keys together. A button has moved the keys and nobody has said so: both hands begin with the same note, and it is right where it is written.
-    @Test func theOctaveIsTold() throws {
+    @Test(arguments: [0, 2]) func theOctaveIsTold(_ shift: Int) throws {
         let piece = try sheet([(0, "C5:4 D5:4 E5:4 C5:4 | G4:4 C5:4 E5:4 D5:4"), (1, "C4:1 | C4:1")]).engraved(theEngraver, tolerant: true).piece
+        let settings = settings(25) { ($0.options.transposes, $0.options.shift) = (shift != 0, shift) }
         func judged(_ by: Int, _ change: ([Hit]) -> [Hit] = { $0 }) -> Passage {
             Room.moved = 0
-            let passage = Passage(piece, settings(25), tempo: 60, extract: ("x", "", 1))
+            let passage = Passage(piece, settings, tempo: 60, extract: ("x", "", 1))
             passage.schedule(start: 10, tick: 0.5 / 480)
             play(passage, change(exact(passage).map { Hit(key: $0.key - passage.lift + by, on: $0.on, off: $0.off) }))
             return passage
@@ -134,12 +146,14 @@ import Testing
         for wrong in [1, 4, 6] {
             let own = judged(-12) { hits in hits.enumerated().map { index, hit in index == wrong ? Hit(key: hit.key + 12, on: hit.on, off: hit.off) : hit } }
             #expect(own.marks.count { $0 == .wrong } <= 1, "\(wrong): \(row(own))")
+            // The keys before it have told the octave.
+            if wrong > 1 { #expect(!own.extras.isEmpty, "\(wrong): \(row(own))") }
         }
         // A key that still belongs to the music before tells nothing.
-        let own = Passage(piece, settings(25), tempo: 60, extract: ("x", "", 1))
+        let own = Passage(piece, settings, tempo: 60, extract: ("x", "", 1))
         own.schedule(start: 10, tick: 0.5 / 480)
         Room.moved = 0
-        _ = own.own(72, at: 9.95)
+        _ = own.own(72 + shift, at: 9.95)
         play(own, exact(own))
         #expect(own.extras.isEmpty && own.marks.allSatisfy { $0 == nil || $0 == .right }, "\(row(own))")
     }

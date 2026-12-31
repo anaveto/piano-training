@@ -910,7 +910,7 @@ final class Passage {
     }
     /// Keeps what the page shows of a key where it shows only what was struck: for which note, or else how right it was.
     func add(press pressed: Int, at time: Double, for due: Int? = nil, as mark: Mark? = nil) {
-        if isAfloat { tell(pressed, at: time) }
+        if isAfloat { tell(pressed - shift, at: time) }
         // After the last note that was looked for no key belongs to it any more.
         guard let tapping, tapping.isByEar, !isSought || !isDone || mark != nil else { return }
         // Any key stands where the rhythm stands.
