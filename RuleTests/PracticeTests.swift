@@ -295,7 +295,10 @@ import Testing
             let home = scratch.appending(path: UUID().uuidString)
             var day = Rounds(all, settings, in: home), fields: [Field] = []
             day.practice.start()
+            var blocks = 0
             while fields.count < 12, day.practice.stage == .card, let block = day.practice.block {
+                blocks += 1
+                try #require(blocks < 200, "\(fields), \(day.practice.blocks.suffix(5).map { "\($0.title) \($0.kind) \($0.goesOn) \($0.seconds)" })")
                 let choice = Rota(courses: day.courses, all: day.courses, turns: .shared, settings: settings, without: []), near = fields.suffix(gap)
                 if block.goesOn { day.work(60); continue }
                 #expect(!near.contains(block.field) || !Field.allCases.contains { !near.contains($0) && !off.contains($0) && choice.start($0, strict: 0) != nil }, "\(block.field) after \(fields)")
@@ -458,7 +461,9 @@ extension [Subject: Course] { @MainActor func flush() { values.forEach { $0.flus
     /// The block is worked to its end with nobody at the piano, each thing of it in so many seconds.
     func work(_ seconds: Double) {
         practice.begin()
-        while !practice.isOver() { Clock.now += seconds; practice.practise() }
+        var count = 0
+        while !practice.isOver(), count < 1000 { count += 1; Clock.now += seconds; practice.practise() }
+        #expect(count < 1000, "\(practice.block?.title ?? "-") does not end, \(practice.block?.seconds ?? 0) s")
         practice.finish(share: 1)
     }
 
