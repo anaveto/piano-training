@@ -66,14 +66,16 @@ private let sameWords = """
     explain why reason
     listen hear ear
     default reset
-    = 2 second
-    = 4 fourth
-    = 5 fifth
-    = 6 sixth
-    = 7 seventh
-    = 9 ninth
-    = 11 eleventh
-    = 13 thirteenth
+    = 2 two second
+    = 3 three
+    = 4 four fourth
+    = 5 five fifth
+    = 6 six sixth
+    = 7 seven seventh
+    = 8 eight
+    = 9 nine ninth
+    = 11 eleven eleventh
+    = 13 thirteen thirteenth
     = 3rds thirds
     = 7ths sevenths
     arpeggio arpeggiated > broken chords
@@ -250,18 +252,22 @@ struct Finder: Sendable {
     /// What the texts mean, where there is a table for it: a row for each text that differs, and which rows an entry has.
     private let meaning: Meaning?
     private var texts: [Float] = [], rows: [[Int32]] = []
+    /// And the rows of the searches that are known to mean it.
+    private var asks: [[Int32]] = []
+    /// The entries that each known search means.
+    private let known: [String: [Int]]
     /// Which entries are one of a long list, and which have others under them.
     private let isListed: [Bool], isPage: [Bool]
 
-    init(_ given: [Findable], meaning: Meaning? = Meaning.table) {
+    init(_ given: [Findable], meaning: Meaning? = Meaning.table, searches: [String: [Meaning.Searches]] = Meaning.searches) {
         let all = given.map { one in signatures[one.name].map { Findable(id: one.id, name: one.name, about: one.about, place: one.place, also: one.also + $0) } ?? one }
         self.all = all
         self.meaning = meaning
-        var numbers: [String: Int] = [:], texts: [String] = [], spots: [[Spot]] = [], joints: [Int] = [], lengths: [Float] = [], titles: [String] = [], signs: [String: [Spot]] = [:], known: [String: [String]] = [:]
+        var numbers: [String: Int] = [:], texts: [String] = [], spots: [[Spot]] = [], joints: [Int] = [], lengths: [Float] = [], titles: [String] = [], signs: [String: [Spot]] = [:], splits: [String: [String]] = [:], known: [String: [Int]] = [:]
         func split(_ text: String) -> [String] {
-            if let words = known[text] { return words }
+            if let words = splits[text] { return words }
             let words = Spelling.words(text)
-            known[text] = words
+            splits[text] = words
             return words
         }
         var pages: [[String]: Int] = [:], pageOf: [Int] = [], siblings: [Int] = [], placeNumbers: [[Int]?] = []
@@ -271,7 +277,7 @@ struct Finder: Sendable {
             pageOf.append(page); siblings[page] += 1
         }
         /// A tune, a place in an order: one of a long list, which is looked for by its name.
-        let isListed = all.indices.map { siblings[pageOf[$0]] > 60 && all[$0].about == nil }, ownSigns = all.map { Spelling.sign($0.name) }
+        let isListed = all.indices.map { siblings[pageOf[$0]] > 60 && all[$0].about == nil && searches[all[$0].name] == nil }, ownSigns = all.map { Spelling.sign($0.name) }
         // The rows of a page, which say what it is about.
         var under: [[String]: [String]] = [:]
         for (entry, one) in all.enumerated() where !isListed[entry] && ownSigns[entry]?.isEmpty != false { under[one.place, default: []].append(one.name) }
@@ -302,6 +308,22 @@ struct Finder: Sendable {
                 if let (_, kind) = Spelling.root(sign), kind.count > 1 { signs[kind, default: []].append(Spot(entry: Int32(entry), weight: weight * 0.6)) }
             }
         }
+        // Of the known searches the words that neither the app nor the table has, "quavers", "semitone", as if they stood in the explanation.
+        let own = texts.count
+        var abouts: [String: Set<String>] = [:]
+        for one in all where searches[one.name] != nil { abouts[one.name, default: []].insert(one.about ?? "") }
+        for (entry, one) in all.enumerated() {
+            guard let searches = searches[one.name] else { continue }
+            var new: Set<Int> = []
+            for words in Self.asked(one, searches, abouts[one.name]!).map(split) {
+                known[words.joined(separator: " "), default: []].append(entry)
+                for word in words where word.count > 2 && numbers[word] ?? own >= own && meaning?.rank(word) == nil {
+                    if numbers[word] == nil { numbers[word] = texts.count; texts.append(word); spots.append([]); joints.append(0) }
+                    if new.insert(numbers[word]!).inserted { spots[numbers[word]!].append(Spot(entry: Int32(entry), weight: 0.5)) }
+                }
+            }
+        }
+        self.known = known
         let equal = sameWords.split(separator: "\n").map { $0.hasPrefix("=") }
         let sides = sameWords.split(separator: "\n").map { $0.drop { $0 == "=" }.split(separator: ">").map { $0.split(separator: " ").map { Spelling.american($0.replacingOccurrences(of: "_", with: "")) } } }
         for word in sides.joined().joined() where numbers[word] == nil { numbers[word] = texts.count; texts.append(word); spots.append([]); joints.append(0) }
@@ -332,10 +354,16 @@ struct Finder: Sendable {
         }
         // A chord or a key is a sign, which no word is near to.
         rows = all.enumerated().map { entry, one in
-            if isListed[entry] || ownSigns[entry]?.isEmpty == false { return [] }
+            if isListed[entry] || ownSigns[entry]?.isEmpty == false && searches[one.name] == nil { return [] }
             let name = split(one.name), about = split(one.about ?? ""), place = one.place.last.map(split) ?? []
             return row(name) + (about.isEmpty ? [] : row(name + about)) + row(place + name + one.also.flatMap(split) + about) + (under[one.place + [one.name]].map({ row(name + name + $0.prefix(12).flatMap(split)) }) ?? [])
         }
+        asks = all.enumerated().map { entry, one in rows[entry].isEmpty ? [] : (searches[one.name].map { Self.asked(one, $0, abouts[one.name]!) } ?? []).flatMap { row(split($0)) } }
+    }
+
+    /// What someone typed who meant this entry: of those that are called the same, what goes with its explanation, and what goes with none of theirs.
+    private static func asked(_ one: Findable, _ searches: [Meaning.Searches], _ abouts: Set<String>) -> [String] {
+        searches.filter { $0.about == one.about ?? "" || !abouts.contains($0.about) }.flatMap(\.words)
     }
 
     /// A word as it is meant to be: itself where it is one, else the word that it begins, else the nearest one, of the app or of the language, the frequent before the rare.
@@ -363,9 +391,11 @@ struct Finder: Sendable {
     private func near(_ typed: [String]) -> [Float]? {
         guard let vector = meaning?.vector(typed) else { return nil }
         let near = products(vector, texts)
-        return rows.map { rows in
-            guard let name = rows.first else { return 0 }
-            return 0.32 * near[Int(name)] + 0.68 * rows.dropFirst().reduce(-1) { max($0, near[Int($1)]) }
+        return rows.indices.map { entry in
+            guard let name = rows[entry].first else { return 0 }
+            let own = 0.32 * near[Int(name)] + 0.68 * rows[entry].dropFirst().reduce(-1) { max($0, near[Int($1)]) }
+            // By how much a known search counts less than the name and its explanation: tried from 0.6 to 1 on the words of tools/search-words-*.txt.
+            return max(own, 0.8 * asks[entry].reduce(-1) { max($0, near[Int($1)]) })
         }
     }
 
@@ -523,7 +553,8 @@ struct Finder: Sendable {
             total += weight; words += 1
             for entry in all.indices where best[entry] > 0 { score[entry] += weight * (best[entry] + (told.isEmpty ? 0 : 0.24 * told[entry])); matched[entry] += 1; named[entry] += inName[entry] }
         }
-        guard total > 0 || near != nil else { return [] }
+        let known = known[title] ?? []
+        guard total > 0 || near != nil || !known.isEmpty else { return [] }
         var found: [(entry: Int, score: Float)] = []
         // Half of the words have to fit, or as many as fit anywhere.
         let needed = min(words / 2, matched.max() ?? 0)
@@ -534,6 +565,8 @@ struct Finder: Sendable {
         }
         let bonus = min(0.25, 0.5 / Float(max(1, stands.count { $0 })))
         if !stands.isEmpty { for at in found.indices where stands[found[at].entry] { found[at].score += bonus } }
+        // What is typed as it is known: after what is called so, before what has it among other words.
+        for entry in Set(known) { if let at = found.firstIndex(where: { $0.entry == entry }) { found[at].score = max(found[at].score, 1.5) } else { found.append((entry, 1.5)) } }
         let least = 0.4 * min(1, found.reduce(0) { max($0, $1.score) })
         found.removeAll { $0.score < least }
         guard let near else { return found.sorted { ($0.score, $1.entry) > ($1.score, $0.entry) }.prefix(limit).map { all[$0.entry] } }
@@ -548,7 +581,8 @@ struct Finder: Sendable {
         if !isOne { for one in found where rows[one.entry].isEmpty { sum[one.entry] += gain * nearest * 0.96 * pow(min(1, score[one.entry] / max(total, 0.1)), 0.4) } }
         for entry in all.indices where sum[entry] > 0 || near[entry] > enough { sum[entry] += isOne && sum[entry] == 0 ? near[entry] : gain * max(0, near[entry]) }
         // What is far behind the best is left out; of a word that thousands have, the best few hundred are put in order.
-        let bar = 0.45 * (sum.max() ?? 0)
+        // A tune that is called as what was typed, "Countdown", hides no setting.
+        let most = all.indices.reduce(Float(0)) { isListed[$1] ? $0 : max($0, sum[$1]) }, bar = 0.45 * (most > 0 ? most : sum.max() ?? 0)
         var order: [(entry: Int, sum: Float)] = []
         for entry in all.indices where sum[entry] > 0 && sum[entry] >= bar { 
             // A setting before a page, and before a tune or a place in an order.

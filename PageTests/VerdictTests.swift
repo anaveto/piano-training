@@ -56,7 +56,7 @@ import Testing
 
     /// Of the panel nothing hangs over the edge or lies on something else.
     private func look(_ app: Visit, _ place: SourceLocation = #_sourceLocation) {
-        let faults = app.drawn.faults.filter { fault in ["Correct", "Incorrect", "Back", "Confirm", "Continue"].contains { fault.hasPrefix($0 + " ") || fault.contains("\"\($0)\"") } }
+        let faults = app.drawn.faults.filter { fault in ["Correct", "Incorrect", "Skip", "Back", "Confirm", "Continue"].contains { fault.hasPrefix($0 + " ") || fault.contains("\"\($0)\"") } }
         #expect(faults.isEmpty, sourceLocation: place)
     }
 
@@ -117,6 +117,16 @@ import Testing
         try await waitForQuestion(app)
         Drawn.step("pedal right")
         try await app.wait(5, "the app's verdict") { told(app)?.hasPrefix("You: correct. The app: ") == true }
+        try await app.close()
+    }
+
+    /// Nobody has to say how it went: the next one comes without a word on it.
+    @Test(arguments: [Subject.keys, .chords, .solo]) func skipped(_ subject: Subject) async throws {
+        let app = try await open(subject)
+        try await waitForQuestion(app)
+        try await app.tap("Skip")
+        try await app.wait(6, "it does not go on") { app.one(question) == nil && isGone(app) }
+        #expect(told(app) == nil)
         try await app.close()
     }
 
