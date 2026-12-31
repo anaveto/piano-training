@@ -307,22 +307,21 @@ func state(copy folder: URL, at root: URL) -> State {
     return State(files: Dictionary(uniqueKeysWithValues: all.filter { $0.pathExtension == "json" }.map { (String($0.resolvingSymlinksInPath().path.dropFirst(start)), try! Data(contentsOf: $0)) }))
 }
 
-@MainActor func go() throws {
+MainActor.assumeIsolated {
     let arguments = Array(CommandLine.arguments.dropFirst())
     defer { empty() }
     if arguments.first == "make" { return make(URL(fileURLWithPath: arguments[1])) }
-    let made = given(try FileManager.default.contentsOfDirectory(at: URL(fileURLWithPath: arguments[0]), includingPropertiesForKeys: nil)).filter { $0.pathExtension == "json" }.sorted { $0.lastPathComponent.compare($1.lastPathComponent, options: .numeric) == .orderedAscending }
+    let made = try! FileManager.default.contentsOfDirectory(at: URL(fileURLWithPath: arguments[0]), includingPropertiesForKeys: nil).filter { $0.pathExtension == "json" }.sorted { $0.lastPathComponent.compare($1.lastPathComponent, options: .numeric) == .orderedAscending }
     expect("there are versions to begin from", made.count > 5, "\(made.count)")
     for file in made { let name = "version " + file.deletingPathExtension().lastPathComponent, all = state(made: file); begin(name, all); begin(name + ", at midday", midday(all)) }
     for path in arguments.dropFirst() { let folder = URL(fileURLWithPath: path), name = "copy " + folder.lastPathComponent, all = state(copy: folder); begin(name, all); begin(name + ", at midday", midday(all)) }
     cases()
     let known = words(Settings()), folder = URL(fileURLWithPath: arguments[0]).appending(path: "settings")
     var all: [String: Any] = [:]
-    for file in given(try FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil)).sorted(by: { $0.lastPathComponent.compare($1.lastPathComponent, options: .numeric) == .orderedAscending }) {
-        all = patched(all, given(object(try? Data(contentsOf: file)) as? [String: Any], "\(file.lastPathComponent) is no dictionary"))
+    for file in try! FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil).sorted(by: { $0.lastPathComponent.compare($1.lastPathComponent, options: .numeric) == .orderedAscending }) {
+        all = patched(all, object(try! Data(contentsOf: file)) as! [String: Any])
         chosen("version " + file.deletingPathExtension().lastPathComponent, all, known)
     }
     for file in made { if let own = object(state(made: file).settings["settings"] as? Data) as? [String: Any] { chosen("version " + file.deletingPathExtension().lastPathComponent, own, known) } }
 }
-MainActor.assumeIsolated { carryOut(go) }
 print(bad == 0 ? "all right" : "\(bad) bad"); exit(bad == 0 ? 0 : 1)

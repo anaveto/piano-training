@@ -27,13 +27,13 @@ func shown(_ sheet: Sheet) -> [[String: Any]] {
 let files = CommandLine.arguments, folder = URL(fileURLWithPath: files[2]), identifier = files.count > 4 ? Identifier(URL(fileURLWithPath: files[3])) : nil, list = PieceList(files.count > 4 ? URL(fileURLWithPath: files[4]) : nil)
 var words: [String: [KnownPiece.Line]] = [:]
 if let file = ProcessInfo.processInfo.environment["WORDS"] {
-    for line in given(try String(contentsOfFile: file, encoding: .utf8)).split(separator: "\n") {
-        guard let own = given(try JSONSerialization.jsonObject(with: Data(line.utf8))) as? [String: Any], let path = own["file"] as? String, let lines = own["lines"] as? [[String: Any]] else { continue }
+    for line in try String(contentsOfFile: file, encoding: .utf8).split(separator: "\n") {
+        guard let own = try JSONSerialization.jsonObject(with: Data(line.utf8)) as? [String: Any], let path = own["file"] as? String, let lines = own["lines"] as? [[String: Any]] else { continue }
         words[URL(fileURLWithPath: path).deletingPathExtension().lastPathComponent] = lines.map { .init(text: $0["text"] as? String ?? "", x: $0["x"] as? Double ?? 0, y: $0["y"] as? Double ?? 0, height: $0["h"] as? Double ?? 0) }
     }
 }
 var pages = 0, changed = 0
-for line in given(try String(contentsOfFile: files[1], encoding: .utf8)).split(separator: "\n").map({ $0.components(separatedBy: "\t") }) {
+for line in try String(contentsOfFile: files[1], encoding: .utf8).split(separator: "\n").map({ $0.components(separatedBy: "\t") }) {
     guard let image = picture(line[1]), let file = FileManager.default.contents(atPath: line[2]), var sheet = try? Sheet(file: file) else { check(false, "\(line[0]) is not there"); continue }
     sheet.repairRhythm()
     let own = ScanRepair.plain(sheet, file: file, picture: image)
@@ -87,7 +87,7 @@ for line in given(try String(contentsOfFile: files[1], encoding: .utf8)).split(s
     var tapped = found
     for index in tapped.fixes.items.indices where tapped.fixes.items[index].change.kind == .known && tapped.fixes.items[index].isDoubt { tapped.fixes.toggle(index, in: &tapped.sheet) }
     let out: [String: Any] = ["before": shown(sheet), "after": shown(found.sheet), "tapped": shown(tapped.sheet), "known": known.map { ["bar": $0.change.bars.lowerBound, "words": $0.change.words] as [String: Any] }]
-    given(try JSONSerialization.data(withJSONObject: out).write(to: folder.appending(path: line[0] + ".json")))
+    try JSONSerialization.data(withJSONObject: out).write(to: folder.appending(path: line[0] + ".json"))
 }
 check(pages > 0, "\(pages) pages, \(changed) bars changed")
 print(failed == 0 ? "all right" : "\(failed) bad")

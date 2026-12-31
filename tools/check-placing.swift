@@ -231,9 +231,9 @@ let isLogged = ProcessInfo.processInfo.environment["LOGGED"] != nil
     }
 }
 
-MainActor.assumeIsolated {
+try MainActor.assumeIsolated {
     settle()
-    for (name, run) in [("kinds", kinds), ("slips", slips), ("keys", keys), ("minutes", { minutes([.rhythm, .technique, .harmony, .leads, .keys], [0, 0.25, 0.5, 0.75, 1], isHeard: false) }), ("heard", { minutes([.rhythm, .harmony, .leads], [nil, 0.25, 0.5, 0.75, 1], isHeard: true) }), ("away", away), ("kept", kept)] as [(String, @MainActor () throws -> Void)] where part.isEmpty || part == name { print(name); carryOut(run) }
+    for (name, run) in [("kinds", kinds), ("slips", slips), ("keys", keys), ("minutes", { minutes([.rhythm, .technique, .harmony, .leads, .keys], [0, 0.25, 0.5, 0.75, 1], isHeard: false) }), ("heard", { minutes([.rhythm, .harmony, .leads], [nil, 0.25, 0.5, 0.75, 1], isHeard: true) }), ("away", away), ("kept", kept)] as [(String, @MainActor () throws -> Void)] where part.isEmpty || part == name { print(name); try run() }
 }
 print(failed == 0 ? "all right" : "\(failed) BAD")
 exit(failed == 0 ? 0 : 1)

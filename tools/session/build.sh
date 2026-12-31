@@ -31,9 +31,9 @@ zmodload zsh/system; : >> $part/lock; zsystem flock -f lock $part/lock   # two p
 [[ -f $part/done ]] || { mkdir $build/objects; (cd $build/objects; xcrun -sdk $sdk swiftc $common $fast -j 8 -enable-batch-mode -enable-testing -parse-as-library -module-name AppPart -emit-module -emit-module-path $part/AppPart.swiftmodule -c $app; xcrun libtool -static -o $part/libAppPart.a *.o); touch $part/done }
 zsystem flock -u $lock
 touch $part; rm -rf $part:h/$sdk$fast-*(N/mh+24)   # those of earlier files, not used for a day
-swift() {   # MAIN.swift FOLDER [OPTION...]: with tools/given.swift, by which bad input ends it with a line; a program with @main is no main.swift, and one that says so has the keys of player.swift
-  local main=$2/main.swift; local -a own; mkdir -p $2; own=($root/tools/given.swift)
-  grep -q '^@main' $1 && { main=$2/program.swift; own+=(-parse-as-library) }
+swift() {   # MAIN.swift FOLDER [OPTION...]: a program with @main is no main.swift, and one that says so has the keys of player.swift
+  local main=$2/main.swift; local -a own; mkdir -p $2
+  grep -q '^@main' $1 && { main=$2/program.swift; own=(-parse-as-library) }
   awk '!n && /^import /{$0 = $0 "; @testable import AppPart"; n = 1} 1' $1 > $main
   grep -q '^//.*tools/player.swift' $1 && { awk '!n && /^import /{$0 = $0 "; @testable import AppPart"; n = 1} 1' $root/tools/player.swift > $2/player.swift; own+=($2/player.swift) }
   xcrun -sdk $sdk swiftc $common -I $part -L $part ${@:3} $main $own
@@ -42,8 +42,6 @@ if [[ $1 != types ]]; then swift $2 $build/own $fast -lAppPart -o $1 ${@:4}; exi
 all=(${@:2}); (( $#all )) || all=(${(f)"$(grep -l '^//.*session/build.sh' $root/tools/*.swift)"})
 integer n=0
 for f in $all; do
-  { # An error that is thrown at the top ends in a trap, and the Mac reports a crash.
-    grep -nE '^((for|let|var) [^{]*[^(A-Za-z_])?try [^?!]' $f > $build/$f:t:r.top && { print "BAD  $f:t: given(try ...) at the top, tools/given.swift"; cut -c1-160 $build/$f:t:r.top }
-    swift $f $build/$f:t:r -typecheck > $build/$f:t:r.log 2>&1 && print "ok   $f:t" || { print "BAD  $f:t"; grep -E "^/.*error:" $build/$f:t:r.log | sort -u | head -5 } } &
+  { swift $f $build/$f:t:r -typecheck > $build/$f:t:r.log 2>&1 && print "ok   $f:t" || { print "BAD  $f:t"; grep -E "^/.*error:" $build/$f:t:r.log | sort -u | head -5 } } &
   (( ++n % 4 )) || wait
 done; wait

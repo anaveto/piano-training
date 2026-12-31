@@ -8,12 +8,12 @@ let format = AVAudioFormat(standardFormatWithSampleRate: 44100, channels: 1)!
 let engine = AVAudioEngine(), piano = AVAudioUnitSampler()
 engine.attach(piano)
 engine.connect(piano, to: engine.mainMixerNode, format: nil)
-given(try engine.enableManualRenderingMode(.offline, format: format, maximumFrameCount: 4096))
+try engine.enableManualRenderingMode(.offline, format: format, maximumFrameCount: 4096)
 let begin = Date()
-given(try piano.loadSoundBankInstrument(at: URL(fileURLWithPath: CommandLine.arguments[1]), program: 0,
-                                  bankMSB: UInt8(kAUSampler_DefaultMelodicBankMSB), bankLSB: 0))
+try piano.loadSoundBankInstrument(at: URL(fileURLWithPath: CommandLine.arguments[1]), program: 0,
+                                  bankMSB: UInt8(kAUSampler_DefaultMelodicBankMSB), bankLSB: 0)
 print(String(format: "loaded in %.0f ms", Date().timeIntervalSince(begin) * 1000))
-given(try engine.start())
+try engine.start()
 
 func event(_ status: UInt32, _ first: Int, _ second: Int) { MusicDeviceMIDIEvent(piano.audioUnit, status, UInt32(first), UInt32(second), 0) }
 func render(_ seconds: Double) -> [Float] {

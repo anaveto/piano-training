@@ -8,7 +8,7 @@ import ImageIO
 setvbuf(stdout, nil, _IOLBF, 0)
 let arguments = CommandLine.arguments, folder = URL(fileURLWithPath: arguments[2]), isPlain = arguments.count > 3
 if ProcessInfo.processInfo.environment["TRACE"] != nil { ScanSigns.traced = { print("       ", $0) } }
-for line in given(try String(contentsOfFile: arguments[1], encoding: .utf8)).split(separator: "\n").map({ $0.components(separatedBy: "\t") }) {
+for line in try String(contentsOfFile: arguments[1], encoding: .utf8).split(separator: "\n").map({ $0.components(separatedBy: "\t") }) {
     guard line.count == 3, let file = FileManager.default.contents(atPath: line[2]), var sheet = try? Sheet(file: file) else { print("BAD ", line[0], "is no sheet"); continue }
     let start = Date()
     if ProcessInfo.processInfo.environment["TURN"] != nil {
@@ -41,11 +41,11 @@ for line in given(try String(contentsOfFile: arguments[1], encoding: .utf8)).spl
         }
         let after = Dictionary(notes(sheet).map { ($0.id, $0.key) }, uniquingKeysWith: { a, _ in a }), old = notes(read), known = Set(old.map(\.id))
         let out: [String: Any] = ["notes": old.map { [$0.bar, Int($0.spot.x), Int($0.spot.y), $0.key, after[$0.id] ?? -1] }, "changes": [], "added": notes(sheet).filter { !known.contains($0.id) }.map { [$0.bar, Int($0.spot.x), Int($0.spot.y), $0.key] }]
-        given(try JSONSerialization.data(withJSONObject: out).write(to: folder.appending(path: line[0] + ".json")))
+        try JSONSerialization.data(withJSONObject: out).write(to: folder.appending(path: line[0] + ".json"))
         print("ok  ", line[0], sheet.bars.count, "bars", old.count { after[$0.id] == nil }, "lost", (out["added"] as! [Any]).count, "added", String(format: "%.2f s", Date().timeIntervalSince(start)))
-        given(try JSONEncoder().encode(sheet).write(to: folder.appending(path: line[0] + ".sheet")))
+        try JSONEncoder().encode(sheet).write(to: folder.appending(path: line[0] + ".sheet"))
         continue
     }
-    given(try JSONEncoder().encode(sheet).write(to: folder.appending(path: line[0] + ".json")))
+    try JSONEncoder().encode(sheet).write(to: folder.appending(path: line[0] + ".json"))
     print("ok  ", line[0], sheet.bars.count, "bars", String(format: "%.2f s", Date().timeIntervalSince(start)))
 }

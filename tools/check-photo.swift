@@ -17,11 +17,11 @@ func notes(_ sheet: Sheet, _ bar: Int) -> Set<[Int]> {
     return out
 }
 
-let list = given(try JSONSerialization.jsonObject(with: Data(contentsOf: URL(fileURLWithPath: CommandLine.arguments[1]))) as? [[Any]], "LIST is no list of lists"), folder = CommandLine.arguments[2]
+let list = try JSONSerialization.jsonObject(with: Data(contentsOf: URL(fileURLWithPath: CommandLine.arguments[1]))) as! [[Any]], folder = CommandLine.arguments[2]
 var sums: [String: [Int]] = [:]
 for (number, entry) in list.enumerated() {
-    guard entry.count > 4, let name = entry[0] as? String, let score = entry[1] as? String, let first = entry[2] as? Int, let end = entry[3] as? Int, let hasTriplets = entry[4] as? Bool else { refuse("entry \(number) of LIST is not name, MusicXML, first bar, end, triplets") }
-    guard let data = FileManager.default.contents(atPath: "\(folder)/\(name).read.musicxml"), data.count > 200, let whole = try? Sheet(file: Data(contentsOf: URL(fileURLWithPath: score))) else { continue }
+    let name = entry[0] as! String, first = entry[2] as! Int, end = entry[3] as! Int, hasTriplets = entry[4] as! Bool
+    guard let data = FileManager.default.contents(atPath: "\(folder)/\(name).read.musicxml"), data.count > 200, let whole = try? Sheet(file: Data(contentsOf: URL(fileURLWithPath: entry[1] as! String))) else { continue }
     let truth = whole.excerpt(first..<end)
     guard var plain = try? Sheet(file: data) else { print(name, "not read"); continue }
     for bar in plain.bars.indices { plain.bars[bar].ticks = nil }

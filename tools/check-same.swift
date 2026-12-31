@@ -84,5 +84,5 @@ func text(_ piece: Piece, _ from: Int? = nil) -> String {
     same("Book", book)
     print(failed == 0 ? "all passed" : "\(failed) BAD")
 }
-MainActor.assumeIsolated { carryOut(go) }
+try MainActor.assumeIsolated { try go() }
 exit(failed == 0 ? 0 : 1)

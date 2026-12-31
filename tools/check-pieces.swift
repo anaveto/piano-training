@@ -364,4 +364,4 @@ func turn(_ climb: Climb, _ isClean: Bool) -> Climb.Turn { if case .free = climb
     exit(failed == 0 ? 0 : 1)
 }
 
-MainActor.assumeIsolated { carryOut(go) }
+try MainActor.assumeIsolated { try go() }

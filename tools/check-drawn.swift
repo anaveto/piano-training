@@ -7,8 +7,8 @@
 import Foundation
 
 let engraver = Engraver(fonts: URL(fileURLWithPath: CommandLine.arguments[0]).deletingLastPathComponent().appending(path: "data"))!
-let paths = given(try String(contentsOfFile: CommandLine.arguments[1], encoding: .utf8)).split(separator: "\n").map(String.init)
-let part = given(Int(CommandLine.arguments[2]), "PART is no number"), parts = given(Int(CommandLine.arguments[3]), "PARTS is no number")
+let paths = try! String(contentsOfFile: CommandLine.arguments[1], encoding: .utf8).split(separator: "\n").map(String.init)
+let part = Int(CommandLine.arguments[2])!, parts = Int(CommandLine.arguments[3])!
 setvbuf(stdout, nil, _IOLBF, 0)
 
 /// Those that are struck: one that is tied to the note before has no time of its own.

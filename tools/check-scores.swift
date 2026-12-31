@@ -101,7 +101,7 @@ func pages(_ folder: URL) throws {
 }
 
 words()
-do { try await archive() } catch { given(try { throw error }()) }
-given(try pages(URL(fileURLWithPath: CommandLine.arguments[1])))
+try await archive()
+try pages(URL(fileURLWithPath: CommandLine.arguments[1]))
 print(failed == 0 ? "all right" : "\(failed) wrong")
 exit(failed == 0 ? 0 : 1)
