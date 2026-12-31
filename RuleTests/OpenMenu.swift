@@ -68,7 +68,9 @@ import Testing
     func enter(_ part: any Part, section: String = "", isGrey: Bool = false) {
         if let row = part as? any Row {
             if way.isEmpty { lines.append(.init(section: section, name: row.words.name, about: row.words.about ?? "", isGrey: isGrey, row: row as? any Adjustable)) }
-        } else if let holding = part as? any Holding { holding.show(self, section, isGrey) } else if let rowed = part as? any Rowed { enter(rowed.rows, section: section, isGrey: isGrey) } else if way.isEmpty {
+        } else if let holding = part as? any Holding { holding.show(self, section, isGrey) } else if let rowed = part as? any Rowed { enter(rowed.rows, section: section, isGrey: isGrey) } else if let link = part as? Elsewhere {
+            if way.isEmpty { lines.append(.init(section: section, name: link.name, about: link.about ?? "", isGrey: isGrey, row: nil)) }
+        } else if way.isEmpty {
             lines += part.nodes.map { .init(section: section, name: $0.words.name, about: $0.words.about ?? "", isGrey: isGrey, row: nil) }
         }
     }
