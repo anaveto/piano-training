@@ -5,10 +5,12 @@ import Foundation
 var bad = 0
 func expect(_ name: String, _ ok: Bool, _ more: String = "") { if !ok { bad += 1 }; print(ok ? "ok  " : "BAD ", name, more) }
 typealias Plan = ([Hit], Passage) -> [Hit]
+/// What is checked here goes in time: free tempo, as it is at first, is off. That one has RuleTests/SeekTests.swift and check-seeking.swift.
+@MainActor func inTime() -> Settings { var own = Settings(); (own.byEar.isFree, own.heard.isFree) = (false, false); return own }
 struct Run { let r: SightReader, st: Statistics, hand: Hand, course: Course }
 
 @MainActor func begin(_ level: Int, _ tempo: Int = 90, exact: Bool = false, alone: Bool = false, automatic: Bool = false, stays: Bool = false, _ plan: Plan? = nil) -> Run {
-    var settings = Settings()
+    var settings = inTime()
     (settings.autoByEar, settings.byEar.chosen, settings.byEar.tempo, settings.byEar.exact) = (automatic, ["melody:\(level)"], tempo, exact)
     // One wrong note is below it, however long the phrase.
     if stays { (settings.practiceLow, settings.practiceHigh) = (95, 100) }
@@ -184,7 +186,7 @@ struct Run { let r: SightReader, st: Statistics, hand: Hand, course: Course }
 @MainActor func page() {
     let keys = MusicKey(rawValue: 7), rows: [(String, Question?)] = [("a melody", nil), ("3 notes", Question(row: [60, 64, 62]))] + ["voices:3", "bass:ii7-V7-Imaj7*2", "progression:I-V-vi-IV", Quiz.items.first { Quiz.kind($0) == .mode }!].map { ($0, Question($0, in: keys, tempo: 90, given: true)) }
     for (name, question) in rows { for ticks in [false, true] {
-        var settings = Settings()
+        var settings = inTime()
         (settings.autoByEar, settings.byEar.chosen, settings.autoNotes, settings.duration, settings.spacing, settings.earMetronome) = (false, ["melody:3"], false, 0.5, 0.25, ticks)
         (settings.practiceLow, settings.practiceHigh) = (95, 100)
         let (r, player, _, hand) = session(question == nil ? .byEar : .notes, settings)
@@ -237,7 +239,7 @@ struct Run { let r: SightReader, st: Statistics, hand: Hand, course: Course }
     }
     // The first note, at the very beginning alone; tied, it has two heads.
     for (first, want) in [(Quiz.First.start, [1, 0]), (.always, [1, 1]), (.never, [0, 0])] {
-        var settings = Settings()
+        var settings = inTime()
         (settings.autoByEar, settings.byEar.chosen, settings.byEar.first) = (false, ["melody:1"], first)
         let (r, _, _, hand) = session(.byEar, settings)
         r.start(settings, waiting: false)
@@ -260,7 +262,7 @@ struct Run { let r: SightReader, st: Statistics, hand: Hand, course: Course }
     } }
     expect("\(count) rows are written as they sounded", unwritten.isEmpty, "\(unwritten.prefix(5)) \(unwritten.count)")
     @MainActor func ask(_ question: Question, isNew: Bool = false, exact: Bool = false, stays: Bool = false, _ plan: Plan?) -> (r: SightReader, st: Statistics, hand: Hand, player: Player) {
-        var settings = Settings()
+        var settings = inTime()
         (settings.autoNotes, settings.heard.exact, settings.duration, settings.spacing) = (false, exact, 0.5, 0.25)
         if stays { (settings.practiceLow, settings.practiceHigh) = (95, 100) }
         let (r, player, st, hand) = session(.notes, settings)
@@ -319,7 +321,7 @@ struct Run { let r: SightReader, st: Statistics, hand: Hand, course: Course }
     }
     // A check-up asks what lies around a player's limit: one whose limit is near the rows is asked for one.
     for limit in 0..<40 {
-        let (r, _, st, hand) = session(.notes, Settings())
+        let (r, _, st, hand) = session(.notes, inTime())
         r.course.begin()
         guard let plan = r.course.placement?.plan, limit < plan.count else { return expect("the check-up asks for a row", false) }
         var ended = 0
@@ -331,7 +333,7 @@ struct Run { let r: SightReader, st: Statistics, hand: Hand, course: Course }
             own = r.course.next()
         }
         guard r.course.isPlacing, Quiz.kind(own)?.hasBeat == true else { continue }
-        r.ask(item(own), Settings(), isNew: false)
+        r.ask(item(own), inTime(), isNew: false)
         hand.go(Clock.now + 30) { Clock.now > r.passages[0].start + 0.5 }
         let placing = r.course.isPlacing
         r.pass()

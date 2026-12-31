@@ -365,7 +365,7 @@ extension [Subject: Course] { @MainActor func flush() { values.forEach { $0.flus
     }
 
     /// Something stands there to be answered or played.
-    var isOpen: Bool { (engine as? any Asking)?.isOpen ?? runs }
+    var isOpen: Bool { (engine as? any Asking)?.takesAnswer ?? runs }
 
     /// What it is.
     var open: String? {
@@ -445,21 +445,21 @@ extension Asking {
         }
     }
 
-    /// An answer is waited for.
-    var isOpen: Bool {
+    /// An answer is waited for: the app's own `isOpen` is true while the question sounds, too.
+    var takesAnswer: Bool {
         switch self {
         case let own as Trainer: own.phase == .answering
         case let own as Asker: own.phase == .answering
         case let own as ChordTrainer: own.chord != nil && own.answer.isEmpty && own.correct != true
-        case let own as EarTrainer: own.part == .notes ? own.notes.isOpen : own.part == .short ? own.short.isOpen : own.rows.phase == .playing
+        case let own as EarTrainer: own.part == .notes ? own.notes.takesAnswer : own.part == .short ? own.short.takesAnswer : own.rows.phase == .playing
         default: false
         }
     }
 
-    /// Waits until something is asked, and answers it: right, or wrong with the last key of the first moment one too high. What has a beat is played in time.
+    /// Waits until something is asked, and answers it: right, or wrong with the last key of the first moment one too high. What has a beat is played in time, or looked for.
     func answer(_ statistics: Statistics, right: Bool = true) async {
-        await go(60) { isOpen }
-        guard isOpen else { return }
+        await go(60) { takesAnswer }
+        guard takesAnswer else { return }
         func press(_ moments: [[Int]], side: Int? = nil) async {
             let moments = right ? moments : [moments[0].dropLast() + [moments[0].last! + (side.map { $0 == 0 ? 1 : -2 * $0 } ?? 1)]]
             for moment in moments {
@@ -478,7 +478,7 @@ extension Asking {
             case .short: if let question = own.short.question { await press(question.moments, side: question.side) }
             case .rows:
                 let hand = Hand(own.rows, statistics)
-                if !right { hand.change = { _, _, _, hit in [Hit(key: hit.key + 1, on: hit.on, off: hit.off)] } }
+                if !right { hand.change = { _, _, _, hit in [Hit(key: hit.key + 1, on: hit.on, off: hit.off)] }; hand.tries = { [unowned hand] number, _ in [hand.stranger(number)] } }
                 hand.go(Clock.now + 400) { own.part != .rows || own.rows.phase == .stopped }
                 await go(0)
             }

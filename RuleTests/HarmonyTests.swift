@@ -13,7 +13,7 @@ import Testing
         let own = try Sitting(.harmony, "{}")
         #expect(own.names == ["One chord: I"])
         #expect(own.reader.guide?.task.hasPrefix("Left hand: only the note that the symbol names, D for Dm7.") == true)
-        #expect(Set(symbols(own)) == ["C"])
+        #expect(Set(symbols(own)) == ["C"], "\(own.reader.course.learning)")
         #expect(Set(own.reader.passages[0].piece.notes.filter { $0.key > 0 }.map { $0.key % 12 }) == [0])
         #expect(try own.report("% right").hasPrefix("One chord in C: 100% right"))
     }

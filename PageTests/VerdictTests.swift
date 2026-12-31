@@ -9,6 +9,8 @@ import Testing
     private let question = "How did it go?", place = "Where was it? Tap the place, or play its key"
     /// Each exercise at once in time, and short.
     private static let own: [Subject: String] = [.rhythm: #""rhythm":{"practice":"Off"}"#, .technique: #""technique":{"practice":"Off"}"#, .harmony: #""harmony":{"practice":"Off"}"#, .passages: #""playing":{"practice":"Off"}"#,
+                                                 // What is looked for in free tempo is not asked about.
+                                                 .byEar: #""byEar":{"isFree":false}"#,
                                                  // More than one note: of a single one there is no place to mark.
                                                  .notes: #""autoNotes":false,"asksNotes":false,"heard":{"kinds":["interval"]}"#, .theory: #""autoTheory":false,"theory":{"isTheory":true,"kinds":["numeral"]}"#,
                                                  .solo: #""autoSolo":false,"solo":{"tempo":200,"listens":false}"#]
@@ -139,7 +141,7 @@ import Testing
     @Test(arguments: asked + [.byEar, .rhythm]) func automaticPractice(_ subject: Subject) async throws {
         UserDefaults.standard.set(true, forKey: "checkUp"); defer { UserDefaults.standard.removeObject(forKey: "checkUp") }
         let others = Subject.allCases.filter { $0 != subject }.map { #""\#($0.rawValue)""# } + ["shift", "spare", "mistakes", "fingers"].map { #""\#($0)""# }
-        let app = try await Visit(#"{"heard":{},"verdictEverywhere":true,"waitForPedal":false,"countdown":2,"practiceWithout":[\#(others.joined(separator: ","))]}"#)
+        let app = try await Visit(#"{"heard":{},"byEar":{"isFree":false},"verdictEverywhere":true,"waitForPedal":false,"countdown":2,"practiceWithout":[\#(others.joined(separator: ","))]}"#)
         try await app.tap("Automatic practice")
         try await app.tap("Begin now")
         try await waitForQuestion(app)

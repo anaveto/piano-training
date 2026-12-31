@@ -9,7 +9,7 @@ xcodebuild build-for-testing $common > "$out/build.log" 2>&1 || { grep -E "error
 built=$(date +%s); wanted=("$@"); typeset -A of
 (( $#wanted )) || wanted=($(grep -ohE "struct [A-Za-z]+Tests\b" "$here"/../RuleTests/*.swift | awk '{print $2}'))
 # The longest ones, as the last run measured them, begin first, each in the group that has the least until then.
-times="$here/../build/rules.seconds"; touch "$times"; typeset -a load; groups=${AT_ONCE:-4}; (( groups <= $#wanted )) || groups=$#wanted
+times="$here/../build/rules.seconds"; mkdir -p "$times:h"; touch "$times"; typeset -a load; groups=${AT_ONCE:-4}; (( groups <= $#wanted )) || groups=$#wanted
 for (( g = 1; g <= groups; g++ )); do load[g]=0; done
 for line in "${(@f)$(for one in $wanted; do print "$(awk -v n="${one%%/*}" '$1 == n { t = $2 } END { print t + 0.1 }' "$times") $one"; done | sort -rn)}"; do
   least=1; for (( g = 2; g <= groups; g++ )); do (( load[g] < load[least] )) && least=$g; done

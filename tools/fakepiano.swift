@@ -279,6 +279,21 @@ func handleLine(_ line: String) {
         moments += text.split(separator: " ").dropFirst().map(String.init)
         return
     }
+    // What was heard is looked for: one moment after the other, a wrong key before the one in the middle unless "perfect". It ends by itself, without the pedal.
+    if text.hasPrefix("to find ") {
+        if silent { return }
+        if moments.isEmpty {
+            leave()
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) {
+                let middle = moments.count / 2
+                if !perfect, let first = moments[middle].split(separator: "+").first.flatMap({ Int($0) }) { moments.insert("\(first + 1)", at: middle) }
+                strike(moments, every: 0.33)
+                moments = []
+            }
+        }
+        moments += text.split(separator: " ").dropFirst(2).map(String.init)
+        return
+    }
     if text.hasPrefix("quiz "), text.contains(" asked ") { fresh = true; return }
     if text.hasPrefix("heard ") {
         let words = text.split(separator: " ").dropFirst().map(String.init)

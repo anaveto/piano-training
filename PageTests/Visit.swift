@@ -100,20 +100,24 @@ import Testing
         try await drawn.settle()
     }
 
-    /// Draws the page up until it is there and nothing lies on it; what is not below is looked for from the top on.
+    /// Draws the page up until it is there and nothing lies on it; what is not below is looked for from the top on. Where the words of a row and its button have the same name, the button is meant: the words can be on the page while it is still below.
     func scroll(to name: String, _ traits: UIAccessibilityTraits = [], begins: Bool = false, _ place: SourceLocation = #_sourceLocation) async throws {
+        func isThere(edge: CGFloat = 4) -> Bool {
+            let isButton = everything.contains { (begins ? $0.label!.hasPrefix(name) : $0.label == name) && $0.traits.contains(.button) }
+            return isReached(one(name, isButton ? traits.union(.button) : traits, begins: begins), edge: edge)
+        }
         for _ in 0..<2 {
             for _ in 0..<40 {
                 // At the very edge the next change of the page would take it away.
-                if isReached(one(name, traits, begins: begins), edge: 40) { return }
+                if isThere(edge: 40) { return }
                 guard drawn.goOn() else { break }
                 try await drawn.settle()
             }
-            if isReached(one(name, traits, begins: begins)) { return }
+            if isThere() { return }
             for list in drawn.views(UIScrollView.self) where list.isScrollEnabled { list.setContentOffset(CGPoint(x: list.contentOffset.x, y: -list.adjustedContentInset.top), animated: false) }
             try await drawn.settle()
         }
-        try #require(isReached(one(name, traits, begins: begins)), "\(name) is not reached; there: \(all.compactMap(\.label).suffix(30))", sourceLocation: place)
+        try #require(isThere(), "\(name) is not reached; there: \(all.compactMap(\.label).suffix(30))", sourceLocation: place)
     }
 
     /// What the bar of the page on top says.

@@ -135,8 +135,9 @@ struct VerdictRows: Rowed {
     var rows: some Part {
         if let subject {
             Section {
-                Toggle("Your own verdict first", Self.about, isOn: asks(subject))
-                Aside { if settings.asksVerdict(subject) { nearness } }
+                // A melody that is looked for in free tempo is not judged as a whole.
+                When(subject != .byEar || !settings.byEar.isFree, "Free tempo", "off") { Toggle("Your own verdict first", Self.about, isOn: asks(subject)) }
+                Aside { if settings.asksVerdict(subject), subject != .byEar || !settings.byEar.isFree { nearness } }
             }
         } else {
             Section {

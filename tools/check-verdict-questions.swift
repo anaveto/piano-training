@@ -33,7 +33,8 @@ func masked(_ text: String) -> String { text.replacingOccurrences(of: "-?[0-9]+\
 @MainActor func quick() -> Settings {
     var settings = Settings()
     (settings.firstWait, settings.spacing, settings.duration, settings.chordSpacing, settings.chordDuration, settings.chordHelpAfter) = (0.01, 0.03, 0.02, 0.05, 0.02, 60)
-    for subject in [Subject.notes, .byEar, .theory] { (settings[quiz: subject].tempo, settings[quiz: subject].spacing) = (240, 0.1) }
+    // In free tempo each key says at once whether it was right, and nobody is asked.
+    for subject in [Subject.notes, .byEar, .theory] { (settings[quiz: subject].tempo, settings[quiz: subject].spacing, settings[quiz: subject].isFree) = (240, 0.1, false) }
     return settings
 }
 

@@ -158,7 +158,7 @@ private struct SessionView: View {
                 .font(.title3).padding(.top, 16)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .overlay(alignment: .bottom) { if waits, midi.connected != nil { PedalSign(settings: practice.settings).padding(.bottom, 28) } }
+            .overlay(alignment: .bottom) { if waits, midi.connected != nil { PedalSign(settings: practice.settings, hearsAgain: block.subject == .byEar && practice.settings.byEar.isFree).padding(.bottom, 28) } }
             .toolbar { SettingsButton(shows: $isSet) }
             .sheet(isPresented: $isSet) { SettingsMenu(subject: block.subject, practice: practice) }
             .onPedal { if midi.connected != nil, !isSet { practice.begin(started: true) } }
