@@ -6,7 +6,7 @@ struct ScanKept: Codable {
     /// The number of the app's corrections, of what ScanRepair.corrected and KnownPiece.look make of a page: one more whenever they make something else of the same page.
     static let now = 1
     /// A page of the picture. `text`: what the reader wrote; nothing where it found no notes. `number`: which of the pages of its file, where it is from one.
-    struct Page: Codable, Equatable { var text: String?, height: Double, number: Int? = nil }
+    struct Page: Codable, Equatable { var text: String?; var height: Double; var number: Int? = nil }
     /// What a later version corrected, or only offers since the bars are the user's; `bar`: the first of them in the piece.
     struct Change: Codable, Equatable { var bar: Int, swap: ScanRepair.Change.Swap, isMade: Bool, isOffer: Bool }
 
