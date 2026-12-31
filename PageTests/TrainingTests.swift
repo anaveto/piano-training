@@ -279,6 +279,17 @@ import Testing
         try await across.close()
     }
 
+    /// Beside each other the settings of a page keep room for their words: none stands in a column so narrow that they break.
+    @Test(arguments: asked) func settingsHaveRoomForTheirWords(_ subject: Subject) async throws {
+        let app = try await open(subject, #"{"autoNotes":false,"asksNotes":false,"autoByEar":false,"autoChords":false,"autoTheory":false}"#)
+        try await app.drawn.settle()
+        let words = app.everything.filter { $0.traits.contains(.staticText) && $0.label!.contains(where: \.isLetter) }.map { (name: $0.label!, room: $0.frame.size) }
+        try #require(words.count > 4, "\(words)")
+        let narrow = words.filter { $0.room.width < 100 && $0.room.height > 60 }
+        #expect(narrow.isEmpty, "\(narrow)")
+        try await app.close()
+    }
+
     /// Another colour for the right notes, as iPadOS's colour well hands it over: the music shows it, the next start has it, and the first one comes back once that is confirmed.
     @Test func colourOfRightNotes() async throws {
         for step in ["loud", "leave", "perfect", "exact"] { Drawn.step(step) }
