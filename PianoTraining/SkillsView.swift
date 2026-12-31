@@ -115,7 +115,7 @@ struct SkillsPage: OpenPage {
     }
 
     /// `wide`: of each number, where they stand under those of the line before.
-    @ViewBuilder private func numbers(_ line: SkillReport.Line, _ wide: Double?) -> some View {
+    @ViewBuilder private func numbers(_ line: SkillReport.Line, _ wide: CGFloat?) -> some View {
         if line.count > 0 {
             Capsule().fill(Color.track.opacity(0.6)).frame(width: 160, height: 10)
                 .overlay(alignment: .leading) { Capsule().fill(line.ability.subject.color.opacity(line.isSure ? 1 : 0.35)).frame(width: max(10, 160 * line.share)) }
