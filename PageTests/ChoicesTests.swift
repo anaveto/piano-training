@@ -159,11 +159,13 @@ import Testing
 
     /// By ear it sounds once more before it is looked for once more.
     @Test func onceMoreByEar() async throws {
+        for step in ["leave", "loud"] { Drawn.step(step) }
+        defer { Drawn.step("silent") }
         let app = try await Visit(#"{"waitForPedal":false,"autoByEar":false,"byEar":{"kinds":["melody"],"chosen":["melody:1"]}}"#)
         try await app.scroll(to: "Playing by ear", .button)
         try await app.tap("Playing by ear")
         try await app.tap("Start")
-        func isFound() -> Bool { app.all.contains { $0.label!.hasPrefix("Line ") && $0.value?.hasPrefix("green ") == true } }
+        func isFound() -> Bool { app.all.contains { $0.label!.hasPrefix("Line ") && $0.value?.hasPrefix("green ") == true && $0.value?.hasPrefix("green 0") == false } }
         try await app.wait(60, "no melody is found") { isFound() }
         try await app.tap("Pause")
         try await app.see("Continue")
