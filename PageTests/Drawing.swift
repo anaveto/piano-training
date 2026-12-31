@@ -1,4 +1,5 @@
 import SwiftUI
+import Testing
 @testable import PianoTraining
 
 /// A page in a window of the app, as large as an iPad, set up with its data and drawn: nothing is tapped to reach it.
@@ -7,7 +8,7 @@ import SwiftUI
     struct Control { let name: String, frame: CGRect, path: [Int], isInBar: Bool }
 
     nonisolated static let upright = CGSize(width: 820, height: 1180), across = CGSize(width: 1180, height: 820)
-    let window: UIWindow, size: CGSize
+    let window: UIWindow, size: CGSize, words = Words()
 
     init(_ page: some View, _ size: CGSize) {
         self.size = size
@@ -23,7 +24,7 @@ import SwiftUI
         let isTurned = (size.width > size.height) != (screen.width > screen.height)
         window.center = isTurned ? CGPoint(x: screen.midX, y: screen.midY) : CGPoint(x: size.width / 2, y: size.height / 2)
         if isTurned { window.transform = CGAffineTransform(rotationAngle: .pi / 2) }
-        window.rootViewController = UIHostingController(rootView: page.environment(Self.midi).environment(Self.player).environment(Self.statistics).toggleStyle(SwitchToggleStyle(tint: .on)))
+        window.rootViewController = UIHostingController(rootView: page.modifier(Watched(words: words)).environment(Self.midi).environment(Self.player).environment(Self.statistics).toggleStyle(SwitchToggleStyle(tint: .on)))
         window.isHidden = false
         window.layoutIfNeeded()
     }
@@ -47,6 +48,7 @@ import SwiftUI
     }
 
     func close() {
+        for one in cut.subtracting(Words.mayBeCut).sorted() { Issue.record("cut or broken: \(one)") }
         window.rootViewController?.dismiss(animated: false)
         window.rootViewController = nil
         window.isHidden = true
@@ -89,9 +91,20 @@ import SwiftUI
             try await Task.sleep(for: .milliseconds(50))
             let now = controls.map { "\($0.name) \($0.frame)" }
             same = now == last && !now.isEmpty ? same + 1 : 0
-            if same == 4 { return }
+            // All words are drawn anew, so that only those count that stand there now.
+            if same == 2 { words.look += 1 }
+            if same == 4 { cut.formUnion(words.found.union(labels)); return }
             last = now
         }
+    }
+
+    /// What was not whole on the page once it stood still: cut with "…", or broken within a word.
+    private(set) var cut: Set<String> = []
+    func forget() { cut = [] }
+
+    /// The same of what UIKit writes: titles in the bar, choices beside each other.
+    private var labels: Set<String> {
+        Set(views(UILabel.self).filter { $0.window != nil && $0.bounds.width > 0 && $0.numberOfLines == 1 && !$0.adjustsFontSizeToFitWidth && $0.intrinsicContentSize.width > $0.bounds.width + 1 }.compactMap(\.text))
     }
 
     /// The page from its top to its end, a screen at a time.
@@ -136,4 +149,49 @@ import SwiftUI
                 }
         }
     }
+}
+
+/// The words that a page draws, as SwiftUI lays them out: each text tells whether it is whole.
+@MainActor @Observable final class Words {
+    var look = 0
+    @ObservationIgnored private let kept = Kept()
+    var found: Set<String> { kept.all(look) }
+
+    /// Names that others gave, in a list whose lines are all of one height; the page behind has them whole.
+    static let mayBeCut: Set<String> = []
+
+    final class Kept: @unchecked Sendable {
+        private let lock = NSLock()
+        private var cut: [Int: Set<String>] = [:]
+        func add(_ words: String, _ look: Int) { lock.withLock { _ = cut[look, default: []].insert(words) } }
+        func all(_ look: Int) -> Set<String> { lock.withLock { cut[look] ?? [] } }
+    }
+
+    struct Renderer: TextRenderer {
+        let kept: Kept, look: Int
+
+        func draw(layout: Text.Layout, in context: inout GraphicsContext) {
+            for line in layout {
+                context.draw(line)
+                let part = Self.fragment(line), all = (part?.attributedString.string ?? "a text without a name") as NSString, end = part.map { NSMaxRange($0.characterRange) } ?? 0
+                if layout.isTruncated { kept.add(all as String, look) }
+                // A line ends between two letters or digits.
+                if end > 0, end < all.length, all.substring(with: NSRange(location: end - 1, length: 2)).unicodeScalars.allSatisfy({ CharacterSet.alphanumerics.contains($0) }) {
+                    kept.add("\(all.substring(to: end))|\(all.substring(from: end))", look)
+                }
+            }
+        }
+
+        /// The line as TextKit has it, with its text; SwiftUI itself tells only the places of the letters.
+        private static func fragment(_ one: Any, _ deep: Int = 0) -> NSTextLineFragment? {
+            (one as? NSTextLineFragment) ?? (deep > 4 ? nil : Mirror(reflecting: one).children.lazy.compactMap { fragment($0.value, deep + 1) }.first)
+        }
+    }
+
+    var renderer: Renderer { Renderer(kept: kept, look: look) }
+}
+
+private struct Watched: ViewModifier {
+    let words: Words
+    func body(content: Content) -> some View { content.textRenderer(words.renderer) }
 }
