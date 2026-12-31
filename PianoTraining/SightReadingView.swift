@@ -504,9 +504,12 @@ private struct Foot: View {
             }
             .monospacedDigit().frame(maxWidth: .infinity, alignment: .leading)
             if isWide { leave.fixedSize() }
-            // The right pedal belongs to the music here.
-            if reader.asksAgain { DoneButton("Hear it again", keys: settings[act: .confirm].filter { $0 != 64 || reader.course.subject == .notes }, action: reader.replay) }
-            if reader.asksDone { DoneButton(reader.asksNext ? "Next movement" : "Done", keys: settings[act: .confirm].filter { $0 != 64 }, isPedal: !reader.awaitsKey, action: reader.done) }
+            // The right pedal belongs to the music here. Two lines of large text would lie on the row below.
+            Group {
+                if reader.asksAgain { DoneButton("Hear it again", keys: settings[act: .confirm].filter { $0 != 64 || reader.course.subject == .notes }, action: reader.replay) }
+                if reader.asksDone { DoneButton(reader.asksNext ? "Next movement" : "Done", keys: settings[act: .confirm].filter { $0 != 64 }, isPedal: !reader.awaitsKey, action: reader.done) }
+            }
+            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
         }
         // Larger the buttons would be higher than their row.
         .dynamicTypeSize(...DynamicTypeSize.accessibility3)

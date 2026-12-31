@@ -164,8 +164,11 @@ import Testing
     /// "Too easy" stands beside the question how it went, and "Too hard" beside the place that is looked for: a finger on one of them, and the next thing comes.
     @Test(arguments: (music + asked).filter { $0 != .passages }) func tooEasyAndTooHard(_ subject: Subject) async throws {
         let app = try await open(subject)
+        defer { Drawn.step("loud") }
         for name in ["Too easy", "Too hard"] {
             try await waitForQuestion(app)
+            // Else the test piano has answered the next question before this one is looked at.
+            Drawn.step("silent")
             if name == "Too hard" { try await app.tap("Incorrect") }
             try await app.wait(5, "\(name) cannot be touched") { app.one(name, .button)?.isHittable == true }
             try await app.tap(name)
