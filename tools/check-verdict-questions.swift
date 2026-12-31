@@ -620,9 +620,11 @@ let ways = ["right, says right", "wrong, says wrong", "right, says wrong", "wron
     let other = judged()
     expect(other?.isCorrect == false && other?.mistakes == [.init(note: 0)] , "chord: the lowest note is the mistake, \(other as Any)")
     own = next()
-    own.prefix(3).forEach { chord.key($0, true) }; own.prefix(3).forEach { chord.key($0, false) }
+    // Whatever the lowest note is: over C♭ the seventh of D♭7 comes first.
+    let root = own.first { root in Set(own.map { ($0 - root + 120) % 12 }) == [0, 4, 7, 10] }!, three = own.filter { ($0 - root + 120) % 12 != 10 }
+    three.forEach { chord.key($0, true) }; three.forEach { chord.key($0, false) }
     chord.verdict.act(.right)
-    expect(chord.verdict.judged?.isCorrect == false && chord.verdict.judged?.mistakes == [] && chord.given?.isIncomplete == true, "chord: without its seventh")
+    expect(chord.verdict.judged?.isCorrect == false && chord.verdict.judged?.mistakes == [] && chord.given?.isIncomplete == true, "chord: without its seventh, \(own) for \(chord.chords?.symbol ?? ""): \(chord.verdict.judged as Any), \(chord.given as Any)")
     chord.leave()
 
     // The notes of a new chord come up after a while, but not into an answer that has begun.
