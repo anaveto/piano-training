@@ -182,6 +182,19 @@ import Testing
         #expect(try Settings(saved: JSONEncoder().encode(settings)).reading.name(settings.readings) == "Rags")
     }
 
+    /// Pieces whose metre changes, counted off and one after the other without a gap: played as written they are right to their end.
+    @Test(arguments: [1, 0]) func changingMetres(_ gap: Int) throws {
+        let settings = try own("{\"autoKeys\":false,\"levelHigh\":100,\"gap\":\(gap),\"gapSame\":\(gap),\"tempo\":60,\"reading\":{\"metres\":[\"\(Reading.changing)\"]}}")
+        let (reader, _, _, hand) = session(.keys, settings)
+        hand.change = { number, tick, _, hit in isShort(reader.passages[number], hit.key, tick) ? [Hit(key: hit.key, on: hit.on, off: (hit.on + hit.off) / 2)] : [hit] }
+        reader.start(settings, waiting: false)
+        hand.go(Clock.now + 240) { reader.playing == 2 }
+        #expect(reader.playing == 2)
+        for own in reader.passages { #expect(try #require(own.music).sheet.bars.compactMap(\.time).count > 1, "\(own.id)") }
+        #expect(try #require(reader.accuracy) > 0.9, "\(reader.report ?? "")")
+        reader.stop()
+    }
+
     @Test(arguments: [("three staves", "on three staves", 3), ("four staves", "on four staves", 4), ("alto and tenor clefs", "alto and tenor clefs", 4)])
     func hymnsOnMoreStaves(_ mark: String, _ words: String, _ staves: Int) throws {
         var settings = try own("{\"autoKeys\":false,\"levelHigh\":100,\"gap\":1,\"gapSame\":1,\"sightKeys\":[4,18],\"reading\":{\"marks\":[\"\(mark)\"]}}")

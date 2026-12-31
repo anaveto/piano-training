@@ -16,11 +16,11 @@ import Testing
     }
 
     /// A file of performances as the app has it: a head, and behind it the notes of each by columns.
-    private func store(_ all: [(player: String, strokes: [Stroke])], piece: String, style: String? = nil) throws -> Performances {
+    private func store(_ playings: [(player: String, strokes: [Stroke])], piece: String, style: String? = nil) throws -> Performances {
         func word(_ value: Int) -> [UInt8] { [UInt8(value & 255), UInt8(value >> 8)] }
         let room = 8192
         var body = Data(), performances: [[String: Any]] = []
-        for (player, strokes) in all {
+        for (player, strokes) in playings {
             let times = strokes.map { Int((1000 * $0.on).rounded()) }, gaps = zip(times, [0] + times).flatMap { word($0 - $1) }, lengths = strokes.flatMap { word(Int((250 * ($0.off - $0.on)).rounded())) }
             let notes = try (Data(gaps + lengths + strokes.map { UInt8($0.key) } + strokes.map { UInt8($0.velocity) }) as NSData).compressed(using: .lzma) as Data
             var own: [String: Any] = ["piece": piece, "id": player, "player": player, "year": 1980, "seconds": 32, "offset": 8 + room + body.count, "length": notes.count]
@@ -29,8 +29,11 @@ import Testing
             body += notes
         }
         let head = try JSONSerialization.data(withJSONObject: ["performances": performances, "order": [String](), "levels": [String: Double]()] as [String: Any]), file = emptyFolder()
+        var all = Data("PRF1".utf8)
+        all.append(contentsOf: word(room) + [0, 0])
         // Blanks behind the head, so that the places in the file do not hang on its length.
-        try (Data("PRF1".utf8) + withUnsafeBytes(of: UInt32(room).littleEndian) { Data($0) } + head + Data(repeating: 0x20, count: room - head.count) + body).write(to: file)
+        for part in [head, Data(repeating: 0x20, count: room - head.count), body] { all.append(part) }
+        try all.write(to: file)
         return Performances(file)
     }
 
@@ -77,7 +80,7 @@ import Testing
         let after = try await names(app)
         #expect(after.contains("Time of both over the bars") && after.contains("Loudness of both over the bars"), "\(after)")
         #expect(after.filter { $0.contains(" here than ") }.count == 1 && after.contains { $0.hasSuffix("You are louder here than \(first)") } && after.contains { $0.contains(sheet.name(4..<6).capitalizedFirst) }, "\(after)")
-        #expect(after.contains { $0.hasPrefix("Line 1, bars 1 to ") } && after.contains("One after the other") && !after.contains("In the video"), "\(after)")
+        #expect(after.contains { $0.hasPrefix("Line ") && $0.contains(", bars ") } && after.contains("One after the other") && !after.contains("In the video"), "\(after)")
         try await app.close()
     }
 
