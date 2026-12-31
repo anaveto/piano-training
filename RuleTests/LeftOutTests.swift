@@ -77,8 +77,7 @@ import Testing
         guard subject != .keys || Bank.isThere else { return }
         let own = try Sitting(subject, #"{"rhythm":{"practice":"Off"}}"#), reader = own.reader
         func pause() throws {
-            try own.until { $0.reader.phase == .playing && $0.reader.passages[$0.reader.playing].isPlayed }
-            #expect(subject != .rhythm || reader.accuracy != nil)
+            try own.until { $0.reader.phase == .playing && $0.reader.passages[$0.reader.playing].isPlayed && (subject != .rhythm || $0.reader.accuracy != nil) }
             reader.pause()
         }
         try pause()
