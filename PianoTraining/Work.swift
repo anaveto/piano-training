@@ -139,7 +139,7 @@ extension EnvironmentValues {
 }
 
 /// The page around the work of a training, alone and in Automatic practice: the pedal and the button that start and pause it, the sign that
-/// says so, the keys, the clocks, and what to do.
+/// says so, the keys, the clocks, and what to do. When it runs and when it is held, `WorkRun` decides.
 struct WorkPage: ViewModifier {
     @Environment(Midi.self) private var midi
     @Environment(Statistics.self) private var statistics
@@ -160,14 +160,7 @@ struct WorkPage: ViewModifier {
     let isTitled: Bool
     /// Begins, or goes on where it was paused; with `true` it only stands ready.
     let start: (Bool) -> Void
-    /// Switched by the pedal and the button. What stands above the page only holds the work.
-    @State private var isOn: Bool
-    @State private var isGuided = false
-    @State private var isSet = false
-    /// It stands ready, it was played, and it runs now.
-    @State private var isReady = false
-    @State private var began = false
-    @State private var running = false
+    @State private var run: WorkRun
     /// The sign of the turn came up: from then on it keeps its place.
     @State private var hasTurns = false
     /// Seconds of this training today, before the page opened.
@@ -175,23 +168,21 @@ struct WorkPage: ViewModifier {
 
     init(_ engine: any Engine, _ settings: Settings, home: Subject?, waiting: Bool, practice: Practice?, isCovered: Bool, isEmpty: Bool, repeats: Bool, isTitled: Bool, start: @escaping (Bool) -> Void) {
         (self.engine, self.settings, self.home, self.practice, self.isCovered, self.isEmpty, self.repeats, self.isTitled, self.start) = (engine, settings, home ?? engine.course.subject, practice, isCovered, isEmpty, repeats, isTitled, start)
-        _isOn = State(initialValue: !waiting)
+        _run = State(initialValue: WorkRun(waiting: waiting))
     }
 
-    private let notices = Notices.shared
-    /// Without the keyboard only what is answered by a tap goes on, and in Automatic practice nothing.
-    private var lacksKeys: Bool { midi.connected == nil && (practice != nil || !engine.hasTapped(settings)) }
-    private var isAway: Bool { lacksKeys || scenePhase != .active }
-    private var runs: Bool { isOn && !isAway && !isAbove && !isEmpty && !notices.holds }
-    private var isOver: Bool { isReady && engine.isAtEnd }
+    private var now: WorkRun.Around {
+        .init(engine: engine, settings: settings, home: home, statistics: statistics, practice: practice, hasKeyboard: midi.connected != nil, isActive: scenePhase == .active,
+              isCovered: isCovered, isEmpty: isEmpty, repeats: repeats, start: start)
+    }
     private var name: String { engine.course.subject.rawValue }
     private var sign: PedalSign? {
-        if isOn { return engine.verdict.isOpen && !lacksKeys ? PedalSign(settings: settings, verdict: (engine.verdict, engine.course.subject)) : nil }
-        return canStart ? PedalSign(settings: settings, sparesRight: engine.usesRightPedal, hearsAgain: engine.course.subject == .byEar && settings.byEar.isFree) : nil
+        switch run.sign(now) {
+        case .verdict: PedalSign(settings: settings, verdict: (engine.verdict, engine.course.subject))
+        case let .start(sparesRight, hearsAgain): PedalSign(settings: settings, sparesRight: sparesRight, hearsAgain: hearsAgain)
+        case nil: nil
+        }
     }
-    private var canStart: Bool { !isAway && !isEmpty && (!isOver || repeats) }
-    /// Something stands above the page.
-    private var isAbove: Bool { isCovered || isGuided || isSet }
 
     func body(content: Content) -> some View {
         content
@@ -202,136 +193,49 @@ struct WorkPage: ViewModifier {
             .safeAreaInset(edge: .top, spacing: 0) { if hasTurns || engine.takesTurns { TurnPlace(engine: engine) } }
             .onChange(of: engine.takesTurns, initial: true) { if engine.takesTurns { hasTurns = true } }
             .environment(\.sign, sign)
-            .environment(\.goOn) { if running { start(false) } else if !isOn, !settings.waitForPedal { toggle() } }
+            .environment(\.goOn) { run.goOn(now) }
             .overlay {
-                if lacksKeys { Text("Keyboard disconnected").font(.title).padding(24).background(.regularMaterial, in: .capsule) }
+                if run.lacksKeys(now) { Text("Keyboard disconnected").font(.title).padding(24).background(.regularMaterial, in: .capsule) }
             }
             .toolbar { if !isTitled { ToolbarItem(placement: .principal) { WorkTitle(subject: home, practice: practice, before: before ?? statistics.today(home)) } } }
             .toolbar {
                 if engine.hasBeat { MetronomeButton() }
-                GuideButton(guide: engine.guide(settings)) { isGuided = $0 }
-                SettingsButton(shows: $isSet)
-                if isOver, repeats {
-                    Button("Again", systemImage: "arrow.counterclockwise") { toggle() }.disabled(!canStart)
-                } else {
-                    Button(isOn ? "Pause" : began ? "Continue" : "Begin", systemImage: isOn ? "pause.fill" : "play.fill") { toggle() }.disabled(!canStart)
-                }
+                GuideButton(guide: engine.guide(settings)) { run.isGuided = $0 }
+                SettingsButton(shows: $run.isSet)
+                let button = run.button(now)
+                Button(button.rawValue, systemImage: button == .again ? "arrow.counterclockwise" : button == .pause ? "pause.fill" : "play.fill") { run.toggle(now) }.disabled(!run.canStart(now))
                 if let practice { Button("End") { practice.end() } }
             }
-            .sheet(isPresented: $isSet) { SettingsMenu(subject: engine.course.subject, practice: practice) }
-            .onAct { act in
-                if running, engine.verdict.isOpen {
-                    engine.verdict.act(act)
-                    return true
-                }
-                guard act == .confirm else { return false }
-                // In free tempo it says, once a key was struck, that the round is over, or that what is looked for is to be heard once more: a pause is the button's there.
-                if !isOn || midi.pressed != 64 || !engine.usesRightPedal { if running, engine.asksDone, !engine.awaitsKey { engine.done() } else if running, engine.asksAgain { engine.replay() } else { toggle() } }
-                return true
-            }
+            .sheet(isPresented: $run.isSet) { SettingsMenu(subject: engine.course.subject, practice: practice) }
+            .onAct { run.act($0, pressed: midi.pressed, now) }
             .onAppear {
                 before = before ?? statistics.today(home)
-                tell()
+                run.tell(now)
                 engine.verdict.note = { statistics.notes.add($0) }
-                midi.onKey = { note, down, time, velocity in
-                    if down, running, engine.verdict.isOpen, engine.verdict.key(note) { return }
-                    if down { statistics.notes.strike(note, velocity) }
-                    engine.key(note, down, at: time, velocity: velocity)
-                    if running, !engine.verdict.isOpen { practised() }
-                }
+                midi.onKey = { run.key($0, $1, at: $2, velocity: $3, now) }
                 midi.onSustain = { engine.sustain($0, $1) }
                 practice?.settle = {
                     engine.verdict.drop()
                     engine.stop()
                 }
-                log.notice("work on \(name, privacy: .public) opens\(isOn ? "" : ", waits for the pedal", privacy: .public)")
+                log.notice("work on \(name, privacy: .public) opens\(run.isOn ? "" : ", waits for the pedal", privacy: .public)")
                 UIApplication.shared.isIdleTimerDisabled = true
             }
             .onDisappear {
                 (midi.onKey, midi.onSustain) = (nil, nil)
                 practice?.settle = nil
                 if practice == nil { UIApplication.shared.isIdleTimerDisabled = false }
-                engine.verdict.drop()
-                engine.stop()
-                rest()
-                notices.isAtWork = false
+                run.close(now)
                 log.notice("work on \(name, privacy: .public) closes")
             }
-            .onChange(of: [runs, isAway, isEmpty, midi.connected == nil], initial: true) { update() }
-            .onChange(of: isOver) { if isOver { isOn = false } }
-            .onChange(of: engine.isBetween) { if engine.isBetween { isOn = false } }
-            // While a page stands above, the settings may still be changing, and back again.
-            .onChange(of: settings) {
-                tell()
-                if !isAbove { adopt() }
-            }
-            .onChange(of: isAbove) { if !isAbove { adopt() } }
-            // The time of the exercise ends where the player's verdict begins.
-            .onChange(of: engine.verdict.isOpen) {
-                if engine.verdict.isOpen {
-                    rest()
-                    // An answer in words is given without a key: a message does not take the pedals from the panel.
-                    notices.played()
-                } else if running { practised() }
-            }
-            .task(id: running) {
-                while running, !Task.isCancelled {
-                    if engine.isAttended, !engine.verdict.isOpen { practised() }
+            .onChange(of: run.seen(now), initial: true) { run.look(now) }
+            .task(id: run.running) {
+                while run.running, !Task.isCancelled {
+                    run.second(now)
                     try? await Task.sleep(for: .seconds(1))
                 }
             }
     }
-
-    private func toggle() {
-        guard canStart, !isAbove else { return }
-        isOn.toggle()
-    }
-
-    /// The player's verdict stays open as long as its question does; where another one comes in a pause, that waits.
-    private func adopt() {
-        let wasOpen = engine.verdict.isOpen
-        engine.adopt(settings)
-        if wasOpen, !engine.verdict.isOpen, !running { engine.hold() }
-    }
-
-    private func update() {
-        // The hands are at the piano again when the pedal says so.
-        if isAway, isReady, settings.waitForPedal { isOn = false }
-        let ran = running
-        running = runs
-        engine.isTapped = midi.connected == nil && practice == nil
-        notices.isAtWork = running
-        if engine.verdict.isOpen {
-            running ? engine.verdict.resume() : engine.verdict.hold()
-            if !running { rest() }
-            return
-        }
-        if running || !isReady && !isAway && !isEmpty {
-            (isReady, began) = (true, began || running)
-            engine.adopt(settings)
-            start(!running)
-            // There is nothing to play.
-            if engine.isAtEnd { practice?.finish(share: nil, isEmpty: true) }
-        } else if isEmpty, isReady, !isAway {
-            // Nothing is chosen any more: the question that stood open goes.
-            start(false)
-            engine.hold()
-        } else if ran {
-            log.notice("work on \(name, privacy: .public) is held\(isAway ? ": keyboard or app away" : isOn ? ": another page" : "", privacy: .public)")
-            engine.hold()
-        }
-        if running {
-            log.notice("work on \(name, privacy: .public) runs")
-            return practised()
-        }
-        rest()
-    }
-
-    /// What a notice goes by while this page is open. In Automatic practice a break comes only between two areas.
-    private func tell() { (notices.settings, notices.breakAfter) = (settings, practice == nil ? settings.otherBreak : 0) }
-
-    private func practised() { if let practice { practice.practise() } else { statistics.practise(home) } }
-    private func rest() { if let practice { practice.rest() } else { statistics.rest() } }
 }
 
 /// Apart from the page, which need not be made anew with each beat.

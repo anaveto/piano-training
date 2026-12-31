@@ -10,7 +10,9 @@ What runs before a branch goes into `main`, and what before a version goes on th
 | **A page:** nothing covered, nothing over the edge, what it says in which state, what a touch on it does; upright and across | `PageTests/`, drawn in the app in the simulator with its data given, and touched in the app's own process | the scheme `Pages`: `tools/test.sh OUTPUT_DIR PageTests` |
 | **A way through the app** that is used often: page, sound, keyboard and files together | `UITests/`, by taps, at the piano's pace, at most 45 seconds, one case of each rule on it | the scheme `PianoTraining`: `tools/test.sh OUTPUT_DIR TEST...` |
 
-A new rule gets a rule test, a new page a drawing. A page test by taps comes only with a new way through the app.
+**The rule tests are what is trusted:** when they pass, a change has broken nothing that the app did before. So every change of a rule brings its rule tests in the same commit, and `main` takes none without them (below, "Held by the tests"). A new page gets a drawing besides. A page test by taps comes only with a new way through the app. The pages and ways are the second net: a fault that only they find gets a rule test that fails on it before its mend, wherever a rule can show it.
+
+**A page decides nothing.** What starts, pauses, sorts, filters, saves, offers or says something in one state and not in another stands in a file of rules: a class that the page watches, or a function that it calls. The page tells it what came (a pedal, a keyboard that is gone) and draws what it says. `WorkRun.swift` and `WorkPage` in Work.swift are the example.
 
 ## Every test
 
@@ -28,6 +30,17 @@ A new rule gets a rule test, a new page a drawing. A page test by taps comes onl
 - **Many draws** are a search of their own: `tools/draws.sh OUT FROM TO SUITE/TEST`. What it finds is mended, and that input, written out, becomes a test.
 - **It waits for what has to be there** (`go`, `waitForExistence`, `settled`), not for a number of seconds. Where the test shows that nothing comes, the reason stands beside the wait: `// fixed wait: why`.
 - **A test that fails is a finding,** about the app or about itself. It is not run again for a pass: `tools/draws.sh` or the named input shows it again, then the cause is mended.
+
+## Held by the tests
+
+    tools/faults.py OUTPUT_DIR
+
+It puts a fault into each new line of the branch, one after the other (a condition left out or turned round, a call or an assignment that is not done), and runs the rule tests that come by that place. A fault that no test finds is named with its line: that behaviour can break without anyone knowing, so it gets a test. All rule tests run first, without a fault. It takes a few minutes; `tools/faults.py OUTPUT_DIR Push.swift:12-40` looks at some lines, `--all --some 300` at a share of the whole app.
+
+- The push to `main` is refused while new lines of a rule have not gone through it (`tools/hooks/pre-push`, which lies as a copy in `.git/hooks`). Merging `main` in does not ask for another run.
+- A line whose fault changes nothing for the player says so itself: `// no fault: REASON`.
+- `tools/begun.txt` names the branches that were begun before this: what they had written by then is not asked for.
+- After a change there: `python3 -I tools/test_faults.py`, seconds, without the app.
 
 ## Rule tests
 
