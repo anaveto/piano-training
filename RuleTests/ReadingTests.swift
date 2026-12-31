@@ -182,6 +182,24 @@ import Testing
         #expect(try Settings(saved: JSONEncoder().encode(settings)).reading.name(settings.readings) == "Rags")
     }
 
+    /// Music with a chord wider than the reach of one hand does not come, and the wider the reach the more music there is.
+    @Test func reachOfOneHand() throws {
+        let library = Library.shared, before = library.reach
+        defer { library.reach = before }
+        var counts: [Int] = []
+        for reach in [12, 14, 16, 127] {
+            var settings = try own("{\"autoKeys\":false,\"levelHigh\":100,\"gap\":1,\"gapSame\":1}")
+            settings.handReach = reach
+            let (reader, _, _, _) = session(.keys, settings)
+            reader.start(settings, waiting: false)
+            let all = library.styles.values.joined()
+            #expect(!reader.passages.isEmpty && all.allSatisfy { library.extracts[$0].reach <= reach }, "\(reach)")
+            counts.append(all.count)
+            reader.stop()
+        }
+        #expect(zip(counts, counts.dropFirst()).allSatisfy { $0 < $1 }, "\(counts)")
+    }
+
     /// Pieces whose metre changes, counted off and one after the other without a gap: played as written they are right to their end.
     @Test(arguments: [1, 0]) func changingMetres(_ gap: Int) throws {
         let settings = try own("{\"autoKeys\":false,\"levelHigh\":100,\"gap\":\(gap),\"gapSame\":\(gap),\"tempo\":60,\"reading\":{\"metres\":[\"\(Reading.changing)\"]}}")
