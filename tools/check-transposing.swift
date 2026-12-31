@@ -289,7 +289,7 @@ func forget() { UserDefaults.standard.removeObject(forKey: "harmonised") }
     let gone = Harmonised(tune: "gone", extract: 1, bar: 0, key: 7, chords: [])
     Kept.set([gone] + Harmonised.there.map(\.own), "harmonised")
     Harmonised.keep(tune, found(tune) { $0[0] })
-    let kept = Kept.defaults([Harmonised].self, "harmonised") ?? []
+    let kept = Kept.defaults([Harmonised].self, "harmonised", "") ?? []
     expect("a tune that the app does not have: kept, and not asked", kept.count == 2 && kept.contains(gone) && Harmonised.there.count == 1)
     // One tune alone: no key twice in a row.
     var settings = Settings(); settings.autoTransposing = false; settings.transposing.music = [.own]
