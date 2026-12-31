@@ -144,9 +144,8 @@ part("twice") {
 }
 /// What nobody plays well comes so many times and is over, whenever a setting is changed on the way: in each round, before each of the tries, by a rule and by one of what comes later.
 part("tries") {
-    let own: [(Case, String)] = [(cases[0], "timing"), (cases[7], "timing"), (cases[8], "timing"), (cases[13], "timing"), (cases[14], "timing")]
-        + [(Case(name: "rhythm to copy", subject: .rhythm, begin: { ($0.autoRhythm, $0.rhythm.kind, $0.rhythmTarget, $0.rhythmMargin) = (false, .echo, 95, 0) }, none: quiet, rules: quiet, other: quiet), "timing")]
-    for (one, _) in own { for (kind, change) in [("nothing", { _ in }), ("a rule", { ($0.timing, $0.leads.timing, $0.rhythm.share, $0.byEar.exact) = ($0.timing + 1, $0.leads.timing + 1, $0.rhythm.share + 1, !$0.byEar.exact) }), ("the metronome", { $0.earMetronome.toggle(); $0.countdown += 1 }),
+    let own = [0, 7, 8, 13, 14].map { cases[$0] } + [Case(name: "rhythm to copy", subject: .rhythm, begin: { ($0.autoRhythm, $0.rhythm.kind, $0.practiceLow, $0.practiceHigh) = (false, .echo, 95, 100) }, none: quiet, rules: quiet, other: quiet)]
+    for one in own { for (kind, change) in [("nothing", { _ in }), ("a rule", { ($0.timing, $0.leads.timing, $0.rhythm.share, $0.byEar.exact) = ($0.timing + 1, $0.leads.timing + 1, $0.rhythm.share + 1, !$0.byEar.exact) }), ("the metronome", { $0.earMetronome.toggle(); $0.countdown += 1 }),
                                                  ("the order", { $0.gap += 1; $0.byEarRule.known += 1 }), ("the tempo", { $0.byEar.tempo += 6 }), ("free tempo", { $0.byEar.isFree.toggle() }), ("fewer tries", { $0.replayMost = 3 })] as [(String, Change)] {
         if ["the tempo", "free tempo"].contains(kind), one.subject != .byEar { continue }
         var odd: [String] = [], rounds = 0
