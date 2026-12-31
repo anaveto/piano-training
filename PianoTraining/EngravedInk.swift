@@ -11,6 +11,7 @@ struct EngravedInk {
         var sign: EngravedSign?
         var x: Double { at.x }
         var y: Double { at.y }
+        var isOrnament: Bool { [.mark("turn"), .mark("trill-mark"), .mark("mordent"), .mark("inverted-mordent")].contains(sign) }
         /// One for quarters of a tone, or by a name that is not known here; brackets around one change nothing.
         var isUnknownAccidental: Bool {
             guard sign == .other else { return false }
@@ -106,6 +107,8 @@ struct EngravedInk {
         static func numbers(_ scanner: CGPDFScannerRef, _ count: Int) -> [Double] {
             Array((0..<count).map { _ in var value: CGPDFReal = 0; return CGPDFScannerPopNumber(scanner, &value) ? Double(value) : 0 }.reversed())
         }
+        /// Whether it can be on a page, the largest of which has 14,400 points: a damaged file has numbers that no whole number holds.
+        static func isPlace(_ all: CGFloat...) -> Bool { all.allSatisfy { abs($0) < 100_000 } }
         static func matrix(_ n: [Double]) -> CGAffineTransform { CGAffineTransform(a: n[0], b: n[1], c: n[2], d: n[3], tx: n[4], ty: n[5]) }
 
         static let calls: [(String, CGPDFOperatorCallback)] = [
@@ -147,7 +150,7 @@ struct EngravedInk {
             ("T*", { _, info in own(info).move(0, -own(info).state.leading) }),
             ("TL", { scanner, info in own(info).state.leading = numbers(scanner, 1)[0] }), ("Tc", { scanner, info in own(info).state.between = numbers(scanner, 1)[0] }),
             ("Tw", { scanner, info in own(info).state.words = numbers(scanner, 1)[0] }), ("Tz", { scanner, info in own(info).state.wide = numbers(scanner, 1)[0] / 100 }),
-            ("Ts", { scanner, info in own(info).state.rise = numbers(scanner, 1)[0] }), ("Tr", { scanner, info in own(info).state.mode = Int(numbers(scanner, 1)[0]) }),
+            ("Ts", { scanner, info in own(info).state.rise = numbers(scanner, 1)[0] }), ("Tr", { scanner, info in own(info).state.mode = Int(exactly: numbers(scanner, 1)[0]) ?? 0 }),
             ("Tj", { scanner, info in own(info).show(scanner) }),
             ("'", { scanner, info in own(info).move(0, -own(info).state.leading); own(info).show(scanner) }),
             ("\"", { scanner, info in
@@ -173,7 +176,7 @@ struct EngravedInk {
                 guard CGPDFScannerPopName(scanner, &name), let name, let object = CGPDFContentStreamGetResource(content, "XObject", name), CGPDFObjectGetValue(object, .stream, &stream), let stream,
                       let about = CGPDFStreamGetDictionary(stream), CGPDFDictionaryGetName(about, "Subtype", &kind), let kind else { return }
                 let own = own(info)
-                guard String(cString: kind) == "Form" else { return own.pictures.append(CGRect(x: 0, y: 0, width: 1, height: 1).applying(own.state.matrix)) }
+                guard String(cString: kind) == "Form" else { let box = CGRect(x: 0, y: 0, width: 1, height: 1).applying(own.state.matrix); return isPlace(box.minX, box.minY, box.maxX, box.maxY) ? own.pictures.append(box) : () }
                 let before = (own.state, own.kept, own.text, own.line)
                 var array: CGPDFArrayRef?, inside: CGPDFDictionaryRef?
                 if CGPDFDictionaryGetArray(about, "Matrix", &array), let array {
@@ -200,7 +203,7 @@ struct EngravedInk {
         func paint(line: Bool, area: Bool) {
             defer { paths = [] }
             let scale = Double(abs(state.matrix.a * state.matrix.d - state.matrix.b * state.matrix.c)).squareRoot()
-            for path in paths where path.points.count > 1 {
+            for path in paths where path.points.count > 1 && Self.isPlace(state.width * scale) && path.points.allSatisfy({ Self.isPlace($0.x, $0.y) }) {
                 if area { fill(path.points, path.isCurved) } else if line {
                     if path.isCurved { shapes.append(Shape(points: path.points, isCurved: true, isFilled: false)); continue }
                     for (from, to) in zip(path.points, path.points.dropFirst() + (path.isClosed ? [path.points[0]] : [])) { strokes.append(Stroke(from: from, to: to, width: state.width * scale)) }
@@ -234,7 +237,7 @@ struct EngravedInk {
                 let own = font.sign(code), high = Double(hypot(place.c, place.d)), wide = font.width(code) / 1000
                 let glyph = Glyph(font: font.name, text: own.text, name: own.name, code: code, at: CGPoint(x: place.tx, y: place.ty), size: high, width: wide * Double(hypot(place.a, place.b)), sign: own.sign)
                 // Some printers' programs draw each sign twice, its area and its edge.
-                if state.mode != 3, seen.insert("\(font.name) \(code) \(Int((place.tx * 20).rounded())) \(Int((place.ty * 20).rounded()))").inserted { glyphs.append(glyph) }
+                if state.mode != 3, Self.isPlace(place.tx, place.ty, high, glyph.width), seen.insert("\(font.name) \(code) \(Int((place.tx * 20).rounded())) \(Int((place.ty * 20).rounded()))").inserted { glyphs.append(glyph) }
                 advance((wide * state.size + state.between + (code == 32 && !font.isWide ? state.words : 0)) * state.wide)
             }
         }
@@ -255,6 +258,7 @@ struct EngravedInk {
         init(_ about: CGPDFDictionaryRef) {
             func word(_ from: CGPDFDictionaryRef, _ key: String) -> String? { var own: UnsafePointer<CChar>?; return CGPDFDictionaryGetName(from, key, &own) ? own.map { String(cString: $0) } : nil }
             func number(_ from: CGPDFArrayRef, _ place: Int) -> Double? { var own: CGPDFReal = 0; return CGPDFArrayGetNumber(from, place, &own) ? Double(own) : nil }
+            func integer(_ from: CGPDFArrayRef, _ place: Int) -> Int? { number(from, place).flatMap { Int32(exactly: $0.rounded(.towardZero)) }.map(Int.init) }
             let whole = word(about, "BaseFont") ?? "", parts = whole.split(separator: "+")
             name = String(parts.last ?? "")
             isWide = word(about, "Subtype") == "Type0"
@@ -267,12 +271,12 @@ struct EngravedInk {
                     if CGPDFDictionaryGetNumber(inside, "DW", &value) { usual = Double(value) }
                     if CGPDFDictionaryGetArray(inside, "W", &all), let all {
                         var place = 0
-                        while place + 1 < CGPDFArrayGetCount(all), let from = number(all, place).map({ Int($0) }) {
+                        while place + 1 < CGPDFArrayGetCount(all), let from = integer(all, place) {
                             var list: CGPDFArrayRef?
                             if CGPDFArrayGetArray(all, place + 1, &list), let list {
                                 for index in 0..<CGPDFArrayGetCount(list) { widths[from + index] = number(list, index) }
                                 place += 2
-                            } else if let to = number(all, place + 1).map({ Int($0) }), let wide = number(all, place + 2), to >= from, to - from < 65_536 {
+                            } else if let to = integer(all, place + 1), let wide = number(all, place + 2), to >= from, to - from < 65_536 {
                                 for code in from...to { widths[code] = wide }
                                 place += 3
                             } else { break }
@@ -281,7 +285,7 @@ struct EngravedInk {
                 }
                 return
             }
-            if CGPDFDictionaryGetInteger(about, "FirstChar", &first), CGPDFDictionaryGetArray(about, "Widths", &array), let array {
+            if CGPDFDictionaryGetInteger(about, "FirstChar", &first), (0..<65_536).contains(first), CGPDFDictionaryGetArray(about, "Widths", &array), let array {
                 for index in 0..<CGPDFArrayGetCount(array) { widths[first + index] = number(array, index) }
             }
             isMac = word(about, "Encoding") == "MacRomanEncoding"
@@ -291,7 +295,7 @@ struct EngravedInk {
                     var code = 0
                     for index in 0..<CGPDFArrayGetCount(array) {
                         var own: UnsafePointer<CChar>?
-                        if let from = number(array, index) { code = Int(from) } else if CGPDFArrayGetName(array, index, &own), let own { names[code] = String(cString: own); code += 1 }
+                        if let from = integer(array, index) { code = from } else if CGPDFArrayGetName(array, index, &own), let own { names[code] = String(cString: own); code += 1 }
                     }
                 }
             }

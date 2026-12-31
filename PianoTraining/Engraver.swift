@@ -48,7 +48,7 @@ final class Node {
         return node
     }
     func text(_ path: String) -> String? { first(path)?.text }
-    func number(_ path: String) -> Int? { text(path).flatMap { Double($0.trimmingCharacters(in: .whitespacesAndNewlines)) }.map { Int($0.rounded()) } }
+    func number(_ path: String) -> Int? { text(path).flatMap { Double($0.trimmingCharacters(in: .whitespacesAndNewlines)) }.flatMap { Int32(exactly: $0.rounded()) }.map(Int.init) }
     /// This element and everything below with the name.
     func every(_ name: String) -> [Node] { (self.name == name ? [self] : []) + children.flatMap { $0.every(name) } }
 
@@ -184,7 +184,8 @@ struct Music {
     /// The sign that each letter has in the key with so many sharps, or flats below 0.
     private static func signature(_ sharps: Int) -> [String: Int] {
         var out = Dictionary(uniqueKeysWithValues: fifths.map { ($0, 0) })
-        for i in 0..<abs(sharps) { out[sharps > 0 ? fifths[i] : fifths[6 - i]] = sharps.signum() }
+        // From the eighth sign on the first letters have two.
+        for i in 0..<min(14, abs(sharps)) { out[sharps > 0 ? fifths[i % 7] : fifths[6 - i % 7], default: 0] += sharps.signum() }
         return out
     }
 

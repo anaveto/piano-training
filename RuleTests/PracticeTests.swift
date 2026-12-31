@@ -106,6 +106,37 @@ import Testing
         #expect(!course.awaitsPlacement && course.path.contains(where: course.isFirm))
     }
 
+    /// In the middle of a check-up a smaller keyboard comes into use, while the session is open or before it is opened again: the check-up stops, keeps its answers, and goes on with the larger one.
+    @Test(arguments: [false, true]) func aCheckUpWaitsForThePiano(_ closed: Bool) async throws {
+        UserDefaults.standard.register(defaults: ["checkUp": true])
+        let home = scratch.appending(path: UUID().uuidString), piano = Settings()
+        var small = piano
+        small.keyCount = 25
+        var day = Rounds([.notes, .theory], piano, in: home)
+        // Theory has its check-up as soon as Notes wait.
+        day.practice.start()
+        try #require(day.practice.block?.subject == .notes && day.practice.block?.kind == .checkUp)
+        day.begin()
+        await day.play(600) { day.courses[.notes]!.placement?.questions == 3 }
+        let before = try #require(day.courses[.notes]!.placement)
+        try #require(before.questions == 3)
+        if closed {
+            day.engine.stop()
+            day = Rounds([.notes, .theory], small, in: home)
+            day.practice.start()
+            #expect(!(day.practice.block?.subject == .notes && day.practice.block?.kind == .checkUp))
+        } else {
+            for course in day.courses.values { course.adopt(small) }
+            day.practice.adopt(small)
+            await day.play(60) { day.practice.blocks[0].share != nil }
+            #expect(day.practice.blocks[0].share != nil && day.practice.blocks[0].learned.isEmpty)
+        }
+        let notes = day.courses[.notes]!
+        #expect(!notes.isPlacing && notes.placement?.questions ?? 0 >= 3)
+        notes.adopt(piano)
+        #expect(notes.isPlacing && notes.awaitsPlacement)
+    }
+
     /// One training after the other, each by itself: it waits for the pedal, ends when its time is over, and another one comes. What is left out for today does not come again.
     @Test func oneTrainingFollowsTheOther() async throws {
         var settings = Settings(); (settings.practiceShort, settings.practiceBlock) = (1, 1)
@@ -456,16 +487,32 @@ extension Asking {
         }
     }
 
+    /// The app has taken the answer as right. A new item says so, too, and is not counted.
+    var isRight: Bool {
+        switch self {
+        case let own as Trainer: own.phase == .shown && !own.incorrect
+        case let own as Asker: own.phase == .shown && !own.incorrect
+        case let own as ChordTrainer: own.correct == true
+        case let own as EarTrainer: own.part == .notes ? own.notes.isRight : own.part == .short ? own.short.isRight : own.rows.accuracy == 1
+        default: false
+        }
+    }
+
     /// Waits until something is asked, and answers it: right, or wrong with the last key of the first moment one too high. What has a beat is played in time, or looked for.
-    func answer(_ statistics: Statistics, right: Bool = true) async {
+    /// `room`: on a keyboard with few keys in the octave in which it lies there, all of it or else each moment by itself.
+    /// Whether the app took it as right.
+    @discardableResult func answer(_ statistics: Statistics, right: Bool = true, on room: Room = .whole) async -> Bool {
         await go(60) { takesAnswer }
-        guard takesAnswer else { return }
+        guard takesAnswer else { return false }
+        var isMet = false
         func press(_ moments: [[Int]], side: Int? = nil) async {
             let moments = right ? moments : [moments[0].dropLast() + [moments[0].last! + (side.map { $0 == 0 ? 1 : -2 * $0 } ?? 1)]]
-            for moment in moments {
+            for moment in side == nil ? room.lying(moments) : moments {
                 moment.forEach { key($0, true) }
                 await go(0.4)
+                isMet = isRight
                 moment.forEach { key($0, false) }
+                isMet = isMet || isRight
             }
         }
         switch self {
@@ -480,10 +527,21 @@ extension Asking {
                 let hand = Hand(own.rows, statistics)
                 if !right { hand.change = { _, _, _, hit in [Hit(key: hit.key + 1, on: hit.on, off: hit.off)] }; hand.tries = { [unowned hand] number, _ in [hand.stranger(number)] } }
                 hand.go(Clock.now + 400) { own.part != .rows || own.rows.phase == .stopped }
+                isMet = own.rows.accuracy == 1
                 await go(0)
             }
         default: break
         }
+        return isMet
+    }
+}
+
+extension Room {
+    @MainActor func lying(_ moments: [[Int]]) -> [[Int]] {
+        func moved(_ keys: [Int]) -> Int? { [0, -12, 12, -24, 24, -36, 36].first { by in keys.allSatisfy { range.contains($0 + by) } } }
+        if isWhole { return moments }
+        if let by = moved(moments.flatMap { $0 }) { return moments.map { $0.map { $0 + by } } }
+        return moments.map { keys in moved(keys).map { by in keys.map { $0 + by } } ?? keys.map(near) }
     }
 }
 

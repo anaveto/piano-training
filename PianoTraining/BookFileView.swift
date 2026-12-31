@@ -128,7 +128,7 @@ extension Books {
         let (title, parts) = await Task.detached(priority: .userInitiated) { () -> (String?, [Book.Part]) in
             guard let document = PDFDocument(url: url) else { return (nil, []) }
             var file = BookFile(document)
-            return (file.title(), file.parts())
+            return (file.title(), file.parts(known: BookTable.shared.books.map(\.lines)))
         }.value
         guard var book = self[id] else { return }
         // A title that the user typed stays.

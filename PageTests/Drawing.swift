@@ -45,13 +45,15 @@ import SwiftUI
     /// The test piano is connected (tools/fakepiano.swift): iPadOS lets no app without music in the background be a keyboard itself.
     static let midi: Midi = {
         step("add A")
-        return Midi()
+        return .shared
     }()
     /// A step that tools/test.sh does when it reads it.
     static func step(_ name: String) {
         if name.hasSuffix(" A") { isAway = name == "remove A" }
         print("STEP \(name)"); fflush(stdout)
     }
+    /// The first keyboard that is seen is paired without a tap.
+    static var pairs = true
     /// The test piano was taken away: nothing waits for it.
     private static var isAway = false
     static let player = Player(midi), statistics = Statistics()
@@ -102,7 +104,11 @@ import SwiftUI
 
     /// Until nothing moves any more and nothing more comes.
     func settle() async throws {
-        for _ in 0..<200 where Self.midi.connected == nil && !Self.isAway { try await Task.sleep(for: .milliseconds(50)) }
+        for _ in 0..<200 where Self.midi.connected == nil && !Self.isAway {
+            // After a fresh install it is new: how one is paired is seen in KeyboardTests.
+            if Self.pairs, let own = Self.midi.new.first(where: \.online) { Self.midi.select(own) }
+            try await Task.sleep(for: .milliseconds(50))
+        }
         var last: [String] = [], same = 0
         for _ in 0..<100 {
             try await Task.sleep(for: .milliseconds(50))
