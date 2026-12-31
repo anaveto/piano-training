@@ -466,6 +466,75 @@ final class Speeds {
         if isKept { Kept.set(last, "lastSpeeds") }
     }
 
+    // MARK: Too easy, too hard (Levels.swift)
+
+    /// These keys count as clean at the tempo that is wanted, on as many days as that takes; with `all` of its keys there it is done. They were not played there: the first mistake up to it is no slip.
+    func know(_ id: String, _ keys: [Int], of all: [Int], goal: Int, days: Int, gap: Int, onAll: Bool, _ push: Push) {
+        for key in keys {
+            let name = "\(id):\(key)", old = last[name]
+            last[name] = Last(tempo: max(goal, old?.tempo ?? 0), day: today(), isOver: true, slips: Array(repeating: goal, count: max(0, push.slips - 1)), goals: max(days, old?.goals ?? 0))
+            climbs[name] = nil
+        }
+        if all.allSatisfy({ last["\(id):\($0)"]?.goals ?? 0 >= days }) {
+            var own = records[id] ?? Record()
+            (own.isDone, own.turns, own.gap, own.due, own.atGoal, own.only) = (true, [], gap, today() + gap, max(days, own.atGoal ?? 0), onAll ? nil : all.sorted())
+            own.count = (own.count ?? 0) + 1
+            records[id] = own
+        }
+        keepAll()
+    }
+
+    /// One that comes for one day has had it.
+    func know(once id: String) {
+        guard records[id] == nil else { return }
+        records[id] = Record(due: today() + 1, count: 1)
+        keepRecords()
+    }
+
+    /// It is at work again in these keys, today: from the tempo at which it was clean on.
+    func rework(_ id: String, _ keys: [Int], isOnce: Bool = false) {
+        for key in keys {
+            let name = "\(id):\(key)"
+            climbs[name] = nil
+            if var own = last[name] {
+                (own.isOver, own.goals) = (false, nil)
+                last[name] = own
+            }
+        }
+        if isOnce { records[id] = nil } else if var own = records[id] {
+            (own.isDone, own.turns, own.gap, own.due, own.atGoal, own.only) = (false, [], 0, min(own.due, today()), nil, nil)
+            records[id] = own
+        }
+        keepAll()
+    }
+
+    /// It comes again today, slower, as one that was never clean; `false`: it was at the slowest tempo, and rests until tomorrow.
+    func slow(_ id: String, _ key: Int, from tempo: Int, slowest: Int) -> Bool {
+        let name = "\(id):\(key)", isLast = tempo <= slowest
+        rework(id, [key])
+        last[name] = Last(tempo: 0, day: today(), isOver: isLast, tried: tempo)
+        keepAll()
+        return !isLast
+    }
+
+    /// The way back to how all of it stood.
+    func remember() -> () -> Void {
+        let old = (best, last, climbs, numbers, bars, hands), more = (records, spots)
+        return { [weak self] in
+            guard let self else { return }
+            ((best, last, climbs, numbers, bars, hands), (records, spots)) = (old, more)
+            keepAll()
+            guard isKept else { return }
+            Kept.set(best, "speeds"); Kept.set(numbers, "numbers"); Kept.set(bars, "bars"); Kept.set(hands, "hands"); Kept.set(spots, "spots")
+        }
+    }
+
+    private func keepAll() {
+        keepRecords()
+        guard isKept else { return }
+        Kept.set(last, "lastSpeeds"); Kept.set(climbs, "climbs")
+    }
+
     // MARK: A smaller part
 
     func note(_ places: [(place: Int, hand: Int)], of id: String, _ key: Int) {

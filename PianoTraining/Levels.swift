@@ -1,0 +1,347 @@
+import Foundation
+
+/// "Too easy" and "Too hard", on everything that is practised. Too easy: it counts as known, as if it had been learned by playing, and the next step of difficulty of its area comes next. Too hard:
+/// the step before comes next, and the thing itself waits, with all that is harder in its area and was not begun, until that one is known.
+enum Level: String, CaseIterable {
+    case easy = "Too easy", hard = "Too hard"
+    var icon: String { self == .easy ? "chevron.up.2" : "chevron.down.2" }
+}
+
+/// What a press has done.
+struct Said: Equatable {
+    let level: Level
+    /// What was too easy or too hard, and what comes next: the item in the path of the training, or the name of the exercise and its key. Without another one the thing itself comes, in harder or easier
+    /// music, or slower: `isAgain`; or nothing that is named.
+    let item: String
+    var next: String?
+    var isAgain = false
+}
+
+extension Course {
+    // MARK: What is asked or played as an item
+
+    /// What one press speaks of: a progression, an improvisation or a way of playing lead sheets in all keys, every chord of a kind; else the item.
+    func thing(_ item: String) -> String {
+        switch subject {
+        case .harmony, .solo, .leads: group(item)
+        case .chords: kind(of: item)
+        default: item
+        }
+    }
+    private func rank(_ thing: String) -> Int { place[things[thing]![0]]! }
+    /// Learned, or taken as learned.
+    private func isThere(_ item: String) -> Bool { self[item].stage == .known || self[item].isTaken == true }
+
+    /// It waits until something easier is known.
+    func isHeld(_ item: String) -> Bool {
+        guard !walls.isEmpty, self[item].stage == .waiting, let all = things[thing(item)] else { return false }
+        let own = thing(item)
+        return walls.contains(own) || all.allSatisfy { self[$0].stage == .waiting } && walls.contains { isBeyond(item, things[$0]![0]) }
+    }
+    /// It is harder, in the same area; in the book of Sight reading a higher grade of the same key.
+    private func isBeyond(_ item: String, _ other: String) -> Bool {
+        if subject == .keys, let own = Self.key(item), let other = Self.key(other) { return own.key == other.key && own.grade > other.grade }
+        return part(of: item) == part(of: other) && rank(thing(item)) > rank(thing(other))
+    }
+
+    /// What still waits: that for which it waited may be known by now, or gone with the settings.
+    func look() {
+        guard !climbs else { return }
+        if !held.isEmpty { held = held.filter { place[$0.value] != nil && !isThere($0.value) } }
+        walls = held.keys.filter { things[$0] != nil }
+    }
+
+    /// The things that are harder or easier than this one, the nearest first: those of its area, then the others.
+    private func steps(_ level: Level, from item: String) -> [String] {
+        let own = thing(item), at = rank(own), all = level == .easy ? ladder.filter { rank($0) > at } : ladder.filter { rank($0) < at }.reversed()
+        if subject == .keys {
+            guard let (grade, key) = Self.key(item) else { return [] }
+            return all.compactMap { other in Self.key(other).map { (other, $0) } }.filter { $0.1.key == key && (level == .easy ? $0.1.grade > grade : $0.1.grade < grade) }.map(\.0)
+        }
+        let area = part(of: item), near = all.filter { part(of: things[$0]![0]) == area }
+        return near + all.filter { part(of: things[$0]![0]) != area && !isElsewhere(part(of: things[$0]![0])) }
+    }
+
+    /// The next step from an item: one that was not begun or is not known yet, or the one before, whatever is known of it.
+    private func step(_ level: Level, from item: String) -> String? {
+        let end = item.split(separator: ":").last, root = Chord(id: item)?.root
+        func isLike(_ other: String) -> Bool { subject == .chords ? Chord(id: other)?.root == root : other.split(separator: ":").last == end }
+        for thing in steps(level, from: item) {
+            let open = things[thing]!.filter { !later.contains($0) }
+            if level == .hard {
+                guard let first = open.first else { continue }
+                return open.first { isLike($0) && (self[$0].stage != .waiting || hasKey($0)) } ?? first
+            }
+            // Where one chord of a kind was learned the others follow by themselves.
+            if subject == .chords, open.contains(where: { self[$0].stage != .waiting }) { continue }
+            guard let next = open.first(where: { !isThere($0) && !isPutAway($0) && !isHeld($0) && (hasKey($0) || self[$0].stage == .learning) }) else { continue }
+            return next
+        }
+        return nil
+    }
+
+    /// The player says this of an item. Nothing is asked about it, and nothing else has to be done for it.
+    func say(_ level: Level, of item: String) -> Said {
+        let own = thing(item)
+        guard !climbs, !isPlacing, let all = things[own] else { return Said(level: level, item: item) }
+        var next: String?
+        if level == .easy {
+            held[own] = nil
+            know(item, all)
+            look()
+            next = step(.easy, from: item)
+        } else {
+            next = step(.hard, from: item)
+            if let next {
+                giveBack(item, all)
+                held[own] = next
+                takeUp(next)
+            }
+        }
+        // Automatic practice trains one area: where nothing harder is left in it, it goes on to the next one.
+        if let there = next, let focus, part(of: there) != focus, turnTo?(part(of: there)) != true { next = nil }
+        var isAgain = false
+        if next == nil { isAgain = level == .easy ? raise(item, by: 1) : ease(item) }
+        if let next, self[next].stage == .waiting { work(on: next) }
+        wanted = next ?? (isAgain ? item : nil)
+        skipped.subtract([wanted].compactMap { $0 })
+        look()
+        settleDown()
+        log.notice("\(level.rawValue, privacy: .public): \(self.name(item), privacy: .public), \(all.count) items; next \(next.map(self.name) ?? (isAgain ? "the same, \(level == .easy ? "harder" : "easier")" : "what has its turn"), privacy: .public)")
+        return Said(level: level, item: item, next: next, isAgain: isAgain)
+    }
+
+    /// As if it had been learned by playing. Of a kind of chord the one that stood there; the others are asked on later days, as after a check-up.
+    private func know(_ item: String, _ all: [String]) {
+        let isKind = subject == .chords, few = subject.isPlayed ? 6 : 20, gap = rule(item).days
+        for (index, one) in (isKind ? [item] : all).enumerated() {
+            var state = self[one]
+            (state.stage, state.steps, state.misses, state.shown, state.isTaken) = (.known, needed(one), 0, true, nil)
+            // In many keys not all of them come back on the same day.
+            (state.gap, state.due) = (gap, today() + gap + (subject == .harmony ? 0 : index / few))
+            set(one, state)
+        }
+        for (index, one) in (isKind ? all.filter { $0 != item && !isThere($0) } : []).enumerated() {
+            var state = self[one]
+            (state.stage, state.steps, state.shown, state.isTaken) = (.learning, max(state.steps, needed(one) - 1), true, true)
+            (state.gap, state.due, state.since) = (1, today() + 1 + index / few, asked)
+            set(one, state)
+        }
+        rest(all, true)
+        guard let (id, keys, goal) = pushed(item) else { return }
+        Speeds.shared.know(id, keys, of: keys, goal: goal, days: settings.goalDays, gap: gap, onAll: settings.room.isWhole, settings.push)
+        // The next time in other bars, or from another place of the first chord.
+        if subject == .rhythm { Speeds.shared.learned(bars: item) } else { Speeds.shared.turnPage(id, keys) }
+    }
+
+    /// It waits as one that was not begun; of the chords of a kind those that are known stay so.
+    private func giveBack(_ item: String, _ all: [String]) {
+        for one in all where subject != .chords || one == item || self[one].stage == .learning { set(one, nil) }
+        rest(all, false)
+        if let (id, keys, _) = pushed(item) { Speeds.shared.rework(id, keys) }
+    }
+
+    /// The step before is at work, from its beginning, also where it was known.
+    private func takeUp(_ item: String) {
+        let all = things[thing(item)]!
+        for one in subject == .harmony ? all.filter({ self[$0].stage != .waiting }) + [item] : [item] { work(on: one) }
+        rest(all, false)
+        if let (id, keys, _) = pushed(item) { Speeds.shared.rework(id, keys) }
+    }
+
+    /// In the record of the speeds, where one is worked up to its tempo.
+    private func pushed(_ item: String) -> (id: String, keys: [Int], goal: Int)? {
+        switch subject {
+        case .harmony: (Self.id(harmony: group(item)), keys(harmony: group(item)), goal(harmony: group(item)))
+        case .rhythm where Rhythm.split(item)?.way != Rhythm.piece: (Self.id(rhythm: item), [0], goal(rhythm: item))
+        default: nil
+        }
+    }
+
+    /// Harder or easier music of the same kind, where the thing itself has no further step: the tunes of Lead sheets and Transposition, the real pieces of Rhythm.
+    private func raise(_ item: String, by step: Double) -> Bool {
+        let own: (name: String, level: Double)? = [.leads, .transposing].contains(subject) ? ("~tune", tuneLevel) : subject == .rhythm && Rhythm.split(item)?.way == Rhythm.piece ? ("~piece", pieceLevel) : nil
+        guard let own, case let new = min(10, max(1, own.level + step)), new != own.level else { return false }
+        set(level: new, of: own.name)
+        return true
+    }
+
+    /// Nothing is easier: easier music, or the same slower. What is asked begins anew, with its answer beside it, after another one.
+    private func ease(_ item: String) -> Bool {
+        if raise(item, by: -1) {
+            work(on: item)
+            return true
+        }
+        work(on: item)
+        rest(things[thing(item)]!, false)
+        if let (id, _, _) = pushed(item) {
+            let key = subject == .harmony ? Harmony.key(item)?.rawValue ?? 0 : 0
+            return Speeds.shared.slow(id, key, from: Speeds.shared.climbs["\(id):\(key)"]?.tempo ?? settings.push.firstTempo, slowest: settings.push.firstTempo / 3)
+        }
+        if [.solo, .leads, .transposing].contains(subject) {
+            set(level: max(20, tempo(harmony: group(item)) * 2 / 3), of: group(item))
+            return true
+        }
+        var state = self[item]
+        state.shown = false
+        set(item, state)
+        return false
+    }
+
+    /// The climb of the progression that comes first, in its own key.
+    func climb(wanted item: String) -> (name: String, climb: Climb)? {
+        guard wanted == item, let (id, _, goal) = pushed(item), subject == .harmony, let key = Harmony.key(item)?.rawValue else { return nil }
+        let name = group(item), climb = Speeds.shared.climb(id, [key], start: Int(tempo(harmony: name).rounded()), most: goal, reads: settings.harmony.practice != .off, settings.push.once)
+        log.notice("climb \(name, privacy: .public) \(climb?.account ?? "had its turn today", privacy: .public): the player asked for it")
+        return climb.map { (name, $0) }
+    }
+
+    // MARK: Sight reading
+
+    enum Reading { case timed, free, shifted }
+
+    /// The levels by which music to read is chosen: a whole one up from what stands there or from the reader's own, whichever is higher, and down from the lower one. So nothing that comes next is
+    /// as easy, or as hard, as this was. The keys go on as they are; an exercise of the book has a grade as well.
+    func say(_ level: Level, of item: String, reading given: Double, _ kind: Reading, style: String = "", isBook: Bool = false) -> Said {
+        guard !isPlacing else { return Said(level: level, item: item) }
+        let old = kind == .free ? freeLevel : kind == .shifted ? shiftedLevel : self.level(style), least = kind == .timed ? lowest : 1
+        let new = min(10, max(least, level == .easy ? max(old, given - 0.5) + 1 : min(old, given + 0.5) - 1))
+        switch kind {
+        case .free: set(level: new, of: "~free")
+        case .shifted: set(level: new, of: "~shifted")
+        case .timed: move(to: (reader ?? old) + new - old)
+        }
+        log.notice("\(level.rawValue, privacy: .public): music at \(given), the level \(old) to \(new)")
+        if isBook, kind == .timed, case let said = say(level, of: item), said.next != nil { return said }
+        settleDown()
+        return Said(level: level, item: item, isAgain: new != old)
+    }
+
+    // MARK: Technique and Pieces
+
+    /// One exercise in one key: a step of the ladder.
+    struct Rung {
+        let exercise: Exercise, key: Int
+        var name: String { "\(exercise.id):\(key)" }
+    }
+
+    /// Of Technique the exercises of its group in this key, or in the one with the same signature; of a passage each hand, both, every key, in the piece, by heart.
+    private func rungs(_ exercise: Exercise, _ key: Int) -> [Rung] {
+        guard subject == .technique else { return passage(exercise.group).flatMap { own in own.keys.map { Rung(exercise: own, key: $0) } } }
+        let other = MusicKey(rawValue: key).relative.rawValue
+        return exercises(in: part(of: "\(exercise.group):\(key)")).compactMap { own in
+            (own.keys.first { $0 == key } ?? own.keys.first { $0 == other } ?? own.keys.first).map { Rung(exercise: own, key: $0) }
+        }
+    }
+
+    /// "major:run~staccato:7", as the record of the speeds has it.
+    private func rung(_ name: String) -> Rung? {
+        let parts = name.split(separator: ":")
+        guard climbs, parts.count > 1, let key = Int(parts.last!) else { return nil }
+        let id = parts.dropLast().joined(separator: ":"), (group, variation) = Self.split(form: id)
+        if subject == .passages { return passage(group).first { $0.id == id && $0.keys.contains(key) }.map { Rung(exercise: $0, key: key) } }
+        guard let keys = keysOf[group], keys.contains(key), let plain = Drill(group) else { return nil }
+        guard let variation else { return exercises(in: plain.family.rawValue).first { $0.id == id }.map { Rung(exercise: $0, key: key) } }
+        return Rung(exercise: Exercise(id: id, group: group, variation: variation, keys: keys, goal: goal(group, variation)), key: key)
+    }
+
+    private func isThere(_ rung: Rung) -> Bool {
+        let record = Speeds.shared.records[rung.exercise.id]
+        return rung.exercise.isOnce ? record != nil : record?.isDone == true || Speeds.shared.last[rung.name]?.goals ?? 0 >= settings.goalDays
+    }
+
+    /// It waits until something easier is known: the exercise that was too hard, and those after it that were not begun.
+    func isHeld(_ exercise: Exercise, _ key: Int) -> Bool {
+        guard climbs, !held.isEmpty else { return false }
+        let own = exercise.variation == "part" ? exercise.group : exercise.id
+        for (name, other) in held {
+            guard let wall = rung(name), wall.exercise.group == exercise.group || subject == .technique, let first = rung(other), !isThere(first) else { continue }
+            if subject == .technique {
+                if wall.exercise.id == own || wall.exercise.variation == nil && wall.exercise.group == exercise.group { return true }
+                guard wall.exercise.variation == nil, exercise.variation == nil, !isBegun(exercise), let family = Drill(exercise.group)?.family, Drill(wall.exercise.group)?.family == family, let all = patterns[family.rawValue],
+                      let at = all.firstIndex(of: wall.exercise.group), let here = all.firstIndex(of: exercise.group), here > at else { continue }
+                return true
+            }
+            let all = rungs(exercise, key)
+            guard let at = all.firstIndex(where: { $0.name == name }), let here = all.firstIndex(where: { $0.name == "\(own):\(key)" }), here >= at else { continue }
+            if here == at || Speeds.shared.last[all[here].name] == nil { return true }
+        }
+        return false
+    }
+
+    /// The player says this of an exercise that is worked in a key.
+    func say(_ level: Level, of exercise: Exercise, _ key: Int) -> Said {
+        let speeds = Speeds.shared, own = Rung(exercise: exercise, key: key), all = rungs(exercise, key), isPart = exercise.variation == "part"
+        // A form of an exercise, and a part of it, stand at its place.
+        let at = all.firstIndex { $0.name == own.name } ?? all.firstIndex { $0.exercise.group == exercise.group && $0.exercise.variation == nil && (subject == .technique || $0.key == key) }
+        guard !isPlacing, let at else { return Said(level: level, item: own.name) }
+        let isForm = subject == .technique && exercise.variation != nil && !isPart
+        var next: Rung?, isAgain = false
+        if level == .easy {
+            held[own.name] = nil
+            if isPart {
+                // The whole of it comes back.
+                speeds.lengthen(exercise.group)
+                next = all[at]
+                speeds.rework(next!.exercise.id, [next!.key])
+            } else {
+                speeds.know(exercise.id, [key], of: exercise.keys, goal: exercise.goal, days: settings.goalDays, gap: rule.days, onAll: settings.room.isWhole, settings.push)
+                if exercise.isOnce { speeds.know(once: exercise.id) } else if !isForm { note(own) }
+                next = all[(at + 1)...].first { !isThere($0) && !speeds.rests($0.exercise.id, $0.key) && !isHeld($0.exercise, $0.key) }
+            }
+        } else {
+            next = isForm ? all[at] : at > 0 ? all[at - 1] : nil
+            if let next {
+                speeds.rework(exercise.id, [key])
+                if !exercise.isOnce { set(exercise.item(key), nil) }
+                held[isPart ? all[at].name : own.name] = next.name
+                speeds.rework(next.exercise.id, [next.key], isOnce: next.exercise.isOnce)
+                if !next.exercise.isOnce { work(on: next.exercise.item(next.key)) }
+            } else {
+                let first = max(Climb.slowest, Int((Double(settings.push.firstTempo) * per(exercise) / 3).rounded(.up)))
+                isAgain = speeds.slow(exercise.id, key, from: speeds.climbs[own.name]?.tempo ?? Int(start(exercise).rounded()), slowest: first)
+            }
+        }
+        wanted = next?.name ?? (isAgain ? own.name : nil)
+        settleDown()
+        log.notice("\(level.rawValue, privacy: .public): \(own.name, privacy: .public); next \(self.wanted ?? "what has its turn", privacy: .public)")
+        return Said(level: level, item: own.name, next: next?.name, isAgain: isAgain)
+    }
+
+    /// The item of a key that is known; all of them once the exercise is done.
+    private func note(_ own: Rung) {
+        let isDone = Speeds.shared.records[own.exercise.id]?.isDone == true, due = today() + (isDone ? rule.days : 1)
+        for key in isDone ? own.exercise.keys : [own.key] { keep(own.exercise.item(key), isKnown: isDone, steps: needed - 1, due: due) }
+    }
+
+    /// What the player asked for by a press goes before all else of the area.
+    func turn(wanted push: Push) -> Turn? {
+        guard !isBrought, let name = wanted, let own = rung(name), focus == nil || focus == part(of: "\(own.exercise.group):\(own.key)") else { return nil }
+        guard let climb = Speeds.shared.climb(own.exercise.id, [own.key], start: Int(start(own.exercise).rounded()), most: own.exercise.goal, per: per(own.exercise), reads: settings[practice: subject] != .off, push.once) else {
+            wanted = nil
+            return nil
+        }
+        bring()
+        log.notice("turn of \(name, privacy: .public): the player asked for it; climb \(climb.account, privacy: .public)")
+        return .climb(own.exercise, climb)
+    }
+
+    /// How the page calls what comes next, or what was too easy or too hard.
+    func title(_ said: String) -> String {
+        guard climbs else { return subject == .harmony || subject == .solo ? name(said) : short(said) }
+        guard let own = rung(said) else { return said }
+        let key = MusicKey(rawValue: own.key).name, form = own.exercise.variation
+        if subject == .technique { return (Drill(own.exercise.group)?.title(in: MusicKey(rawValue: own.key)) ?? own.exercise.group) + (form.map { ", \($0)" } ?? "") }
+        let words = ["right": "right hand alone", "left": "left hand alone", "own": "both hands", "in": "with the bars around it", "heart": "by heart, \(key)"]
+        return Area(subject: subject, part: own.exercise.group).name + ", " + (form.flatMap { words[$0] } ?? key)
+    }
+}
+
+extension Push {
+    /// For one key that is asked for: how many had their turn today, and for how long, does not count.
+    var once: Push {
+        var own = self
+        (own.keys, own.minutes) = (0, 0)
+        return own
+    }
+}
