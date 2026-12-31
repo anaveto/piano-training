@@ -6,7 +6,9 @@ extension Visit {
     /// From the first page into a training that begins by itself. Across no touch arrives: there its buttons are pressed as VoiceOver does it.
     static func at(_ subject: Subject, _ settings: String, _ size: CGSize = Drawn.upright) async throws -> Visit {
         let app = try await Visit(settings, size)
+        if size == Drawn.upright { try await app.scroll(to: subject.title, .button) }
         try await app.press(subject.title)
+        try await app.wait(5, "its page") { app.one("Automatic practice") == nil }
         if app.one("Start", .button) != nil { try await app.press("Start") }
         return app
     }

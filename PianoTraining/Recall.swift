@@ -344,12 +344,14 @@ extension Question {
 
     /// `middle`: about as hard to read. `most`: moments in it.
     static func hands(_ item: String, bars: Int, middle: Double, most: Int, in key: MusicKey, tempo: Int, given isGiven: Bool, _ library: Library) -> Question? {
-        let near = library.extracts.indices.filter { index in
+        let all = library.extracts.indices.filter { index in
             let own = library.extracts[index]
             guard own.layout == .two, !own.changes, !own.isFree, own.reach <= library.reach, library.work(index).style != Reading.unknown else { return false }
-            return own.isMinor == key.isMinor && own.bars >= bars && abs(library.level(index, sharps: key.sharps) - middle) <= 0.5
-        }
-        for index in near.shuffled().prefix(12) {
+            return own.isMinor == key.isMinor && own.bars >= bars
+        }.map { (index: $0, off: abs(library.level($0, sharps: key.sharps) - middle)) }
+        let near = all.filter { $0.off <= 0.5 }.shuffled().prefix(12)
+        // In a key with many signs there may be none: then those that come nearest.
+        for (index, _) in near + (near.count < 12 ? all.filter { $0.off > 0.5 }.sorted { $0.off < $1.off }.prefix(12 - near.count).shuffled() : []) {
             var question = Question(item: item, kind: .hands, key: key), example = Example(id: library.id(index), extract: index, key: key, marked: nil, isNote: false)
             guard (try? example.engrave(tempo: tempo)) != nil, let piece = example.piece else { continue }
             let end = piece.upbeat + bars * piece.bar, all = piece.notes.filter { $0.key > 0 && $0.touch != .grace && $0.start < end }
@@ -365,7 +367,10 @@ extension Question {
             (question.example, question.sounds, question.says) = (example, sounds, example.title)
             let first = min(high[0].at, low[0].at), begin = [low, high].filter { $0[0].at == first }.map { Question.written($0[0].key, in: key) }
             (question.answer, question.given) = ([begin], isGiven ? [begin] : [])
-            question.want = Recall.Want(line: high, phrases: [high[0].at], low: low, bars: Double(bars), bar: piece.bar)
+            let want = Recall.Want(line: high, phrases: [high[0].at], low: low, bars: Double(bars), bar: piece.bar)
+            // Where the hands cross, the two lines are not told apart, however well they are played.
+            guard Recall.listen((high + low).map { .init(key: $0.key, on: Double($0.at) / 960) }, to: want).isRight else { continue }
+            question.want = want
             return question
         }
         return nil

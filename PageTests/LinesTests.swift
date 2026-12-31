@@ -179,4 +179,66 @@ import Testing
         #expect(app.one("The tune is another line") != nil && TuneLine.all.count == 1 && TuneLine.all.values.allSatisfy { $0.staff == 1 }, "\(TuneLine.all)")
         try await app.close()
     }
+
+    // MARK: Transposing at sight
+
+    /// Transposing at sight with both keys by their names, seven sharps, an octave: heard first, then in free tempo.
+    @Test func bothKeysByName() async throws {
+        for step in ["loud", "leave", "perfect"] { Drawn.step(step) }
+        defer { Drawn.step("leave") }
+        let app = try await Visit(#"{"autoTransposing":false,"waitForPedal":false,"transposing":{"music":["line"],"far":[2],"way":"Up","signs":6}}"#), window = app.drawn.window.bounds
+        func set() -> Transposing { Store.shared.settings.transposing }
+        try await app.scroll(to: Subject.transposing.title, .button)
+        try await app.tap(Subject.transposing.title)
+        for name in ["Whole step", "Octave"] { try await app.turn(name) }
+        for title in ["Keys of the page", "Keys to play in"] {
+            try await app.scroll(to: title)
+            for name in ["None", "C♯"] {
+                func own() -> CGRect? {
+                    guard let top = app.everything.first(where: { $0.label == title })?.frame.maxY else { return nil }
+                    return app.everything.filter { $0.label == name && $0.traits.contains(.button) && $0.frame.minY >= top }.map(\.frame).min { $0.minY < $1.minY }
+                }
+                for _ in 0..<10 where own().map({ $0.maxY > window.maxY - 40 }) == true { guard app.drawn.goOn() else { break }; try await app.drawn.settle() }
+                let it = try #require(own(), "\(name) under \(title)")
+                try await app.touch(CGPoint(x: it.midX, y: it.midY))
+            }
+        }
+        app.isClear()
+        let sharp = Set((0..<30).map(MusicKey.init).filter { $0.name == "C♯" })
+        #expect(set().far == [12] && set().written == sharp && set().played == sharp && set().signs == 7, "\(set())")
+        for name in ["Free tempo", "Listen first"] { try await app.turn(name) }
+        #expect(set().isFree && set().listens)
+        try await app.tap("Start")
+        try await app.see("It sounds in C♯, an octave up", within: 20)
+        app.isClear()
+        try await app.see("Play it in C♯, an octave up", within: 60)
+        try await app.wait(60, "what was right") { app.says("% right · in C♯") }
+        app.isClear()
+        try await app.close()
+    }
+
+    /// Where both keys, the distance and the signs do not fit together, the page says so and nothing begins.
+    @Test func noDistanceLeadsThere() async throws {
+        let c = MusicKey(rawValue: 7).rawValue, d = MusicKey(rawValue: 9).rawValue
+        let app = try await Visit(#"{"autoTransposing":false,"transposing":{"far":[3],"written":[\#(c)],"played":[\#(d)]}}"#)
+        try await app.scroll(to: Subject.transposing.title, .button)
+        try await app.tap(Subject.transposing.title)
+        try await app.see("No chosen distance leads from a chosen key of the page to a chosen key to play in.")
+        #expect(app.one("Start", .button)?.traits.contains(.notEnabled) == true)
+        app.isClear()
+        try await app.close()
+    }
+
+    /// The tempo of the automatic mode: as it goes, or one that stays.
+    @Test func theTempoStays() async throws {
+        let app = try await Visit(#"{"autoTransposing":true}"#)
+        try await app.scroll(to: Subject.transposing.title, .button)
+        try await app.tap(Subject.transposing.title)
+        try await app.scroll(to: "as it goes, Tempo")
+        try await app.step("as it goes, Tempo", up: true)
+        try await app.step("20 quarter notes a minute, Tempo", up: true, 2)
+        try await app.see("30 quarter notes a minute, Tempo")
+        #expect(Store.shared.settings.transposing.fixed == 30)
+        try await app.close()
+    }
 }

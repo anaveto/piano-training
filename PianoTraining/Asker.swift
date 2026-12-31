@@ -467,7 +467,7 @@ final class Asker {
         if down || pending?.rest == true { drop() }
         done = attempt!.done
         // Of notes that are as right as others the one that was played stands there.
-        if verdict == .moment || verdict == .right, let question, question.isLine, !question.others.isEmpty || !question.ways.isEmpty { self.question!.answer = question.answered(attempt!.played.suffix(done).map { [$0] }) }
+        if verdict == .moment || verdict == .right, let question, question.isLine, !question.others.isEmpty || !question.ways.isEmpty { self.question!.stand(attempt!.played.suffix(done).map { [$0] }) }
         switch verdict {
         case .open, .moment: break
         case .right: right()
@@ -881,8 +881,8 @@ final class Asker {
         (phase, incorrect, isTurned, isPassed, done, tried) = (.shown, false, false, true, isByEar ? 0 : question.answer.count, [])
         rest?.cancel()
         strokes = []
-        // Of a tune nothing was found; what was only to be heard is over.
-        if question.part?.form == .listen { advance() } else if question.part != nil, let want = question.want { lose(Recall.listen([], to: want)) }
+        // Of a tune the next step comes.
+        if question.part != nil { advance() }
         next(playing: question.part?.form != .listen)
     }
 

@@ -166,7 +166,7 @@ import Testing
         let swing = settings.solo.swing, tempo = Double(solo.tempo), begin = from + exercise.lead * 60 / tempo
         func time(_ beat: Double) -> Double { begin + (exercise.isSwung ? SoloExercise.swung(beat, swing) : beat) * 60 / tempo }
         var notes = exercise.line + exercise.line.map { .init(key: $0.key, on: $0.on + exercise.copied, off: $0.off + exercise.copied, force: $0.force) }
-        if notes.isEmpty {
+        if notes.isEmpty || exercise.way == .fours {
             notes = stride(from: 0, to: exercise.beats, by: 0.5).filter(exercise.isUsers).enumerated().map { index, beat in
                 let open = exercise.moments[exercise.moment(at: beat)].scale, near = 72 + index % 5
                 return .init(key: (55...88).filter { open.contains($0 % 12) }.min { (abs($0 - near), $0) < (abs($1 - near), $1) }!, on: beat, off: beat + 0.4, force: 1)

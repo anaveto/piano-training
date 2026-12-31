@@ -430,6 +430,18 @@ func corrected(_ heard: Question, at place: Int, holds: Bool) -> Bool? {
 }
 MainActor.assumeIsolated { go() }
 
+// What was played in place of the answer stands there, and when the question is put again all that was right before is right.
+func line(_ keys: [Int]) -> [[Written]] { keys.map { [Written(key: $0)] } }
+for (name, second) in [("another way", [62, 60, 62, 60]), ("another note", [60, 61, 60, 62])] {
+    var own = Question(item: "ornament:trill", kind: .ornament, key: MusicKey(rawValue: 7)); (own.answer, own.isLine) = (line([60, 62, 60, 62]), true)
+    if name == "another way" { own.ways = [line(second)] } else { own.others = [1: line([61])] }
+    for played in [second, [60, 62, 60, 62], second] {
+        own.stand(played.map { [$0] })
+        let again = [[60, 62, 60, 62], second].map { keys in play(own) { $0 = keys.map { [$0] } }.last == .right }
+        expect("\(name): \(played) stands there, and both are right again", own.notes == played && again == [true, true], "\(own.notes) \(again)")
+    }
+}
+
 // How much of the chords of tunes the progressions by ear have, known one after the other.
 let byEar = Quiz.items.filter { $0.hasPrefix("progression:") }.map { Progression.named[String($0.dropFirst(12))]! }, shares = byEar.indices.map { Numeral.share(of: Array(byEar[...$0])) }
 expect("the chords of tunes by ear: \([1, 5, 10, 20, byEar.count].map { shares[$0 - 1] })", zip(shares, shares.dropFirst()).allSatisfy { $0 <= $1 } && shares.last! > 0.9 && shares.last! <= 1)
