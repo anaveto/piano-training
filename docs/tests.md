@@ -45,6 +45,8 @@ Tests use [Swift Testing](https://developer.apple.com/documentation/testing): on
 
 `tools/test.sh OUTPUT_DIR TEST...` runs them in the iPad simulator, with `tools/fakepiano.swift` as the keyboard. `tools/piano.sh OUTPUT_DIR` builds that keyboard alone, in a minute, and in two seconds while no file of the app has changed. TEST is a test of `UITests/*.swift`. The tests of Sight reading and Lead sheets need the [music files](music-files.md).
 
+The build lies in `build/dd-pages` of the tree and serves its next run; `OUTPUT_DIR/dd` is a link to it. A run beside another one of the same tree builds in its own `OUTPUT_DIR/dd` and deletes it at its end.
+
 When the test keyboard's program ends before the test, the run ends, too, and `TEST.log` says why. After a change of `tools/test.sh`: `python3 -I tools/test_test.py`, seconds, without Xcode and the simulator.
 
 The test keyboards are Piano-A, Piano-B and SMK25Mini, which has 25 keys; the steps `add A`, `remove S` and so on switch them on and off. A line that the program cannot read is told as `NOT READ` in `TEST.piano.log`.
