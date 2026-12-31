@@ -430,6 +430,7 @@ private struct OnceMore: View {
 /// Below the music: the count and what was said last, and under them the sign of the pedal, alone where nothing was said yet.
 private struct Foot: View {
     @Environment(\.sign) private var sign
+    @Environment(\.goOn) private var goOn
     let reader: SightReader
     let settings: Settings
 
@@ -453,7 +454,7 @@ private struct Foot: View {
                 if reader.phase != .playing, let figures = reader.figures { Text(figures).font(.callout).foregroundStyle(.secondary).lineLimit(1).minimumScaleFactor(0.82) }
             }
             .monospacedDigit().frame(maxWidth: .infinity, alignment: .leading)
-            if reader.phase != .stopped, !reader.verdict.isOpen { SkipButton(course: reader.course, isCheckUp: reader.isCheckUp, action: reader.skip) }
+            if reader.phase != .stopped, !reader.verdict.isOpen { SkipButton(course: reader.course, isCheckUp: reader.isCheckUp) { reader.skip(); if reader.phase == .ready { goOn() } } }
             // The right pedal belongs to the music here.
             if reader.asksAgain { DoneButton("Hear it again", keys: settings[act: .confirm].filter { $0 != 64 || reader.course.subject == .notes }, action: reader.replay) }
             if reader.asksDone { DoneButton(reader.asksNext ? "Next movement" : "Done", keys: settings[act: .confirm].filter { $0 != 64 }, action: reader.done) }
