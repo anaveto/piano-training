@@ -258,8 +258,7 @@ import Testing
             #expect(abs(asked.midY - row.midY) < 160, "\(asked) beside \(row)")
             if isMeant { try await app.tap("Delete") } else { try await app.touch(CGPoint(x: 410, y: 1140)) }
             try await app.gone(question)
-            // Long enough for it to come again.
-            try await Task.sleep(for: .seconds(1))
+            try await Task.sleep(for: .seconds(1))   // fixed wait: long enough for the question to come again, which it may not
             #expect(app.one(question) == nil && (app.one(goes) == nil) == isMeant && app.one(stays) != nil)
         }
         #expect(Pieces.shared.all.map(\.title) == ["The one that stays"])

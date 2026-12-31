@@ -188,7 +188,7 @@ import Testing
         let app = try await open(.notes)
         try await waitForQuestion(app)
         let before = Notices.shared.practised
-        try await Task.sleep(for: .seconds(3))
+        try await Task.sleep(for: .seconds(3))   // fixed wait: three seconds that may not count as practice
         #expect(Notices.shared.practised == before)
         Drawn.step("remove A")
         try await app.see("Keyboard disconnected", within: 10)
@@ -237,7 +237,7 @@ import Testing
         let app = try await open(.keys, Drawn.upright, #""pedal":1021,"leftButton":1022,"rightButton":1108"#, waits: true), sign = "Press the key A0 to start. Press it again to pause."
         try await app.see(sign)
         Drawn.step("pedal")
-        try await Task.sleep(for: .seconds(1))
+        try await Task.sleep(for: .seconds(1))   // fixed wait: the pedal may do nothing
         #expect(app.one(sign) != nil && app.one("Begin") != nil)
         Drawn.step("keys 21")
         try await app.see("Pause")

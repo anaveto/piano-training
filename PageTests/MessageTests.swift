@@ -71,7 +71,7 @@ import Testing
     @Test(arguments: [Drawn.upright, Drawn.across]) func popUp(_ size: CGSize) async throws {
         let app = try await reading(#""noticeHolds":true"#, size)
         try await app.see("Go on", within: 15)
-        try await Task.sleep(for: .seconds(2))
+        try await Task.sleep(for: .seconds(2))   // fixed wait: the music may not begin under the message
         #expect(app.one("Go on", .button) != nil && app.says(text) && !counts(app))
         #expect(app.drawn.faults.filter { $0.contains("Go on") && $0.contains("edge") }.isEmpty)
         Drawn.step("pedal")

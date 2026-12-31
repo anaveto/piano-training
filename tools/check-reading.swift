@@ -57,7 +57,7 @@ func asked(_ press: Press, _ piece: Piece, tick: Double, next: Double = 0.15, mo
 
 @MainActor func check(_ grade: Int) throws {
     let bank = try Bank(URL(fileURLWithPath: CommandLine.arguments[1] + "/Bach-\(grade).bank"))
-    var bad: [String: Int] = [:], pieces = 0, marked = 0, repeats = 0, worded = 0, apart = 0, pressedInRests = 0, tried = 0, generator = SystemRandomNumberGenerator()
+    var bad: [String: Int] = [:], pieces = 0, marked = 0, repeats = 0, worded = 0, apart = 0, pressedInRests = 0, tried = 0, generator = Chance()
     func expect(_ name: String, _ ok: Bool) { if !ok { bad[name, default: 0] += 1 } }
     for (index, entry) in bank.entries.enumerated() where index % 4 == grade / 2 % 4 {
         let piece = bank.piece(entry), all = piece.notes.count, passage = Passage(piece, percent())

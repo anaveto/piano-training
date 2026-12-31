@@ -46,7 +46,7 @@ import Vision
         }
         try await app.see(sign)
         try await app.see("Begin")
-        try await Task.sleep(for: .seconds(1))
+        try await Task.sleep(for: .seconds(1))   // fixed wait: nothing may begin before the pedal
         #expect(app.one("Begin") != nil && app.one("Listen") == nil && app.one("Play the note") == nil && app.one("Count ", begins: true) == nil)
         Drawn.step("pedal")
         try await app.see("Pause")
@@ -101,7 +101,7 @@ import Vision
         Drawn.midi.acts = Store.shared.settings.acts; defer { Drawn.midi.acts = Settings().acts }
         try await app.see("Pause")
         Drawn.step("pedal")
-        try await Task.sleep(for: .seconds(1))
+        try await Task.sleep(for: .seconds(1))   // fixed wait: the middle pedal may no longer pause
         #expect(app.one("Pause") != nil)
         Drawn.step("pedal left")
         try await app.see(left)
@@ -310,7 +310,7 @@ import Vision
         #expect(abs(narrow.width / wide.width - 0.7) < 0.01, "\(wide), \(narrow)")
         for _ in 0..<5 {
             #expect(app.drawn.picture.count(in: narrow, isBar) == 0)
-            try await Task.sleep(for: .milliseconds(200))
+            try await Task.sleep(for: .milliseconds(200))   // fixed wait: a second of music, in which no bar may show
         }
         #expect(app.one("Pause") != nil)
         try await app.close()

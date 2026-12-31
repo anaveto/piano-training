@@ -14,6 +14,8 @@ private struct Acts: ViewModifier {
 /// than the app does. The iPad is held upright: on a page turned across no touch arrives, `PagesTests` looks at those. The touches are those of https://github.com/lyft/Hammer.
 @MainActor final class Visit {
     let drawn: Drawn, hand: EventGenerator
+    /// The page gives the keys back by its own buttons alone, and not when its window goes.
+    var keepsKeys = false
     /// The page of a case that failed before its end would go on hearing the keys.
     private static var last: Drawn?
 
@@ -41,6 +43,7 @@ private struct Acts: ViewModifier {
     func close() async throws {
         try await hand.finish()
         drawn.close()
+        if keepsKeys { return Drawn.midi.onKey = nil }
         // A page gives the keys back when it is gone. The next one has to take them after that, or it hears nothing.
         for _ in 0..<100 { if Drawn.midi.onKey == nil { break }; try await Task.sleep(for: .milliseconds(20)) }
     }

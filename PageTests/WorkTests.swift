@@ -8,7 +8,7 @@ import Testing
     private func menu(_ app: Visit, _ title: String? = nil, _ seconds: Double = 0, _ place: SourceLocation = #_sourceLocation) async throws {
         try await app.tap("Settings", .button, place)
         try await app.wait(5, "the menu", place) { app.bar != nil && app.one("Home screen and daily targets") == nil && (title == nil || app.bar == title) }
-        try await Task.sleep(for: .seconds(seconds))
+        try await Task.sleep(for: .seconds(seconds))   // fixed wait: how long the menu stays open
         try await app.tap("Done", .button, place)
         try await app.wait(5, "the menu does not close", place) { app.drawn.window.rootViewController?.presentedViewController == nil }
     }
