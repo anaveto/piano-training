@@ -405,7 +405,7 @@ final class Asker {
     /// It could be asked with these settings, too.
     private func stays(_ question: Question, _ settings: Settings) -> Bool {
         let old = own, new = settings[quiz: course.subject], automatic = settings[autoQuiz: course.subject]
-        return automatic == isAutomatic && (new.first, new.bassLevel, new.chordLevel) == (old.first, old.bassLevel, old.chordLevel) && (!isTapped || !question.choices.isEmpty)
+        return automatic == isAutomatic && settings.keyCount == self.settings.keyCount && (new.first, new.bassLevel, new.chordLevel) == (old.first, old.bassLevel, old.chordLevel) && (!isTapped || !question.choices.isEmpty)
             && (automatic ? course.asks(question.item) : new.list.contains(question.item) && new.begin(question.item) == old.begin(question.item)) && new.keys(for: question.item, all: automatic && !new.limited).contains(question.key)
             && (question.heardIn == nil || course.keeps(question.key, question.item, heard: question.heardIn))
     }
@@ -752,7 +752,7 @@ final class Asker {
 
     /// The tune that was begun goes on as long as it is asked for.
     private var begun: String? {
-        guard let item = walk?.item, course.focus == nil || course.focus == course.part(of: item), !course.isPlacing, !isAutomatic || !course.isPutAway(item) else { return nil }
+        guard let item = walk?.item, course.focus == nil || course.focus == course.part(of: item), !course.isPlacing, !isAutomatic || !course.isPutAway(item), settings.room.takes(item, of: course.subject) else { return nil }
         return isAutomatic || own.list.contains(item) ? item : nil
     }
 
@@ -761,7 +761,7 @@ final class Asker {
         guard let question, moment < question.answer.count else { return }
         let want = question.answer[moment].map(\.key)
         if want.count == 1 { return tried.append([(note, verdict != .wrong)]) }
-        tried = [(tried.last ?? []).filter { down.contains($0.key) && $0.key != note } + [(note, verdict != .wrong || (own.exact ? want.contains(note) : want.contains { ($0 - note) % 12 == 0 }))]]
+        tried = [(tried.last ?? []).filter { down.contains($0.key) && $0.key != note } + [(note, verdict != .wrong || (own.exact && !question.isAfloat ? want.contains(note) : want.contains { ($0 - note) % 12 == 0 }))]]
     }
 
     /// The chord is right.
@@ -964,7 +964,7 @@ final class Asker {
             }
         } else {
             if isTapped { deck.removeAll { !Self.isTapped($0) } }
-            if deck.isEmpty { deck = own.list.filter { !isTapped || Self.isTapped($0) }.shuffled() }
+            if deck.isEmpty { deck = own.list.filter { (!isTapped || Self.isTapped($0)) && settings.room.takes($0, of: course.subject) }.shuffled() }
             guard !deck.isEmpty else {
                 log.notice("no question: nothing is chosen in \(self.course.subject.rawValue, privacy: .public)")
                 return question = nil
@@ -985,6 +985,7 @@ final class Asker {
         isMet = isTheory && automatic && kind == .made && course.isNew(item) && !isTapped
         if kind.isWhole {
             question = part(item, keys, shifted)
+            question?.lie(on: settings.room)
             guard let question else { return log.error("quiz \(item, privacy: .public) cannot be asked") }
             return try await put(question, isCounted: false)
         }
@@ -995,10 +996,12 @@ final class Asker {
             let heard = shifted.map { key == $0.key ? $0.heard : Shift.other(than: key, among: keys) }
             var before: Question?
             // No phrase and no passage twice, as long as there are others.
-            for _ in 0..<30 {
+            for _ in 0..<(settings.room.isWhole ? 30 : 60) {
                 // Passages of real pieces are easy ones at first, and harder with each step.
-                var next = heard != nil ? .shifted(item, in: key, heard: heard!, tempo: own.tempo, given: gives) : isTheory ? .theory(item, in: key, tempo: own.tempo, met: isMet, most: isMet ? 3 : automatic && !course.isPlacing ? course[item].stage == .known ? 10 : 3 + 2 * Double(course[item].steps) : 6)
-                    : kind == .hands ? .hands(item, in: key, tempo: own.tempo, given: gives) : Question(item, in: key, tempo: own.tempo, given: gives, bass: own.bassLevel, upper: own.chordLevel)
+                var next = heard != nil ? .shifted(item, in: key, heard: heard!, tempo: own.tempo, given: gives, on: settings.room) : isTheory ? .theory(item, in: key, tempo: own.tempo, met: isMet, most: isMet ? 3 : automatic && !course.isPlacing ? course[item].stage == .known ? 10 : 3 + 2 * Double(course[item].steps) : 6)
+                    : kind == .hands ? .hands(item, in: key, tempo: own.tempo, given: gives, on: settings.room) : Question(item, in: key, tempo: own.tempo, given: gives, bass: own.bassLevel, upper: own.chordLevel)
+                // Another one, or the same in another key, may lie on the keys that there are.
+                if next?.fits(settings.room) == false { continue }
                 if kind == .melody || kind == .phrase || next?.example != nil, next.map({ isFresh($0) }) != true { before = next ?? before; continue }
                 if !kind.hasBeat, kind.base != .hands, next?.engrave(tempo: own.tempo) == false { continue }
                 made = next
@@ -1006,6 +1009,8 @@ final class Asker {
             }
             if made == nil, kind.hasBeat || kind.base == .hands || before?.engrave(tempo: own.tempo) == true { made = before }
         }
+        if let first = made?.given.first?.first?.key, made?.side != nil { made = made?.lifted(by: settings.room.lift(first - 3, first + 3) / 12) }
+        made?.lie(on: settings.room)
         question = made
         // In another key it sounds twice until it was right once.
         if shifted != nil, automatic, !isNew, !course.isPlacing, course[item].stage == .learning, course[item].steps == 0 { question?.hearings = 2 }

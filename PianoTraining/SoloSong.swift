@@ -144,7 +144,7 @@ extension SoloExercise {
 
     /// What was played without a left hand that goes along; and its line, of notes struck together the highest.
     func upper(_ hits: [Hit], under: Int = 0) -> (all: [Hit], line: [Hit]) {
-        let low = min(60, line.map(\.key).min() ?? 60) - under, upper = hits.filter { $0.key >= low }, all = (2 * upper.count >= hits.count ? upper : hits).sorted { $0.beat < $1.beat }
+        let low = min(middle, line.map(\.key).min() ?? middle) - under, upper = hits.filter { $0.key >= low }, all = (2 * upper.count >= hits.count ? upper : hits).sorted { $0.beat < $1.beat }
         var out: [Hit] = []
         for hit in all {
             if let last = out.last, hit.beat - last.beat < 0.12 { if hit.key > last.key { out[out.count - 1] = hit } } else { out.append(hit) }

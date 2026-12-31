@@ -1,6 +1,6 @@
 // Check of the player's own verdict in the trainings that ask questions: Ear, Playing by ear, Chord notation and Theory. Without the app's pages.
 //   tools/session/build.sh OUT tools/check-verdict-questions.swift; HOMEDIR=(an empty folder) OUT [PART...]
-//   PART: "taking", "tunes", "ends", "there", "together", "automatic", "new", "notes", "chords", or a kind of question by its name in the code, as "hands"; or a share of all
+//   PART: "taking", "tunes", "ends", "there", "together", "fewKeys", "automatic", "new", "notes", "chords", or a kind of question by its name in the code, as "hands"; or a share of all
 //   these, "2/6" every sixth of them from the second on; without any all of it.
 //   OUT transcript: what the four do without that verdict, line by line, to be compared with an earlier version (build that one from this file up to
 //   "With the verdict"); the questions are the same in both where arc4random_buf gives the same numbers.
@@ -643,7 +643,7 @@ func tunes() {
 }
 
 /// The parts that are run.
-let parts = ["taking", "tunes", "ends", "there", "together", "automatic", "new", "notes", "chords"] + Quiz.Kind.allCases.filter { !$0.hasBeat && !$0.isShift }.map(\.rawValue)
+let parts = ["taking", "tunes", "ends", "there", "together", "fewKeys", "automatic", "new", "notes", "chords"] + Quiz.Kind.allCases.filter { !$0.hasBeat && !$0.isShift }.map(\.rawValue)
 let only = Set(CommandLine.arguments.dropFirst().flatMap { name -> [String] in
     let share = name.split(separator: "/").compactMap { Int($0) }
     return share.count == 2 ? stride(from: share[0] - 1, to: parts.count, by: share[1]).map { parts[$0] } : [name]
@@ -827,6 +827,30 @@ let ways = ["right, says right", "wrong, says wrong", "right, says wrong", "wron
     rig.leave()
 }
 
+/// On 25 keys only the tones of a row count: two notes at once are struck in either order, in the octave in which the keys lie, and nothing else moves with them.
+@MainActor func fewKeys() {
+    UserDefaults.standard.register(defaults: ["checkUp": false])
+    var settings = quick()
+    (settings.verdictIn, settings.autoNotes, settings.count, settings.showAnswer, settings.keyCount, settings.mostKeys) = ([], false, 1, true, 25, 25)
+    let rig = Rig(.notes, settings), trainer = (rig.trainer as! EarTrainer).notes
+    for (item, moments) in [("p:octave:2", [[48, 60], [50, 62]]), ("p:third:2", [[60, 64], [62, 65]]), ("b:12:2", [[48, 64, 67], [50, 65, 69]])] {
+        let row = EarRow(moments.map { $0.map { Written(key: $0) } }, item: item)
+        for (by, turned, slip) in [(0, false, 0), (12, false, 0), (12, true, 0), (-12, true, 0), (24, true, 0), (12, true, 1)] {
+            wait(10) { trainer.phase == .answering && trainer.row.item != item }
+            trainer.run { try await trainer.ask((row: row, isCounted: false)) }
+            wait(10) { trainer.phase == .answering && trainer.row.item == item }
+            for (place, moment) in moments.enumerated() {
+                let keys = (turned ? moment.reversed() : moment).map { $0 + by + (place == 1 ? slip : 0) }
+                keys.forEach { rig.key($0, true) }; keys.forEach { rig.key($0, false) }
+                wait(0.1)
+            }
+            expect(trainer.incorrect == (slip != 0), "\(item), \(by) half steps away\(turned ? ", the upper note first" : "")\(slip == 0 ? "" : ", two wrong keys"): \(trainer.played) for \(row.notes)")
+            if slip != 0 { trainer.run { try await trainer.ask() } }
+        }
+    }
+    rig.leave()
+}
+
 /// Something is asked whatever is chosen: a level of real pieces in a key that has none of it, and passages when all of them were there already.
 @MainActor func there() {
     var settings = quick()
@@ -857,7 +881,8 @@ MainActor.assumeIsolated {
     if runs("ends") { ends() }
     if runs("there") { there() }
     if runs("together") { together() }
-    if only.isEmpty || !only.isSubset(of: parts.prefix(5)) { trainings() }
+    if runs("fewKeys") { fewKeys() }
+    if only.isEmpty || !only.isSubset(of: parts.prefix(6)) { trainings() }
 }
 print(failures == 0 ? "ALL PASSED, \(checks) checks" : "\(failures) of \(checks) FAILED")
 exit(failures == 0 ? 0 : 1)
