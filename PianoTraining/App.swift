@@ -502,7 +502,7 @@ struct EarTrainingView: View {
 
     var body: some View {
         TrainingView(title: trainer.course.subject.title, trainer: trainer, settings: $settings, isCovered: chooses,
-                     isEmpty: !settings.autoNotes && (settings.asksNotes ? settings.notes.isEmpty : settings.heard.list.isEmpty), share: 0.3) {
+                     isEmpty: settings.lacksNotes, share: 0.3) {
             HeardView(trainer: trainer, settings: settings)
         } controls: {
             SoundSettings(settings: $settings, course: trainer.course, chooses: $chooses)
@@ -533,10 +533,10 @@ struct EarQuestion: View {
     var body: some View {
         VStack(spacing: 16) {
             if let given = trainer.given {
-                PlayedView(answer: given, verdict: trainer.verdict, settings: settings, room: room).staffFirst()
+                PlayedView(answer: given, verdict: trainer.verdict, settings: settings, room: trainer.room(settings)).staffFirst()
             } else {
                 // Only what was played, and how it was.
-                NotationView(moments: trainer.tried.map { [Written(key: $0.key)] }, room: room, size: Double(settings.staffSize) / 100, colors: trainer.tried.map { [settings.color($0.isRight ? .right : .wrong)] })
+                NotationView(moments: trainer.tried.map { [Written(key: $0.key)] }, room: trainer.room(settings), size: Double(settings.staffSize) / 100, colors: trainer.tried.map { [settings.color($0.isRight ? .right : .wrong)] })
                     .staffFirst()
             }
             // While the player's own verdict is asked for, its room belongs to the notes.
@@ -548,31 +548,9 @@ struct EarQuestion: View {
                 .buttonStyle(.plain)
                 .accessibilityLabel("Play again")
             }
-            Prompt(prompt, trainer.incorrect ? false : trainer.phase == .shown && !trainer.played.isEmpty ? true : nil, isCheckUp: trainer.isCheckUp, isOpen: trainer.isOpen, pass: trainer.pass, skip: trainer.skip)
+            Prompt(trainer.prompt(settings), trainer.isRight, isCheckUp: trainer.isCheckUp, isOpen: trainer.isOpen, pass: trainer.pass, skip: trainer.skip)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-    }
-
-    /// The staves for every question that these settings allow, as long as this one.
-    private var room: StaffLayout.Room {
-        let steps = ((settings.autoNotes ? trainer.course.room : settings.notes) + trainer.tried.map(\.key)).map { Written(key: $0).step }
-        return .init(steps: (steps.min() ?? 28)...(steps.max() ?? 34), count: trainer.question.isEmpty ? settings.autoNotes ? 1 : settings.count : trainer.question.count)
-    }
-
-    private var prompt: String { settings.autoNotes && trainer.course.isPlacing ? [trainer.course.placingText, state].filter { $0 != " " }.joined(separator: ": ") : state }
-
-    private var state: String {
-        if trainer.incorrect, trainer.isShifted { return trainer.question.count == 1 ? "The right note, in another octave" : "The right notes, in another octave" }
-        if !settings.autoNotes, settings.notes.isEmpty { return "No chosen note in this range" }
-        if trainer.given != nil, !trainer.isNamed { return " " }
-        switch trainer.phase {
-        case .answering:
-            let count = trainer.question.count
-            return trainer.isNamed ? "New note: \(trainer.course.name("\(trainer.question[0])"))" : trainer.isNew ? "A new note: play what you hear" : count == 1 ? "Play the note"
-                : "Play the \(count) notes: \(trainer.played.count) of \(count)"
-        case .shown: return trainer.isNamed ? "New note: \(trainer.course.name("\(trainer.question[0])"))" : " "
-        case .stopped, .playing: return " "
-        }
     }
 }
 
@@ -588,7 +566,7 @@ struct ChordTrainingView: View {
 
     var body: some View {
         TrainingView(title: "Chord notation", trainer: trainer, settings: $settings, isCovered: chooses,
-                     isEmpty: !settings.autoChords && !settings.byFrequency && (settings.roots.isEmpty || settings.chords.isEmpty)) {
+                     isEmpty: settings.lacksChords) {
             ChordQuestion(trainer: trainer, settings: settings)
         } controls: {
             ChordSettings(settings: $settings, course: trainer.course, chooses: $chooses)
@@ -609,10 +587,6 @@ extension EnvironmentValues {
     @Entry var told: ListsBefore?
 }
 
-struct ListsBefore: Equatable {
-    let session: [String: Tally], all: [String: Tally], learning: [String], steps: [String: Int]
-}
-
 struct ChordQuestion: View {
     @Environment(Midi.self) private var midi
     @Environment(\.isAcross) private var isAcross
@@ -629,7 +603,7 @@ struct ChordQuestion: View {
                         Text(trainer.chord == nil ? " " : trainer.symbol).font(.system(size: 96, weight: .medium))
                             .lineLimit(1).minimumScaleFactor(0.4)
                         // Once there is an answer, the usual way of writing it.
-                        Text(usual ?? " ").font(.title).foregroundStyle(.secondary)
+                        Text(trainer.usual ?? " ").font(.title).foregroundStyle(.secondary)
                     }
                     .frame(maxWidth: .infinity)
                     Group {
@@ -640,22 +614,8 @@ struct ChordQuestion: View {
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
-            Prompt(prompt, trainer.correct, isCheckUp: trainer.isCheckUp, isOpen: trainer.isOpen, pass: trainer.pass, skip: trainer.skip)
+            Prompt(trainer.prompt(settings), trainer.correct, isCheckUp: trainer.isCheckUp, isOpen: trainer.isOpen, pass: trainer.pass, skip: trainer.skip)
         }
-    }
-
-    private var prompt: String {
-        if trainer.chord == nil { return !settings.autoChords && !settings.byFrequency && (settings.roots.isEmpty || settings.chords.isEmpty) ? "No chord is chosen" : " " }
-        if trainer.isTurned { return "The notes are right, the lowest one is not" }
-        if let given = trainer.given { return given.isIncomplete ? "The chord was not complete" : " " }
-        return !trainer.answer.isEmpty ? " " : !trainer.help.isEmpty ? "Play these notes" : settings.autoChords && trainer.course.isPlacing ? "\(trainer.course.placingText): Play the chord" : trainer.isNew ? "New chord"
-            : trainer.newWriting != nil ? "New way of writing" : "Play the chord"
-    }
-
-    private var usual: String? {
-        guard let chord = trainer.chord, !trainer.answer.isEmpty || !trainer.help.isEmpty else { return nil }
-        let name = Chord(root: chord.root, type: chord.type, bass: chord.bass).symbol
-        return name == trainer.symbol ? nil : "= \(name)"
     }
 }
 
@@ -708,7 +668,7 @@ struct TrainingView<Question: View, Controls: View>: View {
             .padding(24)
         }
         .environment(\.told, told)
-        .onChange(of: trainer.isTold, initial: true) { told = trainer.isTold ? nil : told ?? ListsBefore(session: statistics.session(subject), all: statistics.allTime(subject), learning: course.learning, steps: Dictionary(course.learning.map { ($0, course[$0].steps) }) { $1 }) }
+        .onChange(of: trainer.isTold, initial: true) { told = .next(told, trainer, statistics) }
         .onPaper()
         .sheet(isPresented: $showsProgress) { ProgressSheet(subject: subject, color: settings.color(.wrong)) }
         .toolbar { ToolbarItem(placement: .topBarLeading) { ScoreText(score: trainer.score) } }
@@ -826,16 +786,14 @@ struct AgainButton: View {
 
 /// How much was right since the start, beside Back: of answers their number, too; of notes it would say little.
 struct ScoreText: View {
-    private let score: Score?, share: Double?
+    private let words: Score.Words?
 
-    init(score: Score) { (self.score, share) = (score, score.answers == 0 ? nil : Double(score.right) / Double(score.answers)) }
-    init(share: Double?) { (score, self.share) = (nil, share) }
+    init(score: Score) { words = score.words }
+    init(share: Double?) { words = .init(share: share) }
 
     var body: some View {
-        if let text = share?.formatted(.percent.precision(.fractionLength(0))) {
-            Text((score.map { "\($0.right)/\($0.answers)   " } ?? "") + text)
-                .font(.title2.bold()).monospacedDigit().fixedSize()
-                .accessibilityLabel(score.map { "Score \($0.right) of \($0.answers), \(text)" } ?? "Accuracy \(text)")
+        if let words {
+            Text(words.text).font(.title2.bold()).monospacedDigit().fixedSize().accessibilityLabel(words.spoken)
         }
     }
 }
@@ -844,7 +802,7 @@ struct Verdict: View {
     let correct: Bool?
 
     var body: some View {
-        Text(correct.map { $0 ? "Correct" : "Incorrect" } ?? " ")
+        Text(Score.said(correct))
             .font(.largeTitle.bold()).lineLimit(1).minimumScaleFactor(0.5)
             .foregroundStyle(correct == true ? .goodText : .badText)
     }
@@ -854,10 +812,10 @@ struct Verdict: View {
 struct CourseView: View {
     @Environment(\.told) private var told
     let course: Course
-    private var now: [String] { told?.learning ?? course.learning }
+    private var at: CourseAt { .init(course: course, told: told) }
 
     var body: some View {
-        let most = min(now.count, max(2, min(3, course.drilled.count)))
+        let most = at.most
         if course.awaitsPlacement { checkUp } else {
         VStack(alignment: .leading, spacing: 14) {
             // As many as have room with their names.
@@ -870,7 +828,7 @@ struct CourseView: View {
                 }
             }
             // What comes next goes below where there is no room for it; the name of a piece needs the whole line.
-            let next = told != nil ? nil : course.climbs ? course.newest : course.upcoming.map(course.name)
+            let next = at.next
             ViewThatFits(in: .horizontal) {
                 if !course.climbs { HStack(spacing: 28) { known; if let next { fact("Next", next) } }.fixedSize() }
                 VStack(alignment: .leading, spacing: 14) { HStack(spacing: 28) { known }; if let next { fact("Next", next) } }
@@ -884,7 +842,7 @@ struct CourseView: View {
     private var checkUp: some View {
         HStack(spacing: 16) {
             VStack(alignment: .leading, spacing: 6) {
-                Text(course.isPlacing ? course.placingText : "Begins with a check-up").bold()
+                Text(at.checkUp).bold()
                 Text("Finds out in a few minutes where to begin, from easy to hard.").foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             }
             Spacer(minLength: 0)
@@ -895,22 +853,20 @@ struct CourseView: View {
 
     /// Technique and Pieces: exercises on the way to their tempo.
     private var climbing: some View {
-        let work = course.atWork
+        let work = at.climbing
         return HStack(spacing: 28) {
             Text("At work")
-            ForEach(Array(work.prefix(3).enumerated()), id: \.offset) { fact($1.name, SkillReport.percent($1.share)) }
-            if work.isEmpty { Text("Nothing yet").foregroundStyle(.secondary) }
-            if work.count > 3 { Text("and \(work.count - 3) more").foregroundStyle(.secondary) }
+            ForEach(Array(work.shown.enumerated()), id: \.offset) { fact($1.name, $1.value) }
+            if let more = work.more { Text(more).foregroundStyle(.secondary) }
             Spacer(minLength: 0)
         }
     }
 
     private func learning(_ count: Int) -> some View {
-        let learning = now
-        return HStack(spacing: 28) {
+        HStack(spacing: 28) {
             Text("Learning")
-            ForEach(learning.prefix(count), id: \.self) { item in
-                let right = told?.steps[item] ?? course[item].steps
+            ForEach(at.learning.prefix(count), id: \.self) { item in
+                let right = at.steps(item)
                 HStack(spacing: 10) {
                     Text(course.short(item)).bold()
                     if course.needed(item) > 8 {
@@ -926,17 +882,12 @@ struct CourseView: View {
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel("Learning \(course.name(item)): \(right) of \(course.needed(item))")
             }
-            if count == 0 { Text("Nothing new").foregroundStyle(.secondary) }
-            if learning.count > count, count > 0 { Text("and \(learning.count - count) more").foregroundStyle(.secondary) }
+            if let more = at.more(than: count) { Text(more).foregroundStyle(.secondary) }
             Spacer(minLength: 0)
         }
     }
 
-    @ViewBuilder private var known: some View {
-        fact("Known", course.standing)
-        if course.subject == .chords { fact("Reads the symbols of tunes", "up to level \(course.settings.symbolLevel(of: course.items(.known)))") }
-        fact("Due today", "\(course.due.count)")
-    }
+    private var known: some View { ForEach(at.known, id: \.name) { fact($0.name, $0.value) } }
 
     private func fact(_ name: String, _ value: String) -> some View {
         HStack(spacing: 10) {
