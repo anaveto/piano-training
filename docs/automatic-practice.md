@@ -41,12 +41,12 @@ In all other trainings 80 to 90% are to be right. Tempo and difficulty follow th
 
 ## Check-ups
 
-- A check-up at the very start of a training finds in 1 to 5 minutes where practice begins.
+- A check-up at the very start of a training finds in a few minutes where practice begins.
 - It begins with the easiest and goes on in growing steps while that is right, then between the last one that was right and the first one that was not.
 - One exercise tells of a way of playing. A question can be guessed: where it ends, two have to be right, and two wrong.
 - Notes, chords, theory and rhythm: many kinds go on through all of the path. So the questions also find how far into the path the right answers reach, to an eighth of it. Nothing beyond that counts as known.
 - What was not asked is taken as what stands beside it is, and comes first on the next day. So one kind that is missing among those that are known is found then.
-- It takes no longer than an area, five minutes, alone and in Automatic practice: no exercise begins that would go past it, as long as it is and at the pace of those before it. What was found counts. Pauses do not count.
+- It takes five minutes at most, a setting, alone and in Automatic practice: no exercise begins that would go past it, as long as it is and at the pace of those before it. What was found counts. Pauses do not count.
 - Each exercise is read in free tempo first, then graded. Sight reading and Lead sheets begin with the beat.
 - The per cent say how much of it is done, by what is most likely asked still.
 - It can be done again at any time.
