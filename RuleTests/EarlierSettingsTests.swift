@@ -63,7 +63,7 @@ import Testing
 
     /// Who had all of the 16 kinds of chords that there were has all kinds of now; who had left some out has the same ones.
     @Test func allKindsOfChordsStayAll() throws {
-        let first = Settings().chords, sixteen = try JSONSerialization.jsonObject(with: JSONEncoder().encode(Array(first).sorted { $0.rawValue < $1.rawValue }.prefix(16))) as! [String]
+        let first = Settings().chords, sixteen = try JSONSerialization.jsonObject(with: JSONEncoder().encode(Array(first.sorted { $0.rawValue < $1.rawValue }.prefix(16)))) as! [String]
         func chosen(_ kinds: [String]) throws -> Set<ChordType> { try Settings(saved: JSONSerialization.data(withJSONObject: ["chords": kinds])).chords }
         #expect(try chosen(sixteen) == first)
         #expect(try chosen(Array(sixteen.prefix(3))).count == 3)

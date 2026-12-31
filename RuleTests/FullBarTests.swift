@@ -5,9 +5,9 @@ import Testing
     init() { begin() }
 
     struct Case: Sendable, CustomTestStringConvertible { let testDescription: String, right: String, left: String }
-    private static func run(_ count: Int, _ length: String, _ notes: [String] = ["C5", "D5", "E5", "G5"]) -> String { (0..<count).map { "\(notes[$0 % notes.count]):\(length)" }.joined(separator: " ") }
-    private static let plain = "C5:4 D5:4 E5:4 F5:4"
-    static let full = [
+    nonisolated private static func run(_ count: Int, _ length: String, _ notes: [String] = ["C5", "D5", "E5", "G5"]) -> String { (0..<count).map { "\(notes[$0 % notes.count]):\(length)" }.joined(separator: " ") }
+    nonisolated private static let plain = "C5:4 D5:4 E5:4 F5:4"
+    nonisolated static let full = [
         Case(testDescription: "64 sixty-fourths in each hand", right: run(64, "64"), left: run(64, "64", ["C3", "E3", "G3"])),
         Case(testDescription: "128 notes over a held one", right: run(128, "128"), left: "C3:1"),
         Case(testDescription: "56 notes, seven in the time of four", right: run(56, "32s"), left: "C3:2 G3:2"),
@@ -59,7 +59,7 @@ import Testing
         }
         return out
     }
-    static let metres = [[4, 4], [3, 4], [2, 4], [2, 2], [3, 8], [6, 8], [9, 8], [12, 8]]
+    nonisolated static let metres = [[4, 4], [3, 4], [2, 4], [2, 2], [3, 8], [6, 8], [9, 8], [12, 8]]
 
     /// The lines of a movement in 6/8 took three quarters of the page beside one in 4/4. Each line but the last of its movement goes to the edge of the page, whatever the metres of the others.
     @Test(arguments: metres, metres) func linesAreAsWideAsThePageInEachMetre(_ one: [Int], _ other: [Int]) throws {
