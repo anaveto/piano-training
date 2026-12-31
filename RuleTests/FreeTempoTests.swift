@@ -5,7 +5,7 @@ import Testing
 @MainActor struct FreeTempoTests {
     init() { begin() }
 
-    /// Begun by the pedal, with a third of the quarters left out in time, so that free tempo comes again and again.
+    /// Begun by the pedal, with one moment in three left out in time, so that free tempo comes again and again: the second, the fifth and so on, wherever they lie in the bar. Without a key at all it would be left alone, not failed.
     private func failing(_ subject: Subject, _ saved: String = "{}") throws -> Sitting {
         if subject == .passages {
             var work = Work(id: Pieces.newID(), sheet: sheet([(0, "C4:4 D4:4 E4:4 F4:4 | G4:4 A4:4 B4:4 G4:4 | C5:1")]), source: .hand)
@@ -13,7 +13,10 @@ import Testing
             Pieces.shared.save(work)
         }
         let own = try Sitting(subject, saved)
-        own.hand.change = { _, tick, _, hit in tick / 480 % 3 == 0 ? [] : [hit] }
+        own.hand.change = { [unowned own] number, tick, _, hit in
+            let now = own.reader.passages[number], all = Set(now.piece.notes.indices.filter { now.isPlayed($0) && now.piece.notes[$0].key > 0 && now.piece.notes[$0].end > now.piece.notes[$0].start }.map { now.piece.notes[$0].start }).sorted()
+            return all.firstIndex(of: tick).map { $0 % 3 == 1 } == true ? [] : [hit]
+        }
         return own
     }
 
