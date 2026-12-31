@@ -22,6 +22,8 @@ struct PianoTrainingApp: App {
         Task.detached {
             _ = Glyph.paths
             _ = Library.shared
+            // Which music fits five fingers, or fewer keys, where it was measured before.
+            await MainActor.run { Library.shared.measure(again: false) }
             _ = PieceList.shared
             // With the tunes, for the first melody by ear and the first search in the settings.
             _ = Phrase.all(1, minor: false)

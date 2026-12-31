@@ -2007,8 +2007,14 @@ final class SightReader {
         // The first steps of reading, by their stages: one hand on three and on five notes, both hands in turns with skips, both together.
         func made() -> Passage? { firstSteps(step.isMade ? .random(in: 0..<0.4) : hand != nil ? .random(in: 0.6..<0.8) : .random(in: 0.8..<1), key, item: item) }
         guard !step.isMade, Library.isThere else { return made() }
+        // Which music keeps the fingers in place is known once all of it was measured: the first time after new music came. Until then the app makes it.
+        if step.kind == .five, !Library.shared.isMeasured {
+            Library.shared.measure()
+            return made()
+        }
         if shelves[item] == nil { shelves[item] = Shelf(step, .shared, seen: course.seen) }
         guard !shelves[item]!.isEmpty else { return nil }
+        shelves[item]!.inPlace = step.kind == .five ? hand.map { [$0] } ?? [0, 1] : nil
         let level = isAutomatic ? min(max(course.tuneLevel, step.levels.lowerBound), step.levels.upperBound) : .random(in: step.levels)
         return find(&shelves[item]!, [key], slack: 0.5, { _ in level - 0.5...level + 0.5 }, hand: hand, item: item, book: { _ in nil }) ?? (step.kind == .five ? made() : nil)
     }
