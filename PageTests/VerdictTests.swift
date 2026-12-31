@@ -78,7 +78,7 @@ import Testing
     // MARK: Sheet music
 
     /// The exercise stops and says nothing. Incorrect by the left pedal, a tap on the music marks the place, the middle pedal confirms: then the app's verdict stands beside the player's, and the next exercise is counted off.
-    @Test(arguments: music) func sheetMusic(_ subject: Subject) async throws {
+    func sheetMusic(_ subject: Subject) async throws {
         let app = try await open(subject)
         try await waitForQuestion(app)
         try await app.wait(5, "the music is not there") { !lines(app).isEmpty }
@@ -152,7 +152,7 @@ import Testing
     // MARK: Automatic practice
 
     /// The verdict is asked for there, too, in a check-up as well, and then the work goes on.
-    @Test(arguments: asked + [.byEar, .rhythm]) func automaticPractice(_ subject: Subject) async throws {
+    func automaticPractice(_ subject: Subject) async throws {
         UserDefaults.standard.set(true, forKey: "checkUp"); defer { UserDefaults.standard.removeObject(forKey: "checkUp") }
         let others = Subject.allCases.filter { $0 != subject }.map { #""\#($0.rawValue)""# } + ["shift", "spare", "mistakes", "fingers"].map { #""\#($0)""# }
         let app = try await Visit(#"{"heard":{},"byEar":{"isFree":false},"verdictEverywhere":true,"waitForPedal":false,"countdown":2,"practiceWithout":[\#(others.joined(separator: ","))]}"#)
@@ -314,4 +314,14 @@ import Testing
         #expect(kept.verdictIn == Store.shared.settings.verdictIn && !kept.asksVerdict(.notes) && kept.asksVerdict(.byEar))
         try await app.close()
     }
+}
+
+// The two that take over three minutes each are groups of their own, which run beside the others.
+
+@MainActor @Suite(.serialized) struct VerdictSheetTests {
+    @Test(arguments: VerdictTests.music) func sheetMusic(_ subject: Subject) async throws { try await VerdictTests().sheetMusic(subject) }
+}
+
+@MainActor @Suite(.serialized) struct VerdictPracticeTests {
+    @Test(arguments: VerdictTests.asked + [.byEar, .rhythm]) func automaticPractice(_ subject: Subject) async throws { try await VerdictTests().automaticPractice(subject) }
 }
