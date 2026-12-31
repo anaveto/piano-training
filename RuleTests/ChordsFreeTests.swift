@@ -241,4 +241,38 @@ import Testing
         #expect(reader.passages[2].item != reader.passages[1].item)
         reader.stop()
     }
+
+    /// "Once more" just before the next one sounds: the app is silent while the chords are looked for again, and plays the next one after that.
+    @Test func onceMoreBeforeTheNextOneSounds() throws {
+        let own = chosen(["I-V-vi-IV"], .close, [7, 2]) { $0.listens = true }, reader = own.reader
+        try own.until { $0.reader.playing == 2 && $0.reader.passages[2].isScheduled }
+        #expect(Clock.now < reader.passages[2].start)
+        reader.pause()
+        reader.onceMore(reader.passages[1])
+        let repeated = reader.passages[2], next = reader.passages[3], sounded = own.player.performed.count
+        own.hand.ease = 3
+        reader.resume()
+        try own.until { _ in repeated.isDone }
+        #expect(repeated.isSought && next.tapping?.isHeard == true && own.player.performed.count == sounded)
+        try own.until { $0.reader.answered >= 4 }
+        #expect(own.player.performed.count == sounded + 1)
+        #expect(try #require(own.player.performed.last?.at) >= repeated.end)
+        reader.stop()
+    }
+
+    /// "Skip" and then "Pause": what was skipped is over, and it goes on with the next one, whatever is trained and whether the app plays it first.
+    @Test(arguments: [(Subject.harmony, "{}"), (.harmony, #"{"listens":true}"#), (.byEar, "{}"), (.rhythm, "{}"), (.technique, "{}")]) func aPauseAfterASkip(_ subject: Subject, _ saved: String) throws {
+        let own = try Sitting(subject, saved), reader = own.reader
+        try own.until { $0.reader.passages[$0.reader.playing].isFree && $0.reader.passages[$0.reader.playing].isScheduled }
+        reader.skip()
+        own.hand.skipped()
+        let next = reader.passages[reader.playing], number = reader.playing
+        #expect(!next.isSkipped)
+        reader.pause()
+        #expect(reader.playing == number && reader.passages[reader.playing] === next)
+        reader.resume()
+        try own.until { $0.reader.answered > number + 1 || $0.reader.phase == .stopped }
+        #expect(reader.answered > number + 1)
+        reader.stop()
+    }
 }

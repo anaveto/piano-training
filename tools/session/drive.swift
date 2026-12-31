@@ -58,6 +58,8 @@ import Foundation
     }
     /// Runs until the time or until `stop` holds.
     func go(_ until: Double, stop: () -> Bool = { false }) {
+        // The end of a round in free tempo that nobody plays: exercises were added until the memory was full (31 December 2026).
+        guard until < .infinity else { print("BAD  told to play to a time that never comes: \(r.course.subject.rawValue), \(r.passages.last?.id ?? "nothing")"); r.stop(); return }
         while Clock.now < until, !stop() {
             Clock.now += step
             if r.phase != .playing { for o in offs where o.t <= Clock.now { r.key(o.k, false, o.t) }; offs.removeAll { $0.t <= Clock.now }; continue }
