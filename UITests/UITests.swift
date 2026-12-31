@@ -48,6 +48,8 @@ final class UITests: XCTestCase {
     func pair(line: UInt = #line) {
         let button = app.buttons["Pair"]
         XCTAssertTrue(button.waitForExistence(timeout: 15), "no new keyboard is offered", line: line)
+        // The first page still comes to its place on a full Mac, and a tap on the way there is lost (36.3, 31 December 2026: "hit point {-1, -1}").
+        XCTAssertTrue(button.waitForPlace(timeout: 15), "the new keyboard cannot be tapped", line: line)
         button.tap()
         connected(line: line)
     }
@@ -290,12 +292,14 @@ final class UITests: XCTestCase {
 /// In place of XCTest's own, which look for the first time after a second and then write a description of the page before each further look.
 /// Only the time between two looks counts, as in `Visit.wait`: a look lasts as long as the app stands still, and on a full Mac that was 4.8 of 10 s (31 December 2026).
 extension XCUIElement {
-    @nonobjc func waitForExistence(timeout: TimeInterval) -> Bool { stands(true, timeout) }
-    @nonobjc func waitForNonExistence(timeout: TimeInterval) -> Bool { stands(false, timeout) }
+    @nonobjc func waitForExistence(timeout: TimeInterval) -> Bool { comes(timeout) { exists } }
+    @nonobjc func waitForNonExistence(timeout: TimeInterval) -> Bool { comes(timeout) { !exists } }
+    /// It can be tapped.
+    func waitForPlace(timeout: TimeInterval) -> Bool { comes(timeout) { isHittable } }
 
-    private func stands(_ there: Bool, _ timeout: TimeInterval) -> Bool {
+    private func comes(_ timeout: TimeInterval, _ isSo: () -> Bool) -> Bool {
         var left = timeout
-        while exists != there {
+        while !isSo() {
             if left <= 0 { return false }
             RunLoop.current.run(until: .now + 0.2); left -= 0.2
         }
