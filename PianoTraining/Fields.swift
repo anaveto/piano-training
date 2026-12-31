@@ -53,7 +53,8 @@ struct Plan: Codable, Equatable {
 /// What Automatic practice did, so that a break in the day changes nothing of what may come.
 @MainActor
 final class Turns {
-    struct Session: Codable, Equatable { let field: Field; var seconds = 0.0, lines: [String: Int] = [:] }
+    /// `isLeft`: the player went on before anything of it was finished.
+    struct Session: Codable, Equatable { let field: Field; var seconds = 0.0, lines: [String: Int] = [:], isLeft = false }
     struct Day: Codable, Equatable { var day: Int, sessions: [Session] = [], count = 0 }
 
     static var shared = Turns()
@@ -92,9 +93,10 @@ final class Turns {
         keep()
     }
 
-    /// What was begun last was left before anything of it was finished: it waits as long as before. The session stays one of its field.
+    /// What was begun last was left before anything of it was finished: it waits as long as before. As long as the player goes on, the session stays one of its field.
     func giveBack() {
         for (id, number) in given { last[id] = number }
+        if let own = day.sessions.last, own.lines.values.reduce(0, +) == 1 { day.sessions[day.sessions.count - 1].isLeft = true }
         given = [:]
         keep()
     }
@@ -233,9 +235,12 @@ struct Rota {
     /// All that waits for its turn, without what never runs out.
     var waiting: [Practice.Need] { Field.allCases.flatMap { field in field.subjects.flatMap { open($0, field) } }.filter { $0.kind != .free }.enumerated().sorted { ($0.element.last, $0.offset) < ($1.element.last, $1.offset) }.map { told($0.element) } }
 
+    /// The sessions of the day. One that was left before anything was finished is none when the player begins anew.
+    private var had: [Turns.Session] { turns.sessions(today).filter { !$0.isLeft || !skipped.isEmpty } }
+
     /// The fields that have something, without those that had their turn too short ago.
     private func fields(between: Int) -> [Field] {
-        let near = turns.sessions(today).suffix(between).map(\.field)
+        let near = had.suffix(between).map(\.field)
         return Field.allCases.filter { !near.contains($0) && settings.plan[$0] > 0 }
     }
 
@@ -269,7 +274,7 @@ struct Rota {
     /// What comes next. A check-up that was asked for comes first, as its page says. What was broken off goes on. Technique opens the day. Else the field that waited longest, by days, of those the weakest; when each had its turn, the one
     /// that is farthest behind its share of the time. None comes again before others had theirs: as many as are set, or as there are.
     func next() -> Practice.Need? {
-        let had = turns.sessions(today), open = Field.allCases.filter { settings.plan[$0] > 0 && start($0, strict: 0) != nil }, shares = shares(open)
+        let had = self.had, open = Field.allCases.filter { settings.plan[$0] > 0 && start($0, strict: 0) != nil }, shares = shares(open)
         func behind(_ field: Field) -> Double { (shares[field] ?? 0) - turns.part(field) }
         func day(_ field: Field) -> Int {
             let days = field.subjects.compactMap { courses[$0]?.lastDay }.max() ?? -1
