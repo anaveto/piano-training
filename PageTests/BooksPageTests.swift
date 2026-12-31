@@ -99,9 +99,9 @@ import Testing
     @Test func booksAreTakenInAtTheStart() async throws {
         Made.begin(list, table([nocturnes]))
         let files = ["Songs for the evening", "Songs for the morning"].map { URL.documentsDirectory.appending(path: $0 + ".pdf") }
-        for (file, title) in zip(files, ["Silent river", "The long road"]) { try Made.engraved([[7, 5, 3, 1], [1, 3, 5, 7]], marks: [("Evening song", 1), (title, 2)]).write(to: file) }
+        for file in files { try Made.engraved([[7, 5, 3, 1], [1, 3, 5, 7], [2, 4, 3, 5]], marks: [("Little song", 1), ("Silent river", 2), ("The long road", 3)]).write(to: file) }
         let app = try await Visit()
-        try await app.wait(20, "both books with their pieces") { Books.shared.all.count == 2 && Books.shared.all.allSatisfy { $0.parts?.count == 2 } }
+        try await app.wait(20, "both books with their pieces") { Books.shared.all.count == 2 && Books.shared.all.allSatisfy { $0.parts?.count == 3 } }
         #expect(!files.contains { FileManager.default.fileExists(atPath: $0.path) }, "the app has moved them")
         try await app.tap("Repertoire")
         try await app.scroll(to: "My books")
@@ -115,12 +115,12 @@ import Testing
     @Test func aBookBrokenOffHalfwayIsFinishedAtTheStart() async throws {
         Made.begin(list, table([nocturnes]))
         let file = URL.temporaryDirectory.appending(path: "Songs for the evening.pdf")
-        try Made.engraved([[7, 5, 3, 1], [1, 3, 5, 7]], marks: [("Evening song", 1), ("Silent river", 2)]).write(to: file)
+        try Made.engraved([[7, 5, 3, 1], [1, 3, 5, 7], [2, 4, 3, 5]], marks: [("Evening song", 1), ("Silent river", 2), ("The long road", 3)]).write(to: file)
         let pages = try await Originals.shared.take(book: file, moves: true)
         Books.shared.put(Book(id: "own-evening", title: pages.title, file: pages.id))
         UserDefaults.standard.set(true, forKey: Books.halfway)
         let app = try await Visit()
-        try await app.wait(20, "its pieces") { Books.shared["own-evening"]?.parts?.map(\.title) == ["Evening song", "Silent river"] }
+        try await app.wait(20, "its pieces") { Books.shared["own-evening"]?.parts?.map(\.title) == ["Evening song", "Silent river", "The long road"] }
         try await app.close()
     }
 
