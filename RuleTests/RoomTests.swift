@@ -90,7 +90,8 @@ import Testing
         own.isExact = true
         own.solo.toggle()
         await own.until { $0.solo.phase == .said }
-        #expect(own.struck.allSatisfy(room.range.contains) && room.fits(try #require(own.solo.exercise).line.map(\.key)), "\(own.struck.sorted())")
+        let line = try #require(own.solo.exercise).line.map(\.key)
+        #expect(own.struck.allSatisfy(room.range.contains) && room.fits(line), "\(own.struck.sorted())")
         #expect(own.says(": ([89][0-9]|100)% right · the line: ([0-9]+) of \\2 notes"), "\(own.solo.report ?? "nothing")")
         own.solo.stop()
     }
