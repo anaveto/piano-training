@@ -10,6 +10,7 @@ struct ChordsView: View {
     @State private var isEvery = true
     @State private var plate: Plate?
     @State private var problem: String?
+    @State private var leaves = false
 
     var body: some View {
         NavigationStack {
@@ -36,7 +37,10 @@ struct ChordsView: View {
             .navigationTitle("Own chords")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .topBarLeading) { Button("Cancel") { close() } }
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Cancel") { if own.chords.isEmpty { close() } else { leaves = true } }
+                        .confirmationDialog("Leave without saving?", isPresented: $leaves, titleVisibility: .visible) { Button("Leave", role: .destructive) { close() } }
+                }
                 ToolbarItem(placement: .topBarTrailing) { Button("Practise in every key") { save() }.buttonStyle(.main).fixedSize().disabled(own.chords.count < 2) }
             }
         }

@@ -56,6 +56,8 @@ struct Climb: Codable, Equatable {
     var seconds = 0.0
     /// Put away until the next day.
     private(set) var isOver = false
+    /// It had its turn today and is played all the same: nothing of this is kept.
+    var isExtra: Bool?
 
     /// `start`: the tempo of the very first time; `reads`: a round that is not graded comes first. `tried`: where it failed on a day before, never clean.
     init(day: Int, key: Int = 0, start: Int, before: Int? = nil, old: Int? = nil, tried: Int? = nil, slips: [Int] = [], most: Int = 400, per: Double = 1, reads: Bool = true, _ push: Push) {
@@ -221,18 +223,8 @@ extension AtSight.Bars {
 }
 
 extension Settings {
-    /// How near to which share the results of a training are to stay.
-    func goal(_ subject: Subject) -> (target: Int, margin: Int) {
-        switch subject {
-        case .harmony: (harmonyTarget, harmonyMargin)
-        case .solo: (soloTarget, soloMargin)
-        case .leads: (leadsTarget, leadsMargin)
-        case .rhythm: (rhythmTarget, rhythmMargin)
-        default: (target, margin)
-        }
-    }
-    /// The first time what is within that is enough: its lower end. In Automatic practice it is the user's own there (Practice.swift).
-    func bars(_ subject: Subject) -> AtSight.Bars { let own = goal(subject); return .init(first: max(0, own.target - own.margin), done: replayDone, most: replayMost) }
+    /// The first time the lower end of the range that is aimed at is enough.
+    var bars: AtSight.Bars { .init(first: practiceLow, done: replayDone, most: replayMost) }
 }
 
 /// How fast each exercise and each passage was clean, in quarter notes a minute, and which are put away today.
@@ -363,6 +355,23 @@ final class Speeds {
         return Climb(day: today(), key: key, start: start, before: tempo(id, key), old: own?.limit, tried: own?.tried, slips: own?.slips ?? [], most: most, reads: reads, push)
     }
 
+    /// What had its turn today, or rests for longer, is played all the same: nothing of it is kept. Those of its keys that came today, or else the one that waited longest,
+    /// each once; `had`: "major:run:7", these were played so already.
+    func climb(anyway id: String, _ keys: [Int], start: Int, most: Int = 400, per: Double = 1, had: Set<String>, _ push: Push) -> Climb? {
+        let open = keys.filter { !unfit.contains("\(id):\($0)") }, came = open.filter { climbs["\(id):\($0)"]?.day == today() }
+        let all = came.isEmpty ? open.min { last["\(id):\($0)"]?.day ?? -1 < last["\(id):\($1)"]?.day ?? -1 }.map { [$0] } ?? [] : came
+        guard let key = all.first(where: { !had.contains("\(id):\($0)") }) else { return nil }
+        let own = last["\(id):\(key)"]
+        var climb = Climb(day: today(), key: key, start: start, before: tempo(id, key), old: own?.limit, tried: own?.tried, slips: own?.slips ?? [], most: most, per: per, reads: false, push)
+        climb.isExtra = true
+        return climb
+    }
+
+    /// One of these keys was not clean on its last day, or not where it had been clean before: it comes first on the next one.
+    func failed(_ id: String, _ keys: [Int]) -> Bool {
+        keys.contains { last["\(id):\($0)"].map { $0.tried != nil || $0.day > 0 && $0.slips?.isEmpty == false } ?? false }
+    }
+
     /// It was played before, in any key.
     func knows(_ id: String) -> Bool { records[id] != nil || last.keys.contains { $0.hasPrefix(id + ":") } || best.keys.contains { $0.hasPrefix(id + ":") } }
 
@@ -373,13 +382,13 @@ final class Speeds {
         return keys.reduce(0) { $0 + min(1, (last["\(id):\($1)"].map { Double($0.tempo) } ?? expected) / Double(goal)) } / Double(max(1, keys.count))
     }
 
-    /// An exercise of the automatic mode was put away: is it done, stuck, or on its way? `gaps`: the days until it comes back once it is done, at first,
-    /// by how much they grow, and the most. `stuck`: after so many turns that brought nothing it rests for so many days; `rounds`: it takes so many until each key had one. `isEnough`: it
+    /// An exercise of the automatic mode was put away: is it done, stuck, or on its way? `gaps`: the days until it comes back once it is done, at first, and after so many
+    /// days and so many more that it was late. `stuck`: after so many turns that brought nothing it rests for so many days; `rounds`: it takes so many until each key had one. `isEnough`: it
     /// makes room for others already, with which it takes turns. `days`: on so many days each key has to be clean at its tempo; none: it is not done yet, however fast.
-    func settle(_ id: String, _ keys: [Int], goal: Int, days: Int?, isEnough: Bool = false, gaps: (first: Int, growth: Double, most: Int), stuck: (turns: Int, days: Int), rounds: Int = 1) {
+    func settle(_ id: String, _ keys: [Int], goal: Int, days: Int?, isEnough: Bool = false, gaps: (first: Int, next: (_ days: Int, _ late: Int) -> Int), stuck: (turns: Int, days: Int), rounds: Int = 1) {
         var record = records[id] ?? Record()
-        let before = record.count ?? record.turns.count
-        let longer = record.gap > 0 ? min(gaps.most, max(record.gap + 1, Int((Double(record.gap) * gaps.growth).rounded()))) : gaps.first
+        let day = today(), before = record.count ?? record.turns.count
+        let longer = record.gap > 0 ? gaps.next(record.gap, day - record.due) : gaps.first
         let isFast = keys.allSatisfy { tempo(id, $0) ?? 0 >= goal }, isThere = isFast && (record.isDone || days.map { days in keys.allSatisfy { last["\(id):\($0)"]?.goals ?? 0 >= days } } ?? false)
         if isFast { record.atGoal = (record.atGoal ?? 0) + 1 }
         if isThere {
@@ -393,12 +402,15 @@ final class Speeds {
             record.turns = (record.turns + [keys.reduce(0) { $0 + (last["\(id):\($1)"]?.tempo ?? 0) } / max(1, keys.count)]).suffix(stuck.turns * rounds + 1)
             if isStuck(record, stuck.turns, rounds) { (record.turns, record.gap) = ([record.turns.last!], stuck.days) }
         }
-        if record.opened == nil, isEnough { record.opened = today() }
+        if record.opened == nil, isEnough { record.opened = day }
         record.count = before + 1
-        record.due = today() + max(1, record.gap)
+        record.due = day + max(1, record.gap)
         records[id] = record
         keepRecords()
     }
+
+    /// The last day on which each one was played in any key.
+    var days: [String: Int] { Dictionary(last.map { (Self.name($0.key), $0.value.day) }, uniquingKeysWith: max) }
 
     // MARK: The same notes
 

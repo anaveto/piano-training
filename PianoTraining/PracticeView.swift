@@ -23,10 +23,20 @@ struct HomeCard<Short: View, Content: View>: View {
         VStack(alignment: .leading, spacing: 12) {
             Button { isOpen.toggle() } label: {
                 HStack(alignment: .firstTextBaseline, spacing: 12) {
-                    Text(title).bold()
-                    Spacer(minLength: 0)
-                    Text(value).monospacedDigit().multilineTextAlignment(.trailing)
-                    Image(systemName: "chevron.right").font(.footnote.bold()).foregroundStyle(.secondary).rotationEffect(.degrees(isOpen ? 90 : 0))
+                    // One under the other where they have no room beside each other: in a small window with large text their words broke.
+                    ViewThatFits(in: .horizontal) {
+                        HStack(alignment: .firstTextBaseline, spacing: 12) {
+                            Text(title).bold()
+                            Spacer(minLength: 0)
+                            Text(value).monospacedDigit().multilineTextAlignment(.trailing)
+                        }
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text(title).bold()
+                            Text(value).monospacedDigit()
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    }
+                    UnfoldSign(isOpen: isOpen)
                 }
                 .contentShape(.rect)
             }
@@ -34,7 +44,7 @@ struct HomeCard<Short: View, Content: View>: View {
             .accessibilityElement(children: .ignore)
             .accessibilityAddTraits(.isButton)
             .accessibilityLabel("\(title): \(value)")
-            .accessibilityValue(isOpen ? "open" : "closed")
+            .accessibilityValue(isOpen ? "expanded" : "collapsed")
             if isOpen { content } else { short }
         }
         .font(.title3)
@@ -65,8 +75,10 @@ struct WeekView: View {
     let courses: Courses
     let subjects: [Subject]
     @Binding var isOpen: Bool
-    /// Of the names of a category with their times.
+    /// Of the names of a category with their times, where two of them stand beside each other.
     @ScaledMetric(relativeTo: .subheadline) private var wide = 345.0
+    /// The least that a day needs in the row of seven.
+    @ScaledMetric(relativeTo: .body) private var narrow = 37.0
 
     private func name(_ day: Date, _ days: [Date]) -> String { day == days.last ? "Today" : day.formatted(.dateTime.weekday(.abbreviated)) }
 
@@ -83,12 +95,12 @@ struct WeekView: View {
     }
 
     /// The check mark stands before the number, so that all numbers end under each other.
-    private func checked(_ text: String, _ isReached: Bool) -> some View {
+    private func checked(_ text: String, _ isReached: Bool, wraps: Bool = false) -> some View {
         HStack(spacing: 4) {
             if isReached { Image(systemName: "checkmark.circle.fill").foregroundStyle(.good) }
             Text(text)
         }
-        .fixedSize()
+        .fixedSize(horizontal: !wraps, vertical: true)
     }
 
     /// How far it is on the way to its target of today.
@@ -103,27 +115,70 @@ struct WeekView: View {
         }
     }
 
+    private func title(_ subject: Subject) -> some View {
+        HStack(spacing: 8) {
+            Circle().fill(subject.color).frame(width: 12, height: 12)
+            Text(subject.title).fixedSize(horizontal: false, vertical: true)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading).accessibilityHidden(true)
+    }
+
+    @ViewBuilder private func todays(_ subject: Subject, wraps: Bool = false) -> some View {
+        let isReached = statistics.isReached(subject, on: .practice)
+        if let today = today(subject) {
+            checked(today, isReached, wraps: wraps).accessibilityElement(children: .ignore).accessibilityLabel("Today \(subject.title): \(today)\(isReached ? ", reached" : "")")
+        } else { Text("–").accessibilityHidden(true) }
+    }
+
+    private func sum(_ own: [Subject], _ days: [Date]) -> String { spoken(own.reduce(0) { all, subject in days.reduce(all) { $0 + statistics.seconds(subject, on: $1) } }) }
+
+    private func week(_ subject: Subject, _ days: [Date], wraps: Bool = false) -> some View {
+        let sum = sum([subject], days)
+        return Text(sum).fixedSize(horizontal: !wraps, vertical: true).accessibilityLabel("7 days \(subject.title): \(sum)")
+    }
+
     @ViewBuilder private func row(_ subject: Subject, _ days: [Date]) -> some View {
-        let sum = spoken(days.reduce(0) { $0 + statistics.seconds(subject, on: $1) }), today = today(subject), isReached = statistics.isReached(subject, on: .practice)
         GridRow {
-            HStack(spacing: 8) {
-                Circle().fill(subject.color).frame(width: 12, height: 12)
-                Text(subject.title).fixedSize(horizontal: false, vertical: true)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading).accessibilityHidden(true)
-            if let today {
-                checked(today, isReached).accessibilityElement(children: .ignore).accessibilityLabel("Today \(subject.title): \(today)\(isReached ? ", reached" : "")")
-            } else { Text("–").accessibilityHidden(true) }
-            Text(sum).fixedSize().accessibilityLabel("7 days \(subject.title): \(sum)")
+            title(subject)
+            todays(subject)
+            week(subject, days)
         }
         .foregroundStyle(.primary)
         bar(subject)
     }
 
+    /// Where a name has no room beside its times: over them, whole, in as many lines as it needs. `isBeside`: today and the week in one line, else each in its own.
+    private func stacked(isBeside: Bool, _ days: [Date]) -> some View {
+        func times(_ today: some View, _ week: some View) -> some View {
+            let way = isBeside ? AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 16)) : AnyLayout(VStackLayout(alignment: .leading, spacing: 2))
+            return way {
+                HStack(alignment: .firstTextBaseline, spacing: 8) { Text("Today").foregroundStyle(.secondary).accessibilityHidden(true); today }.frame(maxWidth: .infinity, alignment: .leading)
+                HStack(alignment: .firstTextBaseline, spacing: 8) { Text("7 days").foregroundStyle(.secondary).accessibilityHidden(true); week }
+            }
+        }
+        return VStack(alignment: .leading, spacing: 10) {
+            ForEach(Category.of(subjects)) { category in
+                let own = category.among(subjects)
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(category.rawValue).frame(minWidth: 0, idealWidth: 0, maxWidth: .infinity, alignment: .leading).fixedSize(horizontal: false, vertical: true).accessibilityAddTraits(.isHeader)
+                    times(Text(sum(own, [.practice])), Text(sum(own, days)))
+                }
+                .bold()
+                ForEach(own) { subject in
+                    VStack(alignment: .leading, spacing: 4) {
+                        title(subject).frame(minWidth: 0, idealWidth: 0, maxWidth: .infinity)
+                        times(todays(subject, wraps: !isBeside), week(subject, days, wraps: !isBeside)).padding(.leading, 20)
+                        bar(subject)
+                    }
+                }
+            }
+        }
+        .monospacedDigit().lineLimit(nil).minimumScaleFactor(1)
+    }
+
     /// The categories beside each other, each with its times over those of its trainings. Only a name gives way where it is narrow: the grid would make lines and numbers smaller though there is room.
     private func sums(_ count: Int, _ days: [Date]) -> some View {
         let all = Category.of(subjects)
-        func sum(_ own: [Subject], _ days: [Date]) -> String { spoken(own.reduce(0) { all, subject in days.reduce(all) { $0 + statistics.seconds(subject, on: $1) } }) }
         return HStack(alignment: .top, spacing: 24) {
             ForEach(0..<count, id: \.self) { column in
                 Grid(alignment: .trailing, horizontalSpacing: 8, verticalSpacing: 6) {
@@ -144,9 +199,14 @@ struct WeekView: View {
                         ForEach(own) { row($0, days) }
                     }
                 }
-                .monospacedDigit().frame(minWidth: 0, idealWidth: wide, maxWidth: .infinity)
+                // One alone needs what its names and times need.
+                .monospacedDigit().frame(minWidth: 0, idealWidth: count > 1 ? wide : nil, maxWidth: .infinity)
             }
         }
+    }
+
+    private func one(_ day: Date, _ days: [Date], @ViewBuilder _ content: () -> some View) -> some View {
+        content().accessibilityElement(children: .ignore).accessibilityLabel("\(name(day, days)): \(total(day))")
     }
 
     var body: some View {
@@ -160,21 +220,38 @@ struct WeekView: View {
             }
         }
         HomeCard(title: "Past 7 days", value: spoken(days.reduce(0) { all, day in subjects.reduce(all) { $0 + statistics.seconds($1, on: day) } }), isOpen: $isOpen) {
-            HStack(spacing: 4) {
-                ForEach(days, id: \.self) { day in
-                    VStack(spacing: 2) {
-                        Text(name(day, days)).font(.subheadline).foregroundStyle(.secondary)
-                        Text(total(day)).font(.body).monospacedDigit()
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 4) {
+                    ForEach(days, id: \.self) { day in
+                        one(day, days) {
+                            VStack(spacing: 2) {
+                                Text(name(day, days)).font(.subheadline).foregroundStyle(.secondary)
+                                Text(total(day)).font(.body).monospacedDigit()
+                            }
+                            .lineLimit(1).minimumScaleFactor(0.5).frame(minWidth: 0, idealWidth: narrow, maxWidth: .infinity)
+                        }
                     }
-                    .lineLimit(1).minimumScaleFactor(0.6).frame(maxWidth: .infinity)
-                    .accessibilityElement(children: .ignore)
-                    .accessibilityLabel("\(name(day, days)): \(total(day))")
+                }
+                // Large text in a small window: under each other.
+                VStack(spacing: 4) {
+                    ForEach(days, id: \.self) { day in
+                        one(day, days) {
+                            HStack(alignment: .firstTextBaseline) {
+                                Text(name(day, days)).foregroundStyle(.secondary)
+                                Spacer(minLength: 8)
+                                Text(total(day)).monospacedDigit()
+                            }
+                            .font(.body)
+                        }
+                    }
                 }
             }
         } content: {
             ViewThatFits(in: .horizontal) {
                 sums(2, days)
                 sums(1, days)
+                stacked(isBeside: true, days)
+                stacked(isBeside: false, days)
             }
             .font(.subheadline).lineLimit(1).minimumScaleFactor(0.6)
             Chart(parts) { part in
@@ -196,8 +273,7 @@ struct WeekView: View {
                 }
             }
             .chartXScale(domain: days.map(Statistics.name))
-            .chartYScale(domain: 0...max(10, most / 60 * 1.12))
-            .chartYAxis { AxisMarks(values: .automatic(desiredCount: 4)) { mark in AxisGridLine(); AxisValueLabel { if let minutes = mark.as(Int.self) { Text("\(minutes) min") } } } }
+            .minutes(upTo: max(10, most / 60 * 1.12))
             .chartXAxis {
                 AxisMarks { mark in
                     AxisValueLabel(centered: true) {
@@ -233,7 +309,6 @@ struct StatisticsPage: OpenPage {
     @Environment(Statistics.self) private var statistics
     let courses: Courses
     @State private var span = Span.month
-    @State private var detail: Subject?
 
     private var byMonth: Bool { span == .year || span == .all }
 
@@ -271,7 +346,7 @@ struct StatisticsPage: OpenPage {
                     ForEach(Subject.there) { subject in
                         HStack(spacing: 8) {
                             Circle().fill(subject.color).frame(width: 10, height: 10)
-                            Text(subject.title).font(.callout).lineLimit(1)
+                            Text(subject.title).font(.callout).fixedSize(horizontal: false, vertical: true)
                         }
                     }
                 }
@@ -319,7 +394,6 @@ struct StatisticsPage: OpenPage {
         .font(.title3)
         .navigationTitle("Statistics")
         .navigationBarTitleDisplayMode(.inline)
-        .sheet(item: $detail) { ProgressSheet(subject: $0, color: wrong, course: courses[$0]) }
     }
 
     private func training(_ subject: Subject, _ days: [Date], _ all: Set<Date>) -> some View {
@@ -330,13 +404,11 @@ struct StatisticsPage: OpenPage {
                      ([.notes, .chords, .byEar, .theory].contains(subject) ? "Answers" : "Notes", "\(tally.count)"),
                      ("Right", tally.count == 0 ? "–" : (tally.points / Double(tally.count)).formatted(.percent.precision(.fractionLength(0)))),
                      ("Known now", course.standing)]
-        return Button { detail = subject } label: {
+        return NavigationLink { Same(ProgressPage(subject: subject, color: wrong, course: course)) } label: {
             VStack(alignment: .leading, spacing: 10) {
                 HStack(spacing: 8) {
                     Circle().fill(subject.color).frame(width: 12, height: 12)
                     Text(subject.title).bold()
-                    Spacer()
-                    Image(systemName: "chevron.right").font(.footnote.bold()).foregroundStyle(.tertiary)
                 }
                 HStack(alignment: .top, spacing: 12) {
                     ForEach(facts, id: \.0) { name, value in
@@ -350,9 +422,7 @@ struct StatisticsPage: OpenPage {
                 .minimumScaleFactor(0.7)
             }
             .padding(.vertical, 6)
-            .contentShape(.rect)
         }
-        .buttonStyle(.plain)
         .accessibilityElement(children: .ignore)
         .accessibilityAddTraits(.isButton)
         .accessibilityLabel("\(subject.title): " + facts.map { "\($0) \($1)" }.joined(separator: ", "))
@@ -360,21 +430,28 @@ struct StatisticsPage: OpenPage {
 
     private func chart(_ parts: [(start: Date, days: [Date])]) -> some View {
         let most = parts.map { part in Subject.there.reduce(0) { $0 + seconds($1, part.days) } / 60 }.max() ?? 0
-        let step = [1.0, 5, 10, 15, 30, 60, 120, 300, 600, 1200].first { most / $0 <= 5 } ?? 3000
         return Chart(parts.flatMap { part in Subject.there.map { BarPart(start: part.start, subject: $0, seconds: seconds($0, part.days)) } }) { part in
             BarMark(x: .value("Day", part.start, unit: byMonth ? .month : .day), y: .value("Minutes", part.seconds / 60))
                 .foregroundStyle(by: .value("Training", part.subject.title))
         }
         .chartForegroundStyleScale(domain: Subject.there.map(\.title), range: Subject.there.map(\.color))
-        .chartYScale(domain: 0...max(5, most))
-        .chartYAxis { AxisMarks(values: .stride(by: step)) { mark in AxisGridLine(); AxisValueLabel { if let minutes = mark.as(Double.self) { Text(spoken(minutes * 60)) } } } }
+        .minutes(upTo: max(5, most))
         .chartXAxis {
             AxisMarks(values: byMonth ? .stride(by: .month, count: max(1, parts.count / 12)) : .stride(by: .day, count: span == .week ? 1 : 5)) {
                 AxisGridLine()
                 AxisValueLabel(format: byMonth ? .dateTime.month(.abbreviated) : .dateTime.day().month(.abbreviated), centered: span != .month)
             }
         }
-        // All eleven names do not fit in one row: they stand above.
+        // All the names do not fit in one row: they stand above.
         .chartLegend(.hidden)
+    }
+}
+
+private extension View {
+    /// The axis of a chart of minutes, with five lines at most.
+    func minutes(upTo most: Double) -> some View {
+        let step = [1.0, 5, 10, 15, 30, 60, 120, 300, 600, 1200].first { most / $0 <= 5 } ?? 3000
+        return chartYScale(domain: 0...most)
+            .chartYAxis { AxisMarks(values: .stride(by: step)) { mark in AxisGridLine(); AxisValueLabel { if let minutes = mark.as(Double.self) { Text(spoken(minutes * 60)) } } } }
     }
 }
