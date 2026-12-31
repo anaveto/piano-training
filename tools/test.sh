@@ -87,13 +87,29 @@ run() {
   xcrun simctl uninstall "$sim" "$bundle"
   xcrun simctl spawn "$sim" defaults delete "$bundle" 2>/dev/null   # what a test set up from outside stays there
   # "command": what a function of the shell starts (xcrun in ~/.zshenv) does not get the signal that ends it.
+  # Written to after its end the pipe of the test piano would end this shell, too, and the app went on for 8 minutes with nobody reading (2026-12-31).
+  trap '' PIPE
   command xcrun simctl spawn "$sim" "$out/fakepiano" < "$fifo" > "$out/$test.piano.log" 2>&1 &
+  local piano=$!
   exec 3> "$fifo"
   command xcrun simctl spawn "$sim" log stream --level debug --style compact --predicate 'subsystem == "PianoTraining"' >&3 2>/dev/null &
   local stream=$!
-  TEST_RUNNER_STEPS="$out/$test.steps" xcodebuild $common $version -collect-test-diagnostics never -destination "platform=iOS Simulator,id=$sim" $only \
-    -resultBundlePath "$out/$test.xcresult" test-without-building 2>&1 | while IFS= read -r line; do
+  # Into a file: of a pipe that is full for a moment xcodebuild leaves pieces out, and with them steps of the test piano (2026-12-31: 27 holes in 95,736 lines, and 46 in 14,036 with a smaller pipe).
+  : > "$out/$test.told"
+  TEST_RUNNER_STEPS="$out/$test.steps" command xcodebuild $common $version -collect-test-diagnostics never -destination "platform=iOS Simulator,id=$sim" $only \
+    -resultBundlePath "$out/$test.xcresult" test-without-building > "$out/$test.told" 2>&1 &
+  local build=$! told line= part= over=
+  exec {told}< "$out/$test.told"
+  while true; do
+    # The end of the file is the end of the run only when xcodebuild has gone and nothing came after that.
+    IFS= read -r -u $told line || { part+="$line"; [[ -z "$over" ]] || break; kill -0 $build 2>/dev/null || over=1; zselect -t 5; continue; }
+    line="$part$line"; part=
     print -r -- "$line" >> "$out/$test.log"
+    # Without the test piano each case would wait for a keyboard to its end.
+    kill -0 $piano 2>/dev/null || {
+      print -r -- "error: the test piano has ended, and the run with it: $(tail -2 "$out/$test.piano.log" | head -1)" >> "$out/$test.log"
+      kill $build; command xcrun simctl terminate "$sim" "$bundle" 2>/dev/null; break
+    }
     case "$line" in
       "STEP add A"*) print "add Piano-A 7001" >&3;;
       "STEP add B"*) print "add Piano-B 7002" >&3;;
@@ -142,7 +158,9 @@ PY
     # A test that waits for a step reads here that it is done.
     [[ "$line" == "STEP "* ]] && print -r -- "$line" >> "$out/$test.steps"
   done
-  print quit >&3; exec 3>&-; kill $stream 2>/dev/null
+  [[ -z "$part" ]] || print -r -- "$part" >> "$out/$test.log"
+  exec {told}<&-; rm -f "$out/$test.told"
+  print quit >&3 2>/dev/null; exec 3>&-; kill $stream 2>/dev/null
   # Drawn pages are told in other words: all of them as one test. One that ended the app is left out when the others begin again, and the last line then says "passed".
   local ended=; ! grep -q "^Restarting after unexpected exit" "$out/$test.log" || ended="s/ passed / failed /"
   [[ "$test" != PageTests* ]] || print -r -- "$(sed -nE "s/^.*Test run with [1-9][0-9]* tests?.* (passed|failed) after ([0-9.]+) seconds.*/Test Case '-[$test $test]' \1 (\2 seconds)./p" "$out/$test.log" | sed "$ended")" >> "$out/$test.log"
@@ -151,7 +169,7 @@ PY
   [[ -z "$took" ]] || (( $#cases )) || print "$took" > "$shared/$test.seconds"
   [[ -n "${KEEP:-}" ]] || xcrun simctl shutdown "$sim"
 }
-zmodload zsh/system
+zmodload zsh/system zsh/zselect
 shared="$HOME/Library/Caches/piano-training-tests"; mkdir -p "$shared"   # the locks of the simulators, who waits, how long each test took
 tests=(${(f)"$(for test in ${@:2}; do print "$(cat "$shared/$test.seconds" 2>/dev/null || print 9999) $test"; done | sort -rn | sed 's/.* //')"})
 taken="$(mktemp -d)"
