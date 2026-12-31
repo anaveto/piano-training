@@ -80,11 +80,11 @@ for progression in Progression.all {
         }
     }
 }
-let clock = Date(); _ = Solo().items; print("listing the items: \(Int(Date().timeIntervalSince(clock) * 1000)) ms")
-print("\(count) exercises, \(Solo().items.count) items, notes of a scale \(sizes.sorted { $0.key < $1.key }.map { "\($0.key): \($0.value)" }.joined(separator: ", ")); the app's keys \(lowest) to \(highest)")
+let clock = Date(); _ = Solo().items(); print("listing the items: \(Int(Date().timeIntervalSince(clock) * 1000)) ms")
+print("\(count) exercises, \(Solo().items().count) items, notes of a scale \(sizes.sorted { $0.key < $1.key }.map { "\($0.key): \($0.value)" }.joined(separator: ", ")); the app's keys \(lowest) to \(highest)")
 for way in SoloWay.allCases { let all = random[way]!.sorted(); print("\(way.name): notes at random \(Int(100 * all[all.count / 2])) % right, \(Int(100 * all.first!)) to \(Int(100 * all.last!))") }
-if Set(Solo().items).count != Solo().items.count { fail("items twice") }
-for item in Solo().items where Solo.split(item) == nil || Harmony.key(item) == nil || Solo.name(item) == nil { fail(item) }
+if Set(Solo().items()).count != Solo().items().count { fail("items twice") }
+for item in Solo().items() where Solo.split(item) == nil || Harmony.key(item) == nil || Solo.name(item) == nil { fail(item) }
 
 // A line to copy, then one's own: written, within reach, of notes that fit; exact all is right, and each part counts by itself.
 var lines = 0
@@ -164,6 +164,6 @@ func show(_ id: String, _ sharps: Int, _ isMinor: Bool) {
     let own = SoloExercise(progression, .scale, in: key)
     print("\(id) in \(key.name): " + own.moments.prefix(progression.chords.count).map { "\($0.symbol) = \(list($0.scale))" }.joined(separator: " | "))
 }
-print(Solo().items.prefix(24).map { Solo.name($0)! }.joined(separator: "; "))
+print(Solo().items().prefix(24).map { Solo.name($0)! }.joined(separator: "; "))
 print(bad == 0 ? "all passed" : "\(bad) bad")
 exit(bad == 0 ? 0 : 1)

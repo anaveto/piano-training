@@ -13,7 +13,7 @@ struct Run { let r: SightReader, st: Statistics, hand: Hand, course: Course }
     var settings = inTime()
     (settings.autoByEar, settings.byEar.chosen, settings.byEar.tempo, settings.byEar.exact) = (automatic, ["melody:\(level)"], tempo, exact)
     // One wrong note is below it, however long the phrase.
-    if stays { (settings.target, settings.margin) = (95, 0) }
+    if stays { (settings.practiceLow, settings.practiceHigh) = (95, 100) }
     let (r, _, st, hand) = session(.byEar, settings)
     if !alone { r.course.phraseWasRight() }
     var planned: Set<Int> = []
@@ -111,7 +111,7 @@ struct Run { let r: SightReader, st: Statistics, hand: Hand, course: Course }
         func isHeard(_ p: Passage, _ allowed: Int) -> Bool { rest(p).map { Double($0.end - $0.start) * p.pace >= 2 * Double(allowed) / 1000 } ?? true }
         func isFit() -> Bool { fits?(run.r.asked[1]!.sheet) != false && (name != "at 80 %" || isLong(run.r.passages[1], run.r.settings.timing)) && (name != "a rest left out" || isHeard(run.r.passages[1], run.r.settings.timing))
             && (name != "wrong lengths" || !isStruckAgain(run.r.passages[1])) }
-        for _ in 0..<600 where !isFit() { run = begin(level, tempo, plan) }
+        for _ in 0..<3000 where !isFit() { run = begin(level, tempo, plan) }
         guard isFit() else { expect("a phrase\(kind.isEmpty ? "" : " with \(kind)") for \(name)", false); continue }
         if fits != nil { met[kind, default: 0] += 1 }
         finish(run, 2)
@@ -121,7 +121,7 @@ struct Run { let r: SightReader, st: Statistics, hand: Hand, course: Course }
         let stays = again(run.r), share = p.score.count == 0 ? 0 : p.score.points / Double(p.score.count), got = asked.points == 1
         let want = isRight == true
         if got, isRight == false { passed.append("level \(level) at \(tempo) \(name) \(Int(100 * share)) %") }
-        let isIt: Bool = isRight == nil ? asked.count == 0 && stays : got == want && asked.count == 1 && stays == (AtSight.percent(share) < run.r.settings.bars(.byEar).first)
+        let isIt: Bool = isRight == nil ? asked.count == 0 && stays : got == want && asked.count == 1 && stays == (AtSight.percent(share) < run.r.settings.bars.first)
         expect("level \(level) at \(tempo) \(time.beats)/\(time.unit)\(p.piece.upbeat > 0 ? " upbeat" : "") \(name)", isIt, "\(summary(p)); course \(asked.points)/\(asked.count); \(row(p))")
     }
     print("forced: \(met)")
@@ -188,7 +188,7 @@ struct Run { let r: SightReader, st: Statistics, hand: Hand, course: Course }
     for (name, question) in rows { for ticks in [false, true] {
         var settings = inTime()
         (settings.autoByEar, settings.byEar.chosen, settings.autoNotes, settings.duration, settings.spacing, settings.earMetronome) = (false, ["melody:3"], false, 0.5, 0.25, ticks)
-        (settings.target, settings.margin) = (95, 0)
+        (settings.practiceLow, settings.practiceHigh) = (95, 100)
         let (r, player, _, hand) = session(question == nil ? .byEar : .notes, settings)
         r.course.phraseWasRight()
         // Every third key a half step too high.
@@ -264,7 +264,7 @@ struct Run { let r: SightReader, st: Statistics, hand: Hand, course: Course }
     @MainActor func ask(_ question: Question, isNew: Bool = false, exact: Bool = false, stays: Bool = false, _ plan: Plan?) -> (r: SightReader, st: Statistics, hand: Hand, player: Player) {
         var settings = inTime()
         (settings.autoNotes, settings.heard.exact, settings.duration, settings.spacing) = (false, exact, 0.5, 0.25)
-        if stays { (settings.target, settings.margin) = (95, 0) }
+        if stays { (settings.practiceLow, settings.practiceHigh) = (95, 100) }
         let (r, player, st, hand) = session(.notes, settings)
         var planned: Set<Int> = []
         if let plan { hand.change = { n, _, _, _ in planned.insert(n).inserted ? plan(exact2(r.passages[n]), r.passages[n]) : [] } }
@@ -286,7 +286,7 @@ struct Run { let r: SightReader, st: Statistics, hand: Hand, course: Course }
             let (r, st, hand, _) = ask(question, plan)
             hand.go(Clock.now + 240) { r.answered >= 2 || r.phase == .stopped }
             let p = r.passages[1], share = p.score.points / Double(max(1, p.score.count))
-            expect("\(name) \(what)", again(r) == (question.isRow ? !isRight : AtSight.percent(share) < r.settings.bars(.notes).first) && r.score.answers == 1 && r.score.right == (isRight ? 1 : 0), "\(Int(100 * share)) %; \(summary(p)); answers \(st.session(.notes).values.reduce(Tally(), +)); \(row(p))")
+            expect("\(name) \(what)", again(r) == (question.isRow ? !isRight : AtSight.percent(share) < r.settings.bars.first) && r.score.answers == 1 && r.score.right == (isRight ? 1 : 0), "\(Int(100 * share)) %; \(summary(p)); answers \(st.session(.notes).values.reduce(Tally(), +)); \(row(p))")
         }
         let (r, _, hand, player) = ask(question, stays: true, wrong)
         var ended = 0

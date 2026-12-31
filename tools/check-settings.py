@@ -8,7 +8,7 @@ OTHER = {'SheetEditor.swift', 'BooksView.swift', 'IdentifyView.swift', 'Learning
          'SheetPick.swift', 'SheetRepair.swift', 'SignButtons.swift', 'SkillsView.swift', 'PieceScores.swift', 'EditorWays.swift', 'SheetSigns.swift', 'RepertoireScore.swift'}
 WITHIN = {('RepertoirePiece', None), ('PrintSheet', None), ('RhythmMaterial', '"Each beat"'), ('NotePicker', None), ('SoundSettings', '"Settings of"'),
           # What a page shows, and no setting.
-          ('CategoryPage', '"Training"'), ('StatisticsPage', '"Time"'),
+          ('CategoryPage', '"Training"'), ('StatisticsPage', '"Time"'), ('MostListedView', None),
           # “Free tempo” of the menu, as two words side by side.
           ('SightSetupView', '"Beat"')}
 

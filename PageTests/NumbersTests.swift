@@ -48,9 +48,43 @@ import Testing
         try await app.close()
         guard size == Drawn.across else { return }
         let closed = try await Visit("{}", size, statistics: practised([0: [.notes: 430, .chords: 370, .technique: 480], 1: all, 2: [.keys: 1500, .byEar: 600], 3: [.passages: 1200], 4: all, 6: [.technique: 1920]]))
-        #expect(closed.one("Past 7 days: ", begins: true)?.value == "closed")
+        #expect(closed.one("Past 7 days: ", begins: true)?.value == "collapsed")
         keep(closed, "home")
         try await closed.close()
+    }
+
+    /// The smallest and the largest windows and text, and some between.
+    nonisolated static let sizes: [(Double, DynamicTypeSize)] = [(375, .xSmall), (375, .accessibility5), (400, .large), (400, .xxxLarge), (400, .accessibility2), (585, .accessibility2), (820, .large), (820, .accessibility5), (1180, .large), (1180, .accessibility5)]
+
+    /// The names of the trainings, their times and the seven days can be read whole and stand within the window, closed and open; so do the names on the pages of Skills and Statistics.
+    @Test(arguments: sizes) func namesAreWhole(_ width: Double, _ type: DynamicTypeSize) async throws {
+        UserDefaults.standard.set(["chords": 5], forKey: "targets")
+        let all = Dictionary(uniqueKeysWithValues: Subject.there.map { ($0, 4000.0) }), size = CGSize(width: width, height: width == 1180 ? 820 : 1180)
+        let statistics = try practised([0: [.notes: 430, .chords: 370, .technique: 4800], 1: all, 6: [.technique: 1920]], ["notes 60": Tally(points: 1, count: 4), "chords C": Tally(points: 3, count: 4)])
+        func look(_ page: String, _ app: Visit, _ names: [String]) async throws {
+            var read = "", wide: [String] = []
+            try await app.drawn.through { screen in
+                let picture = app.drawn.picture
+                Attachment.record([UInt8](picture.pngData()!), named: "\(page) \(Int(width)) \(type) \(screen).png")
+                // A long name may be parted with a hyphen.
+                read += try picture.words().replacingOccurrences(of: "-", with: "")
+                wide += app.everything.filter { $0.traits.contains(.staticText) && ($0.frame.minX < -1 || $0.frame.maxX > width + 1) }.map(\.label!)
+            }
+            let missing = names.flatMap { $0.components(separatedBy: CharacterSet.letters.inverted) }.filter { $0.count > 2 && !read.contains($0.lowercased()) }
+            #expect(missing.isEmpty && !read.contains("…"), "\(page): not read \(Set(missing).sorted()), in \(read)")
+            #expect(wide.isEmpty, "\(page): over the edge \(Set(wide).sorted())")
+        }
+        let names = Subject.there.map(\.title)
+        for isOpen in [false, true] {
+            let app = try await Visit(isOpen ? #"{"homeOpen":["week"]}"# : "{}", size, type: type, statistics: statistics)
+            try await look(isOpen ? "open" : "closed", app, isOpen ? names + Category.of(Subject.there).map(\.rawValue) : ["Today"])
+            try await app.close()
+        }
+        for (name, page) in [("skills", AnyView(SkillsPage(courses: .shared))), ("statistics", AnyView(StatisticsPage(wrong: .red, courses: .shared)))] {
+            let app = try await Visit(on: NavigationStack { page }.environment(statistics).environment(\.dynamicTypeSize, type), size)
+            try await look(name, app, name == "skills" ? [] : names)
+            try await app.close()
+        }
     }
 
     /// Minutes that come in while another page stands before the first one are in its bars on the way back: it looks as if it were opened afterwards.
@@ -112,7 +146,8 @@ import Testing
         try await app.tap("Notes and chords by ear: ", begins: true)
         try await app.wait(5, "its page") { app.all.contains { $0.label!.lowercased() == "most errors, all time" } }
         #expect(app.all.compactMap(\.label).filter { $0.hasSuffix(" wrong") } == ["C: 3 of 4 wrong", "D: 1 of 4 wrong"])
-        try await app.tap("Done")
+        try await app.back()
+        #expect(app.bar == "Statistics")
         try await app.close()
     }
 }
