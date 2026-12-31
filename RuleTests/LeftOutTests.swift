@@ -72,6 +72,25 @@ import Testing
         reader.stop()
     }
 
+    /// What was played for the most part counts no more either once it begins anew or is skipped: a short rhythm showed its 100 % on.
+    @Test(arguments: [Subject.keys, .rhythm, .technique, .harmony]) func countsNoMore(_ subject: Subject) throws {
+        guard subject != .keys || Bank.isThere else { return }
+        let own = try Sitting(subject, #"{"rhythm":{"practice":"Off"}}"#), reader = own.reader
+        func pause() throws {
+            try own.until { $0.reader.phase == .playing && $0.reader.passages[$0.reader.playing].isPlayed && (subject != .rhythm || $0.reader.accuracy != nil) }
+            reader.pause()
+        }
+        try pause()
+        reader.onceMore(reader.passages[reader.playing])
+        own.hand.again()
+        reader.resume()
+        #expect(reader.phase == .playing && reader.accuracy == nil)
+        try pause()
+        reader.skip()
+        #expect(reader.accuracy == nil)
+        reader.stop()
+    }
+
     /// The same in Improvisation: the key at hand from its beginning, then another one.
     @Test func onceMoreAndSkipInImprovisation() async throws {
         let own = try Soloing("tones", "I-V-vi-IV"), solo = own.solo
