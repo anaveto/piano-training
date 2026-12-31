@@ -845,8 +845,9 @@ struct Prompt: View {
                     unknown
                 }
                 VStack(spacing: 8) { Verdict(correct: correct); HStack(spacing: 12) { next; unknown } }
-                // Large text in a small window: under each other.
-                VStack(spacing: 8) { Verdict(correct: correct); next; unknown }
+                // Large text in a small window: smaller, as under each other they would push what comes below them under the settings.
+                VStack(spacing: 8) { Verdict(correct: correct); HStack(spacing: 12) { next; unknown }.dynamicTypeSize(...DynamicTypeSize.accessibility1) }
+                VStack(spacing: 8) { Verdict(correct: correct); HStack(spacing: 12) { next; unknown }.dynamicTypeSize(...DynamicTypeSize.xLarge) }
             }
             HStack(spacing: 8) {
                 if let replay { AgainButton(action: replay) }

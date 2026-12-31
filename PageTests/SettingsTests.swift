@@ -157,7 +157,8 @@ import Testing
         let before = Store.shared.settings.transposing.far.contains(3)
         try await app.turn("Minor third")
         #expect(Store.shared.settings.transposing.far.contains(3) != before)
-        #expect(app.all.contains { $0.label!.contains("C on the page becomes E♭ or A.") })
+        // It is said after the name of the switch.
+        #expect(app.one("Minor third", begins: true)?.element.object.accessibilityHint?.hasPrefix("C on the page becomes E♭ or A.") == true)
         keep(app, "distances")
         try await app.close()
     }

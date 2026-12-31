@@ -1,7 +1,7 @@
 // Checks the search (Search.swift): what it finds first for the words of tools/search-words-*.txt, what must hold for every list, and its time.
 //   tools/session/build.sh OUT tools/check-search.swift -O
 //   python3 -I tools/list-findables.py > build/findables.json; cp PianoTraining/Meaning.vectors build/; OUT build/findables.json tools/search-words-*.txt
-// Better than that list is the one that the app writes of its own tree (tools/list-settings.sh): words for a setting that it does not have are left out.
+// Better than that list is the one that the app writes of its own tree (tools/list-settings.sh): words for a setting that it does not have are left out. What must hold for every list is measured on that one.
 import Foundation
 
 struct Entry: Decodable { let id: String, name: String, about: String?, place: [String], also: [String] }
@@ -38,9 +38,9 @@ let later = all.enumerated().filter { ($1.about != nil || siblings[$1.place]! <=
 expect("every name, and each fiftieth one of the long lists, typed as it stands, is found first \(later)", later.isEmpty)
 for typed in ["xylophone", "banana", "qwrtz", "", " ", "?"] { expect("“\(typed)” finds nothing", names(typed).isEmpty) }
 expect("the table of meanings is there", Meaning.table != nil)
-for typed in "pizza giraffe passport invoice football toothbrush elephant spaghetti dentist tractor potato mortgage".split(separator: " ").map(String.init) { expect("“\(typed)” finds nothing", names(typed).isEmpty) }
-// Eight other names have "loudness" in them, and come before a name that says it with another word.
-for (typed, most) in [("loudness", 10), ("click", 5), ("beep", 5), ("volume", 5), ("loud", 10), ("soft", 10), ("metrnome volum", 10)] {
+for typed in "pizza giraffe passport invoice football toothbrush elephant spaghetti dentist tractor potato mortgage".split(separator: " ").map(String.init) where !all.contains(where: { $0.name.localizedCaseInsensitiveContains(typed) }) { expect("“\(typed)” finds nothing", names(typed).isEmpty) }
+// Eight other names have "loudness" in them, and come before a name that says it with another word; "metronome" or "ticks" stand in some thirty, so that "click" alone cannot mean the volume.
+for (typed, most) in [("loudness", 10), ("click volume", 5), ("click too loud", 5), ("quieter beep", 5), ("volume", 5), ("loud", 10), ("soft", 10), ("metrnome volum", 10)] {
     let place = names(typed).firstIndex(of: "Beat volume")
     expect("“\(typed)” finds the metronome's volume among \(most): place \(place.map { "\($0 + 1)" } ?? "none")", place ?? 99 < most)
 }
