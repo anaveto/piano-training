@@ -1,5 +1,6 @@
 import SwiftUI
 
+#if !RULES
 /// The page before Lead sheets: how a tune with chord symbols is played, in which keys, and which tunes come.
 struct LeadView: View {
     let player: Player
@@ -23,6 +24,7 @@ struct LeadView: View {
         } more: { LeadBeat() }
     }
 }
+#endif
 
 /// Which tunes come: some styles, or single ones; all where nothing is chosen.
 struct TunesPage: View {
@@ -31,6 +33,7 @@ struct TunesPage: View {
     static var nodes: [Leaf] { LeadBook.shared.styles.map { Leaf($0) } + LeadBook.shared.tunes.map { Leaf($0.title, also: [$0.by]) } }
     @State private var search = ""
 
+    #if !RULES
     var body: some View {
         let book = LeadBook.shared, own = settings.leads
         let found = book.tunes.filter { (own.styles.isEmpty || !own.styles.isDisjoint(with: $0.styles)) && (search.isEmpty || $0.title.localizedStandardContains(search) || $0.by.localizedStandardContains(search)) }.sorted { $0.title.localizedStandardCompare($1.title) == .orderedAscending }
@@ -71,6 +74,7 @@ struct TunesPage: View {
         .navigationBarTitleDisplayMode(.inline)
         .searchable(text: $search, prompt: "Title or composer")
     }
+    #endif
 }
 
 /// What the start page of Lead sheets begins with.
@@ -157,6 +161,7 @@ struct LeadMaterial: View {
 
     static var nodes: [Leaf] { LeadWay.allCases.map { Leaf(Words($0.name, $0.details)) } + (-7...7).map { Leaf(Leads.signs($0), also: ["Keys"]) } }
 
+    #if !RULES
     var body: some View {
         ForEach(LeadWay.Group.allCases, id: \.self) { group in
             Section(group.rawValue) {
@@ -181,4 +186,5 @@ struct LeadMaterial: View {
             .padding(.vertical, 6)
         } header: { Text("Keys") } footer: { Text("By their signs: a tune in minor comes in the minor key.") }
     }
+    #endif
 }

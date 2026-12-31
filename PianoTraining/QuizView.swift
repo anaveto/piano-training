@@ -1,5 +1,6 @@
 import SwiftUI
 
+#if !RULES
 /// Theory: the question, and what is asked. Notes and chords by ear has the same questions on its page.
 struct QuizView: View {
     @State private var trainer: Asker
@@ -60,6 +61,7 @@ struct ByEarView: View {
         .onAppear { course.adopt(settings) }
     }
 }
+#endif
 
 /// What the start page of Playing by ear begins with.
 struct ByEarStart: Rowed {
@@ -115,6 +117,7 @@ struct ByEarBeat: Rowed {
     }
 }
 
+#if !RULES
 /// The page on which the questions are chosen.
 struct QuizChoice: View {
     @Binding var settings: Settings
@@ -391,6 +394,7 @@ struct QuizRows: View {
         Pair { QuizAnswers(subject: subject) }
     }
 }
+#endif
 
 /// The time of these questions.
 struct QuizAsks: Rowed {
@@ -434,6 +438,7 @@ struct QuizPicker: View {
             + (limits ? [] : own.all.filter { Quiz.kind($0).map(own.kinds.contains) == true }.map { Leaf(Quiz.name($0) ?? $0) })
     }
 
+    #if !RULES
     var body: some View {
         PaperForm {
             Section {
@@ -468,4 +473,5 @@ struct QuizPicker: View {
         }
         .buttonStyle(.borderless)
     }
+    #endif
 }

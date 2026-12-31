@@ -13,20 +13,20 @@ import Testing
     // MARK: The pedal
 
     @Test(arguments: asked + played) func nothingBeginsBeforeThePedal(_ subject: Subject) async throws {
-        let desk = try Desk(subject)
+        let desk = try Bench(subject)
         await desk.go(5)
         #expect(!desk.run.running && desk.run.button(desk.around) == .begin && desk.sounds == 0)
         #expect(desk.sign == .start(sparesRight: Self.played.contains(subject), hearsAgain: subject == .byEar))
     }
 
     @Test(arguments: asked + played) func thePedalStarts(_ subject: Subject) async throws {
-        let desk = try Desk(subject)
+        let desk = try Bench(subject)
         desk.pedal()
         #expect(desk.run.running && desk.run.button(desk.around) == .pause && desk.sign == nil)
     }
 
     @Test(arguments: (asked + played).filter { $0 != .byEar }) func thePedalPausesAndGoesOn(_ subject: Subject) async throws {
-        let desk = try Desk(subject)
+        let desk = try Bench(subject)
         desk.pedal()
         await desk.go(1)
         desk.pedal()
@@ -40,7 +40,7 @@ import Testing
 
     /// 36.3: the pedal before the first key had counted the round as played, though not one note was.
     @Test(arguments: free) func beforeTheFirstKeyOfAFreeRoundThePedalPauses(_ subject: Subject) async throws {
-        let desk = try Desk(subject), reader = try #require(desk.reader)
+        let desk = try Bench(subject), reader = try #require(desk.reader)
         desk.pedal()
         await desk.go(1)
         try #require(reader.passages[reader.playing].isFree)
@@ -54,7 +54,7 @@ import Testing
     }
 
     @Test(arguments: free) func afterItsFirstKeyThePedalEndsAFreeRound(_ subject: Subject) async throws {
-        let desk = try Desk(subject), reader = try #require(desk.reader)
+        let desk = try Bench(subject), reader = try #require(desk.reader)
         desk.pedal()
         await desk.go(1)
         let round = reader.playing, key = try #require(reader.passages[round].piece.notes.first { $0.key > 0 }).key + reader.passages[round].shift
@@ -66,7 +66,7 @@ import Testing
 
     /// The right pedal belongs to the music where something is played: it starts, and says nothing after that.
     @Test(arguments: played) func theRightPedalOnlyStarts(_ subject: Subject) async throws {
-        let desk = try Desk(subject, #"{"options":{},"pedal":64,"rightButton":66}"#)
+        let desk = try Bench(subject, #"{"options":{},"pedal":64,"rightButton":66}"#)
         #expect(desk.settings[act: .confirm] == [64])
         desk.pedal()
         #expect(desk.run.running)
@@ -76,7 +76,7 @@ import Testing
     }
 
     @Test(arguments: asked) func theRightPedalPausesWhereQuestionsAreAsked(_ subject: Subject) async throws {
-        let desk = try Desk(subject, #"{"options":{},"pedal":64,"rightButton":66,"byEar":{"isFree":false}}"#)
+        let desk = try Bench(subject, #"{"options":{},"pedal":64,"rightButton":66,"byEar":{"isFree":false}}"#)
         desk.pedal()
         await desk.go(1)
         desk.pedal()
@@ -85,7 +85,7 @@ import Testing
 
     /// By ear the same comes once more, and the button pauses.
     @Test func byEarThePedalPlaysItAgain() async throws {
-        let desk = try Desk(.byEar)
+        let desk = try Bench(.byEar)
         desk.pedal()
         await desk.go(60) { desk.engine.asksAgain }
         try #require(desk.engine.asksAgain)
@@ -99,20 +99,20 @@ import Testing
     }
 
     @Test(arguments: [Act.left, .right], asked + played) func theOtherTwoPedalsDoNothingWithoutAVerdict(_ act: Act, _ subject: Subject) throws {
-        let desk = try Desk(subject)
+        let desk = try Bench(subject)
         #expect(!desk.run.act(act, pressed: 66, desk.around))
         desk.pedal()
         #expect(!desk.run.act(act, pressed: 66, desk.around) && desk.run.running)
     }
 
     @Test(arguments: asked + played) func withoutWaitingItBeginsByItself(_ subject: Subject) throws {
-        #expect(try Desk(subject, #"{"waitForPedal":false}"#).run.running)
+        #expect(try Bench(subject, #"{"waitForPedal":false}"#).run.running)
     }
 
     // MARK: What stands above it
 
     enum Above: CaseIterable { case page, explanations, settings }
-    private func open(_ above: Above, _ isOpen: Bool, _ desk: Desk) {
+    private func open(_ above: Above, _ isOpen: Bool, _ desk: Bench) {
         switch above {
         case .page: desk.around.isCovered = isOpen
         case .explanations: desk.run.isGuided = isOpen
@@ -122,7 +122,7 @@ import Testing
     }
 
     @Test(arguments: Above.allCases, [Subject.notes, .chords, .theory, .technique, .keys, .solo]) func aPageAboveHoldsItAndItGoesOnByItself(_ above: Above, _ subject: Subject) async throws {
-        let desk = try Desk(subject)
+        let desk = try Bench(subject)
         desk.pedal()
         await desk.go(1)
         open(above, true, desk)
@@ -135,7 +135,7 @@ import Testing
     }
 
     @Test(arguments: Above.allCases) func underAnotherPageThePedalDoesNotStart(_ above: Above) throws {
-        let desk = try Desk(.technique)
+        let desk = try Bench(.technique)
         open(above, true, desk)
         desk.pedal()
         open(above, false, desk)
@@ -144,7 +144,7 @@ import Testing
 
     /// In the menu a setting may be turned on and off again: only what it is at the end has its effect.
     @Test func settingsHaveTheirEffectWhenTheMenuCloses() async throws {
-        let desk = try Desk(.technique, #"{"autoTechnique":false,"technique":{"materials":["major"],"tempo":60}}"#), reader = try #require(desk.reader)
+        let desk = try Bench(.technique, #"{"autoTechnique":false,"technique":{"materials":["major"],"tempo":60}}"#), reader = try #require(desk.reader)
         desk.pedal()
         await desk.go(1)
         let before = reader.passages[reader.playing].id
@@ -160,7 +160,7 @@ import Testing
     }
 
     @Test func aPopUpHoldsItUntilItIsTakenAway() async throws {
-        let desk = try Desk(.chords, #"{"noticeHolds":true}"#)
+        let desk = try Bench(.chords, #"{"noticeHolds":true}"#)
         desk.pedal()
         Notices.shared.add(.init(id: "test", text: "Something is due"))
         Notices.shared.gap()
@@ -175,13 +175,13 @@ import Testing
     // MARK: The keyboard and the app go away
 
     enum Gone: CaseIterable { case keyboard, app }
-    private func leave(_ gone: Gone, _ isGone: Bool, _ desk: Desk) {
+    private func leave(_ gone: Gone, _ isGone: Bool, _ desk: Bench) {
         if gone == .keyboard { desk.around.hasKeyboard = !isGone } else { desk.around.isActive = !isGone }
         desk.look()
     }
 
     @Test(arguments: Gone.allCases, [Subject.notes, .byEar, .chords, .technique, .keys, .solo]) func whatComesBackWaitsForThePedal(_ gone: Gone, _ subject: Subject) async throws {
-        let desk = try Desk(subject)
+        let desk = try Bench(subject)
         desk.pedal()
         await desk.go(1)
         leave(gone, true, desk)
@@ -194,7 +194,7 @@ import Testing
     }
 
     @Test(arguments: Gone.allCases) func withoutWaitingItGoesOnWhenItIsBack(_ gone: Gone) async throws {
-        let desk = try Desk(.chords, #"{"waitForPedal":false}"#)
+        let desk = try Bench(.chords, #"{"waitForPedal":false}"#)
         leave(gone, true, desk)
         #expect(!desk.run.running)
         leave(gone, false, desk)
@@ -202,7 +202,7 @@ import Testing
     }
 
     @Test(arguments: asked + played) func withoutAKeyboardOnlyWhatIsTappedBegins(_ subject: Subject) throws {
-        let desk = try Desk(subject)
+        let desk = try Bench(subject)
         leave(.keyboard, true, desk)
         desk.button()
         #expect(desk.run.running == (subject == .theory) && desk.run.lacksKeys(desk.around) == (subject != .theory))
@@ -211,7 +211,7 @@ import Testing
     // MARK: Nothing to play, the end, the verdict, the time
 
     @Test func whereNothingIsChosenItDoesNotBegin() throws {
-        let desk = try Desk(.chords)
+        let desk = try Bench(.chords)
         desk.around.isEmpty = true
         desk.look()
         desk.pedal()
@@ -224,7 +224,7 @@ import Testing
 
     /// While the player says how it went, pedals and keys belong to that, and no time counts.
     @Test func thePedalsBelongToTheOwnVerdict() async throws {
-        let desk = try Desk(.technique), verdict = desk.engine.verdict
+        let desk = try Bench(.technique), verdict = desk.engine.verdict
         desk.pedal()
         await desk.go(1)
         verdict.ask(.technique, desk.settings, .init(places: { _ in [] }, judge: { .init(isCorrect: true, mistakes: []) }, goOn: {}))
@@ -235,7 +235,7 @@ import Testing
     }
 
     @Test func aPauseDoesNotCountAsPractice() throws {
-        let desk = try Desk(.chords), day = Date.now
+        let desk = try Bench(.chords), day = Date.now
         desk.pedal()
         desk.pedal()
         let time = desk.statistics.today(.chords, now: day)
@@ -244,7 +244,7 @@ import Testing
 }
 
 /// A training as its page has it: its engine, what stands around it, and what runs it.
-@MainActor final class Desk {
+@MainActor final class Bench {
     let engine: any Engine, run: WorkRun, player: Player, statistics: Statistics
     var around: WorkRun.Around
     private var hand: Hand?
@@ -284,7 +284,7 @@ import Testing
         box.desk = self
         look()
     }
-    private final class Box { weak var desk: Desk? }
+    private final class Box { weak var desk: Bench? }
 
     /// The page is made anew until nothing changes any more.
     func look() { while run.look(around) {} }

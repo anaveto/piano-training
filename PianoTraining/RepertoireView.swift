@@ -1,6 +1,7 @@
 import SwiftUI
 import UniformTypeIdentifiers
 
+#if !RULES
 /// What a tap that added a piece did, over the list wherever it stands, and the way to the piece.
 struct Added: View {
     let own: OwnPiece
@@ -317,6 +318,7 @@ struct RepertoireView: View {
         func fileWrapper(configuration: WriteConfiguration) throws -> FileWrapper { FileWrapper(regularFileWithContents: data) }
     }
 }
+#endif
 
 /// What Next pieces is set to: the weakest areas, or any of the areas, manners, styles and kinds.
 private struct WorkOn: Row {
@@ -325,6 +327,7 @@ private struct WorkOn: Row {
     // They are gathered from the whole list: only a search needs them, no page that opens.
     var said: [String] { Desk.isListing ? Trained.allCases.map(\.name) + ([.sight, .rubato, .cantabile] + Repertoire.shared.list.kinds.map(PieceAim.kind)).map(\.name) : [] }
 
+    #if !RULES
     var body: some View {
         let kinds = Repertoire.shared.list.kinds
         Labeled(words) {
@@ -349,6 +352,7 @@ private struct WorkOn: Row {
             wish.aims = aims.isEmpty ? nil : aims
         })
     }
+    #endif
 
     private var chosen: String {
         let names = Trained.allCases.filter(wish.focus.contains).map(\.name) + (wish.aims ?? []).compactMap(PieceAim.init(id:)).map(\.name).sorted()
@@ -364,6 +368,7 @@ struct Chosen<Value: Hashable>: Row {
 
     init(_ title: String, _ about: String?, _ all: [Value], _ chosen: Binding<Set<Value>>, none: String, name: @escaping (Value) -> String) { (words, self.all, _chosen, self.none, self.name) = (Words(title, about), all, chosen, none, name) }
 
+    #if !RULES
     var body: some View {
         Labeled(words) {
             Menu {
@@ -380,8 +385,10 @@ struct Chosen<Value: Hashable>: Row {
             .menuActionDismissBehavior(.disabled)
         }
     }
+    #endif
 }
 
+#if !RULES
 /// The time that a piece kept ready takes, once it has come back, belongs to the day's share for what comes back.
 struct ReturnCount: ViewModifier {
     let work: String, isPlayed: Bool
@@ -452,6 +459,7 @@ private struct UnclearView: View {
 
     private func done(_ line: Repertoire.Unclear) { lines.removeAll { $0.id == line.id } }
 }
+#endif
 
 extension OwnPiece {
     /// The number of a piece that the list has none for: always the same one for the same name.
@@ -461,6 +469,7 @@ extension OwnPiece {
     }
 }
 
+#if !RULES
 /// One piece: its levels, what it trains, how far the user is with it, and its scores.
 struct RepertoirePiece: OpenPage {
     let player: Player
@@ -622,6 +631,7 @@ struct RepertoirePiece: OpenPage {
         opened = notes
     }
 }
+#endif
 
 /// What the next pieces are to be like, kept by itself.
 @MainActor @Observable final class Wishes {

@@ -1,5 +1,6 @@
 import SwiftUI
 
+#if !RULES
 /// The page before Progressions: which ones, how their chords are laid out, in which keys, and what is seen.
 struct HarmonyView: View {
     let player: Player
@@ -25,6 +26,7 @@ struct HarmonyView: View {
         } more: { HarmonyBeat() }
     }
 }
+#endif
 
 /// What the left hand plays under the chords: what the voicing says, or an accompaniment that was taken from a piece.
 struct OwnAccompaniments: Part {
@@ -38,6 +40,7 @@ struct OwnAccompaniments: Part {
     private var words: Words { Words("Left hand in “\(way)”", "What the left hand has under the tune or the chords: the usual notes, or those of a piece it was taken from.") }
     var nodes: [Leaf] { all.isEmpty ? [] : [Leaf(words, also: all.map(\.name))] }
 
+    #if !RULES
     var body: some View {
         if !all.isEmpty {
             Picker(words, selection: $chosen) {
@@ -58,6 +61,7 @@ struct OwnAccompaniments: Part {
             }
         }
     }
+    #endif
 }
 
 /// Which progressions, by their groups.
@@ -67,6 +71,7 @@ struct ProgressionPicker: View {
 
     static func nodes(_ source: ChordSource) -> [Leaf] { Progression.order(source).map { Leaf($0.title, also: [$0.name, $0.label, $0.group.rawValue].compactMap { $0 }) } }
 
+    #if !RULES
     var body: some View {
         Section {
             ForEach(Progression.Group.allCases, id: \.self) { group in
@@ -92,6 +97,7 @@ struct ProgressionPicker: View {
             }
         } header: { Text("Progressions") } footer: { Text("In each group the most frequent ones first, counted in 136,000 songs and 1,186 jazz standards.") }
     }
+    #endif
 }
 
 /// What the start page of Progressions begins with.

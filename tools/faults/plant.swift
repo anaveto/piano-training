@@ -88,6 +88,9 @@ final class Planter: SyntaxRewriter {
     /// What is only written into the log changes nothing for the player.
     override func visit(_ node: FunctionCallExprSyntax) -> ExprSyntax { node.calledExpression.trimmedDescription.hasPrefix("log.") ? ExprSyntax(node) : super.visit(node) }
 
+    /// What is only drawn, or only on an iPad, is not in the tests' target.
+    override func visit(_ node: IfConfigClauseSyntax) -> IfConfigClauseSyntax { node.condition?.trimmedDescription == "!RULES" ? node : super.visit(node) }
+
     override func visit(_ node: ConditionElementListSyntax) -> ConditionElementListSyntax {
         ConditionElementListSyntax(node.map { element in
             guard case let .expression(own) = element.condition else { return visit(Syntax(element)).cast(ConditionElementSyntax.self) }

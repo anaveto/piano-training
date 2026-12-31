@@ -253,7 +253,7 @@ import Testing
     // MARK: Below the music
 
     @Test func beforeTheFirstExerciseTheSignStandsAlone() throws {
-        let desk = try Desk(.technique), new = session(.technique, Settings()).r
+        let desk = try Bench(.technique), new = session(.technique, Settings()).r
         #expect(!page(new).says(isSigned: true) && page(new).says(isSigned: false) && !page(new).canSkip)
         #expect(page(try #require(desk.reader)).canSkip)
     }
@@ -281,7 +281,7 @@ import Testing
 
     /// In free tempo the button says that it is done; the pedal does so once a key was struck, and the right pedal never.
     @Test func inFreeTempoTheButtonSaysDone() throws {
-        let desk = try Desk(.technique, #"{"options":{},"pedal":64,"rightButton":66}"#), reader = try #require(desk.reader)
+        let desk = try Bench(.technique, #"{"options":{},"pedal":64,"rightButton":66}"#), reader = try #require(desk.reader)
         #expect(page(reader).done(desk.settings) == nil)
         desk.pedal()
         let first = try #require(page(reader).done(desk.settings))

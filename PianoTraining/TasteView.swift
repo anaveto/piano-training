@@ -1,5 +1,6 @@
 import SwiftUI
 
+#if !RULES
 /// Words one after the other, on as many lines as they need.
 struct Flow: Layout {
     var gap: CGFloat = 8
@@ -86,6 +87,7 @@ struct RatingSection: View {
         mine.rate(work.id, rating)
     }
 }
+#endif
 
 /// What the suggestions make of the ratings: on or off, how much, and each tag by hand.
 struct TasteView: View {
@@ -93,6 +95,7 @@ struct TasteView: View {
     @State private var learned: [PieceTag: Double] = [:]
     @State private var adds = false
 
+    #if !RULES
     var body: some View {
         let known = Set(learned.filter { abs($0.value) >= Taste.clear }.keys).union(mine.taste.choices.keys.compactMap(PieceTag.init(id:)))
         PaperList {
@@ -120,15 +123,18 @@ struct TasteView: View {
         .onAppear { learn() }
         .sheet(isPresented: $adds) { AllTags() }
     }
+    #endif
 
     private func learn() { learned = Taste.learned(mine.ratings, mine.list) }
 
+    #if !RULES
     private func row(_ tag: PieceTag) -> some View {
         TagMenu(tag: tag) {
             let choice = mine.taste.choices[tag.id], likes: Bool? = choice == .like ? true : choice == .dislike ? false : choice?.hides ?? false ? nil : learned[tag].flatMap { abs($0) >= Taste.clear ? $0 > 0 : nil }
             TagMark(name: tag.name, likes: likes)
         }
     }
+    #endif
 }
 
 struct TasteRows: Rowed {
@@ -139,6 +145,7 @@ struct TasteRows: Rowed {
     }
 }
 
+#if !RULES
 /// What a tag counts for: a tap anywhere in the row.
 private struct TagMenu<Name: View>: View {
     let tag: PieceTag
@@ -182,3 +189,4 @@ private struct AllTags: View {
         .presentationSizing(.page)
     }
 }
+#endif

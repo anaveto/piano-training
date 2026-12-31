@@ -1,5 +1,6 @@
 import SwiftUI
 
+#if !RULES
 @main
 struct PianoTrainingApp: App {
     @State private var midi: Midi
@@ -43,9 +44,11 @@ struct PianoTrainingApp: App {
         .commands { MenuBar() }
     }
 }
+#endif
 
 extension Courses { static let shared = Courses(.load()) }
 
+#if !RULES
 struct HomeView: View {
     let courses: Courses
     @Environment(Midi.self) private var midi
@@ -160,6 +163,8 @@ struct KeyboardRow: View {
     }
 }
 
+#endif
+
 /// All settings there are: the top page of the menu, and below it every other one.
 struct SettingsPages: Rowed {
     let midi: Midi, player: Player, statistics: Statistics
@@ -257,11 +262,10 @@ struct SoundRows: Rowed {
             } header: {
                 Text("Sound")
             } footer: {
-                if let keyboard = midi.connected, !midi.receives, player.output != .separate {
-                    Text("\(keyboard.name) takes no MIDI: the questions play on the iPad, and the keyboard keeps its own sound.")
-                }
+                if let silent { Text(silent) }
             }
             Section("MIDI keyboard") {
+              #if !RULES
               Aside {
                 ForEach(midi.keyboards) { keyboard in
                     Button { midi.select(keyboard) } label: { KeyboardRow(keyboard: keyboard) }
@@ -275,11 +279,20 @@ struct SoundRows: Rowed {
                     }
                 }
               }
+              #endif
               Only(midi.selectedID != nil) {
                 Number("Number of keys", "How many keys the keyboard in use has. Nothing comes that needs more. Each keyboard has its own number.", usual: nil, Binding { Keyboards.shared.book.current?.keys ?? 88 } set: { Keyboards.shared.set(keys: $0) }, 25...88) { "\($0) keys" }
               }
+              #if !RULES
               Aside { if let own = Keyboards.shared.book.current { Button("Forget \(own.name)", role: .destructive) { midi.forget(own.id) } } }
+              #endif
             }
+    }
+
+    /// What is said of a keyboard to which nothing can be sent, though it was to sound.
+    var silent: String? {
+        guard let keyboard = midi.connected, !midi.receives, player.output != .separate else { return nil }
+        return "\(keyboard.name) takes no MIDI: the questions play on the iPad, and the keyboard keeps its own sound."
     }
 
     /// The words of sheet music for how hard a key is struck.
@@ -481,6 +494,7 @@ private struct DayRow: Row {
     var body: some View { Number(words, usual: 4, $dayBegins, 0...8) { "\($0):00" } }
 }
 
+#if !RULES
 struct EarTrainingView: View {
     @State private var trainer: EarTrainer
     @Stored var settings
@@ -888,6 +902,7 @@ struct CourseView: View {
         .accessibilityLabel("\(name): \(value)")
     }
 }
+#endif
 
 /// Two settings beside each other, and more of them two to a line; one under the other in a narrow window or with large text, where their words would break.
 struct Pair<Content: View>: View {
@@ -895,6 +910,7 @@ struct Pair<Content: View>: View {
     @Environment(\.dynamicTypeSize) private var type
     @ViewBuilder let content: Content
 
+    #if !RULES
     var body: some View {
         if size == .compact || type.isAccessibilitySize { VStack(spacing: 16) { content } } else {
             Group(subviews: content) { all in
@@ -909,6 +925,7 @@ struct Pair<Content: View>: View {
             }
         }
     }
+    #endif
 }
 
 struct SoundSettings: View {
@@ -918,7 +935,10 @@ struct SoundSettings: View {
     @Binding var chooses: Bool
     /// In the automatic mode both come, and what stands below is of the one or of the other.
     @State private var isNotes = true
+    /// Below stands what is set of single notes, or of the other questions: as asked by hand, or as looked at in the automatic mode, `isNotes`.
+    static func showsNotes(_ settings: Settings, _ isNotes: Bool) -> Bool { settings.autoNotes ? isNotes : settings.asksNotes }
 
+    #if !RULES
     var body: some View {
         Toggle(.automatic, isOn: $settings.autoNotes)
         if settings.autoNotes { CourseView(course: course) }
@@ -927,7 +947,7 @@ struct SoundSettings: View {
             Text("Intervals, chords and more").tag(false)
         }
         .pickerStyle(.segmented)
-        if settings.autoNotes ? isNotes : settings.asksNotes { notes } else { QuizRows(settings: $settings, subject: .notes, chooses: $chooses) }
+        if Self.showsNotes(settings, isNotes) { notes } else { QuizRows(settings: $settings, subject: .notes, chooses: $chooses) }
     }
 
     @ViewBuilder private var notes: some View {
@@ -935,6 +955,7 @@ struct SoundSettings: View {
         if !settings.autoNotes { material }
         Pair { NoteAnswers() }
     }
+    #endif
 
     @ViewBuilder private var material: some View {
         Pair { NoteMaterial() }
@@ -947,6 +968,14 @@ struct ChordSettings: View {
     let course: Course
     @Binding var chooses: Bool
 
+    /// The most frequent chords by their symbols, as many as are read.
+    static func names(_ settings: Settings) -> String {
+        let chords = settings.frequent.prefix(settings.frequentCount), first = chords.prefix(150)
+        return first.compactMap { Chord(id: $0.id)?.symbol }.joined(separator: "   ") + (chords.count > first.count ? "   and \(chords.count - first.count) more" : "")
+    }
+    static func count(_ settings: Settings) -> String { "\(settings.chords.count) of \(ChordType.allCases.count) kinds of chords on \(settings.roots.count) of 12 roots" }
+
+    #if !RULES
     var body: some View {
         Pair { ChordAsks() }
         if settings.autoChords { CourseView(course: course) } else { material }
@@ -956,8 +985,7 @@ struct ChordSettings: View {
     @ViewBuilder private var material: some View {
         ChordFrom()
         if settings.byFrequency {
-            let chords = settings.frequent.prefix(settings.frequentCount), first = chords.prefix(150)
-            let names = Text(first.compactMap { Chord(id: $0.id)?.symbol }.joined(separator: "   ") + (chords.count > first.count ? "   and \(chords.count - first.count) more" : ""))
+            let names = Text(Self.names(settings))
                 .foregroundStyle(.secondary).frame(maxWidth: .infinity, alignment: .leading)
             ViewThatFits(in: .vertical) {
                 names
@@ -967,12 +995,13 @@ struct ChordSettings: View {
             .fixedSize(horizontal: false, vertical: true)
         } else {
             HStack {
-                Text("\(settings.chords.count) of \(ChordType.allCases.count) kinds of chords on \(settings.roots.count) of 12 roots")
+                Text(Self.count(settings))
                 Spacer()
                 Button("Choose chords") { chooses = true }
             }
         }
     }
+    #endif
 }
 
 /// The time of single notes.
@@ -1052,10 +1081,15 @@ struct ChordFrom: Rowed {
 struct ChordPicker: View {
     @Binding var settings: Settings
 
+    /// What the button of a group does: all of it, or none where all are chosen.
+    static func title(_ group: [ChordType], _ settings: Settings) -> String { settings.chords.isSuperset(of: group) ? "None" : "All" }
+    static func turn(_ group: [ChordType], _ settings: inout Settings) { settings.chords = settings.chords.isSuperset(of: group) ? settings.chords.subtracting(group) : settings.chords.union(group) }
+
     static func nodes(_ settings: Settings) -> [Leaf] {
         keyNames.map { Leaf("Root notes \($0)", also: SightKeyPicker.said($0)) } + ChordType.groups.flatMap { group in group.types.map { Leaf("C" + $0.rawValue, also: [$0.rawValue, group.name] + $0.writings) } }
     }
 
+    #if !RULES
     var body: some View {
         PaperForm {
             Section("Roots") { VStack(spacing: 16) { KeyPicker("Root notes", nil, keys: $settings.roots) } }
@@ -1079,9 +1113,9 @@ struct ChordPicker: View {
                     HStack {
                         Text(group.name)
                         Spacer()
-                        let on = settings.chords.isSuperset(of: group.types)
-                        Button(on ? "None" : "All") { settings.chords = on ? settings.chords.subtracting(group.types) : settings.chords.union(group.types) }
-                            .accessibilityLabel("\(group.name), \(on ? "None" : "All")")
+                        let title = Self.title(group.types, settings)
+                        Button(title) { Self.turn(group.types, &settings) }
+                            .accessibilityLabel("\(group.name), \(title)")
                             .textCase(nil)
                     }
                 }
@@ -1091,18 +1125,21 @@ struct ChordPicker: View {
         .buttonStyle(.borderless)
         .navigationBarTitleDisplayMode(.inline)
     }
+    #endif
 }
 
 struct KeyPicker: View {
     let words: Words
     @Binding var keys: Set<Int>
+    static let sets: [(String, Set<Int>)] = [("All", Set(0..<12)), ("White", Set(0..<12).subtracting(blackKeys)), ("Black", blackKeys), ("None", Set())]
 
     init(_ name: String, _ about: String?, keys: Binding<Set<Int>>) { (words, _keys) = (Words(name, about), keys) }
 
+    #if !RULES
     var body: some View {
         Labeled(words) {
             HStack(spacing: 20) {
-                ForEach([("All", Set(0..<12)), ("White", Set(0..<12).subtracting(blackKeys)), ("Black", blackKeys), ("None", Set())], id: \.0) { name, some in
+                ForEach(Self.sets, id: \.0) { name, some in
                     // With two lines beside them the buttons would lose the name.
                     if words.about == nil { Button(name) { keys = some } } else { Button(name) { keys = some }.accessibilityLabel("\(words.name), \(name)") }
                 }
@@ -1114,6 +1151,7 @@ struct KeyPicker: View {
             }
         }
     }
+    #endif
 }
 
 struct Chip: View {
@@ -1121,6 +1159,7 @@ struct Chip: View {
     let on: Bool
     let toggle: () -> Void
 
+    #if !RULES
     var body: some View {
         Button(action: toggle) {
             Text(title)
@@ -1132,4 +1171,5 @@ struct Chip: View {
         .buttonStyle(.plain)
         .accessibilityAddTraits(on ? .isSelected : [])
     }
+    #endif
 }

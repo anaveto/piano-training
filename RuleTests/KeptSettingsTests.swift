@@ -1,0 +1,149 @@
+import Foundation
+import Testing
+
+extension Settings {
+    /// Another value than at the first start for every setting there is. A new one is here by itself, unless it is a choice by name or begins as an empty list.
+    static func others() throws -> Settings {
+        let choices = [
+            "chordSource": "jazz", "cursor": "Evenly", "verdictNear": "The bar", "technique.order": "Random", "technique.page": "Only what comes next", "technique.dynamics": "Counts", "technique.fingers": "None", "technique.practice": "Off",
+            "harmony.order": "Random", "harmony.shown": "Notes", "harmony.pattern": "Broken", "harmony.practice": "Off", "solo.order": "Random", "leads.order": "Random", "transposing.way": "Up", "transposing.hands": "Right alone",
+            "transposing.chords": "shell", "rhythm.kind": "Echo", "rhythm.hands": "Both", "rhythm.pair": "Left", "rhythm.on": "Scales", "rhythm.practice": "Off", "playing.practice": "Off", "playing.numbers": "None",
+            "byEar.first": "Never", "heard.first": "Never", "theory.first": "Never", "options.dynamics": "Counts", "options.melody": "Shown", "options.pedal": "Counts",
+        ]
+        let metre: [String: Any] = ["groups": [5], "unit": 4]
+        var lists: [String: Any] = [
+            "levels": [10, 20, 30, 40, 50, 60, 70, 80], "rightColor": [0.1, 0.2, 0.3], "offColor": [0.2, 0.3, 0.4], "wrongColor": [0.3, 0.4, 0.5], "alsoPedal": [1021], "alsoLeft": [1022], "alsoRight": [1023],
+            "rhythm.metres": [metre], "rhythm.own": [metre], "leads.swings": ["a tune": true], "reading.chosen": ["Jazz"], "harmony.chosenOwn": "a left hand", "leads.accompaniment": "a left hand",
+            "byEar.kinds": ["melody"], "heard.kinds": ["chord"], "theory.kinds": ["name"], "options.hands": 0, "playing.options.hands": 0, "technique.drill.hands": 0,
+            "readings": ["evenings": ["kinds": [String](), "metres": [String](), "marks": [String](), "byAmount": true] as [String: Any]], "playing.shade": ["shape": "Fading", "low": 2, "high": 5, "beats": 0] as [String: Any],
+        ]
+        for name in ["practiceWithout", "practiceWithoutAreas", "hidden", "homeOpen", "verdictIn", "rhythm.against", "leads.tunes", "leads.styles", "reading.kinds", "reading.metres", "reading.marks", "byEar.chosen", "heard.chosen", "theory.chosen"] { lists[name] = ["one"] }
+        for name in ["note", "byEar", "theory", "chord", "key", "technique", "harmony", "solo", "leads", "transposing", "rhythm", "passage"] { lists[name + "Order"] = ["one", "two"] }
+
+        func other(_ value: Any, _ path: String) -> Any {
+            if let list = lists[path] { return list }
+            // At each start all kinds of question have been met.
+            if path.hasSuffix(".met") { return value }
+            if let group = value as? [String: Any] {
+                // What is nothing at first is not named there.
+                let missing = path.isEmpty ? [] : lists.filter { $0.key.hasPrefix(path + ".") }.map { (String($0.key.dropFirst(path.count + 1)), $0.value) }.filter { !$0.0.contains(".") }
+                return Dictionary(uniqueKeysWithValues: group.map { ($0, other($1, path.isEmpty ? $0 : "\(path).\($0)")) }).merging(missing) { own, _ in own }
+            }
+            if let text = value as? String { return choices[path] ?? text }
+            if value is [Any] { return [Any]() }
+            guard let number = value as? NSNumber else { return value }
+            return CFGetTypeID(number) == CFBooleanGetTypeID() ? !number.boolValue as Any : (value as? Int).map { $0 + 1 } ?? number.doubleValue + 0.5
+        }
+        let first = try JSONSerialization.jsonObject(with: JSONEncoder().encode(Settings()))
+        return try Settings(saved: JSONSerialization.data(withJSONObject: other(first, "")))
+    }
+}
+
+/// No setting is ever lost or changed by the way to the next start of the app.
+@MainActor struct KeptSettingsTests {
+    init() { begin() }
+
+    private func keep(_ text: String) { UserDefaults.standard.set(Data(text.utf8), forKey: "settings") }
+    /// The settings at the next start, and what the log says of it.
+    private func start() -> (settings: Settings, log: [String]) {
+        (Log.on, Log.lines) = (true, [])
+        defer { Log.on = false }
+        let own = Settings.load()
+        return (own, Log.lines)
+    }
+
+    @Test func theFirstStartHasTheFirstValues() {
+        let start = start()
+        #expect(start.settings == Settings())
+        #expect(start.log.isEmpty)
+    }
+
+    /// Every setting there is, changed to something else.
+    @Test func whatWasChangedIsThereAtTheNextStart() throws {
+        let own = try Settings.others(), same = Set(Settings().values.map(\.path)).subtracting(own.changes(since: Settings()))
+        #expect(same.isSubset(of: ["harmony.own", "byEar.place", "heard.place", "theory.place", "byEar.met", "heard.met", "theory.met"]), "Settings.others() needs another value for these, or this test says nothing of them")
+        own.save()
+        let start = start()
+        #expect(start.settings.changes(since: own) == [])
+        #expect(start.log.isEmpty)
+    }
+
+    /// Saved again and again it stays the same.
+    @Test func aSecondStartChangesNothing() throws {
+        try Settings.others().save()
+        let first = Settings.load()
+        first.save()
+        #expect(Settings.load() == first)
+    }
+
+    /// The app of the App Store is put over a newer one: a choice that it does not know begins anew, and nothing beside it.
+    @Test func aChoiceThatThisVersionDoesNotKnowIsLostAlone() {
+        keep(#"{"heard":{},"cursor":"Backwards","tempo":84,"rhythm":{"bars":8},"practiceWithout":["solo"]}"#)
+        let own = Settings.load()
+        #expect(own.cursor == .notes)
+        #expect((own.tempo, own.rhythm.bars, own.practiceWithout) == (84, 8, ["solo"]))
+    }
+
+    /// The same for each kind of place: a choice by itself, one of a training, one deeper in it, one in a list, and one that is nothing at first.
+    @Test(arguments: [("cursor", "cursor"), ("chordSource", "chordSource"), ("rhythm.kind", "rhythm.kind"), ("harmony.shown", "harmony.shown"), ("byEar.first", "byEar.first"), ("technique.drill.touch", "technique.drill"), ("playing.shade.shape", "playing.shade"), ("options.pedal", "options.pedal")])
+    func nothingElseChanges(_ place: String, _ path: String) throws {
+        var own = try Settings.others()
+        own.technique.drill.touch = .staccato
+        func with(_ value: Any, _ names: ArraySlice<String>) -> Any {
+            guard let name = names.first, var group = value as? [String: Any] else { return "Of a later version" }
+            group[name] = with(group[name] ?? "", names.dropFirst())
+            return group
+        }
+        let saved = try JSONSerialization.jsonObject(with: JSONEncoder().encode(own))
+        UserDefaults.standard.set(try JSONSerialization.data(withJSONObject: with(saved, place.components(separatedBy: ".")[...])), forKey: "settings")
+        #expect(start().settings.changes(since: own) == [path])
+    }
+
+    /// In a list one that is not known puts the list back, and nothing beside it.
+    @Test func aListWithSomethingUnknown() {
+        keep(#"{"heard":{},"technique":{"forms":["Scale or arpeggio","Of a later version"],"tempo":90}}"#)
+        let start = start()
+        #expect(start.settings.technique.forms == [.run] && start.settings.technique.tempo == 90)
+        #expect(start.log.contains { $0.contains(#"begin anew: ["technique.forms"];"#) }, "\(start.log)")
+    }
+
+    /// The old state is put aside, and the log says which one begins anew.
+    @Test func whatIsNotKnownIsToldAndPutAside() {
+        keep(#"{"heard":{},"cursor":"Backwards","tempo":84}"#)
+        let log = start().log
+        #expect(log.contains { $0.hasSuffix(#"ERROR settings that begin anew: ["cursor"]; all of them kept as settings.json"#) }, "\(log)")
+    }
+
+    /// What is no settings at all: broken off while it was written.
+    @Test(arguments: ["", "{\"tempo\":84,", "84", "[84]"]) func whatCannotBeReadBeginsAnewAndIsPutAside(_ text: String) {
+        keep(text)
+        let start = start()
+        #expect(start.settings == Settings())
+        #expect(start.log.contains { $0.hasSuffix("ERROR all settings begin anew, \(text.utf8.count) bytes kept as settings.json") }, "\(start.log)")
+    }
+
+    // MARK: While the app is open
+
+    @Test func aChangeIsKeptAtOnce() {
+        Store.shared.settings = Settings()
+        Store.shared.settings.rhythm.bars = 8
+        #expect(Settings.load().changes(since: Settings()) == ["rhythm.bars"])
+    }
+
+    /// What is set to what it was is written once more by nobody.
+    @Test func nothingIsWrittenWithoutAChange() {
+        Store.shared.settings = Settings()
+        UserDefaults.standard.removeObject(forKey: "settings")
+        Store.shared.settings = Settings()
+        #expect(UserDefaults.standard.data(forKey: "settings") == nil)
+    }
+
+    /// Each keyboard has its own trainings of Automatic practice: what is left out is left out for the one in use.
+    @Test func theKeyboardInUseKeepsWhatIsLeftOut() {
+        Store.shared.settings = Settings()
+        Keyboards.shared.pair("test-piano", "Test piano")
+        defer { Keyboards.shared.forget("test-piano") }
+        Store.shared.settings.practiceWithout = ["solo"]
+        #expect(Keyboards.shared.book["test-piano"]?.without == ["solo"])
+    }
+}

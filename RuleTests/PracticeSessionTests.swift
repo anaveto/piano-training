@@ -43,7 +43,7 @@ import Testing
 
     /// The card and the start page of a training say of the pedal what it does once the training runs: by ear it plays the same once more, and where the right one is played with, it does not pause.
     @Test(arguments: WorkRunTests.asked + WorkRunTests.played, [true, false]) func itSaysOfThePedalWhatThePedalDoes(_ subject: Subject, _ isFree: Bool) throws {
-        let desk = try Desk(subject, #"{"options":{},"pedal":64,"rightButton":66,"byEar":{"isFree":\#(isFree)}}"#)
+        let desk = try Bench(subject, #"{"options":{},"pedal":64,"rightButton":66,"byEar":{"isFree":\#(isFree)}}"#)
         #expect(WorkRun.Sign.before(subject, desk.settings) == desk.sign)
     }
 

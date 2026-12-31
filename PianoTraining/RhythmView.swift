@@ -1,5 +1,6 @@
 import SwiftUI
 
+#if !RULES
 /// The page before Rhythm: read, echo, or two rhythms against each other, on any key or on notes.
 struct RhythmView: View {
     let player: Player
@@ -27,6 +28,7 @@ struct RhythmView: View {
         } more: { RhythmBeat() }
     }
 }
+#endif
 
 /// What the start page of Rhythm begins with.
 struct RhythmStart: Rowed {
@@ -156,11 +158,13 @@ struct RhythmMaterial: View {
         Skill.all.map { Leaf(Words($0.name, $0.about), also: [$0.group.rawValue]) } + Ratio.ready.map { Leaf(Words($0.name, $0.about), also: ["Polyrhythm"]) } + (Metre.common + own.own).map { Leaf($0.name, also: ["Metre"]) }
     }
 
+    #if !RULES
     var body: some View {
         if isAll || (settings.autoRhythm ? own.chosen : own.kind != .against) { skills }
         if isAll || settings.autoRhythm && own.chosen { ratios }
         if isAll || !settings.autoRhythm && own.kind != .against { metres }
     }
+    #endif
 
     @ViewBuilder private var skills: some View {
         Section {
@@ -185,6 +189,7 @@ struct RhythmMaterial: View {
         } header: { Text("Polyrhythms, right against left") } footer: { Text("3 against 2: \(Ratio().about).") }
     }
 
+    #if !RULES
     @ViewBuilder private var metres: some View {
         Section {
             chips(Metre.common + own.own, width: 150, \.name, on: { own.metres.contains($0) }) { settings.rhythm.metres.formSymmetricDifference([$0]) }.padding(.vertical, 6)
@@ -220,4 +225,5 @@ struct RhythmMaterial: View {
             }
         } header: { Text("Metres") } footer: { Text("With none chosen, each rhythm comes in its usual metres.") }
     }
+    #endif
 }

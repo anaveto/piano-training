@@ -1,5 +1,6 @@
 import SwiftUI
 
+#if !RULES
 /// What the app says without being asked (`Notices`), above every page: at the upper edge, where a tap or a swipe up takes it away, or as a pop-up that waits.
 struct NoticeView: View {
     private let notices = Notices.shared
@@ -130,6 +131,7 @@ struct VerdictPanel: View {
         .multilineTextAlignment(.center).lineLimit(2).minimumScaleFactor(0.7).frame(maxWidth: .infinity)
     }
 }
+#endif
 
 /// Whether the player's own verdict comes first: of one training, or of all in a list.
 struct VerdictRows: Rowed {

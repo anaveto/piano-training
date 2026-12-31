@@ -61,7 +61,7 @@ import Foundation
     }
     func come(_ packets: [[UInt32]], _ port: UInt32 = 11, _ stamp: Double? = nil) async {
         midi.hear(packets, from: UInt(port), sent: stamp)
-        await Waits.shared.others()
+        await Waiting.shared.others()
     }
 
     // MARK: Core MIDI
