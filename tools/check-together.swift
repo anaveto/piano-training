@@ -225,15 +225,15 @@ func expect(_ name: String, _ ok: Bool) { print(ok ? "ok  " : "BAD ", name); if 
     (some.autoHarmony, some.harmony.progressions, some.harmony.voicings, some.harmony.keys) = (false, ["I-V-vi-IV", "I*2"], [.shell, .close, .root], [g])
     let mine = Together.played(new, some)
     expect("by hand: the chosen ones, no single chord: \(mine.map { $0.name(numbers: false) })", mine.map { $0.name(numbers: false) } == ["I V vi IV in G"] && mine[0].way == .block)
-    let songs = course(.leads, "songs"); var tunes: [Int] = []
+    let songs = course(.leads, "songs"); var came: [Int] = []
     for _ in 0..<3 {
         let next = Together.songs(for: mine[0], songs, not: [])
-        tunes.append(next[0].place.tune)
+        came.append(next[0].place.tune)
         expect("eight bars and all of \(book.tunes[next[0].place.tune].title)", next.count == 2 && next[0].place.extract != nil && next[1].place == .init(tune: next[0].place.tune, extract: nil) && next[1].goesOn && next.allSatisfy { $0.item == "block:1" })
         for one in next { songs.sing(one, share: 1) }
         expect("it had its song", songs.sung(mine[0].id)?.isDone == true)
     }
-    expect("another tune each time", zip(tunes, tunes.dropFirst()).allSatisfy { $0 != $1 })
+    expect("another tune each time", zip(came, came.dropFirst()).allSatisfy { $0 != $1 })
     expect("those that a tune has", Together.inSongs(mine, settings.leads).count == 1)
 
     // Weeks of Automatic practice.
