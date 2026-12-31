@@ -970,8 +970,8 @@ struct SheetEditor: View {
             SignButton("No finger", text: "none") { put(finger: nil) }
             SignButton("Other fingers", text: "Other") { entry = Entry(id: "fingers", text: finger(fingers.now) ?? "") }
             // A change on the key in one tap, as it stands in print. In one grid no two keys may have the same id, or one of them is not drawn.
-            let own = finger(fingers.now), changes = (1...5).flatMap { from in (1...5).filter { $0 != from }.map { "\(from)-\($0)" } }
-            ForEach(changes, id: \.self) { both in SignButton("Finger " + both.replacing("-", with: ", then "), text: both.replacing("-", with: "–"), isOn: own == both) { put(finger: both) } }
+            let own = finger(fingers.now), changes = (1...5).flatMap { from in (1...5).filter { $0 != from }.map { (from, $0, "\(from)-\($0)") } }
+            ForEach(changes, id: \.2) { from, to, both in SignButton("Finger \(from), then \(to)", text: "\(from)–\(to)", isOn: own == both) { put(finger: both) } }
         case .words:
             signs(rest)
             ForEach(Self.frequent, id: \.self) { word in SignButton(word, text: word) { let on = target; edit { try $0.write("words", word, on: on) } }.disabled(first == nil) }

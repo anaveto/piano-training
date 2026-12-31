@@ -247,7 +247,7 @@ struct CorrectTests {
     // MARK: Groups
 
     /// Three quarters whose second one is tied over the bar line: one group from any side of it, also in a file, and plain notes again from one of them.
-    @Test mutating func aGroupGoesOverTheBarLine() throws {
+    @MainActor @Test mutating func aGroupGoesOverTheBarLine() throws {
         page = sheet([(0, "C5:2 C5:4 D5:4 E5:8 | E5:8 F5:4 G5:4 A5:2"), (1, "C3:1 | C3:1")])
         _ = try page.put("tie", on: at(1, 4))
         let old = page, choice = from(1, 3, to: 2, 2)
