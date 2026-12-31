@@ -46,6 +46,13 @@ import Testing
         #expect(own.names == ["G major triad, without the middle note", "G major triad, broken against the direction"])
     }
 
+    /// The octave is struck on each beat while the notes inside it are held.
+    @Test func octavesWithHeldNotesInside() throws {
+        let own = try Sitting(.technique, by: #""materials":["major"],"tempo":60,"forms":["Octaves with held notes inside"],"keys":[7],"drill":{"figure":2}"#), name = "C major in octaves with held notes inside"
+        #expect(own.names == [name])
+        #expect(try own.report("% right").hasPrefix("\(name): 100% right"))
+    }
+
     @Test func blockChordsKeyAfterKey() throws {
         let own = try Sitting(.technique, by: #""materials":["M"],"tempo":60,"forms":["Block chords"],"keys":[7,8],"drill":{"octaves":1,"figure":1}"#)
         #expect(try own.report("% right").hasPrefix("C major triad, block chords: 100% right"))

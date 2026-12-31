@@ -86,6 +86,9 @@ import Testing
         try await app.wait(5, "the other one") { Books.shared["817387"]?.title == "Sonatinas" && !has(app, "Not certain") }
         try await app.scroll(to: "Remove this book")
         try await app.tap("Remove this book")
+        try await app.see("Remove “Sonatinas”?")
+        #expect(Books.shared.all.count == 2, "it is asked first")
+        try await app.tap("Remove")
         try await app.see("1 book")
         try await app.search("817387\n")
         try await app.see("2 books")

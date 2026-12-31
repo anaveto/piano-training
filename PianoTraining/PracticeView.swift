@@ -28,7 +28,7 @@ struct HomeCard<Short: View, Content: View>: View {
                         HStack(alignment: .firstTextBaseline, spacing: 12) {
                             Text(title).bold()
                             Spacer(minLength: 0)
-                            Text(value).monospacedDigit()
+                            Text(value).monospacedDigit().multilineTextAlignment(.trailing)
                         }
                         VStack(alignment: .leading, spacing: 4) {
                             Text(title).bold()
@@ -36,7 +36,7 @@ struct HomeCard<Short: View, Content: View>: View {
                         }
                         .frame(maxWidth: .infinity, alignment: .leading)
                     }
-                    Image(systemName: "chevron.right").font(.footnote.bold()).foregroundStyle(.secondary).rotationEffect(.degrees(isOpen ? 90 : 0))
+                    UnfoldSign(isOpen: isOpen)
                 }
                 .contentShape(.rect)
             }
@@ -44,7 +44,7 @@ struct HomeCard<Short: View, Content: View>: View {
             .accessibilityElement(children: .ignore)
             .accessibilityAddTraits(.isButton)
             .accessibilityLabel("\(title): \(value)")
-            .accessibilityValue(isOpen ? "open" : "closed")
+            .accessibilityValue(isOpen ? "expanded" : "collapsed")
             if isOpen { content } else { short }
         }
         .font(.title3)
@@ -273,8 +273,7 @@ struct WeekView: View {
                 }
             }
             .chartXScale(domain: days.map(Statistics.name))
-            .chartYScale(domain: 0...max(10, most / 60 * 1.12))
-            .chartYAxis { AxisMarks(values: .automatic(desiredCount: 4)) { mark in AxisGridLine(); AxisValueLabel { if let minutes = mark.as(Int.self) { Text("\(minutes) min") } } } }
+            .minutes(upTo: max(10, most / 60 * 1.12))
             .chartXAxis {
                 AxisMarks { mark in
                     AxisValueLabel(centered: true) {
@@ -310,7 +309,6 @@ struct StatisticsPage: OpenPage {
     @Environment(Statistics.self) private var statistics
     let courses: Courses
     @State private var span = Span.month
-    @State private var detail: Subject?
 
     private var byMonth: Bool { span == .year || span == .all }
 
@@ -396,7 +394,6 @@ struct StatisticsPage: OpenPage {
         .font(.title3)
         .navigationTitle("Statistics")
         .navigationBarTitleDisplayMode(.inline)
-        .sheet(item: $detail) { ProgressSheet(subject: $0, color: wrong, course: courses[$0]) }
     }
 
     private func training(_ subject: Subject, _ days: [Date], _ all: Set<Date>) -> some View {
@@ -407,13 +404,11 @@ struct StatisticsPage: OpenPage {
                      ([.notes, .chords, .byEar, .theory].contains(subject) ? "Answers" : "Notes", "\(tally.count)"),
                      ("Right", tally.count == 0 ? "–" : (tally.points / Double(tally.count)).formatted(.percent.precision(.fractionLength(0)))),
                      ("Known now", course.standing)]
-        return Button { detail = subject } label: {
+        return NavigationLink { Same(ProgressPage(subject: subject, color: wrong, course: course)) } label: {
             VStack(alignment: .leading, spacing: 10) {
                 HStack(spacing: 8) {
                     Circle().fill(subject.color).frame(width: 12, height: 12)
                     Text(subject.title).bold()
-                    Spacer()
-                    Image(systemName: "chevron.right").font(.footnote.bold()).foregroundStyle(.tertiary)
                 }
                 HStack(alignment: .top, spacing: 12) {
                     ForEach(facts, id: \.0) { name, value in
@@ -427,9 +422,7 @@ struct StatisticsPage: OpenPage {
                 .minimumScaleFactor(0.7)
             }
             .padding(.vertical, 6)
-            .contentShape(.rect)
         }
-        .buttonStyle(.plain)
         .accessibilityElement(children: .ignore)
         .accessibilityAddTraits(.isButton)
         .accessibilityLabel("\(subject.title): " + facts.map { "\($0) \($1)" }.joined(separator: ", "))
@@ -437,21 +430,28 @@ struct StatisticsPage: OpenPage {
 
     private func chart(_ parts: [(start: Date, days: [Date])]) -> some View {
         let most = parts.map { part in Subject.there.reduce(0) { $0 + seconds($1, part.days) } / 60 }.max() ?? 0
-        let step = [1.0, 5, 10, 15, 30, 60, 120, 300, 600, 1200].first { most / $0 <= 5 } ?? 3000
         return Chart(parts.flatMap { part in Subject.there.map { BarPart(start: part.start, subject: $0, seconds: seconds($0, part.days)) } }) { part in
             BarMark(x: .value("Day", part.start, unit: byMonth ? .month : .day), y: .value("Minutes", part.seconds / 60))
                 .foregroundStyle(by: .value("Training", part.subject.title))
         }
         .chartForegroundStyleScale(domain: Subject.there.map(\.title), range: Subject.there.map(\.color))
-        .chartYScale(domain: 0...max(5, most))
-        .chartYAxis { AxisMarks(values: .stride(by: step)) { mark in AxisGridLine(); AxisValueLabel { if let minutes = mark.as(Double.self) { Text(spoken(minutes * 60)) } } } }
+        .minutes(upTo: max(5, most))
         .chartXAxis {
             AxisMarks(values: byMonth ? .stride(by: .month, count: max(1, parts.count / 12)) : .stride(by: .day, count: span == .week ? 1 : 5)) {
                 AxisGridLine()
                 AxisValueLabel(format: byMonth ? .dateTime.month(.abbreviated) : .dateTime.day().month(.abbreviated), centered: span != .month)
             }
         }
-        // All eleven names do not fit in one row: they stand above.
+        // All the names do not fit in one row: they stand above.
         .chartLegend(.hidden)
+    }
+}
+
+private extension View {
+    /// The axis of a chart of minutes, with five lines at most.
+    func minutes(upTo most: Double) -> some View {
+        let step = [1.0, 5, 10, 15, 30, 60, 120, 300, 600, 1200].first { most / $0 <= 5 } ?? 3000
+        return chartYScale(domain: 0...most)
+            .chartYAxis { AxisMarks(values: .stride(by: step)) { mark in AxisGridLine(); AxisValueLabel { if let minutes = mark.as(Double.self) { Text(spoken(minutes * 60)) } } } }
     }
 }

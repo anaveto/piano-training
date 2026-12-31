@@ -10,6 +10,8 @@ enum Scale {
     case lead
     /// The steps of melodies, of two voices and of tunes to harmonise. Above what exams ask by ear they are an estimate.
     case melody, voices, tune
+    /// How many per cent of all chord symbols that are written are known, and the tunes that can be read with them: in four of five nine symbols of ten.
+    case symbols
 
     /// The own measure and the level, both rising. Measured on pieces that have a grade, and by what exams ask.
     private var curve: [(own: Double, level: Double)] {
@@ -19,6 +21,7 @@ enum Scale {
         case .melody: [(1, 0.5), (2, 1), (3, 1.5), (4, 2.2), (5, 2.8), (6, 3.4), (7, 4), (8, 4.7), (9, 5.4), (10, 6.3), (11, 7.6), (12, 9.5)]
         case .voices: [(1, 5.5), (2, 6.2), (3, 7), (4, 8), (5, 9), (6, 10)]
         case .tune: [(1, 4.5), (2, 6), (3, 7.3), (4, 8.7), (5, 10)]
+        case .symbols: [(0, 0), (71, 0.9), (80, 1.6), (90, 1.9), (94, 3), (95.5, 3.5), (96.6, 4.2), (98, 5.7)]
         }
     }
 
@@ -28,7 +31,7 @@ enum Scale {
 
     func number(_ own: Double) -> String { level(own).formatted(.number.precision(.fractionLength(1))) }
     /// "level 3.5 to read", "about level 3.5 by ear".
-    func words(_ own: Double) -> String { [.reading, .lead].contains(self) ? "level \(number(own)) to read" : "about level \(number(own)) by ear" }
+    func words(_ own: Double) -> String { [.reading, .lead, .symbols].contains(self) ? "level \(number(own)) to read" : "about level \(number(own)) by ear" }
 
     /// For a limit that is set in halves and kept in tenths of the own measure: at its ends nothing is left out.
     var halves: ClosedRange<Double> { 0...(2 * range.upperBound).rounded(.up) / 2 }

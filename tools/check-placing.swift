@@ -37,13 +37,14 @@ let took: [Subject: Double] = [.notes: 10.4, .chords: 7, .theory: 24, .byEar: 14
             let course = Course(subject, Settings(), home())
             course.begin()
             guard let plan = course.placement?.plan else { odd.append("no plan"); continue }
+            let ends = knows < plan.count ? course.path.firstIndex { course.kind(of: $0) == plan[knows] }! : course.path.count
             begins.insert(course.path.first { course.kind(of: $0) == plan[0] }!)
             var asked: [String] = [], shares = [0.0], last: String?
             while course.isPlacing, asked.count < 100 {
                 let item = course.next(not: last)
                 if item == last, course.path.filter({ course.kind(of: $0) == course.kind(of: item) }).count > 1 { twice.insert(item) }
                 (last, asked) = (item, asked + [item])
-                answer(course, item, plan.firstIndex(of: course.kind(of: item))! < knows, passes: passes)
+                answer(course, item, plan.firstIndex(of: course.kind(of: item)).map { $0 < knows } ?? (course.path.firstIndex(of: item)! < ends), passes: passes)
                 if let left = course.placingLeft?.share { shares.append(left) }
             }
             first.insert(asked[0]); most = max(most, asked.count)
@@ -115,7 +116,7 @@ let isLogged = ProcessInfo.processInfo.environment["LOGGED"] != nil
             for _ in 0..<runs {
                 Clock.now = 2000; settle()
                 var settings = Settings(); settings.options.dynamics = .no
-                (settings.rhythm.listens, settings.harmony.listens, settings.leads.listens) = (isHeard, isHeard, isHeard)
+                settings.listens = isHeard
                 let (reader, _, _, hand) = session(subject, settings), course = reader.course
                 // In free tempo as the user took it: 3.5 seconds a chord, else about one note a half second.
                 hand.ease = subject == .harmony ? 3.5 : 0.5
@@ -163,11 +164,11 @@ let isLogged = ProcessInfo.processInfo.environment["LOGGED"] != nil
 
 /// Called away in the middle of a check-up: with no key pressed it waits. Nothing counts as not known, and its time stands still; whoever comes back goes on where it stood.
 @MainActor func away() {
-    for subject in [Subject.rhythm, .technique, .harmony, .leads, .keys, .byEar] where only == nil || only == subject.rawValue {
+    for subject in [Subject.rhythm, .technique, .harmony, .leads, .keys, .byEar, .transposing] where only == nil || only == subject.rawValue {
         for isHeard in subject == .rhythm || subject == .harmony ? [false, true] : [false] {
             Clock.now = 2000; settle()
             var settings = Settings(); settings.options.dynamics = .no
-            (settings.rhythm.listens, settings.harmony.listens) = (isHeard, isHeard)
+            settings.listens = isHeard
             let (reader, _, _, hand) = session(subject, settings), course = reader.course
             hand.ease = subject == .harmony ? 3.5 : 0.5
             Log.on = isLogged
@@ -212,7 +213,7 @@ let isLogged = ProcessInfo.processInfo.environment["LOGGED"] != nil
         while course.isPlacing, out.count < 30 { let item = course.next(); guard course.isPlacing else { break }; out.append(course.kind(of: item)); answer(course, item, true) }
         return out
     }
-    let kinds = #"{"root":{"easy":1,"easyRight":1,"hard":1,"hardRight":1,"verdict":2},"position":{"easy":0,"easyRight":0,"hard":1,"hardRight":1,"verdict":2},"close":{"easy":0,"easyRight":0,"hard":1,"hardRight":1,"verdict":2},"left":{"easy":1,"easyRight":1,"hard":1,"hardRight":0,"verdict":1},"open":{"easy":1,"easyRight":1,"hard":1,"hardRight":0,"verdict":1},"shell":{"easy":0,"easyRight":0,"hard":1,"hardRight":0}}"#
+    let kinds = #"{"root":{"easy":1,"easyRight":1,"hard":1,"hardRight":1,"verdict":2},"position":{"easy":0,"easyRight":0,"hard":1,"hardRight":1,"verdict":2},"close":{"easy":0,"easyRight":0,"hard":1,"hardRight":1,"verdict":2},"left":{"easy":1,"easyRight":1,"hard":1,"hardRight":0,"verdict":1},"open":{"easy":0,"easyRight":0,"hard":1,"hardRight":1,"verdict":2},"shell":{"easy":0,"easyRight":0,"hard":1,"hardRight":0},"guide":{"easy":0,"easyRight":0,"hard":1,"hardRight":0}}"#
     let (course, before) = try goOn(.harmony, kinds, good: ["I-IV-V7/7-I/3:close:7", "I*2-V*2:left:7", "IV-V-iii-vi:position:7", "I*2:root:7", "I*2:open:7"], questions: 9), asked = rest(course)
     let firm = Set(course.path.filter(course.isFirm).map(course.kind(of:)))
     expect("Progressions, begun with 35.11: \(before.questions) answered, then \(asked), known \(firm.sorted())", asked == ["close", "left"] && firm == ["root", "position", "close", "left", "open"])

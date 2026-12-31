@@ -126,13 +126,19 @@ def once(title, composer):
     return title if len(plain(title)) > 1 else before
 
 
+def by(composer):
+    """The composer; an address or signs alone are none."""
+    if LOST.search(composer): return "Traditional"
+    return "Various" if re.search(r"https?:|www\.|\.(com|org|net)\b|@", composer, re.I) or not re.search(r"[^\W\d_]", composer) else composer
+
+
 def main(paths):
     dry = "-n" in paths; count = 0
     for path in (p for p in paths if p != "-n"):
         data = open(path, "rb").read(); n, end, size = struct.unpack("<III", data[4:16])
         rows = json.loads(lzma.decompress(data[end:end + size]))
         for row in rows:
-            if LOST.search(row["composer"]): row["composer"] = "Traditional"
+            row["composer"] = by(row["composer"])
             new = clean(row["title"], row["composer"])
             if new != row["title"]: count += 1; print(row["composer"], "|", row["title"], "->", new); row["title"] = new
         if not dry:

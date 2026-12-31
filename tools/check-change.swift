@@ -12,7 +12,7 @@ let chosen = CommandLine.arguments.dropFirst().first
 
 typealias Change = (inout Settings) -> Void
 struct Case { let name: String, subject: Subject, begin: Change, none: Change, rules: Change, other: Change }
-let quiet: Change = { ($0.weakBeat, $0.noteColors, $0.lineSize, $0.theoryErrors, $0.solo.tempo) = (13, false, 90, 9, 99) }
+let quiet: Change = { ($0.weakBeat, $0.noteColors, $0.lineSize, $0.errors, $0.solo.tempo) = (13, false, 90, 9, 99) }
 let cases = [
     Case(name: "reading by hand", subject: .keys, begin: { ($0.autoKeys, $0.sightKeys, $0.levelLow, $0.levelHigh) = (false, [MusicKey(rawValue: 7), MusicKey(rawValue: 8)], 1, 8) }, none: quiet, rules: { $0.timing = 60 }, other: { $0.sightKeys = [MusicKey(rawValue: 5)] }),
     Case(name: "technique by hand", subject: .technique, begin: { ($0.autoTechnique, $0.technique.order) = (false, .fourths) }, none: quiet, rules: { $0.strict.share = 5 }, other: { $0.technique.tempo = 40 }),
@@ -20,10 +20,12 @@ let cases = [
     Case(name: "technique automatic", subject: .technique, begin: { _ in }, none: { quiet(&$0); $0.technique.tempo = 90 }, rules: { $0.countdown = 7 }, other: { $0.autoTechnique = false }),
     Case(name: "rhythm by hand", subject: .rhythm, begin: { $0.autoRhythm = false }, none: { quiet(&$0); $0.timing = 40 }, rules: { $0.rhythm.timing = 45 }, other: { $0.rhythm.skills = ["triplets"] }),
     Case(name: "rhythm automatic", subject: .rhythm, begin: { _ in }, none: quiet, rules: { $0.rhythm.share = 20 }, other: { $0.rhythm.bars = 2 }),
-    Case(name: "progressions by hand", subject: .harmony, begin: { $0.autoHarmony = false }, none: { quiet(&$0); $0.strict.share = 4 }, rules: { $0.harmony.exact = true }, other: { $0.harmony.keys = [MusicKey(rawValue: 3)] }),
+    Case(name: "progressions by hand", subject: .harmony, begin: { $0.autoHarmony = false }, none: { quiet(&$0); $0.strict.share = 4 }, rules: { $0.exact = true }, other: { $0.harmony.keys = [MusicKey(rawValue: 3)] }),
     Case(name: "reading automatic", subject: .keys, begin: { _ in }, none: { quiet(&$0); $0.rhythm.timing = 40 }, rules: { $0.judgeRests.toggle() }, other: { $0.tempo = 52 }),
     Case(name: "lead sheets by hand", subject: .leads, begin: { $0.autoLeads = false }, none: { quiet(&$0); $0.timing = 40 }, rules: { $0.leads.timing = 55 }, other: { $0.leads.tempo = 66 }),
-    Case(name: "lead sheets automatic", subject: .leads, begin: { _ in }, none: { quiet(&$0); $0.leads.tempo = 66 }, rules: { $0.leads.bass.toggle() }, other: { $0.autoLeads = false }),
+    Case(name: "lead sheets automatic", subject: .leads, begin: { _ in }, none: { quiet(&$0); $0.leads.tempo = 66 }, rules: { $0.playsBass.toggle() }, other: { $0.autoLeads = false }),
+    Case(name: "transposing by hand", subject: .transposing, begin: { ($0.autoTransposing, $0.transposing.music) = (false, [.five]) }, none: { quiet(&$0); $0.leads.timing = 55; $0.options.hands = 1 }, rules: { $0.timing = 60 }, other: { $0.transposing.tempo = 77 }),
+    Case(name: "transposing automatic", subject: .transposing, begin: { _ in }, none: { quiet(&$0); $0.transposing.tempo = 77 }, rules: { $0.timing = 60 }, other: { $0.autoTransposing = false }),
     Case(name: "passages automatic", subject: .passages, begin: { _ in }, none: { quiet(&$0); $0.options.look = 3 }, rules: { $0.playing.isStrict = false }, other: { $0.playing.options.hands = 0 }),
     Case(name: "progressions automatic", subject: .harmony, begin: { _ in }, none: quiet, rules: { $0.divideBelow = 300 }, other: { $0.harmony.rounds = 1 }),
     Case(name: "by ear by hand", subject: .byEar, begin: { ($0.autoByEar, $0.byEar.keys) = (false, [MusicKey(rawValue: 7)]) }, none: { quiet(&$0); $0.byEar.showNew.toggle() }, rules: { $0.byEar.exact.toggle() }, other: { $0.byEar.keys = [MusicKey(rawValue: 5)] }),
@@ -130,7 +132,7 @@ part("shown") {
 
 part("list") {
     let paths = Settings().values.map(\.path)
-    expect("each of \(paths.count) settings has its place in Changes.swift: \(paths.filter { !Act.isKnown($0) })", paths.allSatisfy(Act.isKnown))
+    expect("each of \(paths.count) settings has its place in Changes.swift: \(paths.filter { !Effect.isKnown($0) })", paths.allSatisfy(Effect.isKnown))
 }
 part("twice") {
     let own = cases[1], (s, settings) = open(own), r = s.r
@@ -190,7 +192,7 @@ part("rest") {
 part("free tempo") {
     var (s, settings) = open(cases[1]) { $0.technique.isFree = true }; let r = s.r
     s.hand.go(Clock.now + 2); r.pause(); let own = r.passages[r.playing], number = r.playing
-    settings.theoryErrors = 8; r.adopt(settings); expect("free tempo: it goes on", r.passages[number] === own)
+    settings.errors = 8; r.adopt(settings); expect("free tempo: it goes on", r.passages[number] === own)
     settings.technique.isFree = false; r.adopt(settings); expect("a beat instead: another one", r.passages[number] !== own && !r.isFree)
     r.resume(); s.hand.go(Clock.now + 60) { r.answered > number }; expect("it is judged with the beat", r.answered > number)
 }
@@ -224,13 +226,13 @@ part("questions") {
     var settings = Settings(); settings.autoNotes = false; settings.autoChords = false
     let folder = URL(fileURLWithPath: ProcessInfo.processInfo.environment["HOMEDIR"]!).appending(path: UUID().uuidString), st = Statistics(folder.appending(path: "s"))
     let notes = Trainer(Player(), st, Course(.notes, settings, folder.appending(path: "n"))), chords = ChordTrainer(Player(), st, Course(.chords, settings, folder.appending(path: "c")))
-    (notes.kept, notes.settings) = (([64], false, true), settings); settings.theoryErrors = 7; notes.adopt(settings)
+    (notes.kept, notes.settings) = (([64], false, true), settings); settings.errors = 7; notes.adopt(settings)
     expect("notes: the open question stays with its misses", notes.kept?.question == [64] && notes.kept?.isCounted == true)
     settings.keys = [0]; notes.adopt(settings); expect("notes: E goes where only C is chosen: \(notes.gone ?? "nothing said")", notes.kept == nil && notes.gone != nil)
     settings.autoNotes = false
     let asker = Asker(Player(), st, Course(.notes, settings, folder.appending(path: "b"))); asker.settings = settings
     if let item = settings.heard.list.first(where: { !Quiz.kind($0)!.hasBeat }), let key = settings.heard.keys(for: item, all: false).first, let own = Question(item, in: key, tempo: 90, given: true, bass: 72, upper: 40) {
-        asker.kept = (own, false, false, 2, true); settings.chordErrors = 8; asker.adopt(settings)
+        asker.kept = (own, false, false, 2, true); settings.errors = 8; asker.adopt(settings)
         expect("by ear: \(item) stays with its 2 misses", asker.gone == nil && asker.kept?.misses == 2 && asker.kept?.isCounted == true)
         settings.heard.keys.remove(key); asker.adopt(settings); expect("by ear: \(key.name) is no longer chosen, its question goes: \(asker.gone ?? "nothing said")", asker.kept == nil && asker.gone != nil)
     } else { expect("a question by ear is made", false) }
@@ -248,7 +250,7 @@ part("rows") {
         ear.settings = settings; ear.part = own ? .notes : .short; (ear.notes.settings, ear.short.settings) = (settings, settings)
         guard ear.take(question, false), ear.rows.phase == .playing else { expect("\(name) is played", false); continue }
         ear.stop(); let r = ear.rows, first = r.passages[0]
-        settings.theoryErrors = 7; ear.adopt(settings); expect("\(name): it goes on", ear.part == .rows && r.passages[0] === first && r.phase == .paused && ear.gone == nil)
+        settings.errors = 7; ear.adopt(settings); expect("\(name): it goes on", ear.part == .rows && r.passages[0] === first && r.phase == .paused && ear.gone == nil)
         if own { settings.spacing += 0.5 } else { settings.heard.tempo = 60 }
         ear.adopt(settings); expect("\(name) at another tempo: \(first.tempo), then \(r.passages[0].tempo), the same notes", ear.part == .rows && r.passages[0] !== first && r.passages[0].tempo < first.tempo && r.passages[0].piece.notes.map(\.key) == first.piece.notes.map(\.key) && r.passages[0].tapping?.isHeard == true && r.passages.count == 2)
         ear.start(settings); expect("\(name): it is heard again", ear.part == .rows && r.phase == .playing); ear.stop()
