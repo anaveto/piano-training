@@ -242,7 +242,7 @@ import Testing
         while sessions.count < 6, practice.stage == .card, let block = practice.block {
             if block.goesOn { sessions[sessions.count - 1].append(block) } else { sessions.append([block]) }
             practice.begin()
-            for _ in 0..<200 where !practice.isOver() { Clock.now += 5; practice.practise() }
+            while !practice.isOver() { Clock.now += 5; practice.practise() }
             practice.finish(share: 1)
         }
         let whole = sessions.dropLast()
@@ -272,7 +272,7 @@ import Testing
         #expect(practice.block?.subject == .notes && practice.block?.goesOn == true)
     }
 
-    /// Two other fields come between two sessions of one, also when the app was closed in between; with less than three there are as many as can be.
+    /// Two other fields come between two sessions of one, also when the app was closed in between; with less than three there are as many as can be, as long as the others have something left.
     @Test(arguments: [true, false]) func twoOthersComeBetween(_ isClosed: Bool) throws {
         let all = Self.trainings.filter { $0 != .leads || LeadBook.isThere }.filter { $0 != .keys || Bank.isThere }
         for (off, gap) in [([], 2), ([.technique, .reading, .improvising, .ear, .rhythm, .pieces], 0), ([.technique, .reading, .improvising, .theory, .rhythm, .pieces], 0), ([.reading, .improvising, .ear, .rhythm, .pieces], 1)] as [([Field], Int)] {
@@ -284,6 +284,8 @@ import Testing
             var day = Rounds(all, settings, in: home), fields: [Field] = []
             day.practice.start()
             while fields.count < 12, day.practice.stage == .card, let block = day.practice.block {
+                let choice = Rota(courses: day.courses, all: day.courses, turns: .shared, settings: settings, without: []), near = fields.suffix(gap)
+                #expect(!near.contains(block.field) || !Field.allCases.contains { !near.contains($0) && !off.contains($0) && choice.start($0, strict: 0) != nil }, "\(block.field) after \(fields)")
                 fields.append(block.field)
                 day.practice.begin()
                 Clock.now += 60
@@ -295,7 +297,6 @@ import Testing
                 day.practice.start()
             }
             #expect(fields.count >= 6 && fields.allSatisfy { !off.contains($0) }, "\(fields)")
-            for (at, field) in fields.enumerated() { #expect(!fields[max(0, at - gap)..<at].contains(field), "\(fields)") }
         }
     }
 

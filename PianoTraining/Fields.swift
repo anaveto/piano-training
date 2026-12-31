@@ -152,7 +152,9 @@ struct Rota {
             return need
         }
         for part in course.parts where Self.isEndless(subject, part) && !Area(subject: subject, part: part).isOff(settings) && !list.contains(where: { $0.part == part }) {
-            list.append(need(course, part, course.isTrained(part) ? .free : .area, "Other music each time"))
+            var need = need(course, part, course.isTrained(part) ? .free : .area, "Other music each time")
+            if course.last(part) == nil { (need.last, need.isNew) = (course.lastNew * 1000, true) }
+            list.append(need)
         }
         // When each area had its turn, all of them together.
         if list.isEmpty, [.solo, .leads].contains(subject), !course.isSpent { list = [need(course, nil, .free, "It never runs out")] }
@@ -244,7 +246,13 @@ struct Rota {
         return own
     }
 
-    /// What comes next. What was broken off goes on. Technique opens the day. Else the field that waited longest, by days, of those the weakest; when each had its turn, the one
+    /// The first check-up that waits in these fields, by the order of the trainings. `isAsked`: only one that was asked for or begun.
+    private func checkUp(_ fields: [Field], isAsked: Bool = false) -> Practice.Need? {
+        let all = fields.flatMap { lines($0, rests: false) }.map(\.need).filter { $0.kind == .checkUp && (!isAsked || courses[$0.subject]?.isPlacing == true) }
+        return Self.checks.lazy.compactMap { subject in all.first { $0.subject == subject } }.first
+    }
+
+    /// What comes next. A check-up that was asked for comes first, as its page says. What was broken off goes on. Technique opens the day. Else the field that waited longest, by days, of those the weakest; when each had its turn, the one
     /// that is farthest behind its share of the time. None comes again before others had theirs: as many as are set, or as there are.
     func next() -> Practice.Need? {
         let had = turns.sessions(today), open = Field.allCases.filter { settings.plan[$0] > 0 && start($0, strict: 0) != nil }, shares = shares(open)
@@ -253,11 +261,12 @@ struct Rota {
             let days = field.subjects.compactMap { courses[$0]?.lastDay }.max() ?? -1
             return max((turns.last[field.rawValue] ?? -1000) / 1000, days)
         }
+        if let own = checkUp(open, isAsked: true) { return with(own) }
         if let field = had.last?.field, let own = lines(field, rests: false).first(where: \.need.isMidway)?.need { return with(own, had.last) }
         for between in stride(from: settings.plan.between, through: 0, by: -1) {
             let some = fields(between: between).filter(open.contains)
             guard !some.isEmpty else { continue }
-            if let own = Self.checks.lazy.compactMap({ subject in some.lazy.flatMap { lines($0, rests: false) }.first { $0.need.kind == .checkUp && $0.need.subject == subject }?.need }).first { return with(own) }
+            if let own = checkUp(some) { return with(own) }
             if had.isEmpty, some.contains(.technique), let own = start(.technique, strict: 2) { return with(own) }
             let weak = Dictionary(uniqueKeysWithValues: some.map { ($0, weakness($0)) })
             let missing = some.filter { field in !had.contains { $0.field == field } }.sorted { (day($0), -weak[$0]!, -behind($0)) < (day($1), -weak[$1]!, -behind($1)) }, every = some.sorted { behind($0) > behind($1) }
