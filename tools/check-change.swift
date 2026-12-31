@@ -144,7 +144,8 @@ part("twice") {
 }
 /// What nobody plays well comes so many times and is over, whenever a setting is changed on the way: in each round, before each of the tries, by a rule and by one of what comes later.
 part("tries") {
-    let own = [0, 7, 8, 13, 14].map { cases[$0] } + [Case(name: "rhythm to copy", subject: .rhythm, begin: { ($0.autoRhythm, $0.rhythm.kind, $0.practiceLow, $0.practiceHigh) = (false, .echo, 95, 100) }, none: quiet, rules: quiet, other: quiet)]
+    let names = ["reading by hand", "reading automatic", "lead sheets by hand", "lead sheets automatic", "transposing by hand", "progressions automatic", "by ear by hand", "by ear in time", "by ear automatic"]
+    let own = names.map { name in cases.first { $0.name == name }! } + [Case(name: "rhythm to copy", subject: .rhythm, begin: { ($0.autoRhythm, $0.rhythm.kind, $0.practiceLow, $0.practiceHigh) = (false, .echo, 95, 100) }, none: quiet, rules: quiet, other: quiet)]
     for one in own { for (kind, change) in [("nothing", { _ in }), ("a rule", { ($0.timing, $0.leads.timing, $0.rhythm.share, $0.byEar.exact) = ($0.timing + 1, $0.leads.timing + 1, $0.rhythm.share + 1, !$0.byEar.exact) }), ("the metronome", { $0.earMetronome.toggle(); $0.countdown += 1 }),
                                                  ("the order", { $0.gap += 1; $0.byEarRule.known += 1 }), ("the tempo", { $0.byEar.tempo += 6 }), ("free tempo", { $0.byEar.isFree.toggle() }), ("fewer tries", { $0.replayMost = 3 })] as [(String, Change)] {
         if ["the tempo", "free tempo"].contains(kind), one.subject != .byEar { continue }
@@ -180,7 +181,7 @@ part("tries") {
             if notes(next) == notes(first) { odd.append("round \(stop): the same once more after \(tried) tries") }
             r.stop()
         }
-        expect("\(one.name), nobody plays it well, \(kind) is changed in \(kind == "nothing" ? "none" : "each of \(rounds)") rounds: 4 tries, then another one \(odd.prefix(4))", odd.isEmpty && (kind == "nothing" || rounds > (one.name == "by ear automatic" ? 1 : 3)))
+        expect("\(one.name), nobody plays it well, \(kind) is changed in \(kind == "nothing" ? "none" : "each of \(rounds)") rounds: 4 tries, then another one \(odd.prefix(4))", odd.isEmpty && (kind == "nothing" || rounds > (["by ear by hand", "by ear automatic"].contains(one.name) ? 1 : 3)))
     } }
 }
 part("rest") {
