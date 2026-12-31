@@ -496,7 +496,7 @@ struct PracticeRows: Rowed {
             Section {
                 Number("A session takes about", "What is begun is finished with all its tries, also after this time. Something else of the same field follows only if the session then ends nearer to it, by how long such a thing takes you.", usual: first.practiceBlock, $settings.practiceBlock, 1...60) { "\($0) min" }
                 Number("Other fields between two sessions of one", "So many come before technique, listening or any other field has its turn again. With fewer fields switched on it is as many as there are.", usual: first.plan.between, $settings.plan.between, 0...6) { "\($0)" }
-                Number("Questions in a row", "So many questions of one kind come in “Notes and chords by ear”, “Chord notation” and “Keys, intervals, analysis”. Then something else has its turn.", usual: first.plan.round, $settings.plan.round, 3...60) { "\($0)" }
+                Number("Questions in a row", "So many questions of one kind come in “Notes and chords by ear”, “Chord notation” and “Keys, intervals, analysis”, and so many melodies in free tempo in “Playing by ear”. Then something else has its turn.", usual: first.plan.round, $settings.plan.round, 3...60) { "\($0)" }
                 Number("New areas a day in each training", "Something new comes when all that was begun before had its turn. 0: nothing new.", usual: first.practiceNew, $settings.practiceNew, 0...5) { "\($0)" }
                 Number("What comes next is announced for", "How long the name of the next area is shown before it opens.", usual: first.practiceCard, $settings.practiceCard, 1...30) { "\($0) s" }
                 DayRow()

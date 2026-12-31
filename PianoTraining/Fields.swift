@@ -38,7 +38,7 @@ enum Field: String, Codable, CaseIterable, Identifiable {
 struct Plan: Codable, Equatable {
     /// So many other fields come before one has its turn again.
     var between = 2
-    /// Questions of one kind in a row, then something else.
+    /// Questions of one kind or melodies in free tempo in a row, then something else.
     var round = 12
     /// So much of a hundred minutes each field is to have. The marks of the piano syllabus, with improvising and theory where other schools examine them.
     var technique = 22, pieces = 22, reading = 23, improvising = 11, ear = 9, theory = 9, rhythm = 4
@@ -114,14 +114,17 @@ struct Rota {
     let without: Set<Subject>
 
     /// How long one thing takes with all its tries, in seconds: as the logs of December 2026 have it, until this player's own time is known.
-    static let usual: [String: Double] = ["round notes": 64, "round chords": 49, "round theory": 192, "byEar": 57, "keys": 147, "keys free": 52, "rhythm": 222, "technique": 240, "technique Dynamics": 240, "passages": 220, "harmony": 300]
+    static let usual: [String: Double] = ["round notes": 64, "round chords": 49, "round theory": 192, "byEar": 57, "round byEar": 100, "keys": 147, "keys free": 52, "rhythm": 222, "technique": 240, "technique Dynamics": 240, "passages": 220, "harmony": 300]
 
     private var today: Int { courses.values.first?.today() ?? 0 }
     /// Other music or other questions each time: it may come again on the same day.
     static func isEndless(_ subject: Subject, _ part: String) -> Bool { [.keys, .chords].contains(subject) || subject == .byEar && part == Quiz.Kind.melody.rawValue }
 
+    /// Over within some seconds, so that some of them in a row are one thing: questions, and melodies that are looked for in free tempo.
+    static func isBrief(_ subject: Subject, _ settings: Settings) -> Bool { [.notes, .chords, .theory].contains(subject) || subject == .byEar && settings.byEar.isFree }
+
     /// What can come is looked up once for each decision.
-    final class Memo { var open: [String: [Practice.Need]] = [:] }
+    final class Memo { var open: [String: [Practice.Need]] = [:], level: [Field: Double?] = [:] }
     let memo = Memo()
     private func open(_ subject: Subject, _ field: Field) -> [Practice.Need] {
         let id = subject.rawValue + field.rawValue
@@ -142,7 +145,7 @@ struct Rota {
         }
         if course.awaitsPlacement { return subject == .passages ? [] : [Practice.Need(subject: subject, part: nil, kind: .checkUp, strength: 0, reason: "Check-up: finds where to begin", last: -2)] }
         var list = course.areas(new: settings.practiceNew).filter { Field($0.area) == field && ($0.area.isOwn || !without.contains($0.area.home)) }.map { own in
-            var need = need(course, own.area.part, .area, reason(course, own))
+            var need = need(course, own.area.part, .area, "")
             // A new one has its turn when all others had theirs since the last new one.
             need.last = own.isNew ? course.lastNew * 1000 : need.last
             (need.isMidway, need.isNew) = (course.isMidway(own.area.part), own.isNew)
@@ -158,10 +161,19 @@ struct Rota {
 
     private func need(_ course: Course, _ part: String?, _ kind: Practice.Kind, _ reason: String) -> Practice.Need {
         let id = Area(subject: course.subject, part: part ?? "").id, day = part.map(course.last) ?? course.lastDay
-        return Practice.Need(subject: course.subject, part: part, kind: kind, strength: part.map(course.strength) ?? course.strength, reason: reason, last: max(turns.last[id] ?? -1, day.map { Turns.number($0) } ?? -1))
+        return Practice.Need(subject: course.subject, part: part, kind: kind, strength: 0, reason: reason, last: max(turns.last[id] ?? -1, day.map { Turns.number($0) } ?? -1))
     }
 
-    private func reason(_ course: Course, _ own: Course.Waiting) -> String {
+    /// With how firm it is and why it comes. To work that out for all that could come takes longer than the choice, which does not ask for it.
+    private func told(_ need: Practice.Need) -> Practice.Need {
+        guard need.kind != .checkUp, let course = courses[need.subject] else { return need }
+        var own = need
+        own.strength = need.part.map(course.strength) ?? course.strength
+        if need.reason.isEmpty { own.reason = reason(course, own) }
+        return own
+    }
+
+    private func reason(_ course: Course, _ own: Practice.Need) -> String {
         let share = SkillReport.percent(own.strength), learned = own.strength < 0.005 ? "not learned yet" : "\(share) learned"
         if own.area.isOwn { return "Added by you: " + learned }
         if let call = course.call(own.area.part) { return "Goes wrong in music: \(call.ability.name.replacingOccurrences(of: "In music: ", with: "")), \(SkillReport.percent(call.share)) right" }
@@ -195,7 +207,7 @@ struct Rota {
     func follow(_ session: Turns.Session, _ spent: Double, most: Double, but done: Practice.Need?, length: (Practice.Need) -> Double) -> Practice.Need? {
         for rests in [true, false] {
             let all = lines(session.field, rests: rests, but: done).enumerated().sorted { (session.lines[$0.element.line] ?? 0, waited($0.element.line, $0.element.need), $0.offset) < (session.lines[$1.element.line] ?? 0, waited($1.element.line, $1.element.need), $1.offset) }.map(\.element.need)
-            if let own = all.first(where: { spent + length($0) / 2 < most }) { return own }
+            if let own = all.first(where: { spent + length($0) / 2 < most }) { return told(own) }
         }
         return nil
     }
@@ -203,7 +215,7 @@ struct Rota {
     func shortest(_ field: Field, but done: Practice.Need?, length: (Practice.Need) -> Double) -> Double? { lines(field, rests: false, but: done).map { length($0.need) }.min() }
 
     /// All that waits for its turn, without what never runs out.
-    var waiting: [Practice.Need] { Field.allCases.flatMap { field in field.subjects.flatMap { open($0, field) } }.filter { $0.kind != .free }.enumerated().sorted { ($0.element.last, $0.offset) < ($1.element.last, $1.offset) }.map(\.element) }
+    var waiting: [Practice.Need] { Field.allCases.flatMap { field in field.subjects.flatMap { open($0, field) } }.filter { $0.kind != .free }.enumerated().sorted { ($0.element.last, $0.offset) < ($1.element.last, $1.offset) }.map { told($0.element) } }
 
     /// The fields that have something, without those that had their turn too short ago.
     private func fields(between: Int) -> [Field] {
@@ -225,7 +237,12 @@ struct Rota {
         let others = Field.allCases.filter { $0 != field }.compactMap(level)
         return others.isEmpty ? 1 : min(4, max(1, pow(2, others.reduce(0, +) / Double(others.count) - own)))
     }
-    func level(_ field: Field) -> Double? { field.subjects.compactMap { subject in courses[subject].flatMap { $0.awaitsPlacement ? nil : $0.level } }.min() }
+    func level(_ field: Field) -> Double? {
+        if let own = memo.level[field] { return own }
+        let own = field.subjects.compactMap { subject in courses[subject].flatMap { $0.awaitsPlacement ? nil : $0.level } }.min()
+        memo.level.updateValue(own, forKey: field)
+        return own
+    }
 
     /// What comes next. What was broken off goes on. Technique opens the day. Else the field that waited longest, by days, of those the weakest; when each had its turn, the one
     /// that is farthest behind its share of the time. None comes again before others had theirs: as many as are set, or as there are.
@@ -249,7 +266,7 @@ struct Rota {
         return nil
     }
     private func with(_ need: Practice.Need, _ session: Turns.Session? = nil) -> Practice.Need {
-        var own = need
+        var own = told(need)
         own.goesOn = session != nil
         return own
     }

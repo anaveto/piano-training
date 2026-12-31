@@ -141,18 +141,18 @@ extension Course {
     }
 
     /// An area that can come now.
-    struct Waiting { let area: Area, strength: Double, isNew: Bool }
+    struct Waiting { let area: Area, isNew: Bool }
 
     /// Those at work that were not trained today, and the next one that was not begun, `new` a day. How weak it is the check-up has found; of equal ones the first of the path comes.
     func areas(new: Int) -> [Waiting] {
         let every = parts.filter { !Area(subject: subject, part: $0).isOff(settings) }, own = every.filter(isOwn), open = every.filter { !isOwn($0) && !isTrained($0) && hasWork($0) }
         // Of the user's own all come, however many are new or weak.
-        let work = (own.filter { !isTrained($0) && hasWork($0) } + open.filter { isAtWork($0) || call($0) != nil }).map { Waiting(area: Area(subject: subject, part: $0), strength: strength($0), isNew: false) }
+        let work = (own.filter { !isTrained($0) && hasWork($0) } + open.filter { isAtWork($0) || call($0) != nil }).map { Waiting(area: Area(subject: subject, part: $0), isNew: false) }
         let fresh = begunToday < new ? open.filter { !isAtWork($0) && call($0) == nil } : []
         guard let first = fresh.first else { return work }
         // Where it goes item by item, nothing was shown of these yet.
-        let next = climbs || subject == .keys ? fresh.map { (part: $0, strength: strength($0)) }.min { ($0.strength * 100).rounded() < ($1.strength * 100).rounded() }! : (part: first, strength: 0)
-        return work + [Waiting(area: Area(subject: subject, part: next.part), strength: next.strength, isNew: true)]
+        let next = climbs || subject == .keys ? fresh.map { (part: $0, strength: strength($0)) }.min { ($0.strength * 100).rounded() < ($1.strength * 100).rounded() }!.part : first
+        return work + [Waiting(area: Area(subject: subject, part: next), isNew: true)]
     }
 
     /// Below this an area at work is weak.

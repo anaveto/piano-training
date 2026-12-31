@@ -252,6 +252,26 @@ import Testing
         #expect(whole.contains { Set($0.map(\.subject)).isSuperset(of: [.chords, .theory]) }, "\(whole.map { $0.map(\.title) })")
     }
 
+    /// So many melodies in free tempo are one thing, as questions are, before something else of the field follows; in time each is one.
+    @Test(arguments: [true, false]) func melodiesComeInARow(_ isFree: Bool) throws {
+        var settings = Settings()
+        settings.byEar.isFree = isFree
+        let practice = Rounds([.byEar, .notes], settings).practice
+        practice.start()
+        for _ in 0..<3 where practice.block?.subject != .byEar {
+            practice.begin()
+            while !practice.isOver() { Clock.now += 5; practice.practise() }
+            practice.finish(share: 1)
+        }
+        try #require(practice.block?.subject == .byEar)
+        practice.begin()
+        var count = 0
+        while !practice.isOver(), count < 100 { count += 1; Clock.now += 5; practice.practise() }
+        #expect(count == (isFree ? settings.plan.round : 1))
+        practice.finish(share: 1)
+        #expect(practice.block?.subject == .notes && practice.block?.goesOn == true)
+    }
+
     /// Two other fields come between two sessions of one, also when the app was closed in between; with less than three there are as many as can be.
     @Test(arguments: [true, false]) func twoOthersComeBetween(_ isClosed: Bool) throws {
         let all = Self.trainings.filter { $0 != .leads || LeadBook.isThere }.filter { $0 != .keys || Bank.isThere }

@@ -139,7 +139,7 @@ final class Practice {
     struct Need: Equatable {
         let subject: Subject, part: String?, kind: Kind
         /// How firm it is, 0 to 1.
-        let strength: Double, reason: String
+        var strength: Double, reason: String
         /// The number of its last turn (Fields.swift).
         var last = -1
         /// It was begun today and is not put away; it goes on in the session that was broken off.
@@ -299,14 +299,16 @@ final class Practice {
         guard stage == .training, let block, let course = courses[block.subject] else { return true }
         let time = block.seconds + after
         if ends(block, course, time) { return true }
-        if asked % step(block) == 0 { learn(block, until: time) }
+        if asked % step(block) == 0 {
+            learn(block, until: time)
+            look()
+        }
         asked += 1
-        look()
         return false
     }
 
     /// So many questions are one thing, like one piece of music or one exercise.
-    private func step(_ block: Block) -> Int { block.kind != .checkUp && [.notes, .chords, .theory].contains(block.subject) ? max(1, settings.plan.round) : 1 }
+    private func step(_ block: Block) -> Int { block.kind != .checkUp && Rota.isBrief(block.subject, settings) ? max(1, settings.plan.round) : 1 }
 
     private func ends(_ block: Block, _ course: Course, _ time: Double) -> Bool {
         if over(isLeft, "it was switched off") { return true }
@@ -353,7 +355,7 @@ final class Practice {
     private func length(_ need: Need) -> Double { need.kind == .checkUp ? 150 : Self.lengths[kind(need)] ?? Rota.usual[kind(need)] ?? 120 }
     /// What is of one kind takes about as long.
     private func kind(_ need: Need) -> String {
-        (need.kind == .checkUp ? "check-up " : [.notes, .chords, .theory].contains(need.subject) ? "round " : "") + need.subject.rawValue + ([Area.free, Area.dynamics].contains(need.part) ? " \(need.part!)" : "")
+        (need.kind == .checkUp ? "check-up " : Rota.isBrief(need.subject, settings) ? "round " : "") + need.subject.rawValue + ([Area.free, Area.dynamics].contains(need.part) ? " \(need.part!)" : "")
     }
     private static var lengths: [String: Double] {
         get { UserDefaults.standard.dictionary(forKey: "usualLengths") as? [String: Double] ?? [:] }

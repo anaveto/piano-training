@@ -173,7 +173,7 @@ func round(of climb: Climb, _ isClean: Bool) -> Climb.Turn { if case .free = cli
                 // Where nothing new is left, nearly all is right.
                 let isLearned = course.items(.waiting).isEmpty
                 var previous: [Int] = [], rounds = 0
-                let inRow = [.notes, .chords, .theory].contains(block.subject) ? settings.plan.round : 1, before = sessions[sessions.count - 1].seconds
+                let inRow = Rota.isBrief(block.subject, settings) ? settings.plan.round : 1, before = sessions[sessions.count - 1].seconds
                 func note(_ seconds: Double) {
                     sessions[sessions.count - 1].seconds += seconds
                     report.time[block.subject, default: 0] += seconds
