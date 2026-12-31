@@ -102,7 +102,7 @@ func round(of climb: Climb, _ isClean: Bool) -> Climb.Turn { if case .free = cli
         // A copy that cannot be written to.
         root = FileManager.default.temporaryDirectory.appending(path: "check-practice-\(ProcessInfo.processInfo.processIdentifier)")
         try! FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
-        try! FileManager.default.copyItem(at: URL(fileURLWithPath: from), to: root.appending(path: "course"))
+        given(try FileManager.default.copyItem(at: URL(fileURLWithPath: from), to: root.appending(path: "course")))
         try! FileManager.default.setAttributes([.posixPermissions: 0o500], ofItemAtPath: root.appending(path: "course").path)
     }
     let statistics = Statistics(root.appending(path: "statistics")); statistics.idle = 300

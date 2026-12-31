@@ -17,7 +17,7 @@ func notes(_ sheet: Sheet) -> [(bar: Int, spot: CGPoint, key: Int)] {
     sheet.bars.enumerated().flatMap { bar, own in own.voices.flatMap { $0.events.flatMap { event in event.pitches.map { (bar, event.spot ?? .zero, $0.key) } } } }
 }
 
-let lines = try String(contentsOfFile: CommandLine.arguments[1], encoding: .utf8).split(separator: "\n").map { $0.components(separatedBy: "\t") }, folder = URL(fileURLWithPath: CommandLine.arguments[2])
+let lines = given(try String(contentsOfFile: CommandLine.arguments[1], encoding: .utf8)).split(separator: "\n").map { $0.components(separatedBy: "\t") }, folder = URL(fileURLWithPath: CommandLine.arguments[2])
 var times: [Double] = [], count = 0, kinds: [String: Int] = [:]
 for line in lines {
     guard line.count == 3, let image = picture(line[1]), let file = FileManager.default.contents(atPath: line[2]) else { check(false, "no files for \(line[0])"); continue }
@@ -47,7 +47,7 @@ for line in lines {
     let out: [String: Any] = ["notes": zip(notes(sheet), notes(new)).map { [$0.bar, Int($0.spot.x), Int($0.spot.y), $0.key, $1.key] },
                               "changes": changes.map { ["kind": $0.kind.rawValue, "words": $0.words, "staff": $0.staff, "notes": $0.notes.map { [$0.bar, Int($0.spot.x), Int($0.spot.y), $0.rank] }] as [String: Any] },
                               "doubts": doubts.map { ["words": $0.words, "staff": $0.staff, "notes": $0.notes.map { [$0.bar, Int($0.spot.x), Int($0.spot.y), $0.rank] }] as [String: Any] }]
-    try JSONSerialization.data(withJSONObject: out).write(to: folder.appending(path: line[0] + ".json"))
+    given(try JSONSerialization.data(withJSONObject: out).write(to: folder.appending(path: line[0] + ".json")))
     print("    \(line[0]): \(changes.map(\.words).joined(separator: " ")) \(doubts.isEmpty ? "" : "Doubts: \(doubts.count)") \(String(format: "%.2f s", times.last!))")
 }
 check(!times.isEmpty, "\(times.count) pages, \(count) changes \(kinds.sorted { $0.key < $1.key }.map { "\($0.key) \($0.value)" }); seconds a page: \(times.sorted().dropFirst(times.count / 2).first.map { String(format: "%.2f", $0) } ?? "-"), at most \(String(format: "%.2f", times.max() ?? 0))")

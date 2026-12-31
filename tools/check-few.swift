@@ -148,13 +148,13 @@ func turn(_ climb: Climb, _ isClean: Bool) -> Climb.Turn { if case .free = climb
     changed.take(longer)
     check(changed.excerpts.map(\.bars) == [0..<4], "a bar that is added is practised, too")
 }
-try MainActor.assumeIsolated { try exercises(URL(fileURLWithPath: CommandLine.arguments[1])) }
+MainActor.assumeIsolated { carryOut { try exercises(URL(fileURLWithPath: CommandLine.arguments[1])) } }
 
 guard CommandLine.arguments.count > 2 else {
     print(failed == 0 ? "all right" : "\(failed) bad")
     exit(failed == 0 ? 0 : 1)
 }
-let lines = try String(contentsOfFile: CommandLine.arguments[2], encoding: .utf8).split(separator: "\n").map { $0.components(separatedBy: "\t") }, wide = Double(ProcessInfo.processInfo.environment["WIDE"] ?? "2000")!
+let lines = given(try String(contentsOfFile: CommandLine.arguments[2], encoding: .utf8)).split(separator: "\n").map { $0.components(separatedBy: "\t") }, wide = Double(ProcessInfo.processInfo.environment["WIDE"] ?? "2000")!
 var (pagesRead, bars, alone, times) = (0, 0, 0, [Double]())
 for line in lines {
     guard let image = picture(line[1]) else { check(false, "no picture \(line[0])"); continue }

@@ -21,7 +21,7 @@ func scores(_ file: String) throws -> [(String, Sheet)] {
     return out
 }
 
-let all = try scores(CommandLine.arguments[1])
+let all = given(try scores(CommandLine.arguments[1]))
 var lengths: [Int: Int] = [:]
 for (name, sheet) in all {
     let work = Work(id: "x", sheet: sheet, source: .own), sections = work.sections

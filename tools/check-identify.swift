@@ -65,12 +65,12 @@ check(isElise(all.find(moved, shifts: Array(-6...6))[0]), "in every key it is fo
 let own = [60, 61, 73, 42, 90, 55, 37, 81, 66, 102, 48, 59, 71, 33, 64, 87, 45, 78, 52, 69, 94, 40, 75, 57, 83, 36, 62, 99, 50, 74, 43, 88, 65, 54, 79, 47, 91, 58, 70, 39].enumerated().map { note(0.4 * Double($0.offset), $0.element) }
 check(Likelihood.likely(all.find(own), own, isPage: false) == 0, "keys without music are nothing likely")
 let folder = FileManager.default.temporaryDirectory.appending(path: "check-identify-\(getpid())")
-try Known.write([Known(id: "own-1", title: "Mine", composer: "", own)], folder)
+given(try Known.write([Known(id: "own-1", title: "Mine", composer: "", own)], folder))
 let known = Known.read(folder)
 found = all.find(own, known: known.map(\.score))
 check(known.count == 1 && found[0].piece == -1 && found[0].worth > 0.95 && Likelihood.likely(found, own, isPage: false) == 1, "named, kept, read again and found")
 check(all.notes(found[0], known: known.map(\.score)).map(\.key) == own.map(\.key), "and heard as it was played")
-try FileManager.default.removeItem(at: folder)
+given(try FileManager.default.removeItem(at: folder))
 
 // A long recording: a whole one of the collection.
 if let long = all.items.indices.filter({ all.items[$0].notes > 4000 && all.items[$0].notes < 6000 }).last {
@@ -81,8 +81,8 @@ if let long = all.items.indices.filter({ all.items[$0].notes > 4000 && all.items
 
 if files.count == 4 {
     struct Answer: Decodable { let i: Int, src: String, kind: String, n: Int, `where`: String, name: String, a: [[Double]], b: [[Double]], right: [Int] }
-    let raw = try Data(contentsOf: files[1].appendingPathExtension("bin")), answers = try JSONDecoder().decode([Answer].self, from: Data(contentsOf: files[1].appendingPathExtension("json")))
-    let units = try JSONSerialization.jsonObject(with: Data(contentsOf: files[2])) as! [[Any]], original = units.map { ($0[0] as! NSNumber).intValue }
+    let raw = given(try Data(contentsOf: files[1].appendingPathExtension("bin"))), answers = given(try JSONDecoder().decode([Answer].self, from: Data(contentsOf: files[1].appendingPathExtension("json"))))
+    let units = given(try JSONSerialization.jsonObject(with: Data(contentsOf: files[2])) as? [[Any]], "UNITS.json is no list of lists"), original = units.map { given($0.first as? NSNumber, "a unit has no number").intValue }
     var at = 0
     func number() -> Int { defer { at += 4 }; return Int(raw.withUnsafeBytes { Int32(littleEndian: $0.loadUnaligned(fromByteOffset: at, as: Int32.self)) }) }
     struct Sum { var count = 0, first = [0, 0], five = [0, 0], same = 0, apart: [Double] = [], times: [Double] = [] }
@@ -110,13 +110,13 @@ if files.count == 4 {
         print(String(format: "%4d", n), "\(sum.count):", "\(share(sum.first[0])) / \(share(sum.first[1]))", " \(share(sum.five[0])) / \(share(sum.five[1]))", " \(share(sum.same)) %", String(format: "%.4f", sum.apart.reduce(0, +) / Double(max(1, sum.apart.count))), shown(sum.times))
         check(abs(sum.first[0] - sum.first[1]) * 100 <= max(100, sum.count), "\(n) notes: within 1 % of that program")
     }
-    try table.write(to: files[3], atomically: true, encoding: .utf8)
+    given(try table.write(to: files[3], atomically: true, encoding: .utf8))
 }
 if files.count > 4, files[1].lastPathComponent == "pages" {
     struct Page: Decodable { let page: String, scores: [[Piece]]?, aria: [[Piece]]? }
     enum Piece: Decodable { case number(Double), text(String)
         init(from decoder: Decoder) throws { let one = try decoder.singleValueContainer(); if let value = try? one.decode(Double.self) { self = .number(value) } else { self = .text(try one.decode(String.self)) } } }
-    let list = PieceList(files[3]), pages = try JSONDecoder().decode([Page].self, from: Data(contentsOf: files[2]))
+    let list = PieceList(files[3]), pages = given(try JSONDecoder().decode([Page].self, from: Data(contentsOf: files[2])))
     var near = 0, count = 0, times: [Double] = []
     for page in pages {
         guard let data = try? Data(contentsOf: files[4].appending(path: page.page + ".musicxml")), let sheet = try? Sheet(file: data) else { print("not opened: \(page.page)"); continue }
@@ -129,7 +129,7 @@ if files.count > 4, files[1].lastPathComponent == "pages" {
         print("PAGE \(page.page) \(notes.count) notes, that program \(theirs):", names.joined(separator: " | "), Likelihood.likely(found, notes, isPage: true) > 0 ? "LIKELY" : "")
     }
     print("\(count) pages, \(near) as near as 0.03 to that program;", shown(times))
-    for line in try String(contentsOf: files[4].appending(path: "words.jsonl"), encoding: .utf8).split(separator: "\n") {
+    for line in given(try String(contentsOf: files[4].appending(path: "words.jsonl"), encoding: .utf8)).split(separator: "\n") {
         guard let own = try? JSONSerialization.jsonObject(with: Data(line.utf8)) as? [String: Any], let lines = own["lines"] as? [[String: Any]] else { continue }
         let words = lines.filter { ($0["y"] as? Double ?? 1) < 0.4 }.compactMap { $0["text"] as? String }
         if let work = Heading(words).work(in: list) { print("WORDS \((own["file"] as? String ?? "").split(separator: "/").last ?? ""): \(list.composer(work)), \(work.title)   <- \(words.joined(separator: " / ").prefix(150))") }

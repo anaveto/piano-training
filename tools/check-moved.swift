@@ -42,9 +42,9 @@ func items(_ file: URL) -> [String: Plain] { json(file)["items"] as? [String: Pl
 
     if CommandLine.arguments.count > 2 {
         let record = URL(fileURLWithPath: CommandLine.arguments[2]), copy = root.appending(path: "record")
-        try! files.copyItem(at: record.appending(path: "Application Support"), to: copy)
-        let plist = try! PropertyListSerialization.propertyList(from: Data(contentsOf: record.appending(path: "settings.plist")), format: nil) as! Plain
-        let settings = try! Settings(saved: plist["settings"] as! Data), old = try! JSONSerialization.jsonObject(with: plist["settings"] as! Data) as! Plain, own = old["byEar"] as! Plain
+        given(try files.copyItem(at: record.appending(path: "Application Support"), to: copy))
+        let plist = given(try PropertyListSerialization.propertyList(from: Data(contentsOf: record.appending(path: "settings.plist")), format: nil) as? Plain, "settings.plist is no dictionary"), data = given(plist["settings"] as? Data, "settings.plist has no settings")
+        let settings = given(try Settings(saved: data)), old = given(try JSONSerialization.jsonObject(with: data) as? Plain), own = given(old["byEar"] as? Plain, "the settings have no byEar")
         expect("the record: its settings go with the questions", settings.heard.spacing == own["spacing"] as! Double && settings.heard.tempo == own["tempo"] as! Int && settings.heard.keys == settings.byEar.keys
                && settings.heardRule == settings.byEarRule && settings.byEar.kinds == [.melody] && !settings.heard.kinds.contains(.melody) && settings.spacing == old["spacing"] as! Double)
         expect("the record: saved and read again", try! Settings(saved: JSONEncoder().encode(settings)) == settings)

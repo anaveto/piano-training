@@ -211,4 +211,4 @@ func check(_ right: Bool, _ what: String) {
     exit(failed == 0 ? 0 : 1)
 }
 extension Array { subscript(safe place: Int) -> Element? { indices.contains(place) ? self[place] : nil } }
-try MainActor.assumeIsolated { try go() }
+MainActor.assumeIsolated { carryOut(go) }
