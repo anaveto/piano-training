@@ -45,6 +45,8 @@ Tests use [Swift Testing](https://developer.apple.com/documentation/testing): on
 
 `tools/test.sh OUTPUT_DIR TEST...` runs them in the iPad simulator, with `tools/fakepiano.swift` as the keyboard. `tools/piano.sh OUTPUT_DIR` builds that keyboard alone, in a minute, and in two seconds while no file of the app has changed. TEST is a test of `UITests/*.swift`. The tests of Sight reading and Lead sheets need the [music files](music-files.md).
 
+The build lies in `build/dd-pages` of the tree and serves its next run; `OUTPUT_DIR/dd` is a link to it. A run beside another one of the same tree builds in its own `OUTPUT_DIR/dd` and deletes it at its end. `python3 tools/test_test_sh.py` checks this in a few seconds, without Xcode.
+
 What iPadOS makes of a print can be saved from its dialogue (share sign, "Save to Files"); the step `printed NAME` takes the file out of the simulator, and `tools/compare-print.swift` compares it page by page with the original. A test never taps "Print" in that dialogue: the simulator reaches the printers of the network.
 
 ## Check programs
