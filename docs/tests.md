@@ -49,7 +49,7 @@ The build lies in `build/dd-pages` of the tree and serves its next run; `OUTPUT_
 
 When the test keyboard's program ends before the test, the run ends, too, and `TEST.log` says why. After a change of `tools/test.sh`: `python3 -I tools/test_test.py`, seconds, without Xcode and the simulator.
 
-The test keyboards are Piano-A, Piano-B and SMK25Mini, which has 25 keys; the steps `add A`, `remove S` and so on switch them on and off. A line that the program cannot read is told as `NOT READ` in `TEST.piano.log`.
+The test keyboards are Piano-A, Piano-B and SMK25Mini, which has 25 keys; the steps `add A`, `remove S` and so on switch them on and off. `add C` is the SMK25Mini on its cable, under its other name. After `stands` all that the SMK25Mini sends has one time stamp, as from the real one by Bluetooth, until `goes`. A line that the program cannot read is told as `NOT READ` in `TEST.piano.log`.
 
 What iPadOS makes of a print can be saved from its dialogue (share sign, "Save to Files"); the step `printed NAME` takes the file out of the simulator, and `tools/compare-print.swift` compares it page by page with the original. A test never taps "Print" in that dialogue: the simulator reaches the printers of the network.
 

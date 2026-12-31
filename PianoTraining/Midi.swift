@@ -11,7 +11,7 @@ struct Keyboard: Identifiable, Equatable {
 }
 
 /// Lists the MIDI keyboards (Core MIDI sources plus Bluetooth MIDI devices in range), connects one of those that are paired: the one that was used last,
-/// or on the first page another one that is there while that one is not. Reports each key press and release, and sends notes to it.
+/// or another one that is there while that one is not. Reports each key press and release, and sends notes to it.
 @MainActor @Observable
 final class Midi: NSObject {
     /// One for the whole app: two would hear each key twice.
@@ -52,20 +52,21 @@ final class Midi: NSObject {
     @ObservationIgnored var silent = false { didSet { if silent != oldValue { setLocalControl() } } }
 
     var connected: Keyboard? { keyboards.first { $0.id == selectedID && $0.online } }
-    /// Seen for the first time.
-    var new: [Keyboard] { keyboards.filter { paired.book[$0.id] == nil } }
+    /// Seen for the first time. One that is played on its cable is not offered by Bluetooth, too.
+    var new: [Keyboard] {
+        keyboards.filter { one in paired.book[one.id] == nil && !(UUID(uuidString: one.id) != nil && keyboards.contains { $0.online && $0.id.hasPrefix("midi:") && paired.book[$0.id] != nil && Paired.isSame($0.name, one.name) }) }
+    }
 
     private var selectedName: String { paired.book.current?.name ?? "" }
-    /// The first page is open: there another paired keyboard takes over when the one in use is not there. A training that is open waits for its own.
-    @ObservationIgnored private var isOpen = false
-    /// Since when the one in use is waited for before another one takes over. Nothing: as long as it takes, because the user chose it.
-    @ObservationIgnored private var waitsSince: ContinuousClock.Instant? = .now
-    /// One that is on was there within 1.7 s of the start in 21 connections of 26 to 31 December 2026.
-    @ObservationIgnored private static let wait = Duration.seconds(3)
-    private var waits: Bool { waitsSince.map { .now - $0 < Self.wait } ?? true }
+    @ObservationIgnored private var takeover = Takeover(at: Midi.now)
+    private static var now: Double { AVAudioTime.seconds(forHostTime: mach_absolute_time()) }
+    /// The one before keeps its link until the one that the user chose has come: seen to go and to come again, it would take over.
+    @ObservationIgnored private var left: String?
     @ObservationIgnored private var client = MIDIClientRef()
     @ObservationIgnored private var port = MIDIPortRef()
-    @ObservationIgnored private var listening: MIDIEndpointRef = 0
+    /// Its ports: most have one.
+    @ObservationIgnored private var listening: [MIDIEndpointRef] = []
+    @ObservationIgnored private let arrivals = OSAllocatedUnfairLock(initialState: Arrivals())
     @ObservationIgnored private var output = MIDIPortRef()
     @ObservationIgnored private var destination: MIDIEndpointRef = 0
     /// The MIDI channel of the keyboard's last note.
@@ -96,26 +97,31 @@ final class Midi: NSObject {
         }
         NotificationCenter.default.addObserver(forName: Notification.Name(rawValue: MIDINetworkNotificationSessionDidChange), object: nil, queue: .main) { [weak self] _ in MainActor.assumeIsolated { self?.refresh() } }
         let begun = OSAllocatedUnfairLock<[UInt8]>(initialState: [])
-        let input = MIDIInputPortCreateWithProtocol(client, "Input" as CFString, ._1_0, &port) { [weak self, listener] list, _ in
-            let messages = list.unsafeSequence().flatMap { voiceMessages(Array($0.words())) }
+        let input = MIDIInputPortCreateWithProtocol(client, "Input" as CFString, ._1_0, &port) { [weak self, listener, arrivals] list, port in
+            let all = list.unsafeSequence().flatMap { voiceMessages(Array($0.words())) }, from = UInt(bitPattern: port)
+            let messages = arrivals.withLock { arrivals in all.filter { arrivals.takes($0, from: from) } }
             let exclusive = begun.withLock { rest in list.unsafeSequence().flatMap { exclusiveMessages(Array($0.words()), &rest) } }
             for message in exclusive {
                 log.notice("from the piano: \(message.map { String(format: "%02X", $0) }.joined(separator: " "), privacy: .public)")
                 DispatchQueue.main.async { self?.kawai.receive(message) }
             }
             listener.withLock { play in messages.forEach { play?($0[0] & 0xF0, $0[1], $0[2]) } }
-            let stamp = list.pointee.packet.timeStamp, moment = mach_absolute_time()
+            guard !messages.isEmpty else { return }
+            let stamp = list.pointee.packet.timeStamp, now = AVAudioTime.seconds(forHostTime: mach_absolute_time()), sent = stamp == 0 ? nil : AVAudioTime.seconds(forHostTime: stamp)
+            let (time, isFound) = arrivals.withLock { arrivals in
+                let stood = arrivals.clockStands
+                return (arrivals.time(sent, now: now), arrivals.clockStands && !stood)
+            }
+            if isFound { log.notice("the keyboard's clock stands: its keys count when they come") }
             for message in messages where message[0] & 0xF0 == 0xB0 && (64...67).contains(message[1]) {
-                DispatchQueue.main.async { self?.movePedal(Int(message[1]), message[2] >= 64, AVAudioTime.seconds(forHostTime: stamp == 0 || stamp > moment ? moment : stamp)) }
+                DispatchQueue.main.async { self?.movePedal(Int(message[1]), message[2] >= 64, time) }
             }
             // A note-on with velocity 0 is a release.
             let keys = messages.filter { $0[0] < 0xA0 }.map { (note: Int($0[1]), down: $0[0] >= 0x90 && $0[2] > 0, velocity: $0[2]) }
             guard !keys.isEmpty else { return }
-            let sent = list.pointee.packet.timeStamp, now = mach_absolute_time()
-            let late = sent == 0 || sent > now ? 0 : AVAudioTime.seconds(forHostTime: now - sent) * 1000
+            let late = max(0, now - (sent ?? now)) * 1000
             log.notice("keys \(keys.map { $0.down ? "+\($0.note) at \($0.velocity)" : "-\($0.note)" }.joined(separator: " "), privacy: .public) after \(late) ms")
             let channel = messages.last { $0[0] < 0xA0 }![0] & 0x0F
-            let time = AVAudioTime.seconds(forHostTime: sent == 0 || sent > now ? now : sent)
             DispatchQueue.main.async {
                 self?.channel = channel
                 keys.forEach { self?.moveKey($0.note, $0.down, time, Int($0.velocity)) }
@@ -175,14 +181,18 @@ final class Midi: NSObject {
         log.notice("keyboard chosen: \(keyboard.name)")
         leave(for: keyboard.id)
         if paired.book[keyboard.id] == nil { paired.pair(keyboard.id, keyboard.name, keys: keys) } else { paired.use(keyboard.id) }
-        waitsSince = nil
+        takeover.choose()
         refresh()
     }
 
-    /// The one in use gives way to another one: it gets its sound back, and its link ends.
+    /// The one in use gives way to another one: it gets its sound back, and its link ends when that one is connected.
     private func leave(for id: String) {
         guard let old = selectedID, old != id else { return }
         if silent { send([0xB0, 122, 127]) }
+        left = old
+    }
+
+    private func unlink(_ old: String) {
         guard UUID(uuidString: old) != nil else { return }
         if let peripheral = nearby[old] { central.cancelPeripheralConnection(peripheral) }
         MIDIBluetoothDriverDisconnect(old as CFString)
@@ -191,6 +201,7 @@ final class Midi: NSObject {
     /// It is new again.
     func forget(_ id: String) {
         if id == selectedID { leave(for: "") }
+        unlink(id)
         log.notice("keyboard forgotten: \(self.paired.book[id]?.name ?? id)")
         paired.forget(id)
         waitAnew()
@@ -198,24 +209,22 @@ final class Midi: NSObject {
 
     /// The one in use has its time to come before another one takes over.
     private func waitAnew() {
-        waitsSince = .now
+        takeover.begin(at: Self.now)
         refresh()
-        DispatchQueue.main.asyncAfter(deadline: .now() + .milliseconds(3100)) { self.refresh() }
     }
 
-    /// The first page opens or closes.
+    /// The first page opens or closes: only there new ones are looked for.
     func open(_ isOpen: Bool) {
-        self.isOpen = isOpen
         // A new one that was switched off meanwhile is not found again.
         if isOpen { nearby = nearby.filter { paired.book[$0.key] != nil || $0.value.state != .disconnected } }
         scan(isOpen)
-        if isOpen, connected == nil, waitsSince != nil { waitAnew() } else { refresh() }
+        refresh()
     }
 
     /// The app is in front again: what was switched on meanwhile is there. A question of the iPad, as before a first link, was only in front of it: what was chosen is still waited for.
-    func comeBack() { if connected == nil, waitsSince != nil { waitAnew() } else { refresh() } }
+    func comeBack() { if connected == nil, takeover.since != nil { waitAnew() } else { refresh() } }
     /// The app is left: what was chosen and has not come until now is waited for no longer than any other.
-    func goAway() { if connected == nil, waitsSince == nil { waitsSince = .now } }
+    func goAway() { takeover.leaveApp(at: Self.now) }
 
     private func scan(_ on: Bool) {
         guard central.state == .poweredOn else { return log.notice("no search for keyboards: Bluetooth is \(self.central.state.rawValue), 5 is on") }
@@ -223,7 +232,7 @@ final class Midi: NSObject {
     }
 
     func refresh() {
-        var online: [(id: String, name: String, source: MIDIEndpointRef)] = []
+        var sources: [MIDISource] = []
         for index in 0..<MIDIGetNumberOfSources() {
             let source = MIDIGetSource(index)
             let driver = string(source, kMIDIPropertyDriverOwner) ?? ""
@@ -245,44 +254,44 @@ final class Midi: NSObject {
             // The network session and the USB link to a Mac are always listed: the first is a keyboard once one is connected to it.
             let host = driver.contains("RTP") ? MIDINetworkSession.default().connections().first?.host.name : nil
             if offline != 0 || driver.contains("RTP") && host == nil || driver.contains("IDAM") { continue }
-            online.append((uuid ?? host.map { "net:\($0)" } ?? "midi:\(number)", host ?? name, source))
+            sources.append(MIDISource(ref: source, number: number, name: name, device: device, deviceName: string(device, kMIDIPropertyName), uuid: uuid, host: host))
         }
+        let online = paired.book.there(sources)
 
         online.forEach { paired.name($0.id, $0.name) }
-        if isOpen, let next = paired.book.next(there: online.map(\.id), waits: waits) {
+        if let next = takeover.next(paired.book, there: Set(online.map(\.id)), at: Self.now) {
             leave(for: next)
             paired.use(next)
         }
 
-        let source = online.first { $0.id == selectedID }?.source ?? 0
-        if source != listening {
-            if listening != 0 { MIDIPortDisconnectSource(port, listening) }
+        // By Bluetooth and on the cable at once, it is heard the way it is heard already: what comes both ways comes twice, some milliseconds apart.
+        let ways = online.filter { $0.id == selectedID }.map(\.ports), ports = ways.first { !Set($0).isDisjoint(with: listening) } ?? ways.first ?? []
+        if ports != listening {
+            listening.forEach { MIDIPortDisconnectSource(port, $0) }
+            arrivals.withLock { $0 = Arrivals() }
             // Of a pedal that was down when the link broke no end comes.
             if pedalsDown.contains(64) { onSustain?(false, AVAudioTime.seconds(forHostTime: mach_absolute_time())) }
             (pedalsDown, keysDown, keysTaken) = ([], [], [])
             Room.moved = 0
-            if source != 0 {
-                let status = MIDIPortConnectSource(port, source, nil)
-                log.notice("connected \(self.selectedName, privacy: .public) status=\(status)")
-                waitsSince = .now
+            if !ports.isEmpty {
+                let status = ports.map { MIDIPortConnectSource(port, $0, UnsafeMutableRawPointer(bitPattern: UInt($0))) }.first { $0 != noErr } ?? noErr
+                log.notice("connected \(self.selectedName, privacy: .public) status=\(status)\(ports.count > 1 ? " ports=\(ports.count)" : "", privacy: .public)")
+                if let left, left != selectedID { unlink(left) }
+                left = nil
             } else {
                 log.notice("disconnected \(self.selectedName, privacy: .public)")
-                // It went by itself. Where the user chose another one, that one is waited for and not left for this one again.
-                if waitsSince != nil {
-                    waitsSince = .now
-                    DispatchQueue.main.asyncAfter(deadline: .now() + .milliseconds(3100)) { self.refresh() }
-                }
             }
-            listening = source
-            destination = source == 0 ? 0 : destination(of: source)
+            listening = ports
+            destination = ports.first.map { destination(of: $0) } ?? 0
             receives = destination != 0
-            if source != 0, !receives { log.notice("\(self.selectedName) takes no notes: nothing can be sent to it, \(MIDIGetNumberOfDestinations()) outputs are there") }
+            if !ports.isEmpty, !receives { log.notice("\(self.selectedName) takes no notes: nothing can be sent to it, \(MIDIGetNumberOfDestinations()) outputs are there") }
             isTold = false
             setLocalControl()
             kawai.relink(receives)
         }
 
-        var list = online.map { Keyboard(id: $0.id, name: $0.name, online: true) }
+        var list: [Keyboard] = []
+        for own in online where !list.contains(where: { $0.id == own.id }) { list.append(Keyboard(id: own.id, name: own.name, online: true)) }
         for (id, peripheral) in nearby where !list.contains(where: { $0.id == id }) {
             list.append(Keyboard(id: id, name: paired.book[id]?.name ?? peripheral.name ?? "Bluetooth MIDI", online: false))
         }
@@ -293,13 +302,17 @@ final class Midi: NSObject {
             log.notice("keyboards: \(list.map { "\($0.name) \($0.online ? "there" : "away")" })")
         }
 
-        updateBluetoothLink()
+        // Another one is there, and its time comes.
+        if ports.isEmpty, let since = takeover.since, takeover.waits(at: Self.now), online.contains(where: { paired.book[$0.id] != nil }) {
+            DispatchQueue.main.asyncAfter(deadline: .now() + max(0, since + Takeover.wait - Self.now) + 0.1) { self.refresh() }
+        }
+        updateBluetoothLink(there: Set(online.map(\.id)))
     }
 
     /// Sends one message (status without channel, two data bytes), now or later: on the channel that the keyboard itself plays on, or on another one, counted from 0.
     func send(_ message: [UInt8], after seconds: Double = 0, channel other: UInt8? = nil) {
         guard destination != 0 else {
-            if !isTold { log.notice("nothing is sent: \(self.listening == 0 ? "no keyboard is connected" : "\(self.selectedName) takes no notes")") }
+            if !isTold { log.notice("nothing is sent: \(self.listening.isEmpty ? "no keyboard is connected" : "\(self.selectedName) takes no notes")") }
             return isTold = true
         }
         send([message.reduce(UInt32(0x20)) { $0 << 8 | UInt32($1) } | UInt32(other ?? channel) << 16], after: seconds)
@@ -349,12 +362,12 @@ final class Midi: NSObject {
 
     /// Core MIDI owns the Bluetooth link once its source is online; until then this app asks for the link.
     /// A connect request has no timeout: it completes when the keyboard is switched on.
-    private func updateBluetoothLink() {
+    private func updateBluetoothLink(there: Set<String>) {
         guard central?.state == .poweredOn else { return }
         for own in paired.book.all {
             guard let uuid = UUID(uuidString: own.id) else { continue }
-            // All at once, so that the other one is there when its turn comes.
-            let isWanted = listening == 0 && (own.id == selectedID || isOpen && waitsSince != nil)
+            // All of them, while none is connected: each is taken when it comes on.
+            let isWanted = listening.isEmpty && !there.contains(own.id)
             if nearby[own.id] == nil, isWanted { nearby[own.id] = central.retrievePeripherals(withIdentifiers: [uuid]).first }
             guard let peripheral = nearby[own.id] else {
                 if isWanted { log.notice("no link asked: the iPad does not know \(own.name) \(own.id) any more, it has to be found") }
