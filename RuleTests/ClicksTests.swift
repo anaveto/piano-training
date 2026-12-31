@@ -136,6 +136,22 @@ import Testing
         #expect(player.isOn == playsKeys)
     }
 
+    /// It goes on while a question is stopped, and while the user's keys go back from the iPad to the piano, as another output has it.
+    @Test func itGoesOn() async throws {
+        player.playKeys(true)
+        player.startListening()
+        await go(0.2)
+        player.playKeys(false)
+        await go(0.5)
+        #expect(places == [1000.25, 1000.75])
+        try player.play([[60]], duration: 0.5, spacing: 0)
+        player.stop()
+        await go(0.5)
+        #expect(places == [1000.25, 1000.75, 1001.25])
+        player.stopListening()
+        #expect(!player.isOn)
+    }
+
     /// Stopped and begun again right away, there is one row of clicks, not two.
     @Test func begunAgain() async {
         player.startListening()

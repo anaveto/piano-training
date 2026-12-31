@@ -409,7 +409,7 @@ class PlayerRun {
         endSent()
         striking?.cancel()
         stopRecording()
-        if !playsKeys && !clicks { stopEngine() }
+        if !playsKeys && !clicks && !isListening { stopEngine() }
     }
 
     /// How much softer the beats after the first of a bar and the ticks between beats are, the settings say. `sings`: a singer comes too.
