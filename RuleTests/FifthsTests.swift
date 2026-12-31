@@ -292,6 +292,17 @@ import Testing
         own.stop()
     }
 
+    /// In Automatic practice it comes beside other kinds that are still weak: it supplements them. The state is that of an iPad on which seven kinds were begun and none is learned.
+    @Test func besideWeakOnes() throws {
+        let settings = Settings(), before = ["name", "above", "staff", "scale", "place", "signature", "numeral"], yesterday = Date.days(since: 2026) - 1
+        let days = Dictionary(uniqueKeysWithValues: before.map { ($0, yesterday) })
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        try JSONSerialization.data(withJSONObject: ["version": 3, "items": [String: Any](), "asked": 90, "times": [Double](), "seen": [String](), "isPlaced": true, "trained": days, "began": days]).write(to: folder.appending(path: "theory.json"))
+        let course = Course(.theory, settings, folder)
+        #expect(before.allSatisfy { course.isAtWork($0) && course.strength($0) < Course.weak })
+        #expect(course.areas(new: settings.practiceNew, most: settings.practiceOpen).filter(\.isNew).map(\.area.part) == ["circle"])
+    }
+
     /// Who had all kinds of Theory has the circle, too, after an update; who had chosen some keeps them.
     @Test func afterAnUpdate() throws {
         let before = Set(Quiz.Kind.theory).subtracting([.circle]), names = { (kinds: Set<Quiz.Kind>) in kinds.map { "\"\($0.rawValue)\"" }.joined(separator: ",") }
