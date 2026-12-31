@@ -46,7 +46,7 @@ struct DuetPiece: Decodable {
     var instrument: Sheet.Instrument {
         if isTurned == true { return .piano }
         if let first = with?.first { return first }
-        switch partner { case "the violin": .violin; case "the cello": .cello; case "the flute": .flute; default: isSung ? .singer : .piano }
+        return switch partner { case "the violin": .violin; case "the cello": .cello; case "the flute": .flute; default: isSung ? .singer : .piano }
     }
     var group: Partner { switch kind { case "song": .singer; case "hymn", "low": .hymn; case "sonata": instrument == .cello ? .cello : instrument == .flute ? .flute : .violin; case "trio": .several; default: .pianist } }
     var partner: String { isTurned == true ? "the pianist" : by ?? ["song": "the singer", "hymn": "the congregation", "low": "the upper voices", "sonata": "the violin", "trio": "the ensemble"][kind] ?? "the other player" }

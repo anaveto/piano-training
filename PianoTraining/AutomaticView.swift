@@ -242,7 +242,7 @@ private struct OthersBlock: View {
                     return true
                 }
             }
-            .toolbar { ToolbarItem(placement: .topBarLeading) { OthersAccuracy(trainer: trainer) } }
+            .toolbar { ToolbarItem(placement: .topBarLeading) { ScoreText(share: trainer.accuracy) } }
     }
 }
 
