@@ -6,7 +6,7 @@ Its eleven trainings go from the names of the keys to difficult bars of your own
 
 ![The home page: a large button "Automatic practice", below it the eleven trainings and Repertoire on six cards, Reading, Listening, Theory, Technique, Making music and Pieces, and at the bottom the weakest area and the practice time of each of the past seven days](docs/pictures/home.png)
 
-This page describes version 35.13 (December 2026). The results in the pictures are made up.
+This page describes version 35.14 (December 2026). The results in the pictures are made up.
 
 ## What you need
 
@@ -25,7 +25,7 @@ This page describes version 35.13 (December 2026). The results in the pictures a
 **Listening**
 
 - **Notes and chords by ear.** The app plays a note, a few in a row, an interval, a chord, a scale, a bass line or a progression, and you find it.
-- **Playing by ear.** The app plays a phrase of a tune, and you find it on the keys, as slowly as you like, in every key. With “Free tempo” off you play it back in the same beat, and lengths, tempo and rests count, too.
+- **Playing by ear.** The app plays a phrase of a tune, in every key, and you find it, as slowly as you like. With “Free tempo” off you play it in time.
 
 **Theory**
 
