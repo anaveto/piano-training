@@ -298,13 +298,13 @@ final class Library {
     /// two notes together now and then are not among them.
     func isLine(_ index: Int, _ hands: [Int], inPlace: Bool) -> Bool {
         let question = Line(index: index, hands: hands, inPlace: inPlace)
-        if let known = known[question] { return known }
-        let answer = isLine(question); known[question] = answer
+        if let known = lines[question] { return known }
+        let answer = isLine(question); lines[question] = answer
         return answer
     }
     /// What was asked of an extract: its text is long to read, and of thirty hardly one is such a line.
     private struct Line: Hashable { let index: Int, hands: [Int], inPlace: Bool }
-    private var known: [Line: Bool] = [:]
+    private var lines: [Line: Bool] = [:]
     private func isLine(_ own: Line) -> Bool {
         let (index, hands, inPlace) = (own.index, own.hands, own.inPlace)
         guard let notes = (try? music(index))?.root.every("note").filter({ $0.first("pitch") != nil }) else { return false }
