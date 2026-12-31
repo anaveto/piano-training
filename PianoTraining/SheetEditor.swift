@@ -198,13 +198,13 @@ struct SheetEditor: View {
                 Button("Write it by hand") {}
                 Button("Cancel", role: .cancel) { close() }
             } message: { Text(problem ?? "") }
-            .alert(entry.flatMap { $0.id == "tuplet" ? "Group of any number" : NoteSign.named[$0.id]?.name } ?? "", isPresented: Binding { entry != nil } set: { if !$0 { entry = nil } }) {
-                TextField(entry?.id == "tuplet" ? "22, or 22 : 16" : entry.flatMap { NoteSign.named[$0.id]?.text } ?? "", text: Binding { entry?.text ?? "" } set: { entry?.text = $0 })
+            .alert(entry.flatMap { ["tuplet": "Group of any number", "fingers": "Fingers"][$0.id] ?? NoteSign.named[$0.id]?.name } ?? "", isPresented: Binding { entry != nil } set: { if !$0 { entry = nil } }) {
+                TextField(entry.flatMap { ["tuplet": "22, or 22 : 16", "fingers": "3-2-1, or 2+1"][$0.id] ?? NoteSign.named[$0.id]?.text } ?? "", text: Binding { entry?.text ?? "" } set: { entry?.text = $0 })
                     // As they stand on the page: only names and tempo words begin with a large letter.
                     .textInputAutocapitalization(["tempo", "movement", "harmony", "rehearsal"].contains(entry?.id) ? .sentences : .never).autocorrectionDisabled()
                 Button("Write") { Touched.name = "Write “\(entry?.text ?? "")”, \(entry?.id ?? "")"; write() }.keyboardShortcut(.defaultAction)
                 Button("Cancel", role: .cancel) {}
-            } message: { Text(entry.flatMap { own in own.id == "tuplet" ? "How many notes: 22. With a second number, in the time of how many: 22 : 16." : NoteSign.named[own.id].map { $0.meaning + " Without a text it goes." } } ?? "") }
+            } message: { Text(entry.flatMap { own in ["tuplet": "How many notes: 22. With a second number, in the time of how many: 22 : 16.", "fingers": "As they stand on the page: 3-2-1 one after the other on the key, 2+1 both at once. Without a number they go."][own.id] ?? NoteSign.named[own.id].map { $0.meaning + " Without a text it goes." } } ?? "") }
         }
         .interactiveDismissDisabled()
         .task { await open() }
@@ -446,19 +446,19 @@ struct SheetEditor: View {
     }
     private func finger(_ spot: Spot?) -> String? { spot.flatMap { own in own.pitch.flatMap { sheet.event(own)?.pitches[$0].finger } } }
 
-    /// A finger for the chosen note; of several chosen notes one after the other. After a sign it stands beside the one that is there: 2-1 for a change on the key,
-    /// 2+1 for both at once.
-    private func put(finger: Int, after sign: String? = nil) {
-        let (all, now) = fingers, sign = sign ?? joined
+    /// The finger for the chosen note as it stands in print: 2, 2-1 for a change on the key, 2+1 for both at once. Of several chosen notes one after the other.
+    private func put(finger text: String?) {
+        let (all, now) = fingers, sign = joined
         joined = nil
         guard !all.isEmpty else { return refuse("Choose notes first.") }
-        if let sign, finger > 0, let now, let old = self.finger(now) { return edit { $0.changeNotes(Pick([now])) { $1.finger = old + sign + "\(finger)" } } }
+        // Typed after a sign, it stands beside the one that is there.
+        if let sign, let text, let now, let old = finger(now) { return edit { $0.changeNotes(Pick([now])) { $1.finger = old + sign + text } } }
         let spot = all[min(fingered, all.count - 1)], done = fingered + 1
         var new = sheet
-        new.changeNotes(Pick([spot])) { $1.finger = finger == 0 || $1.finger == "\(finger)" && all.count == 1 ? nil : "\(finger)" }
+        new.changeNotes(Pick([spot])) { $1.finger = $1.finger == text && all.count == 1 ? nil : text }
         if all.count == 1 { return take(new) }
         take(new, saying: done < all.count ? "Next is the finger for \(letter(all[done])), \(done + 1) of \(all.count)." : "All \(all.count) fingers are there.")
-        (lately, fingered) = (finger == 0 ? nil : spot, done % all.count)
+        (lately, fingered) = (text == nil ? nil : spot, done % all.count)
     }
     private func letter(_ spot: Spot) -> String { sheet.event(spot).flatMap { event in spot.pitch.map { Sheet.Event(pitches: [event.pitches[$0]]).name } } ?? "" }
 
@@ -472,7 +472,7 @@ struct SheetEditor: View {
     private func group(_ actual: Int, _ normal: Int? = nil) {
         if keys == .write {
             let isOn = normal == nil && length.groups.last?.actual == actual
-            return length.groups = isOn ? [] : [Sheet.Group(actual: actual, normal: normal ?? Sheet.usual(actual))]
+            return length.groups = isOn ? [] : [Sheet.Group(actual: actual, normal: normal ?? usual(actual, length.type), unit: length.type)]
         }
         if normal == nil, !isInside, sheet.group(of: pick)?.actual == actual { return ungroup() }
         var new = sheet
@@ -482,6 +482,7 @@ struct SheetEditor: View {
             isInside = false
         } catch { refuse((error as? Pick.Refusal)?.text ?? "\(error)") }
     }
+    private func usual(_ actual: Int, _ unit: Int) -> Int { Sheet.usual(actual, in: sheet.time(at: first?.bar ?? 0), unit: unit) }
     private func ungroup() { if keys == .write { length.groups = [] } else { let on = pick; edit { try $0.ungroup(on) } } }
 
     private func write() {
@@ -491,6 +492,12 @@ struct SheetEditor: View {
             let own = text.split { !$0.isNumber }.compactMap { Int($0) }
             guard (1...2).contains(own.count), own.allSatisfy((1...999).contains), own[0] > 1 else { return refuse("One number, such as 22, or two, such as 22 : 16.") }
             return group(own[0], own.count == 2 ? own[1] : nil)
+        }
+        if entry.id == "fingers" {
+            let own = text.replacingOccurrences(of: "–", with: "-").filter { $0 != " " }, all = own.contains { !$0.isNumber } ? own : own.map(String.init).joined(separator: "-")
+            guard all.isEmpty || all.wholeMatch(of: #/[1-5]([-+][1-5])*/#) != nil else { return refuse("Fingers from 1 to 5, such as 3-2-1 or 2+1.") }
+            joined = nil
+            return put(finger: all.isEmpty ? nil : all)
         }
         if entry.id == "metronome" {
             let time = sheet.time(at: first?.bar ?? 0), number = Int(text.filter(\.isNumber)) ?? 0
@@ -502,7 +509,7 @@ struct SheetEditor: View {
     /// Fingers and the delete key of a keyboard with letters: buttons that nobody sees.
     private var typed: some View {
         Group {
-            ForEach(0...5, id: \.self) { finger in Button("") { Touched.name = "Typed \(finger)"; put(finger: finger) }.keyboardShortcut(KeyEquivalent(Character("\(finger)")), modifiers: []) }
+            ForEach(0...5, id: \.self) { finger in Button("") { Touched.name = "Typed \(finger)"; put(finger: finger == 0 ? nil : "\(finger)") }.keyboardShortcut(KeyEquivalent(Character("\(finger)")), modifiers: []) }
             Button("") { Touched.name = "Typed -"; join("-") }.keyboardShortcut("-", modifiers: [])
             ForEach([EventModifiers(), .shift], id: \.rawValue) { more in Button("") { Touched.name = "Typed +"; join("+") }.keyboardShortcut("+", modifiers: more) }
             Button("") { Touched.name = "Delete key"; delete() }.keyboardShortcut(.delete, modifiers: [])
@@ -970,13 +977,13 @@ struct SheetEditor: View {
         case .octaves:
             signs(rest)
         case .fingers:
-            ForEach(1...5, id: \.self) { finger in SignButton(NoteSign.named["finger-\(finger)"]!, isOn: !target.isEmpty && sheet.has("finger-\(finger)", target)) { put(finger: finger) } }
-            SignButton("No finger", text: "none") { put(finger: 0) }
-            // What the finger that is there becomes: one more on the same key after it, or together with it.
-            if let own = finger(fingers.now) {
-                let shown = own.replacingOccurrences(of: "-", with: "–")
-                ForEach((1...5).filter { !own.hasSuffix("\($0)") }, id: \.self) { next in SignButton("Change to finger \(next)", text: "\(shown)–\(next)", isOn: joined == "-") { put(finger: next, after: "-") } }
-                ForEach((1...5).filter { !own.hasSuffix("\($0)") }, id: \.self) { next in SignButton("Finger \(next) as well", text: "\(shown)+\(next)", isOn: joined == "+") { put(finger: next, after: "+") } }
+            ForEach(1...5, id: \.self) { finger in SignButton(NoteSign.named["finger-\(finger)"]!, isOn: !target.isEmpty && sheet.has("finger-\(finger)", target)) { put(finger: "\(finger)") } }
+            SignButton("No finger", text: "none") { put(finger: nil) }
+            SignButton("Other fingers", text: "Other") { entry = Entry(id: "fingers", text: finger(fingers.now) ?? "") }
+            // A change on the key in one tap, as it stands in print.
+            let own = finger(fingers.now)
+            ForEach(1...5, id: \.self) { from in
+                ForEach((1...5).filter { $0 != from }, id: \.self) { to in SignButton("Finger \(from), then \(to)", text: "\(from)–\(to)", isOn: own == "\(from)-\(to)") { put(finger: "\(from)-\(to)") } }
             }
         case .words:
             signs(rest)
@@ -1044,7 +1051,7 @@ struct SheetEditor: View {
     private var grouping: some View {
         let isWritten = keys == .write, stands = isWritten ? length.groups.last : sheet.group(of: pick)
         let offer = isWritten ? stands : wish.actual.flatMap { sheet.offer($0, on: pick, inside: isInside ? true : nil) } ?? groupOffered.flatMap { _ in sheet.offer(on: pick, inside: isInside ? true : nil) } ?? stands ?? sheet.offer(3, on: pick)
-        let count = wish.actual ?? offer?.actual ?? 3, time = wish.normal ?? offer?.normal ?? Sheet.usual(count), unit = offer.map { $0.unit == 0 ? length.type : $0.unit } ?? 8
+        let count = wish.actual ?? offer?.actual ?? 3, time = wish.normal ?? offer?.normal ?? usual(count, offer?.unit ?? 8), unit = offer.map { $0.unit == 0 ? length.type : $0.unit } ?? 8
         let isOn = stands?.actual == count && wish.actual == nil && groupOffered == nil
         return VStack(spacing: 6) {
             HStack(spacing: 6) {
@@ -1065,6 +1072,8 @@ struct SheetEditor: View {
             }
             let others = HStack(spacing: 6) {
                 SignButton("Group in the group", text: "Inside", isOn: isInside) { isInside.toggle(); said = isInside ? "The next group stands inside of the one that is there, or around it." : nil }
+                let hasBracket = isWritten ? stands?.bracket == true : sheet.hasBracket(pick) == true
+                SignButton("Bracket", isOn: hasBracket) { if isWritten { if var own = stands { own.bracket = !hasBracket; length.groups = [own] } } else { let on = pick; edit { try $0.setBracket(!hasBracket, on: on) } } }
                 SignButton("No group", text: "No group") { ungroup() }
                 signs(["join", "separate"])
             }

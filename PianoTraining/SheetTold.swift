@@ -8,7 +8,7 @@ extension Sheet.Event {
             Music.letters[own.step % 7] + (own.alter == 0 ? "" : String(repeating: own.alter > 0 ? "#" : "b", count: abs(own.alter))) + "\(own.step / 7)" + (own.isTied ? "~" : "") + (own.finger.map { "'" + $0 } ?? "")
                 + (own.sign.map { $0 ? "!" : "?" } ?? "") + (own.isAcross ? "^" : "")
         }
-        let time = length.type == 0 ? "bar" : "\(length.type)" + String(repeating: ".", count: length.dots) + length.groups.map { "t\($0.actual)/\($0.normal)" }.joined()
+        let time = length.type == 0 ? "bar" : "\(length.type)" + String(repeating: ".", count: length.dots) + length.groups.map { "t\($0.actual)/\($0.normal)" + ($0.bracket.map { $0 ? "[]" : "|" } ?? "") + (["", ">", "<", "<>"][$0.over ?? 0]) }.joined()
         return (isGrace ? "small " : "") + (notes.isEmpty ? "r" : notes.joined(separator: "+")) + ":" + time + (beam.map { $0 ? "-joined" : "-apart" } ?? "") + marks.sorted().map { " " + $0 }.joined()
     }
 }
