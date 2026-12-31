@@ -38,8 +38,9 @@ struct Sheet: Codable, Equatable {
         /// All groups around it, from the outer one, where it stands in one inside another, or in one that counts longer notes than its shortest: `actual` and
         /// `normal` are those of all of them together.
         private(set) var inside: [Group]?
-        /// So many notes in the time of so many others; which notes it counts: 8 for eighths, 0 for the shortest that it has.
-        struct Group: Codable, Hashable { var actual: Int, normal: Int, unit = 0 }
+        /// So many notes in the time of so many others; which notes it counts: 8 for eighths, 0 for the shortest that it has. `bracket`: with one or without, where the user wants it otherwise than usual.
+        /// `over` a bar line: 1 where it goes on in the next bar, 2 where it comes from the one before, 3 for both.
+        struct Group: Codable, Hashable { var actual: Int, normal: Int, unit = 0, bracket: Bool? = nil, over: Int? = nil }
 
         init(type: Int = 4, dots: Int = 0, actual: Int = 1, normal: Int = 1) { (self.type, self.dots, self.actual, self.normal) = (type, dots, actual, normal) }
 
@@ -51,7 +52,7 @@ struct Sheet: Codable, Equatable {
             get { inside ?? (isTuplet ? [Group(actual: actual, normal: normal)] : []) }
             set {
                 (actual, normal) = (newValue.reduce(1) { $0 * $1.actual }, newValue.reduce(1) { $0 * $1.normal })
-                inside = newValue.count > 1 || newValue.contains { $0.unit > 0 } ? newValue : nil
+                inside = newValue.count > 1 || newValue.contains { $0.unit > 0 || $0.bracket != nil || $0.over != nil } ? newValue : nil
             }
         }
         /// How long it is for the group at a depth, 0 for the outer one: only those inside of that one count.
@@ -387,6 +388,7 @@ extension Sheet {
         let all = root.all("part"), piano = all.first { $0.every("staves").contains { Int($0.text) == 2 } }
         let parts = piano.map { [$0] } ?? Array(all.prefix(2))
         guard !parts.isEmpty else { throw Unfit("no part") }
+        parts.forEach(Self.partGroups)
         let count = parts.map { $0.all("measure").count }.max()!
         bars = (0..<count).map { _ in Bar(voices: []) }
         var spans: [(up: Int, staff: Int, bar: Int, tick: Int, last: Int, end: Int)] = [], slurs = SlurReader(), tuplets = TupletReader()
