@@ -286,10 +286,10 @@ extension View {
     /// A line of notes or a picture on a page that two fingers make larger.
     func held(by zoom: Zoom, _ id: AnyHashable) -> some View { placed(in: Zoom.space) { zoom.stands(id, $0, $1) } }
     /// Tells its place in a page each time it has another one, none when it goes, and which view it is (`Places`).
-    func placed(in space: String, _ tell: @escaping (CGRect?, UUID) -> Void) -> some View { modifier(Placed(space: space, tell: tell)) }
+    func placed(in space: String, _ tell: @escaping (CGRect?, UUID) -> Void) -> some View { modifier(TellsPlace(space: space, tell: tell)) }
 }
 
-private struct Placed: ViewModifier {
+private struct TellsPlace: ViewModifier {
     let space: String, tell: (CGRect?, UUID) -> Void
     @State private var owner = UUID()
 
