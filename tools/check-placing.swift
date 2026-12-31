@@ -37,13 +37,14 @@ let took: [Subject: Double] = [.notes: 10.4, .chords: 7, .theory: 24, .byEar: 14
             let course = Course(subject, Settings(), home())
             course.begin()
             guard let plan = course.placement?.plan else { odd.append("no plan"); continue }
+            let ends = knows < plan.count ? course.path.firstIndex { course.kind(of: $0) == plan[knows] }! : course.path.count
             begins.insert(course.path.first { course.kind(of: $0) == plan[0] }!)
             var asked: [String] = [], shares = [0.0], last: String?
             while course.isPlacing, asked.count < 100 {
                 let item = course.next(not: last)
                 if item == last, course.path.filter({ course.kind(of: $0) == course.kind(of: item) }).count > 1 { twice.insert(item) }
                 (last, asked) = (item, asked + [item])
-                answer(course, item, plan.firstIndex(of: course.kind(of: item))! < knows, passes: passes)
+                answer(course, item, plan.firstIndex(of: course.kind(of: item)).map { $0 < knows } ?? (course.path.firstIndex(of: item)! < ends), passes: passes)
                 if let left = course.placingLeft?.share { shares.append(left) }
             }
             first.insert(asked[0]); most = max(most, asked.count)
@@ -161,6 +162,38 @@ let isLogged = ProcessInfo.processInfo.environment["LOGGED"] != nil
     }
 }
 
+/// Called away in the middle of a check-up: with no key pressed it waits. Nothing counts as not known, and its time stands still; whoever comes back goes on where it stood.
+@MainActor func away() {
+    for subject in [Subject.rhythm, .technique, .harmony, .leads, .keys, .byEar, .transposing] where only == nil || only == subject.rawValue {
+        for isHeard in subject == .rhythm || subject == .harmony ? [false, true] : [false] {
+            Clock.now = 2000; settle()
+            var settings = Settings(); settings.options.dynamics = .no
+            settings.listens = isHeard
+            let (reader, _, _, hand) = session(subject, settings), course = reader.course
+            hand.ease = subject == .harmony ? 3.5 : 0.5
+            Log.on = isLogged
+            reader.start(settings, waiting: false)
+            hand.go(Clock.now + 600) { (course.placement?.questions ?? 9) >= 2 }
+            // The next one that counts stands on the page, and its beat has begun.
+            hand.go(Clock.now + 600) { reader.passages.indices.contains(reader.playing) && !reader.passages[reader.playing].isBefore && Clock.now > reader.passages[reader.playing].start }
+            let before = course.placement, asked = reader.answered, left = Clock.now
+            hand.change = { _, _, _, _ in [] }; hand.queue = []; hand.due = .infinity
+            hand.go(left + 600)
+            let after = course.placement, rounds = reader.answered - asked, spent = (after?.seconds ?? 0) - (before?.seconds ?? 0)
+            hand.change = { _, _, _, hit in [hit] }; hand.due = Clock.now
+            let back = Clock.now
+            hand.go(back + 600) { !course.isPlacing || reader.phase == .stopped }
+            if isLogged { print(Log.lines.joined(separator: "\n")); Log.lines = [] }
+            let name = subject.rawValue + (isHeard ? ", heard first" : "")
+            print("     \(name): \(before?.questions ?? 0) answered in \(Int(before?.seconds ?? 0)) s; ten minutes without a key: \(rounds) rounds went by, \(Int(spent)) s counted, \(after.map { "\($0.questions) answered" } ?? "the check-up was over"); then over after \(Int(Clock.now - back)) s")
+            // The one that had begun counts, with what was heard before it.
+            expect("\(name): left alone it waits", before != nil && after != nil && after!.questions <= before!.questions + 1 && spent < 40 && (after!.tries ?? 0) <= 1)
+            expect("  and goes on to its end", !course.isPlacing && Clock.now - back < 320)
+            reader.stop()
+        }
+    }
+}
+
 /// One that version 35.11 began: chords close to one another are asked again, all else stays. In the file that KEPT names, one that was really begun.
 @MainActor func kept() throws {
     func goOn(_ subject: Subject, _ kinds: String, good: [String], questions: Int) throws -> (course: Course, before: Placement) {
@@ -180,7 +213,7 @@ let isLogged = ProcessInfo.processInfo.environment["LOGGED"] != nil
         while course.isPlacing, out.count < 30 { let item = course.next(); guard course.isPlacing else { break }; out.append(course.kind(of: item)); answer(course, item, true) }
         return out
     }
-    let kinds = #"{"root":{"easy":1,"easyRight":1,"hard":1,"hardRight":1,"verdict":2},"position":{"easy":0,"easyRight":0,"hard":1,"hardRight":1,"verdict":2},"close":{"easy":0,"easyRight":0,"hard":1,"hardRight":1,"verdict":2},"left":{"easy":1,"easyRight":1,"hard":1,"hardRight":0,"verdict":1},"open":{"easy":1,"easyRight":1,"hard":1,"hardRight":0,"verdict":1},"shell":{"easy":0,"easyRight":0,"hard":1,"hardRight":0}}"#
+    let kinds = #"{"root":{"easy":1,"easyRight":1,"hard":1,"hardRight":1,"verdict":2},"position":{"easy":0,"easyRight":0,"hard":1,"hardRight":1,"verdict":2},"close":{"easy":0,"easyRight":0,"hard":1,"hardRight":1,"verdict":2},"left":{"easy":1,"easyRight":1,"hard":1,"hardRight":0,"verdict":1},"open":{"easy":0,"easyRight":0,"hard":1,"hardRight":1,"verdict":2},"shell":{"easy":0,"easyRight":0,"hard":1,"hardRight":0},"guide":{"easy":0,"easyRight":0,"hard":1,"hardRight":0}}"#
     let (course, before) = try goOn(.harmony, kinds, good: ["I-IV-V7/7-I/3:close:7", "I*2-V*2:left:7", "IV-V-iii-vi:position:7", "I*2:root:7", "I*2:open:7"], questions: 9), asked = rest(course)
     let firm = Set(course.path.filter(course.isFirm).map(course.kind(of:)))
     expect("Progressions, begun with 35.11: \(before.questions) answered, then \(asked), known \(firm.sorted())", asked == ["close", "left"] && firm == ["root", "position", "close", "left", "open"])
@@ -200,7 +233,7 @@ let isLogged = ProcessInfo.processInfo.environment["LOGGED"] != nil
 
 try MainActor.assumeIsolated {
     settle()
-    for (name, run) in [("kinds", kinds), ("slips", slips), ("keys", keys), ("minutes", { minutes([.rhythm, .technique, .harmony, .leads, .keys], [0, 0.25, 0.5, 0.75, 1], isHeard: false) }), ("heard", { minutes([.rhythm, .harmony, .leads], [nil, 0.25, 0.5, 0.75, 1], isHeard: true) }), ("kept", kept)] as [(String, @MainActor () throws -> Void)] where part.isEmpty || part == name { print(name); try run() }
+    for (name, run) in [("kinds", kinds), ("slips", slips), ("keys", keys), ("minutes", { minutes([.rhythm, .technique, .harmony, .leads, .keys], [0, 0.25, 0.5, 0.75, 1], isHeard: false) }), ("heard", { minutes([.rhythm, .harmony, .leads], [nil, 0.25, 0.5, 0.75, 1], isHeard: true) }), ("away", away), ("kept", kept)] as [(String, @MainActor () throws -> Void)] where part.isEmpty || part == name { print(name); try run() }
 }
 print(failed == 0 ? "all right" : "\(failed) BAD")
 exit(failed == 0 ? 0 : 1)

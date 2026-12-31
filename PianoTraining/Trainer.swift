@@ -372,11 +372,11 @@ final class Trainer {
     var isCheckUp: Bool { settings.autoNotes && course.isPlacing }
 
     /// It sounds or waits for its answer.
-    var canPass: Bool { (phase == .answering || phase == .playing && isAsked) && !verdict.isOpen }
+    var isOpen: Bool { (phase == .answering || phase == .playing && isAsked) && !verdict.isOpen }
 
     /// "I don't know": the answer sounds, and the next question comes. It counts as a miss.
     func pass() {
-        guard canPass else { return }
+        guard isOpen else { return }
         if isNew { course.shown("\(question[0])") } else if asked != nil {
             if course.isPlacing { course.pass(row.item) } else { course.answer(row, question.map { _ in -1 }, isRight: false, seconds: 0) }
             score.add(false)
@@ -751,11 +751,11 @@ final class ChordTrainer {
     var isCheckUp: Bool { settings.autoChords && course.isPlacing }
 
     /// A chord waits for its answer, which can be shown.
-    var canPass: Bool { isOn && chord != nil && answer.isEmpty && !verdict.isOpen }
+    var isOpen: Bool { isOn && chord != nil && answer.isEmpty && !verdict.isOpen }
 
     /// "I don't know": the notes stand there and sound, and the next chord comes. It counts as a miss.
     func pass() {
-        guard canPass, let chord, let item else { return }
+        guard isOpen, let chord, let item else { return }
         drop()
         if asked != nil {
             if course.isPlacing { course.pass(item) } else { course.answer(chord: item, right: false, seconds: nil) }

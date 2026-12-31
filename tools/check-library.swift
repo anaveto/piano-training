@@ -118,7 +118,8 @@ import Foundation
     var count = 0, lacking: [String] = []
     for index in library.extracts.indices where index % 12 == 0 && library.extracts[index].layout == .two {
         guard let root = try? library.music(index).root else { continue }
-        let numbers = Set(root.every("note").filter { $0.all("notations/tuplet").contains { $0.attributes["type"] == "start" } }.compactMap { $0.text("time-modification/actual-notes") })
+        // Groups within a group have their own numbers printed, a triplet of triplets 3 and 3, and the notes the product, 9.
+        let numbers = Set(root.every("note").filter { let own = $0.all("notations/tuplet").filter { $0.attributes["type"] == "start" }; return own.count == 1 && own[0].attributes["number"] ?? "1" == "1" }.compactMap { $0.text("time-modification/actual-notes") })
         guard !numbers.isEmpty, let piece = try? library.piece(index, in: MusicKey(rawValue: library.extracts[index].isMinor ? 22 : 7)) else { continue }
         count += 1
         let drawn = Set(piece.lines.flatMap(\.glyphs).filter { (0xE880...0xE889).contains($0.code) }.map { Character("\($0.code - 0xE880)") })

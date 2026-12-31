@@ -64,7 +64,7 @@ import Testing
             let before = asker.question?.key
             settings[quiz: subject].keys = Set(keys.map { MusicKey(rawValue: $0) })
             asker.adopt(settings)
-            await go(120) { asker.canPass && asker.question.map { settings[quiz: subject].keys.contains($0.key) } == true }
+            await go(120) { asker.isOpen && asker.question.map { settings[quiz: subject].keys.contains($0.key) } == true }
             let key = try #require(asker.question?.key)
             #expect(settings[quiz: subject].keys.contains(key), "\(key.name)")
             if keys.count == 30 { #expect(key == before, "\(before?.name ?? "-") went to \(key.name)") }

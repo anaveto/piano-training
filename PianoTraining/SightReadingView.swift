@@ -258,13 +258,9 @@ struct MusicPage: View {
                     .clipped()
             } else {
                 let all = reader.rows
-                ScrollViewReader { scroll in
-                    ScrollView {
-                        LazyVStack(spacing: 0) { ForEach(all) { line($0, in: all, width) } }.frame(maxWidth: .infinity).padding(.bottom, max(0, page.size.height - 200))
-                    }
-                    .onAppear { scroll.scrollTo(reader.current, anchor: .top) }
-                    .onChange(of: reader.current) { scroll.scrollTo(reader.current, anchor: .top) }
-                }
+                // The last line reaches the top, too.
+                StoppedLines(at: reader.current, below: all.last.map { max(0, page.size.height - high($0, width)) } ?? 0) { ForEach(all) { line($0, in: all, width) } }
+                    open: { ForEach(open(page.size.height, width)) { line($0, in: all, width) } }
             }
         }
         .modifier(TellsWhy(reader: reader, settings: settings))
@@ -444,9 +440,33 @@ private struct OnceMore: View {
     }
 }
 
+/// All lines in a break, to scroll through, the present one at the top. A scroll view opens at the first lines and goes to its place after that, so `open`, the lines
+/// as they stood while they were played, stay until it is there.
+private struct StoppedLines<Rows: View, Open: View>: View {
+    let row: Int, below: Double
+    @ViewBuilder let rows: Rows
+    @ViewBuilder let open: Open
+    @State private var isThere: Bool
+
+    init(at row: Int, below: Double, @ViewBuilder rows: () -> Rows, @ViewBuilder open: () -> Open) { (self.row, self.below, self.rows, self.open, _isThere) = (row, below, rows(), open(), State(initialValue: row == 0)) }
+
+    var body: some View {
+        ScrollViewReader { scroll in
+            ScrollView { LazyVStack(spacing: 0) { rows }.frame(maxWidth: .infinity).padding(.bottom, below) }
+                .onAppear { scroll.scrollTo(row, anchor: .top) }
+                // "Once more" goes back to its first line.
+                .onChange(of: row) { scroll.scrollTo(row, anchor: .top) }
+                .onScrollGeometryChange(for: Bool.self) { $0.contentOffset.y + $0.contentInsets.top > 0 } action: { _, isAway in if isAway { isThere = true } }
+        }
+        .opacity(isThere ? 1 : 0)
+        .overlay(alignment: .top) { if !isThere { VStack(spacing: 0) { open }.frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top).clipped() } }
+    }
+}
+
 /// Below the music: the count and what was said last, and under them the sign of the pedal, alone where nothing was said yet.
 private struct Foot: View {
     @Environment(\.sign) private var sign
+    @Environment(\.goOn) private var goOn
     let reader: SightReader
     let settings: Settings
 
@@ -470,8 +490,9 @@ private struct Foot: View {
                 if reader.phase != .playing, let figures = reader.figures { Text(figures).font(.callout).foregroundStyle(.secondary).lineLimit(1).minimumScaleFactor(0.82) }
             }
             .monospacedDigit().frame(maxWidth: .infinity, alignment: .leading)
-            if reader.phase != .stopped, !reader.verdict.isOpen { SkipButton(course: reader.course, isCheckUp: reader.isCheckUp, action: reader.skip) }
+            if reader.phase != .stopped, !reader.verdict.isOpen { SkipButton(course: reader.course, isCheckUp: reader.isCheckUp) { reader.skip(); if reader.phase == .ready { goOn() } } }
             // The right pedal belongs to the music here.
+            if reader.asksAgain { DoneButton("Hear it again", keys: settings[act: .confirm].filter { $0 != 64 || reader.course.subject == .notes }, action: reader.replay) }
             if reader.asksDone { DoneButton(reader.asksNext ? "Next movement" : "Done", keys: settings[act: .confirm].filter { $0 != 64 }, action: reader.done) }
         }
         .padding(.horizontal, 20).frame(height: 72)

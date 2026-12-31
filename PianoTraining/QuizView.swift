@@ -48,7 +48,7 @@ struct ByEarView: View {
                 ByEarBeat()
             }
             .font(.title3)
-            StartButton(settings: settings, isDisabled: !settings.autoByEar && settings.byEar.list.isEmpty, isCovered: showsProgress || showsSettings || chooses) { (byPedal, started) = ($0, true) }
+            StartButton(settings: settings, isDisabled: !settings.autoByEar && settings.byEar.list.isEmpty, isCovered: showsProgress || showsSettings || chooses, hearsAgain: settings.byEar.isFree) { (byPedal, started) = ($0, true) }
         }
         .onPaper()
         .navigationTitle(Subject.byEar.title)
@@ -80,9 +80,10 @@ struct ByEarStart: Rowed {
             When(!settings.autoByEar, "Automatic", "off") {
                 OnStart { LabeledContent("Levels and keys") { Button("Choose") { chooses?.wrappedValue = true }.buttonStyle(.borderless) }.padding(.vertical, 6) }
             }
+            Toggle(.seeks, isOn: $settings.byEar.isFree).padding(.vertical, 6)
             Choice("Show the first note", "When the first note stands there before you play. At the very beginning: until your first phrase was right. After that only your ear helps.", Quiz.First.allCases, $settings.byEar.first, \.rawValue).padding(.vertical, 6)
             Toggle(Words.octave.name, "Only the octave that you heard is right. Off: any octave, as long as you stay in it.", isOn: $settings.byEar.exact).padding(.vertical, 6)
-        } footer: { Text("Listen, then play the same in the same time. The page shows only what you played, and whether it was right.") }
+        } footer: { Text((settings.byEar.isFree ? "Listen, then find the same notes on the piano." : "Listen, then play the same in the same time.") + " The page shows only what you played, and whether it was right.") }
     }
 }
 
@@ -93,6 +94,16 @@ struct ByEarBeat: Rowed {
     var rows: some Part {
         Section("Beat") {
             Tempo(.tempo, usual: nil, $settings.byEar.tempo, 30...240) { "\($0) quarter notes a minute" }.padding(.vertical, 6)
+            When(!settings.byEar.isFree, "Free tempo", "off") { inTime }
+        }
+        When(!settings.byEar.isFree, "Free tempo", "off") {
+            OnStart { Strictness(settings: $settings, subject: .byEar) }
+        }
+        OnStart { Section("Sheet music") { NoteColors(settings: $settings) } }
+    }
+
+    /// The ticks, how often it comes again, and the count between two.
+    @Tree private var inTime: some Part {
             OnStart { Toggle(.earMetronome, isOn: $settings.earMetronome).padding(.vertical, 6) }
             OnStart { MetronomeBeatVolume().padding(.vertical, 6) }
             OnStart { MetronomeSubdivisionVolume().padding(.vertical, 6) }
@@ -107,9 +118,6 @@ struct ByEarBeat: Rowed {
             OnStart { MetronomeListenRow().padding(.vertical, 6) }
             OnStart { OnceEach(settings: $settings) }
             OnStart { Waits(settings: $settings) }
-        }
-        OnStart { Strictness(settings: $settings, subject: .byEar) }
-        OnStart { Section("Sheet music") { NoteColors(settings: $settings) } }
     }
 }
 
@@ -196,7 +204,16 @@ struct AskedView: View {
     @Environment(\.horizontalSizeClass) private var size
 
     var body: some View {
-        VStack(spacing: 14) {
+        // Where not everything has its full size, nothing is kept free for names and the loudspeaker stands beside the last button.
+        ViewThatFits(in: .vertical) {
+            arranged(isTight: false)
+            if trainer.question?.example == nil { arranged(isTight: true) }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+
+    private func arranged(isTight: Bool) -> some View {
+        VStack(spacing: isTight ? 8 : 14) {
             Text(title).font(.title.bold()).multilineTextAlignment(.center).lineLimit(size == .compact ? 2 : 1).minimumScaleFactor(0.6)
             if let name { Text(name).font(.title3).foregroundStyle(.secondary).lineLimit(1).minimumScaleFactor(0.6) }
             if let explained { Text(explained).font(.title3).foregroundStyle(.secondary).multilineTextAlignment(.center).lineLimit(4).minimumScaleFactor(0.7).frame(maxWidth: 820).padding(.horizontal, 20) }
@@ -217,30 +234,24 @@ struct AskedView: View {
                     } else { ChoicesView(choices: question.choices, right: isOpen ? question.answer[0][0].key : nil, choose: trainer.choose) }
                 }
             } else if let tune = trainer.question?.tune {
-                TuneView(tune: tune, chords: trainer.chords(for: tune), now: trainer.phase == .shown || trainer.given != nil ? nil : trainer.reached, given: trainer.given, verdict: trainer.verdict, settings: settings).frame(maxHeight: .infinity)
+                TuneView(tune: tune, chords: trainer.chords(for: tune), now: trainer.phase == .shown || trainer.given != nil ? nil : trainer.reached, given: trainer.given, verdict: trainer.verdict, settings: settings).staffFirst()
             } else if let given = trainer.given {
-                PlayedView(answer: given, verdict: trainer.verdict, settings: settings, first: before, room: room, signature: trainer.question?.signature ?? 0, clef: trainer.question?.clef).frame(maxHeight: .infinity)
+                PlayedView(answer: given, verdict: trainer.verdict, settings: settings, first: before, room: room, signature: trainer.question?.signature ?? 0, clef: trainer.question?.clef).staffFirst()
             } else {
-                NotationView(moments: shown, room: room, signature: trainer.question?.signature ?? 0, clef: trainer.question?.clef, size: Double(settings.staffSize) / 100, colors: colors).frame(maxHeight: .infinity)
+                NotationView(moments: shown, room: room, signature: trainer.question?.signature ?? 0, clef: trainer.question?.clef, size: Double(settings.staffSize) / 100, colors: colors).staffFirst()
             }
             if let figures = trainer.question?.figures { Text(figures).font(.system(size: 44, weight: .medium, design: .serif)) }
             // The chords by their places in the key, as far as they are found.
-            if trainer.question?.example == nil || trainer.question?.names.isEmpty == false { Text(names).font(.title2.bold()).lineLimit(1).minimumScaleFactor(0.4) }
+            if trainer.question?.names.isEmpty == false || !isTight && trainer.question?.example == nil { Text(names).font(.title2.bold()).lineLimit(1).minimumScaleFactor(0.4) }
             // While the player's own verdict is asked for, its room belongs to the notes.
-            if !trainer.verdict.isOpen, trainer.course.subject != .theory || trainer.question?.tune != nil || trainer.question?.example != nil && trainer.question?.choices.isEmpty == false { again }
-            Prompt(prompt, trainer.incorrect ? false : trainer.phase == .shown && !trainer.isPassed ? true : nil, isCheckUp: trainer.isCheckUp, isOpen: trainer.canPass, pass: trainer.pass, skip: trainer.skip)
+            let isHeard = !trainer.verdict.isOpen && (trainer.course.subject != .theory || trainer.question?.tune != nil || trainer.question?.example != nil && trainer.question?.choices.isEmpty == false)
+            if isHeard, !isTight { again }
+            Prompt(prompt, trainer.incorrect ? false : trainer.phase == .shown && !trainer.isPassed ? true : nil, isCheckUp: trainer.isCheckUp, isOpen: trainer.isOpen, pass: trainer.pass, skip: trainer.skip, replay: isHeard && isTight ? { trainer.replay() } : nil)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 
-    private var again: some View {
-        Button(action: trainer.replay) {
-            Image(systemName: "speaker.wave.2.fill").font(.system(size: 30))
-                .frame(width: 88, height: 48).contentShape(.rect)
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel("Play again")
-    }
+    private var again: some View { AgainButton(action: trainer.replay) }
 
     private var isOpen: Bool { trainer.isAnswerShown }
     private var isByEar: Bool { trainer.course.subject != .theory }
@@ -548,7 +559,10 @@ struct QuizAsks: Rowed {
     var rows: some Part {
             Tempo(.tempo, usual: nil, own.tempo, 30...240) { "\($0)" }
             Seconds(.pause, usual: Settings.first[quiz: subject].spacing, own.spacing, least: 0)
-            Only(subject == .notes) { Toggle(.earMetronome, isOn: $settings.earMetronome) }
+            Only(subject == .notes) {
+                Toggle(.seeks, isOn: own.isFree)
+                When(!own.wrappedValue.isFree, "Free tempo", "off") { Toggle(.earMetronome, isOn: $settings.earMetronome) }
+            }
         
     }
 }

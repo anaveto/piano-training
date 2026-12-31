@@ -153,7 +153,9 @@ func round(of climb: Climb, _ isClean: Bool) -> Climb.Turn { if case .free = cli
                 if block.kind == .area {
                     if !trained.insert(own).inserted { report.twice.append("day \(number) \(own)") }
                     if !Area(subject: block.subject, part: block.part ?? "").isOwn, !turns.insert(block.subject).inserted { report.again.append("day \(number) \(own)") }
-                    let all = Practice.needs(courses), others = all.filter { $0.subject != block.subject || $0.part == block.part }.sorted { $0.rank < $1.rank }, least = others.first { $0.subject != before } ?? others.first
+                    let all = Practice.needs(courses).sorted { $0.rank < $1.rank }
+                    // What was learned and comes back goes last, also where the same training would follow itself (Practice.choose).
+                    let now = all.filter { ($0.rank < 10_000) == (all.first!.rank < 10_000) }, others = now.filter { $0.subject != block.subject || $0.part == block.part }, least = others.first { $0.subject != before } ?? others.first
                     if least?.subject != block.subject || least?.part != block.part { report.unordered.append("day \(number) \(own) \(all.first { $0.subject == block.subject && $0.part == block.part }?.strength ?? -1), before \(least.map { "\($0.subject.rawValue).\($0.part ?? "") \($0.strength)" } ?? "-")") }
                     let mine = all.first { $0.subject == block.subject && $0.part == block.part }?.strength ?? 0, weaker = all.filter { $0.kind == .area && $0.strength < mine - 0.01 }
                     report.order["turns", default: 0] += 1
@@ -174,8 +176,8 @@ func round(of climb: Climb, _ isClean: Bool) -> Climb.Turn { if case .free = cli
                 }
                 before = block.subject
                 clock += 4; practice.begin(); statistics.begin(block.subject, now: clock); practice.practise(); course.begin()
-                // Where nothing new is left, nearly all is right.
-                let isLearned = course.items(.waiting).isEmpty
+                // Where nothing new is left, or all of it waits for another training (Together.swift), nearly all is right.
+                func hasNew() -> Bool { course.path.contains { course[$0].stage == .waiting && !course.later.contains($0) } }
                 var previous: [Int] = [], rounds = 0, goesOn: String?
                 func note(_ seconds: Double) {
                     report.time[block.subject, default: 0] += seconds
@@ -436,7 +438,7 @@ func round(of climb: Climb, _ isClean: Bool) -> Climb.Turn { if case .free = cli
                     practice.practise()
                     if new { continue }
                     report.right[block.subject] = ((report.right[block.subject]?.0 ?? 0) + result, (report.right[block.subject]?.1 ?? 0) + 1)
-                    if isLearned { continue }
+                    if !hasNew() { continue }
                     // The notes that are right, in what is played; the right answers in what is asked.
                     report.clean[block.subject] = ((report.clean[block.subject]?.0 ?? 0) + result, (report.clean[block.subject]?.1 ?? 0) + 1)
                 }

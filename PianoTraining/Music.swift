@@ -159,6 +159,15 @@ struct Playing: Codable, Equatable {
     var asPrinted = true
     /// It comes again and again, faster when it is clean; and with a beat each note is judged against its neighbours.
     var pushes = false
+    enum Times: String, CaseIterable { case once = "Once", again = "Again and again", faster = "Get faster when perfect" }
+    /// Only with the metronome there is a speed to push.
+    var times: Times {
+        get { pushes && !isFree ? .faster : repeats ? .again : .once }
+        set {
+            (repeats, pushes) = (newValue == .again, newValue == .faster)
+            if newValue == .faster { isFree = false }
+        }
+    }
     var isStrict = true
     /// A loudness that is asked for in a passage that is played by itself.
     var shade: Shade?
@@ -675,9 +684,9 @@ struct Settings: Codable, Equatable {
         if rightColor == [0.45, 0.78, 0.53] { rightColor = first.rightColor }
         if offColor == [0.96, 0.79, 0.40] { offColor = first.offColor }
         if wrongColor == [0.95, 0.52, 0.52] { wrongColor = first.wrongColor }
-        // The options of reading stood by themselves before version 10.
+        // The options of reading stood by themselves before version 10; the pedal beside them was the number of the one that starts, and is none of them.
         if let old = try JSONSerialization.jsonObject(with: data) as? [String: Any], old["options"] == nil, let standard = standard as? [String: Any], let options = standard["options"] as? [String: Any] {
-            self.options = try JSONDecoder().decode(Options.self, from: JSONSerialization.data(withJSONObject: options.merging(old.filter { options[$0.key] != nil }) { $1 }))
+            self.options = try JSONDecoder().decode(Options.self, from: JSONSerialization.data(withJSONObject: options.merging(old.filter { options[$0.key] != nil && $0.key != "pedal" }) { $1 }))
         }
     }
 

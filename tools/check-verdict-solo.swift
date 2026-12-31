@@ -186,9 +186,9 @@ func played(_ own: SoloExercise, _ way: Play) -> (hits: [Strike], wrong: Set<Int
 
     /// The seconds that belong before the one at hand: as many beats as fill the time that is set, none before what the app plays; between two, `set`, there are two seconds to read.
     func wait(after set: Int? = nil) -> Double {
-        let exercise = trainer.exercise!, isHeard = exercise.isHeard && trainer.from == exercise.first, own = set ?? settings.countdown, quarter = 60 / Double(trainer.tempo)
+        let exercise = trainer.exercise!, isHeard = [.listen, .app].contains(exercise.stage(at: trainer.from)), own = set ?? settings.countdown, quarter = 60 / Double(trainer.tempo)
         let count = isHeard ? 0 : own == 0 ? exercise.bar * quarter : (Double(own) / (exercise.pulse * quarter) - 0.000001).rounded(.up) * exercise.pulse * quarter
-        return count + max(0.1, set.map { isHeard ? Double(max(2, $0)) : 2 - count } ?? settings.countWait)
+        return count + max(0.1, set == nil ? settings.countWait : 2 - count)
     }
 
     /// Until everything whose time has come has run, and what runs waits for its next moment.

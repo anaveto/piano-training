@@ -81,7 +81,7 @@ The page stays in its key, and the player plays it in another one, whose name st
 
 ## Listening
 
-In every training in which the app plays what is to be answered, a sign at the top of the page says whose turn it is: “Listen”, “Play”, and where there is a beat, “Your turn in 4, 3, 2, 1” between them. A key that comes too early moves the sign.
+In every training in which the app plays what is to be answered, a sign at the top of the page says whose turn it is: “Listen”, “Play”, and where there is a beat, “Your turn in 4, 3, 2, 1” between them. A key that comes too early moves the sign. What the app plays begins at once, without a count-off: beats are counted only before the player plays in time.
 
 ### Notes and chords by ear
 
@@ -97,7 +97,7 @@ The app plays something, and the player plays it back, in every key. The staff s
 - scales and modes;
 - two voices at once, in 6 levels.
 
-What has a beat (several notes in a row, bass lines, progressions, scales, two voices) is counted off and played back in the same beat, as in Playing by ear. Of a bass line the lower staff is played, of a progression the chords.
+Several notes in a row, bass lines, progressions, scales and two voices are found in free tempo, as in Playing by ear, and have the same switch for it. Of a bass line the lower staff is played, of a progression the chords.
 
 Single notes and the other questions take turns. With "Automatic" off, one of the two is chosen, and of single notes the kinds of rows: one after the other, pairs, notes and chords in one hand, both hands, one to eight bars of pieces.
 
@@ -111,11 +111,12 @@ Here and in the four other trainings with questions, "I don't know" shows the an
 
 ### Playing by ear
 
-The app plays a phrase of a tune with the beat; after a count-off the player plays it back in the same beat, in every key, in 12 levels.
+The app plays a phrase of a tune, and the player finds it on the keys, in every key, in 12 levels.
 
-- A phrase stays until it goes well, for four tries at most, as in Sight reading. It is heard before each round. The page shows only the notes that the player played, each where it was played and right or wrong; what is asked never stands there. The first note is given until the first phrase was right.
-- The metronome is off at first in all that is played by ear, so that the rhythm is found by ear, too; only the count-off ticks. It has a switch of its own, apart from that of reading.
-- Bass lines, progressions, scales and two voices from Notes and chords by ear do the same.
+- **In free tempo**, as it is at first: no count-off, no beat. A wrong key turns red, and the search goes on. With the last note found, the next phrase sounds. The pedal or “Hear it again” plays the same once more, as often as wanted; after a wrong key on the way to the last note it sounds again by itself. Skip leaves it.
+- **In time**, with the switch “Free tempo” off: after a count-off the player plays it back in the same beat. It stays until it goes well, for four tries at most, as in Sight reading, and is heard before each round.
+- The page shows only the notes that the player played, each right or wrong; what is asked never stands there. The first note is given until the first phrase was right.
+- In time the metronome is off at first in all that is played by ear, so that the rhythm is found by ear, too; only the count-off ticks. It has a switch of its own, apart from that of reading.
 
 After the phrases come:
 
@@ -230,7 +231,7 @@ Exercises for the hands, in every key. [How it judges](how-it-judges.md#scales-a
 - **Voices and pedal:** the highest or the lowest note of each chord louder than the rest; the right pedal over chord changes, judged by when it comes up.
 - **Left hand:** patterns over chord changes, from Alberti bass to stride and walking bass.
 - **Leaps** from one position of the hand to another and back, the same two for four bars, in major and minor, from a third to four octaves, from single notes to whole chords. The next passage begins on the next note of the key. Both hands go in mirror image, or one after the other. There are also places to find with the hands off the keys.
-- **Hands:** alone, together, contrary or crossed, with the left hand one position behind, or with chords in the left hand.
+- **Hands:** alone, together, contrary or crossed, with the left hand one position behind, or with chords in the left hand. Crossed hands come only where they are chosen, never by themselves.
 - **What stands on the page:** the notes with fingerings, the chord symbol alone, or only the next key to think of.
 - **Beat:** with the metronome, or in free tempo, until the player presses Done. 1 to 9 notes to a beat, dotted, swung or repeated.
 - **Touch:** each hand with a touch and a loudness of its own.
@@ -322,7 +323,7 @@ The player's own music.
 
 - **Where it comes from:** a photo, a screenshot, a MusicXML file, or notes written by hand with the keys. The app reads a picture by itself, on the iPad. It shows each line of the picture above its reading, or beside it. A tap chooses a note or a bar; a finger that rests and is then drawn chooses more. One more tap puts in a sign or takes it away: slurs, ornaments, fingerings, repeats, words and others. An info button explains every button. (Photos need the photo reader; see [Build](../README.md#build).)
 - **Playing:** with the metronome, as strictly judged as Scales and exercises and with its "Get faster when perfect", or in free tempo, until the player presses Done. The app can play the piece, too. The options of Sight reading are here as well.
-- **Repeats:** a repeated section is played twice, with its first and second endings, D.C., D.S., Fine and coda. While its end is played, the bars to which the music goes back stand right after it, on a sand-coloured ground and with their number above them ("Repeat from bar 9"). The second time the bars that follow on the page stand there. "Repeats as printed" switches this off.
+- **Repeats:** a repeated section is played twice, with its first and second endings, D.C., D.S., Fine and coda. While its end is played, the bars to which the music goes back stand right after it, on a sand-coloured ground and with their number above them ("Repeat from bar 9"). The second time the bars that follow on the page stand there. "Repeats as printed" switches this off, for all pieces: on the page of a piece or in the settings of Learn a piece.
 - **Several movements:** at the end of a movement the app waits. The pedal or the button starts the next one, with a count-off and at its own tempo.
 - **What goes wrong:** the app shows the bars that go wrong again and again, and names what makes chosen bars hard, such as thirds, broken octaves or 3 against 2. It opens the exercise for it, or easier music that has the same.
 - **Step by step:** the app leads through learning a piece, from the first reading to playing the whole freely; see [Repertoire](repertoire.md#step-by-step). Every piece can be [printed](repertoire.md#printing).

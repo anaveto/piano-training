@@ -33,7 +33,7 @@ Tests use [Swift Testing](https://developer.apple.com/documentation/testing): on
 
 ## Drawn pages
 
-`Drawn(page, Drawn.upright)` puts a page into a window of the app, as large as an iPad held that way, and gives back its picture, the places of its buttons and which of them cover each other (`PageTests/Drawing.swift`). `through` goes from its top to its end, a screen at a time. `tools/test.sh OUTPUT_DIR PageTests.PagesTests` runs one group.
+`Drawn(page, Drawn.upright)` puts a page into a window of the app, as large as an iPad held that way, and gives back its picture, the places of its buttons and which of them cover each other (`PageTests/Drawing.swift`). `through` goes from its top to its end, a screen at a time. `tools/test.sh OUTPUT_DIR PageTests.PagesTests` runs one group. With `CASES=FILE`, whose lines read `PageTests.TrainingTests anotherPedal()`, only these cases of a group run, for example those that have just failed.
 
 `Visit(settings)` begins with the first page and goes on with a finger: `tap`, `back`, `step` (the plus and minus of a number), `scroll(to:)`, `see` (`PageTests/Visit.swift`). Each touch goes through the system to what lies there, as one on the screen does ([Hammer](https://github.com/lyft/Hammer), only in these tests), so that a covered button fails. Nothing waits by the clock: each step goes on as soon as the page stands still. `Visit(on: page, size, settings)` puts up a page alone, with data made up for it. On a page held across no touch arrives: there `press` works a button as VoiceOver does. `strike([[60], [62, 65]])` sends keys as a keyboard does, `said` finds words by a pattern, and `isClear` fails where something is covered or hangs over the edge (`PageTests/AskedTests.swift`). What another app or the system itself has to do (Photos, Files, the print dialogue) needs a test by taps.
 
@@ -54,7 +54,9 @@ What iPadOS makes of a print can be saved from its dialogue (share sign, "Save t
     tools/session/build.sh check-harmony tools/check-harmony.swift -O
     tools/session/build.sh types
 
-The first line builds one of them. It finds the app's files by itself, so no program keeps a list of them, and the app's part is compiled once: with `PART=FOLDER` it stays there for the next program. `types` looks in a little over a minute whether all of them can still be built.
+The first line builds one of them. It finds the app's files by itself, so no program keeps a list of them, and the app's part is compiled once: with `PART=FOLDER` it stays there for the next program. `types` looks in about half a minute whether all of them can still be built.
+
+All of it before a delivery, the page tests on six test iPads and beside them the rule tests and check programs, takes 17 minutes from nothing on a Mac with 14 cores (version 35.14).
 
 `tools/check-kept.swift` begins from what each earlier version kept on the iPad (docs/release.md, step 0), as the app does at its first start after an update, and once more from what this version made of it.
 

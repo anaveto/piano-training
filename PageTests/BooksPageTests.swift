@@ -1,4 +1,3 @@
-import PhotosUI
 import SwiftUI
 import Testing
 @testable import PianoTraining
@@ -53,40 +52,6 @@ import Testing
         try await app.wait(5, "in the book") { has(app, "In the book") }
         #expect(Books.shared["9790201801858"]?.byHand == ["beethoven-woo59"])
         try await app.close()
-    }
-
-    /// A book without contents: a picture of its contents page, handed over as the choice of photos hands it over, gives its pieces. A tap takes a wrong one away, and the rest is there at the next start.
-    @Test func picturesOfTheContents() async throws {
-        Made.begin(list, table([]))
-        Books.shared.put(Book(id: "own-evenings", title: "Evenings at the piano", lines: []))
-        let app = try await open()
-        try await app.tap("Evenings at the piano", begins: true)
-        try await app.tap("Choose pictures of them")
-        try await app.wait(20, "the choice of photos") { app.drawn.window.rootViewController?.presented(PHPickerViewController.self)?.delegate != nil }
-        let picker = try #require(app.drawn.window.rootViewController?.presented(PHPickerViewController.self))
-        try picker.choose(contents(["Contents", "Nocturne op. 9 no. 1, Chopin ........ 4", "Für Elise, Beethoven ........ 8", "Rondo in E-flat major, Field ........ 12"]))
-        try await app.see("These pieces were read from the page. Take away what is not in the book.", within: 60)
-        #expect(["Nocturne in B-flat minor", "Für Elise", "Rondo in E-flat major"].allSatisfy { has(app, $0) }, "\(app.all.compactMap(\.label))")
-        let wrong = try #require(app.all.first { $0.label!.hasPrefix("Take out ") && $0.label!.contains("Elise") }?.label)
-        try await app.tap(wrong)
-        try await app.gone(wrong)
-        try await app.tap("Done")
-        try await app.wait(5, "it is looked through") { !has(app, "Take out ") }
-        try await app.close()
-        let again = try await open()
-        try await again.tap("Evenings at the piano", begins: true)
-        try await again.wait(5, "its pieces") { has(again, "Nocturne in B-flat minor") && has(again, "Rondo in E-flat major") }
-        #expect(!has(again, "Für Elise"))
-        try await again.close()
-    }
-
-    /// A page with these lines, as a photo of it would be.
-    private func contents(_ lines: [String]) -> UIImage {
-        let size = CGSize(width: 1200, height: 1600), format = UIGraphicsImageRendererFormat(); format.scale = 1
-        return UIGraphicsImageRenderer(size: size, format: format).image { page in
-            UIColor.white.setFill(); page.fill(CGRect(origin: .zero, size: size))
-            for (number, line) in lines.enumerated() { (line as NSString).draw(at: CGPoint(x: 120, y: 160 + 110 * number), withAttributes: [.font: UIFont.systemFont(ofSize: number == 0 ? 56 : 40)]) }
-        }
     }
 
     /// What comes next, only from the books: each with the name of its book.
@@ -173,23 +138,5 @@ import Testing
         try await app.tap("Delete")
         try await app.wait(5, "it goes with its file") { Books.shared.all.isEmpty && !FileManager.default.fileExists(atPath: kept.path) }
         try await app.close()
-    }
-}
-
-extension UIViewController {
-    /// What stands above it, of this kind.
-    func presented<Kind: UIViewController>(_: Kind.Type) -> Kind? {
-        func all(_ one: UIViewController) -> [UIViewController] { [one] + one.children.flatMap(all) + (one.presentedViewController.map(all) ?? []) }
-        return all(self).lazy.compactMap { $0 as? Kind }.first
-    }
-}
-
-extension PHPickerViewController {
-    /// Its page is drawn by another program, where no touch arrives: the picture goes to the app the way that one gives it.
-    func choose(_ picture: UIImage) throws {
-        let kind = try #require(NSClassFromString("PHPickerResult") as? NSObject.Type), result = kind.init(), own = try #require(delegate as? NSObject), given = Selector(("picker:didFinishPicking:"))
-        result.setValue(NSItemProvider(object: picture), forKey: "itemProvider")
-        try #require(own.responds(to: given))
-        own.perform(given, with: self, with: [result] as NSArray)
     }
 }

@@ -164,8 +164,8 @@ final class Soloist {
 
     var guide: Guide? { exercise.flatMap { Guide.of(.solo, "\($0.progression.id):\($0.way.rawValue)", settings, .init(shown: shows ? .notes : .symbols, step: $0.step, isCheckUp: settings.autoSolo && course.isPlacing)) } }
 
-    /// It is played, not counted off.
-    var isAttended: Bool { [.playing, .said].contains(phase) && beat < max(-(exercise?.modelled ?? 0), from) }
+    /// The app counts off or plays alone, and no key is waited for.
+    var isAttended: Bool { [.playing, .said].contains(phase) && beat < max(exercise.map { $0.modelled > 0 ? -$0.modelled : $0.opens } ?? 0, from) }
 
     /// The app plays something alone that is to be answered.
     var takesTurns: Bool { exercise.map { $0.isHeard || $0.way == .fours && $0.step == .own } ?? false }
@@ -325,8 +325,8 @@ final class Soloist {
         (faults, isPast, isBegun, from) = ([:], false, false, exercise!.first)
     }
 
-    /// Counts off, as sheet music does, and goes. `set`: what is set for the beats between two exercises, a time in beats at 60 a minute. What the app plays first needs
-    /// no count: between two it waits as long.
+    /// Counts off, as sheet music does, and goes. `set`: what is set for the beats between two exercises, a time in beats at 60 a minute. What the app plays
+    /// needs no count.
     private func play(after set: Int? = nil) {
         guard let exercise else {
             log.error("no exercise for improvisation: \(self.item ?? "\(self.settings.solo.list.count) chosen", privacy: .public)")
@@ -342,9 +342,9 @@ final class Soloist {
         (hits, struck) = (Array(hits.prefix(kept)), Array(struck.prefix(kept)))
         follower = nil
         player.startClicks(settings)
-        let isHeard = from < 0 && from == exercise.first && exercise.isHeard, before = isHeard ? 0 : Double(counted(set ?? settings.countdown, tempo, exercise)) * exercise.pulse
+        let before = [.listen, .app].contains(exercise.stage(at: from)) ? 0 : Double(counted(set ?? settings.countdown, tempo, exercise)) * exercise.pulse
         // There is time to read what was said.
-        let wait = set.map { max(0.1, isHeard ? Double(max(2, $0)) : 2 - before * 60 / Double(tempo)) } ?? max(0.1, settings.countWait)
+        let wait = max(0.1, set == nil ? settings.countWait : 2 - before * 60 / Double(tempo))
         let first = from - before, lead = -seconds(from)
         let sounds = (exercise.backing + exercise.phrases).filter { $0.on >= from && (!isFree || $0.on < exercise.opens) }.map { note in
             Sheet.Sounding(key: note.key, on: lead + seconds(note.on), off: lead + seconds(note.off), velocity: Int(Double(player.velocity) * note.force))
@@ -367,8 +367,10 @@ final class Soloist {
             if place.truncatingRemainder(dividingBy: exercise.pulse) == 0 {
                 try await pause(at - 0.1 - now)
                 let number = Int(place / exercise.pulse)
-                // Counted off on every beat; then as a drummer does in jazz, on two and four, but on each where slow beats have ticks between: a beat sounds as a beat.
-                let isCounted = own < max(0, from), isHeard = isCounted || settings.earMetronome && (!exercise.isSwung || exercise.bar != 4 || number % 2 == 1)
+                // Counted off on every beat before the player's part, not before or under a line that the app plays; then as a drummer does in jazz, on two and four, but on each where slow beats have ticks
+                // between: a beat sounds as a beat.
+                let isCounted = own < from || exercise.stage(at: own) == .count
+                let isHeard = isCounted || settings.earMetronome && (own < 0 || !exercise.isSwung || exercise.bar != 4 || number % 2 == 1)
                 let parts = isCounted || settings.earMetronome ? Ticks.parts(60 * exercise.pulse / Double(tempo), [isCompound ? 3 : 2], isCompound: isCompound, settings) : 1
                 if isHeard || parts > 1 { player.click(at: at, strong: number == 0) }
                 for part in 1..<parts { player.click(at: begin + seconds(own + exercise.pulse * Double(part) / Double(parts)), strong: false, between: true) }

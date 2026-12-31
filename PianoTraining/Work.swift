@@ -30,6 +30,9 @@ enum Turn: Equatable { case listen, soon(Int), play }
     /// What is played now ends only when the player says so.
     var asksDone: Bool { get }
     func done()
+    /// What was heard is looked for: when the player says so, it is heard once more.
+    var asksAgain: Bool { get }
+    func replay()
     /// A part of it is over, and it waits until it is told to go on, as before the beginning.
     var isBetween: Bool { get }
     /// A pause: what stands open comes again when it goes on.
@@ -51,6 +54,8 @@ extension Engine {
     var hasBeat: Bool { true }
     var asksDone: Bool { false }
     func done() {}
+    var asksAgain: Bool { false }
+    func replay() {}
     var isBetween: Bool { false }
     var turn: Turn? { nil }
     var takesTurns: Bool { turn != nil }
@@ -168,7 +173,7 @@ struct WorkPage: ViewModifier {
     private var name: String { engine.course.subject.rawValue }
     private var sign: PedalSign? {
         if isOn { return engine.verdict.isOpen && !lacksKeys ? PedalSign(settings: settings, verdict: (engine.verdict, engine.course.subject)) : nil }
-        return canStart ? PedalSign(settings: settings, sparesRight: engine.usesRightPedal) : nil
+        return canStart ? PedalSign(settings: settings, sparesRight: engine.usesRightPedal, hearsAgain: engine.course.subject == .byEar && settings.byEar.isFree) : nil
     }
     private var canStart: Bool { !isAway && !isEmpty && (!isOver || repeats) }
     /// Something stands above the page.
@@ -207,8 +212,8 @@ struct WorkPage: ViewModifier {
                 }
                 if running, engine.act(act) { return true }
                 guard act == .confirm else { return false }
-                // In free tempo it says that the round is over: a pause is the button's there.
-                if !isOn || midi.pressed != 64 || !engine.usesRightPedal { if running, engine.asksDone { engine.done() } else { toggle() } }
+                // In free tempo it says that the round is over, or that what is looked for is to be heard once more: a pause is the button's there.
+                if !isOn || midi.pressed != 64 || !engine.usesRightPedal { if running, engine.asksDone { engine.done() } else if running, engine.asksAgain { engine.replay() } else { toggle() } }
                 return true
             }
             .onAppear {
@@ -363,6 +368,8 @@ struct PedalSign: View {
     let settings: Settings
     /// The right pedal is played with there, so that it cannot pause.
     var sparesRight = false
+    /// It plays once more what is looked for, so that the button pauses.
+    var hearsAgain = false
     var verdict: (own: OwnVerdict, subject: Subject)?
 
     var body: some View {
@@ -371,7 +378,8 @@ struct PedalSign: View {
 
     private var words: some View {
         let own = settings[act: .confirm], pausing = own.filter { !sparesRight || $0 != 64 }
-        return Text(midi.connected == nil ? "The Play button at the top starts, the Pause button pauses." : "Press \(Act.names(own)) to start. " + (pausing.isEmpty ? "The Pause button pauses." : pausing == own ? "Press it again to pause." : "Press \(Act.names(pausing)) to pause."))
+        return Text(midi.connected == nil ? "The Play button at the top starts, the Pause button pauses." : "Press \(Act.names(own)) to start. "
+                    + (pausing.isEmpty ? "The Pause button pauses." : hearsAgain ? "Press it again to hear the same once more." : pausing == own ? "Press it again to pause." : "Press \(Act.names(pausing)) to pause."))
             .font(.title2).lineLimit(1).minimumScaleFactor(0.6)
             .padding(.horizontal, 24).padding(.vertical, 14)
             .background(Color.track, in: .capsule)
@@ -386,7 +394,7 @@ struct PedalRows: Rowed {
     var rows: some Part {
         Section {
             Toggle("Wait for the pedal to start", "Nothing begins before you press the pedal. Off: the music begins by itself.", isOn: $settings.waitForPedal)
-            ActRow("Starts, pauses and confirms", "One press starts, the next one pauses. In free tempo it says that you are done with the round. It also takes a message away and goes on after a question. The right pedal only starts in trainings where it belongs to the music.", .confirm, $settings)
+            ActRow("Starts, pauses and confirms", "One press starts, the next one pauses. In free tempo it says that you are done with the round; by ear it plays you the same once more. It also takes a message away and goes on after a question. The right pedal only starts in trainings where it belongs to the music.", .confirm, $settings)
             ActRow("Left button", "Where two buttons stand on the page, as for your own verdict, it presses the left one.", .left, $settings)
             ActRow("Right button", "It presses the right one. While you play, the right pedal stays a pedal.", .right, $settings)
         } header: { Text("Pedals") } footer: { Text("The same in every training and in Automatic practice. Each can have more than one pedal, and any keys of the piano. A key that starts and pauses is no note any more; one for a button is no note only while the buttons stand there. If you choose the only one of another line, the two change places.") }
@@ -435,6 +443,7 @@ struct StartButton: View {
     var isDisabled = false
     /// Another page stands above this one.
     var isCovered = false
+    var hearsAgain = false
     let start: (_ byPedal: Bool) -> Void
     private var isOff: Bool { isDisabled || midi.connected == nil }
 
@@ -444,7 +453,7 @@ struct StartButton: View {
                 .buttonStyle(.main)
                 .disabled(isOff)
             ZStack {
-                PedalSign(settings: settings).opacity(isOff ? 0 : 1).accessibilityHidden(isOff)
+                PedalSign(settings: settings, hearsAgain: hearsAgain).opacity(isOff ? 0 : 1).accessibilityHidden(isOff)
                 // Why it cannot begin; what else keeps it stands on the page.
                 if midi.connected == nil { Text("Keyboard disconnected").font(.title3).foregroundStyle(.secondary) }
             }

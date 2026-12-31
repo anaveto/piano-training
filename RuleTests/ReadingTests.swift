@@ -55,8 +55,8 @@ import Testing
 
         reader.stop()
         let errors = Subject.keys.ranked(statistics.session(.keys))
-        // The line of which nothing was played counts for nothing.
-        #expect(errors.map(\.name) == [keys[2].name, keys[0].name] && (errors.first?.tally.errors ?? 0) > 10 && errors.last?.tally.errors == 1, "\(errors), lines in \(keys.map(\.name)), \(lines.map(\.id))")
+        // The line that was left alone counts nowhere: of its key there is the one wrong key of the line before.
+        #expect(errors.map(\.name) == [keys[2].name, keys[0].name] && errors[0].tally.errors > 10 && errors[1].tally.errors == 1, "\(errors)")
         reader.start(settings, waiting: false)
         #expect(reader.phase == .playing && reader.accuracy == nil)
         #expect(!reader.passages.isEmpty && reader.passages.allSatisfy { colours($0) == Colours() })
@@ -261,11 +261,12 @@ import Testing
         #expect(settings.reading.name(settings.readings) == "Everything")
         hand.change = { number, _, key, hit in upper(reader.passages[number], key) ? [hit] : [] }
         reader.start(settings, waiting: false)
-        func failed() -> Passage? { reader.passages.prefix(reader.playing).first { own in own.music.flatMap { own.stumbled(in: $0.sheet) } != nil } }
+        // Some exercises have hardly a note for the right hand.
+        func failed() -> Passage? { reader.passages.prefix(reader.playing).first { own in own.heard.count > 3 && own.music.flatMap { own.stumbled(in: $0.sheet) } != nil } }
         hand.go(Clock.now + 900) { failed() != nil }
         reader.pause()
         let own = try #require(failed()), music = try #require(own.music), bars = try #require(own.stumbled(in: music.sheet))
-        #expect(own.made == nil && own.heard.count > 3)
+        #expect(own.made == nil)
         own.makeExercise()
         #expect(own.made == music.sheet.name(bars) || own.made?.hasPrefix("bar") == true)
         let work = try #require(Pieces.shared.all.first)

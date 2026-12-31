@@ -23,7 +23,8 @@ One tap on the home page, and the app leads through all trainings. It finds the 
 
 - Whenever a rhythm, an exercise of Scales and exercises, a passage or a progression begins, a practice round comes first, and then the graded ones. That holds on every day, in each further key, after a break that ended the exercise, and also for what is chosen by hand. Nothing of the practice round is graded.
 - In a check-up each exercise has one practice round in a session.
-- Sight reading, Transposition, Playing by ear, Improvisation and Lead sheets begin in time, as they are about what is met for the first time.
+- Sight reading, Transposition, Improvisation and Lead sheets begin in time, as they are about what is met for the first time.
+- What is played by ear has no practice round: at first it is found in free tempo, with a count-off and a beat only where “Free tempo” is off. A check-up goes on in the same way.
 - At first the practice round is in free tempo. A round in free tempo ends when the player presses Done or the pedal, whatever was played in it.
 - The graded rounds of a new exercise begin at 60 beats a minute. After a mistake come four rounds in free tempo, then 40; after another one four more, then 20. If that fails too, it rests until the next day after four last rounds in free tempo.
 - The first tempo and the number of rounds in free tempo can be changed. The practice round can be with the metronome, or left out.
@@ -43,7 +44,7 @@ In all other trainings 80 to 90% are to be right. Tempo and difficulty follow th
 
 - New items come one by one, the most frequent or the easiest first. Each is asked again at growing distances until it is known.
 - **Keys** come in the order in which music uses them. In Progressions, Lead sheets and Improvisation a second key comes once the first one was clean at the first tempo. “One key first” in the settings of each of the three turns that off.
-- **What is known comes back** after longer and longer times, without a longest one. In all trainings together it takes at most 15% of the practice of a day; what does not fit waits for the next days.
+- **What is known comes back** after longer and longer times, without a longest one. In all trainings together it takes at most 15% of the practice of a day; what does not fit waits for the next days. The share is a setting, up to no limit.
 - What a check-up finds known counts as such after a right answer on each of two later days.
 
 ## Check-ups
@@ -53,8 +54,8 @@ In all other trainings 80 to 90% are to be right. Tempo and difficulty follow th
 - One exercise tells of a way of playing. A question can be guessed: where it ends, two have to be right, and two wrong.
 - Notes, chords, theory and rhythm: many kinds go on through all of the path. So the questions also find how far into the path the right answers reach, to an eighth of it. Nothing beyond that counts as known.
 - What was not asked is taken as what stands beside it is, and comes first on the next day. So one kind that is missing among those that are known is found then.
-- It takes five minutes at most, a setting, alone and in Automatic practice: no exercise begins that would go past it, as long as it is and at the pace of those before it. What was found counts. Pauses do not count.
-- Each exercise is read in free tempo first, then graded. Sight reading, Transposition and Lead sheets begin with the beat.
+- It takes five minutes at most, a setting, alone and in Automatic practice: no exercise begins that would go past it, as long as it is and at the pace of those before it. What was found counts. Pauses do not count, nor do exercises in which no key is pressed.
+- Each exercise is read in free tempo first, then graded. Sight reading, Transposition and Lead sheets begin with the beat, and what is played by ear goes on as at any other time.
 - The per cent say how much of it is done, by what is most likely asked still.
 - It can be done again at any time. "Skip the check-up" leaves it out: the training begins with what was found until then.
 
@@ -65,7 +66,7 @@ In all other trainings 80 to 90% are to be right. Tempo and difficulty follow th
 - Sheet music goes on where it was paused, and Improvisation with the bar in which it was paused. Both count off before it.
 - In a break "Once more" begins the exercise anew. In a check-up "I can't play this" stands in place of "Skip".
 - The right pedal, if it is chosen, does not pause where it is part of the playing: sheet music and Improvisation. The Pause button does it there.
-- In a round in free tempo the pedal says that the player is done, as the Done button does. The Pause button pauses it.
+- In a round in free tempo the pedal says that the player is done, as the Done button does. While something heard is looked for, it plays the same once more. The Pause button pauses both.
 - **Skip** leaves the passage or question at hand in every training, and the session goes on with the next one. Nothing of it counts. An exercise that gets faster rests until the next day.
 - The next exercises stand on the page before they are needed.
 

@@ -62,7 +62,9 @@ struct TransposingMaterial: Rowed {
             }
         }
         Section {
-            Distances(far: $settings.transposing.far)
+            Each(Self.distances, id: \.far) { one in
+                Toggle(one.name, one.about, isOn: Binding { own.far.contains(one.far) } set: { _ in settings.transposing.far.formSymmetricDifference([one.far]) }).padding(.vertical, 6)
+            }
             Choice("Up or down", "Whether you play higher or lower than what is written.", Transposing.Way.allCases, $settings.transposing.way, \.rawValue)
             Number("Sharps or flats, at most", "In the key of the page and in the key that you play. Fewer is easier.", usual: Settings.first.transposing.signs, $settings.transposing.signs, 1...7) { "\($0)" }.padding(.vertical, 6)
         } header: { Text("How far") } footer: {
@@ -74,19 +76,21 @@ struct TransposingMaterial: Rowed {
         }
     }
 
-    private struct Distances: Part {
-        @Binding var far: Set<Int>
-        private static let all = (1...12).map { far in (far: far, name: Options.distances[far].prefix(1).uppercased() + Options.distances[far].dropFirst()) }
-
-        var nodes: [Leaf] { Self.all.map { Leaf($0.name, also: ["How far"]) } }
-
-        var body: some View {
-            LazyVGrid(columns: [GridItem(.adaptive(minimum: 130), spacing: 8)], spacing: 8) {
-                ForEach(Self.all, id: \.far) { one in Chip(title: one.name, on: far.contains(one.far)) { far.formSymmetricDifference([one.far]) }.spot(one.name) }
-            }
-            .padding(.vertical, 6)
-        }
-    }
+    /// From a half step to an octave, and what C on the page becomes.
+    private static let distances: [(far: Int, name: String, about: String)] = zip(1..., [
+        "C on the page becomes D♭ or B. Helps a singer for whom one note lies too high or too low.",
+        "C on the page becomes D or B♭. A clarinet or trumpet in B♭ sounds this much lower than its part.",
+        "C on the page becomes E♭ or A. A clarinet in A sounds this much lower than its part.",
+        "C on the page becomes E or A♭.",
+        "C on the page becomes F or G.",
+        "C on the page becomes F♯ or G♭, as far from it upward as downward.",
+        "C on the page becomes G or F. A horn in F sounds this much lower than its part.",
+        "C on the page becomes A♭ or E.",
+        "C on the page becomes A or E♭. An alto saxophone sounds this much lower than its part.",
+        "C on the page becomes B♭ or D.",
+        "C on the page becomes B or D♭.",
+        "The same notes an octave higher or lower. A guitar or double bass sounds this much lower than its part."
+    ]).map { far, about in (far, Options.distances[far].prefix(1).uppercased() + Options.distances[far].dropFirst(), about) }
 }
 
 /// How it is played.

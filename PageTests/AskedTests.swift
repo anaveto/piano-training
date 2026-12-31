@@ -197,8 +197,8 @@ extension Visit {
 
     /// Pairs, notes and chords, both hands and a bar of a piece: how many notes there are is said, and not which, also after a wrong answer; where a bar is from is said once it is played.
     @Test(arguments: rows, [Drawn.upright, Drawn.across]) func severalAtOnce(_ own: (item: String, task: String), _ size: CGSize) async throws {
-        let json = #"{"waitForPedal":false,"spacing":1.2,"noteRule":{"fresh":0},"heard":{"limited":true,"kinds":[]}}"#, log = Told(), course = try course(own.item, Settings(saved: Data(json.utf8)))
-        let app = try await Visit(on: NavigationStack { EarTrainingView(Drawn.player, Drawn.statistics, course) }.environment(\.scenePhase, .active), size, json)
+        let json = #"{"waitForPedal":false,"spacing":1.2,"noteRule":{"fresh":0},"heard":{"limited":true,"kinds":[]}}"#, settings = try Settings(saved: Data(json.utf8)), log = Told(), course = try course(own.item, settings)
+        let app = try await Visit(on: NavigationStack { EarTrainingView(Drawn.player, Drawn.statistics, course) }, size, settings)
         let asked = own.task + "(, the first note stands there)?: 0 of [0-9]+ notes"
         try await app.says(asked, within: 40)
         app.isClear()

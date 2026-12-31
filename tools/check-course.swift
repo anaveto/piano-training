@@ -441,10 +441,15 @@ func expect(_ name: String, _ ok: Bool) { print(ok ? "ok  " : "BAD ", name); if 
     expect("the book's grade 2 is too easy for a reader of level 7", !far.isNear(grade: 2) && course(.keys).isNear(grade: 2))
     // Too easy: kinds of chords that were not met yet, on whatever root; not so in a training by itself.
     for band in [nil, 0.8...0.9] as [ClosedRange<Double>?] {
-        let it = course(.chords); it.steer(band)
-        for _ in 0..<80 { it.answer(chord: it.next(), right: true, seconds: 1) }
-        let met = it.path.filter { it[$0].stage != .waiting }, kinds = Set(met.map { $0.drop { $0 != ":" } }).count
-        expect("80 right answers, \(band == nil ? "by itself" : "in the band"): \(met.count) chords of \(kinds) kinds", band == nil ? met.count < 20 : kinds > 8)
+        // What is asked is drawn: 8 kinds or fewer come in 1.5 % of the runs in the band, 13 on the average. So five runs count together.
+        let runs = (0..<5).map { _ in
+            let it = course(.chords); it.steer(band)
+            for _ in 0..<80 { it.answer(chord: it.next(), right: true, seconds: 1) }
+            let met = it.path.filter { it[$0].stage != .waiting }
+            return (chords: met.count, kinds: Set(met.map { $0.drop { $0 != ":" } }).count)
+        }
+        let kinds = runs.map(\.kinds).reduce(0, +)
+        expect("80 right answers, \(band == nil ? "by itself" : "in the band"), five times: \(runs.map(\.chords)) chords of \(runs.map(\.kinds)) kinds", band == nil ? runs.allSatisfy { $0.chords < 20 } : kinds > 5 * 8)
     }
     let changing = course(.chords)
     for _ in 0..<30 { changing.answer(chord: changing.next(), right: true, seconds: 1) }
@@ -678,6 +683,9 @@ func expect(_ name: String, _ ok: Bool) { print(ok ? "ok  " : "BAD ", name); if 
         let debt = share.left
         share.practised(20, day: "c"); share.count(isBack: false)
         expect("a new day begins with no more than its own time: \(left); five minutes at once are taken off the next days: \(debt), \(share.left)", left == 15 && debt == 15 + 45 - 300 && share.left == debt + 3 && !share.isOpen)
+        share.share = 100
+        for step in 1...9 { share.practised(0.1 * Double(step), day: "d"); share.count(isBack: true) }
+        expect("no limit: there is always time for what comes back, \(share.left)", share.isOpen)
     }
 
     for it in [notes, chords, keys, one, ear, mix, read] { it.flush() }

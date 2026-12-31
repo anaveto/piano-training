@@ -4,7 +4,7 @@ extension Settings {
     private mutating func resetQuiz(_ subject: Subject) {
         let first = Settings()[quiz: subject]
         (self[quiz: subject].first, self[quiz: subject].exact, self[quiz: subject].help) = (first.first, first.exact, first.help)
-        (self[quiz: subject].showNew, self[quiz: subject].limited) = (first.showNew, first.limited)
+        (self[quiz: subject].isFree, self[quiz: subject].showNew, self[quiz: subject].limited) = (first.isFree, first.showNew, first.limited)
         (self[quiz: subject].bassLevel, self[quiz: subject].chordLevel, self[quiz: subject].goesBack) = (first.bassLevel, first.chordLevel, first.goesBack)
     }
 
@@ -487,7 +487,7 @@ struct TrainingRows: Rowed {
         }
         Only([.byEar, .shift].contains(subject)) {
             Section { Aim() } header: { Text("Melodies and lines") } footer: {
-                Text("From \(settings.bars.first)% right the first time, the next one comes.")
+                Text(subject == .byEar && settings.byEar.isFree ? "A melody counts as known when you found \(settings.bars.first)% of its notes with the first key." : "From \(settings.bars.first)% right the first time, the next one comes.")
             }
         }
         Only(subject == .notes) {
@@ -547,6 +547,12 @@ struct TrainingRows: Rowed {
         Section {
             Toggle(NoteSign.fixing.name, NoteSign.fixing.text, isOn: $settings.correctsScans)
         } header: { Text("Pieces from a scan or a photo") }
+        Section {
+            Choice("Beat", "With the metronome the music goes on whatever you play. In free tempo you play as slowly as you like and say when you are done.", [false, true], $settings.playing.isFree) { $0 ? "Free tempo" : "Metronome" }
+            When(!settings.playing.isFree, "Beat", "Metronome") { Number("Tempo", "In per cent of the tempo that the piece has.", usual: first.playing.tempo, $settings.playing.tempo, 20...150, step: 5) { "\($0)%" } }
+            Choice("How often", "Once, again and again until you pause, or a little faster after each time that was perfect.", Playing.Times.allCases, $settings.playing.times, \.rawValue)
+            Toggle("Repeats as printed", "What the page repeats is played twice, with its first and second endings, D.C., D.S., Fine and coda. Off: each bar once.", isOn: $settings.playing.asPrinted)
+        } header: { Text("A piece or chosen bars by themselves") } footer: { Text("The same for all pieces, and on the page of each of them.") }
         Section {
             Toggle("Hands apart at first", "A new passage is played by each hand alone on the first day, before both play it.", isOn: $settings.playing.apart)
             Number("New from Sight reading, a day", "Bars in which you leave out notes twice in Sight reading, in free tempo, become exercises here. This many a day; 0: none.", usual: first.playing.made, $settings.playing.made, 0...10) { "\($0)" }

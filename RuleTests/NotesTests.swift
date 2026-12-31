@@ -19,7 +19,7 @@ import Testing
         trainer.enter(); trainer.start(settings)
         var asked: [Int] = []
         for _ in 0..<40 {
-            await go(10) { trainer.isOpen }
+            await go(10) { trainer.takesAnswer }
             #expect(trainer.question.count == 1)
             asked += trainer.question
             await trainer.answer(statistics)
@@ -41,7 +41,7 @@ import Testing
         #expect(trainer.phase == .shown && trainer.question == question && !trainer.incorrect)
         await go(settings.spacing + settings.duration)
         #expect(trainer.phase == .shown && sounds.all == [question])
-        await go(5) { trainer.isOpen }
+        await go(5) { trainer.takesAnswer }
         #expect(trainer.question != question && !trainer.incorrect && trainer.played.isEmpty)
         #expect(sounds.all == [question, trainer.question])
         trainer.stop()
@@ -51,7 +51,7 @@ import Testing
     @Test func withoutSilenceTheNextOneComesAtOnce() async throws {
         let (trainer, settings) = byHand { ($0.spacing, $0.repeatCorrect) = (0, false) }
         trainer.enter(); trainer.start(settings)
-        await go(5) { trainer.isOpen }
+        await go(5) { trainer.takesAnswer }
         let question = trainer.question
         trainer.key(question[0], true); trainer.key(question[0], false)
         await go(0.01)
@@ -63,10 +63,10 @@ import Testing
     @Test func playAgainIsNoAnswer() async {
         let (trainer, settings) = byHand()
         trainer.enter(); trainer.start(settings)
-        await go(5) { trainer.isOpen }
+        await go(5) { trainer.takesAnswer }
         let question = trainer.question, sounds = Sounds()
         trainer.replay()
-        #expect(sounds.all == [question] && trainer.question == question && trainer.isOpen)
+        #expect(sounds.all == [question] && trainer.question == question && trainer.takesAnswer)
         #expect(trainer.score.answers == 0)
         await trainer.answer(statistics)
         #expect((trainer.score.right, trainer.score.answers) == (1, 1))
@@ -92,11 +92,11 @@ import Testing
     @Test func aWrongAnswerCanShowTheRightOne() async {
         let (trainer, settings) = byHand { $0.showAnswer = true }
         trainer.enter(); trainer.start(settings)
-        await go(5) { trainer.isOpen }
+        await go(5) { trainer.takesAnswer }
         let question = trainer.question, sounds = Sounds()
         trainer.key(question[0] + 1, true); trainer.key(question[0] + 1, false)
         #expect(trainer.phase == .shown && trainer.incorrect && trainer.question == question)
-        await go(5) { trainer.isOpen }
+        await go(5) { trainer.takesAnswer }
         #expect(sounds.all == [question, trainer.question])
         #expect(trainer.question != question && !trainer.incorrect)
         #expect((trainer.score.right, trainer.score.answers) == (0, 1))
@@ -110,10 +110,10 @@ import Testing
         trainer.enter(); trainer.start(settings)
         await trainer.answer(statistics)
         #expect(trainer.part == .notes && trainer.score.right == 1)
-        await go(5) { trainer.isOpen }
+        await go(5) { trainer.takesAnswer }
         settings.count = 2
         trainer.adopt(settings)
-        await go(5) { trainer.isOpen }
+        await go(5) { trainer.takesAnswer }
         #expect(trainer.part == .rows)
         #expect(try #require(trainer.rows.passages.first).piece.notes.filter { $0.key > 0 }.count == 2)
         await trainer.answer(statistics)
@@ -127,7 +127,7 @@ import Testing
         trainer.enter(); trainer.start(settings)
         #expect(course.learning.map(course.name).sorted() == ["C4", "E4", "G4"])
         #expect(course.standing == "0 of 13 notes")
-        await go(5) { trainer.isOpen }
+        await go(5) { trainer.takesAnswer }
         let note = try #require(trainer.notes.question.first), own = trainer.notes
         #expect(trainer.part == .notes && [60, 64, 67].contains(note))
         #expect(own.isNew && !own.isNamed)
@@ -137,7 +137,7 @@ import Testing
         trainer.key(note, true); trainer.key(note, false)
         #expect(own.phase == .shown && own.isNamed)
         #expect(trainer.score.answers == 0 && course["\(note)"].steps == 0)
-        await go(5) { trainer.isOpen }
+        await go(5) { trainer.takesAnswer }
         #expect(own.question != [note])
         trainer.stop()
     }

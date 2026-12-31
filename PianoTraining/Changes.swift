@@ -22,14 +22,14 @@ enum Effect: Int, Comparable {
         (.none, "exact playsBass listens showsNew"),
         // What notes, chords and theory ask without a beat: they look at the question itself.
         (.none, "autoNotes autoByEar autoTheory autoChords duration spacing low high keys count repeatCorrect showAnswer roots chords chordSpacing chordRepeat chordShowAnswer byFrequency frequentCount noteRule chordRule byEarRule heardRule theoryRule autoLow autoHigh autoCount showNew askMistaken mistakenWithin noteOrder byEarOrder theoryOrder chordOrder asksNotes autoFrequent autoChosen chordSource inversions otherBass otherWritings omissions rootless rootLowest chordHelp chordHelpAfter chordDuration"),
-        (.none, "theory.begins theory.heardKeys theory.far theory.goesBack theory.place theory.kinds theory.met theory.chosen theory.keys theory.first theory.exact theory.bassLevel theory.chordLevel theory.tempo theory.spacing theory.repeats theory.shows theory.help theory.showNew theory.limited"),
+        (.none, "theory.begins theory.heardKeys theory.far theory.goesBack theory.place theory.kinds theory.met theory.chosen theory.keys theory.first theory.isFree theory.exact theory.bassLevel theory.chordLevel theory.tempo theory.spacing theory.repeats theory.shows theory.help theory.showNew theory.limited"),
         (.none, "rowKinds rowBars autoFinding findingRule findingOrder finding performRule performOrder performing"),
         (.none, "autoOthers othersRule othersOrder autoFingers fingerRule fingerOrder wall"),
         (.none, "autoTogether autoShift shiftRule shiftOrder autoSpare spareRule spareOrder spare.options handReach"),
     ])
     /// By ear what has a beat is heard once more by the new settings.
     private static func byEar(_ name: String) -> [(Effect, String)] {
-        [(.rules, "first exact bassLevel chordLevel tempo"), (.choice, "kinds chosen keys limited heardKeys far"), (.next, "begins goesBack"), (.none, "place met spacing repeats shows help showNew")]
+        [(.rules, "first isFree exact bassLevel chordLevel tempo"), (.choice, "kinds chosen keys limited heardKeys far"), (.next, "begins goesBack"), (.none, "place met spacing repeats shows help showNew")]
             .map { act, names in (act, names.split(separator: " ").map { "\(name).\($0)" }.joined(separator: " ")) }
     }
     private static let own: [Subject: [String: Effect]] = [

@@ -85,6 +85,8 @@ struct Quiz: Codable, Equatable {
     /// When the first note stands on the staff, of a chord the lowest one, of a progression the first chord. The octave has to be right, too.
     enum First: String, CaseIterable, Codable { case start = "At the very beginning", always = "Always", never = "Never" }
     var first = First.start
+    /// What has several notes in a row, a melody too, is heard and then looked for on the keys, without a count-off and a beat. Off: it is counted off and played back in the same beat.
+    var isFree = true
     var exact = false
     /// How loud the bass note is that is asked for, and the chord above it (1 to 127).
     var bassLevel = 72, chordLevel = 40
