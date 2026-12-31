@@ -15,10 +15,14 @@ import Testing
         Made.begin()
     }
 
-    /// What the test piano does from now on; it reads it a moment later.
+    /// What the test piano does from now on; it writes down when it has read it.
     private func piano(_ steps: String...) async throws {
-        for step in steps { Drawn.step(step) }
-        try await Task.sleep(for: .seconds(0.5))
+        for step in steps {
+            let words = "step \(step)\n", before = Visit.told(words)
+            Drawn.step(step)
+            for _ in 0..<400 where Visit.told(words) == before { try await Task.sleep(for: .milliseconds(50)) }
+            #expect(Visit.told(words) > before, "the test piano has not read \(step)")
+        }
     }
 
     /// The piece was performed as a whole on an earlier day: it is finished.

@@ -189,7 +189,8 @@ final class Performer {
     /// The last chord was there once: a da capo ends at its own place.
     @ObservationIgnored private var isPast = false
 
-    private func tick() {
+    /// What time alone brings; the watch calls it ten times a second.
+    func tick() {
         guard phase == .playing else { return }
         let now = Self.now
         for index in down.values { strokes[index].off = now }

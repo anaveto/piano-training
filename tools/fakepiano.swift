@@ -321,7 +321,7 @@ func pedal(_ number: UInt32) {
     guard let source = sources.first(where: { $0.name == selected })?.ref else { return }
     let at = max(pedalFree, .now()); pedalFree = at + 0.4
     DispatchQueue.main.asyncAfter(deadline: at) { send([0x20B0007F | number << 8], source) }
-    DispatchQueue.main.asyncAfter(deadline: at + 0.2) { send([0x20B00000 | number << 8], source) }
+    DispatchQueue.main.asyncAfter(deadline: at + 0.2) { send([0x20B00000 | number << 8], source); say("step pedal") }
 }
 
 /// Finding mistakes, by pedals and keys alone: which version, then each mistake with its key, as often as it takes to come to its place, and its kind.
@@ -534,8 +534,9 @@ func command(_ line: String) {
     case "again": rightChord.forEach { press($0, held: 0.8) }
     case "eager": eager = true
     case "upper": staff = 0
-    case "exact": exact = true
-    case "stops": exact = false
+    // A page test goes on when it reads that these are done.
+    case "exact": exact = true; say("step exact")
+    case "stops": exact = false; say("step stops")
     case "sings": sings = true
     case "uneven": uneven = true
     case "flat": flat = true
@@ -543,8 +544,8 @@ func command(_ line: String) {
     case "even": uneven = false
     case "bass": misses = true
     case "turned": turned = true
-    case "silent": silent = true
-    case "loud": silent = false
+    case "silent": silent = true; say("step silent")
+    case "loud": silent = false; say("step loud")
     case "quit": exit(0)
     default: handleLine(line)
     }
