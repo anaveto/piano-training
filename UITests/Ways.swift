@@ -58,13 +58,15 @@ extension UITests {
 
     /// A question sounds, a wrong key is told, the right one after it shows the note, and the next question follows.
     func testWayNotesByEar() {
-        start(#"{"autoNotes":false}"#, [])
+        start(#"{"autoNotes":false}"#, ["silent"])
         enter(training)
         see("Play the note")
         XCTAssertTrue(empty.exists)
+        step("wrong")
         see("Incorrect")
         XCTAssertTrue(sheet.waitForExistence(timeout: 10))
         shot("the note")
+        step("right")
         XCTAssertTrue(empty.waitForExistence(timeout: 10))
         XCTAssertEqual(score().first, 0)
         XCTAssertGreaterThan(score()[1], 0)
