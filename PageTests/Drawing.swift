@@ -48,7 +48,7 @@ import Testing
     }
 
     func close() {
-        for one in cut.subtracting(Words.mayBeCut).sorted() { Issue.record("cut or broken: \(one)") }
+        for one in cut.sorted() { Issue.record("cut or broken: \(one)") }
         window.rootViewController?.dismiss(animated: false)
         window.rootViewController = nil
         window.isHidden = true
@@ -93,7 +93,12 @@ import Testing
             same = now == last && !now.isEmpty ? same + 1 : 0
             // All words are drawn anew, so that only those count that stand there now.
             if same == 2 { words.look += 1 }
-            if same == 4 { cut.formUnion(words.found.union(labels)); return }
+            if same == 4 {
+                let new = words.found.union(labels).subtracting(Words.mayBeCut).subtracting(cut)
+                cut.formUnion(new)
+                if !new.isEmpty, let own = picture.pngData() { Attachment.record([UInt8](own), named: "cut \(Int(size.width)) \(new.sorted()[0].prefix(40).replacing("/", with: " ")).png") }
+                return
+            }
             last = now
         }
     }
