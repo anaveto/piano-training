@@ -240,7 +240,7 @@ import Testing
         let seconds = practice.blocks[0].seconds
         #expect(reader.readings.allSatisfy(\.isOver) && !reader.readings.isEmpty)
         if isRight { #expect(reader.readings.allSatisfy { $0.tries == 1 } && seconds < 120, "\(reader.readings.count) in \(seconds) s") } else {
-            #expect(reader.readings.map(\.tries) == [AtSight.most] && seconds > 60, "\(reader.readings.map(\.tries)) in \(seconds) s")
+            #expect(reader.readings.map(\.tries) == [settings.replayMost] && seconds > 60, "\(reader.readings.map(\.tries)) in \(seconds) s")
         }
     }
 

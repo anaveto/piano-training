@@ -74,7 +74,7 @@ final class SightReader {
     @ObservationIgnored private var led: [Int: (exercise: LeadExercise, item: String)] = [:]
     @ObservationIgnored private var recent: [Int] = []
     /// What is heard and played by ear: what each exercise is and the how manieth time it comes, what comes once more, the chosen ones still to come, the keys in turns, and what was asked.
-    /// `stays`: it has a beat, and is new music, each phrase until it is perfect once.
+    /// `stays`: it has a beat, and is new music, which stays until enough of it is right (AtSight).
     private struct Asked { let question: Question, sheet: Sheet, tempo: Int; var time = 1, isNew = false, stays = false }
     @ObservationIgnored private var asked: [Int: Asked] = [:]
     @ObservationIgnored private var repeated: Asked?
@@ -115,7 +115,7 @@ final class SightReader {
     @ObservationIgnored private var turns: [Int: Int] = [:]
     /// The one that the next exercise belongs to.
     @ObservationIgnored private var pace: (climb: Climb, id: String)?
-    /// New music, each passage until it is perfect once; which of them those on the page are; and the rounds of the last one that are to come, with the number of the one that they repeat.
+    /// New music, each passage until enough of it is right; which of them those on the page are; and the rounds of the last one that are to come, with the number of the one that they repeat.
     @ObservationIgnored private(set) var readings: [AtSight] = []
     @ObservationIgnored private(set) var read: [Int: Int] = [:]
     @ObservationIgnored private var rounds: [(passage: Passage, of: Int)] = []
@@ -1077,9 +1077,9 @@ final class SightReader {
             guard let next = pick() else { return false }
             (passage, isNew) = (next, true)
         }
-        // It stays until it is perfect once: not in a check-up, and not where the whole session has no beat.
+        // It stays until enough of it is right: not in a check-up, and not where the whole session has no beat.
         if isNew, !settings.once, !isFree, !isCheckUp {
-            if !goesOn { readings.append(AtSight()) }
+            if !goesOn { readings.append(AtSight(bars: settings.bars(course.subject))) }
             read[passages.count] = readings.count - 1
         }
         passage.comesLate = phase == .playing && passages.last.map { Self.now > $0.end } == true
@@ -1579,6 +1579,7 @@ final class SightReader {
 
     /// Counts a round of new music with the beat; what the page says of how it goes on.
     private func count(_ share: Double, of own: Int, _ passage: Passage) -> String? {
+        readings[own].bars = settings.bars(course.subject)
         readings[own].count(share)
         log.notice("new music \(passage.id, privacy: .public), try \(self.readings[own].tries) with the beat: \(self.readings[own].last) of 100; \(self.readings[own].isOver ? "the next one comes" : "it stays", privacy: .public)")
         return readings[own].words
@@ -1586,9 +1587,10 @@ final class SightReader {
 
     /// New music with too little played for a result comes again: where some of it was played, in free tempo first; where nobody played, it is as new as before.
     private func resume(_ number: Int, _ own: Int, _ passage: Passage) -> String? {
+        readings[own].bars = settings.bars(course.subject)
         if passage.isBegun { readings[own].breakOff() }
         if !readings[own].isOver { repeats(number, isFree: passage.isBegun) }
-        return passage.isBegun ? "Broken off: " + readings[own].words! : nil
+        return passage.isBegun ? ["Broken off", readings[own].words].compactMap { $0 }.joined(separator: ": ") : nil
     }
 
     /// The key that was struck for each note of a row; 0 for none.
@@ -1894,7 +1896,8 @@ final class SightReader {
     /// Where a session that pushes the speed stands.
     private func tellClimb() {
         guard passages.indices.contains(playing) else { return }
-        if let own = read[playing].map({ readings[$0] }) {
+        if var own = read[playing].map({ readings[$0] }) {
+            own.bars = settings.bars(course.subject)
             onClimb?(.init(text: passages[playing].isPractice ? "free tempo, then in time" : own.now))
         } else if passages[playing].isPractice { onClimb?(.init(text: "practice round")) }
         guard let climb = turns[playing].map({ runs[$0].climb }), !climb.isOver else { return }

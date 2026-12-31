@@ -10,6 +10,8 @@ struct Run { let r: SightReader, st: Statistics, hand: Hand, course: Course }
 @MainActor func begin(_ level: Int, _ tempo: Int = 90, exact: Bool = false, alone: Bool = false, automatic: Bool = false, _ plan: Plan? = nil) -> Run {
     var settings = Settings()
     (settings.autoByEar, settings.byEar.chosen, settings.byEar.tempo, settings.byEar.exact) = (automatic, ["melody:\(level)"], tempo, exact)
+    // One wrong note is below it, however long the phrase.
+    if !automatic { (settings.target, settings.margin) = (95, 0) }
     let (r, _, st, hand) = session(.byEar, settings)
     if !alone { r.course.phraseWasRight() }
     var planned: Set<Int> = []
@@ -113,11 +115,11 @@ struct Run { let r: SightReader, st: Statistics, hand: Hand, course: Course }
         finish(run, 2)
         let p = run.r.passages[1], asked = run.st.session(.byEar).values.reduce(Tally(), +), time = run.r.asked[1]!.sheet.bars[0].time!
         if name == "a rest left out", rest(p) == nil { print("--   level \(level) at \(tempo) \(name): the phrase has none"); continue }
-        // Over 90 of 100 the next one comes, also where a note is missing and it does not count as right.
+        // From the lower end of the range on the next one comes, also where a note is missing and it does not count as right.
         let stays = again(run.r), share = p.score.count == 0 ? 0 : p.score.points / Double(p.score.count), got = asked.points == 1
         let want = isRight == true
         if got, isRight == false { passed.append("level \(level) at \(tempo) \(name) \(Int(100 * share)) %") }
-        let isIt: Bool = isRight == nil ? asked.count == 0 && stays : got == want && asked.count == 1 && stays == (AtSight.percent(share) <= AtSight.easy)
+        let isIt: Bool = isRight == nil ? asked.count == 0 && stays : got == want && asked.count == 1 && stays == (AtSight.percent(share) < run.r.settings.bars(.byEar).first)
         expect("level \(level) at \(tempo) \(time.beats)/\(time.unit)\(p.piece.upbeat > 0 ? " upbeat" : "") \(name)", isIt, "\(summary(p)); course \(asked.points)/\(asked.count); \(row(p))")
     }
     print("forced: \(met)")
@@ -127,7 +129,7 @@ struct Run { let r: SightReader, st: Statistics, hand: Hand, course: Course }
         finish(run, 2)
         expect("another octave where the right one is asked for", again(run.r), summary(run.r.passages[1]))
     }
-    // MARK: Until it is perfect once
+    // MARK: Until enough of it is right
     do {
         let run = begin(3, 90, plan("a wrong note")), r = run.r
         finish(run, 10)
@@ -280,7 +282,7 @@ struct Run { let r: SightReader, st: Statistics, hand: Hand, course: Course }
             let (r, st, hand, _) = ask(question, plan)
             hand.go(Clock.now + 240) { r.answered >= 2 || r.phase == .stopped }
             let p = r.passages[1], share = p.score.points / Double(max(1, p.score.count))
-            expect("\(name) \(what)", again(r) == (question.isRow ? !isRight : AtSight.percent(share) <= AtSight.easy) && r.score.answers == 1 && r.score.right == (isRight ? 1 : 0), "\(Int(100 * share)) %; \(summary(p)); answers \(st.session(.notes).values.reduce(Tally(), +)); \(row(p))")
+            expect("\(name) \(what)", again(r) == (question.isRow ? !isRight : AtSight.percent(share) < r.settings.bars(.notes).first) && r.score.answers == 1 && r.score.right == (isRight ? 1 : 0), "\(Int(100 * share)) %; \(summary(p)); answers \(st.session(.notes).values.reduce(Tally(), +)); \(row(p))")
         }
         let (r, _, hand, player) = ask(question, wrong)
         var ended = 0
