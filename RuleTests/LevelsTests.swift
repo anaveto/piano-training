@@ -69,6 +69,18 @@ import Testing
         }
     }
 
+    /// All before it is known, so that nothing else keeps it away: it waits all the same until the step before it is known again, and then it comes.
+    @Test(arguments: paths) func waitsUntilThatIsKnown(_ subject: Subject) throws {
+        let own = course(subject), item = own.things[own.ladder[2]]![0]
+        for thing in own.ladder.prefix(2) { for one in own.things[thing]! { put(one, .known, in: own) } }
+        put(item, .begun, in: own)
+        let named = try #require(own.say(.hard, of: item).next)
+        for _ in 0..<60 { #expect(own.thing(own.next()) != own.thing(item)) }
+        #expect(own[item].stage == .waiting)
+        let then = try #require(own.say(.easy, of: named).next)
+        #expect(own.thing(then) == own.thing(item))
+    }
+
     /// Nothing is easier than the first step: it comes again, anew, slower or in easier music, and nothing waits for good.
     @Test(arguments: paths) func tooHardAtTheFirstStep(_ subject: Subject) {
         let own = course(subject), item = own.path[0]
