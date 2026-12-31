@@ -126,7 +126,8 @@ private extension CGPoint { var box: CGRect { CGRect(origin: self, size: .zero).
         try await app.drawn.settle()
         #expect(!page.isUntouched)
         try await app.tap("Undo")
-        #expect(try far(page.head(own), old) < 2, "\(old) went to \(try page.head(own))")
+        let now = try page.head(own)
+        #expect(far(now, old) < 2, "\(old) went to \(now)")
         try await app.close()
     }
 
@@ -267,7 +268,8 @@ private extension CGPoint { var box: CGRect { CGRect(origin: self, size: .zero).
         for bar in 5..<9 {
             for event in 0..<Self.long.bars[bar].voices[0].events.count {
                 let spot = Spot(bar: bar, voice: 0, event: event, pitch: 0)
-                #expect(app.state == name(spot, in: Self.long) && page.room.contains(try page.head(spot)), "\(spot): \(app.state ?? "nothing")")
+                let there = try page.head(spot)
+                #expect(app.state == name(spot, in: Self.long) && page.room.contains(there), "\(spot): \(app.state ?? "nothing")")
                 try await app.hand.keyPress(.arrowRight)
                 try await app.drawn.settle()
             }
