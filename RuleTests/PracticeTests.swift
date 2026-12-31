@@ -345,6 +345,24 @@ import Testing
         }
     }
 
+    /// On a small keyboard only what lies on it comes, in five fields and more; a check-up that needs more keys waits for them.
+    @Test(arguments: [25, 49]) func aSmallKeyboardHasItsOwnDay(_ keys: Int) throws {
+        begin()
+        UserDefaults.standard.register(defaults: ["checkUp": true])
+        var settings = Settings(), fields: [Field] = []
+        (settings.keyCount, settings.mostKeys) = (keys, 88)
+        let day = Rounds(Self.trainings.filter { $0 != .leads || LeadBook.isThere }.filter { $0 != .keys || Bank.isThere }, settings), practice = day.practice
+        practice.start()
+        while fields.count < 14, practice.stage == .card, let block = practice.block {
+            let course = try #require(day.courses[block.subject])
+            #expect(!course.isEmpty && block.part.map(course.parts.contains) != false, "\(block.title)")
+            #expect(block.kind != .checkUp || !course.waitsForKeys, "\(block.title)")
+            if !block.goesOn { fields.append(block.field) }
+            day.work(60)
+        }
+        #expect(fields.count == 14 && Set(fields).count >= 5, "\(fields)")
+    }
+
     /// The minutes go where the plan has them: what had less than its share comes first once each field had its turn.
     @Test func theFieldBehindItsShareComes() {
         begin()
