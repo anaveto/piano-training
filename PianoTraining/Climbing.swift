@@ -75,7 +75,7 @@ extension Course {
     }
 
     /// In Automatic practice an exercise has its turn in one key a day, whatever was reached in it.
-    private func daily(_ push: Push) -> Push { var own = push; if isDaily { own.keys = 1 }; return own }
+    private func daily(_ push: Push) -> Push { var own = push; if hasOneKey { own.keys = 1 }; return own }
     /// The key that is worked now; none when the exercise had its turn today.
     private func nextKey(_ exercise: Exercise) -> Int? { Speeds.shared.nextKey(exercise.id, exercise.keys, most: exercise.goal, per: per(exercise), daily(settings.push)) }
     /// It was begun today, and a key of it still has its turn: nothing else comes before that.

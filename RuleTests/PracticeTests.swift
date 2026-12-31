@@ -369,7 +369,7 @@ import Testing
     @Test(arguments: [(30, 24), (50, 40), (100, 60)]) func aNewProgressionBeginsWhereOthersWereClean(_ clean: Int, _ wanted: Int) throws {
         begin()
         let course = Course(.harmony, Settings(), scratch.appending(path: UUID().uuidString)), push = Settings().push
-        course.isDaily = true
+        course.hasOneKey = true
         let groups = course.path.map(Harmony.group).reduce(into: [String]()) { if !$0.contains($1) { $0.append($1) } }.filter { Harmony.pace($0) == 1 }
         #expect(course.tempo(harmony: groups[1]) == 60)
         var climb = try #require(course.climb(harmony: groups[0])), rounds = 0

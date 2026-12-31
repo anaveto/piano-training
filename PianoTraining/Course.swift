@@ -114,7 +114,7 @@ final class Course {
     @ObservationIgnored var reads: Set<String>?
     @ObservationIgnored var arrange: (() -> Void)?
     /// Each exercise has one key a day. Automatic practice sets it, and leaves it with no training.
-    @ObservationIgnored var isDaily = false
+    @ObservationIgnored var hasOneKey = false
     /// Automatic practice trains one part at a time.
     private(set) var focus: String?
     /// Of Sight reading the area in free tempo.

@@ -88,7 +88,7 @@ final class Practice {
 
     func start() {
         guard blocks.isEmpty else { return }
-        courses.values.forEach { $0.isDaily = true }
+        courses.values.forEach { $0.hasOneKey = true }
         write("start", strengths: strengths)
         // The app was closed by the system or replaced in the middle of a block: it goes on.
         if let open = Self.open(), let subject = Subject(rawValue: open.subject), let course = courses[subject], open.part.map(course.parts.contains) ?? true, comes(Area(subject: subject, part: open.part ?? "")) {
@@ -249,9 +249,9 @@ final class Practice {
 
     /// The same for one question from outside of a session; what was set stays as it was.
     private static func arranged<Answer>(_ courses: [Subject: Course], _ without: Set<Subject>, _ answer: () -> Answer) -> Answer {
-        let before = courses.mapValues { ($0.later, $0.isDaily) }
-        defer { before.forEach { (courses[$0]!.later, courses[$0]!.isDaily) = $1 } }
-        courses.values.forEach { $0.isDaily = true }
+        let before = courses.mapValues { ($0.later, $0.hasOneKey) }
+        defer { before.forEach { (courses[$0]!.later, courses[$0]!.hasOneKey) = $1 } }
+        courses.values.forEach { $0.hasOneKey = true }
         arrange(courses, without)
         return answer()
     }
@@ -485,7 +485,7 @@ final class Practice {
             $0.steer(nil)
             $0.focus(on: nil)
         }
-        courses.values.forEach { ($0.arrange, $0.later, $0.reads, $0.isDaily) = (nil, [], nil, false) }
+        courses.values.forEach { ($0.arrange, $0.later, $0.reads, $0.hasOneKey) = (nil, [], nil, false) }
         if stage != .done { write("over", seconds: total, strengths: strengths) }
         stage = .done
         keep()
