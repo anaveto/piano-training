@@ -97,9 +97,9 @@ import Testing
 
     // MARK: The search
 
-    /// A name, a part of one, another word and a mistyped one are found.
+    /// A name, a part of one, another word and a mistyped one are found, and a setting by what a player calls it, also with a word that the app does not have.
     @Test(arguments: [("Beat volume", "Beat volume"), ("staccato", "Staccato: held for at most"), ("beep", "iPad beat sound"), ("time signature", "Listen time signature"), ("metronme", "Metronome"),
-                      ("Show them after", "Show them after"), ("Cm7♭5", "Cm7♭5")])
+                      ("Show them after", "Show them after"), ("Cm7♭5", "Cm7♭5"), ("bigger notes", "Size of the music"), ("quavers", "Eighths")])
     func isFound(_ text: String, _ name: String) async throws {
         let app = try await Visit()
         try await app.tap("Settings")
