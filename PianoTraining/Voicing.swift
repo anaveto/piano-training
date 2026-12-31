@@ -184,11 +184,17 @@ enum Voicing: String, Codable, CaseIterable {
         var out: [[[Sheet.Pitch]]] = []
         for number in chords.indices {
             guard let best = options(number, after: out).first else { return nil }
-            guard best.meets, number > 0 else { out.append(best.hands); continue }
-            // No place is left beside the chord before it: that one goes elsewhere.
-            let before = Array(out.dropLast())
-            let pairs = options(number - 1, after: before).filter { !$0.meets }.compactMap { one in options(number, after: before + [one.hands]).first.flatMap { $0.meets ? nil : (cost: one.cost + $0.cost, hands: [one.hands, $0.hands]) } }
-            out = pairs.min { $0.cost < $1.cost }.map { before + $0.hands } ?? out + [best.hands]
+            guard best.meets, let bars, var first = out.indices.first(where: { bars[$0].overlaps(bars[number]) }) else { out.append(best.hands); continue }
+            // No place is left beside the chords before it in the bar: they go elsewhere, all of them together as near as can be.
+            while first > 0, bars[first - 1].overlaps(bars[first]) { first -= 1 }
+            first = max(first, number - 5)
+            var found: (cost: Double, hands: [[[Sheet.Pitch]]])?
+            func go(_ next: Int, _ before: [[[Sheet.Pitch]]], _ cost: Double) {
+                guard next <= number else { found = (cost, before); return }
+                for one in options(next, after: before) where !one.meets && cost + one.cost < found?.cost ?? .infinity { go(next + 1, before + [one.hands], cost + one.cost) }
+            }
+            go(first, Array(out[..<first]), 0)
+            out = found?.hands ?? out + [best.hands]
         }
         return out
     }
