@@ -8,14 +8,14 @@ import Testing
     /// What stands above the staves of an exercise.
     private func symbols(_ own: Sitting, _ number: Int = 0) -> [String] { own.reader.passages[number].tapping?.symbols.map(\.name) ?? [] }
 
-    /// From the easiest on: one chord, of it the lowest note alone.
+    /// From the easiest on: one chord, of it the lowest note alone, in the key that most songs have.
     @Test func oneChordFirst() throws {
         let own = try Sitting(.harmony, "{}")
         #expect(own.names == ["One chord: I"])
         #expect(own.reader.guide?.task.hasPrefix("Left hand: only the note that the symbol names, D for Dm7.") == true)
-        #expect(Set(symbols(own)) == ["C"])
-        #expect(Set(own.reader.passages[0].piece.notes.filter { $0.key > 0 }.map { $0.key % 12 }) == [0])
-        #expect(try own.report("% right").hasPrefix("One chord in C: 100% right"))
+        #expect(Set(symbols(own)) == ["G"])
+        #expect(Set(own.reader.passages[0].piece.notes.filter { $0.key > 0 }.map { $0.key % 12 }) == [7])
+        #expect(try own.report("% right").hasPrefix("One chord in G: 100% right"))
     }
 
     /// By chord symbols, whose notes come up afterwards.

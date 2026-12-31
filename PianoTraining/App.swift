@@ -659,7 +659,7 @@ struct EarQuestion: View {
                 .buttonStyle(.plain)
                 .accessibilityLabel("Play again")
             }
-            Prompt(prompt, trainer.incorrect ? false : trainer.phase == .shown && !trainer.played.isEmpty ? true : nil, isCheckUp: trainer.isCheckUp, isOpen: trainer.isOpen, pass: trainer.pass, skip: trainer.skip)
+            Prompt(prompt, trainer.incorrect ? false : trainer.phase == .shown && !trainer.played.isEmpty ? true : nil, isCheckUp: trainer.isCheckUp, isOpen: trainer.canPass, pass: trainer.pass, skip: trainer.skip)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
@@ -758,7 +758,7 @@ struct ChordQuestion: View {
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
-            Prompt(prompt, trainer.correct, isCheckUp: trainer.isCheckUp, isOpen: trainer.isOpen, pass: trainer.pass, skip: trainer.skip)
+            Prompt(prompt, trainer.correct, isCheckUp: trainer.isCheckUp, isOpen: trainer.canPass, pass: trainer.pass, skip: trainer.skip)
         }
     }
 

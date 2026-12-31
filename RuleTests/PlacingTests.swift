@@ -16,8 +16,8 @@ import Testing
         switch course.subject {
         case .chords: course.answer(chord: item, right: isRight, seconds: 2)
         case .notes where Quiz.kind(item) == nil:
-            let question = Int(item).map { [$0] } ?? course.question(item, after: []).notes
-            course.answer(question, isRight ? question : question.dropLast() + [question.last! + 1], seconds: 0.5 * Double(question.count))
+            let row = Int(item).map { EarRow([$0]) } ?? course.question(item, after: [])
+            course.answer(row, isRight ? row.notes : row.notes.dropLast() + [row.notes.last! + 1], isRight: isRight, seconds: 0.5 * Double(row.notes.count))
         case .notes, .byEar, .theory: course.answer(heard: item, right: isRight, seconds: 2)
         case .rhythm: course.played(rhythm: item, share: isRight ? 0.95 : 0.4, staves: [1, 1], alone: false)
         default: course.played(harmony: item, share: isRight ? 0.95 : 0.4)
@@ -80,7 +80,8 @@ import Testing
                 answer(course, item, knows != (asked == number))
                 (asked, last) = (asked + 1, item)
             }
-            let share = Double(course.path.filter(course.isFirm).count) / Double(course.path.count)
+            // A whole tune comes when its phrases go well, not in the check-up.
+            let all = course.path.filter { !(course.hasWholes && Quiz.isWhole($0)) }, share = Double(all.filter(course.isFirm).count) / Double(all.count)
             #expect(knows ? share > 0.8 : share < 0.12, "\(share) with question \(number + 1) \(knows ? "wrong" : "right")")
         } }
     }
@@ -195,7 +196,9 @@ import Testing
             asked.append(course.kind(of: item))
             answer(course, item, true)
         }
-        #expect(asked == ["close", "left"])
-        #expect(firm(course) == ["root", "position", "close", "left", "open"])
+        // What comes after the one that went wrong is not taken as known.
+        let before = plan.prefix { $0 != "shell" }
+        #expect(asked == before.filter(["close", "left"].contains), "\(plan)")
+        #expect(firm(course) == Set(["root", "position", "close", "left", "open"].filter(before.contains)), "\(plan)")
     }
 }
