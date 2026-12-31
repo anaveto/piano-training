@@ -94,10 +94,23 @@ struct EarRow {
     }
 
     /// What an answer says of each note; the one that stood there says nothing.
-    func tally(_ played: [Int], _ judged: Verdict?) -> [(String, Bool)] {
+    func tally(_ played: [Int], _ judged: Verdict?, _ hits: [Bool]? = nil) -> [(String, Bool)] {
         guard let judged else { return notes.map { ("\($0)", false) } }
-        let own = isLine ? zip(notes, played).map { ("\($0)", $0 == $1) } : zip(notes, judged.hits).map { ("\($0)", $1) }
+        let own = zip(notes, hits ?? (isLine ? zip(notes, played).map { $0 == $1 } : judged.hits)).map { ("\($0)", $1) }
         return Array(own.dropFirst(isGiven && notes.count > 1 ? 1 : 0))
+    }
+
+    /// Which notes were right by the player's own verdict: of a row those in the places that were not marked, of what sounds together those that were not; where
+    /// no mark is on one of them, none.
+    func hits(_ mine: OwnVerdict.Mine, _ played: [Int]) -> [Bool] {
+        let places = mine.marks.compactMap(\.note), wrong = notes.indices.filter { note in places.contains { isLine ? $0 == note : played[$0] == notes[note] } }
+        return notes.indices.map { mine.isCorrect || !wrong.isEmpty && !wrong.contains($0) }
+    }
+
+    /// What was played, so that of a row each note is as right as `hits` says.
+    func told(_ played: [Int], _ hits: [Bool]?) -> [Int] {
+        guard isLine, let hits else { return played }
+        return zip(zip(notes, played), hits).map { $1 ? $0.0 : $0.1 == $0.0 ? -1 : $0.1 }
     }
 
     // MARK: The path
@@ -265,7 +278,7 @@ extension Question {
     }
 
     nonisolated static func easy(_ library: Library) -> [Int] {
-        library.extracts.indices.filter { library.extracts[$0].layout == .two }.map { ($0, library.level($0, sharps: 0)) }.filter { $0.1 <= 5 }.sorted { $0.1 < $1.1 }.map(\.0)
+        library.extracts.indices.filter { library.extracts[$0].layout == .two && library.work($0).style != Reading.unknown }.map { ($0, library.level($0, sharps: 0)) }.filter { $0.1 <= 5 }.sorted { $0.1 < $1.1 }.map(\.0)
     }
 
     /// The checks have the files elsewhere.

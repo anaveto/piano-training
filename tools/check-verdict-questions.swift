@@ -391,7 +391,7 @@ func tunes() {
 }
 
 /// Seconds until it went on by itself, and how many of the questions were new or stood there.
-@MainActor var glances: [Double] = [], shownOnes = 0
+@MainActor var glances: [Double] = [], shownOnes = 0, overruled = 0
 
 /// One question after the other, each way of answering and of judging in turn.
 @MainActor func asking(_ name: String, _ rig: Rig, _ ways: [String], shows: Bool) {
@@ -420,8 +420,10 @@ func tunes() {
         func counted(_ when: String) {
             if rig.trainer.score.answers != score.answers + more || rig.trainer.score.right != score.right + (isRight ? more : 0) || rig.log != log + more { wrong("\(when): \(rig.trainer.score) after \(score), \(rig.log - log) in the log") }
         }
+        // Where the two verdicts differ nothing counts before the player goes on.
+        func open(_ when: String) { if !rig.verdict.differs || rig.trainer.score.answers != score.answers || rig.log != log { wrong("\(when): counted before the player has chosen") } }
         if way.contains("left") || way.contains("changed") {
-            if way.contains("told") { rig.verdict.act(.right); counted("told") }
+            if way.contains("told") { rig.verdict.act(.right); isRight ? counted("told") : open("told") }
             if way.contains("left") { rig.leave(); counted("left"); rig.trainer.start(rig.settings) } else { rig.change(); counted("changed") }
             if rig.verdict.isOpen || rig.given != nil { wrong("the verdict stays") }
             wait(30) { rig.isOpen }
@@ -465,7 +467,8 @@ func tunes() {
             }
         }
         guard rig.verdict.stage == .told, let judged = rig.verdict.judged else { wrong("not told"); break }
-        counted("told")
+        let saysRight = way.contains("says right"), agrees = isRight == saysRight, agreed = OwnVerdict.tally(rig.subject).agreed
+        agrees ? counted("told") : open("told")
         if OwnVerdict.tally(rig.subject).asked != tally + (isOpenBook ? 0 : 1) { wrong("\(OwnVerdict.tally(rig.subject)) verdicts after \(tally)\(isOpenBook ? ", though the notes stood there" : "")") }
         let isTold = rig.tune == nil && (rig.trainer.phase == .shown || rig.trainer.helps || rig.trainer.isNamed)
         let own = rig.given ?? PlayedAnswer([]), behind = own.moments.joined().contains { $0.place == nil }
@@ -508,8 +511,21 @@ func tunes() {
             wait(20) { !rig.verdict.isOpen }
             glances.append(now - said)
             if now - said < OwnVerdict.glance { wrong("goes on by itself after \(now - said) s") }
-        } else { rig.verdict.act(.confirm) }
+        } else { rig.verdict.act(way.contains("mine") ? .left : .confirm) }
         if rig.verdict.isOpen { wrong("does not go on") }
+        if way.contains("mine") {
+            // It counts as the player says, and another question comes.
+            if rig.trainer.score.answers != score.answers + more || rig.trainer.score.right != score.right + (saysRight ? more : 0) || rig.log != log + more { wrong("mine: \(rig.trainer.score) after \(score), \(rig.log - log) in the log") }
+            if more == 1, answers(rig.statistics, rig.folder).last?.contains("\"right\":\(saysRight)") != true { wrong("mine: in the log \(answers(rig.statistics, rig.folder).last ?? "nothing")") }
+            if OwnVerdict.tally(rig.subject).agreed != agreed + (isOpenBook ? 0 : 1) { wrong("mine: the player's verdict was not right") }
+            if rig.verdict.said?.hasSuffix(" Yours counts.") != true { wrong("mine: \(rig.verdict.said ?? "nothing said")") }
+            let half = rig.asker?.question?.goal.isEmpty == false
+            rig.next()
+            if rig.isShown, rig.id == id, saysRight, isNew, !half { wrong("mine: new once more") }
+            overruled += 1
+            continue
+        }
+        counted("gone on")
         if isOver { rig.next() } else {
             // The same question, until it is right.
             onceMore()
@@ -521,7 +537,7 @@ func tunes() {
 }
 
 let ways = ["right, says right", "wrong, says wrong", "right, says wrong", "wrong, says right", "wrong, too few keys", "right, left before the verdict", "wrong, left before the verdict", "right, changed before the verdict",
-            "wrong, changed before the verdict", "wrong, told and left", "right, told and changed", "right, says right, message", "wrong, says wrong, message", "right, says right, by itself"]
+            "wrong, changed before the verdict", "right, says wrong, mine", "wrong, says right, mine", "wrong, told and left", "right, told and changed", "right, says right, message", "wrong, says wrong, message", "right, says right, by itself"]
 
 @MainActor func trainings() {
     let started = Date.now
@@ -562,6 +578,8 @@ let ways = ["right, says right", "wrong, says wrong", "right, says wrong", "wron
         }
     }
     print("goes on by itself after \(glances.map { String(format: "%.2f", $0) }.sorted().first ?? "-") s and more, \(glances.count) times")
+    print("counted as the player says: \(overruled)")
+    expect(overruled > 100, "only \(overruled) counted as the player says")
     expect(shownOnes > 20, "only \(shownOnes) questions were new")
     print("trainings: \(count) answers, \(shownOnes) to what was new or stood there, \(checks) checks, \(Int(Date.now.timeIntervalSince(started))) s")
 }

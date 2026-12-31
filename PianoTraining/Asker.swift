@@ -389,7 +389,7 @@ final class Asker {
     private func settle() {
         verdict.drop()
         if taken?.isUnfinished == true || (question?.want.map { 2 * strokes.count < $0.line.count }) == true { judging = nil }
-        _ = judging?()
+        judging?().count(nil)
     }
 
     /// Plays the question again; it is then answered from its beginning.
@@ -506,20 +506,19 @@ final class Asker {
         let stood = isMet || question.tune == nil && (isNamed || helps)
         judging = { [self] in
             judging = nil
-            // Where it was heard it counts for nothing yet: it comes in the other key then.
-            let right = taken.isRight, isHalf = right && !question.goal.isEmpty
+            let right = taken.isRight, isOpen = helps
             (correct, isTurned, judged) = (right, taken.isTurned, taken.heard)
             report(right, played)
-            if !isHalf { count(right, played, seconds) }
-            if !right { misses += 1 } else if !isHalf { advance() }
-            if right { stand(played) }
+            if !right { misses += 1 } else { stand(played) }
             if right || self.own.shows && !isNew { (phase, done) = (.shown, question.answer.count) } else if misses >= self.own.help { helps = true }
             if question.tune != nil { own.judge(taken.pairs, zip(taken.moments, question.answer).map { $0.found?.notes ?? $1 }, tells: false) } else {
                 own.judge(taken.pairs, question.answered(taken.moments.map(\.keys)), tells: phase == .shown || helps || isNamed)
             }
             given = own
             // Of bars of a piece most is enough: then what is red is there to be read.
-            return .init(isCorrect: right, mistakes: right ? [] : own.mistakes, hasMore: right && !own.mistakes.isEmpty, part: { place in question.tune.map { ($0.places[place].from, $0.bar(of: place)) } ?? (place, place) })
+            return .init(isCorrect: right, mistakes: right ? [] : own.mistakes, hasMore: right && !own.mistakes.isEmpty, part: { place in question.tune.map { ($0.places[place].from, $0.bar(of: place)) } ?? (place, place) }, count: { [self] mine in
+                count(mine, right, played, seconds, hits: mine.flatMap { question.row?.hits($0, taken.moments.flatMap { $0.keys.sorted() }) }, isOpen: isOpen)
+            })
         }
         askVerdict(marks: marks, goesOn: question.hidesCount || question.row?.isPiece == true, stood: stood) { key in
             question.tune == nil ? own.places(key) : taken.moments.indices.filter { taken.moments[$0].keys.contains(key) }.map { .init(note: $0, tick: $0) }
@@ -535,15 +534,30 @@ final class Asker {
         let played = strokes, seconds = asked.map { played.last!.on - $0 }, stood = isMet || isNamed || helps
         judging = { [self] in
             judging = nil
-            let heard = hear(played, question, want), right = heard.isRight, isHalf = right && !question.goal.isEmpty
-            if !isHalf { count(right, played.map(\.key), seconds) }
+            let heard = hear(played, question, want), right = heard.isRight
             (strokes, correct, isTurned, done) = ([], right, false, right ? question.answer.count : 0)
-            if !right { misses += 1 } else if !isHalf { advance() }
-            if !right, question.part != nil { lose(heard) }
+            if !right { misses += 1 }
             if right || question.part != nil || own.shows && !isNew || misses >= own.help { phase = .shown }
-            return .init(isCorrect: right, mistakes: [])
+            return .init(isCorrect: right, mistakes: [], count: { [self] in
+                count($0, right, played.map(\.key), seconds)
+                if !($0?.isCorrect ?? right), question.part != nil { lose(heard) }
+            })
         }
         askVerdict(marks: false, goesOn: true, stood: stood) { _ in [] }
+    }
+
+    /// What the answer counts for: `mine` where the player says that the app is wrong, and then the next question comes. `isOpen`: the notes of a chord symbol stood there before.
+    private func count(_ mine: OwnVerdict.Mine?, _ right: Bool, _ played: [Int], _ seconds: Double?, hits: [Bool]? = nil, isOpen: Bool? = nil) {
+        guard let question else { return }
+        // Where it was heard it counts for nothing yet: it comes in the other key then.
+        let right = mine?.isCorrect ?? right, isHalf = right && !question.goal.isEmpty
+        if !isHalf {
+            count(right, played, seconds, hits: hits, isOpen: isOpen)
+            if right { advance() }
+        }
+        guard mine != nil else { return }
+        (phase, correct, ends) = (.shown, right, 0)
+        if let sign = question.sign { self.question!.answer = [sign.chord.notes] }
     }
 
     /// `stood`: the notes of the answer stood there before it.
@@ -877,19 +891,20 @@ final class Asker {
     }
 
     /// Only the first answer tells what is known: the next ones come after the question was heard again.
-    private func count(_ right: Bool, _ played: [Int], _ seconds: Double?) {
+    /// `hits`: which of the single notes were right, where the player says so.
+    private func count(_ right: Bool, _ played: [Int], _ seconds: Double?, hits: [Bool]? = nil, isOpen: Bool? = nil) {
         guard let question else { return }
         if isNew || isMet { return right ? course.shown(question.item) : () }
         // Playing the notes that stand there is no answer.
-        if question.sign != nil, helps { return log.notice("not counted: the notes of the chord stood there") }
+        if question.sign != nil, isOpen ?? helps { return log.notice("not counted: the notes of the chord stood there") }
         asked = nil
         // Of single notes and chord symbols the later answers are in the log, too.
         if seconds != nil || question.row != nil || question.sign != nil { note(right, played, seconds) }
         if right, let way = question.sign?.newWriting { course.see(writing: way) }
         guard let seconds else { return }
         score.add(right)
-        statistics.add(course.subject, question.row?.tally(played, judged) ?? [(question.item, right)])
-        if let row = question.row { return course.answer(row, played, isRight: right, seconds: max(0, seconds)) }
+        statistics.add(course.subject, question.row?.tally(played, judged, hits) ?? [(question.item, right)])
+        if let row = question.row { return course.answer(row, row.told(played, hits), isRight: right, seconds: max(0, seconds)) }
         if question.sign != nil { return course.answer(chord: question.item, right: right, seconds: seconds) }
         if let part = question.part {
             // Only the whole tune counts for it.

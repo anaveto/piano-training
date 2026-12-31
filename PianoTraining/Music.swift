@@ -84,11 +84,16 @@ struct Reading: Codable, Equatable {
     var marks: Set<String> = []
     /// As many of each style as it has, in place of equal shares.
     var byAmount = false
+    /// With everything also the pieces of composers whom no list knows; selections saved before do not have it.
+    var others: Bool?
 
     /// The exercises of the book, which are no extracts.
     static let book = "Exercises/BachScholar/Sight-Reading & Harmony"
 
-    func takes(_ place: String) -> Bool { chosen?.contains(place) ?? true }
+    /// The style of pieces whose composer no list knows: they come where they are ticked.
+    static let unknown = "Other pieces"
+
+    func takes(_ place: String) -> Bool { chosen?.contains(place) ?? (others == true || !place.hasPrefix(Self.unknown + "/")) }
     var hasBook: Bool { takes(Self.book) && kinds.isEmpty && metres.isEmpty && marks.isEmpty }
 }
 
@@ -404,6 +409,8 @@ struct Settings: Codable, Equatable {
     var gradeSigns = 3
     /// Only the chosen keys come in the automatic mode.
     var autoKeysChosen = false
+    /// The widest chord that comes for one hand in real music, in half steps: 14 is a ninth.
+    var handReach = 14
     /// What sight reading takes its exercises from, and the selections that the user saved by name.
     var reading = Reading()
     var readings: [String: Reading] = [:]
