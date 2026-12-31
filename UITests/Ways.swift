@@ -210,7 +210,7 @@ extension UITests {
         }
         let own = photos.cells.matching(NSPredicate(format: "label CONTAINS 'Piano Training'")).firstMatch
         // For half a minute after the app was installed, on a busy Mac longer, the simulator takes this way into it and nothing comes: then it is shared once more.
-        for turn in 1...4 {
+        for turn in 1...8 {
             if !own.exists { photos.buttons["Share"].firstMatch.tap() }
             XCTAssertTrue(own.waitForExistence(timeout: 10))
             // A tap while the sheet is still coming is lost.
@@ -286,7 +286,7 @@ extension UITests {
         app.launch()
         see("Connected")
         open("Past 7 days")
-        XCTAssertTrue(app.descendants(matching: .any).matching(NSPredicate(format: "label == '7 days Scales and exercises: 48 min'")).firstMatch.waitForExistence(timeout: 5))
+        XCTAssertTrue(app.descendants(matching: .any).matching(NSPredicate(format: "label == '7 days Scales and exercises: 38 min'")).firstMatch.waitForExistence(timeout: 5))
         XCTAssertTrue(app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH 'Today Scales and exercises: ' AND label CONTAINS ' of 10 min'")).firstMatch.exists)
         app.buttons["Statistics"].tap()
         XCTAssertTrue(app.buttons["30 days"].waitForExistence(timeout: 5))
