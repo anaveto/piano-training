@@ -1089,6 +1089,16 @@ final class SightReader {
         if isAutomatic, course.isPlacing, var own = course.asks {
             if course.subject == .keys { own = .init(item: passage.item ?? own.item, level: course.placedLevel) }
             questions[passages.count] = own
+            if !goesOn {
+                let seconds = length(ofCheckUp: passage)
+                guard course.hasTime(seconds) else {
+                    log.notice("the check-up ends in time: \(passage.id, privacy: .public) would take \(Int(seconds)) s, and it has gone on for \(Int(self.course.placement?.seconds ?? 0)) s")
+                    (heard, questions[passages.count]) = (nil, nil)
+                    course.finishPlacing()
+                    return more()
+                }
+                course.expects = seconds
+            }
         }
         self.before[passages.count] = still
         let id = unread(passage), late = passage.comesLate, stands = passages.count - playing, seconds = passages.isEmpty ? 0 : open
@@ -1127,6 +1137,13 @@ final class SightReader {
         if phase == .playing, passages[playing].isFree, passages[playing].end < .infinity, playing + 1 < passages.count { click = (playing + 1, -gap(before: passages[playing + 1], after: passages[playing])) }
         log.notice("line \(self.rows.count) ready in \((Self.now - began) * 1000) ms, \(late ? "late: the one before was over" : "in time", privacy: .public); \(stands) exercises stood there, \(Int(seconds)) s to play")
         return true
+    }
+
+    /// How long an exercise of a check-up takes as it is written, with its count-offs, and with the rounds before it in which it is heard and read.
+    private func length(ofCheckUp passage: Passage) -> Double {
+        let isHeard = passage.tapping?.isHeard == true, isRead = isHeard ? reads && [.rhythm, .harmony].contains(course.subject) : unread(passage) != nil
+        let beats = passage.beats.span(passage.beats.counted(settings.countdown, at: passage.pace))
+        return (settings.countWait + (Double(beats) + passage.sounds(passage.piece.ticks)) * passage.pace) * Double(1 + (isHeard ? 1 : 0) + (isRead ? 1 : 0))
     }
 
     /// The same passage comes again: in free tempo and then with the beat, or with the beat alone. What was to be heard before it is heard before each.

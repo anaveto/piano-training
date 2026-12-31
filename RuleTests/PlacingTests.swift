@@ -138,7 +138,7 @@ import Testing
     }
 
     /// Each exercise heard, read and played: so it takes twice as long, and one in four goes wrong anywhere. It ends in time, with what was found until then.
-    @Test(arguments: [Subject.rhythm, .harmony, .leads], 0..<6) func itIsOverInFiveMinutesWhenHeardFirst(_ subject: Subject, _ number: Int) {
+    @Test(arguments: [Subject.rhythm, .harmony, .leads], 0..<8) func itIsOverInFiveMinutesWhenHeardFirst(_ subject: Subject, _ number: Int) {
         guard Subject.there.contains(subject) else { return }
         Clock.now = 2000
         var settings = Settings(), known: [Int: Bool] = [:]
