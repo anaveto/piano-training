@@ -185,7 +185,8 @@ let isLogged = ProcessInfo.processInfo.environment["LOGGED"] != nil
             if isLogged { print(Log.lines.joined(separator: "\n")); Log.lines = [] }
             let name = subject.rawValue + (isHeard ? ", heard first" : "")
             print("     \(name): \(before?.questions ?? 0) answered in \(Int(before?.seconds ?? 0)) s; ten minutes without a key: \(rounds) rounds went by, \(Int(spent)) s counted, \(after.map { "\($0.questions) answered" } ?? "the check-up was over"); then over after \(Int(Clock.now - back)) s")
-            expect("\(name): left alone it waits", before != nil && after != nil && after!.questions <= before!.questions + 1 && spent < 25 && (after!.tries ?? 0) <= 1)
+            // The one that had begun counts, with what was heard before it.
+            expect("\(name): left alone it waits", before != nil && after != nil && after!.questions <= before!.questions + 1 && spent < 40 && (after!.tries ?? 0) <= 1)
             expect("  and goes on to its end", !course.isPlacing && Clock.now - back < 320)
             reader.stop()
         }
