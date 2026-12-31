@@ -254,6 +254,7 @@ struct Printable {
         }
         root.children.removeAll { ["credit", "defaults"].contains($0.name) }
         name()
+        root.all("part").forEach(Sheet.partGroups)
         // The app counts the bars, as on the page of the piece.
         let first = (try? Sheet(root))?.number(0) ?? 1
         for part in root.all("part") {

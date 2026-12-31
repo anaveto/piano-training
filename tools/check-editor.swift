@@ -522,6 +522,23 @@ func groups() {
     _ = try! six.group(2, on: all(six, 0..<2))
     check(stands(six) == "0-1 2:3" && six.excess(0) == 0, "two in 6/8: \(stands(six))")
     shown(six, "two in 6/8")
+    // Over a bar line, with a tie there or without one, with another group inside, and over two of them; drawn as a whole and in lines that begin between its bars.
+    func across(_ right: [String], _ from: (Int, Int), _ to: (Int, Int), _ count: Int, tied: Bool = false, _ wanted: String, line: Int = #line) -> Sheet {
+        var own = sheet(right, right.map { _ in "C3:1" })
+        if tied { own.bars[from.0].voices[0].events[own.bars[from.0].voices[0].events.count - 1].pitches[0].isTied = true }
+        let what = "\(count) over the bar line (line \(line))", choice = own.choice(from: Spot(bar: from.0, voice: 0, event: from.1, pitch: 0), to: Spot(bar: to.0, voice: 0, event: to.1, pitch: 0))
+        do { let text = try own.group(count, on: choice); check(text == wanted, "\(what): \(text)") } catch { check(false, "\(what): \(error)") }
+        check(own.bars.indices.allSatisfy { own.looseTuplets($0).isEmpty }, "\(what): notes stand alone")
+        shown(own, what)
+        return own
+    }
+    var over = across(["C5:2 C5:4 D5:4 E5:8", "E5:8 F5:4 G5:4 A5:2"], (0, 2), (1, 1), 3, tied: true, "One group: 3 quarters in the time of 2, over the bar line.")
+    check((0...1).allSatisfy { over.excess($0) == 0 }, "three quarters over the bar line: \(over.excess(0)), \(over.excess(1))")
+    _ = try! over.group(3, inside: true, on: Pick([Spot(bar: 1, voice: 0, event: 1, pitch: 0)]))
+    shown(over, "a group that is begun inside of one over the bar line")
+    _ = across(["C5:2. D5:8 E5:8", "F5:8 E5:8 D5:8 C5:2 C5:8"], (0, 1), (1, 0), 3, "One group: 3 eighths in the time of 2, over the bar line.")
+    _ = across(["C5:2. D5:8 E5:8", "F5:8 E5:8 D5:8 C5:8 C5:2"], (0, 1), (1, 3), 3, "2 groups, each 3 eighths in the time of 2, over the bar line.")
+    _ = across(["C5:2. D5:8 E5:8", Array(repeating: "F5:8", count: 8).joined(separator: " "), "E5:8 D5:8 C5:2 C5:4"], (0, 1), (2, 1), 12, "One group: 12 eighths in the time of 8, over the bar line.")
     // The same tap in every bar and both hands.
     var both = sheet(["C5:8 D5:8 E5:8 C5:2.", "C5:8 D5:8 E5:8 C5:2."], ["C3:8 D3:8 E3:8 C3:2.", "C3:1"])
     _ = try! both.group(3, on: Pick(Set([(0, 0), (0, 1), (1, 0)].flatMap { bar, voice in (0..<3).map { Spot(bar: bar, voice: voice, event: $0, pitch: nil) } })))

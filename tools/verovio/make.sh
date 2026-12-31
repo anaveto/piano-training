@@ -17,6 +17,8 @@ git apply --reverse --check "$here/clefs.patch" 2>/dev/null || git apply "$here/
 git apply --reverse --check "$here/pedals.patch" 2>/dev/null || git apply "$here/pedals.patch"
 # A group inside another, as Verovio has it since 6.5.0 (its change 4692): the time of both, a number and a bracket for each.
 git apply --reverse --check "$here/nested.patch" 2>/dev/null || git apply "$here/nested.patch"
+# A bracket stands at the staff that the file gives it: one over a group that goes over a bar line.
+git apply --reverse --check "$here/brackets.patch" 2>/dev/null || git apply "$here/brackets.patch"
 common=(-O2 -w -fvisibility=hidden -DBROTLI_STATIC -DHB_LEAN -DHB_MINI -DHB_OPTIMIZE_SIZE_MORE '-DHB_CONFIG_OVERRIDE_H="verovio-hb-config.h"'
   -DNO_HUMDRUM_SUPPORT -DNO_ABC_SUPPORT -DNO_PAE_SUPPORT -DNO_GABC_SUPPORT -DNO_DARMS_SUPPORT -DNO_MXL_SUPPORT -DNO_EDIT_SUPPORT -DNO_RUNTIME)
 for folder in include include/{hum,utf8,vrv} libmei/{dist,addons} external/{crc,json,midifile/include,miniz-cpp,pugixml/src,tuning-library/include,harfbuzz/src,woff2/include,woff2/src,brotli/c/include}; do common+=(-I "$PWD/$folder"); done

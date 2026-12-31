@@ -1,0 +1,10 @@
+--- a/src/iomusxmlinput.cpp
++++ b/src/iomusxmlinput.cpp
+@@ -2431,6 +2431,7 @@
+             bracketSpan->SetLform(
+                 bracketSpan->AttLineRendBase::StrToLineform(bracket.attribute("line-type").as_string()));
+             // bracketSpan->SetPlace(bracketSpan->AttPlacementRelStaff::StrToStaffrel(placeStr.c_str()));
++            bracketSpan->SetStaff(bracketSpan->AttStaffIdent::StrToXsdPositiveIntegerList(std::to_string(staffN)));
+             bracketSpan->SetFunc(bracketSpanLog_FUNC_uspecified);
+             bracketSpan->SetLstartsym(ConvertLineEndSymbol(bracket.attribute("line-end").as_string()));
+             bracketSpan->SetTstamp(timeStamp);

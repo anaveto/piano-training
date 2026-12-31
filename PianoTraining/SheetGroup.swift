@@ -2,8 +2,11 @@ import Foundation
 
 /// Groups of any number: three in the time of two, twelve in the time of eight, one inside another.
 extension Sheet {
-    /// Notes one after the other in a voice of a bar, with the rests and small notes between them.
-    struct Row: Equatable { let bar: Int, voice: Int, events: ClosedRange<Int> }
+    /// Notes one after the other in a voice, with the rests and small notes between them: in one bar, or in bars that a group joins, whose events count on.
+    struct Row: Equatable {
+        struct Part: Equatable { let bar: Int, voice: Int, count: Int }
+        let parts: [Part], events: ClosedRange<Int>
+    }
     /// `actual` notes in the time of `normal`, 16 for sixteenths.
     typealias Group = Length.Group
 
@@ -12,28 +15,92 @@ extension Sheet {
         return count == 1 ? own : type == 2 ? "halves" : own + "s"
     }
 
-    /// The chosen notes of each voice in each bar, from the first to the last.
+    /// The chosen notes of each voice in each bar, from the first to the last; bars that a group joins count as one.
     func rows(_ choice: Pick) -> [Row] {
-        var all: [Row] = []
+        var all: [(bar: Int, voice: Int, events: ClosedRange<Int>)] = []
         for spot in chosen(choice, rests: true).map(\.spot).sorted(by: { ($0.bar, $0.voice, $0.event) < ($1.bar, $1.voice, $1.event) }) where event(spot)!.length.type > 0 {
             let events = bars[spot.bar].voices[spot.voice].events
             if let last = all.last, last.bar == spot.bar, last.voice == spot.voice, events[(last.events.upperBound + 1)..<spot.event].allSatisfy({ $0.gap == nil && $0.length.type > 0 && ($0.pitches.isEmpty || $0.isGrace) }) {
-                all[all.count - 1] = Row(bar: last.bar, voice: last.voice, events: last.events.lowerBound...spot.event)
-            } else { all.append(Row(bar: spot.bar, voice: spot.voice, events: spot.event...spot.event)) }
+                all[all.count - 1].events = last.events.lowerBound...spot.event
+            } else { all.append((spot.bar, spot.voice, spot.event...spot.event)) }
         }
-        // Small notes at its ends are not counted.
-        return all.compactMap { row in
-            let own = row.events.filter { !bars[row.bar].voices[row.voice].events[$0].isGrace }
-            return own.first.map { Row(bar: row.bar, voice: row.voice, events: $0...own.last!) }
+        var out: [Row] = []
+        for one in all {
+            // Small notes at its ends are not counted.
+            let own = one.events.filter { !bars[one.bar].voices[one.voice].events[$0].isGrace }
+            guard let first = own.first, let last = own.last else { continue }
+            let new = row(one.bar, one.voice, first...last)
+            if let index = out.lastIndex(where: { $0.parts == new.parts }), strand(new)[(out[index].events.upperBound + 1)..<new.events.lowerBound].allSatisfy({ $0.gap == nil && ($0.pitches.isEmpty || $0.isGrace) }) {
+                out[index] = Row(parts: new.parts, events: out[index].events.lowerBound...new.events.upperBound)
+            } else { out.append(new) }
+        }
+        return out
+    }
+
+    /// With the bars into which its groups go on.
+    func row(_ bar: Int, _ voice: Int, _ events: ClosedRange<Int>) -> Row {
+        func part(_ bar: Int, _ voice: Int) -> Row.Part { Row.Part(bar: bar, voice: voice, count: bars[bar].voices[voice].events.count) }
+        var parts = [part(bar, voice)], before = 0
+        while let voice = linked(parts[0].bar, parts[0].voice, after: false) {
+            parts.insert(part(parts[0].bar - 1, voice), at: 0)
+            before += parts[0].count
+        }
+        while let voice = linked(parts.last!.bar, parts.last!.voice, after: true) { parts.append(part(parts.last!.bar + 1, voice)) }
+        return Row(parts: parts, events: events.lowerBound + before...events.upperBound + before)
+    }
+
+    /// The voice of the next bar, or of the one before, in which a group of this voice goes on.
+    func linked(_ bar: Int, _ voice: Int, after: Bool) -> Int? {
+        func edge(_ bar: Int, _ voice: Int, atEnd: Bool) -> Group? {
+            let events = bars[bar].voices[voice].events
+            return (atEnd ? events.last { !$0.isGrace } : events.first { !$0.isGrace })?.length.groups.first { ($0.over ?? 0) & (atEnd ? 1 : 2) > 0 }
+        }
+        let other = after ? bar + 1 : bar - 1
+        guard bars.indices.contains(other), let own = edge(bar, voice, atEnd: after) else { return nil }
+        let all = bars[other].voices.indices.filter { edge(other, $0, atEnd: !after).map { ($0.actual, $0.normal, $0.unit) == (own.actual, own.normal, own.unit) } == true && bars[other].voices[$0].staff == bars[bar].voices[voice].staff }
+        return all.first { place($0, other) == place(voice, bar) } ?? all.first
+    }
+
+    /// Which one of its hand's voices it is.
+    private func place(_ voice: Int, _ bar: Int) -> Int { bars[bar].voices[..<voice].count { $0.staff == bars[bar].voices[voice].staff } }
+
+    /// The notes of its bars one after the other, as if no bar line stood between them.
+    func strand(_ row: Row) -> [Event] {
+        row.parts.flatMap { bars[$0.bar].voices[$0.voice].events }.map { event in
+            var event = event, groups = event.length.groups
+            if groups.contains(where: { $0.over != nil }) {
+                for depth in groups.indices { groups[depth].over = nil }
+                event.length.groups = groups
+            }
+            return event
         }
     }
 
-    /// How many it usually is in whose time: 3 in that of 2, 5 to 7 in that of 4, 12 in that of 8; two in that of three. In 6/8 those of its three.
-    static func usual(_ actual: Int, compound: Bool = false) -> Int {
+    private mutating func write(_ new: [Event], in row: Row) {
+        var new = new, start = 0
+        let all = Tuplets(new), lines = row.parts.dropLast().reduce(into: [Int]()) { $0.append(($0.last ?? 0) + $1.count) }
+        for (group, range) in all.all.enumerated() {
+            let inner = lines.filter { range.lowerBound < $0 && $0 <= range.upperBound }
+            guard let first = inner.first, let last = inner.last else { continue }
+            for place in range where !new[place].isGrace { new[place].length.groups[all.depths[group]].over = (place < last ? 1 : 0) + (place >= first ? 2 : 0) }
+        }
+        for part in row.parts {
+            var own = Array(new[start..<start + part.count])
+            // No beam goes over a bar line.
+            if row.parts.count > 1, let first = own.firstIndex(where: { !$0.isGrace }), own[first].beam == true { own[first].beam = nil }
+            bars[part.bar].voices[part.voice].events = own
+            bars[part.bar].isRepaired = false
+            start += part.count
+        }
+    }
+
+    /// How many it usually is in whose time: 3 in that of 2, 5 to 7 in that of 4, 12 in that of 8. In 6/8 those of its three. 2, 4, 8 and so on fit as they stand,
+    /// and only have their number; where the bar has three beats, 4 are in the time of 3.
+    static func usual(_ actual: Int, in time: Time, unit: Int) -> Int {
+        let compound = time.unit >= 8 && time.beats % 3 == 0 && unit >= time.unit
         if compound { return actual == 3 ? 2 : [3, 6, 12, 24, 48, 96, 192, 384, 768].last { $0 < actual } ?? 3 }
-        if actual < 3 { return 3 }
-        let below = (0...9).map { 1 << $0 }.last { $0 < actual }!
-        return 2 * below == actual ? 3 * actual / 4 : below
+        let below = (0...9).map { 1 << $0 }.last { $0 < actual } ?? 1
+        return 2 * below != actual ? below : time.beats % 3 == 0 ? max(3, 3 * actual / 4) : actual
     }
 
     /// The groups in which the chosen notes stand, the inner ones, where all have the same number; one note stands for its whole group.
@@ -45,24 +112,24 @@ extension Sheet {
 
     /// Whether they are within a group, or some of them are groups: another one can stand inside of it, or around them.
     func touchesGroup(_ choice: Pick) -> Bool {
-        rows(choice).contains { row in Tuplets(bars[row.bar].voices[row.voice].events).all.contains { $0.overlaps(row.events) } }
+        rows(choice).contains { row in Tuplets(strand(row)).all.contains { $0.overlaps(row.events) } }
     }
 
     /// What the chosen notes would be as a group, of this number or of the one that they are themselves.
-    func offer(_ actual: Int? = nil, on choice: Pick, inside: Bool? = nil) -> Group? { rows(choice).first.flatMap { plan($0, actual, nil, inside) }?.group }
+    func offer(_ actual: Int? = nil, on choice: Pick, inside: Bool? = nil) -> Group? { planned(choice, actual, nil, inside, isFirst: true).first?.plan.group }
 
     /// So many in the time of so many others, or of those that fit there: one group, or several one after the other where the notes are a multiple of it. One note
     /// stands for its group, or for as many after it as are needed. `inside`: within the group around them and around those that they have, or in place of both;
     /// nothing where the notes themselves show it. Says what was made.
     mutating func group(_ actual: Int, inTimeOf normal: Int? = nil, inside: Bool? = nil, on choice: Pick) throws -> String {
-        let rows = rows(choice)
-        if rows.isEmpty { throw Pick.Refusal("Choose the notes of the group first.") }
+        if rows(choice).isEmpty { throw Pick.Refusal("Choose the notes of the group first.") }
         var texts: [String] = []
-        for row in rows {
-            guard let plan = plan(row, actual, normal, inside) else { continue }
+        for (row, plan) in planned(choice, actual, normal, inside) {
             make(plan, in: row)
             let own = plan.group, notes = "\(own.actual) \(Self.plural(own.unit)) in the time of \(own.normal)"
             var text = plan.isWhole ? plan.pieces.count == 1 ? "One group: \(notes)." : "\(plan.pieces.count) groups, each \(notes)." : "The group of \(own.actual) has \(plan.has) of its \(own.actual) \(Self.plural(own.unit)) so far."
+            let lines = row.parts.dropLast().reduce(into: [Int]()) { $0.append(($0.last ?? 0) + $1.count) }
+            if plan.pieces.contains(where: { piece in lines.contains { piece.lowerBound < $0 && $0 <= piece.upperBound } }) { text = String(text.dropLast()) + ", over the bar line." }
             if plan.left > 0 { text += " \(plan.left == 1 ? "The last note is" : "The last \(plan.left) notes are") in no group." }
             if !texts.contains(text) { texts.append(text) }
         }
@@ -74,7 +141,16 @@ extension Sheet {
     mutating func setTime(ofGroups normal: Int, on choice: Pick) throws {
         guard group(of: choice) != nil else { throw Pick.Refusal("No group stands here.") }
         for row in rows(choice) {
-            for own in standing(row) ?? [] { change(row, own.events) { $0[own.depth].normal = normal } }
+            // With the notes that it counts, or one of 8 in the time of 8 would be none.
+            for own in standing(row) ?? [] { change(row, own.events) { $0[own.depth].normal = normal; if normal == own.group.actual { $0[own.depth].unit = own.group.unit } } }
+        }
+    }
+
+    /// The same groups with a bracket, or without one.
+    mutating func setBracket(_ isOn: Bool, on choice: Pick) throws {
+        guard hasBracket(choice) != nil else { throw Pick.Refusal("No group stands here.") }
+        for row in rows(choice) {
+            for own in standing(row) ?? [] { change(row, own.events) { $0[own.depth].bracket = isOn } }
         }
     }
 
@@ -82,11 +158,11 @@ extension Sheet {
     mutating func ungroup(_ choice: Pick) throws {
         var found = false
         for row in rows(choice) {
-            let events = bars[row.bar].voices[row.voice].events, all = Tuplets(events)
+            let events = strand(row), all = Tuplets(events)
             let inner = Set(row.events.compactMap { place in all.all.indices.filter { all.all[$0].contains(place) }.max { all.depths[$0] < all.depths[$1] } })
             for own in inner {
                 change(row, all.all[own]) { $0.remove(at: all.depths[own]) }
-                if all.depths[own] == 0 { for place in all.all[own] { bars[row.bar].voices[row.voice].events[place].beam = nil } }
+                if all.depths[own] == 0 { var plain = strand(row); for place in all.all[own] { plain[place].beam = nil }; write(plain, in: row) }
                 found = true
             }
             // One that stands alone is in no group that can be seen.
@@ -104,18 +180,45 @@ extension Sheet {
     }
 
     private mutating func change(_ row: Row, _ events: ClosedRange<Int>, _ how: (inout [Group]) -> Void) {
-        for place in events {
-            var groups = bars[row.bar].voices[row.voice].events[place].length.groups
-            if bars[row.bar].voices[row.voice].events[place].isGrace { continue }
-            how(&groups)
-            bars[row.bar].voices[row.voice].events[place].length.groups = groups
+        var all = strand(row)
+        for place in events where !all[place].isGrace { how(&all[place].length.groups) }
+        write(all, in: row)
+    }
+
+    /// Which notes become which groups: within each bar, or over its line, where notes make whole groups only together with those of the next bar, a tie leads there, or all
+    /// of them are just as many as the group has. `isFirst`: only the first of them.
+    private func planned(_ choice: Pick, _ actual: Int?, _ normal: Int?, _ inside: Bool?, isFirst: Bool = false) -> [(row: Row, plan: Plan)] {
+        func isWhole(_ plan: Plan?) -> Bool { plan.map { $0.isWhole && $0.left == 0 } ?? false }
+        func count(_ row: Row) -> Int { strand(row)[row.events].count { !$0.isGrace } }
+        func follows(_ next: Row, _ row: Row) -> Bool {
+            let last = row.parts.last!, first = next.parts[0]
+            return first.bar == last.bar + 1 && bars[first.bar].voices[first.voice].staff == bars[last.bar].voices[last.voice].staff && place(first.voice, first.bar) == place(last.voice, last.bar)
+                && strand(row)[(row.events.upperBound + 1)...].allSatisfy(\.isGrace) && strand(next)[..<next.events.lowerBound].allSatisfy(\.isGrace)
         }
-        bars[row.bar].isRepaired = false
+        var out: [(row: Row, plan: Plan)] = [], rows = rows(choice)
+        while !rows.isEmpty, !isFirst || out.isEmpty {
+            let row = rows.removeFirst(), alone = plan(row, actual, normal, inside), isTied = strand(row)[row.events.upperBound].pitches.contains(where: \.isTied)
+            var found: (row: Row, plan: Plan)?, wide = row, used: [Int] = []
+            // Each bar has one of its notes at least.
+            while found == nil, wide.parts.count < max(2, actual ?? 128), wide.events.count <= 256, let next = rows.firstIndex(where: { follows($0, wide) }) {
+                let other = plan(rows[next], actual, normal, inside), before = wide.parts.reduce(0) { $0 + $1.count }
+                wide = Row(parts: wide.parts + rows[next].parts, events: wide.events.lowerBound...before + rows[next].events.upperBound)
+                used.append(next)
+                let notes = count(wide), isAlike = other?.group.actual == alone?.group.actual
+                if let own = plan(wide, actual, normal, inside), isWhole(own), !isWhole(alone) || !isWhole(other) || own.pieces.count == 1 && (isTied || notes == own.group.actual && (actual != nil || !isAlike)) { found = (wide, own) }
+                if isWhole(alone), !isTied, actual.map({ notes >= $0 }) ?? isAlike { break }
+            }
+            if let found {
+                for index in used.sorted(by: >) { rows.remove(at: index) }
+                out.append(found)
+            } else if let alone { out.append((row, alone)) }
+        }
+        return out
     }
 
     /// The groups that are just these notes, or the inner one around a single note.
-    private func standing(_ row: Row) -> [(events: ClosedRange<Int>, depth: Int, group: Group)]? {
-        let events = bars[row.bar].voices[row.voice].events, all = Tuplets(events)
+    func standing(_ row: Row) -> [(events: ClosedRange<Int>, depth: Int, group: Group)]? {
+        let events = strand(row), all = Tuplets(events)
         func own(_ index: Int) -> (events: ClosedRange<Int>, depth: Int, group: Group) {
             var group = events[all.all[index].lowerBound].length.groups[all.depths[index]]
             if group.unit == 0 { group.unit = Self.shortest(events, all.all[index]) }
@@ -135,7 +238,7 @@ extension Sheet {
 
     /// Which notes the group counts, and from where to where it goes.
     private func plan(_ row: Row, _ actual: Int?, _ normal: Int?, _ inside: Bool?) -> Plan? {
-        let events = bars[row.bar].voices[row.voice].events, all = Tuplets(events), groups = all.all.indices
+        let events = strand(row), all = Tuplets(events), groups = all.all.indices
         // One note stands for its group.
         let single = row.events.count == 1, home = single ? groups.filter { all.all[$0].contains(row.events.lowerBound) }.max { all.depths[$0] < all.depths[$1] } : nil
         let own = home.map { all.all[$0] } ?? row.events
@@ -210,7 +313,7 @@ extension Sheet {
         guard var plan = found else { return nil }
 
         // In whose time.
-        let time = self.time(at: row.bar), wanted = plan.group.actual, unit = 1920 / Double(plan.group.unit), usual = Self.usual(wanted, compound: time.unit >= 8 && time.beats % 3 == 0 && plan.group.unit >= time.unit)
+        let time = self.time(at: row.parts[0].bar), wanted = plan.group.actual, unit = 1920 / Double(plan.group.unit), usual = Self.usual(wanted, in: time, unit: plan.group.unit)
         let isPart = !around.isEmpty, inner = around.max { all.depths[$0] < all.depths[$1] }
         func ratio(_ group: Int) -> Double { let own = events[all.all[group].lowerBound].length.groups[all.depths[group]]; return Double(own.normal) / Double(own.actual) }
         // A part of a group that would have its number itself is the group in parts; any other one stands inside of it.
@@ -221,9 +324,13 @@ extension Sheet {
         func fits(_ count: Double) -> Int? { abs(count - count.rounded()) < 0.01 && Int(count.rounded()) != wanted && 3 * count > Double(wanted) && count < 2 * Double(wanted) ? Int(count.rounded()) : nil }
         if let normal { plan.group.normal = normal } else if isInside || !plan.isWhole { plan.group.normal = plan.isWhole ? fits(now) ?? usual : usual } else {
             // What is too much or too little in the bar shows it, unless other notes in it need their group, too.
-            let ends = bars[row.bar].voices.filter { $0.staff == bars[row.bar].voices[row.voice].staff }.map { Self.starts($0.events, bar: ticks(of: row.bar)).last! }, end = Self.starts(events, bar: ticks(of: row.bar)).last!
-            var over = Double(end - ticks(of: row.bar)) / unit
-            if over < 0, end < ends.max()! { over = 0 }
+            var over = 0.0, isShort = false
+            for part in row.parts {
+                let whole = ticks(of: part.bar), own = bars[part.bar].voices[part.voice], end = Self.starts(own.events, bar: whole).last!
+                over += Double(end - whole) / unit
+                if end < whole, bars[part.bar].voices.contains(where: { $0.staff == own.staff && Self.starts($0.events, bar: whole).last! > end }) { isShort = true }
+            }
+            if over < 0, isShort { over = 0 }
             let after = over + Double(plan.pieces.count) * (Double(usual) - now), isAlone = timed(events.startIndex...events.count - 1).allSatisfy(own.contains)
             plan.group.normal = abs(after) < 0.01 || !isAlone && over * after > 0 && abs(after) < abs(over) ? usual : fits(now - over / Double(plan.pieces.count)) ?? fits(now) ?? usual
         }
@@ -231,7 +338,7 @@ extension Sheet {
     }
 
     private mutating func make(_ plan: Plan, in row: Row) {
-        let old = bars[row.bar].voices[row.voice].events, all = Tuplets(old), own = plan.pieces[0].lowerBound...plan.pieces.last!.upperBound
+        let old = strand(row), all = Tuplets(old), own = plan.pieces[0].lowerBound...plan.pieces.last!.upperBound
         /// With the notes that it counts: where one stands inside another, the number of each has to say it.
         func named(_ group: Group, _ range: ClosedRange<Int>) -> Group { group.unit > 0 ? group : Group(actual: group.actual, normal: group.normal, unit: Self.shortest(old, range)) }
         for (group, range) in all.all.enumerated() where range.overlaps(own) && !plan.around.contains(group) && !(own.contains(range.lowerBound) && own.contains(range.upperBound)) {
@@ -245,32 +352,35 @@ extension Sheet {
         }
         /// `isNamed`: with the notes that it counts also where it stands alone.
         func write(_ isNamed: Bool) {
+            var events = strand(row)
             for piece in plan.pieces {
                 for place in piece where !old[place].isGrace {
                     let groups = old[place].length.groups
                     let inner = plan.keeps ? all.all.indices.filter { all.all[$0].contains(place) && own.contains(all.all[$0].lowerBound) && own.contains(all.all[$0].upperBound) }.sorted { all.depths[$0] < all.depths[$1] } : []
                     var new = plan.around.map { named(groups[all.depths[$0]], all.all[$0]) } + [plan.group] + inner.map { named(groups[all.depths[$0]], all.all[$0]) }
                     if new.count == 1, !isNamed { new[0].unit = 0 }
-                    bars[row.bar].voices[row.voice].events[place].length.groups = new
+                    events[place].length.groups = new
                 }
             }
+            self.write(events, in: row)
             // The other notes of the group around it say the same.
             for group in plan.around { change(row, all.all[group]) { if $0.count > all.depths[group] { $0[all.depths[group]] = named($0[all.depths[group]], all.all[group]) } } }
         }
         write(false)
-        let new = Tuplets(bars[row.bar].voices[row.voice].events)
+        let new = Tuplets(strand(row))
         if plan.isWhole, !plan.pieces.allSatisfy({ piece in new.all.indices.contains { new.all[$0] == piece && new.depths[$0] == plan.around.count } }) { write(true) }
         // One beam for each, where it does not lie under that of the group around it.
         if plan.around.isEmpty {
+            var events = strand(row)
             for piece in plan.pieces {
                 var last: Int?
                 for place in piece where !old[place].isGrace {
                     let was = old[place].beam, isJoined = last.map { [$0, place].allSatisfy { old[$0].length.type >= 8 && !old[$0].pitches.isEmpty } }
-                    bars[row.bar].voices[row.voice].events[place].beam = isJoined.map { $0 ? true : nil } ?? (was == true ? nil : was)
+                    events[place].beam = isJoined.map { $0 ? true : nil } ?? (was == true ? nil : was)
                     last = place
                 }
             }
+            self.write(events, in: row)
         }
-        bars[row.bar].isRepaired = false
     }
 }
