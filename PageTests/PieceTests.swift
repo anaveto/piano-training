@@ -107,6 +107,7 @@ import Testing
             Clock.now = Clock.now
             return true
         }
+        defer { Clock.release() }
         /// Each picture of the screen, once the lines can be scrolled.
         final class Watch: NSObject {
             let draw: () -> UIImage?
