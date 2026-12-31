@@ -69,6 +69,23 @@ import Testing
         reader.stop()
     }
 
+    /// Before its first key the pedal pauses it, as it did while a count-off stood there; after the first key it says that the round is over. The button can say so at any time.
+    @Test(arguments: [Subject.rhythm, .technique, .harmony]) func thePedalBeforeTheFirstKey(_ subject: Subject) throws {
+        let own = try Sitting(subject, "{}"), reader = own.reader
+        own.hand.due = .infinity
+        own.hand.go(Clock.now + 5)
+        try #require(reader.passages[0].isFree)
+        #expect(reader.asksDone && reader.awaitsKey)
+        let first = try #require(reader.passages[0].piece.notes.first { $0.key > 0 }).key
+        reader.key(first, true, Clock.now)
+        own.hand.go(Clock.now + 0.1)
+        #expect(reader.asksDone && !reader.awaitsKey)
+        reader.done()
+        #expect(!reader.awaitsKey)
+        reader.stop()
+        #expect(!reader.asksDone && !reader.awaitsKey)
+    }
+
     /// The player's own verdict came between: once both were seen the round is there.
     @Test func afterTheOwnVerdict() throws {
         let own = try failing(.technique, #"{"verdictEverywhere":true}"#), reader = own.reader
@@ -146,6 +163,8 @@ import Testing
         #expect(own.player.clicks.count == ticks, "\(own.player.clicks.count - ticks) ticks")
         #expect(Array(own.turns[from...]) == [.listen, .play], "\(own.turns[from...])")
         #expect(solo.pressed[first] == .right)
+        // It was begun: the pedal ends it, and does not pause.
+        #expect(!solo.awaitsKey)
         solo.stop()
     }
 }

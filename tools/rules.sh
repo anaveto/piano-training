@@ -5,7 +5,8 @@ set -u; unsetopt bgnice
 here="${0:A:h}"; mkdir -p "$1"; out="${1:A}"; shift; began=$(date +%s)
 export DEVELOPER_DIR=/Applications/Xcode-27.2.0.app/Contents/Developer
 common=(-project "$here/../PianoTraining.xcodeproj" -scheme Rules -destination platform=macOS -derivedDataPath "${DD:-$here/../build/dd-rules}")
-xcodebuild build-for-testing $common > "$out/build.log" 2>&1 || { grep -E "error:" "$out/build.log" | sort -u; print "NOT BUILT"; exit 1; }
+# Optimised, as the app on the iPad is, file by file: without it tests that count or draw much ran for minutes, and out of their time beside the page tests.
+xcodebuild build-for-testing $common SWIFT_OPTIMIZATION_LEVEL=-O SWIFT_COMPILATION_MODE=singlefile ENABLE_TESTABILITY=YES > "$out/build.log" 2>&1 || { grep -E "error:" "$out/build.log" | sort -u; print "NOT BUILT"; exit 1; }
 built=$(date +%s); wanted=("$@"); typeset -A of
 # A case is named with its brackets, or nothing would run: SeekTests/theOwnVerdict stands for SeekTests/theOwnVerdict(_:).
 for (( n = 1; n <= $#wanted; n++ )); do
