@@ -6,7 +6,7 @@ Its eleven trainings go from the names of the keys to difficult bars of your own
 
 ![The home page: a large button "Automatic practice", below it the eleven trainings and Repertoire on six cards, Reading, Listening, Theory, Technique, Making music and Pieces, and at the bottom the weakest area and the practice time of each of the past seven days](docs/pictures/home.png)
 
-This page describes version 35.14 (December 2026). The results in the pictures are made up.
+This page describes version 35.15 (December 2026). The results in the pictures are made up.
 
 ## What you need
 
@@ -71,8 +71,8 @@ One tap on the home page, and the app leads you through the trainings.
 
 This page needs files that are not here and cannot be made here. Without them you can still learn and print your own pieces.
 
-- **Find.** 31,000 piano pieces with their level. The app suggests short ones for your weakest areas.
-- **Learn and print.** 1,600 of them have a score in the app.
+- **Find.** 43,700 piano pieces with their level. The app suggests short ones for your weakest areas.
+- **Learn and print.** 2,270 of them have a score in the app.
 - **My books.** A book that you have as a PDF opens by the titles of its pieces, to read, print and play.
 - **What is this piece?** Play some of it or photograph a page, and the app looks for it.
 

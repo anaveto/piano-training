@@ -16,7 +16,7 @@ All files go to `PianoTraining/` before the app is built. The first lines of eac
 | `Books.list` | My books | every book is looked up on the internet |
 | `Identify.notes` | "What is this piece?" | the button is not there |
 
-The author's copy of the app holds about 70,000 extracts from 10,000 pieces for Sight reading, 908 tunes for Lead sheets and 1,066 ready scores. Where they come from stands under [Credits](../README.md#credits-and-licenses).
+The author's copy of the app holds about 70,000 extracts from 10,000 pieces for Sight reading, 908 tunes for Lead sheets and 2,270 ready scores. Where they come from stands under [Credits](../README.md#credits-and-licenses).
 
 ## Extracts for Sight reading: NAME.scores
 

@@ -240,9 +240,10 @@ import Testing
 
     // MARK: What the piano gets
 
-    /// The clicks that the test piano got until now: the drum and how hard. Its log lies beside the steps (tools/test.sh).
-    static var clicks: [(drum: Int, force: Int)] {
-        let log = ProcessInfo.processInfo.environment["STEPS"].flatMap { try? String(contentsOfFile: $0.replacing(".steps", with: ".piano.log"), encoding: .utf8) } ?? ""
-        return log.matches(of: #/"99([0-9A-F]{2})([0-9A-F]{2})"/#).map { (Int($0.1, radix: 16)!, Int($0.2, radix: 16)!) }
-    }
+    /// What the test piano wrote down until now, with what the app tells. Its log lies beside the steps (tools/test.sh).
+    private static var log: String { ProcessInfo.processInfo.environment["STEPS"].flatMap { try? String(contentsOfFile: $0.replacing(".steps", with: ".piano.log"), encoding: .utf8) } ?? "" }
+    /// The clicks that it got: the drum and how hard.
+    static var clicks: [(drum: Int, force: Int)] { log.matches(of: #/"99([0-9A-F]{2})([0-9A-F]{2})"/#).map { (Int($0.1, radix: 16)!, Int($0.2, radix: 16)!) } }
+    /// How often the app told this.
+    static func told(_ words: String) -> Int { log.ranges(of: words).count }
 }

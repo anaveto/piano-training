@@ -121,7 +121,7 @@ Exercises for the hands, in every key. [How it judges](how-it-judges.md#scales-a
 - **Voices and pedal:** the highest or the lowest note of each chord louder than the rest; the right pedal over chord changes, judged by when it comes up.
 - **Left hand:** patterns over chord changes, from Alberti bass to stride and walking bass.
 - **Leaps** from one position of the hand to another and back, the same two for four bars, in major and minor, from a third to four octaves, from single notes to whole chords. The next passage begins on the next note of the key. Both hands go in mirror image, or one after the other. There are also places to find with the hands off the keys.
-- **Hands:** alone, together, contrary or crossed, with the left hand one position behind, or with chords in the left hand.
+- **Hands:** alone, together, contrary or crossed, with the left hand one position behind, or with chords in the left hand. Crossed hands come only where they are chosen, never by themselves.
 - **What stands on the page:** the notes with fingerings, the chord symbol alone, or only the next key to think of.
 - **Beat:** with the metronome, or in free tempo, until the player presses Done. 1 to 9 notes to a beat, dotted, swung or repeated.
 - **Touch:** each hand with a touch and a loudness of its own.
