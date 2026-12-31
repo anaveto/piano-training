@@ -234,7 +234,8 @@ import Testing
         Drawn.step("keys 21")
         try await app.see("Pause")
         try await waitForQuestion(app)
-        #expect(app.says("Key B♭0") || app.says("Key A♯0"), "\(app.all.compactMap(\.label))")
+        // Under the name of each button stands its key; VoiceOver says it as a hint.
+        #expect(Set(["Incorrect", "Correct"].map { ($0, (app.one($0, .button)?.element as? NSObject)?.accessibilityHint) }.map { "\($0) \($1 ?? "")" }) == ["Incorrect Key A♯0", "Correct Key C8"])
         Drawn.step("keys 22")
         try await app.see(place)
         Drawn.step("keys 22")

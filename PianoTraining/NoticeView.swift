@@ -84,7 +84,7 @@ struct ActButton: View {
             .lineLimit(1).minimumScaleFactor(0.7).frame(minWidth: 116)
         }
         .buttonStyle(.main)
-        .accessibilityLabel(name)
+        .accessibilityLabel(name).accessibilityHint(Act.title(settings[act: act]))
     }
 }
 
