@@ -80,6 +80,34 @@ import Testing
         try await app.close()
     }
 
+    /// When a passage is done stands on the page of the metronome, by its usual numbers, and goes with the switch above it; how long a check-up takes stands in Automatic practice.
+    @Test func whatIsEnough() async throws {
+        let app = try await Visit()
+        try await app.tap("Settings")
+        try await app.scroll(to: "Count-off and metronome", .button)
+        try await app.tap("Count-off and metronome")
+        try await app.scroll(to: "95% right, A passage that comes again is done from")
+        try await app.scroll(to: "4 tries, Tries in time, at most")
+        keep(app, "new-music")
+        try await app.step("95% right, A passage that comes again is done from", up: false)
+        try await app.step("4 tries, Tries in time, at most", up: true)
+        #expect(Store.shared.settings.replayDone == 94 && Store.shared.settings.replayMost == 5)
+        try await app.turn("Each passage only once")
+        try await app.gone("5 tries, Tries in time, at most")
+        #expect(Store.shared.settings.once && Store.shared.settings.replayMost == 5)
+        try await app.back()
+        try await app.scroll(to: "Automatic practice", .button)
+        try await app.tap("Automatic practice")
+        try await app.scroll(to: "5 min, A check-up takes at most")
+        keep(app, "check-up")
+        try await app.step("5 min, A check-up takes at most", up: true)
+        #expect(Store.shared.settings.practiceCheckUp == 6)
+        try await app.close()
+    }
+
+    /// The page as it stands there, beside the result.
+    private func keep(_ app: Visit, _ name: String) { if let picture = app.drawn.picture.pngData() { Attachment.record([UInt8](picture), named: name + ".png") } }
+
     // MARK: The search
 
     /// A name, a part of one, another word and a mistyped one are found.
