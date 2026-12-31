@@ -264,7 +264,7 @@ func round(of climb: Climb, _ isClean: Bool) -> Climb.Turn { if case .free = cli
                             clock += 14; result = right ? 1 : 0.8
                             break
                         }
-                        if !played.insert("\(exercise.id):\(climb.key)").inserted { report.often.append("day \(number) \(exercise.id) again") }
+                        if !played.insert(exercise.id).inserted { report.often.append("day \(number) \(exercise.id) again") }
                         // Every pattern is somewhat harder than the scale, and one with many signs somewhat more; a passage begins at half its tempo.
                         func able(_ key: Int) -> Double {
                             let isWide = block.subject == .technique && Drill(exercise.group)?.form == .reach && course.leaps.firstIndex(of: exercise.group)! >= player.leaps
