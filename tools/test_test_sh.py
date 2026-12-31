@@ -10,7 +10,7 @@ if [[ $* == *build-for-testing* ]]; then mkdir -p $dd/Build; print app > $dd/Bui
 [[ -e $dd/Build/app ]] && print "Test Case '-[UITests testOne]' passed (1.0 seconds)." || print "Test Case '-[UITests testOne]' failed (1.0 seconds)."
 """
 XCRUN = """#!/bin/zsh
-case "$*" in ("simctl list devices"*) print "    Test iPad 1 (00000000-0000-0000-0000-000000000001) (Booted)"; print "    Test iPad 2 (00000000-0000-0000-0000-000000000002) (Booted)";; esac
+case "$*" in ("simctl list devices"*) print "    Test iPad 1 (00000000-0000-0000-0000-000000000001) (Booted)"; print "    Test iPad 2 (00000000-0000-0000-0000-000000000002) (Booted)";; (*fakepiano*) cat > /dev/null;; esac
 """
 
 
