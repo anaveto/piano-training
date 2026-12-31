@@ -1,20 +1,15 @@
 import AVFoundation
 
-/// Which device plays the questions and which the user's keys.
-enum Output: String, CaseIterable {
-    case separate = "Questions on the iPad, your keys on the keyboard"
-    case keyboard = "Everything on the keyboard"
-    case iPad = "Everything on the iPad"
-}
-
 /// Plays the questions, on the iPad or on the keyboard, and the user's keys when the iPad plays everything.
 /// The samples are the Salamander Grand Piano, one every 3 semitones from A0; when the iPad plays everything, questions
 /// and keys go through one sampler with Piano.sf2, so that they sound the same.
 @MainActor @Observable
 final class Player {
-    var output = Output(rawValue: UserDefaults.standard.string(forKey: "output") ?? "") ?? .separate {
-        didSet {
-            UserDefaults.standard.set(output.rawValue, forKey: "output")
+    /// Of the keyboard in use.
+    var output: Output {
+        get { Keyboards.shared.output }
+        set {
+            Keyboards.shared.output = newValue
             askPiano()
         }
     }

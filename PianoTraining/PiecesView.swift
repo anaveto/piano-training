@@ -553,11 +553,13 @@ struct PieceView: OpenPage {
                 Button("Use the left hand under other chords", systemImage: "pianokeys") { use(own) }.buttonStyle(.tall)
             }
             if let message { Text(message).foregroundStyle(.secondary) }
+            let needed = lacks(piece)
+            if let needed { Text("These bars need \(needed) keys, and the keyboard in use has \(settings.keyCount).").foregroundStyle(.secondary) }
             if rests { Text("It had its turn today and rests until tomorrow.").foregroundStyle(.secondary) }
             if let best = fastest(piece) { Text(best).foregroundStyle(.secondary) }
             HStack(spacing: 16) {
                 Button { listening == nil ? listen(piece) : hush() } label: { Label(listening == nil ? "Listen" : "Stop", systemImage: listening == nil ? "speaker.wave.2.fill" : "stop.fill").frame(maxWidth: .infinity, maxHeight: .infinity).padding(.vertical, 6) }.buttonStyle(.bordered)
-                Button { play() } label: { Label(midi.connected == nil ? "Keyboard disconnected" : rests ? "Play it anyway" : "Play", systemImage: "play.fill").frame(maxWidth: .infinity, maxHeight: .infinity).padding(.vertical, 6) }.buttonStyle(.main).disabled(midi.connected == nil)
+                Button { play() } label: { Label(midi.connected == nil ? "Keyboard disconnected" : rests ? "Play it anyway" : "Play", systemImage: "play.fill").frame(maxWidth: .infinity, maxHeight: .infinity).padding(.vertical, 6) }.buttonStyle(.main).disabled(needed != nil || midi.connected == nil)
                 NavigationLink { Same(BesidePage(piece: id, player: player)) } label: { Label("Side by side", systemImage: "person.2").frame(maxWidth: .infinity, maxHeight: .infinity).padding(.vertical, 6) }.buttonStyle(.bordered)
                 Button { practise(piece) } label: { Label(isPractised(piece) ? "Practised in every key" : "Practise in every key", systemImage: isPractised(piece) ? "checkmark" : "plus").frame(maxWidth: .infinity, maxHeight: .infinity).padding(.vertical, 6) }
                     .buttonStyle(.bordered).disabled(isPractised(piece))
@@ -597,6 +599,13 @@ struct PieceView: OpenPage {
     private func use(_ own: Accompaniment) {
         settings.harmony.own.append(own)
         message = own.ticks == 1920 ? "The left hand of bar \(chosen!.lowerBound + 1) now comes in Progressions and Lead sheets, with the notes of each chord." : "The left hand of bar \(chosen!.lowerBound + 1) now comes in Lead sheets in the same metre, with the notes of each chord."
+    }
+
+    /// So many keys the chosen bars need, where the keyboard in use has too few for them.
+    private func lacks(_ piece: Work) -> Int? {
+        guard !settings.room.isWhole, let first = bars.first else { return nil }
+        let up = sharps.map { 7 * ($0 - piece.sheet.sharps(at: first)) } ?? 0
+        return settings.room.lacks(piece.sheet.bars[bars].flatMap { $0.voices.filter { hand == 2 || $0.staff == hand }.flatMap { $0.events.flatMap { $0.pitches.map { $0.key + up } } } })
     }
 
     private func play() {

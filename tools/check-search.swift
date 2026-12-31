@@ -1,6 +1,6 @@
 // Checks the search (Search.swift): what it finds first for the words of tools/search-words-*.txt, what must hold for every list, and its time.
 //   tools/session/build.sh OUT tools/check-search.swift -O
-//   python3 -I tools/list-findables.py > build/findables.json; cp PianoTraining/Meaning.vectors build/; OUT build/findables.json tools/search-words-*.txt
+//   python3 -I tools/list-findables.py > build/findables.json; cp PianoTraining/Meaning.{vectors,words} build/; OUT build/findables.json tools/search-words-*.txt
 // Better than that list is the one that the app writes of its own tree (tools/list-settings.sh): words for a setting that it does not have are left out. What must hold for every list is measured on that one.
 import Foundation
 
@@ -38,7 +38,7 @@ let later = all.enumerated().filter { ($1.about != nil || siblings[$1.place]! <=
 expect("every name, and each fiftieth one of the long lists, typed as it stands, is found first \(later)", later.isEmpty)
 for typed in ["xylophone", "banana", "qwrtz", "", " ", "?"] { expect("“\(typed)” finds nothing", names(typed).isEmpty) }
 expect("the table of meanings is there", Meaning.table != nil)
-for typed in "pizza giraffe passport invoice football toothbrush elephant spaghetti dentist tractor potato mortgage".split(separator: " ").map(String.init) where !all.contains(where: { $0.name.localizedCaseInsensitiveContains(typed) }) { expect("“\(typed)” finds nothing", names(typed).isEmpty) }
+for typed in "pizza giraffe passport invoice football toothbrush elephant spaghetti dentist tractor broccoli mortgage".split(separator: " ").map(String.init) where !all.contains(where: { $0.name.localizedCaseInsensitiveContains(typed) }) { expect("“\(typed)” finds nothing", names(typed).isEmpty) }
 // Eight other names have "loudness" in them, and come before a name that says it with another word; "metronome" or "ticks" stand in some thirty, so that "click" alone cannot mean the volume.
 for (typed, most) in [("loudness", 10), ("click volume", 5), ("click too loud", 5), ("quieter beep", 5), ("volume", 5), ("loud", 10), ("soft", 10), ("metrnome volum", 10)] {
     let place = names(typed).firstIndex(of: "Beat volume")
@@ -55,6 +55,14 @@ expect("“rhythm timing” finds Timing of the page Rhythm first", pages.find("
 expect("“speed” finds the tempo", names("speed").prefix(3).contains("Tempo"))
 expect("a word that nothing fits leaves what the other finds", names("asdf metronome").first == names("metronome").first)
 expect("no more than asked for", finder.find("e", limit: 7).count == 7)
+
+/// A player does not know the name of a setting, "bigger notes" for "Size of the music": the words that they type for it stand in PianoTraining/Meaning.words, a line for each setting.
+let silent = Set(all.filter { $0.about != nil && Meaning.searches[$0.name] == nil }.map(\.name)).sorted()
+expect("every setting with an explanation has words that people type for it; without: \(silent)", silent.isEmpty)
+let known = Meaning.searches.filter { there.contains($0.key) }.sorted { $0.key < $1.key }.flatMap { one in one.value.flatMap(\.words).map { (one.key, $0) } }
+let lost = known.filter { name, words in !names(words).prefix(10).contains(name) }
+print("    known words that do not find their setting among ten: \(lost.count) of \(known.count)"); print(lost.map { "    “\($0.1)” for \($0.0)" }.joined(separator: "\n"))
+expect("of the known words at most one in 200 does not find its setting among ten", lost.count * 200 <= known.count)
 
 /// What a letter typed may take, in a list as long as all settings, chords and places in orders together; an iPad of 2018 is taken as five times slower than an M4 Pro.
 var many = all

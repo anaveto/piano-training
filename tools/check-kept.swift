@@ -77,6 +77,8 @@ func turns(_ climb: [String: Any]) -> [(key: String, clean: Int?, failed: Int?)]
     // The files, as many entries as they had.
     func file(_ name: String) -> Any? { object(state.files[name]) }
     expect("\(name): your repertoire", repertoire.all.count == ((file("repertoire.json") as? [String: Any])?["pieces"] as? [Any])?.count ?? 0)
+    let paired = Keyboards(root.appending(path: "keyboards.json")).book, was = file("keyboards.json") as? [String: Any]
+    expect("\(name): the paired keyboards, each with its keys", paired.all.map(\.keys) == (was?["all"] as? [[String: Any]] ?? []).map { $0["keys"] as? Int } && paired.used == was?["used"] as? String, "\(paired)")
     expect("\(name): your books", books.all.count >= (file("books.json") as? [Any])?.count ?? 0)
     expect("\(name): the pieces that you named", known.count == (file("known.json") as? [Any])?.count ?? 0)
     expect("\(name): your recordings", recordings.all.count == (file("recordings/list.json") as? [Any])?.count ?? 0)
@@ -294,6 +296,9 @@ func chosen(_ name: String, _ all: [String: Any], _ known: [String: [String]]) {
     let beside = SideBySide(piece, Performances(nil), recordings, folder: root.appending(path: "takes"))
     for stroke in played { beside.key(stroke.key, true, stroke.on, stroke.velocity); beside.key(stroke.key, false, stroke.off, 0) }
     beside.end(at: 9)
+    let keyboards = Keyboards(root.appending(path: "keyboards.json"))
+    keyboards.pair("ble:made-up-1", "Made-up piano"); keyboards.output = .keyboard
+    keyboards.pair("ble:made-up-2", "Made-up 25"); keyboards.refuse("usb:made-up-3")
     var files: [String: Any] = [:]
     for (path, data) in state(copy: root.deletingLastPathComponent().appending(path: root.lastPathComponent), at: root).files where !path.hasSuffix(".before") { files[path] = object(data) }
     let taken = Taken(id: "taken001", kind: .file, piece: "own-1", title: "Made up", composer: "Nobody", place: "Files", name: "made-up.musicxml", added: piece.added, work: "made0001")
