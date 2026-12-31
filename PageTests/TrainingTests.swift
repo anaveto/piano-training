@@ -1,5 +1,6 @@
 import SwiftUI
 import Testing
+import Vision
 @testable import PianoTraining
 
 /// The pages of the trainings: the pedal that starts and pauses them, what is chosen on them, and how they look.
@@ -338,6 +339,14 @@ extension UIImage {
     }
 
     func count(in area: CGRect, _ isSo: (Int, Int, Int) -> Bool) -> Int { points(area).all.filter(isSo).count }
+
+    /// The print on it in small letters, line after line without a space; a word that is cut off ends with "…".
+    func words() throws -> String {
+        let request = VNRecognizeTextRequest()
+        (request.recognitionLevel, request.usesLanguageCorrection) = (.accurate, false)
+        try VNImageRequestHandler(cgImage: cgImage!).perform([request])
+        return (request.results ?? []).compactMap { $0.topCandidates(1).first?.string }.joined().lowercased().replacingOccurrences(of: " ", with: "").replacingOccurrences(of: "...", with: "…")
+    }
 
     /// The box around all that is dark there, in points of the screen.
     func ink(in area: CGRect) -> CGRect? {

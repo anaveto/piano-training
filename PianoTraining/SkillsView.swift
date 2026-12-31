@@ -104,17 +104,24 @@ struct SkillsPage: OpenPage {
     }
 
     private func line(_ line: SkillReport.Line) -> some View {
-        HStack(spacing: 16) {
-            Text(line.ability.name).frame(maxWidth: .infinity, alignment: .leading)
-            if line.count > 0 {
-                Capsule().fill(Color.track.opacity(0.6)).frame(width: 160, height: 10)
-                    .overlay(alignment: .leading) { Capsule().fill(line.ability.subject.color.opacity(line.isSure ? 1 : 0.35)).frame(width: max(10, 160 * line.share)) }
-                Text(line.isSure ? "\(SkillReport.percent(line.share)) ± \(Int((100 * line.margin).rounded(.up)))" : "\(line.count) \(line.count == 1 ? String(line.ability.unit.dropLast()) : line.ability.unit)").frame(width: 120, alignment: .trailing).monospacedDigit()
-            }
-            Text(line.away == 0 ? "today" : line.away == 1 ? "yesterday" : "\(line.away) days ago").foregroundStyle(.secondary).frame(width: 120, alignment: .trailing)
+        let name = Text(line.ability.name)
+        return ViewThatFits(in: .horizontal) {
+            HStack(spacing: 16) { name.frame(maxWidth: .infinity, alignment: .leading); numbers(line, 120) }.lineLimit(1)
+            // Large text or a small window: the name whole over its numbers.
+            VStack(alignment: .leading, spacing: 6) { name; HStack(spacing: 16) { numbers(line, nil) } }
+            VStack(alignment: .leading, spacing: 6) { name; numbers(line, nil) }
         }
-        .lineLimit(1).minimumScaleFactor(0.77)
         .accessibilityElement(children: .combine)
+    }
+
+    /// `wide`: of each number, where they stand under those of the line before.
+    @ViewBuilder private func numbers(_ line: SkillReport.Line, _ wide: Double?) -> some View {
+        if line.count > 0 {
+            Capsule().fill(Color.track.opacity(0.6)).frame(width: 160, height: 10)
+                .overlay(alignment: .leading) { Capsule().fill(line.ability.subject.color.opacity(line.isSure ? 1 : 0.35)).frame(width: max(10, 160 * line.share)) }
+            Text(line.isSure ? "\(SkillReport.percent(line.share)) ± \(Int((100 * line.margin).rounded(.up)))" : "\(line.count) \(line.count == 1 ? String(line.ability.unit.dropLast()) : line.ability.unit)").minimumScaleFactor(0.77).frame(width: wide, alignment: .trailing).monospacedDigit()
+        }
+        Text(line.away == 0 ? "today" : line.away == 1 ? "yesterday" : "\(line.away) days ago").foregroundStyle(.secondary).minimumScaleFactor(0.77).frame(width: wide, alignment: .trailing)
     }
 
     /// Finds the level again. It runs when the training begins the next time, and Automatic practice takes it first.
