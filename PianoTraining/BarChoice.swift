@@ -139,8 +139,7 @@ private struct ChoosesBars: ViewModifier {
                                 // Two fingers make the page larger: what this one chose is given back, and it does nothing more.
                                 guard zoom?.isOver(own) != true else {
                                     edge.end()
-                                    if fixed != nil { (chosen, fixed) = (before, nil) }
-                                    return
+                                    return pull(value.location, .broken) { nil }
                                 }
                                 let finger = CGPoint(x: origin.x + value.location.x, y: origin.y + value.location.y)
                                 if fixed == nil {
