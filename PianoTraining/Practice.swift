@@ -309,7 +309,7 @@ final class Practice {
     private func ends(_ block: Block, _ course: Course, _ time: Double) -> Bool {
         if over(isLeft, "it was switched off") { return true }
         // Whatever it is, one of it comes.
-        if block.kind == .checkUp { return over(!course.awaitsPlacement, "the check-up is done") && follows(time) || asked > 0 && over(time + length(block, until: time) / 2 >= most, Self.late) }
+        if block.kind == .checkUp { return over(!course.awaitsPlacement, "the check-up is done") && follows(time) || asked > 0 && over(time + length(block, until: time) / 2 >= longest(block), Self.late) }
         // What is begun is worked to its end: a rhythm, a progression, a round of questions.
         guard asked > 0, asked % step(block) == 0, !course.isPushing || course.turnsDone > turns else { return false }
         guard let next = next(time) else { return over(true, before + time >= most / 2 ? Self.late : "nothing is left of it today") }
@@ -336,6 +336,8 @@ final class Practice {
 
     /// The time of a session, in seconds.
     private var most: Double { Double(settings.practiceBlock) * 60 + more }
+    /// A check-up has a time of its own.
+    private func longest(_ block: Block) -> Double { block.kind == .checkUp ? Double(settings.practiceCheckUp) * 60 + more : most }
 
     /// How long one thing takes the player with all its tries, in seconds: as those before it, and the one at hand counts for a fifth.
     private func length(_ block: Block, until time: Double) -> Double {
@@ -378,8 +380,8 @@ final class Practice {
         guard stage == .training, let block, let course = courses[block.subject] else { return nil }
         let own = block.seconds + statistics.waited(block.home, now: now()), seconds = before + own
         if block.kind == .checkUp {
-            if own >= begun, asked > 0, own + length(block, until: own) / 2 >= most { return WorkTime(spent: own, today: today, isEndless: true) }
-            return .block(own, limit: most, word: "about ", share: course.placingLeft?.share, today: today)
+            if own >= begun, asked > 0, own + length(block, until: own) / 2 >= longest(block) { return WorkTime(spent: own, today: today, isEndless: true) }
+            return .block(own, limit: longest(block), word: "about ", share: course.placingLeft?.share, today: today)
         }
         // What is begun is finished, however long it takes.
         guard let shortest, seconds + shortest / 2 < most else { return WorkTime(spent: seconds, today: today, isEndless: true) }
@@ -405,7 +407,7 @@ final class Practice {
         if block.kind == .area { course.putAwayLeft(in: block.part, until: course.today()) }
         blocks[blocks.count - 1].share = share
         // Skipped: it goes on another day. After its time what was passed until then counts.
-        if block.kind == .checkUp, course.awaitsPlacement, ending != Self.late, asked == 0 || block.seconds + length(block, until: block.seconds) / 2 < most { if !isEmpty { putOff(block.subject) } } else if block.kind == .checkUp { course.finishPlacing() }
+        if block.kind == .checkUp, course.awaitsPlacement, ending != Self.late, asked == 0 || block.seconds + length(block, until: block.seconds) / 2 < longest(block) { if !isEmpty { putOff(block.subject) } } else if block.kind == .checkUp { course.finishPlacing() }
         blocks[blocks.count - 1].learned = block.kind == .checkUp ? course.awaitsPlacement ? [] : [course.begins] : course.path.filter { course.isFirm($0) && !firm.contains($0) }.map(course.name)
         if block.kind == .area, !isEmpty || isOwn(block) { course.train(block.part ?? "") }
         course.steer(nil)

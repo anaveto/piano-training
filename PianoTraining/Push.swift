@@ -179,13 +179,13 @@ struct Climb: Codable, Equatable {
     }
 }
 
-/// New music, which is read or heard for the first time. It comes once with the beat. Where that was not easy the same passage stays, in free tempo and with the beat in turn,
-/// until it is perfect once with the beat, by the same measure, or had its tries: then the next one comes, and nothing more is made of it.
+/// New music, which is read or heard for the first time. It comes once with the beat. Where that was below what the training aims at the same passage stays, in free tempo and
+/// with the beat in turn, until enough of it is right with the beat, by the same measure, or it had its tries: then the next one comes, and nothing more is made of it.
 struct AtSight: Equatable {
-    /// The first time was easy with more right than this, of a hundred.
-    static let easy = 90
-    /// How often it is tried with the beat, the first time among them.
-    static let most = 4
+    /// So much of a hundred is enough the first time, and when it comes again; how often it is tried with the beat, the first time among them.
+    struct Bars: Equatable { var first: Int, done: Int, most: Int }
+    /// As the settings are now.
+    var bars: Bars
     /// How often it was played with the beat, and the last result.
     private(set) var runs = 0, last = 0
     /// Those and the ones that were broken off.
@@ -199,11 +199,11 @@ struct AtSight: Equatable {
     /// As the page says it: 100 is said of nothing that is not perfect.
     static func percent(_ share: Double) -> Int { share >= 1 ? 100 : min(99, Int((100 * share).rounded())) }
 
-    mutating func breakOff() { (isBrokenOff, tries) = (true, tries + 1); isOver = tries >= Self.most }
+    mutating func breakOff() { (isBrokenOff, tries) = (true, tries + 1); isOver = tries >= bars.most }
     /// Counts a round with the beat.
     mutating func count(_ share: Double) {
         last = Self.percent(share)
-        isOver = last == 100 || isNew && last > Self.easy || tries + 1 >= Self.most
+        isOver = last >= (isNew ? bars.first : bars.done) || tries + 1 >= bars.most
         (runs, tries) = (runs + 1, tries + 1)
     }
     mutating func skip() { isOver = true }
@@ -211,10 +211,30 @@ struct AtSight: Equatable {
     /// For the page, after a round with the beat.
     var words: String? {
         guard isOver else { return "in free tempo, then once more in time" }
-        return tries < 2 ? nil : last == 100 ? "perfect, on to the next one" : "\(tries) tries, on to the next one"
+        return tries < 2 ? nil : last == 100 ? "perfect, on to the next one" : last >= bars.done ? "on to the next one" : "\(tries) tries, on to the next one"
     }
     /// The same while it is played.
-    var now: String { isNew ? "at sight" : "try \(tries + 1) of \(Self.most), until it is perfect once" }
+    var now: String { isNew ? "at sight" : "try \(tries + 1) of \(max(bars.most, tries + 1)), until it is \(bars.enough)" }
+}
+
+extension AtSight.Bars {
+    /// How the page says what ends it.
+    var enough: String { done == 100 ? "perfect" : "\(done)% right" }
+}
+
+extension Settings {
+    /// How near to which share the results of a training are to stay.
+    func goal(_ subject: Subject) -> (target: Int, margin: Int) {
+        switch subject {
+        case .harmony: (harmonyTarget, harmonyMargin)
+        case .solo: (soloTarget, soloMargin)
+        case .leads: (leadsTarget, leadsMargin)
+        case .rhythm: (rhythmTarget, rhythmMargin)
+        default: (target, margin)
+        }
+    }
+    /// The first time what is within that is enough: its lower end. In Automatic practice it is the user's own there (Practice.swift).
+    func bars(_ subject: Subject) -> AtSight.Bars { let own = goal(subject); return .init(first: max(0, own.target - own.margin), done: replayDone, most: replayMost) }
 }
 
 /// How fast each exercise and each passage was clean, in quarter notes a minute, and which are put away today.

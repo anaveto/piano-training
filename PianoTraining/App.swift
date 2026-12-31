@@ -268,11 +268,12 @@ struct SettingsPages: Rowed {
         }
         Aside {
             SwiftUI.Section {
-                ResetButton(title: "Default values of what all trainings share", loss: "Strictness, count-off, ticks, tempo, loudness signs, the look of the sheet music and the wait before questions go back to their first values. The settings of each training, answers and progress stay.") { settings.share(.first) }
+                ResetButton(title: "Default values of what all trainings share", loss: "Strictness, count-off, how new music goes on, ticks, tempo, loudness signs, the look of the sheet music and the wait before questions go back to their first values. The settings of each training, answers and progress stay.") { settings.share(.first) }
                 ResetButton(title: "Default values of home screen, automatic practice and sound", loss: "The trainings on the home screen, the daily targets, the pause, automatic practice, the sound and its loudness go back to their first values, and hidden sounds of the metronome are in their lists again. The settings of each training and what all trainings share stay, and so do answers and progress.") {
                     let first = Settings()
                     (settings.practiceLow, settings.practiceHigh, settings.plan) = (first.practiceLow, first.practiceHigh, first.plan)
                     (settings.practiceBlock, settings.practiceLength, settings.practiceWithout) = (first.practiceBlock, first.practiceLength, first.practiceWithout)
+                    settings.practiceCheckUp = first.practiceCheckUp
                     (settings.practiceWithoutAreas, settings.practiceNew, settings.practiceBreak) = (first.practiceWithoutAreas, first.practiceNew, first.practiceBreak)
                     settings.practiceCard = first.practiceCard
                     settings.placeShare = first.placeShare
@@ -474,7 +475,7 @@ struct PracticeRows: Rowed {
                      + (off.contains(Subject.chords.rawValue) && played.contains { !off.contains($0.rawValue) } ? " Progressions, Lead sheets and Improvisation are played from chord symbols: with Chord notation off, the app assumes that you can read them." : ""))
             }
             Section {
-                Number("Easier below", "With fewer right notes or answers than this, the app gives you easier questions, easier music or a slower tempo.", usual: first.practiceLow, $settings.practiceLow, 50...settings.practiceHigh - 2) { "\($0)%" }
+                Number("Easier below", "With fewer right notes or answers than this, the app gives you easier questions, easier music or a slower tempo, and new music comes again. From here on it is enough the first time.", usual: first.practiceLow, $settings.practiceLow, 50...settings.practiceHigh - 2) { "\($0)%" }
                 Number("Harder above", "With more right notes or answers than this, the app gives you harder questions, harder music or a faster tempo.", usual: first.practiceHigh, $settings.practiceHigh, settings.practiceLow + 2...100) { "\($0)%" }
                 Number("Progressions and Improvisation: one exercise on a day, at most", "An exercise rests until tomorrow once it went well, or after it came this many times.", usual: first.tries, $settings.tries, 1...20) { counted($0, "time") }
             } header: {
@@ -493,7 +494,7 @@ struct PracticeRows: Rowed {
                 Text("Perfect: every note right, on the beat and even. An exercise begins slowly and gets faster after each perfect time, until the first mistake. Then you play it some times in free tempo, and it comes back at the tempo that was perfect. Perfect there again, it rests until the next day. So it gets up to its goal tempo over the days. It goes faster than that only when you set the tempo yourself, in the training itself. How large the steps are stands in the settings of “Scales and exercises”.")
             }
             Section {
-                Number("A session takes about", "What is begun is finished with all its tries, also after this time. Something else of the same field follows only if the session then ends nearer to it, by how long such a thing takes you. A check-up takes no longer; the training then begins with what was found until then.", usual: first.practiceBlock, $settings.practiceBlock, 1...60) { "\($0) min" }
+                Number("A session takes about", "What is begun is finished with all its tries, also after this time. Something else of the same field follows only if the session then ends nearer to it, by how long such a thing takes you.", usual: first.practiceBlock, $settings.practiceBlock, 1...60) { "\($0) min" }
                 Number("Other fields between two sessions of one", "So many come before technique, listening or any other field has its turn again. With fewer fields switched on it is as many as there are.", usual: first.plan.between, $settings.plan.between, 0...6) { "\($0)" }
                 Number("Questions in a row", "So many questions of one kind come in “Notes and chords by ear”, “Chord notation” and “Keys, intervals, analysis”. Then something else has its turn.", usual: first.plan.round, $settings.plan.round, 3...60) { "\($0)" }
                 Number("New areas a day in each training", "Something new comes when all that was begun before had its turn. 0: nothing new.", usual: first.practiceNew, $settings.practiceNew, 0...5) { "\($0)" }
@@ -517,10 +518,11 @@ struct PracticeRows: Rowed {
             }
             Section {
                 CheckUpRow()
+                Number("A check-up takes at most", "No exercise begins that would take longer. Then the training begins with what was found until then. Pauses do not count.", usual: first.practiceCheckUp, $settings.practiceCheckUp, 1...30) { "\($0) min" }
                 Number("Check-up: harder from", "In a check-up, an exercise with this much right counts as known, and a harder one follows.", usual: first.placeShare, $settings.placeShare, 50...100, step: 5) { "\($0)% right" }
                 Number("Check-up of “Scales and exercises”: faster from", "In the check-up, an exercise with this much right comes again, faster. With less, the training begins at the last tempo that went well. Leaps have a limit of their own, 85%.", usual: first.clean, $settings.clean, 80...100) { "\($0)% right" }
             } footer: {
-                Text("It takes 1 to 5 minutes. What it passes counts as known once it was right on two later days.")
+                Text("It ends as soon as it has found where to begin. What it passes counts as known once it was right on two later days.")
             }
         Section("The same in all trainings") { Elsewhere(.pedals) }
     }

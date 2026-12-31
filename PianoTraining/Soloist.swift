@@ -179,7 +179,7 @@ final class Soloist {
         (reading, isFree) = (nil, false)
         make()
         // What is to be copied or answered stays until it is right once.
-        if exercise?.isAnswered == true, !settings.once, !isCheckUp { reading = AtSight() }
+        if exercise?.isAnswered == true, !settings.once, !isCheckUp { reading = AtSight(bars: settings.bars(.solo)) }
     }
 
     /// The same line or the same fours each time; the player's own line comes only the first time. `set`: what is set for the beats before it, a time in beats at 60 a minute.
@@ -281,12 +281,14 @@ final class Soloist {
     private func finish(_ exercise: SoloExercise) {
         guard exercise.isPlayed(hits) else {
             guard reading != nil, hits.contains(where: { $0.beat > -0.55 && exercise.isUsers(max(0, $0.beat)) }) else { return report = "Nothing was played" }
+            reading!.bars = settings.bars(.solo)
             reading!.breakOff()
-            return report = "Broken off: " + reading!.words!
+            return report = ["Broken off", reading!.words].compactMap { $0 }.joined(separator: ": ")
         }
         // A key that is still down sounds to the end.
         let hits = zip(hits, struck).map { SoloExercise.Hit(key: $0.key, beat: $0.beat, end: $1.lasted > 0 ? place($1.time + $1.lasted) : exercise.beats) }
         let result = exercise.judged(hits, isWritten: settings.solo.writes), share = result.share, group = "\(exercise.progression.id):\(exercise.way.rawValue)", isFirst = reading?.isNew ?? true
+        reading?.bars = settings.bars(.solo)
         reading?.count(result.line ?? share)
         // What it was the first time counts.
         if isFirst {

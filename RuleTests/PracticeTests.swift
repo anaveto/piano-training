@@ -86,17 +86,17 @@ import Testing
         #expect(day.practice.blocks.count == 1)
     }
 
-    /// A check-up has the time of any other session: with a short one it ends there, and what was found until then counts; otherwise it is over before.
-    @Test(arguments: [1, 5]) func aCheckUpHasTheTimeOfAnArea(_ most: Int) async throws {
+    /// A check-up has a time of its own, whatever that of a session is: with a short one it ends there, and what was found until then counts; otherwise it is over before.
+    @Test(arguments: [1, 5]) func aCheckUpHasItsOwnTime(_ most: Int) async throws {
         UserDefaults.standard.register(defaults: ["checkUp": true])
-        var settings = Settings(); settings.practiceBlock = most
+        var settings = Settings(); (settings.practiceBlock, settings.practiceCheckUp) = (6 - most, most)
         let day = Rounds([.rhythm], settings), practice = day.practice
         practice.start()
         try #require(practice.block?.kind == .checkUp)
         day.begin()
         await day.play(900) { practice.blocks[0].share != nil }
         let block = practice.blocks[0], course = try #require(day.courses[.rhythm])
-        #expect(most == 1 ? block.seconds >= 40 && block.seconds < 150 : block.seconds > 90 && block.seconds < 300, "\(block.seconds) s")
+        #expect(most == 1 ? block.seconds >= 20 && block.seconds <= 60 : block.seconds > 90 && block.seconds < 300, "\(block.seconds) s")
         #expect(!course.awaitsPlacement && course.path.contains(where: course.isFirm))
     }
 
@@ -315,7 +315,7 @@ import Testing
         let seconds = practice.blocks[0].seconds
         #expect(reader.readings.allSatisfy(\.isOver) && !reader.readings.isEmpty)
         if isRight { #expect(reader.readings.allSatisfy { $0.tries == 1 } && seconds < 120, "\(reader.readings.count) in \(seconds) s") } else {
-            #expect(reader.readings.map(\.tries) == [AtSight.most] && seconds > 60, "\(reader.readings.map(\.tries)) in \(seconds) s")
+            #expect(reader.readings.map(\.tries) == [settings.replayMost] && seconds > 60, "\(reader.readings.map(\.tries)) in \(seconds) s")
         }
     }
 

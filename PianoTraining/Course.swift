@@ -859,15 +859,7 @@ extension Course {
     private func steps(_ share: Double) -> Int { share > (band == nil ? easy : 0.998) ? settings.easySteps : 1 }
     /// The hand to play alone the next time: where one was too hard and the other was not.
     private func weakHand(_ staves: [Double]) -> Int? { settings.weakHand ? staves.firstIndex { $0 < hard }.flatMap { staves[1 - $0] >= easy ? $0 : nil } : nil }
-    private var goal: (target: Int, margin: Int) {
-        switch subject {
-        case .harmony: (settings.harmonyTarget, settings.harmonyMargin)
-        case .solo: (settings.soloTarget, settings.soloMargin)
-        case .leads: (settings.leadsTarget, settings.leadsMargin)
-        case .rhythm: (settings.rhythmTarget, settings.rhythmMargin)
-        default: (settings.target, settings.margin)
-        }
-    }
+    private var goal: (target: Int, margin: Int) { settings.goal(subject) }
 
     /// The keys that occur most first; a harder grade begins in them while the one before goes on to the next six, see `MusicKey.place`. All keys
     /// where none was chosen.
