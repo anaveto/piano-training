@@ -74,7 +74,7 @@ import Testing
 
     /// Each training: its page, its settings, its first exercise, the settings over it.
     @Test(arguments: Category.allCases.flatMap(\.places)) func training(_ place: Place) async throws {
-        let app = try await Visit(kept: true)
+        let app = try await Visit(kept: true, reads: false)
         guard !Store.shared.settings.hidden.contains(place.id) else { return try await app.close() }
         try await app.scroll(to: place.title, .button)
         try await tap(place.title, app, as: "\(place.title) opens")
@@ -91,7 +91,7 @@ import Testing
 
     /// The pieces that stand in Learn a piece: each opens, its settings, and the way back from it. On the iPad it was the way back that took 1.6 s (30 December).
     @Test func pieces() async throws {
-        let app = try await Visit(kept: true)
+        let app = try await Visit(kept: true, reads: false)
         for work in Pieces.shared.listed {
             try await tap("Learn a piece", app, as: "Learn a piece opens")
             try await app.scroll(to: work.sheet.title, .button, begins: true)
@@ -111,7 +111,7 @@ import Testing
 
     /// Its first exercise and those after it, 0.6 s on the iPad (31 December).
     @Test func automaticPractice() async throws {
-        let app = try await Visit(kept: true)
+        let app = try await Visit(kept: true, reads: false)
         try await tap("Automatic practice", app, calm: 3, as: "Automatic practice opens")
         for name in ["Start", "Begin"] where app.one(name, .button).map({ app.isReached($0) }) == true { try await tap(name, app, calm: 3, as: "Automatic practice: \(name)") }
         for turn in 1...4 where app.one("Skip", .button).map({ app.isReached($0) }) == true { try await tap("Skip", app, calm: 3, as: "Automatic practice: turn \(turn + 1)") }
@@ -119,7 +119,7 @@ import Testing
     }
 
     @Test func settings() async throws {
-        let app = try await Visit(kept: true)
+        let app = try await Visit(kept: true, reads: false)
         try await tap("Settings", app, as: "the settings open")
         let field = try #require(app.drawn.views(UISearchTextField.self).last), frame = field.convert(field.bounds, to: app.drawn.window)
         try await still("the field of the search", app, calm: 2) { try await app.hand.fingerTap(at: CGPoint(x: frame.midX, y: frame.midY)) }

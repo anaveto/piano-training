@@ -18,14 +18,14 @@ private struct Acts: ViewModifier {
     private static var last: Drawn?
 
     /// `settings`: those that differ from the first ones. `kept`: everything is as the visit before left it. `size`: of a window beside another app; one across can be read, not touched, an upright one may be low. `type`: how large the text is.
-    init(_ settings: String = "{}", _ size: CGSize = Drawn.upright, kept: Bool = false, type: DynamicTypeSize = .large, statistics: Statistics? = nil) async throws {
+    init(_ settings: String = "{}", _ size: CGSize = Drawn.upright, kept: Bool = false, type: DynamicTypeSize = .large, statistics: Statistics? = nil, reads: Bool = true) async throws {
         UserDefaults.standard.register(defaults: ["checkUp": false])
         if !kept { Store.shared.settings = try Settings(saved: Data(settings.utf8)) }
         Self.last?.close()
         Notices.shared.dismiss()
         // The messages over every page and what the pedals do, as in App.swift.
         drawn = Drawn(HomeView(courses: .shared).environment(statistics ?? Drawn.statistics).environment(\.scenePhase, .active).overlay { NoticeView() }
-            .modifier(Acts()), size)
+            .modifier(Acts()), size, reads: reads)
         // Of the window, so that the sheets have it, too.
         drawn.window.traitOverrides.preferredContentSizeCategory = UIContentSizeCategory(type)
         // As iPadOS does with a window beside another app.

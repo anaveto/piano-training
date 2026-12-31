@@ -10,7 +10,8 @@ import Testing
     nonisolated static let upright = CGSize(width: 820, height: 1180), across = CGSize(width: 1180, height: 820)
     let window: UIWindow, size: CGSize, words = Words()
 
-    init(_ page: some View, _ size: CGSize) {
+    /// `reads`: whether each word is looked at as it is drawn; how long the app takes is measured without that.
+    init(_ page: some View, _ size: CGSize, reads: Bool = true) {
         self.size = size
         // Else SwiftUI tells nothing of what is on the page. The same way as https://github.com/cashapp/AccessibilitySnapshot (ASAccessibilityEnabler.m).
         let library = (ProcessInfo.processInfo.environment["IPHONE_SIMULATOR_ROOT"] ?? "") + "/usr/lib/libAccessibility.dylib"
@@ -24,7 +25,7 @@ import Testing
         let isTurned = (size.width > size.height) != (screen.width > screen.height)
         window.center = isTurned ? CGPoint(x: screen.midX, y: screen.midY) : CGPoint(x: size.width / 2, y: size.height / 2)
         if isTurned { window.transform = CGAffineTransform(rotationAngle: .pi / 2) }
-        window.rootViewController = UIHostingController(rootView: page.modifier(Watched(words: words)).environment(Self.midi).environment(Self.player).environment(Self.statistics).toggleStyle(SwitchToggleStyle(tint: .on)))
+        window.rootViewController = UIHostingController(rootView: page.modifier(Watched(words: reads ? words : nil)).environment(Self.midi).environment(Self.player).environment(Self.statistics).toggleStyle(SwitchToggleStyle(tint: .on)))
         window.isHidden = false
         window.layoutIfNeeded()
     }
@@ -244,6 +245,6 @@ import Testing
 }
 
 private struct Watched: ViewModifier {
-    let words: Words
-    func body(content: Content) -> some View { content.textRenderer(words.renderer) }
+    let words: Words?
+    @ViewBuilder func body(content: Content) -> some View { if let words { content.textRenderer(words.renderer) } else { content } }
 }
