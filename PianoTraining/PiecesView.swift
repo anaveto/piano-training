@@ -380,7 +380,9 @@ struct PieceView: OpenPage {
                         if let plate {
                             let missing = plate.engraving.missing.sorted()
                             if let bar = missing.first {
-                                Text((missing.count == 1 ? piece.sheet.name(bar..<bar + 1).capitalizedFirst + " is" : "Bars \(missing.map { "\(piece.sheet.number($0))" }.joined(separator: ", ")) are") + " missing here. The app has noted why.").foregroundStyle(.secondary)
+                                let all = missing.map { String(piece.sheet.number($0)) }.joined(separator: ", ")
+                                let which = missing.count == 1 ? piece.sheet.name(bar..<bar + 1).capitalizedFirst + " is" : "Bars \(all) are"
+                                Text("\(which) missing here. The app has noted why.").foregroundStyle(.secondary)
                             }
                             LazyVStack(spacing: 16) {
                                 ForEach(plate.engraving.lines.indices, id: \.self) { number in

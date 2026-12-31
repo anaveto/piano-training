@@ -575,8 +575,9 @@ struct SheetEditor: View {
     }
 
     private func sheetLine(_ plate: Plate, _ number: Int) -> SheetLine {
-        SheetLine(plate: plate, number: number, tint: tint, chosen: marked(plate), position: listening == nil && recorder == nil ? nil : position, tap: { spot, bar in tap(spot, bar) }, fillsRests: keys == .write,
-                  handle: keys == .change && pick.bars == nil && pick.notes.count == 1 && !adds && span == nil ? pick.notes.first : nil, drag: drag)
+        let moves: ((Date) -> Double?)? = listening == nil && recorder == nil ? nil : position
+        let handle: Engraving.Spot? = keys == .change && pick.bars == nil && pick.notes.count == 1 && !adds && span == nil ? pick.notes.first : nil
+        return SheetLine(plate: plate, number: number, tint: tint, chosen: marked(plate), position: moves, tap: { spot, bar in tap(spot, bar) }, fillsRests: keys == .write, handle: handle, drag: drag)
     }
 
     /// A finger that rests on a note chooses from there to where it goes; without moving, from the note that was chosen before. Elsewhere it chooses bars.

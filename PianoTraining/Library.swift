@@ -38,11 +38,13 @@ final class Library {
     /// Those in 4/4 that their page counts in halves, made by tools/sight-reading/halves.py.
     private let halves: Set<Substring>
     private var texts: [Int: [Substring]] = [:]
-    private(set) lazy var engraver = {
+    /// Made on the first use, once: pages that open and work beside them may ask for it at the same moment.
+    private static let made = {
         let fonts = Bundle.main.url(forResource: "data", withExtension: nil), engraver = fonts.flatMap(Engraver.init)
         if engraver == nil { log.error("no engraver: \(fonts == nil ? "its folder is not in the app" : "it does not begin", privacy: .public)") }
         return engraver
     }()
+    var engraver: Engraver? { Self.made }
 
     /// `folder`: the app's own files.
     init(_ files: [URL] = (Bundle.main.urls(forResourcesWithExtension: "scores", subdirectory: nil) ?? []).sorted { $0.lastPathComponent < $1.lastPathComponent },
