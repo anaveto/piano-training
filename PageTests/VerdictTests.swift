@@ -255,7 +255,7 @@ import Testing
 
     /// Off at first; on for all in the settings of the first page, off for one alone behind its gear, and the list knows it.
     @Test func chosenForAllAndForOne() async throws {
-        let app = try await Visit(), rows = Subject.there.map(\.title)
+        let app = try await Visit(), rows = Subject.there.filter(\.hasVerdict).map(\.title)
         func list(_ work: () async throws -> Void) async throws {
             try await app.tap("Settings")
             try await app.scroll(to: "Your own verdict first", .button)

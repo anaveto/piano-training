@@ -464,6 +464,7 @@ func command(_ line: String) {
     case "eager": eager = true
     case "upper": staff = 0
     case "exact": exact = true
+    case "stops": exact = false
     case "sings": sings = true
     case "uneven": uneven = true
     case "flat": flat = true
