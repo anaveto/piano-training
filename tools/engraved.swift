@@ -12,12 +12,16 @@ import CoreGraphics
 import Foundation
 let args = [""] + CommandLine.arguments.dropFirst(2)
 let doc = CGPDFDocument(URL(fileURLWithPath: args[1]) as CFURL)!
+/// Pages one after the other, each in the metre of the one before.
+func read(_ pages: [Int]) -> [EngravedPage] {
+    pages.reduce(into: []) { out, n in out.append(EngravedPage(doc.page(at: n)!, metre: out.last?.systems.last?.metre)) }
+}
 
 func doubts(_ pages: [Int], showsAll: Bool) {
     var time = Sheet.Time()
     var bad = 0, bars = 0, notes = 0
-    for n in pages[0]...min(pages.last!, doc.numberOfPages) {
-        let page = EngravedPage(doc.page(at: n)!)
+    let range = Array(pages[0]...min(pages.last!, doc.numberOfPages))
+    for (n, page) in zip(range, read(range)) {
         for (i, system) in page.systems.enumerated() {
             if let own = system.time { time = own }
             for (b, bar) in system.bars.enumerated() {
@@ -40,8 +44,8 @@ func doubts(_ pages: [Int], showsAll: Bool) {
 
 func json(_ pages: [Int]) {
     var out: [[String: Any]] = []
-    for n in pages[0]...pages.last! {
-        let page = EngravedPage(doc.page(at: n)!)
+    let range = Array(pages[0]...pages.last!)
+    for (n, page) in zip(range, read(range)) {
         let systems = page.systems.map { system -> [String: Any] in
             ["sharps": system.sharps, "time": system.time.map { [$0.beats, $0.unit] } ?? [], "top": system.top, "bottom": system.bottom, "left": system.staves[0].left, "last": system.isLast,
              "bars": system.bars.enumerated().map { number, bar -> [String: Any] in
@@ -50,7 +54,7 @@ func json(_ pages: [Int]) {
                     var now = 0
                     for event in voice.events {
                         let ticks = event.gap ?? (event.length.type == 0 ? 0 : Int(event.length.ticks))
-                        for pitch in event.pitches { notes.append([now, pitch.key, ticks, voice.staff, v, pitch.finger ?? "", pitch.isTied, event.marks.sorted().joined(separator: " "), pitch.step, pitch.alter]) }
+                        for pitch in event.pitches { notes.append([now, pitch.key, ticks, voice.staff, v, pitch.finger ?? "", pitch.isTied, event.marks.sorted().joined(separator: " "), pitch.step, pitch.alter, event.isGrace]) }
                         if !event.isGrace { now += ticks }
                     }
                 }
@@ -147,7 +151,7 @@ func write() {
     for job in try! JSONSerialization.jsonObject(with: Data(contentsOf: URL(fileURLWithPath: args[2]))) as! [[String: Any]] {
         var systems: [EngravedPage.System] = []
         for part in job["parts"] as! [[Int]] {
-            if pages[part[0]] == nil { pages[part[0]] = EngravedPage(doc.page(at: part[0])!) }
+            if pages[part[0]] == nil { pages[part[0]] = EngravedPage(doc.page(at: part[0])!, metre: systems.last?.metre) }
             var system = pages[part[0]]!.systems[part[1]]
             let range = part[2]...min(part[3], system.bars.count - 1)
             // A piece that begins within a line takes the key and metre that hold there.
@@ -187,7 +191,7 @@ func sounds(_ sheet: Sheet) -> [Set<String>] {
 
 /// The whole file against the MusicXML that it was made from: what the app offers, and how much of it is right.
 func same() {
-    let source = sounds(try! Sheet(file: Data(contentsOf: URL(fileURLWithPath: args[2])))), pages = (1...doc.numberOfPages).map { EngravedPage(doc.page(at: $0)!) }
+    let source = sounds(try! Sheet(file: Data(contentsOf: URL(fileURLWithPath: args[2])))), pages = read(Array(1...doc.numberOfPages))
     let read = sounds(EngravedPage.sheet(pages.flatMap(\.systems))), offered = EngravedPiece.all(doc, Array(0..<doc.numberOfPages)).filter { $0.parts == 1 }
     let name = URL(fileURLWithPath: args[1]).lastPathComponent, all = source.map(\.count).reduce(0, +), hits = zip(source, read).map { $0.intersection($1).count }.reduce(0, +)
     let marked = offered.reduce(into: (first: 0, bars: Set<Int>())) { sum, one in sum.bars.formUnion(one.doubts.map { $0 + sum.first }); sum.first += one.sheet.bars.count }.bars
@@ -202,7 +206,7 @@ case "same": same()
 case "doubts": doubts(args[2].split(separator: "-").map { Int($0)! }, showsAll: args.count > 3)
 case "pieces":
     let range = args[2].split(separator: "-").map { Int($0)! - 1 }, began = Date(), all = EngravedPiece.all(doc, Array(range[0]...range.last!)).filter { $0.parts == 1 }
-    for one in all { print(one.name, one.about + ", \(one.sheet.bars.flatMap(\.voices).flatMap(\.events).reduce(0) { $0 + $1.pitches.count }) notes") }
+    for one in all { print(one.name, one.about + ", \(one.sheet.bars.flatMap(\.voices).flatMap(\.events).reduce(0) { $0 + $1.pitches.count }) notes, doubtful \(one.doubts)") }
     print(all.count, "pieces,", String(format: "%.1f s", Date().timeIntervalSince(began)))
 case "json": json(args[2].split(separator: "-").map { Int($0)! })
 default: write()
