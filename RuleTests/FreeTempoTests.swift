@@ -92,6 +92,16 @@ import Testing
         reader.stop()
     }
 
+    /// The page says under a round in time that a count-off follows, until a mistake makes certain that it is free tempo.
+    @Test(arguments: [true, false]) func whatIsAnnounced(_ isClean: Bool) throws {
+        let own = isClean ? try Sitting(.technique, "{}") : try failing(.technique), reader = own.reader
+        own.hand.go(Clock.now + 100) { reader.playing == 1 && reader.passages[1].isScheduled && Clock.now > reader.passages[1].start - 0.1 }
+        #expect(reader.passages.count == 2 && reader.ending(of: try #require(reader.rows.last)) == .counted(nil))
+        own.hand.go((reader.passages[1].start + reader.passages[1].end) / 2)
+        #expect(reader.passages.count == 2 && reader.ending(of: try #require(reader.rows.last)) == (isClean ? .counted(nil) : nil))
+        reader.stop()
+    }
+
     /// Nobody switched it on, whatever is set for the count in time; and that stays as it was set.
     @Test func itIsOffAtFirst() throws {
         #expect(!Settings().countsFree)
