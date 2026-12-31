@@ -1,0 +1,182 @@
+import AVFoundation
+import os
+
+/// The sound of the iPad in the place of AVAudioEngine: what the player hears of it is written down, with the time at which it is heard.
+/// As on the iPad, nothing sounds while the engine is off, from a piano that is not loaded, or after the sound service began again and nothing was made anew.
+@MainActor final class Speaker: PlayerRun {
+    /// A click: the file that it plays, and how loud beside a full one.
+    struct Tick: Equatable { let at: Double, sound: String, loudness: Double }
+    /// A key of the piano, or a note of the singer, goes down or up.
+    struct Key: Equatable { let key: Int, down: Bool, at: Double; var force = 0, isSung = false }
+
+    private(set) var ticks: [Tick] = []
+    /// The questions from the recordings.
+    private(set) var recordings: [(at: Double, sound: [Float])] = []
+    var keys: [Key] { state.withLock { $0.keys } }
+    /// Those that are down, the singer's below zero.
+    var held: Set<Int> { state.withLock { $0.held } }
+    /// Where the pedals stand, by their numbers.
+    var pedals: [Int: Int] { state.withLock { $0.pedals } }
+    var isOn: Bool { state.withLock { $0.isOn } }
+    /// Headphones bring the sound so much later.
+    var late: Double {
+        get { state.withLock { $0.late } }
+        set { state.withLock { $0.late = newValue } }
+    }
+    /// A question from the recordings goes on.
+    var asks: Bool { recordingEnds > Clock.now }
+
+    /// To four digits, as a test writes it.
+    nonisolated static func round(_ value: Double) -> Double { (value * 10000).rounded() / 10000 }
+
+    // MARK: What happens to the iPad
+
+    /// The engine cannot start, as while someone calls.
+    var isBusy = false
+    /// A plug that goes in or out, or a call, stops it.
+    func isStopped() { stopEngine() }
+    /// The sound service ends and begins again.
+    func isLost() {
+        isStopped()
+        (isMade, volumes) = (false, (1, 1))
+        state.withLock { ($0.hasPiano, $0.hasSinger) = (false, false) }
+    }
+
+    // MARK: Pieces and questions, which are played beside the page
+
+    /// So far they are played; what comes later waits until it is let go or broken off. Without it all of it comes at once, each note with its own time.
+    func plays(to time: Double) { state.withLock { $0.end = time } }
+    /// Something comes from there: it is waited for, ten seconds at most.
+    func wait(_ isSo: () -> Bool) async {
+        let end = ContinuousClock.now + .seconds(10)
+        while !isSo(), .now < end { await Task.yield() }
+    }
+    /// The last one goes on to its end, or has been broken off.
+    func ends() async {
+        let all = state.withLock { state in
+            defer { (state.end, state.waiting) = (.infinity, [:]) }
+            return state.waiting.values.map { $0 }
+        }
+        all.forEach { $0.resume() }
+        await striking?.value
+    }
+
+    // MARK: What the app asks for
+
+    private struct State {
+        var isOn = false, hasPiano = false, hasSinger = false, late = 0.0
+        var keys: [Key] = [], held: Set<Int> = [], pedals: [Int: Int] = [:]
+        /// How far each task has come.
+        var times: [Int: Double] = [:], end = Double.infinity, waiting: [UUID: CheckedContinuation<Void, any Error>] = [:]
+    }
+    private let state = OSAllocatedUnfairLock(uncheckedState: State())
+    private struct Busy: Error {}
+    private var isMade = true, isTicking = false, volumes: (beat: Float, between: Float) = (1, 1)
+    private var recordingEnds = 0.0
+
+    override var latency: Double { late }
+    override func startEngine() throws {
+        guard !isOn else { return }
+        if isBusy || !isMade { throw Busy() }
+        state.withLock { $0.isOn = true }
+    }
+    override func stopEngine() {
+        stopTicks()
+        stopRecording()
+        state.withLock { $0.isOn = false }
+    }
+    override func renew() { isMade = true }
+    override func loadPiano() throws { if isMade { state.withLock { $0.hasPiano = true } } }
+    override func loadSinger() throws { if isMade { state.withLock { $0.hasSinger = true } } }
+    override func resetPiano() { state.withLock { ($0.held, $0.pedals) = ([], [:]) } }
+
+    override var strike: @Sendable (_ status: UInt8, _ first: UInt8, _ second: UInt8, _ isSung: Bool) -> Void {
+        { [state] status, first, second, isSung in
+            let task = withUnsafeCurrentTask { $0?.hashValue }
+            state.withLock { state in
+                let at = Self.round((task.flatMap { state.times[$0] } ?? Clock.now) + state.late), key = Int(first)
+                guard isSung ? state.hasSinger : state.hasPiano else { return }
+                switch status {
+                case 0xB0: state.pedals[key] = Int(second)
+                case 0x90 where second > 0:
+                    guard state.isOn else { return }
+                    state.keys.append(Key(key: key, down: true, at: at, force: Int(second), isSung: isSung))
+                    state.held.insert(isSung ? -key : key)
+                // One that is up already does not go up. Also where the engine is off: else it would sound again with the engine.
+                default: if state.held.remove(isSung ? -key : key) != nil { state.keys.append(Key(key: key, down: false, at: at, isSung: isSung)) }
+                }
+            }
+        }
+    }
+
+    override var until: @Sendable (_ time: Double) async throws -> Void {
+        { [state] time in
+            let task = withUnsafeCurrentTask { $0?.hashValue } ?? 0, id = UUID()
+            do {
+                try await withTaskCancellationHandler {
+                    try await withCheckedThrowingContinuation { (go: CheckedContinuation<Void, any Error>) in
+                        let isCancelled = Task.isCancelled
+                        let waits = state.withLock { state in
+                            guard !isCancelled, time > state.end else { return false }
+                            state.waiting[id] = go
+                            return true
+                        }
+                        if !waits { if isCancelled { go.resume(throwing: CancellationError()) } else { go.resume() } }
+                    }
+                } onCancel: { state.withLock { $0.waiting.removeValue(forKey: id) }?.resume(throwing: CancellationError()) }
+                state.withLock { $0.times[task] = time }
+            } catch {
+                state.withLock { $0.times[task] = Clock.now }
+                throw error
+            }
+        }
+    }
+
+    /// One after the other, where the one before is not stopped.
+    override func sound(_ recording: AVAudioPCMBuffer) {
+        guard isOn else { return }
+        let at = max(Clock.now, recordingEnds)
+        recordings.append((Self.round(at), Self.samples(recording)))
+        recordingEnds = at + Double(recording.frameLength) / recording.format.sampleRate
+    }
+    override func stopRecording() { recordingEnds = 0 }
+
+    override func setVolumes(beat: Float, between: Float) { volumes = (beat, between) }
+    override func startTicks() { isTicking = isOn }
+    /// Those that were handed over and have not sounded yet do not come.
+    override func stopTicks() {
+        isTicking = false
+        ticks.removeAll { $0.at > Clock.now + late }
+    }
+    /// What comes too late sounds at once.
+    override func tick(_ sound: AVAudioPCMBuffer, isBetween: Bool, at time: Double) {
+        guard isTicking else { return }
+        let (name, share) = Self.file(sound)
+        ticks.append(Tick(at: Self.round(max(time, Clock.now) + late), sound: name, loudness: Self.round(Double(share * (isBetween ? volumes.between : volumes.beat)))))
+    }
+
+    // MARK: Which file it is
+
+    static func samples(_ sound: AVAudioPCMBuffer) -> [Float] { Array(UnsafeBufferPointer(start: sound.floatChannelData![0], count: Int(sound.frameLength))) }
+
+    private static let files: [(name: String, samples: [Float])] = MetronomeSound.allCases.flatMap { [$0.resourceNames.beat, $0.resourceNames.subdivision] }.map { name in
+        let file = try! AVAudioFile(forReading: Bundle.main.url(forResource: name, withExtension: "wav")!)
+        let sound = AVAudioPCMBuffer(pcmFormat: file.processingFormat, frameCapacity: AVAudioFrameCount(file.length))!
+        try! file.read(into: sound)
+        return (name, samples(sound))
+    }
+    private static var known: [(sound: AVAudioPCMBuffer, name: String, share: Float)] = []
+
+    /// The file that the app has made softer by a share of it, and that share.
+    private static func file(_ sound: AVAudioPCMBuffer) -> (String, Float) {
+        if let own = known.first(where: { $0.sound === sound }) { return (own.name, own.share) }
+        let own = samples(sound), top = own.indices.max { abs(own[$0]) < abs(own[$1]) } ?? 0
+        var found = ("no sound", Float(0))
+        for (name, file) in files where file.count == own.count && !own.isEmpty && own[top] != 0 && file[top] != 0 {
+            let share = own[top] / file[top]
+            if zip(own, file).allSatisfy({ abs($0 - share * $1) < 0.0001 }) { found = (name, share) }
+        }
+        known.append((sound, found.0, found.1))
+        return found
+    }
+}
