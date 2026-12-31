@@ -517,7 +517,7 @@ final class Course {
 
     /// A new session.
     func begin(_ gaps: [Ability] = []) {
-        (back, loudness, isBrought, swaps, self.gaps) = ([:], nil, false, Swaps(), gaps)
+        (back, loudness, isBrought, swaps, skipped, self.gaps) = ([:], nil, false, Swaps(), [], gaps)
         putAwayLeft(until: today() - 1)
         // Left before it counted, a new one comes again at once.
         if [.rhythm, .harmony].contains(subject), let own = last, isUnplayed(unit(own)) { last = nil }

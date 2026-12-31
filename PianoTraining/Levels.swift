@@ -61,14 +61,28 @@ extension Course {
         let area = part(of: item), near = all.filter { part(of: things[$0]![0]) == area }
         // So many notes in a row stand between the single notes of other octaves.
         func isLike(_ other: String) -> Bool { subject != .notes || other.hasPrefix("x") == item.hasPrefix("x") }
-        return near.filter(isLike) + near.filter { !isLike($0) } + all.filter { part(of: things[$0]![0]) != area && !isElsewhere(part(of: things[$0]![0])) }
+        let first = near.filter(isLike) + near.filter { !isLike($0) }, others = all.filter { part(of: things[$0]![0]) != area && !isElsewhere(part(of: things[$0]![0])) }
+        guard level == .easy else { return first + others }
+        // Another area begins with its first step.
+        let areas = others.reduce(into: [String]()) { let area = part(of: things[$1]![0]); if !$0.contains(area) { $0.append(area) } }
+        return first + areas.flatMap { area in ladder.filter { part(of: things[$0]![0]) == area } }
     }
 
-    /// The next step from an item: one that was not begun or is not known yet, or the one before, whatever is known of it.
-    private func step(_ level: Level, from item: String) -> String? {
+    /// The next step from an item among these things: one that was not begun or is not known yet, or the one before, whatever is known of it. Automatic practice trains one area: where nothing is left
+    /// in it, it goes on to another one, if that is trained today.
+    private func step(_ level: Level, from item: String, _ all: [String]) -> String? {
+        var all = all
+        while let next = first(level, from: item, all) {
+            let there = part(of: next)
+            guard let focus, there != focus, turnTo?(there) != true else { return next }
+            all.removeAll { part(of: things[$0]![0]) == there }
+        }
+        return nil
+    }
+    private func first(_ level: Level, from item: String, _ all: [String]) -> String? {
         let end = item.split(separator: ":").last, root = Chord(id: item)?.root
         func isLike(_ other: String) -> Bool { subject == .chords ? Chord(id: other)?.root == root : other.split(separator: ":").last == end }
-        for thing in steps(level, from: item) {
+        for thing in all {
             let open = things[thing]!.filter { !later.contains($0) }
             if level == .hard {
                 guard let first = open.first else { continue }
@@ -86,27 +100,28 @@ extension Course {
     func say(_ level: Level, of item: String) -> Said {
         let own = thing(item)
         guard !climbs, !isPlacing, let all = things[own] else { return Said(level: level, item: item) }
-        var next: String?
+        var next: String?, isAgain = false
         if level == .easy {
             held[own] = nil
             know(item, all)
+            // It was called a waste of time: it is not asked between the others either, until the next session.
+            skipped.formUnion(all)
             look()
-            next = step(.easy, from: item)
+            next = step(.easy, from: item, steps(.easy, from: item))
+            // Nothing harder is left: harder music, or what is still open elsewhere.
+            if next == nil { isAgain = raise(item, by: 1) }
+            if next == nil, !isAgain, subject != .keys { next = step(.easy, from: item, ladder) }
         } else {
-            next = step(.hard, from: item)
+            next = step(.hard, from: item, steps(.hard, from: item))
             if let next {
                 giveBack(item, all)
                 held[own] = next
                 takeUp(next)
-            }
+            } else { isAgain = ease(item) }
         }
-        // Automatic practice trains one area: where nothing harder is left in it, it goes on to the next one.
-        if let there = next, let focus, part(of: there) != focus, turnTo?(part(of: there)) != true { next = nil }
-        var isAgain = false
-        if next == nil { isAgain = level == .easy ? raise(item, by: 1) : ease(item) }
         if let next, self[next].stage == .waiting { work(on: next) }
         wanted = next ?? (isAgain ? item : nil)
-        skipped.subtract([wanted].compactMap { $0 })
+        if let wanted { skipped.subtract(things[thing(wanted)] ?? []) }
         look()
         settleDown()
         log.notice("\(level.rawValue, privacy: .public): \(self.name(item), privacy: .public), \(all.count) items; next \(next.map(self.name) ?? (isAgain ? "the same, \(level == .easy ? "harder" : "easier")" : "what has its turn"), privacy: .public)")
@@ -493,7 +508,7 @@ struct Swaps {
         return (min(high, max(lowest, chosen.lowerBound + levels)), high)
     }
     /// The book has its grades two by two.
-    func grade(_ chosen: Int) -> Int { levels == 0 ? chosen : min(Course.grades.last!, max(Course.grades[0], chosen + 2 * Int(levels))) }
+    @MainActor func grade(_ chosen: Int) -> Int { levels == 0 ? chosen : min(Course.grades.last!, max(Course.grades[0], chosen + 2 * Int(levels))) }
     func count(_ chosen: Int) -> Int { max(1, chosen + more) }
     func tempo(_ chosen: Int) -> Int { max(20, Int((Double(chosen) * part).rounded())) }
 }

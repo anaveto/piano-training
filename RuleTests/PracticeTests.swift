@@ -445,6 +445,7 @@ extension [Subject: Course] { @MainActor func flush() { values.forEach { $0.flus
         case let own as EarTrainer: own.course.isPlacing
         case let own as ChordTrainer: own.isCheckUp
         case let own as Asker: own.isCheckUp
+        case let own as Soloist: own.isCheckUp
         default: false
         }
     }
