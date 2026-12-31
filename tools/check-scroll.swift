@@ -163,7 +163,7 @@ MainActor.assumeIsolated {
     let size = CGSize(width: width, height: height - 74)
     let view = SightReadingView(Player(), statistics, course, settings, waiting: false, part: part), reader = view.reader
     let page = view.frame(width: size.width, height: size.height)
-        .environment(Midi.shared).environment(statistics).environment(\.scenePhase, .active).environment(\.colorScheme, .light)
+        .environment(Midi()).environment(statistics).environment(\.scenePhase, .active).environment(\.colorScheme, .light)
     let window = NSWindow(contentRect: NSRect(origin: CGPoint(x: -30000, y: -30000), size: size), styleMask: .borderless, backing: .buffered, defer: false)
     window.animationBehavior = .none; window.ignoresMouseEvents = true; window.contentView = NSHostingView(rootView: page); window.orderBack(nil)
     precondition(NSScreen.screens.allSatisfy { !$0.frame.intersects(window.frame) })

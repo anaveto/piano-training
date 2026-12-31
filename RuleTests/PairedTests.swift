@@ -59,9 +59,14 @@ import Testing
         for (name, value) in ["keyboardID": "P", "keyboardName": "CA701 MIDI", "output": Output.keyboard.rawValue] { UserDefaults.standard.set(value, forKey: name) }
         var settings = Settings()
         settings.practiceWithout = ["solo"]
-        let all = Keyboards(FileManager.default.temporaryDirectory.appending(path: "keyboards-\(UUID().uuidString).json"))
+        let file = FileManager.default.temporaryDirectory.appending(path: "keyboards-\(UUID().uuidString).json"), all = Keyboards(file)
         all.begin(settings)
         #expect(all.book.all.map(\.name) == ["CA701 MIDI"] && all.output == .keyboard && all.book.current?.without == ["solo"] && all.book.current?.keys == 88)
+        // Forgotten, it stays so at the next start.
+        all.forget("P")
+        let next = Keyboards(file)
+        next.begin(settings)
+        #expect(next.book.all.isEmpty)
     }
 
     /// The one that was used last goes first while it is waited for; then the one that is there, of several the one that was used later. One that is new never takes over by itself.

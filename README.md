@@ -6,12 +6,12 @@ Its fourteen trainings go from the names of the keys to difficult bars of your o
 
 ![The home page: a large button "Automatic practice", below it the fourteen trainings and Repertoire on six cards, Reading, Listening, Theory, Technique, Making music and Pieces, and at the bottom the weakest area and the practice time of each of the past seven days](docs/pictures/home.png)
 
-This page describes version 36.1 (December 2026). The results in the pictures are made up.
+This page describes version 36.2 (December 2026). The results in the pictures are made up.
 
 ## What you need
 
 - An iPad with iPadOS 18 or later.
-- A digital piano or keyboard with MIDI, connected by Bluetooth or by cable. It may have any number of keys from 25 on: the app asks only for keys that are there, and what needs more [waits for a larger keyboard](docs/trainings.md#keyboards). An acoustic piano alone does not work. Without one you can only practise questions answered by tapping.
+- A digital piano or keyboard with MIDI, connected by Bluetooth or cable. 25 keys are enough: what needs more [waits for a larger keyboard](docs/trainings.md#keyboards). An acoustic piano alone does not work. Without one you can only practise questions answered by tapping.
 - A Mac with Xcode 27. The app is not in the App Store: you [build it](#build) yourself. With a free Apple account you repeat this every 7 days; your progress stays.
 - For Sight reading, Leaving notes out, Lead sheets and Repertoire, files that are not here, because part of the music is under copyright. You can [make them](docs/music-files.md), except those of Repertoire.
 

@@ -65,8 +65,17 @@ extension Rhythm {
     /// An extract with it, in the key in which it was written, about as hard as `level`. `tempo`: beats a minute where a beat has three notes at most; slower where it has more, down to half,
     /// but for `isExact`. `hand`: this hand has the rhythm and plays alone, the app plays the other one.
     static func exercise(_ item: String, level: Double, in keys: Set<MusicKey> = [], hand: Int? = nil, metres: Set<Metre> = [], not last: String? = nil, tempo: Double, isExact: Bool = false, bending: Bending = Bending(), on room: Room = .whole, _ library: Library = .shared, _ book: RhythmBook = .shared) -> RhythmExercise? {
+        // Until all extracts are measured, once for each edition of the music, each one is unpacked to be measured: some of them are enough.
+        var open = 40
+        func fits(_ row: RhythmBook.Row) -> Bool {
+            if !library.knows(row.extract) {
+                guard open > 0 else { return false }
+                open -= 1
+            }
+            return library.reach(row.extract).fits(room, sharps: row.key.sharps, hand: hand)
+        }
         guard let (skill, ratio, _) = split(item), let row = book.row(skill?.id ?? ratio!.id, level, in: keys, hand: hand, metres: metres, not: last,
-                                                                              fits: room.isWhole ? nil : { library.reach($0.extract).fits(room, sharps: $0.key.sharps, hand: hand) }) else { return nil }
+                                                                              fits: room.isWhole ? nil : fits) else { return nil }
         let extract = library.extracts[row.extract], metre = extract.metre.split(separator: "/").compactMap { Int($0) }
         guard metre.count == 2 else { return nil }
         // As on simple notes: quarters, but dotted ones in 6/8, also where a page is counted in halves; quarters where beats of two and of three eighths follow each other.

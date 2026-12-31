@@ -106,19 +106,23 @@ struct KeyboardBook: Codable, Equatable {
     /// What the settings leave out of Automatic practice now.
     @ObservationIgnored private var left: (trainings: Set<String>, areas: Set<String>) = ([], [])
     @ObservationIgnored private let file: URL
+    /// Nothing was kept yet. Where all were forgotten, an empty book was.
+    @ObservationIgnored private let isFirst: Bool
     /// Puts what is set for the keyboard into the settings of the app.
     @ObservationIgnored var adopt: ((_ used: Paired?, _ most: Int) -> Void)?
 
     init(_ file: URL = .applicationSupportDirectory.appending(path: "keyboards.json")) {
         self.file = file
         plain = UserDefaults.standard.string(forKey: "output").flatMap(Output.init)
-        book = Kept.read(KeyboardBook.self, file, "the paired keyboards") ?? KeyboardBook()
+        let saved = Kept.read(KeyboardBook.self, file, "the paired keyboards")
+        book = saved ?? KeyboardBook()
+        isFirst = saved == nil
     }
 
     func begin(_ settings: Settings) {
         left = (settings.practiceWithout, settings.practiceWithoutAreas)
         // Until version 36 one was chosen, and all was set for that one.
-        if book.all.isEmpty, let id = UserDefaults.standard.string(forKey: "keyboardID") { pair(id, UserDefaults.standard.string(forKey: "keyboardName") ?? "MIDI keyboard") } else { take() }
+        if isFirst, let id = UserDefaults.standard.string(forKey: "keyboardID") { pair(id, UserDefaults.standard.string(forKey: "keyboardName") ?? "MIDI keyboard") } else { take() }
     }
 
     /// Without any the app goes by all 88 keys.

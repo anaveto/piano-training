@@ -102,9 +102,39 @@ import Testing
         day.begin()
         await day.play(900) { practice.blocks[0].share != nil }
         let block = practice.blocks[0], course = try #require(day.courses[.rhythm])
-        // Two exercises are the least: the shortest of some forty runs took 19.2 s.
         #expect(most == 1 ? block.seconds >= 15 && block.seconds <= 60 : block.seconds > 60 && block.seconds < 300, "\(block.seconds) s")
         #expect(!course.awaitsPlacement && course.path.contains(where: course.isFirm))
+    }
+
+    /// In the middle of a check-up a smaller keyboard comes into use, while the session is open or before it is opened again: the check-up stops, keeps its answers, and goes on with the larger one.
+    @Test(arguments: [false, true]) func aCheckUpWaitsForThePiano(_ closed: Bool) async throws {
+        UserDefaults.standard.register(defaults: ["checkUp": true])
+        let home = scratch.appending(path: UUID().uuidString), piano = Settings()
+        var small = piano
+        small.keyCount = 25
+        var day = Rounds([.notes, .theory], piano, in: home)
+        // Theory has its check-up as soon as Notes wait.
+        day.practice.start()
+        try #require(day.practice.block?.subject == .notes && day.practice.block?.kind == .checkUp)
+        day.begin()
+        await day.play(600) { day.courses[.notes]!.placement?.questions == 3 }
+        let before = try #require(day.courses[.notes]!.placement)
+        try #require(before.questions == 3)
+        if closed {
+            day.engine.stop()
+            day = Rounds([.notes, .theory], small, in: home)
+            day.practice.start()
+            #expect(!(day.practice.block?.subject == .notes && day.practice.block?.kind == .checkUp))
+        } else {
+            for course in day.courses.values { course.adopt(small) }
+            day.practice.adopt(small)
+            await day.play(60) { day.practice.blocks[0].share != nil }
+            #expect(day.practice.blocks[0].share != nil && day.practice.blocks[0].learned.isEmpty)
+        }
+        let notes = day.courses[.notes]!
+        #expect(!notes.isPlacing && notes.placement?.questions ?? 0 >= 3)
+        notes.adopt(piano)
+        #expect(notes.isPlacing && notes.awaitsPlacement)
     }
 
     /// One training after the other, each by itself: it waits for the pedal, ends when its time is over, and another one comes. What is left out for today does not come again.
@@ -275,7 +305,7 @@ import Testing
         await day.play(3000) { !course.awaitsPlacement }
         #expect(!course.awaitsPlacement)
         #expect(course.path.filter(course.isFirm).count + course.learning.count > 10)
-        day.engine.stop(); day.statistics.notes.flush()
+        day.engine.stop(); day.practice.leave(Settings()); day.statistics.notes.flush()
         map.refreshNow()
         #expect(!map.report.lines.isEmpty && map.report.lines.allSatisfy { $0.away == 0 })
         let courses = [Subject.notes: course, .theory: Course(.theory, Settings(), home.appending(path: "theory"))]

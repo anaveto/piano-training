@@ -248,8 +248,10 @@ final class Course {
 
     /// The keyboard in use has too few keys for all of it, and another paired one has more: a check-up waits for that one.
     private(set) var waitsForKeys = false
+    /// Some of what is chosen does not lie on the keys that there are.
+    private var isCut = false
     /// Nothing of it can be played on the keyboard in use.
-    var lacksKeys: Bool { waitsForKeys && isEmpty }
+    var lacksKeys: Bool { (waitsForKeys || isCut) && isEmpty }
 
     func adopt(_ settings: Settings) {
         self.settings = settings
@@ -277,6 +279,7 @@ final class Course {
         let there = settings.room.isWhole ? all : all.filter { settings.room.takes($0, of: subject) }
         waitsForKeys = settings.keyCount < settings.mostKeys && (subject == .keys ? settings.keyCount < 61 : subject == .harmony ? settings.keyCount < 37
             : subject == .notes ? !settings.room.range.contains(settings.autoLow) || !settings.room.range.contains(settings.autoHigh) : 10 * there.count < 9 * all.count)
+        isCut = subject == .passages ? !settings.room.isWhole && there.isEmpty && Pieces.shared.items(on: .whole).contains(where: settings.playing.takes) : there.count < all.count
         // In automatic practice areas that are off do not come, not even in the check-up.
         let off = settings.leavesAreas ? settings.practiceWithoutAreas.filter { $0 == subject.rawValue || $0.hasPrefix(subject.rawValue + ".") } : [], left = off.isEmpty ? there : there.filter { !off.contains(Area(subject: subject, part: part(of: $0)).id) }
         // What the user's order does not name comes after it.
@@ -284,6 +287,8 @@ final class Course {
         path = (left.isEmpty ? there : left).enumerated().sorted { (places[$0.element] ?? order.count + $0.offset) < (places[$1.element] ?? order.count + $1.offset) }.map(\.element)
         place = Dictionary(uniqueKeysWithValues: path.enumerated().map { ($1, $0) })
         divide()
+        settleCheckUp()
+        if [.harmony, .technique, .passages].contains(subject) { reopen() }
         fill()
     }
 

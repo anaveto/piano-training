@@ -134,6 +134,35 @@ import Testing
         try await end(app)
     }
 
+    /// While the card of Automatic practice stands there another keyboard comes into use, and its settings leave that training out: the card names the one that begins.
+    @Test func theCardNamesWhatBegins() async throws {
+        let app = try await bare()
+        Store.shared.settings.practiceCard = 120
+        for (step, name) in [("add A", "Piano-A"), ("add S", "SMK25Mini")] {
+            Drawn.step(step)
+            try await app.see("New keyboard: \(name)", within: 10)
+            try await app.tap("Pair")
+            try await app.see("\(name), Connected", within: 10)
+        }
+        Store.shared.settings.practiceWithout = [Subject.notes.rawValue]
+        try await app.tap("Piano-A, On")
+        try await app.see("Piano-A, Connected", within: 10)
+        try #require(Store.shared.settings.practiceWithout == [])
+        try await app.tap("Automatic practice")
+        try await app.see("Begin now")
+        try await app.see("First")
+        let named = Practice.needed(Courses.shared.all(Store.shared.settings))
+        try #require(named?.subject == .notes)
+        Drawn.step("remove A")
+        try await app.wait(15, "the small one does not come") { Store.shared.settings.practiceWithout == [Subject.notes.rawValue] }
+        let next = try #require(Practice.needed(Courses.shared.all(Store.shared.settings)))
+        #expect(next.subject != .notes)
+        try await app.see(next.title, within: 5)
+        #expect(app.one(named!.title) == nil)
+        picture(app, "another card")
+        try await end(app)
+    }
+
     /// Another keyboard is chosen in the settings while the one before is off: the first page shows both.
     @Test func chosenInTheSettings() async throws {
         let app = try await bare()
@@ -154,6 +183,64 @@ import Testing
         try await app.see("SMK25Mini, Connected")
         try await app.see("Piano-A, Disconnected")
         picture(app, "chosen in the settings")
+        try await end(app)
+    }
+
+    /// The one that is chosen is off, and the other one is on: the chosen one is waited for as long as it takes, also after a question of the iPad was in front of the app. Left and opened again, the app takes what is there.
+    @Test func theChosenOneIsWaitedFor() async throws {
+        let app = try await bare()
+        for (step, name) in [("add S", "SMK25Mini"), ("add A", "Piano-A")] {
+            Drawn.step(step)
+            try await app.see("New keyboard: \(name)", within: 10)
+            try await app.tap("Pair")
+            try await app.see("\(name), Connected", within: 10)
+        }
+        Drawn.step("remove S")
+        try await app.see("SMK25Mini, Disconnected", within: 10)
+        try await app.tap("SMK25Mini, Disconnected")
+        try await app.see("Piano-A, On", within: 10)
+        for _ in 0..<2 {
+            try await Task.sleep(for: .seconds(4))   // fixed wait: one that is not waited for makes room after 3 seconds, and here nothing may happen
+            #expect(Keyboards.shared.book.current?.name == "SMK25Mini" && Drawn.midi.connected == nil)
+            Drawn.midi.comeBack()
+        }
+        Drawn.midi.goAway()
+        Drawn.midi.comeBack()
+        try await app.see("Piano-A, Connected", within: 10)
+        try await app.tap("SMK25Mini, Disconnected")
+        Drawn.step("add S")
+        try await app.see("SMK25Mini, Connected", within: 10)
+        try await end(app)
+    }
+
+    /// A keyboard that is switched off is not offered as a new one while it goes, and the first page stays where it is.
+    @Test func goingItIsNoNewOne() async throws {
+        let app = try await bare()
+        var seen: Set<String> = [], tops: Set<Int> = []
+        func watch(_ seconds: Double, until isSo: () -> Bool) async throws {
+            let end = Date.now + seconds
+            while !isSo(), Date.now < end {
+                seen.formUnion(Drawn.midi.keyboards.map(\.name))
+                try await Task.sleep(for: .milliseconds(5))
+            }
+            #expect(isSo())
+        }
+        Drawn.step("add A")
+        try await app.see("New keyboard: Piano-A", within: 10)
+        try await app.tap("Pair")
+        try await app.see("Piano-A, Connected", within: 10)
+        for _ in 0..<8 {
+            tops.insert(Int(try #require(app.one("Automatic practice", .button)).frame.minY))
+            Drawn.step("remove A")
+            try await watch(10) { keyboard("Piano-A") == nil }
+            // What is still listed goes within half a second.
+            let since = Date.now
+            try await watch(5) { Date.now > since + 0.8 }
+            tops.insert(Int(try #require(app.one("Automatic practice", .button)).frame.minY))
+            Drawn.step("add A")
+            try await watch(10) { keyboard("Piano-A") != nil }
+        }
+        #expect(seen == ["Piano-A"] && tops.count == 1, "\(seen), \(tops)")
         try await end(app)
     }
 
