@@ -27,3 +27,15 @@ import Testing
         trainer.stop()
     }
 }
+
+/// The player's own verdict can be left out: the app judges once, and goes on; what is counted of the player's own stays as it was.
+@MainActor @Test(arguments: [false, true]) func ownVerdictSkipped(isMarking: Bool) {
+    let verdict = OwnVerdict(), before = OwnVerdict.tally(.solo).asked
+    var judged = 0, went = 0
+    verdict.ask(.solo, Settings(), .init(places: { _ in [] }, judge: { judged += 1; return .init(isCorrect: false, mistakes: []) }, goOn: { went += 1 }))
+    if isMarking { verdict.act(.left) }
+    verdict.skip()
+    #expect(judged == 1 && went == 1 && !verdict.isOpen && verdict.said == nil && OwnVerdict.tally(.solo).asked == before)
+    verdict.skip()
+    #expect(judged == 1 && went == 1, "nothing is asked any more")
+}

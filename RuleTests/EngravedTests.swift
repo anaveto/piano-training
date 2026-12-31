@@ -161,6 +161,16 @@ struct EngravedTests {
         for staff in 0...1 { for x in [120.0, 306] { drawing.note(x, staff, 4, 1, up: nil) } }
         drawing.bar(300); drawing.sign(.accidental(-1), x, 0, 4)
         #expect(upper(drawing.system, 1)[0].events[0].pitches[0].alter == alter)
+        #expect(drawing.system.doubts.map(\.bar) == (alter == 0 ? [0] : []))
+    }
+
+    /// The flat of a line's first note may stand far to its left, beside that of a higher note; a flat that no note has makes its bar doubtful, one at a turn does not.
+    @Test(arguments: [(107.5, 5, -1, false), (107.5, 1, 0, true), (120, -3, 0, false)]) func aFlatWithItsNoteOrWithout(x: Double, place: Int, alter: Int, isDoubtful: Bool) {
+        var drawing = Drawing()
+        for staff in 0...1 { drawing.note(120, staff, 5, 1, up: nil) }
+        drawing.sign(.accidental(-1), x, 0, place)
+        if place < 0 { drawing.sign(.mark("turn"), 119, 0, -6) }
+        #expect(upper(drawing.system)[0].events[0].pitches.map(\.alter) == [alter] && drawing.system.doubts.map(\.bar) == (isDoubtful ? [0] : []))
     }
 
     /// A rest is one of three, too.

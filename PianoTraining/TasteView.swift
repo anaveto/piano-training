@@ -5,12 +5,14 @@ struct Flow: Layout {
     var gap: CGFloat = 8
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize { place(proposal.width ?? .infinity, subviews).size }
     func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
-        for (view, point) in zip(subviews, place(bounds.width, subviews).points) { view.place(at: CGPoint(x: bounds.minX + point.x, y: bounds.minY + point.y), proposal: .unspecified) }
+        for (view, point) in zip(subviews, place(bounds.width, subviews).points) { view.place(at: CGPoint(x: bounds.minX + point.x, y: bounds.minY + point.y), proposal: proposed(view, bounds.width)) }
     }
+    /// One that is wider than a whole row gets the width of the row, and its words go on in the next line.
+    private func proposed(_ view: LayoutSubview, _ width: CGFloat) -> ProposedViewSize { view.sizeThatFits(.unspecified).width > width ? .init(width: width, height: nil) : .unspecified }
     private func place(_ width: CGFloat, _ views: Subviews) -> (points: [CGPoint], size: CGSize) {
         var points: [CGPoint] = [], x: CGFloat = 0, y: CGFloat = 0, row: CGFloat = 0, widest: CGFloat = 0
         for view in views {
-            let size = view.sizeThatFits(.unspecified)
+            let size = view.sizeThatFits(proposed(view, width))
             if x > 0, x + size.width > width { (x, y, row) = (0, y + row + gap, 0) }
             points.append(CGPoint(x: x, y: y))
             (x, row, widest) = (x + size.width + gap, max(row, size.height), max(widest, x + size.width))

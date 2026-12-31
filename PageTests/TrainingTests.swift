@@ -6,7 +6,7 @@ import Vision
 /// The pages of the trainings: the pedal that starts and pauses them, what is chosen on them, and how they look.
 @MainActor @Suite(.serialized) struct TrainingTests {
     nonisolated static let asked: [Subject] = [.notes, .byEar, .chords, .theory], played = Subject.there.filter { $0 != .passages && !asked.contains($0) }
-    private let sign = "Press the middle pedal to start. Press it again to pause.", left = "Press the left pedal to start. Press it again to pause."
+    private let sign = "Press the play button in the top right (or the middle pedal) to start. Press it again to pause.", left = "Press the play button in the top right (or the left pedal) to start. Press it again to pause."
 
     init() { Drawn.step("silent") }
 
@@ -38,10 +38,11 @@ import Vision
     /// It starts, pauses and goes on in every training, one sign says so, and nothing is counted or asked before; the menu holds the work, which goes on by itself. By ear it plays once more what is
     /// looked for, and the button pauses.
     @Test(arguments: asked + played) func thePedal(_ subject: Subject) async throws {
-        let app = try await Visit(), sign = subject == .byEar ? "Press the middle pedal to start. Press it again to hear the same once more." : sign
+        let app = try await Visit(), sign = subject == .byEar ? "Press the play button in the top right (or the middle pedal) to start. Press the button again to pause, the middle pedal plays the same once more." : sign
         try await app.tap(subject.title)
         if app.one("Start", .button) != nil {
-            try await app.see(sign)
+            // There the button in the page starts, and the one in the bar comes after it.
+            try await app.see("Press “Start” (or the middle pedal) to start. The pause button in the top right ", begins: true)
             try await app.tap("Start")
         }
         try await app.see(sign)
@@ -380,7 +381,7 @@ import Vision
             #expect(Settings.load().rightColor == Store.shared.settings.rightColor)
         }
         func points(_ colour: [Double]) -> Int { app.drawn.picture.count(in: app.drawn.window.bounds) { r, g, b in zip([r, g, b], colour).allSatisfy { abs(Double($0) - 255 * $1) < 12 } } }
-        // A round in free tempo comes first, and a count-off.
+        // A round in free tempo comes first.
         try await app.wait(45, "no right note") { app.everything.contains { $0.label!.hasPrefix("Line ") && $0.value?.hasPrefix("green 0") == false && $0.value?.hasPrefix("green ") == true } }
         try await app.wait(5, "the right notes have not this colour") { points(blue) > 20 }
         #expect(points(green()) == 0)

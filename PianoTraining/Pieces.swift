@@ -332,9 +332,11 @@ final class Pieces {
 
     /// The passages in the order in which they come in: each in its own key, then in its neighbours by the circle of fifths, all 15
     /// signatures; at last within its piece. From memory it comes once it is known in its own key (Course.swift).
-    var items: [String] {
+    var items: [String] { items(on: .whole) }
+    /// Those that lie on the keys that there are.
+    func items(on room: Room) -> [String] {
         var out: [(place: Int, item: String)] = []
-        for piece in all.reversed() { for excerpt in piece.excerpts where excerpt.isOn { out += items(of: excerpt, piece).enumerated().map { ($0.offset, $0.element) } } }
+        for piece in all.reversed() { for excerpt in piece.excerpts where excerpt.isOn { out += items(of: excerpt, piece, on: room).enumerated().map { ($0.offset, $0.element) } } }
         return out.enumerated().sorted { ($0.element.place, $0.offset) < ($1.element.place, $1.offset) }.map(\.element.item)
     }
 
@@ -346,14 +348,16 @@ final class Pieces {
     }
 
     /// The same of one passage.
-    func items(of excerpt: Excerpt, _ piece: Work) -> [String] {
+    func items(of excerpt: Excerpt, _ piece: Work, on room: Room = .whole) -> [String] {
         let own = piece.sheet.sharps(at: excerpt.bars.lowerBound), mode = piece.sheet.isMinor ? 22 : 7
         var sheet = piece.sheet.excerpt(excerpt.bars, after: excerpt.after)
         if let apart = excerpt.apart { sheet = sheet.doubled(apart) }
         // A key in which a part of it would lie beside the keyboard is left out.
         guard let range = sheet.range, sheet.fits(own, range) else { return [] }
-        let keys = (-7...7).filter { sheet.fits($0, range) }.sorted { (abs($0 - own), -$0) < (abs($1 - own), -$1) }
+        let keys = (-7...7).filter { sheet.fits($0, range, room) }.sorted { (abs($0 - own), -$0) < (abs($1 - own), -$1) }
         let all = keys.map { "\(excerpt.id):\(mode + $0)" }
+        // On fewer keys it waits where its own key does not lie on them.
+        guard keys.first == own || room.isWhole else { return [] }
         return [all[0], "\(excerpt.id):heart"] + all.dropFirst() + (excerpt.bars.count < piece.sheet.bars.count && excerpt.apart == nil ? ["\(excerpt.id):in"] : [])
     }
 

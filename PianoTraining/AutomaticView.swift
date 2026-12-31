@@ -20,11 +20,18 @@ struct AutomaticView: OpenPage {
                 practice = Practice(courses.all(settings), statistics, settings)
                 practice?.start()
             }
+            .onChange(of: Store.shared.settings.fitted) { practice?.adopt(Store.shared.settings) }
             .onDisappear {
                 UIApplication.shared.isIdleTimerDisabled = false
                 practice?.leave(Store.shared.settings)
             }
     }
+}
+
+private extension Settings {
+    /// What another keyboard changes: its keys, and what it leaves out.
+    struct Fitted: Equatable { let keys: Int, most: Int, without: Set<String>, withoutAreas: Set<String> }
+    var fitted: Fitted { .init(keys: keyCount, most: mostKeys, without: practiceWithout, withoutAreas: practiceWithoutAreas) }
 }
 
 /// One training after the other, each announced by a card that goes by itself.
@@ -158,7 +165,7 @@ private struct SessionView: View {
                 .font(.title3).padding(.top, 16)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .overlay(alignment: .bottom) { if waits, midi.connected != nil { PedalSign(settings: practice.settings, hearsAgain: block.subject == .byEar && practice.settings.byEar.isFree).padding(.bottom, 28) } }
+            .overlay(alignment: .bottom) { if waits, midi.connected != nil { PedalSign(settings: practice.settings, hearsAgain: block.subject == .byEar && practice.settings.byEar.isFree, button: "“Begin now”").padding(.bottom, 28) } }
             .toolbar { SettingsButton(shows: $isSet) }
             .sheet(isPresented: $isSet) { SettingsMenu(subject: block.subject, practice: practice) }
             .onPedal { if midi.connected != nil, !isSet { practice.begin(started: true) } }
