@@ -44,6 +44,14 @@ extension Asking {
     func key(_ note: Int, _ down: Bool, at time: Double, velocity: Int) { key(note, down) }
 }
 
+extension Trainer: Asking {
+    func guide(_ settings: Settings) -> Guide? { .of(.notes, "", settings, .init(isCheckUp: settings.autoNotes && course.isPlacing)) }
+}
+
+extension ChordTrainer: Asking {
+    func guide(_ settings: Settings) -> Guide? { .of(.chords, "", settings, .init(isCheckUp: settings.autoChords && course.isPlacing)) }
+}
+
 extension Asker: Asking {}
 
 extension Finder: Asking {}

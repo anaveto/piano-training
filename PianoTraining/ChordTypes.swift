@@ -266,31 +266,6 @@ struct Chord: Equatable {
     }
 }
 
-/// A chord as Chord notation asks for it: any notes of it are right, in any octave and order.
-struct ChordSign {
-    var chord: Chord
-    /// The chord as it is written this time.
-    var symbol: String
-    /// The automatic mode brings this chord in. Its notes come up at a wrong answer, or when none comes for a while.
-    var isNew = false
-    /// The chord is not new, but this way of writing it is: the name of the way for the course.
-    var newWriting: String?
-    /// As `Chord.judge` has them; and whether the notes of what is new come up.
-    let omissions, rootless, rootLowest, helps: Bool
-    var isHelped: Bool { helps && (isNew || newWriting != nil) }
-
-    func judge(_ keys: Set<Int>) -> Judgement { chord.judge(keys, omissions: omissions, rootless: rootless, rootLowest: rootLowest) }
-
-    /// Keys still down from the chord before that this one does not have are no answer to it.
-    func own(_ keys: Set<Int>) -> Set<Int> { keys.filter { chord.pitchClasses.contains($0 % 12) } }
-
-    /// With so many different notes a strange one among them is a mistake.
-    var least: Int {
-        let strange = (0..<12).sorted { chord.written([$0]).count < chord.written([$1]).count }
-        return (1...12).first { judge(Set(strange.prefix($0))) == .wrong } ?? 3
-    }
-}
-
 /// Where the frequencies come from (ChordOrder.swift).
 enum ChordSource: String, Codable, CaseIterable {
     case both, songs, jazz

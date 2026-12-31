@@ -1,7 +1,6 @@
 import Foundation
 
-/// For the keyboard of the tests: the questions without single notes (EarRows.swift), whole tunes (Recall.swift), another key (Shift.swift) and the library.
-struct EarRow {}
+/// For the keyboard of the tests: the questions without whole tunes (Recall.swift), another key (Shift.swift) and the library.
 enum Library { static let isThere = false }
 enum Recall { struct Want {} }
 struct WholeTune { enum Form { case listen, line, bass, chords, free } }

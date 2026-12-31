@@ -93,26 +93,6 @@ struct EarRow {
         return judged.isRight ? all : all + moments.indices.map { (nil, $0, []) }
     }
 
-    /// What an answer says of each note; the one that stood there says nothing.
-    func tally(_ played: [Int], _ judged: Verdict?, _ hits: [Bool]? = nil) -> [(String, Bool)] {
-        guard let judged else { return notes.map { ("\($0)", false) } }
-        let own = zip(notes, hits ?? (isLine ? zip(notes, played).map { $0 == $1 } : judged.hits)).map { ("\($0)", $1) }
-        return Array(own.dropFirst(isGiven && notes.count > 1 ? 1 : 0))
-    }
-
-    /// Which notes were right by the player's own verdict: of a row those in the places that were not marked, of what sounds together those that were not; where
-    /// no mark is on one of them, none.
-    func hits(_ mine: OwnVerdict.Mine, _ played: [Int]) -> [Bool] {
-        let places = mine.marks.compactMap(\.note), wrong = notes.indices.filter { note in places.contains { isLine ? $0 == note : played[$0] == notes[note] } }
-        return notes.indices.map { mine.isCorrect || !wrong.isEmpty && !wrong.contains($0) }
-    }
-
-    /// What was played, so that of a row each note is as right as `hits` says.
-    func told(_ played: [Int], _ hits: [Bool]?) -> [Int] {
-        guard isLine, let hits else { return played }
-        return zip(zip(notes, played), hits).map { $1 ? $0.0 : $0.1 == $0.0 ? -1 : $0.1 }
-    }
-
     // MARK: The path
 
     /// What has several notes at once, by the beginning of its items.
@@ -220,17 +200,6 @@ struct EarRow {
             return EarRow(moments.map { $0.map { key.written($0).note } }, item: item)
         }
         return nil
-    }
-}
-
-extension Question {
-    /// `duration`, `spacing`: of the notes one after the other. Bars of a piece go in their own time, but two moments of them are about as far apart.
-    init(_ row: EarRow, duration: Double, spacing: Double) {
-        self.init(item: row.item, kind: .melody, key: MusicKey(rawValue: 7))
-        (self.row, answer) = (row, row.moments)
-        let starts = Set(row.sounds.map { ($0.on * 100).rounded() / 100 }).sorted(), last = starts.last ?? 0
-        let pace = last > 0 ? min(1.5, max(0.5, (duration + spacing) * Double(starts.count - 1) / last)) : 1
-        sounds = row.sounds.map { .init(key: $0.key, on: $0.on * pace, off: $0.off * pace) }
     }
 }
 
