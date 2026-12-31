@@ -87,6 +87,8 @@ struct Seeking {
         // Of two that stand at the same place the longer one has the keys of the other.
         others = next.enumerated().filter { index, run in !next.enumerated().contains { $0.offset != index && $0.element.step == run.step && $0.element.left == run.left && $0.element.shift == run.shift && ($0.element.keys.count, $0.offset) > (run.keys.count, index) } }.map(\.element)
         for run in others where run.keys.count > 1 { run.keys.forEach { sorts[$0] = .right } }
+        // One note alone does not settle the octave: after it the key that sounded is right, too.
+        if step == 1, main.left == steps[1], octaves == .one, match(key, main.left, main.shift) == nil, main.left.contains(key) { main.shift = 0 }
         let isNext = goes(&main, key, number)
         // Begun again in another octave it goes on there.
         if !isNext, let ahead = others.filter({ $0.step > main.step }).max(by: { $0.step < $1.step }) { main = Run(step: ahead.step, left: ahead.left, shift: ahead.shift) }

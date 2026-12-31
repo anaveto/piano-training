@@ -91,6 +91,21 @@ import Testing
         #expect(reader.report?.contains("% found with the first key") == true, "\(reader.report ?? "nothing")")
     }
 
+    /// Any octave will do, as long as one stays in it. The first key alone does not settle it: whoever struck that one an octave off and goes on with the keys that sounded is right.
+    @Test(arguments: [-12, 12]) func theOctave(_ off: Int) throws {
+        let (reader, _) = try reader(6)
+        let first = reader.passages[0], own = reader.passages[1], keys = keys(own)
+        while Clock.now < first.lastSound + 0.05 { Clock.now += 0.02; reader.advance(to: Clock.now) }
+        func play(_ keys: [Int]) { for key in keys { reader.key(key, true, Clock.now); reader.key(key, false, Clock.now + 0.1); Clock.now += 0.4; reader.advance(to: Clock.now) } }
+        play([keys[0] + off] + keys.dropFirst())
+        #expect(own.isDone && own.score.points == Double(keys.count), "\(own.account)")
+        while player.performed.count < 2 { Clock.now += 0.02; reader.advance(to: Clock.now) }
+        let next = reader.passages[3], others = self.keys(next)
+        while Clock.now < reader.passages[2].lastSound + 0.05 { Clock.now += 0.02; reader.advance(to: Clock.now) }
+        play(others.prefix(3).map { $0 + off } + [others[3]])
+        #expect(next.presses.map { next.mark($0) == .right } == [true, true, true, false] && !next.isDone, "\(next.account)")
+    }
+
     /// Played on to the end with a wrong key on the way: after two seconds of silence it is heard once more by itself, and then found.
     @Test func playedOnToTheEnd() throws {
         let (reader, hand) = try reader(3)
