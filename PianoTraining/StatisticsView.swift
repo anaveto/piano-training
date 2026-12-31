@@ -12,15 +12,21 @@ struct ErrorsView: View {
     @Binding var showsProgress: Bool
     /// Begin with all time when there is no session yet.
     var fallsBack = false
-    @State private var all = false
+    /// Where the page keeps the choice between the session and all time.
+    var showsAll: Binding<Bool>?
+    @State private var own = false
+    /// The height of a row and of the space before it.
+    static let row = 28.0
+
+    private var all: Bool { (showsAll ?? $own).wrappedValue }
 
     var body: some View {
         let ranked = subject.ranked(all ? told?.all ?? statistics.allTime(subject) : told?.session ?? statistics.session(subject)).filter { $0.tally.errors > 0 }.prefix(rows)
         VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 16) {
-                Text("Most errors").font(.headline)
+                Text("Most errors").font(.headline).lineLimit(1).minimumScaleFactor(0.5)
                 Spacer(minLength: 0)
-                Picker("Time", nil, selection: $all) {
+                Picker("Time", nil, selection: showsAll ?? $own) {
                     Text("Session").tag(false)
                     Text("All time").tag(true)
                 }
@@ -35,8 +41,8 @@ struct ErrorsView: View {
             if ranked.isEmpty { Text(told != nil && told?.session != statistics.session(subject) ? "Shown in a pause: here they would tell the answer" : "No errors yet").font(.subheadline).foregroundStyle(.secondary) }
             ForEach(ranked, id: \.name) { TallyRow(name: $0.name, tally: $0.tally, color: color, hasLongNames: subject.hasLongNames(ranked.map(\.name)), most: ranked.map(\.tally.count).max()!) }
         }
-        .frame(height: 36 + 28 * Double(rows), alignment: .top)
-        .onAppear { if fallsBack { all = statistics.session(subject).isEmpty } }
+        .frame(minHeight: 36 + Self.row * Double(rows), alignment: .top)
+        .onAppear { if fallsBack { own = statistics.session(subject).isEmpty } }
     }
 }
 
@@ -69,6 +75,8 @@ struct TallyRow: View {
             }
         }
         .font(.subheadline)
+        // A row is as high as this for every text: larger words would lie on the next one.
+        .dynamicTypeSize(...DynamicTypeSize.xxLarge)
         .frame(height: 20)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(name): \(wrong) of \(tally.count) wrong")

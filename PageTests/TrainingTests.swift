@@ -343,6 +343,48 @@ import Vision
         try await across.close()
     }
 
+    /// Windows from a third of an iPad to a whole one, upright, low and across, with the smallest and the largest text.
+    nonisolated static let rooms: [(CGSize, DynamicTypeSize)] = [Drawn.upright, Drawn.across, CGSize(width: 800, height: 820), CGSize(width: 585, height: 820), CGSize(width: 400, height: 1180)].flatMap { size in
+        [DynamicTypeSize.xSmall, .large, .xxxLarge, .accessibility5].map { (size, $0) }
+    }
+
+    /// What is asked has its room at every number of rows of errors, and nothing lies on anything else: the staff of Notes and chords by ear, the symbol of a chord.
+    @Test(arguments: rooms) func theQuestionHasRoom(_ size: CGSize, _ type: DynamicTypeSize) async throws {
+        let folder = URL.temporaryDirectory.appending(path: UUID().uuidString)
+        try FileManager.default.createDirectory(at: folder.appending(path: "statistics"), withIntermediateDirectories: true)
+        let wrong = (60..<72).map { ("notes \($0)", Tally(points: 0, count: $0)) } + ["C", "Cm", "C7", "D", "Dm", "D7", "E", "Em", "E7", "F", "Fm", "F7"].enumerated().map { ("chords \($1)", Tally(points: 0, count: 60 + $0)) }
+        try JSONEncoder().encode(Dictionary(uniqueKeysWithValues: wrong)).write(to: folder.appending(path: "statistics/\(Statistics.name(.practice)).json"))
+        UserDefaults.standard.register(defaults: ["checkUp": false])
+        let statistics = Statistics(folder.appending(path: "statistics")), window = CGRect(origin: .zero, size: size)
+        for subject in [Subject.notes, .chords] {
+            let page = subject == .notes ? AnyView(EarTrainingView(Drawn.player, statistics, Courses.shared.notes)) : AnyView(ChordTrainingView(Drawn.player, statistics, Courses.shared.chords))
+            let app = try await Visit(on: NavigationStack { page }.environment(statistics).environment(\.dynamicTypeSize, type), size)
+            for rows in [1, 5, 10] {
+                (Store.shared.settings.noteErrors, Store.shared.settings.chordErrors) = (rows, rows)
+                try await app.drawn.settle()
+                // In the smallest window with the largest text there may be no room for them at all.
+                if let spans = app.drawn.views(UISegmentedControl.self).first(where: { $0.numberOfSegments == 2 && $0.titleForSegment(at: 1) == "All time" }), spans.selectedSegmentIndex != 1 {
+                    spans.selectedSegmentIndex = 1
+                    spans.sendActions(for: .valueChanged)
+                    try await app.drawn.settle()
+                }
+                let said = "\(subject) \(Int(size.width)) x \(Int(size.height)) \(type) \(rows)", all = app.everything
+                Attachment.record([UInt8](app.drawn.picture.pngData()!), named: "room \(said).png")
+                let shown = all.filter { $0.label!.hasSuffix(" wrong") }, heading = all.first { $0.label == "Most errors" }?.frame, skip = try #require(all.first { $0.label == "Skip" }).frame
+                let settings = try #require(all.first { $0.label!.hasPrefix("Automatic") }).frame
+                let asked = try #require(subject == .notes ? all.first { $0.label == "Empty staff" } : all.filter { $0.traits.contains(.staticText) && $0.frame.maxY < skip.minY && $0.frame.minY > 40 && !$0.label!.trimmingCharacters(in: .whitespaces).isEmpty }.max { $0.frame.height < $1.frame.height }).frame
+                let numbers = "\(said): asked \(asked.integral), skip \(skip.integral), heading \(heading?.integral ?? .null), \(shown.count) rows, settings \(settings.integral)"
+                #expect(asked.height >= (subject == .notes ? 100 : 44) && window.contains(asked), "too small: \(numbers)")
+                #expect(asked.maxY <= skip.minY && skip.maxY <= settings.minY, "one on the other: \(numbers)")
+                if let heading, size.width < size.height { #expect(skip.maxY <= heading.minY, "the rows on the question: \(numbers)") }
+                #expect(shown.allSatisfy { $0.frame.maxY <= settings.minY }, "the settings on the rows: \(numbers)")
+                if type == .large, size == Drawn.upright || size == Drawn.across { #expect(shown.count == rows, "rows are missing: \(numbers)") }
+                print("ROOM \(numbers)")
+            }
+            try await app.close()
+        }
+    }
+
     /// Beside each other the settings of a page keep room for their words: none stands in a column so narrow that they break.
     @Test(arguments: asked) func settingsHaveRoomForTheirWords(_ subject: Subject) async throws {
         let app = try await open(subject, #"{"autoNotes":false,"asksNotes":false,"autoByEar":false,"autoChords":false,"autoTheory":false}"#)

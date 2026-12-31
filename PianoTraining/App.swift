@@ -711,36 +711,36 @@ struct TrainingView<Question: View, Controls: View>: View {
     @ViewBuilder let controls: Controls
     @Environment(Statistics.self) private var statistics
     @State private var showsProgress = false
+    @State private var showsAll = false
     @State private var told: ListsBefore?
+    /// How much larger than usual the words under the question are.
+    @ScaledMetric(relativeTo: .largeTitle) private var type = 1.0
 
     private var course: Course { trainer.course }
     private var subject: Subject { course.subject }
     private var rows: Int { subject == .notes ? settings.noteErrors : subject == .byEar ? settings.byEarErrors : subject == .theory ? settings.theoryErrors : settings.chordErrors }
 
-    /// In a small window the question comes before the rows of errors: so many leave it what it needs, a passage or a staff more than a few words.
-    private func fitting(_ height: Double) -> Int { max(1, Int(((1 - share) * height - 96 - 68 - ([.theory, .notes].contains(subject) ? 420 : 230)) / 28)) }
-
     var body: some View {
         GeometryReader { area in
             let wide = area.size.width > area.size.height
-            let layout = wide ? AnyLayout(HStackLayout(spacing: 24)) : AnyLayout(VStackLayout(spacing: 24))
-            VStack(spacing: 24) {
-                layout {
-                    question.frame(maxWidth: .infinity, maxHeight: .infinity).environment(\.isAcross, wide)
-                        .work(trainer, settings, waiting: settings.waitForPedal, isCovered: isCovered || showsProgress, isEmpty: isEmpty, isTitled: true) { if !$0 { trainer.start(settings) } }
-                    ErrorsView(subject: subject, rows: wide ? rows : min(rows, fitting(area.size.height)), color: settings.color(.wrong), showsProgress: $showsProgress)
-                        .padding(16)
-                        .background(Color.card, in: .rect(cornerRadius: 16))
-                        .frame(width: wide ? 400 : nil)
+            QuestionLayout(isAcross: wide, needs: (subject == .chords ? 350 : 420) * type, most: share * area.size.height, rows: rows) {
+                question.frame(maxWidth: .infinity, maxHeight: .infinity).environment(\.isAcross, wide)
+                    .work(trainer, settings, waiting: settings.waitForPedal, isCovered: isCovered || showsProgress, isEmpty: isEmpty, isTitled: true) { if !$0 { trainer.start(settings) } }
+                // As many rows as there is height for.
+                ViewThatFits(in: .vertical) {
+                    ForEach((1...max(1, rows)).reversed(), id: \.self) { count in
+                        ErrorsView(subject: subject, rows: count, color: settings.color(.wrong), showsProgress: $showsProgress, showsAll: $showsAll)
+                            .padding(16)
+                            .background(Color.card, in: .rect(cornerRadius: 16))
+                    }
+                    Color.clear.frame(height: 0)
                 }
-                // The question keeps its room: the settings scroll where they need more than theirs.
+                // The settings scroll where they need more than their room.
                 ViewThatFits(in: .vertical) {
                     VStack(spacing: 16) { controls }.padding(24)
                     ScrollView { VStack(spacing: 16) { controls }.padding(24) }.scrollIndicatorsFlash(onAppear: true)
                 }
                 .font(.title3)
-                .frame(maxHeight: share * area.size.height)
-                .fixedSize(horizontal: false, vertical: true)
                 .background(Color.card, in: .rect(cornerRadius: 16))
             }
             .padding(24)
@@ -758,6 +758,34 @@ struct TrainingView<Question: View, Controls: View>: View {
             trainer.enter()
         }
         .onChange(of: settings) { course.adopt(settings) }
+    }
+}
+
+/// The question, the rows of errors under it or beside it, and the settings below. The question comes first: it has the height that it needs, whatever the size
+/// of the text; then one row of errors, the settings, and as many more rows as are left room for.
+struct QuestionLayout: Layout {
+    let isAcross: Bool
+    /// The height that a staff or a symbol needs with the words and buttons under it, the same for every question, so that nothing moves from one to the next.
+    let needs: Double
+    /// The most height that the settings take.
+    let most: Double
+    let rows: Int
+    private static let space = 24.0, beside = 400.0, leastSettings = 120.0
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize { proposal.replacingUnspecifiedDimensions() }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        let wide = isAcross ? bounds.width - Self.beside - Self.space : bounds.width, errorsWide = isAcross ? Self.beside : bounds.width
+        func height(_ index: Int, _ width: Double, _ height: Double?) -> Double { subviews[index].sizeThatFits(ProposedViewSize(width: width, height: height.map { max(0, $0) })).height }
+        func put(_ index: Int, _ x: Double, _ y: Double, _ width: Double, _ height: Double) { subviews[index].place(at: CGPoint(x: x, y: y), proposal: ProposedViewSize(width: width, height: max(0, height))) }
+        let oneRow = height(1, errorsWide, nil) - ErrorsView.row * Double(rows - 1)
+        let usual = min(most, height(2, bounds.width, nil)), room = bounds.height - needs - Self.space
+        let settings = min(usual, max(Self.leastSettings, room - (isAcross ? 0 : oneRow + Self.space)))
+        let above = bounds.height - settings - Self.space
+        let errors = height(1, errorsWide, isAcross ? above : room - settings - Self.space)
+        put(0, bounds.minX, bounds.minY, wide, isAcross || errors == 0 ? above : above - errors - Self.space)
+        put(1, bounds.maxX - errorsWide, isAcross ? bounds.minY + (above - errors) / 2 : bounds.minY + above - errors, errorsWide, errors)
+        put(2, bounds.minX, bounds.maxY - settings, bounds.width, settings)
     }
 }
 
