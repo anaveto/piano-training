@@ -68,10 +68,10 @@ import Testing
             Automatic | off | autoTheory
             Tempo | 120 | theory.tempo
             Pause between questions | 1.5 | theory.spacing
-            Play the answer | on | theory.repeats
+            Play the answer | off | theory.repeats
             Show answer when incorrect | on | theory.shows
             Known after | 6 | theoryRule
-            Introduce something new | off | theory.showNew
+            Introduce something new | on | theory.showNew
             The octave has to be right | on | theory.exact
             Show the notes after | 3 | theory.help
             """),

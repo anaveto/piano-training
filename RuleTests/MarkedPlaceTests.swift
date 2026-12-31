@@ -13,9 +13,12 @@ import Testing
         let own = try Sitting(subject, #"{"cursor":"\#(cursor.rawValue)"}"#), reader = own.reader
         try #require(reader.passages[0].isFree)
         var looks = 0, marked = 0
+        // The count-off of the round with the beat is that round's: there the bar stands at its start.
         func look() {
+            guard reader.passages.count < 2 || !reader.passages[1].isScheduled else { return }
             looks += 1
-            marked += reader.rows.filter { reader.position(in: $0) != nil }.count
+            // The page draws it in the row alone where the music stands.
+            marked += reader.rows.filter { $0.id == reader.current && reader.position(in: $0) != nil }.count
         }
         look()
         own.hand.go(Clock.now + 60) {

@@ -5,8 +5,8 @@ import Testing
 /// Every training with its own engine, as its page has it; time goes by on the clock of the tests.
 @MainActor struct WorkRunTests {
     nonisolated static let asked: [Subject] = [.notes, .byEar, .chords, .theory], played = Subject.there.filter { !asked.contains($0) }
-    /// Those whose first round is in free tempo, and that say when they are done with it.
-    nonisolated static let free: [Subject] = [.technique, .rhythm, .harmony, .keys, .transposing, .leads, .passages]
+    /// Those that have a practice round: it is in free tempo, and the pedal says when it is done with.
+    nonisolated static let free: [Subject] = [.technique, .rhythm, .harmony, .passages]
 
     init() { begin() }
 
@@ -77,6 +77,8 @@ import Testing
 
     @Test(arguments: asked) func theRightPedalPausesWhereQuestionsAreAsked(_ subject: Subject) async throws {
         let desk = try Bench(subject, #"{"options":{},"pedal":64,"rightButton":66,"byEar":{"isFree":false}}"#)
+        // Until one was right, of the easiest phrases only the notes count, in free tempo.
+        desk.engine.course.phraseWasRight()
         desk.pedal()
         await desk.go(1)
         desk.pedal()
@@ -282,6 +284,7 @@ import Testing
         let box = Box()
         around = .init(engine: engine, settings: settings, home: subject, statistics: statistics) { start($0, box.desk?.settings ?? settings) }
         box.desk = self
+        run.tell(around)
         look()
     }
     private final class Box { weak var desk: Bench? }

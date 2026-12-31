@@ -69,8 +69,8 @@ import Testing
         case .theory: Asker(player, statistics, course)
         default: EarTrainer(player, statistics, course)
         }
-        try #require(course.isPlacing)
         engine.enter(); engine.start(settings)
+        try #require(course.isPlacing)
         await go(20) { engine.takesAnswer }
         let asked = try #require(engine.stands)
         engine.hold()

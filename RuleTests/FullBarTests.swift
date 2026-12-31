@@ -76,9 +76,9 @@ import Testing
     }
 
     /// The one bar that is left at the end of a movement is not pulled over the whole line, in the first movement and in the last one.
-    @Test(arguments: metres) func oneBarAtTheEndIsNotPulledWide(_ time: [Int]) throws {
-        let page = try movements([(9, [4, 4]), (9, time)]).engraved(theEngraver, tolerant: true, flows: true), widths = widths(page)
-        for bar in [8, 17] {
+    @Test(arguments: metres.map { ($0, $0 == [12, 8] ? 8 : 9) }) func oneBarAtTheEndIsNotPulledWide(_ time: [Int], _ bars: Int) throws {
+        let page = try movements([(9, [4, 4]), (bars, time)]).engraved(theEngraver, tolerant: true, flows: true), widths = widths(page)
+        for bar in [8, 8 + bars] {
             let line = try #require(page.lines.firstIndex(of: bar..<bar + 1))
             #expect(widths[line] < 0.8, "bar \(bar + 1)")
         }

@@ -43,9 +43,11 @@ import Testing
     /// The same in a check-up, where it was met: whatever is asked of one kind comes in another key each time. The signatures and the names of keys are left out, as each of them is a key itself.
     @Test func inACheckUpEachTimeAnotherKey() async throws {
         UserDefaults.standard.register(defaults: ["checkUp": true])
-        let (own, course, statistics) = asker(.theory, Settings())
-        try #require(course.isPlacing)
+        // Of one kind alone it asks more than two questions.
+        let (own, course, statistics) = asker(.theory, try Settings(saved: Data(#"{"theory":{"isTheory":true,"kinds":["numeral"],"limited":true}}"#.utf8)))
         var asked: [String: [MusicKey]] = [:], count = 0
+        await go(20) { own.takesAnswer }
+        try #require(course.isPlacing)
         while course.isPlacing, count < 60 {
             await go(20) { own.takesAnswer }
             let question = try #require(own.question)

@@ -45,14 +45,14 @@ import Testing
         own.reader.stop()
     }
 
-    /// The beat is that of the metre: at 65 quarter notes a minute four seconds are five quarters, three dotted quarters or three halves. A piece that gets faster comes at 60 and then at 65.
-    @Test(arguments: [((4, 4), "C4:4 D4:4 E4:4 F4:4 | G4:4 F4:4 E4:4 D4:4", 5), ((3, 4), "C4:4 D4:4 E4:4 | G4:4 F4:4 E4:4", 5), ((6, 8), "C4:8 D4:8 E4:8 F4:4. | G4:8 F4:8 E4:8 D4:4.", 3), ((2, 2), "C4:2 E4:2 | G4:2 E4:2", 3)])
-    func inEachMetre(_ time: (Int, Int), _ line: String, _ beats: Int) throws {
+    /// The beat is that of the metre: four seconds are five quarters at 65 quarter notes a minute, four dotted quarters at 68 and three halves at 70. A piece that gets faster comes at 60 and then five of its beats a minute faster: at 65, 68 or 70 quarter notes.
+    @Test(arguments: [((4, 4), "C4:4 D4:4 E4:4 F4:4 | G4:4 F4:4 E4:4 D4:4", 65, 5), ((3, 4), "C4:4 D4:4 E4:4 | G4:4 F4:4 E4:4", 65, 5), ((6, 8), "C4:8 D4:8 E4:8 F4:4. | G4:8 F4:8 E4:8 D4:4.", 68, 4), ((2, 2), "C4:2 E4:2 | G4:2 E4:2", 70, 3)])
+    func inEachMetre(_ time: (Int, Int), _ line: String, _ tempo: Int, _ beats: Int) throws {
         let work = Work(id: Pieces.newID(), sheet: sheet([(0, line)], time: time), source: .hand)
         Pieces.shared.save(work)
-        let settings = try Settings(saved: Data(#"{"gap":4,"gapSame":4,"playing":{"practice":"Off"}}"#.utf8)), own = Sitting(.passages, with: settings, .init(id: work.id, bars: 0..<2, tempo: 120, pushes: true))
+        let settings = try Settings(saved: Data(#"{"gap":4,"gapSame":4,"playing":{"practice":"Off"}}"#.utf8)), own = Sitting(.passages, with: settings, .init(id: work.id, bars: 0..<2, tempo: 60, pushes: true))
         let count = try #require(try counts(own, upTo: 1)[1])
-        try #require(own.reader.passages[...1].map(\.tempo) == [60, 65])
+        try #require(own.reader.passages[...1].map(\.tempo) == [60, tempo])
         #expect(count.numbers == Array((1...beats).reversed()))
         #expect(count.ticks == beats)
         #expect(count.beats.allSatisfy { abs($0 - 1) < 0.06 }, "the numbers stood for \(count.beats) beats")

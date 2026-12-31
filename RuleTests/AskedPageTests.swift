@@ -8,7 +8,7 @@ import Testing
     /// These questions by hand, in C major and with nothing given but where `more` says so.
     private func settings(_ items: [String], _ more: String = "", besides: String = "") throws -> Settings {
         let isTheory = Quiz.kind(items[0])!.isTheory, chosen = items.map { "\"\($0)\"" }.joined(separator: ",")
-        let quiz = #"{"kinds":["\#(items[0].prefix { $0 != ":" })"],"chosen":[\#(chosen)],"keys":[7],"spacing":1\#(isTheory ? #","isTheory":true"# : #","first":"Never""#)\#(more)}"#
+        let quiz = #"{"kinds":["\#(items[0].prefix { $0 != ":" })"],"chosen":[\#(chosen)],"keys":[7],"spacing":1\#(isTheory ? #","isTheory":true"# : more.contains("first") ? "" : #","first":"Never""#)\#(more)}"#
         return try Settings(saved: Data((isTheory ? #"{"autoTheory":false,"theory":\#(quiz)\#(besides)}"# : #"{"autoNotes":false,"asksNotes":false,"heard":\#(quiz)\#(besides)}"#).utf8))
     }
     private func page(_ subject: Subject, _ settings: Settings) -> (page: AskedPage, own: Asker, statistics: Statistics) {
@@ -24,10 +24,10 @@ import Testing
         try #require(all.own.question?.item == item)
         return all
     }
-    /// One that the automatic mode brings in.
+    /// One that the automatic mode brings in. With `cursor`, that they are not taken for the settings of an early version, which said nothing of what is new.
     private func new(_ item: String) async throws -> (page: AskedPage, own: Asker, statistics: Statistics) {
         let isTheory = Quiz.kind(item)!.isTheory
-        let settings = try Settings(saved: Data((isTheory ? #"{"autoTheory":true,"theoryOrder":["\#(item)"],"theory":{"isTheory":true,"showNew":true}}"# : #"{"autoNotes":true,"noteOrder":["\#(item)"]}"#).utf8)), all = page(isTheory ? .theory : .notes, settings)
+        let settings = try Settings(saved: Data((isTheory ? #"{"cursor":"Note by note","autoTheory":true,"theoryOrder":["\#(item)"],"theory":{"isTheory":true,"showNew":true}}"# : #"{"autoNotes":true,"noteOrder":["\#(item)"]}"#).utf8)), all = page(isTheory ? .theory : .notes, settings)
         try #require(all.own.course.learning.contains(item))
         all.own.ask(item, settings)
         await go(20) { all.own.takesAnswer }
@@ -134,7 +134,7 @@ import Testing
         await own.answer(statistics, right: false)
         #expect(page.names == " " && page.isRight == false)
         await own.answer(statistics)
-        #expect(page.names == "Cm" && page.prompt == " " && page.isRight == true)
+        #expect(page.names == "Am" && page.prompt == " " && page.isRight == true)
         own.stop()
     }
 
@@ -282,8 +282,9 @@ import Testing
     }
 
     @Test func missingNotesAreToldOnceTheVerdictIsGiven() async throws {
-        let (page, own, _) = try await asked("numeral:major:V", besides: #","verdictEverywhere":true"#)
-        await press(own, 55, 59)
+        let (page, own, _) = try await asked("chord:7:0", besides: #","verdictEverywhere":true"#)
+        // C7 without its third.
+        await press(own, 60, 67, 70)
         #expect(own.verdict.isOpen && page.prompt == " ")
         own.verdict.act(.right)
         #expect(page.prompt == "Some notes were missing")

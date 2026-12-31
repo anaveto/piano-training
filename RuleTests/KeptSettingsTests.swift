@@ -32,7 +32,9 @@ extension Settings {
             if let text = value as? String { return choices[path] ?? text }
             if value is [Any] { return [Any]() }
             guard let number = value as? NSNumber else { return value }
-            return CFGetTypeID(number) == CFBooleanGetTypeID() ? !number.boolValue as Any : (value as? Int).map { $0 + 1 } ?? number.doubleValue + 0.5
+            if CFGetTypeID(number) == CFBooleanGetTypeID() { return !number.boolValue }
+            if let whole = value as? Int { return whole + 1 }
+            return number.doubleValue + 0.5
         }
         let first = try JSONSerialization.jsonObject(with: JSONEncoder().encode(Settings()))
         return try Settings(saved: JSONSerialization.data(withJSONObject: other(first, "")))
@@ -61,7 +63,7 @@ extension Settings {
     /// Every setting there is, changed to something else.
     @Test func whatWasChangedIsThereAtTheNextStart() throws {
         let own = try Settings.others(), same = Set(Settings().values.map(\.path)).subtracting(own.changes(since: Settings()))
-        #expect(same.isSubset(of: ["harmony.own", "byEar.place", "heard.place", "theory.place", "byEar.met", "heard.met", "theory.met"]), "Settings.others() needs another value for these, or this test says nothing of them")
+        #expect(same.isSubset(of: ["harmony.own", "byEar.kinds", "byEar.place", "heard.place", "theory.place", "byEar.met", "heard.met", "theory.met"]), "Settings.others() needs another value for these, or this test says nothing of them")
         own.save()
         let start = start()
         #expect(start.settings.changes(since: own) == [])

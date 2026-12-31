@@ -9,9 +9,11 @@ import Testing
     private func scales(_ more: String = "") throws -> Sitting {
         try Sitting(.technique, #"{"autoTechnique":false,"gap":4,"gapSame":4,"push":{"firstTempo":60}\#(more),"technique":{"materials":["major"],"forms":["Scale or arpeggio"],"keys":[2,3,4,5,6,7,8,9,10,11,12],"tempo":60,"practice":"Off"}}"#)
     }
-    /// With six exercises that stand ready.
-    private func sixScales() throws -> Sitting {
-        let own = try scales()
+    /// Lines of the book for Sight reading, each once, four beats between two of them; six stand ready.
+    private func sixLines() throws -> Sitting {
+        var settings = try Settings(saved: Data(#"{"autoKeys":false,"gap":4,"gapSame":4}"#.utf8))
+        (settings.reading.chosen, settings.once) = ([Reading.book], true)
+        let own = Sitting(.keys, with: settings)
         own.reader.pause()
         own.reader.room = 6
         own.reader.resume()
@@ -29,7 +31,7 @@ import Testing
     // MARK: The count-off
 
     @Test func itStandsOverTheExerciseThatItCountsOff() throws {
-        let own = try sixScales(), rows = own.reader.rows, second = try #require(rows.first { $0.id > 0 && $0.line.start == 0 })
+        let own = try sixLines(), rows = own.reader.rows, second = try #require(rows.first { $0.id > 0 && $0.line.start == 0 })
         let count = try #require(page(own.reader).countOff(over: second, in: rows))
         #expect(count.beats == 4 && count.row.id == second.id - 1)
         #expect(page(own.reader).countOff(over: rows[0], in: rows) == nil)
@@ -39,7 +41,7 @@ import Testing
 
     /// Over the settings of a training there is no room for it: the sign counts.
     @Test func besideTheSettingsOnlyTheSignCounts() throws {
-        let own = try sixScales(), rows = own.reader.rows, small = MusicRows(reader: own.reader, isBesideSettings: true)
+        let own = try sixLines(), rows = own.reader.rows, small = MusicRows(reader: own.reader, isBesideSettings: true)
         #expect(rows.allSatisfy { small.countOff(over: $0, in: rows) == nil && small.countOff(under: $0) == nil })
         own.reader.stop()
     }
@@ -53,7 +55,7 @@ import Testing
 
     /// 29 December: "I can't play this" in a check-up ended the app. A row is drawn once more among those that stood there, while the reader has already taken some away.
     @Test func whatIsTakenOffThePageIsStillDrawn() throws {
-        let own = try sixScales(), before = own.reader.rows
+        let own = try sixLines(), before = own.reader.rows
         own.reader.stop()
         own.reader.room = 0
         own.reader.start(own.settings, waiting: false)
@@ -66,7 +68,7 @@ import Testing
 
     /// As many as there is height for, the present one at the top, and one more below the edge.
     @Test(arguments: [(100.0, 40.0, 4), (120, 40, 4), (121, 40, 5), (10, 40, 2), (0, 40, 1)]) func thePageIsFullOfRows(_ height: Double, _ high: Double, _ count: Int) throws {
-        let own = try sixScales()
+        let own = try sixLines()
         try #require(own.reader.rows.count >= 5)
         let open = page(own.reader).open(height) { _ in high }
         #expect(open.first?.id == own.reader.current && open.count == count)
@@ -74,7 +76,7 @@ import Testing
     }
 
     @Test func whereThereIsNoMoreMusicThePageEnds() throws {
-        let own = try sixScales()
+        let own = try sixLines()
         #expect(page(own.reader).open(100_000) { _ in 40 }.map(\.id) == own.reader.rows.map(\.id))
         own.reader.stop()
     }
@@ -262,7 +264,7 @@ import Testing
     @Test func whileTheVerdictIsAskedOnlyThatStandsThere() throws {
         let own = try scales(#","verdictEverywhere":true"#), first = own.reader.passages[0]
         own.hand.go(Clock.now + 100) { own.reader.verdict.isOpen }
-        #expect(first.isDone)
+        #expect(first.isPlayed)
         try #require(own.reader.verdict.isAsking)
         #expect(!page(own.reader).says(isSigned: true) && !page(own.reader).canSkip)
         own.reader.stop()
@@ -314,7 +316,7 @@ import Testing
     /// The exercises of the book have levels of their own.
     @Test func theBookAloneHasItsLevel() throws {
         var settings = try Settings(saved: Data(#"{"autoKeys":false,"grade":3}"#.utf8))
-        settings.reading.chosen = [Reading.book]
+        (settings.reading.chosen, settings.once) = ([Reading.book], true)
         #expect(SightReader.title(.keys, home: .keys, settings, isPractice: false) == Course.title(3))
     }
 
@@ -389,11 +391,11 @@ import Testing
 
     /// In its own octave where the line has room for it, else in the nearest one, by the same name.
     @Test func aKeyStandsWhereTheLineHasRoom() throws {
-        let row = rows(try passage([(0, "C4:4 E4:4 G4:4 C5:4")]))[0], high = row.placed(108, 0), low = row.placed(21, 0)
-        #expect(row.placed(67, 0) == 67)
+        let row = rows(try passage([(0, "C4:1"), (1, "C3:1")]))[0], high = row.placed(108, 0), low = row.placed(21, 1)
+        #expect(row.placed(67, 0) == 67 && row.placed(43, 1) == 43)
         #expect(high < 108 && high % 12 == 0 && low > 21 && low % 12 == 9)
         #expect(row.height(of: high, 0) >= 0.5 * Drawing.space && row.height(of: high + 12, 0) < 0.5 * Drawing.space)
-        #expect(row.height(of: low, 0) <= Double(row.line.height) - 0.5 * Drawing.space && row.height(of: low - 12, 0) > Double(row.line.height) - 0.5 * Drawing.space)
+        #expect(row.height(of: low, 1) <= Double(row.line.height) - 0.5 * Drawing.space && row.height(of: low - 12, 1) > Double(row.line.height) - 0.5 * Drawing.space)
     }
 
     /// Of the upper staff F5 stands on the top line, of the lower one A3; a step is half a space.
@@ -416,6 +418,7 @@ import Testing
     /// Without a beat they stand one after the other, those that were struck together above each other, and the last ones where there are more than the line has room for.
     @Test(arguments: [3, 80]) func keysByEarStandInTheirOrder(_ count: Int) throws {
         let own = try Sitting(.byEar, #"{"autoByEar":false,"byEar":{"kinds":["melody"],"chosen":["melody:1"]}}"#), reader = own.reader
+        own.hand.due = .infinity
         own.hand.go(Clock.now + 60) { reader.turn == .play }
         let row = reader.rows[reader.current], strange = own.hand.stranger(reader.playing)
         #expect(row.presses.isEmpty)
@@ -434,6 +437,7 @@ import Testing
 
     @Test func keysStruckTogetherStandTogether() throws {
         let own = try Sitting(.byEar, #"{"autoByEar":false,"byEar":{"kinds":["melody"],"chosen":["melody:1"]}}"#), reader = own.reader
+        own.hand.due = .infinity
         own.hand.go(Clock.now + 60) { reader.turn == .play }
         let row = reader.rows[reader.current], strange = own.hand.stranger(reader.playing)
         for (key, after) in [(strange, 0.5), (strange + 12, 0.01), (strange, 0.5)] {
@@ -449,7 +453,7 @@ import Testing
 
     /// With a beat each key stands where it was struck.
     @Test func withABeatKeysStandAtTheirTime() throws {
-        let own = try Sitting(.byEar, #"{"autoByEar":false,"byEar":{"kinds":["melody"],"chosen":["melody:1"],"isFree":false}}"#), reader = own.reader
+        let own = try Sitting(.byEar, #"{"autoByEar":false,"byEar":{"kinds":["melody"],"chosen":["melody:2"],"isFree":false}}"#), reader = own.reader
         own.hand.change = { _, _, _, hit in [Hit(key: hit.key + 1, on: hit.on, off: hit.off)] }
         own.hand.go(Clock.now + 200) { reader.passages[reader.playing].presses.count >= 2 }
         let row = reader.rows[reader.current], presses = row.presses

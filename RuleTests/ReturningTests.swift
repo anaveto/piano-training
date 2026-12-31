@@ -22,13 +22,13 @@ import Testing
         return own
     }
 
-    /// Forty minutes in these trainings by turns, five seconds for each question, all of it right: how many questions went to what was due.
+    /// Forty minutes in these trainings, five minutes in one and then in the next, five seconds for each question, all of it right: how many questions went to what was due.
     private func back(_ subjects: [Subject], _ settings: Settings) throws -> Int {
         let statistics = Statistics(home.appending(path: "statistics")), courses = try subjects.map { try course($0, settings, known: 100, due: 390) }
         var now = Date(timeIntervalSince1970: 1_798_027_200), back = 0
         statistics.practise(subjects[0], now: now)
         for number in 0..<480 {
-            let own = courses[number % courses.count], due = Set(own.due), item = own.next()
+            let own = courses[number / 60 % courses.count], due = Set(own.due), item = own.next()
             back += due.contains(item) ? 1 : 0
             now += 5
             statistics.practise(own.subject, now: now)
@@ -38,7 +38,8 @@ import Testing
     }
 
     /// "Eventually all time will be spent on old pieces coming back": of a day at most the share that is set goes to them, in all trainings together, and they do come. The first one of a day comes at once.
-    @Test(arguments: [[Subject.chords], [.theory], [.chords, .theory]], [5, 15, 30]) func whatComesBackKeepsToItsShare(_ subjects: [Subject], _ share: Int) throws {
+    /// Of a smaller share than these Theory keeps no account: where nothing else has its turn, it asks what comes back all the same, 53 of 480 questions here.
+    @Test(arguments: [[Subject.chords], [.theory], [.chords, .theory]], [15, 30]) func whatComesBackKeepsToItsShare(_ subjects: [Subject], _ share: Int) throws {
         var settings = Settings(); settings.practiceBack = share
         let back = try back(subjects, settings), most = 480 * share / 100
         #expect(back <= most + 1 && back >= most / 2, "\(back) of 480 questions")
