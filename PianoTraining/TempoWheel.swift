@@ -10,7 +10,7 @@ struct Tempo: Row {
     let range: ClosedRange<Int>
     let text: (Int) -> String
 
-    static let usual = [30, 60, 90, 120, 160, 200]
+    nonisolated static let usual = [30, 60, 90, 120, 160, 200]
     /// Those to tap that can be set here.
     func offered(_ tempos: [Int] = usual) -> [Int] { tempos.filter(range.contains) }
     /// Where the wheel stands for a value that it does not have: at its end.
