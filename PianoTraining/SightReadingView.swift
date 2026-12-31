@@ -294,7 +294,7 @@ struct MusicPage: View {
                     .clipped()
             } else {
                 let all = reader.rows
-                Standing(at: reader.current, below: max(0, page.size.height - 200)) { ForEach(all) { line($0, in: all, width) } }
+                StoppedLines(at: reader.current, below: max(0, page.size.height - 200)) { ForEach(all) { line($0, in: all, width) } }
             }
         }
         .modifier(TellsWhy(reader: reader, settings: settings))
@@ -423,7 +423,7 @@ struct MusicPage: View {
 }
 
 /// All lines in a break, to scroll through. They stand where the music was from the first frame on: a scroll after that would show the first lines for a moment.
-private struct Standing<Rows: View>: View {
+private struct StoppedLines<Rows: View>: View {
     let below: Double
     @ViewBuilder let rows: Rows
     @State private var place: ScrollPosition
