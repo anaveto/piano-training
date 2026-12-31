@@ -10,7 +10,7 @@ func check(_ name: String, _ isRight: Bool, _ more: String = "") { if !isRight {
 @MainActor final class Piano {
     var answers = true, isMixed = false, signedIn = false, player: [UInt8] = [0x5F, 0x70, 0x00], part: [UInt8] = [], got: [[UInt8]] = [], open = 0
     var app: Kawai!
-    /// How late it answers a sign-in, and what it says of a sign-out and when; nil: nothing, as nearly always.
+    /// How late it answers, and how late it speaks of a sign-out; nil: not at all, as nearly always.
     var delay = 0, farewell: Int?
     func say(_ bytes: [UInt8]) {
         let message: [UInt8] = [0x40, 0x7F] + bytes
@@ -18,7 +18,7 @@ func check(_ name: String, _ isRight: Bool, _ more: String = "") { if !isRight {
         var rest: [UInt8] = []
         let back = exclusiveMessages(exclusiveWords(message), &rest)
         check("the packets hold the message", back == [message] && rest.isEmpty)
-        DispatchQueue.main.asyncAfter(deadline: .now() + .milliseconds(bytes[0] == 0x7E ? bytes[3] == 0x02 ? delay : farewell ?? 0 : 0)) { self.app.receive(message) }
+        DispatchQueue.main.asyncAfter(deadline: .now() + .milliseconds(bytes[0] == 0x7E && bytes[3] == 0x01 ? farewell ?? 0 : delay)) { self.app.receive(message) }
     }
     func take(_ message: [UInt8]) {
         got.append(message)
