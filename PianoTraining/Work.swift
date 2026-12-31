@@ -369,7 +369,8 @@ struct StartButton: View {
     var isDisabled = false
     /// Another page stands above this one.
     var isCovered = false
-    var hearsAgain = false
+    /// The training that it begins.
+    let subject: Subject
     let start: (_ byPedal: Bool) -> Void
     private var isOff: Bool { isDisabled || midi.connected == nil }
 
@@ -379,7 +380,9 @@ struct StartButton: View {
                 .buttonStyle(.main)
                 .disabled(isOff)
             ZStack {
-                PedalSign(settings: settings, hearsAgain: hearsAgain, button: "“Start”").opacity(isOff ? 0 : 1).accessibilityHidden(isOff)
+                if case let .start(sparesRight, hearsAgain) = WorkRun.Sign.before(subject, settings) {
+                    PedalSign(settings: settings, sparesRight: sparesRight, hearsAgain: hearsAgain, button: "“Start”").opacity(isOff ? 0 : 1).accessibilityHidden(isOff)
+                }
                 // Why it cannot begin; what else keeps it stands on the page.
                 if midi.connected == nil { Text("Keyboard disconnected").font(.title3).foregroundStyle(.secondary) }
             }

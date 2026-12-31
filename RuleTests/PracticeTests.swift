@@ -348,29 +348,20 @@ extension [Subject: Course] { @MainActor func flush() { values.forEach { $0.flus
             let own = Soloist(player, statistics, course)
             engine = own
             own.enter()
-            own.isOver = { [practice] in
-                guard practice.isOver() else { return false }
-                Task { practice.finish(share: own.accuracy) }
-                return true
-            }
+            own.isOver = { [practice] in practice.closes { own.accuracy } }
             own.start(practice.settings, waiting: practice.waits)
         default:
             let own = SightReader(player, statistics, course)
             engine = own
             hand = Hand(own, statistics)
-            own.isOver = { [practice] in practice.isOver(after: $0) }
-            own.onEnd = { [practice] in practice.finish(share: own.accuracy) }
+            practice.lead(own)
             own.start(practice.settings, waiting: practice.waits)
         }
     }
 
     private func ask(_ own: any Asking) {
         engine = own
-        own.isOver = { [practice] in
-            guard practice.isOver() else { return false }
-            Task { practice.finish(share: own.score.answers == 0 ? nil : Double(own.score.right) / Double(own.score.answers)) }
-            return true
-        }
+        own.isOver = { [practice] in practice.closes { own.score.share } }
         own.enter()
         if !practice.waits { own.start(practice.settings) }
     }
