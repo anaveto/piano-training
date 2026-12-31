@@ -153,19 +153,21 @@ enum Voicing: String, Codable, CaseIterable {
     }
 
     /// Each chord's notes, right hand and left hand, each as near to those before as can be. `start`: which form the first chord takes.
-    /// `under`: for a tune, the keys that the left hand stays under.
-    func voiced(_ chords: [Numeral], in key: MusicKey, start: Int = 0, under: [Int]? = nil, mixed: Bool = false) -> [[[Sheet.Pitch]]]? {
+    /// `under`: for a tune, the keys that the left hand stays under. `bars`: the bars in which each chord stands; within one, neither hand goes where the other one has been.
+    func voiced(_ chords: [Numeral], in key: MusicKey, start: Int = 0, under: [Int]? = nil, bars: [ClosedRange<Int>]? = nil, mixed: Bool = false) -> [[[Sheet.Pitch]]]? {
         var out: [[[Sheet.Pitch]]] = []
         for (number, chord) in chords.enumerated() {
             let forms = forms(chord.type, mixed: mixed).map { form in chord.bass.map { "\($0)" + form.dropFirst() } ?? form }
             guard !forms.isEmpty else { return nil }
             var best: (cost: Double, hands: [[Sheet.Pitch]])?
+            let same = bars.map { bars in out.indices.filter { bars[$0].overlaps(bars[number]) }.map { out[$0] } } ?? []
+            let floor = same.compactMap { $0[1].last?.key }.max() ?? 0, ceiling = same.compactMap { $0[0].first?.key }.min() ?? 127
             for (index, form) in forms.enumerated() where !out.isEmpty || under != nil || index == start % forms.count {
                 let parts = form.split(separator: "|").map(String.init), left = places(parts[0], chord, key, staff: 1, under: under?[number], follows: !out.isEmpty), right = parts.count > 1 ? places(parts[1], chord, key, staff: 0, follows: !out.isEmpty) : [[]]
                 for low in left {
                     for high in right where high.isEmpty || low.last!.key < high[0].key && isTogether(low, high) {
-                        let hands = [high, low]
-                        let cost = (0...1).reduce(0.0) { sum, staff in
+                        let hands = [high, low], meets = low.last!.key >= ceiling || high.first.map { $0.key <= floor } == true
+                        let cost = (0...1).reduce(meets ? 1000.0 : 0) { sum, staff in
                             let own = hands[staff]
                             guard !own.isEmpty else { return sum }
                             let off = abs(Double(own.map(\.key).reduce(0, +)) / Double(own.count) - ranges[staff].middle)
