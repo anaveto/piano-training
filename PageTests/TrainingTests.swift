@@ -53,8 +53,10 @@ import Vision
         try await app.gone(sign)
         if subject == .byEar {
             try await app.see("Hear it again", within: 10)
+            let before = Visit.told("to hear once more")
             Drawn.step("pedal")
-            try await Task.sleep(for: .seconds(1))
+            // Not by the clock: on a busy Mac the pedal came 1.2 s after its step, when "Pause" was touched already.
+            try await app.wait(5, "the pedal does not play it again") { Visit.told("to hear once more") > before }
             #expect(app.one("Continue") == nil)
             try await app.tap("Pause")
         } else { Drawn.step("pedal") }

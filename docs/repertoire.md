@@ -6,7 +6,7 @@ Its lists, its scores and its notes for the search are files that are not in thi
 
 ## The list
 
-- 31,297 piano pieces with their level, and 64,272 titles that nobody has graded.
+- 43,697 piano pieces with their level, and 89,825 titles that nobody has graded.
 - The search takes a composer, a title or a number, and finds a piece with typing slips, too. What is not there can be added by hand.
 - Each piece can go on the player's own list: want to play, learning, can play, once played.
 - What is played in Learn a piece is noted by itself, with its day. A clean play-through makes a piece "Can play": 95% of the notes right, at four fifths of the tempo or more, and no bar in which the music stood still.
@@ -26,7 +26,7 @@ Its lists, its scores and its notes for the search are files that are not in thi
 
 ## The score
 
-- 1,601 pieces have a score in the app, among them first editions of Chopin. The page of the piece names the source.
+- 2,270 pieces have a score in the app, among them first editions of Chopin. The page of the piece names the source.
 - Every piece has every way to a score, before one is there and after it: IMSLP, MuseScore, the Internet Archive, Mutopia, Musopen, free-scores.com, the Bavarian State Library, any page of the web, a file, photos. The words of a search can be changed; a search at MuseScore that finds nothing goes on with fewer words.
 - What comes in stays beside the scores that are there. The marked notes are the ones that are practiced and printed. The app loads files of the Internet Archive by itself; at the other sites one taps the file.
 - PDF is for printing, MusicXML for playing and practicing. The app reads the notes from a PDF or a photo when it is told to, and one corrects them.
