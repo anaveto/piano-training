@@ -83,7 +83,7 @@ func names(_ keys: [Int]) -> String { keys.map { "\(["C", "D♭", "D", "E♭", "
 
 let part = CommandLine.arguments.dropFirst().first ?? ""
 
-/// The page itself goes the shortest way, in every key. Three ways of playing have so few forms that the hand would leave the keyboard's middle: they turn back now and then.
+/// The page itself goes the shortest way, in every key. Chords in fourths have one form: in a few long rows of them the hand would leave the keyboard's middle, and turns back.
 @MainActor func page() {
     var all: [Voicing: (count: Int, far: Int)] = [:], some: [Voicing: String] = [:]
     for progression in Progression.all { for voicing in near.keys where voicing.suits(progression) { for key in progression.keys {
@@ -100,7 +100,7 @@ let part = CommandLine.arguments.dropFirst().first ?? ""
         }
     } } }
     for (voicing, own) in all.sorted(by: { $0.key.rawValue < $1.key.rawValue }) {
-        expect("\(voicing.rawValue): \(own.far) of \(own.count) chords on the page are not the nearest\(some[voicing].map { ", \($0)" } ?? "")", 100 * own.far <= ([.fourths, .rootless, .spread].contains(voicing) ? 3 : 0) * own.count)
+        expect("\(voicing.rawValue): \(own.far) of \(own.count) chords on the page are not the nearest\(some[voicing].map { ", \($0)" } ?? "")", 100 * own.far <= (voicing == .fourths ? 2 : 0) * own.count)
     }
 }
 

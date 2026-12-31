@@ -33,7 +33,7 @@ import Testing
             let drawn = Drawn(page, room.0); defer { drawn.close() }
             drawn.window.traitOverrides.preferredContentSizeCategory = UIContentSizeCategory(room.1)
             if room.0.width < 600 { drawn.window.traitOverrides.horizontalSizeClass = .compact }
-            try await drawn.through { _ in }
+            try await drawn.through { _ in for one in drawn.faults { print("OVER \(place?.title ?? "Home") \(Int(room.0.width)) \(room.1): \(one)") } }
             for one in drawn.found.sorted() { print("CUT \(place?.title ?? "Home") \(Int(room.0.width)) \(room.1): \(one)") }
         }
     }

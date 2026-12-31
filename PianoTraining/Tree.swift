@@ -253,7 +253,7 @@ private struct AlonePage: OpenPage {
     let page: String
     let content: @MainActor () -> AnyView
 
-    var body: some View { content().font(.title3).navigationTitle(page).navigationBarTitleDisplayMode(.inline) }
+    var body: some View { content().font(.title3).wholeTitle(page) }
 }
 
 /// The row that leads to a page, with the page: one of settings, or a list with the entries that a search finds in it.
@@ -468,8 +468,7 @@ struct PageView<Content: View>: View {
         }
         .environment(\.light, light).environment(\.place, place).environment(\.sought, desk.sought.flatMap { $0.place == place ? $0.name : nil })
         .font(.title3)
-        .navigationTitle(place.last ?? "Settings")
-        .navigationBarTitleDisplayMode(.inline)
+        .wholeTitle(place.last ?? "Settings")
         .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { close() } } }
         .task(id: typed.isEmpty) { if !typed.isEmpty { await desk.renew() } }
     }

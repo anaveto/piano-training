@@ -170,6 +170,13 @@ extension EnvironmentValues {
     var isTight: Bool { horizontalSizeClass == .compact && dynamicTypeSize.isAccessibilitySize }
 }
 
+extension View {
+    /// The title in the bar, in smaller letters where the bar has no room for it: the system cuts it there.
+    func wholeTitle(_ title: String) -> some View {
+        navigationTitle(title).navigationBarTitleDisplayMode(.inline).toolbar { ToolbarItem(placement: .principal) { Text(title).font(.headline).lineLimit(1).minimumScaleFactor(0.6).accessibilityAddTraits(.isHeader) } }
+    }
+}
+
 /// Tiles of one width and one height: as many beside each other as have room for their words, `most` of them at most.
 struct Tiles: Layout {
     var most = 3

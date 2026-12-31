@@ -186,7 +186,8 @@ enum Voicing: String, Codable, CaseIterable {
         }
         // At the end of the keys a chord would have to go back, farther than to the nearest place: then the first one stands an octave higher or lower, so that each of the others has it.
         if under == nil, !near.isEmpty, !chords.isEmpty {
-            for first in options(0, after: []) {
+            // In its own form if that can be, else in another one.
+            for first in options(0, after: []) + options(0, after: [], free: true) {
                 var out = [first.hands]
                 for number in chords.indices.dropFirst() {
                     guard let best = options(number, after: out, beyond: 12).first, !best.meets, near.allSatisfy({ staff in

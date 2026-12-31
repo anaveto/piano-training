@@ -53,8 +53,7 @@ import Testing
     }
 
     func close() {
-        cut.formUnion(last.cut)
-        if let own = last.picture, let first = last.cut.sorted().first { Attachment.record([UInt8](own), named: "cut \(Int(size.width)) \(first.prefix(40).replacing("/", with: " ")).png") }
+        for words in open.keys.sorted() { settle(words, isWhole: false) }
         for one in cut.sorted() { Issue.record("cut or broken: \(one)") }
         window.rootViewController?.dismiss(animated: false)
         window.rootViewController = nil
@@ -107,24 +106,23 @@ import Testing
 
     /// What was not whole on the page once it stood still: cut with "…", or broken within a word.
     private(set) var cut: Set<String> = []
-    func forget() { (cut, last) = ([], ([], nil)) }
-    /// With those of the last screen, after which none came.
-    var found: Set<String> { cut.union(last.cut) }
-    /// Found on the last screen, with its picture. A row below the edge is laid out before it has its height: what is whole on the next screen was not seen cut.
-    private var last: (cut: Set<String>, picture: Data?) = ([], nil)
+    func forget() { (cut, open) = ([], [:]) }
+    var found: Set<String> { cut.union(open.keys) }
+    /// Those that stand cut on the last screen, with the picture of the first one on which they did. A row below the edge is laid out before it has its height: what is drawn whole on a later screen was not seen cut.
+    private var open: [String: Data?] = [:]
 
     private func look() {
-        let now = words.found.union(labels).subtracting(Words.mayBeCut)
-        confirm()
-        last = (now.subtracting(cut), nil)
-        if !last.cut.isEmpty { last.picture = picture.pngData() }
+        let now = words.found.union(labels).subtracting(Words.mayBeCut).subtracting(cut)
+        for words in open.keys where !now.contains(words) { settle(words, isWhole: self.words.whole.contains(words)) }
+        let new = now.subtracting(open.keys)
+        if !new.isEmpty { let own = picture.pngData(); for words in new { open[words] = own } }
     }
-    private func confirm() {
-        let new = last.cut.subtracting(words.whole.subtracting(words.found))
-        cut.formUnion(new)
-        if let own = last.picture, let first = new.sorted().first { Attachment.record([UInt8](own), named: "cut \(Int(size.width)) \(first.prefix(40).replacing("/", with: " ")).png") }
-        last = ([], nil)
+    private func settle(_ words: String, isWhole: Bool) {
+        guard let own = open.removeValue(forKey: words), !isWhole else { return }
+        cut.insert(words)
+        if let own, pictures.insert(own.hashValue).inserted { Attachment.record([UInt8](own), named: "cut \(Int(size.width)) \(words.prefix(40).replacing("/", with: " ")).png") }
     }
+    private var pictures: Set<Int> = []
 
     /// The same of what UIKit writes: titles in the bar, choices beside each other.
     private var labels: Set<String> {
