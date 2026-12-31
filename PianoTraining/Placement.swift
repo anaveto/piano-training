@@ -310,6 +310,11 @@ extension Course {
             // The first question of a kind is its easiest one, as the training would begin; a harder one from further on with each that went well, up to its middle.
             let easy = Self.easy(items), from = min(items.count - 1, Int(Double(items.count) * min(0.5, 0.15 * Double(own.good?.count ?? 0))))
             part = isHard ? Array(items[from..<min(items.count, from + max(2, items.count / 6))]) : own.kinds?[name]?.easy ?? 0 == 0 ? [items[0]] : Array(items[..<easy])
+            // Few signs at first, also where a kind has several styles with all keys each.
+            if subject == .leads, isHard {
+                let most = 1 + (own.good?.count ?? 0), few = part.filter { abs(Leads.split($0)?.sharps ?? 0) <= most }
+                part = few.isEmpty ? items.filter { abs(Leads.split($0)?.sharps ?? 0) <= most }.suffix(2) : few
+            }
         }
         let item = part.filter { !own.asked.contains($0) && $0 != last }.randomElement() ?? part.filter { $0 != last }.randomElement() ?? part.randomElement()!
         (placement!.isHard, asks) = (isHarder, .init(item: item, isHard: isHarder, level: placedLevel))

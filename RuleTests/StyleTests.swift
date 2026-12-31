@@ -51,11 +51,11 @@ import Testing
         for name in names { #expect(own.report.contains(name + ":") || own.report.contains(name + " right"), "\(name): \(own.report)") }
     }
 
-    /// The whole song in one's own style: one that the app does not know is no mistake.
+    /// The whole song in one's own style: what is none that the app knows is named as that.
     @Test(.enabled(if: LeadBook.isThere, "this copy of the app has no tunes")) func inOnesOwnStyle() throws {
         let own = try Sitting(.leads, "{\(Self.common),\(leads("choice", "0", tune: "ewld-1110", tempo: 180))}"), caption = try #require(own.reader.passages.first?.caption)
         #expect(try fits(caption, "Aloha Oe.*whole song in your own style.*"), "\(caption)")
-        #expect(try own.report("First half").contains("no style that the app knows"), "\(own.reader.report ?? "")")
+        #expect(try own.report("% right").contains("Bars 1 to 7: no style that the app knows"), "\(own.reader.report ?? "")")
         own.reader.stop()
     }
 }
