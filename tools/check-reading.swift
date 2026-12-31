@@ -1,10 +1,9 @@
 // Plays every exercise in every key to the judge and compares the colours with what was played.
-//   swiftc -O -o check-reading check-reading.swift(as main.swift) player.swift no-passages.swift ../PianoTraining/{Bank,Passage,Swing,Expression,Music,Evenness,Push,Kept,Day,Shade,ChordTypes,ChordOrder,Technique,Leaps,TechniqueForms,Rhythm,Harmony,OwnChords,Accompaniment,Voicing,Quiz,Theory,TheoryOrder,KeyOrder,Harmonising,Solo,SoloSong,Ideas,SameTune,Song,Sheet,SheetSigns,Engraver,Lead,Transposing,Sparing,OwnVerdict,Ticks,NoteLog,Statistics,Scale,Notices,Library,Recall,Shift,SkillMap,Course,EarRows,Areas,FirstSteps,Pieces,Placement,Repertoire,Practice,Books,WorkTime,Returning}.swift; check-reading BANKS GRADE...
+//   tools/session/build.sh OUT tools/check-reading.swift -O     with the keys of tools/player.swift
+//   check-reading BANKS GRADE...
 // Grade 1 is the piece with slurs and staccato in sight-reading/marks, made into a bank by make-bank.py.
 import Foundation
-import os
 
-let log = Logger(OSLog.disabled)
 // Without check-ups (tools/check-skills.swift has them).
 UserDefaults.standard.register(defaults: ["checkUp": false])
 /// The lengths by their percentage alone; what holds for long notes is in check-cursor.swift.

@@ -1,5 +1,18 @@
 import Foundation
 
+/// Of chords that come close to one another: from this tick on the positions that one can have, each as its keys in one octave, in the hands of these staves,
+/// and the key that they stay under.
+struct Positions {
+    let tick: Int, staves: Set<Int>, forms: [[Int]]
+    var under: Int?
+
+    /// Half steps that the fingers move in all.
+    nonisolated static func movement(_ a: [Int], _ b: [Int]) -> Int {
+        if a.count == b.count { return zip(a, b).map { abs($0 - $1) }.reduce(0, +) }
+        return b.map { new in a.map { abs($0 - new) }.min() ?? 0 }.reduce(0, +)
+    }
+}
+
 /// How the notes of a chord are laid out. The forms follow the catalogue of tonal (github.com/tonaljs/tonal, MIT), which takes them
 /// from books on jazz piano: degrees of the chord from the bottom, a stroke between the hands. A plain number is the chord's own degree,
 /// the 7 of a sixth chord its sixth.
@@ -119,9 +132,11 @@ enum Voicing: String, Codable, CaseIterable {
     }
 
     /// The keys of one hand on each octave that it may have, from the bottom, with their letters.
-    private func places(_ hand: String, _ chord: Numeral, _ key: MusicKey, staff: Int, under: Int? = nil) -> [[Sheet.Pitch]] {
+    /// `follows`: another one went before, and where that was near the edge, the nearest position lies beyond it.
+    private func places(_ hand: String, _ chord: Numeral, _ key: MusicKey, staff: Int, under: Int? = nil, follows: Bool) -> [[Sheet.Pitch]] {
         let tones = tones(hand, chord, key)
         var range = ranges[staff]
+        if follows, near.contains(staff) { (range.low, range.high) = (range.low - 7, range.high + 7) }
         // Under a low tune the hand goes down.
         if let under { (range.low, range.high) = (min(range.low, 38), min(range.high, under - 1)) }
         return (0...8).compactMap { octave in
@@ -146,7 +161,7 @@ enum Voicing: String, Codable, CaseIterable {
             guard !forms.isEmpty else { return nil }
             var best: (cost: Double, hands: [[Sheet.Pitch]])?
             for (index, form) in forms.enumerated() where !out.isEmpty || under != nil || index == start % forms.count {
-                let parts = form.split(separator: "|").map(String.init), left = places(parts[0], chord, key, staff: 1, under: under?[number]), right = parts.count > 1 ? places(parts[1], chord, key, staff: 0) : [[]]
+                let parts = form.split(separator: "|").map(String.init), left = places(parts[0], chord, key, staff: 1, under: under?[number], follows: !out.isEmpty), right = parts.count > 1 ? places(parts[1], chord, key, staff: 0, follows: !out.isEmpty) : [[]]
                 for low in left {
                     for high in right where high.isEmpty || low.last!.key < high[0].key && isTogether(low, high) {
                         let hands = [high, low]
@@ -157,7 +172,7 @@ enum Voicing: String, Codable, CaseIterable {
                             guard let before = out.last?[staff], !before.isEmpty else { return sum + off }
                             // The bass goes where it has to.
                             let isBass = staff == 1 && own.count == 1 && self != .drop2
-                            return sum + Double(Self.movement(before, own)) * (isBass ? 0.2 : 1) + 0.25 * max(0, off - 3)
+                            return sum + Double(Self.movement(before, own)) * (isBass ? 0.2 : 1) + (near.contains(staff) ? 0.02 * off : 0.25 * max(0, off - 3))
                         }
                         if best == nil || cost < best!.cost { best = (cost, hands) }
                     }
@@ -165,6 +180,32 @@ enum Voicing: String, Codable, CaseIterable {
             }
             guard let best else { return nil }
             out.append(best.hands)
+        }
+        return out
+    }
+
+    /// Its chords come close to one another: of the hands that move so, by staff. A bass note goes where it has to, and a chord on its root has one position.
+    var near: Set<Int> { switch self { case .root, .position: []; case .close, .guide: [0]; case .left, .shell, .rootless, .fourths: [1]; case .open, .spread, .drop2, .upper: [0, 1] } }
+
+    /// The positions in which these hands can have the same notes, each as its keys in one octave. Only the hands that move close.
+    func positions(_ hands: [[Sheet.Pitch]], _ chord: Numeral, in key: MusicKey, mixed: Bool = false) -> [[Int]] {
+        func names(_ keys: [Int]) -> [Int] { keys.map { ($0 % 12 + 12) % 12 }.sorted() }
+        /// From the bottom, beginning in this octave.
+        func keys(_ hand: String, _ octave: Int) -> [Int] {
+            tones(hand, chord, key).reduce(into: []) { out, tone in
+                var next = tone.key % 12 + 12 * octave
+                while next <= out.last ?? -1 { next += 12 }
+                out.append(next)
+            }
+        }
+        var out: [[Int]] = []
+        for form in forms(chord.type, mixed: mixed) {
+            let parts = form.split(separator: "|").map(String.init), low = keys(parts[0], 4)
+            guard near != [1] else { if names(low) == names(hands[1].map(\.key)) { out.append(low) }; continue }
+            guard names(keys(parts[1], 4)) == names(hands[0].map(\.key)) else { continue }
+            guard near != [0] else { out.append(keys(parts[1], 4)); continue }
+            guard names(low) == names(hands[1].map(\.key)) else { continue }
+            out += (3...7).map { keys(parts[1], $0) }.filter { low.last! < $0[0] && isTogether(low, $0) }.map { low + $0 }
         }
         return out
     }
@@ -208,18 +249,16 @@ enum Voicing: String, Codable, CaseIterable {
     }
 
     /// The hands belong to one chord: no wider gap than an octave between them, and in Drop 2 the low note is the one that was taken out.
-    private func isTogether(_ low: [Sheet.Pitch], _ high: [Sheet.Pitch]) -> Bool {
+    private func isTogether(_ low: [Sheet.Pitch], _ high: [Sheet.Pitch]) -> Bool { isTogether(low.map(\.key), high.map(\.key)) }
+    private func isTogether(_ low: [Int], _ high: [Int]) -> Bool {
         switch self {
-        case .drop2: low[0].key + 12 > high[1].key && low[0].key + 12 < high[2].key
-        case .spread: high[0].key - low.last!.key <= 12
-        case .open, .upper: high[0].key - low.last!.key <= 14
+        case .drop2: low[0] + 12 > high[1] && low[0] + 12 < high[2]
+        case .spread: high[0] - low.last! <= 12
+        case .open, .upper: high[0] - low.last! <= 14
         default: true
         }
     }
 
     /// Semitones that the fingers move in all.
-    static func movement(_ a: [Sheet.Pitch], _ b: [Sheet.Pitch]) -> Int {
-        if a.count == b.count { return zip(a, b).map { abs($0.key - $1.key) }.reduce(0, +) }
-        return b.map { new in a.map { abs($0.key - new.key) }.min()! }.reduce(0, +)
-    }
+    static func movement(_ a: [Sheet.Pitch], _ b: [Sheet.Pitch]) -> Int { Positions.movement(a.map(\.key), b.map(\.key)) }
 }

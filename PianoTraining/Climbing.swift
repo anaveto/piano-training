@@ -202,7 +202,7 @@ extension Course {
                 return .loudness
             }
             guard let own = next(in: part) else { continue }
-            if let climb = Speeds.shared.climb(own.id, own.keys, start: Int(start(own).rounded()), most: own.goal, per: per(own), reads: isNew(own) && settings[practice: subject] != .off, push) {
+            if let climb = Speeds.shared.climb(own.id, own.keys, start: Int(start(own).rounded()), most: own.goal, per: per(own), reads: settings[practice: subject] != .off, push) {
                 log.notice("turn of \(part, privacy: .public)\(self.focus == nil ? ", the weakest with \((1000 * self.strength(part)).rounded() / 1000)" : "", privacy: .public): climb \(own.id, privacy: .public) \(climb.account, privacy: .public)")
                 return .climb(own, climb)
             }
@@ -265,7 +265,7 @@ extension Course {
     /// A rhythm comes, the same bars each time, until it is put away for the day. Nothing if it was today.
     func climb(rhythm item: String) -> Climb? {
         let form = Self.split(form: item).form, isNew = form == nil ? isUnplayed(item) : !Speeds.shared.knows(Self.id(rhythm: item))
-        let climb = Speeds.shared.climb(Self.id(rhythm: item), [0], start: isNew || form != nil ? settings.push.firstTempo : Int(tempo(rhythm: item).rounded()), most: goal(rhythm: item), reads: isNew && settings.rhythm.practice != .off, settings.push)
+        let climb = Speeds.shared.climb(Self.id(rhythm: item), [0], start: isNew || form != nil ? settings.push.firstTempo : Int(tempo(rhythm: item).rounded()), most: goal(rhythm: item), reads: settings.rhythm.practice != .off, settings.push)
         log.notice("climb \(item, privacy: .public) \(climb?.account ?? "had its turn today", privacy: .public)")
         return climb
     }
@@ -324,23 +324,31 @@ extension Course {
 
     /// A progression comes in one key, with the same notes each time, until it is put away for the day; then in the next key, while it has time.
     func climb(harmony group: String) -> Climb? {
-        let form = Self.split(form: group).form, isNew = form == nil ? isUnplayed(group) : !Speeds.shared.knows(Self.id(harmony: group))
-        let climb = Speeds.shared.climb(Self.id(harmony: group), openKeys(harmony: group), start: form == nil ? Int(tempo(harmony: group).rounded()) : settings.push.firstTempo, most: goal(harmony: group), reads: isNew && settings.harmony.practice != .off, settings.push)
+        let form = Self.split(form: group).form
+        let climb = Speeds.shared.climb(Self.id(harmony: group), openKeys(harmony: group), start: form == nil ? Int(tempo(harmony: group).rounded()) : settings.push.firstTempo, most: goal(harmony: group), reads: settings.harmony.practice != .off, settings.push)
         log.notice("climb \(group, privacy: .public) \(climb?.account ?? "had its turn today", privacy: .public)")
         return climb
     }
 
     /// A key of it was put away for today, and with it the progression where no other key has its turn.
     func climbed(harmony group: String, _ climb: Climb) {
-        if Speeds.shared.nextKey(Self.id(harmony: group), openKeys(harmony: group), most: goal(harmony: group), settings.push) == nil { putAway(harmony: group, on: today()) }
+        guard Speeds.shared.nextKey(Self.id(harmony: group), openKeys(harmony: group), most: goal(harmony: group), settings.push) == nil else { return }
+        putAway(harmony: group)
     }
 
-    /// It had its turn on this day, all its keys or some of them.
-    func putAway(harmony group: String, on day: Int) {
+    /// The turn was over before each key of a progression had its own: with the keys that had one it is put away, or it would stand where it is and make no room for others.
+    func putAwayLeft(in area: String? = nil, until day: Int) {
+        guard subject == .harmony, !isPlacing else { return }
+        for id in Speeds.shared.left(Self.id(harmony: ""), until: day) {
+            let name = String(id.dropFirst(Self.id(harmony: "").count)), item = path.first { Harmony.group($0) == Self.split(form: name).item }
+            if let item, area == nil || part(of: item) == area { putAway(harmony: name) }
+        }
+    }
+
+    private func putAway(harmony group: String) {
         let rule = rule, speeds = Speeds.shared, id = Self.id(harmony: group), keys = keys(harmony: group), goal = goal(harmony: group)
-        guard !keys.isEmpty else { return }
-        let worked = max(1, keys.filter { speeds.last["\(id):\($0)"]?.day == day }.count), begun = keys.filter { speeds.last["\(id):\($0)"] != nil }.count
-        speeds.settle(id, keys, on: day, goal: Int((0.99 * Double(goal)).rounded(.down)), days: settings.goalDays, gaps: (rule.days, rule.gap), stuck: (settings.stuckTurns, settings.stuckDays), rounds: max(1, (begun + worked - 1) / worked))
+        let worked = max(1, speeds.climbs(today: id).count), begun = keys.filter { speeds.last["\(id):\($0)"] != nil }.count
+        speeds.settle(id, keys, goal: Int((0.99 * Double(goal)).rounded(.down)), days: settings.goalDays, gaps: (rule.days, rule.gap), stuck: (settings.stuckTurns, settings.stuckDays), rounds: max(1, (begun + worked - 1) / worked))
         let record = speeds.records[id]!, tempos = keys.compactMap { key in speeds.last["\(id):\(key)"].map { (key, max(Climb.slowest, $0.tempo)) } }
         let (plain, form) = Self.split(form: group)
         if form != nil { for key in keys { rest("\(plain):\(key)", until: record.due) } } else if let least = tempos.map(\.1).min() { reach(group, Double(least)) }

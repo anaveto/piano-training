@@ -62,6 +62,10 @@ final class Practice {
     @ObservationIgnored private var ending: String?
     /// The areas that were skipped before their least time, and how often: they keep their turn, and come after all others once more in this session.
     @ObservationIgnored private var skipped: [String: Int] = [:]
+    private static let late = "its time is over"
+    /// In the seconds of the block: when it was opened, and when the last thing began that it has: a question, a piece of music or an exercise, with all its tries.
+    @ObservationIgnored private var opened = 0.0
+    @ObservationIgnored private var begun = 0.0
     /// The block waits for the pedal.
     @ObservationIgnored private(set) var waits = false
     @ObservationIgnored var now: () -> Date = { .now }
@@ -113,6 +117,7 @@ final class Practice {
         var settings = settings
         (settings.autoSolo, settings.autoTheory, settings.autoNotes, settings.autoByEar, settings.autoShift, settings.autoChords, settings.autoKeys, settings.autoTechnique, settings.autoRhythm, settings.autoHarmony, settings.autoLeads, settings.autoSpare, settings.autoTransposing) = (true, true, true, true, true, true, true, true, true, true, true, true, true)
         (settings.readsFree, settings.spare.isFree, settings.leavesAreas) = (false, false, true)
+        settings.push.keys = 1
         return settings
     }
 
@@ -312,6 +317,7 @@ final class Practice {
         firm = Set(course.path.filter(course.isFirm))
         isLeft = false
         (gain, more, turns, ending, climb) = ((steps(course), 0), 0, course.turnsDone, nil, nil)
+        (opened, begun) = (block.seconds, block.seconds)
         stage = .training
         keep()
         write("begin")
@@ -332,33 +338,56 @@ final class Practice {
         keep()
     }
 
-    /// Asked between two questions or exercises: the block is over.
+    /// Asked before each new question, piece of music or exercise, and not before the further tries at one: the block is over.
     /// `after`: so many seconds later, for what comes after exercises that stand on the page.
     func isOver(after: Double = 0) -> Bool {
         guard stage == .training, let block, let course = courses[block.subject] else { return true }
+        let time = block.seconds + after
+        if ends(block, course, time) { return true }
+        learn(block, until: time)
+        begun = time
+        return false
+    }
+
+    private func ends(_ block: Block, _ course: Course, _ time: Double) -> Bool {
         if over(isLeft, "it was switched off") { return true }
-        if block.kind == .checkUp { return over(!course.awaitsPlacement, "the check-up is done") || over(isLate(block, after), "the time of a check-up is over") }
-        let long = longest(block), short = min(long, Double(settings.practiceShort) * 60 + more)
-        if course.climbs, block.part != Area.dynamics {
-            // An exercise is worked to its end; while the least time of an area is not over another one follows.
-            if course.turnsDone > turns, over(!course.hasWork(block.part ?? ""), "nothing is left of it today") { return true }
-            return over(course.turnsDone > turns && block.seconds >= short, "rests until another day")
-        }
-        if course.isPushing { return false }
+        // Whatever it is, one of it comes.
+        let isLate = time - opened >= 1 && isLate(block, time)
+        if block.kind == .checkUp { return over(!course.awaitsPlacement, "the check-up is done") || over(isLate, Self.late) }
+        if course.climbs, block.part != Area.dynamics { return course.turnsDone > turns && over(!course.hasWork(block.part ?? ""), "nothing is left of it today") || over(isLate, Self.late) }
         // Of Rhythm an area is one pattern: put away, it does not come again in other bars.
-        if [.rhythm, .harmony].contains(block.subject), block.kind == .area, over(course.turnsDone > turns && (block.subject == .rhythm || block.seconds >= short), "rests until another day") { return true }
+        if block.subject == .rhythm, block.kind == .area, over(course.turnsDone > turns, "rests until another day") { return true }
+        // A progression that is begun is worked to its end.
+        if course.isPushing, course.turnsDone == turns { return false }
+        if over(isLate, Self.late) { return true }
+        if course.isPushing { return false }
         if over(course.isSpent, "nothing is left of it today") { return true }
+        let steps = steps(course), short = min(longest(block), Double(settings.practiceShort) * 60 + more)
         // It came while there was time for what comes back: that is over now, and other areas have more to do.
         if block.kind == .area, block.seconds >= short, !Returning.shared.isOpen, course.hasOnlyBack(block.part ?? ""), over(true, "what comes back has had its share of the day") { return true }
-        let steps = steps(course)
         if steps > gain.steps { gain = (steps, block.seconds) }
-        if over(block.seconds + after >= long, "its time is over") { return true }
         guard block.kind == .area else { return false }
         if !aims.isEmpty, block.seconds >= short, aims.allSatisfy({ course.isFirm($0) && !(Returning.shared.isOpen && course.due.contains($0)) }) { return over(true, "all of it is learned") }
         return over(block.seconds >= short && block.seconds - gain.at >= Double(60 * settings.practiceStall), "nothing gained for \(counted(settings.practiceStall, "minute"))")
     }
 
-    private func longest(_ block: Block) -> Double { Double(settings.practiceBlock * (block.kind == .free ? 2 : 1)) * 60 + more }
+    private func longest(_ block: Block) -> Double { Double(settings.practiceBlock) * 60 + more }
+
+    /// At this time of the block nothing new begins: with one more of the usual length it would end farther from the time of an area than without it.
+    private func isLate(_ block: Block, _ time: Double) -> Bool { time + length(block, until: time) / 2 >= longest(block) }
+
+    /// How long a question, a piece of music or an exercise takes the player with all its tries, in seconds: as those before it, and the one at hand counts for a fifth.
+    private func length(_ block: Block, until time: Double) -> Double {
+        let own = max(0, time - begun)
+        return Self.lengths[kind(block)].map { $0 + (own - $0) / 5 } ?? own
+    }
+    private func learn(_ block: Block, until time: Double) { if time - begun >= 1 { Self.lengths[kind(block)] = length(block, until: time) } }
+    /// What is of one kind takes about as long.
+    private func kind(_ block: Block) -> String { (block.kind == .checkUp ? "check-up " : "") + block.subject.rawValue + ([Area.free, Area.dynamics].contains(block.part) ? " \(block.part!)" : "") }
+    private static var lengths: [String: Double] {
+        get { UserDefaults.standard.dictionary(forKey: "usualLengths") as? [String: Double] ?? [:] }
+        set { UserDefaults.standard.set(newValue, forKey: "usualLengths") }
+    }
 
     /// How much of the block is left.
     var left: Left? {
@@ -374,10 +403,9 @@ final class Practice {
     func time(_ today: Double) -> WorkTime? {
         guard stage == .training, let block, let course = courses[block.subject] else { return nil }
         let seconds = block.seconds + statistics.waited(block.home, now: now()), limit = longest(block)
-        if block.kind == .checkUp { return .block(seconds, limit: Double(settings.placeMinutes) * 60, word: "at most ", share: course.placingLeft?.share, today: today) }
-        // What gets faster goes on until it is put away, a rhythm that is begun as well.
-        if course.climbs && block.part != Area.dynamics || course.isPushing && seconds >= limit { return WorkTime(spent: seconds, today: today, isEndless: true) }
-        return .block(seconds, limit: limit, word: course.isPushing ? "about " : block.kind == .free ? "" : "at most ", today: today)
+        // What is begun is finished, however long it takes; of Rhythm an area is one pattern.
+        if seconds >= begun && isLate(block, seconds) || block.subject == .rhythm && block.kind == .area { return WorkTime(spent: seconds, today: today, isEndless: true) }
+        return .block(seconds, limit: limit, word: "about ", share: block.kind == .checkUp ? course.placingLeft?.share : nil, today: today)
     }
 
     /// Why the block ends by itself.
@@ -395,7 +423,8 @@ final class Practice {
             if !isOwn(block) { without.insert(block.home) }
         }
         rest()
-        if ending != nil { course.putAway(before: course.today() + 1) }
+        if ending != nil, !isLeft { learn(block, until: blocks[blocks.count - 1].seconds) }
+        if block.kind == .area { course.putAwayLeft(in: block.part, until: course.today()) }
         blocks[blocks.count - 1].share = share
         // Skipped or late: what was passed until then counts, and the training begins without the rest of it.
         if block.kind == .checkUp { if !course.awaitsPlacement { course.finishPlacing() } else if !without.contains(block.home) { course.leaveCheckUp() } }
@@ -414,6 +443,7 @@ final class Practice {
 
     func addMore() {
         more += Double(settings.practiceBlock) * 60
+        ending = nil
         write("more")
     }
 
@@ -425,8 +455,6 @@ final class Practice {
         if isOwn(block) { courses[block.subject]?.train(block.part ?? "") } else { putOff(block.home) }
         write("not today")
     }
-
-    private func isLate(_ block: Block, _ after: Double = 0) -> Bool { block.seconds + after >= Double(60 * settings.placeMinutes) }
 
     private func putOff(_ subject: Subject) {
         without.insert(subject)
@@ -445,7 +473,10 @@ final class Practice {
             if block.kind == .free, isLong { tookFree(block) }
             // That was its turn, unless an exercise is not worked to its end: it goes on today, and tomorrow it does not go before what had none.
             if block.kind == .area, let course = courses[block.subject] {
-                if course.turnsDone > turns || isLong && !course.isMidway(part) { course.train(part, seconds: block.seconds) } else if isLong { course.breakOff(part) }
+                if course.turnsDone > turns || isLong && !course.isMidway(part) {
+                    course.putAwayLeft(in: part, until: course.today())
+                    course.train(part, seconds: block.seconds)
+                } else if isLong { course.breakOff(part) }
             }
             write("end", reason: "the session was ended", seconds: block.seconds)
         }

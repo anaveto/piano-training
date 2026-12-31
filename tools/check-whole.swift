@@ -1,5 +1,6 @@
 // Whole tunes by ear: each one can be built up phrase by phrase in its key; played in one's own way it is recognised, and what is no tune, half of it or without its chords is not.
-//   built as check-course.swift, with player.swift; check-whole FOLDER [PART PARTS]
+//   tools/session/build.sh OUT tools/check-whole.swift -O     with the keys of tools/player.swift
+//   check-whole FOLDER [PART PARTS]
 import Foundation
 import os
 

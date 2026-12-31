@@ -1,9 +1,8 @@
 // Checks the list of pieces: search, the user's own list and its files, and the choice of next pieces.
+//   tools/session/build.sh OUT tools/check-repertoire.swift
 //   check-repertoire LIST FOLDER     LIST: Repertoire.list; FOLDER: empty.
 import Foundation
-import os
 
-let log = Logger(subsystem: "check", category: "check")
 var failed = 0
 setvbuf(stdout, nil, _IOLBF, 0)
 func check(_ right: Bool, _ what: String) {

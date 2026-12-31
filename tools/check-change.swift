@@ -1,5 +1,6 @@
 // Changes the settings while an exercise is open, in each training with a beat and in the questions: which exercise stands there after it, from where,
-// what is counted. Built and run as check-session.swift; a word as the argument runs only the parts whose name has it.
+// what is counted. Run as check-session.swift; a word as the argument runs only the parts whose name has it.
+//   tools/session/build.sh OUT tools/check-change.swift
 import Foundation
 
 setvbuf(stdout, nil, _IOLBF, 0)
@@ -29,6 +30,8 @@ let cases = [
     Case(name: "progressions automatic", subject: .harmony, begin: { _ in }, none: quiet, rules: { $0.divideBelow = 300 }, other: { $0.harmony.rounds = 1 }),
     Case(name: "by ear by hand", subject: .byEar, begin: { ($0.autoByEar, $0.byEar.keys) = (false, [MusicKey(rawValue: 7)]) }, none: { quiet(&$0); $0.byEar.showNew.toggle() }, rules: { $0.byEar.exact.toggle() }, other: { $0.byEar.keys = [MusicKey(rawValue: 5)] }),
     Case(name: "by ear automatic", subject: .byEar, begin: { _ in }, none: quiet, rules: { $0.timing = 60 }, other: { $0.autoByEar = false }),
+    Case(name: "leaving out by hand", subject: .spare, begin: { ($0.autoSpare, $0.spare.step) = (false, .strong) }, none: quiet, rules: { $0.countdown = 7 }, other: { $0.spare.step = .tune }),
+    Case(name: "leaving out automatic", subject: .spare, begin: { _ in }, none: { quiet(&$0); $0.spare.levelLow = 30 }, rules: { $0.countdown = 7 }, other: { $0.autoSpare = false; $0.spare.step = .tune }),
 ]
 
 /// A session that is played up to a moment, held, changed and gone on with.
@@ -143,7 +146,7 @@ part("twice") {
 part("rest") {
     var (s, settings) = open(cases[1]); let r = s.r, old = r.passages.map(\.id), items = r.passages.map(\.item)
     s.hand.go(Clock.now + 9); r.pause(); settings.strict.share = 5; r.adopt(settings)
-    expect("those after it are the same keys, by the new rules", r.passages.map(\.id) == old && r.passages.map(\.item) == items && r.passages.allSatisfy { $0.strict?.share == 5 })
+    expect("those after it are the same keys, by the new rules", r.passages.map(\.id) == old && r.passages.map(\.item) == items && items.count > 1 && r.passages.allSatisfy { $0.isPractice || $0.strict?.share == 5 } && !r.passages.allSatisfy(\.isPractice))
 }
 part("free tempo") {
     var (s, settings) = open(cases[1]) { $0.technique.isFree = true }; let r = s.r
@@ -182,8 +185,8 @@ part("questions") {
     var settings = Settings(); settings.autoNotes = false; settings.autoChords = false
     let folder = URL(fileURLWithPath: ProcessInfo.processInfo.environment["HOMEDIR"]!).appending(path: UUID().uuidString), st = Statistics(folder.appending(path: "s"))
     let notes = Trainer(Player(), st, Course(.notes, settings, folder.appending(path: "n"))), chords = ChordTrainer(Player(), st, Course(.chords, settings, folder.appending(path: "c")))
-    (notes.kept, notes.settings) = (([64], false, false, true), settings); settings.errors = 7; notes.adopt(settings)
-    expect("notes: the open question stays with its misses", notes.kept?.question == [64] && notes.kept?.isCounted == true)
+    (notes.kept, notes.settings) = ((EarRow([64]), true), settings); settings.errors = 7; notes.adopt(settings)
+    expect("notes: the open question stays with its misses", notes.kept?.row.notes == [64] && notes.kept?.isCounted == true)
     settings.keys = [0]; notes.adopt(settings); expect("notes: E goes where only C is chosen: \(notes.gone ?? "nothing said")", notes.kept == nil && notes.gone != nil)
     settings.autoNotes = false
     let asker = Asker(Player(), st, Course(.notes, settings, folder.appending(path: "b"))); asker.settings = settings

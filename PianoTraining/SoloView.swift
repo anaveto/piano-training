@@ -92,22 +92,24 @@ struct SoloStage: View {
 
     @ViewBuilder private var exercise: some View {
         if let exercise = trainer.exercise {
-            // Over which chord the player is in fours without a beat is not known.
-            let place = place(exercise), own = exercise.moments[exercise.moment(at: place)], isKnown = !trainer.asksDone || exercise.way != .fours || exercise.step != .own, isOn = trainer.phase == .playing && isKnown
+            // Without a beat nothing marks a place.
+            let place = place(exercise), own = exercise.moments[exercise.moment(at: place)], isOn = trainer.phase == .playing && !trainer.asksDone
             // In free tempo nobody is asked.
             let asks = settings.asksVerdict(.solo) && !trainer.isFree, panel = trainer.verdict.isOpen && sign?.verdict != nil, text = line(exercise)
             let stage = exercise.stage(at: beat), isPlayed = isOn && (stage == .copy || stage == .own && exercise.round > 0)
+            // A line to copy that is not written is found by ear: neither the staff nor the keys tell it.
+            let isByEar = !exercise.line.isEmpty && !settings.solo.writes && stage != .own
             // What did not sound before is read from the staff the first time.
             let isRead = exercise.tune == nil && exercise.listened == 0 && beat < exercise.copied, isHidden = isPlayed && !isRead && (settings.autoSolo && exercise.round > 0 || exercise.tune != nil)
             // What fits is no help in copying, and it would be one where it counts.
-            let shows = trainer.shows && isKnown && !(settings.autoSolo && stage == .copy)
+            let shows = trainer.shows && !trainer.asksDone && !isByEar && !(settings.autoSolo && stage == .copy)
             VStack(spacing: 18) {
                 VStack(spacing: 4) {
                     Text(exercise.tune?.title ?? "\(exercise.way.name) in \(exercise.key.full)").font(.title.bold())
                     Text("\(exercise.tune == nil ? (exercise.step == .own ? "" : exercise.step.name + " · ") + (exercise.limit.map { $0 + " · " } ?? "") + exercise.progression.label : "\(exercise.way.name) · \(exercise.key.full)") · \(trainer.tempo) quarter notes a minute").foregroundStyle(.secondary)
                 }
                 .lineLimit(1).minimumScaleFactor(0.77)
-                if let plate, exercise.motif != nil || (exercise.tune == nil ? !exercise.line.isEmpty : exercise.score != nil) && settings.solo.writes {
+                if let plate, exercise.tune == nil ? exercise.line.isEmpty || settings.solo.writes : exercise.score != nil && settings.solo.writes {
                     // Four bars or so at a time; pale while the user plays a line of their own.
                     let bar = exercise.round > 0 ? Int(place / exercise.bar) : 0, number = plate.engraving.lines.firstIndex { $0.contains(bar) } ?? 0
                     // Each as high as the highest, so that one stands there alone.
@@ -129,7 +131,7 @@ struct SoloStage: View {
                 Spacer(minLength: 0)
                 KeysPicture(strong: shows ? exercise.way == .guide ? own.guide : own.tones : [], light: shows ? exercise.way == .tones ? [] : exercise.way == .guide ? own.scale : own.scale.subtracting(own.tones) : [],
                             // Whether a key fits is not said before the player's own verdict.
-                            pressed: trainer.pressed.mapValues { asks ? Self.held : settings.color($0 ? .right : .wrong) }, sounding: settings.autoSolo && isPlayed ? [] : trainer.sounding)
+                            pressed: trainer.pressed.mapValues { asks ? Self.held : settings.color($0) }, sounding: isByEar || settings.autoSolo && isPlayed ? [] : trainer.sounding)
                     .frame(maxHeight: 220)
                 if trainer.phase != .stopped, !trainer.verdict.isOpen {
                     HStack(spacing: 20) {
@@ -175,7 +177,7 @@ struct SoloStage: View {
         // What it says of the exercise before is not meant for this one.
         case .said: return trainer.verdict.isAsking ? " " : trainer.report ?? " "
         case .playing:
-            if trainer.asksDone { return exercise.way == .fours ? "You play, as slowly as you like" : "Copy the line, as slowly as you like" }
+            if trainer.asksDone { return exercise.way == .fours && exercise.step == .own ? "You play, as slowly as you like" : "Copy the line, as slowly as you like" }
             // What the sign of the turn says does not stand here again.
             switch exercise.stage(at: beat) {
             case .count, .app: return " "
@@ -247,7 +249,7 @@ struct SoloStage: View {
 /// Four octaves of a keyboard from C3 on.
 struct KeysPicture: View {
     let strong: Set<Int>, light: Set<Int>
-    /// The keys that are down, in the colour of right or wrong.
+    /// The keys that are down, in the colour of what they count for.
     let pressed: [Int: Color]
     let sounding: Set<Int>
     private static let whites = (48...96).filter { [0, 2, 4, 5, 7, 9, 11].contains($0 % 12) }
@@ -308,7 +310,7 @@ struct SoloWays: Rowed {
                 Section {
                     When(!settings.autoSolo, "Automatic", "off") {
                         Menued(.order, Technique.Order.allCases, $settings.solo.order, \.rawValue)
-                        Number(.tempo, usual: nil, $settings.solo.tempo, 20...300, step: 2) { "\($0) quarter notes a minute" }.padding(.vertical, 6)
+                        Tempo(.tempo, usual: nil, $settings.solo.tempo, 20...300) { "\($0) quarter notes a minute" }.padding(.vertical, 6)
                     }
                     When(settings.autoSolo, "Automatic") {
                         Menued("What you do with each idea", "As it goes: over new chords you copy it, then you change one thing of it, then you play one like it, and once that goes well you play your own. Or always the same.", [nil] + SoloStep.allCases.map(Optional.some), $settings.solo.always) { $0?.name ?? "As it goes" }
@@ -324,7 +326,7 @@ struct SoloWays: Rowed {
                            isOn: own.isUnseen(goal ?? .copy) ? .constant(true) : $settings.solo.listens).disabled(own.isUnseen(goal ?? .copy)).padding(.vertical, 6)
                     When(isOwn, "What you do with an idea", "“\(SoloStep.own.name)”") { Number("Copy the line", "How often you play the line after the app, before a line of your own comes.", usual: Settings.first.solo.matches, $settings.solo.matches, 0...4) { $0 == 0 ? "not" : $0 == 1 ? "once" : "\($0) times" }.padding(.vertical, 6) }
                     Toggle("App plays the line along", "The line sounds the first time you copy it. Off: only the chords and the bass sound.", isOn: $settings.solo.along).disabled(goal == .own && own.matches == 0).padding(.vertical, 6)
-                    Toggle("The line is on a staff", "You see the line to copy in notes. Off: you only hear it, and its keys light up on the keyboard. In the automatic mode it goes away while you play.", isOn: $settings.solo.writes).padding(.vertical, 6)
+                    Toggle("The line is on a staff", "You see the line to copy in notes, and its keys light up on the keyboard. Off: you only hear it. In the automatic mode it goes away while you play.", isOn: $settings.solo.writes).padding(.vertical, 6)
                     When(isOwn, "What you do with an idea", "“\(SoloStep.own.name)”") { Number("Then your own line", "How often the chords go round for a line that you make up. The app counts how many of its notes fit.", usual: Settings.first.solo.frees, $settings.solo.frees, own.matches == 0 ? 1...8 : 0...8) { $0 == 0 ? "not" : $0 == 1 ? "once round" : "\($0) times round" }.padding(.vertical, 6) }
                     Number("A silence is a gap from", "A silence this long in your own line is called a gap afterwards. Higher is easier.", usual: Settings.first.solo.rest, $settings.solo.rest, 1...16) { "\($0) beats on" }.padding(.vertical, 6)
                     When(!settings.autoSolo && !own.ways.isDisjoint(with: [.half, .varied]), SoloWay.half.name) {
@@ -335,13 +337,15 @@ struct SoloWays: Rowed {
                     Toggle("App plays the chords", "The chords sound under your line. Off: you keep them in mind.", isOn: $settings.solo.chords).padding(.vertical, 6)
                     Toggle("App plays the bass", "A bass line sounds under the chords.", isOn: $settings.solo.bass).padding(.vertical, 6)
                     Swing(swing: $settings.solo.swing)
-                    OnStart { Toggle(.metronome, isOn: $settings.metronome).padding(.vertical, 6) }
+                    OnStart { Toggle(.earMetronome, isOn: $settings.earMetronome).padding(.vertical, 6) }
                     OnStart { MetronomeBeatVolume().padding(.vertical, 6) }
                     OnStart { MetronomeSubdivisionVolume().padding(.vertical, 6) }
+                    OnStart { SameSoundRow().padding(.vertical, 6) }
                     OnStart { KeyboardBeatSoundRow().padding(.vertical, 6) }
                     OnStart { KeyboardSubdivisionSoundRow().padding(.vertical, 6) }
                     OnStart { IPadBeatSoundRow().padding(.vertical, 6) }
                     OnStart { IPadSubdivisionSoundRow().padding(.vertical, 6) }
+                    OnStart { HiddenSoundsRow().padding(.vertical, 6) }
                     OnStart { MetronomeListenTempoRow().padding(.vertical, 6) }
                     OnStart { MetronomeListenTimeSignatureRow().padding(.vertical, 6) }
                     OnStart { MetronomeListenRow().padding(.vertical, 6) }

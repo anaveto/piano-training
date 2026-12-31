@@ -76,8 +76,9 @@ struct Quiz: Codable, Equatable {
     /// Without the automatic mode: only these items; of a kind that none is chosen of, all.
     var chosen: Set<String> = []
     var keys = MusicKey.major.union(MusicKey.minor)
-    /// The first note stands on the staff, of a chord the lowest one, of a progression the first chord. The octave has to be right, too.
-    var given = true
+    /// When the first note stands on the staff, of a chord the lowest one, of a progression the first chord. The octave has to be right, too.
+    enum First: String, CaseIterable, Codable { case start = "At the very beginning", always = "Always", never = "Never" }
+    var first = First.start
     var exact = false
     /// How loud the bass note is that is asked for, and the chord above it (1 to 127).
     var bassLevel = 72, chordLevel = 40

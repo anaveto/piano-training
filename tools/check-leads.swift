@@ -1,12 +1,10 @@
 // Lead sheets: every tune with every way of playing in every key has chords of its symbols, under the tune and in reach of the hand; engraved,
 // and played exactly, each one is right.
-//   swiftc -O -swift-version 5 -I ../Verovio/include -L ../Verovio/macosx -o check-leads check-leads.swift(as main.swift) player.swift
-//   no-passages.swift ../PianoTraining/{Lead,Transposing,Harmony,Voicing,Quiz,Theory,TheoryOrder,KeyOrder,Harmonising,Solo,SoloSong,Ideas,SameTune,Song,Sheet,SheetSigns,Signs,SheetEdit,SheetNotation,TechniqueNotation,Engraver,Passage,Swing,Expression,Bank,Music,Evenness,Push,Kept,Day,Shade,ChordTypes,ChordOrder,Technique,Leaps,TechniqueForms,Rhythm,Sparing,OwnVerdict,Accompaniment,Ticks,NoteLog,Statistics,Scale,OwnChords,Notices,Library,Recall,Shift,SkillMap,Course,EarRows,Areas,FirstSteps,Pieces,Placement,Repertoire,Practice,Books,WorkTime,Returning}.swift; check-leads FILE.leads PART PARTS
+//   tools/session/build.sh OUT tools/check-leads.swift -O     with the keys of tools/player.swift
+//   check-leads FILE.leads PART PARTS
 // beside a folder `data`, see Engraver.swift.
 import Foundation
-import os
 
-let log = Logger(subsystem: "check", category: "leads")
 setvbuf(stdout, nil, _IOLBF, 0)
 var bad: [String: Int] = [:]
 func fail(_ kind: String, _ text: String) { bad[kind, default: 0] += 1; if bad[kind]! < 6 { print("BAD ", kind, text) } }

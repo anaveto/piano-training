@@ -80,9 +80,9 @@ struct ByEarStart: Rowed {
             When(!settings.autoByEar, "Automatic", "off") {
                 OnStart { LabeledContent("Levels and keys") { Button("Choose") { chooses?.wrappedValue = true }.buttonStyle(.borderless) }.padding(.vertical, 6) }
             }
-            Toggle("Show the first note", "The first note stands there from the beginning. Off: only your ear helps.", isOn: $settings.byEar.given).padding(.vertical, 6)
+            Choice("Show the first note", "When the first note stands there before you play. At the very beginning: until your first phrase was right. After that only your ear helps.", Quiz.First.allCases, $settings.byEar.first, \.rawValue).padding(.vertical, 6)
             Toggle(Words.octave.name, "Only the octave that you heard is right. Off: any octave, as long as you stay in it.", isOn: $settings.byEar.exact).padding(.vertical, 6)
-        } footer: { Text("Listen, then play the same in the same beat. The notes appear as you play.") }
+        } footer: { Text("Listen, then play the same in the same time. The page shows only what you played, and whether it was right.") }
     }
 }
 
@@ -92,14 +92,16 @@ struct ByEarBeat: Rowed {
 
     var rows: some Part {
         Section("Beat") {
-            Number(.tempo, usual: nil, $settings.byEar.tempo, 30...240, step: 5) { "\($0) quarter notes a minute" }.padding(.vertical, 6)
-            OnStart { Toggle(.metronome, isOn: $settings.metronome).padding(.vertical, 6) }
+            Tempo(.tempo, usual: nil, $settings.byEar.tempo, 30...240) { "\($0) quarter notes a minute" }.padding(.vertical, 6)
+            OnStart { Toggle(.earMetronome, isOn: $settings.earMetronome).padding(.vertical, 6) }
             OnStart { MetronomeBeatVolume().padding(.vertical, 6) }
             OnStart { MetronomeSubdivisionVolume().padding(.vertical, 6) }
+            OnStart { SameSoundRow().padding(.vertical, 6) }
             OnStart { KeyboardBeatSoundRow().padding(.vertical, 6) }
             OnStart { KeyboardSubdivisionSoundRow().padding(.vertical, 6) }
             OnStart { IPadBeatSoundRow().padding(.vertical, 6) }
             OnStart { IPadSubdivisionSoundRow().padding(.vertical, 6) }
+            OnStart { HiddenSoundsRow().padding(.vertical, 6) }
             OnStart { MetronomeListenTempoRow().padding(.vertical, 6) }
             OnStart { MetronomeListenTimeSignatureRow().padding(.vertical, 6) }
             OnStart { MetronomeListenRow().padding(.vertical, 6) }
@@ -191,16 +193,16 @@ struct PlayedView: View {
 struct AskedView: View {
     let trainer: Asker
     let settings: Settings
+    @Environment(\.horizontalSizeClass) private var size
 
     var body: some View {
         VStack(spacing: 14) {
-            Text(title).font(.title.bold()).lineLimit(1).minimumScaleFactor(0.6)
+            Text(title).font(.title.bold()).multilineTextAlignment(.center).lineLimit(size == .compact ? 2 : 1).minimumScaleFactor(0.6)
             if let name { Text(name).font(.title3).foregroundStyle(.secondary).lineLimit(1).minimumScaleFactor(0.6) }
             if let explained { Text(explained).font(.title3).foregroundStyle(.secondary).multilineTextAlignment(.center).lineLimit(4).minimumScaleFactor(0.7).frame(maxWidth: 820).padding(.horizontal, 20) }
             if let part = trainer.question?.part { PhrasesView(part: part, lost: trainer.heard.map { heard in heard.lost.map { $0 + part.phrases.lowerBound } } ?? [], color: settings.color(.wrong)) }
-            if let question = trainer.question, let example = question.example, question.kind.base == .hands {
-                if isOpen { ExampleView(example: example, isOpen: true).frame(maxHeight: .infinity) } else { Spacer() }
-            } else if let question = trainer.question, let example = question.example {
+            // Of what is played by ear in one's own way nothing stands there: it would tell.
+            if trainer.question?.kind.base == .hands { Spacer() } else if let question = trainer.question, let example = question.example {
                 PassageLayout {
                     ExampleView(example: example, isOpen: isOpen)
                     if question.choices.isEmpty {
@@ -219,7 +221,7 @@ struct AskedView: View {
             } else if let given = trainer.given {
                 PlayedView(answer: given, verdict: trainer.verdict, settings: settings, first: before, room: room, signature: trainer.question?.signature ?? 0, clef: trainer.question?.clef).frame(maxHeight: .infinity)
             } else {
-                NotationView(moments: shown, room: room, signature: trainer.question?.signature ?? 0, clef: trainer.question?.clef, size: Double(settings.staffSize) / 100).frame(maxHeight: .infinity)
+                NotationView(moments: shown, room: room, signature: trainer.question?.signature ?? 0, clef: trainer.question?.clef, size: Double(settings.staffSize) / 100, colors: colors).frame(maxHeight: .infinity)
             }
             if let figures = trainer.question?.figures { Text(figures).font(.system(size: 44, weight: .medium, design: .serif)) }
             // The chords by their places in the key, as far as they are found.
@@ -240,12 +242,13 @@ struct AskedView: View {
         .accessibilityLabel("Play again")
     }
 
-    private var isOpen: Bool { trainer.phase == .shown || trainer.helps || trainer.isNamed }
+    private var isOpen: Bool { trainer.isAnswerShown }
+    private var isByEar: Bool { trainer.course.subject != .theory }
 
     /// What the words and signs of the question mean: with what is new, and with the answer after a wrong one. In a check-up they are what is asked.
     private var explained: String? {
         let course = trainer.course
-        guard let question = trainer.question, trainer.isNamed || trainer.helps || (trainer.incorrect || trainer.isPassed) && trainer.phase == .shown, !(settings[autoQuiz: course.subject] && course.isPlacing) else { return nil }
+        guard let question = trainer.question, trainer.isNamed || trainer.helps || !isByEar && (trainer.incorrect || trainer.isPassed) && trainer.phase == .shown, !(settings[autoQuiz: course.subject] && course.isPlacing) else { return nil }
         return Quiz.explained(question.item)
     }
 
@@ -277,19 +280,19 @@ struct AskedView: View {
 
     private var shown: [[Written]] {
         guard let question = trainer.question else { return [] }
+        // After what is given all that was played.
+        if isByEar { return question.given + trainer.tried.map { $0.map { question.key.written($0.key).note } } }
         if question.side != nil { return question.given + (isOpen ? question.answer : []) }
-        if let part = question.part, question.want != nil {
-            // Of what is played in one's own way the notes stand there when it was lost, as many as can be read.
-            return trainer.phase == .shown && trainer.incorrect || trainer.helps ? Array(question.answer.prefix(18)) : part.form == .free ? question.given : []
-        }
         return isOpen ? question.answer : trainer.done >= question.given.count ? Array(question.answer.prefix(trainer.done)) : question.given
     }
+
+    private var colors: [[Color]] { !isByEar ? [] : (trainer.question?.given ?? []).map { $0.map { _ in .primary } } + trainer.tried.map { $0.map { settings.color($0.isRight ? .right : .wrong) } } }
 
     /// The staves for the whole answer, so that they stay while it grows.
     private var room: StaffLayout.Room {
         // On one staff the room is that of the staff and of the ledger lines next to it.
         if let clef = trainer.question?.clef, let step = trainer.question?.answer[0][0].step { return .init(steps: min(clef.bottom - 4, step)...max(clef.bottom + 12, step), count: 1) }
-        let steps = trainer.question?.answer.joined().map(\.step) ?? [], count = trainer.question.map { max($0.hidesCount ? 9 : 1, $0.answer.count + ($0.side == nil ? 0 : 1)) } ?? 1
+        let steps = (trainer.question?.answer.joined().map(\.step) ?? []) + (isByEar ? shown.joined().map(\.step) : []), count = trainer.question.map { max($0.hidesCount ? 9 : 1, $0.answer.count + (isByEar ? $0.given.count : $0.side == nil ? 0 : 1)) } ?? 1
         return .init(steps: min(28, steps.min() ?? 28)...max(38, steps.max() ?? 38), count: count, chords: trainer.question?.answer.contains { $0.count > 1 } == true)
     }
 
@@ -314,7 +317,8 @@ struct AskedView: View {
         // The tune's own chords stand above, unless the user found others.
         case .shown where question.tune != nil && (trainer.found.count != question.answer.count || trainer.found.map(\.name) == question.names): return question.tune!.title
         case .shown:
-            let all = [missing, question.says.isEmpty || question.names == [question.says] ? nil : question.says].compactMap { $0 }
+            // By ear the name of what is asked is told only once it was found.
+            let says = isByEar && !isOpen || question.says.isEmpty || question.names == [question.says] ? nil : question.says, all = [missing, says].compactMap { $0 }
             return all.isEmpty ? " " : all.joined(separator: ": ")
         case .answering where question.tune != nil: return check + "Play any chord that fits: \(trainer.reached) of \(question.answer.count)"
         case .answering:
@@ -379,8 +383,8 @@ struct PhrasesView: View {
 
 /// A passage and what is below it: in a small window the passage keeps the height in which it can be read, and what is below gives way as far as it can.
 private struct PassageLayout: Layout {
-    /// As wide as this the notes are large enough.
-    static let least = 500.0, space = 14.0
+    /// As wide as this the notes are large enough, where the window has the room.
+    static let least = 640.0, space = 14.0
 
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize { proposal.replacingUnspecifiedDimensions(by: CGSize(width: Self.least, height: 300)) }
 
@@ -422,22 +426,25 @@ struct ChoicesView: View {
     /// The key of the right one, once it may be seen.
     let right: Int?
     let choose: (Int) -> Void
+    @Environment(\.horizontalSizeClass) private var size
 
     var body: some View {
-        HStack(spacing: 10) {
+        // In a small window five answers beside each other need all of its width.
+        let isNarrow = size == .compact
+        HStack(spacing: isNarrow ? 4 : 10) {
             ForEach(choices.indices, id: \.self) { number in
                 Button { choose(number) } label: {
                     VStack(spacing: 4) {
                         Text(choices[number]).font(.title3.weight(.medium)).multilineTextAlignment(.center).lineLimit(4).minimumScaleFactor(0.7)
                         Text(["C", "D", "E", "F", "G"][number]).font(.headline).foregroundStyle(.secondary)
                     }
-                    .frame(maxWidth: .infinity, minHeight: 72).padding(.horizontal, 6)
+                    .frame(maxWidth: .infinity, minHeight: 72).padding(.horizontal, isNarrow ? 2 : 6)
                     .background(right == Question.keys[number] ? Color.accentColor.opacity(0.25) : Color.secondary.opacity(0.12), in: .rect(cornerRadius: 12)).contentShape(.rect)
                 }
                 .buttonStyle(.plain)
             }
         }
-        .padding(.horizontal, 20)
+        .padding(.horizontal, isNarrow ? 4 : 20)
     }
 }
 
@@ -539,8 +546,9 @@ struct QuizAsks: Rowed {
     private var own: Binding<Quiz> { $settings[dynamicMember: \.[quiz: subject]] }
 
     var rows: some Part {
-            Number(.tempo, usual: nil, own.tempo, 30...240, step: 5) { "\($0)" }
+            Tempo(.tempo, usual: nil, own.tempo, 30...240) { "\($0)" }
             Seconds(.pause, usual: Settings.first[quiz: subject].spacing, own.spacing, least: 0)
+            Only(subject == .notes) { Toggle(.earMetronome, isOn: $settings.earMetronome) }
         
     }
 }
@@ -553,7 +561,7 @@ struct QuizAnswers: Rowed {
 
     var rows: some Part {
             Toggle(.playAnswer, isOn: own.repeats)
-            Toggle(.showAnswer, isOn: own.shows)
+            Toggle(subject == .theory ? .showAnswer : .tellAnswer, isOn: own.shows)
         
     }
 }
@@ -594,7 +602,7 @@ struct QuizPicker: View {
     private func tunes(_ kind: Quiz.Kind) -> some View {
         let all = own.all.filter { Quiz.kind($0) == kind }, chosen = own.chosen.intersection(all).count
         return Section(kind.title) {
-            NavigationLink { WholeTunesPage(own: $own, kind: kind, all: all) } label: { LabeledContent("Tunes", value: chosen == 0 ? "All" : "\(chosen) chosen") }
+            NavigationLink { Same(WholeTunesPage(own: $own, kind: kind, all: all)) } label: { LabeledContent("Tunes", value: chosen == 0 ? "All" : "\(chosen) chosen") }
         }
     }
 
@@ -626,10 +634,11 @@ struct QuizPicker: View {
 }
 
 /// Which whole tunes come, the easy ones first; all where none is chosen.
-struct WholeTunesPage: View {
+struct WholeTunesPage: OpenPage {
     @Binding var own: Quiz
     let kind: Quiz.Kind
     let all: [String]
+    nonisolated var page: String { kind.rawValue }
     @State private var search = ""
 
     var body: some View {

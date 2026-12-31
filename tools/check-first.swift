@@ -1,12 +1,9 @@
 // The first steps of Sight reading: at every level in every key four full bars, each hand in its place on five notes, home at the end; engraved, and
 // played exactly, each one is right. A beginner goes through all stages and comes out at the easiest extracts.
-//   swiftc -O -swift-version 5 -I ../Verovio/include -L ../Verovio/macosx -o check-first check-first.swift(as main.swift) player.swift
-//   ../PianoTraining/FirstSteps.swift and those of check-quiz.swift
 // beside a folder `data`, see Engraver.swift; an empty folder as argument.
+//   tools/session/build.sh OUT tools/check-first.swift -O     with the keys of tools/player.swift
 import Foundation
-import os
 
-let log = Logger(OSLog.disabled)
 var bad = 0
 func expect(_ name: String, _ ok: Bool, _ more: @autoclosure () -> String = "") { print(ok ? "ok  " : "BAD ", name, ok ? "" : more()); if !ok { bad += 1 } }
 

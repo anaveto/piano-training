@@ -305,9 +305,9 @@ struct Harmony: Codable, Equatable {
         let id: String, progression: Progression, voicing: Voicing
         var keys: [Int]
         /// Where it stands on the way to the tempo that is set; nothing when it is put away. `anyway`: it comes all the same, without those that were played so already.
-        @MainActor func climb(_ tempo: Int, anyway: Set<String>? = nil, _ push: Push) -> Climb? {
+        @MainActor func climb(_ tempo: Int, anyway: Set<String>? = nil, reads: Bool = true, _ push: Push) -> Climb? {
             let start = min(push.firstTempo, tempo)
-            return Speeds.shared.climb(id, keys, start: start, upTo: tempo, push) ?? anyway.flatMap { Speeds.shared.climb(anyway: id, keys, start: start, most: tempo, had: $0, push) }
+            return Speeds.shared.climb(id, keys, start: start, upTo: tempo, reads: reads, push) ?? anyway.flatMap { Speeds.shared.climb(anyway: id, keys, start: start, most: tempo, had: $0, push) }
         }
     }
     var works: [Work] {
@@ -372,6 +372,8 @@ struct HarmonyExercise {
     let tensions: [(tick: Int, keys: Set<Int>)]
     /// The roots, for the app to play: key, beginning and end.
     let bass: [(key: Int, start: Int, end: Int)]
+    /// In which positions each chord can lie, where they come close to one another.
+    let positions: [Positions]
 
     /// `start`: which form the first chord takes. A short one comes several times, and all ends on the tonic, or in the key it goes to.
     init?(_ progression: Progression, _ voicing: Voicing, in key: MusicKey, tempo: Int, rounds: Int = 2, pattern: Harmony.Pattern = .held, own accompaniment: Accompaniment? = nil, start: Int = 0) {
@@ -385,11 +387,12 @@ struct HarmonyExercise {
         // Each round has the same notes.
         let voiced = chords.indices.map { index in index == chords.count - 1 && chords.last!.text != progression.chords.last!.text ? first.last! : first[index % progression.chords.count] }
         (self.progression, self.voicing, self.key) = (progression, voicing, key)
-        var sheet = Sheet(), symbols: [(Int, String, String, String)] = [], tensions: [(Int, Set<Int>)] = [], bass: [(Int, Int, Int)] = [], tick = 0
+        var sheet = Sheet(), symbols: [(Int, String, String, String)] = [], tensions: [(Int, Set<Int>)] = [], bass: [(Int, Int, Int)] = [], positions: [Positions] = [], tick = 0
         (sheet.tempo, sheet.isMinor) = (tempo, key.isMinor)
         for (chord, hands) in zip(chords, voiced) {
             symbols.append((tick, chord.symbol(in: key), chord.text, voicing.shown(hands, chord, in: key)))
             tensions.append((tick, Voicing.tensions(chord, in: key)))
+            if !voicing.near.isEmpty { positions.append(.init(tick: tick, staves: voicing.near, forms: voicing.positions(hands, chord, in: key))) }
             let root = chord.low(in: key), low = 36 + (Sheet.Pitch(step: root.letter, alter: root.alter).key + 8) % 12 - 8
             bass.append((low < 33 ? low + 12 : low, tick, tick + 480 * chord.beats))
             // The hand that has the chord; roots are held.
@@ -409,7 +412,7 @@ struct HarmonyExercise {
                 tick += ticks
             }
         }
-        (self.sheet, self.symbols, self.tensions, self.bass) = (sheet, symbols, tensions, bass)
+        (self.sheet, self.symbols, self.tensions, self.bass, self.positions) = (sheet, symbols, tensions, bass, positions)
     }
 
     private static func events(_ pitches: [Sheet.Pitch], _ ticks: Int, _ pattern: Harmony.Pattern, isTied: Bool = false) -> [Sheet.Event] {

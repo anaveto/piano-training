@@ -132,14 +132,15 @@ extension SoloExercise {
     // MARK: What is said of a step
 
     /// The second time round counts: the first one is there to get to know it.
-    func judged(step hits: [Hit]) -> Result {
+    func judged(step hits: [Hit], isWritten: Bool = true) -> Result {
         let hits = hits.filter { $0.beat > -0.55 && $0.beat < beats }, border = border, met = matched(hits.filter { $0.beat < border }, [0]), first = met.fits, own = hits.filter { $0.beat >= border }
         // How the idea was played back, by which it comes again: in copying alone the second time as well.
         let line = met.met / Double(max(1, met.asked + first.filter { $0 == 0 }.count))
         guard !own.isEmpty else { return Result(fits: first, right: 0, count: 1, text: "nothing was played after the first time", wrong: [copied], line: step == .copy ? 0 : line) }
         if step == .copy {
             let copy = matched(own, [copied])
-            return Result(fits: first + copy.fits, right: copy.met, count: max(1, copy.asked + copy.fits.filter { $0 == 0 }.count), text: "\(Int(copy.met.rounded(.down))) of \(copy.asked) notes of the idea", wrong: copy.wrong + zip(own, copy.fits).filter { $1 == 0 }.map(\.0.beat), half: copy.half)
+            return Result(fits: first + copy.fits, right: copy.met, count: max(1, copy.asked + copy.fits.filter { $0 == 0 }.count), text: ["\(Int(copy.met.rounded(.down))) of \(copy.asked) notes of the idea", isWritten ? named(copy.flaws) : nil].compactMap { $0 }.joined(separator: " · "),
+                          wrong: copy.wrong, half: copy.half)
         }
         let rest = judged(own: own, from: copied), gaps = gaps(own + (step == .change && change == .place ? [] : silent.map { Hit(key: 0, beat: $0.beat + copied, end: $0.end! + copied) }), from: copied), good = rest.count == 0 ? 0 : rest.right / Double(rest.count)
         // From the beginning of the second time on.

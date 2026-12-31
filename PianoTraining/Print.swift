@@ -793,10 +793,10 @@ struct Line {
         context.restoreGState()
     }
 
-    /// The line within the page, and its words free of all else.
+    /// The line within the page, and its words free of all else. `width` in hundredths of a millimetre, `size` in millimetres.
     fileprivate mutating func fit(_ width: CGFloat, _ size: Double) {
-        let end = bars.last?.upperBound ?? 0
-        if end > 1.005 * width { scale = 0.01 * width / end }
+        let end = bars.last?.upperBound ?? 0, share = scale / 0.01, width = width / share, size = size / share
+        if end > 1.005 * width { scale *= width / end }
         free(max(width, end), 25 * size)
         box = marks.reduce(CGRect.null) { $0.union(shown($1)) }
     }
@@ -892,10 +892,11 @@ final class PrintEngraver {
         defer { turn.unlock() }
         guard let toolkit else { throw PrintedScore.Unprintable(description: "no engraver") }
         enableLog(false)
-        /// `unit` is half the distance of two staff lines, in tenths of a millimetre.
+        /// `unit` is half the distance of two staff lines, in tenths of a millimetre. Verovio takes none above 12 and keeps the one before it: a larger staff is engraved with 12 and drawn larger.
+        let unit = min(12, 1.25 * size), share = 1.25 * size / unit, width = width / share
         func lay(_ xml: String, _ breaks: String, isLoose: Bool) throws -> [Line] {
             let options = """
-                {"pageWidth": \(Int(width / 10)), "pageHeight": 60000, "pageMarginTop": 0, "pageMarginBottom": 0, "pageMarginLeft": 0, "pageMarginRight": 0, "scale": 100, "unit": \(1.25 * size), \
+                {"pageWidth": \(Int(width / 10)), "pageHeight": 60000, "pageMarginTop": 0, "pageMarginBottom": 0, "pageMarginLeft": 0, "pageMarginRight": 0, "scale": 100, "unit": \(unit), \
                 "adjustPageHeight": true, "header": "none", "footer": "none", "svgViewBox": true, "font": "Bravura", "fontText": "Libre Bodoni", "mnumInterval": \(numbers == .bars ? 1 : 0), "breaks": "\(breaks)", \
                 "noJustification": \(isLoose), "minLastJustification": 0.0, "justifyVertically": false, "mdivAll": true}
                 """
@@ -905,7 +906,7 @@ final class PrintEngraver {
                 try autoreleasepool {
                     guard let text = vrvToolkit_renderToSVG(toolkit, page, false), let svg = Node.read(Data(bytes: text, count: strlen(text))) else { throw PrintedScore.Unprintable(description: "no drawing") }
                     var reader = LineReader(hidden: numbers == .none ? "mNum" : nil)
-                    return reader.read(svg)
+                    return reader.read(svg).map { var line = $0; line.scale *= share; return line }
                 }
             }
         }

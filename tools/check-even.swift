@@ -1,11 +1,11 @@
 // Checks the judge of evenness with players whose faults are known: trained pianists pass, and each fault that is heard is named.
-//   swiftc -O -swift-version 5 -parse-as-library -o check-even check-even.swift ../PianoTraining/Evenness.swift
+//   tools/session/build.sh OUT tools/check-even.swift -O
 //   ./check-even [recorded.json: lists of [key, milliseconds, velocity], each list one time through a figure of even notes]
 import Foundation
 
 var bad = 0
 func say(_ ok: Bool, _ text: String) { if !ok { bad += 1 }; print(ok ? "ok " : "BAD", text) }
-func normal(_ spread: Double) -> Double { spread * (-2 * log(Double.random(in: 1e-9...1))).squareRoot() * cos(2 * .pi * Double.random(in: 0...1)) }
+func normal(_ spread: Double) -> Double { spread * (-2 * Foundation.log(Double.random(in: 1e-9...1))).squareRoot() * cos(2 * .pi * Double.random(in: 0...1)) }
 
 /// Even notes, `four` to a beat, `length` seconds each, with a fault that changes the time and the loudness of some of them.
 func play(_ count: Int, _ length: Double, four: Int = 4, hands: Int = 2, time: Double = 0, loud: Double = 0, asked: ((Int) -> Double)? = nil, fault: (_ staff: Int, _ note: Int) -> (Double, Int) = { _, _ in (0, 0) }) -> [Evenness.Stroke] {

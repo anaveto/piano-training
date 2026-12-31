@@ -1,11 +1,10 @@
 // Checks the plain corrections of a page that was read from a picture.
+//   tools/session/build.sh OUT tools/check-scan.swift
 //   check-scan LIST FOLDER     LIST: lines of NAME, picture and what the reader wrote, with tabs between; FOLDER/NAME.json: bar, place and key before
 //   and after of every note, and the changes. LINES=1 prints the octave lines.     (Bravura.otf stands beside the program)
 import Foundation
 import ImageIO
-import os
 
-let log = Logger(subsystem: "check", category: "check")
 var failed = 0
 setvbuf(stdout, nil, _IOLBF, 0)
 func check(_ right: Bool, _ what: String) {

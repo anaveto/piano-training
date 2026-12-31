@@ -106,8 +106,8 @@ func played(_ own: SoloExercise, _ way: Play) -> (hits: [Strike], wrong: Set<Int
     var settings: Settings
     /// How the exercise is played that is counted off next.
     var way = Play.exact
-    /// Of the last one: when its first bar began, the beats counted before something sounded, the keys, the chords with a wrong one.
-    private(set) var begin = 0.0, counted = 0
+    /// Of the last one: when its first bar began, the seconds before something sounded, the keys, the chords with a wrong one.
+    private(set) var begin = 0.0, waited = 0.0
     private(set) var last: (hits: [Strike], wrong: Set<Int>) = ([], [])
     /// How many were counted off, and how many of them were begun.
     private(set) var counts = 0, begun = 0
@@ -134,6 +134,13 @@ func played(_ own: SoloExercise, _ way: Play) -> (hits: [Strike], wrong: Set<Int
     /// It is played, or counted off after the last one.
     var goes: Bool { trainer.phase == .playing || trainer.phase == .said && !trainer.verdict.isOpen }
 
+    /// The seconds that belong before the one at hand: as many beats as fill the time that is set, none before what the app plays; between two, `set`, there are two seconds to read.
+    func wait(after set: Int? = nil) -> Double {
+        let isHeard = trainer.from < 0 && trainer.from == trainer.exercise!.first, own = set ?? settings.countdown
+        let count = isHeard ? 0 : Double(own == 0 ? 4 : (own * trainer.tempo + 59) / 60) * 60 / Double(trainer.tempo)
+        return count + max(0.1, set.map { isHeard ? Double(max(2, $0)) : 2 - count } ?? settings.countWait)
+    }
+
     /// Until everything whose time has come has run, and what runs waits for its next moment.
     private func rest() async {
         for _ in 0..<20_000 {
@@ -153,7 +160,7 @@ func played(_ own: SoloExercise, _ way: Play) -> (hits: [Strike], wrong: Set<Int
         }
         if player.performed.count > counts {
             counts = player.performed.count
-            counted = Int(((player.performed.last!.at! - Clock.now - (trainer.phase == .playing ? settings.countWait : 0.1)) * Double(trainer.tempo) / 60).rounded())
+            waited = player.performed.last!.at! - Clock.now
         }
         if counts > begun, trainer.phase == .playing, let own = trainer.exercise {
             begun = counts
@@ -279,8 +286,8 @@ func files(_ folder: URL) -> [String] { ((try? FileManager.default.contentsOfDir
         await page.next()
         guard trainer.phase != .stopped, let exercise = trainer.exercise else { told.append("over"); break }
         met.insert(exercise.way)
-        let wanted = turn > 0 ? settings.beats(isSame: exercise.key.sharps == key?.sharps, bar: 4) : line && exercise.lead > 4 ? 0 : settings.countdown
-        if page.counted != wanted { odd.append("\(page.counted) beats counted, not \(wanted)") }
+        let wanted = page.wait(after: turn == 0 ? nil : exercise.key.sharps == key?.sharps ? settings.gapSame : settings.gap)
+        if abs(page.waited - wanted) > 0.01 { odd.append("\(page.waited) s before it, not \(wanted)") }
         key = exercise.key
         remember()
         page.watch = { if trainer.phase == .playing, own.isOpen { odd.append("asked while it is played") }; if trainer.phase == .playing { same("while it is played") } }
@@ -446,7 +453,7 @@ func files(_ folder: URL) -> [String] { ((try? FileManager.default.contentsOfDir
                 if trainer.from != bar || trainer.phase != .ready || page.begun != begun { odd.append("\(way), paused at \(at): goes on at \(trainer.from), \(trainer.phase)") }
                 page.start()
                 await page.go(0)
-                if trainer.exercise?.key != exercise.key || page.counted != (bar == exercise.first && bar < 0 ? 0 : 4) { odd.append("\(way), after the pause at \(at): \(page.counted) beats counted") }
+                if trainer.exercise?.key != exercise.key || abs(page.waited - page.wait()) > 0.01 { odd.append("\(way), after the pause at \(at): \(page.waited) s before it, not \(page.wait())") }
                 count += 1
             }
             await page.go { trainer.phase != .playing }
@@ -502,7 +509,7 @@ func files(_ folder: URL) -> [String] { ((try? FileManager.default.contentsOfDir
                         if notices.open != nil { odd.append("the next one at the same place") }
                     } else { notices.dismiss() }
                     if page.counts != begun + 1 || !page.goes { odd.append("counted off \(page.counts - begun) times, \(trainer.phase)") }
-                    if let own = trainer.exercise, page.counted < (own.first < 0 && holds ? 0 : 4) { odd.append("\(page.counted) beats counted") }
+                    if trainer.exercise != nil, page.waited < page.wait(after: holds ? nil : min(settings.gapSame, settings.gap)) - 0.01 { odd.append("\(page.waited) s before it") }
                 }
                 page.leave(); notices.dismiss(); _ = notices.gap(breakAfter: 0)
                 expect("\(holds ? "pop-ups" : "notices") \(asks ? "after the verdict" : "without the verdict") at \(tempo): one before each count-off, which comes whole and once\(odd.isEmpty ? "" : ": \(Set(odd).sorted())")", odd.isEmpty)

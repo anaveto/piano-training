@@ -47,7 +47,7 @@ struct RhythmStart: Rowed {
                         Choice("Exercise", "Read: play what is written. Echo: listen, then play the same. Polyrhythm: two rhythms at once, one in each hand.", Rhythm.Kind.allCases, $settings.rhythm.kind, \.rawValue)
                     }
                 } footer: {
-                    if settings.autoRhythm { Text("Play what is written. Where only a rhythm is written, any key counts: the right hand's keys begin at \(keyNames[own.split % 12])\(own.split / 12 - 1).") } else if own.kind == .echo { Text("The notes appear as you play.") }
+                    if settings.autoRhythm { Text("Play what is written. Where only a rhythm is written, any key counts: the right hand's keys begin at \(keyNames[own.split % 12])\(own.split / 12 - 1).") } else if own.kind == .echo { Text("The page shows only what you played, and whether it was right.") }
                 }
     }
 }
@@ -113,14 +113,17 @@ struct RhythmBeat: Rowed {
 
     var rows: some Part {
                 Section("Beat") {
-                    When(!settings.autoRhythm, "Automatic", "off") { Number(Words.tempo.name, "In 6/8, 9/8 and 12/8: dotted quarter notes.", usual: nil, $settings.rhythm.tempo, 20...300, step: 2) { "\($0) quarter notes a minute" }.padding(.vertical, 6) }
-                    OnStart { Toggle(.metronome, isOn: $settings.metronome).padding(.vertical, 6) }
+                    When(!settings.autoRhythm, "Automatic", "off") { Tempo(Words.tempo.name, "In 6/8, 9/8 and 12/8: dotted quarter notes.", usual: nil, $settings.rhythm.tempo, 20...300) { "\($0) quarter notes a minute" }.padding(.vertical, 6) }
+                    When(!settings.echoes, "Exercise", "other than Echo") { OnStart { Toggle(.metronome, isOn: $settings.metronome).padding(.vertical, 6) } }
+                    When(settings.echoes, "Exercise", "at Echo") { OnStart { Toggle(.earMetronome, isOn: $settings.earMetronome).padding(.vertical, 6) } }
                     OnStart { MetronomeBeatVolume().padding(.vertical, 6) }
                     OnStart { MetronomeSubdivisionVolume().padding(.vertical, 6) }
+                    OnStart { SameSoundRow().padding(.vertical, 6) }
                     OnStart { KeyboardBeatSoundRow().padding(.vertical, 6) }
                     OnStart { KeyboardSubdivisionSoundRow().padding(.vertical, 6) }
                     OnStart { IPadBeatSoundRow().padding(.vertical, 6) }
                     OnStart { IPadSubdivisionSoundRow().padding(.vertical, 6) }
+                    OnStart { HiddenSoundsRow().padding(.vertical, 6) }
                     OnStart { MetronomeListenTempoRow().padding(.vertical, 6) }
                     OnStart { MetronomeListenTimeSignatureRow().padding(.vertical, 6) }
                     OnStart { MetronomeListenRow().padding(.vertical, 6) }

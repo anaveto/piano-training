@@ -1,8 +1,7 @@
 // Chords that were played once, in every key and position, and the left hand of a bar under other chords.
 // FOLDER is empty.
+//   tools/session/build.sh OUT tools/check-own.swift
 import Foundation
-import os
-let log = Logger(OSLog.disabled)
 var failed = 0
 @MainActor func say(_ ok: Bool, _ text: String) { print("\(ok ? "ok  " : "BAD ") \(text)"); if !ok { failed += 1 } }
 

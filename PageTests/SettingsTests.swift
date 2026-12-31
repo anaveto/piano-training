@@ -1,0 +1,136 @@
+import Testing
+@testable import PianoTraining
+
+/// The one menu of the settings: how each page leads to it, and what it does with what is changed there.
+@MainActor @Suite(.serialized) struct SettingsTests {
+    /// From each training, the pieces and the repertoire it opens at the page of that one, and leads up to the whole menu.
+    @Test(arguments: Category.allCases.flatMap(\.places)) func opensAtItsTraining(_ place: Place) async throws {
+        let app = try await Visit()
+        try await app.tap(place.title)
+        try await app.tap("Settings")
+        #expect(app.bar == place.title)
+        try await app.back()
+        #expect(app.bar == "Settings")
+        try await app.tap("Done")
+        try await app.back()
+        try await app.see("Automatic practice")
+        try await app.close()
+    }
+
+    /// Without a keyboard, too: scales and exercises can be looked at, and a training that needs one does not open.
+    @Test func withoutAKeyboard() async throws {
+        let app = try await Visit()
+        Drawn.step("remove A")
+        try await app.wait(10, "Rhythm still opens") { Drawn.midi.connected == nil && app.one("Rhythm", .button)?.traits.contains(.notEnabled) == true }
+        try await app.tap("Scales and exercises")
+        try await app.tap("Settings")
+        #expect(app.bar == "Scales and exercises")
+        try await app.tap("Done")
+        Drawn.step("add A")
+        try await app.wait(10, "the keyboard does not come back") { Drawn.midi.connected != nil }
+        try await app.close()
+    }
+
+    /// The page of one piece leads to the settings of the pieces, and the piece still stands there after them.
+    @Test func ofOnePiece() async throws {
+        let note = Sheet.Event(pitches: [Sheet.Pitch(step: 28, alter: 0)], length: Sheet.Length(type: 1))
+        var work = Work(id: Pieces.newID(), sheet: Sheet(), source: .hand)
+        work.sheet.title = "Little tune"
+        work.sheet.bars = [Sheet.Bar(voices: [Sheet.Voice(staff: 0, events: [note])], clefs: [.treble, .bass], time: Sheet.Time(), sharps: 0)]
+        Pieces.shared.save(work)
+        defer { Pieces.shared.delete(work.id) }
+        let app = try await Visit()
+        try await app.tap("Learn a piece")
+        try await app.scroll(to: "Little tune", begins: true)
+        try await app.tap("Little tune", begins: true)
+        try await app.see("Line 1, ", begins: true)
+        try await app.tap("Settings")
+        #expect(app.bar == "Learn a piece")
+        try await app.back()
+        #expect(app.bar == "Settings")
+        try await app.tap("Done")
+        try await app.see("Line 1, ", begins: true)
+        try await app.wait(5, "its name") { app.bar == "Little tune" }
+        try await app.close()
+    }
+
+    /// The first page opens it at its top, with the pages that belong to no training.
+    @Test func opensAtItsTop() async throws {
+        let app = try await Visit()
+        try await app.tap("Settings")
+        #expect(app.bar == "Settings")
+        for name in ["Automatic practice", "Home screen and daily targets", "Sound and keyboard"] { #expect(app.one(name, .button)?.isHittable == true, "\(name)") }
+        try await app.close()
+    }
+
+    /// What is changed for another training, on the way through the menu, holds there.
+    @Test func changesAnotherTraining() async throws {
+        let app = try await Visit()
+        try await app.tap("Rhythm")
+        try await app.tap("Settings")
+        try await app.back()
+        try await app.scroll(to: "Sight reading", .button)
+        try await app.tap("Sight reading")
+        try await app.step("80% right, Target", up: true)
+        #expect(Store.shared.settings.target == 81)
+        try await app.tap("Done")
+        try await app.back()
+        try await app.tap("Sight reading")
+        try await app.scroll(to: "81% right, Target")
+        try await app.close()
+    }
+
+    // MARK: The search
+
+    /// A name, a part of one, another word and a mistyped one are found.
+    @Test(arguments: [("Beat volume", "Beat volume"), ("staccato", "Staccato: held for at most"), ("beep", "iPad beat sound"), ("time signature", "Listen time signature"), ("metronme", "Metronome"),
+                      ("Show them after", "Show them after"), ("Cm7♭5", "Cm7♭5")])
+    func isFound(_ text: String, _ name: String) async throws {
+        let app = try await Visit()
+        try await app.tap("Settings")
+        try await app.search(text)
+        try await app.see(name, begins: true)
+        try await app.close()
+    }
+
+    @Test func nothingIsFound() async throws {
+        let app = try await Visit()
+        try await app.tap("Settings")
+        try await app.search("xylophone")
+        try await app.see("Nothing found for “xylophone”.")
+        try await app.close()
+    }
+
+    /// What is found leads to its place, and is changed there alone.
+    @Test func leadsToItsPlace() async throws {
+        (Drawn.player.beatLevel, Drawn.player.subdivisionLevel) = (100, 100)
+        let app = try await Visit(), before = Store.shared.settings
+        try await app.tap("Settings")
+        try await app.search("Beat volume")
+        try await app.tap("Beat volume", begins: true)
+        #expect(["Count-off and metronome", "Sound and keyboard"].contains(app.bar))
+        try await app.wait(5, "the page does not go to it") { app.one("100%, Beat volume")?.isHittable == true }
+        try await app.step("100%, Beat volume", up: false)
+        try await app.see("95%, Beat volume")
+        #expect(Drawn.player.beatLevel == 95 && Drawn.player.subdivisionLevel == 100 && Store.shared.settings.changes(since: before).isEmpty)
+        // From a page below, over all settings.
+        try await app.search("staccato")
+        try await app.tap("Staccato: held for at most", begins: true)
+        #expect(app.bar == "Strictness")
+        try await app.wait(5, "the page does not go to it") { app.all.contains { $0.isHittable && $0.label!.contains("Staccato: held for at most") } }
+        try await app.close()
+    }
+
+    /// Behind a switch that is off it leads to the switch, and stands there once that is on.
+    @Test func behindASwitch() async throws {
+        let app = try await Visit(#"{"divides":false}"#)
+        try await app.tap("Settings")
+        try await app.search("Ticks between beats below")
+        try await app.tap("Ticks between beats below", begins: true)
+        try await app.wait(5, "the page does not go to the switch") { app.one("Ticks between slow beats")?.isHittable == true }
+        #expect(app.one("Ticks between beats below", begins: true) == nil)
+        try await app.turn("Ticks between slow beats")
+        try await app.see("Ticks between beats below", begins: true)
+        try await app.close()
+    }
+}

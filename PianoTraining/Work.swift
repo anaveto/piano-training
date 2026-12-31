@@ -63,6 +63,8 @@ extension Engine {
     var isOver: (() -> Bool)? { get set }
     /// Said where the page says what to do: of a question that went with a change of the settings.
     var gone: String? { get }
+    /// The lists beside the question may say what went wrong and what is being learned: not while a question by ear is open, as they would tell the answer.
+    var isTold: Bool { get }
     func enter()
     /// Begins, or asks again what stood open.
     func start(_ settings: Settings)
@@ -71,6 +73,7 @@ extension Engine {
 
 extension Asking {
     var hasBeat: Bool { false }
+    var isTold: Bool { true }
     func key(_ note: Int, _ down: Bool, at time: Double, velocity: Int) { key(note, down) }
 }
 
@@ -102,6 +105,7 @@ extension SightReader: Engine {
     func sustain(_ down: Bool, _ time: Double) { pedal(down, time) }
 }
 
+#if !RULES
 extension EnvironmentValues {
     /// While the work waits for the pedal: the sign for it; while it waits for the player's own verdict: the panel for that. Each page has a place at its
     /// lower end where nothing else stands then.
@@ -443,3 +447,4 @@ struct StartButton: View {
         .onPedal { if !isOff, !isCovered { start(true) } }
     }
 }
+#endif

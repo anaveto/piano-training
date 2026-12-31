@@ -83,8 +83,8 @@ func expect(_ name: String, _ ok: Bool) { print(ok ? "ok  " : "BAD ", name); if 
         let back = Rhythm.bends([(0, "accel."), (1920, "rit."), (3840, "")], own).bends
         expect("after an accelerando back to 1: \(back.map(\.to))", back.map(\.to) == [meant[2], 1])
         var drawn: [Set<Double>] = Array(repeating: [], count: 4)
-        for (at, (id, bars)) in [("slower", 4), ("slower", 8), ("faster", 4), ("faster", 8)].enumerated() { for _ in 0..<300 {
-            let bend = Rhythm.exercise(Skill.named[id]!, with: [], in: [Metre([4], 4)], bars: bars, .right, on: .tap, key: keys[7], tempo: 80, seed: bars, bending: own).bends[0]
+        for (at, (id, bars)) in [("slower", 4), ("slower", 8), ("faster", 4), ("faster", 8)].enumerated() { for seed in 0..<300 {
+            let bend = Rhythm.exercise(Skill.named[id]!, with: [], in: [Metre([4], 4)], bars: bars, .right, on: .tap, key: keys[7], tempo: 80, seed: seed, bending: own).bends[0]
             if (bend.end - bend.start >= 3840) == (at % 2 == 1) { drawn[at].insert(bend.to) }
         } }
         expect("on other notes near that: \(drawn.map { $0.sorted() })", zip(drawn, near).allSatisfy { $0 == Set($1) })

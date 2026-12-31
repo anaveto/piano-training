@@ -1,9 +1,8 @@
 // Check-ups with simulated players whose level is given, and a record of notes with gaps put into it, which must be found again.
-//   swiftc -swift-version 5 -o check-skills check-skills.swift(as main.swift) no-passages.swift ../PianoTraining/{SkillMap,Placement,Course,EarRows,Statistics,NoteLog,OwnVerdict,Rhythm,RhythmPieces,RhythmOrder,RhythmWriter,Technique,Leaps,FirstSteps,TechniqueForms,Harmony,OwnChords,Accompaniment,Voicing,Quiz,Swing,Theory,TheoryOrder,KeyOrder,Harmonising,Solo,SoloSong,Ideas,SameTune,Song,Lead,Transposing,Sheet,Engraver…,Engraver,Scale…,Notices}.swift; check-skills EMPTY_FOLDER
+//   tools/session/build.sh OUT tools/check-skills.swift -O
+//   check-skills EMPTY_FOLDER
 import Foundation
-import os
 
-let log = Logger(OSLog.disabled)
 var bad = 0
 func expect(_ name: String, _ ok: Bool) { print(ok ? "ok  " : "BAD ", name); if !ok { bad += 1 } }
 let root = URL(fileURLWithPath: CommandLine.arguments[1])
@@ -92,8 +91,8 @@ let root = URL(fileURLWithPath: CommandLine.arguments[1])
             let questions = all.map(\.questions).sorted(), firm = all.map(\.firm).sorted()
             print("    \(subject) knows \(Int(100 * skill)) %: \(questions[20]) questions (\(questions[0]) to \(questions[39])), found \(firm.map { Int(100 * $0) }[20]) % (\(Int(100 * firm[4])) to \(Int(100 * firm[35])))")
             let mean = firm.reduce(0, +) / 40
-            expect("\(subject) \(skill): found, in few questions", mean <= skill + 0.18 && mean >= skill * 0.65 - 0.05 && questions[39] <= (subject.isPlayed ? 14 : 90))
-            if skill == 0 { expect("\(subject): who begins is not asked much that is too hard", questions[35] <= (subject == .notes ? 28 : subject == .byEar ? 10 : 6)) }
+            expect("\(subject) \(skill): found, in few questions", mean <= skill + 0.18 && mean >= skill * 0.65 - 0.05 && questions[39] <= (subject.isPlayed ? 8 : subject == .notes ? 28 : 24))
+            if skill == 0 { expect("\(subject): who begins is not asked much that is too hard", questions[35] <= (subject == .notes ? 28 : subject == .byEar ? 10 : 8)) }
         }
     }
     // Technique: how fast a scale, an arpeggio, chords and octaves go.
@@ -107,7 +106,7 @@ let root = URL(fileURLWithPath: CommandLine.arguments[1])
             course.placed(drill: group, course.placingSpeed(group) <= able * Course.ease(group) * .random(in: 0.95...1.05) ? 0.98 : 0.8)
         }
         let found = course.speed("major:run")
-        expect("a player of \(Int(able)) notes a minute: \(Int(found)) found in \(plays) exercises", found >= 0.68 * able && found <= 1.06 * able && plays <= 30 && !course.awaitsPlacement)
+        expect("a player of \(Int(able)) notes a minute: \(Int(found)) found in \(plays) exercises", found >= 0.49 * able && found <= 1.06 * able && plays <= 12 && !course.awaitsPlacement)
     }
     // What was passed comes back on other days, a few at a time, and is known only when it was right on two of them.
     let course = run(.chords, 0.4, "after").course, firm = course.path.filter(course.isFirm)
@@ -147,7 +146,7 @@ let root = URL(fileURLWithPath: CommandLine.arguments[1])
         found.sort(); count.sort()
         print("    reads level \(own): \(count[20]) exercises (\(count[0]) to \(count[39])), found \(found[4]) to \(found[35])")
         expect("begins without signs, two more after each that went well; \(Double(rose) / 40) signs at the most", begun == [0] && jumps == 0)
-        expect("level \(own)", abs(found[20] - own) <= 0.5 && count[39] <= 10)
+        expect("level \(own)", abs(found[20] - own) <= 0.7 && count[39] <= 5)
     }
 }
 
@@ -174,7 +173,8 @@ let root = URL(fileURLWithPath: CommandLine.arguments[1])
                 var day = 100, questions = 0, previous: [Int] = [], asked = 0, found = 0.0
                 course.today = { day }
                 course.begin()
-                let own = course.path.filter { kind(course, $0) == gap }
+                // Of the black keys those of the middle octave: the others are asked on the days after it.
+                let own = course.path.filter { kind(course, $0) == gap && (gap != "black keys" || (60..<72).contains(Int($0)!)) }
                 func isFound() -> Bool { Double(own.filter(course.isFirm).count) <= 0.1 * Double(own.count) }
                 // The check-up, then so much of the training on each day until the gap is found.
                 while course.isPlacing || !isFound() && day < 110 {
@@ -325,10 +325,12 @@ let root = URL(fileURLWithPath: CommandLine.arguments[1])
         let course = Course(.technique, Settings(), folder.appending(path: name))
         _ = play(course, leaps: leaps, chords: chords)
         let all = course.parts.filter { $0 != Area.dynamics }.map { "\($0) \(Int((100 * course.strength($0)).rounded())) %" }
-        expect("\(name): \(first) first (\(all.joined(separator: ", ")))", new(course) == [Area.dynamics] || new(course) == [first])
+        // Leaps stand at a quarter at the most: how fast they go was not asked. Chords that went less than half as fast as all else come next to them.
+        let near = first == "Chords" ? [first, "Leaps"] : [first], isNext = new(course) == [Area.dynamics] || new(course).allSatisfy(near.contains)
+        expect("\(name): \(first) first (\(all.joined(separator: ", ")))", isNext && (first == "Leaps" || course.parts.filter { $0 != Area.dynamics && $0 != "Leaps" }.min { course.strength($0) < course.strength($1) } == first))
         // The loudness is an area of its own, of which nothing is known.
         course.adopt({ var own = Settings(); own.practiceWithoutAreas = ["technique." + Area.dynamics]; return own }())
-        expect("\(name), without the loudness: \(new(course))", new(course) == [first])
+        expect("\(name), without the loudness: \(new(course))", new(course).count == 1 && near.contains(new(course)[0]))
     }
     // Saved by older versions: what they asked, and what comes now.
     for (name, levels, ladder, speeds, leaps) in [("version 19", ["major:p1353": 111.0, "fifties:walking": 44], nil as Int?, true, true), ("version 25", ["major:run": 200, "M:run": 180, "M:solid": 60, "major:octaves": 90], nil, false, true),

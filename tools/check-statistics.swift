@@ -1,9 +1,8 @@
 // Counts answers over several days in a folder of its own, and reads them back as a new start of the app does.
-//   swiftc -swift-version 5 -o check-statistics check-statistics.swift(as main.swift) ../PianoTraining/RepertoireNext.swift and those of check-course.swift; check-statistics EMPTY_FOLDER
+//   tools/session/build.sh OUT tools/check-statistics.swift
+//   check-statistics EMPTY_FOLDER
 import Foundation
-import os
 
-let log = Logger(OSLog.disabled)
 var bad = 0
 func expect(_ name: String, _ ok: Bool) { print(ok ? "ok  " : "BAD ", name); if !ok { bad += 1 } }
 @MainActor func go() {

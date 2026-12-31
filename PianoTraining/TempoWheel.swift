@@ -1,0 +1,146 @@
+import SwiftUI
+import UIKit
+
+/// A tempo: a few usual ones to tap, and under them iOS's own picker wheel, laid on its side so that it takes one line.
+struct Tempo: Row {
+    let words: Words
+    @Binding var value: Int
+    let range: ClosedRange<Int>
+    let text: (Int) -> String
+
+    static let usual = [30, 60, 90, 120, 160, 200]
+
+    init(_ words: Words, usual: Int?, _ value: Binding<Int>, _ range: ClosedRange<Int>, text: @escaping (Int) -> String) {
+        (self.words, _value, self.range, self.text) = (words.usual(usual.map(text)), value, range, text)
+    }
+    init(_ name: String, _ about: String?, usual: Int?, _ value: Binding<Int>, _ range: ClosedRange<Int>, text: @escaping (Int) -> String) {
+        self.init(Words(name, about), usual: usual, value, range, text: text)
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(alignment: .firstTextBaseline) {
+                Text(words.name)
+                Spacer(minLength: 12)
+                Text(text(value)).foregroundStyle(.secondary).monospacedDigit().multilineTextAlignment(.trailing)
+            }
+            Explanation(about: words.about)
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 8) { presets(Self.usual) }
+                // Large text: in two lines.
+                VStack(alignment: .leading, spacing: 8) {
+                    HStack(spacing: 8) { presets(Array(Self.usual.prefix(3))) }
+                    HStack(spacing: 8) { presets(Array(Self.usual.suffix(3))) }
+                }
+            }
+            Wheel(value: $value, range: range, name: words.name, text: text)
+        }
+    }
+
+    private func presets(_ tempos: [Int]) -> some View {
+        ForEach(tempos.filter(range.contains), id: \.self) { tempo in
+            Button { value = tempo } label: { Text("\(tempo)").monospacedDigit().lineLimit(1).fixedSize().frame(minWidth: 34) }
+                .buttonStyle(.bordered).accessibilityLabel("\(tempo), \(words.name)")
+        }
+    }
+}
+
+/// `UIPickerView` turned by a quarter: momentum, settling, ticks and VoiceOver are those of the Clock app. The greater numbers are on the right.
+private struct Wheel: UIViewRepresentable {
+    @Binding var value: Int
+    let range: ClosedRange<Int>, name: String, text: (Int) -> String
+    /// From one number to the next, and how high the line is.
+    @ScaledMetric(relativeTo: .title3) private var spacing: CGFloat = 46
+    @ScaledMetric(relativeTo: .title3) private var height: CGFloat = 40
+
+    func makeCoordinator() -> Keeper { Keeper(self) }
+
+    func makeUIView(context: Context) -> Side {
+        let side = Side()
+        (side.picker.dataSource, side.picker.delegate) = (context.coordinator, context.coordinator)
+        side.picker.selectRow(context.coordinator.stands - range.lowerBound, inComponent: 0, animated: false)
+        return side
+    }
+
+    func updateUIView(_ side: Side, context: Context) {
+        let keeper = context.coordinator, before = keeper.wheel
+        keeper.wheel = self
+        side.picker.isUserInteractionEnabled = context.environment.isEnabled
+        side.alpha = context.environment.isEnabled ? 1 : 0.4
+        let isOther = before.range != range || before.spacing != spacing
+        if isOther { side.picker.reloadAllComponents() }
+        // Only what was set elsewhere moves it: a wheel that is turning is left alone.
+        let wanted = min(range.upperBound, max(range.lowerBound, value))
+        guard isOther || wanted != keeper.stands else { return }
+        keeper.stands = wanted
+        side.picker.selectRow(wanted - range.lowerBound, inComponent: 0, animated: !isOther && side.window != nil)
+    }
+
+    func sizeThatFits(_ proposal: ProposedViewSize, uiView: Side, context: Context) -> CGSize? {
+        CGSize(width: proposal.width.flatMap { $0.isFinite ? $0 : nil } ?? 380, height: height)
+    }
+
+    final class Side: UIView {
+        let picker = UIPickerView()
+        /// What the picker keeps free on both sides of its rows.
+        private let margin: CGFloat = 9
+
+        init() {
+            super.init(frame: .zero)
+            clipsToBounds = true
+            picker.transform = CGAffineTransform(rotationAngle: -.pi / 2)
+            addSubview(picker)
+        }
+        required init?(coder: NSCoder) { nil }
+
+        override func layoutSubviews() {
+            super.layoutSubviews()
+            picker.bounds = CGRect(x: 0, y: 0, width: bounds.height + 2 * margin, height: bounds.width)
+            picker.center = CGPoint(x: bounds.midX, y: bounds.midY)
+        }
+    }
+
+    /// A number on the wheel, upright again.
+    private final class Digits: UIView {
+        let label = UILabel()
+
+        init() {
+            super.init(frame: .zero)
+            label.font = UIFontMetrics(forTextStyle: .title3).scaledFont(for: .monospacedDigitSystemFont(ofSize: 20, weight: .regular))
+            label.textAlignment = .center
+            label.transform = CGAffineTransform(rotationAngle: .pi / 2)
+            addSubview(label)
+        }
+        required init?(coder: NSCoder) { nil }
+
+        override func layoutSubviews() {
+            super.layoutSubviews()
+            label.bounds = CGRect(x: 0, y: 0, width: bounds.height, height: bounds.width)
+            label.center = CGPoint(x: bounds.midX, y: bounds.midY)
+        }
+    }
+
+    final class Keeper: NSObject, UIPickerViewDataSource, UIPickerViewDelegate, UIPickerViewAccessibilityDelegate {
+        var wheel: Wheel
+        /// The number that the wheel stands on, or turns to.
+        var stands: Int
+
+        init(_ wheel: Wheel) { (self.wheel, stands) = (wheel, min(wheel.range.upperBound, max(wheel.range.lowerBound, wheel.value))) }
+
+        func numberOfComponents(in pickerView: UIPickerView) -> Int { 1 }
+        func pickerView(_ pickerView: UIPickerView, numberOfRowsInComponent component: Int) -> Int { wheel.range.count }
+        func pickerView(_ pickerView: UIPickerView, rowHeightForComponent component: Int) -> CGFloat { wheel.spacing }
+        func pickerView(_ pickerView: UIPickerView, widthForComponent component: Int) -> CGFloat { wheel.height }
+        func pickerView(_ pickerView: UIPickerView, viewForRow row: Int, forComponent component: Int, reusing view: UIView?) -> UIView {
+            let digits = view as? Digits ?? Digits(), number = wheel.range.lowerBound + row
+            digits.label.text = "\(number)"
+            (digits.isAccessibilityElement, digits.accessibilityLabel) = (true, wheel.text(number))
+            return digits
+        }
+        func pickerView(_ pickerView: UIPickerView, didSelectRow row: Int, inComponent component: Int) {
+            stands = wheel.range.lowerBound + row
+            wheel.value = stands
+        }
+        func pickerView(_ pickerView: UIPickerView, accessibilityLabelForComponent component: Int) -> String? { wheel.name }
+    }
+}

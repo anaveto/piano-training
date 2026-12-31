@@ -90,23 +90,24 @@ for item in Solo().items() where Solo.split(item) == nil && Songs.split(item) ==
 
 // A line to copy, then one's own: written, within reach, of notes that fit; exact all is right, and each part counts by itself.
 var lines = 0
-/// The bar that is counted before the user's part, and nothing of the app in it.
+/// The beats that are counted before the user's part, and nothing of the app in them.
 func turns(_ own: SoloExercise, _ name: String) {
+    let count = Double(own.count)
     for beat in stride(from: -own.lead, to: own.beats, by: 0.5) {
-        let bar = Int((beat / 4).rounded(.down)), left = 4 - Int((beat - Double(4 * bar)).rounded(.down)), isCounted = own.way == .fours ? bar >= 0 && bar % 8 == 3 && bar + 1 < own.bars : bar == -1
+        let whole = beat.rounded(.down), isFours = own.way == .fours && beat >= 0, next = isFours ? 32 * (whole / 32).rounded(.down) + 16 : 0, left = Int(next - whole), isCounted = left > 0 && left <= (isFours ? min(16, own.count) : own.way == .fours ? 0 : own.count) && next < own.beats
         if own.left(at: beat) != (isCounted ? left : nil) { fail("\(name): \(own.left(at: beat) ?? 0) beats left at \(beat)") }
-        if own.way != .fours, own.stage(at: beat) != (beat < -4 ? .listen : beat < 0 ? .count : beat < own.copied ? .copy : .own) { fail("\(name): \(own.stage(at: beat)) at \(beat)") }
+        if own.way != .fours, own.stage(at: beat) != (beat < -count ? .listen : beat < 0 ? .count : beat < own.copied ? .copy : .own) { fail("\(name): \(own.stage(at: beat)) at \(beat)") }
     }
-    if own.way != .fours, let note = (own.backing + own.phrases).first(where: { $0.off > -4 && $0.on < 0 }) { fail("\(name): \(note) in the bar that is counted") }
+    if own.way != .fours, let note = (own.backing + own.phrases).first(where: { $0.off > -count && $0.on < 0 }) { fail("\(name): \(note) in the beats that are counted") }
 }
 var counted: Set<Int> = [], traded: Set<Int> = []
 for progression in Progression.all {
     guard let key = progression.keys.first else { continue }
-    for rounds in 1...3 { turns(SoloExercise(progression, .tones, in: key, plan: .init(matches: rounds, frees: rounds)), "\(progression.title), \(rounds) rounds") }
+    for rounds in 1...3 { for count in [1, 2, 4, 7, 14, 28] { for listens in [true, false] { turns(SoloExercise(progression, .tones, in: key, plan: .init(listens: listens, matches: rounds, frees: rounds), count: count), "\(progression.title), \(rounds) rounds, \(count) counted") } } }
     counted.insert(progression.bars)
-    if SoloWay.fours.suits(progression) { for bars in [4, 16, 24] { let own = SoloExercise(progression, .fours, in: key, bars: bars); traded.insert(own.bars); turns(own, "\(progression.title), fours over \(own.bars) bars") } }
+    if SoloWay.fours.suits(progression) { for bars in [4, 16, 24] { for count in [1, 4, 14, 28] { let own = SoloExercise(progression, .fours, in: key, bars: bars, count: count); traded.insert(own.bars); turns(own, "\(progression.title), fours over \(own.bars) bars, \(count) counted") } } }
 }
-print("a bar counted before the user's part: progressions of \(counted.sorted()) bars with 1 to 3 rounds, fours over \(traded.sorted()) bars")
+print("1 to 28 beats counted before the user's part: progressions of \(counted.sorted()) bars with 1 to 3 rounds, fours over \(traded.sorted()) bars")
 for (progression, _) in Progression.ladder(.both) {
     for way in SoloWay.allCases where way != .fours && way.suits(progression) {
         for key in progression.keys where abs(key.sharps) < 5 {
@@ -205,16 +206,16 @@ func songs() {
                 let home = Together.tonic(exercise.key)
                 if length == 0, Set(exercise.progression.chords.map { "\((home + $0.semitones) % 12):\($0.type.rawValue)" }) != Set(entry.chords) { fail("\(name): other chords than in the list") }
                 if exercise.moments[0].from != 0 || exercise.moments.last!.to != exercise.beats || zip(exercise.moments, exercise.moments.dropFirst()).contains(where: { $0.to != $1.from }) { fail("\(name): the chords leave a hole") }
-                if exercise.backing.isEmpty || exercise.backing.contains(where: { $0.on < -exercise.listened - exercise.modelled - 0.01 || $0.off <= $0.on || $0.off > exercise.beats + 0.01 || !(28...84).contains($0.key) }) { fail("\(name): what the app plays: \(exercise.backing.first { $0.off <= $0.on || !(28...84).contains($0.key) }.map { "\($0)" } ?? "")") }
+                if exercise.backing.isEmpty || exercise.backing.contains(where: { $0.on < -exercise.lead - 0.01 || $0.off <= $0.on || $0.off > exercise.beats + 0.01 || !(28...84).contains($0.key) }) { fail("\(name): what the app plays: \(exercise.backing.first { $0.off <= $0.on || !(28...84).contains($0.key) }.map { "\($0)" } ?? "")") }
                 // The chords run on through every bar.
                 for bar in 0..<exercise.bars where !exercise.backing.contains(where: { $0.on < exercise.bar * Double(bar + 1) && $0.off > exercise.bar * Double(bar) }) { fail("\(name): bar \(bar + 1) is silent") }
                 if exercise.phrases.contains(where: { $0.on >= 0 || $0.on < -exercise.lead || !(40...100).contains($0.key) }) { fail("\(name): the tune sounds where it should not") }
                 if exercise.lead - exercise.listened - exercise.modelled < 2.99 { fail("\(name): \(exercise.lead - exercise.listened - exercise.modelled) beats are counted") }
-                if exercise.phrases.contains(where: { $0.off > -exercise.modelled + 0.01 }) { fail("\(name): it sounds while it is played back") }
+                if exercise.phrases.contains(where: { $0.off > -exercise.modelled - exercise.counted + 0.01 }) { fail("\(name): it sounds while it is counted or played back") }
                 let heard = Int(exercise.modelled / exercise.bar)
                 if way == .chorus { models[heard, default: 0] += 1; if model(exercise).count < 4 { fail("\(name): its first bars have \(model(exercise).count) notes") } }
                 if exercise.modelled != (way == .chorus ? (heard == 8 ? 8 : 4) * exercise.bar : way == .varied && exercise.bars <= 16 ? exercise.beats : 0) { fail("\(name): \(exercise.modelled) beats are played back") }
-                if way == .chorus { if exercise.written != nil || exercise.listened != exercise.modelled { fail("\(name): a tune on the staff") } } else {
+                if way == .chorus { if exercise.written != nil || !(exercise.modelled...exercise.modelled + exercise.counted).contains(exercise.listened) { fail("\(name): a tune on the staff") } } else {
                     guard let sheet = exercise.written, sheet.bars.count == exercise.bars else { fail("\(name): not on the staff"); continue }
                     for bar in sheet.bars.indices where sheet.excess(bar) != 0 { fail("\(name): bar \(bar + 1) \(sheet.excess(bar))") }
                     let four = exercise.half / exercise.bar
