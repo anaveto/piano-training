@@ -6,7 +6,7 @@ var bad = 0
 func expect(_ name: String, _ ok: Bool, _ more: String = "") { if !ok { bad += 1 }; print(ok ? "ok  " : "BAD ", name, more) }
 
 /// A player of the automatic mode. `first`: the share of notes that the first key finds, by the level of the melody and the number of melodies played.
-@MainActor func play(_ melodies: Int, seed: Int, _ first: (Int, Int) -> Double) -> (levels: [Int], right: [Bool], seconds: Double, course: Course) {
+@MainActor func play(_ melodies: Int, seed: Int, _ first: @escaping (Int, Int) -> Double) -> (levels: [Int], right: [Bool], seconds: Double, course: Course) {
     var settings = Settings()
     settings.autoByEar = true
     let (r, _, _, hand) = session(.byEar, settings)
