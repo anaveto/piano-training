@@ -478,7 +478,7 @@ struct Finder: Sendable {
         let pieces = typed.split(whereSeparator: \.isWhitespace).map(String.init)
         var asked = Spelling.words(typed)
         guard !asked.isEmpty || !pieces.isEmpty else { return [] }
-        let title = asked.joined(separator: " ")
+        var title = asked.joined(separator: " ")
 
         // The longest run of pieces that is a chord or a key.
         var chord: [Spot] = [], together: String?
@@ -508,7 +508,7 @@ struct Finder: Sendable {
         for (at, word) in asked.enumerated() where word != together { asked[at] = mended(word) }
         // A word that neither the app nor the language has, "asdf", and that no word is near to, leaves what the others find.
         let told = asked.filter { $0 == together || $0.count < 3 || small.contains($0) || meaning?.rank($0) != nil || Letters($0).isSign || !meant($0).isEmpty }
-        if told.contains(where: { !small.contains($0) }) { asked = told }
+        if told.count < asked.count, told.contains(where: { !small.contains($0) }) { asked = told; title = told.joined(separator: " ") }
         let run = together.flatMap { asked.firstIndex(of: $0) }
         var near = near(asked)
         // A sign alone, "C#", means itself: no other chord or key is near to it.
