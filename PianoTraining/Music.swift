@@ -709,6 +709,7 @@ struct Settings: Codable, Equatable {
     var noteItems: [String] {
         // On the keys that there are.
         let low = room.isWhole ? autoLow : max(autoLow, room.range.lowerBound), high = room.isWhole ? max(autoLow, autoHigh) : min(max(autoLow, autoHigh), room.range.upperBound)
+        // Notes that are set higher or lower than the keys there are wait for a keyboard that has them.
         guard low <= high else { return [] }
         var groups = Self.byUse.map { $0.filter((low...high).contains) }
         // Where none of the first octave is wanted, it begins with white keys of the next one all the same.

@@ -144,6 +144,17 @@ import Testing
         engine.stop()
     }
 
+    /// The range that is set for Notes lies above or below all keys: its notes wait, chords by ear are asked, and nothing ends the app.
+    @Test(arguments: [(84, 108), (21, 40), (84, 84), (72, 108)]) func theRangeLiesElsewhere(_ low: Int, _ high: Int) async throws {
+        let own = settings(25) { ($0.autoLow, $0.autoHigh) = (low, high) }, statistics = Statistics(scratch.appending(path: UUID().uuidString)), course = Course(.notes, own, scratch.appending(path: UUID().uuidString))
+        #expect(own.noteItems.isEmpty == (low != 72) && course.waitsForKeys && !course.path.isEmpty)
+        #expect(!settings(88) { ($0.autoLow, $0.autoHigh) = (low, high) }.noteItems.isEmpty)
+        let engine = EarTrainer(Player(), statistics, course)
+        engine.enter(); engine.start(own)
+        for number in 1...3 { #expect(await engine.answer(statistics, on: own.room), "\(number): \(engine.stands ?? "nothing is asked")") }
+        engine.stop()
+    }
+
     /// Improvisation by its rules: the line to copy lies on the keys, and copied there it is right.
     @Test(arguments: [("scale", "I7*4-IV7*2-I7*2-V7-IV7-I7-V7"), ("guide", "ii7-V7-Imaj7*2"), ("tones", "I-V-vi-IV"), ("motif", "vi-IV-I-V")], sizes)
     func improvisedOnItsKeys(_ piece: (way: String, progression: String), _ keys: Int) async throws {
@@ -178,11 +189,12 @@ import Testing
     }
 
     /// The octave is told by all keys together. A button has moved the keys and nobody has said so: both hands begin with the same note, and it is right where it is written.
-    @Test func theOctaveIsTold() throws {
+    @Test(arguments: [0, 2]) func theOctaveIsTold(_ shift: Int) throws {
         let piece = try sheet([(0, "C5:4 D5:4 E5:4 C5:4 | G4:4 C5:4 E5:4 D5:4"), (1, "C4:1 | C4:1")]).engraved(theEngraver, tolerant: true).piece
+        let settings = settings(25) { ($0.options.transposes, $0.options.shift) = (shift != 0, shift) }
         func judged(_ by: Int, _ change: ([Hit]) -> [Hit] = { $0 }) -> Passage {
             Room.moved = 0
-            let passage = Passage(piece, settings(25), tempo: 60, extract: ("x", "", 1))
+            let passage = Passage(piece, settings, tempo: 60, extract: ("x", "", 1))
             passage.schedule(start: 10, tick: 0.5 / 480)
             play(passage, change(exact(passage).map { Hit(key: $0.key - passage.lift + by, on: $0.on, off: $0.off) }))
             return passage
@@ -193,12 +205,14 @@ import Testing
         for wrong in [1, 4, 6] {
             let own = judged(-12) { hits in hits.enumerated().map { index, hit in index == wrong ? Hit(key: hit.key + 12, on: hit.on, off: hit.off) : hit } }
             #expect(own.marks.count { $0 == .wrong } <= 1, "\(wrong): \(row(own))")
+            // The keys before it have told the octave.
+            if wrong > 1 { #expect(!own.extras.isEmpty, "\(wrong): \(row(own))") }
         }
         // A key that still belongs to the music before tells nothing.
-        let own = Passage(piece, settings(25), tempo: 60, extract: ("x", "", 1))
+        let own = Passage(piece, settings, tempo: 60, extract: ("x", "", 1))
         own.schedule(start: 10, tick: 0.5 / 480)
         Room.moved = 0
-        _ = own.own(72, at: 9.95)
+        _ = own.own(72 + shift, at: 9.95)
         play(own, exact(own))
         #expect(own.extras.isEmpty && own.marks.allSatisfy { $0 == nil || $0 == .right }, "\(row(own))")
     }
@@ -217,7 +231,7 @@ import Testing
     }
 
     /// Three octaves go to a keyboard with 37 keys and not to one with 25; more waits for more.
-    @Test func whatWaits() {
+    @Test func whatWaits() throws {
         func items(_ keys: Int) -> Set<String> { Set(Course(.technique, settings(keys), scratch.appending(path: UUID().uuidString)).path) }
         let sets = [25, 32, 37, 49, 61, 88].map(items)
         for (small, large) in zip(sets, sets.dropFirst()) { #expect(small.isSubset(of: large) && small.count < large.count) }
@@ -227,8 +241,8 @@ import Testing
         #expect(sets[0].contains(c) && !sets[0].contains(d) && sets[2].contains(d))
         // What the table says holds for the notes.
         for item in sets[0] {
-            let (group, key) = Drill.split(item)!, keys = Drill(group)!.fitted(in: key, Room(keys: 25)).hands(in: key).joined().joined().map(\.key)
-            if Drill(group)!.form != .reach { #expect(Room(keys: 25).fits(keys), "\(item)") }
+            let (group, key) = try #require(Drill.split(item)), drill = try #require(Drill(group)), keys = drill.fitted(in: key, Room(keys: 25)).hands(in: key).joined().joined().map(\.key)
+            if drill.form != .reach { #expect(Room(keys: 25).fits(keys), "\(item)") }
         }
     }
 
@@ -237,7 +251,15 @@ import Testing
         let items = Settings().harmony.items()
         for item in items.shuffled().prefix(400) { #expect(Voiced.isLying(item, Room(keys: 37)), "\(item)") }
         let small = Room(keys: 25)
-        await withCheckedContinuation { done in Voiced.measure(items, on: small) { done.resume() } }
+        // Two trainings ask at the same time, and both are told; what is known is not looked at again.
+        var told = 0, asked = 0
+        while !Voiced.knows(items, on: small) {
+            asked += 2
+            for _ in 0..<2 { Voiced.measure(items, on: small) { told += 1 } }
+            while told < asked { try await Task.sleep(for: .milliseconds(50)) }
+        }
+        Voiced.measure(items, on: small) { told += 1 }
+        #expect(told == asked)
         let left = items.filter { Voiced.lies($0, on: small) }
         #expect(left.count > items.count / 2 && left.count < items.count)
         #expect(left.shuffled().prefix(100).allSatisfy { Voiced.isLying($0, small) })
