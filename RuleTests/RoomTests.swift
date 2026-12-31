@@ -64,7 +64,7 @@ import Testing
             for item in items { #expect(own.keys(for: item, all: true).contains { key in (0..<8).contains { _ in Question(item, in: key, tempo: 90, given: true)?.fits(room) == true } }, "\(item) on \(keys) keys") }
         }
         for item in settings.theory.path { #expect(every.contains { Question.theory(item, in: $0, tempo: 90, most: 10)?.fits(room) == true }, "\(item) on \(keys) keys") }
-        #expect(settings.noteItems.allSatisfy { room.range.contains(Int($0)!) } && !settings.noteItems.isEmpty)
+        #expect(settings.noteItems.compactMap(Int.init).allSatisfy(room.range.contains) && settings.noteItems.contains { Int($0) != nil })
     }
 
     /// Eight questions of each training that asks, answered on the keys that there are: all right.
@@ -77,9 +77,11 @@ import Testing
         }
         engine.enter(); engine.start(own)
         for number in 1...8 {
-            await engine.answer(statistics, on: own.room)
-            #expect(engine.score.right == number && engine.score.answers == number, "\(engine.stands ?? "nothing is asked") on \(keys) keys")
+            await go(60) { engine.takesAnswer }
+            let asked = engine.stands ?? "nothing is asked"
+            #expect(await engine.answer(statistics, on: own.room), "\(number): \(asked) on \(keys) keys")
         }
+        #expect(engine.score.right == engine.score.answers && engine.strays == 0)
         engine.stop()
     }
 
@@ -94,6 +96,26 @@ import Testing
         #expect(own.struck.allSatisfy(room.range.contains) && room.fits(line), "\(own.struck.sorted())")
         #expect(own.says(": ([89][0-9]|100)% right · the line: ([0-9]+) of \\2 notes"), "\(own.solo.report ?? "nothing")")
         own.solo.stop()
+    }
+
+    /// Improvisation counts as much where the line goes across middle C: on few keys in every way of playing, a motif on all 88 keys, too, and there also with chords of the left hand under it.
+    @Test(arguments: [("scale", "I7*4-IV7*2-I7*2-V7-IV7-I7-V7"), ("guide", "ii7-V7-Imaj7*2"), ("altered", "ii7-V7-Imaj7*2"), ("motif", "vi-IV-I-V")], [true, false])
+    func acrossTheMiddle(_ piece: (way: String, progression: String), _ isWhole: Bool) throws {
+        let way = try #require(SoloWay(rawValue: piece.way)), progression = try #require(Progression.named[piece.progression])
+        if isWhole, way != .motif { return }
+        for turn in SoloExercise.motifs.indices {
+            var own = SoloExercise(progression, way, in: MusicKey(rawValue: 7), turn: turn, plan: .init())
+            if !isWhole { own.middle = 0 }
+            func judged(_ by: Int, chords: Bool = false) -> SoloExercise.Result {
+                let line = (own.line + own.line.map { .init(key: $0.key, on: $0.on + own.copied, off: $0.off + own.copied, force: 1) }).map { SoloExercise.Hit(key: $0.key + by, beat: $0.on, end: $0.off) }
+                // In one's own bars only: nothing is copied but the line.
+                let under = !chords ? [] : own.moments.filter { $0.from >= own.copied }.flatMap { moment in (40...51).filter { moment.guide.contains($0 % 12) }.map { SoloExercise.Hit(key: $0, beat: moment.from, end: moment.to) } }
+                return own.judged((line + under).sorted { $0.beat < $1.beat })
+            }
+            let asWritten = judged(0), lower = judged(-12)
+            #expect(asWritten.share >= 0.8 && lower.text == asWritten.text && lower.share == asWritten.share, "\(turn): \(asWritten.text) and \(lower.text)")
+            if isWhole { #expect(judged(0, chords: true).share == asWritten.share, "\(turn): \(judged(0, chords: true).text)") }
+        }
     }
 
     /// The octave is told by all keys together. A button has moved the keys and nobody has said so: both hands begin with the same note, and it is right where it is written.

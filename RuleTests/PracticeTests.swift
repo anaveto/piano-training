@@ -456,17 +456,32 @@ extension Asking {
         }
     }
 
+    /// The app has taken the answer as right. A new item says so, too, and is not counted.
+    var isRight: Bool {
+        switch self {
+        case let own as Trainer: own.phase == .shown && !own.incorrect
+        case let own as Asker: own.phase == .shown && !own.incorrect
+        case let own as ChordTrainer: own.correct == true
+        case let own as EarTrainer: own.part == .notes ? own.notes.isRight : own.part == .short ? own.short.isRight : own.rows.accuracy == 1
+        default: false
+        }
+    }
+
     /// Waits until something is asked, and answers it: right, or wrong with the last key of the first moment one too high. What has a beat is played in time, or looked for.
     /// `room`: on a keyboard with few keys in the octave in which it lies there, all of it or else each moment by itself.
-    func answer(_ statistics: Statistics, right: Bool = true, on room: Room = .whole) async {
+    /// Whether the app took it as right.
+    @discardableResult func answer(_ statistics: Statistics, right: Bool = true, on room: Room = .whole) async -> Bool {
         await go(60) { takesAnswer }
-        guard takesAnswer else { return }
+        guard takesAnswer else { return false }
+        var isMet = false
         func press(_ moments: [[Int]], side: Int? = nil) async {
             let moments = right ? moments : [moments[0].dropLast() + [moments[0].last! + (side.map { $0 == 0 ? 1 : -2 * $0 } ?? 1)]]
             for moment in side == nil ? room.lying(moments) : moments {
                 moment.forEach { key($0, true) }
                 await go(0.4)
+                isMet = isRight
                 moment.forEach { key($0, false) }
+                isMet = isMet || isRight
             }
         }
         switch self {
@@ -481,10 +496,12 @@ extension Asking {
                 let hand = Hand(own.rows, statistics)
                 if !right { hand.change = { _, _, _, hit in [Hit(key: hit.key + 1, on: hit.on, off: hit.off)] }; hand.tries = { [unowned hand] number, _ in [hand.stranger(number)] } }
                 hand.go(Clock.now + 400) { own.part != .rows || own.rows.phase == .stopped }
+                isMet = own.rows.accuracy == 1
                 await go(0)
             }
         default: break
         }
+        return isMet
     }
 }
 

@@ -1666,7 +1666,7 @@ final class Passage {
         dues[due].velocity = velocity
         dues[due].state = .held
         dues[due].pressed = dues[due].on + late
-        if tapping?.isAnywhere == true { uncross(due) }
+        if tapping?.isAnywhere == true || isAfloat { uncross(due) }
         // An ornament begins with the note or with the key beside it.
         let own = ornaments.firstIndex { $0.due == due }, late = [late, own.flatMap { ornaments[$0].began }.map { $0 - dues[due].on } ?? late].min { abs($0) < abs($1) }!
         if let own { strike(own, dues[due].key, at: dues[due].pressed) }
@@ -1687,7 +1687,8 @@ final class Passage {
         compare(due)
     }
 
-    /// Of two keys for a tone that both hands have, the lower one is the lower hand's, whichever came first: each is held as long as its own note.
+    /// Of two keys for a tone that both hands have, the lower one is the lower hand's, whichever came first: each is held as long as its own note. On few keys, too, where the octave
+    /// is not known before both are down.
     private func uncross(_ due: Int) {
         if let other = crossed.removeValue(forKey: due) { crossed[other] = nil }
         guard let key = dues[due].struck, let other = dues.indices.first(where: { other in

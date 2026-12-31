@@ -7,6 +7,8 @@ struct Room: Equatable, Hashable {
     /// All 88: nothing is left out, and each octave counts as it is written.
     static let whole = Room(keys: 88)
     var isWhole: Bool { keys >= 88 }
+    /// Four octaves have a place for a line and for another hand below it.
+    var holdsBoth: Bool { keys >= 49 }
 
     /// The lowest key as such keyboards are built, before a button moves them: C3 up to 37 keys.
     private static let lows = [(25, 48), (44, 41), (49, 36), (64, 33), (73, 28), (85, 21)]
