@@ -162,7 +162,7 @@ struct HomeView: View {
         return NavigationLink { Same(AutomaticView(player: player, courses: courses)) } label: {
             VStack(spacing: 4) {
                 Text("Automatic practice").font(.title.bold())
-                if let first { Text("\(first.title). \(first.reason)").font(.title3).lineLimit(2).minimumScaleFactor(0.7) }
+                if let first { Text("\(first.title). \(first.reason)").font(.title3).lineLimit(type.isAccessibilitySize ? nil : 2).minimumScaleFactor(0.7) }
             }
             .multilineTextAlignment(.center)
             .frame(maxWidth: .infinity).padding(.vertical, 8)
@@ -512,7 +512,7 @@ struct PracticeRows: Rowed {
             }
             Section {
                 CheckUpRow()
-                Number("A check-up takes at most", "No exercise begins that would take longer. Then the training begins with what was found until then. Pauses do not count.", usual: first.practiceCheckUp, $settings.practiceCheckUp, 1...30) { "\($0) min" }
+                Number("A check-up takes at most", "No exercise begins that would take longer. Then the training begins with what was found until then. Pauses do not count, nor do exercises in which you press no key.", usual: first.practiceCheckUp, $settings.practiceCheckUp, 1...30) { "\($0) min" }
                 Number("Check-up: harder from", "In a check-up, an exercise with this much right counts as known, and a harder one follows.", usual: first.placeShare, $settings.placeShare, 50...100, step: 5) { "\($0)% right" }
                 Number("Check-up of “Scales and exercises”: faster from", "In the check-up, an exercise with this much right comes again, faster. With less, the training begins at the last tempo that went well. Leaps have a limit of their own, 85%.", usual: first.clean, $settings.clean, 80...100) { "\($0)% right" }
             } footer: {
@@ -581,7 +581,7 @@ struct EarQuestion: View {
         VStack(spacing: 16) {
             // Only what was played, and how it was.
             NotationView(moments: trainer.tried.map { [Written(key: $0.key)] }, room: room, size: Double(settings.staffSize) / 100, colors: trainer.tried.map { [settings.color($0.isRight ? .right : .wrong)] })
-                .frame(maxHeight: .infinity)
+                .staffFirst()
             Button(action: trainer.replay) {
                 Image(systemName: "speaker.wave.2.fill").font(.system(size: 30))
                     .frame(width: 88, height: 52).contentShape(.rect)
@@ -712,36 +712,36 @@ struct TrainingView<Question: View, Controls: View>: View {
     @ViewBuilder let controls: Controls
     @Environment(Statistics.self) private var statistics
     @State private var showsProgress = false
+    @State private var showsAll = false
     @State private var told: ListsBefore?
+    /// How much larger than usual the words under the question are.
+    @ScaledMetric(relativeTo: .largeTitle) private var type = 1.0
 
     private var course: Course { trainer.course }
     private var subject: Subject { course.subject }
     private var rows: Int { subject == .notes ? settings.noteErrors : subject == .byEar ? settings.byEarErrors : subject == .theory ? settings.theoryErrors : settings.chordErrors }
 
-    /// In a small window the question comes before the rows of errors: so many leave it what it needs, a passage or a staff more than a few words.
-    private func fitting(_ height: Double) -> Int { max(1, Int(((1 - share) * height - 96 - 68 - ([.theory, .notes].contains(subject) ? 420 : 230)) / 28)) }
-
     var body: some View {
         GeometryReader { area in
             let wide = area.size.width > area.size.height
-            let layout = wide ? AnyLayout(HStackLayout(spacing: 24)) : AnyLayout(VStackLayout(spacing: 24))
-            VStack(spacing: 24) {
-                layout {
-                    question.frame(maxWidth: .infinity, maxHeight: .infinity).environment(\.isAcross, wide)
-                        .work(trainer, settings, waiting: settings.waitForPedal, isCovered: isCovered || showsProgress, isEmpty: isEmpty, isTitled: true) { if !$0 { trainer.start(settings) } }
-                    ErrorsView(subject: subject, rows: wide ? rows : min(rows, fitting(area.size.height)), color: settings.color(.wrong), showsProgress: $showsProgress)
-                        .padding(16)
-                        .background(Color.card, in: .rect(cornerRadius: 16))
-                        .frame(width: wide ? 400 : nil)
+            QuestionLayout(isAcross: wide, needs: subject == .chords ? 450 * type...450 * type : 420 * type...500 * type, most: share * area.size.height) {
+                question.frame(maxWidth: .infinity, maxHeight: .infinity).environment(\.isAcross, wide)
+                    .work(trainer, settings, waiting: settings.waitForPedal, isCovered: isCovered || showsProgress, isEmpty: isEmpty, isTitled: true) { if !$0 { trainer.start(settings) } }
+                // As many rows as there is height for.
+                ViewThatFits(in: .vertical) {
+                    ForEach((1...max(1, rows)).reversed(), id: \.self) { count in
+                        ErrorsView(subject: subject, rows: count, color: settings.color(.wrong), showsProgress: $showsProgress, showsAll: $showsAll)
+                            .padding(16)
+                            .background(Color.card, in: .rect(cornerRadius: 16))
+                    }
+                    Color.clear.frame(height: 0)
                 }
-                // The question keeps its room: the settings scroll where they need more than theirs.
+                // The settings scroll where they need more than their room.
                 ViewThatFits(in: .vertical) {
                     VStack(spacing: 16) { controls }.padding(24)
                     ScrollView { VStack(spacing: 16) { controls }.padding(24) }.scrollIndicatorsFlash(onAppear: true)
                 }
                 .font(.title3)
-                .frame(maxHeight: share * area.size.height)
-                .fixedSize(horizontal: false, vertical: true)
                 .background(Color.card, in: .rect(cornerRadius: 16))
             }
             .padding(24)
@@ -762,6 +762,38 @@ struct TrainingView<Question: View, Controls: View>: View {
     }
 }
 
+/// The question, the rows of errors under it or beside it, and the settings below. The question comes first: it has the height that it needs, whatever the size
+/// of the text; then as many of the chosen rows of errors as leave the settings, which scroll, their least height; what is left is for the settings.
+struct QuestionLayout: Layout {
+    let isAcross: Bool
+    /// The height that a staff or a symbol needs with the words and buttons around it, the same for every question, so that nothing moves from one to the next: at least, and
+    /// where there is more than that and the rows take, before the settings have any of it.
+    let needs: ClosedRange<Double>
+    /// The most height that the settings take.
+    let most: Double
+    private static let space = 24.0, beside = 400.0, leastSettings = 120.0
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize { proposal.replacingUnspecifiedDimensions() }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        let wide = isAcross ? bounds.width - Self.beside - Self.space : bounds.width, errorsWide = isAcross ? Self.beside : bounds.width
+        func height(_ index: Int, _ width: Double, _ height: Double?) -> Double { subviews[index].sizeThatFits(ProposedViewSize(width: width, height: height.map { max(0, $0) })).height }
+        func put(_ index: Int, _ x: Double, _ y: Double, _ width: Double, _ height: Double) { subviews[index].place(at: CGPoint(x: x, y: y), proposal: ProposedViewSize(width: width, height: max(0, height))) }
+        let usual = min(most, height(2, bounds.width, nil)), least = min(usual, Self.leastSettings), room = bounds.height - needs.lowerBound - Self.space
+        let under = isAcross ? 0 : height(1, errorsWide, room - least - Self.space)
+        let settings = min(usual, max(least, bounds.height - needs.upperBound - Self.space - (under > 0 ? under + Self.space : 0))), above = bounds.height - settings - Self.space
+        let errors = isAcross ? height(1, errorsWide, above) : under
+        put(0, bounds.minX, bounds.minY, wide, isAcross || errors == 0 ? above : above - errors - Self.space)
+        put(1, bounds.maxX - errorsWide, isAcross ? bounds.minY + (above - errors) / 2 : bounds.minY + above - errors, errorsWide, errors)
+        put(2, bounds.minX, bounds.maxY - settings, bounds.width, settings)
+    }
+}
+
+extension View {
+    /// The staff of a question keeps a height in which it can be read before anything else on the page has its own; where that is not enough for all, the words become smaller.
+    func staffFirst() -> some View { frame(minHeight: 90, idealHeight: 90, maxHeight: .infinity).layoutPriority(-1) }
+}
+
 /// Whether it was right, what to do now, and the way to the next question. They give their place to the sign of the pedal.
 struct Prompt: View {
     @Environment(\.sign) private var sign
@@ -770,20 +802,39 @@ struct Prompt: View {
     let course: Course
     let isCheckUp: Bool
     let skip: () -> Void
+    /// Where the height is short, the loudspeaker stands here, and all of it closer together.
+    let replay: (() -> Void)?
 
-    init(_ text: String, _ correct: Bool?, _ course: Course, isCheckUp: Bool, skip: @escaping () -> Void) {
-        (self.text, self.correct, self.course, self.isCheckUp, self.skip) = (text, correct, course, isCheckUp, skip)
+    init(_ text: String, _ correct: Bool?, _ course: Course, isCheckUp: Bool, skip: @escaping () -> Void, replay: (() -> Void)? = nil) {
+        (self.text, self.correct, self.course, self.isCheckUp, self.skip, self.replay) = (text, correct, course, isCheckUp, skip, replay)
     }
 
     var body: some View {
-        VStack(spacing: 16) {
+        VStack(spacing: replay == nil ? 16 : 8) {
             Verdict(correct: correct)
             Text(text).font(.title2).foregroundStyle(.secondary).multilineTextAlignment(.center).lineLimit(2).minimumScaleFactor(0.6)
-            SkipButton(course: course, isCheckUp: isCheckUp, action: skip)
+            HStack(spacing: 8) {
+                if let replay { AgainButton(action: replay) }
+                SkipButton(course: course, isCheckUp: isCheckUp, action: skip)
+            }
         }
         .frame(maxWidth: .infinity)
         .opacity(sign == nil ? 1 : 0)
         .overlay(alignment: .bottom) { sign }
+    }
+}
+
+/// Plays the question again.
+struct AgainButton: View {
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            Image(systemName: "speaker.wave.2.fill").font(.system(size: 30))
+                .frame(width: 88, height: 48).contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("Play again")
     }
 }
 
@@ -805,7 +856,7 @@ struct Verdict: View {
 
     var body: some View {
         Text(correct.map { $0 ? "Correct" : "Incorrect" } ?? " ")
-            .font(.largeTitle.bold())
+            .font(.largeTitle.bold()).lineLimit(1).minimumScaleFactor(0.5)
             .foregroundStyle(correct == true ? .goodText : .badText)
     }
 }
