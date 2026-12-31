@@ -17,6 +17,7 @@ import Testing
     private func open(_ sheet: Sheet = page, picture: UIImage? = nil, bars: Range<Int>? = nil, isNew: Bool = false, _ size: CGSize = Drawn.upright) async throws -> Visit {
         let end = end, work = Work(id: "page", sheet: sheet, source: picture == nil ? .file : .picture)
         let app = try await Visit(on: SheetEditor(player: Drawn.player, draft: Draft(work, picture: picture, bars: bars, isNew: isNew)) { work, _ in (end.isLeft, end.work) = (true, work) }, size)
+        app.keepsKeys = true
         try await app.wait(5, "the notes") { ["right", "left"].contains { app.has((bars?.lowerBound ?? 0) + 1, 1, $0) } }
         return app
     }
