@@ -14,6 +14,8 @@ struct ScanKept: Codable {
     var pages: [Page] = []
     /// Of some bars of a page: which of those that were read.
     var few: Range<Int>?
+    /// The app's own corrections were switched off when it was read: a later reading is compared without them.
+    var isPlain: Bool?
     /// As the user saw them first, each by itself (`Sheet.alike`); nothing where nobody knows it any more.
     var bars: [Sheet.Bar]?
     /// What the same corrections make of the picture as it is kept: packed as a photo it may show a small sign otherwise than on the day of the reading.
@@ -36,6 +38,8 @@ struct ScanKept: Codable {
         }
         guard !tops.isEmpty else { return nil }
         pages = zip(texts, zip(tops, tops.dropFirst() + [height])).map { Page(text: $0, height: $1.1 - $1.0) }
+        // The log has them since version 35, and so long the first corrections made the pieces.
+        number = 1
     }
 
     init?(packed: Data) {
@@ -338,7 +342,7 @@ extension Pieces {
         if kept.number == ScanKept.now, kept.again == nil {
             // By the same corrections: what they make of the picture as it is kept.
             kept.again = new.confirmed.alike
-            kept.bars = kept.bars ?? kept.again
+            if kept.bars == nil { (kept.bars, kept.isPlain) = (kept.again, corrects ? nil : true) }
             log.notice("\(id, privacy: .public): its reading is kept, \(new.bars.count) bars")
         } else {
             let old = piece.sheet, sheet = kept.take(new, into: old, corrects: corrects), made = (kept.changes ?? []).filter(\.isMade)

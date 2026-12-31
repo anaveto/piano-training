@@ -284,7 +284,7 @@ struct SheetEditor: View {
         if !correctsScans { fixes.set(false, in: &sheet) }
         // From here on every difference is the user's.
         if var own = kept {
-            own.bars = sheet.confirmed.alike
+            (own.bars, own.isPlain) = (sheet.confirmed.alike, correctsScans ? nil : true)
             Pieces.shared.keep(own, of: draft.work.id)
         }
     }

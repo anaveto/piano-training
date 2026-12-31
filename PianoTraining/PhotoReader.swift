@@ -125,7 +125,7 @@ enum PhotoReader {
             }.value
             return abs(turned.size.height - kept.pages[page].height) < 2 ? turned : nil
         }
-        if !Store.shared.settings.correctsScans { found.fixes.set(false, in: &found.sheet) }
+        if kept.bars == nil ? !Store.shared.settings.correctsScans : kept.isPlain == true { found.fixes.set(false, in: &found.sheet) }
         return found.sheet
     }
 
