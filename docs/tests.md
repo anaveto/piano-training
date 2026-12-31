@@ -60,9 +60,9 @@ What iPadOS makes of a print can be saved from its dialogue (share sign, "Save t
     tools/session/build.sh check-harmony tools/check-harmony.swift -O
     tools/session/build.sh types
 
-A program that was given something it cannot read ends with a line and exit code 1, never with a crash: `given(try Data(contentsOf: file))`, `given(json as? [String: Any], "FILE is no dictionary")`, `carryOut(go)` for the whole of it (`tools/given.swift`). `types` names an error that would be thrown at the top.
-
 The first line builds one of them. It finds the app's files by itself, so no program keeps a list of them, and the app's part is compiled once: with `PART=FOLDER` it stays there for the next program. `types` looks in about half a minute whether all of them can still be built.
+
+A program that was given something it cannot read ends with a line and exit code 1, never with a crash: `given(try Data(contentsOf: file))`, `given(json as? [String: Any], "FILE is no dictionary")`, `carryOut(go)` for the whole of it (`tools/given.swift`). `types` names an error that would be thrown at the top.
 
 All of it before a delivery, the page tests on six test iPads and beside them the rule tests and check programs, takes 17 minutes from nothing on a Mac with 14 cores (version 35.14).
 
