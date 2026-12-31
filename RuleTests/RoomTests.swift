@@ -415,7 +415,7 @@ import Testing
         let piece = try sheet([(0, "C5:4 D5:4 E5:4 C6:4 | G5:4 C5:4 E5:4 D5:4"), (1, "C3:2 G3:2 | C3:1")]).engraved(theEngraver, tolerant: true).piece
         let slips = try #require(Slips(piece, hand: nil, tempo: 100)), small = Room(keys: 25)
         let own = Slipped(item: "what", step: .what, id: "x", title: "x", slips: slips, played: slips.right, mistakes: [], wrong: 0)
-        func keys(_ key: Int, _ room: Room) -> [Int] { own.places(key, on: room).map { piece.notes[$0.note].key } }
+        func keys(_ key: Int, _ room: Room) -> [Int] { own.places(key, on: room).compactMap { $0.note.map { piece.notes[$0].key } } }
         #expect(keys(60, small) == [48, 72, 84, 48, 72] && keys(48, small) == keys(72, small))
         #expect(keys(72, .whole) == [72, 72] && keys(60, .whole).isEmpty)
         // No B stands there: the ones beside it, in every octave.
