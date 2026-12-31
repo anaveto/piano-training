@@ -140,7 +140,7 @@ let near = 0.05
     return (turns, faults, measured.count >= least)
 }
 
-let (width, height, kind) = (Int(CommandLine.arguments[1])!, Int(CommandLine.arguments[2])!, CommandLine.arguments[3])
+let (width, height, kind) = (CommandLine.number(1), CommandLine.number(2), CommandLine.arguments[3])
 let app = NSApplication.shared; app.setActivationPolicy(.prohibited)
 MainActor.assumeIsolated {
     let home = URL.temporaryDirectory.appending(path: UUID().uuidString)

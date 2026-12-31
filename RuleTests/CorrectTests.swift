@@ -2,7 +2,9 @@ import Foundation
 import Testing
 
 /// What the buttons of the note editor do to a page that was read with faults: from the choice of the notes to what stands there, and away again.
-struct CorrectTests {
+@MainActor struct CorrectTests {
+    init() { begin() }
+
     typealias Spot = Engraving.Spot
     /// Bar 5 is too short: its eighths were read as a part of a triplet. Bars 1 and 9 have small notes without a stroke.
     private var page = sheet([(0, "E5:4 D5:8g C5:4 G4:2 | E5:4 C5:4 D5:4 D5:4 | F5:8 E5:8 D5:4 C5:2 | A4:8 B4:8 C5:8 D5:8 B4:2 | G5:2 C5:8t D5:8t E5:8 F5:8 | C5:2 D5:4 E5:4 | D5:4 E5:4 F5:4 E5:4 | C5:2. G4:4 | E5:4 F5:8g E5:4 D5:4 C5:4 | C5:1"),

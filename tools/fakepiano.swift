@@ -30,10 +30,13 @@ func playing() throws -> MIDIEndpointRef { try need(sources.first { $0.name == s
 var pedalFree = DispatchTime.now()
 var inputs: [String: MIDIEndpointRef] = [:]
 
+/// The clock of the small one stands here, as that of the real SMK25Mini does by Bluetooth: all that it sends has this stamp.
+var standing: Double?
+
 /// `time`: when it was meant to be, in seconds of the host clock; the timer comes up to 2 ms later.
 func send(_ bytes: [UInt32], _ source: MIDIEndpointRef, at time: Double? = nil) {
     var list = MIDIEventList()
-    let packet = MIDIEventListInit(&list, ._1_0)
+    let packet = MIDIEventListInit(&list, ._1_0), time = (isSmall ? standing : nil) ?? time
     _ = MIDIEventListAdd(&list, 1024, packet, time.map { UInt64($0 * 1e9 * Double(timebase.denom) / Double(timebase.numer)) } ?? 0, bytes.count, bytes)
     MIDIReceivedEventList(source, &list)
 }
@@ -292,11 +295,17 @@ func playChord(_ id: String) {
 let start = Date()
 /// A long piece in free tempo comes in several lines.
 var moments: [String] = []
+/// How many trainings were left so far: the keys of a round in free tempo and the pedal that ends it belong to that round. In the next work they would be wrong, and begin or pause something.
+var left = 0
 func handleLine(_ line: String) throws {
     guard let range = line.range(of: "[PianoTraining:app] ") else { return }
     let text = String(line[range.upperBound...])
     say(String(format: "%6.2f  ", Date().timeIntervalSince(start)) + text)
     if text.hasPrefix("notes start=") { if !silent { try read(text) }; return }
+    if text.contains(" stops after ") {
+        (left, moments) = (left + 1, [])
+        leave()
+    }
     // A piece in free tempo: one moment after the other, a third of a second apart, with a pause in the middle, where two are left out; "perfect" leaves out none. Then the pedal
     // says that it is done.
     // What the app says of a key in it, "free 55: not what comes", is no music.
@@ -304,9 +313,11 @@ func handleLine(_ line: String) throws {
         if silent { return }
         if moments.isEmpty {
             leave()
+            let own = left
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) {
+                guard own == left else { return }
                 let middle = moments.count / 2
-                DispatchQueue.main.asyncAfter(deadline: .now() + 3.5 + Double(moments.count) * 0.33) { command("pedal") }
+                DispatchQueue.main.asyncAfter(deadline: .now() + 3.5 + Double(moments.count) * 0.33) { if own == left { command("pedal") } }
                 if !perfect, moments.count > 7 { moments.replaceSubrange(middle..<middle + 2, with: ["", ""]) }
                 strike(moments, every: 0.33, pause: 2)
                 moments = []
@@ -445,6 +456,8 @@ func obey(_ line: String) throws {
     case "shaded": flat = false
     case "even": uneven = false
     case "turned": turned = true
+    case "stands": standing = Double(mach_absolute_time()) * Double(timebase.numer) / Double(timebase.denom) / 1e9
+    case "goes": standing = nil
     case "silent": silent = true
     case "loud": silent = false
     case "quit": exit(0)

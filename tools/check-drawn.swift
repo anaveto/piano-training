@@ -6,9 +6,9 @@
 // how many ticks the drawing is longer than the score, and what the file has more than the page: small notes, tremolos on one note and between two.
 import Foundation
 
-let engraver = Engraver(fonts: URL(fileURLWithPath: CommandLine.arguments[0]).deletingLastPathComponent().appending(path: "data"))!
-let paths = try! String(contentsOfFile: CommandLine.arguments[1], encoding: .utf8).split(separator: "\n").map(String.init)
-let part = Int(CommandLine.arguments[2])!, parts = Int(CommandLine.arguments[3])!
+let engraver = Engraver.own
+let paths = CommandLine.rows(1).map { $0[0] }
+let (part, parts) = CommandLine.part(2)
 setvbuf(stdout, nil, _IOLBF, 0)
 
 /// Those that are struck: one that is tied to the note before has no time of its own.
