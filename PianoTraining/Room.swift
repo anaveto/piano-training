@@ -82,6 +82,8 @@ extension Room {
         case .spare: return item != SpareStep.choir.rawValue || keys >= 29
         // Of 13,066 short pieces of 8 to 24 bars 285 lie on 25 keys, and 3,068 on 37 (31 December 2026).
         case .performing: return item == Performing.Step.take.rawValue || Pieces.shared.listed.contains { Takes.shared.lacks($0, on: self) == nil }
+        // One that was found on more keys waits for them.
+        case .fingers: return Fingering.Shelf.shared[item]?.ends.map { fits($0) } ?? true
         default: return true
         }
     }
