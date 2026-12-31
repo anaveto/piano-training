@@ -27,7 +27,7 @@ Sheet music with a metronome, in every key: extracts of at most four bars from r
 - **Four voices.** Hymns and chorales come on two staves, then on three and four, at last with alto and tenor clefs.
 - **Swing.** Music that is marked "swing" is judged as swung music. The page shows the mark.
 - **After each exercise** the app says what share was right and what cost most, such as wrong notes or notes let go too soon. It can also say how the dynamics, the melody above the rest and the pedal were. They are mistakes only where "Counts" is chosen.
-- **In a break** each exercise can be heard as it was played and as it is written. "Once more" plays it again from its beginning, and "Skip" goes on to another one; both are there in every training from sheet music and in Improvisation. One that was over counts only the first time. One button makes an exercise in every key of the bars that went wrong.
+- **In a break** each exercise can be heard as it was played and as it is written. "Once more" plays it again from its beginning, and "Skip" goes on to another one; both are there in every training from sheet music and in Improvisation. What is played by ear is heard once more first. One that was over counts only the first time. One button makes an exercise in every key of the bars that went wrong.
 - **Free tempo.** There is no beat, and the music is harder. The passage stays until the player presses Done or the pedal: stops, wrong keys and new starts are free. The bars in which notes were left out come once more. If they are left out again, the bars become an exercise in Learn a piece.
 - **The level** of an extract also follows the player's own results: whether leaps, accidentals or other things are harder or easier for this player than for most.
 
@@ -199,8 +199,10 @@ Dynamics belong to Scales and exercises, Learn a piece and Sight reading.
 
 ## Keyboards
 
-- A keyboard that is on for the first time is offered on the home page, with the number of keys that its name tells; the number can be changed before "Pair" is tapped, and later under Settings, Sound and keyboard. The cross at its side: it is not offered again.
-- All paired keyboards stand on the home page. A tap on one of them takes it. Where the one in use is off for 3 seconds and another one is on, that one is taken. One that was tapped while it was off is waited for until the app is left.
+- A keyboard that is on for the first time is offered on the home page, with the number of keys that its name tells; the number can be changed before "Pair" is tapped, and later under Settings, Sound and keyboard. The cross at its side: it is not offered again, stands beside the paired ones as "Not paired", and a tap pairs it.
+- A keyboard with several ports is one keyboard. A paired one that comes another way, on its cable instead of by Bluetooth, is the same one where both names tell the same model. Two of one model on two cables are two.
+- All paired keyboards stand on the home page. A tap on one of them takes it. While none is connected, a paired one that comes on is connected by itself, on every page; the one that was used last goes first where it comes within 3 seconds. One that is connected is never left. One that was tapped while it was off is waited for until another one comes on or the app is left.
 - Each keyboard has its own sound setting, its own trainings in Automatic practice and its own number of keys. They come with it.
+- A key counts at the moment that the keyboard's own clock tells. The clock of some stands, as that of the SMK25Mini by Bluetooth: there a key counts when it arrives.
 - Nothing asks for a key that is not there. The app looks for a key, a voicing or an extract that lies on the keyboard, or takes fewer octaves; a rhythm on notes comes in another key or on other notes, and is tapped where none lie there. On fewer than 88 keys sheet music is right in any octave, because buttons move the keys of a small keyboard; the page says where it lies.
 - What does not fit at all waits for a keyboard with more keys: its results, levels and days stay as they are. So does a check-up, as long as a larger keyboard is paired. An exercise that is learned in the keys that lie on a small keyboard comes again on a larger one, in the others. A piece says how many keys it needs.

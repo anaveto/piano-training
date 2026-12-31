@@ -839,6 +839,8 @@ final class SightReader {
     /// Counts off what stands on the page with this number, or ends where nothing comes. `waits`: only when it is told to go on.
     private func goOn(with next: Int, _ waits: Bool) {
         record()
+        // What was skipped showed its share until the next key, and a day that ended there took it along.
+        reckon()
         while passages.count < next + ahead, more() {}
         if passages.count == next {
             log.notice("\(self.course.subject.rawValue) stops after \(self.answered) exercises: nothing comes after it")
@@ -856,29 +858,28 @@ final class SightReader {
         if !waits { run() }
     }
 
-    /// Of the exercises from the number `next` on only these stay on the page; `first` comes before them.
-    private func keep(_ stays: [Int], from next: Int, after first: Passage? = nil) {
-        let left = stays.map { passages[$0] }, start = first == nil ? next : next + 1, still = before[next]
+    /// Of the exercises from the number `next` on only these stay on the page; `first` come before them.
+    private func keep(_ stays: [Int], from next: Int, after first: [Passage] = []) {
+        let left = stays.map { passages[$0] }, start = next + first.count, still = before[next]
         func move<Value>(_ all: inout [Int: Value]) {
             let old = all
             all = all.filter { $0.key < next }
             for (index, number) in stays.enumerated() { all[start + index] = old[number] }
         }
         move(&asked); move(&free); move(&beaten); move(&voiced); move(&led); move(&played); move(&facts); move(&questions); move(&practices); move(&parts); move(&turns); move(&read); move(&before)
-        if first != nil { before[next] = still }
+        if !first.isEmpty { before[next] = still }
         rows.removeAll { row in passages[next...].contains { $0 === row.passage } }
         log.notice("off the page: \(self.passages[next...].filter { passage in !left.contains { $0 === passage } }.map(\.id), privacy: .public); it stays: \(left.map(\.id), privacy: .public)")
         passages.removeSubrange(next...)
-        if let first { write(first) }
-        left.forEach(write)
+        (first + left).forEach(write)
     }
 
     // MARK: What the player chooses in a break
 
     /// What is at hand and was begun, and each one that is over. A piece by itself has only the first.
     func canRepeat(_ passage: Passage) -> Bool {
-        // By ear a question comes again by its own rule.
-        guard phase == .paused || phase == .stopped, !verdict.isAsking, !asksByEar, let number = passages.firstIndex(where: { $0 === passage }) else { return false }
+        // What the app played comes again with what was played after it.
+        guard phase == .paused || phase == .stopped, !verdict.isAsking, !(asksByEar && passage.tapping?.isHeard == true), let number = passages.firstIndex(where: { $0 === passage }) else { return false }
         return number < max(playing, answered) ? part == nil : number == playing && (from > 0 || !passage.heard.isEmpty)
     }
 
@@ -892,8 +893,10 @@ final class SightReader {
         while answered < playing { answer() }
         let place = number < answered ? max(playing, answered) : number
         if number < answered {
-            keep(Array(place..<passages.count), from: place, after: passage.again(isRepeated: true))
-            func same<Value>(_ all: inout [Int: Value]) { all[place] = all[number] }
+            // By ear it is heard first, as it was.
+            let heard = asksByEar && number > 0 && passages[number - 1].tapping?.isHeard == true ? [passages[number - 1].again(isRepeated: true)] : [], own = place + heard.count
+            keep(Array(place..<passages.count), from: place, after: heard + [passage.again(isRepeated: true)])
+            func same<Value>(_ all: inout [Int: Value]) { all[own] = all[number] }
             same(&beaten); same(&voiced); same(&led); same(&played); same(&facts); same(&parts)
         }
         (playing, from, hidden, isGap, atVerdict, phase) = (place, 0, 0, false, nil, .ready)
@@ -2908,6 +2911,8 @@ final class SightReader {
         touched = Self.now
         current = row(at: from)
         (moved, counted) = (0, count)
+        // One that begins anew has no marks any more.
+        reckon()
         goOn()
     }
 
