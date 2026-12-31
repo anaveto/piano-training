@@ -53,7 +53,7 @@ Signs and colors can be switched off.
 
 ## Ornaments
 
-- An ornament is green when it begins in time and has only its own keys. How many strokes, how fast, and whether it begins with the note or the key beside it, is free. Left out, the note stays green.
+- An ornament is green when it begins in time and has only its own keys. How many strokes, how fast, and whether it begins with the note or the key beside it, is free. Left out altogether, the note turns red once its time is over, and the page says "without its ornament".
 - One other key makes the note red, also when the right ones follow: one wrong note, and the page shows the key.
 
 | Ornament | Its keys beside the note |
@@ -65,7 +65,7 @@ Signs and colors can be switched off.
 | tremolo on one note, between two notes | none; those of both |
 
 - The key above and the one below are the next notes of the scale, with the sharps and flats of the bar or the one at the ornament. Below, a half step is right as well.
-- A grace note may be left out. Another key in its place is a wrong key. The notes of a rolled chord may come one after the other, in any order.
+- Of grace notes one is enough, and when it comes does not count. Left out altogether, the note after them turns red. Another key in their place is a wrong key. The notes of a rolled chord may come one after the other, in any order.
 - An ornament that is written out in notes is judged note by note.
 - In free tempo no key is wrong, and none in an ornament.
 

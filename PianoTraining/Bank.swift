@@ -150,8 +150,8 @@ struct Stack {
 struct Piece {
     static let quarter = 480
 
-    /// Legato: under a slur, with a note of the slur after it. A grace note is shown and not judged; of an ornament the beginning
-    /// and the keys are, of a rolled chord only the beginning.
+    /// Legato: under a slur, with a note of the slur after it. Of grace notes it counts whether one was played; of an ornament the beginning,
+    /// the keys, and whether it was played, of a rolled chord only the beginning.
     enum Touch: Int { case plain, legato, staccato, grace, ornament, rolled }
     /// `key` is 0 for a rest. A note tied to the one before has no length of its own.
     /// `staff`: 0 for the right hand, 1 for the left one. `row`: the staff on which it stands, where there are more than two.

@@ -102,7 +102,10 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
 }
 
 /// The keys of an ornament count: its own ones are right in any number, one that is not its own makes the note red and is one mistake.
+@MainActor func bare(_ own: Passage) -> [Hit] { exact(own, adorns: false) }
 @MainActor func ornaments() {
+    /// The notes alone: what comes in their place is said each time.
+    func exact(_ own: Passage) -> [Hit] { bare(own) }
     /// In the left hand two octaves lower. The sign stands at one of the notes of the first bar.
     func music(_ text: String, _ marks: Set<String>, at event: Int = 1, sharps: Int = 0, isLeft: Bool = false) -> Sheet {
         let low = text.replacing(#/([A-G][#b]?)([0-9])/#) { "\($0.1)\(Int($0.2)! - 2)" }
@@ -134,41 +137,41 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
         return own.shownExtras.isEmpty && Double(own.score.count) == own.score.points && all.allSatisfy { own.marks[$0] == .right } ? nil : "\(row(own)), shown \(own.shownExtras.map(\.key)), \(own.score.points) of \(own.score.count)"
     }
     /// What is not as it is to be.
-    func odd(_ own: Passage, _ wrong: Set<Int>) -> String? {
+    func odd(_ own: Passage, _ wrong: Set<Int>, isAlone: Bool = false) -> String? {
         let all = own.piece.notes.indices.filter { own.piece.notes[$0].key > 0 && own.piece.notes[$0].end > own.piece.notes[$0].start && own.piece.notes[$0].touch != .grace }
         let green = all.filter { own.marks[$0] == .right }, red = all.filter { own.marks[$0] == .wrong }, points = Double(own.score.count) - own.score.points
-        let isRight = Set(own.extras.map(\.key)) == wrong && own.extras.count == wrong.count && points == (wrong.isEmpty ? 0 : 1) && green.count == all.count - (wrong.isEmpty ? 0 : 1) && red.allSatisfy { own.piece.notes[$0].ornament != nil } && green.count + red.count == all.count
+        let isRight = Set(own.extras.map(\.key)) == wrong && own.extras.count == wrong.count && points == (wrong.isEmpty && !isAlone ? 0 : 1) && green.count == all.count - (wrong.isEmpty && !isAlone ? 0 : 1) && red.allSatisfy { own.piece.notes[$0].ornament != nil } && green.count + red.count == all.count
         return isRight ? nil : "\(row(own)), wrong keys \(own.extras.map(\.key)), \(points) points lost"
     }
     let plain = "A4:4 D5:2 G4:4 | A4:1"
     typealias Case = (name: String, text: String, marks: Set<String>, at: Int, sharps: Int, right: [String], wrong: [(String, String)])
     let cases: [Case] = [
-        ("trill", plain, ["trill-mark"], 1, 0, ["D", "D E D E D", "E D E D", "D E D E D C D", "E D E D E D C# D", "D E D E D E D E D E D E D E"],
+        ("trill", plain, ["trill-mark"], 1, 0, ["D E D E D", "E D E D", "D E D E D C D", "E D E D E D C# D", "D E D E D E D E D E D E D E"],
          [("D C D C D E D E", "C"), ("C D E D E D", "C"), ("D E D C D E D", "C"), ("D E D E D F D E D", "F"), ("D Eb D Eb D", "Eb"), ("D E D E D B D", "B"), ("D C# D C D E D", "C C#")]),
-        ("trill, the note after it is its upper key", "A4:4 D5:2 E5:4 | A4:1", ["trill-mark"], 1, 0, ["D", "D E D E D", "E D E D C D"], [("D C D E D", "C")]),
-        ("trill, the note after it is the key below", "A4:4 D5:2 C5:4 | A4:1", ["trill-mark"], 1, 0, ["D", "D E D E D", "D E D E D C D"], [("D C D E D", "C"), ("D E D F D", "F")]),
+        ("trill, the note after it is its upper key", "A4:4 D5:2 E5:4 | A4:1", ["trill-mark"], 1, 0, ["D E D E D", "E D E D C D"], [("D C D E D", "C")]),
+        ("trill, the note after it is the key below", "A4:4 D5:2 C5:4 | A4:1", ["trill-mark"], 1, 0, ["D E D E D", "D E D E D C D"], [("D C D E D", "C"), ("D E D F D", "F")]),
         ("trill with a flat", plain, ["trill-mark", "above flat"], 1, 0, ["D Eb D Eb D", "Eb D Eb D C D"], [("D E D E D", "E")]),
         ("trill, the signature has a sharp", "A4:4 E5:2 G4:4 | A4:1", ["trill-mark"], 1, 2, ["E F# E F# E", "F# E F# E D E"], [("E F E F E", "F"), ("E D E F# E", "D")]),
         ("trill, a flat before it in the bar", "Eb5:4 D5:2 G4:4 | A4:1", ["trill-mark"], 1, 0, ["D Eb D Eb D"], [("D E D E D", "E")]),
         ("trill on the upper note of a chord", "A4:4 F4+D5:2 G4:4 | A4:1", ["trill-mark"], 1, 0, ["D E D E D", "D E D C D"], [("D C D E D", "C")]),
-        ("short trill", plain, ["inverted-mordent"], 1, 0, ["D", "D E D", "E D E D"], [("D C D", "C"), ("D Eb D", "Eb")]),
-        ("mordent", plain, ["mordent"], 1, 0, ["D", "D C D", "D C# D", "D C D C D"], [("D E D", "E"), ("D B D", "B")]),
-        ("turn", plain, ["turn"], 1, 0, ["D", "E D C D", "D E D C D", "E D C# D"], [("C D E D", "C"), ("E D B D", "B"), ("F D C D", "F")]),
-        ("turn after the note", plain, ["delayed-turn"], 1, 0, ["D", "D E D C D"], [("D C D E D", "C")]),
-        ("inverted turn", plain, ["inverted-turn"], 1, 0, ["D", "C D E D", "D C D E D"], [("E D C D", "E")]),
-        ("tremolo on one note", plain, ["tremolo-3"], 1, 0, ["D", "D D D D D D"], [("D D E D D", "E")])
+        ("short trill", plain, ["inverted-mordent"], 1, 0, ["D E D", "E D E D"], [("D C D", "C"), ("D Eb D", "Eb")]),
+        ("mordent", plain, ["mordent"], 1, 0, ["D C D", "D C# D", "D C D C D"], [("D E D", "E"), ("D B D", "B")]),
+        ("turn", plain, ["turn"], 1, 0, ["E D C D", "D E D C D", "E D C# D"], [("C D E D", "C"), ("E D B D", "B"), ("F D C D", "F")]),
+        ("turn after the note", plain, ["delayed-turn"], 1, 0, ["D E D C D"], [("D C D E D", "C")]),
+        ("inverted turn", plain, ["inverted-turn"], 1, 0, ["C D E D", "D C D E D"], [("E D C D", "E")]),
+        ("tremolo on one note", plain, ["tremolo-3"], 1, 0, ["D D D D D D"], [("D D E D D", "E")])
     ]
     for own in cases {
         let all: [(String, String)] = own.right.map { ($0, "") } + own.wrong
         var wrong: [String] = [], count = 0
         for isLeft in [false, true] { for isFree in [false, true] { for each in [0.06, 0.12] {
-            for (names, keys) in all {
+            for (names, keys) in all + [(own.sharps == 0 ? "D" : "E", "alone")] {
                 let line = passage(music(own.text, own.marks, at: own.at, sharps: own.sharps, isLeft: isLeft)), hits = strokes(line, exact(line), names, each: each)
                 if isFree { freely(line, hits) } else { play(line, hits) }
                 let note = line.piece.notes.first { $0.ornament != nil }!.key
                 count += 1
-                let odds = Set(keys.split(separator: " ").map { key($0, by: note) })
-                if let what = isFree ? oddFreely(line) : odd(line, odds) { wrong.append("\(names), \(isLeft ? "left" : "right") hand\(isFree ? ", free" : ""), \(each) s: \(what)") }
+                let isAlone = keys == "alone", odds = isAlone ? [] : Set(keys.split(separator: " ").map { key($0, by: note) })
+                if let what = isFree ? oddFreely(line) : odd(line, odds, isAlone: isAlone) { wrong.append("\(names), \(isLeft ? "left" : "right") hand\(isFree ? ", free" : ""), \(each) s: \(what)") }
             }
         } } }
         expect("\(own.name), \(count) times: \(wrong.isEmpty ? "as it is to be" : "\(wrong.count) not, \(wrong.prefix(3))")", wrong.isEmpty)
@@ -177,6 +180,11 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
     // What a tap on the sign beside the note says.
     let told = passage(music(plain, ["trill-mark"])); play(told, strokes(told, exact(told), "D C D C D E D E", each: 0.12))
     expect("in words: \(told.reasons.flatMap(\.words)), \(told.reasons.flatMap(\.info))", told.reasons.flatMap(\.words) == ["played C"] && told.reasons.flatMap(\.info).map { $0.components(separatedBy: ", green from")[0] } == ["D with C in its ornament, which goes to E, and to C only at its end"])
+
+    for (sign, said) in [("trill-mark", "D without its ornament, which goes to E"), ("mordent", "D without its ornament, which goes to C or C♯"), ("tremolo-3", "D without its tremolo, which strikes it again and again")] {
+        let own = passage(music(plain, [sign])); play(own, exact(own))
+        expect("\(sign) left out, in words: \(own.reasons.flatMap(\.words)), \(own.reasons.flatMap(\.info))", own.reasons.flatMap(\.info) == [said] && own.reasons.flatMap(\.words) == [sign == "tremolo-3" ? "without its tremolo" : "without its ornament"])
+    }
 
     // Between two notes, with grace notes, rolled, and written out.
     func change(_ name: String, _ sheet: Sheet, _ isRight: Bool, _ change: (Hit) -> [Hit]) {
@@ -199,6 +207,10 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
     let grace = sheet([(0, "A4:4 C5:8g D5:2 G4:4 | A4:1")])
     change("a grace note", grace, true, graced(72))
     change("another key instead of the grace note", grace, false, graced(71))
+    let without = passage(grace); play(without, exact(without))
+    expect("a grace note left out: \(row(without)), \(without.reasons.flatMap(\.info))", without.extras.isEmpty && Double(without.score.count) - without.score.points == 1 && without.reasons.flatMap(\.info) == ["D without its grace note C"])
+    let run = passage(sheet([(0, "A4:4 A4:16g B4:16g C5:16g D5:2 G4:4 | A4:1")])); play(run, exact(run).flatMap { hit in hit.key == 74 ? [Hit(key: 71, on: hit.on - 0.08, off: hit.on - 0.01), hit] : [hit] })
+    expect("one of three grace notes is enough: \(row(run)), \(percent(run)) %", percent(run) == 100 && run.extras.isEmpty)
     let rolled = music("A4:4 C4+E4+G4:2 G5:4 | A5:1", ["arpeggiate"])
     change("a rolled chord", rolled, true) { hit in var hit = hit; if hit.on == 101 { hit.on += Double(hit.key - 60) * 0.02 }; return [hit] }
     change("a rolled chord, one wrong key", rolled, false) { hit in var hit = hit; if hit.on == 101 { hit.on += Double(hit.key - 60) * 0.02; if hit.key == 64 { hit.key = 65 } }; return [hit] }

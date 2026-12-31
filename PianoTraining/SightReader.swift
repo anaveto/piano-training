@@ -2494,9 +2494,13 @@ final class SightReader {
         let asked = settings.options.dynamics == .no || !piece.hasLevels ? nil : Expression.asked(piece.signs, ticks: piece.ticks)
         // For the test keyboard; a log line holds about 1,000 characters.
         for first in stride(from: 0, to: notes.count, by: 50) {
-            let part = notes[first..<min(first + 50, notes.count)].map { note -> String in
+            let part = notes[first..<min(first + 50, notes.count)].flatMap { note -> [String] in
                 let on = passage.sounds(note.start), off = passage.sounds(note.end)
-                return "\(note.key == 0 ? 0 : note.key + passage.shift):\(Int(on.rounded())):\(Int((note.touch == .staccato ? (on + off) / 2 : off).rounded())):\(note.staff)" + (asked?(note.staff, note.start).map { ":\(Int($0.rounded()))" } ?? "")
+                let level = asked?(note.staff, note.start).map { ":\(Int($0.rounded()))" } ?? "", end = note.touch == .staccato ? (on + off) / 2 : off
+                @MainActor func time(_ ticks: Double) -> Double { passage.start + ticks * passage.tick }
+                @MainActor func ticks(_ time: Double) -> Int { Int(((time - passage.start) / passage.tick).rounded()) }
+                guard note.key > 0 else { return ["0:\(ticks(time(on))):\(ticks(time(end))):\(note.staff)" + level] }
+                return passage.adorned([(note.key + passage.shift, time(on), time(end))]).map { "\($0.key):\(ticks($0.on)):\(ticks($0.off)):\(note.staff)" + level }
             }.joined(separator: " ")
             log.debug("notes start=\(passage.start) tick=\(passage.tick) \(part, privacy: .public)")
         }
