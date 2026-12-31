@@ -469,12 +469,12 @@ extension Asking {
             }
         }
         switch self {
-        case let own as Trainer: await press(own.question.map { [$0] })
+        case let own as Trainer: await press(own.row.moments.map { $0.map(\.key) })
         case let own as Asker: if let question = own.question { await press(question.moments, side: question.side) }
         case let own as ChordTrainer: if let chord = own.chord { await press([chord.notes.map(\.key)]) }
         case let own as EarTrainer:
             switch own.part {
-            case .notes: await press(own.notes.question.map { [$0] })
+            case .notes: await press(own.notes.row.moments.map { $0.map(\.key) })
             case .short: if let question = own.short.question { await press(question.moments, side: question.side) }
             case .rows:
                 let hand = Hand(own.rows, statistics)

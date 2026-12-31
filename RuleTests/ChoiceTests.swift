@@ -42,15 +42,12 @@ import Testing
         case .all: part.form == .free && isAll
         }
         #expect(fits, "\(part.form) \(part.phrases) of \(part.count)")
-        // What was not found comes again, after the phrases that were lost; at the third time it goes on.
-        func isNext() -> Bool { begin == .left ? asker.course.walk(item)?.step != 2 : asker.question?.part.map { $0.phrases != part.phrases || $0.form != part.form } != false }
-        var count = 0
-        repeat {
-            asker.pass()
-            await go(240) { asker.canPass }
-            count += 1
-        } while !isAll && !isNext() && count < 9
-        #expect(isAll || isNext() && count >= 1, "it does not go on after \(count)")
+        asker.pass()
+        if !isAll {
+            func isNext() -> Bool { asker.phase != .shown && asker.question?.part.map { $0.phrases != part.phrases || $0.form != part.form } != false }
+            await go(240, until: isNext)
+            #expect(isNext(), "it does not go on")
+        }
         #expect(asker.course.walk(item) == Course.Walk(key: key.rawValue, step: begin == .left ? 3 : 2))
         asker.stop()
     }
@@ -66,7 +63,7 @@ import Testing
         for keys in [[others[9], others[4]], [others[5]], Array(0..<30), [others[8]]] {
             let before = asker.question?.key
             settings[quiz: subject].keys = Set(keys.map { MusicKey(rawValue: $0) })
-            asker.start(settings)
+            asker.adopt(settings)
             await go(120) { asker.canPass && asker.question.map { settings[quiz: subject].keys.contains($0.key) } == true }
             let key = try #require(asker.question?.key)
             #expect(settings[quiz: subject].keys.contains(key), "\(key.name)")
@@ -117,7 +114,8 @@ import Testing
         let question = try #require(asker.question), wrong = question.answer[0][0].key + 1
         asker.key(wrong, true); asker.key(wrong, false)
         #expect((asker.score.right, asker.score.answers) == (0, 1))
-        await go(1)
+        // A second without a key, and it sounds again.
+        await go(1.5)
         await go(120) { asker.phase == .answering }
         #expect((asker.question?.key != question.key) == goesBack && asker.question?.item == question.item, "asked in \(asker.question?.key.name ?? "-") after \(question.key.name)")
         for key in question.notes where !goesBack { asker.key(key, true); await go(0.3); asker.key(key, false) }

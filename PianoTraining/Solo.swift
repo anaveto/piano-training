@@ -282,8 +282,8 @@ struct SoloExercise {
             phrases = way == .fours ? Self.phrases(moments, bars, turn) : []
             return
         }
-        let round = Double(4 * once * progression.bars), some = moments.filter { $0.from < round }, own = idea.flatMap { Self.line($0, some, once * progression.bars, way, in: key, notes: count) }
-        var line = own ?? Self.line(some, once * progression.bars, way, motif, turn, notes: count)
+        let round = Double(4 * once * progression.bars), some = moments.filter { $0.from < round }, most = notes, own = idea.flatMap { Self.line($0, some, once * progression.bars, way, in: key, notes: most) }
+        var line = own ?? Self.line(some, once * progression.bars, way, motif, turn, notes: most)
         if own != nil { source = idea?.source }
         if step == .change {
             change = plan.change
