@@ -175,6 +175,7 @@ struct SheetEditor: View {
             .toolbar {
                 ToolbarItemGroup(placement: .topBarLeading) {
                     Button("Cancel") { if before.isEmpty && !draft.isNew { close() } else { leaves = true } }
+                        .confirmationDialog(draft.isNew ? "Leave without saving?" : "Leave without the changes?", isPresented: $leaves, titleVisibility: .visible) { Button("Leave", role: .destructive) { close() } }
                     Button("Undo", systemImage: "arrow.uturn.backward") { undo() }.disabled(before.isEmpty).keyboardShortcut("z")
                     Button("Redo", systemImage: "arrow.uturn.forward") { redo() }.disabled(after.isEmpty).keyboardShortcut("z", modifiers: [.command, .shift])
                 }
@@ -187,11 +188,10 @@ struct SheetEditor: View {
                         // An exercise has two buttons for its end, and needs their room.
                         if draft.work.isExercise == true { Button("Title, key, metre", systemImage: "character.cursor.ibeam") { showsFacts = true } } else { Button("Title, key, metre") { showsFacts = true } }
                         Button(listening == nil && recorder == nil ? "Listen" : "Stop", systemImage: listening == nil && recorder == nil ? "speaker.wave.2.fill" : "stop.fill") { recorder != nil ? stopRecording() : listening == nil ? listen() : hush() }
-                        if draft.work.isExercise == true, draft.isNew, leave != nil { KeepButtons(isReady: hasNotes && recorder == nil) { confirm(starts: $0) } } else { Button(draft.work.isExercise == true ? "Done" : "Confirm") { confirm() }.buttonStyle(.main).fixedSize().disabled(!hasNotes || recorder != nil) }
+                        if draft.work.isExercise == true, draft.isNew, leave != nil { KeepButtons(isReady: hasNotes && recorder == nil) { confirm(starts: $0) } } else { Button("Done") { confirm() }.buttonStyle(.main).fixedSize().disabled(!hasNotes || recorder != nil) }
                     }
                 }
             }
-            .confirmationDialog(draft.isNew ? "Leave without saving?" : "Leave without the changes?", isPresented: $leaves, titleVisibility: .visible) { Button("Leave", role: .destructive) { close() } }
             .sheet(isPresented: $showsFacts) { Facts(sheet: sheet, bar: first?.bar ?? 0, follows: isScan) { new in Touched.name = "Title, key, metre"; edit { $0 = new } } }
             .sheet(isPresented: $showsSigns) { NavigationStack { SignsPage(showsWays: true).toolbar { Button("Done") { showsSigns = false } } }.presentationSizing(.page) }
             .alert("The picture was not read", isPresented: Binding { problem != nil } set: { if !$0 { problem = nil } }) {
@@ -1231,7 +1231,7 @@ struct SheetEditor: View {
     private func record() {
         hush()
         let bar = first?.bar ?? 0
-        recorder = Recorder(player, bar: bar, tempo: sheet.tempo, metre: sheet.metres[bar])
+        recorder = Recorder(player, Store.shared.settings, bar: bar, tempo: sheet.tempo, metre: sheet.metres[bar])
     }
 
     private func stopRecording() {
@@ -1262,17 +1262,17 @@ final class Recorder {
     private(set) var played: [Sheet.Played] = []
     private var task: Task<Void, Never>?
 
-    init(_ player: Player, bar: Int, tempo: Int, metre: Metre) {
+    init(_ player: Player, _ settings: Settings, bar: Int, tempo: Int, metre: Metre) {
         (self.player, self.bar, tick) = (player, bar, 1 / (8 * Double(tempo)))
-        let first = Settings(), beats = Beats(metre), whole = metre.ticks, tick = tick, start = SightReader.now + 0.5 + Double(whole) * tick
+        let beats = Beats(metre), whole = metre.ticks, tick = tick, start = SightReader.now + 0.5 + Double(whole) * tick
         self.start = start
-        player.startClicks(weak: 0.6, between: Float(first.betweenBeat) / 100)
+        player.startClicks(settings)
         task = Task {
             var next = -metre.lengths.count
             while !Task.isCancelled {
                 while case let beat = beats[next], start + Double(beat.tick) * tick < SightReader.now + 0.5 {
                     player.click(at: start + Double(beat.tick) * tick, strong: beat.isStrong)
-                    for part in Ticks.places(beat, Double(beat.length) * tick, [], first) { player.click(at: start + Double(part) * tick, strong: false, between: true) }
+                    for part in Ticks.places(beat, Double(beat.length) * tick, [], settings) { player.click(at: start + Double(part) * tick, strong: false, between: true) }
                     next += 1
                 }
                 try? await Task.sleep(for: .milliseconds(50))
@@ -1307,8 +1307,12 @@ private struct Facts: View {
     @State var follows: Bool
     let done: (Sheet) -> Void
     @State private var isHere = false
+    /// As it was when the page opened.
+    @State private var before: Sheet?
+    @State private var leaves = false
 
     private var from: Int { isHere ? bar : 0 }
+    private var isChanged: Bool { before.map { $0 != sheet } ?? false }
 
     var body: some View {
         NavigationStack {
@@ -1350,12 +1354,20 @@ private struct Facts: View {
             .navigationTitle("Title, key, metre")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                Button("Done") {
-                    done(sheet)
-                    dismiss()
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Cancel") { if isChanged { leaves = true } else { dismiss() } }
+                        .confirmationDialog("Leave without the changes?", isPresented: $leaves, titleVisibility: .visible) { Button("Leave", role: .destructive) { dismiss() } }
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Done") {
+                        done(sheet)
+                        dismiss()
+                    }
                 }
             }
         }
+        .interactiveDismissDisabled(isChanged)
+        .onAppear { if before == nil { before = sheet } }
         .presentationSizing(.page)
     }
 }

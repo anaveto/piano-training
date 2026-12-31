@@ -21,9 +21,21 @@ struct Engraving {
     var unread: [Int: String] = [:]
 }
 
+/// The rule for octave lines in questions; that for engraved music stands in Engraver.swift.
+enum OctaveLine {
+    /// How many octaves nearer to the staff notes that sound together are written: where one lies beyond so many ledger lines above the upper staff or below the lower
+    /// one, and the others stay on the staff or next to it. `steps`: from the lowest line of the staff. Below 0: under a line.
+    static func up(_ steps: [Int], isUpper: Bool, beyond ledgers: Int) -> Int {
+        guard let low = steps.min(), let high = steps.max() else { return 0 }
+        let far = isUpper ? high - 9 - 2 * ledgers : -1 - 2 * ledgers - low
+        let own = (0...max(0, (far + 6) / 7)).last { $0 == 0 || (isUpper ? low - 7 * $0 >= -2 : high + 7 * $0 <= 10) }!
+        return isUpper ? own : -own
+    }
+}
+
 extension Sheet {
     /// The bars of each line are as many as fit, `most` at the most; a new key or metre begins a new line, but for `flows`. A bar with more notes than
-    /// a line has room for goes over several. `tolerant`: so does one that cannot be drawn on one line, in place of an error.
+    /// a line has room for goes over several. `tolerant`: so does one that cannot be drawn on one line for another reason, in place of an error.
     /// `flows`: key and metre may change within a line. `empty`: also the rests of a voice that has nothing else, beside another one. `stops`: bars that begin a line in any case.
     func engraved(_ engraver: Engraver, most: Int = 4, exercise: Int = 0, tolerant: Bool = false, flows: Bool = false, empty: Bool = false, stops: Set<Int> = []) throws -> Engraving {
         var sheet = self, reasons: [Int: String] = [:]
@@ -39,6 +51,15 @@ extension Sheet {
                 guard tolerant, reasons[error.bar] == nil else { throw error.reason }
                 (sheet.bars[error.bar].voices, reasons[error.bar]) = (Bar().voices, "\(error.reason)")
             }
+        }
+    }
+
+    /// An extract on one line, or on two where it is too wide, and more where one of its bars is.
+    static func engraved(_ music: Music, _ layout: Music.Layout = .two, _ engraver: Engraver, exercise: Int = 0, key: MusicKey) throws -> Piece {
+        do { return try engraver.engrave(try music.opened(layout), exercise: exercise, key: key) } catch is Engraver.Wide where layout == .two {
+            var sheet = try Sheet(music.root)
+            sheet.isMinor = key.isMinor
+            return try sheet.engraved(engraver, most: (sheet.bars.count + 1) / 2, exercise: exercise, flows: true).piece
         }
     }
 
@@ -167,7 +188,7 @@ extension Sheet {
         func alone(_ bar: Int, _ reason: Error?) throws {
             var reason = reason, own: [(Piece, [Engraving.Spot])]?
             for checks in tolerant ? [true, false] : [true] {
-                for count in tolerant ? [1, 2, 4].map({ $0 * crowds[bar] }) : [crowds[bar]] where own == nil && (reason == nil || !checks || count > 1) {
+                for count in [1, 2, 4].map({ $0 * crowds[bar] }) where own == nil && (reason == nil || !checks || count > 1) && (tolerant || reason == nil || reason is Engraver.Wide) {
                     do { own = try parts(bar, count, checks: checks) } catch { reason = reason ?? error }
                 }
                 if own != nil, !checks { unread[bar] = reason.map { "\($0)" } }
@@ -229,7 +250,7 @@ extension Sheet {
         // Over the end of a line within its bar a note sounds on, and under a slur a line's last note is no end.
         for index in spots.indices where split.contains(spots[index].bar) && spots[index].pitch != nil && notes[index].touch != .grace {
             let spot = spots[index], own = notes[index], edge = piece.lines[rows[spot]!].end, end = begins[spot.bar] + Self.starts(bars[spot.bar].voices[spot.voice].events, bar: ticks(of: spot.bar))[spot.event + 1]
-            func change(_ index: Int, end: Int? = nil, touch: Piece.Touch? = nil) { let own = notes[index]; notes[index] = Piece.Note(key: own.key, start: own.start, end: end ?? own.end, staff: own.staff, voice: own.voice, touch: touch ?? own.touch, row: own.row, last: own.last, ornament: own.ornament) }
+            func change(_ index: Int, end: Int? = nil, touch: Piece.Touch? = nil) { let own = notes[index]; notes[index] = Piece.Note(key: own.key, start: own.start, end: end ?? own.end, staff: own.staff, voice: own.voice, touch: touch ?? own.touch, row: own.row, last: own.last, marks: own.marks, ornament: own.ornament) }
             // One that is tied to the note before it has no time of its own.
             if end > edge, let long = own.end > own.start ? index : notes.indices.first(where: { notes[$0].key == own.key && notes[$0].start < own.start && notes[$0].end == edge }), notes[long].end == edge { change(long, end: end) }
             if own.touch == .plain, own.end > own.start, slurs.contains(where: { ($0.from.bar, $0.from.event) <= (spot.bar, spot.event) && (spot.bar, spot.event) < ($0.to.bar, $0.to.event) && lane($0.from.bar, $0.from.voice) == lane(spot.bar, spot.voice) }) { change(index, touch: .legato) }
@@ -242,7 +263,7 @@ extension Sheet {
                 let voice = last.voice
                 for index in spots.indices where spots[index].bar == last.bar && spots[index].voice == voice && spots[index].event == last.event && notes[index].touch == .plain && notes[index].end > notes[index].start {
                     let own = notes[index]
-                    notes[index] = Piece.Note(key: own.key, start: own.start, end: own.end, staff: own.staff, voice: own.voice, touch: .legato, last: own.last, ornament: own.ornament)
+                    notes[index] = Piece.Note(key: own.key, start: own.start, end: own.end, staff: own.staff, voice: own.voice, touch: .legato, last: own.last, marks: own.marks, ornament: own.ornament)
                 }
             }
         }
@@ -927,7 +948,7 @@ extension Piece {
             // Two voices may be tied to one note.
             let end = ends[tie.next] ?? b.end, last = b.end > b.start ? b.last ?? b.start : a.last, begin = b.end > b.start || ends[tie.next] == nil ? b.start : a.end
             ends[tie.next] = end
-            notes[struck] = Note(key: a.key, start: a.start, end: max(a.end, end), staff: a.staff, voice: a.voice, touch: a.touch, last: last, ornament: a.ornament)
+            notes[struck] = Note(key: a.key, start: a.start, end: max(a.end, end), staff: a.staff, voice: a.voice, touch: a.touch, last: last, marks: a.marks.union(b.marks.intersection(.fermata)), ornament: a.ornament)
             // With those that the line holds on from there: they have no time of their own.
             for index in notes.indices where index == tie.next || notes[index].key == b.key && notes[index].start == b.start && notes[index].end == b.start && notes[index].touch != .grace {
                 notes[index] = Note(key: b.key, start: a.start, end: a.start, staff: notes[index].staff, voice: notes[index].voice, touch: .plain)

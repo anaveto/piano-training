@@ -52,7 +52,7 @@ import Testing
         try await app.wait(5, "the bar of the user") { change(app) == "The app now reads bar 5 otherwise: notes. Yours stays unless you correct it." }
         keep(app, "offered")
         try await app.tap("Correct it")
-        try await app.tap("Confirm")
+        try await app.tap("Done")
         try await app.see("The app reads this page better now. It corrected bar 7.")
         #expect(bars[2] == mine.unslurred[2] && bars[6] == newer.unslurred[6])
         // The user's note and the one that is read better now.

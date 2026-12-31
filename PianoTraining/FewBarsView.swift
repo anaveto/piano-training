@@ -109,8 +109,8 @@ private struct PageBars: View {
     }
 
     /// Where a page is wider than this, nothing more of its bar lines is seen; two pages one below the other have the same width.
-    private static let wide = 2000.0
-    private static func upright(_ picture: UIImage, _ wide: Double) -> UIImage { PhotoReader.upright(picture, most: wide * max(1, picture.size.height / max(1, picture.size.width))) }
+    private nonisolated static let wide = 2000.0
+    private nonisolated static func upright(_ picture: UIImage, _ wide: Double) -> UIImage { PhotoReader.upright(picture, most: wide * max(1, picture.size.height / max(1, picture.size.width))) }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -352,7 +352,7 @@ private struct PieceChoice: View {
                 }
             }
             .font(.title3)
-            .searchable(text: $search, placement: .navigationBarDrawer(displayMode: .always), prompt: "Title or composer")
+            .searchable(text: $search, prompt: "Title or composer")
             .navigationTitle("From which piece?")
             .navigationBarTitleDisplayMode(.inline)
         }
@@ -427,6 +427,8 @@ final class OwnExercises {
     var leaving: String?
     var opened: String?
     var plays = false
+    /// It had its turn today.
+    var anyway = false
     var problem: String?
     var isCovered: Bool { source != nil || showsCamera || changed != nil || plays || opened != nil }
 }
@@ -499,7 +501,7 @@ struct OwnExercisesRows: View {
                 Button("Delete", systemImage: "trash", role: .destructive) { own.leaving = excerpt.id }
             } label: { Image(systemName: "ellipsis.circle").font(.title2).frame(width: 44, height: 44) }
                 .accessibilityLabel("More for \(work.name(excerpt))")
-            Button("Start") { begin(excerpt.id) }.buttonStyle(.main).disabled(midi.connected == nil || !isOpen).accessibilityLabel("Start \(work.name(excerpt))")
+            Button(isOpen ? "Start" : "Play it anyway") { begin(excerpt.id, anyway: !isOpen) }.buttonStyle(.main).disabled(midi.connected == nil).accessibilityLabel(isOpen ? "Start \(work.name(excerpt))" : "Play \(work.name(excerpt)) anyway")
         }
         .padding(.vertical, 4)
         .deletes(work.title, "Its progress goes with it.", id: excerpt.id, leaving: $own.leaving) {
@@ -509,9 +511,9 @@ struct OwnExercisesRows: View {
         }
     }
 
-    private func begin(_ excerpt: String) {
+    private func begin(_ excerpt: String, anyway: Bool) {
         course.focus(on: excerpt)
-        own.plays = true
+        (own.anyway, own.plays) = (anyway, true)
     }
 }
 
@@ -528,7 +530,7 @@ struct OwnExercisesPages: ViewModifier {
             .fullScreenCover(isPresented: $own.showsCamera) { Scanner { (own.showsCamera, own.source) = (false, .picture($0)) }.ignoresSafeArea() }
             .fullScreenCover(item: $own.source) { source in FewBars(player: player, from: source) { keep($0, $1) } }
             .fullScreenCover(item: $own.changed, onDismiss: { course.adopt(settings) }) { SheetEditor(player: player, draft: $0) }
-            .navigationDestination(isPresented: $own.plays) { Same(SightReadingView(player, statistics, course, settings, waiting: settings.waitForPedal)) }
+            .navigationDestination(isPresented: $own.plays) { Same(SightReadingView(player, statistics, course, settings, waiting: settings.waitForPedal, anyway: own.anyway)) }
             .navigationDestination(item: $own.opened) { Same(PieceView(player: player, statistics: statistics, course: course, id: $0)) }
             .alert("Not opened", isPresented: Binding { own.problem != nil } set: { if !$0 { own.problem = nil } }) {} message: { Text(own.problem ?? "") }
             .onAppear {
@@ -544,7 +546,7 @@ struct OwnExercisesPages: ViewModifier {
         // The page above has to be gone first.
         Task {
             try? await Task.sleep(for: .seconds(0.6))
-            own.plays = true
+            (own.anyway, own.plays) = (false, true)
         }
     }
 }

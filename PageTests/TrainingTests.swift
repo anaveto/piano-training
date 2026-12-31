@@ -92,10 +92,13 @@ import Vision
     @Test func anotherPedal() async throws {
         let app = try await open(.notes, #"{"waitForPedal":false}"#)
         try await app.wait(10, "it does not begin by itself") { app.one("Pause") != nil && app.one("Skip") != nil }
-        try await shared(app, "Pedal") { try await app.tap("Left") }
-        #expect(Store.shared.settings.pedal == 67)
+        try await shared(app, "Pedals") {
+            // It changes places with the middle one, which now presses the left button.
+            try await app.choose("Left pedal", from: "Starts, pauses and confirms")
+        }
+        #expect(Store.shared.settings[act: .confirm] == [67] && Store.shared.settings[act: .left] == [66])
         // What the app does itself, over its first page (App.swift).
-        Drawn.midi.pedal = 67; defer { Drawn.midi.pedal = 66 }
+        Drawn.midi.acts = Store.shared.settings.acts; defer { Drawn.midi.acts = Settings().acts }
         try await app.see("Pause")
         Drawn.step("pedal")
         try await Task.sleep(for: .seconds(1))
@@ -237,13 +240,19 @@ import Vision
         try await again.close()
     }
 
-    /// The range in which the tempo stays follows the target.
-    @Test func whereTheTempoStays() async throws {
-        let app = try await Visit(#"{"target":81}"#)
+    /// Where it gets easier and harder is one setting, whether it is changed at a training or for Automatic practice.
+    @Test func easierBelowAndHarderAbove() async throws {
+        let app = try await Visit()
         try await app.tap("Settings")
         try await app.scroll(to: "Sight reading", .button)
         try await app.tap("Sight reading")
-        try await app.scroll(to: "The tempo stays from 76 to 86%", begins: true)
+        try await app.step("80%, Easier below", up: true)
+        try await app.back()
+        try await app.scroll(to: "Automatic practice", .button)
+        try await app.tap("Automatic practice")
+        try await app.scroll(to: "81%, Easier below")
+        try await app.step("90%, Harder above", up: true)
+        #expect((Store.shared.settings.practiceLow, Store.shared.settings.practiceHigh) == (81, 91))
         try await app.close()
     }
 
@@ -406,12 +415,12 @@ extension UIImage {
 
     func count(in area: CGRect, _ isSo: (Int, Int, Int) -> Bool) -> Int { points(area).all.filter(isSo).count }
 
-    /// The print on it in small letters, line after line without a space; a word that is cut off ends with "…".
+    /// The print on it in small letters, line after line without a space; a word that is cut off ends with "…". A line that a bar covers by half is read as dots, too, with no word before them.
     func words() throws -> String {
         let request = VNRecognizeTextRequest()
         (request.recognitionLevel, request.usesLanguageCorrection) = (.accurate, false)
         try VNImageRequestHandler(cgImage: cgImage!).perform([request])
-        return (request.results ?? []).compactMap { $0.topCandidates(1).first?.string }.joined().lowercased().replacingOccurrences(of: " ", with: "").replacingOccurrences(of: "...", with: "…")
+        return (request.results ?? []).compactMap { $0.topCandidates(1).first?.string }.map { $0.lowercased().replacingOccurrences(of: " ", with: "").replacingOccurrences(of: "...", with: "…").drop { $0 == "…" } }.joined()
     }
 
     /// The box around all that is dark there, in points of the screen.

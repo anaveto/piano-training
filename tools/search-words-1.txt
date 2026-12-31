@@ -1,5 +1,5 @@
 # Trial 1, written before the ranking: what ten people type who do not know the app's names, and the same mistyped.
-= Metronome volume
+= Beat volume
 metronome volume | metrnome volum
 how loud is the metronome | how luod is the metronme
 loudness of the click | loudnes of teh clik

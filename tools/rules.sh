@@ -7,9 +7,22 @@ export DEVELOPER_DIR=/Applications/Xcode-27.2.0.app/Contents/Developer
 common=(-project "$here/../PianoTraining.xcodeproj" -scheme Rules -destination platform=macOS -derivedDataPath "${DD:-$here/../build/dd-rules}")
 xcodebuild build-for-testing $common > "$out/build.log" 2>&1 || { grep -E "error:" "$out/build.log" | sort -u; print "NOT BUILT"; exit 1; }
 built=$(date +%s); wanted=("$@"); typeset -A of
+# A case is named with its brackets, or nothing would run: SeekTests/theOwnVerdict stands for SeekTests/theOwnVerdict(_:).
+for (( n = 1; n <= $#wanted; n++ )); do
+  [[ $wanted[n] == */* && $wanted[n] != *\(* ]] || continue
+  own=$(python3 -I - "${wanted[n]#*/}" "$here"/../RuleTests/*.swift <<'END'
+import re, sys
+for name in sys.argv[2:]:
+    found = re.search(r"func " + re.escape(sys.argv[1]) + r"\(([^)]*)\)", open(name).read())
+    if found: print("(" + "".join((part.split(":")[0].split() + ["_"])[0] + ":" for part in found[1].split(",") if ":" in part) + ")"); break
+END
+)
+  [[ -n $own ]] || { print "NO SUCH TEST: $wanted[n]"; exit 1 }
+  wanted[n]+=$own
+done
 (( $#wanted )) || wanted=($(grep -ohE "struct [A-Za-z]+Tests\b" "$here"/../RuleTests/*.swift | awk '{print $2}'))
 # The longest ones, as the last run measured them, begin first, each in the group that has the least until then.
-times="$here/../build/rules.seconds"; mkdir -p "${times:h}"; touch "$times"; typeset -a load; groups=${AT_ONCE:-4}; (( groups <= $#wanted )) || groups=$#wanted
+times="$here/../build/rules.seconds"; mkdir -p "$times:h"; touch "$times"; typeset -a load; groups=${AT_ONCE:-4}; (( groups <= $#wanted )) || groups=$#wanted
 for (( g = 1; g <= groups; g++ )); do load[g]=0; done
 for line in "${(@f)$(for one in $wanted; do print "$(awk -v n="${one%%/*}" '$1 == n { t = $2 } END { print t + 0.1 }' "$times") $one"; done | sort -rn)}"; do
   least=1; for (( g = 2; g <= groups; g++ )); do (( load[g] < load[least] )) && least=$g; done
@@ -24,4 +37,5 @@ cat $logs | sed -nE 's/.*[✔✘] Suite ([A-Za-z]+) .*after ([0-9.]+) seconds.*/
 grep -hE "✘ Test .*recorded an issue|Fatal error|error:" $logs | sed -E 's/^[^✘]*✘/✘/' | cut -c1-300 | awk '!was[$0]++' | head -60
 bad=0; for l in $logs; do grep -q "TEST EXECUTE SUCCEEDED" "$l" || bad=1; done
 print "$(cat $logs | grep '✔ Test ' | grep -vc '✔ Test run with') passed, $(cat $logs | grep -E '✘ Test .* failed after' | grep -v '✘ Test run with' | sort -u | wc -l | tr -d ' ') failed; built in $(( built - began )) s, run in $(( $(date +%s) - built )) s"
+grep -q '✔ Test \|✘ Test ' $logs || { print "NO TEST WAS RUN"; bad=1 }
 exit $bad

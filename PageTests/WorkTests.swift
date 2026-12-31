@@ -87,6 +87,8 @@ import Testing
         try await app.wait(5, "the check-up is gone") { question() != nil }
         #expect(question() == asked)
         try await app.close()
+        // Else Automatic practice goes on with it.
+        Courses.shared[.notes].leaveCheckUp()
     }
 
     /// The card of Automatic practice, which goes by itself, stands still under the menu; and the training that comes after it goes on, too.

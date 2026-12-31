@@ -36,7 +36,7 @@ import Testing
             let app = try await Visit(on: NavigationStack { page }.environment(statistics).environment(\.dynamicTypeSize, type), size, begins)
             try await app.see("Pause", within: 10)
             for rows in [1, 5, 10] where rows != 5 || name == "side" {
-                (Store.shared.settings.noteErrors, Store.shared.settings.chordErrors) = (rows, rows)
+                Store.shared.settings.errors = rows
                 try await app.drawn.settle()
                 // In the smallest window with the largest text there may be no room for them at all.
                 if let spans = app.drawn.views(UISegmentedControl.self).first(where: { $0.numberOfSegments == 2 && $0.titleForSegment(at: 1) == "All time" }), spans.selectedSegmentIndex != 1 {

@@ -302,7 +302,7 @@ import Testing
         try await app.tap("Bars", at: 0.5)
         try await app.tap("The piece begins here")
         try await app.wait(5, "nine bars are left") { !app.has(10, 1) && app.has(9, 1) }
-        try await app.tap("Confirm")
+        try await app.tap("Done")
         #expect(end.work?.sheet.bars.count == 9 && end.work?.sheet.bars[0].voices[0].events.first?.pitches.first?.step == Self.page.bars[1].voices[0].events[0].pitches[0].step)
         try await app.close()
     }
@@ -374,7 +374,7 @@ import Testing
             try await app.tap(name)
             #expect(app.said == text && app.state == "3 notes, bar 7, right hand")
         }
-        try await app.tap("Confirm")
+        try await app.tap("Done")
         try await app.wait(5, "it is left") { end.isLeft }
         #expect(end.work?.sheet.bars[6].voices[0].events.map { $0.pitches[0].finger } == ["1", "2-3", "4", nil])
         try await app.close()
@@ -453,7 +453,7 @@ import Testing
         #expect(app.said == "One group: \(count) \(kind) in the time of \(time)." && app.state == "\(count) notes, bar \(bar), right hand" && app.isOn("Group"))
         #expect(app.one("\(count) notes in the group") != nil && app.one("\(time) in the time") != nil && app.drawn.faults.isEmpty)
         Attachment.record([UInt8](app.drawn.picture.pngData()!), named: "group-\(count).png")
-        try await app.tap("Confirm")
+        try await app.tap("Done")
         try await app.wait(5, "it is left") { end.isLeft }
         #expect(Pieces(folder)["page"]?.sheet.bars[bar - 1].voices[0].events[1].length.groups.map { [$0.actual, $0.normal] } == [[count, time]])
         try await app.close()
@@ -513,7 +513,7 @@ import Testing
         for (time, keys) in [(1.0, [60, 64]), (2, [62]), (3, [64]), (4, [65])] { for key in keys { Drawn.midi.onKey?(key, true, time, 70); Drawn.midi.onKey?(key, false, time + 0.1, 0) } }
         try await app.wait(5, "a new bar") { app.state == "Bar 3, press the next notes" }
         if choosesTheEmptyBar { try await app.tap("Keys change the note", []); #expect(app.state == "Rest, bar 3, right hand") }
-        try await app.tap("Confirm")
+        try await app.tap("Done")
         try await app.wait(5, "it is left") { end.isLeft }
         let bars = try #require(end.work).sheet.bars
         #expect(bars.count == 2 && bars[1].voices[0].events.map { $0.pitches.map(\.key) } == [[60, 64], [62], [64], [65]])
@@ -522,7 +522,7 @@ import Testing
 
     // MARK: What is kept
 
-    /// Nothing is kept before Confirm; then the piece has the correction, also when the app begins anew. Each step is one line of the log, with what stood there and what came.
+    /// Nothing is kept before Done; then the piece has the correction, also when the app begins anew. Each step is one line of the log, with what stood there and what came.
     @Test func whatIsConfirmedIsKept() async throws {
         let app = try await open(), log = Told()
         try await app.tap(note: 3, 3)
@@ -530,7 +530,7 @@ import Testing
         try await app.tap("Tie")
         try await app.tap("Undo")
         #expect(Pieces.shared["page"] == nil)
-        try await app.tap("Confirm")
+        try await app.tap("Done")
         try await app.wait(5, "it is left") { end.isLeft }
         #expect(Pieces(folder)["page"]?.sheet.bars[2].voices[0].events[2].pitches.map(\.alter) == [1])
         let lines = log.lines.filter { $0.contains(" editor page: ") }.map { String($0.split(separator: " editor page: ", maxSplits: 1).last!) }
@@ -557,7 +557,7 @@ import Testing
     @Test func aTapOnThePictureChoosesItsNote() async throws {
         for name in ["editorBesideAcross", "editorBesideUpright"] { UserDefaults.standard.removeObject(forKey: name) }
         let page = Self.page.read(), app = try await open(page.sheet, picture: page.picture, isNew: true)
-        #expect(app.one("Confirm", .button)!.frame.width > 60)
+        #expect(app.one("Done", .button)!.frame.width > 60)
         for isBeside in [false, true, false] {
             let picture = try #require(app.one("Picture")).frame, note = try app.note(1, 1)
             #expect(isBeside ? note.x > picture.maxX - 1 : note.y > picture.maxY - 1)
@@ -573,7 +573,7 @@ import Testing
     @Test func acrossThePictureIsBesideItsReading() async throws {
         for name in ["editorBesideAcross", "editorBesideUpright"] { UserDefaults.standard.removeObject(forKey: name) }
         let page = Self.page.read(), app = try await open(page.sheet, picture: page.picture, isNew: true, Drawn.across)
-        #expect(try app.note(1, 1).x > app.one("Picture")!.frame.maxX - 1 && app.one("Picture above the notes") != nil && app.one("Confirm", .button)!.frame.width > 60)
+        #expect(try app.note(1, 1).x > app.one("Picture")!.frame.maxX - 1 && app.one("Picture above the notes") != nil && app.one("Done", .button)!.frame.width > 60)
         try await app.close()
     }
 
@@ -601,7 +601,7 @@ import Testing
             if name == "Change notes" { break }
             try await app.tap("Left", [])
             try await app.tap("Lower")
-            try await app.tap("Confirm")
+            try await app.tap("Done")
             try await app.wait(5, "the piece") { app.state == nil && app.one("Play", .button)?.isHittable == true }
         }
         let new = try #require(Pieces.shared["page"]).sheet.bars
