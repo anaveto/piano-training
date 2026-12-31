@@ -14,12 +14,13 @@ struct Log: Sendable {
     }
     nonisolated(unsafe) static var on = false
     nonisolated(unsafe) static var lines: [String] = []
+    /// What a program does at an error (start.swift).
+    nonisolated(unsafe) static var heard: (String) -> Void = { _ in }
     func put(_ l: Line) { if Log.on { Log.lines.append(String(format: "%.3f ", Clock.now) + l.text) } }
     func notice(_ l: Line) { put(l) }
     func debug(_ l: Line) {}
     func error(_ l: Line) { put(Line(stringLiteral: "ERROR " + l.text)); print("LOG ERROR", l.text)
-        // Without them the first look at an exercise would end the program with a crash (31 December 2026).
-        if l.text.hasPrefix("no exercises"), Foundation.Bundle.main.url(forResource: "Bach-2", withExtension: "bank") == nil { print("BAD the app's files (PianoTraining/*.bank and the others) do not lie beside this program"); exit(2) }
+        Log.heard(l.text)
     }
     func detail(_ l: Line) {}
     func keep(_ data: Data, _ name: String) -> String { name }

@@ -8,7 +8,7 @@ UserDefaults.standard.register(defaults: ["checkUp": true])
 nonisolated(unsafe) var failed = 0
 func expect(_ name: String, _ ok: Bool) { if !ok { failed += 1 }; print(ok ? "ok  " : "BAD ", name) }
 let part = CommandLine.arguments.dropFirst().first ?? "", only = CommandLine.arguments.dropFirst(2).first
-@MainActor func home() -> URL { URL(fileURLWithPath: ProcessInfo.processInfo.environment["HOMEDIR"]!).appending(path: UUID().uuidString) }
+@MainActor func home() -> URL { ownFolder() }
 func percent(_ share: Double) -> Int { Int((100 * share).rounded()) }
 
 /// Answers for the training: right, wrong, or "I don't know".

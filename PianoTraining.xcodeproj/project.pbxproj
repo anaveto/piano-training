@@ -91,7 +91,7 @@
 		B10000000000000000000021 /* RuleTests */ = {isa = PBXFileSystemSynchronizedRootGroup; path = RuleTests; sourceTree = "<group>"; };
 		B10000000000000000000022 /* PageTests */ = {isa = PBXFileSystemSynchronizedRootGroup; path = PageTests; sourceTree = "<group>"; };
 		B10000000000000000000023 /* session */ = {isa = PBXFileSystemSynchronizedRootGroup; exceptions = (B10000000000000000000024, ); path = tools/session; sourceTree = "<group>"; };
-		B10000000000000000000024 = {isa = PBXFileSystemSynchronizedBuildFileExceptionSet; target = B10000000000000000000030; membershipExceptions = (build.sh, ); };
+		B10000000000000000000024 = {isa = PBXFileSystemSynchronizedBuildFileExceptionSet; target = B10000000000000000000030; membershipExceptions = (build.sh, start.swift, steady.swift, ); };
 		B10000000000000000000025 /* RuleTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = RuleTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		B10000000000000000000026 /* PageTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = PageTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		B10000000000000000000027 /* data in Resources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000016 /* data */; };

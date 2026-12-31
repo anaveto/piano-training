@@ -1534,7 +1534,7 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
     }
 }
 
-@MainActor func home() -> URL { URL(fileURLWithPath: ProcessInfo.processInfo.environment["HOMEDIR"]!).appending(path: UUID().uuidString) }
+@MainActor func home() -> URL { ownFolder() }
 @MainActor func fresh(_ isCheckUp: Bool) { UserDefaults.standard.register(defaults: ["checkUp": isCheckUp]); UserDefaults.standard.removeObject(forKey: "openBlock"); Clock.now = 2000; Speeds.shared = Speeds(isKept: false) }
 /// The tempo as it stands above the music: quarter notes, dotted ones in 6/8; in a rhythm of uneven beats or changing metres always quarter notes.
 @MainActor func beats(_ own: Passage) -> Int {
@@ -2732,7 +2732,7 @@ extension Solo { @MainActor static func items(of course: Course) -> [String] { c
                wrong.isEmpty && Double(mixed.count) <= most * Double(rows) && joined > 0 && (places == nil || swung > 0))
     }
 
-    let folder = URL(fileURLWithPath: ProcessInfo.processInfo.environment["HOMEDIR"]!).appending(path: UUID().uuidString), before = Pieces.shared
+    let folder = ownFolder(), before = Pieces.shared
     Pieces.shared = Pieces(folder); defer { Pieces.shared = before }
     guard let shelf = Pieces.shared.shelves.first(where: { $0.id == "Own" }), let entry = shelf.entries.first(where: { $0.title.hasPrefix("Fly Me to the Moon") }) else { return print("    no such piece") }
     var work = try! Pieces.shared.open(entry, of: shelf)

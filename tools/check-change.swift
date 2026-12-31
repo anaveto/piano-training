@@ -155,6 +155,8 @@ part("tries") {
             // Two of three notes are another key; where any key is right they are left out.
             var struck = 0
             s.hand.change = { number, _, _, hit in struck += 1; return struck % 3 > 0 ? one.subject == .rhythm ? [] : [Hit(key: s.hand.stranger(number), on: hit.on, off: hit.off)] : [hit] }
+            // Without a beat, as a new melody by ear comes, a wrong key is tried before each right one.
+            s.hand.tries = { [unowned hand = s.hand] number, _ in [hand.stranger(number)] }
             if kind != "nothing" {
                 let melody = r.passages[0].piece.notes.map(\.key)
                 if r.readings.isEmpty, stop > 0 { s.hand.go(Clock.now + 900) { r.playing == stop }; if r.passages[r.playing].piece.notes.map(\.key) != melody { r.stop(); rounds = stop; break } }
@@ -223,7 +225,7 @@ part("block") {
 }
 part("questions") {
     var settings = Settings(); settings.autoNotes = false; settings.autoChords = false
-    let folder = URL(fileURLWithPath: ProcessInfo.processInfo.environment["HOMEDIR"]!).appending(path: UUID().uuidString), st = Statistics(folder.appending(path: "s"))
+    let folder = ownFolder(), st = Statistics(folder.appending(path: "s"))
     let notes = Trainer(Player(), st, Course(.notes, settings, folder.appending(path: "n"))), chords = ChordTrainer(Player(), st, Course(.chords, settings, folder.appending(path: "c")))
     (notes.kept, notes.settings) = (([64], false, true), settings); settings.errors = 7; notes.adopt(settings)
     expect("notes: the open question stays with its misses", notes.kept?.question == [64] && notes.kept?.isCounted == true)
@@ -244,7 +246,7 @@ part("rows") {
     for (name, own) in [("a row", true), ("a scale", false)] {
         var settings = Settings(); (settings.autoNotes, settings.asksNotes, settings.count, settings.keys, settings.firstWait) = (false, own, 3, [0, 2, 4, 5, 7], 0)
         (settings.heard.kinds, settings.heard.keys) = ([.mode], [MusicKey(rawValue: 7)])
-        let folder = URL(fileURLWithPath: ProcessInfo.processInfo.environment["HOMEDIR"]!).appending(path: UUID().uuidString), ear = EarTrainer(Player(), Statistics(folder.appending(path: "s")), Course(.notes, settings, folder.appending(path: "c")))
+        let folder = ownFolder(), ear = EarTrainer(Player(), Statistics(folder.appending(path: "s")), Course(.notes, settings, folder.appending(path: "c")))
         let question = own ? Question(row: [60, 62, 64]) : settings.heard.list.lazy.compactMap { Question($0, in: MusicKey(rawValue: 7), tempo: 90, given: true) }.first!
         ear.settings = settings; ear.part = own ? .notes : .short; (ear.notes.settings, ear.short.settings) = (settings, settings)
         guard ear.take(question, false), ear.rows.phase == .playing else { expect("\(name) is played", false); continue }
@@ -269,14 +271,14 @@ part("kept bars") {
 }
 part("improvisation") {
     var settings = Settings(); settings.autoSolo = false
-    let folder = URL(fileURLWithPath: ProcessInfo.processInfo.environment["HOMEDIR"]!).appending(path: UUID().uuidString), own = Soloist(Player(), Statistics(folder.appending(path: "s")), Course(.solo, settings, folder.appending(path: "c")))
+    let folder = ownFolder(), own = Soloist(Player(), Statistics(folder.appending(path: "s")), Course(.solo, settings, folder.appending(path: "c")))
     own.start(settings, waiting: true); let key = own.exercise?.key, sounds = own.exercise?.backing.count ?? 0
     settings.solo.chords = false; own.adopt(settings); expect("improvisation: the same key with \(own.exercise?.backing.count ?? 0) notes of the app, before \(sounds)", key != nil && own.exercise?.key == key && own.exercise!.backing.count < sounds && own.report == nil)
     settings.solo.keys = [MusicKey(rawValue: key!.rawValue == 9 ? 6 : 9)]; own.adopt(settings); expect("improvisation: another key, \(own.report ?? "nothing said")", own.exercise != nil && own.exercise?.key != key && own.report != nil && own.phase == .ready)
 }
 part("session") {
     var settings = Settings()
-    let folder = URL(fileURLWithPath: ProcessInfo.processInfo.environment["HOMEDIR"]!).appending(path: UUID().uuidString), course = Course(.rhythm, settings, folder.appending(path: "c"))
+    let folder = ownFolder(), course = Course(.rhythm, settings, folder.appending(path: "c"))
     let own = Practice([.rhythm: course], Statistics(folder.appending(path: "s")), settings); own.start(); own.begin()
     let block = own.block
     settings.rhythm.share = 20; settings.autoRhythm = false; own.adopt(settings)

@@ -6,12 +6,13 @@ import Foundation
 func steady() {
     let number = String(getpid()), files = FileManager.default
     if ProcessInfo.processInfo.environment["STEADY"] != number, let own = Foundation.Bundle.main.executablePath {
-        let home = files.temporaryDirectory.appending(path: "steady-home-" + UUID().uuidString)
+        let home = files.temporaryDirectory.appending(path: "steady-home-" + number)
+        try? files.removeItem(at: home)   // of an earlier program with this number, which was ended from outside
         try! files.createDirectory(at: home, withIntermediateDirectories: true)
         setenv("CFFIXED_USER_HOME", home.path, 1)
         setenv("SWIFT_DETERMINISTIC_HASHING", "1", 1)
         setenv("STEADY", number, 1)
-        execv(own, CommandLine.unsafeArgv)
+        execv(own, Swift.CommandLine.unsafeArgv)
     }
     // macOS keeps the settings of a program in the real home folder whatever its own is (cfprefsd); a file named by its whole path stays where it is told.
     let kept = UserDefaults(suiteName: NSHomeDirectory() + "/settings")!, give: @convention(block) (AnyObject) -> UserDefaults = { _ in kept }

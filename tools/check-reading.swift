@@ -56,7 +56,7 @@ func asked(_ press: Press, _ piece: Piece, tick: Double, next: Double = 0.15, mo
 }
 
 @MainActor func check(_ grade: Int) throws {
-    let bank = try Bank(URL(fileURLWithPath: CommandLine.arguments[1] + "/Bach-\(grade).bank"))
+    let bank = reading("Bach-\(grade).bank") { try Bank(URL(fileURLWithPath: CommandLine.arguments[1] + "/Bach-\(grade).bank")) }
     var bad: [String: Int] = [:], pieces = 0, marked = 0, repeats = 0, worded = 0, apart = 0, pressedInRests = 0, tried = 0, generator = Chance()
     func expect(_ name: String, _ ok: Bool) { if !ok { bad[name, default: 0] += 1 } }
     for (index, entry) in bank.entries.enumerated() where index % 4 == grade / 2 % 4 {
@@ -293,7 +293,7 @@ func asked(_ press: Press, _ piece: Piece, tick: Double, next: Double = 0.15, mo
     if grade != 1 { bad["notes with legato or staccato"] = marked == 0 ? nil : marked }
     say(bad.isEmpty, "grade \(grade): \(pieces) pieces, \(repeats) notes repeated at once, staves apart \(apart) times, \(pressedInRests) keys in rests, \(tried) repeats by own settings, \(worded) with words \(bad)")
 }
-for grade in CommandLine.arguments.dropFirst(2).map({ Int($0)! }) { try MainActor.assumeIsolated { try check(grade) } }
+for grade in CommandLine.arguments.dropFirst(2).map({ Int($0) ?? stop("“\($0)” is no grade") }) { try MainActor.assumeIsolated { try check(grade) } }
 let names = (0..<30).map { MusicKey(rawValue: $0).name }.joined(separator: " ")
 say(names == "C♭ G♭ D♭ A♭ E♭ B♭ F C G D A E B F♯ C♯ A♭m E♭m B♭m Fm Cm Gm Dm Am Em Bm F♯m C♯m G♯m D♯m A♯m", names)
 var spelled = true

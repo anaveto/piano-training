@@ -32,8 +32,8 @@ zmodload zsh/system; : >> $part/lock; zsystem flock -f lock $part/lock   # two p
 zsystem flock -u $lock
 touch $part; rm -rf $part:h/$sdk$fast-*(N/mh+24)   # those of earlier files, not used for a day
 swift() {   # MAIN.swift FOLDER [OPTION...]: a program with @main is no main.swift, and one that says so has the keys of player.swift
-  local main=$2/main.swift begin="; steady()"; local -a own; mkdir -p $2
-  grep -q '^@main' $1 && { main=$2/program.swift; own=(-parse-as-library); begin= }   # it calls steady() itself
+  local main=$2/main.swift names="; typealias CommandLine = AppPart.CommandLine; typealias Bundle = AppPart.Bundle"; local begin="$names; steady()"; local -a own; mkdir -p $2
+  grep -q '^@main' $1 && { main=$2/program.swift; own=(-parse-as-library); begin=$names }   # it calls steady() itself
   awk -v begin="$begin" '!n && /^import /{$0 = $0 "; @testable import AppPart" begin; n = 1} 1' $1 > $main
   grep -q '^//.*tools/player.swift' $1 && { awk '!n && /^import /{$0 = $0 "; @testable import AppPart"; n = 1} 1' $root/tools/player.swift > $2/player.swift; own+=($2/player.swift) }
   xcrun -sdk $sdk swiftc $common -I $part -L $part ${@:3} $main $own

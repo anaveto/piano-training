@@ -64,7 +64,7 @@ import Foundation
 }
 
 @MainActor func check(_ part: Int, _ parts: Int) {
-    let engraver = Engraver(fonts: Bundle.main.url(forResource: "data", withExtension: nil)!)!
+    let engraver = Engraver.own
     var bad: [String: [String]] = [:], count = 0, number = 0, slowest = 0.0, total = 0.0
     func expect(_ name: String, _ ok: Bool, _ what: String) { if !ok { bad[name, default: []].append(what) } }
     let motions: [(Int, Drill.Motion)] = [(2, .octave), (0, .octave), (1, .octave), (2, .third), (2, .sixth), (2, .contrary), (2, .crossed), (2, .chord), (2, .cadence), (2, .behind)]
@@ -155,7 +155,7 @@ import Foundation
 
 /// Played unevenly by known amounts, the numbers under the sheet music come out.
 @MainActor func evenness() {
-    let engraver = Engraver(fonts: Bundle.main.url(forResource: "data", withExtension: nil)!)!
+    let engraver = Engraver.own
     var drill = Drill("major:run")!; drill.octaves = 4; drill.figure = 4
     let passage = Passage(try! drill.piece(in: MusicKey(rawValue: 7), engraver), Settings(), tempo: 60, extract: ("", "", 1))
     passage.schedule(start: 1000, tick: passage.pace)
@@ -172,7 +172,7 @@ import Foundation
 /// Every loudness that the app asks for: its signs are read back as they are meant; who plays it so is right and clean, who plays all the
 /// same or changes too little is not.
 @MainActor func loudness() {
-    let engraver = Engraver(fonts: Bundle.main.url(forResource: "data", withExtension: nil)!)!
+    let engraver = Engraver.own
     var bad: [String] = [], count = 0, even = 0
     for shade in Shades.all where !shade.shape.isVoice { for (group, figure, octaves) in [("major:run", 4, 2), ("major:run", 2, 2), ("M:solid", 1, 2), ("major:h1", 4, 1), ("chromatic:thirds", 2, 1)] {
         var drill = Drill(group)!; (drill.figure, drill.octaves, drill.shade) = (figure, octaves, shade)
@@ -226,7 +226,7 @@ import Foundation
 
 /// The exercises with given fingers, each in every key it has, for each hand and both: engraved, no finger twice in a row, only those given.
 @MainActor func given() {
-    let engraver = Engraver(fonts: Bundle.main.url(forResource: "data", withExtension: nil)!)!
+    let engraver = Engraver.own
     var bad: [String] = [], count = 0, names: Set<String> = []
     for source in ["major", "harmonic"] { for own in Drill.fingered {
         guard let drill = Drill("\(source):\(own.id)") else { bad.append("no \(source):\(own.id)"); continue }
@@ -261,7 +261,7 @@ import Foundation
 /// Octaves over held notes, in every key, for each hand and both, from slow to fast: a note inside them lasts the whole bar. Who holds it is right and
 /// clean, with octaves as short as a wrist makes them; let go in the middle of the bar it alone is yellow, and the exercise is not clean; left out it alone is red.
 @MainActor func heldOctaves() {
-    let engraver = Engraver(fonts: Bundle.main.url(forResource: "data", withExtension: nil)!)!
+    let engraver = Engraver.own
     var bad: [String] = [], count = 0
     for group in ["major:heldOctaves", "harmonic:heldOctaves"] { for key in Drill(group)!.keys { for hands in 0...2 { for figure in [1, 2, 4] {
         var drill = Drill(group)!; (drill.hands, drill.figure) = (hands, figure)
@@ -302,7 +302,7 @@ import Foundation
 /// Over chord changes the pedal is asked for with each chord. Who changes it a moment after the new keys is right and clean in every key; too early, too
 /// late, held throughout, left out for one chord, or never used is not.
 @MainActor func pedal() {
-    let engraver = Engraver(fonts: Bundle.main.url(forResource: "data", withExtension: nil)!)!
+    let engraver = Engraver.own
     var bad: [String] = [], count = 0
     for material in Material.all where material.group == .changes { for form in [Drill.Form.joined, .spread, .sunk] { for variation in [nil, "staccato"] {
         let group = "\(material.id):\(form.short)"
@@ -353,7 +353,7 @@ import Foundation
 
 /// One voice of the chords in each hand louder: right only for the voice that is asked for.
 @MainActor func voices() {
-    let engraver = Engraver(fonts: Bundle.main.url(forResource: "data", withExtension: nil)!)!
+    let engraver = Engraver.own
     var bad: [String] = [], count = 0
     for shape in [Drill.Loudness.top, .bottom] { for group in ["M:solid", "m7:solid", "M:full", "major:octaves", "major:thirds", "M:outer", "cadence:joined", "major:run", "M:broken"] {
         var drill = Drill(group, speed: 60, hand: nil, variation: nil)
@@ -408,7 +408,7 @@ import Foundation
 
 /// The notes around one of an exercise, three times, with the fingers that they have in the whole.
 @MainActor func cuts() throws {
-    let engraver = Engraver(fonts: Bundle.main.url(forResource: "data", withExtension: nil)!)!
+    let engraver = Engraver.own
     var count = 0, wrong: [String] = [], without: Set<String> = []
     for group in ["major:run", "harmonic:run", "M:run", "7:run", "M:solid", "m:broken", "major:octaves", "major:brokenOctaves", "major:thirds", "major:sixths", "major:leaps", "major:h1", "M:tremolo", "major:trills", "major:held", "major:heldOctaves", "cadence:alberti"] {
         for (key, speed) in [(0, 60.0), (3, 120), (7, 200), (12, 330), (14, 600)] {
@@ -490,9 +490,9 @@ import Foundation
 
 MainActor.assumeIsolated {
     let asked = CommandLine.arguments.dropFirst()
-    if asked.first == "apart" { return apart(Int(CommandLine.arguments[2])!, Int(CommandLine.arguments[3])!) }
+    if asked.first == "apart" { let (part, parts) = CommandLine.part(2); return apart(part, parts) }
     // Without PART PARTS all of it.
-    let part = asked.count > 1 ? Int(asked[1])! : 0, parts = asked.count > 1 ? Int(asked[2])! : 1
+    let (part, parts) = asked.isEmpty ? (0, 1) : CommandLine.number(2) == 0 ? (CommandLine.number(1), 0) : CommandLine.part(1)
     if part == 0 { fingers(); evenness(); orders(); basses(); loudness(); found(); try! cuts() }
     if part == 0 || parts == 0 { voices(); pedal(); given(); heldOctaves() }
     if parts > 0 { check(part, parts) }

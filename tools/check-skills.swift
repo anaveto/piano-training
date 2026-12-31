@@ -5,7 +5,7 @@ import Foundation
 
 var bad = 0
 func expect(_ name: String, _ ok: Bool) { print(ok ? "ok  " : "BAD ", name); if !ok { bad += 1 } }
-let root = URL(fileURLWithPath: CommandLine.arguments[1])
+let root = CommandLine.folder(1)
 
 /// An answer to a question by ear, right or half a step off.
 @MainActor func hear(_ course: Course, _ item: String, _ right: Bool, seconds: Double = 2) {
