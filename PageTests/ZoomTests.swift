@@ -48,9 +48,20 @@ private extension CGPoint { var box: CGRect { CGRect(origin: self, size: .zero).
         func space(_ bar: Int = 0) throws -> Double { try #require(line(bar)).width / SheetLine.heads }
         /// The middle of a head; `pitch` from the lowest.
         func head(_ spot: Spot, _ place: SourceLocation = #_sourceLocation) throws -> CGPoint {
-            let frame = try #require(line(spot.bar), "the line of bar \(spot.bar + 1) is not there", sourceLocation: place), scale = frame.width / SheetLine.width
-            let head = try #require(plate.engraving.piece.lines[number(spot.bar)].heads.first { plate.engraving.spots[$0.note] == spot }, sourceLocation: place)
-            return CGPoint(x: frame.minX + (Double(head.x) + 0.6 * Drawing.space + Drawing.margin) * scale, y: frame.minY + Double(head.y) * scale)
+            let frame = try #require(line(spot.bar), "the line of bar \(spot.bar + 1) is not there", sourceLocation: place)
+            return try #require(heads(number(spot.bar), in: frame)[spot], sourceLocation: place)
+        }
+        /// All heads of a line that stands there.
+        private func heads(_ number: Int, in frame: CGRect) -> [Spot: CGPoint] {
+            let scale = frame.width / SheetLine.width
+            return Dictionary(plate.engraving.piece.lines[number].heads.map { (plate.engraving.spots[$0.note], CGPoint(x: frame.minX + (Double($0.x) + 0.6 * Drawing.space + Drawing.margin) * scale, y: frame.minY + Double($0.y) * scale)) }) { a, _ in a }
+        }
+        /// All heads of the lines that are there. Their places are asked for once: each question goes through all that the page tells, and one for each of 500 heads took five minutes.
+        func shown() -> [Spot: CGPoint] {
+            let all = app.all
+            return plate.engraving.lines.indices.reduce(into: [:]) { out, number in
+                if let frame = all.first(where: { $0.label!.hasPrefix("Line \(number + 1), ") })?.frame { out.merge(heads(number, in: frame)) { a, _ in a } }
+            }
         }
         var heads: [Spot] { plate.engraving.piece.lines.flatMap { $0.heads.map { plate.engraving.spots[$0.note] } } }
         var scroll: UIScrollView { app.drawn.views(UIScrollView.self).filter { $0.contentSize.height > 0 && $0.bounds.width > 200 }.max { $0.bounds.height < $1.bounds.height }! }
@@ -91,19 +102,27 @@ private extension CGPoint { var box: CGRect { CGRect(origin: self, size: .zero).
     // MARK: Each note is reached
 
     /// A note alone, each one of dense chords, and those of two hands beside each other, on the whole screen and in a small window: the finger comes down a third of a
-    /// space beside the middle, on the side of its nearest neighbour.
+    /// space beside the middle, on the side of its nearest neighbour. The notes of one chord are tapped one after the other, without another pinch as long as they are in sight.
     @Test(arguments: [(single, Drawn.upright), (chords, Drawn.upright), (chords, CGSize(width: 375, height: 1000))]) func eachNoteIsReached(_ sheet: Sheet, _ size: CGSize) async throws {
         let page = try await Page(sheet, size), app = page.app, before = try #require(page.line(0))
-        for spot in page.heads {
-            try await page.larger(spot)
-            let there = try page.head(spot), space = try page.space(spot.bar)
-            #expect(space > 40, "\(spot): a head is \(space) high")
-            let near = try page.heads.filter { $0 != spot && $0.bar == spot.bar }.map { try page.head($0) }.min { far($0, there) < far($1, there) }
-            let aside = near.map { CGPoint(x: there.x + ($0.x - there.x) / far($0, there) * space / 3, y: there.y + ($0.y - there.y) / far($0, there) * space / 3) } ?? there
-            try await app.touch(aside)
-            #expect(app.state == name(spot, in: sheet), "\(spot)")
-            page.keep("each-\(Int(size.width))-\(page.heads.count)-\(spot.voice)-\(spot.event)-\(spot.pitch ?? 9)")
-            try await page.smaller(there)
+        let chords = Dictionary(grouping: page.heads) { $0.place }.sorted { $0.key < $1.key }.map { $0.value.sorted { ($0.pitch ?? 0) < ($1.pitch ?? 0) } }
+        #expect(chords.count == (page.heads.count > 2 ? 10 : 2))
+        for chord in chords {
+            try await page.larger(chord[chord.count / 2])
+            for spot in chord {
+                if try !page.room.insetBy(dx: 25, dy: 25).contains(page.head(spot)) {
+                    try await page.smaller(page.head(chord[chord.count / 2]))
+                    try await page.larger(spot)
+                }
+                let all = page.shown(), there = try #require(all[spot]), space = try page.space(spot.bar)
+                #expect(space > 40, "\(spot): a head is \(space) high")
+                let near = all.filter { $0.key != spot }.values.min { far($0, there) < far($1, there) }
+                let aside = near.map { CGPoint(x: there.x + ($0.x - there.x) / far($0, there) * space / 3, y: there.y + ($0.y - there.y) / far($0, there) * space / 3) } ?? there
+                try await app.touch(aside)
+                #expect(app.state == name(spot, in: sheet), "\(spot), touched at \(aside), its middle at \(there)")
+            }
+            page.keep("each-\(Int(size.width))-\(page.heads.count)-\(chord[0].voice)-\(chord[0].event)")
+            try await page.smaller(page.head(chord[chord.count / 2]))
             let after = try #require(page.line(0))
             #expect(abs(after.width - before.width) < 0.5 && page.scroll.contentOffset.x == 0, "\(before) became \(after), \(page.scroll.contentOffset)")
         }
@@ -145,7 +164,7 @@ private extension CGPoint { var box: CGRect { CGRect(origin: self, size: .zero).
         #expect(there.y > start + 1000)
         try await Task.sleep(for: .milliseconds(500))
         #expect(page.scroll.contentOffset == there)
-        let own = try #require(page.heads.first { spot in page.line(spot.bar) != nil && (try? page.head(spot)).map { page.room.insetBy(dx: 60, dy: 100).contains($0) } == true })
+        let shown = page.shown(), own = try #require(page.heads.first { shown[$0].map { page.room.insetBy(dx: 60, dy: 100).contains($0) } == true })
         try await app.touch(page.head(own))
         #expect(app.state == name(own, in: Self.long))
         let old = try page.head(own)
@@ -160,19 +179,22 @@ private extension CGPoint { var box: CGRect { CGRect(origin: self, size: .zero).
 
     /// The iPad is turned, or the window gets smaller, while the page is larger: what was in the middle of it is there again. With the picture beside the notes, too.
     @Test(arguments: [Drawn.across, CGSize(width: 375, height: 1000)], [false, true]) func theMiddleStays(_ size: CGSize, _ isScan: Bool) async throws {
-        let own = isScan ? EditorTests.page.read() : nil, sheet = own?.sheet ?? Self.long, page = try await Page(sheet, picture: own?.picture, bars: isScan ? 5..<6 : 60..<61), app = page.app
-        let spot = Spot(bar: isScan ? 5 : 60, voice: 0, event: 1, pitch: 0)
+        let own = isScan ? EditorTests.page.read() : nil, sheet = own?.sheet ?? Self.long, bar = isScan ? 5 : 65, page = try await Page(sheet, picture: own?.picture, bars: bar..<bar + 1), app = page.app
+        let spot = Spot(bar: bar, voice: 0, event: 1, pitch: 0)
         /// How far from the middle, in heads.
         func aside() throws -> CGPoint {
             let room = page.room, at = try page.head(spot), space = try page.space(spot.bar)
             return CGPoint(x: (at.x - room.midX) / space, y: (at.y - room.midY) / space)
         }
         try await page.pinch(page.head(spot), 60, 200)
-        // Beside the picture the notes stand elsewhere than below it: the note itself is brought to the middle.
-        let old = try page.space(spot.bar), way = try aside()
-        page.scroll.contentOffset.x = max(0, page.scroll.contentOffset.x + way.x * old)
-        page.scroll.contentOffset.y += way.y * old
-        try await app.drawn.settle()
+        // Beside the picture the notes stand elsewhere than below it: the note itself is drawn to the middle, with one finger.
+        let old = try page.space(spot.bar)
+        for _ in 0..<3 {
+            let way = try aside(), room = page.room
+            guard hypot(way.x, way.y) * old > 40 else { break }
+            let far = CGPoint(x: max(-300, min(300, way.x * old)) / 2, y: max(-300, min(300, way.y * old)) / 2)
+            try await app.draw(CGPoint(x: room.midX + far.x, y: room.midY + far.y), CGPoint(x: room.midX - far.x, y: room.midY - far.y))
+        }
         let start = try aside()
         #expect(hypot(start.x, start.y) * old < 60, "\(start)")
         for size in [size, Drawn.upright] {
@@ -191,6 +213,9 @@ private extension CGPoint { var box: CGRect { CGRect(origin: self, size: .zero).
             #expect(space <= Zoom.head + 0.5)
         }
         #expect(try abs(page.space(spot.bar) - old) < 0.1 && page.isUntouched)
+        // A finger that rests on a note finds it where it is now.
+        try await app.draw(page.head(spot), page.head(Spot(bar: bar, voice: 0, event: 2, pitch: 0)), rests: true)
+        #expect(app.state == "2 notes, bar \(bar + 1), right hand", "\(app.state ?? "nothing")")
         try await app.close()
     }
 

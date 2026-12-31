@@ -130,7 +130,7 @@ struct SheetEditor: View {
     private struct Hold { let spot: Spot, before: Spot?; var isMoved = false }
     /// What was chosen, and what waited for a note, when a finger came to rest.
     private struct Calm { let pick: Pick, keys: Keys, cursor: Spot?, span: (id: String, from: Spot)?, waits: Bool, said: String? }
-    @MainActor @Observable fileprivate final class Lines { var frames: [Int: CGRect] = [:] }
+    @MainActor @Observable fileprivate final class Lines { var places = Places<Int>(); var frames: [Int: CGRect] { places.frames } }
     private struct Seen: Equatable { let count: Int, bar: Int }
     /// `left`: what was chosen when the step was done.
     private struct Moment { let name: String, sheet: Sheet, cursor: Spot?, fixes: ScanFixes, pick: Pick; var left: Pick? }
@@ -719,9 +719,9 @@ struct SheetEditor: View {
 
     private func drawn(_ plate: Plate, _ number: Int) -> some View {
         let own = sheetLine(plate, number)
-        return own.stands(in: places).background { ChosenGround(line: plate.engraving.piece.lines[number], spots: plate.engraving.spots, chosen: pick.bars == nil ? own.chosen : [], lane: lane) }.overlay { spoken(plate, number) }.onGeometryChange(for: CGRect.self) { $0.frame(in: .named(BarPlaces.space)) } action: { lines.frames[number] = $0 }
+        return own.stands(in: places).background { ChosenGround(line: plate.engraving.piece.lines[number], spots: plate.engraving.spots, chosen: pick.bars == nil ? own.chosen : [], lane: lane) }.overlay { spoken(plate, number) }
             // One that is no longer there would answer for its old place when the page has another size.
-            .onDisappear { lines.frames[number] = nil }
+            .placed(in: BarPlaces.space) { lines.places.stands(number, $0, $1) }
     }
 
     /// The hand and the voice of a note on the page, which may be older than the sheet.

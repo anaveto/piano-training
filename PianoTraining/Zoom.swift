@@ -19,19 +19,15 @@ import SwiftUI
     @ObservationIgnored var begins: (() -> Void)?
 
     @ObservationIgnored private var most = 1.0
-    /// The place of the page on the screen: its size, and what stands above it, under which the page goes on.
-    struct Room: Equatable {
-        var size: CGSize, top: Double
-        var middle: CGPoint { CGPoint(x: size.width / 2, y: top + size.height / 2) }
-    }
-    @ObservationIgnored private var room: Room?
-    /// So many heads are as high as the content of the page is wide.
-    @ObservationIgnored private var heads = 0.0
+    /// The width of the page's place on the screen, and how many heads are as high as its content is wide.
+    @ObservationIgnored private var form: (width: Double, heads: Double)?
+    /// The middle of what is seen of the page, from its corner: before a turn that is about to come, the old one.
+    @ObservationIgnored private var middle = CGPoint.zero
     @ObservationIgnored private weak var page: UIScrollView?
     @ObservationIgnored private var size: NSKeyValueObservation?
     @ObservationIgnored private lazy var pinch = Pinch(target: self, action: #selector(pinched))
     /// Where the lines and pictures stand, in the measure of the page. Each of them grows evenly.
-    @ObservationIgnored private var frames: [AnyHashable: CGRect] = [:]
+    @ObservationIgnored private var places = Places<AnyHashable>()
     /// The one between the fingers, which part of it is there, and where on the screen that has to be.
     @ObservationIgnored private var held: (id: AnyHashable, part: CGPoint, place: CGPoint)?
     @ObservationIgnored private var start = 1.0
@@ -60,9 +56,11 @@ import SwiftUI
         size = new?.observe(\.contentSize) { [weak self] _, _ in MainActor.assumeIsolated { self?.settle() } }
     }
 
-    fileprivate func stands(_ id: AnyHashable, _ frame: CGRect?) {
-        frames[id] = frame
-        if held?.id == id { settle() }
+    fileprivate func stands(_ id: AnyHashable, _ frame: CGRect?, _ owner: UUID) {
+        places.stands(id, frame, owner)
+        guard held?.id == id else { return }
+        settle()
+        if !isPinched { rest() }
     }
 
     /// The page goes with one finger: nothing holds it any more.
@@ -75,27 +73,37 @@ import SwiftUI
             do { try await Task.sleep(for: .milliseconds(300)) } catch { return }
             self?.held = nil
             self?.isTurning = false
+            self?.seen()
         }
     }
 
-    /// The place of the page. With another width, as after a turn of the iPad, or with the picture elsewhere, what was in the middle of the screen stays there.
-    fileprivate func fit(_ room: Room, _ heads: Double) {
-        let old = self.room ?? room, before = self.room == nil ? heads : self.heads
-        (self.room, self.heads) = (room, heads)
-        most = max(1, heads * Self.head / max(1, room.size.width))
+    /// The page's place on the screen has another size. SwiftUI does not tell each one that comes while the iPad is turned, so it is read from the page itself.
+    fileprivate func seen() {
+        guard let page else { return }
+        if isLarger { print("DIAG zoom seen: \(page.bounds) of \(page.contentSize), form \(form.map { "\($0)" } ?? "none"), turning \(isTurning), middle \(middle), center \(center(of: page))") }
+        if isTurning { settle() } else if form?.width == page.bounds.width || !isLarger { middle = center(of: page) }
+    }
+    private func center(of page: UIScrollView) -> CGPoint {
+        let own = CGRect(origin: .zero, size: page.bounds.size).inset(by: page.adjustedContentInset)
+        return CGPoint(x: own.midX, y: own.midY)
+    }
+
+    /// The form of the page. With another width, as after a turn of the iPad, or with the picture elsewhere, what was in the middle of the screen stays there.
+    fileprivate func fit(_ width: Double, _ heads: Double) {
+        let old = form ?? (width, heads)
+        form = (width, heads)
+        most = max(1, heads * Self.head / max(1, width))
         let new = min(scale, most)
-        if isLarger, !isPinched, let page, old.size.width > 0, old.size.width != room.size.width || before != heads {
+        if isLarger, let page { print("DIAG zoom fit: \(old) to \(width) \(heads), \(page.bounds) of \(page.contentSize), turning \(isTurning), held \(held.map { "\($0.id)" } ?? "nothing")") }
+        if isLarger, !isPinched, let page, old.width > 0, old != (width, heads) {
             // Both change one after the other, and then the height, too: what was in the middle before the first of them counts.
-            if !isTurning || held == nil { hold(CGPoint(x: page.bounds.minX + old.middle.x, y: page.bounds.minY + old.middle.y)) }
+            if !isTurning || held == nil { hold(CGPoint(x: page.bounds.minX + middle.x, y: page.bounds.minY + middle.y)) }
             isTurning = true
-            held?.place = room.middle
-            reach(room.size.width * new / heads / (old.size.width * scale / before))
+            reach(width * new / heads / (old.width * scale / old.heads))
             rest()
-        } else if isTurning {
-            held?.place = room.middle
-            settle()
         }
         if new != scale { scale = new }
+        seen()
     }
 
     @objc private func pinched(_ own: UIPinchGestureRecognizer) {
@@ -103,6 +111,7 @@ import SwiftUI
         switch own.state {
         case .began:
             (isPinched, isTurning, start, own.scale) = (true, false, scale, 1)
+            seen()
             times += 1
             showing?.cancel()
             resting?.cancel()
@@ -124,7 +133,7 @@ import SwiftUI
     /// Takes hold of what is at a point of the page.
     func hold(_ point: CGPoint) {
         func far(_ frame: CGRect) -> Double { hypot(max(frame.minX - point.x, point.x - frame.maxX, 0), max(frame.minY - point.y, point.y - frame.maxY, 0)) }
-        guard let page, let (id, frame) = frames.min(by: { far($0.value) < far($1.value) }), frame.width > 0, frame.height > 0 else { return held = nil }
+        guard let page, let (id, frame) = places.frames.min(by: { far($0.value) < far($1.value) }), frame.width > 0, frame.height > 0 else { return held = nil }
         held = (id, CGPoint(x: (point.x - frame.minX) / frame.width, y: (point.y - frame.minY) / frame.height), CGPoint(x: point.x - page.bounds.minX, y: point.y - page.bounds.minY))
     }
 
@@ -139,15 +148,20 @@ import SwiftUI
 
     /// Only what is near the screen is drawn: before the page grows so many times it goes to its new place at once, and exactly when the line has its own.
     private func reach(_ times: Double) {
-        guard let page, let held, let old = frames[held.id] else { return }
+        guard let page, let id = held?.id, let old = places.frames[id] else { return }
+        if isTurning { held?.place = center(of: page) }
+        guard let held else { return }
         let grown = old.applying(CGAffineTransform(scaleX: times, y: times))
-        frames[held.id] = grown
+        places.expect(id, grown)
         page.contentOffset = CGPoint(x: max(0, grown.minX + held.part.x * grown.width - held.place.x), y: max(0, grown.minY + held.part.y * grown.height - held.place.y))
     }
 
     /// What is held stands where the fingers are, as far as the page reaches.
     private func settle() {
-        guard let held, let frame = frames[held.id], let page else { return }
+        guard let page else { return }
+        if isTurning { held?.place = center(of: page) }
+        if isTurning { print("DIAG zoom settle: \(held.map { "\($0)" } ?? "nothing"), \(held.flatMap { places.frames[$0.id] }.map { "\($0)" } ?? "no frame"), \(page.bounds) of \(page.contentSize)") }
+        guard let held, let frame = places.frames[held.id] else { return }
         move(to: CGPoint(x: frame.minX + held.part.x * frame.width - held.place.x, y: frame.minY + held.part.y * frame.height - held.place.y), of: page)
     }
 
@@ -203,8 +217,23 @@ struct ZoomPage<Content: View>: View {
                     .background { Reach(zoom: zoom) }
             }
             .scrollBounceBehavior(.basedOnSize, axes: .horizontal)
-            .onChange(of: Zoom.Room(size: area.size, top: area.safeAreaInsets.top), initial: true) { zoom.fit($1, heads) }
-            .onChange(of: heads) { zoom.fit(Zoom.Room(size: area.size, top: area.safeAreaInsets.top), $1) }
+            .background { Sight(zoom: zoom) }
+            .onChange(of: area.size.width, initial: true) { zoom.fit($1, heads) }
+            .onChange(of: heads) { zoom.fit(area.size.width, $1) }
+        }
+    }
+
+    /// As large as the page's place on the screen, and tells when that has another size.
+    private struct Sight: UIViewRepresentable {
+        let zoom: Zoom
+        func makeUIView(context: Context) -> Ground { Ground(zoom) }
+        func updateUIView(_ view: Ground, context: Context) {}
+
+        final class Ground: UIView {
+            private let zoom: Zoom
+            init(_ zoom: Zoom) { self.zoom = zoom; super.init(frame: .zero); isUserInteractionEnabled = false }
+            required init?(coder: NSCoder) { nil }
+            override func layoutSubviews() { super.layoutSubviews(); zoom.seen() }
         }
     }
 
@@ -255,8 +284,32 @@ struct Apart<Content: View>: View {
 
 extension View {
     /// A line of notes or a picture on a page that two fingers make larger.
-    func held(by zoom: Zoom, _ id: AnyHashable) -> some View {
-        onGeometryChange(for: CGRect.self) { $0.frame(in: .named(Zoom.space)) } action: { zoom.stands(id, $0) }
-            .onDisappear { zoom.stands(id, nil) }
+    func held(by zoom: Zoom, _ id: AnyHashable) -> some View { placed(in: Zoom.space) { zoom.stands(id, $0, $1) } }
+    /// Tells its place in a page each time it has another one, none when it goes, and which view it is (`Places`).
+    func placed(in space: String, _ tell: @escaping (CGRect?, UUID) -> Void) -> some View { modifier(Placed(space: space, tell: tell)) }
+}
+
+private struct Placed: ViewModifier {
+    let space: String, tell: (CGRect?, UUID) -> Void
+    @State private var owner = UUID()
+
+    func body(content: Content) -> some View {
+        content.onGeometryChange(for: CGRect.self) { [space] in $0.frame(in: .named(space)) } action: { tell($0, owner) }
+            .onDisappear { tell(nil, owner) }
     }
+}
+
+/// Where views that come and go stand, by name. When a page is arranged in another way, as with the picture beside the notes, the new view of a name comes before the
+/// old one goes: the old one takes only its own place with it.
+struct Places<ID: Hashable> {
+    private(set) var frames: [ID: CGRect] = [:]
+    private var owners: [ID: UUID] = [:]
+
+    mutating func stands(_ id: ID, _ frame: CGRect?, _ owner: UUID) {
+        guard frame != nil || owners[id] == owner else { return }
+        frames[id] = frame
+        owners[id] = frame == nil ? nil : owner
+    }
+    /// Where it will be, until it tells that itself.
+    mutating func expect(_ id: ID, _ frame: CGRect) { frames[id] = frame }
 }
