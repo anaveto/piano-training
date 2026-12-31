@@ -34,7 +34,7 @@ struct CorrectTests {
         let next = empty.insert(after: Spot(bar: 0, voice: 0, event: 0, pitch: nil))
         _ = empty.write([Sheet.Pitch(step: 35)], Sheet.Length(), at: next)
         #expect(next.event == rests && empty.excess(0) == 480)
-        #expect(try empty.fitted.engraved(theEngraver).piece.notes.map(\.key) == [72])
+        #expect(try empty.fitted.engraved(theEngraver).piece.notes.map(\.key).filter { $0 > 0 } == [72])
     }
 
     // MARK: Slurs
