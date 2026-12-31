@@ -210,6 +210,7 @@ struct Guide: Equatable {
                     : kind.hasBeat && subject != .byEar ? "Notes, lengths, tempo and rests, as strictly as in Sight reading, \(isExact ? "in the right octave" : [.bass, .progression].contains(kind) ? "each in any octave" : "in any octave that you stay in")." + (kind == .progression && !isExact ? Self.doubled : "") + " The first try counts."
                     : kind == .melody ? "Notes, lengths, tempo and rests, as strictly as in Sight reading, \(isExact ? "in the right octave" : "in any octave that you stay in"). Of the easiest phrases only the notes count, until one was right. The first try counts."
                     : kind == .side ? "Only the direction: any key above or below the first note, or the same key."
+                    : kind == .circle ? "The right keys, each in any octave."
                     : "The right notes" + ([.staff, .far, .clef].contains(kind) ? ", in the written octave." : isExact ? ", in the right octave." : ", in any octave." + (kind.hasChords ? Self.doubled : "")) + (subject != .theory ? " The first try counts. The speaker button plays the question again." : ""),
                 "How it goes on": kind.hasBeat ? stays(settings, isHeard: true, isFree: isFree) : nil])
             // What the very item means, unless that would be the answer.
@@ -360,6 +361,7 @@ extension Quiz.Kind {
         case .tune: "Play a chord that fits the notes of the tune, bar by bar."
         case .far: "Play the written note in its octave."
         case .clef: "Play the written note; the clef is not treble or bass."
+        case .circle: "Play the tonic of the key asked for, in any octave. Some questions are answered by a tap."
         case .made: "A chord that is new: play its coloured notes together, with the same note at the bottom. Then say which chord it is, and later find it where nothing is coloured. Tap the answer, or play its key."
         case .leads: "The music stops after the coloured notes. Play the chord that comes next, in any position."
         case .home: "Play the tonic of the key that the passage is in."
@@ -392,6 +394,7 @@ extension Quiz.Kind {
         case .tune: "Look for a chord with the long notes and those on the beat. I, IV and V fit most tunes."
         case .far: "Count from the nearest octave that you know: each ledger line is a third."
         case .clef: "The alto and tenor clefs mark middle C, on the third and the fourth line; the soprano clef on the first."
+        case .circle: "C is at the top. Each step clockwise is a fifth up and one sharp more, each step counterclockwise a fifth down and one flat more. Major keys stand outside, minor keys inside: both keys of a place have the same signature. The names show after your answer."
         case .made: "Find the lowest note first, then the others, each once. What does not fit into thirds over one root passes by and is left out."
         case .leads: "Look for the leading note, a half step under its goal: it goes up, and the seventh of the chord goes down. What they reach belongs to the next chord."
         case .home: "Look at the signature, at the signs in the bars, and at the last chord. A major key and a minor one share each signature."

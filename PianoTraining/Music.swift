@@ -624,7 +624,7 @@ struct Settings: Codable, Equatable {
         // Who had chosen all kinds of question has those that came since, too; the questions on real pieces came before this was kept.
         if let old = try JSONSerialization.jsonObject(with: data) as? [String: Any] {
             for (name, quiz) in [("heard", \.heard), ("byEar", \.byEar), ("theory", \.theory)] as [(String, WritableKeyPath<Settings, Quiz>)] {
-                let all = Set(Quiz.Kind.all(in: self[keyPath: quiz].place)), met = (old[name] as? [String: Any])?["met"] == nil ? all.filter { !$0.isExample } : self[keyPath: quiz].met
+                let all = Set(Quiz.Kind.all(in: self[keyPath: quiz].place)), met = (old[name] as? [String: Any])?["met"] == nil ? all.filter { !$0.isExample && $0 != .circle } : self[keyPath: quiz].met
                 if self[keyPath: quiz].kinds.isSuperset(of: met) { self[keyPath: quiz].kinds = all }
                 self[keyPath: quiz].met = all
             }

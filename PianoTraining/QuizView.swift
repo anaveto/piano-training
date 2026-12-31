@@ -224,6 +224,8 @@ struct AskedView: View {
                         }
                     } else { ChoicesView(choices: question.choices, right: isOpen ? question.answer[0][0].key : nil, choose: trainer.choose) }
                 }
+            } else if let question = trainer.question, let circle = question.fifths {
+                round(question, circle)
             } else if let tune = trainer.question?.tune {
                 TuneView(tune: tune, chords: trainer.chords(for: tune), now: trainer.phase == .shown || trainer.given != nil ? nil : trainer.reached, given: trainer.given, verdict: trainer.verdict, settings: settings).staffFirst()
             } else if let given = trainer.given {
@@ -233,13 +235,22 @@ struct AskedView: View {
             }
             if let figures = trainer.question?.figures { Text(figures).font(.system(size: 44, weight: .medium, design: .serif)) }
             // The chords by their places in the key, as far as they are found.
-            if trainer.question?.names.isEmpty == false || !isTight && trainer.question?.example == nil { Text(names).font(.title2.bold()).lineLimit(1).minimumScaleFactor(0.4) }
+            if trainer.question?.names.isEmpty == false || !isTight && trainer.question?.example == nil && trainer.question?.fifths == nil { Text(names).font(.title2.bold()).lineLimit(1).minimumScaleFactor(0.4) }
             // While the player's own verdict is asked for, its room belongs to the notes.
             let isHeard = !trainer.verdict.isOpen && (trainer.course.subject != .theory || trainer.question?.tune != nil || trainer.question?.example != nil && trainer.question?.choices.isEmpty == false)
             if isHeard, !isTight { again }
             Prompt(prompt, trainer.incorrect ? false : trainer.phase == .shown && !trainer.isPassed ? true : nil, isCheckUp: trainer.isCheckUp, isOpen: trainer.isOpen, pass: trainer.pass, skip: trainer.skip, replay: isHeard && isTight ? { trainer.replay() } : nil)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+
+    /// The circle of fifths, and below it the answers that are tapped, or what was played, for the player's own verdict.
+    @ViewBuilder private func round(_ question: Question, _ circle: Fifths) -> some View {
+        let isLooked = circle.ask == .find && trainer.phase == .answering
+        FifthsView(circle: circle, done: trainer.incorrect || trainer.isPassed ? 0 : trainer.done, isOpen: isOpen, right: settings.color(.right), tap: isLooked ? { trainer.choose($0) } : nil)
+            .frame(minHeight: 150, idealHeight: 150, maxHeight: .infinity).layoutPriority(-1)
+        if !question.choices.isEmpty { ChoicesView(choices: question.choices, right: isOpen ? question.answer[0][0].key : nil, choose: trainer.choose) }
+        if let given = trainer.given { PlayedView(answer: given, verdict: trainer.verdict, settings: settings, room: room, share: 0.7).frame(minHeight: 44, idealHeight: 90, maxHeight: 120) }
     }
 
     private var again: some View { AgainButton(action: trainer.replay) }
@@ -316,6 +327,9 @@ struct AskedView: View {
         case .answering:
             let count = question.answer.count
             if question.hidesCount { return check + "Play the notes one after the other" + (trainer.reached == 0 ? "" : ": \(trainer.reached) so far") }
+            if question.fifths?.ask == .find { return check + "Tap its place: a key on the piano would not show where it stands" }
+            if question.fifths?.ask == .count { return check + "A number is no key on the piano: tap it" + (trainer.isTapped ? "" : ", or play its letter") }
+            if question.fifths?.ask == .other { return check + "Both names are one key on the piano: tap the name" + (trainer.isTapped ? "" : ", or play its letter") }
             if !question.choices.isEmpty { return check + (trainer.isTapped ? "Tap the answer" : "Tap the answer, or play its key") }
             if question.side != nil { return check + "Higher: any key to the right of it. Lower: any key to the left. The same: the same key" }
             return check + (count == 1 ? question.answer[0].count == 1 ? "Play the note" : question.kind == .interval ? "Play both notes" : "Play the chord"
@@ -538,7 +552,7 @@ struct QuizPicker: View {
     }
 
     private func items(_ kind: Quiz.Kind) -> some View {
-        let all = own.all.filter { Quiz.kind($0) == kind }, columns = [.bass, .progression, .signature, .tones, .cadence, .made, .leads, .home, .ending, .foreign, .moved].contains(kind) ? 2 : 4
+        let all = own.all.filter { Quiz.kind($0) == kind }, columns = [.bass, .progression, .signature, .circle, .tones, .cadence, .made, .leads, .home, .ending, .foreign, .moved].contains(kind) ? 2 : 4
         return Section {
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 6), count: columns), spacing: 6) {
                 ForEach(all, id: \.self) { item in
