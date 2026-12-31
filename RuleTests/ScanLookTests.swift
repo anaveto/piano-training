@@ -2,7 +2,9 @@ import CoreImage
 import Testing
 
 /// What is said of a photo before it is read.
-struct ScanLookTests {
+@MainActor struct ScanLookTests {
+    init() { begin() }
+
     /// Lines like the veins of a leaf: they fan out, at uneven distances. Soft, as before a background that is not sharp.
     private func leaf(_ radius: Double) -> CGImage {
         let c = CGContext(data: nil, width: 1400, height: 1800, bitsPerComponent: 8, bytesPerRow: 0, space: CGColorSpace(name: CGColorSpace.sRGB)!, bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue)!

@@ -7,6 +7,8 @@ here="${0:A:h}"; mkdir -p "$1"; out="${1:A}"; shift; began=$(date +%s)
 export DEVELOPER_DIR=/Applications/Xcode-27.2.0.app/Contents/Developer
 common=(-project "$here/../PianoTraining.xcodeproj" -scheme Rules -destination platform=macOS -derivedDataPath "${DD:-$here/../build/dd-rules}")
 [[ -z "${DRAW:-}" ]] || export TEST_RUNNER_DRAW=$DRAW
+# A suite without it goes on with the draws and the clock that the one before left, and which one that was differs from run to run.
+free=($(grep -LE "\bbegin\(\)" "$here"/../RuleTests/*Tests.swift)); (( ! $#free )) || { print "WITHOUT begin() IN init(): ${free:t}"; exit 1 }
 [[ -n "${BUILT:-}" ]] || xcodebuild build-for-testing $common > "$out/build.log" 2>&1 || { grep -E "error:" "$out/build.log" | sort -u; print "NOT BUILT"; exit 1; }
 built=$(date +%s); wanted=("$@"); typeset -A of
 # A case is named with its brackets, or nothing would run: SeekTests/theOwnVerdict stands for SeekTests/theOwnVerdict(_:).

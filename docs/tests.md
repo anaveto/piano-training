@@ -38,7 +38,7 @@ It builds the scheme `Rules` and runs the suites in four groups beside each othe
 
 The target `RuleTests` compiles the app's own files for the Mac, with the engraving library and the music that lies in `PianoTraining/`. A new file of rules needs nothing. A new file with a page in it, or with something that only an iPad has, is named in the list "not in RuleTests" of the project file. Player, log and drawing are replaced by `tools/session/stubs.swift`, which the check programs use, too.
 
-- `begin()` in the `init` of a suite starts it like the first start of the app: nothing is kept, and nothing of the Mac's user is touched.
+- `begin()` in the `init` of a suite starts it like the first start of the app: nothing is kept, and nothing of the Mac's user is touched. Every suite has it; `tools/rules.sh` names one without and runs nothing.
 - `Clock.now` is the time by which the app plays and judges. A test sets it and moves it: two minutes of music take a moment.
 - `sheet([(0, "C4:4 D4:4 | E4:2")])` writes music, `play(passage, exact(passage))` plays it (`tools/session/sim.swift`).
 - `await go(10) { trainer.phase == .answering }` lets time go by for a training that asks questions, until that is so: whoever waits goes on at its moment (`RuleTests/Apart.swift`).
