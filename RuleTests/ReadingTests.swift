@@ -92,7 +92,7 @@ import Testing
         #expect(try Settings(saved: JSONEncoder().encode(settings)) == settings)
     }
 
-    /// A passage that was not over 90% right stays: in free tempo until it is said to be done, then in time. Perfect once, the next one comes.
+    /// A passage that was below the target stays: in free tempo until it is said to be done, then in time. Once enough of it is right, the next one comes.
     @Test func staysUntilItIsPerfect() throws {
         var settings = book()
         settings.once = false
@@ -506,7 +506,7 @@ import Testing
 // MARK: What the tests share
 
 /// As the page tests give them to the app.
-/// Each passage comes once: new music else stays until it is perfect once.
+/// Each passage comes once: new music else stays until enough of it is right.
 private func own(_ json: String) throws -> Settings {
     var settings = try Settings(saved: Data(json.utf8)); settings.once = true
     return settings

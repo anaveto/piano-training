@@ -19,7 +19,7 @@ This page describes version 36 (December 2026). The results in the pictures are 
 
 **Reading**
 
-- **Sight reading** (needs music files). Short extracts of real pieces and songs that you have not seen before, in every key, with the metronome or at your own pace. What is not easy yet comes again until it is perfect once, for four tries at most. For beginners it starts with one hand and three notes.
+- **Sight reading** (needs music files). Short extracts of real pieces and songs that you have not seen before, in every key, with the metronome or at your own pace. What did not go well comes again until it is 95% right, for four tries at most. For beginners it starts with one hand and three notes.
 - **Leaving notes out** (needs music files). Music that is too hard at sight, kept in time: bass, tune and one note of each chord stay.
 - **Lead sheets** (needs music files). You play a tune with chord symbols and add an accompaniment of your own, from single bass notes to walking bass, at last to whole songs from memory.
 - **Transposing at sight.** You read in one key and play in another, from tunes for five fingers to songs and hymns.

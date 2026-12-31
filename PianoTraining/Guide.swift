@@ -27,7 +27,8 @@ struct Guide: Equatable {
     private static let skip = " “Skip” goes on without the answer, and nothing counts."
     /// Of new music. `isHeard`: it is found by ear.
     private static func stays(_ settings: Settings, isHeard: Bool = false) -> String {
-        settings.once ? "Each passage comes once, and then the next one, however it went." : "Over \(AtSight.easy)% right the first time, the next one comes. Otherwise it stays: in free tempo, then in time, and so on, until it is perfect once in time. After \(AtSight.most) rounds in time the next one comes in any case. Only the first time counts for your level." + (isHeard ? " It sounds before each round." : "") + " Skip leaves it."
+        let bars = settings.bars
+        return settings.once || bars.most == 1 ? "Each passage comes once, and then the next one, however it went." : "From \(bars.first)% right the first time, the next one comes. Otherwise it stays: in free tempo, then in time, and so on, until it is \(bars.enough) in time. After \(bars.most) rounds in time the next one comes in any case. Only the first time counts for your level." + (isHeard ? " It sounds before each round." : "") + " Skip leaves it."
     }
     private static let climb = "You work on it until it is done for the day. Perfect, it gets a little faster. After a mistake you play it without a beat some times, so that your hands learn it right, and then slower. When it was perfect again a couple of times, or had its time, it rests until tomorrow. A little every day: over days and weeks the tempo grows by itself."
 
@@ -274,7 +275,7 @@ struct Guide: Equatable {
                 "From easy to hard": "Which of two is wrong; where; what it is; two hands; how it is played; mistakes that are hard to notice; one version alone; without the page; your own playing of that day."])
         case .solo:
             guard let way = Solo.way(item) else { return nil }
-            let own = settings.solo, fours = way == .fours
+            let own = settings.solo, fours = way == .fours, bars = settings.bars
             if way.isOnSongs { return song(way, own, symbols + further) }
             let step = facts.step, isOwn = step == .own
             return Guide("Improvisation: \(way.name.lowercased())", isOwn ? way.task : step.name + ".", [
@@ -286,7 +287,7 @@ struct Guide: Equatable {
                 "3. One like it": step == .manner ? "A line of yours over the same chords: about as many notes as the idea, about as high, and not the idea itself." : nil,
                 "3. Your own": !isOwn || fours || own.frees == 0 ? nil : "The chords go on, and the line is yours. Keep going: a simple line without a gap is better than a clever one with holes. Repeat a bit of the line you copied, change its rhythm, turn it round.",
                 "Trading fours": isOwn && fours ? "The app plays four bars, and the sign at the top counts you in. Then you answer with four, and so on." : nil,
-                "How it goes on": settings.once || isOwn && !fours && own.matches == 0 ? nil : "If \(isOwn && fours ? "it" : "the line you copied") was over \(AtSight.easy)% right the first time, the next one comes. Otherwise the same stays, in free tempo and in time in turn, until it is perfect once in time, for \(AtSight.most) rounds in time at most. Skip leaves it.",
+                "How it goes on": settings.once || bars.most == 1 || isOwn && !fours && own.matches == 0 ? nil : "If \(isOwn && fours ? "it" : "the line you copied") was \(bars.first)% right or more the first time, the next one comes. Otherwise the same stays, in free tempo and in time in turn, until it is \(bars.enough) in time, for \(bars.most) rounds in time at most. Skip leaves it.",
                 "Chord symbols": symbols + further,
                 "Which notes": way.details.prefix(1).uppercased() + way.details.dropFirst() + "." + (facts.shown == .notes ? " They are marked in blue on the keyboard on the page; the dark ones belong to the current chord." : "") + " Orange is what the app plays, green a key you play that fits, red one that does not.",
                 "How many notes": way != .tones ? nil : "Over new chords one note of each chord, then two, then all of them; after that the scale. The page says how many. It is up to you which ones, once the line is yours.",

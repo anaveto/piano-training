@@ -256,7 +256,7 @@ final class Soloist {
         if let recipe { shows = shows(recipe.item) }
         exercise = recipe.flatMap { made($0, tempo: tempo) }
         from = exercise?.first ?? 0
-        if exercise?.isAnswered == true, !settings.once, !isCheckUp { reading = AtSight() }
+        if exercise?.isAnswered == true, !settings.once, !isCheckUp { reading = AtSight(bars: settings.bars) }
     }
 
     /// The notes that fit stand there; once it is firm the chord symbols are enough, and over a song they are from the beginning on. They do not tell the two notes.
@@ -476,8 +476,9 @@ final class Soloist {
     private func finish(_ exercise: SoloExercise, _ mine: OwnVerdict.Mine? = nil) {
         guard exercise.isPlayed(hits) else {
             guard reading != nil, hits.contains(where: { $0.beat > -0.55 && exercise.isUsers(max(0, $0.beat)) }) else { return report = "Nothing was played" }
+            reading!.bars = settings.bars
             reading!.breakOff()
-            return report = "Broken off: " + reading!.words!
+            return report = ["Broken off", reading!.words].compactMap { $0 }.joined(separator: ": ")
         }
         if let tune = exercise.tune { course.see(Songs.mark(tune.id)) } else if let idea = recipe?.idea { course.see(idea.id) }
         let hits = lasting(exercise), group = "\(exercise.progression.id):\(exercise.way.rawValue)", isFirst = reading?.isNew ?? true
@@ -485,6 +486,7 @@ final class Soloist {
         // What the player calls wrong counts as less than enough.
         if let mine { (result.right, result.line) = (Double(result.count) * (mine.isCorrect ? 1 : min(result.share, max(0, limit - 0.01))), nil) }
         let share = result.share
+        reading?.bars = settings.bars
         reading?.count(result.line ?? share)
         // What it was the first time counts.
         if isFirst {

@@ -1,5 +1,6 @@
 // Finding mistakes: every made mistake can be heard, is the one that its name says and has one right answer; the music gets harder and the mistakes smaller; the course over
 // weeks; one's own playing of the day; and an older version's settings and record stay as they are.
+//   tools/session/build.sh OUT tools/check-find.swift -O
 //   check-find SCRATCH [RECORD]    RECORD: a folder with the app's "Application Support" and settings.plist; it is only read
 import Foundation
 import os
