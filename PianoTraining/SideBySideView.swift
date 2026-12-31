@@ -1,6 +1,17 @@
 import SafariServices
 import SwiftUI
 
+/// The page of a piece, or of a recording that has no score, as another page offers it.
+struct BesidePage: OpenPage {
+    var piece: String?, solo: Performance?
+    let player: Player
+    nonisolated var page: String { piece ?? solo?.id ?? "" }
+
+    var body: some View {
+        if let piece = piece.flatMap({ Pieces.shared[$0] }) { SideBySideView(piece, player: player) } else if let page = solo.flatMap({ SideBySide($0) }) { SideBySideView(page, player: player) }
+    }
+}
+
 /// Pianists play a piece, the user plays it after them, and where the two differ is seen and heard side by side.
 struct SideBySideView: View {
     @Environment(Midi.self) private var midi
@@ -51,7 +62,7 @@ struct SideBySideView: View {
         .navigationBarTitleDisplayMode(.inline)
         .sheet(isPresented: $adds) { RecordingView(piece: SideBySide.name(page.id), title: page.title, ground: page.ground, player: player) { page.add($0) } }
         .sheet(item: $web) { Safari(url: $0.url).ignoresSafeArea() }
-        .navigationDestination(item: $next) { id in if let piece = Pieces.shared[id] { SideBySideView(piece, player: player) } }
+        .navigationDestination(item: $next) { Same(BesidePage(piece: $0, player: player)) }
         .task(id: [page.first, page.second, .pianist(page.id)]) { await page.load(); chosen = page.differences.first; passage = chosen?.bars }
         .task { guard let sheet = page.sheet?.fitted else { return }; plate = await Task.detached(priority: .userInitiated) { try? Plate(sheet) }.value }
         .task {

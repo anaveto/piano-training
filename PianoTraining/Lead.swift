@@ -54,7 +54,10 @@ struct Tune: Decodable {
 /// All tunes in the app: every file NAME.leads.
 final class LeadBook {
     /// Some bars of a tune, or all of it as it is played.
-    struct Place: Hashable { let tune: Int, extract: Int? }
+    struct Place: Hashable {
+        let tune: Int, extract: Int?
+        var isWhole: Bool { extract == nil }
+    }
     /// A chord symbol by its place in the key: semitones above the tonic, and its bass note above the root.
     struct Mark: Hashable {
         let semitones: Int, type: ChordType, bass: Int?
@@ -109,6 +112,8 @@ final class LeadBook {
     func level(_ place: Place) -> Double { place.extract.map { tunes[place.tune].extracts[$0].level } ?? tunes[place.tune].level }
     /// The metre in which the styles have it.
     func metre(_ place: Place) -> Style.Metre? { Style.Metre(Style.counted(place.extract.map { tunes[place.tune].extracts[$0].time } ?? tunes[place.tune].song!.time)) }
+    /// How many bars it has.
+    func bars(_ place: Place) -> Int { place.extract.map { tunes[place.tune].extracts[$0].bars.count } ?? tunes[place.tune].song!.count }
     /// Its bars.
     func music(_ place: Place) -> Tune.Extract {
         let tune = tunes[place.tune]
@@ -137,6 +142,7 @@ final class LeadBook {
             }
         }
     }
+    func bars(_ index: Int) -> Int { tunes[all[index].tune].extracts[all[index].extract].bars.count }
 
     /// The extracts, or the whole tunes, that the settings allow.
     func takes(_ settings: Leads, whole: Bool = false) -> [Place] {
@@ -401,8 +407,12 @@ struct LeadExercise {
     let line: [(key: Int, start: Int, end: Int)], bass: [(key: Int, start: Int, end: Int)]
     /// Where the left hand is free: what it has to play. The notes of its staff are one way to do so.
     let unders: [Under]
-    /// In a style: the drums. Of a number chart: each bar with its chords, as they stand in it.
-    let drums: [Style.Beat], chart: [(tick: Int, names: [String], chords: [String])]
+    /// In a style: which one, and the drums. Of a number chart: each bar with its chords, as they stand in it.
+    let style: Style?, drums: [Style.Beat], chart: [(tick: Int, names: [String], chords: [String])]
+    /// In which positions each chord can lie, where they come close to one another. Over a bass note that the symbol names there is one.
+    let positions: [Positions]
+    /// How long its notes are held is up to the player.
+    var isPedalled: Bool { way == .chart || style?.isDry == false }
     /// The chord notes, which nobody has to read: by staff, beginning and key.
     private let chords: Set<[Int]>
 
@@ -549,7 +559,7 @@ struct LeadExercise {
     /// `style`: root and chord, or what belongs to the style, in its rhythm.
     init?(_ tune: Tune, _ own: Tune.Extract, _ way: LeadWay, sharps: Int, tempo: Int, swings: Bool? = nil, own accompaniment: Accompaniment? = nil, start: Int = 0, style: Style? = nil) {
         let time = Sheet.Time(beats: own.time[0], unit: own.time[1]), whole = time.ticks
-        (self.tune, self.way, key) = (tune, way, MusicKey(rawValue: sharps + (tune.minor ? 22 : 7)))
+        (self.tune, self.way, self.style, key) = (tune, way, style, MusicKey(rawValue: sharps + (tune.minor ? 22 : 7)))
         guard var sheet = try? tune.line(own, tempo: tempo, swings: swings).transposed(to: sharps) else {
             log.notice("the tune \(tune.title, privacy: .public) cannot stand in \(sharps) signs")
             return nil
@@ -588,7 +598,14 @@ struct LeadExercise {
         } else { tensions = zip(changes, numerals).map { ($0.from, Voicing.tensions($1, in: key)) } }
         // The lowest note of the tune over each chord: the left hand stays under it.
         let lowest = changes.map { change in line.filter { $0.start < change.to && $0.end > change.from }.map(\.key).min() ?? 72 }
-        var chords: Set<[Int]> = [], unders: [Under] = [], styled: Style.Bars?
+        var chords: Set<[Int]> = [], unders: [Under] = [], positions: [Positions] = [], styled: Style.Bars?
+        func place(_ hands: [[[Sheet.Pitch]]], _ voicing: Voicing) {
+            guard !voicing.near.isEmpty else { return }
+            positions = changes.indices.map { index in
+                let isOver = voicing.near == [1] && changes[index].chord.bass != nil
+                return .init(tick: changes[index].from, staves: voicing.near, forms: isOver ? [hands[index][1].map(\.key)] : voicing.positions(hands[index], numerals[index], in: key, mixed: true), under: way.group == .tune ? lowest[index] : nil)
+            }
+        }
         func add(_ hands: [[[Sheet.Pitch]]], to sheet: inout Sheet) {
             for bar in sheet.bars.indices {
                 if way.group == .accompany { sheet.bars[bar].voices = [Sheet.Voice(staff: 0)] }
@@ -678,6 +695,7 @@ struct LeadExercise {
             let under = lowest.map { min($0, max(60, $0 - 7)) }
             guard var hands = Voicing.left.voiced(numerals, in: key, start: start, under: under, mixed: true) else { return nil }
             for index in hands.indices where changes[index].chord.bass != nil { hands[index][1] = Self.over(bass[index], numerals[index], hands[index][1], in: key, isShell: false, under: under[index]) }
+            place(hands, .left)
             add(hands, to: &sheet)
             guard Self.fill(&sheet, changes.map { ($0.from, $0.to) }, numerals, in: key, whole, over: hands.map { $0[1].last!.key }) else { return nil }
         } else if let voicing = way.voicing {
@@ -689,6 +707,7 @@ struct LeadExercise {
                 for index in hands.indices where changes[index].chord.bass != nil { hands[index][1] = Self.over(bass[index], numerals[index], hands[index][1], in: key, isShell: way == .shell, under: lowest[index]) }
             }
             symbols = symbols.map { symbol in (symbol.0, symbol.1, changes.firstIndex { $0.from == symbol.0 }.map { voicing.shown(hands[$0], numerals[$0], in: key) } ?? "") }
+            place(hands, voicing)
             add(hands, to: &sheet)
         } else {
             add(zip(bass, lowest).map { [[], [$0.key < $1 ? $0 : Sheet.Pitch(step: $0.step - 7, alter: $0.alter)]] }, to: &sheet)
@@ -710,7 +729,7 @@ struct LeadExercise {
                 under.forEach { chords.insert([0, change.from, $0.key]) }
             }
         }
-        (self.sheet, self.symbols, self.chords, self.unders) = (sheet, symbols, chords, unders)
+        (self.sheet, self.symbols, self.chords, self.unders, self.positions) = (sheet, symbols, chords, unders, positions)
         self.line = way.group == .accompany ? line : []
         drums = styled?.drums ?? []
         chart = way != .chart ? [] : own.bars.indices.map { bar in

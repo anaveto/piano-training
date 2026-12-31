@@ -1,11 +1,9 @@
 // Checks the user's books: numbers, what a title or a line of contents names, the table, the catalogues' answers, and the choice from the books only.
-// Compiled with Books, ContentsPage, Repertoire, RepertoireNext, Taste, Kept, Day and the record (SkillMap).
+//   tools/session/build.sh OUT tools/check-books.swift
 //   check-books LIST BOOKS FOLDER [net]     LIST: Repertoire.list; BOOKS: Books.list; FOLDER: empty; net: asks the real catalogues too.
 import CoreText
 import Foundation
-import os
 
-let log = Logger(subsystem: "check", category: "check")
 var failed = 0
 setvbuf(stdout, nil, _IOLBF, 0)
 func check(_ right: Bool, _ what: String) {

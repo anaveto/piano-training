@@ -5,7 +5,7 @@ struct FingeringView: View {
     let player: Player
     let statistics: Statistics
     let course: Course
-    @State private var settings = Settings.load()
+    @Stored private var settings
     @State private var looks = false
     @State private var look = Look.kept
 
@@ -15,22 +15,9 @@ struct FingeringView: View {
 
     var body: some View {
         SetUpPage(player, statistics, course, $settings, errorsBy: "stage", isEmpty: !hasExercises, isCovered: looks) {
+            FingerStart(course: course)
             Section {
-                Toggle(.automatic, isOn: $settings.autoFingers).padding(.vertical, 6)
-                if settings.autoFingers { CourseView(course: course).padding(.vertical, 6) }
-            } footer: {
-                Text("Short passages from real pieces. You find your own fingers and tell them to the app on five keys. Then you see another way, from the printed score or from the app, play both slowly and faster, and keep the one that goes better. On later days you play it without numbers, until it runs.")
-            }
-            if !settings.autoFingers {
-                Section("What to find fingers for") {
-                    ForEach(Fingering.stagesThere) { stage in
-                        Toggle(stage.name, stage.task, isOn: Binding { settings.fingering.stages.contains(stage) } set: { _ in settings.fingering.stages.formSymmetricDifference([stage]) }).padding(.vertical, 4)
-                    }
-                }
-                FingerRows(own: $settings.fingering)
-            }
-            Section {
-                NavigationLink { FingerList(player: player, statistics: statistics, course: course, settings: $settings) } label: { Text("List of passages") }.padding(.vertical, 6)
+                NavigationLink { Same(FingerList(player: player, statistics: statistics, course: course)) } label: { Text("List of passages") }.padding(.vertical, 6)
             } footer: { Text("Every passage behind each stage, and those whose fingers you found. A tap plays one.") }
         } more: {
             Section("Beat") { Toggle(.metronome, isOn: $settings.metronome).padding(.vertical, 6) }
@@ -43,25 +30,48 @@ struct FingeringView: View {
     }
 }
 
+/// What the start page of Fingering begins with.
+struct FingerStart: Rowed {
+    let course: Course
+    @Stored var settings
+
+    var rows: some Part {
+        Section {
+            Toggle(.automatic, isOn: $settings.autoFingers).padding(.vertical, 6)
+            When(settings.autoFingers, "Automatic") { OnStart { CourseView(course: course).padding(.vertical, 6) } }
+        } footer: {
+            Text("Short passages from real pieces. You find your own fingers and tell them to the app on five keys. Then you see another way, from the printed score or from the app, play both slowly and faster, and keep the one that goes better. On later days you play it without numbers, until it runs.")
+        }
+        When(!settings.autoFingers, "Automatic", "off") {
+            Section("What to find fingers for") {
+                Each(Fingering.stagesThere) { stage in
+                    Toggle(stage.name, stage.task, isOn: Binding { settings.fingering.stages.contains(stage) } set: { _ in settings.fingering.stages.formSymmetricDifference([stage]) }).padding(.vertical, 4)
+                }
+            }
+            FingerRows()
+        }
+    }
+}
+
 /// Where the player chooses: which hand plays, how fast a passage is done, and in which keys.
-private struct FingerRows: View {
-    @Binding var own: Fingering
+private struct FingerRows: Rowed {
+    @Stored var settings
     /// The lowest value stands for the tempo of the app.
     private static let least = 18
 
-    var body: some View {
+    var rows: some Part {
         Section("How") {
-            Choice("Hands", "Both: as the passage is written, for one hand or for two.", [2, 0, 1], $own.hands) { ["Right", "Left", "Both"][$0] }
-            Number("Tempo", "At which a passage is done. It begins slower.", usual: nil, Binding { own.beats == 0 ? Self.least : own.beats } set: { own.beats = $0 <= Self.least ? 0 : $0 }, Self.least...300, step: 2) { $0 <= Self.least ? "as fast as your scales go" : "\($0) quarter notes a minute" }.padding(.vertical, 6)
+            Choice("Hands", "Both: as the passage is written, for one hand or for two.", [2, 0, 1], $settings.fingering.hands) { ["Right", "Left", "Both"][$0] }
+            Number("Tempo", "At which a passage is done. It begins slower.", usual: nil, Binding { settings.fingering.beats == 0 ? Self.least : settings.fingering.beats } set: { settings.fingering.beats = $0 <= Self.least ? 0 : $0 }, Self.least...300, step: 2) { $0 <= Self.least ? "as fast as your scales go" : "\($0) quarter notes a minute" }.padding(.vertical, 6)
         }
-        Section { SightKeyPicker(keys: $own.keys) } header: { Text("Keys") } footer: {
+        Section { SightKeyPicker(keys: $settings.fingering.keys) } header: { Text("Keys") } footer: {
             Text("A passage in another key is moved to one of these, major to major and minor to minor. Its printed fingers are left out then: they are meant for the key in which it is written. With none chosen it stays in its own key.")
         }
     }
 }
 
 /// The passages behind the stages, and those whose fingers were found: a tap plays one of them.
-private struct FingerList: View {
+private struct FingerList: OpenPage {
     /// A new one with each tap.
     private struct Pick: Hashable {
         let id = UUID(), line: Fingering.Line
@@ -70,7 +80,7 @@ private struct FingerList: View {
     }
 
     let player: Player, statistics: Statistics, course: Course
-    @Binding var settings: Settings
+    @Stored var settings
     /// Nothing for those that were found, of all stages.
     @State private var stage: Fingering.Stage?
     @State private var search = ""
@@ -79,9 +89,9 @@ private struct FingerList: View {
     @State private var picked: Pick?
     @State private var isMissing = false
 
-    init(player: Player, statistics: Statistics, course: Course, settings: Binding<Settings>) {
-        (self.player, self.statistics, self.course, _settings) = (player, statistics, course, settings)
-        let own = settings.wrappedValue.fingering.stages
+    init(player: Player, statistics: Statistics, course: Course) {
+        (self.player, self.statistics, self.course) = (player, statistics, course)
+        let own = Store.shared.settings.fingering.stages
         _stage = State(initialValue: Fingering.stagesThere.first(where: own.contains) ?? Fingering.stagesThere.first)
     }
 
@@ -94,7 +104,7 @@ private struct FingerList: View {
             Section {
                 Menued("Passages", "Those that you found come back without numbers, up to their tempo.", Fingering.stagesThere + [nil], $stage) { $0?.name ?? "All whose fingers you found" }
             } footer: { if isMissing { Text("This passage is not there any more: its piece was changed or deleted.") } }
-            FingerRows(own: $settings.fingering)
+            FingerRows()
             if !owns.isEmpty { Section("Your own pieces") { list(owns, found) } }
             let some = rows.filter(isWanted)
             Section(counted(some.count, "passage")) { list(some, found) }
@@ -116,7 +126,7 @@ private struct FingerList: View {
         }
         .navigationDestination(item: $picked) { pick in
             let own = byHand(pick.line.stage)
-            Walls(player, statistics, course, own, waiting: own.waitForPedal, item: Fingering.Shelf.shared.item(of: pick.line)) { waits, ask in FingerPage(player, statistics, course, own, waiting: waits, pick: pick.line, ask: ask) }
+            Same(Walls(player, statistics, course, own, waiting: own.waitForPedal, item: Fingering.Shelf.shared.item(of: pick.line), pick: pick.id) { waits, ask in FingerPage(player, statistics, course, own, waiting: waits, pick: pick.line, ask: ask) })
         }
     }
 
@@ -194,7 +204,7 @@ struct FingerPage: View {
             .padding(24)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .work(trainer, settings, waiting: waiting) { trainer.start(settings, waiting: $0) }
-            .background(Color.paper)
+            .onPaper()
             .navigationTitle(Subject.fingers.title)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { StopButton(stands: trainer.stands, ask: ask) }
@@ -217,7 +227,7 @@ struct FingerStage: View {
             VStack(spacing: 14) {
                 VStack(spacing: 4) {
                     Text(line.stage.name + (line.hand.map { $0 == 0 ? " · right hand" : " · left hand" } ?? "")).font(.title.bold())
-                    Text(line.title + (isAtSpeed ? " · \(trainer.tempo) quarter notes a minute" : "")).foregroundStyle(.secondary)
+                    Text(line.title + (trainer.free.map { " · " + $0 } ?? (isAtSpeed ? " · \(trainer.tempo) quarter notes a minute" : ""))).foregroundStyle(.secondary)
                 }
                 .lineLimit(1).minimumScaleFactor(0.6)
                 if settings.showsTask || trainer.phase != .find { Text(task(line)).font(.title2).multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true) }
@@ -308,7 +318,7 @@ struct FingerStage: View {
                 Buttons {
                     Button("Tell my fingers") { trainer.tell() }.buttonStyle(.main)
                     another
-                    if trainer.isPlacing { PassButton(course: trainer.course, action: trainer.pass) }
+                    if trainer.isPlacing { SkipButton(course: trainer.course, isCheckUp: true, action: trainer.pass) }
                 }
                 if let refusal = trainer.refusal { Text(refusal).font(.callout).foregroundStyle(.secondary) }
             }
@@ -352,7 +362,7 @@ struct FingerStage: View {
         case .compare, .play:
             VStack(spacing: 10) {
                 // The count before the music.
-                Text(trainer.beat.map { $0 < 0 ? "\(-$0)" : " " } ?? " ").font(.largeTitle.bold()).monospacedDigit()
+                if trainer.asksDone { DoneButton(keys: settings[act: .confirm], action: trainer.done) } else { Text(trainer.beat.map { $0 < 0 ? "\(-$0)" : " " } ?? " ").font(.largeTitle.bold()).monospacedDigit() }
                 if let trial = trainer.trial, trainer.phase == .compare { Text("Round \(min(trial.number + 1, trial.rounds.count)) of \(trial.rounds.count)").foregroundStyle(.secondary) }
                 // While the player's own verdict is asked for its buttons stand there.
                 if !trainer.verdict.isOpen {
@@ -362,7 +372,7 @@ struct FingerStage: View {
                         another
                     }
                 }
-                if trainer.isPlacing { PassButton(course: trainer.course, action: trainer.pass) }
+                if trainer.isPlacing { SkipButton(course: trainer.course, isCheckUp: true, action: trainer.pass) }
             }
         case .said:
             Buttons {

@@ -1,12 +1,10 @@
 // Progressions: every one with every voicing in every key has notes of its chords, in reach of the hands and near to each other; engraved,
 // and played exactly, each one is right.
-//   swiftc -O -swift-version 5 -I ../Verovio/include -L ../Verovio/macosx -o check-harmony check-harmony.swift(as main.swift) player.swift
-//   no-passages.swift ../PianoTraining/{Harmony,Styles,Voicing,Quiz,Finding,Theory,TheoryOrder,KeyOrder,Harmonising,Solo,SoloSong,Ideas,SameTune,Song,Sheet,SheetSigns,Signs,SheetEdit,SheetNotation,TechniqueNotation,Engraver,Passage,Swing,Expression,Bank,Music,Evenness,Push,Kept,Day,Shade,ChordTypes,ChordOrder,Technique,Leaps,TechniqueForms,Rhythm,Lead,Transposing,Sparing,Others,OwnVerdict,Performing,Fingers,Fingering,FingerOrder,Wall,Accompaniment,Ticks,NoteLog,Statistics,Scale,OwnChords,Notices,Library,Recall,Shift,SkillMap,Course,EarRows,Areas,FirstSteps,Pieces,Placement,Repertoire,Practice,Books,WorkTime,Figures,OwnPlaying,Slips,Returning}.swift; check-harmony PART PARTS
+//   tools/session/build.sh OUT tools/check-harmony.swift -O     with the keys of tools/player.swift
+//   check-harmony PART PARTS
 // beside a folder `data`, see Engraver.swift.
 import Foundation
-import os
 
-let log = Logger(subsystem: "check", category: "harmony")
 setvbuf(stdout, nil, _IOLBF, 0)
 var bad = 0
 func fail(_ text: String) { bad += 1; if bad < 30 { print("BAD ", text) } }

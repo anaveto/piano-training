@@ -71,6 +71,24 @@ final class Duettist {
         waiting ? phase = .ready : play()
     }
 
+    /// The settings were changed: the music begins anew where it is judged or heard by other rules, and gives its place to another one where they ask for that.
+    func adopt(_ new: Settings) {
+        guard new != settings else { return }
+        let act = new.changes(since: settings).map { Effect.of($0, in: .others, isAutomatic: new.autoOthers && settings.autoOthers) }.max() ?? .none
+        course.adopt(new)
+        settings = new
+        // One that is over waits for the player's verdict, and the next one comes by the new settings.
+        guard phase != .stopped, act >= .rules, !isPast else { return }
+        let runs = phase == .playing || phase == .said
+        halt()
+        if act == .made || act == .choice && !(new.autoOthers && item.map(course.asks) == true) {
+            log.notice("playing with others: \(self.exercise?.mark ?? "", privacy: .public) is gone by the new settings")
+            (exercise, last, tried) = (nil, nil, 0)
+            choose()
+        }
+        runs ? play() : (phase = .ready)
+    }
+
     /// The pedal: begins, and stops; the piece then begins anew.
     func toggle() {
         guard phase != .stopped else { return }

@@ -37,6 +37,17 @@ struct Style: Identifiable {
     /// A sound of the drums by its key in General MIDI, and its strokes: x loud, o soft.
     typealias Drum = (key: Int, strokes: String)
 
+    /// Of "One song, three styles": the same bars in one style after the other, each time after two bars of drums. `ticks`: of a bar.
+    struct Round {
+        let styles: [Style], bars: Int, ticks: Int, metre: Metre
+        var length: Int { (bars + 2) * ticks }
+        var feels: [Passage.Feel] { styles.enumerated().map { .init(from: $0 * length + 2 * ticks, to: ($0 + 1) * length, kind: $1.kind, metre: metre) } }
+        /// A style without drums is counted off, and where the metronome is on it is counted all the way.
+        func drums(_ isCounted: Bool) -> [Beat] {
+            styles.enumerated().flatMap { number, style in style.drums.isEmpty ? style.count(isCounted ? bars + 2 : 2, from: number * length) : style.beats(bars + 2, from: number * length) }
+        }
+    }
+
     let id: String, name: String, details: String
     let step: Step, kind: Kind
     var metre = Metre.four

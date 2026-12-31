@@ -171,16 +171,36 @@ struct SheetLine: View {
         return line.glyphs.first { $0.note >= 0 && Self.plain($0.code) == 0xE4E3 && span.contains(Double($0.x)) && abs(Double($0.y) - place.y) < 5 * Drawing.space }.map { plate.engraving.spots[$0.note] }
     }
 
-    /// The number of each bar above it: a tap chooses the bar.
+    /// The number of each bar above it: a tap chooses the bar. On a page to read, without a choice, they stand as in print.
     struct Numbers: View {
         let line: SheetLine
-        var chosen: Range<Int>?
+        var shown = BarNumbers.bars, chosen: Range<Int>?
         /// As printed editions number them.
         let name: (Int) -> Int
-        let choose: (Int) -> Void
+        var choose: ((Int) -> Void)?
         static let height = 28.0
 
+        /// In print the first line needs no number, an upbeat has none, and a bar that goes over several lines has it once.
+        private var printed: [Int] {
+            let own = line.bars.filter { name($0) > 0 && (line.number == 0 || !line.plate.engraving.lines[line.number - 1].contains($0)) }
+            return shown == .bars ? own : own.filter { shown == .lines && $0 == line.bars.lowerBound && name($0) > 1 }
+        }
+
         var body: some View {
+            if let choose { buttons(choose) } else if !printed.isEmpty {
+                GeometryReader { area in
+                    ForEach(printed, id: \.self) { bar in
+                        Text("\(name(bar))").font(.footnote.monospacedDigit()).foregroundStyle(.secondary).lineLimit(1).fixedSize()
+                            .offset(x: ((bar == line.bars.lowerBound ? 0 : line.span(bar).lowerBound) + Drawing.margin) * area.size.width / SheetLine.width)
+                    }
+                }
+                .frame(height: 16)
+                .accessibilityElement(children: .combine)
+                .accessibilityIdentifier("bar numbers")
+            }
+        }
+
+        private func buttons(_ choose: @escaping (Int) -> Void) -> some View {
             GeometryReader { area in
                 let scale = area.size.width / SheetLine.width
                 ZStack(alignment: .topLeading) {

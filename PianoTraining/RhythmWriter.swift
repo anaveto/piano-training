@@ -1,7 +1,8 @@
 import Foundation
 
 /// An exercise of Rhythm: its notes, and how they are played.
-struct RhythmExercise {
+struct RhythmExercise: Codable, Equatable {
+    struct Word: Codable, Equatable { let tick: Int, name: String, part: Double? }
     /// What it counts for: "eighths:1".
     var item: String
     let title: String
@@ -15,18 +16,23 @@ struct RhythmExercise {
     /// How it is counted; where that changes, by quarters.
     var metre: Metre
     /// Where the tempo changes, and what stands above the staves there; `part`: to which part of the tempo.
-    var bends: [Bend] = [], words: [(tick: Int, name: String, part: Double?)] = []
+    var bends: [Bend] = [], words: [Word] = []
     /// Beats a minute that make so many quarter notes.
     var share = 1.0
     /// An extract of the library in place of the sheet, which has only its tempo. `single`: the only hand that has the rhythm there.
-    var piece: (extract: Int, id: String, key: MusicKey)?, single: Int?
+    struct Extract: Codable, Equatable { let extract: Int, id: String; var key: MusicKey }
+    var piece: Extract?, single: Int?
+    /// How many bars were asked for; a pattern may need more.
+    var asked: Int?
     var swings: Bool { Rhythm.split(item)?.skill?.swings ?? false }
 
     /// Where the same rhythm begins anew: its beats, of a pattern or two rhythms against each other each time that they come, and its bars where nothing is struck between the beats.
     /// The bars are others each time; a place counted from there comes again in all of them.
-    var starts: [Int] = []
+    var starts: [Int] { begins ?? [] }
     /// And where its strong beats are.
-    var strong: [Int] = []
+    var strong: [Int] { weights ?? [] }
+    /// Bars that were kept before version 39 have none of them.
+    fileprivate(set) var begins: [Int]?, weights: [Int]?
     /// The bars of a trial at a wall, which are the same on the days after it.
     struct Bars: Codable, Equatable { let sheet: Sheet, starts: [Int], strong: [Int], hand: Int?, isTap: Bool, metre: Metre, share: Double, bends: [Bend] }
     var kept: Bars { .init(sheet: sheet, starts: starts, strong: strong, hand: hand, isTap: on == .tap, metre: metre, share: share, bends: bends) }
@@ -76,13 +82,16 @@ extension Rhythm {
 }
 
 extension Rhythm {
-    /// A rhythm of the skill, mixed with others. `tempo`: beats a minute, in 6/8 dotted quarters.
-    static func exercise(_ skill: Skill, with others: [Skill], in chosen: [Metre], bars count: Int, _ hands: Hands, on: On, key: MusicKey, tempo: Double, bending: Bending = Bending()) -> RhythmExercise {
-        let open = chosen.filter(skill.fits), metres = open.isEmpty ? skill.metres : open, first = metres.randomElement()!
+    /// A rhythm of the skill, mixed with others, the same each time for the same `seed`. `tempo`: beats a minute, in 6/8 dotted quarters.
+    static func exercise(_ skill: Skill, with others: [Skill], in chosen: [Metre], bars count: Int, _ hands: Hands, on: On, key: MusicKey, tempo: Double, seed: Int, bending: Bending = Bending()) -> RhythmExercise {
+        // What is chosen comes in no order.
+        var dice = Leap.Dice(state: UInt64(bitPattern: Int64(seed)))
+        let open = chosen.filter(skill.fits).sorted { ($0.unit, $0.beats, "\($0.groups)") < ($1.unit, $1.beats, "\($1.groups)") }, others = others.sorted { $0.id < $1.id }
+        let metres = open.isEmpty ? skill.metres : open, first = metres.randomElement(using: &dice)!
         // A pattern takes turns with itself only. The bossa nova clave begins with either of its bars.
         let size = max(1, skill.bars.count), number = skill.group == .tempo ? max(4, count) : skill.bars.isEmpty ? count : max(size, (count + size - 1) / size * size)
-        let turn = skill.id == "bossa" ? Int.random(in: 0...1) : 0
-        let own = (0..<number).map { _ in skill.id == "changing" ? metres.randomElement()! : first }
+        let turn = skill.id == "bossa" ? Int.random(in: 0...1, using: &dice) : 0
+        let own = (0..<number).map { _ in skill.id == "changing" ? metres.randomElement(using: &dice)! : first }
         let figures = others.filter { $0.id != skill.id && $0.level <= max(2, skill.level) }.flatMap(\.figures)
         let ties = skill.id == "ties" ? 0.6 : others.contains { $0.id == "ties" } && skill.bars.isEmpty ? 0.15 : 0
 
@@ -90,10 +99,10 @@ extension Rhythm {
             var bars: [[Figure]] = []
             for (index, metre) in own.enumerated() {
                 if !skill.bars.isEmpty { bars.append([skill.bars[(index + turn) % size]]) } else if index % 4 == 2, own[index - 2] == metre { bars.append(bars[index - 2]) } else {
-                    bars.append(fill(metre, skill.figures, figures, ends: index == number - 1 && number > 1))
+                    bars.append(fill(metre, skill.figures, figures, ends: index == number - 1 && number > 1, &dice))
                 }
             }
-            let all = tied(zip(bars, own).map { bar, metre in bar.map { events($0, halved: metre.unit == 16) } }, ties)
+            let all = tied(zip(bars, own).map { bar, metre in bar.map { events($0, halved: metre.unit == 16) } }, ties, &dice)
             return skill.bars.isEmpty ? zip(all, own).map { parted($0, $1) } : all
         }
         func beat() -> [[Sheet.Event]] {
@@ -117,20 +126,20 @@ extension Rhythm {
         sheet.tempo = max(10, Int((isThree ? 1.5 * tempo : tempo).rounded()))
         put(&sheet, on, key)
         let way = hands.alone != nil ? 1 : hands == .both && skill.bars.isEmpty ? 3 : 2, item = "\(skill.id):\(way)"
-        let (bends, words) = skill.bends(number, of: first.ticks, bending)
+        let (bends, words) = skill.bends(number, of: first.ticks, bending, by: &dice)
         var out = RhythmExercise(item: item, title: name(item)!, details: [skill.id == "changing" ? "" : first.name, metre.tempo(sheet.tempo)].filter { !$0.isEmpty },
-                                 sheet: sheet, hand: hands.alone, on: on, level: skill.level, metre: metre, bends: bends, words: words, share: isThree ? 1.5 : 1)
+                                 sheet: sheet, hand: hands.alone, on: on, level: skill.level, metre: metre, bends: bends, words: words.map { .init(tick: $0.tick, name: $0.name, part: $0.part) }, share: isThree ? 1.5 : 1)
+        var starts: [Int] = [], strong: [Int] = [], tick = 0
         // A pattern may have begun with its second bar.
-        var tick = -turn * first.ticks
-        if turn > 0 { out.starts.append(tick) }
-        tick = 0
+        if turn > 0 { starts.append(-turn * first.ticks) }
         for (index, metre) in own.enumerated() {
             let parts = metre.parts
-            if !skill.bars.isEmpty { if (index + turn) % size == 0 { out.starts.append(tick) } } else if onsets(skill) < 2 { out.starts.append(tick) } else { out.starts += parts.indices.map { tick + parts[..<$0].reduce(0, +) } }
+            if !skill.bars.isEmpty { if (index + turn) % size == 0 { starts.append(tick) } } else if onsets(skill) < 2 { starts.append(tick) } else { starts += parts.indices.map { tick + parts[..<$0].reduce(0, +) } }
             // Of four beats the third one is strong, too.
-            out.strong += parts.count == 4 && skill.bars.isEmpty ? [tick, tick + parts[0] + parts[1]] : [tick]
+            strong += parts.count == 4 && skill.bars.isEmpty ? [tick, tick + parts[0] + parts[1]] : [tick]
             tick += metre.ticks
         }
+        (out.begins, out.weights) = (starts, strong)
         return out
     }
 
@@ -158,8 +167,8 @@ extension Rhythm {
         let details = [beats == 1 ? "" : "over \(beats) beats", "\(Int(tempo.rounded())) quarter notes a minute", other == nil && alone == nil ? ratio.grid ?? "" : ""]
         var out = RhythmExercise(item: item, title: Ratio(right: ratio.right, left: ratio.left).name + (other.map { ", then \($0.right) against \($0.left)" } ?? ""), details: details.filter { !$0.isEmpty },
                                  sheet: sheet, hand: alone, on: on, level: ratio.level, metre: Metre(time.beats, time.unit))
-        out.starts = (0...count).flatMap { bar in (0..<(bar < count ? rounds : 1)).map { bar * time.ticks + $0 * 480 * beats } }
-        out.strong = (0...count).map { $0 * time.ticks }
+        out.begins = (0...count).flatMap { bar in (0..<(bar < count ? rounds : 1)).map { bar * time.ticks + $0 * 480 * beats } }
+        out.weights = (0...count).map { $0 * time.ticks }
         return out
     }
 
@@ -176,7 +185,7 @@ extension Rhythm {
     }
 
     /// A bar of the skill's figures, some of the others among them. The last one ends with a long note.
-    private static func fill(_ metre: Metre, _ main: [Figure], _ others: [Figure], ends: Bool) -> [Figure] {
+    private static func fill(_ metre: Metre, _ main: [Figure], _ others: [Figure], ends: Bool, _ dice: inout Leap.Dice) -> [Figure] {
         let parts = metre.plain.parts, main = Set(main).count == 1 ? [main[0]] : main
         var best: [Figure] = []
         for _ in 0..<60 {
@@ -190,8 +199,8 @@ extension Rhythm {
                     return at % count == 0 || parts.count % 2 != 0
                 }
                 let own = main.filter(fits), rest = others.filter(fits)
-                let isMain = !own.isEmpty && (rest.isEmpty || Int.random(in: 0..<10) < 7)
-                let next = ends && at == parts.count - 1 && at > 0 ? long : isMain ? own.randomElement()! : rest.randomElement() ?? long
+                let isMain = !own.isEmpty && (rest.isEmpty || Int.random(in: 0..<10, using: &dice) < 7)
+                let next = ends && at == parts.count - 1 && at > 0 ? long : isMain ? own.randomElement(using: &dice)! : rest.randomElement(using: &dice) ?? long
                 if isMain, next != long || main.contains(long) { isGood = true }
                 bar.append(next)
                 at += next.ticks / part
@@ -220,13 +229,13 @@ extension Rhythm {
     }
 
     /// Ties the last note of a beat, or of a bar, to the next one, by this chance.
-    private static func tied(_ bars: [[[Sheet.Event]]], _ chance: Double) -> [[Sheet.Event]] {
+    private static func tied(_ bars: [[[Sheet.Event]]], _ chance: Double, _ dice: inout Leap.Dice) -> [[Sheet.Event]] {
         var figures = bars.enumerated().flatMap { bar, figures in figures.map { (bar: bar, events: $0) } }, wasTied = false
         if chance > 0 {
             for index in figures.indices.dropLast() {
                 let next = figures[index + 1], last = figures[index].events.last!
                 let isLong = last.length.type <= 4 && next.events[0].length.type <= 4 && figures[index].bar == next.bar
-                guard !wasTied || figures[index].events.count > 1, !last.pitches.isEmpty, !next.events[0].pitches.isEmpty, !isLong, Double.random(in: 0..<1) < chance else { wasTied = false; continue }
+                guard !wasTied || figures[index].events.count > 1, !last.pitches.isEmpty, !next.events[0].pitches.isEmpty, !isLong, Double.random(in: 0..<1, using: &dice) < chance else { wasTied = false; continue }
                 figures[index].events[figures[index].events.count - 1].pitches[0].isTied = true
                 wasTied = true
             }

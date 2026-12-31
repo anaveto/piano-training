@@ -1,24 +1,32 @@
 import SwiftUI
 
 /// The page on which a take is played: the notes, or only the title, and nothing on them. The first key begins it. What came of it stands there afterwards.
-struct TakePage: View {
+struct TakePage: OpenPage {
+    /// How it was opened: the step and the piece may change on it.
+    nonisolated let page: String
     @Environment(Midi.self) private var midi
     @Environment(Statistics.self) private var statistics
     @Environment(\.dismiss) private var dismiss
     /// Nothing: an ordinary take, for its own sake.
-    @State var step: Performing.Step?
+    @State private var step: Performing.Step?
     let player: Player
     let courses: Courses
-    var practice: Practice?
+    let practice: Practice?
     /// The piece that was chosen by hand.
-    @State var own: String?
+    @State private var own: String?
     @State private var performer: Performer?
-    @State private var settings = Settings.load()
+    /// As the session steers them, or those of the app.
+    @State private var settings = Store.shared.settings
     @State private var plates: [String: Plate] = [:]
     @State private var part: SightReader.Part?
     /// The bars that were put into Automatic practice.
     @State private var added: Set<Range<Int>> = []
     @State private var chooses = false
+
+    init(step: Performing.Step?, player: Player, courses: Courses, practice: Practice? = nil, own: String? = nil) {
+        page = [step?.rawValue ?? "", own ?? ""].joined(separator: " ")
+        (_step, self.player, self.courses, self.practice, _own) = (State(initialValue: step), player, courses, practice, State(initialValue: own))
+    }
 
     private var limits: Performing { settings.performing }
 
@@ -30,7 +38,7 @@ struct TakePage: View {
             } else { Color.clear }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(Color.paper)
+        .onPaper()
         .overlay {
             if midi.connected == nil { Text("Keyboard disconnected").font(.title).padding(24).background(.regularMaterial, in: .capsule) }
         }
@@ -50,14 +58,14 @@ struct TakePage: View {
         }
         // While it is open no key begins the take.
         .sheet(isPresented: $chooses, onDismiss: { make() }) { if let piece = performer?.music.work { TakeBars(piece: piece) } }
-        .navigationDestination(item: $part) { SightReadingView(player, statistics, courses.passages, settings, waiting: false, part: $0) }
+        .navigationDestination(item: $part) { Same(SightReadingView(player, statistics, courses.passages, settings, waiting: false, part: $0)) }
         .task(id: performer?.music.id) { await engrave() }
         .task(id: performer?.phase) {
             guard practice != nil, performer?.phase == .over, (try? await Task.sleep(for: .seconds(limits.shown))) != nil else { return }
             finish()
         }
         .onAppear {
-            settings = practice?.settings ?? .load()
+            settings = practice?.settings ?? Store.shared.settings
             UIApplication.shared.isIdleTimerDisabled = true
             if performer == nil { statistics.begin(.performing); make() }
         }

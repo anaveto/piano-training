@@ -11,10 +11,10 @@ func expect(_ name: String, _ ok: Bool, _ more: String = "") { if !ok { failed +
     let end = Date.now + seconds
     while Date.now < end, !isDone() { RunLoop.main.run(mode: .default, before: min(end, .now + 0.005)) }
 }
-@MainActor func press(_ finder: Finder, _ key: Int) { finder.key(key, true); finder.key(key, false) }
+@MainActor func press(_ finder: MistakeFinder, _ key: Int) { finder.key(key, true); finder.key(key, false) }
 
 /// Answers by pedals and keys; `true` as soon as it is counted.
-@MainActor func answer(_ finder: Finder, right: Bool = true, by way: String = "pedals") -> Bool {
+@MainActor func answer(_ finder: MistakeFinder, right: Bool = true, by way: String = "pedals") -> Bool {
     guard let question = finder.question else { return false }
     let before = finder.score.answers, step = question.step
     if step.isPair { if question.wrong == 0 != right { wait(12) { finder.isHeard } } } else { wait(30) { finder.isHeard } }
@@ -42,11 +42,11 @@ func expect(_ name: String, _ ok: Bool, _ more: String = "") { if !ok { failed +
     return finder.score.answers == before + 1
 }
 
-@MainActor func make(_ change: (inout Settings) -> Void) -> (finder: Finder, player: Player, statistics: Statistics, settings: Settings) {
+@MainActor func make(_ change: (inout Settings) -> Void) -> (finder: MistakeFinder, player: Player, statistics: Statistics, settings: Settings) {
     var settings = Settings()
     (settings.firstWait, settings.finding.spacing, settings.finding.fix, settings.finding.tempo) = (0.02, 0.05, 0.3, 160)
     change(&settings)
-    let (reader, player, statistics, _) = session(.mistakes, settings), finder = Finder(player, statistics, reader.course)
+    let (reader, player, statistics, _) = session(.mistakes, settings), finder = MistakeFinder(player, statistics, reader.course)
     finder.enter(); finder.start(settings)
     return (finder, player, statistics, settings)
 }
@@ -133,7 +133,7 @@ func expect(_ name: String, _ ok: Bool, _ more: String = "") { if !ok { failed +
 @MainActor func checkUp() {
     UserDefaults.standard.register(defaults: ["checkUp": true])
     var settings = Settings(); (settings.firstWait, settings.finding.spacing, settings.finding.fix, settings.finding.tempo) = (0.02, 0.05, 0, 160)
-    let (reader, player, statistics, _) = session(.mistakes, settings), practice = Practice([.mistakes: reader.course], statistics, settings), finder = Finder(player, statistics, reader.course)
+    let (reader, player, statistics, _) = session(.mistakes, settings), practice = Practice([.mistakes: reader.course], statistics, settings), finder = MistakeFinder(player, statistics, reader.course)
     practice.start(); practice.begin(started: true)
     expect("Automatic practice begins with its check-up", practice.block?.subject == .mistakes && practice.block?.kind == .checkUp)
     var isEnded = false, asked: [String] = [], odd: [String] = []

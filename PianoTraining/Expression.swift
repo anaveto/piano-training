@@ -5,7 +5,12 @@ struct Expression {
     /// A key as it was struck. Times are ticks of the music.
     struct Stroke { let tick: Int, key: Int, staff: Int, velocity: Int; var isAccented = false }
     /// What was asked for, how much of it was right, and what is said of it.
-    struct Result: Equatable { var right = 0, count = 0, text = "" }
+    struct Result: Equatable { var right = 0, count = 0, text = "", missed: [Miss] = [] }
+    /// Where something that was asked for did not come: the page shows it at the next note of that hand, or of both.
+    struct Miss: Equatable {
+        enum Kind { case loud, soft, early, late, missing }
+        let tick: Int, staff: Int?, kind: Kind, text: String
+    }
 
     /// How near a loudness has to come: levels that it may be off, and the least part of a change. In reading only that there is one.
     struct Fine { var level = 1.25, change = 0.0 }
@@ -87,14 +92,14 @@ struct Expression {
     /// player strikes this keyboard on the whole.
     static func dynamics(_ signs: [Piece.Sign], _ strokes: [Stroke], ticks: Int, touch: Double, _ fine: Fine = Fine()) -> Result {
         var result = Result(), wrong: [String] = []
-        func judge(_ right: Bool, _ text: String) {
+        func judge(_ right: Bool, _ text: String, _ tick: Int, _ staff: Int?, isLoud: Bool) {
             result.count += 1
-            if right { result.right += 1 } else { wrong.append(text) }
+            if right { result.right += 1 } else { wrong.append(text); result.missed.append(Miss(tick: tick, staff: staff, kind: isLoud ? .loud : .soft, text: text)) }
         }
-        var firsts: [(level: Double, mean: Double)] = []
-        func first(_ level: Double, _ mean: Double) {
-            let off = Self.level(mean - touch) - level
-            judge(abs(off) <= fine.level, "\(names[Int(level.rounded())]) too \(off > 0 ? "loud" : "soft")")
+        var firsts: [(level: Double, mean: Double, tick: Int, staff: Int?)] = []
+        func first(_ own: (level: Double, mean: Double, tick: Int, staff: Int?)) {
+            let off = Self.level(own.mean - touch) - own.level
+            judge(abs(off) <= fine.level, "\(names[Int(own.level.rounded())]) too \(off > 0 ? "loud" : "soft")", own.tick, own.staff, isLoud: off > 0)
         }
         let levels = signs.filter { ![.down, .up].contains($0.kind) }, staves = Set(levels.map(\.staff))
         // Between the staves they hold for both hands, unless each hand has its own.
@@ -112,9 +117,9 @@ struct Expression {
                     let name = names[Int(stretch.from.rounded())]
                     if let last, last.level != stretch.from {
                         let up = stretch.from > last.level, least = max(3, fine.change * abs(velocity(stretch.from) - velocity(last.level))), change = up ? mean - last.mean : last.mean - mean
-                        judge(change >= least, "\(name) \(change < 3 ? "no" : "too little") \(up ? "louder" : "softer") than before")
+                        judge(change >= least, "\(name) \(change < 3 ? "no" : "too little") \(up ? "louder" : "softer") than before", stretch.start, staff, isLoud: !up)
                     } else if last == nil {
-                        if staff == nil { first(stretch.from, mean) } else { firsts.append((stretch.from, mean)) }
+                        if staff == nil { first((stretch.from, mean, stretch.start, nil)) } else { firsts.append((stretch.from, mean, stretch.start, staff)) }
                     }
                     last = (stretch.from, mean)
                 } else {
@@ -126,15 +131,15 @@ struct Expression {
                     guard let begins = mean(stretch.start, stretch.start + third) ?? before, let ends = mean(stretch.end - third, stretch.end + (leads ? 1 : 0)) else { continue }
                     // Between the middles of its first and its last third lies two thirds of the way.
                     let least = max(3, fine.change * 2 / 3 * abs(velocity(stretch.to) - velocity(stretch.from))), change = up ? ends - begins : begins - ends
-                    judge(change >= least, change < 3 ? "not \(up ? "louder" : "softer") at the \(up ? "crescendo" : "diminuendo")" : "too small a \(up ? "crescendo" : "diminuendo")")
+                    judge(change >= least, change < 3 ? "not \(up ? "louder" : "softer") at the \(up ? "crescendo" : "diminuendo")" : "too small a \(up ? "crescendo" : "diminuendo")", stretch.start, staff, isLoud: !up)
                     last = (stretch.to, ends)
                 }
             }
         }
         if firsts.count == 2, firsts[0].level != firsts[1].level {
             let right = firsts[0].level > firsts[1].level, more = firsts[0].mean - firsts[1].mean
-            judge((right ? more : -more) >= 5, "the \(right ? "right" : "left") hand no louder than the other")
-        } else { firsts.forEach { first($0.level, $0.mean) } }
+            judge((right ? more : -more) >= 5, "the \(right ? "right" : "left") hand no louder than the other", firsts[right ? 0 : 1].tick, firsts[right ? 0 : 1].staff, isLoud: false)
+        } else { firsts.forEach(first) }
         result.text = result.count == 0 ? "no dynamics" : "dynamics \(result.right) of \(result.count)" + (wrong.isEmpty ? "" : " (\(wrong.prefix(2).joined(separator: ", ")))")
         return result
     }
@@ -178,7 +183,7 @@ struct Expression {
             let above = mean(high) - mean(rest)
             all.append(above)
             result.count += 1
-            if above >= Double(least) { result.right += 1 }
+            if above >= Double(least) { result.right += 1 } else { result.missed.append(Miss(tick: high.map(\.tick).min()!, staff: 0, kind: .soft, text: "melody not louder than the rest")) }
         }
         let mean = all.isEmpty ? 0 : Int((all.reduce(0, +) / Double(all.count)).rounded())
         result.text = all.isEmpty ? "no melody over other notes" : mean > 0 ? "melody \(mean) louder" : mean < 0 ? "melody \(-mean) softer" : "melody as loud as the rest"
@@ -198,7 +203,7 @@ struct Expression {
                 let above = own.map(\.value), mean = above.reduce(0, +) / Double(above.count)
                 all += above
                 result.count += 1
-                if mean >= Double(least), above.allSatisfy({ $0 > 0 }) { result.right += 1 }
+                if mean >= Double(least), above.allSatisfy({ $0 > 0 }) { result.right += 1 } else { result.missed.append(Miss(tick: own.map(\.key).min()!, staff: staff, kind: .soft, text: "\(top ? "highest" : "lowest") notes not louder than the others")) }
             }
         }
         let mean = all.isEmpty ? 0 : Int((all.reduce(0, +) / Double(all.count)).rounded()), name = top ? "highest notes" : "lowest notes"
@@ -212,20 +217,24 @@ struct Expression {
     /// next chord, and is down again before the fingers go. `struck`: when keys went down, in ticks, by the tick at which they were due.
     static func joins(_ signs: [Piece.Sign], _ moves: [(tick: Double, down: Bool)], struck: [Int: Double], second: Double) -> Result {
         var result = Result(), wrong: [(name: String, count: Int)] = [("too early", 0), ("too late", 0), ("missing", 0)]
+        func miss(_ index: Int, _ tick: Int) {
+            wrong[index].count += 1
+            result.missed.append(Miss(tick: tick, staff: nil, kind: [.early, .late, .missing][index], text: "pedal \(wrong[index].name)"))
+        }
         let own = Dictionary(grouping: signs.filter { [.down, .up].contains($0.kind) }, by: \.start).sorted { $0.key < $1.key }
         for (place, (tick, signs)) in own.enumerated() {
             let now = struck[tick] ?? Double(tick), next = place + 1 < own.count ? Double(own[place + 1].key) : .infinity, last = place > 0 ? Double(own[place - 1].key) : -.infinity, goesDown = signs.contains { $0.kind == .down }
             result.count += 1
             guard signs.contains(where: { $0.kind == .up }) else {
                 // At the beginning it may be down already.
-                if moves.last(where: { $0.tick <= min(now + 0.7 * second, next - earliest * second) })?.down == true { result.right += 1 } else { wrong[2].count += 1 }
+                if moves.last(where: { $0.tick <= min(now + 0.7 * second, next - earliest * second) })?.down == true { result.right += 1 } else { miss(2, tick) }
                 continue
             }
             // At speed what is late here would be early at the next change.
             let after = min(latest * second, (next - Double(tick)) / 2), reach = (before: min(0.6 * second, (Double(tick) - last) / 2), after: min(0.6 * second, (next - Double(tick)) / 2))
             guard let up = moves.filter({ !$0.down && $0.tick - now >= -reach.before && $0.tick - now <= reach.after }).min(by: { abs($0.tick - now) < abs($1.tick - now) })?.tick,
-                  !goesDown || moves.contains(where: { $0.down && $0.tick > up && $0.tick < min(up + 0.6 * second, next) }) else { wrong[2].count += 1; continue }
-            if goesDown, up < now - earliest * second { wrong[0].count += 1 } else if goesDown, up > now + after { wrong[1].count += 1 } else { result.right += 1 }
+                  !goesDown || moves.contains(where: { $0.down && $0.tick > up && $0.tick < min(up + 0.6 * second, next) }) else { miss(2, tick); continue }
+            if goesDown, up < now - earliest * second { miss(0, tick) } else if goesDown, up > now + after { miss(1, tick) } else { result.right += 1 }
         }
         let words = wrong.filter { $0.count > 0 }.map { "\($0.name) at \($0.count)" }
         result.text = "pedal \(result.right) of \(result.count)" + (words.isEmpty ? "" : " (\(words.joined(separator: ", ")))")
@@ -252,7 +261,7 @@ struct Expression {
                     let lifted = moves.contains { !$0.down && $0.tick > now - before && $0.tick <= now + after }
                     if isDown || lifted {
                         result.count += 1
-                        if lifted { result.right += 1 } else { heard = [] }
+                        if lifted { result.right += 1 } else { heard = []; result.missed.append(Miss(tick: tick, staff: 1, kind: .late, text: "pedal held into a new bass note")) }
                     }
                 }
                 heard.formUnion(new)
@@ -268,7 +277,10 @@ struct Expression {
             // Down again after it came up; where it only goes down, whatever a short one does next.
             let up = !here.contains(.up) ? nil : moves.filter { !$0.down && now - $0.tick <= min(0.35 * second, last / 2) && $0.tick - now <= min(0.35 * second, next / 2) }.min { abs($0.tick - now) < abs($1.tick - now) }, down = moves.first { $0.down && $0.tick >= (up?.tick ?? now - min(0.2 * second, last / 2)) && $0.tick <= now + min(0.7 * second, next) }
             result.count += 1
-            if (!here.contains(.up) || up != nil) && (!here.contains(.down) || down != nil) { result.right += 1 }
+            if (!here.contains(.up) || up != nil) && (!here.contains(.down) || down != nil) { result.right += 1 } else {
+                let isUp = here.contains(.up) && up == nil
+                result.missed.append(Miss(tick: tick, staff: nil, kind: isUp ? .late : .missing, text: "pedal not \(isUp ? "up" : "down") at its sign"))
+            }
         }
         result.text = "pedal \(result.right) of \(result.count)"
         return result

@@ -2,17 +2,17 @@ import SwiftUI
 
 /// Finding mistakes: the music, which of two versions is wrong or whether the only one is, and then where and what it is.
 struct FindView: View {
-    @State private var finder: Finder
-    @State private var settings = Settings.load()
+    @State private var finder: MistakeFinder
+    @Stored var settings
     @State private var chooses = false
 
-    init(_ player: Player, _ statistics: Statistics, _ course: Course) { _finder = State(initialValue: Finder(player, statistics, course)) }
+    init(_ player: Player, _ statistics: Statistics, _ course: Course) { _finder = State(initialValue: MistakeFinder(player, statistics, course)) }
 
     var body: some View {
         TrainingView(title: Subject.mistakes.title, trainer: finder, settings: $settings, isCovered: chooses, isEmpty: !settings.autoFinding && settings.finding.isEmpty, share: 0.3, isBroad: true) {
             FoundView(finder: finder, settings: settings)
         } controls: {
-            FindRows(settings: $settings, course: finder.course, chooses: $chooses)
+            FindRows(course: finder.course, chooses: $chooses)
         }
         .sheet(isPresented: $chooses) {
             NavigationStack { FindPicker(own: $settings.finding).navigationTitle("What to find").toolbar { Button("Done") { chooses = false } } }.presentationSizing(.page)
@@ -22,7 +22,7 @@ struct FindView: View {
 
 /// How the questions come, and by hand which.
 private struct FindRows: View {
-    @Binding var settings: Settings
+    @Stored var settings
     let course: Course
     @Binding var chooses: Bool
     private var chosen: String {
@@ -32,10 +32,7 @@ private struct FindRows: View {
 
     var body: some View {
         Toggle(.automatic, isOn: $settings.autoFinding)
-        Pair {
-            Number(.tempo, usual: nil, $settings.finding.tempo, 40...160, step: 5) { "\($0)" }
-            Seconds(.pause, usual: Settings.first.finding.spacing, $settings.finding.spacing, least: 0.5)
-        }
+        Pair { FindingAsks() }
         if settings.autoFinding { CourseView(course: course) } else {
             HStack {
                 Text(chosen).lineLimit(1).minimumScaleFactor(0.6)
@@ -46,9 +43,21 @@ private struct FindRows: View {
     }
 }
 
+/// How fast the music is, and how long the answer stays.
+struct FindingAsks: Rowed {
+    @Stored var settings
+
+    var rows: some Part {
+        Tempo(.tempo, usual: nil, $settings.finding.tempo, 40...160) { "\($0) quarter notes a minute" }
+        Seconds(.pause, usual: Settings.first.finding.spacing, $settings.finding.spacing, least: 0.5)
+    }
+}
+
 /// By hand: the steps, the kinds of mistakes, and the music.
-private struct FindPicker: View {
+struct FindPicker: View {
     @Binding var own: Finding
+    private static let most = Words("Bars at most", "The easy steps have two bars, the others four.")
+    static var nodes: [Leaf] { Finding.Step.allCases.map { Leaf($0.name) } + Finding.Kind.allCases.map { Leaf($0.name) } + [Leaf(.levels), Leaf(most)] + SightKeyPicker(keys: .constant([])).nodes }
 
     var body: some View {
         PaperForm {
@@ -57,8 +66,8 @@ private struct FindPicker: View {
                 Text("With none chosen each step has its own. Else each step asks for those that it can have, and “\(Finding.Step.own.name)” comes only if it is chosen above.")
             }
             Section("Music") {
-                Levels(.levels, .reading, $own.levelLow, $own.levelHigh).padding(.vertical, 6)
-                Number("Bars at most", "The easy steps have two bars, the others four.", usual: nil, $own.bars, 0...4) { $0 == 0 ? "as the step has them" : counted($0, "bar") }.padding(.vertical, 6)
+                Levels(.levels, .reading, $own.levelLow, $own.levelHigh).padding(.vertical, 6).spot(Words.levels.name)
+                Number(Self.most, usual: nil, $own.bars, 0...4) { $0 == 0 ? "as the step has them" : counted($0, "bar") }.padding(.vertical, 6).spot(Self.most.name)
             }
             Section { SightKeyPicker(keys: $own.keys) } header: { Text("Keys") } footer: { Text("With all of them the music comes in the key it is written in.") }
         }
@@ -68,7 +77,7 @@ private struct FindPicker: View {
 
     private func chips(_ all: [(id: String, name: String)], _ chosen: Binding<Set<String>>) -> some View {
         LazyVGrid(columns: [GridItem(.adaptive(minimum: 150), spacing: 6)], spacing: 6) {
-            ForEach(all, id: \.id) { one in Chip(title: one.name, on: chosen.wrappedValue.contains(one.id)) { chosen.wrappedValue.formSymmetricDifference([one.id]) } }
+            ForEach(all, id: \.id) { one in Chip(title: one.name, on: chosen.wrappedValue.contains(one.id)) { chosen.wrappedValue.formSymmetricDifference([one.id]) }.spot(one.name) }
         }
         .padding(.vertical, 4)
     }
@@ -76,7 +85,7 @@ private struct FindPicker: View {
 
 struct FoundView: View {
     @Environment(\.sign) private var sign
-    let finder: Finder, settings: Settings
+    let finder: MistakeFinder, settings: Settings
     /// Made once for each question.
     @State private var plate: Plate?
 
@@ -93,7 +102,7 @@ struct FoundView: View {
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             buttons.frame(minHeight: 104).opacity(sign == nil ? 1 : 0)
-            Prompt(prompt, finder.isCorrect, finder.course, pass: finder.canPass ? finder.pass : nil)
+            Prompt(prompt, finder.isCorrect, isCheckUp: finder.isCheckUp, isOpen: finder.canPass, pass: finder.pass, skip: finder.skip)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .onChange(of: finder.question.map { "\($0.id) \($0.item) \($0.hidden.count)" }, initial: true) { plate = finder.question.map { Plate($0.piece, without: $0.hidden) } }
@@ -192,7 +201,7 @@ struct FoundView: View {
 
 /// What the player pointed out on a line of the music, and with the answer where it was. A tap takes the note that is nearest.
 private struct RingsView: View {
-    let finder: Finder, settings: Settings, plate: Plate, number: Int
+    let finder: MistakeFinder, settings: Settings, plate: Plate, number: Int
     private var heads: [Int: (x: Double, y: Double)] { plate.drawings[number].heads }
     private var marked: [Int] { finder.marks.compactMap(\.place?.note).filter { heads[$0] != nil } }
 

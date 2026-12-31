@@ -1,7 +1,8 @@
 // The judge of one take (Take.swift): made-up playings of real pieces and extracts, with wrong notes, a stop, going back, jumping ahead, a slower tempo, an early end, long
 // holds at fermatas, rests and ends of sections, written repeats, any bars of a piece, a page that goes dark, a place in the middle. For each kind: how many of how many are judged rightly.
 // Then what is kept of it (Takes.swift): one cold start a day, which piece, how much of it is known, the places to begin at; and the steps of the course.
-//   built as check-course.swift, with Take, Takes, Shorts, Alike, Repertoire and Books; beside it the .scores, Repertoire.pieces and Verovio's data; check-perform EMPTY_FOLDER [PLAYINGS]
+//   tools/session/build.sh OUT tools/check-perform.swift -O
+//   beside it the .scores, Repertoire.pieces and Verovio's data; check-perform EMPTY_FOLDER [PLAYINGS]
 import Foundation
 import os
 

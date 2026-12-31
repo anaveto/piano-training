@@ -8,7 +8,7 @@ struct ColdStart: View {
 
     var body: some View {
         if settings.performing.isShown, !settings.hidden.contains(Subject.performing.rawValue), Takes.shared.isFresh, let piece = Takes.shared.piece(settings.performing) {
-            NavigationLink { TakePage(step: .cold, player: player, courses: courses) } label: {
+            NavigationLink { Same(TakePage(step: .cold, player: player, courses: courses)) } label: {
                 HStack(spacing: 14) {
                     Image(systemName: "sunrise").font(.title2).foregroundStyle(Color.reading)
                     VStack(alignment: .leading, spacing: 2) {
@@ -35,7 +35,7 @@ struct PerformView: View {
     let statistics: Statistics
     let courses: Courses
     @State private var takes = Takes.shared
-    @State private var settings = Settings.load()
+    @Stored var settings
     @State private var opened: Opened?
     @State private var showsSettings = false
 
@@ -64,22 +64,17 @@ struct PerformView: View {
                 if !takes.all.isEmpty { Section("Your last takes") { ForEach(takes.all.suffix(12).reversed()) { TakeRow(entry: $0, player: player, isNamed: true) } } }
             }
             .font(.title3)
-            StartButton(settings: settings, isDisabled: next == nil || midi.connected == nil, isCovered: showsSettings) { _ in opened = Opened(step: next) }
+            StartButton(settings: settings, isDisabled: next == nil, isCovered: showsSettings) { _ in opened = Opened(step: next) }
         }
-        .background(Color.paper)
+        .onPaper()
         .navigationTitle(Subject.performing.title)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar { AboutButton(.performing, settings); SettingsButton(shows: $showsSettings) }
-        .sheet(isPresented: $showsSettings) { SettingsSheet(course: course, settings: $settings) }
-        .navigationDestination(item: $opened) { TakePage(step: $0.step, player: player, courses: courses) }
-        .onChange(of: settings) {
-            settings.save()
-            course.adopt(settings)
-        }
-        .onAppear {
-            settings = .load()
-            course.adopt(settings)
-        }
+        .sheet(isPresented: $showsSettings) { SettingsMenu(subject: .performing) }
+        .navigationDestination(item: $opened) { Same(TakePage(step: $0.step, player: player, courses: courses)) }
+        .onChange(of: settings) { course.adopt(settings) }
+        // Another training may have changed them since this page was made.
+        .onAppear { course.adopt(settings) }
     }
 
     @ViewBuilder private var cold: some View {
@@ -94,7 +89,7 @@ struct PerformView: View {
     private func row(_ step: Performing.Step) -> some View {
         let item = step.rawValue, own = course[item], isDone = own.stage == .known, isNext = next == step, needed = course.needed(item), name = "\(steps.firstIndex(of: step)! + 1). \(step.name)"
         let state = !course.path.contains(item) ? "Needs a piece" : isDone ? "Done; it comes back now and then" : own.steps > 0 ? "Went well on \(own.steps) of \(needed) days" : course.isReached(item) ? "" : "Opens after “\(course.opener(of: item).map(course.name) ?? "")”"
-        return NavigationLink { StepPage(step: step, player: player, courses: courses) } label: {
+        return NavigationLink { Same(StepPage(step: step, player: player, courses: courses)) } label: {
             line(isDone ? "checkmark.circle.fill" : own.steps > 0 ? "checkmark.circle" : isNext ? "play.circle.fill" : "circle", name, step.task + (state.isEmpty ? "" : " \(state)."), isOn: isNext, isGood: own.steps > 0 || isDone)
         }
         .accessibilityLabel(name)
@@ -119,13 +114,13 @@ extension Performing {
 }
 
 /// One step by itself: with which music, and what happens in it.
-private struct StepPage: View {
-    @Environment(Midi.self) private var midi
+private struct StepPage: OpenPage {
     let step: Performing.Step
+    nonisolated var page: String { step.rawValue }
     let player: Player
     let courses: Courses
     @State private var takes = Takes.shared
-    @State private var settings = Settings.load()
+    @Stored var settings
     /// The piece that was chosen for this step; none: the app chooses.
     @State private var own: String?
     @State private var started = false
@@ -165,16 +160,14 @@ private struct StepPage: View {
                 }
             }
             .font(.title3)
-            StartButton(settings: settings, isDisabled: music.isEmpty && !isDrawn || midi.connected == nil, isCovered: changes || chooses) { _ in started = true }
+            StartButton(settings: settings, isDisabled: music.isEmpty && !isDrawn, isCovered: changes || chooses) { _ in started = true }
         }
-        .background(Color.paper)
+        .onPaper()
         .navigationTitle(step.name)
         .navigationBarTitleDisplayMode(.inline)
-        .navigationDestination(isPresented: $started) { TakePage(step: isLate ? nil : step, player: player, courses: courses, own: own) }
+        .navigationDestination(isPresented: $started) { Same(TakePage(step: isLate ? nil : step, player: player, courses: courses, own: own)) }
         .sheet(isPresented: $changes) { if let piece = music.first { StartsView(id: piece.id, limits: limits) } }
-        .onChange(of: settings) { settings.save() }
         .onChange(of: own, initial: true) { self.music.forEach { Pieces.shared.complete($0.id) } }
-        .onAppear { settings = .load() }
     }
 
     /// The finished ones, and the others.
@@ -234,7 +227,7 @@ private struct StepPage: View {
         if !music.isEmpty {
             Section("How each is played") {
                 ForEach(music) { piece in
-                    NavigationLink { WaysPage(piece: piece, step: step) } label: {
+                    NavigationLink { Same(WaysPage(piece: piece, step: step)) } label: {
                         VStack(alignment: .leading, spacing: 2) {
                             Text(piece.title)
                             Text((piece.sheet.part(takes.bars(piece)) + (step == .recital || takes.isHeart(piece.id) ? ", by heart" : "")).capitalizedFirst).font(.body).foregroundStyle(.secondary)
@@ -277,8 +270,9 @@ private struct TakeWays: View {
 }
 
 /// The same for one piece of a programme.
-private struct WaysPage: View {
+private struct WaysPage: OpenPage {
     let piece: Work, step: Performing.Step
+    nonisolated var page: String { piece.id }
     @State private var chooses = false
 
     var body: some View {
@@ -336,7 +330,7 @@ private struct StartsView: View {
                 }
             }
             .font(.title3)
-            .background(Color.paper)
+            .onPaper()
             .navigationTitle("You begin at the blue bars")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -431,8 +425,9 @@ struct TakeDots: View {
 }
 
 /// All takes of one piece.
-struct TakesPage: View {
+struct TakesPage: OpenPage {
     let work: String, player: Player
+    nonisolated var page: String { work }
 
     var body: some View {
         let all = Takes.shared.of(work)
@@ -447,12 +442,11 @@ struct TakesPage: View {
 }
 
 /// The settings behind the gear.
-struct PerformRows: View {
-    let course: Course
-    @Binding var settings: Settings
+struct PerformRows: Rowed {
+    @Stored var settings
     private var first: Performing { Settings.first.performing }
 
-    var body: some View {
+    var rows: some Part {
         Section("Cold start") {
             Toggle("On the home screen", "“Cold start” stands there until the first key of the day.", isOn: $settings.performing.isShown)
             Toggle("Automatic practice begins with it", "Then the first area of the day is the cold start.", isOn: $settings.performing.isFirst)
@@ -473,7 +467,6 @@ struct PerformRows: View {
             Number("Back after", "The time until a step that is done comes again in Automatic practice.", usual: Settings.first.performRule.days, $settings.performRule.days, 1...365) { counted($0, "day") }
             Factor("Longer each time", nil, usual: Settings.first.performRule.dayGrowth, $settings.performRule.dayGrowth, 1...5) { "\($0) times as long" }
             Number("In Automatic practice the result stands for", nil, usual: first.shown, $settings.performing.shown, 3...60) { "\($0) s" }
-            OrderLink(course: course, order: $settings.performOrder)
         }
         Section("One take") {
             Factor("Easier than what you read by", nil, usual: first.below, $settings.performing.below, 0...8) { "\($0) levels" }
@@ -502,10 +495,6 @@ struct PerformRows: View {
             Number("A recital, at least", nil, usual: first.recital, $settings.performing.recital, 5...120, step: 5) { "\($0) min" }
             Number("In a hall somebody coughs about every", nil, usual: first.cough, $settings.performing.cough, 5...300, step: 5) { "\($0) s" }
             Number("Loudness of the hall", nil, usual: first.loud, $settings.performing.loud, 10...100, step: 10) { "\($0)%" }
-        }
-        Section("Page") {
-            Number("Size of the music", "How wide a line of music is on the page. Smaller leaves room for more lines.", usual: Settings.first.lineSize, $settings.lineSize, 40...100, step: 5) { "\($0)%" }
-            Seconds(.scroll, usual: Settings.first.scroll, $settings.scroll, least: 0, most: 1)
         }
     }
 }

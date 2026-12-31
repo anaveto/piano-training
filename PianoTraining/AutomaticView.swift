@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// Automatic practice. The session is made when the page opens, with the settings of that moment.
-struct AutomaticView: View {
+struct AutomaticView: OpenPage {
     @Environment(Statistics.self) private var statistics
     let player: Player
     let courses: Courses
@@ -10,19 +10,19 @@ struct AutomaticView: View {
     var body: some View {
         ZStack { if let practice { SessionView(practice: practice, player: player, courses: courses) } }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(Color.paper)
+            .onPaper()
             .navigationTitle("Automatic practice")
             .navigationBarTitleDisplayMode(.inline)
             .onAppear {
                 UIApplication.shared.isIdleTimerDisabled = true
                 guard practice == nil else { return }
-                let settings = Settings.load()
+                let settings = Store.shared.settings
                 practice = Practice(courses.all(settings), statistics, settings)
                 practice?.start()
             }
             .onDisappear {
                 UIApplication.shared.isIdleTimerDisabled = false
-                practice?.leave(.load())
+                practice?.leave(Store.shared.settings)
             }
     }
 }
@@ -31,6 +31,7 @@ struct AutomaticView: View {
 private struct SessionView: View {
     @Environment(Statistics.self) private var statistics
     @Environment(\.dismiss) private var dismiss
+    @State private var isSet = false
     let practice: Practice
     let player: Player
     let courses: Courses
@@ -42,17 +43,19 @@ private struct SessionView: View {
                     if practice.stage == .card { Card(practice: practice, block: block) } else {
                         header(block)
                         switch block.subject {
-                        case .notes: AskingBlock(trainer: Asker(player, statistics, courses.notes), practice: practice) { HeardView(trainer: $0, settings: practice.settings) }
-                        case .chords: AskingBlock(trainer: Asker(player, statistics, courses.chords), practice: practice) { ChordQuestion(trainer: $0, settings: practice.settings) }
-                        case .byEar, .shift, .theory: AskingBlock(trainer: Asker(player, statistics, courses[block.subject]), practice: practice) { AskedView(trainer: $0, settings: practice.settings) }
-                        case .mistakes: AskingBlock(trainer: Finder(player, statistics, courses.mistakes), practice: practice) { FoundView(finder: $0, settings: practice.settings) }
+                        case .notes: AskingBlock(trainer: EarTrainer(player, statistics, courses.notes), practice: practice) { HeardView(trainer: $0, settings: practice.settings) }
+                        case .chords: AskingBlock(trainer: ChordTrainer(player, statistics, courses.chords), practice: practice) { ChordQuestion(trainer: $0, settings: practice.settings) }
+                        case .shift, .theory: AskingBlock(trainer: Asker(player, statistics, courses[block.subject]), practice: practice) { AskedView(trainer: $0, settings: practice.settings) }
+                        case .mistakes: AskingBlock(trainer: MistakeFinder(player, statistics, courses.mistakes), practice: practice) { FoundView(finder: $0, settings: practice.settings) }
                         case .solo: SoloBlock(practice, player, statistics, courses.solo)
                         case .fingers: Walls(player, statistics, courses.fingers, practice.settings, waiting: practice.waits, practice: practice) { FingerBlock(practice, player, statistics, courses.fingers, waiting: $0, ask: $1) }
                         case .others: OthersBlock(practice, player, statistics, courses.others)
                         case .performing: TakePage(step: block.part.flatMap(Performing.Step.init) ?? .take, player: player, courses: courses, practice: practice)
                         case .technique, .passages, .rhythm, .harmony:
                             Walls(player, statistics, courses[block.subject], practice.settings, waiting: practice.waits, practice: practice) { SightReadingView(player, statistics, courses[block.subject], practice.settings, waiting: $0, practice: practice, ask: $1) }
-                        case .leads, .keys, .transposing, .spare: SightReadingView(player, statistics, courses[block.subject], practice.settings, waiting: practice.waits, practice: practice)
+                        // Melodies follow each other on the page; with whole tunes the questions take turns.
+                        case .byEar where block.part != Quiz.Kind.melody.rawValue: AskingBlock(trainer: EarTrainer(player, statistics, courses.byEar), practice: practice) { HeardView(trainer: $0, settings: practice.settings) }
+                        case .byEar, .leads, .keys, .transposing, .spare: SightReadingView(player, statistics, courses[block.subject], practice.settings, waiting: practice.waits, practice: practice)
                         }
                     }
                 }
@@ -86,7 +89,7 @@ private struct SessionView: View {
             Spacer(minLength: 0)
             if let left = practice.left, !left.text.isEmpty { Text(left.text).monospacedDigit().lineLimit(1).fixedSize() }
             Group {
-                Button("Skip") { skip() }
+                Button(block.kind == .checkUp ? "Skip the check-up" : "Next training") { skip() }
                 Button(practice.more == 0 ? "More of this" : "+ \(Int(practice.more / 60)) min") { practice.addMore() }
                 Button("Not today") {
                     practice.leaveOut()
@@ -131,6 +134,8 @@ private struct SessionView: View {
             }
         }
         .font(.title3)
+        .toolbar { SettingsButton(shows: $isSet) }
+        .sheet(isPresented: $isSet) { SettingsMenu(page: "Automatic practice", practice: practice) }
         .safeAreaInset(edge: .bottom) {
             Button { dismiss() } label: { Text("Done").font(.title).frame(maxWidth: 400).padding(.vertical, 8) }
                 .buttonStyle(.main).padding(.bottom, 32)
@@ -143,6 +148,7 @@ private struct SessionView: View {
         @Environment(\.scenePhase) private var scenePhase
         let practice: Practice
         let block: Practice.Block
+        @State private var isSet = false
 
         private let notices = Notices.shared
         private var waits: Bool { practice.settings.waitForPedal }
@@ -161,13 +167,16 @@ private struct SessionView: View {
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .overlay(alignment: .bottom) { if waits, midi.connected != nil { PedalSign(settings: practice.settings).padding(.bottom, 28) } }
-            .onPedal { if midi.connected != nil { practice.begin(started: true) } }
+            .toolbar { SettingsButton(shows: $isSet) }
+            .sheet(isPresented: $isSet) { SettingsMenu(subject: block.subject, practice: practice) }
+            .onPedal { if midi.connected != nil, !isSet { practice.begin(started: true) } }
             .onAppear {
                 notices.settings = practice.settings
                 notices.gap(breakAfter: practice.settings.practiceBreak)
             }
-            .task(id: midi.connected != nil && scenePhase == .active && !notices.holds) {
-                guard !notices.holds, midi.connected != nil, scenePhase == .active, (try? await pause(Double(practice.settings.practiceCard))) != nil else { return }
+            .onChange(of: practice.settings) { notices.settings = practice.settings }
+            .task(id: midi.connected != nil && scenePhase == .active && !isSet && !notices.holds) {
+                guard !isSet, !notices.holds, midi.connected != nil, scenePhase == .active, (try? await pause(Double(practice.settings.practiceCard))) != nil else { return }
                 practice.begin()
             }
         }

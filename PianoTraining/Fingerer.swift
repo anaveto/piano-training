@@ -41,6 +41,8 @@ final class Fingerer {
     var accuracy: Double? { count == 0 ? nil : points / Double(count) }
 
     @ObservationIgnored private var settings = Settings()
+    /// As they were handed over: automatic practice takes some of its own.
+    @ObservationIgnored private var handed = Settings()
     @ObservationIgnored private var item: String?
     @ObservationIgnored private var tallies: [String: Tally] = [:]
     @ObservationIgnored private var task: Task<Void, Never>?
@@ -74,16 +76,37 @@ final class Fingerer {
     func start(_ settings: Settings, waiting: Bool) {
         isOn = false
         settle()
-        self.settings = settings
-        // What a hand reached since the page opened.
-        let kept = Settings.load().fingering
-        (self.settings.fingering.reach, self.settings.fingering.tooWide, self.settings.fingering.speed) = (kept.reach, kept.tooWide, course.fastness())
-        // What was chosen by hand does not hold where the app chooses.
-        if settings.autoFingers { let first = Fingering(); (self.settings.fingering.hands, self.settings.fingering.keys, self.settings.fingering.beats) = (first.hands, first.keys, first.beats) }
+        take(settings)
         if phase == .stopped { log.notice("fingering starts\(waiting ? ", waits for the pedal" : "")") }
         if line == nil { choose() }
         isOn = !waiting
         if isOn { go() }
+    }
+
+    private func take(_ settings: Settings) {
+        (self.settings, handed) = (settings, settings)
+        // What a hand reached since the page opened.
+        let kept = Store.shared.settings.fingering
+        (self.settings.fingering.reach, self.settings.fingering.tooWide, self.settings.fingering.speed) = (kept.reach, kept.tooWide, course.fastness())
+        // What was chosen by hand does not hold where the app chooses.
+        if settings.autoFingers { let first = Fingering(); (self.settings.fingering.hands, self.settings.fingering.keys, self.settings.fingering.beats) = (first.hands, first.keys, first.beats) }
+    }
+
+    /// The settings were changed: what was found and told of the passage stays, unless they no longer ask for it. A round at speed is counted off anew where it is judged or heard by other rules.
+    func adopt(_ new: Settings) {
+        guard new != handed else { return }
+        let old = handed.fingering, act = new.changes(since: handed).map { Effect.of($0, in: .fingers, isAutomatic: new.autoFingers && handed.autoFingers) }.max() ?? .none
+        course.adopt(new)
+        guard phase != .stopped, act >= .rules, let line else { return take(new) }
+        let own = new.fingering, stays = isPicked || (new.autoFingers ? item.map(course.asks) ?? true : own.stages.contains(line.stage) && own.hands == old.hands && (own.keys.contains(line.key) || !old.keys.contains(line.key)))
+        settle()
+        halt()
+        take(new)
+        if act >= .choice, act == .made || !stays {
+            log.notice("fingering: \(line.source, privacy: .public) is gone by the new settings")
+            choose()
+        }
+        go()
     }
 
     /// The pedal, or another page: the round at hand begins anew when it goes on.
@@ -275,9 +298,7 @@ final class Fingerer {
         guard case .reach(let hand, let low, let high) = phase else { return }
         settings.fingering.measured(hand, [low, high], isHeld: isHeld)
         // Automatic practice has settings of its own: only the reach goes into the ones that are kept.
-        var kept = Settings.load()
-        (kept.fingering.reach, kept.fingering.tooWide) = (settings.fingering.reach, settings.fingering.tooWide)
-        kept.save()
+        (Store.shared.settings.fingering.reach, Store.shared.settings.fingering.tooWide) = (settings.fingering.reach, settings.fingering.tooWide)
         log.notice("reach hand=\(hand) \(isHeld ? "held" : "too wide", privacy: .public) \(Fingering.span([low, high]))")
         measure()
     }
@@ -327,6 +348,11 @@ final class Fingerer {
         var judged = settings
         (judged.options.rhythmOnly, judged.options.accompanied, judged.options.transposes, judged.options.hidesPlayed, judged.options.sings, judged.options.hands) = (false, false, false, false, false, 2)
         let passage = Passage(plate.engraving.piece.divided(line.moved).rolled(wide), judged, tempo: tempo, hand: line.hand, item: line.item, extract: (line.source, Subject.fingers.title, line.level), strict: settings.strict)
+        began = now
+        if let free {
+            log.notice("fingering \(free, privacy: .public)")
+            return rounds.wait(passage.practice(isFree: true, keepsSecret: true, round: free))
+        }
         log.notice("fingering round tempo=\(self.tempo) way=\(self.trial?.next?.way ?? 0) hand=\(line.hand ?? 2)")
         // Time to read whose fingers come.
         passage.isWithheld = settings.asksVerdict(.fingers)
@@ -339,6 +365,18 @@ final class Fingerer {
             judged.count = { if let mine = $0 { passage.overrule(mine) } }
             return judged
         } goOn: { [weak self] in self?.settle() })
+    }
+
+    /// Begun by the host clock: how long an exercise was worked.
+    @ObservationIgnored private var began = 0.0
+    /// Of a passage that came back: the rounds in free tempo before it is graded.
+    var free: String? { phase == .play ? climb?.free : nil }
+    var asksDone: Bool { rounds.isFree }
+    /// The player is done with the round in free tempo.
+    func done() {
+        guard asksDone else { return }
+        rounds.done()
+        climbed(.free)
     }
 
     private func settle() {
@@ -377,22 +415,30 @@ final class Fingerer {
             return said()
         }
         // Its tempo is done for today; it was asked for all the same.
-        guard let item, var climb else {
+        guard let item, let climb else {
             report = "\(share.formatted(.percent.precision(.fractionLength(0)))) right"
             return said()
         }
-        let id = Course.id(fingers: item), before = climb.tempo
-        Speeds.shared.tried(id, 0, at: before, isClean, isClean ? [] : passage.faulty.map { ($0.tick / Wall.grid, $0.staff) })
-        report = climb.count(isClean ? .clean : .mistake, settings.push).capitalizedFirst
-        self.climb = climb
-        _ = Speeds.shared.keep(climb, of: id, clean: isClean ? (0, before) : nil)
+        let id = Course.id(fingers: item)
+        Speeds.shared.tried(id, 0, at: climb.tempo, isClean, isClean ? [] : passage.faulty.map { ($0.tick / Wall.grid, $0.staff) })
         if !isClean { Speeds.shared.note(passage.faulty.compactMap { fault in line.moments[fault.staff].lastIndex { $0.tick <= fault.tick }.map { ($0, fault.staff) } }, of: id, 0) }
-        course.played(fingers: item, climb: climb, goal: settings.fingering.tempo(line))
-        log.notice("push \(id, privacy: .public) \(isClean ? "clean" : "mistake", privacy: .public): \(self.report!, privacy: .public)\(climb.isOver ? "; put away" : "", privacy: .public)")
+        climbed(isClean ? .clean : .mistake)
+    }
+
+    /// Counts a round of a passage that came back, and goes on.
+    private func climbed(_ turn: Climb.Turn) {
+        guard let line, let item, var climb else { return }
+        let id = Course.id(fingers: item), before = climb.tempo
+        climb.seconds += now - began
+        report = climb.count(turn, settings.push, isLate: settings.push.minutes > 0 && climb.seconds >= Double(60 * settings.push.minutes)).capitalizedFirst
+        self.climb = climb
+        _ = Speeds.shared.keep(climb, of: id, clean: turn == .clean ? before : nil)
+        if turn != .free || climb.isOver { course.played(fingers: item, climb: climb, goal: settings.fingering.tempo(line)) }
+        log.notice("push \(id, privacy: .public) \("\(turn)", privacy: .public): \(self.report!, privacy: .public)\(climb.isOver ? "; put away" : "", privacy: .public)")
         if climb.isOver {
             var found = Fingering.Shelf.shared[item]
-            found?.tempo = max(climb.reached[0] ?? 0, Climb.slowest)
-            if let reached = climb.reached[0] { found?.notes = notes(line, reached) }
+            found?.tempo = max(climb.fastest ?? 0, Climb.slowest)
+            if let reached = climb.fastest { found?.notes = notes(line, reached) }
             Fingering.Shelf.shared[item] = found
             return said()
         }
@@ -456,12 +502,14 @@ final class Fingerer {
     func sustain(_ down: Bool, _ time: Double) { rounds.sustain(down, time) }
 }
 
-/// Plays a passage at its tempo, counted off and with the metronome, and judges it: a round of Fingering, or a group of notes at a wall.
+/// Plays a passage at its tempo, counted off and with the metronome, and judges it: a round of Fingering, or a group of notes at a wall. In free tempo it only shows what was struck.
 @MainActor @Observable
 final class RoundPlayer {
     private(set) var passage: Passage?
     /// Beats until the music begins, 0 and more once it has.
     private(set) var beat: Int?
+    /// It is played in free tempo until the player says that it is over.
+    private(set) var isFree = false
     @ObservationIgnored private var held: [Int: Int] = [:]
     @ObservationIgnored private var isPedalDown = false
     @ObservationIgnored private let player: Player
@@ -472,10 +520,20 @@ final class RoundPlayer {
     /// `forgets`: what was begun leaves no colours.
     func halt(forgets: Bool) {
         player.stopClicks()
-        (beat, held) = (nil, [:])
+        (beat, isFree, held) = (nil, false, [:])
         if forgets, passage?.isScheduled == true { passage = nil }
     }
-    func clear() { passage = nil }
+    func clear() { (passage, isFree) = (nil, false) }
+
+    /// Without a beat.
+    func wait(_ passage: Passage) {
+        (self.passage, beat, isFree, held) = (passage, nil, true, [:])
+        passage.free()
+    }
+    func done() {
+        passage?.finish(at: now)
+        isFree = false
+    }
 
     /// Ends when the last note is over. `look`: seconds before the count.
     func play(_ passage: Passage, _ settings: Settings, look: Double) async throws {
@@ -517,8 +575,12 @@ final class RoundPlayer {
     }
 
     func key(_ key: Int, _ down: Bool, at time: Double, velocity: Int) {
-        guard let passage, passage.isScheduled, beat != nil else { return }
+        guard let passage, passage.isScheduled, isFree || beat != nil else { return }
         let struck = velocity > 0 ? velocity : statistics.notes.velocities([key]).first ?? 64
+        if isFree {
+            if down { passage.follow(passage.own(key, at: time), at: time, velocity: struck) }
+            return
+        }
         if down { _ = passage.stand(at: time, isStruck: true) }
         passage.keep(key, down, struck, at: time)
         passage.advance(to: time)

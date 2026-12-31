@@ -14,7 +14,7 @@ All files go to `PianoTraining/` before the app is built. The first lines of eac
 | `NAME.figures` | the real pieces of Scales and exercises | no real pieces come after the exercises |
 | `NAME.fingers` | the passages of Fingering | the home page has no Fingering |
 | `NAME.fingering` | numbers for the app's own fingers | the app takes the numbers that a free program had set by hand |
-| `Own.pieces`, `Studies.pieces` | ready scores in Learn a piece | these two shelves are missing |
+| `Own.pieces`, `Studies.pieces`, `Chorales.pieces` | ready scores in Learn a piece | the shelf of the missing file is not there |
 | `Whole.songs`, `Tunes.ideas` | Improvisation | it has no whole songs; the app makes up the ideas to copy |
 | `Repertoire.list` | the list of Repertoire | the home page has no Repertoire |
 | `Repertoire.pieces` | scores in Repertoire | no piece of the list has a score in the app |
@@ -23,7 +23,7 @@ All files go to `PianoTraining/` before the app is built. The first lines of eac
 | `Identify.notes` | "What is this piece?" | the button is not there |
 | `Performances.data` | Great performances | the home page has no Great performances; "Side by side" compares only the player's own playings |
 
-The author's copy of the app holds about 81,000 extracts from 11,500 pieces for Sight reading, 1,481 tunes for Lead sheets and 942 ready scores. Where they come from stands under [Credits](../README.md#credits-and-licenses).
+The author's copy of the app holds about 78,000 extracts from 11,000 pieces for Sight reading, 1,481 tunes for Lead sheets and 1,066 ready scores. Where they come from stands under [Credits](../README.md#credits-and-licenses).
 
 ## Extracts for Sight reading: NAME.scores
 
@@ -90,12 +90,22 @@ Sight reading takes both kinds, each by itself or both together.
 - Up to four bars of an extract in a `.scores` file, for one hand or both, with what they ask of the fingers and the fingers that stand in the printed score.
 - `tools/count-fingers.swift` finds them, and `tools/make-fingers.py` chooses among them. It also makes the order, `FingerOrder.swift`. `tools/printed-fingers.py` reads the printed fingers from MusicXML files.
 
-## Ready scores for Learn a piece: Own.pieces and Studies.pieces
+## Ready scores for Learn a piece: Own.pieces, Studies.pieces and Chorales.pieces
 
-- Two collections, "My scores" and "Studies" (by composer).
+- Three collections: "My scores", "Studies" (by composer), "Hymns and chorales" (under headings of its own).
 - `tools/make-pieces.py` makes them from MusicXML files:
 
       python3 -I tools/make-pieces.py LIST.json FOLDER PianoTraining/Own.pieces
+
+- A score that is one exercise as a whole ("whole" in the list) is practised in every key as soon as it is opened.
+
+## Notes out of a PDF
+
+- A PDF that a program for notes made holds each note as a sign of its music font, not as a picture. The app and `tools/engraved.swift` read it from there: notes, rests, voices, ties, slurs, fingerings, fermatas. Nothing is guessed from a picture.
+- `tools/engraved.swift` writes MusicXML for the tools above. Its first lines say how it is built and called.
+- Not read: hairpins, dynamics, words, chord symbols, endings, clefs for another octave, and music on more than two staves.
+- A bar that does not come out even is marked, and the page is compared before it becomes a piece. Above one such bar in ten the app reads the pages as a picture instead.
+- Measured on 29 December 2026: two books of BachScholar without an error in length; of 38 scores engraved by MuseScore 19 are taken, 11 of them right in every bar, and in three more each wrong bar is marked; of 23 pieces of Mutopia (LilyPond) none.
 
 ## Files of Repertoire
 
@@ -111,4 +121,4 @@ The tools that make these four files are not in this repository. `Repertoire.pie
 
 ## The same music twice
 
-`tools/sight-reading/same.py` takes out of the extracts, the tunes and the pieces what is there twice apart from its key.
+`tools/sight-reading/same.py` takes out of the extracts, the tunes and the pieces what is there twice apart from its key. With `NEW=NAME.scores` only the new files give way, and the others stay as they are.

@@ -1,12 +1,11 @@
 // Every score of a list, opened and drawn whole as the page of Pieces does it: which bars stay empty, which go over several lines.
+//   tools/session/build.sh OUT tools/check-drawn.swift -O
 //   check-drawn LIST PART PARTS     LIST: a file with one path to a MusicXML file on each line
 // A line for each score: NAME, bars, the empty ones, why, those over several lines with their number, those that are not read back and why,
 // the lines on which notes stand closer than their heads are wide, with the least distance in spaces, those with small notes left of the note before them,
 // how many ticks the drawing is longer than the score, and what the file has more than the page: small notes, tremolos on one note and between two.
 import Foundation
-import os
 
-let log = Logger(OSLog.disabled)
 let engraver = Engraver(fonts: URL(fileURLWithPath: CommandLine.arguments[0]).deletingLastPathComponent().appending(path: "data"))!
 let paths = try! String(contentsOfFile: CommandLine.arguments[1], encoding: .utf8).split(separator: "\n").map(String.init)
 let part = Int(CommandLine.arguments[2])!, parts = Int(CommandLine.arguments[3])!

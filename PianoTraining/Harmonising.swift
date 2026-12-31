@@ -163,7 +163,7 @@ struct Harmonised: Codable, Equatable {
     private static var kept: (all: [Harmonised], there: [(own: Harmonised, place: Harmonising.Place)]) {
         guard let data = UserDefaults.standard.data(forKey: name) else { return ([], []) }
         if let read, read.data == data { return (read.all, read.there) }
-        let all = Kept.defaults([Harmonised].self, name) ?? [], book = LeadBook.shared, tunes = Dictionary(book.tunes.enumerated().map { ($1.id, $0) }) { first, _ in first }
+        let all = Kept.defaults([Harmonised].self, name, "the tunes that you harmonised") ?? [], book = LeadBook.shared, tunes = Dictionary(book.tunes.enumerated().map { ($1.id, $0) }) { first, _ in first }
         let there = all.compactMap { own -> (own: Harmonised, place: Harmonising.Place)? in
             guard let tune = tunes[own.tune], let extract = book.tunes[tune].extracts.indices.first(where: { book.tunes[tune].extracts[$0].number ?? $0 + 1 == own.extract }), own.bar + 4 <= book.tunes[tune].extracts[extract].bars.count else { return nil }
             return (own, (tune, extract, own.bar))

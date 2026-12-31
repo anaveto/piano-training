@@ -17,91 +17,7 @@ struct Bend: Codable, Hashable {
     func ticks(_ time: Double) -> Double { from * time + change * time * time / 4 }
 }
 
-/// A metre by its groups: 7/8 as 2+2+3.
-struct Metre: Codable, Hashable {
-    var groups: [Int], unit: Int
-
-    var beats: Int { groups.reduce(0, +) }
-    var ticks: Int { beats * 1920 / unit }
-    private var isEven: Bool { Set(groups).count == 1 }
-    var name: String { "\(beats)/\(unit)" + (isEven ? "" : " (\(groups.map(String.init).joined(separator: "+")))") }
-
-    /// In sixteenths figures are those of eighths, half as long.
-    var plain: Metre { unit == 16 ? Metre(groups, 8) : self }
-    /// The beats that figures fill: quarters, or in eighths groups of two and of three.
-    var parts: [Int] {
-        guard unit >= 8 else { return Array(repeating: 480, count: ticks / 480) }
-        let eighth = 1920 / unit
-        return groups.flatMap { group -> [Int] in
-            if group % 3 == 0 { return Array(repeating: 3 * eighth, count: group / 3) }
-            return Array(repeating: 2 * eighth, count: group / 2 - group % 2) + (group % 2 == 0 ? [] : [3 * eighth])
-        }
-    }
-    /// The beats of the metronome in a bar, by their length in ticks. Groups of one length are beats: dotted quarters in 6/8, dotted halves in 6/4, halves in
-    /// 4/4 that is counted in two. Of groups that differ each is a beat, the two and the three eighths of 5/8; in 5/4 the quarters are.
-    var lengths: [Int] {
-        let one = 1920 / unit, groups = groups.count > 1 && unit == 8 ? groups.flatMap { $0 == 4 ? [2, 2] : [$0] } : groups
-        guard Set(groups).count == 1 else { return unit < 8 ? Array(repeating: one, count: beats) : groups.map { $0 * one } }
-        let own = groups[0] * one, isBeat = groups[0] == 3 ? groups.count > 1 || unit > 4 : groups.count > 1 && own <= (groups[0] == 4 ? 480 : 960)
-        return isBeat ? groups.map { _ in own } : Array(repeating: one, count: beats)
-    }
-    /// The strong ones: the first of a bar, in 5/4 that of each group.
-    var strong: Set<Int> { unit < 8 && !isEven ? Set(groups.indices.map { groups[..<$0].reduce(0, +) * 1920 / unit }) : [0] }
-
-    /// The note that a tempo names, in quarters: the beat, or where the beats differ what the metre counts.
-    var quarters: Double { Double(Set(lengths).count == 1 ? lengths[0] : 1920 / unit) / 480 }
-    func count(_ tempo: Int) -> Int { Int((Double(tempo) / quarters).rounded()) }
-    /// A tempo in quarter notes a minute by the beats that are heard: "40 dotted quarter notes a minute".
-    func tempo(_ tempo: Int) -> String {
-        let names = [4: "whole", 2: "half", 1: "quarter", 0.5: "eighth", 0.25: "sixteenth", 0.125: "thirty-second"]
-        return "\(count(tempo)) \(names[quarters] ?? names[quarters / 1.5].map { "dotted " + $0 } ?? "beat") notes a minute"
-    }
-
-    static let common = [Metre([4], 4), Metre([3], 4), Metre([2], 4), Metre([2], 2), Metre([3, 2], 4), Metre([2, 3], 4),
-                         Metre([3, 3], 8), Metre([3, 3, 3], 8), Metre([3, 3, 3, 3], 8), Metre([3], 8), Metre([3, 2], 8), Metre([2, 3], 8),
-                         Metre([2, 2, 3], 8), Metre([2, 3, 2], 8), Metre([3, 2, 2], 8), Metre([3, 3, 2], 8), Metre([2, 2, 2, 3], 8), Metre([3, 3, 2, 2, 2], 8)]
-
-    init(_ groups: [Int], _ unit: Int) { (self.groups, self.unit) = (groups, unit) }
-
-    /// As musicians count so many notes to a bar: by threes where three divides them, but for 3/4 and 3/2; else each note by itself, five and seven of them in
-    /// groups, sixteenths by fours or twos. `notes`: from where to where in its bar each note, rest and beam goes. Where they lie much better in
-    /// other groups these hold: 6/4 as three halves, 9/8 as 2+2+2+3. 6/8 and 12/8 say themselves what they are: there it is the rhythm that goes across the beat.
-    init(_ beats: Int, _ unit: Int, notes: [Range<Int>] = []) {
-        self.init(Self.usual(beats, unit), unit)
-        guard unit >= 4, (5...16).contains(beats), !(beats == 6 && unit > 4), !(beats == 12 && unit == 8), beats % 3 == 0 || (unit == 4 ? beats < 8 : unit == 8 || beats % 4 != 0) else { return }
-        let all = [groups] + Self.parts(beats).filter { $0 != groups }, crossed = all.map { Self.crossed($0, unit, notes) }
-        let best = crossed.indices.min { crossed[$0] < crossed[$1] }!
-        // As few as 3 of 105 are the rhythm of a moment; from 4 in 100 on it is the metre.
-        if crossed[best] <= crossed[0] - 2, 2 * crossed[best] <= crossed[0], 25 * crossed[0] >= notes.count { groups = all[best] } else if unit < 8, !isEven, crossed.dropFirst().contains(where: { $0 <= crossed[0] }) { groups = [beats] }
-    }
-    /// From where to where in the bar each group goes.
-    private static func spans(_ groups: [Int], _ unit: Int) -> [Range<Int>] { groups.indices.map { index in let begin = groups[..<index].reduce(0, +) * 1920 / unit; return begin..<begin + groups[index] * 1920 / unit } }
-    /// How many of the notes lie across a border of the groups without filling whole ones.
-    private static func crossed(_ groups: [Int], _ unit: Int, _ notes: [Range<Int>]) -> Int {
-        let edges = spans(groups, unit).map(\.lowerBound) + [groups.reduce(0, +) * 1920 / unit]
-        return notes.filter { note in edges.contains { note.lowerBound < $0 && $0 < note.upperBound } && !(edges.contains(note.lowerBound) && edges.contains(note.upperBound)) }.count
-    }
-    /// How each of these bars of a metre is counted, by its notes: as all bars are, but in uneven eighths, and in 9/8, in the groups of other bars where its own notes lie better in these.
-    /// Blue Rondo à la Turk has three bars of 2+2+2+3, then one of 3+3+3. Two bars have to show such groups, the usual ones one bar: a note, a rest or a beam for each, and none across.
-    func each(_ bars: [[Range<Int>]]) -> [Metre] {
-        guard unit == 8, groups.count > 1, beats % 3 != 0 || beats == 9 else { return bars.map { _ in self } }
-        let kinds = [groups] + Self.parts(beats).filter { way in
-            way != groups && bars.filter { notes in Self.crossed(way, unit, notes) == 0 && Self.spans(way, unit).allSatisfy(notes.contains) }.count >= (way == Self.usual(beats, unit) ? 1 : 2)
-        }
-        return bars.map { notes in Metre(kinds.min { Self.crossed($0, unit, notes) < Self.crossed($1, unit, notes) }!, unit) }
-    }
-    /// Counted in halves, as the sign for it says.
-    var halved: Metre { (beats, unit) == (4, 4) ? Metre([2, 2], 4) : self }
-    private static func usual(_ beats: Int, _ unit: Int) -> [Int] {
-        if beats % 3 == 0, unit >= 8 || unit == 4 && beats > 3 { return Array(repeating: 3, count: beats / 3) }
-        if unit < 4 || beats < 5 && unit <= 8 || unit == 4 && beats > 7 { return [beats] }
-        if let own = [5: [3, 2], 7: [2, 2, 3], 10: [3, 2, 3, 2], 11: [3, 3, 3, 2], 13: [3, 3, 3, 2, 2]][beats] ?? (unit == 8 && beats == 8 ? [3, 3, 2] : nil) { return own }
-        if beats % 4 == 0, beats > 4 { return Array(repeating: 4, count: beats / 4) }
-        return beats < 4 ? [beats] : Array(repeating: 2, count: beats / 2 - beats % 2) + (beats % 2 == 0 ? [] : [3])
-    }
-    /// All ways to make a number of twos and threes.
-    private static func parts(_ number: Int) -> [[Int]] { number == 0 ? [[]] : [2, 3].filter { $0 <= number }.flatMap { first in parts(number - first).map { [first] + $0 } } }
-}
+// A metre is in Metre.swift, shared by Rhythm and the metronome.
 
 /// A figure as it is written: "8. 16", "4r 8t 8t 8t~". r a rest, ~ tied to the next note; t a triplet's note, q of five in the time of four, x of six, s of
 /// seven, d of two in the time of three, u of four in the time of three.
@@ -193,12 +109,12 @@ struct Skill: Identifiable, Hashable {
     func fits(_ metre: Metre) -> Bool { bars.isEmpty ? figures.contains { figure in metre.plain.parts.contains { $0 <= figure.ticks && (figure.ticks % $0 == 0) && ($0 == 720) == Self.isThree(figure) } } : metres.contains(metre) }
 
     /// How the tempo changes over so many bars of so many ticks, and the words for it; nothing where it stays.
-    func bends(_ bars: Int, of bar: Int, _ bending: Bending = Bending()) -> (bends: [Bend], words: [(tick: Int, name: String, part: Double?)]) {
+    func bends(_ bars: Int, of bar: Int, _ bending: Bending = Bending(), by dice: inout Leap.Dice) -> (bends: [Bend], words: [(tick: Int, name: String, part: Double?)]) {
         guard group == .tempo else { return ([], []) }
-        let kind = id == "alone" ? ["slower", "faster", "atempo", "waves"].randomElement()! : id, half = bars / 2
+        let kind = id == "alone" ? ["slower", "faster", "atempo", "waves"].randomElement(using: &dice)! : id, half = bars / 2
         // Shorter than four beats, or a small change within a bar or two, is not heard.
-        let short = max(1, half / 2), long = kind == "waves" || short * bar < 1920 ? half : kind == "atempo" ? short : [half, short].randomElement()!, isLong = long * bar >= 3840
-        let slow = bending.near(isFaster: false, isLong: isLong).randomElement()!, fast = bending.near(isFaster: true, isLong: isLong).randomElement()!
+        let short = max(1, half / 2), long = kind == "waves" || short * bar < 1920 ? half : kind == "atempo" ? short : [half, short].randomElement(using: &dice)!, isLong = long * bar >= 3840
+        let slow = bending.near(isFaster: false, isLong: isLong).randomElement(using: &dice)!, fast = bending.near(isFaster: true, isLong: isLong).randomElement(using: &dice)!
         switch kind {
         case "slower", "faster":
             let first = bar * (bars - long), to = kind == "slower" ? slow : fast
@@ -210,6 +126,23 @@ struct Skill: Identifiable, Hashable {
             let turn = bar * half
             return ([.init(start: 0, end: turn, from: 1, to: fast), .init(start: turn, end: bars * bar, from: fast, to: 1)], [(0, "accel.", fast), (turn, "rit.", 1)])
         }
+    }
+
+    /// What is played, in plain words.
+    var about: String {
+        ["quarters": "notes of one beat and of two", "eighths": "two notes to a beat", "rests": "silences of a whole beat", "sixteenths": "four notes to a beat", "mixed": "one longer and two short notes in a beat", "thirtyseconds": "up to eight notes to a beat",
+         "dotted": "a note of a beat and a half, then a short one", "offbeats": "a rest on the beat, or a note on it and a rest after it", "ties": "a note held into the next beat, which is not struck again", "syncopes": "longer notes that begin between the beats",
+         "swing": "long and short in turn instead of two equal notes, as in jazz", "swingoff": "long and short in turn, with notes that begin between the beats", "dotted8": "a long and a very short note in one beat, or the other way round",
+         "syncopes16": "longer notes that begin a quarter of a beat after the beat", "rests16": "silences of a quarter of a beat",
+         "compound": "as in 6/8: beats of three eighths", "compoundrests": "as in 6/8, with silences in the beat", "siciliano": "as in 6/8: long, short, middle, the rhythm of a siciliano", "compound16": "as in 6/8, with up to six notes to a beat",
+         "duplets": "as in 6/8, with two or four equal notes in the time of three", "triplets": "three equal notes to a beat", "tripletmixed": "a beat in three parts, with a note of two parts or a silence", "bigtriplets": "three equal notes over two beats",
+         "sixes": "sextuplets: six equal notes in one beat", "fives": "quintuplets: five equal notes in one beat", "sevens": "septuplets: seven equal notes in one beat",
+         "five4": "bars of five beats: three and two, or two and three", "uneven": "as in 5/8 or 7/8: short and long beats in one bar", "changing": "each bar can have another metre",
+         "slower": "the beat gets slower towards the end", "faster": "the beat gets faster towards the end", "atempo": "the beat gets slower, then goes on as at the beginning", "waves": "the beat gets faster, then slower again",
+         "alone": "while the tempo changes, the metronome ticks only on the first beat of each bar",
+         "tresillo": "long, long, short: three notes over four beats", "charleston": "a note on the first beat, and one half a beat before the third", "habanera": "long, short and two equal notes: the bass of a tango", "cinquillo": "long, short, long, short, long, in two beats",
+         "hemiola": "two bars of three beats played as three times two", "hemiola8": "six eighths, first as two times three, then as three times two",
+         "son32": "a rhythm of Cuban music over two bars: three notes, then two", "son23": "a rhythm of Cuban music over two bars: two notes, then three", "rumba32": "as the son clave 3-2, with the third note half a beat later", "bossa": "as the son clave 3-2, with the last note half a beat later"][id]!
     }
 
     /// The second eighth of each beat comes late.
@@ -244,6 +177,7 @@ struct Ratio: Codable, Hashable {
     var right = 3, left = 2, beats = 1
 
     var name: String { "\(right) against \(left)" + (beats == 1 ? "" : " over \(beats) beats") }
+    var about: String { "\(right) equal notes of the right hand in the time of \(left) of the left" }
     var common: Int { right * left / Self.divisor(right, left) }
     /// How many different moments there are to strike.
     var moments: Int { right + left - Self.divisor(right, left) }
@@ -319,13 +253,30 @@ struct Rhythm: Codable, Equatable {
     /// or with another ratio.
     var chosen = false
     var against: Set<String> = []
-    var practice = PracticeRound.beat
+    var practice = PracticeRound.free
     var most = 120
     var step = 6
     var varied = 50
 
     /// The hands of the kind that is chosen.
     var chosenHands: Hands { kind == .against ? pair : hands }
+
+    /// One of those that are chosen by hand, in the record of the speeds by all that its bars depend on. Real pieces are none: another one comes each time.
+    struct Work {
+        let id: String, skill: Skill?, keys: [Int]
+        /// Where it stands on the way to the tempo that is set; nothing when it is put away. `anyway`: it comes all the same, without those that were played so already.
+        @MainActor func climb(_ tempo: Int, anyway: Set<String>? = nil, reads: Bool = true, _ push: Push) -> Climb? {
+            let start = min(push.firstTempo, tempo)
+            return Speeds.shared.climb(id, keys, start: start, upTo: tempo, reads: reads, push) ?? anyway.flatMap { Speeds.shared.climb(anyway: id, keys, start: start, most: tempo, had: $0, push) }
+        }
+    }
+    var works: [Work] {
+        guard on != .pieces else { return [] }
+        let own = keys.map(\.rawValue).sorted(), way = "\(on)/\(bars)\(accompanied ? "/with" : "")" + (on == .tap ? "" : "/" + own.map(String.init).joined(separator: "."))
+        guard kind != .against else { return [Work(id: "set/\(ratio.id)/\(switches ? other.id : "")/\(pair)/\(way)", skill: nil, keys: on == .tap ? [7] : own)] }
+        let metres = metres.map(\.name).sorted().joined(separator: ".")
+        return Skill.all.filter { skills.contains($0.id) }.map { Work(id: "set/\($0.id)/\(hands)/\(metres)/\(way)", skill: $0, keys: [0]) }
+    }
 
     /// "eighths:1": 1 one hand, 2 with the beat in the other one, 5 the same on simple notes, 4 in real pieces, or 3 both hands where there are no pieces for it; "3v2:0" on any key, 1 on
     /// simple notes, 4 in real pieces. What music has most often comes first; what is not counted, the easy ones first, at last.

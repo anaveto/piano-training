@@ -267,7 +267,7 @@ struct Harmony: Codable, Equatable {
     /// per cent by which that changes, and of the firm exercises that come with only the numerals or in another pattern.
     var chosen = false
     var oneKey = true
-    var practice = PracticeRound.beat
+    var practice = PracticeRound.free
     var most = 200
     var step = 5
     var varied = 50
@@ -306,6 +306,26 @@ struct Harmony: Codable, Equatable {
             let own = keys.intersection(open), all = own.isEmpty ? Set(keys.map(\.relative)) : own
             return order.sorted(Array(all), minor: progression.isMinor).map { (progression, voicing, style, $0) }
         }
+    }
+
+    /// One of those that are chosen by hand, with all its keys, in the record of the speeds by all that its notes depend on.
+    struct Work {
+        let id: String, progression: Progression, voicing: Voicing
+        var keys: [Int]
+        /// Where it stands on the way to the tempo that is set; nothing when it is put away. `anyway`: it comes all the same, without those that were played so already.
+        @MainActor func climb(_ tempo: Int, anyway: Set<String>? = nil, reads: Bool = true, _ push: Push) -> Climb? {
+            let start = min(push.firstTempo, tempo)
+            return Speeds.shared.climb(id, keys, start: start, upTo: tempo, reads: reads, push) ?? anyway.flatMap { Speeds.shared.climb(anyway: id, keys, start: start, most: tempo, had: $0, push) }
+        }
+    }
+    var works: [Work] {
+        let left = fitting.first { $0.id == chosenOwn }
+        var out: [Work] = []
+        for (progression, voicing, key) in list {
+            let id = "set/\(progression.id):\(voicing.rawValue)/\(voicing == .close ? left.map { "own.\($0.id)" } ?? "\(pattern)" : "\(pattern)")/\(rounds)"
+            if out.last?.id == id { out[out.count - 1].keys.append(key.rawValue) } else { out.append(Work(id: id, progression: progression, voicing: voicing, keys: [key.rawValue])) }
+        }
+        return out
     }
 
     /// All items of the automatic mode, "I-V-vi-IV:close:7", the last number the key: the frequent ones and the easy voicings first, each in the keys in which
@@ -374,6 +394,8 @@ struct HarmonyExercise {
     let bass: [(key: Int, start: Int, end: Int)]
     /// In a style: what the hands do, and the drums.
     let style: Style?, drums: [Style.Beat]
+    /// In which positions each chord can lie, where they come close to one another.
+    let positions: [Positions]
 
     /// `start`: which form the first chord takes. A short one comes several times, and all ends on the tonic, or in the key it goes to.
     init?(_ progression: Progression, _ voicing: Voicing, in key: MusicKey, tempo: Int, rounds: Int = 2, pattern: Harmony.Pattern = .held, own accompaniment: Accompaniment? = nil, start: Int = 0) {
@@ -382,11 +404,12 @@ struct HarmonyExercise {
         // Each round has the same notes.
         let voiced = chords.indices.map { index in index == chords.count - 1 && chords.last!.text != progression.chords.last!.text ? first.last! : first[index % progression.chords.count] }
         (self.progression, self.voicing, self.key, style, drums) = (progression, voicing, key, nil, [])
-        var sheet = Sheet(), symbols: [(Int, String, String, String)] = [], tensions: [(Int, Set<Int>)] = [], bass: [(Int, Int, Int)] = [], tick = 0
+        var sheet = Sheet(), symbols: [(Int, String, String, String)] = [], tensions: [(Int, Set<Int>)] = [], bass: [(Int, Int, Int)] = [], positions: [Positions] = [], tick = 0
         (sheet.tempo, sheet.isMinor) = (tempo, key.isMinor)
         for (chord, hands) in zip(chords, voiced) {
             symbols.append((tick, chord.symbol(in: key), chord.text, voicing.shown(hands, chord, in: key)))
             tensions.append((tick, Voicing.tensions(chord, in: key)))
+            if !voicing.near.isEmpty { positions.append(.init(tick: tick, staves: voicing.near, forms: voicing.positions(hands, chord, in: key))) }
             let root = chord.low(in: key), low = 36 + (Sheet.Pitch(step: root.letter, alter: root.alter).key + 8) % 12 - 8
             bass.append((low < 33 ? low + 12 : low, tick, tick + 480 * chord.beats))
             // The hand that has the chord; roots are held.
@@ -406,7 +429,7 @@ struct HarmonyExercise {
                 tick += ticks
             }
         }
-        (self.sheet, self.symbols, self.tensions, self.bass) = (sheet, symbols, tensions, bass)
+        (self.sheet, self.symbols, self.tensions, self.bass, self.positions) = (sheet, symbols, tensions, bass, positions)
     }
 
     /// The chords as they are played: a short progression several times, and the way home where it does not end there; `endsHome`: the home chord once more in any case.

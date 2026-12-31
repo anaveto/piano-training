@@ -5,80 +5,117 @@ struct OthersView: View {
     let player: Player
     let statistics: Statistics
     let course: Course
-    @State private var settings = Settings.load()
+    @Stored private var settings
 
     init(_ player: Player, _ statistics: Statistics, _ course: Course) { (self.player, self.statistics, self.course) = (player, statistics, course) }
 
-    private var own: Others { settings.others }
-    private var isEmpty: Bool { settings.autoOthers ? own.path.isEmpty : !own.has(own.step, own.stage) }
-    private var hasBand: Bool { settings.autoOthers ? own.steps.contains(.band) : own.step == .band }
+    private var isEmpty: Bool { settings.autoOthers ? settings.others.path.isEmpty : !settings.others.has(settings.others.step, settings.others.stage) }
 
     var body: some View {
-        SetUpPage(player, statistics, course, $settings, errorsBy: "step", isEmpty: isEmpty, note: isEmpty ? "No music fits all of your choices." : nil) {
-            Section {
-                Toggle(.automatic, isOn: $settings.autoOthers).padding(.vertical, 6)
-                if settings.autoOthers { CourseView(course: course).padding(.vertical, 6) } else {
-                    Menued(Words("What you practise", own.step.details), OthersStep.allCases, $settings.others.step, \.name).padding(.vertical, 6)
-                    Number("Stage", "Each step has three: less help, and a smaller distance.", usual: nil, $settings.others.stage, 1...3) { "\($0): \(own.step.stage($0))" }.padding(.vertical, 6)
-                    if own.step != .band {
-                        Picker("How hard the music is", "As in Sight reading. The next piece is the one that comes nearest.", selection: $settings.others.level) { ForEach(Array(stride(from: 1.0, through: 9.0, by: 0.5)), id: \.self) { Text("Level \($0.formatted())").tag($0) } }.pickerStyle(.menu).padding(.vertical, 6)
-                    }
-                    Number(.tempo, usual: nil, $settings.others.share, 40...120, step: 5) { "\($0)% of the tempo on the page" }.padding(.vertical, 6)
-                }
-            } footer: {
-                Text("The app plays the other part: a singer, the second player at the piano, a band. It never stops for a mistake. Afterwards it says how far apart your notes were, in thousandths of a second. Two good players are usually 30 to 50 apart.")
-            }
+        SetUpPage(player, statistics, course, $settings, errorsBy: "step", isEmpty: isEmpty) {
+            if isEmpty { Section { Text("No music fits all of your choices.").foregroundStyle(.secondary) } }
+            OthersStart(course: course)
         } more: {
-            Section {
+            OthersMusic()
+            OthersWays()
+        }
+    }
+}
+
+/// What the start page of Playing with others begins with.
+struct OthersStart: Rowed {
+    let course: Course
+    @Stored var settings
+
+    var rows: some Part {
+        let own = settings.others
+        Section {
+            Toggle(.automatic, isOn: $settings.autoOthers).padding(.vertical, 6)
+            When(settings.autoOthers, "Automatic") { OnStart { CourseView(course: course).padding(.vertical, 6) } }
+            When(!settings.autoOthers, "Automatic", "off") {
+                Menued(Words("What you practise", own.step.details), OthersStep.allCases, $settings.others.step, \.name)
+                Number("Stage", "Each step has three: less help, and a smaller distance.", usual: nil, $settings.others.stage, 1...3) { "\($0): \(own.step.stage($0))" }.padding(.vertical, 6)
+                Only(own.step != .band) {
+                    Menued("How hard the music is", "As in Sight reading. The next piece is the one that comes nearest.", Array(stride(from: 1.0, through: 9.0, by: 0.5)), $settings.others.level) { "Level \($0.formatted())" }
+                }
+                Number(.tempo, usual: nil, $settings.others.share, 40...120, step: 5) { "\($0)% of the tempo on the page" }.padding(.vertical, 6)
+            }
+        } footer: {
+            Text("The app plays the other part: a singer, the second player at the piano, a band. It never stops for a mistake. Afterwards it says how far apart your notes were, in thousandths of a second. Two good players are usually 30 to 50 apart.")
+        }
+    }
+}
+
+private extension Settings {
+    /// The band can come.
+    var hasBand: Bool { autoOthers ? others.steps.contains(.band) : others.step == .band }
+}
+
+/// Who plays, and which music.
+struct OthersMusic: Rowed {
+    @Stored var settings
+
+    var rows: some Part {
+        let own = settings.others
+        Section {
+            Setting(Words("Who plays with you", nil), also: Partner.allCases.map(\.name)) {
                 LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 6), count: 4), spacing: 6) {
                     ForEach(Partner.allCases) { partner in Chip(title: partner.name, on: own.partners.contains(partner)) { settings.others.partners.formSymmetricDifference([partner]) } }
                 }
                 .padding(.vertical, 6)
-                if hasBand {
-                    Picker("Style of the band", selection: $settings.others.style) {
-                        Text("As the song has it").tag(Style.Kind?.none)
-                        ForEach(Others.styles) { Text($0.kind.rawValue).tag(Style.Kind?.some($0.kind)) }
-                    }.pickerStyle(.menu).padding(.vertical, 6)
-                }
-            } header: { Text("Who plays with you") } footer: { Text("Where none is chosen, the step says who: a singer for most of them. Steps without music for your choice are left out.") }
-            Section {
-                if settings.autoOthers || own.step != .band {
-                    MusicPage.link("Pieces", $settings.others.pieces) {
-                        var open = own
-                        open.pieces = []
-                        return Duets.shared.pieces.filter { open.takes($0) || own.pieces.contains($0.id) }.map { piece in
-                            .init(id: piece.id, title: piece.heading, about: [piece.composer, piece.group.name, piece.cuts.map(\.level).min().map { "from level \($0.formatted())" } ?? ""])
-                        }
-                    }
-                }
-                if hasBand { MusicPage.link("Tunes for the band", $settings.others.tunes) { LeadBook.shared.tunes.map { .init(id: $0.id, title: $0.title, about: [$0.by, $0.year ?? ""]) } } }
-                Menued("Length", "“Things go wrong” has at least 8 bars. A tune of the band that is not there as a whole has the bars that are there.", Others.lengths, $settings.others.bars, Others.length)
-                Menued("Your part", "With the tune you are the singer or the player, and the app is at the piano.", Others.Part.allCases, $settings.others.part, \.name)
-            } header: { Text("Which music") } footer: { Text("Where nothing is chosen, the app chooses by step and level.") }
-            Section { SignPicker(keys: $settings.others.keys) } header: { Text("Keys") } footer: { Text("By their signs. Where none is chosen, all of them come. Where too little music stands in your keys, other music is moved into them.") }
-            Section {
-                Toggle("The other part on the page", "Its notes stand above yours, as in real piano parts of songs.", isOn: $settings.others.voice).padding(.vertical, 6)
-                Toggle("Sign for the breath", "A circle that fills in the beat before the singer comes in. It stands for the breath that you would see and hear.", isOn: $settings.others.breath).padding(.vertical, 6)
-                Toggle("Mark the place", "A bar moves with the music. It makes it easier not to get lost, and you listen less.", isOn: $settings.others.cursor).padding(.vertical, 6)
-                Toggle("Metronome while you play", "Only where the other part keeps one tempo. Off: you hear the beat from the other part, as in real life.", isOn: $settings.others.clicks).padding(.vertical, 6)
-                if hasBand { Drums(settings: $settings) }
-                Waits(settings: $settings)
-            } header: { Text("How") }
+            }
+            Only(settings.hasBand) { Menued("Style of the band", nil, [nil] + Others.styles.map { Style.Kind?.some($0.kind) }, $settings.others.style) { $0?.rawValue ?? "As the song has it" } }
+        } header: { Text("Who plays with you") } footer: { Text("Where none is chosen, the step says who: a singer for most of them. Steps without music for your choice are left out.") }
+        Section {
+            Only(settings.autoOthers || own.step != .band) {
+                Page("Pieces", "The pieces that come while this choice stands.", detail: Self.detail(own.pieces), searches: true, entries: { Self.leaves(Self.pieces(own)) }) { MusicChoice(title: "Pieces", all: { Self.pieces(settings.others) }, chosen: $settings.others.pieces) }
+            }
+            Only(settings.hasBand) {
+                Page("Tunes for the band", "The tunes that come while this choice stands.", detail: Self.detail(own.tunes), searches: true, entries: { Self.leaves(Self.tunes) }) { MusicChoice(title: "Tunes for the band", all: { Self.tunes }, chosen: $settings.others.tunes) }
+            }
+            Menued("Length", "“Things go wrong” has at least 8 bars. A tune of the band that is not there as a whole has the bars that are there.", Others.lengths, $settings.others.bars, Others.length)
+            Menued("Your part", "With the tune you are the singer or the player, and the app is at the piano.", Others.Part.allCases, $settings.others.part, \.name)
+        } header: { Text("Which music") } footer: { Text("Where nothing is chosen, the app chooses by step and level.") }
+        Section {
+            Setting(Words("Keys", nil), also: (-7...7).map(Leads.signs)) { SignPicker(keys: $settings.others.keys) }
+        } header: { Text("Keys") } footer: { Text("By their signs. Where none is chosen, all of them come. Where too little music stands in your keys, other music is moved into them.") }
+    }
+
+    private static func detail(_ chosen: Set<String>) -> String { chosen.isEmpty ? "All" : "\(chosen.count) chosen" }
+    private static func leaves(_ rows: [MusicChoice.Row]) -> [Leaf] { rows.map { Leaf($0.title, also: $0.about.filter { !$0.isEmpty }) } }
+    private static func pieces(_ own: Others) -> [MusicChoice.Row] {
+        var open = own
+        open.pieces = []
+        return Duets.shared.pieces.filter { open.takes($0) || own.pieces.contains($0.id) }.map { piece in
+            .init(id: piece.id, title: piece.heading, about: [piece.composer, piece.group.name, piece.cuts.map(\.level).min().map { "from level \($0.formatted())" } ?? ""])
+        }
+    }
+    private static var tunes: [MusicChoice.Row] { LeadBook.shared.tunes.map { .init(id: $0.id, title: $0.title, about: [$0.by, $0.year ?? ""]) } }
+}
+
+/// What stands on the page and what is heard with it.
+struct OthersWays: Rowed {
+    @Stored var settings
+
+    var rows: some Part {
+        Section("How") {
+            Toggle("The other part on the page", "Its notes stand above yours, as in real piano parts of songs.", isOn: $settings.others.voice).padding(.vertical, 6)
+            Toggle("Sign for the breath", "A circle that fills in the beat before the singer comes in. It stands for the breath that you would see and hear.", isOn: $settings.others.breath).padding(.vertical, 6)
+            Toggle("Mark the place", "A bar moves with the music. It makes it easier not to get lost, and you listen less.", isOn: $settings.others.cursor).padding(.vertical, 6)
+            Toggle("Metronome while you play", "Only where the other part keeps one tempo. Off: you hear the beat from the other part, as in real life.", isOn: $settings.others.clicks).padding(.vertical, 6)
+            Only(settings.hasBand) { Drums(settings: $settings) }
+            OnStart { Waits(settings: $settings) }
         }
     }
 }
 
 /// Which music comes: single pieces or tunes; all where none is chosen.
-struct MusicPage: View {
+struct MusicChoice: View {
     struct Row: Identifiable { let id: String, title: String, about: [String] }
     let title: String, all: () -> [Row]
     @Binding var chosen: Set<String>
     @State private var search = ""
     @State private var rows: [Row] = []
-
-    static func link(_ title: String, _ chosen: Binding<Set<String>>, _ all: @escaping () -> [Row]) -> some View {
-        NavigationLink { MusicPage(title: title, all: all, chosen: chosen) } label: { LabeledContent(title) { Text(chosen.wrappedValue.isEmpty ? "All" : "\(chosen.wrappedValue.count) chosen") }.padding(.vertical, 6) }
-    }
 
     var body: some View {
         let found = rows.filter { row in search.isEmpty || row.title.localizedStandardContains(search) || row.about.contains { $0.localizedStandardContains(search) } }
@@ -98,6 +135,7 @@ struct MusicPage: View {
                         .contentShape(.rect)
                     }
                     .buttonStyle(.plain)
+                    .spot(row.title)
                     .accessibilityAddTraits(chosen.contains(row.id) ? .isSelected : [])
                 }
             } header: { Text("\(found.count) to choose from") }
@@ -112,7 +150,7 @@ struct MusicPage: View {
 }
 
 /// One piece after the other.
-struct OthersPage: View {
+struct OthersPage: OpenPage {
     @State private var trainer: Duettist
     private let settings: Settings
     private let waiting: Bool
@@ -122,12 +160,14 @@ struct OthersPage: View {
         (self.settings, self.waiting) = (settings, waiting)
     }
 
+    nonisolated static func == (one: Self, other: Self) -> Bool { one.waiting == other.waiting && one.settings == other.settings }
+
     var body: some View {
         ZStack { OthersStage(trainer: trainer, settings: settings) }
             .padding(24)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .work(trainer, settings, waiting: waiting) { trainer.start(settings, waiting: $0) }
-            .background(Color.paper)
+            .onPaper()
             .navigationTitle(Subject.others.title)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .topBarLeading) { ScoreText(share: trainer.accuracy) } }
@@ -170,7 +210,7 @@ struct OthersStage: View {
                 // Its room is there from the beginning on, so that the music stays where it is.
                 if trainer.asks || panel { Color.clear.frame(height: 72).overlay { if panel, let sign { sign.clipShape(.rect(cornerRadius: 16)) } } }
                 if trainer.phase != .stopped {
-                    PassButton(course: trainer.course, action: trainer.pass).opacity(sign == nil ? 1 : 0)
+                    if trainer.course.isPlacing { SkipButton(course: trainer.course, isCheckUp: true, action: trainer.pass).opacity(sign == nil ? 1 : 0).disabled(sign != nil) }
                     // Their room stays there while the player says how it went.
                     if !trainer.course.isPlacing {
                         HStack(spacing: 16) {

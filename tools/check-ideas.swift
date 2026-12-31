@@ -1,6 +1,6 @@
 // Improvisation by imitation: each idea of the tunes over each progression and in each way of playing, in every key: it fits, lies where the hand is, stands on the
 // staff, and does not sound while it counts. Then the steps: copied, changed, one like it; what is right, a plain copy, something else, and notes at random.
-//   as check-solo.swift; beside the check Tunes.ideas
+//   tools/session/build.sh OUT tools/check-ideas.swift -O; beside the check Tunes.ideas
 // check-ideas [record]: with a folder that holds a copy of the user's course and settings, what is there is the same after it was opened and saved
 import Foundation
 import os

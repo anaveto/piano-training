@@ -240,6 +240,17 @@ final class Waller {
         if isOn { go() }
     }
 
+    /// The settings were changed: the place stays, and what is played begins anew where it is judged or heard by other rules.
+    func adopt(_ new: Settings) {
+        guard new != settings else { return }
+        let act = new.changes(since: settings).map { Effect.of($0, in: course.subject, isAutomatic: true) }.max() ?? .none
+        course.adopt(new)
+        settings = new
+        guard phase != .stopped, act >= .rules else { return }
+        halt()
+        go()
+    }
+
     func hold() {
         isOn = false
         halt()
@@ -487,28 +498,36 @@ final class Waller {
     private var name: String { own.id + "~place" }
 
     private func alone() {
-        guard let climb = Speeds.shared.climb(name, [wall.key], start: wall.tempo * rule.slow / 100, most: wall.top(rule), settings.push) else {
+        guard let climb = Speeds.shared.climb(name, [wall.key], start: wall.tempo * rule.slow / 100, most: wall.top(rule), per: own.per, reads: false, settings.push) else {
             wall.due = course.today() + 1
             save(wall)
             return isDone = true
         }
         (self.climb, phase) = (climb, .place)
-        self.climb!.per = own.per
     }
 
-    private func climbed(_ isClean: Bool) {
+    /// Of the place by itself after a mistake: the rounds in free tempo before it is graded again.
+    var free: String? { phase == .place ? climb?.free : nil }
+    var asksDone: Bool { rounds.isFree }
+    func done() {
+        guard asksDone else { return }
+        rounds.done()
+        climbed(.free)
+    }
+
+    private func climbed(_ turn: Climb.Turn) {
         guard var climb else { return }
         let before = climb.tempo
-        report = climb.count(isClean ? .clean : .mistake, settings.push)
+        report = climb.count(turn, settings.push).capitalizedFirst
         self.climb = climb
-        _ = Speeds.shared.keep(climb, of: name, clean: isClean ? (wall.key, before) : nil)
-        log.notice("push \(self.name, privacy: .public) \(isClean ? "clean" : "mistake", privacy: .public): \(self.report!, privacy: .public)")
+        _ = Speeds.shared.keep(climb, of: name, clean: turn == .clean ? before : nil)
+        log.notice("push \(self.name, privacy: .public) \("\(turn)", privacy: .public): \(self.report!, privacy: .public)")
         guard climb.isOver else { return go() }
-        let reached = climb.fastest?[wall.key] ?? climb.reached[wall.key] ?? 0, days = wall.sure.count
+        let reached = climb.fastest ?? 0, days = wall.sure.count
         wall.played(reached, rule, course.today())
         save(wall)
         log.notice("wall place clean at \(reached) of \(self.wall.top(self.rule)), \(self.wall.sure.count) days: \(self.wall.step.rawValue, privacy: .public)")
-        say(wall.step == .whole ? "Clean at \(own.say(reached)) on \(counted(wall.sure.count, "day")). Now all of it goes on, past \(own.say(wall.tempo))." : wall.sure.count > days ? "Clean at \(own.say(reached)). Tomorrow it comes with the notes after it." : "Clean at \(own.say(reached)) today. Tomorrow it goes on, up to \(own.say(wall.top(rule))).")
+        say(wall.step == .whole ? "Clean at \(own.say(reached)) on \(counted(wall.sure.count, "day")). Now all of it goes on, past \(own.say(wall.tempo))." : wall.sure.count > days ? "Clean at \(own.say(reached)). Tomorrow it comes with the notes after it." : "\(reached > 0 ? "Clean at \(own.say(reached))" : "Not clean") today. Tomorrow it goes on, up to \(own.say(wall.top(rule))).")
     }
 
     // MARK: At speed
@@ -530,6 +549,10 @@ final class Waller {
         part = (notes, begins)
         let (judged, strict) = own.judged(settings)
         let passage = Passage(piece, judged, tempo: own.quarters(next.tempo), hand: next.hand, extract: (own.id, course.subject.title, line.level), strict: strict, tapping: own.tapping(settings, begins, piece.ticks))
+        if let free {
+            log.notice("wall \(free, privacy: .public)")
+            return rounds.wait(passage.practice(isFree: true, keepsSecret: true, round: free))
+        }
         log.notice("wall round \("\(self.phase)", privacy: .public) from=\(next.ticks.lowerBound) to=\(next.ticks.upperBound) hand=\(next.hand ?? 2) tempo=\(passage.tempo) way=\(self.both?.next?.way ?? 0)")
         // A new way needs a moment to be thought of; the groups of the trial follow each other.
         try await rounds.play(passage, settings, look: phase == .ways ? max(settings.countWait, settings.fingering.look) : settings.countWait)
@@ -556,7 +579,7 @@ final class Waller {
             report = [isClean ? "Clean." : "Not clean.", loudness(passage, begins)].compactMap { $0 }.joined(separator: " ")
             both!.count(isClean, share)
             if both!.next == nil { decide() } else { go() }
-        case .place: climbed(isClean)
+        case .place: climbed(isClean ? .clean : .mistake)
         default: break
         }
     }

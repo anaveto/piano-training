@@ -1,9 +1,8 @@
 // Counts answers over several days in a folder of its own, and reads them back as a new start of the app does.
-//   swiftc -swift-version 5 -o check-statistics check-statistics.swift(as main.swift) ../PianoTraining/{Rhythm,RhythmWriter,Course,SkillMap,Placement,Pieces,Repertoire,Books,SheetEdit,SheetRepair,Sheet,SheetSigns,SheetNotation,TechniqueNotation,Engraver,Passage,Swing,Expression,Library,Fit,Statistics,NoteLog,Music,Evenness,Push,Kept,Day,Shade,Bank,ChordTypes,ChordOrder,Technique,Leaps,FirstSteps,TechniqueForms,Harmony,OwnChords,Accompaniment,Voicing,Quiz,Theory,TheoryOrder,KeyOrder,Examples,SongExamples,SignExamples,PieceExamples,Harmonising,Solo,SoloSong,Ideas,SameTune,Song,Lead,Transposing,Scale,Sparing,OwnVerdict,Notices,RhythmPieces,Areas,EarRows,Shift,Together,Recall,Practice,Ticks,WorkTime,Returning,Performing,Finding,Figures,OwnPlaying,Slips,Styles,Others,Climbing,FigureOrder,Finds,Stumbles,Fingers,Fingering,FingerOrder,Wall,RhythmOrder,SongOrder,FingerPassages}.swift; check-statistics EMPTY_FOLDER
+//   tools/session/build.sh OUT tools/check-statistics.swift
+//   check-statistics EMPTY_FOLDER
 import Foundation
-import os
 
-let log = Logger(OSLog.disabled)
 var bad = 0
 func expect(_ name: String, _ ok: Bool) { print(ok ? "ok  " : "BAD ", name); if !ok { bad += 1 } }
 @MainActor func go() {

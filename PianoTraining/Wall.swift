@@ -426,7 +426,7 @@ extension Wall {
         var out: [String: [Turn]] = [:]
         for file in ((try? FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil)) ?? []).filter({ $0.pathExtension == "jsonl" }).sorted(by: { $0.lastPathComponent < $1.lastPathComponent }).suffix(kept) {
             for text in (try? Data(contentsOf: file))?.split(separator: UInt8(ascii: "\n")) ?? [] {
-                guard let own = try? JSONDecoder().decode(Line.self, from: text), own.automatic == true, own.hand == nil || own.kind == "rhythm", let share = own.share, let id = own.exercise, let key = own.key, let tempo = own.tempo, let notes = own.notes else { continue }
+                guard let own = try? JSONDecoder().decode(Line.self, from: text), own.automatic == true, own.hand == nil || own.kind == "rhythm", own.share != nil, let id = own.exercise, let key = own.key, let tempo = own.tempo, let notes = own.notes else { continue }
                 let parts = id.split(separator: ":").map(String.init)
                 // [tick, key, staff, 2 for right…], and [tick, key, staff] of a key that was not asked for.
                 let faults = notes.filter { $0.count > 3 && (0...1).contains($0[3]) }.map { [$0[0], $0[2]] } + (own.wrong ?? []).filter { $0.count > 2 }.map { [$0[0], $0[2]] }
@@ -448,7 +448,7 @@ extension Wall {
                     // "I-V-vi-IV:close:symbols:held": the same in another pattern, or with numerals only, has a tempo of its own.
                     guard parts.count == 4, parts[3] == "held", parts[2] != "numerals" else { continue }
                     name = Course.id(harmony: "\(parts[0]):\(parts[1])")
-                    (places, isClean) = (begun { Harmony.place(name.replacingOccurrences(of: "harmony/", with: ""), $0, rounds: settings.harmony.rounds) }, 200 * share >= Double(settings.practiceLow + settings.practiceHigh))
+                    places = begun { Harmony.place(name.replacingOccurrences(of: "harmony/", with: ""), $0, rounds: settings.harmony.rounds) }
                 default: continue
                 }
                 let day = calendar.dateComponents([.day], from: first, to: Date(timeIntervalSince1970: own.at).ofPractice).day ?? 0

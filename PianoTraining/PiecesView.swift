@@ -9,7 +9,7 @@ struct PiecesView: View {
     let player: Player
     let statistics: Statistics
     let course: Course
-    @State private var settings = Settings.load()
+    @Stored var settings
     @State private var pieces = Pieces.shared
     /// How often a new exercise was begun at once.
     @State private var calls = 0
@@ -19,9 +19,11 @@ struct PiecesView: View {
     @State private var showsChords = false
     @State private var photo: PhotosPickerItem?
     @State private var draft: Draft?
-    /// A PDF whose pages are read.
-    private struct Pages: Identifiable { let name: String, document: PDFDocument; var id: String { name } }
-    @State private var pages: Pages?
+    /// Pages from a file, to print or to read.
+    @State private var pages: Taken?
+    /// A piece that opens by itself.
+    @State private var opened: String?
+    @State private var originals = Originals.shared
     @State private var problem: String?
     @State private var leaving: String?
     /// A picture of which all bars are wanted, or only some; and the exercise that was made of these.
@@ -34,7 +36,7 @@ struct PiecesView: View {
     private var isDone: Bool { !course.own.isEmpty && !course.own.contains(where: course.hasWork) }
 
     var body: some View {
-        SetUpPage(player, statistics, course, $settings, errorsBy: "passage", isEmpty: course.own.isEmpty || isDone || midi.connected == nil,
+        SetUpPage(player, statistics, course, $settings, errorsBy: "passage", isEmpty: course.own.isEmpty || isDone,
                   isCovered: draft != nil || page != nil || pages != nil || shelf != nil || showsFiles || showsCamera || showsChords, note: isDone ? "Everything rests until tomorrow." : nil, calls: calls) {
             Section { new } header: { Text("New") } footer: { Text(made.map { "“\($0)” is kept in Scales and exercises, under “Your exercises”." } ?? "Add a piece and mark the bars that go wrong: you practise them here, and in Automatic practice, in every key.") }
             if !course.own.isEmpty {
@@ -48,7 +50,7 @@ struct PiecesView: View {
             if !pieces.listed.isEmpty {
                 Section("Pieces") {
                     ForEach(pieces.listed) { piece in
-                        NavigationLink { PieceView(player: player, statistics: statistics, course: course, id: piece.id) } label: {
+                        NavigationLink { Same(PieceView(player: player, statistics: statistics, course: course, id: piece.id)) } label: {
                             HStack {
                                 VStack(alignment: .leading, spacing: 2) {
                                     Text(piece.title)
@@ -68,9 +70,17 @@ struct PiecesView: View {
                     }
                 }
             }
+            if !originals.loose.isEmpty {
+                Section {
+                    ForEach(originals.loose) { one in
+                        Button { pages = one } label: { Named(Words(one.title, [one.place, one.count.map { counted($0, "page") } ?? "", one.added.formatted(date: .abbreviated, time: .omitted)].filter { !$0.isEmpty }.joined(separator: " · ")), stacked: true) }
+                            .deletes(one.title, "The pages go.", id: "pages-" + one.id, leaving: $leaving) { originals.delete(one) }
+                    }
+                } header: { Text("Pages from files") } footer: { Text("To print as they are, or to read their notes.") }
+            }
             if !pieces.listed.isEmpty {
                 Section {
-                    NavigationLink("Options while playing") { OptionsPage(settings: $settings) }.padding(.vertical, 6)
+                    NavigationLink("Options while playing") { Same(OptionsPage()) }.padding(.vertical, 6)
                 } footer: { Text("Bars that disappear, the other hand by the app, another key, dynamics, melody and pedal.") }
             }
         }
@@ -79,7 +89,12 @@ struct PiecesView: View {
         .fullScreenCover(item: $draft, onDismiss: { course.adopt(settings) }) { SheetEditor(player: player, draft: $0) }
         .fullScreenCover(item: $page, onDismiss: { course.adopt(settings) }) { source in FewBars(player: player, from: source, hasWhole: true) { keep($0, $1) } }
         .fullScreenCover(isPresented: $showsChords, onDismiss: { course.adopt(settings) }) { ChordsView(player: player) }
-        .fullScreenCover(item: $pages, onDismiss: { course.adopt(settings) }) { ScoreFinder(title: $0.name, composer: "", place: .file($0.document), isAlone: true, player: player) { _ in } }
+        .sheet(item: $pages, onDismiss: { course.adopt(settings) }) { own in NavigationStack { ScorePages(taken: own, player: player, close: { pages = nil }) { read in
+            pages = nil
+            // Notes that came out of the file are there to be played; the pages above have to be gone first.
+            if read.source == .file { Task { try? await Task.sleep(for: .seconds(0.6)); opened = read.id } }
+        } }.presentationSizing(.page) }
+        .navigationDestination(item: $opened) { Same(PieceView(player: player, statistics: statistics, course: course, id: $0)) }
         .fileImporter(isPresented: $showsFiles, allowedContentTypes: PiecesView.types) { result in
             do { take(try result.get()) } catch {
                 log.error("file not opened: \(error)")
@@ -103,7 +118,7 @@ struct PiecesView: View {
             take(file)
         }
         .onAppear {
-            course.adopt(.load())
+            course.adopt(settings)
             course.focus(on: nil)
             if draft == nil, page == nil, let left = Draft.kept, left.work.isExercise != true { draft = left }
             Inbox.shared.isOpen = true
@@ -171,6 +186,8 @@ struct PiecesView: View {
             log.error("\(entry.title, privacy: .public): \(error, privacy: .public)")
             problem = "“\(entry.title)” cannot be shown."
         }
+        // An exercise that is practised in every key at once is there to be started.
+        if entry.whole == true { course.adopt(settings) }
     }
 
     /// A file from Files or from another app: a score or a picture.
@@ -189,16 +206,10 @@ struct PiecesView: View {
                 return read(picture)
             }
             if let own = PDFDocument(data: data), own.pageCount > 0 {
-                log.notice("file taken in: \(url.lastPathComponent), \(data.count) bytes, a PDF of \(own.pageCount) pages\(PhotoReader.isThere ? "" : ", but this copy of the app has no reader")")
-                guard PhotoReader.isThere else { return problem = "This copy of the app has no reader of pages." }
-                return pages = Pages(name: url.deletingPathExtension().lastPathComponent, document: own)
+                log.notice("file taken in: \(url.lastPathComponent), \(data.count) bytes, a PDF of \(own.pageCount) pages")
+                return pages = try originals.take(pages: data, url.lastPathComponent, from: "Files", for: ScorePiece(title: url.deletingPathExtension().lastPathComponent, composer: ""))
             }
-            var sheet = try Sheet(file: data)
-            if sheet.title.isEmpty { sheet.title = url.deletingPathExtension().lastPathComponent }
-            let piece = Work(id: Pieces.newID(), sheet: sheet, source: .file)
-            pieces.save(piece)
-            pieces.keep(data, "musicxml", of: piece.id)
-            log.notice("file taken in: \(url.lastPathComponent), \(data.count) bytes, as \(piece.id), \(sheet.bars.count) bars")
+            _ = try originals.take(notes: data, url.lastPathComponent, from: "Files", for: ScorePiece(title: url.deletingPathExtension().lastPathComponent, composer: ""))
         } catch {
             log.error("file not taken in: \(url.lastPathComponent), \(data.count) bytes\(data.isEmpty ? "" : ", kept as " + log.keep(data, url.lastPathComponent)): \(error)")
             problem = "\(url.lastPathComponent): \((error as? Sheet.Unfit)?.description ?? error.localizedDescription)"
@@ -253,12 +264,12 @@ private struct ShelfView: View {
     @State private var search = ""
 
     var body: some View {
-        let found = search.isEmpty ? shelf.entries : shelf.entries.filter { ($0.title + " " + $0.composer).localizedStandardContains(search) }
+        let found = search.isEmpty ? shelf.entries : shelf.entries.filter { ($0.title + " " + $0.composer + " " + $0.heading).localizedStandardContains(search) }
         NavigationStack {
             PaperList {
                 if shelf.id == "Own" { ForEach(found) { row($0, $0.composer) } } else {
-                    ForEach(shelf.composers.filter { name in found.contains { $0.composer == name } }, id: \.self) { name in
-                        Section(name) { ForEach(found.filter { $0.composer == name }) { row($0, "") } }
+                    ForEach(shelf.headings.filter { name in found.contains { $0.heading == name } }, id: \.self) { name in
+                        Section(name) { ForEach(found.filter { $0.heading == name }) { row($0, $0.group == nil ? "" : $0.composer) } }
                     }
                 }
             }
@@ -288,14 +299,15 @@ private struct ShelfView: View {
 }
 
 /// A piece: played, listened to, and its passages chosen by a finger.
-struct PieceView: View {
+struct PieceView: OpenPage {
     @Environment(Midi.self) private var midi
     let player: Player
     let statistics: Statistics
     let course: Course
     let id: String
+    nonisolated var page: String { id }
     @State private var pieces = Pieces.shared
-    @State private var settings = Settings.load()
+    @Stored var settings
     @State private var plate: Plate?
     @State private var problem: String?
     @State private var marked: Range<Int>?
@@ -307,8 +319,13 @@ struct PieceView: View {
     @State private var draft: Draft?
     @State private var listening: (start: Double, bars: Range<Int>, clock: Sheet.Clock)?
     @State private var message: String?
+    @State private var showsSettings = false
     @State private var showsOptions = false
     @State private var prints = false
+    @State private var showsPages = false
+    @State private var showsScores = false
+    /// Other notes of the piece, opened from its scores.
+    @State private var other: String?
 
     /// An exercise of Technique for what a passage needs.
     private struct Exercise: Hashable {
@@ -319,13 +336,20 @@ struct PieceView: View {
     }
 
     private var piece: Work? { pieces[id] }
+    /// The pages that its notes were read from.
+    private var original: Taken? { piece.flatMap(Originals.shared.pages) }
+    private func show(_ new: Work) {
+        (showsPages, showsScores) = (false, false)
+        if new.id != id { other = new.id }
+    }
     /// Bars that a change of the notes took away are no longer chosen.
     private var chosen: Range<Int>? {
         get { marked.map { $0.clamped(to: 0..<(piece?.sheet.bars.count ?? 0)) }.flatMap { $0.isEmpty ? nil : $0 } }
         nonmutating set { marked = newValue }
     }
     private var bars: Range<Int> { chosen ?? 0..<(piece?.sheet.bars.count ?? 0) }
-    private var tempo: Int { max(10, (piece?.sheet.tempo ?? 60) * settings.playing.tempo / 100) }
+    /// Of the first bar that is played.
+    private var tempo: Int { max(10, Int((piece.map { $0.sheet.speed(at: bars.isEmpty ? 0 : bars.lowerBound) } ?? 60) * Double(settings.playing.tempo) / 100)) }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -337,7 +361,7 @@ struct PieceView: View {
                         if let plate {
                             let takes = Takes.shared.of(id)
                             if !takes.isEmpty {
-                                NavigationLink { TakesPage(work: id, player: player) } label: { TakeDots(entries: takes).padding(16).frame(maxWidth: .infinity, alignment: .leading).background(Color.card, in: .rect(cornerRadius: 16)).contentShape(.rect) }
+                                NavigationLink { Same(TakesPage(work: id, player: player)) } label: { TakeDots(entries: takes).padding(16).frame(maxWidth: .infinity, alignment: .leading).background(Color.card, in: .rect(cornerRadius: 16)).contentShape(.rect) }
                                     .buttonStyle(.plain)
                             }
                             let missing = plate.engraving.missing.sorted()
@@ -346,9 +370,11 @@ struct PieceView: View {
                             }
                             LazyVStack(spacing: 16) {
                                 ForEach(plate.engraving.lines.indices, id: \.self) { number in
+                                    let line = SheetLine(plate: plate, number: number, tint: { tint($0, piece) }, position: listening == nil ? nil : position, cursor: settings.cursor)
                                     VStack(spacing: 2) {
                                         SwingMarks(plate.engraving.piece, plate.engraving.piece.lines[number], width: SheetLine.width - Drawing.margin)
-                                        SheetLine(plate: plate, number: number, tint: { tint($0, piece) }, position: listening == nil ? nil : position, cursor: settings.cursor).stands(in: places)
+                                        SheetLine.Numbers(line: line, shown: settings.playing.numbers, name: { piece.sheet.number($0) })
+                                        line.stands(in: places)
                                     }
                                 }
                             }
@@ -357,31 +383,43 @@ struct PieceView: View {
                     }
                     .padding(20)
                 }
+                // After a keyboard in a sheet the music else goes on under the buttons below (iPadOS 27.2, held across).
+                .clipped()
                 Divider()
                 actions(piece)
             }
         }
-        .background(Color.paper)
+        .onPaper()
         .navigationTitle(piece?.title ?? "")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
-            NavigationLink("Step by step") { LearningView(player: player, statistics: statistics, course: course, id: id) }
-            Button("Print", systemImage: "printer") { prints = true }
+            NavigationLink("Step by step") { Same(LearningView(player: player, statistics: statistics, course: course, id: id)) }
+            if original != nil {
+                Menu("Print", systemImage: "printer") {
+                    Button("The app's version", systemImage: "music.note") { prints = true }
+                    Button("The original pages", systemImage: "doc.richtext") { showsPages = true }
+                }
+            } else { Button("Print", systemImage: "printer") { prints = true } }
+            Button("Scores", systemImage: "books.vertical") { showsScores = true }
+            SettingsButton(shows: $showsSettings)
             Button("Options") { showsOptions = true }
             Button("Change notes") { if let piece { draft = Draft(piece, picture: UIImage(contentsOfFile: pieces.picture(id).path), bars: chosen, isNew: false) } }
         }
+        .sheet(isPresented: $showsSettings) { SettingsMenu(subject: .passages) }
         .sheet(isPresented: $showsOptions) {
-            NavigationStack { OptionsPage(settings: $settings).toolbar { Button("Done") { showsOptions = false } } }
+            NavigationStack { OptionsPage().toolbar { Button("Done") { showsOptions = false } } }
         }
         .sheet(isPresented: $prints) { if let piece { PrintSheet(piece) } }
-        .navigationDestination(item: $part) { SightReadingView(player, statistics, course, settings, waiting: false, part: $0) }
+        .sheet(isPresented: $showsPages) { if let original { NavigationStack { ScorePages(taken: original, player: player, close: { showsPages = false }) { show($0) } }.presentationSizing(.page) } }
+        .sheet(isPresented: $showsScores) { if let piece { ScoresSheet(piece: piece, player: player) { show($0) } } }
+        .navigationDestination(item: $other) { Same(PieceView(player: player, statistics: statistics, course: course, id: $0)) }
+        .navigationDestination(item: $part) { Same(SightReadingView(player, statistics, course, settings, waiting: false, part: $0)) }
         .modifier(ReturnCount(work: id, isPlayed: part != nil))
         .fullScreenCover(item: $draft, onDismiss: { course.adopt(settings) }) { SheetEditor(player: player, draft: $0) }
         .task(id: piece?.sheet) { await engrave() }
-        .onChange(of: settings) { settings.save() }
-        .onPedal { if draft == nil, !showsOptions, !prints, piece != nil { play() } }
+
+        .onPedal { if draft == nil, !showsOptions, !showsSettings, !prints, !showsPages, !showsScores, piece != nil { play() } }
         .onAppear {
-            settings = .load()
             pieces.complete(id)
         }
         .onDisappear { hush() }
@@ -401,17 +439,23 @@ struct PieceView: View {
     private func controls(_ piece: Work) -> some View {
         VStack(spacing: 10) {
             ViewThatFits(in: .horizontal) {
-                HStack(spacing: 28) { how(piece); what(piece); swing(piece) }
+                HStack(spacing: 28) { how; what(piece); often(piece); swing(piece) }
                 VStack(spacing: 10) {
-                    HStack(spacing: 28) { how(piece); swing(piece) }
-                    HStack(spacing: 28) { what(piece) }
+                    HStack(spacing: 28) { how; swing(piece) }
+                    HStack(spacing: 28) { what(piece); often(piece) }
                 }
                 VStack(spacing: 10) {
-                    HStack(spacing: 28) { how(piece) }
+                    HStack(spacing: 28) { how; swing(piece) }
                     HStack(spacing: 28) { what(piece) }
+                    HStack(spacing: 28) { often(piece) }
+                }
+                VStack(spacing: 10) {
+                    HStack(spacing: 28) { how }
+                    HStack(spacing: 28) { what(piece) }
+                    HStack(spacing: 28) { often(piece) }
                     swing(piece)
                 }
-                Flow(gap: 12) { how(piece); what(piece); swing(piece) }
+                Flow(gap: 12) { how; what(piece); often(piece); swing(piece) }
             }
             VStack(alignment: .leading, spacing: 4) {
                 ForEach([Words.free, .pushes] + (piece.canSwing ? [.swung] : []), id: \.name) { Explanation(about: "\($0.name): \($0.about!)") }
@@ -421,7 +465,7 @@ struct PieceView: View {
         .padding(.horizontal, 20).padding(.vertical, 10)
     }
 
-    @ViewBuilder private func how(_ piece: Work) -> some View {
+    @ViewBuilder private var how: some View {
         Picker("Beat", nil, selection: $settings.playing.isFree) {
             Text("Metronome").tag(false)
             Text("Free tempo").tag(true)
@@ -429,8 +473,6 @@ struct PieceView: View {
         .pickerStyle(.segmented).fixedSize()
         // Its place stays, so that nothing beside it moves.
         BareNumber("Tempo", nil, $settings.playing.tempo, 20...150, step: 5) { "\($0)% (\(shown(tempo).prefix { $0 != " " }))" }.opacity(settings.playing.isFree ? 0 : 1).disabled(settings.playing.isFree)
-        // Only the whole piece has them.
-        if piece.sheet.hasRepeats { Toggle("Repeats as printed", nil, isOn: $settings.playing.asPrinted).fixedSize().opacity(chosen == nil ? 1 : 0).disabled(chosen != nil) }
     }
 
     @ViewBuilder private func swing(_ piece: Work) -> some View {
@@ -459,10 +501,14 @@ struct PieceView: View {
             }
         }
         .fixedSize()
+    }
+
+    @ViewBuilder private func often(_ piece: Work) -> some View {
         Menu {
             Picker("How often", nil, selection: times) { ForEach(Times.allCases, id: \.self) { Text($0.rawValue) } }
         } label: { Label(times.wrappedValue.rawValue, systemImage: "repeat").frame(minWidth: 244, alignment: .leading) }
             .fixedSize()
+        if piece.sheet.hasRepeats(bars) { Toggle("Repeats as printed", nil, isOn: $settings.playing.asPrinted).fixedSize() }
     }
 
     private enum Times: String, CaseIterable { case once = "Once", again = "Again and again", faster = "Get faster when perfect" }
@@ -480,8 +526,17 @@ struct PieceView: View {
         SightReader.Part(id: id, bars: bars, tempo: tempo, sharps: sharps, hand: hand == 2 ? nil : hand, isFree: settings.playing.isFree, repeats: settings.playing.repeats, pushes: settings.playing.pushes, asPrinted: settings.playing.asPrinted)
     }
 
-    /// It was pushed to its limit today.
-    private var rests: Bool { settings.playing.pushes && !settings.playing.isFree && Speeds.shared.rests(part(at: tempo).speed, 0) }
+    /// It was pushed to its limit today, each of its movements.
+    private var rests: Bool { settings.playing.pushes && !settings.playing.isFree && (piece.map { part(at: tempo).movements(of: $0.sheet) } ?? []).allSatisfy { Speeds.shared.rests($0.speed, 0) } }
+    private func fastest(_ piece: Work) -> String? {
+        let all = part(at: tempo).movements(of: piece.sheet), best = all.compactMap { own in
+            Speeds.shared.best[own.speed + ":0"].map { best in
+                let name = all.count > 1 ? piece.sheet.movements.first { $0.contains(own.bars.lowerBound) }.flatMap(piece.sheet.name(ofMovement:)).map { "\($0) " } ?? "" : ""
+                return "\(name)\(piece.sheet.metres[own.bars.lowerBound].tempo(best.tempo)), \(best.at.formatted(date: .abbreviated, time: .omitted))"
+            }
+        }
+        return best.isEmpty ? nil : "Fastest clean: " + best.joined(separator: " · ")
+    }
 
     private func actions(_ piece: Work) -> some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -523,11 +578,12 @@ struct PieceView: View {
                 Button("Use the left hand under other chords", systemImage: "pianokeys") { use(own) }.buttonStyle(.tall)
             }
             if let message { Text(message).foregroundStyle(.secondary) }
-            if let best = Speeds.shared.best[part(at: tempo).speed + ":0"] { Text("Fastest clean: \(shown(best.tempo)), \(best.at.formatted(date: .abbreviated, time: .omitted))").foregroundStyle(.secondary) }
+            if rests { Text("It had its turn today and rests until tomorrow.").foregroundStyle(.secondary) }
+            if let best = fastest(piece) { Text(best).foregroundStyle(.secondary) }
             HStack(spacing: 16) {
                 Button { listening == nil ? listen(piece) : hush() } label: { Label(listening == nil ? "Listen" : "Stop", systemImage: listening == nil ? "speaker.wave.2.fill" : "stop.fill").frame(maxWidth: .infinity, maxHeight: .infinity).padding(.vertical, 6) }.buttonStyle(.bordered)
-                Button { play() } label: { Label(rests ? "Rests until tomorrow" : midi.connected == nil ? "Keyboard disconnected" : "Play", systemImage: "play.fill").frame(maxWidth: .infinity, maxHeight: .infinity).padding(.vertical, 6) }.buttonStyle(.main).disabled(rests || midi.connected == nil)
-                NavigationLink { SideBySideView(piece, player: player) } label: { Label("Side by side", systemImage: "person.2").frame(maxWidth: .infinity, maxHeight: .infinity).padding(.vertical, 6) }.buttonStyle(.bordered)
+                Button { play() } label: { Label(midi.connected == nil ? "Keyboard disconnected" : rests ? "Play it anyway" : "Play", systemImage: "play.fill").frame(maxWidth: .infinity, maxHeight: .infinity).padding(.vertical, 6) }.buttonStyle(.main).disabled(midi.connected == nil)
+                NavigationLink { Same(BesidePage(piece: piece.id, player: player)) } label: { Label("Side by side", systemImage: "person.2").frame(maxWidth: .infinity, maxHeight: .infinity).padding(.vertical, 6) }.buttonStyle(.bordered)
                 Button { practise(piece) } label: { Label(isPractised(piece) ? "Practised in every key" : "Practise in every key", systemImage: isPractised(piece) ? "checkmark" : "plus").frame(maxWidth: .infinity, maxHeight: .infinity).padding(.vertical, 6) }
                     .buttonStyle(.bordered).disabled(isPractised(piece))
                 Menu {
@@ -541,7 +597,7 @@ struct PieceView: View {
         }
         .font(.title3)
         .padding(.horizontal, 20).padding(.vertical, 14)
-        .navigationDestination(item: $drill) { SightReadingView(player, statistics, Course($0.subject, $0.settings), $0.settings, waiting: false) }
+        .navigationDestination(item: $drill) { Same(SightReadingView(player, statistics, Course($0.subject, $0.settings), $0.settings, waiting: false)) }
     }
 
     /// Chosen bars, else how the last plays of a bar went.
@@ -569,10 +625,11 @@ struct PieceView: View {
     }
 
     private func play() {
-        if rests { return }
         hush()
         guard midi.connected != nil, !bars.isEmpty else { return }
-        part = part(at: tempo)
+        var own = part(at: tempo)
+        own.anyway = rests
+        part = own
     }
 
     private func train(_ material: String, _ form: Drill.Form, _ repeats: Int, inPieces: Bool = false) {
@@ -595,9 +652,11 @@ struct PieceView: View {
 
     private func listen(_ piece: Work) {
         do {
+            let order = piece.sheet.order(bars).map { $0 - bars.lowerBound }
             var sheet = piece.sheet.fitted.excerpt(bars)
+            sheet.tempo = Int(piece.sheet.speed(at: bars.lowerBound).rounded())
             if let sharps { sheet = try sheet.transposed(to: sharps) }
-            let start = try player.perform(sheet.sounding(tempo: tempo, staff: hand == 2 ? nil : hand)), own = bars, clock = sheet.clock(tempo: tempo)
+            let start = try player.perform(sheet.sounding(tempo: tempo, staff: hand == 2 ? nil : hand, order: order)), own = bars, clock = sheet.clock(tempo: tempo, order: order)
             listening = (start, own, clock)
             Task {
                 try? await Task.sleep(for: .seconds(start - SightReader.now + clock.end))

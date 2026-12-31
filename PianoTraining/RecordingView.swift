@@ -79,7 +79,7 @@ struct RecordingView: View {
                     Button("Try again") { step = .choice }.buttonStyle(.main)
                 }
             }
-            .padding(24).frame(maxWidth: .infinity, maxHeight: .infinity).background(Color.paper)
+            .padding(24).frame(maxWidth: .infinity, maxHeight: .infinity).onPaper()
             .navigationTitle("Add a recording").navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {

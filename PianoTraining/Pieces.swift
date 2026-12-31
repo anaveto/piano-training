@@ -51,6 +51,8 @@ struct Work: Codable, Equatable, Identifiable {
         for bar in sheet.bars.indices { sheet.bars[bar].swing = old?[bar] }
         if old == nil, !isOn { sheet.bars[0].swing = 8 }
     }
+    /// Whether it is as the app reads a file now. Nothing in pieces from before it told silence from rounding, no once they are mended, yes when their file was looked at, too.
+    var isMended: Bool? = true
     /// Made in Technique from a few bars: no piece, and in no list of them (FewBars.swift).
     var isExercise: Bool?
 
@@ -129,7 +131,14 @@ final class Pieces {
 
     /// Ready scores in the app's private files: each with its title, unpacked when it is opened.
     struct Shelf: Identifiable {
-        struct Entry: Decodable, Identifiable { let id: String, title: String, composer: String, offset: Int, length: Int, source: String? }
+        struct Entry: Decodable, Identifiable {
+            let id: String, title: String, composer: String, offset: Int, length: Int, source: String?
+            /// The heading above it; without one it stands under its composer.
+            let group: String?
+            /// All of it is one exercise: it is practised in every key as soon as it is opened.
+            let whole: Bool?
+            var heading: String { group ?? composer }
+        }
         /// The file's name.
         let id: String
         let title: String, entries: [Entry]
@@ -154,18 +163,26 @@ final class Pieces {
 
         func text(_ entry: Entry) throws -> Data { try (Data(file[entry.offset..<entry.offset + entry.length]) as NSData).decompressed(using: .lzma) as Data }
 
-        /// The composers as they stand in the file, each once.
-        var composers: [String] { entries.reduce(into: []) { if $0.last != $1.composer, !$0.contains($1.composer) { $0.append($1.composer) } } }
+        /// The composers or other headings as they stand in the file, each once.
+        var headings: [String] { entries.reduce(into: []) { if $0.last != $1.heading, !$0.contains($1.heading) { $0.append($1.heading) } } }
     }
-    @ObservationIgnored private(set) lazy var shelves = [Shelf("Own", "My scores"), Shelf("Studies", "Studies")].compactMap { $0 }
+    @ObservationIgnored private(set) lazy var shelves = [Shelf("Own", "My scores"), Shelf("Studies", "Studies"), Shelf("Chorales", "Hymns and chorales")].compactMap { $0 }
     /// The scores of the pieces on the page Repertoire, by their number there.
     @ObservationIgnored private(set) lazy var scores = Shelf("Repertoire", "Repertoire")
 
     init(_ folder: URL = .applicationSupportDirectory.appending(path: "pieces")) {
         self.folder = folder
         for file in (try? FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil)) ?? [] where file.pathExtension == "json" {
-            do { all.append(try JSONDecoder().decode(Work.self, from: Data(contentsOf: file))) } catch {
+            do {
+                var piece = try JSONDecoder().decode(Work.self, from: Data(contentsOf: file))
+                if piece.isMended == nil {
+                    piece.sheet.mend()
+                    piece.isMended = false
+                }
+                all.append(piece)
+            } catch {
                 log.error("piece not read: \(file.lastPathComponent, privacy: .public) \(error, privacy: .public)")
+                Kept.miss("one of your pieces", "Its file is kept.")
             }
         }
         all.sort { $0.added > $1.added }
@@ -190,6 +207,16 @@ final class Pieces {
     var exercises: [Work] { all.filter { $0.isExercise == true } }
     /// Of a piece, a passage or an item: "3f2a91bc", "3f2a91bc/1", "3f2a91bc/1:7".
     func isExercise(_ part: String) -> Bool { let id = part.prefix { $0 != "/" }; return all.contains { $0.isExercise == true && $0.id == id } }
+
+    /// Bars that the user chose or made, not those that went wrong and that the app made an exercise of (Stumbles.swift): these are the first passage, without a name,
+    /// of music that came from no shelf and from no file.
+    func isOwn(_ part: String) -> Bool {
+        guard let work = self[String(part.prefix { $0 != "/" })] else { return false }
+        guard work.isExercise != true, work.source == .own, !work.id.contains("-") else { return true }
+        return work.excerpts.first { $0.id == part }.map { $0.number != 1 || $0.name != nil } ?? false
+    }
+    /// The day on which its music was added, as `Date.days` counts them.
+    func added(_ part: String) -> Int? { self[String(part.prefix { $0 != "/" })]?.added.day(since: 2026) }
 
     static func newID() -> String { String(UUID().uuidString.prefix(8)).lowercased() }
 
@@ -259,6 +286,7 @@ final class Pieces {
         (sheet.title, sheet.composer) = (entry.title, entry.composer)
         var piece = Work(id: id, sheet: sheet, source: .own)
         piece.readsSwing = true
+        if entry.whole == true { piece.excerpts = [Excerpt(id: id + "/1", bars: sheet.bars.indices, after: false)] }
         save(piece)
         keep(text, "musicxml", of: id)
         return piece

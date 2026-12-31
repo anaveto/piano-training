@@ -10,59 +10,89 @@ extension Sheet {
         static let plain = Manner(isPlain: true, rolled: 0, grace: 0.03)
     }
 
-    /// Whether a jump leads to a place on this page. "Bourrée I da capo" at the end of Bourrée II means another piece, and "play repeats after D.C." is a remark: what stands before the jump has to be the name of something here, unless there is a Fine to go to.
-    private func isHere(_ jump: String) -> Bool {
-        func words(_ text: String) -> [String] { text.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: nil).lowercased().split { !$0.isLetter && !$0.isNumber }.map(String.init) }
-        guard let begin = jump.range(of: #"(?i)\bd\. ?[cs]\b|\bd\.[cs]\.|\bda ?capo|\bdal ?segno"#, options: .regularExpression) else { return true }
-        let name = words(String(jump[..<begin.lowerBound]))
-        guard !name.isEmpty else { return true }
-        let texts = bars.flatMap { ($0.signs ?? []).compactMap { $0.text }.filter { $0 != jump } }
-        if words(jump).contains("fine") || words(jump).contains("fin"), texts.contains(where: Sign.isFine) { return true }
-        // "Menuett" names a "Menuetto", but "Menuet I" no "Menuet II".
-        func isSame(_ a: String, _ b: String) -> Bool { a == b || a.count > 4 && b.count > 4 && a.prefix(5) == b.prefix(5) }
-        return ([title] + texts).contains { text in
-            let all = words(text)
-            return all.count >= name.count && (0...all.count - name.count).contains { from in zip(all[from...], name).allSatisfy(isSame) }
-        }
+    /// Whether a jump leads to a place in its movement. "Bourrée I da capo" at the end of Bourrée II means another piece, and "play repeats after D.C." is a remark: what stands before the jump has to be the name of something here, unless there is a Fine to go to.
+    private func isHere(_ jump: String, in movement: Range<Int>) -> Bool {
+        let name = Sign.named(in: jump), words = Sign.words(jump)
+        if name.isEmpty { return true }
+        if words.contains("fine") || words.contains("fin"), bars[movement].contains(where: { $0.signs?.contains { $0.text.map { $0 != jump && Sign.isFine($0) } ?? false } == true }) { return true }
+        return names(name, in: movement, besides: jump)
     }
 
-    /// The bars as they come: repeats twice, or as often as they say; first and second endings; D.C. and D.S. once, without the repeats, up to Fine or over to the coda.
-    var order: [Int] {
+    /// By what the music comes to a bar that is not the next one on the page: a repeat, the ending of this time, D.C., D.S., or over to the coda.
+    enum Jump { case again, ending, capo, segno, coda }
+
+    /// The bars as they come, each movement by itself.
+    var order: [Int] { order(bars.indices) }
+    func order(_ chosen: Range<Int>) -> [Int] { played(chosen).map(\.bar) }
+    /// `chosen`: these alone. Nothing leads out of them: a section that begins before them is played through.
+    func played(_ chosen: Range<Int>) -> [(bar: Int, by: Jump?)] { movements.flatMap { played($0.clamped(to: chosen), of: $0) } }
+
+    /// Repeats twice, or as often as they say; first and second endings; D.C. and D.S. once, without the repeats, up to Fine or over to the coda.
+    private func played(_ range: Range<Int>, of movement: Range<Int>) -> [(bar: Int, by: Jump?)] {
         func has(_ bar: Int, _ name: String, _ test: (String) -> Bool = { _ in true }) -> Bool { bars[bar].signs?.contains { $0.name == name && test(($0.text ?? "").lowercased().replacingOccurrences(of: " ", with: "")) } == true }
         func passes(_ bar: Int) -> [Int] { Self.passes(bars[bar].ending ?? "") }
-        func leads(_ bar: Int) -> Bool { bars[bar].signs?.contains { $0.name == "jump" && isHere($0.text ?? "") } ?? false }
+        func leads(_ bar: Int) -> Bool { bars[bar].signs?.contains { $0.name == "jump" && isHere($0.text ?? "", in: movement) } ?? false }
+        var out: [(bar: Int, by: Jump?)] = [], bar = range.lowerBound, by: Jump?
+        // Begun in the middle of a section, whose beginning is not among them.
+        if let section = sections(movement).first(where: { $0.lowerBound < bar && $0.contains(bar) }) {
+            out = section.clamped(to: range).map { ($0, nil) }
+            bar = section.upperBound
+        }
         // Without a Fine on the page the first part ends where its trio begins.
-        let trio = bars.contains { $0.signs?.contains { $0.name == "jump" && Sign.isFine($0.text ?? "") } == true } ? nil
-            : bars.indices.dropFirst().first { bars[$0].signs?.contains { ["words", "tempo", "movement"].contains($0.name) && Sign.isTrio($0.text ?? "") } == true }
-        var out: [Int] = [], bar = 0, start = 0, time = 1, isBack = false, takesCoda = false
-        while bar < bars.count, out.count < 20 * bars.count {
+        let trio = bars[movement].contains { $0.signs?.contains { $0.name == "jump" && Sign.isFine($0.text ?? "") } == true } ? nil
+            : movement.dropFirst().first { bars[$0].signs?.contains { ["words", "tempo", "movement"].contains($0.name) && Sign.isTrio($0.text ?? "") } == true }
+        var start = bar, time = 1, isBack = false, takesCoda = false
+        while bar < range.upperBound, out.count < 20 * range.count {
             if isBack, let trio, bar >= trio { return out }
             if bars[bar].opens == true, start != bar { (start, time) = (bar, 1) }
             let own = passes(bar)
             // The other endings are left out; after a jump back it is the last one.
-            if !own.isEmpty, isBack ? bars[bar].closes != nil && bars.indices.contains(bar + 1) && !passes(bar + 1).isEmpty || (bars[(bar + 1)...].first { $0.ending != bars[bar].ending }?.ending != nil) : !own.contains(time) { bar += 1; continue }
-            out.append(bar)
+            if !own.isEmpty, isBack ? bars[bar].closes != nil && bar + 1 < movement.upperBound && !passes(bar + 1).isEmpty || (bars[(bar + 1)..<movement.upperBound].first { $0.ending != bars[bar].ending }?.ending != nil) : !own.contains(time) {
+                (bar, by) = (bar + 1, by ?? .ending)
+                continue
+            }
+            out.append((bar, by))
+            by = nil
             if isBack {
                 if bars[bar].signs?.contains(where: { $0.name == "jump" && Sign.isFine($0.text ?? "") }) == true { return out }
-                if takesCoda, has(bar, "jump", { $0.contains("tocoda") }), let coda = bars.indices.last(where: { has($0, "coda") }), coda > bar { (bar, takesCoda) = (coda, false); continue }
+                if takesCoda, has(bar, "jump", { $0.contains("tocoda") }), let coda = range.last(where: { has($0, "coda") }), coda > bar { (bar, takesCoda, by) = (coda, false, .coda); continue }
             } else {
-                if let times = bars[bar].closes, time < max(times, own.max() ?? 0) { (bar, time) = (start, time + 1); continue }
-                if bars[bar].closes != nil { (start, time) = (bar + 1, bars.indices.contains(bar + 1) && !passes(bar + 1).isEmpty ? time : 1) } else if own.isEmpty, time > 1, bars[start...bar].contains(where: { $0.closes != nil }) { (start, time) = (bar, 1) }
-                if has(bar, "jump", { $0.contains("d.c") || $0.contains("dacapo") }), leads(bar) { (takesCoda, isBack, bar) = (true, true, 0); continue }
-                if has(bar, "jump", { $0.contains("d.s") || $0.contains("dalsegno") }), leads(bar), let segno = bars.indices.first(where: { has($0, "segno") }), segno <= bar { (takesCoda, isBack, bar) = (true, true, segno); continue }
+                if let times = bars[bar].closes, time < max(times, own.max() ?? 0) { (bar, time, by) = (start, time + 1, .again); continue }
+                if bars[bar].closes != nil { (start, time) = (bar + 1, bar + 1 < movement.upperBound && !passes(bar + 1).isEmpty ? time : 1) } else if own.isEmpty, time > 1, bars[start...bar].contains(where: { $0.closes != nil }) { (start, time) = (bar, 1) }
+                if range.lowerBound == movement.lowerBound, has(bar, "jump", { $0.contains("d.c") || $0.contains("dacapo") }), leads(bar) { (takesCoda, isBack, bar, by) = (true, true, movement.lowerBound, .capo); continue }
+                if has(bar, "jump", { $0.contains("d.s") || $0.contains("dalsegno") }), leads(bar), let segno = range.first(where: { has($0, "segno") }), segno <= bar { (takesCoda, isBack, bar, by) = (true, true, segno, .segno); continue }
             }
             bar += 1
         }
         return out
     }
 
-    /// Whether the page is played in another order than bar after bar.
-    var hasRepeats: Bool { order != Array(bars.indices) }
+    /// The sections of a movement that are repeated, each with all its endings. The first one may begin without a sign.
+    private func sections(_ movement: Range<Int>) -> [Range<Int>] {
+        var out: [Range<Int>] = [], start = movement.lowerBound
+        for bar in movement where bar >= start {
+            if bars[bar].opens == true { start = bar }
+            guard bars[bar].closes != nil else { continue }
+            var end = bar + 1
+            if bars[bar].ending != nil { while end < movement.upperBound, bars[end].ending != nil, bars[end].opens != true { end += 1 } }
+            out.append(start..<end)
+            start = end
+        }
+        return out
+    }
 
-    /// The bars written out as they are played, one after the other, to be read and practised in one go; `bars`: which bar of the page each of them is.
-    var writtenOut: (sheet: Sheet, bars: [Int]) {
-        let order = order
-        guard var out = order.first.map({ excerpt($0..<$0 + 1) }) else { return (self, []) }
+    /// Whether the page is played in another order than bar after bar.
+    var hasRepeats: Bool { hasRepeats(bars.indices) }
+    func hasRepeats(_ chosen: Range<Int>) -> Bool { order(chosen) != Array(chosen) }
+
+    /// A place where the music goes on at another bar than the next one on the page. `at`: which of the bars written out it is; `name`: what is said above it.
+    struct Way: Equatable { let at: Int, name: String, isBack: Bool }
+
+    /// Bars written out as they are played, one after the other, to be read and practised in one go; `bars`: which bar of the page each of them is.
+    var writtenOut: (sheet: Sheet, bars: [Int], ways: [Way]) { writtenOut(bars.indices) }
+    func writtenOut(_ chosen: Range<Int>) -> (sheet: Sheet, bars: [Int], ways: [Way]) {
+        let played = played(chosen), order = played.map(\.bar)
+        guard var out = order.first.map({ excerpt($0..<$0 + 1) }) else { return (self, [], []) }
         out.bars = []
         // What follows on the page stays together: slurs and ties go on in it, and only where the music jumps it begins anew with its clefs, key and metre.
         var from = 0
@@ -70,15 +100,39 @@ extension Sheet {
             out.bars += excerpt(order[from]..<order[to - 1] + 1).bars
             from = to
         }
-        for bar in out.bars.indices {
-            (out.bars[bar].opens, out.bars[bar].closes, out.bars[bar].ending) = (nil, nil, nil)
-            out.bars[bar].signs?.removeAll { ["jump", "segno", "coda"].contains($0.name) }
+        // The signs for a repeat stand where it is still to come: the second time the music goes on there.
+        var isBack = false
+        for place in order.indices {
+            if played[place].by == .capo || played[place].by == .segno { isBack = true }
+            if isBack || played[place].by == .again { out.bars[place].opens = nil }
+            // The name of a part stands there once: again it would begin another one.
+            if order[..<place].contains(order[place]) { out.bars[place].isFirst = nil; out.bars[place].signs?.removeAll { $0.name == "movement" && $0.tick == 0 } }
+            if place + 1 == order.count || played[place + 1].by != .again { out.bars[place].closes = nil }
         }
-        return (out, order)
+        let ways = order.indices.compactMap { place -> Way? in
+            guard let by = played[place].by else { return nil }
+            let number = number(order[place]), bar = number == 0 ? "the upbeat" : "bar \(number)"
+            return switch by {
+            case .again: Way(at: place, name: "Repeat from \(bar)", isBack: true)
+            case .capo: Way(at: place, name: "Da capo: back to \(bar)", isBack: true)
+            case .segno: Way(at: place, name: "Dal segno: back to \(bar)", isBack: true)
+            case .ending: Way(at: place, name: "\(bars[order[place]].ending.map { "Ending \($0.trimmingCharacters(in: CharacterSet(charactersIn: " .")))" } ?? "On"): \(bar)", isBack: false)
+            case .coda: Way(at: place, name: "Coda: \(bar)", isBack: false)
+            }
+        }
+        return (out, order, ways)
     }
 
-    /// Where these bars of the page, played one after the other, go at another tempo than the first bar of the piece: as parts of it.
+    /// Quarter notes a minute at the beginning of a bar.
+    func speed(at bar: Int) -> Double {
+        var now = Double(tempo)
+        for (number, own) in bars[...bar].enumerated() { for sign in own.signs ?? [] where number < bar || sign.tick == 0 { if let speed = sign.speed { now = speed } } }
+        return now
+    }
+
+    /// Where these bars of the page, played one after the other, go at another tempo than the first of them: as parts of it.
     func bends(_ bars: [Int]) -> [Bend] {
+        let tempo = bars.first.map(speed) ?? Double(tempo)
         var speeds: [Double] = [], now = Double(tempo)
         for bar in self.bars.indices { speeds.append(now); for sign in self.bars[bar].signs ?? [] { if let own = sign.speed { now = own } } }
         var out: [Bend] = [], at = 0
@@ -86,7 +140,7 @@ extension Sheet {
             let whole = ticks(of: bar), changes = (self.bars[bar].signs ?? []).compactMap { sign in sign.speed.map { (tick: min(whole, sign.tick), speed: $0) } }.sorted { $0.tick < $1.tick }
             var from = 0, speed = speeds[bar]
             for next in changes + [(whole, 0)] {
-                let part = min(4, max(0.25, speed / Double(max(1, tempo))))
+                let part = min(4, max(0.25, speed / max(1, tempo)))
                 if next.tick > from, abs(part - 1) > 0.01 {
                     if let last = out.last, last.end == at + from, last.to == part { out[out.count - 1] = Bend(start: last.start, end: at + next.tick, from: part, to: part) } else { out.append(Bend(start: at + from, end: at + next.tick, from: part, to: part)) }
                 }
@@ -118,16 +172,16 @@ extension Sheet {
     }
 
     /// `tempo`: of the first bar; signs for another one change it in the same measure.
-    func clock(tempo: Int, _ manner: Manner = Manner()) -> Clock { pass(tempo: tempo, manner).clock }
+    func clock(tempo: Int, order: [Int]? = nil, _ manner: Manner = Manner()) -> Clock { pass(tempo: tempo, order, manner).clock }
 
     /// Each bar as it comes, with the seconds at each of its ticks.
-    private func pass(tempo: Int, _ manner: Manner) -> (clock: Clock, bars: [(bar: Int, first: Int, count: Int)]) {
+    private func pass(tempo: Int, _ order: [Int]?, _ manner: Manner) -> (clock: Clock, bars: [(bar: Int, first: Int, count: Int)]) {
         var clock = Clock(swung: manner.isPlain || !bars.contains { $0.swing ?? 0 > 0 } ? nil : swung(tempo: tempo)), rows: [(bar: Int, first: Int, count: Int)] = []
         let begins = begins, share = Double(tempo) / Double(max(1, self.tempo))
         // What the page says on the way to each bar holds there also after a jump.
         var speeds: [Double] = [], now = Double(self.tempo)
         for bar in bars.indices { speeds.append(now); for sign in manner.isPlain ? [] : bars[bar].signs ?? [] { if let own = sign.speed { now = own } } }
-        for bar in manner.isPlain ? Array(bars.indices) : order {
+        for bar in manner.isPlain ? Array(bars.indices) : order ?? self.order {
             let whole = ticks(of: bar), first = clock.spans.count
             var speed = speeds[bar], longer: [(from: Int, to: Int)] = [], pauses: Set<Int> = []
             for voice in manner.isPlain ? [] : bars[bar].voices {
@@ -154,8 +208,9 @@ extension Sheet {
     }
 
     /// The notes by seconds at so many quarter notes a minute, those tied together as one.
-    func sounding(tempo: Int, staff: Int? = nil, _ manner: Manner = Manner()) -> [Sounding] {
-        let (clock, rows) = pass(tempo: tempo, manner), begins = begins
+    /// `order`: the bars as they come, if not as the whole of it is played.
+    func sounding(tempo: Int, staff: Int? = nil, order: [Int]? = nil, _ manner: Manner = Manner()) -> [Sounding] {
+        let (clock, rows) = pass(tempo: tempo, order, manner), begins = begins
         var out: [Sounding] = [], open: [Int: Int] = [:], pedals: [(time: Double, isDown: Bool)] = []
         let velocity = loudness
         for (row, own) in rows.enumerated() {

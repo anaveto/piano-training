@@ -128,31 +128,33 @@ struct VerdictPanel: View {
 }
 
 /// Whether the player's own verdict comes first: of one training, or of all in a list.
-struct VerdictRows: View {
-    @Binding var settings: Settings
+struct VerdictRows: Rowed {
+    @Stored var settings
     var subject: Subject?
-    static let about = "After each exercise or answer you say first whether it was right, and if not, where it went wrong. Then the app shows its own verdict beside yours. The app's counts for levels, tempo and Automatic practice; where yours is another one, “Mine is right” makes yours count."
+    static let about = "After each exercise or answer you say first whether it was right, and if not, where it went wrong. Then the app shows its own verdict beside yours. In free tempo nothing is judged, so you are not asked. The app's counts for levels, tempo and Automatic practice; where yours is another one, “Mine is right” makes yours count."
 
-    var body: some View {
+    var rows: some Part {
         if let subject {
             Section {
-                if subject.hasVerdict { Toggle("Your own verdict first", Self.about + (subject == .others ? " In a check-up it does not ask." : ""), isOn: asks(subject)) }
-                if !subject.hasVerdict || settings.asksVerdict(subject) { nearness }
+                Only(subject.hasVerdict) { Toggle("Your own verdict first", Self.about + (subject == .others ? " In a check-up it does not ask." : ""), isOn: asks(subject)) }
+                Aside { if !subject.hasVerdict || settings.asksVerdict(subject) { nearness } }
             }
         } else {
             Section {
-                HStack(spacing: 24) {
-                    Button("All") { (settings.verdictEverywhere, settings.verdictIn) = (true, []) }
-                    Button("None") { (settings.verdictEverywhere, settings.verdictIn) = (false, []) }
+                Aside {
+                    HStack(spacing: 24) {
+                        Button("All") { (settings.verdictEverywhere, settings.verdictIn) = (true, []) }
+                        Button("None") { (settings.verdictEverywhere, settings.verdictIn) = (false, []) }
+                    }
+                    .buttonStyle(.borderless)
                 }
-                .buttonStyle(.borderless)
-                ForEach(Subject.there.filter(\.hasVerdict)) { Toggle($0.title, nil, isOn: asks($0)) }
+                Each(Subject.there.filter(\.hasVerdict)) { Toggle($0.title, "The app asks for your verdict in this training.", isOn: asks($0)) }
                 nearness
-            } header: { Text("Your own verdict first") } footer: { Text(Self.about) }
+            } footer: { Text(Self.about) }
         }
     }
 
-    private var nearness: some View {
+    private var nearness: some Row {
         Choice("A mistake counts as found when you mark", "How near your mark has to be to the mistake, in the same hand. For a key too many either hand counts.", Nearness.allCases, $settings.verdictNear) { $0.rawValue }
     }
 
@@ -160,16 +162,16 @@ struct VerdictRows: View {
 }
 
 /// What the app says without being asked: when, how and for how long.
-struct NoticeRows: View {
-    @Binding var settings: Settings
+struct NoticeRows: Rowed {
+    @Stored var settings
 
-    var body: some View {
+    var rows: some Part {
         let first = Settings.first
         Section {
             Number("Suggests a break after", "The same reminder outside Automatic practice, which has its own number. It comes before the next exercise or question, never during one.", usual: first.otherBreak, $settings.otherBreak, 0...120, step: 5) { $0 == 0 ? "never" : "\($0) min" }
             Number("Time without practice that is a break", "After this long the minutes until the next reminder begin anew.", usual: first.breakLength, $settings.breakLength, 1...30) { "\($0) min" }
             Toggle("Messages wait for you", "A message stands in the middle of the page, and practice waits before the count-off until you take it away. Off: it stands at the upper edge and stops nothing.", isOn: $settings.noticeHolds)
-            if !settings.noticeHolds { Number("A message stands for", "Then it goes by itself; with the first key, a tap or the pedal it goes earlier.", usual: first.noticeSeconds, $settings.noticeSeconds, 3...30) { "\($0) s" } }
-        } header: { Text("Breaks and messages") } footer: { Text("How messages look holds for Automatic practice, too.") }
+            When(!settings.noticeHolds, "Messages wait for you", "off") { Number("A message stands for", "Then it goes by itself; with the first key, a tap or the pedal it goes earlier.", usual: first.noticeSeconds, $settings.noticeSeconds, 3...30) { "\($0) s" } }
+        } footer: { Text("How messages look holds for Automatic practice, too.") }
     }
 }

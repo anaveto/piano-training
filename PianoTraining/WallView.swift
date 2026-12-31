@@ -1,31 +1,39 @@
 import SwiftUI
 
 /// The exercises of a training whose speed is pushed, and before them what one at a wall has today (Wall.swift). On the page of an exercise the trial can be asked for.
-struct Walls<Exercises: View>: View {
+struct Walls<Exercises: View>: OpenPage {
     private struct Stop: Identifiable { let id = UUID(), own: Walled, wall: Wall, isAsked: Bool }
     /// `between`: one page has let go of the keys before the next one takes them.
-    private enum Showing { case wall(Stop), between(Stop?), exercises }
+    private enum Showing { case opening, wall(Stop), between(Stop?), exercises }
 
-    private let player: Player, statistics: Statistics, course: Course, settings: Settings, practice: Practice?
+    private let player: Player, statistics: Statistics, course: Course, settings: Settings, practice: Practice?, subject: Subject, waiting: Bool, item: String?, pick: UUID?
     private let exercises: (Bool, @escaping StopButton.Ask) -> Exercises
-    @State private var showing: Showing
+    @State private var showing = Showing.opening
     /// Whether the page waits for the pedal: only the first one.
     @State private var waits: Bool
 
-    /// `item`: the passage of Fingering that was chosen by hand.
-    init(_ player: Player, _ statistics: Statistics, _ course: Course, _ settings: Settings, waiting: Bool, practice: Practice? = nil, item: String? = nil, @ViewBuilder exercises: @escaping (_ waits: Bool, _ ask: @escaping StopButton.Ask) -> Exercises) {
+    /// `item`: the passage of Fingering that was chosen by hand, with the tap that chose it.
+    init(_ player: Player, _ statistics: Statistics, _ course: Course, _ settings: Settings, waiting: Bool, practice: Practice? = nil, item: String? = nil, pick: UUID? = nil, @ViewBuilder exercises: @escaping (_ waits: Bool, _ ask: @escaping StopButton.Ask) -> Exercises) {
         (self.player, self.statistics, self.course, self.settings, self.practice, self.exercises) = (player, statistics, course, settings, practice, exercises)
+        (subject, self.waiting, self.item, self.pick) = (course.subject, waiting, item, pick)
         _waits = State(initialValue: waiting)
+    }
+
+    nonisolated static func == (one: Self, other: Self) -> Bool { one.subject == other.subject && one.waiting == other.waiting && one.practice === other.practice && one.pick == other.pick && one.settings == other.settings }
+
+    /// Its music is made only when the page opens.
+    private func open() {
         let isAutomatic = switch course.subject { case .technique: settings.autoTechnique; case .fingers: settings.autoFingers; case .rhythm: settings.autoRhythm; case .harmony: settings.autoHarmony; default: true }
         let id = item.map(Course.id(fingers:)) ?? "", picked = Speeds.shared.stops[id].flatMap { settings.wall.isOn && $0.isDue(course.today()) ? (id: id, wall: $0) : nil }
         let due = isAutomatic ? course.wallTurn : picked, own = due.flatMap { course.walled($0.id, $0.wall) }
         if let due, own == nil { log.error("wall without music: \(due.id, privacy: .public)") }
-        _showing = State(initialValue: own.map { .wall(Stop(own: $0, wall: due!.wall, isAsked: false)) } ?? .exercises)
+        showing = own.map { .wall(Stop(own: $0, wall: due!.wall, isAsked: false)) } ?? .exercises
     }
 
     var body: some View {
         ZStack {
             switch showing {
+            case .opening: Color.paper.task { open() }
             case .wall(let stop): WallPage(Waller(player, statistics, course, stop.own, stop.wall, isAsked: stop.isAsked), settings, waiting: waits, practice: practice) { (waits, showing) = (false, .between(nil)) }.id(stop.id)
             case .between(let next): Color.paper.task { showing = next.map { .wall($0) } ?? .exercises }
             case .exercises: exercises(waits) { id, key, tempo in
@@ -66,7 +74,7 @@ private struct WallPage: View {
             .padding(24)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .work(waller, settings, waiting: waiting, practice: practice) { waller.start(settings, waiting: $0) }
-            .background(Color.paper)
+            .onPaper()
             .navigationTitle(practice != nil ? "Automatic practice" : waller.course.subject.title)
             .navigationBarTitleDisplayMode(.inline)
             .onChange(of: waller.isDone) { if waller.isDone { done() } }
@@ -217,7 +225,7 @@ struct WallStage: View {
             }
         case .trial, .ways, .place:
             VStack(spacing: 10) {
-                Text(waller.beat.map { $0 < 0 ? "\(-$0)" : " " } ?? " ").font(.largeTitle.bold()).monospacedDigit()
+                if waller.asksDone { DoneButton(keys: settings[act: .confirm], action: waller.done) } else { Text(waller.beat.map { $0 < 0 ? "\(-$0)" : " " } ?? " ").font(.largeTitle.bold()).monospacedDigit() }
                 Text(counted).foregroundStyle(.secondary)
                 Button("Not now") { waller.later() }.buttonStyle(.tall)
             }
@@ -232,7 +240,7 @@ struct WallStage: View {
     }
 
     private var counted: String {
-        let tempo = waller.next.map { waller.own.named($0.tempo) }, number: String?
+        let tempo = waller.free ?? waller.next.map { waller.own.named($0.tempo) }, number: String?
         switch waller.phase {
         case .trial: number = waller.trial.flatMap { trial in trial.next.map { "Group \($0.group + 1) of \(trial.groups.count)" } }
         case .ways: number = waller.both.map { "Round \(min($0.number + 1, $0.rounds.count)) of \($0.rounds.count)" }

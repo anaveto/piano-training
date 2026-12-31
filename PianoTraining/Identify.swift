@@ -427,12 +427,14 @@ struct Heard {
     mutating func begin() { zero = nil }
 
     mutating func key(_ key: Int, _ isDown: Bool, _ time: Double) {
+        // Struck again, it ends what it still held.
+        if let index = down.removeValue(forKey: key), let zero { notes[index].length = max(0.02, time - zero - notes[index].time) }
         if isDown {
             let from = zero ?? time - (notes.map { $0.time + $0.length }.max().map { $0 + 1 } ?? 0)
             zero = from
             down[key] = notes.count
             notes.append(.init(time: time - from, key: key, length: 0.1))
-        } else if let index = down.removeValue(forKey: key), let zero { notes[index].length = max(0.02, time - zero - notes[index].time) }
+        }
     }
 
     mutating func end() { (down, zero) = ([:], nil) }
@@ -452,7 +454,7 @@ struct Known: Codable, Identifiable {
     }
     var score: Identifier.Score { .init(notes.filter { $0.count == 3 }.map { .init(time: $0[0], key: Int($0[1]), length: $0[2]) }) }
 
-    static func read(_ folder: URL = .applicationSupportDirectory) -> [Known] { Kept.read([Known].self, folder.appending(path: "known.json"), "The pieces you named") ?? [] }
+    static func read(_ folder: URL = .applicationSupportDirectory) -> [Known] { Kept.read([Known].self, folder.appending(path: "known.json"), "the pieces that you named") ?? [] }
     static func write(_ all: [Known], _ folder: URL = .applicationSupportDirectory) throws {
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         try Kept.write(JSONEncoder().encode(all), to: folder.appending(path: "known.json"))

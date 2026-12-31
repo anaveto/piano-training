@@ -29,3 +29,5 @@ target/
 *.data
 # The drums, the bass and the strings (tools/cut-band.py), out of a file of its own.
 Band.sf2
+# Two clicks for the metronome that are not free (README.md).
+/PianoTraining/Click*.wav

@@ -119,14 +119,19 @@ struct Ability: Identifiable, Hashable {
     static func signature(_ sharps: Int) -> String { sharps == 0 ? "r.signs.0" : "r.\(sharps > 0 ? "sharps" : "flats").\(abs(sharps) > 3 ? 4 : 1)" }
 
     /// What makes each note of a line of music hard to read. A quarter has 480 ticks.
-    /// `isScore`: on more than two staves, where nothing stands far from them.
-    static func reading(_ notes: [(tick: Int, key: Int, staff: Int)], in key: MusicKey, isScore: Bool = false) -> [Set<String>] {
-        var out = notes.map { note -> Set<String> in
+    /// `isScore`: on more than two staves, where nothing stands far from them. `drawn`: the staff and the ledger lines of each note on the page
+    /// (`Piece.drawn`); where that is not known, the place without octave lines and in the usual clef.
+    static func reading(_ notes: [(tick: Int, key: Int, staff: Int)], in key: MusicKey, isScore: Bool = false, drawn: [(staff: Int, ledgers: Int)?] = []) -> [Set<String>] {
+        var out = notes.enumerated().map { number, note -> Set<String> in
             var own: Set = ["r", signature(key.sharps), note.staff == 0 ? "r.right" : "r.left"]
             let (written, sign) = key.written(note.key), low = note.staff == 0 ? 30 : 18
             if sign { own.insert("r.accidentals") }
+            var ledger: String?
             // Middle C, written the same in both staves, is no trouble.
-            if isScore { own.insert("r.score") } else if written.step == 28 {} else if written.step > low + 9 { own.insert("r.ledger.\(note.staff).up") } else if written.step < low - 1 { own.insert("r.ledger.\(note.staff).down") }
+            if isScore { own.insert("r.score") } else if let own = drawn.indices.contains(number) ? drawn[number] : nil {
+                if own.ledgers != 0, written.step != 28 || abs(own.ledgers) > 1 { ledger = "r.ledger.\(own.staff).\(own.ledgers > 0 ? "up" : "down")" }
+            } else if written.step == 28 {} else if written.step > low + 9 { own.insert("r.ledger.\(note.staff).up") } else if written.step < low - 1 { own.insert("r.ledger.\(note.staff).down") }
+            if let ledger { own.insert(ledger) }
             if [160, 320].contains(note.tick % 480) || [80, 160].contains(note.tick % 240) { own.insert("r.triplets") } else if note.tick % 240 == 120 { own.insert("r.sixteenths") }
             return own
         }
@@ -226,7 +231,7 @@ final class SkillMap {
 
     private struct Kind: Decodable { let kind: String }
     private struct Answer: Decodable { let notes: [Int]?, chord: String?, symbol: String?, played: [Int], right: Bool }
-    private struct Exercise: Decodable { let exercise: String, key: Int, hand: Int?, notes: [[Int]]; let share: Double?, shade: String?, shaded: Double?, even: Double?, figures: [String: [Double]]? }
+    private struct Exercise: Decodable { let exercise: String, key: Int, hand: Int?, notes: [[Int]]; let share: Double?, shade: String?, shaded: Double?, even: Double?, figures: [String: [Double]]?, again: Bool? }
 
     /// Counts a line of the record.
     nonisolated static func count(_ line: Data, in rows: inout Rows) {
@@ -255,6 +260,8 @@ final class SkillMap {
             if let symbol = answer.symbol, symbol != chord.symbol { ids.append("c.written") }
             add(ids, answer.right ? 1 : 0)
         } else if let exercise = try? decoder.decode(Exercise.self, from: line) {
+            // What was at sight counted the first time.
+            if exercise.again == true { return }
             let notes = exercise.notes.filter { $0.count > 3 && $0[3] >= 0 }
             guard !notes.isEmpty else { return }
             let parts = exercise.exercise.split(separator: ":").map(String.init)
@@ -266,7 +273,7 @@ final class SkillMap {
             var ids: [String] = []
             switch kind {
             case "reading", "free", "passage", "piece":
-                for (own, note) in zip(Ability.reading(notes.map { ($0[0], $0[1], $0[2]) }, in: MusicKey(rawValue: exercise.key), isScore: ["reading", "free"].contains(kind) && parts.last?.contains("/") == true), notes) { add(own, Double(note[3]) / 2) }
+                for (own, note) in zip(Ability.reading(notes.map { ($0[0], $0[1], $0[2]) }, in: MusicKey(rawValue: exercise.key), isScore: ["reading", "free"].contains(kind) && parts.last?.contains("/") == true, drawn: notes.map { $0.count > 8 ? ($0[7], $0[8]) : nil }), notes) { add(own, Double(note[3]) / 2) }
                 return
             case "rhythm":
                 ids = ["h"] + (parts.first.map { [Ratio($0) != nil ? "h.ratio.\($0)" : "h.\($0)"] } ?? [])
