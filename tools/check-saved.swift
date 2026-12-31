@@ -6,6 +6,7 @@ import Foundation
 var bad = 0
 func expect(_ name: String, _ ok: Bool) { print(ok ? "ok  " : "BAD ", name); if !ok { bad += 1 } }
 @MainActor func go() throws {
+    guard CommandLine.arguments.count > 1, FileManager.default.fileExists(atPath: CommandLine.arguments[1] + "/settings.plist") else { print("BAD  no FOLDER with settings.plist is given"); exit(1) }
     let folder = URL(fileURLWithPath: CommandLine.arguments[1]), root = folder.appending(path: "Application Support")
     let saved = try PropertyListSerialization.propertyList(from: Data(contentsOf: folder.appending(path: "settings.plist")), format: nil) as! [String: Any]
     UserDefaults.standard.setVolatileDomain(saved, forName: UserDefaults.argumentDomain)

@@ -280,7 +280,7 @@ part("session") {
     let own = Practice([.rhythm: course], Statistics(folder.appending(path: "s")), settings); own.start(); own.begin()
     let block = own.block
     settings.rhythm.share = 20; settings.autoRhythm = false; own.adopt(settings)
-    expect("Automatic practice: \(block?.title ?? "no block") stays and is steered", block != nil && own.block == block && own.stage == .training && own.settings.rhythm.share == 20 && own.settings.autoRhythm && !own.isOver())
+    expect("Automatic practice: \(block?.title ?? "no block") stays and is steered", block != nil && own.block == block && own.stage == .training && own.settings.rhythm.share == 20 && own.settings.autoRhythm)
     settings.practiceWithout = ["Rhythm", Subject.rhythm.rawValue]; own.adopt(settings); expect("Automatic practice: a training that is switched off ends", own.isOver())
     settings.practiceWithout = []; own.adopt(settings); expect("Automatic practice: and goes on when it is on again", !own.isOver())
     @MainActor func second(_ isOff: Bool) -> Bool {

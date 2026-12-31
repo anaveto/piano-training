@@ -1745,7 +1745,7 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
         Clock.now = 3000; Speeds.shared = Speeds(isKept: false)
         // With a beat from the first round on: one in free tempo has no end that could be waited for (below).
         var settings = Settings(); (settings.tempo, settings.gap, settings.gapSame, settings.rhythm.practice, settings.harmony.practice, settings.once) = (tempo, 8, 4, .beat, .beat, true)
-        let (reader, _, statistics, hand) = session(subject, settings), practice = Practice([subject: reader.course], statistics, settings)
+        let (reader, _, statistics, hand) = session(subject, settings), practice = Practice([subject: reader.course], statistics, settings, .init(isKept: false))
         practice.now = { Date(timeIntervalSince1970: Clock.now) }
         practice.start(); practice.begin()
         let day = statistics.today(subject, now: practice.now())

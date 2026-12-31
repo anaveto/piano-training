@@ -213,6 +213,7 @@ let left: [(places: String, why: String)] = [
     ("practiceLong technique.groupsADay technique.keysADay technique.step playing.step playing.first playing.newKeys push.first push.confirms push.clean push.failed push.step push.alone push.fallen push.tries", "one exercise in one key at a time, up its ladder"),
     ("isTheory place met", "says what a training is, nobody chooses it"),
     ("theory.given", "Theory gives no first note"),
+    ("practiceShort practiceStall practiceGap practiceOpen", "a session has one length, what waited longest comes first, and what is weak keeps nothing new out"),
 ]
 
 /// Each value of an earlier version is another one than at first: it is read, and stands where it did or moves on.

@@ -257,6 +257,8 @@ func expect(_ name: String, _ ok: Bool) { print(ok ? "ok  " : "BAD ", name); if 
     (Speeds.shared, Shades.shared) = (Speeds(isKept: false), Shades(isKept: false))
     Speeds.shared.today = { day }; Shades.shared.today = { day }
     let drills = course(.technique), push = Push()
+    // As in Automatic practice.
+    drills.hasOneKey = true
     drills.reach("major:run", 300)
     /// Plays one until it is put away; `able`: notes a minute that are clean.
     var marks = false
