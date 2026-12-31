@@ -16,7 +16,7 @@ sed -E '/^struct .*: Rowed \{/,/^\}/d; /^private struct ActRow/,/^}/d; /^extensi
 # A Mac has no keyboard on its screen.
 sed -E '/toolbarBackground/d; s/\[\(UIResponder.*, false\)\]/[(Notification.Name, Bool)]()/' $app/Palette.swift > $build/Palette.swift
 cp $root/tools/check-scroll.swift $build/main.swift
-parts=(${(f)"$(grep -LE '@main|Settings\.load\(\)|: (View|OpenPage) \{|: View, |^import (CoreMIDI|CoreBluetooth|UIKit|VisionKit|PhotosUI)|class (Player|Soloist)\b' $app/*.swift | grep -v Palette.swift)"} $app/{Guide,Reasons,TurnSign,WayMarks,WorkTime}.swift)
+parts=(${(f)"$(grep -LE '@main|Settings\.load\(\)|: (View|OpenPage) \{|: View, |^import (CoreMIDI|CoreBluetooth|UIKit|VisionKit|PhotosUI)|class (Player|PlayerRun|Midi|Soloist)\b' $app/*.swift | grep -v Palette.swift)"} $app/{Guide,Reasons,TurnSign,WayMarks,WorkTime}.swift)
 xcrun swiftc -Onone -swift-version 5 -target arm64-apple-macos15.0 -I $root/Verovio/include -L $root/Verovio/macosx -o $build/check-scroll $build/*.swift $root/tools/session/sim.swift $parts
 ln -s $app/*.(bank|scores|leads|pieces|otf) $root/Verovio/data $build
 # Three at a time.

@@ -224,6 +224,19 @@ struct Takeover {
         if isFirst, let id = UserDefaults.standard.string(forKey: "keyboardID") { pair(id, UserDefaults.standard.string(forKey: "keyboardName") ?? "MIDI keyboard") } else { take() }
     }
 
+    /// From now on the settings, wherever they stand, are those of the keyboard in use. `next`: the first page tells anew what comes next. `measure`: it is looked at what lies on few keys.
+    func serve(_ read: @escaping () -> Settings, _ write: @escaping (Settings) -> Void, next: @escaping () -> Void, measure: @escaping () -> Void) {
+        adopt = { used, most in
+            let before = read()
+            var now = before
+            now.adopt(used, most: most)
+            write(now)
+            if (now.keyCount, now.mostKeys, now.practiceWithout, now.practiceWithoutAreas) != (before.keyCount, before.mostKeys, before.practiceWithout, before.practiceWithoutAreas) { next() }
+            if !now.room.isWhole { measure() }
+        }
+        begin(read())
+    }
+
     /// Without any the app goes by all 88 keys.
     private func take() { adopt?(book.current, book.all.map(\.keys).max() ?? 88) }
 

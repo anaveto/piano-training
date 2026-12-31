@@ -160,16 +160,6 @@ struct KeyboardRow: View {
     }
 }
 
-extension Midi {
-    var problem: String? {
-        switch bluetooth {
-        case .poweredOff: "Bluetooth is off."
-        case .unauthorized: "Bluetooth is not allowed: Settings › Apps › Piano Training › Bluetooth."
-        default: nil
-        }
-    }
-}
-
 /// All settings there are: the top page of the menu, and below it every other one.
 struct SettingsPages: Rowed {
     let midi: Midi, player: Player, statistics: Statistics
