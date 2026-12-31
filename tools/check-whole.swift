@@ -1,6 +1,6 @@
 // Whole tunes by ear: each one can be built up phrase by phrase in its key; played in one's own way it is recognised, and what is no tune, half of it or without its chords is not.
 //   tools/session/build.sh OUT tools/check-whole.swift -O     with the keys of tools/player.swift
-//   check-whole FOLDER [PART PARTS]
+//   check-whole [PART PARTS] [why], or: check-whole look
 import Foundation
 import os
 
@@ -8,7 +8,7 @@ let log = Logger(subsystem: "check", category: "whole")
 setvbuf(stdout, nil, _IOLBF, 0)
 var bad = 0
 func expect(_ name: String, _ isRight: Bool, _ more: String = "") { print(isRight ? "ok  " : "BAD ", name, more); if !isRight { bad += 1 } }
-let arguments = CommandLine.arguments, part = arguments.count > 3 ? Int(arguments[2])! : 0, parts = arguments.count > 3 ? Int(arguments[3])! : 8
+let arguments = CommandLine.arguments, (part, parts) = arguments.count > 2 ? CommandLine.part(1) : (0, 8)
 
 var t0 = Date()
 let book = LeadBook.shared

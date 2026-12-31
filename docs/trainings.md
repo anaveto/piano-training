@@ -222,7 +222,7 @@ By imitation first. The app plays bass and chords, and a short idea over them.
 - Ideas of one's own come where imitation went well: over that progression, in that key and with those notes. The next progression begins with copying again. “What you do with an idea” keeps to one of these from the beginning on, also in the automatic mode.
 - The ideas come from the tunes of Lead sheets, those first that many tunes have. Without these files the app makes them up.
 - The idea is only heard; a setting puts it on the staff. Without “Listen first” it is copied from the staff, or together with the app.
-- An idea to copy, and the four bars that answer the app's, stay until they go well, for four tries at most, as in Sight reading. In free tempo the app plays its part first, and then the player has all the time.
+- An idea to copy, and the four bars that answer the app's, stay until they go well, for four tries at most, as in Sight reading. In free tempo the app plays its part first, and then, without a count-off, the player has all the time.
 - While an idea is copied each key has the color of what it counts for: green within a third of a beat, yellow up to two thirds, red for a key that is not in it. After it the app says how many of its notes were right, and where it stands on the staff also which was the first that was not.
 - Ways to play: with two notes only; with the notes of each chord, over new chords one of them, then two, then all; with its scale; from third or seventh to third or seventh; in turn with the app every four bars, where the last bar of the app's four counts down to the player's; with a short motif that is carried through; or with altered scales over the chords that lead home.
 - From one chord up to all 81 progressions, in every key.
@@ -268,8 +268,10 @@ Dynamics belong to Scales and exercises, Learn a piece and Sight reading.
 
 ## Keyboards
 
-- A keyboard that is on for the first time is offered on the home page, with the number of keys that its name tells; the number can be changed before "Pair" is tapped, and later under Settings, Sound and keyboard. The cross at its side: it is not offered again.
-- All paired keyboards stand on the home page. A tap on one of them takes it. Where the one in use is off for 3 seconds and another one is on, that one is taken. One that was tapped while it was off is waited for until the app is left.
+- A keyboard that is on for the first time is offered on the home page, with the number of keys that its name tells; the number can be changed before "Pair" is tapped, and later under Settings, Sound and keyboard. The cross at its side: it is not offered again, stands beside the paired ones as "Not paired", and a tap pairs it.
+- A keyboard with several ports is one keyboard. A paired one that comes another way, on its cable instead of by Bluetooth, is the same one where both names tell the same model. Two of one model on two cables are two.
+- All paired keyboards stand on the home page. A tap on one of them takes it. While none is connected, a paired one that comes on is connected by itself, on every page; the one that was used last goes first where it comes within 3 seconds. One that is connected is never left. One that was tapped while it was off is waited for until another one comes on or the app is left.
 - Each keyboard has its own sound setting, its own trainings in Automatic practice and its own number of keys. They come with it.
+- A key counts at the moment that the keyboard's own clock tells. The clock of some stands, as that of the SMK25Mini by Bluetooth: there a key counts when it arrives.
 - Nothing asks for a key that is not there. The app looks for a key, a voicing or an extract that lies on the keyboard, or takes fewer octaves; a rhythm on notes comes in another key or on other notes, and is tapped where none lie there. On fewer than 88 keys sheet music is right in any octave, because buttons move the keys of a small keyboard; the page says where it lies.
 - What does not fit at all waits for a keyboard with more keys: its results, levels and days stay as they are. So does a check-up, as long as a larger keyboard is paired. An exercise that is learned in the keys that lie on a small keyboard comes again on a larger one, in the others. A piece says how many keys it needs.

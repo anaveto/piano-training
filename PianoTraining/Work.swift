@@ -29,6 +29,8 @@ enum Turn: Equatable { case listen, soon(Int), play }
     func guide(_ settings: Settings) -> Guide?
     /// What is played now ends only when the player says so.
     var asksDone: Bool { get }
+    /// Nothing was played in it yet: the pedal pauses.
+    var awaitsKey: Bool { get }
     func done()
     /// What was heard is looked for: when the player says so, it is heard once more.
     var asksAgain: Bool { get }
@@ -51,6 +53,7 @@ extension Engine {
     var isTapped: Bool { get { false } set {} }
     var hasBeat: Bool { true }
     var asksDone: Bool { false }
+    var awaitsKey: Bool { false }
     func done() {}
     var asksAgain: Bool { false }
     func replay() {}
@@ -222,8 +225,8 @@ struct WorkPage: ViewModifier {
                     return true
                 }
                 guard act == .confirm else { return false }
-                // In free tempo it says that the round is over, or that what is looked for is to be heard once more: a pause is the button's there.
-                if !isOn || midi.pressed != 64 || !engine.usesRightPedal { if running, engine.asksDone { engine.done() } else if running, engine.asksAgain { engine.replay() } else { toggle() } }
+                // In free tempo it says, once a key was struck, that the round is over, or that what is looked for is to be heard once more: a pause is the button's there.
+                if !isOn || midi.pressed != 64 || !engine.usesRightPedal { if running, engine.asksDone, !engine.awaitsKey { engine.done() } else if running, engine.asksAgain { engine.replay() } else { toggle() } }
                 return true
             }
             .onAppear {

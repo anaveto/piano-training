@@ -18,6 +18,7 @@ func play(_ count: Int, _ length: Double, four: Int = 4, hands: Int = 2, time: D
 
 @main struct Check {
     static func main() {
+        steady()
         let limits = Strict(), fast = 15.0 / 140
         func share(_ make: () -> [Evenness.Stroke], _ right: (Evenness) -> Bool) -> Int { (0..<400).filter { _ in right(Evenness(make(), limits)) }.count / 4 }
         /// `or`: the same fault in other words, where one of its notes is far off by itself.
@@ -61,7 +62,7 @@ func play(_ count: Int, _ length: Double, four: Int = 4, hands: Int = 2, time: D
         let slow = Evenness(play(8, 1, four: 1, hands: 1, time: 25), limits)
         say(slow.faults.isEmpty, "slow notes are left to the beat")
         guard CommandLine.arguments.count > 1 else { return done() }
-        let recorded = try! JSONDecoder().decode([[[Double]]].self, from: Data(contentsOf: URL(fileURLWithPath: CommandLine.arguments[1])))
+        let recorded = reading(CommandLine.arguments[1]) { try JSONDecoder().decode([[[Double]]].self, from: Data(contentsOf: CommandLine.file(1))) }
         for own in recorded {
             // No metronome: the line through all of it stands for the beat.
             let first = own[0][1], length = (own.last![1] - first) / Double(own.count - 1)

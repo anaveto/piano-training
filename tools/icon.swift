@@ -1,4 +1,5 @@
-// The app's icon: a key for each of the six areas of the home page, in colours of the app, on its paper.  swift icon.swift icon.png
+// The app's icon: a key for each of the six areas of the home page, in colours of the app, on its paper.
+//   tools/session/build.sh OUT tools/icon.swift; OUT icon.png
 import AppKit
 let colours = [0xE6B27F, 0x88B8DA, 0xB69ED4, 0x8FC8BF, 0xE49690, 0x9DBF8E], paper = 0xFBF4E8, ink = 0x57504A
 let context = CGContext(data: nil, width: 1024, height: 1024, bitsPerComponent: 8, bytesPerRow: 0, space: CGColorSpace(name: CGColorSpace.sRGB)!,
@@ -17,4 +18,5 @@ for (index, off) in [(1, -0.08), (2, 0.08), (4, -0.1), (5, 0.0)] {
     fill(CGRect(x: short.minX - gap, y: short.minY - gap, width: short.width + 2 * gap, height: short.height + gap + 10), 27, paper)
     fill(short, 24, ink)
 }
-try! NSBitmapImageRep(cgImage: context.makeImage()!).representation(using: .png, properties: [:])!.write(to: URL(fileURLWithPath: CommandLine.arguments[1]))
+let place = CommandLine.arguments[1]
+reading(place) { try NSBitmapImageRep(cgImage: context.makeImage()!).representation(using: .png, properties: [:])!.write(to: URL(fileURLWithPath: place)) }

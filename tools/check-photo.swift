@@ -17,7 +17,7 @@ func notes(_ sheet: Sheet, _ bar: Int) -> Set<[Int]> {
     return out
 }
 
-let list = try JSONSerialization.jsonObject(with: Data(contentsOf: URL(fileURLWithPath: CommandLine.arguments[1]))) as! [[Any]], folder = CommandLine.arguments[2]
+let list = reading(CommandLine.arguments[1]) { try JSONSerialization.jsonObject(with: Data(contentsOf: CommandLine.file(1))) } as? [[Any]] ?? stop("\(CommandLine.arguments[1]) holds no list of lists"), folder = CommandLine.arguments[2]
 var sums: [String: [Int]] = [:]
 for (number, entry) in list.enumerated() {
     let name = entry[0] as! String, first = entry[2] as! Int, end = entry[3] as! Int, hasTriplets = entry[4] as! Bool

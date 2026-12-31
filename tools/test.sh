@@ -9,7 +9,8 @@
 #   test.sh OUTPUT_DIR TEST...     TEST: PageTests: all pages drawn in the app, each group from a fresh install, or one group of them, PageTests.NAME; or a way through the app, by taps: a test of UITests/*.swift
 #                                  writes TEST.log, TEST.piano.log and TEST.xcresult there
 # CASES=FILE, with lines "PageTests.NAME CASE(_:)": of a group that it names, only these cases run.
-set -u
+# DRAW=NUMBER: other draws than those of 1 (PianoTraining/Chance.swift).
+set -u; [[ -z "${DRAW:-}" ]] || export TEST_RUNNER_DRAW=$DRAW
 here="${0:A:h}"; out="$1"; mkdir -p "$out"
 (( ! ${@[(Ie)PageTests]} )) || set -- "$out" ${(f)"$(grep -ohE "struct [A-Za-z]+Tests\b" "$here"/../PageTests/*.swift | sed "s/struct /PageTests./")"} ${${@:2}:#PageTests}
 export DEVELOPER_DIR=/Applications/Xcode-27.2.0.app/Contents/Developer
@@ -23,12 +24,13 @@ elif [[ ! -e "$out/dd" ]]; then own=1; fi
 trap '[[ -z "$own" ]] || rm -rf "$out/dd"' EXIT
 common=(-project "$here/../PianoTraining.xcodeproj" -derivedDataPath "$out/dd")
 [[ -z "${COVERAGE:-}" ]] || common+=(-enableCodeCoverage YES)   # what each test ran in the app, in its TEST.xcresult
-# The ways through the app run on the version that goes to the iPad; the drawn pages look into the app, which only the Debug version allows.
+# The ways through the app run on the version that goes to the iPad; the drawn pages look into the app, which only the Debug version allows. It is optimised all the same:
+# without that six of them wanted up to 25 cores at once, and pages stood still while a case counted its seconds.
 all=("${@:2}"); drawn=(${(M)all:#PageTests*}); ways=(${all:#PageTests*})
 : > "$out/build.log"
 (( ! $#ways )) || xcodebuild $common -scheme PianoTraining -configuration Release -destination "generic/platform=iOS Simulator" build-for-testing >> "$out/build.log" 2>&1 ||
   { grep "error:" "$out/build.log"; exit 1; }
-(( ! $#drawn )) || xcodebuild $common -scheme Pages -destination "generic/platform=iOS Simulator" build-for-testing >> "$out/build.log" 2>&1 ||
+(( ! $#drawn )) || xcodebuild $common -scheme Pages -destination "generic/platform=iOS Simulator" SWIFT_OPTIMIZATION_LEVEL=-O SWIFT_COMPILATION_MODE=singlefile build-for-testing >> "$out/build.log" 2>&1 ||
   { grep "error:" "$out/build.log"; exit 1; }
 
 # The simulator's launchd reads this file when it starts; on iOS 27.2 `simctl boot --disabledJob` does nothing.
@@ -121,6 +123,10 @@ run() {
       "STEP add B"*) print "add Piano-B 7002" >&3;;
       "STEP add S"*) print "add SMK25Mini 7003" >&3;;
       "STEP remove S"*) print "remove SMK25Mini" >&3;;
+      "STEP add C"*) print "add SINCO-SMK25Mini 7004" >&3;;
+      "STEP remove C"*) print "remove SINCO-SMK25Mini" >&3;;
+      "STEP stands"*) print "stands" >&3;;
+      "STEP goes"*) print "goes" >&3;;
       "STEP remove A"*) print "remove Piano-A" >&3;;
       "STEP remove B"*) print "remove Piano-B" >&3;;
       "STEP perfect"*) print "perfect" >&3;;

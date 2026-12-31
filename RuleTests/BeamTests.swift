@@ -2,7 +2,9 @@ import Foundation
 import Testing
 
 /// The file of a piece: which notes stand under one beam, as its page has them, and numbers that no score should have.
-struct BeamTests {
+@MainActor struct BeamTests {
+    init() { begin() }
+
     /// Begin, continue and end of the outer beam of each note, in the file of the piece.
     private func beams(_ sheet: Sheet) throws -> [String] {
         try String(decoding: sheet.file(), as: UTF8.self).matches(of: #/<beam number="1">([a-z ]+)</beam>/#).map { String($0.1) }

@@ -27,13 +27,13 @@ extension Visit {
         return said(pattern) ?? ""
     }
 
-    /// Keys as a keyboard sends them, those of a chord together, one after the other.
+    /// Keys as a keyboard sends them, those of a chord together, one after the other. Each is down for a while, as a finger holds it: the page judges by its own clock.
     func strike(_ moments: [[Int]], every seconds: Double = 0.25) async throws {
         for keys in moments {
             for key in keys { Drawn.midi.onKey?(key, true, SightReader.now, 64) }
-            try await Task.sleep(for: .seconds(0.4 * seconds))
+            try await Task.sleep(for: .seconds(0.4 * seconds))   // fixed wait: a finger holds the key
             for key in keys { Drawn.midi.onKey?(key, false, SightReader.now, 64) }
-            try await Task.sleep(for: .seconds(0.6 * seconds))
+            try await Task.sleep(for: .seconds(0.6 * seconds))   // fixed wait: until the next key is struck
         }
     }
 

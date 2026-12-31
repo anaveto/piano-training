@@ -9,8 +9,8 @@ setvbuf(stdout, nil, _IOLBF, 0)
 var bad: [String: Int] = [:]
 func fail(_ kind: String, _ text: String) { bad[kind, default: 0] += 1; if bad[kind]! < 6 { print("BAD ", kind, text) } }
 
-let part = Int(CommandLine.arguments[2])!, parts = Int(CommandLine.arguments[3])!
-let book = LeadBook([URL(fileURLWithPath: CommandLine.arguments[1])])
+let (part, parts) = CommandLine.part(2)
+let book = LeadBook([CommandLine.file(1)]); if book.all.isEmpty { stop("\(CommandLine.arguments[1]) holds no lead sheets") }
 if part == 0 { print("\(book.tunes.count) tunes, \(book.all.count) extracts, styles \(book.styles)") }
 if part == 0 {
     // The whole songs: full bars, phrases that hold all notes, and each eight bars of one can be played.
@@ -374,7 +374,7 @@ for way in LeadWay.allCases { let own = (moves[way] ?? [0]).sorted(); print("\(w
 func marks(_ piece: Piece?) -> [[Int]] { piece?.swings.map { [$0.tick, $0.unit] } ?? [] }
 
 MainActor.assumeIsolated {
-    let engraver = Engraver(fonts: URL(fileURLWithPath: "data"))!
+    let engraver = Engraver.own
     do {
         // Some extracts and whole tunes, each with other left hands.
         var settings = Settings(), tried = 0, tunes = 0

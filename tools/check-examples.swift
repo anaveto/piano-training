@@ -6,7 +6,7 @@ import SwiftUI
 
 /// In the app from Palette.swift.
 
-let numbers = CommandLine.arguments.dropFirst().compactMap(Int.init), (part, parts, times, most) = (numbers[0], numbers[1], numbers[2], Double(numbers[3]))
+let (part, parts) = CommandLine.part(1), (times, most) = (CommandLine.count(3), Double(CommandLine.number(4)))
 var bad = 0
 func expect(_ name: String, _ ok: Bool, _ more: @autoclosure () -> String = "") { print(ok ? "ok  " : "BAD ", name, ok ? "" : more()); if !ok { bad += 1 } }
 
