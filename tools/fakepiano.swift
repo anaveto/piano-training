@@ -28,7 +28,22 @@ func send(_ bytes: [UInt32], _ source: MIDIEndpointRef, at time: Double? = nil) 
     MIDIReceivedEventList(source, &list)
 }
 
+/// The one named "SMK25Mini" has 25 keys, from C3 to C5, and nobody presses its octave buttons.
+var isSmall: Bool { selected == "SMK25Mini" }
+/// The keys in the octave in which they lie there, all together or else each moment by itself, a chord that is too wide with its notes above the lowest one.
+func lying(_ moments: [[Int]]) -> [[Int]] {
+    guard isSmall else { return moments }
+    func moved(_ keys: [Int]) -> Int? { [0, -12, 12, -24, 24, -36, 36].first { by in keys.allSatisfy { (48...72).contains($0 + by) } } }
+    if let by = moved(moments.flatMap { $0 }) { return moments.map { $0.map { $0 + by } } }
+    return moments.map { keys in
+        if let by = moved(keys) { return keys.map { $0 + by } }
+        let low = 48 + keys.min()! % 12
+        return keys.map { low + (($0 - low) % 12 + 12) % 12 }
+    }
+}
+
 func press(_ note: Int, held: Double = 0.15) {
+    if isSmall, !(48...72).contains(note) { return say("NO SUCH KEY: \(note)") }
     // As a real keyboard: active sensing, note on, then a note on with velocity 0 as the release.
     // The keyboards that are not selected send another note first; the app must not hear it.
     for (name, source) in sources.sorted(by: { a, _ in a.name != selected }) {
@@ -116,6 +131,7 @@ func read(_ line: String) {
         let number = moments.firstIndex(of: place[1])!, off = uneven ? [0, 0.016, -0.014, 0][number % 4] : 0
         let force: UInt32 = uneven && number == 9 ? 0x7A : sings ? group[0][3] == 0 ? 0x60 : 0x40 : group[0].count > 4 && !flat ? UInt32(group[0][4]) : 0x50
         let time = start + shift + Double(place[1]) * tick + off
+        if isSmall, !(48...72).contains(place[0]) { say("NO SUCH KEY: \(place[0])"); continue }
         at(time) { strikes[place[0], default: 0] += 1; strike = strikes[place[0]]!; send([0x20900000 | force | key], source, at: time) }
         at(start + shift + Double(end) * tick - 0.05, up: true) { if strike == strikes[place[0]] { send([0x20900000 | key], source) } }
     }
@@ -149,7 +165,7 @@ func answer(_ moments: [[Int]], after last: Double) {
         let classes = Set(keys[keys.count - 1].map { $0 % 12 })
         repeat { keys[keys.count - 1][keys[keys.count - 1].count - 1] += 1 } while classes.contains(keys.last!.last! % 12)
     }
-    for (index, moment) in keys.enumerated() {
+    for (index, moment) in lying(keys).enumerated() {
         for (place, key) in moment.enumerated() {
             DispatchQueue.main.asyncAfter(deadline: .now() + last + 0.4 + Double(index) * 0.4 + Double(place) * 0.01) { if asked == hearings { press(key, held: 0.25) } }
         }
@@ -250,7 +266,7 @@ func playChord(_ id: String) {
     let right = [keys[0] - 12] + keys.dropFirst().map { $0 > 71 ? $0 - 12 : $0 }
     rightChord = right
     for (delay, answer) in perfect ? [(0.5, right)] : [(1.0, wrong), (3.0, right)] {
-        for (index, note) in answer.enumerated() {
+        for (index, note) in lying([answer])[0].enumerated() {
             DispatchQueue.main.asyncAfter(deadline: .now() + delay + Double(index) * 0.03) { if asked == chordsAsked { press(note, held: 0.8) } }
         }
     }
@@ -388,7 +404,7 @@ func command(_ line: String) {
     case "remove":
         sources.filter { $0.name == words[1] }.forEach { MIDIEndpointDispose($0.ref) }
         sources.removeAll { $0.name == words[1] }
-        MIDIEndpointDispose(inputs.removeValue(forKey: words[1])!)
+        if let input = inputs.removeValue(forKey: words[1]) { MIDIEndpointDispose(input) }
         say("remove \(words[1])")
     case "keys": strike(Array(words.dropFirst()), every: 0.4)
     case "perfect": perfect = true

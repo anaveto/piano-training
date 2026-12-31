@@ -2851,15 +2851,16 @@ final class SightReader {
         log.notice("\(passage.isPractice ? "practice round" : "exercise", privacy: .public) \(passage.id, privacy: .public) in \(piece.key.name, privacy: .public) at \(passage.start) from \(next)\(passage.caption.map { ": \($0)" } ?? "", privacy: .public)")
         if isFree || passage.isFree {
             let moments = Dictionary(grouping: notes.filter { $0.key > 0 && $0.end > $0.start }, by: \.start).sorted { $0.key < $1.key }, name = passage.isSought ? "to find" : "free"
-            for first in stride(from: 0, to: moments.count, by: 100) { log.debug("\(name, privacy: .public) \(moments[first..<min(first + 100, moments.count)].map { $0.value.map { "\($0.key + passage.shift)" }.joined(separator: "+") }.joined(separator: " "), privacy: .public)") }
+            for first in stride(from: 0, to: moments.count, by: 100) { log.debug("\(name, privacy: .public) \(moments[first..<min(first + 100, moments.count)].map { $0.value.map { "\($0.key + passage.shift + passage.lift)" }.joined(separator: "+") }.joined(separator: " "), privacy: .public)") }
             return
         }
         let asked = settings.options.dynamics == .no || !piece.hasLevels ? nil : Expression.asked(piece.signs, ticks: piece.ticks)
         // For the test keyboard; a log line holds about 1,000 characters.
+        let lift = passage.lift
         for first in stride(from: 0, to: notes.count, by: 50) {
             let part = notes[first..<min(first + 50, notes.count)].map { note -> String in
                 let on = passage.sounds(note.start), off = passage.sounds(note.end)
-                return "\(note.key == 0 ? 0 : note.key + passage.shift):\(Int(on.rounded())):\(Int((note.touch == .staccato ? (on + off) / 2 : off).rounded())):\(note.staff)" + (asked?(note.staff, note.start).map { ":\(Int($0.rounded()))" } ?? "")
+                return "\(note.key == 0 ? 0 : note.key + passage.shift + lift):\(Int(on.rounded())):\(Int((note.touch == .staccato ? (on + off) / 2 : off).rounded())):\(note.staff)" + (asked?(note.staff, note.start).map { ":\(Int($0.rounded()))" } ?? "")
             }.joined(separator: " ")
             log.debug("notes start=\(passage.start) tick=\(passage.tick) \(part, privacy: .public)")
         }

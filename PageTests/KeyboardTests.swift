@@ -152,6 +152,58 @@ import Testing
         try await end(app)
     }
 
+    /// Trainings with the small one in use, its 25 keys struck as they lie: what is asked can be answered there, and is right.
+    @Test(arguments: [Subject.notes, .byEar, .chords, .theory, .harmony, .technique, .keys].filter(Subject.there.contains)) func onItsKeys(_ subject: Subject) async throws {
+        let app = try await bare()
+        Drawn.step("add S")
+        try await app.see("New keyboard: SMK25Mini", within: 10)
+        try await app.tap("Pair")
+        try await app.see("SMK25Mini, Connected", within: 10)
+        Room.moved = 0
+        for step in ["loud", "perfect", "exact"] { Drawn.step(step) }
+        try await app.scroll(to: subject.title, .button)
+        try await app.tap(subject.title)
+        if app.one("Start", .button) != nil { picture(app, "\(subject) before"); try await app.tap("Start") }
+        try await app.see("Begin", within: 10)
+        picture(app, "\(subject) ready")
+        Drawn.step("pedal")
+        try await app.see("Pause", within: 10)
+        func right() -> Bool { app.all.contains { $0.label!.contains(#/Score [1-9]\d* of|[1-9]\d?\d?% right|Accuracy (9\d|100)/#) } }
+        try await app.wait(40, "nothing was right", until: right)
+        picture(app, "\(subject) played")
+        print("ON 25 KEYS \(subject):", app.all.compactMap(\.label).filter { $0.contains("%") || $0.hasPrefix("Score") || $0.hasPrefix("Accuracy") }.prefix(4))
+        #expect(Room.moved == 0, "a key was struck that is not there")
+        Drawn.step("silent")
+        try await end(app)
+    }
+
+    /// What does not fit says so before it begins: a piece over five octaves.
+    @Test func aPieceNeedsMore() async throws {
+        let app = try await bare()
+        Drawn.step("add S")
+        try await app.see("New keyboard: SMK25Mini", within: 10)
+        try await app.tap("Pair")
+        try await app.see("SMK25Mini, Connected", within: 10)
+        var low = Sheet.Bar(voices: [Sheet.Voice(staff: 0), Sheet.Voice(staff: 1)])
+        (low.sharps, low.time) = (0, Sheet.Time())
+        low.voices[0].events = [Sheet.Event(pitches: [Sheet.Pitch(step: 42, alter: 0)], length: Sheet.Length(type: 1))]
+        low.voices[1].events = [Sheet.Event(pitches: [Sheet.Pitch(step: 14, alter: 0)], length: Sheet.Length(type: 1))]
+        var sheet = Sheet()
+        (sheet.title, sheet.bars) = ("Five octaves", [low, low])
+        #expect(Room(keys: 25).lacks(sheet.bars.flatMap { $0.voices.flatMap { $0.events.flatMap { $0.pitches.map(\.key) } } }) == 49)
+        let piece = Work(id: "five-octaves", sheet: sheet, source: .hand)
+        Pieces.shared.save(piece)
+        defer { Pieces.shared.delete(piece.id) }
+        try await app.scroll(to: "Learn a piece", .button)
+        try await app.tap("Learn a piece")
+        try await app.scroll(to: "Five octaves", .button, begins: true)
+        try await app.tap("Five octaves", begins: true)
+        try await app.see("These bars need 49 keys, and the keyboard in use has 25.")
+        #expect(app.one("Play", .button)?.traits.contains(.notEnabled) == true)
+        picture(app, "a piece that needs more")
+        try await end(app)
+    }
+
     /// Two paired ones and a new one in a small window and with large text: nothing is cut off or lies on something else.
     @Test(arguments: [(Drawn.across, DynamicTypeSize.large), (CGSize(width: 375, height: 1180), .large), (Drawn.upright, .accessibility2), (CGSize(width: 375, height: 1180), .accessibility2)])
     func itHasRoom(_ size: CGSize, _ type: DynamicTypeSize) async throws {

@@ -171,7 +171,7 @@ final class Library {
                 return sign * out
             }
             let note = Array("<note key=\"".utf8), place = Array("<staff>".utf8), signs = Array("<fifths>".utf8)
-            _ = Array(text).withUnsafeBufferPointer { all in
+            Array(text).withUnsafeBufferPointer { all in
                 func starts(_ word: [UInt8], _ at: Int) -> Bool { at + word.count <= all.count && word.indices.allSatisfy { all[at + $0] == word[$0] } }
                 func put() {
                     guard let own = key else { return }
