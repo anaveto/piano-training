@@ -915,11 +915,11 @@ final class SightReader {
     /// The climb that what is at hand belongs to.
     private var own: Int? { (turns[playing] ?? timed.flatMap { turns[$0] }).flatMap { runs[$0].climb.isOver ? nil : $0 } }
 
-    /// The beat of the exercise at hand, for the page. Nothing where it has none by the settings, or where it is a question among the settings of its training.
+    /// The beat of the exercise at hand, for the page. Nothing where it has none by the settings.
     var timing: Timing? {
         // It changes with these.
         _ = (current, rows.count, loose?.number)
-        guard phase != .stopped, !isFree, passages.indices.contains(playing), !asksByEar || course.subject == .byEar else { return nil }
+        guard phase != .stopped, !isFree, passages.indices.contains(playing) else { return nil }
         if let loose { return Timing(tempo: (loose.timed ?? passages[loose.number]).beatsAMinute, isFree: true) }
         if let own = asked[playing] { return settings[quiz: course.subject].isFree || !own.isLoose && isAlone(own) ? nil : Timing(tempo: passages[playing].piece.metre.count(own.tempo), isFree: own.isLoose) }
         if let timed { return Timing(tempo: passages[timed].beatsAMinute, isFree: false) }
@@ -960,9 +960,14 @@ final class SightReader {
     func set(tempo beats: Int) {
         let beats = min(Timing.range.upperBound, max(Timing.range.lowerBound, beats))
         guard let now = timing, !now.isFree, now.tempo != beats else { return }
-        if asked[playing] != nil {
+        if let own = asked[playing] {
             let quarters = passages[playing].tempo(of: beats)
-            return choose { $0[quiz: self.course.subject].tempo = quarters }
+            return choose {
+                guard own.question.isRow else { return $0[quiz: self.course.subject].tempo = quarters }
+                // A row of notes has its tempo from their length and the silence after each: both change by the same share.
+                let share = 60 / Double(quarters) / ($0.duration + $0.spacing)
+                ($0.duration, $0.spacing) = ($0.duration * share, $0.spacing * share)
+            }
         }
         guard let runs = halted() else { return }
         let number = timed ?? playing, old = passages[number], tempo = old.tempo(of: beats), climb = old.isRepeated ? nil : own, words = climb.map { self.runs[$0].climb.words }, scale = scale(number)
@@ -1974,7 +1979,7 @@ final class SightReader {
 
     private func tempo(_ question: Question, _ own: Settings? = nil) -> Int {
         let settings = own ?? settings
-        return question.isRow ? min(240, max(20, Int((60 / (settings.duration + settings.spacing)).rounded()))) : settings[quiz: course.subject].tempo
+        return question.isRow ? min(Timing.range.upperBound, max(Timing.range.lowerBound, Int((60 / (settings.duration + settings.spacing)).rounded()))) : settings[quiz: course.subject].tempo
     }
 
     /// What is heard and then played back. In free tempo: the app plays it, and the user finds the keys. In time: the app plays it, it is counted off, and the user plays it in the same beat; an answer that

@@ -196,6 +196,27 @@ import Testing
         reader.stop()
     }
 
+    /// A bass line, and a row of notes, among the questions by ear: slower in the middle of it, the same is heard again at that tempo, and it is kept in the settings.
+    @Test(arguments: [(#""asksNotes":false,"heard":{"kinds":["bass"],"chosen":["bass:ii7-V7-Imaj7*2"],"tempo":90,"isFree":false}"#, 90, 70, 0.4), (#""count":4,"duration":0.4,"spacing":0.2,"heard":{"tempo":90,"isFree":false}"#, 100, 90, 0.75)])
+    func aQuestionByEar(_ saved: String, _ tempo: Int, _ keptTempo: Int, _ seconds: Double) async throws {
+        let player = Player(), statistics = Statistics(scratch.appending(path: UUID().uuidString)), folder = scratch.appending(path: UUID().uuidString)
+        var settings = try Settings(saved: Data("{\"autoNotes\":false,\(saved)}".utf8))
+        let own = EarTrainer(player, statistics, Course(.notes, settings, folder)), reader = own.rows
+        own.onSetting = { $0(&settings); own.adopt(settings) }
+        own.enter(); own.start(settings)
+        await go(10) { own.part == .rows && reader.phase == .playing }
+        let was = reader.passages[reader.playing]
+        #expect(reader.timing == Timing(tempo: tempo, isFree: false))
+        reader.set(tempo: tempo - 20)
+        await go(10) { reader.phase == .playing }
+        let now = reader.passages[reader.playing]
+        #expect(own.part == .rows && reader.timing == Timing(tempo: tempo - 20, isFree: false) && notes(now) == notes(was) && now.beatsAMinute == tempo - 20)
+        #expect(abs(settings.duration + settings.spacing - seconds) < 0.01 && settings.heard.tempo == keptTempo, "\(settings.duration) \(settings.spacing) \(settings.heard.tempo)")
+        reader.set(free: true)
+        #expect(reader.timing?.isFree == true)
+        own.stop()
+    }
+
     /// Too hard: with half of the notes left out it comes once more, three times at the most; then the next one comes, and the climb has no failure.
     @Test func untilItIsKnown() throws {
         let own = try sitting(.scales), reader = own.reader

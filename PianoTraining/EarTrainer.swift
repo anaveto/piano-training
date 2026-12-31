@@ -19,6 +19,8 @@ final class EarTrainer: Asking {
         didSet { (notes.isOver, short.isOver) = (isOver, isOver) }
     }
     @ObservationIgnored private var settings = Settings()
+    /// Keeps what the player changed on the page of a question with a beat.
+    @ObservationIgnored var onSetting: ((@escaping (inout Settings) -> Void) -> Void)? { didSet { rows.onSetting = onSetting } }
 
     init(_ player: Player, _ statistics: Statistics, _ course: Course) {
         (notes, short, rows) = (Trainer(player, statistics, course), Asker(player, statistics, course), SightReader(player, statistics, course))
