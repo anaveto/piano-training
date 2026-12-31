@@ -653,7 +653,3 @@ struct PieceView: OpenPage {
         return tick < Double(plate.begins[listening.bars.upperBound]) ? tick : nil
     }
 }
-
-extension String {
-    var capitalizedFirst: String { prefix(1).uppercased() + dropFirst() }
-}

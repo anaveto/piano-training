@@ -365,6 +365,8 @@ final class Pieces {
 
     /// The tempo of each bar, from the first one on, when a piece was last played freely.
     @ObservationIgnored var freely: (id: String, first: Int, tempos: [Double?])?
+    /// Where "Too easy" and "Too hard" led on the page of a step of "Learn it step by step", with each bar's results before that; no step: slower, or easier, than it asks.
+    @ObservationIgnored var stepped: (stage: Work.Stage?, before: [Int: [Work.Play]])?
 
     /// How each bar went; the last forty times are kept.
     func played(_ id: String, _ plays: [Int: Work.Play]) {
@@ -458,4 +460,8 @@ extension OwnChords {
         let names = ["as played", "1st position on", "2nd position on", "3rd position on", "4th position on"]
         return Work(id: id, sheet: sheet, source: .own, excerpts: (0..<sheet.bars.count / bars).map { Excerpt(id: "\(id)/\($0 + 1)", bars: $0 * bars..<($0 + 1) * bars, after: false, name: names[min($0, 4)]) })
     }
+}
+
+extension String {
+    var capitalizedFirst: String { prefix(1).uppercased() + dropFirst() }
 }

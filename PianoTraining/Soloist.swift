@@ -246,9 +246,9 @@ final class Soloist {
             // Once it is firm the chord symbols are enough. They do not tell the two notes.
             shows = own.shows && (chosen?.way == .few || !course.isFirm(next))
         } else {
-            if deck.isEmpty { deck = own.list.reversed() }
+            if deck.isEmpty { deck = course.swaps.of(own).reversed() }
             chosen = deck.popLast()
-            (item, tempo, shows) = (nil, own.tempo, own.shows)
+            (item, tempo, shows) = (nil, course.swaps.tempo(own.tempo), own.shows)
         }
         exercise = chosen.map { made($0.progression, $0.way, $0.key, turn: number, tempo: tempo) }
         from = exercise?.first ?? 0
@@ -372,22 +372,40 @@ final class Soloist {
         play(after: self.exercise?.key.sharps == exercise.key.sharps ? settings.gapSame : settings.gap)
     }
 
-    /// The exercise is left, and nothing of it counts: the next one comes. In a check-up it is "I can't play this".
-    func skip() {
+    /// The exercise is left, and nothing of it counts: the next one comes. In a check-up it is "I can't play this". `level`: it was too easy or too hard, and what comes next goes by that (Levels.swift).
+    func skip(_ level: Level? = nil) {
         guard phase != .stopped, !verdict.isOpen else { return }
         let waits = phase == .ready
-        log.notice("improvisation \(self.exercise?.progression.id ?? "", privacy: .public) skipped")
+        log.notice("improvisation \(self.exercise?.progression.id ?? "", privacy: .public) \(level?.rawValue ?? "skipped", privacy: .public)")
         verdict.drop()
         open = nil
         halt()
         // One that is played once more was answered already.
-        if isCheckUp, let item { course.pass(item) }
+        if isCheckUp { if let item { course.pass(item, isEasy: level == .easy) } } else if let level, let own = exercise { say(level, "\(own.progression.id):\(own.way.rawValue):\(own.key.rawValue)") }
         if isOver?() == true { return stop() }
         choose()
         anew()
         if !waits { play() }
     }
     var isCheckUp: Bool { settings.autoSolo && course.isPlacing }
+
+    private func say(_ level: Level, _ item: String) {
+        let undo = course.wayBack(), said = course.say(level, of: item)
+        (waiting, reading) = (nil, nil)
+        func bring(_ next: String?) { if !settings.autoSolo, let next, let (progression, way) = Solo.split(next), let key = Harmony.key(next) { deck.append((progression, way, key)) } }
+        if !settings.autoSolo {
+            let next = course.swaps.put(said, course)
+            deck.removeAll { "\($0.progression.id):\($0.way.rawValue)" == course.group(item) && level == .easy }
+            bring(next == nil ? level == .hard ? item : nil : said.next)
+        }
+        statistics.note(said, course)
+        course.tell(said) { [weak self] in
+            undo()
+            self?.course.wanted = item
+            bring(item)
+            self?.skip()
+        }
+    }
 
     /// The player says first how it went. A mark is on a chord of the progression, in whichever round something was wrong over it, as the page shows
     /// one round.

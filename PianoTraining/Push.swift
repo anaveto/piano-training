@@ -484,7 +484,7 @@ final class Speeds {
             last[name] = Last(tempo: max(goal, old?.tempo ?? 0), day: today(), isOver: true, slips: Array(repeating: goal, count: max(0, push.slips - 1)), goals: max(days, old?.goals ?? 0))
             climbs[name] = nil
         }
-        if all.allSatisfy({ last["\(id):\($0)"]?.goals ?? 0 >= days }) {
+        if !all.isEmpty, all.allSatisfy({ last["\(id):\($0)"]?.goals ?? 0 >= days }) {
             var own = records[id] ?? Record()
             (own.isDone, own.turns, own.gap, own.due, own.atGoal, own.only) = (true, [], gap, today() + gap, max(days, own.atGoal ?? 0), onAll ? nil : all.sorted())
             own.count = (own.count ?? 0) + 1

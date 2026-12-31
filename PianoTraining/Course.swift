@@ -118,6 +118,8 @@ final class Course {
     @ObservationIgnored private(set) var things: [String: [String]] = [:]
     /// Those of them that were too hard and still wait.
     @ObservationIgnored var walls: [String] = []
+    /// What took the place of what is chosen by hand, in this session.
+    @ObservationIgnored var swaps = Swaps()
     /// What is wanted stands on the page.
     @ObservationIgnored private(set) var isBrought = false
     /// Automatic practice goes on to this part, as nothing harder is left in its own; no: it cannot.
@@ -355,7 +357,7 @@ final class Course {
 
     /// Counts what was played or answered of an item. A part that was trained by itself for a while has had its turn, too.
     func count(of item: String, isClean: Bool? = nil) {
-        if isBrought, let own = saved.wanted, climbs || own == item || thing(own) == thing(item) { (saved.wanted, isBrought) = (nil, false) }
+        if let own = saved.wanted, climbs ? isBrought : own == item || thing(own) == thing(item) { (saved.wanted, isBrought) = (nil, false) }
         if !climbs { Returning.shared.count(isBack: isBack(item)) }
         saved.asked += 1
         let part = part(of: item)
@@ -515,7 +517,7 @@ final class Course {
 
     /// A new session.
     func begin(_ gaps: [Ability] = []) {
-        (back, loudness, isBrought, self.gaps) = ([:], nil, false, gaps)
+        (back, loudness, isBrought, swaps, self.gaps) = ([:], nil, false, Swaps(), gaps)
         putAwayLeft(until: today() - 1)
         // Left before it counted, a new one comes again at once.
         if [.rhythm, .harmony].contains(subject), let own = last, isUnplayed(unit(own)) { last = nil }
@@ -884,10 +886,11 @@ final class Course {
     }
     /// The way back to how all of it stood.
     func remember() -> () -> Void {
-        let old = saved, before = (skipped, turnsDone, loudness)
+        let old = saved, before = (skipped, turnsDone, loudness, swaps), area = focus
         return { [weak self] in
             guard let self else { return }
-            (saved, fitted, (skipped, turnsDone, loudness)) = (old, nil, before)
+            (saved, fitted, (skipped, turnsDone, loudness, swaps)) = (old, nil, before)
+            if let area, focus != area { _ = turnTo?(area) }
             look()
             save()
         }

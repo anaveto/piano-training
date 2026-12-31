@@ -199,11 +199,11 @@ extension Course {
 
     // MARK: Sight reading
 
-    enum Reading { case timed, free, shifted }
+    enum Sight { case timed, free, shifted }
 
     /// The levels by which music to read is chosen: a whole one up from what stands there or from the reader's own, whichever is higher, and down from the lower one. So nothing that comes next is
     /// as easy, or as hard, as this was. The keys go on as they are; an exercise of the book has a grade as well.
-    func say(_ level: Level, of item: String, reading given: Double, _ kind: Reading, style: String = "", isBook: Bool = false) -> Said {
+    func say(_ level: Level, of item: String, reading given: Double, _ kind: Sight, style: String = "", isBook: Bool = false) -> Said {
         guard !isPlacing else { return Said(level: level, item: item) }
         let old = kind == .free ? freeLevel : kind == .shifted ? shiftedLevel : self.level(style), least = kind == .timed ? lowest : 1
         let new = min(10, max(least, level == .easy ? max(old, given - 0.5) + 1 : min(old, given + 0.5) - 1))
@@ -344,5 +344,175 @@ extension Push {
         var own = self
         (own.keys, own.minutes) = (0, 0)
         return own
+    }
+}
+
+// MARK: What was said, and the way back
+
+extension Course {
+    /// How everything stood that a press changes: the course, the speeds, the kinds of loudness.
+    func wayBack() -> () -> Void {
+        let all = [remember(), Speeds.shared.remember(), Shades.shared.remember()]
+        return { all.forEach { $0() } }
+    }
+
+    /// At the upper edge for some seconds: what came of it, and "Undo".
+    func tell(_ said: Said, _ undo: @escaping () -> Void) {
+        Notices.shared.tell(.init(id: "level", text: words(said), icon: said.level.icon, button: "Undo") {
+            log.notice("undone: \(said.level.rawValue, privacy: .public)")
+            undo()
+        })
+    }
+
+    func words(_ said: Said) -> String {
+        let isEasy = said.level == .easy, next = said.next.map { "Next: \(title($0))" }
+        if subject == .keys, said.next == nil { return said.isAgain ? isEasy ? "Harder music from now on" : "Easier music from now on" : isEasy ? "This is the hardest music there is" : "This is the easiest music there is" }
+        let own = "“\(title(said.item))”"
+        guard let next else {
+            return said.isAgain ? isEasy ? "\(own): harder music comes" : subject.isPlayed && [.leads, .transposing].contains(subject) ? "\(own): easier music comes" : "\(own) comes again, slower"
+                : isEasy ? "\(own) counts as known: it was the hardest here" : "\(own) begins anew: nothing is easier here"
+        }
+        return isEasy ? "\(own) counts as known. \(next)" : "\(own) waits. \(next)"
+    }
+}
+
+extension Statistics {
+    /// For the record: what was too easy or too hard, and what came next.
+    func note(_ said: Said, _ course: Course) {
+        notes.add(NoteLog.Step(event: said.level.rawValue.lowercased(), training: course.subject.rawValue, area: course.focus, title: said.item, reason: said.next ?? (said.isAgain ? "the same" : nil)))
+    }
+}
+
+// MARK: Chosen by hand
+
+/// In a session with things that are chosen by hand the settings stay as they are: what is too easy gives its place to the next step, what is too hard to the one before, until the session ends.
+struct Swaps {
+    /// What stands in the place of each: a progression with its way, a kind of chord, a rhythm, an item.
+    private(set) var places: [String: String] = [:]
+    private(set) var left: Set<String> = []
+    /// Of music to read: so many levels harder; of rows of notes: so many notes more; of the tempo: this part.
+    private(set) var levels = 0.0, more = 0, part = 1.0
+    /// This comes before the others.
+    private var first: String?
+
+    mutating func takeFirst() -> String? { defer { first = nil }; return first }
+
+    /// `own` gives its place to `next`; without one it leaves, if it was too easy.
+    mutating func put(_ next: String?, for own: String, _ level: Level) {
+        let all = places.filter { $0.value == own }.map(\.key), roots = all.isEmpty ? [own] : all
+        first = next
+        guard let next else {
+            if level == .easy { left.insert(own) }
+            return
+        }
+        for root in roots { places[root] = root == next ? nil : next }
+        left.remove(next)
+    }
+
+    /// By what the choice names it. What comes next, or nothing.
+    @MainActor mutating func put(_ said: Said, _ course: Course) -> String? {
+        let item = said.item
+        var own = item, next = said.next
+        switch course.subject {
+        case .harmony, .solo, .leads: (own, next) = (course.group(item), next.map(course.group))
+        case .chords:
+            guard let type = Chord(id: item)?.type else { return nil }
+            (own, next) = (type.rawValue, next.flatMap { Chord(id: $0)?.type.rawValue })
+        case .rhythm, .transposing:
+            // The way to play it, and the distance, are set for all: another rhythm comes, other music.
+            func name(_ item: String) -> String { String(item.prefix { $0 != ":" }) }
+            let isRhythm = course.subject == .rhythm, isRatio = Ratio(name(item)) != nil
+            let all = isRhythm ? (isRatio ? Ratio.ready.map(\.id) : Skill.all.sorted { $0.level < $1.level }.map(\.id)) : Transposing.Kind.there.map { "\($0.rawValue):0" }
+            own = isRhythm ? name(item) : name(item) + ":0"
+            next = all.firstIndex(of: own).flatMap { at in said.level == .easy ? all[(at + 1)...].first : all[..<at].last }
+        case .notes where item.hasPrefix("x"):
+            more += said.level == .easy ? 1 : -1
+            return nil
+        default: break
+        }
+        if next == nil, said.level == .hard { part *= 2 / 3 }
+        put(next, for: own, said.level)
+        return next
+    }
+    mutating func move(_ level: Level) { levels += level == .easy ? 1 : -1 }
+
+    /// What is chosen, with what came in its place, each once; never nothing.
+    func of(_ all: [String]) -> [String] {
+        guard !places.isEmpty || !left.isEmpty else { return all }
+        var out: [String] = []
+        for own in all.map({ places[$0] ?? $0 }) where !left.contains(own) && !out.contains(own) { out.append(own) }
+        return out.isEmpty ? all : out
+    }
+    func of(_ notes: [Int]) -> [Int] { of(notes.map { "\($0)" }).compactMap { Int($0) } }
+    /// Chords by their kind, on the same root.
+    func of(frequent all: [String]) -> [String] {
+        let kinds = all.compactMap { Chord(id: $0)?.type.rawValue }, there = Set(of(kinds))
+        let out = all.compactMap { id -> String? in
+            guard let own = Chord(id: id), case let kind = places[own.type.rawValue] ?? own.type.rawValue, there.contains(kind) else { return nil }
+            return kind == own.type.rawValue ? id : ChordType(rawValue: kind).map { Chord(root: own.root, type: $0, bass: nil).id }
+        }
+        return out.isEmpty ? all : out
+    }
+    func of(_ all: [(way: LeadWay, sharps: Int)]) -> [(way: LeadWay, sharps: Int)] {
+        var keys: [Int] = []
+        for own in all where !keys.contains(own.sharps) { keys.append(own.sharps) }
+        return of(all.map(\.way.rawValue).reduce(into: []) { if !$0.contains($1) { $0.append($1) } }).compactMap(LeadWay.init).flatMap { way in keys.map { (way, $0) } }
+    }
+    func of(_ own: Harmony) -> [Harmony.Work] {
+        guard !places.isEmpty || !left.isEmpty else { return own.works }
+        return of(own.works.map { "\($0.progression.id):\($0.voicing.rawValue)" }).compactMap(own.work)
+    }
+    func of(_ own: Solo) -> [(progression: Progression, way: SoloWay, key: MusicKey)] {
+        guard !places.isEmpty || !left.isEmpty else { return own.list }
+        return of(own.groups).flatMap { group -> [(progression: Progression, way: SoloWay, key: MusicKey)] in
+            guard let (progression, way) = Solo.split(group) else { return [] }
+            var one = own
+            (one.progressions, one.ways) = ([progression.id], [way])
+            return one.list
+        }
+    }
+    /// Technique without the climb: every exercise in every key, the first one at the end.
+    func of(_ own: Technique) -> [(drill: Drill, key: MusicKey)] {
+        own.list.compactMap { next -> (drill: Drill, key: MusicKey)? in
+            let name = "\(next.drill.group):\(next.key.rawValue)", other = places[name] ?? name
+            return left.contains(other) ? nil : other == name ? next : own.exercise(other).map { ($0.drill, $0.keys[0]) }
+        }.reversed()
+    }
+    func of(_ own: Rhythm) -> Rhythm {
+        var out = own
+        out.skills = Set(of(own.skills.sorted()))
+        if let other = places[own.ratio.id].flatMap(Ratio.init) { out.ratio = other }
+        return out
+    }
+    /// The levels of music to read that are chosen, so many harder or easier; `lowest`: nothing is below that.
+    func of(_ chosen: ClosedRange<Double>, from lowest: Double) -> (Double, Double) {
+        let high = min(10, max(lowest + 0.5, chosen.upperBound + levels))
+        return (min(high, max(lowest, chosen.lowerBound + levels)), high)
+    }
+    /// The book has its grades two by two.
+    func grade(_ chosen: Int) -> Int { levels == 0 ? chosen : min(Course.grades.last!, max(Course.grades[0], chosen + 2 * Int(levels))) }
+    func count(_ chosen: Int) -> Int { max(1, chosen + more) }
+    func tempo(_ chosen: Int) -> Int { max(20, Int((Double(chosen) * part).rounded())) }
+}
+
+extension Harmony {
+    /// A progression with its way to play it, "I-V-vi-IV:close", as it would come if it were chosen.
+    func work(_ group: String) -> Work? {
+        guard let (progression, voicing) = Self.split(group) else { return nil }
+        var own = self
+        (own.progressions, own.voicings) = ([progression.id], [voicing])
+        return own.works.first
+    }
+}
+
+extension Technique {
+    /// An exercise in a key, "major:thirds:7", with the hands, octaves and lengths that are set.
+    func exercise(_ item: String) -> Exercise? {
+        guard let (group, key) = Drill.split(item), let plain = Drill(group) else { return nil }
+        var own = self
+        (own.materials, own.forms, own.keys, own.times) = ([plain.material], [plain.form], [key], 1)
+        if plain.form == .pattern { own.patterns = [String(group.split(separator: ":")[1])] }
+        if plain.form == .reach { (own.leaps, own.reaches, own.drill.leap) = ([plain.leap.kind], [plain.leap.reach], plain.leap) }
+        return own.exercises.first { $0.drill.group == group && $0.keys.contains(key) }.map { Exercise(drill: $0.drill, keys: [key]) }
     }
 }

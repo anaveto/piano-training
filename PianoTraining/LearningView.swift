@@ -33,8 +33,8 @@ struct LearningView: OpenPage {
                     } header: { Text("It comes back today") } footer: { Text("The bars that were the hardest come first, then the whole piece.") }
                 }
                 Section {
-                    row("First reading", way.readings.first.map(words) ?? "Your own tempo, as you like: you say when you are done", next == .firstReading, hold: way.readings.isEmpty ? nil : .done) { go(.firstReading) }
-                    row("Second reading", way.readings.count > 1 ? compared(way.readings) : "Once more, to compare with the first", next == .secondReading, hold: way.readings.count > 1 ? .done : nil) { go(.secondReading) }
+                    row("First reading", way.readings.first.map(words) ?? "Your own tempo, as you like: you say when you are done", next == .firstReading, hold: way.readings.isEmpty ? piece.isKnown(.firstReading) ? .firm : nil : .done) { go(.firstReading) }
+                    row("Second reading", way.readings.count > 1 ? compared(way.readings) : "Once more, to compare with the first", next == .secondReading, hold: way.readings.count > 1 ? .done : piece.isKnown(.secondReading) ? .firm : nil) { go(.secondReading) }
                 } header: { Text("Read it") }
                 Section {
                     ForEach(piece.sections, id: \.self) { section in
@@ -49,8 +49,8 @@ struct LearningView: OpenPage {
                     Section { ForEach(piece.weak, id: \.self) { bars in row(piece.sheet.name(bars).capitalizedFirst, bars.allSatisfy { (piece.plays[$0] ?? []).suffix(3).allSatisfy { $0.share >= 0.9 } } ? "The notes are right, but you stop there" : "Goes wrong again and again", false) { go(.section(bars)) } } } header: { Text("Hard spots") }
                 }
                 Section {
-                    row("The whole piece with the metronome", way.wholes.last.map(words) ?? "When the sections are secure", next == .whole, hold: way.wholes.contains { $0.share >= 0.95 } ? .done : nil) { go(.whole) }
-                    row("The whole piece, free", way.frees.last.map(words) ?? "Without a beat: the music follows you", next == .free, hold: way.frees.isEmpty ? nil : .done) { go(.free) }
+                    row("The whole piece with the metronome", way.wholes.last.map(words) ?? "When the sections are secure", next == .whole, hold: way.wholes.contains { $0.share >= 0.95 } ? .done : piece.isKnown(.whole) ? .firm : nil) { go(.whole) }
+                    row("The whole piece, free", way.frees.last.map(words) ?? "Without a beat: the music follows you", next == .free, hold: way.frees.isEmpty ? piece.isKnown(.free) ? .firm : nil : .done) { go(.free) }
                     if let curve = way.curve, curve.compactMap(\.self).count > 2 { TempoCurve(tempos: curve, first: piece.sheet.number(0)) }
                 } header: { Text("All together") }
             }
@@ -92,29 +92,29 @@ struct LearningView: OpenPage {
 
     private func said(_ hold: Work.Hold) -> String { switch hold { case .new: "Not begun"; case .begun: "Begun"; case .firm: "Secure; play it again another day"; case .done: "Done" } }
     /// Its speed is put away until tomorrow.
-    private func rest(_ bars: Range<Int>) -> String { piece.map { Speeds.shared.rests(section(bars, $0).speed, 0) } == true ? "; it had its turn today and comes at a steady tempo" : "" }
+    private func rest(_ bars: Range<Int>) -> String { piece.map { Speeds.shared.rests($0.section(bars).speed, 0) } == true ? "; it had its turn today and comes at a steady tempo" : "" }
     private func words(_ one: Way.Reading) -> String { "\(SkillReport.percent(one.share)) of the notes right" + (one.slow == 0 ? "" : ", stopped in \(one.slow) bar\(one.slow == 1 ? "" : "s")") }
     private func compared(_ all: [Way.Reading]) -> String { words(all.last!) + "; the first time \(words(all[0]))" }
 
     private func go(_ stage: Work.Stage) {
         guard let piece else { return }
-        let own = switch stage {
-        case .section(let bars), .join(let bars): SightReader.Part.steady(section(bars, piece))
-        case .spot(let bars): SightReader.Part(id: id, bars: bars, tempo: max(10, Int(piece.sheet.speed(at: bars.lowerBound))))
-        case .firstReading, .secondReading, .free, .whole: SightReader.Part(id: id, bars: 0..<piece.sheet.bars.count, tempo: max(10, Int(piece.sheet.speed(at: 0))), isFree: stage != .whole, asPrinted: stage == .whole || stage == .free)
-        }
+        let own = piece.part(stage)
+        pieces.stepped = nil
         running = (stage, piece.plays)
         log.notice("step by step \(id, privacy: .public): \(String(describing: stage), privacy: .public), tempo \(own.tempo) of \(piece.sheet.tempo)\(own.pushes || own.isFree ? "" : ", steady", privacy: .public)")
         part = own
     }
 
-    /// A section begins well below the piece's tempo.
-    private func section(_ bars: Range<Int>, _ piece: Work) -> SightReader.Part { SightReader.Part(id: id, bars: bars, tempo: max(10, Int(piece.sheet.speed(at: bars.lowerBound)) * 60 / 100), pushes: true) }
-
     /// What the last step brought, once its page is closed.
     private func finish() {
-        guard part == nil, let running, var piece else { return }
+        guard part == nil, var running, var piece else { return }
         self.running = nil
+        // "Too easy" and "Too hard" went on to another step; what is slower than the step, or only one hand, is none.
+        if let own = pieces.stepped {
+            pieces.stepped = nil
+            guard let stage = own.stage else { return }
+            running = (stage, own.before)
+        }
         // The bars that were reached now. When it was played more than once, a first reading is the first time, everything else the last.
         let new = piece.plays.filter { $0.value != running.before[$0.key] ?? [] }
         guard !new.isEmpty else { return log.notice("step by step \(id, privacy: .public): \(String(describing: running.stage), privacy: .public) left without a note") }

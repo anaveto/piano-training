@@ -339,9 +339,13 @@ extension Course {
         return last.isEmpty ? lowest : last.reduce(0, +) / Double(last.count)
     }
 
-    /// "I don't know": that is no slip, and nothing is guessed. The kind is not known, or only its beginning.
-    func pass(_ item: String, level: Double? = nil) {
+    /// "I don't know": that is no slip, and nothing is guessed. The kind is not known, or only its beginning. "Too easy" is as good as right.
+    func pass(_ item: String, level: Double? = nil, isEasy: Bool = false) {
         guard isPlacing else { return }
+        if isEasy {
+            log.notice("too easy: \(item, privacy: .public)")
+            return subject == .technique ? placed(drill: Drill.split(item)?.group ?? item, 1) : placed(item, 1, level: level)
+        }
         log.notice("not known: \(item, privacy: .public)")
         if subject == .technique { placed(drill: Drill.split(item)?.group ?? item, 0) } else { placed(item, 0, level: level, isUnknown: true) }
     }
