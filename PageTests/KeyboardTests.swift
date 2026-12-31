@@ -9,13 +9,18 @@ import Testing
     private func keyboard(_ name: String) -> Keyboard? { Drawn.midi.keyboards.first { $0.name == name && $0.online } }
     private func picture(_ app: Visit, _ name: String) { if let data = app.drawn.picture.pngData() { Attachment.record([UInt8](data), named: "\(name).png") } }
 
+    /// Every one is new again, also one that was not to be offered.
+    private func forget() {
+        for id in Keyboards.shared.book.refused { Keyboards.shared.pair(id, "") }
+        for own in Keyboards.shared.book.all { Drawn.midi.forget(own.id) }
+    }
     /// As after an installation: nothing is paired, and nothing is there.
     private func bare(_ size: CGSize = Drawn.upright) async throws -> Visit {
         for _ in 0..<200 where Drawn.midi.keyboards.isEmpty { try await Task.sleep(for: .milliseconds(50)) }
         Drawn.pairs = false
         for name in ["A", "B", "S"] { Drawn.step("remove \(name)") }
         for _ in 0..<200 where Drawn.midi.keyboards.contains(where: \.online) { try await Task.sleep(for: .milliseconds(50)) }
-        for own in Keyboards.shared.book.all { Drawn.midi.forget(own.id) }
+        forget()
         UserDefaults.standard.register(defaults: ["checkUp": false])
         Store.shared.settings = Settings()
         return try await Visit(on: HomeView(courses: .shared), size, Store.shared.settings)
@@ -23,7 +28,7 @@ import Testing
     /// The other cases find Piano-A again.
     private func end(_ app: Visit) async throws {
         try await app.close()
-        for own in Keyboards.shared.book.all { Drawn.midi.forget(own.id) }
+        forget()
         (Drawn.pairs, Store.shared.settings) = (true, Settings())
         for name in ["B", "S"] { Drawn.step("remove \(name)") }
         Drawn.step("add A")

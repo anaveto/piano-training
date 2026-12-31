@@ -457,12 +457,13 @@ extension Asking {
     }
 
     /// Waits until something is asked, and answers it: right, or wrong with the last key of the first moment one too high. What has a beat is played in time, or looked for.
-    func answer(_ statistics: Statistics, right: Bool = true) async {
+    /// `room`: on a keyboard with few keys in the octave in which it lies there, all of it or else each moment by itself.
+    func answer(_ statistics: Statistics, right: Bool = true, on room: Room = .whole) async {
         await go(60) { takesAnswer }
         guard takesAnswer else { return }
         func press(_ moments: [[Int]], side: Int? = nil) async {
             let moments = right ? moments : [moments[0].dropLast() + [moments[0].last! + (side.map { $0 == 0 ? 1 : -2 * $0 } ?? 1)]]
-            for moment in moments {
+            for moment in side == nil ? room.lying(moments) : moments {
                 moment.forEach { key($0, true) }
                 await go(0.4)
                 moment.forEach { key($0, false) }
@@ -484,6 +485,15 @@ extension Asking {
             }
         default: break
         }
+    }
+}
+
+extension Room {
+    @MainActor func lying(_ moments: [[Int]]) -> [[Int]] {
+        func moved(_ keys: [Int]) -> Int? { [0, -12, 12, -24, 24, -36, 36].first { by in keys.allSatisfy { range.contains($0 + by) } } }
+        if isWhole { return moments }
+        if let by = moved(moments.flatMap { $0 }) { return moments.map { $0.map { $0 + by } } }
+        return moments.map { keys in moved(keys).map { by in keys.map { $0 + by } } ?? keys.map(near) }
     }
 }
 

@@ -67,9 +67,9 @@ struct KeyboardOffer: View {
     private var name: some View { Text("New keyboard: \(Text(keyboard.name).bold())").fixedSize(horizontal: false, vertical: true) }
 
     @ViewBuilder private func choices(_ keys: Int) -> some View {
-        Menu("\(keys) keys") { ForEach(Paired.sizes, id: \.self) { size in Button("\(size) keys") { chosen = size } } }.fixedSize().frame(minHeight: 44)
+        Menu { ForEach(Paired.sizes, id: \.self) { size in Button("\(size) keys") { chosen = size } } } label: { Text("\(keys) keys").frame(minHeight: 44).contentShape(.rect) }.fixedSize()
         Button("Pair") { midi.select(keyboard, keys: keys) }.buttonStyle(.main).fixedSize()
-        Button("Do not offer \(keyboard.name)", systemImage: "xmark") { Keyboards.shared.refuse(keyboard.id) }.labelStyle(.iconOnly).foregroundStyle(.secondary).frame(minWidth: 44, minHeight: 44).contentShape(.rect)
+        Button { Keyboards.shared.refuse(keyboard.id) } label: { Image(systemName: "xmark").frame(minWidth: 44, minHeight: 44).contentShape(.rect) }.foregroundStyle(.secondary).accessibilityLabel("Do not offer \(keyboard.name)")
     }
 }
 
