@@ -165,7 +165,7 @@ def main():
         print("Nothing in what was changed can be left out: no condition, call or assignment."); return 0
     copy(build + "/tree", planted)
     r = sh("xcodebuild", "build-for-testing", "-project", build + "/tree/PianoTraining.xcodeproj", "-scheme", "Rules", "-destination", "platform=macOS", "-derivedDataPath", build + "/dd",
-           "SWIFT_OPTIMIZATION_LEVEL=-O", "SWIFT_COMPILATION_MODE=singlefile", "ENABLE_TESTABILITY=YES")
+           "SWIFT_OPTIMIZATION_LEVEL=-O", "SWIFT_COMPILATION_MODE=singlefile", "ENABLE_TESTABILITY=YES", "OTHER_LDFLAGS=-Wl,-alias,_rules_main,_main")
     open(out + "/build.log", "w").write(r.stdout + r.stderr)
     if r.returncode: print(*sorted(set(re.findall(r".*error:.*", r.stdout)))[:30], "NOT BUILT", sep="\n"); return 2
     built = time.time(); run = Runner(build + "/dd/Build/Products/Debug/RuleTests.xctest", out)
