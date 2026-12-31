@@ -185,9 +185,9 @@ extension UIViewController {
 }
 
 extension PHPickerViewController {
-    /// Its page is drawn by another program, where no touch arrives: the picture goes to the app the way that one gives it.
+    /// Its page is drawn by another program, where no touch arrives: the picture goes to the app the way that one gives it. (`init` of a result ends the app.)
     func choose(_ picture: UIImage) throws {
-        let kind = try #require(NSClassFromString("PHPickerResult") as? NSObject.Type), result = kind.init(), own = try #require(delegate as? NSObject), given = Selector(("picker:didFinishPicking:"))
+        let result = try #require(NSClassFromString("PHPickerResult").flatMap { class_createInstance($0, 0) as? NSObject }), own = try #require(delegate as? NSObject), given = Selector(("picker:didFinishPicking:"))
         result.setValue(NSItemProvider(object: picture), forKey: "itemProvider")
         try #require(own.responds(to: given))
         own.perform(given, with: self, with: [result] as NSArray)
