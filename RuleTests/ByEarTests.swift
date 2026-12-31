@@ -63,6 +63,19 @@ import Testing
         own.stop()
     }
 
+    /// The page is left right after the last key of the answer, before anything else stands there: the app went down (35.14).
+    @Test(arguments: [0, 0.2, 1]) func leftRightAfterTheAnswer(_ seconds: Double) async throws {
+        let (own, settings) = try trainer(#""kinds":["progression"],"chosen":["progression:I-V-vi-IV"],"tempo":120,"spacing":1"#)
+        own.enter(); own.start(settings)
+        await go(10) { own.takesAnswer }
+        #expect(own.part == .rows && !own.hasBeat)
+        _ = played(own.rows) { own.score.answers == 1 }
+        #expect(own.score.answers == 1)
+        await go(seconds)
+        own.stop()
+        #expect(own.score.answers == 1 && own.rows.phase != .playing)
+    }
+
     /// Its tempo is changed in the settings while it stands open: the same question comes once more, at the new tempo.
     @Test func anotherTempoInTheMiddle() async throws {
         var (own, settings) = try trainer(#""kinds":["progression"],"chosen":["progression:I-V-vi-IV"],"tempo":120,"spacing":1"#)
