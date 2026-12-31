@@ -15,7 +15,7 @@ All files go to `PianoTraining/` before the app is built. The first lines of eac
 | `Repertoire.pieces` | scores in Repertoire | no piece of the list has a score in the app |
 | `Books.list` | My books | every book is looked up on the internet |
 | `Identify.notes` | "What is this piece?" | the button is not there |
-| `Performances.data`, `Performances-2.data` and so on | Great performances | the home page has no Great performances; "Side by side" compares only the player's own playings |
+| `Performances.data`, `Performances-2.data` and so on | Great performances | the home page has no Great performances; "Side by side" has only the videos and recordings that the player adds |
 
 The author's copy of the app holds about 78,000 extracts from 11,000 pieces for Sight reading, 908 tunes for Lead sheets and 1,066 ready scores. Where they come from stands under [Credits](../README.md#credits-and-licenses).
 

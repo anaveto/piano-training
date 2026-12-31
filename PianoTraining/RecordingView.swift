@@ -55,13 +55,16 @@ final class Listener {
 struct RecordingView: View {
     /// The piece whose page asks, and its beats; nothing for a recording of its own.
     let piece: String?, title: String, ground: Ground?, player: Player
+    /// A video that was chosen already: its notes are written down.
+    var entry: Recordings.Own?
     let done: (Recordings.Own) -> Void
 
     private enum Step: Equatable { case choice, video, listening, writing(Double), naming, problem(String) }
     @State private var step = Step.choice
     @State private var listener = Listener()
     @State private var showsFiles = false
-    @State private var address = ""
+    /// The video, and the second at which the music begins.
+    @State private var chosen: (id: String, start: Double)?
     @State private var video: Video?
     @State private var reel = Reel()
     @State private var showsWeb = false
@@ -89,11 +92,11 @@ struct RecordingView: View {
                 case .naming: naming
                 case .problem(let text):
                     Text(text).font(.title3).multilineTextAlignment(.center)
-                    Button("Try again") { step = .choice }.buttonStyle(.main)
+                    Button("Try again") { step = entry == nil ? .choice : .video }.buttonStyle(.main)
                 }
             }
             .padding(24).frame(maxWidth: .infinity, maxHeight: .infinity).background(Color.paper)
-            .navigationTitle("Add a recording").navigationBarTitleDisplayMode(.inline)
+            .navigationTitle(entry == nil ? "Add a recording" : "Write down the notes").navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Cancel") { if holds { leaves = true } else { dismiss() } }
@@ -104,7 +107,14 @@ struct RecordingView: View {
         .fileImporter(isPresented: $showsFiles, allowedContentTypes: [.audio, .mpeg4Movie, .quickTimeMovie]) { result in
             if case .success(let url) = result { write(url, name: url.deletingPathExtension().lastPathComponent) } else if case .failure(let error) = result { step = .problem("The file was not opened: \(error.localizedDescription)") }
         }
-        .sheet(isPresented: $showsWeb) { if let url = search { Safari(url: url).ignoresSafeArea() } }
+        .sheet(isPresented: $showsWeb) {
+            YouTubePage(title: "Video on YouTube", words: title.isEmpty ? "piano solo" : title + " piano", keeps: false) { youtube, id in
+                Button("Use this video", systemImage: "checkmark") { take(id, youtube.second ?? 0); showsWeb = false }.buttonStyle(.main)
+                Text("The app hears it from \(YouTube.clock(youtube.second ?? 0)) on.").monospacedDigit()
+                Spacer()
+            }
+        }
+        .onAppear { if let entry, let id = entry.video, chosen == nil { take(id, entry.start ?? 0) } }
         .onDisappear { work?.cancel(); video?.pause(); if listener.end() != nil { player.rest(false) } }
         .interactiveDismissDisabled(holds)
         .onChange(of: isBusy) { UIApplication.shared.isIdleTimerDisabled = isBusy }
@@ -121,9 +131,10 @@ struct RecordingView: View {
         VStack(spacing: 16) {
             Text(ground == nil ? "Piano alone, one player. You learn a passage from it note for note." : "Piano alone, one player, this piece or a part of it.").font(.title3).multilineTextAlignment(.center)
             HStack(spacing: 16) {
-                Button("Sound file", systemImage: "folder") { showsFiles = true }
-                Button("Video on YouTube", systemImage: "play.rectangle") { step = .video }
-                Button("Music in the room", systemImage: "mic") { listen() }
+                Button("Sound file", systemImage: "folder") { (video, chosen) = (nil, nil); showsFiles = true }
+                // At a piece, videos are chosen on its page.
+                if piece == nil { Button("Video on YouTube", systemImage: "play.rectangle") { showsWeb = true } }
+                Button("Music in the room", systemImage: "mic") { (video, chosen) = (nil, nil); listen() }
             }
             .buttonStyle(.main)
             Text(ground == nil ? "The app keeps the notes, not the sound." : "It may be a whole concert: the app finds the piece in it. It keeps the notes, not the sound.").foregroundStyle(Color.reading).multilineTextAlignment(.center)
@@ -133,27 +144,21 @@ struct RecordingView: View {
     /// YouTube's rules leave a video's sound with its player: the app hears it as the user does, while it plays.
     private var film: some View {
         VStack(spacing: 16) {
-            HStack(spacing: 12) {
-                TextField("Address of the video", text: $address).textFieldStyle(.roundedBorder).keyboardType(.URL).textInputAutocapitalization(.never).autocorrectionDisabled()
-                PasteButton(payloadType: String.self) { address = $0.first ?? "" }
-                Button("Look for one", systemImage: "magnifyingglass") { showsWeb = true }.buttonStyle(.bordered)
-            }
-            .frame(maxWidth: 720)
-            if let video, let id = Video.id(address) {
-                if let problem = video.problem { Text(problem) } else {
+            if let video, let film = chosen {
+                if let problem = video.problem { Text(problem).font(.title3) } else {
                     screen(video)
                     Text("Move the video to where the music begins, turn the sound up and take off the headphones. The app hears it through the microphone until the video ends or you tap Stop. Nobody speaks.").font(.title3).multilineTextAlignment(.center)
-                    Button("Write it down while it plays", systemImage: "mic") { follow(video, id) }.buttonStyle(.main).disabled(!video.isReady)
+                    Button("Write it down while it plays", systemImage: "mic") { follow(video, film.start) }.buttonStyle(.main).disabled(!video.isReady)
                 }
-            } else { Text("In YouTube, tap Share, then Copy link.").foregroundStyle(Color.reading) }
+                if entry == nil { Button("Another video", systemImage: "magnifyingglass") { showsWeb = true }.buttonStyle(.bordered) }
+            }
         }
-        .onChange(of: address) { if let id = Video.id(address) { let own = video ?? Video(); video = own; own.show(id, at: 0) } }
     }
     private func screen(_ video: Video) -> some View { VideoView(video: video).aspectRatio(16 / 9, contentMode: .fit).frame(maxHeight: 360).clipShape(.rect(cornerRadius: 10)) }
-    private var search: URL? {
-        var address = URLComponents(string: "https://www.youtube.com/results")
-        address?.queryItems = [URLQueryItem(name: "search_query", value: title.isEmpty ? "piano solo" : title + " piano")]
-        return address?.url
+    private func take(_ id: String, _ start: Double) {
+        let own = video ?? Video()
+        (video, chosen, step) = (own, (id, start), .video)
+        own.show(id, at: start)
     }
 
     private var listening: some View {
@@ -176,9 +181,9 @@ struct RecordingView: View {
                     ForEach(parts, id: \.lowerBound) { Text(Self.span(strokes[$0])).tag(Optional($0)) }
                 }
             }
-            if ground == nil { TextField("Title", text: $name).textFieldStyle(.roundedBorder) }
+            if ground == nil, entry == nil { TextField("Title", text: $name).textFieldStyle(.roundedBorder) }
             TextField("Who plays", text: $pianist).textFieldStyle(.roundedBorder)
-            Button("Add") { add() }.buttonStyle(.main).disabled(pianist.isEmpty || ground == nil && name.isEmpty)
+            Button(entry == nil ? "Add" : "Keep the notes") { add() }.buttonStyle(.main).disabled(pianist.isEmpty || ground == nil && entry == nil && name.isEmpty)
         }
         .font(.title3).frame(maxWidth: 480)
     }
@@ -199,12 +204,13 @@ struct RecordingView: View {
         if let url = listener.end() { player.rest(false); write(url, name: name) }
     }
 
-    private func follow(_ video: Video, _ id: String) {
+    private func follow(_ video: Video, _ start: Double) {
         work = Task {
             player.rest(true)
             reel = Reel()
-            if let own = await video.names() { (pianist, name) = (own.channel, own.title) }
-            let from = await video.now() ?? 0
+            if let entry { (pianist, name) = (entry.player, entry.title) } else if let own = await video.names() { (pianist, name) = (own.channel, own.title) }
+            // Before it has played it tells second 0, wherever it was set to begin.
+            let now = await video.now() ?? 0, from = now > 0 ? now : start
             // The video first: a sound that begins would take the microphone away from a recording that runs already.
             video.play(from: from)
             for _ in 0..<150 where !video.isPlaying && !Task.isCancelled { try? await Task.sleep(for: .milliseconds(100)) }
@@ -259,6 +265,13 @@ struct RecordingView: View {
     }
 
     private func add() {
-        do { done(try Recordings.shared.add(Array(kept), player: pianist, piece: piece, title: piece == nil ? name : title, video: video == nil ? nil : Video.id(address))); dismiss() } catch { step = .problem("The recording was not kept: \(error.localizedDescription)") }
+        do {
+            if let entry {
+                try Recordings.shared.write(Array(kept), into: entry.id)
+                Recordings.shared.change(entry.id, player: pianist)
+                done(Recordings.shared.all.first { $0.id == entry.id } ?? entry)
+            } else { done(try Recordings.shared.add(Array(kept), player: pianist, piece: piece, title: piece == nil ? name : title, video: chosen?.id)) }
+            dismiss()
+        } catch { step = .problem("The recording was not kept: \(error.localizedDescription)") }
     }
 }

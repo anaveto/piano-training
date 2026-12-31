@@ -29,6 +29,15 @@ struct Difference: Identifiable, Equatable {
         return sums.filter { $0.value.count > missed[$0.key] ?? 0 }.mapValues { side == .tempo ? log2($0.b / $0.a) : ($0.a - $0.b) / $0.count }
     }
 
+    /// The bars that `byBar` leaves out: half their beats or more were not found in one of the two.
+    static func silent(_ a: Shaping, _ b: Shaping, bars beats: [Int]) -> Set<Int> {
+        var missed: [Int: Int] = [:], found: [Int: Int] = [:]
+        for beat in beats.indices {
+            if a.missed.contains(beat) || b.missed.contains(beat) { missed[beats[beat], default: 0] += 1 } else if a.off(.tempo, beat) != nil, b.off(.tempo, beat) != nil { found[beats[beat], default: 0] += 1 }
+        }
+        return Set(missed.filter { $0.value >= found[$0.key] ?? 0 }.keys)
+    }
+
     /// All places that differ, the largest first; bars next to each other that differ in the same way are one. `beats`: the bar of each beat.
     static func find(_ a: Shaping, _ b: Shaping, bars beats: [Int]) -> [Difference] {
         var all: [Difference] = []

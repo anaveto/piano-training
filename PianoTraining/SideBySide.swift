@@ -8,8 +8,10 @@ final class SideBySide {
     struct Own: Codable { let date: Date, strokes: [[Double]] }
 
     let id: String, title: String, composer: String, ground: Ground
-    /// The pianists of the file, and behind them the recordings that the user added.
-    private(set) var performances: [Performance]
+    /// What the user chose or added, and behind it the pianists of the file. Of a recording without a score: this one, and those that play its notes or have none yet.
+    private(set) var performances: [Performance] = []
+    /// The piece, or the tune where there is no score, under which the user's additions stand.
+    let place: String
     /// Nothing for a recording without a score: its places are named by the time in it.
     let sheet: Sheet?
     /// Of a recording without a score: all pianists of its tune, this one among them.
@@ -21,6 +23,8 @@ final class SideBySide {
     var first: Who?
     var second: Who?
     private(set) var differences: [Difference] = []
+    /// How many of the bars that both have say nothing, because too few of their notes were found.
+    private(set) var silent = 0
     /// Those whose playing has sounded here.
     private(set) var heard: Set<String> = []
     /// Keys struck in the playing that goes on now.
@@ -34,25 +38,32 @@ final class SideBySide {
     @ObservationIgnored private var pedal = false
     @ObservationIgnored private var last = 0.0
     @ObservationIgnored private let file: URL
+    /// Those of the file, and the recording whose own notes take the place of a score.
+    @ObservationIgnored private let given: [Performance]
+    @ObservationIgnored private var base: Performance?
+    @ObservationIgnored private let recordings: Recordings
+    @ObservationIgnored private let store: Performances
     /// Seconds without a key after which a playing is over.
     static let rest = 3.0
     static let kept = 10
 
-    convenience init(_ piece: Work, _ store: Performances = .shared, folder: URL = SideBySide.folder) {
-        self.init(piece.id, piece.title, piece.sheet.composer, piece.sheet, Ground(piece.sheet), (store.all[Self.name(piece)] ?? []) + Recordings.shared.of(Self.name(piece)), folder)
+    convenience init(_ piece: Work, _ store: Performances = .shared, _ recordings: Recordings = .shared, folder: URL = SideBySide.folder) {
+        self.init(piece.id, piece.title, piece.sheet.composer, piece.sheet, Ground(piece.sheet), Self.name(piece.id), store.all[Self.name(piece.id)] ?? [], nil, store, recordings, folder)
     }
-    /// A recording for which there is no score.
-    convenience init?(_ solo: Performance, _ store: Performances = .shared, folder: URL = SideBySide.folder) {
-        guard let strokes = try? store.strokes(solo) else { return nil }
-        let all = store.solos[Performances.tune(solo.style ?? "", solo.piece)] ?? [solo]
-        self.init("solo-" + solo.id, solo.piece, "", nil, Ground(strokes), [solo] + all.filter { $0.ground == solo.id }, folder)
-        tune = all
+    /// A recording for which there is no score. One without notes stands beside the first of its tune that has them.
+    convenience init?(_ solo: Performance, _ store: Performances = .shared, _ recordings: Recordings = .shared, folder: URL = SideBySide.folder) {
+        let place = Performances.tune(solo.style ?? "", solo.piece), given = store.solos[place] ?? []
+        let all = Self.all(place, given, recordings), solo = solo.hasNotes ? solo : all.first { $0.video == solo.video } ?? solo
+        guard let base = solo.hasNotes ? solo : all.first(where: \.hasNotes), let strokes = try? Self.strokes(base, store, recordings) else { return nil }
+        self.init("solo-" + base.id, solo.piece, "", nil, Ground(strokes), place, given, base, store, recordings, folder)
+        if performances.contains(solo) { second = .pianist(solo.id) }
     }
     nonisolated static let folder = URL.applicationSupportDirectory.appending(path: "takes")
 
-    private init(_ id: String, _ title: String, _ composer: String, _ sheet: Sheet?, _ ground: Ground, _ performances: [Performance], _ folder: URL) {
-        (self.id, self.title, self.composer, self.sheet, self.ground, self.performances) = (id, title, composer, sheet, ground, performances)
+    private init(_ id: String, _ title: String, _ composer: String, _ sheet: Sheet?, _ ground: Ground, _ place: String, _ given: [Performance], _ base: Performance?, _ store: Performances, _ recordings: Recordings, _ folder: URL) {
+        (self.id, self.title, self.composer, self.sheet, self.ground, self.place, self.given, self.base, self.store, self.recordings) = (id, title, composer, sheet, ground, place, given, base, store, recordings)
         file = folder.appending(path: id + ".json")
+        gather()
         for take in (try? JSONDecoder().decode([Own].self, from: Data(contentsOf: file))) ?? [] {
             if let laid = Take(take.strokes.map { Stroke(key: Int($0[0]), on: $0[1], off: $0[2], velocity: Int($0[3])) }, on: ground) { takes[.own(take.date)] = laid; own.append(take.date) }
         }
@@ -61,22 +72,37 @@ final class SideBySide {
     }
 
     /// A score of the app's shelf has its name behind that of the shelf.
-    static func name(_ piece: Work) -> String { name(piece.id) }
     static func name(_ id: String) -> String { id.hasPrefix("repertoire-") ? String(id.dropFirst("repertoire-".count)) : id }
-    static func has(_ piece: Work, _ store: Performances = .shared) -> Bool { store.all[name(piece)] != nil }
 
-    /// A recording that the user added stands beside the others and is the one to compare with.
-    func add(_ own: Recordings.Own) {
-        performances.append(own.performance)
-        second = .pianist(own.id)
+    /// The user's own first. A chosen video that the file has too is the file's one, with its notes; one that the user had written down hides the file's.
+    private static func all(_ place: String, _ given: [Performance], _ recordings: Recordings) -> [Performance] {
+        let own = recordings.of(place).map { one in given.first { !one.hasNotes && one.video != nil && $0.video == one.video } ?? one.performance }
+        return own + given.filter { one in !own.contains { $0.id == one.id || $0.video != nil && $0.video == one.video } }
     }
-    func remove(_ id: String) {
-        Recordings.shared.delete(id)
-        performances.removeAll { $0.id == id }
-        takes[.pianist(id)] = nil
-        if first == .pianist(id) { first = own.first.map(Who.own) }
-        if second == .pianist(id) { second = performances.first.map { .pianist($0.id) } }
+    private func gather() {
+        let all = Self.all(place, given, recordings)
+        guard let base else { return performances = all }
+        let now = all.first { $0.id == base.id } ?? base
+        self.base = now
+        tune = all.isEmpty ? [now] : all
+        performances = [now] + all.filter { $0.id != now.id && ($0.ground == now.id || !$0.hasNotes) }
     }
+    /// After the user added, named, wrote down or took out one: that one is compared with, or whoever is left.
+    func reload(_ new: String? = nil) {
+        gather()
+        for who in takes.keys { if case .pianist(let id) = who, !performances.contains(where: { $0.id == id }) { takes[who] = nil } }
+        if case .pianist = first, performance(first) == nil { first = own.first.map(Who.own) }
+        if let new, performances.contains(where: { $0.id == new }) { second = .pianist(new) }
+        if case .own = second {} else if performance(second) == nil { second = performances.first.map { .pianist($0.id) } }
+    }
+    /// The file has the notes of this video.
+    func knows(_ video: String) -> Bool { given.contains { $0.video == video } }
+    /// What the user added or chose, behind one of the pianists.
+    func entry(_ one: Performance) -> Recordings.Own? { recordings.of(place).first { $0.id == one.id || $0.video != nil && $0.video == one.video } }
+    /// The one that stands for an addition.
+    func performance(of entry: Recordings.Own) -> Performance? { (sheet == nil ? tune : performances).first { $0.id == entry.id || $0.video != nil && $0.video == entry.video } }
+
+    nonisolated private static func strokes(_ one: Performance, _ store: Performances, _ recordings: Recordings) throws -> [Stroke] { try one.isAdded ? recordings.strokes(one.id) : store.strokes(one) }
 
     func performance(_ who: Who?) -> Performance? { if case .pianist(let id) = who { performances.first { $0.id == id } } else { nil } }
     func title(_ who: Who?) -> String {
@@ -88,11 +114,11 @@ final class SideBySide {
     }
 
     /// The notes of those that are compared, laid on the piece away from the page.
-    func load(_ store: Performances = .shared) async {
+    func load() async {
         for who in [second, first] {
-            guard let who, takes[who] == nil, let performance = performance(who) else { continue }
-            let ground = ground
-            let take = await Task.detached(priority: .userInitiated) { (try? store.strokes(performance)).flatMap { Take($0, on: ground, lengths: performance.pedal != false) } }.value
+            guard let who, takes[who] == nil, let performance = performance(who), performance.hasNotes else { continue }
+            let ground = ground, store = store, recordings = recordings
+            let take = await Task.detached(priority: .userInitiated) { (try? Self.strokes(performance, store, recordings)).flatMap { Take($0, on: ground, lengths: performance.pedal != false) } }.value
             if let take { takes[who] = take } else { log.error("performance not laid: \(performance.id, privacy: .public)") }
         }
         compare()
@@ -113,7 +139,8 @@ final class SideBySide {
     }
 
     private func compare() {
-        guard let a = first.flatMap({ takes[$0] }), let b = second.flatMap({ takes[$0] }), first != second else { differences = []; return }
+        guard let a = first.flatMap({ takes[$0] }), let b = second.flatMap({ takes[$0] }), first != second else { (differences, silent) = ([], 0); return }
+        silent = Difference.silent(a.shape(beside: b, on: ground), b.shape(beside: a, on: ground), bars: ground.bars).count { bars.contains($0) }
         differences = Difference.find(a, b, on: ground).filter { !$0.bars.clamped(to: bars).isEmpty }
         log.notice("side by side \(self.id, privacy: .public): \(self.title(self.first), privacy: .public) and \(self.title(self.second), privacy: .public), bars \(self.bars.lowerBound + 1) to \(self.bars.upperBound), \(self.differences.map { "\($0.bars.lowerBound + 1)-\($0.bars.upperBound) \($0.side) \(String(format: "%.2f", $0.amount))" }.joined(separator: "; "), privacy: .public)")
     }
@@ -190,7 +217,7 @@ final class SideBySide {
     @ObservationIgnored private(set) var since: [String: Date] = [:]
     func began(_ who: Who?) { if case .pianist(let id) = who, since[id] == nil { since[id] = .now }; hear(who) }
     /// The tune after this one, of a recording without a score.
-    func nextTune(_ store: Performances = .shared) -> Performance? {
+    func nextTune() -> Performance? {
         guard sheet == nil, let style = performances[0].style, let all = store.tunes[style], let place = all.firstIndex(of: title), place + 1 < all.count else { return nil }
         return store.solos[Performances.tune(style, all[place + 1])]?.first
     }

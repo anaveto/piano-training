@@ -40,7 +40,7 @@ struct PerformancesView: View {
             if style == Recordings.style {
                 Section {
                     ForEach(recordings.all.reversed()) { one in
-                        row(one.title, one.player) { open(one) }.deletes(one.title, "The app keeps no other copy of its notes.", id: one.id, leaving: $leaving) { recordings.delete(one.id) }
+                        row(one.title, one.player) { open(one) }.deletes(one.title, one.hasNotes ? "The app keeps no other copy of its notes." : "It can be found on YouTube again.", id: one.id, leaving: $leaving) { recordings.delete(one.id) }
                     }
                     Button("Add a recording", systemImage: "plus") { adds = true }
                 }

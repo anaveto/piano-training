@@ -71,6 +71,7 @@
 			Tree.swift,
 			TurnSign.swift,
 			VideoView.swift,
+			YouTubePage.swift,
 			WayMarks.swift,
 		); };
 		B10000000000000000000004 /* UITests */ = {isa = PBXFileSystemSynchronizedRootGroup; path = UITests; sourceTree = "<group>"; };

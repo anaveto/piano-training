@@ -190,7 +190,8 @@ def main():
         for t in takes:
             if plain(t["player"]) in composers: t["player"] = ""
             t["order"] = np.log1p(fans.get(t["player"], 0)) + np.log1p(t["rank"] if t["rank"] is not None else middle)
-        takes.sort(key=lambda t: (not t["named"], -t["order"], not t["video"]))
+        # Among those that are followed and heard alike (to a tenth in the logarithm), the one of which more notes were found on the score.
+        takes.sort(key=lambda t: (not t["named"], -round(float(t["order"]), 1), -round(shares.get((piece, t["id"]), (0,))[0], 2) if what == "chosen" else 0, not t["video"]))
         if what == "chosen":
             bare = piece.startswith("classical/")   # beside another recording, not beside a score: both have their mistakes
             fits = [t for t in takes if (shares.get((piece, t["id"]), (0, 0, 0))[0] >= (0.8 if bare else 0.85) and shares[(piece, t["id"])][1] >= 0.6 and (shares[(piece, t["id"])][2] >= 0.6 or not bare and not piece.startswith("own-")))]

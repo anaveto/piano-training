@@ -26,8 +26,10 @@ struct Performance: Decodable, Identifiable, Hashable {
         (year, isNamed, ground, pedal, part, offset, length) = (nil, nil, nil, nil, nil, -1, 0)
     }
     var isAdded: Bool { offset < 0 }
+    /// A video that was only chosen has none: it is watched and played after.
+    var hasNotes: Bool { !isAdded || seconds > 0 }
 
-    static func == (a: Performance, b: Performance) -> Bool { a.id == b.id && a.piece == b.piece }
+    static func == (a: Performance, b: Performance) -> Bool { a.id == b.id && a.piece == b.piece && a.player == b.player && a.seconds == b.seconds && a.start == b.start }
     func hash(into hasher: inout Hasher) { hasher.combine(id) }
 }
 
@@ -60,9 +62,8 @@ final class Performances: Sendable {
 
     static func tune(_ style: String, _ title: String) -> String { style + "/" + title }
 
-    /// Its notes. A note that the pedal holds sounds on, as in the sources.
+    /// The notes of one in the files. A note that the pedal holds sounds on, as in the sources.
     func strokes(_ performance: Performance) throws -> [Stroke] {
-        if performance.isAdded { return try Recordings.strokes(performance.id) }
         guard let file = files[performance.part ?? 1], file.count >= performance.offset + performance.length else { throw CocoaError(.fileNoSuchFile) }
         let data = try (Data(file[performance.offset..<performance.offset + performance.length]) as NSData).decompressed(using: .lzma) as Data
         // By columns: how long after the note before (ms), how long it sounds (4 ms), key, velocity.

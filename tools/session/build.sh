@@ -20,7 +20,7 @@ sed '/^#if !RULES/,$d' $root/PianoTraining/Work.swift > $build/Engines.swift
 # The guide's words, without its buttons: the views need SwiftUI's macros.
 sed -e '/^struct AboutButton/,$d' -e '1s/^import SwiftUI$/import Foundation/' $root/PianoTraining/Guide.swift > $build/Guide.swift
 # Everything without a page of its own and without what only an iPad has.
-app=(${(f)"$(grep -LE '@main|Settings\.load\(\)|: (View|OpenPage) \{|: View, |^import (CoreMIDI|CoreBluetooth|UIKit|VisionKit|PhotosUI)|class (Player|SightReader|Trainer|Asker|EarTrainer)\b' $root/PianoTraining/*.swift)"})
+app=(${(f)"$(grep -LE '@main|Settings\.load\(\)|: (View|OpenPage|UIViewRepresentable) \{|: View, |^import (CoreMIDI|CoreBluetooth|UIKit|VisionKit|PhotosUI)|class (Player|SightReader|Trainer|Asker|EarTrainer)\b' $root/PianoTraining/*.swift)"})
 app+=($root/tools/session/*.swift $build/{SightReader,Trainer,Asker,EarTrainer,WorkTime,Taken,Recorder,Engines,Guide}.swift)
 sdk=${SDK:-macosx}; [[ $sdk == macosx ]] && target=arm64-apple-macos15.0 || target=arm64-apple-ios18.0-simulator   # SDK=iphonesimulator: tools/piano.sh
 common=(-swift-version 5 -target $target -I $root/Verovio/include -L $root/Verovio/$sdk)
