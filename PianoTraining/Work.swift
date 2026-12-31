@@ -235,7 +235,11 @@ struct WorkPage: ViewModifier {
                 before = before ?? statistics.today(home)
                 tell()
                 engine.verdict.note = { statistics.notes.add($0) }
-                engine.verdict.leave = { [weak engine] in engine?.skip($0) }
+                engine.verdict.leave = { [weak engine] level in
+                    engine?.skip(level)
+                    // The next movement of a piece stands there and waits.
+                    if (engine as? SightReader)?.phase == .ready { start(false) }
+                }
                 midi.onKey = { note, down, time, velocity in
                     if down, running, engine.verdict.isOpen, engine.verdict.key(note) { return }
                     if down { statistics.notes.strike(note, velocity) }
