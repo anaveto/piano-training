@@ -66,11 +66,13 @@ import Testing
     /// Two targets have one name exactly when their notes, hands and octaves are the same, and the name leads back to the exercise.
     @Test func oneNameForTheSameNotes() throws {
         for key in [Syllabus.keys[0], Syllabus.keys[3]] {
-            let all = Syllabus.Line.allCases.flatMap { $0.targets(in: key) }
+            // What is struck: eighths have fewer bars of rest for the other hand than quarters.
+            func struck(_ drill: Drill) -> [[[Drill.Tone]]] { drill.hands(in: key).map { $0.filter { !$0.isEmpty } } }
+            let all = Syllabus.Line.allCases.flatMap { $0.targets(in: key) }.map { (id: $0.id, touch: $0.drill.touch, notes: struck($0.drill)) }
             for one in all {
-                for other in all { #expect((one.id == other.id) == (one.drill.hands(in: key) == other.drill.hands(in: key) && one.drill.touch == other.drill.touch), "\(one.id) and \(other.id)") }
+                for other in all { #expect((one.id == other.id) == (one.notes == other.notes && one.touch == other.touch), "\(one.id) and \(other.id)") }
                 let (group, own) = try #require(Drill.split("\(one.id):\(key.rawValue)")), again = try #require(Drill(one.id))
-                #expect(group == one.id && own == key && again.group == one.id && again.hands(in: key) == one.drill.hands(in: key))
+                #expect(group == one.id && own == key && again.group == one.id && struck(again) == one.notes)
                 #expect(!one.id.contains("~") && Set(one.id.unicodeScalars.map(\.value).filter { $0 > 127 }).isEmpty)
             }
         }
@@ -201,7 +203,9 @@ import Testing
         // The last chord with a quarter rest and a half rest.
         let key = Syllabus.keys[0], bars = Syllabus.Line.solidTriads.targets(in: key)[1].drill.sheet(in: key).bars
         #expect(bars[3].voices[0].events.map(\.length.type) == [4, 4, 2] && bars[3].voices[0].events.map(\.pitches.isEmpty) == [false, true, true])
-        #expect(try example(.solidTriads, .five, octaves: 1).map(text) == [solid, lower(solid, 1)])
+        // Without rests the page has them an octave apart, where the left hand goes to a key that the right one has just left: two octaves, as in all exercises. With rests it is an octave.
+        #expect(try example(.solidTriads, .five, octaves: 1).map { text($0.filter { !$0.isEmpty }) } == [lower(solid, -1), lower(solid, 1)])
+        #expect(try example(.solidTriads, .four, octaves: 1).map { text($0.filter { !$0.isEmpty }) } == [solid, lower(solid, 1)])
         let full = "C4 G4 E4 C5 E4 C5 G4 E5 G4 E5 C5 G5 C5 G5 E5 C6 C6 E5 G5 C5 G5 C5 E5 G4 E5 G4 C5 E4 C5 E4 G4 C4"
         #expect(try example(.alternate, .nine, octaves: 1).map { text($0.filter { !$0.isEmpty }) } == [full, lower(full, 2)])
         let plain = "C4 E4 G4 C5 E4 G4 C5 E5 G4 C5 E5 G5 C5 E5 G5 C6 C6 G5 E5 C5 G5 E5 C5 G4 E5 C5 G4 E4 C5 G4 E4 C4"
@@ -213,13 +217,14 @@ import Testing
         let broken = "G3 B3 D4 F4 B3 D4 F4 G4 D4 F4 G4 B4 F4 G4 B4 D5 G4 B4 D5 F5 F5 D5 B4 G4 D5 B4 G4 F4 B4 G4 F4 D4 G4 F4 D4 B3 F4 D4 B3 G3"
         #expect(try played(example(.dominantBroken, .seven, octaves: 1)) == [broken, lower(broken, 1)])
         let solid = "G3+B3+D4+F4 B3+D4+F4+G4 D4+F4+G4+B4 F4+G4+B4+D5 G4+B4+D5+F5 F4+G4+B4+D5 D4+F4+G4+B4 B3+D4+F4+G4 G3+B3+D4+F4"
-        #expect(try played(example(.dominantSolid, .seven, octaves: 1)) == [solid, lower(solid, 1)])
+        // Two octaves apart, not one as on the page: see the triads.
+        #expect(try played(example(.dominantSolid, .seven, octaves: 1)) == [lower(solid, -1), lower(solid, 1)])
         let alternate = "G3 D4 B3 F4 B3 F4 D4 G4 D4 G4 F4 B4 F4 B4 G4 D5 G4 D5 B4 F5 F5 B4 D5 G4 D5 G4 B4 F4 B4 F4 G4 D4 G4 D4 F4 B3 F4 B3 D4 G3"
         #expect(try played(example(.dominantBroken, .ten, octaves: 1)) == [alternate, lower(alternate, 1)])
         let diminished = "B3 D4 F4 Ab4 D4 F4 Ab4 B4 F4 Ab4 B4 D5 Ab4 B4 D5 F5 B4 D5 F5 Ab5 Ab5 F5 D5 B4 F5 D5 B4 Ab4 D5 B4 Ab4 F4 B4 Ab4 F4 D4 Ab4 F4 D4 B3"
         #expect(try played(example(.diminishedBroken, .seven, minor: true, octaves: 1)) == [diminished, lower(diminished, 1)])
         let chords = "B3+D4+F4+Ab4 D4+F4+Ab4+B4 F4+Ab4+B4+D5 Ab4+B4+D5+F5 B4+D5+F5+Ab5 Ab4+B4+D5+F5 F4+Ab4+B4+D5 D4+F4+Ab4+B4 B3+D4+F4+Ab4"
-        #expect(try played(example(.diminishedSolid, .seven, minor: true, octaves: 1)) == [chords, lower(chords, 1)])
+        #expect(try played(example(.diminishedSolid, .seven, minor: true, octaves: 1)) == [lower(chords, -1), lower(chords, 1)])
     }
 
     @Test func arpeggiosFromEachPosition() throws {

@@ -553,6 +553,8 @@ extension Drill {
         }
         fit()
         func meets() -> Bool {
+            // With a rest after each chord the other hand has left the key a beat before.
+            if exam?.rests == true { return false }
             let own = both(base), lengths = timed(own[0].count)
             return Self.meet([zip(own[0], lengths).map { ($0, $1) }, own[1].enumerated().map { ($1, motion.isParallel ? lengths[$0] : Sheet.Length(type: 1)) }])
         }
