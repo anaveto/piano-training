@@ -196,7 +196,7 @@ import Testing
         /// On the page of a training, not in the list of them.
         func title() -> String? {
             guard app.one("Next training", .button)?.isHittable == true else { return nil }
-            return app.all.compactMap(\.label).first { ["Keys, intervals, analysis", "Chord notation"].contains($0) }
+            return app.all.compactMap(\.label).lazy.compactMap { label in ["Keys, intervals, analysis", "Chord notation"].first { label.hasPrefix($0) } }.first
         }
         try await app.tap("Automatic practice")
         for number in 1...2 {

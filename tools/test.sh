@@ -54,10 +54,10 @@ sys.exit(not any(window["size"][side] < window["referenceBounds"][side] for wind
 PY
 }
 
-# Puts a file into Files, "On My iPad".
+# Puts a file into Files, "On My iPad", under the name that is given: the test iPads are shared, and other files stand there.
 in_files() {
   for group in "$HOME/Library/Developer/CoreSimulator/Devices/$sim/data/Containers/Shared/AppGroup/"*; do
-    [[ "$(/usr/libexec/PlistBuddy -c "Print MCMMetadataIdentifier" "$group/.com.apple.mobile_container_manager.metadata.plist" 2>/dev/null)" == group.com.apple.FileProvider.LocalStorage ]] && mkdir -p "$group/File Provider Storage" && cp "$1" "$group/File Provider Storage/"
+    [[ "$(/usr/libexec/PlistBuddy -c "Print MCMMetadataIdentifier" "$group/.com.apple.mobile_container_manager.metadata.plist" 2>/dev/null)" == group.com.apple.FileProvider.LocalStorage ]] && mkdir -p "$group/File Provider Storage" && cp "$1" "$group/File Provider Storage/${2:-${1:t}}"
   done
 }
 run() {
@@ -117,7 +117,7 @@ run() {
                        [[ -n "$own" ]] && cp "$own" "$out/$test.photo.png" || xcrun simctl io "$sim" screenshot "$out/$test.photo.png" 2>/dev/null
                        xcrun simctl addmedia "$sim" "$out/$test.photo.png";;
       # The PDF of the test in the file $PICTURES.
-      "STEP own PDF"*) in_files "$(awk -v t="$test" '$1 == t {sub(/^[^ ]+ /, ""); print; exit}' "${PICTURES:-/dev/null}")";;
+      "STEP own PDF"*) in_files "$(awk -v t="$test" '$1 == t {sub(/^[^ ]+ /, ""); print; exit}' "${PICTURES:-/dev/null}")" "Own PDF.pdf";;
       # What iPadOS made of a print, saved from its dialogue in Files: the newest PDF there, as TEST.NAME.pdf.
       "STEP printed"*) made="$(ls -t "$HOME/Library/Developer/CoreSimulator/Devices/$sim/data/Containers/Shared/AppGroup/"*"/File Provider Storage/"*.pdf 2>/dev/null | head -1)"
                        print "PRINTED ${line#STEP printed }: ${made:t}, $(stat -f %z "$made" 2>/dev/null) bytes" >> "$out/$test.log"; [[ -n "$made" ]] && mv "$made" "$out/$test.${line#STEP printed }.pdf";;

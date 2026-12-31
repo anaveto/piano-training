@@ -182,7 +182,7 @@ extension UITests {
         app.buttons["Learn a piece"].tap()
         XCTAssertTrue(app.buttons["From Files"].waitForExistence(timeout: 10))
         app.buttons["From Files"].tap()
-        let file = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS ', pdf'")).firstMatch, here = app.cells["DOC.sidebar.item.On My iPad"]
+        let file = app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH 'Own PDF'")).firstMatch, here = app.cells["DOC.sidebar.item.On My iPad"]
         if here.waitForExistence(timeout: 20) { here.tap() }
         XCTAssertTrue(file.waitForExistence(timeout: 20), "the file in Files")
         file.tap()
