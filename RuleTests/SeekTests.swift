@@ -262,7 +262,7 @@ import Testing
     @Test(arguments: [true, false]) func leftAfterTheLastAnswer(_ isPaused: Bool) async throws {
         let settings = try Settings(saved: Data(#"{"autoNotes":false,"asksNotes":false,"heard":{"kinds":["progression"],"chosen":["progression:I-V-vi-IV"]}}"#.utf8)), own = EarTrainer(player, statistics, Course(.notes, settings, folder))
         own.enter(); own.start(settings)
-        await go(10) { own.isOpen }
+        await go(10) { own.takesAnswer }
         let rows = own.rows
         Hand(rows, statistics).go(Clock.now + 60) { rows.passages.last?.seeking?.next == 3 }
         Clock.now += 0.4
