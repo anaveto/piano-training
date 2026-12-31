@@ -86,6 +86,11 @@ import Testing
         #expect(Statistics.name(moment(2026, 3, 11, hour).ofPractice) == Statistics.name(moment(2026, 3, own)))
     }
 
+    /// In March that night has an hour less, in October one more.
+    @Test(arguments: [(3, 29, 3, 59, 28), (3, 29, 4, 0, 29), (10, 25, 3, 59, 24), (10, 25, 4, 0, 25)]) func theDayBeginsAtFourWhenTheClocksChange(_ month: Int, _ day: Int, _ hour: Int, _ minute: Int, _ own: Int) {
+        inLondon { #expect(Statistics.name(moment(2026, month, day, hour, minute).ofPractice) == Statistics.name(moment(2026, month, own))) }
+    }
+
     /// From five to four until ten past four, a key every twenty seconds.
     @Test func whoPlaysOnPastThatHourIsStillInTheDayBefore() {
         let statistics = Statistics(folder.appending(path: "statistics")), begin = moment(2026, 3, 11, 3, 55)
