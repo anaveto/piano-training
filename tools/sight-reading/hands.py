@@ -1,6 +1,6 @@
 """What a piece was written for, and whether two hands can play an exercise of it as it is printed.
 
-hands.py FILE.scores...    every exercise of these files; what breaks the rule stands under BAD, with exit 1
+hands.py FILE.scores... FILE.pieces...    every exercise and every whole piece of these files; what breaks the rule stands under BAD, with exit 1
 
 Two staves and the word "Piano" make no piano piece: a band's parts, a choir's voices, a duet and a fiddle tune with its bass line come that way, too. So
 make-extracts.py asks first what a piece is, and writes the answer into the file as `written`:
@@ -10,7 +10,7 @@ make-extracts.py asks first what a piece is, and writes the answer into the file
 Everything else stays out. In what is arranged and in hymns no hand reaches over the other and both never have the same key: that is where a second player's part, or a
 singer's, was laid into the left or the right hand. Where that is so at a quarter of all places, the piece as a whole is none for one player (IN_ONE_PLACE). In a score that somebody sent in the left hand is also not above the right from the first note to the last, and does not lie low under a treble clef.
 """
-import bisect, collections, os, re, sys
+import bisect, collections, math, os, re, sys
 import xml.etree.ElementTree as ET
 sys.path[:0] = [os.path.dirname(os.path.abspath(__file__))]
 import clefs
@@ -37,6 +37,7 @@ PLAYERS = re.compile(r"\b2 ?voices|\(2 voices\)|2voices|\bduets?\b(?! for pipes)
 HANDS = re.compile(r"\b(?:right|left|upper|lower|rh|lh|r\.h|l\.h|hand|klavier|piano)\b", re.I)
 THICK, CHORDS = 1.5, .28        # keys that a hand has down, on average; how many of its strokes have more than one
 IN_ONE_PLACE = .25      # a band's piece that came as piano music on two staves has .75; arrangements for the piano that touch now and then have .01 to .1
+OUTER = .3
 SENT = 'musescore.com', 'zenodo.org'        # nobody has read these against an edition
 
 
@@ -56,20 +57,23 @@ def written(title, composer, names=(), credits=(), staves=(2,), played=()):
 
 
 def notes(root):
-    """(hand, start, end, key, struck) of each note but the small ones."""
-    out, start = [], 0
-    for bar in root.find('part').findall('measure'):
-        now = last = longest = 0
-        for e in bar:
-            if e.tag == 'note' and e.find('grace') is None:
-                length = int(e.findtext('duration') or 0); begin = last if e.find('chord') is not None else now; p = e.find('pitch')
-                if e.find('chord') is None: last, now = now, now + length
-                if p is not None and length:
-                    key = int(e.get('key') or 12 * (int(p.findtext('octave')) + 1) + STEP[p.findtext('step')] + round(float(p.findtext('alter') or 0)))
-                    out.append((min(2, int(e.findtext('staff') or 1)) - 1, start + begin, start + begin + length, key, not any(t.get('type') == 'stop' for t in e.findall('tie'))))
-            elif e.tag in ('backup', 'forward'): now += int(e.findtext('duration')) * (-1 if e.tag == 'backup' else 1)
-            longest = max(longest, now)
-        start += longest
+    """(hand, start, end, key, struck) of each note but the small ones; of two parts the first is the right hand."""
+    out, parts = [], root.findall('part'); units = [int(d.text) for d in root.iter('divisions')] or [1]; whole = math.lcm(*units)
+    for place, part in enumerate(parts):
+        start, unit = 0, whole // units[0]
+        for bar in part.findall('measure'):
+            now = last = longest = 0
+            for e in bar:
+                if e.tag == 'attributes' and e.findtext('divisions'): unit = whole // int(e.findtext('divisions'))
+                elif e.tag == 'note' and e.find('grace') is None and e.find('cue') is None:
+                    length = int(e.findtext('duration') or 0) * unit; begin = last if e.find('chord') is not None else now; p = e.find('pitch')
+                    if e.find('chord') is None: last, now = now, now + length
+                    if p is not None and length and e.get('print-object') != 'no':
+                        key = int(e.get('key') or 12 * (int(p.findtext('octave')) + 1) + STEP[p.findtext('step')] + round(float(p.findtext('alter') or 0)))
+                        out.append((min(2, int(e.findtext('staff') or 1)) - 1 if len(parts) == 1 else min(place, 1), start + begin, start + begin + length, key, not any(t.get('type') == 'stop' for t in e.findall('tie'))))
+                elif e.tag in ('backup', 'forward'): now += int(e.findtext('duration')) * unit * (-1 if e.tag == 'backup' else 1)
+                longest = max(longest, now)
+            start += longest
     return out
 
 
@@ -121,9 +125,36 @@ def for_two(places):
     return sum(same + over for _, same, over, _ in places) >= IN_ONE_PLACE * max(1, sum(p[0] for p in places))
 
 
+def misplaced(root):
+    """Why the voices of a whole piece stand on the wrong staves, or None. One staff alone has both hands; or one hand has the lowest and the highest key at once,
+    at OUTER of the places where both sound: so the bass of a score with a staff for each voice went to the right hand. In piano works that is .27 at most (1,582 pieces)."""
+    all_ = notes(root); both = outer = 0
+    if len({n[0] for n in all_}) < 2: return 'both hands on one staff'
+    begin = collections.defaultdict(list); down = [], []
+    for n in all_: begin[n[1]].append(n)
+    for t in sorted(begin):
+        for hand in down: hand[:] = [n for n in hand if n[2] > t]
+        for n in begin[t]: down[n[0]].append(n)
+        if not all(down) or not any(n[4] for n in begin[t]): continue
+        right, left = ([n[3] for n in hand] for hand in down)
+        both += 1; outer += min(right) < min(left) and max(right) > max(left) or min(left) < min(right) and max(left) > max(right)
+    if outer >= OUTER * max(20, both): return 'one hand has the lowest and the highest voice'
+
+
+def pieces(path):
+    """The same for whole pieces: Repertoire, Studies, Chorales. The user's own scores stay as they are."""
+    import json, lzma, struct
+    data = open(path, 'rb').read(); works = json.loads(data[8:8 + struct.unpack('<I', data[4:8])[0]]); bad = []
+    for x in works:
+        why = misplaced(ET.fromstring(lzma.decompress(data[x['offset']:x['offset'] + x['length']])))
+        if why: bad.append((x['id'], 1, 'end', why))
+    return path, len(works), bad
+
+
 def look(path):
     """What of a file breaks the rule: [(piece, bar, bars, why)], and how many exercises it has."""
     import json, lzma, struct
+    if path.endswith('.pieces'): return pieces(path)
     data = open(path, 'rb').read(); count, end, length = struct.unpack('<III', data[4:16]); works = json.loads(lzma.decompress(data[end:end + length])); rows, bad = collections.defaultdict(list), []
     for i in range(count):
         work, bar, _, line, bars = struct.unpack('<HHHHB', data[16 + 28 * i:25 + 28 * i]); rows[work].append((bar, bars, line))
@@ -141,5 +172,5 @@ if __name__ == '__main__':
     with Pool(4) as pool:
         for path, count, bad in pool.imap(look, sorted(sys.argv[1:]), chunksize=1):
             why = collections.Counter(b[3] for b in bad); failed += len(bad)
-            print('BAD ' if bad else 'ok  ', f"{path.split('/')[-1]}: {count} exercises" + ''.join(f'; {n} {w}' for w, n in why.most_common()) + ''.join(f'\n       {i}:{a}-{n} {w}' for i, a, n, w in bad[:5]))
+            print('BAD ' if bad else 'ok  ', f"{path.split('/')[-1]}: {count} {'pieces' if path.endswith('.pieces') else 'exercises'}" + ''.join(f'; {n} {w}' for w, n in why.most_common()) + ''.join(f'\n       {i}:{a}-{n} {w}' for i, a, n, w in bad[:5]))
     sys.exit(failed > 0)

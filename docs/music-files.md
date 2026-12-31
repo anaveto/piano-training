@@ -57,6 +57,7 @@ Sight reading takes both kinds, each by itself or both together.
       python3 -I tools/make-pieces.py LIST.json FOLDER PianoTraining/Own.pieces
 
 - A score that is one exercise as a whole ("whole" in the list) is practised in every key as soon as it is opened.
+- `tools/check-hands.sh` also reads Studies, Chorales and Repertoire: a piece stands on two staves, and neither hand has the lowest and the highest voice at once at three in ten of its places. That is how a score with a staff for each voice looks when its bass went to the right hand.
 
 ## Notes out of a PDF
 
