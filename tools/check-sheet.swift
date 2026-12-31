@@ -33,7 +33,7 @@ func struck(_ root: Node) -> [[String]] {
 }
 
 @MainActor func check(_ files: [String], _ part: Int, _ parts: Int) {
-    let engraver = Engraver(fonts: URL(fileURLWithPath: "data"))!
+    let engraver = Engraver.own
     var bad: [String: [String]] = [:], pieces = 0, bars = 0, lines = 0, notes = 0, unread: [String] = [], time = 0.0, seconds: [Double] = []
     func expect(_ name: String, _ ok: Bool, _ what: @autoclosure () -> String) { if !ok { bad[name, default: []].append(what()) } }
     for (index, file) in files.enumerated() where index % parts == part {
@@ -93,4 +93,4 @@ func struck(_ root: Node) -> [[String]] {
 }
 
 let words = Array(CommandLine.arguments.dropFirst())
-MainActor.assumeIsolated { check(Array(words.dropFirst(2)), Int(words[0])!, Int(words[1])!) }
+MainActor.assumeIsolated { { check(Array(words.dropFirst(2)), $0.0, $0.1) }(CommandLine.part(1)) }

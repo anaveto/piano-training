@@ -5,7 +5,8 @@ import Foundation
 
 setvbuf(stdout, nil, _IOLBF, 0)
 nonisolated(unsafe) var failed = 0
-func expect(_ name: String, _ ok: Bool) { if !ok { failed += 1 }; print(ok ? "ok  " : "BAD ", name) }
+nonisolated(unsafe) var lookedAt = 0
+func expect(_ name: String, _ ok: Bool) { lookedAt += 1; if !ok { failed += 1 }; print(ok ? "ok  " : "BAD ", name) }
 
 @MainActor func piece(_ sheet: Sheet) -> Work { let own = Work(id: Pieces.newID(), sheet: sheet, source: .hand); Pieces.shared.save(own); return own }
 
@@ -378,4 +379,5 @@ MainActor.assumeIsolated {
         if subject == .keys, only.isEmpty || only.hasPrefix("free") { music(.keys, isAutomatic: false, isCheckUp: false, tempo: 60, isFree: true) }
     }
 }
+needs(lookedAt)
 print(failed == 0 ? "all right" : "\(failed) BAD")

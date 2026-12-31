@@ -6,7 +6,8 @@ import Foundation
 setvbuf(stdout, nil, _IOLBF, 0)
 UserDefaults.standard.register(defaults: ["checkUp": false])
 nonisolated(unsafe) var failed = 0
-func expect(_ name: String, _ ok: Bool) { if !ok { failed += 1 }; print(ok ? "ok  " : "BAD ", name) }
+nonisolated(unsafe) var lookedAt = 0
+func expect(_ name: String, _ ok: Bool) { lookedAt += 1; if !ok { failed += 1 }; print(ok ? "ok  " : "BAD ", name) }
 let chosen = CommandLine.arguments.dropFirst().first
 @MainActor func part(_ name: String, _ run: @MainActor () -> Void) { if chosen == nil || name.contains(chosen!) { settle(); run() } }
 
@@ -103,8 +104,9 @@ part("mistake") {
 }
 part("practice round") {
     var (s, settings) = open(cases[5]); let r = s.r, id = r.passages[1].id, own = r.passages[0], next = r.passages[1]
-    s.hand.go(Clock.now + 6); r.pause(); settings.rhythm.practice = .beat; r.adopt(settings)
-    expect("a practice round comes again with the beat, before the same exercise", own.isPractice && own.isFree && r.passages[0].isPractice && !r.passages[0].isFree && r.passages[1].id == id && r.passages[1].piece.notes.map(\.start) == next.piece.notes.map(\.start))
+    // As soon as its first note is played: after 6 s a short one was over at times, and one that is over does not come again.
+    s.hand.go(Clock.now + 60) { !own.heard.isEmpty }; r.pause(); settings.rhythm.practice = .beat; r.adopt(settings)
+    expect("a practice round comes again with the beat, before the same exercise", !own.isDone && own.isPractice && own.isFree && r.passages[0].isPractice && !r.passages[0].isFree && r.passages[1].id == id && r.passages[1].piece.notes.map(\.start) == next.piece.notes.map(\.start))
     r.resume(); s.hand.done = []; s.hand.go(Clock.now + 300) { r.answered == 2 }; expect("the exercise after it is judged", r.answered == 2 && r.passages[1].isPlayed)
 }
 part("last one") {
@@ -155,6 +157,8 @@ part("tries") {
             // Two of three notes are another key; where any key is right they are left out.
             var struck = 0
             s.hand.change = { number, _, _, hit in struck += 1; return struck % 3 > 0 ? one.subject == .rhythm ? [] : [Hit(key: s.hand.stranger(number), on: hit.on, off: hit.off)] : [hit] }
+            // Without a beat, as a new melody by ear comes, a wrong key is tried before each right one.
+            s.hand.tries = { [unowned hand = s.hand] number, _ in [hand.stranger(number)] }
             if kind != "nothing" {
                 let melody = r.passages[0].piece.notes.map(\.key)
                 if r.readings.isEmpty, stop > 0 { s.hand.go(Clock.now + 900) { r.playing == stop }; if r.passages[r.playing].piece.notes.map(\.key) != melody { r.stop(); rounds = stop; break } }
@@ -180,7 +184,7 @@ part("tries") {
             if notes(next) == notes(first) { odd.append("round \(stop): the same once more after \(tried) tries") }
             r.stop()
         }
-        expect("\(one.name), nobody plays it well, \(kind) is changed in \(kind == "nothing" ? "none" : "each of \(rounds)") rounds: 4 tries, then another one \(odd.prefix(4))", odd.isEmpty && (kind == "nothing" || rounds > (one.name == "by ear automatic" ? 1 : 3)))
+        expect("\(one.name), nobody plays it well, \(kind) is changed in \(kind == "nothing" ? "none" : "each of \(rounds)") rounds: 4 tries, then another one \(odd.prefix(4))", odd.isEmpty && (kind == "nothing" || rounds > (["by ear by hand", "by ear automatic"].contains(one.name) ? 1 : 3)))
     } }
 }
 part("rest") {
@@ -223,7 +227,7 @@ part("block") {
 }
 part("questions") {
     var settings = Settings(); settings.autoNotes = false; settings.autoChords = false
-    let folder = URL(fileURLWithPath: ProcessInfo.processInfo.environment["HOMEDIR"]!).appending(path: UUID().uuidString), st = Statistics(folder.appending(path: "s"))
+    let folder = ownFolder(), st = Statistics(folder.appending(path: "s"))
     let notes = Trainer(Player(), st, Course(.notes, settings, folder.appending(path: "n"))), chords = ChordTrainer(Player(), st, Course(.chords, settings, folder.appending(path: "c")))
     (notes.kept, notes.settings) = (([64], false, true), settings); settings.errors = 7; notes.adopt(settings)
     expect("notes: the open question stays with its misses", notes.kept?.question == [64] && notes.kept?.isCounted == true)
@@ -244,7 +248,7 @@ part("rows") {
     for (name, own) in [("a row", true), ("a scale", false)] {
         var settings = Settings(); (settings.autoNotes, settings.asksNotes, settings.count, settings.keys, settings.firstWait) = (false, own, 3, [0, 2, 4, 5, 7], 0)
         (settings.heard.kinds, settings.heard.keys) = ([.mode], [MusicKey(rawValue: 7)])
-        let folder = URL(fileURLWithPath: ProcessInfo.processInfo.environment["HOMEDIR"]!).appending(path: UUID().uuidString), ear = EarTrainer(Player(), Statistics(folder.appending(path: "s")), Course(.notes, settings, folder.appending(path: "c")))
+        let folder = ownFolder(), ear = EarTrainer(Player(), Statistics(folder.appending(path: "s")), Course(.notes, settings, folder.appending(path: "c")))
         let question = own ? Question(row: [60, 62, 64]) : settings.heard.list.lazy.compactMap { Question($0, in: MusicKey(rawValue: 7), tempo: 90, given: true) }.first!
         ear.settings = settings; ear.part = own ? .notes : .short; (ear.notes.settings, ear.short.settings) = (settings, settings)
         guard ear.take(question, false), ear.rows.phase == .playing else { expect("\(name) is played", false); continue }
@@ -269,14 +273,14 @@ part("kept bars") {
 }
 part("improvisation") {
     var settings = Settings(); settings.autoSolo = false
-    let folder = URL(fileURLWithPath: ProcessInfo.processInfo.environment["HOMEDIR"]!).appending(path: UUID().uuidString), own = Soloist(Player(), Statistics(folder.appending(path: "s")), Course(.solo, settings, folder.appending(path: "c")))
+    let folder = ownFolder(), own = Soloist(Player(), Statistics(folder.appending(path: "s")), Course(.solo, settings, folder.appending(path: "c")))
     own.start(settings, waiting: true); let key = own.exercise?.key, sounds = own.exercise?.backing.count ?? 0
     settings.solo.chords = false; own.adopt(settings); expect("improvisation: the same key with \(own.exercise?.backing.count ?? 0) notes of the app, before \(sounds)", key != nil && own.exercise?.key == key && own.exercise!.backing.count < sounds && own.report == nil)
     settings.solo.keys = [MusicKey(rawValue: key!.rawValue == 9 ? 6 : 9)]; own.adopt(settings); expect("improvisation: another key, \(own.report ?? "nothing said")", own.exercise != nil && own.exercise?.key != key && own.report != nil && own.phase == .ready)
 }
 part("session") {
     var settings = Settings()
-    let folder = URL(fileURLWithPath: ProcessInfo.processInfo.environment["HOMEDIR"]!).appending(path: UUID().uuidString), course = Course(.rhythm, settings, folder.appending(path: "c"))
+    let folder = ownFolder(), course = Course(.rhythm, settings, folder.appending(path: "c"))
     let own = Practice([.rhythm: course], Statistics(folder.appending(path: "s")), settings); own.start(); own.begin()
     let block = own.block
     settings.rhythm.share = 20; settings.autoRhythm = false; own.adopt(settings)
@@ -294,5 +298,10 @@ part("session") {
     let (on, off) = (second(false), second(true)); expect("Automatic practice: the other training comes \(on), and once it is switched off meanwhile \(off)", on && !off)
 }
 }
+needs(lookedAt)
+// What was read for one exercise is let go again: all of this held 26 GB once, and this Mac stood still.
+var info = task_vm_info_data_t(), size = mach_msg_type_number_t(MemoryLayout<task_vm_info_data_t>.size / 4)
+_ = withUnsafeMutablePointer(to: &info) { $0.withMemoryRebound(to: integer_t.self, capacity: Int(size)) { task_info(mach_task_self_, task_flavor_t(TASK_VM_INFO), $0, &size) } }
+expect("at most \(info.ledger_phys_footprint_peak / 1_000_000) MB held at any time, 2000 are allowed", info.ledger_phys_footprint_peak > 0 && info.ledger_phys_footprint_peak < 2_000_000_000)
 print(failed == 0 ? "ALL OK" : "\(failed) FAILED")
 exit(failed == 0 ? 0 : 1)

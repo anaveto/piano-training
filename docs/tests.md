@@ -10,9 +10,24 @@ What runs before a branch goes into `main`, and what before a version goes on th
 | **A page:** nothing covered, nothing over the edge, what it says in which state, what a touch on it does; upright and across | `PageTests/`, drawn in the app in the simulator with its data given, and touched in the app's own process | the scheme `Pages`: `tools/test.sh OUTPUT_DIR PageTests` |
 | **A way through the app** that is used often: page, sound, keyboard and files together | `UITests/`, by taps, at the piano's pace, at most 45 seconds, one case of each rule on it | the scheme `PianoTraining`: `tools/test.sh OUTPUT_DIR TEST...` |
 
-A new rule gets a rule test, a new page a drawing. A page test by taps comes only with a new way through the app. A test that goes names the one that now shows the same, and that one was seen to fail once with the fault put in.
+A new rule gets a rule test, a new page a drawing. A page test by taps comes only with a new way through the app.
 
-A test sets up what it needs: settings, saved pieces, the state of a page. It waits for what has to be there (`waitForExistence`, `settled`), not for a number of seconds.
+## Every test
+
+- **First a list of what can go wrong at the piano, in the words of whoever plays:** the usual case, the smallest and the largest, nothing at all, broken off half-way, what must stay as it was. Each line gets a test, one behaviour each; its name says which.
+- **The expected value is written out,** from what was asked for; not computed as the app does it, nor copied from its output.
+- **It has failed once,** without the change or with the fault put in; then one run is enough. Only a new test with a wait, a touch, sound or threads in it also passes ten times in a row, that case alone (`CASES=FILE`), not its group: this shows whether the test is steady, not whether the app is right, so it runs after the install, the same day. A test that goes names the one that now shows the same.
+- **It sets up what it needs:** settings, saved pieces, the state of a page.
+
+## The same code, the same result
+
+- **Draws:** `begin()`, `Drawn` and `Visit` start all draws of app and test at a fixed number (`PianoTraining/Chance.swift`), and Swift goes through its sets in one order. `randomElement()`, `shuffled()` and `random(in:)` are written as ever; `SystemRandomNumberGenerator`, `drand48` and `arc4random` go past it and are not used.
+- **Nothing from the run before:** each program of `tools/` begins with an empty home folder and settings of its own, and shares none with one that runs beside it (`tools/session/steady.swift`, shown by `python3 -I tools/steady_test.py`). The rule tests have their own (`RuleTests/Apart.swift`), the page tests a fresh install.
+- **A wrong start is told in words:** a word, a file, a line or the app's music that is missing or of another kind ends a program of `tools/` with `BAD  wrong start: …`, not with a crash. Words are taken with `CommandLine.number(1)`, `file`, `folder`, `text`, `rows`, `part`, contents with `reading`, scratch folders with `ownFolder()` (`tools/session/start.swift`). After a change there, or for a new program NAME: `python3 -I tools/start_test.py NAME`, which starts it in every wrong way; without a name all of them, some minutes.
+- **What a test is about, it names:** this tune, this key, this day. The fixed start is for what holds for every draw: when the app draws once more or once less, all later draws differ.
+- **Many draws** are a search of their own: `tools/draws.sh OUT FROM TO SUITE/TEST`. What it finds is mended, and that input, written out, becomes a test.
+- **It waits for what has to be there** (`go`, `waitForExistence`, `settled`), not for a number of seconds. Where the test shows that nothing comes, the reason stands beside the wait: `// fixed wait: why`. The seconds of `wait` and `see` (`PageTests/Visit.swift`) are those that the app had: a Mac that stands still, or a slow look at the page, takes nothing from them.
+- **A test that fails is a finding,** about the app or about itself. It is not run again for a pass: `tools/draws.sh` or the named input shows it again, then the cause is mended.
 
 ## Rule tests
 
@@ -23,7 +38,7 @@ It builds the scheme `Rules` and runs the suites in four groups beside each othe
 
 The target `RuleTests` compiles the app's own files for the Mac, with the engraving library and the music that lies in `PianoTraining/`. A new file of rules needs nothing. A new file with a page in it, or with something that only an iPad has, is named in the list "not in RuleTests" of the project file. Player, log and drawing are replaced by `tools/session/stubs.swift`, which the check programs use, too.
 
-- `begin()` in the `init` of a suite starts it like the first start of the app: nothing is kept, and nothing of the Mac's user is touched.
+- `begin()` in the `init` of a suite starts it like the first start of the app: nothing is kept, and nothing of the Mac's user is touched. Every suite has it; `tools/rules.sh` names one without and runs nothing.
 - `Clock.now` is the time by which the app plays and judges. A test sets it and moves it: two minutes of music take a moment.
 - `sheet([(0, "C4:4 D4:4 | E4:2")])` writes music, `play(passage, exact(passage))` plays it (`tools/session/sim.swift`).
 - `await go(10) { trainer.phase == .answering }` lets time go by for a training that asks questions, until that is so: whoever waits goes on at its moment (`RuleTests/Apart.swift`).
@@ -49,7 +64,7 @@ The build lies in `build/dd-pages` of the tree and serves its next run; `OUTPUT_
 
 When the test keyboard's program ends before the test, the run ends, too, and `TEST.log` says why. After a change of `tools/test.sh`: `python3 -I tools/test_test.py`, seconds, without Xcode and the simulator.
 
-The test keyboards are Piano-A, Piano-B and SMK25Mini, which has 25 keys; the steps `add A`, `remove S` and so on switch them on and off. A line that the program cannot read is told as `NOT READ` in `TEST.piano.log`.
+The test keyboards are Piano-A, Piano-B and SMK25Mini, which has 25 keys; the steps `add A`, `remove S` and so on switch them on and off. `add C` is the SMK25Mini on its cable, under its other name. After `stands` all that the SMK25Mini sends has one time stamp, as from the real one by Bluetooth, until `goes`. A line that the program cannot read is told as `NOT READ` in `TEST.piano.log`.
 
 What iPadOS makes of a print can be saved from its dialogue (share sign, "Save to Files"); the step `printed NAME` takes the file out of the simulator, and `tools/compare-print.swift` compares it page by page with the original. A test never taps "Print" in that dialogue: the simulator reaches the printers of the network.
 
@@ -61,8 +76,6 @@ What iPadOS makes of a print can be saved from its dialogue (share sign, "Save t
     tools/session/build.sh types
 
 The first line builds one of them. It finds the app's files by itself, so no program keeps a list of them, and the app's part is compiled once: with `PART=FOLDER` it stays there for the next program. `types` looks in about half a minute whether all of them can still be built.
-
-A program that was given something it cannot read ends with a line and exit code 1, never with a crash: `given(try Data(contentsOf: file))`, `given(json as? [String: Any], "FILE is no dictionary")`, `carryOut(go)` for the whole of it (`tools/given.swift`). `types` names an error that would be thrown at the top.
 
 All of it before a delivery, the page tests on six test iPads and beside them the rule tests and check programs, takes 17 minutes from nothing on a Mac with 14 cores (version 35.14).
 

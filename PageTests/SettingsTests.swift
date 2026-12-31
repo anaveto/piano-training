@@ -97,22 +97,37 @@ import Testing
 
     // MARK: The search
 
-    /// A name, a part of one, another word and a mistyped one are found.
+    /// Types it and waits until this is found. The build of the tests takes 2 to 8 s to get the search ready on a full Mac, the player's 0.1 s.
+    private func search(_ text: String, finds name: String, in app: Visit, _ place: SourceLocation = #_sourceLocation) async throws {
+        try await app.search(text, place)
+        try await app.see(name, begins: true, within: 60, place)
+    }
+
+    /// A name, a part of one, another word and a mistyped one are found, and a setting by what a player calls it, also with a word that the app does not have.
     @Test(arguments: [("Beat volume", "Beat volume"), ("staccato", "Staccato: held for at most"), ("beep", "iPad beat sound"), ("time signature", "Listen time signature"), ("metronme", "Metronome"),
-                      ("Show them after", "Show them after"), ("Cm7♭5", "Cm7♭5")])
+                      ("Show them after", "Show them after"), ("Cm7♭5", "Cm7♭5"), ("bigger notes", "Size of the music"), ("quavers", "Eighths")])
     func isFound(_ text: String, _ name: String) async throws {
         let app = try await Visit()
         try await app.tap("Settings")
-        try await app.search(text)
-        try await app.see(name, begins: true)
+        try await search(text, finds: name, in: app)
         try await app.close()
+    }
+
+    /// A setting with an explanation has words that a player types for it, in PianoTraining/Meaning.words, and they find it. Here each fiftieth of them, all in tools/check-search.swift.
+    @Test func everySettingHasWords() {
+        let all = SettingsPages(midi: Drawn.midi, player: Drawn.player, statistics: Drawn.statistics).all.map(\.findable).filter { $0.place.last != "Order" }
+        let silent = Set(all.filter { $0.about != nil && Meaning.searches[$0.name] == nil }.map(\.name)).sorted()
+        #expect(silent.isEmpty, "a line for each in PianoTraining/Meaning.words: \(silent)")
+        let finder = Finder(all), there = Set(all.map(\.name))
+        let known = Meaning.searches.filter { there.contains($0.key) }.sorted { $0.key < $1.key }.flatMap { one in one.value.flatMap(\.words).map { (one.key, $0) } }
+        let lost = stride(from: 0, to: known.count, by: 50).map { known[$0] }.filter { name, words in !finder.find(words).prefix(10).contains { $0.name == name } }
+        #expect(known.count > 6000 && lost.count < 3, "not found: \(lost)")
     }
 
     @Test func nothingIsFound() async throws {
         let app = try await Visit()
         try await app.tap("Settings")
-        try await app.search("xylophone")
-        try await app.see("Nothing found for “xylophone”.")
+        try await search("xylophone", finds: "Nothing found for “xylophone”.", in: app)
         try await app.close()
     }
 
@@ -121,7 +136,7 @@ import Testing
         (Drawn.player.beatLevel, Drawn.player.subdivisionLevel) = (100, 100)
         let app = try await Visit(), before = Store.shared.settings
         try await app.tap("Settings")
-        try await app.search("Beat volume")
+        try await search("Beat volume", finds: "Beat volume", in: app)
         try await app.tap("Beat volume", begins: true)
         #expect(["Count-off and metronome", "Sound and keyboard"].contains(app.bar))
         try await app.wait(5, "the page does not go to it") { app.one("100%, Beat volume")?.isHittable == true }
@@ -129,7 +144,7 @@ import Testing
         try await app.see("95%, Beat volume")
         #expect(Drawn.player.beatLevel == 95 && Drawn.player.subdivisionLevel == 100 && Store.shared.settings.changes(since: before).isEmpty)
         // From a page below, over all settings.
-        try await app.search("staccato")
+        try await search("staccato", finds: "Staccato: held for at most", in: app)
         try await app.tap("Staccato: held for at most", begins: true)
         #expect(app.bar == "Strictness")
         try await app.wait(5, "the page does not go to it") { app.all.contains { $0.isHittable && $0.label!.contains("Staccato: held for at most") } }
@@ -140,7 +155,7 @@ import Testing
     @Test func ofAllPieces() async throws {
         let app = try await Visit()
         try await app.tap("Settings")
-        try await app.search("Repeats as printed")
+        try await search("Repeats as printed", finds: "Repeats as printed", in: app)
         try await app.tap("Repeats as printed", begins: true)
         #expect(app.bar == "Learn a piece")
         try await app.wait(5, "the page does not go to it") { app.one("Repeats as printed", begins: true)?.isHittable == true }
@@ -167,7 +182,7 @@ import Testing
     @Test func behindASwitch() async throws {
         let app = try await Visit(#"{"divides":false}"#)
         try await app.tap("Settings")
-        try await app.search("Ticks between beats below")
+        try await search("Ticks between beats below", finds: "Ticks between beats below", in: app)
         try await app.tap("Ticks between beats below", begins: true)
         try await app.wait(5, "the page does not go to the switch") { app.one("Ticks between slow beats")?.isHittable == true }
         #expect(app.one("Ticks between beats below", begins: true) == nil)

@@ -2,7 +2,9 @@ import Foundation
 import Testing
 
 /// Which name a page gets by the words above its music, where nothing is known by its notes.
-struct NamesTests {
+@MainActor struct NamesTests {
+    init() { begin() }
+
     /// The lines as they stand on the page, from the top; the first one in large letters.
     private func names(_ lines: [String]) -> [KnownPiece.Name] {
         KnownPiece.names([], lines.enumerated().map { KnownPiece.Line(text: $0.element, x: 0.4, y: 0.05 + 0.04 * Double($0.offset), height: $0.offset == 0 ? 0.03 : 0.012) }, .shared)

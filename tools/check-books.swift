@@ -26,7 +26,7 @@ func printed(_ words: [(String, Double, Double)], slant: Double = 0) -> CGImage 
 }
 
 @MainActor func go() async throws {
-    let arguments = CommandLine.arguments, folder = URL(fileURLWithPath: arguments[3])
+    let arguments = CommandLine.arguments, folder = CommandLine.folder(3)
     // Numbers: as they stand on books, and what is none.
     for (text, has) in [("979-0-2018-0185-8", "9790201801858"), ("M-2018-0185-8", "9790201801858"), ("0-7935-2556-X", "9780793525560"), ("ISBN 978 0 7935 2556 0", "9780793525560"), ("080442957X", "9780804429573")] { check(BookNumber.read(text) == has, "\(text) is \(BookNumber.read(text) ?? "none")") }
     for text in ["", "9790201801859", "0793525566", "884088924034", "0073999830590", "123", "HN 185", "nocturnes", "97902018018581"] { check(BookNumber.read(text) == nil, "“\(text)” is no number of a book") }
@@ -40,8 +40,8 @@ func printed(_ words: [(String, Double, Double)], slant: Double = 0) -> CGImage 
     }
 
     var start = Date()
-    let list = PieceList(URL(fileURLWithPath: arguments[1])); print(list.works.count, "works in \(Int(Date().timeIntervalSince(start) * 1000)) ms"); start = Date()
-    let table = BookTable(URL(fileURLWithPath: arguments[2])); print(table.books.count, "books in \(Int(Date().timeIntervalSince(start) * 1000)) ms")
+    let list = CommandLine.pieces(1); print(list.works.count, "works in \(Int(Date().timeIntervalSince(start) * 1000)) ms"); start = Date()
+    let table = BookTable(CommandLine.file(2)); if table.books.isEmpty { stop("\(arguments[2]) is no list of books") }; print(table.books.count, "books in \(Int(Date().timeIntervalSince(start) * 1000)) ms")
     let reader = BookReader(list, table)
     func ids(_ composer: String, _ title: String, _ lines: [String] = []) -> Set<String> { Set(reader.read(Book(id: "x", title: title, composer: composer, lines: lines)).flatMap { $0.works.map(\.id) }) }
 

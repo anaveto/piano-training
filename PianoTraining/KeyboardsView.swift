@@ -1,14 +1,14 @@
 import SwiftUI
 
-/// The keyboards on the first page: all paired ones alike, the one in use with a tick, a tap takes another one; and each new one in reach, which is paired here.
+/// The keyboards on the first page: all paired ones alike, the one in use with a tick, a tap takes another one; and each new one in reach, which is paired here. One that is not to be offered stands beside the paired ones, and a tap pairs it.
 struct KeyboardCard: View {
     @Environment(Midi.self) private var midi
     @ScaledMetric(relativeTo: .title3) private var height = 44.0
 
     var body: some View {
-        let all = Keyboards.shared.book.all, offered = midi.offered
+        let all = Keyboards.shared.book.all, offered = midi.offered, others = midi.new.filter { !offered.contains($0) }.map { Paired(id: $0.id, name: $0.name) }
         VStack(alignment: .leading, spacing: 10) {
-            if !all.isEmpty { Flow(gap: 10) { ForEach(all) { chip($0) } } }
+            if !all.isEmpty || !others.isEmpty { Flow(gap: 10) { ForEach(all + others) { chip($0) } } }
             ForEach(offered) { KeyboardOffer(keyboard: $0) }
             if midi.connected == nil, let problem = midi.problem { Text(problem).foregroundStyle(.secondary) } else if all.isEmpty, offered.isEmpty {
                 HStack(spacing: 12) {
@@ -82,6 +82,7 @@ extension Midi {
     var offered: [Keyboard] { new.filter { !Keyboards.shared.book.refused.contains($0.id) } }
 
     func state(of id: String) -> String {
+        if Keyboards.shared.book[id] == nil { return "Not paired" }
         if keyboards.contains(where: { $0.id == id && $0.online }) { return id == selectedID ? "Connected" : "On" }
         return linked == id ? "Connecting…" : "Disconnected"
     }
