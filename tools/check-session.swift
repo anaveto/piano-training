@@ -2287,7 +2287,8 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
             hand.skipped()
             reader.resume()
             hand.go(Clock.now + 900) { reader.phase == .stopped || reader.answered > place }
-            if reader.answered != place + 1 || percent(again) < 90 { odd.append("\(way): judged \(reader.answered) of \(place + 1), \(percent(again)) %") }
+            // A round in free tempo after it begins at once and can be done with before this one is judged: then both are.
+            if reader.answered <= place || percent(again) < 90 { odd.append("\(way): judged \(reader.answered) of \(place + 1), \(percent(again)) %") }
             if !isSame, known(number) != before { odd.append("\(way): it changes what the course knows") }
             if way == "the last one" { hand.go(Clock.now + 60) { reader.phase == .stopped }; if reader.phase != .stopped || ended != 2 { odd.append("\(way): \(reader.phase), ended \(ended) times") } } else {
                 // What was at hand has its turn after it.
