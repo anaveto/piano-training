@@ -97,7 +97,7 @@ At first they are in free tempo: no beat, no count-off, no practice round, and n
 - A chord is there with its last key: the root in both hands takes both of them, together or one after the other.
 - A chord that stays over several bars is struck once.
 - It is known by its chords, right on several days, at no tempo. Then it rests until its day.
-- With "Hear it first" on, the app plays it without the metronome.
+- Where the app plays it first, it plays it without the metronome.
 - With the left hand of a piece it has a beat, and goes by the metronome. With “Free tempo” off, all of them do.
 
 ## Swing
