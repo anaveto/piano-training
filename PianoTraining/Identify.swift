@@ -246,6 +246,18 @@ final class Identifier: @unchecked Sendable {
         return best.all.values.sorted { ($1.worth, $0.item) < ($0.worth, $1.item) }
     }
 
+    /// Pieces that begin with these notes, of some pieces only: each is compared, however little stands out in it.
+    func beginning(_ notes: [Note], of pieces: Set<Int>, cores: Int = 4) -> [Match] {
+        let chords = Chords(notes), own = items.indices.filter { pieces.contains(items[$0].piece) }, parts = max(1, min(own.count, 32)), best = Best()
+        guard chords.tops.count > 1 else { return [] }
+        Self.together(parts, cores) { [self] part in
+            best.take(own[own.count * part / parts..<own.count * (part + 1) / parts].compactMap { item in
+                compare(chords, score(item), item, near: chords.tops.count + 1, 0)
+            })
+        }
+        return best.all.values.filter { $0.range.lowerBound <= 3 }.sorted { ($1.worth, $0.item) < ($0.worth, $1.item) }
+    }
+
     /// Of each item the best match, from several threads.
     private final class Best: @unchecked Sendable {
         private let lock = NSLock()

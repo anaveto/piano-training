@@ -541,6 +541,18 @@ enum KnownPiece {
 
     // MARK: Which piece it is
 
+    /// The notes of these bars, for the search.
+    static func notes(_ sheet: Sheet, _ bars: Range<Int>) -> [Identifier.Note] {
+        let begins = sheet.begins
+        return bars.flatMap { bar -> [Identifier.Note] in
+            let own = tones(sheet, bar, 0) + tones(sheet, bar, 1)
+            return own.filter { 0..<128 ~= $0.pitch.key }.map { tone in
+                let tick = max(0, begins[bar] + tone.tick - (tone.isGrace ? 60 : 0))
+                return Identifier.Note(time: Double(tick) / 480, key: tone.pitch.key, length: max(0.1, Double(tone.end - tone.tick) / 480))
+            }
+        }
+    }
+
     /// The pieces on the page in their order, each from the bar where it begins to be found.
     static func parts(_ sheet: Sheet, _ identifier: Identifier, cores: Int = 4) -> [Part] {
         var windows: [(bars: Range<Int>, notes: [Identifier.Note])] = []
