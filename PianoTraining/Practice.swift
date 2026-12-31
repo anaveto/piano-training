@@ -176,7 +176,8 @@ final class Practice {
             return (turn.map { [(course, $0, rank: rank($0.rank * Double($0.waited) / Double(days), days, 1) + late($0.area))] } ?? [])
                 + all.filter(\.area.isOwn).map { (course, $0, rank: rank($0.rank, $0.waited, 2) + late($0.area)) }
         }
-        return open.filter(\.awaitsPlacement).map { Need(subject: $0.subject, part: nil, kind: .checkUp, strength: 0, reason: "Check-up: finds where to begin") }
+        // One that was switched off while the session is open has none either.
+        return open.filter { $0.awaitsPlacement && !Area(subject: $0.subject, part: "").isOff($0.settings) }.map { Need(subject: $0.subject, part: nil, kind: .checkUp, strength: 0, reason: "Check-up: finds where to begin") }
             + areas.map { course, own, rank in
                 Need(subject: course.subject, part: own.area.part, kind: .area, strength: own.strength,
                      reason: own.area.isOwn ? "Added by you: " + (own.strength < 0.005 ? "not learned yet" : "\(SkillReport.percent(own.strength)) learned") : course.isAtWall(own.area.part) ? "The keys that failed last time" : course.call(own.area.part).map { "Goes wrong in music: \($0.ability.name.replacingOccurrences(of: "In music: ", with: "")), \(SkillReport.percent($0.share)) right" } ?? (own.strength < 0.005 ? "New: not learned yet" : (own.isNew ? "New, and among the weakest: " : own.strength < Course.weak ? "Among the weakest: " : "") + "\(SkillReport.percent(own.strength)) learned" + (own.waited > 1 && !own.isNew ? ", last worked on \(own.waited) days ago" : "")), rank: rank)
@@ -221,7 +222,7 @@ final class Practice {
         endless.compactMap { own -> (need: Need, turn: Int)? in
             // Who cannot read chord symbols yet improvises on two notes, the same over all chords.
             let isEarly = own.subject == .solo && waits(.solo, all), part = isEarly ? SoloWay.few.rawValue : own.part
-            guard isEarly || !waits(own.subject, all), let course = courses[own.subject], !course.isSpent else { return nil }
+            guard isEarly || !waits(own.subject, all), let course = courses[own.subject], !course.isSpent, !Area(subject: own.subject, part: "").isOff(course.settings) else { return nil }
             // What is off does not come here either: one of its areas, or all of them.
             let off = course.settings.practiceWithoutAreas, parts = course.parts.filter { !off.contains(Area(subject: own.subject, part: $0).id) }
             guard part.map(parts.contains) ?? parts.contains(where: { $0 != Area.free }), !isEarly || course.hasWork(SoloWay.few.rawValue) else { return nil }

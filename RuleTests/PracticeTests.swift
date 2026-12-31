@@ -305,7 +305,7 @@ import Testing
         await day.play(3000) { !course.awaitsPlacement }
         #expect(!course.awaitsPlacement)
         #expect(course.path.filter(course.isFirm).count + course.learning.count > 10)
-        day.engine.stop(); day.statistics.notes.flush()
+        day.engine.stop(); day.practice.leave(Settings()); day.statistics.notes.flush()
         map.refreshNow()
         #expect(!map.report.lines.isEmpty && map.report.lines.allSatisfy { $0.away == 0 })
         let courses = [Subject.notes: course, .theory: Course(.theory, Settings(), home.appending(path: "theory"))]
