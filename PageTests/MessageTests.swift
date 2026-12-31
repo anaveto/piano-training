@@ -6,10 +6,33 @@ import Testing
 @MainActor @Suite(.serialized) struct MessageTests {
     private let text = "1 min of practice: time for a short break"
 
-    init() { for step in ["leave", "silent"] { Drawn.step(step) } }
+    init() {
+        for step in ["leave", "silent"] { Drawn.step(step) }
+        // As after a start: no practice yet, and nothing open or just taken away.
+        Notices.shared.settings = Settings()
+        for _ in 0..<2 {
+            Notices.shared.practised(-Notices.shared.practised, now: .now)
+            Notices.shared.dismiss()
+            Notices.shared.gap(breakAfter: 0)
+        }
+    }
+
+    /// The app that carries the tests hears the test piano, too, and would take the message away before the page under test hears the same pedal: each of the two gets a keyboard of its own. The pedal goes to the one that was connected last.
+    private func ownKeyboard() async throws {
+        func there() -> [Keyboard] { Drawn.midi.keyboards.filter(\.online) }
+        guard there().count < 2 else { return }
+        for _ in 0..<200 where Drawn.midi.connected == nil { try await Task.sleep(for: .milliseconds(50)) }
+        let first = try #require(Drawn.midi.connected, "no keyboard is connected")
+        Drawn.step("add B")
+        for _ in 0..<200 where there().count < 2 { try await Task.sleep(for: .milliseconds(50)) }
+        Drawn.midi.select(try #require(there().first { $0 != first }, "no second keyboard"))
+        // The next start finds the first one again.
+        for (name, value) in ["keyboardID": first.id, "keyboardName": first.name] { UserDefaults.standard.set(value, forKey: name) }
+    }
 
     /// Sight reading begins by itself, after more practice than the user wants without a break.
     private func reading(_ settings: String, _ size: CGSize = Drawn.upright) async throws -> Visit {
+        try await ownKeyboard()
         let app = try await Visit(#"{"otherBreak":1,"waitForPedal":false,"noticeSeconds":30,\#(settings)}"#, size)
         Notices.shared.practised(61 - Notices.shared.practised, now: .now)
         try app.activate(Subject.keys.title)
@@ -62,10 +85,11 @@ import Testing
         let app = try await Visit(#"{"practiceBreak":1,"waitForPedal":false,"noticeSeconds":30,"practiceCard":4,"practiceWithout":["keys","rhythm","technique","harmony","leads","transposing","passages","solo"]}"#)
         try await app.tap("Automatic practice")
         try await app.tap("Begin now")
-        try await app.wait(15, "a question") { app.one("Skip", .button)?.isHittable == true }
+        // Before the first question "Skip" does nothing.
+        try await app.wait(15, "a question") { app.one("I don’t know", .button)?.isHittable == true }
         Notices.shared.practised(61 - Notices.shared.practised, now: .now)
         try await app.tap("Skip")
-        try await app.wait(15, "another question") { app.one("Skip", .button)?.isHittable == true }
+        try await app.wait(15, "another question") { app.one("I don’t know", .button)?.isHittable == true }
         #expect(Notices.shared.open == nil)
         try await app.tap("Next training")
         try await app.wait(5, "no message on the card") { app.one("Next") != nil && app.all.contains { $0.label!.hasSuffix(" of practice: time for a short break") } }
@@ -84,13 +108,21 @@ import Testing
         try await app.tap("Pedals")
         try await app.see(row)
         func acts() -> [[Int]] { Act.allCases.map { Store.shared.settings[act: $0] } }
+        /// The menu of a row is named after what stands there. The names in it stand in the other rows, too.
+        func choose(_ name: String, from now: String) async throws {
+            let behind = app.all.filter { $0.label == name }.map(\.frame)
+            func own() -> CGRect? { app.all.first { $0.label == name && !behind.contains($0.frame) }?.frame }
+            try await app.tap(now)
+            guard try await app.wait(5, "\(name) is not in the menu", until: { own() != nil }), let own = own() else { return }
+            try await app.touch(CGPoint(x: own.midX, y: own.midY))
+        }
         #expect(acts() == [[66], [67], [64]])
         // The right one changes places with the middle one, and back.
-        try await app.choose("Right pedal", from: row)
+        try await choose("Right pedal", from: "Middle pedal")
         try await app.wait(5, "they do not change places") { acts() == [[64], [67], [66]] }
-        try await app.choose("Middle pedal", from: row)
+        try await choose("Middle pedal", from: "Right pedal")
         try await app.wait(5, "they do not change back") { acts() == [[66], [67], [64]] }
-        try await app.choose("A key of the piano…", from: row)
+        try await choose("A key of the piano…", from: "Middle pedal")
         try await app.wait(5, "it does not wait for a key") { app.says("Press it on the piano now") }
         Drawn.step("keys 60")
         try await app.wait(5, "the key is not taken") { app.says("Middle pedal or key C4") }

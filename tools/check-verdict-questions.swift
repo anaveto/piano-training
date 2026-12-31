@@ -292,6 +292,11 @@ func tunes() {
                     if taken.moments.count == right.count { given.judge(taken.pairs, question.answer, tells: false) }
                     expect(!taken.isRight && taken.moments.indices.filter { !taken.moments[$0].isRight } == [place] && whole == count - 1, "\(name), \(moments): wrong at \(place), but \(taken.moments.map { ($0.keys.sorted(), $0.isRight) }), whole at \(whole as Any) of \(count)")
                     expect(given.mistakes == [.init(note: place, tick: place)] && !given.isIncomplete, "\(name): wrong at \(place), marked \(given.mistakes)")
+                    // An octave higher its notes stand lower on the page than its keys.
+                    let high = take(moments.map { $0.map { $0 + 12 } }, way).taken
+                    var above = PlayedAnswer(high.moments.map { tune.written($0.keys) }, byChord: true)
+                    if high.moments.count == right.count { above.judge(high.pairs, question.answer, tells: false) }
+                    expect(above.mistakes == given.mistakes && !above.isIncomplete, "\(name), an octave higher: wrong at \(place), marked \(above.mistakes)")
                 }
             }
         }

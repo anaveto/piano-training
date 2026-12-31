@@ -27,8 +27,8 @@ import Testing
         try await app.tap(title, [], at: 0.96, begins: true, place)
         try await app.wait(5, "\(title) is on the list", place) { app.all.contains { $0.label!.hasPrefix(title) && $0.label!.contains("Want to play") } }
     }
-    /// Out of a menu that stays open.
-    private func leaveMenu(_ app: Visit) async throws { try await app.touch(CGPoint(x: 20, y: 1150)) }
+    /// Out of a menu that stays open, with a touch beside the rows: on one of them it opens that, too.
+    private func leaveMenu(_ app: Visit) async throws { try await app.touch(CGPoint(x: 6, y: 1150)) }
 
     /// Found with slips, added with one tap, followed on its page: can play, kept ready, played today; the list has it after a new start.
     @Test func addedAndKeptReady() async throws {

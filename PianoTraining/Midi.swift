@@ -35,7 +35,7 @@ final class Midi: NSObject {
     /// The right pedal went down or up, at a time of that clock.
     @ObservationIgnored var onSustain: ((_ down: Bool, _ time: Double) -> Void)?
     @ObservationIgnored private var pedalsDown: Set<Int> = []
-    @ObservationIgnored private var keysDown: Set<Int> = []
+    @ObservationIgnored private(set) var keysDown: Set<Int> = []
     /// Those of them that did an act: they are no notes.
     @ObservationIgnored private var keysTaken: Set<Int> = []
     /// Gets the keys and pedals on Core MIDI's own thread, before `onKey`.
