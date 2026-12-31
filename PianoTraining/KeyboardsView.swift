@@ -6,11 +6,11 @@ struct KeyboardCard: View {
     @ScaledMetric(relativeTo: .title3) private var height = 44.0
 
     var body: some View {
-        let all = Keyboards.shared.book.all, offered = midi.offered, others = midi.new.filter { !offered.contains($0) }.map { Paired(id: $0.id, name: $0.name) }
+        let shown = midi.shown
         VStack(alignment: .leading, spacing: 10) {
-            if !all.isEmpty || !others.isEmpty { Flow(gap: 10) { ForEach(all + others) { chip($0) } } }
-            ForEach(offered) { KeyboardOffer(keyboard: $0) }
-            if midi.connected == nil, let problem = midi.problem { Text(problem).foregroundStyle(.secondary) } else if all.isEmpty, offered.isEmpty {
+            if !shown.isEmpty { Flow(gap: 10) { ForEach(shown) { chip($0) } } }
+            ForEach(midi.offered) { KeyboardOffer(keyboard: $0) }
+            if let told = midi.told { Text(told).foregroundStyle(.secondary) } else if midi.isLooking {
                 HStack(spacing: 12) {
                     ProgressView()
                     Text("Looking for keyboards…").foregroundStyle(.secondary)
@@ -25,7 +25,7 @@ struct KeyboardCard: View {
 
     private func chip(_ paired: Paired) -> some View {
         let isUsed = paired.id == midi.selectedID, isConnected = midi.connected?.id == paired.id, state = midi.state(of: paired.id)
-        return Button { if !isConnected { midi.select(Keyboard(id: paired.id, name: paired.name, online: false)) } } label: {
+        return Button { midi.tap(paired) } label: {
             HStack(spacing: 8) {
                 if isConnected { Image(systemName: "checkmark.circle.fill").foregroundStyle(Color.good) }
                 let name = Text(paired.name).foregroundStyle(Color.primary).bold(isUsed), told = Text(state).foregroundStyle(Color.secondary)
@@ -74,16 +74,5 @@ struct KeyboardOffer: View {
         Menu { ForEach(Paired.sizes, id: \.self) { size in Button("\(size) keys") { chosen = size } } } label: { Text("\(keys) keys").frame(minHeight: 44).contentShape(.rect) }.fixedSize()
         Button("Pair") { midi.select(keyboard, keys: keys) }.buttonStyle(.main).fixedSize()
         Button { Keyboards.shared.refuse(keyboard.id) } label: { Image(systemName: "xmark").frame(minWidth: 44, minHeight: 44).contentShape(.rect) }.foregroundStyle(.secondary).accessibilityLabel("Do not offer \(keyboard.name)")
-    }
-}
-
-extension Midi {
-    /// The new ones that the first page asks about.
-    var offered: [Keyboard] { new.filter { !Keyboards.shared.book.refused.contains($0.id) } }
-
-    func state(of id: String) -> String {
-        if Keyboards.shared.book[id] == nil { return "Not paired" }
-        if keyboards.contains(where: { $0.id == id && $0.online }) { return id == selectedID ? "Connected" : "On" }
-        return linked == id ? "Connecting…" : "Disconnected"
     }
 }
