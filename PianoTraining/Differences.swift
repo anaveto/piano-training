@@ -80,10 +80,14 @@ struct Ground {
     let notes: [Sheet.Sounding]
     /// Where each beat begins, in quarter notes, and the end; the bar of each beat; where each bar begins, and the end.
     let beats: [Double], bars: [Int], begins: [Double]
+    /// The places in `notes` of what each hand plays, where there are two.
+    let hands: [[Int]]
 
     init(_ sheet: Sheet) {
         // As written, each bar once: the beats below count them so.
         notes = sheet.sounding(tempo: 60, .plain).sorted { ($0.on, $0.key) < ($1.on, $1.key) }
+        let all = notes.map { [$0.on, Double($0.key)] }
+        hands = [0, 1].map { staff in let own = Set(sheet.sounding(tempo: 60, staff: staff, .plain).map { [$0.on, Double($0.key)] }); return all.indices.filter { own.contains(all[$0]) } }.filter { !$0.isEmpty && $0.count < all.count }
         var beats: [Double] = [], own: [Int] = [], begins: [Double] = [], at = 0
         for bar in sheet.bars.indices {
             let ticks = sheet.ticks(of: bar), time = sheet.time(at: bar)
@@ -103,6 +107,7 @@ struct Ground {
         beats = (0...count * 8).map { Double($0) / 2 }
         bars = (0..<count * 8).map { $0 / 8 }
         begins = (0...count).map { Double($0 * 4) }
+        hands = []
     }
 
     func bar(at place: Double) -> Int { max(0, (begins.firstIndex { $0 > place + 0.001 } ?? begins.count) - 1) }
@@ -111,12 +116,25 @@ struct Ground {
 /// A playing laid on a piece.
 struct Take {
     let strokes: [Stroke], laid: Laid, shape: Shaping, lengths: Bool
+    /// The places of its notes, where one hand plays alone.
+    let hand: [Int]?
     init?(_ strokes: [Stroke], on ground: Ground, lengths: Bool = true) {
         guard let laid = Laid(strokes, on: ground.notes) else { return nil }
-        (self.strokes, self.laid, self.lengths) = (strokes, laid, lengths)
-        shape = Shaping(laid, strokes, on: ground.notes, beats: ground.beats, lengths: lengths)
+        self.init(strokes, laid, ground, lengths: lengths)
     }
-    func shape(beside other: Take, on ground: Ground) -> Shaping { Shaping(laid, strokes, on: ground.notes, beats: ground.beats, lengths: lengths, common: Set(other.laid.pairs.map(\.note))) }
+    private init(_ strokes: [Stroke], _ laid: Laid, _ ground: Ground, lengths: Bool = true, hand: [Int]? = nil) {
+        (self.strokes, self.laid, self.lengths, self.hand) = (strokes, laid, lengths, hand)
+        shape = Shaping(laid, strokes, on: ground.notes, beats: ground.beats, lengths: lengths, hand: hand)
+    }
+    /// The user's own playing: of both hands, or of one alone where hardly any note of the other was struck.
+    static func own(_ strokes: [Stroke], on ground: Ground) -> Take? {
+        let both = Laid(strokes, on: ground.notes)
+        if let both, both.share >= 0.7 { return Take(strokes, both, ground) }
+        let one = ground.hands.compactMap { hand in Laid(strokes, on: hand.map { ground.notes[$0] }).map { (laid: $0.among(hand), hand: hand) } }.max { $0.laid.pairs.count < $1.laid.pairs.count }
+        if let one, one.laid.share > both?.share ?? 0, Double(one.laid.pairs.count) > 0.9 * Double(both?.pairs.count ?? 0) { return Take(strokes, one.laid, ground, hand: one.hand) }
+        return both.map { Take(strokes, $0, ground) }
+    }
+    func shape(beside other: Take, on ground: Ground) -> Shaping { Shaping(laid, strokes, on: ground.notes, beats: ground.beats, lengths: lengths, common: Set(other.laid.pairs.map(\.note)), hand: hand) }
     /// The bars that were played, those at the ends when at least their second half was.
     func bars(_ ground: Ground) -> Range<Int> { let a = ground.bar(at: laid.range.lowerBound), b = ground.bar(at: laid.range.upperBound); return a..<b + 1 }
 

@@ -61,6 +61,10 @@ struct Laid {
         share = Double(done.count) / Double(max(1, notes.count { $0.on >= first && $0.on <= last }))
     }
 
+    /// Laid on the notes of one hand, which stand at these places among those of both: told by their places there.
+    func among(_ hand: [Int]) -> Laid { Laid(pairs: pairs.map { (hand[$0.note], $0.stroke) }, share: share, places: places) }
+    private init(pairs: [(note: Int, stroke: Int)], share: Double, places: [(at: Double, time: Double)]) { (self.pairs, self.share, self.places) = (pairs, share, places) }
+
     /// The piece out of a longer recording: the strokes that were found, and those on both sides until nobody strikes a key for three seconds.
     func cut(_ strokes: [Stroke]) -> [Stroke] {
         let own = pairs.map(\.stroke)
@@ -155,8 +159,8 @@ struct Shaping {
     let missed: Set<Int>
     subscript(_ side: Side) -> [Double?] { lines[side.rawValue] }
 
-    /// `beats`: where each beat begins, in quarter notes, and the end of the last one. `lengths`: whether the ends of the notes can be trusted. `common`: the notes whose loudness and length count, those that another playing has too.
-    init(_ laid: Laid, _ strokes: [Stroke], on notes: [Sheet.Sounding], beats: [Double], lengths: Bool = true, common: Set<Int>? = nil) {
+    /// `beats`: where each beat begins, in quarter notes, and the end of the last one. `lengths`: whether the ends of the notes can be trusted. `common`: the notes whose loudness and length count, those that another playing has too. `hand`: where one hand plays alone, the places of its notes; no others are missed.
+    init(_ laid: Laid, _ strokes: [Stroke], on notes: [Sheet.Sounding], beats: [Double], lengths: Bool = true, common: Set<Int>? = nil, hand: [Int]? = nil) {
         let count = beats.count - 1
         var tempo = [Double?](repeating: nil, count: count), loud = tempo, length = tempo, tune = tempo
         var own = [[(note: Int, stroke: Int)]](repeating: [], count: count), beat = 0
@@ -166,7 +170,7 @@ struct Shaping {
         }
         var asked = [Int](repeating: 0, count: count)
         beat = 0
-        for note in notes.sorted(by: { $0.on < $1.on }) {
+        for note in (hand.map { $0.map { notes[$0] } } ?? notes).sorted(by: { $0.on < $1.on }) {
             while beat < count, note.on >= beats[beat + 1] - 0.001 { beat += 1 }
             if beat < count { asked[beat] += 1 }
         }

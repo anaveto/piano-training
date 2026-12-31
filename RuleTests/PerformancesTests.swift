@@ -159,6 +159,31 @@ import Testing
         #expect(SideBySide(work, try three(), recordings, folder: place).own.count == 1)
     }
 
+    /// The right hand of a piece whose left hand has twice as many notes: laid beside the pianist's right hand, and no bar is silent because the left one is missing. So it is kept, too.
+    @Test func oneHandAloneIsCompared() async throws {
+        let eighths = Array(repeating: "C3:8 G3:8 E3:8 G3:8 C3:8 G3:8 E3:8 G3:8", count: 12).joined(separator: " | ")
+        let work = Work(id: "repertoire-7", sheet: sheet([(0, (Self.bars + Self.bars.reversed()).joined(separator: " | ")), (1, eighths)], title: "Little tune"), source: .hand)
+        let all = Ground(work.sheet).notes.map { Stroke(key: $0.key, on: $0.on / 2, off: $0.off / 2 - 0.05, velocity: 8..<16 ~= $0.on ? 95 : 60) }
+        let place = folder, store = try store([One(id: "b", player: "Ben", strokes: all)])
+        let page = SideBySide(work, store, recordings, folder: place)
+        await page.load()
+        play(page, all.filter { $0.key >= 67 && $0.on < 16 }.map { Stroke(key: $0.key, on: $0.on, off: $0.off, velocity: 60) })
+        for page in [page, SideBySide(work, store, recordings, folder: place)] {
+            await page.load()
+            #expect(!page.isLost && page.bars == 0..<8 && page.silent == 0)
+            #expect(page.differences.first?.bars == 2..<4 && page.differences.first?.side == .loudness && page.differences.first!.amount < 0, "\(page.differences)")
+        }
+    }
+
+    /// The buttons of a small keyboard move its keys: a tune an octave lower is the same passage. On 88 keys it is other music.
+    @Test(arguments: [(25, true), (61, true), (88, false)]) func anotherOctave(_ keys: Int, isFound: Bool) throws {
+        let page = SideBySide(work, try three(), recordings, folder: folder), written = strokes().filter { $0.key >= 67 && $0.on < 16 }
+        page.room = { Room(keys: keys) }
+        play(page, written.map { Stroke(key: $0.key - 12, on: $0.on, off: $0.off, velocity: 60) })
+        #expect(page.isLost != isFound && page.own.count == (isFound ? 1 : 0))
+        if isFound { #expect(page.takes[.own(page.own[0])]?.strokes.map(\.key) == written.map(\.key)) }
+    }
+
     @Test func otherNotesAreNotFound() throws {
         let page = SideBySide(work, try three(), recordings, folder: folder)
         play(page, (0..<30).map { Stroke(key: 61 + 5 * ($0 % 3), on: Double($0) / 4, off: Double($0) / 4 + 0.2, velocity: 70) })

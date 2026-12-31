@@ -278,13 +278,15 @@ struct SideBySideView: View {
         if page.performances.isEmpty { return "Choose on YouTube who you want to hear, one pianist or several. They stay at this piece." }
         if let one = page.performance(page.second), !one.hasNotes, let own = ownAdvice(one) { return own }
         switch page.step {
-        case .playFirst: return "Play the piece or a passage in your own way first, before you hear anybody."
+        case .playFirst: return "Play the piece or a passage in your own way first, before you hear anybody.\(onFewKeys)"
         case .hear(let name): return "\(isSeen(page.performance(page.second)) ? "Watch" : "Hear") \(name) now. Listen for one thing at a time: first the loudness, then where the time goes."
-        case .imitate(let name): return "Play the same passage as \(name) does. It is compared by itself when you stop."
+        case .imitate(let name): return "Play the same passage as \(name) does. It is compared by itself when you stop.\(onFewKeys)"
         case .look: return page.differences.isEmpty ? "No place differs clearly. The lines show the small differences." : "The largest differences stand first. Hear both, and play again if you like.\(page.heard.count > 1 ? " When you have heard enough, play it in your own way again." : "")"
         case .ownWay: return "Now play it in your own way again, with nobody in the ear."
         }
     }
+
+    private var onFewKeys: String { page.room().isWhole ? "" : " One hand is enough, in any octave." }
 
     /// Beside a video without notes the ears compare.
     private func ownAdvice(_ one: Performance) -> String? {

@@ -43,6 +43,8 @@ final class SideBySide {
     @ObservationIgnored private var base: Performance?
     @ObservationIgnored private let recordings: Recordings
     @ObservationIgnored private let store: Performances
+    /// The keyboard in use.
+    @ObservationIgnored var room: () -> Room = { Store.shared.settings.room }
     /// Seconds without a key after which a playing is over.
     static let rest = 3.0
     static let kept = 10
@@ -65,7 +67,7 @@ final class SideBySide {
         file = folder.appending(path: id + ".json")
         gather()
         for take in Kept.read([Own].self, file, "your playings of “\(title)”") ?? [] {
-            if let laid = Take(take.strokes.map { Stroke(key: Int($0[0]), on: $0[1], off: $0[2], velocity: Int($0[3])) }, on: ground) { takes[.own(take.date)] = laid; own.append(take.date) }
+            if let laid = Take.own(take.strokes.map { Stroke(key: Int($0[0]), on: $0[1], off: $0[2], velocity: Int($0[3])) }, on: ground) { takes[.own(take.date)] = laid; own.append(take.date) }
         }
         first = own.first.map(Who.own)
         second = performances.first.map { .pianist($0.id) }
@@ -173,7 +175,7 @@ final class SideBySide {
         drop()
         guard new.count > 7, let begin = new.first?.on else { return }
         for index in new.indices { new[index].on -= begin; new[index].off -= begin }
-        guard let take = Take(new, on: ground), take.laid.share > 0.5, take.laid.pairs.count > 7, Double(take.laid.pairs.count) > 0.4 * Double(new.count) else {
+        guard let take = found(new), take.laid.share > 0.5, take.laid.pairs.count > 7, Double(take.laid.pairs.count) > 0.4 * Double(new.count) else {
             log.notice("a playing of \(new.count) keys is not found in \(self.id, privacy: .public)")
             isLost = true
             return
@@ -188,6 +190,11 @@ final class SideBySide {
         if case .own = second { second = performances.first.map { .pianist($0.id) } }
         save()
         compare()
+    }
+    /// On fewer than 88 keys any octave is right, because buttons move them: the nearest one in which most of it is found.
+    private func found(_ strokes: [Stroke]) -> Take? {
+        let octaves = room().isWhole ? [0] : [0, -1, 1, -2, 2, -3, 3]
+        return octaves.compactMap { octave in Take.own(strokes.map { Stroke(key: $0.key + 12 * octave, on: $0.on, off: $0.off, velocity: $0.velocity) }, on: ground) }.max { $0.laid.pairs.count < $1.laid.pairs.count }
     }
     /// What the app itself plays, and what was struck before it, is no playing.
     func drop() { (strokes, open, held, count) = ([], [:], [], 0) }
