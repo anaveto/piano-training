@@ -157,7 +157,7 @@ import Testing
         try await end(app)
     }
 
-    /// The one that is chosen is off, and the other one is on: the chosen one is waited for as long as it takes, also after a question of the iPad was in front of the app. Left and opened again, the app takes what is there.
+    /// The one that is chosen is off, and the other one is on: the chosen one is waited for as long as it takes, also after a question of the iPad was in front of the app. One that comes on meanwhile is taken; left and opened again, the app takes what is there.
     @Test func theChosenOneIsWaitedFor() async throws {
         let app = try await bare()
         for (step, name) in [("add S", "SMK25Mini"), ("add A", "Piano-A")] {
@@ -175,6 +175,13 @@ import Testing
             #expect(Keyboards.shared.book.current?.name == "SMK25Mini" && Drawn.midi.connected == nil)
             Drawn.midi.comeBack()
         }
+        // Off and on again, the other one is taken: none is connected.
+        Drawn.step("remove A")
+        try await app.see("Piano-A, Disconnected", within: 10)
+        Drawn.step("add A")
+        try await app.see("Piano-A, Connected", within: 10)
+        try await app.tap("SMK25Mini, Disconnected")
+        try await app.see("Piano-A, On", within: 10)
         Drawn.midi.goAway()
         Drawn.midi.comeBack()
         try await app.see("Piano-A, Connected", within: 10)
@@ -237,6 +244,44 @@ import Testing
         print("ON 25 KEYS \(subject):", app.all.compactMap(\.label).filter { $0.contains("%") || $0.hasPrefix("Score") || $0.hasPrefix("Accuracy") }.prefix(4))
         #expect(Room.moved == 0, "a key was struck that is not there")
         Drawn.step("silent")
+        try await end(app)
+    }
+
+    /// The report of 31 December 2026, 17:00: the small one was used last and is off, and the piano is switched on. It is connected, on the first page and in a training that stands open. Where both come on together it is the one that was used last.
+    @Test func whatComesOnIsConnected() async throws {
+        let app = try await bare()
+        for (step, name) in [("add A", "Piano-A"), ("add S", "SMK25Mini")] {
+            Drawn.step(step)
+            try await app.see("New keyboard: \(name)", within: 10)
+            try await app.tap("Pair")
+            try await app.see("\(name), Connected", within: 10)
+        }
+        for name in ["A", "S"] { Drawn.step("remove \(name)") }
+        try await app.see("SMK25Mini, Disconnected", within: 10)
+        try await app.see("Piano-A, Disconnected", within: 10)
+        Drawn.step("add A")
+        try await app.see("Piano-A, Connected", within: 10)
+        try await app.see("SMK25Mini, Disconnected")
+        // In a training: the piano goes, and the small one comes on.
+        try await app.scroll(to: Subject.chords.title, .button)
+        try await app.tap(Subject.chords.title)
+        if app.one("Start", .button) != nil { try await app.tap("Start") }
+        try await app.see("Begin", within: 10)
+        Drawn.step("remove A")
+        try await app.see("Keyboard disconnected", within: 10)
+        Drawn.step("add S")
+        try await app.wait(10, "the small one is not taken") { Drawn.midi.connected?.name == "SMK25Mini" }
+        try await app.gone("Keyboard disconnected")
+        #expect(Store.shared.settings.keyCount == 25 && Drawn.player.output == .iPad)
+        for step in ["loud", "perfect", "exact", "pedal"] { Drawn.step(step) }
+        try await app.see("Pause", within: 10)
+        picture(app, "another keyboard in a training")
+        for step in ["silent", "remove S"] { Drawn.step(step) }
+        try await app.wait(10, "it is still there") { Drawn.midi.connected == nil }
+        // Both at once: the small one was used last.
+        for step in ["add A", "add S"] { Drawn.step(step) }
+        try await app.wait(10, "none is taken") { Drawn.midi.connected != nil }
+        #expect(Drawn.midi.connected?.name == "SMK25Mini")
         try await end(app)
     }
 

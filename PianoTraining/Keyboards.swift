@@ -166,6 +166,35 @@ struct KeyboardBook: Codable, Equatable {
     }
 }
 
+/// When another paired keyboard is taken by itself: when it comes on, or is on, while none is connected. The one that was used last goes first: it has a moment to come at the same time. One that is connected is never left.
+struct Takeover {
+    /// Since when the one in use is waited for, in seconds. Nothing: the user chose it, and what is on beside it is not taken. One that comes on after that is.
+    private(set) var since: Double?
+    private var there: Set<String> = []
+    /// One that is on was there within 1.7 s of the start in 21 connections of 26 to 31 December 2026.
+    static let wait = 3.0
+
+    init(at now: Double) { since = now }
+
+    func waits(at now: Double) -> Bool { since.map { now - $0 < Self.wait } ?? true }
+    mutating func choose() { since = nil }
+    mutating func begin(at now: Double) { since = now }
+    /// The app is left: what was chosen and has not come until now is waited for no longer than any other.
+    mutating func leaveApp(at now: Double) { if since == nil { since = now } }
+
+    /// These are on now. The one that takes over, or none.
+    mutating func next(_ book: KeyboardBook, there now: Set<String>, at time: Double) -> String? {
+        let comes = now.subtracting(there).contains { book[$0] != nil }, goes = book.used.map(there.contains) ?? false
+        there = now
+        if let used = book.used, now.contains(used) {
+            since = time
+            return nil
+        }
+        if goes || comes && !(since != nil && waits(at: time)) { since = time }
+        return book.next(there: Array(now), waits: waits(at: time))
+    }
+}
+
 /// The book, kept, and the settings that go with the keyboard in use. They stand where every page reads them: with another keyboard its own take their place.
 @MainActor @Observable final class Keyboards {
     static let shared = Keyboards()

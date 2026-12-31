@@ -83,6 +83,46 @@ import Testing
         #expect(book.used == "C" && book.all.count == 2)
     }
 
+    /// Two paired keyboards, S used last. `on`: what is there from which second on, in the order of time. What is in use at the end, and since when.
+    private func used(_ on: [(Double, Set<String>)], until end: Double, from start: Double = 0, chosen: Bool = false) -> (String, Double)? {
+        var book = KeyboardBook(), takeover = Takeover(at: start), there: Set<String> = [], taken: (String, Double)?
+        for id in ["P", "S"] { book.pair(Paired(id: id, name: id)) }
+        if chosen { _ = takeover.next(book, there: on[0].1, at: start); takeover.choose() }
+        for tenth in Int(start * 10)...Int(end * 10) {
+            let now = Double(tenth) / 10
+            there = on.last { $0.0 <= now }?.1 ?? []
+            if let next = takeover.next(book, there: there, at: now) { book.use(next) }
+            if let used = book.used, there.contains(used) { if taken?.0 != used { taken = (used, now) } } else { taken = nil }
+        }
+        return taken
+    }
+
+    /// The user, 31 December 2026: "it should automatically connect to a keyboard when it comes online if it's not already connected to a keyboard". The small one was off, the piano came on 25 seconds after the start.
+    @Test func theOneThatComesOnIsTaken() {
+        let taken = used([(0, []), (25, ["P"])], until: 40)
+        #expect(taken?.0 == "P" && taken!.1 <= 28.2)
+        // Hours later, too; and one that was there when the app began.
+        #expect(used([(0, []), (900, ["P"])], until: 904)?.0 == "P" && used([(0, ["P"])], until: 4)?.0 == "P")
+    }
+
+    /// "if two come online at the same time, it connects to the one that was previously used": also where that one takes two seconds longer.
+    @Test(arguments: [[(0, []), (25, ["P", "S"])], [(0, []), (25, ["P"]), (27, ["P", "S"])], [(0, []), (25, ["S"]), (27, ["P", "S"])], [(0, ["P", "S"])], [(0, ["P"]), (2, ["P", "S"])]] as [[(Double, Set<String>)]])
+    func ofTwoThePreviousOne(_ on: [(Double, Set<String>)]) { #expect(used(on, until: 60)?.0 == "S") }
+
+    /// One that is connected is never left. Where it goes, the other one that is on takes over after three seconds, and stays when the first comes back.
+    @Test func theConnectedOneStays() {
+        #expect(used([(0, ["S"]), (10, ["P", "S"])], until: 3600)?.0 == "S")
+        #expect(used([(0, ["P", "S"]), (10, ["P"])], until: 12)?.0 == nil && used([(0, ["P", "S"]), (10, ["P"]), (11, ["P", "S"])], until: 60)?.0 == "S")
+        #expect(used([(0, ["P", "S"]), (10, ["P"]), (20, ["P", "S"])], until: 60)?.0 == "P")
+    }
+
+    /// The user taps the one that is off: the other one, on all the time, is not taken. Switched on after that, it is.
+    @Test func theChosenOneIsWaitedForUntilAnotherComes() {
+        #expect(used([(0, ["P"])], until: 600, chosen: true) == nil)
+        #expect(used([(0, ["P"]), (30, []), (40, ["P"])], until: 50, chosen: true)?.0 == "P")
+        #expect(used([(0, ["P"]), (30, ["P", "S"])], until: 50, chosen: true)?.0 == "S")
+    }
+
     /// On a cable the SMK25Mini shows two ports beside its Bluetooth (31 December 2026, 11:57): all three are the one that is paired, and nothing is new.
     @Test func onItsCableItIsNoNewOne() {
         var book = KeyboardBook()
