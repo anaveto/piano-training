@@ -1,5 +1,6 @@
 // Lays every performance of a file on its score and says how well it fits: tools/performances/make.py leaves out what does not.
 //   lay-performances PERFORMANCES.data REPERTOIRE.pieces [PREFIX] > shares.tsv     PREFIX: what stands before the names of a shelf, "own-"
+//   tools/session/build.sh lay-performances tools/lay-performances.swift -O
 import Foundation
 import os
 

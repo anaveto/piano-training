@@ -1,5 +1,5 @@
 // Whether the places that differ are found where they are: a pianist's playing is changed in known bars and laid beside itself, and two pianists beside each other.
-//   check-alike PERFORMANCES.data REPERTOIRE.pieces [PIECES]     built with the files that tools/lay-performances.swift needs
+//   check-alike PERFORMANCES.data REPERTOIRE.pieces [PIECES]     built by: tools/session/build.sh check-alike tools/check-alike.swift -O
 import Foundation
 import os
 
