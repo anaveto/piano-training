@@ -1,15 +1,19 @@
 # Automatic practice
 
-One tap on the home page, and the app leads through all trainings. It finds the weakest areas and works on each of them for a while every day.
+One tap on the home page, and the app leads through all trainings in many short sessions, each in another field than the two before it.
 
 ## What comes next
 
 - **Areas.** Each training is made of areas, about 150 in all: a kind of question, a rhythm such as 3 against 2, a way of playing progressions, a group of Scales and exercises, a passage of the player's own.
-- **A bit of everything.** Each training has one turn a day, on the area that needs it most. After it that training does not come again on that day. The weakest areas come most often, firmer ones now and then. Which new one begins first follows from the check-ups.
-- **Bars that the player added.** Exercises from a photo, a piece or written by hand, and passages marked in a piece, come after that: each of them, every day until it is learned.
-- **Without end.** All the time that is left goes to what never runs out: Sight reading, the melodies of Playing by ear, Improvisation and Lead sheets, in turn, longer and harder the better they go.
-- **About five minutes.** Then another training comes. What is begun is finished with all its tries, also after five minutes. After it something new of the same area begins only if that brings the end nearer to five minutes, by how long such a thing takes the player: an exercise, a melody, a piece of music at sight or a question. As soon as nothing new follows, the page says "ends with this exercise". The time can be set.
+- **Seven fields.** The areas belong to technique, pieces, reading, improvising, listening, theory and rhythm. A session belongs to one of them.
+- **Sessions of about five minutes.** What is begun is finished with all its tries, also after five minutes. What is short is followed by something else of the same field: another exercise, twelve questions of another kind, a melody, a piece of music at sight. It begins only if that brings the end nearer to five minutes, by how long such a thing takes the player. As soon as nothing new follows, the page says "ends with this exercise".
+- **Never the same soon.** Two sessions in other fields come between two of one field. With one or two fields switched on there are as many between as can be. A break changes nothing of that: the app keeps what came when.
+- **Which field.** Technique opens the day. Then comes the field that waited longest, by days; of several the weakest one. Once each had its turn, the one that is farthest behind its share of the time of the last seven days comes. The shares follow the marks of the piano syllabuses, with improvising and theory where other schools examine them: reading 23, technique 22, pieces 22, improvising 11, listening 9, theory 9, rhythm 4 of a hundred minutes. A field that lies a level behind the others has twice its share, one that lies two behind four times.
+- **Which area of it.** The one that waited longest. No area comes twice on a day, unless it is other music or other questions each time, as in Sight reading. Nothing of yesterday comes while something else of its field waits.
+- **Something new.** The next new area of a training begins when all that were begun in it had their turn since the last new one, one a day at most.
+- **Bars that the player added.** Exercises from a photo, a piece or written by hand belong to technique, passages marked in a piece to pieces. They take turns with those of the app.
 - **Short days.** What a day did not reach comes first on the next one.
+- All these numbers can be set.
 - **What goes wrong in music**, such as octaves, a rhythm of 3 against 2 or a kind of chord, comes on the next turn of the training that helps with it.
 - **Chord symbols.** Progressions and Lead sheets begin when the symbols of major and minor chords can be read. Until then Improvisation has only two notes, the same over all chords.
 - The settings show how firm each area is, and each can be left out.
@@ -28,7 +32,7 @@ One tap on the home page, and the app leads through all trainings. It finds the 
 
 An exercise of Scales and exercises, a rhythm and a passage have to be perfect.
 
-- One key is worked at a time, faster until its first mistake. After four rounds in free tempo it comes twice at the tempo that was clean before, and rests until the next day. Then the next key has its turn. After ten minutes no further key begins, and the next mistake is the last. In Automatic practice an exercise has one key a day: first those that were never played, then the one that waited longest.
+- One key is worked at a time, faster until its first mistake. After four rounds in free tempo it comes twice at the tempo that was clean before, and rests until the next day. An exercise has one key a day: first those that were never played, then the one that waited longest. It takes as long as it takes, unless a longest time is set.
 - It comes a little every day until it was perfect at its full tempo on three days. Leaps take turns, and wider ones come in before that.
 - If it brings no gain for some days, only the notes or bars where it goes wrong come, until they are faster than the whole was.
 
@@ -46,7 +50,7 @@ In all other trainings 80 to 90% are to be right. Tempo and difficulty follow th
 - One exercise tells of a way of playing. A question can be guessed: where it ends, two have to be right, and two wrong.
 - Notes, chords, theory and rhythm: many kinds go on through all of the path. So the questions also find how far into the path the right answers reach, to an eighth of it. Nothing beyond that counts as known.
 - What was not asked is taken as what stands beside it is, and comes first on the next day. So one kind that is missing among those that are known is found then.
-- It takes no longer than an area, five minutes, alone and in Automatic practice: no exercise begins that would go past it, as long as it is and at the pace of those before it. What was found counts. Pauses do not count.
+- It takes no longer than a session, five minutes, alone and in Automatic practice: no exercise begins that would go past it, as long as it is and at the pace of those before it. What was found counts. Pauses do not count.
 - Each exercise is read in free tempo first, then graded. Sight reading and Lead sheets begin with the beat.
 - The per cent say how much of it is done, by what is most likely asked still.
 - It can be done again at any time.

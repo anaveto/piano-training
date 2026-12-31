@@ -141,7 +141,7 @@ private struct SessionView: View {
         let block: Practice.Block
         @State private var isSet = false
 
-        private var waits: Bool { practice.settings.waitForPedal }
+        private var waits: Bool { practice.asksPedal }
 
         var body: some View {
             VStack(spacing: 20) {

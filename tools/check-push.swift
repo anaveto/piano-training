@@ -26,7 +26,8 @@ func day(_ climb: Climb, _ push: Push = Push(), late: Int = .max, _ plays: (_ te
 }
 
 @MainActor func run() {
-    let push = Push()
+    // With a limit of ten minutes, which nobody has who does not set it.
+    var push = Push(); push.minutes = 10
     func new(_ most: Int = 400) -> Climb { Climb(day: 1, start: 60, most: most, push) }
 
     let never = day(new()) { _, _ in false }

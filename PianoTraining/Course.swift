@@ -72,8 +72,6 @@ final class Course {
         /// And the one on which a turn of it was broken off after its least time.
         var broken: [String: Int]?
         var began: [String: Int]?
-        /// What can be practised without end: its last turn, counted over all trainings.
-        var free: [String: Int]?
         var day: Day?
         /// The check-up that runs (Placement.swift), and whether there was one.
         var placement: Placement?
@@ -110,8 +108,8 @@ final class Course {
     private(set) var readsFree = false
     /// Exercises that were put away since the app began.
     @ObservationIgnored var turnsDone = 0
-    /// For the loudness: one exercise in one key with one loudness, until it was right twice or had its time.
-    struct Loudness { let group: String, key: Int, shade: Shade?; var right = 0, seconds = 0.0 }
+    /// For the loudness: one exercise in one key with one loudness, until it was right twice, or wrong as often in a row as ends an exercise.
+    struct Loudness { let group: String, key: Int, shade: Shade?; var right = 0, misses = 0, seconds = 0.0 }
     static let twice = 2
     @ObservationIgnored var loudness: Loudness?
     @ObservationIgnored var easyKeys: [Int] = []
@@ -257,20 +255,12 @@ final class Course {
     func isTrained(_ part: String) -> Bool { trained[part] == today() }
     /// On which the first area had its turn.
     var firstDay: Int? { saved.began?.values.min() }
+    /// The last day on which an area was begun.
+    var lastNew: Int { saved.began?.filter { !isOwn($0.key) }.values.max() ?? 0 }
     var begunToday: Int { (saved.began ?? [:]).filter { $0.value == today() && !isOwn($0.key) }.count }
     func isOwn(_ part: String) -> Bool { subject == .passages && Pieces.shared.isOwn(part) }
-    /// The training had its turn today: one of its areas was trained. Bars that the user added have turns of their own.
-    var hadTurn: Bool { trained.contains { $0.value == today() && !isOwn($0.key) } }
     /// The last day on which an area of it was at work.
     var lastDay: Int? { trained.merging(saved.broken ?? [:]) { max($0, $1) }.filter { !isOwn($0.key) }.values.max() }
-    /// The number of the last turn of what can be practised without end.
-    func turn(free part: String) -> Int { saved.free?[part] ?? 0 }
-    var lastFree: Int { saved.free?.values.max() ?? 0 }
-    func took(free part: String, _ turn: Int) {
-        saved.free = (saved.free ?? [:]).merging([part: turn]) { $1 }
-        save()
-    }
-
     /// It has had its turn today.
     func train(_ part: String) {
         if !isAtWork(part) || trained[part] == nil { saved.began = (saved.began ?? [:]).merging([part: today()]) { old, _ in old } }

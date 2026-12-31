@@ -41,7 +41,7 @@ func turn(_ climb: Climb, _ isClean: Bool) -> Climb.Turn { if case .free = climb
                 // Its notes, and the count-off of four beats of two notes.
                 let now = 60 * (notes + 8) / Double(tempo), own = turn(climb, isClean)
                 (rounds, seconds) = (rounds + 1, seconds + now); played.insert(key); climb.seconds += now
-                _ = climb.count(own, push, isLate: speeds.climbs(today: "a").filter { $0.key != key }.reduce(climb.seconds) { $0 + $1.seconds } >= Double(60 * push.minutes))
+                _ = climb.count(own, push, isLate: push.minutes > 0 && speeds.climbs(today: "a").filter { $0.key != key }.reduce(climb.seconds) { $0 + $1.seconds } >= Double(60 * push.minutes))
                 if own == .clean { fastest = max(fastest, tempo) }
                 _ = speeds.keep(climb, of: "a", clean: own == .clean ? tempo : nil)
             }

@@ -1,0 +1,8 @@
+# The usual way of each part
+
+One line for each part that can be built in more than one way: how it is usually built, where that was read, and what this app does. A new part gets its line, looked up first, in the same commit. The check at the commit reads the first and the third column.
+
+| Part | Usual way | Source | Here |
+| --- | --- | --- | --- |
+| Tests without pages | a large number of fast tests of the rules, in a test target that uses the app's own code; time and what is kept are given by the test | [Testing](https://developer.apple.com/documentation/xcode/testing), [isowords, DailyChallengeFeatureTests](https://github.com/pointfreeco/isowords/blob/main/Tests/DailyChallengeFeatureTests/DailyChallengeFeatureTests.swift), [Pocket Casts, Modules/Tests](https://github.com/Automattic/pocket-casts-ios/tree/trunk/Modules/Tests) | the same: `RuleTests/`, on a clock that the test moves. Beside it stand the programs `tools/check-*.swift`; `check-practice` plays half a year of Automatic practice with made-up players, which is too long for a test |
+| Storage | simple values in `UserDefaults`, one key each; larger state in files, behind something that a test can replace | [UserDefaults](https://developer.apple.com/documentation/foundation/userdefaults), [isowords, FileClient](https://github.com/pointfreeco/isowords/blob/main/Sources/FileClient/LiveKey.swift), [Pocket Casts, Settings.swift](https://github.com/Automattic/pocket-casts-ios/blob/trunk/podcasts/Settings.swift) | differs: the settings are one coded block, and so are the turns of Automatic practice (`practiceTurns`, seven days and the last turn of each area), as they are read and written as a whole. A test or a check gives `Turns(isKept: false)`, which writes nothing |

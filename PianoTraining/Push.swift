@@ -10,7 +10,7 @@ struct Push: Codable, Equatable {
     /// Rounds in free tempo after a failure.
     var freeRounds = 4
     /// So long is one exercise worked on a day, in minutes; 0: as long as it takes.
-    var minutes = 10
+    var minutes = 0
     /// So many keys of an exercise have their turn on a day; 0: as many as there is time for.
     var keys = 0
     /// Clean ones at the tempo before the limit.
@@ -29,6 +29,8 @@ struct Climb: Codable, Equatable {
     enum Round: Equatable { case free(Int, of: Int), graded(Int) }
 
     static let slowest = 20
+    /// So many graded rounds in a row that were not clean end it for the day.
+    static let tries = 3
 
     let day: Int, key: Int
     /// At which tempo it was clean on the days before, and where its last mistake was.
@@ -137,7 +139,7 @@ struct Climb: Codable, Equatable {
         // Never clean: in large steps. Else what was clean today, and slower in small steps.
         let next = isNew ? steps.first { $0 < now } ?? now : (left == nil ? clean.filter { $0 < now }.max() : nil) ?? slower(push)
         if !isNew { left = max(1, push.again) }
-        (frees, played, ends, begins) = (max(1, push.freeRounds), 0, failures >= 3 || isLate || next >= now, nil)
+        (frees, played, ends, begins) = (max(1, push.freeRounds), 0, failures >= Self.tries || isLate || next >= now, nil)
         if !ends { tempo = next }
         return "not clean at \(say(now)): \(frees) in free tempo, then " + (ends ? "it rests until tomorrow" : "\(say(next))")
     }

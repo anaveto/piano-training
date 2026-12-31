@@ -266,13 +266,11 @@ func expect(_ name: String, _ ok: Bool) { print(ok ? "ok  " : "BAD ", name); if 
             while !climb.isOver {
                 let tempo = climb.tempo, now = turn(climb, tempo <= able(own, climb.key))
                 climb.seconds += 20
-                _ = climb.count(now, push, isLate: Speeds.shared.climbs(today: own.id).filter { $0.key != climb.key }.reduce(climb.seconds) { $0 + $1.seconds } >= 600)
+                _ = climb.count(now, push)
                 _ = Speeds.shared.keep(climb, of: own.id, clean: now == .clean ? tempo : nil)
                 if marks, now == .mistake, own.variation == nil { Speeds.shared.note([(7, 0), (8, 0), (8, 0)], of: own.id, climb.key) }
             }
             drills.climbed(own, climb)
-            // The next key of it first, while it has time.
-            if Speeds.shared.records[own.id].map({ $0.due <= day }) ?? (own.variation != "part") { continue }
             return own
         }
         return nil
@@ -397,7 +395,7 @@ func expect(_ name: String, _ ok: Bool) { print(ok ? "ok  " : "BAD ", name); if 
            slow.filter { $0 > 60 }.count == 1 && slow.last! <= 60 && secondTry.isEmpty && rests && fast.max()! > slow.max()! && fast.last! <= 70)
     day = rhythmDay
     beats.train(beats.parts[0]); beats.focus(on: nil)
-    let now = beats.areas(new: 1, most: 2), later = { day += 1; return beats.areas(new: 1, most: 2) }()
+    let now = beats.areas(new: 1), later = { day += 1; return beats.areas(new: 1) }()
     expect("trained today: only new ones, and not a second one; tomorrow it comes again: \(later.map(\.area.name))", now.isEmpty && later.contains { $0.area.part == beats.parts[0] && !$0.isNew } && later.filter(\.isNew).count == 1)
     day = start
     let hands = course(.keys), left = hands.next()

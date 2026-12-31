@@ -74,8 +74,10 @@ extension Course {
         return Exercise(id: exercise.id + "~part", group: exercise.group, variation: "part", keys: keys, goal: min(exercise.goal, Int(1.17 * Double(clean))))
     }
 
-    /// The key that is worked now; none when the exercise had its time today, or all of them had theirs.
-    private func nextKey(_ exercise: Exercise) -> Int? { Speeds.shared.nextKey(exercise.id, exercise.keys, most: exercise.goal, per: per(exercise), settings.push) }
+    /// An exercise has its turn in one key a day, whatever was reached in it.
+    private static func daily(_ push: Push) -> Push { var own = push; own.keys = 1; return own }
+    /// The key that is worked now; none when the exercise had its turn today.
+    private func nextKey(_ exercise: Exercise) -> Int? { Speeds.shared.nextKey(exercise.id, exercise.keys, most: exercise.goal, per: per(exercise), Self.daily(settings.push)) }
     /// It was begun today, and a key of it still has its turn: nothing else comes before that.
     func isOpenToday(_ exercise: Exercise) -> Bool { !Speeds.shared.climbs(today: exercise.id).isEmpty && isOpen(exercise) }
 
@@ -200,7 +202,7 @@ extension Course {
                 return .loudness
             }
             guard let own = next(in: part) else { continue }
-            if let climb = Speeds.shared.climb(own.id, own.keys, start: Int(start(own).rounded()), most: own.goal, per: per(own), reads: settings[practice: subject] != .off, push) {
+            if let climb = Speeds.shared.climb(own.id, own.keys, start: Int(start(own).rounded()), most: own.goal, per: per(own), reads: settings[practice: subject] != .off, Self.daily(push)) {
                 log.notice("turn of \(part, privacy: .public)\(self.focus == nil ? ", the weakest with \((1000 * self.strength(part)).rounded() / 1000)" : "", privacy: .public): climb \(own.id, privacy: .public) \(climb.account, privacy: .public)")
                 return .climb(own, climb)
             }
@@ -419,8 +421,8 @@ extension Course {
     func played(loudness item: String, isRight: Bool, seconds: Double) {
         count(of: item)
         guard var own = loudness else { return }
-        (own.right, own.seconds) = (own.right + (isRight ? 1 : 0), own.seconds + seconds)
-        loudness = own.right >= Self.twice || settings.push.minutes > 0 && own.seconds >= Double(60 * settings.push.minutes) ? nil : own
+        (own.right, own.misses, own.seconds) = (own.right + (isRight ? 1 : 0), isRight ? 0 : own.misses + 1, own.seconds + seconds)
+        loudness = own.right >= Self.twice || own.misses >= Climb.tries || settings.push.minutes > 0 && own.seconds >= Double(60 * settings.push.minutes) ? nil : own
     }
 
     // MARK: The order of the patterns

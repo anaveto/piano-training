@@ -140,35 +140,19 @@ extension Course {
         return (members[part] ?? []).contains { !isPutAway($0) && (self[$0].stage != .known || self[$0].due <= today()) }
     }
 
-    /// The areas that can come now. Those at work that were not trained today; and the weakest of those that were not begun, `new` a day,
-    /// while fewer than `most` of those at work are still weak, in Technique always. How weak it is the check-up has found; of equal ones the first of the path comes.
-    /// `rank`: by what they stand in line, the smallest first: in how many days one should come again, by the days since it came. So the weakest come most often, and the
-    /// firm ones now and then. How firm one is that never had a turn is only guessed: it has its first one among the weak. What goes wrong in music counts as not learned.
-    /// What was begun today and is not put away goes before all.
-    func areas(new: Int, most: Int, since: Int? = nil) -> [(area: Area, strength: Double, isNew: Bool, waited: Int, rank: Double)] {
-        open(new: new, most: most).map {
-            let part = $0.area.part, waited = waited(part, since: $0.area.isOwn ? Pieces.shared.added(part) : since)
-            return ($0.area, $0.strength, $0.isNew, waited, isMidway(part) ? 0 : gap(call(part) != nil ? 0 : $0.isNew ? min($0.strength, Self.weak) : $0.strength) / Double(waited))
-        }
-    }
+    /// An area that can come now.
+    struct Waiting { let area: Area, strength: Double, isNew: Bool }
 
-    /// The days since it was at work. What never had a turn waits since the first day of the practice, `since`; bars of the user's own since they were added.
-    func waited(_ part: String, since: Int?) -> Int { max(1, today() - (last(part) ?? since.map { $0 - 1 } ?? today())) }
-    /// The same of the training: since any of its areas was at work.
-    func waited(since: Int?) -> Int { max(1, today() - (lastDay ?? since.map { $0 - 1 } ?? today())) }
-    /// Nothing learned: every day; at the border of the weak ones: so many days as are set; the firmer, the longer.
-    func gap(_ strength: Double) -> Double { 1 + strength / Self.weak * Double(max(1, settings.practiceGap) - 1) }
-
-    private func open(new: Int, most: Int) -> [(area: Area, strength: Double, isNew: Bool)] {
-        let every = parts.filter { !Area(subject: subject, part: $0).isOff(settings) }, own = every.filter(isOwn), wanted = every.filter { !isOwn($0) }, open = wanted.filter { !isTrained($0) && hasWork($0) }
+    /// Those at work that were not trained today, and the next one that was not begun, `new` a day. How weak it is the check-up has found; of equal ones the first of the path comes.
+    func areas(new: Int) -> [Waiting] {
+        let every = parts.filter { !Area(subject: subject, part: $0).isOff(settings) }, own = every.filter(isOwn), open = every.filter { !isOwn($0) && !isTrained($0) && hasWork($0) }
         // Of the user's own all come, however many are new or weak.
-        let work = (own.filter { !isTrained($0) && hasWork($0) } + open.filter { isAtWork($0) || call($0) != nil }).map { (Area(subject: subject, part: $0), strength($0), false) }
+        let work = (own.filter { !isTrained($0) && hasWork($0) } + open.filter { isAtWork($0) || call($0) != nil }).map { Waiting(area: Area(subject: subject, part: $0), strength: strength($0), isNew: false) }
         let fresh = begunToday < new ? open.filter { !isAtWork($0) && call($0) == nil } : []
-        // The groups of Technique take months: they stand beside each other, or most of them would not come for weeks. Single notes stand beside the chords.
-        guard let first = fresh.first, subject == .technique || wanted.filter({ isAtWork($0) && strength($0) < Self.weak && !(subject == .notes && $0.isEmpty) }).count < most else { return work }
+        guard let first = fresh.first else { return work }
         // Where it goes item by item, nothing was shown of these yet.
         let next = climbs || subject == .keys ? fresh.map { (part: $0, strength: strength($0)) }.min { ($0.strength * 100).rounded() < ($1.strength * 100).rounded() }! : (part: first, strength: 0)
-        return work + [(Area(subject: subject, part: next.part), next.strength, true)]
+        return work + [Waiting(area: Area(subject: subject, part: next.part), strength: next.strength, isNew: true)]
     }
 
     /// Below this an area at work is weak.

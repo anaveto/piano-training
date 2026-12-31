@@ -366,12 +366,12 @@ struct Settings: Codable, Equatable {
     /// While reading.
     var options = Options()
 
-    /// Automatic practice: per cent right at least and at most, minutes of a block at least and at most, minutes of a
-    /// session (0: no end), and the trainings that it leaves out.
+    /// Automatic practice: per cent right at least and at most, minutes of all of it (0: no end), and the trainings that it leaves out.
     var practiceLow = 80
     var practiceHigh = 90
-    var practiceShort = 3
+    /// About so many minutes a session is long.
     var practiceBlock = 5
+    var plan = Plan()
     var practiceLength = 0
     var practiceWithout: Set<String> = []
     /// Single areas that it leaves out, "rhythm.3:2"; new ones a day in each training; minutes until it suggests a break, 0 for never.
@@ -379,14 +379,9 @@ struct Settings: Codable, Equatable {
     /// Only in automatic practice.
     var leavesAreas = false
     var practiceNew = 1
-    /// So many areas of one training are weak and at work at a time.
-    var practiceOpen = 2
-    /// While the days are too short for all areas: one of which nothing is learned comes back every day, one that is no longer weak after so many, a firmer one later.
-    var practiceGap = 10
     var practiceBreak = 30
-    /// Seconds that what comes next is announced; minutes without a gain after which a turn ends.
+    /// Seconds that what comes next is announced.
     var practiceCard = 4
-    var practiceStall = 2
     /// The check-up: per cent right that pass an exercise. Its time in Automatic practice is that of an area.
     var placeShare = 80
     /// Per cent right from which on an exercise is clean, and how often one is tried on a day until it is.
@@ -493,6 +488,8 @@ struct Settings: Codable, Equatable {
         if let old = try JSONSerialization.jsonObject(with: data) as? [String: Any], old["cursor"] == nil { (harmony.judgeLength, leads.judgeLength, rhythm.judgeLength, theory.showNew) = (true, true, true, false) }
         // Before version 23 a rhythm was known at the tempo of its start, and could go on up to 160.
         if let old = try JSONSerialization.jsonObject(with: data) as? [String: Any], (old["harmony"] as? [String: Any])?["showsNew"] == nil, rhythm.most == 160 { rhythm.most = Rhythm().most }
+        // Before the day was shared out between the fields an exercise ended after ten minutes.
+        if let old = try JSONSerialization.jsonObject(with: data) as? [String: Any], old["plan"] == nil, push.minutes == 10 { push.minutes = Push().minutes }
         let first = Settings()
         // The limits of the tunes were whole numbers of the measure of the extracts.
         if let old = (try JSONSerialization.jsonObject(with: data) as? [String: Any])?["leads"] as? [String: Any], old["levelLow"] == nil, let low = old["lowest"] as? Int, let high = old["highest"] as? Int {
