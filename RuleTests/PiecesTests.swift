@@ -161,6 +161,30 @@ import Testing
         }
     }
 
+    /// A note that is tied over several lines is struck once and held to its end, in whatever bar of a line it begins, alone and with the same key in another voice.
+    @Test(arguments: 0..<4) func tiedOverSeveralLines(_ begins: Int) throws {
+        var own = sheet([(0, (0..<14).map { $0 < begins ? "r:1" : "C5:1" }.joined(separator: " | ")), (1, Array(repeating: "C3:4 D3:4 E3:4 F3:4", count: 14).joined(separator: " | "))])
+        for voice in 0..<2 {
+            // The other voice comes in two bars later.
+            if voice == 1 { for bar in own.bars.indices { var more = own.bars[bar].voices[0]; if bar < begins + 2 { more.events = [Sheet.Event(length: Sheet.Length(type: 1))] }; own.bars[bar].voices.append(more) } }
+            for bar in own.bars.indices.dropLast() { for one in own.bars[bar].voices.indices where own.bars[bar].voices[one].staff == 0 && !own.bars[bar].voices[one].events[0].pitches.isEmpty { own.bars[bar].voices[one].events[0].pitches[0].isTied = true } }
+            let made = try own.engraved(theEngraver, flows: true)
+            #expect(made.lines.count > 2 && made.missing.isEmpty)
+            let struck = made.piece.notes.filter { $0.key == 72 && $0.end > $0.start }
+            #expect(struck.map(\.start) == (0...voice).map { 1920 * (begins + 2 * $0) } && struck.allSatisfy { $0.end == 14 * 1920 }, "\(struck.map { ($0.start, $0.end) })")
+        }
+    }
+
+    /// A tie from one voice into another one of the staff holds the key on, whichever of them is written first, there and back too.
+    @Test(arguments: [0, 1]) func tiedIntoAnotherVoice(_ first: Int) throws {
+        let voices = ["C5:4 r:4 C5:2", "r:4 C5:4 r:2"]
+        var own = sheet([(0, voices[first]), (0, voices[1 - first]), (1, "C3:1")])
+        own.bars[0].voices[first].events[0].pitches[0].isTied = true
+        own.bars[0].voices[1 - first].events[1].pitches[0].isTied = true
+        let made = try own.engraved(theEngraver, flows: true), struck = made.piece.notes.filter { $0.key == 72 && $0.end > $0.start }
+        #expect(made.missing.isEmpty && struck.map(\.start) == [0] && struck.map(\.end) == [1920], "\(struck.map { ($0.start, $0.end) })")
+    }
+
     /// Bars that have to begin a line, as those of a picture: five before one are three and two, both as wide as the page.
     @Test func barsBeforeALineThatHasToBegin() throws {
         let made = try sheet([(0, Array(repeating: "C4:4 D4:4 E4:4 F4:4", count: 9).joined(separator: " | "))]).engraved(theEngraver, tolerant: true, flows: true, stops: [5])

@@ -646,8 +646,9 @@ private struct Timed {
         }
         let signs = ornaments(keys, places.map { [$0.staff, $0.voice] })
         var notes = [Piece.Note?](repeating: nil, count: order.count)
-        for (index, entry) in order.enumerated() where notes[index] == nil {
-            let start = entry.start, place = places[index]
+        // By time: a tie may lead into a voice that is written before its own.
+        for index in order.indices.sorted(by: { (order[$0].start, $0) < (order[$1].start, $1) }) where notes[index] == nil {
+            let entry = order[index], start = entry.start, place = places[index]
             var end = start + entry.length
             func set(_ i: Int, _ start: Int, _ end: Int, _ touch: Piece.Touch) {
                 notes[i] = Piece.Note(key: keys[i], start: start, end: end, staff: places[i].staff, voice: places[i].voice, touch: touch)

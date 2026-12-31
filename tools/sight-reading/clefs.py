@@ -235,7 +235,7 @@ def put(bar, staff, clef):
 
 
 def tidy(part, staff):
-    """Clefs as a page for the piano has them: treble and bass alone, one at a time, each to be seen, none that holds already. A file with voices of its own for each
+    """Clefs as a page for the piano has them: treble and bass alone, one at a time, each at its note and to be seen, none that holds already. A file with voices of its own for each
     clef names it twice, the second time where that voice goes on. How many were wrong."""
     def all_():
         out = []        # (bar, time, clef, the attributes it stands in)
@@ -245,7 +245,18 @@ def tidy(part, staff):
                 if e.tag == 'attributes': out += [(index, now, c, e) for c in e.findall('clef') if int(c.get('number') or 1) == staff]
                 elif e.tag in ('note', 'backup', 'forward') and e.find('chord') is None and e.find('grace') is None: now += int(e.findtext('duration') or 0) * (-1 if e.tag == 'backup' else 1)
         return sorted(out, key=lambda c: c[:2])
-    count, own = 0, all_()
+    count = division = 0
+    for bar in part.findall('measure'):
+        now, first, beside = 0, {}, []
+        for e in list(bar):
+            if e.tag == 'attributes': division = int(e.findtext('divisions') or division); beside += [(now, e, c) for c in e.findall('clef') if int(c.get('number') or 1) == staff]
+            elif e.tag == 'note' and e.find('chord') is None and int(e.findtext('staff') or 1) == staff: first.setdefault(now, e)
+            if e.tag in ('note', 'backup', 'forward') and e.find('chord') is None and e.find('grace') is None: now += int(e.findtext('duration') or 0) * (-1 if e.tag == 'backup' else 1)
+        # The lengths of a cadenza are rounded in each voice by itself: a clef a hair beside its note belongs to the note.
+        for now, e, c in beside:
+            near = min(first, key=lambda t: abs(t - now), default=now)
+            if near >= 0 and 0 < abs(near - now) * 64 < division: e.remove(c); new = ET.Element('attributes'); new.append(c); bar.insert(list(bar).index(first[near]), new); count += 1
+    own = all_()
     for this, after in zip(own, own[1:]):
         if this[:2] != after[:2]: continue
         # The first one stands where it has to, the last one holds.

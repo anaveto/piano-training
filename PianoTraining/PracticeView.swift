@@ -228,7 +228,7 @@ struct WeekView: View {
                                 Text(name(day, days)).font(.subheadline).foregroundStyle(.secondary)
                                 Text(total(day)).font(.body).monospacedDigit()
                             }
-                            .lineLimit(1).minimumScaleFactor(0.6).frame(minWidth: 0, idealWidth: narrow, maxWidth: .infinity)
+                            .lineLimit(1).minimumScaleFactor(0.5).frame(minWidth: 0, idealWidth: narrow, maxWidth: .infinity)
                         }
                     }
                 }

@@ -723,7 +723,7 @@ struct TrainingView<Question: View, Controls: View>: View {
     var body: some View {
         GeometryReader { area in
             let wide = area.size.width > area.size.height
-            QuestionLayout(isAcross: wide, needs: (subject == .chords ? 350 : 420) * type, most: share * area.size.height) {
+            QuestionLayout(isAcross: wide, needs: (subject == .chords ? 450 : 420) * type, most: share * area.size.height) {
                 question.frame(maxWidth: .infinity, maxHeight: .infinity).environment(\.isAcross, wide)
                     .work(trainer, settings, waiting: settings.waitForPedal, isCovered: isCovered || showsProgress, isEmpty: isEmpty, isTitled: true) { if !$0 { trainer.start(settings) } }
                 // As many rows as there is height for.
