@@ -9,7 +9,8 @@
 #   test.sh OUTPUT_DIR TEST...     TEST: PageTests: all pages drawn in the app, each group from a fresh install, or one group of them, PageTests.NAME; or a way through the app, by taps: a test of UITests/*.swift
 #                                  writes TEST.log, TEST.piano.log and TEST.xcresult there
 # CASES=FILE, with lines "PageTests.NAME CASE(_:)": of a group that it names, only these cases run.
-set -u
+# DRAW=NUMBER: other draws than those of 1 (PianoTraining/Chance.swift).
+set -u; [[ -z "${DRAW:-}" ]] || export TEST_RUNNER_DRAW=$DRAW
 here="${0:A:h}"; out="$1"; mkdir -p "$out"
 (( ! ${@[(Ie)PageTests]} )) || set -- "$out" ${(f)"$(grep -ohE "struct [A-Za-z]+Tests\b" "$here"/../PageTests/*.swift | sed "s/struct /PageTests./")"} ${${@:2}:#PageTests}
 export DEVELOPER_DIR=/Applications/Xcode-27.2.0.app/Contents/Developer
