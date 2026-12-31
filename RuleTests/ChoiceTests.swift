@@ -76,7 +76,7 @@ import Testing
 
     /// The first note stands there, or not.
     @Test(arguments: [Quiz.Kind.phrase, .row], [true, false]) func theFirstNote(_ kind: Quiz.Kind, _ isGiven: Bool) async throws {
-        var settings = settings(.shift); (settings.shifted.given, settings.shifted.kinds) = (isGiven, [kind])
+        var settings = settings(.shift); (settings.shifted.first, settings.shifted.kinds) = (isGiven ? .always : .never, [kind])
         let asker = asker(.shift, settings)
         await go(120) { asker.phase == .answering }
         #expect(try #require(asker.question).given.joined().isEmpty != isGiven)

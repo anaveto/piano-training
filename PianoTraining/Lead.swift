@@ -142,7 +142,6 @@ final class LeadBook {
             }
         }
     }
-    func bars(_ place: Place) -> Int { place.extract.map { tunes[place.tune].extracts[$0].bars.count } ?? tunes[place.tune].song!.count }
 
     /// The extracts, or the whole tunes, that the settings allow.
     func takes(_ settings: Leads, whole: Bool = false) -> [Place] {
