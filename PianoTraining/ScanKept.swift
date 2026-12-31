@@ -5,8 +5,8 @@ import Foundation
 struct ScanKept: Codable {
     /// The number of the app's corrections, of what ScanRepair.corrected and KnownPiece.look make of a page: one more whenever they make something else of the same page.
     static let now = 1
-    /// A page of the picture. `text`: what the reader wrote; nothing where it found no notes.
-    struct Page: Codable, Equatable { var text: String?, height: Double }
+    /// A page of the picture. `text`: what the reader wrote; nothing where it found no notes. `number`: which of the pages of its file, where it is from one.
+    struct Page: Codable, Equatable { var text: String?, height: Double, number: Int? = nil }
     /// What a later version corrected, or only offers since the bars are the user's; `bar`: the first of them in the piece.
     struct Change: Codable, Equatable { var bar: Int, swap: ScanRepair.Change.Swap, isMade: Bool, isOffer: Bool }
 
@@ -100,8 +100,8 @@ extension ScanKept {
                 }
             }
             if now == was, Set(there) == Set(old) { continue }
-            // One that does not add up as it is read now is looked at first.
-            found.append(Change(bar: first, swap: .init(was: was, now: now, arcs: .init(was: old, now: there)), isMade: false, isOffer: isUsers || !corrects || news.contains { read.excess($0) != 0 }))
+            // One that does not add up as it is read now is looked at first, and so are several bars that come or go.
+            found.append(Change(bar: first, swap: .init(was: was, now: now, arcs: .init(was: old, now: there)), isMade: false, isOffer: isUsers || !corrects || abs(more) > 1 || news.contains { read.excess($0) != 0 }))
         }
         found.sort { $0.bar < $1.bar }
         // What an earlier correction left open and this one does not touch stays open.

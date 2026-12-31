@@ -154,6 +154,10 @@ import Testing
         (unknown.bars, unknown.again) = (nil, nil)
         #expect(unknown.take(newer, into: mine) == mine && offered(unknown) == [2, 4] && made(unknown).isEmpty)
         #expect(turned(mine, unknown.changes ?? []) { $0.change.bars.lowerBound == 2 }.bars[2] == newer.bars[2])
+        // Several bars that would go.
+        (newer, metre) = (first, kept(first))
+        newer.bars.removeSubrange(2...3)
+        #expect(metre.take(newer, into: mine) == mine && made(metre).isEmpty && !offered(metre).isEmpty)
         // Another page altogether says nothing about it.
         var other = kept(first), far = page(6)
         for bar in far.bars.indices { for voice in far.bars[bar].voices.indices { for event in far.bars[bar].voices[voice].events.indices { far.bars[bar].voices[voice].events[event].spot!.y += 5000 } } }

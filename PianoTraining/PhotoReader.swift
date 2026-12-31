@@ -1,3 +1,4 @@
+import PDFKit
 import SwiftUI
 import VisionKit
 #if canImport(PhotoScore)
@@ -54,7 +55,12 @@ enum PhotoReader {
         do {
             for number in 0..<count {
                 guard progress(number, 0) else { throw CancellationError() }
-                guard let own = await page(number) else { note.say("page \(number + 1): no picture"); continue }
+                guard let own = await page(number) else {
+                    note.say("page \(number + 1): no picture")
+                    // Else its bars would be gone from the piece.
+                    guard texts == nil else { throw Sheet.Unfit("a page is gone") }
+                    continue
+                }
                 let (picture, isBlurred) = texts != nil ? (own, false) : await prepared(own, number + 1, note)
                 var text: String?
                 if isBlurred, let blurred {
@@ -71,12 +77,13 @@ enum PhotoReader {
                     if out.sheet.bars.isEmpty { out.sheet = sheet.moved(down: top) } else { out.sheet.append(sheet.moved(down: top)) }
                 } catch {
                     note.say("page \(number + 1): ended, \(error)")
+                    if let texts, texts[number] != nil { throw error }
                     guard progress(number, 1) else { throw CancellationError() }
                     (failure, out.empty) = (error, out.empty + [number + 1])
                     guard keepsEmpty else { continue }
                 }
                 out.pages.append(picture)
-                out.kept.pages.append(.init(text: text, height: picture.size.height))
+                out.kept.pages.append(.init(text: text, height: picture.size.height, number: number))
                 top += picture.size.height
             }
             guard !out.sheet.bars.isEmpty else { throw failure ?? Sheet.Unfit("no notes") }
@@ -86,7 +93,7 @@ enum PhotoReader {
         }
         // Once for all pages: the piece that it is, and what is known of it where they leave something open.
         if knows {
-            let found = await KnownPiece.look(out.sheet, out.fixes, out.unclear, out.pages)
+            let found = await KnownPiece.look(out.sheet, out.fixes, out.unclear, out.pages, isQuiet: texts != nil)
             (out.sheet, out.fixes, out.names) = (found.sheet, found.fixes, found.names)
         }
         // A bar that does not add up, or was made to.
@@ -105,10 +112,18 @@ enum PhotoReader {
 
     /// What the app's corrections make now of the reading that is kept with a piece. The reader is not asked again: it takes some seconds a page.
     @MainActor private static func again(_ piece: Work, _ kept: ScanKept) async throws -> Sheet {
-        guard let picture = UIImage(contentsOfFile: Pieces.shared.picture(piece.id).path)?.cgImage else { throw Sheet.Unfit("its picture is gone") }
-        let tops = kept.pages.reduce(into: [0.0]) { $0.append($0.last! + $1.height) }
+        let picture = UIImage(contentsOfFile: Pieces.shared.picture(piece.id).path)?.cgImage, tops = kept.pages.reduce(into: [0.0]) { $0.append($0.last! + $1.height) }
+        // Of a book that is too long for one picture (JPEG ends at 65,535 points) the pages are drawn again out of its file.
+        let file = picture == nil ? Originals.shared.pages(of: piece).flatMap(Originals.shared.url).flatMap { PDFDocument(url: $0) } : nil
+        guard picture.map({ abs(Double($0.height) - tops.last!) < 2 }) ?? (file != nil) else { throw Sheet.Unfit("its picture is gone, or another one") }
         var found = try await read(kept.pages.count, from: "the kept reading of \(piece.id)", texts: kept.pages.map(\.text), keepsEmpty: true, knows: piece.isExercise != true, progress: { _, _ in true }) { page in
-            picture.cropping(to: CGRect(x: 0, y: tops[page], width: Double(picture.width), height: kept.pages[page].height)).map { UIImage(cgImage: $0) }
+            if let picture { return picture.cropping(to: CGRect(x: 0, y: tops[page], width: Double(picture.width), height: kept.pages[page].height)).map { UIImage(cgImage: $0) } }
+            guard let own = kept.pages[page].number.flatMap({ file?.page(at: $0) }), let drawn = await ScorePages.picture(of: own), let image = drawn.cgImage else { return nil }
+            let turned = await Task.detached(priority: .utility) {
+                let turns = ScanTurn.needed(image).turns
+                return turns == 0 ? drawn : ScanTurn.turned(image, turns).map { UIImage(cgImage: $0) } ?? drawn
+            }.value
+            return abs(turned.size.height - kept.pages[page].height) < 2 ? turned : nil
         }
         if !Store.shared.settings.correctsScans { found.fixes.set(false, in: &found.sheet) }
         return found.sheet
