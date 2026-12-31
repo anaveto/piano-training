@@ -291,7 +291,7 @@ func with(_ piece: Piece, _ change: (inout Piece) -> Void) -> Piece { var piece 
     say(bad.isEmpty, "part \(part): \(count) extracts, \(swung) with swing, \(either) both ways, \(signed) with signs, \(sung) with a singer, moved by \(moved.sorted { $0.key < $1.key }.map { "\($0.key): \($0.value)" })")
 }
 
-let arguments = CommandLine.arguments, part = Int(arguments[arguments.count - 2])!, parts = Int(arguments.last!)!
+let arguments = CommandLine.arguments, (part, parts) = CommandLine.part(-2)
 MainActor.assumeIsolated {
     if part == 0 { signs(); swung(); tied() }
     if arguments.count < 4 { return }

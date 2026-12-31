@@ -1,6 +1,6 @@
 // Chord notation and Progressions side by side (Together.swift): the common measure, what waits for what, and the order in which Automatic practice brings both.
-//   tools/session/build.sh OUT tools/check-together.swift -O
-// check-together FOLDER [songs|jazz|both] [days]
+//   tools/session/build.sh OUT tools/check-together.swift
+//   check-together FOLDER [songs|jazz|both] [days]
 import Foundation
 import os
 
@@ -11,8 +11,8 @@ var bad = 0
 func expect(_ name: String, _ ok: Bool) { print(ok ? "ok  " : "BAD ", name); if !ok { bad += 1 } }
 
 @MainActor func go() {
-    let root = URL(fileURLWithPath: CommandLine.arguments[1]), days = CommandLine.arguments.count > 3 ? Int(CommandLine.arguments[3])! : 40
-    let sources: [ChordSource] = CommandLine.arguments.count > 2 ? [["songs": .songs, "jazz": .jazz, "both": .both][CommandLine.arguments[2]]!] : [.both, .songs, .jazz]
+    let root = CommandLine.folder(1), days = CommandLine.arguments.count > 3 ? CommandLine.count(3) : 40
+    let sources: [ChordSource] = CommandLine.arguments.count > 2 ? [["songs": .songs, "jazz": .jazz, "both": .both][CommandLine.arguments[2]] ?? stop("“\(CommandLine.arguments[2])” is none of songs, jazz, both")] : [.both, .songs, .jazz]
     func own(_ id: String) -> Progression { Progression.all.first { $0.id == id }! }
     func key(_ name: String) -> MusicKey { (0..<30).map { MusicKey(rawValue: $0) }.first { $0.name == name }! }
     let g = key("G")
