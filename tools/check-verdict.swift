@@ -346,7 +346,7 @@ func acts() {
     }
     expect("each of \(numbers.count) pedals and keys for every act: \(odd.count) with two acts on one, or an act with none", odd.isEmpty)
     for (pedal, wanted) in [(66, [66: Act.confirm, 67: .left, 64: .right]), (67, [67: .confirm, 66: .left, 64: .right]), (64, [64: .confirm, 67: .left, 66: .right])] {
-        expect("saved before with the \(pedalNames[pedal]!) pedal", try! Settings(saved: Data("{\"pedal\":\(pedal),\"options\":{}}".utf8)).acts == wanted)
+        expect("saved before with the \(pedalNames[pedal]!) pedal", try! Settings(saved: Data("{\"pedal\":\(pedal)}".utf8)).acts == wanted)
     }
     var own = Settings()
     own.askVerdict(true, in: .rhythm)
