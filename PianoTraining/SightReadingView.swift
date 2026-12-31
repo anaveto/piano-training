@@ -294,12 +294,7 @@ struct MusicPage: View {
                     .clipped()
             } else {
                 let all = reader.rows
-                ScrollViewReader { scroll in
-                    ScrollView {
-                        LazyVStack(spacing: 0) { ForEach(all) { line($0, in: all, width) } }.frame(maxWidth: .infinity).padding(.bottom, max(0, page.size.height - 200))
-                    }
-                    .onAppear { scroll.scrollTo(reader.current, anchor: .top) }
-                }
+                Standing(at: reader.current, below: max(0, page.size.height - 200)) { ForEach(all) { line($0, in: all, width) } }
             }
         }
         .modifier(TellsWhy(reader: reader, settings: settings))
@@ -424,6 +419,20 @@ struct MusicPage: View {
     private func hear(_ title: String, _ passage: Passage, _ asWritten: Bool) -> some View {
         let isOn = reader.hearing.map { $0.passage === passage && $0.asWritten == asWritten } ?? false
         return Button(title, systemImage: isOn ? "stop.circle" : "play.circle") { reader.hear(passage, asWritten: asWritten) }.font(.title3).fixedSize()
+    }
+}
+
+/// All lines in a break, to scroll through. They stand where the music was from the first frame on: a scroll after that would show the first lines for a moment.
+private struct Standing<Rows: View>: View {
+    let below: Double
+    @ViewBuilder let rows: Rows
+    @State private var place: ScrollPosition
+
+    init(at row: Int, below: Double, @ViewBuilder rows: () -> Rows) { (self.below, self.rows, _place) = (below, rows(), State(initialValue: ScrollPosition(id: row, anchor: .top))) }
+
+    var body: some View {
+        ScrollView { LazyVStack(spacing: 0) { rows }.scrollTargetLayout().frame(maxWidth: .infinity).padding(.bottom, below) }
+            .scrollPosition($place)
     }
 }
 

@@ -79,6 +79,35 @@ import Testing
         try await app.close()
     }
 
+    /// A break takes the music where it stands: in no picture of the screen do other lines show, whether it was at the first line, in the middle or at the end.
+    @Test(arguments: [(0, 40), (3, 40), (2, 12)]) func aBreakKeepsThePlace(_ line: Int, _ bars: Int) async throws {
+        Made.begin()
+        Made.piece(bars)
+        Drawn.step("silent")
+        let settings = Settings(), reader = SightReader(Drawn.player, Drawn.statistics, Courses.shared[.passages])
+        let app = try await Visit(on: MusicPage(reader: reader, settings: settings))
+        reader.start(settings, waiting: false, part: .init(id: Pieces.shared.all[0].id, bars: 0..<bars, tempo: 300))
+        try await app.wait(60, "line \(line + 1), at \(reader.current)") { reader.current >= line && reader.phase == .playing && reader.rows.count > line }
+        /// Where the line at hand stands in each picture of the screen, once the lines are there to scroll.
+        final class Watch: NSObject {
+            let look: () -> CGFloat?
+            var seen: [CGFloat] = []
+            init(_ look: @escaping () -> CGFloat?) { self.look = look }
+            @objc func tick() { if let own = look() { seen.append(own) } }
+        }
+        let watch = Watch { app.drawn.views(UIScrollView.self).first { $0.contentSize.height > $0.bounds.height }.map { $0.contentOffset.y + $0.adjustedContentInset.top } }
+        let ticks = CADisplayLink(target: watch, selector: #selector(Watch.tick))
+        ticks.add(to: .main, forMode: .common)
+        reader.pause()
+        try await app.wait(5, "no break") { watch.seen.count > 30 }
+        ticks.invalidate()
+        let end = try #require(watch.seen.last), away = watch.seen.count { abs($0 - end) > 1 }
+        #expect(away == 0, "\(away) of \(watch.seen.count) pictures show another place: \(watch.seen.prefix(12)), at last \(end)")
+        #expect(reader.current == 0 ? end < 1 : end > 100 * CGFloat(reader.current), "line \(reader.current + 1) stands at \(end)")
+        reader.stop()
+        try await app.close()
+    }
+
     /// Bars, and the theme in both hands, are practised in every key from now on; a passage that is switched off is not asked.
     @Test func inEveryKey() async throws {
         Made.begin()
