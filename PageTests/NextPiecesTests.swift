@@ -31,7 +31,8 @@ import Testing
     @Test func foundOnline() async throws {
         func answer(_ records: String) -> Data { Data("<searchRetrieveResponse><records>\(records)</records></searchRetrieveResponse>".utf8) }
         let sheet = #"<record><recordData><record><datafield tag="100" ind1="1" ind2=" "><subfield code="a">Weaver, Ada</subfield></datafield><datafield tag="245" ind1="1" ind2="0"><subfield code="a">The lantern on the pond :</subfield><subfield code="b">for piano</subfield></datafield></record></recordData></record>"#
-        let app = try await open()
+        // A guess says from where to where: "to play 3 to 6", and "about 5" where that is one level.
+        let app = try await open(), guessed = /to play (about \d|\d+ to \d)/
         Web.answers = [("slsp", answer(sheet)), ("obvsg", answer("")), ("harvard", Data("<results><items></items></results>".utf8))]
         try await app.search("prelude in a major")
         try await app.see("Prelude in A major, Op. 3 No. 7", begins: true)
@@ -40,14 +41,14 @@ import Testing
         #expect(app.one("Found online") == nil && app.one("Looking online …") == nil)
         try await app.search("lantern pond")
         try await app.see("Found online", within: 10)
-        #expect(app.all.contains { $0.label!.contains("Ada Weaver") && $0.label!.contains("to play about") && $0.label!.contains("swisscovery") }, "\(app.all.compactMap(\.label))")
+        #expect(app.all.contains { $0.label!.contains("Ada Weaver") && $0.label!.contains(guessed) && $0.label!.contains("swisscovery") }, "\(app.all.compactMap(\.label))")
         #expect(has(app, "The words of your search went to Harvard Library, swisscovery"))
         try await app.tap("Add")
         try await app.wait(5, "what the tap did") { has(app, "is in your repertoire: Want to play") }
         let own = try #require(Repertoire.shared.all.first)
         #expect(own.title == "The lantern on the pond" && own.composer == "Ada Weaver" && own.level != nil && own.isGuessed == true, "\(own)")
         try await app.scroll(to: "The lantern on the pond", begins: true)
-        #expect(has(app, "to play about"))
+        #expect(app.all.contains { $0.label!.contains(guessed) })
         try await top(app)
         try await app.search("xqzwv kjhgf")
         try await app.see("Nothing found, here or online.", within: 10)

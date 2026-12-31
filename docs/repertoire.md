@@ -6,9 +6,9 @@ Its lists, its scores and its notes for the search are files that are not in thi
 
 ## The list
 
-- 43,697 piano pieces with their level, and 89,825 titles that nobody has graded, with an estimated one.
+- 43,697 piano pieces with their level, and 89,825 titles that nobody has graded, with a guessed one.
 - The search takes a composer, a title or a number, and finds a piece with typing slips, too.
-- A search for a piece that the list does not hold goes on by itself in the catalogues of three open libraries: Harvard, swisscovery (Switzerland) and the Austrian Library Network. They hold the contents of many printed collections. Only the words of the search are sent. "Add" puts a piece found there on the player's own list, with an estimated level marked "about".
+- A search for a piece that the list does not hold goes on by itself in the catalogues of three open libraries: Harvard, swisscovery (Switzerland) and the Austrian Library Network. They hold the contents of many printed collections. Only the words of the search are sent. "Add" puts a piece found there on the player's own list, with a guessed level.
 - What is nowhere to be found can be added by hand.
 - Each piece can go on the player's own list: want to play, learning, can play, once played.
 - What is played in Learn a piece is noted by itself, with its day. A clean play-through makes a piece "Can play": 95% of the notes right, at four fifths of the tempo or more, and no bar in which the music stood still.
@@ -24,6 +24,7 @@ Its lists, its scores and its notes for the search are files that are not in thi
 ## Levels
 
 - Every level in the app is on one scale: 5 is about grade 5 of ABRSM, 9 to 11 are the diplomas, 12 lies beyond.
+- A level that nobody gave is a guess, from the composer, the title and, where they could be read, the notes. It says from where to where, as "to play 3 to 6": of graded pieces whose grade was kept from the guess, at least two of three lay within. The player can set another one.
 - "To play" and "to read" are separate, because they often differ. What is asked by ear says "by ear", with "about" where it is an estimate.
 
 ## The score
