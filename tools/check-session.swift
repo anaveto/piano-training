@@ -2909,12 +2909,18 @@ extension Solo { @MainActor static func items(of course: Course) -> [String] { c
         reader.start(settings, waiting: false)
         guard reader.phase == .playing, !reader.course.isPlacing else { expect("Transposition, \(name): it does not begin", false); continue }
         hand.go(Clock.now + 1500) {
-            if reader.playing != last { ahead.append(reader.passages.count - 1 - reader.playing); last = reader.playing }
+            // What was played tells whether it stays; else the next one stands there.
+            if reader.playing != last { ahead.append(reader.isWaiting ? 1 : reader.passages.count - 1 - reader.playing); last = reader.playing }
             if reader.answered > reports.count { reports.append(reader.report ?? "") }
             return reader.answered >= count
         }
         for number in 0..<min(count, reader.answered) {
             let own = reader.passages[number], share = percent(own), words = own.reasons.flatMap(\.info)
+            // Music that was not perfect stays: a round in free tempo, which is not graded, then once more with the beat, up to four times.
+            if own.isPractice {
+                if change == 0 || own.id != reader.passages[number + 1].id || !reader.passages[number + 1].isAgain { odd.append("\(number) is a round before \(reader.passages[number + 1].id)") }
+                continue
+            }
             if own.shift == 0 {
                 written.append(number)
                 let music = own.id.split(separator: ":").last!, next = reader.passages[number + 1]
@@ -2927,10 +2933,17 @@ extension Solo { @MainActor static func items(of course: Course) -> [String] { c
             if own.caption?.contains(own.piece.key.name) != true || !reports[number].contains("in \(target.name)") { odd.append("\(number): \(own.caption ?? "") · \(reports[number])") }
             if change == 0 && share < 100 || change == 1 && !(50..<100).contains(share) || change == 2 && share > 60 { odd.append("\(number) \(own.id): \(share) %") }
             if change == 1, !words.contains(where: { $0.contains(" played instead of ") && $0.contains("(written ") }) { odd.append("\(number): the wrong key is not named: \(words.prefix(3))") }
+            if own.isAgain {
+                real.removeLast()
+                if own.id != reader.passages[real.last ?? 0].id || own.shift != reader.passages[real.last ?? 0].shift { odd.append("\(number) is no other try of the music before") }
+                continue
+            }
             guard number > 0 else { continue }
             let before = reader.passages[number - 1], isSame = before.piece.key.sharps == own.piece.key.sharps && before.shift == own.shift, last = real.dropLast().last.map { reader.passages[$0] }, beats = Int(((own.start - before.end) / (Double(own.beat) * own.tick)).rounded())
             if real.count % 2 == 0, last?.piece.key.sharps != own.piece.key.sharps || last?.shift != own.shift { odd.append("\(number) has another key or distance than the one before") }
-            if beats != (isSame ? settings.gapSame : settings.gap) { odd.append("\(beats) beats before \(number)") }
+            // What is set is a time, in beats at 60 a minute; what comes late has two seconds at least.
+            let wanted = own.beats.counted(isSame ? settings.gapSame : settings.gap, at: own.pace)
+            if beats < wanted || Double(beats - wanted) * Double(own.beat) * own.pace > (own.comesLate ? 2.5 : 0) { odd.append("\(beats) beats before \(number), not \(wanted)") }
             if own.id == last?.id { odd.append("\(number) is the same music") }
         }
         if automatic ? name.hasSuffix("known") ? !written.isEmpty : written.count < 2 : !written.isEmpty { odd.append("as they are written: \(written)") }
