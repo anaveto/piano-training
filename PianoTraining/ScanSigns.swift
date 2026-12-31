@@ -770,6 +770,7 @@ struct ScanSigns {
                 let inside = row.own[i...j].map { events[$0] }
                 guard inside.last!.length.type > 0, inside[0].length.type > 0 else { break }
                 guard inside.contains(where: { !$0.pitches.isEmpty }) else { continue }
+                let isCut = inside[0].beam == true || j + 1 < row.own.count && events[row.own[j + 1]].beam == true
                 // Where a rest stands is less sure.
                 let left = row.ys[i].isEmpty ? 1.5 : 0, right = row.ys[j].isEmpty ? 1.5 : 0
                 var cost = 0.0, isBracket = false
@@ -782,7 +783,7 @@ struct ScanSigns {
                 if !isBracket {
                     // Without one it stands at whole beams, in their middle.
                     let off = max(0, abs(middle - number.x) / u - (left + right) / 2)
-                    guard off < 0.8 + 0.05 * span / u, inside[0].beam != true, j + 1 == row.own.count || events[row.own[j + 1]].beam != true else { continue }
+                    guard off < 0.8 + 0.05 * span / u, !isCut else { continue }
                     cost += 0.4 * off
                 }
                 var far = 10.0
@@ -802,9 +803,9 @@ struct ScanSigns {
                         for normal in normals {
                             let isUsual = normal == usual && (!isEven || isCompound), ticks = Double(normal) * own.unit
                             // Most small numbers are fingers. In a bar that the lengths fill already, one only names what they say; elsewhere it mends them, without a bracket only where it counts just these notes.
-                            // Two or four in the time of three stand where the beats have three parts.
+                            // Two or four in the time of three stand where the beats have three parts. A group that is mended is no part of a beam, and up to seven notes have their usual time.
                             let isKept = own.cost == 0 && zip(own.lengths, inside).allSatisfy { abs($0.plain * Double(normal) / Double(value) - $1.length.ticks) < 1 }
-                            guard isKept || !isFull && (value > 4 || !isEven || isCompound) && (isBracket || isUsual && own.cost == 0 && count == value) else { continue }
+                            guard isKept || !isFull && !isCut && (value > 7 || normal == usual) && (value > 4 || !isEven || isCompound) && (isBracket || isUsual && own.cost == 0 && count == value) else { continue }
                             let odd: Double = isUsual ? 0 : abs(ticks - now) < 1 ? 0.05 : value < normal && !isEven ? 0.6 : 0.35
                             out.append(Group(number: n, from: i, to: j, value: value, normal: normal, lengths: own.lengths, ticks: ticks, cost: cost + own.cost + odd + doubt + finger))
                         }
@@ -834,10 +835,18 @@ struct ScanSigns {
         let numbers = numbers()
         var places: [Sheet.Place: Int] = [:], groups: [Sheet.Place: Int] = [:], taken: Set<Int> = []
         for (i, column) in columns.enumerated() { for one in column.events { places[Sheet.Place(bar: column.bar, voice: one.voice, event: one.event)] = i } }
-        for (bar, own) in Dictionary(grouping: columns, by: \.bar).sorted(by: { $0.key < $1.key }) {
-            let line = own[0].line, left = own.map(\.x).min()! - 3 * u, right = own.map(\.x).max()! + 2 * u, whole = Double(sheet.ticks(of: bar)), voices = sheet.bars[bar].voices
+        let bars = Dictionary(grouping: columns, by: \.bar).sorted { $0.key < $1.key }.map { bar, own in
+            let line = own[0].line, left = own.map(\.x).min()! - 3 * u, right = own.map(\.x).max()! + 2 * u
             let near = numbers.indices.filter { left < numbers[$0].x && numbers[$0].x < right && top(line, numbers[$0].x) - 10 * u < numbers[$0].y && numbers[$0].y < top(line + 1, numbers[$0].x) + 14 * u }
-            let rows = voices.indices.map { row(bar, $0, places) }
+            return (bar: bar, near: near, rows: sheet.bars[bar].voices.indices.map { row(bar, $0, places) })
+        }
+        // Many pages print no number at triplets that go on and on. Where three bars in ten have one that fits, a group without a number may be misread.
+        let grouped = bars.compactMap { bar, near, rows -> Bool? in
+            let voices = sheet.bars[bar].voices, with = voices.indices.filter { voices[$0].events.contains { $0.length.isTuplet } }
+            return with.isEmpty ? nil : near.contains { n in with.contains { !self.groups(n, numbers[n], rows[$0], voices[$0].events, isCompound: false, isFull: true).isEmpty } }
+        }, isNumbered = 10 * grouped.count { $0 } >= 3 * grouped.count
+        for (bar, near, rows) in bars {
+            let whole = Double(sheet.ticks(of: bar)), voices = sheet.bars[bar].voices
             /// The other voices of its staff.
             func others(_ v: Int) -> [Int] { voices.indices.filter { $0 != v && voices[$0].staff == voices[v].staff } }
             /// After a 3 that is none the reader leaves a silence that nobody wrote.
@@ -900,7 +909,7 @@ struct ScanSigns {
                     at = from
                     way = ways[at][way.last]!
                 }
-                guard !lengths.isEmpty || !closed.isEmpty else { continue }
+                guard !lengths.isEmpty || !closed.isEmpty, isNumbered || !read.isEmpty else { continue }
                 // The voice anew: without the silences inside a group.
                 var events: [Sheet.Event] = [], new: [Int: Int] = [:], k = 0
                 for (e, event) in voices[v].events.enumerated() {
