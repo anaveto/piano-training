@@ -96,8 +96,8 @@ import Testing
         }
         try await app.wait(60, "line \(line) at the top") { app.one("Pause") != nil && top().line >= line && top().at < 150 }
         // It has come to rest there.
-        var played = top()
-        try await app.wait(2, "the lines rest") { let now = top(); defer { played = now }; return now == played }
+        var played = top(), since = Date.now
+        try await app.wait(3, "the lines rest") { let now = top(); if now != played { (played, since) = (now, .now) }; return since.timeIntervalSinceNow < -0.4 }
         /// Each picture of the screen, once the lines can be scrolled.
         final class Watch: NSObject {
             let draw: () -> UIImage?

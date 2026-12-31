@@ -790,7 +790,7 @@ struct QuestionLayout: Layout {
 
 extension View {
     /// The staff of a question keeps a height in which it can be read before anything else on the page has its own; where that is not enough for all, the words become smaller.
-    func staffFirst() -> some View { frame(minHeight: 90, maxHeight: .infinity).layoutPriority(-1) }
+    func staffFirst() -> some View { frame(minHeight: 90, idealHeight: 90, maxHeight: .infinity).layoutPriority(-1) }
 }
 
 /// Whether it was right, what to do now, and the way to the next question. They give their place to the sign of the pedal.
@@ -801,20 +801,39 @@ struct Prompt: View {
     let course: Course
     let isCheckUp: Bool
     let skip: () -> Void
+    /// Where the height is short, the loudspeaker stands here, and all of it closer together.
+    let replay: (() -> Void)?
 
-    init(_ text: String, _ correct: Bool?, _ course: Course, isCheckUp: Bool, skip: @escaping () -> Void) {
-        (self.text, self.correct, self.course, self.isCheckUp, self.skip) = (text, correct, course, isCheckUp, skip)
+    init(_ text: String, _ correct: Bool?, _ course: Course, isCheckUp: Bool, skip: @escaping () -> Void, replay: (() -> Void)? = nil) {
+        (self.text, self.correct, self.course, self.isCheckUp, self.skip, self.replay) = (text, correct, course, isCheckUp, skip, replay)
     }
 
     var body: some View {
-        VStack(spacing: 16) {
+        VStack(spacing: replay == nil ? 16 : 8) {
             Verdict(correct: correct)
             Text(text).font(.title2).foregroundStyle(.secondary).multilineTextAlignment(.center).lineLimit(2).minimumScaleFactor(0.6)
-            SkipButton(course: course, isCheckUp: isCheckUp, action: skip)
+            HStack(spacing: 8) {
+                if let replay { AgainButton(action: replay) }
+                SkipButton(course: course, isCheckUp: isCheckUp, action: skip)
+            }
         }
         .frame(maxWidth: .infinity)
         .opacity(sign == nil ? 1 : 0)
         .overlay(alignment: .bottom) { sign }
+    }
+}
+
+/// Plays the question again.
+struct AgainButton: View {
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            Image(systemName: "speaker.wave.2.fill").font(.system(size: 30))
+                .frame(width: 88, height: 48).contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("Play again")
     }
 }
 

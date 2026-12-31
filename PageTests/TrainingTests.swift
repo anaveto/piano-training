@@ -193,6 +193,7 @@ import Vision
         try await app.scroll(to: "Notes asked, None")
         try await app.tap("Notes asked, None")
         try await app.see("No chosen note in this range")
+        try await app.scroll(to: "G")
         try await app.tap("C")
         try await app.see("Play the note", within: 10)
         try await app.tap("E")

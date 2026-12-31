@@ -52,9 +52,11 @@ import Testing
                 let asked = try #require(subject != .chords ? all.first { ["Empty staff", "Sheet music"].contains($0.label) } : words.max { $0.frame.height < $1.frame.height }, "\(said): nothing is asked, \(all.map { $0.label! })").frame
                 let numbers = "\(said): asked \(asked.integral), skip \(skip.integral), heading \(heading?.integral ?? .null), \(shown.count) rows, settings \(settings.integral)"
                 #expect(asked.height >= (subject != .chords ? 90 : 50) && window.contains(asked), "too small: \(numbers)")
-                #expect(asked.maxY <= skip.minY && skip.maxY <= settings.minY, "one on the other: \(numbers)")
+                // The box of the settings begins 24 above their first words, that of the rows 16 above theirs.
+                #expect(asked.maxY <= skip.minY && skip.maxY <= settings.minY - 24, "one on the other: \(numbers)")
+                if let again = all.first(where: { $0.label == "Play again" })?.frame { #expect(!again.intersects(skip) && !again.intersects(asked) && again.maxY <= settings.minY - 24, "the loudspeaker \(again.integral): \(numbers)") }
                 // Under the question, not beside it.
-                if let heading, heading.minX < skip.midX { #expect(skip.maxY <= heading.minY, "the rows on the question: \(numbers)") }
+                if let heading, heading.minX < skip.midX { #expect(skip.maxY <= heading.minY - 16, "the rows on the question: \(numbers)") }
                 #expect(shown.allSatisfy { $0.frame.maxY <= settings.minY }, "the settings on the rows: \(numbers)")
                 if subject != .theory, type == .large, size == Drawn.upright || size == Drawn.across { #expect(shown.count == rows, "rows are missing: \(numbers)") }
                 print("ROOM \(numbers)")
