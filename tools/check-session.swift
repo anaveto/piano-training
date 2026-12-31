@@ -1199,7 +1199,8 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
         let first = reader.passages.first { !$0.isBefore }!
         hand.change = { _, _, _, _ in [] }
         hand.go(Clock.now + 600) { first.isScheduled }
-        hand.go(first.end + 0.3); reader.pass()
+        // In free tempo it has no end while nobody plays.
+        hand.go(first.end < .infinity ? first.end + 0.3 : Clock.now + 20); reader.pass()
         expect("\(own.name): \"I can't play this\" just after the end of one that was left alone counts once, for that one", reader.course.placement?.questions == 1 && reader.course.placement?.missed.isEmpty != true || own.subject == .technique && reader.course.placement?.questions == 1)
         reader.stop()
     }
@@ -2245,7 +2246,7 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
             (reader.isOver, reader.onEnd) = ({ _ in isOver }, { ended += 1 })
             reader.start(settings, waiting: false)
             guard reader.phase == .playing else { odd.append("\(way): it does not begin"); continue }
-            func middle(_ own: Passage) { hand.go(Clock.now + 900) { reader.phase == .stopped || (own.isFree ? own.waiting ?? .max >= own.piece.ticks / 2 : own.isScheduled && Clock.now > (own.start + own.end) / 2) } }
+            func middle(_ own: Passage) { hand.go(Clock.now + 900) { reader.phase == .stopped || (own.isSought ? own.isDone || own.seeking?.next ?? 0 >= 2 : own.isFree ? own.waiting ?? .max >= own.piece.ticks / 2 : own.isScheduled && Clock.now > (own.start + own.end) / 2) } }
             /// What the course and the speeds know of an exercise.
             func known(_ number: Int) -> String { "\(reader.item(of: number).map { "\(course[$0])" } ?? "") \(Speeds.shared.last) \(Speeds.shared.climbs) \(course.turnsDone) \(course.placement?.questions ?? -1)" }
             let after = way == "one before that" ? 2 : way == "one that is over" ? 1 : 0
@@ -2275,7 +2276,7 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
             let number = way == "just over" ? over : way == "the one at hand" ? isBegun ? hands : reader.passages.prefix(hands).lastIndex { !$0.isBefore } ?? -1 : reader.passages.prefix(answered).indices.filter { !reader.passages[$0].isBefore }.suffix(after == 2 ? 2 : 1).first ?? -1
             guard number >= 0, case let first = reader.passages[number], reader.canRepeat(first) else { odd.append("\(way): not offered at \(number)"); continue }
             reader.onceMore(first)
-            let place = reader.playing, again = reader.passages[place], isSame = number == hands && ["the one at hand", "just over"].contains(way)
+            let place = reader.playing, again = reader.passages[place], isSame = number == hands && number >= answered && ["the one at hand", "just over"].contains(way)
             if reader.phase != .ready || reader.from != 0 || (again === first) != isSame || again.id != first.id || again.piece.key != first.piece.key { odd.append("\(way): \(reader.phase) at \(reader.from), \(again.id) for \(first.id)") }
             if reader.passages.count != count + (isSame ? 0 : 1) || way != "the last one" && answered <= hands && reader.passages.dropFirst(place + (isSame ? 0 : 1)).first !== atHand { odd.append("\(way): what was at hand is gone") }
             if reader.rows.map(\.id) != Array(reader.rows.indices) || reader.rows[reader.current].passage !== again { odd.append("\(way): the rows are out of order") }
