@@ -6,7 +6,12 @@
 set -e; unsetopt bgnice
 # The command line tools alone cannot build pages: they lack SwiftUI's macros.
 export DEVELOPER_DIR=/Applications/Xcode-27.2.0.app/Contents/Developer
-root=${0:A:h:h:h}; build=$(mktemp -d); trap 'rm -r $build' EXIT
+root=${0:A:h:h:h}
+# What a program is started with may be missing. Opened with "!", it ended four programs in a crash in one second on 31 December 2026 (check-change without HOMEDIR).
+own=(${(M)@:#*.swift}); (( $#own )) || own=($root/tools/*.swift)
+forced=$(grep -HnE '(environment\["[^"]+"\]|getenv\([^)]*\))!' $own $root/tools/session/*.swift || true)
+[[ -z $forced ]] || { print -r -- "BAD  opened with \"!\", and may be missing: ownFolder(), CommandLine.file(1), number(1) and text(1) of tools/session/start.swift say so in words"; print -r -- "$forced"; exit 1 }
+build=$(mktemp -d); trap 'rm -r $build' EXIT
 sed -E 's/private\(set\) //; s/private //' $root/PianoTraining/SightReader.swift > $build/SightReader.swift
 for file in Trainer Asker EarTrainer; do sed -E 's/private\(set\) //; s/private //' $root/PianoTraining/$file.swift > $build/$file.swift; done
 # The time of a block, without its line on the page.
