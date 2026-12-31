@@ -96,9 +96,12 @@ import Testing
     @Test func aChordIsNoNoteOfTheLine() throws {
         for turn in SoloExercise.motifs.indices where SoloExercise.motifs[turn].beats[0] == 0 {
             let own = SoloExercise(try #require(Progression.named["vi-IV-I-V"]), .motif, in: MusicKey(rawValue: 7), turn: turn, plan: .init())
-            let line = own.line.filter { $0.on.truncatingRemainder(dividingBy: 4) != 0 }.flatMap { note in [0, own.copied].map { SoloExercise.Hit(key: note.key < 60 ? note.key + 12 : note.key, beat: note.on + $0, end: note.off + $0) } }
-            let chords = own.moments.flatMap { moment in [48, 52, 55].map { SoloExercise.Hit(key: $0, beat: moment.from, end: moment.to) } }
-            #expect(!line.isEmpty && own.judged((line + chords).sorted { $0.beat < $1.beat }).right == 0, "\(turn)")
+            func judged(chords: Bool) -> Double {
+                let line = own.line.map { SoloExercise.Hit(key: $0.key, beat: $0.on, end: $0.off) } + own.line.filter { $0.on.truncatingRemainder(dividingBy: 4) != 0 }.map { .init(key: $0.key < 60 ? $0.key + 12 : $0.key, beat: $0.on + own.copied, end: $0.off + own.copied) }
+                let under = !chords ? [] : own.moments.filter { $0.from >= own.copied }.flatMap { moment in [48, 52, 55].map { SoloExercise.Hit(key: $0, beat: moment.from, end: moment.to) } }
+                return own.judged((line + under).sorted { $0.beat < $1.beat }).share
+            }
+            #expect(judged(chords: true) == judged(chords: false), "\(turn): \(judged(chords: true)) with chords")
         }
     }
 
@@ -118,7 +121,10 @@ import Testing
         // A key that is struck afterwards, to name a note, means the one that it was in the music.
         for by in [0, -12, 12] {
             let own = judged(by)
-            for (index, hit) in exact(own).enumerated() where shift == 0 && index < 3 { #expect(own.places(of: hit.key - own.lift + by).contains { $0.note == index }, "\(by): note \(index)") }
+            for hit in exact(own) {
+                let written = hit.key - own.lift - shift, named = Set(own.places(of: written + shift + by).compactMap { $0.note.map { own.piece.notes[$0].key } })
+                #expect(named == [written], "\(by): \(written) names \(named)")
+            }
         }
         // One key in a wrong octave, at the beginning or later, is one mistake and takes nothing else with it.
         for wrong in [1, 4, 6] {
@@ -258,7 +264,7 @@ import Testing
     @Test(arguments: [25, 32, 37, 49]) func aRhythmStaysOnNotes(_ keys: Int) throws {
         let item = "eighths:\(Rhythm.notes)", own = settings(keys) { $0.rhythmOrder = [item] }, (reader, _, _, _) = session(.rhythm, own)
         let skill = try #require(Rhythm.split(item)?.skill)
-        var kept = Rhythm.exercise(skill, with: [], in: skill.metres, bars: own.rhythm.bars, .beatLeft, on: .scale, key: MusicKey(rawValue: 9)!, tempo: 60, seed: 1)
+        var kept = Rhythm.exercise(skill, with: [], in: skill.metres, bars: own.rhythm.bars, .beatLeft, on: .scale, key: MusicKey(rawValue: 9), tempo: 60, seed: 1)
         (kept.item, kept.asked) = (item, own.rhythm.bars)
         #expect((kept.lying(on: own.room) == nil) == (keys < 49))
         Speeds.shared.keep(kept, of: item)
