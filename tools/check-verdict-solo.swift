@@ -210,7 +210,7 @@ func played(_ own: SoloExercise, _ way: Play) -> (hits: [Strike], wrong: Set<Int
     private func rest() async {
         for _ in 0..<20_000 {
             for _ in 0..<8 { await Task.yield() }
-            if !Check.waits.values.contains(where: { $0 <= Clock.now }), !Check.waits.isEmpty || trainer.phase == .stopped || trainer.phase == .ready || trainer.verdict.isOpen { return }
+            if !Check.waits.values.contains(where: { $0 <= Clock.now }), !Check.waits.isEmpty || trainer.phase == .stopped || trainer.phase == .ready || trainer.verdict.isOpen || trainer.asksDone { return }
         }
         expect("the engine stands still at \(trainer.phase)", false)
     }
@@ -262,6 +262,8 @@ func played(_ own: SoloExercise, _ way: Play) -> (hits: [Strike], wrong: Set<Int
     if tempo > 0 { (settings.solo.tempo, settings.solo.first, settings.solo.most) = (tempo, tempo, tempo) }
     if !line { (settings.solo.matches, settings.solo.listens) = (0, false) }
     if asks { settings.verdictIn = ["solo"] }
+    // Each comes once; what stays until it is right has a part of its own.
+    settings.once = true
     return settings
 }
 
@@ -538,6 +540,49 @@ func label(_ own: SoloExercise) -> String { "\(own.way)" + (own.tune != nil ? ""
     expect("\(count) pauses: each goes on with its bar, counted off, and the result is that without a pause\(odd.isEmpty ? "" : ": \(odd)")", odd.isEmpty)
 }
 
+/// What is to be copied or answered stays until it is right once: the round in free tempo asks for no verdict and waits for "Done", each round with the beat asks, and only the
+/// first one counts.
+@MainActor func rounds() async {
+    UserDefaults.standard.register(defaults: ["checkUp": false])
+    for (way, line) in [(SoloWay.tones, true), (.fours, false)] {
+        for isAutomatic in [false, true] {
+            var settings = setting(way, isAutomatic: isAutomatic, tempo: 120, line: line, asks: true); settings.once = false
+            let page = Page(settings), trainer = page.trainer, own = trainer.verdict
+            var odd: [String] = [], told: [String] = [], count = 0
+            func now() -> String { trainer.exercise.map { "\($0.progression.id) \($0.way) \($0.key)" } ?? "" }
+            page.way = .wrong(40)
+            page.start()
+            await page.next()
+            let first = now()
+            for (round, play) in [Play.wrong(40), .wrong(40), .exact].enumerated() {
+                if round > 0 {
+                    await page.next()
+                    if !trainer.isFree || now() != first { odd.append("before round \(round): \(now()), \(trainer.isFree ? "free" : "with the beat")") }
+                    page.watch = { if own.isOpen { odd.append("asked in free tempo") } }
+                    await page.go { trainer.asksDone }
+                    await page.go(60)
+                    page.watch = {}
+                    if !trainer.asksDone || trainer.count != count { odd.append("free tempo: \(trainer.phase), \(trainer.count) counted") }
+                    page.way = play
+                    trainer.done()
+                    await page.next()
+                }
+                if trainer.isFree || now() != first { odd.append("round \(round): \(now()), \(trainer.isFree ? "free" : "with the beat")") }
+                await page.go { trainer.phase != .playing }
+                guard own.stage == .asked else { odd.append("round \(round) is not asked: \(trainer.phase)"); break }
+                own.act(.right)
+                told.append(trainer.report ?? "")
+                if round == 0 { count = trainer.count } else if trainer.count != count { odd.append("round \(round) counts") }
+                own.act(.confirm)
+            }
+            await page.next()
+            if trainer.isFree || now() == first { odd.append("right, and it stays") }
+            page.leave()
+            expect("\(isAutomatic ? "automatic" : "chosen"), \(way.name): asked with the beat and never in free tempo, the first counts\(odd.isEmpty ? "" : ": \(odd)") [\(told.joined(separator: " | "))]", odd.isEmpty && count > 0 && told.count == 3)
+        }
+    }
+}
+
 /// "I can't play this".
 @MainActor func passing() async {
     UserDefaults.standard.register(defaults: ["checkUp": true])
@@ -655,6 +700,7 @@ if part == "off" { await off(); exit(0) }
 #if true
 if part.isEmpty || part == "rules" { rules() }
 if part.isEmpty || part == "pages" { await leaving(); await pausing(); await passing(); await messages(); await bars() }
+if part.isEmpty || part == "rounds" { await rounds() }
 if part.isEmpty || part == "verdicts" {
     for way in SoloWay.there {
         let steps: [SoloStep?] = way.isOnSongs ? [nil] : SoloStep.allCases

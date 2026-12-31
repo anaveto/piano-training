@@ -107,6 +107,7 @@ extension Settings {
         (nextShare, leastShare, aloneShare, repeatLift, saysWhy) = (first.nextShare, first.leastShare, first.aloneShare, first.repeatLift, first.saysWhy)
         (mostEarly, fermatas, noteColors, leastPlayed) = (first.mostEarly, first.fermatas, first.noteColors, first.leastPlayed)
         (yellow, mistakeBeats) = (first.yellow, first.mistakeBeats)
+        (once, replayDone, replayMost) = (first.once, first.replayDone, first.replayMost)
         (rightColor, offColor, wrongColor, levels) = (first.rightColor, first.offColor, first.wrongColor, first.levels)
     }
 
@@ -457,6 +458,11 @@ struct TrainingRows: Rowed {
         } header: { Text(subject == .notes ? "Questions" : subject.title) } footer: {
             if subject == .shift { Text("Without the right octave a melody may be played in any one, as long as it stays in it.") }
         }
+        Only([.byEar, .shift].contains(subject)) {
+            Section { Aim() } header: { Text("Melodies and lines") } footer: {
+                Text("From \(settings.bars.first)% right the first time, the next one comes.")
+            }
+        }
         Only(subject == .notes) {
             Section("Bass lines") {
                 Number("Loudness of the bass notes", "The louder the bass is beside the chords, the easier it is to follow.", usual: first.bassLevel, own.bassLevel, 1...127) { "\($0) of 127" }
@@ -622,6 +628,9 @@ struct TrainingRows: Rowed {
         } footer: {
             Text("Beside a note of the other hand it is always nearer to its own time than to that one.")
         }
+        Section { Aim() } header: { Text("Echo") } footer: {
+            Text("A rhythm that you hear and play back is done from \(settings.bars.first)% right the first time.")
+        }
     }
 
     @Tree private var technique: some Part {
@@ -775,7 +784,7 @@ struct Aim: Rowed {
     private let first = Settings.first
 
     var rows: some Part {
-        Number("Easier below", "With fewer right notes or answers than this, the app gives you easier questions, easier music or a slower tempo. One setting for Automatic practice and for every training that shows it.", usual: first.practiceLow, $settings.practiceLow, 10...settings.practiceHigh - 2) { "\($0)%" }
+        Number("Easier below", "With fewer right notes or answers than this, the app gives you easier questions, easier music or a slower tempo, and new music comes again. From here on it is enough the first time. One setting for Automatic practice and for every training that shows it.", usual: first.practiceLow, $settings.practiceLow, 10...settings.practiceHigh - 2) { "\($0)%" }
         Number("Harder above", "With more right notes or answers than this, the app gives you harder questions, harder music or a faster tempo. One setting for Automatic practice and for every training that shows it.", usual: first.practiceHigh, $settings.practiceHigh, settings.practiceLow + 2...100) { "\($0)%" }
     }
 }
@@ -918,7 +927,11 @@ struct OnceEach: Rowed {
     @Binding var settings: Settings
 
     var rows: some Part {
-        Toggle("Each passage only once", "On: the next one follows however it went. Off: one that was not over \(AtSight.easy)% right the first time stays, in free tempo and in time in turn, until it is perfect once in time, or came \(AtSight.most) times in time. The Skip button leaves it.", isOn: $settings.once).padding(.vertical, 6)
+        Toggle("Each passage only once", "On: the next one follows however it went. Off: one that was below \(settings.bars.first)% right the first time stays, in free tempo and in time in turn. The Skip button leaves it. The \(settings.bars.first)% are “Easier below”.", isOn: $settings.once).padding(.vertical, 6)
+        When(!settings.once, "Each passage only once", "off") {
+            Number("A passage that comes again is done from", "Once this much of it was right in time, the next one comes. 100%: once it was perfect.", usual: Settings.first.replayDone, $settings.replayDone, 50...100) { "\($0)% right" }.padding(.vertical, 6)
+            Number("Tries in time, at most", "After this many the next one comes, however it went. The first time is one of them.", usual: Settings.first.replayMost, $settings.replayMost, 1...10) { $0 == 1 ? "1 try" : "\($0) tries" }.padding(.vertical, 6)
+        }
     }
 }
 

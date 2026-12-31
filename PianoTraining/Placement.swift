@@ -189,13 +189,13 @@ extension Course {
 
     /// So much of its exercises was played, with what was heard and read before each.
     func spend(_ seconds: Double) { if isPlacing { placement!.seconds = (placement!.seconds ?? 0) + seconds } }
-    /// It has the time of an area, at most. What was found until then counts.
-    private func isLate(_ own: Placement) -> Bool { own.questions > 0 && own.seconds ?? 0 >= Double(60 * settings.practiceBlock) }
+    /// It has the minutes that are set, at most. What was found until then counts.
+    private func isLate(_ own: Placement) -> Bool { own.questions > 0 && own.seconds ?? 0 >= Double(60 * settings.practiceCheckUp) }
     /// Whether there is time for one more that takes so long as it is written, with what is heard and read before it: as the player took those before it.
     func hasTime(_ seconds: Double) -> Bool {
         guard let own = placement, own.questions > 0, let spent = own.seconds, let written = own.written, written > 0 else { return true }
         // A quarter more: one with many chords takes longer to read than those before it.
-        return spent + 1.25 * seconds * max(1, spent / written) <= Double(60 * settings.practiceBlock)
+        return spent + 1.25 * seconds * max(1, spent / written) <= Double(60 * settings.practiceCheckUp)
     }
 
     /// In the path, as in the kinds that are in it from its beginning to its end, what goes well ends somewhere: there the fewest were wrong before it, and right after it.
@@ -454,7 +454,7 @@ extension Course {
             rest = max(halves, own.rest(isPlayed: subject.isPlayed, looks: gapQuestions))
         }
         // No more than there is time for.
-        if let seconds = own.seconds, seconds > 0, own.questions > 0 { rest = min(rest, (Double(60 * settings.practiceBlock) - seconds) / seconds * Double(own.questions)) }
+        if let seconds = own.seconds, seconds > 0, own.questions > 0 { rest = min(rest, (Double(60 * settings.practiceCheckUp) - seconds) / seconds * Double(own.questions)) }
         let left = isDecided(own) ? 0 : max(1, Int(rest.rounded()))
         return .init(share: left == 0 ? 1 : share(own, rest), text: "about \(counted(left, subject.isPlayed ? "exercise" : "question")) left")
     }

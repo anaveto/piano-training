@@ -199,13 +199,55 @@ import Testing
         }
     }
 
-    /// New music comes four times with the beat at most: perfect at any of them, or after the fourth, the next one follows. One that is broken off counts, too.
-    @Test(arguments: [([0.91], 1), ([0.5, 1], 2), ([0.5, 0.95, 1], 3), ([0.5, 0.95, 0.999, 1], 4), ([0.5, 0.95, 0.999, 0.8], 4), ([-1, -1, -1, -1], 4), ([-1, 0.95, 1], 3)])
+    /// Shares of the tries, below 0 for one that is broken off, and which of them is the last.
+    private static let tries: [(shares: [Double], last: Int)] = [
+        ([0.8], 1), ([0.795], 1), ([0.85], 1), ([0.9], 1), ([0.97], 1), ([1], 1), ([0.79, 0.95], 2), ([0.794, 0.945], 2), ([0.5, 0.94, 0.95], 3), ([0.5, 0.94, 0.944, 0.95], 4),
+        ([0.5, 1], 2), ([0.5, 0.94, 1], 3), ([0.5, 0.94, 0.9, 1], 4), ([0.5, 0.94, 0.9, 0.94], 4), ([-1, -1, -1, -1], 4), ([-1, 0.85, 0.95], 3)]
+    /// New music is over with a first time within the range that is aimed at, with 95 of 100 when it comes again, or after four tries. One that is broken off counts, too, and what comes after it is no first time.
+    /// The user, 31 December 2026: "when replaying sight-read extracts, they can be considered done after 95%+, they don't have to go all the way to 100%", "or when the first read-through is within the target range".
+    @Test(arguments: tries)
     func fourTries(_ shares: [Double], _ last: Int) {
-        var own = AtSight(), ends: [Bool] = []
+        var own = AtSight(bars: .init(first: 80, done: 95, most: 4)), ends: [Bool] = []
         for share in shares { if share < 0 { own.breakOff() } else { own.count(share) }; ends.append(own.isOver) }
         #expect(ends == (1...shares.count).map { $0 == last })
-        #expect(own.words == (last == 1 ? nil : shares.last == 1 ? "perfect, on to the next one" : "4 tries, on to the next one"))
+        #expect(own.words == (last == 1 ? nil : shares.last == 1 ? "perfect, on to the next one" : shares.last! >= 0.945 ? "on to the next one" : "4 tries, on to the next one"))
+    }
+
+    /// Its numbers are settings: each at its lowest and at its highest value.
+    @Test func whatIsEnoughIsSet() {
+        func tries(_ first: Int, _ done: Int, _ most: Int, _ shares: [Double]) -> Int {
+            var own = AtSight(bars: .init(first: first, done: done, most: most))
+            for share in shares where !own.isOver { own.count(share) }
+            return own.isOver ? own.tries : 0
+        }
+        #expect(tries(0, 95, 4, [0]) == 1 && tries(100, 95, 4, [0.999, 0.95]) == 2 && tries(100, 95, 4, [1]) == 1)
+        #expect(tries(80, 50, 4, [0.49, 0.5]) == 2 && tries(80, 50, 4, [0.49, 0.49, 0.49]) == 0)
+        // 100: until it is perfect.
+        #expect(tries(80, 100, 4, [0.5, 0.999, 1]) == 3 && tries(80, 100, 4, [0.5, 0.999, 0.999]) == 0)
+        // One try: each passage once, also where it was broken off.
+        #expect(tries(80, 95, 1, [0]) == 1 && tries(80, 95, 10, [0.5] + Array(repeating: 0.94, count: 8)) == 0 && tries(80, 95, 10, [0.5] + Array(repeating: 0.94, count: 12)) == 10)
+        var left = AtSight(bars: .init(first: 80, done: 95, most: 1)); left.breakOff()
+        #expect(left.isOver && left.words == nil)
+        // Fewer tries, set while the third one goes on: it is the last.
+        var fewer = AtSight(bars: .init(first: 80, done: 95, most: 4)); fewer.count(0.5); fewer.count(0.5)
+        fewer.bars.most = 1
+        #expect(fewer.now == "try 3 of 3, until it is 95% right")
+        fewer.count(0.5)
+        #expect(fewer.isOver)
+    }
+
+    /// The first time the lower end of the one range that is set is enough, in Automatic practice as elsewhere. What an earlier version saved has the first values.
+    @Test func theRangeIsTheOneThatIsSet() throws {
+        var settings = try Settings(saved: Data(#"{"target":90,"margin":3,"leadsTarget":70,"leadsMargin":0,"practiceBlock":10}"#.utf8))
+        #expect(settings.bars == .init(first: 80, done: 95, most: 4) && Settings().bars == settings.bars)
+        #expect(settings.practiceCheckUp == 5 && settings.practiceBlock == 10)
+        (settings.replayDone, settings.replayMost, settings.practiceLow) = (100, 1, 10)
+        #expect(settings.bars == .init(first: 10, done: 100, most: 1))
+        for (low, high) in [(80, 90), (80, 85), (10, 12), (81, 84), (98, 100), (50, 100)] {
+            (settings.practiceLow, settings.practiceHigh) = (low, high)
+            let own = Practice([:], Statistics(FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)), settings).settings
+            #expect(own.bars.first == low, "\(low) to \(high)")
+        }
     }
 }
 

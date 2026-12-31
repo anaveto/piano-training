@@ -371,7 +371,7 @@ final class Practice {
         return over(block.seconds >= short && block.seconds - gain.at >= Double(60 * settings.practiceStall), "nothing gained for \(counted(settings.practiceStall, "minute"))")
     }
 
-    private func longest(_ block: Block) -> Double { Double(settings.practiceBlock) * 60 + more }
+    private func longest(_ block: Block) -> Double { Double(block.kind == .checkUp ? settings.practiceCheckUp : settings.practiceBlock) * 60 + more }
 
     /// At this time of the block nothing new begins: with one more of the usual length it would end farther from the time of an area than without it.
     private func isLate(_ block: Block, _ time: Double) -> Bool { time + length(block, until: time) / 2 >= longest(block) }
