@@ -8,10 +8,12 @@ make-extracts.py asks first what a piece is, and writes the answer into the file
   arranged   music of others, set for the piano.
   hymn       a hymnbook's page: four voices on two staves, as pianists play them.
 Everything else stays out. In what is arranged and in hymns no hand reaches over the other and both never have the same key: that is where a second player's part, or a
-singer's, was laid into the left or the right hand. Where that is so at a quarter of all places, the piece as a whole is none for one player (IN_ONE_PLACE). In a score that somebody sent in the left hand is also not above the right from the first note to the last.
+singer's, was laid into the left or the right hand. Where that is so at a quarter of all places, the piece as a whole is none for one player (IN_ONE_PLACE). In a score that somebody sent in the left hand is also not above the right from the first note to the last, and does not lie low under a treble clef.
 """
-import bisect, collections, re, sys
+import bisect, collections, os, re, sys
 import xml.etree.ElementTree as ET
+sys.path[:0] = [os.path.dirname(os.path.abspath(__file__))]
+import clefs
 
 KINDS = 'piano', 'arranged', 'hymn'
 STEP = dict(C=0, D=2, E=4, F=5, G=7, A=9, B=11)
@@ -95,9 +97,23 @@ def meeting(root):
 def apart(root, kind, source=''):
     """Why an exercise is not for two hands of one player as it is printed; nothing where it is."""
     if kind not in KINDS: return f'not for the piano: {kind}'
-    both, same, over, above = meeting(root)
-    if kind == 'piano': return 'the left hand above the right from the first note to the last' if above == both > 0 and any(s in source for s in SENT) else None
-    return 'the hands cross' if over else 'both hands on one key' if same else None
+    both, same, over, above = meeting(root); sent = any(s in source for s in SENT)
+    if kind == 'piano' and sent and above == both > 0: return 'the left hand above the right from the first note to the last'
+    if kind != 'piano' and (over or same): return 'the hands cross' if over else 'both hands on one key'
+    return 'a low left hand under a treble clef' if sent and low(root) else None
+
+
+def low(root):
+    """Whether the left hand has a run of four notes or more under a treble clef that need a ledger line each more than under the bass clef."""
+    staff = clefs.Staff(root.find('part'), 2); now, run = clefs.BASS, []
+    def is_low(): return now[0] == 'G' and len(run) >= 4 and sum(clefs.ledger(k, now) - clefs.ledger(k, clefs.BASS) for k in run) >= len(run)
+    for index in range(len(staff.bars)):
+        for _, kind, what in sorted([(t, 0, c) for t, c in staff.clefs[index]] + [(t, 1, k) for t, k in staff.notes[index]], key=lambda e: e[:2]):
+            if kind: run.append(what)
+            elif what != now:
+                if is_low(): return True
+                now, run = what, []
+    return is_low()
 
 
 def for_two(places):
