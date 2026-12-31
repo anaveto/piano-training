@@ -303,7 +303,7 @@ struct AskedView: View {
             let own = question.names.indices.map(trainer.name), next = trainer.isTold ? own.firstIndex(of: nil) : trainer.reached
             return own.indices.map { own[$0] ?? (trainer.phase == .shown || trainer.helps && $0 == next ? "(\(question.names[$0]))" : "·") }.joined(separator: "   ")
         }
-        return question.names.enumerated().map { isOpen || $0.offset < trainer.done ? $0.element : question.names.count > 1 ? "·" : " " }.joined(separator: "   ")
+        return question.names.enumerated().map { isOpen || !isByEar && $0.offset < trainer.done ? $0.element : question.names.count > 1 ? "·" : " " }.joined(separator: "   ")
     }
 
     private var prompt: String {
