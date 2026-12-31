@@ -1,5 +1,5 @@
 // Chord notation and Progressions side by side (Together.swift): the common measure, what waits for what, and the order in which Automatic practice brings both.
-//   swiftc -swift-version 5 -o check-together check-together.swift(as main.swift) ../PianoTraining/{…}.swift (the files that check-practice.swift names)
+//   tools/session/build.sh OUT tools/check-together.swift -O
 // check-together FOLDER [songs|jazz|both] [days]
 import Foundation
 import os
