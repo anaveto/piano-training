@@ -3040,9 +3040,9 @@ extension Solo { @MainActor static func items(of course: Course) -> [String] { c
     reader.stop()
     // "In a song" on the page of Progressions: nothing but these, each with its eight bars and all of its tune, then others.
     settings.autoLeads = false
-    let (songs, _, _, hand) = session(.leads, settings, for: Array(all.prefix(2)))
+    let (songs, _, _, singer) = session(.leads, settings, for: Array(all.prefix(2)))
     songs.start(settings, waiting: false)
-    while songs.answered < 6 { let next = songs.answered + 1; hand.go(Clock.now + 900) { songs.answered >= next }; if songs.answered < next { break } }
+    while songs.answered < 6 { let next = songs.answered + 1; singer.go(Clock.now + 900) { songs.answered >= next }; if songs.answered < next { break } }
     let sung = songs.passages.prefix(songs.answered), titles = sung.map { String($0.caption!.prefix { $0 != "\n" }) }
     expect("in a song: \(sung.map { "\($0.caption!.replacingOccurrences(of: "\n", with: " | ")), \(percent($0)) %" })", sung.count == 6 && zip(sung, [0, 0, 1, 1, 0, 0]).allSatisfy { $0.caption!.contains("\n" + names[$1] + " · ") && percent($0) == 100 }
            && titles[0] == titles[1] && titles[2] == titles[3] && titles[4] == titles[5] && titles[0] != titles[4])
@@ -3269,11 +3269,11 @@ extension Solo { @MainActor static func items(of course: Course) -> [String] { c
     }
 
     // What to read, and with which hand.
-    let one = "Baroque", places = Set(library.works.filter { $0.style == one }.map(\.place))
+    let baroque = "Baroque", places = Set(library.works.filter { $0.style == baroque }.map(\.place))
     for isAutomatic in [true, false] {
         var some = set(.tune, 30, 60) { $0.reading.chosen = places }; some.autoSpare = isAutomatic
         let own = pages(some).map(style(of:))
-        expect("\(isAutomatic ? "automatic" : "chosen"), \(one) alone: \(Set(own)) on \(own.count) pages", own.count >= 24 && Set(own) == [one])
+        expect("\(isAutomatic ? "automatic" : "chosen"), \(baroque) alone: \(Set(own)) on \(own.count) pages", own.count >= 24 && Set(own) == [baroque])
     }
     let four = pages(set(.choir, 30, 60) { $0.reading.chosen = Set(library.works.filter { $0.style == "Ragtime" }.map(\.place)) }, 6)
     expect("Ragtime alone has nothing for a choir: \(four.count) pages of \(Set(four.map(style(of:))).sorted())", four.count >= 6 && !four.contains { style(of: $0) == "Ragtime" })
