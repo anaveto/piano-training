@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Makes PianoTraining/Meaning.vectors, the table of what words mean that the search looks up (Meaning.swift), from a model
 of Model2Vec (MIT licence): a vector for each part of a word, with no runtime. The table is then trained on the subject:
-tools/meaning-words.txt has settings of piano apps, those of this app and invented ones, each with its explanation and
+PianoTraining/Meaning.words has settings of piano apps, those of this app and invented ones, each with its explanation and
 searches for it (name | explanation | search | search ...), and the parts of words that stand there move until a search
 is nearer to its own setting than to the others. It learns the words, not the settings: one added later is found as well.
 Needs numpy and torch.
@@ -36,7 +36,7 @@ def parts_of(text):
 
 torch.manual_seed(1); random.seed(1); torch.set_num_threads(4)
 names, abouts, pairs = [], [], []
-for line in open(Path(__file__).with_name("meaning-words.txt")):
+for line in open(Path(__file__).parent.parent / "PianoTraining/Meaning.words"):
     name, about, *searches = (part.strip() for part in line.split("|"))
     if name in left_out or not parts_of(name): continue
     pairs += [(parts, len(names)) for parts in map(parts_of, searches) if parts]

@@ -76,6 +76,8 @@ func turns(_ climb: [String: Any]) -> [(key: String, clean: Int?, failed: Int?)]
     // The files, as many entries as they had.
     func file(_ name: String) -> Any? { object(state.files[name]) }
     expect("\(name): your repertoire", repertoire.all.count == ((file("repertoire.json") as? [String: Any])?["pieces"] as? [Any])?.count ?? 0)
+    let paired = Keyboards(root.appending(path: "keyboards.json")).book, was = file("keyboards.json") as? [String: Any]
+    expect("\(name): the paired keyboards, each with its keys", paired.all.map(\.keys) == (was?["all"] as? [[String: Any]] ?? []).map { $0["keys"] as? Int } && paired.used == was?["used"] as? String, "\(paired)")
     expect("\(name): your books", books.all.count >= (file("books.json") as? [Any])?.count ?? 0)
     expect("\(name): the pieces that you named", known.count == (file("known.json") as? [Any])?.count ?? 0)
     // Their list opens the pages with what only an iPad has: here its entries by themselves.
@@ -285,6 +287,9 @@ func chosen(_ name: String, _ all: [String: Any], _ known: [String: [String]]) {
     let books = Books(root)
     books.put(Book(id: "own-book", title: "A book", composer: "Nobody", lines: ["Made up"], added: piece.added))
     try! Known.write([Known(id: "own-1", title: "Made up", composer: "Nobody", [.init(time: 0, key: 60, length: 0.5), .init(time: 0.5, key: 62, length: 0.5)])], root)
+    let keyboards = Keyboards(root.appending(path: "keyboards.json"))
+    keyboards.pair("ble:made-up-1", "Made-up piano"); keyboards.output = .keyboard
+    keyboards.pair("ble:made-up-2", "Made-up 25"); keyboards.refuse("usb:made-up-3")
     var files: [String: Any] = [:]
     for (path, data) in state(copy: root.deletingLastPathComponent().appending(path: root.lastPathComponent), at: root).files where !path.hasSuffix(".before") { files[path] = object(data) }
     let taken = Taken(id: "taken001", kind: .file, piece: "own-1", title: "Made up", composer: "Nobody", place: "Files", name: "made-up.musicxml", added: piece.added, work: "made0001")

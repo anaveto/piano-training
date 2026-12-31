@@ -31,6 +31,6 @@ One delivery at a time:
 1. It takes the newest commit of `main` and the music files that belong to it, and keeps to them. What reaches `main` later goes with the next delivery.
 2. It sets the version number, and does the steps of [release.md](release.md).
 3. The full set of checks and page tests runs once on that state. A fault is mended in `main`, taken over, and only the failed tests run again.
-4. The app is installed. The commit gets the tag of its version.
+4. The app is installed as soon as they have passed. A fault found after that, or another branch that is ready, goes with the next delivery. The commit gets the tag of its version.
 
 Whoever merges something that a player sees starts the delivery. If one runs already, whoever merged last starts the next one after it, with all that has come in since.

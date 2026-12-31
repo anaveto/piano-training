@@ -16,6 +16,12 @@ here="${0:A:h}"; out="$1"; mkdir -p "$out"
 export DEVELOPER_DIR=/Applications/Xcode-27.2.0.app/Contents/Developer
 bundle="$(sed -nE 's/.*PRODUCT_BUNDLE_IDENTIFIER = ([^;]*); INFO.*/\1/p' "$here/../PianoTraining.xcodeproj/project.pbxproj" | head -1)"
 "$here/piano.sh" "$out" || exit 1
+# One build for each tree, from which its next run goes on: a folder for each run left 1 GB every time (31 December 2026: 17 of them in nine hours).
+# Beside another run of the same tree this one builds in a folder of its own, which goes at its end. One that is there from before stays.
+build="${here:h}/build/dd-pages" own=; mkdir -p "$build"; zmodload zsh/system; : >> "$build.lock"
+if zsystem flock -t 0 -f building "$build.lock" 2>/dev/null; then [[ -e "$out/dd" ]] || ln -sfn "$build" "$out/dd"
+elif [[ ! -e "$out/dd" ]]; then own=1; fi
+trap '[[ -z "$own" ]] || rm -rf "$out/dd"' EXIT
 common=(-project "$here/../PianoTraining.xcodeproj" -derivedDataPath "$out/dd")
 [[ -z "${COVERAGE:-}" ]] || common+=(-enableCodeCoverage YES)   # what each test ran in the app, in its TEST.xcresult
 # The ways through the app run on the version that goes to the iPad; the drawn pages look into the app, which only the Debug version allows.
@@ -114,6 +120,12 @@ run() {
     case "$line" in
       "STEP add A"*) print "add Piano-A 7001" >&3;;
       "STEP add B"*) print "add Piano-B 7002" >&3;;
+      "STEP add S"*) print "add SMK25Mini 7003" >&3;;
+      "STEP remove S"*) print "remove SMK25Mini" >&3;;
+      "STEP add C"*) print "add SINCO-SMK25Mini 7004" >&3;;
+      "STEP remove C"*) print "remove SINCO-SMK25Mini" >&3;;
+      "STEP stands"*) print "stands" >&3;;
+      "STEP goes"*) print "goes" >&3;;
       "STEP remove A"*) print "remove Piano-A" >&3;;
       "STEP remove B"*) print "remove Piano-B" >&3;;
       "STEP perfect"*) print "perfect" >&3;;

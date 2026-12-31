@@ -36,8 +36,8 @@ private struct Acts: ViewModifier {
         drawn.window.makeKey()
         hand = try await EventGenerator(window: drawn.window)
         try await see("Automatic practice")
-        try await wait(10, "no keyboard is connected") { Drawn.midi.connected != nil }
         try await drawn.settle()
+        try await wait(10, "no keyboard is connected") { Drawn.midi.connected != nil }
     }
 
     func close() async throws {

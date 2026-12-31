@@ -56,7 +56,7 @@ import Testing
 
     /// Of the panel nothing hangs over the edge or lies on something else.
     private func look(_ app: Visit, _ place: SourceLocation = #_sourceLocation) {
-        let faults = app.drawn.faults.filter { fault in ["Correct", "Incorrect", "Back", "Confirm", "Continue"].contains { fault.hasPrefix($0 + " ") || fault.contains("\"\($0)\"") } }
+        let faults = app.drawn.faults.filter { fault in ["Correct", "Incorrect", "Skip", "Back", "Confirm", "Continue"].contains { fault.hasPrefix($0 + " ") || fault.contains("\"\($0)\"") } }
         #expect(faults.isEmpty, sourceLocation: place)
     }
 
@@ -117,6 +117,16 @@ import Testing
         try await waitForQuestion(app)
         Drawn.step("pedal right")
         try await app.wait(5, "the app's verdict") { told(app)?.hasPrefix("You: correct. The app: ") == true }
+        try await app.close()
+    }
+
+    /// Nobody has to say how it went: the next one comes without a word on it.
+    @Test(arguments: [Subject.keys, .chords, .solo]) func skipped(_ subject: Subject) async throws {
+        let app = try await open(subject)
+        try await waitForQuestion(app)
+        try await app.tap("Skip")
+        try await app.wait(6, "it does not go on") { app.one(question) == nil && isGone(app) }
+        #expect(told(app) == nil)
         try await app.close()
     }
 
@@ -234,7 +244,7 @@ import Testing
 
     /// Keys in place of the pedals: they start, press the buttons, go on, and the pedal does nothing.
     @Test func keysInPlaceOfPedals() async throws {
-        let app = try await open(.keys, Drawn.upright, #""pedal":1021,"leftButton":1022,"rightButton":1108"#, waits: true), sign = "Press the key A0 to start. Press it again to pause."
+        let app = try await open(.keys, Drawn.upright, #""pedal":1021,"leftButton":1022,"rightButton":1108"#, waits: true), sign = "Press the play button in the top right (or the key A0) to start. Press it again to pause."
         try await app.see(sign)
         Drawn.step("pedal")
         try await Task.sleep(for: .seconds(1))   // fixed wait: the pedal may do nothing
