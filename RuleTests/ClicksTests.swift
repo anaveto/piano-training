@@ -184,12 +184,12 @@ import Testing
         #expect(player.isListening && places == [1000.25])
     }
 
-    /// Headphones that play late get each click so much earlier.
-    @Test(arguments: [0.01, 0.07]) func throughHeadphones(_ late: Double) async {
+    /// Headphones that play late, as those by Bluetooth do, get each click so much earlier: none is handed over when its time has passed.
+    @Test(arguments: [0.01, 0.08, 0.2]) func throughHeadphones(_ late: Double) async {
         player.late = late
         player.startListening()
         await go(1.5)
-        #expect(places == [1000.25, 1000.75, 1001.25])
+        #expect(places == [1000.25, 1000.75, 1001.25].map { Speaker.round($0 + late) } && player.tooLate.isEmpty)
     }
 
     // MARK: How loud

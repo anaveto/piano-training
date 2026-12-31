@@ -10,6 +10,8 @@ import os
     struct Key: Equatable { let key: Int, down: Bool, at: Double; var force = 0, isSung = false }
 
     private(set) var ticks: [Tick] = []
+    /// By how much one was handed over after its time.
+    private(set) var tooLate: [Double] = []
     /// The questions from the recordings.
     private(set) var recordings: [(at: Double, sound: [Float])] = []
     var keys: [Key] { state.withLock { $0.keys } }
@@ -163,6 +165,7 @@ import os
     /// What comes too late sounds at once.
     override func tick(_ sound: AVAudioPCMBuffer, isBetween: Bool, at time: Double) {
         guard isTicking else { return }
+        if Clock.now - time > 0.0001 { tooLate.append(Clock.now - time) }
         let (name, share) = Self.file(sound)
         ticks.append(Tick(at: Self.round(max(time, Clock.now) + late), sound: name, loudness: Self.round(Double(share * (isBetween ? volumes.between : volumes.beat)))))
     }

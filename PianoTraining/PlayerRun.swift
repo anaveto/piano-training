@@ -194,19 +194,19 @@ class PlayerRun {
         beginListenSchedule()
     }
 
-    /// Schedules one bar after another from 0.25 s ahead, waking 80 ms before each click; a change of tempo or time signature restarts here.
+    /// Schedules one bar after another from 0.25 s ahead, waking 80 ms before each click is handed over; a change of tempo or time signature restarts here.
     private func beginListenSchedule() {
         listenTask?.cancel()
         let audition = MetronomeAudition(tempo: listenTempo, metre: listenMetre)
         let clicks = audition.clicks(listenSubdivision), barSeconds = audition.barSeconds
-        let start = Clock.now + 0.25
+        let ahead = 0.08 + latency, start = Clock.now + 0.17 + ahead
         listenTask = Task { @MainActor [weak self] in
             var bar = 0
             while !Task.isCancelled {
                 let barStart = start + Double(bar) * barSeconds
                 for click in clicks {
                     let at = barStart + click.at
-                    let wait = at - 0.08 - Clock.now
+                    let wait = at - ahead - Clock.now
                     if wait > 0 { try? await Clock.wait(wait) }
                     guard !Task.isCancelled, let self,
                           self.isListening else { return }   // no fault: what ends the listening cancels this, too
