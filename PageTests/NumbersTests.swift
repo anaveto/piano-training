@@ -66,7 +66,8 @@ import Testing
             try await app.drawn.through { screen in
                 let picture = app.drawn.picture
                 Attachment.record([UInt8](picture.pngData()!), named: "\(page) \(Int(width)) \(type) \(screen).png")
-                read += try picture.words()
+                // A long name may be parted with a hyphen.
+                read += try picture.words().replacingOccurrences(of: "-", with: "")
                 wide += app.everything.filter { $0.traits.contains(.staticText) && ($0.frame.minX < -1 || $0.frame.maxX > width + 1) }.map(\.label!)
             }
             let missing = names.flatMap { $0.components(separatedBy: CharacterSet.letters.inverted) }.filter { $0.count > 2 && !read.contains($0.lowercased()) }

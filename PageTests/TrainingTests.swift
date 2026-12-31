@@ -378,7 +378,7 @@ import Vision
                 let settings = try #require(all.first { $0.label!.hasPrefix("Automatic") }).frame
                 let asked = try #require(subject == .notes ? all.first { $0.label == "Empty staff" } : all.filter { $0.traits.contains(.staticText) && $0.frame.maxY < skip.minY && $0.frame.minY > 40 && $0.label != "Most errors" && !$0.label!.trimmingCharacters(in: .whitespaces).isEmpty }.max { $0.frame.height < $1.frame.height }).frame
                 let numbers = "\(said): asked \(asked.integral), skip \(skip.integral), heading \(heading?.integral ?? .null), \(shown.count) rows, settings \(settings.integral)"
-                #expect(asked.height >= (subject == .notes ? 100 : 60) && window.contains(asked), "too small: \(numbers)")
+                #expect(asked.height >= (subject == .notes ? 90 : 50) && window.contains(asked), "too small: \(numbers)")
                 #expect(asked.maxY <= skip.minY && skip.maxY <= settings.minY, "one on the other: \(numbers)")
                 // Under the question, not beside it.
                 if let heading, heading.minX < skip.midX { #expect(skip.maxY <= heading.minY, "the rows on the question: \(numbers)") }

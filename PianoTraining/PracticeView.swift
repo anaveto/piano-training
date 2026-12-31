@@ -23,9 +23,19 @@ struct HomeCard<Short: View, Content: View>: View {
         VStack(alignment: .leading, spacing: 12) {
             Button { isOpen.toggle() } label: {
                 HStack(alignment: .firstTextBaseline, spacing: 12) {
-                    Text(title).bold()
-                    Spacer(minLength: 0)
-                    Text(value).monospacedDigit().multilineTextAlignment(.trailing)
+                    // One under the other where they have no room beside each other: in a small window with large text their words broke.
+                    ViewThatFits(in: .horizontal) {
+                        HStack(alignment: .firstTextBaseline, spacing: 12) {
+                            Text(title).bold()
+                            Spacer(minLength: 0)
+                            Text(value).monospacedDigit()
+                        }
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text(title).bold()
+                            Text(value).monospacedDigit()
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    }
                     Image(systemName: "chevron.right").font(.footnote.bold()).foregroundStyle(.secondary).rotationEffect(.degrees(isOpen ? 90 : 0))
                 }
                 .contentShape(.rect)

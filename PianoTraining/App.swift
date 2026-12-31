@@ -161,7 +161,7 @@ struct HomeView: View {
         return NavigationLink { Same(AutomaticView(player: player, courses: courses)) } label: {
             VStack(spacing: 4) {
                 Text("Automatic practice").font(.title.bold())
-                if let first { Text("\(first.title). \(first.reason)").font(.title3).lineLimit(2).minimumScaleFactor(0.7) }
+                if let first { Text("\(first.title). \(first.reason)").font(.title3).lineLimit(type.isAccessibilitySize ? nil : 2).minimumScaleFactor(0.7) }
             }
             .multilineTextAlignment(.center)
             .frame(maxWidth: .infinity).padding(.vertical, 8)
@@ -723,7 +723,7 @@ struct TrainingView<Question: View, Controls: View>: View {
     var body: some View {
         GeometryReader { area in
             let wide = area.size.width > area.size.height
-            QuestionLayout(isAcross: wide, needs: (subject == .chords ? 350 : 420) * type, most: share * area.size.height, rows: rows) {
+            QuestionLayout(isAcross: wide, needs: (subject == .chords ? 350 : 420) * type, most: share * area.size.height) {
                 question.frame(maxWidth: .infinity, maxHeight: .infinity).environment(\.isAcross, wide)
                     .work(trainer, settings, waiting: settings.waitForPedal, isCovered: isCovered || showsProgress, isEmpty: isEmpty, isTitled: true) { if !$0 { trainer.start(settings) } }
                 // As many rows as there is height for.
@@ -762,14 +762,13 @@ struct TrainingView<Question: View, Controls: View>: View {
 }
 
 /// The question, the rows of errors under it or beside it, and the settings below. The question comes first: it has the height that it needs, whatever the size
-/// of the text; then one row of errors, the settings, and as many more rows as are left room for.
+/// of the text; then as many of the chosen rows of errors as leave the settings, which scroll, their least height; what is left is for the settings.
 struct QuestionLayout: Layout {
     let isAcross: Bool
     /// The height that a staff or a symbol needs with the words and buttons under it, the same for every question, so that nothing moves from one to the next.
     let needs: Double
     /// The most height that the settings take.
     let most: Double
-    let rows: Int
     private static let space = 24.0, beside = 400.0, leastSettings = 120.0
 
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize { proposal.replacingUnspecifiedDimensions() }
@@ -778,11 +777,10 @@ struct QuestionLayout: Layout {
         let wide = isAcross ? bounds.width - Self.beside - Self.space : bounds.width, errorsWide = isAcross ? Self.beside : bounds.width
         func height(_ index: Int, _ width: Double, _ height: Double?) -> Double { subviews[index].sizeThatFits(ProposedViewSize(width: width, height: height.map { max(0, $0) })).height }
         func put(_ index: Int, _ x: Double, _ y: Double, _ width: Double, _ height: Double) { subviews[index].place(at: CGPoint(x: x, y: y), proposal: ProposedViewSize(width: width, height: max(0, height))) }
-        let oneRow = height(1, errorsWide, nil) - ErrorsView.row * Double(rows - 1)
-        let usual = min(most, height(2, bounds.width, nil)), room = bounds.height - needs - Self.space
-        let settings = min(usual, max(Self.leastSettings, room - (isAcross ? 0 : oneRow + Self.space)))
-        let above = bounds.height - settings - Self.space
-        let errors = height(1, errorsWide, isAcross ? above : room - settings - Self.space)
+        let usual = min(most, height(2, bounds.width, nil)), least = min(usual, Self.leastSettings), room = bounds.height - needs - Self.space
+        let under = isAcross ? 0 : height(1, errorsWide, room - least - Self.space)
+        let settings = min(usual, max(least, room - (under > 0 ? under + Self.space : 0))), above = bounds.height - settings - Self.space
+        let errors = isAcross ? height(1, errorsWide, above) : under
         put(0, bounds.minX, bounds.minY, wide, isAcross || errors == 0 ? above : above - errors - Self.space)
         put(1, bounds.maxX - errorsWide, isAcross ? bounds.minY + (above - errors) / 2 : bounds.minY + above - errors, errorsWide, errors)
         put(2, bounds.minX, bounds.maxY - settings, bounds.width, settings)
