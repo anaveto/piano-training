@@ -313,6 +313,14 @@ import Testing
         #expect(Speaker.round(onThePiano) == heard && sent.first?.at == heard)
     }
 
+    /// The first piece after the start of the app: the piano is loaded and the sound begins, and what is heard still comes when it is said to.
+    @Test func theFirstPieceIsInTime() async throws {
+        player.isSlow = true
+        let start = try player.perform([.init(key: 60, on: 0, off: 1)])
+        await player.ends()
+        #expect(player.keys.map(\.at) == [Speaker.round(start), Speaker.round(start + 1)])
+    }
+
     /// The same key again: it goes up a moment before, and is never held for less than 30 ms; the last strike stays down as long as it should.
     @Test func theSameKeyAgain() async throws {
         let notes: [Sheet.Sounding] = [.init(key: 60, on: 0, off: 1), .init(key: 60, on: 1, off: 1.05), .init(key: 60, on: 1.05, off: 1.1), .init(key: 60, on: 1.1, off: 2)]
@@ -431,6 +439,23 @@ import Testing
         try player.perform([.init(key: 60, on: 0, off: 1), .init(key: 72, on: 0, off: 1, isSung: true)], at: 1005)
         await player.ends()
         #expect(player.keys == [down(72, 1005, isSung: true), up(72, 1006, isSung: true)])
+        #expect(sent == [.init(at: 1005, message: [0x90, 60, 49]), .init(at: 1006, message: [0x80, 60, 64])])
+    }
+
+    /// The first song: the singer of the iPad has to be loaded, and still comes with the piano.
+    @Test func theFirstSongIsInTime() async throws {
+        fromThePiano()
+        player.isSlow = true
+        let start = try player.perform([.init(key: 60, on: 0, off: 1), .init(key: 72, on: 0, off: 1, isSung: true)])
+        await player.ends()
+        #expect(sent.map(\.at) == [Speaker.round(start), Speaker.round(start + 1)] && player.keys.map(\.at) == sent.map(\.at))
+    }
+
+    /// During a call the iPad cannot sing: that is told, and the piano plays its part.
+    @Test func aSongDuringACall() {
+        fromThePiano()
+        player.isBusy = true
+        #expect(throws: (any Error).self) { try player.perform([.init(key: 60, on: 0, off: 1), .init(key: 72, on: 0, off: 1, isSung: true)], at: 1005) }
         #expect(sent == [.init(at: 1005, message: [0x90, 60, 49]), .init(at: 1006, message: [0x80, 60, 64])])
     }
 

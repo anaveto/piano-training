@@ -33,6 +33,9 @@ import os
 
     /// The engine cannot start, as while someone calls.
     var isBusy = false
+    /// The first time takes a while: 30 ms to load the piano or the singer, 80 ms until the engine is on.
+    var isSlow = false
+    private func passes(_ seconds: Double) { if isSlow { Clock.now += seconds } }
     /// A plug that goes in or out, or a call, stops it.
     func isStopped() { stopEngine() }
     /// The sound service ends and begins again.
@@ -78,6 +81,7 @@ import os
     override func startEngine() throws {
         guard !isOn else { return }
         if isBusy || !isMade { throw Busy() }
+        passes(0.08)
         state.withLock { $0.isOn = true }
     }
     override func stopEngine() {
@@ -86,8 +90,16 @@ import os
         state.withLock { $0.isOn = false }
     }
     override func renew() { isMade = true }
-    override func loadPiano() throws { if isMade { state.withLock { $0.hasPiano = true } } }
-    override func loadSinger() throws { if isMade { state.withLock { $0.hasSinger = true } } }
+    override func loadPiano() throws {
+        guard isMade, !state.withLock({ $0.hasPiano }) else { return }
+        passes(0.03)
+        state.withLock { $0.hasPiano = true }
+    }
+    override func loadSinger() throws {
+        guard isMade, !state.withLock({ $0.hasSinger }) else { return }
+        passes(0.03)
+        state.withLock { $0.hasSinger = true }
+    }
     override func resetPiano() { state.withLock { ($0.held, $0.pedals) = ([], [:]) } }
 
     override var strike: @Sendable (_ status: UInt8, _ first: UInt8, _ second: UInt8, _ isSung: Bool) -> Void {

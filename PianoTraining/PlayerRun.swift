@@ -359,8 +359,6 @@ class PlayerRun {
             log.notice("the app plays nothing: no notes")
             return 0
         }
-        let now = Clock.now, late = onKeyboard ? 0 : latency
-        let begin = time.map { max(0.02, $0 - now - late) } ?? 0.15
         // The same key again needs a moment between; the singer's is another one.
         var next: [Int: Double] = [:]
         let notes = notes.sorted { $0.on > $1.on }.map { note in
@@ -371,6 +369,17 @@ class PlayerRun {
         func force(_ note: Sheet.Sounding) -> UInt8 { note.velocity.map { UInt8(min(127, max(1, $0))) } ?? strength }
         // The singer sounds from the piano if that has a voice to spare, else from the iPad.
         let there = onKeyboard ? notes.filter { !$0.isSung || midi.kawai.sings } : [], here = onKeyboard ? notes.filter { $0.isSung && !midi.kawai.sings } : notes
+        let isSung = here.contains(where: \.isSung)
+        // The time is taken once the iPad can play: until then a tenth of a second goes by at the first piece, and all of it sounded later than it was said to.
+        let isReady = Result {
+            #if !targetEnvironment(simulator)
+            if here.contains(where: { !$0.isSung }) { try loadPiano() }
+            if isSung { try loadSinger() }
+            if !here.isEmpty { try startEngine() }
+            #endif
+        }
+        let now = Clock.now, late = onKeyboard ? 0 : latency
+        let begin = time.map { max(0.02, $0 - now - late) } ?? 0.15
         if onKeyboard {
             for note in there.reversed() {
                 let channel: UInt8? = note.isSung ? 1 : nil
@@ -379,25 +388,20 @@ class PlayerRun {
             }
             sent = ((follows ? sent.notes : []) + there.filter { !$0.isSung }.map(\.key), (follows ? sent.sung : []) + there.filter(\.isSung).map(\.key), Clock.now + begin + last)
         }
-        let isSung = here.contains(where: \.isSung)
         if notes.contains(where: \.isSung) { log.notice("the singer sounds from \(isSung ? "the iPad" : "the piano", privacy: .public)") }   // no fault: for the log
         guard !here.isEmpty else { return now + begin }
-        #if !targetEnvironment(simulator)
-        if here.contains(where: { !$0.isSung }) { try loadPiano() }
-        if isSung { try loadSinger() }
-        try startEngine()
-        #endif
+        try isReady.get()
         let earlier = onKeyboard ? latency : 0
         var events: [(time: Double, status: UInt8, key: UInt8, force: UInt8, isSung: Bool)] = []
         for note in here { events += [(note.on - earlier, 0x90, UInt8(note.key), force(note), note.isSung), (note.off - earlier, 0x80, UInt8(note.key), 0, note.isSung)] }
         events.sort { ($0.time, $0.status) < ($1.time, $1.status) }
-        let strike = strike, until = until, before = striking, start = Clock.now, all = events
+        let strike = strike, until = until, before = striking, all = events
         striking = Task.detached(priority: .high) {
             if !follows { await before?.value }
             await withTaskCancellationHandler {
                 defer { for isSung in [false, true] { Set(all.filter { $0.isSung == isSung }.map(\.key)).forEach { strike(0x80, $0, 0, isSung) } } }
                 for event in all {
-                    guard (try? await until(start + begin + event.time)) != nil else { return }
+                    guard (try? await until(now + begin + event.time)) != nil else { return }
                     strike(event.status, event.key, event.force, event.isSung)
                 }
             } onCancel: { if follows { before?.cancel() } }
