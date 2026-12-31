@@ -1070,10 +1070,12 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
     all += [("a piece", .passages, false, true, { _ in }), ("passages, automatic", .passages, false, false, { _ in })]
     return all
 }()
-/// Progressions as they are at first: chords are looked for, without a beat.
-@MainActor let sought: [(name: String, subject: Subject, isCheckUp: Bool, part: Bool, set: (inout Settings) -> Void)] = [
-    ("progressions in free tempo, check-up", .harmony, true, false, { _ in }), ("progressions in free tempo, automatic", .harmony, false, false, { _ in }), ("progressions in free tempo, chosen", .harmony, false, false, { $0.autoHarmony = false }),
-    ("progressions in free tempo, heard first", .harmony, false, false, { $0.listens = true })]
+/// Progressions as they are at first: chords are looked for, without a beat. Some with several chords: one alone is over with its first stroke, and has no middle.
+@MainActor let sought: [(name: String, subject: Subject, isCheckUp: Bool, part: Bool, set: (inout Settings) -> Void)] = {
+    let several: (inout Settings) -> Void = { ($0.harmony.chosen, $0.harmony.progressions, $0.harmony.voicings) = (true, ["I-V-vi-IV", "I-IV-V-I"], [.close]) }
+    return [("progressions in free tempo, check-up", .harmony, true, false, several), ("progressions in free tempo, automatic", .harmony, false, false, several),
+            ("progressions in free tempo, chosen", .harmony, false, false, { several(&$0); $0.autoHarmony = false }), ("progressions in free tempo, heard first", .harmony, false, false, { several(&$0); $0.listens = true })]
+}()
 
 /// A key that is struck again before it was told as up: both releases come with the second one. The first stroke lasts until the second at the longest, and
 /// no rest after them finds the key down, in a piece and in every training with rests; what is heard again and what an improvisation keeps of it has its end too.
@@ -2192,7 +2194,9 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
         let (reader, player, statistics, _) = session(.chords, settings), trainer = ChordTrainer(player, statistics, reader.course)
         trainer.enter(); trainer.start(settings)
         guard let chord = trainer.chord else { odd.append("\(way): no chord"); continue }
-        let keys = chord.notes.map(\.key), wrong = keys.last! + 1
+        let keys = chord.notes.map(\.key)
+        // Neither it nor the key above it is a tone of the chord: over Dm/B♭ the next key is a B♭.
+        let wrong = (keys.last! + 1...keys.last! + 12).first { key in !keys.contains { (key - $0) % 12 == 0 || (key + 1 - $0) % 12 == 0 } }!
         func press(_ keys: [Int]) { keys.forEach { trainer.key($0, true) } }
         func lift(_ keys: [Int]) { keys.forEach { trainer.key($0, false) } }
         func pause(_ seconds: Double = 0.1) { trainer.stop(); wait(seconds); trainer.start(settings) }

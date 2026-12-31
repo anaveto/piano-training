@@ -3403,6 +3403,11 @@ final class SightReader {
     /// The next exercise has its turn from the end of the last bar on: the page goes there, and the beats between them are counted.
     private func turnOver(_ time: Double) {
         while playing + 1 < passages.count, time >= passages[playing].end, !stops(passages[playing]) {
+            // What stands there already begins from its end on, which nobody knew before.
+            if passages[playing].isFree, answered <= playing {
+                close(passages[playing])
+                guard playing + 1 < passages.count else { return }
+            }
             playing += 1
             from = 0
             counted = gap(before: passages[playing], after: passages[playing - 1])
