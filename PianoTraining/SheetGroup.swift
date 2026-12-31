@@ -204,7 +204,7 @@ extension Sheet {
                 let other = plan(rows[next], actual, normal, inside), before = wide.parts.reduce(0) { $0 + $1.count }
                 wide = Row(parts: wide.parts + rows[next].parts, events: wide.events.lowerBound...before + rows[next].events.upperBound)
                 used.append(next)
-                let notes = count(wide), isAlike = other?.group.actual == alone?.group.actual
+                let notes = count(wide), isAlike = other?.group.actual == alone?.group.actual && other?.group.unit == alone?.group.unit
                 if let own = plan(wide, actual, normal, inside), isWhole(own), !isWhole(alone) || !isWhole(other) || own.pieces.count == 1 && (isTied || notes == own.group.actual && (actual != nil || !isAlike)) { found = (wide, own) }
                 if isWhole(alone), !isTied, actual.map({ notes >= $0 }) ?? isAlike { break }
             }

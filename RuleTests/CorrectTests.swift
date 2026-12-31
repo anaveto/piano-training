@@ -276,7 +276,7 @@ struct CorrectTests {
         page = sheet([(0, "C5:2 C5:4 D5:4 E5:8 | E5:8 F5:4 G5:4 A5:4. | C5:1"), (1, "C3:1 | C3:1 | C3:1")])
         let last = at(1, 4), next = at(2, 1), rows = PageRows(bars: [0..<3]) { Double($1) }
         #expect(page.begins == [0, 2160, 4080, 6000] && page.begins == page.fitted.begins)
-        #expect(from(1, 4, to: 2, 1) == Pick(last.notes.union(next.notes)))
+        #expect(page.chosen(from(1, 4, to: 2, 1)).map { [$0.spot.bar + 1, $0.spot.event + 1] } == [[1, 4], [2, 1]])
         for (one, isOn, other) in [(last, true, next), (next, false, last)] {
             #expect(page.stepped(one, Step(size: .note, isUpright: false, isOn: isOn), rows: rows, tick: nil).choice == other)
         }
@@ -290,8 +290,8 @@ struct CorrectTests {
     @Test mutating func groupsStayInTheirBars() throws {
         page = sheet([(0, "C5:2. C5:8 D5:8 E5:8 | E5:8 F5:8 G5:8 A5:2."), (1, "C3:1 | C3:1")])
         let six = from(1, 2, to: 2, 3)
-        // Of two and one over the line three are offered, of three and three again three for each bar.
-        #expect(page.offer(on: from(1, 3, to: 2, 1))?.actual == 3 && page.offer(on: six)?.actual == 3)
+        // Of two and one over the line three are offered, of one and two as well, of three and three again three for each bar.
+        for (choice, count) in [(from(1, 3, to: 2, 1), 3), (from(1, 4, to: 2, 2), 3), (from(1, 3, to: 2, 3), 5), (six, 3)] { #expect(page.offer(on: choice).map { [$0.actual, $0.unit] } == [count, 8]) }
         #expect(try page.group(3, on: six) == "One group: 3 eighths in the time of 2.")
         #expect(page.group(of: at(1, 2))?.actual == 3 && page.bars.allSatisfy { !$0.voices[0].events.contains { $0.length.groups.contains { $0.over != nil } } })
         #expect(try page.group(6, on: six).hasSuffix(", over the bar line.") && page.group(of: at(2, 1))?.actual == 6)
