@@ -158,11 +158,12 @@ import Testing
         try await drawn.settle()
     }
 
-    /// Takes something out of the menu of a row; its button is only a part of the row.
+    /// Takes something out of the menu of a row; its button is only a part of the row, or stands beside the name as one of its own.
     func choose(_ name: String, from row: String, _ place: SourceLocation = #_sourceLocation) async throws {
-        try await scroll(to: row, .button, begins: true, place)
-        guard let it = one(row, .button, begins: true) else { return }
-        let own = drawn.views(UIButton.self).map { $0.convert($0.bounds, to: drawn.window) }.first { it.frame.contains(CGPoint(x: $0.midX, y: $0.midY)) }
+        try await scroll(to: row, begins: true, place)
+        guard let it = one(row, .button, begins: true) ?? one(row, begins: true) else { return }
+        let own = it.traits.contains(.button) ? drawn.views(UIButton.self).map { $0.convert($0.bounds, to: drawn.window) }.first { it.frame.contains(CGPoint(x: $0.midX, y: $0.midY)) }
+            : all.filter { $0.traits.contains(.button) && $0.frame.midX > it.frame.midX && $0.frame.maxY > it.frame.minY }.map(\.frame).min { $0.minY < $1.minY }
         guard let own else { return _ = Issue.record("\(row) has no menu; \(it.frame)", sourceLocation: place) }
         try await hand.fingerTap(at: CGPoint(x: own.midX, y: own.midY))
         try await tap(name, [], place)
