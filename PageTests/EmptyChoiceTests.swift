@@ -17,11 +17,12 @@ import Testing
         #expect(app.one("Automatic practice", .button)?.traits.contains(.notEnabled) == !hasOther)
         if hasOther {
             try await app.tap("Automatic practice")
-            try await app.see(Subject.theory.title)
+            // Its area stands behind its name.
+            try await app.see(Subject.theory.title, begins: true)
             try await app.tap("Begin now")
             try await app.tap("Next training")
             try await app.see("Done")
-            #expect(app.one(Subject.technique.title) == nil)
+            #expect(app.one(Subject.technique.title, begins: true) == nil)
         }
         try await app.close()
     }
