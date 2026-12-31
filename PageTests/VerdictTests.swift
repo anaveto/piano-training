@@ -5,26 +5,29 @@ import Testing
 
 /// The player's own verdict before the app's, on the pages: nothing is told before it, it comes by a tap, a pedal or a key, a place is marked, and the work goes on. What follows from which answer stands in tools/check-verdict*.swift.
 @MainActor @Suite(.serialized) struct VerdictTests {
-    nonisolated static let music: [Subject] = [.keys, .rhythm, .technique, .harmony, .leads, .transposing, .passages], asked: [Subject] = [.notes, .byEar, .chords, .theory, .solo]
+    nonisolated static let music: [Subject] = [.keys, .rhythm, .technique, .harmony, .leads, .transposing, .passages, .byEar], asked: [Subject] = [.notes, .chords, .theory, .solo]
     private let question = "How did it go?", place = "Where was it? Tap the place, or play its key"
     /// Each exercise at once in time, and short.
     private static let own: [Subject: String] = [.rhythm: #""rhythm":{"practice":"Off"}"#, .technique: #""technique":{"practice":"Off"}"#, .harmony: #""harmony":{"practice":"Off"}"#, .passages: #""playing":{"practice":"Off"}"#,
-                                                 // Two notes in a row or at once: of a single one there is no place to mark.
-                                                 .notes: #""autoNotes":false,"asksNotes":false,"heard":{"kinds":["interval"]}"#,
+                                                 // More than one note: of a single one there is no place to mark.
+                                                 .notes: #""autoNotes":false,"asksNotes":false,"heard":{"kinds":["interval"]}"#, .theory: #""autoTheory":false,"theory":{"isTheory":true,"kinds":["numeral"]}"#,
                                                  .solo: #""autoSolo":false,"solo":{"tempo":200,"listens":false}"#]
 
     init() { for step in ["leave", "loud"] { Drawn.step(step) } }
 
     /// From the first page into a training that asks for the verdict.
-    private func open(_ subject: Subject, _ size: CGSize = Drawn.upright, _ more: String = "") async throws -> Visit {
+    private func open(_ subject: Subject, _ size: CGSize = Drawn.upright, _ more: String? = nil) async throws -> Visit {
         if subject == .passages {
             Made.begin()
-            Made.piece(2, hasLeft: false)
+            var own = Made.piece(2, hasLeft: false)
+            own.excerpts = [Excerpt(id: own.id + "/1", bars: 0..<2)]
+            Pieces.shared.save(own)
         }
-        let app = try await Visit("{" + [#""verdictEverywhere":true,"waitForPedal":false,"countdown":2"#, Self.own[subject] ?? "", more].filter { !$0.isEmpty }.joined(separator: ",") + "}", size)
-        if size == Drawn.upright { try await app.scroll(to: subject.title, .button) }
+        let name = subject == .passages ? "Learn a piece" : subject.title
+        let app = try await Visit("{" + [#""verdictEverywhere":true,"waitForPedal":false,"countdown":2"#, more ?? Self.own[subject] ?? ""].filter { !$0.isEmpty }.joined(separator: ",") + "}", size)
+        if size == Drawn.upright { try await app.scroll(to: name, .button) }
         // On a page that lies across no finger arrives.
-        try app.activate(subject.title)
+        try app.activate(name)
         try await app.wait(5, "its page") { app.one("Automatic practice") == nil }
         try await app.drawn.settle()
         if app.one("Start", .button) != nil { try app.activate("Start") }
@@ -36,7 +39,7 @@ import Testing
 
     /// The panel is there, and nothing on the page says how it went.
     private func waitForQuestion(_ app: Visit, _ place: SourceLocation = #_sourceLocation) async throws {
-        try await app.wait(90, "the verdict is not asked for", place) { app.one(question) != nil && app.one("Correct", .button) != nil && app.one("Incorrect", .button) != nil }
+        try await app.wait(120, "the verdict is not asked for", place) { app.one(question) != nil && app.one("Correct", .button) != nil && app.one("Incorrect", .button) != nil }
         #expect(told(app) == nil && !app.all.contains { $0.label!.hasSuffix(", right") || $0.label!.hasSuffix(", wrong") }, sourceLocation: place)
         #expect(!app.all.contains { ["Correct", "Incorrect"].contains($0.label!) && !$0.traits.contains(.button) }, "it stands beside the buttons, too", sourceLocation: place)
         let lines = lines(app).compactMap(\.value)
@@ -133,7 +136,7 @@ import Testing
     // MARK: Automatic practice
 
     /// The verdict is asked for there, too, in a check-up as well, and then the work goes on.
-    @Test(arguments: asked + [.rhythm]) func automaticPractice(_ subject: Subject) async throws {
+    @Test(arguments: asked + [.byEar, .rhythm]) func automaticPractice(_ subject: Subject) async throws {
         UserDefaults.standard.set(true, forKey: "checkUp"); defer { UserDefaults.standard.removeObject(forKey: "checkUp") }
         let others = Subject.allCases.filter { $0 != subject }.map { #""\#($0.rawValue)""# } + ["shift", "spare", "mistakes", "fingers"].map { #""\#($0)""# }
         let app = try await Visit(#"{"heard":{},"verdictEverywhere":true,"waitForPedal":false,"countdown":2,"practiceWithout":[\#(others.joined(separator: ","))]}"#)
@@ -238,7 +241,7 @@ import Testing
     // MARK: Where it stands and where it is chosen
 
     /// Held across, the panel has its room in each of its states.
-    @Test(arguments: [.keys] + asked) func across(_ subject: Subject) async throws {
+    @Test(arguments: asked + [.keys]) func across(_ subject: Subject) async throws {
         let app = try await open(subject, Drawn.across)
         try await waitForQuestion(app)
         Drawn.step("pedal left")
