@@ -28,12 +28,16 @@ struct KeyboardCard: View {
         return Button { if !isConnected { midi.select(Keyboard(id: paired.id, name: paired.name, online: false)) } } label: {
             HStack(spacing: 8) {
                 if isConnected { Image(systemName: "checkmark.circle.fill").foregroundStyle(Color.good) }
-                Text(paired.name).foregroundStyle(Color.primary).bold(isUsed)
-                Text(state).foregroundStyle(Color.secondary)
+                let name = Text(paired.name).foregroundStyle(Color.primary).bold(isUsed), told = Text(state).foregroundStyle(Color.secondary)
+                // In a small window with large text one below the other: no word is broken.
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 8) { name; told }
+                    VStack(alignment: .leading, spacing: 0) { name; told }
+                }
             }
-            .padding(.horizontal, 14).frame(minHeight: height)
-            .background(isConnected ? Color.paper : .clear, in: .capsule)
-            .contentShape(.capsule)
+            .padding(.horizontal, 14).padding(.vertical, 6).frame(minHeight: height)
+            .background(isConnected ? Color.paper : .clear, in: .rect(cornerRadius: height / 2))
+            .contentShape(.rect(cornerRadius: height / 2))
         }
         .buttonStyle(.plain)
         .accessibilityElement(children: .ignore)
