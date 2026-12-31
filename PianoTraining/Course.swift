@@ -227,6 +227,7 @@ final class Course {
             made = (settings, wanted)
             list(settings, wanted: Set(wanted))
         }
+        settleCheckUp()
         if [.harmony, .technique, .passages].contains(subject) { reopen() }
         fill()
     }

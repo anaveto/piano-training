@@ -91,7 +91,7 @@ extension Settings {
         (metronome, earMetronome) = (first.metronome, first.earMetronome)
         (lineSize, showsBar, showsTask) = (first.lineSize, first.showsBar, first.showsTask)
         (cursor, scroll, scoresBars, longest) = (first.cursor, first.scroll, first.scoresBars, first.longest)
-        (countdown, countWait, weakBeat, gap, gapSame) = (first.countdown, first.countWait, first.weakBeat, first.gap, first.gapSame)
+        (countdown, countWait, countsFree, weakBeat, gap, gapSame) = (first.countdown, first.countWait, first.countsFree, first.weakBeat, first.gap, first.gapSame)
         (divides, divideBelow, divideLeast, divideMost, betweenBeat) = (first.divides, first.divideBelow, first.divideLeast, first.divideMost, first.betweenBeat)
         (autoAhead, ahead, reach, shortest) = (first.autoAhead, first.ahead, first.reach, first.shortest)
         (judgeTiming, timing, judgeLength, length) = (first.judgeTiming, first.timing, first.judgeLength, first.length)
@@ -633,7 +633,7 @@ struct StrictRows: Rowed {
                    usual: first.aloneShare, $settings.aloneShare, 0...100, step: 5) { "\($0)% of the note" }
             Number("Too short: always when let go earlier than", "The most that a note may end before its time, however long it is. Lower is stricter.",
                    usual: first.mostEarly, $settings.mostEarly, 300...5000, step: 100) { "\($0) ms before the end" }
-            Number("Too short: before the same key again", "When the same key comes again, the finger has to lift first. The note may end this much earlier and stays green.",
+            Number("Too short: before the same key again", "When the same key comes again as a note ends, the finger has to lift first. The note may end this much earlier and stays green. If the key is struck before the note's end, by either hand, any length is right.",
                    usual: first.repeatLift, $settings.repeatLift, 0...2000, step: 50) { "\($0) ms" }
             Number("Too long: fast notes", "A note shorter than this may be held too long by as much as a note of this length, but by no more than the share below. Higher is easier.",
                    usual: first.shortest, $settings.shortest, 0...3000, step: 50) { "\($0) ms" }
@@ -682,6 +682,7 @@ struct BeatRows: Rowed {
             Toggle(.earMetronome, isOn: $settings.earMetronome)
             Number("Count before the start", "How many beats tick before the music begins, and before it goes on after a pause. \(Waits.about)", usual: first.countdown, $settings.countdown, 1...16, text: Waits.name)
             Seconds("Wait before the count", "The silence between the start and the first of these beats.", usual: first.countWait, $settings.countWait, least: 0)
+            Toggle("Count before free tempo", "Beats tick before a round in free tempo, too. Off: it has no beat to keep, so it waits for your first key at once. By ear nothing is counted in free tempo.", isOn: $settings.countsFree)
             MetronomeBeatVolume()
             MetronomeSubdivisionVolume()
             SameSoundRow()
@@ -730,7 +731,7 @@ struct LookRows: Rowed {
             Toggle("Colors for a whole bar, when the next one begins", "This way they do not distract you while you play a bar. Off: each note is colored at once.", isOn: $settings.scoresBars)
             Toggle("What to play, in a line above the music", "One sentence that says what the exercise asks of you.", isOn: $settings.showsTask)
             // The lines are engraved for the whole width: larger ones would not fit on the page.
-            Number("Size of the music", "How wide a line of music is on the page. Smaller leaves room for more lines.", usual: first.lineSize, $settings.lineSize, 40...100, step: 5) { "\($0)% of the width" }
+            Number("Size of the music", "How large the notes are: how wide a line of music is on the page. Smaller leaves room for more lines.", usual: first.lineSize, $settings.lineSize, 40...100, step: 5) { "\($0)% of the width" }
             Number("Exercises ready, automatic mode", "How many exercises are on the page in advance, more where there is room. With fewer, a result changes sooner what comes next.", usual: first.autoAhead, $settings.autoAhead, 2...12) { "\($0)" }
             Number("Exercises ready, chosen keys", "The same when the app does not choose what comes.", usual: first.ahead, $settings.ahead, 2...12) { "\($0)" }
         }

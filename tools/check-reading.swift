@@ -15,11 +15,17 @@ func percent() -> Settings {
 
 /// How long a plain note has to sound, in seconds, by the words of the rule and not by the app's code: longer than the next shorter length in the
 /// exercise by 15 % of the difference, but at most 60 % of itself; into its last beat, at most 75 %; and no more than 1.2 s early. Before the same key it
-/// may be let go 0.4 s ahead. In every case a fifth of it, and the last of tied notes, but for the 0.1 s before the same key.
+/// may be let go 0.4 s ahead. In every case a fifth of it, and the last of tied notes, but for the 0.1 s before the same key. As short as one likes where the key
+/// is struck before its end.
 func asked(_ press: Press, _ piece: Piece, tick: Double, next: Double = 0.15, most: Double = 0.6, isAgain: Bool) -> Double {
     let notes = piece.notes.filter { $0.key == press.key && abs(1000 + Double($0.start) * tick - press.on) < 0.001 && $0.end > $0.start }
     // The other hand may strike the same key again before the note is over.
-    let long = notes.max { $0.end < $1.end }!, length = press.off - press.on, beat = Double(piece.isCompound ? 3 * piece.beat : Piece.quarter) * tick
+    let long = notes.max { $0.end < $1.end }!, length = press.off - press.on
+    // Then any length is right, and so it is for a small note, an ornament or a tremolo that needs the key.
+    if piece.notes.contains(where: { $0.touch == .grace ? $0.key == press.key && $0.end == $0.start && long.start < $0.start && $0.start <= long.end
+        : $0.key == press.key && long.start < $0.start && $0.start < long.end || $0.ornament.map { $0.above.union($0.below).contains(press.key) } == true && $0.start < long.end && long.start < $0.end })
+        || piece.extras.contains(where: { $0.keys.contains(press.key) && $0.start < long.end && long.start < $0.end }) { return 0 }
+    let beat = Double(piece.isCompound ? 3 * piece.beat : Piece.quarter) * tick
     let shorter = piece.notes.filter { $0.key > 0 && $0.end > $0.start && $0.touch != .grace && $0.touch != .ornament }.map { Double($0.end - $0.start) * tick }.filter { $0 < length - 0.0001 }.max()
     var least = shorter.map { min($0 + next * (length - $0), most * length) } ?? 0
     if length > beat + 0.0001 { least = max(least, min(length - beat + next * beat, 0.75 * length)) }

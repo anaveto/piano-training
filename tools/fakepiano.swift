@@ -30,10 +30,13 @@ func playing() throws -> MIDIEndpointRef { try need(sources.first { $0.name == s
 var pedalFree = DispatchTime.now()
 var inputs: [String: MIDIEndpointRef] = [:]
 
+/// The clock of the small one stands here, as that of the real SMK25Mini does by Bluetooth: all that it sends has this stamp.
+var standing: Double?
+
 /// `time`: when it was meant to be, in seconds of the host clock; the timer comes up to 2 ms later.
 func send(_ bytes: [UInt32], _ source: MIDIEndpointRef, at time: Double? = nil) {
     var list = MIDIEventList()
-    let packet = MIDIEventListInit(&list, ._1_0)
+    let packet = MIDIEventListInit(&list, ._1_0), time = (isSmall ? standing : nil) ?? time
     _ = MIDIEventListAdd(&list, 1024, packet, time.map { UInt64($0 * 1e9 * Double(timebase.denom) / Double(timebase.numer)) } ?? 0, bytes.count, bytes)
     MIDIReceivedEventList(source, &list)
 }
@@ -445,6 +448,8 @@ func obey(_ line: String) throws {
     case "shaded": flat = false
     case "even": uneven = false
     case "turned": turned = true
+    case "stands": standing = Double(mach_absolute_time()) * Double(timebase.numer) / Double(timebase.denom) / 1e9
+    case "goes": standing = nil
     case "silent": silent = true
     case "loud": silent = false
     case "quit": exit(0)

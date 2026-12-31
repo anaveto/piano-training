@@ -9,6 +9,7 @@ One tap on the home page, and the app leads through all trainings. It finds the 
 - **Bars that the player added.** Exercises from a photo, a piece or written by hand, and passages marked in a piece, come after that: each of them, every day until it is learned.
 - **Without end.** All the time that is left goes to what never runs out: Sight reading, the melodies of Playing by ear, Improvisation, Lead sheets and Transposing at sight, in turn, longer and harder the better they go.
 - **About five minutes.** Then another training comes. What is begun is finished with all its tries, also after five minutes. After it something new of the same area begins only if that brings the end nearer to five minutes, by how long such a thing takes the player: an exercise, a melody, a piece of music at sight or a question. As soon as nothing new follows, the page says "ends with this exercise". The time can be set.
+- **What is named is what begins,** on the first page and on the card. If the system closed the app in the middle of a training, that one goes on and is named there. If the settings or another keyboard take the named one away, the card names another one at once.
 - **Short days.** What a day did not reach comes first on the next one, and so do the keys that failed in an exercise.
 - **What goes wrong in music**, such as octaves, a rhythm of 3 against 2 or a kind of chord, comes on the next turn of the training that helps with it.
 - **Chord symbols.** Progressions and Lead sheets begin as soon as the chords of their first exercise can be read. For `V I` in C these are two chords. Until then Improvisation has only two notes, the same over all chords.
@@ -21,7 +22,7 @@ One tap on the home page, and the app leads through all trainings. It finds the 
 - In a check-up each exercise has one practice round in a session.
 - Sight reading, Transposition, Improvisation and Lead sheets begin in time, as they are about what is met for the first time.
 - What is played by ear has no practice round: at first it is found in free tempo, with a count-off and a beat only where “Free tempo” is off. A check-up goes on in the same way.
-- At first the practice round is in free tempo. A round in free tempo ends when the player presses Done or the pedal, whatever was played in it.
+- At first the practice round is in free tempo. Nothing is counted off before a round in free tempo: it waits for the first key. “Count before free tempo” in the settings switches a count-off on. A round in free tempo ends when the player presses Done or the pedal, whatever was played in it.
 - The graded rounds of a new exercise begin at 60 beats a minute. After a mistake come four rounds in free tempo, then 40; after another one four more, then 20. If that fails too, it rests until the next day after four last rounds in free tempo.
 - The first tempo and the number of rounds in free tempo can be changed. The practice round can be with the metronome, or left out.
 
@@ -52,13 +53,14 @@ In all other trainings 80 to 90% are to be right. Tempo and difficulty follow th
 - It takes five minutes at most, a setting, alone and in Automatic practice: no exercise begins that would go past it, as long as it is and at the pace of those before it. What was found counts. Pauses do not count, nor do exercises in which no key is pressed.
 - Each exercise is read in free tempo first, then graded. Sight reading, Transposition and Lead sheets begin with the beat, and what is played by ear goes on as at any other time.
 - The per cent say how much of it is done, by what is most likely asked still.
+- One that was left open goes on the next time. If nothing is left to ask, it is over, and the training begins.
 - It can be done again at any time. "Skip the check-up" leaves it out: the training begins with what was found until then.
 
 ## Starting and pausing
 
 - In every training the middle pedal starts, pauses and goes on, or another pedal that is chosen. The page says so while it waits: “Press the play button in the top right (or the middle pedal) to start. Press it again to pause.” The same question or exercise waits, too, also while a setting is changed that does not touch it.
 - Every page opens without a keyboard, with its settings and results. What needs keys says "Keyboard disconnected" and begins once there is one. Questions that are answered by a tap run without one.
-- Sheet music goes on where it was paused, and Improvisation with the bar in which it was paused. Both count off before it.
+- Sheet music goes on where it was paused, and Improvisation with the bar in which it was paused. Both count off before it, but not before a round in free tempo.
 - In a break "Once more" begins the exercise anew. In a check-up "I can't play this" stands in place of "Skip".
 - The right pedal, if it is chosen, does not pause where it is part of the playing: sheet music and Improvisation. The Pause button does it there.
 - In a round in free tempo the pedal says that the player is done, as the Done button does. While something heard is looked for, it plays the same once more. The Pause button pauses both.

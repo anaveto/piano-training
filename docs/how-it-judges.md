@@ -39,7 +39,7 @@ Signs and colors can be switched off.
 ## How long a note is held
 
 - **Short.** A note is short when it does not last clearly longer than the next shorter value: a quarter longer than an eighth, a half longer than a quarter. At 60 beats a minute a quarter is green from 0.58 to 1.4 seconds.
-- **The same key again.** Before it, 0.4 seconds are free to lift the finger.
+- **The same key again.** Before it, 0.4 seconds are free to lift the finger. Where the key is struck again before the note ends, by the other hand, another voice or an ornament, the note may be as short as you like.
 - **Long.** A note is long when it is held on for more than half of its length, a long note for more than half a second.
 - **Staccato** is green up to three quarters of the length.
 - **Tenuto** has to last for 60% of the length, whatever stands beside it.
@@ -136,7 +136,7 @@ The player's own verdict can come before the app's, in every training or in some
 - An exercise or answer then ends without a color or a word. The player says whether it was right, and if not, marks where: with a tap on the note, in Improvisation on the chord, or with its key on the piano.
 - Then the app shows its own verdict beside it, with its reasons and how many of the mistakes were found.
 - Levels, tempo and Automatic practice go by the app's verdict alone.
-- In practice rounds nothing is judged, and of what is looked for by ear in free tempo each key says at once whether it was right: there the player is not asked. While the player is asked, there is no Skip.
+- In practice rounds nothing is judged, and of what is looked for by ear in free tempo each key says at once whether it was right: there the player is not asked. “Skip” goes on without the player's verdict; the app's counts all the same.
 
 ## What is not judged
 
