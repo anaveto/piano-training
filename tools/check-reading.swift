@@ -1,6 +1,6 @@
 // Plays every exercise in every key to the judge and compares the colours with what was played.
 //   tools/session/build.sh OUT tools/check-reading.swift -O     with the keys of tools/player.swift
-//   check-reading BANKS GRADE...
+//   check-reading [BANKS GRADE...]     without them each grade of the banks beside it: a run that names none would check nothing
 // Grade 1 is the piece with slurs and staccato in sight-reading/marks, made into a bank by make-bank.py.
 import Foundation
 
@@ -56,7 +56,7 @@ func asked(_ press: Press, _ piece: Piece, tick: Double, next: Double = 0.15, mo
 }
 
 @MainActor func check(_ grade: Int) throws {
-    let bank = try Bank(URL(fileURLWithPath: CommandLine.arguments[1] + "/Bach-\(grade).bank"))
+    let bank = try Bank(URL(fileURLWithPath: (CommandLine.arguments.dropFirst().first ?? ".") + "/Bach-\(grade).bank"))
     var bad: [String: Int] = [:], pieces = 0, marked = 0, repeats = 0, worded = 0, apart = 0, pressedInRests = 0, tried = 0, generator = SystemRandomNumberGenerator()
     func expect(_ name: String, _ ok: Bool) { if !ok { bad[name, default: 0] += 1 } }
     for (index, entry) in bank.entries.enumerated() where index % 4 == grade / 2 % 4 {
@@ -293,7 +293,7 @@ func asked(_ press: Press, _ piece: Piece, tick: Double, next: Double = 0.15, mo
     if grade != 1 { bad["notes with legato or staccato"] = marked == 0 ? nil : marked }
     say(bad.isEmpty, "grade \(grade): \(pieces) pieces, \(repeats) notes repeated at once, staves apart \(apart) times, \(pressedInRests) keys in rests, \(tried) repeats by own settings, \(worded) with words \(bad)")
 }
-for grade in CommandLine.arguments.dropFirst(2).map({ Int($0)! }) { try MainActor.assumeIsolated { try check(grade) } }
+for grade in CommandLine.arguments.count > 2 ? CommandLine.arguments.dropFirst(2).map({ Int($0)! }) : [2, 4, 6, 8, 10] { try MainActor.assumeIsolated { try check(grade) } }
 let names = (0..<30).map { MusicKey(rawValue: $0).name }.joined(separator: " ")
 say(names == "C♭ G♭ D♭ A♭ E♭ B♭ F C G D A E B F♯ C♯ A♭m E♭m B♭m Fm Cm Gm Dm Am Em Bm F♯m C♯m G♯m D♯m A♯m", names)
 var spelled = true

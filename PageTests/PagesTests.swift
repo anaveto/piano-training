@@ -34,11 +34,12 @@ import Testing
             drawn.window.traitOverrides.preferredContentSizeCategory = UIContentSizeCategory(room.1)
             if room.0.width < 600 { drawn.window.traitOverrides.horizontalSizeClass = .compact }
             var isPictured = false
-            let cut = try await drawn.cutWords { _ in
-                if !isPictured, !drawn.faults.isEmpty, let own = drawn.picture.pngData() { Attachment.record([UInt8](own), named: "over \(place?.title ?? "Home") \(Int(room.0.width)) \(room.1).png"); isPictured = true }
-                for one in drawn.faults { print("OVER \(place?.title ?? "Home") \(Int(room.0.width)) \(room.1): \(one)") }
+            let cut = try await drawn.cutWords { screen in
+                let faults = drawn.faults
+                if !isPictured, !faults.isEmpty, let own = drawn.picture.pngData() { Attachment.record([UInt8](own), named: "over \(place?.title ?? "Home") \(Int(room.0.width)) \(room.1).png"); isPictured = true }
+                #expect(faults.isEmpty, "screen \(screen)")
             }
-            for one in cut.sorted() { print("CUT \(place?.title ?? "Home") \(Int(room.0.width)) \(room.1): \(one)") }
+            #expect(cut.isEmpty, "\(cut.sorted())")
         }
     }
 
@@ -53,7 +54,8 @@ import Testing
         }, Drawn.upright)
         try await drawn.settle()
         let cut = drawn.seen
-        #expect(cut.count == 3 && cut.contains("12:13 to 14:15") && cut.contains("Scales and exercises") && cut.contains { $0.contains("|") }, "\(cut)")
+        // The narrow one breaks at each of its lines.
+        #expect(cut.filter { !$0.contains("|") } == ["12:13 to 14:15", "Scales and exercises"] && cut.contains { $0.contains("|") }, "\(cut)")
         drawn.forget()
         drawn.close()
     }
