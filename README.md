@@ -60,6 +60,7 @@ One tap, and the app leads you through the trainings.
 - The first time, a training begins with a check-up of what you know.
 - Each training has a few minutes a day, on your weakest area in it. Then come the bars that you added, and sight reading, playing by ear and improvisation for as long as you like.
 - Each exercise begins with an ungraded practice round.
+- "Too easy" and "Too hard" stand beside everything: one press, and the next harder step or the one before comes.
 - Scales and exercises, rhythms and your pieces have to be perfect before they get faster. Elsewhere the difficulty changes so that you get 80 to 90% right.
 
 | ![Notes and chords by ear: the staff with the keys that were struck, all green, and below it the four chords, D, A, Bm, G, and 100% right](docs/pictures/question.png) | ![Statistics: a bar chart of the practice time of seven days in the colors of the trainings, and below it the total time, the days with practice and the days in a row](docs/pictures/statistics.png) |

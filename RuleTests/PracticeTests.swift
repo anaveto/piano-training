@@ -335,6 +335,8 @@ extension [Subject: Course] { @MainActor func flush() { values.forEach { $0.flus
 /// A session of Automatic practice whose trainings are opened, paused and ended as by their pages (AutomaticView, SightReadingView, WorkPage).
 @MainActor final class Rounds {
     let practice: Practice, statistics: Statistics, courses: [Subject: Course], player = Player()
+    /// One training opened by itself, with what is chosen by hand.
+    private var alone: Settings?
     private(set) var engine: any Engine
     private(set) var hand: Hand?
 
@@ -351,6 +353,17 @@ extension [Subject: Course] { @MainActor func flush() { values.forEach { $0.flus
     func begin(started: Bool = true) {
         practice.begin(started: started)
         guard practice.stage == .training, let subject = practice.block?.subject, let course = courses[subject] else { return }
+        run(subject, course)
+    }
+
+    /// From its own page instead of Automatic practice.
+    func open(_ subject: Subject, _ settings: Settings) {
+        alone = settings
+        run(subject, courses[subject]!)
+    }
+
+    private func run(_ subject: Subject, _ course: Course) {
+        let settings = alone ?? practice.settings, waits = alone == nil && practice.waits
         hand = nil
         switch subject {
         case .notes: ask(EarTrainer(player, statistics, course))
@@ -360,38 +373,44 @@ extension [Subject: Course] { @MainActor func flush() { values.forEach { $0.flus
             let own = Soloist(player, statistics, course)
             engine = own
             own.enter()
-            own.isOver = { [practice] in
-                guard practice.isOver() else { return false }
-                Task { practice.finish(share: own.accuracy) }
-                return true
+            if alone == nil {
+                own.isOver = { [practice] in
+                    guard practice.isOver() else { return false }
+                    Task { practice.finish(share: own.accuracy) }
+                    return true
+                }
             }
-            own.start(practice.settings, waiting: practice.waits)
+            own.start(settings, waiting: waits)
         default:
             let own = SightReader(player, statistics, course)
             engine = own
             hand = Hand(own, statistics)
-            own.isOver = { [practice] in practice.isOver(after: $0) }
-            own.onEnd = { [practice] in practice.finish(share: own.accuracy) }
-            own.start(practice.settings, waiting: practice.waits)
+            if alone == nil {
+                own.isOver = { [practice] in practice.isOver(after: $0) }
+                own.onEnd = { [practice] in practice.finish(share: own.accuracy) }
+            }
+            own.start(settings, waiting: waits)
         }
     }
 
     private func ask(_ own: any Asking) {
         engine = own
-        own.isOver = { [practice] in
-            guard practice.isOver() else { return false }
-            Task { practice.finish(share: own.score.answers == 0 ? nil : Double(own.score.right) / Double(own.score.answers)) }
-            return true
+        if alone == nil {
+            own.isOver = { [practice] in
+                guard practice.isOver() else { return false }
+                Task { practice.finish(share: own.score.answers == 0 ? nil : Double(own.score.right) / Double(own.score.answers)) }
+                return true
+            }
         }
         own.enter()
-        if !practice.waits { own.start(practice.settings) }
+        if alone != nil || !practice.waits { own.start(alone ?? practice.settings) }
     }
 
     /// The pedal, after a pause or at the beginning.
     func goOn() {
         practice.practise()
         switch engine {
-        case let own as any Asking: own.start(practice.settings)
+        case let own as any Asking: own.start(alone ?? practice.settings)
         case let own as SightReader: own.resume()
         case let own as Soloist: own.toggle()
         default: break

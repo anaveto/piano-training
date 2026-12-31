@@ -786,7 +786,7 @@ final class SightReader {
     }
 
     /// What an exercise is in the path of its training.
-    private func item(of number: Int) -> String? {
+    func item(of number: Int) -> String? {
         asked[number]?.question.item ?? beaten[number]?.exercise.item ?? voiced[number]?.item ?? led[number]?.item ?? played[number]?.item ?? passages[number].item ?? passages[number].grade.map { "\($0):\(passages[number].piece.key.rawValue)" }
     }
 

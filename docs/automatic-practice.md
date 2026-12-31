@@ -66,6 +66,13 @@ In all other trainings 80 to 90% are to be right. Tempo and difficulty follow th
 - The right pedal, if it is chosen, does not pause where it is part of the playing: sheet music and Improvisation. The Pause button does it there.
 - In a round in free tempo the pedal says that the player is done, as the Done button does, once a key was struck. Before the first key it pauses. While something heard is looked for, it plays the same once more. The Pause button pauses both.
 - **Skip** leaves the passage or question at hand in every training, and the session goes on with the next one. Nothing of it counts. An exercise that gets faster rests until the next day.
+- **Too easy** and **Too hard** stand beside Skip in every training, before, during and after a round. One press ends what is at hand, and the next one comes; a message says what that is, with "Undo".
+    - Too easy: it counts as known, as if it had been learned by playing, and comes back after days. The next step of its area comes: the next exercise, rhythm, kind of question or chord, or music one level harder. At the last step of an area Automatic practice goes on with the next area; Lead sheets, Transposing at sight and real pieces in Rhythm go on in harder music.
+    - Too hard: the step before comes back, to be worked on again. The thing itself waits until that is known, and with it what is harder in its area and was not begun. At the first step the same comes again, slower or in easier music, or a question later, with its answer shown first.
+    - What one press speaks of: a progression, an improvisation and a way to play lead sheets in all keys; a kind of chord on all roots, of which the others are asked on later days; an exercise of Technique in one key; one step of a passage (a hand, both, a key, by heart); one level of Sight reading, of reading in free tempo or of transposing.
+    - Both change what Automatic practice plans, today and on later days. Where things are chosen by hand the choice stays as it is set, and the easier or harder thing takes the place of the other until the session ends.
+    - A piece by itself gets faster or slower by a tenth of its tempo; below 60% it comes in free tempo, then with the right hand alone. At its own tempo it is over. In "Learn it step by step" a step that is too easy is done and the next one begins on the same page.
+    - In a check-up "Too easy" counts as right, "Too hard" as "I can't play this".
 - The next exercises stand on the page before they are needed.
 
 ## Breaks and messages
