@@ -176,6 +176,39 @@ import Testing
         #expect(reader.isCheckUp && (1..<200).contains(reader.course.placement?.seconds ?? 0), "\(reader.course.placement?.seconds ?? 0) s")
     }
 
+    /// A progression that the check-up took as learned and that never gets clean casts doubt on its kind: another one of it comes before all others, and when that fails, too, the
+    /// kind is to be learned. One that gets clean is no more than that.
+    @Test(arguments: [true, false]) func aTurnThatNeverGetsCleanCastsDoubt(_ isClean: Bool) throws {
+        Speeds.shared = Speeds(isKept: false)
+        let course = course(.harmony), kind = "open"
+        course.begin()
+        while course.isPlacing { answer(course, course.next(), true) }
+        #expect(firm(course).contains(kind))
+        var item = try #require(course.path.first { course.kind(of: $0) == kind && course[$0].isTaken == true })
+        for turn in 1...2 {
+            let group = Harmony.group(item), id = Course.id(harmony: group)
+            var climb = try #require(course.climb(harmony: group)), rounds = 0
+            while !climb.isOver, rounds < 200 {
+                let result: Climb.Turn = if case .free = climb.round { .free } else { isClean ? .clean : .mistake }
+                climb.seconds += 20
+                _ = climb.count(result, course.settings.push, isLate: climb.seconds >= 600)
+                _ = Speeds.shared.keep(climb, of: id, clean: result == .clean ? climb.tempo : nil)
+                rounds += 1
+            }
+            // It had all of its time in this key.
+            Speeds.shared.today = { Date.days(since: 2026) }
+            course.played(harmony: "\(group):\(climb.key)", share: 1, climb: climb)
+            course.putAwayLeft(until: Date.days(since: 2026))
+            #expect(course["\(group):\(climb.key)"].isTaken != true, "\(group) is still taken as learned")
+            if isClean { break }
+            if turn == 1 {
+                item = course.next()
+                #expect(course.kind(of: item) == kind && Harmony.group(item) != group, "\(item) comes next")
+            }
+        }
+        #expect(firm(course).contains(kind) == isClean)
+    }
+
     /// One that version 35.11 began goes on with its answers; only chords close to one another, which lay in any octave then, are asked again.
     @Test func oneThatWasBegunGoesOn() throws {
         let folder = scratch.appending(path: UUID().uuidString), size = course(.harmony).path.count, new = course(.harmony)
