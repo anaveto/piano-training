@@ -118,6 +118,7 @@ import Testing
     /// Played on to the end with a wrong key on the way: after two seconds of silence it is heard once more by itself, and then found.
     @Test func playedOnToTheEnd() throws {
         let (reader, hand) = try reader(3)
+        hand.due = .infinity
         hand.go(Clock.now + 60) { reader.turn == .play }
         let own = reader.passages[1], keys = keys(reader.passages[1])
         func play(_ keys: [Int]) { for key in keys { reader.key(key, true, Clock.now); reader.key(key, false, Clock.now + 0.1); Clock.now += 0.4; reader.advance(to: Clock.now) } }
