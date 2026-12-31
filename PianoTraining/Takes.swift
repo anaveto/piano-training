@@ -89,7 +89,8 @@ final class Takes {
     // MARK: Which piece
 
     /// So many keys the bars that are performed need, or others of the piece, where the keyboard has too few for them.
-    func lacks(_ work: Work, _ bars: Range<Int>? = nil, on room: Room = Takes.room()) -> Int? {
+    func lacks(_ work: Work, _ bars: Range<Int>? = nil, on own: Room? = nil) -> Int? {
+        let room = own ?? Self.room()
         guard !room.isWhole else { return nil }
         return room.lacks(work.sheet.ends(bars ?? self.bars(work)))
     }
