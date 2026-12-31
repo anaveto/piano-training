@@ -396,7 +396,7 @@ struct HarmonyExercise {
     let bass: [(key: Int, start: Int, end: Int)]
     /// In a style: what the hands do, and the drums.
     let style: Style?, drums: [Style.Beat]
-    /// In which positions each chord can lie, where they come close to one another.
+    /// In which positions each chord can lie, where they come close to one another; none in a style, which has places of its own for the hands.
     let positions: [Positions]
 
     /// `start`: which form the first chord takes. A short one comes several times, and all ends on the tonic, or in the key it goes to.
@@ -468,7 +468,7 @@ struct HarmonyExercise {
         if style.isSwung { sheet.bars[0].swing = 8 }
         (self.progression, voicing, self.key, self.style) = (progression, style.voicing, key, style)
         // On the held chord at the end there is one stroke of the drums.
-        (self.sheet, self.symbols, bass) = (sheet, symbols, own.bass)
+        (self.sheet, self.symbols, bass, positions) = (sheet, symbols, own.bass, [])
         drums = own.drums.filter { $0.tick <= tick - whole }
         tensions = symbols.indices.map { (symbols[$0].0, Voicing.tensions(chords[$0], in: key)) }
     }
