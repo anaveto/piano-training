@@ -193,17 +193,21 @@ import Testing
         UserDefaults.standard.set(true, forKey: "checkUp"); defer { UserDefaults.standard.removeObject(forKey: "checkUp") }
         let others = Subject.allCases.filter { ![.theory, .chords].contains($0) }.map { "\"\($0.rawValue)\"" }.joined(separator: ",")
         let app = try await Visit(#"{"practiceWithout":[\#(others)],"practiceCard":1}"#)
-        func title() -> String? { app.all.compactMap(\.label).first { $0.hasPrefix("Keys, intervals, analysis: ") || $0.hasPrefix("Chord notation: ") } }
+        /// On the page of a training, not in the list of them.
+        func title() -> String? {
+            guard app.one("Next training", .button)?.isHittable == true else { return nil }
+            return app.all.compactMap(\.label).first { ["Keys, intervals, analysis", "Chord notation"].contains($0) }
+        }
         try await app.tap("Automatic practice")
         for number in 1...2 {
             try await app.wait(15, "no check-up \(number)") { app.one("Skip the check-up", .button)?.isHittable == true }
             try await app.tap("Skip the check-up")
         }
-        try await app.wait(15, "the training does not come") { app.one("Next training", .button)?.isHittable == true && title() != nil }
+        try await app.wait(15, "the training does not come") { title() != nil }
         #expect(app.one("Check-up", begins: true) == nil)
         let first = title()
         try await app.tap("Next training")
-        try await app.wait(15, "no other training") { app.one("Next training", .button)?.isHittable == true && title() != nil && title() != first }
+        try await app.wait(15, "no other training") { title() != nil && title() != first }
         try await app.tap("End")
         try await app.tap("Done")
         try await app.tap("Automatic practice")
