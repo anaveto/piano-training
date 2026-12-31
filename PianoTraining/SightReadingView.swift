@@ -294,7 +294,9 @@ struct MusicPage: View {
                     .clipped()
             } else {
                 let all = reader.rows
-                StoppedLines(at: reader.current, below: max(0, page.size.height - 200)) { ForEach(all) { line($0, in: all, width) } }
+                // The last line reaches the top, too.
+                StoppedLines(at: reader.current, below: all.last.map { max(0, page.size.height - high($0, width)) } ?? 0) { ForEach(all) { line($0, in: all, width) } }
+                    open: { ForEach(open(page.size.height, width)) { line($0, in: all, width) } }
             }
         }
         .modifier(TellsWhy(reader: reader, settings: settings))
@@ -423,16 +425,24 @@ struct MusicPage: View {
 }
 
 /// All lines in a break, to scroll through. They stand where the music was from the first frame on: a scroll after that would show the first lines for a moment.
-private struct StoppedLines<Rows: View>: View {
-    let below: Double
+/// All lines in a break, to scroll through, the present one at the top. A scroll view opens at the first lines and goes to its place after that, so `open`, the lines
+/// as they stood while they were played, stay until it is there.
+private struct StoppedLines<Rows: View, Open: View>: View {
+    let row: Int, below: Double
     @ViewBuilder let rows: Rows
-    @State private var place: ScrollPosition
+    @ViewBuilder let open: Open
+    @State private var isThere: Bool
 
-    init(at row: Int, below: Double, @ViewBuilder rows: () -> Rows) { (self.below, self.rows, _place) = (below, rows(), State(initialValue: ScrollPosition(id: row, anchor: .top))) }
+    init(at row: Int, below: Double, @ViewBuilder rows: () -> Rows, @ViewBuilder open: () -> Open) { (self.row, self.below, self.rows, self.open, _isThere) = (row, below, rows(), open(), State(initialValue: row == 0)) }
 
     var body: some View {
-        ScrollView { LazyVStack(spacing: 0) { rows }.scrollTargetLayout().frame(maxWidth: .infinity).padding(.bottom, below) }
-            .scrollPosition($place)
+        ScrollViewReader { scroll in
+            ScrollView { LazyVStack(spacing: 0) { rows }.frame(maxWidth: .infinity).padding(.bottom, below) }
+                .onAppear { scroll.scrollTo(row, anchor: .top) }
+                .onScrollGeometryChange(for: Bool.self) { $0.contentOffset.y + $0.contentInsets.top > 0 } action: { _, isAway in if isAway { isThere = true } }
+        }
+        .opacity(isThere ? 1 : 0)
+        .overlay(alignment: .top) { if !isThere { VStack(spacing: 0) { open }.frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top).clipped() } }
     }
 }
 
