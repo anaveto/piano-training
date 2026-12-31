@@ -7,14 +7,8 @@ struct TechniqueView: View {
     let course: Course
     /// Among which the exercises from the user's own music are practised (FewBarsView.swift).
     let passages: Course
-    @Environment(Midi.self) private var midi
     @State private var made = OwnExercises()
-    @State private var showsProgress = false
-    @State private var showsSettings = false
-    @State private var started = false
-    @State private var byPedal = false
     @Stored var settings
-    /// A finger pattern of one's own, as it is typed.
 
     init(_ player: Player, _ statistics: Statistics, _ course: Course, _ passages: Course) {
         (self.player, self.statistics, self.course, self.passages) = (player, statistics, course, passages)
@@ -28,65 +22,44 @@ struct TechniqueView: View {
     }
     private var pushed: [Technique.Exercise] { settings.autoTechnique || own.isFree ? [] : own.exercises }
     private var hasExercises: Bool { settings.autoTechnique || (own.isFree ? !own.list.isEmpty : pushed.contains { $0.climb(own, settings.push) != nil }) }
+    /// By itself, too: of a few that are chosen each may have had its turn.
+    private var isResting: Bool { settings.autoTechnique ? !course.awaitsPlacement && course.isResting : resting > 0 && !hasExercises }
     /// How many of what is chosen are put away until tomorrow.
     private var resting: Int { pushed.filter { $0.climb(own, settings.push) == nil }.count }
 
     var body: some View {
-        VStack(spacing: 24) {
-            PaperList {
-                OwnExercisesRows(own: made, course: passages, settings: settings)
-                TechniqueStart(course: course)
-                if !settings.autoTechnique || own.chosen { TechniqueMaterial() }
-                TechniqueWays()
-                if !statistics.allTime(.technique).isEmpty {
-                    Section("Errors by exercise") {
-                        ErrorsView(subject: .technique, rows: settings.techniqueErrors, color: settings.color(.wrong), showsProgress: $showsProgress, fallsBack: true).padding(.vertical, 6)
-                    }
+        SetUpPage(player, statistics, course, $settings, errorsBy: "exercise", isEmpty: !hasExercises || isResting, isCovered: made.isCovered,
+                  note: isResting ? "Everything rests until tomorrow." : resting == 0 ? nil : "\(resting) rest\(resting == 1 ? "s" : "") until tomorrow") {
+            OwnExercisesRows(own: made, course: passages, settings: settings)
+            TechniqueStart(course: course)
+            if !settings.autoTechnique || own.chosen { TechniqueMaterial() }
+            TechniqueWays()
+        } more: {
+            Section("Beat") {
+                TechniqueTempo()
+                if !settings.autoTechnique {
+                    if !fastest.isEmpty { LabeledContent("Fastest clean", value: fastest).padding(.vertical, 6) }
                 }
-                Section {
-                    if !settings.autoTechnique {
-                        TechniqueTempo()
-                        if !own.isFree { Pushing(push: $settings.push).padding(.vertical, 6) }
-                        if !fastest.isEmpty { LabeledContent("Fastest clean", value: fastest).padding(.vertical, 6) }
-                    }
-                    Toggle(.metronome, isOn: $settings.metronome).padding(.vertical, 6)
-                    MetronomeBeatVolume().padding(.vertical, 6)
-                    MetronomeSubdivisionVolume().padding(.vertical, 6)
-                    SameSoundRow().padding(.vertical, 6)
-                    KeyboardBeatSoundRow().padding(.vertical, 6)
-                    KeyboardSubdivisionSoundRow().padding(.vertical, 6)
-                    IPadBeatSoundRow().padding(.vertical, 6)
-                    IPadSubdivisionSoundRow().padding(.vertical, 6)
-                    HiddenSoundsRow().padding(.vertical, 6)
-                    MetronomeListenTempoRow().padding(.vertical, 6)
-                    MetronomeListenTimeSignatureRow().padding(.vertical, 6)
-                    MetronomeListenRow().padding(.vertical, 6)
-                    Waits(settings: $settings)
-                } header: { Text("Beat") } footer: { if !settings.autoTechnique, !own.isFree { Text(Pushing.about) } }
-                Strictness(settings: $settings)
-                Evenly(strict: $settings.strict)
-                TechniqueDynamics()
-                TechniqueSheet()
+                Toggle(.metronome, isOn: $settings.metronome).padding(.vertical, 6)
+                MetronomeBeatVolume().padding(.vertical, 6)
+                MetronomeSubdivisionVolume().padding(.vertical, 6)
+                SameSoundRow().padding(.vertical, 6)
+                KeyboardBeatSoundRow().padding(.vertical, 6)
+                KeyboardSubdivisionSoundRow().padding(.vertical, 6)
+                IPadBeatSoundRow().padding(.vertical, 6)
+                IPadSubdivisionSoundRow().padding(.vertical, 6)
+                HiddenSoundsRow().padding(.vertical, 6)
+                MetronomeListenTempoRow().padding(.vertical, 6)
+                MetronomeListenTimeSignatureRow().padding(.vertical, 6)
+                MetronomeListenRow().padding(.vertical, 6)
+                Waits(settings: $settings)
             }
-            .font(.title3)
-            Resting(count: resting, isAll: !hasExercises)
-            StartButton(settings: settings, isDisabled: !hasExercises || midi.connected == nil, isCovered: showsProgress || showsSettings || made.isCovered) { (byPedal, started) = ($0, true) }
+            Strictness(settings: $settings, subject: .technique)
+            Evenly(strict: $settings.strict)
+            TechniqueDynamics()
+            TechniqueSheet()
         }
-        .onPaper()
-        .navigationTitle(Subject.technique.title)
-        .navigationBarTitleDisplayMode(.inline)
-        .onChange(of: settings) {
-            course.adopt(settings)
-        }
-        .toolbar { AboutButton(.technique, settings); SettingsButton(shows: $showsSettings) }
-        .sheet(isPresented: $showsSettings) { SettingsMenu(subject: course.subject) }
-        .sheet(isPresented: $showsProgress) { ProgressSheet(subject: .technique, color: settings.color(.wrong)) }
-        .navigationDestination(isPresented: $started) { Same(SightReadingView(player, statistics, course, settings, waiting: settings.waitForPedal && !byPedal)) }
         .modifier(OwnExercisesPages(own: made, player: player, statistics: statistics, course: passages, settings: settings))
-        .onAppear {
-            // Another training may have changed them since this page was made.
-            course.adopt(settings)
-        }
     }
 }
 
@@ -118,14 +91,11 @@ struct TechniqueStart: Rowed {
 
     var rows: some Part {
                 Section {
-                    Toggle(.automatic, isOn: $settings.autoTechnique).padding(.vertical, 6)
-                    When(settings.autoTechnique, "Automatic") {
-                        OnStart { CourseView(course: course).padding(.vertical, 6) }
-                        OnStart { if !course.levels.isEmpty {
+                    AutomaticRows(course, isOn: $settings.autoTechnique, chosen: $settings.technique.chosen) {
+                        if !course.levels.isEmpty {
                             LabeledContent("Your speed", value: course.levels.sorted { $0.value > $1.value }.compactMap { group, speed in Drill(group).map { "\($0.name) \(Int(speed))" } }.prefix(4).joined(separator: " · ") + " notes a minute")
                                 .padding(.vertical, 6)
-                        } }
-                        Toggle(.chosen, isOn: $settings.technique.chosen).padding(.vertical, 6)
+                        }
                     }
                 }
     }
@@ -161,7 +131,7 @@ struct TechniqueSheet: Rowed {
     var rows: some Part {
                 Section("Sheet music") {
                     Choice("Finger numbers", "Which notes have the number of the finger beside them.", Technique.Fingers.allCases, $settings.technique.fingers, \.rawValue)
-                    OnStart { NoteColors(settings: $settings) }
+
                     Toggle("Leaps: hide the next note", "The next note appears only when you have played the one before it. Your hand has to find it at once.", isOn: $settings.technique.oneByOne).padding(.vertical, 6)
                 }
     }
@@ -170,6 +140,7 @@ struct TechniqueSheet: Rowed {
 /// Which notes, played as what, in which keys.
 struct TechniqueMaterial: View {
     @Stored var settings
+    /// A finger pattern of one's own, as it is typed.
     @State private var typed = ""
     private static let apart = Words("One hand after the other", "The hands leap in turns, two bars each. Off: both at the same time, which is harder; the widest leaps come in turns in any case, the keyboard has no room for them.")
     private var own: Technique { settings.technique }

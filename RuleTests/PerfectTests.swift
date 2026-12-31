@@ -236,19 +236,17 @@ import Testing
         #expect(fewer.isOver)
     }
 
-    /// The first time what is within the range of its own training is enough; in Automatic practice the range that is set there. What an earlier version saved has the first values.
-    @Test func theRangeIsThatOfTheTraining() throws {
+    /// The first time the lower end of the one range that is set is enough, in Automatic practice as elsewhere. What an earlier version saved has the first values.
+    @Test func theRangeIsTheOneThatIsSet() throws {
         var settings = try Settings(saved: Data(#"{"target":90,"margin":3,"leadsTarget":70,"leadsMargin":0,"practiceBlock":10}"#.utf8))
-        #expect(settings.bars(.keys) == .init(first: 87, done: 95, most: 4) && settings.bars(.byEar) == settings.bars(.keys))
-        #expect(settings.bars(.leads).first == 70 && settings.bars(.solo).first == 80 && settings.bars(.rhythm).first == 80)
+        #expect(settings.bars == .init(first: 80, done: 95, most: 4) && Settings().bars == settings.bars)
         #expect(settings.practiceCheckUp == 5 && settings.practiceBlock == 10)
-        #expect(Settings().bars(.keys).first == 75)
-        (settings.replayDone, settings.replayMost, settings.target, settings.margin) = (100, 1, 10, 50)
-        #expect(settings.bars(.keys) == .init(first: 0, done: 100, most: 1))
-        for (low, high) in [(80, 90), (80, 85), (50, 52), (81, 84), (98, 100), (50, 100)] {
+        (settings.replayDone, settings.replayMost, settings.practiceLow) = (100, 1, 10)
+        #expect(settings.bars == .init(first: 10, done: 100, most: 1))
+        for (low, high) in [(80, 90), (80, 85), (10, 12), (81, 84), (98, 100), (50, 100)] {
             (settings.practiceLow, settings.practiceHigh) = (low, high)
             let own = Practice([:], Statistics(FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)), settings).settings
-            for subject in [Subject.keys, .byEar, .leads, .solo, .rhythm] { #expect(own.bars(subject).first == low, "\(subject) \(low) to \(high)") }
+            #expect(own.bars.first == low, "\(low) to \(high)")
         }
     }
 }

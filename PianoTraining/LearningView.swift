@@ -23,15 +23,24 @@ struct LearningView: OpenPage {
             if let piece {
                 let next = piece.next, way = piece.way ?? Way()
                 if midi.connected == nil { Text("Connect the keyboard to begin.").foregroundStyle(.secondary) }
+                let today = Date.days(since: 2026)
+                if piece.isBack(on: today) {
+                    Section {
+                        ForEach(piece.spots, id: \.self) { spot in
+                            row(piece.sheet.name(spot).capitalizedFirst, piece.isOver(spot, on: today) ? "Played today" : "Once right, or three tries", next == .spot(spot), hold: piece.isOver(spot, on: today) ? .firm : nil) { go(.spot(spot)) }
+                        }
+                        row("The whole piece with the metronome", way.wholes.last.map { "The last time \(words($0))" } ?? "", next == .whole) { go(.whole) }
+                    } header: { Text("It comes back today") } footer: { Text("The bars that were the hardest come first, then the whole piece.") }
+                }
                 Section {
                     row("First reading", way.readings.first.map(words) ?? "Your own tempo, as you like: you say when you are done", next == .firstReading, hold: way.readings.isEmpty ? nil : .done) { go(.firstReading) }
                     row("Second reading", way.readings.count > 1 ? compared(way.readings) : "Once more, to compare with the first", next == .secondReading, hold: way.readings.count > 1 ? .done : nil) { go(.secondReading) }
                 } header: { Text("Read it") }
                 Section {
                     ForEach(piece.sections, id: \.self) { section in
-                        row(piece.sheet.name(section).capitalizedFirst, said(piece.hold(section)), next == .section(section), hold: piece.hold(section)) { go(.section(section)) }
-                        if let join = piece.joins.first(where: { $0.lowerBound == section.upperBound - 1 }), piece.hold(section) >= .firm {
-                            row("Into the next section, \(piece.sheet.name(join))", said(piece.hold(join)), next == .join(join), hold: piece.hold(join)) { go(.join(join)) }
+                        row(piece.sheet.name(section).capitalizedFirst, said(piece.hold(section)) + rest(section), next == .section(section), hold: piece.hold(section)) { go(.section(section)) }
+                        if let join = piece.joins.first(where: { $0.lowerBound == section.upperBound - 1 }) {
+                            row("Into the next section, \(piece.sheet.name(join))", said(piece.hold(join)) + rest(join), next == .join(join), hold: piece.hold(join)) { go(.join(join)) }
                         }
                     }
                     Button("Change the sections") { changes = true }
@@ -51,6 +60,7 @@ struct LearningView: OpenPage {
         .navigationTitle("Learn it step by step")
         .navigationBarTitleDisplayMode(.inline)
         .navigationDestination(item: $part) { Same(SightReadingView(player, statistics, course, settings, waiting: false, part: $0)) }
+        .modifier(ReturnCount(work: id, isPlayed: part != nil))
         .sheet(isPresented: $changes) { SectionsView(id: id) }
         .onAppear {
             finish()
@@ -63,6 +73,8 @@ struct LearningView: OpenPage {
                 Image(systemName: hold == .done ? "checkmark.circle.fill" : hold == .firm ? "checkmark.circle" : isNext ? "play.circle.fill" : "circle")
                     .opacity(midi.connected == nil ? 0.35 : 1)
                     .foregroundStyle(hold ?? .new >= .firm ? Color.good : isNext ? Color.accentColor : Color.track).font(.title2)
+                    // A check mark would tell that the row is selected, which is said of the next one only.
+                    .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(title).foregroundStyle(midi.connected == nil ? Color.reading : .primary).bold(isNext)
                     Text(text).font(.body).foregroundStyle(.secondary)
@@ -79,23 +91,25 @@ struct LearningView: OpenPage {
     }
 
     private func said(_ hold: Work.Hold) -> String { switch hold { case .new: "Not begun"; case .begun: "Begun"; case .firm: "Secure; play it again another day"; case .done: "Done" } }
+    /// Its speed is put away until tomorrow.
+    private func rest(_ bars: Range<Int>) -> String { piece.map { Speeds.shared.rests(section(bars, $0).speed, 0) } == true ? "; it had its turn today and comes at a steady tempo" : "" }
     private func words(_ one: Way.Reading) -> String { "\(SkillReport.percent(one.share)) of the notes right" + (one.slow == 0 ? "" : ", stopped in \(one.slow) bar\(one.slow == 1 ? "" : "s")") }
     private func compared(_ all: [Way.Reading]) -> String { words(all.last!) + "; the first time \(words(all[0]))" }
 
     private func go(_ stage: Work.Stage) {
         guard let piece else { return }
-        let bars: Range<Int>, isFree: Bool, pushes: Bool
-        switch stage {
-        case .firstReading, .secondReading, .free: (bars, isFree, pushes) = (0..<piece.sheet.bars.count, true, false)
-        case .section(let own), .join(let own): (bars, isFree, pushes) = (own, false, true)
-        case .whole: (bars, isFree, pushes) = (0..<piece.sheet.bars.count, false, false)
+        let own = switch stage {
+        case .section(let bars), .join(let bars): SightReader.Part.steady(section(bars, piece))
+        case .spot(let bars): SightReader.Part(id: id, bars: bars, tempo: max(10, Int(piece.sheet.speed(at: bars.lowerBound))))
+        case .firstReading, .secondReading, .free, .whole: SightReader.Part(id: id, bars: 0..<piece.sheet.bars.count, tempo: max(10, Int(piece.sheet.speed(at: 0))), isFree: stage != .whole, asPrinted: stage == .whole || stage == .free)
         }
         running = (stage, piece.plays)
-        // A section begins well below the piece's tempo.
-        let tempo = max(10, Int(piece.sheet.speed(at: bars.lowerBound)) * (pushes ? 60 : 100) / 100)
-        log.notice("step by step \(id, privacy: .public): \(String(describing: stage), privacy: .public), tempo \(tempo) of \(piece.sheet.tempo)")
-        part = SightReader.Part(id: id, bars: bars, tempo: tempo, isFree: isFree, repeats: false, pushes: pushes, asPrinted: stage == .whole || stage == .free)
+        log.notice("step by step \(id, privacy: .public): \(String(describing: stage), privacy: .public), tempo \(own.tempo) of \(piece.sheet.tempo)\(own.pushes || own.isFree ? "" : ", steady", privacy: .public)")
+        part = own
     }
+
+    /// A section begins well below the piece's tempo.
+    private func section(_ bars: Range<Int>, _ piece: Work) -> SightReader.Part { SightReader.Part(id: id, bars: bars, tempo: max(10, Int(piece.sheet.speed(at: bars.lowerBound)) * 60 / 100), pushes: true) }
 
     /// What the last step brought, once its page is closed.
     private func finish() {
@@ -121,7 +135,7 @@ struct LearningView: OpenPage {
         case .free:
             way.frees = (way.frees + [reading]).suffix(10)
             if let own = pieces.freely, own.id == id, own.first == 0 { way.curve = own.tempos }
-        case .section, .join: return
+        case .section, .join, .spot: return
         }
         piece.way = way
         pieces.save(piece)
@@ -191,7 +205,7 @@ private struct SectionsView: View {
             .navigationTitle("Sections begin at the blue bars")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("As suggested") { change { $0.begins = nil } } }
+                ToolbarItem(placement: .bottomBar) { Button("As suggested") { change { $0.begins = nil } }.disabled(Pieces.shared[id]?.way?.begins == nil) }
                 ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } }
             }
         }

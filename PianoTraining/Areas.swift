@@ -18,7 +18,7 @@ struct Area: Hashable, Identifiable {
         switch subject {
         case .keys where part == Area.free: "Free tempo"
         case .notes where part.isEmpty: "Single notes"
-        case .chords, .keys: subject.title
+        case .chords, .keys, .transposing: subject.title
         case .notes, .byEar, .theory: Quiz.Kind(rawValue: part)?.title ?? part
         case .rhythm: Skill.named[part]?.name ?? Ratio(part)?.name ?? part
         case .harmony: Voicing(rawValue: part)?.name ?? part
@@ -35,6 +35,7 @@ struct Area: Hashable, Identifiable {
         case .keys: part == Area.free ? "harder music than in time: it waits until each note is right" : "new music at your level, played in time"
         case .notes where part.isEmpty: "a note sounds, and you play it"
         case .chords: "a symbol such as Cm7 stands there, and you play the chord"
+        case .transposing: "new music at your level, played in another key than it is written"
         case .notes, .byEar, .theory: Quiz.Kind(rawValue: part)?.details
         case .rhythm: Skill.named[part]?.about ?? Ratio(part)?.about
         case .harmony: Voicing(rawValue: part)?.details
@@ -55,7 +56,7 @@ extension Course {
     /// The part of the training to which an item belongs.
     func part(of item: String) -> String {
         switch subject {
-        case .chords, .keys: ""
+        case .chords, .keys, .transposing: ""
         case .notes: Quiz.kind(item)?.rawValue ?? ""
         case .byEar, .theory, .rhythm, .leads, .passages: String(item.prefix { $0 != ":" })
         case .harmony, .solo: item.split(separator: ":").dropFirst().first.map(String.init) ?? ""
@@ -70,7 +71,7 @@ extension Course {
         case .chords: item.contains("|") ? "|" : String(item.drop { $0 != ":" }.dropFirst())
         case .notes: Int(item).map { "\($0 / 12)" + ($0 / 12 == 5 && [1, 3, 6, 8, 10].contains($0 % 12) ? "b" : "") } ?? Quiz.kind(item)?.rawValue ?? item
         case .byEar: item
-        case .rhythm: isRatio(part(of: item)) ? "ratio" : part(of: item)
+        case .transposing: String(item.prefix { $0 != ":" })
         case .keys: String(item.prefix { $0 != ":" })
         default: part(of: item)
         }
@@ -137,18 +138,26 @@ extension Course {
     func hasWork(_ part: String) -> Bool {
         if subject == .technique && part == Area.dynamics || subject == .keys && part == Area.free { return true }
         if climbs { return exercises(in: part).contains { isOpen($0) || smaller($0).map(isOpen) ?? false } }
-        return (members[part] ?? []).contains { !isPutAway($0) && (self[$0].stage != .known || self[$0].due <= today()) }
+        return (members[part] ?? []).contains { !isPutAway($0) && !later.contains($0) && (self[$0].stage != .known || self[$0].due <= today()) }
+    }
+
+    /// What is left of it today was learned and comes back: nothing new, and nothing that a right answer would bring further.
+    func hasOnlyBack(_ part: String) -> Bool {
+        if subject == .technique && part == Area.dynamics || subject == .keys && part == Area.free { return false }
+        if climbs { return !exercises(in: part).contains { isOpen($0) && !isDone($0) || smaller($0).map(isOpen) ?? false } }
+        return !(members[part] ?? []).contains { !isPutAway($0) && !later.contains($0) && (self[$0].stage == .learning ? self[$0].steps < needed($0) - 1 || self[$0].due <= today() : self[$0].stage == .waiting && hasKey($0)) }
     }
 
     /// The areas that can come now. Those at work that were not trained today; and the weakest of those that were not begun, `new` a day,
     /// while fewer than `most` of those at work are still weak, in Technique always. How weak it is the check-up has found; of equal ones the first of the path comes.
     /// `rank`: by what they stand in line, the smallest first: in how many days one should come again, by the days since it came. So the weakest come most often, and the
     /// firm ones now and then. How firm one is that never had a turn is only guessed: it has its first one among the weak. What goes wrong in music counts as not learned.
-    /// What was begun today and is not put away goes before all.
+    /// What was begun today and is not put away goes before all, and so does what failed on its last day.
     func areas(new: Int, most: Int, since: Int? = nil) -> [(area: Area, strength: Double, isNew: Bool, waited: Int, rank: Double)] {
         open(new: new, most: most).map {
             let part = $0.area.part, waited = waited(part, since: $0.area.isOwn ? Pieces.shared.added(part) : since)
-            return ($0.area, $0.strength, $0.isNew, waited, isMidway(part) ? 0 : gap(call(part) != nil ? 0 : $0.isNew ? min($0.strength, Self.weak) : $0.strength) / Double(waited))
+            let gap = gap(call(part) != nil ? 0 : $0.isNew ? min($0.strength, Self.weak) : $0.strength) * turns(part)
+            return ($0.area, $0.strength, $0.isNew, waited, isMidway(part) || isAtWall(part) ? 0 : gap / Double(waited))
         }
     }
 
@@ -158,6 +167,14 @@ extension Course {
     func waited(since: Int?) -> Int { max(1, today() - (lastDay ?? since.map { $0 - 1 } ?? today())) }
     /// Nothing learned: every day; at the border of the weak ones: so many days as are set; the firmer, the longer.
     func gap(_ strength: Double) -> Double { 1 + strength / Self.weak * Double(max(1, settings.practiceGap) - 1) }
+
+    /// How many turns of the usual length its last one took: what takes longer comes the more rarely, or it would leave no time for the others.
+    func turns(_ part: String) -> Double { max(1, ahead(part) / Double(max(1, settings.practiceBlock) * 60)) }
+
+    /// Keys of one of its exercises failed: they come again the next day, before all others.
+    func isAtWall(_ part: String) -> Bool {
+        subject == .technique && exercises(in: part).contains { Speeds.shared.failed($0.id, $0.keys) && !isDone($0) && (isOpen($0) || smaller($0).map(isOpen) ?? false) }
+    }
 
     private func open(new: Int, most: Int) -> [(area: Area, strength: Double, isNew: Bool)] {
         let every = parts.filter { !Area(subject: subject, part: $0).isOff(settings) }, own = every.filter(isOwn), wanted = every.filter { !isOwn($0) }, open = wanted.filter { !isTrained($0) && hasWork($0) }
