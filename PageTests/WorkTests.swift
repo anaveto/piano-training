@@ -16,7 +16,8 @@ import Testing
     /// What stands ready stays so, what is counted off is counted off again, what is played goes on by itself, and a pause stays one.
     @Test func staysAsItWas() async throws {
         Drawn.step("silent")
-        let app = try await Visit()
+        // Before free tempo nothing is counted off otherwise.
+        let app = try await Visit(#"{"countsFree":true}"#)
         try await app.tap("Rhythm")
         try await app.tap("Start")
         try await menu(app, "Rhythm")

@@ -63,7 +63,7 @@ In all other trainings 80 to 90% are to be right. Tempo and difficulty follow th
 - Sheet music goes on where it was paused, and Improvisation with the bar in which it was paused. Both count off before it, but not before a round in free tempo.
 - In a break "Once more" begins the exercise anew. In a check-up "I can't play this" stands in place of "Skip".
 - The right pedal, if it is chosen, does not pause where it is part of the playing: sheet music and Improvisation. The Pause button does it there.
-- In a round in free tempo the pedal says that the player is done, as the Done button does. While something heard is looked for, it plays the same once more. The Pause button pauses both.
+- In a round in free tempo the pedal says that the player is done, as the Done button does, once a key was struck. Before the first key it pauses. While something heard is looked for, it plays the same once more. The Pause button pauses both.
 - **Skip** leaves the passage or question at hand in every training, and the session goes on with the next one. Nothing of it counts. An exercise that gets faster rests until the next day.
 - The next exercises stand on the page before they are needed.
 
