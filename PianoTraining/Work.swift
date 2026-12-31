@@ -391,10 +391,12 @@ struct PedalSign: View {
     private var words: some View {
         let text = Act.sign(settings[act: .confirm], button: button, hasKeyboard: midi.connected != nil, sparesRight: sparesRight, hearsAgain: hearsAgain)
         return ViewThatFits(in: .horizontal) {
-            Text(text).lineLimit(1)
-            Text(text).lineLimit(3).minimumScaleFactor(0.6).multilineTextAlignment(.center)
+            Text(text).font(.title2).lineLimit(1)
+            // As many lines as it takes: cut off it would not say how to pause.
+            Text(text).font(.title3).multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
         }
-        .font(.title2)
+        // Larger it would fill a small window by itself.
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
         .padding(.horizontal, 24).padding(.vertical, 14)
         .background(Color.track, in: .rect(cornerRadius: 28))
         .padding(.horizontal, 16)

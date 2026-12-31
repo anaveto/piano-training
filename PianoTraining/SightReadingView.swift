@@ -457,7 +457,7 @@ private struct Foot: View {
     var body: some View {
         VStack(spacing: 0) {
             if reader.verdict.isAsking {} else if sign == nil || reader.report != nil || reader.phase != .stopped { said }
-            if let sign { sign.frame(height: 72) }
+            if let sign { sign.padding(.vertical, 6).frame(minHeight: 72) }
         }
         .frame(maxWidth: .infinity).background(Color.card)
         // The music has always as much room, so that it does not move: with the sign less of it is seen.
