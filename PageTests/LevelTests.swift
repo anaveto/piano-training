@@ -23,6 +23,8 @@ import Testing
         try await app.drawn.settle()
         if app.one("Start", .button) != nil { try app.activate("Start") }
         try await app.wait(20, "\(subject) does not begin") { app.one("Pause") != nil && app.one("Too easy", .button)?.isHittable == true }
+        // While the page still comes in, no finger arrives.
+        try await app.drawn.settle()
         return app
     }
 

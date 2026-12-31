@@ -293,6 +293,27 @@ import Testing
         day.engine.stop()
     }
 
+    /// What came after a press is skipped, too, and the app is closed: the next time something else begins.
+    @Test(arguments: trainings, Level.allCases) func skippedAfterIt(_ subject: Subject, _ level: Level) async throws {
+        guard there(subject) else { return }
+        let home = scratch.appending(path: UUID().uuidString)
+        for isFirst in [true, false] {
+            let day = Rounds([subject], in: home)
+            day.practice.start(); day.begin()
+            await go(20) { day.isOpen }
+            #expect(day.isOpen, "\(isFirst ? "the first time" : "after the restart") nothing begins")
+            if isFirst {
+                day.press(level)
+                await go(20) { day.isOpen }
+                day.engine.skip(nil)
+                day.hand?.skipped()
+                await go(1)
+            }
+            day.engine.stop()
+            day.courses.flush()
+        }
+    }
+
     /// Ten presses as fast as a finger can: ten times another one, and nothing stands still.
     @Test(arguments: trainings) func tenInARow(_ subject: Subject) async throws {
         guard there(subject) else { return }

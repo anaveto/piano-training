@@ -101,7 +101,7 @@ struct VerdictPanel: View {
             row(isWide: true).padding(.horizontal, 20).frame(height: 72).frame(idealWidth: type.isAccessibilitySize ? 1300 : 1000, maxWidth: .infinity)
             VStack(spacing: 0) {
                 row(isWide: false).padding(.horizontal, 12).frame(height: 72)
-                levels.padding(.horizontal, 12).frame(height: 48, alignment: .top)
+                levels.dynamicTypeSize(...DynamicTypeSize.xxxLarge).padding(.horizontal, 12).frame(height: 48, alignment: .top)
             }
             .frame(maxWidth: .infinity)
         }

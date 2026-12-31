@@ -856,8 +856,8 @@ final class Course {
         get { saved.wanted }
         set { (saved.wanted, isBrought) = (newValue, false) }
     }
-    /// The same, as long as it does not stand on the page.
-    private var comesFirst: String? { climbs || isBrought || isPlacing ? nil : saved.wanted.flatMap { place[$0] != nil && isInTurn($0) ? $0 : nil } }
+    /// The same, as long as it does not stand on the page, and does not rest since: skipped, or worked to its end for today.
+    private var comesFirst: String? { climbs || isBrought || isPlacing ? nil : saved.wanted.flatMap { place[$0] != nil && isInTurn($0) && !isPutAway($0) ? $0 : nil } }
     /// It stands there now.
     func bring() { isBrought = true }
 

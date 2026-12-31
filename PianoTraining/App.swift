@@ -856,8 +856,9 @@ struct Prompt: View {
                     HStack(spacing: 8) { say(.easy); unknown }
                 }
                 under(rows: 1)
-                under(rows: 2)
                 // Large text in a small window: smaller, as under each other they would push what comes below them under the settings.
+                under(rows: 1).dynamicTypeSize(...DynamicTypeSize.accessibility1)
+                under(rows: 1).dynamicTypeSize(...DynamicTypeSize.xLarge)
                 under(rows: 2).dynamicTypeSize(...DynamicTypeSize.accessibility1)
                 under(rows: 2).dynamicTypeSize(...DynamicTypeSize.xLarge)
             }
