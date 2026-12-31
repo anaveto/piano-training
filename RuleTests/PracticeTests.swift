@@ -381,6 +381,20 @@ import Testing
         #expect(turns.part(.rhythm) == 0)
     }
 
+    /// After three minutes of something else: what waited for three days comes when it brings the session nearer to five minutes. Is it too long for that, the session is over, and what was worked yesterday does not
+    /// take its place; that comes only where nothing else waits.
+    @Test(arguments: [(200.0, Subject.harmony), (300, nil), (nil, .theory)] as [(Double?, Subject?)]) func nothingOfYesterdayFillsASession(_ length: Double?, _ wanted: Subject?) {
+        begin()
+        var day = 7, settings = Settings(); settings.practiceNew = 0
+        let turns = Turns(isKept: false), courses = Dictionary(uniqueKeysWithValues: (length == nil ? [Subject.theory] : [.theory, .harmony]).map { ($0, Course($0, settings, scratch.appending(path: UUID().uuidString))) })
+        courses.values.forEach { $0.today = { day } }
+        if let own = courses[.harmony] { own.train(own.parts[0]) }
+        day = 9; courses[.theory]!.train(courses[.theory]!.parts[0])
+        day = 10
+        let choice = Rota(courses: courses, all: courses, turns: turns, settings: settings, without: []), next = choice.follow(Turns.Session(field: .theory), 180, most: 300, but: nil) { $0.subject == .harmony ? length! : 192 }
+        #expect(next?.subject == wanted)
+    }
+
     /// A saved limit of ten minutes was that of all; one that the user chose stays.
     @Test(arguments: [("{\"push\":{\"minutes\":10}}", 0), ("{\"push\":{\"minutes\":7}}", 7), ("{\"push\":{\"minutes\":10},\"plan\":{\"round\":12}}", 10), ("{}", 0)]) func anExerciseTakesAsLongAsItTakes(_ saved: String, _ minutes: Int) throws {
         #expect(try Settings(saved: Data(saved.utf8)).push.minutes == minutes)

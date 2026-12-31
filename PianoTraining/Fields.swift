@@ -226,6 +226,8 @@ struct Rota {
         for rests in [true, false] {
             let all = lines(session.field, rests: rests, but: done).enumerated().sorted { (session.lines[$0.element.line] ?? 0, waited($0.element.line, $0.element.need), $0.offset) < (session.lines[$1.element.line] ?? 0, waited($1.element.line, $1.element.need), $1.offset) }.map(\.element.need)
             if let own = all.first(where: { spent + length($0) / 2 < most }) { return told(own) }
+            // What waits and is too long for the rest of the time begins the next session of the field: nothing of yesterday comes in its place.
+            if !all.isEmpty { return nil }
         }
         return nil
     }
