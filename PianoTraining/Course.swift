@@ -213,6 +213,8 @@ final class Course {
 
     /// The keyboard in use has too few keys for all of it, and another paired one has more: a check-up waits for that one.
     private(set) var waitsForKeys = false
+    /// Nothing of it can be played on the keyboard in use.
+    var lacksKeys: Bool { waitsForKeys && isEmpty }
 
     func adopt(_ settings: Settings) {
         self.settings = settings
@@ -232,9 +234,10 @@ final class Course {
         case .rhythm: (settings.rhythm.items, settings.rhythmOrder)
         case .passages: (Pieces.shared.items(on: settings.room).filter(settings.playing.takes), settings.passageOrder)
         }
+        if subject == .harmony { Voiced.measure(all, on: settings.room) { [weak self] in if let self { self.adopt(self.settings) } } }
         // What needs more keys than there are waits for a keyboard that has them.
         let there = settings.room.isWhole ? all : all.filter { settings.room.takes($0, of: subject) }
-        waitsForKeys = settings.keyCount < settings.mostKeys && (subject == .keys ? settings.keyCount < 61
+        waitsForKeys = settings.keyCount < settings.mostKeys && (subject == .keys ? settings.keyCount < 61 : subject == .harmony ? settings.keyCount < 37
             : subject == .notes ? !settings.room.range.contains(settings.autoLow) || !settings.room.range.contains(settings.autoHigh) : 10 * there.count < 9 * all.count)
         // In automatic practice areas that are off do not come, not even in the check-up.
         let off = settings.leavesAreas ? settings.practiceWithoutAreas.filter { $0 == subject.rawValue || $0.hasPrefix(subject.rawValue + ".") } : [], left = off.isEmpty ? there : there.filter { !off.contains(Area(subject: subject, part: part(of: $0)).id) }

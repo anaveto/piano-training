@@ -5,9 +5,6 @@ struct KeyboardCard: View {
     @Environment(Midi.self) private var midi
     @ScaledMetric(relativeTo: .title3) private var height = 44.0
 
-    /// One alone that is connected needs no more than its name in the bar.
-    static func isNeeded(_ midi: Midi) -> Bool { midi.connected == nil || Keyboards.shared.book.all.count > 1 || !midi.offered.isEmpty }
-
     var body: some View {
         let all = Keyboards.shared.book.all, offered = midi.offered
         VStack(alignment: .leading, spacing: 10) {

@@ -124,8 +124,8 @@ enum LeadWay: String, Codable, CaseIterable, Identifiable {
     var group: Group { switch self { case .roots, .left, .shell, .rootless, .stride, .walking, .fills: .tune; case .under: .under; default: .accompany } }
     /// The hand plays what is written, not what it makes of the symbols.
     var isWritten: Bool { self == .walking || self == .fills }
-    /// With so many keys at least one tune in twenty fits, by all of them in all keys (measured on 31 December 2026).
-    var least: Int { switch self { case .roots, .under: 37; case .stride, .walking: 32; case .shell: 29; default: 25 } }
+    /// With so many keys at least one tune in twenty fits, by 120 of them for each way (31 December 2026).
+    var least: Int { switch self { case .roots, .under, .shell, .stride, .walking: 32; case .fills: 29; default: 25 } }
     /// How the chords lie, but for the roots alone and the chords under the tune.
     var voicing: Voicing? { [.position: .position, .left: .left, .shell: .shell, .rootless: .rootless, .block: .close, .guide: .guide, .spread: .spread][self] }
 

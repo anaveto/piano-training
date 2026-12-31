@@ -35,6 +35,15 @@ final class UITests: XCTestCase {
         XCTAssertGreaterThan(done(), before, "\(name) was not done", line: line)
     }
 
+    /// The keyboard is new after a fresh install: the first page offers it.
+    func pair(line: UInt = #line) {
+        let button = app.buttons["Pair"]
+        XCTAssertTrue(button.waitForExistence(timeout: 15), "no new keyboard is offered", line: line)
+        button.tap()
+        connected(line: line)
+    }
+    func connected(line: UInt = #line) { XCTAssertTrue(app.buttons["Piano-A, Connected"].waitForExistence(timeout: 15), "no keyboard is connected", line: line) }
+
     func see(_ text: String, _ seconds: Double = 15, line: UInt = #line) {
         XCTAssertTrue(app.staticTexts[text].waitForExistence(timeout: seconds), "not seen: \(text)", line: line)
     }

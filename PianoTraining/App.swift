@@ -102,7 +102,7 @@ struct HomeView: View {
                 let width = area.size.width, isLow = width > area.size.height
                 ScrollView {
                     VStack(spacing: isLow ? 14 : 20) {
-                        if KeyboardCard.isNeeded(midi) { KeyboardCard() }
+                        KeyboardCard()
                         practice
                         notices
                         CategoryCards(courses: courses, settings: settings, width: width - 48)
@@ -114,8 +114,6 @@ struct HomeView: View {
             }
             .onPaper()
             .toolbar {
-                // What is as it should be needs no more than this.
-                if let keyboard = midi.connected, !KeyboardCard.isNeeded(midi) { ToolbarItem(placement: .topBarLeading) { KeyboardRow(keyboard: keyboard).fixedSize() } }
                 ToolbarItemGroup(placement: .topBarTrailing) { SettingsButton(shows: $showsSettings); AboutButton(nil, settings) }
             }
             .sheet(isPresented: $showsSettings) { SettingsMenu() }
@@ -176,8 +174,9 @@ struct HomeView: View {
 
     /// What would otherwise go wrong without a word.
     @ViewBuilder private var notices: some View {
-        let empty = courses.empty(settings)
-        ForEach(Kept.lost + (empty.isEmpty ? [] : ["Left out of Automatic practice, because nothing goes with what is chosen there: " + empty.map(\.title).joined(separator: " · ")]), id: \.self) {
+        let none = courses.empty(settings), waiting = none.filter { courses[$0].lacksKeys }, empty = none.filter { !waiting.contains($0) }
+        ForEach(Kept.lost + (empty.isEmpty ? [] : ["Left out of Automatic practice, because nothing goes with what is chosen there: " + empty.map(\.title).joined(separator: " · ")])
+                + (waiting.isEmpty ? [] : ["Left out of Automatic practice until a keyboard with more keys is connected: " + waiting.map(\.title).joined(separator: " · ")]), id: \.self) {
             Text($0).font(.title3).frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.horizontal, 20).padding(.vertical, 12).background(Color.card, in: .rect(cornerRadius: 16))
         }

@@ -304,7 +304,10 @@ final class SightReader {
         (voiced, facts, shelves, move) = ([:], [:], [:], nil)
         (asked, repeated, deck) = ([:], nil, [])
         while passages.count < ahead, more() {}
-        guard !passages.isEmpty else { return log.notice("\(self.course.subject.rawValue, privacy: .public) does not begin: no exercise") }
+        guard !passages.isEmpty else {
+            if !settings.room.isWhole, report == nil { report = "Nothing of this lies on the \(settings.keyCount) keys of the keyboard in use" }
+            return log.notice("\(self.course.subject.rawValue, privacy: .public) does not begin: no exercise")
+        }
         tellClimb()
         if waiting { phase = .ready } else { run() }
     }
@@ -1163,6 +1166,8 @@ final class SightReader {
     private func more() -> Bool {
         if heard != nil || !rounds.isEmpty { return append() }
         guard !isLast, !isWaiting else { return false }
+        // Another keyboard may have been connected in the middle of it.
+        guard !isAutomatic || course.subject == .passages || !course.lacksKeys else { return false }
         if asksByEar, answered < passages.count {
             isWaiting = true
             return false
@@ -1583,7 +1588,10 @@ final class SightReader {
             }
             do {
                 guard let engraver = Library.shared.engraver else { throw Music.Unfit("no engraver") }
-                guard let exercise = HarmonyExercise(progression, voicing, in: key, tempo: tempo, rounds: settings.autoHarmony && course.isPlacing ? 1 : own.rounds, pattern: pattern, own: under, start: pace.map { Speeds.shared.number($0.id, key.rawValue) % 4 } ?? Int.random(in: 0..<4), on: settings.room) else {
+                let start = pace.map { Speeds.shared.number($0.id, key.rawValue) % 4 } ?? Int.random(in: 0..<4)
+                let rounds = settings.autoHarmony && course.isPlacing ? 1 : own.rounds
+                // On few keys one of the places of its first chord may do where another one does not.
+                guard let exercise = (0..<(settings.room.isWhole ? 1 : 4)).lazy.compactMap({ [settings] in HarmonyExercise(progression, voicing, in: key, tempo: tempo, rounds: rounds, pattern: pattern, own: under, start: (start + $0) % 4, on: settings.room) }).first else {
                     if !settings.room.isWhole { throw Lacks(room: settings.room) }
                     throw Music.Unfit("no voicing in \(key.name)")
                 }
@@ -2207,10 +2215,9 @@ final class SightReader {
             let next = Passage(shade.map(music.shaded) ?? music, settings, tempo: tempo, hand: part.hand, caption: heading(tempo, pace?.climb.words), extract: (part.id, course.subject.title, 0), strict: part.isFree || !settings.playing.isStrict && pace == nil ? nil : shaped, shade: shade)
             next.bends = piece.sheet.bends(pages)
             if let written { next.ways = Passage.ways(written.ways, begins) }
-            guard next.fits(settings.room) else {
-                let keys = music.notes.indices.filter { music.notes[$0].key > 0 && next.isPlayed($0) }.map { music.notes[$0].key }
-                log.notice("piece \(part.id, privacy: .public) goes over \(keys.max()! - keys.min()! + 1) keys: \(self.settings.keyCount) are there")
-                report = "This music goes over \(keys.max()! - keys.min()! + 1) keys, and the keyboard in use has \(settings.keyCount)"
+            if !next.fits(settings.room), let needed = settings.room.lacks(music.notes.indices.filter { music.notes[$0].key > 0 && next.isPlayed($0) }.map { music.notes[$0].key + next.shift }) {
+                log.notice("piece \(part.id, privacy: .public) needs \(needed) keys: \(self.settings.keyCount) are there")
+                report = "This music needs \(needed) keys, and the keyboard in use has \(settings.keyCount)"
                 return nil
             }
             log.notice("piece \(part.id, privacy: .public)\(self.movements.count > 1 ? ", movement \(self.movement + 1) of \(self.movements.count)" : "", privacy: .public): \(sheet.bars.count) bars of \(piece.sheet.bars.count), \(next.ways.count) times to another place of the page, \(next.bends.count) places in another tempo")

@@ -79,12 +79,22 @@ final class Midi: NSObject {
 
     override init() {
         super.init()
-        paired.adopt = { Store.shared.settings.adopt($0, most: $1) }
+        paired.adopt = { used, most in
+            let before = Store.shared.settings
+            Store.shared.settings.adopt(used, most: most)
+            let now = Store.shared.settings
+            // The first page tells what comes next. What is still being set up at the start is waited for.
+            if (now.keyCount, now.mostKeys, now.practiceWithout, now.practiceWithoutAreas) != (before.keyCount, before.mostKeys, before.practiceWithout, before.practiceWithoutAreas) {
+                Task { @MainActor in Courses.shared.adopt(Store.shared.settings) }
+            }
+            if !now.room.isWhole { Task { @MainActor in Library.shared.measure() } }
+        }
         paired.begin(Store.shared.settings)
         let made = MIDIClientCreateWithBlock("Piano Training" as CFString, &client) { [weak self] message in
             guard message.pointee.messageID == .msgSetupChanged else { return }
             DispatchQueue.main.async { self?.refresh() }
         }
+        NotificationCenter.default.addObserver(forName: Notification.Name(rawValue: MIDINetworkNotificationSessionDidChange), object: nil, queue: .main) { [weak self] _ in MainActor.assumeIsolated { self?.refresh() } }
         let begun = OSAllocatedUnfairLock<[UInt8]>(initialState: [])
         let input = MIDIInputPortCreateWithProtocol(client, "Input" as CFString, ._1_0, &port) { [weak self, listener] list, _ in
             let messages = list.unsafeSequence().flatMap { voiceMessages(Array($0.words())) }
@@ -226,9 +236,10 @@ final class Midi: NSObject {
             let name = (uuid == nil ? nil : string(device, kMIDIPropertyName))
                 ?? string(source, kMIDIPropertyDisplayName) ?? "MIDI keyboard"
             log.notice("source \(name, privacy: .public) driver=\(driver, privacy: .public) ble=\(uuid ?? "-", privacy: .public) offline=\(offline)")
-            // The network session and the USB link to a Mac are always listed and are no keyboards.
-            if offline != 0 || driver.contains("RTP") || driver.contains("IDAM") { continue }
-            online.append((uuid ?? "midi:\(number)", name, source))
+            // The network session and the USB link to a Mac are always listed: the first is a keyboard once one is connected to it.
+            let host = driver.contains("RTP") ? MIDINetworkSession.default().connections().first?.host.name : nil
+            if offline != 0 || driver.contains("RTP") && host == nil || driver.contains("IDAM") { continue }
+            online.append((uuid ?? host.map { "net:\($0)" } ?? "midi:\(number)", host ?? name, source))
         }
 
         online.forEach { paired.name($0.id, $0.name) }

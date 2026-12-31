@@ -16,12 +16,14 @@ struct Room: Equatable, Hashable {
 
     /// All keys from the lowest to the highest one are there, in one of the octaves.
     func fits(_ lowest: Int, _ highest: Int) -> Bool { isWhole || ((lowest - low) % 12 + 12) % 12 + highest - lowest < keys }
-    func fits(_ all: some Sequence<Int>) -> Bool {
-        if isWhole { return true }
+    func fits(_ all: some Sequence<Int>) -> Bool { isWhole || Self.ends(all).map { fits($0.low, $0.high) } ?? true }
+    private static func ends(_ all: some Sequence<Int>) -> (low: Int, high: Int)? {
         var ends: (low: Int, high: Int)?
         for key in all { ends = (min(key, ends?.low ?? key), max(key, ends?.high ?? key)) }
-        return ends.map { fits($0.low, $0.high) } ?? true
+        return ends
     }
+    /// So many keys a keyboard that begins with the same note would have to have for these, where this one has too few.
+    func lacks(_ all: some Sequence<Int>) -> Int? { fits(all) ? nil : Self.ends(all).map { (($0.low - low) % 12 + 12) % 12 + $0.high - $0.low + 1 } }
 
     /// The places that its keys can have, the usual one first.
     var places: [ClosedRange<Int>] { [0, 1, -1, 2, -2, 3].map { low + 12 * $0 }.filter { $0 >= 21 && $0 + keys <= 109 }.map { $0...$0 + keys - 1 } }
@@ -60,10 +62,48 @@ extension Room {
         if isWhole { return true }
         switch subject {
         case .technique: return Drill.split(item).map { Drill.lies($0.group, in: $0.key, on: self) } ?? true
+        case .harmony: return Voiced.lies(item, on: self)
         case .leads: return (Leads.split(item)?.way ?? LeadWay(rawValue: Leads.group(item))).map { $0.least <= keys } ?? true
         case .transposing: return Transposing.least(item) <= keys
         default: return true
         }
+    }
+}
+
+/// Which progressions lie on fewer than 37 keys; on 37 all do. Found once beside everything else, because there are thousands.
+@MainActor enum Voiced {
+    private static var found: [Int: [String: Bool]] = [:]
+    private static var isAtWork = false
+
+    /// Until it is known an item counts as one that does: the exercise itself is looked at when it comes.
+    static func lies(_ item: String, on room: Room) -> Bool { room.keys >= 37 || found[room.keys]?[item] != false }
+
+    static func measure(_ items: [String], on room: Room, then done: @escaping @MainActor () -> Void) {
+        let known = found[room.keys] ?? [:], left = items.filter { known[$0] == nil }
+        guard room.keys < 37, !left.isEmpty, !isAtWork else { return }
+        isAtWork = true
+        DispatchQueue.global(qos: .utility).async {
+            let began = ProcessInfo.processInfo.systemUptime, lock = NSLock(), size = 200
+            var own: [String: Bool] = [:]
+            DispatchQueue.concurrentPerform(iterations: (left.count + size - 1) / size) { part in
+                let some = left[part * size..<min(left.count, (part + 1) * size)].map { ($0, isLying($0, room)) }
+                lock.withLock { for (item, lies) in some { own[item] = lies } }
+            }
+            log.notice("\(own.count { $0.value }) of \(own.count) progressions lie on \(room.keys) keys, found in \(Int(1000 * (ProcessInfo.processInfo.systemUptime - began))) ms")
+            DispatchQueue.main.async {
+                MainActor.assumeIsolated {
+                    found[room.keys, default: [:]].merge(own) { $1 }
+                    isAtWork = false
+                    done()
+                }
+            }
+        }
+    }
+
+    /// From one of the places in which its first chord can lie.
+    nonisolated static func isLying(_ item: String, _ room: Room) -> Bool {
+        guard let (progression, voicing) = Harmony.split(item), let key = Harmony.key(item) else { return true }
+        return (0..<4).contains { HarmonyExercise(progression, voicing, in: key, tempo: 60, rounds: 1, start: $0, on: room) != nil }
     }
 }
 

@@ -97,6 +97,8 @@ run() {
     case "$line" in
       "STEP add A"*) print "add Piano-A 7001" >&3;;
       "STEP add B"*) print "add Piano-B 7002" >&3;;
+      "STEP add S"*) print "add SMK25Mini 7003" >&3;;
+      "STEP remove S"*) print "remove SMK25Mini" >&3;;
       "STEP remove A"*) print "remove Piano-A" >&3;;
       "STEP remove B"*) print "remove Piano-B" >&3;;
       "STEP perfect"*) print "perfect" >&3;;
