@@ -422,6 +422,52 @@ import Testing
         own.reader.stop()
     }
 
+    /// Of a piece with two movements the second one comes after the first was too easy, and it waits for the player.
+    @Test func theNextMovement() throws {
+        var own = piece(), sheet = own.sheet
+        let all = sheet.bars.count
+        try #require(sheet.movements.count == 1)
+        // The bars are numbered anew there.
+        sheet.bars[all / 2].isFirst = true
+        own = Work(id: Pieces.newID(), sheet: sheet, source: .hand)
+        Pieces.shared.save(own)
+        try #require(own.sheet.movements.count == 2)
+        let session = open(own), reader = session.reader
+        #expect(reader.passages[0].bars == Array(0..<all / 2))
+        _ = press(.easy, session)
+        #expect(reader.phase == .ready && reader.isBetween && reader.passages[1].bars == Array(all / 2..<all))
+        #expect(press(.easy, session) == ["over"])
+    }
+
+    // MARK: A passage in Automatic practice
+
+    /// The right hand, the left, both, the other keys, in the piece, by heart: one press each up, and each of them down again.
+    @Test func aPassage() throws {
+        let own = piece(), id = try #require(Pieces.shared.add(1..<5, of: own.id)).id
+        func course() -> Course { let own = Course(.passages, Settings(), scratch.appending(path: UUID().uuidString)); own.today = { 100 }; own.begin(); own.focus(on: id); return own }
+        func short(_ name: String?) -> String { name.map { String($0.dropFirst(id.count)) } ?? "-" }
+        let all = course()
+        guard case .climb(var exercise, var climb) = all.nextTurn(all.settings.push) else { Issue.record("nothing comes"); return }
+        var row = [short("\(exercise.id):\(climb.key)")]
+        while let next = all.say(.easy, of: exercise, climb.key).next, row.count < 40 {
+            row.append(short(next))
+            guard case .climb(let other, let own) = all.nextTurn(all.settings.push) else { Issue.record("nothing comes after \(row)"); return }
+            #expect("\(other.id):\(own.key)" == next)
+            (exercise, climb) = (other, own)
+        }
+        let first = row[0].split(separator: ":").last!
+        #expect(Array(row.prefix(4)) == ["~right:\(first)", "~left:\(first)", "~own:\(first)", ":\(first)"] || Array(row.prefix(3)) == ["~right:\(first)", "~left:\(first)", "~own:\(first)"], "\(row)")
+        #expect(row.suffix(2) == ["~in:99", "~heart:\(row.last!.split(separator: ":").last!)"] && Set(row).count == row.count, "\(row)")
+        #expect(row.filter { $0.hasPrefix(":") }.count >= 14, "\(row)")
+        var back: [String] = []
+        while let next = all.say(.hard, of: exercise, climb.key).next, back.count < 40 {
+            back.append(short(next))
+            guard case .climb(let other, let own) = all.nextTurn(all.settings.push) else { Issue.record("nothing comes after \(back)"); return }
+            (exercise, climb) = (other, own)
+        }
+        #expect(back == row.dropLast().reversed(), "\(back)")
+    }
+
     // MARK: Step by step
 
     private func learn(_ own: Work, _ stage: Work.Stage) -> Sitting { Sitting(.passages, with: Settings(), own.part(stage)) }

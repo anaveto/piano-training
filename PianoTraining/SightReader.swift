@@ -892,6 +892,7 @@ final class SightReader {
         func real(_ part: Part) -> Int { max(10, Int(piece.sheet.speed(at: part.bars.lowerBound).rounded())) }
         // The tempo of the movement at hand, as it would be at the beginning.
         let here = movements[movement], now = Int((Double(pace?.climb.tempo ?? here.tempo) * Double(part.tempo) / Double(max(1, here.tempo))).rounded()), title = part.stage.map(piece.name) ?? parts[playing]?.name ?? piece.title
+        isBetween = false
         let undo = course.wayBack(), old = (part: part, top: top, movement: movement, way: piece.way, stepped: Pieces.shared.stepped), said: Said
         func keep(_ way: Way?) {
             guard var piece = Pieces.shared[part.id], piece.way != way else { return }
@@ -921,7 +922,8 @@ final class SightReader {
         } else {
             let isLast = movement + 1 >= movements.count
             said = Said(level: level, item: title, next: isLast ? nil : piece.sheet.movements.first { $0.contains(movements[movement + 1].bars.lowerBound) }.flatMap(piece.sheet.name(ofMovement:)) ?? "Movement \(movement + 2)")
-            go(to: isLast ? nil : part, movement + 1, from: part.tempo, true)
+            isBetween = !isLast
+            go(to: isLast ? nil : part, movement + 1, from: part.tempo, !isLast || waits)
         }
         tell(said) { [weak self] in
             undo()
