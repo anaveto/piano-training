@@ -207,15 +207,15 @@ func found(_ own: Slipped) -> String {
     expect("and none after that", !course.hasWork("own") && course.isSpent)
     OwnPlaying.shared = OwnPlaying(root.appending(path: "nowhere"))
     guard let record else { return }
-    let days = (try? FileManager.default.contentsOfDirectory(at: record.appending(path: "Application Support/notes"), includingPropertiesForKeys: nil))?.filter { $0.pathExtension == "jsonl" } ?? []
+    let files = (try? FileManager.default.contentsOfDirectory(at: record.appending(path: "Application Support/notes"), includingPropertiesForKeys: nil))?.filter { $0.pathExtension == "jsonl" } ?? []
     var all = 0, made = 0, heard: [String: Int] = [:]
-    for day in days {
+    for day in files {
         let own = OwnPlaying(day.deletingLastPathComponent()); own.today = { day.deletingPathExtension().lastPathComponent }
         var seen: Set<String> = []
         while let next = own.next(Finding(), besides: seen) { seen.insert(next.name); all += 1; if let question = Slipped.own(next) { made += 1; question.mistakes.forEach { heard[$0.kind.rawValue, default: 0] += 1 } } }
     }
     let own = OwnPlaying(record.appending(path: "Application Support/notes")), begin = Date()
-    own.today = { days.map { $0.deletingPathExtension().lastPathComponent }.max() ?? "2026-12-28" }
+    own.today = { files.map { $0.deletingPathExtension().lastPathComponent }.max() ?? "2026-12-28" }
     var limits = Finding(), back: Set<String> = []
     limits.days = 60
     while let next = own.next(limits, besides: back) { back.insert(next.name) }

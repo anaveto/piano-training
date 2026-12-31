@@ -269,7 +269,7 @@ for way in LeadWay.allCases { let own = (moves[way] ?? [0]).sorted(); print("\(w
     settings.timing = settings.leads.timing
     var rows: [String] = [], count = 0, turned = 0, sums: [Int: (even: Int, all: Int)] = [:]
     for index in book.all.indices where index % parts == part {
-        let (tune, extract) = (book.tunes[book.all[index].tune], book.all[index].extract), own = tune.extracts[extract], sharps = index / parts % 15 - 7
+        let (tune, extract) = (book.tunes[book.all[index].tune], book.all[index].extract!), own = tune.extracts[extract], sharps = index / parts % 15 - 7
         func page(_ swings: Bool?) -> Piece? { LeadExercise(tune, extract, .roots, sharps: sharps, tempo: 80, swings: swings).flatMap { try? $0.sheet.engraved(engraver, flows: true).piece } }
         guard let piece = page(nil), let even = page(false) else { fail("swing", "\(tune.title)/\(extract + 1) not engraved"); continue }
         let isSwung = own.swing != nil && own.time[1] < 8
@@ -325,7 +325,7 @@ for way in LeadWay.allCases { let own = (moves[way] ?? [0]).sorted(); print("\(w
 @MainActor func either(_ engraver: Engraver, _ settings: Settings) {
     var count = 0, alone: [Int: (right: Int, all: Int, red: Int)] = [:]
     for index in book.all.indices where index % parts == part {
-        let (tune, extract) = (book.tunes[book.all[index].tune], book.all[index].extract), name = "\(tune.title)/\(extract + 1)"
+        let (tune, extract) = (book.tunes[book.all[index].tune], book.all[index].extract!), name = "\(tune.title)/\(extract + 1)"
         guard tune.either == true, let own = LeadExercise(tune, extract, .roots, sharps: index / parts % 15 - 7, tempo: 80), own.isEither else { continue }
         guard let page = try? own.sheet.engraved(engraver, flows: true).piece, let asked = LeadExercise(tune, extract, .roots, sharps: index / parts % 15 - 7, tempo: 80, swings: true), !asked.isEither, let swungPage = try? asked.sheet.engraved(engraver, flows: true).piece else { fail("either", name); continue }
         if !page.swings.isEmpty || !page.isEither { fail("a word over a tune that is played both ways", name) }

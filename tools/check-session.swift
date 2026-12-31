@@ -3031,11 +3031,11 @@ extension Solo { @MainActor static func items(of course: Course) -> [String] { c
     reader.start(settings, waiting: false)
     while reader.answered < 20 { let next = reader.answered + 1; hand.go(Clock.now + 900) { reader.answered >= next }; if reader.answered < next { break } }
     let played = reader.passages.prefix(reader.answered), names = all.map { $0.name(numbers: false) }
-    let own = played.enumerated().compactMap { number, passage in names.first { passage.caption!.contains("\n" + $0 + " · ") }.map { (number: number, name: $0, passage: passage) } }
-    let bars = own.map { $0.passage.piece.ticks / ($0.passage.piece.beats * 1920 / $0.passage.piece.unit) }
-    expect("in real songs, \(played.count) exercises: \(zip(own, bars).map { "number \($0.number) \($0.passage.caption!.replacingOccurrences(of: "\n", with: " | ")), \($1) bars, \(percent($0.passage)) %" })",
-           own.map(\.name) == names.flatMap { [$0, $0] } && zip(own, own.dropFirst()).allSatisfy { (2...3).contains($1.number - $0.number) } && own.allSatisfy { percent($0.passage) == 100 && $0.passage.extras.isEmpty && $0.passage.tapping!.plays == "the tune" }
-           && stride(from: 0, to: 6, by: 2).allSatisfy { bars[$0] <= 9 && bars[$0 + 1] > bars[$0] && own[$0].passage.caption!.prefix { $0 != "\n" } == own[$0 + 1].passage.caption!.prefix { $0 != "\n" } })
+    let found = played.enumerated().compactMap { number, passage in names.first { passage.caption!.contains("\n" + $0 + " · ") }.map { (number: number, name: $0, passage: passage) } }
+    let bars = found.map { $0.passage.piece.ticks / ($0.passage.piece.beats * 1920 / $0.passage.piece.unit) }
+    expect("in real songs, \(played.count) exercises: \(zip(found, bars).map { "number \($0.number) \($0.passage.caption!.replacingOccurrences(of: "\n", with: " | ")), \($1) bars, \(percent($0.passage)) %" })",
+           found.map(\.name) == names.flatMap { [$0, $0] } && zip(found, found.dropFirst()).allSatisfy { (2...3).contains($1.number - $0.number) } && found.allSatisfy { percent($0.passage) == 100 && $0.passage.extras.isEmpty && $0.passage.tapping!.plays == "the tune" }
+           && stride(from: 0, to: 6, by: 2).allSatisfy { bars[$0] <= 9 && bars[$0 + 1] > bars[$0] && found[$0].passage.caption!.prefix { $0 != "\n" } == found[$0 + 1].passage.caption!.prefix { $0 != "\n" } })
     expect("each had its song", all.allSatisfy { reader.course.sung($0.id)?.isDone == true })
     reader.stop()
     // "In a song" on the page of Progressions: nothing but these, each with its eight bars and all of its tune, then others.
@@ -3269,11 +3269,11 @@ extension Solo { @MainActor static func items(of course: Course) -> [String] { c
     }
 
     // What to read, and with which hand.
-    let style = "Baroque", places = Set(library.works.filter { $0.style == style }.map(\.place))
+    let alone = "Baroque", places = Set(library.works.filter { $0.style == alone }.map(\.place))
     for isAutomatic in [true, false] {
         var some = set(.tune, 30, 60) { $0.reading.chosen = places }; some.autoSpare = isAutomatic
         let own = pages(some).map(style(of:))
-        expect("\(isAutomatic ? "automatic" : "chosen"), \(style) alone: \(Set(own)) on \(own.count) pages", own.count >= 24 && Set(own) == [style])
+        expect("\(isAutomatic ? "automatic" : "chosen"), \(alone) alone: \(Set(own)) on \(own.count) pages", own.count >= 24 && Set(own) == [alone])
     }
     let four = pages(set(.choir, 30, 60) { $0.reading.chosen = Set(library.works.filter { $0.style == "Ragtime" }.map(\.place)) }, 6)
     expect("Ragtime alone has nothing for a choir: \(four.count) pages of \(Set(four.map(style(of:))).sorted())", four.count >= 6 && !four.contains { style(of: $0) == "Ragtime" })
