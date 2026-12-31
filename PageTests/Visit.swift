@@ -25,7 +25,7 @@ private struct Acts: ViewModifier {
         Notices.shared.dismiss()
         // The messages over every page and what the pedals do, as in App.swift.
         drawn = Drawn(HomeView(courses: .shared).environment(statistics ?? Drawn.statistics).environment(\.scenePhase, .active).overlay { NoticeView() }
-            .modifier(Acts()), size)
+            .modifier(Acts()), size, kept: kept)
         // Of the window, so that the sheets have it, too.
         drawn.window.traitOverrides.preferredContentSizeCategory = UIContentSizeCategory(type)
         // As iPadOS does with a window beside another app.

@@ -9,7 +9,9 @@ import SwiftUI
     nonisolated static let upright = CGSize(width: 820, height: 1180), across = CGSize(width: 1180, height: 820)
     let window: UIWindow, size: CGSize
 
-    init(_ page: some View, _ size: CGSize) {
+    /// `kept`: it goes on with the draws of the page before; else the same ones come each time.
+    init(_ page: some View, _ size: CGSize, kept: Bool = false) {
+        if !kept { Chance.begin() }
         self.size = size
         // Else SwiftUI tells nothing of what is on the page. The same way as https://github.com/cashapp/AccessibilitySnapshot (ASAccessibilityEnabler.m).
         let library = (ProcessInfo.processInfo.environment["IPHONE_SIMULATOR_ROOT"] ?? "") + "/usr/lib/libAccessibility.dylib"

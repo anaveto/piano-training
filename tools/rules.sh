@@ -1,11 +1,13 @@
 #!/bin/zsh
 # rules.sh OUT [SUITE[/TEST]...]: builds the rule tests (RuleTests/, docs/tests.md) and runs them on the Mac, all of them without names. The suites run in AT_ONCE (4) groups
 # beside each other, each with kept settings of its own. OUT/GROUP.log; it ends with each failure once and with how many passed.
+# DRAW=NUMBER: other draws than those of 1 (PianoTraining/Chance.swift); tools/draws.sh goes through many. BUILT=1: nothing is built.
 set -u; unsetopt bgnice
 here="${0:A:h}"; mkdir -p "$1"; out="${1:A}"; shift; began=$(date +%s)
 export DEVELOPER_DIR=/Applications/Xcode-27.2.0.app/Contents/Developer
 common=(-project "$here/../PianoTraining.xcodeproj" -scheme Rules -destination platform=macOS -derivedDataPath "${DD:-$here/../build/dd-rules}")
-xcodebuild build-for-testing $common > "$out/build.log" 2>&1 || { grep -E "error:" "$out/build.log" | sort -u; print "NOT BUILT"; exit 1; }
+[[ -z "${DRAW:-}" ]] || export TEST_RUNNER_DRAW=$DRAW
+[[ -n "${BUILT:-}" ]] || xcodebuild build-for-testing $common > "$out/build.log" 2>&1 || { grep -E "error:" "$out/build.log" | sort -u; print "NOT BUILT"; exit 1; }
 built=$(date +%s); wanted=("$@"); typeset -A of
 # A case is named with its brackets, or nothing would run: SeekTests/theOwnVerdict stands for SeekTests/theOwnVerdict(_:).
 for (( n = 1; n <= $#wanted; n++ )); do

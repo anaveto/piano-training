@@ -18,6 +18,7 @@ func play(_ count: Int, _ length: Double, four: Int = 4, hands: Int = 2, time: D
 
 @main struct Check {
     static func main() {
+        steady()
         let limits = Strict(), fast = 15.0 / 140
         func share(_ make: () -> [Evenness.Stroke], _ right: (Evenness) -> Bool) -> Int { (0..<400).filter { _ in right(Evenness(make(), limits)) }.count / 4 }
         /// `or`: the same fault in other words, where one of its notes is far off by itself.
