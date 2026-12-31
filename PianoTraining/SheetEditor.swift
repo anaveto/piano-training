@@ -10,12 +10,14 @@ struct Draft: Identifiable {
     var names: [KnownPiece.Name] = []
     /// The number of its reading in the log.
     var photo: Int?
+    /// What is kept of its reading.
+    var kept: ScanKept?
     /// The bars that are chosen when it opens.
     var bars: Range<Int>?
     let isNew: Bool
     var id: String { work.id }
 
-    init(_ work: Work, picture: UIImage? = nil, fixes: ScanFixes = ScanFixes(), names: [KnownPiece.Name] = [], photo: Int? = nil, bars: Range<Int>? = nil, isNew: Bool) { (self.work, self.picture, self.fixes, self.names, self.photo, self.bars, self.isNew) = (work, picture, fixes, names, photo, bars, isNew) }
+    init(_ work: Work, picture: UIImage? = nil, fixes: ScanFixes = ScanFixes(), names: [KnownPiece.Name] = [], photo: Int? = nil, kept: ScanKept? = nil, bars: Range<Int>? = nil, isNew: Bool) { (self.work, self.picture, self.fixes, self.names, self.photo, self.kept, self.bars, self.isNew) = (work, picture, fixes, names, photo, kept, bars, isNew) }
 
     // The system may end the app while it is in the background: what was not confirmed yet comes back when Pieces opens.
     private struct Unsaved: Codable { let work: Work, isNew: Bool }
@@ -112,6 +114,8 @@ struct SheetEditor: View {
     /// What the app corrected by itself, where it is not sure, and which of them is looked at.
     @State private var fixes = ScanFixes()
     @State private var names: [KnownPiece.Name] = []
+    /// The reading as it is kept with the piece, and with it what a later version read otherwise.
+    @State private var kept: ScanKept?
     @State private var looked = 0
     @State private var correctsScans = Store.shared.settings.correctsScans
     /// The picture stands beside the notes, not above them: on its side, and upright.
@@ -239,7 +243,12 @@ struct SheetEditor: View {
         guard !isReady else { return }
         isReady = true
         picture = draft.picture
-        (sheet, fixes, names, photo) = (draft.work.sheet, draft.fixes, draft.names, draft.photo)
+        (sheet, fixes, names, photo, kept) = (draft.work.sheet, draft.fixes, draft.names, draft.photo, draft.kept)
+        Pieces.shared.edited = draft.work.id
+        if !draft.isNew, let own = await Pieces.shared.reading(draft.work.id), let changes = own.changes {
+            (kept, fixes) = (own, ScanFixes(changes, in: sheet))
+            looked = fixes.items.firstIndex { item in draft.bars.map { $0.overlaps(Range(item.change.bars)) } ?? false } ?? 0
+        }
         if isScan { for bar in sheet.bars.indices { sheet.bars[bar].joinSigns() } }
         if let bars = draft.bars { (pick, goal) = (Pick(bars: bars), bars.lowerBound) }
         note("opens, \(draft.isNew ? "new" : "to change notes"), \(draft.work.source.rawValue), \(sheet.bars.count) bars\(draft.bars.map { ", chosen \(sheet.name($0))" } ?? "")\(picture == nil ? "" : ", with its picture")")
@@ -260,7 +269,7 @@ struct SheetEditor: View {
                     Task { @MainActor in if let now = progress { progress = max(now, (Double(page) + share) / Double(count)) } }
                     return true
                 } page: { pages[$0] }
-                (sheet, fixes, names, photo, self.picture) = (found.sheet, found.fixes, found.names, found.number, PhotoReader.joined(found.pages))
+                (sheet, fixes, names, photo, kept, self.picture) = (found.sheet, found.fixes, found.names, found.number, found.kept, PhotoReader.joined(found.pages))
                 if !found.empty.isEmpty { said = "No notes were found on page \(found.empty.map(String.init).joined(separator: ", "))." }
             } catch is CancellationError { return close() } catch {
                 log.error("picture not read: \(error, privacy: .public)")
@@ -273,6 +282,11 @@ struct SheetEditor: View {
         if let picture = self.picture { Draft.keep(picture) }
         // The reading has them made; without the switch they wait.
         if !correctsScans { fixes.set(false, in: &sheet) }
+        // From here on every difference is the user's.
+        if var own = kept {
+            (own.bars, own.isPlain) = (sheet.confirmed.alike, correctsScans ? nil : true)
+            Pieces.shared.keep(own, of: draft.work.id)
+        }
     }
 
     private func answer(_ goes: Bool) {
@@ -295,6 +309,9 @@ struct SheetEditor: View {
         if goesOn != nil { return answer(false) }
         hush()
         Draft.forget()
+        Pieces.shared.edited = nil
+        // What was kept of its reading goes, too.
+        if saved == nil, draft.isNew { Pieces.shared.delete(draft.work.id) }
         midi.onKey = nil
         if let leave { leave(saved, starts) } else { dismiss() }
     }
@@ -303,17 +320,19 @@ struct SheetEditor: View {
     private func confirm(starts: Bool = false) {
         note("Confirm, \(sheet.bars.count) bars, \(before.count) steps")
         // Not in the sheet of the page, which is drawn once more while it closes, with what is chosen in it.
-        var sheet = sheet
-        // Bars that nothing was written into, at the end.
-        while sheet.bars.count > 1, sheet.bars.last!.isBare { sheet.bars.removeLast() }
+        let sheet = sheet.confirmed
         var work = Pieces.shared[draft.work.id] ?? draft.work
-        for bar in sheet.bars.indices { (sheet.bars[bar].isRepaired, sheet.bars[bar].repair) = (false, nil) }
-        sheet.sortChords()
-        work.take(sheet.fitted)
+        // Bars that the app read otherwise later, and that the user took back or let it correct, keep what was played in them.
+        work.take(sheet, keeping: Set(fixes.items.filter { $0.change.kind == .later }.flatMap { Array($0.change.bars) }))
         // A passage by itself is practised from now on; a longer piece when its bars are chosen.
         if draft.isNew, work.excerpts.isEmpty, sheet.bars.count <= 8 || work.isExercise == true { work.excerpts = [Excerpt(id: "\(work.id)/1", bars: 0..<sheet.bars.count)] }
         work.photo = photo ?? work.photo
         Pieces.shared.save(work)
+        if !draft.isNew, var own = kept, let changes = own.changes {
+            let left = fixes.open(of: changes)
+            own.changes = left.isEmpty ? nil : left
+            Pieces.shared.keep(own, of: work.id)
+        }
         if let photo {
             log.notice("photo \(photo): became the piece \(work.id), \(sheet.bars.count) bars")
         }
@@ -824,7 +843,7 @@ struct SheetEditor: View {
 
     private var tools: some View {
         VStack(spacing: 8) {
-            if isScan, draft.isNew { corrected }
+            if isScan && draft.isNew || !fixes.items.isEmpty { corrected }
             // What stands at the chosen place goes between the state and its buttons where all of it has room there, else in a row of its own: no name is cut off or
             // hidden by a button. Upright that row is always there, so that the buttons above it stay in place.
             if width < 1100 { status(false); here } else if standing.isEmpty { status(false) } else { ViewThatFits(in: .horizontal) { status(true); VStack(spacing: 8) { status(false); here } } }
@@ -1076,7 +1095,7 @@ struct SheetEditor: View {
 
     /// The switch, and what the app did by itself: each change by itself can be looked at and taken back.
     private var corrected: some View {
-        let shown = fixes.items.indices.filter { fixes.items[$0].isDoubt || correctsScans }, now = shown.isEmpty ? nil : shown[min(looked, shown.count - 1)]
+        let shown = fixes.items.indices.filter { fixes.items[$0].isDoubt || correctsScans || fixes.items[$0].change.kind == .later }, now = shown.isEmpty ? nil : shown[min(looked, shown.count - 1)]
         let row = width < 1100 ? AnyLayout(VStackLayout(alignment: .leading, spacing: 6)) : AnyLayout(HStackLayout(spacing: 10))
         return row {
             HStack(spacing: 10) {
@@ -1107,7 +1126,7 @@ struct SheetEditor: View {
                         }
                         .buttonStyle(.tall).fixedSize()
                     }
-                    if item.isDoubt, !item.isMade {
+                    if item.isDoubt && !item.isMade || item.change.kind == .later && item.isMade && !item.isDoubt {
                         Button("It is right") {
                             remember()
                             fixes.leave(now)

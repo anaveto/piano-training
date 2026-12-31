@@ -278,15 +278,6 @@ final class ArchiveSearch {
     }
 }
 
-extension Sheet {
-    /// The places in the picture so much further down.
-    func moved(down: CGFloat) -> Sheet {
-        var own = self
-        for bar in own.bars.indices { for voice in own.bars[bar].voices.indices { for event in own.bars[bar].voices[voice].events.indices { own.bars[bar].voices[voice].events[event].spot?.y += down } } }
-        return own
-    }
-}
-
 /// The page of the browser, and whether there is one before and after it.
 @MainActor @Observable private final class Web {
     private(set) var goesBack = false

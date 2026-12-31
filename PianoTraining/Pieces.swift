@@ -41,6 +41,8 @@ struct Work: Codable, Equatable, Identifiable {
     var isMended: Bool? = true
     /// Whether the pedal lines of its file are drawn as lines; nothing in pieces from before the app told them from Ped. and the star.
     var hasPedalLines: Bool? = true
+    /// The number of the app's corrections by which its photo was read, or read again (ScanKept.swift); nothing where that is still to be done.
+    var corrected: Int?
     /// Made in Technique from a few bars: no piece, and in no list of them (FewBars.swift).
     var isExercise: Bool?
 
@@ -59,11 +61,12 @@ struct Work: Codable, Equatable, Identifiable {
     }
 
     /// Another version of the same sheet. What was practised moves along with its bars: a bar that stayed as it is finds its place again, and
-    /// changed ones between two such bars follow in their order.
-    mutating func take(_ new: Sheet) {
-        let old = sheet.bars, place = Self.places(from: old, to: new.bars)
-        // What was played in a bar counts for its notes: with other ones it begins anew.
-        plays = Dictionary(uniqueKeysWithValues: plays.compactMap { bar, own in place.indices.contains(bar) ? place[bar].flatMap { new.bars[$0].notes == old[bar].notes ? ($0, own) : nil } : nil })
+    /// changed ones between two such bars follow in their order. `keeping`: bars, by their old numbers, that the app itself read otherwise.
+    mutating func take(_ new: Sheet, keeping: Set<Int> = []) {
+        // Without the slurs, which get new numbers when one bar comes or goes.
+        let old = sheet.bars, place = Self.places(from: sheet.unslurred, to: new.unslurred)
+        // What was played in a bar counts for its notes: with other ones it begins anew, if the user changed them.
+        plays = Dictionary(uniqueKeysWithValues: plays.compactMap { bar, own in place.indices.contains(bar) ? place[bar].flatMap { new.bars[$0].notes == old[bar].notes || keeping.contains(bar) ? ($0, own) : nil } : nil })
         excerpts = excerpts.compactMap { excerpt in
             let own = excerpt.bars.clamped(to: 0..<old.count).compactMap { place[$0] }
             guard let first = own.first, let last = own.last else { return nil }
@@ -222,9 +225,12 @@ final class Pieces {
     func delete(_ id: String) {
         all.removeAll { $0.id == id }
         queue.async { [folder] in
-            for name in [id + ".json", id + ".jpg", id + ".musicxml", id + ".fingers"] { try? FileManager.default.removeItem(at: folder.appending(path: name)) }
+            for name in [id + ".json", id + ".jpg", id + ".musicxml", id + ".fingers", id + ".read"] { try? FileManager.default.removeItem(at: folder.appending(path: name)) }
         }
     }
+
+    /// The piece that is open in the note editor.
+    @ObservationIgnored var edited: String?
 
     /// Waits until all is on the disk.
     func flush() { queue.sync {} }
@@ -240,14 +246,18 @@ final class Pieces {
         }
     }
 
-    /// What is kept beside a piece: the file that it was read from ("musicxml"), the user's own fingerings ("fingers").
+    /// What is kept beside a piece: the file that it was read from ("musicxml"), the user's own fingerings ("fingers"), what the reader wrote of its picture ("read").
     func kept(_ id: String, _ kind: String) -> Data? {
         flush()
         return try? Data(contentsOf: folder.appending(path: id + "." + kind))
     }
-    func keep(_ data: Data, _ kind: String, of id: String) {
+    func keep(_ data: Data, _ kind: String, of id: String) { keep(kind, of: id) { data } }
+    /// Made beside the pages, as it takes a moment to pack.
+    func keep(_ reading: ScanKept, of id: String) { keep("read", of: id) { try reading.packed() } }
+    private func keep(_ kind: String, of id: String, _ data: @escaping @Sendable () throws -> Data) {
         queue.async { [folder] in
             do {
+                let data = try data()
                 try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
                 try data.write(to: folder.appending(path: id + "." + kind), options: .atomic)
             } catch { log.error("\(kind, privacy: .public) not written: \(error, privacy: .public)") }

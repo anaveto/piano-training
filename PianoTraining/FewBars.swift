@@ -243,7 +243,7 @@ struct PictureBars: Equatable {
 
 extension Sheet.Bar {
     /// Where its notes and rests are in the picture.
-    fileprivate var spots: [CGPoint] { voices.flatMap { $0.events.compactMap(\.spot) }.filter { $0.y > 0 } }
+    var spots: [CGPoint] { voices.flatMap { $0.events.compactMap(\.spot) }.filter { $0.y > 0 } }
 }
 
 extension Sheet {
