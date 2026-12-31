@@ -68,9 +68,9 @@ import Testing
         for key in [Syllabus.keys[0], Syllabus.keys[3]] {
             // What is struck: eighths have fewer bars of rest for the other hand than quarters.
             func struck(_ drill: Drill) -> [[[Drill.Tone]]] { drill.hands(in: key).map { $0.filter { !$0.isEmpty } } }
-            let all = Syllabus.Line.allCases.flatMap { $0.targets(in: key) }.map { (id: $0.id, touch: $0.drill.touch, notes: struck($0.drill)) }
+            let all = Syllabus.Line.allCases.flatMap { $0.targets(in: key) }.map { (id: $0.id, touch: $0.drill.touch, isApart: $0.isApart, notes: struck($0.drill)) }
             for one in all {
-                for other in all { #expect((one.id == other.id) == (one.notes == other.notes && one.touch == other.touch), "\(one.id) and \(other.id)") }
+                for other in all { #expect((one.id == other.id) == (one.notes == other.notes && one.isApart == other.isApart && one.touch == other.touch), "\(one.id) and \(other.id)") }
                 let (group, own) = try #require(Drill.split("\(one.id):\(key.rawValue)")), again = try #require(Drill(one.id))
                 #expect(group == one.id && own == key && again.group == one.id && struck(again) == one.notes)
                 #expect(!one.id.contains("~") && Set(one.id.unicodeScalars.map(\.value).filter { $0 > 127 }).isEmpty)
