@@ -56,7 +56,8 @@ import Testing
         reader.stop()
         let errors = Subject.keys.ranked(statistics.session(.keys))
         // The line that was left alone counts nowhere: of its key there is the one wrong key of the line before.
-        #expect(errors.map(\.name) == [keys[2].name, keys[0].name] && errors[0].tally.errors > 10 && errors[1].tally.errors == 1, "\(errors)")
+        // A late note is half a mistake, so a short line of 20 has no more than ten.
+        #expect(errors.map(\.name) == [keys[2].name, keys[0].name] && errors[0].tally.errors == Double(third.off) / 2 && errors[1].tally.errors == 1, "\(errors), \(third)")
         reader.start(settings, waiting: false)
         #expect(reader.phase == .playing && reader.accuracy == nil)
         #expect(!reader.passages.isEmpty && reader.passages.allSatisfy { colours($0) == Colours() })
