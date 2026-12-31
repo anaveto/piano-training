@@ -2336,22 +2336,23 @@ final class SightReader {
             return (next, nil, settings.listens)
         }
         // Others where another number of bars or other keys were chosen since.
-        if pace != nil, let kept = Speeds.shared.bars[name], kept.asked ?? own.bars == own.bars, kept.on == .tap || own.keys.isEmpty || own.keys.contains(kept.sheet.key(at: 0)) { return (kept, form, settings.listens) }
+        if pace != nil, let kept = Speeds.shared.bars[name], kept.asked ?? own.bars == own.bars, kept.on == .tap || own.keys.isEmpty || own.keys.contains(kept.sheet.key(at: 0)), kept.lying(on: settings.room) != nil { return (kept, form, settings.listens) }
         // What was learned with one hand comes with the other one.
         let alone = way == 1 ? Speeds.shared.hands[name].map { 1 - $0 } ?? Int.random(in: 0...1) : nil, every = own.keys.isEmpty ? MusicKey.major.union(MusicKey.minor) : own.keys
         // Simple notes begin in the keys that occur most, and as one kind of them; each day another kind joins.
         let isSimple = way == (ratio == nil ? Rhythm.notes : 1), few = isSimple ? every.filter { $0.place <= Double(course[item].steps) } : every
-        let known = Set(course.path.filter { $0 != item && course.isFirm($0) }), key = (few.isEmpty ? every : few).randomElement()!
-        let on: Rhythm.On = isSimple ? Rhythm.simple(ratio != nil).prefix(course[item].steps + 1).randomElement()! : [.one, .five, .scale].first { "\($0)" == form } ?? .tap, tempo = pace.map { Double($0.climb.tempo) } ?? course.tempo(rhythm: item)
-        var next: RhythmExercise
-        if let skill {
+        let known = Set(course.path.filter { $0 != item && course.isFirm($0) }), tempo = pace.map { Double($0.climb.tempo) } ?? course.tempo(rhythm: item)
+        func draw() -> RhythmExercise {
+            let key = (few.isEmpty ? every : few).randomElement()!, on: Rhythm.On = isSimple ? Rhythm.simple(ratio != nil).prefix(course[item].steps + 1).randomElement()! : [.one, .five, .scale].first { "\($0)" == form } ?? .tap
+            guard let skill else { return Rhythm.exercise(ratio!, form == "turns" ? course.others(than: ratio!).randomElement() : nil, bars: own.bars, alone: nil, on: on, key: key, tempo: tempo) }
             // The first rhythms are mixed into the others from the beginning.
             let mixed = Skill.all.filter { other in ["quarters", "eighths", "compound"].contains(other.id) || (1...3).contains { known.contains("\(other.id):\($0)") } }
             let hands: Rhythm.Hands = alone == 0 && way == 1 ? .right : alone == 1 && way == 1 ? .left : way == 3 ? .both : Bool.random() ? .beatLeft : .beatRight
-            next = Rhythm.exercise(skill, with: mixed, in: skill.metres, bars: own.bars, hands, on: on, key: key, tempo: tempo, seed: .random(in: 0..<1_000_000), bending: own.bending)
-        } else {
-            next = Rhythm.exercise(ratio!, form == "turns" ? course.others(than: ratio!).randomElement() : nil, bars: own.bars, alone: nil, on: on, key: key, tempo: tempo)
+            return Rhythm.exercise(skill, with: mixed, in: skill.metres, bars: own.bars, hands, on: on, key: key, tempo: tempo, seed: .random(in: 0..<1_000_000), bending: own.bending)
         }
+        var next = draw()
+        // On few keys another key, or other notes, lie where these do not.
+        for _ in 0..<tries where next.lying(on: settings.room) == nil { next = draw() }
         (next.item, next.asked) = (item, own.bars)
         if pace != nil { Speeds.shared.keep(next, of: name) }
         return (next, form, settings.listens)

@@ -463,7 +463,8 @@ private struct Foot: View {
     var body: some View {
         VStack(spacing: 0) {
             if reader.verdict.isAsking {} else if sign == nil || reader.report != nil || reader.phase != .stopped { said }
-            if let sign { sign.padding(.vertical, 6).frame(minHeight: 72) }
+            // As high as its words are: what stands above it moves up, nothing goes over the edge.
+            if let sign { sign.padding(.vertical, reader.verdict.isOpen ? 0 : 6).frame(minHeight: 72).fixedSize(horizontal: false, vertical: true) }
         }
         .frame(maxWidth: .infinity).background(Color.card)
         // The music has always as much room, so that it does not move: with the sign less of it is seen.
@@ -485,6 +486,8 @@ private struct Foot: View {
             if reader.asksAgain { DoneButton("Hear it again", keys: settings[act: .confirm].filter { $0 != 64 || reader.course.subject == .notes }, action: reader.replay) }
             if reader.asksDone { DoneButton(reader.asksNext ? "Next movement" : "Done", keys: settings[act: .confirm].filter { $0 != 64 }, action: reader.done) }
         }
+        // Larger the buttons would be higher than their row.
+        .dynamicTypeSize(...DynamicTypeSize.accessibility3)
         .padding(.horizontal, 20).frame(height: 72)
     }
 }

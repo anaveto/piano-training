@@ -9,6 +9,7 @@ One tap on the home page, and the app leads through all trainings. It finds the 
 - **Bars that the player added.** Exercises from a photo, a piece or written by hand, and passages marked in a piece, come after that: each of them, every day until it is learned.
 - **Without end.** All the time that is left goes to what never runs out: Sight reading, Leaving notes out, the melodies of Playing by ear, the phrases and whole tunes of Transposing by ear, Improvisation, Lead sheets, Transposing at sight and Finding mistakes, in turn, longer and harder the better they go.
 - **About five minutes.** Then another training comes. What is begun is finished with all its tries, also after five minutes. After it something new of the same area begins only if that brings the end nearer to five minutes, by how long such a thing takes the player: an exercise, a melody, a piece of music at sight or a question. As soon as nothing new follows, the page says "ends with this exercise". The time can be set.
+- **What is named is what begins,** on the first page and on the card. If the system closed the app in the middle of a training, that one goes on and is named there. If the settings or another keyboard take the named one away, the card names another one at once.
 - **Short days.** What a day did not reach comes first on the next one, and so do the keys that failed in an exercise.
 - **What goes wrong in music**, such as octaves, a rhythm of 3 against 2 or a kind of chord, comes on the next turn of the training that helps with it.
 - **Chord symbols.** Progressions and Lead sheets begin as soon as the chords of their first exercise can be read. For `V I` in C these are two chords. A tune of Lead sheets and a whole song in Improvisation come when all their chords are firm in Chord notation. Until then Improvisation has only two notes, the same over all chords.
@@ -56,6 +57,7 @@ In all other trainings 80 to 90% are to be right. Tempo and difficulty follow th
 - It takes five minutes at most, a setting, alone and in Automatic practice: no exercise begins that would go past it, as long as it is and at the pace of those before it. What was found counts. Pauses do not count, nor do exercises in which no key is pressed.
 - Each exercise is read in free tempo first, then graded. Sight reading, Transposition and Lead sheets begin with the beat, and what is played by ear goes on as at any other time.
 - The per cent say how much of it is done, by what is most likely asked still.
+- One that was left open goes on the next time. If nothing is left to ask, it is over, and the training begins.
 - It can be done again at any time. "Skip the check-up" leaves it out: the training begins with what was found until then.
 
 ## Starting and pausing

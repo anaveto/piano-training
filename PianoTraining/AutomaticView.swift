@@ -20,11 +20,18 @@ struct AutomaticView: OpenPage {
                 practice = Practice(courses.all(settings), statistics, settings)
                 practice?.start()
             }
+            .onChange(of: Store.shared.settings.fitted) { practice?.adopt(Store.shared.settings) }
             .onDisappear {
                 UIApplication.shared.isIdleTimerDisabled = false
                 practice?.leave(Store.shared.settings)
             }
     }
+}
+
+private extension Settings {
+    /// What another keyboard changes: its keys, and what it leaves out.
+    struct Fitted: Equatable { let keys: Int, most: Int, without: Set<String>, withoutAreas: Set<String> }
+    var fitted: Fitted { .init(keys: keyCount, most: mostKeys, without: practiceWithout, withoutAreas: practiceWithoutAreas) }
 }
 
 /// One training after the other, each announced by a card that goes by itself.
