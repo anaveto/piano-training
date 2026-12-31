@@ -12,6 +12,14 @@ import Foundation
     /// In free tempo: seconds from one moment to the next, and when the next one is due; how far it is in which round. It plays each one through once, and says that it is done
     /// if it `ends`.
     var ease = 0.3, due = 0.0, free = (number: -1, next: 0), ends = true
+    /// What was heard is looked for in the same steps: the keys that are tried before a moment, by the numbers of the round and of the moment. Nobody says that it is found.
+    var tries: (Int, Int) -> [Int] = { _, _ in [] }
+    private var tried = (number: -1, moment: -1, keys: [Int]())
+    /// A key that is wrong anywhere in that round, in every octave.
+    func stranger(_ number: Int) -> Int {
+        let own = r.passages[number], all = Set(own.piece.notes.filter { $0.key > 0 }.map { $0.key % 12 }).union(own.tapping?.tensions.flatMap(\.keys) ?? [])
+        return (60..<72).first { !all.contains($0 % 12) } ?? 60
+    }
     /// A key that is struck again has not been told as up before, as some pianos do: it comes up twice, with the second stroke.
     var holds = false
     /// What is written, found once for each start.
@@ -52,14 +60,21 @@ import Foundation
             guard r.phase == .playing else { continue }
             look()
             // At the end of a movement with a beat it is left to the check who begins the next one.
-            if r.asksDone, !r.asksNext || r.isFree, Clock.now >= due {
+            let sought = r.asksAgain && r.turn != .listen ? r.passages[r.playing].seeking?.next : nil
+            if sought != nil || r.asksDone && (!r.asksNext || r.isFree), Clock.now >= due {
                 let p = r.passages[r.playing], ticks = Set(p.piece.notes.indices.filter { p.isPlayed($0) && p.piece.notes[$0].key > 0 && p.piece.notes[$0].end > p.piece.notes[$0].start }.map { p.piece.notes[$0].start }).sorted()
                 if free.number != r.playing { free = (r.playing, 0) }
                 due = Clock.now + ease
-                guard free.next < ticks.count else { if ends { r.done() }; continue }
+                var keys: Set<Int>?
+                if let sought {
+                    free.next = sought
+                    if tried.number != r.playing || tried.moment != sought { tried = (r.playing, sought, tries(r.playing, sought)) }
+                    if !tried.keys.isEmpty { keys = [tried.keys.removeFirst()] }
+                }
+                guard free.next < ticks.count else { if ends, sought == nil { r.done() }; continue }
                 let tick = ticks[free.next]
-                free.next += 1
-                for k in Set(p.piece.notes.indices.filter { p.isPlayed($0) && p.piece.notes[$0].start == tick && p.piece.notes[$0].key > 0 && p.piece.notes[$0].end > tick }.map { p.piece.notes[$0].key + p.shift }) {
+                if keys == nil { free.next += 1 }
+                for k in keys ?? Set(p.piece.notes.indices.filter { p.isPlayed($0) && p.piece.notes[$0].start == tick && p.piece.notes[$0].key > 0 && p.piece.notes[$0].end > tick }.map { p.piece.notes[$0].key + p.shift }) {
                     for o in offs where o.k == k { r.key(k, false, Clock.now) }
                     offs.removeAll { $0.k == k }
                     strike(Hit(key: k, on: Clock.now, off: Clock.now + ease * 0.9), at: Clock.now)

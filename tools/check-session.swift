@@ -616,7 +616,7 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
     }
     for (level, tempo) in byEar ? [(2, 60), (2, 90), (3, 90), (5, 120), (8, 90)] : [] { for isEasy in [true, false] {
         Clock.now = 2000; Speeds.shared = Speeds(isKept: false)
-        var settings = Settings(); (settings.autoByEar, settings.byEar.chosen, settings.byEar.tempo, settings.gap, settings.gapSame) = (false, ["melody:\(level)"], tempo, 4, 4)
+        var settings = Settings(); (settings.autoByEar, settings.byEar.isFree, settings.byEar.chosen, settings.byEar.tempo, settings.gap, settings.gapSame) = (false, false, ["melody:\(level)"], tempo, 4, 4)
         let (reader, player, _, hand) = session(.byEar, settings); reader.course.phraseWasRight(); reader.start(settings, waiting: false)
         if !isEasy { hand.change = { number, tick, _, hit in number == 1 && tick > 0 ? [Hit(key: hit.key + 1, on: hit.on, off: hit.off)] : [hit] } }
         look("by ear, level \(level) at \(tempo), \(isEasy ? "right" : "wrong the first time")", reader, player, hand, 6, set: 4)
@@ -1204,7 +1204,7 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
         ("Sight reading, automatic", .keys, { $0.autoKeys = true }), ("Sight reading, chosen", .keys, { $0.autoKeys = false }),
         ("Lead sheets, heard first", .leads, { ($0.autoLeads, $0.leads.listens) = (true, true) }), ("Lead sheets, chosen", .leads, { $0.autoLeads = false }),
         ("Rhythm, echoes", .rhythm, { ($0.autoRhythm, $0.rhythm.kind) = (false, .echo) }),
-        ("Playing by ear, heard first", .byEar, { ($0.autoByEar, $0.byEar.chosen) = (false, ["melody:3"]) })]
+        ("Playing by ear, heard first", .byEar, { ($0.autoByEar, $0.byEar.isFree, $0.byEar.chosen) = (false, false, ["melody:3"]) })]
     for own in all where CommandLine.arguments.count < 3 || own.name.hasPrefix(CommandLine.arguments[2]) {
         /// `fails`: in so many rounds with the beat of each passage every third note is wrong. `stop`: after so many rounds with the beat.
         func play(_ fails: Int, rounds stop: Int, once: Bool = false, isLate: Bool = false, leaves: Bool = false, breaks: Bool = false) -> (way: [String], odd: [String], reader: SightReader) {
@@ -1825,10 +1825,10 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
     (settings.heard.spacing, settings.heard.tempo, settings.heard.showNew) = (0.02, 240, false)
     let (reader, player, statistics, _) = session(.notes, settings), trainer = EarTrainer(player, statistics, reader.course)
     trainer.course.settled([])
-    /// A row is played in time, until its trainer is done with it.
+    /// A row is played in time or looked for, until its trainer is done with it.
     func row(_ own: EarTrainer, _ right: Bool = true) {
         let hand = Hand(own.rows, statistics)
-        if !right { hand.change = { _, _, _, h in [Hit(key: h.key + 1, on: h.on, off: h.off)] } }
+        if !right { hand.change = { _, _, _, h in [Hit(key: h.key + 1, on: h.on, off: h.off)] }; hand.tries = { [unowned hand] number, _ in [hand.stranger(number)] } }
         hand.go(Clock.now + 400) { own.part != .rows }
     }
     func isOpen(_ own: EarTrainer) -> Bool { own.part == .rows && own.rows.phase == .playing || (own.isNotes ? own.notes.phase : .stopped) == .answering || own.part == .short && own.short.phase == .answering }

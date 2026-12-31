@@ -25,7 +25,7 @@ This page describes version 35.13 (December 2026). The results in the pictures a
 **Listening**
 
 - **Notes and chords by ear.** The app plays a note, a few in a row, an interval, a chord, a scale, a bass line or a progression, and you find it.
-- **Playing by ear.** The app plays a phrase of a tune, and after a count-off you play it back in the same beat, in every key. Notes, lengths, tempo and rests count.
+- **Playing by ear.** The app plays a phrase of a tune, and you find it on the keys, as slowly as you like, in every key. With “Free tempo” off you play it back in the same beat, and lengths, tempo and rests count, too.
 
 **Theory**
 

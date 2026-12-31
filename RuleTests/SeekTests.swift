@@ -1,0 +1,245 @@
+import Foundation
+import Testing
+
+/// Playing by ear in free tempo, as it is at first: the app plays, the player finds the keys, the next one comes. And no count-off stands before what the app plays.
+@MainActor struct SeekTests {
+    let statistics = Statistics(scratch.appending(path: UUID().uuidString)), folder = scratch.appending(path: UUID().uuidString), player = Player()
+    init() { begin() }
+
+    /// Every melody of one level, one after the other, by hand.
+    private func reader(_ level: Int, _ more: String = "") throws -> (reader: SightReader, hand: Hand) {
+        let settings = try Settings(saved: Data(#"{"autoByEar":false,"byEar":{"kinds":["melody"],"chosen":["melody:\#(level)"]\#(more)}}"#.utf8)), reader = SightReader(player, statistics, Course(.byEar, settings, folder))
+        reader.enter(); reader.start(settings, waiting: false)
+        return (reader, Hand(reader, statistics))
+    }
+
+    /// Goes on until something is so, and tells whose turn it was.
+    private func turns(_ reader: SightReader, _ hand: Hand, _ seconds: Double = 200, until isDone: () -> Bool) -> [Turn] {
+        var turns: [Turn] = []
+        hand.go(Clock.now + seconds) {
+            if let turn = reader.turn, turns.last != turn { turns.append(turn) }
+            return isDone()
+        }
+        #expect(isDone(), "not within \(seconds) s")
+        return turns
+    }
+
+    /// Nobody set it: it is on at first, for who had the version before, and where the settings go back to their first values.
+    @Test func itIsOnAtFirst() throws {
+        #expect(Settings().byEar.isFree && Settings().heard.isFree)
+        let old = try Settings(saved: Data(#"{"autoByEar":true,"earMetronome":false,"byEar":{"tempo":70,"first":"Never"},"heard":{"exact":true}}"#.utf8))
+        #expect(old.byEar.isFree && old.heard.isFree && old.byEar.tempo == 70 && old.heard.exact)
+        var own = old
+        (own.byEar.isFree, own.heard.isFree) = (false, false)
+        let kept = try Settings(saved: JSONEncoder().encode(own))
+        #expect(!kept.byEar.isFree && !kept.heard.isFree)
+        own.reset(.byEar)
+        #expect(own.byEar.isFree && !own.heard.isFree)
+    }
+
+    /// From three notes to a whole phrase of many bars: heard at once, found, and the next one sounds, without a beat that is counted, a second round, a pedal or a button.
+    @Test(arguments: [1, 3, 6, 9, 12]) func aMelodyIsFound(_ level: Int) throws {
+        let (reader, hand) = try reader(level), begun = Clock.now
+        #expect(player.performed.count == 1 && player.performed[0].at! - begun < 1)
+        let turns = turns(reader, hand) { reader.answered >= 8 }
+        #expect(turns == [.listen, .play, .listen, .play, .listen, .play, .listen, .play] || turns == [.listen, .play, .listen, .play, .listen, .play, .listen, .play, .listen], "\(turns)")
+        #expect(player.clicks.isEmpty && !reader.asksDone)
+        #expect((reader.score.right, reader.score.answers) == (4, 4))
+        #expect(reader.report?.contains("100% right") == true, "\(reader.report ?? "nothing")")
+        let asked = [1, 3, 5, 7].compactMap { reader.asked[$0]?.question.notes }
+        #expect(asked.count == 4 && (level < 3 || Set(asked).count > 1), "\(asked)")
+    }
+
+    /// The time between the last key of one and the first of the next one is what the example lasts, and a second.
+    @Test func theNextOneSoundsAtOnce() throws {
+        let (reader, hand) = try reader(1)
+        hand.go(Clock.now + 60) { reader.passages[1].isDone }
+        let found = Clock.now
+        hand.go(Clock.now + 10) { player.performed.count == 2 }
+        let next = try #require(player.performed.last), lasts = next.notes.map(\.off).max()!
+        #expect(next.at! - found < 1.3, "\(next.at! - found) s")
+        hand.go(Clock.now + 20) { reader.passages.indices.contains(3) && reader.passages[3].isScheduled && reader.turn == .play }
+        #expect(Clock.now - next.at! < lasts + 0.3, "\(Clock.now - next.at!) s of \(lasts)")
+    }
+
+    /// A wrong key takes nothing away: it is red, the search goes on, and the next melody comes all the same. What counts is the share that the first key found.
+    @Test func wrongKeys() throws {
+        let (reader, hand) = try reader(3)
+        // Four keys before the second note, and none before the others: one note was not found at once.
+        hand.tries = { number, moment in number == 1 && moment == 1 ? [0, 1, 0, 1].map { hand.stranger(number) + 12 * $0 } : [] }
+        hand.go(Clock.now + 100) { reader.passages.count > 1 && reader.passages[1].isDone }
+        let own = reader.passages[1], count = own.score.count
+        #expect(own.presses.filter { own.mark($0) == .wrong }.count == 4 && own.presses.filter { own.mark($0) == .right }.count == count, "\(own.account)")
+        #expect(own.score.points == Double(count - 1))
+        hand.go(Clock.now + 100) { reader.answered >= 4 }
+        #expect(reader.asked[3]?.time == 1 && reader.asked[1]?.time == 1 && player.performed.count >= 2)
+        #expect(reader.score.answers == 2)
+    }
+
+    /// Only what was found with the first key, from the lower end of the target range on, counts as right.
+    @Test(arguments: [(1, true), (100, false)]) func whatCounts(_ wrong: Int, _ isRight: Bool) throws {
+        let (reader, hand) = try reader(12)
+        hand.tries = { number, moment in moment < wrong ? [hand.stranger(number)] : [] }
+        hand.go(Clock.now + 200) { reader.answered >= 2 }
+        let own = reader.passages[1], share = own.score.points / Double(own.score.count)
+        #expect(share >= reader.course.hard == isRight, "\(own.score)")
+        #expect((reader.score.right, reader.score.answers) == (isRight ? 1 : 0, 1))
+        #expect(reader.report?.contains("% found with the first key") == true, "\(reader.report ?? "nothing")")
+    }
+
+    /// Played on to the end with a wrong key on the way: after two seconds of silence it is heard once more by itself, and then found.
+    @Test func playedOnToTheEnd() throws {
+        let (reader, hand) = try reader(3)
+        hand.go(Clock.now + 60) { reader.turn == .play }
+        let own = reader.passages[1], keys = try #require(reader.asked[1]).question.notes
+        func play(_ keys: [Int]) { for key in keys { reader.key(key, true, Clock.now); reader.key(key, false, Clock.now + 0.1); Clock.now += 0.4; reader.advance(to: Clock.now) } }
+        play([keys[0], hand.stranger(1)] + keys.dropFirst(2))
+        #expect(!own.isDone && own.isPlayedThrough && player.performed.count == 1)
+        var waited = 0.0
+        while player.performed.count == 1, waited < 5 { Clock.now += 0.1; waited += 0.1; reader.advance(to: Clock.now) }
+        #expect(waited > 1 && waited < 2.5, "\(waited) s")
+        #expect(reader.turn == .listen && reader.asksAgain)
+        // While it sounds no key counts; once its last note is there it is the player's turn.
+        let strays = reader.strays
+        play([keys[1]])
+        #expect(reader.strays == strays + 1 && !own.isDone)
+        while reader.turn == .listen { Clock.now += 0.05; reader.advance(to: Clock.now) }
+        play(Array(keys.dropFirst()))
+        #expect(own.isDone && own.score.points == Double(own.score.count - 1), "\(own.score)")
+    }
+
+    /// The pedal or the button plays it once more, as often as wanted; what was found stays. Right after the end it is the next one that sounds again, and nothing stands still.
+    @Test func heardOnceMore() throws {
+        let (reader, hand) = try reader(6)
+        hand.go(Clock.now + 60) { reader.passages[1].seeking?.next == 2 }
+        for count in 2...4 {
+            #expect(reader.asksAgain && !reader.asksDone)
+            reader.again()
+            #expect(player.performed.count == count && player.performed[count - 1].notes.map(\.key) == player.performed[0].notes.map(\.key))
+            #expect(reader.passages[1].seeking?.next == 2 && reader.playing == 1)
+            hand.go(Clock.now + 0.5)
+            #expect(reader.turn == .listen)
+        }
+        hand.go(Clock.now + 100) { reader.passages[1].isDone }
+        #expect(reader.passages[1].score.points == Double(reader.passages[1].score.count))
+        #expect(player.performed.count == 4)
+        while !reader.asksAgain { hand.go(Clock.now + 0.05) }
+        reader.again()
+        #expect(reader.phase == .playing)
+        hand.go(Clock.now + 100) { reader.answered >= 4 }
+        #expect((reader.score.right, reader.score.answers) == (2, 2))
+    }
+
+    /// Who knows it begins with its last note, or right after it.
+    @Test func begunWithTheLastNote() throws {
+        let (reader, _) = try reader(1)
+        let first = reader.passages[0], keys = try #require(reader.asked[0]).question.notes
+        while Clock.now < first.lastSound + 0.05 { Clock.now += 0.02; reader.advance(to: Clock.now) }
+        for key in keys { reader.key(key, true, Clock.now); reader.key(key, false, Clock.now + 0.1); Clock.now += 0.25; reader.advance(to: Clock.now) }
+        #expect(reader.passages[1].isDone && reader.passages[1].score.points == Double(keys.count), "\(reader.passages[1].account)")
+    }
+
+    /// A pause while it is looked for, and while it sounds: it is heard whole again, at once, and what was found stays.
+    @Test(arguments: [true, false]) func aPause(_ isListening: Bool) throws {
+        let (reader, hand) = try reader(6)
+        hand.go(Clock.now + 60) { isListening ? Clock.now > reader.passages[0].start + 0.7 : reader.passages[1].seeking?.next == 2 }
+        reader.pause()
+        #expect(reader.phase == .paused && !reader.asksAgain)
+        Clock.now += 60
+        reader.resume()
+        #expect(player.performed.count == 2)
+        #expect(player.performed[1].at! - Clock.now < 1 && player.performed[1].notes.count == player.performed[0].notes.count, "\(player.performed[1].at! - Clock.now) s")
+        hand.go(Clock.now + 0.3)
+        #expect(reader.turn == .listen && player.clicks.isEmpty)
+        hand.go(Clock.now + 60) { reader.turn == .play }
+        #expect(reader.passages[1].seeking?.next == (isListening ? 0 : 2))
+        hand.go(Clock.now + 100) { reader.answered >= 2 }
+        #expect((reader.score.right, reader.score.answers) == (1, 1))
+    }
+
+    /// Skip leaves it, while it sounds and while it is looked for, and the next one sounds.
+    @Test(arguments: [true, false]) func skipped(_ isListening: Bool) throws {
+        let (reader, hand) = try reader(6)
+        hand.go(Clock.now + 60) { isListening ? Clock.now > reader.passages[0].start + 0.7 : reader.passages[1].seeking?.next == 2 }
+        let left = Clock.now
+        reader.skip()
+        hand.skipped()
+        hand.go(Clock.now + 20) { reader.turn == .listen && player.performed.count == 2 }
+        #expect(player.performed.count == 2 && player.performed[1].at! - left < 3, "\(player.performed.count)")
+        hand.go(Clock.now + 100) { reader.passages.last?.isDone == true && reader.passages.count > 3 }
+        #expect(reader.phase == .playing)
+    }
+
+    /// A check-up asks in the same way, and nothing is heard again by itself after a wrong key.
+    @Test func inACheckUp() throws {
+        UserDefaults.standard.register(defaults: ["checkUp": true])
+        let settings = Settings(), course = Course(.byEar, settings, folder), reader = SightReader(player, statistics, course)
+        reader.enter(); reader.start(settings, waiting: false)
+        let hand = Hand(reader, statistics)
+        try #require(course.isPlacing)
+        // Up to some level all is right, beyond it nearly nothing.
+        hand.tries = { number, _ in (reader.asked[number]?.question.item).flatMap { Int($0.dropFirst(7)) } ?? 1 > 4 ? [hand.stranger(number)] : [] }
+        let turns = turns(reader, hand, 900) { !course.isPlacing || reader.phase == .stopped }
+        #expect(!turns.contains { if case .soon = $0 { true } else { false } } && player.clicks.isEmpty)
+        #expect(!course.awaitsPlacement)
+        #expect(reader.asked.values.allSatisfy { $0.time == 1 })
+    }
+
+    /// Rows, scales, bass lines, two voices and progressions: each is heard, found, and what it was is said.
+    @Test(arguments: [("mode", "mode:dorian", ""), ("bass", "bass:ii7-V7-Imaj7*2", ".*m7 – .*7 – .*maj7"), ("voices", "voices:5", ".*[+].*"), ("progression", "progression:I-V-vi-IV", "Four chords: .* – .* – .*m – .*")], [false, true])
+    func theOthers(_ what: (String, String, String), _ stumbles: Bool) async throws {
+        let item = Quiz.kind(what.1) != nil && Quiz.items.contains(what.1) ? what.1 : try #require(Quiz.items.first { Quiz.kind($0)?.rawValue == what.0 })
+        let settings = try Settings(saved: Data(#"{"autoNotes":false,"asksNotes":false,"heard":{"kinds":["\#(what.0)"],"chosen":["\#(item)"],"tempo":120}}"#.utf8)), own = EarTrainer(player, statistics, Course(.notes, settings, folder))
+        own.enter(); own.start(settings)
+        await go(10) { own.isOpen }
+        try #require(own.part == .rows)
+        let hand = Hand(own.rows, statistics)
+        if stumbles { hand.tries = { number, _ in [hand.stranger(number)] } }
+        let turns = turns(own.rows, hand) { own.part != .rows || own.rows.phase == .stopped }
+        #expect(turns == [.listen, .play], "\(turns)")
+        #expect(player.clicks.isEmpty && player.performed.count == 1)
+        #expect((own.score.right, own.score.answers) == (stumbles ? 0 : 1, 1))
+        let report = try #require(own.rows.report)
+        #expect(what.2.isEmpty || report.wholeMatch(of: try Regex(what.2 + (stumbles ? " · 0% found with the first key.*" : " · 100% right.*"))) != nil, "\(report)")
+        own.stop()
+    }
+
+    /// The first exercises of Notes and chords by ear by themselves: the pedal plays a row again there too.
+    @Test func aRowOnceMore() async throws {
+        let settings = try Settings(saved: Data(#"{"autoNotes":false,"asksNotes":false,"heard":{"kinds":["bass"],"chosen":["bass:ii7-V7-Imaj7*2"],"tempo":120}}"#.utf8)), own = EarTrainer(player, statistics, Course(.notes, settings, folder))
+        own.enter(); own.start(settings)
+        await go(10) { own.isOpen }
+        #expect(own.asksAgain && !own.asksDone)
+        let hand = Hand(own.rows, statistics)
+        hand.go(Clock.now + 60) { own.rows.turn == .play }
+        own.again()
+        #expect(player.performed.count == 2)
+        hand.go(Clock.now + 60) { own.part != .rows || own.rows.phase == .stopped }
+        #expect((own.score.right, own.score.answers) == (1, 1))
+        #expect(!own.asksAgain)
+        own.stop()
+    }
+
+    /// Where the player answers in time nothing is counted before the app's part, and the set beats before the player's: melodies with free tempo off, and rhythms to echo. In each round.
+    @Test(arguments: ["melody", "rhythm"]) func theCountIsForThePlayer(_ what: String) throws {
+        var settings = Settings()
+        (settings.autoByEar, settings.byEar.chosen, settings.byEar.isFree) = (false, ["melody:6"], false)
+        (settings.autoRhythm, settings.rhythm.kind, settings.rhythm.practice) = (false, .echo, .off)
+        let reader = SightReader(player, statistics, Course(what == "melody" ? .byEar : .rhythm, settings, folder))
+        reader.enter(); reader.start(settings, waiting: false)
+        let hand = Hand(reader, statistics)
+        reader.course.phraseWasRight()
+        // Every round goes wrong, so that it comes again.
+        hand.change = { _, _, _, hit in [Hit(key: hit.key + 1, on: hit.on + 0.4, off: hit.off + 0.4)] }
+        hand.go(Clock.now + 200) { reader.answered >= 6 }
+        let heard = reader.passages.indices.filter { $0 < 6 && reader.passages[$0].tapping?.isHeard == true }
+        try #require(heard.count >= 2)
+        for number in heard {
+            let own = reader.passages[number], from = number == 0 ? 0 : reader.passages[number - 1].end
+            #expect(player.clicks.allSatisfy { $0.at <= from + 0.01 || $0.at >= own.end - 0.01 }, "round \(number): counted before what is heard, or under it")
+            #expect(number == 0 || own.start - from < 3, "round \(number): \(own.start - from) s of silence")
+            let next = reader.passages[number + 1]
+            if !next.isFree { #expect(player.clicks.filter { $0.at >= own.end - 0.01 && $0.at < next.start - 0.01 }.count >= 2, "round \(number + 1)") }
+        }
+    }
+}
