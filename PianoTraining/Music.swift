@@ -465,6 +465,10 @@ struct Settings: Codable, Equatable {
     var practiceWithoutAreas: Set<String> = []
     /// Only in automatic practice.
     var leavesAreas = false
+    /// So many keys the keyboard in use has: what needs more waits (Room.swift). It comes with the keyboard (Keyboards.swift).
+    var keyCount = 88
+    /// And the largest one of those that are paired.
+    var mostKeys = 88
     var practiceNew = 1
     /// So many areas of one training are weak and at work at a time.
     var practiceOpen = 2
@@ -570,7 +574,10 @@ struct Settings: Codable, Equatable {
 
     static let allChords = 100_000
 
-    var notes: [Int] { (low...high).filter { keys.contains($0 % 12) } }
+    var notes: [Int] {
+        let all = (low...high).filter { keys.contains($0 % 12) }
+        return room.isWhole ? all : Set(all.map(room.near)).sorted()
+    }
 
     init() {}
 
@@ -700,14 +707,17 @@ struct Settings: Codable, Equatable {
 
     /// From the first note to bars of real pieces, inside of the range and up to so many notes in a row.
     var noteItems: [String] {
-        var groups = Self.byUse.map { $0.filter((autoLow...max(autoLow, autoHigh)).contains) }
+        // On the keys that there are.
+        let low = room.isWhole ? autoLow : max(autoLow, room.range.lowerBound), high = room.isWhole ? max(autoLow, autoHigh) : min(max(autoLow, autoHigh), room.range.upperBound)
+        guard low <= high else { return [] }
+        var groups = Self.byUse.map { $0.filter((low...high).contains) }
         // Where none of the first octave is wanted, it begins with white keys of the next one all the same.
         if groups[..<3].allSatisfy(\.isEmpty), let next = groups.firstIndex(where: { !$0.isEmpty }) {
             groups[0] = Array((groups[next].filter { Written(key: $0).alter == 0 } + groups[next]).prefix(5))
             groups[next].removeAll(where: groups[0].contains)
         }
         func rows(_ counts: ClosedRange<Int>) -> [String] { counts.filter { $0 <= autoCount }.map { "x\($0)" } }
-        let width = autoHigh - autoLow, isWide = autoTogether && autoCount > 1
+        let width = high - low, isWide = autoTogether && autoCount > 1
         func some(_ least: Int, _ items: [(String, count: Int)]) -> [String] { isWide && width >= least ? items.filter { $0.count <= autoCount }.map(\.0) : [] }
         let pairs = [2, 3, 4].flatMap { count in some(12, [("p:third:\(count)", count)]) + some(19, [("p:octave:\(count)", count)]) + some(12, [("p:sixth:\(count)", count)]) } + [2, 3, 4].flatMap { some(19, [("p:mixed:\($0)", $0)]) }
         let mixed = [3, 4, 6].flatMap { some(12, [("m:pair:\($0)", $0), ("m:chord:\($0)", $0)]) }

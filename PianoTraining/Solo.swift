@@ -197,6 +197,8 @@ struct SoloExercise {
     let count: Int
     /// In beats: a longer silence is a gap.
     var rest = 3.0
+    /// The right hand's keys begin here, where both hands play: what lies below is not its line. On few keys there is one line, wherever it lies.
+    var middle = 60
 
     var beats: Double { bar * Double(bars) }
     /// Where something sounds first, or is played back: before the first bar what the app plays alone, and the bars that are copied from it.
@@ -610,13 +612,15 @@ struct SoloExercise {
         }
         let many = notes > 0 ? bounded(hits, &fits) : 0
         /// The line between two beats: with both hands that of the right one, and of notes struck together the highest.
-        func line(_ from: Double, _ to: Double) -> [(hit: Hit, fit: Double)] {
-            let own = zip(hits, fits).filter { $0.0.beat >= from && $0.0.beat < to }, upper = own.filter { $0.0.key >= 60 }
-            var line: [(hit: Hit, fit: Double)] = []
-            for (hit, fit) in upper.isEmpty ? own : upper {
-                if let last = line.last, hit.beat - last.hit.beat < 0.12 { if hit.key > last.hit.key { line[line.count - 1] = (hit, fit) } } else { line.append((hit, fit)) }
+        /// `count`: so many notes are looked for. One that goes across the middle has them only with those below it.
+        func line(_ from: Double, _ to: Double, count: Int? = nil) -> [(hit: Hit, fit: Double)] {
+            func top(_ all: [(Hit, Double)]) -> [(hit: Hit, fit: Double)] {
+                all.reduce(into: []) { line, own in
+                    if let last = line.last, own.0.beat - last.hit.beat < 0.12 { if own.0.key > last.hit.key { line[line.count - 1] = own } } else { line.append(own) }
+                }
             }
-            return line
+            let own = zip(hits, fits).filter { $0.0.beat >= from && $0.0.beat < to }, every = top(own), upper = top(own.filter { $0.0.key >= middle })
+            return upper.isEmpty || count != nil && upper.count != count && every.count == count ? every : upper
         }
         var result = Result(fits: fits, right: fits.reduce(0, +), count: fits.count, wrong: zip(hits, fits).filter { $1 == 0 }.map { max(0, $0.0.beat) })
         let share = result.count == 0 ? "no notes" : "\(Int(result.right)) of \(result.count) notes fit"
@@ -645,7 +649,7 @@ struct SoloExercise {
             var points = 0.0, there = 0
             let bars = Int(start / 4)..<bars
             for bar in bars {
-                let from = Double(4 * bar), line = line(from - 0.3, from + 3.7)
+                let from = Double(4 * bar), line = line(from - 0.3, from + 3.7, count: motif.beats.count)
                 func without() { result.wrong += moments.filter { $0.to > from && $0.from < from + 4 }.map { max(from, $0.from) } }
                 guard line.count == motif.beats.count else {
                     without()

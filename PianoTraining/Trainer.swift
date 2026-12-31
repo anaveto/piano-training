@@ -32,6 +32,8 @@ final class Trainer {
     var question: [Int] { row.notes }
     private(set) var strokes: [EarRow.Stroke] = []
     var played: [Int] { strokes.map(\.key) }
+    /// So many half steps above the question they were struck, on a keyboard on which that does not count.
+    @ObservationIgnored private var octaves = 0
     private(set) var score = Score()
     /// The question is a note that the automatic mode brings in: playing it is no answer yet.
     var isNew: Bool { row.isNew }
@@ -172,6 +174,7 @@ final class Trainer {
 
     /// It could be asked with these settings, too.
     private func stays(_ row: EarRow, _ settings: Settings) -> Bool {
+        guard settings.keyCount == self.settings.keyCount else { return false }
         let question = row.notes
         if EarRow.isTogether(row.item) { return settings.autoNotes && course.asks(row.item) }
         return settings.autoNotes == self.settings.autoNotes && (settings.autoNotes ? question.allSatisfy { course.asks("\($0)") } && (question.count == 1 || course.asks("x\(question.count)")) : question.count == settings.count && question.allSatisfy(settings.notes.contains))
@@ -200,6 +203,7 @@ final class Trainer {
             return
         }
         if !down {
+            let note = note - octaves
             if let index = strokes.lastIndex(where: { $0.key == note && $0.up == nil }) { strokes[index].up = strokes.count }
             if let index = all.lastIndex(where: { $0.key == note && $0.up == nil }) { all[index].up = all.count }
             // Bars of a piece are over when nothing comes any more, however they went.
@@ -215,6 +219,8 @@ final class Trainer {
         }
         // The verdict had been asked for, and the answer goes on.
         (judging, given) = (nil, nil)
+        findOctave(note)
+        let note = note - octaves
         strokes.append(.init(key: note, on: now))
         all.append(.init(key: note, on: now))
         if asks {
@@ -234,6 +240,18 @@ final class Trainer {
             return
         }
         answered()
+    }
+
+    /// On few keys only the tones count: all of them as far away as those of the first moment, which come in any order.
+    private func findOctave(_ note: Int) {
+        guard strokes.count < row.moments.first?.count ?? 0 else { return }
+        guard !settings.room.hasOctaves(question) else { return octaves = 0 }
+        let first = row.moments[0].map(\.key), struck = strokes.map { $0.key + octaves } + [note]
+        let next = (0...8).map { 12 * ($0 % 2 == 0 ? $0 / 2 : -($0 + 1) / 2) }.first { by in struck.allSatisfy { first.contains($0 - by) } } ?? 12 * Int((Double(struck[0] - first[0]) / 12).rounded())
+        let off = octaves - next
+        func moved(_ all: some Sequence<EarRow.Stroke>) -> [EarRow.Stroke] { all.map { .init(key: $0.key + off, up: $0.up, on: $0.on) } }
+        if off != 0 { (strokes, all) = (moved(strokes), all.dropLast(strokes.count) + moved(all.suffix(strokes.count))) }
+        octaves = next
     }
 
     private var asks: Bool { settings.asksVerdict(course.subject) }
@@ -310,7 +328,7 @@ final class Trainer {
             statistics.add(.notes, zip(question, hits).map { ("\($0)", $1) }.dropFirst(row.isGiven && question.count > 1 ? 1 : 0).map { $0 })
         }
         asked = nil
-        statistics.notes.add(NoteLog.Answer(kind: "ear", notes: question, chord: EarRow.isTogether(row.item) ? row.item : nil, played: played, velocities: statistics.notes.velocities(played),
+        statistics.notes.add(NoteLog.Answer(kind: "ear", notes: question, chord: EarRow.isTogether(row.item) ? row.item : nil, played: played, velocities: statistics.notes.velocities(played.map { $0 + octaves }),
                                             right: right, seconds: seconds, automatic: settings.autoNotes))
     }
 

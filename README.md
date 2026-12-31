@@ -11,7 +11,7 @@ This page describes version 36.1 (December 2026). The results in the pictures ar
 ## What you need
 
 - An iPad with iPadOS 18 or later.
-- A digital piano or keyboard with MIDI, connected by Bluetooth or by cable. The exercises are made for 88 keys. An acoustic piano alone does not work. Without one you can only practise questions answered by tapping.
+- A digital piano or keyboard with MIDI, connected by Bluetooth or by cable. It may have any number of keys from 25 on: the app asks only for keys that are there, and what needs more [waits for a larger keyboard](docs/trainings.md#keyboards). An acoustic piano alone does not work. Without one you can only practise questions answered by tapping.
 - A Mac with Xcode 27. The app is not in the App Store: you [build it](#build) yourself. With a free Apple account you repeat this every 7 days; your progress stays.
 - For Sight reading, Leaving notes out, Lead sheets and Repertoire, files that are not here, because part of the music is under copyright. You can [make them](docs/music-files.md), except those of Repertoire.
 

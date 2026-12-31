@@ -337,21 +337,23 @@ enum WholeTunes {
 
 extension Question {
     /// Some bars of a real piece for both hands, harder and longer from level to level. Its upper line and its bass are to be played back.
-    static func hands(_ item: String, in key: MusicKey, tempo: Int, given isGiven: Bool, _ library: Library = .shared) -> Question? {
+    static func hands(_ item: String, in key: MusicKey, tempo: Int, given isGiven: Bool, on room: Room = .whole, _ library: Library = .shared) -> Question? {
         guard let level = Int(Quiz.rest(item)), level >= 1 else { return nil }
-        return hands(item, bars: level <= 4 ? 1 : level <= 8 ? 2 : 4, middle: 1 + 0.7 * Double(level - 1), most: 5 + 2 * level, in: key, tempo: tempo, given: isGiven, library)
+        return hands(item, bars: level <= 4 ? 1 : level <= 8 ? 2 : 4, middle: 1 + 0.7 * Double(level - 1), most: 5 + 2 * level, in: key, tempo: tempo, given: isGiven, on: room, library)
     }
 
     /// `middle`: about as hard to read. `most`: moments in it.
-    static func hands(_ item: String, bars: Int, middle: Double, most: Int, in key: MusicKey, tempo: Int, given isGiven: Bool, _ library: Library) -> Question? {
+    static func hands(_ item: String, bars: Int, middle: Double, most: Int, in key: MusicKey, tempo: Int, given isGiven: Bool, on room: Room, _ library: Library) -> Question? {
+        func lies(_ index: Int) -> Bool { room.isWhole || library.reach(index).fits(room, sharps: key.sharps) }
         let all = library.extracts.indices.filter { index in
             let own = library.extracts[index]
             guard own.layout == .two, !own.changes, !own.isFree, own.reach <= library.reach, library.work(index).style != Reading.unknown else { return false }
-            return own.isMinor == key.isMinor && own.bars >= bars
+            return own.isMinor == key.isMinor && own.bars >= bars && (!library.isMeasured || lies(index))
         }.map { (index: $0, off: abs(library.level($0, sharps: key.sharps) - middle)) }
         let near = all.filter { $0.off <= 0.5 }.shuffled().prefix(12)
         // In a key with many signs there may be none: then those that come nearest.
         for (index, _) in near + (near.count < 12 ? all.filter { $0.off > 0.5 }.sorted { $0.off < $1.off }.prefix(12 - near.count).shuffled() : []) {
+            guard lies(index) else { continue }
             var question = Question(item: item, kind: .hands, key: key), example = Example(id: library.id(index), extract: index, key: key, marked: nil, isNote: false)
             guard (try? example.engrave(tempo: tempo)) != nil, let piece = example.piece else { continue }
             let end = piece.upbeat + bars * piece.bar, all = piece.notes.filter { $0.key > 0 && $0.touch != .grace && $0.start < end }

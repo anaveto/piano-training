@@ -4,7 +4,7 @@ import Testing
 
 /// No keyboard is connected: every page opens and says so, what is answered by a tap runs, and the rest goes on when the keyboard is back.
 @MainActor @Suite(.serialized) struct WithoutKeyboardTests {
-    private let sign = "Press the middle pedal to start. Press it again to pause."
+    private let sign = "Press the play button in the top right (or the middle pedal) to start. Press it again to pause."
 
     init() { Drawn.step("silent") }
 
@@ -34,7 +34,7 @@ import Testing
                 try await app.see("Keyboard disconnected")
                 let start = try #require(app.one("Start", .button) ?? app.one("Begin", .button))
                 #expect(start.traits.contains(.notEnabled))
-                #expect(app.one(sign) == nil && app.one("No chord is chosen") == nil)
+                #expect(!app.says(" to start.") && app.one("No chord is chosen") == nil)
             }
             try await app.tap("Settings")
             try await app.wait(5, "the menu") { app.bar == subject.title && app.one("Done", .button)?.isHittable == true }
@@ -49,7 +49,7 @@ import Testing
     @Test func answeredByATap() async throws {
         try await without(#"{"autoTheory":false,"theory":{"isTheory":true,"kinds":["ending","foreign","name"],"spacing":1}}"#) { app in
             try await app.tap("Keys, intervals, analysis")
-            try await app.see("The Play button at the top starts, the Pause button pauses.")
+            try await app.see("Press the play button in the top right to start. Press it again to pause.")
             #expect(app.one("Keyboard disconnected") == nil)
             try await app.tap("Begin")
             // Each answer ends with the key that stands for it.

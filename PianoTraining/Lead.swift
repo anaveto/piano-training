@@ -268,6 +268,8 @@ enum LeadWay: String, Codable, CaseIterable, Identifiable {
     var before: LeadWay? { [.yours: .left, .whole: .yours, .heart: .whole][self] }
     /// The hand plays what is written, not what it makes of the symbols.
     var isWritten: Bool { self == .walking || self == .fills }
+    /// With so many keys at least one tune in twenty fits, by 120 of them for each way (31 December 2026).
+    var least: Int { switch self { case .roots, .under, .shell, .stride, .walking: 32; case .fills: 29; default: 25 } }
     /// How the chords lie, but for the roots alone and the chords under the tune.
     var voicing: Voicing? { [.position: .position, .left: .left, .shell: .shell, .rootless: .rootless, .block: .close, .guide: .guide, .spread: .spread][self] }
 
@@ -515,12 +517,12 @@ struct LeadExercise {
     }
 
     /// `swings`: whether it is swung, where the user says it.
-    init?(_ tune: Tune, _ number: Int, _ way: LeadWay, sharps: Int, tempo: Int, swings: Bool? = nil, own accompaniment: Accompaniment? = nil, start: Int = 0) {
-        self.init(tune, tune.extracts[number], way, sharps: sharps, tempo: tempo, swings: swings, own: accompaniment, start: start)
+    init?(_ tune: Tune, _ number: Int, _ way: LeadWay, sharps: Int, tempo: Int, swings: Bool? = nil, own accompaniment: Accompaniment? = nil, start: Int = 0, on room: Room = .whole) {
+        self.init(tune, tune.extracts[number], way, sharps: sharps, tempo: tempo, swings: swings, own: accompaniment, start: start, on: room)
     }
 
     /// Any bars of it, also those of the whole song.
-    init?(_ tune: Tune, _ own: Tune.Extract, _ way: LeadWay, sharps: Int, tempo: Int, swings: Bool? = nil, own accompaniment: Accompaniment? = nil, start: Int = 0) {
+    init?(_ tune: Tune, _ own: Tune.Extract, _ way: LeadWay, sharps: Int, tempo: Int, swings: Bool? = nil, own accompaniment: Accompaniment? = nil, start: Int = 0, on room: Room = .whole) {
         let time = Sheet.Time(beats: own.time[0], unit: own.time[1]), whole = time.ticks
         (self.tune, self.way, key) = (tune, way, MusicKey(rawValue: sharps + (tune.minor ? 22 : 7)))
         guard var sheet = try? tune.line(own, tempo: tempo, swings: swings).transposed(to: sharps) else {
@@ -643,9 +645,16 @@ struct LeadExercise {
             add(hands, to: &sheet)
             guard Self.fill(&sheet, changes.map { ($0.from, $0.to) }, numerals, in: key, whole, over: hands.map { $0[1].last!.key }) else { return nil }
         } else if let voicing = way.voicing {
-            guard var hands = voicing.voiced(numerals, in: key, start: start, under: way.group == .tune ? lowest : nil, mixed: true) else { return nil }
-            // A left hand that has the root alone takes the note behind the stroke.
-            if way == .block || way == .guide { for index in hands.indices where changes[index].chord.bass != nil { hands[index][1] = [bass[index]] } }
+            guard var hands = voicing.voiced(numerals, in: key, start: start, under: way.group == .tune ? lowest : nil, mixed: true, on: way.group == .tune ? .whole : room) else { return nil }
+            // A left hand that has the root alone takes the note behind the stroke; on fewer keys in the octave in which the roots are.
+            let low = room.isWhole ? 0 : hands.compactMap { $0[1].first?.key }.min() ?? 0
+            if way == .block || way == .guide {
+                for index in hands.indices where changes[index].chord.bass != nil {
+                    var own = bass[index]
+                    while own.key < low, let first = hands[index][0].first?.key, own.key + 12 < first { own.step += 7 }
+                    hands[index][1] = [own]
+                }
+            }
             // One that has the whole chord, or root and seventh, has that note at the bottom.
             if way == .left || way == .shell {
                 for index in hands.indices where changes[index].chord.bass != nil { hands[index][1] = Self.over(bass[index], numerals[index], hands[index][1], in: key, isShell: way == .shell, under: lowest[index]) }
