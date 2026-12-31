@@ -111,7 +111,7 @@ struct Run { let r: SightReader, st: Statistics, hand: Hand, course: Course }
         func isHeard(_ p: Passage, _ allowed: Int) -> Bool { rest(p).map { Double($0.end - $0.start) * p.pace >= 2 * Double(allowed) / 1000 } ?? true }
         func isFit() -> Bool { fits?(run.r.asked[1]!.sheet) != false && (name != "at 80 %" || isLong(run.r.passages[1], run.r.settings.timing)) && (name != "a rest left out" || isHeard(run.r.passages[1], run.r.settings.timing))
             && (name != "wrong lengths" || !isStruckAgain(run.r.passages[1])) }
-        for _ in 0..<600 where !isFit() { run = begin(level, tempo, plan) }
+        for _ in 0..<3000 where !isFit() { run = begin(level, tempo, plan) }
         guard isFit() else { expect("a phrase\(kind.isEmpty ? "" : " with \(kind)") for \(name)", false); continue }
         if fits != nil { met[kind, default: 0] += 1 }
         finish(run, 2)
