@@ -27,7 +27,8 @@ common=(-swift-version 5 -target $target -I $root/Verovio/include -L $root/Verov
 fast=${3:--Onone}; [[ $1 == types ]] && fast=-Onone
 part=${PART:-$build}/$sdk$fast-$(cat $0 $app | shasum | cut -c1-12); mkdir -p $part
 zmodload zsh/system; : >> $part/lock; zsystem flock -f lock $part/lock   # two programs that are built at the same time wait for one part
-[[ -f $part/done ]] || { xcrun -sdk $sdk swiftc $common $fast -j 4 -wmo -num-threads 4 -enable-testing -parse-as-library -module-name AppPart -emit-module -emit-library -static -emit-module-path $part/AppPart.swiftmodule -o $part/libAppPart.a $app; touch $part/done }
+# File by file, eight at a time: as a whole module the optimised one took 5 minutes in place of 1, and the programs were no faster (2026-12-31).
+[[ -f $part/done ]] || { mkdir $build/objects; (cd $build/objects; xcrun -sdk $sdk swiftc $common $fast -j 8 -enable-batch-mode -enable-testing -parse-as-library -module-name AppPart -emit-module -emit-module-path $part/AppPart.swiftmodule -c $app; xcrun libtool -static -o $part/libAppPart.a *.o); touch $part/done }
 zsystem flock -u $lock
 touch $part; rm -rf $part:h/$sdk$fast-*(N/mh+24)   # those of earlier files, not used for a day
 swift() {   # MAIN.swift FOLDER [OPTION...]: a program with @main is no main.swift, and one that says so has the keys of player.swift
