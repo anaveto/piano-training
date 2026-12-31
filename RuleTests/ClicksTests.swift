@@ -620,6 +620,18 @@ import Testing
         #expect(drums.isEmpty && places == [1000.5, 1001, 1001.5])
     }
 
+    /// The song is over: who listens to the iPad's clicks afterwards leaves the piano its screen.
+    @Test func afterASong() async {
+        pianoIsOn()
+        player.clicksOnKeyboard = false
+        player.startClicks(Settings(), sings: true)
+        await cables.answer()
+        player.stopClicks()
+        cables.clear()
+        player.startListening()
+        #expect(cables.own.isEmpty)
+    }
+
     /// The training ends: what the piano was sent ahead does not come, and it has its screen back.
     @Test func aTrainingAtThePianoEnds() async {
         pianoIsOn()

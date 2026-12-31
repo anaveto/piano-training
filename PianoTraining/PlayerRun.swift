@@ -479,7 +479,7 @@ class PlayerRun {
 
     func stopClicks() {
         endListening()
-        clicks = false
+        (clicks, clicksSing) = (false, false)
         stopTicks()
         if midi.kawai.state == .signedIn {
             // The clicks sent ahead do not come any more.
