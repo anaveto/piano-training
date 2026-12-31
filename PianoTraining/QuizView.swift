@@ -346,10 +346,10 @@ extension AskedView {
         case .answering: return question.part?.isFromMemory == true ? "Play all of it from memory\(hands), \(question.way.map { String($0.prefix { $0 != "," }) } ?? "in \(question.key.name)")" : "Play it\(question.kind.base == .hands ? " with both hands" : hands), in your own way"
         case .shown:
             guard trainer.incorrect, let heard = trainer.heard, let want = question.want else { return question.says.isEmpty ? " " : question.says }
-            let chords = 4 * heard.off.count > want.chords.count ? heard.off.map { want.chords[$0].name } : []
             let part = question.part, lost = heard.lost.map { "\($0 + 1 + (part?.phrases.lowerBound ?? 0))" }
             if part != nil, !lost.isEmpty { return "Not found: phrase\(lost.count == 1 ? "" : "s") \(lost.prefix(6).joined(separator: ", "))\(lost.count > 6 ? " and more" : "")" }
-            if !chords.isEmpty { return "The tune is there. Without their bass note\(question.kind.base == .backed ? " or third" : ""): \(chords.prefix(6).joined(separator: ", "))\(chords.count > 6 ? " and \(chords.count - 6) more" : "")" }
+            // Which ones is not told: their names would be the answer.
+            if 4 * heard.off.count > want.chords.count { return "The tune is there. Chords without their bass note\(question.kind.base == .backed ? " or third" : ""): \(heard.off.count) of \(want.chords.count)" }
             return heard.share < Recall.bound(want.bars) ? "\(SkillReport.percent(heard.share)) of the tune was there, \(SkillReport.percent(Recall.bound(want.bars))) is enough" : "The upper line is there, the bass is not"
         }
     }
