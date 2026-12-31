@@ -187,9 +187,9 @@ extension UIViewController {
 extension PHPickerViewController {
     /// Its page is drawn by another program, where no touch arrives: the picture goes to the app the way that one gives it. (`init` of a result ends the app.)
     func choose(_ picture: UIImage) throws {
-        let result = try #require(NSClassFromString("PHPickerResult").flatMap { class_createInstance($0, 0) as? NSObject }), own = try #require(delegate) as AnyObject, given = Selector(("picker:didFinishPicking:"))
+        let result = try #require(NSClassFromString("PHPickerResult").flatMap { class_createInstance($0, 0) as? NSObject }), own = try #require(value(forKey: "delegate") as? NSObject), given = Selector(("picker:didFinishPicking:"))
         result.setValue(NSItemProvider(object: picture), forKey: "itemProvider")
-        // The one that SwiftUI gives it is no NSObject.
+        // Swift's own `delegate` is another object, which knows no selector: this one stands between the two.
         try #require(own.responds(to: given))
         _ = own.perform(given, with: self, with: [result] as NSArray)
     }

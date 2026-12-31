@@ -168,7 +168,7 @@ let isLogged = ProcessInfo.processInfo.environment["LOGGED"] != nil
         for isHeard in subject == .rhythm || subject == .harmony ? [false, true] : [false] {
             Clock.now = 2000; settle()
             var settings = Settings(); settings.options.dynamics = .no
-            (settings.rhythm.listens, settings.harmony.listens) = (isHeard, isHeard)
+            settings.listens = isHeard
             let (reader, _, _, hand) = session(subject, settings), course = reader.course
             hand.ease = subject == .harmony ? 3.5 : 0.5
             Log.on = isLogged

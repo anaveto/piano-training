@@ -845,6 +845,8 @@ struct Prompt: View {
                     unknown
                 }
                 VStack(spacing: 8) { Verdict(correct: correct); HStack(spacing: 12) { next; unknown } }
+                // Large text in a small window: under each other.
+                VStack(spacing: 8) { Verdict(correct: correct); next; unknown }
             }
             HStack(spacing: 8) {
                 if let replay { AgainButton(action: replay) }

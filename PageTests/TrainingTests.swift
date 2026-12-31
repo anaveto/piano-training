@@ -415,12 +415,12 @@ extension UIImage {
 
     func count(in area: CGRect, _ isSo: (Int, Int, Int) -> Bool) -> Int { points(area).all.filter(isSo).count }
 
-    /// The print on it in small letters, line after line without a space; a word that is cut off ends with "…".
+    /// The print on it in small letters, line after line without a space; a word that is cut off ends with "…". A line that a bar covers by half is read as dots, too, with no word before them.
     func words() throws -> String {
         let request = VNRecognizeTextRequest()
         (request.recognitionLevel, request.usesLanguageCorrection) = (.accurate, false)
         try VNImageRequestHandler(cgImage: cgImage!).perform([request])
-        return (request.results ?? []).compactMap { $0.topCandidates(1).first?.string }.joined().lowercased().replacingOccurrences(of: " ", with: "").replacingOccurrences(of: "...", with: "…")
+        return (request.results ?? []).compactMap { $0.topCandidates(1).first?.string }.map { $0.lowercased().replacingOccurrences(of: " ", with: "").replacingOccurrences(of: "...", with: "…").drop { $0 == "…" } }.joined()
     }
 
     /// The box around all that is dark there, in points of the screen.
