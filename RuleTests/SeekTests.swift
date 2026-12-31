@@ -238,6 +238,25 @@ import Testing
         own.stop()
     }
 
+    /// The last key came while the page was being drawn, after the time that is looked at: all is answered, and the page plays on for a second. "Pause" and "Back" find nothing left to judge then.
+    @Test(arguments: [true, false]) func leftAfterTheLastAnswer(_ isPaused: Bool) async throws {
+        let settings = try Settings(saved: Data(#"{"autoNotes":false,"asksNotes":false,"heard":{"kinds":["progression"],"chosen":["progression:I-V-vi-IV"]}}"#.utf8)), own = EarTrainer(player, statistics, Course(.notes, settings, folder))
+        own.enter(); own.start(settings)
+        await go(10) { own.isOpen }
+        let rows = own.rows
+        Hand(rows, statistics).go(Clock.now + 60) { rows.passages.last?.seeking?.next == 3 }
+        Clock.now += 0.4
+        rows.advance(to: Clock.now)
+        let passage = rows.passages[1], notes = passage.piece.notes, mine = notes.indices.filter { passage.isPlayed($0) && notes[$0].key > 0 }, last = mine.map { notes[$0].start }.max()
+        for number in mine where notes[number].start == last { rows.key(notes[number].key + passage.shift, true, Clock.now + 0.01) }
+        rows.advance(to: Clock.now)
+        try #require(rows.phase == .playing && rows.answered == rows.passages.count)
+        if isPaused { rows.pause() } else { own.stop() }
+        #expect(rows.phase != .playing)
+        #expect((own.score.right, own.score.answers) == (1, 1))
+        own.stop()
+    }
+
     /// The first exercises of Notes and chords by ear by themselves: the pedal plays a row again there too.
     @Test func aRowOnceMore() async throws {
         let settings = try Settings(saved: Data(#"{"autoNotes":false,"asksNotes":false,"heard":{"kinds":["bass"],"chosen":["bass:ii7-V7-Imaj7*2"],"tempo":120}}"#.utf8)), own = EarTrainer(player, statistics, Course(.notes, settings, folder))
