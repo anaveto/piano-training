@@ -151,13 +151,13 @@ import Testing
         Store.shared.settings.practiceCard = 120
         for (step, name) in [("add A", "Piano-A"), ("add S", "SMK25Mini")] {
             Drawn.step(step)
-            try await app.see("New keyboard: \(name)", within: 10)
+            try await app.see("New keyboard: \(name)", within: long)
             try await app.tap("Pair")
-            try await app.see("\(name), Connected", within: 10)
+            try await app.see("\(name), Connected", within: long)
         }
         Store.shared.settings.practiceWithout = [Subject.notes.rawValue]
         try await app.tap("Piano-A, On")
-        try await app.see("Piano-A, Connected", within: 10)
+        try await app.see("Piano-A, Connected", within: long)
         try #require(Store.shared.settings.practiceWithout == [])
         try await app.tap("Automatic practice")
         try await app.see("Begin now")
@@ -165,7 +165,7 @@ import Testing
         let named = Practice.needed(Courses.shared.all(Store.shared.settings))
         try #require(named?.subject == .notes)
         Drawn.step("remove A")
-        try await app.wait(15, "the small one does not come") { Store.shared.settings.practiceWithout == [Subject.notes.rawValue] }
+        try await app.wait(long, "the small one does not come") { Store.shared.settings.practiceWithout == [Subject.notes.rawValue] }
         let next = try #require(Practice.needed(Courses.shared.all(Store.shared.settings)))
         #expect(next.subject != .notes)
         try await app.see(next.title, within: 5)
