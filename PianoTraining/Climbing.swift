@@ -125,10 +125,10 @@ extension Course {
         if let part = all.lazy.compactMap(self.smaller).first(where: isOpen) { return part }
         if subject == .passages { return all.first { !isDone($0) && isOpen($0) } ?? all.first { !$0.isOnce && isOpen($0) } }
         if part == Drill.Family.leaps.rawValue, let own = leap(all) { return own }
-        // One that comes in another way is an exercise of its own.
+        // One that comes in another way is an exercise of its own. A way that is no longer given does not come again.
         let others = Speeds.shared.records.keys.filter { $0.contains("~") && !$0.hasSuffix("~part") && !Speeds.shared.records[$0]!.isDone }.sorted().compactMap { id -> Exercise? in
             let parts = id.split(separator: "~").map(String.init)
-            return parts.count == 2 && patterns[part]?.contains(parts[0]) == true ? Exercise(id: id, group: parts[0], variation: parts[1], keys: keysOf[parts[0]] ?? [], goal: goal(parts[0], parts[1])) : nil
+            return parts.count == 2 && patterns[part]?.contains(parts[0]) == true && Drill.variations(parts[0]).contains(parts[1]) ? Exercise(id: id, group: parts[0], variation: parts[1], keys: keysOf[parts[0]] ?? [], goal: goal(parts[0], parts[1])) : nil
         }
         // What goes wrong in music goes before what is at work.
         let called = SkillMap.shared.called(.technique)
@@ -142,7 +142,7 @@ extension Course {
         let record = Speeds.shared.records[due.id]!
         guard new == nil || today() - record.due > record.gap else { return new }
         guard Int.random(in: 0..<100) < settings.technique.varied else { return due }
-        let variation = Drill.variation(due.group), own = Exercise(id: "\(due.group)~\(variation)", group: due.group, variation: variation, keys: due.keys, goal: goal(due.group, variation))
+        let variation = Drill.variations(due.group).randomElement()!, own = Exercise(id: "\(due.group)~\(variation)", group: due.group, variation: variation, keys: due.keys, goal: goal(due.group, variation))
         return isOpen(own) ? own : due
     }
 
