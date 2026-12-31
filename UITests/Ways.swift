@@ -188,8 +188,11 @@ extension UITests {
         file.tap()
         XCTAssertTrue(app.buttons["Play and practise"].waitForExistence(timeout: 30))
         app.buttons["Play and practise"].tap()
-        XCTAssertTrue(app.buttons["Done"].waitForExistence(timeout: 30))
-        app.buttons["Done"].tap()
+        // The page of the file has a Done, too, until it is gone.
+        XCTAssertTrue(app.buttons["Undo"].waitForExistence(timeout: 30))
+        let done = app.buttons.matching(identifier: "Done")
+        for _ in 0..<20 { if done.count == 1 { break }; usleep(500_000) }
+        done.firstMatch.tap()
         XCTAssertTrue(app.buttons["Practise in every key"].waitForExistence(timeout: 30))
         shot("a piece")
     }
