@@ -5,7 +5,7 @@ import SwiftUI
 @MainActor @Observable final class Zoom {
     nonisolated static let space = "zoom"
     /// At its largest the head of a note is as high as a button has to be for a finger; so are the notes of a chord apart from each other.
-    nonisolated static let head = 44.0
+    nonisolated static let head = ScrolledPage.head
 
     /// 1: as wide as its place on the screen.
     private(set) var scale = 1.0 { didSet { if isLarger != (scale > 1.001) { isLarger.toggle() } } }
@@ -29,7 +29,7 @@ import SwiftUI
     /// Where the lines and pictures stand, in the measure of the page. Each of them grows evenly.
     @ObservationIgnored private var places = Places<AnyHashable>()
     /// The one between the fingers, which part of it is there, and where on the screen that has to be.
-    @ObservationIgnored private var held: (id: AnyHashable, part: CGPoint, place: CGPoint)?
+    @ObservationIgnored private var held: HeldPart<AnyHashable>?
     @ObservationIgnored private var start = 1.0
     @ObservationIgnored private var showing: Task<Void, Never>?
     @ObservationIgnored private var resting: Task<Void, Never>?
@@ -83,16 +83,17 @@ import SwiftUI
         if isLarger { print("DIAG zoom seen: \(page.bounds) of \(page.contentSize), form \(form.map { "\($0)" } ?? "none"), turning \(isTurning), middle \(middle), center \(center(of: page))") }
         if isTurning { settle() } else if form?.width == page.bounds.width || !isLarger { middle = center(of: page) }
     }
-    private func center(of page: UIScrollView) -> CGPoint {
-        let own = CGRect(origin: .zero, size: page.bounds.size).inset(by: page.adjustedContentInset)
-        return CGPoint(x: own.midX, y: own.midY)
+    private func center(of page: UIScrollView) -> CGPoint { form(of: page).middle }
+    private func form(of page: UIScrollView) -> ScrolledPage {
+        let over = page.adjustedContentInset
+        return ScrolledPage(bounds: page.bounds, content: page.contentSize, over: EdgeInsets(top: over.top, leading: over.left, bottom: over.bottom, trailing: over.right))
     }
 
     /// The form of the page. With another width, as after a turn of the iPad, or with the picture elsewhere, what was in the middle of the screen stays there.
     fileprivate func fit(_ width: Double, _ heads: Double) {
         let old = form ?? (width, heads)
         form = (width, heads)
-        most = max(1, heads * Self.head / max(1, width))
+        most = ScrolledPage.most(width, heads)
         let new = min(scale, most)
         if isLarger, let page { print("DIAG zoom fit: \(old) to \(width) \(heads), \(page.bounds) of \(page.contentSize), turning \(isTurning), held \(held.map { "\($0.id)" } ?? "nothing")") }
         if isLarger, !isPinched, let page, old.width > 0, old != (width, heads) {
@@ -132,9 +133,8 @@ import SwiftUI
 
     /// Takes hold of what is at a point of the page.
     func hold(_ point: CGPoint) {
-        func far(_ frame: CGRect) -> Double { hypot(max(frame.minX - point.x, point.x - frame.maxX, 0), max(frame.minY - point.y, point.y - frame.maxY, 0)) }
-        guard let page, let (id, frame) = places.frames.min(by: { far($0.value) < far($1.value) }), frame.width > 0, frame.height > 0 else { return held = nil }
-        held = (id, CGPoint(x: (point.x - frame.minX) / frame.width, y: (point.y - frame.minY) / frame.height), CGPoint(x: point.x - page.bounds.minX, y: point.y - page.bounds.minY))
+        guard let page else { return held = nil }
+        held = places.hold(point, at: CGPoint(x: point.x - page.bounds.minX, y: point.y - page.bounds.minY))
     }
 
     /// Makes the page so large; what is held goes to a place on the screen.
@@ -153,7 +153,8 @@ import SwiftUI
         guard let held else { return }
         let grown = old.applying(CGAffineTransform(scaleX: times, y: times))
         places.expect(id, grown)
-        page.contentOffset = CGPoint(x: max(0, grown.minX + held.part.x * grown.width - held.place.x), y: max(0, grown.minY + held.part.y * grown.height - held.place.y))
+        let new = held.offset(grown)
+        page.contentOffset = CGPoint(x: max(0, new.x), y: max(0, new.y))
     }
 
     /// What is held stands where the fingers are, as far as the page reaches.
@@ -162,7 +163,7 @@ import SwiftUI
         if isTurning { held?.place = center(of: page) }
         if isTurning { print("DIAG zoom settle: \(held.map { "\($0)" } ?? "nothing"), \(held.flatMap { places.frames[$0.id] }.map { "\($0)" } ?? "no frame"), \(page.bounds) of \(page.contentSize)") }
         guard let held, let frame = places.frames[held.id] else { return }
-        move(to: CGPoint(x: frame.minX + held.part.x * frame.width - held.place.x, y: frame.minY + held.part.y * frame.height - held.place.y), of: page)
+        move(to: form(of: page).reached(held.offset(frame)), of: page)
     }
 
     /// Brings a place of the page into sight, if it is not there: it moves only as far as that needs. `bring`: goes to its line, where that has not been made yet.
@@ -183,21 +184,11 @@ import SwiftUI
     }
 
     private func show(_ frame: CGRect, _ isSmooth: Bool) {
-        guard let page else { return }
-        let seen = page.bounds.inset(by: page.adjustedContentInset)
-        guard !seen.contains(frame) else { return }
-        /// Of what is longer than the screen its beginning.
-        func along(_ from: CGFloat, _ to: CGFloat, _ low: CGFloat, _ high: CGFloat) -> CGFloat {
-            let room = min(Self.head, max(0, (high - low - to + from) / 2))
-            return from < low || to - from > high - low ? from - room : to > high ? to + room - (high - low) : low
-        }
-        let inset = page.adjustedContentInset
-        move(to: CGPoint(x: along(frame.minX, frame.maxX, seen.minX, seen.maxX) - inset.left, y: along(frame.minY, frame.maxY, seen.minY, seen.maxY) - inset.top), of: page, animated: isSmooth)
+        guard let page, let new = form(of: page).showing(frame, room: Self.head) else { return }
+        move(to: new, of: page, animated: isSmooth)
     }
 
-    private func move(to wish: CGPoint, of page: UIScrollView, animated: Bool = false) {
-        let inset = page.adjustedContentInset, room = page.bounds.size, size = page.contentSize
-        let new = CGPoint(x: max(-inset.left, min(wish.x, size.width + inset.right - room.width)), y: max(-inset.top, min(wish.y, size.height + inset.bottom - room.height)))
+    private func move(to new: CGPoint, of page: UIScrollView, animated: Bool = false) {
         if hypot(new.x - page.contentOffset.x, new.y - page.contentOffset.y) > 0.2 { page.setContentOffset(new, animated: animated) }
     }
 }
@@ -297,19 +288,4 @@ private struct TellsPlace: ViewModifier {
         content.onGeometryChange(for: CGRect.self) { [space] in $0.frame(in: .named(space)) } action: { tell($0, owner) }
             .onDisappear { tell(nil, owner) }
     }
-}
-
-/// Where views that come and go stand, by name. When a page is arranged in another way, as with the picture beside the notes, the new view of a name comes before the
-/// old one goes: the old one takes only its own place with it.
-struct Places<ID: Hashable> {
-    private(set) var frames: [ID: CGRect] = [:]
-    private var owners: [ID: UUID] = [:]
-
-    mutating func stands(_ id: ID, _ frame: CGRect?, _ owner: UUID) {
-        guard frame != nil || owners[id] == owner else { return }
-        frames[id] = frame
-        owners[id] = frame == nil ? nil : owner
-    }
-    /// Where it will be, until it tells that itself.
-    mutating func expect(_ id: ID, _ frame: CGRect) { frames[id] = frame }
 }
