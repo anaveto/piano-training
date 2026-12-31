@@ -53,6 +53,8 @@ struct Report {
     var close: [String] = [], daily: [String] = [], late: [String] = []
     /// Areas that began on each day.
     var news: [Int] = []
+    /// What was begun in each training by the end of each day, single things, and progressions whatever their key and voicing; and whether more of it waits.
+    var begun: [Subject: [(count: Int, isMore: Bool)]] = [:]
     /// The sessions of each day.
     var sessions: [[Session]] = []
     /// Areas trained and waiting on each day.
@@ -419,6 +421,10 @@ func round(of climb: Climb, _ isClean: Bool) -> Climb.Turn { if case .free = cli
             report.free += free
             report.sessions.append(sessions)
             report.news.append(courses.values.reduce(0) { $0 + $1.begunToday })
+            for (subject, course) in courses where !course.climbs {
+                let had = Set(course.path.filter { course[$0].stage != .waiting }), open = had.count < course.path.count
+                report.begun[subject, default: []].append((subject == .harmony ? Set(had.compactMap { Harmony.split($0)?.progression.id }).count : had.count, open))
+            }
             // The rest of the count of the day (Returning.swift): what it got, less what is left of it.
             report.back.append((practice.total * Double(settings.practiceBack) / 100 - Returning.shared.left + ahead, practice.total))
             report.days.append((trained.count, Practice.needs(courses).count, free))
@@ -453,11 +459,16 @@ func round(of climb: Climb, _ isClean: Bool) -> Climb.Turn { if case .free = cli
     }
     func isOwn(_ block: Practice.Block) -> Bool { Area(subject: block.subject, part: block.part ?? "").isOwn }
     func session(_ settings: Settings = settings) -> Practice { let own = Practice(courses, statistics, settings); own.now = { clock }; own.start(); return own }
+    /// What is at work is worked to its end, a round of questions with all of them: only what was finished has had its turn.
+    func close(_ practice: Practice) {
+        for _ in 0..<20 { if practice.isOver() { break } }
+        practice.finish(share: nil)
+    }
     /// So long at the piano; `then` ends it.
-    func work(_ practice: Practice, _ minutes: Double, then: @MainActor (Practice) -> Void = { $0.finish(share: nil) }) {
+    func work(_ practice: Practice, _ minutes: Double, then: (@MainActor (Practice) -> Void)? = nil) {
         practice.begin(started: true); statistics.begin(practice.blocks.last!.subject, now: clock); practice.practise()
         for _ in 0..<Int(minutes * 4) { clock += 15; practice.practise() }
-        then(practice)
+        (then ?? close)(practice)
     }
     func name(_ block: Practice.Block) -> String { (block.kind == .free ? "free " : isOwn(block) ? "own " : "") + block.subject.rawValue + (block.part.map { "." + $0 } ?? "") }
     /// What came nearer than it had to.
@@ -699,6 +710,11 @@ func round(of climb: Climb, _ isClean: Bool) -> Climb.Turn { if case .free = cli
         print("   the longest: \(it.sessions.enumerated().flatMap { day, own in own.map { (day, $0) } }.filter { !$0.1.isCheckUp }.sorted { $0.1.seconds > $1.1.seconds }.prefix(5).map { "\(fixed($1.seconds / 60)) on day \($0) \($1.things.joined(separator: " + "))" }.joined(separator: ", "))")
         let without = zip([-1] + it.news.indices.filter { it.news[$0] > 0 }, it.news.indices.filter { it.news[$0] > 0 } + [it.news.count]).map { $1 - $0 - 1 }.max()!
         print("   areas that began: \(it.news.reduce(0, +)), on \(it.news.count { $0 > 0 }) of \(it.news.count) days, the longest time without a new one \(without) days")
+        for subject in Subject.allCases {
+            guard let own = it.begun[subject] else { continue }
+            let first = own.indices.filter { $0 == 0 || own[$0].count > own[$0 - 1].count }, still = zip(first, first.dropFirst() + [own.count]).map { (from: $0, days: $1 - $0 - 1) }.filter { own[$0.from].isMore }.max { $0.days < $1.days }
+            print("   \(subject.title), begun by two weeks each: \(stride(from: 13, to: own.count, by: 14).map { "\(own[$0].count)" }.joined(separator: " ")); the longest time without a new one \(still.map { "\($0.days) days, from day \($0.from)" } ?? "-")")
+        }
         for field in Field.allCases { print("   \(field.name), minutes in each: \(fixed(mean(whole.filter { $0.field == field }.map { $0.seconds / 60 }))), \(whole.count { $0.field == field && $0.seconds < 150 }) of \(whole.count { $0.field == field }) under two and a half") }
         expect("no area has two turns on a day \(it.twice.count) \(it.twice.prefix(3))", it.twice.isEmpty)
         expect("two other fields between two sessions of one, as far as there are \(it.close.count) \(it.close.prefix(3))", it.close.isEmpty)
