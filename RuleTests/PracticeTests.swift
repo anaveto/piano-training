@@ -354,8 +354,7 @@ extension [Subject: Course] { @MainActor func flush() { values.forEach { $0.flus
             let own = SightReader(player, statistics, course)
             engine = own
             hand = Hand(own, statistics)
-            own.isOver = { [practice] in practice.isOver(after: $0) }
-            own.onEnd = { [practice] in practice.finish(share: own.accuracy) }
+            practice.lead(own)
             own.start(practice.settings, waiting: practice.waits)
         }
     }
