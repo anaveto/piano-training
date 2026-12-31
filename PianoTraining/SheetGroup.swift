@@ -116,7 +116,7 @@ extension Sheet {
     }
 
     /// What the chosen notes would be as a group, of this number or of the one that they are themselves.
-    func offer(_ actual: Int? = nil, on choice: Pick, inside: Bool? = nil) -> Group? { planned(choice, actual, nil, inside).first?.plan.group }
+    func offer(_ actual: Int? = nil, on choice: Pick, inside: Bool? = nil) -> Group? { planned(choice, actual, nil, inside, isFirst: true).first?.plan.group }
 
     /// So many in the time of so many others, or of those that fit there: one group, or several one after the other where the notes are a multiple of it. One note
     /// stands for its group, or for as many after it as are needed. `inside`: within the group around them and around those that they have, or in place of both;
@@ -185,25 +185,28 @@ extension Sheet {
         write(all, in: row)
     }
 
-    /// Which notes become which groups: within each bar, or over its line, where notes make whole groups only together with those of the next bar, or a tie leads there.
-    private func planned(_ choice: Pick, _ actual: Int?, _ normal: Int?, _ inside: Bool?) -> [(row: Row, plan: Plan)] {
+    /// Which notes become which groups: within each bar, or over its line, where notes make whole groups only together with those of the next bar, a tie leads there, or all
+    /// of them are just as many as the group has. `isFirst`: only the first of them.
+    private func planned(_ choice: Pick, _ actual: Int?, _ normal: Int?, _ inside: Bool?, isFirst: Bool = false) -> [(row: Row, plan: Plan)] {
         func isWhole(_ plan: Plan?) -> Bool { plan.map { $0.isWhole && $0.left == 0 } ?? false }
+        func count(_ row: Row) -> Int { strand(row)[row.events].count { !$0.isGrace } }
         func follows(_ next: Row, _ row: Row) -> Bool {
             let last = row.parts.last!, first = next.parts[0]
             return first.bar == last.bar + 1 && bars[first.bar].voices[first.voice].staff == bars[last.bar].voices[last.voice].staff && place(first.voice, first.bar) == place(last.voice, last.bar)
                 && strand(row)[(row.events.upperBound + 1)...].allSatisfy(\.isGrace) && strand(next)[..<next.events.lowerBound].allSatisfy(\.isGrace)
         }
         var out: [(row: Row, plan: Plan)] = [], rows = rows(choice)
-        while !rows.isEmpty {
+        while !rows.isEmpty, !isFirst || out.isEmpty {
             let row = rows.removeFirst(), alone = plan(row, actual, normal, inside), isTied = strand(row)[row.events.upperBound].pitches.contains(where: \.isTied)
             var found: (row: Row, plan: Plan)?, wide = row, used: [Int] = []
-            // As far as one group can reach.
-            while found == nil, !isWhole(alone) || isTied, wide.events.count <= 256, let next = rows.firstIndex(where: { follows($0, wide) }) {
+            // Each bar has one of its notes at least.
+            while found == nil, wide.parts.count < max(2, actual ?? 128), wide.events.count <= 256, let next = rows.firstIndex(where: { follows($0, wide) }) {
                 let other = plan(rows[next], actual, normal, inside), before = wide.parts.reduce(0) { $0 + $1.count }
                 wide = Row(parts: wide.parts + rows[next].parts, events: wide.events.lowerBound...before + rows[next].events.upperBound)
                 used.append(next)
-                guard let own = plan(wide, actual, normal, inside), isWhole(own), !isWhole(alone) || !isWhole(other) || own.pieces.count == 1 else { if isWhole(alone) { break }; continue }
-                found = (wide, own)
+                let notes = count(wide), isAlike = other?.group.actual == alone?.group.actual
+                if let own = plan(wide, actual, normal, inside), isWhole(own), !isWhole(alone) || !isWhole(other) || own.pieces.count == 1 && (isTied || notes == own.group.actual && (actual != nil || !isAlike)) { found = (wide, own) }
+                if isWhole(alone), !isTied, actual.map({ notes >= $0 }) ?? isAlike { break }
             }
             if let found {
                 for index in used.sorted(by: >) { rows.remove(at: index) }
