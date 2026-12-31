@@ -113,6 +113,8 @@ final class Course {
     /// Of Lead sheets in automatic practice: the chords that are firm in Chord notation. Tunes with others come later.
     @ObservationIgnored var reads: Set<String>?
     @ObservationIgnored var arrange: (() -> Void)?
+    /// Each exercise has one key a day. Automatic practice sets it, and leaves it with no training.
+    @ObservationIgnored var isDaily = false
     /// Automatic practice trains one part at a time.
     private(set) var focus: String?
     /// Of Sight reading the area in free tempo.

@@ -34,7 +34,7 @@ One tap on the home page, and the app leads through all trainings in many short 
 
 An exercise of Scales and exercises, a rhythm and a passage have to be perfect.
 
-- One key is worked at a time, faster until its first mistake. After four rounds in free tempo it comes twice at the tempo that was clean before, and rests until the next day. An exercise has one key a day: first those that were never played, then the one that waited longest. It takes as long as it takes, unless a longest time is set. "Play it anyway" begins it once more on the same day: it counts as practice of that day, and the next day begins as if it had not been.
+- One key is worked at a time, faster until its first mistake. After four rounds in free tempo it comes twice at the tempo that was clean before, and rests until the next day. In Automatic practice an exercise has one key a day: first those that were never played, then the one that waited longest. On the page of the training itself the next key follows, as long as the exercise has not had ten minutes. A key takes as long as it takes, unless a longest time is set. "Play it anyway" begins it once more on the same day: it counts as practice of that day, and the next day begins as if it had not been.
 - It comes back until it was perfect at its full tempo on three days, in Automatic practice on the turns of its area. Leaps take turns, and wider ones come in before that.
 - If it brings no gain for some days, only the notes or bars where it goes wrong come, until they are faster than the whole was.
 

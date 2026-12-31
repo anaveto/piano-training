@@ -337,6 +337,8 @@ final class Speeds {
         guard !isLate(id, push) else { return nil }
         // The next one has its turn on the next day, whatever this one reached: first those that were never played, then the one that waited longest.
         if push.keys > 0 { return all.filter(\.isOver).count < push.keys ? open.min { last["\(id):\($0)"]?.day ?? -1 < last["\(id):\($1)"]?.day ?? -1 } : nil }
+        // Without a longest time a further key begins in the first ten minutes of the exercise, or it would never come to the next exercise.
+        guard push.minutes > 0 || all.reduce(0, { $0 + $1.seconds }) < 600 else { return nil }
         let begun = keys.filter { last["\(id):\($0)"] != nil || tempo(id, $0) != nil }, fastest = begun.compactMap { tempo(id, $0) }.max() ?? 0
         guard fastest >= min(most, Int(Double(push.firstTempo) * per)) else { return begun.isEmpty ? open.first : open.first(where: begun.contains) }
         let slow = open.filter { begun.contains($0) && 10 * (tempo(id, $0) ?? 0) < 9 * fastest }.min { tempo(id, $0) ?? 0 < tempo(id, $1) ?? 0 }

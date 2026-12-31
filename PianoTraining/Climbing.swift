@@ -74,10 +74,10 @@ extension Course {
         return Exercise(id: exercise.id + "~part", group: exercise.group, variation: "part", keys: keys, goal: min(exercise.goal, Int(1.17 * Double(clean))))
     }
 
-    /// An exercise has its turn in one key a day, whatever was reached in it.
-    private static func daily(_ push: Push) -> Push { var own = push; own.keys = 1; return own }
+    /// In Automatic practice an exercise has its turn in one key a day, whatever was reached in it.
+    private func daily(_ push: Push) -> Push { var own = push; if isDaily { own.keys = 1 }; return own }
     /// The key that is worked now; none when the exercise had its turn today.
-    private func nextKey(_ exercise: Exercise) -> Int? { Speeds.shared.nextKey(exercise.id, exercise.keys, most: exercise.goal, per: per(exercise), Self.daily(settings.push)) }
+    private func nextKey(_ exercise: Exercise) -> Int? { Speeds.shared.nextKey(exercise.id, exercise.keys, most: exercise.goal, per: per(exercise), daily(settings.push)) }
     /// It was begun today, and a key of it still has its turn: nothing else comes before that.
     func isOpenToday(_ exercise: Exercise) -> Bool { !Speeds.shared.climbs(today: exercise.id).isEmpty && isOpen(exercise) }
 
@@ -204,7 +204,7 @@ extension Course {
                 return .loudness
             }
             guard let own = next(in: part) else { continue }
-            if let climb = Speeds.shared.climb(own.id, own.keys, start: Int(start(own).rounded()), most: own.goal, per: per(own), reads: settings[practice: subject] != .off, Self.daily(push)) {
+            if let climb = Speeds.shared.climb(own.id, own.keys, start: Int(start(own).rounded()), most: own.goal, per: per(own), reads: settings[practice: subject] != .off, daily(push)) {
                 log.notice("turn of \(part, privacy: .public)\(self.focus == nil ? ", the weakest with \((1000 * self.strength(part)).rounded() / 1000)" : "", privacy: .public): climb \(own.id, privacy: .public) \(climb.account, privacy: .public)")
                 return .climb(own, climb)
             }
@@ -324,17 +324,17 @@ extension Course {
         return drawn(group, Self.id(harmony:), ["numerals", "quarters", "charleston", "broken"] + (voicing == .close ? own.fitting.map { "own.\($0.id)" } : []), own.varied)
     }
 
-    /// A progression comes in one key, with the same notes each time, until it is put away for the day. The next key comes on another day.
+    /// A progression comes in one key, with the same notes each time, until it is put away for the day; then in the next key, in Automatic practice on another day.
     func climb(harmony group: String) -> Climb? {
         let form = Self.split(form: group).form
-        let climb = Speeds.shared.climb(Self.id(harmony: group), openKeys(harmony: group), start: form == nil ? Int(tempo(harmony: group).rounded()) : settings.push.firstTempo, most: goal(harmony: group), reads: settings.harmony.practice != .off, Self.daily(settings.push))
+        let climb = Speeds.shared.climb(Self.id(harmony: group), openKeys(harmony: group), start: form == nil ? Int(tempo(harmony: group).rounded()) : settings.push.firstTempo, most: goal(harmony: group), reads: settings.harmony.practice != .off, daily(settings.push))
         log.notice("climb \(group, privacy: .public) \(climb?.account ?? "had its turn today", privacy: .public)")
         return climb
     }
 
     /// A key of it was put away for today, and with it the progression where no other key has its turn.
     func climbed(harmony group: String, _ climb: Climb) {
-        guard Speeds.shared.nextKey(Self.id(harmony: group), openKeys(harmony: group), most: goal(harmony: group), Self.daily(settings.push)) == nil else { return }
+        guard Speeds.shared.nextKey(Self.id(harmony: group), openKeys(harmony: group), most: goal(harmony: group), daily(settings.push)) == nil else { return }
         putAway(harmony: group)
     }
 

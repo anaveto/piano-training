@@ -169,7 +169,6 @@ import Testing
     @Test func aScaleIsNotPlayedInKeyAfterKey() async throws {
         let day = Rounds([.technique, .theory]), practice = day.practice
         practice.start()
-        if practice.block?.subject != .technique { day.begin(); day.engine.stop(); practice.finish(share: 1) }
         try #require(practice.block?.subject == .technique)
         day.begin()
         let number = practice.blocks.count
@@ -185,10 +184,16 @@ import Testing
         await day.play(20) { false }
         #expect(begun() == open && practice.blocks.count == number)
         await day.play(3000) { practice.blocks.count > number || practice.stage == .done }
+        while practice.block?.goesOn == true, practice.stage == .card {
+            let number = practice.blocks.count
+            day.begin()
+            await day.play(3000) { practice.blocks.count > number || practice.stage == .done }
+        }
         let played = Speeds.shared.climbs.filter { $0.value.isOver }.keys.map { $0.split(separator: ":").dropLast().joined(separator: ":") }
         #expect(!played.isEmpty && Set(played).count == played.count, "\(played)")
-        let block = practice.blocks[number - 1]
-        #expect(block.seconds >= 180 && block.seconds < 600, "\(block.seconds) s")
+        // One exercise after the other in this session, no longer than the last one takes.
+        let seconds = practice.blocks.enumerated().filter { $0.offset == number - 1 || $0.offset >= number && $0.element.goesOn }.reduce(0) { $0 + $1.element.seconds }
+        #expect(seconds >= 180 && seconds < 600, "\(practice.blocks.map { "\($0.title) \($0.seconds) s" })")
     }
 
     /// What never runs out has the time of any other session.
@@ -196,7 +201,7 @@ import Testing
         var settings = Settings(); settings.practiceBlock = 3
         let day = Rounds([.byEar], settings), practice = day.practice
         practice.start()
-        for _ in 0..<20 where practice.block?.kind != .free { day.begin(); day.engine.stop(); practice.finish(share: 1) }
+        for _ in 0..<20 where practice.block?.kind != .free { day.work(5) }
         try #require(practice.block?.kind == .free)
         day.begin()
         let number = practice.blocks.count
@@ -292,11 +297,10 @@ import Testing
             day.practice.start()
             while fields.count < 12, day.practice.stage == .card, let block = day.practice.block {
                 let choice = Rota(courses: day.courses, all: day.courses, turns: .shared, settings: settings, without: []), near = fields.suffix(gap)
+                if block.goesOn { day.work(60); continue }
                 #expect(!near.contains(block.field) || !Field.allCases.contains { !near.contains($0) && !off.contains($0) && choice.start($0, strict: 0) != nil }, "\(block.field) after \(fields)")
                 fields.append(block.field)
-                day.practice.begin()
-                Clock.now += 60
-                day.practice.finish(share: 1)
+                day.work(60)
                 guard isClosed else { continue }
                 day.practice.end(); day.courses.flush()
                 Turns.shared = Turns()
@@ -365,6 +369,7 @@ import Testing
     @Test(arguments: [(30, 24), (50, 40), (100, 60)]) func aNewProgressionBeginsWhereOthersWereClean(_ clean: Int, _ wanted: Int) throws {
         begin()
         let course = Course(.harmony, Settings(), scratch.appending(path: UUID().uuidString)), push = Settings().push
+        course.isDaily = true
         let groups = course.path.map(Harmony.group).reduce(into: [String]()) { if !$0.contains($1) { $0.append($1) } }.filter { Harmony.pace($0) == 1 }
         #expect(course.tempo(harmony: groups[1]) == 60)
         var climb = try #require(course.climb(harmony: groups[0])), rounds = 0
@@ -448,6 +453,13 @@ extension [Subject: Course] { @MainActor func flush() { values.forEach { $0.flus
             own.onEnd = { [practice] in practice.finish(share: own.accuracy) }
             own.start(practice.settings, waiting: practice.waits)
         }
+    }
+
+    /// The block is worked to its end with nobody at the piano, each thing of it in so many seconds.
+    func work(_ seconds: Double) {
+        practice.begin()
+        while !practice.isOver() { Clock.now += seconds; practice.practise() }
+        practice.finish(share: 1)
     }
 
     private func ask(_ own: any Asking) {
