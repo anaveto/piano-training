@@ -159,7 +159,7 @@ import Testing
     private func plan() {
         played = player.performed.count
         guard let exercise = solo.exercise, let from = player.performed.last?.at else { return }
-        let swing = settings.solo.swing, tempo = Double(solo.tempo), begin = from + exercise.lead * 60 / tempo
+        let swing = settings.solo.swing, tempo = Double(solo.tempo), begin = from - exercise.first * 60 / tempo
         func time(_ beat: Double) -> Double { begin + (exercise.isSwung ? SoloExercise.swung(beat, swing) : beat) * 60 / tempo }
         var notes = exercise.line + exercise.line.map { .init(key: $0.key, on: $0.on + exercise.copied, off: $0.off + exercise.copied, force: $0.force) }
         if notes.isEmpty || exercise.way == .fours {
