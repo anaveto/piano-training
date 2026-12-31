@@ -91,7 +91,7 @@ extension Settings {
         (metronome, earMetronome) = (first.metronome, first.earMetronome)
         (lineSize, showsBar, showsTask) = (first.lineSize, first.showsBar, first.showsTask)
         (cursor, scroll, scoresBars, longest) = (first.cursor, first.scroll, first.scoresBars, first.longest)
-        (countdown, countWait, weakBeat, gap, gapSame) = (first.countdown, first.countWait, first.weakBeat, first.gap, first.gapSame)
+        (countdown, countWait, countsFree, weakBeat, gap, gapSame) = (first.countdown, first.countWait, first.countsFree, first.weakBeat, first.gap, first.gapSame)
         (divides, divideBelow, divideLeast, divideMost, betweenBeat) = (first.divides, first.divideBelow, first.divideLeast, first.divideMost, first.betweenBeat)
         (autoAhead, ahead, reach, shortest) = (first.autoAhead, first.ahead, first.reach, first.shortest)
         (judgeTiming, timing, judgeLength, length) = (first.judgeTiming, first.timing, first.judgeLength, first.length)
@@ -633,7 +633,7 @@ struct StrictRows: Rowed {
                    usual: first.aloneShare, $settings.aloneShare, 0...100, step: 5) { "\($0)% of the note" }
             Number("Too short: always when let go earlier than", "The most that a note may end before its time, however long it is. Lower is stricter.",
                    usual: first.mostEarly, $settings.mostEarly, 300...5000, step: 100) { "\($0) ms before the end" }
-            Number("Too short: before the same key again", "When the same key comes again, the finger has to lift first. The note may end this much earlier and stays green.",
+            Number("Too short: before the same key again", "When the same key comes again as a note ends, the finger has to lift first. The note may end this much earlier and stays green. If the key is struck before the note's end, by either hand, any length is right.",
                    usual: first.repeatLift, $settings.repeatLift, 0...2000, step: 50) { "\($0) ms" }
             Number("Too long: fast notes", "A note shorter than this may be held too long by as much as a note of this length, but by no more than the share below. Higher is easier.",
                    usual: first.shortest, $settings.shortest, 0...3000, step: 50) { "\($0) ms" }
@@ -682,6 +682,7 @@ struct BeatRows: Rowed {
             Toggle(.earMetronome, isOn: $settings.earMetronome)
             Number("Count before the start", "How many beats tick before the music begins, and before it goes on after a pause. \(Waits.about)", usual: first.countdown, $settings.countdown, 1...16, text: Waits.name)
             Seconds("Wait before the count", "The silence between the start and the first of these beats.", usual: first.countWait, $settings.countWait, least: 0)
+            Toggle("Count before free tempo", "Beats tick before a round in free tempo, too. Off: it has no beat to keep, so it waits for your first key at once. By ear nothing is counted in free tempo.", isOn: $settings.countsFree)
             MetronomeBeatVolume()
             MetronomeSubdivisionVolume()
             SameSoundRow()
@@ -921,16 +922,17 @@ struct SkipButton: View {
 /// Ends a round in free tempo, as the pedals and keys do that stand below it.
 struct DoneButton: View {
     let title: String
-    let keys: [Int]
+    let keys: [Int], isPedal: Bool
     let action: () -> Void
 
-    init(_ title: String = "Done", keys: [Int], action: @escaping () -> Void) { (self.title, self.keys, self.action) = (title, keys, action) }
+    /// `isPedal`: the pedal says the same now. Where it does not yet, its name keeps its place.
+    init(_ title: String = "Done", keys: [Int], isPedal: Bool = true, action: @escaping () -> Void) { (self.title, self.keys, self.isPedal, self.action) = (title, keys, isPedal, action) }
 
     var body: some View {
         Button(action: action) {
             VStack(spacing: 0) {
                 Text(title).font(.title3.bold())
-                if !keys.isEmpty { Text("or \(Act.names(keys))").font(.footnote) }
+                if !keys.isEmpty { Text("or \(Act.names(keys))").font(.footnote).opacity(isPedal ? 1 : 0) }
             }
             .fixedSize().frame(minWidth: 130, minHeight: 44)
         }

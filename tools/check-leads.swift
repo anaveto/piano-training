@@ -9,8 +9,8 @@ setvbuf(stdout, nil, _IOLBF, 0)
 var bad: [String: Int] = [:]
 func fail(_ kind: String, _ text: String) { bad[kind, default: 0] += 1; if bad[kind]! < 6 { print("BAD ", kind, text) } }
 
-let part = Int(CommandLine.arguments[2])!, parts = Int(CommandLine.arguments[3])!
-let book = LeadBook([URL(fileURLWithPath: CommandLine.arguments[1])])
+let (part, parts) = CommandLine.part(2)
+let book = LeadBook([CommandLine.file(1)]); if book.all.isEmpty { stop("\(CommandLine.arguments[1]) holds no lead sheets") }
 if part == 0 { print("\(book.tunes.count) tunes, \(book.all.count) extracts, styles \(book.styles)") }
 var built = 0, none: [LeadWay: Int] = [:], moves: [LeadWay: [Int]] = [:], lows: [LeadWay: (Int, Int)] = [:], some: [(Tune, Int, LeadWay, Int)] = []
 for index in book.all.indices where index % parts == part {
@@ -231,7 +231,7 @@ for way in LeadWay.allCases { let own = (moves[way] ?? [0]).sorted(); print("\(w
 func marks(_ piece: Piece?) -> [[Int]] { piece?.swings.map { [$0.tick, $0.unit] } ?? [] }
 
 MainActor.assumeIsolated {
-    let engraver = Engraver(fonts: URL(fileURLWithPath: "data"))!
+    let engraver = Engraver.own
     var settings = Settings(), played = 0, widest = 0, ledgers = 0
     settings.judgeRests = false
     for (tune, extract, way, sharps) in some {

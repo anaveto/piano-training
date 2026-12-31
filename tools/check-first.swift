@@ -8,7 +8,7 @@ var bad = 0
 func expect(_ name: String, _ ok: Bool, _ more: @autoclosure () -> String = "") { print(ok ? "ok  " : "BAD ", name, ok ? "" : more()); if !ok { bad += 1 } }
 
 @MainActor func pieces() {
-    let engraver = Engraver(fonts: URL(fileURLWithPath: "data"))!
+    let engraver = Engraver.own
     var wrong: [String] = [], count = 0, places: [FirstSteps.Stage: Set<Int>] = [:], times: Set<Int> = [], hands: [FirstSteps.Stage: Set<Int>] = [:], widest: [Int: (Int, Int)] = [:], seen: Set<String> = []
     var settings = Settings()
     settings.judgeRests = false
@@ -107,6 +107,6 @@ func expect(_ name: String, _ ok: Bool, _ more: @autoclosure () -> String = "") 
     expect("switched off, the check-up begins with the easiest extracts", old.firstStep() == nil && old.placedLevel == 1)
 }
 
-MainActor.assumeIsolated { pieces(); readers(URL(fileURLWithPath: CommandLine.arguments[1])) }
+MainActor.assumeIsolated { pieces(); readers(CommandLine.folder(1)) }
 print(bad == 0 ? "all checks passed" : "\(bad) bad")
 exit(bad == 0 ? 0 : 1)
