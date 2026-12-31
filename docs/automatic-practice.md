@@ -56,7 +56,7 @@ In all other trainings 80 to 90% are to be right. Tempo and difficulty follow th
 
 ## Starting and pausing
 
-- In every training the middle pedal starts, pauses and goes on, or another pedal that is chosen. The page says so while it waits. The same question or exercise waits, too, also while a setting is changed that does not touch it.
+- In every training the middle pedal starts, pauses and goes on, or another pedal that is chosen. The page says so while it waits: “Press the play button in the top right (or the middle pedal) to start. Press it again to pause.” The same question or exercise waits, too, also while a setting is changed that does not touch it.
 - Every page opens without a keyboard, with its settings and results. What needs keys says "Keyboard disconnected" and begins once there is one. Questions that are answered by a tap run without one.
 - Sheet music goes on where it was paused, and Improvisation with the bar in which it was paused. Both count off before it.
 - In a break "Once more" begins the exercise anew. In a check-up "I can't play this" stands in place of "Skip".
@@ -78,7 +78,7 @@ In all other trainings 80 to 90% are to be right. Tempo and difficulty follow th
 
 ## The home page, Skills and Statistics
 
-- **Home page.** The trainings stand in columns, by what they train. Below them: "Weakest area", the one that is least firm; "Past 7 days", the minutes of each day, today at the end. A tap opens each: the five weakest areas with their reasons; the time of each training, today against its daily target and in the seven days, and a chart of the week.
+- **Home page.** At the top stand the [keyboards](trainings.md#keyboards), the one in use with a tick. The trainings stand in columns, by what they train. Below them: "Weakest area", the one that is least firm; "Past 7 days", the minutes of each day, today at the end. A tap opens each: the five weakest areas with their reasons; the time of each training, today against its daily target and in the seven days, and a chart of the week.
 - **Skills** shows what the notes and answers say about the player: ledger lines, leaps, accidentals, each interval and kind of chord, each hand, each note value and more, with a share of right ones and its margin. At its top stands what needs attention: what is clearly weaker than the rest, what fell in the past week, and what does not move. The automatic modes then ask more of it.
 - **Statistics** show the time and the results of each training over 7 days, 30 days, 12 months or all time, and in Sight reading the level that is read, day by day.
 

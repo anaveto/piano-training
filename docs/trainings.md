@@ -195,3 +195,11 @@ Dynamics belong to Scales and exercises, Learn a piece and Sight reading.
 - What goes wrong comes again soon, what goes well after some days.
 - Another loudness than the signs ask for is told and is no mistake, unless "Dynamics" is set to "Counts".
 - How loud each level is on the player's piano, and how strict the app is, can be set.
+
+## Keyboards
+
+- A keyboard that is on for the first time is offered on the home page, with the number of keys that its name tells; the number can be changed before "Pair" is tapped, and later under Settings, Sound and keyboard. The cross at its side: it is not offered again.
+- All paired keyboards stand on the home page. A tap on one of them takes it. Where the one in use is off for 3 seconds and another one is on, that one is taken.
+- Each keyboard has its own sound setting, its own trainings in Automatic practice and its own number of keys. They come with it.
+- Nothing asks for a key that is not there. The app looks for a key, a voicing or an extract that lies on the keyboard, or takes fewer octaves; the rhythm of two hands that lie too far apart is tapped. On fewer than 88 keys sheet music is right in any octave, because buttons move the keys of a small keyboard; the page says where it lies.
+- What does not fit at all waits for a keyboard with more keys: its results, levels and days stay as they are. So does a check-up, as long as a larger keyboard is paired. A piece says how many keys it needs.
