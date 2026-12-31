@@ -137,6 +137,45 @@ import Testing
         #expect(!reader.isCheckUp && Clock.now - 2000 <= 300, "\(Int(Clock.now - 2000)) s, \(reader.course.placement?.questions ?? 0) answered")
     }
 
+    /// Each exercise heard, read and played: so it takes twice as long, and one in four goes wrong anywhere. It ends in time, with what was found until then.
+    @Test(arguments: [Subject.rhythm, .harmony, .leads], 0..<8) func itIsOverInFiveMinutesWhenHeardFirst(_ subject: Subject, _ number: Int) {
+        guard Subject.there.contains(subject) else { return }
+        Clock.now = 2000
+        var settings = Settings(), known: [Int: Bool] = [:]
+        settings.options.dynamics = .no
+        (settings.rhythm.listens, settings.harmony.listens, settings.leads.listens) = (true, true, true)
+        let own = Sitting(subject, with: settings), reader = own.reader
+        own.hand.ease = subject == .harmony ? 3.5 : 0.5
+        own.hand.change = { place, _, _, hit in
+            let right = known[place] ?? (number == 0 || Int.random(in: 0..<4) > 0)
+            known[place] = right
+            return right ? [hit] : [Hit(key: hit.key + 1, on: hit.on, off: hit.off)]
+        }
+        #expect(reader.isCheckUp && reader.passages[0].tapping?.isHeard == true)
+        // Nobody waits, so all of it counts, what the app plays, too.
+        var spent = 0.0, lost = 0.0
+        own.hand.go(Clock.now + 1200) {
+            if let seconds = reader.course.placement?.seconds, seconds != spent { (spent, lost) = (seconds, max(lost, Clock.now - 2000 - seconds)) }
+            return !reader.isCheckUp || reader.phase == .stopped
+        }
+        #expect(!reader.isCheckUp && Clock.now - 2000 <= 300, "\(Int(Clock.now - 2000)) s")
+        #expect(lost < 5, "\(Int(lost)) s of it were not counted")
+        #expect(number > 0 || reader.course.path.contains(where: reader.course.isFirm))
+    }
+
+    /// The time in which nobody played, a pause or somebody at the door, is none of the check-up's.
+    @Test(arguments: [false, true]) func waitingIsNoTimeOfIt(_ isPaused: Bool) {
+        Clock.now = 2000
+        var settings = Settings(); settings.options.dynamics = .no
+        let own = Sitting(.harmony, with: settings), reader = own.reader
+        own.hand.go(Clock.now + 60) { reader.passages[0].isScheduled }
+        if isPaused { reader.pause() }
+        Clock.now += 1000
+        if isPaused { reader.resume() }
+        own.hand.go(Clock.now + 300) { reader.course.placement?.questions ?? 9 > 0 }
+        #expect(reader.isCheckUp && (1..<200).contains(reader.course.placement?.seconds ?? 0), "\(reader.course.placement?.seconds ?? 0) s")
+    }
+
     /// One that version 35.11 began goes on with its answers; only chords close to one another, which lay in any octave then, are asked again.
     @Test func oneThatWasBegunGoesOn() throws {
         let folder = scratch.appending(path: UUID().uuidString), size = course(.harmony).path.count, new = course(.harmony)

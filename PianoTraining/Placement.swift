@@ -38,6 +38,8 @@ struct Placement: Codable, Equatable {
     let size: Int
     /// The share of it that the page told as done: that does not go back.
     var told: Double?
+    /// How long its exercises have taken, with what is heard and read before each, and how long they are as they are written.
+    var seconds: Double?, written: Double?
     /// By which rules it asks; nothing in one that a version before 35.13 began.
     var rules: Int?
 
@@ -161,6 +163,7 @@ extension Course {
 
     private func count(_ question: Placement.Question, _ share: Double, isUnknown: Bool = false, in own: inout Placement) {
         (own.questions, own.tries) = (own.questions + 1, nil)
+        if let seconds = expects { (own.written, expects) = ((own.written ?? 0) + seconds, nil) }
         guard subject == .technique else { return count(kind: question, share, isUnknown, in: &own) }
         let group = Drill.split(question.item)?.group ?? question.item
         if !probes.contains(group), let rung = leaps.firstIndex(of: group) {
@@ -179,10 +182,22 @@ extension Course {
 
     /// Nothing is left to ask.
     private func isDecided(_ own: Placement) -> Bool {
+        if isLate(own) { return true }
         if subject == .technique { return open(own).isEmpty }
         // Two in a row that tell the same.
         if readsLevels { return own.levels.count >= 5 || own.levels.count >= 2 && own.isLeast != true && abs(own.levels.suffix(2).first! - own.levels.last!) <= 1 }
         return own.target(isPlayed: subject.isPlayed, looks: gapQuestions) == nil && deeper(own) == nil
+    }
+
+    /// So much of its exercises was played, with what was heard and read before each.
+    func spend(_ seconds: Double) { if isPlacing { placement!.seconds = (placement!.seconds ?? 0) + seconds } }
+    /// It has the time of an area, at most. What was found until then counts.
+    private func isLate(_ own: Placement) -> Bool { own.questions > 0 && own.seconds ?? 0 >= Double(60 * settings.practiceBlock) }
+    /// Whether there is time for one more that takes so long as it is written, with what is heard and read before it: as the player took those before it.
+    func hasTime(_ seconds: Double) -> Bool {
+        guard let own = placement, own.questions > 0, let spent = own.seconds, let written = own.written, written > 0 else { return true }
+        // A quarter more: one with many chords takes longer to read than those before it.
+        return spent + 1.25 * seconds * max(1, spent / written) <= Double(60 * settings.practiceBlock)
     }
 
     /// In the path, as in the kinds that are in it from its beginning to its end, what goes well ends somewhere: there the fewest were wrong before it, and right after it.
@@ -429,7 +444,7 @@ extension Course {
     private func share(_ own: Placement, _ rest: Double) -> Double { max(own.told ?? 0, Double(own.questions) / (Double(own.questions) + max(1, rest))) }
     var placingLeft: Practice.Left? {
         guard let own = placement else { return nil }
-        let rest: Double
+        var rest: Double
         if readsLevels { rest = own.levels.isEmpty ? 2.5 : 1.5 } else if subject == .technique {
             let all = probes.dropFirst(own.low), runs = runs(own), open = open(own)
             // Of the second one so many doublings as are left, each as likely as not.
@@ -440,6 +455,8 @@ extension Course {
             let halves = deeper(own) == nil ? 0 : reach(own).map { log2(8 * Double($0.to - $0.from) / Double(path.count)).rounded(.up) } ?? 0
             rest = max(halves, own.rest(isPlayed: subject.isPlayed, looks: gapQuestions))
         }
+        // No more than there is time for.
+        if let seconds = own.seconds, seconds > 0, own.questions > 0 { rest = min(rest, (Double(60 * settings.practiceBlock) - seconds) / seconds * Double(own.questions)) }
         let left = isDecided(own) ? 0 : max(1, Int(rest.rounded()))
         return .init(share: left == 0 ? 1 : share(own, rest), text: "about \(counted(left, subject.isPlayed ? "exercise" : "question")) left")
     }

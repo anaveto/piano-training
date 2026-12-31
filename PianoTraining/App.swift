@@ -904,14 +904,25 @@ struct CourseView: View {
     }
 }
 
-/// Two settings beside each other; one under the other in a narrow window or with large text, where their words would break.
+/// Two settings beside each other, and more of them two to a line; one under the other in a narrow window or with large text, where their words would break.
 struct Pair<Content: View>: View {
     @Environment(\.horizontalSizeClass) private var size
     @Environment(\.dynamicTypeSize) private var type
     @ViewBuilder let content: Content
 
     var body: some View {
-        if size == .compact || type.isAccessibilitySize { VStack(spacing: 16) { content } } else { HStack(alignment: .top, spacing: 32) { content } }
+        if size == .compact || type.isAccessibilitySize { VStack(spacing: 16) { content } } else {
+            Group(subviews: content) { all in
+                VStack(spacing: 16) {
+                    ForEach(Array(stride(from: 0, to: all.count, by: 2)), id: \.self) { first in
+                        HStack(alignment: .top, spacing: 32) {
+                            all[first]
+                            if first + 1 < all.count { all[first + 1] }
+                        }
+                    }
+                }
+            }
+        }
     }
 }
 

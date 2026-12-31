@@ -531,6 +531,8 @@ final class Course {
     /// Of a check-up: the questions that stand on the page without an answer, the one that was asked last, and the one whose answer counts now.
     @ObservationIgnored var waiting: [Placement.Question] = []
     @ObservationIgnored var asks: Placement.Question?
+    /// So many seconds the exercise takes that it asked last, as it is written.
+    @ObservationIgnored var expects: Double?
     @ObservationIgnored var answers: Placement.Question?
 
     /// Another pattern than the one that was just put away, if there is one.

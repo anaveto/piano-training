@@ -137,6 +137,8 @@ final class SightReader {
     /// The beat that sounded at the end of a round, as the first one before the next, which has this number.
     @ObservationIgnored private var ended: Int?
     @ObservationIgnored private var free: [Int: (since: Double?, spent: Double)] = [:]
+    /// The time of a check-up is counted from here on; nothing in a pause.
+    @ObservationIgnored private var since: Double?
     /// The rhythm in which a passage comes that is done.
     @ObservationIgnored private var altered: Sheet.Rhythm?
     @ObservationIgnored private var exercises: [Technique.Exercise] = []
@@ -637,6 +639,8 @@ final class SightReader {
         }
         record()
         guard phase == .playing else { return }
+        spend()
+        since = nil
         (phase, opening, ended) = (.paused, nil, nil)
         tellDone()
         end()
@@ -786,6 +790,7 @@ final class SightReader {
         guard asksDone else { return }
         let own = passages[playing], time = Self.now
         log.notice("done with \(own.id, privacy: .public)")
+        rouse(at: time)
         touched = time
         if isFree {
             own.finish(at: time)
@@ -858,6 +863,7 @@ final class SightReader {
             if down { log.notice("no effect \(key): \(self.course.subject.rawValue, privacy: .public) is \("\(self.phase)", privacy: .public)") }
             return
         }
+        rouse(at: time)
         touched = time
         // For the recording it belongs to the exercise that has begun, or is about to.
         if down { (near.last { $0.isScheduled && time > $0.start - 0.25 } ?? passages[playing]).keep(key, true, statistics.notes.velocities([key])[0], at: time) } else { near.forEach { $0.keep(key, false, 0, at: time) } }
@@ -1083,6 +1089,16 @@ final class SightReader {
         if isAutomatic, course.isPlacing, var own = course.asks {
             if course.subject == .keys { own = .init(item: passage.item ?? own.item, level: course.placedLevel) }
             questions[passages.count] = own
+            if !goesOn {
+                let seconds = length(ofCheckUp: passage)
+                guard course.hasTime(seconds) else {
+                    log.notice("the check-up ends in time: \(passage.id, privacy: .public) would take \(Int(seconds)) s, and it has gone on for \(Int(self.course.placement?.seconds ?? 0)) s")
+                    (heard, questions[passages.count]) = (nil, nil)
+                    course.finishPlacing()
+                    return more()
+                }
+                course.expects = seconds
+            }
         }
         self.before[passages.count] = still
         let id = unread(passage), late = passage.comesLate, stands = passages.count - playing, seconds = passages.isEmpty ? 0 : open
@@ -1121,6 +1137,15 @@ final class SightReader {
         if phase == .playing, passages[playing].isFree, passages[playing].end < .infinity, playing + 1 < passages.count { click = (playing + 1, -gap(before: passages[playing + 1], after: passages[playing])) }
         log.notice("line \(self.rows.count) ready in \((Self.now - began) * 1000) ms, \(late ? "late: the one before was over" : "in time", privacy: .public); \(stands) exercises stood there, \(Int(seconds)) s to play")
         return true
+    }
+
+    /// How long an exercise of a check-up takes as it is written, with its count-offs, and with the rounds before it in which it is heard and read.
+    private func length(ofCheckUp passage: Passage) -> Double {
+        let isHeard = passage.tapping?.isHeard == true, isRead = isHeard ? reads && [.rhythm, .harmony].contains(course.subject) : unread(passage) != nil
+        let count = settings.countWait + Double(passage.beats.span(passage.beats.counted(settings.countdown, at: passage.pace))) * passage.pace, all = passage.sounds(passage.piece.ticks) * passage.pace
+        // Short notes are read slower than they are played: half a second for each moment.
+        let moments = Set(passage.piece.notes.filter { $0.key > 0 && $0.end > $0.start }.map(\.start)).count
+        return (count + all) * (isHeard ? 2 : 1) + (isRead ? count + max(all, 0.5 * Double(moments)) : 0)
     }
 
     /// The same passage comes again: in free tempo and then with the beat, or with the beat alone. What was to be heard before it is heard before each.
@@ -2119,9 +2144,26 @@ final class SightReader {
         return Passage(piece, settings, grade: grade, tempo: tempo, hand: hand, caption: parts.compactMap { $0 }.joined(separator: " · "), shade: shade)
     }
 
+    /// Hands the time since the last exercise to the check-up.
+    private func spend() {
+        rouse(at: Self.now)
+        guard let since else { return }
+        if isAutomatic { course.spend(Self.now - since) }
+        self.since = Self.now
+    }
+
+    /// In free tempo nothing was played for a while: as in the practice time that does not count.
+    private func rouse(at time: Double) {
+        guard let own = since, passages.indices.contains(playing), passages[playing].isFree else { return }
+        // What the app played before it is no wait.
+        let from = max(touched, own, playing > 0 ? passages[playing - 1].end : own)
+        if time - from > Double(statistics.idle) { since = own + time - from }
+    }
+
     /// Hands the next exercise that is over to the course. One that was left alone is not counted.
     private func answer() {
         guard answered < passages.count else { return }
+        spend()
         let number = answered
         defer {
             (course.answers, isWaiting) = (nil, false)
@@ -2455,7 +2497,7 @@ final class SightReader {
     }
 
     private func goOn() {
-        phase = .playing
+        (phase, since) = (.playing, Self.now)
         player.startClicks(weak: Float(settings.weakBeat) / 100, between: Float(settings.betweenBeat) / 100, sings: settings.options.sings)
         task = Task {
             while !Task.isCancelled {
