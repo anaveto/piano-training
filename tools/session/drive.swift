@@ -35,7 +35,7 @@ import Foundation
     private func look() {
         defer { shown = r.current }
         guard r.rows.indices.contains(r.current) else { return }
-        func over(_ row: SightReader.Row) -> Double { row.passage.isScheduled && !row.passage.isFree && !r.isFree ? row.passage.start + row.passage.sounds(Int(row.line.end)) * row.passage.tick : .infinity }
+        func over(_ row: SightReader.Row) -> Double { row.passage.isScheduled && !row.passage.isFree && !r.isFree ? min(row.passage.end, row.passage.start + row.passage.sounds(Int(row.line.end)) * row.passage.tick) : .infinity }
         let row = r.rows[r.current], subject = r.course.subject.rawValue
         // One that an answer decided comes to the page after the end of the one before, and to the top with the next look at the clock.
         let wasOverdue = isOverdue; isOverdue = r.current + 1 < r.rows.count && Clock.now > over(row) + step

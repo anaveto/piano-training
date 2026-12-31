@@ -2105,8 +2105,8 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
         var settings = Settings(); settings.autoSolo = false; (settings.solo.progressions, settings.solo.ways, settings.solo.tempo, settings.solo.listens, settings.solo.bars) = (["I-V-vi-IV"], [way], 240, listens, 16)
         let (reader, player, statistics, _) = session(.solo, settings), trainer = Soloist(player, statistics, reader.course), sign = Turns(trainer) { now }, name = "\(way)\(listens ? "" : ", without listening")"
         trainer.enter(); trainer.start(settings, waiting: false); wait(0.8) { sign.look(); return false }
-        trainer.toggle(); let first = sign.take(), ticks = player.clicks.count; trainer.toggle(); wait(2) { sign.look(); return player.clicks.count > ticks }
-        let begin = player.clicks[ticks].at + trainer.exercise!.lead * 0.25
+        trainer.toggle(); let first = sign.take(), ticks = player.clicks.count, plays = player.performed.count; trainer.toggle(); wait(2) { sign.look(); return player.performed.count > plays }
+        let begin = player.performed[plays].at! + trainer.exercise!.lead * 0.25
         wait(20) { sign.look(); return trainer.beat >= -8 && way == .tones || trainer.beat >= 6 }
         trainer.key(60, true, at: now); trainer.key(60, false, at: now)
         let part = begin + (way == .fours ? 16 : 0) * 0.25
@@ -2114,6 +2114,9 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
         trainer.key(60, true, at: part - 0.08); trainer.key(60, false, at: part - 0.02)
         wait(20) { sign.look(); return trainer.beat >= (way == .fours ? 49 : 2) }
         print("    \(name): \(sign.told())")
+        // What the app plays begins at once, without a tick; before the player's line sixteen beats are counted.
+        let before = player.clicks[ticks...].filter { $0.at < part - 0.01 }.count
+        expect("turns, \(name): \(before) ticks before the player's part", before == (way == .fours ? 0 : 16))
         // Four beats at 60 are sixteen at 240, as many as the app's four bars have.
         let once = (1...16).reversed().map(String.init).joined(separator: " ") + " play"
         same(name, "\(first) / \(sign.take()) \(trainer.strays)", !listens ? "- / - 0" : way == .fours ? "listen - / listen \(once) \(once) 1" : "listen - / listen \(once) 1")

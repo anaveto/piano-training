@@ -101,8 +101,8 @@ final class Soloist {
 
     var guide: Guide? { exercise.flatMap { Guide.of(.solo, "\($0.progression.id):\($0.way.rawValue)", settings, .init(shown: shows ? .notes : .symbols, isCheckUp: settings.autoSolo && course.isPlacing)) } }
 
-    /// It is played, not counted off.
-    var isAttended: Bool { phase == .playing && beat < 0 }
+    /// The app counts off or plays alone, and no key is waited for.
+    var isAttended: Bool { phase == .playing && beat < (exercise?.opens ?? 0) }
 
     /// The app plays something alone that is to be answered.
     var takesTurns: Bool { exercise.map { $0.isHeard || $0.way == .fours } ?? false }
