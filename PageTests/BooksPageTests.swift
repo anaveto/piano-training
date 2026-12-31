@@ -118,6 +118,16 @@ import Testing
         #expect(read.title == "Silent river, page 4" && read.sheet.bars.map { $0.voices.map { $0.events.flatMap(\.pitches).map(\.key) } } == Array(repeating: [[67, 71, 69, 72], [45, 48, 47, 50]], count: 2), "\(read.sheet.bars.map { $0.voices.map { $0.events.flatMap(\.pitches).map(\.key) } })")
         try await app.back()
         try await app.see("1 piece")
+        // Both as one: the second is a movement, which waits for the pedal.
+        try await app.tap("Silent river", begins: true)
+        try await app.wait(20, "the notes in the file") { app.one("Play and practise") != nil }
+        try await app.tap("Play and practise")
+        try await app.tap("All 2 as one piece", begins: true)
+        try await app.see("Line 1, ", begins: true, within: 20)
+        let whole = try #require(Pieces.shared.all.first { $0.title == "Silent river" })
+        #expect(whole.sheet.movements == [0..<2, 2..<4] && whole.sheet.bars[2].voices == read.sheet.bars[0].voices && whole.sheet.clef(1, at: 2).low == Sheet.Clef.bass.low, "\(whole.sheet.movements)")
+        try await app.back()
+        try await app.see("1 piece")
         try await app.tap("Clear text")
         try await app.see("Open the book, 6 pages")
         try await app.write("Words before the music", in: "Title")

@@ -212,9 +212,9 @@ struct ScorePages: OpenPage {
             } else if !engraved.isEmpty {
                 HStack(spacing: 16) {
                     if engraved.count == 1 { Button("Play and practise", systemImage: "music.note") { use(engraved[0]) }.buttonStyle(.tall) } else {
-                        Menu { ForEach(engraved) { one in Button("\(one.name): \(one.about)") { use(one) } } } label: { Label("Play and practise", systemImage: "music.note") }.menuOrder(.fixed).buttonStyle(.tall)
+                        Menu { ForEach(engraved) { one in Button(one.parts > 1 ? "All \(one.parts) as one piece, each begun with the pedal" : "\(one.name): \(one.about)") { use(one) } } } label: { Label("Play and practise", systemImage: "music.note") }.menuOrder(.fixed).buttonStyle(.tall)
                     }
-                    Text("The notes are in the file: they come as they are printed" + (engraved.count == 1 ? "." : ". These pages hold \(counted(engraved.count, "piece")).") + (engraved.contains { !$0.doubts.isEmpty } ? " Some bars are not certain: they are compared with the page first." : "")).font(.body).foregroundStyle(.secondary).frame(maxWidth: .infinity, alignment: .leading)
+                    Text("The notes are in the file: they come as they are printed" + (engraved.count == 1 ? "." : ". These pages hold \(counted(engraved[0].parts, "piece")).") + (engraved.contains { !$0.doubts.isEmpty } ? " Some bars are not certain: they are compared with the page first." : "")).font(.body).foregroundStyle(.secondary).frame(maxWidth: .infinity, alignment: .leading)
                 }
             } else {
                 HStack(spacing: 16) {
@@ -231,11 +231,12 @@ struct ScorePages: OpenPage {
     private func use(_ one: EngravedPiece) {
         var pages = taken
         // The pages that are its own.
-        let next = engraved.first { ($0.page, $0.line) > (one.page, one.line) && $0.page > one.page }?.page ?? chosen.max().map { $0 + 1 } ?? one.page + 1
-        (pages.name, pages.chosen) = ("\(one.name.prefix(1).lowercased() + one.name.dropFirst()) of \(taken.name)", chosen.filter { $0 >= one.page && $0 < next })
+        let next = one.parts > 1 ? nil : engraved.first { ($0.page, $0.line) > (one.page, one.line) && $0.page > one.page }?.page
+        let end = next ?? chosen.max().map { $0 + 1 } ?? one.page + 1
+        (pages.name, pages.chosen) = ("\(one.name.prefix(1).lowercased() + one.name.dropFirst()) of \(taken.name)", chosen.filter { $0 >= one.page && $0 < end })
         if let there = Originals.shared.reading(of: pages, pages.name) { return done(there) }
         var sheet = one.sheet
-        (sheet.title, sheet.composer) = (engraved.count == 1 ? taken.title : "\(taken.title), \(one.name.prefix(1).lowercased() + one.name.dropFirst())", taken.composer)
+        (sheet.title, sheet.composer) = (engraved.count == 1 || one.parts > 1 ? taken.title : "\(taken.title), \(one.name.prefix(1).lowercased() + one.name.dropFirst())", taken.composer)
         let work = Work(id: Pieces.newID(), sheet: sheet, source: .file)
         guard let first = one.doubts.first else {
             Pieces.shared.save(work)
