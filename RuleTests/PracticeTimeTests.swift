@@ -118,6 +118,11 @@ func moment(_ year: Int, _ month: Int, _ day: Int, _ hour: Int = 0, _ minute: In
         #expect(try week([.keys], [:], targets: targets).hasTargets == isThere)
     }
 
+    /// Sight reading has a target and is not on the home screen.
+    @Test func aTargetOfATrainingThatIsNotShownExplainsNothing() throws {
+        #expect(try !week([.rhythm], [0: [.rhythm: 60]], targets: ["notes": 0, "chords": 0, "keys": 10]).hasTargets)
+    }
+
     // MARK: All statistics
 
     /// By the calendar: from the first day of the month eleven months before; all time from the first day with practice.

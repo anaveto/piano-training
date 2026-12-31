@@ -33,7 +33,7 @@ struct BarPart: Identifiable, Equatable {
     func sum(_ own: [Subject], _ days: [Date]) -> String { spoken(own.reduce(0) { $0 + statistics.seconds($1, days) }) }
 
     /// The sentence about the pale bars has something to tell.
-    var hasTargets: Bool { Subject.there.contains { statistics.target($0) != nil } }
+    var hasTargets: Bool { subjects.contains { statistics.target($0) != nil } }
 
     struct Bars {
         /// Side by side there is room for the numbers of four trainings a day; more stand on each other.
