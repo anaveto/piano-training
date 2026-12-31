@@ -48,6 +48,18 @@ import Testing
         try await app.close()
     }
 
+    /// The piano part of this song goes farther than 25 keys: there the player has its tune, and is near the other one on the keys that there are.
+    @Test(.enabled(if: Others.isThere, "this copy of the app has no music for two")) func onFewKeys() async throws {
+        let piece = try #require(Duets.shared.pieces.first { $0.id == "lieder_6583477" }), title = NSRegularExpression.escapedPattern(for: piece.title)
+        try await Drawn.onFewKeys {
+            let app = try await open(.strict, 1, #","pieces":["\#(piece.id)"]"#, Drawn.upright, #","keyCount":25"#)
+            try await app.says(".*\(title).*the tune.*", within: 20)
+            app.isClear()
+            try await app.says(Self.near + "(9[0-9]|100)% of your notes in time.*", within: 90)
+            try await app.close()
+        }
+    }
+
     /// The page before it: which pieces and which tunes come, chosen in lists, and what fits none of the choices.
     @Test(.enabled(if: Others.isThere, "this copy of the app has no music for two")) func theChoice() async throws {
         Drawn.step("silent")

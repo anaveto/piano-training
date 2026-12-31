@@ -29,6 +29,25 @@ import Testing
         try await app.wait(5, "the fingers are not taken") { isDone(app) }
     }
 
+    /// On 25 keys: the passage lies there, its fingers are told, and it is clean at speed.
+    @Test(.enabled(if: Fingering.isThere, "this copy of the app has no passages")) func onFewKeys() async throws {
+        try await Drawn.onFewKeys {
+            let log = Told(), app = try await open("five", Drawn.upright, #","keyCount":25"#)
+            try await app.tap("Tell my fingers")
+            try await tell(log, app)
+            try await app.tap(done)
+            try await app.wait(20, "no answer") { app.one("Play both ways") != nil || app.one("Play it at speed") != nil }
+            app.isClear()
+            Drawn.step("loud")
+            try await app.tap(app.one("Play both ways") != nil ? "Play both ways" : "Play it at speed")
+            try await app.wait(120, "none is kept") { app.says("kept") || app.says("Your fingers stay") }
+            #expect(!app.says("not clean yet"), "\(app.all.compactMap(\.label))")
+            app.isClear()
+            Drawn.step("silent")
+            try await app.close()
+        }
+    }
+
     /// Found, told, put beside another way, played both ways, and kept; the list has it then, and it comes without its numbers.
     @Test(.enabled(if: Fingering.isThere, "this copy of the app has no passages")) func fromFindingToKeeping() async throws {
         let log = Told(), app = try await open("five")
