@@ -253,7 +253,7 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
             for _ in 0..<100 { Clock.now += 0.01; reader.advance(to: Clock.now) }
             expect("in a session in free tempo: \(row(own)), wrong keys \(own.shownExtras.map(\.key))", oddFreely(own) == nil && own.waiting == nil)
         } else {
-            hand.change = { _, tick, _, hit in tick == 480 ? hit.on < own.start + 1.03 ? [Hit(key: 72, on: hit.on, off: hit.on + 0.1)] : [] : [hit] }
+            hand.change = { _, tick, _, hit in tick == 480 ? [Hit(key: 72, on: hit.on, off: hit.on + 0.1)] : (481..<960).contains(tick) ? [] : [hit] }
             hand.go(own.start + 1.15)
             let before = own.extras.map(\.key)
             reader.pause(); reader.resume(); hand.again(); hand.change = { _, _, _, hit in [hit] }

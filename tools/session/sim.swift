@@ -42,9 +42,9 @@ func sheet(_ voices: [(Int, String)], time: (Int, Int) = (4, 4), sharps: Int = 0
     }
     return p.adorned(plain.map { ($0.key, $0.on, $0.off) }, asked: { _, _, _ in adorns }).map { Hit(key: $0.key, on: $0.on, off: $0.off) }.sorted { ($0.on, $0.key) < ($1.on, $1.key) }
 }
-/// Staccato, unless another voice holds the key; `tick`: where it sounds.
+/// Staccato, unless another voice holds the key; `tick`: where it sounds, with an ornament the last stroke of it.
 @MainActor func isShort(_ p: Passage, _ key: Int, _ tick: Int) -> Bool {
-    let here = p.piece.notes.indices.filter { p.isPlayed($0) }.map { p.piece.notes[$0] }.filter { $0.key + p.shift == key && $0.end > $0.start && abs(p.sounds($0.start) - Double(tick)) < 1 }
+    let here = p.piece.notes.indices.filter { p.isPlayed($0) }.map { p.piece.notes[$0] }.filter { $0.key + p.shift == key && $0.end > $0.start && (abs(p.sounds($0.start) - Double(tick)) < 1 || $0.ornament != nil && p.sounds($0.start) < Double(tick) && Double(tick) < p.sounds($0.end)) }
     return here.contains { short in short.touch == .staccato && !here.contains { $0.touch != .staccato && $0.end >= short.end } }
 }
 /// Drives a passage alone through the same steps as SightReader.key.

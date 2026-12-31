@@ -458,8 +458,10 @@ final class Passage {
             guard let place = out.firstIndex(where: { $0.key == due.key + shift && abs($0.on - due.on) < 0.001 }) else { continue }
             let own = out[place]
             if ask.isGrace {
-                let key = ask.keys.min { abs($0 - due.key) < abs($1 - due.key) }! + shift
-                out.append((key, own.on - 0.06, own.on - 0.02))
+                let key = ask.keys.min { abs($0 - due.key) < abs($1 - due.key) }! + shift, on = own.on - 0.06
+                // The note before may be the same key: it has to come up first.
+                for other in out.indices where out[other].key == key && out[other].on < on && out[other].off > on - 0.02 { out[other].off = max(on - 0.02, (out[other].on + on) / 2) }
+                out.append((key, on, own.on - 0.02))
                 continue
             }
             let sign = ornaments.first { $0.due == ask.due }!.sign, first = ask.keys.intersection(sign.order == .below ? sign.below : sign.above)
