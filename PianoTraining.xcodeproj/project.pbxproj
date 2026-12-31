@@ -32,6 +32,7 @@
 			OptionsView.swift,
 			Originals.swift,
 			Palette.swift,
+			PerformancesView.swift,
 			PhotoReader.swift,
 			PieceScores.swift,
 			PiecesView.swift,
@@ -52,10 +53,12 @@
 			SetUpPage.swift,
 			SheetEditor.swift,
 			SheetView.swift,
+			SideBySideView.swift,
 			SightReadingView.swift,
 			SignButtons.swift,
 			SkillsView.swift,
 			SoloView.swift,
+			SpareView.swift,
 			staff_pieces.onnx,
 			staff_relations.onnx,
 			StatisticsView.swift,
@@ -66,6 +69,7 @@
 			TransposingView.swift,
 			Tree.swift,
 			TurnSign.swift,
+			VideoView.swift,
 			WayMarks.swift,
 		); };
 		B10000000000000000000004 /* UITests */ = {isa = PBXFileSystemSynchronizedRootGroup; path = UITests; sourceTree = "<group>"; };
