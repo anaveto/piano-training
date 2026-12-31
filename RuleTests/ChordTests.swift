@@ -20,6 +20,16 @@ import Testing
         return try #require(own.chord).id
     }
 
+    /// Every chord that is ticked comes, however rare it is, and nothing else; without that choice the most frequent ones.
+    @Test(arguments: [([ChordType.allCases.last!], Array(0..<12)), ([ChordType(rawValue: "13♯11")!], [6]), (ChordType.allCases, Array(0..<12))]) func tickedChords(_ types: [ChordType], _ roots: [Int]) {
+        var settings = Settings(); (settings.autoChords, settings.autoChosen, settings.autoFrequent, settings.chords, settings.roots) = (true, true, 5, Set(types), Set(roots))
+        let path = Course(.chords, settings, scratch.appending(path: UUID().uuidString)).path, missing = types.flatMap { type in roots.map { Chord(root: $0, type: type).id } }.filter { !path.contains($0) }
+        let others = path.filter { id in Chord(id: id).map { types.contains($0.type) && roots.contains($0.root) } != true }
+        #expect(missing.isEmpty && others.isEmpty && Set(path).count == path.count, "missing \(missing.prefix(5)), others \(others.prefix(5))")
+        settings.autoChosen = false
+        #expect(Course(.chords, settings, scratch.appending(path: UUID().uuidString)).path.count == 5)
+    }
+
     /// Usually the notes stand there after the right answer alone, and nothing sounds.
     @Test func onlyTheRightAnswerShowsTheNotes() async throws {
         let settings = try byHand(), (own, statistics) = trainer(settings), sounds = Sounds()

@@ -134,6 +134,8 @@ extension EnvironmentValues {
     /// While the work waits for the pedal: the sign for it; while it waits for the player's own verdict: the panel for that. Each page has a place at its
     /// lower end where nothing else stands then.
     @Entry var sign: PedalSign?
+    /// Said above what to do, until a key is struck: which question went, as the new settings no longer ask for it.
+    @Entry var gone: String?
     /// What was chosen in a break begins, unless the pedal is waited for.
     @Entry var goOn: () -> Void = {}
 }
@@ -202,6 +204,7 @@ struct WorkPage: ViewModifier {
             .safeAreaInset(edge: .top, spacing: 0) { if hasTurns || engine.takesTurns { TurnPlace(engine: engine) } }
             .onChange(of: engine.takesTurns, initial: true) { if engine.takesTurns { hasTurns = true } }
             .environment(\.sign, sign)
+            .environment(\.gone, (engine as? any Asking)?.gone)
             .environment(\.goOn) { if running { start(false) } else if !isOn, !settings.waitForPedal { toggle() } }
             .overlay {
                 if lacksKeys { Text("Keyboard disconnected").font(.title).padding(24).background(.regularMaterial, in: .capsule) }

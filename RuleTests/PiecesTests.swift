@@ -15,6 +15,14 @@ import Testing
 
     // MARK: What comes
 
+    /// Hands that divide a beat differently are found with who plays which part, so that the exercise is the same.
+    @Test(arguments: [("C5:8t D5:8t E5:8t C5:4 C5:2", "C3:8 G3:8 C3:4 C3:2", 3, 2), ("C5:8 D5:8 C5:4 C5:2", "C3:8t E3:8t G3:8t C3:4 C3:2", 2, 3),
+                      ("C5:8t D5:8t E5:8t C5:4 C5:2", "C3:16 E3:16 G3:16 E3:16 C3:4 C3:2", 3, 4), ("C5:16 D5:16 E5:16 D5:16 C5:4 C5:2", "C3:8t E3:8t G3:8t C3:4 C3:2", 4, 3)])
+    func handsAgainstEachOther(_ right: String, _ left: String, _ above: Int, _ below: Int) {
+        let found = sheet([(0, right), (1, left)]).finds(0..<1).compactMap(\.ratio)
+        #expect(found == [Ratio(right: above, left: below)], "\(found)")
+    }
+
     /// All of a short piece: in its own key, from memory, then in the other 14. Bars of a longer one come within it as well, at the end.
     @Test func keysOfAPassage() throws {
         let short = piece(twoBars), whole = try #require(Pieces.shared.add(0..<2, of: short.id))

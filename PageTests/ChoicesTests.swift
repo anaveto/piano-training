@@ -206,6 +206,39 @@ import Testing
         try await app.close()
     }
 
+    /// A question that the new settings no longer ask for gives its place to another one, and the page says which it was until a key is struck.
+    @Test(arguments: [("Notes and chords by ear", #""keys":[6],"asksNotes":true"#), ("Chord notation", #""roots":[6],"chords":["dim"]"#), ("Keys, intervals, analysis", #""theory":{"isTheory":true,"kinds":["foreign"],"chosen":["foreign:suspension"]}"#)])
+    func aQuestionThatGoes(_ title: String, _ byHand: String) async throws {
+        let app = try await Visit(#"{"waitForPedal":false,"showNew":false,"heard":{"showNew":false},\#(byHand)}"#), words = "is gone: the new settings ask for something else."
+        try await app.tap(title)
+        try await app.wait(20, "the first question") { app.one("I don’t know", .button)?.isHittable == true && app.one("I don’t know", .button)?.traits.contains(.notEnabled) == false }
+        #expect(!app.says(words))
+        try await app.turn("Automatic")
+        try await app.wait(10, "nothing is said of the question that went: \(app.all.compactMap(\.label))") { app.says(words) }
+        try await app.wait(20, "the next question") { app.one("I don’t know", .button)?.traits.contains(.notEnabled) == false }
+        #expect(app.says(words))
+        try await strike(60, app)
+        try await app.wait(5, "it is still said after a key") { !app.says(words) }
+        try await app.close()
+    }
+
+    /// In Improvisation, too, where the round that stood open began anew without a word until the player's own bars.
+    @Test func aRoundThatGoes() async throws {
+        let app = try await Visit(#"{"waitForPedal":false,"solo":{"first":60,"most":60}}"#), words = "is gone: the new settings ask for another key or another tempo"
+        try await app.tap("Improvisation")
+        try await app.tap("Start")
+        try await app.see("Pause", within: 20)
+        #expect(!app.says(words))
+        try await app.tap("Settings")
+        try await app.wait(5, "the menu") { app.one("Done", .button)?.isHittable == true && app.one("Automatic") != nil }
+        try await app.turn("Automatic")
+        try await app.tap("Done")
+        try await app.wait(10, "nothing is said of the round that went") { app.says(words) }
+        try await strike(60, app)
+        try await app.wait(5, "it is still said after a key") { !app.says(words) }
+        try await app.close()
+    }
+
     // MARK: Automatic practice
 
     /// A check-up that is skipped leaves its training there; a training that is skipped gives its place to the other one, and comes first the next time.

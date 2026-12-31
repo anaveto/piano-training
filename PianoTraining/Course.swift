@@ -402,9 +402,9 @@ final class Course {
 
     /// The most frequent chords; all of these where none was chosen.
     private static func chords(_ settings: Settings) -> [String] {
-        let frequent = settings.frequent.prefix(settings.autoFrequent)
-        let chosen = frequent.filter { settings.roots.contains($0.root) && settings.chords.contains($0.type) }
-        return (settings.autoChosen && !chosen.isEmpty ? chosen : Array(frequent)).map(\.id)
+        let all = settings.frequent, chosen = settings.autoChosen ? all.filter { settings.roots.contains($0.root) && settings.chords.contains($0.type) }.map(\.id) : [], there = Set(chosen)
+        let rest = settings.autoChosen ? ChordType.allCases.filter(settings.chords.contains).flatMap { type in settings.roots.sorted().map { "\($0):\(type.rawValue)" } }.filter { !there.contains($0) } : []
+        return chosen.isEmpty && rest.isEmpty ? all.prefix(settings.autoFrequent).map(\.id) : chosen + rest
     }
 
     // MARK: What stands where

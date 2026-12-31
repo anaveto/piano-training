@@ -64,7 +64,9 @@ struct SoloStage: View {
             let place = place(exercise), own = exercise.moments[exercise.moment(at: place)], isHidden = !exercise.line.isEmpty && !settings.solo.writes && exercise.stage(at: trainer.beat) != .own
             let isOn = trainer.phase == .playing && !trainer.asksDone, shows = trainer.shows && !trainer.asksDone && !isHidden
             // In free tempo nobody is asked.
-            let asks = settings.asksVerdict(.solo) && !trainer.isFree, panel = trainer.verdict.isOpen && sign?.verdict != nil, text = line(exercise)
+            let asks = settings.asksVerdict(.solo) && !trainer.isFree, panel = trainer.verdict.isOpen && sign?.verdict != nil, line = line(exercise)
+            // A line of its own above what to do, in the round that came for it.
+            let gone = trainer.phase == .playing ? trainer.gone : nil, text = gone.map { line == " " ? $0 : "\($0)\n\(line)" } ?? line
             VStack(spacing: 18) {
                 VStack(spacing: 4) {
                     Text("\(exercise.way.name) in \(exercise.key.full)").font(.title.bold())
@@ -82,7 +84,7 @@ struct SoloStage: View {
                         .accessibilityElement().accessibilityLabel(exercise.line.isEmpty ? "Motif" : "Line")
                 }
                 chart(exercise, isOn || trainer.phase == .ready && trainer.from > exercise.first ? place : nil)
-                Text(text).font(.title2.bold()).foregroundStyle(isOn && beat >= 0 && !exercise.isUsers(beat) ? Color.reading : .primary).multilineTextAlignment(.center).lineLimit(text.contains("\n") ? 2 : 1).minimumScaleFactor(0.5)
+                Text(text).font(.title2.bold()).foregroundStyle(isOn && beat >= 0 && !exercise.isUsers(beat) ? Color.reading : .primary).multilineTextAlignment(.center).lineLimit(gone != nil ? 3 : text.contains("\n") ? 2 : 1).minimumScaleFactor(0.5)
                     // It says nothing while the work waits. At the lower end the sign would take its height from the keys.
                     .frame(maxWidth: .infinity).overlay { if !panel { sign?.fixedSize(horizontal: false, vertical: true) } }.overlay(alignment: .leading) { CountBadge(left: isCounted ? nil : trainer.left) }.padding(.top, 8)
                 if let own = trainer.repeated { Button("Once more in \(own.key.name)", systemImage: "arrow.counterclockwise") { trainer.onceMore(); goOn() } }

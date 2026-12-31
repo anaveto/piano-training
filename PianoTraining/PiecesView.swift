@@ -334,7 +334,8 @@ struct PieceView: OpenPage {
     /// An exercise of Technique for what a passage needs.
     private struct Exercise: Hashable {
         let settings: Settings
-        static func == (a: Exercise, b: Exercise) -> Bool { a.settings == b.settings }
+        var subject = Subject.technique
+        static func == (a: Exercise, b: Exercise) -> Bool { a.settings == b.settings && a.subject == b.subject }
         func hash(into hasher: inout Hasher) { hasher.combine(settings.technique.materials) }
     }
 
@@ -547,7 +548,9 @@ struct PieceView: OpenPage {
                     Button("All bars") { chosen = nil }.buttonStyle(.tall)
                     if chosen != nil {
                         ForEach(piece.sheet.finds(bars).prefix(3)) { find in
-                            if let material = find.material, let form = find.form { Button(find.name, systemImage: "figure.strengthtraining.traditional") { train(material, form, find.repeats) }.buttonStyle(.tall) } else { Text(find.name).foregroundStyle(.secondary) }
+                            if let material = find.material, let form = find.form { Button(find.name, systemImage: "figure.strengthtraining.traditional") { train(material, form, find.repeats) }.buttonStyle(.tall) } else if let ratio = find.ratio {
+                                Button(find.name, systemImage: "metronome") { train(ratio) }.buttonStyle(.tall)
+                            } else { Text(find.name).foregroundStyle(.secondary) }
                         }
                     }
                 }
@@ -580,7 +583,7 @@ struct PieceView: OpenPage {
         }
         .font(.title3)
         .padding(.horizontal, 20).padding(.vertical, 14)
-        .navigationDestination(item: $drill) { Same(SightReadingView(player, statistics, Course(.technique, $0.settings), $0.settings, waiting: false)) }
+        .navigationDestination(item: $drill) { Same(SightReadingView(player, statistics, Course($0.subject, $0.settings), $0.settings, waiting: false)) }
     }
 
     /// Chosen bars, else how the last plays of a bar went.
@@ -628,6 +631,15 @@ struct PieceView: OpenPage {
         own.autoTechnique = false
         (own.technique.materials, own.technique.forms, own.technique.drill.repeats) = ([material], [form], repeats)
         drill = Exercise(settings: own)
+    }
+
+    /// Two hands that divide the beat differently: on broken chords.
+    private func train(_ ratio: Ratio) {
+        hush()
+        var own = settings
+        own.autoRhythm = false
+        (own.rhythm.kind, own.rhythm.ratio, own.rhythm.switches, own.rhythm.pair, own.rhythm.on) = (.against, ratio, false, .both, .broken)
+        drill = Exercise(settings: own, subject: .rhythm)
     }
 
     private func listen(_ piece: Work) {
