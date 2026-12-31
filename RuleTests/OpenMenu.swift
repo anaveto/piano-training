@@ -21,6 +21,8 @@ import Testing
         var own = Settings()
         change(&own)
         Store.shared.settings = own
+        // As the first page does it: what another test had set is not what these trainings go by.
+        Courses.shared.adopt(own)
         midi = cables.start()
     }
 

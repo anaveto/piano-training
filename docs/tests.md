@@ -49,7 +49,7 @@ It puts a fault into each new line of the branch, one after the other (a conditi
 
 It builds the scheme `Rules` and runs the suites in four groups beside each other, each with kept settings of its own; the last line says how many passed.
 
-The target `RuleTests` compiles the app's own files for the Mac, with the engraving library and the music that lies in `PianoTraining/`. A new file of rules needs nothing. A new file with a page in it, or with something that only an iPad has, is named in the list "not in RuleTests" of the project file. A file with rows of the settings is not named there: what it only draws stands in `#if !RULES` (`RuleTests/NoPages.swift` has what stands in for it). Player, log and drawing are replaced by `tools/session/stubs.swift`, which the check programs use, too.
+The target `RuleTests` compiles the app's own files for the Mac, with the engraving library and the music that lies in `PianoTraining/`. A new file of rules needs nothing. A new file with a page in it, or with something that only an iPad has, is named in the list "not in RuleTests" of the project file. A file with rows of the settings is not named there: what it only draws stands in `#if !RULES` (`tools/session/NoPages.swift` has what stands in for it). Player, log and drawing are replaced by `tools/session/stubs.swift`, and both are used by the check programs, too, which are built from the same files (`tools/session/build.sh`).
 
 - `begin()` in the `init` of a suite starts it like the first start of the app: nothing is kept, and nothing of the Mac's user is touched. Every suite has it; `tools/rules.sh` names one without and runs nothing.
 - `Clock.now` is the time by which the app plays and judges. A test sets it and moves it: two minutes of music take a moment.

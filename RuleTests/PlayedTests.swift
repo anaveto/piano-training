@@ -418,7 +418,8 @@ import Testing
         player.stop()
         await player.ends()
         #expect(player.keys.filter(\.down).map(\.key) == [60] && player.isOn == (playsKeys || clicks))
-        player.click(at: 1006, strong: true)
+        // Nobody clicks who has not begun to.
+        if clicks { player.click(at: 1006, strong: true) }
         #expect(player.ticks.count == (clicks ? 1 : 0))
         await cables.play([0x90, 72, 80])
         #expect(player.held.contains(72) == playsKeys)
