@@ -27,8 +27,8 @@ extension View {
     /// the only one, or beside the music, none. A finger that rests on a bar and is then drawn chooses all up to where it is let go; the page scrolls on at its edge.
     /// Handles at both ends change the choice. A finger that moves at once scrolls.
     /// `name`: what a bar is called. `other`: asked where a finger rests, before the bars are; it has the finger until it leaves where it says yes.
-    func choosesBars(_ chosen: Binding<Range<Int>?>, _ places: BarPlaces, name: @escaping (Int) -> String, other: ((CGPoint, Pull.Phase) -> Bool)? = nil) -> some View {
-        modifier(ChoosesBars(chosen: chosen, places: places, name: name, other: other))
+    func choosesBars(_ chosen: Binding<Range<Int>?>, _ places: BarPlaces, _ zoom: Zoom? = nil, name: @escaping (Int) -> String, other: ((CGPoint, Pull.Phase) -> Bool)? = nil) -> some View {
+        modifier(ChoosesBars(chosen: chosen, places: places, zoom: zoom, name: name, other: other))
     }
 }
 
@@ -60,10 +60,13 @@ private struct Stands: ViewModifier {
 private struct ChoosesBars: ViewModifier {
     @Binding var chosen: Range<Int>?
     let places: BarPlaces
+    let zoom: Zoom?
     let name: (Int) -> String
     let other: ((CGPoint, Pull.Phase) -> Bool)?
     /// The end that stays while a finger moves the other one.
     @State private var fixed: Int?
+    /// What was chosen when the finger came.
+    @State private var before: Range<Int>?
     @State private var isOther = false
     /// Where the page's own measure begins on the screen, and what scrolls it under a finger on a handle.
     @State private var origin = CGPoint.zero
@@ -83,6 +86,8 @@ private struct ChoosesBars: ViewModifier {
             .onChange(of: isPulled) {
                 guard !isPulled else { return }
                 edge.end()
+                // A second finger came, and both make the page larger.
+                if zoom?.isPinched == true, fixed != nil { chosen = before }
                 fixed = nil
             }
             .coordinateSpace(.named(BarPlaces.space))
@@ -93,6 +98,7 @@ private struct ChoosesBars: ViewModifier {
         switch phase {
         case .began:
             fixed = from()
+            before = chosen
             guard let fixed else { return }
             UIImpactFeedbackGenerator(style: .medium).impactOccurred()
             if chosen?.contains(fixed) != true { chosen = fixed..<fixed + 1 }
@@ -101,6 +107,9 @@ private struct ChoosesBars: ViewModifier {
             let new = Range.bars(fixed, bar)
             if new != chosen { (chosen = new, UISelectionFeedbackGenerator().selectionChanged()) }
         case .ended: fixed = nil
+        case .broken:
+            if fixed != nil { chosen = before }
+            fixed = nil
         }
     }
 
@@ -165,7 +174,7 @@ private struct BarHandle: View {
     }
 }
 
-/// Scrolls the page on while a finger is near its upper or lower edge.
+/// Scrolls the page on while a finger is near its edge: above and below, and at the sides of a page that is wider than the screen.
 @MainActor final class PageEdge: NSObject {
     private var link: CADisplayLink?, finger = CGPoint.zero, place = CGPoint.zero, start = CGPoint.zero
     private var moved: ((CGPoint) -> Void)?
@@ -187,10 +196,11 @@ private struct BarHandle: View {
         (link, moved, arrived) = (nil, nil, nil)
     }
 
+    private static func hasMore(_ page: UIScrollView) -> Bool { page.contentSize.height > page.bounds.height + 1 || page.contentSize.width > page.bounds.width + 1 }
     private static func page(around view: UIView?) -> UIScrollView? {
         var own = view
         while let next = own {
-            if let page = next as? UIScrollView, page.contentSize.height > page.bounds.height + 1 { return page }
+            if let page = next as? UIScrollView, hasMore(page) { return page }
             own = next.superview
         }
         return nil
@@ -201,7 +211,7 @@ private struct BarHandle: View {
         let windows = UIApplication.shared.connectedScenes.compactMap { ($0 as? UIWindowScene)?.keyWindow }
         func find(_ view: UIView) -> UIScrollView? {
             for own in view.subviews.reversed() where !own.isHidden { if let page = find(own) { return page } }
-            guard let page = view as? UIScrollView, page.contentSize.height > page.bounds.height + 1, page.convert(page.bounds, to: page.window).contains(finger) else { return nil }
+            guard let page = view as? UIScrollView, hasMore(page), page.convert(page.bounds, to: page.window).contains(finger) else { return nil }
             return page
         }
         return windows.lazy.compactMap(find).first
@@ -210,26 +220,31 @@ private struct BarHandle: View {
     @objc private func step() {
         guard let page else { return }
         // A low page has a narrow edge: on the side 70 points are half a line.
-        let area = page.convert(page.bounds, to: page.window).inset(by: page.adjustedContentInset), edge = min(70, area.height / 10)
-        let speed = finger.y < area.minY + edge ? (finger.y - area.minY - edge) / edge : finger.y > area.maxY - edge ? (finger.y - area.maxY + edge) / edge : 0
-        // One that came down there and goes sideways chooses in its line: only on its way to the edge the page moves.
-        guard speed != 0, (finger.y - start.y) * speed > 0, abs(finger.y - start.y) > 12 else { return arrived = nil }
+        let area = page.convert(page.bounds, to: page.window).inset(by: page.adjustedContentInset), size = page.contentSize, inset = page.adjustedContentInset
+        func speed(_ finger: CGFloat, _ start: CGFloat, _ low: CGFloat, _ high: CGFloat) -> CGFloat {
+            let edge = min(70, (high - low) / 10), own = finger < low + edge ? (finger - low - edge) / edge : finger > high - edge ? (finger - high + edge) / edge : 0
+            // One that came down there and goes along the edge chooses in its line: only on its way to the edge the page moves.
+            return (finger - start) * own > 0 && abs(finger - start) > 12 ? max(-1, min(1, own)) : 0
+        }
+        let aside = size.width > page.bounds.width + 1 ? speed(finger.x, start.x, area.minX, area.maxX) : 0, down = speed(finger.y, start.y, area.minY, area.maxY)
+        guard aside != 0 || down != 0 else { return arrived = nil }
         // Nor for a drag that only ends there.
         let now = CACurrentMediaTime(), since = arrived ?? now
         arrived = since
         guard now - since >= 0.3 else { return }
-        let old = page.contentOffset.y, top = -page.adjustedContentInset.top
-        let new = min(max(old + 14 * max(-1, min(1, speed)), top), max(top, page.contentSize.height + page.adjustedContentInset.bottom - page.bounds.height))
+        let old = page.contentOffset
+        let new = CGPoint(x: min(max(old.x + 14 * aside, -inset.left), max(-inset.left, size.width + inset.right - page.bounds.width)), y: min(max(old.y + 14 * down, -inset.top), max(-inset.top, size.height + inset.bottom - page.bounds.height)))
         guard new != old else { return }
-        page.setContentOffset(CGPoint(x: page.contentOffset.x, y: new), animated: false)
-        place.y += new - old
+        page.setContentOffset(new, animated: false)
+        (place.x, place.y) = (place.x + new.x - old.x, place.y + new.y - old.y)
         moved?(place)
     }
 }
 
 /// A finger that rests for a moment and is then drawn. One that moves at once goes to the page, which scrolls.
 struct Pull: UIGestureRecognizerRepresentable {
-    enum Phase { case began, moved, ended }
+    /// `broken`: the finger had not finished when something else took it, such as a second one that makes the page larger.
+    enum Phase { case began, moved, ended, broken }
     /// The place is one in `BarPlaces.space`.
     let pulled: (CGPoint, Phase) -> Void
 
@@ -251,7 +266,7 @@ struct Pull: UIGestureRecognizerRepresentable {
             pulled(place, .moved)
         case .ended, .cancelled, .failed:
             context.coordinator.end()
-            pulled(place, .ended)
+            pulled(place, recognizer.state == .ended ? .ended : .broken)
         default: break
         }
     }

@@ -14,6 +14,7 @@ enum EditorWays {
             Way("Rest your finger on a second note", "Chooses all notes from the one that was chosen up to this one."),
             Way("Draw sideways from a chosen note", "Chooses all notes up to where your finger stands, to the left or to the right, over bar lines and rows. The first and the last chosen note can be drawn again."),
             Way("Draw a chosen note up or down", "Another height. How your finger begins decides it: a way that began sideways never moves a note."),
+            Way("Draw two fingers apart", "The page gets larger, until the head of a note is as large as a button; together, smaller again. At every size all gestures stay as they are."),
             Way("Move your finger at once", "The page scrolls. It changes and chooses nothing."),
         ]),
         ("At the top", [

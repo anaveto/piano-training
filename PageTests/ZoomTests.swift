@@ -1,0 +1,247 @@
+import Hammer
+import SwiftUI
+import Testing
+@testable import PianoTraining
+
+private extension CGPoint { var box: CGRect { CGRect(origin: self, size: .zero).insetBy(dx: -4, dy: -4) } }
+
+/// Two fingers make a page of notes larger while it is changed: what lies between them stays there, each note is reached, and all other gestures stay as they are.
+@MainActor @Suite(.serialized) struct ZoomTests {
+    typealias Spot = Engraving.Spot
+    /// Chords with notes beside each other, and two hands that nearly touch.
+    nonisolated static let chords = Sheet("C5:4 C5+D5+E5+G5:4 A4+C5+E5+G5+B5:2 | C4+E4:2 D4:2", "C3:4 C3+E3+G3+C4:4 G2+B2+D3+F3+G3:2 | A3+C4:2 B3:2")
+    nonisolated static let single = Sheet("G4:1", "C3:1")
+    nonisolated static let long: Sheet = {
+        var all = EditorTests.page
+        for _ in 0..<11 { all.append(EditorTests.page) }
+        return all
+    }()
+    init() {
+        Pieces.shared = Pieces(emptyFolder())
+        for name in ["editorBesideAcross", "editorBesideUpright"] { UserDefaults.standard.removeObject(forKey: name) }
+    }
+
+    /// The editor with a page, and where each head lies on the screen.
+    @MainActor private struct Page {
+        let app: Visit, plate: Plate
+
+        init(_ sheet: Sheet, picture: UIImage? = nil, bars: Range<Int>? = nil, _ size: CGSize = Drawn.upright) async throws {
+            let work = Work(id: "page", sheet: sheet, source: picture == nil ? .file : .picture), rows = picture.map { sheet.fitted.rows(in: $0.size) } ?? []
+            plate = try Plate(sheet.fitted, most: rows.isEmpty ? 4 : 8, empty: true, stops: Set(rows.map(\.bars.lowerBound)))
+            app = try await Visit(on: SheetEditor(player: Drawn.player, draft: Draft(work, picture: picture, bars: bars, isNew: false)) { _, _ in }, size)
+            try await app.wait(5, "the notes") { line(bars?.lowerBound ?? 0) != nil }
+            try await app.drawn.settle()
+        }
+
+        private func number(_ bar: Int) -> Int { plate.engraving.lines.firstIndex { $0.contains(bar) }! }
+        /// The line of a bar.
+        func line(_ bar: Int) -> CGRect? { app.one("Line \(number(bar) + 1), ", begins: true)?.frame }
+        func space(_ bar: Int = 0) throws -> Double { try #require(line(bar)).width / SheetLine.heads }
+        /// The middle of a head; `pitch` from the lowest.
+        func head(_ spot: Spot, _ place: SourceLocation = #_sourceLocation) throws -> CGPoint {
+            let frame = try #require(line(spot.bar), "the line of bar \(spot.bar + 1) is not there", sourceLocation: place), scale = frame.width / SheetLine.width
+            let head = try #require(plate.engraving.piece.lines[number(spot.bar)].heads.first { plate.engraving.spots[$0.note] == spot }, sourceLocation: place)
+            return CGPoint(x: frame.minX + (Double(head.x) + 0.6 * Drawing.space + Drawing.margin) * scale, y: frame.minY + Double(head.y) * scale)
+        }
+        var heads: [Spot] { plate.engraving.piece.lines.flatMap { $0.heads.map { plate.engraving.spots[$0.note] } } }
+        var scroll: UIScrollView { app.drawn.views(UIScrollView.self).filter { $0.contentSize.height > 0 && $0.bounds.width > 200 }.max { $0.bounds.height < $1.bounds.height }! }
+        /// The part of the screen on which notes are.
+        var room: CGRect { scroll.convert(scroll.bounds, to: app.drawn.window) }
+
+        /// Two fingers around a point, from one distance to the other.
+        func pinch(_ point: CGPoint, _ from: Double, _ to: Double, upright: Bool = true) async throws {
+            try await app.hand.fingerPinch(at: point, fromDistance: from, toDistance: to, angle: upright ? .pi / 2 : 0, duration: 0.3)
+            try await app.drawn.settle()
+        }
+        /// As large as it gets.
+        func larger(_ point: CGPoint) async throws { for _ in 0..<3 { try await pinch(point, 40, min(320, 2 * min(point.y - room.minY, room.maxY - point.y) - 10)) } }
+        func smaller(_ point: CGPoint) async throws { for _ in 0..<4 { try await pinch(point, min(320, 2 * min(point.y - room.minY, room.maxY - point.y) - 10), 40) } }
+        var isUntouched: Bool { app.one("Undo", .button)?.traits.contains(.notEnabled) == true }
+    }
+
+    private func far(_ a: CGPoint, _ b: CGPoint) -> Double { hypot(a.x - b.x, a.y - b.y) }
+
+    // MARK: Each note is reached
+
+    /// A note alone, each one of dense chords, and those of two hands beside each other, on the whole screen and in a small window: the finger comes down a third of a
+    /// space beside the middle, on the side of its nearest neighbour.
+    @Test(arguments: [(single, Drawn.upright), (chords, Drawn.upright), (chords, CGSize(width: 375, height: 1000))]) func eachNoteIsReached(_ sheet: Sheet, _ size: CGSize) async throws {
+        let page = try await Page(sheet, size), app = page.app, before = try #require(page.line(0))
+        for spot in page.heads {
+            let from = try page.head(spot)
+            try await page.larger(from)
+            let there = try page.head(spot), space = try page.space(spot.bar)
+            #expect(space > 40, "\(spot): a head is \(space) high")
+            // At the edge of the page it cannot stay between the fingers.
+            let end = page.scroll.contentOffset, most = CGPoint(x: page.scroll.contentSize.width - page.scroll.bounds.width, y: page.scroll.contentSize.height - page.scroll.bounds.height)
+            if end.x > 1, end.x < most.x - 1, end.y > 1, end.y < most.y - 1 { #expect(far(from, there) < 4, "\(spot) went from \(from) to \(there)") }
+            let near = try page.heads.filter { $0 != spot && $0.bar == spot.bar }.map { try page.head($0) }.min { far($0, there) < far($1, there) }
+            let aside = near.map { CGPoint(x: there.x + ($0.x - there.x) / far($0, there) * space / 3, y: there.y + ($0.y - there.y) / far($0, there) * space / 3) } ?? there
+            try await app.touch(aside)
+            #expect(app.state == name(spot, in: sheet), "\(spot)")
+            try await page.smaller(there)
+            let after = try #require(page.line(0))
+            #expect(abs(after.width - before.width) < 0.5 && page.scroll.contentOffset.x == 0)
+        }
+        #expect(page.isUntouched)
+        try await app.close()
+    }
+
+    private func name(_ spot: Spot, in sheet: Sheet) -> String { sheet.said(of: Pick([spot])) }
+
+    /// In the middle of a long score, at any speed and while the fingers wander: the bar between them stays there.
+    @Test(arguments: [0.1, 0.3, 1.0]) func thePlaceStays(_ seconds: Double) async throws {
+        let page = try await Page(Self.long, bars: 60..<61), app = page.app, spot = Spot(bar: 60, voice: 0, event: 1, pitch: 0)
+        let from = try page.head(spot)
+        for (a, b, dx, dy) in [(60.0, 180.0, 0.0, 0.0), (60, 180, 40, -30), (180, 90, -40, 30), (60, 240, 0, 0), (240, 40, 0, 0), (240, 40, 0, 0), (240, 40, 0, 0)] {
+            let start = try page.head(spot)
+            let to = CGPoint(x: start.x + dx, y: start.y + dy), indices: [FingerIndex] = [.rightThumb, .rightIndex]
+            try await app.hand.fingerDown(indices, at: [CGPoint(x: start.x, y: start.y - a / 2), CGPoint(x: start.x, y: start.y + a / 2)])
+            try await app.hand.fingerMove(indices, to: [CGPoint(x: to.x, y: to.y - b / 2), CGPoint(x: to.x, y: to.y + b / 2)], duration: seconds)
+            try await app.hand.fingerUp(indices)
+            try await app.drawn.settle()
+            let there = try page.head(spot), isWide = page.scroll.contentOffset.x > 1 && page.scroll.contentOffset.x < page.scroll.contentSize.width - page.scroll.bounds.width - 1
+            #expect(abs(there.y - to.y) < 12 && (!isWide || abs(there.x - to.x) < 12), "\(a) to \(b): \(there), not \(to)")
+        }
+        #expect(try abs(page.head(spot).x - from.x) < 1 && page.scroll.contentOffset.x == 0)
+        #expect(app.state == "Bar 61" && page.isUntouched)
+        try await app.close()
+    }
+
+    // MARK: Two fingers choose nothing and change nothing
+
+    /// The first finger is on the chosen note and has moved it already, or has rested on another one, or on a bar, and chosen it: with the second one that is as if it had not been.
+    @Test func aPinchChangesNothing() async throws {
+        let page = try await Page(EditorTests.page), app = page.app, own = Spot(bar: 5, voice: 0, event: 1, pitch: 0), other = Spot(bar: 6, voice: 0, event: 1, pitch: 0)
+        try await app.touch(page.head(own))
+        let state = app.state
+        #expect(state == name(own, in: EditorTests.page))
+        let fingers: [FingerIndex] = [.rightThumb, .rightIndex]
+        for (spot, rests, dx, dy) in [(own, 0.0, 0.0, -30.0), (own, 0, 60, 0), (other, 0.6, 0, 0), (other, 0.6, 60, 0), (other, 0, 0, 0)] {
+            let at = try page.head(spot), moved = CGPoint(x: at.x + dx, y: at.y + dy)
+            try await app.hand.fingerDown([fingers[0]], at: [at])
+            try await app.hand.wait(rests)
+            if dx != 0 || dy != 0 { try await app.hand.fingerMove([fingers[0]], to: [moved], duration: 0.2) }
+            try await app.hand.fingerDown([fingers[1]], at: [CGPoint(x: moved.x, y: moved.y + 100)])
+            try await app.hand.fingerMove(fingers, to: [moved, CGPoint(x: moved.x, y: moved.y + 260)], duration: 0.3)
+            // One finger goes first; the other one is no tap and no drag.
+            try await app.hand.fingerUp([fingers[1]])
+            try await app.hand.fingerMove([fingers[0]], to: [CGPoint(x: moved.x + 20, y: moved.y + 20)], duration: 0.1)
+            try await app.hand.fingerUp([fingers[0]])
+            try await app.drawn.settle()
+            #expect(app.state == state && page.isUntouched, "\(spot), \(rests) s, \(dx) \(dy): \(app.state ?? "nothing")")
+            #expect(try page.space() > 7)
+            try await page.smaller(page.head(own))
+        }
+        try await app.close()
+    }
+
+    // MARK: One finger does what it did
+
+    /// Larger, one finger still scrolls, chooses, and moves a note, each by what is under it.
+    @Test func oneFingerAtALargerSize() async throws {
+        let page = try await Page(EditorTests.page), app = page.app, own = Spot(bar: 5, voice: 0, event: 1, pitch: 0)
+        try await page.pinch(page.head(own), 60, 160)
+        #expect(try page.space() > 12)
+        // It scrolls, also aside.
+        let start = page.scroll.contentOffset, from = try page.head(own)
+        try await app.draw(CGPoint(x: from.x, y: from.y + 60), CGPoint(x: from.x - 120, y: from.y - 60))
+        #expect(page.scroll.contentOffset.x > start.x + 60 && page.scroll.contentOffset.y > start.y + 60 && app.state == "Tap a note or a bar.")
+        try await app.draw(CGPoint(x: from.x - 120, y: from.y - 60), CGPoint(x: from.x, y: from.y + 60))
+        // It rests and is drawn.
+        let last = Spot(bar: 5, voice: 0, event: 2, pitch: 0)
+        try await app.draw(page.head(own), page.head(last), rests: true)
+        #expect(app.state == "2 notes, bar 6, right hand")
+        // Up by three steps, as many as the note has gone.
+        try await app.touch(page.head(own))
+        let at = try page.head(own), space = try page.space()
+        try await app.draw(at, CGPoint(x: at.x, y: at.y - 1.5 * space))
+        #expect(app.state == "G5, bar 6, right hand")
+        try await app.tap("Undo")
+        #expect(app.state == "D5, bar 6, right hand" && page.isUntouched)
+        try await app.close()
+    }
+
+    /// Drawn to the edge, the finger goes on: the page comes along, and the notes that were beside the screen are chosen.
+    @Test func theEdgeGoesOnAside() async throws {
+        let page = try await Page(EditorTests.page), app = page.app, own = Spot(bar: 5, voice: 0, event: 0, pitch: 0)
+        try await page.pinch(page.head(own), 60, 160)
+        let from = try page.head(own), old = page.scroll.contentOffset.x
+        try await app.draw([from, CGPoint(x: page.room.maxX - 8, y: from.y)], rests: 0.5, stays: 2)
+        #expect(page.scroll.contentOffset.x > old + 100)
+        #expect(app.state?.hasSuffix("notes, bars 6 to 8, right hand") == true || app.state?.hasSuffix("notes, bars 6 to 7, right hand") == true, "\(app.state ?? "nothing")")
+        try await app.close()
+    }
+
+    /// The buttons and arrows lead to a note beside the screen: it comes into sight. A tap leaves the page where it is.
+    @Test func theChosenNoteIsSeen() async throws {
+        let page = try await Page(Self.long), app = page.app, own = Spot(bar: 5, voice: 0, event: 0, pitch: 0)
+        try await page.larger(page.head(own))
+        let old = page.scroll.contentOffset
+        try await app.touch(page.head(own))
+        #expect(page.scroll.contentOffset == old)
+        for bar in 5..<9 {
+            for event in 0..<Self.long.bars[bar].voices[0].events.count {
+                let spot = Spot(bar: bar, voice: 0, event: event, pitch: 0)
+                #expect(app.state == name(spot, in: Self.long) && page.room.contains(try page.head(spot)), "\(spot): \(app.state ?? "nothing")")
+                try await app.hand.keyPress(.arrowRight)
+                try await app.drawn.settle()
+            }
+        }
+        // Far away, in a line that has not been made yet: the page goes there, too.
+        for bar in [15, 25, 35] {
+            try await app.tap("Next bar to look at")
+            #expect(app.state?.hasPrefix("Bar \(bar): ") == true, "\(app.state ?? "nothing")")
+            #expect(page.room.intersects(try page.head(Spot(bar: bar - 1, voice: 0, event: 0, pitch: 0)).box))
+        }
+        try await app.close()
+    }
+
+    // MARK: With the picture, and on paper
+
+    /// The picture gets larger with its notes, above them and beside them, and a tap on it finds the note there.
+    @Test(arguments: [false, true]) func thePictureGetsLarger(_ isBeside: Bool) async throws {
+        UserDefaults.standard.set(isBeside, forKey: "editorBesideUpright")
+        let own = EditorTests.page.read(), page = try await Page(own.sheet, picture: own.picture), app = page.app, old = try #require(app.one("Picture")).frame
+        // The second note of bar 2 in it.
+        let spot = try #require(own.sheet.bars[1].voices[0].events[1].spot), row = try #require(own.sheet.fitted.rows(in: own.picture.size).first?.frame)
+        func there() throws -> CGPoint { let frame = try #require(app.one("Picture")).frame; return CGPoint(x: frame.minX + (spot.x - row.minX) / row.width * frame.width, y: frame.minY + (spot.y - row.minY) / row.height * frame.height) }
+        let from = try there()
+        try await page.pinch(from, 60, 170)
+        #expect(try #require(app.one("Picture")).frame.width > 1.8 * old.width)
+        try await app.touch(there())
+        #expect(app.state == "C5, bar 2, right hand", "\(app.state ?? "nothing")")
+        try await app.close()
+        UserDefaults.standard.removeObject(forKey: "editorBesideUpright")
+    }
+
+    /// The other page on which a note is tapped to change it: the fingers of a print.
+    @Test func aFingerOnPaper() async throws {
+        let sheet = Self.chords, work = Work(id: "print", sheet: sheet, source: .hand)
+        Pieces.shared.save(work)
+        let app = try await Visit(on: PrintSheet(work))
+        try await app.see("Page 1", within: 30)
+        try await app.turn("Write fingerings")
+        try await app.see("Tap a note.")
+        let paper = try PrintedScore(sheet.written(over: nil), title: sheet.title, composer: "", paper: .a4, size: PrintedScore.size, fingers: [:], numbers: Store.shared.settings.playing.numbers), page = paper.paper.page
+        var places: [String: CGPoint] = [:]
+        for y in stride(from: 20.0, to: page.height / 3, by: 0.4) { for x in stride(from: 15.0, to: page.width - 15, by: 0.8) { if let own = paper.note(at: CGPoint(x: x, y: y), on: 0) { places[own.place] = CGPoint(x: own.box.midX, y: own.box.midY) } } }
+        #expect(places.count > 15)
+        let scroll = try #require(app.drawn.views(UIScrollView.self).max { $0.bounds.height < $1.bounds.height })
+        /// The first strip stands for the page.
+        func there(_ point: CGPoint) throws -> CGPoint { let frame = try #require(app.one("Page 1")).frame, scale = frame.width / page.width; return CGPoint(x: frame.minX + scale * point.x, y: frame.minY + scale * point.y) }
+        var wish: [String: String] = [:]
+        for (number, own) in places.sorted(by: { $0.key < $1.key }).enumerated().filter({ $0.offset % 5 == 0 }) {
+            let from = try there(own.value)
+            for _ in 0..<2 { try await app.hand.fingerPinch(at: from, fromDistance: 40, toDistance: 200, angle: .pi / 2, duration: 0.3); try await app.drawn.settle() }
+            #expect(scroll.contentSize.width > 3 * scroll.bounds.width)
+            try await app.touch(there(own.value))
+            try await app.see("Finger")
+            wish[own.key] = "\(number % 5 + 1)"
+            try await app.tap("\(number % 5 + 1)")
+            for _ in 0..<3 { try await app.hand.fingerPinch(at: from, fromDistance: 200, toDistance: 40, angle: .pi / 2, duration: 0.3); try await app.drawn.settle() }
+        }
+        #expect(try JSONDecoder().decode([String: String].self, from: #require(Pieces.shared.kept("print", "fingers"))) == wish)
+        try await app.close()
+    }
+}

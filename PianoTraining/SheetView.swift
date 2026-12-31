@@ -44,6 +44,8 @@ struct Plate {
 /// One line of a sheet that can be touched: which bar, and which note is nearest.
 struct SheetLine: View {
     static let width = Drawing.margin + Double(Engraver.width * Engraver.space)
+    /// So many heads of notes, each a space high, are as high as a line is wide.
+    static let heads = width / Drawing.space
 
     let plate: Plate
     let number: Int

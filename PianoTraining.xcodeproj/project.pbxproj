@@ -63,6 +63,7 @@
 			Tree.swift,
 			TurnSign.swift,
 			WayMarks.swift,
+			Zoom.swift,
 		); };
 		B10000000000000000000004 /* UITests */ = {isa = PBXFileSystemSynchronizedRootGroup; path = UITests; sourceTree = "<group>"; };
 		B10000000000000000000016 /* data */ = {isa = PBXFileReference; lastKnownFileType = folder; name = data; path = Verovio/data; sourceTree = "<group>"; };

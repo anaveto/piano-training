@@ -69,6 +69,7 @@ struct SheetEditor: View {
     @State private var holding: Hold?
     @State private var places = BarPlaces()
     @State private var lines = Lines()
+    @State private var zoom = Zoom()
     /// "From here to…" waits for the last note.
     @State private var waits = false
     /// What is chosen from one note to another, or from one bar to another, and which of its ends moves.
@@ -121,7 +122,8 @@ struct SheetEditor: View {
     @State private var width = 1000.0
     private var isBeside: Bool { isAcross ? besideAcross : besideUpright }
 
-    private struct Hold { let spot: Spot, before: Spot?; var isMoved = false }
+    /// `old`: what was chosen when the finger came.
+    private struct Hold { let spot: Spot, before: Spot?, old: Pick; var isMoved = false }
     @MainActor @Observable fileprivate final class Lines { var frames: [Int: CGRect] = [:] }
     private struct Seen: Equatable { let count: Int, bar: Int }
     private struct Moment { let name: String, sheet: Sheet, cursor: Spot?, fixes: ScanFixes }
@@ -601,32 +603,48 @@ struct SheetEditor: View {
 
     private func notes(isBeside: Bool) -> some View {
         ScrollViewReader { scroll in
-            ScrollView {
+            ZoomPage(zoom: zoom, heads: (isBeside ? 2 : 1) * SheetLine.heads) {
                 LazyVStack(spacing: isBeside ? 10 : 18) {
                     if let page { ForEach(page.rows.indices, id: \.self) { number in row(page, page.rows[number], isBeside).id(number) } }
                 }
                 .padding(12)
-                .overlay { handles }
-                .choosesBars(Binding { keys == .change ? pick.bars : nil } set: { choose($0) }, places, name: { sheet.name($0..<$0 + 1).capitalizedFirst }, other: hold)
+                .overlay { Apart { handles } }
+                .choosesBars(Binding { keys == .change ? pick.bars : nil } set: { choose($0) }, places, zoom, name: { sheet.name($0..<$0 + 1).capitalizedFirst }, other: hold)
             }
             .clipped()
+            .onAppear { zoom.begins = giveBack }
             .onChange(of: [goal ?? -1, page == nil ? 0 : 1]) {
-                guard let bar = goal, let page, let row = page.rows.firstIndex(where: { $0.lines.contains { page.plate.engraving.lines[$0].contains(bar) } }) else { return }
-                withAnimation(Store.shared.settings.moving) { scroll.scrollTo(row, anchor: .center) }
+                guard let bar = goal, page != nil else { return }
+                show(bar, scroll, .center)
                 goal = nil
             }
-            .onChange(of: seen) {
-                guard let bar = seen?.bar, let page, let row = page.rows.firstIndex(where: { $0.lines.contains { page.plate.engraving.lines[$0].contains(bar) } }) else { return }
-                withAnimation(Store.shared.settings.moving) { scroll.scrollTo(row) }
-            }
+            .onChange(of: seen) { if let bar = seen?.bar { show(bar, scroll) } }
             .onChange(of: pick) { (fingered, lately, joined, wish, isInside) = (0, nil, nil, (nil, nil), false) }
             // The line of a chosen note is seen whole, with its picture.
             .onChange(of: pick) { log.detail("editor: chosen \(pick.isEmpty ? "nothing" : "\(state)\(first.flatMap { sheet.event($0)?.name }.map { ", first \($0)" } ?? "")")") }
-            .onChange(of: first?.bar) {
-                guard goal == nil, holding == nil, pulled == nil, let bar = first?.bar, let page, let row = page.rows.firstIndex(where: { $0.lines.contains { page.plate.engraving.lines[$0].contains(bar) } }) else { return }
-                withAnimation(Store.shared.settings.moving) { scroll.scrollTo(row) }
+            // Larger, the line has no room as a whole: there the note itself is seen, also after a step inside of its bar.
+            .onChange(of: first.map { zoom.isLarger ? $0 : Spot(bar: $0.bar, voice: 0, event: 0, pitch: nil) }) {
+                guard goal == nil, holding == nil, pulled == nil, dragged == nil, !zoom.isPinched, let bar = first?.bar else { return }
+                show(bar, scroll)
             }
         }
+    }
+
+    /// Scrolls to the line of a bar. On a larger page to the note that is chosen in it, or to the bar, and only when it is out of sight: a tap leaves the page where it is.
+    private func show(_ bar: Int, _ scroll: ScrollViewProxy, _ anchor: UnitPoint? = nil) {
+        guard let page, let row = page.rows.firstIndex(where: { $0.lines.contains { page.plate.engraving.lines[$0].contains(bar) } }) else { return }
+        guard zoom.isLarger else { return withAnimation(Store.shared.settings.moving) { scroll.scrollTo(row, anchor: anchor) } }
+        zoom.show(isSmooth: Store.shared.settings.moving != nil) {
+            if pick.bars == nil, let spot = first, spot.bar == bar, let plate = self.page?.plate, let place = place(of: spot, plate) { return CGRect(origin: place, size: .zero).insetBy(dx: -Zoom.head / 2, dy: -Zoom.head / 2) }
+            return places.frame(bar)
+        } bring: { scroll.scrollTo(row, anchor: .center) }
+    }
+
+    /// A second finger makes the page larger: what the first one had begun is as if it had not been.
+    private func giveBack() {
+        if let own = dragged { (sheet, pick, dragged) = (own.sheet, own.pick, nil) }
+        if let own = pulled { (pick, pulled) = (own.start, nil) }
+        if let own = holding { (pick, holding) = (own.old, nil) }
     }
 
     @ViewBuilder private func row(_ page: Page, _ row: Page.Row, _ isBeside: Bool) -> some View {
@@ -637,7 +655,7 @@ struct SheetEditor: View {
             let ground = own.bars == nil || spots.isEmpty ? nil : spots.reduce(CGRect(origin: spots[0], size: .zero)) { $0.union(CGRect(origin: $1, size: .zero)) }.insetBy(dx: -0.012 * frame.width, dy: -0.012 * frame.width).intersection(frame)
             let scan = ScanLine(picture: image, frame: frame, marks: own.bars == nil ? spots : [], ground: ground) { place in
                 if let spot = sheet.spot(near: place, within: 0.05 * frame.width, in: bars) { tap(spot, spot.bar) }
-            }
+            }.held(by: zoom, "picture \(row.lines.first ?? -1)")
             if isBeside {
                 HStack(spacing: 10) {
                     scan.frame(maxWidth: .infinity)
@@ -653,6 +671,8 @@ struct SheetEditor: View {
             SwingMarks(plate.engraving.piece, plate.engraving.piece.lines[number], width: SheetLine.width - Drawing.margin)
             SheetLine.Numbers(line: own, chosen: keys == .change ? pick.bars : nil, name: { sheet.number($0) }) { choose(.tapped($0, pick.bars)) }
             own.stands(in: places).background { ChosenGround(line: plate.engraving.piece.lines[number], spots: plate.engraving.spots, chosen: pick.bars == nil ? own.chosen : [], lane: lane) }.overlay { spoken(plate, number) }.onGeometryChange(for: CGRect.self) { $0.frame(in: .named(BarPlaces.space)) } action: { lines.frames[number] = $0 }
+                // One that is no longer there would answer for its old place when the page has another size.
+                .onDisappear { lines.frames[number] = nil }.held(by: zoom, "line \(number)")
         }
     }
 
@@ -716,6 +736,7 @@ struct SheetEditor: View {
     /// A finger that goes sideways from an end of what is chosen: the other end stays, and all from there to the finger is chosen, in the same hand, or in both where
     /// the finger is on the other staff.
     private func pull(_ end: Int, _ point: CGPoint, _ isLast: Bool) {
+        if zoom.isPinched { return }
         if pulled == nil, let ends { pulled = (end == 0 ? ends.last : ends.first, pick); (said, waits) = (nil, false) }
         defer { if isLast { pulled = nil; note("chosen with the finger: \(state)") } }
         guard let own = pulled, let page, let (number, at, width) = line(at: point) else { return }
@@ -726,6 +747,7 @@ struct SheetEditor: View {
 
     /// A finger that rests on a note chooses from there to where it goes; without moving, from the note that was chosen before. Elsewhere it chooses bars.
     private func hold(_ point: CGPoint, _ phase: Pull.Phase) -> Bool {
+        if phase == .broken { giveBack(); return true }
         guard keys == .change, let page, let (number, at, width) = line(at: point), let frame = lines.frames[number] else { return false }
         let line = sheetLine(page.plate, number), hit = line.hit(at, width: width, reach: phase == .began ? 2.5 : 12)
         switch phase {
@@ -735,13 +757,14 @@ struct SheetEditor: View {
             // In a chosen bar only right on a note: beside it the bars are meant.
             guard frame.contains(point), let spot = pick.bars?.contains(hit.bar) == true ? line.hit(at, width: width, reach: 1.2).spot : hit.spot else { return false }
             (said, span, waits) = (nil, nil, false)
-            holding = Hold(spot: spot, before: pick.bars == nil && pick.notes.count == 1 ? pick.notes.first : nil)
+            holding = Hold(spot: spot, before: pick.bars == nil && pick.notes.count == 1 ? pick.notes.first : nil, old: pick)
             UIImpactFeedbackGenerator(style: .medium).impactOccurred()
             pick = Pick([spot])
         case .moved: if let own = holding, let to = hit.spot, to != own.spot { holding?.isMoved = true; pick = sheet.choice(from: own.spot, to: to) }
         case .ended:
             if let own = holding, !own.isMoved, let from = own.before, from.place != own.spot.place { pick = sheet.choice(from: from, to: own.spot) }
             holding = nil
+        case .broken: break
         }
         return true
     }
@@ -801,7 +824,7 @@ struct SheetEditor: View {
     @State private var pulled: (fixed: Spot, start: Pick)?
     @State private var dragged: (pick: Pick, sheet: Sheet)?
     private func drag(_ steps: Int, _ ends: Bool) {
-        guard holding == nil || dragged != nil else { return }
+        guard !zoom.isPinched, holding == nil || dragged != nil else { return }
         if dragged == nil { dragged = (pick, sheet) }
         guard let start = dragged else { return }
         var new = start.sheet

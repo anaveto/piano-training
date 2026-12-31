@@ -20,6 +20,7 @@ struct PrintSheet: View, Identifiable {
     /// The note that gets a finger.
     @State private var chosen: String?
     @State private var printer = Printer()
+    @State private var zoom = Zoom()
 
     init(_ piece: Work) {
         let kept = Pieces.shared.source(of: piece.id), sheet = piece.sheet
@@ -126,24 +127,37 @@ struct PrintSheet: View, Identifiable {
     // MARK: Pages
 
     private func pages(_ score: PrintedScore) -> some View {
-        ScrollView {
-            // They go up with the first page: across there is little height for the pages.
-            VStack(alignment: .leading, spacing: 4) { ForEach([staff, fingerings], id: \.name) { Explanation(about: "\($0.name): \($0.about!)") } }.padding([.horizontal, .top], 20)
-            LazyVStack(spacing: 20) { ForEach(score.pages.indices, id: \.self) { PageView(score: score, page: $0, chosen: chosen, tap: writes ? { chosen = $0 } : nil) } }.padding(20)
+        // A staff is four heads of notes high.
+        ZoomPage(zoom: zoom, heads: score.paper.page.width / (size / 4)) {
+            LazyVStack(alignment: .leading, spacing: 0) {
+                // They go up with the first page: across there is little height for the pages.
+                VStack(alignment: .leading, spacing: 4) { ForEach([staff, fingerings], id: \.name) { Explanation(about: "\($0.name): \($0.about!)") } }.padding(.bottom, 20)
+                ForEach(score.pages.indices, id: \.self) { page in
+                    ForEach(0..<PageStrip.count, id: \.self) { strip in
+                        PageStrip(score: score, page: page, number: strip, chosen: chosen, tap: writes ? { chosen = $0 } : nil)
+                            .held(by: zoom, [page, strip])
+                            .padding(.bottom, strip == PageStrip.count - 1 ? 20 : 0)
+                    }
+                }
+            }
+            .padding([.horizontal, .top], 20)
         }
         .clipped()
     }
 
-    private struct PageView: View {
-        let score: PrintedScore, page: Int, chosen: String?, tap: ((String?) -> Void)?
+    /// A page in strips: larger, only those on the screen are drawn. A whole page would need 700 MB at its largest.
+    private struct PageStrip: View {
+        static let count = 12
+        let score: PrintedScore, page: Int, number: Int, chosen: String?, tap: ((String?) -> Void)?
 
         var body: some View {
-            let paper = score.paper.page
+            let paper = score.paper.page, height = paper.height / Double(Self.count), top = Double(number) * height
             GeometryReader { area in
                 let scale = area.size.width / paper.width
                 Canvas { context, _ in
                     context.withCGContext { context in
                         context.scaleBy(x: scale, y: scale)
+                        context.translateBy(x: 0, y: -top)
                         if let box = chosen.flatMap({ score.box(of: $0, on: page) }) {
                             context.setFillColor(UIColor(Color.button).cgColor)
                             context.fillEllipse(in: box.insetBy(dx: -1.2, dy: -1.4))
@@ -152,13 +166,26 @@ struct PrintSheet: View, Identifiable {
                     }
                 }
                 .contentShape(.rect)
-                .gesture(SpatialTapGesture().onEnded { tap?(score.note(at: CGPoint(x: $0.location.x / scale, y: $0.location.y / scale), on: page)?.place) }, isEnabled: tap != nil)
+                .gesture(SpatialTapGesture().onEnded { tap?(score.note(at: CGPoint(x: $0.location.x / scale, y: top + $0.location.y / scale), on: page)?.place) }, isEnabled: tap != nil)
             }
-            .aspectRatio(paper.width / paper.height, contentMode: .fit)
+            .aspectRatio(paper.width / height, contentMode: .fit)
             .background(Color.paper)
-            .border(Color.track)
+            .overlay { Edge(isFirst: number == 0, isLast: number == Self.count - 1).stroke(Color.track).allowsHitTesting(false) }
             .accessibilityElement()
             .accessibilityLabel("Page \(page + 1)")
+            .accessibilityHidden(number > 0)
+        }
+
+        /// The edge of the paper beside this strip.
+        private struct Edge: Shape {
+            let isFirst: Bool, isLast: Bool
+            func path(in rect: CGRect) -> Path {
+                let own = rect.insetBy(dx: 0.5, dy: 0)
+                return Path { path in
+                    for x in [own.minX, own.maxX] { path.move(to: CGPoint(x: x, y: own.minY)); path.addLine(to: CGPoint(x: x, y: own.maxY)) }
+                    for (isHere, y) in [(isFirst, own.minY + 0.5), (isLast, own.maxY - 0.5)] where isHere { path.move(to: CGPoint(x: own.minX, y: y)); path.addLine(to: CGPoint(x: own.maxX, y: y)) }
+                }
+            }
         }
     }
 
