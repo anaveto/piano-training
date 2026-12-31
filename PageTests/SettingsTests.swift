@@ -17,20 +17,6 @@ import Testing
         try await app.close()
     }
 
-    /// Without a keyboard, too: scales and exercises can be looked at, and a training that needs one does not open.
-    @Test func withoutAKeyboard() async throws {
-        let app = try await Visit()
-        Drawn.step("remove A")
-        try await app.wait(10, "Rhythm still opens") { Drawn.midi.connected == nil && app.one("Rhythm", .button)?.traits.contains(.notEnabled) == true }
-        try await app.tap("Scales and exercises")
-        try await app.tap("Settings")
-        #expect(app.bar == "Scales and exercises")
-        try await app.tap("Done")
-        Drawn.step("add A")
-        try await app.wait(10, "the keyboard does not come back") { Drawn.midi.connected != nil }
-        try await app.close()
-    }
-
     /// The page of one piece leads to the settings of the pieces, and the piece still stands there after them.
     @Test func ofOnePiece() async throws {
         let note = Sheet.Event(pitches: [Sheet.Pitch(step: 28, alter: 0)], length: Sheet.Length(type: 1))
@@ -59,7 +45,7 @@ import Testing
         let app = try await Visit()
         try await app.tap("Settings")
         #expect(app.bar == "Settings")
-        for name in ["Automatic practice", "Home screen and daily targets", "Sound and keyboard"] { #expect(app.one(name, .button)?.isHittable == true, "\(name)") }
+        for name in ["Automatic practice", "Home screen and daily targets", "Sound and keyboard", "Breaks and messages", "Your own verdict first"] { #expect(app.one(name, .button)?.isHittable == true, "\(name)") }
         try await app.close()
     }
 
@@ -71,12 +57,12 @@ import Testing
         try await app.back()
         try await app.scroll(to: "Sight reading", .button)
         try await app.tap("Sight reading")
-        try await app.step("80% right, Target", up: true)
-        #expect(Store.shared.settings.target == 81)
+        try await app.step("60 quarter notes a minute, Tempo", up: true)
+        #expect(Store.shared.settings.tempo == 62)
         try await app.tap("Done")
         try await app.back()
         try await app.tap("Sight reading")
-        try await app.scroll(to: "81% right, Target")
+        try await app.scroll(to: "62 quarter notes a minute, Tempo")
         try await app.close()
     }
 

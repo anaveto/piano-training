@@ -15,7 +15,10 @@ import Testing
         UserDefaults.standard.register(defaults: ["checkUp": false])
         if !kept { Store.shared.settings = try Settings(saved: Data(settings.utf8)) }
         Self.last?.close()
-        drawn = Drawn(HomeView(courses: .shared).environment(statistics ?? Drawn.statistics).environment(\.scenePhase, .active), size)
+        Notices.shared.dismiss()
+        // The messages over every page and what the pedals do, as in App.swift.
+        drawn = Drawn(HomeView(courses: .shared).environment(statistics ?? Drawn.statistics).environment(\.scenePhase, .active).overlay { NoticeView() }
+            .onChange(of: Store.shared.settings.acts, initial: true) { Drawn.midi.acts = Store.shared.settings.acts }, size)
         // Of the window, so that the sheets have it, too.
         drawn.window.traitOverrides.preferredContentSizeCategory = UIContentSizeCategory(type)
         // As iPadOS does with a window beside another app.
