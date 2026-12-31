@@ -47,12 +47,12 @@ final class SideBySide {
     static let rest = 3.0
     static let kept = 10
 
-    convenience init(_ piece: Work, _ store: Performances = .shared, _ recordings: Recordings = .shared, folder: URL = SideBySide.folder) {
-        self.init(piece.id, piece.title, piece.sheet.composer, piece.sheet, Ground(piece.sheet), Self.name(piece.id), store.all[Self.name(piece.id)] ?? [], nil, store, recordings, folder)
+    convenience init(_ piece: Work, _ store: Performances = .shared, _ recordings: Recordings? = nil, folder: URL = SideBySide.folder) {
+        self.init(piece.id, piece.title, piece.sheet.composer, piece.sheet, Ground(piece.sheet), Self.name(piece.id), store.all[Self.name(piece.id)] ?? [], nil, store, recordings ?? .shared, folder)
     }
     /// A recording for which there is no score. One without notes stands beside the first of its tune that has them.
-    convenience init?(_ solo: Performance, _ store: Performances = .shared, _ recordings: Recordings = .shared, folder: URL = SideBySide.folder) {
-        let place = Performances.tune(solo.style ?? "", solo.piece), given = store.solos[place] ?? []
+    convenience init?(_ solo: Performance, _ store: Performances = .shared, _ recordings: Recordings? = nil, folder: URL = SideBySide.folder) {
+        let recordings = recordings ?? .shared, place = Performances.tune(solo.style ?? "", solo.piece), given = store.solos[place] ?? []
         let all = Self.all(place, given, recordings), solo = solo.hasNotes ? solo : all.first { $0.video == solo.video } ?? solo
         guard let base = solo.hasNotes ? solo : all.first(where: \.hasNotes), let strokes = try? Self.strokes(base, store, recordings) else { return nil }
         self.init("solo-" + base.id, solo.piece, "", nil, Ground(strokes), place, given, base, store, recordings, folder)
