@@ -15,6 +15,7 @@ struct SideBySideView: View {
     @State private var web: Web?
     @State private var next: String?
     @State private var adds = false
+    @State private var leaving: String?
     /// In per cent of the tempo in which it was played.
     @State private var tempo = 100
 
@@ -92,7 +93,8 @@ struct SideBySideView: View {
                         .buttonStyle(.plain)
                         .accessibilityIdentifier("pianist \(one.player)")
                         .accessibilityAddTraits(isOn ? .isSelected : [])
-                        .contextMenu { if one.isAdded, page.sheet != nil { Button("Delete", systemImage: "trash", role: .destructive) { hush(); page.remove(one.id) } } }
+                        .contextMenu { if one.isAdded, page.sheet != nil { Button("Delete", systemImage: "trash", role: .destructive) { leaving = one.id } } }
+                        .confirmationDialog("Delete “\(one.player)”?", isPresented: Binding { leaving == one.id } set: { if !$0 { leaving = nil } }, titleVisibility: .visible) { Button("Delete", role: .destructive) { hush(); page.remove(one.id) } } message: { Text("The app keeps no other copy of its notes.") }
                     }
                 }
             }
