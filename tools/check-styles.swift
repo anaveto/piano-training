@@ -1,11 +1,9 @@
 // Styles: each one with each of its progressions and with its songs gives full bars that can be engraved; a player who is right is right, one who is late, who plays
 // another style or leaves out the third is not; and where the rhythm is free the app hears the style that was played.
-//   compiled like check-leads.swift; arguments: the .leads files of the app
+//   tools/session/build.sh OUT tools/check-styles.swift -O     with the keys of tools/player.swift; arguments: the .leads files of the app
 // beside a folder `data`, see Engraver.swift.
 import Foundation
-import os
 
-let log = Logger(subsystem: "check", category: "styles")
 setvbuf(stdout, nil, _IOLBF, 0)
 var bad: [String: Int] = [:]
 func fail(_ kind: String, _ text: String) { bad[kind, default: 0] += 1; if bad[kind]! < 6 { print("BAD ", kind, text) } }

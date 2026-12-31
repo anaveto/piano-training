@@ -512,12 +512,6 @@ final class Speeds {
         Kept.set(last, "lastSpeeds"); Kept.set(climbs, "climbs"); Kept.set(spots, "spots")
     }
 
-    /// It rests for so many days.
-    func rest(_ id: String, days: Int) {
-        records[id, default: Record()].due = today() + days
-        keepRecords()
-    }
-
     /// It comes again after so many days.
     func rest(_ id: String, days: Int) {
         records[id, default: Record()].due = today() + days

@@ -1,11 +1,9 @@
 // What a choice of fingers has to deal with in the app's extracts, hand by hand (Fingering.swift): the first step of tools/make-fingers.py.
-//   built as check-course.swift, in a folder with the app's .scores files but Masses.scores and Parts.scores, which are written for singers;
+//   tools/session/build.sh OUT tools/count-fingers.swift -O, in a folder with the app's .scores files but Masses.scores and Parts.scores, which are written for singers;
 //   count-fingers PRINTED.json EVERY PART PARTS OUT.json PianoTraining/Fingers-v1.bin: every so manieth extract, and all with printed fingers (tools/printed-fingers.py: {extract id: [[tick, key, staff, finger], ...]});
 //   one row for a passage: [id, piece, style, level 1 to 10, sharps, density, stage, hands (1 right, 2 left, 3 both), first bar, bars, moments, printed fingers "1230|", what it needs]
 import Foundation
-import os
 
-let log = Logger(subsystem: "check", category: "fingers")
 @MainActor func go() throws {
     let arguments = CommandLine.arguments, every = Int(arguments[2])!, part = Int(arguments[3])!, parts = Int(arguments[4])!, library = Library.shared
     let printed = try JSONSerialization.jsonObject(with: Data(contentsOf: URL(filePath: arguments[1]))) as! [String: [[Int]]], fingering = Fingering()

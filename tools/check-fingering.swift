@@ -1,9 +1,7 @@
 // Fingering: its passages, invented players who tell their fingers, hands of three sizes, the comparison of two ways, the course from the first stage on, its check-up, and what an older version saved.
-//   built as check-course.swift, with Fingerer, clock.swift and player.swift; check-fingering FOLDER [look], an empty one, beside the .scores files, Real.fingers and Fingers-v1.bin
+//   tools/session/build.sh OUT tools/check-fingering.swift -O     with the keys of tools/player.swift; HOMEDIR=(an empty folder) OUT FOLDER [look], an empty one, beside it the .scores files, Real.fingers, Fingers-v1.bin
 import Foundation
-import os
 
-let log = Logger(OSLog.disabled)
 UserDefaults.standard.register(defaults: ["checkUp": false])
 setvbuf(stdout, nil, _IOLBF, 0)
 var bad = 0
@@ -33,6 +31,7 @@ func full(_ line: Fingering.Line, _ own: Fingering.Numbers) -> Fingering.Numbers
 @MainActor func go() async {
     let root = URL(fileURLWithPath: CommandLine.arguments[1]), isLook = CommandLine.arguments.count > 2
     var random = SystemRandomNumberGenerator()
+    Later.begin()
     Settings().save()
     let own = Fingering()
 
@@ -232,19 +231,19 @@ func full(_ line: Fingering.Line, _ own: Fingering.Numbers) -> Fingering.Numbers
     let statistics = Statistics(root.appending(path: "statistics"))
     /// Goes through passages as a player would, until it is over: `way` says with which fingers, `slips` where a round goes wrong, `judges` what the player says of a round.
     func play(_ trainer: Fingerer, _ settings: Settings, minutes: Double, reach: Double = 7, judges: @escaping (Fingerer) -> Void = { _ in }, way: @escaping (Fingering.Line) -> Fingering.Numbers, slips: @escaping (Fingerer, Passage) -> Set<[Int]>) async -> Bool {
-        let hands = Hands { trainer.key($0, $1, at: $2) }, end = now + 60 * minutes
+        let hands = Hands(key: { trainer.key($0, $1, at: $2) }, done: { trainer.done() }), end = now + 60 * minutes
         trainer.isOver = { now > end }
         trainer.enter()
         trainer.start(settings, waiting: false)
         var asked: Fingerer.Phase?, at = 0.0
-        return await Clock.run(60 * minutes + 600, each: {
+        return await Later.run(60 * minutes + 600, each: {
             hands.see(trainer.passage) { slips(trainer, $0) }
             if trainer.verdict.isOpen { return judges(trainer) }
             // The answer is worked out beside the clock.
             guard trainer.phase != asked || now > at + 5, trainer.phase != .answer || trainer.answer != nil else { return }
             (asked, at) = (trainer.phase, now)
             // Time to think.
-            func later(_ go: @escaping () -> Void) { Clock.at(now + 4, go) }
+            func later(_ go: @escaping () -> Void) { Later.at(now + 4, go) }
             switch trainer.phase {
             case .find: later { if trainer.phase == .find { trainer.tell() } }
             case .tell(let hand): later { if trainer.phase == .tell(hand), let line = trainer.line { type(way(line)[hand], hand, into: trainer); trainer.confirm() } }
@@ -332,18 +331,18 @@ func full(_ line: Fingering.Line, _ own: Fingering.Numbers) -> Fingering.Numbers
         own.startCheckUp()
         var asked = 0
         // It knows the first stages, and nothing of the others.
-        let hands = Hands { trainer.key($0, $1, at: $2) }
+        let hands = Hands(key: { trainer.key($0, $1, at: $2) }, done: { trainer.done() })
         trainer.enter(); trainer.start(Settings(), waiting: false)
         var seen: String?, phase: Fingerer.Phase?
-        _ = await Clock.run(3600, each: {
+        _ = await Later.run(3600, each: {
             hands.see(trainer.passage) { passage in trainer.line!.stage.place < level ? [] : anywhere(passage).union(anywhere(passage)).union(anywhere(passage)) }
             guard own.isPlacing, let line = trainer.line, line.source != seen || trainer.phase != phase else { return }
             if line.source != seen { asked += 1 }
             (seen, phase) = (line.source, trainer.phase)
             switch trainer.phase {
-            case .find: Clock.at(now + 4) { if line.stage.place < level { trainer.tell() } else { trainer.pass() } }
-            case .tell(let hand): Clock.at(now + 4) { type(Settings().fingering.solve(line)[hand], hand, into: trainer); trainer.confirm() }
-            case .said: Clock.at(now + 1) { trainer.next() }
+            case .find: Later.at(now + 4) { if line.stage.place < level { trainer.tell() } else { trainer.pass() } }
+            case .tell(let hand): Later.at(now + 4) { type(Settings().fingering.solve(line)[hand], hand, into: trainer); trainer.confirm() }
+            case .said: Later.at(now + 1) { trainer.next() }
             default: break
             }
         }) { !own.isPlacing }
@@ -386,14 +385,14 @@ func full(_ line: Fingering.Line, _ own: Fingering.Numbers) -> Fingering.Numbers
     /// Leads a trainer to a phase, with the app's fingers and clean.
     func name(_ phase: Fingerer.Phase) -> String { String("\(phase)".prefix { $0.isLetter }) }
     func lead(_ trainer: Fingerer, _ settings: Settings, to goal: String) async -> Bool {
-        let hands = Hands { trainer.key($0, $1, at: $2) }
+        let hands = Hands(key: { trainer.key($0, $1, at: $2) }, done: { trainer.done() })
         var asked: Fingerer.Phase?
         trainer.enter(); trainer.start(settings, waiting: false)
-        return await Clock.run(3600, each: {
+        return await Later.run(3600, each: {
             hands.see(trainer.passage) { _ in [] }
             guard name(trainer.phase) != goal, trainer.phase != asked, trainer.phase != .answer || trainer.answer != nil else { return }
             asked = trainer.phase
-            Clock.at(now + 4) {
+            Later.at(now + 4) {
                 guard trainer.phase == asked, let line = trainer.line else { return }
                 switch trainer.phase {
                 case .find: trainer.tell()
@@ -406,7 +405,7 @@ func full(_ line: Fingering.Line, _ own: Fingering.Numbers) -> Fingering.Numbers
         }) { name(trainer.phase) == goal }
     }
     /// Nobody was asked for the reach of a hand yet.
-    func forgetReach() { var kept = Settings.load(); (kept.fingering.reach, kept.fingering.tooWide) = ([0, 0], [0, 0]); kept.save() }
+    func forgetReach() { (Store.shared.settings.fingering.reach, Store.shared.settings.fingering.tooWide) = ([0, 0], [0, 0]) }
     var byHand = Settings()
     (byHand.autoFingers, byHand.fingering.stages) = (false, Set(Fingering.stagesThere))
     let wide = asIs.values.filter { own.asks($0) != nil }.sorted { $0.id < $1.id }, long = asIs.values.filter { !own.groups($0, own.solve($0)).isEmpty }.sorted { $0.id < $1.id }, whole = asIs.values.sorted { $0.id < $1.id }
@@ -444,8 +443,8 @@ func full(_ line: Fingering.Line, _ own: Fingering.Numbers) -> Fingering.Numbers
                 let isOther = trainer.line != nil && trainer.line?.id != line.id && [.find, .play].contains(trainer.phase) && trainer.trial == nil && trainer.telling == nil
                 // A round that was counted off does not come to its end, and nothing is kept of it.
                 let end = now + 30
-                Clock.at(end) {}
-                _ = await Clock.run(60) { now >= end }
+                Later.at(end) {}
+                _ = await Later.run(60) { now >= end }
                 left[title, default: [0, 0]][1] += 1
                 if isOther, Fingering.Shelf.shared.all == shelf { left[title]![0] += 1 }
                 trainer.stop()

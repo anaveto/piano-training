@@ -1,13 +1,8 @@
 // Playing with others: every step in every stage at every level has music; made-up players who keep strict time, drift, rush, leave out a bar, stop or go
 // their own way play it, and what is said of each is what was done; how far the partner that follows is from them, in thousandths of a second; the band's drums.
-//   swiftc -O -swift-version 5 -I ../Verovio/include -L ../Verovio/macosx -o check-others check-others.swift(as main.swift)
-//   ../PianoTraining/{Duets,OthersExercise,OthersRun,SheetView}.swift and those of check-course.swift; beside it the .duets and .leads files, Verovio's data in data/
-import AppKit
+//   tools/session/build.sh OUT tools/check-others.swift -O; HOMEDIR=(an empty folder) OUT [FOLDER for others.json], beside it the .duets and .leads files and a folder `data`, see Engraver.swift
 import Foundation
-import os
-import SwiftUI
 
-let log = Logger(OSLog.disabled)
 setvbuf(stdout, nil, _IOLBF, 0)
 var bad = 0, seed: UInt64 = 7
 func fail(_ text: String) { bad += 1; if bad < 60 { print("BAD ", text) } }
@@ -482,19 +477,6 @@ if let engraver = Engraver(fonts: URL(fileURLWithPath: "data")) {
     }
 }
 if let place = CommandLine.arguments.dropFirst().first {
-    // To look at: the first lines of a page of each step.
-    MainActor.assumeIsolated {
-        for step in OthersStep.allCases {
-            guard let own = all[step]?.last(where: { step == .band || $0.above != nil }) else { continue }
-            guard let plate = try? Plate(own.sheet, above: own.above) else { print("no picture of \(step.name)"); continue }
-            let renderer = ImageRenderer(content: VStack(alignment: .leading) {
-                Text("\(step.name) \(own.stage): \(own.title)")
-                ForEach(0..<min(2, plate.engraving.lines.count), id: \.self) { SheetLine(plate: plate, number: $0).frame(width: 1100) }
-            }.padding().background(.white).foregroundStyle(.black))
-            guard let image = renderer.cgImage, let data = NSBitmapImageRep(cgImage: image).representation(using: .png, properties: [:]) else { print("no picture of \(step.name)"); continue }
-            try? data.write(to: URL(fileURLWithPath: "\(place)/others-\(step.rawValue).png"))
-        }
-    }
     try? JSONSerialization.data(withJSONObject: ["bad": bad]).write(to: URL(fileURLWithPath: place + "/others.json"))
 }
 print(bad == 0 ? "check-others: all right" : "check-others: \(bad) BAD")
