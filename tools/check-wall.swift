@@ -702,7 +702,9 @@ struct Life { var found: Int?, turn: Int?, wall: Wall?, isRight = false, plays =
     }
     expect("something else is chosen by hand: one that comes later \(chosen[0]) of 4, one that was tried \(chosen[1]) of 4; \(choices) stood in the menus", chosen == [4, 4])
     for end in ends.sorted(by: { $0.key < $1.key }) { print("     \(end.value) × \(end.key)") }
-    for text in asked.reduce(into: [String]())({ if !$0.contains($1) { $0.append($1) } }).prefix(30) { print("     \(text)") }
+    var said: [String] = []
+    for text in asked where !said.contains(text) { said.append(text) }
+    for text in said.prefix(30) { print("     \(text)") }
     lasted.sort()
     expect("the engine leads 52 players through all of it, \(rounds) rounds; the first day takes \(Int((lasted.first ?? 0) / 60)) to \(Int((lasted.last ?? 0) / 60)) min", !ends.keys.contains { $0.hasPrefix("does not") || $0.hasPrefix("wrong") || $0.hasPrefix("no music") })
     Settings().save()

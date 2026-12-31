@@ -66,7 +66,7 @@ struct Way { var late = 0.0, spread = 0.0, drops = 0.0, up = 0, bass = false, th
 /// The share that is right, as the app counts it, when `played` are the notes of the player.
 @MainActor func judged(_ piece: Piece, _ style: Style, _ tensions: [(tick: Int, keys: Set<Int>)], _ bass: [(key: Int, start: Int, end: Int)], tempo: Int, as other: Piece? = nil, _ way: Way = Way()) -> (share: Double, extras: Int) {
     var settings = Settings()
-    (settings.timing, settings.judgeTiming, settings.judgeLength, settings.judgeRests, settings.judgeWrongKeys) = (settings.harmony.timing, true, settings.harmony.judgeLength && style.isDry, false, true)
+    (settings.timing, settings.judgeTiming, settings.judgeLength, settings.judgeRests, settings.judgeWrongKeys) = (settings.harmony.timing, true, settings.judgeLength && style.isDry, false, true)
     let passage = Passage(piece, settings, tempo: tempo, extract: ("check", "", 0), tapping: tapped(piece, style, tensions, bass))
     passage.schedule(start: 100, tick: passage.pace)
     if piece.notes.indices.contains(where: { piece.notes[$0].key > 0 && passage.isSeen($0) }) { fail("hidden", "\(style.id): notes are seen before they are played") }
