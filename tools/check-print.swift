@@ -91,7 +91,9 @@ func measure(_ file: URL, paper: PrintedScore.Paper = .a4) {
     files += 1
     let name = file.deletingPathExtension().lastPathComponent
     do {
-        let data = try Data(contentsOf: file), root = Node.read(try Zip.score(data))!, own = count(root), start = Date()
+        let data = try Data(contentsOf: file), root = Node.read(try Zip.score(data))
+        guard let root else { return check(false, "\(name) is no score") }
+        let own = count(root), start = Date()
         let score = try PrintedScore(data, title: "", composer: "", paper: paper), pdf = try score.pdf()
         times.append(Date().timeIntervalSince(start))
         let ids = drawn(score), placed = score.pages.flatMap { $0 }.map(\.line), bars = placed.reduce(0) { $0 + score.lines[$1].bars.count }
@@ -212,7 +214,8 @@ func small(_ bars: Int) -> String {
 }
 
 let arguments = CommandLine.arguments
-PrintFonts.folder = URL(fileURLWithPath: arguments[1])
+PrintFonts.folder = CommandLine.file(1)
+if !FileManager.default.fileExists(atPath: PrintFonts.file(.regular).path) { stop("the app's fonts are not in \(arguments[1])") }
 if arguments.count == 3 {
     MainActor.assumeIsolated { do { try own(URL(fileURLWithPath: arguments[2])) } catch { check(false, "\(error)") } }
     print(failed == 0 ? "all right" : "\(failed) wrong")

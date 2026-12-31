@@ -75,6 +75,26 @@ import Testing
         reader.stop()
     }
 
+    /// "Once more" in a break: the melody sounds again and is looked for again, and counts for nothing; then comes what was next.
+    @Test(arguments: [true, false]) func onceMore(_ isFree: Bool) throws {
+        let (reader, hand) = try reader(3, #","tempo":120,"isFree":\#(isFree)"#)
+        hand.go(Clock.now + 100) { reader.answered >= 2 && reader.playing >= 2 }
+        reader.pause()
+        let first = reader.passages[1], next = reader.passages[2...].last { $0.tapping?.isHeard != true }.map(keys), score = reader.score, heard = player.performed.count
+        #expect(reader.canRepeat(first) && !reader.canRepeat(reader.passages[0]), "\(reader.phase)")
+        reader.onceMore(first)
+        let place = reader.playing
+        #expect(reader.passages[place].tapping?.isHeard == true && keys(reader.passages[place + 1]) == keys(first) && reader.passages[place + 1].isRepeated)
+        reader.resume()
+        hand.go(Clock.now + 100) { reader.answered >= place + 2 }
+        #expect(player.performed.count > heard, "it does not sound again")
+        #expect((reader.score.right, reader.score.answers) == (score.right, score.answers), "it counts: \(reader.answered) answered, \(place) was next, \(reader.passages.map { "\($0.id) \($0.isRepeated) \($0.tapping?.isHeard == true) \($0.heard.count)" })")
+        hand.go(Clock.now + 100) { reader.answered >= place + 4 }
+        #expect(next == nil || reader.passages[(place + 2)...].contains { keys($0) == next }, "what was next is gone")
+        #expect(reader.score.answers > score.answers)
+        reader.stop()
+    }
+
     /// A message comes before a melody is heard, not between it and the player's turn.
     @Test(arguments: [true, false]) func aMessageComesBeforeIt(_ isFree: Bool) throws {
         let (reader, hand) = try reader(1, #","tempo":120,"isFree":\#(isFree)"#), notices = Notices.shared
@@ -133,6 +153,37 @@ import Testing
         #expect(on.isThrough && on.sorts == [.right, .wrong, .right, .right] && on.share == 0.75, "\(on)")
         #expect(mended.isFound && mended.sorts == [.right, .wrong, .right, .right, .right] && mended.share == 0.75, "\(mended)")
         #expect(!stopped.isThrough && !stopped.isFound, "\(stopped)")
+    }
+
+    /// "Once more" just before the next melody: that one sounds after the repeat, however long the search took, and is not looked for unheard.
+    @Test func whatWasAboutToSoundIsHeardAfterwards() throws {
+        let (reader, hand) = try reader(3)
+        hand.go(Clock.now + 100) { reader.playing == 2 && reader.passages[2].isScheduled }
+        #expect(Clock.now < reader.passages[2].start)
+        reader.pause()
+        let answer = reader.passages[3]
+        reader.onceMore(reader.passages[1])
+        hand.ease = 3
+        let repeated = reader.passages[3], sounded = player.performed.count
+        reader.resume()
+        #expect(turns(reader, hand) { answer.isDone } == [.listen, .play, .listen, .play])
+        // The app is silent while the player looks for the first melody: the next one sounds when that is found.
+        #expect(player.performed.count == sounded + 2)
+        #expect(try #require(player.performed.last?.at) >= repeated.end)
+        reader.stop()
+    }
+
+    /// A chord with the root in both hands, by its symbol: it is there with its last key, in whichever order they come and however long the other hand takes. By ear one of the two is enough.
+    @Test(arguments: [[48, 60, 64, 67], [67, 64, 60, 48], [60, 64, 67, 36]]) func theRootInBothHands(_ keys: [Int]) {
+        func after(_ count: Int, _ octaves: Seeking.Octaves) -> Seeking { keys.prefix(count).enumerated().reduce(into: Seeking([[48, 60, 64, 67], [50]], octaves: octaves)) { $0.hear($1.element, at: Double($1.offset)) } }
+        #expect(after(3, .each).next == 0 && after(4, .each).next == 1 && after(4, .each).sorts == [.right, .right, .right, .right])
+        #expect(after(4, .any).next == 1)
+    }
+
+    /// Two chords with a tone in common, so fast that a key of the first one could still be coming: each has its own keys.
+    @Test func twoChordsInAHurry() {
+        let keys = [48, 64, 67, 72, 43, 62, 67, 71], all = keys.enumerated().reduce(into: Seeking([[48, 64, 67, 72], [43, 62, 67, 71]], octaves: .each)) { $0.hear($1.element, at: 0.04 * Double($1.offset)) }
+        #expect(all.isFound && all.share == 1 && all.stood == [0, 0, 0, 0, 1, 1, 1, 1] && all.sorts.allSatisfy { $0 == .right }, "\(all.stood) \(all.sorts)")
     }
 
     /// Played on to the end with a wrong key on the way: after two seconds of silence it is heard once more by itself, and then found.

@@ -122,7 +122,7 @@ func turn(_ climb: Climb, _ isClean: Bool) -> Climb.Turn { if case .free = climb
         settings.practiceWithout = off
         course.adopt(settings)
         let parts = course.parts.filter { !Area(subject: .passages, part: $0).isOff(settings) }
-        check(Set(parts) == Set(wanted) && Set(course.areas(new: 9, most: 9).map(\.area.part)).isSubset(of: wanted), "without \(off.isEmpty ? "nothing" : off.sorted().joined(separator: " and ")): \(parts)")
+        check(Set(parts) == Set(wanted) && Set(course.areas(new: 9).map(\.area.part)).isSubset(of: wanted), "without \(off.isEmpty ? "nothing" : off.sorted().joined(separator: " and ")): \(parts)")
     }
     settings.practiceWithout = ["passages"]
     // No block that an earlier run left open.
@@ -148,13 +148,13 @@ func turn(_ climb: Climb, _ isClean: Bool) -> Climb.Turn { if case .free = climb
     changed.take(longer)
     check(changed.excerpts.map(\.bars) == [0..<4], "a bar that is added is practised, too")
 }
-try MainActor.assumeIsolated { try exercises(URL(fileURLWithPath: CommandLine.arguments[1])) }
+try MainActor.assumeIsolated { try exercises(CommandLine.folder(1)) }
 
 guard CommandLine.arguments.count > 2 else {
     print(failed == 0 ? "all right" : "\(failed) bad")
     exit(failed == 0 ? 0 : 1)
 }
-let lines = try String(contentsOfFile: CommandLine.arguments[2], encoding: .utf8).split(separator: "\n").map { $0.components(separatedBy: "\t") }, wide = Double(ProcessInfo.processInfo.environment["WIDE"] ?? "2000")!
+let lines = CommandLine.rows(2, 3), wide = ProcessInfo.processInfo.environment["WIDE"].flatMap(Double.init) ?? 2000
 var (pagesRead, bars, alone, times) = (0, 0, 0, [Double]())
 for line in lines {
     guard let image = picture(line[1]) else { check(false, "no picture \(line[0])"); continue }
@@ -185,7 +185,7 @@ for line in lines {
     }
     // One line cut out of the page, the third or LINE: written for the reader, or, when its reading is there, held against that of the whole page.
     if let folder = ProcessInfo.processInfo.environment["CUTS"], !found.lines.isEmpty {
-        let third = min(Int(ProcessInfo.processInfo.environment["LINE"] ?? "3")! - 1, found.lines.count - 1), first = found.lines[..<third].reduce(0) { $0 + $1.bars.count }, chosen = first..<first + found.lines[third].bars.count
+        let third = min((ProcessInfo.processInfo.environment["LINE"].flatMap(Int.init) ?? 3) - 1, found.lines.count - 1), first = found.lines[..<third].reduce(0) { $0 + $1.bars.count }, chosen = first..<first + found.lines[third].bars.count
         let cut = found.cut(chosen, in: page.size), scale = min(1, 2600 / cut.width), begin = found.head(for: chosen, in: page.size), head = ((begin?.height ?? 0) * scale).rounded()
         if let file = FileManager.default.contents(atPath: "\(folder)/\(line[0]).musicxml"), var part = try? Sheet(file: file) {
             part.repairRhythm()

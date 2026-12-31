@@ -14,18 +14,24 @@ private struct Acts: ViewModifier {
 /// than the app does. The iPad is held upright: on a page turned across no touch arrives, `PagesTests` looks at those. The touches are those of https://github.com/lyft/Hammer.
 @MainActor final class Visit {
     let drawn: Drawn, hand: EventGenerator
+    /// The page gives the keys back by its own buttons alone, and not when its window goes.
+    var keepsKeys = false
     /// The page of a case that failed before its end would go on hearing the keys.
     private static var last: Drawn?
 
     /// `settings`: those that differ from the first ones. `kept`: everything is as the visit before left it. `size`: of a window beside another app; one across can be read, not touched, an upright one may be low. `type`: how large the text is.
     init(_ settings: String = "{}", _ size: CGSize = Drawn.upright, kept: Bool = false, type: DynamicTypeSize = .large, statistics: Statistics? = nil) async throws {
         UserDefaults.standard.register(defaults: ["checkUp": false])
-        if !kept { Store.shared.settings = try Settings(saved: Data(settings.utf8)) }
+        if !kept {
+            Store.shared.settings = try Settings(saved: Data(settings.utf8))
+            // As a start of the app or the rows of the settings do; else a training goes by what the page of the case before told it last.
+            Courses.shared.adopt(Store.shared.settings)
+        }
         Self.last?.close()
         Notices.shared.dismiss()
         // The messages over every page and what the pedals do, as in App.swift.
         drawn = Drawn(HomeView(courses: .shared).environment(statistics ?? Drawn.statistics).environment(\.scenePhase, .active).overlay { NoticeView() }
-            .modifier(Acts()), size)
+            .modifier(Acts()), size, kept: kept)
         // Of the window, so that the sheets have it, too.
         drawn.window.traitOverrides.preferredContentSizeCategory = UIContentSizeCategory(type)
         // As iPadOS does with a window beside another app.
@@ -34,13 +40,14 @@ private struct Acts: ViewModifier {
         drawn.window.makeKey()
         hand = try await EventGenerator(window: drawn.window)
         try await see("Automatic practice")
-        try await wait(10, "no keyboard is connected") { Drawn.midi.connected != nil }
         try await drawn.settle()
+        try await wait(10, "no keyboard is connected") { Drawn.midi.connected != nil }
     }
 
     func close() async throws {
         try await hand.finish()
         drawn.close()
+        if keepsKeys { return Drawn.midi.onKey = nil }
         // A page gives the keys back when it is gone. The next one has to take them after that, or it hears nothing.
         for _ in 0..<100 { if Drawn.midi.onKey == nil { break }; try await Task.sleep(for: .milliseconds(20)) }
     }
@@ -82,13 +89,16 @@ private struct Acts: ViewModifier {
 
     /// Waits until it is so: at most as long as nobody would wait for the app.
     @discardableResult func wait(_ seconds: Double = 5, _ what: String, _ place: SourceLocation = #_sourceLocation, until isSo: () -> Bool) async throws -> Bool {
-        let end = Date.now + seconds
+        // Only what the app had counts, not the look at the page, which took 8 s on a full Mac, nor the Mac's own standstills of up to 26 s: of a turn at most half a second and what the app computed in it.
+        var left = seconds
         while !isSo() {
-            guard Date.now < end else {
+            guard left > 0 else {
                 Issue.record("not within \(seconds) s: \(what); there: \(all.filter(\.isHittable).compactMap(\.label).prefix(60))", sourceLocation: place)
                 return false
             }
+            let turn = Date.now, worked = clock_gettime_nsec_np(CLOCK_THREAD_CPUTIME_ID)
             try await Task.sleep(for: .milliseconds(20))
+            left -= min(-turn.timeIntervalSinceNow, 0.5 + Double(clock_gettime_nsec_np(CLOCK_THREAD_CPUTIME_ID) - worked) / 1e9)
         }
         return true
     }

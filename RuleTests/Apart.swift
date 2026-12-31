@@ -18,8 +18,9 @@ final class UserDefaults: Foundation.UserDefaults, @unchecked Sendable {
 /// Nothing of the Mac's user is read or written.
 extension URL { static var applicationSupportDirectory: URL { scratch.appending(path: "Application Support") } }
 
-/// As at the first start of the app: nothing is kept, no check-up comes first, and what the test before left playing has stopped: with the time set back it held the thread for minutes.
+/// As at the first start of the app: nothing is kept, no check-up comes first, and what the test before left playing has stopped: with the time set back it held the thread for minutes. The same draws come in each run.
 @MainActor func begin() {
+    Chance.begin()
     Hand.stopAll()
     UserDefaults.standard.removePersistentDomain(forName: UserDefaults.name)
     UserDefaults.standard.register(defaults: ["checkUp": false])

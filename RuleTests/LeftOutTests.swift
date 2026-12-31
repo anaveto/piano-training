@@ -42,12 +42,16 @@ import Testing
         try await leave(subject, { ($0 as? EarTrainer)?.notes.skip(); ($0 as? ChordTrainer)?.skip(); ($0 as? Asker)?.skip() }, counts: 0)
     }
 
+    /// Without practice rounds, and a progression with several chords: one chord alone is over with its first stroke.
+    private static let long = #"{"rhythm":{"practice":"Off"},"autoHarmony":false,"harmony":{"progressions":["I-V-vi-IV"]}}"#
+
     /// In a pause of sheet music "Once more" begins what is at hand anew, and "Skip" goes on to another one; both wait for the player, and nothing counts.
     @Test(arguments: [Subject.keys, .rhythm, .technique, .harmony]) func onceMoreAndSkip(_ subject: Subject) throws {
         guard subject != .keys || Bank.isThere else { return }
-        let own = try Sitting(subject, #"{"rhythm":{"practice":"Off"}}"#), reader = own.reader
+        let own = try Sitting(subject, Self.long), reader = own.reader
         func pause() throws {
-            try own.until { $0.reader.phase == .playing && $0.reader.passages[$0.reader.playing].heard.count > 1 }
+            // One chord by its lowest note has no second one.
+            try own.until { let own = $0.reader.passages[$0.reader.playing]; return $0.reader.phase == .playing && own.heard.count >= min(2, own.piece.notes.count) }
             reader.pause()
             #expect(reader.phase == .paused)
         }
@@ -65,10 +69,29 @@ import Testing
         reader.skip()
         own.hand.skipped()
         #expect(reader.phase == .ready && reader.passages[reader.playing] !== left && left.isSkipped)
-        #expect(reader.accuracy == nil)
+        #expect(reader.accuracy == nil, "\(reader.passages.prefix(reader.playing + 1).map { "\($0.id) \($0.piece.notes.count) notes, right \($0.score)" })")
         own.hand.again()
         reader.resume()
         try own.until { $0.reader.phase == .playing && !$0.reader.passages[$0.reader.playing].heard.isEmpty }
+        reader.stop()
+    }
+
+    /// What was played for the most part counts no more either once it begins anew or is skipped: a short rhythm showed its 100 % on.
+    @Test(arguments: [Subject.keys, .rhythm, .technique, .harmony]) func countsNoMore(_ subject: Subject) throws {
+        guard subject != .keys || Bank.isThere else { return }
+        let own = try Sitting(subject, Self.long), reader = own.reader
+        func pause() throws {
+            try own.until { $0.reader.phase == .playing && ($0.reader.passages[$0.reader.playing].isPlayed || $0.reader.passages[$0.reader.playing].seeking?.next ?? 0 > 5) && (subject != .rhythm || $0.reader.accuracy != nil) }
+            reader.pause()
+        }
+        try pause()
+        reader.onceMore(reader.passages[reader.playing])
+        own.hand.again()
+        reader.resume()
+        #expect(reader.phase == .playing && reader.accuracy == nil)
+        try pause()
+        reader.skip()
+        #expect(reader.accuracy == nil)
         reader.stop()
     }
 

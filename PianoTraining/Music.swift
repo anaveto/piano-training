@@ -431,9 +431,9 @@ struct Settings: Codable, Equatable {
     /// Per cent right at least and at most, in each training by itself and in Automatic practice: below it gets easier, above harder.
     var practiceLow = 80
     var practiceHigh = 90
-    /// Automatic practice: minutes of a block at least and at most, minutes of a session (0: no end), and the trainings that it leaves out.
-    var practiceShort = 3
+    /// Automatic practice: about so many minutes a session of one field is long, minutes of all of it (0: no end), and the trainings that it leaves out.
     var practiceBlock = 5
+    var plan = Plan()
     /// Minutes that a check-up takes at most, alone, too.
     var practiceCheckUp = 5
     var practiceLength = 0
@@ -442,17 +442,16 @@ struct Settings: Codable, Equatable {
     var practiceWithoutAreas: Set<String> = []
     /// Only in automatic practice.
     var leavesAreas = false
+    /// So many keys the keyboard in use has: what needs more waits (Room.swift). It comes with the keyboard (Keyboards.swift).
+    var keyCount = 88
+    /// And the largest one of those that are paired.
+    var mostKeys = 88
     var practiceNew = 1
-    /// So many areas of one training are weak and at work at a time.
-    var practiceOpen = 2
-    /// While the days are too short for all areas: one of which nothing is learned comes back every day, one that is no longer weak after so many, a firmer one later.
-    var practiceGap = 10
     /// Per cent of the practice of a day that go to what was learned and comes back, at most.
     var practiceBack = 15
     var practiceBreak = 30
-    /// Seconds that what comes next is announced; minutes without a gain after which a turn ends.
+    /// Seconds that what comes next is announced.
     var practiceCard = 4
-    var practiceStall = 2
     /// The check-up: per cent right that pass an exercise.
     var placeShare = 80
     /// Per cent right from which on an exercise is clean, and how often one is tried on a day until it is.
@@ -473,6 +472,8 @@ struct Settings: Codable, Equatable {
 
     /// Beats counted down, and exercises ready ahead.
     var countdown = 4
+    /// Before what is played in free tempo, too, which has no beat to keep. By ear there is none in any case.
+    var countsFree = false
     var ahead = 4
     var autoAhead = 4
     /// How loud the other beats of a bar are, per cent of the first.
@@ -547,7 +548,10 @@ struct Settings: Codable, Equatable {
 
     static let allChords = 100_000
 
-    var notes: [Int] { (low...high).filter { keys.contains($0 % 12) } }
+    var notes: [Int] {
+        let all = (low...high).filter { keys.contains($0 % 12) }
+        return room.isWhole ? all : Set(all.map(room.near)).sorted()
+    }
 
     init() {}
 
@@ -575,6 +579,8 @@ struct Settings: Codable, Equatable {
         // Before version 22 new questions of Theory came with their answer.
         if let old = try JSONSerialization.jsonObject(with: data) as? [String: Any], old["cursor"] == nil { theory.showNew = false }
         // Before version 23 a rhythm was known at the tempo of its start, and could go on up to 160.
+        // Before the day was shared out between the fields an exercise ended after ten minutes.
+        if let old = try JSONSerialization.jsonObject(with: data) as? [String: Any], old["plan"] == nil, push.minutes == 10 { push.minutes = Push().minutes }
         if let old = try JSONSerialization.jsonObject(with: data) as? [String: Any], old["showsNew"] == nil, (old["harmony"] as? [String: Any])?["showsNew"] == nil, rhythm.most == 160 { rhythm.most = Rhythm().most }
         // Before version 36 only one pedal did something: the others give way to it.
         if let old = try JSONSerialization.jsonObject(with: data) as? [String: Any], old["leftButton"] == nil {
@@ -582,6 +588,12 @@ struct Settings: Codable, Equatable {
             if pedal == rightButton { rightButton = 66 }
         }
         let first = Settings()
+        // Before progressions came in free tempo what grows by itself went on up to 200 and 160: beyond 120 there is nothing to learn. A limit that the user set stays.
+        if let old = try JSONSerialization.jsonObject(with: data) as? [String: Any], (old["harmony"] as? [String: Any])?["isFree"] == nil {
+            if harmony.most == 200 { harmony.most = first.harmony.most }
+            if solo.most == 200 { solo.most = first.solo.most }
+            if leads.most == 160 { leads.most = first.leads.most }
+        }
         // Until version 35 several trainings had these each for itself: what was set in one of them is now that of all.
         if let old = try JSONSerialization.jsonObject(with: data) as? [String: Any], old["listens"] == nil {
             func own<Value: Equatable>(_ name: String, _ first: Value, _ trainings: [String] = ["harmony", "leads"]) -> Value { trainings.compactMap { (old[$0] as? [String: Any])?[name] as? Value }.first { $0 != first } ?? first }
@@ -671,10 +683,12 @@ struct Settings: Codable, Equatable {
     /// White keys of the middle octave, its black ones, two in a row, the octaves below and above, then more in a row.
     var noteItems: [String] {
         let octaves = [60, 48, 72, 36, 84, 24, 96, 12, 108].map { first in
-            [0, 4, 7, 2, 9, 5, 11, 6, 10, 3, 8, 1].map { first + $0 }.filter { $0 >= autoLow && $0 <= autoHigh }
+            [0, 4, 7, 2, 9, 5, 11, 6, 10, 3, 8, 1].map { first + $0 }.filter { $0 >= autoLow && $0 <= autoHigh && (room.isWhole || room.range.contains($0)) }
         }.filter { !$0.isEmpty }
         func rows(_ counts: ClosedRange<Int>) -> [String] { counts.filter { $0 <= autoCount }.map { "x\($0)" } }
-        return octaves[0].map(String.init) + rows(2...2) + octaves.dropFirst().joined().map(String.init) + rows(3...99)
+        // Notes that are set higher or lower than the keys there are wait for a keyboard that has them.
+        guard let first = octaves.first else { return [] }
+        return first.map(String.init) + rows(2...2) + octaves.dropFirst().joined().map(String.init) + rows(3...99)
     }
 
     /// One of the one and one of the other in turns, until one of them ends.

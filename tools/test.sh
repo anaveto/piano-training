@@ -9,20 +9,28 @@
 #   test.sh OUTPUT_DIR TEST...     TEST: PageTests: all pages drawn in the app, each group from a fresh install, or one group of them, PageTests.NAME; or a way through the app, by taps: a test of UITests/*.swift
 #                                  writes TEST.log, TEST.piano.log and TEST.xcresult there
 # CASES=FILE, with lines "PageTests.NAME CASE(_:)": of a group that it names, only these cases run.
-set -u
+# DRAW=NUMBER: other draws than those of 1 (PianoTraining/Chance.swift).
+set -u; [[ -z "${DRAW:-}" ]] || export TEST_RUNNER_DRAW=$DRAW
 here="${0:A:h}"; out="$1"; mkdir -p "$out"
 (( ! ${@[(Ie)PageTests]} )) || set -- "$out" ${(f)"$(grep -ohE "struct [A-Za-z]+Tests\b" "$here"/../PageTests/*.swift | sed "s/struct /PageTests./")"} ${${@:2}:#PageTests}
 export DEVELOPER_DIR=/Applications/Xcode-27.2.0.app/Contents/Developer
 bundle="$(sed -nE 's/.*PRODUCT_BUNDLE_IDENTIFIER = ([^;]*); INFO.*/\1/p' "$here/../PianoTraining.xcodeproj/project.pbxproj" | head -1)"
 "$here/piano.sh" "$out" || exit 1
+# One build for each tree, from which its next run goes on: a folder for each run left 1 GB every time (31 December 2026: 17 of them in nine hours).
+# Beside another run of the same tree this one builds in a folder of its own, which goes at its end. One that is there from before stays.
+build="${here:h}/build/dd-pages" own=; mkdir -p "$build"; zmodload zsh/system; : >> "$build.lock"
+if zsystem flock -t 0 -f building "$build.lock" 2>/dev/null; then [[ -e "$out/dd" ]] || ln -sfn "$build" "$out/dd"
+elif [[ ! -e "$out/dd" ]]; then own=1; fi
+trap '[[ -z "$own" ]] || rm -rf "$out/dd"' EXIT
 common=(-project "$here/../PianoTraining.xcodeproj" -derivedDataPath "$out/dd")
 [[ -z "${COVERAGE:-}" ]] || common+=(-enableCodeCoverage YES)   # what each test ran in the app, in its TEST.xcresult
-# The ways through the app run on the version that goes to the iPad; the drawn pages look into the app, which only the Debug version allows.
+# The ways through the app run on the version that goes to the iPad; the drawn pages look into the app, which only the Debug version allows. It is optimised all the same:
+# without that six of them wanted up to 25 cores at once, and pages stood still while a case counted its seconds.
 all=("${@:2}"); drawn=(${(M)all:#PageTests*}); ways=(${all:#PageTests*})
 : > "$out/build.log"
 (( ! $#ways )) || xcodebuild $common -scheme PianoTraining -configuration Release -destination "generic/platform=iOS Simulator" build-for-testing >> "$out/build.log" 2>&1 ||
   { grep "error:" "$out/build.log"; exit 1; }
-(( ! $#drawn )) || xcodebuild $common -scheme Pages -destination "generic/platform=iOS Simulator" build-for-testing >> "$out/build.log" 2>&1 ||
+(( ! $#drawn )) || xcodebuild $common -scheme Pages -destination "generic/platform=iOS Simulator" SWIFT_OPTIMIZATION_LEVEL=-O SWIFT_COMPILATION_MODE=singlefile build-for-testing >> "$out/build.log" 2>&1 ||
   { grep "error:" "$out/build.log"; exit 1; }
 
 # The simulator's launchd reads this file when it starts; on iOS 27.2 `simctl boot --disabledJob` does nothing.
@@ -87,16 +95,38 @@ run() {
   xcrun simctl uninstall "$sim" "$bundle"
   xcrun simctl spawn "$sim" defaults delete "$bundle" 2>/dev/null   # what a test set up from outside stays there
   # "command": what a function of the shell starts (xcrun in ~/.zshenv) does not get the signal that ends it.
+  # Written to after its end the pipe of the test piano would end this shell, too, and the app went on for 8 minutes with nobody reading (2026-12-31).
+  trap '' PIPE
   command xcrun simctl spawn "$sim" "$out/fakepiano" < "$fifo" > "$out/$test.piano.log" 2>&1 &
+  local piano=$!
   exec 3> "$fifo"
   command xcrun simctl spawn "$sim" log stream --level debug --style compact --predicate 'subsystem == "PianoTraining"' >&3 2>/dev/null &
   local stream=$!
-  TEST_RUNNER_STEPS="$out/$test.steps" xcodebuild $common $version -collect-test-diagnostics never -destination "platform=iOS Simulator,id=$sim" $only \
-    -resultBundlePath "$out/$test.xcresult" test-without-building 2>&1 | while IFS= read -r line; do
+  # Into a file: of a pipe that is full for a moment xcodebuild leaves pieces out, and with them steps of the test piano (2026-12-31: 27 holes in 95,736 lines, and 46 in 14,036 with a smaller pipe).
+  : > "$out/$test.told"
+  TEST_RUNNER_STEPS="$out/$test.steps" command xcodebuild $common $version -collect-test-diagnostics never -destination "platform=iOS Simulator,id=$sim" $only \
+    -resultBundlePath "$out/$test.xcresult" test-without-building > "$out/$test.told" 2>&1 &
+  local build=$! told line= part= over=
+  exec {told}< "$out/$test.told"
+  while true; do
+    # The end of the file is the end of the run only when xcodebuild has gone and nothing came after that.
+    IFS= read -r -u $told line || { part+="$line"; [[ -z "$over" ]] || break; kill -0 $build 2>/dev/null || over=1; zselect -t 5; continue; }
+    line="$part$line"; part=
     print -r -- "$line" >> "$out/$test.log"
+    # Without the test piano each case would wait for a keyboard to its end.
+    kill -0 $piano 2>/dev/null || {
+      print -r -- "error: the test piano has ended, and the run with it: $(tail -2 "$out/$test.piano.log" | head -1)" >> "$out/$test.log"
+      kill $build; command xcrun simctl terminate "$sim" "$bundle" 2>/dev/null; break
+    }
     case "$line" in
       "STEP add A"*) print "add Piano-A 7001" >&3;;
       "STEP add B"*) print "add Piano-B 7002" >&3;;
+      "STEP add S"*) print "add SMK25Mini 7003" >&3;;
+      "STEP remove S"*) print "remove SMK25Mini" >&3;;
+      "STEP add C"*) print "add SINCO-SMK25Mini 7004" >&3;;
+      "STEP remove C"*) print "remove SINCO-SMK25Mini" >&3;;
+      "STEP stands"*) print "stands" >&3;;
+      "STEP goes"*) print "goes" >&3;;
       "STEP remove A"*) print "remove Piano-A" >&3;;
       "STEP remove B"*) print "remove Piano-B" >&3;;
       "STEP perfect"*) print "perfect" >&3;;
@@ -142,7 +172,9 @@ PY
     # A test that waits for a step reads here that it is done.
     [[ "$line" == "STEP "* ]] && print -r -- "$line" >> "$out/$test.steps"
   done
-  print quit >&3; exec 3>&-; kill $stream 2>/dev/null
+  [[ -z "$part" ]] || print -r -- "$part" >> "$out/$test.log"
+  exec {told}<&-; rm -f "$out/$test.told"
+  print quit >&3 2>/dev/null; exec 3>&-; kill $stream 2>/dev/null
   # Drawn pages are told in other words: all of them as one test. One that ended the app is left out when the others begin again, and the last line then says "passed".
   local ended=; ! grep -q "^Restarting after unexpected exit" "$out/$test.log" || ended="s/ passed / failed /"
   [[ "$test" != PageTests* ]] || print -r -- "$(sed -nE "s/^.*Test run with [1-9][0-9]* tests?.* (passed|failed) after ([0-9.]+) seconds.*/Test Case '-[$test $test]' \1 (\2 seconds)./p" "$out/$test.log" | sed "$ended")" >> "$out/$test.log"
@@ -151,7 +183,7 @@ PY
   [[ -z "$took" ]] || (( $#cases )) || print "$took" > "$shared/$test.seconds"
   [[ -n "${KEEP:-}" ]] || xcrun simctl shutdown "$sim"
 }
-zmodload zsh/system
+zmodload zsh/system zsh/zselect
 shared="$HOME/Library/Caches/piano-training-tests"; mkdir -p "$shared"   # the locks of the simulators, who waits, how long each test took
 tests=(${(f)"$(for test in ${@:2}; do print "$(cat "$shared/$test.seconds" 2>/dev/null || print 9999) $test"; done | sort -rn | sed 's/.* //')"})
 taken="$(mktemp -d)"

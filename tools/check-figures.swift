@@ -285,11 +285,12 @@ MainActor.assumeIsolated {
     case "ranges": ranges()
     case "leaps": leaps()
     case "exercises": exercises()
-    case "places": places(Int(arguments[2])!, Int(arguments[3])!)
+    case "places": let (part, parts) = CommandLine.part(2); places(part, parts)
     case "same": same()
-    case "leads": leads(arguments.count > 2 ? Int(arguments[2])! : 7)
-    case "lines": lines(arguments.count > 2 ? Int(arguments[2])! : 97)
-    default: try! pictures(arguments[2])
+    case "leads": leads(arguments.count > 2 ? CommandLine.count(2) : 7)
+    case "lines": lines(arguments.count > 2 ? CommandLine.count(2) : 97)
+    case "draw": try! pictures(CommandLine.folder(2).path)
+    default: stop("there is no “\(arguments[1])”")
     }
 }
 exit(failed == 0 ? 0 : 1)

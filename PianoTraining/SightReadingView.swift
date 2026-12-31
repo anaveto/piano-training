@@ -167,7 +167,7 @@ struct Evenly: Rowed {
 /// How a session pushes the speed.
 struct Pushing: Rowed {
     @Binding var push: Push
-    static let about = "You work on one passage until it is done for the day. A new one: you read it once in free tempo, then it comes at the first tempo. After a mistake you play it in free tempo, so that your hands learn it right, and then slower: a new one at two thirds and at one third of the first tempo, one that you could play before at the tempo that was perfect. When it is perfect, it gets faster. After three failures in a row it rests until tomorrow."
+    static let about = "You work on one passage until it is done for the day. A new one: you read it once in free tempo, then it comes at the first tempo. After a mistake you play it in free tempo, so that your hands learn it right, and then slower: a new one at two thirds and at one third of the first tempo, one that you could play before at the tempo that was perfect. When it is perfect, it gets faster, up to 120 beats a minute, a real piece up to its own tempo. After three failures in a row it rests until tomorrow."
 
     var rows: some Part {
         let first = Settings.first.push
@@ -253,9 +253,7 @@ struct MusicPage: View {
                     .clipped()
             } else {
                 let all = reader.rows
-                // The last line reaches the top, too.
-                StoppedLines(at: reader.current, below: all.last.map { max(0, page.size.height - high($0, width)) } ?? 0) { ForEach(all) { line($0, in: all, width) } }
-                    open: { ForEach(open(page.size.height, width)) { line($0, in: all, width) } }
+                StoppedLines(at: reader.current, of: all, height: page.size.height) { line($0, in: all, width) } open: { ForEach(open(page.size.height, width)) { line($0, in: all, width) } }
             }
         }
         .modifier(TellsWhy(reader: reader, settings: settings))
@@ -305,7 +303,7 @@ struct MusicPage: View {
 
     /// The height of a row while it is played.
     private func high(_ row: SightReader.Row, _ width: Double) -> Double {
-        let words = row.line.start > 0 || row.passage.goesOn ? 0 : (row.passage.caption == nil ? 0 : 56) + (row.passage.target == nil ? 0 : 32) + (row.passage.isPractice ? 32 : 0), symbols = row.passage.tapping?.symbols ?? []
+        let words = row.line.start > 0 || row.passage.goesOn ? 0 : (row.passage.caption == nil ? 0 : 56) + (row.passage.target == nil ? 0 : 32) + (row.passage.octaves == nil ? 0 : 32) + (row.passage.isPractice ? 32 : 0), symbols = row.passage.tapping?.symbols ?? []
         return Double(row.line.height) * width / (Drawing.margin + reader.width) + Double(20 + words + (symbols.isEmpty ? 0 : symbols.contains { !$0.more.isEmpty } ? 66 : 46))
             + (SwingMarks(row.passage.piece, row.line, width: reader.width) == nil ? 0 : SwingMarks.height + 4) + (WayMarks(row, width: reader.width) == nil ? 0 : WayMarks.height + 4)
             + Double([countOff(over: row, in: reader.rows), countOff(under: row)].count { $0 != nil }) * (CountOff.height + 4)
@@ -364,12 +362,13 @@ struct MusicPage: View {
     /// What is at hand can be heard as it is written before a key was played, but for what is to be found by heart.
     private func isWritten(_ passage: Passage) -> Bool { canHear(passage) || reader.phase == .paused && passage.secret.isEmpty && !passage.isWithheld && reader.rows.indices.contains(reader.current) && reader.rows[reader.current].passage === passage }
     /// Nothing stands above it: what plays it again would push the music down there, and stands at the count-off after it.
-    private func isBare(_ passage: Passage) -> Bool { passage.caption == nil && passage.target == nil && !passage.isPractice }
+    private func isBare(_ passage: Passage) -> Bool { passage.caption == nil && passage.target == nil && passage.octaves == nil && !passage.isPractice }
 
     private func words(_ passage: Passage) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             if passage.isPractice { Text("Practice round: this one is not graded").font(.title2.bold()) }
             if let target = passage.target { Text("Play it in \(target.name), \(Options.steps(passage.shift))").font(.title2.bold()) }
+            if let octaves = passage.octaves { Text(octaves).font(.title2.bold()) }
             if let caption = passage.caption {
                 // What the app plays is said before the rest of the last line.
                 let lines = caption.components(separatedBy: "\n"), first = lines.dropLast().map { $0 + "\n" }.joined()
@@ -423,26 +422,40 @@ private struct OnceMore: View {
     }
 }
 
-/// All lines in a break, to scroll through, the present one at the top. A scroll view opens at the first lines and goes to its place after that, so `open`, the lines
-/// as they stood while they were played, stay until it is there.
-private struct StoppedLines<Rows: View, Open: View>: View {
-    let row: Int, below: Double
-    @ViewBuilder let rows: Rows
+/// All lines in a break, to scroll through, the present one at the top. A scroll view opens at the first lines and goes to its place after that, at times by way of others, so `open`, the lines
+/// as they stood while they were played, stay until the present one stands at the top.
+private struct StoppedLines<Line: View, Open: View>: View {
+    let row: Int, rows: [SightReader.Row], height: Double
+    let line: (SightReader.Row) -> Line
     @ViewBuilder let open: Open
     @State private var isThere: Bool
 
-    init(at row: Int, below: Double, @ViewBuilder rows: () -> Rows, @ViewBuilder open: () -> Open) { (self.row, self.below, self.rows, self.open, _isThere) = (row, below, rows(), open(), State(initialValue: row == 0)) }
+    init(at row: Int, of rows: [SightReader.Row], height: Double, line: @escaping (SightReader.Row) -> Line, @ViewBuilder open: () -> Open) { (self.row, self.rows, self.height, self.line, self.open, _isThere) = (row, rows, height, line, open(), State(initialValue: row == 0)) }
 
     var body: some View {
         ScrollViewReader { scroll in
-            ScrollView { LazyVStack(spacing: 0) { rows }.frame(maxWidth: .infinity).padding(.bottom, below) }
-                .onAppear { scroll.scrollTo(row, anchor: .top) }
-                // "Once more" goes back to its first line.
-                .onChange(of: row) { scroll.scrollTo(row, anchor: .top) }
-                .onScrollGeometryChange(for: Bool.self) { $0.contentOffset.y + $0.contentInsets.top > 0 } action: { _, isAway in if isAway { isThere = true } }
+            ScrollView {
+                LazyVStack(spacing: 0) {
+                    ForEach(rows) { own in
+                        // The last line reaches the top, too.
+                        line(own).frame(minHeight: own.id == rows.last?.id ? height : nil, alignment: .top)
+                            .background { if !isThere, own.id == row { place(scroll) } }
+                    }
+                }
+                .frame(maxWidth: .infinity)
+            }
+            .coordinateSpace(.named("StoppedLines"))
+            .onAppear { scroll.scrollTo(row, anchor: .top) }
+            // "Once more" goes back to its first line.
+            .onChange(of: row) { scroll.scrollTo(row, anchor: .top) }
         }
         .opacity(isThere ? 1 : 0)
         .overlay(alignment: .top) { if !isThere { VStack(spacing: 0) { open }.frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top).clipped() } }
+    }
+
+    /// Where the present line stands. The heights of lines that were not drawn yet are guessed, so the first way to it may end beside it.
+    private func place(_ scroll: ScrollViewProxy) -> some View {
+        Color.clear.onGeometryChange(for: Double.self) { $0.frame(in: .named("StoppedLines")).minY } action: { if abs($0) < 1 { isThere = true } else { scroll.scrollTo(row, anchor: .top) } }
     }
 }
 
@@ -456,7 +469,8 @@ private struct Foot: View {
     var body: some View {
         VStack(spacing: 0) {
             if reader.verdict.isAsking {} else if sign == nil || reader.report != nil || reader.phase != .stopped { said }
-            if let sign { sign.frame(height: 72) }
+            // As high as its words are: what stands above it moves up, nothing goes over the edge.
+            if let sign { sign.padding(.vertical, reader.verdict.isOpen ? 0 : 6).frame(minHeight: 72).fixedSize(horizontal: false, vertical: true) }
         }
         .frame(maxWidth: .infinity).background(Color.card)
         // The music has always as much room, so that it does not move: with the sign less of it is seen.
@@ -476,8 +490,10 @@ private struct Foot: View {
             if reader.phase != .stopped, !reader.verdict.isOpen { SkipButton(course: reader.course, isCheckUp: reader.isCheckUp) { reader.skip(); if reader.phase == .ready { goOn() } } }
             // The right pedal belongs to the music here.
             if reader.asksAgain { DoneButton("Hear it again", keys: settings[act: .confirm].filter { $0 != 64 || reader.course.subject == .notes }, action: reader.replay) }
-            if reader.asksDone { DoneButton(reader.asksNext ? "Next movement" : "Done", keys: settings[act: .confirm].filter { $0 != 64 }, action: reader.done) }
+            if reader.asksDone { DoneButton(reader.asksNext ? "Next movement" : "Done", keys: settings[act: .confirm].filter { $0 != 64 }, isPedal: !reader.awaitsKey, action: reader.done) }
         }
+        // Larger the buttons would be higher than their row.
+        .dynamicTypeSize(...DynamicTypeSize.accessibility3)
         .padding(.horizontal, 20).frame(height: 72)
     }
 }

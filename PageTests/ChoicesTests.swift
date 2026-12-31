@@ -5,7 +5,7 @@ import Testing
 
 /// What the player chooses on a page: a number that is typed, an exercise once more or left out, a training that is skipped, and what is played though it rests today.
 @MainActor @Suite(.serialized) struct ChoicesTests {
-    private let sign = "Press the middle pedal to start. Press it again to pause."
+    private let sign = "Press the play button in the top right (or the middle pedal) to start. Press it again to pause."
 
     init() { Drawn.step("silent") }
 
@@ -154,6 +154,26 @@ import Testing
             #expect(app.one(sign) == nil && app.one("Once more", .button, begins: true) == nil)
             try await app.wait(20, "\(name): nothing comes") { isFree() || app.one("Listen") != nil }
         }
+        try await app.close()
+    }
+
+    /// By ear it sounds once more before it is looked for once more.
+    @Test func onceMoreByEar() async throws {
+        for step in ["leave", "loud"] { Drawn.step(step) }
+        defer { Drawn.step("silent") }
+        let app = try await Visit(#"{"waitForPedal":false,"autoByEar":false,"byEar":{"kinds":["melody"],"chosen":["melody:1"]}}"#)
+        try await app.scroll(to: "Playing by ear", .button)
+        try await app.tap("Playing by ear")
+        try await app.tap("Start")
+        func isFound() -> Bool { app.all.contains { $0.label!.hasPrefix("Line ") && $0.value?.hasPrefix("green ") == true && $0.value?.hasPrefix("green 0") == false } }
+        try await app.wait(60, "no melody is found") { isFound() }
+        try await app.tap("Pause")
+        try await app.see("Continue")
+        try await app.wait(5, "Once more is not there") { app.one("Once more", .button) != nil }
+        try await app.tap("Once more")
+        try await app.see("Pause")
+        try await app.wait(5, "it does not sound") { app.one("Listen") != nil }
+        try await app.wait(20, "the player's turn does not come") { app.one("Play") != nil }
         try await app.close()
     }
 

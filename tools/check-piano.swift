@@ -10,8 +10,8 @@ engine.attach(piano)
 engine.connect(piano, to: engine.mainMixerNode, format: nil)
 try engine.enableManualRenderingMode(.offline, format: format, maximumFrameCount: 4096)
 let begin = Date()
-try piano.loadSoundBankInstrument(at: URL(fileURLWithPath: CommandLine.arguments[1]), program: 0,
-                                  bankMSB: UInt8(kAUSampler_DefaultMelodicBankMSB), bankLSB: 0)
+reading(CommandLine.arguments[1]) { try piano.loadSoundBankInstrument(at: CommandLine.file(1), program: 0,
+                                  bankMSB: UInt8(kAUSampler_DefaultMelodicBankMSB), bankLSB: 0) }
 print(String(format: "loaded in %.0f ms", Date().timeIntervalSince(begin) * 1000))
 try engine.start()
 

@@ -20,7 +20,7 @@ import Testing
 
     /// By chord symbols, whose notes come up afterwards.
     @Test func chordSymbols() throws {
-        let own = try Sitting(.harmony, #"{"autoHarmony":false,"harmony":{"progressions":["ii7-V7-Imaj7*2"],"voicings":["rootless"]}}"#), first = own.reader.passages[1]
+        let own = try Sitting(.harmony, #"{"autoHarmony":false,"harmony":{"progressions":["ii7-V7-Imaj7*2"],"voicings":["rootless"]}}"#), first = own.reader.passages[0]
         #expect(own.names == ["ii7 V7 Imaj7"])
         #expect(Array(symbols(own).prefix(3)) == ["Dm7", "G7", "Cmaj7"])
         #expect(first.secret == Set(first.piece.notes.indices))
@@ -49,6 +49,36 @@ import Testing
         #expect(Array(symbols(own).prefix(3)) == ["Dm7♭5", "G7♭9", "Cm7"])
         let report = try own.report("% right")
         #expect(report.hasPrefix("iiø7 V7♭9 i7 in Cm: 100% right"))
+    }
+
+    /// With the metronome they take turns, one a day, and a new one comes once each had its turn since the last new one, although none gets beyond 60 beats a minute.
+    @Test func aNewOneWhenEachHadItsTurn() throws {
+        var day = 0, turns: [String] = []
+        Speeds.shared = Speeds(isKept: false); Speeds.shared.today = { day }
+        var settings = Settings(); settings.harmony.isFree = false
+        let course = Course(.harmony, settings, scratch.appending(path: UUID().uuidString)), push = settings.push
+        course.today = { day }; course.hasOneKey = true
+        while day < 40 {
+            course.begin()
+            let group = Harmony.group(course.next()), id = Course.id(harmony: group)
+            var climb = try #require(course.climb(harmony: group), "\(group) on day \(day)"), rounds = 0
+            while !climb.isOver, rounds < 100 {
+                var turn = Climb.Turn.free
+                if case .graded(let tempo) = climb.round { turn = tempo <= 60 ? .clean : .mistake }
+                rounds += 1
+                _ = climb.count(turn, push)
+                _ = Speeds.shared.keep(climb, of: id, clean: turn == .clean ? climb.clean.last : nil)
+            }
+            course.played(harmony: "\(group):\(climb.key)", share: 1, climb: climb)
+            turns.append(group)
+            day += 1
+        }
+        let new = turns.indices.filter { !turns[..<$0].contains(turns[$0]) }
+        for (last, next) in zip(new, new.dropFirst() + [turns.count]) { #expect(next - last <= Set(turns[...last]).count, "after day \(last): \(turns)") }
+        for (number, own) in turns.enumerated() {
+            guard let last = turns[..<number].lastIndex(of: own) else { continue }
+            #expect(Set(turns[..<last]).subtracting(turns[last..<number]).isEmpty, "\(own) on day \(number) before others: \(turns)")
+        }
     }
 
     // MARK: One's own

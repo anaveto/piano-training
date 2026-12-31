@@ -17,22 +17,8 @@ import Testing
         }
     }
 
-    /// The app that carries the tests hears the test piano, too, and would take the message away before the page under test hears the same pedal: each of the two gets a keyboard of its own. The pedal goes to the one that was connected last.
-    private func ownKeyboard() async throws {
-        func there() -> [Keyboard] { Drawn.midi.keyboards.filter(\.online) }
-        guard there().count < 2 else { return }
-        for _ in 0..<200 where Drawn.midi.connected == nil { try await Task.sleep(for: .milliseconds(50)) }
-        let first = try #require(Drawn.midi.connected, "no keyboard is connected")
-        Drawn.step("add B")
-        for _ in 0..<200 where there().count < 2 { try await Task.sleep(for: .milliseconds(50)) }
-        Drawn.midi.select(try #require(there().first { $0 != first }, "no second keyboard"))
-        // The next start finds the first one again.
-        for (name, value) in ["keyboardID": first.id, "keyboardName": first.name] { UserDefaults.standard.set(value, forKey: name) }
-    }
-
     /// Sight reading begins by itself, after more practice than the user wants without a break.
     private func reading(_ settings: String, _ size: CGSize = Drawn.upright) async throws -> Visit {
-        try await ownKeyboard()
         let app = try await Visit(#"{"otherBreak":1,"waitForPedal":false,"noticeSeconds":30,\#(settings)}"#, size)
         Notices.shared.practised(61 - Notices.shared.practised, now: .now)
         try app.activate(Subject.keys.title)
@@ -63,7 +49,7 @@ import Testing
         #expect(app.one("Pause") != nil && app.one("Continue") == nil)
         Drawn.step("pedal")
         try await app.see("Continue")
-        try await app.see("Press the middle pedal to start. Press it again to pause.")
+        try await app.see("Press the play button in the top right (or the middle pedal) to start. Press it again to pause.")
         try await app.close()
     }
 
@@ -71,7 +57,7 @@ import Testing
     @Test(arguments: [Drawn.upright, Drawn.across]) func popUp(_ size: CGSize) async throws {
         let app = try await reading(#""noticeHolds":true"#, size)
         try await app.see("Go on", within: 15)
-        try await Task.sleep(for: .seconds(2))
+        try await Task.sleep(for: .seconds(2))   // fixed wait: the music may not begin under the message
         #expect(app.one("Go on", .button) != nil && app.says(text) && !counts(app))
         #expect(app.drawn.faults.filter { $0.contains("Go on") && $0.contains("edge") }.isEmpty)
         Drawn.step("pedal")
@@ -128,7 +114,7 @@ import Testing
         try await app.wait(5, "the key is not taken") { app.says("Middle pedal or key C4") }
         #expect(Settings.load().acts == [66: .confirm, 1060: .confirm, 67: .left, 64: .right])
         try await app.tap("Done")
-        let sign = "Press the middle pedal or the key C4 to start. Press it again to pause."
+        let sign = "Press the play button in the top right (or the middle pedal or the key C4) to start. Press it again to pause."
         try await app.see(sign)
         for step in ["keys 60", "pedal"] {
             Drawn.step(step)
@@ -136,6 +122,34 @@ import Testing
             Drawn.step(step)
             try await app.see(sign)
         }
+        try await app.close()
+    }
+
+    /// The longest signs, with a pedal and a key that start, in small windows and in large text: they can be read whole, nothing lies on them, and the button that they name stands in the top right.
+    @Test(arguments: [Subject.byEar, .harmony, .notes, .solo].filter(Subject.there.contains), [(820.0, DynamicTypeSize.large), (820, .accessibility5), (375, .large), (375, .accessibility2), (375, .accessibility5)])
+    func theSignIsWhole(_ subject: Subject, _ window: (width: Double, type: DynamicTypeSize)) async throws {
+        let app = try await Visit("{}", CGSize(width: window.width, height: 1180), type: window.type)
+        Store.shared.settings.turn(1060, for: .confirm)
+        try await app.scroll(to: subject.title, .button)
+        try await app.tap(subject.title)
+        func look(_ page: String) async throws {
+            try await app.drawn.settle()
+            let said = "\(subject) \(page) \(Int(window.width)) \(window.type)"
+            let sign = try #require(app.all.first { $0.label!.hasPrefix("Press ") && $0.label!.contains(" to start. ") }, "\(said): no sign"), picture = app.drawn.picture, scale = picture.scale
+            Attachment.record([UInt8](picture.pngData()!), named: "sign \(said).png")
+            let place = CGRect(x: sign.frame.minX * scale, y: sign.frame.minY * scale, width: sign.frame.width * scale, height: sign.frame.height * scale)
+            let read = try UIImage(cgImage: try #require(picture.cgImage?.cropping(to: place))).words()
+            let missing = sign.label!.components(separatedBy: CharacterSet.letters.inverted).filter { $0.count > 2 && !read.contains($0.lowercased()) }
+            #expect(missing.isEmpty && !read.contains("…"), "\(said): not read \(missing), in \(read)")
+            #expect(app.drawn.window.bounds.contains(sign.frame), "\(said): \(sign.frame) goes over the edge")
+            // What scrolls passes under it.
+            for name in ["Start", "Begin", "Skip", "I don’t know", "Done"] { if let other = app.one(name, .button) { #expect(!other.frame.insetBy(dx: 1, dy: 1).intersects(sign.frame), "\(said): “\(name)” lies on it") } }
+        }
+        if app.one("Start", .button) != nil { try await look("before"); try await app.tap("Start") }
+        try await app.see("Begin", within: 10)
+        try await look("ready")
+        let button = try #require(app.one("Begin", .button)).frame
+        #expect(button.maxY < 120 && button.midX > window.width / 2, "the button stands at \(button)")
         try await app.close()
     }
 }

@@ -32,6 +32,7 @@ final class Soloist {
     /// A round in free tempo: the app plays what it has to play, and then the player has all the time.
     private(set) var isFree = false
     private(set) var asksDone = false
+    private(set) var awaitsKey = false
     /// What is to be copied or answered stays until it is right once.
     @ObservationIgnored private var reading: AtSight?
     /// The line that is looked for in free tempo.
@@ -180,7 +181,7 @@ final class Soloist {
         task?.cancel()
         player.stop()
         player.stopClicks()
-        (beat, left, sounding, pressed, asksDone) = (from - 1, nil, [], [:], false)
+        (beat, left, sounding, pressed, asksDone, awaitsKey) = (from - 1, nil, [], [:], false, false)
     }
 
     func key(_ note: Int, _ down: Bool, at time: Double, velocity: Int = 0) {
@@ -188,7 +189,11 @@ final class Soloist {
         // Struck again, it ends what it still held.
         if let index = struck.lastIndex(where: { $0.key == note }), struck[index].end == nil { release(index, at: time) }
         guard down else { return pressed[note] = nil }
-        if asksDone { return follow(note, at: time, velocity, exercise) }
+        if asksDone {
+            struck.append((time, note, velocity, 0, nil))
+            awaitsKey = false
+            return follow(note, at: time, velocity, exercise)
+        }
         let at = place(time)
         pressed[note] = exercise.mark(note, at: from > 0 ? max(from, at) : at, after: hits)
         // Half a beat around the user's part belongs to it.
@@ -200,7 +205,6 @@ final class Soloist {
 
     /// In free tempo only what fits has a colour: the line where the hands are in it, in any octave, or what goes with a chord of the player's bars.
     private func follow(_ note: Int, at time: Double, _ velocity: Int, _ exercise: SoloExercise) {
-        struck.append((time, note, velocity, 0, nil))
         guard follower != nil else {
             let own = exercise.moments.filter { $0.from >= exercise.opens && exercise.isUsers($0.from) }
             if own.contains(where: { $0.scale.contains(note % 12) }) { pressed[note] = .right }
@@ -254,10 +258,12 @@ final class Soloist {
     /// The same line or the same fours for the same `turn`; the player's own line comes only the first time.
     private func made(_ progression: Progression, _ way: SoloWay, _ key: MusicKey, turn: Int, tempo: Int, isFree: Bool = false, isAgain: Bool = false) -> SoloExercise {
         let own = settings.solo
-        return SoloExercise(progression, way, in: key, bars: own.bars, turn: turn, chords: own.chords, bass: own.bass,
+        var out = SoloExercise(progression, way, in: key, bars: own.bars, turn: turn, chords: own.chords, bass: own.bass,
                             plan: .init(listens: own.listens || isFree, matches: own.matches, frees: isAgain ? 0 : own.frees, along: own.along, rest: own.rest),
-                            // After a line that was heard as between two rounds in one key.
-                            count: counted(way != .fours && (own.listens || isFree) ? settings.gapSame : settings.countdown, tempo))
+                            // After a line that was heard as between two rounds in one key; in free tempo there is no beat to keep.
+                            count: isFree && !settings.countsFree ? 0 : counted(way != .fours && (own.listens || isFree) ? settings.gapSame : settings.countdown, tempo))
+        if !settings.room.holdsBoth { out.middle = 0 }
+        return out
     }
 
     /// As many beats as fill a time that is set in beats at 60 a minute; for none a bar.
@@ -331,9 +337,14 @@ final class Soloist {
         }
         try await pause(begin + seconds(end) - now)
         if isFree {
-            (phase, beat, left, sounding, asksDone) = (.playing, end, nil, [], true)
+            (phase, beat, left, sounding, asksDone, awaitsKey) = (.playing, end, nil, [], true, struck.isEmpty)
             let line = exercise.line
             if !line.isEmpty { follower = Follower(line.indices.map { [$0] }, names: line.map { $0.key % 12 }, sides: line.map { _ in 0 }, starts: Set(line.indices.filter { $0 == 0 || Int(line[$0].on / 4) > Int(line[$0 - 1].on / 4) })) }
+            // Whoever began a little before the app was done is in it already.
+            for own in struck {
+                follow(own.key, at: own.time, own.velocity, exercise)
+                if own.end != nil { pressed[own.key] = nil }
+            }
             return
         }
         if settings.asksVerdict(.solo), exercise.isPlayed(hits) { return ask(exercise) }

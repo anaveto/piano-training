@@ -9,7 +9,9 @@ import SwiftUI
     nonisolated static let upright = CGSize(width: 820, height: 1180), across = CGSize(width: 1180, height: 820)
     let window: UIWindow, size: CGSize
 
-    init(_ page: some View, _ size: CGSize) {
+    /// `kept`: it goes on with the draws of the page before; else the same ones come each time.
+    init(_ page: some View, _ size: CGSize, kept: Bool = false) {
+        if !kept { Chance.begin() }
         self.size = size
         // Else SwiftUI tells nothing of what is on the page. The same way as https://github.com/cashapp/AccessibilitySnapshot (ASAccessibilityEnabler.m).
         let library = (ProcessInfo.processInfo.environment["IPHONE_SIMULATOR_ROOT"] ?? "") + "/usr/lib/libAccessibility.dylib"
@@ -31,13 +33,15 @@ import SwiftUI
     /// The test piano is connected (tools/fakepiano.swift): iPadOS lets no app without music in the background be a keyboard itself.
     static let midi: Midi = {
         step("add A")
-        return Midi()
+        return .shared
     }()
     /// A step that tools/test.sh does when it reads it.
     static func step(_ name: String) {
         if name.hasSuffix(" A") { isAway = name == "remove A" }
         print("STEP \(name)"); fflush(stdout)
     }
+    /// The first keyboard that is seen is paired without a tap.
+    static var pairs = true
     /// The test piano was taken away: nothing waits for it.
     private static var isAway = false
     static let player = Player(midi), statistics = Statistics()
@@ -86,16 +90,21 @@ import SwiftUI
         return (one as? UIView)?.subviews ?? []
     }
 
-    /// Until nothing moves any more and nothing more comes.
+    /// Until nothing moves any more and nothing more comes. The buttons of the bar swing out for up to a second after each change of page: within half a point of where they were, they stand.
     func settle() async throws {
-        for _ in 0..<200 where Self.midi.connected == nil && !Self.isAway { try await Task.sleep(for: .milliseconds(50)) }
-        var last: [String] = [], same = 0
+        for _ in 0..<200 where Self.midi.connected == nil && !Self.isAway {
+            // After a fresh install it is new: how one is paired is seen in KeyboardTests.
+            if Self.pairs, let own = Self.midi.new.first(where: \.online) { Self.midi.select(own) }
+            try await Task.sleep(for: .milliseconds(50))
+        }
+        var rest: [Control] = [], same = 0
         for _ in 0..<100 {
             try await Task.sleep(for: .milliseconds(50))
-            let now = controls.map { "\($0.name) \($0.frame)" }
-            same = now == last && !now.isEmpty ? same + 1 : 0
+            let now = controls
+            let stands = !now.isEmpty && now.count == rest.count && zip(now, rest).allSatisfy { $0.name == $1.name && ($0.frame == $1.frame || $0.isInBar && $0.frame.isNear($1.frame)) }
+            same = stands ? same + 1 : 0
             if same == 4 { return }
-            last = now
+            if !stands { rest = now }
         }
     }
 
@@ -141,4 +150,8 @@ import SwiftUI
                 }
         }
     }
+}
+
+private extension CGRect {
+    func isNear(_ other: CGRect) -> Bool { [minX - other.minX, maxX - other.maxX, minY - other.minY, maxY - other.maxY].allSatisfy { abs($0) < 0.5 } }
 }

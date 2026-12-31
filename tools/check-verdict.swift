@@ -5,7 +5,8 @@ import Foundation
 
 setvbuf(stdout, nil, _IOLBF, 0)
 nonisolated(unsafe) var failed = 0
-func expect(_ name: String, _ ok: Bool) { if !ok { failed += 1 }; print(ok ? "ok  " : "BAD ", name) }
+nonisolated(unsafe) var lookedAt = 0
+func expect(_ name: String, _ ok: Bool) { lookedAt += 1; if !ok { failed += 1 }; print(ok ? "ok  " : "BAD ", name) }
 
 @MainActor func piece(_ sheet: Sheet) -> Work { let own = Work(id: Pieces.newID(), sheet: sheet, source: .hand); Pieces.shared.save(own); return own }
 
@@ -21,6 +22,8 @@ func expect(_ name: String, _ ok: Bool) { if !ok { failed += 1 }; print(ok ? "ok
     UserDefaults.standard.register(defaults: ["checkUp": isCheckUp]); Speeds.shared = Speeds(isKept: false); Shades.shared = Shades(isKept: false)
     var settings = Settings()
     (settings.verdictEverywhere, settings.tempo, settings.options.dynamics) = (true, tempo, .no)
+    // What is looked for in free tempo is not asked about: its keys tell.
+    settings.harmony.isFree = false
     (settings.autoKeys, settings.autoRhythm, settings.autoTechnique, settings.autoHarmony, settings.autoLeads, settings.autoTransposing) = (isAutomatic, isAutomatic, isAutomatic, isAutomatic, isAutomatic, isAutomatic)
     settings.readsFree = isFree
     if isJazz { (settings.reading.chosen, settings.levelHigh) = (Set(Library.shared.works.filter { $0.style == "Jazz and blues" }.map(\.place)), 50) }
@@ -378,4 +381,5 @@ MainActor.assumeIsolated {
         if subject == .keys, only.isEmpty || only.hasPrefix("free") { music(.keys, isAutomatic: false, isCheckUp: false, tempo: 60, isFree: true) }
     }
 }
+needs(lookedAt)
 print(failed == 0 ? "all right" : "\(failed) BAD")

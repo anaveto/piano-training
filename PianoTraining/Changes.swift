@@ -13,10 +13,10 @@ enum Effect: Int, Comparable {
     private static let all = words([
         (.rules, "metronome earMetronome countdown divides divideBelow divideLeast divideMost judgeTiming timing judgeLength length judgeRests judgeWrongKeys levels leastPlayed reach shortest longest legato staccatoMost staccatoLeast nextShare leastShare aloneShare mostEarly repeatLift longShare yellow mistakeBeats strict fermatas verdictEverywhere verdictIn"),
         (.rules, "options.look options.clickBars options.silentBars options.accompanied options.sings options.rhythmOnly options.dynamics options.melody options.pedal options.melodyLeast"),
-        (.made, "options.hands options.transposes options.shift"),
-        (.next, "once replayDone replayMost gap gapSame push clean tries goalDays stuckTurns partTurns stuckDays options.shaded"),
+        (.made, "options.hands options.transposes options.shift keyCount"),
+        (.next, "once replayDone replayMost gap gapSame countsFree push clean tries goalDays stuckTurns partTurns stuckDays options.shaded"),
         (.none, "options.hidesPlayed options.hideBeats countWait ahead autoAhead weakBeat betweenBeat showsBar cursor scroll showsTask scoresBars saysWhy rightColor offColor wrongColor noteColors lineSize staffSize waitForPedal pedal firstWait motion hidden homeOpen correctsScans"),
-        (.none, "practiceLow practiceHigh practiceShort practiceBlock practiceCheckUp practiceLength practiceWithout practiceWithoutAreas leavesAreas practiceNew practiceOpen practiceGap practiceBreak practiceCard practiceStall placeShare"),
+        (.none, "practiceLow practiceHigh practiceBlock practiceCheckUp practiceLength practiceWithout practiceWithoutAreas leavesAreas practiceNew practiceBreak practiceCard placeShare mostKeys plan.between plan.round plan.technique plan.pieces plan.reading plan.improvising plan.ear plan.theory plan.rhythm"),
         (.none, "practiceBack errors readings leftButton rightButton alsoPedal alsoLeft alsoRight verdictNear otherBreak breakLength noticeSeconds noticeHolds"),
         // Without a part where nothing is played by chord symbols or heard first; the trainings that have it name it below.
         (.none, "exact playsBass listens showsNew"),
@@ -41,7 +41,7 @@ enum Effect: Int, Comparable {
         .rhythm: words([(.made, "autoRhythm rhythm.bars rhythm.kind rhythm.on rhythm.hands rhythm.pair rhythm.ratio rhythm.switches rhythm.other rhythm.accompanied rhythm.tempo"),
                         (.choice, "rhythm.skills rhythm.metres rhythm.own rhythm.keys rhythm.chosen rhythm.against"), (.rules, "rhythm.share rhythm.split rhythm.judgesEvenness rhythm.swing"),
                         (.next, "listens rhythm.level rhythm.practice rhythm.most rhythm.step rhythm.varied rhythmOrder rhythmRule"), (.none, "rhythm.timing fermatas")]),
-        .harmony: words([(.made, "autoHarmony harmony.rounds harmony.shown harmony.numbers harmony.pattern harmony.tempo harmony.chosenOwn"), (.choice, "harmony.progressions harmony.voicings harmony.keys chordSource harmony.chosen"),
+        .harmony: words([(.made, "autoHarmony harmony.isFree harmony.rounds harmony.shown harmony.numbers harmony.pattern harmony.tempo harmony.chosenOwn"), (.choice, "harmony.progressions harmony.voicings harmony.keys chordSource harmony.chosen"),
                          (.rules, "playsBass exact"), (.next, "harmony.own harmony.order listens harmony.practice harmony.most harmony.step harmony.varied showsNew harmonyOrder harmonyRule"),
                          (.none, "harmony.timing strict fermatas")]),
         .leads: words([(.made, "autoLeads leads.tempo leads.showsNotes leads.accompaniment"), (.choice, "leads.ways leads.keys leads.tunes leads.styles leads.byLevel leads.levelLow leads.levelHigh leads.chosen"),
@@ -69,7 +69,7 @@ extension Settings {
     var values: [(path: String, value: any Equatable)] {
         Mirror(reflecting: self).children.flatMap { child -> [(String, any Equatable)] in
             let name = child.label!
-            guard ["options", "reading", "technique", "rhythm", "harmony", "leads", "transposing", "playing", "solo", "heard", "byEar", "theory"].contains(name) else { return [(name, child.value as! any Equatable)] }
+            guard ["options", "reading", "technique", "rhythm", "harmony", "leads", "transposing", "playing", "solo", "heard", "byEar", "theory", "plan"].contains(name) else { return [(name, child.value as! any Equatable)] }
             return Mirror(reflecting: child.value).children.map { ("\(name).\($0.label!)", $0.value as! any Equatable) }
         }
     }

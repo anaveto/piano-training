@@ -1,0 +1,201 @@
+# The eighth trial: 100 settings that no trial before had, by a run that saw name, page and explanation of each; written before the search was run on it
+= Melody louder
+top note louder | top not louder
+= 9 against 2
+nine notes for two | nine agianst two
+= 4 against 7
+four notes over seven | four agianst seven
+= Keyboard subdivision sound
+drum sound between beats | drum sond between the beats
+= A known step is learned again after
+misses before known step returns | misess before known step comes back
+= 2 against 3
+two notes over three | two agianst three
+= Stride
+bass note then chord turns | stirde bass and chord
+= Check-up at the very start of a training
+find where to start | find wher to start
+= Goal tempo for rhythms
+target speed for rhythm | target speed for rythms
+= How loud
+whole exercise dynamic soft loud | how lound
+= Root, third and seventh
+root third seventh left hand | root thrid seventh
+= Notes in a row, at most
+maximum notes per question | maximum notes per quesiton
+= Tremolo
+chord notes repeated quickly | tremelo chord notes
+= Whole step
+clarinet transposing by a tone | clarinet transpsing tone
+= Ties over the beat
+notes held over the beat | ties ovr the beat
+= A known rhythm is learned again after
+rhythm misses before it returns | rythm misses before it comes
+= Tune and rootless chords
+rootless chords with melody | rootles chords tune
+= Quarter triplets
+triplets over two beats | quater triplets
+= Size of the staff
+size of notes on page | size of stff
+= Pedal
+right pedal holds chords | right pedl holds chords
+= Music and distances
+sound when automatic is off | sound when automatic os off
+= Play the answer when incorrect
+hear right answer after wrong | hear right answr after wrong
+= Fourth
+transposing up a fourth | transposing up a forth
+= Pedals
+pedal starts exercise | pedl starts exercise
+= Broken octaves
+note and octave above | broken ocatves
+= An exercise above the target counts as
+easy exercise counts more | easy exercse counts
+= Tempo change
+tempo change after mistakes | tempo chnage after mistakes
+= Son clave 2-3
+cuban clave two bars | cuban clve two bars
+= Easier or harder
+repertoire easier or harder | repetoire easier harder
+= The right hand's keys begin at
+which key splits hands | wich key splits hands
+= Learn a piece
+ask my verdict first | ask my verdit first
+= Chords of a lead sheet
+left hand chords from symbols | left hand chords from symbls
+= Slow: longer than
+when is answer too slow | when answer too slw
+= Major sixth
+transposing sixth alto sax | transposng sixth alto sax
+= Too long: always when held longer by
+longest held note | longest helld note
+= Broken tenths
+broken tenths chord | broken tnths chord
+= 2 against 5
+two notes over five | two agianst five
+= Outer notes, then the middle
+chord outer notes then middle | outer nots then middle
+= Something new when fewer than
+new items when fewer known | somthing new when fewer known
+= Bach exercises: slowest tempo
+slowest speed bach exercises | slowest speed bch exercises
+= Exercises per key and distance
+exercises before key changes | exercises befor key changes
+= Rests on the beat
+silences of a whole beat | rsts of a whole beat
+= One line
+tune for one hand | tune for one hnad
+= Eighths and sixteenths
+long and two short notes | long and two shrot notes
+= Too short: before the same key again
+finger lift before repeated key | finger lif before repeated key
+= Hands and chords together
+how far apart hands sound | how far apart hans sound
+= 5 against 9
+five notes over nine | five agianst nine
+= Five fingers
+each finger its own key | each fingr its own key
+= Swing eighths off the beat
+swing offbeat rhythm | swng offbeat rhythm
+= Shell
+root and seventh chord | shel root and seventh
+= Three to a beat, dotted
+siciliano dotted six eight | sicilano dotted six eight
+= Left button
+left button verdict | left buton verdict
+= Scales and exercises
+ask verdict first scales | ask verdict frist scales
+= A message stands for
+how long messages stay | how long messsages stay
+= Three to a beat, sixteenths
+six sixteenths per beat | six sixteeths per beat
+= Listen tempo
+listen metronome speed | listn metronome speed
+= Tune and chords
+nearest chord position under melody | nearst chord position under melody
+= Tune with fills
+melody pauses fill in chords | melody pauses fil in chords
+= Without the middle note
+lowest highest notes of chord | lowest highest nots of chord
+= A check-up takes at most
+longest check-up time minutes | longest check up time minutes
+= Five quarters
+bars of five beats | bars of five beets
+= Only tunes of some levels
+only some levels of tunes | only sme levels of tunes
+= Rootless, left hand
+rootless left hand chord | rootles left hand chord
+= 4 against 3
+four notes over three | four agianst three
+= Other clefs
+alto tenor soprano clef | alto tenor soprno clef
+= Names of the keys
+sharps and flats names | sharps and flts names
+= Wait before another key signature
+pause before key signature change | pause befor key signature change
+= Tritone
+tritone augmented fourth transposing | tritonne augmented fourth transposing
+= Ways, progressions, keys
+what plays when automatic off | what plays when automatc off
+= Keyboard beat sound
+drum sound each beat | drum sound eash beat
+= Show the notes that fit
+highlight keys for chords | highlite keys for chords
+= What to read
+which books pieces sight reading | wich books pieces sight reading
+= App plays the line along
+line sounds while copying | line sounds while copyng
+= 7 against 2
+seven notes over two | seven agianst two
+= 7 against 8
+seven notes over eight | seven agianst eight
+= Tries in time, at most
+maximum tries before next | maximum trys before next
+= Figured bass
+chord over bass note | chord over bas note
+= A tune with the main chords
+chords under the tune | chords under the tunne
+= Accompany: chords on their root
+chords from root up | chords from rot up
+= Two voices at once
+two lines at once | two lines at onec
+= Notes in a row
+number of notes per question | number of notes per quesion
+= Tune and shells
+shell chords with melody | shel chords with melody
+= A known progression is learned again after
+progression misses before it returns | progresion misses before it returns
+= Trading fours in each key
+trading fours bars before key | tradng fours bars before key
+= A known item is learned again after
+playing by ear misses returns | playng by ear misses returns
+= Scales and modes
+scales modes blues in order | scals modes blues in order
+= Two and four against three eighths
+two or four against three | two or four agianst three
+= A motif
+short motif every bar | short motf every bar
+= How much they count
+how much ratings count | how mch ratings count
+= Loudness signs
+how hard keys are struck | how hard keys are strucked
+= Sixteenths
+four notes to a beat | four notes to a bet
+= Five fingers in one place
+first five scale notes | first five scale nots
+= Playing by ear
+verdict before playing by ear | verdict befor playing by ear
+= Too long: fast notes
+fast notes held too long | fast notes helld too long
+= Scale degrees
+note after cadence gives key | note after cadence gives kye
+= Bach exercises: tempo change
+bach tempo slows when wrong | bach tempo slows when rong
+= Bar numbers
+bar numbers in print | bar numbrs in print
+= Work on
+weakest areas repertoire focus | weakest areas repertoir focus
+= Seven to a beat
+seven equal notes per beat | seven equal notes per bet
+= Bars with the metronome
+bars ticking before silent bars | bars ticking befor silent bars

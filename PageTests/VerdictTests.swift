@@ -8,7 +8,7 @@ import Testing
     nonisolated static let music: [Subject] = [.keys, .rhythm, .technique, .harmony, .leads, .transposing, .passages, .byEar], asked: [Subject] = [.notes, .chords, .theory, .solo]
     private let question = "How did it go?", place = "Where was it? Tap the place, or play its key"
     /// Each exercise at once in time, and short.
-    private static let own: [Subject: String] = [.rhythm: #""rhythm":{"practice":"Off"}"#, .technique: #""technique":{"practice":"Off"}"#, .harmony: #""harmony":{"practice":"Off"}"#, .passages: #""playing":{"practice":"Off"}"#,
+    private static let own: [Subject: String] = [.rhythm: #""rhythm":{"practice":"Off"}"#, .technique: #""technique":{"practice":"Off"}"#, .harmony: #""harmony":{"practice":"Off","isFree":false}"#, .passages: #""playing":{"practice":"Off"}"#,
                                                  // What is looked for in free tempo is not asked about.
                                                  .byEar: #""byEar":{"isFree":false}"#,
                                                  // More than one note: of a single one there is no place to mark.
@@ -56,7 +56,7 @@ import Testing
 
     /// Of the panel nothing hangs over the edge or lies on something else.
     private func look(_ app: Visit, _ place: SourceLocation = #_sourceLocation) {
-        let faults = app.drawn.faults.filter { fault in ["Correct", "Incorrect", "Back", "Confirm", "Continue"].contains { fault.hasPrefix($0 + " ") || fault.contains("\"\($0)\"") } }
+        let faults = app.drawn.faults.filter { fault in ["Correct", "Incorrect", "Skip", "Back", "Confirm", "Continue"].contains { fault.hasPrefix($0 + " ") || fault.contains("\"\($0)\"") } }
         #expect(faults.isEmpty, sourceLocation: place)
     }
 
@@ -77,7 +77,7 @@ import Testing
 
     // MARK: Sheet music
 
-    /// The exercise stops and says nothing. Incorrect by the left pedal, a tap on the music marks the place, the middle pedal confirms: then the app's verdict stands beside the player's, and the next exercise is counted off.
+    /// The exercise stops and says nothing. Incorrect by the left pedal, a tap on the music marks the place, the middle pedal confirms: then the app's verdict stands beside the player's, and it goes on.
     func sheetMusic(_ subject: Subject) async throws {
         let app = try await open(subject)
         try await waitForQuestion(app)
@@ -95,8 +95,8 @@ import Testing
         look(app)
         Drawn.step("pedal")
         try await app.wait(6, "it does not go on") { isGone(app) }
-        // What the app plays first has no count.
-        if subject != .byEar { try await app.see("Count ", begins: true, within: 6) }
+        // After what was wrong comes the same in free tempo, which has no count and waits for the first key, or something new with its count. What the app plays first has none.
+        if subject != .byEar { try await app.wait(6, "nothing comes after it") { app.one("Done", .button) != nil || app.one("Count ", begins: true) != nil } }
         try await app.close()
     }
 
@@ -117,6 +117,16 @@ import Testing
         try await waitForQuestion(app)
         Drawn.step("pedal right")
         try await app.wait(5, "the app's verdict") { told(app)?.hasPrefix("You: correct. The app: ") == true }
+        try await app.close()
+    }
+
+    /// Nobody has to say how it went: the next one comes without a word on it.
+    @Test(arguments: [Subject.keys, .chords, .solo]) func skipped(_ subject: Subject) async throws {
+        let app = try await open(subject)
+        try await waitForQuestion(app)
+        try await app.tap("Skip")
+        try await app.wait(6, "it does not go on") { app.one(question) == nil && isGone(app) }
+        #expect(told(app) == nil)
         try await app.close()
     }
 
@@ -188,7 +198,7 @@ import Testing
         let app = try await open(.notes)
         try await waitForQuestion(app)
         let before = Notices.shared.practised
-        try await Task.sleep(for: .seconds(3))
+        try await Task.sleep(for: .seconds(3))   // fixed wait: three seconds that may not count as practice
         #expect(Notices.shared.practised == before)
         Drawn.step("remove A")
         try await app.see("Keyboard disconnected", within: 10)
@@ -234,10 +244,10 @@ import Testing
 
     /// Keys in place of the pedals: they start, press the buttons, go on, and the pedal does nothing.
     @Test func keysInPlaceOfPedals() async throws {
-        let app = try await open(.keys, Drawn.upright, #""pedal":1021,"leftButton":1022,"rightButton":1108"#, waits: true), sign = "Press the key A0 to start. Press it again to pause."
+        let app = try await open(.keys, Drawn.upright, #""pedal":1021,"leftButton":1022,"rightButton":1108"#, waits: true), sign = "Press the play button in the top right (or the key A0) to start. Press it again to pause."
         try await app.see(sign)
         Drawn.step("pedal")
-        try await Task.sleep(for: .seconds(1))
+        try await Task.sleep(for: .seconds(1))   // fixed wait: the pedal may do nothing
         #expect(app.one(sign) != nil && app.one("Begin") != nil)
         Drawn.step("keys 21")
         try await app.see("Pause")

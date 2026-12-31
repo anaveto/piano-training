@@ -72,7 +72,7 @@ func again(_ sheet: Sheet, _ what: String) {
     } catch { check(false, "\(what): no file: \(error)") }
 }
 
-let files = Array(CommandLine.arguments.dropFirst(2)), engraver = Engraver(fonts: URL(fileURLWithPath: CommandLine.arguments[1]))!
+let files = Array(CommandLine.arguments.dropFirst(2)), engraver = Engraver.at(CommandLine.file(1))
 
 func drawn(_ sheet: Sheet, _ what: String, _ sign: NoteSign? = nil) {
     do {

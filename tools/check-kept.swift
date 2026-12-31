@@ -76,6 +76,8 @@ func turns(_ climb: [String: Any]) -> [(key: String, clean: Int?, failed: Int?)]
     // The files, as many entries as they had.
     func file(_ name: String) -> Any? { object(state.files[name]) }
     expect("\(name): your repertoire", repertoire.all.count == ((file("repertoire.json") as? [String: Any])?["pieces"] as? [Any])?.count ?? 0)
+    let paired = Keyboards(root.appending(path: "keyboards.json")).book, was = file("keyboards.json") as? [String: Any]
+    expect("\(name): the paired keyboards, each with its keys", paired.all.map(\.keys) == (was?["all"] as? [[String: Any]] ?? []).map { $0["keys"] as? Int } && paired.used == was?["used"] as? String, "\(paired)")
     expect("\(name): your books", books.all.count >= (file("books.json") as? [Any])?.count ?? 0)
     expect("\(name): the pieces that you named", known.count == (file("known.json") as? [Any])?.count ?? 0)
     // Their list opens the pages with what only an iPad has: here its entries by themselves.
@@ -211,6 +213,7 @@ let left: [(places: String, why: String)] = [
     ("practiceLong technique.groupsADay technique.keysADay technique.step playing.step playing.first playing.newKeys push.first push.confirms push.clean push.failed push.step push.alone push.fallen push.tries", "one exercise in one key at a time, up its ladder"),
     ("isTheory place met", "says what a training is, nobody chooses it"),
     ("theory.given", "Theory gives no first note"),
+    ("practiceShort practiceStall practiceGap practiceOpen", "a session has one length, what waited longest comes first, and what is weak keeps nothing new out"),
 ]
 
 /// Each value of an earlier version is another one than at first: it is read, and stands where it did or moves on.
@@ -285,6 +288,9 @@ func chosen(_ name: String, _ all: [String: Any], _ known: [String: [String]]) {
     let books = Books(root)
     books.put(Book(id: "own-book", title: "A book", composer: "Nobody", lines: ["Made up"], added: piece.added))
     try! Known.write([Known(id: "own-1", title: "Made up", composer: "Nobody", [.init(time: 0, key: 60, length: 0.5), .init(time: 0.5, key: 62, length: 0.5)])], root)
+    let keyboards = Keyboards(root.appending(path: "keyboards.json"))
+    keyboards.pair("ble:made-up-1", "Made-up piano"); keyboards.output = .keyboard
+    keyboards.pair("ble:made-up-2", "Made-up 25"); keyboards.refuse("usb:made-up-3")
     var files: [String: Any] = [:]
     for (path, data) in state(copy: root.deletingLastPathComponent().appending(path: root.lastPathComponent), at: root).files where !path.hasSuffix(".before") { files[path] = object(data) }
     let taken = Taken(id: "taken001", kind: .file, piece: "own-1", title: "Made up", composer: "Nobody", place: "Files", name: "made-up.musicxml", added: piece.added, work: "made0001")
@@ -304,8 +310,9 @@ func state(copy folder: URL, at root: URL) -> State {
 MainActor.assumeIsolated {
     let arguments = Array(CommandLine.arguments.dropFirst())
     defer { empty() }
-    if arguments.first == "make" { return make(URL(fileURLWithPath: arguments[1])) }
-    let made = try! FileManager.default.contentsOfDirectory(at: URL(fileURLWithPath: arguments[0]), includingPropertiesForKeys: nil).filter { $0.pathExtension == "json" }.sorted { $0.lastPathComponent.compare($1.lastPathComponent, options: .numeric) == .orderedAscending }
+    if arguments.first == "make" { return make(URL(fileURLWithPath: CommandLine.arguments[2])) }
+    let made = reading(CommandLine.arguments[1]) { try FileManager.default.contentsOfDirectory(at: CommandLine.file(1), includingPropertiesForKeys: nil) }.filter { $0.pathExtension == "json" }.sorted { $0.lastPathComponent.compare($1.lastPathComponent, options: .numeric) == .orderedAscending }
+    if made.isEmpty { stop("no version is kept in \(arguments[0]): it is tools/kept") }
     expect("there are versions to begin from", made.count > 5, "\(made.count)")
     for file in made { let name = "version " + file.deletingPathExtension().lastPathComponent, all = state(made: file); begin(name, all); begin(name + ", at midday", midday(all)) }
     for path in arguments.dropFirst() { let folder = URL(fileURLWithPath: path), name = "copy " + folder.lastPathComponent, all = state(copy: folder); begin(name, all); begin(name + ", at midday", midday(all)) }

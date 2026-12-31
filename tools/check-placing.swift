@@ -6,9 +6,10 @@ import Foundation
 setvbuf(stdout, nil, _IOLBF, 0)
 UserDefaults.standard.register(defaults: ["checkUp": true])
 nonisolated(unsafe) var failed = 0
-func expect(_ name: String, _ ok: Bool) { if !ok { failed += 1 }; print(ok ? "ok  " : "BAD ", name) }
+nonisolated(unsafe) var lookedAt = 0
+func expect(_ name: String, _ ok: Bool) { lookedAt += 1; if !ok { failed += 1 }; print(ok ? "ok  " : "BAD ", name) }
 let part = CommandLine.arguments.dropFirst().first ?? "", only = CommandLine.arguments.dropFirst(2).first
-@MainActor func home() -> URL { URL(fileURLWithPath: ProcessInfo.processInfo.environment["HOMEDIR"]!).appending(path: UUID().uuidString) }
+@MainActor func home() -> URL { ownFolder() }
 func percent(_ share: Double) -> Int { Int((100 * share).rounded()) }
 
 /// Answers for the training: right, wrong, or "I don't know".
@@ -139,6 +140,11 @@ let isLogged = ProcessInfo.processInfo.environment["LOGGED"] != nil
                     wrongs += right ? 0 : 1
                     return right ? [hit] : wrongs % 2 == 0 ? [Hit(key: hit.key + 1, on: hit.on + 0.3, off: hit.off + 0.3)] : []
                 }
+                // In free tempo another key is tried before each chord.
+                hand.tries = { [unowned hand] number, _ in
+                    let right = known[number] ?? isRight(number); known[number] = right
+                    return right ? [] : [hand.stranger(number)]
+                }
                 Log.on = isLogged
                 reader.start(settings, waiting: false)
                 hand.go(Clock.now + 1200) {
@@ -235,5 +241,6 @@ try MainActor.assumeIsolated {
     settle()
     for (name, run) in [("kinds", kinds), ("slips", slips), ("keys", keys), ("minutes", { minutes([.rhythm, .technique, .harmony, .leads, .keys], [0, 0.25, 0.5, 0.75, 1], isHeard: false) }), ("heard", { minutes([.rhythm, .harmony, .leads], [nil, 0.25, 0.5, 0.75, 1], isHeard: true) }), ("away", away), ("kept", kept)] as [(String, @MainActor () throws -> Void)] where part.isEmpty || part == name { print(name); try run() }
 }
+needs(lookedAt)
 print(failed == 0 ? "all right" : "\(failed) BAD")
 exit(failed == 0 ? 0 : 1)

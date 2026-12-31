@@ -49,7 +49,7 @@ struct Solo: Codable, Equatable {
     /// The automatic mode, as in Progressions.
     var chosen = false
     var first = 70
-    var most = 200
+    var most = 120
     var step = 5
 
     /// "I-V-vi-IV:tones", as they are listed.
@@ -121,6 +121,8 @@ struct SoloExercise {
     let count: Int
     /// In beats: a longer silence is a gap.
     private var rest = 3.0
+    /// The right hand's keys begin here, where both hands play: what lies below is not its line. On few keys there is one line, wherever it lies.
+    var middle = 60
 
     var beats: Double { Double(4 * bars) }
     /// Where something sounds first: the line that the app plays alone, or the first bar.
@@ -258,7 +260,7 @@ struct SoloExercise {
 
     /// The beats left before the user's part: those that are counted, or as many at the end of the app's four bars.
     func left(at beat: Double) -> Int? {
-        guard beat < 0 || !isUsers(beat) else { return nil }
+        guard count > 0, beat < 0 || !isUsers(beat) else { return nil }
         return (1...(way == .fours ? min(16, count) : count)).first { let next = beat.rounded(.down) + Double($0); return next >= 0 && next < beats && isUsers(next) }
     }
 
@@ -462,13 +464,24 @@ struct SoloExercise {
             for index in fits.indices.dropLast() where fits[index] == 0 && fits[index + 1] == 1 && abs(hits[index].key - hits[index + 1].key) == 1 && hits[index + 1].beat - hits[index].beat <= 1.05 { fits[index] = 1 }
         }
         /// The line between two beats: with both hands that of the right one, and of notes struck together the highest.
-        func line(_ from: Double, _ to: Double) -> [(hit: Hit, fit: Double)] {
-            let own = zip(hits, fits).filter { $0.0.beat >= from && $0.0.beat < to }, upper = own.filter { $0.0.key >= 60 }
-            var line: [(hit: Hit, fit: Double)] = []
-            for (hit, fit) in upper.isEmpty ? own : upper {
-                if let last = line.last, hit.beat - last.hit.beat < 0.12 { if hit.key > last.hit.key { line[line.count - 1] = (hit, fit) } } else { line.append((hit, fit)) }
+        /// `count`: so many notes are looked for. One that goes across the middle has them only with those below it: such a note is nearer to the one beside it in the line than to the
+        /// one struck under it. A chord of the left hand stands in for no note that is missing.
+        func line(_ from: Double, _ to: Double, count: Int? = nil) -> [(hit: Hit, fit: Double)] {
+            func top(_ all: [(Hit, Double)]) -> [(hit: Hit, fit: Double)] {
+                all.reduce(into: []) { line, own in
+                    if let last = line.last, own.0.beat - last.hit.beat < 0.12 { if own.0.key > last.hit.key { line[line.count - 1] = own } } else { line.append(own) }
+                }
             }
-            return line
+            let own = zip(hits, fits).filter { $0.0.beat >= from && $0.0.beat < to }, every = top(own), upper = top(own.filter { $0.0.key >= middle })
+            guard !upper.isEmpty, let count, upper.count != count, every.count == count else { return upper.isEmpty ? every : upper }
+            let isLine = every.indices.allSatisfy { index in
+                let hit = every[index].hit
+                guard hit.key < middle else { return true }
+                let beside = [index - 1, index + 1].filter(every.indices.contains).map { abs(every[$0].hit.key - hit.key) }.min() ?? 0
+                let under = own.filter { abs($0.0.beat - hit.beat) < 0.12 && $0.0.key < hit.key }.map { hit.key - $0.0.key }.min() ?? 13
+                return beside < under
+            }
+            return isLine ? every : upper
         }
         var result = Result(fits: fits, right: fits.reduce(0, +), count: fits.count, wrong: zip(hits, fits).filter { $1 == 0 }.map { max(0, $0.0.beat) })
         let share = result.count == 0 ? "no notes" : "\(Int(result.right)) of \(result.count) notes fit"
@@ -497,7 +510,7 @@ struct SoloExercise {
             var points = 0.0, there = 0
             let bars = Int(start / 4)..<bars
             for bar in bars {
-                let from = Double(4 * bar), line = line(from - 0.3, from + 3.7)
+                let from = Double(4 * bar), line = line(from - 0.3, from + 3.7, count: motif.beats.count)
                 func without() { result.wrong += moments.filter { $0.to > from && $0.from < from + 4 }.map { max(from, $0.from) } }
                 guard line.count == motif.beats.count else {
                     without()

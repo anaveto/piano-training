@@ -99,7 +99,10 @@ struct VerdictPanel: View {
             switch verdict.stage {
             case .asked:
                 ActButton("Incorrect", .left, settings) { verdict.act(.left) }
-                words("How did it go?")
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 16) { words("How did it go?").layoutPriority(1); skip.buttonStyle(.tall) }
+                    VStack(spacing: 0) { words("How did it go?"); skip.font(.callout).buttonStyle(.borderless) }
+                }
                 ActButton("Correct", .right, settings) { verdict.act(.right) }
             case .marking:
                 ActButton("Back", .left, settings) { verdict.act(.left) }
@@ -117,6 +120,8 @@ struct VerdictPanel: View {
         .background(Color.card)
     }
 
+    private var skip: some View { Button("Skip") { verdict.skip() }.lineLimit(1).fixedSize().accessibilityHint("Goes on without your verdict") }
+
     private func words(_ text: String, _ more: String? = nil) -> some View {
         VStack(spacing: 2) {
             Text(text).font(.title3)
@@ -130,14 +135,18 @@ struct VerdictPanel: View {
 struct VerdictRows: Rowed {
     @Stored var settings
     var subject: Subject?
-    static let about = "After each exercise or answer you say first whether it was right, and if not, where it went wrong. Then the app shows its own verdict beside yours. In free tempo nothing is judged, so you are not asked. Only the app's counts for levels, tempo and Automatic practice."
+    static let about = "After each exercise or answer you say first whether it was right, and if not, where it went wrong. Then the app shows its own verdict beside yours. “Skip” leaves yours out. In free tempo nothing is judged, so you are not asked. Only the app's counts for levels, tempo and Automatic practice."
+
+    private func isJudged(_ subject: Subject) -> Bool {
+        switch subject { case .byEar: !settings.byEar.isFree; case .harmony: !settings.harmony.isFree; default: true }
+    }
 
     var rows: some Part {
         if let subject {
             Section {
-                // A melody that is looked for in free tempo is not judged as a whole.
-                When(subject != .byEar || !settings.byEar.isFree, "Free tempo", "off") { Toggle("Your own verdict first", Self.about, isOn: asks(subject)) }
-                Aside { if settings.asksVerdict(subject), subject != .byEar || !settings.byEar.isFree { nearness } }
+                // What is looked for in free tempo is not judged as a whole.
+                When(isJudged(subject), "Free tempo", "off") { Toggle("Your own verdict first", Self.about, isOn: asks(subject)) }
+                Aside { if settings.asksVerdict(subject), isJudged(subject) { nearness } }
             }
         } else {
             Section {

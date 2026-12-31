@@ -8,7 +8,7 @@ extension UITests {
         app.launchArguments = ["-checkUp", "NO", "-settings", "<" + Data(settings.utf8).map { String(format: "%02x", $0) }.joined() + ">"]
         app.launch()
         for name in ["add A"] + steps { step(name) }
-        see("Connected")
+        pair()
     }
 
     /// Without a keyboard no training that needs one opens; with it all do. A card opens and closes.
@@ -19,7 +19,7 @@ extension UITests {
         // Without a keyboard the trainings open, too: some of their questions are answered by a tap.
         XCTAssertTrue(training.isEnabled)
         step("add A")
-        see("Connected")
+        pair()
         open("Past 7 days")
         let row = app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH '7 days Chord notation'")).firstMatch
         XCTAssertTrue(row.waitForExistence(timeout: 5))
@@ -95,12 +95,12 @@ extension UITests {
         app.launchArguments = ["-checkUp", "NO"]
         app.launch()
         step("add A")
-        see("Connected")
+        pair()
         let own = app.buttons["Everything on the iPad"]
         sound { XCTAssertFalse(own.isSelected); own.tap() }
         app.terminate()
         app.launch()
-        see("Connected")
+        connected()
         sound {
             XCTAssertTrue(own.isSelected); shot("kept")
             // The sheet stays open while the iPad is turned, whole on the screen each time.
@@ -321,7 +321,7 @@ extension UITests {
         outside("all history")
         app.launchArguments += ["-targets", "<dict><key>technique</key><integer>10</integer></dict>"]
         app.launch()
-        see("Connected")
+        connected()
         open("Past 7 days")
         XCTAssertTrue(app.descendants(matching: .any).matching(NSPredicate(format: "label == '7 days Scales and exercises: 38 min'")).firstMatch.waitForExistence(timeout: 5))
         XCTAssertTrue(app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH 'Today Scales and exercises: ' AND label CONTAINS ' of 10 min'")).firstMatch.exists)
