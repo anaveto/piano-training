@@ -1,6 +1,7 @@
 #!/usr/bin/python3 -I
-"""python3 -I tools/test_faults.py: what tools/faults/plant.swift puts into a file, on a small program: asleep the faults change nothing, awake each one does what its line in the list says. Seconds; needs Xcode, no build of the app."""
-import importlib.util, os, subprocess, tempfile, unittest
+"""python3 -I tools/test_faults.py: what tools/faults/plant.swift puts into a file, on a small program: asleep the faults change nothing, awake each one does what its line in the list says;
+and which pushes to main the hook refuses, in a small repository. Seconds; needs Xcode, no build of the app."""
+import importlib.util, os, shutil, subprocess, tempfile, unittest
 from pathlib import Path
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -85,6 +86,83 @@ print(S(3).n, g(true), h([1]).count, k(true, true))
         found, run = self.planted("func f(_ a: Int) -> Int { a > 0 && 2...4 ~= a ? 1 : 0 }\nprint(f(1), f(3))\n")
         self.assertEqual(found, [("left out", "a > 0"), ("left out", "2...4 ~= a")])
         self.assertEqual([run(), run(2)], [["0", "1"], ["1", "1"]])
+
+
+class Push(unittest.TestCase):
+    """A repository with a file of rules and one of pages, main in another one, and the hook as it lies in .git/hooks."""
+    def setUp(self):
+        own = tempfile.TemporaryDirectory(); self.addCleanup(own.cleanup)
+        self.top, self.goal, self.held = own.name + "/tree", own.name + "/goal.git", own.name + "/held"
+        os.makedirs(self.top + "/tools"); os.makedirs(self.top + "/PianoTraining.xcodeproj")
+        shutil.copy(HERE + "/faults.py", self.top + "/tools/faults.py")
+        Path(self.top + "/PianoTraining.xcodeproj/project.pbxproj").write_text('x /* not in RuleTests */ = { membershipExceptions = (Page.swift, ); };')
+        self.git("init", "-q", "-b", "main"); self.git("remote", "add", "origin", self.goal)
+        self.write("Rule.swift", "func a() {}"); self.write("Page.swift", "func b() {}"); self.commit()
+        subprocess.run(["git", "clone", "-q", "--bare", self.top, self.goal], check=True); self.git("fetch", "-q", "origin")
+        shutil.copy(HERE + "/hooks/pre-push", self.top + "/.git/hooks/pre-push")
+
+    def git(self, *words, code=0):
+        r = subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t", "-c", "commit.gpgsign=false", *words], cwd=self.top, capture_output=True, text=True, env=dict(os.environ, HELD=self.held))
+        if code is not None: self.assertEqual(r.returncode, code, r.stderr)
+        return r
+
+    def write(self, name, *lines):
+        os.makedirs(self.top + "/PianoTraining", exist_ok=True); Path(f"{self.top}/PianoTraining/{name}").write_text("\n".join(lines) + "\n")
+
+    def commit(self):
+        self.git("add", "-A"); self.git("commit", "-q", "-m", "x")
+        return self.git("rev-parse", "HEAD").stdout.strip()
+
+    def is_in_main(self):
+        """What stands at hand is in main already, as if another one had brought it there."""
+        subprocess.run(["git", "--git-dir", self.goal, "fetch", "-q", self.top, "+HEAD:refs/heads/main"], check=True); self.git("fetch", "-q", "origin")
+
+    def push(self, to="main"):
+        """Whether it went through; else what was said."""
+        r = self.git("push", "origin", "HEAD:refs/heads/" + to, code=None)
+        return True if r.returncode == 0 else r.stderr
+
+    def hold(self):
+        """What a run of faults.py leaves that found every fault in the lines of the branch."""
+        code = "import importlib.util as u; s = u.spec_from_file_location('f', 'tools/faults.py'); f = u.module_from_spec(s); s.loader.exec_module(f); f.keep(f.changed(['origin/main', *f.begun()]), set(f.ruled()))"
+        subprocess.run(["/usr/bin/python3", "-I", "-c", code], cwd=self.top, check=True, env=dict(os.environ, HELD=self.held))
+
+    def test_a_rule_that_no_run_has_shown_is_refused(self):
+        self.write("Rule.swift", "func a() {}", "func c() {}"); self.commit()
+        self.assertIn("Not pushed to main: 1 new lines in Rule.swift", self.push())
+
+    def test_a_rule_that_is_held_goes_in(self):
+        self.write("Rule.swift", "func a() {}", "func c() {}"); self.commit(); self.hold()
+        self.assertIs(self.push(), True)
+
+    def test_a_line_after_the_run_is_refused(self):
+        self.write("Rule.swift", "func a() {}", "func c() {}"); self.commit(); self.hold()
+        self.write("Rule.swift", "func a() {}", "func c() {}", "func d() {}"); self.commit()
+        self.assertIn("2 new lines", self.push())
+
+    def test_main_merged_in_asks_for_no_other_run(self):
+        self.git("switch", "-q", "-c", "work"); self.write("Rule.swift", "func a() {}", "func c() {}"); self.commit(); self.hold()
+        self.git("switch", "-q", "main"); self.write("Other.swift", "func e() {}"); self.commit(); self.is_in_main()
+        self.git("switch", "-q", "work"); self.git("merge", "-q", "--no-edit", "main")
+        self.assertIs(self.push(), True)
+
+    def test_what_was_begun_before_the_rule_is_not_asked_for(self):
+        self.write("Rule.swift", "func a() {}", "func c() {}"); old = self.commit()
+        Path(self.top + "/tools/begun.txt").write_text(f"# begun\n{old} work\n{'1' * 40} gone\n"); self.commit()
+        self.assertIs(self.push(), True)
+        self.write("Rule.swift", "func a() {}", "func c() {}", "func d() {}"); self.commit()
+        self.assertIn("1 new lines", self.push())
+
+    def test_a_page_and_another_branch_go_through(self):
+        self.write("Page.swift", "func b() {}", "func f() {}"); self.commit()
+        self.assertIs(self.push(), True)
+        self.write("Rule.swift", "func a() {}", "func c() {}"); self.commit()
+        self.assertIs(self.push("work"), True)
+
+    def test_a_line_that_is_only_gone_goes_through(self):
+        self.write("Rule.swift", "func a() {}", "func c() {}"); self.commit(); self.is_in_main()
+        self.write("Rule.swift", "func a() {}"); self.commit()
+        self.assertIs(self.push(), True)
 
 
 if __name__ == "__main__": unittest.main()
