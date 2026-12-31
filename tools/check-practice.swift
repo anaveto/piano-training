@@ -319,15 +319,17 @@ func round(of climb: Climb, _ isClean: Bool) -> Climb.Turn { if case .free = cli
                         // Each progression gets easier with every time and in every key, up to somewhat more than what is wanted.
                         let item = course.begun ?? course.next(), group = Harmony.group(item)
                         let most = 1.3 * Double(course.goal(harmony: group)) / 60 / Harmony.pace(group)
-                        let skill = min(most, (plays[group] ?? player.speed / 250 * worse("\(block.subject.rawValue).\(course.part(of: item))")) * 1.02); plays[group] = skill
+                        var skill = plays[group] ?? player.speed / 250 * worse("\(block.subject.rawValue).\(course.part(of: item))")
+                        defer { plays[group] = skill }
                         if course.isPlacing {
-                            clock += 40; result = attempt(course.tempo(harmony: group), 54 * Harmony.pace(group) * skill)
+                            skill = min(most, skill * 1.02); clock += 40; result = attempt(course.tempo(harmony: group), 54 * Harmony.pace(group) * skill)
                             course.played(harmony: item, share: result)
                             break
                         }
                         guard var climb = course.climb(harmony: group) else { report.often.append("day \(number) \(item) again"); rounds = 3000; continue }
                         let id = Course.id(harmony: group)
                         while !climb.isOver, !isLate() {
+                            skill = min(most, skill * 1.02)
                             let tempo = Double(climb.tempo), turn = round(of: climb, tempo <= 60 * Harmony.pace(group) * skill * .random(in: 0.95...1.05))
                             clock += 32 * 60 / tempo + 3; practice.practise(); climb.seconds += 32 * 60 / tempo
                             _ = climb.count(turn, settings.push, isLate: Speeds.shared.climbs(today: id).filter { $0.key != climb.key }.reduce(climb.seconds) { $0 + $1.seconds } >= 600)
@@ -575,9 +577,9 @@ func round(of climb: Climb, _ isClean: Bool) -> Climb.Turn { if case .free = cli
         expect("right at least 72 % in each, and at most 95 % while there is something new \(easy + hard)", easy.isEmpty && hard.isEmpty)
         // Weak ones catch up: at the end the trainings lie nearer to each other than what they gained.
         let end = it.stages.last!.strengths, start = it.stages.first!.strengths
-        // Half a per cent in half a year of daily practice, less for whoever does not come every day.
+        // One per cent in half a year of daily practice, less for whoever does not come every day.
         let gained = end.values.min()! - start.values.min()!, came = Double((0..<days).count { player.minutes($0) > 0 }) / 168
-        expect("the weakest training gained \((1000 * gained).rounded() / 10) %", gained > 0.005 * came)
+        expect("the weakest training gained \((1000 * gained).rounded() / 10) %", gained > 0.01 * came)
     }
 }
 MainActor.assumeIsolated { go() }
