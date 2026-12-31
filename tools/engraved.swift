@@ -11,7 +11,16 @@
 import CoreGraphics
 import Foundation
 let args = [""] + CommandLine.arguments.dropFirst(2)
-let doc = CGPDFDocument(URL(fileURLWithPath: args[1]) as CFURL)!
+guard CommandLine.arguments.count > 1 else { stop("see the head of tools/engraved.swift") }
+func stop(_ why: String) -> Never { FileHandle.standardError.write(Data("engraved: \(why)\n".utf8)); exit(2) }
+guard args.count > (["json", "write"].contains(CommandLine.arguments[1]) ? 3 : 2) else { stop("a command, a PDF and what goes with them; see the head of tools/engraved.swift") }
+guard let doc = CGPDFDocument(URL(fileURLWithPath: args[1]) as CFURL) else { stop("no PDF: \(args[1])") }
+/// FROM-TO, as far as the file goes.
+func range() -> [Int] {
+    let own = args[2].split(separator: "-").compactMap { Int($0) }
+    guard let from = own.first, let to = own.last, 1...max(1, to) ~= from, from <= doc.numberOfPages else { stop("no pages \(args[2]) in a file of \(doc.numberOfPages)") }
+    return [from, min(to, doc.numberOfPages)]
+}
 /// Pages one after the other, each in the metre of the one before.
 func read(_ pages: [Int]) -> [EngravedPage] {
     pages.reduce(into: []) { out, n in out.append(EngravedPage(doc.page(at: n)!, metre: out.last?.systems.last?.metre)) }
@@ -20,7 +29,7 @@ func read(_ pages: [Int]) -> [EngravedPage] {
 func doubts(_ pages: [Int], showsAll: Bool) {
     var time = Sheet.Time()
     var bad = 0, bars = 0, notes = 0
-    let range = Array(pages[0]...min(pages.last!, doc.numberOfPages))
+    let range = Array(pages[0]...pages.last!)
     for (n, page) in zip(range, read(range)) {
         for (i, system) in page.systems.enumerated() {
             if let own = system.time { time = own }
@@ -203,11 +212,11 @@ func same() {
 
 switch CommandLine.arguments[1] {
 case "same": same()
-case "doubts": doubts(args[2].split(separator: "-").map { Int($0)! }, showsAll: args.count > 3)
+case "doubts": doubts(range(), showsAll: args.count > 3)
 case "pieces":
-    let range = args[2].split(separator: "-").map { Int($0)! - 1 }, began = Date(), all = EngravedPiece.all(doc, Array(range[0]...range.last!))
+    let own = range(), began = Date(), all = EngravedPiece.all(doc, Array(own[0] - 1...own[1] - 1))
     for one in all { print(one.name, one.about + ", \(one.sheet.bars.flatMap(\.voices).flatMap(\.events).reduce(0) { $0 + $1.pitches.count }) notes, doubtful \(one.doubts)") }
     print(all.count, "pieces,", String(format: "%.1f s", Date().timeIntervalSince(began)))
-case "json": json(args[2].split(separator: "-").map { Int($0)! })
+case "json": json(range())
 default: write()
 }
