@@ -250,7 +250,7 @@ struct FingerStage: View {
             .font(.title3)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .onChange(of: line) { showsLoose = false }
-        } else if trainer.isEmpty { Text("There are no passages for this.").font(.title2) }
+        } else if trainer.isEmpty { Text(settings.room.isWhole ? "There are no passages for this." : settings.room.nothing + ".").font(.title2) }
     }
 
     private var isAtSpeed: Bool { [.compare, .play].contains(trainer.phase) }

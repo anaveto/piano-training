@@ -1562,12 +1562,14 @@ extension Course {
 
     /// Counts what was played with a partner. `isGood`: near enough together, with enough of the notes, and back after each slip. Two good ones in a row, or as
     /// many as are set, are firm. `notes`: how much of the user's part came in time, by which the music gets harder or easier. `isSlow`: at a tempo that the user
-    /// set and that is slower than the one that the step has by itself, which the last step to being known needs.
-    func played(others item: String, mark: String, level given: Double, isGood: Bool, notes: Double, together: Double, isSlow: Bool = false) {
+    /// set and that is slower than the one that the step has by itself, which the last step to being known needs. `isInstead`: the tune, on keys on which the piano part
+    /// does not lie: it says nothing about how hard that part may be.
+    func played(others item: String, mark: String, level given: Double, isGood: Bool, notes: Double, together: Double, isSlow: Bool = false, isInstead: Bool = false) {
         see(pages: [mark])
         if isPlacing { return placed(item, isGood ? 1 : min(0.6, notes * together)) }
         note(isGood)
         count(of: item, isClean: isGood)
+        if isInstead { return answer(item, right: isGood, quick: !isSlow || self[item].steps + 1 < needed - 1) }
         // Music that is easier or harder than the level asked for says less about it.
         let own = saved.levels?["~others"] ?? duetLevel(.strict), step = notes < 0.6 ? -0.4 : notes < 0.75 ? -0.15 : isGood ? 0.2 : notes > 0.9 ? 0.05 : 0
         let new = min(10, max(1, own + (step > 0 && given < own - 1 || step < 0 && given > own + 1 ? step / 2 : step)))

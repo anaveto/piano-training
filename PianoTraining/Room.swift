@@ -58,6 +58,8 @@ struct Room: Equatable, Hashable {
     }
     /// And where bars need so many keys.
     func needs(_ needed: Int) -> String { "These bars need \(needed) keys, and the keyboard in use has \(keys)." }
+    /// Nothing is there for what is chosen.
+    var nothing: String { "Nothing of this lies on the \(keys) keys of the keyboard in use" }
     var none: String { "None of your pieces lies on the \(keys) keys of the keyboard in use." }
     /// Where any key counts, and the right hand's keys begin at this one: with a place for both hands on the keys as they are now.
     @MainActor func split(_ key: Int) -> Int {

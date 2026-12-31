@@ -82,6 +82,8 @@ struct OthersExercise {
     private(set) var tempo: Double
     /// Slower than the app would have it, by the user's own choice: the step does not get known by it.
     private(set) var isSlow = false
+    /// The user has the tune because the piano part goes farther than the keys: how hard the next music is stays as it was.
+    var isInstead = false
     /// The page: the user's part, and the partner's staff above it.
     let sheet: Sheet
     var above: Sheet?
@@ -336,7 +338,7 @@ struct OthersExercise {
     // MARK: With a band
 
     /// A tune for the band, of those that the user's choices leave, and first one that was not played yet.
-    static func band(_ stage: Int, _ own: Others, of book: LeadBook, tempo: Double, turn: Int, swings: [String: Bool] = [:], at set: Double? = nil, isSeen: (String) -> Bool) -> OthersExercise? {
+    static func band(_ stage: Int, _ own: Others, of book: LeadBook, tempo: Double, turn: Int, swings: [String: Bool] = [:], at set: Double? = nil, on room: Room = .whole, isSeen: (String) -> Bool) -> OthersExercise? {
         typealias Place = (tune: Int, extract: Int)
         let style = own.style.flatMap { kind in Others.styles.first { $0.kind == kind } }, isOpen = own.tunes.isEmpty
         let all = book.tunes.indices.filter { isOpen || own.tunes.contains(book.tunes[$0].id) }.flatMap { tune in
@@ -347,7 +349,7 @@ struct OthersExercise {
         func some(_ list: [Place], _ least: Int, _ fits: (Place) -> Bool) -> [Place] { let some = list.filter(fits); return some.count >= least ? some : list }
         let near = some(some(all, 1) { place in style.map { $0.suits(Style.counted(bars(place).time)) } ?? true }, isOpen ? 10 : 1) { own.takes(bars($0).sharps) }
         let open = near.filter { !isSeen("w:\(book.tunes[$0.tune].id):\($0.extract)") }, left = open.isEmpty ? near : open, keys = own.keys.sorted()
-        for number in 0..<min(8, left.count) {
+        for number in 0..<min(room.isWhole ? 8 : 20, left.count) {
             let place = left[abs((turn &+ number) &* 7919) % left.count], tune = book.tunes[place.tune], here = bars(place)
             // As long as the user wants it: from its whole song, where that is there.
             var played = here
@@ -358,7 +360,7 @@ struct OthersExercise {
                 played = song.extract(from..<from + count, level: tune.level)
             }
             let key = own.takes(played.sharps) ? played.sharps : keys[abs(turn) % keys.count]
-            if var made = OthersExercise(band: tune, played, "\(place.extract)", sharps: key, stage: stage, tempo: set ?? tempo, turn: turn, swings: swings[tune.id], style: style, hasTune: own.part == .tune) {
+            if var made = OthersExercise(band: tune, played, "\(place.extract)", sharps: key, stage: stage, tempo: set ?? tempo, turn: turn, swings: swings[tune.id], style: style, hasTune: own.part == .tune), made.fits(room) {
                 made.isSlow = made.tempo < 0.95 * tempo
                 return made
             }

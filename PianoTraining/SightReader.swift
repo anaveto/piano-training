@@ -326,7 +326,7 @@ final class SightReader {
         (asked, repeated, deck) = ([:], nil, [])
         while passages.count < ahead, more() {}
         guard !passages.isEmpty else {
-            if !settings.room.isWhole, report == nil { report = "Nothing of this lies on the \(settings.keyCount) keys of the keyboard in use" }
+            if !settings.room.isWhole, report == nil { report = settings.room.nothing }
             return log.notice("\(self.course.subject.rawValue, privacy: .public) does not begin: no exercise")
         }
         tellClimb()

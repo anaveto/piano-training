@@ -32,6 +32,8 @@ final class Duettist {
 
     @ObservationIgnored private var item: String?
     @ObservationIgnored private var run: OthersRun?
+    /// There is no music for what is chosen, or none that lies on the keys.
+    private(set) var isEmpty = false
     /// What the player is told on few keys.
     var octaves: String? { exercise.flatMap { Room.octaves($0.lift(on: settings.room)) } }
     @ObservationIgnored private var tallies: [String: Tally] = [:]
@@ -140,6 +142,7 @@ final class Duettist {
 
     private func choose() {
         let own = settings.others
+        defer { isEmpty = exercise == nil }
         turn += 1
         (faults, isPast) = ([:], false)
         if settings.autoOthers {
@@ -158,20 +161,34 @@ final class Duettist {
 
     private func made(_ step: OthersStep, _ stage: Int, level: Double, share: Double) -> OthersExercise? {
         let set = settings.autoOthers && settings.others.fixed > 0 ? Double(settings.others.fixed) : nil
-        for _ in 0..<12 {
-            defer { turn += 1 }
-            if step == .band {
-                if let made = OthersExercise.band(stage, settings.others, of: .shared, tempo: (100 * share).rounded(), turn: turn, swings: settings.leads.swings, at: set, isSeen: course.isSeen) { return made }
-                continue
+        let own = settings.others, room = settings.room
+        var ways = [(own: own, tries: room.isWhole ? 12 : own.part == .any ? 6 : 60)], tune = own
+        tune.part = .tune
+        // Most piano parts go farther than few keys do: the user then has the tune, and the app the piano. Automatic practice goes on with any tune where the chosen music has none.
+        if !room.isWhole, own.part == .any { ways.append((tune, 12)) }
+        (tune.partners, tune.pieces, tune.tunes) = ([], [], [])
+        if !room.isWhole, settings.autoOthers { ways.append((tune, 40)) }
+        for (chosen, tries) in ways {
+            for _ in 0..<tries {
+                defer { turn += 1 }
+                guard var made = made(step, stage, chosen, level: level, share: share, at: set), made.fits(room) else { continue }
+                made.isInstead = chosen.part != own.part
+                return made
             }
-            guard let (number, cut) = Duets.shared.choose(step, stage, level: level, turn: turn, settings.others, isSeen: course.isSeen) else { break }
-            do {
-                let (piece, music) = try Duets.shared.taken(number, cut, settings.others)
-                if let made = OthersExercise(step, stage, piece, cut, music, curves: Duets.shared.curves, turn: turn, tempo: share, at: set) { return made }
-                log.notice("no exercise \(step.rawValue, privacy: .public):\(stage) from \(Duets.mark(piece, cut), privacy: .public)")
-            } catch { log.error("\(Duets.shared.pieces[number].id, privacy: .public): \(error, privacy: .public)") }
         }
         log.error("nothing to play for \(step.rawValue, privacy: .public):\(stage)")
+        return nil
+    }
+
+    /// One try, with what is chosen.
+    private func made(_ step: OthersStep, _ stage: Int, _ own: Others, level: Double, share: Double, at set: Double?) -> OthersExercise? {
+        if step == .band { return OthersExercise.band(stage, own, of: .shared, tempo: (100 * share).rounded(), turn: turn, swings: settings.leads.swings, at: set, on: settings.room, isSeen: course.isSeen) }
+        guard let (number, cut) = Duets.shared.choose(step, stage, level: level, turn: turn, own, isSeen: course.isSeen) else { return nil }
+        do {
+            let (piece, music) = try Duets.shared.taken(number, cut, own)
+            if let made = OthersExercise(step, stage, piece, cut, music, curves: Duets.shared.curves, turn: turn, tempo: share, at: set) { return made }
+            log.notice("no exercise \(step.rawValue, privacy: .public):\(stage) from \(Duets.mark(piece, cut), privacy: .public)")
+        } catch { log.error("\(Duets.shared.pieces[number].id, privacy: .public): \(error, privacy: .public)") }
         return nil
     }
 
@@ -396,7 +413,7 @@ final class Duettist {
         (points, count) = (points + (result.gap == nil ? result.share : result.together) * Double(max(1, result.pairs)), count + max(1, result.pairs))
         tallies[group] = tallies[group, default: Tally()] + Tally(points: result.together * Double(max(1, result.pairs)), count: max(1, result.pairs))
         statistics.set(.others, tallies)
-        if let item { course.played(others: item, mark: exercise.mark, level: exercise.level, isGood: result.isGood, notes: result.share, together: result.together, isSlow: exercise.isSlow) }
+        if let item { course.played(others: item, mark: exercise.mark, level: exercise.level, isGood: result.isGood, notes: result.share, together: result.together, isSlow: exercise.isSlow, isInstead: exercise.isInstead) }
     }
 }
 

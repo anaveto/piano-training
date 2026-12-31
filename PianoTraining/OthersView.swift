@@ -236,7 +236,7 @@ struct OthersStage: View {
                     }
                 }.value
             }
-        }
+        } else if trainer.isEmpty { Text(settings.room.isWhole ? "There is no music for this." : settings.room.nothing + ".").font(.title2) }
     }
 
     /// The lines that fit, the one that is played among them.
