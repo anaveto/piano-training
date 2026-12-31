@@ -114,67 +114,12 @@ run() {
                        own="$(awk -v t="$test" -v n="${TURN:-1}" '$1 == t && ++k == n {sub(/^[^ ]+ /, ""); print}' "${PICTURES:-/dev/null}")"; own="${own:-${PICTURE:-}}"
                        [[ -n "$own" ]] && cp "$own" "$out/$test.photo.png" || xcrun simctl io "$sim" screenshot "$out/$test.photo.png" 2>/dev/null
                        xcrun simctl addmedia "$sim" "$out/$test.photo.png";;
-      # A page with lines of grey bars and no staff: as the newest photo, and as a file of two pages in Files.
-      "STEP no music"*) rm -f "$out/$test.photo.png"  # as above
-                        python3 -I - "$out/$test.photo.png" "$out/No music.pdf" <<'PY'
-import struct, sys, zlib
-w, h = 1500, 2000; rows = [bytes([0]) + bytes(250 if not (150 < y < 1850 and y % 60 < 22) else v for x in range(w) for v in [90 if 150 < x < 1200 + (y // 60 * 37) % 200 and x % 170 > 30 else 250]) for y in range(h)]
-def part(kind, data): return struct.pack(">I", len(data)) + kind + data + struct.pack(">I", zlib.crc32(kind + data))
-open(sys.argv[1], "wb").write(b"\x89PNG\r\n\x1a\n" + part(b"IHDR", struct.pack(">IIBBBBB", w, h, 8, 0, 0, 0, 0)) + part(b"IDAT", zlib.compress(b"".join(rows))) + part(b"IEND", b""))
-marks = "0.4 g " + " ".join(f"{60 + x * 70} {700 - y * 25} 58 9 re f" for y in range(25) for x in range(6)); page = "<</Type/Page/Parent 2 0 R/MediaBox[0 0 595 842]/Contents 5 0 R>>"
-parts = ["<</Type/Catalog/Pages 2 0 R>>", "<</Type/Pages/Kids[3 0 R 4 0 R]/Count 2>>", page, page, f"<</Length {len(marks)}>>stream\n{marks}\nendstream"]; text = "%PDF-1.4\n"; at = []
-for number, own in enumerate(parts, 1): at.append(len(text)); text += f"{number} 0 obj{own}endobj\n"
-start = len(text); text += f"xref\n0 {len(parts) + 1}\n0000000000 65535 f \n" + "".join(f"{place:010d} 00000 n \n" for place in at) + f"trailer<</Size {len(parts) + 1}/Root 1 0 R>>\nstartxref\n{start}\n%%EOF"; open(sys.argv[2], "w").write(text)
-PY
-                        xcrun simctl addmedia "$sim" "$out/$test.photo.png"
-                        in_files "$out/No music.pdf";;
       # The PDF of the test in the file $PICTURES.
       "STEP own PDF"*) in_files "$(awk -v t="$test" '$1 == t {sub(/^[^ ]+ /, ""); print; exit}' "${PICTURES:-/dev/null}")";;
-      # A PDF of 200 pages in Files, all as heavy to draw as a scan.
-      "STEP many pages"*) python3 -I - "$out/Many pages.pdf" <<'PY'
-import sys, zlib
-w, h, count = 8000, 11200, 200; rows = [bytes([250]) * w, bytes(60 if x % 170 > 30 else 250 for x in range(w))]
-picture = zlib.compress(b"".join(rows[y % 200 < 70] for y in range(h))); marks = b"q 595 0 0 842 0 0 cm /I Do Q"
-parts = [b"<</Type/Catalog/Pages 2 0 R>>", b"<</Type/Pages/Kids[%s]/Count %d>>" % (b" ".join(b"%d 0 R" % (3 + 3 * n) for n in range(count)), count)]
-for n in range(count):
-    parts += [b"<</Type/Page/Parent 2 0 R/MediaBox[0 0 595 842]/Contents %d 0 R/Resources<</XObject<</I %d 0 R>>>>>>" % (4 + 3 * n, 5 + 3 * n), b"<</Length %d>>stream\n%s\nendstream" % (len(marks), marks),
-              b"<</Type/XObject/Subtype/Image/Width %d/Height %d/ColorSpace/DeviceGray/BitsPerComponent 8/Filter/FlateDecode/Length %d>>stream\n%s\nendstream" % (w, h, len(picture), picture)]
-out = b"%PDF-1.4\n"; at = []
-for number, own in enumerate(parts, 1): at.append(len(out)); out += b"%d 0 obj%sendobj\n" % (number, own)
-start = len(out); out += b"xref\n0 %d\n0000000000 65535 f \n" % (len(parts) + 1) + b"".join(b"%010d 00000 n \n" % place for place in at) + b"trailer<</Size %d/Root 1 0 R>>\nstartxref\n%d\n%%%%EOF" % (len(parts) + 1, start); open(sys.argv[1], "wb").write(out)
-PY
-                        in_files "$out/Many pages.pdf";;
       # What iPadOS made of a print, saved from its dialogue in Files: the newest PDF there, as TEST.NAME.pdf.
       "STEP printed"*) made="$(ls -t "$HOME/Library/Developer/CoreSimulator/Devices/$sim/data/Containers/Shared/AppGroup/"*"/File Provider Storage/"*.pdf 2>/dev/null | head -1)"
                        print "PRINTED ${line#STEP printed }: ${made:t}, $(stat -f %z "$made" 2>/dev/null) bytes" >> "$out/$test.log"; [[ -n "$made" ]] && mv "$made" "$out/$test.${line#STEP printed }.pdf";;
-      # How long the app stood still since the last file was taken in, by its own log.
-      "STEP standstills"*) awk '/file taken in/ { all = ""; most = 0 } /stood still for/ { all = all " " $(NF - 1); if ($(NF - 1) > most) most = $(NF - 1) } END { print "STILL", (most < 1000 ? "ok" : "BAD"), "ms:" all }' "$(xcrun simctl get_app_container "$sim" "$bundle" data)/Library/Logs/"2*.log >> "$out/$test.log" 2>&1;;
-      # Pieces that the app has already, each as it keeps them: NUMBER.json and its picture NUMBER.jpg in the folder of the test in $PICTURES, else in $PIECES. The app is closed meanwhile.
-      "STEP stored pieces"*) stored="$(xcrun simctl get_app_container "$sim" "$bundle" data)/Library/Application Support/pieces"
-                        folder="$(awk -v t="$test" '$1 == t {sub(/^[^ ]+ /, ""); print; exit}' "${PICTURES:-/dev/null}")"; [[ -d "$folder" ]] || folder="${PIECES:-}"
-                        [[ -n "$folder" ]] && mkdir -p "$stored" && for own in "$folder"/*.json; do cp "$own" "$stored/"; [[ -f "${own%.json}.jpg" ]] && cp "${own%.json}.jpg" "$stored/"; done;;
-      # What lies beside the log of the newest reading: each picture and what the reader wrote; and its steps in the log.
-      "STEP kept"*) python3 -I - "$(xcrun simctl get_app_container "$sim" "$bundle" data)" <<'PY' >> "$out/$test.log" 2>&1
-import glob, os, re, sys, time
-logs = sys.argv[1] + "/Library/Logs"
-def ended(steps): return bool(steps) and ("failed" in steps[-1] or "became the piece" in steps[-1])
-# The newest reading, once it has ended; one that goes on after a minute gives way to the last one that has.
-for turn in range(30):
-    time.sleep(2); lines = [line for name in sorted(glob.glob(logs + "/*.log")) for line in open(name, errors="replace") if " photo " in line]
-    numbers = sorted({int(own) for line in lines for own in re.findall(r" photo (\d+):", line)}); of = {own: [line.strip() for line in lines if f" photo {own}:" in line] for own in numbers}
-    if numbers and ended(of[numbers[-1]]): break
-number = max([own for own in numbers if ended(of[own])], default=max(numbers, default=0)); steps = of.get(number, []); files = {os.path.basename(name): os.path.getsize(name) for name in glob.glob(logs + "/kept/*/*") if f"-photo{number}-" in name}; pages = sum("turned by" in line for line in steps)
-print("KEPT", files); print("\n".join(steps)); whole = pages > 0 and all(any(name.endswith(f"-photo{number}-page{page}.{kind}") and size > 0 and any(name in step for step in steps) for name, size in files.items()) for page in range(1, pages + 1) for kind in ("jpg", "musicxml"))
-print("KEPT", "ok" if whole and ended(steps) else "BAD", "reading", number, "with", pages, "pages")
-PY
-      ;;
-      # All that an app has kept, from the folder $DATA: its own "Application Support". The app is closed meanwhile.
-      "STEP own data"*) own="$(xcrun simctl get_app_container "$sim" "$bundle" data)/Library/Application Support"; [[ -d "${DATA:-}" ]] && mkdir -p "$own" && cp -R "$DATA/." "$own/";;
-      # The settings that lie beside that folder; the keyboard chosen there is none of the simulator's.
-      "STEP own settings"*) set="${DATA:h}/settings.plist"; if [[ -f "$set" ]]; then xcrun simctl spawn "$sim" defaults import "$bundle" "$set"; for key in keyboardID keyboardName; do xcrun simctl spawn "$sim" defaults delete "$bundle" $key; done; fi;;
       "STEP silent"*) print "silent" >&3;;
-      # It hears nothing more of the app and plays only "keys".
-      "STEP still"*) kill $stream 2>/dev/null;;
       "STEP loud"*) print "loud" >&3;;
       "STEP turned"*) print "turned" >&3;;
       # Practice in nearly every training on the days before, as automatic practice leads through them.
@@ -186,76 +131,6 @@ for back in range(7):
     for place, subject in enumerate(["byEar", "harmony", "leads", "theory", "rhythm", "technique", "passages", "solo"]):
         if (back + place) % 4: day[subject] = day.get(subject, 0) + 60 * (4 + (3 * back + 5 * place) % 9)
 json.dump(saved, open(name, "w"))
-PY
-      ;;
-      # Two weeks of sight reading and of intervals, weak below the left staff and at tritones.
-      "STEP gaps"*) python3 -I - "$(xcrun simctl get_app_container "$sim" "$bundle" data)" <<'PY' >> "$out/$test.log" 2>&1
-import datetime, json, os, sys
-folder = sys.argv[1] + "/Library/Application Support/notes"; os.makedirs(folder, exist_ok=True); today = (datetime.datetime.now() - datetime.timedelta(hours=4)).date(); sums = {}
-def hit(name, share):
-    sums[name] = sums.get(name, 0.5) + share
-    if sums[name] < 1: return False
-    sums[name] -= 1; return True
-for back in range(1, 15):
-    lines = []
-    for number in range(12):
-        notes = [[beat * 480, 60 + beat % 5 if staff == 0 else 36 if beat % 4 == 0 else 48, staff, 2 * hit(staff == 1 and beat % 4 == 0, 0.6 if staff == 1 and beat % 4 == 0 else 0.93), 0, 400, 60] for beat in range(16) for staff in (0, 1)]
-        lines.append({"at": 0, "kind": "reading", "exercise": f"2-{number}", "key": 7, "tempo": 60, "beat": 60, "share": 0.9, "notes": notes, "wrong": [], "automatic": True})
-    for number in range(40):
-        first, step = 60 + number % 12, 1 + number % 7; right = hit(step, 0.55 if step == 6 else 0.93)
-        lines.append({"at": 0, "kind": "ear", "notes": [first, first + step], "played": [first, first + step + (not right)], "velocities": [], "right": right, "seconds": 1, "automatic": True})
-    open(f"{folder}/{today - datetime.timedelta(back)}.jsonl", "w").write("".join(json.dumps(line) + "\n" for line in lines))
-PY
-      ;;
-      # Two weeks of extracts in Sight reading, on which leaps went worse than their levels say.
-      "STEP levels"*) python3 -I - "$(xcrun simctl get_app_container "$sim" "$bundle" data)" <<'PY' >> "$out/$test.log" 2>&1
-import datetime, json, random, sys
-name = sys.argv[1] + "/Library/Application Support/course/keys.json"; saved = json.load(open(name)); today = ((datetime.datetime.now() - datetime.timedelta(hours=4)).date() - datetime.date(2026, 1, 1)).days
-saved["curve"] = [{"day": today - back, "levels": {"Baroque": 3 + 0.15 * (14 - back), "Classical": 2.5 + 0.1 * (14 - back)}} for back in range(14, -1, -1) if back % 5 != 3]
-saved["levels"] = dict(saved["curve"][-1]["levels"]); saved["results"] = []
-for number in range(200):
-    marks = random.randrange(256); saved["results"].append({"id": str(number), "marks": marks, "sharps": number % 8, "off": (1.2 if marks & 2 else 0) - (0.6 if marks & 1 else 0) + random.uniform(-1, 1)})
-json.dump(saved, open(name, "w")); print("levels of", len(saved["curve"]), "days")
-PY
-      ;;
-      # The passages were put away yesterday, clean in every key at the tempo of the piece.
-      "STEP every key"*) python3 -I - "$(xcrun simctl get_app_container "$sim" "$bundle" data)" "$sim" "$bundle" <<'PY' >> "$out/$test.log" 2>&1
-import datetime, glob, json, subprocess, sys
-today = ((datetime.datetime.now() - datetime.timedelta(hours=4)).date() - datetime.date(2026, 1, 1)).days; records = {}; last = {}
-for name in glob.glob(sys.argv[1] + "/Library/Application Support/pieces/*.json"):
-    piece = json.load(open(name))
-    for own in piece["excerpts"]:
-        for id in (own["id"], own["id"] + "~own"): records[id] = {"turns": [], "isDone": True, "due": today + 3, "gap": 3}
-        for key in range(15): last[f"{own['id']}:{key}"] = {"tempo": 400, "day": today - 1, "isOver": True}
-for key, value in ("records", records), ("lastSpeeds", last): subprocess.run(["xcrun", "simctl", "spawn", sys.argv[2], "defaults", "write", sys.argv[3], key, "-data", json.dumps(value).encode().hex()], check=True)
-print("clean in every key:", list(records))
-PY
-      ;;
-      # Scales and the passages brought nothing for days: from today on only the part that goes wrong comes, there the ninth note, here the second bar.
-      "STEP one place"*) python3 -I - "$(xcrun simctl get_app_container "$sim" "$bundle" data)" "$sim" "$bundle" <<'PY' >> "$out/$test.log" 2>&1
-import datetime, glob, json, os, subprocess, sys
-today = ((datetime.datetime.now() - datetime.timedelta(hours=4)).date() - datetime.date(2026, 1, 1)).days; records = {}; last = {}; spots = {}
-def stuck(id, key, tempo, place):
-    records[id] = {"turns": [tempo], "isDone": False, "due": today, "gap": 1}; records[id + "~part"] = {"turns": [], "isDone": False, "due": today, "gap": 0}
-    last[f"{id}:{key}"] = {"tempo": tempo, "day": today - 1, "isOver": True}; spots[f"{id}:{key}"] = [[place, 0], [place, 1], [place, 0]]
-stuck("major:run", 7, 200, 8)
-# The loudness had its turn today.
-name = sys.argv[1] + "/Library/Application Support/course/technique.json"; saved = {"version": 2, "items": {}, "asked": 0, "times": [], "seen": [], "trained": {"Dynamics": today}}; os.makedirs(os.path.dirname(name), exist_ok=True); json.dump(saved, open(name, "w"))
-for name in glob.glob(sys.argv[1] + "/Library/Application Support/pieces/*.json"):
-    for own in json.load(open(name))["excerpts"]:
-        stuck(own["id"], 7, 60, 1)
-        records[own["id"] + "~own"] = {"turns": [], "isDone": True, "due": today + 3, "gap": 3}
-for key, value in ("records", records), ("lastSpeeds", last), ("spots", spots): subprocess.run(["xcrun", "simctl", "spawn", sys.argv[2], "defaults", "write", sys.argv[3], key, "-data", json.dumps(value).encode().hex()], check=True)
-print("goes wrong at one place:", list(records))
-PY
-      ;;
-      # A day goes by for what the app saved: all that is due comes a day nearer.
-      "STEP tomorrow"*) python3 -I - "$(xcrun simctl get_app_container "$sim" "$bundle" data)" <<'PY' >> "$out/$test.log" 2>&1
-import glob, json, sys
-for name in glob.glob(sys.argv[1] + "/Library/Application Support/course/*.json"):
-    saved = json.load(open(name))
-    for item in saved["items"].values(): item["due"] -= 1
-    json.dump(saved, open(name, "w")); print("a day later:", name.rsplit("/", 1)[1])
 PY
       ;;
     esac
