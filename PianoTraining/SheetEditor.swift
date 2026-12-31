@@ -70,6 +70,7 @@ struct SheetEditor: View {
     @State private var places = BarPlaces()
     @State private var lines = Lines()
     @State private var zoom = Zoom()
+    @State private var calm: Calm?
     /// "From here to…" waits for the last note.
     @State private var waits = false
     /// What is chosen from one note to another, or from one bar to another, and which of its ends moves.
@@ -122,8 +123,9 @@ struct SheetEditor: View {
     @State private var width = 1000.0
     private var isBeside: Bool { isAcross ? besideAcross : besideUpright }
 
-    /// `old`: what was chosen when the finger came.
-    private struct Hold { let spot: Spot, before: Spot?, old: Pick; var isMoved = false }
+    private struct Hold { let spot: Spot, before: Spot?; var isMoved = false }
+    /// What was chosen, and what waited for a note, when a finger came to rest.
+    private struct Calm { let pick: Pick, keys: Keys, cursor: Spot?, span: (id: String, from: Spot)?, waits: Bool, said: String? }
     @MainActor @Observable fileprivate final class Lines { var frames: [Int: CGRect] = [:] }
     private struct Seen: Equatable { let count: Int, bar: Int }
     private struct Moment { let name: String, sheet: Sheet, cursor: Spot?, fixes: ScanFixes }
@@ -644,7 +646,7 @@ struct SheetEditor: View {
     private func giveBack() {
         if let own = dragged { (sheet, pick, dragged) = (own.sheet, own.pick, nil) }
         if let own = pulled { (pick, pulled) = (own.start, nil) }
-        if let own = holding { (pick, holding) = (own.old, nil) }
+        if let own = calm { (pick, keys, cursor, span, waits, said, calm, holding) = (own.pick, own.keys, own.cursor, own.span, own.waits, own.said, nil, nil) }
     }
 
     @ViewBuilder private func row(_ page: Page, _ row: Page.Row, _ isBeside: Bool) -> some View {
@@ -747,7 +749,12 @@ struct SheetEditor: View {
 
     /// A finger that rests on a note chooses from there to where it goes; without moving, from the note that was chosen before. Elsewhere it chooses bars.
     private func hold(_ point: CGPoint, _ phase: Pull.Phase) -> Bool {
-        if phase == .broken { giveBack(); return true }
+        switch phase {
+        case .began: calm = Calm(pick: pick, keys: keys, cursor: cursor, span: span, waits: waits, said: said)
+        case .moved: break
+        case .ended: calm = nil
+        case .broken: giveBack(); return true
+        }
         guard keys == .change, let page, let (number, at, width) = line(at: point), let frame = lines.frames[number] else { return false }
         let line = sheetLine(page.plate, number), hit = line.hit(at, width: width, reach: phase == .began ? 2.5 : 12)
         switch phase {
@@ -757,7 +764,7 @@ struct SheetEditor: View {
             // In a chosen bar only right on a note: beside it the bars are meant.
             guard frame.contains(point), let spot = pick.bars?.contains(hit.bar) == true ? line.hit(at, width: width, reach: 1.2).spot : hit.spot else { return false }
             (said, span, waits) = (nil, nil, false)
-            holding = Hold(spot: spot, before: pick.bars == nil && pick.notes.count == 1 ? pick.notes.first : nil, old: pick)
+            holding = Hold(spot: spot, before: pick.bars == nil && pick.notes.count == 1 ? pick.notes.first : nil)
             UIImpactFeedbackGenerator(style: .medium).impactOccurred()
             pick = Pick([spot])
         case .moved: if let own = holding, let to = hit.spot, to != own.spot { holding?.isMoved = true; pick = sheet.choice(from: own.spot, to: to) }

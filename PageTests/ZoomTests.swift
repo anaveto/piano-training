@@ -136,6 +136,42 @@ private extension CGPoint { var box: CGRect { CGRect(origin: self, size: .zero).
         try await app.close()
     }
 
+    /// A sign that waits for its last note still waits, also when the first finger had come to rest: the page is made larger just to reach that note.
+    @Test(arguments: [0.0, 0.6]) func aSignGoesOnWaiting(_ rests: Double) async throws {
+        let page = try await Page(EditorTests.page), app = page.app, from = Spot(bar: 5, voice: 0, event: 0, pitch: 0), last = Spot(bar: 5, voice: 0, event: 2, pitch: 0)
+        try await app.touch(page.head(from))
+        try await app.tap("Slur")
+        #expect(app.said == "Tap the note where it ends.")
+        let at = try page.head(last), fingers: [FingerIndex] = [.rightThumb, .rightIndex]
+        try await app.hand.fingerDown([fingers[0]], at: [at])
+        try await app.hand.wait(rests)
+        try await app.hand.fingerDown([fingers[1]], at: [CGPoint(x: at.x, y: at.y + 60)])
+        try await app.hand.fingerMove(fingers, to: [CGPoint(x: at.x, y: at.y - 40), CGPoint(x: at.x, y: at.y + 140)], duration: 0.3)
+        try await app.hand.fingerUp(fingers)
+        try await app.drawn.settle()
+        #expect(app.said == "Tap the note where it ends." && page.isUntouched && app.here.isEmpty)
+        try await app.touch(page.head(last))
+        #expect(app.here == ["Slur C–E"], "\(app.here)")
+        try await app.close()
+    }
+
+    /// Beside the notes the first finger had begun to choose bars: the chosen note is chosen again.
+    @Test func theBarsAreGivenBack() async throws {
+        let page = try await Page(EditorTests.page), app = page.app, own = Spot(bar: 5, voice: 0, event: 1, pitch: 0)
+        try await app.touch(page.head(own))
+        let state = app.state, bar = try app.middle("Bar 7"), fingers: [FingerIndex] = [.rightThumb, .rightIndex]
+        try await app.hand.fingerDown([fingers[0]], at: [bar])
+        try await app.hand.wait(0.6)
+        #expect(app.state != state)
+        try await app.hand.fingerDown([fingers[1]], at: [CGPoint(x: bar.x, y: bar.y + 60)])
+        try await app.hand.fingerMove(fingers, to: [CGPoint(x: bar.x, y: bar.y - 40), CGPoint(x: bar.x, y: bar.y + 140)], duration: 0.3)
+        try await app.hand.fingerUp(fingers)
+        try await app.drawn.settle()
+        #expect(app.state == state && page.isUntouched, "\(app.state ?? "nothing")")
+        #expect(try page.space() > 7)
+        try await app.close()
+    }
+
     // MARK: One finger does what it did
 
     /// Larger, one finger still scrolls, chooses, and moves a note, each by what is under it.

@@ -79,7 +79,10 @@ private struct ChoosesBars: ViewModifier {
             .contentShape(.rect)
             .gesture(SpatialTapGesture(coordinateSpace: .named(BarPlaces.space)).onEnded { chosen = .tapped(places.bar(at: $0.location, reach: 60), chosen) })
             .gesture(Pull { place, phase in
+                // With a second finger it is another gesture: what the first one chose is given back.
+                let phase = zoom?.isPinched == true && phase != .began ? .broken : phase
                 if phase == .began { isOther = other?(place, .began) == true }
+                if phase == .broken, other?(place, .broken) == true { return fixed = nil }
                 if isOther { if phase != .began { _ = other?(place, phase) } } else { pull(place, phase) { places.bar(at: place, reach: 60) } }
             })
             .overlay(alignment: .topLeading) { ends }
