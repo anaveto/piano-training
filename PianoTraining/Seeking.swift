@@ -77,7 +77,9 @@ struct Seeking {
         stood.append(step)
         // A tone of a chord once more, in another octave too, or one that is neither asked for nor wrong.
         func isMore(_ of: Int, _ left: Set<Int>) -> Bool { steps[of].count > 1 && match(key, steps[of], main.shift) != nil && match(key, left, main.shift) == nil }
-        if main.left != steps[step] ? isMore(step, main.left) : step > 0 && isSoon && isMore(step - 1, []) { sorts[number] = .right; return .right }
+        // Where each note needs its key, the next chord takes the one that it asks for.
+        func isAsked() -> Bool { octaves == .each && match(key, main.left, main.shift) != nil }
+        if main.left != steps[step] ? isMore(step, main.left) : step > 0 && isSoon && !isAsked() && isMore(step - 1, []) { sorts[number] = .right; return .right }
         if free[step].contains((key % 12 + 12) % 12), match(key, main.left, main.shift) == nil { sorts[number] = .right; return .right }
 
         var next: [Run] = [], ended: [Run] = []

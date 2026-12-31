@@ -176,6 +176,12 @@ import Testing
         #expect(after(4, .any).next == 1)
     }
 
+    /// Two chords with a tone in common, so fast that a key of the first one could still be coming: each has its own keys.
+    @Test func twoChordsInAHurry() {
+        let keys = [48, 64, 67, 72, 43, 62, 67, 71], all = keys.enumerated().reduce(into: Seeking([[48, 64, 67, 72], [43, 62, 67, 71]], octaves: .each)) { $0.hear($1.element, at: 0.04 * Double($1.offset)) }
+        #expect(all.isFound && all.share == 1 && all.stood == [0, 0, 0, 0, 1, 1, 1, 1] && all.sorts.allSatisfy { $0 == .right }, "\(all.stood) \(all.sorts)")
+    }
+
     /// Played on to the end with a wrong key on the way: after two seconds of silence it is heard once more by itself, and then found.
     @Test func playedOnToTheEnd() throws {
         let (reader, hand) = try reader(3)
