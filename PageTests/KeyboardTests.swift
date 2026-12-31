@@ -251,12 +251,12 @@ import Testing
         for step in ["stands", "loud", "perfect", "exact"] { Drawn.step(step) }
         try await app.scroll(to: Subject.technique.title, .button)
         try await app.tap(Subject.technique.title)
+        try await app.see("Start", within: 10)
+        try await app.tap("Start")
         try await app.see("Begin", within: 10)
         Drawn.step("pedal")
         try await app.see("Pause", within: 10)
-        func score() -> String? { app.all.compactMap(\.label).first { $0.contains(#/Score \d+ of|\d+% right|Accuracy \d+/#) && !$0.contains(#/Score 0 of|\b0% right/#) } }
-        try await app.wait(40, "nothing was played") { score() != nil }
-        #expect(score()!.contains(#/Score [1-9]\d* of|(9\d|100)% right|Accuracy (9\d|100)/#), "\(score()!)")
+        try await app.wait(40, "what was played in time is not in time") { app.all.contains { $0.label!.contains(#/Accuracy (9\d|100)%/#) } }
         picture(app, "its clock stands")
         Drawn.step("silent")
         try await end(app)
