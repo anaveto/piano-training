@@ -297,5 +297,9 @@ part("session") {
     let (on, off) = (second(false), second(true)); expect("Automatic practice: the other training comes \(on), and once it is switched off meanwhile \(off)", on && !off)
 }
 }
+// What was read for one exercise is let go again: all of this held 26 GB once, and this Mac stood still.
+var info = task_vm_info_data_t(), size = mach_msg_type_number_t(MemoryLayout<task_vm_info_data_t>.size / 4)
+_ = withUnsafeMutablePointer(to: &info) { $0.withMemoryRebound(to: integer_t.self, capacity: Int(size)) { task_info(mach_task_self_, task_flavor_t(TASK_VM_INFO), $0, &size) } }
+expect("at most \(info.ledger_phys_footprint_peak / 1_000_000) MB held at any time, 2000 are allowed", info.ledger_phys_footprint_peak > 0 && info.ledger_phys_footprint_peak < 2_000_000_000)
 print(failed == 0 ? "ALL OK" : "\(failed) FAILED")
 exit(failed == 0 ? 0 : 1)
