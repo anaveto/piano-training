@@ -76,14 +76,22 @@ extension Room {
 @MainActor enum Voiced {
     private static var found: [Int: [String: Bool]] = [:]
     private static var isAtWork = false
+    /// Those that asked while it was at work: they hear of it, too, and ask anew for another keyboard.
+    private static var waiting: [@MainActor () -> Void] = []
 
     /// Until it is known an item counts as one that does: the exercise itself is looked at when it comes.
     static func lies(_ item: String, on room: Room) -> Bool { room.keys >= 37 || found[room.keys]?[item] != false }
 
+    /// Nothing is left to be looked at.
+    static func knows(_ items: [String], on room: Room) -> Bool { room.keys >= 37 || items.allSatisfy { found[room.keys]?[$0] != nil } }
+
+    /// `done`: not where all is known already.
     static func measure(_ items: [String], on room: Room, then done: @escaping @MainActor () -> Void) {
-        let known = found[room.keys] ?? [:], left = items.filter { known[$0] == nil }
-        guard room.keys < 37, !left.isEmpty, !isAtWork else { return }
+        guard !knows(items, on: room) else { return }
+        waiting.append(done)
+        guard !isAtWork else { return }
         isAtWork = true
+        let known = found[room.keys] ?? [:], left = items.filter { known[$0] == nil }
         DispatchQueue.global(qos: .utility).async {
             let began = ProcessInfo.processInfo.systemUptime, lock = NSLock(), size = 200
             var own: [String: Bool] = [:]
@@ -96,7 +104,9 @@ extension Room {
                 MainActor.assumeIsolated {
                     found[room.keys, default: [:]].merge(own) { $1 }
                     isAtWork = false
-                    done()
+                    let all = waiting
+                    waiting = []
+                    all.forEach { $0() }
                 }
             }
         }

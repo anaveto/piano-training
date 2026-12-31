@@ -158,7 +158,7 @@ import Testing
     }
 
     /// Three octaves go to a keyboard with 37 keys and not to one with 25; more waits for more.
-    @Test func whatWaits() {
+    @Test func whatWaits() throws {
         func items(_ keys: Int) -> Set<String> { Set(Course(.technique, settings(keys), scratch.appending(path: UUID().uuidString)).path) }
         let sets = [25, 32, 37, 49, 61, 88].map(items)
         for (small, large) in zip(sets, sets.dropFirst()) { #expect(small.isSubset(of: large) && small.count < large.count) }
@@ -168,8 +168,8 @@ import Testing
         #expect(sets[0].contains(c) && !sets[0].contains(d) && sets[2].contains(d))
         // What the table says holds for the notes.
         for item in sets[0] {
-            let (group, key) = Drill.split(item)!, keys = Drill(group)!.fitted(in: key, Room(keys: 25)).hands(in: key).joined().joined().map(\.key)
-            if Drill(group)!.form != .reach { #expect(Room(keys: 25).fits(keys), "\(item)") }
+            let (group, key) = try #require(Drill.split(item)), drill = try #require(Drill(group)), keys = drill.fitted(in: key, Room(keys: 25)).hands(in: key).joined().joined().map(\.key)
+            if drill.form != .reach { #expect(Room(keys: 25).fits(keys), "\(item)") }
         }
     }
 
@@ -178,7 +178,15 @@ import Testing
         let items = Settings().harmony.items()
         for item in items.shuffled().prefix(400) { #expect(Voiced.isLying(item, Room(keys: 37)), "\(item)") }
         let small = Room(keys: 25)
-        await withCheckedContinuation { done in Voiced.measure(items, on: small) { done.resume() } }
+        // Two trainings ask at the same time, and both are told; what is known is not looked at again.
+        var told = 0, asked = 0
+        while !Voiced.knows(items, on: small) {
+            asked += 2
+            for _ in 0..<2 { Voiced.measure(items, on: small) { told += 1 } }
+            while told < asked { try await Task.sleep(for: .milliseconds(50)) }
+        }
+        Voiced.measure(items, on: small) { told += 1 }
+        #expect(told == asked)
         let left = items.filter { Voiced.lies($0, on: small) }
         #expect(left.count > items.count / 2 && left.count < items.count)
         #expect(left.shuffled().prefix(100).allSatisfy { Voiced.isLying($0, small) })
