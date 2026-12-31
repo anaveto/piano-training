@@ -36,6 +36,7 @@ struct PianoTrainingApp: App {
         WindowGroup {
             HomeView(courses: courses).environment(midi).environment(player).environment(statistics)
                 .overlay { NoticeView() }
+                .task { Pieces.shared.renew() }
                 .toggleStyle(SwitchToggleStyle(tint: .on))
                 .onOpenURL { Inbox.shared.file = $0 }
                 .onChange(of: Store.shared.settings.acts) { midi.acts = Store.shared.settings.acts }

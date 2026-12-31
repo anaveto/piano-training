@@ -122,6 +122,26 @@ import Testing
         #expect(Pieces(folder).listed.isEmpty && Pieces(folder).kept(own.id, "fingers") == nil)
     }
 
+    /// A ready score that a later version has right reaches the copy that was opened before, with its passages and what was played of it; one that the user changed stays, and so does one with other bars.
+    @Test func mendedScores() throws {
+        let folder = scratch.appending(path: UUID().uuidString), pieces = Pieces(folder)
+        func file(_ right: String) throws -> Data { try sheet([(0, right), (1, "C3:2 G3:2 | E3:2 C3:2")], title: "In the file").written(over: nil) }
+        let old = try file("C4:1 D4:1 E4:1 F4:1 | G4:2 C5:2"), new = try file("C4:1 D4:1 E4:1 F#4:1 | G4:2 C5:2"), other = try file("C4:1 D4:1 E4:1 F4:1 | G4:2 C5:2 | C4:4")
+        for id in ["repertoire-same", "repertoire-changed", "repertoire-longer", "repertoire-gone"] {
+            var own = Work(id: id, sheet: try Sheet(file: old), source: .own)
+            own.sheet.title = "On the shelf"
+            if id.hasSuffix("changed") { own.sheet.bars[1].voices[0].events[0].pitches[0].finger = "5" }
+            own.plays = [0: [.init(share: 1)]]
+            pieces.save(own)
+            pieces.keep(old, "musicxml", of: id)
+        }
+        let before = pieces.all
+        pieces.renew { ["repertoire-same": new, "repertoire-changed": new, "repertoire-longer": other][$0] }
+        let same = try #require(pieces["repertoire-same"])
+        #expect(try same.sheet.bars == Sheet(file: new).bars && same.sheet.title == "On the shelf" && same.plays == [0: [.init(share: 1)]] && pieces.kept("repertoire-same", "musicxml") == new)
+        #expect(pieces.all.filter { $0.id != "repertoire-same" } == before.filter { $0.id != "repertoire-same" })
+    }
+
     // MARK: Print
 
     private func printed(_ paper: PrintedScore.Paper = .a4, _ size: Double = PrintedScore.size, fingers: [String: String] = [:], numbers: BarNumbers = .lines, times: Int = 48) throws -> PrintedScore {

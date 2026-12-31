@@ -30,6 +30,7 @@ Its lists, its scores and its notes for the search are files that are not in thi
 ## The score
 
 - 2,270 pieces have a score in the app, among them first editions of Chopin. The page of the piece names the source.
+- A score that a later version of the app has with fewer mistakes takes the place of the one that was opened before, with its passages and what was played of it. One that the player has changed stays as it is.
 - Every piece has every way to a score, before one is there and after it: IMSLP, MuseScore, the Internet Archive, Mutopia, Musopen, free-scores.com, the Bavarian State Library, any page of the web, a file, photos. The words of a search can be changed; a search at MuseScore that finds nothing goes on with fewer words.
 - What comes in stays beside the scores that are there. The marked notes are the ones that are practiced and printed. The app loads files of the Internet Archive by itself; at the other sites one taps the file.
 - PDF is for printing, MusicXML for playing and practicing. The app reads the notes from a PDF or a photo when it is told to, and one corrects them.
