@@ -105,7 +105,7 @@ import Testing
         await PhotoReader.correctAgain()
         let kept = try #require(await Pieces.shared.reading("logged"))
         #expect(kept.changes == nil && kept.bars?.count == 8 && Pieces.shared["logged"]?.sheet == mine && Pieces.shared["logged"]?.corrected == ScanKept.now)
-        #expect(kept.bars.map { $0.indices.filter { bar in $0[bar] != mine.alike[bar] } } == [2], "by the page as it is kept, the user changed other bars")
+        #expect(kept.bars.map { all in all.indices.filter { all[$0] != mine.alike[$0] } } == [2], "by the page as it is kept, the user changed other bars")
         #expect(await Pieces.shared.reading("page") == nil)
 
         let app = try await open()
