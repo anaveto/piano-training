@@ -21,8 +21,7 @@ import Testing
     @Test func withoutAKeyboard() async throws {
         let app = try await Visit()
         Drawn.step("remove A")
-        try await app.wait(10, "the keyboard is still there") { Drawn.midi.connected == nil }
-        #expect(app.one("Rhythm", .button)?.traits.contains(.notEnabled) == true)
+        try await app.wait(10, "Rhythm still opens") { Drawn.midi.connected == nil && app.one("Rhythm", .button)?.traits.contains(.notEnabled) == true }
         try await app.tap("Scales and exercises")
         try await app.tap("Settings")
         #expect(app.bar == "Scales and exercises")
@@ -51,7 +50,7 @@ import Testing
         #expect(app.bar == "Settings")
         try await app.tap("Done")
         try await app.see("Line 1, ", begins: true)
-        #expect(app.bar == "Little tune")
+        try await app.wait(5, "its name") { app.bar == "Little tune" }
         try await app.close()
     }
 

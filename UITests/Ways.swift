@@ -101,7 +101,16 @@ extension UITests {
         app.terminate()
         app.launch()
         see("Connected")
-        sound { XCTAssertTrue(own.isSelected); shot("kept") }
+        sound {
+            XCTAssertTrue(own.isSelected); shot("kept")
+            // The sheet stays open while the iPad is turned, whole on the screen each time.
+            for way in [UIDeviceOrientation.landscapeLeft, .portrait] {
+                XCUIDevice.shared.orientation = way
+                let list = app.collectionViews.firstMatch.frame, bar = app.navigationBars["Sound and keyboard"].frame
+                print("SHEET \(way.rawValue): \(bar.union(list)) of \(app.frame)")
+                XCTAssertTrue((app.frame.width > app.frame.height) == way.isLandscape && app.frame.contains(bar.union(list)) && app.buttons["Done"].isHittable, "the sheet is whole: \(bar) and \(list) of \(app.frame)")
+            }
+        }
     }
 
     /// A piece is found, added, opened, and two of its bars are played; the iPad lies on its side.

@@ -19,7 +19,10 @@ import Foundation
     /// How often the next row came to the top of the page in all sessions, by what followed, and where it did not as the one before was over.
     static var turns: [String: Int] = [:], odd: [String] = []
     private var shown = 0, isOverdue = false
-    init(_ r: SightReader, _ st: Statistics) { (self.r, self.st) = (r, st) }
+    /// The readers that were played. One that nobody stops goes on with its own timer.
+    private static var readers: [() -> SightReader?] = []
+    static func stopAll() { readers.forEach { $0()?.stop() }; readers = [] }
+    init(_ r: SightReader, _ st: Statistics) { (self.r, self.st) = (r, st); Self.readers.append { [weak r] in r } }
     /// The row at the top is the one that the clock is in; the count-off belongs to what it counts off.
     private func look() {
         defer { shown = r.current }

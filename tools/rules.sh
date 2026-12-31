@@ -16,7 +16,7 @@ for line in "${(@f)$(for one in $wanted; do print "$(awk -v n="${one%%/*}" '$1 =
   (( load[least] += ${line%% *} )); of[$least]+=" -only-testing:RuleTests/${line#* }"
 done
 for g in ${(k)of}; do
-  TEST_RUNNER_PART=$g xcodebuild test-without-building -collect-test-diagnostics never $common ${=of[$g]} > "$out/$g.log" 2>&1 &
+  xcodebuild test-without-building -collect-test-diagnostics never $common ${=of[$g]} > "$out/$g.log" 2>&1 &
 done; wait
 logs=(); for g in ${(k)of}; do logs+=("$out/$g.log"); done
 cat $logs | sed -nE 's/.*[✔✘] Suite ([A-Za-z]+) .*after ([0-9.]+) seconds.*/\1 \2/p' > "$times.new"
