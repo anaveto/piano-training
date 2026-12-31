@@ -164,8 +164,12 @@ import Testing
         let answer = reader.passages[3]
         reader.onceMore(reader.passages[1])
         hand.ease = 3
+        let repeated = reader.passages[3], sounded = player.performed.count
         reader.resume()
         #expect(turns(reader, hand) { answer.isDone } == [.listen, .play, .listen, .play])
+        // The app is silent while the player looks for the first melody: the next one sounds when that is found.
+        #expect(player.performed.count == sounded + 2)
+        #expect(try #require(player.performed.last?.at) >= repeated.end)
         reader.stop()
     }
 
