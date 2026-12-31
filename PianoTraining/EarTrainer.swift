@@ -65,6 +65,8 @@ final class EarTrainer: Asking {
     var turn: Turn? { switch part { case .notes: notes.turn; case .short: short.turn; case .rows: rows.turn } }
     var takesTurns: Bool { true }
     var strays: Int { notes.strays + short.strays + rows.strays }
+    /// In a pause, unless the question that waits there was missed.
+    var isTold: Bool { notes.phase == .stopped && short.phase == .stopped && !notes.isMissed && !short.isMissed && (part != .rows || rows.phase != .playing && next == nil && !rows.isMissed) }
 
     func enter() {
         notes.enter()
@@ -77,7 +79,7 @@ final class EarTrainer: Asking {
         self.settings = settings
         halt()
         if part == .rows {
-            if isSame, rows.phase == .paused { return rows.resume() }
+            if isSame, [.ready, .paused].contains(rows.phase) { return rows.resume() }
             // With other settings another question comes.
             part = drew
             rows.stop()

@@ -37,9 +37,11 @@ struct OptionsSection: Rowed {
             When(options.melody != .no, "Melody louder") { Number("Louder by at least", "How much louder the melody has to be, in 127 steps from softest to loudest. Higher is harder.", usual: Options().melodyLeast, $options.melodyLeast, 1...40) { "\($0) of 127" }.padding(.vertical, 6) }
             choice("Right pedal", "Whether the right pedal follows its signs or, where there are none, changes with the bass.", $options.pedal)
         } header: { Text("Expression") } footer: {
-            Text("Shown: said after each exercise. Counts: part of what is right.")
+            Text(Self.about)
         }
     }
+
+    static let about = "Shown: said after each exercise, and never a mistake. Counts: what did not come is yellow, and the exercise is not perfect."
 
     private func choice(_ title: String, _ about: String?, _ value: Binding<Options.Judged>) -> Choice<Options.Judged> { Choice(title, about, Options.Judged.allCases, value, \.rawValue) }
 }

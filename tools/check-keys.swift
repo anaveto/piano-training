@@ -1,10 +1,9 @@
 // Moves music into all 15 keys and reads each page as a player does, first the signature, then the printed signs from bar to bar: the extracts,
 // and whole pieces with their changes of key.
+//   tools/session/build.sh OUT tools/check-keys.swift -O
 //   check-keys FILE.scores... PART PARTS; beside it the files, also Own.pieces and Studies.pieces, and a folder `data`, see Engraver.swift.
 import Foundation
-import os
 
-let log = Logger(OSLog.disabled)
 var bad: [String: [String]] = [:], count: [String: Int] = [:]
 func fault(_ what: String, _ place: @autoclosure () -> String) { bad[what, default: []].append(place()) }
 let letters = ["F", "C", "G", "D", "A", "E", "B"], half = ["C": 0, "D": 2, "E": 4, "F": 5, "G": 7, "A": 9, "B": 11]

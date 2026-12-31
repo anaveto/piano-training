@@ -1,10 +1,8 @@
 // Checks the figures of Scales and exercises and the octave lines of all music: where each pattern lies, the leaps, how far notes stand from the staff, and pictures.
+//   tools/session/build.sh OUT tools/check-figures.swift -O
 //   check-figures ranges | leaps | places PART PARTS | same | leads [every] | lines [every] | exercises | draw FOLDER     beside a folder `data` and Bravura.otf, see Engraver.swift, and the *.scores
-// Built with the files of check-course, and SheetNotation.
 import AppKit
-import os
 
-let log = Logger(OSLog.disabled)
 var failed = 0
 setvbuf(stdout, nil, _IOLBF, 0)
 func say(_ right: Bool, _ what: String) { if !right { failed += 1 }; print(right ? "ok  " : "BAD ", what) }

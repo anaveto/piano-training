@@ -102,6 +102,7 @@ final class LeadBook {
             }
         }
     }
+    func bars(_ index: Int) -> Int { tunes[all[index].tune].extracts[all[index].extract].bars.count }
 
     /// The extracts that the settings allow.
     func takes(_ settings: Leads) -> [Int] {
@@ -213,6 +214,8 @@ struct LeadExercise {
     let symbols: [(tick: Int, name: String, form: String)], tensions: [(tick: Int, keys: Set<Int>)]
     /// What the app plays: the tune where the user accompanies it, and the bass where the voicing has none.
     let line: [(key: Int, start: Int, end: Int)], bass: [(key: Int, start: Int, end: Int)]
+    /// In which positions each chord can lie, where they come close to one another. Over a bass note that the symbol names there is one.
+    let positions: [Positions]
     /// The chord notes, which nobody has to read: by staff, beginning and key.
     private let chords: Set<[Int]>
 
@@ -358,7 +361,14 @@ struct LeadExercise {
         }
         // The lowest note of the tune over each chord: the left hand stays under it.
         let lowest = changes.map { change in line.filter { $0.start < change.to && $0.end > change.from }.map(\.key).min() ?? 72 }
-        var chords: Set<[Int]> = []
+        var chords: Set<[Int]> = [], positions: [Positions] = []
+        func place(_ hands: [[[Sheet.Pitch]]], _ voicing: Voicing) {
+            guard !voicing.near.isEmpty else { return }
+            positions = changes.indices.map { index in
+                let isOver = voicing.near == [1] && changes[index].chord.bass != nil
+                return .init(tick: changes[index].from, staves: voicing.near, forms: isOver ? [hands[index][1].map(\.key)] : voicing.positions(hands[index], numerals[index], in: key, mixed: true), under: way.group == .tune ? lowest[index] : nil)
+            }
+        }
         func add(_ hands: [[[Sheet.Pitch]]], to sheet: inout Sheet) {
             for bar in sheet.bars.indices {
                 if way.group == .accompany { sheet.bars[bar].voices = [Sheet.Voice(staff: 0)] }
@@ -410,6 +420,7 @@ struct LeadExercise {
             let under = lowest.map { min($0, max(60, $0 - 7)) }
             guard var hands = Voicing.left.voiced(numerals, in: key, start: start, under: under, mixed: true) else { return nil }
             for index in hands.indices where changes[index].chord.bass != nil { hands[index][1] = Self.over(bass[index], numerals[index], hands[index][1], in: key, isShell: false, under: under[index]) }
+            place(hands, .left)
             add(hands, to: &sheet)
             guard Self.fill(&sheet, changes.map { ($0.from, $0.to) }, numerals, in: key, whole, over: hands.map { $0[1].last!.key }) else { return nil }
         } else if let voicing = way.voicing {
@@ -421,6 +432,7 @@ struct LeadExercise {
                 for index in hands.indices where changes[index].chord.bass != nil { hands[index][1] = Self.over(bass[index], numerals[index], hands[index][1], in: key, isShell: way == .shell, under: lowest[index]) }
             }
             symbols = symbols.map { symbol in (symbol.0, symbol.1, changes.firstIndex { $0.from == symbol.0 }.map { voicing.shown(hands[$0], numerals[$0], in: key) } ?? "") }
+            place(hands, voicing)
             add(hands, to: &sheet)
         } else {
             add(zip(bass, lowest).map { [[], [$0.key < $1 ? $0 : Sheet.Pitch(step: $0.step - 7, alter: $0.alter)]] }, to: &sheet)
@@ -442,7 +454,7 @@ struct LeadExercise {
                 under.forEach { chords.insert([0, change.from, $0.key]) }
             }
         }
-        (self.sheet, self.symbols, self.chords) = (sheet, symbols, chords)
+        (self.sheet, self.symbols, self.chords, self.positions) = (sheet, symbols, chords, positions)
         self.line = way.group == .accompany ? line : []
         self.bass = way.voicing?.needsBass == true && way != .left ? zip(bass, changes).map { ($0.key, $1.from, $1.to) } : []
     }

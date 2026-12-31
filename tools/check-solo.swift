@@ -88,23 +88,24 @@ for item in Solo().items() where Solo.split(item) == nil || Harmony.key(item) ==
 
 // A line to copy, then one's own: written, within reach, of notes that fit; exact all is right, and each part counts by itself.
 var lines = 0
-/// The bar that is counted before the user's part, and nothing of the app in it.
+/// The beats that are counted before the user's part, and nothing of the app in them.
 func turns(_ own: SoloExercise, _ name: String) {
+    let count = Double(own.count)
     for beat in stride(from: -own.lead, to: own.beats, by: 0.5) {
-        let bar = Int((beat / 4).rounded(.down)), left = 4 - Int((beat - Double(4 * bar)).rounded(.down)), isCounted = own.way == .fours ? bar >= 0 && bar % 8 == 3 && bar + 1 < own.bars : bar == -1
+        let whole = beat.rounded(.down), isFours = own.way == .fours && beat >= 0, next = isFours ? 32 * (whole / 32).rounded(.down) + 16 : 0, left = Int(next - whole), isCounted = left > 0 && left <= (isFours ? min(16, own.count) : own.way == .fours ? 0 : own.count) && next < own.beats
         if own.left(at: beat) != (isCounted ? left : nil) { fail("\(name): \(own.left(at: beat) ?? 0) beats left at \(beat)") }
-        if own.way != .fours, own.stage(at: beat) != (beat < -4 ? .listen : beat < 0 ? .count : beat < own.copied ? .copy : .own) { fail("\(name): \(own.stage(at: beat)) at \(beat)") }
+        if own.way != .fours, own.stage(at: beat) != (beat < -count ? .listen : beat < 0 ? .count : beat < own.copied ? .copy : .own) { fail("\(name): \(own.stage(at: beat)) at \(beat)") }
     }
-    if own.way != .fours, let note = (own.backing + own.phrases).first(where: { $0.off > -4 && $0.on < 0 }) { fail("\(name): \(note) in the bar that is counted") }
+    if own.way != .fours, let note = (own.backing + own.phrases).first(where: { $0.off > -count && $0.on < 0 }) { fail("\(name): \(note) in the beats that are counted") }
 }
 var counted: Set<Int> = [], traded: Set<Int> = []
 for progression in Progression.all {
     guard let key = progression.keys.first else { continue }
-    for rounds in 1...3 { turns(SoloExercise(progression, .tones, in: key, plan: .init(matches: rounds, frees: rounds)), "\(progression.title), \(rounds) rounds") }
+    for rounds in 1...3 { for count in [1, 2, 4, 7, 14, 28] { for listens in [true, false] { turns(SoloExercise(progression, .tones, in: key, plan: .init(listens: listens, matches: rounds, frees: rounds), count: count), "\(progression.title), \(rounds) rounds, \(count) counted") } } }
     counted.insert(progression.bars)
-    if SoloWay.fours.suits(progression) { for bars in [4, 16, 24] { let own = SoloExercise(progression, .fours, in: key, bars: bars); traded.insert(own.bars); turns(own, "\(progression.title), fours over \(own.bars) bars") } }
+    if SoloWay.fours.suits(progression) { for bars in [4, 16, 24] { for count in [1, 4, 14, 28] { let own = SoloExercise(progression, .fours, in: key, bars: bars, count: count); traded.insert(own.bars); turns(own, "\(progression.title), fours over \(own.bars) bars, \(count) counted") } } }
 }
-print("a bar counted before the user's part: progressions of \(counted.sorted()) bars with 1 to 3 rounds, fours over \(traded.sorted()) bars")
+print("1 to 28 beats counted before the user's part: progressions of \(counted.sorted()) bars with 1 to 3 rounds, fours over \(traded.sorted()) bars")
 for (progression, _) in Progression.ladder(.both) {
     for way in SoloWay.allCases where way != .fours && way.suits(progression) {
         for key in progression.keys where abs(key.sharps) < 5 {

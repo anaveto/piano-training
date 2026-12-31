@@ -47,12 +47,21 @@ func day(_ climb: Climb, _ push: Push = Push(), late: Int = .max, _ plays: (_ te
     say(small.way == "f 60- f f f f 40+ 45+ 50+ 55+ 60- f f f f 55+ 55+", "up from 40 and back: \(small.way)")
 
     let next = Climb(day: 2, start: 60, before: 70, old: 76, push)
-    say(next.round == .graded(46), "the next day begins at 60 % of the limit, without a free round: \(next.round)")
+    say(next.round == .free(1, of: 1) && next.tempo == 46, "the next day begins with a free round, then at 60 % of the limit: \(next.round), \(next.tempo)")
+    // Whenever a session takes one up, one round comes that is not graded, whatever was played before.
+    var begun = next, starts: [Climb.Round] = []
+    for turn in [Climb.Turn.free, .clean, .clean, .mistake, .free, .free, .free, .free, .clean] { _ = begun.count(turn, push); starts.append(begun.begun(reads: true).round) }
+    say(starts == [.free(1, of: 1), .free(1, of: 1), .free(1, of: 1), .free(1, of: 4), .free(2, of: 4), .free(3, of: 4), .free(4, of: 4), .free(1, of: 1), .free(1, of: 1)], "taken up again after each round: \(starts)")
+    say(next.begun(reads: false).round == next.round && begun.begun(reads: false) == begun, "without a round to read it goes on where it stood")
+    var resumed = begun.begun(reads: true); let left = resumed.left
+    _ = resumed.count(.free, push, isLate: true)
+    say(!resumed.isOver && resumed.round == .graded(begun.tempo) && resumed.left == left, "after it the graded one comes, also when its time is over: \(resumed.round)")
+    say(Climb(day: 2, start: 60, before: 70, old: 76, reads: false, push).round == .graded(46), "with the practice round off the next day begins graded")
     let worse = day(next) { _, _ in false }
-    say(worse.way == "46- f f f f 43- f f f f 40- f f f f", "three failures in a row end the day: \(worse.way)")
+    say(worse.way == "f 46- f f f f 43- f f f f 40- f f f f", "three failures in a row end the day: \(worse.way)")
     say(worse.climb.kept?.tempo == 70 && worse.climb.kept?.limit == 76, "a bad day does not pull the next one down")
     let again = day(next) { tempo, _ in tempo < 70 }
-    say(again.way == "46+ 53+ 61+ 70- f f f f 61+ 61+", "twice the per cent up to what was clean before: \(again.way)")
+    say(again.way == "f 46+ 53+ 61+ 70- f f f f 61+ 61+", "twice the per cent up to what was clean before: \(again.way)")
 
     let late = day(new(), late: 6) { tempo, _ in tempo < 60 }
     say(late.way == "f 60- f f f f 40+ 45+ 50+ 55+ 60- f f f f", "after its time clean rounds go on, the next failure is the last: \(late.way)")
@@ -121,9 +130,9 @@ func day(_ climb: Climb, _ push: Push = Push(), late: Int = .max, _ plays: (_ te
     for key in [7, 8, 6] { speeds.leaveOut("x", key) }
     say(speeds.nextKey("x", [7, 8, 6], most: 100, push) == nil, "none is left when none can be drawn")
 
-    var left = next
-    left.skip()
-    say(left.isOver && left.kept?.tempo == 70 && left.kept?.limit == 76, "skipped: it rests, and the next day begins as this one")
+    var gone = next
+    gone.skip()
+    say(gone.isOver && gone.kept?.tempo == 70 && gone.kept?.limit == 76, "skipped: it rests, and the next day begins as this one")
 
     // What is learned comes back later each time, without a longest.
     let far = Speeds(isKept: false), rests = (first: 2, next: { (days: Int, late: Int) in 2 * days + late })

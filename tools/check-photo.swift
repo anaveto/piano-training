@@ -1,10 +1,9 @@
 // Compares what the reader of pictures read with the notes that were printed, bar by bar.
+//   tools/session/build.sh OUT tools/check-photo.swift
 //   check-photo LIST.json FOLDER     LIST: [name, MusicXML, first bar, end, ...]; FOLDER/NAME.read.musicxml: what was read.
 // Prints how many bars are right (every key at its time), and how many of the wrong ones the app marks.
 import Foundation
-import os
 
-let log = Logger(subsystem: "check", category: "check")
 
 func notes(_ sheet: Sheet, _ bar: Int) -> Set<[Int]> {
     var out: Set<[Int]> = []

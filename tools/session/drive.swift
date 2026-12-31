@@ -12,12 +12,17 @@ import Foundation
     /// In free tempo: seconds from one moment to the next, and when the next one is due; how far it is in which round. It plays each one through once, and says that it is done
     /// if it `ends`.
     var ease = 0.3, due = 0.0, free = (number: -1, next: 0), ends = true
+    /// A key that is struck again has not been told as up before, as some pianos do: it comes up twice, with the second stroke.
+    var holds = false
     /// What is written, found once for each start.
     private var written: [Int: (start: Double, hits: [Hit])] = [:]
     /// How often the next row came to the top of the page in all sessions, by what followed, and where it did not as the one before was over.
     static var turns: [String: Int] = [:], odd: [String] = []
     private var shown = 0, isOverdue = false
-    init(_ r: SightReader, _ st: Statistics) { (self.r, self.st) = (r, st) }
+    /// The readers that were played. One that nobody stops goes on with its own timer.
+    private static var readers: [() -> SightReader?] = []
+    static func stopAll() { readers.forEach { $0()?.stop() }; readers = [] }
+    init(_ r: SightReader, _ st: Statistics) { (self.r, self.st) = (r, st); Self.readers.append { [weak r] in r } }
     /// The row at the top is the one that the clock is in; the count-off belongs to what it counts off.
     private func look() {
         defer { shown = r.current }
@@ -36,7 +41,10 @@ import Foundation
     }
     /// One was skipped: the next row comes to the top at once.
     func skipped() { (shown, isOverdue) = (r.current, false) }
-    func strike(_ h: Hit, at t: Double) { st.notes.strike(h.key, h.vel); r.key(h.key, true, t); offs.append((h.off, h.key)) }
+    func strike(_ h: Hit, at t: Double) {
+        for own in offs.indices where holds && offs[own].k == h.key { offs[own].t = h.off }
+        st.notes.strike(h.key, h.vel); r.key(h.key, true, t); offs.append((h.off, h.key))
+    }
     /// Runs until the time or until `stop` holds.
     func go(_ until: Double, stop: () -> Bool = { false }) {
         while Clock.now < until, !stop() {
@@ -72,8 +80,8 @@ import Foundation
                 }
             }
             for h in queue.sorted(by: { $0.on < $1.on }) where h.on <= Clock.now {
-                for o in offs.sorted(by: { $0.t < $1.t }) where o.t <= h.on || o.k == h.key { r.key(o.k, false, min(o.t, h.on - 0.005)) }
-                offs.removeAll { $0.t <= h.on || $0.k == h.key }
+                for o in offs.sorted(by: { $0.t < $1.t }) where o.t <= h.on || !holds && o.k == h.key { r.key(o.k, false, min(o.t, h.on - 0.005)) }
+                offs.removeAll { $0.t <= h.on || !holds && $0.k == h.key }
                 strike(h, at: h.on)
             }
             queue.removeAll { $0.on <= Clock.now }
@@ -86,7 +94,8 @@ import Foundation
 }
 /// `folder`: that of a session before, which it goes on from.
 @MainActor func session(_ subject: Subject, _ settings: Settings, in folder: URL? = nil) -> (r: SightReader, player: Player, st: Statistics, hand: Hand) {
-    let tmp = folder ?? URL(fileURLWithPath: ProcessInfo.processInfo.environment["HOMEDIR"]!).appending(path: UUID().uuidString)
+    Clock.now = Clock.now   // it stands still from here on
+    let tmp = folder ?? scratch.appending(path: UUID().uuidString)
     let st = Statistics(tmp.appending(path: "statistics")), player = Player(), course = Course(subject, settings, tmp.appending(path: "course"))
     let r = SightReader(player, st, course)
     return (r, player, st, Hand(r, st))

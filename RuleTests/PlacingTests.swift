@@ -1,0 +1,201 @@
+import Foundation
+import Testing
+
+/// The check-ups: they begin with the easiest, end where practice begins, and take a few minutes.
+@MainActor struct PlacingTests {
+    init() {
+        begin()
+        UserDefaults.standard.register(defaults: ["checkUp": true])
+    }
+
+    private func course(_ subject: Subject) -> Course { Course(subject, Settings(), scratch.appending(path: UUID().uuidString)) }
+
+    /// Answers for the training: right, wrong, or "I don't know".
+    private func answer(_ course: Course, _ item: String, _ isRight: Bool, passes: Bool = false) {
+        if !isRight, passes { return course.pass(item) }
+        switch course.subject {
+        case .chords: course.answer(chord: item, right: isRight, seconds: 2)
+        case .notes where Quiz.kind(item) == nil:
+            let question = Int(item).map { [$0] } ?? course.question(item, after: []).notes
+            course.answer(question, isRight ? question : question.dropLast() + [question.last! + 1], seconds: 0.5 * Double(question.count))
+        case .notes, .byEar, .theory: course.answer(heard: item, right: isRight, seconds: 2)
+        case .rhythm: course.played(rhythm: item, share: isRight ? 0.95 : 0.4, staves: [1, 1], alone: false)
+        default: course.played(harmony: item, share: isRight ? 0.95 : 0.4)
+        }
+    }
+    private func firm(_ course: Course) -> Set<String> { Set(course.path.filter(course.isFirm).map(course.kind(of:))) }
+
+    /// Wherever a player's knowledge ends, it is found in a few steps, from the easiest on, and the part that is done never goes back.
+    @Test(arguments: [Subject.notes, .chords, .byEar, .theory, .rhythm, .harmony, .leads, .solo]) func whereKnowledgeEndsIsFound(_ subject: Subject) throws {
+        guard Subject.there.contains(subject) else { return }
+        for passes in [false, true] {
+            var knows = 0, count = 1
+            while knows <= count {
+                let course = course(subject)
+                course.begin()
+                let plan = try #require(course.placement?.plan)
+                count = plan.count
+                var asked: [String] = [], shares = [0.0]
+                while course.isPlacing, asked.count < 100 {
+                    let item = course.next(not: asked.last)
+                    #expect(item != asked.last || course.path.filter { course.kind(of: $0) == course.kind(of: item) }.count == 1, "\(item) twice in a row")
+                    asked.append(item)
+                    answer(course, item, plan.firstIndex(of: course.kind(of: item))! < knows, passes: passes)
+                    if let left = course.placingLeft?.share { shares.append(left) }
+                }
+                #expect(asked[0] == course.path.first { course.kind(of: $0) == plan[0] })
+                #expect(asked.count <= (subject.isPlayed ? 8 : subject == .notes ? 24 : 18), "\(asked.count) with \(knows) of \(count) known")
+                #expect(!zip(shares, shares.dropFirst()).contains { $1 < $0 } && shares.last! <= 0.95, "\(shares)")
+                let firm = firm(course)
+                #expect(firm.allSatisfy { kind in plan.firstIndex(of: kind).map { $0 < knows } ?? true } && plan.prefix(max(0, knows - 2)).allSatisfy(firm.contains), "\(knows) known, found \(firm.sorted())")
+                knows += 1
+            }
+        }
+    }
+
+    /// Whoever knows the path up to somewhere is taken to know about as much: the beginning of a kind that goes on through all of it says nothing of its end.
+    @Test(arguments: [Subject.notes, .chords, .theory, .rhythm], [0.1, 0.4, 0.8]) func asMuchIsTakenAsKnownAsIs(_ subject: Subject, _ knows: Double) {
+        for _ in 0..<10 {
+            let course = course(subject), known = Set(course.path.prefix(Int(knows * Double(course.path.count))))
+            course.begin()
+            var asked = 0, last: String?
+            while course.isPlacing, asked < 100 {
+                let item = course.next(not: last)
+                answer(course, item, known.contains(item))
+                (asked, last) = (asked + 1, item)
+            }
+            let share = Double(course.path.filter(course.isFirm).count) / Double(course.path.count)
+            #expect(share <= knows + 0.2 && share >= 0.5 * knows && asked <= (subject.isPlayed ? 8 : 24), "\(share) in \(asked)")
+        }
+    }
+
+    /// One slip of somebody who knows all, and one lucky guess of somebody who knows nothing.
+    @Test(arguments: [Subject.notes, .chords, .byEar, .theory]) func oneSlipDoesNotDecide(_ subject: Subject) {
+        for number in 0..<8 { for knows in [true, false] {
+            let course = course(subject)
+            course.begin()
+            var asked = 0, last: String?
+            while course.isPlacing, asked < 100 {
+                let item = course.next(not: last)
+                answer(course, item, knows != (asked == number))
+                (asked, last) = (asked + 1, item)
+            }
+            let share = Double(course.path.filter(course.isFirm).count) / Double(course.path.count)
+            #expect(knows ? share > 0.8 : share < 0.12, "\(share) with question \(number + 1) \(knows ? "wrong" : "right")")
+        } }
+    }
+
+    /// Lead sheets come in keys with few signs first.
+    @Test func leadSheetsBeginInEasyKeys() {
+        guard Subject.there.contains(.leads) else { return }
+        for _ in 0..<20 {
+            let course = course(.leads)
+            course.begin()
+            var signs: [Int] = []
+            while course.isPlacing, signs.count < 20 { let item = course.next(); signs.append(abs(Leads.split(item)!.sharps)); answer(course, item, true) }
+            #expect(zip(signs, [0, 2, 3, 4]).allSatisfy { $0 <= $1 }, "\(signs)")
+        }
+    }
+
+    /// Improvisation begins with what its check-up asks.
+    @Test func improvisationBeginsWithItsQuestion() throws {
+        let (reader, player, statistics, _) = session(.solo, Settings()), trainer = Soloist(player, statistics, reader.course)
+        trainer.start(Settings(), waiting: true)
+        defer { trainer.stop() }
+        let own = try #require(trainer.exercise.map { "\($0.progression.id):\($0.way.rawValue):\($0.key.rawValue)" })
+        #expect(reader.course.isPlacing && own == reader.course.path.first && reader.course.placement?.asked == [own])
+    }
+
+    /// By the clock, with the count-offs and the rounds in free tempo: from a beginner to one who knows all.
+    @Test(arguments: [Subject.rhythm, .technique, .harmony, .leads, .keys], [0, 0.25, 0.5, 0.75, 1]) func itIsOverInFiveMinutes(_ subject: Subject, _ knows: Double) {
+        guard Subject.there.contains(subject) else { return }
+        Clock.now = 2000
+        var settings = Settings(), known: [Int: Bool] = [:], wrongs = 0
+        settings.options.dynamics = .no
+        let own = Sitting(subject, with: settings), reader = own.reader, course = reader.course
+        // Seconds between two chords as the user took them in free tempo; else two notes a second.
+        own.hand.ease = subject == .harmony ? 3.5 : 0.5
+        func isRight(_ number: Int) -> Bool {
+            if subject == .keys { return (reader.passages[number].level ?? 0) <= 9 * knows }
+            guard let item = reader.questions[number]?.item else { return true }
+            if subject == .technique {
+                let group = Drill.split(item)!.group
+                return Drill(group)!.form == .reach ? Double(course.leaps.firstIndex(of: group)!) < knows * Double(course.leaps.count) : knows > 0 && reader.questions[number]!.speed <= max(150, 480 * knows) * Course.ease(group)
+            }
+            let plan = course.placement?.plan ?? []
+            return plan.firstIndex(of: course.kind(of: item)).map { Double($0) < knows * Double(plan.count) } ?? true
+        }
+        own.hand.change = { number, _, _, hit in
+            let right = known[number] ?? isRight(number)
+            known[number] = right
+            // Of one that cannot be played every other note is left out, and the rest comes much too late.
+            wrongs += right ? 0 : 1
+            return right ? [hit] : wrongs % 2 == 0 ? [Hit(key: hit.key + 1, on: hit.on + 0.3, off: hit.off + 0.3)] : []
+        }
+        #expect(reader.isCheckUp)
+        own.hand.go(Clock.now + 900) { !reader.isCheckUp || reader.phase == .stopped }
+        #expect(!reader.isCheckUp && Clock.now - 2000 <= 300, "\(Int(Clock.now - 2000)) s, \(reader.course.placement?.questions ?? 0) answered")
+    }
+
+    /// Each exercise heard, read and played: so it takes twice as long, and one in four goes wrong anywhere. It ends in time, with what was found until then.
+    @Test(arguments: [Subject.rhythm, .harmony, .leads], 0..<8) func itIsOverInFiveMinutesWhenHeardFirst(_ subject: Subject, _ number: Int) {
+        guard Subject.there.contains(subject) else { return }
+        Clock.now = 2000
+        var settings = Settings(), known: [Int: Bool] = [:]
+        settings.options.dynamics = .no
+        settings.listens = true
+        let own = Sitting(subject, with: settings), reader = own.reader
+        own.hand.ease = subject == .harmony ? 3.5 : 0.5
+        own.hand.change = { place, _, _, hit in
+            let right = known[place] ?? (number == 0 || Int.random(in: 0..<4) > 0)
+            known[place] = right
+            return right ? [hit] : [Hit(key: hit.key + 1, on: hit.on, off: hit.off)]
+        }
+        #expect(reader.isCheckUp && reader.passages[0].tapping?.isHeard == true)
+        // Nobody waits, so all of it counts, what the app plays, too.
+        var spent = 0.0, lost = 0.0
+        own.hand.go(Clock.now + 1200) {
+            if let seconds = reader.course.placement?.seconds, seconds != spent { (spent, lost) = (seconds, max(lost, Clock.now - 2000 - seconds)) }
+            return !reader.isCheckUp || reader.phase == .stopped
+        }
+        #expect(!reader.isCheckUp && Clock.now - 2000 <= 300, "\(Int(Clock.now - 2000)) s")
+        #expect(lost < 5, "\(Int(lost)) s of it were not counted")
+        #expect(number > 0 || reader.course.path.contains(where: reader.course.isFirm))
+    }
+
+    /// The time in which nobody played, a pause or somebody at the door, is none of the check-up's.
+    @Test(arguments: [false, true]) func waitingIsNoTimeOfIt(_ isPaused: Bool) {
+        Clock.now = 2000
+        var settings = Settings(); settings.options.dynamics = .no
+        let own = Sitting(.harmony, with: settings), reader = own.reader
+        own.hand.go(Clock.now + 60) { reader.passages[0].isScheduled }
+        if isPaused { reader.pause() }
+        Clock.now += 1000
+        if isPaused { reader.resume() }
+        own.hand.go(Clock.now + 300) { reader.course.placement?.questions ?? 9 > 0 }
+        #expect(reader.isCheckUp && (1..<200).contains(reader.course.placement?.seconds ?? 0), "\(reader.course.placement?.seconds ?? 0) s")
+    }
+
+    /// One that version 35.11 began goes on with its answers; only chords close to one another, which lay in any octave then, are asked again.
+    @Test func oneThatWasBegunGoesOn() throws {
+        let folder = scratch.appending(path: UUID().uuidString), size = course(.harmony).path.count, new = course(.harmony)
+        new.startCheckUp()
+        let plan = try #require(new.placement?.plan), good = ["I-IV-V7/7-I/3:close:7", "I*2-V*2:left:7", "IV-V-iii-vi:position:7", "I*2:root:7", "I*2:open:7"]
+        func list(_ all: [String]) -> String { "[" + all.map { "\"\($0)\"" }.joined(separator: ",") + "]" }
+        let kinds = #"{"root":{"easy":1,"easyRight":1,"hard":1,"hardRight":1,"verdict":2},"position":{"easy":0,"easyRight":0,"hard":1,"hardRight":1,"verdict":2},"close":{"easy":0,"easyRight":0,"hard":1,"hardRight":1,"verdict":2},"left":{"easy":1,"easyRight":1,"hard":1,"hardRight":0,"verdict":1},"open":{"easy":1,"easyRight":1,"hard":1,"hardRight":0,"verdict":1},"shell":{"easy":0,"easyRight":0,"hard":1,"hardRight":0}}"#
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        try Data(#"{"version":2,"asked":1,"isPlaced":true,"items":{},"seen":[],"times":[],"levels":{},"placement":{"questions":9,"kinds":\#(kinds),"levels":[],"missed":[],"plan":\#(list(plan)),"asked":\#(list(good)),"low":0,"high":0,"size":\#(size),"good":\#(list(good))}}"#.utf8).write(to: folder.appending(path: "harmony.json"))
+        let course = Course(.harmony, Settings(), folder)
+        #expect(course.placement?.questions == 9)
+        course.begin()
+        var asked: [String] = []
+        while course.isPlacing, asked.count < 30 {
+            let item = course.next()
+            guard course.isPlacing else { break }
+            asked.append(course.kind(of: item))
+            answer(course, item, true)
+        }
+        #expect(asked == ["close", "left"])
+        #expect(firm(course) == ["root", "position", "close", "left", "open"])
+    }
+}

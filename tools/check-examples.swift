@@ -1,14 +1,11 @@
 // Theory's questions on passages of real pieces (Examples.swift): each can be asked in every key, is drawn, and its answer is what the coloured notes make.
-//   compiled as check-quiz.swift, with TheoryOrder and Examples; check-examples PART PARTS TIMES LEVEL (at most, where there are such). Beside it: a folder `data` (see Engraver.swift), *.scores and *.passages.
+//   tools/session/build.sh OUT tools/check-examples.swift -O
+//   check-examples PART PARTS TIMES LEVEL (at most, where there are such). Beside it: a folder `data` (see Engraver.swift), *.scores and *.passages.
 import Foundation
-import os
 import SwiftUI
 
 /// In the app from Palette.swift.
-extension Color { static let paper = Color.white }
-extension ShapeStyle where Self == Color { static var reading: Color { .gray } }
 
-let log = Logger(OSLog.disabled)
 let numbers = CommandLine.arguments.dropFirst().compactMap(Int.init), (part, parts, times, most) = (numbers[0], numbers[1], numbers[2], Double(numbers[3]))
 var bad = 0
 func expect(_ name: String, _ ok: Bool, _ more: @autoclosure () -> String = "") { print(ok ? "ok  " : "BAD ", name, ok ? "" : more()); if !ok { bad += 1 } }

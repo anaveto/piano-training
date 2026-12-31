@@ -1,0 +1,29 @@
+{
+  "configurations" : [
+    {
+      "id" : "9B1D0000-0000-4000-8000-000000000035",
+      "name" : "Test",
+      "options" : {}
+    }
+  ],
+  "defaultOptions" : {
+    "targetForVariableExpansion" : {
+      "containerPath" : "container:PianoTraining.xcodeproj",
+      "identifier" : "B1000000000000000000000B",
+      "name" : "PianoTraining"
+    },
+    "testTimeoutsEnabled" : true,
+    "defaultTestExecutionTimeAllowance" : 300
+  },
+  "testTargets" : [
+    {
+      "parallelizable" : false,
+      "target" : {
+        "containerPath" : "container:PianoTraining.xcodeproj",
+        "identifier" : "B10000000000000000000034",
+        "name" : "PageTests"
+      }
+    }
+  ],
+  "version" : 1
+}

@@ -72,8 +72,8 @@ struct Evenness {
         var loudest: Stroke { strokes.max { $0.velocity < $1.velocity }! }
     }
 
-    /// `isOver`: with what shows only on the whole. `accents`: a note that has one is louder than the others by a third of the limit, at least.
-    init(_ strokes: [Stroke], _ limits: Strict, timing: Double = .infinity, isOver: Bool = true) {
+    /// `isOver`: with what shows only on the whole. `asksLoudness`: the loudness that the signs ask for has to be followed; else both who follows it and who does not is even. `accents`: a note that has one is louder than the others by a third of the limit, at least.
+    init(_ strokes: [Stroke], _ limits: Strict, timing: Double = .infinity, isOver: Bool = true, asksLoudness: Bool = true) {
         var hands: [[Onset]] = []
         for staff in 0...1 {
             var onsets = Dictionary(grouping: strokes.filter { $0.staff == staff }, by: \.at).sorted { $0.key < $1.key }.map { at, own in
@@ -83,7 +83,7 @@ struct Evenness {
                 let before = index > 0 ? onsets[index].at - onsets[index - 1].at : .infinity, next = index + 1 < onsets.count ? onsets[index + 1].at - onsets[index].at : .infinity
                 onsets[index].near = min(before, next)
             }
-            Self.measure(&onsets)
+            Self.measure(&onsets, asksLoudness)
             hands.append(onsets)
         }
         func limit(_ onset: Onset) -> Double { min(timing, max(Double(limits.least) / 1000, Double(limits.share) / 100 * onset.near)) }
@@ -192,7 +192,7 @@ struct Evenness {
     }
 
     /// Each onset against a straight line through those around it: the median of the slopes, so that one that is off moves the line little.
-    private static func measure(_ onsets: inout [Onset]) {
+    private static func measure(_ onsets: inout [Onset], _ asksLoudness: Bool) {
         let size = 2 * around + 1
         for index in onsets.indices {
             let first = max(0, min(index - around, onsets.count - size)), near = onsets[first..<min(onsets.count, first + size)]
@@ -202,9 +202,12 @@ struct Evenness {
                 (onsets[index].line, onsets[index].off) = (line(onsets[index].at), onsets[index].after - line(onsets[index].at))
             }
             // Against the others only, without the accents; what is asked for is taken away first.
-            func own(_ onset: Onset) -> Double { Double(onset.loudest.velocity) - (onset.loudest.asked ?? 0) }
-            let others = near.indices.filter { $0 != index && !onsets[$0].loudest.isAccented && !onsets[$0].strokes.contains(where: \.isMarked) }.map { (onsets[$0].at, own(onsets[$0])) }
-            if others.count >= around { onsets[index].louder = own(onsets[index]) - line(others)(onsets[index].at) }
+            let others = near.indices.filter { $0 != index && !onsets[$0].loudest.isAccented && !onsets[$0].strokes.contains(where: \.isMarked) }
+            func louder(_ part: Double) -> Double {
+                func own(_ onset: Onset) -> Double { Double(onset.loudest.velocity) - part * (onset.loudest.asked ?? 0) }
+                return own(onsets[index]) - line(others.map { (onsets[$0].at, own(onsets[$0])) })(onsets[index].at)
+            }
+            if others.count >= around { onsets[index].louder = (asksLoudness ? [1] : [1, 0]).map(louder).min { abs($0) < abs($1) } }
         }
     }
 

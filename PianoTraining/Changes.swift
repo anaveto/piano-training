@@ -11,22 +11,22 @@ enum Effect: Int, Comparable {
     private static func words(_ all: [(Effect, String)]) -> [String: Effect] { Dictionary(uniqueKeysWithValues: all.flatMap { effect, text in text.split(separator: " ").map { (String($0), effect) } }) }
     /// Of every training with a beat, as far as nothing else is said below. A new setting has its place here or below: tools/check-change.swift fails without.
     private static let all = words([
-        (.rules, "metronome countdown divides divideBelow divideLeast divideMost judgeTiming timing judgeLength length judgeRests judgeWrongKeys levels leastPlayed reach shortest longest legato staccatoMost staccatoLeast nextShare leastShare aloneShare mostEarly repeatLift longShare yellow mistakeBeats strict fermatas verdictEverywhere verdictIn"),
+        (.rules, "metronome earMetronome countdown divides divideBelow divideLeast divideMost judgeTiming timing judgeLength length judgeRests judgeWrongKeys levels leastPlayed reach shortest longest legato staccatoMost staccatoLeast nextShare leastShare aloneShare mostEarly repeatLift longShare yellow mistakeBeats strict fermatas verdictEverywhere verdictIn"),
         (.rules, "options.look options.clickBars options.silentBars options.accompanied options.sings options.rhythmOnly options.dynamics options.melody options.pedal options.melodyLeast"),
         (.made, "options.hands options.transposes options.shift"),
         (.next, "once gap gapSame push clean tries goalDays stuckTurns partTurns stuckDays options.shaded"),
         (.none, "options.hidesPlayed options.hideBeats countWait ahead autoAhead weakBeat betweenBeat showsBar cursor scroll showsTask scoresBars saysWhy rightColor offColor wrongColor noteColors lineSize staffSize waitForPedal pedal firstWait motion hidden homeOpen correctsScans"),
-        (.none, "practiceLow practiceHigh practiceShort practiceBlock practiceLength practiceWithout practiceWithoutAreas leavesAreas practiceNew practiceOpen practiceGap practiceBreak practiceCard practiceStall placeMinutes placeQuestions placeExercises placeShare"),
+        (.none, "practiceLow practiceHigh practiceShort practiceBlock practiceLength practiceWithout practiceWithoutAreas leavesAreas practiceNew practiceOpen practiceGap practiceBreak practiceCard practiceStall placeShare"),
         (.none, "practiceBack errors readings leftButton rightButton alsoPedal alsoLeft alsoRight verdictNear otherBreak breakLength noticeSeconds noticeHolds"),
         // Without a part where nothing is played by chord symbols or heard first; the trainings that have it name it below.
         (.none, "exact playsBass listens showsNew"),
         // What notes, chords and theory ask without a beat: they look at the question itself.
         (.none, "autoNotes autoByEar autoTheory autoChords duration spacing low high keys count repeatCorrect showAnswer roots chords chordSpacing chordRepeat chordShowAnswer byFrequency frequentCount noteRule chordRule byEarRule heardRule theoryRule autoLow autoHigh autoCount showNew askMistaken mistakenWithin noteOrder byEarOrder theoryOrder chordOrder asksNotes autoFrequent autoChosen chordSource inversions otherBass otherWritings omissions rootless rootLowest chordHelp chordHelpAfter chordDuration"),
-        (.none, "theory.place theory.kinds theory.met theory.chosen theory.keys theory.given theory.exact theory.bassLevel theory.chordLevel theory.tempo theory.spacing theory.repeats theory.shows theory.help theory.showNew theory.limited"),
+        (.none, "theory.place theory.kinds theory.met theory.chosen theory.keys theory.first theory.exact theory.bassLevel theory.chordLevel theory.tempo theory.spacing theory.repeats theory.shows theory.help theory.showNew theory.limited"),
     ])
     /// By ear what has a beat is heard once more by the new settings.
     private static func byEar(_ name: String) -> [(Effect, String)] {
-        [(.rules, "given exact bassLevel chordLevel tempo"), (.choice, "kinds chosen keys limited"), (.none, "place met spacing repeats shows help showNew")]
+        [(.rules, "first exact bassLevel chordLevel tempo"), (.choice, "kinds chosen keys limited"), (.none, "place met spacing repeats shows help showNew")]
             .map { act, names in (act, names.split(separator: " ").map { "\(name).\($0)" }.joined(separator: " ")) }
     }
     private static let own: [Subject: [String: Effect]] = [
@@ -37,7 +37,7 @@ enum Effect: Int, Comparable {
                       (.next, "perKey easyFirst fitsLevels weakHand gradeSigns keyOrder keyRule tempoStep slowest easySteps reading.byAmount"), (.none, "strict")]),
         .technique: words([(.made, "autoTechnique technique.isFree technique.pushes technique.changes technique.page technique.oneByOne technique.tempo technique.drill"),
                            (.choice, "technique.materials technique.forms technique.patterns technique.leaps technique.reaches technique.keys technique.chosen"),
-                           (.next, "technique.order technique.times technique.fingers technique.practice technique.first technique.most technique.varied technique.opens techniqueOrder techniqueRule")]),
+                           (.next, "technique.order technique.times technique.fingers technique.practice technique.first technique.most technique.varied technique.opens techniqueOrder techniqueRule"), (.rules, "technique.dynamics")]),
         .rhythm: words([(.made, "autoRhythm rhythm.bars rhythm.kind rhythm.on rhythm.hands rhythm.pair rhythm.ratio rhythm.switches rhythm.other rhythm.accompanied rhythm.tempo"),
                         (.choice, "rhythm.skills rhythm.metres rhythm.own rhythm.keys rhythm.chosen rhythm.against"), (.rules, "rhythm.share rhythm.split rhythm.judgesEvenness rhythm.swing"),
                         (.next, "listens rhythm.level rhythm.practice rhythm.most rhythm.step rhythm.varied rhythmOrder rhythmRule"), (.none, "rhythm.timing fermatas")]),

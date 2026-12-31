@@ -88,8 +88,6 @@ final class Course {
         var lead: String?, wentAhead: Bool?
         /// Kinds that the check-up took as learned and that went wrong since: how often.
         var doubts: [String: Int]?
-        /// What had its practice round; and of Progressions the first tries that were not good enough and changed nothing.
-        var practised: Set<String>?
         /// Playing by ear: a phrase was right, or the check-up was passed. Since then the rhythm counts everywhere.
         var phrased: Bool?
     }
@@ -483,7 +481,7 @@ final class Course {
     /// A new session.
     func begin(_ gaps: [Ability] = []) {
         (back, loudness, self.gaps) = ([:], nil, gaps)
-        putAway(before: today())
+        putAwayLeft(until: today() - 1)
         // Left before it counted, a new one comes again at once.
         if [.rhythm, .harmony].contains(subject), let own = last, isUnplayed(unit(own)) { last = nil }
         if focus == nil, isUntouched || isOutdated || lacksSpeeds || lacksLeaps, awaitsPlacement, placement == nil {
@@ -565,6 +563,8 @@ final class Course {
     /// Of a check-up: the questions that stand on the page without an answer, the one that was asked last, and the one whose answer counts now.
     @ObservationIgnored var waiting: [Placement.Question] = []
     @ObservationIgnored var asks: Placement.Question?
+    /// So many seconds the exercise takes that it asked last, as it is written.
+    @ObservationIgnored var expects: Double?
     @ObservationIgnored var answers: Placement.Question?
 
     /// Another pattern than the one that was just put away, if there is one.
@@ -735,6 +735,11 @@ final class Course {
 
     /// Of the easiest phrases only the notes count, until one of any level was right.
     func countsNotesAlone(_ item: String) -> Bool { item == "melody:1" && saved.phrased != true }
+    /// Nothing of its kind was right yet; of phrases the easiest ones alone.
+    func isBeginning(_ item: String) -> Bool {
+        let kind = Quiz.kind(item)
+        return kind == .melody ? countsNotesAlone(item) : !saved.items.contains { Quiz.kind($0.key) == kind && ($0.value.steps > 0 || $0.value.stage == .known) }
+    }
     func phraseWasRight() {
         guard saved.phrased != true else { return }
         saved.phrased = true
@@ -1108,15 +1113,6 @@ extension Course {
         return !Speeds.shared.knows(subject == .rhythm ? Self.id(rhythm: id) : subject == .harmony ? Self.id(harmony: id) : id) && !saved.items.contains { $0.value.shown && $0.value.isTaken != true && unit($0.key) == whole }
     }
 
-    /// It was not even seen: a round to read it comes first, which is not graded.
-    func wantsPractice(_ id: String) -> Bool {
-        settings[practice: subject] != .off && isUnplayed(id) && saved.levels?[id] == nil && saved.practised?.contains(id) != true
-    }
-    func practised(_ id: String) {
-        saved.practised = (saved.practised ?? []).union([id])
-        save()
-    }
-
     /// Where an item stands whose speed is pushed.
     func keep(_ item: String, isKnown: Bool, steps: Int, due: Int) {
         guard place[item] != nil else { return }
@@ -1149,15 +1145,6 @@ extension Course {
         if subject == .harmony, !isPlacing, isUnplayed(group) { return Double(min(own.first, own.most)) }
         let tempo = saved.levels?[group] ?? own.pace(group) * (others.isEmpty ? Double(own.first) : 0.9 * others[others.count / 2])
         return min(Double(max(own.first, own.most)), max(20, tempo))
-    }
-
-    /// The block is over, or another day began, before all keys had their turn: what was played is put away with those that had it, and the others come on another day.
-    func putAway(before day: Int) {
-        guard subject == .harmony else { return }
-        let left = Speeds.shared.left(Self.id(harmony: "")).filter { $0.day < day }
-        guard !left.isEmpty else { return }
-        left.forEach { putAway(harmony: String($0.id.dropFirst(Self.id(harmony: "").count)), on: $0.day) }
-        save()
     }
 
     /// Counts a progression, whose tempo changes as the speed in Technique does. The last steps to being known need the tempo of the very start.
@@ -1236,7 +1223,6 @@ extension Course {
         // The tempo and the times played are kept by the passage, without a key.
         saved.levels = saved.levels?.filter { stays($0.key + ":") }
         saved.read = saved.read?.filter { stays($0.key + ":") }
-        saved.practised = saved.practised?.filter { stays($0.prefix { $0 != "~" } + ":") }
         for part in Set((saved.trained ?? [:]).keys).union((saved.began ?? [:]).keys).union((saved.broken ?? [:]).keys) where !stays(part + ":") {
             saved.trained?[part] = nil
             saved.broken?[part] = nil
@@ -1269,4 +1255,9 @@ extension Course {
         count(of: item)
         answer(item, right: share >= hard, quick: tempo >= goal, steps: steps(share))
     }
+}
+
+extension Quiz {
+    /// The first note is shown. At the very beginning: until the first answer of this kind was right, since the note after it is then found by the same ear; in a check-up never.
+    @MainActor func gives(_ item: String, _ course: Course, isCheckUp: Bool) -> Bool { first == .always || first == .start && !isCheckUp && course.isBeginning(item) }
 }

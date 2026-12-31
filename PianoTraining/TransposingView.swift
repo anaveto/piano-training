@@ -96,10 +96,12 @@ struct TransposingBeat: Rowed {
             OnStart { Toggle(.metronome, isOn: $settings.metronome).padding(.vertical, 6) }
             OnStart { MetronomeBeatVolume().padding(.vertical, 6) }
             OnStart { MetronomeSubdivisionVolume().padding(.vertical, 6) }
+            OnStart { SameSoundRow().padding(.vertical, 6) }
             OnStart { KeyboardBeatSoundRow().padding(.vertical, 6) }
             OnStart { KeyboardSubdivisionSoundRow().padding(.vertical, 6) }
             OnStart { IPadBeatSoundRow().padding(.vertical, 6) }
             OnStart { IPadSubdivisionSoundRow().padding(.vertical, 6) }
+            OnStart { HiddenSoundsRow().padding(.vertical, 6) }
             OnStart { MetronomeListenTempoRow().padding(.vertical, 6) }
             OnStart { MetronomeListenTimeSignatureRow().padding(.vertical, 6) }
             OnStart { MetronomeListenRow().padding(.vertical, 6) }

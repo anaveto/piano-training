@@ -863,6 +863,8 @@ struct Technique: Codable, Equatable {
     var isFree = false
     /// Another loudness each time: those that went worst.
     var changes = false
+    /// Whether another loudness than the signs ask for is a mistake, or only told.
+    var dynamics = Options.Judged.shown
     var fingers = Fingers.turns
     /// The automatic mode: only the chosen materials, forms and keys; before a new one; notes a minute at the start of the check-up and at the most; per cent by
     /// which that changes, and of the exercises that come with something else about them once they are firm.
@@ -928,9 +930,9 @@ struct Technique: Codable, Equatable {
         func name(_ key: Int) -> String { String(drill.title(in: MusicKey(rawValue: key)).prefix { $0 != " " }) }
         /// Where it stands: from the tempo that is set up to the first mistake, or up to that tempo. Nothing when it is put away. `anyway`: it comes all the same, without
         /// those that were played so already.
-        @MainActor func climb(_ own: Technique, anyway: Set<String>? = nil, _ push: Push) -> Climb? {
+        @MainActor func climb(_ own: Technique, anyway: Set<String>? = nil, reads: Bool = true, _ push: Push) -> Climb? {
             let keys = keys.map(\.rawValue), start = own.pushes ? own.tempo : min(push.firstTempo, own.tempo), most = own.pushes ? 400 : own.tempo
-            return Speeds.shared.climb(id, keys, start: start, upTo: most, push) ?? anyway.flatMap { Speeds.shared.climb(anyway: id, keys, start: start, most: most, had: $0, push) }
+            return Speeds.shared.climb(id, keys, start: start, upTo: most, reads: reads, push) ?? anyway.flatMap { Speeds.shared.climb(anyway: id, keys, start: start, most: most, had: $0, push) }
         }
     }
 

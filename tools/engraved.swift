@@ -1,6 +1,6 @@
 // The notes of a PDF that a program for notes made (EngravedPage.swift), on this Mac: what it doubts, all bars, or files of it. No music is in here:
 // the PDF is the user's own.
-//   built like check-course.swift, with EngravedInk and EngravedPage besides
+//   tools/session/build.sh OUT tools/engraved.swift
 //   engraved doubts PDF FROM-TO [all]      bars that do not fill their metre and signs that found no place; all: every bar
 //   engraved json PDF FROM-TO OUT.json     systems, bars, notes and words
 //   engraved pieces PDF FROM-TO            what the app offers of these pages: each piece with its bars, notes and key
@@ -10,8 +10,6 @@
 //                                          that the end of a line splits is one bar
 import CoreGraphics
 import Foundation
-import os
-let log = Logger(OSLog.disabled)
 let args = [""] + CommandLine.arguments.dropFirst(2)
 let doc = CGPDFDocument(URL(fileURLWithPath: args[1]) as CFURL)!
 

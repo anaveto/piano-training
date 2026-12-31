@@ -221,8 +221,15 @@ final class Asker {
     private(set) var isNew = false
     /// A chord that is met for the first time, in a passage: playing its coloured notes is no answer yet, either.
     private(set) var isMet = false
-    /// What is new stands there with its name: by ear once it was tried, in Theory at once.
-    var isNamed: Bool { isNew && (misses > 0 || phase == .shown || course.subject == .theory) }
+    /// Nothing but what was played stands on the page, and the name of what is asked only once it was found.
+    private var isByEar: Bool { course.subject != .theory }
+    private(set) var isFound = false
+    /// By ear, what was played last until the next try, one after the other or together, and whether each key belongs to the answer.
+    private(set) var tried: [[(key: Int, isRight: Bool)]] = []
+    /// What is new stands there with its name: by ear once it was found, in Theory at once.
+    var isNamed: Bool { isNew && (isFound || !isByEar) }
+    /// The answer stands there.
+    var isAnswerShown: Bool { isByEar ? isFound : phase == .shown || helps || isNamed }
     /// The answer, from the moment that the player is asked for a verdict on it until the question is put again or the next one comes.
     private(set) var given: PlayedAnswer?
     private(set) var score = Score()
@@ -238,6 +245,8 @@ final class Asker {
     var gone: String?
     /// The question that stood open when it was stopped: it comes once more, and what was counted of it stays.
     @ObservationIgnored private var kept: (question: Question, isNew: Bool, helps: Bool, misses: Int, isCounted: Bool)?
+    /// A question waits that had a wrong answer.
+    var isMissed: Bool { kept.map { $0.isCounted || $0.misses > 0 } == true }
     /// The question sounds, for the first time or again, or the answer; and it has sounded.
     private var isSounding = false
     private var wasHeard = false
@@ -320,7 +329,7 @@ final class Asker {
         log.notice("\(self.course.subject.rawValue) starts")
         down = []
         (phase, incorrect, isTurned, isNew, helps, question, attempt, done) = (.playing, false, false, false, false, kept?.question, nil, 0)
-        (taken, given) = (nil, nil)
+        (taken, given, isFound, tried) = (nil, nil, false, [])
         // The settings may still be changing.
         run {
             try await pause(self.settings.firstWait)
@@ -354,7 +363,7 @@ final class Asker {
 
     /// What is asked for in the question at hand.
     func guide(_ settings: Settings) -> Guide? {
-        question.flatMap { Guide.of(course.subject, $0.item, settings, .init(isCheckUp: settings[autoQuiz: course.subject] && course.isPlacing, isOpen: isNamed || helps || phase == .shown, asked: $0.key)) }
+        question.flatMap { Guide.of(course.subject, $0.item, settings, .init(isCheckUp: settings[autoQuiz: course.subject] && course.isPlacing, isOpen: isAnswerShown, asked: $0.key)) }
     }
 
     func stop() {
@@ -382,7 +391,7 @@ final class Asker {
     /// It could be asked with these settings, too.
     private func stays(_ question: Question, _ settings: Settings) -> Bool {
         let old = own, new = settings[quiz: course.subject], automatic = settings[autoQuiz: course.subject]
-        return automatic == isAutomatic && (new.given, new.bassLevel, new.chordLevel) == (old.given, old.bassLevel, old.chordLevel) && (!isTapped || !question.choices.isEmpty)
+        return automatic == isAutomatic && (new.first, new.bassLevel, new.chordLevel) == (old.first, old.bassLevel, old.chordLevel) && (!isTapped || !question.choices.isEmpty)
             && (automatic ? course.asks(question.item) : new.list.contains(question.item)) && new.keys(for: question.item, all: automatic && !new.limited).contains(question.key)
     }
 
@@ -427,9 +436,10 @@ final class Asker {
             // An answer need not wait for the end of what was heard before.
             if !searches { task?.cancel() }
             hush()
-            (incorrect, isTurned) = (false, false)
+            (incorrect, isTurned, tried) = (false, false, [])
         } else if down, isSounding { hush() }
-        let verdict = attempt!.key(note, down)
+        let asks = attempt!.done, verdict = attempt!.key(note, down)
+        if down, isByEar { keep(note, verdict, asks) }
         if down || pending?.rest == true { drop() }
         done = attempt!.done
         switch verdict {
@@ -474,24 +484,24 @@ final class Asker {
         var own = question.tune.map { PlayedAnswer(chords(for: $0), byChord: true) } ?? PlayedAnswer(taken.moments.map { $0.keys.sorted().map { question.key.written($0).note } })
         if marks { given = own }
         // Here the notes of the answer stood there before it.
-        let stood = isMet || question.tune == nil && (isNamed || helps)
+        let stood = isMet || question.tune == nil && isAnswerShown
         judging = { [self] in
             judging = nil
             let right = taken.isRight
             log.notice("quiz \(question.item, privacy: .public) \(right ? "correct" : "incorrect, \(taken.played)", privacy: .public)")
             if !isNew, !isMet { count(right, taken.played, seconds) } else if right { course.shown(question.item) }
-            (incorrect, isTurned) = (!right, taken.isTurned)
+            (incorrect, isTurned, isFound) = (!right, taken.isTurned, right)
             if !right { misses += 1 }
-            if right || self.own.shows && !isNew { (phase, done) = (.shown, question.answer.count) } else if misses >= self.own.help { helps = true }
+            if right || self.own.shows && !isNew { (phase, done) = (.shown, right || !isByEar ? question.answer.count : 0) } else if !isByEar, misses >= self.own.help { helps = true }
             if let tune = question.tune {
                 // The tune is heard with the chords that were found.
                 if right { self.question?.sounds = tune.sounds(found.map(\.notes), tempo: self.own.tempo) }
                 own.judge(taken.pairs, zip(taken.moments, question.answer).map { $0.found?.notes ?? $1 }, tells: false)
-            } else { own.judge(taken.pairs, question.answer, tells: phase == .shown || helps || isNamed) }
+            } else { own.judge(taken.pairs, question.answer, tells: isAnswerShown) }
             given = own
             return .init(isCorrect: right, mistakes: own.mistakes, part: { place in question.tune.map { ($0.places[place].from, $0.bar(of: place)) } ?? (place, place) })
         }
-        let isHeard = isNew ? misses == 0 && course.subject != .theory : self.own.repeats
+        let isHeard = isNew ? isByEar : self.own.repeats
         verdict.ask(course.subject, settings, .init(marks: marks, goesOn: question.hidesCount, counts: !stood, places: { key in
             question.tune == nil ? own.places(key) : taken.moments.indices.filter { taken.moments[$0].keys.contains(key) }.map { .init(note: $0, tick: $0) }
         }, judge: { [self] in
@@ -513,6 +523,14 @@ final class Asker {
                 try await self.ask()
             }
         }))
+    }
+
+    /// Keeps a key for the page: a note by itself, or one more of the chord whose keys are down.
+    private func keep(_ note: Int, _ verdict: Attempt.Verdict, _ moment: Int) {
+        guard let question, moment < question.answer.count else { return }
+        let want = question.answer[moment].map(\.key)
+        if want.count == 1 { return tried.append([(note, verdict != .wrong)]) }
+        tried = [(tried.last ?? []).filter { down.contains($0.key) && $0.key != note } + [(note, verdict != .wrong || (own.exact ? want.contains(note) : want.contains { ($0 - note) % 12 == 0 }))]]
     }
 
     /// The chord is right.
@@ -553,9 +571,10 @@ final class Asker {
         if isNew || isMet { course.shown(question.item) } else { count(true, attempt?.played ?? [], asked.map { now - $0 }) }
         // The tune is heard with the chords that were found.
         if let tune = question.tune { self.question?.sounds = tune.sounds(found.map(\.notes), tempo: own.tempo) }
-        (phase, incorrect, isTurned, done) = (.shown, false, false, question.answer.count)
+        (phase, incorrect, isTurned, done, isFound) = (.shown, false, false, question.answer.count, true)
+        tried = tried.suffix(question.answer.count).map { $0.map { ($0.key, true) } }
         // Found by ear: it sounds once more with its name.
-        next(playing: isNew ? misses == 0 && course.subject != .theory : own.repeats)
+        next(playing: isNew ? isByEar : own.repeats)
     }
 
     private func wrong(turned: Bool = false) {
@@ -570,11 +589,12 @@ final class Asker {
         log.notice("quiz \(question.item, privacy: .public) incorrect after \(attempt.done), \(attempt.played, privacy: .public)")
         if !isNew, !isMet { count(false, attempt.played, asked.map { now - $0 }) }
         (incorrect, isTurned, misses) = (true, turned, misses + 1)
+        if turned, let last = tried.last, let low = last.map(\.key).min() { tried[tried.count - 1] = last.map { ($0.key, $0.key != low) } }
         if own.shows, !isNew {
-            (phase, done) = (.shown, question.answer.count)
+            (phase, done) = (.shown, isByEar ? 0 : question.answer.count)
             return next(playing: true)
         }
-        if misses >= own.help { helps = true }
+        if !isByEar, misses >= own.help { helps = true }
         // Who plays on is not interrupted, however slowly, and need not wait: what is right counts from now on.
         (searches, self.attempt) = (true, attempt.again(down))
         done = self.attempt!.done
@@ -598,15 +618,15 @@ final class Asker {
         drop()
         hush()
         (self.question, asked, attempt, taken, judging, given) = (nil, nil, nil, nil, nil, nil)
-        (done, incorrect, isTurned, isPassed, phase) = (0, false, false, false, .playing)
+        (done, incorrect, isTurned, isPassed, isFound, tried, phase) = (0, false, false, false, false, [], .playing)
         run { try await self.ask() }
     }
     var isCheckUp: Bool { isAutomatic && course.isPlacing }
 
-    /// It sounds or waits for its answer, which can be shown.
+    /// It sounds or waits for its answer.
     var isOpen: Bool { (phase == .answering || phase == .playing && question != nil && kept == nil) && !verdict.isOpen }
 
-    /// "I don't know": the answer stands there and sounds, and the next question comes. It counts as a miss.
+    /// "I don't know": the answer sounds, in Theory it stands there, and the next question comes. It counts as a miss.
     func pass() {
         guard isOpen, let question else { return }
         drop()
@@ -619,7 +639,7 @@ final class Asker {
             statistics.notes.add(NoteLog.Answer(kind: course.subject == .theory ? "theory" : "byear", notes: question.notes, chord: question.item, symbol: "\(question.key.rawValue)", played: [], velocities: [],
                                                 right: false, seconds: nil, automatic: isAutomatic))
         }
-        (phase, incorrect, isTurned, isPassed, done) = (.shown, false, false, true, question.answer.count)
+        (phase, incorrect, isTurned, isPassed, done, tried) = (.shown, false, false, true, isByEar ? 0 : question.answer.count, [])
         next(playing: true)
     }
 
@@ -653,7 +673,7 @@ final class Asker {
     }
 
     private func ask(_ again: (question: Question, isNew: Bool, helps: Bool, misses: Int, isCounted: Bool)? = nil, item given: String? = nil) async throws {
-        (kept, wasHeard) = (nil, false)
+        (kept, wasHeard, isFound, tried) = (nil, false, false, [])
         if let again {
             log.notice("the open question once more")
             (question, isNew, helps, misses, asked) = (again.question, again.isNew, again.helps, again.misses, nil)
@@ -697,7 +717,7 @@ final class Asker {
         for _ in 0..<30 {
             // Passages of real pieces are easy ones at first, and harder with each step.
             var next = isTheory ? .theory(item, in: key, tempo: own.tempo, met: isMet, most: isMet ? 3 : automatic && !course.isPlacing ? course[item].stage == .known ? 10 : 3 + 2 * Double(course[item].steps) : 6)
-                : Question(item, in: key, tempo: own.tempo, given: own.given, bass: own.bassLevel, upper: own.chordLevel)
+                : Question(item, in: key, tempo: own.tempo, given: own.gives(item, course, isCheckUp: isCheckUp), bass: own.bassLevel, upper: own.chordLevel)
             if let own = next, own.example != nil, !isFresh(own) { question = nil; continue }
             if next?.engrave(tempo: own.tempo) == false { continue }
             question = next
@@ -713,8 +733,8 @@ final class Asker {
 
     private func put(_ question: Question, isCounted: Bool) async throws {
         log.notice("quiz \(question.item, privacy: .public) asked in \(question.key.name, privacy: .public)\(self.isNew ? " new" : "", privacy: .public)")
-        let isOpen = isNamed || helps, given = question.given.map { $0.map(\.key) }, answer = question.answer.map { $0.map(\.key) }
-        log.notice("on the page: \(question.asks ?? "no words", privacy: .public), \(question.signature) signs, notes \(isOpen ? answer : given, privacy: .public)\(isOpen ? ", the answer, as \(self.isNew ? "it is new" : "help")" : "", privacy: .public); the answer is \(answer, privacy: .public)\(isCounted ? ", counted already" : "", privacy: .public)")
+        let given = question.given.map { $0.map(\.key) }, answer = question.answer.map { $0.map(\.key) }
+        log.notice("on the page: \(question.asks ?? "no words", privacy: .public), \(question.signature) signs, notes \(isAnswerShown ? answer : given, privacy: .public)\(isAnswerShown ? ", the answer, as \(self.isNew ? "it is new" : "help")" : "", privacy: .public); the answer is \(answer, privacy: .public)\(isCounted ? ", counted already" : "", privacy: .public)")
         begin()
         asked = isCounted ? nil : now
         // A passage with something new is heard before it is answered; the other questions of Theory are read.
