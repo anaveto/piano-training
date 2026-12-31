@@ -129,6 +129,44 @@ import Testing
         return try PrintedScore(sheet([(0, right), (1, left)], title: "Little tune").written(over: nil), title: "Little tune", composer: "", paper: paper, size: size, fingers: fingers, numbers: numbers)
     }
 
+    /// So many quarter notes up the scale in each bar, by its own key, with one foreign note and a small one before the bar line. `keys`: from which bar on.
+    private func scales(_ bars: Int, _ keys: [Int: Int]) -> Sheet {
+        var out = sheet([(0, Array(repeating: "C4:4 D4:4 E4:4 F4:4 G4:16g", count: bars).joined(separator: " | ")), (1, Array(repeating: "C3:2 B2:2", count: bars).joined(separator: " | "))], sharps: keys[0]!)
+        for (bar, sharps) in keys { out.bars[bar].sharps = sharps }
+        for bar in out.bars.indices {
+            let key = out.key(at: bar)
+            for voice in 0...1 { for event in out.bars[bar].voices[voice].events.indices { for index in out.bars[bar].voices[voice].events[event].pitches.indices {
+                let step = out.bars[bar].voices[voice].events[event].pitches[index].step + bar % 3, sign = key.sign(ofStep: step)
+                out.bars[bar].voices[voice].events[event].pitches[index] = Sheet.Pitch(step: step, alter: event == 2 && voice == 0 ? (sign > 0 ? 0 : sign + 1) : sign)
+            } } }
+        }
+        return out
+    }
+
+    /// A new key stands within a line, as a new metre does: its signs are written at its bar line, each note is read by the key of its own bar, and no bar stands alone before it.
+    @Test(arguments: [(0, 3), (2, -3), (-5, 5), (7, 0), (0, -7), (-4, -1), (4, 2)]) func aNewKeyWithinALine(_ from: Int, _ to: Int) throws {
+        for bar in [1, 5, 7] {
+            let own = scales(11, [0: from, bar: to]), made = try own.engraved(theEngraver, flows: true), room = Double(Engraver.width * Engraver.space)
+            #expect(made.unread.isEmpty && made.missing.isEmpty)
+            #expect(made.lines.dropLast().allSatisfy { $0.count > 1 }, "\(made.lines)")
+            for line in made.piece.lines.dropLast() { #expect(Double(line.strokes.filter { $0.y1 == $0.y2 && $0.y1 == line.staves[0] }.map { max($0.x1, $0.x2) }.max() ?? 0) > 0.97 * room) }
+            let asked = own.bars.flatMap { $0.voices.flatMap { $0.events.flatMap { $0.pitches.map(\.key) } } }
+            #expect(made.piece.notes.map(\.key).filter { $0 > 0 }.sorted() == asked.sorted())
+            // The signs that belong to no note: at the beginning of each line and at the change.
+            let number = try #require(made.lines.firstIndex { $0.contains(bar) }), line = made.piece.lines[number], inside = made.lines[number].lowerBound < bar
+            let signs = line.glyphs.filter { $0.note == -1 && [0xE260, 0xE261, 0xE262].contains($0.code) }, edge = inside ? line.edges[bar - made.lines[number].lowerBound - 1] : 0
+            let new = signs.filter { Double($0.x) > Double(edge) }
+            #expect(new.count { $0.code == (to > 0 ? 0xE262 : 0xE260) } == 2 * abs(to), "\(from) to \(to) at bar \(bar + 1): \(new.count) signs")
+            if inside, to == 0 { #expect(new.count { $0.code == 0xE261 } == 2 * abs(from), "what no longer holds is taken back") }
+        }
+    }
+
+    /// Bars that have to begin a line, as those of a picture: five before one are three and two, both as wide as the page.
+    @Test func barsBeforeALineThatHasToBegin() throws {
+        let made = try sheet([(0, Array(repeating: "C4:4 D4:4 E4:4 F4:4", count: 9).joined(separator: " | "))]).engraved(theEngraver, tolerant: true, flows: true, stops: [5])
+        #expect(made.lines == [0..<3, 3..<5, 5..<9])
+    }
+
     /// Every bar is on the pages of each paper; a small staff needs fewer of them than a large one, and the booklet lays them two on a side.
     @Test func papersAndSizes() throws {
         for paper in PrintedScore.Paper.allCases {
