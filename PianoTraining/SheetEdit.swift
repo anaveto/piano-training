@@ -75,9 +75,15 @@ extension Sheet {
         guard let event = event(spot) else { return spot }
         var new = Event(pitches: event.pitches, length: event.length.type == 0 ? Length() : event.length)
         for index in new.pitches.indices { new.pitches[index].isTied = false }
-        bars[spot.bar].voices[spot.voice].events.insert(new, at: spot.event + 1)
+        var before = [event]
+        // A rest for the whole bar that something follows has a length.
+        if event.length.type == 0, event.gap == nil {
+            before = Self.lengths(ticks(of: spot.bar)).map { Event(length: $0) }
+            before[0].marks = event.marks
+        }
+        bars[spot.bar].voices[spot.voice].events.replaceSubrange(spot.event...spot.event, with: before + [new])
         bars[spot.bar].isRepaired = false
-        return Spot(bar: spot.bar, voice: spot.voice, event: spot.event + 1, pitch: nil)
+        return Spot(bar: spot.bar, voice: spot.voice, event: spot.event + before.count, pitch: nil)
     }
 
     /// The places in the picture so much further down.

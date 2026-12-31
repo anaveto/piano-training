@@ -23,6 +23,20 @@ struct CorrectTests {
         #expect([there, back].allSatisfy { line in ["→", "+ ", "- "].contains { line.contains($0) } }, "\(there) | \(back)")
     }
 
+    // MARK: More notes
+
+    /// An empty bar has a rest over all of it. What is put after it comes onto the page, and the bar is a quarter too long, as after a note.
+    @MainActor @Test(arguments: [(4, 4, 1), (3, 4, 1), (6, 8, 1), (5, 4, 2)]) func aNoteAfterTheRestOfAnEmptyBar(beats: Int, unit: Int, rests: Int) throws {
+        var empty = sheet([(0, "C5:1"), (1, "C3:1")])
+        empty.bars = [Sheet.Bar()]
+        empty.bars[0].time = Sheet.Time(beats: beats, unit: unit)
+        #expect(empty.excess(0) == 0)
+        let next = empty.insert(after: Spot(bar: 0, voice: 0, event: 0, pitch: nil))
+        _ = empty.write([Sheet.Pitch(step: 35)], Sheet.Length(), at: next)
+        #expect(next.event == rests && empty.excess(0) == 480)
+        #expect(try empty.fitted.engraved(theEngraver).piece.notes.map(\.key) == [72])
+    }
+
     // MARK: Slurs
 
     /// Two short ones that were read in place of it go with it.

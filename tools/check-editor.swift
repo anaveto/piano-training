@@ -81,7 +81,7 @@ func again(_ sheet: Sheet, _ what: String) {
     do {
         var back = try Sheet(file: sheet.file())
         back.set(slurs: back.slurs)
-        let one = plain(whole(sheet.fitted)), other = plain(back)
+        let one = plain(whole(sheet.fitted)), other = plain(whole(back))
         check(one == other, "\(what): not the same after a file: \(difference(one, other).prefix(700))")
     } catch { check(false, "\(what): no file: \(error)") }
 }
