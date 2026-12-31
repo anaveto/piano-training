@@ -760,8 +760,8 @@ struct ScanSigns {
         return value & (value - 1) != 0 ? out : value == 2 ? 3 : 3 * value / 4
     }
 
-    /// The groups of this voice that a number may count.
-    private func groups(_ n: Int, _ number: Number, _ row: Row, _ events: [Sheet.Event], isCompound: Bool) -> [Group] {
+    /// The groups of this voice that a number may count. `isFull`: the reader's own lengths fill the bar.
+    private func groups(_ n: Int, _ number: Number, _ row: Row, _ events: [Sheet.Event], isCompound: Bool, isFull: Bool) -> [Group] {
         var out: [Group] = []
         for i in row.own.indices.dropLast() {
             for j in (i + 1)..<row.own.count {
@@ -801,7 +801,10 @@ struct ScanSigns {
                         let normals = value < 5 ? [usual] : Array(1...2 * value).filter { $0 != value && 5 * $0 > (value > 7 ? value : 2 * value) && 5 * $0 < 8 * value }
                         for normal in normals {
                             let isUsual = normal == usual && (!isEven || isCompound), ticks = Double(normal) * own.unit
-                            guard isUsual || isBracket || value > 5 else { continue }
+                            // Most numbers without a bracket are fingers: such a one only names what the lengths say already, or mends a bar that they do not fill.
+                            // In a full bar a bracket has as many notes as its number says before their lengths are changed.
+                            let isKept = own.cost == 0 && abs(ticks - now) < 1
+                            guard isKept || (isBracket ? !isFull || own.cost == 0 || count == value : !isFull && isUsual && own.cost == 0 && count == value) else { continue }
                             let odd: Double = isUsual ? 0 : abs(ticks - now) < 1 ? 0.05 : value < normal && !isEven ? 0.6 : 0.35
                             out.append(Group(number: n, from: i, to: j, value: value, normal: normal, lengths: own.lengths, ticks: ticks, cost: cost + own.cost + odd + doubt + finger))
                         }
@@ -840,11 +843,12 @@ struct ScanSigns {
             /// After a 3 that is none the reader leaves a silence that nobody wrote.
             func isHoled(_ v: Int) -> Bool { others(v).isEmpty && rows[v].gaps.contains { $0 > 0 } && voices[v].events.contains { $0.length.isTuplet } }
             func isFilled(_ v: Int) -> Bool { others(v).contains { abs(rows[$0].ends - whole) < 2 } }
+            func isFull(_ v: Int) -> Bool { !isHoled(v) && (abs(rows[v].ends - whole) < 1.5 || isFilled(v) && rows[v].ends < whole) }
             let time = sheet.time(at: bar), isCompound = time.unit >= 8 && time.beats % 3 == 0
             var found: [[Group]] = voices.indices.map { v in !isFilled(v) && (abs(rows[v].ends - whole) > 1.5 || isHoled(v)) ? self.groups(rows[v], voices[v].events) : [] }
             for n in near {
                 // It belongs to the voice where it fits best.
-                let all = voices.indices.map { self.groups(n, numbers[n], rows[$0], voices[$0].events, isCompound: isCompound) }
+                let all = voices.indices.map { self.groups(n, numbers[n], rows[$0], voices[$0].events, isCompound: isCompound, isFull: isFull($0)) }
                 if let best = all.indices.filter({ !all[$0].isEmpty }).min(by: { a, b in all[a].map(\.cost).min()! < all[b].map(\.cost).min()! }) { found[best] += all[best] }
             }
             var emptied: [Int] = []
