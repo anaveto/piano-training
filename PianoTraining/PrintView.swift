@@ -133,14 +133,7 @@ struct PrintSheet: View, Identifiable {
                 // They go up with the first page: across there is little height for the pages.
                 VStack(alignment: .leading, spacing: 4) { ForEach([staff, fingerings], id: \.name) { Explanation(about: "\($0.name): \($0.about!)") } }
                 ForEach(score.pages.indices, id: \.self) { page in
-                    Near(ratio: score.paper.page.width / score.paper.page.height) {
-                        VStack(spacing: 0) {
-                            ForEach(0..<PageStrip.count, id: \.self) { PageStrip(score: score, page: page, number: $0, chosen: chosen, tap: writes ? { chosen = $0 } : nil) }
-                        }
-                    }
-                    .accessibilityElement()
-                    .accessibilityLabel("Page \(page + 1)")
-                    .held(by: zoom, page)
+                    Near(ratio: score.paper.page.width / score.paper.page.height) { PageView(score: score, page: page, chosen: chosen, tap: writes ? { chosen = $0 } : nil) }.held(by: zoom, page)
                 }
             }
             .padding(20)
@@ -148,19 +141,16 @@ struct PrintSheet: View, Identifiable {
         .clipped()
     }
 
-    /// A page in strips: larger, only those on the screen are drawn. A whole page would need 700 MB at its largest.
-    private struct PageStrip: View {
-        static let count = 12
-        let score: PrintedScore, page: Int, number: Int, chosen: String?, tap: ((String?) -> Void)?
+    private struct PageView: View {
+        let score: PrintedScore, page: Int, chosen: String?, tap: ((String?) -> Void)?
 
         var body: some View {
-            let paper = score.paper.page, height = paper.height / Double(Self.count), top = Double(number) * height
-            Near(ratio: paper.width / height) { GeometryReader { area in
+            let paper = score.paper.page
+            GeometryReader { area in
                 let scale = area.size.width / paper.width
                 Canvas { context, _ in
                     context.withCGContext { context in
                         context.scaleBy(x: scale, y: scale)
-                        context.translateBy(x: 0, y: -top)
                         if let box = chosen.flatMap({ score.box(of: $0, on: page) }) {
                             context.setFillColor(UIColor(Color.button).cgColor)
                             context.fillEllipse(in: box.insetBy(dx: -1.2, dy: -1.4))
@@ -169,22 +159,13 @@ struct PrintSheet: View, Identifiable {
                     }
                 }
                 .contentShape(.rect)
-                .gesture(SpatialTapGesture().onEnded { tap?(score.note(at: CGPoint(x: $0.location.x / scale, y: top + $0.location.y / scale), on: page)?.place) }, isEnabled: tap != nil)
-            } }
-            .background(Color.paper)
-            .overlay { Edge(isFirst: number == 0, isLast: number == Self.count - 1).stroke(Color.track).allowsHitTesting(false) }
-        }
-
-        /// The edge of the paper beside this strip.
-        private struct Edge: Shape {
-            let isFirst: Bool, isLast: Bool
-            func path(in rect: CGRect) -> Path {
-                let own = rect.insetBy(dx: 0.5, dy: 0)
-                return Path { path in
-                    for x in [own.minX, own.maxX] { path.move(to: CGPoint(x: x, y: own.minY)); path.addLine(to: CGPoint(x: x, y: own.maxY)) }
-                    for (isHere, y) in [(isFirst, own.minY + 0.5), (isLast, own.maxY - 0.5)] where isHere { path.move(to: CGPoint(x: own.minX, y: y)); path.addLine(to: CGPoint(x: own.maxX, y: y)) }
-                }
+                .gesture(SpatialTapGesture().onEnded { tap?(score.note(at: CGPoint(x: $0.location.x / scale, y: $0.location.y / scale), on: page)?.place) }, isEnabled: tap != nil)
             }
+            .aspectRatio(paper.width / paper.height, contentMode: .fit)
+            .background(Color.paper)
+            .border(Color.track)
+            .accessibilityElement()
+            .accessibilityLabel("Page \(page + 1)")
         }
     }
 
