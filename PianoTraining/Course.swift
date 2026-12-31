@@ -316,8 +316,10 @@ final class Course {
     func isPutAway(_ item: String) -> Bool {
         guard isDaily, !isPlacing else { return false }
         // A progression rests in all keys once it had its time; what is stuck rests for some days.
-        if subject == .harmony, let due = Speeds.shared.records[Self.id(harmony: Harmony.group(item))]?.due, due > today() { return true }
+        if subject == .harmony, !settings.harmony.isFree, let due = Speeds.shared.records[Self.id(harmony: Harmony.group(item))]?.due, due > today() { return true }
         if subject == .rhythm, let due = Speeds.shared.records[Self.id(rhythm: item)]?.due, due > today() { return true }
+        // In free tempo it rests by its own days once it is known, in this key: between new ones it would be as easy as before.
+        if subject == .harmony, settings.harmony.isFree, case let own = self[item], own.stage == .known, own.due > today() { return true }
         return day.done.contains(item) || day.tries[item] ?? 0 >= settings.tries
     }
 
@@ -414,13 +416,13 @@ final class Course {
         return self[Pieces.shared.items(of: excerpt, piece)[0]].stage == .known
     }
 
-    /// A further key of an improvisation or of a way of playing lead sheets waits until one of its keys went clean at the first tempo; those of a progression that was begun come by its
-    /// ladder (Climbing.swift).
+    /// A further key of an improvisation or of a way of playing lead sheets waits until one of its keys went clean at the first tempo, that of a progression until one of them was right in free tempo;
+    /// with the metronome those of a progression that was begun come by its ladder (Climbing.swift).
     func hasKey(_ item: String) -> Bool {
         guard [.harmony, .solo, .leads].contains(subject), !isPlacing, let all = inKeys[group(item)], item != all.first(where: { !later.contains($0) }) else { return true }
-        if subject == .harmony { return false }
+        if subject == .harmony, !settings.harmony.isFree { return false }
         let own = beat, group = group(item)
-        return all.contains { self[$0].stage == .known || self[$0].steps > 0 } && tempo(harmony: group) >= 0.95 * Double(min(own.first, own.most)) * own.pace(group)
+        return all.contains { self[$0].stage == .known || self[$0].steps > 0 } && (subject == .harmony || tempo(harmony: group) >= 0.95 * Double(min(own.first, own.most)) * own.pace(group))
     }
     private func group(_ item: String) -> String { subject == .leads ? Leads.group(item) : subject == .transposing ? item : Harmony.group(item) }
 
@@ -616,8 +618,8 @@ final class Course {
                 return item
             }
         }
-        // Of progressions all that are at work take turns.
-        let learning = free(Array(drilled.prefix(subject == .harmony ? .max : pace == .harder ? 2 * rule.most : rule.most)) + items(.learning).filter { !isDrilled($0) }).filter { pace != .easier || !isNew($0) }
+        // Of progressions with the metronome all that are at work take turns.
+        let learning = free(Array(drilled.prefix(subject == .harmony && !settings.harmony.isFree ? .max : pace == .harder ? 2 * rule.most : rule.most)) + items(.learning).filter { !isDrilled($0) }).filter { pace != .easier || !isNew($0) }
         let old = learning.filter { !isNew($0) }, ready = old.filter { isStep(self[$0], after: saved.asked, rule($0)) }
         let taken = free(inPath(back.filter { $0.value <= saved.asked && self[$0.key].stage != .waiting }.keys))
         let weak = gaps.isEmpty || Bool.random() ? [] : (known + old).filter { item in gaps.contains { $0.trains(item) } }
@@ -631,10 +633,10 @@ final class Course {
         return item
     }
 
-    /// Progressions at work take turns from day to day, as each is worked to its end for the day: a new one goes first, then the one whose last day is longest ago.
+    /// With the metronome progressions at work take turns from day to day, as each is worked to its end for the day: a new one goes first, then the one whose last day is longest ago.
     /// What the check-up took as learned has its turn on the day for which it is due. One at work of which no day is known goes with those of yesterday.
     private func inTurn(_ items: [String]) -> String? {
-        guard subject == .harmony, !isPlacing else { return nil }
+        guard subject == .harmony, !settings.harmony.isFree, !isPlacing else { return nil }
         let days = Speeds.shared.days
         return items.filter { self[$0].isTaken != true || self[$0].due <= today() }
             .map { (item: $0, day: self[$0].isTaken == true ? self[$0].due - 1 : days[Self.id(harmony: unit($0))] ?? (isNew($0) ? 0 : today() - 1)) }.min { $0.day < $1.day }?.item
@@ -779,6 +781,18 @@ final class Course {
         return isPlacing && isFirst ? 0 : isPlacing || self[item].stage == .known ? 7 : min(7, (isFirst ? 0 : 2) + 2 * self[item].steps)
     }
 
+    /// It is known in all its keys, whatever was played of it, and comes back after some days.
+    func know(harmony item: String) {
+        let group = Harmony.group(item)
+        for own in path where Harmony.group(own) == group {
+            keep(own, isKnown: true, steps: needed, due: today() + rule.days)
+            saved.items[own]?.gap = rule.days
+        }
+        fill()
+        save()
+        log.notice("known as it was said: \(group, privacy: .public)")
+    }
+
     /// Brings in new items while few are drilled.
     private func fill() {
         // There the exercises are chosen in Climbing.swift.
@@ -790,9 +804,9 @@ final class Course {
         while open() < rule.few || isRoundOver || isDaily && learning.isEmpty && due.isEmpty || path.count - items(.waiting).count < rule.start, let item = upcoming { bring(item) }
     }
 
-    /// Each progression at work had its turn since the last new one had its first: a further one comes, however slow they still are. One that rests keeps none back.
+    /// Each progression at work with the metronome had its turn since the last new one had its first: a further one comes, however slow they still are. One that rests keeps none back.
     private var isRoundOver: Bool {
-        guard subject == .harmony, !isPlacing else { return false }
+        guard subject == .harmony, !settings.harmony.isFree, !isPlacing else { return false }
         let own = items(.learning).filter { self[$0].isTaken != true && !later.contains($0) && (focus == nil || part(of: $0) == focus) }, days = Speeds.shared.days
         guard let newest = own.max(by: { self[$0].since < self[$1].since }), let first = days[Self.id(harmony: unit(newest))] else { return false }
         return own.allSatisfy { isPutAway($0) || days[Self.id(harmony: unit($0))] ?? -1 >= first }
@@ -1192,7 +1206,7 @@ extension Course {
     }
 
     /// Counts a progression, whose tempo changes as the speed in Technique does. The last steps to being known need the tempo of the very start.
-    /// In Automatic practice a progression is worked on the ladder (Climbing.swift), `climb`: how far that is.
+    /// In Automatic practice a progression with the metronome is worked on the ladder (Climbing.swift), `climb`: how far that is. In free tempo it has none, and only the chords count.
     func played(harmony item: String, _ variation: String? = nil, share: Double, climb: Climb? = nil) {
         guard place[item] != nil else {
             log.notice("not counted: \(item, privacy: .public) is not in what \(self.subject.rawValue, privacy: .public) trains now")
@@ -1204,8 +1218,8 @@ extension Course {
             fill()
             return save()
         }
-        let group = group(item), old = tempo(harmony: group), new = old * pow(1 + Double(beat.step) / 100, (isPlacing ? 2 : 1) * off(share))
-        saved.levels = (saved.levels ?? [:]).merging([group: new]) { $1 }
+        let group = group(item), isFree = subject == .harmony && settings.harmony.isFree, old = tempo(harmony: group), new = isFree ? old : old * pow(1 + Double(beat.step) / 100, (isPlacing ? 2 : 1) * off(share))
+        if !isFree { saved.levels = (saved.levels ?? [:]).merging([group: new]) { $1 } }
         if [.leads, .transposing].contains(subject) { saved.levels!["~tune"] = min(10, max(1, tuneLevel + (isPlacing ? 0.6 : 0.2) * off(share))) }
         log.notice("tempo of \(item, privacy: .public) \(old) to \(self.tempo(harmony: group)): \(share)")
         let steps = steps(share)
@@ -1215,7 +1229,7 @@ extension Course {
         }
         note(share >= hard)
         count(of: item, isClean: share >= hard)
-        answer(item, right: share >= hard, quick: old >= 0.95 * beat.pace(group) * Double(beat.first) || self[item].steps + steps < needed - 1, steps: steps)
+        answer(item, right: share >= hard, quick: isFree || old >= 0.95 * beat.pace(group) * Double(beat.first) || self[item].steps + steps < needed - 1, steps: steps)
     }
 
     /// How far a share is off the middle of the band: 1 at its ends, 3 at the most.

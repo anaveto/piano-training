@@ -611,10 +611,10 @@ func expect(_ name: String, _ ok: Bool) { print(ok ? "ok  " : "BAD ", name); if 
     }
     keyed(.solo, Harmony.group); keyed(.leads, Leads.group)
 
-    // Of a progression the course names one key, the others come by its ladder; in however many it is at work, it is one of the few that are drilled.
+    // Of a progression with the metronome the course names one key, the others come by its ladder; in however many it is at work, it is one of the few that are drilled.
     do {
         Speeds.shared = Speeds(isKept: false); Speeds.shared.today = { day }
-        let own = course(.harmony), group = Harmony.group(own.learning[0]), id = Course.id(harmony: group)
+        let own = course(.harmony, set { $0.harmony.isFree = false }), group = Harmony.group(own.learning[0]), id = Course.id(harmony: group)
         func begun() -> Set<String> { Set(own.path.filter { own[$0].stage != .waiting }.map(Harmony.group)) }
         let few = begun().count
         expect("Progressions: one key of each at the start: \(own.learning)", own.learning.count == few && few == own.settings.harmonyRule.few)
@@ -633,6 +633,15 @@ func expect(_ name: String, _ ok: Bool) { print(ok ? "ok  " : "BAD ", name); if 
         }
         let keys = own.path.filter { Harmony.group($0) == group && own[$0].stage != .waiting }
         expect("three days on one: \(keys.count) keys, and still \(begun().count) progressions", keys.count > 1 && begun().count == few)
+    }
+
+    // In free tempo it has no ladder: its other keys come once the first was right, at no tempo, and none of it is put away before it was right or came as often as is set.
+    do {
+        let own = course(.harmony), first = own.learning[0], name = Harmony.group(first), rest = own.path.filter { Harmony.group($0) == name && $0 != first }
+        own.played(harmony: first, share: 0.5)
+        expect("Progressions in free tempo, not right: no further key", !rest.contains(where: own.hasKey) && !own.isPutAway(first))
+        own.played(harmony: first, share: 1)
+        expect("right once: all \(rest.count) others can come", !rest.isEmpty && rest.allSatisfy(own.hasKey) && own.isPutAway(first) && !rest.contains(where: own.isPutAway))
     }
 
     // What was learned and comes back: at most 15 of 100 of a day, the first one at once.

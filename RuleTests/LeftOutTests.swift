@@ -42,10 +42,13 @@ import Testing
         try await leave(subject, { ($0 as? EarTrainer)?.notes.skip(); ($0 as? ChordTrainer)?.skip(); ($0 as? Asker)?.skip() }, counts: 0)
     }
 
+    /// Without practice rounds, and a progression with several chords: one chord alone is over with its first stroke.
+    private static let long = #"{"rhythm":{"practice":"Off"},"autoHarmony":false,"harmony":{"progressions":["I-V-vi-IV"]}}"#
+
     /// In a pause of sheet music "Once more" begins what is at hand anew, and "Skip" goes on to another one; both wait for the player, and nothing counts.
     @Test(arguments: [Subject.keys, .rhythm, .technique, .harmony]) func onceMoreAndSkip(_ subject: Subject) throws {
         guard subject != .keys || Bank.isThere else { return }
-        let own = try Sitting(subject, #"{"rhythm":{"practice":"Off"}}"#), reader = own.reader
+        let own = try Sitting(subject, Self.long), reader = own.reader
         func pause() throws {
             // One chord by its lowest note has no second one.
             try own.until { let own = $0.reader.passages[$0.reader.playing]; return $0.reader.phase == .playing && own.heard.count >= min(2, own.piece.notes.count) }
@@ -76,9 +79,9 @@ import Testing
     /// What was played for the most part counts no more either once it begins anew or is skipped: a short rhythm showed its 100 % on.
     @Test(arguments: [Subject.keys, .rhythm, .technique, .harmony]) func countsNoMore(_ subject: Subject) throws {
         guard subject != .keys || Bank.isThere else { return }
-        let own = try Sitting(subject, #"{"rhythm":{"practice":"Off"}}"#), reader = own.reader
+        let own = try Sitting(subject, Self.long), reader = own.reader
         func pause() throws {
-            try own.until { $0.reader.phase == .playing && $0.reader.passages[$0.reader.playing].isPlayed && (subject != .rhythm || $0.reader.accuracy != nil) }
+            try own.until { $0.reader.phase == .playing && ($0.reader.passages[$0.reader.playing].isPlayed || $0.reader.passages[$0.reader.playing].seeking?.next ?? 0 > 5) && (subject != .rhythm || $0.reader.accuracy != nil) }
             reader.pause()
         }
         try pause()

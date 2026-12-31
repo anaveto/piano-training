@@ -20,7 +20,7 @@ import Testing
 
     /// By chord symbols, whose notes come up afterwards.
     @Test func chordSymbols() throws {
-        let own = try Sitting(.harmony, #"{"autoHarmony":false,"harmony":{"progressions":["ii7-V7-Imaj7*2"],"voicings":["rootless"]}}"#), first = own.reader.passages[1]
+        let own = try Sitting(.harmony, #"{"autoHarmony":false,"harmony":{"progressions":["ii7-V7-Imaj7*2"],"voicings":["rootless"]}}"#), first = own.reader.passages[0]
         #expect(own.names == ["ii7 V7 Imaj7"])
         #expect(Array(symbols(own).prefix(3)) == ["Dm7", "G7", "Cmaj7"])
         #expect(first.secret == Set(first.piece.notes.indices))
@@ -51,11 +51,12 @@ import Testing
         #expect(report.hasPrefix("iiø7 V7♭9 i7 in Cm: 100% right"))
     }
 
-    /// They take turns, one a day, and a new one comes once each had its turn since the last new one, although none gets beyond 60 beats a minute.
+    /// With the metronome they take turns, one a day, and a new one comes once each had its turn since the last new one, although none gets beyond 60 beats a minute.
     @Test func aNewOneWhenEachHadItsTurn() throws {
         var day = 0, turns: [String] = []
         Speeds.shared = Speeds(isKept: false); Speeds.shared.today = { day }
-        let course = Course(.harmony, Settings(), scratch.appending(path: UUID().uuidString)), push = Settings().push
+        var settings = Settings(); settings.harmony.isFree = false
+        let course = Course(.harmony, settings, scratch.appending(path: UUID().uuidString)), push = settings.push
         course.today = { day }; course.hasOneKey = true
         while day < 40 {
             course.begin()

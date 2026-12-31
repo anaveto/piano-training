@@ -386,6 +386,7 @@ import Testing
     @Test(arguments: [(200.0, Subject.harmony), (300, nil), (nil, .theory)] as [(Double?, Subject?)]) func nothingOfYesterdayFillsASession(_ length: Double?, _ wanted: Subject?) {
         begin()
         var day = 7, settings = Settings(); settings.practiceNew = 0
+        settings.harmony.isFree = false
         let turns = Turns(isKept: false), courses = Dictionary(uniqueKeysWithValues: (length == nil ? [Subject.theory] : [.theory, .harmony]).map { ($0, Course($0, settings, scratch.appending(path: UUID().uuidString))) })
         courses.values.forEach { $0.today = { day } }
         if let own = courses[.harmony] { own.train(own.parts[0]) }
@@ -419,7 +420,7 @@ import Testing
 
     /// The block's time is over between two keys of a progression: it is put away with those that had their turn, so that what was learned counts and another one can come.
     @Test func aProgressionIsPutAwayWithItsBlock() async throws {
-        var settings = Settings(); settings.practiceBlock = 1
+        var settings = Settings(); (settings.practiceBlock, settings.harmony.isFree) = (1, false)
         let day = Rounds([.harmony], settings), course = day.courses[.harmony]!, practice = day.practice
         practice.start(); day.begin()
         let part = try #require(practice.block?.part)
@@ -434,7 +435,8 @@ import Testing
     /// Where the progressions before went below the first tempo, a new one begins below what was clean there. None has its turn in two keys on a day.
     @Test(arguments: [(30, 24), (50, 40), (100, 60)]) func aNewProgressionBeginsWhereOthersWereClean(_ clean: Int, _ wanted: Int) throws {
         begin()
-        let course = Course(.harmony, Settings(), scratch.appending(path: UUID().uuidString)), push = Settings().push
+        var settings = Settings(); settings.harmony.isFree = false
+        let course = Course(.harmony, settings, scratch.appending(path: UUID().uuidString)), push = settings.push
         course.hasOneKey = true
         let groups = course.path.map(Harmony.group).reduce(into: [String]()) { if !$0.contains($1) { $0.append($1) } }.filter { Harmony.pace($0) == 1 }
         #expect(course.tempo(harmony: groups[1]) == 60)
@@ -450,6 +452,18 @@ import Testing
         #expect(course.climb(harmony: groups[0]) == nil)
         let reached = Double(try #require(climb.fastest))
         #expect(abs(course.tempo(harmony: groups[1]) - min(60, 0.8 * reached)) < 0.01 && abs(course.tempo(harmony: groups[1]) - Double(wanted)) < 5, "\(reached)")
+    }
+
+    /// In free tempo there is nothing to put away: so many progressions come in a row as are set, as questions do. What was right counts for their skill, and then the session is over.
+    @Test func progressionsInFreeTempoComeInARow() async throws {
+        var settings = Settings(); (settings.practiceBlock, settings.plan.round) = (1, 3)
+        let day = Rounds([.harmony], settings), course = day.courses[.harmony]!, practice = day.practice
+        practice.start(); day.begin()
+        let part = try #require(practice.block?.part), reader = try #require(day.engine as? SightReader)
+        #expect(course.strength(part) == 0)
+        await day.play(1200) { practice.blocks.first?.share != nil }
+        #expect(practice.blocks.first?.share == 1 && course.strength(part) > 0 && Speeds.shared.climbs.isEmpty)
+        #expect(reader.passages.count(where: \.isPlayed) == 3, "\(practice.blocks[0].seconds) s")
     }
 
     /// Nothing was played: nothing to tell. All is right in a check-up of the ear: it ends by itself, and much is known at once. Asked for again, it comes first in Automatic practice.

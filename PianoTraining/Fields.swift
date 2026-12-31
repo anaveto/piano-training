@@ -128,14 +128,14 @@ struct Rota {
     var skipped: [String: Int] = [:]
 
     /// How long one thing takes with all its tries, in seconds: as the logs of December 2026 have it, until this player's own time is known.
-    static let usual: [String: Double] = ["round notes": 64, "round chords": 49, "round theory": 192, "byEar": 57, "round byEar": 100, "keys": 147, "keys free": 52, "transposing": 147, "rhythm": 222, "technique": 240, "technique Dynamics": 240, "passages": 220, "harmony": 300]
+    static let usual: [String: Double] = ["round notes": 64, "round chords": 49, "round theory": 192, "byEar": 57, "round byEar": 100, "keys": 147, "keys free": 52, "transposing": 147, "rhythm": 222, "technique": 240, "technique Dynamics": 240, "passages": 220, "harmony": 300, "round harmony": 300]
 
     private var today: Int { courses.values.first?.today() ?? 0 }
     /// Other music or other questions each time: it may come again on the same day.
     static func isEndless(_ subject: Subject, _ part: String) -> Bool { [.keys, .transposing, .chords].contains(subject) || subject == .byEar && part == Quiz.Kind.melody.rawValue }
 
-    /// Over within some seconds, so that some of them in a row are one thing: questions, and melodies that are looked for in free tempo.
-    static func isBrief(_ subject: Subject, _ settings: Settings) -> Bool { [.notes, .chords, .theory].contains(subject) || subject == .byEar && settings.byEar.isFree }
+    /// Over within some seconds, so that some of them in a row are one thing: questions, melodies that are looked for and progressions in free tempo.
+    static func isBrief(_ subject: Subject, _ settings: Settings) -> Bool { [.notes, .chords, .theory].contains(subject) || subject == .byEar && settings.byEar.isFree || subject == .harmony && settings.harmony.isFree }
 
     /// What can come is looked up once for each decision.
     final class Memo { var open: [String: [Practice.Need]] = [:], level: [Field: Double?] = [:] }

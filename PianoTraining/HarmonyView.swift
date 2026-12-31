@@ -12,9 +12,9 @@ struct HarmonyView: View {
     }
 
     private var own: Harmony { settings.harmony }
-    private var hasExercises: Bool { settings.autoHarmony || own.works.contains { $0.climb(own.tempo, settings.push) != nil } }
+    private var hasExercises: Bool { settings.autoHarmony || own.waits && !own.works.isEmpty || own.works.contains { $0.climb(own.tempo, settings.push) != nil } }
     /// How many of what is chosen are put away until tomorrow.
-    private var resting: Int { settings.autoHarmony ? 0 : own.works.filter { $0.climb(own.tempo, settings.push) == nil }.count }
+    private var resting: Int { settings.autoHarmony || own.waits ? 0 : own.works.filter { $0.climb(own.tempo, settings.push) == nil }.count }
 
     var body: some View {
         SetUpPage(player, statistics, course, $settings, errorsBy: "progression", isEmpty: !hasExercises,
@@ -129,10 +129,15 @@ struct HarmonyWays: Rowed {
 /// The beat and the strictness on that page.
 struct HarmonyBeat: Rowed {
     @Stored var settings
+    private var own: Harmony { settings.harmony }
+    /// Some of it has a beat.
+    private var hasBeat: Bool { !own.isFree || !own.fitting.isEmpty && (settings.autoHarmony || !own.waits) }
 
     var rows: some Part {
                 Section {
-                    When(!settings.autoHarmony, "Automatic", "off") { Tempo(.tempo, usual: nil, $settings.harmony.tempo, 20...300) { "\($0) quarter notes a minute" }.padding(.vertical, 6) }
+                    Toggle(.chordsFree, isOn: $settings.harmony.isFree).padding(.vertical, 6)
+                    When(!settings.autoHarmony && !own.waits, own.waits ? "Free tempo" : "Automatic", "off") { Tempo(.tempo, usual: nil, $settings.harmony.tempo, 20...300) { "\($0) quarter notes a minute" }.padding(.vertical, 6) }
+                    When(hasBeat, "Free tempo", "off") {
                     OnStart { Toggle(.metronome, isOn: $settings.metronome).padding(.vertical, 6) }
                     OnStart { MetronomeBeatVolume().padding(.vertical, 6) }
                     OnStart { MetronomeSubdivisionVolume().padding(.vertical, 6) }
@@ -146,6 +151,7 @@ struct HarmonyBeat: Rowed {
                     OnStart { MetronomeListenTimeSignatureRow().padding(.vertical, 6) }
                     OnStart { MetronomeListenRow().padding(.vertical, 6) }
                     Toggle(.bass, isOn: $settings.playsBass).padding(.vertical, 6)
+                    }
                     Number("Rounds of a short progression", "How often you play a progression of up to four bars in a row. In Automatic practice you play it once.", usual: Settings.first.harmony.rounds, $settings.harmony.rounds, 1...8) { "\($0)" }.padding(.vertical, 6)
                     Toggle(.listen, isOn: $settings.listens).padding(.vertical, 6)
                     OnStart { Waits(settings: $settings) }
