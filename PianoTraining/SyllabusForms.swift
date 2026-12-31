@@ -154,7 +154,7 @@ extension Drill {
 
     /// What one hand plays from the beginning of a bar to the end of one: what it strikes, nothing for a rest, with lengths and fingers. `turns`: where a finger stands when only the turns are shown;
     /// `touched`: so many of them have the touch of the exercise.
-    struct Stretch { var tones: [[Tone]], lengths: [Sheet.Length], fingers: [[Int]], turns: [Int], touched: Int? }
+    struct Stretch { var tones: [[Tone]], lengths: [Sheet.Length], fingers: [[Int]], turns: [Int], touched: Int? = nil }
 
     /// The parts of a test: each scale, each position of an arpeggio, each hand by itself. For both hands what they play in it.
     func stretches(in key: MusicKey) -> [(drill: Drill, hands: [Stretch])] {
