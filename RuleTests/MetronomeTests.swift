@@ -32,7 +32,7 @@ import Testing
         let own = try Sitting(.keys, #"{"saysWhy":true,"tempo":100,"ahead":2,"reading":{"kinds":["Accompaniment"]},"options":{"sings":true}}"#), first = own.reader.passages[0]
         try #require(!first.sung.isEmpty)
         own.hand.go(first.end)
-        let heard = own.player.performed.flatMap { part in part.notes.filter(\.isSung).map { (key: $0.key, at: (part.at ?? 0) + $0.on) } }.prefix(first.sung.count)
+        let heard = own.player.performed.flatMap { part in part.notes.filter { $0.by == .singer }.map { (key: $0.key, at: (part.at ?? 0) + $0.on) } }.prefix(first.sung.count)
         #expect(heard.map(\.key) == first.sung.map(\.key))
         #expect(zip(heard, first.sung).allSatisfy { abs($0.at - (first.start + first.sounds($1.start) * first.tick)) < 0.002 })
         // Without the switch nobody sings.

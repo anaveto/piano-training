@@ -188,7 +188,7 @@ struct OthersStage: View {
             VStack(spacing: 14) {
                 VStack(spacing: 4) {
                     Text(exercise.title).font(.title.bold())
-                    Text("\(exercise.step.name) · \(exercise.step.stage(exercise.stage)) · \(Int(exercise.tempo.rounded())) quarter notes a minute\(trainer.isTrial ? " · try it once, nothing counts" : "")").foregroundStyle(.secondary)
+                    Text("\(exercise.step.name) · \(exercise.step.stage(exercise.stage)) · \(Int(exercise.tempo.rounded())) quarter notes a minute").foregroundStyle(.secondary)
                     if settings.showsTask { Text(task(exercise)).foregroundStyle(.secondary) }
                 }
                 .lineLimit(1).minimumScaleFactor(0.6)

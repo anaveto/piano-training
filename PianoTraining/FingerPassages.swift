@@ -27,7 +27,7 @@ extension Fingering {
         static var shared = Shelf()
         private(set) var all: [String: Found]
         private let isKept: Bool
-        init(isKept: Bool = true) { (self.isKept, all) = (isKept, isKept ? Kept.defaults([String: Found].self, "fingers") ?? [:] : [:]) }
+        init(isKept: Bool = true) { (self.isKept, all) = (isKept, isKept ? Kept.defaults([String: Found].self, "fingers", "the fingers that you found") ?? [:] : [:]) }
         subscript(_ item: String) -> Found? {
             get { all[item] }
             set {

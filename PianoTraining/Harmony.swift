@@ -310,7 +310,7 @@ struct Harmony: Codable, Equatable {
 
     /// One of those that are chosen by hand, with all its keys, in the record of the speeds by all that its notes depend on.
     struct Work {
-        let id: String, progression: Progression, voicing: Voicing
+        let id: String, progression: Progression, voicing: Voicing, style: Style?
         var keys: [Int]
         /// Where it stands on the way to the tempo that is set; nothing when it is put away. `anyway`: it comes all the same, without those that were played so already.
         @MainActor func climb(_ tempo: Int, anyway: Set<String>? = nil, reads: Bool = true, _ push: Push) -> Climb? {
@@ -321,9 +321,11 @@ struct Harmony: Codable, Equatable {
     var works: [Work] {
         let left = fitting.first { $0.id == chosenOwn }
         var out: [Work] = []
-        for (progression, voicing, key) in list {
-            let id = "set/\(progression.id):\(voicing.rawValue)/\(voicing == .close ? left.map { "own.\($0.id)" } ?? "\(pattern)" : "\(pattern)")/\(rounds)"
-            if out.last?.id == id { out[out.count - 1].keys.append(key.rawValue) } else { out.append(Work(id: id, progression: progression, voicing: voicing, keys: [key.rawValue])) }
+        for (progression, voicing, style, key) in list {
+            // A style has its own way for both hands.
+            let way = style != nil ? "\(Pattern.held)" : voicing == .close ? left.map { "own.\($0.id)" } ?? "\(pattern)" : "\(pattern)"
+            let id = "set/\(progression.id):\(style?.id ?? voicing.rawValue)/\(way)/\(rounds)"
+            if out.last?.id == id { out[out.count - 1].keys.append(key.rawValue) } else { out.append(Work(id: id, progression: progression, voicing: voicing, style: style, keys: [key.rawValue])) }
         }
         return out
     }

@@ -11,7 +11,7 @@ struct Look: Codable, Equatable {
     var angle = 0.0
 
     static var kept: Look? {
-        get { Kept.defaults(Look.self, "look") }
+        get { Kept.defaults(Look.self, "look", "what the camera saw of your hands") }
         set { Kept.set(newValue, "look") }
     }
 

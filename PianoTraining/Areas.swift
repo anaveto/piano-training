@@ -48,6 +48,8 @@ struct Area: Hashable, Identifiable {
         case .solo: SoloWay(rawValue: part)?.details
         case .mistakes: Finding.Step(rawValue: part)?.about
         case .performing: Performing.Step(rawValue: part)?.about
+        case .others: OthersStep(rawValue: part)?.details
+        case .fingers: Fingering.Stage(rawValue: part)?.task
         case .leads: LeadWay(rawValue: part)?.details
         case .technique: part == Area.dynamics ? "scales and exercises at an easy tempo, played loud, soft, louder or softer as the signs say" : Drill.Family(rawValue: part)?.about
         case .passages: Pieces.shared.isExercise(part) ? "an exercise that you made" : "a passage that you learn in “\(subject.title)”"

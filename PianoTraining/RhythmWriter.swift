@@ -74,7 +74,7 @@ extension Rhythm {
     func trial(_ item: String, tempo: Double, hand: Int) -> RhythmExercise? {
         guard let (skill, ratio, way) = Self.split(item), way != Self.piece else { return nil }
         let isSimple = way == (ratio == nil ? Self.notes : 1), on: On = isSimple ? Self.simple(ratio != nil)[0] : .tap, key = keys.contains(MusicKey(rawValue: 7)) ? MusicKey(rawValue: 7) : keys.min { $0.place < $1.place } ?? MusicKey(rawValue: 7)
-        var out = skill.map { Self.exercise($0, with: Skill.all.filter { ["quarters", "eighths", "compound"].contains($0.id) }, in: $0.metres, bars: bars, way == 1 ? hand == 1 ? .left : .right : way == 3 ? .both : hand == 1 ? .beatRight : .beatLeft, on: on, key: key, tempo: tempo) }
+        var out = skill.map { Self.exercise($0, with: Skill.all.filter { ["quarters", "eighths", "compound"].contains($0.id) }, in: $0.metres, bars: bars, way == 1 ? hand == 1 ? .left : .right : way == 3 ? .both : hand == 1 ? .beatRight : .beatLeft, on: on, key: key, tempo: tempo, seed: .random(in: 0..<1_000_000)) }
             ?? Self.exercise(ratio!, bars: bars, alone: nil, on: on, key: key, tempo: tempo)
         out.item = item
         return out
