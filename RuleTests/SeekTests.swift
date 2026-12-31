@@ -157,8 +157,10 @@ import Testing
         #expect(player.performed.count == 2 && again.at! - resumed < 1.5 && again.notes.count == player.performed[0].notes.count, "\(again.at! - resumed) s")
         hand.go(Clock.now + 0.3)
         #expect(reader.turn == .listen && player.clicks.isEmpty)
+        hand.due = .infinity
         hand.go(Clock.now + 60) { reader.turn == .play }
         #expect(reader.passages[1].seeking?.next == (isListening ? 0 : 2))
+        hand.due = 0
         hand.go(Clock.now + 100) { reader.answered >= 2 }
         #expect((reader.score.right, reader.score.answers) == (1, 1))
     }

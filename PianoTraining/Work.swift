@@ -313,6 +313,7 @@ struct StartButton: View {
     var isDisabled = false
     /// Another page stands above this one.
     var isCovered = false
+    var hearsAgain = false
     let start: (_ byPedal: Bool) -> Void
 
     var body: some View {
@@ -320,7 +321,7 @@ struct StartButton: View {
             Button { start(false) } label: { Text("Start").font(.title).frame(maxWidth: 400).padding(.vertical, 12) }
                 .buttonStyle(.main)
                 .disabled(isDisabled)
-            PedalSign(settings: settings).opacity(isDisabled ? 0 : 1).accessibilityHidden(isDisabled)
+            PedalSign(settings: settings, hearsAgain: hearsAgain).opacity(isDisabled ? 0 : 1).accessibilityHidden(isDisabled)
         }
         .padding(.bottom, 24)
         .onPedal { if !isDisabled, !isCovered { start(true) } }
