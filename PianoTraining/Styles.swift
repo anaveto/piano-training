@@ -83,6 +83,8 @@ struct Style: Identifiable {
     /// So many bars until it begins anew.
     var bars: Int { max(1, right.split(separator: "|").count) }
     var hasBass: Bool { !left.isEmpty }
+    /// With so many keys at least one tune in twenty lies there in it, by 47 to 114 of them for each (31 December 2026).
+    var least: Int { ["reggae": 25, "swing": 25, "montuno": 25, "bossa": 29, "ballad": 37, "tenths": 44, "threes": 44][id] ?? 32 }
     /// What the hands do, as a sentence.
     var task: String { details.prefix(1).uppercased() + details.dropFirst() + "." }
 

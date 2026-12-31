@@ -249,7 +249,7 @@ import Testing
     /// On 37 keys each progression lies with each way to play it; on 25 what does not is left out once it is known.
     @Test func progressions() async throws {
         let items = Settings().harmony.items()
-        for item in items.shuffled().prefix(400) { #expect(Voiced.isLying(item, Room(keys: 37)), "\(item)") }
+        for item in items where Harmony.style(item) == nil { #expect(Voiced.isLying(item, Room(keys: 37)), "\(item)") }
         let small = Room(keys: 25)
         // Two trainings ask at the same time, and both are told; what is known is not looked at again.
         var told = 0, asked = 0
@@ -263,6 +263,31 @@ import Testing
         let left = items.filter { Voiced.lies($0, on: small) }
         #expect(left.count > items.count / 2 && left.count < items.count)
         #expect(left.shuffled().prefix(100).allSatisfy { Voiced.isLying($0, small) })
+    }
+
+    /// In some styles the left hand goes up to a tenth: what does not lie on 37 or 49 keys is left out, on 61 all lies.
+    @Test(arguments: [(37, true), (49, true), (61, false)]) func progressionsInAStyle(_ keys: Int, _ waits: Bool) async {
+        let room = Room(keys: keys), items = Settings().harmony.items().filter { Harmony.style($0) != nil }
+        while !Voiced.knows(items, on: room) { await withCheckedContinuation { told in Voiced.measure(items, on: room) { told.resume() } } }
+        let there = items.filter { room.takes($0, of: .harmony) }
+        #expect(!there.isEmpty && (there.count < items.count) == waits, "\(there.count) of \(items.count)")
+        for item in there { #expect(Voiced.isLying(item, room), "\(item)") }
+    }
+
+    /// On two octaves hardly a tune has a place for its chords and a bass below them; where the app has the bass, it does.
+    @Test(arguments: [("halves", 25, false), ("halves", 32, true), ("reggae", 25, true), ("tenths", 37, false), ("tenths", 49, true)]) func aStyleOfALeadSheet(_ style: String, _ keys: Int, _ isThere: Bool) {
+        #expect(Room(keys: keys).takes("\(style):0", of: .leads) == isThere)
+    }
+
+    /// Each style of a lead sheet on the fewest keys on which it comes: it begins, and what it asks for is there.
+    @Test(.enabled(if: LeadBook.isThere, "this copy of the app has no tunes"), arguments: Style.all.map(\.id)) func eachStyle(_ id: String) throws {
+        let style = try #require(Style.named[id]), settings = settings(style.least) { own in (own.autoLeads, own.leads.ways, own.leads.rhythms) = (false, [], [id]) }, (reader, _, _, hand) = session(.leads, settings)
+        reader.start(settings, waiting: false)
+        #expect(reader.phase == .playing, "\(id) does not begin on \(style.least) keys: \(reader.report ?? "")")
+        hand.go(Clock.now + 60)
+        #expect(!hand.struck.isEmpty && hand.struck.allSatisfy(settings.room.range.contains), "\(hand.struck.sorted())")
+        #expect(reader.passages.allSatisfy { $0.fits(settings.room) }, "\(reader.passages.filter { !$0.fits(settings.room) }.map(\.id))")
+        reader.stop()
     }
 
     /// A day on the small keyboard takes nothing from the piano: not its levels, not what is known, and its check-up waits.
@@ -498,6 +523,13 @@ import Testing
         defer { Fingering.Shelf.shared = .init(isKept: false) }
         Fingering.Shelf.shared["five:1"] = .init(source: "x", from: 0, bars: 2, hand: 0, fingers: [[[1]], []], tempo: 60, day: 1, ends: [36, 64])
         #expect(settings(keys).room.takes("five:1", of: .fingers) == isThere)
+    }
+
+    /// Of the hard pieces nothing lies on two octaves.
+    @Test(arguments: [(25, "page:1", false), (32, "page:1", true), (25, "five:1", true)]) func hardPassagesWait(_ keys: Int, _ item: String, _ isThere: Bool) {
+        Fingering.Shelf.shared = .init(isKept: false)
+        defer { Fingering.Shelf.shared = .init(isKept: false) }
+        #expect(settings(keys).room.takes(item, of: .fingers) == isThere)
     }
 
     /// A scale stopped the player over as many octaves as the piano has. On 25 keys that wall waits; one that was found there is worked there, and later on the piano, too.

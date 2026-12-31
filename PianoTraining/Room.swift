@@ -75,15 +75,15 @@ extension Room {
         switch subject {
         case .technique: return Drill.split(item).map { Drill.lies($0.group, in: $0.key, on: self) } ?? true
         case .harmony: return Voiced.lies(item, on: self)
-        case .leads: return (Leads.split(item)?.way ?? LeadWay(rawValue: Leads.group(item))).map { $0.least <= keys } ?? true
+        case .leads: return (Leads.style(item)?.least ?? LeadWay(rawValue: Leads.group(item))?.least).map { $0 <= keys } ?? true
         case .transposing: return Transposing.least(item) <= keys
         case .byEar, .shift, .solo: return Self.least(tune: item, subject) <= keys
         // Of 916 pages for a choir one in sixty lies on 25 keys, and one in four on 32 (31 December 2026).
         case .spare: return item != SpareStep.choir.rawValue || keys >= 29
         // Of 13,066 short pieces of 8 to 24 bars 285 lie on 25 keys, and 3,068 on 37 (31 December 2026).
         case .performing: return item == Performing.Step.take.rawValue || Pieces.shared.listed.contains { Takes.shared.lacks($0, on: self) == nil }
-        // One that was found on more keys waits for them.
-        case .fingers: return Fingering.Shelf.shared[item]?.ends.map { fits($0) } ?? true
+        // One that was found on more keys waits for them. Of 148 bars of hard pieces none lies on 25 keys (31 December 2026).
+        case .fingers: return Fingering.Shelf.shared[item]?.ends.map { fits($0) } ?? (keys >= 29 || Fingering.split(item)?.stage != .page)
         default: return true
         }
     }
@@ -110,7 +110,7 @@ extension Room {
     }
 }
 
-/// Which progressions lie on fewer than 37 keys; on 37 all do. Found once beside everything else, because there are thousands.
+/// Which progressions lie on fewer than 37 keys; on 37 all do, but in a style some go up to a tenth over the bass: these all lie on 61. Found once beside everything else, because there are thousands.
 @MainActor enum Voiced {
     private static var found: [Int: [String: Bool]] = [:]
     private static var isAtWork = false
@@ -118,10 +118,11 @@ extension Room {
     private static var waiting: [@MainActor () -> Void] = []
 
     /// Until it is known an item counts as one that does: the exercise itself is looked at when it comes.
-    static func lies(_ item: String, on room: Room) -> Bool { room.keys >= 37 || found[room.keys]?[item] != false }
+    static func lies(_ item: String, on room: Room) -> Bool { isSure(item, room) || found[room.keys]?[item] != false }
+    private static func isSure(_ item: String, _ room: Room) -> Bool { room.keys >= 61 || room.keys >= 37 && Harmony.style(item) == nil }
 
     /// Nothing is left to be looked at.
-    static func knows(_ items: [String], on room: Room) -> Bool { room.keys >= 37 || items.allSatisfy { found[room.keys]?[$0] != nil } }
+    static func knows(_ items: [String], on room: Room) -> Bool { room.keys >= 61 || items.allSatisfy { isSure($0, room) || found[room.keys]?[$0] != nil } }
 
     /// `done`: not where all is known already.
     static func measure(_ items: [String], on room: Room, then done: @escaping @MainActor () -> Void) {
@@ -129,7 +130,7 @@ extension Room {
         waiting.append(done)
         guard !isAtWork else { return }
         isAtWork = true
-        let known = found[room.keys] ?? [:], left = items.filter { known[$0] == nil }
+        let known = found[room.keys] ?? [:], left = items.filter { known[$0] == nil && !isSure($0, room) }
         DispatchQueue.global(qos: .utility).async {
             let began = ProcessInfo.processInfo.systemUptime, lock = NSLock(), size = 200
             var own: [String: Bool] = [:]
