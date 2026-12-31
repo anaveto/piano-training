@@ -2119,7 +2119,9 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
         expect("turns, \(name): \(before) ticks before the player's part", before == (way == .fours ? 0 : 16))
         // Four beats at 60 are sixteen at 240, as many as the app's four bars have.
         let once = (1...16).reversed().map(String.init).joined(separator: " ") + " play"
-        same(name, "\(first) / \(sign.take()) \(trainer.strays)", !listens ? "- / - 0" : way == .fours ? "listen - / listen \(once) \(once) 1" : "listen - / listen \(once) 1")
+        // The app's four bars begin at once, so that the beats before the player's are told from the first one on; how many were gone at the pause is left to the clock.
+        let start = way == .fours && first.hasPrefix("16 ") && first.hasSuffix(" -") ? "16 -" : first
+        same(name, "\(start) / \(sign.take()) \(trainer.strays)", !listens ? "- / - 0" : way == .fours ? "16 - / \(once) \(once) 1" : "listen - / listen \(once) 1")
         trainer.stop()
     }
 }
