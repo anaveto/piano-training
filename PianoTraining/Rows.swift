@@ -410,13 +410,50 @@ struct MetronomeListenTempoRow: Row {
 /// The time signature of the listen button.
 struct MetronomeListenTimeSignatureRow: Row {
     @Environment(Player.self) private var player
-    let words = Words("Listen time signature", "How many beats a bar the listen metronome has. In 6/8, 9/8 and 12/8 a beat is a dotted note. The beats subdivide in two, or in three for dotted beats, up to 600 clicks a minute; in the trainings only slow beats do.")
+    @State private var isOpen = false
+    let words = Words("Listen time signature", "How many beats a bar the listen metronome has. “Other…” takes any time signature. In 6/8, 9/8 and 12/8 a beat is a dotted note. The beats subdivide in two, or in three for dotted beats, up to 600 clicks a minute; in the trainings only slow beats do.")
     var said: [String] { MetronomeMetre.all.map(\.name) }
 
     var body: some View {
         @Bindable var player = player
-        SwiftUI.Picker(selection: $player.listenMetre) { ForEach(MetronomeMetre.all) { Text($0.name).tag($0) } } label: { Named(words) }
+        let own = player.listenMetre
+        SwiftUI.Picker(selection: Binding<MetronomeMetre?> { own } set: { if let metre = $0 { player.listenMetre = metre } else { isOpen = true } }) {
+            ForEach(MetronomeMetre.all) { Text($0.name).tag(Optional($0)) }
+            if !MetronomeMetre.all.contains(own) { Text(own.written).tag(Optional(own)) }
+            Text("Other…").tag(MetronomeMetre?.none)
+        } label: { Named(words) }
             .pickerStyle(.menu)
+            .popover(isPresented: $isOpen) { TypedMetre(name: words.name, metre: $player.listenMetre, isOpen: $isOpen) }
+    }
+}
+
+/// The field for a time signature that is not in the list, written as in a score.
+private struct TypedMetre: View {
+    let name: String
+    @Binding var metre: MetronomeMetre
+    @Binding var isOpen: Bool
+    @State private var typed = ""
+    @FocusState private var isTyping: Bool
+
+    private var own: MetronomeMetre? { MetronomeMetre.named(typed) }
+    private var isOut: Bool { !typed.isEmpty && own == nil }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text(name).font(.headline)
+            HStack(spacing: 12) {
+                TextField(metre.written, text: $typed).keyboardType(.numbersAndPunctuation).autocorrectionDisabled().textFieldStyle(.roundedBorder).focused($isTyping).frame(width: 200)
+                    .accessibilityLabel(name).onSubmit { if !isOut { isOpen = false } }
+                Button("Done") { isOpen = false }.disabled(isOut)
+            }
+            Text(own?.written ?? "As 15/16, or with its groups as 2+2+3/8: 1 to 99 beats of whole notes (1) to 128ths").font(.callout).foregroundStyle(isOut ? Color.badText : .secondary)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .font(.title3).padding(20).frame(width: 340, alignment: .leading)
+        .presentationCompactAdaptation(.popover)
+        .onAppear { (typed, isTyping) = ("", true) }
+        // Left empty or not to be read the old one stays.
+        .onDisappear { if let own { metre = own } }
     }
 }
 

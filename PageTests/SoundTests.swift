@@ -64,6 +64,24 @@ import Testing
         try await app.close()
     }
 
+    /// A time signature that is not in the list is written into the field behind "Other…", and stands in the row; what cannot be read cannot be left with "Done".
+    @Test func anotherTimeSignature() async throws {
+        let app = try await page(), row = "Listen time signature"
+        func shown() -> String { app.all.filter { $0.label!.hasPrefix(row) }.map { "\($0.label!) \($0.value ?? "")" }.joined(separator: " ") }
+        try await app.scroll(to: row, .button, begins: true)
+        try await app.choose("Other…", from: row)
+        try await app.write("2+2+3+2+2", in: row)
+        #expect(player.listenMetre == .fourFour)
+        try await app.type("/8")
+        try await app.see("11/8 (2+2+3+2+2)")
+        try await app.tap("Done")
+        try await app.wait(5, "\(shown())") { player.listenMetre == Metre([2, 2, 3, 2, 2], 8) && shown().contains("11/8 (2+2+3+2+2)") }
+        isKept()
+        try await app.choose("3/4", from: row)
+        try await app.wait(5, "\(shown())") { player.listenMetre == Metre([3], 4) && shown().contains("3/4") }
+        try await app.close()
+    }
+
     /// Listening, the arrows go from sound to sound and the clicks go on: the piano plays the one that stands there, each kind at its own loudness.
     @Test func arrowsWhileListening() async throws {
         (player.subdivisionLevel, player.listenTempo) = (50, 200)

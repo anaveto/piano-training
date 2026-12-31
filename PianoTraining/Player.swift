@@ -209,7 +209,7 @@ final class Player {
     private func beginListenSchedule() {
         listenTask?.cancel()
         let audition = MetronomeAudition(tempo: listenTempo, metre: listenMetre)
-        let clicks = audition.clicks(listenSubdivision), barSeconds = audition.barSeconds
+        let clicks = audition.clicks(listenSubdivision), barSeconds = audition.barSeconds * Double(audition.bars)
         let start = AVAudioTime.seconds(forHostTime: mach_absolute_time()) + 0.25
         listenTask = Task { @MainActor [weak self] in
             var bar = 0
