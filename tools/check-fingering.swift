@@ -30,7 +30,6 @@ func full(_ line: Fingering.Line, _ own: Fingering.Numbers) -> Fingering.Numbers
 
 @MainActor func go() async {
     let root = URL(fileURLWithPath: CommandLine.arguments[1]), isLook = CommandLine.arguments.count > 2
-    var random = SystemRandomNumberGenerator()
     Later.begin()
     Settings().save()
     let own = Fingering()
@@ -53,7 +52,7 @@ func full(_ line: Fingering.Line, _ own: Fingering.Numbers) -> Fingering.Numbers
     expect("the printed fingers of \(printed) lie on their notes", badly == 0, "\(badly) do not")
     let singers = Fingering.stagesThere.flatMap { Fingering.book.all($0.rawValue) }.filter { ["Hymns", "Four parts"].contains(Library.shared.work($0.extract).style) }
     expect("none is written for singers", singers.isEmpty)
-    let all = lines.values.joined().shuffled(using: &random), some = Array(all.prefix(600))
+    let all = lines.values.joined().shuffled(), some = Array(all.prefix(600))
     var times: [Double] = []
     let ways = some.map { line -> Fingering.Numbers in let start = ProcessInfo.processInfo.systemUptime; defer { times.append(ProcessInfo.processInfo.systemUptime - start) }; return own.solve(line) }
     times.sort()
