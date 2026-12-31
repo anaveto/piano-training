@@ -508,10 +508,8 @@ import Foundation
             expect("moved as a whole", Set(moved.joined()).count == 1, "\(name) \(moved.map { Set($0) })")
             expect("on the keyboard", lines.joined().joined().allSatisfy { (21...108).contains($0.key) }, name)
             expect("nothing to be fitted", drill.fitted(in: key) == drill, "\(name) \(drill.fitted(in: key).id)")
-            // The note value of the table, each hand up to what comes at the end.
+            expect("no key twice at once", lines.joined().allSatisfy { Set($0.map(\.key)).count == $0.count }, name)
             for staff in 0...1 {
-                let own = zip(lines[staff], lengths[staff]).filter { !$0.0.isEmpty }.map(\.1.ticks), rest = stretches.count * 6
-                expect("the note value", own.filter { abs($0 - 480 / Double(drill.figure)) > 0.5 }.count <= rest && abs(own[0] - 480 / Double(drill.figure)) < 0.5, "\(name) staff \(staff) \(own.prefix(12))")
                 expect("full bars", Int(lengths[staff].reduce(0) { $0 + $1.ticks }.rounded()) % 1920 == 0, "\(name) staff \(staff)")
             }
             let struck = (0...1).map { staff in zip(zip(lines[staff], Drill.starts(lengths[staff])), lengths[staff]).filter { !$0.0.0.isEmpty }.map { (tones: $0.0.0, start: $0.0.1, end: $0.0.1 + Int($0.1.ticks.rounded())) } }
@@ -521,6 +519,9 @@ import Foundation
             // Fingers: one for each note, outward from the thumb, none twice in a row on two keys, no thumb on a black key of a scale.
             for (part, own) in stretches.enumerated() { for (staff, hand) in own.hands.enumerated() {
                 let place = "\(name), part \(part + 1), \(staff == 0 ? "right" : "left") hand", played = hand.tones.indices.filter { !hand.tones[$0].isEmpty }
+                // The note value of the table, up to the last note, the chord of the pentascale or the chords at the end.
+                let late = played.drop { abs(hand.lengths[$0].ticks - 480 / Double(drill.figure)) < 0.5 }.count, most = drill.exam!.close.map { [Drill.Exam.Close.fifth: 4, .fourth: 5, .cadential: 6, .long: 8][$0]! } ?? 2
+                expect("the note value", late <= most && (played.isEmpty || late < played.count), "\(place) \(late) of \(played.count) others")
                 expect("a finger for each note", hand.tones.map(\.count) == hand.fingers.map(\.count) && hand.fingers.joined().allSatisfy { (1...5).contains($0) }, "\(place) \(hand.fingers.prefix(12))")
                 expect("fingers in the order of the keys", played.allSatisfy { index in
                     let own = zip(hand.tones[index].map(\.key), hand.fingers[index]).sorted { $0.0 < $1.0 }.map(\.1)

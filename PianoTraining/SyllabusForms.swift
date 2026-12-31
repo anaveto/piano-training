@@ -113,6 +113,9 @@ extension Drill {
         case .pentascale: return [0, 1, 2, 3, 4, 3, 2, 1, 0].map { [at($0)] } + [[0, 2, 4].map(at)]
         case .formula: return formula(left).map { [at($0)] }
         case .steps: return places.map { place in chord.map { at(place + $0) } }
+        case .solidFull:
+            let up = places.map { place in chord.map { at(place + $0) } }
+            return up + up.dropLast().reversed()
         case .brokenSteps: return places.flatMap { place in chord.map { [at(place + $0)] } }
         case .broken, .brokenFull, .alternate, .alternateFull:
             let order = [.alternate, .alternateFull].contains(exam!.shape) ? [0, 2, 1, 3].map { chord[$0] } : chord, up = places.flatMap { place in order.map { [at(place + $0)] } }
@@ -212,11 +215,11 @@ extension Drill {
     }
 
     /// The chords at the end by the steps of the scale from the note on which the right hand began: those of the right hand, the bass note and its finger. As on page 105, but the last one with its bass an octave
-    /// lower: there the left hand would begin on the key that the right one has just left.
+    /// lower: there the left hand would begin on the key that the right one has just left. After four-note chords the thumb takes the first bass note, an octave above the last note of the little finger.
     private static let closes: [Exam.Close: [(chord: [Int], low: Int, finger: Int)]] = [
         .fifth: [(first, -7, 5), (fifth, -3, 1), (first, -7, 5)],
-        .fourth: [(first, -7, 5), (fourth, -4, 2), (fifth, -3, 1), (first, -7, 5)],
-        .cadential: [(first, -7, 5), (fourth, -4, 2), (first, -3, 1), (fifth, -3, 1), (first, -7, 5)],
+        .fourth: [(first, -7, 1), (fourth, -4, 2), (fifth, -3, 1), (first, -7, 5)],
+        .cadential: [(first, -7, 1), (fourth, -4, 2), (first, -3, 1), (fifth, -3, 1), (first, -7, 5)],
         .long: [(first, -7, 1), (sixth, -9, 2), (fourth, -11, 3), (first, -10, 2), (seventh, -10, 1), (first, -14, 5)]]
     private static let first = [2, 4, 7], fourth = [3, 5, 7], fifth = [1, 4, 6], sixth = [2, 5, 7]
     /// The fifth step's chord, whose root goes down to the seventh.

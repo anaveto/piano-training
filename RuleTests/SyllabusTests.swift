@@ -208,6 +208,9 @@ import Testing
         #expect(try example(.solidTriads, .four, octaves: 1).map { text($0.filter { !$0.isEmpty }) } == [solid, lower(solid, 1)])
         let full = "C4 G4 E4 C5 E4 C5 G4 E5 G4 E5 C5 G5 C5 G5 E5 C6 C6 E5 G5 C5 G5 C5 E5 G4 E5 G4 C5 E4 C5 E4 G4 C4"
         #expect(try example(.alternate, .nine, octaves: 1).map { text($0.filter { !$0.isEmpty }) } == [full, lower(full, 2)])
+        // Four notes, the lowest one once more on top.
+        let four = "C4+E4+G4+C5 E4+G4+C5+E5 G4+C5+E5+G5 C5+E5+G5+C6 G4+C5+E5+G5 E4+G4+C5+E5 C4+E4+G4+C5"
+        #expect(try example(.solidTriads, .nine, octaves: 1).map { text($0.filter { !$0.isEmpty }) } == [four, lower(four, 2)])
         let plain = "C4 E4 G4 C5 E4 G4 C5 E5 G4 C5 E5 G5 C5 E5 G5 C6 C6 G5 E5 C5 G5 E5 C5 G4 E5 C5 G4 E4 C5 G4 E4 C4"
         #expect(try example(.brokenTriads, .seven, octaves: 1).map { text($0.filter { !$0.isEmpty }) } == [plain, lower(plain, 2)])
     }
