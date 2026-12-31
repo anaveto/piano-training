@@ -1,5 +1,5 @@
 // The player's own verdict on sheet music, messages between exercises, and what the pedals do, with a clock and a keyboard of their own: nothing shows
-// before the verdict, the exercise counts by the app's, the next one is counted off after it.
+// before the verdict, the exercise counts by the app's or, where the player chooses so, by the player's, the next one is counted off after it.
 //   tools/session/build.sh OUT tools/check-verdict.swift; HOMEDIR=(an empty folder) OUT, beside it what check-session.swift needs
 import Foundation
 
@@ -16,7 +16,17 @@ func expect(_ name: String, _ ok: Bool) { if !ok { failed += 1 }; print(ok ? "ok
             own.moved(with: theEngraver) != nil ? "the same as it was to be played" : nil].compactMap { $0 }
 }
 
-/// Exercises one after the other: exact, with a wrong key, with a late note, one that was left alone.
+/// The share of the last exercise in the record.
+@MainActor func lastShare(_ statistics: Statistics) -> Double? {
+    statistics.notes.flush()
+    let own = Mirror(reflecting: statistics.notes).children.first { $0.label == "folder" }?.value as? URL
+    let files = (own.flatMap { FileManager.default.enumerator(at: $0, includingPropertiesForKeys: nil)?.compactMap { $0 as? URL } } ?? []).filter { $0.pathExtension == "jsonl" }.sorted { $0.path < $1.path }
+    let lines = files.flatMap { (try? String(contentsOf: $0, encoding: .utf8))?.split(separator: "\n").map(String.init) ?? [] }
+    return lines.reversed().lazy.compactMap { (try? JSONSerialization.jsonObject(with: Data($0.utf8)) as? [String: Any])?["share"] as? Double }.first
+}
+
+/// Exercises one after the other: exact, with a wrong key, with a late note, one that was left alone; then the same where the player says something else
+/// than the app, and that counts.
 @MainActor func music(_ subject: Subject, isAutomatic: Bool, isCheckUp: Bool, tempo: Int, isFree: Bool = false, part: SightReader.Part? = nil, isJazz: Bool = false) {
     UserDefaults.standard.register(defaults: ["checkUp": isCheckUp]); Speeds.shared = Speeds(isKept: false); Shades.shared = Shades(isKept: false)
     var settings = Settings()
@@ -26,15 +36,15 @@ func expect(_ name: String, _ ok: Bool) { if !ok { failed += 1 }; print(ok ? "ok
     if isJazz { (settings.reading.chosen, settings.levelHigh) = (Set(Library.shared.works.filter { $0.style == "Jazz and blues" }.map(\.place)), 50) }
     let name = "\(subject.title)\(isJazz ? ", jazz" : ""), \(isCheckUp ? "check-up" : isAutomatic ? "automatic" : "chosen")\(part == nil ? "" : ", a piece by itself")\(isFree || part?.isFree == true ? ", free tempo" : "") at \(tempo)"
     let isFree = isFree || part?.isFree == true
-    let (r, _, _, hand) = session(subject, settings), own = r.verdict
-    var odd: [String] = [], ways: [String] = [], shown = 0
+    let (r, _, statistics, hand) = session(subject, settings), own = r.verdict
+    var odd: [String] = [], ways: [String] = [], shown = 0, overruled = 0
     var wrong: (number: Int, tick: Int, key: Int)?
     hand.step = 0.01
     var looked = 0.0
     r.start(settings, waiting: false, part: part)
     guard r.phase == .playing else { return expect("\(name): nothing to play", false) }
     for turn in 0..<8 {
-        let way = ["exact", "wrong", "late", "alone"][turn % 4]
+        let way = ["exact", "wrong", "late", "alone"][turn % 4], isMine = turn > 3
         wrong = nil
         hand.change = { number, tick, key, hit in
             guard !r.passages[number].isPractice else { return [hit] }
@@ -73,7 +83,13 @@ func expect(_ name: String, _ ok: Bool) { if !ok { failed += 1 }; print(ok ? "ok
         if own.stage != .asked || r.answered != answered || r.playing != playing { odd.append("goes on without a verdict") }
         if r.report != report || r.accuracy != accuracy { odd.append("the figures changed before the verdict") }
         if !leaks(asked).isEmpty { odd.append("while it asks: \(leaks(asked))") }
-        if way == "wrong", let wrong {
+        if way == "exact", isMine {
+            // Nothing was wrong, and the player says that a note in the middle was.
+            let all = asked.piece.notes.indices.filter { asked.places(of: asked.piece.notes[$0].key + asked.shift).map(\.note).contains($0) }
+            own.act(.left)
+            if let note = all.isEmpty ? nil : all[all.count / 2] { own.mark(.init(note: note, tick: asked.piece.notes[note].start, staff: asked.piece.notes[note].staff)) }
+            own.act(.confirm)
+        } else if way == "wrong", !isMine, let wrong {
             own.act(.left)
             if own.stage != .marking { odd.append("Incorrect does not ask where") }
             // By the piano: the key as it is written, as often as it takes to come to its note. With swing that note sounds later than it is written.
@@ -84,13 +100,26 @@ func expect(_ name: String, _ ok: Bool) { if !ok { failed += 1 }; print(ok ? "ok
         } else { own.act(.right) }
         guard own.stage == .told, let judged = own.judged else { odd.append("no verdict of the app"); break }
         shown += 1
-        if r.answered != answered + 1 { odd.append("\(r.answered - answered) exercises judged by one verdict") }
+        let differs = judged.isCorrect != own.isCorrect
+        if own.differs != differs { odd.append("the verdicts differ: \(own.differs)") }
+        if r.answered != answered + (differs ? 0 : 1) { odd.append("\(r.answered - answered) exercises judged by one verdict\(differs ? ", before the player has chosen" : "")") }
+        if differs, r.accuracy != accuracy { odd.append("the share changed before the player has chosen") }
+        if r.report?.contains("% right") != true { odd.append("told without the share: \(r.report ?? "")") }
         if way == "exact", !judged.isCorrect { odd.append("exact, and the app says incorrect: \(asked.reasons.flatMap(\.info))") }
-        if way == "wrong", judged.isCorrect || OwnVerdict.found(own.marks, judged, .beat) < 1 { odd.append("the wrong key was not found: \(own.said ?? "") \(own.marks) \(judged.mistakes)") }
+        if way == "wrong", isMine ? judged.isCorrect : judged.isCorrect || OwnVerdict.found(own.marks, judged, .beat) < 1 { odd.append("the wrong key was not found: \(own.said ?? "") \(own.marks) \(judged.mistakes)") }
         if asked.reasons.isEmpty != (judged.isCorrect && !judged.hasMore) { odd.append("reasons and verdict do not agree") }
         ways.append("\(way)\(asked.piece.lastSwing == 0 ? "" : ", swung") → \(own.said!)")
-        let now = Clock.now
-        own.act(.confirm)
+        let now = Clock.now, score = asked.score, says = own.isCorrect == true
+        own.act(isMine && differs ? .left : .confirm)
+        if r.answered < answered + 1 { odd.append("not counted") }
+        if isMine, differs {
+            overruled += 1
+            let mine = asked.score, share = mine.points / Double(max(1, mine.count))
+            if asked.isClean != says { odd.append("the player says \(says ? "correct" : "incorrect"), and it counts as \(asked.isClean ? "clean" : "a mistake: \(asked.reasons.flatMap(\.info))")") }
+            if says, mine.count == 0 || share < 0.9999 || !asked.extras.isEmpty { odd.append("\(mine) where the player says correct") }
+            if !says, asked.wrong != 1 || score.points - mine.points > 1.001 || score.points - mine.points < 0.4 { odd.append("\(mine) after \(score) with one note marked, \(asked.wrong) wrong") }
+            if let last = lastShare(statistics), abs(last - share) > 0.001 { odd.append("\(share), and \(last) in the record") }
+        }
         if r.phase == .stopped { ways.append("over"); break }
         guard r.phase == .playing, r.playing == playing + 1 else { odd.append("does not go on: \(r.phase), \(r.playing) after \(playing)"); break }
         let next = r.passages[r.playing]
@@ -101,7 +130,7 @@ func expect(_ name: String, _ ok: Bool) { if !ok { failed += 1 }; print(ok ? "ok
         hand.again()
     }
     r.stop()
-    expect("\(name): \(shown) verdicts\(odd.isEmpty ? "" : "; " + Array(Set(odd)).sorted().prefix(6).joined(separator: "; ")) [\(ways.joined(separator: " | "))]", odd.isEmpty && shown >= 2)
+    expect("\(name): \(shown) verdicts, \(overruled) by the player\(odd.isEmpty ? "" : "; " + Array(Set(odd)).sorted().prefix(6).joined(separator: "; ")) [\(ways.joined(separator: " | "))]", odd.isEmpty && shown >= 2)
 }
 
 /// A pause between the last note and the question, and leaving the page before the verdict.
@@ -122,6 +151,23 @@ func expect(_ name: String, _ ok: Bool) { if !ok { failed += 1 }; print(ok ? "ok
     let answered = r.answered
     r.verdict.drop(); r.stop()
     expect("left before the verdict: the exercise counts all the same", r.answered == answered + 1)
+    // The verdicts differ, and the player goes, or was wrong only somewhere.
+    for isLeft in [true, false] {
+        let (r, _, _, hand) = session(.keys, settings)
+        r.start(settings, waiting: false)
+        hand.go(Clock.now + 200) { r.verdict.isOpen }
+        guard let asked = r.asked else { return expect("asked", false) }
+        r.verdict.act(.left); r.verdict.act(.confirm)
+        let before = asked.score, waits = r.verdict.differs && r.answered == 0
+        if isLeft {
+            r.verdict.drop(); r.stop()
+            expect("left where the verdicts differ: it counts as the app says", waits && r.answered == 1 && asked.isClean && asked.score == before)
+        } else {
+            r.verdict.act(.left)
+            expect("incorrect without a mark: one mistake, in no bar: \(asked.score) after \(before)", waits && r.answered == 1 && asked.wrong == 1 && asked.score == (before.points, before.count + 1) && asked.shares(asked.piece.begins + [asked.piece.ticks]).allSatisfy { ($0 ?? 1) > 0.9999 })
+            r.stop()
+        }
+    }
 }
 
 /// The moments around the end of an exercise: a pause, a key, "I can't play this", what the app plays, and free tempo.

@@ -180,6 +180,39 @@ extension UITests {
         }
     }
 
+    /// Where the two verdicts differ the player's can count: by the left pedal, and by its button. After a wrong key the player says correct, after a right answer incorrect.
+    func testVerdictMine() {
+        for (title, own, keyboard) in [("Sight reading", "Correct", [String]()), ("Notes and chords by ear", "Incorrect", ["perfect"]), ("Chord notation", "Incorrect", ["perfect"]), ("Improvisation", "Incorrect", ["perfect"])] {
+            fresh(#"{"verdictEverywhere":true,"waitForPedal":false,"options":{}}"#, title, keyboard)
+            XCTAssertTrue(question.waitForExistence(timeout: 120), "\(title): not asked")
+            app.buttons[own].tap()
+            sleep(1)
+            if app.buttons["Confirm"].exists { app.buttons["Confirm"].tap() }
+            XCTAssertTrue(told.waitForExistence(timeout: 5), title)
+            print("SAID \(title): \(told.label)")
+            let mine = app.buttons["Mine is right"]
+            XCTAssertTrue(told.label.hasPrefix("You: \(own.lowercased()). The app: \(own == "Correct" ? "in" : "")correct."), told.label)
+            for (way, name) in [(UIDeviceOrientation.landscapeLeft, "on its side"), (.portrait, "upright")] {
+                XCUIDevice.shared.orientation = way
+                sleep(2)
+                XCTAssertTrue(mine.isHittable && app.buttons["Continue"].isHittable, "\(title), \(name)")
+                shot("\(title), the verdicts differ, \(name)")
+            }
+            if title == "Chord notation" { mine.tap() } else { step("pedal left") }
+            XCTAssertTrue(mine.waitForNonExistence(timeout: 5), title)
+            if ["Sight reading", "Improvisation"].contains(title) {
+                XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'Yours counts.'")).firstMatch.waitForExistence(timeout: 5), "\(title): not said what counts")
+                shot("\(title), the player's verdict counts")
+            }
+            XCTAssertTrue(question.waitForExistence(timeout: 180), "\(title): the next one is not asked")
+            // The same as the app says: nothing to choose.
+            right()
+            XCTAssertTrue(told.waitForExistence(timeout: 5), title)
+            let said = told.label
+            XCTAssertEqual(mine.exists, said.contains("The app: incorrect."), said)
+        }
+    }
+
     /// A tune whose chords the player chooses: one chord for each place, then the verdict; a tap marks a chord. The first answer has a wrong last chord.
     func testVerdictTune() {
         fresh(#"{"verdictEverywhere":true,"waitForPedal":false,"autoTheory":false,"theory":{"isTheory":true,"kinds":["tune"],"chosen":["tune:3"]},"options":{}}"#, "Keys, intervals, analysis")

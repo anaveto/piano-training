@@ -322,7 +322,7 @@ final class Asker {
     private func settle() {
         verdict.drop()
         if taken?.isUnfinished == true || (question?.want.map { 2 * strokes.count < $0.line.count }) == true { judging = nil }
-        _ = judging?()
+        judging?().count(nil)
     }
 
     /// Plays the question again; it is then answered from its beginning.
@@ -417,12 +417,10 @@ final class Asker {
         let stood = isMet || question.tune == nil && (isNamed || helps)
         judging = { [self] in
             judging = nil
-            // Where it was heard it counts for nothing yet: it comes in the other key then.
-            let right = taken.isRight, isHalf = right && !question.goal.isEmpty
+            let right = taken.isRight
             log.notice("quiz \(question.item, privacy: .public) \(right ? "correct" : "incorrect, \(taken.played)", privacy: .public)")
-            if !isHalf { if !isNew, !isMet { count(right, taken.played, seconds) } else if right { course.shown(question.item) } }
             (incorrect, isTurned) = (!right, taken.isTurned)
-            if !right { misses += 1 } else if !isHalf { advance() }
+            if !right { misses += 1 }
             if right || self.own.shows && !isNew { (phase, done) = (.shown, question.answer.count) } else if misses >= self.own.help { helps = true }
             if let tune = question.tune {
                 // The tune is heard with the chords that were found.
@@ -433,7 +431,7 @@ final class Asker {
                 own.judge(taken.pairs, zip(taken.moments, question.answer).map { $0.found?.notes ?? $1 }, tells: false)
             } else { own.judge(taken.pairs, question.answered(taken.moments.map(\.keys)), tells: phase == .shown || helps || isNamed) }
             given = own
-            return .init(isCorrect: right, mistakes: own.mistakes, part: { place in question.tune.map { ($0.places[place].from, $0.bar(of: place)) } ?? (place, place) })
+            return .init(isCorrect: right, mistakes: own.mistakes, part: { place in question.tune.map { ($0.places[place].from, $0.bar(of: place)) } ?? (place, place) }, count: { [self] in count($0, right, taken.played, seconds) })
         }
         askVerdict(marks: marks, goesOn: question.hidesCount, stood: stood) { key in
             question.tune == nil ? own.places(key) : taken.moments.indices.filter { taken.moments[$0].keys.contains(key) }.map { .init(note: $0, tick: $0) }
@@ -449,15 +447,28 @@ final class Asker {
         let played = strokes, seconds = asked.map { played.last!.on - $0 }, stood = isMet || isNamed || helps
         judging = { [self] in
             judging = nil
-            let heard = hear(played, question, want), right = heard.isRight, isHalf = right && !question.goal.isEmpty
-            if !isHalf { if !isNew, !isMet { count(right, played.map(\.key), seconds) } else if right { course.shown(question.item) } }
+            let heard = hear(played, question, want), right = heard.isRight
             (strokes, incorrect, isTurned, done) = ([], !right, false, right ? question.answer.count : 0)
-            if !right { misses += 1 } else if !isHalf { advance() }
-            if !right, question.part != nil { lose(heard) }
+            if !right { misses += 1 }
             if right || question.part != nil || own.shows && !isNew || misses >= own.help { phase = .shown }
-            return .init(isCorrect: right, mistakes: [])
+            return .init(isCorrect: right, mistakes: [], count: { [self] in
+                count($0, right, played.map(\.key), seconds)
+                if !($0?.isCorrect ?? right), question.part != nil { lose(heard) }
+            })
         }
         askVerdict(marks: false, goesOn: true, stood: stood) { _ in [] }
+    }
+
+    /// What the answer counts for: `mine` where the player says that the app is wrong, and then the next question comes.
+    private func count(_ mine: OwnVerdict.Mine?, _ right: Bool, _ played: [Int], _ seconds: Double?) {
+        guard let question else { return }
+        // Where it was heard it counts for nothing yet: it comes in the other key then.
+        let right = mine?.isCorrect ?? right, isHalf = right && !question.goal.isEmpty
+        if !isHalf {
+            if !isNew, !isMet { count(right, played, seconds) } else if right { course.shown(question.item) }
+            if right { advance() }
+        }
+        if mine != nil { (phase, incorrect, ends) = (.shown, !right, 0) }
     }
 
     /// `stood`: the notes of the answer stood there before it.

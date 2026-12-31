@@ -104,7 +104,7 @@ The player's own verdict can come before the app's, in every training or in some
 
 - An exercise or answer then ends without a color or a word. The player says whether it was right, and if not, marks where: with a tap on the note, in Improvisation on the chord, or with its key on the piano.
 - Then the app shows its own verdict beside it, with its reasons and how many of the mistakes were found.
-- Levels, tempo and Automatic practice go by the app's verdict alone.
+- Levels, tempo and Automatic practice go by the app's verdict. Where the two differ, the player can say “Mine is right”: the exercise or answer then counts as the player says, wrong where the marks are or right as a whole.
 
 ## What is not judged
 

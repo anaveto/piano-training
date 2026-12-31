@@ -1,5 +1,6 @@
 // The player's own verdict in Improvisation, and messages between its exercises, with a clock and a keyboard of their own: nothing is said before
-// the verdict, the exercise counts by the app's, what is marked is what was wrong, the next one is counted off after it.
+// the verdict, the exercise counts by the app's or, where the player chooses so, by the player's, what is marked is what was wrong, the next one is
+// counted off after it.
 //   tools/session/build.sh OUT tools/check-verdict-solo.swift; SWIFT_DETERMINISTIC_HASHING=1 HOMEDIR=(an empty folder) OUT
 // `OUT off` prints what happens without it, from the same dice each time: for a comparison with the version before, where this file is built
 // with `#if false` in place of `#if true`.
@@ -273,7 +274,7 @@ func files(_ folder: URL) -> [String] { ((try? FileManager.default.contentsOfDir
     }
     (Log.on, Log.lines) = (true, [])
     page.start()
-    for (turn, play) in [Play.exact, .wrong(3), .wrong(40), .nothing, .wrong(2), .little, .wrong(40), .exact].enumerated() {
+    for (turn, play) in [Play.exact, .wrong(3), .wrong(40), .nothing, .wrong(2), .little, .wrong(40), .exact, .exact, .wrong(40)].enumerated() {
         page.way = play
         await page.next()
         guard trainer.phase != .stopped, let exercise = trainer.exercise else { told.append("over"); break }
@@ -297,14 +298,15 @@ func files(_ folder: URL) -> [String] { ((try? FileManager.default.contentsOfDir
         trainer.pass()
         if own.stage != .asked || page.begun != begun { odd.append("passed while it asks") }
         // Right and wrong verdicts in turns; the keys that did not fit are marked by the piano or by a tap, all but one of them.
-        let result = exercise.judged(page.last.hits), saysCorrect = page.last.wrong.isEmpty || turn == 4
+        let result = exercise.judged(page.last.hits), saysCorrect = turn != 8 && page.last.wrong.isEmpty || turn == 4 || turn == 9
         var marked: Set<Int> = []
         if saysCorrect { own.act(.right) } else {
             own.act(.left)
             if own.stage != .marking { odd.append("Incorrect does not ask where") }
-            marked = Set(page.last.wrong.sorted().dropLast(page.last.wrong.count > 1 ? 1 : 0))
+            marked = turn == 8 ? [0] : Set(page.last.wrong.sorted().dropLast(page.last.wrong.count > 1 ? 1 : 0))
+            if turn == 8 { own.mark(exercise.place(of: 0)) }
             var last: Int?
-            for chord in marked.sorted() {
+            for chord in marked.sorted() where turn != 8 {
                 let key = page.last.hits.first { exercise.moment(at: $0.beat) % exercise.progression.chords.count == chord && !exercise.fits($0.key, at: $0.beat) }!.key
                 // The same key once more would move its mark on.
                 if turn % 2 == 0 || key == last {
@@ -323,25 +325,38 @@ func files(_ folder: URL) -> [String] { ((try? FileManager.default.contentsOfDir
             own.act(.confirm)
         }
         guard own.stage == .told, let judged = own.judged else { odd.append("no verdict of the app"); break }
-        let share = (trainer.points - points) / Double(max(1, trainer.count - before.count)), red = Set(trainer.faults.filter { $0.value == .wrong }.keys), listed = Set(judged.mistakes.map(\.note!))
+        let faults = trainer.faults, differs = judged.isCorrect != saysCorrect, isMine = differs && turn > 7
+        if differs != own.differs { odd.append("the verdicts differ: \(own.differs)") }
+        if trainer.report?.contains("% right") != true || trainer.report == before.report { odd.append("told without the share: \(trainer.report ?? "")") }
+        if differs {
+            // Nothing counts before the player goes on.
+            await page.go(1)
+            if trainer.count != before.count || page.begun != begun { odd.append("counted before the player has chosen") }
+            own.act(isMine ? .left : .confirm)
+            if own.said?.hasSuffix(" Yours counts.") != isMine { odd.append("\(own.said ?? "") after \(isMine ? "Mine is right" : "Continue")") }
+        }
+        let share = (trainer.points - points) / Double(max(1, trainer.count - before.count)), red = Set(faults.filter { $0.value == .wrong }.keys), listed = Set(judged.mistakes.map(\.note!))
         let lines = Log.lines.dropFirst(before.lines), counted = lines.filter { $0.contains("report ") }.count
         if trainer.count <= before.count || counted != 1 { odd.append("counted \(counted) times") }
         if isAutomatic, lines.filter({ $0.contains(isPlacing ? "check-up " : "tempo of") }).isEmpty { odd.append("the course did not hear of it") }
-        if judged.isCorrect != (100 * share >= (isPlacing ? 95 : 80) - 1e-6) { odd.append("\(share) is \(judged.isCorrect)") }
-        if case .exact = play, exercise.way != .motif, !judged.isCorrect || judged.hasMore { odd.append("all fits, and the app says \(own.said ?? ""), \(trainer.faults)") }
-        if (share > 0.9999) != trainer.faults.isEmpty { odd.append("\(share), and the chords \(trainer.faults)") }
+        if (isMine ? saysCorrect : judged.isCorrect) != (100 * share >= (isPlacing ? 95 : 80) - 1e-6) { odd.append("\(share) is \(judged.isCorrect)\(isMine ? ", and the player's counts" : "")") }
+        if isMine, saysCorrect, share < 0.9999 { odd.append("\(share) where the player says correct") }
+        if case .exact = play, exercise.way != .motif, !judged.isCorrect || judged.hasMore { odd.append("all fits, and the app says \(own.said ?? ""), \(faults)") }
+        if !isMine, (share > 0.9999) != faults.isEmpty { odd.append("\(share), and the chords \(faults)") }
         if !page.last.wrong.isSubset(of: red) { odd.append("wrong over \(page.last.wrong.sorted()), shown \(red.sorted()) in \(exercise.way)") }
         if [.few, .tones, .scale, .fours].contains(exercise.way), red != page.last.wrong { odd.append("wrong over \(page.last.wrong.sorted()), and red \(red.sorted()) in \(exercise.way)") }
-        if listed != (red.isEmpty ? Set(trainer.faults.keys) : red) { odd.append("the mistakes are not what is red") }
+        if listed != (red.isEmpty ? Set(faults.keys) : red) { odd.append("the mistakes are not what is red") }
         if !judged.isCorrect, listed.isEmpty { odd.append("incorrect without a mistake") }
         if !saysCorrect, !judged.isCorrect, own.said?.contains("Found \(marked.count) of \(listed.count).") != true { odd.append("\(own.said ?? "") with \(marked.count) of \(listed.count)") }
         if result.fits.count != page.last.hits.count { odd.append("\(result.fits.count) of \(page.last.hits.count) keys judged") }
         told.append("\(own.said ?? "") \(Int((100 * share).rounded()))%")
-        let now = trainer.count
-        await page.go(1)
-        if page.begun != begun { odd.append("goes on while it is told") }
-        own.act(.confirm)
-        if trainer.count != now { odd.append("counted twice") }
+        if !differs {
+            let now = trainer.count
+            await page.go(1)
+            if page.begun != begun { odd.append("goes on while it is told") }
+            own.act(.confirm)
+            if trainer.count != now { odd.append("counted twice") }
+        }
         await page.go(0)
         if trainer.phase == .said, trainer.report?.hasPrefix("You: ") != true { odd.append("the two verdicts do not stay: \(trainer.report ?? "")") }
         if trainer.phase == .said, !trainer.faults.isEmpty { odd.append("the colours stay") }
@@ -366,8 +381,11 @@ func files(_ folder: URL) -> [String] { ((try? FileManager.default.contentsOfDir
         page.start(); await page.next()
         expect("\(name), opened again: the next one, and not that one once more", page.goes && (now() != first) && reports() == 1)
         await page.go { trainer.verdict.isOpen }
-        trainer.verdict.act(.right)
-        page.leave(); page.start(); await page.next()
+        trainer.verdict.act(.left); trainer.verdict.act(.confirm)
+        expect("\(name), the verdicts differ: nothing counts before the player goes on", trainer.verdict.differs && reports() == 1)
+        page.leave()
+        expect("\(name), left there: it counts as the app says, once", reports() == 2 && Log.lines.last { $0.contains("report ") }?.contains("100% right") == true)
+        page.start(); await page.next()
         expect("\(name), left after the verdict: it counted once, the next one comes", reports() == 2 && page.goes)
         await page.go { trainer.verdict.isOpen }
         // As the page does where a setting changes.

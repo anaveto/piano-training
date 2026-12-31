@@ -114,7 +114,7 @@ final class Trainer {
         verdict.drop()
         // Bars of a piece that were hardly begun are no answer.
         if row.isPiece, 2 * strokes.count < question.count { judging = nil }
-        _ = judging?()
+        judging?().count(nil)
     }
 
     /// A question is open: it sounds or waits for its answer.
@@ -171,7 +171,8 @@ final class Trainer {
 
     /// The answer has as many notes as the question, or has come to its end.
     private func answered() {
-        let right = judge(asked.map { now - $0 }).isRight
+        let played = played, seconds = asked.map { now - $0 }, judged = judge(), right = judged.isRight
+        count(right, hits(judged, played), played, seconds)
         if isNew {
             let byEar = right && !isNamed
             name(right)
@@ -200,49 +201,62 @@ final class Trainer {
     /// A new note was tried, and has its name from now on.
     private func name(_ right: Bool) {
         isNamed = true
-        if right {
-            course.shown("\(question[0])")
-            phase = .shown
-        } else {
-            strokes = []
-        }
+        if right { phase = .shown } else { strokes = [] }
     }
 
-    /// The app's verdict, and what it counts for: whether the answer was right.
-    private func judge(_ seconds: Double?) -> EarRow.Verdict {
+    /// The app's verdict: whether the answer was right.
+    private func judge() -> EarRow.Verdict {
         let judged = row.judge(strokes), right = judged.isRight
         log.notice("played \(self.played, privacy: .public) correct=\(right)")
         (incorrect, isShifted, isApart, share) = (!right, judged.isShifted, judged.isApart, judged.share)
         guard !isNew else { return judged }
+        if right || settings.showAnswer { phase = .shown } else { strokes = [] }
+        return judged
+    }
+
+    /// Which notes of the question came: in a row each in its place.
+    private func hits(_ judged: EarRow.Verdict, _ played: [Int]) -> [Bool] { row.isLine ? zip(question, played).map { $0 == $1 } : judged.hits }
+
+    /// What an answer counts for. A new note is known by its name from now on.
+    private func count(_ right: Bool, _ hits: [Bool], _ played: [Int], _ seconds: Double?) {
+        guard !isNew else {
+            if right { course.shown("\(question[0])") }
+            return
+        }
         // Only the first answer counts, and tells what is known: the next ones come after the question was heard again.
         if let seconds {
-            course.answer(row, played, isRight: right, seconds: max(0, seconds))
+            // Of a row each note counts, by what was played for it.
+            course.answer(row, row.isLine ? zip(zip(question, played), hits).map { $1 ? $0.0 : $0.1 == $0.0 ? -1 : $0.1 } : played, isRight: right, seconds: max(0, seconds))
             score.add(right)
-            statistics.add(.notes, (row.isLine ? zip(question, played).map { ("\($0)", $0 == $1) } : zip(question, judged.hits).map { ("\($0)", $1) }).dropFirst(row.isGiven && question.count > 1 ? 1 : 0).map { $0 })
+            statistics.add(.notes, zip(question, hits).map { ("\($0)", $1) }.dropFirst(row.isGiven && question.count > 1 ? 1 : 0).map { $0 })
         }
         asked = nil
         statistics.notes.add(NoteLog.Answer(kind: "ear", notes: question, chord: EarRow.isTogether(row.item) ? row.item : nil, played: played, velocities: statistics.notes.velocities(played),
                                             right: right, seconds: seconds, automatic: settings.autoNotes))
-        if right || settings.showAnswer { phase = .shown } else { strokes = [] }
-        return judged
     }
 
     /// The answer is whole, and the player says first how it went. One note alone is not shown: it would tell.
     private func askVerdict() {
         guard phase == .answering, let last = strokes.last else { return }
         task?.cancel()
-        let row = row, groups = row.gathered(strokes), seconds = asked.map { last.on - $0 }, marks = strokes.count > 1
+        let row = row, groups = row.gathered(strokes), played = played, seconds = asked.map { last.on - $0 }, marks = strokes.count > 1
         var own = PlayedAnswer(groups.map { $0.map { Written(key: $0) } })
         if marks { given = own }
         let stood = isNamed
         judging = { [self] in
             judging = nil
-            let judged = judge(seconds)
+            let judged = judge(), hits = hits(judged, played)
             if isNew { name(judged.isRight) }
             own.judge(row.pairs(groups, judged), row.moments, tells: phase == .shown || isNamed)
             given = own
             // Of bars of a piece most is enough: then what is red is there to be read.
-            return .init(isCorrect: judged.isRight, mistakes: judged.isRight ? [] : own.mistakes, hasMore: judged.isRight && !own.mistakes.isEmpty)
+            return .init(isCorrect: judged.isRight, mistakes: judged.isRight ? [] : own.mistakes, hasMore: judged.isRight && !own.mistakes.isEmpty, count: { [self] mine in
+                guard let mine else { return count(judged.isRight, hits, played, seconds) }
+                // Of a row the notes in the places that were marked are wrong, of a chord those that were marked; where that is none of them all of it.
+                let all = groups.joined().map { $0 }, places = mine.marks.compactMap(\.note), wrong = question.indices.filter { note in places.contains { row.isLine ? $0 == note : all[$0] == question[note] } }
+                count(mine.isCorrect, question.indices.map { mine.isCorrect || !wrong.isEmpty && !wrong.contains($0) }, played, seconds)
+                (phase, incorrect, heard) = (.shown, !mine.isCorrect, 0)
+            })
         }
         // A new note that was found by ear sounds once more with its name.
         let isHeard = isNew ? !stood : settings.repeatCorrect
@@ -438,7 +452,7 @@ final class ChordTrainer {
 
     private func settle() {
         verdict.drop()
-        _ = judging?()
+        judging?().count(nil)
     }
 
     /// A chord is open.
@@ -523,11 +537,14 @@ final class ChordTrainer {
             judging = nil
             log.notice("chord \(self.symbol, privacy: .public) \(right ? "correct" : "incorrect \(keys)", privacy: .public)\(turned ? ", the lowest note" : "", privacy: .public)")
             (correct, isTurned) = (right, turned)
-            count(right, keys, seconds)
+            let isOpen = !help.isEmpty
             if right { answer = chord.written(all) } else { tell(chord) }
             own.judge([(0, 0, right ? nil : turned ? low.map { [$0] } : strange)], [chord.notes], tells: !answer.isEmpty || !help.isEmpty)
             given = own
-            return .init(isCorrect: right, mistakes: own.mistakes)
+            return .init(isCorrect: right, mistakes: own.mistakes, count: { [self] mine in
+                count(mine?.isCorrect ?? right, keys, seconds, isOpen: isOpen)
+                if let mine { (correct, answer, heard) = (mine.isCorrect, chord.notes, 0) }
+            })
         }
         verdict.ask(course.subject, settings, .init(counts: help.isEmpty, places: { own.places($0) }, judge: { [self] in
             let judged = judging!()
@@ -597,8 +614,8 @@ final class ChordTrainer {
     }
 
     /// Playing the notes that stand there is no answer.
-    private func count(_ right: Bool, _ keys: [Int], _ seconds: Double?) {
-        guard let item, help.isEmpty else { return log.notice("not counted: the notes of the chord stood there") }
+    private func count(_ right: Bool, _ keys: [Int], _ seconds: Double?, isOpen: Bool? = nil) {
+        guard let item, !(isOpen ?? !help.isEmpty) else { return log.notice("not counted: the notes of the chord stood there") }
         // Only the first answer counts.
         if let seconds {
             course.answer(chord: item, right: right, seconds: seconds)
