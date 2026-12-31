@@ -32,7 +32,7 @@ struct CorrectTests {
         empty.bars[0].time = Sheet.Time(beats: beats, unit: unit)
         #expect(empty.excess(0) == 0)
         let next = empty.insert(after: Spot(bar: 0, voice: 0, event: 0, pitch: nil))
-        _ = empty.write([Sheet.Pitch(step: 35)], Sheet.Length(), at: next)
+        _ = empty.write([Sheet.Pitch(step: 35, alter: 0)], Sheet.Length(), at: next)
         #expect(next.event == rests && empty.excess(0) == 480)
         #expect(try empty.fitted.engraved(theEngraver).piece.notes.map(\.key).filter { $0 > 0 } == [72])
     }
