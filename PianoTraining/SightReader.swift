@@ -1142,8 +1142,10 @@ final class SightReader {
     /// How long an exercise of a check-up takes as it is written, with its count-offs, and with the rounds before it in which it is heard and read.
     private func length(ofCheckUp passage: Passage) -> Double {
         let isHeard = passage.tapping?.isHeard == true, isRead = isHeard ? reads && [.rhythm, .harmony].contains(course.subject) : unread(passage) != nil
-        let beats = passage.beats.span(passage.beats.counted(settings.countdown, at: passage.pace))
-        return (settings.countWait + (Double(beats) + passage.sounds(passage.piece.ticks)) * passage.pace) * Double(1 + (isHeard ? 1 : 0) + (isRead ? 1 : 0))
+        let count = settings.countWait + Double(passage.beats.span(passage.beats.counted(settings.countdown, at: passage.pace))) * passage.pace, all = passage.sounds(passage.piece.ticks) * passage.pace
+        // Short notes are read slower than they are played: half a second for each moment.
+        let moments = Set(passage.piece.notes.filter { $0.key > 0 && $0.end > $0.start }.map(\.start)).count
+        return (count + all) * (isHeard ? 2 : 1) + (isRead ? count + max(all, 0.5 * Double(moments)) : 0)
     }
 
     /// The same passage comes again: in free tempo and then with the beat, or with the beat alone. What was to be heard before it is heard before each.
@@ -2152,8 +2154,10 @@ final class SightReader {
 
     /// In free tempo nothing was played for a while: as in the practice time that does not count.
     private func rouse(at time: Double) {
-        guard let own = since, passages.indices.contains(playing), passages[playing].isFree, time - max(touched, own) > Double(statistics.idle) else { return }
-        since = own + time - max(touched, own)
+        guard let own = since, passages.indices.contains(playing), passages[playing].isFree else { return }
+        // What the app played before it is no wait.
+        let from = max(touched, own, playing > 0 ? passages[playing - 1].end : own)
+        if time - from > Double(statistics.idle) { since = own + time - from }
     }
 
     /// Hands the next exercise that is over to the course. One that was left alone is not counted.

@@ -152,8 +152,14 @@ import Testing
             return right ? [hit] : [Hit(key: hit.key + 1, on: hit.on, off: hit.off)]
         }
         #expect(reader.isCheckUp && reader.passages[0].tapping?.isHeard == true)
-        own.hand.go(Clock.now + 1200) { !reader.isCheckUp || reader.phase == .stopped }
+        // Nobody waits, so all of it counts, what the app plays, too.
+        var spent = 0.0, lost = 0.0
+        own.hand.go(Clock.now + 1200) {
+            if let seconds = reader.course.placement?.seconds, seconds != spent { (spent, lost) = (seconds, max(lost, Clock.now - 2000 - seconds)) }
+            return !reader.isCheckUp || reader.phase == .stopped
+        }
         #expect(!reader.isCheckUp && Clock.now - 2000 <= 300, "\(Int(Clock.now - 2000)) s")
+        #expect(lost < 5, "\(Int(lost)) s of it were not counted")
         #expect(number > 0 || reader.course.path.contains(where: reader.course.isFirm))
     }
 
