@@ -266,7 +266,7 @@ struct CorrectTests {
         let other = try Sheet(root)
         #expect(other.group(of: at(2, 1)).map { [$0.actual, $0.normal] } == [3, 2] && (0...1).allSatisfy { other.looseTuplets($0).isEmpty && other.excess($0) == 0 })
         try page.setBracket(false, on: at(2, 1))
-        #expect(page.hasBracket(at(1, 3)) == false && (try Sheet(file: page.file()).hasBracket(at(1, 3))) == false)
+        #expect(try page.hasBracket(at(1, 3)) == false && Sheet(file: page.file()).hasBracket(at(1, 3)) == false)
         try page.ungroup(at(2, 2))
         #expect(page.bars.map { $0.voices.map { $0.events.map(\.length) } } == old.bars.map { $0.voices.map { $0.events.map(\.length) } })
     }
@@ -303,7 +303,7 @@ struct CorrectTests {
         #expect(page.hasBracket(at(1, 2)) == usual && page.hasBracket(at(1, 4)) == nil)
         for isOn in [!usual, usual] {
             try page.setBracket(isOn, on: at(1, 2))
-            #expect(page.hasBracket(at(1, 1)) == isOn && (try Sheet(file: page.file()).hasBracket(at(1, 1))) == isOn)
+            #expect(try page.hasBracket(at(1, 1)) == isOn && Sheet(file: page.file()).hasBracket(at(1, 1)) == isOn)
         }
     }
 
