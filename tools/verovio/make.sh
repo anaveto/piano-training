@@ -17,6 +17,10 @@ git apply --reverse --check "$here/clefs.patch" 2>/dev/null || git apply "$here/
 # The star of a pedal stands before the next "Ped." of its staff and after its own, and signs that follow each other closely push the notes apart; 6.5.0 sets each
 # below its note, one on top of the other.
 git apply --reverse --check "$here/pedals.patch" 2>/dev/null || git apply "$here/pedals.patch"
+# A note stands at its time: 6.5.0 moves on by the sign of a note, not by its duration, so where the two differ (small notes that share a beat, held notes in Chopin's first editions, tuplets
+# without a bracket) the hands stood one beside the other, not one under the other. The sign stays as it is written. A duration within 2 % of the sign is only rounded.
+# Times are added in 64 bits: with several such lengths in a bar the sum went beyond an int, and a note landed at a wrong time.
+git apply --reverse --check "$here/lengths.patch" 2>/dev/null || git apply "$here/lengths.patch"
 common=(-O2 -w -fvisibility=hidden -DBROTLI_STATIC -DHB_LEAN -DHB_MINI -DHB_OPTIMIZE_SIZE_MORE '-DHB_CONFIG_OVERRIDE_H="verovio-hb-config.h"'
   -DNO_HUMDRUM_SUPPORT -DNO_ABC_SUPPORT -DNO_PAE_SUPPORT -DNO_GABC_SUPPORT -DNO_DARMS_SUPPORT -DNO_MXL_SUPPORT -DNO_EDIT_SUPPORT -DNO_RUNTIME)
 for folder in include include/{hum,utf8,vrv} libmei/{dist,addons} external/{crc,json,midifile/include,miniz-cpp,pugixml/src,tuning-library/include,harfbuzz/src,woff2/include,woff2/src,brotli/c/include}; do common+=(-I "$PWD/$folder"); done
