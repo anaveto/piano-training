@@ -22,8 +22,10 @@ func keep(_ data: Data, _ path: String) {
         try data.write(to: place)
     } catch { stop("\(path) cannot be written: \(error.localizedDescription)") }
 }
-guard args.count > (["json", "write"].contains(CommandLine.arguments[1]) ? 3 : 2) else { stop("a command, a PDF and what goes with them; see the head of tools/engraved.swift") }
+guard let parts = ["doubts": 2, "json": 3, "pieces": 2, "same": 2, "write": 3][CommandLine.arguments[1]], args.count > parts else { stop("a command, a PDF and what goes with them; see the head of tools/engraved.swift") }
 guard let doc = CGPDFDocument(URL(fileURLWithPath: args[1]) as CFURL) else { stop("no PDF: \(args[1])") }
+guard doc.numberOfPages > 0, doc.isUnlocked else { stop("\(args[1]) has no page that can be read\(doc.isUnlocked ? "" : ": it asks for a password")") }
+func page(_ number: Int) -> CGPDFPage { doc.page(at: number) ?? { stop("page \(number) of \(args[1]) cannot be read") }() }
 /// FROM-TO, as far as the file goes.
 func range() -> [Int] {
     let own = args[2].split(separator: "-").compactMap { Int($0) }
@@ -32,7 +34,7 @@ func range() -> [Int] {
 }
 /// Pages one after the other, each in the metre of the one before.
 func read(_ pages: [Int]) -> [EngravedPage] {
-    pages.reduce(into: []) { out, n in out.append(EngravedPage(doc.page(at: n)!, metre: out.last?.systems.last?.metre)) }
+    pages.reduce(into: []) { out, n in out.append(EngravedPage(page(n), metre: out.last?.systems.last?.metre)) }
 }
 
 func doubts(_ pages: [Int], showsAll: Bool) {
@@ -81,7 +83,8 @@ func json(_ pages: [Int]) {
         }
         out.append(["page": n, "systems": systems, "lines": page.lines.map { [$0.text, $0.font, $0.size, $0.left, $0.right, $0.y] as [Any] }])
     }
-    keep(try! JSONSerialization.data(withJSONObject: out), args[3])
+    guard JSONSerialization.isValidJSONObject(out), let data = try? JSONSerialization.data(withJSONObject: out) else { stop("pages \(args[2]) hold a number that JSON does not have") }
+    keep(data, args[3])
 }
 
 /// All that the reader found, bar by bar, for the comparison with what the app reads from the file.
@@ -172,7 +175,7 @@ func write() {
         var systems: [EngravedPage.System] = []
         for part in parts {
             guard part.count == 4, (1...doc.numberOfPages).contains(part[0]) else { stop("\(name): \(part) is no page, line, first and last bar of \(doc.numberOfPages) pages") }
-            if pages[part[0]] == nil { pages[part[0]] = EngravedPage(doc.page(at: part[0])!, metre: systems.last?.metre) }
+            if pages[part[0]] == nil { pages[part[0]] = EngravedPage(page(part[0]), metre: systems.last?.metre) }
             let own = pages[part[0]]!.systems
             guard own.indices.contains(part[1]), own[part[1]].bars.indices.contains(part[2]), part[3] >= part[2] else { stop("\(name): page \(part[0]) has no bars \(part[2]) to \(part[3]) on a line \(part[1]); it has the lines \(own.map(\.bars.count))") }
             var system = own[part[1]]
@@ -185,13 +188,14 @@ func write() {
         var sheet = EngravedPage.sheet(systems)
         (sheet.title, sheet.composer) = (job["title"] as? String ?? name, job["composer"] as? String ?? "")
         sheet.isMinor = job["minor"] as? Bool ?? false
-        if let sharps = job["sharps"] as? Int { sheet.bars[0].sharps = sharps }
+        if let sharps = job["sharps"] as? Int { guard abs(sharps) < 8 else { stop("\(name): no key has \(sharps) signs") }; sheet.bars[0].sharps = sharps }
         if let tempo = job["tempo"] as? Int { sheet.tempo = tempo }
         if job["joined"] as? Bool == true { sheet = joined(sheet) }
         if job["parted"] as? Bool == true { sheet = parted(sheet) }
-        let data = try! sheet.file()
+        let data: Data, again: Sheet
+        do { data = try sheet.file(); again = try Sheet(file: data) } catch { stop("\(name) is no file of notes: \(error)") }
         keep(data, args[3] + "/" + name + ".musicxml")
-        let (own, back) = (told(sheet), try! told(Sheet(file: data)))
+        let (own, back) = (told(sheet), told(again))
         files += 1; bars += own.count
         if own.count != back.count { print(job["name"]!, "bars", own.count, back.count) }
         for (a, b) in zip(own, back) where a != b { apart += 1; if apart < 12 { print(job["name"]!, "\n  read   ", a, "\n  written", b) } }
