@@ -21,7 +21,8 @@ extension Sheet {
             guard a.staff != b.staff || lane.staff == a.staff, a != b || lane == a else { return false }
             return (own.start > low.start || own.start == low.start && (own.spot.voice != low.spot.voice || own.spot.event >= low.spot.event)) && (own.start < high.start || own.start == high.start && (own.spot.voice != high.spot.voice || own.spot.event <= high.spot.event))
         }
-        return Pick(Set(all.map(\.spot)))
+        // A rest at an end was meant, too: a group can begin with it.
+        return Pick(Set(all.map(\.spot) + [first, last].filter { event($0)!.pitches.isEmpty }))
     }
 
     private func letter(_ spot: Spot) -> String { event(spot).flatMap { $0.pitches.last }.map { Music.letters[$0.step % 7] + ($0.alter > 0 ? "♯" : $0.alter < 0 ? "♭" : "") } ?? "a rest" }

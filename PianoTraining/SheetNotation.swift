@@ -469,7 +469,7 @@ extension Sheet {
                     if !later.isEmpty { shift(to: start, voice.staff) }
                     wait(to: start, name, voice.staff)
                     if event.marks.contains("hidden") {
-                        let marks = tuplets.marks[e].map { [Node("notations", [:], $0.map { Node("tuplet", ["type": $0, "bracket": "no"]) })] } ?? []
+                        let marks = tuplets.marks[e].map { [Node("notations", [:], $0.map { let end = tuplets.node($0, event.length, beams, isTurned: false); end.attributes["bracket"] = "no"; return end })] } ?? []
                         measure.children.append(Node("note", ["print-object": "no"], [Node("rest"), Node("duration", text: "\(ticks)"), Node("voice", text: name), Node("type", text: Self.names[event.length.type]!)]
                                                          + (0..<event.length.dots).map { _ in Node("dot") } + [Node("time-modification", [:], [Node("actual-notes", text: "\(event.length.actual)"), Node("normal-notes", text: "\(event.length.normal)")]),
                                                                                                                 Node("staff", text: "\(voice.staff + 1)")] + beams[e].enumerated().map { Node("beam", ["number": "\($0.offset + 1)"], text: $0.element) } + marks))
@@ -484,10 +484,7 @@ extension Sheet {
                         marks += (glides[v] ?? []).map { Node($0, ["type": "stop", "number": "1"]) }
                         glides[v] = ahead ? ["glissando", "slide"].filter(event.marks.contains) : nil
                     }
-                    if let kind = tuplets.marks[e] { marks += kind.map { type in
-                        // Without the 2 of a tremolo.
-                        Node("tuplet", ["type": type, "bracket": tuplets.isOpen(e, beams) ? "yes" : "no"], type == "start" && pairs[e] != nil ? [("tuplet-actual", event.length.actual), ("tuplet-normal", event.length.normal)].map { Node($0, [:], [Node("tuplet-number", text: "\($1)")]) } : [])
-                    } }
+                    marks += (tuplets.marks[e] ?? []).map { tuplets.node($0, event.length, beams, isTurned: pairs[e] != nil) }
                     for p in event.pitches.isEmpty ? [nil] : event.pitches.indices.map(Optional.some) {
                         let spot = Engraving.Spot(bar: number, voice: v, event: e, pitch: p), note = Node("note")
                         spots.append(spot)
@@ -627,39 +624,95 @@ extension Sheet {
         return staff == 0 ? .treble : .bass
     }
 
-    /// Where triplets, and other such groups, begin and end.
-    private struct Tuplets {
-        private(set) var marks: [Int: [String]] = [:], all: [ClosedRange<Int>] = [], loose: [Int] = []
+    /// Where triplets, and other such groups, begin and end: the outer ones first, then those inside of them.
+    struct Tuplets {
+        /// An end of one of them: which one of `all`.
+        struct Mark { let begins: Bool, group: Int }
+        private(set) var marks: [Int: [Mark]] = [:], all: [ClosedRange<Int>] = [], depths: [Int] = [], loose: [Int] = []
+        private let small: Set<Int>
 
-        /// Some of the group's notes have no beam: it needs a bracket.
-        func isOpen(_ event: Int, _ beams: [[String]]) -> Bool { all.first { $0.contains(event) }?.contains { beams[$0].isEmpty } ?? false }
+        /// Some of the group's notes have no beam, or not one for all: it needs a bracket; also one with another inside, or nobody sees which number is whose.
+        private func isOpen(_ group: Int, _ beams: [[String]]) -> Bool {
+            let own = all[group].filter { !small.contains($0) }
+            return own.contains { beams[$0].isEmpty } || own.dropFirst().contains { beams[$0][0] == "begin" } || all.indices.contains { $0 != group && depths[$0] != depths[group] && all[$0].overlaps(all[group]) }
+        }
+
+        /// `isTurned`: in a tremolo of two notes, whose 2 is not said.
+        func node(_ mark: Mark, _ length: Length, _ beams: [[String]], isTurned: Bool) -> Node {
+            let depth = depths[mark.group], own = length.inside == nil ? isTurned ? Length.Group(actual: length.actual, normal: length.normal) : nil : length.groups[depth]
+            func number(_ name: String, _ count: Int, _ unit: Int) -> Node { Node(name, [:], [Node("tuplet-number", text: "\(count)")] + (Sheet.types.first { $0.value == unit && $0.key != "breve" }.map { [Node("tuplet-type", text: $0.key)] } ?? [])) }
+            return Node("tuplet", ["type": mark.begins ? "start" : "stop", "bracket": isOpen(mark.group, beams) ? "yes" : "no"].merging(length.inside == nil ? [:] : ["number": "\(depth + 1)"]) { a, _ in a },
+                        mark.begins ? own.map { [number("tuplet-actual", $0.actual, $0.unit), number("tuplet-normal", $0.normal, $0.unit)] } ?? [] : [])
+        }
 
         init(_ events: [Event]) {
             let pairs = Sheet.pairs(events)
+            small = Set(events.indices.filter { events[$0].isGrace })
+            var outer = [events.indices.lowerBound..<events.indices.upperBound]
+            for depth in 0..<(events.map(\.length.groups.count).max() ?? 0) {
+                for range in outer { read(events, range, depth, pairs) }
+                outer = all.indices.filter { depths[$0] == depth }.map { all[$0].lowerBound..<all[$0].upperBound + 1 }
+            }
+        }
+
+        private mutating func read(_ events: [Event], _ range: Range<Int>, _ depth: Int, _ pairs: [Int: (type: String, strokes: String)]) {
             var first: Int?, last = 0, sum = 0.0, unit = 0.0
+            func add(_ own: ClosedRange<Int>) {
+                // At one note the outer group begins first and ends last.
+                for (place, begins) in [(own.lowerBound, true), (own.upperBound, false)] {
+                    let marks = marks[place] ?? []
+                    self.marks[place, default: []].insert(Mark(begins: begins, group: all.count), at: marks.firstIndex { !$0.begins } ?? marks.count)
+                }
+                all.append(own)
+                depths.append(depth)
+            }
             /// One that lacks a note has its number, too, or nobody sees why the bar does not add up.
             func close() {
                 defer { first = nil }
                 guard let begin = first, events.count > 1 else { return }
-                loose += events.indices[begin...last].filter { !events[$0].isGrace }
-                marks[begin, default: []].append("start")
-                marks[last, default: []].append("stop")
-                all.append(begin...last)
+                loose += events.indices[begin...last].filter { !events[$0].isGrace && !loose.contains($0) }
+                add(begin...last)
             }
-            for (index, event) in events.enumerated() where !event.isGrace {
-                guard event.gap == nil, event.length.isTuplet else { close(); continue }
-                if first == nil || events[first!].length.actual != event.length.actual { close(); (first, sum, unit) = (index, 0, .infinity) }
+            for index in range where !events[index].isGrace {
+                let length = events[index].length
+                guard events[index].gap == nil, length.groups.count > depth else { close(); continue }
+                let own = length.groups[depth]
+                if let begun = first, events[begun].length.groups[depth] != own { close() }
+                if first == nil { (first, sum, unit) = (index, 0, .infinity) }
                 last = index
-                sum += event.length.plain
-                unit = min(unit, 1920 / Double(event.length.type))
-                if (sum / unit).truncatingRemainder(dividingBy: Double(event.length.actual)) == 0, first != index, pairs[index]?.type != "start" {
-                    marks[first!, default: []].append("start")
-                    marks[index, default: []].append("stop")
-                    all.append(first!...index)
+                sum += length.ticks(in: depth)
+                unit = own.unit > 0 ? 1920 / Double(own.unit) : min(unit, 1920 / Double(length.type))
+                let count = sum / unit / Double(own.actual)
+                if abs(count - count.rounded()) < 0.001, count > 0.5, first != index, pairs[index]?.type != "start" {
+                    add(first!...index)
                     first = nil
                 }
             }
             close()
+        }
+    }
+
+    /// Groups inside one another, as a file has them: each end with its number, and the count of its own notes at its beginning.
+    struct TupletReader {
+        private var open: [String: [(number: Int, group: Length.Group?)]] = [:]
+
+        /// The time of a note is that of all its groups together. Of the app's own files also one that says which notes it counts.
+        mutating func read(_ note: Node, voice: String, isOwn: Bool, into length: inout Length) {
+            let ends = note.all("notations/tuplet"), number = { (e: Node) in Int(e.attributes["number"] ?? "") ?? 1 }
+            var own = open[voice] ?? []
+            for e in ends.filter({ $0.attributes["type"] == "start" }).sorted(by: { number($0) < number($1) }) {
+                let counts = ["tuplet-actual", "tuplet-normal"].map { e.number($0 + "/tuplet-number") }
+                own.append((number(e), counts[0].flatMap { actual in counts[1].map { Length.Group(actual: actual, normal: $0, unit: Sheet.types[e.text("tuplet-actual/tuplet-type") ?? ""] ?? 0) } }))
+            }
+            // One that does not say its count has what the others leave.
+            if own.count { $0.group == nil } == 1, own.count > 1 {
+                let known = own.compactMap(\.group), actual = known.reduce(1) { $0 * $1.actual }, normal = known.reduce(1) { $0 * $1.normal }
+                if actual > 0, normal > 0, length.actual % actual == 0, length.normal % normal == 0 { own[own.firstIndex { $0.group == nil }!].group = Length.Group(actual: length.actual / actual, normal: length.normal / normal) }
+            }
+            let groups = own.compactMap(\.group)
+            if groups.count == own.count, groups.count > 1 || isOwn && groups.count == 1, groups.reduce(1, { $0 * $1.actual }) == length.actual, groups.reduce(1, { $0 * $1.normal }) == length.normal { length.groups = groups }
+            for e in ends where e.attributes["type"] == "stop" { own.removeAll { $0.number == number(e) } }
+            open[voice] = own
         }
     }
 

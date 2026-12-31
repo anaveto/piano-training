@@ -403,6 +403,230 @@ func fixes() {
     check(pages.items.map(\.id) == [0, 1, 2] && pages.items[1].change.bars == 21...23 && pages.items[1].change.notes[0].spot.y == 1100, "the second page: \(pages.items)")
 }
 
+/// Groups of every number, from one number to another, one inside another; drawn, written to a file and read again.
+func groups() {
+    /// So many notes up and down from C5.
+    func run(_ count: Int, _ type: Int) -> String { (0..<count).map { "\(["C5", "D5", "E5", "F5", "G5", "F5", "E5", "D5"][$0 % 8]):\(type)" }.joined(separator: " ") }
+    func all(_ sheet: Sheet, _ range: Range<Int>? = nil) -> Pick { Pick(Set((range ?? 0..<sheet.bars[0].voices[0].events.count).map { Spot(bar: 0, voice: 0, event: $0, pitch: nil) })) }
+    /// "0-11 12:8" for each, the outer ones first.
+    func stands(_ sheet: Sheet) -> String {
+        let events = sheet.bars[0].voices[0].events, own = Sheet.Tuplets(events)
+        return own.all.indices.map { index in let group = events[own.all[index].lowerBound].length.groups[own.depths[index]]; return "\(own.all[index].lowerBound)-\(own.all[index].upperBound) \(group.actual):\(group.normal)" }.joined(separator: ", ")
+    }
+    func beams(_ sheet: Sheet) -> Int { sheet.bars[0].voices[0].events.dropFirst().filter { $0.beam != true }.count + 1 }
+    func shown(_ sheet: Sheet, _ what: String) { drawn(sheet, what); again(sheet, what) }
+    func made(_ right: String, _ choice: Range<Int>?, _ count: Int, _ wanted: String, time: Int? = nil, excess: Int = 0, line: Int = #line) -> Sheet {
+        var own = right.contains(":") ? sheet([right], ["C3:1"]) : Sheet()
+        let what = "\(count) of \(right.prefix(60)) (line \(line))"
+        do { let text = try own.group(count, inTimeOf: time, on: all(own, choice)); check(!text.isEmpty, what) } catch { check(false, "\(what): \(error)") }
+        check(stands(own) == wanted, "\(what): \(stands(own)), not \(wanted)")
+        check(own.excess(0) == excess, "\(what): \(own.excess(0)) ticks too many, not \(excess)")
+        shown(own, what)
+        return own
+    }
+    // The twelve that were read as four triplets under two beams of six: one group under one beam.
+    var twelve = sheet([run(12, 16).replacingOccurrences(of: ":16", with: ":16t") + " D5:2"], ["C3:1"])
+    for index in 0..<12 { twelve.bars[0].voices[0].events[index].beam = index % 6 > 0 }
+    let four = twelve
+    check(stands(four) == "0-2 3:2, 3-5 3:2, 6-8 3:2, 9-11 3:2", "four triplets: \(stands(four))")
+    check(four.offer(on: all(four, 0..<12)) == Sheet.Group(actual: 12, normal: 8, unit: 16), "offered for them: \(String(describing: four.offer(on: all(four, 0..<12))))")
+    _ = try! twelve.group(12, on: all(twelve, 0..<12))
+    check(stands(twelve) == "0-11 12:8" && beams(twelve) == 2 && twelve.excess(0) == 0, "one group of 12: \(stands(twelve)), \(beams(twelve)) beams, \(twelve.excess(0))")
+    check(twelve.group(of: all(twelve, 0..<12)) == Sheet.Group(actual: 12, normal: 8, unit: 16) && twelve.group(of: all(twelve, 4..<5))?.actual == 12, "and says so")
+    shown(twelve, "twelve")
+    // From the first note alone, too; and back into four.
+    var other = four
+    _ = try! other.group(12, on: all(other, 0..<1))
+    check(other == twelve, "twelve from its first note: \(stands(other))")
+    _ = try! other.group(3, on: all(other, 0..<12))
+    check(stands(other) == stands(four) && other.excess(0) == 0, "in four again: \(stands(other))")
+    // The wrong time that was put there by hand: 12 in the time of 4.
+    var short = four
+    for index in 0..<12 { (short.bars[0].voices[0].events[index].length.actual, short.bars[0].voices[0].events[index].length.normal) = (12, 4) }
+    _ = try! short.group(12, on: all(short, 0..<12))
+    check(short.excess(0) == 0 && stands(short) == "0-11 12:8", "12 in the time of 4 becomes 12 in that of 8: \(stands(short))")
+    try! short.setTime(ofGroups: 4, on: all(short, 3..<4))
+    check(stands(short) == "0-11 12:4" && short.excess(0) == -480, "and in that of 4 again, from one of its notes: \(stands(short))")
+    // Every number, with what it is in the time of.
+    _ = made("C5:8 D5:8 E5:8 C5:4 D5:4 E5:4", 0..<3, 3, "0-2 3:2")
+    _ = made("C5:4 D5:4 E5:4 C5:2", 0..<3, 3, "0-2 3:2")
+    _ = made("C5:8 D5:8 E5:2 C5:4", 0..<2, 2, "0-1 2:3", time: 3, excess: 240)
+    _ = made(run(5, 16) + " C5:4 D5:4 E5:4", 0..<5, 5, "0-4 5:4")
+    _ = made(run(6, 16) + " C5:4 D5:4 E5:4", 0..<6, 6, "0-5 6:4")
+    _ = made(run(7, 16) + " C5:4 D5:4 E5:4", 0..<7, 7, "0-6 7:4")
+    _ = made(run(7, 32) + " C5:4 D5:4 E5:4", 0..<7, 7, "0-6 7:8")
+    _ = made(run(9, 32) + " C5:4 D5:4 E5:4", 0..<9, 9, "0-8 9:8")
+    _ = made(run(11, 16) + " C5:2", 0..<11, 11, "0-10 11:8")
+    _ = made(run(22, 32) + " C5:2", 0..<22, 22, "0-21 22:16")
+    _ = made(run(40, 32), nil, 40, "0-39 40:32")
+    _ = made(run(128, 128), nil, 128, "0-127 128:96", time: 96, excess: -480)
+    _ = made(run(128, 64), nil, 128, "0-127 128:64")
+    _ = made(run(100, 64), nil, 100, "0-99 100:64")
+    // Of other lengths: a quarter and an eighth, a dotted eighth with a sixteenth and an eighth, rests in it.
+    _ = made("C5:4 D5:8 C5:4 D5:4 E5:4", 0..<2, 3, "0-1 3:2")
+    _ = made("C5:8. D5:16 E5:8 C5:4 D5:4 E5:4", 0..<3, 3, "0-2 3:2")
+    _ = made("C5:16 D5:16 E5:16 F5:16 E5:8 C5:4 D5:4 E5:4", 0..<5, 3, "0-4 3:2")
+    _ = made("-:8 D5:8 E5:8 C5:4 D5:4 E5:4", 0..<3, 3, "0-2 3:2")
+    _ = made("C5:16 -:8 E5:16 F5:16 C5:4 D5:4 E5:4", 0..<5, 5, "0-3 5:4")
+    // One note stands for as many as are needed.
+    _ = made("C5:8 D5:8 E5:8 C5:4 D5:4 E5:4", 0..<1, 3, "0-2 3:2")
+    _ = made(run(5, 16) + " C5:4 D5:4 E5:4", 0..<1, 5, "0-4 5:4")
+    // Several one after the other, and one that is over.
+    _ = made(run(6, 8) + " C5:2", 0..<6, 3, "0-2 3:2, 3-5 3:2")
+    _ = made(run(7, 8) + " C5:4 D5:8", 0..<7, 3, "0-2 3:2, 3-5 3:2")
+    // One inside another: the last of five eighths is itself three sixteenths; a triplet of quarters whose first is five sixteenths.
+    var five = made("C5:8 D5:8 E5:8 F5:8 G5:16 F5:16 E5:16 C5:2", 4..<7, 3, "4-6 3:2", excess: 240)
+    check(five.offer(on: all(five, 0..<7)) == Sheet.Group(actual: 5, normal: 4, unit: 8), "five with three in it are offered: \(String(describing: five.offer(on: all(five, 0..<7))))")
+    _ = try! five.group(5, on: all(five, 0..<7))
+    check(stands(five) == "0-6 5:4, 4-6 3:2" && five.excess(0) == 0, "three in five: \(stands(five)), \(five.excess(0))")
+    shown(five, "three in five")
+    var inner = made("C5:8 D5:8 E5:8 F5:8 G5:16 F5:16 E5:16 C5:2", 0..<7, 11, "0-6 11:8", excess: 0)
+    _ = try! inner.group(3, on: all(inner, 4..<7))
+    check(stands(inner) == "0-6 11:8, 4-6 3:2" , "three inside of eleven: \(stands(inner))")
+    shown(inner, "three inside of eleven")
+    var deep = made("C5:16 D5:16 E5:16 F5:16 G5:16 D5:4 E5:4 C5:2", 0..<5, 5, "0-4 5:4", excess: 480)
+    _ = try! deep.group(3, on: all(deep, 0..<7))
+    check(stands(deep) == "0-6 3:2, 0-4 5:4" && deep.excess(0) == 0, "five in three: \(stands(deep)), \(deep.excess(0))")
+    shown(deep, "five in three")
+    _ = try! deep.group(3, inside: true, on: all(deep, 0..<3))
+    check(stands(deep) == "0-6 3:2, 0-4 5:4, 0-2 3:2", "three in five in three: \(stands(deep))")
+    shown(deep, "three in five in three")
+    try! deep.ungroup(all(deep, 1..<2))
+    check(stands(deep) == "0-6 3:2, 0-4 5:4", "the inner one goes: \(stands(deep))")
+    try! deep.ungroup(all(deep, 1..<2))
+    try! deep.ungroup(all(deep, 1..<2))
+    check(stands(deep) == "" && deep == sheet(["C5:16 D5:16 E5:16 F5:16 G5:16 D5:4 E5:4 C5:2"], ["C3:1"]), "plain notes again: \(stands(deep))")
+    check((try? deep.ungroup(all(deep))) == nil, "no group to take away")
+    // Triplets out of twelve, one after the other, and one kept inside of it when asked for.
+    var parts = twelve
+    for from in [0, 3, 6, 9] { _ = try! parts.group(3, on: all(parts, from..<from + 3)) }
+    check(stands(parts) == stands(four) && parts.excess(0) == 0, "twelve in parts: \(stands(parts))")
+    parts = twelve
+    _ = try! parts.group(3, inside: true, on: all(parts, 0..<3))
+    check(stands(parts) == "0-11 12:8, 0-2 3:2", "three kept inside of twelve: \(stands(parts))")
+    shown(parts, "three inside of twelve")
+    // Triplets that stand around three quarters, and all taken together with them.
+    var kept = four
+    _ = try! kept.group(4, inTimeOf: 3, inside: true, on: all(kept, 0..<12))
+    check(stands(kept) == "0-11 4:3, 0-2 3:2, 3-5 3:2, 6-8 3:2, 9-11 3:2", "four triplets as a group of four: \(stands(kept))")
+    shown(kept, "four triplets as a group of four")
+    // The bar says that seven are in the time of eight, though four is usual.
+    _ = made(run(7, 16) + " C5:2", 0..<7, 7, "0-6 7:8")
+    // Two groups of five: the first one is not made shorter for both.
+    var two = made(run(10, 16) + " C5:2", 0..<5, 5, "0-4 5:4", excess: 120)
+    _ = try! two.group(5, on: all(two, 5..<10))
+    check(stands(two) == "0-4 5:4, 5-9 5:4" && two.excess(0) == 0, "the second five: \(stands(two))")
+    // In 6/8 two or four are in the time of three.
+    var six = sheet(["C5:8 D5:8 E5:8 F5:8 G5:8"], ["C3:2."])
+    six.bars[0].time = Sheet.Time(beats: 6, unit: 8)
+    _ = try! six.group(2, on: all(six, 0..<2))
+    check(stands(six) == "0-1 2:3" && six.excess(0) == 0, "two in 6/8: \(stands(six))")
+    shown(six, "two in 6/8")
+    // The same tap in every bar and both hands.
+    var both = sheet(["C5:8 D5:8 E5:8 C5:2.", "C5:8 D5:8 E5:8 C5:2."], ["C3:8 D3:8 E3:8 C3:2.", "C3:1"])
+    _ = try! both.group(3, on: Pick(Set([(0, 0), (0, 1), (1, 0)].flatMap { bar, voice in (0..<3).map { Spot(bar: bar, voice: voice, event: $0, pitch: nil) } })))
+    check((0...1).allSatisfy { both.excess($0) == 0 }, "three in both hands and two bars")
+    shown(both, "three in both hands")
+}
+
+/// The steps of what is chosen, and that it stays where it is after a change.
+func focus() {
+    // Two rows of two bars; bar 2 has a second voice in the right hand, bar 3 a chord in the left one.
+    var own = sheet(["C5:4 D5:8 E5:8 F5:2", "C5+E5+G5:4 A5:4 G5:2", "C5:2 D5:4 E5:4", "F5:1"], ["C3:2 G3:2", "C3:1", "C3+E3+G3:2 -:2", "F3:4 G3:4 A3:4 B3:4"])
+    own.bars[1].voices.append(Sheet.Voice(staff: 0, events: [Sheet.Event(pitches: [Sheet.Pitch(step: 32, alter: 0)], length: Sheet.Length(type: 1))]))
+    let begins = own.begins, rows = PageRows(bars: [0..<2, 2..<4]) { Double($1 - begins[2 * $0]) }
+    func at(_ bar: Int, _ voice: Int, _ event: Int, _ pitch: Int? = 0) -> Pick { Pick([Spot(bar: bar, voice: voice, event: event, pitch: pitch)]) }
+    func step(_ size: Step.Size, _ isUpright: Bool, _ isOn: Bool) -> Step { Step(size: size, isUpright: isUpright, isOn: isOn) }
+    func way(_ from: Pick, _ steps: [Step], _ wanted: [Pick], _ what: String) {
+        var now = from, tick: Int?
+        for (index, step) in steps.enumerated() {
+            let out = own.stepped(now, step, rows: rows, tick: step.isUpright ? tick : nil)
+            check(out.choice == wanted[index], "\(what), \(index + 1). step, \(step.name): \(own.said(of: out.choice)) \(out.choice.notes), not \(own.said(of: wanted[index])) \(wanted[index].notes)")
+            check((out.text == nil) == (out.choice != now), "\(what), \(index + 1). step: goes on without a word, or stays with one: \(out.text ?? "none")")
+            (now, tick) = (out.choice, out.tick)
+        }
+    }
+    let right = step(.note, false, true), left = step(.note, false, false), up = step(.note, true, false), down = step(.note, true, true)
+    way(at(0, 0, 0), Array(repeating: right, count: 5), [at(0, 0, 1), at(0, 0, 2), at(0, 0, 3), at(1, 0, 0, 2), at(1, 0, 1)], "by note over the bar line")
+    way(at(1, 0, 1), Array(repeating: left, count: 5), [at(1, 0, 0, 2), at(0, 0, 3), at(0, 0, 2), at(0, 0, 1), at(0, 0, 0)], "and back")
+    way(at(0, 0, 0), [left], [at(0, 0, 0)], "nothing before the first note")
+    way(at(3, 1, 3), [right], [at(3, 1, 3)], "nothing after the last one")
+    way(at(0, 0, 0), Array(repeating: step(.beat, false, true), count: 5), [at(0, 0, 1), at(0, 0, 3), at(1, 0, 0, 2), at(1, 0, 1), at(1, 0, 2)], "by beat")
+    way(at(1, 0, 2), Array(repeating: step(.beat, false, false), count: 5), [at(1, 0, 1), at(1, 0, 0, 2), at(0, 0, 3), at(0, 0, 1), at(0, 0, 0)], "by beat to the left")
+    way(at(0, 0, 2), Array(repeating: step(.bar, false, true), count: 3) + [step(.bar, false, true)], [at(1, 0, 0, 2), at(2, 0, 0), at(3, 0, 0), at(3, 0, 0)], "by bar")
+    way(at(1, 0, 2), Array(repeating: step(.bar, false, false), count: 3), [at(1, 0, 0, 2), at(0, 0, 0), at(0, 0, 0)], "by bar to the left, first to its beginning")
+    // The chord, the second voice under it and the left hand, from the top down and up again.
+    way(at(1, 0, 0, 2), [down, down, down, down, down, up, up, up, up, up], [at(1, 0, 0, 1), at(1, 0, 0, 0), at(1, 2, 0), at(1, 1, 0), at(1, 1, 0), at(1, 2, 0), at(1, 0, 0, 0), at(1, 0, 0, 1), at(1, 0, 0, 2), at(1, 0, 0, 2)], "up and down by note")
+    way(at(1, 0, 0, nil), [up], [at(1, 0, 0, 2)], "from a whole chord to its highest")
+    way(at(1, 0, 0, nil), [down], [at(1, 0, 0, 0)], "from a whole chord to its lowest")
+    way(at(1, 0, 0, nil), [right, right, left, left], [at(1, 0, 1, nil), at(1, 0, 2, nil), at(1, 0, 1, nil), at(1, 0, 0, nil)], "whole chords stay whole")
+    // The way back leads to the note where it began, though the other hand's note began earlier.
+    way(at(1, 0, 1), [step(.hand, true, true), step(.hand, true, false)], [at(1, 1, 0), at(1, 0, 1)], "to the other hand and back")
+    way(at(0, 0, 0), Array(repeating: step(.hand, true, true), count: 4), [at(0, 1, 0), at(2, 0, 0), at(2, 1, 0, 0), at(2, 1, 0, 0)], "by hand, on to the next row")
+    way(at(2, 0, 0), Array(repeating: step(.hand, true, false), count: 3), [at(0, 1, 0), at(0, 0, 0), at(0, 0, 0)], "by hand up")
+    way(at(1, 0, 2), [step(.row, true, true), step(.row, true, false), step(.row, true, false)], [at(3, 0, 0), at(1, 0, 0, 2), at(1, 0, 0, 2)], "by row")
+    way(Pick(bars: 0..<1), [step(.bar, false, true), step(.row, true, true), step(.hand, true, false), step(.hand, true, true), step(.bar, false, true)], [Pick(bars: 1..<2), Pick(bars: 3..<4), Pick(bars: 3..<4, hand: 0), Pick(bars: 3..<4, hand: 1), Pick(bars: 3..<4, hand: 1)], "bars stay bars")
+    way(Pick(bars: 1..<2), [right], [at(1, 0, 0, 2)], "from a bar to its first note")
+    check(own.stepped(Pick(), right, rows: rows, seen: 2).choice == at(2, 0, 0), "from nothing to the first note that is seen")
+    // Small notes one by one, but no beat.
+    let small = own
+    own = sheet(["C5:4 D5:g8 E5:4 F5:2"], ["C3:1"])
+    way(at(0, 0, 0), [right, right], [at(0, 0, 1), at(0, 0, 2)], "small notes")
+    way(at(0, 0, 0), [step(.beat, false, true)], [at(0, 0, 2)], "a beat past a small note")
+    own = small
+    // An upbeat of one quarter: its beat is its beginning.
+    own = sheet(["C5:8 D5:8", "E5:4 F5:4 G5:2"], ["-:4", "C3:1"])
+    own.bars[0].ticks = 480
+    way(at(0, 0, 0), Array(repeating: step(.beat, false, true), count: 2), [at(1, 0, 0), at(1, 0, 1)], "from an upbeat")
+    own = small
+
+    // Every button: what was chosen is chosen after it.
+    for (choice, what) in [(at(0, 0, 1), "one note"), (at(1, 0, 0, 1), "a note of a chord"), (at(1, 0, 0, nil), "a chord"), (Pick(Set((0...2).map { Spot(bar: 0, voice: 0, event: $0, pitch: nil) })), "three notes"), (Pick(bars: 1..<3), "bars")] {
+        for sign in NoteSign.all where ![.words, .order].contains(sign.group) {
+            var new = own
+            guard let out = try? new.put(sign.id, on: choice), new.chosen(Pick(bars: 0..<4)).count == own.chosen(Pick(bars: 0..<4)).count else { continue }
+            check(new.follow(choice, from: own) == choice, "\(sign.name) on \(what): \(new.follow(choice, from: own).notes)")
+            check(out.choice == choice || Set(out.choice.notes.map(\.place)) == Set(choice.notes.map(\.place)), "\(sign.name) on \(what) chooses \(out.choice.notes)")
+        }
+    }
+    func after(_ choice: Pick, _ change: (inout Sheet) -> Void) -> Pick { var new = own; change(&new); return new.follow(choice, from: own) }
+    // The middle note of a chord goes past its highest: it stays chosen, not the one that has its place.
+    check(after(at(1, 0, 0, 1)) { try! $0.move(at(1, 0, 0, 1), steps: 3) } == at(1, 0, 0, 2), "a note that passes another one")
+    check(after(at(1, 0, 0, 0)) { _ = $0.addNotes(at(1, 0, 0, 0)) } == at(1, 0, 0, 0), "a note above it")
+    check(after(at(0, 0, 2)) { _ = $0.insert(after: Spot(bar: 0, voice: 0, event: 0, pitch: nil)) } == at(0, 0, 3), "another note before it")
+    check(after(at(0, 0, 2)) { _ = $0.insert(after: Spot(bar: 0, voice: 0, event: 2, pitch: nil)) } == at(0, 0, 2), "another note after it")
+    check(after(at(2, 0, 1)) { try! $0.deleteBars(0..<1) } == at(1, 0, 1), "a bar before it is gone")
+    check(after(at(2, 0, 1)) { $0.insertBar(after: 0) } == at(3, 0, 1), "a new bar before it")
+    check(after(Pick(bars: 1..<3)) { try! $0.deleteBars(1..<3) } == Pick(bars: 1..<2), "the bars that are gone: the one that stands there")
+    check(after(Pick(bars: 3..<4)) { try! $0.deleteBars(3..<4) } == Pick(bars: 2..<3), "the last bar is gone: the one before it")
+    check(after(at(0, 0, 1)) { $0.delete(at(0, 0, 1)) } == at(0, 0, 1), "a note that is gone: the one that stands there")
+    check(after(at(0, 0, 3)) { $0.delete(at(0, 0, 3)) } == at(0, 0, 2), "the last note is gone: the one before it")
+    var less = own
+    less.delete(at(0, 0, 1))
+    check(own.follow(at(0, 0, 1), from: less) == at(0, 0, 2), "Undo: the same note, at its old place")
+
+    // What the page says of it.
+    check(own.said(of: at(1, 0, 0, 1)) == "E5, bar 2, right hand", own.said(of: at(1, 0, 0, 1)))
+    check(own.said(of: Pick(Set((0...3).map { Spot(bar: 0, voice: 0, event: $0, pitch: nil) }))) == "4 notes, bar 1, right hand", "four notes")
+    check(own.said(of: Pick(bars: 0..<2, hand: 1)) == "Bars 1 to 2, left hand", own.said(of: Pick(bars: 0..<2, hand: 1)))
+    // All from one to another, whichever was first.
+    let one = Spot(bar: 0, voice: 0, event: 1, pitch: 0), other = Spot(bar: 2, voice: 0, event: 1, pitch: 0)
+    check(own.choice(from: one, to: other) == own.choice(from: other, to: one) && own.choice(from: one, to: other).notes.count == 8, "from here to there, both ways: \(own.choice(from: one, to: other).notes.count)")
+    // The finger that draws sideways finds the note under it.
+    check(own.near(970, staff: 0, number: 0, in: 0..<2, x: { Double($0) }) == Spot(bar: 0, voice: 0, event: 3, pitch: nil), "the nearest note across the page")
+
+    // Fingers: a change on the key, three of them, two at once.
+    own = sheet(["C5:4 D5:8 E5:8 F5:2"], ["C3:2 G3:2"])
+    for finger in ["2-1", "3-2-1", "2+1", "4-5-4-5"] {
+        var new = own
+        new.changeNotes(at(0, 0, 0)) { $1.finger = finger }
+        drawn(new, "finger \(finger)")
+        again(new, "finger \(finger)")
+        check(new.standing(at(0, 0, 0)).map(\.name) == ["Finger \(finger)"], "it says finger \(finger)")
+        check(played(new) == played(own), "finger \(finger) sounds otherwise")
+    }
+}
+
 /// What is chosen may be gone: the empty last bar that "Confirm" takes out, a bar that was deleted, bars that Undo takes back. Nothing ends the app then, and nothing changes.
 func gone() {
     var long = sheet(["C5:4 D5:4 E5:4 F5:4", "G5:4 F5:4 E5:4 D5:4", "C5:1", "D5:1"], ["C3:1", "G3:1", "C3:1", "G3:1"]), empty = long
@@ -417,7 +641,7 @@ func gone() {
             if isGone { check(own == sheet, "\(what), \(sign.name): changes something") } else if isDone { _ = try! own.whole() }
             for text in ["", "1.-3.", "mfp"] { var own = sheet; try? own.write(sign.id, text, on: choice); if isGone { check(own == sheet, "\(what), \(sign.name) “\(text)”: changes something") } }
         }
-        for change in [{ try $0.move(choice, steps: 1) }, { _ = try $0.shift(choice, later: true) }, { $0.delete(choice) }, { $0.tuplet(3, 2, on: choice) }, { _ = $0.addNotes(choice) }, { $0.changeNotes(choice) { $1.finger = "1" } }] as [(inout Sheet) throws -> Void] {
+        for change in [{ try $0.move(choice, steps: 1) }, { _ = try $0.shift(choice, later: true) }, { $0.delete(choice) }, { _ = try $0.group(3, on: choice) }, { try $0.ungroup(choice) }, { _ = $0.addNotes(choice) }, { $0.changeNotes(choice) { $1.finger = "1" } }] as [(inout Sheet) throws -> Void] {
             var own = sheet
             try? change(&own)
             if isGone { check(own == sheet, "\(what): changes something") }
@@ -659,7 +883,7 @@ func explained(_ source: String) {
     check(count > 30, "only \(count) buttons found")
 }
 
-if files.first == "-gone" { gone() } else if files.first == "-page" { page(files[1]) } else if files.first == "-ways" { explained(files[1]) } else if files.first == "-fixes" {
+if files.first == "-gone" { gone() } else if files.first == "-groups" { groups() } else if files.first == "-focus" { focus() } else if files.first == "-page" { page(files[1]) } else if files.first == "-ways" { explained(files[1]) } else if files.first == "-fixes" {
     // PICTURES READINGS: what the app corrects on each page, made, drawn, written and read, taken back one by one and all together.
     var pages = 0, made = 0, doubts = 0, kinds: [String: Int] = [:]
     for name in try! FileManager.default.contentsOfDirectory(atPath: files[1]).sorted() where name.hasPrefix("scan_") {
@@ -723,6 +947,8 @@ if files.first == "-gone" { gone() } else if files.first == "-page" { page(files
     fixes()
     order()
     others()
+    groups()
+    focus()
     buttons(sheet(["C5:4 E5+G5:4 C5:2", "G4:8 A4:8 B4:4 C5+E5:2", "C5:1"], ["C3:2 G3:2", "C3+E3+G3:1", "C3:1"]), "small")
     buttons(sheet(["C5:4 E5+G5:4 C5:2"], ["C3:2 G3:2"], sharps: -3), "one bar")
     for file in files { do { buttons(try Sheet(file: Data(contentsOf: URL(fileURLWithPath: file))), URL(fileURLWithPath: file).lastPathComponent) } catch { check(false, "\(file): \(error)") } }

@@ -32,11 +32,30 @@ struct Sheet: Codable, Equatable {
 
     /// As it is written: a 4 is a quarter, with dots, `actual` in the time of `normal`. Type 0 is a rest for the whole bar.
     struct Length: Codable, Hashable {
-        var type = 4, dots = 0, actual = 1, normal = 1
+        var type = 4, dots = 0
+        var actual = 1 { didSet { inside = nil } }
+        var normal = 1 { didSet { inside = nil } }
+        /// All groups around it, from the outer one, where it stands in one inside another, or in one that counts longer notes than its shortest: `actual` and
+        /// `normal` are those of all of them together.
+        private(set) var inside: [Group]?
+        /// So many notes in the time of so many others; which notes it counts: 8 for eighths, 0 for the shortest that it has.
+        struct Group: Codable, Hashable { var actual: Int, normal: Int, unit = 0 }
+
+        init(type: Int = 4, dots: Int = 0, actual: Int = 1, normal: Int = 1) { (self.type, self.dots, self.actual, self.normal) = (type, dots, actual, normal) }
+
         /// Without what makes it a triplet.
         var plain: Double { type == 0 ? 0 : 1920 / Double(type) * (2 - pow(0.5, Double(dots))) }
         var ticks: Double { plain * Double(normal) / Double(actual) }
-        var isTuplet: Bool { actual != normal }
+        var isTuplet: Bool { actual != normal || inside != nil }
+        var groups: [Group] {
+            get { inside ?? (isTuplet ? [Group(actual: actual, normal: normal)] : []) }
+            set {
+                (actual, normal) = (newValue.reduce(1) { $0 * $1.actual }, newValue.reduce(1) { $0 * $1.normal })
+                inside = newValue.count > 1 || newValue.contains { $0.unit > 0 } ? newValue : nil
+            }
+        }
+        /// How long it is for the group at a depth, 0 for the outer one: only those inside of that one count.
+        func ticks(in depth: Int) -> Double { groups.dropFirst(depth + 1).reduce(plain) { $0 * Double($1.normal) / Double($1.actual) } }
     }
 
     struct Event: Codable, Equatable {
@@ -345,7 +364,7 @@ extension Sheet {
         }
     }
 
-    private static let types = ["breve": 1, "whole": 1, "half": 2, "quarter": 4, "eighth": 8, "16th": 16, "32nd": 32, "64th": 64, "128th": 128]
+    static let types = ["breve": 1, "whole": 1, "half": 2, "quarter": 4, "eighth": 8, "16th": 16, "32nd": 32, "64th": 64, "128th": 128]
 
     /// A file as it is, or packed (.mxl).
     init(file data: Data) throws {
@@ -370,7 +389,7 @@ extension Sheet {
         guard !parts.isEmpty else { throw Unfit("no part") }
         let count = parts.map { $0.all("measure").count }.max()!
         bars = (0..<count).map { _ in Bar(voices: []) }
-        var spans: [(up: Int, staff: Int, bar: Int, tick: Int, last: Int, end: Int)] = [], slurs = SlurReader()
+        var spans: [(up: Int, staff: Int, bar: Int, tick: Int, last: Int, end: Int)] = [], slurs = SlurReader(), tuplets = TupletReader()
         let isOwn = root.all("identification/encoding/software").contains { $0.text == Self.program }
         // Lengths that cannot be: the file is damaged.
         var mode: String?, marked = false, isBroken = false, endings: [(bars: ClosedRange<Int>, name: String)] = [], ending: (bar: Int, name: String)?
@@ -521,10 +540,10 @@ extension Sheet {
                             event.length = isWhole ? Length(type: 0) : Length(type: Self.types[e.text("type") ?? ""] ?? Length.filling(Int(length)).type, dots: e.first("type") == nil ? Length.filling(Int(length)).dots : e.all("dot").count,
                                                                              actual: e.number("time-modification/actual-notes") ?? 1, normal: e.number("time-modification/normal-notes") ?? 1)
                             // Groups in groups by mistake, 6561 in the time of 256: Verovio does not count with such numbers.
-                            if event.length.actual > 1000, length > 0 { (event.length.actual, event.length.normal) = (max(1, Int((event.length.plain / length).rounded())), 1) }
+                            if event.length.actual > 1000, length > 0, !isOwn { (event.length.actual, event.length.normal) = (max(1, Int((event.length.plain / length).rounded())), 1) }
                             // Two chords in tremolo are each written as long as both together, also within a triplet: 6 in the time of 2 are then 3 in the time of 2.
                             let isTurned = e.all("notations/ornaments/tremolo").contains { ["start", "stop"].contains($0.attributes["type"]) }
-                            if event.length.type > 0, event.length.actual == 2 * event.length.normal || isTurned && event.length.actual > 2 * event.length.normal {
+                            if event.length.type > 0, event.length.actual == 2 * event.length.normal && (isTurned || !isOwn) || isTurned && event.length.actual > 2 * event.length.normal {
                                 func common(_ a: Int, _ b: Int) -> Int { b == 0 ? a : common(b, a % b) }
                                 let actual = event.length.actual, normal = 2 * event.length.normal, own = common(actual, normal)
                                 event.length = Length(type: 2 * event.length.type, dots: event.length.dots, actual: actual / own, normal: normal / own)
@@ -534,6 +553,7 @@ extension Sheet {
                                 event.length = Self.length(for: length, like: event.length)
                                 left["lengths as they were written", default: 0] += 1
                             }
+                            tuplets.read(e, voice: "\(number) \(index) \(voice)", isOwn: isOwn, into: &event.length)
                             if isHidden { event = Event(gap: max(0, Int((begin + length - own.written).rounded()))) }
                             slurs.read(e, voice: "\(number) \(voice)", staff: hand, at: Double(index) * 100_000 + now, into: &event)
                             if isOwn { event.beam = ["continue", "end"].contains(e.all("beam").first { $0.attributes["number"] ?? "1" == "1" }?.text) }
