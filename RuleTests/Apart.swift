@@ -25,26 +25,26 @@ extension URL { static var applicationSupportDirectory: URL { scratch.appending(
     UserDefaults.standard.removePersistentDomain(forName: UserDefaults.name)
     UserDefaults.standard.register(defaults: ["checkUp": false])
     settle()
-    Waits.shared.end()
+    Waiting.shared.end()
     Clock.now = 1000
-    Clock.wait = { try await Waits.shared.wait($0) }
+    Clock.wait = { try await Waiting.shared.wait($0) }
 }
 
 /// Lets time go by, up to `seconds` or until something is so: whoever waits goes on at the moment for which it waits. As TestClock in https://github.com/pointfreeco/swift-clocks.
 @MainActor func go(_ seconds: Double, until isDone: () -> Bool = { false }) async {
     let end = Clock.now + seconds
-    await Waits.shared.others()
+    await Waiting.shared.others()
     while !isDone() {
-        guard let next = Waits.shared.next, next <= end else { Clock.now = end; return await Waits.shared.others() }
+        guard let next = Waiting.shared.next, next <= end else { Clock.now = end; return await Waiting.shared.others() }
         Clock.now = max(Clock.now, next)
-        Waits.shared.wake()
-        await Waits.shared.others()
+        Waiting.shared.wake()
+        await Waiting.shared.others()
     }
 }
 
 /// Who waits for which moment.
-@MainActor final class Waits {
-    static let shared = Waits()
+@MainActor final class Waiting {
+    static let shared = Waiting()
     private var all: [(id: UUID, at: Double, go: CheckedContinuation<Void, any Error>)] = []
     var next: Double? { all.map(\.at).min() }
 

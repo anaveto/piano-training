@@ -1,5 +1,6 @@
 import SwiftUI
 
+#if !RULES
 /// The page before Technique: what is practised and how. Each choice goes with every other one.
 struct TechniqueView: View {
     let player: Player
@@ -62,6 +63,7 @@ struct TechniqueView: View {
         .modifier(OwnExercisesPages(own: made, player: player, statistics: statistics, course: passages, settings: settings))
     }
 }
+#endif
 
 /// The loudness that is asked for, from pp to ff, and how long each change takes.
 struct Shading: Rowed {
@@ -155,6 +157,7 @@ struct TechniqueMaterial: View {
     private static func patterns(_ own: Technique) -> [Pattern] { Pattern.short + own.patterns.sorted().compactMap { id in Pattern.ready.contains { $0.id == id } ? nil : Pattern.named(id) } + Pattern.hanon }
     private static func big(_ name: String) -> String { name.prefix(1).uppercased() + name.dropFirst() }
 
+    #if !RULES
     var body: some View {
         Section {
             HStack(spacing: 24) {
@@ -207,10 +210,12 @@ struct TechniqueMaterial: View {
         }
         Section("Keys") { SightKeyPicker(keys: $settings.technique.keys) }
     }
+    #endif
 
     /// Forms that go with at least one of the chosen materials.
     private var possible: Set<Drill.Form> { Set(Material.all.filter { own.materials.contains($0.id) }.flatMap(Drill.forms)) }
 
+    #if !RULES
     private var leaps: some View {
         Section {
             ForEach([false, true], id: \.self) { isFind in
@@ -264,6 +269,7 @@ struct TechniqueMaterial: View {
             Text("The notes of one position, counted from the lowest, 1 to 9; then the same a step higher, and mirrored on the way down. Hanon: \u{201C}The Virtuoso Pianist\u{201D}, numbers 1 to 30.")
         }
     }
+    #endif
     private var entered: Pattern? {
         let digits = typed.filter { !" ,-".contains($0) }
         return Pattern.named("p" + digits)

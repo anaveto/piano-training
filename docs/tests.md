@@ -12,7 +12,7 @@ What runs before a branch goes into `main`, and what before a version goes on th
 
 **The rule tests are what is trusted:** when they pass, a change has broken nothing that the app did before. So every change of a rule brings its rule tests in the same commit, and `main` takes none without them (below, "Held by the tests"). A new page gets a drawing besides. A page test by taps comes only with a new way through the app. The pages and ways are the second net: a fault that only they find gets a rule test that fails on it before its mend, wherever a rule can show it.
 
-**A page decides nothing.** What starts, pauses, sorts, filters, saves, offers or says something in one state and not in another stands in a file of rules: a class that the page watches, or a function that it calls. The page tells it what came (a pedal, a keyboard that is gone) and draws what it says. `WorkRun.swift` and `WorkPage` in Work.swift are the example.
+**A page decides nothing.** What starts, pauses, sorts, filters, saves, offers or says something in one state and not in another stands in a file of rules: a class that the page watches, or a function that it calls. The page tells it what came (a pedal, a keyboard that is gone) and draws what it says. `WorkRun.swift` and `WorkPage` in Work.swift are the example. The settings are made of rows that say all of it themselves: words, limits, when a row stands there and what it changes (Tree.swift, Rows.swift). They are in the tests' target as they are, and only what draws them is not.
 
 ## Every test
 
@@ -49,7 +49,7 @@ It puts a fault into each new line of the branch, one after the other (a conditi
 
 It builds the scheme `Rules` and runs the suites in four groups beside each other, each with kept settings of its own; the last line says how many passed.
 
-The target `RuleTests` compiles the app's own files for the Mac, with the engraving library and the music that lies in `PianoTraining/`. A new file of rules needs nothing. A new file with a page in it, or with something that only an iPad has, is named in the list "not in RuleTests" of the project file. Player, log and drawing are replaced by `tools/session/stubs.swift`, which the check programs use, too.
+The target `RuleTests` compiles the app's own files for the Mac, with the engraving library and the music that lies in `PianoTraining/`. A new file of rules needs nothing. A new file with a page in it, or with something that only an iPad has, is named in the list "not in RuleTests" of the project file. A file with rows of the settings is not named there: what it only draws stands in `#if !RULES` (`RuleTests/NoPages.swift` has what stands in for it). Player, log and drawing are replaced by `tools/session/stubs.swift`, which the check programs use, too.
 
 - `begin()` in the `init` of a suite starts it like the first start of the app: nothing is kept, and nothing of the Mac's user is touched. Every suite has it; `tools/rules.sh` names one without and runs nothing.
 - `Clock.now` is the time by which the app plays and judges. A test sets it and moves it: two minutes of music take a moment.

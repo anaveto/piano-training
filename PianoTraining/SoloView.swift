@@ -1,5 +1,6 @@
 import SwiftUI
 
+#if !RULES
 /// The page before Improvisation: over which progressions, with which notes, in which keys.
 struct SoloView: View {
     let player: Player
@@ -206,6 +207,7 @@ struct KeysPicture: View {
         .accessibilityValue(strong.sorted().map { "\($0)" }.joined(separator: " "))
     }
 }
+#endif
 
 /// What the start page of Improvisation begins with.
 struct SoloStart: Rowed {

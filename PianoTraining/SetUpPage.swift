@@ -1,5 +1,6 @@
 import SwiftUI
 
+#if !RULES
 /// The page before the work of a training: its own rows, where the most errors are, and the button that begins, by the pedal too.
 struct SetUpPage<Rows: View, More: View>: View {
     @Environment(Midi.self) private var midi
@@ -72,6 +73,7 @@ struct SetUpPage<Rows: View, More: View>: View {
         }
     }
 }
+#endif
 
 /// Whether the app chooses what comes, and where it is then.
 struct AutomaticRows<Facts: View>: Rowed {

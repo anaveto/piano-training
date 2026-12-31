@@ -1,5 +1,6 @@
 import SwiftUI
 
+#if !RULES
 struct SightSetupView: View {
     @Environment(Midi.self) private var midi
     let player: Player
@@ -67,6 +68,7 @@ struct SightSetupView: View {
         }
     }
 }
+#endif
 
 struct SightKeyPicker: Part {
     @Binding var keys: Set<MusicKey>
@@ -180,6 +182,7 @@ struct Pushing: Rowed {
     }
 }
 
+#if !RULES
 struct SightReadingView: OpenPage {
     @State private var reader: SightReader
     private let settings: Settings
@@ -925,6 +928,7 @@ struct Drawing {
         return Glyph.path(UInt16(base)).applying(CGAffineTransform(translationX: x, y: y).scaledBy(x: size * space, y: size * space))
     }
 }
+#endif
 
 /// How hard the music is without the automatic mode.
 struct ReadingRange: Rowed {

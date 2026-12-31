@@ -243,6 +243,7 @@ import Testing
     }
 }
 
+extension WorkRunTests {
 /// A training as its page has it: its engine, what stands around it, and what runs it.
 @MainActor final class Desk {
     let engine: any Engine, run: WorkRun, player: Player, statistics: Statistics
@@ -309,4 +310,5 @@ import Testing
         }
         hand.go(Clock.now + seconds) { look(); return isDone() }
     }
+}
 }

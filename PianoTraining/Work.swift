@@ -313,6 +313,8 @@ struct PedalSign: View {
     }
 }
 
+#endif
+
 /// The settings of the pedal; they hold for every training.
 struct PedalRows: Rowed {
     @Binding var settings: Settings
@@ -335,6 +337,7 @@ private struct ActRow: Row {
 
     init(_ name: String, _ about: String, _ act: Act, _ settings: Binding<Settings>) { (words, self.act, _settings) = (Words(name, about), act, settings) }
 
+    #if !RULES
     var body: some View {
         let own = settings[act: act]
         Labeled(words) {
@@ -360,8 +363,10 @@ private struct ActRow: Row {
             midi.learning = nil
         } }
     }
+    #endif
 }
 
+#if !RULES
 /// Below the settings of a training: begins it, by the pedal too.
 struct StartButton: View {
     @Environment(Midi.self) private var midi

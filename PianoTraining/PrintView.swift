@@ -1,6 +1,7 @@
 import SwiftUI
 import UniformTypeIdentifiers
 
+#if !RULES
 /// The pages of a score before they are printed: paper, size, own fingerings, and the system's print dialogue.
 struct PrintSheet: View, Identifiable {
     /// The piece whose fingerings are kept.
@@ -243,6 +244,7 @@ final class Printer: NSObject, UIPrintInteractionControllerDelegate {
         func updateUIView(_ view: UIView, context: Context) { printer.place = view }
     }
 }
+#endif
 
 /// The paper and the size of the staff, as the page of printing keeps them.
 struct PrintRows: Rowed {

@@ -27,6 +27,7 @@ extension Category {
     }
 }
 
+#if !RULES
 /// A card for each category, a list of its trainings; as high as it needs to be, in as many columns as the width has room for.
 struct CategoryCards: View {
     let courses: Courses, settings: Settings, width: CGFloat
@@ -67,6 +68,7 @@ struct CategoryCards: View {
         .background(Color.card, in: .rect(cornerRadius: 16))
     }
 }
+#endif
 
 /// A page that opens from another one. iPadOS hands every open page over again when one of them changes what it offers: its next page, its title, its buttons. Drawn anew for that, the page
 /// would offer its own anew too: a circle, in which the app stood still for minutes. So a page that is handed over as the same one stays as it is; what changes on it draws it anew as before.
@@ -109,6 +111,7 @@ struct Same<Page: OpenPage>: View {
     static var all: [ObjectIdentifier: [Weak]] = [:]
 }
 
+#if !RULES
 /// The page of a training, and at its top the others of its category to move to.
 struct CategoryPage: OpenPage {
     @Environment(Player.self) private var player
@@ -229,3 +232,4 @@ private struct Names: UIViewRepresentable {
 
     func sizeThatFits(_ proposal: ProposedViewSize, uiView: UISegmentedControl, context: Context) -> CGSize? { uiView.intrinsicContentSize }
 }
+#endif

@@ -31,6 +31,7 @@ struct ReadingView: OpenPage {
 
     private var reading: Reading { settings.reading }
 
+    #if !RULES
     var body: some View {
         PaperList {
             Section {
@@ -113,6 +114,7 @@ struct ReadingView: OpenPage {
         .padding(.leading, CGFloat(row.depth) * 36)
         .padding(.vertical, 4)
     }
+    #endif
 
     private func toggle(_ row: Row, on: Bool) {
         let every = rows.filter { $0.depth == 0 }.reduce(into: Set<String>()) { $0.formUnion($1.places) }
@@ -120,6 +122,7 @@ struct ReadingView: OpenPage {
         settings.reading.chosen = next.isSuperset(of: every) ? nil : next
     }
 
+    #if !RULES
     private func chips(_ title: String, _ about: String?, _ all: [String], _ chosen: Binding<Set<String>>) -> some View {
         Section {
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 150))], spacing: 8) {
@@ -130,6 +133,7 @@ struct ReadingView: OpenPage {
             .padding(.vertical, 6)
         } header: { Text(title) } footer: { Text([about, chosen.wrappedValue.isEmpty ? "None chosen: all of them." : nil].compactMap { $0 }.joined(separator: " ")) }
     }
+    #endif
 
     /// The rows with what is left to read under the filters, whatever is chosen.
     private func count() {

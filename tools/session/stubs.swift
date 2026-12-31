@@ -27,10 +27,24 @@ struct Log: Sendable {
 }
 let log = Log()
 struct Drawing { init(_ line: Piece.Line, of piece: Piece, secret: Set<Int> = []) {} }
-@MainActor final class Player {
-    var clicks: [(at: Double, strong: Bool)] = [], performed: [(at: Double?, notes: [Sheet.Sounding])] = [], stops = 0
+@MainActor @Observable final class Player {
+    /// What is set for the sound, as at the first start.
+    var output = Output.separate
+    var fading = 20
+    var clicksOnKeyboard = true
+    var beatLevel = 100
+    var subdivisionLevel = 100
+    var listenTempo = MetronomeAudition.first.tempo
+    var listenMetre = MetronomeAudition.first.metre
+    /// How often the sounds of the metronome were put back.
+    var resets = 0
+    func resetSounds() { resets += 1 }
+    @ObservationIgnored var clicks: [(at: Double, strong: Bool)] = []
+    @ObservationIgnored var performed: [(at: Double?, notes: [Sheet.Sounding])] = []
+    @ObservationIgnored var stops = 0
     /// `cut`: how many times something that sounded was stopped for what came next.
-    var cut = 0, velocity = 60
+    @ObservationIgnored var cut = 0
+    var velocity = 60
     @discardableResult func perform(_ notes: [Sheet.Sounding], at time: Double? = nil, follows: Bool = false) throws -> Double {
         if !follows, let last = performed.last, let at = last.at, (last.notes.map(\.off).max() ?? 0) + at > Clock.now { cut += 1 }
         performed.append((time, notes))
