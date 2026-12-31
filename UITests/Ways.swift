@@ -16,10 +16,10 @@ extension UITests {
         app.launchArguments = ["-checkUp", "NO"]
         app.launch()
         XCTAssertTrue(training.waitForExistence(timeout: 20))
-        XCTAssertFalse(training.isEnabled)
+        // Without a keyboard the trainings open, too: some of their questions are answered by a tap.
+        XCTAssertTrue(training.isEnabled)
         step("add A")
         see("Connected")
-        XCTAssertTrue(training.isEnabled)
         open("Past 7 days")
         let row = app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH '7 days Chord notation'")).firstMatch
         XCTAssertTrue(row.waitForExistence(timeout: 5))
@@ -160,13 +160,13 @@ extension UITests {
         try XCTSkipUnless(app.buttons["Photo or screenshot"].waitForExistence(timeout: 5), "this copy of the app has no reader")
         photo()
         whole()
-        XCTAssertTrue(app.buttons["Confirm"].waitForExistence(timeout: 120))
+        XCTAssertTrue(app.buttons["Done"].waitForExistence(timeout: 120))
         choose(1)
         app.buttons["Touch"].firstMatch.tap()
         app.buttons["Tenuto"].firstMatch.tap()
         XCTAssertTrue(app.buttons["Undo"].isEnabled)
         shot("corrected")
-        app.buttons["Confirm"].tap()
+        app.buttons["Done"].tap()
         let piece = app.staticTexts.matching(NSPredicate(format: "label ENDSWITH ' bars'")).firstMatch
         XCTAssertTrue(app.buttons["Start"].waitForExistence(timeout: 10))
         scroll(to: piece)
@@ -188,8 +188,8 @@ extension UITests {
         file.tap()
         XCTAssertTrue(app.buttons["Play and practise"].waitForExistence(timeout: 30))
         app.buttons["Play and practise"].tap()
-        XCTAssertTrue(app.buttons["Confirm"].waitForExistence(timeout: 30))
-        app.buttons["Confirm"].tap()
+        XCTAssertTrue(app.buttons["Done"].waitForExistence(timeout: 30))
+        app.buttons["Done"].tap()
         XCTAssertTrue(app.buttons["Practise in every key"].waitForExistence(timeout: 30))
         shot("a piece")
     }
