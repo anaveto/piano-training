@@ -81,7 +81,9 @@ struct Material: Identifiable {
         Material("twoFiveMinor", "iiø7–V7–i", .changes, "1 2 b3 4 5 b6 b7", fifths: 3, 5),
         Material("blues", "12-bar blues", .changes, "1 2 3 4 5 6 7", fifths: 0, 4),
     ]
-    static let named = Dictionary(uniqueKeysWithValues: all.map { ($0.id, $0) })
+    /// Chords on another note of the key, for the technical tests of the syllabus alone: in C major that on G, in C minor that on B.
+    private static let others = [Material("V7", "Dominant seventh", .sevenths, "1 3 5 b7", fifths: 1, 4), Material("vii7", "Diminished seventh", .sevenths, "1 b3 b5 bb7", fifths: 8, 4.5)]
+    static let named = Dictionary(uniqueKeysWithValues: (all + others).map { ($0.id, $0) })
 }
 
 /// One technical exercise as it is set: what, how, and in what rhythm. Written for a key by `piece` (TechniqueNotation.swift).
@@ -217,6 +219,8 @@ struct Drill: Codable, Hashable {
     var holder = 1
     /// An accent on every so many notes; 0 for none.
     var accent = 0
+    /// Written as a technical test of the syllabus, see SyllabusForms.swift.
+    var exam: Exam?
 
     var source: Material { Material.named[material]! }
 
@@ -238,6 +242,7 @@ struct Drill: Codable, Hashable {
     var more: Double { other?.level ?? 0 }
     /// What it is, where its name does not say it.
     var help: String? {
+        if let exam { return help(exam) }
         guard form == .run, let other else { return form == .held ? "The \(["", "thumb", "second finger", "third finger", "fourth finger", "fifth finger"][holder]) holds its key down while the other fingers play." : form.help }
         return "The scale with fingers \(other.given.map(String.init).joined(separator: " ")) again and again: the thumb goes under the \([2: "second", 3: "third", 4: "fourth", 5: "fifth"][other.given.count]!) one, and the hand stays quiet. It takes black keys, too."
     }
@@ -246,6 +251,7 @@ struct Drill: Codable, Hashable {
     var keys: [MusicKey] { (0..<15).map { MusicKey(rawValue: $0 + (source.isMinor ? 15 : 0)) } }
 
     var name: String {
+        if let exam { return name(exam) }
         let own = source, chord = own.isChord
         let what = switch form {
         case .run where other != nil: own.name + " scale, thumb under the \([2: "2nd", 3: "3rd", 4: "4th", 5: "5th"][given.count]!) finger"
@@ -296,6 +302,7 @@ struct Drill: Codable, Hashable {
 
     /// "F♯ Dorian scale": by the note that it is built on.
     func title(in key: MusicKey) -> String {
+        if let exam { return title(exam, in: key) }
         if form.isBass || form == .reach { return "\(Self.name(of: Self.tonic(key.sharps, source))) \(source.isMinor ? "minor" : "major"): \(name)" }
         let proper = ["Dorian", "Phrygian", "Lydian", "Mixolydian", "Locrian", "Hirajoshi", "Kumoi"].contains { name.hasPrefix($0) }
         return Self.name(of: Self.tonic(key.sharps, source)) + " " + (proper ? name : name.prefix(1).lowercased() + name.dropFirst())
@@ -341,7 +348,7 @@ struct Drill: Codable, Hashable {
     }
 
     /// The tones of a chord from any of them on: its inversions; in a scale of seven notes the seventh chord on every step.
-    private var chord: [Int] { source.isChord ? Array(source.steps.indices) : [0, 2, 4, 6] }
+    private var chord: [Int] { exam?.shape.isFull == true ? [0, 1, 2, 3] : source.isChord ? Array(source.steps.indices) : exam == nil ? [0, 2, 4, 6] : [0, 2, 4] }
 
     /// The two parts of a chord that come one after the other.
     private var parts: [[Int]] {
@@ -392,6 +399,7 @@ struct Drill: Codable, Hashable {
         let sign = upward ? 1 : -1, there = (0...top).map { (sign * $0, !upward) }, back = (0..<top).reversed().map { (sign * $0, upward) }, all = there + back
         // How far apart two notes in one hand are.
         let apart = source.id == "chromatic" ? [Form.thirds: 3, .fourths: 5, .sixths: 9] : [.thirds: 2, .fourths: 3, .sixths: 5]
+        if let own = testLine(chord, left: left, { at($0, false) }) { return own }
         /// A pattern on each step up, and back.
         func moved(_ up: [Int], _ down: [Int]) -> [[Tone]] {
             (0..<top).flatMap { place in up.map { [at(sign * (place + $0 - 1), !upward)] } } + (0..<top).reversed().flatMap { place in down.map { [at(sign * (place + $0 - 1), upward)] } } + [[at(0, upward)]]
@@ -430,7 +438,10 @@ struct Drill: Codable, Hashable {
         case .alberti, .waltz, .stride, .boogie, .walking, .tenths, .joined, .spread, .sunk, .reach: return []
         case .run: return (there + back).map { [at($0.0, $0.1)] }
         case .octaves: return (there + back).map { [at($0.0, $0.1), at($0.0 + count, $0.1)] }
-        case .brokenOctaves: return (there + back).flatMap { [[at($0.0, $0.1)], [at($0.0 + count, $0.1)]] }
+        case .brokenOctaves:
+            let all = (there + back).flatMap { [[at($0.0, $0.1)], [at($0.0 + count, $0.1)]] }
+            // A test ends on the lower note alone.
+            return exam == nil ? all : all.dropLast()
         case .solid: return (there + back).map { place in chord.map { at(place.0 + $0, place.1) } }
         case .falling:
             return there.dropLast().flatMap { place in chord.reversed().map { [at(place.0 + sign * $0, false)] } } + there.dropFirst().reversed().flatMap { place in chord.map { [at(place.0 + sign * $0, true)] } } + [[at(0, false)]]
@@ -463,6 +474,7 @@ extension Drill {
 
     /// The tones of the right and the left hand; nothing for a hand that rests.
     func hands(in key: MusicKey) -> [[[Tone]]] {
+        if exam != nil { return (0...1).map { staff in stretches(in: key).flatMap { $0.hands[staff].tones } } }
         if form.isBass { return bass(in: key).enumerated().map { staff, line in hands == 1 - staff ? [] : line.map(\.tones) } }
         // All notes of the key, from below the keyboard up.
         if form == .reach { return leap.lines((0..<70).map { tone($0, key.sharps, base: 0) }, hands: hands, figure: figure, number: seed) }
@@ -516,9 +528,9 @@ extension Drill {
     }
 
     /// `base`, `low`: the octaves in which the right and the left hand begin, where they are an octave apart.
-    private func placed(in key: MusicKey) -> (hands: [[[Tone]]], base: Int, low: Int) {
+    func placed(in key: MusicKey) -> (hands: [[[Tone]]], base: Int, low: Int) {
         // A hand that spans an octave is two octaves from the other one: the thumbs would share a key.
-        let letter = Self.tonic(key.sharps, source).letter, apart = [.octaves, .brokenOctaves, .full].contains(form) ? 2 : 1
+        let letter = Self.tonic(key.sharps, source).letter, apart = [.octaves, .brokenOctaves, .full].contains(form) || exam?.shape.isFull == true ? 2 : 1
         // The right hand goes higher, or the left one where they are crossed, until no hand has to go to a key that the other one holds or has just left.
         var lift = 0, base = range > 2 || hands == 2 && motion == .crossed ? 3 : letter > 3 ? 3 : 4
         func both(_ base: Int) -> [[[Tone]]] {
@@ -601,6 +613,7 @@ extension Drill {
 
     /// The lengths of what each hand plays.
     func lengths(in key: MusicKey) -> [[Sheet.Length]] {
+        if exam != nil { return (0...1).map { staff in stretches(in: key).flatMap { $0.hands[staff].lengths } } }
         if form.isBass { return bass(in: key).enumerated().map { staff, line in hands == 1 - staff ? [] : line.map(\.length) } }
         return hands(in: key).enumerated().map { staff, line in
             line.isEmpty ? [] : staff == 1 && hands == 2 && !motion.isParallel ? line.map { _ in Sheet.Length(type: 1) } : timed(line.count)
@@ -618,7 +631,7 @@ extension Drill {
 
 extension Drill {
     /// Its notes stand one by one in time, so that some of them can be played by themselves.
-    var canBeCut: Bool { !form.isBass && ![.held, .reach].contains(form) && (motion.isParallel || hands < 2) }
+    var canBeCut: Bool { exam == nil && !form.isBass && ![.held, .reach].contains(form) && (motion.isParallel || hands < 2) }
 
     /// The notes around one of them: two before and after it, of a scale or broken chords four, as many as lie under the hand and a turn
     /// of it. Nothing where that is nearly all of it.
@@ -688,6 +701,7 @@ extension Drill {
     func fingers(_ staff: Int, _ line: [[Tone]]) -> [[Int]] {
         let left = staff == 1, count = source.steps.count
         if form == .reach { return [] }
+        if let own = testFingers(staff, line, chord.count) { return own }
         if !given.isEmpty, form != .held {
             // The left hand's as in a mirror; a scale has them the other way round on its way back.
             let own = given.compactMap(\.wholeNumberValue), row = left && form != .repeated && motion != .contrary ? own.reversed() : own
@@ -1033,6 +1047,11 @@ extension Drill {
     init?(_ group: String) {
         let parts = group.split(separator: ":").map(String.init)
         guard parts.count > 1, Material.named[parts[0]] != nil else { return nil }
+        // The tests have a "-" in their names, all others have none.
+        if parts[1].contains("-"), let own = Syllabus.drills["\(parts[0]):\(parts[1])"] {
+            self = own
+            return
+        }
         material = parts[0]
         if let form = Form.named[parts[1]] { self.form = form } else if let own = Self.fingered.first(where: { $0.id == parts[1] }) { (form, given, holder) = (own.form, own.given, own.holder) } else if Pattern.named(parts[1]) != nil { (form, pattern) = (.pattern, parts[1]) } else if let own = Leap(id: parts[1]) { (form, leap) = (.reach, own) } else { return nil }
     }
@@ -1066,6 +1085,8 @@ extension Drill {
     /// The exercise of the automatic mode: rhythm and octaves by the notes a minute.
     init(_ group: String, speed: Double, hand: Int?, variation: String?) {
         self.init(group)!
+        // A test is written in one way.
+        if exam != nil { return }
         hands = hand ?? 2
         figure = speed < 110 ? 1 : speed < 260 ? 2 : 4
         if form == .held { figure = 2 }
@@ -1135,6 +1156,7 @@ extension Drill {
 
     /// What is asked for beside its name.
     var details: [String] {
+        if let exam { return details(exam) }
         var out = [hands == 0 ? "right hand" : hands == 1 ? "left hand" : motion == .octave || form.isBass ? "" : motion == .contrary ? "contrary motion" : motion.rawValue.prefix(1).lowercased() + motion.rawValue.dropFirst()]
         if form == .reach, hands == 2 { out = [leap.isApart || !leap.fitsBoth ? "one hand after the other" : "both hands, in mirror image"] }
         out += [form.isBass || form == .reach || form == .five ? "" : range == 1 ? "1 octave" : "\(range) octaves", start > 0 ? "from note \(start + 1)" : ""]
