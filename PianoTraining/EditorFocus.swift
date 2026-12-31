@@ -40,6 +40,7 @@ struct FocusButtons: View {
 /// What a finger takes hold of at the chosen note, or at the first and the last of several. How it begins decides what it is to its end: up or down moves the notes,
 /// sideways chooses up to where the finger stands, over bar lines and rows. A tap goes to the note under the finger, which may be the one beside it.
 struct NoteHandles: View {
+    let zoom: Zoom
     /// Where the ends stand on the page, and half a space there.
     let ends: [CGPoint], step: Double
     /// Up or down by so many steps; from the first or the last one to a place; true at the end.
@@ -53,7 +54,7 @@ struct NoteHandles: View {
             Color.clear.allowsHitTesting(false).onGeometryChange(for: CGPoint.self) { $0.frame(in: .global).origin } action: { origin = $0 }
             ForEach(0..<2, id: \.self) { index in
                 if let place = held.map({ $0.index == index ? $0.place : nil }) ?? (ends.indices.contains(index) ? ends[index] : nil) {
-                    NoteHandle(step: step, origin: origin) { move($0, $1) } draw: { draw(index, $0, $1) } tap: { tap($0) } hold: { held = $0 ? (index, place) : nil }.position(place)
+                    NoteHandle(zoom: zoom, step: step, origin: origin) { move($0, $1) } draw: { draw(index, $0, $1) } tap: { tap($0) } hold: { held = $0 ? (index, place) : nil }.position(place)
                 }
             }
         }
@@ -65,11 +66,12 @@ private struct NoteHandle: View {
         enum Way { case pitch, notes }
         var way: Way?, place: CGPoint, steps = 0
     }
-    let step: Double, origin: CGPoint
+    let zoom: Zoom, step: Double, origin: CGPoint
     let move: (Int, Bool) -> Void, draw: (CGPoint, Bool) -> Void, tap: (CGPoint) -> Void, hold: (Bool) -> Void
     @State private var edge = PageEdge()
     /// Falls back to nothing also when the system ends the finger's way.
     @GestureState private var finger: Finger?
+    @State private var mark = 0
 
     var body: some View {
         Color.clear.frame(width: 44, height: 56).contentShape(.rect)
@@ -80,8 +82,11 @@ private struct NoteHandle: View {
                 (own.place, own.steps) = (value.location, Int((-value.translation.height / step).rounded()))
                 finger = own
             })
-            .simultaneousGesture(SpatialTapGesture(coordinateSpace: .named(BarPlaces.space)).onEnded { tap($0.location) })
+            .simultaneousGesture(SpatialTapGesture(coordinateSpace: .named(BarPlaces.space)).onEnded { if !zoom.isOver(mark) { tap($0.location) } })
             .onChange(of: finger) { old, new in
+                if old == nil { mark = zoom.mark() }
+                // Two fingers make the page larger: what this one did is given back, and it does nothing more.
+                guard !zoom.isOver(mark) else { edge.end(); return hold(false) }
                 guard let own = new ?? old, let way = own.way else { return }
                 let isFirst = old?.way == nil, isLast = new == nil
                 if isFirst { hold(true) }

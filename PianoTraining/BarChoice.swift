@@ -71,6 +71,7 @@ private struct ChoosesBars: ViewModifier {
     /// Where the page's own measure begins on the screen, and what scrolls it under a finger on a handle.
     @State private var origin = CGPoint.zero
     @State private var edge = PageEdge()
+    @State private var mark: Int?
     /// A finger is on a handle; false again also when the system takes it away.
     @GestureState private var isPulled = false
 
@@ -89,9 +90,7 @@ private struct ChoosesBars: ViewModifier {
             .onChange(of: isPulled) {
                 guard !isPulled else { return }
                 edge.end()
-                // A second finger came, and both make the page larger.
-                if zoom?.isPinched == true, fixed != nil { chosen = before }
-                fixed = nil
+                (fixed, mark) = (nil, nil)
             }
             .coordinateSpace(.named(BarPlaces.space))
     }
@@ -135,6 +134,14 @@ private struct ChoosesBars: ViewModifier {
                     if let frame = places.frame(isEnd ? chosen.upperBound - 1 : chosen.lowerBound, isEnd: isEnd) {
                         BarHandle(isEnd: isEnd, height: frame.height)
                             .highPriorityGesture(DragGesture(minimumDistance: 0, coordinateSpace: .named(BarPlaces.space)).onChanged { value in
+                                let own = mark ?? zoom?.mark() ?? 0
+                                mark = own
+                                // Two fingers make the page larger: what this one chose is given back, and it does nothing more.
+                                guard zoom?.isOver(own) != true else {
+                                    edge.end()
+                                    if fixed != nil { (chosen, fixed) = (before, nil) }
+                                    return
+                                }
                                 let finger = CGPoint(x: origin.x + value.location.x, y: origin.y + value.location.y)
                                 if fixed == nil {
                                     pull(value.location, .began) { isEnd ? chosen.lowerBound : chosen.upperBound - 1 }

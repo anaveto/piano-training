@@ -752,7 +752,7 @@ struct SheetEditor: View {
         if keys == .change, !adds, span == nil, let page, let ends {
             let all = pulled?.start ?? pick, isWhole = all.notes.count == 1 || sheet.choice(from: ends.first, to: ends.last) == all
             let places = isWhole ? (all.notes.count == 1 ? [ends.first] : [ends.first, ends.last]).compactMap { place(of: $0, page.plate) } : []
-            NoteHandles(ends: places, step: 0.5 * Drawing.space * (lines.frames.values.first.map { Double($0.width) } ?? SheetLine.width) / SheetLine.width) { drag($0, $1) } draw: { pull($0, $1, $2) } tap: { point in
+            NoteHandles(zoom: zoom, ends: places, step: 0.5 * Drawing.space * (lines.frames.values.first.map { Double($0.width) } ?? SheetLine.width) / SheetLine.width) { drag($0, $1) } draw: { pull($0, $1, $2) } tap: { point in
                 guard let (line, at, width) = line(at: point) else { return }
                 let hit = sheetLine(page.plate, line).hit(at, width: width, reach: 3)
                 tap(hit.spot ?? pick.notes.first, hit.bar)

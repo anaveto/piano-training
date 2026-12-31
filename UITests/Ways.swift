@@ -162,14 +162,15 @@ extension UITests {
         whole()
         XCTAssertTrue(app.buttons["Confirm"].waitForExistence(timeout: 120))
         XCUIDevice.shared.orientation = .landscapeLeft
-        XCTAssertTrue(bar(1).waitForExistence(timeout: 10))
+        XCTAssertTrue(line(1).waitForExistence(timeout: 10))
         settled(2)
-        let width = bar(1).frame.width
-        bar(1).pinch(withScale: 2, velocity: 4)
+        // The bar in the middle stays between the fingers.
+        let middle = line(1).frame.midX, own = (1...12).first { bar($0).exists && bar($0).frame.maxX > middle } ?? 1, width = bar(own).frame.width
+        line(1).pinch(withScale: 2, velocity: 4)
         settled(2)
-        XCTAssertGreaterThan(bar(1).frame.width, 1.5 * width)
+        XCTAssertGreaterThan(bar(own).frame.width, 1.5 * width)
         XCTAssertFalse(app.buttons["Undo"].isEnabled)
-        choose(1)
+        choose(own)
         app.buttons["Touch"].firstMatch.tap()
         app.buttons["Tenuto"].firstMatch.tap()
         XCTAssertTrue(app.buttons["Undo"].isEnabled)

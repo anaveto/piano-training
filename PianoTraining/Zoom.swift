@@ -13,6 +13,8 @@ import SwiftUI
     private(set) var isLarger = false
     /// While two fingers hold the page: what one of them began before is given back, and nothing under them is chosen.
     @ObservationIgnored private(set) var isPinched = false
+    /// How often two fingers have come.
+    @ObservationIgnored private var times = 0
     /// Asked when the second finger comes: gives back what the first one did.
     @ObservationIgnored var begins: (() -> Void)?
 
@@ -29,12 +31,18 @@ import SwiftUI
     @ObservationIgnored private var start = 1.0
     @ObservationIgnored private var showing: Task<Void, Never>?
     @ObservationIgnored private var resting: Task<Void, Never>?
+    /// The page has another width or form, and its lines go to their places.
+    @ObservationIgnored private var isTurning = false
 
     /// Wins over whatever one finger began, and ends it.
     private final class Pinch: UIPinchGestureRecognizer {
         override func canBePrevented(by other: UIGestureRecognizer) -> Bool { false }
         override func canPrevent(_ other: UIGestureRecognizer) -> Bool { true }
     }
+
+    /// For a finger that comes now. A gesture of SwiftUI goes on under two fingers and after them; with this it finds out that it is over.
+    func mark() -> Int { isPinched ? -1 : times }
+    func isOver(_ mark: Int) -> Bool { isPinched || mark != times }
 
     fileprivate func join(_ new: UIScrollView?) {
         guard new !== page else { return }
@@ -60,6 +68,7 @@ import SwiftUI
         resting = Task { [weak self] in
             do { try await Task.sleep(for: .milliseconds(300)) } catch { return }
             self?.held = nil
+            self?.isTurning = false
         }
     }
 
@@ -68,13 +77,17 @@ import SwiftUI
         let old = room ?? (size, heads)
         room = (size, heads)
         most = max(1, heads * Self.head / max(1, size.width))
-        let new = min(scale, most)
+        let new = min(scale, most), top = page?.adjustedContentInset.top ?? 0, middle = CGPoint(x: size.width / 2, y: top + size.height / 2)
         if isLarger, !isPinched, let page, old.size.width > 0, old.size.width != size.width || old.heads != heads {
-            let top = page.adjustedContentInset.top
-            hold(CGPoint(x: page.bounds.minX + old.size.width / 2, y: page.bounds.minY + top + old.size.height / 2))
-            held?.place = CGPoint(x: size.width / 2, y: top + size.height / 2)
+            // Both change one after the other, and then the height, too: what was in the middle before the first of them counts.
+            if !isTurning || held == nil { hold(CGPoint(x: page.bounds.minX + old.size.width / 2, y: page.bounds.minY + top + old.size.height / 2)) }
+            isTurning = true
+            held?.place = middle
             reach(size.width * new / heads / (old.size.width * scale / old.heads))
             rest()
+        } else if isTurning {
+            held?.place = middle
+            settle()
         }
         if new != scale { scale = new }
     }
@@ -83,7 +96,8 @@ import SwiftUI
         guard let page else { return }
         switch own.state {
         case .began:
-            (isPinched, start, own.scale) = (true, scale, 1)
+            (isPinched, isTurning, start, own.scale) = (true, false, scale, 1)
+            times += 1
             showing?.cancel()
             resting?.cancel()
             begins?()
