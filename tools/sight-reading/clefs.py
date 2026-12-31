@@ -225,6 +225,52 @@ def undone(part):
     return count
 
 
+def put(bar, staff, clef):
+    """A clef at the beginning of a bar."""
+    head = next((e for e in bar if e.tag in ('attributes', 'note', 'backup', 'forward')), None)
+    if head is None or head.tag != 'attributes':
+        head = ET.Element('attributes'); bar.insert(next((i for i, e in enumerate(bar) if e.tag not in ('print', 'barline', 'sound')), len(bar)), head)
+    order = ('footnote', 'level', 'divisions', 'key', 'time', 'staves', 'part-symbol', 'instruments', 'clef')
+    new = ET.Element('clef', number=str(staff)); fill(new, clef); head.insert(sum(e.tag in order for e in head), new)
+
+
+def tidy(part, staff):
+    """Clefs as a page for the piano has them: treble and bass alone, one at a time, each to be seen, none that holds already. A file with voices of its own for each
+    clef names it twice, the second time where that voice goes on. How many were wrong."""
+    def all_():
+        out = []        # (bar, time, clef, the attributes it stands in)
+        for index, bar in enumerate(part.findall('measure')):
+            now = 0
+            for e in bar:
+                if e.tag == 'attributes': out += [(index, now, c, e) for c in e.findall('clef') if int(c.get('number') or 1) == staff]
+                elif e.tag in ('note', 'backup', 'forward') and e.find('chord') is None and e.find('grace') is None: now += int(e.findtext('duration') or 0) * (-1 if e.tag == 'backup' else 1)
+        return sorted(out, key=lambda c: c[:2])
+    count, own = 0, all_()
+    for this, after in zip(own, own[1:]):
+        if this[:2] != after[:2]: continue
+        # The first one stands where it has to, the last one holds.
+        after[3].remove(after[2]); count += 1; fill(this[2], read(after[2])); own[own.index(after)] = (*after[:2], this[2], this[3])
+    old = [c for c in all_() if read(c[2]) not in (TREBLE, BASS)]
+    if old:
+        notes, division, units = Staff(part, staff).notes, 1, []
+        for bar in part.findall('measure'): division = next((int(d.text) for d in bar.iter('divisions')), division); units.append(division)
+        places = [(index, Fraction(time, units[index]), c) for index, time, c, _ in all_()]
+        for (index, time, c), end in zip(places, places[1:] + [(1 << 30, 0, None)]):
+            if read(c) in (TREBLE, BASS): continue
+            here = [k for bar in range(index, min(end[0] + 1, len(units))) for t, k in notes[bar] if (index, time) <= (bar, t) < end[:2]]
+            fill(c, min((TREBLE, BASS) if staff == 1 else (BASS, TREBLE), key=lambda clef: sum(ledger(k, clef) for k in here))); count += 1
+        for index, clef in Staff(part, staff).lost().items():
+            bar = part.findall('measure')[index]; there = [c for i, t, c, _ in all_() if (i, t) == (index, 0)]
+            if there: fill(there[-1], clef)
+            else: put(bar, staff, clef)
+    now = None
+    for _, _, c, attributes in all_():
+        if read(c) == now: attributes.remove(c); count += 1
+        elif c.get('print-object') == 'no': del c.attrib['print-object']; count += 1
+        now = read(c)
+    return count
+
+
 def mend(root, original=None, free=False):
     """Writes the lost clefs into the score; how many they were. `free`: an arrangement, no edition, whose clefs count only where they can be read."""
     parts, known, count, number = root.findall('part'), None, 0, 0
@@ -246,13 +292,9 @@ def mend(root, original=None, free=False):
                         if clef != there[-1] and (index > 0 or not sure and clef == BASS):
                             fill([c for c in bar.iter('clef') if int(c.get('number') or 1) == staff][len(there) - 1], clef); count += 1; written = [w for w in written if w[0] > 0]; now = clef
                     elif clef and clef != now and not (free and sure and here.worse(index, clef, now, wanted)):
-                        head = next((e for e in bar if e.tag in ('attributes', 'note', 'backup', 'forward')), None)
-                        if head is None or head.tag != 'attributes':
-                            head = ET.Element('attributes'); bar.insert(next((i for i, e in enumerate(bar) if e.tag not in ('print', 'barline', 'sound')), len(bar)), head)
-                        order = ('footnote', 'level', 'divisions', 'key', 'time', 'staves', 'part-symbol', 'instruments', 'clef')
-                        new = ET.Element('clef', number=str(staff)); fill(new, clef); head.insert(sum(e.tag in order for e in head), new); count += 1; now = clef
+                        put(bar, staff, clef); count += 1; now = clef
                     if written: now = written[-1][1]
-    return count + sum(undone(p) for p in parts)
+    return count + sum(undone(p) for p in parts) + sum(tidy(part, staff + 1) for part, own in zip(parts, staves) for staff in range(own))
 
 
 PLAYERS = re.compile(r"\b(?:violin\w*|fiddles?|flute|flauto|piccolo|recorder|oboe|clarinet|trumpet|horn|sax\w*|trombone|bassoon|(?:violon)?cello|viola|viol|bass guitar|guitar|banjo|mandolin|continuo|ground bass)\b", re.I)
