@@ -262,9 +262,9 @@ extension Sheet {
                 if let before = open.removeValue(forKey: note.pitch.key), abs(out[before].off - note.on) < 0.01 { out[before] = Sounding(key: note.pitch.key, on: out[before].on, off: note.off, velocity: out[before].velocity) } else { out.append(Sounding(key: note.pitch.key, on: note.on, off: note.off, velocity: note.velocity)) }
                 if note.isTied { open[note.pitch.key] = out.lastIndex { $0.key == note.pitch.key } }
             }
-            for sign in bars[bar].signs ?? [] where sign.name.hasPrefix("pedal ") && !manner.isPlain {
+            for sign in bars[bar].signs ?? [] where sign.isPedal && !manner.isPlain {
                 if sign.name != "pedal start" { pedals.append((time(Double(sign.tick)), false)) }
-                if sign.name != "pedal stop" { pedals.append((time(Double(sign.tick)), true)) }
+                if !sign.lifts { pedals.append((time(Double(sign.tick)), true)) }
             }
         }
         guard !pedals.isEmpty else { return out }

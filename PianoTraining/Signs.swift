@@ -93,6 +93,8 @@ struct NoteSign: Identifiable, Hashable {
         .init(id: "loudness", name: "Other loudness", group: .loudness, text: "mfp", meaning: "Any other letters of loudness, such as mfp, sff or ppppp.", judged: .shown),
         .init(id: "pedal", name: "Pedal", group: .loudness, glyphs: [0xE650], meaning: "The right pedal down from Ped. to the star.", judged: .yes),
         .init(id: "pedal-bars", name: "Pedal, new in each bar", group: .loudness, glyphs: [0xE650, 0xE655], meaning: "The right pedal down, up and down again where each bar begins, and up at the end.", judged: .yes),
+        .init(id: "pedal-line", name: "Pedal line", group: .loudness, glyphs: [0xE672, 0xE673], meaning: "The right pedal down from the beginning of the line to its end.", judged: .yes),
+        .init(id: "pedal-line-bars", name: "Pedal line, new in each bar", group: .loudness, glyphs: [0xE672, 0xE656, 0xE673], meaning: "The right pedal down along the line, and up and down again at each notch, where a bar begins.", judged: .yes),
         // Touch.
         .init(id: "staccato", name: "Staccato", group: .touch, glyphs: [0xE4A2], meaning: "Short: about half of the note's time.", judged: .yes),
         .init(id: "slur", name: "Slur", group: .touch, text: "Slur", meaning: "Legato: each note goes over into the next one without a gap.", judged: .yes),

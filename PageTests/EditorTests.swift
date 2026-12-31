@@ -40,6 +40,25 @@ import Testing
         try await app.close()
     }
 
+    /// The pedal as a line has its buttons beside the ones of Ped., held both ways: from note to note, and new in each bar. Its name takes it away.
+    @Test(arguments: [Drawn.upright, Drawn.across]) func aPedalLineIsTappedFromNoteToNote(_ size: CGSize) async throws {
+        let app = try await open(Self.page, size)
+        try await app.tap(note: 6, 1)
+        try await app.tap("Loudness")
+        try await app.tap("Pedal line")
+        #expect(app.said == "Tap the note where it ends.")
+        try await app.tap(note: 7, 4)
+        #expect(app.said == nil && app.one("Undo", .button)?.traits.contains(.notEnabled) == false)
+        try await app.tap(note: 6, 1)
+        #expect(app.here == ["Pedal line"])
+        try await app.tap("Take away: Pedal line")
+        #expect(app.here.isEmpty)
+        try await app.tap(bar: 6)
+        try await app.tap("Pedal line, new in each bar")
+        #expect(app.here == ["Pedal line"])
+        try await app.close()
+    }
+
     /// Two gestures: a finger that rests on the first note and goes to the last over the bar line, then the sign.
     @Test func aSlurIsDrawnFromBarToBar() async throws {
         let app = try await open()

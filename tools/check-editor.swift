@@ -95,6 +95,7 @@ func drawn(_ sheet: Sheet, _ what: String, _ sign: NoteSign? = nil) {
         case "glissando": codes.contains(0xEAAF)
         case "delayed-turn": codes.contains(0xE567)
         case "wavy-line": codes.contains(0xE566)
+        case "pedal-line", "pedal-line-bars": own.piece.lines.contains { $0.strokes.contains { $0.note == -1 && $0.width == 18 && $0.y1 == $0.y2 } }
         case "detached-legato": !codes.isDisjoint(with: [0xE4B2, 0xE4B3]) || codes.isSuperset(of: [0xE4A4]) || codes.isSuperset(of: [0xE4A5])
         case "pp", "ppp", "mp", "mf", "ff", "fff", "fp", "sf", "sfz", "fz", "rfz", "sfp", "rf": !codes.isDisjoint(with: Set(0xE520...0xE54F))
         case _ where !sign.glyphs.isEmpty: !codes.isDisjoint(with: sign.glyphs.flatMap { [Int($0), Int($0) + 1] })
@@ -166,7 +167,7 @@ func buttons(_ sheet: Sheet, _ name: String) {
                     // Notes that became one stay so.
                     let isJoined = own.chosen(Pick(bars: 0..<own.bars.count)).count != sheet.chosen(Pick(bars: 0..<sheet.bars.count)).count
                     if !had, !isJoined, sign.id != "ending-1" { check(plain(back) == plain(sheet), "\(what): twice is not as before: \(difference(plain(back), plain(sheet)).prefix(400))") }
-                    if !["pedal", "pedal-bars"].contains(sign.id) { check(!back.has(sign.id, after), "\(what): still lit") }
+                    if !sign.id.hasPrefix("pedal") { check(!back.has(sign.id, after), "\(what): still lit") }
                 }
             } catch let error as Pick.Refusal {
                 refused[sign.name + ": " + error.text, default: 0] += 1

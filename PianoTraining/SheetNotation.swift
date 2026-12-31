@@ -105,10 +105,11 @@ extension Sheet {
         let clefs = bars[bar].clefs, signs = bars[bar].signs ?? []
         out.bars[bar].clefs = (0...1).map { staff in var own = clefs.last { $0.staff == staff && $0.tick <= from } ?? clef(staff, at: bar); own.tick = 0; return own }
             + clefs.filter { from < $0.tick && $0.tick < to }.map { var own = $0; own.tick -= from; return own }
-        // A hairpin that is open goes on, one that has ended does not begin again.
+        // A hairpin or a pedal line that is open goes on, one that has ended does not begin again.
         let hairpins = Dictionary(signs.filter { $0.isHairpin && $0.tick < from }.map { ($0.number, $0) }) { $1 }.values.sorted { $0.number < $1.number }
         let here = (hairpins + signs.filter { $0.tick >= from && ($0.tick < to || isLast) }).map { var own = $0; own.tick = max(0, own.tick - from); return own }
         out.bars[bar].signs = from > 0 ? here.compactMap { $0.parted.after } : here
+        if from > 0, let own = pedalLine(at: bar, from), !here.contains(where: { $0.isPedal && $0.tick == 0 }) { out.bars[bar].signs = [own] + (out.bars[bar].signs ?? []) }
         out.bars[bar].octaves = bars[bar].octaves?.compactMap { own in
             let end = min(own.to ?? whole, to)
             return max(own.from, from) < end ? Octaves(staff: own.staff, from: max(own.from, from) - from, to: end < to ? end - from : nil, up: own.up) : nil
@@ -390,7 +391,7 @@ extension Sheet {
                 if begun <= own.begin, own.end <= begun + whole { room("stop", own.end) }
             }
             // One that stands behind the end, as in a bar that was read too long, comes at the end: none is lost.
-            for var sign in isFile ? bar.signs ?? [] : signs(number, on: range) {
+            for var sign in isFile ? bar.signs ?? [] : signs(number, on: range, continues: continues) {
                 sign.tick = min(sign.tick, whole)
                 let isStop = sign.name == "stop"
                 if isStop, open.remove(sign.number) == nil { continue }
@@ -568,9 +569,25 @@ extension Sheet {
     }
 
     /// The signs of a bar where these bars are a line: the star of a pedal that goes up with the first note of a line stands at the end of the line before.
-    private func signs(_ bar: Int, on line: Range<Int>) -> [Sign] {
+    /// A pedal line that goes on from the line before, or into the next one, is open there. `continues`: these bars have the sign for it (`part`).
+    private func signs(_ bar: Int, on line: Range<Int>, continues: Bool = false) -> [Sign] {
         let own = bars[bar].signs ?? [], isFirst = bar > 0 && bar == line.lowerBound, isLast = bar + 1 == line.upperBound && bar + 1 < bars.count
-        return (isFirst ? own.compactMap { $0.parted.after } : own) + (isLast ? bars[bar + 1].signs ?? [] : []).compactMap { $0.parted.before }.map { var star = $0; star.tick = ticks(of: bar); return star }
+        var out = (isFirst ? own.compactMap { $0.parted.after } : own) + (isLast ? bars[bar + 1].signs ?? [] : []).compactMap { $0.parted.before }.map { var star = $0; star.tick = ticks(of: bar); return star }
+        let before = continues ? nil : pedalLine(at: bar)
+        if isFirst, let before, !own.contains(where: { $0.isPedal && $0.tick == 0 }) { out.insert(before, at: 0) }
+        if bar + 1 == line.upperBound, var last = out.last(where: \.isPedal) ?? before, !last.lifts, last.line != nil {
+            (last.name, last.tick, last.line) = ("pedal discontinue", ticks(of: bar), .whole)
+            out.append(last)
+        }
+        return out
+    }
+
+    /// The pedal line that is down right before this time, as it goes on from there.
+    func pedalLine(at bar: Int, _ tick: Int = 0) -> Sign? {
+        let last = bars[bar].signs?.last { $0.isPedal && $0.tick < tick } ?? bars[..<bar].reversed().lazy.compactMap { $0.signs?.last(where: \.isPedal) }.first
+        guard var own = last, !own.lifts, own.line != nil else { return nil }
+        (own.name, own.tick, own.line) = ("pedal resume", 0, .whole)
+        return own
     }
 
     /// The octave lines over these bars, from bar to bar in one, in ticks from the first of them.

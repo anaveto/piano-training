@@ -27,6 +27,9 @@ extension Sheet {
 
     private func letter(_ spot: Spot) -> String { event(spot).flatMap { $0.pitches.last }.map { Music.letters[$0.step % 7] + ($0.alter > 0 ? "♯" : $0.alter < 0 ? "♭" : "") } ?? "a rest" }
 
+    /// What stands there of a pedal; the end of a line goes with it.
+    private static let pedals = ["pedal start": "Ped.", "pedal change": "Star and Ped.", "pedal stop": "Star of the pedal", "pedal start line": "Pedal line", "pedal resume line": "Pedal line", "pedal change line": "Notch in the pedal line"]
+
     /// What the page has at the chosen notes, or in the chosen bars, that one tap can take away.
     func standing(_ choice: Pick) -> [Standing] {
         let own = chosen(choice, rests: true), spots = Set(own.map(\.spot)), begins = begins
@@ -52,8 +55,8 @@ extension Sheet {
         for bar in range {
             for (place, sign) in (bars[bar].signs ?? []).enumerated() {
                 let at = begins[bar] + sign.tick
-                guard sign.name != "stop", isBars || at >= from && at < to || at == from else { continue }
-                add(sign.isHairpin ? .hairpin(bar: bar, place: place) : .sign(bar: bar, place: place), sign.isHairpin || sign.text == nil ? NoteSign.named[sign.name]?.name ?? sign.name : sign.name == "metronome" ? "♩ = \(sign.number)" : "“\(sign.text!)”")
+                guard sign.name != "stop", !sign.lifts || sign.line == nil, isBars || at >= from && at < to || at == from else { continue }
+                add(sign.isHairpin ? .hairpin(bar: bar, place: place) : .sign(bar: bar, place: place), sign.isHairpin || sign.text == nil ? NoteSign.named[sign.name]?.name ?? Self.pedals[sign.name + (sign.line == nil ? "" : " line")] ?? sign.name : sign.name == "metronome" ? "♩ = \(sign.number)" : "“\(sign.text!)”")
             }
             for (place, line) in (bars[bar].octaves ?? []).enumerated() where hands.contains(line.staff) && begins[bar] + line.from < to && begins[bar] + (line.to ?? ticks(of: bar)) > from {
                 add(.octaves(bar: bar, place: place), (NoteSign.octaves.first { $0.value == line.up }?.key ?? "Octave line") + (range.count > 1 ? ", " + name(bar..<bar + 1) : ""))
@@ -77,8 +80,15 @@ extension Sheet {
         case .finger(let spot): changeNotes(Pick([spot])) { $1.finger = nil }
         case .mark(let mark): for note in chosen(choice, rests: true) { change(note.spot) { $0.marks.remove(mark) } }
         case .sign(let bar, let place):
-            bars[bar].signs?.remove(at: place)
+            let sign = bars[bar].signs!.remove(at: place)
             bars[bar].sortSigns()
+            guard sign.line != nil, sign.name != "pedal change" else { break }
+            // A line goes with its notches and its end.
+            let after = (bar..<bars.count).flatMap { next in (bars[next].signs ?? []).filter { $0.isPedal && (next > bar || $0.tick > sign.tick) }.map { (bar: next, sign: $0) } }, notches = after.prefix { $0.sign.name == "pedal change" }
+            for own in notches + after.dropFirst(notches.count).prefix(1).filter(\.sign.lifts) {
+                bars[own.bar].signs!.removeAll { $0 == own.sign }
+                bars[own.bar].sortSigns()
+            }
         case .hairpin(let bar, let place):
             // With its end, which has the same number.
             let sign = bars[bar].signs![place], tick = sign.tick

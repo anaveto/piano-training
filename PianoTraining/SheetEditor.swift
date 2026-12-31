@@ -403,7 +403,7 @@ struct SheetEditor: View {
             (span, said) = (nil, nil)
             return note("\(Touched.name) no longer waits")
         }
-        if keys == .change, ["slur", "crescendo", "diminuendo", "pedal"].contains(id), pick.bars == nil, pick.notes.count == 1, span == nil, !sheet.has(id, pick), let from = pick.notes.first {
+        if keys == .change, ["slur", "crescendo", "diminuendo", "pedal", "pedal-line"].contains(id), pick.bars == nil, pick.notes.count == 1, span == nil, !sheet.has(id, pick), let from = pick.notes.first {
             (span, said) = ((id, from), "Tap the note where it ends.")
             return note("\(Touched.name) waits for the note where it ends, \(state)")
         }

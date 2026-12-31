@@ -1134,12 +1134,12 @@ extension Pieces {
 
     /// A piece from before the app kept all signs of a page gets them from its file, where its notes are still those of the file.
     func complete(_ id: String) {
-        guard var piece = self[id], piece.isMended != true || piece.sheet.notesAlone.bars == piece.sheet.bars, let own = source(of: id).flatMap({ try? Sheet(file: $0) })?.fitted else { return }
-        let isAlone = piece.sheet.notesAlone.bars == piece.sheet.bars && own.notesAlone.bars == piece.sheet.cleared.bars
-        guard piece.isMended != true || isAlone && own.bars != piece.sheet.bars else { return }
-        if isAlone || own.usuallyFingered.bars == piece.sheet.cleared.bars { piece.sheet.bars = own.bars }
-        piece.isMended = true
-        save(piece)
+        guard var piece = self[id], piece.isMended != true || piece.hasPedalLines != true || piece.sheet.notesAlone.bars == piece.sheet.bars, let own = source(of: id).flatMap({ try? Sheet(file: $0) })?.fitted else { return }
+        let old = piece, isAlone = piece.sheet.notesAlone.bars == piece.sheet.bars && own.notesAlone.bars == piece.sheet.cleared.bars
+        if piece.hasPedalLines != true { piece.sheet.takePedalLines(from: own) }
+        if isAlone || piece.isMended != true && own.usuallyFingered.bars == piece.sheet.cleared.bars { piece.sheet.bars = own.bars }
+        (piece.isMended, piece.hasPedalLines) = (true, true)
+        if piece != old { save(piece) }
     }
 
     /// The file itself; that of a ready score which was opened before files were kept comes from its shelf.
@@ -1173,6 +1173,13 @@ extension Sheet {
         if let file, let old, let other = Node.read((try? Zip.score(file)) ?? file) { take(from: other, old.bars, into: bars) }
         root.children.insert(contentsOf: [Node("work", [:], [Node("work-title", text: title)]), Node("identification", [:], [Node("creator", ["type": "composer"], text: composer)])], at: 0)
         return Data(root.xml.utf8)
+    }
+
+    /// The pedals that are lines in the file, where they are still those of the file.
+    fileprivate mutating func takePedalLines(from file: Sheet) {
+        for bar in bars.indices where file.bars.count == bars.count {
+            for (place, sign) in (bars[bar].signs ?? []).enumerated() where sign.isPedal { bars[bar].signs![place].line = file.bars[bar].signs?.first { $0.name == sign.name && $0.tick == sign.tick }?.line }
+        }
     }
 
     fileprivate var cleared: Sheet {

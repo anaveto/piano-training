@@ -881,8 +881,6 @@ private struct Reader {
         for (number, octaveLine) in octaveLines.enumerated() { try draw(octaveLine, rooms[number], &height, &tops) }
         if checks { try readBack(tops) }
         let right = staves.map(\.right).max()!
-        // The star that ends a pedal stands behind the last note: at the end of a row it stays on the page. It is 1.8 spaces wide.
-        glyphs = glyphs.map { $0.code == 0xE655 ? .init(note: $0.note, code: $0.code, x: min($0.x, right - space * 9 / 5), y: $0.y) : $0 }
         // Words that would go on beyond the line end with it.
         for index in words.indices where words[index].anchor == 0 { words[index].x = max(0, min(words[index].x, right + margin - Int(words[index].parts.reduce(0) { $0 + 0.5 * $1.size * Double($1.text.count) }))) }
         // A rest for the whole first bar stands in its middle: the bar begins as far to its left as it ends to its right.

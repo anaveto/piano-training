@@ -39,6 +39,8 @@ struct Work: Codable, Equatable, Identifiable {
     var readsSwing: Bool?
     /// Whether it is as the app reads a file now. Nothing in pieces from before it told silence from rounding, no once they are mended, yes when their file was looked at, too.
     var isMended: Bool? = true
+    /// Whether the pedal lines of its file are drawn as lines; nothing in pieces from before the app told them from Ped. and the star.
+    var hasPedalLines: Bool? = true
     /// Made in Technique from a few bars: no piece, and in no list of them (FewBars.swift).
     var isExercise: Bool?
 

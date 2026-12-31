@@ -16,7 +16,7 @@ extension Sheet.Event {
 extension Sheet.Bar {
     /// What stands in it besides the notes, each thing in short.
     fileprivate var things: [String] {
-        var out = (signs ?? []).map { "\($0.name)\($0.text.map { " “\($0)”" } ?? "") at \($0.tick)" }
+        var out = (signs ?? []).map { "\($0.name)\($0.line.map { " as a \($0.rawValue)" } ?? "")\($0.text.map { " “\($0)”" } ?? "") at \($0.tick)" }
         out += (octaves ?? []).map { "\($0.up > 0 ? "8va" : "8vb") x\(abs($0.up)) \($0.staff == 0 ? "right" : "left") \($0.from) to \($0.to.map(String.init) ?? "the end")" }
         out += clefs.map { "clef \($0.sign)\($0.line) \($0.staff == 0 ? "right" : "left") at \($0.tick)" }
         if let time { out.append("metre \(time.beats)/\(time.unit)") }
