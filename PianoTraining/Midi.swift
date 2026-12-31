@@ -212,8 +212,10 @@ final class Midi: NSObject {
         if isOpen, connected == nil, waitsSince != nil { waitAnew() } else { refresh() }
     }
 
-    /// The app is in front again: what was switched on meanwhile is there.
-    func comeBack() { if connected == nil { waitAnew() } else { refresh() } }
+    /// The app is in front again: what was switched on meanwhile is there. A question of the iPad, as before a first link, was only in front of it: what was chosen is still waited for.
+    func comeBack() { if connected == nil, waitsSince != nil { waitAnew() } else { refresh() } }
+    /// The app is left: what was chosen and has not come until now is waited for no longer than any other.
+    func goAway() { if connected == nil, waitsSince == nil { waitsSince = .now } }
 
     private func scan(_ on: Bool) {
         guard central.state == .poweredOn else { return log.notice("no search for keyboards: Bluetooth is \(self.central.state.rawValue), 5 is on") }
@@ -265,8 +267,11 @@ final class Midi: NSObject {
                 waitsSince = .now
             } else {
                 log.notice("disconnected \(self.selectedName, privacy: .public)")
-                waitsSince = .now
-                DispatchQueue.main.asyncAfter(deadline: .now() + .milliseconds(3100)) { self.refresh() }
+                // It went by itself. Where the user chose another one, that one is waited for and not left for this one again.
+                if waitsSince != nil {
+                    waitsSince = .now
+                    DispatchQueue.main.asyncAfter(deadline: .now() + .milliseconds(3100)) { self.refresh() }
+                }
             }
             listening = source
             destination = source == 0 ? 0 : destination(of: source)

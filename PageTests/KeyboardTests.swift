@@ -157,6 +157,33 @@ import Testing
         try await end(app)
     }
 
+    /// The one that is chosen is off, and the other one is on: the chosen one is waited for as long as it takes, also after a question of the iPad was in front of the app. Left and opened again, the app takes what is there.
+    @Test func theChosenOneIsWaitedFor() async throws {
+        let app = try await bare()
+        for (step, name) in [("add S", "SMK25Mini"), ("add A", "Piano-A")] {
+            Drawn.step(step)
+            try await app.see("New keyboard: \(name)", within: 10)
+            try await app.tap("Pair")
+            try await app.see("\(name), Connected", within: 10)
+        }
+        Drawn.step("remove S")
+        try await app.see("SMK25Mini, Disconnected", within: 10)
+        try await app.tap("SMK25Mini, Disconnected")
+        try await app.see("Piano-A, On", within: 10)
+        for _ in 0..<2 {
+            try await Task.sleep(for: .seconds(4))   // fixed wait: one that is not waited for makes room after 3 seconds, and here nothing may happen
+            #expect(Keyboards.shared.book.current?.name == "SMK25Mini" && Drawn.midi.connected == nil)
+            Drawn.midi.comeBack()
+        }
+        Drawn.midi.goAway()
+        Drawn.midi.comeBack()
+        try await app.see("Piano-A, Connected", within: 10)
+        try await app.tap("SMK25Mini, Disconnected")
+        Drawn.step("add S")
+        try await app.see("SMK25Mini, Connected", within: 10)
+        try await end(app)
+    }
+
     /// A keyboard that is switched off is not offered as a new one while it goes, and the first page stays where it is.
     @Test func goingItIsNoNewOne() async throws {
         let app = try await bare()

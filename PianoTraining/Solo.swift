@@ -464,7 +464,8 @@ struct SoloExercise {
             for index in fits.indices.dropLast() where fits[index] == 0 && fits[index + 1] == 1 && abs(hits[index].key - hits[index + 1].key) == 1 && hits[index + 1].beat - hits[index].beat <= 1.05 { fits[index] = 1 }
         }
         /// The line between two beats: with both hands that of the right one, and of notes struck together the highest.
-        /// `count`: so many notes are looked for. One that goes across the middle has them only with those below it.
+        /// `count`: so many notes are looked for. One that goes across the middle has them only with those below it: such a note is nearer to the one beside it in the line than to the
+        /// one struck under it. A chord of the left hand stands in for no note that is missing.
         func line(_ from: Double, _ to: Double, count: Int? = nil) -> [(hit: Hit, fit: Double)] {
             func top(_ all: [(Hit, Double)]) -> [(hit: Hit, fit: Double)] {
                 all.reduce(into: []) { line, own in
@@ -472,7 +473,15 @@ struct SoloExercise {
                 }
             }
             let own = zip(hits, fits).filter { $0.0.beat >= from && $0.0.beat < to }, every = top(own), upper = top(own.filter { $0.0.key >= middle })
-            return upper.isEmpty || count != nil && upper.count != count && every.count == count ? every : upper
+            guard !upper.isEmpty, let count, upper.count != count, every.count == count else { return upper.isEmpty ? every : upper }
+            let isLine = every.indices.allSatisfy { index in
+                let hit = every[index].hit
+                guard hit.key < middle else { return true }
+                let beside = [index - 1, index + 1].filter(every.indices.contains).map { abs(every[$0].hit.key - hit.key) }.min() ?? 0
+                let under = own.filter { abs($0.0.beat - hit.beat) < 0.12 && $0.0.key < hit.key }.map { hit.key - $0.0.key }.min() ?? 13
+                return beside < under
+            }
+            return isLine ? every : upper
         }
         var result = Result(fits: fits, right: fits.reduce(0, +), count: fits.count, wrong: zip(hits, fits).filter { $1 == 0 }.map { max(0, $0.0.beat) })
         let share = result.count == 0 ? "no notes" : "\(Int(result.right)) of \(result.count) notes fit"

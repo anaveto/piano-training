@@ -126,7 +126,7 @@ struct HomeView: View {
             .navigationDestination(isPresented: $opensPieces) { Same(CategoryPage(places: Category.pieces.places, courses: courses, place: .training(.passages))) }
             .onChange(of: Inbox.shared.file, initial: true) { if Inbox.shared.file != nil, !Inbox.shared.isOpen { opensPieces = true } }
         }
-        .onChange(of: scenePhase) { if scenePhase == .active { midi.comeBack() } }
+        .onChange(of: scenePhase) { if scenePhase == .active { midi.comeBack() } else if scenePhase == .background { midi.goAway() } }
         .onChange(of: scenePhase == .active && midi.connected != nil && player.output == .iPad, initial: true) {
             player.playKeys($1)
         }

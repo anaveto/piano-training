@@ -208,6 +208,7 @@ final class Library {
         return own
     }
     var isMeasured: Bool { reaches != nil }
+    func knows(_ index: Int) -> Bool { reaches != nil || some[index] != nil }
 
     /// Measures all of them beside everything else, for a keyboard with fewer keys: once for these files, then it stands in the caches.
     func measure(_ folder: URL = .cachesDirectory, then done: @escaping @MainActor () -> Void = {}) {

@@ -92,6 +92,16 @@ import Testing
         }
     }
 
+    /// The first note of a motif is missing, and the left hand strikes a chord there: the chord does not stand in for it.
+    @Test func aChordIsNoNoteOfTheLine() throws {
+        for turn in SoloExercise.motifs.indices where SoloExercise.motifs[turn].beats[0] == 0 {
+            let own = SoloExercise(try #require(Progression.named["vi-IV-I-V"]), .motif, in: MusicKey(rawValue: 7), turn: turn, plan: .init())
+            let line = own.line.filter { $0.on.truncatingRemainder(dividingBy: 4) != 0 }.flatMap { note in [0, own.copied].map { SoloExercise.Hit(key: note.key < 60 ? note.key + 12 : note.key, beat: note.on + $0, end: note.off + $0) } }
+            let chords = own.moments.flatMap { moment in [48, 52, 55].map { SoloExercise.Hit(key: $0, beat: moment.from, end: moment.to) } }
+            #expect(!line.isEmpty && own.judged((line + chords).sorted { $0.beat < $1.beat }).right == 0, "\(turn)")
+        }
+    }
+
     /// The octave is told by all keys together. A button has moved the keys and nobody has said so: both hands begin with the same note, and it is right where it is written.
     @Test(arguments: [0, 2]) func theOctaveIsTold(_ shift: Int) throws {
         let piece = try sheet([(0, "C5:4 D5:4 E5:4 C5:4 | G4:4 C5:4 E5:4 D5:4"), (1, "C4:1 | C4:1")]).engraved(theEngraver, tolerant: true).piece
@@ -105,6 +115,11 @@ import Testing
         }
         #expect(judged(0).lift == -12)
         for by in [0, -12, 12] { let own = judged(by); #expect(own.extras.isEmpty && own.marks.allSatisfy { $0 == nil || $0 == .right }, "\(by): \(row(own))") }
+        // A key that is struck afterwards, to name a note, means the one that it was in the music.
+        for by in [0, -12, 12] {
+            let own = judged(by)
+            for (index, hit) in exact(own).enumerated() where shift == 0 && index < 3 { #expect(own.places(of: hit.key - own.lift + by).contains { $0.note == index }, "\(by): note \(index)") }
+        }
         // One key in a wrong octave, at the beginning or later, is one mistake and takes nothing else with it.
         for wrong in [1, 4, 6] {
             let own = judged(-12) { hits in hits.enumerated().map { index, hit in index == wrong ? Hit(key: hit.key + 12, on: hit.on, off: hit.off) : hit } }
@@ -185,6 +200,83 @@ import Testing
         only.mostKeys = 25
         course.adopt(only)
         #expect(!course.waitsForKeys && course.awaitsPlacement)
+    }
+
+    /// Two octaves in both hands, on a keyboard with 25 keys that is the only one: it is the keys that lack.
+    @Test func onlyKeysAreMissing() throws {
+        var own = settings(25) { $0.technique.materials = ["major"]; $0.technique.chosen = true }
+        own.mostKeys = 25
+        let folder = scratch.appending(path: UUID().uuidString), some = Course(.technique, own, folder)
+        #expect(!some.isEmpty && !some.lacksKeys)
+        own.technique.keys = Set(MusicKey.major.filter { $0.rawValue == 9 }); own.technique.forms = [.run]
+        let none = Course(.technique, own, folder)
+        #expect(none.isEmpty && none.lacksKeys)
+        // Nothing is chosen that there could be: more keys would not help.
+        own.technique.keys = Set(MusicKey.minor)
+        let empty = Course(.technique, own, folder)
+        #expect(empty.isEmpty && !empty.lacksKeys)
+    }
+
+    /// Clean at its goal on enough days in all keys that lie on 25: there it rests. On the piano it is at work again, because its other keys were never played. What was done there in all keys rests on both.
+    @Test(arguments: [Subject.technique, .harmony]) func learnedInTheKeysThatLie(_ subject: Subject) async throws {
+        let small = settings(25), piano = settings(88), course = Course(subject, small, scratch.appending(path: UUID().uuidString)), speeds = Speeds.shared
+        if subject == .harmony { while !Voiced.knows(piano.harmony.items(), on: small.room) { try await Task.sleep(for: .milliseconds(50)) }; await Task.yield(); course.adopt(small) }
+        var today = 0
+        speeds.today = { today }; course.today = { today }
+        func group(_ item: String) -> String { subject == .technique ? Drill.split(item)!.group : Harmony.group(item) }
+        let here = Dictionary(grouping: course.path, by: group).mapValues(\.count), all = Dictionary(grouping: Course(subject, piano, scratch.appending(path: UUID().uuidString)).path, by: group).mapValues(\.count)
+        let name = try #require(here.filter { $0.value >= 2 && $0.value < all[$0.key]! }.min { ($0.value, $0.key) < ($1.value, $1.key) }?.key), id = subject == .technique ? name : Course.id(harmony: name)
+        func exercise() -> Course.Exercise? { course.parts.lazy.flatMap(course.exercises).first { $0.id == name } }
+        func learn() {
+            for _ in 0..<400 where speeds.records[id]?.isDone != true {
+                today += 1
+                while var climb = subject == .technique ? exercise().flatMap({ speeds.climb($0.id, $0.keys, start: $0.goal, most: $0.goal, small.push) }) : course.climb(harmony: name) {
+                    while !climb.isOver {
+                        let tempo = climb.tempo
+                        if case .graded = climb.round { _ = climb.count(.clean, small.push) } else { _ = climb.count(.free, small.push) }
+                        _ = speeds.keep(climb, of: id, clean: tempo)
+                    }
+                    if subject == .technique { course.climbed(exercise()!, climb) } else { course.climbed(harmony: name, climb) }
+                }
+            }
+        }
+        learn()
+        let done = try #require(speeds.records[id])
+        #expect(done.isDone && done.due > today + 1, "\(name): \(done.account(today))")
+        course.adopt(piano)
+        let open = try #require(speeds.records[id])
+        #expect(!open.isDone && open.due <= today, "\(name) rests on the piano: \(open.account(today))")
+        #expect(course.path.contains { group($0) == name && !course.isPutAway($0) })
+        // Learned there in all keys it rests, on the small keyboard, too, and when the piano is back.
+        learn()
+        let whole = try #require(speeds.records[id])
+        for own in [small, piano] { course.adopt(own); #expect(speeds.records[id] == whole) }
+        #expect(whole.isDone)
+    }
+
+    /// Scales in both hands were the notes of a rhythm on the piano. On few keys the rhythm comes on other notes, and is not tapped in their place.
+    @Test(arguments: [25, 32, 37, 49]) func aRhythmStaysOnNotes(_ keys: Int) throws {
+        let item = "eighths:\(Rhythm.notes)", own = settings(keys) { $0.rhythmOrder = [item] }, (reader, _, _, _) = session(.rhythm, own)
+        let skill = try #require(Rhythm.split(item)?.skill)
+        var kept = Rhythm.exercise(skill, with: [], in: skill.metres, bars: own.rhythm.bars, .beatLeft, on: .scale, key: MusicKey(rawValue: 9)!, tempo: 60, seed: 1)
+        (kept.item, kept.asked) = (item, own.rhythm.bars)
+        #expect((kept.lying(on: own.room) == nil) == (keys < 49))
+        Speeds.shared.keep(kept, of: item)
+        reader.start(own, waiting: false)
+        let first = try #require(reader.passages.first)
+        #expect(first.item == item && first.tapping?.split == nil && first.fits(own.room), "\(first.caption)")
+        reader.stop()
+    }
+
+    /// Before all extracts are measured, a rhythm in real pieces unpacks only some of them for a keyboard with few keys.
+    @Test func aRealPieceComesAtOnce() throws {
+        let library = Library(), things = Skill.all.map(\.id).filter(RhythmBook.things.contains)
+        if library.extracts.isEmpty { return }
+        for id in things.prefix(5) {
+            let before = library.extracts.indices.count(where: library.knows)
+            _ = Rhythm.exercise("\(id):\(Rhythm.piece)", level: 10, tempo: 60, on: Room(keys: 25), library)
+            #expect(library.extracts.indices.count(where: library.knows) - before <= 40, "\(id)")
+        }
     }
 
     /// Reading on 25 keys brings music far below the reader's level: right, it takes nothing away.

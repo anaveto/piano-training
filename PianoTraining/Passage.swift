@@ -1347,7 +1347,7 @@ final class Passage {
 
     /// Where a key of the piano is written, in order; one that is not, where it was played.
     func places(of key: Int) -> [OwnVerdict.Place] {
-        let tone = tapping?.split == nil ? key - shift - (isAfloat ? octave ?? 0 : 0) : own(key, at: 0), all = piece.notes.indices.filter { isPlayed($0) && piece.notes[$0].key > 0 && piece.notes[$0].end > piece.notes[$0].start }
+        let tone = tapping?.split == nil ? key - shift - (isAfloat ? likeliest(told) : 0) : own(key, at: 0), all = piece.notes.indices.filter { isPlayed($0) && piece.notes[$0].key > 0 && piece.notes[$0].end > piece.notes[$0].start }
         let same = all.filter { piece.notes[$0].key == tone }, written = same.isEmpty && tapping?.isAnywhere == true ? all.filter { (piece.notes[$0].key - tone) % 12 == 0 } : same
         if !written.isEmpty { return written.map { OwnVerdict.Place(note: $0, tick: piece.notes[$0].start, staff: piece.notes[$0].staff) }.sorted { ($0.tick, $0.staff) < ($1.tick, $1.staff) } }
         let wrong = extras.filter { $0.key == tone }.map(\.tick)
