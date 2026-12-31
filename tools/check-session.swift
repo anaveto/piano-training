@@ -987,12 +987,12 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
             for (last, next) in zip(reader.passages, reader.passages.dropFirst()).prefix(7) {
                 let isSame = last.piece.key.sharps == next.piece.key.sharps, own = isSame ? same : gap, bar = next.beats.count
                 // What changes is counted off by whole bars where the wait is 0.
-                let set = own == 0 ? [bar, 2 * bar, 3 * bar].first { $0 > 2 }! : due(own, next)
+                let set = next.isFree ? 0 : own == 0 ? [bar, 2 * bar, 3 * bar].first { $0 > 2 }! : due(own, next)
                 // One in free tempo has no beat of its own.
                 let count = player.clicks.filter { $0.at > last.end - 0.01 && $0.at < (next.isFree ? next.end : next.start) - 0.001 }.count, beats = next.isFree ? nil : waited(last, next)
                 kinds.insert(isSame); late += next.comesLate ? 1 : 0
                 // Before other notes, where they hang on the ones before, a beat may be silent, in which that is judged: three are heard in any case, if so many are set, and it takes two seconds.
-                let isRight = next.comesLate && !reader.isRound(next, last) ? count >= min(3, set) && beats.map { max(count, set) <= $0 && next.start - last.end > 1.99 } != false : count == set && (beats ?? set) == set
+                let isRight = next.isFree ? count == 0 : next.comesLate && !reader.isRound(next, last) ? count >= min(3, set) && beats.map { max(count, set) <= $0 && next.start - last.end > 1.99 } != false : count == set && (beats ?? set) == set
                 if !isRight || next.goesOn { odd.append("\(isSame) \(next.isFree ? "free" : "in tempo")\(next.comesLate ? ", late" : ""): \(beats ?? 0) beats, \(count) heard, goes on \(next.goesOn)") }
             }
             expect("\(subject.rawValue), \(gap) and \(same) beats between two rounds, \(late) of \(min(7, reader.passages.count - 1)) hang on the one before, signatures \(reader.passages.prefix(8).map { "\($0.piece.key.sharps)\($0.isFree ? " free" : "")" })\(reader.playing > 7 ? "" : ", \(reader.phase) at \(reader.playing) after \(Int(Clock.now - 3000)) s")\(odd.isEmpty ? "" : ": \(odd)")",
@@ -1527,9 +1527,9 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
             let beats = waited(own, next), heard = sound.clicks.filter { $0.at > own.end - 0.01 && $0.at < next.start - 0.001 }.count
             if beats != due(settings.gapSame, next) || heard != beats { odd.append("\(name): \(beats) beats after it, \(heard) heard") }
             let last = number == 0 ? 0 : reader.passages[number - 1].end
-            // Counted off, the first one, too; then there is no beat.
+            // Nothing is counted off before it, not before the first one either, and then there is no beat.
             let counted = sound.clicks.filter { $0.at > last - 0.01 && $0.at < own.end - 0.01 }.count
-            if own.isFree, number == 0 ? counted != due(settings.countdown, own) : counted < due(min(settings.gap, settings.gapSame), own) || counted > due(max(settings.gap, settings.gapSame), own) { odd.append("\(name): \(counted) beats before free tempo or in it") }
+            if own.isFree, counted > 0 { odd.append("\(name): \(counted) beats before free tempo or in it") }
         }
     }
 }
@@ -1692,8 +1692,8 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
             let own = reader.passages[number], one = reader.passages[all[0]]
             if !own.piece.notes.elementsEqual(one.piece.notes, by: { ($0.key, $0.start, $0.end, $0.staff) == ($1.key, $1.start, $1.end, $1.staff) }) { run.odd.append("\(number): other notes") }
             guard index > 0, !pauses, let end = Optional(reader.passages[number - 1].end) else { continue }
-            // A count-off comes before all but a round in free tempo after another one.
-            let before = reader.passages[number - 1], set = own.isFree && before.isFree ? 0 : due(settings.gapSame, own), next = own.isFree ? own.end : own.start
+            // A count-off comes before all but a round in free tempo.
+            let set = own.isFree ? 0 : due(settings.gapSame, own), next = own.isFree ? own.end : own.start
             let heard = sound(run).filter { $0 > end - 0.01 && $0 < next - 0.001 }.count
             if heard < min(3, set) || heard > set { run.odd.append("\(number): \(heard) beats before it, \(set) set") }
         }
@@ -2523,15 +2523,14 @@ extension Solo { @MainActor static func items(of course: Course) -> [String] { c
         same("\(name), while it waits", "\(sign.take()) \(reader.takesTurns)", "- true"); reader.resume()
         let heard = reader.passages[0], own = reader.passages[1]
         go(heard.start + 0.5); reader.key(30, true, Clock.now); reader.key(30, false, Clock.now)
-        // A round in free tempo has no beginning before its beats are counted.
-        if own.isFree { go(heard.end + 0.05) }
-        let start = own.isFree ? reader.opening?.at ?? 0 : own.start
+        // A round in free tempo begins as the app is done.
+        let start = own.isFree ? heard.end : own.start
         go(start - max(1.5 * own.reach, 0.3) - 0.02); reader.key(30, true, Clock.now); reader.key(30, false, Clock.now)
         let early = reader.strays
         go(start + 0.1)
         func counted(_ from: Double, _ to: Double) -> String { (1...max(1, player.clicks.filter { $0.at > from - 0.01 && $0.at < to - 0.01 }.count)).reversed().map { "\($0)" }.joined(separator: " ") }
         print("    \(name): \(sign.told())")
-        same("\(name), the first exercise, two keys too early", sign.take() + " \(early)", "- listen \(counted(heard.end, start)) play 2")
+        same("\(name), the first exercise, two keys too early", sign.take() + " \(early)", "- listen \(own.isFree ? "" : counted(heard.end, start) + " ")play 2")
         // What is worked is read in free tempo first, then comes with the metronome: both are the user's turn.
         if own.isFree {
             func until(_ test: () -> Bool) { hand.go(Clock.now + 90) { sign.look(); return test() } }
