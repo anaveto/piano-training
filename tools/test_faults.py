@@ -81,5 +81,10 @@ print(S(3).n, g(true), h([1]).count, k(true, true))
         self.assertEqual([c for _, c in found], ["!all.isEmpty", "all.contains { $0 > 1 && $0 < 4 }", "$0 > 1", "$0 < 4"])
         self.assertEqual([run(), run(3), run(4)], [["false", "true", "false"], ["true", "true", "false"], ["false", "true", "true"]])
 
+    def test_a_match_is_a_condition_and_no_assignment(self):
+        found, run = self.planted("func f(_ a: Int) -> Int { a > 0 && 2...4 ~= a ? 1 : 0 }\nprint(f(1), f(3))\n")
+        self.assertEqual(found, [("left out", "a > 0"), ("left out", "2...4 ~= a")])
+        self.assertEqual([run(), run(2)], [["0", "1"], ["1", "1"]])
+
 
 if __name__ == "__main__": unittest.main()

@@ -38,7 +38,7 @@ final class Planter: SyntaxRewriter {
     override func visit(_ node: SequenceExprSyntax) -> ExprSyntax {
         var out: [ExprSyntax] = [], piece: [ExprSyntax] = []
         for part in node.elements {
-            if part.is(AssignmentExprSyntax.self) || part.is(UnresolvedTernaryExprSyntax.self) || part.as(BinaryOperatorExprSyntax.self).map({ $0.operator.text.hasSuffix("=") && !["==", "!=", "<=", ">=", "===", "!=="].contains($0.operator.text) }) == true {
+            if part.is(AssignmentExprSyntax.self) || part.is(UnresolvedTernaryExprSyntax.self) || part.as(BinaryOperatorExprSyntax.self).map({ $0.operator.text.hasSuffix("=") && !["==", "!=", "<=", ">=", "===", "!==", "~="].contains($0.operator.text) }) == true {
                 out += joined(piece, isAsked: part.is(UnresolvedTernaryExprSyntax.self)) + [deeper(part)]
                 piece = []
             } else { piece.append(part) }

@@ -182,8 +182,9 @@ def main():
             if os.path.exists(f"{out}/{suite}.reached"):
                 for line in open(f"{out}/{suite}.reached").read().splitlines():
                     number, *tests = line.split("\t"); came[number] |= set(tests)
-    if bad: print("The tests fail without a fault, so nothing can be said:", *sorted(bad)[:20], sep="\n  "); return 2
-    looked = time.time()
+    if bad: print("The tests fail without a fault" + (", so nothing can be said:" if own is not None else "; these are left out:"), *sorted(bad)[:20], sep="\n  ")
+    if bad and own is not None: return 2
+    looked = time.time(); print(f"{sum(any(t in seconds for t in came[f[0]]) for f in faults)} of {len(faults)} places are reached by a test")
     if a.some and a.some < len(faults): faults = sorted(random.Random(a.draw).sample(faults, a.some), key=lambda f: int(f[0]))
 
     def told(fault):
@@ -198,6 +199,7 @@ def main():
     kinds = collections.Counter("found" if w.startswith("found") and w != "found by none" else w for _, w in results)
     for fault, what in [r for r in results if r[1] in ("found by none", "no test comes here")][:60]: print(f"{fault[1]}:{fault[2]}: {what}: {fault[3]}: {fault[4][:150]}")
     print(f"{kinds['found']} of {len(results)} faults found, {kinds['found by none']} found by none, {kinds['no test comes here']} where no test comes; built in {built - start:.0f} s, tests alone {looked - built:.0f} s, with the faults {time.time() - looked:.0f} s")
+    if bad: return 2
     if kinds["found"] < len(results): return 1
     if own is not None and not a.some: keep(own, rules)
     return 0
