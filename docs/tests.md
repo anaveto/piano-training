@@ -16,7 +16,7 @@ A new rule gets a rule test, a new page a drawing. A page test by taps comes onl
 
 - **First a list of what can go wrong at the piano, in the words of whoever plays:** the usual case, the smallest and the largest, nothing at all, broken off half-way, what must stay as it was. Each line gets a test, one behaviour each; its name says which.
 - **The expected value is written out,** from what was asked for; not computed as the app does it, nor copied from its output.
-- **It has failed once,** without the change or with the fault put in, and then passes ten times in a row. A test that goes names the one that now shows the same.
+- **It has failed once,** without the change or with the fault put in; then one run is enough. Only a new test with a wait, a touch, sound or threads in it passes ten times in a row before it goes in: that case alone (`CASES=FILE`), not its group. A test that goes names the one that now shows the same.
 - **It sets up what it needs:** settings, saved pieces, the state of a page.
 
 ## The same code, the same result
