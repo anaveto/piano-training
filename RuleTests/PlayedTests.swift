@@ -396,6 +396,17 @@ import Testing
         #expect(cables.dropped == [111] && Set(sent.map(\.message)) == [[0x80, 60, 64], [0x80, 64, 64]])
     }
 
+    /// The one before sounds for longer than what follows it: a stop ends it also then.
+    @Test func whatIsFollowedSoundsLonger() throws {
+        fromThePiano()
+        try player.perform([.init(key: 60, on: 0, off: 10)], at: 1005)
+        try player.perform([.init(key: 64, on: 0, off: 1)], at: 1006, follows: true)
+        cables.clear()
+        Clock.now = 1008
+        player.stop()
+        #expect(cables.dropped == [111] && sent.map(\.message).contains([0x80, 60, 64]))
+    }
+
     /// Stopped, the iPad is still; but the clicks of a training and the keys sound on.
     @Test(arguments: [(false, false), (true, false), (false, true)]) func stopped(_ playsKeys: Bool, _ clicks: Bool) async throws {
         player.playKeys(playsKeys)

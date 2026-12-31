@@ -386,7 +386,7 @@ class PlayerRun {
                 midi.send([0x90, UInt8(note.key), force(note)], after: begin + note.on, channel: channel)
                 midi.send([0x80, UInt8(note.key), 64], after: begin + note.off, channel: channel)
             }
-            sent = ((follows ? sent.notes : []) + there.filter { !$0.isSung }.map(\.key), (follows ? sent.sung : []) + there.filter(\.isSung).map(\.key), Clock.now + begin + last)
+            sent = ((follows ? sent.notes : []) + there.filter { !$0.isSung }.map(\.key), (follows ? sent.sung : []) + there.filter(\.isSung).map(\.key), max(follows ? sent.end : 0, now + begin + last))
         }
         if notes.contains(where: \.isSung) { log.notice("the singer sounds from \(isSung ? "the iPad" : "the piano", privacy: .public)") }   // no fault: for the log
         guard !here.isEmpty else { return now + begin }
