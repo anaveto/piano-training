@@ -87,9 +87,9 @@ import Testing
         own.stop()
     }
 
+    nonisolated static let minors: [(Int, String, String, Int)] = [(11, "E major", "C♯ minor", 1), (4, "E♭ major", "C minor", 0), (7, "C major", "A minor", 9), (13, "F♯ major", "D♯ minor", 3), (1, "G♭ major", "E♭ minor", 3), (0, "C♭ major", "A♭ minor", 8), (14, "C♯ major", "A♯ minor", 10)]
     /// One key is named, the other one of its place is played.
-    @Test(arguments: [(11, "E major", "C♯ minor", 1), (4, "E♭ major", "C minor", 0), (7, "C major", "A minor", 9), (13, "F♯ major", "D♯ minor", 3), (1, "G♭ major", "E♭ minor", 3), (0, "C♭ major", "A♭ minor", 8), (14, "C♯ major", "A♯ minor", 10)])
-    func theRelativeMinor(_ key: Int, _ major: String, _ minor: String, _ tonic: Int) async throws {
+    @Test(arguments: minors) func theRelativeMinor(_ key: Int, _ major: String, _ minor: String, _ tonic: Int) async throws {
         let place = try #require(Self.places.first { $0.major.contains(major) })
         let own = try await asked("circle:inner:\(place.number)", in: key)
         #expect(own.question?.asks == "\(major): play the tonic of its relative minor")
@@ -99,8 +99,8 @@ import Testing
         #expect(page(own) == "major key, \(place.stands): \(place.short[0]). minor key, \(place.stands): \(place.short[1])")
         own.stop()
     }
-    @Test(arguments: [(26, "C♯ minor", "E major", 4), (19, "C minor", "E♭ major", 3), (22, "A minor", "C major", 0), (28, "D♯ minor", "F♯ major", 6), (15, "A♭ minor", "C♭ major", 11), (29, "A♯ minor", "C♯ major", 1)])
-    func theRelativeMajor(_ key: Int, _ minor: String, _ major: String, _ tonic: Int) async throws {
+    nonisolated static let majors: [(Int, String, String, Int)] = [(26, "C♯ minor", "E major", 4), (19, "C minor", "E♭ major", 3), (22, "A minor", "C major", 0), (28, "D♯ minor", "F♯ major", 6), (15, "A♭ minor", "C♭ major", 11), (29, "A♯ minor", "C♯ major", 1)]
+    @Test(arguments: majors) func theRelativeMajor(_ key: Int, _ minor: String, _ major: String, _ tonic: Int) async throws {
         let place = try #require(Self.places.first { $0.minor.contains(minor) })
         let own = try await asked("circle:outer:\(place.number)", in: key)
         #expect(own.question?.asks == "\(minor): play the tonic of its relative major")
@@ -112,9 +112,7 @@ import Testing
 
     // MARK: What follows from it
 
-    /// Asked in words, answered on the keys; before the answer the circle names only what the words name.
-    @Test(arguments: [
-        ("number", 4, "3 flats: play the tonic of the major key", "No names", [3], "E♭ major"),
+    nonisolated static let rules: [(String, Int, String, String, [Int], String)] = [("number", 4, "3 flats: play the tonic of the major key", "No names", [3], "E♭ major"),
         ("number", 24, "2 sharps: play the tonic of the minor key", "No names", [11], "B minor"),
         ("number", 7, "No sharps or flats: play the tonic of the major key", "No names", [0], "C major"),
         ("number", 0, "7 flats: play the tonic of the major key", "No names", [11], "C♭ major"),
@@ -130,8 +128,9 @@ import Testing
         ("parallel", 7, "C major becomes C minor: play the tonic of the major key with the same signs", "major key, at the top: C", [3], "C minor, as E♭ major: 3 flats"),
         ("round", 7, "All major keys from C major, clockwise: play their tonics", "Circled: major key, at the top. major key, at the top: C", [0, 7, 2, 9, 4, 11, 6, 1, 8, 3, 10, 5], "C G D A E B F♯ D♭ A♭ E♭ B♭ F"),
         ("back", 7, "All major keys from C major, counterclockwise: play their tonics", "Circled: major key, at the top. major key, at the top: C", [0, 5, 10, 3, 8, 1, 6, 11, 4, 9, 2, 7], "C F B♭ E♭ A♭ D♭ F♯ B E A D G"),
-        ("round", 22, "All minor keys from A minor, clockwise: play their tonics", "Circled: minor key, at the top. minor key, at the top: Am", [9, 4, 11, 6, 1, 8, 3, 10, 5, 0, 7, 2], "A E B F♯ C♯ G♯ D♯ B♭ F C G D")])
-    func theRules(_ ask: String, _ key: Int, _ asks: String, _ before: String, _ tonics: [Int], _ says: String) async throws {
+        ("round", 22, "All minor keys from A minor, clockwise: play their tonics", "Circled: minor key, at the top. minor key, at the top: Am", [9, 4, 11, 6, 1, 8, 3, 10, 5, 0, 7, 2], "A E B F♯ C♯ G♯ D♯ B♭ F C G D")]
+    /// Asked in words, answered on the keys; before the answer the circle names only what the words name.
+    @Test(arguments: rules) func theRules(_ ask: String, _ key: Int, _ asks: String, _ before: String, _ tonics: [Int], _ says: String) async throws {
         let own = try await asked("circle:\(ask)", in: key)
         #expect(own.question?.asks == asks)
         #expect(page(own) == before)
@@ -141,12 +140,12 @@ import Testing
         own.stop()
     }
 
-    /// A number and a second name are no keys: five answers stand there, one is right, and each has a key that stands for it.
-    @Test(arguments: [("count", 11, "How many sharps or flats has E major?", "4 sharps", "E major: 4 sharps"), ("count", 19, "How many sharps or flats has C minor?", "3 flats", "C minor: 3 flats"),
+    nonisolated static let tapped: [(String, Int, String, String, String)] = [("count", 11, "How many sharps or flats has E major?", "4 sharps", "E major: 4 sharps"), ("count", 19, "How many sharps or flats has C minor?", "3 flats", "C minor: 3 flats"),
                       ("count", 22, "How many sharps or flats has A minor?", "No sharps or flats", "A minor: no sharps or flats"), ("count", 14, "How many sharps or flats has C♯ major?", "7 sharps", "C♯ major: 7 sharps"),
                       ("other", 13, "What is the other name of F♯ major?", "G♭ major", "F♯ major and G♭ major: the same keys of the piano"), ("other", 0, "What is the other name of C♭ major?", "B major", "C♭ major and B major: the same keys of the piano"),
-                      ("other", 17, "What is the other name of B♭ minor?", "A♯ minor", "B♭ minor and A♯ minor: the same keys of the piano")])
-    func theTappedOnes(_ ask: String, _ key: Int, _ asks: String, _ right: String, _ says: String) async throws {
+                      ("other", 17, "What is the other name of B♭ minor?", "A♯ minor", "B♭ minor and A♯ minor: the same keys of the piano")]
+    /// A number and a second name are no keys: five answers stand there, one is right, and each has a key that stands for it.
+    @Test(arguments: tapped) func theTappedOnes(_ ask: String, _ key: Int, _ asks: String, _ right: String, _ says: String) async throws {
         let own = try await asked("circle:\(ask)", in: key), question = try #require(own.question)
         #expect(question.asks == asks && page(own) == "No names")
         #expect(Set(question.choices).count == 5)
@@ -160,9 +159,9 @@ import Testing
         other.stop()
     }
 
+    nonisolated static let looked: [(Int, String, Int, Int)] = [(3, "A♭ major", 8, 8), (26, "C♯ minor", 4, 1), (7, "C major", 0, 0), (13, "F♯ major", 6, 6), (15, "A♭ minor", 5, 8)]
     /// The place of a named key is tapped. A key of the piano, also that of its tonic, does nothing there.
-    @Test(arguments: [(3, "A♭ major", 8, 8), (26, "C♯ minor", 4, 1), (7, "C major", 0, 0), (13, "F♯ major", 6, 6), (15, "A♭ minor", 5, 8)])
-    func thePlaceOfAKey(_ key: Int, _ name: String, _ place: Int, _ tonic: Int) async throws {
+    @Test(arguments: looked) func thePlaceOfAKey(_ key: Int, _ name: String, _ place: Int, _ tonic: Int) async throws {
         let own = try await asked("circle:find", in: key)
         #expect(own.question?.asks == "Where does \(name) stand?" && page(own) == "No names")
         await strike(own, 60 + tonic)
