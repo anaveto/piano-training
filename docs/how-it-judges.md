@@ -42,8 +42,15 @@ Signs and colors can be switched off.
 - **The same key again.** Before it, 0.4 seconds are free to lift the finger.
 - **Long.** A note is long when it is held on for more than half of its length, a long note for more than half a second.
 - **Staccato** is green up to three quarters of the length.
+- **Tenuto** has to last for 60% of the length, whatever stands beside it.
+- **Portato**, dots under a slur or a dot with a line, is green from a fifth of the length up to where the next note begins.
+- **Fermata.** The beat waits for the next key, for 5 seconds at most. The note before it may be held as long as one likes.
 - This holds from 10 to 300 beats a minute.
 - **The pedal** can hold a note as well as the hand. What counts is the sound. In Scales and exercises the fingers have to hold it.
+
+## Accents
+
+How much louder the notes with an accent were than those beside them is told after the exercise, and changes no color: pianists play one accent in four no louder.
 
 ## Loudness
 
@@ -83,7 +90,7 @@ In Progressions and Lead sheets most ways of playing ask for each chord close to
 
 ## Swing
 
-Music that is marked "swing" is judged as swung, in Sight reading, Learn a piece and Lead sheets. Many lead sheets of jazz standards have no mark. There the style of the tune decides: swing, up-tempo and jazz waltz are swung; ballads, bossa nova, Latin, funk and tunes in even eighths are not. A mark in the score comes first, and "Swing" beside each tune turns it on or off.
+Music that is marked "swing" is judged as swung, in Sight reading, Learn a piece and Lead sheets. Many lead sheets of jazz standards have no mark. There the style of the tune decides: swing, up-tempo and jazz waltz are swung; bossa nova, Latin, funk and tunes in even eighths are not. Ballads and some other tunes are played both ways: there even and swung eighths are both green. A mark in the score comes first, and "Swing" beside each tune, and at each piece in Pieces, turns it on or off.
 
 - How much is expected follows the tempo: 2 to 1 up to 100 beats a minute, 61 to 39 at 180, nearly even at 300.
 - In slow swing even eighths are yellow. Above 140 beats a minute even and swung ones are both green, because jazz pianists play so near to even there that no limit tells them apart.
@@ -97,6 +104,7 @@ Each stroke is judged by its exact moment and against those around it. The app s
 - Each note is compared with its neighbors. A note that is early, late, too loud or too soft is marked.
 - After each exercise the app names what was uneven, such as "4th of 4 early by 18 ms" or "2 beats uneven", and where the notes were on the metronome as a whole.
 - One beat that is slightly uneven counts as a mistake.
+- Where one finger holds a key while the others play, the held notes also count by themselves: if they are let go too early, the exercise is not perfect, however good the rest is.
 
 ### Faster when perfect
 
@@ -120,6 +128,15 @@ In Notes and chords by ear, Chord notation and Keys, intervals, analysis an answ
 Playing by ear, and the rows of notes, scales, bass lines, two voices and progressions of Notes and chords by ear, are looked for in free tempo at first. Only the notes count, in their order: green is right, red is wrong. The result is the share of the notes that the first key found, so that a long search for one note counts once. It is right from the lower end of the target range on: 80% in Automatic practice. Who begins again, or goes back some notes, is followed. A melody may be played in another octave, as long as it stays there; the first note alone does not settle which one.
 
 With “Free tempo” off they are played in time and judged by the rules and settings of Sight reading. A phrase is right with as many points as Sight reading asks for and no key wrong or missed. Of the easiest phrases only the notes count, until one phrase was right.
+
+## Your own verdict first
+
+The player's own verdict can come before the app's, in every training or in some; it is off at first.
+
+- An exercise or answer then ends without a color or a word. The player says whether it was right, and if not, marks where: with a tap on the note, in Improvisation on the chord, or with its key on the piano.
+- Then the app shows its own verdict beside it, with its reasons and how many of the mistakes were found.
+- Levels, tempo and Automatic practice go by the app's verdict alone.
+- In practice rounds nothing is judged, and of what is looked for by ear in free tempo each key says at once whether it was right: there the player is not asked. While the player is asked, there is no Skip.
 
 ## What is not judged
 

@@ -17,20 +17,6 @@ import Testing
         try await app.close()
     }
 
-    /// Without a keyboard, too: scales and exercises can be looked at, and a training that needs one does not open.
-    @Test func withoutAKeyboard() async throws {
-        let app = try await Visit()
-        Drawn.step("remove A")
-        try await app.wait(10, "Rhythm still opens") { Drawn.midi.connected == nil && app.one("Rhythm", .button)?.traits.contains(.notEnabled) == true }
-        try await app.tap("Scales and exercises")
-        try await app.tap("Settings")
-        #expect(app.bar == "Scales and exercises")
-        try await app.tap("Done")
-        Drawn.step("add A")
-        try await app.wait(10, "the keyboard does not come back") { Drawn.midi.connected != nil }
-        try await app.close()
-    }
-
     /// The page of one piece leads to the settings of the pieces, and the piece still stands there after them.
     @Test func ofOnePiece() async throws {
         let note = Sheet.Event(pitches: [Sheet.Pitch(step: 28, alter: 0)], length: Sheet.Length(type: 1))
@@ -59,7 +45,7 @@ import Testing
         let app = try await Visit()
         try await app.tap("Settings")
         #expect(app.bar == "Settings")
-        for name in ["Automatic practice", "Home screen and daily targets", "Sound and keyboard"] { #expect(app.one(name, .button)?.isHittable == true, "\(name)") }
+        for name in ["Automatic practice", "Home screen and daily targets", "Sound and keyboard", "Breaks and messages", "Your own verdict first"] { #expect(app.one(name, .button)?.isHittable == true, "\(name)") }
         try await app.close()
     }
 
@@ -71,12 +57,13 @@ import Testing
         try await app.back()
         try await app.scroll(to: "Sight reading", .button)
         try await app.tap("Sight reading")
-        try await app.step("80% right, Target", up: true)
-        #expect(Store.shared.settings.target == 81)
+        try await app.scroll(to: "90, Tempo")
+        try await app.tap("90, Tempo")
+        #expect(Store.shared.settings.tempo == 90)
         try await app.tap("Done")
         try await app.back()
         try await app.tap("Sight reading")
-        try await app.scroll(to: "81% right, Target")
+        try await app.scroll(to: "90 quarter notes a minute")
         try await app.close()
     }
 
@@ -146,6 +133,33 @@ import Testing
         try await app.tap("Staccato: held for at most", begins: true)
         #expect(app.bar == "Strictness")
         try await app.wait(5, "the page does not go to it") { app.all.contains { $0.isHittable && $0.label!.contains("Staccato: held for at most") } }
+        try await app.close()
+    }
+
+    /// What is set on the page of one piece and holds for all of them stands in the menu, too; and each distance of Transposing at sight says what it does.
+    @Test func ofAllPieces() async throws {
+        let app = try await Visit()
+        try await app.tap("Settings")
+        try await app.search("Repeats as printed")
+        try await app.tap("Repeats as printed", begins: true)
+        #expect(app.bar == "Learn a piece")
+        try await app.wait(5, "the page does not go to it") { app.one("Repeats as printed", begins: true)?.isHittable == true }
+        try await app.turn("Repeats as printed")
+        #expect(!Store.shared.settings.playing.asPrinted)
+        for name in ["Beat", "How often"] { try await app.scroll(to: name, begins: true) }
+        keep(app, "a-piece")
+        try await app.back()
+        try await app.scroll(to: "Transposing at sight", .button)
+        try await app.tap("Transposing at sight")
+        try await app.scroll(to: "Music and distances", .button, begins: true)
+        try await app.tap("Music and distances", begins: true)
+        try await app.scroll(to: "Minor third", begins: true)
+        let before = Store.shared.settings.transposing.far.contains(3)
+        try await app.turn("Minor third")
+        #expect(Store.shared.settings.transposing.far.contains(3) != before)
+        // It is said after the name of the switch.
+        #expect(app.one("Minor third", begins: true)?.element.object.accessibilityHint?.hasPrefix("C on the page becomes E♭ or A.") == true)
+        keep(app, "distances")
         try await app.close()
     }
 

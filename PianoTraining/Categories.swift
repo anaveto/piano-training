@@ -7,8 +7,6 @@ enum Place: Hashable, Identifiable {
     var id: String { subject?.rawValue ?? "repertoire" }
     var title: String { subject?.title ?? "Repertoire" }
     var subject: Subject? { if case .training(let subject) = self { subject } else { nil } }
-    /// Music can be photographed, changed and listened to without one.
-    var needsKeyboard: Bool { subject != nil && subject != .passages && subject != .technique }
 }
 
 extension Category {
@@ -32,7 +30,6 @@ extension Category {
 /// A card for each category, a list of its trainings; as high as it needs to be, in as many columns as the width has room for.
 struct CategoryCards: View {
     let courses: Courses, settings: Settings, width: CGFloat
-    @Environment(Midi.self) private var midi
     @Environment(\.dynamicTypeSize) private var type
 
     var body: some View {
@@ -62,7 +59,6 @@ struct CategoryCards: View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(place.title)
-                .disabled(midi.connected == nil && place.needsKeyboard)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -207,6 +203,7 @@ struct CategoryPage: OpenPage {
         case .training(.harmony): HarmonyView(player, statistics, courses.harmony)
         case .training(.leads): LeadView(player, statistics, courses.leads)
         case .training(.keys): SightSetupView(player, statistics, courses.keys)
+        case .training(.transposing): TransposingView(player, statistics, courses.transposing)
         case .training(.rhythm): RhythmView(player, statistics, courses.rhythm)
         case .training(.technique): TechniqueView(player, statistics, courses.technique, courses.passages)
         case .training(.passages): PiecesView(player, statistics, courses.passages)
@@ -217,7 +214,7 @@ struct CategoryPage: OpenPage {
 }
 
 /// The system's switch, each name as wide as it needs to be: five fit beside each other upright. SwiftUI's own makes all as wide as the longest.
-private struct Names: UIViewRepresentable {
+struct Names: UIViewRepresentable {
     let names: [String]
     @Binding var chosen: Int
 
@@ -228,7 +225,29 @@ private struct Names: UIViewRepresentable {
         return view
     }
 
-    func updateUIView(_ view: UISegmentedControl, context: Context) { view.selectedSegmentIndex = chosen }
+    func updateUIView(_ view: UISegmentedControl, context: Context) {
+        for (index, name) in names.enumerated() where index < view.numberOfSegments && view.titleForSegment(at: index) != name { view.setTitle(name, forSegmentAt: index) }
+        view.selectedSegmentIndex = chosen
+    }
 
     func sizeThatFits(_ proposal: ProposedViewSize, uiView: UISegmentedControl, context: Context) -> CGSize? { uiView.intrinsicContentSize }
+}
+
+/// One of a few values beside each other: all of one width, or each as wide as its name where the window has no room for that; a menu where there is none for the names either. None is cut.
+struct Segments<Value: Hashable>: View {
+    let name: String, values: [Value]
+    @Binding var chosen: Value
+    let title: (Value) -> String
+
+    init(_ name: String, _ values: [Value], _ chosen: Binding<Value>, _ title: @escaping (Value) -> String) { (self.name, self.values, _chosen, self.title) = (name, values, chosen, title) }
+
+    var body: some View {
+        ViewThatFits(in: .horizontal) {
+            picker.pickerStyle(.segmented)
+            Names(names: values.map(title), chosen: Binding { values.firstIndex(of: chosen) ?? 0 } set: { chosen = values[$0] }).accessibilityLabel(name)
+            picker.pickerStyle(.menu)
+        }
+    }
+
+    private var picker: some View { Picker(name, nil, selection: $chosen) { ForEach(values, id: \.self) { Text(title($0)) } }.labelsHidden() }
 }

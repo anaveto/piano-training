@@ -92,7 +92,15 @@ struct Choice<Value: Hashable>: Row {
 
     var body: some View {
         Group {
-            if words.about == nil { LabeledContent(words.name) { picker.fixedSize() } } else {
+            if words.about == nil {
+                ViewThatFits(in: .horizontal) {
+                    LabeledContent(words.name) { picker.fixedSize() }
+                    VStack(alignment: .leading, spacing: 6) {
+                        label
+                        picker
+                    }
+                }
+            } else {
                 ViewThatFits(in: .horizontal) {
                     HStack(spacing: 16) {
                         label.frame(minWidth: 300, idealWidth: 300, maxWidth: .infinity, alignment: .leading)
@@ -115,9 +123,7 @@ struct Choice<Value: Hashable>: Row {
         }
     }
 
-    private var picker: some View {
-        Picker(words.name, nil, selection: $chosen) { ForEach(values, id: \.self) { Text(name($0)) } }.pickerStyle(.segmented).labelsHidden()
-    }
+    private var picker: some View { Segments(words.name, values, $chosen, name) }
 }
 
 /// A row with something else beside its name.
@@ -129,6 +135,58 @@ struct Labeled<Content: View>: Row {
     init(_ name: String, _ about: String?, @ViewBuilder content: () -> Content) { self.init(Words(name, about), content: content) }
 
     var body: some View { LabeledContent { content } label: { Named(words) } }
+}
+
+/// The number beside a stepper. A tap on it opens a field, to type it.
+struct TypedNumber: View {
+    let name: String, text: String
+    /// What it is, and from where to where it goes, as the page shows it.
+    let now: Double, ends: ClosedRange<Double>
+    let hasParts: Bool, isThere: Bool
+    let take: (Double) -> Void
+    @State private var isOpen = false
+    @State private var typed = ""
+    @FocusState private var isTyping: Bool
+
+    init(_ name: String, _ value: Binding<Int>, _ range: ClosedRange<Int>, _ text: @escaping (Int) -> String) {
+        let typing = Typing(range: range, text: text)
+        (self.name, self.text, now, ends, hasParts, isThere) = (name, text(value.wrappedValue), typing.shown(value.wrappedValue), typing.ends, typing.ends.lowerBound != typing.ends.lowerBound.rounded(), typing.isThere)
+        take = { if let own = typing.value($0) { value.wrappedValue = own } }
+    }
+    /// With parts after the point, in steps of `grain`.
+    init(_ name: String, _ text: String, _ value: Binding<Double>, _ ends: ClosedRange<Double>, grain: Double = 0.1) {
+        (self.name, self.text, now, self.ends, hasParts, isThere) = (name, text, value.wrappedValue, ends, true, true)
+        take = { value.wrappedValue = min(ends.upperBound, max(ends.lowerBound, ($0 / grain).rounded() * grain)) }
+    }
+
+    private func said(_ number: Double) -> String { number.formatted(.number.precision(.fractionLength(0...1)).grouping(.never)) }
+    private var number: Double? { Double(typed.trimmingCharacters(in: .whitespaces).replacing(",", with: ".").replacing("−", with: "-")).flatMap { ends.contains($0) ? $0 : nil } }
+    private var isOut: Bool { !typed.isEmpty && number == nil }
+
+    var body: some View {
+        if !isThere { Text(text) } else {
+            Text(text).underline(pattern: .dot, color: .secondary).contentShape(.rect)
+                .onTapGesture { isOpen = true }
+                .popover(isPresented: $isOpen) { field }
+        }
+    }
+
+    private var field: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text(name).font(.headline)
+            HStack(spacing: 12) {
+                TextField(said(now), text: $typed).keyboardType(ends.lowerBound < 0 ? .numbersAndPunctuation : hasParts ? .decimalPad : .numberPad).textFieldStyle(.roundedBorder).focused($isTyping).frame(width: 120)
+                    .accessibilityLabel(name).onSubmit { if !isOut { isOpen = false } }
+                Button("Done") { isOpen = false }.disabled(isOut)
+            }
+            Text("\(isOut ? "Only from" : "From") \(said(ends.lowerBound)) to \(said(ends.upperBound))").font(.callout).foregroundStyle(isOut ? Color.badText : .secondary)
+        }
+        .font(.title3).padding(20)
+        .presentationCompactAdaptation(.popover)
+        .onAppear { (typed, isTyping) = ("", true) }
+        // Left empty or out of range the old one stays.
+        .onDisappear { if let number { take(number) } }
+    }
 }
 
 /// A whole number with its words. `usual`: the value that it begins with, where the explanation is to name it.
@@ -148,7 +206,7 @@ struct Number: Row {
 
     var body: some View {
         // With two lines beside it the stepper would lose its name.
-        Labeled(words) { Stepper(text(value), value: $value, in: range, step: step).fixedSize().accessibilityLabel(words.name) }
+        Labeled(words) { Stepper(value: $value, in: range, step: step) { TypedNumber(words.name, $value, range, text) }.fixedSize().accessibilityLabel(words.name) }
     }
 }
 
@@ -183,6 +241,7 @@ extension EnvironmentValues {
 struct SoundPicker<Sound: ListedSound>: View {
     @Environment(Player.self) private var player
     @Environment(\.isBrief) private var isBrief
+    @Environment(\.isTight) private var isTight
     let words: Words, spoken: String
     @Binding var sound: Sound
     let hidden: HiddenSounds<Sound>
@@ -191,20 +250,35 @@ struct SoundPicker<Sound: ListedSound>: View {
     private var isHidden: Bool { hidden.hidden.contains(sound) }
 
     var body: some View {
-        HStack(spacing: 8) {
-            arrow(-1, "chevron.left", "Previous \(spoken)")
-            VStack(alignment: .leading, spacing: 0) {
-                // The menu says it, too.
-                if isBrief { Text(words.name).accessibilityHidden(true) }
-                menu
+        if isTight {
+            VStack(alignment: .leading, spacing: 8) {
+                named
+                HStack(spacing: 24) { previous; next; eye }
             }
-            // The arrows stand at the same place for every sound and in every row.
-            .frame(maxWidth: .infinity, alignment: .leading)
-            arrow(1, "chevron.right", "Next \(spoken)")
-            Button { hide(sound, !isHidden) } label: { symbol(isHidden ? "eye.slash" : "eye") }
-                .buttonStyle(.borderless).disabled(!isHidden && !hidden.canHide(sound))
-                .accessibilityLabel(isHidden ? "Bring back \(sound.name), \(spoken)" : "Hide \(sound.name), \(spoken)")
+        } else {
+            HStack(spacing: 8) {
+                previous
+                // The arrows stand at the same place for every sound and in every row.
+                named.frame(maxWidth: .infinity, alignment: .leading)
+                next
+                eye
+            }
         }
+    }
+
+    private var named: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            // The menu says it, too.
+            if isBrief { Text(words.name).accessibilityHidden(true) }
+            menu
+        }
+    }
+    private var previous: some View { arrow(-1, "chevron.left", "Previous \(spoken)") }
+    private var next: some View { arrow(1, "chevron.right", "Next \(spoken)") }
+    private var eye: some View {
+        Button { hide(sound, !isHidden) } label: { symbol(isHidden ? "eye.slash" : "eye") }
+            .buttonStyle(.borderless).disabled(!isHidden && !hidden.canHide(sound))
+            .accessibilityLabel(isHidden ? "Bring back \(sound.name), \(spoken)" : "Hide \(sound.name), \(spoken)")
     }
 
     private var menu: some View {
@@ -399,13 +473,16 @@ struct BareNumber<Value: Strideable>: Row {
     @Binding var value: Value
     let range: ClosedRange<Value>
     let step: Value.Stride
-    let text: (Value) -> String
+    let number: TypedNumber
 
-    init(_ name: String, _ about: String?, _ value: Binding<Value>, _ range: ClosedRange<Value>, step: Value.Stride = 1, text: @escaping (Value) -> String) {
-        (words, _value, self.range, self.step, self.text) = (Words(name, about), value, range, step, text)
+    init(_ name: String, _ about: String?, _ value: Binding<Int>, _ range: ClosedRange<Int>, step: Int = 1, text: @escaping (Int) -> String) where Value == Int {
+        (words, _value, self.range, self.step, number) = (Words(name, about), value, range, step, TypedNumber(name, value, range, text))
+    }
+    init(_ name: String, _ about: String?, _ value: Binding<Double>, _ range: ClosedRange<Double>, step: Double = 1, text: @escaping (Double) -> String) where Value == Double {
+        (words, _value, self.range, self.step, number) = (Words(name, about), value, range, step, TypedNumber(name, text(value.wrappedValue), value, range))
     }
 
-    var body: some View { Stepper(text(value), value: $value, in: range, step: step).fixedSize().accessibilityLabel(words.name).accessibilityHint(words.about ?? "") }
+    var body: some View { Stepper(value: $value, in: range, step: step) { number }.fixedSize().accessibilityLabel(words.name).accessibilityHint(words.about ?? "") }
 }
 
 /// From one level to another, on the app's scale in steps of a half; kept in tenths of the own measure.
@@ -431,8 +508,12 @@ struct Levels: Row {
     }
 
     @ViewBuilder private var limits: some View {
-        Stepper("from \(scale.half(low).formatted(.number.precision(.fractionLength(1))))", value: shown($low), in: scale.halves, step: 0.5).fixedSize()
-        Stepper("to \(scale.half(high).formatted(.number.precision(.fractionLength(1))))", value: shown($high), in: scale.halves, step: 0.5).fixedSize()
+        limit("from", $low)
+        limit("to", $high)
+    }
+
+    private func limit(_ word: String, _ own: Binding<Int>) -> some View {
+        Stepper(value: shown(own), in: scale.halves, step: 0.5) { TypedNumber("\(words.name), \(word)", "\(word) \(scale.half(own.wrappedValue).formatted(.number.precision(.fractionLength(1))))", shown(own), scale.halves, grain: 0.5) }.fixedSize()
     }
 
     private func shown(_ own: Binding<Int>) -> Binding<Double> { Binding { scale.half(own.wrappedValue) } set: { own.wrappedValue = scale.tenths($0) } }
@@ -446,8 +527,9 @@ struct OwnLevel: Row {
     init(_ name: String, _ about: String?, _ level: Binding<Double?>) { (words, _level) = (Words(name, about), level) }
 
     var body: some View {
+        let own = Binding { level ?? 0 } set: { level = $0 == 0 ? nil : $0 }
         Labeled(words) {
-            Stepper(level?.formatted(.number.precision(.fractionLength(1))) ?? "not set", value: Binding { level ?? 0 } set: { level = $0 == 0 ? nil : $0 }, in: 0...12, step: 0.5)
+            Stepper(value: own, in: 0...12, step: 0.5) { TypedNumber(words.name, level?.formatted(.number.precision(.fractionLength(1))) ?? "not set", own, 0...12, grain: 0.5) }
                 .fixedSize().accessibilityLabel(words.name)
         }
     }
@@ -467,7 +549,7 @@ struct Factor: Row {
     private static func said(_ value: Double) -> String { value.formatted(.number.precision(.fractionLength(0...1))) }
 
     var body: some View {
-        Labeled(words) { Stepper(text(Self.said(value)), value: $value, in: range, step: 0.5).fixedSize().accessibilityLabel(words.name) }
+        Labeled(words) { Stepper(value: $value, in: range, step: 0.5) { TypedNumber(words.name, text(Self.said(value)), $value, range) }.fixedSize().accessibilityLabel(words.name) }
     }
 }
 
@@ -483,7 +565,7 @@ struct Seconds: Row {
 
     var body: some View {
         Labeled(words) {
-            Stepper(Self.said(value), value: Binding(get: { value }, set: { value = ($0 * 10).rounded() / 10 }), in: least...most, step: 0.1)
+            Stepper(value: Binding(get: { value }, set: { value = ($0 * 10).rounded() / 10 }), in: least...most, step: 0.1) { TypedNumber(words.name, Self.said(value), $value, least...most) }
                 .fixedSize().accessibilityLabel(words.name)
         }
     }
@@ -525,7 +607,7 @@ struct Limit: Row {
     }
 
     @ViewBuilder private var name: some View { Text(words.name); Spacer(minLength: 0) }
-    private var stepper: some View { Stepper(text(value), value: $value, in: range, step: step) }
+    private var stepper: some View { Stepper(value: $value, in: range, step: step) { TypedNumber(words.name, $value, range, text) } }
     private var toggle: some View { Toggle(words.name, nil, isOn: $on).labelsHidden() }
 }
 
@@ -541,7 +623,7 @@ struct ChordCount: Row {
         let all = settings.frequent.count, now = min(count, all)
         Labeled(words) {
             Stepper {
-                Text("\(now)\(now == all ? ", all" : ""): \(settings.coverage(now).formatted(.percent.precision(.fractionLength(now == all ? 0 : 1)))) of all written ones")
+                TypedNumber(words.name, Binding { now } set: { set($0, all) }, 1...max(1, all)) { "\($0)\($0 == all ? ", all" : ""): \(settings.coverage($0).formatted(.percent.precision(.fractionLength($0 == all ? 0 : 1)))) of all written ones" }
             } onIncrement: {
                 set(now + step(now), all)
             } onDecrement: {
@@ -601,19 +683,19 @@ extension Settings {
 extension Words {
     static let strictness = Words("Strictness", "What is right, early, late, too short or too long, and how even it has to be.")
     static let beat = Words("Count-off and metronome", "The count before the start, the ticks while you play, how loud they are, and more of them where the beats are slow.")
-    static let gettingFaster = Words("Tempo and practice round", "How fast a new exercise begins, how often it is tried there, and by which steps it gets faster.")
+    static let gettingFaster = Words("Tempo and practice round", "How fast a new exercise begins, and by which steps it gets faster.")
     static let signs = Words("Loudness signs", "How hard a key is struck for each sign, from ppp to fff.")
     static let look = Words("Sheet music and colors", "The colors of right and wrong notes, the size of the music, the cursor, and when the page moves on.")
+    static let notices = Words("Breaks and messages", "When the app suggests a break, and how long a message stands on the page or whether practice waits for you.")
+    static let verdict = Words("Your own verdict first", "In which trainings you say first whether it was right, before the app shows its own verdict.")
     static let questions = Words("Questions", "The wait before the first one, and the size of the staff.")
-    static let pedals = Words("Pedal", "Which pedal starts and pauses, and whether an exercise waits for it.")
+    static let pedals = Words("Pedals", "Which pedals or keys of the piano start, pause and press the buttons on the page, and whether an exercise waits for them.")
 }
 
 /// Settings that stand on more than one page: the same words everywhere.
 extension Words {
     static let automatic = Words("Automatic", "The app chooses what comes next, by what went right and wrong before. Off: only what is chosen on this page.")
     static let chosen = Words("Only what is chosen", "The app keeps to what is ticked below. Off: it goes through everything, from easy to hard.")
-    static let target = Words("Target", "With fewer right notes than this the exercises get easier or slower, with more they get harder or faster. Automatic practice has its own numbers.")
-    static let leeway = Words("Leeway around the target", "How far the result may be from the target before anything changes. With 80 and 5, nothing changes from 75 to 85% right.")
     static let counts = Words("An exercise counts from", "If you play fewer notes than this, for example because you stop early, the exercise is left out of the results.")
     static let source = Words("Most frequent in", "Which music tells how frequent a chord or a progression is. The most frequent ones come first.")
     static let firstTempo = Words("Tempo at the very start", "The tempo of the very first exercises. After that it follows how much is right.")
@@ -634,6 +716,7 @@ extension Words {
     static let free = Words("Free tempo", "No beat: you play each exercise as you like, as often as you like, and say when you are done. Otherwise it goes on in time, whatever you play.")
     static let seeks = Words("Free tempo", "The app plays, and you find the keys, as slowly as you like. There is no count-off and no metronome, and once you have found them all, the next one comes. Off: after a count-off you play it back in time.")
     static let pushes = Words("Get faster when perfect", "After each perfect time it gets faster, beyond the tempo that you set, until the first mistake. Off: an exercise is done when it is perfect at the tempo that you set.")
+    static let swung = Words("Swing", "On where the score says so. Tap it to have the piece played and graded the other way.")
     static let swing = Words("Swing", "The first of two eighths gets this share of the beat, the second the rest. 67 : 33 is triplet swing; fast swing is nearer to 50 : 50.")
     static let scroll = Words("Scroll to the next line", "How long the page takes to move up by a line. 0: at once.")
 
@@ -652,7 +735,7 @@ extension Words {
     static let tellAnswer = Words("Play the answer when incorrect", "The right answer sounds, and the next question follows. Off: the same question stays until it is right.")
     static let firstWait = Words("Wait before the first question", "The silence between the start and the first question.")
     static let staffSize = Words("Size of the staff", "How large the notes are. The same in “Notes and chords by ear”, “Playing by ear”, “Chord notation” and “Keys, intervals, analysis”.")
-    static let errors = Words("Rows under “Most errors”", "How many lines the list of most errors has. Each training has its own number.")
+    static let errors = Words("Rows under “Most errors”", "How many lines the list of most errors has, in every training.")
     static let frequent = Words("Most frequent chords", "How many of the most frequent chords are asked. The percentage: how much of all written chords they are.")
     static let levels = Words("Level to read", "Only music between these two levels comes. The scale is the same in the whole app: 0 is the easiest, 12 the hardest.")
     static let tunes = Words("Level to read", "Only tunes between these two levels come. The scale is the same in the whole app, from 0 to 12; the tunes here go up to 6.")
@@ -660,13 +743,20 @@ extension Words {
     static let range = Words("Range", "The lowest and the highest note that is asked.")
 }
 
+/// The arrow of a row that unfolds in its place: down while it is closed, up while it is open. The grey one to the right belongs to a row that opens a page.
+struct UnfoldSign: View {
+    let isOpen: Bool
+
+    var body: some View { Image(systemName: "chevron.down").font(.footnote.bold()).foregroundStyle(.primary).rotationEffect(.degrees(isOpen ? 180 : 0)) }
+}
+
 extension View {
     /// A row that is deleted by a swipe once the question beside it is answered; `leaving` is the row that is asked about. The button in the swipe has no role: with
     /// `.destructive` the list takes the row away at the tap and brings it back, because it is still there.
-    func deletes<ID: Equatable>(_ title: String, _ about: String, id: ID, leaving: Binding<ID?>, delete: @escaping () -> Void) -> some View {
-        swipeActions { Button("Delete") { leaving.wrappedValue = id }.tint(.badText) }
-            .confirmationDialog("Delete “\(title)”?", isPresented: Binding { leaving.wrappedValue == id } set: { if !$0 { leaving.wrappedValue = nil } }, titleVisibility: .visible) {
-                Button("Delete", role: .destructive) {
+    func deletes<ID: Equatable>(_ title: String, _ about: String, word: String = "Delete", id: ID, leaving: Binding<ID?>, delete: @escaping () -> Void) -> some View {
+        swipeActions { Button(word) { leaving.wrappedValue = id }.tint(.badText) }
+            .confirmationDialog("\(word) “\(title)”?", isPresented: Binding { leaving.wrappedValue == id } set: { if !$0 { leaving.wrappedValue = nil } }, titleVisibility: .visible) {
+                Button(word, role: .destructive) {
                     // Answered first: a row that leaves with its question open asks once more.
                     leaving.wrappedValue = nil
                     withAnimation { delete() }

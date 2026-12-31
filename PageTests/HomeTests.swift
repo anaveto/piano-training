@@ -10,16 +10,16 @@ import Testing
         var app = try await Visit()
         func card() -> String? { app.everything.first { $0.label!.hasPrefix(name + ": ") && $0.traits.contains(.button) }?.value }
         func isInside() -> Bool { app.everything.contains { $0.label!.hasPrefix(inside) } }
-        #expect(card() == "closed" && !isInside())
+        #expect(card() == "collapsed" && !isInside())
         #expect(app.one(name + ": ", .button, begins: true)?.isHittable == true)
         try await app.tap(name + ": ", begins: true)
-        #expect(card() == "open" && isInside())
+        #expect(card() == "expanded" && isInside())
         try await app.close()
         app = try await Visit(kept: true)
-        #expect(card() == "open" && isInside())
+        #expect(card() == "expanded" && isInside())
         try await app.scroll(to: name + ": ", .button, begins: true)
         try await app.tap(name + ": ", begins: true)
-        #expect(card() == "closed" && !isInside())
+        #expect(card() == "collapsed" && !isInside())
         try await app.close()
     }
 

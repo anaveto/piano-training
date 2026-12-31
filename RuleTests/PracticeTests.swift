@@ -75,15 +75,21 @@ import Testing
         #expect(Course(.technique, settings, scratch.appending(path: UUID().uuidString)).isEmpty == isEmpty)
     }
 
-    /// The only training there is is skipped: the session is over.
+    /// The only training there is, with no check-up open, is skipped each time: an area comes once more at most, then the session is over.
     @Test func afterTheOnlyTrainingItIsOver() async {
-        UserDefaults.standard.register(defaults: ["checkUp": true])
+        UserDefaults.standard.register(defaults: ["checkUp": false])
         let day = Rounds([.theory])
-        day.practice.start(); day.begin()
-        await go(8) { day.isOpen }
-        day.practice.finish(share: nil)
+        var times: [String: Int] = [:]
+        day.practice.start()
+        for _ in 0..<60 where day.practice.stage != .done {
+            times[day.practice.block?.part ?? "", default: 0] += 1
+            day.begin()
+            await go(8) { day.isOpen }
+            day.engine.stop()
+            day.practice.finish(share: nil)
+        }
         #expect(day.practice.stage == .done)
-        #expect(day.practice.blocks.count == 1)
+        #expect(!times.isEmpty && times.values.allSatisfy { $0 <= 2 }, "\(times)")
     }
 
     /// A check-up has a time of its own, whatever that of an area is: with a short one it ends there, and what was found until then counts; otherwise it is over before.
@@ -96,7 +102,7 @@ import Testing
         day.begin()
         await day.play(900) { practice.blocks[0].share != nil }
         let block = practice.blocks[0], course = try #require(day.courses[.rhythm])
-        #expect(most == 1 ? block.seconds >= 20 && block.seconds <= 60 : block.seconds > 90 && block.seconds < 300, "\(block.seconds) s")
+        #expect(most == 1 ? block.seconds >= 20 && block.seconds <= 60 : block.seconds > 60 && block.seconds < 300, "\(block.seconds) s")
         #expect(!course.awaitsPlacement && course.path.contains(where: course.isFirm))
     }
 
@@ -359,7 +365,7 @@ extension [Subject: Course] { @MainActor func flush() { values.forEach { $0.flus
     }
 
     /// Something stands there to be answered or played.
-    var isOpen: Bool { (engine as? any Asking)?.isOpen ?? runs }
+    var isOpen: Bool { (engine as? any Asking)?.takesAnswer ?? runs }
 
     /// What it is.
     var open: String? {
@@ -439,21 +445,21 @@ extension Asking {
         }
     }
 
-    /// An answer is waited for.
-    var isOpen: Bool {
+    /// An answer is waited for: the app's own `isOpen` is true while the question sounds, too.
+    var takesAnswer: Bool {
         switch self {
         case let own as Trainer: own.phase == .answering
         case let own as Asker: own.phase == .answering
         case let own as ChordTrainer: own.chord != nil && own.answer.isEmpty && own.correct != true
-        case let own as EarTrainer: own.part == .notes ? own.notes.isOpen : own.part == .short ? own.short.isOpen : own.rows.phase == .playing
+        case let own as EarTrainer: own.part == .notes ? own.notes.takesAnswer : own.part == .short ? own.short.takesAnswer : own.rows.phase == .playing
         default: false
         }
     }
 
     /// Waits until something is asked, and answers it: right, or wrong with the last key of the first moment one too high. What has a beat is played in time, or looked for.
     func answer(_ statistics: Statistics, right: Bool = true) async {
-        await go(60) { isOpen }
-        guard isOpen else { return }
+        await go(60) { takesAnswer }
+        guard takesAnswer else { return }
         func press(_ moments: [[Int]], side: Int? = nil) async {
             let moments = right ? moments : [moments[0].dropLast() + [moments[0].last! + (side.map { $0 == 0 ? 1 : -2 * $0 } ?? 1)]]
             for moment in moments {

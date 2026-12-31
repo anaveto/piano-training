@@ -21,7 +21,7 @@ import Testing
     }
 
     /// Beside another app and with large text: no word is cut or broken.
-    nonisolated static let tight: [(CGSize, DynamicTypeSize)] = [(CGSize(width: 400, height: 1180), .large), (CGSize(width: 400, height: 1180), .accessibility5), (CGSize(width: 585, height: 820), .xxxLarge), (Drawn.upright, .accessibility3), (Drawn.across, .accessibility5)]
+    nonisolated static let tight: [(CGSize, DynamicTypeSize)] = [(CGSize(width: 400, height: 1180), .large), (CGSize(width: 400, height: 1180), .accessibility5), (CGSize(width: 585, height: 820), .xxxLarge), (CGSize(width: 585, height: 820), .accessibility5), (Drawn.upright, .accessibility3), (Drawn.across, .accessibility5)]
 
     @Test(arguments: [nil] + places, tight) func wholeWords(_ place: Place?, _ room: (CGSize, DynamicTypeSize)) async throws {
         let pages: [AnyView] = place.map { place in
@@ -34,7 +34,7 @@ import Testing
             drawn.window.traitOverrides.preferredContentSizeCategory = UIContentSizeCategory(room.1)
             if room.0.width < 600 { drawn.window.traitOverrides.horizontalSizeClass = .compact }
             try await drawn.through { _ in }
-            for one in drawn.cut.sorted() { print("CUT \(place?.title ?? "Home") \(Int(room.0.width)) \(room.1): \(one)") }
+            for one in drawn.found.sorted() { print("CUT \(place?.title ?? "Home") \(Int(room.0.width)) \(room.1): \(one)") }
         }
     }
 
@@ -48,7 +48,8 @@ import Testing
             Button("Scales and exercises") {}.lineLimit(1).frame(width: 90)
         }, Drawn.upright)
         try await drawn.settle()
-        #expect(drawn.cut.count == 3 && drawn.cut.contains("12:13 to 14:15") && drawn.cut.contains("Scales and exercises") && drawn.cut.contains { $0.contains("|") }, "\(drawn.cut)")
+        let cut = drawn.found
+        #expect(cut.count == 3 && cut.contains("12:13 to 14:15") && cut.contains("Scales and exercises") && cut.contains { $0.contains("|") }, "\(cut)")
         drawn.forget()
         drawn.close()
     }

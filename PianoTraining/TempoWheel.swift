@@ -3,6 +3,7 @@ import UIKit
 
 /// A tempo: a few usual ones to tap, and under them iOS's own picker wheel, laid on its side so that it takes one line.
 struct Tempo: Row {
+    @Environment(\.isTight) private var isTight
     let words: Words
     @Binding var value: Int
     let range: ClosedRange<Int>
@@ -19,10 +20,9 @@ struct Tempo: Row {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            HStack(alignment: .firstTextBaseline) {
+            (isTight ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2)) : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 12))) {
                 Text(words.name)
-                Spacer(minLength: 12)
-                Text(text(value)).foregroundStyle(.secondary).monospacedDigit().multilineTextAlignment(.trailing)
+                Text(text(value)).foregroundStyle(.secondary).monospacedDigit().multilineTextAlignment(isTight ? .leading : .trailing).frame(maxWidth: .infinity, alignment: isTight ? .leading : .trailing)
             }
             Explanation(about: words.about)
             ViewThatFits(in: .horizontal) {

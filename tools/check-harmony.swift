@@ -74,7 +74,7 @@ for progression in Progression.all {
     }
 }
 if part == 0 {
-    print("\(count) exercises, \(Progression.all.count) progressions, \(Harmony().items.count) items")
+    print("\(count) exercises, \(Progression.all.count) progressions, \(Harmony().items().count) items")
     print("forms: " + shown.filter { !$0.hasPrefix("upper") }.sorted().joined(separator: ", ") + "; upper, " + shown.filter { $0.hasPrefix("upper") }.sorted().prefix(6).joined(separator: ", "))
     for voicing in Voicing.allCases {
         let own = moves[voicing]!.sorted(), wide = widest[voicing]!
@@ -94,7 +94,7 @@ if part == 0 {
             if order == .fourths, keys.prefix(2).map(\.sharps) != (own.isMinor ? [-3, -4] : [0, -1]) { fail("\(own.title) by hand begins in \(keys[0].name)") }
         }
     }
-    print(Harmony().items.prefix(40).map { Harmony.name($0)! }.joined(separator: "; "))
+    print(Harmony().items().prefix(40).map { Harmony.name($0)! }.joined(separator: "; "))
 }
 
 /// `more`: a further key with the first note from this tick on.
@@ -117,7 +117,7 @@ MainActor.assumeIsolated {
     let engraver = Engraver(fonts: URL(fileURLWithPath: "data"))!
     var settings = Settings(), played = 0, added = 0
     settings.judgeRests = false
-    let all = Harmony().items.enumerated().filter { $0.offset % parts == part }.map(\.element)
+    let all = Harmony().items().enumerated().filter { $0.offset % parts == part }.map(\.element)
     for (index, item) in all.enumerated() {
         let (progression, voicing) = Harmony.split(item)!, pattern = Harmony.Pattern.allCases[index % 4]
         do {

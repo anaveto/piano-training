@@ -14,7 +14,8 @@ import Testing
         ("ritardando", .rhythm, #""autoRhythm":false,"rhythm":{"skills":["atempo"]}"#, { $0.tapping?.bends.isEmpty == false && $0.tapping?.isSparse == false }),
         ("by oneself", .rhythm, #""autoRhythm":false,"rhythm":{"skills":["alone"]}"#, { $0.tapping?.bends.isEmpty == false && $0.tapping?.isSparse == true }),
         ("a falling bass by symbols", .harmony, #""autoHarmony":false,"harmony":{"progressions":["I-V/3-vi-I/5-IV-I/3-ii-V"]}"#, { $0.symbols.filter { $0.name.contains("/") }.count == 3 }),
-        ("a falling bass by numerals", .harmony, #""autoHarmony":false,"harmony":{"progressions":["I-V/3-vi-I/5-IV-I/3-ii-V"],"shown":"Numerals"}"#, { $0.symbols.filter { $0.name.hasPrefix("I") || $0.name.hasPrefix("V") }.count >= 5 })]
+        ("a falling bass by numerals", .harmony, #""autoHarmony":false,"harmony":{"progressions":["I-V/3-vi-I/5-IV-I/3-ii-V"],"shown":"Numerals"}"#, { $0.symbols.filter { $0.name.hasPrefix("I") || $0.name.hasPrefix("V") }.count >= 5 }),
+        ("a falling bass by numbers", .harmony, #""autoHarmony":false,"harmony":{"progressions":["I-V/3-vi-I/5-IV-I/3-ii-V"],"shown":"Numerals","numbers":true}"#, { $0.symbols.filter { "1456".contains($0.name.prefix(1)) }.count >= 5 })]
     nonisolated private static func technique(_ material: String, _ form: String, _ drill: String = "") -> String { "\"autoTechnique\":false,\"technique\":{\"materials\":[\"\(material)\"],\"forms\":[\"\(form)\"],\"drill\":{\(drill)}}" }
     nonisolated private static let hasPedal: (Passage) -> Bool = { own in MainActor.assumeIsolated { [Piece.Sign.Kind.down, .up].allSatisfy { kind in own.piece.signs.contains { $0.kind == kind } } } }
 

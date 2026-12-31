@@ -80,6 +80,7 @@ extension Subject {
         case .leads: 0xBFC888
         case .theory: 0xC5C8E5
         case .keys: 0xE6B27F
+        case .transposing: 0xD9C77E
         case .rhythm: 0xE49690
         case .technique: 0x8FC8BF
         case .passages: 0x778CB7
@@ -127,7 +128,7 @@ struct PaperForm<Content: View>: View {
         Form { Group { content }.listRowBackground(Color.card) }.scrollContentBackground(.hidden).background { Color.paper.ignoresSafeArea() }
             .toolbarBackground(Color.paper, for: .navigationBar)
             // What the app sets for all its pages does not reach a sheet.
-            .toggleStyle(SwitchToggleStyle(tint: .on))
+            .toggleStyle(SwitchToggleStyle(tint: .on)).modifier(WordsFit())
     }
 }
 
@@ -137,7 +138,7 @@ struct PaperList<Content: View>: View {
     var body: some View {
         List { Group { content }.listRowBackground(Color.card) }.scrollContentBackground(.hidden).background { Color.paper.ignoresSafeArea() }
             .toolbarBackground(Color.paper, for: .navigationBar)
-            .toggleStyle(SwitchToggleStyle(tint: .on))
+            .toggleStyle(SwitchToggleStyle(tint: .on)).modifier(WordsFit())
     }
 }
 
@@ -151,6 +152,49 @@ private struct OnPaper: ViewModifier {
         content.background(Color.paper).ignoresSafeArea(.keyboard, edges: ScreenKeyboard.shared.isThere ? [] : .bottom)
             // The first one does not reach the lower edge after a keyboard in a sheet.
             .background { Color.paper.ignoresSafeArea() }
+            .modifier(WordsFit())
+    }
+}
+
+/// In a narrow window text grows up to the third of the five large sizes: beyond it one word as "Improvisation" is wider than the window's lines, and breaks.
+private struct WordsFit: ViewModifier {
+    @State private var isNarrow = false
+
+    func body(content: Content) -> some View {
+        content.dynamicTypeSize(...(isNarrow ? .accessibility3 : .accessibility5)).onGeometryChange(for: Bool.self) { $0.size.width < 600 } action: { isNarrow = $0 }
+    }
+}
+
+extension EnvironmentValues {
+    /// Large text in a narrow window: what stands beside words elsewhere stands below them, or they would break.
+    var isTight: Bool { horizontalSizeClass == .compact && dynamicTypeSize.isAccessibilitySize }
+}
+
+/// Tiles of one width and one height: as many beside each other as have room for their words, `most` of them at most.
+struct Tiles: Layout {
+    var most = 3
+    private let spacing: CGFloat = 12
+
+    private func grid(_ room: CGFloat?, _ all: Subviews) -> (columns: Int, width: CGFloat, height: CGFloat) {
+        let widest = all.map { $0.sizeThatFits(.unspecified).width }.max() ?? 0
+        var room = room ?? .infinity
+        if !room.isFinite { room = CGFloat(most) * (widest + spacing) - spacing }
+        let columns = max(1, min(most, Int((room + spacing) / (widest + spacing))))
+        let width = max(0, (room + spacing) / CGFloat(columns) - spacing)
+        return (columns, width, all.map { $0.sizeThatFits(ProposedViewSize(width: width, height: nil)).height }.max() ?? 0)
+    }
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let own = grid(proposal.width, subviews), rows = (subviews.count + own.columns - 1) / own.columns
+        return CGSize(width: CGFloat(own.columns) * (own.width + spacing) - spacing, height: max(0, CGFloat(rows) * (own.height + spacing) - spacing))
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        let own = grid(bounds.width, subviews)
+        for (index, one) in subviews.enumerated() {
+            let x = bounds.minX + CGFloat(index % own.columns) * (own.width + spacing), y = bounds.minY + CGFloat(index / own.columns) * (own.height + spacing)
+            one.place(at: CGPoint(x: x, y: y), proposal: ProposedViewSize(width: own.width, height: own.height))
+        }
     }
 }
 

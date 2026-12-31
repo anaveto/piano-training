@@ -5,6 +5,8 @@ sixteenths and straight; of extracts by "first bar-bars-line", of lead sheets a 
 In a .scores file each such extract gets the attribute `swing` on its root, "tick:8 tick:0" (Engraver.swift, Music), and the bits 13 and 14 of its
 difficulties say 1 for swung eighths, 2 for sixteenths, 3 for a change inside. In a .leads file it gets `swing`, [[tick, 8], ...].
 A whole song of a lead sheet has its marks under "id/song", by its bars as they are played; it gets the same `swing`.
+"either" in place of the marks of an extract, or "id/either": true for a tune: even on the page, and as right when it is swung. The attribute is then
+`swing="either"`, and the tune gets `either`.
 Marks that IN has already stay, and everything else stays as it is, which is checked before OUT is written.
 """
 import json, lzma, os, re, struct, sys
@@ -35,11 +37,11 @@ def scores(data, marks):
         if own is None: continue
         assert flags >> 13 == 0, 'marked already'
         if piece not in texts: texts[piece] = lzma.decompress(blocks[piece]).decode().split('\n')
-        at = begins(texts[piece][line]); text = ' '.join(f'{at[b]}:{kind}' for b, kind in own)
+        at = begins(texts[piece][line]); text = own if own == 'either' else ' '.join(f'{at[b]}:{kind}' for b, kind in own)
         texts[piece][line] = re.sub(r'^(<score-partwise[^>]*)>', lambda m: f'{m[1]} swing="{text}">', texts[piece][line], count=1)
-        struct.pack_into('<H', head, 4, flags | (3 if len(own) > 1 else KINDS[own[0][1]]) << 13); marked += 1
+        struct.pack_into('<H', head, 4, flags | (0 if own == 'either' else 3 if len(own) > 1 else KINDS[own[0][1]]) << 13); marked += 1
     for piece, lines in texts.items():
-        was, now = [re.sub(r'(?m)^(<score-partwise[^>]*) swing="[\d: ]+"', r'\1', text) for text in (lzma.decompress(blocks[piece]).decode(), '\n'.join(lines))]
+        was, now = [re.sub(r'(?m)^(<score-partwise[^>]*) swing="[\w: ]+"', r'\1', text) for text in (lzma.decompress(blocks[piece]).decode(), '\n'.join(lines))]
         assert now == was
         blocks[piece] = lzma.compress('\n'.join(lines).encode(), preset=6)
     offset = 16 + 28 * count
@@ -50,7 +52,7 @@ def scores(data, marks):
 
 def leads(data, marks):
     works, count, marked = json.loads(lzma.decompress(data)), 0, 0
-    def plain(): return json.dumps([{**work, 'extracts': [{k: v for k, v in e.items() if k != 'swing'} for e in work['extracts']], 'song': {k: v for k, v in work.get('song', {}).items() if k != 'swing'}} for work in works])
+    def plain(): return json.dumps([{**{k: v for k, v in work.items() if k != 'either'}, 'extracts': [{k: v for k, v in e.items() if k != 'swing'} for e in work['extracts']], 'song': {k: v for k, v in work.get('song', {}).items() if k != 'swing'}} for work in works])
     was = plain()
     for work in works:
         own = marks.get(work['id']) or [None] * len(work['extracts'])
@@ -59,6 +61,7 @@ def leads(data, marks):
             swing = [[bar * 1920 * part['time'][0] // part['time'][1], kind] for bar, kind in mark]
             assert part.get('swing', swing) == swing, 'marked otherwise'
             part['swing'] = swing; marked += 1
+        if marks.get(work['id'] + '/either'): work['either'] = True; marked += 1
         count += len(work['extracts'])
     assert plain() == was
     return lzma.compress(json.dumps(works, ensure_ascii=False, separators=(',', ':')).encode(), preset=9), count, marked
@@ -67,6 +70,6 @@ def leads(data, marks):
 if __name__ == '__main__':
     source, marks, target = sys.argv[1:4]; name = os.path.basename(source); data = open(source, 'rb').read()
     own = json.load(open(marks)).get(name, {}); new, count, marked = (leads if name.endswith('.leads') else scores)(data, own) if own else (data, None, 0)
-    wanted = sum(1 if k.endswith('/song') else sum(1 for x in (v if isinstance(v, list) else v.values()) if x) for k, v in own.items()); assert marked == wanted, f'{marked} of {wanted} marks set'
+    wanted = sum(1 if k.endswith(('/song', '/either')) else sum(1 for x in (v if isinstance(v, list) else v.values()) if x) for k, v in own.items()); assert marked == wanted, f'{marked} of {wanted} marks set'
     open(target, 'wb').write(new)
     print(f'{name}: {count} extracts, {marked} marked, {len(data)} bytes before, {len(new)} after')
