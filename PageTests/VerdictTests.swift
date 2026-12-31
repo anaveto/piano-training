@@ -8,7 +8,7 @@ import Testing
     nonisolated static let music: [Subject] = [.keys, .rhythm, .technique, .harmony, .leads, .transposing, .passages, .byEar], asked: [Subject] = [.notes, .chords, .theory, .solo]
     private let question = "How did it go?", place = "Where was it? Tap the place, or play its key"
     /// Each exercise at once in time, and short.
-    private static let own: [Subject: String] = [.rhythm: #""rhythm":{"practice":"Off"}"#, .technique: #""technique":{"practice":"Off"}"#, .harmony: #""harmony":{"practice":"Off"}"#, .passages: #""playing":{"practice":"Off"}"#,
+    private static let own: [Subject: String] = [.rhythm: #""rhythm":{"practice":"Off"}"#, .technique: #""technique":{"practice":"Off"}"#, .harmony: #""harmony":{"practice":"Off","isFree":false}"#, .passages: #""playing":{"practice":"Off"}"#,
                                                  // What is looked for in free tempo is not asked about.
                                                  .byEar: #""byEar":{"isFree":false}"#,
                                                  // More than one note: of a single one there is no place to mark.

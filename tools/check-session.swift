@@ -974,7 +974,7 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
     for (gap, same) in [(8, 4), (0, 0), (1, 0), (0, 5)] {
         for subject in [Subject.rhythm, .harmony] {
             fresh(false); Clock.now = 3000
-            var settings = Settings(); (settings.gap, settings.gapSame, settings.autoRhythm, settings.autoHarmony) = (gap, same, false, false)
+            var settings = Settings(); (settings.gap, settings.gapSame, settings.autoRhythm, settings.autoHarmony, settings.harmony.isFree) = (gap, same, false, false, false)
             // One round in free tempo and one at the first tempo, then the next exercise.
             (settings.rhythm.tempo, settings.harmony.tempo) = (settings.push.firstTempo, settings.push.firstTempo)
             // What is chosen is learned at the set tempo, one round in each key once it was read: so many keys that eight rounds follow.
@@ -1057,17 +1057,23 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
 /// A training as it is set, and whether it begins with a check-up.
 @MainActor let trainings: [(name: String, subject: Subject, isCheckUp: Bool, part: Bool, set: (inout Settings) -> Void)] = {
     let subjects: [(Subject, WritableKeyPath<Settings, Bool>)] = [(.rhythm, \.autoRhythm), (.technique, \.autoTechnique), (.harmony, \.autoHarmony), (.leads, \.autoLeads), (.transposing, \.autoTransposing), (.keys, \.autoKeys)]
+    // Progressions with the metronome, as they are not at first.
+    let beat: (inout Settings) -> Void = { $0.harmony.isFree = false }
     var all: [(name: String, subject: Subject, isCheckUp: Bool, part: Bool, set: (inout Settings) -> Void)] = []
     for (subject, automatic) in subjects {
-        all += [("\(subject.rawValue), check-up", subject, true, false, { _ in }), ("\(subject.rawValue), automatic", subject, false, false, { _ in }), ("\(subject.rawValue), chosen", subject, false, false, { $0[keyPath: automatic] = false })]
+        all += [("\(subject.rawValue), check-up", subject, true, false, beat), ("\(subject.rawValue), automatic", subject, false, false, beat), ("\(subject.rawValue), chosen", subject, false, false, { beat(&$0); $0[keyPath: automatic] = false })]
     }
     for (subject, _) in subjects where [.rhythm, .harmony, .leads].contains(subject) {
-        for isCheckUp in [true, false] { all.append(("heard first: \(subject.rawValue), \(isCheckUp ? "check-up" : "automatic")", subject, isCheckUp, false, { $0.listens = true })) }
+        for isCheckUp in [true, false] { all.append(("heard first: \(subject.rawValue), \(isCheckUp ? "check-up" : "automatic")", subject, isCheckUp, false, { beat(&$0); $0.listens = true })) }
     }
     all.append(("technique, chosen, faster each time", .technique, false, false, { ($0.autoTechnique, $0.technique.pushes) = (false, true) }))
     all += [("a piece", .passages, false, true, { _ in }), ("passages, automatic", .passages, false, false, { _ in })]
     return all
 }()
+/// Progressions as they are at first: chords are looked for, without a beat.
+@MainActor let sought: [(name: String, subject: Subject, isCheckUp: Bool, part: Bool, set: (inout Settings) -> Void)] = [
+    ("progressions in free tempo, check-up", .harmony, true, false, { _ in }), ("progressions in free tempo, automatic", .harmony, false, false, { _ in }), ("progressions in free tempo, chosen", .harmony, false, false, { $0.autoHarmony = false }),
+    ("progressions in free tempo, heard first", .harmony, false, false, { $0.listens = true })]
 
 /// A key that is struck again before it was told as up: both releases come with the second one. The first stroke lasts until the second at the longest, and
 /// no rest after them finds the key down, in a piece and in every training with rests; what is heard again and what an improvisation keeps of it has its end too.
@@ -1142,7 +1148,7 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
     var work = piece(sheet([(0, "C4:4 D4:4 E4:4 F4:4 | G4:4 A4:4 B4:4 G4:4 | C5:1")]))
     // A passage of it is worked by itself.
     work.excerpts = [Excerpt(id: work.id + "/1", bars: 0..<3)]; Pieces.shared.save(work)
-    for own in trainings where CommandLine.arguments.count < 3 || own.name.hasPrefix(CommandLine.arguments[2]) {
+    for own in trainings + sought where CommandLine.arguments.count < 3 || own.name.hasPrefix(CommandLine.arguments[2]) {
         UserDefaults.standard.register(defaults: ["checkUp": own.isCheckUp])
         var odd: [String] = [], count = 0, examples = 0
         for (moment, at) in moments { for ends in [false, true] { for number in [0, 1] {
@@ -1234,7 +1240,7 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
 
 /// A round in free tempo has no end but the player's word, whatever is played in it; and nothing of it is wrong or counts.
 @MainActor func whatever() {
-    var first = Settings(); first.options.dynamics = .no
+    var first = Settings(); (first.options.dynamics, first.harmony.isFree) = (.no, false)
     (first.rhythm.chosen, first.rhythm.skills) = (true, ["quarters"])
     for subject in [Subject.technique, .passages, .harmony, .rhythm] {
         fresh(false); Pieces.shared = Pieces(home())
@@ -1339,7 +1345,7 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
 
 /// One passage is left, in every training: the session goes on with another one, and nothing of it counts.
 @MainActor func skips() {
-    for own in trainings where CommandLine.arguments.count < 3 || own.name.hasPrefix(CommandLine.arguments[2]) {
+    for own in trainings + sought where CommandLine.arguments.count < 3 || own.name.hasPrefix(CommandLine.arguments[2]) {
         for moment in ["before the start", "counted off", "in the middle", "in a pause"] {
             fresh(own.isCheckUp); Pieces.shared = Pieces(home())
             var work = piece(sheet([(0, "C4:4 D4:4 E4:4 F4:4 | G4:4 A4:4 B4:4 G4:4 | C5:1 | C4:4 E4:4 G4:4 E4:4 | D4:1")]))
@@ -1548,7 +1554,7 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
     if let file = ProcessInfo.processInfo.environment["SETTINGS"], let data = FileManager.default.contents(atPath: file) { first = try! Settings(saved: data) }
     expect("the first tempo \(first.push.firstTempo), \(first.push.freeRounds) rounds in free tempo, \(first.push.minutes) minutes; practice rounds in Rhythm \(first.rhythm.practice.rawValue), Technique \(first.technique.practice.rawValue), Pieces \(first.playing.practice.rawValue), Progressions \(first.harmony.practice.rawValue)",
            (first.push.firstTempo, first.push.freeRounds, first.push.minutes) == (60, 4, 10) && [first.rhythm.practice, first.technique.practice, first.playing.practice, first.harmony.practice] == [.free, .free, .free, .free])
-    first.options.dynamics = .no
+    (first.options.dynamics, first.harmony.isFree) = (.no, false)
     var work = piece(sheet([(0, "C4:4 D4:4 E4:4 F4:4 | G4:4 A4:4 B4:4 G4:4 | C5:1")]))
     work.excerpts = [Excerpt(id: work.id + "/1", bars: 0..<3)]; Pieces.shared.save(work)
 
@@ -1667,7 +1673,7 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
         expect("the round to read, an old first value, one that was chosen since, one that was chosen before", ways(#"{"push":{"firstTempo":60},"rhythm":{"practice":"With the metronome"}}"#) == [.free, .free]
             && ways(#"{"push":{"firstTempo":60,"freeRounds":4},"rhythm":{"practice":"With the metronome"}}"#) == [.beat, .free] && ways(#"{"push":{"firstTempo":60},"rhythm":{"practice":"Off"}}"#) == [.off, .free])
     }
-    var first = Settings(); first.options.dynamics = .no
+    var first = Settings(); (first.options.dynamics, first.harmony.isFree) = (.no, false)
     (first.rhythm.chosen, first.rhythm.skills) = (true, ["quarters", "eighths"])
     (first.technique.keys, first.technique.materials, first.technique.forms, first.technique.chosen) = ([MusicKey(rawValue: 7)], ["major"], [.run], true)
     var place = home()
@@ -1744,7 +1750,7 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
         UserDefaults.standard.register(defaults: ["checkUp": isCheckUp]); UserDefaults.standard.removeObject(forKey: "openBlock")
         Clock.now = 3000; Speeds.shared = Speeds(isKept: false)
         // With a beat from the first round on: one in free tempo has no end that could be waited for (below).
-        var settings = Settings(); (settings.tempo, settings.gap, settings.gapSame, settings.rhythm.practice, settings.harmony.practice, settings.once) = (tempo, 8, 4, .beat, .beat, true)
+        var settings = Settings(); (settings.tempo, settings.gap, settings.gapSame, settings.rhythm.practice, settings.harmony.practice, settings.harmony.isFree, settings.once) = (tempo, 8, 4, .beat, .beat, false, true)
         let (reader, _, statistics, hand) = session(subject, settings), practice = Practice([subject: reader.course], statistics, settings)
         practice.now = { Date(timeIntervalSince1970: Clock.now) }
         practice.start(); practice.begin()
@@ -2213,7 +2219,7 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
 @MainActor func breaks() {
     var work = piece(sheet([(0, "C4:4 D4:4 E4:4 F4:4 | G4:4 A4:4 B4:4 G4:4 | C5:1")]))
     work.excerpts = [Excerpt(id: work.id + "/1", bars: 0..<3)]; Pieces.shared.save(work)
-    for own in trainings where !own.part && (CommandLine.arguments.count < 3 || own.name.hasPrefix(CommandLine.arguments[2])) {
+    for own in trainings + sought where !own.part && (CommandLine.arguments.count < 3 || own.name.hasPrefix(CommandLine.arguments[2])) {
         UserDefaults.standard.register(defaults: ["checkUp": own.isCheckUp])
         var odd: [String] = [], done = 0
         for way in ["the one at hand", "just over", "one that is over", "one before that", "the last one"] {
@@ -2516,7 +2522,7 @@ extension Solo { @MainActor static func items(of course: Course) -> [String] { c
         Clock.now = 9000
         var settings = Settings(); (settings.autoRhythm, settings.autoHarmony, settings.autoLeads) = (false, false, false)
         (settings.rhythm.skills, settings.listens, settings.rhythm.kind) = (["quarters"], !isEcho, isEcho ? .echo : .read)
-        settings.harmony.keys = [MusicKey(rawValue: 7)]
+        (settings.harmony.keys, settings.harmony.isFree) = ([MusicKey(rawValue: 7)], false)
         let (reader, player, _, hand) = session(subject, settings), sign = Turns(reader) { Clock.now }, name = isEcho ? "echo" : "\(subject)"
         func go(_ time: Double) { hand.go(time) { sign.look(); return false } }
         reader.start(settings, waiting: true)
@@ -2840,7 +2846,7 @@ extension Solo { @MainActor static func items(of course: Course) -> [String] { c
     says("a pause in a check-up", check, "check-up asks ", "check-up major:", "paused in ", "notes a minute, ")
 
     // A tone of the chord once more is no mistake, and the log says that it was one.
-    Clock.now = 2000; settings = Settings(); settings.autoHarmony = false
+    Clock.now = 2000; settings = Settings(); (settings.autoHarmony, settings.harmony.isFree) = (false, false)
     (reader, player, statistics, hand) = session(.harmony, settings)
     let more = lines {
         reader.start(settings, waiting: false)

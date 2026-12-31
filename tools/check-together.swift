@@ -81,6 +81,14 @@ func expect(_ name: String, _ ok: Bool) { print(ok ? "ok  " : "BAD ", name); if 
                         practice.practise(); look(number + 1)
                         continue
                     }
+                    // In free tempo, 19 of 20 right: what the player knows when the key opens.
+                    if settings.harmony.isFree {
+                        let item = course.next(), isNew = course.isNew(item), share = rounds % 20 == 0 ? 0.5 : 1
+                        if isNew, let own = Harmony.split(item)?.progression, let key = Harmony.key(item), !reads(own, key) { unread.append(Harmony.name(item) ?? item) }
+                        clock += 25; course.played(harmony: item, share: share)
+                        practice.practise(); look(number + 1)
+                        continue
+                    }
                     // As in the app: one key at a time up its ladder, 19 of 20 rounds clean at any tempo.
                     let group = course.begun ?? goesOn.flatMap { course.climb(harmony: $0) == nil ? nil : $0 } ?? Harmony.group(course.next()), id = Course.id(harmony: group)
                     goesOn = group
