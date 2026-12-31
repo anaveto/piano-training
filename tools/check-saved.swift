@@ -6,8 +6,8 @@ import Foundation
 var bad = 0
 func expect(_ name: String, _ ok: Bool) { print(ok ? "ok  " : "BAD ", name); if !ok { bad += 1 } }
 @MainActor func go() throws {
-    let folder = URL(fileURLWithPath: CommandLine.arguments[1]), root = folder.appending(path: "Application Support")
-    let saved = try PropertyListSerialization.propertyList(from: Data(contentsOf: folder.appending(path: "settings.plist")), format: nil) as! [String: Any]
+    let folder = CommandLine.file(1), root = folder.appending(path: "Application Support")
+    let saved = reading("settings.plist in \(folder.path)") { try PropertyListSerialization.propertyList(from: Data(contentsOf: folder.appending(path: "settings.plist")), format: nil) } as? [String: Any] ?? stop("settings.plist holds no settings")
     UserDefaults.standard.setVolatileDomain(saved, forName: UserDefaults.argumentDomain)
     let settings = try (saved["settings"] as? Data).map { try Settings(saved: $0) } ?? Settings(), speeds = Speeds()
     Speeds.shared = speeds

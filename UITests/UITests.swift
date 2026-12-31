@@ -2,7 +2,12 @@ import XCTest
 
 /// Run with tools/test.sh, which plays the part of the keyboard. The steps print "STEP name" for it.
 final class UITests: XCTestCase {
-    let app = XCUIApplication()
+    /// The same exercises come in each run, and Swift goes through its sets in the same order.
+    let app = {
+        let app = XCUIApplication()
+        app.launchEnvironment = ["DRAW": "1", "SWIFT_DETERMINISTIC_HASHING": "1"]
+        return app
+    }()
     var training: XCUIElement { app.buttons["Notes and chords by ear"] }
 
     override func setUp() {

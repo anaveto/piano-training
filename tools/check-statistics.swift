@@ -6,7 +6,7 @@ import Foundation
 var bad = 0
 func expect(_ name: String, _ ok: Bool) { print(ok ? "ok  " : "BAD ", name); if !ok { bad += 1 } }
 @MainActor func go() {
-    let folder = URL(fileURLWithPath: CommandLine.arguments[1]).appending(path: "statistics")
+    let folder = CommandLine.folder(1).appending(path: "statistics")
     func day(_ number: Int, _ hour: Int = 12) -> Date { Calendar.current.date(from: DateComponents(year: 2026, month: 12, day: number, hour: hour))! }
     let placed = Category.allCases.flatMap(\.subjects)
     expect("each training stands in one category", placed.count == Subject.allCases.count && Set(placed) == Set(Subject.allCases))
@@ -42,7 +42,7 @@ func expect(_ name: String, _ ok: Bool) { print(ok ? "ok  " : "BAD ", name); if 
     expect("a broken day does not take the others along", Statistics(folder).history(.notes).count == 2)
 
     // The time spent. Signs of practice so many seconds after noon.
-    let other = URL(fileURLWithPath: CommandLine.arguments[1]).appending(path: "times"), base = day(24)
+    let other = CommandLine.folder(1).appending(path: "times"), base = day(24)
     var p = Statistics(other.appending(path: "statistics"))
     func at(_ seconds: Double) -> Date { base.addingTimeInterval(seconds) }
     func spent(_ subject: Subject, _ number: Int = 24) -> Double { p.seconds(subject, on: day(number)) }
