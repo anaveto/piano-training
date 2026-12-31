@@ -27,7 +27,8 @@ struct Guide: Equatable {
     private static let skip = " “Skip” goes on without the answer, and nothing counts."
     /// Of new music. `isHeard`: it is found by ear.
     private static func stays(_ settings: Settings, isHeard: Bool = false) -> String {
-        settings.once ? "Each passage comes once, and then the next one, however it went." : "Over \(AtSight.easy)% right the first time, the next one comes. Otherwise it stays: in free tempo, then in time, and so on, until it is perfect once in time. After \(AtSight.most) rounds in time the next one comes in any case. Only the first time counts for your level." + (isHeard ? " It sounds before each round." : "") + " Skip leaves it."
+        let bars = settings.bars
+        return settings.once || bars.most == 1 ? "Each passage comes once, and then the next one, however it went." : "From \(bars.first)% right the first time, the next one comes. Otherwise it stays: in free tempo, then in time, and so on, until it is \(bars.enough) in time. After \(bars.most) rounds in time the next one comes in any case. Only the first time counts for your level." + (isHeard ? " It sounds before each round." : "") + " Skip leaves it."
     }
     private static let climb = "You work on it until it is done for the day. Perfect, it gets a little faster. After a mistake you play it without a beat some times, so that your hands learn it right, and then slower. When it was perfect again a couple of times, or had its time, it rests until tomorrow. A little every day: over days and weeks the tempo grows by itself."
 
@@ -214,14 +215,14 @@ struct Guide: Equatable {
             return own
         case .solo:
             guard let (_, way) = Solo.split(item) else { return nil }
-            let own = settings.solo, fours = way == .fours
+            let own = settings.solo, fours = way == .fours, bars = settings.bars
             return Guide("Improvisation: \(way.name.lowercased())", way.task, [
                 "What it is": "Making up a line while the chords go by. You learn it like a language: first copy, then speak.",
                 "1. Listen": fours || !own.listens ? nil : "The app plays a short line over the chords, once round. Then it counts you in: “Your turn in 4, 3, 2, 1” at the top of the page.",
                 "2. Copy": fours || own.matches == 0 ? nil : "Play the same line" + (own.along ? " together with the app" : "") + (own.writes ? ". It is on the staff, and its keys light up on the keyboard as they sound." : ". You find it by ear.") + " Any octave will do.",
                 "3. Your own": fours || own.frees == 0 ? nil : "The chords go on, and the line is yours. Keep going: a simple line without a gap is better than a clever one with holes. Repeat a bit of the line you copied, change its rhythm, turn it round.",
                 "Trading fours": fours ? "The app plays four bars, and the sign at the top counts you in. Then you answer with four, and so on." : nil,
-                "How it goes on": settings.once || !fours && own.matches == 0 ? nil : "If \(fours ? "it" : "the line you copied") was over \(AtSight.easy)% right the first time, the next one comes. Otherwise the same stays, in free tempo and in time in turn, until it is perfect once in time, for \(AtSight.most) rounds in time at most. Skip leaves it.",
+                "How it goes on": settings.once || bars.most == 1 || !fours && own.matches == 0 ? nil : "If \(fours ? "it" : "the line you copied") was \(bars.first)% right or more the first time, the next one comes. Otherwise the same stays, in free tempo and in time in turn, until it is \(bars.enough) in time, for \(bars.most) rounds in time at most. Skip leaves it.",
                 "Chord symbols": symbols + further,
                 "Which notes": way.details.prefix(1).uppercased() + way.details.dropFirst() + "." + (facts.shown == .notes ? " They are marked in blue on the keyboard on the page; the dark ones belong to the current chord." : "") + " Orange is what the app plays, green a key you play that fits, red one that does not.",
                 "What counts": fours ? "How many notes fit." : "How much of the line was right; whether your own went on without a gap; and how many of its notes fit. There are no marks for taste.",

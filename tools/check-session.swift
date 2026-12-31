@@ -1269,21 +1269,8 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
     }
 }
 
-/// New music: once with the beat, and the next one where that was easy; else the same in free tempo and with the beat in turn until it is perfect once.
+/// New music: once with the beat, and the next one where that was within the range; else the same in free tempo and with the beat in turn until enough of it is right. The numbers: PerfectTests.
 @MainActor func perfect() {
-    func way(_ shares: Double...) -> String {
-        var own = AtSight()
-        return shares.map { own.count($0); return own.isOver ? "next" : "stays" }.joined(separator: " ")
-    }
-    expect("90 of 100 stays, 91 is easy: \(way(0.9)), \(way(0.904)), \(way(0.91))", way(0.9) == "stays" && way(0.904) == "stays" && way(0.91) == "next")
-    expect("then a perfect one ends it, at the second, third and fourth try: \(way(0.5, 1)), \(way(0.5, 0.95, 1)), \(way(0.5, 0.95, 0.999, 1))", way(0.5, 1) == "stays next" && way(0.5, 0.95, 1) == "stays stays next" && way(0.5, 0.95, 0.999, 1) == "stays stays stays next")
-    expect("after four tries the next one comes: \(way(0.5, 0.95, 0.999, 0.8))", way(0.5, 0.95, 0.999, 0.8) == "stays stays stays next")
-    var broken = AtSight(); broken.breakOff(); broken.count(0.95)
-    let isStaying = !broken.isOver; broken.count(1)
-    expect("broken off, then 95 of 100 stays and a perfect one ends it", isStaying && broken.isOver)
-    var left = AtSight(); let stay = (0..<4).map { _ in left.breakOff(); return !left.isOver }
-    expect("broken off four times, then the next one: \(stay), \(left.words ?? "")", stay == [true, true, true, false] && left.words == "4 tries, on to the next one")
-
     let all: [(name: String, subject: Subject, set: (inout Settings) -> Void)] = [
         ("Sight reading, automatic", .keys, { $0.autoKeys = true }), ("Sight reading, chosen", .keys, { $0.autoKeys = false }),
         ("Lead sheets, heard first", .leads, { ($0.autoLeads, $0.listens) = (true, true) }), ("Lead sheets, chosen", .leads, { $0.autoLeads = false }),
@@ -1294,6 +1281,8 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
         func play(_ fails: Int, rounds stop: Int, once: Bool = false, isLate: Bool = false, leaves: Bool = false, breaks: Bool = false) -> (way: [String], odd: [String], reader: SightReader) {
             fresh(false)
             var settings = Settings(); own.set(&settings); (settings.options.dynamics, settings.once) = (.no, once)
+            // One wrong note is below it, however long the passage.
+            (settings.practiceLow, settings.practiceHigh) = (95, 100)
             // So the first key alone is too little, however short the passage is.
             if breaks { settings.leastPlayed = 100 }
             let (reader, _, _, hand) = session(own.subject, settings)
@@ -1435,7 +1424,7 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
                 if reader.playing != last {
                     turns.append(now.count - 1 - reader.playing)
                     // Only what stands on the page tells whether the check-up goes on, and near the end of its minutes how long that takes.
-                    let isLate = isBlock && (practice.block?.seconds ?? 0) + reader.open >= Double(60 * settings.practiceBlock) - 30
+                    let isLate = isBlock && (practice.block?.seconds ?? 0) + reader.open >= Double(60 * settings.practiceCheckUp) - 30
                     if isCheckUp, !reader.course.asksMore || isLate { open.insert(turns.count - 1) }
                     // Of one that is worked the last round that stands there tells what comes after it.
                     let isWorked = reader.turns[now.count - 1].map { !reader.runs[$0].climb.isOver } ?? false
@@ -1604,7 +1593,7 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
     var all = trainings.map { ($0.name, $0.subject, $0.isCheckUp, $0.part, false, $0.set) }
     all += [("technique, loudness", .technique, false, false, true, { _ in }), ("rhythm, an echo", .rhythm, false, false, false, { ($0.autoRhythm, $0.rhythm.kind) = (false, .echo) })]
     for (name, subject, isCheckUp, isPart, isLoudness, set) in all where CommandLine.arguments.count < 3 || name.hasPrefix(CommandLine.arguments[2]) {
-        let isRead = [.keys, .leads].contains(subject) || name.hasSuffix("echo")
+        let isRead = [.keys, .leads, .transposing].contains(subject) || name.hasSuffix("echo")
         if isRead, isCheckUp { continue }
         for way in isRead ? [PracticeRound.free] : [.free, .beat, .off] {
             fresh(isCheckUp); Pieces.shared = Pieces(home())
@@ -2225,9 +2214,11 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
             Clock.now = 2000; Speeds.shared = Speeds(isKept: false)
             var settings = Settings(); own.set(&settings); settings.options.dynamics = .no
             let (reader, _, _, hand) = session(own.subject, settings), course = reader.course
-            var plays = true, isOver = false, ended = 0
+            var plays = true, isOver = false, ended = 0, over = -1
             hand.change = { number, tick, key, hit in
                 let own = reader.passages[number], short = isShort(own, key, tick)
+                // It is judged as it ends, but where a note may still come: the last one is left out.
+                if way == "just over", over < 0, !own.isBefore, tick == own.piece.notes.filter({ $0.key > 0 && (own.hand == nil || $0.staff == own.hand) }).map(\.start).max() { return [] }
                 return plays ? [short ? Hit(key: hit.key, on: hit.on, off: (hit.on + hit.off) / 2) : hit] : []
             }
             (reader.isOver, reader.onEnd) = ({ _ in isOver }, { ended += 1 })
@@ -2241,7 +2232,6 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
             func judged() -> Int { reader.passages.prefix(reader.answered).filter { !$0.isBefore }.count }
             /// Over: it is judged in a moment.
             func isUp(_ own: Passage) -> Bool { !own.isBefore && own.isScheduled && Clock.now > own.end + 0.01 }
-            var over = -1
             if way == "just over" {
                 hand.go(Clock.now + 3000) { reader.phase == .stopped || reader.answered < reader.passages.count && isUp(reader.passages[reader.answered]) }
                 if reader.phase == .stopped { odd.append("\(way): it stopped"); continue }

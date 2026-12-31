@@ -248,7 +248,7 @@ final class Soloist {
         }
         exercise = chosen.map { made($0.progression, $0.way, $0.key, turn: number, tempo: tempo) }
         from = exercise?.first ?? 0
-        if exercise?.isAnswered == true, !settings.once, !isCheckUp { reading = AtSight() }
+        if exercise?.isAnswered == true, !settings.once, !isCheckUp { reading = AtSight(bars: settings.bars) }
     }
 
     /// The same line or the same fours for the same `turn`; the player's own line comes only the first time.
@@ -418,10 +418,12 @@ final class Soloist {
     private func finish(_ exercise: SoloExercise) {
         guard exercise.isPlayed(hits) else {
             guard reading != nil, hits.contains(where: { $0.beat > -0.55 && exercise.isUsers(max(0, $0.beat)) }) else { return report = "Nothing was played" }
+            reading!.bars = settings.bars
             reading!.breakOff()
-            return report = "Broken off: " + reading!.words!
+            return report = ["Broken off", reading!.words].compactMap { $0 }.joined(separator: ": ")
         }
         let hits = lasting(exercise), result = exercise.judged(hits, isWritten: settings.solo.writes), share = result.share, group = "\(exercise.progression.id):\(exercise.way.rawValue)", isFirst = reading?.isNew ?? true
+        reading?.bars = settings.bars
         reading?.count(result.line ?? share)
         // What it was the first time counts.
         if isFirst {

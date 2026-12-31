@@ -14,9 +14,9 @@ enum Effect: Int, Comparable {
         (.rules, "metronome earMetronome countdown divides divideBelow divideLeast divideMost judgeTiming timing judgeLength length judgeRests judgeWrongKeys levels leastPlayed reach shortest longest legato staccatoMost staccatoLeast nextShare leastShare aloneShare mostEarly repeatLift longShare yellow mistakeBeats strict fermatas verdictEverywhere verdictIn"),
         (.rules, "options.look options.clickBars options.silentBars options.accompanied options.sings options.rhythmOnly options.dynamics options.melody options.pedal options.melodyLeast"),
         (.made, "options.hands options.transposes options.shift"),
-        (.next, "once gap gapSame push clean tries goalDays stuckTurns partTurns stuckDays options.shaded"),
+        (.next, "once replayDone replayMost gap gapSame push clean tries goalDays stuckTurns partTurns stuckDays options.shaded"),
         (.none, "options.hidesPlayed options.hideBeats countWait ahead autoAhead weakBeat betweenBeat showsBar cursor scroll showsTask scoresBars saysWhy rightColor offColor wrongColor noteColors lineSize staffSize waitForPedal pedal firstWait motion hidden homeOpen correctsScans"),
-        (.none, "practiceLow practiceHigh practiceShort practiceBlock practiceLength practiceWithout practiceWithoutAreas leavesAreas practiceNew practiceOpen practiceGap practiceBreak practiceCard practiceStall placeShare"),
+        (.none, "practiceLow practiceHigh practiceShort practiceBlock practiceCheckUp practiceLength practiceWithout practiceWithoutAreas leavesAreas practiceNew practiceOpen practiceGap practiceBreak practiceCard practiceStall placeShare"),
         (.none, "practiceBack errors readings leftButton rightButton alsoPedal alsoLeft alsoRight verdictNear otherBreak breakLength noticeSeconds noticeHolds"),
         // Without a part where nothing is played by chord symbols or heard first; the trainings that have it name it below.
         (.none, "exact playsBass listens showsNew"),

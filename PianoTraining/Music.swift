@@ -283,8 +283,10 @@ struct Settings: Codable, Equatable {
     /// Beats between two exercises: where the key signature changes, and where it stays.
     var gap = 8
     var gapSame = 4
-    /// New music comes once each and goes on; else a passage stays until it is perfect once.
+    /// New music comes once each and goes on; else a passage that was below the target stays until it is this much right in time, for so many tries at most, the first one among them.
     var once = false
+    var replayDone = 95
+    var replayMost = 4
     /// Sight reading without a beat.
     var readsFree = false
     /// The countdown begins at the pedal, not when the sheet music opens.
@@ -423,6 +425,8 @@ struct Settings: Codable, Equatable {
     /// Automatic practice: minutes of a block at least and at most, minutes of a session (0: no end), and the trainings that it leaves out.
     var practiceShort = 3
     var practiceBlock = 5
+    /// Minutes that a check-up takes at most, alone, too.
+    var practiceCheckUp = 5
     var practiceLength = 0
     var practiceWithout: Set<String> = []
     /// Single areas that it leaves out, "rhythm.3:2"; new ones a day in each training; minutes until it suggests a break, 0 for never.
@@ -440,7 +444,7 @@ struct Settings: Codable, Equatable {
     /// Seconds that what comes next is announced; minutes without a gain after which a turn ends.
     var practiceCard = 4
     var practiceStall = 2
-    /// The check-up: per cent right that pass an exercise. Its time in Automatic practice is that of an area.
+    /// The check-up: per cent right that pass an exercise.
     var placeShare = 80
     /// Per cent right from which on an exercise is clean, and how often one is tried on a day until it is.
     var clean = 95
