@@ -50,6 +50,7 @@ struct EngravedPage {
         self.ink = ink
         lines = Self.lines(ink)
         let groups = Self.groups(Self.staves(ink), ink)
+        var taken: Set<CGPoint> = [], lost: [(system: Int, at: CGPoint)] = []
         for (index, staves) in groups.enumerated() {
             var reader = Reader(ink, staves, before: systems.last, metre: systems.isEmpty ? metre : systems.last?.metre)
             // What stands between two systems belongs to the nearer one.
@@ -57,6 +58,12 @@ struct EngravedPage {
             if index + 1 < groups.count { reader.reach.to = (staves.last!.bottom + groups[index + 1][0].top) / 2 }
             reader.others = (index > 0 ? [groups[index - 1].last!] : []) + (index + 1 < groups.count ? [groups[index + 1][0]] : [])
             systems.append(reader.system())
+            taken.formUnion(reader.taken)
+            lost += reader.lost.map { (index, $0) }
+        }
+        // Without it a note is a wrong one: exercise 9 of version 35.8 had D for the printed D flat, and nobody was told.
+        for (index, at) in lost where !taken.contains(at) {
+            systems[index].doubts.append((systems[index].edges.firstIndex { at.x < $0.to } ?? max(0, systems[index].edges.count - 1), "a sharp, flat or natural without its note"))
         }
     }
 
@@ -745,6 +752,8 @@ struct EngravedPage {
         }
 
         var signed: Set<Int> = []
+        /// The sharps, flats and naturals that a note here has, and those that none has.
+        private(set) var taken: Set<CGPoint> = [], lost: [CGPoint] = []
         /// Sharps and flats hold to the end of the bar, on their own line, and over a tie.
         private mutating func alter(_ edges: [Edge], _ keys: [(x: Double, sharps: Int)]) {
                         var before: [Int: [Int]] = [:]
@@ -753,8 +762,13 @@ struct EngravedPage {
                 guard case .accidental(let value)? = glyphs[index].sign, !keySigns.contains(glyphs[index].at) else { continue }
                 let glyph = glyphs[index]
                 let own = heads.indices.filter { let away = heads[$0].glyph.x - glyph.x; return away > 0.4 * gap && away < 5 * gap && abs(staves[heads[$0].staff].y(Double(heads[$0].place)) - glyph.y) < 0.25 * gap }.min { heads[$0].glyph.x < heads[$1].glyph.x }
-                guard let own, isOwn(glyph.y) || heads[own].glyph.x - glyph.x < 2.1 * gap, !edges.contains(where: { $0.from > glyph.x + glyph.width && $0.from < heads[own].glyph.x }) else { continue }
+                guard let own, isOwn(glyph.y) || heads[own].glyph.x - glyph.x < 2.1 * gap, !edges.contains(where: { $0.from > glyph.x + glyph.width && $0.from < heads[own].glyph.x }) else {
+                    // One above or below a turn or a trill is for the ornament.
+                    if isOwn(glyph.y), !glyphs.contains(where: { $0.isOrnament && abs($0.x - glyph.x) < 1.5 * gap && abs($0.y - glyph.y) < 4 * gap }) { lost.append(glyph.at) }
+                    continue
+                }
                 signed.insert(own)
+                taken.insert(glyph.at)
                 before[own, default: []].append(value)
             }
             var held: [Int: Int] = [:], last = -Double.infinity
