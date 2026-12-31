@@ -326,6 +326,27 @@ import Testing
         }
     }
 
+    /// A pause right after a press, while the next one is not begun: that one stands there again when it goes on, not the one that was left.
+    @Test(arguments: trainings, Level.allCases) func pausedAfterIt(_ subject: Subject, _ level: Level) async throws {
+        guard there(subject) else { return }
+        let day = day(subject)
+        if level == .hard { await go(20) { day.stands != nil }; day.press(.easy) }
+        await go(20) { day.isOpen }
+        let old = try #require(day.stands)
+        day.press(level)
+        await go(20) { day.stands != nil }
+        let new = try #require(day.stands)
+        #expect(new != old || subject == .keys, "\(old) stays")
+        day.engine.hold()
+        await go(5)
+        day.goOn()
+        await go(20) { day.stands != nil }
+        #expect(day.stands == new)
+        await day.play(60) { day.practice.stage != .training }
+        #expect(day.practice.stage != .training || day.stands != nil)
+        day.engine.stop()
+    }
+
     /// Ten presses as fast as a finger can: ten times another one, and nothing stands still.
     @Test(arguments: trainings) func tenInARow(_ subject: Subject) async throws {
         guard there(subject) else { return }
