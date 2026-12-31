@@ -156,7 +156,7 @@ enum Voicing: String, Codable, CaseIterable {
     /// `under`: for a tune, the keys that the left hand stays under. `bars`: the bars in which each chord stands; within one, neither hand goes where the other one has been.
     func voiced(_ chords: [Numeral], in key: MusicKey, start: Int = 0, under: [Int]? = nil, bars: [ClosedRange<Int>]? = nil, mixed: Bool = false) -> [[[Sheet.Pitch]]]? {
         /// The places that a chord can take after those before it, the best one first. `meets`: a hand goes where the other one has been in the same bar.
-        func options(_ number: Int, after out: [[[Sheet.Pitch]]], free: Bool = false) -> [(cost: Double, hands: [[Sheet.Pitch]], meets: Bool)] {
+        func options(_ number: Int, after out: [[[Sheet.Pitch]]], free: Bool = false, reach: Int = 0) -> [(cost: Double, hands: [[Sheet.Pitch]], meets: Bool)] {
             let chord = chords[number], forms = forms(chord.type, mixed: mixed).map { form in chord.bass.map { "\($0)" + form.dropFirst() } ?? form }
             let same = bars.map { bars in out.indices.filter { bars[$0].overlaps(bars[number]) }.map { out[$0] } } ?? []
             let floor = same.compactMap { $0[1].last?.key }.max() ?? 0, ceiling = same.compactMap { $0[0].first?.key }.min() ?? 127
@@ -164,7 +164,7 @@ enum Voicing: String, Codable, CaseIterable {
             for (index, form) in forms.enumerated() where free || !out.isEmpty || under != nil || index == start % forms.count {
                 let parts = form.split(separator: "|").map(String.init), left = places(parts[0], chord, key, staff: 1, under: under?[number], follows: !out.isEmpty), right = parts.count > 1 ? places(parts[1], chord, key, staff: 0, follows: !out.isEmpty) : [[]]
                 for low in left {
-                    for high in right where high.isEmpty || low.last!.key < high[0].key && isTogether(low, high) {
+                    for high in right where high.isEmpty || low.last!.key < high[0].key && isTogether(low.map(\.key), high.map(\.key), reach) {
                         let hands = [high, low]
                         let cost = (0...1).reduce(0.0) { sum, staff in
                             let own = hands[staff]
@@ -189,13 +189,14 @@ enum Voicing: String, Codable, CaseIterable {
             while first > 0, bars[first - 1].overlaps(bars[first]) { first -= 1 }
             first = max(first, number - 5)
             var found: (cost: Double, hands: [[[Sheet.Pitch]]])?
-            func go(_ next: Int, _ before: [[[Sheet.Pitch]]], _ cost: Double, free: Bool) {
+            func go(_ next: Int, _ before: [[[Sheet.Pitch]]], _ cost: Double, _ free: Bool, _ reach: Int) {
                 guard next <= number else { found = (cost, before); return }
-                for one in options(next, after: before, free: free) where !one.meets && cost + one.cost < found?.cost ?? .infinity { go(next + 1, before + [one.hands], cost + one.cost, free: free) }
+                for one in options(next, after: before, free: free, reach: reach) where !one.meets && cost + one.cost < found?.cost ?? .infinity { go(next + 1, before + [one.hands], cost + one.cost, free, reach) }
             }
-            // The first chord keeps its form if it can.
-            for free in [false, true] where found == nil { go(first, Array(out[..<first]), 0, free: free) }
-            out = found?.hands ?? out + [best.hands]
+            // The first chord keeps its form if it can; at last the hands lie further apart. Without a way they are not asked at all: a hand never goes where the other one has been.
+            for (free, reach) in [(false, 0), (true, 0), (true, 12)] where found == nil { go(first, Array(out[..<first]), 0, free, reach) }
+            guard let found else { return nil }
+            out = found.hands
         }
         return out
     }
@@ -221,7 +222,7 @@ enum Voicing: String, Codable, CaseIterable {
             guard names(keys(parts[1], 4)) == names(hands[0].map(\.key)) else { continue }
             guard near != [0] else { out.append(keys(parts[1], 4)); continue }
             guard names(low) == names(hands[1].map(\.key)) else { continue }
-            out += (3...7).map { keys(parts[1], $0) }.filter { low.last! < $0[0] && isTogether(low, $0) }.map { low + $0 }
+            out += (3...7).map { keys(parts[1], $0) }.filter { low.last! < $0[0] && (isTogether(low, $0) || $0[0] - low.last! == hands[0][0].key - hands[1].last!.key) }.map { low + $0 }
         }
         return out
     }
@@ -265,12 +266,12 @@ enum Voicing: String, Codable, CaseIterable {
     }
 
     /// The hands belong to one chord: no wider gap than an octave between them, and in Drop 2 the low note is the one that was taken out.
-    private func isTogether(_ low: [Sheet.Pitch], _ high: [Sheet.Pitch]) -> Bool { isTogether(low.map(\.key), high.map(\.key)) }
-    private func isTogether(_ low: [Int], _ high: [Int]) -> Bool {
+    /// `reach`: how many keys more they may lie apart.
+    private func isTogether(_ low: [Int], _ high: [Int], _ reach: Int = 0) -> Bool {
         switch self {
         case .drop2: low[0] + 12 > high[1] && low[0] + 12 < high[2]
-        case .spread: high[0] - low.last! <= 12
-        case .open, .upper: high[0] - low.last! <= 14
+        case .spread: high[0] - low.last! <= 12 + reach
+        case .open, .upper: high[0] - low.last! <= 14 + reach
         default: true
         }
     }
