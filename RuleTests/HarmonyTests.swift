@@ -51,6 +51,35 @@ import Testing
         #expect(report.hasPrefix("iiø7 V7♭9 i7 in Cm: 100% right"))
     }
 
+    /// They take turns, one a day, and a new one comes once each had its turn since the last new one, although none gets beyond 60 beats a minute.
+    @Test func aNewOneWhenEachHadItsTurn() throws {
+        var day = 0, turns: [String] = []
+        Speeds.shared = Speeds(isKept: false); Speeds.shared.today = { day }
+        let course = Course(.harmony, Settings(), scratch.appending(path: UUID().uuidString)), push = Settings().push
+        course.today = { day }; course.hasOneKey = true
+        while day < 40 {
+            course.begin()
+            let group = Harmony.group(course.next()), id = Course.id(harmony: group)
+            var climb = try #require(course.climb(harmony: group), "\(group) on day \(day)"), rounds = 0
+            while !climb.isOver, rounds < 100 {
+                var turn = Climb.Turn.free
+                if case .graded(let tempo) = climb.round { turn = tempo <= 60 ? .clean : .mistake }
+                rounds += 1
+                _ = climb.count(turn, push)
+                _ = Speeds.shared.keep(climb, of: id, clean: turn == .clean ? climb.clean.last : nil)
+            }
+            course.played(harmony: "\(group):\(climb.key)", share: 1, climb: climb)
+            turns.append(group)
+            day += 1
+        }
+        let new = turns.indices.filter { !turns[..<$0].contains(turns[$0]) }
+        for (last, next) in zip(new, new.dropFirst() + [turns.count]) { #expect(next - last <= Set(turns[...last]).count, "after day \(last): \(turns)") }
+        for (number, own) in turns.enumerated() {
+            guard let last = turns[..<number].lastIndex(of: own) else { continue }
+            #expect(Set(turns[..<last]).subtracting(turns[last..<number]).isEmpty, "\(own) on day \(number) before others: \(turns)")
+        }
+    }
+
     // MARK: One's own
 
     /// Chords that were played: each has its name, the last ones are taken back and played again, and then they come in one key after the other.
