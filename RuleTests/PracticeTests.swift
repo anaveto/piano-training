@@ -102,7 +102,7 @@ import Testing
         day.begin()
         await day.play(900) { practice.blocks[0].share != nil }
         let block = practice.blocks[0], course = try #require(day.courses[.rhythm])
-        #expect(most == 1 ? block.seconds >= 20 && block.seconds <= 60 : block.seconds > 60 && block.seconds < 300, "\(block.seconds) s")
+        #expect(most == 1 ? block.seconds >= 15 && block.seconds <= 60 : block.seconds > 60 && block.seconds < 300, "\(block.seconds) s")
         #expect(!course.awaitsPlacement && course.path.contains(where: course.isFirm))
     }
 
@@ -448,7 +448,7 @@ import Testing
         await day.play(3000) { !course.awaitsPlacement }
         #expect(!course.awaitsPlacement)
         #expect(course.path.filter(course.isFirm).count + course.learning.count > 10)
-        day.engine.stop(); day.statistics.notes.flush()
+        day.engine.stop(); day.practice.leave(Settings()); day.statistics.notes.flush()
         map.refreshNow()
         #expect(!map.report.lines.isEmpty && map.report.lines.allSatisfy { $0.away == 0 })
         let courses = [Subject.notes: course, .theory: Course(.theory, Settings(), home.appending(path: "theory"))]

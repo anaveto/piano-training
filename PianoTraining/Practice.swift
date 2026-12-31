@@ -90,9 +90,8 @@ final class Practice {
         guard blocks.isEmpty else { return }
         courses.values.forEach { $0.hasOneKey = true }
         write("start", strengths: strengths)
-        // The app was closed by the system or replaced in the middle of a block: it goes on.
-        if let open = Self.open(), let subject = Subject(rawValue: open.subject), let course = courses[subject], open.part.map(course.parts.contains) ?? true, comes(Area(subject: subject, part: open.part ?? "")), !(open.isCheckUp && course.waitsForKeys) {
-            blocks = [Block(id: 0, subject: subject, part: open.part, kind: open.isFree ? .free : open.isCheckUp ? .checkUp : .area, reason: "Goes on where it stopped", goesOn: true, seconds: open.seconds)]
+        if let own = Self.stopped(courses, without) {
+            blocks = [own]
             resumes = turnsOfDay.sessions(day).last?.field == blocks[0].field
             return write("choice", reason: "stopped before")
         }
@@ -105,6 +104,22 @@ final class Practice {
     private static func open() -> Open? {
         UserDefaults.standard.data(forKey: "openBlock").flatMap { try? JSONDecoder().decode(Open.self, from: $0) }.flatMap { $0.day == Statistics.name(.practice) ? $0 : nil }
     }
+    /// The app was closed by the system or replaced in the middle of a block: it goes on, while something is left of it.
+    private static func stopped(_ courses: [Subject: Course], _ without: Set<Subject>) -> Block? {
+        guard let open = open(), let subject = Subject(rawValue: open.subject), let course = courses[subject], comes(Area(subject: subject, part: open.part ?? ""), without) else { return nil }
+        let own = Block(id: 0, subject: subject, part: open.part, kind: open.isFree ? .free : open.isCheckUp ? .checkUp : .area, reason: "Goes on where it stopped", goesOn: true, seconds: open.seconds)
+        return canBegin(own, course) ? own : nil
+    }
+    /// There is something to ask or to play in it, and it is not switched off.
+    private static func canBegin(_ block: Block, _ course: Course) -> Bool {
+        let area = Area(subject: block.subject, part: block.part ?? "")
+        guard !area.isOff(course.settings), block.part.map(course.parts.contains) ?? true else { return false }
+        return switch block.kind {
+        case .checkUp: course.awaitsPlacement
+        case .area: course.isMidway(area.part) || course.hasWork(area.part)
+        case .free: !course.isSpent
+        }
+    }
     private func keep() {
         guard stage == .training, let block else { return UserDefaults.standard.removeObject(forKey: "openBlock") }
         let open = Open(day: Statistics.name(.practice), subject: block.subject.rawValue, part: block.part, isFree: block.kind == .free, isCheckUp: block.kind == .checkUp, seconds: block.seconds)
@@ -116,6 +131,11 @@ final class Practice {
         let old = self.settings, new = Self.steered(settings)
         guard new != old else { return }
         (self.settings, isChanged) = (new, true)
+        if stage == .card, let block, let course = courses[block.subject] {
+            course.adopt(new)
+            if !Self.canBegin(block, course) { nameAnother() }
+            return
+        }
         guard stage == .training, let block, let course = courses[block.subject] else { return }
         course.steer(Double(new.practiceLow) / 100...Double(new.practiceHigh) / 100, gently: blocks.count == 1)
         let area = Area(subject: block.subject, part: block.part ?? "")
@@ -173,6 +193,7 @@ final class Practice {
     static func needed(_ courses: [Subject: Course]) -> Need? {
         guard let settings = courses.values.first?.settings else { return nil }
         let without = notToday
+        if let own = stopped(courses, without) { return Need(subject: own.subject, part: own.part, kind: own.kind, strength: 0, reason: own.reason) }
         return arranged(courses, without) { Rota(courses: courses.filter { $0.key == .passages || !without.contains($0.key) }, all: courses, turns: .shared, settings: settings, without: without).next() }
     }
 
@@ -256,6 +277,14 @@ final class Practice {
         return answer()
     }
 
+    /// What the card names is what begins: with other settings or another keyboard that may be gone, and another one stands there at once.
+    private func nameAnother() {
+        let named = blocks.removeLast(), before = blocks
+        log.notice("\(named.title, privacy: .public) can no longer begin")
+        go()
+        if stage == .done { blocks = before }
+    }
+
     var total: Double { blocks.reduce(0) { $0 + $1.seconds } }
 
     /// Only a new session waits for the pedal: what follows in one comes as the next exercise of a training does.
@@ -264,11 +293,6 @@ final class Practice {
     /// The card was seen: the training stands there, and begins with the pedal unless this has `started` it on the card.
     func begin(started: Bool = false) {
         guard stage == .card, let block, let course = courses[block.subject] else { return }
-        if isChanged, Area(subject: block.subject, part: block.part ?? "").isOff(settings) {
-            // Switched off while its card stood there.
-            blocks.removeLast()
-            return go()
-        }
         waits = asksPedal && !started
         course.adopt(settings)
         course.focus(on: block.part)
@@ -427,7 +451,7 @@ final class Practice {
         if block.kind == .area { course.putAwayLeft(in: block.part, until: course.today()) }
         blocks[blocks.count - 1].share = share
         // Skipped or late: what was passed until then counts, and the training begins without the rest of it. With a smaller keyboard it stays as it is until the larger one is back.
-        if block.kind == .checkUp, !course.waitsForKeys { if !course.awaitsPlacement { course.finishPlacing() } else if !without.contains(block.home) { course.leaveCheckUp() } }
+        if block.kind == .checkUp, !course.waitsForKeys { if !course.awaitsPlacement { course.finishPlacing() } else if isEmpty || !without.contains(block.home) { course.leaveCheckUp() } }
         blocks[blocks.count - 1].learned = block.kind == .checkUp ? course.awaitsPlacement || course.waitsForKeys ? [] : [course.begins] : course.path.filter { course.isFirm($0) && !firm.contains($0) }.map(course.name)
         // Skipped before anything of it was finished it has not had its turn.
         if block.kind != .checkUp, ending == nil, !isEmpty, asked <= step(block) {

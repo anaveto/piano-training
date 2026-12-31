@@ -247,6 +247,7 @@ final class Course {
         path = (left.isEmpty ? there : left).enumerated().sorted { (places[$0.element] ?? order.count + $0.offset) < (places[$1.element] ?? order.count + $1.offset) }.map(\.element)
         place = Dictionary(uniqueKeysWithValues: path.enumerated().map { ($1, $0) })
         divide()
+        settleCheckUp()
         if [.harmony, .technique, .passages].contains(subject) { reopen() }
         fill()
     }

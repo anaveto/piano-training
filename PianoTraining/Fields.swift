@@ -155,7 +155,7 @@ struct Rota {
             guard subject == .solo, course.parts.contains(few.part), !few.isOff(settings), course.hasWork(few.part) else { return [] }
             return [need(course, few.part, .free, "Two notes, until you can read chord symbols")]
         }
-        if course.awaitsPlacement { return subject == .passages ? [] : [Practice.Need(subject: subject, part: nil, kind: .checkUp, strength: 0, reason: "Check-up: finds where to begin", last: -2)] }
+        if course.awaitsPlacement { return subject == .passages || Area(subject: subject, part: "").isOff(settings) ? [] : [Practice.Need(subject: subject, part: nil, kind: .checkUp, strength: 0, reason: "Check-up: finds where to begin", last: -2)] }
         var list = course.areas(new: settings.practiceNew, skipped: Set(course.parts.filter { skipped["\(subject.rawValue).\($0)"] != nil })).filter { Field($0.area) == field && ($0.area.isOwn || !without.contains($0.area.home)) }.map { own in
             var need = need(course, own.area.part, .area, "")
             // A new one has its turn when all others had theirs since the last new one.

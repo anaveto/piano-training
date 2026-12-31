@@ -127,6 +127,7 @@ struct HomeView: View {
             .onChange(of: Inbox.shared.file, initial: true) { if Inbox.shared.file != nil, !Inbox.shared.isOpen { opensPieces = true } }
         }
         .onChange(of: scenePhase) { if scenePhase == .active { midi.comeBack() } else if scenePhase == .background { midi.goAway() } }
+        .task(id: scenePhase == .active) { if scenePhase == .active { await Books.takeIncoming() } }
         .onChange(of: scenePhase == .active && midi.connected != nil && player.output == .iPad, initial: true) {
             player.playKeys($1)
         }

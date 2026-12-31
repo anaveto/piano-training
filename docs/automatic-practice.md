@@ -13,6 +13,7 @@ One tap on the home page, and the app leads through all trainings in many short 
 - **Something new.** The next new area of a training begins when all that were begun in it had their turn since the last new one, one a day at most.
 - **Bars that the player added.** Exercises from a photo, a piece or written by hand belong to technique, passages marked in a piece to pieces. They take turns with those of the app.
 - **Short days.** What a day did not reach comes first on the next one, and so does what the player left before anything of it was finished. On the same day that comes once more, after all others of its field.
+- **What is named is what begins,** on the first page and on the card. If the system closed the app in the middle of a training, that one goes on and is named there. If the settings or another keyboard take the named one away, the card names another one at once.
 - All these numbers can be set.
 - **What goes wrong in music**, such as octaves, a rhythm of 3 against 2 or a kind of chord, comes on the next turn of the training that helps with it.
 - **Chord symbols.** Progressions and Lead sheets begin as soon as the chords of their first exercise can be read. For `V I` in C these are two chords. Until then Improvisation has only two notes, the same over all chords.
@@ -57,6 +58,7 @@ In all other trainings 80 to 90% are to be right. Tempo and difficulty follow th
 - It takes five minutes at most, a setting, alone and in Automatic practice: no exercise begins that would go past it, as long as it is and at the pace of those before it. What was found counts. Pauses do not count, nor do exercises in which no key is pressed.
 - Each exercise is read in free tempo first, then graded. Sight reading, Transposition and Lead sheets begin with the beat, and what is played by ear goes on as at any other time.
 - The per cent say how much of it is done, by what is most likely asked still.
+- One that was left open goes on the next time. If nothing is left to ask, it is over, and the training begins.
 - It can be done again at any time. "Skip the check-up" leaves it out: the training begins with what was found until then.
 
 ## Starting and pausing
