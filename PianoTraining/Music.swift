@@ -442,6 +442,10 @@ struct Settings: Codable, Equatable {
     var practiceWithoutAreas: Set<String> = []
     /// Only in automatic practice.
     var leavesAreas = false
+    /// So many keys the keyboard in use has: what needs more waits (Room.swift). It comes with the keyboard (Keyboards.swift).
+    var keyCount = 88
+    /// And the largest one of those that are paired.
+    var mostKeys = 88
     var practiceNew = 1
     /// Per cent of the practice of a day that go to what was learned and comes back, at most.
     var practiceBack = 15
@@ -542,7 +546,10 @@ struct Settings: Codable, Equatable {
 
     static let allChords = 100_000
 
-    var notes: [Int] { (low...high).filter { keys.contains($0 % 12) } }
+    var notes: [Int] {
+        let all = (low...high).filter { keys.contains($0 % 12) }
+        return room.isWhole ? all : Set(all.map(room.near)).sorted()
+    }
 
     init() {}
 
@@ -668,10 +675,12 @@ struct Settings: Codable, Equatable {
     /// White keys of the middle octave, its black ones, two in a row, the octaves below and above, then more in a row.
     var noteItems: [String] {
         let octaves = [60, 48, 72, 36, 84, 24, 96, 12, 108].map { first in
-            [0, 4, 7, 2, 9, 5, 11, 6, 10, 3, 8, 1].map { first + $0 }.filter { $0 >= autoLow && $0 <= autoHigh }
+            [0, 4, 7, 2, 9, 5, 11, 6, 10, 3, 8, 1].map { first + $0 }.filter { $0 >= autoLow && $0 <= autoHigh && (room.isWhole || room.range.contains($0)) }
         }.filter { !$0.isEmpty }
         func rows(_ counts: ClosedRange<Int>) -> [String] { counts.filter { $0 <= autoCount }.map { "x\($0)" } }
-        return octaves[0].map(String.init) + rows(2...2) + octaves.dropFirst().joined().map(String.init) + rows(3...99)
+        // Notes that are set higher or lower than the keys there are wait for a keyboard that has them.
+        guard let first = octaves.first else { return [] }
+        return first.map(String.init) + rows(2...2) + octaves.dropFirst().joined().map(String.init) + rows(3...99)
     }
 
     /// One of the one and one of the other in turns, until one of them ends.

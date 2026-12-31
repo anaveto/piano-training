@@ -246,6 +246,8 @@ final class Speeds {
     /// `opened`: the day from which it makes room for others. `count`: how many turns it had in all.
     struct Record: Codable, Equatable {
         var turns: [Int] = [], isDone = false, due = 0, gap = 0, atGoal: Int? = nil, opened: Int? = nil, count: Int? = nil
+        /// Done in these keys alone: the keyboard had no room for the others. None: in all.
+        var only: [Int]? = nil
 
         /// For the log.
         func account(_ today: Int) -> String { "\(isDone ? "done" : gap > 0 ? "stuck" : "on its way"), \(count ?? 0) turns, \(atGoal ?? 0) days at its goal, the last tempos \(turns), again in \(due - today) days" }
@@ -270,6 +272,9 @@ final class Speeds {
     @ObservationIgnored var today: () -> Int = { Date.days(since: 2026) }
     @ObservationIgnored private let isKept: Bool
     @ObservationIgnored private var unfit: Set<String> = []
+    /// The same of what goes beyond the keys of the keyboard in use: with another one it comes again.
+    @ObservationIgnored private var lacking: Set<String> = []
+    @ObservationIgnored var room = Room.whole { didSet { if room != oldValue { lacking = [] } } }
 
     init(isKept: Bool = true) {
         var older: [String: Climb] = [:]
@@ -324,6 +329,9 @@ final class Speeds {
         unfit.insert("\(id):\(key)")
         climbs["\(id):\(key)"] = nil
     }
+    /// It keeps what it has.
+    func lacks(_ id: String, _ key: Int) { lacking.insert("\(id):\(key)") }
+    private func isUnfit(_ name: String) -> Bool { unfit.contains(name) || lacking.contains(name) }
     /// It had its time for today, all its keys together.
     func isLate(_ id: String, _ push: Push) -> Bool { push.minutes > 0 && climbs(today: id).reduce(0) { $0 + $1.seconds } >= Double(60 * push.minutes) }
 
@@ -332,7 +340,7 @@ final class Speeds {
     /// The key that is worked now: the one that is not at its end, and else, while there is time, the next one. Before the first key goes at the first tempo
     /// there is no other. Then come those that are much slower than the fastest one, a new one, and the one that waited longest.
     func nextKey(_ id: String, _ keys: [Int], most: Int = 400, per: Double = 1, _ push: Push) -> Int? {
-        let keys = keys.filter { !unfit.contains("\(id):\($0)") }, open = keys.filter { !rests(id, $0) }, all = climbs(today: id)
+        let keys = keys.filter { !isUnfit("\(id):\($0)") }, open = keys.filter { !rests(id, $0) }, all = climbs(today: id)
         if let own = all.first(where: { !$0.isOver && open.contains($0.key) }) { return own.key }
         guard !isLate(id, push) else { return nil }
         // The next one has its turn on the next day, whatever this one reached: first those that were never played, then the one that waited longest.
@@ -364,7 +372,7 @@ final class Speeds {
     /// What had its turn today, or rests for longer, is played all the same: nothing of it is kept. Those of its keys that came today, or else the one that waited longest,
     /// each once; `had`: "major:run:7", these were played so already.
     func climb(anyway id: String, _ keys: [Int], start: Int, most: Int = 400, per: Double = 1, had: Set<String>, _ push: Push) -> Climb? {
-        let open = keys.filter { !unfit.contains("\(id):\($0)") }, came = open.filter { climbs["\(id):\($0)"]?.day == today() }
+        let open = keys.filter { !isUnfit("\(id):\($0)") }, came = open.filter { climbs["\(id):\($0)"]?.day == today() }
         let all = came.isEmpty ? open.min { last["\(id):\($0)"]?.day ?? -1 < last["\(id):\($1)"]?.day ?? -1 }.map { [$0] } ?? [] : came
         guard let key = all.first(where: { !had.contains("\(id):\($0)") }) else { return nil }
         let own = last["\(id):\(key)"]
@@ -390,13 +398,14 @@ final class Speeds {
 
     /// An exercise of the automatic mode was put away: is it done, stuck, or on its way? `gaps`: the days until it comes back once it is done, at first, and after so many
     /// days and so many more that it was late. `stuck`: after so many turns that brought nothing it rests for so many days; `rounds`: it takes so many until each key had one. `isEnough`: it
-    /// makes room for others already, with which it takes turns. `days`: on so many days each key has to be clean at its tempo; none: it is not done yet, however fast.
-    func settle(_ id: String, _ keys: [Int], goal: Int, days: Int?, isEnough: Bool = false, gaps: (first: Int, next: (_ days: Int, _ late: Int) -> Int), stuck: (turns: Int, days: Int), rounds: Int = 1) {
+    /// makes room for others already, with which it takes turns. `days`: on so many days each key has to be clean at its tempo; none: it is not done yet, however fast. `onAll`: the keyboard has all 88 keys, and so the exercise all its keys.
+    func settle(_ id: String, _ keys: [Int], goal: Int, days: Int?, isEnough: Bool = false, gaps: (first: Int, next: (_ days: Int, _ late: Int) -> Int), stuck: (turns: Int, days: Int), rounds: Int = 1, onAll: Bool = true) {
         var record = records[id] ?? Record()
         let day = today(), before = record.count ?? record.turns.count
         let longer = record.gap > 0 ? gaps.next(record.gap, day - record.due) : gaps.first
         let isFast = keys.allSatisfy { tempo(id, $0) ?? 0 >= goal }, isThere = isFast && (record.isDone || days.map { days in keys.allSatisfy { last["\(id):\($0)"]?.goals ?? 0 >= days } } ?? false)
         if isFast { record.atGoal = (record.atGoal ?? 0) + 1 }
+        record.only = !isThere || onAll || record.isDone && record.only == nil ? nil : Set(keys).union(record.only ?? []).sorted()
         if isThere {
             record.gap = record.isDone ? longer : gaps.first
             (record.isDone, record.turns) = (true, [])
@@ -413,6 +422,15 @@ final class Speeds {
         record.due = day + max(1, record.gap)
         records[id] = record
         keepRecords()
+    }
+
+    /// It was done in the keys that a smaller keyboard has: with more of them it is at work again.
+    func reopen(_ id: String) {
+        guard var own = records[id] else { return }
+        (own.isDone, own.gap, own.due, own.only) = (false, 0, min(own.due, today()), nil)
+        records[id] = own
+        keepRecords()
+        log.notice("open again in more keys: \(id, privacy: .public)")
     }
 
     /// The last day on which each one was played in any key.

@@ -13,10 +13,10 @@ enum Effect: Int, Comparable {
     private static let all = words([
         (.rules, "metronome earMetronome countdown divides divideBelow divideLeast divideMost judgeTiming timing judgeLength length judgeRests judgeWrongKeys levels leastPlayed reach shortest longest legato staccatoMost staccatoLeast nextShare leastShare aloneShare mostEarly repeatLift longShare yellow mistakeBeats strict fermatas verdictEverywhere verdictIn"),
         (.rules, "options.look options.clickBars options.silentBars options.accompanied options.sings options.rhythmOnly options.dynamics options.melody options.pedal options.melodyLeast"),
-        (.made, "options.hands options.transposes options.shift"),
+        (.made, "options.hands options.transposes options.shift keyCount"),
         (.next, "once replayDone replayMost gap gapSame push clean tries goalDays stuckTurns partTurns stuckDays options.shaded"),
         (.none, "options.hidesPlayed options.hideBeats countWait ahead autoAhead weakBeat betweenBeat showsBar cursor scroll showsTask scoresBars saysWhy rightColor offColor wrongColor noteColors lineSize staffSize waitForPedal pedal firstWait motion hidden homeOpen correctsScans"),
-        (.none, "practiceLow practiceHigh practiceBlock practiceCheckUp practiceLength practiceWithout practiceWithoutAreas leavesAreas practiceNew practiceBreak practiceCard placeShare plan.between plan.round plan.technique plan.pieces plan.reading plan.improvising plan.ear plan.theory plan.rhythm"),
+        (.none, "practiceLow practiceHigh practiceBlock practiceCheckUp practiceLength practiceWithout practiceWithoutAreas leavesAreas practiceNew practiceBreak practiceCard placeShare mostKeys plan.between plan.round plan.technique plan.pieces plan.reading plan.improvising plan.ear plan.theory plan.rhythm"),
         (.none, "practiceBack errors readings leftButton rightButton alsoPedal alsoLeft alsoRight verdictNear otherBreak breakLength noticeSeconds noticeHolds"),
         // Without a part where nothing is played by chord symbols or heard first; the trainings that have it name it below.
         (.none, "exact playsBass listens showsNew"),
@@ -69,7 +69,7 @@ extension Settings {
     var values: [(path: String, value: any Equatable)] {
         Mirror(reflecting: self).children.flatMap { child -> [(String, any Equatable)] in
             let name = child.label!
-            guard ["options", "reading", "technique", "rhythm", "harmony", "leads", "transposing", "playing", "solo", "heard", "byEar", "theory"].contains(name) else { return [(name, child.value as! any Equatable)] }
+            guard ["options", "reading", "technique", "rhythm", "harmony", "leads", "transposing", "playing", "solo", "heard", "byEar", "theory", "plan"].contains(name) else { return [(name, child.value as! any Equatable)] }
             return Mirror(reflecting: child.value).children.map { ("\(name).\($0.label!)", $0.value as! any Equatable) }
         }
     }

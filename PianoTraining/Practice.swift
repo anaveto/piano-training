@@ -91,7 +91,7 @@ final class Practice {
         courses.values.forEach { $0.hasOneKey = true }
         write("start", strengths: strengths)
         // The app was closed by the system or replaced in the middle of a block: it goes on.
-        if let open = Self.open(), let subject = Subject(rawValue: open.subject), let course = courses[subject], open.part.map(course.parts.contains) ?? true, comes(Area(subject: subject, part: open.part ?? "")) {
+        if let open = Self.open(), let subject = Subject(rawValue: open.subject), let course = courses[subject], open.part.map(course.parts.contains) ?? true, comes(Area(subject: subject, part: open.part ?? "")), !(open.isCheckUp && course.waitsForKeys) {
             blocks = [Block(id: 0, subject: subject, part: open.part, kind: open.isFree ? .free : open.isCheckUp ? .checkUp : .area, reason: "Goes on where it stopped", goesOn: true, seconds: open.seconds)]
             resumes = turnsOfDay.sessions(day).last?.field == blocks[0].field
             return write("choice", reason: "stopped before")
@@ -329,7 +329,7 @@ final class Practice {
     private func ends(_ block: Block, _ course: Course, _ time: Double) -> Bool {
         if over(isLeft, "it was switched off") { return true }
         // Whatever it is, one of it comes.
-        if block.kind == .checkUp { return over(!course.awaitsPlacement, "the check-up is done") && follows(time) || asked > 0 && over(time + length(block, until: time) / 2 >= longest(block), Self.late) }
+        if block.kind == .checkUp { return over(course.waitsForKeys, "it waits for a keyboard with more keys") || over(!course.awaitsPlacement, "the check-up is done") && follows(time) || asked > 0 && over(time + length(block, until: time) / 2 >= longest(block), Self.late) }
         // What is begun is worked to its end: a rhythm, a progression, a round of questions.
         guard asked > 0, asked % step(block) == 0, !course.isPushing || course.turnsDone > turns else { return false }
         guard let next = next(time) else { return over(true, before + time >= most / 2 ? Self.late : "nothing is left of it today") }
@@ -426,9 +426,9 @@ final class Practice {
         if ending != nil, !isLeft, asked > 0, asked % step(block) == 0 { learn(block, until: blocks[blocks.count - 1].seconds) }
         if block.kind == .area { course.putAwayLeft(in: block.part, until: course.today()) }
         blocks[blocks.count - 1].share = share
-        // Skipped or late: what was passed until then counts, and the training begins without the rest of it.
-        if block.kind == .checkUp { if !course.awaitsPlacement { course.finishPlacing() } else if !without.contains(block.home) { course.leaveCheckUp() } }
-        blocks[blocks.count - 1].learned = block.kind == .checkUp ? course.awaitsPlacement ? [] : [course.begins] : course.path.filter { course.isFirm($0) && !firm.contains($0) }.map(course.name)
+        // Skipped or late: what was passed until then counts, and the training begins without the rest of it. With a smaller keyboard it stays as it is until the larger one is back.
+        if block.kind == .checkUp, !course.waitsForKeys { if !course.awaitsPlacement { course.finishPlacing() } else if !without.contains(block.home) { course.leaveCheckUp() } }
+        blocks[blocks.count - 1].learned = block.kind == .checkUp ? course.awaitsPlacement || course.waitsForKeys ? [] : [course.begins] : course.path.filter { course.isFirm($0) && !firm.contains($0) }.map(course.name)
         // Skipped before anything of it was finished it has not had its turn.
         if block.kind != .checkUp, ending == nil, !isEmpty, asked <= step(block) {
             skipped[need(block).id, default: 0] += 1
