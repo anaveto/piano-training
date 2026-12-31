@@ -77,15 +77,15 @@ import Testing
         guard subject != .keys || Bank.isThere else { return }
         let own = try Sitting(subject, #"{"rhythm":{"practice":"Off"}}"#), reader = own.reader
         func pause() throws {
-            try own.until { let own = $0.reader.passages[$0.reader.playing]; return $0.reader.phase == .playing && 4 * own.heard.count >= 3 * own.piece.notes.count }
+            try own.until { $0.reader.phase == .playing && $0.reader.passages[$0.reader.playing].isPlayed }
             #expect(subject != .rhythm || reader.accuracy != nil)
             reader.pause()
         }
         try pause()
         reader.onceMore(reader.passages[reader.playing])
-        #expect(reader.accuracy == nil)
         own.hand.again()
         reader.resume()
+        #expect(reader.phase == .playing && reader.accuracy == nil)
         try pause()
         reader.skip()
         #expect(reader.accuracy == nil)

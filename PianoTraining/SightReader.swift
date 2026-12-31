@@ -901,7 +901,6 @@ final class SightReader {
         // A practice round in free tempo would go on where it stood.
         if passages[place].isFree { passages[place].rewind() }
         current = row(at: 0)
-        reckon()
         tellClimb()
     }
 
@@ -2833,6 +2832,8 @@ final class SightReader {
         touched = Self.now
         current = row(at: from)
         (moved, counted) = (0, count)
+        // One that begins anew has no marks any more.
+        reckon()
         goOn()
     }
 
