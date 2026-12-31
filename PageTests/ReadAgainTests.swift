@@ -1,3 +1,4 @@
+import PDFKit
 import SwiftUI
 import Testing
 @testable import PianoTraining
@@ -82,6 +83,40 @@ import Testing
         try await app.see("No notes were found in the photo this time. Your piece stays as it is.", within: 60)
         #expect(bars == page.sheet.unslurred)
         keep(app, "old-photo-without-notes")
+        try await app.close()
+    }
+
+    /// Two pieces from before their reading was kept, from the same printed page, with bar 3 changed by the user. Of one the log still has the reading: at the start the app finds out by itself which bar is
+    /// the user's, and offers nothing. The other one is read again: bar 3 is offered, and nothing is changed.
+    @Test(.enabled(if: PhotoReader.isThere, "this copy of the app has no reader")) func piecesFromBefore() async throws {
+        let print = try PrintedScore(Made.sheet(8).written(over: nil), title: "Little tune", composer: "", paper: .a4, size: PrintedScore.size, fingers: [:], numbers: .lines)
+        let page = try #require(PDFDocument(data: print.pdf())?.page(at: 0)), picture = try #require(await ScorePages.picture(of: page))
+        let first = try await PhotoReader.read(1, from: "a printed page", progress: { _, _ in true }) { _ in picture }
+        var mine = first.sheet.confirmed
+        try #require(mine.bars.count == 8)
+        mine.bars[2].voices[0].events[1].pitches[0].step += 3
+        let photo = try #require(PhotoReader.joined(first.pages).jpegData(compressionQuality: 0.8))
+        for (id, number) in [("page", nil), ("logged", first.number)] {
+            var work = Work(id: id, sheet: mine, source: .picture)
+            work.photo = number
+            Pieces.shared.save(work)
+            Pieces.shared.save(picture: photo, of: id)
+        }
+        await PhotoReader.correctAgain()
+        let kept = try #require(await Pieces.shared.reading("logged"))
+        #expect(kept.changes == nil && kept.bars?.count == 8 && Pieces.shared["logged"]?.sheet == mine && Pieces.shared["logged"]?.corrected == ScanKept.now)
+        #expect(kept.bars.map { $0.indices.filter { bar in $0[bar] != mine.alike[bar] } } == [2], "by the page as it is kept, the user changed other bars")
+        #expect(await Pieces.shared.reading("page") == nil)
+
+        let app = try await open()
+        try await app.tap("Read the photo again")
+        try await app.wait(180, "what it reads otherwise") { app.says("The app now reads bar") }
+        keep(app, "read-again")
+        let changes = try #require(await Pieces.shared.reading("page")?.changes)
+        #expect(changes.contains { $0.bar == 2 } && changes.allSatisfy { !$0.isMade && $0.isOffer } && Pieces.shared["page"]?.sheet == mine, "\(changes.map(\.bar))")
+        try await app.tap("Leave all as it is")
+        try await app.wait(5, "it is settled") { !app.says("The app now reads bar") && !app.says("The app reads photos better") }
+        #expect(Pieces.shared["page"]?.sheet == mine)
         try await app.close()
     }
 }
