@@ -2,7 +2,8 @@ import SwiftUI
 
 /// Words one after the other, on as many lines as they need.
 struct Flow: Layout {
-    var gap: CGFloat = 8
+    /// `lines`: between two lines, where that is another one.
+    var gap: CGFloat = 8, lines: CGFloat?
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize { place(proposal.width ?? .infinity, subviews).size }
     func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
         for (view, point) in zip(subviews, place(bounds.width, subviews).points) { view.place(at: CGPoint(x: bounds.minX + point.x, y: bounds.minY + point.y), proposal: proposed(view, bounds.width)) }
@@ -13,7 +14,7 @@ struct Flow: Layout {
         var points: [CGPoint] = [], x: CGFloat = 0, y: CGFloat = 0, row: CGFloat = 0, widest: CGFloat = 0
         for view in views {
             let size = view.sizeThatFits(proposed(view, width))
-            if x > 0, x + size.width > width { (x, y, row) = (0, y + row + gap, 0) }
+            if x > 0, x + size.width > width { (x, y, row) = (0, y + row + (lines ?? gap), 0) }
             points.append(CGPoint(x: x, y: y))
             (x, row, widest) = (x + size.width + gap, max(row, size.height), max(widest, x + size.width))
         }

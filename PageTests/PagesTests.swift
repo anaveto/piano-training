@@ -43,6 +43,29 @@ import Testing
         }
     }
 
+    /// After months of practice the numbers are long and many patterns have mistakes: what is learned and the table of mistakes stay whole, beside another app and with larger text, too.
+    @Test(arguments: [820.0, 585, 400], [DynamicTypeSize.large, .xxLarge]) func longNumbers(_ width: Double, _ type: DynamicTypeSize) async throws {
+        let folder = URL.temporaryDirectory.appending(path: UUID().uuidString), days = folder.appending(path: "statistics")
+        try FileManager.default.createDirectory(at: days, withIntermediateDirectories: true)
+        let chords = Course(.chords, Settings(), folder.appending(path: "new")).path, patterns = Course(.technique, Settings(), folder.appending(path: "new")).path
+        var items: [String: Course.Item] = [:]
+        for chord in chords.prefix(1111) { items[chord] = Course.Item(); items[chord]!.stage = .known; items[chord]!.due = 99_999 }
+        let known = try JSONSerialization.jsonObject(with: JSONEncoder().encode(items))
+        try JSONSerialization.data(withJSONObject: ["version": 3, "asked": 9999, "times": [], "seen": [], "isPlaced": true, "items": known] as [String: Any]).write(to: folder.appending(path: "chords.json"))
+        let answers = (0..<30).map { ("keys \($0)", Tally(points: 1357.5 + Double($0), count: 2196)) } + patterns.enumerated().filter { $0.offset % 7 == 0 }.map { ("technique \($0.element)", Tally(points: 106.5, count: 1233)) }
+        try JSONEncoder().encode(Dictionary(answers) { first, _ in first }).write(to: days.appending(path: Statistics.name(Statistics.last(1)[0]) + ".json"))
+        let course = Course(.chords, Settings(), folder), statistics = Statistics(days)
+        #expect(course.standing.count > 30 && statistics.allTime(.technique).count > 8, "\(course.standing), \(statistics.allTime(.technique).count) patterns")
+        let drawn = Drawn(PaperList {
+            Section { CourseView(course: course) }
+            ForEach([Subject.keys, .technique], id: \.self) { subject in Section { ErrorsView(subject: subject, rows: 12, color: .red, showsProgress: .constant(false), showsAll: .constant(true)) } }
+        }.font(.title3).environment(statistics), CGSize(width: width, height: 1180)); defer { drawn.close() }
+        drawn.window.traitOverrides.preferredContentSizeCategory = UIContentSizeCategory(type)
+        if width < 600 { drawn.window.traitOverrides.horizontalSizeClass = .compact }
+        let cut = try await drawn.cutWords { _ in }
+        #expect(cut.isEmpty, "\(cut.sorted())")
+    }
+
     /// The look for cut words sees them: a guard that finds nothing anywhere would tell nothing.
     @Test func cutWordsAreSeen() async throws {
         let drawn = Drawn(VStack {

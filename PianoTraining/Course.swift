@@ -219,9 +219,23 @@ final class Course {
     var lacksKeys: Bool { (waitsForKeys || isCut) && isEmpty }
 
     func adopt(_ settings: Settings) {
-        self.settings = settings
         Speeds.shared.room = settings.room
         Returning.shared.share = settings.practiceBack
+        // A page takes them over as it opens, and all trainings as the settings open and close: thousands of items are listed only where that makes others.
+        let wanted = subject == .technique ? Pieces.shared.wanted : []
+        if subject == .passages || made.map({ $0.settings == settings && $0.wanted == wanted }) != true {
+            made = (settings, wanted)
+            list(settings, wanted: Set(wanted))
+        }
+        if [.harmony, .technique, .passages].contains(subject) { reopen() }
+        fill()
+    }
+
+    /// What the items were listed from: the settings, and of Technique the patterns that a passage asks for.
+    @ObservationIgnored private var made: (settings: Settings, wanted: [String])?
+
+    private func list(_ settings: Settings, wanted: Set<String>) {
+        self.settings = settings
         let (all, order) = switch subject {
         case .notes: (Settings.woven(settings.noteItems, settings.heard.path), settings.noteOrder)
         case .chords: (Self.chords(settings), settings.chordOrder)
@@ -236,7 +250,13 @@ final class Course {
         case .rhythm: (settings.rhythm.items, settings.rhythmOrder)
         case .passages: (Pieces.shared.items(on: settings.room).filter(settings.playing.takes), settings.passageOrder)
         }
-        if subject == .harmony { Voiced.measure(all, on: settings.room) { [weak self] in if let self { self.adopt(self.settings) } } }
+        if subject == .harmony {
+            Voiced.measure(all, on: settings.room) { [weak self] in
+                guard let self else { return }
+                made = nil
+                adopt(self.settings)
+            }
+        }
         // What needs more keys than there are waits for a keyboard that has them.
         let there = settings.room.isWhole ? all : all.filter { settings.room.takes($0, of: subject) }
         waitsForKeys = settings.keyCount < settings.mostKeys && (subject == .keys ? settings.keyCount < 61 : subject == .harmony ? settings.keyCount < 37
@@ -248,18 +268,16 @@ final class Course {
         let places = Dictionary(order.enumerated().map { ($1, $0) }) { first, _ in first }
         path = (left.isEmpty ? there : left).enumerated().sorted { (places[$0.element] ?? order.count + $0.offset) < (places[$1.element] ?? order.count + $1.offset) }.map(\.element)
         place = Dictionary(uniqueKeysWithValues: path.enumerated().map { ($1, $0) })
-        divide()
-        if [.harmony, .technique, .passages].contains(subject) { reopen() }
-        fill()
+        divide(wanted: wanted)
     }
 
-    private func divide() {
+    private func divide(wanted: Set<String>) {
         (parts, members, patterns, keysOf) = ([], [:], [:], [:])
         inKeys = [.harmony, .solo, .leads].contains(subject) ? Dictionary(grouping: path, by: group) : [:]
         if subject == .technique {
             // All keys of a pattern stand in one part; those of a passage that is practised come first.
             for item in path { if let (group, key) = Drill.split(item) { keysOf[group, default: []].append(key.rawValue) } }
-            let wanted = Set(Pieces.shared.wanted), ranks = Dictionary(uniqueKeysWithValues: keysOf.keys.map { ($0, Self.rank($0) - (wanted.contains($0) ? 100 : 0)) })
+            let ranks = Dictionary(uniqueKeysWithValues: keysOf.keys.map { ($0, Self.rank($0) - (wanted.contains($0) ? 100 : 0)) })
             for group in keysOf.keys.sorted(by: { (ranks[$0]!, $0) < (ranks[$1]!, $1) }) { patterns[Drill(group)!.family.rawValue, default: []].append(group) }
             parts = Drill.Family.allCases.map(\.rawValue).filter { patterns[$0] != nil } + [Area.dynamics]
         } else {

@@ -91,6 +91,12 @@ import Testing
         return (one as? UIView)?.subviews ?? []
     }
 
+    /// A page is still on its way in or out: until it is there iOS lets no touch through, though nothing on it moves any more.
+    private var isTurning: Bool {
+        func all(_ one: UIViewController) -> [UIViewController] { [one] + one.children.flatMap(all) + (one.presentedViewController.map(all) ?? []) }
+        return window.rootViewController.map(all)?.contains { $0.transitionCoordinator != nil } == true
+    }
+
     /// Until nothing moves any more and nothing more comes.
     func settle() async throws {
         for _ in 0..<200 where Self.midi.connected == nil && !Self.isAway {
@@ -102,7 +108,7 @@ import Testing
         for _ in 0..<100 {
             try await Task.sleep(for: .milliseconds(50))
             let now = controls.map { "\($0.name) \($0.frame)" }
-            same = now == last && !now.isEmpty ? same + 1 : 0
+            same = now == last && !now.isEmpty && !isTurning ? same + 1 : 0
             // All words are drawn anew, so that only those count that stand there now.
             if same == 2 { words.look += 1 }
             if same == 4 { return look() }

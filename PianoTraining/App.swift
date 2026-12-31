@@ -908,18 +908,16 @@ struct CourseView: View {
             // As many as have room with their names.
             if course.climbs { climbing } else {
                 ViewThatFits(in: .horizontal) {
-                    learning(most).fixedSize()
-                    if most > 2 { learning(most - 1).fixedSize() }
-                    if most > 1 { learning(1).fixedSize() }
-                    learning(min(1, most))
+                    HStack(spacing: 28) { learning(most) }.fixedSize()
+                    if most > 2 { HStack(spacing: 28) { learning(most - 1) }.fixedSize() }
+                    if most > 1 { HStack(spacing: 28) { learning(1) }.fixedSize() }
+                    Flow(gap: 28, lines: 14) { learning(min(1, most)) }
                 }
             }
-            // What comes next goes below where there is no room for it; the name of a piece needs the whole line.
+            // What has no room goes into the next line; the name of a piece needs a whole one.
             let next = told != nil ? nil : course.climbs ? course.newest : course.upcoming.map(course.name)
-            ViewThatFits(in: .horizontal) {
-                if !course.climbs { HStack(spacing: 28) { known; if let next { fact("Next", next) } }.fixedSize() }
-                VStack(alignment: .leading, spacing: 14) { HStack(spacing: 28) { known }; if let next { fact("Next", next) } }
-            }
+            Flow(gap: 28, lines: 14) { known; if !course.climbs, let next { fact("Next", next) } }
+            if course.climbs, let next { fact("Next", next) }
         }
         .lineLimit(1).minimumScaleFactor(0.7)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -941,40 +939,36 @@ struct CourseView: View {
     /// Technique and Pieces: exercises on the way to their tempo.
     private var climbing: some View {
         let work = course.atWork
-        return HStack(spacing: 28) {
+        return Flow(gap: 28, lines: 14) {
             Text("At work")
             ForEach(Array(work.prefix(3).enumerated()), id: \.offset) { fact($1.name, SkillReport.percent($1.share)) }
             if work.isEmpty { Text("Nothing yet").foregroundStyle(.secondary) }
             if work.count > 3 { Text("and \(work.count - 3) more").foregroundStyle(.secondary) }
-            Spacer(minLength: 0)
         }
     }
 
-    private func learning(_ count: Int) -> some View {
+    @ViewBuilder private func learning(_ count: Int) -> some View {
         let learning = now
-        return HStack(spacing: 28) {
-            Text("Learning")
-            ForEach(learning.prefix(count), id: \.self) { item in
-                let right = told?.steps[item] ?? course[item].steps
-                HStack(spacing: 10) {
-                    Text(course.short(item)).bold()
-                    if course.needed(item) > 8 {
-                        Text("\(right) of \(course.needed(item))").foregroundStyle(.secondary).monospacedDigit()
-                    } else {
-                        HStack(spacing: 5) {
-                            ForEach(0..<course.needed(item), id: \.self) {
-                                Circle().fill($0 < right ? Color.accentColor : Color.track).frame(width: 11, height: 11)
-                            }
+        Text("Learning")
+        ForEach(learning.prefix(count), id: \.self) { item in
+            let right = told?.steps[item] ?? course[item].steps
+            HStack(spacing: 10) {
+                Text(course.short(item)).bold()
+                if course.needed(item) > 8 {
+                    Text("\(right) of \(course.needed(item))").foregroundStyle(.secondary).monospacedDigit()
+                } else {
+                    HStack(spacing: 5) {
+                        ForEach(0..<course.needed(item), id: \.self) {
+                            Circle().fill($0 < right ? Color.accentColor : Color.track).frame(width: 11, height: 11)
                         }
                     }
                 }
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel("Learning \(course.name(item)): \(right) of \(course.needed(item))")
             }
-            if count == 0 { Text("Nothing new").foregroundStyle(.secondary) }
-            if learning.count > count, count > 0 { Text("and \(learning.count - count) more").foregroundStyle(.secondary) }
-            Spacer(minLength: 0)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("Learning \(course.name(item)): \(right) of \(course.needed(item))")
         }
+        if count == 0 { Text("Nothing new").foregroundStyle(.secondary) }
+        if learning.count > count, count > 0 { Text("and \(learning.count - count) more").foregroundStyle(.secondary) }
     }
 
     @ViewBuilder private var known: some View {
