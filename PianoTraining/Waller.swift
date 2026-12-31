@@ -566,7 +566,7 @@ final class Waller {
         let passage = Passage(piece, judged, tempo: own.quarters(next.tempo), hand: next.hand, extract: (own.id, course.subject.title, line.level), strict: strict, tapping: own.tapping(settings, begins, piece.ticks))
         if let free {
             log.notice("wall \(free, privacy: .public)")
-            return rounds.wait(passage.practice(isFree: true, keepsSecret: true, round: free))
+            return try await rounds.wait(passage.practice(isFree: true, keepsSecret: true, round: free), settings, look: settings.countWait)
         }
         log.notice("wall round \("\(self.phase)", privacy: .public) from=\(next.ticks.lowerBound) to=\(next.ticks.upperBound) hand=\(next.hand ?? 2) tempo=\(passage.tempo) way=\(self.both?.next?.way ?? 0)")
         // A new way needs a moment to be thought of; the groups of the trial follow each other.

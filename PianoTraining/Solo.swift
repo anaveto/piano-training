@@ -205,7 +205,7 @@ struct SoloExercise {
     var first: Double { isHeard ? -lead : -modelled }
     var counted: Double { Double(count) * pulse }
     /// As many beats as fill a time in quarter notes.
-    static func counted(_ time: Double, _ pulse: Double = 1) -> Int { Int((time / pulse).rounded(.up)) }
+    static func counted(_ time: Double, _ pulse: Double = 1) -> Int { Int((time / pulse - 0.001).rounded(.up)) }
     /// The app plays the line before the beats are counted.
     var isHeard: Bool { listened > 0 }
     func isUsers(_ beat: Double) -> Bool { way != .fours || step != .own || Int(beat / 16) % 2 == 1 }

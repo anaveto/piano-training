@@ -354,7 +354,7 @@ final class Fingerer {
         began = now
         if let free {
             log.notice("fingering \(free, privacy: .public)")
-            return rounds.wait(passage.practice(isFree: true, keepsSecret: true, round: free))
+            return try await rounds.wait(passage.practice(isFree: true, keepsSecret: true, round: free), settings, look: max(settings.countWait, settings.fingering.look))
         }
         log.notice("fingering round tempo=\(self.tempo) way=\(self.trial?.next?.way ?? 0) hand=\(line.hand ?? 2)")
         // Time to read whose fingers come.
@@ -528,9 +528,17 @@ final class RoundPlayer {
     }
     func clear() { (passage, isFree) = (nil, false) }
 
-    /// Without a beat.
-    func wait(_ passage: Passage) {
-        (self.passage, beat, isFree, held) = (passage, nil, true, [:])
+    /// Without a beat: it waits for the first key, at once or after a count-off where that is set.
+    func wait(_ passage: Passage, _ settings: Settings, look: Double) async throws {
+        (self.passage, beat, isFree, held) = (passage, nil, false, [:])
+        if settings.countsFree {
+            let (before, start) = countOff(passage, settings, look)
+            for number in (-before)..<0 { try await go(to: number, of: passage, from: start, settings) }
+            try await pause(start - now)
+            player.stopClicks()
+            beat = nil
+        }
+        isFree = true
         passage.free()
     }
     func done() {
@@ -541,11 +549,8 @@ final class RoundPlayer {
     /// Ends when the last note is over. `look`: seconds before the count.
     func play(_ passage: Passage, _ settings: Settings, look: Double) async throws {
         self.passage = passage
-        let before = max(1, settings.countdown), piece = passage.piece
-        player.startClicks(settings)
-        let start = now + 0.4 + look - passage.sounds(passage.beats[-before].tick) * passage.pace
+        let piece = passage.piece, (before, start) = countOff(passage, settings, look)
         passage.schedule(start: start, tick: passage.pace)
-        (beat, held) = (-before, [:])
         passage.tell(piece.notes.filter { $0.touch != .grace })
         for number in (-before)... {
             let own = passage.beats[number]
@@ -555,14 +560,7 @@ final class RoundPlayer {
                 try await pause(max(0.01, passage.start + passage.sounds(stop) * passage.pace - 0.02 - now))
                 _ = passage.stand(at: now, isStruck: false)
             }
-            let start = passage.start, at = start + passage.sounds(own.tick) * passage.pace
-            try await pause(at - 0.1 - now)
-            if number < 0 || settings.metronome {
-                player.click(at: at, strong: own.isStrong)
-                for tick in passage.ticks(after: number, settings) where tick < passage.fermatas.first ?? .max { player.click(at: start + passage.sounds(tick) * passage.pace, strong: false, between: true) }
-            }
-            try await pause(at - now)
-            beat = number
+            try await go(to: number, of: passage, from: passage.start, settings)
             passage.advance(to: now)
             passage.score(at: now)
         }
@@ -575,6 +573,26 @@ final class RoundPlayer {
         player.stopClicks()
         beat = nil
         try Task.checkCancellation()
+    }
+
+    /// How many beats come before the music, as many as fill the time that is set, and when the music begins.
+    private func countOff(_ passage: Passage, _ settings: Settings, _ look: Double) -> (beats: Int, start: Double) {
+        let beats = max(1, passage.beats.counted(settings.countdown, at: passage.pace))
+        player.startClicks(settings)
+        (beat, held) = (-beats, [:])
+        return (beats, now + 0.4 + look - passage.sounds(passage.beats[-beats].tick) * passage.pace)
+    }
+
+    /// Ends when that beat begins. Those before the music always sound.
+    private func go(to number: Int, of passage: Passage, from start: Double, _ settings: Settings) async throws {
+        let own = passage.beats[number], at = start + passage.sounds(own.tick) * passage.pace
+        try await pause(at - 0.1 - now)
+        if number < 0 || settings.metronome {
+            player.click(at: at, strong: own.isStrong)
+            for tick in passage.ticks(after: number, settings) where tick < passage.fermatas.first ?? .max { player.click(at: start + passage.sounds(tick) * passage.pace, strong: false, between: true) }
+        }
+        try await pause(at - now)
+        beat = number
     }
 
     func key(_ key: Int, _ down: Bool, at time: Double, velocity: Int) {

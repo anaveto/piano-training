@@ -214,12 +214,8 @@ final class Duettist {
     }
 
     private func go(_ exercise: OthersExercise, _ base: Double) async throws {
-        // One bar is counted off, or its half where it is long, at the tempo in which it begins.
-        let plan = exercise.plan, pulse = exercise.pulse(exercise.from + 1), bar = exercise.lines.count > 1 ? exercise.lines[1].tick - exercise.lines[0].tick : 1920
-        // Before an upbeat so much less.
-        let full = Int((Double(exercise.sheet.time(at: 0).ticks) / exercise.beat).rounded()), upbeat = exercise.from == 0 && bar < Double(full) * exercise.beat ? Int((bar / exercise.beat).rounded()) : 0
-        let beats = full - upbeat < 2 ? 2 * full - upbeat : full - upbeat, waits = exercise.cues.contains(exercise.moments.first?.tick ?? -1), begin = now + 0.6 + Double(beats) * pulse
-        for beat in 0..<beats { player.click(at: begin + Double(beat - beats) * pulse, strong: (beats + upbeat - beat) % full == 0) }
+        let plan = exercise.plan, pulse = exercise.pulse(exercise.from + 1), count = exercise.countOff(settings.countdown), beats = count.count, waits = exercise.cues.contains(exercise.moments.first?.tick ?? -1), begin = now + 0.6 + Double(beats) * pulse
+        for beat in 0..<beats { player.click(at: begin + Double(beat - beats) * pulse, strong: count[beat]) }
         /// The first tick of the performance is then.
         let zero = begin - plan.time(exercise.from)
         if !waits {
@@ -267,7 +263,7 @@ final class Duettist {
                 }
                 show(own, time)
                 // At a jump the first stage says what the partner did, a bar later.
-                if next < exercise.jumps.count, own.tick(time) > exercise.jumps[next].at + bar {
+                if next < exercise.jumps.count, own.tick(time) > exercise.jumps[next].at + exercise.firstBar {
                     if exercise.stage == 1 { surprise = "\(exercise.partner.prefix(1).uppercased())\(exercise.partner.dropFirst()) \(exercise.jumps[next].what)" }
                     next += 1
                 }

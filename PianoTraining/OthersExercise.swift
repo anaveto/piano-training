@@ -114,6 +114,14 @@ struct OthersExercise {
     var strokes: [Style.Beat] = [], groove = "", isSwung = false
     /// Seconds of a beat at a tick. The band keeps its tempo; where it swings, the halves of a beat are not equally long.
     func pulse(_ tick: Double) -> Double { step == .band ? beat / 8 / tempo : beat * plan.pace(tick) }
+    /// How long the first bar is, or the upbeat, in ticks.
+    var firstBar: Double { lines.count > 1 ? lines[1].tick - lines[0].tick : 1920 }
+    /// The count-off: as many beats as fill the time that is set, at the tempo in which it begins, each with whether a bar begins there. Before an upbeat the last bar is shorter by it.
+    func countOff(_ set: Int) -> [Bool] {
+        let full = Double(sheet.time(at: 0).ticks)
+        let whole = max(1, Int((full / beat).rounded())), upbeat = from == 0 && firstBar < full ? Int((firstBar / beat).rounded()) : 0
+        return (0..<max(1, SoloExercise.counted(Double(set), pulse(from + 1)))).reversed().map { ($0 + 1 + upbeat) % whole == 0 }
+    }
     var showsBreath: Bool { !breaths.isEmpty && !(step == .entries && stage == 3) }
 
     func leads(at tick: Double) -> Bool { leads.contains { $0.contains(tick) } }
