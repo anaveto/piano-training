@@ -6,7 +6,7 @@ import Testing
     typealias Spot = Engraving.Spot
     init() { begin() }
 
-    private static let quarters = "C5:4 D5:4 E5:4 F5:4", chords = "C3+G3:2 E3+G3:2"
+    private nonisolated static let quarters = "C5:4 D5:4 E5:4 F5:4", chords = "C3+G3:2 E3+G3:2"
     private func music(_ bars: Int, _ right: String = quarters, _ left: String = chords) -> Sheet {
         sheet([(0, Array(repeating: right, count: bars).joined(separator: " | ")), (1, Array(repeating: left, count: bars).joined(separator: " | "))])
     }
@@ -125,7 +125,8 @@ import Testing
         var old = own
         for bar in old.bars.indices { for sign in (old.bars[bar].signs ?? []).indices { old.bars[bar].signs![sign].line = nil } }
         let text = String(decoding: try JSONEncoder().encode(old), as: UTF8.self)
-        #expect(!text.contains("\"line\":\"") && (try JSONDecoder().decode(Sheet.self, from: Data(text.utf8))) == old)
+        #expect(!text.contains("\"line\":\""))
+        #expect(try JSONDecoder().decode(Sheet.self, from: Data(text.utf8)) == old)
         // Its file still says so: opened, it has its lines, also where a note was changed.
         old.bars[2].voices[0].events[0].pitches[0].step += 1
         var piece = Work(id: "old", sheet: old, source: .file)
@@ -140,7 +141,7 @@ import Testing
         _ = try piece.sheet.put("pedal", on: Pick(bars: 0..<2))
         Pieces.shared.save(piece)
         Pieces.shared.complete("old")
-        #expect(signs(try #require(Pieces.shared["old"]).sheet) == ["1:0 start", "2:1920 stop"])
+        #expect(try signs(#require(Pieces.shared["old"]).sheet) == ["1:0 start", "2:1920 stop"])
     }
 
     // MARK: On the page
