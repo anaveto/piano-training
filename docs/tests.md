@@ -10,9 +10,22 @@ What runs before a branch goes into `main`, and what before a version goes on th
 | **A page:** nothing covered, nothing over the edge, what it says in which state, what a touch on it does; upright and across | `PageTests/`, drawn in the app in the simulator with its data given, and touched in the app's own process | the scheme `Pages`: `tools/test.sh OUTPUT_DIR PageTests` |
 | **A way through the app** that is used often: page, sound, keyboard and files together | `UITests/`, by taps, at the piano's pace, at most 45 seconds, one case of each rule on it | the scheme `PianoTraining`: `tools/test.sh OUTPUT_DIR TEST...` |
 
-A new rule gets a rule test, a new page a drawing. A page test by taps comes only with a new way through the app. A test that goes names the one that now shows the same, and that one was seen to fail once with the fault put in.
+A new rule gets a rule test, a new page a drawing. A page test by taps comes only with a new way through the app.
 
-A test sets up what it needs: settings, saved pieces, the state of a page. It waits for what has to be there (`waitForExistence`, `settled`), not for a number of seconds.
+## Every test
+
+- **First a list of what can go wrong at the piano, in the words of whoever plays:** the usual case, the smallest and the largest, nothing at all, broken off half-way, what must stay as it was. Each line gets a test, one behaviour each; its name says which.
+- **The expected value is written out,** from what was asked for; not computed as the app does it, nor copied from its output.
+- **It has failed once,** without the change or with the fault put in, and then passes ten times in a row. A test that goes names the one that now shows the same.
+- **It sets up what it needs:** settings, saved pieces, the state of a page.
+
+## The same code, the same result
+
+- **Draws:** `begin()`, `Drawn` and `Visit` start all draws of app and test at a fixed number (`PianoTraining/Chance.swift`), and Swift goes through its sets in one order. `randomElement()`, `shuffled()` and `random(in:)` are written as ever; `SystemRandomNumberGenerator`, `drand48` and `arc4random` go past it and are not used.
+- **What a test is about, it names:** this tune, this key, this day. The fixed start is for what holds for every draw: when the app draws once more or once less, all later draws differ.
+- **Many draws** are a search of their own: `tools/draws.sh OUT FROM TO SUITE/TEST`. What it finds is mended, and that input, written out, becomes a test.
+- **It waits for what has to be there** (`go`, `waitForExistence`, `settled`), not for a number of seconds. Where the test shows that nothing comes, the reason stands beside the wait: `// fixed wait: why`.
+- **A test that fails is a finding,** about the app or about itself. It is not run again for a pass: `tools/draws.sh` or the named input shows it again, then the cause is mended.
 
 ## Rule tests
 
