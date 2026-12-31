@@ -469,6 +469,7 @@ private struct Foot: View {
             .monospacedDigit().frame(maxWidth: .infinity, alignment: .leading)
             if reader.phase != .stopped { SkipButton(course: reader.course, isCheckUp: reader.isCheckUp, action: reader.skip) }
             // The right pedal belongs to the music here.
+            if reader.asksAgain { DoneButton("Hear it again", pedal: settings.pedal == 64 && reader.course.subject != .notes ? nil : settings.pedal, action: reader.replay) }
             if reader.asksDone { DoneButton(reader.asksNext ? "Next movement" : "Done", pedal: settings.pedal == 64 ? nil : settings.pedal, action: reader.done) }
         }
         .padding(.horizontal, 20).frame(height: 72)

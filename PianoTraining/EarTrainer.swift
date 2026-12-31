@@ -61,6 +61,10 @@ final class EarTrainer: Asking {
     var hasBeat: Bool { part == .rows }
     var turn: Turn? { switch part { case .notes: notes.turn; case .short: short.turn; case .rows: rows.turn } }
     var takesTurns: Bool { true }
+    var asksDone: Bool { part == .rows && rows.asksDone }
+    func done() { rows.done() }
+    var asksAgain: Bool { part == .rows && rows.asksAgain }
+    func replay() { rows.replay() }
     var strays: Int { notes.strays + short.strays + rows.strays }
     /// In a pause, unless the question that waits there was missed.
     var isTold: Bool { notes.phase == .stopped && short.phase == .stopped && !notes.isMissed && !short.isMissed && (part != .rows || rows.phase != .playing && next == nil && !rows.isMissed) }
