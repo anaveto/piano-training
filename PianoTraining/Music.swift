@@ -516,6 +516,8 @@ struct Settings: Codable, Equatable {
 
     /// Beats counted down, and exercises ready ahead.
     var countdown = 4
+    /// Before what is played in free tempo, too, which has no beat to keep. By ear there is none in any case.
+    var countsFree = false
     var ahead = 4
     var autoAhead = 4
     /// How loud the other beats of a bar are, per cent of the first.

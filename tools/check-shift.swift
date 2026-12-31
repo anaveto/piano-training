@@ -1,6 +1,5 @@
 // Transposing by ear: what sounds is what has to be played, moved; every kind in its keys; played where it was heard is wrong; the steps come in their order, each time in another key; and Playing by ear loses nothing.
 //   tools/session/build.sh OUT tools/check-shift.swift -O     with the keys of tools/player.swift
-//   check-shift FOLDER, beside it the .leads and .scores and the folder `data`
 import Foundation
 import os
 
@@ -8,7 +7,7 @@ let log = Logger(subsystem: "check", category: "shift")
 setvbuf(stdout, nil, _IOLBF, 0)
 var bad = 0
 func expect(_ name: String, _ isRight: Bool, _ more: String = "") { print(isRight ? "ok  " : "BAD ", name, more); if !isRight { bad += 1 } }
-let root = URL(fileURLWithPath: CommandLine.arguments[1]).appending(path: "shift-\(ProcessInfo.processInfo.processIdentifier)")
+let root = ownFolder()
 UserDefaults.standard.register(defaults: ["checkUp": false])
 
 var t0 = Date()
@@ -286,6 +285,5 @@ do {
     expect("the more is known the more is taken as learned", firm[0] == 0 && firm[1] > 0 && firm[2] > firm[1], "\(firm)")
 }
 MainActor.assumeIsolated { weeks(); older(); checkUps() }
-try? FileManager.default.removeItem(at: root)
 print(bad == 0 ? "all right" : "\(bad) BAD")
 exit(bad == 0 ? 0 : 1)

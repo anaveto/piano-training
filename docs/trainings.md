@@ -236,7 +236,7 @@ By imitation first. The app plays bass and chords, and a short idea over them.
 - Ideas of one's own come where imitation went well: over that progression, in that key and with those notes. The next progression begins with copying again. “What you do with an idea” keeps to one of these from the beginning on, also in the automatic mode.
 - The ideas come from the tunes of Lead sheets, those first that many tunes have. Without these files the app makes them up.
 - The idea is only heard; a setting puts it on the staff. Without “Listen first” it is copied from the staff, or together with the app.
-- An idea to copy, and the four bars that answer the app's, stay until they go well, for four tries at most, as in Sight reading. In free tempo the app plays its part first, and then the player has all the time.
+- An idea to copy, and the four bars that answer the app's, stay until they go well, for four tries at most, as in Sight reading. In free tempo the app plays its part first, and then, without a count-off, the player has all the time.
 - While an idea is copied each key has the color of what it counts for: green within a third of a beat, yellow up to two thirds, red for a key that is not in it. After it the app says how many of its notes were right, and where it stands on the staff also which was the first that was not.
 - Ways to play: with two notes only; with the notes of each chord, over new chords one of them, then two, then all; with its scale; from third or seventh to third or seventh; in turn with the app every four bars, where the last bar of the app's four counts down to the player's; with a short motif that is carried through; or with altered scales over the chords that lead home.
 - From one chord up to all 81 progressions, in every key.

@@ -1,6 +1,6 @@
 // Leaving notes out: what counts on the extracts of the app, whether pages are found at every level and how long that takes, who passes and who does not,
 // and the order of the steps over eight weeks.
-//   tools/session/build.sh OUT tools/check-leave.swift; HOMEDIR=(an empty folder) CFFIXED_USER_HOME=(the same) OUT [rule [EVERY] | course | pages | players], beside it the .scores and a folder `data`, see Engraver.swift
+//   tools/session/build.sh OUT tools/check-leave.swift; OUT [rule [EVERY] | course | pages | players]
 import Foundation
 
 setvbuf(stdout, nil, _IOLBF, 0)
@@ -196,10 +196,9 @@ func beats() {
 
 /// Eight weeks with six pages a day: one step after the other, never harder than what bass and tune allow, an easier page of strong beats after a stop.
 @MainActor func weeks() {
-    let home = URL(fileURLWithPath: ProcessInfo.processInfo.environment["HOMEDIR"]!)
     for (own, most) in [(3.0, 5.0), (4, 6), (5, 7), (6, 9), (7, 10)] {
         for (name, start, gain) in [("quick", 0.75, 0.05), ("slow", 0.3, 0.03), ("never", 0.0, 0.0)] {
-            let folder = home.appending(path: UUID().uuidString), reading = Course(.keys, Settings(), folder), course = Course(.spare, Settings(), folder)
+            let folder = ownFolder(), reading = Course(.keys, Settings(), folder), course = Course(.spare, Settings(), folder)
             var day = 200, page = 0, firsts: [(step: String, day: Int)] = [], odd: [String] = [], skill: [String: Double] = [:], stops = 0, highest = 0.0, lowest = 10.0, due = false, again = 0
             (reading.today, course.today, course.reading) = ({ day }, { day }, reading)
             reading.reach(level: own)
@@ -234,7 +233,8 @@ func beats() {
 
 MainActor.assumeIsolated {
     let what = CommandLine.arguments.dropFirst().first
-    if what == nil || what == "rule" { beats(); rule(CommandLine.arguments.count > 2 ? Int(CommandLine.arguments[2])! : 40) }
+    if let what { needs(["rule", "course", "pages", "players"].contains(what) ? 1 : 0) }
+    if what == nil || what == "rule" { beats(); rule(CommandLine.arguments.count > 2 ? CommandLine.count(2) : 40) }
     if what == nil || what == "course" { weeks() }
     if what == nil || what == "pages" { pages() }
     if what == nil || what == "players" { shown(); players() }

@@ -10,10 +10,12 @@ func notes(_ text: Substring) -> [Note] {
     text.split(separator: " ").map { note in let parts = note.split(separator: ","); return Note(beat: Double(parts[0])!, key: Int(parts[1])!, length: Double(parts[2])!) }
 }
 
-for name in CommandLine.arguments.dropFirst() {
+for place in 1..<max(2, CommandLine.arguments.count) {
+    let name = CommandLine.arguments[place]
     var most = (0.0, 0.0), count = 0, same = 0
-    for line in try String(contentsOfFile: name, encoding: .utf8).split(separator: "\n") {
+    for line in CommandLine.text(place).split(separator: "\n") {
         let parts = line.split(separator: "|", omittingEmptySubsequences: false), size = parts[0].split(separator: " ")
+        if parts.count != 5 || size.count != 2 { stop("\(name) holds no pairs of tunes") }
         let own = SameTune.likeness(notes(parts[1]), notes(parts[2]), bars: Int(size[0])!, beats: Double(size[1])!)
         func value(_ part: Int) -> Double { Double(parts[part].trimmingCharacters(in: .whitespaces))! }
         most = (max(most.0, abs(own.opti3 - value(3))), max(most.1, abs(own.paired - value(4))))

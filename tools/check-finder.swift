@@ -1,7 +1,7 @@
 // Finding mistakes as it is asked, with the real clock and made-up answers by pedals and keys: each counts once, the answer stands nowhere before, a pause keeps the question,
 // the playing after it does not count, and a block ends between two questions; what is chosen by hand, a question that is left, an answer before the end, and one's own
 // playing of earlier days, of pieces and of takes.
-//   tools/session/build.sh OUT tools/check-finder.swift; HOMEDIR=(an empty folder) OUT, beside it what check-session.swift needs
+//   tools/session/build.sh OUT tools/check-finder.swift; OUT
 import Foundation
 
 setvbuf(stdout, nil, _IOLBF, 0)
@@ -245,7 +245,7 @@ func expect(_ name: String, _ ok: Bool, _ more: String = "") { if !ok { failed +
 /// One's own playing: a piece as the reader writes it down, and a take, today and on the day after.
 @MainActor func own() {
     settle()
-    let home = URL(fileURLWithPath: ProcessInfo.processInfo.environment["HOMEDIR"]!).appending(path: UUID().uuidString)
+    let home = ownFolder()
     var state: UInt64 = 7
     func next(_ most: Int) -> Int { state = state &* 6364136223846793005 &+ 1442695040888963407; return Int(state >> 33) % most }
     let high = ["C5", "D5", "E5", "F5", "G5", "A5", "B5"], low = ["C3", "D3", "E3", "F3", "G3", "A3"]

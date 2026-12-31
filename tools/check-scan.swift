@@ -17,7 +17,7 @@ func notes(_ sheet: Sheet) -> [(bar: Int, spot: CGPoint, key: Int)] {
     sheet.bars.enumerated().flatMap { bar, own in own.voices.flatMap { $0.events.flatMap { event in event.pitches.map { (bar, event.spot ?? .zero, $0.key) } } } }
 }
 
-let lines = try String(contentsOfFile: CommandLine.arguments[1], encoding: .utf8).split(separator: "\n").map { $0.components(separatedBy: "\t") }, folder = URL(fileURLWithPath: CommandLine.arguments[2])
+let lines = CommandLine.rows(1, 3), folder = URL(fileURLWithPath: CommandLine.arguments[2])
 var times: [Double] = [], count = 0, kinds: [String: Int] = [:]
 for line in lines {
     guard line.count == 3, let image = picture(line[1]), let file = FileManager.default.contents(atPath: line[2]) else { check(false, "no files for \(line[0])"); continue }

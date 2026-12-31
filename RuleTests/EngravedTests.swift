@@ -2,7 +2,9 @@ import CoreGraphics
 import Testing
 
 /// The notes of a PDF that a program for notes made, read from what it drew: bars of two staves, drawn here sign by sign as MuseScore places them.
-struct EngravedTests {
+@MainActor struct EngravedTests {
+    init() { begin() }
+
     /// Two staves with spaces of 5 points. Places count down from the top line, one for each line and each space.
     struct Drawing {
         var ink = EngravedInk(nothing: ())

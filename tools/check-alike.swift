@@ -1,12 +1,14 @@
 // Whether the places that differ are found where they are: a pianist's playing is changed in known bars and laid beside itself, and two pianists beside each other.
-//   check-alike PERFORMANCES.data REPERTOIRE.pieces [PIECES]     built with the files that tools/lay-performances.swift needs
+//   tools/session/build.sh OUT tools/check-alike.swift -O; check-alike PERFORMANCES.data REPERTOIRE.pieces [PIECES]
 import Foundation
 import os
 
 let log = Logger(subsystem: "alike", category: "alike")
-let store = Performances(URL(fileURLWithPath: CommandLine.arguments[1])), file = try! Data(contentsOf: URL(fileURLWithPath: CommandLine.arguments[2]), options: .mappedIfSafe)
+let store = Performances(CommandLine.file(1)), file = reading(CommandLine.arguments[2]) { try Data(contentsOf: CommandLine.file(2), options: .mappedIfSafe) }
+if store.order.isEmpty { stop("\(CommandLine.arguments[1]) holds no performances") }
+if file.count < 8 { stop("\(CommandLine.arguments[2]) is no file of pieces") }
 struct Entry: Decodable { let id: String, offset: Int, length: Int }
-let length = Int(UInt32(littleEndian: file.withUnsafeBytes { $0.loadUnaligned(fromByteOffset: 4, as: UInt32.self) })), entries = Dictionary(uniqueKeysWithValues: try! JSONDecoder().decode([Entry].self, from: file[8..<8 + length]).map { ($0.id, $0) })
+let length = Int(UInt32(littleEndian: file.withUnsafeBytes { $0.loadUnaligned(fromByteOffset: 4, as: UInt32.self) })), entries = reading(CommandLine.arguments[2]) { Dictionary(uniqueKeysWithValues: try JSONDecoder().decode([Entry].self, from: file.dropFirst(8).prefix(length)).map { ($0.id, $0) }) }
 
 /// The playing with these bars slower, louder or shorter struck; what comes after moves along.
 func changed(_ take: Take, _ ground: Ground, _ bars: Range<Int>, _ side: Shaping.Side) -> [Stroke] {
@@ -26,7 +28,7 @@ func changed(_ take: Take, _ ground: Ground, _ bars: Range<Int>, _ side: Shaping
 }
 
 var found: [Shaping.Side: (Int, Int)] = [:], behind = 0, selfs = 0, own = 0, pairs: [Int] = [], sides: [Shaping.Side: Int] = [:], part = (0, 0), times: [Double] = [], values: [Shaping.Side: [Double]] = [:]
-let most = CommandLine.arguments.count > 3 ? Int(CommandLine.arguments[3])! : 40, names = store.order, chosen = stride(from: 0, to: names.count, by: max(1, names.count / most)).map { names[$0] }
+let most = CommandLine.arguments.count > 3 ? CommandLine.count(3) : 40, names = store.order, chosen = stride(from: 0, to: names.count, by: max(1, names.count / most)).map { names[$0] }
 for piece in chosen {
     guard let entry = entries[piece], let text = try? (Data(file[entry.offset..<entry.offset + entry.length]) as NSData).decompressed(using: .lzma) as Data, let sheet = try? Sheet(file: text) else { continue }
     let ground = Ground(sheet), all = (store.all[piece] ?? []).prefix(4).compactMap { one -> Take? in

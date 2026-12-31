@@ -1,7 +1,7 @@
 // The course of a take (Performer.swift) with a clock and a keyboard of its own: what the first key begins, that no pedal ends it, the end after some silence, "Done" and leaving,
 // the page that goes dark, the places that are named, several pieces, the hall, the help, and that only the first take of a day is the cold one. Then what is chosen by hand:
 // a piece for One take, pieces that are not finished, any bars, nothing that happens, and the same music once more.
-//   tools/session/build.sh OUT tools/check-performer.swift; HOMEDIR=(an empty folder) OUT, beside it the .scores and a folder `data`, see Engraver.swift
+//   tools/session/build.sh OUT tools/check-performer.swift; OUT
 import Foundation
 
 setvbuf(stdout, nil, _IOLBF, 0)
@@ -17,7 +17,7 @@ func music(_ seed: Int) -> Sheet {
 }
 
 @MainActor func go() async {
-    let home = URL(fileURLWithPath: ProcessInfo.processInfo.environment["HOMEDIR"]!).appending(path: UUID().uuidString)
+    let home = ownFolder()
     (Pieces.shared, Takes.shared, Repertoire.shared) = (Pieces(home.appending(path: "pieces")), Takes(home.appending(path: "performing")), Repertoire(home))
     let takes = Takes.shared, statistics = Statistics(home.appending(path: "statistics")), player = Player()
     var today = 10, settings = Settings()

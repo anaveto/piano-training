@@ -10,7 +10,7 @@ let log = Logger(subsystem: "check", category: "perform")
 setvbuf(stdout, nil, _IOLBF, 0)
 var bad = 0
 func expect(_ name: String, _ isRight: Bool, _ more: String = "") { print(isRight ? "ok  " : "BAD ", name, more); if !isRight { bad += 1 } }
-let folder = URL(fileURLWithPath: CommandLine.arguments[1]), rounds = CommandLine.arguments.count > 2 ? Int(CommandLine.arguments[2])! : 200
+let folder = CommandLine.folder(1), rounds = CommandLine.arguments.count > 2 ? CommandLine.count(2) : 200
 
 /// A pianist: the tempo wavers and bends, chords are not quite together, and so many notes are left out, wrong or too many.
 struct Pianist {

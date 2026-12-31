@@ -382,7 +382,7 @@ func corrected(_ heard: Question, at place: Int, holds: Bool) -> Bool? {
     // The automatic mode, with players of different ears: what each gets right of a kind.
     for subject in [Subject.notes, .byEar, .theory] {
     for (name, ear) in [("a beginner", 0.0), ("someone in the middle", 5.0), ("a good ear", 8.0)] {
-        let folder = URL(fileURLWithPath: CommandLine.arguments[1]).appending(path: "\(subject.rawValue) \(name)")
+        let folder = CommandLine.folder(1).appending(path: "\(subject.rawValue) \(name)")
         try? FileManager.default.removeItem(at: folder)
         var day = 1, own = Settings()
         (own.byEar.showNew, own.heard.showNew) = (true, true)

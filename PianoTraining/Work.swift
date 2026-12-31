@@ -29,6 +29,8 @@ enum Turn: Equatable { case listen, soon(Int), play }
     func guide(_ settings: Settings) -> Guide?
     /// What is played now ends only when the player says so.
     var asksDone: Bool { get }
+    /// Nothing was played in it yet: the pedal pauses.
+    var awaitsKey: Bool { get }
     func done()
     /// What was heard is looked for: when the player says so, it is heard once more.
     var asksAgain: Bool { get }
@@ -53,6 +55,7 @@ extension Engine {
     var isTapped: Bool { get { false } set {} }
     var hasBeat: Bool { true }
     var asksDone: Bool { false }
+    var awaitsKey: Bool { false }
     func done() {}
     var asksAgain: Bool { false }
     func replay() {}
@@ -228,8 +231,8 @@ struct WorkPage: ViewModifier {
                 }
                 if running, engine.act(act) { return true }
                 guard act == .confirm else { return false }
-                // In free tempo it says that the round is over, or that what is looked for is to be heard once more: a pause is the button's there.
-                if !isOn || midi.pressed != 64 || !engine.usesRightPedal { if running, engine.asksDone { engine.done() } else if running, engine.asksAgain { engine.replay() } else { toggle() } }
+                // In free tempo it says, once a key was struck, that the round is over, or that what is looked for is to be heard once more: a pause is the button's there.
+                if !isOn || midi.pressed != 64 || !engine.usesRightPedal { if running, engine.asksDone, !engine.awaitsKey { engine.done() } else if running, engine.asksAgain { engine.replay() } else { toggle() } }
                 return true
             }
             .onAppear {
@@ -418,7 +421,7 @@ struct PedalRows: Rowed {
 
     var rows: some Part {
         Section {
-            Toggle("Wait for the pedal to start", "Nothing begins before you press the pedal. Off: the music begins by itself.", isOn: $settings.waitForPedal)
+            Toggle("Wait for the pedal to start", "Nothing begins before you press the play button or the pedal. Off: the music begins by itself.", isOn: $settings.waitForPedal)
             ActRow("Starts, pauses and confirms", "One press starts, the next one pauses. In free tempo it says that you are done with the round; by ear it plays you the same once more. It also takes a message away and goes on after a question. The right pedal only starts in trainings where it belongs to the music.", .confirm, $settings)
             ActRow("Left button", "Where two buttons stand on the page, as for your own verdict, it presses the left one.", .left, $settings)
             ActRow("Right button", "It presses the right one. While you play, the right pedal stays a pedal.", .right, $settings)
