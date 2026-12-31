@@ -179,10 +179,12 @@ struct CorrectTests {
         #expect(page.has("crescendo", right) && page.has("diminuendo", left) && !page.has("diminuendo", right) && !page.has("crescendo", left))
         /// From where to where in each hand, all parts of one put together.
         func shown(_ sheet: Sheet, _ staff: Int, _ kind: Piece.Sign.Kind) throws -> Int { try sheet.engraved(theEngraver).piece.signs.filter { $0.staff == staff && $0.kind == kind }.map { $0.end - $0.start }.reduce(0, +) }
-        #expect(try shown(page, 0, .louder) == 960 && shown(page, 1, .softer) == 4 * 1920 + 1920 && shown(page, 0, .softer) == 0 && shown(page, 1, .louder) == 0)
+        let ofRight = try [shown(page, 0, .louder), shown(page, 0, .softer)], ofLeft = try [shown(page, 1, .louder), shown(page, 1, .softer)]
+        #expect(ofRight == [960, 0] && ofLeft == [0, 5 * 1920])
         // Other programs give both the same number, and so did what the app kept before.
         let file = String(decoding: try page.file(), as: UTF8.self), same = file.replacing(#/(<wedge[^>]*number=")\d/#) { $0.output.1 + "1" }
-        #expect(same != file && (try Sheet(file: Data(same.utf8))).bars.map(\.signs) == page.bars.map(\.signs))
+        let read = try Sheet(file: Data(same.utf8))
+        #expect(same != file && read.bars.map(\.signs) == page.bars.map(\.signs))
         var kept = page
         for bar in kept.bars.indices { for place in (kept.bars[bar].signs ?? []).indices { kept.bars[bar].signs![place].number = 1 } }
         for _ in 1...2 {
