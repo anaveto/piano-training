@@ -43,7 +43,7 @@ while let line = readLine() {
                     let piece = try Sheet.engraved(music, layout, engraver, key: MusicKey(rawValue: sharps + 7))
                     guard piece.lines.count > 1 else { continue }
                     answer = "lines"
-                    let sounds = struck(music.root), heard = Set(piece.notes.filter { $0.key > 0 && $0.end > $0.start && $0.touch != .grace }.map { [$0.start, $0.key, $0.staff] })
+                    let sounds = struck(music.folded.root), heard = Set(piece.notes.filter { $0.key > 0 && $0.end > $0.start && $0.touch != .grace }.map { [$0.start, $0.key, $0.staff] })
                     if heard != sounds { throw Music.Unfit("other notes on two lines") }
                 }
             }

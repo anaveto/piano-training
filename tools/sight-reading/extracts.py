@@ -1,19 +1,20 @@
 """Cuts piano pieces (MusicXML) into extracts of four bars at their phrases, as MusicXML of their own.
 
 A phrase ends at a double bar, at the end of a slur, before a rest of both hands, after a long note of the melody. Where a
-piece begins with an upbeat, extracts may begin with one too. No extract goes over a repeat sign, a change of metre, or
-into a second ending. Out go fingerings, words and harmony; slurs, articulation, dynamics and pedal stay.
+piece begins with an upbeat, extracts may begin with one too. No extract goes over a repeat sign or into a second ending. A bar that
+is longer than its metre is divided where it can be, else it gets the metre that it has. Out go fingerings, words and harmony; slurs,
+articulation, dynamics and pedal stay.
 """
 import bisect, copy, re, sys, zipfile
 import xml.etree.ElementTree as ET
 from fractions import Fraction
+import clefs
 
 QUARTER = 480
 SEMITONES = dict(C=0, D=2, E=4, F=5, G=7, A=9, B=11)
 FIFTHS = 'FCGDAEB'
 SIGNS = {0: 'natural', 1: 'sharp', -1: 'flat', 2: 'double-sharp', -2: 'flat-flat'}
 KEPT_NOTATIONS = {'tuplet', 'articulations', 'ornaments', 'arpeggiate', 'fermata'}
-SPAN = 14       # semitones of one hand: a ninth
 
 
 class Unfit(Exception): pass
@@ -79,22 +80,33 @@ class Slurs:
 
 
 class Score:
-    def __init__(self, path, sings=False, voices=False):
+    def __init__(self, path, sings=False, piano=None, original=None, about=None, shared=False):
         """`sings`: a song; the parts above the piano are not printed, but their notes go along for the app to play.
-        `voices`: four of them, which the hands share as they can."""
-        self.shared = voices
-        if path.endswith('.mxl'):
-            z = zipfile.ZipFile(path)
-            root = ET.fromstring(z.read(next(n for n in z.namelist() if n.endswith(('.xml', '.musicxml')) and 'META' not in n)))
-        else: root = ET.parse(path).getroot()
+        `piano`: of several pianos the number of the one that is taken, from 0. `original`: the MuseScore file it was made from, for the clefs that got lost.
+        `about`: title and composer, where the score may be for two players; nothing for a collection of keyboard music. `shared`: four voices, which the hands share."""
+        self.shared = shared; root = clefs.load(path); self.mended = clefs.mend(root, original, about is not None)
         parts = [p for p in root.findall('part') if p.find('.//note/pitch') is not None]
         staves = [max([int(e.text) for e in p.iter('staves')] or [1]) for p in parts]
-        self.sung = []
+        self.sung = []; self.staves = 2
+        if piano is not None:
+            two = [i for i, n in enumerate(staves) if n == 2]
+            if piano >= len(two): raise Unfit(f'staves {staves}')
+            parts, staves = [parts[two[piano]]], [2]
+        # A line above or below the piano goes along, whatever it is called.
+        elif not sings and len(staves) > 1 and staves.count(2) == 1 and staves.count(1) == len(staves) - 1:
+            sings = True; at = staves.index(2); parts.append(parts.pop(at)); staves.append(staves.pop(at))
         if sings:
-            if len(parts) < 2 or staves[-1] != 2 or set(staves[:-1]) != {1}: raise Unfit(f'staves {staves}')
+            if staves != [2] and (len(parts) < 2 or staves[-1] != 2 or set(staves[:-1]) != {1}): raise Unfit(f'staves {staves}')
             for part in parts[:-1]: self.sung += self.voice(part)
             parts, staves = parts[-1:], staves[-1:]
-        if staves not in ([2], [1, 1]): raise Unfit(f'staves {staves}')
+        if len(staves) == 1 and staves[0] > 2: self.staves = staves[0]
+        elif staves not in ([2], [1, 1]): raise Unfit(f'staves {staves}')
+        if about and clefs.PLAYERS.search(about) and clefs.TWO_VOICES.search(about): raise Unfit('two instruments by name')
+        self.pair = staves == [1, 1] and about is not None
+        if self.pair:
+            names = {p.get('id'): p.findtext('part-name') or '' for p in root.iter('score-part')}
+            try: parts = clefs.hands(parts, [names.get(p.get('id'), '') for p in parts], about)
+            except clefs.TwoPlayers as e: raise Unfit(str(e))
         self.bars, self.items, self.marks, self.clefs, self.keys, self.words, self.slurs = [], [], [], [], [], [], []
         for number, part in enumerate(parts): self.read(part, number if len(parts) == 2 else None)
         self.items.sort(key=lambda i: i.start)
@@ -185,7 +197,40 @@ class Score:
             start += longest
         self.slurs += [(a, b) for a, b in slurs.found if a and b]
         self.end = round(start * QUARTER)
+        if staff in (None, 1): self.mend()
         if self.sung and abs(self.sings_until - self.end) > 2: raise Unfit('parts of different length')
+
+    def mend(self):
+        """The bars as they are counted: two parts of one bar become one, and a bar longer than its metre several, or one in the metre that it has."""
+        joined = []
+        for bar in self.bars:
+            before = joined[-1] if joined else None
+            if len(joined) > 1 and 0 < bar['length'] < bar['full'] and before['length'] + bar['length'] == bar['full'] and before['metre'] == bar['metre'] and before['fifths'] == bar['fifths'] and not (before['right'] or before['double'] or bar['left']):
+                before.update(length=bar['full'], double=bar['double'], right=bar['right'])
+            else: joined.append(bar)
+        long = [b for b in joined if b['length'] > b['full'] + 2]
+        if not long: self.bars = joined; return
+        sounding, end = [], 0
+        for a, b in sorted((i.start, i.end) for i in self.items if i.end > i.start and not (not i.sounds and i.notes[0].find('rest') is not None and i.notes[0].find('rest').get('measure') == 'yes')):
+            sounding.append((a, b))
+        starts = [a for a, _ in sounding]; widest = max((b - a for a, b in sounding), default=0)
+        def crossed(time): return any(b > time for a, b in sounding[bisect.bisect_left(starts, time - widest):bisect.bisect_left(starts, time)])
+        clean = {}
+        for b in long:
+            kind = (b['metre'], b['length']); inner = range(b['start'] + b['full'], b['start'] + b['length'], b['full'])
+            clean[kind] = clean.get(kind, True) and b['length'] % b['full'] == 0 and not any(map(crossed, inner))
+        self.bars = []
+        for b in joined:
+            if b['length'] <= b['full'] + 2: self.bars.append(b); continue
+            if clean[b['metre'], b['length']]:
+                for i in range(b['length'] // b['full']):
+                    last = (i + 1) * b['full'] == b['length']
+                    self.bars.append({**b, 'start': b['start'] + i * b['full'], 'length': b['full'], 'double': b['double'] and last, 'left': b['left'] and i == 0, 'right': b['right'] and last})
+                continue
+            unit = b['metre'][1]
+            while unit < 16 and b['length'] * unit % (4 * QUARTER): unit *= 2
+            if b['length'] * unit % (4 * QUARTER) == 0 and b['length'] * unit // (4 * QUARTER) < 256: b.update(metre=(b['length'] * unit // (4 * QUARTER), unit), groups=None, full=b['length'])
+            self.bars.append(b)
 
     # Where to cut
 
@@ -196,7 +241,7 @@ class Score:
             times[bar['start']] = i
             before = self.bars[i - 1] if i else None
             if bar['length'] < bar['full'] and (i == 0 or before['right'] or before['double']): upbeats.add(bar['full'] - bar['length'])
-            if bar['left'] or before and (before['right'] or before['metre'] != bar['metre']): walls.add(bar['start'])
+            if bar['left'] or before and before['right']: walls.add(bar['start'])
         for i, bar in enumerate(self.bars):
             if bar['length'] == bar['full']:
                 for offset in upbeats: times.setdefault(bar['start'] + offset, i)
@@ -240,19 +285,21 @@ class Score:
     def inside(self, a, b):
         first = self.bars.index(self.bar(a)); return [x for x in self.bars[first:first + 9] if a < x['start'] + x['length'] and x['start'] < b]
 
-    def windows(self, bars=4):
-        """The best row of extracts that do not overlap."""
-        scores, walls = self.nodes(); times = sorted(scores); where = {t: i for i, t in enumerate(times)}
+    def windows(self, bars=4, taken=(), wanted=()):
+        """The best row of extracts that do not overlap. `taken`: stretches that extracts have already, (from, to); `wanted`: where one should begin."""
+        scores, walls = self.nodes(); times = sorted(scores); where = {t: i for i, t in enumerate(times)}; place = {id(b): i for i, b in enumerate(self.bars)}
+        taken = sorted(taken); wanted = set(wanted)
         best = [(0, None)] * (len(times) + 1)
         for i in reversed(range(len(times))):
             best[i] = (best[i + 1][0], None)
             a = times[i]
             if a == self.end: continue
-            bar = self.bar(a); b = a + bars * bar['full']
-            if b not in where or any(a < w < b for w in walls): continue
-            inside = self.inside(a, b)
-            if any(x['length'] != x['full'] for x in inside[1:-1]) or len(inside) > bars + 1: continue
-            value = max(.3, 3 + scores[a] + scores[b]) + best[where[b]][0]
+            first = place[id(self.bar(a))]; offset = a - self.bars[first]['start']; inside = self.bars[first:first + bars]
+            b = self.end if first + bars == len(self.bars) and not offset else self.bars[first + bars]['start'] + offset if first + bars < len(self.bars) else None
+            if b not in where or any(a < w < b for w in walls) or any(x < b and a < y for x, y in taken): continue
+            if any(abs(x['length'] - x['full']) > 2 for x in inside): continue
+            changes = len({(x['metre'], x['fifths']) for x in inside}) > 1
+            value = max(.3, 3 + scores[a] + scores[b] - 2 * changes + 2 * (a in wanted)) + best[where[b]][0]
             if value > best[i][0]: best[i] = (value, b)
         out, i = [], 0
         while i < len(times):
@@ -287,40 +334,36 @@ class Score:
 
     # An extract
 
-    def cut(self, a, b, every=False):
-        """The music from a to b as a score of its own; raises Unfit for what the app cannot judge. `every`: also where small notes stand beside the piece, or one hand has little to play or nothing."""
+    def cut(self, a, b):
+        """The music from a to b as a score of its own; raises Unfit for what the app cannot judge. Its attribute `hands`: which one plays each staff, where there are three."""
         items = self.items[bisect.bisect_left(self.starting, a):bisect.bisect_left(self.starting, b)]
         ticks = lambda t: t - a
-        bars = self.inside(a, b)
-        for item in items:
-            if item.end > b: raise Unfit('note over the end')
-            for note in item.notes:
-                if note.find('notations/ornaments/tremolo') is not None: raise Unfit('tremolo')
-                if note.get('small') and not every: raise Unfit('small notes')
-        sound = [i for i in items if i.sounds and not i.grace and not i.notes[0].get('small')]
-        for staff in (1, 2):
-            spans = sorted((i.start, i.end) for i in sound for n in i.notes if int(n.findtext('staff') or 1) == staff)
-            filled, last = 0, a
-            for x, y in spans:
-                if y > last: filled += y - max(x, last); last = y
-            if filled * 2 < b - a and not every: raise Unfit('one hand empty')
-            chords = {}
-            for i in sound:
+        bars = self.inside(a, b); items = self.lanes(self.held(items, bars, b))
+        at = lambda n: int(n.findtext('staff') or 1)
+        # Of more than two staves those that have notes here.
+        own = {s: s for s in (1, 2)}
+        if self.staves > 2:
+            used = sorted({at(n) for i in items if i.sounds for n in i.notes})
+            if len(used) == 1: used = used + [used[0] + 1] if used[0] < self.staves else [used[0] - 1] + used
+            if len(used) > 3: raise Unfit('more than three staves')
+            own = {s: k for k, s in enumerate(used, 1)}; items = [i for i in items if at(i.notes[0]) in own]
+        staves = len(own)
+        if staves == 2 and not self.shared:
+            # One key for both hands now and then is struck by one of them; where it is so at half of the places, the left hand has nothing of its own.
+            struck = {s: {} for s in own}
+            for i in items:
                 for n in i.notes:
-                    if int(n.findtext('staff') or 1) == staff: chords.setdefault(i.start, []).append((midi(n), n.find('notations/arpeggiate') is not None))
-            for keys in chords.values():
-                if not self.shared and max(k for k, _ in keys) - min(k for k, _ in keys) > SPAN and not any(r for _, r in keys): raise Unfit('span')
-        if self.shared:
-            # What sounds together lies under two hands, whichever voices each of them takes.
-            for t in {i.start for i in sound}:
-                keys = sorted(midi(n) for i in sound if i.start <= t < i.end for n in i.notes)
-                if min(max(keys[at - 1] - keys[0], keys[-1] - keys[at]) for at in range(1, len(keys))) > SPAN if len(keys) > 1 else False: raise Unfit('span')
+                    if i.sounds and not i.grace and not any(t.get('type') == 'stop' for t in n.findall('tie')): struck[at(n)].setdefault(i.start, set()).add(midi(n))
+            upper, lower = struck.values(); both = upper.keys() & lower.keys(); same = sum(bool(upper[t] & lower[t]) for t in both)
+            if same >= 3 and 2 * same >= len(both): raise Unfit('both hands on the same keys')
         # Copies, without what does not belong here.
         copies = {}
         for item in items:
             for note in item.notes:
                 n = copy.deepcopy(note); copies[id(note)] = n
                 if note.get('small') and n.find('cue') is None: n.insert(0, ET.Element('cue'))
+                if staves != 2 or own != {1: 1, 2: 2}:
+                    if n.find('staff') is not None: n.find('staff').text = str(own[at(note)])
                 for key in list(n.attrib): del n.attrib[key]
                 for e in list(n):
                     if e.tag in ('lyric', 'accidental', 'play', 'listen', 'instrument', 'footnote', 'level', 'tie', 'notehead', 'notehead-text'): n.remove(e)
@@ -358,7 +401,8 @@ class Score:
         root = ET.Element('score-partwise', version='4.0')
         ET.SubElement(ET.SubElement(ET.SubElement(root, 'part-list'), 'score-part', id='P1'), 'part-name')
         part = ET.SubElement(root, 'part', id='P1')
-        marks = self.directions(a, b)
+        marks = [(time, own[staff], kind, place) for time, staff, kind, place in self.directions(a, b) if staff in own]
+        clefs = [(time, own[staff], clef) for time, staff, clef in self.clefs if staff in own]
         # Under an octave line the notes are written an octave off; `key` keeps what sounds. engrave.py draws the line.
         octaves, begun = [], {}
         for time, staff, kind, _ in marks:
@@ -377,7 +421,7 @@ class Score:
                 if n.find('pitch') is None: continue
                 n.set('key', str(midi(n)))
                 for start, stop, staff, up in octaves:
-                    if start <= ticks(item.start) < stop and int(n.findtext('staff') or 1) == staff + 1: n.find('pitch/octave').text = str(int(n.findtext('pitch/octave')) - up)
+                    if start <= ticks(item.start) < stop and at(n) == staff + 1: n.find('pitch/octave').text = str(int(n.findtext('pitch/octave')) - up)
         fifths = bars[0]['fifths']
         for index, bar in enumerate(bars):
             begin, end = max(a, bar['start']), min(b, bar['start'] + bar['length'])
@@ -391,9 +435,9 @@ class Score:
                 time = ET.SubElement(head, 'time'); ET.SubElement(time, 'beats').text, ET.SubElement(time, 'beat-type').text = map(str, bar['metre'])
                 if bar['groups']: time.set('groups', bar['groups'])
             if index == 0:
-                ET.SubElement(head, 'staves').text = '2'
-                for staff in (1, 2):
-                    clef = [c for t, s, c in self.clefs if s == staff and t <= a]
+                ET.SubElement(head, 'staves').text = str(staves)
+                for staff in range(1, staves + 1):
+                    clef = [c for t, s, c in clefs if s == staff and t <= a]
                     self.clef(head, clef[-1] if clef else None, staff)
             if len(head) == 0: measure.remove(head)
             now = begin
@@ -404,10 +448,10 @@ class Score:
             voices = sorted({i.voice for i in items if begin <= i.start < end}, key=lambda v: (min(i.staff for i in items if i.voice == v and begin <= i.start < end), int(v) if v.isdigit() else 0))
             # A change of clef goes into the voice that has a note at that time.
             changes = {}
-            for t, s, c in self.clefs:
+            for t, s, c in clefs:
                 if not begin <= t < end or t == a: continue
                 rows = {v: [i for i in items if i.voice == v and begin <= i.start < end] for v in voices}
-                mine = [v for v in voices if rows[v] and rows[v][0].staff == s] or voices
+                mine = [v for v in voices if rows[v] and own.get(rows[v][0].staff) == s] or voices
                 # Best where the note before ends there: behind a gap it would stand too early.
                 voice = next((v for v in mine if any(i.start == t for i in rows[v]) and any(i.end == t and not i.grace for i in rows[v])), None) or next((v for v in mine if any(i.start == t for i in rows[v])), next((v for v in mine if not any(i.start < t < i.end for i in rows[v])), mine[0]))
                 changes.setdefault(voice, []).append((t, s, c))
@@ -416,7 +460,6 @@ class Score:
                 row = [i for i in items if i.voice == voice and begin <= i.start < end]
                 turns = sorted(changes.get(voice, []), key=lambda c: c[0])
                 for item in row:
-                    if item.start < now: raise Unfit('voice over itself')
                     while turns and turns[0][0] <= item.start:
                         time, staff, clef = turns.pop(0)
                         if time > now: move(time)
@@ -434,10 +477,10 @@ class Score:
                     if time > now: move(time)
                     self.clef(ET.SubElement(measure, 'attributes'), clef, staff)
             # A hand that has nothing in a bar, not even a rest that is seen, gets one.
-            for staff in (1, 2) if every else ():
-                if any(int(n.findtext('staff') or 1) == staff for i in items if begin <= i.start < end for n in i.notes): continue
+            for staff in range(1, staves + 1):
+                if any(own[at(n)] == staff for i in items if begin <= i.start < end for n in i.notes): continue
                 move(begin); note = ET.SubElement(measure, 'note'); ET.SubElement(note, 'rest', measure='yes'); now = end
-                for tag, value in (('duration', ticks(end) - ticks(begin)), ('voice', 20 + staff), ('staff', staff)): ET.SubElement(note, tag).text = str(value)
+                for tag, value in (('duration', ticks(end) - ticks(begin)), ('voice', 40 + staff), ('staff', staff)): ET.SubElement(note, tag).text = str(value)
             for time, staff, kind, placement in marks:
                 if not (begin < time <= end if kind.get('type') in ('stop', 'discontinue') else begin <= time < end): continue
                 move(time)
@@ -447,18 +490,57 @@ class Score:
             if bar['double'] and end < b:
                 line = ET.SubElement(measure, 'barline', location='right'); ET.SubElement(line, 'bar-style').text = 'light-light'
         self.signs(part, fifths=bars[0]['fifths'])
+        # The middle one of three staves goes to the hand that has less far to reach then.
+        if staves > 2: root.set('hands', min(('0 0 1', '0 1 1'), key=lambda h: reach(root, h)))
         for e in root.iter(): e.tail = None; e.text = (e.text or '').strip() or None
         return root
 
+    @staticmethod
+    def held(items, bars, b):
+        """The items, where one goes over the end of its bar as long as the bar goes on: a rest, or a note whose length can be written."""
+        edges = [x['start'] for x in bars if x['start'] <= b] + [min(b, bars[-1]['start'] + bars[-1]['length'])]; out = []
+        for item in items:
+            end = edges[bisect.bisect_right(edges, item.start)] if item.start < edges[-1] else b
+            if item.grace or item.end <= end: out.append(item); continue
+            notes, length = [copy.deepcopy(n) for n in item.notes], Fraction(end - item.start, QUARTER); plain = next(((k, d) for k, x in Clock.kinds.items() for d in (0, 1, 2) if x * (2 - Fraction(1, 2 ** d)) == length), None)
+            if item.sounds and (plain is None or any(n.find('time-modification') is not None for n in notes)): raise Unfit('note over the end')
+            for n in notes:
+                for e in n.findall('dot') + ([] if item.sounds else n.findall('type')) + n.findall('beam') + [e for e in n.findall('tie') if e.get('type') == 'start']: n.remove(e)
+                if item.sounds: n.find('type').text = plain[0]
+                if item.sounds or plain:
+                    if n.find('type') is None: ET.SubElement(n, 'type').text = plain[0]
+                    at = list(n).index(n.find('type')) + 1
+                    for _ in range(plain[1]): n.insert(at, ET.Element('dot'))
+            new = Item(item.start, end, item.voice, notes, False); new.whole = item; out.append(new)
+        return out
+
+    @staticmethod
+    def lanes(items):
+        """The items, each voice without anything over itself: what lies over the note before it has a voice of its own. A rest beside notes says nothing."""
+        last, more, out = {}, {}, []
+        for item in items:
+            before = last.get(item.voice)
+            if item.grace or not before or item.start >= before.end: pass
+            elif not item.sounds: continue
+            elif not before.sounds: out.remove(before)
+            else:
+                own = more.setdefault(item.voice, []); free = next((k for k, end in enumerate(own) if end <= item.start), len(own))
+                own[free:free + 1] = [item.end]; new = Item(item.start, item.end, f'{50 + 10 * free + int(item.voice) % 10}', item.notes, False); new.whole = getattr(item, 'whole', item); out.append(new)
+                continue
+            if not item.grace: last[item.voice] = item
+            out.append(item)
+        return out
+
     def curves(self, items, a, b):
         """The slurs of an extract, [(first item, last item, number)]: what goes over an edge is cut there."""
-        inside, spans, used, out = set(map(id, items)), {}, [], []
+        inside, spans, used, out = {id(getattr(i, 'whole', i)): i for i in items}, {}, [], []
         for x, y in self.slurs:
+            x, y = inside.get(id(x), x), inside.get(id(y), y)
             if y.start < a or x.start >= b: continue
             # In the voice of the end that is inside; Verovio has no slurs at rests.
-            voice = x.voice if id(x) in inside or id(y) not in inside else y.voice
+            here = [i in items for i in (x, y)]; voice = x.voice if here[0] or not here[1] else y.voice
             row = [i for i in items if i.voice == voice and i.sounds and (x.start, not x.grace) <= (i.start, not i.grace) and i.start <= y.start]
-            first, last = (x if id(x) in inside and x.sounds else row[0] if row else None), (y if id(y) in inside and y.sounds else row[-1] if row else None)
+            first, last = (x if here[0] and x.sounds else row[0] if row else None), (y if here[1] and y.sounds else row[-1] if row else None)
             if first is None or last is None or first is last: continue
             # Among the small notes before a note, which have no time of their own, the file has the order.
             x, y = (first.start, not first.grace), (last.start, not last.grace)
@@ -545,6 +627,29 @@ class Score:
             before = {**{(n.findtext('staff'), pitch(n)[0], pitch(n)[2]): pitch(n)[1] for *_, n in row}, **now}
 
 
+def reach(root, hands=None, shared=False):
+    """Half steps between the outer notes of the widest chord that one hand has to strike at once; one that is rolled is none. `shared`: four voices, which the
+    hands share as they can."""
+    hands = [int(h) for h in (hands or root.get('hands', '0 1')).split()]; chords, held, start = {}, [], 0
+    for bar in root.find('part').findall('measure'):
+        now = longest = last = 0
+        for e in bar:
+            if e.tag == 'note':
+                length = int(e.findtext('duration') or 0); begin = last if e.find('chord') is not None else now
+                if e.find('chord') is None: last, now = now, now + length
+                if e.find('pitch') is None or e.find('grace') is not None or e.find('cue') is not None: continue
+                chords.setdefault((hands[int(e.findtext('staff') or 1) - 1], start + begin), []).append((int(e.get('key')), e.find('notations/arpeggiate') is not None)); held.append((start + begin, start + begin + length, int(e.get('key'))))
+            elif e.tag in ('backup', 'forward'): now += int(e.findtext('duration')) * (-1 if e.tag == 'backup' else 1)
+            longest = max(longest, now)
+        start += longest
+    if not shared: return max((max(k for k, _ in keys) - min(k for k, _ in keys) for keys in chords.values() if not any(r for _, r in keys)), default=0)
+    wide = 0
+    for time in {a for a, *_ in held}:
+        keys = sorted(k for a, b, k in held if a <= time < b)
+        if len(keys) > 1: wide = max(wide, min(max(keys[i - 1] - keys[0], keys[-1] - keys[i]) for i in range(1, len(keys))))
+    return wide
+
+
 LETTERS, SEMITONES = 'CDEFGAB', dict(C=0, D=2, E=4, F=5, G=7, A=9, B=11)
 MARKS = {'sharp': 1, 'flat': -1, 'natural': 0, 'double-sharp': 2, 'flat-flat': -2}
 
@@ -558,9 +663,9 @@ def along(step, alter, steps):
 
 
 def in_key(root, sharps):
-    """The extract in the key with this signature, at most 7 semitones up or down: of two ways the one that stays closer to the staves."""
+    """The extract in the key with this signature, at most 7 semitones up or down: of two ways the one that stays closer to the staves. Where both leave the
+    keyboard, the other way round, however far. A signature inside moves along."""
     old = int(root.findtext('.//key/fifths')); steps = sharps - old
-    if len({e.text for e in root.iter('fifths')}) > 1: raise Unfit('change of key')
     if steps == 0: return root
     root = copy.deepcopy(root)
     # Letters above or below the staff, of each note under the clef that holds there.
@@ -577,21 +682,25 @@ def in_key(root, sharps):
     def outside(shift):
         far = round(shift * 7 / 12)
         return sum(max(0, place + far - 9, -1 - place - far) for place, _ in lines) + (10 ** 6 if max(keys) + shift > 108 or min(keys) + shift < 21 else 0)
-    shift = min((s for s in (up, up - 12) if abs(s) <= 7), key=lambda s: (outside(s), abs(s)))
+    shift = min((up, up - 12), key=lambda s: (outside(s) >= 10 ** 6, abs(s) > 7, outside(s), abs(s)))
     if outside(shift) >= 10 ** 6: raise Unfit('off the keyboard')
-    for note in root.iter('note'):
+    here = steps
+    for note in root.iter():
+        if note.tag == 'fifths':
+            # With more than seven signs it is written in the other way.
+            old = int(note.text); new = old + steps; new += -12 if new > 7 else 12 if new < -7 else 0; note.text = str(new); here = new - old
+        if note.tag != 'note': continue
         for sign in note.findall('accidental'): note.remove(sign)
         if note.find('pitch') is None: continue
-        step, alter, octave = pitch(note); sounding = midi(note) + shift; name, sign = along(step, alter, steps); p = note.find('pitch')
+        step, alter, octave = pitch(note); sounding = midi(note) + shift; name, sign = along(step, alter, here); p = note.find('pitch')
         for mark in note.iter('accidental-mark'):       # the neighbour that an ornament goes to
             if mark.text not in MARKS: continue
             near = LETTERS[(LETTERS.index(step) + (-1 if mark.get('placement') == 'below' else 1)) % 7]
-            mark.text = SIGNS[along(near, MARKS[mark.text], steps)[1]]
+            mark.text = SIGNS[along(near, MARKS[mark.text], here)[1]]
         for e in list(p): p.remove(e)
         for tag, value in (('step', name), ('alter', sign), ('octave', (sounding - sign - SEMITONES[name]) // 12 - 1)): ET.SubElement(p, tag).text = str(value)
         assert midi(note) == sounding
         note.set('key', str(int(note.get('key')) + shift))
-    for e in root.iter('fifths'): e.text = str(sharps)
     for e in root.iter('key'):
         for mode in e.findall('mode'): e.remove(mode)
     Score.signs(root.find('part'), sharps)

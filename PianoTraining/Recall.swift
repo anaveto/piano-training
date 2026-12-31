@@ -346,7 +346,8 @@ extension Question {
     static func hands(_ item: String, bars: Int, middle: Double, most: Int, in key: MusicKey, tempo: Int, given isGiven: Bool, _ library: Library) -> Question? {
         let near = library.extracts.indices.filter { index in
             let own = library.extracts[index]
-            return own.layout == .two && own.isMinor == key.isMinor && own.bars >= bars && abs(library.level(index, sharps: key.sharps) - middle) <= 0.5
+            guard own.layout == .two, !own.changes, !own.isFree, own.reach <= library.reach, library.work(index).style != Reading.unknown else { return false }
+            return own.isMinor == key.isMinor && own.bars >= bars && abs(library.level(index, sharps: key.sharps) - middle) <= 0.5
         }
         for index in near.shuffled().prefix(12) {
             var question = Question(item: item, kind: .hands, key: key), example = Example(id: library.id(index), extract: index, key: key, marked: nil, isNote: false)
