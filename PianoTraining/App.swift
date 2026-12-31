@@ -126,6 +126,7 @@ struct HomeView: View {
             .onChange(of: Inbox.shared.file, initial: true) { if Inbox.shared.file != nil, !Inbox.shared.isOpen { opensPieces = true } }
         }
         .onChange(of: scenePhase) { if scenePhase == .active { midi.refresh() } }
+        .task { await PhotoReader.correctAgain() }
         .onChange(of: scenePhase == .active && midi.connected != nil && player.output == .iPad, initial: true) {
             player.playKeys($1)
         }

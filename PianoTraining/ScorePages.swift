@@ -296,7 +296,7 @@ struct ScorePages: OpenPage {
             (read, source) = (work.id, nil)
             // Not over the print dialogue.
             while printer.isOpen { try? await Task.sleep(for: .milliseconds(300)) }
-            draft = Draft(work, picture: PhotoReader.joined(found.pages), fixes: found.fixes, names: found.names, photo: found.number, isNew: true)
+            draft = Draft(work, picture: PhotoReader.joined(found.pages), fixes: found.fixes, names: found.names, photo: found.number, kept: found.kept, isNew: true)
         }
     }
 }

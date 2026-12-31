@@ -80,6 +80,13 @@ extension Sheet {
         return Spot(bar: spot.bar, voice: spot.voice, event: spot.event + 1, pitch: nil)
     }
 
+    /// The places in the picture so much further down.
+    func moved(down: CGFloat) -> Sheet {
+        var own = self
+        for bar in own.bars.indices { for voice in own.bars[bar].voices.indices { for event in own.bars[bar].voices[voice].events.indices { own.bars[bar].voices[voice].events[event].spot?.y += down } } }
+        return own
+    }
+
     /// The bars of the next page after its own.
     mutating func append(_ other: Sheet) {
         let before = slurs, count = bars.count, after = other.slurs

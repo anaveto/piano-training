@@ -40,11 +40,13 @@ enum PhotoReader {
         var unclear: [Sheet.Place] = []
         /// Which piece it may be, the likeliest first (KnownPiece.swift).
         var names: [KnownPiece.Name] = []
+        /// What is kept beside the piece that it becomes: what was written for each of `pages`.
+        var kept = ScanKept(pages: [])
     }
 
     /// Each page is read by itself, as large as the reader takes it, repaired, and put below the ones before. `page` is asked for each when its turn comes.
-    /// `source`: where the pictures come from, for the log. `knows`: which piece it is, is looked for. `keepsEmpty`: a page without notes stays in the picture. `blurred`: a page is not sharp; false ends the reading.
-    @MainActor static func read(_ count: Int, from source: String, keepsEmpty: Bool = false, knows: Bool = true, blurred: ((Int) async -> Bool)? = nil, progress: @escaping @Sendable (Int, Double) -> Bool,
+    /// `texts`: what the reader wrote for each page before; it is not asked again, and the pages are as they were prepared then. `source`: where the pictures come from, for the log. `knows`: which piece it is, is looked for. `keepsEmpty`: a page without notes stays in the picture. `blurred`: a page is not sharp; false ends the reading.
+    @MainActor static func read(_ count: Int, from source: String, texts: [String?]? = nil, keepsEmpty: Bool = false, knows: Bool = true, blurred: ((Int) async -> Bool)? = nil, progress: @escaping @Sendable (Int, Double) -> Bool,
                                 page: (Int) async -> UIImage?) async throws -> Reading {
         let note = PhotoNote("\(source), \(count) page\(count == 1 ? "" : "s")")
         var out = Reading(), top: CGFloat = 0, failure: Error?
@@ -53,14 +55,17 @@ enum PhotoReader {
             for number in 0..<count {
                 guard progress(number, 0) else { throw CancellationError() }
                 guard let own = await page(number) else { note.say("page \(number + 1): no picture"); continue }
-                let (picture, isBlurred) = await prepared(own, number + 1, note)
+                let (picture, isBlurred) = texts != nil ? (own, false) : await prepared(own, number + 1, note)
+                var text: String?
                 if isBlurred, let blurred {
                     note.say("page \(number + 1): asks, as it is blurred")
                     guard await blurred(number + 1) else { throw CancellationError() }
                     note.say("page \(number + 1): is read as it is")
                 }
                 do {
-                    let (sheet, own, unclear) = try await read(picture, number + 1, note) { progress(number, $0) }
+                    if let texts, texts[number] == nil { throw Sheet.Unfit("no notes") }
+                    let (sheet, own, unclear, words) = try await read(picture, texts?[number], number + 1, note) { progress(number, $0) }
+                    text = words
                     out.unclear += unclear.map { $0.moved(out.sheet.bars.count) }
                     out.fixes.add(own, bars: out.sheet.bars.count, down: top)
                     if out.sheet.bars.isEmpty { out.sheet = sheet.moved(down: top) } else { out.sheet.append(sheet.moved(down: top)) }
@@ -71,6 +76,7 @@ enum PhotoReader {
                     guard keepsEmpty else { continue }
                 }
                 out.pages.append(picture)
+                out.kept.pages.append(.init(text: text, height: picture.size.height))
                 top += picture.size.height
             }
             guard !out.sheet.bars.isEmpty else { throw failure ?? Sheet.Unfit("no notes") }
@@ -87,6 +93,50 @@ enum PhotoReader {
         let bars = out.sheet.bars, wrong = bars.indices.filter { bars[$0].isRepaired || out.sheet.excess($0) != 0 }
         note.say("done: \(bars.count) bars, \(wrong.count) that did not add up\(wrong.isEmpty ? "" : " (\(wrong.prefix(40).map { String($0 + 1) }.joined(separator: " ")))"), \(out.empty.count) pages without notes\(4 * wrong.count > bars.count ? ": a poor reading" : "")")
         return out
+    }
+
+    // MARK: Pieces that were read before
+
+    /// Once for each version of the corrections: every piece that was read from a picture. While somebody plays the first notes after the start it waits.
+    @MainActor static func correctAgain() async {
+        try? await Clock.wait(10)
+        await Pieces.shared.correctAgain(found: logged) { piece, kept in try await again(piece, kept) }
+    }
+
+    /// What the app's corrections make now of the reading that is kept with a piece. The reader is not asked again: it takes some seconds a page.
+    @MainActor private static func again(_ piece: Work, _ kept: ScanKept) async throws -> Sheet {
+        guard let picture = UIImage(contentsOfFile: Pieces.shared.picture(piece.id).path)?.cgImage else { throw Sheet.Unfit("its picture is gone") }
+        let tops = kept.pages.reduce(into: [0.0]) { $0.append($0.last! + $1.height) }
+        var found = try await read(kept.pages.count, from: "the kept reading of \(piece.id)", texts: kept.pages.map(\.text), keepsEmpty: true, knows: piece.isExercise != true, progress: { _, _ in true }) { page in
+            picture.cropping(to: CGRect(x: 0, y: tops[page], width: Double(picture.width), height: kept.pages[page].height)).map { UIImage(cgImage: $0) }
+        }
+        if !Store.shared.settings.correctsScans { found.fixes.set(false, in: &found.sheet) }
+        return found.sheet
+    }
+
+    /// The reading of a piece from before it was kept, where the log still has it.
+    @MainActor static func logged(_ piece: Work) -> ScanKept? {
+        guard let photo = piece.photo, let picture = UIImage(contentsOfFile: Pieces.shared.picture(piece.id).path) else { return nil }
+        let texts = (1...).lazy.map { log.kept("-photo\(photo)-page\($0).musicxml") }.prefix { $0 != nil }.compactMap { $0.map { String(decoding: $0, as: UTF8.self) } }
+        return ScanKept(texts: Array(texts), of: piece.sheet, height: picture.size.height * picture.scale)
+    }
+
+    /// Whether the app would have to read the picture of a piece anew to know what it reads better by now.
+    @MainActor static func isOld(_ piece: Work) async -> Bool {
+        guard isThere, piece.source == .picture, piece.corrected == nil, FileManager.default.fileExists(atPath: Pieces.shared.picture(piece.id).path) else { return false }
+        return await Pieces.shared.reading(piece.id) == nil && logged(piece) == nil
+    }
+
+    /// The picture of such a piece is read again. Nobody knows which of its bars the user changed: all that is read otherwise now is only offered.
+    @MainActor static func readAgain(_ id: String, progress: @escaping @Sendable (Double) -> Bool) async throws {
+        guard let piece = Pieces.shared[id], let picture = UIImage(contentsOfFile: Pieces.shared.picture(id).path)?.cgImage else { throw Sheet.Unfit("its picture is gone") }
+        let cuts = piece.sheet.cuts(in: CGSize(width: picture.width, height: picture.height)), count = cuts.count - 1
+        var found = try await read(count, from: "the picture of \(id)", keepsEmpty: true, knows: piece.isExercise != true, progress: { progress((Double($0) + $1) / Double(count)) }) { page in
+            picture.cropping(to: CGRect(x: 0, y: cuts[page], width: Double(picture.width), height: cuts[page + 1] - cuts[page])).map { UIImage(cgImage: $0) }
+        }
+        if !Store.shared.settings.correctsScans { found.fixes.set(false, in: &found.sheet) }
+        found.kept.number = 0
+        Pieces.shared.take(found.sheet, found.kept, of: id)
     }
 
     /// One picture alone, for a part of a page.
@@ -135,9 +185,17 @@ enum PhotoReader {
     }
 
     /// Takes some seconds. `progress`: 0 to 1; false ends it. With what the app sees otherwise than the reader (ScanRepair.swift, ScanSigns.swift).
-    private static func read(_ picture: UIImage, _ page: Int, _ note: PhotoNote, progress: @escaping @Sendable (Double) -> Bool) async throws -> (sheet: Sheet, fixes: ScanFixes, unclear: [Sheet.Place]) {
+    private static func read(_ picture: UIImage, _ text: String?, _ page: Int, _ note: PhotoNote, progress: @escaping @Sendable (Double) -> Bool) async throws -> (sheet: Sheet, fixes: ScanFixes, unclear: [Sheet.Place], words: String) {
+        if let text {
+            // Beside whatever the user does.
+            return try await Task.detached(priority: .utility) {
+                guard let image = picture.cgImage else { throw CocoaError(.fileReadCorruptFile) }
+                let own = try ScanRepair.corrected(Data(text.utf8), image) { note.say("page \(page): \($0)") }
+                return (own.sheet, own.fixes, own.unclear, text)
+            }.value
+        }
         #if canImport(PhotoScore)
-        try await Task.detached(priority: .userInitiated) {
+        return try await Task.detached(priority: .userInitiated) {
             let began = SystemClock.now()
             guard let image = picture.cgImage else { throw CocoaError(.fileReadCorruptFile) }
             let width = image.width, height = image.height
@@ -164,20 +222,8 @@ enum PhotoReader {
             let kept = note.keep(Data(words.utf8), "page\(page).musicxml")
             note.say("page \(page): read in \(String(format: "%.1f", SystemClock.now() - began)) s\(failed == 0 ? "" : ", failed \(failed)"), \(words.components(separatedBy: "<measure").count - 1) bars, \(words.components(separatedBy: "<pitch>").count - 1) notes, \(words.components(separatedBy: "<rest").count - 1) rests; kept as \(kept)")
             guard failed == 0 else { throw Sheet.Unfit(words) }
-            var sheet = try Sheet(file: Data(words.utf8))
-            sheet.repairRhythm()
-            note.say("page \(page): lengths changed in bars \(sheet.bars.indices.filter { sheet.bars[$0].isRepaired }.map { String($0 + 1) }.joined(separator: " "))")
-            let ink = ScanInk(image), own = ScanRepair.plain(sheet, file: Data(words.utf8), picture: image, ink: ink)
-            var fixes = ScanFixes(own.changes, own.doubts, in: &sheet)
-            note.say("page \(page): \(own.changes.count) corrections, \(own.doubts.count) doubts\((own.changes + own.doubts).prefix(30).map { "; " + $0.words }.joined())")
-            var unclear: [Sheet.Place] = []
-            if let ink {
-                let signs = ScanSigns.added(to: sheet, ink: ink, picture: image)
-                (sheet, unclear) = (signs.sheet, signs.unclear)
-                fixes.add(ScanFixes([], signs.doubts, in: &sheet), bars: 0, down: 0)
-                signs.said.forEach { note.say("page \(page): \($0)") }
-            } else { note.say("page \(page): no lines of a staff to be seen") }
-            return (sheet, fixes, unclear)
+            let own = try ScanRepair.corrected(Data(words.utf8), image) { note.say("page \(page): \($0)") }
+            return (own.sheet, own.fixes, own.unclear, words)
         }.value
         #else
         throw Sheet.Unfit("no reader of pictures")

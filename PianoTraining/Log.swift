@@ -43,6 +43,9 @@ struct Log: Sendable {
     /// Keeps what a line cannot hold, a picture or a file, beside the log for a while. What comes back is its name there, for the line that tells why.
     func keep(_ data: Data, _ name: String) -> String { file.keep(data, name) }
 
+    /// The last one whose name ends so.
+    func kept(_ end: String) -> Data? { file.kept(end) }
+
     /// Waits until all is on the disk.
     func flush() { file.flush() }
 }
@@ -118,6 +121,13 @@ private final class LogFile: @unchecked Sendable {
     }
 
     private var kept: URL { folder.appending(path: "kept") }
+
+    func kept(_ end: String) -> Data? {
+        queue.sync {
+            let all = FileManager.default.enumerator(at: kept, includingPropertiesForKeys: nil)?.compactMap { $0 as? URL } ?? []
+            return all.filter { $0.lastPathComponent.hasSuffix(end) }.max { $0.lastPathComponent < $1.lastPathComponent }.flatMap { try? Data(contentsOf: $0) }
+        }
+    }
 
     /// Their names sort by time.
     private func clear(_ now: Date) {

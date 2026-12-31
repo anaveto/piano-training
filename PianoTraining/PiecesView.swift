@@ -346,6 +346,10 @@ struct PieceView: OpenPage {
     @State private var showsScores = false
     /// Other notes of the piece, opened from its scores.
     @State private var other: String?
+    /// What a later version of the app read otherwise in its picture; whether it would have to be read anew for that, and how far that is.
+    @State private var changes: [ScanKept.Change] = []
+    @State private var isOld = false
+    @State private var progress: Double?
 
     /// An exercise of Technique for what a passage needs.
     private struct Exercise: Hashable {
@@ -377,6 +381,7 @@ struct PieceView: OpenPage {
                 Divider()
                 ScrollView {
                     VStack(alignment: .leading, spacing: 20) {
+                        if !changes.isEmpty { later(piece) } else if isOld { older }
                         if let plate {
                             let missing = plate.engraving.missing.sorted()
                             if let bar = missing.first {
@@ -430,12 +435,68 @@ struct PieceView: OpenPage {
         .navigationDestination(item: $part) { Same(SightReadingView(player, statistics, course, settings, waiting: false, part: $0)) }
         .fullScreenCover(item: $draft, onDismiss: { course.adopt(settings) }) { SheetEditor(player: player, draft: $0) }
         .task(id: piece?.sheet) { await engrave() }
+        .task(id: piece) { await look() }
 
         .onPedal { if draft == nil, !showsOptions, !showsSettings, !prints, !showsPages, !showsScores, piece != nil { play() } }
         .onAppear {
             pieces.complete(id)
         }
         .onDisappear { hush() }
+    }
+
+    // MARK: What the app reads better by now
+
+    private func look() async {
+        guard let piece, piece.source == .picture else { return }
+        let own = await pieces.reading(id)?.changes ?? [], isOld = await PhotoReader.isOld(piece)
+        if !Task.isCancelled { (changes, self.isOld) = (own, isOld) }
+    }
+
+    /// Which bars were corrected, and which are only read otherwise: the user looks at them, takes them back, or is content.
+    private func later(_ piece: Work) -> some View {
+        let made = changes.filter(\.isMade), offered = changes.filter { !$0.isMade }
+        return VStack(alignment: .leading, spacing: 12) {
+            if !made.isEmpty { Text("The app reads this page better now. It corrected \(piece.sheet.names(made)).") }
+            if !offered.isEmpty { Text("\(made.isEmpty ? "The app now reads" : "It also reads") \(piece.sheet.names(offered)) otherwise. \(offered.count == 1 ? "It stays as you have it" : "They stay as you have them"), and you choose bar by bar.") }
+            HStack(spacing: 12) {
+                Button("Look at \(changes.count == 1 ? "it" : "them")", systemImage: "doc.viewfinder") { draft = Draft(piece, picture: UIImage(contentsOfFile: pieces.picture(id).path), bars: changes[0].bar..<changes[0].bar + 1, isNew: false) }.buttonStyle(.tall)
+                if !made.isEmpty { Button(made.count == 1 ? "Take it back" : "Take all back", systemImage: "arrow.uturn.backward") { settle(takesBack: true) }.buttonStyle(.tall) }
+                Button(made.isEmpty ? "Leave all as it is" : "All right", systemImage: "checkmark") { settle(takesBack: false) }.buttonStyle(.tall)
+            }
+        }
+        .font(.title3)
+        .padding(16).frame(maxWidth: .infinity, alignment: .leading)
+        .background(Color.card, in: .rect(cornerRadius: 16))
+    }
+
+    private func settle(takesBack: Bool) { Task { await pieces.settle(id, takesBack: takesBack); await look() } }
+
+    private var older: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text("The app reads photos better than on the day when it read this one. If you let it read the photo again, your notes stay as they are, and you choose bar by bar.")
+            if let progress { ProgressView(value: progress).frame(maxWidth: 420) } else { Button("Read the photo again", systemImage: "arrow.clockwise") { readAgain() }.buttonStyle(.tall) }
+        }
+        .font(.title3)
+        .padding(16).frame(maxWidth: .infinity, alignment: .leading)
+        .background(Color.card, in: .rect(cornerRadius: 16))
+    }
+
+    private func readAgain() {
+        progress = 0
+        Task {
+            do {
+                try await PhotoReader.readAgain(id) { share in
+                    Task { @MainActor in if progress != nil { progress = share } }
+                    return true
+                }
+                if await pieces.reading(id)?.changes == nil { message = "The app reads it as you have it." }
+            } catch {
+                log.error("\(id) not read again: \(error, privacy: .public)")
+                message = "No notes were found in the photo this time. Your piece stays as it is."
+            }
+            progress = nil
+            await look()
+        }
     }
 
     private func engrave() async {
