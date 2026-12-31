@@ -156,12 +156,12 @@ enum Voicing: String, Codable, CaseIterable {
     /// `under`: for a tune, the keys that the left hand stays under. `bars`: the bars in which each chord stands; within one, neither hand goes where the other one has been.
     func voiced(_ chords: [Numeral], in key: MusicKey, start: Int = 0, under: [Int]? = nil, bars: [ClosedRange<Int>]? = nil, mixed: Bool = false) -> [[[Sheet.Pitch]]]? {
         /// The places that a chord can take after those before it, the best one first. `meets`: a hand goes where the other one has been in the same bar.
-        func options(_ number: Int, after out: [[[Sheet.Pitch]]]) -> [(cost: Double, hands: [[Sheet.Pitch]], meets: Bool)] {
+        func options(_ number: Int, after out: [[[Sheet.Pitch]]], free: Bool = false) -> [(cost: Double, hands: [[Sheet.Pitch]], meets: Bool)] {
             let chord = chords[number], forms = forms(chord.type, mixed: mixed).map { form in chord.bass.map { "\($0)" + form.dropFirst() } ?? form }
             let same = bars.map { bars in out.indices.filter { bars[$0].overlaps(bars[number]) }.map { out[$0] } } ?? []
             let floor = same.compactMap { $0[1].last?.key }.max() ?? 0, ceiling = same.compactMap { $0[0].first?.key }.min() ?? 127
             var all: [(cost: Double, hands: [[Sheet.Pitch]], meets: Bool)] = []
-            for (index, form) in forms.enumerated() where !out.isEmpty || under != nil || index == start % forms.count {
+            for (index, form) in forms.enumerated() where free || !out.isEmpty || under != nil || index == start % forms.count {
                 let parts = form.split(separator: "|").map(String.init), left = places(parts[0], chord, key, staff: 1, under: under?[number], follows: !out.isEmpty), right = parts.count > 1 ? places(parts[1], chord, key, staff: 0, follows: !out.isEmpty) : [[]]
                 for low in left {
                     for high in right where high.isEmpty || low.last!.key < high[0].key && isTogether(low, high) {
@@ -189,11 +189,12 @@ enum Voicing: String, Codable, CaseIterable {
             while first > 0, bars[first - 1].overlaps(bars[first]) { first -= 1 }
             first = max(first, number - 5)
             var found: (cost: Double, hands: [[[Sheet.Pitch]]])?
-            func go(_ next: Int, _ before: [[[Sheet.Pitch]]], _ cost: Double) {
+            func go(_ next: Int, _ before: [[[Sheet.Pitch]]], _ cost: Double, free: Bool) {
                 guard next <= number else { found = (cost, before); return }
-                for one in options(next, after: before) where !one.meets && cost + one.cost < found?.cost ?? .infinity { go(next + 1, before + [one.hands], cost + one.cost) }
+                for one in options(next, after: before, free: free) where !one.meets && cost + one.cost < found?.cost ?? .infinity { go(next + 1, before + [one.hands], cost + one.cost, free: free) }
             }
-            go(first, Array(out[..<first]), 0)
+            // The first chord keeps its form if it can.
+            for free in [false, true] where found == nil { go(first, Array(out[..<first]), 0, free: free) }
             out = found?.hands ?? out + [best.hands]
         }
         return out
