@@ -910,6 +910,7 @@ struct Verdict: View {
 /// What the automatic mode is at, in place of the settings that it takes over.
 struct CourseView: View {
     @Environment(\.told) private var told
+    @Environment(\.isTight) private var isTight
     let course: Course
     private var now: [String] { told?.learning ?? course.learning }
 
@@ -939,12 +940,12 @@ struct CourseView: View {
     }
 
     private var checkUp: some View {
-        HStack(spacing: 16) {
+        (isTight ? AnyLayout(VStackLayout(alignment: .leading, spacing: 10)) : AnyLayout(HStackLayout(spacing: 16))) {
             VStack(alignment: .leading, spacing: 6) {
                 Text(course.isPlacing ? course.placingText : "Begins with a check-up").bold()
                 Text("Finds out in a few minutes where to begin, from easy to hard.").foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             }
-            Spacer(minLength: 0)
+            .frame(maxWidth: .infinity, alignment: .leading)
             Button("Leave it out") { course.leaveCheckUp() }.buttonStyle(.tall)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -1038,11 +1039,7 @@ struct SoundSettings: View {
     var body: some View {
         Toggle(.automatic, isOn: $settings.autoNotes)
         if settings.autoNotes { CourseView(course: course) }
-        Picker(settings.autoNotes ? "Settings of" : "What is asked", nil, selection: settings.autoNotes ? $isNotes : $settings.asksNotes) {
-            Text("Single notes").tag(true)
-            Text("Intervals, chords and more").tag(false)
-        }
-        .pickerStyle(.segmented)
+        Segments(settings.autoNotes ? "Settings of" : "What is asked", [true, false], settings.autoNotes ? $isNotes : $settings.asksNotes) { $0 ? "Single notes" : "Intervals, chords and more" }
         if settings.autoNotes ? isNotes : settings.asksNotes { notes } else { QuizRows(settings: $settings, subject: .notes, chooses: $chooses) }
     }
 

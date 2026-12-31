@@ -92,7 +92,15 @@ struct Choice<Value: Hashable>: Row {
 
     var body: some View {
         Group {
-            if words.about == nil { LabeledContent(words.name) { picker.fixedSize() } } else {
+            if words.about == nil {
+                ViewThatFits(in: .horizontal) {
+                    LabeledContent(words.name) { picker.fixedSize() }
+                    VStack(alignment: .leading, spacing: 6) {
+                        label
+                        picker
+                    }
+                }
+            } else {
                 ViewThatFits(in: .horizontal) {
                     HStack(spacing: 16) {
                         label.frame(minWidth: 300, idealWidth: 300, maxWidth: .infinity, alignment: .leading)
@@ -115,9 +123,7 @@ struct Choice<Value: Hashable>: Row {
         }
     }
 
-    private var picker: some View {
-        Picker(words.name, nil, selection: $chosen) { ForEach(values, id: \.self) { Text(name($0)) } }.pickerStyle(.segmented).labelsHidden()
-    }
+    private var picker: some View { Segments(words.name, values, $chosen, name) }
 }
 
 /// A row with something else beside its name.
@@ -235,6 +241,7 @@ extension EnvironmentValues {
 struct SoundPicker<Sound: ListedSound>: View {
     @Environment(Player.self) private var player
     @Environment(\.isBrief) private var isBrief
+    @Environment(\.isTight) private var isTight
     let words: Words, spoken: String
     @Binding var sound: Sound
     let hidden: HiddenSounds<Sound>
@@ -243,20 +250,35 @@ struct SoundPicker<Sound: ListedSound>: View {
     private var isHidden: Bool { hidden.hidden.contains(sound) }
 
     var body: some View {
-        HStack(spacing: 8) {
-            arrow(-1, "chevron.left", "Previous \(spoken)")
-            VStack(alignment: .leading, spacing: 0) {
-                // The menu says it, too.
-                if isBrief { Text(words.name).accessibilityHidden(true) }
-                menu
+        if isTight {
+            VStack(alignment: .leading, spacing: 8) {
+                named
+                HStack(spacing: 24) { previous; next; eye }
             }
-            // The arrows stand at the same place for every sound and in every row.
-            .frame(maxWidth: .infinity, alignment: .leading)
-            arrow(1, "chevron.right", "Next \(spoken)")
-            Button { hide(sound, !isHidden) } label: { symbol(isHidden ? "eye.slash" : "eye") }
-                .buttonStyle(.borderless).disabled(!isHidden && !hidden.canHide(sound))
-                .accessibilityLabel(isHidden ? "Bring back \(sound.name), \(spoken)" : "Hide \(sound.name), \(spoken)")
+        } else {
+            HStack(spacing: 8) {
+                previous
+                // The arrows stand at the same place for every sound and in every row.
+                named.frame(maxWidth: .infinity, alignment: .leading)
+                next
+                eye
+            }
         }
+    }
+
+    private var named: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            // The menu says it, too.
+            if isBrief { Text(words.name).accessibilityHidden(true) }
+            menu
+        }
+    }
+    private var previous: some View { arrow(-1, "chevron.left", "Previous \(spoken)") }
+    private var next: some View { arrow(1, "chevron.right", "Next \(spoken)") }
+    private var eye: some View {
+        Button { hide(sound, !isHidden) } label: { symbol(isHidden ? "eye.slash" : "eye") }
+            .buttonStyle(.borderless).disabled(!isHidden && !hidden.canHide(sound))
+            .accessibilityLabel(isHidden ? "Bring back \(sound.name), \(spoken)" : "Hide \(sound.name), \(spoken)")
     }
 
     private var menu: some View {

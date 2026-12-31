@@ -127,13 +127,13 @@ struct PiecesView: View {
     static let types: [UTType] = [.image, .pdf, .xml, .zip] + ["musicxml", "mxl"].compactMap { UTType(filenameExtension: $0) }
 
     @ViewBuilder private var new: some View {
-        LazyVGrid(columns: Array(repeating: GridItem(spacing: 12), count: 3), spacing: 12) {
+        Tiles {
             if PhotoReader.isThere {
                 if Scanner.isThere { way("Camera", "camera") { showsCamera = true } }
                 PhotosPicker(selection: $photo, matching: .images) { Way(title: "Photo or screenshot", image: "photo") }.buttonStyle(.plain)
                 PasteButton(payloadType: Pasted.self) { items in if let picture = items.first?.picture { Task { @MainActor in read(picture) } } }.labelStyle(.titleAndIcon).buttonBorderShape(.roundedRectangle(radius: 10)).controlSize(.large)
                     // The system draws it; behind it stands the tile of the others.
-                    .frame(maxWidth: .infinity, minHeight: 52).background(Color.track.opacity(0.5), in: .rect(cornerRadius: 10))
+                    .frame(maxWidth: .infinity, minHeight: 52, maxHeight: .infinity).background(Color.track.opacity(0.5), in: .rect(cornerRadius: 10))
             }
             way("From Files", "folder") { showsFiles = true }
             way("Write by hand", "square.and.pencil") {
@@ -152,7 +152,7 @@ struct PiecesView: View {
     struct Way: View {
         let title: String, image: String
         var body: some View {
-            Label(title, systemImage: image).lineLimit(1).minimumScaleFactor(0.7).frame(maxWidth: .infinity, minHeight: 52)
+            Label(title, systemImage: image).padding(.horizontal, 8).frame(maxWidth: .infinity, minHeight: 52, maxHeight: .infinity)
                 .background(Color.track.opacity(0.5), in: .rect(cornerRadius: 10)).foregroundStyle(Color.accentColor)
         }
     }

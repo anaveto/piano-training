@@ -374,9 +374,10 @@ struct PedalSign: View {
         let own = settings[act: .confirm], pausing = own.filter { !sparesRight || $0 != 64 }
         return Text(midi.connected == nil ? "The Play button at the top starts, the Pause button pauses." : "Press \(Act.names(own)) to start. "
                     + (pausing.isEmpty ? "The Pause button pauses." : hearsAgain ? "Press it again to hear the same once more." : pausing == own ? "Press it again to pause." : "Press \(Act.names(pausing)) to pause."))
-            .font(.title2).lineLimit(1).minimumScaleFactor(0.6)
+            // In a narrow window it takes more lines.
+            .font(.title2).multilineTextAlignment(.center).lineLimit(4).minimumScaleFactor(0.6).fixedSize(horizontal: false, vertical: true)
             .padding(.horizontal, 24).padding(.vertical, 14)
-            .background(Color.track, in: .capsule)
+            .background(Color.track, in: .rect(cornerRadius: 28))
             .padding(.horizontal, 16)
     }
 }

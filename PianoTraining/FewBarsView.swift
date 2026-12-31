@@ -468,7 +468,7 @@ struct OwnExercisesRows: View {
                     Text("Make an exercise from your music").bold()
                     Explanation(about: "Choose the bars in the picture of a page. Only these are read and corrected. They are practised here and in Automatic practice, in every key.")
                 }
-                LazyVGrid(columns: [GridItem(.adaptive(minimum: 230), spacing: 12)], spacing: 12) {
+                Tiles(most: 4) {
                     if PhotoReader.isThere {
                         if Scanner.isThere { way("Camera", "camera") { own.showsCamera = true } }
                         PictureWay { own.source = .picture($0) } failed: { own.problem = $0 }

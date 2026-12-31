@@ -214,7 +214,7 @@ struct CategoryPage: OpenPage {
 }
 
 /// The system's switch, each name as wide as it needs to be: five fit beside each other upright. SwiftUI's own makes all as wide as the longest.
-private struct Names: UIViewRepresentable {
+struct Names: UIViewRepresentable {
     let names: [String]
     @Binding var chosen: Int
 
@@ -225,7 +225,29 @@ private struct Names: UIViewRepresentable {
         return view
     }
 
-    func updateUIView(_ view: UISegmentedControl, context: Context) { view.selectedSegmentIndex = chosen }
+    func updateUIView(_ view: UISegmentedControl, context: Context) {
+        for (index, name) in names.enumerated() where index < view.numberOfSegments && view.titleForSegment(at: index) != name { view.setTitle(name, forSegmentAt: index) }
+        view.selectedSegmentIndex = chosen
+    }
 
     func sizeThatFits(_ proposal: ProposedViewSize, uiView: UISegmentedControl, context: Context) -> CGSize? { uiView.intrinsicContentSize }
+}
+
+/// One of a few values beside each other: all of one width, or each as wide as its name where the window has no room for that; a menu where there is none for the names either. None is cut.
+struct Segments<Value: Hashable>: View {
+    let name: String, values: [Value]
+    @Binding var chosen: Value
+    let title: (Value) -> String
+
+    init(_ name: String, _ values: [Value], _ chosen: Binding<Value>, _ title: @escaping (Value) -> String) { (self.name, self.values, _chosen, self.title) = (name, values, chosen, title) }
+
+    var body: some View {
+        ViewThatFits(in: .horizontal) {
+            picker.pickerStyle(.segmented)
+            Names(names: values.map(title), chosen: Binding { values.firstIndex(of: chosen) ?? 0 } set: { chosen = values[$0] }).accessibilityLabel(name)
+            picker.pickerStyle(.menu)
+        }
+    }
+
+    private var picker: some View { Picker(name, nil, selection: $chosen) { ForEach(values, id: \.self) { Text(title($0)) } }.labelsHidden() }
 }

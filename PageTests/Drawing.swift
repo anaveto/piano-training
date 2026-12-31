@@ -53,6 +53,8 @@ import Testing
     }
 
     func close() {
+        cut.formUnion(last.cut)
+        if let own = last.picture, let first = last.cut.sorted().first { Attachment.record([UInt8](own), named: "cut \(Int(size.width)) \(first.prefix(40).replacing("/", with: " ")).png") }
         for one in cut.sorted() { Issue.record("cut or broken: \(one)") }
         window.rootViewController?.dismiss(animated: false)
         window.rootViewController = nil
@@ -98,19 +100,31 @@ import Testing
             same = now == last && !now.isEmpty ? same + 1 : 0
             // All words are drawn anew, so that only those count that stand there now.
             if same == 2 { words.look += 1 }
-            if same == 4 {
-                let new = words.found.union(labels).subtracting(Words.mayBeCut).subtracting(cut)
-                cut.formUnion(new)
-                if !new.isEmpty, let own = picture.pngData() { Attachment.record([UInt8](own), named: "cut \(Int(size.width)) \(new.sorted()[0].prefix(40).replacing("/", with: " ")).png") }
-                return
-            }
+            if same == 4 { return look() }
             last = now
         }
     }
 
     /// What was not whole on the page once it stood still: cut with "…", or broken within a word.
     private(set) var cut: Set<String> = []
-    func forget() { cut = [] }
+    func forget() { (cut, last) = ([], ([], nil)) }
+    /// With those of the last screen, after which none came.
+    var found: Set<String> { cut.union(last.cut) }
+    /// Found on the last screen, with its picture. A row below the edge is laid out before it has its height: what is whole on the next screen was not seen cut.
+    private var last: (cut: Set<String>, picture: Data?) = ([], nil)
+
+    private func look() {
+        let now = words.found.union(labels).subtracting(Words.mayBeCut)
+        confirm()
+        last = (now.subtracting(cut), nil)
+        if !last.cut.isEmpty { last.picture = picture.pngData() }
+    }
+    private func confirm() {
+        let new = last.cut.subtracting(words.whole.subtracting(words.found))
+        cut.formUnion(new)
+        if let own = last.picture, let first = new.sorted().first { Attachment.record([UInt8](own), named: "cut \(Int(size.width)) \(first.prefix(40).replacing("/", with: " ")).png") }
+        last = ([], nil)
+    }
 
     /// The same of what UIKit writes: titles in the bar, choices beside each other.
     private var labels: Set<String> {
@@ -165,16 +179,18 @@ import Testing
 @MainActor @Observable final class Words {
     var look = 0
     @ObservationIgnored private let kept = Kept()
-    var found: Set<String> { kept.all(look) }
+    var found: Set<String> { kept.all(look).cut }
+    /// Those that were drawn whole.
+    var whole: Set<String> { kept.all(look).whole }
 
     /// Names that others gave, in a list whose lines are all of one height; the page behind has them whole.
     static let mayBeCut: Set<String> = []
 
     final class Kept: @unchecked Sendable {
         private let lock = NSLock()
-        private var cut: [Int: Set<String>] = [:]
-        func add(_ words: String, _ look: Int) { lock.withLock { _ = cut[look, default: []].insert(words) } }
-        func all(_ look: Int) -> Set<String> { lock.withLock { cut[look] ?? [] } }
+        private var all: [Int: (cut: Set<String>, whole: Set<String>)] = [:]
+        func add(_ words: String, _ look: Int, isWhole: Bool = false) { lock.withLock { _ = isWhole ? all[look, default: ([], [])].whole.insert(words) : all[look, default: ([], [])].cut.insert(words) } }
+        func all(_ look: Int) -> (cut: Set<String>, whole: Set<String>) { lock.withLock { all[look] ?? ([], []) } }
     }
 
     struct Renderer: TextRenderer {
@@ -184,7 +200,7 @@ import Testing
             for line in layout {
                 context.draw(line)
                 let part = Self.fragment(line), all = (part?.attributedString.string ?? "a text without a name") as NSString, end = part.map { NSMaxRange($0.characterRange) } ?? 0
-                if layout.isTruncated { kept.add(all as String, look) }
+                kept.add(all as String, look, isWhole: !layout.isTruncated)
                 // A line ends between two letters or digits.
                 if end > 0, end < all.length, all.substring(with: NSRange(location: end - 1, length: 2)).unicodeScalars.allSatisfy({ CharacterSet.alphanumerics.contains($0) }) {
                     kept.add("\(all.substring(to: end))|\(all.substring(from: end))", look)
