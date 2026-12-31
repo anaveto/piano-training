@@ -17,7 +17,7 @@ func expect(_ name: String, _ ok: Bool, _ more: String = "") { if !ok { failed +
 @MainActor func answer(_ finder: MistakeFinder, right: Bool = true, by way: String = "pedals") -> Bool {
     guard let question = finder.question else { return false }
     let before = finder.score.answers, step = question.step
-    if step.isPair { if question.wrong == 0 != right { wait(12) { finder.isHeard } } } else { wait(30) { finder.isHeard } }
+    if step.isPair { if (question.wrong == 0) != right { wait(12) { finder.isHeard } } } else { wait(30) { finder.isHeard } }
     let version = step.isPair ? right ? question.wrong : 1 - question.wrong : question.mistakes.isEmpty ? 1 : 0
     if step != .own { if way == "pedals" { _ = finder.act(version == 0 ? .left : .right) } else { finder.choose(version) } }
     if step == .which || version == 1 && !step.isPair { return finder.score.answers == before + 1 }

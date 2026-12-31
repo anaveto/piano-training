@@ -111,7 +111,7 @@ struct Pianist {
                     let other = (pick + Int.random(in: 1..<music.count)) % music.count
                     let verdict = Judge(player.play(grounds[other], (0..<grounds[other].chords.count).map { ($0, 0) }, tempo: 90), on: ground).verdict
                     all += 1
-                    if !verdict.isRight || verdict.share < 0.9 { right += 1 }
+                    if !verdict.isReached || verdict.wentBack || verdict.share < 0.9 { right += 1 }
                     continue
                 }
                 let verdict = Judge(player.play(ground, order, tempo: tempo), on: ground).verdict
@@ -240,7 +240,7 @@ struct Pianist {
     (good.isReached, good.last, good.share) = (true, bars - 1, 0.97)
     var broken = good
     broken.slips = [.init(bar: 7, seconds: 3, to: 7)]
-    func entry(_ work: String, _ outcome: Outcome, cold: Bool) -> Takes.Entry { .init(day: today, isCold: cold, step: cold ? "cold" : nil, work: work, title: work, bars: 0..<bars, verdict: outcome, line: sheet.line(outcome), more: sheet.more(outcome, limits), isRight: outcome.isRight) }
+    func entry(_ work: String, _ outcome: Outcome, cold: Bool) -> Takes.Entry { .init(day: today, isCold: cold, step: cold ? "cold" : nil, work: work, title: work, bars: 0..<bars, verdict: outcome, line: sheet.line(outcome), more: sheet.more(outcome, limits), isRight: outcome.isReached && !outcome.wentBack) }
     takes.add(entry("a", broken, cold: true), [Stroke(key: 60, on: 5, off: 5.4, velocity: 70), Stroke(key: 64, on: 5.5, off: 6, velocity: 71)], pedal: [(5.2, true), (5.9, false)])
     takes.struck()
     expect("after the first key no second cold start that day", !takes.isFresh && takes.cold?.work == "a")
@@ -347,9 +347,9 @@ struct Pianist {
     // MARK: Settings of an older version
     var old = try JSONSerialization.jsonObject(with: JSONEncoder().encode(settings)) as! [String: Any]
     for name in ["performing", "performRule", "performOrder"] { old[name] = nil }
-    old["target"] = 77
+    old["saysWhy"] = false
     let read = try Settings(saved: JSONSerialization.data(withJSONObject: old))
-    expect("settings without the training keep all others", read.target == 77 && read.performing == Performing() && read.performRule == Settings().performRule)
+    expect("settings without the training keep all others", !read.saysWhy && read.performing == Performing() && read.performRule == Settings().performRule)
     old["performing"] = ["stop": 3.5]
     let part = try Settings(saved: JSONSerialization.data(withJSONObject: old))
     expect("and one with less of it, too", part.performing.stop == 3.5 && part.performing.good == 90)

@@ -73,6 +73,7 @@
 			TasteView.swift,
 			TechniqueView.swift,
 			TempoWheel.swift,
+			Transcriber.mlpackage,
 			TransposingView.swift,
 			Tree.swift,
 			TurnSign.swift,

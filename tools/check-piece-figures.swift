@@ -55,7 +55,7 @@ func expect(_ name: String, _ isRight: Bool, _ more: String = "") { print(isRigh
     // The automatic mode.
     (Speeds.shared, Shades.shared) = (Speeds(isKept: false), Shades(isKept: false))
     Speeds.shared.today = { day }; Shades.shared.today = { day }
-    let push = Push()
+    var push = Push()
     /// The next turns up to `most` exercises; each is clean at a share of its goal. What came, in order.
     func turns(_ course: Course, _ most: Int, clean: Double, share: Double = 0.85) -> [(name: String, isPiece: Bool)] {
         var out: [(String, Bool)] = [], climbs = 0
@@ -65,8 +65,8 @@ func expect(_ name: String, _ isRight: Bool, _ more: String = "") { print(isRigh
             case .piece(let group): out.append((group, true)); course.played(piece: group, share: share)
             case .climb(let own, var climb):
                 while !climb.isOver {
-                    let key = climb.key, tempo = climb.tempo, turn: Climb.Turn = Double(tempo) <= clean * Double(own.goal) ? .clean : .mistake
-                    _ = climb.count(turn, push); _ = Speeds.shared.keep(climb, of: own.id, clean: turn == .clean ? (key, tempo) : nil)
+                    let tempo = climb.tempo, turn: Climb.Turn = Double(tempo) <= clean * Double(own.goal) ? .clean : .mistake
+                    _ = climb.count(turn, push); _ = Speeds.shared.keep(climb, of: own.id, clean: turn == .clean ? tempo : nil)
                 }
                 course.climbed(own, climb); climbs += 1; out.append((own.group, false))
             }
@@ -97,7 +97,8 @@ func expect(_ name: String, _ isRight: Bool, _ more: String = "") { print(isRigh
     expect("none when it is switched off", none.count == 6 && !none.contains { $0.isPiece })
     // One key that goes is enough, and the piece stands in it where there is one.
     (Speeds.shared, day) = (Speeds(isKept: false), day + 1); Speeds.shared.today = { day }
-    var few = Settings(); few.technique.keysADay = 1
+    push.keys = 1; defer { push.keys = 0 }
+    let few = Settings()
     let single = course(few), one = turns(single, 6, clean: 0.6), played = one.first { $0.isPiece }.map(\.name)
     expect("after an exercise in one key", played.map { single.fast($0).count == 1 } ?? false, "\(one.map(\.name))")
     if let played, let key = single.fast(played).first {
