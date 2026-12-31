@@ -17,6 +17,8 @@ struct LevelGuess: Decodable {
     let kinds: [String: String]
     let small: Set<String>
     let numbers: [String: Int]
+    /// From which to which level two of three pieces lie, for each level that the rule gives, from 0 to 12: "many" where ten or more pieces of the composer are graded, else "few".
+    let spans: [String: [[Int]]]?
 
     private static let manner: Set<String> = ["easy", "children", "grand", "album", "piece", "pedagogic", "transcription"]
     private static let letters: [String: Int] = ["c": 0, "g": 1, "d": 2, "a": 3, "e": 4, "b": 5, "h": 5, "f": -1]
@@ -56,6 +58,12 @@ struct LevelGuess: Decodable {
         }
         end()
         return out
+    }
+
+    /// `graded`: how many pieces of the composer somebody has graded.
+    func guess(_ title: String, by person: Person, graded: Int) -> Guess {
+        let level = level(of: title, by: person), all = spans?[graded >= 10 ? "many" : "few"], place = Int(level.rounded())
+        return Guess(level: level, span: all.flatMap { $0.indices.contains(place) ? $0[place] : nil })
     }
 
     func level(of title: String, by person: Person = Person()) -> Double {

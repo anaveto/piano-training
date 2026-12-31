@@ -185,7 +185,7 @@ struct RepertoireView: View {
         NavigationLink { page(own.id) } label: {
             VStack(alignment: .leading, spacing: 2) {
                 Text(own.title)
-                Text([own.composer, list[own.id]?.levels ?? own.level.map { own.isGuessed == true ? "to play about \(Int($0.rounded()))" : "to play \($0.formatted(.number.precision(.fractionLength(1))))" } ?? "", own.played.max().map { "played \($0.formatted(date: .abbreviated, time: .omitted))" } ?? "", own.book]
+                Text([own.composer, list[own.id]?.levels ?? own.playing.map { "to play \($0)" } ?? "", own.played.max().map { "played \($0.formatted(date: .abbreviated, time: .omitted))" } ?? "", own.book]
                     .filter { !$0.isEmpty }.joined(separator: " · ")).font(.body).foregroundStyle(.secondary)
             }
         }
@@ -225,29 +225,29 @@ struct RepertoireView: View {
                         HStack {
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(one.title)
-                                Text([composer, one.level.map { "to play about \(Int($0.rounded()))" } ?? ""].filter { !$0.isEmpty }.joined(separator: " · ")).font(.body).foregroundStyle(.secondary)
+                                Text([composer, one.guess.map { "to play \($0.text)" } ?? ""].filter { !$0.isEmpty }.joined(separator: " · ")).font(.body).foregroundStyle(.secondary)
                             }
                             Spacer()
                             if let own = mine[id] { Text(own.state.rawValue).font(.body).foregroundStyle(.goodText) } else {
-                                AddButton { mine.put(OwnPiece(id: id, title: one.title, composer: composer, level: one.level, isGuessed: one.level == nil ? nil : true)) }
+                                AddButton { mine.put(OwnPiece(id: id, title: one.title, composer: composer)) }
                             }
                         }
                     }
                 }
-            } header: { Text("Not graded by anyone") }
+            } header: { Text("Not graded by anyone") } footer: { if found.bare.contains(where: { $0.guess != nil }) { Text("The levels are guessed. Two of three pieces lie within what is shown.") } }
         }
         if isAsking { Section { HStack { Text("Looking online …"); Spacer(); ProgressView() }.foregroundStyle(.secondary) } }
         if let online, !online.pieces.isEmpty {
             Section {
                 ForEach(online.pieces) { one in
-                    let level = list.guess(one.title, by: one.composer)
+                    let guess = list.guess(one.title, by: one.composer)
                     HStack {
                         VStack(alignment: .leading, spacing: 2) {
                             Text(one.title)
-                            Text([one.composer, level.map { "to play about \(Int($0.rounded()))" } ?? "", one.book.isEmpty ? "" : "in “\(one.book)”", one.library].filter { !$0.isEmpty }.joined(separator: " · ")).font(.body).foregroundStyle(.secondary)
+                            Text([one.composer, guess.map { "to play \($0.text)" } ?? "", one.book.isEmpty ? "" : "in “\(one.book)”", one.library].filter { !$0.isEmpty }.joined(separator: " · ")).font(.body).foregroundStyle(.secondary)
                         }
                         Spacer()
-                        AddButton { hand(one.title, one.composer, level) }
+                        AddButton { hand(one.title, one.composer) }
                     }
                 }
             } header: { Text("Found online") } footer: { Text("These pieces are not in the app's own list. The words of your search went to \(PieceLookup.names), nothing else.") }
@@ -273,8 +273,8 @@ struct RepertoireView: View {
 
     private func page(_ id: String, isSight: Bool = false) -> some View { Same(RepertoirePiece(player: player, statistics: statistics, course: courses.passages, id: id, isSight: isSight)) }
 
-    private func hand(_ title: String, _ composer: String, _ level: Double? = nil) {
-        let own = OwnPiece(id: OwnPiece.id(title, composer), title: title, composer: composer, level: level, isGuessed: level == nil ? nil : true)
+    private func hand(_ title: String, _ composer: String) {
+        let own = OwnPiece(id: OwnPiece.id(title, composer), title: title, composer: composer)
         mine.put(own)
         text = ""
         withAnimation { added = own.id }
@@ -495,6 +495,7 @@ struct RepertoirePiece: OpenPage {
                     Text([composer, work?.of ?? "", work?.era?.name ?? "", work?.bars.map { "\($0) bars" } ?? ""].filter { !$0.isEmpty }.joined(separator: " · ")).foregroundStyle(.secondary)
                 }
                 if let level = work?.playing { LabeledContent("Level to play", value: level) }
+                if work == nil, own == nil, let guess = mine.list.guess(title, by: composer) { LabeledContent("Level to play, guessed", value: guess.text) }
                 if let play = work?.play, let shift = OwnLevels(mine.all, mine.list, .shared).shift[id] {
                     LabeledContent { Text("about \((play + shift).formatted(.number.precision(.fractionLength(1))))") } label: { Named(Words("For you", shift > 0 ? "It took you more practice than other pieces of its level. Next pieces counts with it." : "It took you less practice than other pieces of its level. Next pieces counts with it.")) }
                 }
@@ -521,8 +522,8 @@ struct RepertoirePiece: OpenPage {
                     if work == nil {
                         TextField("Title", text: text(\.title), prompt: Text("Title").foregroundStyle(.secondary))
                         TextField("Composer", text: text(\.composer), prompt: Text("Composer").foregroundStyle(.secondary))
-                        OwnLevel("Level to play", "How hard the piece is to play, on the scale of the whole app: 12 is the hardest. It helps the app to choose the next ones.", Binding { own.level } set: { new in change { ($0.level, $0.isGuessed) = (new, false) } })
-                        if own.isGuessed == true { Text("The app's estimate, from the composer and the title. Set it if you know better.").font(.body).foregroundStyle(.secondary) }
+                        OwnLevel("Level to play", "How hard the piece is to play, on the scale of the whole app: 12 is the hardest. It helps the app to choose the next ones.", Binding { own.level } set: { new in change { ($0.level, $0.isGuessed, $0.span) = (new, false, nil) } }, shown: own.playing)
+                        if own.isGuessed == true { Text("The app’s guess: two of three pieces with such a name lie within it. Set the level if you know better.").font(.body).foregroundStyle(.secondary) }
                     }
                     TextField("Book", text: text(\.book), prompt: Text("Book").foregroundStyle(.secondary))
                     TextField("Remarks", text: text(\.note), prompt: Text("Remarks").foregroundStyle(.secondary), axis: .vertical)

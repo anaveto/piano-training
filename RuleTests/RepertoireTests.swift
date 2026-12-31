@@ -41,6 +41,28 @@ import Testing
         #expect(list.page(title: "Berceuse", composer: "Benjamin Godard") == nil)
     }
 
+    /// A level that nobody gave shows how far it can be trusted. A better guess of a later list reaches the user's own pieces, too; what the user set stays, and so does a level that was taken away.
+    @Test func guessedLevels() throws {
+        func list(_ entry: Any...) -> PieceList { made(composers: [["name": "Godard", "given": "Benjamin"]], works: [], titles: [[0, "Berceuse"] + entry]) }
+        let old = list(4.7), new = list(6.2, false, 5, 8), root = scratch.appending(path: UUID().uuidString), mine = Repertoire(root, old)
+        #expect(old.bare.first?.guess?.text == "about 5" && new.bare.first?.guess?.text == "5 to 8" && new.bare.first?.page == nil)
+        #expect(list(6.2, false, 6, 6).bare.first?.guess?.text == "about 6" && list(0, true).bare.first?.guess == nil)
+        for id in ["guessed", "set", "none"] { mine.put(OwnPiece(id: id, title: "Berceuse", composer: "Benjamin Godard")) }
+        #expect(mine["guessed"]?.level == 4.7 && mine["guessed"]?.isGuessed == true && mine["guessed"]?.playing == "about 5")
+        for (id, level) in [("set", 3.0), ("none", nil)] { var own = try #require(mine[id]); (own.level, own.isGuessed, own.span) = (level, false, nil); mine.put(own) }
+        let later = Repertoire(root, new)
+        #expect(later["guessed"]?.level == 6.2 && later["guessed"]?.playing == "5 to 8" && later["set"]?.playing == "3.0" && later["none"]?.playing == nil)
+    }
+
+    /// Guesses that are levels off do not move the next pieces once three played ones are graded.
+    @Test func nextPiecesByGradedOnes() {
+        func centre(_ graded: Int) -> Double {
+            let own = (0..<graded).map { OwnPiece(id: "g\($0)", state: .can, title: "g", composer: "g", level: 4) } + (0..<4).map { OwnPiece(id: "x\($0)", state: .can, title: "x", composer: "x", level: 9, isGuessed: true) }
+            return NextPieces(list: Self.many, own: own, unwanted: [], weak: [], reads: 3, day: 9000).centre
+        }
+        #expect(centre(3) == 4 * 0.62 && centre(2) == 9 * 0.62)
+    }
+
     /// Put on the list, learned, kept ready: it comes back after a week, then after two, and all of it is there after a new start.
     @Test func keptReady() throws {
         let root = scratch.appending(path: UUID().uuidString), mine = Repertoire(root, list), work = try #require(list["chopin-op28-4"]), day = { Calendar.current.date(byAdding: .day, value: $0, to: .practice)! }
