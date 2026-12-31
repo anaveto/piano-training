@@ -128,7 +128,8 @@ struct SheetEditor: View {
     private struct Hold { let spot: Spot, before: Spot?; var isMoved = false }
     @MainActor @Observable fileprivate final class Lines { var frames: [Int: CGRect] = [:] }
     private struct Seen: Equatable { let count: Int, bar: Int }
-    private struct Moment { let name: String, sheet: Sheet, cursor: Spot?, fixes: ScanFixes }
+    /// `left`: what was chosen when the step was done.
+    private struct Moment { let name: String, sheet: Sheet, cursor: Spot?, fixes: ScanFixes, pick: Pick; var left: Pick? }
 
     private var odd: [Int] { sheet.bars.indices.filter { sheet.excess($0) != 0 && !(sheet.bars[$0].ticks != nil) || sheet.bars[$0].isRepaired } }
     private var isScan: Bool { picture != nil }
@@ -344,7 +345,10 @@ struct SheetEditor: View {
 
     /// One line for each step: by what, and what stood there and what came. For a piece from a photo with that photo's number.
     private func note(_ text: String) { log.notice("editor \(draft.work.id)\((photo ?? draft.work.photo).map { ", photo \($0)" } ?? ""): \(text)") }
-    private func change(from old: Sheet, by name: String? = nil) { note("\(name ?? Touched.name): \(sheet.told(from: old))") }
+    private func change(from old: Sheet, by name: String? = nil) {
+        if !before.isEmpty { before[before.count - 1].left = pick }
+        note("\(name ?? Touched.name): \(sheet.told(from: old))")
+    }
     /// A button or a gesture that does nothing says why, on the page and in the log.
     private func refuse(_ text: String) {
         said = text
@@ -383,27 +387,29 @@ struct SheetEditor: View {
     }
 
     private func remember() { (before, after) = ((before + [now(Touched.name)]).suffix(200), []) }
-    private func now(_ name: String) -> Moment { Moment(name: name, sheet: sheet, cursor: cursor, fixes: fixes) }
-    /// The choice stays where it is, too: the page says what came back. What is written goes on from where it was.
-    private func restore(_ own: Moment, by name: String) {
-        let old = sheet
+    private func now(_ name: String) -> Moment { Moment(name: name, sheet: sheet, cursor: cursor, fixes: fixes, pick: pick) }
+    /// The choice stays where it is, too: the page says what came back. Where the step itself had to choose another note, as beside a deleted one, the note of before
+    /// is chosen again, unless the user has gone elsewhere since. What is written goes on from where it was. Returns the way back.
+    private func restore(_ own: Moment, by name: String) -> Moment {
+        var back = now(own.name)
         (sheet, fixes) = (own.sheet, own.fixes)
-        follow(from: old)
+        follow(from: back.sheet)
+        if back.pick == own.left { pick = own.pick }
         if keys == .write { cursor = own.cursor }
-        change(from: old, by: name)
+        back.left = pick
+        note("\(name): \(sheet.told(from: back.sheet))")
         said = "\(name): \(own.name)."
+        return back
     }
 
     private func undo() {
         guard let last = before.popLast() else { return }
-        after.append(now(last.name))
-        restore(last, by: "Undone")
+        after.append(restore(last, by: "Undone"))
     }
 
     private func redo() {
         guard let next = after.popLast() else { return }
-        before.append(now(next.name))
-        restore(next, by: "Made again")
+        before.append(restore(next, by: "Made again"))
     }
 
     /// What the tools change: all that is chosen, or while the keys write on the note written last.
@@ -1029,10 +1035,7 @@ struct SheetEditor: View {
     }
 
     /// How many notes the chosen ones would be as one group, where they are not that already.
-    private var groupOffered: Int? {
-        guard keys == .change, pick.bars == nil, sheet.chosen(pick, rests: true).count > 1, let count = sheet.offer(on: pick, inside: isInside ? true : nil)?.actual else { return nil }
-        return sheet.group(of: pick)?.actual == count ? nil : count
-    }
+    private var groupOffered: Int? { keys == .change && pick.bars == nil && sheet.chosen(pick, rests: true).count > 1 ? sheet.offered(on: pick, inside: isInside) : nil }
 
     /// Notes as a group of any number: the one that they are themselves first, the usual ones beside it, every other one by steps or typed.
     private var grouping: some View {

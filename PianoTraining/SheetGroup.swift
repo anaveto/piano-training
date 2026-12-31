@@ -118,6 +118,12 @@ extension Sheet {
     /// What the chosen notes would be as a group, of this number or of the one that they are themselves.
     func offer(_ actual: Int? = nil, on choice: Pick, inside: Bool? = nil) -> Group? { planned(choice, actual, nil, inside, isFirst: true).first?.plan.group }
 
+    /// How many the chosen notes would be as one group, where they are not that already. One that stands and lacks a note keeps its own number.
+    func offered(on choice: Pick, inside: Bool) -> Int? {
+        guard let count = offer(on: choice, inside: inside ? true : nil)?.actual, group(of: choice)?.actual != count else { return nil }
+        return !inside && rows(choice).allSatisfy { standing($0)?.count == 1 } ? nil : count
+    }
+
     /// So many in the time of so many others, or of those that fit there: one group, or several one after the other where the notes are a multiple of it. One note
     /// stands for its group, or for as many after it as are needed. `inside`: within the group around them and around those that they have, or in place of both;
     /// nothing where the notes themselves show it. Says what was made.

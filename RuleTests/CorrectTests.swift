@@ -305,7 +305,10 @@ struct CorrectTests {
     /// A number that the notes do not make: the group lacks one, or a note is left over; no note becomes a group by itself.
     @Test mutating func aNumberThatDoesNotFit() throws {
         let old = page
+        #expect(page.offered(on: from(4, 1, to: 4, 3), inside: false) == 3)
         #expect(try page.group(4, inTimeOf: 3, on: from(4, 1, to: 4, 3)) == "The group of 4 has 3 of its 4 eighths so far.")
+        // It stands with its own numbers; a group inside of it is still offered.
+        #expect(page.offered(on: from(4, 1, to: 4, 3), inside: false) == nil && page.group(of: from(4, 1, to: 4, 3))?.normal == 3 && page.offered(on: from(4, 1, to: 4, 3), inside: true) == 3)
         page = old
         #expect(try page.group(2, on: from(4, 1, to: 4, 3)).hasSuffix(" The last note is in no group.") && page.group(of: at(4, 1))?.unit == 8 && page.group(of: at(4, 3)) == nil)
     }

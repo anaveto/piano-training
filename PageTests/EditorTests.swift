@@ -144,6 +144,18 @@ import Testing
         try await app.close()
     }
 
+    /// What Delete chose in place of its note goes back with Undo, and comes again with Redo; where the user went on in between, that stays.
+    @Test func undoGoesBackToItsNote() async throws {
+        let app = try await open(Self.groups)
+        try await app.tap(note: 3, 3)
+        for (name, state) in [("Delete", "F5"), ("Undo", "E5"), ("Redo", "F5"), ("Undo", "E5"), ("Delete", "F5"), ("Note right", "G5"), ("Undo", "G5")] {
+            try await app.tap(name)
+            #expect(app.state?.hasPrefix("\(state), bar 3, right hand") == true && app.chosen.count == 1, "\(name): \(app.state ?? "")")
+        }
+        try await app.close()
+    }
+
+    private static var pressed: Set<String> = []
     /// No button moves what is chosen: after each of them, and after its Undo, the same note is chosen.
     @Test(arguments: NoteSign.Group.allCases.map(\.rawValue).filter { $0 != "Keyboard" }) func theFocusStays(_ group: String) async throws {
         let app = try await open(Self.groups), place = ["bar 3, right hand, 3"]
@@ -157,7 +169,9 @@ import Testing
         let top = try #require(app.all.first { $0.identifier == "State" }).frame.minY
         let names = app.all.filter { $0.traits.contains(.button) && !$0.traits.contains(.notEnabled) && $0.frame.minY > top - 60 && !others.contains($0.label!) && !$0.label!.contains(" hand, ") && !$0.label!.hasPrefix("Bar ") }.compactMap(\.label)
         #expect(names.count > 12, "\(names)")
-        for name in names {
+        // Those that stand beside every group are pressed once.
+        for name in names where Self.pressed.insert(name).inserted {
+            if app.chosen != place { try await app.tap(note: 3, 3) }
             try app.activate(name)
             try await app.drawn.settle()
             #expect(app.chosen == place || app.state?.hasPrefix("Rest, bar 3") == true, "\(name): \(app.chosen), \(app.state ?? "")")
@@ -211,7 +225,9 @@ import Testing
         try await app.tap(bar: 6)
         let from = try app.note(5, 1)
         try await app.draw(from, CGPoint(x: from.x, y: from.y - 160))
-        #expect(try app.note(5, 1).y < from.y - 60)
+        // It may have rolled on until the note is out of sight.
+        #expect(try !app.has(5, 1) || app.note(5, 1).y < from.y - 60)
+        #expect((8...20).contains { app.has($0, 1) }, "\((1...40).filter { app.has($0, 1) })")
         #expect(app.state == "Bar 6" && app.one("Undo", .button)?.traits.contains(.notEnabled) == true)
         try await app.close()
     }
