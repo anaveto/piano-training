@@ -45,7 +45,7 @@ import WebKit
         try await app.see("Close")
         try await app.search("lind")
         try await app.tap("Lou Lindqvist", begins: true)
-        try await app.wait("the page again") { page.second == .pianist("Lou Lindqvist") && app.one("Close") == nil }
+        try await app.wait(5, "the page again") { page.second == .pianist("Lou Lindqvist") && app.one("Close") == nil }
         try await app.see("Hear Lou Lindqvist from the notes")
         try await app.close()
     }
@@ -88,10 +88,10 @@ import WebKit
         let button = try #require(app.one("Take out", .button)?.frame)
         try await app.tap("Take out")
         func question() -> ElementSnapshot? { app.all.first { $0.label == "Take out" && $0.isHittable && !$0.frame.intersects(button) } }
-        try await app.wait("the question") { question() != nil }
+        try await app.wait(5, "the question") { question() != nil }
         let sure = try #require(question())
         try await app.touch(CGPoint(x: sure.frame.midX, y: sure.frame.midY))
-        try await app.wait("the page without it") { page.performances.count == 12 && app.one("Mona Moreau II, no notes yet") == nil }
+        try await app.wait(5, "the page without it") { page.performances.count == 12 && app.one("Mona Moreau II, no notes yet") == nil }
         #expect(Recordings.shared.all.isEmpty)
         try await app.close()
     }
