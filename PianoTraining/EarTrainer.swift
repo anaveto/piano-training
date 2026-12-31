@@ -56,6 +56,14 @@ final class EarTrainer: Asking {
         return true
     }
 
+    func skip(_ level: Level?) {
+        switch part {
+        case .notes: notes.skip(level)
+        case .short: short.skip(level)
+        case .rows: rows.skip(level)
+        }
+    }
+
     var course: Course { notes.course }
     var score: Score { notes.score + short.score + rows.score }
     /// One for all: it stays the same whichever asks.

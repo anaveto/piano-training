@@ -479,7 +479,7 @@ private struct Foot: View {
         VStack(spacing: 0) {
             if reader.verdict.isAsking {} else if sign == nil || reader.report != nil || reader.phase != .stopped {
                 said(isWide: isWide)
-                if !isWide { leave.padding(.horizontal, 12).frame(maxWidth: .infinity).frame(height: 52, alignment: .top) }
+                if !isWide, !reader.verdict.isOpen { leave.padding(.horizontal, 12).frame(maxWidth: .infinity).frame(height: 52, alignment: .top) }
             }
             // As high as its words are: what stands above it moves up, nothing goes over the edge.
             if let sign { sign.padding(.vertical, reader.verdict.isOpen ? 0 : 6).frame(minHeight: 72).fixedSize(horizontal: false, vertical: true) }

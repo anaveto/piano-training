@@ -914,8 +914,13 @@ struct Waits: Rowed {
 /// Leaves what is worked at the moment, in every training; the session goes on with the next. "Too hard" and "Too easy" say why, and what comes goes by that (Levels.swift). In a check-up nobody has
 /// to guess: there it is an answer.
 struct LeaveButtons: View {
-    let course: Course, isCheckUp: Bool
+    /// The way on without a word on the level, between them.
+    let middle: String?
+    var hint = ""
     let action: (Level?) -> Void
+
+    init(_ middle: String?, hint: String = "", action: @escaping (Level?) -> Void) { (self.middle, self.hint, self.action) = (middle, hint, action) }
+    init(course: Course, isCheckUp: Bool, action: @escaping (Level?) -> Void) { self.init(!isCheckUp ? "Skip" : course.subject.isPlayed ? "I can’t play this" : "I don’t know", action: action) }
 
     var body: some View {
         // Large text in a narrow window: smaller, as they stand in one row.
@@ -930,7 +935,7 @@ struct LeaveButtons: View {
     private var row: some View {
         HStack(spacing: 10) {
             button(Level.hard.rawValue, .hard)
-            button(!isCheckUp ? "Skip" : course.subject.isPlayed ? "I can’t play this" : "I don’t know", nil)
+            if let middle { button(middle, nil).accessibilityHint(hint) }
             button(Level.easy.rawValue, .easy)
         }
     }

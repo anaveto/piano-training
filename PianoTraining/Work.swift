@@ -35,6 +35,8 @@ enum Turn: Equatable { case listen, soon(Int), play }
     /// What was heard is looked for: when the player says so, it is heard once more.
     var asksAgain: Bool { get }
     func replay()
+    /// What is at hand is left, and the next one comes. `level`: it was too easy or too hard (Levels.swift).
+    func skip(_ level: Level?)
     /// A part of it is over, and it waits until it is told to go on, as before the beginning.
     var isBetween: Bool { get }
     /// A pause: what stands open comes again when it goes on.
@@ -233,6 +235,7 @@ struct WorkPage: ViewModifier {
                 before = before ?? statistics.today(home)
                 tell()
                 engine.verdict.note = { statistics.notes.add($0) }
+                engine.verdict.leave = { [weak engine] in engine?.skip($0) }
                 midi.onKey = { note, down, time, velocity in
                     if down, running, engine.verdict.isOpen, engine.verdict.key(note) { return }
                     if down { statistics.notes.strike(note, velocity) }

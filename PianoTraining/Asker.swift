@@ -611,7 +611,10 @@ final class Asker {
 
     /// The question is left, and the next one comes. Nothing of it counts. `level`: it was too easy or too hard, and what comes next goes by that (Levels.swift).
     func skip(_ level: Level? = nil) {
-        if isCheckUp { return level == .easy ? tooEasy() : pass() }
+        if isCheckUp {
+            guard verdict.yields() else { return }
+            return level == .easy ? tooEasy() : pass()
+        }
         guard phase != .stopped, let question else { return }
         log.notice("quiz \(question.item, privacy: .public) \(level?.rawValue ?? "skipped", privacy: .public)")
         if let level {

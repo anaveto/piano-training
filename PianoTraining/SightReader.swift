@@ -792,9 +792,12 @@ final class SightReader {
 
     /// "I can't play this", in a check-up: it is broken off, and the next one is counted off. "Too easy": the same, and it counts as right.
     func pass(isEasy: Bool = false) {
-        guard course.isPlacing, phase != .stopped, !verdict.isOpen, passages.indices.contains(playing) else { return }
+        // After a stop for the player's verdict the next one is counted off, as after the verdict.
+        let stood = verdict.isOpen
+        guard course.isPlacing, phase != .stopped, passages.indices.contains(playing), verdict.yields() else { return }
+        atVerdict = nil
         // Just after the end it means the one before, if that was left alone.
-        let number = phase == .playing && answered < playing && !passages[answered].isPlayed ? answered : playing, own = item(of: number), waits = phase != .playing
+        let number = phase == .playing && answered < playing && !passages[answered].isPlayed ? answered : playing, own = item(of: number), waits = phase != .playing && !stood
         passages[number].isWithheld = false
         if phase == .playing { pause(judging: false) }
         while answered < number { answer() }
@@ -832,9 +835,15 @@ final class SightReader {
     /// The passage at hand is left, with what belongs to it, and the session goes on with the next one. Nothing of it counts. What is worked up its ladder rests until
     /// tomorrow. In a check-up it is "I can't play this". `level`: it was too easy or too hard, and what comes next goes by that (Levels.swift).
     func skip(_ level: Level? = nil) {
-        guard phase != .stopped, !verdict.isOpen, passages.indices.contains(playing) else { return }
+        guard phase != .stopped, level != nil || !verdict.isOpen, passages.indices.contains(playing) else { return }
         if isCheckUp { return pass(isEasy: level == .easy) }
-        let number = playing, waits = phase != .playing
+        // In place of the player's own verdict, or after it, the next one is counted off as after the verdict.
+        let number = playing, waits = phase != .playing && !verdict.isOpen
+        if verdict.isOpen {
+            verdict.drop()
+            atVerdict = nil
+            passages[number].isWithheld = false
+        }
         silence()
         if phase == .playing { pause(judging: false) }
         while answered < number { answer() }
@@ -943,7 +952,8 @@ final class SightReader {
     private func go(to part: Part?, _ movement: Int, from tempo: Int, _ waits: Bool) {
         let next = playing + 1
         passages[playing].isSkipped = true
-        if let own = turns[playing], own == runs.count - 1 { runs[own].climb.skip() }
+        // A climb that stayed open would give its tempo to what comes now.
+        for own in runs.indices { runs[own].climb.skip() }
         takeOff(from: next, run: nil, isChosenAnew: false)
         (pace, isLast, isWaiting, through, freed, answered, begun) = (nil, false, false, [], [:], next, next)
         if let part {

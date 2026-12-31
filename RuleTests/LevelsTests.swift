@@ -334,6 +334,72 @@ import Testing
         #expect(found[.hard]! == 0 || subject == .technique, "\(found)")
     }
 
+    // MARK: The player's own verdict
+
+    /// It is asked how it went; the mistakes are pointed out; the app's verdict stands beside the player's.
+    enum Asked: CaseIterable { case asked, marking, told }
+    nonisolated static let presses = Asked.allCases.flatMap { stage in Level.allCases.map { (stage: stage, level: $0) } }
+
+    /// A session with it, the exercises in time: in free tempo nobody is asked.
+    private func asking(_ subject: Subject) throws -> Rounds {
+        day(subject, try Settings(saved: Data(#"{"verdictEverywhere":true,"byEar":{"isFree":false},"harmony":{"isFree":false}}"#.utf8)))
+    }
+    /// Something is played or answered, until it is asked how it went.
+    private func come(_ day: Rounds, to stage: Asked) async throws {
+        let verdict = day.engine.verdict, end = Clock.now + 400
+        while !verdict.isOpen, Clock.now < end, day.practice.stage == .training {
+            if let hand = day.hand { hand.go(end) { verdict.isOpen || day.practice.stage != .training } } else if day.engine is Soloist {
+                day.engine.key(60, true, at: Clock.now, velocity: 80)
+                await go(0.3) { verdict.isOpen }
+                day.engine.key(60, false, at: Clock.now, velocity: 0)
+                await go(0.7) { verdict.isOpen }
+            } else { await day.answer() }
+            day.practice.practise()
+            await go(0)
+        }
+        try #require(verdict.isOpen, "nobody asks")
+        // A single note has no place to mark: there the app's verdict comes at once.
+        if stage != .asked { verdict.act(.left) }
+        if stage == .told, verdict.isAsking { verdict.act(.confirm) }
+    }
+
+    /// Also there one press is enough: the question how it went is gone, what was played counts by the press, and the next one is asked or counted off by itself.
+    @Test(arguments: trainings, presses) func whereItIsAskedHowItWent(_ subject: Subject, _ press: (stage: Asked, level: Level)) async throws {
+        guard there(subject) else { return }
+        let day = try asking(subject), course = try #require(day.courses[subject]), verdict = day.engine.verdict
+        try await come(day, to: press.stage)
+        let old = try #require(day.stands), number = (day.engine as? SightReader)?.playing
+        day.press(press.level)
+        #expect(!verdict.isOpen)
+        let words = try #require(Notices.shared.open?.text)
+        if subject == .keys { #expect(words.contains(press.level == .easy ? "Harder music" : "asie"), "\(words)") } else if press.level == .easy {
+            #expect(words.contains("counts as known. Next: "), "\(words)")
+            if subject != .technique { #expect(course[old].stage == .known, "\(old): \(course[old])") }
+        }
+        await go(20) { day.isOpen }
+        #expect(day.isOpen && (press.level == .hard || day.stands != old), "\(old), then \(day.stands ?? "nothing")")
+        if let number, let reader = day.engine as? SightReader { #expect(reader.playing > number && reader.atVerdict == nil) }
+        // It goes on, up to the next question how it went.
+        try await come(day, to: .asked)
+        day.engine.stop()
+    }
+
+    /// In a check-up it counts once: in place of a verdict as the button says, after the app's as the app has said.
+    @Test(arguments: trainings.filter { $0 != .keys }, presses) func whereACheckUpAsksHowItWent(_ subject: Subject, _ press: (stage: Asked, level: Level)) async throws {
+        guard there(subject) else { return }
+        UserDefaults.standard.register(defaults: ["checkUp": true])
+        let day = try asking(subject), verdict = day.engine.verdict
+        try await come(day, to: press.stage)
+        try #require(day.isCheckUp)
+        let number = (day.engine as? SightReader)?.playing
+        day.press(press.level)
+        #expect(!verdict.isOpen)
+        await go(20) { day.isOpen || day.practice.stage != .training }
+        #expect(day.isOpen || day.practice.stage != .training)
+        if let number, let reader = day.engine as? SightReader, reader.phase == .playing { #expect(reader.playing > number && reader.atVerdict == nil) }
+        day.engine.stop()
+    }
+
     // MARK: Chosen by hand
 
     nonisolated static let byHand: [(Subject, String)] = [
@@ -374,10 +440,10 @@ import Testing
         Pieces.shared.save(own)
         return Pieces.shared[own.id]!
     }
-    private func open(_ own: Work, _ tempo: Int = 100, _ more: (inout SightReader.Part) -> Void = { _ in }) -> Sitting {
+    private func open(_ own: Work, _ tempo: Int = 100, with settings: Settings = Settings(), _ more: (inout SightReader.Part) -> Void = { _ in }) -> Sitting {
         var part = SightReader.Part(id: own.id, bars: own.sheet.bars.indices, tempo: tempo)
         more(&part)
-        return Sitting(.passages, with: Settings(), part)
+        return Sitting(.passages, with: settings, part)
     }
     /// What the page says of the piece that stands there: "right hand alone · in free tempo", or its tempo.
     private func now(_ own: Sitting) -> String {
@@ -396,6 +462,14 @@ import Testing
         #expect(now(own) == "100")
         #expect(press(.hard, own, 7) == ["90", "80", "70", "60", "free", "right free", "right free"])
         #expect(press(.easy, own, 8) == ["left free", "free", "60", "70", "80", "90", "100", "over"])
+    }
+
+    /// Asked how it went, too: the same slower, or it is over.
+    @Test(arguments: [(Level.hard, "90"), (.easy, "over")]) func whereItIsAskedHowItWent(_ level: Level, _ then: String) throws {
+        let own = open(piece(), with: try Settings(saved: Data(#"{"verdictEverywhere":true}"#.utf8))), reader = own.reader
+        own.hand.go(Clock.now + 200) { reader.verdict.isOpen }
+        try #require(reader.verdict.isAsking)
+        #expect(press(level, own) == [then] && !reader.verdict.isOpen && reader.phase == (level == .hard ? .playing : .stopped))
     }
 
     /// For one hand, chosen or written so, free tempo is the easiest.
@@ -552,25 +626,12 @@ extension Rounds {
     }
     func thing(_ item: String, _ course: Course) -> String { course.climbs ? item : course.thing(item) }
 
-    /// "Too easy" or "Too hard", as its page does it: what stands there goes on by itself where it did before.
+    /// "Too easy" or "Too hard", as its page does it: what stands there goes on by itself where it did before. The panel for the player's own verdict only presses it.
     func press(_ level: Level) {
-        switch engine {
-        case let own as SightReader:
-            own.skip(level); hand?.skipped()
-            if own.phase == .ready { goOn() }
-        case let own as Soloist:
-            own.skip(level)
-            if own.phase == .ready { goOn() }
-        case let own as EarTrainer:
-            switch own.part {
-            case .notes: own.notes.skip(level)
-            case .short: own.short.skip(level)
-            case .rows: own.rows.skip(level)
-            }
-        case let own as ChordTrainer: own.skip(level)
-        case let own as Asker: own.skip(level)
-        default: break
-        }
+        let isAsked = engine.verdict.isOpen
+        engine.skip(level)
+        hand?.skipped()
+        if !isAsked, (engine as? SightReader)?.phase == .ready || (engine as? Soloist)?.phase == .ready { goOn() }
         practice.practise()
     }
 }

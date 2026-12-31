@@ -833,6 +833,20 @@ struct Prompt: View {
     }
 
     var body: some View {
+        ZStack(alignment: .bottom) {
+            question
+            // As high as the panel for the player's own verdict with a line above it, so that it covers no notes.
+            if let sign, let own = sign.verdict?.own {
+                VStack(spacing: 4) {
+                    // The panel has the app's verdict; what else is said of the answer stands above it.
+                    Text(own.stage == .told ? text : " ").font(.title2).foregroundStyle(.secondary).lineLimit(1).minimumScaleFactor(0.5)
+                    sign.clipShape(.rect(cornerRadius: 16))
+                }
+            }
+        }
+    }
+
+    private var question: some View {
         VStack(spacing: replay == nil ? 16 : 8) {
             // Beside the verdict it takes no height from the notes.
             ViewThatFits(in: .horizontal) {
@@ -852,16 +866,9 @@ struct Prompt: View {
                 Text(text).font(.title2).foregroundStyle(.secondary).multilineTextAlignment(.center).lineLimit(2).minimumScaleFactor(0.6)
             }
         }
-        // As high as the panel for the player's own verdict with a line above it, so that it covers no notes.
-        .frame(maxWidth: .infinity, minHeight: sign?.verdict == nil ? nil : 104)
+        .frame(maxWidth: .infinity)
         .opacity(sign == nil ? 1 : 0).accessibilityHidden(sign != nil)
-        .overlay(alignment: .bottom) {
-            VStack(spacing: 4) {
-                // The panel has the app's verdict; what else is said of the answer stands above it.
-                if sign?.verdict?.own.stage == .told { Text(text).font(.title2).foregroundStyle(.secondary).lineLimit(1).minimumScaleFactor(0.5) }
-                sign?.clipShape(.rect(cornerRadius: 16))
-            }
-        }
+        .overlay(alignment: .bottom) { if sign?.verdict == nil { sign?.clipShape(.rect(cornerRadius: 16)) } }
     }
 }
 

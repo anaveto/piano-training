@@ -374,7 +374,7 @@ final class Soloist {
 
     /// The exercise is left, and nothing of it counts: the next one comes. In a check-up it is "I can't play this". `level`: it was too easy or too hard, and what comes next goes by that (Levels.swift).
     func skip(_ level: Level? = nil) {
-        guard phase != .stopped, !verdict.isOpen else { return }
+        guard phase != .stopped, level != nil || !verdict.isOpen, !isCheckUp || verdict.yields() else { return }
         let waits = phase == .ready
         log.notice("improvisation \(self.exercise?.progression.id ?? "", privacy: .public) \(level?.rawValue ?? "skipped", privacy: .public)")
         verdict.drop()

@@ -303,7 +303,10 @@ final class Trainer {
 
     /// The question is left, and the next one comes. Nothing of it counts. `level`: it was too easy or too hard, and what comes next goes by that (Levels.swift).
     func skip(_ level: Level? = nil) {
-        if isCheckUp { return level == .easy ? tooEasy() : pass() }
+        if isCheckUp {
+            guard verdict.yields() else { return }
+            return level == .easy ? tooEasy() : pass()
+        }
         guard phase != .stopped, !question.isEmpty else { return }
         log.notice("notes \(self.question, privacy: .public) \(level?.rawValue ?? "skipped", privacy: .public)")
         if let level {
@@ -668,7 +671,10 @@ final class ChordTrainer {
 
     /// The chord is left, and the next one comes. Nothing of it counts. `level`: it was too easy or too hard, and what comes next goes by that (Levels.swift).
     func skip(_ level: Level? = nil) {
-        if isCheckUp { return level == .easy ? tooEasy() : pass() }
+        if isCheckUp {
+            guard verdict.yields() else { return }
+            return level == .easy ? tooEasy() : pass()
+        }
         guard isOn, let chord else { return }
         log.notice("chord \(chord.id, privacy: .public) \(level?.rawValue ?? "skipped", privacy: .public)")
         if let level {

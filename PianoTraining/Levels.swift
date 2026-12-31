@@ -89,7 +89,7 @@ extension Course {
                 return open.first { isLike($0) && (self[$0].stage != .waiting || hasKey($0)) } ?? first
             }
             // Where one chord of a kind was learned the others follow by themselves.
-            if subject == .chords, open.contains(where: { self[$0].stage != .waiting }) { continue }
+            if subject == .chords, open.contains(where: isThere) { continue }
             guard let next = open.first(where: { !isThere($0) && !isPutAway($0) && !isHeld($0) && (hasKey($0) || self[$0].stage == .learning) }) else { continue }
             return next
         }
