@@ -268,6 +268,8 @@ func expect(_ name: String, _ ok: Bool) { if !ok { failed += 1 }; print(ok ? "ok
     let kind = item.flatMap(Quiz.kind), subject = kind?.place == .byEar ? Subject.byEar : .notes
     var settings = Settings()
     (settings.verdictEverywhere, settings.options.dynamics, settings.autoNotes, settings.autoByEar, settings.asksNotes, settings.count, settings.firstWait) = (true, .no, false, false, item == nil, 3, 0.02)
+    // In free tempo each key says at once whether it was right, and nobody is asked.
+    settings[quiz: subject].isFree = false
     if let item, let kind { (settings[quiz: subject].kinds, settings[quiz: subject].chosen, settings[quiz: subject].spacing) = ([kind], [item], 0.02) }
     let (reader, player, statistics, _) = session(subject, settings), trainer = EarTrainer(player, statistics, reader.course), r = trainer.rows
     var odd: [String] = [], said: [String] = []
