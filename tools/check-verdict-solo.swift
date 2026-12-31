@@ -2,8 +2,6 @@
 // the verdict, the exercise counts by the app's or, where the player chooses so, by the player's, what is marked is what was wrong, the next one is
 // counted off after it.
 //   tools/session/build.sh OUT tools/check-verdict-solo.swift; SWIFT_DETERMINISTIC_HASHING=1 HOMEDIR=(an empty folder) OUT
-// `OUT off` prints what happens without it, from the same dice each time: for a comparison with the version before, where this file is built
-// with `#if false` in place of `#if true`.
 import Foundation
 
 setvbuf(stdout, nil, _IOLBF, 0)
@@ -18,30 +16,17 @@ enum Check {
 }
 func expect(_ name: String, _ ok: Bool) { if !ok { Check.failed += 1 }; print(ok ? "ok  " : "BAD ", name) }
 
-// The app's own chance comes from the same dice.
-extension Int {
-    static func random(in range: Range<Int>) -> Int { range.lowerBound + Check.roll(range.count) }
-    static func random(in range: ClosedRange<Int>) -> Int { range.lowerBound + Check.roll(range.count) }
-}
-extension Double { static func random(in range: Range<Double>) -> Double { range.lowerBound + (range.upperBound - range.lowerBound) * Double(Check.roll(1 << 20)) / Double(1 << 20) } }
-extension Bool { static func random() -> Bool { Check.roll(2) == 0 } }
-extension Collection { func randomElement() -> Element? { isEmpty ? nil : self[index(startIndex, offsetBy: Check.roll(count))] } }
-extension Sequence { func shuffled() -> [Element] { map { ($0, Check.roll(1 << 30)) }.sorted { $0.1 < $1.1 }.map(\.0) } }
-
 // The clock of the check in place of the one of the Mac.
-extension Soloist {
-    var now: Double { Clock.now }
-    func pause(_ seconds: Double) async throws {
-        let due = Clock.now + seconds
+Clock.wait = { seconds in
+    let due = Clock.now + seconds
+    try Task.checkCancellation()
+    Check.number += 1
+    let number = Check.number
+    Check.waits[number] = due
+    defer { Check.waits[number] = nil }
+    while Clock.now < due {
+        await Task.yield()
         try Task.checkCancellation()
-        Check.number += 1
-        let number = Check.number
-        Check.waits[number] = due
-        defer { Check.waits[number] = nil }
-        while Clock.now < due {
-            await Task.yield()
-            try Task.checkCancellation()
-        }
     }
 }
 
@@ -212,7 +197,10 @@ func played(_ own: SoloExercise, _ way: Play) -> (hits: [Strike], wrong: Set<Int
             for _ in 0..<8 { await Task.yield() }
             if !Check.waits.values.contains(where: { $0 <= Clock.now }), !Check.waits.isEmpty || trainer.phase == .stopped || trainer.phase == .ready || trainer.verdict.isOpen || trainer.asksDone { return }
         }
-        expect("the engine stands still at \(trainer.phase)", false)
+        // Nothing more would come of it.
+        let own = trainer.exercise
+        expect("the engine stands still at \(trainer.phase), beat \(trainer.beat), from \(trainer.from), \(trainer.isFree ? "free tempo" : "with the beat"), \(own.map { "\($0.way) \($0.first) to \($0.opens) to \($0.beats)" } ?? ""), at \(Clock.now), waits \(Check.waits.values.sorted()); \(Log.lines.suffix(6).joined(separator: " | "))", false)
+        exit(1)
     }
 
     private func settle() async {
@@ -267,68 +255,6 @@ func played(_ own: SoloExercise, _ way: Play) -> (hits: [Strike], wrong: Set<Int
     return settings
 }
 
-let home = URL(fileURLWithPath: ProcessInfo.processInfo.environment["HOMEDIR"]!)
-func files(_ folder: URL) -> [String] { ((try? FileManager.default.contentsOfDirectory(atPath: folder.path)) ?? []).sorted() }
-/// What the app has written into the folders that are new, once nothing more is added: it writes beside the work. Without the time of day.
-@MainActor func kept(since folders: Set<String>) async -> [String] {
-    func all() -> [String] {
-        files(home).filter { !folders.contains($0) }.flatMap { folder in
-            ((FileManager.default.enumerator(at: home.appending(path: folder), includingPropertiesForKeys: nil)?.allObjects as? [URL]) ?? []).filter { !$0.hasDirectoryPath }.sorted { $0.path < $1.path }
-                .map { $0.lastPathComponent + ": " + ((try? String(contentsOf: $0, encoding: .utf8)) ?? "?").replacing(#/"at":[0-9.]+/#, with: "at") }
-        }
-    }
-    var last = all(), same = 0
-    while same < 5 {
-        try? await Task.sleep(for: .milliseconds(200))
-        let next = all()
-        (last, same) = (next, next == last ? same + 1 : 0)
-    }
-    return last
-}
-
-/// Without the verdict, from the same dice: the log, what stands on the page and what is kept.
-@MainActor func off() async {
-    Log.on = true
-    // The rules by themselves.
-    for (progression, _) in Progression.ladder(.both) {
-        for way in SoloWay.allCases where way.suits(progression) {
-            for plan in [nil, SoloExercise.Plan()] {
-                let own = SoloExercise(progression, way, in: progression.keys.min { $0.rawValue < $1.rawValue }!, turn: 1, plan: plan)
-                for many in [0, 1, 5, 20] {
-                    let hits = played(own, many == 0 ? .exact : .wrong(many)).hits + (0..<many).map { _ in Strike(key: 50 + Check.roll(40), beat: Double(Check.roll(Int(4 * own.beats))) / 4) }
-                    let result = own.judged(hits.sorted { $0.beat < $1.beat })
-                    print("rules \(progression.id) \(way) \(many): \(result.right) of \(result.count), \(result.fits.reduce(0, +)), \(result.text)")
-                }
-            }
-        }
-    }
-    for (isAutomatic, isCheckUp) in [(false, false), (true, false), (true, true)] {
-        UserDefaults.standard.register(defaults: ["checkUp": isCheckUp])
-        for way in SoloWay.there.map(Optional.some) + [nil] where isAutomatic || way != nil {
-            for tempo in [20, 300, 0] {
-                (Clock.now, Check.dice, Log.lines) = (1000, UInt64(tempo + 1), [])
-                let folders = Set(files(home))
-                let page = Page(setting(way, isAutomatic: isAutomatic, tempo: tempo, asks: false)), name = "\(isCheckUp ? "check-up" : isAutomatic ? "automatic" : "chosen") \(way?.rawValue ?? "all") \(tempo)"
-                page.start()
-                for way in [Play.exact, .wrong(3), .wrong(30), .nothing, .little, .exact] {
-                    page.way = way
-                    await page.next()
-                    guard page.goes else { break }
-                    await page.go { page.trainer.phase == .playing }
-                    await page.go { page.trainer.phase != .playing }
-                    print("\(name): \(page.trainer.exercise.map { "\($0.progression.id) \($0.way) \($0.key.name)" } ?? "none") at \(page.trainer.tempo), \(page.trainer.points) of \(page.trainer.count), \(page.trainer.report ?? "")")
-                }
-                if isCheckUp { page.trainer.skip(); await page.go(3) }
-                page.leave()
-                print(Log.lines.map { "\(name) | \($0)" }.joined(separator: "\n"))
-                print("\(name) | \(page.player.performed.count) performed, \(page.player.clicks.count) clicks, \(page.player.stops) stops")
-                for line in await kept(since: folders) { print("\(name) kept \(line)") }
-            }
-        }
-    }
-}
-
-#if true
 /// What was played by the rules in `verdicts`: the ways, with their steps.
 nonisolated(unsafe) var covered: Set<String> = []
 func label(_ own: SoloExercise) -> String { "\(own.way)" + (own.tune != nil ? "" : " \(own.step)" + (own.step == .change ? " \(own.change)" : "")) }
@@ -510,19 +436,22 @@ func label(_ own: SoloExercise) -> String { "\(own.way)" + (own.tune != nil ? ""
 /// A pause anywhere: it goes on with the bar in which it came, counted off, and what was played before that bar counts once, as without a pause.
 @MainActor func pausing() async {
     UserDefaults.standard.register(defaults: ["checkUp": false])
-    var odd: [String] = [], count = 0, whole = ""
+    var odd: [String] = [], count = 0
     let songs: [(SoloWay, SoloStep?, Bool)] = Songs.all.isEmpty ? [] : [(.half, nil, true), (.varied, nil, true), (.chorus, nil, true)]
     for (way, step, line) in [(SoloWay.tones, nil, true), (.scale, nil, false), (.guide, nil, true), (.fours, nil, false), (.tones, .copy, true), (.scale, .change, true), (.scale, .manner, true)] + songs {
         for pauses in [[], [0.3], [5.2], [2, 9.7, 10.1], [7.9, 14, 14.6, 23.3]] {
-            Check.dice = 7
             let page = Page(setting(way, step, isAutomatic: false, tempo: 120, line: line, asks: false)), trainer = page.trainer
             page.start()
             await page.go(0)
+            // The same hits in the same exercise, judged by themselves.
+            let own = trainer.exercise!, whole = own.judged(played(own, .exact).hits)
             for at in pauses {
                 let exercise = trainer.exercise!
                 guard exercise.first + at < exercise.beats - 1 else { continue }
                 await page.go { trainer.beat >= exercise.first + at }
-                let bar = exercise.bar * (trainer.beat / exercise.bar).rounded(.down), begun = page.begun
+                // The beats that are counted before the player's part are counted anew; before them the bars are those of what is heard.
+                let end = trainer.beat >= -exercise.modelled ? 0 : -exercise.modelled - exercise.counted, isCounted = end < 0 && trainer.beat >= end
+                let bar = isCounted ? -exercise.modelled : end + exercise.bar * ((trainer.beat - end) / exercise.bar).rounded(.down), begun = page.begun
                 page.pause()
                 await page.go(5)
                 if trainer.from != bar || trainer.phase != .ready || page.begun != begun { odd.append("\(way), paused at \(at): goes on at \(trainer.from), \(trainer.phase)") }
@@ -532,8 +461,7 @@ func label(_ own: SoloExercise) -> String { "\(own.way)" + (own.tune != nil ? ""
                 count += 1
             }
             await page.go { trainer.phase != .playing }
-            let own = "\(trainer.points.rounded()) of \(trainer.count), \(trainer.report ?? "")"
-            if pauses.isEmpty { whole = own } else if own != whole { odd.append("\(way), \(pauses): \(own), without a pause \(whole)") }
+            if trainer.count != whole.count || abs(trainer.points - whole.right) > 0.01 { odd.append("\(way), \(pauses): \(trainer.points) of \(trainer.count), \(trainer.report ?? ""), without a pause \(whole.right) of \(whole.count)") }
             page.leave()
         }
     }
@@ -692,12 +620,8 @@ func label(_ own: SoloExercise) -> String { "\(own.way)" + (own.tune != nil ? ""
     expect("three-four time, wrong in the first bar, marked in the second: \(line)", wrong == [0] && line.hasSuffix("found 0 of 1"))
     page.leave()
 }
-#endif
-
 settle()
 let part = CommandLine.arguments.count > 1 ? CommandLine.arguments[1] : ""
-if part == "off" { await off(); exit(0) }
-#if true
 if part.isEmpty || part == "rules" { rules() }
 if part.isEmpty || part == "pages" { await leaving(); await pausing(); await passing(); await messages(); await bars() }
 if part.isEmpty || part == "rounds" { await rounds() }
@@ -717,6 +641,5 @@ if part.isEmpty || part == "verdicts" {
     expect("\(ways.count) ways and steps, each played by the rules\(missing.isEmpty ? "" : ", but for \(missing.joined(separator: ", "))")", missing.isEmpty)
     if Songs.all.isEmpty { print("no songs beside the check: nothing of them was looked at") }
 }
-#endif
 print(Check.failed == 0 ? "all right" : "\(Check.failed) BAD")
 exit(Check.failed == 0 ? 0 : 1)

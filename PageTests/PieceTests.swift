@@ -27,7 +27,7 @@ import Testing
         #expect(!isOn(app, "Start"), "nothing is there to practise")
         try await app.tap("Write by hand")
         try await app.see("Bar 1, press the next notes")
-        #expect(!isOn(app, "Confirm"), "no note is written")
+        #expect(!isOn(app, "Done"), "no note is written")
         Drawn.step("keys 60 62 64 65+69")
         try await app.see("Bar 2, press the next notes", within: 10)
         try await app.tap("Eighth")
@@ -45,7 +45,7 @@ import Testing
         try await app.tap("Title, key, metre")
         try await app.write("Little tune", in: "Title")
         try await app.tap("Done")
-        try await app.tap("Confirm")
+        try await app.tap("Done")
         try await app.see("Little tune", begins: true)
         try await app.see("Little tune, 0 of 16 known · not clean yet")
         let own = try #require(Pieces.shared.all.first), keys = own.sheet.bars.map { $0.voices.flatMap { $0.events.flatMap { $0.pitches.map(\.key) } } }, written = [[60, 62, 64, 65, 69], [67, 65, 64, 62, 60, 62, 64, 65]]
@@ -123,7 +123,7 @@ import Testing
             if app.one("Bar \(number)", .button)?.traits.contains(.selected) != true { try await app.touch(bar(app, number)) }
             try await app.tap("Delete the bar")
         }
-        try await app.tap("Confirm")
+        try await app.tap("Done")
         try await app.see("Play")
         try await app.wait(10, "one bar is left") { app.one("Bar 1", .button) != nil && app.one("Bar 2", .button) == nil }
         #expect(Pieces.shared.all[0].sheet.bars.count == 1)
@@ -155,6 +155,39 @@ import Testing
         #expect(numbers().isEmpty)
         try await choose("Each line")
         #expect(numbers() == lines)
+        try await app.close()
+    }
+
+    /// Swing or even, as the score has it, is turned round by a tap: the word stands over the music, and the piece keeps it.
+    @Test func swing() async throws {
+        Made.begin()
+        Made.piece(2, hasLeft: false)
+        let app = try await Visit()
+        try await open(app, 2)
+        func isSwung() -> Bool { app.one("Swing", .button)?.traits.contains(.selected) == true }
+        func isWritten() -> Bool { app.all.contains { $0.label! == "Swing" && !$0.traits.contains(.button) } }
+        #expect(app.one("Swing", .button) != nil && !isSwung() && !isWritten())
+        try await app.tap("Swing")
+        try await app.wait(10, "the word over the music") { isSwung() && isWritten() }
+        try await app.back()
+        try await app.tap("Little tune, C · 2 bars", [])
+        try await app.wait(15, "the piece keeps it") { isSwung() && isWritten() }
+        try await app.tap("Swing")
+        try await app.wait(10, "even again") { !isSwung() && !isWritten() }
+        try await app.close()
+    }
+
+    /// Of a piece with a repeat, all that says how it is played has its room on the page.
+    @Test func optionsOfARepeat() async throws {
+        Made.begin()
+        var own = Made.piece(4)
+        (own.sheet.bars[0].opens, own.sheet.bars[1].closes) = (true, 2)
+        Pieces.shared.save(own)
+        let app = try await Visit()
+        try await open(app, 4)
+        let page = app.drawn.window.bounds.insetBy(dx: 8, dy: 0)
+        for name in ["Repeats as printed", "Both", "Right", "Left", "Swing"] { #expect(app.one(name).map { page.contains($0.frame) } == true, "\(name): \(String(describing: app.one(name)?.frame))") }
+        #expect(app.drawn.faults.isEmpty)
         try await app.close()
     }
 

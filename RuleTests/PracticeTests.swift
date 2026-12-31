@@ -75,15 +75,21 @@ import Testing
         #expect(Course(.technique, settings, scratch.appending(path: UUID().uuidString)).isEmpty == isEmpty)
     }
 
-    /// The only training there is is skipped: the session is over.
+    /// The only training there is, with no check-up open, is skipped each time: an area comes once more at most, then the session is over.
     @Test func afterTheOnlyTrainingItIsOver() async {
-        UserDefaults.standard.register(defaults: ["checkUp": true])
+        UserDefaults.standard.register(defaults: ["checkUp": false])
         let day = Rounds([.theory])
-        day.practice.start(); day.begin()
-        await go(8) { day.isOpen }
-        day.practice.finish(share: nil)
+        var times: [String: Int] = [:]
+        day.practice.start()
+        for _ in 0..<60 where day.practice.stage != .done {
+            times[day.practice.block?.part ?? "", default: 0] += 1
+            day.begin()
+            await go(8) { day.isOpen }
+            day.engine.stop()
+            day.practice.finish(share: nil)
+        }
         #expect(day.practice.stage == .done)
-        #expect(day.practice.blocks.count == 1)
+        #expect(!times.isEmpty && times.values.allSatisfy { $0 <= 2 }, "\(times)")
     }
 
     /// A check-up has a time of its own, whatever that of an area is: with a short one it ends there, and what was found until then counts; otherwise it is over before.

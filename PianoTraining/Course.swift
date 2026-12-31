@@ -1209,7 +1209,7 @@ extension Course {
         for (note, key) in zip(question, played).dropFirst(isGiven && count > 1 ? 1 : 0) {
             answer("\(note)", right: note == key, seconds: each, usual: count == 1)
             // The note that it was taken for comes back beside it.
-            if settings.askMistaken, let key, note != key, self["\(key)"].stage != .waiting { back["\(key)"] = saved.asked + Int.random(in: 1...max(1, settings.mistakenWithin)) }
+            if settings.askMistaken, note != key, self["\(key)"].stage != .waiting { back["\(key)"] = saved.asked + Int.random(in: 1...max(1, settings.mistakenWithin)) }
         }
         if count > 1 { answer("x\(count)", right: right, seconds: each, usual: false) }
     }

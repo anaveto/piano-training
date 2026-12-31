@@ -1,0 +1,25 @@
+import SwiftUI
+import Testing
+@testable import PianoTraining
+
+/// A training whose choice holds nothing, before Automatic practice.
+@MainActor @Suite(.serialized) struct EmptyChoiceTests {
+    init() { Drawn.step("silent") }
+
+    /// Major scales in no major key are nothing: the first page says that the training is left out. With another one beside it practice goes through that alone, and by itself there is none.
+    @Test(arguments: [true, false]) func isLeftOut(_ hasOther: Bool) async throws {
+        let others = Subject.allCases.filter { $0 != .technique && !(hasOther && $0 == .theory) }.map { #""\#($0.rawValue)""# }.joined(separator: ",")
+        let app = try await Visit(#"{"practiceWithout":[\#(others)],"technique":{"chosen":true,"materials":["major"],"keys":[15,16]}}"#)
+        try await app.see("Left out of Automatic practice, because nothing goes with what is chosen there: Scales and exercises")
+        #expect(app.one("Automatic practice", .button)?.traits.contains(.notEnabled) == !hasOther)
+        if hasOther {
+            try await app.tap("Automatic practice")
+            try await app.see(Subject.theory.title)
+            try await app.tap("Begin now")
+            try await app.tap("Next training")
+            try await app.see("Done")
+            #expect(app.one(Subject.technique.title) == nil)
+        }
+        try await app.close()
+    }
+}
