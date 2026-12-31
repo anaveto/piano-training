@@ -2,6 +2,7 @@
 // engraved with the keys that belong there, and played exactly, right all over.
 //   tools/session/build.sh OUT tools/check-technique.swift -O     with the keys of tools/player.swift
 //   check-technique PART PARTS
+//   check-technique syllabus PART PARTS     the technical tests of the syllabus in every key
 // beside a folder `data`, see Engraver.swift.
 import Foundation
 
@@ -446,7 +447,74 @@ import Foundation
     for (name, own) in bad.sorted(by: { $0.key < $1.key }) { say(false, "\(name): \(own.count), as \(own.first)") }
 }
 
+/// The technical tests of the syllabus: each line on each level in every key. The notes are those of C major or C minor, which RuleTests/SyllabusTests.swift compares with the pages, moved as a whole.
+@MainActor func syllabus(_ part: Int, _ parts: Int) {
+    let engraver = Engraver(fonts: Bundle.main.url(forResource: "data", withExtension: nil)!)!
+    var bad: [String: [String]] = [:], count = 0, number = 0, notes = 0
+    func expect(_ name: String, _ ok: Bool, _ what: @autoclosure () -> String) { if !ok { bad[name, default: []].append(what()) } }
+    for line in Syllabus.Line.allCases { for key in Syllabus.keys where line.suits(key) {
+        let first = MusicKey(rawValue: key.isMinor ? 19 : 7), models = line.targets(in: first)
+        for (target, model) in zip(line.targets(in: key), models) {
+            number += 1
+            guard number % parts == part else { continue }
+            let drill = target.drill, name = "\(line.rawValue), \(target.level.name), \(target.id) in \(key.name)", lines = drill.hands(in: key), lengths = drill.lengths(in: key), others = model.drill.hands(in: first), stretches = drill.stretches(in: key)
+            count += 1
+            expect("the exercise of C", target.id == model.id && drill == model.drill && target.tempo == model.tempo, name)
+            // One interval for both hands, in keys and, where a scale has seven letters, in letters.
+            let moved = (0...1).map { staff in zip(lines[staff], others[staff]).flatMap { own, other in zip(own, other).map { [$0.key - $1.key, drill.material == "chromatic" ? 0 : $0.step - $1.step] } } }
+            expect("as many notes as in C", lines.map { $0.map(\.count) } == others.map { $0.map(\.count) } && lengths == model.drill.lengths(in: first), name)
+            expect("moved as a whole", Set(moved.joined()).count == 1, "\(name) \(moved.map { Set($0) })")
+            expect("on the keyboard", lines.joined().joined().allSatisfy { (21...108).contains($0.key) }, name)
+            expect("nothing to be fitted", drill.fitted(in: key) == drill, "\(name) \(drill.fitted(in: key).id)")
+            // The note value of the table, each hand up to what comes at the end.
+            for staff in 0...1 {
+                let own = zip(lines[staff], lengths[staff]).filter { !$0.0.isEmpty }.map(\.1.ticks), rest = stretches.count * 6
+                expect("the note value", own.filter { abs($0 - 480 / Double(drill.figure)) > 0.5 }.count <= rest && abs(own[0] - 480 / Double(drill.figure)) < 0.5, "\(name) staff \(staff) \(own.prefix(12))")
+                expect("full bars", Int(lengths[staff].reduce(0) { $0 + $1.ticks }.rounded()) % 1920 == 0, "\(name) staff \(staff)")
+            }
+            let struck = (0...1).map { staff in zip(zip(lines[staff], Drill.starts(lengths[staff])), lengths[staff]).filter { !$0.0.0.isEmpty }.map { (tones: $0.0.0, start: $0.0.1, end: $0.0.1 + Int($0.1.ticks.rounded())) } }
+            if target.isApart {
+                expect("one hand at a time", struck[0].allSatisfy { own in !struck[1].contains { $0.start < own.end - 2 && $0.end > own.start + 2 } }, name)
+            } else { expect("no key for both hands", !Drill.meet((0...1).map { staff in zip(lines[staff], lengths[staff]).map { ($0, $1) } }), name) }
+            // Fingers: one for each note, outward from the thumb, none twice in a row on two keys, no thumb on a black key of a scale.
+            for (part, own) in stretches.enumerated() { for (staff, hand) in own.hands.enumerated() {
+                let place = "\(name), part \(part + 1), \(staff == 0 ? "right" : "left") hand", played = hand.tones.indices.filter { !hand.tones[$0].isEmpty }
+                expect("a finger for each note", hand.tones.map(\.count) == hand.fingers.map(\.count) && hand.fingers.joined().allSatisfy { (1...5).contains($0) }, "\(place) \(hand.fingers.prefix(12))")
+                expect("fingers in the order of the keys", played.allSatisfy { index in
+                    let own = zip(hand.tones[index].map(\.key), hand.fingers[index]).sorted { $0.0 < $1.0 }.map(\.1)
+                    return zip(own, own.dropFirst()).allSatisfy { staff == 0 ? $0 < $1 : $0 > $1 }
+                }, "\(place) \(played.map { hand.fingers[$0] }.prefix(8))")
+                let single = played.prefix { hand.tones[$0].count == 1 }.map { (key: hand.tones[$0][0].key, finger: hand.fingers[$0][0]) }
+                let twice = zip(single, single.dropFirst()).filter { $0.finger == $1.finger && $0.key != $1.key }
+                expect("no finger twice in a row", twice.isEmpty, "\(place) \(twice.prefix(3))")
+                if !drill.exam!.shape.isChord, ![.pentascale, .octaves, .brokenOctaves, .steps, .brokenSteps].contains(drill.exam!.shape) {
+                    let black = single.filter { $0.finger == 1 && [1, 3, 6, 8, 10].contains($0.key % 12) }
+                    expect("no thumb on a black key of a scale", black.isEmpty, "\(place) \(black.prefix(3))")
+                }
+            } }
+            let piece: Piece
+            do { piece = try drill.piece(in: key, engraver, fingers: Technique.Fingers.allCases[number / parts % 3]) } catch { expect("engraved", false, "\(name) \(error)"); continue }
+            for staff in 0...1 {
+                let written = Dictionary(grouping: piece.notes.filter { $0.staff == staff && $0.key > 0 }, by: \.start).sorted { $0.key < $1.key }
+                expect("the keys", written.map { $0.value.map(\.key).sorted() } == struck[staff].map { $0.tones.map(\.key).sorted() }, "\(name) staff \(staff) \(written.map { $0.value.map(\.key).sorted() }.prefix(12))")
+                expect("the times", written.count == struck[staff].count && zip(written, struck[staff]).allSatisfy { abs($0.key - $1.start) <= 1 }, "\(name) staff \(staff) \(written.map(\.key).prefix(20)) \(struck[staff].map(\.start).prefix(20))")
+                notes += written.reduce(0) { $0 + $1.value.count }
+            }
+            let passage = Passage(piece, Settings(), tempo: target.tempo, hand: nil, extract: (drill.id, "", 1))
+            passage.schedule(start: 1000, tick: passage.pace)
+            let staccato = Set(piece.notes.filter { $0.touch == .staccato }.map { [$0.key, $0.start] })
+            perform(passage, score(passage).map { press in
+                staccato.contains([press.key, Int(((press.on - 1000) / passage.tick).rounded())]) ? Press(key: press.key, on: press.on, off: (press.on + press.off) / 2) : press
+            })
+            expect("played exactly: 100 %", passage.score.points == Double(passage.score.count) && passage.score.count > 0 && passage.extras.isEmpty, "\(name) \(passage.score) \(passage.extras.count)")
+        }
+    } }
+    say(bad.isEmpty, "technical tests: \(count) of \(number), \(notes) notes")
+    for (name, all) in bad.sorted(by: { $0.key < $1.key }) { say(false, "\(name): \(all.count), as \(all.prefix(ProcessInfo.processInfo.environment["ALL"] == nil ? 4 : 999))") }
+}
+
 MainActor.assumeIsolated {
+    if CommandLine.arguments[1] == "syllabus" { return syllabus(Int(CommandLine.arguments[2])!, Int(CommandLine.arguments[3])!) }
     if CommandLine.arguments[1] == "apart" { return apart(Int(CommandLine.arguments[2])!, Int(CommandLine.arguments[3])!) }
     let part = Int(CommandLine.arguments[1])!, parts = Int(CommandLine.arguments[2])!
     if part == 0 { fingers(); evenness(); orders(); basses(); loudness(); found(); try! cuts() }
