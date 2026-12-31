@@ -350,6 +350,8 @@ final class Course {
         if subject == .harmony, !settings.harmony.isFree, let due = Speeds.shared.records[Self.id(harmony: Harmony.group(item))]?.due, due > today() { return true }
         // One that was skipped, or worked to its end for today, has nothing to play before tomorrow.
         if subject == .rhythm, case let id = Self.id(rhythm: item), Speeds.shared.rests(id, 0) || Speeds.shared.records[id].map({ $0.due > today() }) == true { return true }
+        // In free tempo it rests by its own days once it is known, in this key: between new ones it would be as easy as before.
+        if subject == .harmony, settings.harmony.isFree, case let own = self[item], own.stage == .known, own.due > today() { return true }
         return day.done.contains(item) || day.tries[item] ?? 0 >= settings.tries
     }
 

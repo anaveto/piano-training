@@ -1176,9 +1176,12 @@ final class SightReader {
         if own != asksDone { asksDone = own }
         let awaits = own && !isFree && passages[playing].isFree && passages[playing].heard.isEmpty
         if awaits != awaitsKey { awaitsKey = awaits }
-        let hears = isSought && !passages[playing].isDone && playing > 0 && passages[playing - 1].tapping?.isHeard == true || isThere && passages[playing].tapping?.isHeard == true && (playing + 1 < passages.count ? passages[playing + 1] : heard)?.isSought == true
+        let hears = isSought && !passages[playing].isDone && playing > 0 && passages[playing - 1].tapping?.isHeard == true || isThere && leadsToSearch(playing)
         if hears != asksAgain { asksAgain = hears }
     }
+
+    /// The app plays it, and then it is looked for without a beat: none is heard with it either.
+    private func leadsToSearch(_ number: Int) -> Bool { passages[number].tapping?.isHeard == true && (number + 1 < passages.count ? passages[number + 1] : heard)?.isSought == true }
 
     /// Plays what is looked for once more, from its beginning. What was found of it stays found.
     func replay() {
@@ -1268,6 +1271,7 @@ final class SightReader {
         if passages[playing].isFree {
             let own = passages[playing], before = playing > 0 && !passages[playing - 1].isFree ? passages[playing - 1] : nil
             guard down else { return release(key, time) }
+            if playing > 0, passages[playing - 1].isWithLast(key, at: time) { return log.notice("no mistake \(key): it belongs to the last chord of the exercise before") }
             if let opening, time > opening.at - 0.25 { wait() }
             // A last note of the exercise before may still come late.
             if let before, let late = before.match(before.own(key, at: time), at: time) {
@@ -3118,7 +3122,9 @@ final class SightReader {
 
     /// One in free tempo has no time of its own, and nothing after it before it is over.
     private func schedule(_ passage: Passage, at start: Double) {
-        guard !passage.isFree, start < .infinity else { return }
+        guard !passage.isFree else { return }
+        // After one without a beat nobody knows when: the time that it had, before that one was put in, is over by then.
+        guard start < .infinity else { return passage.loseTime() }
         passage.schedule(start: start, tick: passage.pace)
         report(passage, from: 0)
     }
@@ -3501,7 +3507,7 @@ final class SightReader {
             let silent = settings.options.silentBars > 0 && bar >= 0 && bar % bars >= settings.options.clickBars
             let isLeft = !beat.isStrong && passage.tapping.map { own in own.isSparse && own.bends.contains { tick > $0.start && tick < $0.end } } ?? false
             // Those between two exercises that passed while the first one was judged are left out.
-            let ticks = passage.tapping?.isByEar == true ? ticksByEar : settings.metronome
+            let ticks = passage.tapping?.isByEar == true ? ticksByEar : settings.metronome && !leadsToSearch(click.passage)
             if before || ticks && !silent && !isLeft, !passage.comesLate || at > time - (passage.isRung ? 0.5 : 0.65) {
                 player.click(at: at, strong: beat.isStrong)
                 for own in passage.ticks(after: click.beat, settings) where own < stop { player.click(at: passage.start + passage.sounds(own) * passage.tick, strong: false, between: true) }

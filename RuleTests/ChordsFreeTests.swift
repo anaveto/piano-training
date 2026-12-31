@@ -60,6 +60,27 @@ import Testing
         #expect(moments(chosen(["I*2-V*2"]) { $0.harmony.isFree = false }.reader.passages[0]).count == 9)
     }
 
+    /// The keys of a chord come one after the other, from the bottom or from the top: it is over with the last one, the root in the other hand, and no key of it falls to what comes next; nor does
+    /// the root an octave lower with it.
+    @Test(arguments: [false, true]) func theKeysOfAChordStayTogether(_ isFromTheTop: Bool) throws {
+        let own = chosen(["I*2-V*2"], .close, [7, 8]), reader = own.reader, passage = reader.passages[0], all = moments(passage)
+        own.hand.due = .infinity
+        own.hand.go(Clock.now + 1)
+        func strike(_ key: Int) { reader.key(key, true, Clock.now); reader.key(key, false, Clock.now + 0.03); Clock.now += 0.04; reader.advance(to: Clock.now) }
+        for (number, moment) in all.enumerated() {
+            let sorted = Set(passage.piece.notes.filter { $0.key > 0 && $0.start == moment }.map(\.key)).sorted(), keys = isFromTheTop ? sorted.reversed() : sorted
+            keys.dropLast().forEach(strike)
+            #expect(passage.seeking?.next == number && !passage.isDone, "\(keys) in chord \(number + 1)")
+            strike(keys.last!)
+            if number + 1 == all.count { strike(sorted[0] - 12) }
+        }
+        #expect(passage.isDone && passage.score.points == 5 && passage.score.count == 5 && passage.extras.isEmpty, "\(passage.score)")
+        own.hand.go(Clock.now + 2)
+        let next = reader.passages[1]
+        #expect(reader.playing == 1 && next.extras.isEmpty && next.presses.isEmpty && next.seeking?.next == 0)
+        reader.stop()
+    }
+
     /// A chord that is not known: the wrong key is red, the notes of the chord come up, and it goes on once they are found. Nothing of the next chord is seen before.
     @Test func aWrongKeyShowsTheChord() throws {
         let own = chosen(["I-V-vi-IV"]), reader = own.reader, passage = reader.passages[0]
@@ -118,7 +139,7 @@ import Testing
         own.reader.skip()
         own.hand.skipped()
         try own.until { $0.reader.answered >= 8 }
-        #expect(!own.reader.passages.dropFirst().contains { Harmony.group($0.item!) == group })
+        #expect(!own.reader.passages.dropFirst().contains { Harmony.group($0.item!) == group }, "\(item), then \(own.reader.passages.dropFirst().map(\.item!))")
         own.reader.stop()
     }
 
@@ -136,14 +157,14 @@ import Testing
     /// Only the position nearest to the chord before is right, in any octave of the hand; it is found all the same, and counts as not found at once.
     @Test func onlyTheNearestPosition() throws {
         let own = chosen(["I-V-vi-IV"]), reader = own.reader, passage = reader.passages[0], first = moments(passage)
-        func keys(_ moment: Int) -> [Int] { passage.piece.notes.filter { $0.key > 0 && $0.start == first[moment] }.map(\.key).sorted() }
+        func keys(_ moment: Int, _ staff: Int) -> [Int] { passage.piece.notes.filter { $0.key > 0 && $0.start == first[moment] && $0.staff == staff }.map(\.key).sorted() }
         func play(_ keys: [Int]) { for key in keys { reader.key(key, true, Clock.now); reader.key(key, false, Clock.now + 0.1) }; Clock.now += 0.5; reader.advance(to: Clock.now) }
         own.hand.due = .infinity
         own.hand.go(Clock.now + 1)
         for moment in first.indices {
-            let own = keys(moment), hand = own.filter { $0 >= 55 }, low = own.filter { $0 < 55 }
+            let hand = keys(moment, 0), low = keys(moment, 1)
             // The second chord with its lowest note an octave higher.
-            play((moment == 1 ? low + Array(hand.dropFirst()) + [hand[0] + 12] : low + hand).map { $0 })
+            play(moment == 1 ? low + Array(hand.dropFirst()) + [hand[0] + 12] : low + hand)
         }
         #expect(passage.isDone && passage.score.points == Double(passage.score.count - 1), "\(passage.score), \(passage.reasons.map(\.info))")
         #expect(passage.reasons.flatMap(\.info).filter { $0.contains("position nearest") }.count == 1)
@@ -215,7 +236,8 @@ import Testing
     @Test func heardFirst() throws {
         let own = try Sitting(.harmony, #"{"listens":true}"#), reader = own.reader
         try own.until { $0.reader.answered >= 4 }
-        #expect(own.player.performed.count >= 2 && own.player.clicks.isEmpty && reader.passages[0].tapping?.isHeard == true && reader.passages[1].isSought)
+        #expect(own.player.performed.count >= 2 && own.player.clicks.isEmpty, "\(own.player.performed.count) played by the app, \(own.player.clicks.count) ticks")
+        #expect(reader.passages.prefix(4).map { $0.tapping?.isHeard == true } == [true, false, true, false] && reader.passages[1].isSought && reader.passages[3].isSought)
         #expect(reader.passages[2].item != reader.passages[1].item)
         reader.stop()
     }
