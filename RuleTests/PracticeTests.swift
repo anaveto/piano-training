@@ -354,6 +354,26 @@ import Testing
         #expect(course.strength(part) > 0)
     }
 
+    /// Where the progressions before went below the first tempo, a new one begins below what was clean there. None has its turn in two keys on a day.
+    @Test(arguments: [(30, 24), (50, 40), (100, 60)]) func aNewProgressionBeginsWhereOthersWereClean(_ clean: Int, _ wanted: Int) throws {
+        begin()
+        let course = Course(.harmony, Settings(), scratch.appending(path: UUID().uuidString)), push = Settings().push
+        let groups = course.path.map(Harmony.group).reduce(into: [String]()) { if !$0.contains($1) { $0.append($1) } }.filter { Harmony.pace($0) == 1 }
+        #expect(course.tempo(harmony: groups[1]) == 60)
+        var climb = try #require(course.climb(harmony: groups[0])), rounds = 0
+        while !climb.isOver, rounds < 100 {
+            var turn = Climb.Turn.free
+            if case .graded(let tempo) = climb.round { turn = tempo <= clean ? .clean : .mistake }
+            rounds += 1
+            _ = climb.count(turn, push)
+            _ = Speeds.shared.keep(climb, of: Course.id(harmony: groups[0]), clean: turn == .clean ? climb.clean.last : nil)
+        }
+        course.climbed(harmony: groups[0], climb)
+        #expect(course.climb(harmony: groups[0]) == nil)
+        let reached = Double(try #require(climb.fastest))
+        #expect(abs(course.tempo(harmony: groups[1]) - min(60, 0.8 * reached)) < 0.01 && abs(course.tempo(harmony: groups[1]) - Double(wanted)) < 5, "\(reached)")
+    }
+
     /// Nothing was played: nothing to tell. All is right in a check-up of the ear: it ends by itself, and much is known at once. Asked for again, it comes first in Automatic practice.
     @Test func aCheckUpFillsTheSkillsAndCanBeAskedForAgain() async throws {
         UserDefaults.standard.register(defaults: ["checkUp": true])

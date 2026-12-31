@@ -107,7 +107,7 @@ Each stroke is judged by its exact moment and against those around it. The app s
 3. After three failed rounds in a row come four last rounds in free tempo. Then it rests until the next day. A longest time can be set: then the first failed round after it is the last.
 
 What is chosen by hand with a set tempo goes the same way, up to that tempo: clean there it is learned, and the next exercise or the next bars follow. The first tempo is 60, or the set one where that is slower. A rhythm on notes, or a progression with numerals alone or in another pattern, is an exercise of its own with its own notes.
-4. Each further day begins, after its round in free tempo, at 60% of the last limit. An exercise of Scales and exercises and a passage have one key a day; of a progression the next key follows when the one before rests, the slowest ones first.
+4. Each further day begins, after its round in free tempo, at 60% of the last limit. In Automatic practice an exercise of Scales and exercises, a progression and a passage have one key a day.
 
 A mistake at a tempo that was clean on the day before ends the climb of the day, but it counts as a slip: the next day begins as if it had not happened. Six slips in a row in one key count as too fast.
 

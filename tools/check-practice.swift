@@ -340,14 +340,19 @@ func round(of climb: Climb, _ isClean: Bool) -> Climb.Turn { if case .free = cli
                         }
                         guard var climb = course.climb(harmony: group) else { report.often.append("day \(number) \(item) again"); rounds = 3000; continue }
                         let id = Course.id(harmony: group)
+                        if !played.insert(id).inserted { report.often.append("day \(number) \(id) again") }
+                        // Its bars once, and the chord on which it ends.
+                        let beats = Double(4 * (Harmony.split(group)!.progression.bars + 1)), started = clock, isFirst = climb.isNew
+                        var count = 0
                         while !climb.isOver, !isLate() {
-                            skill = min(most, skill * 1.02)
+                            skill = min(most, skill * 1.02); count += 1
                             let tempo = Double(climb.tempo), turn = round(of: climb, tempo <= 60 * Harmony.pace(group) * skill * .random(in: 0.95...1.05))
-                            clock += 32 * 60 / tempo + 3; practice.practise(); climb.seconds += 32 * 60 / tempo
+                            clock += beats * 60 / tempo + 3; practice.practise(); climb.seconds += beats * 60 / tempo
                             _ = climb.count(turn, settings.push)
                             _ = Speeds.shared.keep(climb, of: id, clean: turn == .clean ? Int(tempo) : nil)
                             course.played(harmony: "\(group):\(climb.key)", share: 1, climb: climb)
                         }
+                        if environment["CLIMBS"] != nil { print("CLIMB \(number) \(group):\(climb.key) \(isFirst ? "first" : "later") s \(Int(clock.timeIntervalSince(started))) plays \(count) beats \(Int(beats)) clean \(climb.clean) missed \(climb.missed ?? 0) goal \(course.goal(harmony: group))") }
                         new = true
                     case .solo:
                         // As the progressions: each way over each progression gets easier with every time and in every key.

@@ -300,17 +300,17 @@ extension Course {
         return drawn(group, Self.id(harmony:), ["numerals", "quarters", "charleston", "broken"] + (voicing == .close ? own.fitting.map { "own.\($0.id)" } : []), own.varied)
     }
 
-    /// A progression comes in one key, with the same notes each time, until it is put away for the day; then in the next key, while it has time.
+    /// A progression comes in one key, with the same notes each time, until it is put away for the day. The next key comes on another day.
     func climb(harmony group: String) -> Climb? {
         let form = Self.split(form: group).form
-        let climb = Speeds.shared.climb(Self.id(harmony: group), keys(harmony: group), start: form == nil ? Int(tempo(harmony: group).rounded()) : settings.push.firstTempo, most: goal(harmony: group), reads: settings.harmony.practice != .off, settings.push)
+        let climb = Speeds.shared.climb(Self.id(harmony: group), keys(harmony: group), start: form == nil ? Int(tempo(harmony: group).rounded()) : settings.push.firstTempo, most: goal(harmony: group), reads: settings.harmony.practice != .off, Self.daily(settings.push))
         log.notice("climb \(group, privacy: .public) \(climb?.account ?? "had its turn today", privacy: .public)")
         return climb
     }
 
     /// A key of it was put away for today, and with it the progression where no other key has its turn.
     func climbed(harmony group: String, _ climb: Climb) {
-        guard Speeds.shared.nextKey(Self.id(harmony: group), keys(harmony: group), most: goal(harmony: group), settings.push) == nil else { return }
+        guard Speeds.shared.nextKey(Self.id(harmony: group), keys(harmony: group), most: goal(harmony: group), Self.daily(settings.push)) == nil else { return }
         putAway(harmony: group)
     }
 

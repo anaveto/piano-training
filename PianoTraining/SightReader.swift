@@ -1428,7 +1428,7 @@ final class SightReader {
             }
             do {
                 guard let engraver = Library.shared.engraver else { throw Music.Unfit("no engraver") }
-                guard let exercise = HarmonyExercise(progression, voicing, in: key, tempo: tempo, rounds: settings.autoHarmony && course.isPlacing ? 1 : own.rounds, pattern: pattern, own: under, start: pace.map { Speeds.shared.number($0.id, key.rawValue) % 4 } ?? Int.random(in: 0..<4)) else { throw Music.Unfit("no voicing in \(key.name)") }
+                guard let exercise = HarmonyExercise(progression, voicing, in: key, tempo: tempo, rounds: settings.autoHarmony ? 1 : own.rounds, pattern: pattern, own: under, start: pace.map { Speeds.shared.number($0.id, key.rawValue) % 4 } ?? Int.random(in: 0..<4)) else { throw Music.Unfit("no voicing in \(key.name)") }
                 let piece = try exercise.sheet.engraved(engraver, flows: true).piece, first = exercise.symbols.dropFirst().first?.tick ?? 0
                 var tapping = Passage.Tapping(share: 100)
                 (tapping.secret, tapping.shown) = (shown == .notes ? [] : Set(piece.notes.indices), first)

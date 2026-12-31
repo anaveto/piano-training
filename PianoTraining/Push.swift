@@ -7,6 +7,8 @@ import Observation
 struct Push: Codable, Equatable {
     /// The very first time: beats a minute.
     var firstTempo = 60
+    /// A new one after others that were slower than that: per cent of what was clean in them.
+    var known = 80
     /// Rounds in free tempo after a failure.
     var freeRounds = 4
     /// So long is one exercise worked on a day, in minutes; 0: as long as it takes.

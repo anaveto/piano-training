@@ -27,7 +27,8 @@ One tap on the home page, and the app leads through all trainings in many short 
 - What is played by ear has no practice round: at first it is found in free tempo, with a count-off and a beat only where “Free tempo” is off. A check-up goes on in the same way.
 - At first the practice round is in free tempo. A round in free tempo ends when the player presses Done or the pedal, whatever was played in it.
 - The graded rounds of a new exercise begin at 60 beats a minute. After a mistake come four rounds in free tempo, then 40; after another one four more, then 20. If that fails too, it rests until the next day after four last rounds in free tempo.
-- The first tempo and the number of rounds in free tempo can be changed. The practice round can be with the metronome, or left out.
+- A new progression begins slower than at 60 when those before it were perfect only below that: at 80% of their tempo. It is played once from its first chord to the last, not twice in a row.
+- The first tempo, that share and the number of rounds in free tempo can be changed. The practice round can be with the metronome, or left out.
 
 ## What has to be perfect
 
