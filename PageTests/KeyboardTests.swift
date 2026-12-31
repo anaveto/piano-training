@@ -157,6 +157,37 @@ import Testing
         try await end(app)
     }
 
+    /// A keyboard that is switched off is not offered as a new one while it goes, and the first page stays where it is.
+    @Test func goingItIsNoNewOne() async throws {
+        let app = try await bare()
+        var seen: Set<String> = [], tops: Set<Int> = []
+        func watch(_ seconds: Double, until isSo: () -> Bool) async throws {
+            let end = Date.now + seconds
+            while !isSo(), Date.now < end {
+                seen.formUnion(Drawn.midi.keyboards.map(\.name))
+                try await Task.sleep(for: .milliseconds(5))
+            }
+            #expect(isSo())
+        }
+        Drawn.step("add A")
+        try await app.see("New keyboard: Piano-A", within: 10)
+        try await app.tap("Pair")
+        try await app.see("Piano-A, Connected", within: 10)
+        for _ in 0..<8 {
+            tops.insert(Int(try #require(app.one("Automatic practice", .button)).frame.minY))
+            Drawn.step("remove A")
+            try await watch(10) { keyboard("Piano-A") == nil }
+            // What is still listed goes within half a second.
+            let since = Date.now
+            try await watch(5) { Date.now > since + 0.8 }
+            tops.insert(Int(try #require(app.one("Automatic practice", .button)).frame.minY))
+            Drawn.step("add A")
+            try await watch(10) { keyboard("Piano-A") != nil }
+        }
+        #expect(seen == ["Piano-A"] && tops.count == 1, "\(seen), \(tops)")
+        try await end(app)
+    }
+
     /// Trainings with the small one in use, its 25 keys struck as they lie: what is asked can be answered there, and is right.
     @Test(arguments: [Subject.notes, .byEar, .chords, .theory, .harmony, .technique, .keys].filter(Subject.there.contains)) func onItsKeys(_ subject: Subject) async throws {
         let app = try await bare()
