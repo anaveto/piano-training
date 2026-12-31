@@ -118,7 +118,7 @@ import Testing
         await go(1.5)
         await go(120) { asker.phase == .answering }
         #expect((asker.question?.key != question.key) == goesBack && asker.question?.item == question.item, "asked in \(asker.question?.key.name ?? "-") after \(question.key.name)")
-        for key in question.notes where !goesBack { asker.key(key, true); await go(0.3); asker.key(key, false) }
+        for key in question.notes where !goesBack && asker.phase == .answering { asker.key(key, true); asker.key(key, false) }
         #expect((asker.phase == .shown) == !goesBack && (asker.score.right, asker.score.answers) == (0, 1), "\(asker.phase), \(asker.done) of \(question.notes), played \(asker.tried), given \(question.given)")
         asker.stop()
     }
