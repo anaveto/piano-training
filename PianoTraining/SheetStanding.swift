@@ -36,7 +36,7 @@ extension Sheet {
         guard let range = bars(of: choice), let from = own.map(\.start).min(), let to = own.map({ max($0.end, $0.start + 1) }).max() else { return [] }
         let hands = choice.bars != nil ? (choice.hand == 2 ? [0, 1] : [choice.hand]) : Array(Set(own.map { bars[$0.spot.bar].voices[$0.spot.voice].staff })), isBars = choice.bars != nil
         var out: [Standing] = []
-        func add(_ what: Standing.What, _ name: String) { if !out.contains(where: { $0.what == what }) { out.append(Standing(what: what, name: name)) } }
+        func add(_ what: Standing.What, _ name: String, _ staff: Int? = nil) { if !out.contains(where: { $0.what == what }) { out.append(Standing(what: what, name: name + (staff.map { $0 == 0 ? ", right hand" : ", left hand" } ?? ""))) } }
         // Every slur over them, by its first and last note.
         for slur in slurs {
             let staff = bars[slur.from.bar].voices[slur.from.voice].staff, ends = chosen(Pick([slur.from.spot, slur.to.spot]))
@@ -52,11 +52,12 @@ extension Sheet {
             }
         }
         for mark in Set(own.flatMap { event($0.spot)?.marks ?? [] }).sorted() { if let name = NoteSign.named[mark]?.name ?? ["slash": "Short grace note", "long": "Long grace note", "slide": "Slide"][mark] { add(.mark(mark), name) } }
+        let isInEach = Set(range.flatMap { bars[$0].signs ?? [] }.filter { $0.isHairpin && $0.name != "stop" }.map(\.staff)).count > 1
         for bar in range {
             for (place, sign) in (bars[bar].signs ?? []).enumerated() {
                 let at = begins[bar] + sign.tick
                 guard sign.name != "stop", !sign.lifts || sign.line == nil, isBars || at >= from && at < to || at == from else { continue }
-                add(sign.isHairpin ? .hairpin(bar: bar, place: place) : .sign(bar: bar, place: place), sign.isHairpin || sign.text == nil ? NoteSign.named[sign.name]?.name ?? Self.pedals[sign.name + (sign.line == nil ? "" : " line")] ?? sign.name : sign.name == "metronome" ? "♩ = \(sign.number)" : "“\(sign.text!)”")
+                add(sign.isHairpin ? .hairpin(bar: bar, place: place) : .sign(bar: bar, place: place), sign.isHairpin || sign.text == nil ? NoteSign.named[sign.name]?.name ?? Self.pedals[sign.name + (sign.line == nil ? "" : " line")] ?? sign.name : sign.name == "metronome" ? "♩ = \(sign.number)" : "“\(sign.text!)”", isInEach && sign.isHairpin ? sign.staff : nil)
             }
             for (place, line) in (bars[bar].octaves ?? []).enumerated() where hands.contains(line.staff) && begins[bar] + line.from < to && begins[bar] + (line.to ?? length(of: bar)) > from {
                 add(.octaves(bar: bar, place: place), (NoteSign.octaves.first { $0.value == line.up }?.key ?? "Octave line") + (range.count > 1 ? ", " + name(bar..<bar + 1) : ""))

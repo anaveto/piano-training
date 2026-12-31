@@ -248,6 +248,15 @@ private struct Acts: ViewModifier {
         try await drawn.settle()
     }
 
+    /// The finger stays on a button until it is so.
+    func hold(_ name: String, _ seconds: Double, _ what: String, _ place: SourceLocation = #_sourceLocation, until isSo: () -> Bool) async throws {
+        let own = try #require(one(name), "\(name) is not there", sourceLocation: place).frame
+        try await hand.fingerDown(at: CGPoint(x: own.midX, y: own.midY))
+        try await wait(seconds, what, place, until: isSo)
+        try await hand.fingerUp()
+        try await drawn.settle()
+    }
+
     /// From one place to another. `rests`: the finger stays before it moves, as it does to choose; else it moves at once.
     func draw(_ from: CGPoint, _ to: CGPoint, rests: Bool = false) async throws {
         try await hand.fingerDown(at: from)

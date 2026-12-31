@@ -40,6 +40,26 @@ import Testing
         try await app.close()
     }
 
+    /// Each hand has its own at the same time; its name says which, and takes away that one alone.
+    @Test func aHairpinInEachHand() async throws {
+        let app = try await open()
+        try await app.tap(note: 1, 1)
+        try await app.tap("Loudness")
+        for (name, hand, bar, last) in [("Louder", "right", 1, 4), ("Softer", "left", 2, 1)] {
+            try await app.tap(note: 1, 1, hand)
+            try await app.tap(name)
+            #expect(app.said == "Tap the note where it ends.")
+            try await app.tap(note: bar, last, hand)
+            #expect(app.isOn(name) && app.said == nil)
+        }
+        try await app.tap(note: 1, 1)
+        #expect(app.here == ["Louder, right hand", "Softer, left hand"])
+        Attachment.record([UInt8](app.drawn.picture.pngData()!), named: "hairpin-in-each-hand.png")
+        try await app.tap("Take away: Softer, left hand")
+        #expect(app.here == ["Louder"])
+        try await app.close()
+    }
+
     /// The pedal as a line has its buttons beside the ones of Ped., held both ways: from note to note, and new in each bar. Its name takes it away.
     @Test func aPedalLineIsTappedFromNoteToNote() async throws {
         let app = try await open()
@@ -174,7 +194,9 @@ import Testing
             if app.chosen != place { try await app.tap(note: 3, 3) }
             try app.activate(name)
             try await app.drawn.settle()
-            #expect(app.chosen == place || app.state?.hasPrefix("Rest, bar 3") == true, "\(name): \(app.chosen), \(app.state ?? "")")
+            // The note itself goes one place on, and stays the chosen one.
+            let now = ["Earlier": ["bar 3, right hand, 2"], "Later": ["bar 3, right hand, 4"]][name] ?? place
+            #expect(app.chosen == now && (now == place || app.state == "E5, bar 3, right hand") || app.state?.hasPrefix("Rest, bar 3") == true, "\(name): \(app.chosen), \(app.state ?? "")")
             for _ in 0..<4 where app.canUndo { try await app.tap("Undo") }
             #expect(app.chosen == place && !app.canUndo, "Undo after \(name)")
         }
@@ -196,8 +218,7 @@ import Testing
         try await app.tap("Row down")
         #expect(app.chosen.count == 1 && app.chosen != ["bar 1, right hand, 1"], "\(app.chosen)")
         try await go("Row up", "bar 1, right hand, 1")
-        try await app.draw([try app.middle("Note right")], rests: 2)
-        #expect(app.chosen.count == 1 && !(1...3).contains { app.chosen == ["bar 1, right hand, \($0)"] }, "held down it goes on: \(app.chosen)")
+        try await app.hold("Note right", 30, "held down it goes on") { app.chosen.count == 1 && !(1...3).contains { app.chosen == ["bar 1, right hand, \($0)"] } }
         for _ in 0..<13 where app.state?.contains("bar 12") != true { try await app.tap("Bar right"); #expect(app.chosen.count == 1, "in view: \(app.state ?? "")") }
         try await go("Bar right", "bar 12, right hand, 1")
         #expect(app.said == "Nothing comes after it." && !app.canUndo)
