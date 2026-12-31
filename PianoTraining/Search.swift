@@ -254,6 +254,8 @@ struct Finder: Sendable {
     private var texts: [Float] = [], rows: [[Int32]] = []
     /// And the rows of the searches that are known to mean it.
     private var asks: [[Int32]] = []
+    /// The entries that each known search means.
+    private let known: [String: [Int]]
     /// Which entries are one of a long list, and which have others under them.
     private let isListed: [Bool], isPage: [Bool]
 
@@ -261,11 +263,11 @@ struct Finder: Sendable {
         let all = given.map { one in signatures[one.name].map { Findable(id: one.id, name: one.name, about: one.about, place: one.place, also: one.also + $0) } ?? one }
         self.all = all
         self.meaning = meaning
-        var numbers: [String: Int] = [:], texts: [String] = [], spots: [[Spot]] = [], joints: [Int] = [], lengths: [Float] = [], titles: [String] = [], signs: [String: [Spot]] = [:], known: [String: [String]] = [:]
+        var numbers: [String: Int] = [:], texts: [String] = [], spots: [[Spot]] = [], joints: [Int] = [], lengths: [Float] = [], titles: [String] = [], signs: [String: [Spot]] = [:], splits: [String: [String]] = [:], known: [String: [Int]] = [:]
         func split(_ text: String) -> [String] {
-            if let words = known[text] { return words }
+            if let words = splits[text] { return words }
             let words = Spelling.words(text)
-            known[text] = words
+            splits[text] = words
             return words
         }
         var pages: [[String]: Int] = [:], pageOf: [Int] = [], siblings: [Int] = [], placeNumbers: [[Int]?] = []
@@ -306,6 +308,22 @@ struct Finder: Sendable {
                 if let (_, kind) = Spelling.root(sign), kind.count > 1 { signs[kind, default: []].append(Spot(entry: Int32(entry), weight: weight * 0.6)) }
             }
         }
+        // Of the known searches the words that neither the app nor the table has, "quavers", "semitone", as if they stood in the explanation.
+        let own = texts.count
+        var abouts: [String: Set<String>] = [:]
+        for one in all where searches[one.name] != nil { abouts[one.name, default: []].insert(one.about ?? "") }
+        for (entry, one) in all.enumerated() {
+            guard let searches = searches[one.name] else { continue }
+            var new: Set<Int> = []
+            for words in Self.asked(one, searches, abouts[one.name]!).map(split) {
+                known[words.joined(separator: " "), default: []].append(entry)
+                for word in words where word.count > 2 && numbers[word] ?? own >= own && meaning?.rank(word) == nil {
+                    if numbers[word] == nil { numbers[word] = texts.count; texts.append(word); spots.append([]); joints.append(0) }
+                    if new.insert(numbers[word]!).inserted { spots[numbers[word]!].append(Spot(entry: Int32(entry), weight: 0.5)) }
+                }
+            }
+        }
+        self.known = known
         let equal = sameWords.split(separator: "\n").map { $0.hasPrefix("=") }
         let sides = sameWords.split(separator: "\n").map { $0.drop { $0 == "=" }.split(separator: ">").map { $0.split(separator: " ").map { Spelling.american($0.replacingOccurrences(of: "_", with: "")) } } }
         for word in sides.joined().joined() where numbers[word] == nil { numbers[word] = texts.count; texts.append(word); spots.append([]); joints.append(0) }
@@ -340,13 +358,12 @@ struct Finder: Sendable {
             let name = split(one.name), about = split(one.about ?? ""), place = one.place.last.map(split) ?? []
             return row(name) + (about.isEmpty ? [] : row(name + about)) + row(place + name + one.also.flatMap(split) + about) + (under[one.place + [one.name]].map({ row(name + name + $0.prefix(12).flatMap(split)) }) ?? [])
         }
-        asks = all.enumerated().map { entry, one in rows[entry].isEmpty ? [] : (searches[one.name].map { Self.asked(one, $0) } ?? []).flatMap { row(split($0)) } }
+        asks = all.enumerated().map { entry, one in rows[entry].isEmpty ? [] : (searches[one.name].map { Self.asked(one, $0, abouts[one.name]!) } ?? []).flatMap { row(split($0)) } }
     }
 
-    /// What someone typed who meant this entry: of two that are called the same, those that go with its explanation.
-    private static func asked(_ one: Findable, _ searches: [Meaning.Searches]) -> [String] {
-        let own = searches.filter { $0.about == one.about ?? "" }
-        return (own.isEmpty ? searches : own).flatMap(\.words)
+    /// What someone typed who meant this entry: of those that are called the same, what goes with its explanation, and what goes with none of theirs.
+    private static func asked(_ one: Findable, _ searches: [Meaning.Searches], _ abouts: Set<String>) -> [String] {
+        searches.filter { $0.about == one.about ?? "" || !abouts.contains($0.about) }.flatMap(\.words)
     }
 
     /// A word as it is meant to be: itself where it is one, else the word that it begins, else the nearest one, of the app or of the language, the frequent before the rare.
@@ -536,7 +553,8 @@ struct Finder: Sendable {
             total += weight; words += 1
             for entry in all.indices where best[entry] > 0 { score[entry] += weight * (best[entry] + (told.isEmpty ? 0 : 0.24 * told[entry])); matched[entry] += 1; named[entry] += inName[entry] }
         }
-        guard total > 0 || near != nil else { return [] }
+        let known = known[title] ?? []
+        guard total > 0 || near != nil || !known.isEmpty else { return [] }
         var found: [(entry: Int, score: Float)] = []
         // Half of the words have to fit, or as many as fit anywhere.
         let needed = min(words / 2, matched.max() ?? 0)
@@ -547,6 +565,8 @@ struct Finder: Sendable {
         }
         let bonus = min(0.25, 0.5 / Float(max(1, stands.count { $0 })))
         if !stands.isEmpty { for at in found.indices where stands[found[at].entry] { found[at].score += bonus } }
+        // What is typed as it is known: after what is called so, before what has it among other words.
+        for entry in Set(known) { if let at = found.firstIndex(where: { $0.entry == entry }) { found[at].score = max(found[at].score, 1.5) } else { found.append((entry, 1.5)) } }
         let least = 0.4 * min(1, found.reduce(0) { max($0, $1.score) })
         found.removeAll { $0.score < least }
         guard let near else { return found.sorted { ($0.score, $1.entry) > ($1.score, $0.entry) }.prefix(limit).map { all[$0.entry] } }
