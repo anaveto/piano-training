@@ -172,8 +172,12 @@ private struct Acts: ViewModifier {
         let own = it.traits.contains(.button) ? drawn.views(UIButton.self).map { $0.convert($0.bounds, to: drawn.window) }.first { it.frame.contains(CGPoint(x: $0.midX, y: $0.midY)) }
             : all.filter { $0.traits.contains(.button) && $0.frame.midX > it.frame.midX && $0.frame.maxY > it.frame.minY }.map(\.frame).min { $0.minY < $1.minY }
         guard let own else { return _ = Issue.record("\(row) has no menu; \(it.frame)", sourceLocation: place) }
+        // The same name may stand in other rows, too: the one that comes with the menu.
+        let behind = all.filter { $0.label == name }.map(\.frame)
+        func entry() -> CGRect? { all.first { $0.label == name && !behind.contains($0.frame) }?.frame }
         try await hand.fingerTap(at: CGPoint(x: own.midX, y: own.midY))
-        try await tap(name, [], place)
+        guard try await wait(5, "\(name) is not in the menu", place, until: { entry() != nil }), let entry = entry() else { return }
+        try await touch(CGPoint(x: entry.midX, y: entry.midY))
     }
 
     /// Draws the finger from one point of the page to another in so many seconds; before that it rests, as on a handle.
