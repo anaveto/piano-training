@@ -2,7 +2,7 @@
 
 Piano Training is an iPad app for people who learn or play the piano. The app shows or plays something, you play it on a connected digital piano, and the app shows which notes were right and what was wrong with the others.
 
-Its eighteen trainings go from the names of the keys to a recital.
+Its eighteen trainings go from the names of keys to a recital.
 
 ![The home page: a large button "Automatic practice", below it the eighteen trainings and Repertoire on six cards, Reading, Listening, Theory, Technique, Making music and Pieces, and at the bottom the weakest area and the practice time of each of the past seven days](docs/pictures/home.png)
 
@@ -50,7 +50,7 @@ This page describes version 36.2 (December 2026). The results in the pictures ar
 
 **Pieces**
 
-- **Learn a piece.** Your own music, from a MusicXML file, a photo ([one more step](#build)) or notes that you enter. You learn it step by step, with its repeats, and bars that go wrong become exercises.
+- **Learn a piece.** Your own music, from a MusicXML file, a photo ([one more step](#build)) or notes you enter. You learn it step by step, with its repeats, and bars that go wrong become exercises.
 - **Performing.** A piece once, to the end, as before listeners.
 
 | ![Sight reading: the piano part of a song, green up to where it is played, the next songs below, and at the bottom the result of the one before, 100% right](docs/pictures/sight-reading.png) | ![Scales and exercises: a scale in D major with green and yellow notes and small arrows, the next scales below, and at the bottom the result, 82% right, with what was uneven](docs/pictures/technique.png) |
@@ -66,7 +66,7 @@ One tap, and the app leads you through the trainings.
 - At first each training checks what you know.
 - Each training has a few minutes a day, on its weakest area. Then come the bars you added, and sight reading, playing by ear and improvisation for as long as you like.
 - Each exercise begins with an ungraded practice round.
-- Scales and exercises, rhythms and your pieces must be perfect before they get faster. Elsewhere the difficulty changes so that you get 80 to 90% right.
+- Scales and exercises, rhythms and your pieces must be perfect before they get faster. Elsewhere the difficulty changes so you get 80 to 90% right.
 
 | ![Notes and chords by ear: the staff with the keys that were struck, all green, and below it the four chords, D, A, Bm, G, and 100% right](docs/pictures/question.png) | ![Statistics: a bar chart of the practice time of seven days in the colors of the trainings, and below it the total time, the days with practice and the days in a row](docs/pictures/statistics.png) |
 | --- | --- |
