@@ -41,7 +41,7 @@ final class Library {
     private var files: [Data] = [], levels: [UInt8] = []
     /// Those in 4/4 that their page counts in halves, made by tools/sight-reading/halves.py.
     private let halves: Set<Substring>
-    private var texts: [Int: [Substring]] = [:]
+    private var texts: [Int: [ArraySlice<UInt8>]] = [:]
     private(set) lazy var engraver = {
         let fonts = Bundle.main.url(forResource: "data", withExtension: nil), engraver = fonts.flatMap(Engraver.init)
         if engraver == nil { log.error("no engraver: \(fonts == nil ? "its folder is not in the app" : "it does not begin", privacy: .public)") }
@@ -114,19 +114,19 @@ final class Library {
             + ["", ", on three staves", ", on four staves", ", on four staves with alto and tenor clefs"][extract.layout.rawValue]
     }
 
-    private func line(_ index: Int) throws -> Substring {
+    private func line(_ index: Int) throws -> ArraySlice<UInt8> {
         let extract = extracts[index], work = works[extract.work]
         if texts[extract.work] == nil {
             // Exercises of one piece seldom follow each other.
             if texts.count > 8 { texts = [:] }
-            texts[extract.work] = String(decoding: try Self.unpacked(files[extract.file][work.offset..<work.offset + work.length]), as: UTF8.self).split(separator: "\n")
+            texts[extract.work] = [UInt8](try Self.unpacked(files[extract.file][work.offset..<work.offset + work.length])).split(separator: 10)
         }
         return texts[extract.work]![extract.line]
     }
 
     func music(_ index: Int) throws -> Music {
         let extract = extracts[index], work = works[extract.work]
-        guard let root = Node.read(Data(try line(index).utf8)) else { throw Music.Unfit("not read") }
+        guard let root = Node.read(Data(try line(index))) else { throw Music.Unfit("not read") }
         if halves.contains("\(work.id):\(extract.bar)-\(extract.bars)") { root.every("time").forEach { $0.attributes["symbol"] = "cut" } }
         Music.numberTuplets(root)
         return Music(root: root)
@@ -203,7 +203,7 @@ final class Library {
     func reach(_ index: Int) -> Reach {
         if let reaches { return reaches[index] }
         if let own = some[index] { return own }
-        let own = (try? line(index)).map { Reach($0.utf8) } ?? Reach(Array("".utf8))
+        let own = (try? line(index)).map { Reach($0) } ?? Reach([UInt8]())
         some[index] = own
         return own
     }
