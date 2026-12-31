@@ -157,6 +157,24 @@ import Testing
         try await app.close()
     }
 
+    /// By ear it sounds once more before it is looked for once more.
+    @Test func onceMoreByEar() async throws {
+        let app = try await Visit(#"{"waitForPedal":false,"autoByEar":false,"byEar":{"kinds":["melody"],"chosen":["melody:1"]}}"#)
+        try await app.scroll(to: "Playing by ear", .button)
+        try await app.tap("Playing by ear")
+        try await app.tap("Start")
+        func isFound() -> Bool { app.all.contains { $0.label!.hasPrefix("Line ") && $0.value?.hasPrefix("green ") == true } }
+        try await app.wait(60, "no melody is found") { isFound() }
+        try await app.tap("Pause")
+        try await app.see("Continue")
+        try await app.wait(5, "Once more is not there") { app.one("Once more", .button) != nil }
+        try await app.tap("Once more")
+        try await app.see("Pause")
+        try await app.wait(5, "it does not sound") { app.one("Listen") != nil }
+        try await app.wait(20, "the player's turn does not come") { app.one("Play") != nil }
+        try await app.close()
+    }
+
     /// Strikes a key of the piano and waits until the page has heard it go up again.
     private func strike(_ key: Int, _ app: Visit) async throws {
         let own = Drawn.midi.onKey
