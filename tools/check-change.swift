@@ -140,6 +140,48 @@ part("twice") {
     own.other(&new); r.adopt(new)
     expect("two changes: whole, then another at \(r.passages[r.playing].tempo)", r.passages[r.playing] !== whole && r.passages[r.playing].tempo == 40)
 }
+/// What nobody plays well comes so many times and is over, whenever a setting is changed on the way: in each round, before each of the tries, by a rule and by one of what comes later.
+part("tries") {
+    let own: [(Case, String)] = [(cases[0], "timing"), (cases[7], "timing"), (cases[8], "timing"), (cases[13], "timing"), (cases[14], "timing")]
+        + [(Case(name: "rhythm to copy", subject: .rhythm, begin: { ($0.autoRhythm, $0.rhythm.kind, $0.rhythmTarget, $0.rhythmMargin) = (false, .echo, 95, 0) }, none: quiet, rules: quiet, other: quiet), "timing")]
+    for (one, _) in own { for (kind, change) in [("nothing", { _ in }), ("a rule", { ($0.timing, $0.leads.timing, $0.rhythm.share, $0.byEar.exact) = ($0.timing + 1, $0.leads.timing + 1, $0.rhythm.share + 1, !$0.byEar.exact) }), ("the metronome", { $0.earMetronome.toggle(); $0.countdown += 1 }),
+                                                 ("the order", { $0.gap += 1; $0.byEarRule.known += 1 }), ("the tempo", { $0.byEar.tempo += 6 }), ("free tempo", { $0.byEar.isFree.toggle() }), ("fewer tries", { $0.replayMost = 3 })] as [(String, Change)] {
+        if ["the tempo", "free tempo"].contains(kind), one.subject != .byEar { continue }
+        var odd: [String] = [], rounds = 0
+        for stop in 0..<(kind == "nothing" ? 1 : 40) {
+            let (s, begun) = open(one), r = s.r
+            var settings = begun
+            // Two of three notes are another key; where any key is right they are left out.
+            var struck = 0
+            s.hand.change = { number, _, _, hit in struck += 1; return struck % 3 > 0 ? one.subject == .rhythm ? [] : [Hit(key: s.hand.stranger(number), on: hit.on, off: hit.off)] : [hit] }
+            if kind != "nothing" {
+                let melody = r.passages[0].piece.notes.map(\.key)
+                if r.readings.isEmpty, stop > 0 { s.hand.go(Clock.now + 900) { r.playing == stop }; if r.passages[r.playing].piece.notes.map(\.key) != melody { r.stop(); rounds = stop; break } }
+                s.hand.go(Clock.now + 900) { r.playing == stop && (r.passages[stop].isFree || Clock.now > r.passages[stop].start + 0.3) || r.read[r.playing] ?? 0 > 0 }
+                // The first one is over: every place in it has had its turn.
+                if r.read[r.playing] ?? 0 > 0 { r.stop(); rounds = stop; break }
+                r.pause(); change(&settings); r.adopt(settings); r.resume(); s.hand.done = []; s.hand.queue = []
+            }
+            // Without a beat it has no tries that are counted: it comes so many times.
+            if kind == "free tempo" || r.readings.isEmpty {
+                let melody = r.passages[0].piece.notes.map(\.key)
+                s.hand.go(Clock.now + 1500) { r.passages[r.playing].piece.notes.map(\.key) != melody }
+                let asked = r.passages.prefix(r.playing).filter { $0.tapping?.isHeard != true && !$0.isPractice }
+                if !(1...4).contains(asked.count) || r.passages[r.playing].piece.notes.map(\.key) == melody { odd.append("round \(stop): \(asked.count) times, now at \(r.playing) of \(r.passages.count)") }
+                r.stop()
+                continue
+            }
+            s.hand.go(Clock.now + 1500) { r.read[r.playing] ?? 0 > 0 && r.answered == r.playing }
+            let most = kind == "fewer tries" ? 3 : 4, tried = r.readings[0].tries, next = r.playing
+            @MainActor func notes(_ number: Int) -> [Int] { r.passages[number].piece.notes.flatMap { [$0.key, $0.start] } }
+            let first = r.passages.indices.first { r.read[$0] == 0 }!
+            if tried != max(most, min(4, tried)) || kind != "fewer tries" && tried != 4 { odd.append("round \(stop): \(tried) tries") }
+            if notes(next) == notes(first) { odd.append("round \(stop): the same once more after \(tried) tries") }
+            r.stop()
+        }
+        expect("\(one.name), nobody plays it well, \(kind) is changed in \(kind == "nothing" ? "none" : "each of \(rounds)") rounds: 4 tries, then another one \(odd.prefix(4))", odd.isEmpty && (kind == "nothing" || rounds > (one.name == "by ear automatic" ? 1 : 3)))
+    } }
+}
 part("rest") {
     var (s, settings) = open(cases[1]); let r = s.r, old = r.passages.map(\.id), items = r.passages.map(\.item)
     s.hand.go(Clock.now + 9); r.pause(); settings.strict.share = 5; r.adopt(settings)
