@@ -33,10 +33,12 @@ import Testing
     @Test(arguments: Drill.Form.allCases.filter { !$0.isBass && $0 != .reach }, Drill.Motion.allCases)
     func noKeyIsForBothHands(_ form: Drill.Form, _ motion: Drill.Motion) throws {
         for material in ["major", "chromatic", "M", "7"] where Drill.forms(Material.named[material]!).contains(form) {
-            for octaves in [1, 2, 4] {
-                let drill = Drill(material: material, form: form, motion: motion, octaves: octaves, figure: motion.isParallel ? 4 : 1)
+            for (octaves, holder) in [1, 2, 4].flatMap({ octaves in (form == .held ? 1...5 : 1...1).map { (octaves, $0) } }) {
+                var drill = Drill(material: material, form: form, motion: motion, octaves: octaves, figure: motion.isParallel ? 4 : 1)
+                drill.holder = holder
                 guard drill.range == octaves else { continue }
-                for key in drill.keys { #expect(try shared(drill, in: key) == nil) }
+                let both = try drill.keys.compactMap { try shared(drill, in: $0) }
+                #expect(both == [], "finger \(holder) holds")
             }
         }
     }
