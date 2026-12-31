@@ -725,7 +725,7 @@ extension Sheet {
                 own.append((number(e), counts[0].flatMap { actual in counts[1].map { Length.Group(actual: actual, normal: $0, unit: Sheet.types[e.text("tuplet-actual/tuplet-type") ?? ""] ?? 0, bracket: isOwn && e.attributes["line-shape"] != nil ? e.attributes["open"] ?? e.attributes["bracket"] == "yes" : nil, over: over) } }, over))
             }
             // One that does not say its count has what the others leave.
-            if own.count { $0.group == nil } == 1, own.count > 1 || own[0].over != nil {
+            if own.count(where: { $0.group == nil }) == 1, own.count > 1 || own[0].over != nil {
                 let known = own.compactMap(\.group), actual = known.reduce(1) { $0 * $1.actual }, normal = known.reduce(1) { $0 * $1.normal }
                 if actual > 0, normal > 0, length.actual % actual == 0, length.normal % normal == 0 { let place = own.firstIndex { $0.group == nil }!; own[place].group = Length.Group(actual: length.actual / actual, normal: length.normal / normal, over: own[place].over) }
             }

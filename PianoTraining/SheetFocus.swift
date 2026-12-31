@@ -109,7 +109,7 @@ extension Sheet {
             let starts = Self.starts(own.events, bar: ticks(of: bar)), number = lane(bar, voice).number
             for (index, event) in own.events.enumerated() where event.gap == nil {
                 let from = begins[bar] + starts[index], spot = Spot(bar: bar, voice: voice, event: index, pitch: nil)
-                guard event.isGrace ? small.map { $0.voice == voice && $0.event == index } == true : from <= tick && tick < begins[bar] + starts[index + 1] else { continue }
+                guard event.isGrace ? small.map({ $0.voice == voice && $0.event == index }) == true : from <= tick && tick < begins[bar] + starts[index + 1] else { continue }
                 if event.pitches.isEmpty { out.append((spot, own.staff, number == 0 ? 1000 : -1000)) }
                 for pitch in event.pitches.indices { out.append((Spot(bar: bar, voice: voice, event: index, pitch: pitch), staff(of: spot, pitch), event.pitches[pitch].step)) }
             }
