@@ -41,18 +41,19 @@ import Testing
         #expect(own.reason == "Keyboard disconnected")
     }
 
-    @Test func itSaysHowToStart() throws {
-        #expect(try card(session().practice).sign == .start(sparesRight: false, hearsAgain: false))
-        #expect(try card(session { $0.waitForPedal = false }.practice).sign == nil)
-        var own = try card(session().practice)
-        own.hasKeyboard = false
-        #expect(own.sign == nil)
+    /// The card and the start page of a training say of the pedal what it does once the training runs: by ear it plays the same once more, and where the right one is played with, it does not pause.
+    @Test(arguments: WorkRunTests.asked + WorkRunTests.played, [true, false]) func itSaysOfThePedalWhatThePedalDoes(_ subject: Subject, _ isFree: Bool) throws {
+        let desk = try Desk(subject, #"{"options":{},"pedal":64,"rightButton":66,"byEar":{"isFree":\#(isFree)}}"#)
+        #expect(WorkRun.Sign.before(subject, desk.settings) == desk.sign)
     }
 
-    /// By ear in free tempo the pedal plays the same once more; with a beat it pauses.
-    @Test(arguments: [true, false]) func byEarThePedalIsSaidToPlayItAgain(_ isFree: Bool) throws {
-        let practice = session { $0.practiceWithout = Set(Subject.allCases.filter { $0 != .byEar }.map(\.rawValue)); $0.byEar.isFree = isFree }.practice
-        #expect(try card(practice).sign == .start(sparesRight: false, hearsAgain: isFree))
+    @Test(arguments: [(Subject.theory, false), (.rhythm, true)]) func theCardSaysHowToStart(_ subject: Subject, _ sparesRight: Bool) throws {
+        let alone = Set(Subject.allCases.filter { $0 != subject }.map(\.rawValue))
+        var own = try card(session { $0.practiceWithout = alone }.practice)
+        #expect(own.sign == .start(sparesRight: sparesRight, hearsAgain: false))
+        own.hasKeyboard = false
+        #expect(own.sign == nil)
+        #expect(try card(session { ($0.practiceWithout, $0.waitForPedal) = (alone, false) }.practice).sign == nil)
     }
 
     @Test func thePedalStartsItAtOnce() throws {

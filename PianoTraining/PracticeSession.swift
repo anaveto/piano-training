@@ -8,6 +8,11 @@ extension Settings {
     var fitted: Fitted { .init(keys: keyCount, most: mostKeys, without: practiceWithout, withoutAreas: practiceWithoutAreas) }
 }
 
+extension WorkRun.Sign {
+    /// What the start page of a training and the card say before there is an engine: the same as the work itself once it stands there.
+    @MainActor static func before(_ subject: Subject, _ settings: Settings) -> WorkRun.Sign { .start(sparesRight: subject.isPlayed, hearsAgain: subject == .byEar && settings.byEar.isFree) }
+}
+
 /// What comes next, and why. It goes by itself, and the training stands ready; the pedal starts it at once.
 @MainActor struct PracticeCard {
     let practice: Practice, block: Practice.Block
@@ -21,7 +26,7 @@ extension Settings {
     var head: String { block.id == 0 ? "First" : "Next" }
     var reason: String { hasKeyboard ? block.reason : "Keyboard disconnected" }
     /// How to start it at once; not where nothing waits for the pedal.
-    var sign: WorkRun.Sign? { practice.settings.waitForPedal && hasKeyboard ? .start(sparesRight: false, hearsAgain: block.subject == .byEar && practice.settings.byEar.isFree) : nil }
+    var sign: WorkRun.Sign? { practice.settings.waitForPedal && hasKeyboard ? .before(block.subject, practice.settings) : nil }
 
     func pedal() { if hasKeyboard, !isSet { practice.begin(started: true) } }
 

@@ -45,7 +45,7 @@ struct ByEarView: View {
                 ByEarBeat()
             }
             .font(.title3)
-            StartButton(settings: settings, isDisabled: !settings.autoByEar && settings.byEar.list.isEmpty, isCovered: showsProgress || showsSettings || chooses, hearsAgain: settings.byEar.isFree) { (byPedal, started) = ($0, true) }
+            StartButton(settings: settings, isDisabled: !settings.autoByEar && settings.byEar.list.isEmpty, isCovered: showsProgress || showsSettings || chooses, subject: .byEar) { (byPedal, started) = ($0, true) }
         }
         .onPaper()
         .navigationTitle(Subject.byEar.title)
