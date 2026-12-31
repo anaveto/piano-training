@@ -33,6 +33,9 @@ import Testing
     }
 
     func lines(_ page: String) -> [Line] { look(page).lines }
+    /// The same rows on the start page of a training, where more of them stand.
+    func start(_ part: any Part) -> [Line] { let look = Look([], isStart: true); look.enter(part); return look.lines }
+    func startTexts(_ part: any Part) -> [String] { let look = Look([], isStart: true); look.enter(part); return look.texts }
     /// The names of what stands there, in order, pages too.
     func names(_ page: String) -> [String] { lines(page).map(\.name) }
     /// What is written between the rows and below them.
@@ -63,7 +66,10 @@ import Testing
     var way: [String]
     var lines: [OpenMenu.Line] = [], texts: [String] = [], resets: [ResetButton] = []
 
-    init(_ way: [String]) { self.way = way }
+    /// The start page of a training, not the menu.
+    let isStart: Bool
+
+    init(_ way: [String], isStart: Bool = false) { (self.way, self.isStart) = (way, isStart) }
 
     func enter(_ part: any Part, section: String = "", isGrey: Bool = false) {
         if let row = part as? any Row {
@@ -114,13 +120,12 @@ extension When: Holding { fileprivate func show(_ look: Look, _ section: String,
 extension Only: Holding { fileprivate func show(_ look: Look, _ section: String, _ isGrey: Bool) { if isThere { look.enter(content(), section: section, isGrey: isGrey) } } }
 extension Each: Holding { fileprivate func show(_ look: Look, _ section: String, _ isGrey: Bool) { for value in values { look.enter(content(value), section: section, isGrey: isGrey) } } }
 extension Aside: Holding { fileprivate func show(_ look: Look, _ section: String, _ isGrey: Bool) { look.read(content, section: section) } }
-/// In the menu it is not there.
-extension OnStart: Holding { fileprivate func show(_ look: Look, _ section: String, _ isGrey: Bool) {} }
+extension OnStart: Holding { fileprivate func show(_ look: Look, _ section: String, _ isGrey: Bool) { if look.isStart { look.read(content, section: section) } } }
 extension Page: Holding { fileprivate func show(_ look: Look, _ section: String, _ isGrey: Bool) { look.open(words.name, detail ?? words.about ?? "", section, content.map { content in { content() } }) } }
 /// A section without rows has no title and no words either.
 extension Block: Holding {
     fileprivate func show(_ look: Look, _ section: String, _ isGrey: Bool) {
-        guard isSeen(atStart: false) else { return }
+        guard isSeen(atStart: look.isStart) else { return }
         let title = Look.words(header)
         look.enter(content, section: section.isEmpty ? title : section, isGrey: isGrey)
         if look.way.isEmpty { look.read(footer, section: section) }
