@@ -47,7 +47,7 @@ Bars are numbered as in print: an upbeat has no number. The number stands at the
 ## Printing
 
 - A piece is printed on A4, as an A3 booklet, or in the size of Henle's editions. The staff can be 5 to 10 mm high.
-- The original pages of a PDF or of photos are printed as they are, all or some of them, on the same papers. They need no reading. For scans of old paper a switch makes the paper white and leaves out the dark edge.
+- The original pages of a PDF or of photos are printed as they are, all or some of them, on the same papers. Pages that come in for a piece without notes are read at once, and can then be practised; “Stop” ends that, and printing does not wait for it. For scans of old paper a switch makes the paper white and leaves out the dark edge.
 - Fingerings can be written in: a tap on a note, then the finger.
 - The same pages can be saved as a PDF.
 - iPadOS's print dialogue starts at the best quality.
@@ -58,7 +58,7 @@ Bars are numbered as in print: an upbeat has no number. The number stands at the
 - A book that the app does not know is looked up in library catalogues and at publishers on the internet. Only its number or title is sent.
 - Where it is not certain which book a number belongs to, the book says so. One tap confirms it, or puts another book of the publisher in its place.
 - "Add a book as a PDF" takes a book as a file of any size, a scan too. Its pieces come from the outline of the file or from its contents pages, and each opens at its pages, to be looked at, printed, or read by the app. What the contents do not name is added by title and page. A PDF in the app's folder in Files is taken in when the page opens.
-- Where a program for notes made the PDF, "Play and practise" takes the notes from the file as they are printed.
+- Where a program for notes made the PDF, "Play and practise" takes the notes from the file as they are printed. For a piece without notes that happens as soon as the pages come in; where they hold several pieces, you choose one.
 
 ## What is this piece?
 

@@ -95,7 +95,6 @@ import Testing
         let pdf = UIGraphicsPDFRenderer(bounds: CGRect(x: 0, y: 0, width: 420, height: 595)).pdfData { file in file.beginPage(); Self.blank.draw(in: CGRect(x: 0, y: 0, width: 420, height: 560)) }
         let taken = try Originals.shared.take(pages: pdf, "List.pdf", from: "Files", for: ScorePiece(title: "List", composer: ""))
         let app = try await Visit(on: NavigationStack { ScorePages(taken: taken, player: Drawn.player, close: {}, done: { _ in }) })
-        try await app.tap("Read the notes")
         try await app.see("Reading the notes, page 1 of 1")
         try await app.see("No notes were found on these pages.", within: 60)
         #expect(Originals.shared.all.map(\.id) == [taken.id])
@@ -182,11 +181,14 @@ import Testing
     /// Notes that the file holds need no reader, where at most one bar of ten is not certain. Such a bar is said, and the editor opens at the first such bar, with the page beside it.
     @Test func pagesThatHoldTheirNotes() async throws {
         let taken = try Originals.shared.take(pages: Self.engraved(), "Own.pdf", from: "Files", for: ScorePiece(title: "Own", composer: ""))
+        // Pages that came in earlier wait for a tap.
+        let earlier = { var one = taken; one.added = Date.now - 120; return one }()
+        let before = try await Visit(on: NavigationStack { ScorePages(taken: earlier, player: Drawn.player, close: {}, done: { _ in }) })
+        try await before.see("The pages as they were published: 1 page")
+        try await before.see("Play and practise", within: 20)
+        #expect(before.all.contains { $0.label!.contains("Some bars are not certain: they are compared with the page first") })
+        try await before.close()
         let end = end, app = try await Visit(on: NavigationStack { ScorePages(taken: taken, player: Drawn.player, close: {}, done: { (end.isLeft, end.work) = (true, $0) }) })
-        try await app.see("The pages as they were published: 1 page")
-        try await app.see("Play and practise", within: 20)
-        #expect(app.all.contains { $0.label!.contains("Some bars are not certain: they are compared with the page first") })
-        try await app.tap("Play and practise")
         try await app.wait(20, "the bar that is not certain") { app.state?.hasPrefix("Bar 6: ") == true && app.one("Picture") != nil }
         #expect(!end.isLeft && Pieces.shared.all.isEmpty)
         try await app.tap("Confirm")

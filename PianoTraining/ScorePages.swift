@@ -1,7 +1,7 @@
 import PDFKit
 import SwiftUI
 
-/// The pages of a score as they were published: looked at, printed as they are, and read if the user asks for it.
+/// The pages of a score as they were published: looked at, printed as they are, and read if the user asks for it. Pages that have just come in for a piece without notes give theirs at once.
 struct ScorePages: OpenPage {
     let taken: Taken
     nonisolated var page: String { taken.id }
@@ -26,6 +26,8 @@ struct ScorePages: OpenPage {
     @State private var isLeaving = false
     @State private var progress: (page: Int, of: Int, share: Double)?
     @State private var reading: Task<Void, Never>?
+    /// The notes were taken or read without a tap.
+    @State private var hasBegun = false
     /// The pieces on the chosen pages, where the file holds their notes (EngravedPage.swift).
     @State private var engraved: [EngravedPiece] = []
     /// What was read from the pages, beside them, before it is confirmed.
@@ -81,6 +83,19 @@ struct ScorePages: OpenPage {
         (document, written) = (own, PageNumbers.name(chosen))
     }
 
+    /// They came in a moment ago, and the piece has no notes, neither in the app nor from another file.
+    private var isAwaited: Bool {
+        guard taken.isBook != true, taken.added.timeIntervalSinceNow > -60 else { return false }
+        let own = taken.piece.flatMap { Repertoire.shared[$0]?.work }, listed = taken.piece.flatMap { Repertoire.shared.list[$0] }
+        return Originals.shared.use(of: ScorePiece(id: taken.piece, title: taken.title, composer: taken.composer), own) == nil && listed.flatMap(Pieces.shared.score) == nil
+    }
+
+    /// Their notes without a tap, once the pages are chosen: out of the file, or read. It happens once: what the user stopped or left does not begin again.
+    private func begin() {
+        guard isAwaited, !hasBegun, !isChoosing, reading == nil, !chosen.isEmpty, engraved.count < 2 else { return }
+        if let own = engraved.first { hasBegun = true; use(own) } else if PhotoReader.isThere { hasBegun = true; start() }
+    }
+
     private struct Wish: Equatable { let chosen: [Int], cleans: Bool }
 
     /// The pages as they are printed, where that is not as they came.
@@ -103,6 +118,7 @@ struct ScorePages: OpenPage {
         let found = await pieces
         guard !Task.isCancelled else { return }
         (isStained, clean, engraved) = (made.isStained, made.pages.flatMap(PDFDocument.init), found)
+        begin()
     }
 
     /// As they came, until the clean ones are there.
@@ -134,7 +150,7 @@ struct ScorePages: OpenPage {
             TextField("Pages", text: $written).textFieldStyle(.roundedBorder).keyboardType(.numbersAndPunctuation).autocorrectionDisabled().frame(width: 130)
                 .onSubmit { take(PageNumbers.pages(written, of: document?.pageCount ?? 0)) }
             if !isWhole { Button("All") { take(Array(0..<(document?.pageCount ?? 0))) }.buttonStyle(.borderless) }
-            if document?.pageCount ?? 0 > 1 { Button(isChoosing ? "Look at them" : "Choose") { isChoosing.toggle() }.buttonStyle(.borderless).disabled(isChoosing && chosen.isEmpty) }
+            if document?.pageCount ?? 0 > 1 { Button(isChoosing ? "Look at them" : "Choose") { isChoosing.toggle(); begin() }.buttonStyle(.borderless).disabled(isChoosing && chosen.isEmpty) }
         }
     }
 
@@ -147,6 +163,11 @@ struct ScorePages: OpenPage {
 
     private func take(_ pages: [Int]) {
         if !pages.isEmpty || isChoosing { chosen = pages }
+        // A reading that began by itself begins anew with the pages that are wanted.
+        if isAwaited, progress != nil {
+            reading?.cancel()
+            (reading, progress, hasBegun) = (nil, nil, false)
+        }
         written = PageNumbers.name(chosen)
         if !chosen.isEmpty, taken.isBook != true { Originals.shared.choose(chosen, of: taken) }
     }
