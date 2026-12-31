@@ -1,7 +1,7 @@
 // Checks Technique: the fingers against the usual tables, then exercises of every kind, each in one key after another:
 // engraved with the keys that belong there, and played exactly, right all over.
 //   tools/session/build.sh OUT tools/check-technique.swift -O     with the keys of tools/player.swift
-//   check-technique PART PARTS
+//   check-technique [PART PARTS]
 // beside a folder `data`, see Engraver.swift.
 import Foundation
 
@@ -489,8 +489,10 @@ import Foundation
 }
 
 MainActor.assumeIsolated {
-    if CommandLine.arguments[1] == "apart" { return apart(Int(CommandLine.arguments[2])!, Int(CommandLine.arguments[3])!) }
-    let part = Int(CommandLine.arguments[1])!, parts = Int(CommandLine.arguments[2])!
+    let asked = CommandLine.arguments.dropFirst()
+    if asked.first == "apart" { return apart(Int(CommandLine.arguments[2])!, Int(CommandLine.arguments[3])!) }
+    // Without PART PARTS all of it.
+    let part = asked.count > 1 ? Int(asked[1])! : 0, parts = asked.count > 1 ? Int(asked[2])! : 1
     if part == 0 { fingers(); evenness(); orders(); basses(); loudness(); found(); try! cuts() }
     if part == 0 || parts == 0 { voices(); pedal(); given(); heldOctaves() }
     if parts > 0 { check(part, parts) }
