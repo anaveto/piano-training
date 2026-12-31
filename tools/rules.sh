@@ -2,6 +2,7 @@
 # rules.sh OUT [SUITE[/TEST]...]: builds the rule tests (RuleTests/, docs/tests.md) and runs them on the Mac, all of them without names. The suites run in AT_ONCE (4) groups
 # beside each other, each with kept settings of its own. OUT/GROUP.log; it ends with each failure once and with how many passed.
 # DRAW=NUMBER: other draws than those of 1 (PianoTraining/Chance.swift); tools/draws.sh goes through many. BUILT=1: nothing is built.
+# HANG=SECONDS (300): what a test may compute between two lines of its log, or stand without computing, before it is ended and named.
 set -u; unsetopt bgnice
 here="${0:A:h}"; mkdir -p "$1"; out="${1:A}"; shift; began=$(date +%s)
 export DEVELOPER_DIR=/Applications/Xcode-27.2.0.app/Contents/Developer
@@ -33,14 +34,29 @@ for line in "${(@f)$(for one in $wanted; do print "$(awk -v n="${one%%/*}" '$1 =
   least=1; for (( g = 2; g <= groups; g++ )); do (( load[g] < load[least] )) && least=$g; done
   (( load[least] += ${line%% *} )); of[$least]+=" -only-testing:RuleTests/${line#* }"
 done
+# By the clock alone (the limit of Xcode's test plan) a Mac with much else to do ended a test that only waited for a core: 15 s of computing took it over 300 s.
+watch() { # PID OF XCODEBUILD, GROUP
+  local own size old=-1 tests=() from=0 last=0 stood=$SECONDS
+  while sleep 2; kill -0 $1 2>/dev/null; do
+    tests=($(pgrep -P $1 -f xctest)); (( $#tests )) || { from=0 last=0 stood=$SECONDS; continue }
+    own=$(ps -o time= -p ${(j:,:)tests} | awk -F: '{ t = 0; for (i = 1; i <= NF; i++) t = 60 * t + $i; all += t } END { print all + 0 }'); size=$(stat -f %z "$out/$2.log")
+    (( size == old && own >= from )) || { old=$size from=$own }
+    (( own - last < 0.01 && own >= last )) || { last=$own stood=$SECONDS }
+    (( own - from > hang || SECONDS - stood > hang )) || continue
+    print "✘ Test $(sed -nE 's/.*◇ Test (case passing .* to )?([^ ]+\(.*\)) started\.$/\2 \1/p' "$out/$2.log" | tail -1 | sed -E 's/ case (passing .*) to $/ \1/; s/ +$//') hangs: it computed $(( int(own - from) )) s and stood $(( SECONDS - stood )) s" >> "$out/$2.hangs"
+    kill $tests; old=-1 last=0 stood=$SECONDS
+  done
+}
+zmodload zsh/mathfunc; hang=${HANG:-300}; rm -f "$out"/<->.hangs(N)
 for g in ${(k)of}; do
   xcodebuild test-without-building -collect-test-diagnostics never $common ${=of[$g]} > "$out/$g.log" 2>&1 &
+  watch $! $g &
 done; wait
-logs=(); for g in ${(k)of}; do logs+=("$out/$g.log"); done
+logs=(); for g in ${(k)of}; do logs+=("$out/$g.log"); done; hangs=("$out"/<->.hangs(N))
 cat $logs | sed -nE 's/.*[✔✘] Suite ([A-Za-z]+) .*after ([0-9.]+) seconds.*/\1 \2/p' > "$times.new"
 { grep -vwFf <(awk '{print $1}' "$times.new") "$times"; cat "$times.new"; } > "$times.all"; mv "$times.all" "$times"
-grep -hE "✘ Test .*recorded an issue|Fatal error|error:" $logs | sed -E 's/^[^✘]*✘/✘/' | cut -c1-300 | awk '!was[$0]++' | head -60
-bad=0; for l in $logs; do grep -q "TEST EXECUTE SUCCEEDED" "$l" || bad=1; done
-print "$(cat $logs | grep '✔ Test ' | grep -vc '✔ Test run with') passed, $(cat $logs | grep -E '✘ Test .* failed after' | grep -v '✘ Test run with' | sort -u | wc -l | tr -d ' ') failed; built in $(( built - began )) s, run in $(( $(date +%s) - built )) s"
+cat /dev/null $hangs; grep -hE "✘ Test .*recorded an issue|Fatal error|error:" $logs | sed -E 's/^[^✘]*✘/✘/' | cut -c1-300 | awk '!was[$0]++' | head -60
+bad=0; for l in $logs; do grep -q "TEST EXECUTE SUCCEEDED" "$l" || bad=1; done; (( ! $#hangs )) || bad=1
+print "$(cat $logs | grep '✔ Test ' | grep -vc '✔ Test run with') passed, $(cat $logs $hangs | sed -nE 's/.*✘ Test ([^ (]+\([^)]*\)).*/\1/p' | sort -u | wc -l | tr -d ' ') failed; built in $(( built - began )) s, run in $(( $(date +%s) - built )) s"
 grep -q '✔ Test \|✘ Test ' $logs || { print "NO TEST WAS RUN"; bad=1 }
 exit $bad
