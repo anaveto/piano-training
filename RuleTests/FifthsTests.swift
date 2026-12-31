@@ -228,6 +228,19 @@ import Testing
         own.stop()
     }
 
+    /// Stopped before the answer, with every place to choose from: the same place comes again.
+    @Test func theSamePlaceAfterAStop() async throws {
+        let (own, settings) = try trainer((0..<12).map { "circle:major:\($0)" }.joined(separator: #"",""#))
+        own.enter(); own.start(settings)
+        await go(20) { own.takesAnswer }
+        let before = page(own)
+        own.stop()
+        own.start(settings)
+        await go(20) { own.takesAnswer }
+        #expect(before.hasPrefix("Circled: major key, ") && page(own) == before)
+        own.stop()
+    }
+
     /// "In the right octave" is for notes: a key has none.
     @Test func inAnyOctaveWhateverIsSet() async throws {
         let own = try await asked("circle:major:3", in: nil, #","exact":true"#)
