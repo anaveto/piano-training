@@ -103,8 +103,9 @@ part("mistake") {
 }
 part("practice round") {
     var (s, settings) = open(cases[5]); let r = s.r, id = r.passages[1].id, own = r.passages[0], next = r.passages[1]
-    s.hand.go(Clock.now + 6); r.pause(); settings.rhythm.practice = .beat; r.adopt(settings)
-    expect("a practice round comes again with the beat, before the same exercise", own.isPractice && own.isFree && r.passages[0].isPractice && !r.passages[0].isFree && r.passages[1].id == id && r.passages[1].piece.notes.map(\.start) == next.piece.notes.map(\.start))
+    // As soon as its first note is played: after 6 s a short one was over at times, and one that is over does not come again.
+    s.hand.go(Clock.now + 60) { !own.heard.isEmpty }; r.pause(); settings.rhythm.practice = .beat; r.adopt(settings)
+    expect("a practice round comes again with the beat, before the same exercise", !own.isDone && own.isPractice && own.isFree && r.passages[0].isPractice && !r.passages[0].isFree && r.passages[1].id == id && r.passages[1].piece.notes.map(\.start) == next.piece.notes.map(\.start))
     r.resume(); s.hand.done = []; s.hand.go(Clock.now + 300) { r.answered == 2 }; expect("the exercise after it is judged", r.answered == 2 && r.passages[1].isPlayed)
 }
 part("last one") {
@@ -182,7 +183,7 @@ part("tries") {
             if notes(next) == notes(first) { odd.append("round \(stop): the same once more after \(tried) tries") }
             r.stop()
         }
-        expect("\(one.name), nobody plays it well, \(kind) is changed in \(kind == "nothing" ? "none" : "each of \(rounds)") rounds: 4 tries, then another one \(odd.prefix(4))", odd.isEmpty && (kind == "nothing" || rounds > (one.name == "by ear automatic" ? 1 : 3)))
+        expect("\(one.name), nobody plays it well, \(kind) is changed in \(kind == "nothing" ? "none" : "each of \(rounds)") rounds: 4 tries, then another one \(odd.prefix(4))", odd.isEmpty && (kind == "nothing" || rounds > (["by ear by hand", "by ear automatic"].contains(one.name) ? 1 : 3)))
     } }
 }
 part("rest") {

@@ -80,15 +80,18 @@ import Testing
     }
 
     /// "Pause" keeps the music where it stands, at the first line, in the middle, past the first page and at the last line: from the first picture of the screen on, with lines of one height and of several.
-    @Test(arguments: [(1, 40, false), (4, 40, true), (3, 12, false), (10, 80, false), (10, 40, true)]) func aBreakKeepsThePlace(_ line: Int, _ bars: Int, _ isHigh: Bool) async throws {
+    /// And with small music, where the second line stands so high that the bar of the page would cover it.
+    @Test(arguments: [(1, 40, false, 100), (4, 40, true, 100), (3, 12, false, 100), (10, 80, false, 100), (10, 40, true, 100), (2, 24, false, 40)]) func aBreakKeepsThePlace(_ line: Int, _ bars: Int, _ isHigh: Bool, _ size: Int) async throws {
         Made.begin()
+        var settings = Settings()
+        settings.lineSize = size
         var sheet = Made.sheet(bars)
         // Every third line has its notes far above the staff.
         if isHigh { for bar in sheet.bars.indices where bar / 4 % 3 == 1 { for event in 0..<4 { sheet.bars[bar].voices[0].events[event].pitches[0].step += 12 } } }
         Pieces.shared.save(Work(id: Pieces.newID(), sheet: sheet, source: .hand))
         Drawn.step("silent"); defer { Drawn.step("loud") }
         let part = SightReader.Part(id: Pieces.shared.all[0].id, bars: 0..<bars, tempo: 300)
-        let app = try await Visit(on: NavigationStack { SightReadingView(Drawn.player, Drawn.statistics, Courses.shared[.passages], Settings(), waiting: false, part: part) })
+        let app = try await Visit(on: NavigationStack { SightReadingView(Drawn.player, Drawn.statistics, Courses.shared[.passages], settings, waiting: false, part: part) })
         let window = app.drawn.window, page = CGRect(x: 0, y: 80, width: window.bounds.width, height: 600)
         /// The line at the top of the page, and where it begins.
         func top() -> (line: Int, at: CGFloat) {
