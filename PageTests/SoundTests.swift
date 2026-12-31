@@ -225,6 +225,25 @@ import Testing
         try await app.close()
     }
 
+    /// VoiceOver finds the wheel where its row is, wherever the window stands on the screen, reads name and number, and turns it by one, never beyond its ends.
+    @Test(arguments: [(Drawn.upright, 0), (CGSize(width: 585, height: 1180), 235), (CGSize(width: 375, height: 1000), 223)]) func wheelForVoiceOver(_ size: CGSize, _ left: CGFloat) async throws {
+        let app = try await Visit(on: PaperList { MetronomeListenTempoRow() }, size)
+        try await app.tap("30, Listen tempo")
+        app.drawn.window.center.x += left
+        func find(_ one: NSObject) -> NSObject? { one.accessibilityLabel == "Listen tempo" && one.accessibilityTraits.contains(.adjustable) ? one : Drawn.children(one).lazy.compactMap(find).first }
+        let wheel = try #require(find(app.drawn.window)), picker = try #require(app.drawn.views(UIPickerView.self).first), row = try #require(picker.superview)
+        let screen = app.drawn.window.windowScene!.screen.coordinateSpace, own = row.convert(row.bounds, to: screen), told = wheel.accessibilityFrame
+        #expect(abs(told.minX - own.minX) < 1 && abs(told.width - own.width) < 1 && abs(told.minY - own.minY) < 1 && abs(told.height - own.height) < 1, "told \(told), its row \(own)")
+        #expect(own.minX > left && own.maxX < left + size.width)
+        #expect(wheel.accessibilityValue == "30 quarter notes a minute")
+        wheel.accessibilityIncrement()
+        try await app.wait(5, "one more, \(player.listenTempo)") { player.listenTempo == 31 && wheel.accessibilityValue == "31 quarter notes a minute" && picker.selectedRow(inComponent: 0) == 31 - MetronomeAudition.tempoRange.lowerBound }
+        for _ in 0..<40 { wheel.accessibilityDecrement() }
+        try await app.wait(5, "not beyond its end, \(player.listenTempo)") { player.listenTempo == max(MetronomeAudition.tempoRange.lowerBound, 31 - 40) }
+        isKept()
+        try await app.close()
+    }
+
     /// How loud the app plays, and the first values of the sound again once that is confirmed.
     @Test func loudnessAndFirstValues() async throws {
         player.output = .separate

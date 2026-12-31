@@ -32,7 +32,8 @@ import Testing
         await own.until { $0.solo.phase == .playing && $0.solo.beat > 4 }
         own.solo.toggle()
         #expect(own.solo.phase == .ready && own.solo.turn == nil)
-        #expect(own.solo.beat == -1)
+        // A round in free tempo begins anew, one in time goes on with its bar.
+        #expect(own.solo.beat < (own.solo.isFree ? exercise.first : 1), "\(own.solo.beat)")
         own.solo.stop()
     }
 
@@ -48,6 +49,23 @@ import Testing
         await own.until { $0.solo.phase == .said }
         #expect(own.says(report), "\(own.solo.report ?? "nothing")")
         own.solo.stop()
+    }
+
+    /// A line that went wrong stays: in free tempo until the player is done with it, then with the beat until it is perfect.
+    @Test func wrongThenInFreeTempo() async throws {
+        let own = try Soloing("tones", "I-V-vi-IV"), solo = own.solo
+        solo.toggle()
+        await own.until { $0.solo.phase == .said }
+        let line = try #require(solo.exercise).line
+        #expect(own.says("in free tempo, then once more in time$"), "\(solo.report ?? "nothing")")
+        await own.until { $0.solo.asksDone }
+        #expect(solo.isFree && solo.exercise?.line == line)
+        own.isExact = true
+        solo.done()
+        #expect(solo.report == "Now in time" && !solo.isFree && solo.exercise?.line == line)
+        await own.until { $0.solo.phase == .said && $0.solo.report != "Now in time" }
+        #expect(own.says(": 100% right · .*perfect, on to the next one$"), "\(solo.report ?? "nothing")")
+        solo.stop()
     }
 
     /// Trading fours: four bars of the app, at once and without a count, and four of one's own, with the beats of four seconds before them on the sign.
@@ -154,7 +172,8 @@ import Testing
                 return .init(key: (55...88).filter { open.contains($0 % 12) }.min { (abs($0 - near), $0) < (abs($1 - near), $1) }!, on: beat, off: beat + 0.4, force: 1)
             }
         }
-        keys = notes.enumerated().flatMap { index, note in
+        // A line that comes again has no bars of one's own after it.
+        keys = notes.filter { $0.on < exercise.beats }.enumerated().flatMap { index, note in
             let key = !isExact && index % 4 == 3 ? note.key + 1 : note.key, on = time(note.on)
             return [(on, key, true), (max(on + 0.05, time(note.off) - 0.05), key, false)]
         }.sorted { ($0.0, $0.2 ? 1 : 0) < ($1.0, $1.2 ? 1 : 0) }.map { (at: $0.0, key: $0.1, isDown: $0.2) }

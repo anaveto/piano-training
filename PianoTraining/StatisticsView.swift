@@ -12,15 +12,21 @@ struct ErrorsView: View {
     @Binding var showsProgress: Bool
     /// Begin with all time when there is no session yet.
     var fallsBack = false
-    @State private var all = false
+    /// Where the page keeps the choice between the session and all time.
+    var showsAll: Binding<Bool>?
+    @State private var own = false
+    /// The height of a row and of the space before it.
+    static let row = 28.0
+
+    private var all: Bool { (showsAll ?? $own).wrappedValue }
 
     var body: some View {
         let ranked = subject.ranked(all ? told?.all ?? statistics.allTime(subject) : told?.session ?? statistics.session(subject)).filter { $0.tally.errors > 0 }.prefix(rows)
         VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 16) {
-                Text("Most errors").font(.headline)
+                Text("Most errors").font(.headline).lineLimit(1).minimumScaleFactor(0.5)
                 Spacer(minLength: 0)
-                Picker("Time", nil, selection: $all) {
+                Picker("Time", nil, selection: showsAll ?? $own) {
                     Text("Session").tag(false)
                     Text("All time").tag(true)
                 }
@@ -35,8 +41,10 @@ struct ErrorsView: View {
             if ranked.isEmpty { Text(told != nil && told?.session != statistics.session(subject) ? "Shown in a pause: here they would tell the answer" : "No errors yet").font(.subheadline).foregroundStyle(.secondary) }
             ForEach(ranked, id: \.name) { TallyRow(name: $0.name, tally: $0.tally, color: color, hasLongNames: subject.hasLongNames(ranked.map(\.name)), most: ranked.map(\.tally.count).max()!) }
         }
-        .frame(height: 36 + 28 * Double(rows), alignment: .top)
-        .onAppear { if fallsBack { all = statistics.session(subject).isEmpty } }
+        .frame(minHeight: 36 + Self.row * Double(rows), alignment: .top)
+        // Its line of choices has no room for larger words, and the more height it takes the fewer rows there are.
+        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+        .onAppear { if fallsBack { own = statistics.session(subject).isEmpty } }
     }
 }
 
@@ -69,45 +77,55 @@ struct TallyRow: View {
             }
         }
         .font(.subheadline)
+        // A row is as high as this for every text: larger words would lie on the next one.
+        .dynamicTypeSize(...DynamicTypeSize.xxLarge)
         .frame(height: 20)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(name): \(wrong) of \(tally.count) wrong")
     }
 }
 
-/// The share of right answers on each day, of all or of one note, chord or key, and all of them with their errors.
+/// The progress of a training above its own page.
 struct ProgressSheet: View {
-    @Environment(Statistics.self) private var statistics
     @Environment(\.dismiss) private var dismiss
     let subject: Subject
     let color: Color
-    /// Of Sight reading, for the levels.
+    var course: Course?
+
+    var body: some View { NavigationStack { ProgressPage(subject: subject, color: color, course: course).toolbar { Button("Done") { dismiss() } } } }
+}
+
+/// The share of right answers on each day, of all or of one note, chord or key, and all of them with their errors.
+struct ProgressPage: OpenPage {
+    @Environment(Statistics.self) private var statistics
+    let subject: Subject
+    nonisolated var page: String { subject.rawValue }
+    let color: Color
+    /// Of Sight reading and Chord notation, for the levels.
     var course: Course?
     @State private var chosen: String?
 
     var body: some View {
         let ranked = subject.ranked(statistics.allTime(subject))
         let total = sum(statistics.allTime(subject))
-        NavigationStack {
-            PaperList {
-                Section {
-                    chart.frame(height: 220).padding(.vertical, 8)
-                    Text(total.count == 0 ? "No answers yet"
-                         : "All time: \((total.points / Double(total.count)).formatted(.percent.precision(.fractionLength(0)))) right of \(total.count)")
-                } header: {
-                    // As written: the heading's capitals would make another chord of it.
-                    Text("Right by day" + (chosen.map { ": \($0)" } ?? "")).textCase(chosen == nil ? .uppercase : nil)
-                }
-                if let course, subject == .keys, !course.curve.isEmpty { ReadingLevels(course: course) }
-                let parts = subject == .theory ? Quiz.Kind.Part.allCases.map { (name: $0.rawValue, tally: sum(statistics.allTime(subject), of: $0.rawValue)) }.filter { $0.tally.count > 0 } : []
-                if !parts.isEmpty { Section("By what is asked") { rows(parts) } }
-                Section("Most errors, all time") { rows(ranked) }
+        PaperList {
+            Section {
+                chart.frame(height: 220).padding(.vertical, 8)
+                Text(total.count == 0 ? "No answers yet"
+                     : "All time: \((total.points / Double(total.count)).formatted(.percent.precision(.fractionLength(0)))) right of \(total.count)")
+            } header: {
+                // As written: the heading's capitals would make another chord of it.
+                Text("Right by day" + (chosen.map { ": \($0)" } ?? "")).textCase(chosen == nil ? .uppercase : nil)
             }
-            .font(.title3)
-            .navigationTitle(subject.title)
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar { Button("Done") { dismiss() } }
+            if let course, subject == .keys, !course.curve.isEmpty { ReadingLevels(course: course) }
+            if let course, subject == .chords { Section { LabeledContent("Reads the symbols of tunes", value: "up to level \(course.settings.symbolLevel(of: course.items(.known)))") } }
+            let parts = subject == .theory ? Quiz.Kind.Part.allCases.map { (name: $0.rawValue, tally: sum(statistics.allTime(subject), of: $0.rawValue)) }.filter { $0.tally.count > 0 } : []
+            if !parts.isEmpty { Section("By what is asked") { rows(parts) } }
+            Section("Most errors, all time") { rows(ranked) }
         }
+        .font(.title3)
+        .navigationTitle(subject.title)
+        .navigationBarTitleDisplayMode(.inline)
     }
 
     /// What one row counts; all of them without one. A part of Theory has the questions of several.
@@ -128,21 +146,32 @@ struct ProgressSheet: View {
     }
 
     private var chart: some View {
-        let points: [(day: Date, share: Double)] = statistics.history(subject).compactMap { day, tallies in
+        let points: [(day: Date, value: Double)] = statistics.history(subject).compactMap { day, tallies in
             let sum = self.sum(tallies)
             return sum.count == 0 ? nil : (day, sum.points / Double(sum.count))
         }
+        return DayLine(name: "Right", points: points, range: 0...1, step: 0.25) { value, _ in value.formatted(.percent.precision(.fractionLength(0))) }
+    }
+}
+
+/// One value for each day that has one, as a line; up to ten have their number beside them.
+private struct DayLine: View {
+    let name: String
+    let points: [(day: Date, value: Double)]
+    let range: ClosedRange<Double>, step: Double
+    /// Of a value, or beside a line of the chart.
+    let text: (_ value: Double, _ isLine: Bool) -> String
+
+    var body: some View {
         let now = Calendar.current.startOfDay(for: .practice), week = Calendar.current.date(byAdding: .day, value: -6, to: now)!
-        return Chart(points, id: \.day) { point in
-            LineMark(x: .value("Day", point.day), y: .value("Right", point.share))
-            PointMark(x: .value("Day", point.day), y: .value("Right", point.share))
-                .annotation(position: .top) {
-                    if points.count <= 10 { Text(point.share, format: .percent.precision(.fractionLength(0))).font(.footnote) }
-                }
+        Chart(points, id: \.day) { point in
+            LineMark(x: .value("Day", point.day), y: .value(name, point.value))
+            PointMark(x: .value("Day", point.day), y: .value(name, point.value))
+                .annotation(position: .top) { if points.count <= 10 { Text(text(point.value, false)).font(.footnote) } }
         }
         .chartXScale(domain: min(points.first?.day ?? week, week)...now.addingTimeInterval(43200), range: .plotDimension(startPadding: 24, endPadding: 40))
-        .chartYScale(domain: 0...1, range: .plotDimension(padding: 12))
-        .chartYAxis { AxisMarks(values: [0, 0.25, 0.5, 0.75, 1]) { AxisGridLine(); AxisValueLabel(format: FloatingPointFormatStyle<Double>.Percent().precision(.fractionLength(0))).font(.footnote) } }
+        .chartYScale(domain: range, range: .plotDimension(padding: 12))
+        .chartYAxis { AxisMarks(values: .stride(by: step)) { mark in AxisGridLine(); AxisValueLabel { if let value = mark.as(Double.self) { Text(text(value, true)).font(.footnote) } } } }
         .chartXAxis { AxisMarks(values: .automatic(desiredCount: 7)) { AxisGridLine(); AxisValueLabel(format: .dateTime.day().month()).font(.footnote) } }
     }
 }
@@ -152,28 +181,17 @@ private struct ReadingLevels: View {
     let course: Course
     @State private var style: String?
 
-    private struct Point: Identifiable { let id: Date, level: Double }
-
-    private var points: [Point] {
+    private var points: [(day: Date, value: Double)] {
         let first = DateComponents(calendar: .current, year: 2026, month: 1, day: 1).date!
         return course.curve.compactMap { own in
             let level = style.map { own.levels[$0] } ?? own.reader ?? (own.levels.isEmpty ? nil : own.levels.values.reduce(0, +) / Double(own.levels.count))
-            return level.map { Point(id: Calendar.current.date(byAdding: .day, value: own.day, to: first)!, level: Scale.reading.level($0)) }
+            return level.map { (Calendar.current.date(byAdding: .day, value: own.day, to: first)!, Scale.reading.level($0)) }
         }
     }
 
     var body: some View {
-        let points = points, now = Calendar.current.startOfDay(for: .practice), week = Calendar.current.date(byAdding: .day, value: -6, to: now)!
         Section("Your level to read") {
-            Chart(points) { point in
-                LineMark(x: .value("Day", point.id), y: .value("Level", point.level))
-                PointMark(x: .value("Day", point.id), y: .value("Level", point.level))
-                    .annotation(position: .top) { if points.count <= 10 { Text(point.level, format: .number.precision(.fractionLength(1))).font(.footnote) } }
-            }
-            .chartXScale(domain: min(points.first?.id ?? week, week)...now.addingTimeInterval(43200), range: .plotDimension(startPadding: 24, endPadding: 40))
-            .chartYScale(domain: Scale.reading.range, range: .plotDimension(padding: 12))
-            .chartYAxis { AxisMarks(values: .stride(by: 3)) { AxisGridLine(); AxisValueLabel().font(.footnote) } }
-            .chartXAxis { AxisMarks(values: .automatic(desiredCount: 7)) { AxisGridLine(); AxisValueLabel(format: .dateTime.day().month()).font(.footnote) } }
+            DayLine(name: "Level", points: points, range: Scale.reading.range, step: 3) { $0.formatted(.number.precision(.fractionLength($1 ? 0 : 1))) }
             .frame(height: 200).padding(.vertical, 8)
             Picker("Style", nil, selection: $style) {
                 Text("All, on average").tag(String?.none)

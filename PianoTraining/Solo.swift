@@ -47,7 +47,6 @@ struct Solo: Codable, Equatable {
     /// Of 100, for progressions of jazz and blues: the first of two eighths.
     var swing = 62
     /// The automatic mode, as in Progressions.
-    var source = ChordSource.both
     var chosen = false
     var first = 70
     var most = 200
@@ -64,7 +63,7 @@ struct Solo: Codable, Equatable {
     }
 
     /// "I-V-vi-IV:tones:7", the last number the key: the frequent progressions, the narrow choices and the keys that occur most first.
-    var items: [String] {
+    func items(_ source: ChordSource = .both) -> [String] {
         let every = chosen && !groups.isEmpty ? Set(groups) : nil
         var all: [(level: Double, item: String)] = []
         for (own, level) in Progression.ladder(source) {
@@ -124,6 +123,8 @@ struct SoloExercise {
     private var rest = 3.0
 
     var beats: Double { Double(4 * bars) }
+    /// Where something sounds first: the line that the app plays alone, or the first bar.
+    var first: Double { isHeard ? -lead : 0 }
     func isUsers(_ beat: Double) -> Bool { way != .fours || Int(beat / 16) % 2 == 1 }
     func moment(at beat: Double) -> Int { moments.lastIndex { $0.from <= beat } ?? 0 }
 
@@ -251,7 +252,7 @@ struct SoloExercise {
     /// What is asked at a beat.
     enum Stage { case count, listen, copy, own, app }
     func stage(at beat: Double) -> Stage {
-        if beat < 0 { return beat < -Double(count) ? .listen : .count }
+        if beat < 0 { return isHeard && beat < -Double(count) ? .listen : .count }
         return way == .fours ? isUsers(beat) ? .own : .app : beat < copied ? .copy : .own
     }
 
@@ -353,8 +354,10 @@ struct SoloExercise {
 
     /// `end`: when the key came up.
     struct Hit: Equatable { let key: Int, beat: Double; var end: Double? }
-    /// `fits`: of each note that was played, 1, or 0. `right` and `count`: what the way asks for.
-    struct Result { var fits: [Double], right = 0.0, count = 0, text = ""
+    /// `fits`: of each note that was played, 1, or 0. `right` and `count`: what the way asks for. `wrong`: the beats of all that takes something from
+    /// it, and `half`: of what still counts a half.
+    struct Result {
+        var fits: [Double], right = 0.0, count = 0, text = "", wrong: [Double] = [], half: [Double] = []
         /// Of the line that was to be copied, alone.
         var line: Double?
         var share: Double { count == 0 ? 1 : right / Double(count) }
@@ -379,9 +382,9 @@ struct SoloExercise {
     }
 
     /// The line as it was copied: what each key counts for, and in words which note was not right.
-    private func copy(_ copy: [Hit]) -> (fits: [Double], met: Double, asked: Int, flaws: [String]) {
+    private func copy(_ copy: [Hit]) -> (fits: [Double], met: Double, asked: Int, flaws: [String], wrong: [Double], half: [Double]) {
         var fits = copy.map { _ in 0.0 }, met = 0.0, asked = 0, flaws: [(at: Double, text: String)] = []
-        guard copied > 0 else { return (fits, met, asked, []) }
+        guard copied > 0 else { return (fits, met, asked, [], [], []) }
         for start in stride(from: 0, to: copied, by: round) {
             for note in line {
                 asked += 1
@@ -395,18 +398,19 @@ struct SoloExercise {
             }
         }
         for index in fits.indices where fits[index] == 0 { flaws.append((max(0, copy[index].beat), "not in the line")) }
+        let half = flaws.filter { ["early", "late"].contains($0.text) }.map(\.at), wrong = flaws.filter { !["early", "late"].contains($0.text) }.map(\.at)
         // By its place, not by its name: the line may be found by ear.
         return (fits, met, asked, flaws.sorted { $0.at < $1.at }.map { own in
             let beat = own.at.truncatingRemainder(dividingBy: 4)
             return "bar \(Int(own.at / 4) + 1), the note \(beat == beat.rounded() ? "on" : "after") beat \(Int(beat) + 1) \(own.text)"
-        })
+        }, wrong, half)
     }
 
     /// What is said at the end. `beat` of a hit without swing.
     /// `isWritten`: the line stands on the staff. By ear the keys were red or yellow as they went down, and nothing tells where in the line it was.
     func judged(_ hits: [Hit], isWritten: Bool = true) -> Result {
         guard round > 0 else { return judged(own: hits, from: 0) }
-        let hits = hits.filter { $0.beat > -0.55 && $0.beat < beats }, own = hits.filter { $0.beat >= border }, (fits, met, asked, flaws) = copy(hits.filter { $0.beat < border })
+        let hits = hits.filter { $0.beat > -0.55 && $0.beat < beats }, own = hits.filter { $0.beat >= border }, (fits, met, asked, flaws, wrong, half) = copy(hits.filter { $0.beat < border })
         var parts: [Double] = [], words: [String] = []
         if copied > 0 {
             parts.append(met / Double(max(1, asked + fits.filter { $0 == 0 }.count)))
@@ -414,7 +418,7 @@ struct SoloExercise {
             // What kept it from being perfect, one by name.
             if isWritten, let first = flaws.first { words.append(first + (flaws.count > 1 ? "; \(flaws.count - 1) more" : "")) }
         }
-        var result = Result(fits: fits, line: parts.first)
+        var result = Result(fits: fits, wrong: wrong, half: half, line: parts.first)
         if beats > copied {
             let gaps = gaps(own, from: copied), rest = judged(own: own, from: copied)
             parts.append(1 - gaps.beats / (beats - copied))
@@ -424,6 +428,8 @@ struct SoloExercise {
                 words.append(rest.text)
             }
             result.fits += rest.fits
+            result.wrong += gaps.at + rest.wrong
+            result.half += rest.half
         }
         result.count = max(1, asked + own.count)
         result.right = parts.reduce(0, +) / Double(max(1, parts.count)) * Double(result.count)
@@ -431,20 +437,21 @@ struct SoloExercise {
         return result
     }
 
-    /// Silences that are longer than they may be, and by how much in all.
-    private func gaps(_ hits: [Hit], from: Double) -> (count: Int, beats: Double) {
-        guard !hits.isEmpty else { return (1, beats - from) }
-        var sounds = from, count = 0, sum = 0.0
+    /// Silences that are longer than they may be, by how much in all, and the chords that they lie over, by their beats.
+    private func gaps(_ hits: [Hit], from: Double) -> (count: Int, beats: Double, at: [Double]) {
+        func over(_ begin: Double, _ end: Double) -> [Double] { moments.filter { $0.to > begin && $0.from < end }.map { max(begin, $0.from) } }
+        guard !hits.isEmpty else { return (1, beats - from, over(from, beats)) }
+        var sounds = from, count = 0, sum = 0.0, at: [Double] = []
         func silent(until beat: Double) {
             let more = beat - sounds - rest
-            if more > 0.2 { (count, sum) = (count + 1, sum + more) }
+            if more > 0.2 { (count, sum, at) = (count + 1, sum + more, at + over(beat - more, beat)) }
         }
         for hit in hits.sorted(by: { $0.beat < $1.beat }) {
             silent(until: hit.beat)
             sounds = max(sounds, hit.end ?? hit.beat)
         }
         silent(until: beats)
-        return (count, sum)
+        return (count, sum, at)
     }
 
     private func judged(own hits: [Hit], from start: Double) -> Result {
@@ -463,36 +470,48 @@ struct SoloExercise {
             }
             return line
         }
-        var result = Result(fits: fits, right: fits.reduce(0, +), count: fits.count)
+        var result = Result(fits: fits, right: fits.reduce(0, +), count: fits.count, wrong: zip(hits, fits).filter { $1 == 0 }.map { max(0, $0.0.beat) })
         let share = result.count == 0 ? "no notes" : "\(Int(result.right)) of \(result.count) notes fit"
         switch way {
         case .few, .tones, .scale, .fours: result.text = share
         case .altered:
             // Each dominant asks for one of its altered notes, and every note that does not fit counts.
-            let leading = moments.filter { !$0.altered.isEmpty }, met = leading.filter { own in line(own.from - 0.15, own.to - 0.1).contains { own.altered.contains($0.hit.key % 12) } }.count, wrong = fits.filter { $0 == 0 }.count
+            let leading = moments.filter { !$0.altered.isEmpty }, plain = leading.filter { own in !line(own.from - 0.15, own.to - 0.1).contains { own.altered.contains($0.hit.key % 12) } }, met = leading.count - plain.count, wrong = fits.filter { $0 == 0 }.count
             (result.right, result.count) = (Double(met), max(1, leading.count + wrong))
+            result.wrong += plain.map(\.from)
             result.text = "altered notes over \(met) of \(leading.count) dominants · \(share)"
         case .guide:
             // The first note of each chord counts, and every note that does not fit.
             var met = 0
             for own in moments {
                 let begin = own.from - 0.55
-                if let first = line(begin, min(own.to, own.from + 1.5)).first(where: { own.guide.contains($0.hit.key % 12) || $0.hit.beat >= own.from - 0.15 }), own.guide.contains(first.hit.key % 12) { met += 1 }
+                if let first = line(begin, min(own.to, own.from + 1.5)).first(where: { own.guide.contains($0.hit.key % 12) || $0.hit.beat >= own.from - 0.15 }), own.guide.contains(first.hit.key % 12) { met += 1 } else { result.wrong.append(own.from) }
             }
             let wrong = fits.filter { $0 == 0 }.count
             (result.right, result.count) = (Double(met), moments.count + wrong)
             result.text = "\(met) of \(moments.count) chords begin with a third or seventh · \(share)"
         case .motif:
             guard let motif else { break }
+            // Only what is heard as the motif counts.
+            result.wrong = []
             var points = 0.0, there = 0
             let bars = Int(start / 4)..<bars
             for bar in bars {
                 let from = Double(4 * bar), line = line(from - 0.3, from + 3.7)
-                guard line.count == motif.beats.count else { continue }
+                func without() { result.wrong += moments.filter { $0.to > from && $0.from < from + 4 }.map { max(from, $0.from) } }
+                guard line.count == motif.beats.count else {
+                    without()
+                    continue
+                }
                 let isOnTime = zip(line, motif.beats).allSatisfy { abs($0.0.hit.beat - from - $0.1) <= 0.3 }
                 let turns = zip(line, line.dropFirst()).map { ($1.hit.key - $0.hit.key).signum() }, wanted = zip(motif.steps, motif.steps.dropFirst()).map { ($1 - $0).signum() }
-                guard isOnTime else { continue }
+                guard isOnTime else {
+                    without()
+                    continue
+                }
                 there += 1
+                if turns != wanted { result.half.append(from) }
+                result.wrong += line.filter { $0.fit == 0 }.map { max(0, $0.hit.beat) }
                 points += (turns == wanted ? 1 : 0.5) * (line.allSatisfy { $0.fit == 1 } ? 1 : 0.5)
             }
             (result.right, result.count) = (points, bars.count)

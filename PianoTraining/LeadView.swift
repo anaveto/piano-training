@@ -5,10 +5,6 @@ struct LeadView: View {
     let player: Player
     let statistics: Statistics
     let course: Course
-    @State private var showsProgress = false
-    @State private var showsSettings = false
-    @State private var started = false
-    @State private var byPedal = false
     @Stored var settings
 
     init(_ player: Player, _ statistics: Statistics, _ course: Course) {
@@ -19,36 +15,12 @@ struct LeadView: View {
     private var hasExercises: Bool { (settings.autoLeads || !own.list.isEmpty) && !LeadBook.shared.takes(own).isEmpty }
 
     var body: some View {
-        VStack(spacing: 24) {
-            PaperList {
-                LeadStart(course: course)
-                LeadTunes()
-                if !settings.autoLeads || own.chosen { LeadMaterial() }
-                LeadWays()
-                if !statistics.allTime(.leads).isEmpty {
-                    Section("Errors by way of playing") {
-                        ErrorsView(subject: .leads, rows: settings.leadsErrors, color: settings.color(.wrong), showsProgress: $showsProgress, fallsBack: true).padding(.vertical, 6)
-                    }
-                }
-                LeadBeat()
-            }
-            .font(.title3)
-            StartButton(settings: settings, isDisabled: !hasExercises, isCovered: showsProgress || showsSettings) { (byPedal, started) = ($0, true) }
-        }
-        .onPaper()
-        .navigationTitle("Lead sheets")
-        .navigationBarTitleDisplayMode(.inline)
-        .onChange(of: settings) {
-            course.adopt(settings)
-        }
-        .toolbar { AboutButton(.leads, settings); SettingsButton(shows: $showsSettings) }
-        .sheet(isPresented: $showsSettings) { SettingsMenu(subject: course.subject) }
-        .sheet(isPresented: $showsProgress) { ProgressSheet(subject: .leads, color: settings.color(.wrong)) }
-        .navigationDestination(isPresented: $started) { Same(SightReadingView(player, statistics, course, settings, waiting: settings.waitForPedal && !byPedal)) }
-        .onAppear {
-            // Another training may have changed them since this page was made.
-            course.adopt(settings)
-        }
+        SetUpPage(player, statistics, course, $settings, errorsBy: "way of playing", isEmpty: !hasExercises) {
+            LeadStart(course: course)
+            LeadTunes()
+            if !settings.autoLeads || own.chosen { LeadMaterial() }
+            LeadWays()
+        } more: { LeadBeat() }
     }
 }
 
@@ -70,7 +42,7 @@ struct TunesPage: View {
                     }
                 }
                 .padding(.vertical, 6)
-            } header: { Text("Styles") } footer: { Text("“Swing” is on where the score says so, or where the tune is known as swing. Tap it to have a tune played and graded the other way.") }
+            } header: { Text("Styles") } footer: { Text("“Swing” is on where the score says so, or where the tune is known as swing. Tap it to have a tune played and graded the other way. In ballads and some other tunes both ways are right while it is off.") }
             Section {
                 if !own.tunes.isEmpty { Button("Clear the choice: all come") { settings.leads.tunes = [] }.padding(.vertical, 6) }
                 ForEach(found, id: \.id) { tune in
@@ -92,12 +64,12 @@ struct TunesPage: View {
                     }
                     .spot(tune.title)
                 }
-            } header: { Text("\(found.count) tune\(found.count == 1 ? "" : "s")") } footer: { Text("Jazz standards from MuseScore, their chords compared with those of the collection iRb; the other tunes from OpenEWLD.") }
+            } header: { Text("\(found.count) tune\(found.count == 1 ? "" : "s")") } footer: { Text("Jazz standards from MuseScore, OpenBook and other open collections, their chords compared with those of the collection iRb; the other tunes from OpenEWLD.") }
         }
         .font(.title3)
         .navigationTitle("Tunes")
         .navigationBarTitleDisplayMode(.inline)
-        .searchable(text: $search, placement: .navigationBarDrawer(displayMode: .always), prompt: "Title or composer")
+        .searchable(text: $search, prompt: "Title or composer")
     }
 }
 
@@ -108,12 +80,7 @@ struct LeadStart: Rowed {
 
     var rows: some Part {
                 Section {
-                    Toggle(.automatic, isOn: $settings.autoLeads).padding(.vertical, 6)
-                    When(settings.autoLeads, "Automatic") {
-                        OnStart { CourseView(course: course).padding(.vertical, 6) }
-                        OnStart { Number(.target, usual: Settings.first.leadsTarget, $settings.leadsTarget, 10...100) { "\($0)% right" }.padding(.vertical, 6) }
-                        Toggle(.chosen, isOn: $settings.leads.chosen).padding(.vertical, 6)
-                    }
+                    AutomaticRows(course, isOn: $settings.autoLeads, chosen: $settings.leads.chosen)
                 } footer: {
                     Text(settings.autoLeads ? "Eight bars of a tune with its chord symbols, in all keys. In a new key the chords are written out; later they appear once you have played them. Tempo and tunes get harder as you improve."
                          : "Every chosen way in every chosen key. Tunes come at random; chosen ones from beginning to end.")
@@ -141,17 +108,12 @@ struct LeadBeat: Rowed {
                     OnStart { MetronomeListenTimeSignatureRow().padding(.vertical, 6) }
                     OnStart { MetronomeListenRow().padding(.vertical, 6) }
                     Toggle(.tune, isOn: $settings.leads.tune).padding(.vertical, 6)
-                    Toggle(.bass, isOn: $settings.leads.bass).padding(.vertical, 6)
-                    Toggle(.listen, isOn: $settings.leads.listens).padding(.vertical, 6)
+                    Toggle(.bass, isOn: $settings.playsBass).padding(.vertical, 6)
+                    Toggle(.listen, isOn: $settings.listens).padding(.vertical, 6)
                     OnStart { OnceEach(settings: $settings) }
                     OnStart { Waits(settings: $settings) }
                 } header: { Text("Beat") }
-                Section("Strictness") {
-                    OnStart { Number(.timing, usual: Settings.first.leads.timing, $settings.leads.timing, 10...300, step: 10) { "\($0) ms early or late" }.padding(.vertical, 6) }
-                    OnStart { Toggle(.noteLength, isOn: $settings.leads.judgeLength).padding(.vertical, 6) }
-                    OnStart { Toggle(.octave, isOn: $settings.leads.exact).padding(.vertical, 6) }
-                }
-                Section("Sheet music") { NoteColors(settings: $settings) }
+                OnStart { Strictness(settings: $settings, subject: .leads) }
     }
 }
 
@@ -169,7 +131,6 @@ struct LeadTunes: Rowed {
                 When(own.byLevel, "Only tunes of some levels") { Levels(.tunes, .lead, $settings.leads.levelLow, $settings.leads.levelHigh).padding(.vertical, 6) }
             }
         } footer: { Text("\(count) exercise\(count == 1 ? "" : "s") from \(tunes) tune\(tunes == 1 ? "" : "s") to choose from") }
-    
     }
 }
 
@@ -219,6 +180,5 @@ struct LeadMaterial: View {
             }
             .padding(.vertical, 6)
         } header: { Text("Keys") } footer: { Text("By their signs: a tune in minor comes in the minor key.") }
-    
     }
 }

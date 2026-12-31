@@ -28,7 +28,7 @@ import Testing
         guard !item.hasPrefix("tune") || LeadBook.isThere else { return }
         let (own, settings) = try trainer(item)
         own.enter(); own.start(settings)
-        await go(20) { own.isOpen }
+        await go(20) { own.takesAnswer }
         #expect(own.question?.item == item)
         #expect(try fits(own.question?.asks, asks), "\(own.question?.asks ?? "nothing")")
         await own.answer(statistics)
@@ -43,7 +43,7 @@ import Testing
     @Test func aChordWrongAtFirst() async throws {
         let (own, settings) = try trainer("numeral:major:V7/ii")
         own.enter(); own.start(settings)
-        await go(20) { own.isOpen }
+        await go(20) { own.takesAnswer }
         #expect(try fits(own.question?.asks, "Play V7/ii in .* major") && !own.helps)
         await own.answer(statistics, right: false)
         #expect(own.incorrect && own.helps && (own.score.right, own.score.answers) == (0, 1))
@@ -65,22 +65,22 @@ import Testing
     func aPassageOfARealPiece(_ item: String, _ asks: String, _ says: String) async throws {
         let (own, settings) = try trainer(item)
         own.enter(); own.start(settings)
-        await go(20) { own.isOpen }
+        await go(20) { own.takesAnswer }
         let question = try #require(own.question)
         #expect(question.item == item && question.example != nil)
         #expect(try fits(question.asks, asks), "\(question.asks ?? "nothing")")
         let heard = player.performed.count
         own.replay()
-        #expect(player.performed.count == heard + 1 && own.isOpen && own.score.answers == 0)
+        #expect(player.performed.count == heard + 1 && own.takesAnswer && own.score.answers == 0)
         if item.hasPrefix("foreign") {
             // A choice is tapped.
             let right = try #require(question.choices.firstIndex { $0.hasPrefix("It is held over") })
             own.choose(right == 0 ? 1 : 0)
             #expect(own.incorrect && own.score.answers == 1)
             own.stop(); own.enter(); own.start(settings)
-            await go(20) { own.isOpen }
+            await go(20) { own.takesAnswer }
             own.skip()
-            await go(20) { own.isOpen }
+            await go(20) { own.takesAnswer }
             own.choose(try #require(own.question?.choices.firstIndex { $0.hasPrefix("It is held over") }))
         } else { await own.answer(statistics) }
         await go(1) { own.phase == .shown }
@@ -97,7 +97,7 @@ import Testing
         own.enter(); own.start(settings)
         #expect(course.learning.first == item)
         for _ in 0..<20 {
-            await go(60) { own.isOpen }
+            await go(60) { own.takesAnswer }
             if own.question?.item == item { break }
             await own.answer(statistics)
         }
@@ -108,7 +108,7 @@ import Testing
         #expect(try own.phase == .shown && fits(own.question?.says, "V7 in .* major: .*7"))
         #expect(own.score.answers == before.answers && course[item].steps == steps && statistics.session(.theory)[item] == nil)
         for _ in 0..<20 {
-            await go(60) { own.isOpen && (own.question?.item != item || !own.isMet) }
+            await go(60) { own.takesAnswer && (own.question?.item != item || !own.isMet) }
             if own.question?.item == item { break }
             await own.answer(statistics)
         }
@@ -125,7 +125,7 @@ import Testing
         let settings = Settings(), course = Course(.theory, settings, folder), own = Asker(player, statistics, course)
         own.enter(); own.start(settings)
         #expect(course.standing.hasPrefix("0 of "))
-        await go(20) { own.isOpen }
+        await go(20) { own.takesAnswer }
         #expect(own.question?.asks == "Play D" && !own.isNamed && !own.helps)
         for number in 1...10 {
             await own.answer(statistics)

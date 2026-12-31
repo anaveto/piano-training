@@ -187,10 +187,10 @@ final class UITests: XCTestCase {
     func open(_ card: String) {
         let head = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", card + ": ")).firstMatch
         XCTAssertTrue(head.waitForExistence(timeout: 10), card)
-        if head.value as? String == "open" { return }
+        if head.value as? String == "expanded" { return }
         for _ in 0..<4 { if head.isHittable { break }; app.swipeUp(velocity: 500) }
         head.tap()
-        XCTAssertTrue(app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@ AND value == 'open'", card + ": ")).firstMatch.waitForExistence(timeout: 5), "\(card) does not open")
+        XCTAssertTrue(app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@ AND value == 'expanded'", card + ": ")).firstMatch.waitForExistence(timeout: 5), "\(card) does not open")
     }
 
     /// After a photo in Pieces: all of it.

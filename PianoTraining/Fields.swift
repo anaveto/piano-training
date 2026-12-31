@@ -12,7 +12,7 @@ enum Field: String, Codable, CaseIterable, Identifiable {
         self = switch area.home {
         case .technique: .technique
         case .passages: .pieces
-        case .keys: .reading
+        case .keys, .transposing: .reading
         case .solo, .leads: .improvising
         case .notes, .byEar: .ear
         case .chords, .theory, .harmony: .theory
@@ -25,7 +25,7 @@ enum Field: String, Codable, CaseIterable, Identifiable {
         switch self {
         case .technique: [.technique, .passages]
         case .pieces: [.passages]
-        case .reading: [.keys]
+        case .reading: [.keys, .transposing]
         case .improvising: [.solo, .leads]
         case .ear: [.byEar, .notes]
         case .theory: [.theory, .chords, .harmony]
@@ -63,6 +63,8 @@ final class Turns {
     /// The seconds of each field on the last days.
     private(set) var seconds: [Int: [Field: Double]]
     private let isKept: Bool
+    /// What was begun last, with its number before that.
+    private var given: [String: Int?] = [:]
     /// The time is shared out over so many days.
     static let days = 7
 
@@ -85,7 +87,15 @@ final class Turns {
         if isNew || day.sessions.last?.field != field { day.sessions.append(Session(field: field)) }
         day.sessions[day.sessions.count - 1].lines[line, default: 0] += 1
         day.count += 1
+        given = Dictionary(uniqueKeysWithValues: ["line." + line, area].map { ($0, last[$0]) })
         for id in [field.rawValue, "line." + line, area] { last[id] = Self.number(today, day.count) }
+        keep()
+    }
+
+    /// What was begun last was left before anything of it was finished: it waits as long as before. The session stays one of its field.
+    func giveBack() {
+        for (id, number) in given { last[id] = number }
+        given = [:]
         keep()
     }
 
@@ -112,13 +122,15 @@ struct Rota {
     let turns: Turns
     let settings: Settings
     let without: Set<Subject>
+    /// How often each was left in this session before anything of it was finished.
+    var skipped: [String: Int] = [:]
 
     /// How long one thing takes with all its tries, in seconds: as the logs of December 2026 have it, until this player's own time is known.
-    static let usual: [String: Double] = ["round notes": 64, "round chords": 49, "round theory": 192, "byEar": 57, "round byEar": 100, "keys": 147, "keys free": 52, "rhythm": 222, "technique": 240, "technique Dynamics": 240, "passages": 220, "harmony": 300]
+    static let usual: [String: Double] = ["round notes": 64, "round chords": 49, "round theory": 192, "byEar": 57, "round byEar": 100, "keys": 147, "keys free": 52, "transposing": 147, "rhythm": 222, "technique": 240, "technique Dynamics": 240, "passages": 220, "harmony": 300]
 
     private var today: Int { courses.values.first?.today() ?? 0 }
     /// Other music or other questions each time: it may come again on the same day.
-    static func isEndless(_ subject: Subject, _ part: String) -> Bool { [.keys, .chords].contains(subject) || subject == .byEar && part == Quiz.Kind.melody.rawValue }
+    static func isEndless(_ subject: Subject, _ part: String) -> Bool { [.keys, .transposing, .chords].contains(subject) || subject == .byEar && part == Quiz.Kind.melody.rawValue }
 
     /// Over within some seconds, so that some of them in a row are one thing: questions, and melodies that are looked for in free tempo.
     static func isBrief(_ subject: Subject, _ settings: Settings) -> Bool { [.notes, .chords, .theory].contains(subject) || subject == .byEar && settings.byEar.isFree }
@@ -187,11 +199,13 @@ struct Rota {
     /// The two ways of reading take turns as two trainings do, and exercises that the user made with those of the app.
     static func line(_ need: Practice.Need) -> String { need.subject.rawValue + (need.subject == .keys && need.part == Area.free ? " free" : need.subject == .passages && need.area.home == .technique ? " made" : "") }
 
-    /// Of each training of a field what waited longest. `rests`: what was worked yesterday does not come.
+    /// Of each training of a field what waited longest. `rests`: what was worked yesterday does not come, nor what was skipped, nor what was learned and comes back once that had its share of the day.
     private func lines(_ field: Field, rests: Bool, but done: Practice.Need? = nil) -> [(line: String, need: Practice.Need)] {
         var out: [(line: String, need: Practice.Need)] = []
         for own in field.subjects.flatMap({ open($0, field) }) where done.map({ ($0.subject, $0.part) != (own.subject, own.part) }) ?? true {
             if rests, own.last >= Turns.number(today - 1), !own.isNew, !Self.isEndless(own.subject, own.part ?? ""), own.kind == .area, !own.isMidway { continue }
+            if skipped[own.id] ?? 0 > (rests ? 0 : 1) { continue }
+            if rests, own.kind == .area, !Returning.shared.isOpen, courses[own.subject]?.hasOnlyBack(own.part ?? "") == true { continue }
             let line = Self.line(own)
             if let at = out.firstIndex(where: { $0.line == line }) { if (own.isMidway ? -3 : own.last) < (out[at].need.isMidway ? -3 : out[at].need.last) { out[at].need = own } } else { out.append((line, own)) }
         }
@@ -281,7 +295,7 @@ struct Rota {
     }
 
     /// The trainings in the order in which they have their check-up.
-    static let checks: [Subject] = [.notes, .chords, .theory, .rhythm, .byEar, .keys, .technique, .harmony, .leads, .solo]
+    static let checks: [Subject] = [.notes, .chords, .theory, .rhythm, .byEar, .keys, .technique, .harmony, .leads, .transposing, .solo]
 }
 
 extension Course {

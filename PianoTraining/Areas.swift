@@ -18,7 +18,7 @@ struct Area: Hashable, Identifiable {
         switch subject {
         case .keys where part == Area.free: "Free tempo"
         case .notes where part.isEmpty: "Single notes"
-        case .chords, .keys: subject.title
+        case .chords, .keys, .transposing: subject.title
         case .notes, .byEar, .theory: Quiz.Kind(rawValue: part)?.title ?? part
         case .rhythm: Skill.named[part]?.name ?? Ratio(part)?.name ?? part
         case .harmony: Voicing(rawValue: part)?.name ?? part
@@ -35,6 +35,7 @@ struct Area: Hashable, Identifiable {
         case .keys: part == Area.free ? "harder music than in time: it waits until each note is right" : "new music at your level, played in time"
         case .notes where part.isEmpty: "a note sounds, and you play it"
         case .chords: "a symbol such as Cm7 stands there, and you play the chord"
+        case .transposing: "new music at your level, played in another key than it is written"
         case .notes, .byEar, .theory: Quiz.Kind(rawValue: part)?.details
         case .rhythm: Skill.named[part]?.about ?? Ratio(part)?.about
         case .harmony: Voicing(rawValue: part)?.details
@@ -55,7 +56,7 @@ extension Course {
     /// The part of the training to which an item belongs.
     func part(of item: String) -> String {
         switch subject {
-        case .chords, .keys: ""
+        case .chords, .keys, .transposing: ""
         case .notes: Quiz.kind(item)?.rawValue ?? ""
         case .byEar, .theory, .rhythm, .leads, .passages: String(item.prefix { $0 != ":" })
         case .harmony, .solo: item.split(separator: ":").dropFirst().first.map(String.init) ?? ""
@@ -70,7 +71,7 @@ extension Course {
         case .chords: item.contains("|") ? "|" : String(item.drop { $0 != ":" }.dropFirst())
         case .notes: Int(item).map { "\($0 / 12)" + ($0 / 12 == 5 && [1, 3, 6, 8, 10].contains($0 % 12) ? "b" : "") } ?? Quiz.kind(item)?.rawValue ?? item
         case .byEar: item
-        case .rhythm: isRatio(part(of: item)) ? "ratio" : part(of: item)
+        case .transposing: String(item.prefix { $0 != ":" })
         case .keys: String(item.prefix { $0 != ":" })
         default: part(of: item)
         }
@@ -137,7 +138,14 @@ extension Course {
     func hasWork(_ part: String) -> Bool {
         if subject == .technique && part == Area.dynamics || subject == .keys && part == Area.free { return true }
         if climbs { return exercises(in: part).contains { isOpen($0) || smaller($0).map(isOpen) ?? false } }
-        return (members[part] ?? []).contains { !isPutAway($0) && (self[$0].stage != .known || self[$0].due <= today()) }
+        return (members[part] ?? []).contains { !isPutAway($0) && !later.contains($0) && (self[$0].stage != .known || self[$0].due <= today()) }
+    }
+
+    /// What is left of it today was learned and comes back: nothing new, and nothing that a right answer would bring further.
+    func hasOnlyBack(_ part: String) -> Bool {
+        if subject == .technique && part == Area.dynamics || subject == .keys && part == Area.free { return false }
+        if climbs { return !exercises(in: part).contains { isOpen($0) && !isDone($0) || smaller($0).map(isOpen) ?? false } }
+        return !(members[part] ?? []).contains { !isPutAway($0) && !later.contains($0) && (self[$0].stage == .learning ? self[$0].steps < needed($0) - 1 || self[$0].due <= today() : self[$0].stage == .waiting && hasKey($0)) }
     }
 
     /// An area that can come now.

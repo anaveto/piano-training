@@ -41,6 +41,8 @@ struct Evenness {
         /// How hard a key is struck for the loudness that is asked for here.
         var asked: Double?
         var isAccented = false
+        /// An accent stands on the page: louder is right, and how much is not judged.
+        var isMarked = false
     }
     enum Fault: Hashable { case early, late, ahead, behind, apart, loud, soft }
 
@@ -177,7 +179,7 @@ struct Evenness {
             for onset in hands.joined() {
                 guard let louder = onset.louder else { continue }
                 let most = Double(limits.loudness)
-                if onset.loudest.isAccented { if louder < most / 3 { blame(onset, .soft, "there is an accent"); weak += 1 } } else if abs(louder) > most {
+                if onset.loudest.isAccented { if louder < most / 3 { blame(onset, .soft, "there is an accent"); weak += 1 } } else if abs(louder) > most, louder < 0 || !onset.strokes.contains(where: \.isMarked) {
                     blame(onset, louder > 0 ? .loud : .soft, "\(Int(abs(louder).rounded())) of 127 steps \(louder > 0 ? "above" : "below") its neighbours")
                     if louder > 1.6 * most { loud += 1 } else if louder < -1.6 * most { soft += 1 }
                 }
@@ -200,7 +202,7 @@ struct Evenness {
                 (onsets[index].line, onsets[index].off) = (line(onsets[index].at), onsets[index].after - line(onsets[index].at))
             }
             // Against the others only, without the accents; what is asked for is taken away first.
-            let others = near.indices.filter { $0 != index && !onsets[$0].loudest.isAccented }
+            let others = near.indices.filter { $0 != index && !onsets[$0].loudest.isAccented && !onsets[$0].strokes.contains(where: \.isMarked) }
             func louder(_ part: Double) -> Double {
                 func own(_ onset: Onset) -> Double { Double(onset.loudest.velocity) - part * (onset.loudest.asked ?? 0) }
                 return own(onsets[index]) - line(others.map { (onsets[$0].at, own(onsets[$0])) })(onsets[index].at)
